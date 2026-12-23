@@ -10,7 +10,9 @@ the chain holds in cp037 and the generated job in the target's code page, so the
 compared with what the path reads in the catalog the generated job left (`SpringDrive.paths`); a generation the member
 writes (DEFGDGD) with the newest one the job left. The case's install `tokens`, `text` uploads and `made_up` records are
 the job case's own test input, staged as the chain stages them. `derive` refuses by name a shape it does not cover
-(INTRDR, assumptions, program steps); the job then earns no S3 credit.
+(assumptions, program steps); the job then earns no S3 credit. A job that submits another through the internal reader
+(INTRDRJ1) is run with the library member it copies, and the submitted job only as that submit launches it
+(`derive_submit`).
 
     python tests/tools/equivalence_forged_utility.py NAME --keep DIR [--corpus DIR]
 """
@@ -121,10 +123,36 @@ def derive_cycle(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
     return out
 
 
-def derive(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
-    """The spec `equivalence_forged_spring.scan_and_run` takes, for a one-step IDCAMS job case or a cycle's load jobs."""
+def derive_submit(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
+    """One spec for a job and the job it submits: both read as `derive` reads them alone, but a DD of the submitted job
+    that the submitter fed is not seeded: it reads what the submitting job left, when that job submitted it."""
+    first, second = case["steps"]
+    ((member, source),) = first["submits"].items()
+    fed = second.get("feeds") or {}
+    if any(f.get("step") != first["case"] for f in fed.values()):
+        raise NotDerivable("the submitted job reads what neither job wrote")
+    one = derive({**case, "steps": [{k: v for k, v in first.items() if k != "submits"}]}, corpus)
+    alone = {k: v for k, v in second.items() if k not in ("job", "feeds")}
+    two = derive({**case, "job": second["job"], "steps": [alone]}, corpus, frozenset(fed))
+    if both := sorted(set(one["datasets"]) & set(two["datasets"])):
+        raise NotDerivable(f"the two jobs both start with {', '.join(both)}")
+    out = {**one, "submitted": [second["job"]]}
+    for key in ("jobs", "datasets"):
+        out[key] = {**one[key], **two[key]}
+    for key in ("forge_utility_jobs", "final_outputs", "steps"):
+        out[key] = [*one[key], *two[key]]
+    cards = corpus / str(source)[len(job_harness.CORPUS_PREFIX) :]
+    out["datasets"][member] = {"job": case["job"], "lrecl": 80, "recfm": "FB", "cards": str(cards)}
+    return out
+
+
+def derive(case: dict[str, Any], corpus: Path, fed: frozenset[str] = frozenset()) -> dict[str, Any]:
+    """The spec `equivalence_forged_spring.scan_and_run` takes, for a one-step IDCAMS job case, a cycle's load jobs or a
+    job and the one it submits. `fed`: DDs another job of the spec writes, so not seeded."""
     if case.get("cycle") is True:
         return derive_cycle(case, corpus)
+    if len(case.get("steps") or []) == 2 and "submits" in case["steps"][0]:
+        return derive_submit(case, corpus)
     steps = case.get("steps") or []
     if len(steps) != 1 or set(steps[0]) - {"case", "idcams", "inputs", "made_up"} or "idcams" not in steps[0]:
         raise NotDerivable("not a single IDCAMS step")
@@ -148,6 +176,8 @@ def derive(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
             datasets[dsn]["text"] = "cp037"
 
     for dd, d in step["idcams"]["dds"].items():
+        if dd in fed:
+            continue
         final = {"case": name, "dd": dd, "job": job}
         rel = str(step.get("inputs", {}).get(dd, ""))
         if "path" in d or "cluster" in d:
@@ -196,7 +226,9 @@ def run(case: dict[str, Any], report: dict[str, Any], corpus: Path) -> dict[str,
     import equivalence_forged_job as efj
 
     spec = derive(case, corpus)
-    mine = {str(s["case"]) for s in spec["steps"]}  # a cycle's other steps run in other jobs: nothing of theirs is compared
+    mine = {
+        str(s["case"]) for s in spec["steps"]
+    }  # a cycle's other steps run in other jobs: nothing of theirs is compared
     report = {**report, "steps": [s for s in report["steps"] if s.get("case") in mine]}
     return spring.scan_and_run(spec, case, report, corpus, efj.chain_rcs, None, Path(report["outputs_dir"]))
 

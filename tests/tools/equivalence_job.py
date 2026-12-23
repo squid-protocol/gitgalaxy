@@ -1296,7 +1296,9 @@ def _check_feed(name: str, dd: str, feed: dict[str, Any], case: dict[str, Any], 
         if orgs != ("indexed", "indexed"):
             raise Unsupported(f"step {name}: feed {dd} ({orgs[0]}) reads {src}.{feed['dd']} ({orgs[1]}): "
                               "an indexed feed needs an indexed dataset on both sides")  # fmt: skip
-        alternates = cases[src].get("kind") == "idcams" and (spec.get("keys") or [])[1:]  # the reader's paths: same records
+        alternates = (
+            cases[src].get("kind") == "idcams" and (spec.get("keys") or [])[1:]
+        )  # the reader's paths: same records
         if (spec["keys"][:1] if alternates else spec.get("keys")) != out.get("keys"):
             raise Unsupported(f"step {name}: feed {dd} is keyed {spec.get('keys')}, {src}.{feed['dd']} "
                               f"is keyed {out.get('keys')}")  # fmt: skip
@@ -1647,8 +1649,14 @@ def run_case(
             continue
         outs = ", ".join(f"{dd} {d['equal']}/{d['records']}" for dd, d in s.get("outputs", {}).items())
         for jcl_step, r in s.get("job_steps", {}).items():
-            what = "COND=(0,NE)" if r.get("bypassed") else (
-                f"cluster {r['cluster']}" if "cluster" in r else f"{r['dd']} {r.get('equal', 0)}/{r.get('records', 0)}"
+            what = (
+                "COND=(0,NE)"
+                if r.get("bypassed")
+                else (
+                    f"cluster {r['cluster']}"
+                    if "cluster" in r
+                    else f"{r['dd']} {r.get('equal', 0)}/{r.get('records', 0)}"
+                )
             )
             print(f"{job['name']} generated job step {jcl_step}: {'equal' if r['ok'] else 'DIFFERS'} "
                   f"({what}, {r['return_code']})")  # fmt: skip
@@ -2035,7 +2043,7 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                     raise Unsupported(f"no corpus JCL {source}")
                 submitted = {"step": submit_step, "dd": reader, "member": member_dsn, "job": member,
                              "cards": len(intrdr.submitted_job(held.read_text(encoding="latin-1"), member)),
-                             "java": "the submit has no Java side: the submitted job runs as the next step"}  # fmt: skip
+                             "java": "the generated job's own submit is run by equivalence_forged_utility.py (S3)"}  # fmt: skip
             carried, ran, named, rest = jcl_utility_steps(text)
             not_issued: list[str] = []
             step_ids: list[str] = []

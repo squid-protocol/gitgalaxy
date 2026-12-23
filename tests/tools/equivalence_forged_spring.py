@@ -124,6 +124,43 @@ public final class SpringDrive {
         }
     }
 
+    /** The Job a generated config builds, over this run's repository, runtime and services. */
+    static Job build(String config, JobRepository repo, PlatformTransactionManager tx, JclSteps steps,
+            DatasetResolver resolver) throws Exception {
+        Object cfg = Class.forName(config).getDeclaredConstructor().newInstance();
+        Method m = null;
+        for (Method c : cfg.getClass().getDeclaredMethods()) {
+            if (Job.class.isAssignableFrom(c.getReturnType())) {
+                m = c;
+            }
+        }
+        List<Object> args = new ArrayList<>();
+        for (Class<?> t : m.getParameterTypes()) {
+            if (t == JobRepository.class) {
+                args.add(repo);
+            } else if (t == PlatformTransactionManager.class) {
+                args.add(tx);
+            } else if (t == JclSteps.class) {
+                args.add(steps);
+            } else {
+                args.add(make(t, resolver));
+            }
+        }
+        return (Job) m.invoke(cfg, args.toArray());
+    }
+
+    static void print(String name, JobExecution ex) {
+        System.out.println("JOB\\t" + name + "\\t" + ex.getStatus() + "\\t" + ex.getExitStatus().getExitCode());
+        List<StepExecution> done = new ArrayList<>(ex.getStepExecutions());
+        done.sort(Comparator.comparing(StepExecution::getId));
+        for (StepExecution s : done) {
+            String why = s.getFailureExceptions().isEmpty() ? "-"
+                    : s.getFailureExceptions().get(0).getClass().getSimpleName() + ": "
+                            + String.valueOf(s.getFailureExceptions().get(0).getMessage()).replace('\\n', ' ');
+            System.out.println("STEP\\t" + s.getStepName() + "\\t" + s.getExitStatus().getExitCode() + "\\t" + why);
+        }
+    }
+
     public static void main(String[] a) throws Exception {
         DriverManagerDataSource ds = new DriverManagerDataSource("jdbc:h2:mem:gg;DB_CLOSE_DELAY=-1", "sa", "");
         new ResourceDatabasePopulator(new ClassPathResource("org/springframework/batch/core/schema-h2.sql")).execute(ds);
@@ -146,37 +183,36 @@ public final class SpringDrive {
                         System.getProperty("gitgalaxy.db2.password")));
             }
         }
+        // #11323: a job submitted through the internal reader is launched by the generated launcher, never by this driver
+        java.util.Map<String, JobExecution> submitted = new java.util.LinkedHashMap<>();
+        List<Job> held = new ArrayList<>();
+        for (String config : System.getProperty("gg.submitted", "").split(",")) {
+            if (!config.isEmpty()) {
+                held.add(build(config, repo, tx, steps, resolver));
+            }
+        }
+        for (java.lang.reflect.Field field : JclSteps.class.getDeclaredFields()) {
+            if (field.getName().equals("submitter")) {
+                org.springframework.beans.factory.support.StaticListableBeanFactory beans =
+                        new org.springframework.beans.factory.support.StaticListableBeanFactory();
+                beans.addBean("jclJobLauncher", new JclJobLauncher(launcher, held) {
+                    @Override
+                    public JobExecution launch(String name) {
+                        JobExecution ex = super.launch(name);
+                        submitted.put(name, ex);
+                        return ex;
+                    }
+                });
+                field.setAccessible(true);
+                field.set(steps, beans.getBeanProvider(JclJobLauncher.class));
+            }
+        }
         for (int i = 2; i < a.length; i++) {
-            Object cfg = Class.forName(a[i]).getDeclaredConstructor().newInstance();
-            Method m = null;
-            for (Method c : cfg.getClass().getDeclaredMethods()) {
-                if (Job.class.isAssignableFrom(c.getReturnType())) {
-                    m = c;
-                }
-            }
-            List<Object> args = new ArrayList<>();
-            for (Class<?> t : m.getParameterTypes()) {
-                if (t == JobRepository.class) {
-                    args.add(repo);
-                } else if (t == PlatformTransactionManager.class) {
-                    args.add(tx);
-                } else if (t == JclSteps.class) {
-                    args.add(steps);
-                } else {
-                    args.add(make(t, resolver));
-                }
-            }
-            Job job = (Job) m.invoke(cfg, args.toArray());
+            Job job = build(a[i], repo, tx, steps, resolver);
+            submitted.clear();
             JobExecution ex = launcher.run(job, new JobParametersBuilder().addLong("run.id", 1L).toJobParameters());
-            System.out.println("JOB\\t" + job.getName() + "\\t" + ex.getStatus() + "\\t" + ex.getExitStatus().getExitCode());
-            List<StepExecution> done = new ArrayList<>(ex.getStepExecutions());
-            done.sort(Comparator.comparing(StepExecution::getId));
-            for (StepExecution s : done) {
-                String why = s.getFailureExceptions().isEmpty() ? "-"
-                        : s.getFailureExceptions().get(0).getClass().getSimpleName() + ": "
-                                + String.valueOf(s.getFailureExceptions().get(0).getMessage()).replace('\\n', ' ');
-                System.out.println("STEP\\t" + s.getStepName() + "\\t" + s.getExitStatus().getExitCode() + "\\t" + why);
-            }
+            print(job.getName(), ex);
+            submitted.forEach(SpringDrive::print);  // #11323: the jobs it handed to the internal reader, as they ran
             paths(steps, ex.getId(), a[0]);
         }
         System.exit(0);
@@ -282,6 +318,11 @@ def seed_datasets(
                 if g.stat().st_size % d["lrecl"]:
                     raise ValueError(f"{g}: not whole records of {d['lrecl']} bytes")
                 shutil.copyfile(g, root / dsn / g.name)
+        elif d.get("cards"):  # #11323: a JCL library member, 80-byte card images in the generated job's own code page
+            lines = Path(d["cards"]).read_text(encoding="ascii").splitlines()
+            if any(len(ln) > 80 for ln in lines):
+                raise ValueError(f"{d['cards']}: a card is past column 80")
+            (root / dsn).write_bytes("".join(ln.ljust(80) for ln in lines).encode("ascii"))
         elif d.get("empty"):  # #11323: a data set the JCL takes as existing and the chain starts empty
             (root / dsn).write_bytes(b"")
         elif d.get("bytes"):  # #11323: a shipped fixed-block file (EBCDIC), byte for byte
@@ -354,6 +395,7 @@ def forge_estate(
         "job_steps": {"facts": steps},
         "job_dds": {"facts": dds},
         "job_sysin": {"facts": sysin},
+        "job_submissions": {"facts": [s for s in ir.job_submissions() if s["submitter"] in files]},
     }
     names = set(utility_jobs)
 
@@ -472,13 +514,15 @@ def run_forged(
     outputs: Path | None = None,
     jvm: tuple[str, ...] = (),
     extra_jars: tuple[Path, ...] = (),
+    submitted: tuple[str, ...] = (),
 ) -> dict | None:
     """Compile the forge's generated sources and run every generated job, strict and skip-unimplemented.
 
     `rc_by_step[(job, jcl step)]` is the chain's return code for a program step (the stub service returns it).
     Returns {mode: {job: {"status", "exit", "steps": {name: (exit code, failure)}}}, "datasets": {mode: {file: {size,
     sha256}}}} or None without Spring jars. `seeds` are the input datasets written before each run (`seed_datasets`, from `chain`'s generations where it has them). `jvm` are more JVM flags for the run (`gitgalaxy.db2.url` / `user` /
-    `password` give `JclSteps` its DataSource) and `extra_jars` more classpath (a JDBC driver)."""
+    `password` give `JclSteps` its DataSource) and `extra_jars` more classpath (a JDBC driver). A job in `submitted` is
+    never launched by the driver: it has a result only when another job submitted it (#11323)."""
     jars = classpath()
     if jars is None or not shutil.which("javac") or not shutil.which("java"):
         return None
@@ -523,7 +567,10 @@ def run_forged(
                        capture_output=True, text=True, encoding="utf-8")  # fmt: skip
     if r.returncode:
         raise RuntimeError(r.stderr[-4000:])
-    configs = [f"{PKG}.{n}" for n in src if n.endswith("JobConfig")]
+    held = {j.cls for j in forge.applications if j.job in submitted}
+    configs = [f"{PKG}.{n}" for n in src if n.endswith("JobConfig") and n not in held]
+    if held:
+        jvm = (*jvm, f"-Dgg.submitted={','.join(f'{PKG}.{n}' for n in sorted(held))}")
     out: dict[str, dict] = {}
     for mode, skip in (("strict", "false"), ("skip", "true")):
         jobs: dict[str, dict] = {}
@@ -592,7 +639,7 @@ def compare_run(forge, spec: dict, rcs: dict, ran: set[str], run: dict) -> list[
                 issues.append(f"no forged job: {m['job']} is a {job.kind} job ({job.reason}), listed not generated")
                 row["modes"][mode] = {"status": "no forged job", "issues": issues, "got": {}}
                 continue
-            jr = run[mode][m["job"]]
+            jr = run[mode].get(m["job"], {"status": "never submitted", "steps": {}})  # #11323
             got = {}
             for j in m["jcl_steps"]:
                 code, why = jr["steps"].get(j, (None, None))
@@ -624,7 +671,7 @@ def seeded_names(datasets: dict[str, dict] | None, chain: Path | None = None) ->
         gens = chain_generations(chain, dsn) if d.get("gdg") else []
         if gens:
             names |= {f"{dsn}({g.name})" for g in gens}
-        elif d.get("bytes") or d.get("empty"):
+        elif d.get("bytes") or d.get("empty") or d.get("cards"):
             names.add(dsn)
         elif d.get("seed"):
             names.add(f"{dsn}(G0001V00)" if d.get("gdg") else dsn)
@@ -713,7 +760,8 @@ def scan_and_run(
         ran = {s["case"] for s in case["steps"]} - set((report.get("ibm_stop") or {}).get("not_reached") or [])
         # a program step's stub returns the RC of the case step that covers it
         rc_by_step = {(m["job"], j): rcs.get(m["case"]) for m in spec["steps"] for j in m["jcl_steps"]}
-        run = run_forged(forge, rc_by_step, work / "datasets", work / "build", spec.get("datasets"), chain, outputs)
+        run = run_forged(forge, rc_by_step, work / "datasets", work / "build", spec.get("datasets"), chain, outputs,
+                         submitted=tuple(spec.get("submitted", ())))  # fmt: skip
         if run is None:
             return None
         rows = compare_run(forge, spec, rcs, ran, run)

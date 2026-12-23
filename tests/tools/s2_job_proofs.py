@@ -22,7 +22,8 @@ of it would be a guess, and a step run on an assumption credits nothing (#10496)
 run (`NO_ORACLE_STEP`: a file transfer to a remote server, a REXX the estate does not ship, Db2's own SQL programs).
 
 An operating job whose case runs only on an assumption is listed in the estate's `assumed_jobs` with its cases and the
-register entry it rests on (`ASSUMED_BLOCKERS`, #10497): not proven, and not a job nobody has worked.
+register entry it rests on (`ASSUMED_BLOCKERS`, #10497): not proven, and not a job nobody has worked. The ones the owner
+named (`ASSUMED_CREDIT`) are reported as "S2 (assumed)", a separate count that is never added to the proven one.
 
     python tests/tools/s2_job_proofs.py [--corpora DIR] [--case NAME ... | --job JCLJOB ...] [--jobs N] [--reuse] [--write]
 
@@ -67,8 +68,9 @@ UNPUBLISHED_OUTPUT: dict[tuple[str, str], dict[str, str]] = {
 # the mainframe datasets unchanged would drop the transfer, which is all the step does.
 NO_ORACLE_STEP: dict[tuple[str, str], dict[str, str]] = {
     ("aws-mainframe-modernization-carddemo", "FTP"): {"kind": "no_oracle", "issue": "#10493"},
-    # TXT2PDF (#11320): a third-party REXX the estate does not ship (SYSEXEC names a data set outside the repo); there is
-    # no source to translate and GnuCOBOL cannot run a REXX, so no second side exists.
+    # TXT2PDF (#11320): a third-party REXX the estate does not ship (SYSEXEC names a data set outside the repo), and the
+    # generated step is a stub that writes no PDF, so there is no Java side to compare. Its author publishes a version under
+    # the GPL that a REXX interpreter could run as a reference; whether to use it is the owner's decision.
     ("aws-mainframe-modernization-carddemo", "TXT2PDF"): {"kind": "no_oracle", "issue": "#11320"},
     # Db2's DSNTIAD (#11322) runs the DDL in SYSIN against a Db2 subsystem. The forge's DSNTIAD is a stub that runs no SQL
     # (register Q12, ASSUMED), so there is no Java side to compare.
@@ -89,6 +91,22 @@ ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
     ("aws-mainframe-modernization-carddemo", "TRANIDX"): {"register": "F4", "issue": "#10496"},
     ("cics-banking-sample-application-cbsa", "BTCHSQL"): {"register": "Q11", "issue": "#11322"},
 }
+
+
+# (estate, job) the owner allowed S2 credit on its assumption (2026-12-23). The credit is a count of its own, "assumed",
+# beside the proven jobs: never in `proven_jobs`, never the ground for S3 or S4. Any other assumed job has no credit.
+ASSUMED_CREDIT: frozenset[tuple[str, str]] = frozenset(
+    {
+        ("aws-mainframe-modernization-carddemo", "PRTCATBL"),
+        ("aws-mainframe-modernization-carddemo", "TRANEXTR"),
+        ("cics-banking-sample-application-cbsa", "BTCHSQL"),
+    }
+)
+
+
+def credited_on_assumption(estate: str, assumed: dict[str, Any] | None) -> set[str]:
+    """The recorded `assumed_jobs` of an estate that count as S2 (assumed)."""
+    return {job for job in assumed or {} if (estate, job) in ASSUMED_CREDIT}
 
 
 def _blockers() -> dict[tuple[str, str], dict[str, str]]:

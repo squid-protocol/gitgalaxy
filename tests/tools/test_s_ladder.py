@@ -71,3 +71,18 @@ def test_a_repeated_job_name_shows_its_member():
 def test_an_unknown_estate_is_an_error():
     with pytest.raises(SystemExit):
         s_ladder.survey("no-such-estate")
+
+
+def test_a_job_the_owner_allowed_on_an_assumption_is_counted_apart(monkeypatch):
+    monkeypatch.setattr(s2_job_proofs, "ASSUMED_CREDIT", frozenset({("est", "GUESS")}))
+    got = s_ladder.classify("est", "GUESS", WIRED, S2, S3, CASES)
+    assert (got.rung, got.assumed) == ("S1", "S2")
+    assert s_ladder.classify("other", "GUESS", WIRED, S2, S3, CASES).assumed == ""  # no ruling, no credit
+    assert "est: 1 operating jobs; S1 1, S2 0 (+1 assumed), S3 0" in s_ladder.render([got])
+
+
+def test_only_jobs_recorded_as_assumed_have_a_ruling_and_none_is_proven():
+    recorded = s2_job_proofs.load_assumed()
+    for estate, job in s2_job_proofs.ASSUMED_CREDIT:
+        assert job in recorded[estate] and job not in s2_job_proofs.load()[estate]
+        assert job not in s3_job_proofs.load().get(estate, [])

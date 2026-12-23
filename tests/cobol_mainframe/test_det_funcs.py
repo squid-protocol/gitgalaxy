@@ -70,6 +70,10 @@ def test_test_numval_is_gnucobols(tmp_path):
 RANDOM_SEQUENCES = {0: [1804289383, 846930886, 1681692777], 1: [1804289383, 846930886, 1681692777],
                     42: [71876166, 708592740, 1483128881], 1234567: [1595124304, 1356573642, 254066959],
                     2147483647: [1065668062, 2142264300, 1066566375]}  # fmt: skip
+# IBM allows a larger seed and does not say which sequence it gives. GnuCOBOL 3.1.2 (measured, DISPLAY / COMP / COMP-3 /
+# COMP-5 / an expression): the low 32 bits as an int, a negative one 0. 10^15 is CBSA BANKDATA's shipped seed.
+LARGE_SEEDS = {2147483648: 0, 1000000000000000: 0, 999999999999999999: 0, 4294967296 + 42: 42}
+RANDOM_SEQUENCES |= {large: RANDOM_SEQUENCES[small] for large, small in LARGE_SEEDS.items()}
 
 
 @pytest.mark.skipif(_java() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
@@ -87,7 +91,7 @@ def test_random_is_the_oracles_sequence_and_refuses_what_ibm_does_not_allow(tmp_
         f"  for (long s : new long[] {{{', '.join(f'{s}L' for s in seeds)}}}) {{\n"
         "    System.out.println(r.next(BigDecimal.valueOf(s)).toPlainString() + ' ' + r.next().toPlainString() + ' '"
         " + r.next().toPlainString()); }\n"
-        '  for (String bad : new String[] {"-1", "2147483648", "1.5"}) {\n'
+        '  for (String bad : new String[] {"-1", "1.5"}) {\n'
         '    try { r.next(new BigDecimal(bad)); System.out.println("taken " + bad); }\n'
         '    catch (IllegalArgumentException e) { System.out.println("refused " + bad); } } } }\n'
     )
@@ -107,5 +111,5 @@ def test_random_is_the_oracles_sequence_and_refuses_what_ibm_does_not_allow(tmp_
 
     want = [" ".join(exact(n) for n in RANDOM_SEQUENCES[0][:2])]
     want += [" ".join(exact(n) for n in RANDOM_SEQUENCES[s]) for s in seeds]
-    want += ["refused -1", "refused 2147483648", "refused 1.5"]
+    want += ["refused -1", "refused 1.5"]
     assert got == want

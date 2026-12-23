@@ -2,7 +2,7 @@
       * MQCBD callback descriptor, version 1 (156 bytes on 31-bit
       * z/OS; 4-byte pointer slots). Source: IBM MQ 9.4 documentation,
       * "MQCBD - Callback descriptor". MQCB / MQCTL registration and
-      * control are modelled; delivery is refused (W6, W17).
+      * control and delivery are modelled (W6, W17).
         10 MQCBD.
            15 MQCBD-STRUCID         PIC X(4) VALUE 'CBD '.
            15 MQCBD-VERSION         PIC S9(9) BINARY VALUE 1.

@@ -1490,7 +1490,7 @@ static int serve(const unsigned char *hconn, int h) {
  * active, or (MQOP_START) there is nothing to deliver. Nothing else fills a queue meanwhile (W2), so a MQOP_START_WAIT
  * with nothing left to call stops the run by name. The twin of QueueManager.deliver. */
 static void deliver(const unsigned char *hconn) {
-    int idle = 0;
+    int turns = 0;
     ask = 0;
     for (;;) {
         if (!any_active()) {
@@ -1515,8 +1515,7 @@ static void deliver(const unsigned char *hconn) {
             held = 1;
             return;
         }
-        idle = removed == 1 ? 0 : idle + 1;
-        if (idle > 1000) refuse("MQCTL", "a delivery that goes on without removing a message");
+        if (++turns > 10000) refuse("MQCTL", "a delivery of more than 10000 turns that does not end");
     }
 }
 

@@ -187,14 +187,22 @@ def SET(h: int, selectors: list[int], intcount: int = 1, charlen: int = 0, selco
     return ("SET", *INQ(h, selectors, intcount, charlen, selcount)[1:])
 
 
-def cbd(strucid="CBD ", version=1, kind=1, options=0, function=0, name="", area=b"") -> bytes:
+def cbd(strucid="CBD ", version=1, kind=1, options=0, function=0, name="", area=b"", maxlen=-1) -> bytes:
     """An MQCBD version 1 (IBM MQ documentation, "MQCBD"): a message consumer naming one routine."""
     head = _c(strucid, 4) + _l(version) + _l(kind) + _l(options) + _c(area.decode(), 4, b"\0")
-    return head + _l(function) + _c(name, 128) + _l(-1)
+    return head + _l(function) + _c(name, 128) + _l(maxlen)
 
 
-def CB(h: int, operation: int, desc: bytes | None = None):
-    return ("CB", str(h), str(operation), desc.hex() if desc is not None else "-")
+def CB(h: int, operation: int, desc: bytes | None = None, m: bytes | None = None, g: bytes | None = None):
+    """An MQCB. `m` / `g`: the MsgDesc and GetMsgOpts a delivery gets with (b"": none given)."""
+    m, g = md() if m is None else m, gmo() if g is None else g
+    return ("CB", str(h), str(operation), desc.hex() if desc is not None else "-", m.hex() or "-", g.hex() or "-")
+
+
+# The consumer routines both drivers register, by CallbackName. Each prints what it is given as an "EV cb" line, adds 1
+# to its CallbackArea, and does what its name says.
+CONSUMERS = ("PLAIN", "OTHER", "STOP", "SUSPEND", "SUSRES", "STOPSUS", "DEREG", "SUSME", "CLOSE", "COMMIT",
+             "BACKONCE", "BACK", "REREG", "START", "DISC")  # fmt: skip
 
 
 def CTL(operation: int):
@@ -202,7 +210,7 @@ def CTL(operation: int):
 
 
 def _callback_scripts() -> list:
-    """W6 / W17 (#11607): MQCB registration and MQCTL control state; delivery and odd descriptors are refused."""
+    """W6 / W17 (#11607): MQCB registration and MQCTL control state; odd descriptors are refused."""
     opened = (OPEN("A", INPUT_SHARED | BROWSE), "0/0")
     reg, dereg, susp, resume = 256, 512, 65536, 131072
     start, wait, stop = 1, 2, 4
@@ -256,27 +264,13 @@ def _callback_scripts() -> list:
             (CB(1, susp), "2/2019"),
             (CTL(susp), "2/2448"),  # MQCLOSE deregistered it
         ),
-        one("delivery-start-wait-refused", (CB(1, reg, named), "0/0"), (CTL(wait), REFUSED)),
-        one(
-            "delivery-resumed-refused", (CB(1, reg | susp, named), "0/0"), (CB(1, resume), "0/0"), (CTL(wait), REFUSED)
-        ),
+        one("unknown-consumer-refused", (CB(1, reg, named), "0/0"), (CTL(wait), REFUSED)),
+        one("no-descriptors-refused", (CB(1, reg, cbd(name="PLAIN"), b"", b""), "0/0"), (CTL(wait), REFUSED)),
+        one("max-length-refused", (CB(1, reg, cbd(name="PLAIN", maxlen=-2)), REFUSED)),
         one("cics-start-refused", (CTL(start), REFUSED)),
     ]
     # batch: the connection comes first; MQDISC deregisters
     opened_b = (OPEN("A", INPUT_SHARED), "0/0")
-    scripts.append(
-        (
-            "callback-delivery-start-refused",
-            state(q("A"), mode="batch"),
-            [
-                (("CONN", "-"), "0/0"),
-                opened_b,
-                (CTL(start), "2/2488"),
-                (CB(1, reg, named), "0/0"),
-                (CTL(start), REFUSED),
-            ],
-        )
-    )
     scripts.append(
         (
             "callback-batch",
@@ -320,6 +314,79 @@ def _callback_scripts() -> list:
             ],
         )
     )
+    return scripts
+
+
+def _delivery_scripts() -> list:
+    """W17 (#11607): MQCTL gives messages to MQCB consumers (IBM MQ documentation, "MQCB_FUNCTION", "MQCTL")."""
+    reg, dereg, resume, susp = 256, 512, 131072, 65536
+    start, wait, stop = 1, 2, 4
+    two = (q("A", "one", "two"),)
+
+    def use(name, **k):
+        return cbd(name=name, **{x: v for x, v in k.items() if x in ("maxlen", "area")})
+
+    def cics(name, *steps, queues=two, opts=INPUT_SHARED | BROWSE, faults=None):
+        st = state(*queues) if faults is None else {**state(*queues), "faults": faults}
+        return (f"deliver-{name}", st, [(OPEN("A", opts), "0/0"), *steps])
+
+    def batch(name, *steps, queues=two, opts=INPUT_SHARED | BROWSE):
+        head = [(("CONN", "-"), "0/0"), (OPEN("A", opts), "0/0")]
+        return (f"deliver-batch-{name}", state(*queues, mode="batch"), [*head, *steps])
+
+    def one(consumer, *after, m=None, g=None, **k):
+        return [(CB(1, reg, use(consumer, **k), m, g), "0/0"), (CTL(wait), "0/0"), *after]
+
+    both = (q("A", "one", "two"), q("B", "three"))
+    open_b = (OPEN("B", INPUT_SHARED), "0/0")
+    rest = (GET(1), "0/0")  # the message the consumer was not given is still there
+    empty = (GET(1), "2/2033")
+    scripts = [
+        cics("stop", *one("STOP"), rest),
+        cics("suspend-resume", *one("SUSPEND"), (CTL(resume), "0/0"), (CTL(stop), "0/0"), empty),
+        cics("stop-outranks-suspend", *one("STOPSUS"), (CTL(resume), "0/0"), rest),
+        cics("deregister", *one("DEREG"), rest, (CB(1, dereg), "2/2448")),
+        cics("suspend-itself", *one("SUSME"), rest, (CB(1, resume), "0/0")),
+        cics("close", *one("CLOSE"), (GET(1), "2/2019")),
+        cics("nothing-ends-it", (CB(1, reg, use("PLAIN")), "0/0"), (CTL(wait), REFUSED)),
+        cics("resume-cancels-suspend", (CB(1, reg, use("SUSRES")), "0/0"), (CTL(wait), REFUSED)),
+        cics("start-inside-refused", (CB(1, reg, use("START")), "0/0"), (CTL(wait), REFUSED)),
+        cics("disc-inside-refused", (CB(1, reg, use("DISC")), "0/0"), (CTL(wait), REFUSED)),
+        cics("empty-wait-interval", *one("STOP", g=gmo(G_WAIT, 5000)), queues=(q("A"),)),
+        cics("fits", *one("STOP", maxlen=100), rest),
+        cics("truncated-accepted", *one("STOP", maxlen=2, g=gmo(G_TRUNC)), rest),
+        cics("truncated-failed", *one("STOP", maxlen=2), rest, (GET(1), "0/0"), empty),
+        cics("match-correlid", (OPEN("A", OUTPUT), "0/0"),
+             (PUT(2, "kay", P_NOSYNC, md(format="MQSTR", correlid=b"K")), "0/0"),
+             (CB(1, reg, use("STOP"), md(correlid=b"K")), "0/0"), (CTL(wait), "0/0"), rest),
+        cics("get-answers-another-reason", (CB(1, reg, use("PLAIN")), "0/0"), (CTL(wait), REFUSED), opts=BROWSE),
+        cics("injected-fault", (CB(1, reg, use("STOP")), "0/0"), (CTL(wait), "2/2009"), (CTL(wait), "0/0"), rest,
+             faults=[{"call": "MQCTL", "nth": 1, "reason": 2009}]),
+    ]  # fmt: skip
+    scripts += [
+        batch("drain", (CB(1, reg, use("PLAIN")), "0/0"), (CTL(start), "0/0"), (CTL(stop), "0/0"), empty),
+        batch("take-turns", open_b, (CB(1, reg, use("PLAIN")), "0/0"), (CB(2, reg, use("OTHER")), "0/0"),
+              (CTL(start), "0/0"), (("DISC",), "0/0"), queues=both),
+        batch("one-queue-two-consumers", (OPEN("A", INPUT_SHARED), "0/0"), (CB(1, reg, use("PLAIN")), "0/0"),
+              (CB(2, reg, use("OTHER")), "0/0"), (CTL(start), "0/0"), (CTL(stop), "0/0")),
+        batch("suspended-consumer", open_b, (CB(1, reg | susp, use("PLAIN")), "0/0"), (CB(2, reg, use("OTHER")), "0/0"),
+              (CTL(start), "0/0"), (CTL(stop), "0/0"), (CB(1, resume), "0/0"), (CTL(start), "0/0"), queues=both),
+        batch("replaced-registration", (CB(1, reg, use("REREG", area=b"AAA")), "0/0"), (CTL(start), "0/0")),
+        batch("empty-wait-zero", (CB(1, reg, use("PLAIN"), g=gmo(G_WAIT, 0)), "0/0"), (CTL(start), "0/0")),
+        batch("empty-unlimited", (CB(1, reg, use("PLAIN"), g=gmo(G_WAIT, -1)), "0/0"), (CTL(start), "0/0")),
+        batch("finite-wait-refused", (CB(1, reg, use("PLAIN"), g=gmo(G_WAIT, 5000)), "0/0"), (CTL(start), REFUSED)),
+        batch("browse-next", (CB(1, reg, use("PLAIN"), g=gmo(G_BROWSE_NEXT)), "0/0"), (CTL(start), "0/0"),
+              (CTL(stop), "0/0"), rest),
+        batch("commit", (CB(1, reg, use("COMMIT"), g=gmo(G_SYNC)), "0/0"), (CTL(start), "0/0"), (CTL(stop), "0/0"),
+              empty),
+        batch("backout-once", (CB(1, reg, use("BACKONCE"), g=gmo(G_SYNC)), "0/0"), (CTL(start), "0/0")),
+        batch("backout-always-refused", (CB(1, reg, use("BACK"), g=gmo(G_SYNC)), "0/0"), (CTL(start), REFUSED)),
+        batch("call-while-started-refused", (CB(1, reg, use("PLAIN")), "0/0"), (CTL(start), "0/0"),
+              (GET(1), REFUSED)),
+        batch("started-twice-refused", (CB(1, reg, use("PLAIN")), "0/0"), (CTL(start), "0/0"),
+              (CTL(start), REFUSED)),
+        batch("start-without-consumer", (CTL(start), "2/2488")),
+    ]  # fmt: skip
     return scripts
 
 
@@ -1371,6 +1438,7 @@ def _logical_get_scripts() -> list:
 
 
 SCRIPTS += _callback_scripts()
+SCRIPTS += _delivery_scripts()
 SCRIPTS += _logical_get_scripts()
 
 # ---- model queues and temporary dynamic queues (MQSAMDL): a made name is the DynamicQName prefix and a counter
@@ -1444,6 +1512,8 @@ int MQCB(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigne
 int MQCTL(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 int MQSTAT(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*);
 void ggmq_uow_end(int);
+typedef void (*ggmq_consumer_fn)(unsigned char *, unsigned char *, unsigned char *, unsigned char *, unsigned char *);
+void ggmq_consumer(const char *, ggmq_consumer_fn);
 static void hx(const unsigned char *p, int n) { for (int i = 0; i < n; i++) printf("%02X", p[i]); }
 void ggcics_event(const char *line, const char *data, int len) {
     printf("EV %s", line);
@@ -1455,14 +1525,52 @@ static int unhex(const char *h, unsigned char *o) { int n = 0; unsigned v; if (!
 static void l(unsigned char *p, int v) { p[0] = (unsigned char)((unsigned)v >> 24); p[1] = (unsigned char)((unsigned)v >> 16);
     p[2] = (unsigned char)((unsigned)v >> 8); p[3] = (unsigned char)v; }
 static int g(const unsigned char *p) { return (int)((unsigned)p[0] << 24 | (unsigned)p[1] << 16 | (unsigned)p[2] << 8 | p[3]); }
+static void consume(const char *name, unsigned char *hconn, unsigned char *md, unsigned char *gmo,
+                    unsigned char *buffer, unsigned char *ctx) {
+    unsigned char hobj[4], opt[4], cc[4], rc[4], desc[156], area = ctx[19];
+    int len = g(ctx + 36), bl = g(ctx + 40);
+    memcpy(hobj, ctx + 12, 4);
+    printf("EV cb %s type=%d answer=%d/%d hobj=%d len=%d buflen=%d area=", name, g(ctx + 8), g(ctx + 24), g(ctx + 28),
+           g(hobj), len, bl);
+    hx(ctx + 16, 4);
+    printf(" data=");
+    if (buffer) hx(buffer, len < bl ? len : bl);
+    printf("\n");
+    ctx[19]++;
+    l(cc, -9); l(rc, -9);
+    if (!strcmp(name, "STOP") || !strcmp(name, "STOPSUS")) { l(opt, 4); MQCTL(hconn, opt, desc, cc, rc); }
+    if (!strcmp(name, "SUSPEND") || !strcmp(name, "STOPSUS") || !strcmp(name, "SUSRES")) {
+        l(opt, 65536); MQCTL(hconn, opt, desc, cc, rc);
+    }
+    if (!strcmp(name, "SUSRES")) { l(opt, 131072); MQCTL(hconn, opt, desc, cc, rc); }
+    if (!strcmp(name, "START")) { l(opt, 2); MQCTL(hconn, opt, desc, cc, rc); }
+    if (!strcmp(name, "DEREG")) { l(opt, 512); MQCB(hconn, opt, desc, hobj, md, gmo, cc, rc); }
+    if (!strcmp(name, "SUSME")) { l(opt, 65536); MQCB(hconn, opt, desc, hobj, md, gmo, cc, rc); }
+    if (!strcmp(name, "CLOSE")) { l(opt, 0); MQCLOSE(hconn, hobj, opt, cc, rc); }
+    if (!strcmp(name, "COMMIT")) MQCMIT(hconn, cc, rc);
+    if (!strcmp(name, "BACK") || (!strcmp(name, "BACKONCE") && area == 0)) MQBACK(hconn, cc, rc);
+    if (!strcmp(name, "DISC")) MQDISC(hconn, cc, rc);
+    if (!strcmp(name, "REREG")) {
+        memset(desc, 0, sizeof desc);
+        memcpy(desc, "CBD ", 4); l(desc + 4, 1); l(desc + 8, 1); memcpy(desc + 24, "PLAIN", 5); l(desc + 152, -1);
+        l(opt, 256); MQCB(hconn, opt, desc, hobj, md, gmo, cc, rc);
+    }
+}
+#define CONSUMER(N) \
+    static void c_##N(unsigned char *h, unsigned char *m, unsigned char *o, unsigned char *b, unsigned char *x) { \
+        consume(#N, h, m, o, b, x); \
+    }
+CONSUMER_LIST(CONSUMER)
 int main(void) {
     static char line[100000], a[50000], b[2000], c[2000], d[50000];
     static unsigned char x1[50000], x2[2000], x3[2000], buf[50000];
     unsigned char hconn[4], opt[4], hobj[4], cc[4], rc[4], bl[4], dl[4];
     l(hconn, 0);
+#define REGISTER(N) ggmq_consumer(#N, c_##N);
+    CONSUMER_LIST(REGISTER)
     setvbuf(stdout, NULL, _IONBF, 0);
     while (fgets(line, sizeof line, stdin)) {
-        char verb[16];
+        char verb[16], e[512] = "";
         memset(a, 0, sizeof a); memset(b, 0, sizeof b); memset(c, 0, sizeof c); memset(d, 0, sizeof d);
         if (sscanf(line, "%15s %49999s %1999s %1999s %49999s", verb, a, b, c, d) < 1) continue;
         l(cc, -9); l(rc, -9);
@@ -1508,8 +1616,9 @@ int main(void) {
         }
         if (!strcmp(verb, "CB")) {
             l(hobj, atoi(a)); l(opt, atoi(b));
-            memset(x1, 0, sizeof x1);
-            unhex(c, x1);
+            memset(x1, 0, sizeof x1); memset(x2, 0, sizeof x2); memset(x3, 0, sizeof x3);
+            sscanf(line, "%*s %*s %*s %*s %*s %511s", e);
+            unhex(c, x1); unhex(d, x2); unhex(e, x3);
             MQCB(hconn, opt, x1, hobj, x2, x3, cc, rc);
             printf("CB %d/%d\n", g(cc), g(rc)); continue;
         }
@@ -1558,11 +1667,44 @@ import java.util.List;
 import java.util.Map;
 
 public class Probe {
+    static final String[] CONSUMERS = {__CONSUMERS__};
     static final HexFormat H = HexFormat.of().withUpperCase();
     static byte[] l(int v) { return new byte[] {(byte) (v >>> 24), (byte) (v >>> 16), (byte) (v >>> 8), (byte) v}; }
     static int g(byte[] b) { return (b[0] & 0xFF) << 24 | (b[1] & 0xFF) << 16 | (b[2] & 0xFF) << 8 | (b[3] & 0xFF); }
     static byte[] x(String h) { return h.equals("-") ? new byte[0] : H.parseHex(h); }
     static Ref r(byte[] b) { return new Ref(b, 0); }
+    static void consume(QueueManager qm, String name, Ref hconn, Ref md, Ref gmo, Ref buffer, Ref ctx) {
+        byte[] c = ctx.b(), hobj = java.util.Arrays.copyOfRange(c, 12, 16), cc = l(-9), rc = l(-9);
+        int len = g(java.util.Arrays.copyOfRange(c, 36, 40)), bl = g(java.util.Arrays.copyOfRange(c, 40, 44));
+        int area = c[19];
+        System.out.println("EV cb " + name + " type=" + g(java.util.Arrays.copyOfRange(c, 8, 12)) + " answer="
+                + g(java.util.Arrays.copyOfRange(c, 24, 28)) + "/" + g(java.util.Arrays.copyOfRange(c, 28, 32))
+                + " hobj=" + g(hobj) + " len=" + len + " buflen=" + bl + " area=" + H.formatHex(c, 16, 20)
+                + " data=" + (buffer.b().length == 0 ? "" : H.formatHex(buffer.b(), 0, Math.min(len, bl))));
+        c[19]++;
+        Ref none = r(new byte[0]), k = r(cc), s = r(rc), h = r(hobj);
+        if (name.equals("STOP") || name.equals("STOPSUS")) qm.mqctl(hconn, r(l(4)), none, k, s);
+        if (name.equals("SUSPEND") || name.equals("STOPSUS") || name.equals("SUSRES")) {
+            qm.mqctl(hconn, r(l(65536)), none, k, s);
+        }
+        if (name.equals("SUSRES")) qm.mqctl(hconn, r(l(131072)), none, k, s);
+        if (name.equals("START")) qm.mqctl(hconn, r(l(2)), none, k, s);
+        if (name.equals("DEREG")) qm.mqcb(hconn, r(l(512)), none, h, md, gmo, k, s);
+        if (name.equals("SUSME")) qm.mqcb(hconn, r(l(65536)), none, h, md, gmo, k, s);
+        if (name.equals("CLOSE")) qm.mqclose(hconn, h, r(l(0)), k, s);
+        if (name.equals("COMMIT")) qm.mqcmit(hconn, k, s);
+        if (name.equals("BACK") || name.equals("BACKONCE") && area == 0) qm.mqback(hconn, k, s);
+        if (name.equals("DISC")) qm.mqdisc(hconn, k, s);
+        if (name.equals("REREG")) {
+            byte[] d = new byte[156];
+            System.arraycopy("CBD ".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1), 0, d, 0, 4);
+            System.arraycopy(l(1), 0, d, 4, 4);
+            System.arraycopy(l(1), 0, d, 8, 4);
+            System.arraycopy("PLAIN".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1), 0, d, 24, 5);
+            System.arraycopy(l(-1), 0, d, 152, 4);
+            qm.mqcb(hconn, r(l(256)), r(d), h, md, gmo, k, s);
+        }
+    }
     public static void main(String[] a) throws Exception {
         QueueManager qm = new QueueManager(Path.of(a[0]), (kind, kv) -> {
             StringBuilder s = new StringBuilder("EV " + kind);
@@ -1575,6 +1717,9 @@ public class Probe {
             System.out.println(s);
         }, a[1], a[2]);
         byte[] hconn = l(0);
+        for (String name : CONSUMERS) {
+            qm.consumer(name, (h, md, gmo, buffer, ctx) -> consume(qm, name, h, md, gmo, buffer, ctx));
+        }
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
         String line;
         try {
@@ -1644,7 +1789,7 @@ public class Probe {
                     }
                     case "CB" -> {
                         qm.mqcb(r(hconn), r(l(Integer.parseInt(t[2]))), r(x(t[3])), r(l(Integer.parseInt(t[1]))),
-                                r(new byte[0]), r(new byte[0]), r(cc), r(rc));
+                                r(x(t[4])), r(x(t[5])), r(cc), r(rc));
                         System.out.println("CB " + g(cc) + "/" + g(rc));
                     }
                     case "CTL" -> {
@@ -1721,7 +1866,8 @@ def c_driver(tmp_path_factory):
     if not shutil.which("gcc"):
         pytest.skip("needs a C compiler")
     d = tmp_path_factory.mktemp("mq_c")
-    (d / "driver.c").write_text(C_DRIVER, newline="\n")
+    listed = "#define CONSUMER_LIST(X) " + " ".join(f"X({n})" for n in CONSUMERS) + "\n"
+    (d / "driver.c").write_text(listed + C_DRIVER, newline="\n")
     run = subprocess.run(  # noqa: S603
         ["gcc", "-O0", "-Wall", "-o", str(d / "t"), str(d / "driver.c"), str(MQ_C)],
         capture_output=True, text=True, check=False,
@@ -1946,7 +2092,8 @@ def test_the_runtime_is_the_oracle_model_byte_for_byte(c_driver, tmp_path):
     (src / "p/cobolrt/mq").mkdir(parents=True)
     for f in (RT / "mq").glob("QueueManager.java"):
         (src / "p/cobolrt/mq" / f.name).write_text(f.read_text(encoding="utf-8").replace("__PACKAGE__", "p"))
-    (src / "Probe.java").write_text(JAVA_PROBE)
+    names = ", ".join(f'"{n}"' for n in CONSUMERS)
+    (src / "Probe.java").write_text(JAVA_PROBE.replace("__CONSUMERS__", names))
     jdk = _jdk()
     javac_run([str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(tmp_path / "classes"), *map(str, src.rglob("*.java"))],
                    check=True)  # fmt: skip
@@ -2859,3 +3006,39 @@ def test_the_retained_publication_reaches_the_managed_queue(c_driver, tmp_path):
 def test_cfg_rejects_a_topic_the_model_does_not_hold(bad):
     with pytest.raises(ValueError, match="topic"):
         EQ.cfg({**QM, "mode": "batch", "queues": {}, **bad}, "latin-1")
+
+
+def test_a_consumer_is_given_what_ibm_says(c_driver, tmp_path):
+    """W17 (#11607), IBM MQ documentation "MQCB_FUNCTION" and "MQCBC": the CallType, the codes, the lengths, the
+    CallbackArea kept between calls, and the order of two consumers (assumed: one message a turn)."""
+
+    def given(name):
+        script = next(s for s in SCRIPTS if s[0] == f"deliver-{name}")
+        lines = [x.split()[2:] for x in _run_c(c_driver, *script, tmp_path) if x.startswith("EV cb ")]
+        return [(x[0], dict(f.split("=", 1) for f in x[1:])) for x in lines]
+
+    def text(got):
+        return [bytes.fromhex(f["data"]).decode() for _, f in got]
+
+    got = given("batch-drain")
+    assert text(got) == ["one", "two"]
+    assert [(f["type"], f["answer"], f["area"][-2:]) for _, f in got] == [("6", "0/0", "00"), ("6", "0/0", "01")]
+    turns = given("batch-take-turns")
+    assert [n for n, _ in turns] == ["PLAIN", "OTHER", "PLAIN"] and text(turns) == ["one", "three", "two"]
+    assert text(given("suspend-resume")) == ["one", "two"]
+    for name, data, kind, answer, length, buflen in [
+        ("truncated-accepted", "on", "6", "1/2079", "3", "2"),
+        ("truncated-failed", "on", "7", "1/2080", "3", "2"),
+        ("fits", "one", "6", "0/0", "3", "100"),
+    ]:
+        ((_, f),) = got = given(name)
+        assert text(got) == [data]
+        assert (f["type"], f["answer"], f["len"], f["buflen"]) == (kind, answer, length, buflen), name
+    ((_, f),) = given("empty-wait-interval")
+    assert (f["type"], f["answer"], f["data"]) == ("7", "2/2033", "")
+    once = given("batch-empty-wait-zero")  # WAIT 0: told once that the queue is empty, after its messages
+    assert [f["answer"] for _, f in once] == ["0/0", "0/0", "2/2033"]
+    assert text(given("batch-empty-unlimited")) == ["one", "two"]  # an unlimited wait is never told
+    assert text(given("batch-browse-next")) == ["one", "two"]
+    assert text(given("batch-backout-once")) == ["one", "one", "two"]
+    assert text(given("match-correlid")) == ["kay"]

@@ -5075,11 +5075,17 @@
   {
    "id": "RT-MQ-CALLBACK",
    "family": "MQ",
-   "title": "MQCB / MQCTL: a callback is registered, suspended and deregistered per handle and the control calls answer 0, 2448 or 2488; delivery is refused by name",
+   "title": "MQCB / MQCTL: a callback is registered, suspended and deregistered per handle and the control calls answer 0, 2448 or 2488; START / START_WAIT give its messages to a consumer routine",
    "methods": [
     "mqcb",
     "mqctl",
-    "callbackNamedOnce"
+    "callbackNamedOnce",
+    "consumer",
+    "registration",
+    "anyActive",
+    "deliver",
+    "serve",
+    "take"
    ],
    "ibm": {
     "doc": "mq-refdev",

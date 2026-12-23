@@ -1812,7 +1812,7 @@ public final class QueueManager {
      *  MQOP_START_WAIT with nothing left to call stops the run by name. */
     // [rule RT-MQ-CALLBACK]
     private void deliver(Ref hconn) {
-        int idle = 0;
+        int turns = 0;
         ask = 0;
         while (true) {
             if (!anyActive()) {
@@ -1845,9 +1845,8 @@ public final class QueueManager {
                 held = true;
                 return;
             }
-            idle = removed == 1 ? 0 : idle + 1;
-            if (idle > 1000) {
-                throw refused("MQCTL", "a delivery that goes on without removing a message");
+            if (++turns > 10000) {
+                throw refused("MQCTL", "a delivery of more than 10000 turns that does not end");
             }
         }
     }

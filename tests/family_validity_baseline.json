@@ -219,6 +219,16 @@
     "recall": 0.966,
     "status": "ok"
    },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 2599,
+    "n_family": 2434,
+    "n_oracle": 2457,
+    "pinned": true,
+    "precision": 0.998,
+    "recall": 0.988,
+    "status": "ok"
+   },
    "regex_execution": {
     "corpus": "redis",
     "functions": 6073,
@@ -456,6 +466,16 @@
     "precision": null,
     "recall": null,
     "status": "no-instances"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1075,
+    "n_family": 808,
+    "n_oracle": 715,
+    "pinned": true,
+    "precision": 0.859,
+    "recall": 0.971,
+    "status": "ok"
    },
    "regex_execution": {
     "corpus": "language-crucible v1.9.0",
@@ -708,6 +728,16 @@
     "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1227,
+    "n_family": 3,
+    "n_oracle": 1,
+    "pinned": true,
+    "precision": 0.333,
+    "recall": 1.0,
+    "status": "over-counts"
    },
    "regex_execution": {
     "corpus": "jellyfin",
@@ -1056,6 +1086,16 @@
     "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1314,
+    "n_family": 621,
+    "n_oracle": 977,
+    "pinned": true,
+    "precision": 0.961,
+    "recall": 0.611,
+    "status": "misses"
    },
    "regex_execution": {
     "corpus": "prometheus",
@@ -3002,6 +3042,16 @@
     "pinned": true,
     "precision": 1.0,
     "recall": 0.97,
+    "status": "ok"
+   },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1905,
+    "n_family": 37,
+    "n_oracle": 37,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
     "status": "ok"
    },
    "regex_execution": {

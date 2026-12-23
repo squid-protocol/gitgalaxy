@@ -71,7 +71,7 @@ its real wall clock.
 | You ask | GitGalaxy gives you |
 |---|---|
 | *What is this repository made of?* | Language composition and the overall state of the repository, on the first page of the [architecture brief](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/gitgalaxy_architecture_brief.md). |
-| *What is load-bearing? What breaks if I change this?* | An import graph and a function call graph, with PageRank, articulation points, choke points and cycles. [Call graph](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/function_call_graph.md) · [graph accuracy](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/graph_accuracy.md) |
+| *What is load-bearing? What breaks if I change this?* | An import graph and a function call graph, with PageRank, articulation points, choke points and cycles. `gitgalaxy neighbourhood` lists a function's callers and callees two calls out, other files first; it is a place to start looking, not a complete list ([what it catches and misses](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-30-call-neighbourhood.md)). [Call graph](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/function_call_graph.md) · [graph accuracy](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/graph_accuracy.md) |
 | *Where should I read first?* | The heaviest functions and files, ranked, with the ranking formula printed in the report. |
 | *Where are secrets, unsafe calls, dynamic execution, I/O, concurrency?* | The Structural Surface Profile, 13 per-file vectors that show where each pattern concentrates. [Vectors](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/vectors.md) |
 | *What dependencies are actually on disk?* | A CycloneDX SBOM from the scan itself, plus supply-chain audits. [SBOM](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/04-02-sbom-generator.md) |
@@ -548,8 +548,8 @@ Commands guaranteed with `--offline`:
 - the three supply-chain commands (`vault_sentinel`, `import_policy_gate`, `binary_anomaly_detector`);
 - the two log scanners (`pii_leak_hunter`, `log_scanner`);
 - the ETL unpacker and the microservice slicer (`cobol_etl_unpacker`, `cobol_microservice_slicer`);
-- the `gitgalaxy` sensor subcommands (`reach`, `libsurface`, `activity`, `change`, `blast`) and the API network map
-  (`full_api_network_map`);
+- the `gitgalaxy` sensor subcommands (`reach`, `neighbourhood`, `libsurface`, `activity`, `change`, `blast`) and the
+  API network map (`full_api_network_map`);
 - the cobol_to_java forges and guardrail (`cobol_to_java_api_contract_forge`, `cobol_to_java_spring_forge`,
   `cobol_to_java_service_forge`, `cobol_to_java_guardrail`), the test forge, the batch harness and proof reach
   (`cobol_to_java_test_forge`, `batch_test_harness`, `proof_reach`);

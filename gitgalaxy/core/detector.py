@@ -66,13 +66,15 @@ from gitgalaxy.core.php_module_text import module_text as php_module_text
 from gitgalaxy.core.pli_calls import blank_sequence_fields
 from gitgalaxy.core.preproc_toggles import toggle_condition_value
 from gitgalaxy.core.prism import CPP_CHAR_LITERAL_PATTERN, CPP_DIGIT_SEPARATED_NUMBER_PATTERN, CPP_LANG_IDS
-from gitgalaxy.core.python_outside_receivers import ORIGIN_PREFIX, is_constructor_chain
+from gitgalaxy.core.python_outside_receivers import NONE_PREFIX, ORIGIN_PREFIX, is_constructor_chain
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
     cpp_const_receivers,
     file_field_types,
     js_call_result_heads,
     js_callback_receivers,
+    js_factory_lookup,
+    js_field_namespaces,
     js_local_value_scopes,
     js_param_scopes,
     js_parameter_calls,
@@ -3868,15 +3870,18 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
     the answer is a class it knows; a factory function's name is ignored there.
 
     `@from:<name>` keeps the head of the constructor chain (`threading` of `threading.Event()`), so the resolver
-    can tell a library's object from a repo class's (#10711).
+    can tell a library's object from a repo class's (#10711). `x = None` is a placeholder and does not hide it
+    (#11127); a `self.x` bound to nothing else is marked `@none:self.x`.
     """
     found: dict[str, str | None] = {}
     heads: dict[str, set[str]] = {}
 
-    def note(name: str, cls: str | None, ctor: bool = False) -> None:
+    def note(name: str, cls: str | None, ctor: bool = False, placeholder: bool = False) -> None:
         if name not in receivers:
             return
-        heads.setdefault(name, set()).add(cls.split(".", 1)[0] if ctor and cls and is_constructor_chain(cls) else "")
+        if not placeholder:
+            head = cls.split(".", 1)[0] if ctor and cls and is_constructor_chain(cls) else ""
+            heads.setdefault(name, set()).add(head)
         leaf = cls.rsplit(".", 1)[-1] if cls else None
         if name in found and found[name] != leaf:
             found[name] = None
@@ -3893,7 +3898,7 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
             note(name, annotation)
             continue
         call = _RECV_CTOR.match(rhs)
-        note(name, call.group(1) if call else None, ctor=True)
+        note(name, call.group(1) if call else None, ctor=True, placeholder=rhs.partition("#")[0].strip() == "None")
     for m in _RECV_WITH.finditer(text):
         note(m.group(2), m.group(1), ctor=True)
     for m in _RECV_FOR.finditer(text):
@@ -3904,6 +3909,9 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
     for name, seen in heads.items():
         if len(seen) == 1 and (head := next(iter(seen))):
             types[ORIGIN_PREFIX + name] = head
+    for name in found:
+        if name.startswith("self.") and name not in heads:
+            types[NONE_PREFIX + name] = "1"
     return types
 
 
@@ -6976,6 +6984,8 @@ class StructuralExtractor:
         self.raw_content_lines: list[str] = []
         # Java receiver typing (#3772): the current file's declared variable types
         self._file_declared_types: dict[str, str | None] | None = None
+        self._js_field_namespaces: dict[str, str] = {}
+        self._js_factories: Callable[[str], frozenset[str]] | None = None
         # `literal_shields` copies of the current file's segments, shared by the class pass and the scope filters
         self._shielded_segments: dict[tuple[str, str], str] = {}
         # Pinned explicitly: LANGUAGE_DEFINITIONS (assigned to this same
@@ -9553,7 +9563,7 @@ class StructuralExtractor:
                         end = code_stream.find("\n", end) + 1 or len(code_stream)
                     text = self._apply_literal_shield(code_stream[start:end], self.primary_lang_id)
                     spans: dict[str, list[tuple[int, int]]] = {}
-                    for names, lo, hi, _ in js_param_scopes(text) + js_local_value_scopes(text):
+                    for names, lo, hi, _ in js_param_scopes(text) + js_local_value_scopes(text, self._js_factories):
                         for name in names:
                             spans.setdefault(name, []).append((lo, hi))
                     first = bisect.bisect_right(starts, (outer["start_line"], chr(0x10FFFF)))
@@ -11559,6 +11569,11 @@ class StructuralExtractor:
         if lang_id in TYPED_LANGS and self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
             # #8161 (X3): the file's struct/class fields, for `self.x` / `this.x` receivers
             self._file_declared_types = file_field_types(lang_id, self._apply_literal_shield(code, lang_id))
+        self._js_field_namespaces, self._js_factories = {}, None
+        if lang_id in ("javascript", "typescript"):
+            whole_file = self._apply_literal_shield(code, lang_id)
+            self._js_field_namespaces = js_field_namespaces(whole_file)
+            self._js_factories = js_factory_lookup(whole_file)
 
         # KNOWN-MACRO SHIELD (tri-comparison sweep, cpp): a function-like macro's own
         # INVOCATION (`OPCODE(OPCODE_OPERATOR) { ... }`, godot/gdscript_vm.cpp's bytecode
@@ -17469,7 +17484,9 @@ class StructuralExtractor:
             js_scopes = js_param_scopes(js_code)
             # #10709: a bare call of a parameter (`new Promise(resolve => resolve(1))`) calls no repo function
             bare = [c for c in calls_out if "" in qualifiers_seen.get(c, ()) and c != name]
-            js_param_called = js_parameter_calls(js_code, bare, js_scopes + js_local_value_scopes(js_code))
+            js_param_called = js_parameter_calls(
+                js_code, bare, js_scopes + js_local_value_scopes(js_code, self._js_factories)
+            )
 
         receiver_types: dict[str, str] = {}
         cpp_const_method = False
@@ -17519,7 +17536,12 @@ class StructuralExtractor:
                 origins = js_call_result_heads(js_code, receivers) | js_callback_receivers(receivers, js_scopes)
                 for r, head in origins.items():
                     receiver_types[f"@from:{r}"] = head
-                for r, ns in js_type_namespaces(js_code, receiver_types).items():
+                fields = {
+                    r: ns
+                    for r, c in receiver_types.items()
+                    if c and r.startswith("this.") and (ns := self._js_field_namespaces.get(r[5:]))
+                }
+                for r, ns in (js_type_namespaces(js_code, receiver_types) | fields).items():
                     receiver_types[f"@ns:{r}"] = ns
             # #10709: the call stays in `calls_out_to` (the unit does call it); the resolver draws no edge for it
             receiver_types.update({f"@param:{c}": "1" for c in js_param_called})

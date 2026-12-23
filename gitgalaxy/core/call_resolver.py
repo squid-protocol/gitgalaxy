@@ -65,6 +65,10 @@ from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
 from gitgalaxy.core.python_outside_receivers import (
     ORIGIN_PREFIX,
+    OUTSIDE_ORIGIN,
+    class_self_origins,
+    drop_rebound_origins,
+    inherit_self_facts,
     is_outside_receiver,
     outside_names,
     repo_module_names,
@@ -2538,6 +2542,12 @@ def _js_node_io_head(head: str, imports: dict[str, str]) -> bool:
     return spec.removeprefix("node:") in _NODE_IO_MODULES
 
 
+def _js_node_io_chain(chain: str, imports: dict[str, str]) -> bool:
+    """Whether an expression chain (`net.connect()`, `new net.Socket()` as `net.Socket()`) starts at a call on a
+    Node core I/O binding."""
+    return "()" in chain and _js_node_io_head(chain.partition(".")[0].removesuffix("()"), imports)
+
+
 def _js_outside_namespace(
     receiver: str, receiver_types: dict[str, Any], caller: _File, imports: dict[str, str]
 ) -> bool:
@@ -3775,17 +3785,22 @@ def resolve_calls(
     static_memo: dict[tuple[int, str], _Bucket] = {}
 
     repo_class_self_types: dict[tuple[str, str], dict[str, str]] = {}
+    repo_names = repo_module_names(str(f.get("path", "")) for f in parsed_files)
+    self_bindings: list[tuple[tuple[str, str], dict[str, str], frozenset[str]]] = []  # #11127
     func_return_types: dict[tuple[str, str], str] = {}
     for pf in parsed_files:
         plang = str(pf.get("lang_id") or "").lower()
         if plang not in ("python", "embedded_python"):
             continue
         pgroup = _group(plang)
+        file_outside = outside_names(pf, repo_names)
         for unit in pf.get("functions", []) or []:
             pcls = unit.get("parent_class_name")
             if pcls:
                 cls_map = repo_class_self_types.setdefault((pgroup, _key(str(pcls), plang)), {})
-                for q, c in (unit.get("calls_out_receiver_types") or {}).items():
+                facts = unit.get("calls_out_receiver_types") or {}
+                self_bindings.append(((pgroup, _key(str(pcls), plang)), facts, file_outside))
+                for q, c in facts.items():
                     if q.startswith("self."):
                         if q in cls_map and cls_map[q] != c:
                             cls_map[q] = ""
@@ -3800,13 +3815,16 @@ def resolve_calls(
                 else:
                     func_return_types.setdefault(rkey, str(rtype))
 
-    repo_names = repo_module_names(str(f.get("path", "")) for f in parsed_files)
+    for origin_class, origins in class_self_origins(self_bindings).items():
+        repo_class_self_types[origin_class].update(origins)
 
     for f in parsed_files:
         src_path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
         group = _scoped_group(lang, src_path)  # #9964
-        outside = outside_names(f, repo_names) if lang in ("python", "embedded_python") else frozenset()
+        outside: frozenset[str] = frozenset()
+        if lang in ("python", "embedded_python"):
+            outside = outside_names(f, repo_names) | {OUTSIDE_ORIGIN}
         file_aliases = (namespace_aliases or {}).get(src_path, {})
         if lang in _INCLUDE_VISIBILITY_LANGS:
             visible, depth, closure = _c_visibility(imports, src_path, lang, c_sources, closures)
@@ -3937,7 +3955,8 @@ def resolve_calls(
             if pcls and lang in ("python", "embedded_python"):
                 # `self.<attr>` types set in any method of the class or a base hold in every method
                 for owner_key in reversed(_lineage(str(pcls), group, lang, parents)):
-                    self_types.update(repo_class_self_types.get((group, owner_key), {}))
+                    inherit_self_facts(self_types, repo_class_self_types.get((group, owner_key), {}))
+                drop_rebound_origins(self_types, func.get("calls_out_receiver_types") or {})
             receiver_types = {**module_types, **self_types, **(func.get("calls_out_receiver_types") or {})}
             chains: dict[str, str] = {}  # local -> the constructor chain it is bound to, as written
             if lang in _NEW_MESSAGE_LANGS:
@@ -4128,6 +4147,8 @@ def resolve_calls(
                     # #10126: one row per (unit, callee): a `std` receiver gives no link and does not speak for the others
                     options = [q for q in options if not str(receiver_types.get(q) or q).startswith("std.")] or options
 
+                js_imports: dict[str, str] = f.get("namespace_imports") or {}
+
                 def _resolve_option(
                     q: str | None,
                     *,
@@ -4141,6 +4162,7 @@ def resolve_calls(
                     _kind: str = kind,
                     _group: str = group,
                     _lang: str = lang,
+                    _js_imports: dict[str, str] = js_imports,
                     _receiver_types: dict[str, str] = receiver_types,
                     _where: _Cref | None = cref,
                     _chains: dict[str, str] = chains,
@@ -4169,6 +4191,13 @@ def resolve_calls(
                         if member is not None:
                             step_ = ("typed" if local else "qualified") if member[0] else "none"
                             return step_, member[1], q
+                    if (
+                        _lang in ("javascript", "typescript")
+                        and q == "<expr>"
+                        and _expr_chains.get(_callee)
+                        and all(_js_node_io_chain(ch, _js_imports) for ch in _expr_chains[_callee])
+                    ):
+                        return "none", None, q  # #11127: chained on a Node call (`net.connect(80).once(`)
                     if q == "<expr>" and _kind == "call" and _expr_chains.get(_callee):
                         best: tuple[str, _Definition | None, str | None] = ("none", None, q)
                         for ch in _expr_chains[_callee]:

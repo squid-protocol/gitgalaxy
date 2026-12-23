@@ -5479,6 +5479,7 @@
     "mqsub",
     "mqsubrq",
     "topicString",
+    "topicLabel",
     "noCharv",
     "sendRetained"
    ],
@@ -5486,7 +5487,7 @@
     "doc": "mq-refdev",
     "section": "MQSUB and MQSUBRQ; MQSD: Options"
    },
-   "ibm_note": "IBM: without MQSO_PUBLICATIONS_ON_REQUEST a retained publication is sent at MQSUB, with it one is sent at each MQSUBRQ, and none retained is MQRC_NO_RETAINED_MSG. Handle numbers, the managed queue's name and exact-byte topic matching are assumed",
+   "ibm_note": "IBM: without MQSO_PUBLICATIONS_ON_REQUEST a retained publication is sent at MQSUB, with it one is sent at each MQSUBRQ, and none retained is MQRC_NO_RETAINED_MSG. Handle numbers, the managed queue's name and exact-byte topic matching, trailing blanks included, are assumed",
    "options": [],
    "register": [
     "W18"

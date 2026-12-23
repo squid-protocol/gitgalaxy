@@ -749,5 +749,6 @@ vectors.md	tests/tools/test_readme_hand_counts.py
 x.md	tests/tools/test_generated_docs.py
 x_galaxy_llm.md	tests/test_golden_outputs_snapshot.py
 y.md	tests/extraction
+zlib/README.md	tests/core_engine
 zos_calibration.json	tests/tools/register.py,tests/tools/test_zos_probes.py
 zos_probes.json	tests/tools/zos_probes.py

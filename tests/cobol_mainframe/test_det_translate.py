@@ -273,6 +273,9 @@ class _RbaCics(C.Cics):
             def record_bytes(self, ref):
                 return None  # (no typed item in the record)
 
+            def digit_receiver(self, ref):
+                return False  # (no numeric item a text is written into)
+
         super().__init__(G(), None, "p")
 
     def field(self, text):

@@ -47,9 +47,7 @@ class SystemCommands:
     def text_kinds(self, text: str, sep: str) -> tuple[str, ...] | None:
         """#10822: a typed number stays typed under a FORMATTIME text of digits alone (no separator) when it is an
         unsigned DISPLAY integer named itself; None: `receiver`'s own rule (typed text only)."""
-        ref = self.ref(text)
-        plain = sep == '""' and ref.refmod is None and self.g.digit_item(self.g.resolve(ref))
-        return ("X", "NUM") if plain else None
+        return ("X", "NUM") if sep == '""' and self.g.digit_receiver(self.ref(text)) else None
 
     def dispatch_system(self, words: list[str], verb: str, key: str, opts: dict, ind: str) -> list[str] | None:  # noqa: ARG002
         """The system service commands, or None for a command of another family."""

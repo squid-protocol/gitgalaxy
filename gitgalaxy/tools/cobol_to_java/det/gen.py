@@ -1495,6 +1495,10 @@ class Gen:
         """An unsigned DISPLAY integer: text of digits alone moved to it leaves every byte a digit."""
         return it.category == "NUMERIC" and it.usage == "DISPLAY" and not it.signed and it.scale == 0
 
+    def digit_receiver(self, ref) -> bool:
+        """`ref` is such an item named itself, not a part of one by reference modification."""
+        return ref.refmod is None and self.digit_item(self.resolve(ref))
+
     @staticmethod
     def base_record(it: L.Item) -> L.Item:
         """The 01 / 77 whose storage holds `it`: an item of a REDEFINES record names that record, not its target."""

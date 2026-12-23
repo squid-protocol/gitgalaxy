@@ -1,2 +1,2 @@
-Generated output only, never edit by hand. Source: main @ ea73fafd4308747138ab5487b7cb4816441e7004
+Generated output only, never edit by hand. Source: main @ e0d6e61f31226a87e7b3535b175cb898d3808182
 Writer: archetype-validation

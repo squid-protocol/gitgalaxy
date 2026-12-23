@@ -50,7 +50,7 @@ static char qnames[MAXQ][49];
 static int qprio[MAXQ], qpers[MAXQ], qmaxd[MAXQ], nq = 0; /* qmaxd: stated MAXDEPTH, -1 when the case states none (W13) */
 /* a queue's kind: predefined, a model (MODEL mq.cfg line), a temporary dynamic queue MQOPEN made from one, or that
  * queue once deleted; qowner is the handle that made it */
-enum { Q_LOCAL, Q_MODEL, Q_TEMP, Q_DELETED };
+enum { Q_LOCAL, Q_MODEL, Q_TEMP, Q_DELETED, Q_MANAGED };
 static int qkind[MAXQ], qowner[MAXQ], ndynamic = 0;
 static char qmgr[49] = "";
 static int qmgr_ccsid = 37;
@@ -69,6 +69,13 @@ static gpos_t gpos[MAXH], back[MAXH];
 static int moved[MAXH], lost[MAXH];
 static char callbacks[MAXH]; /* MQCB (W17): 0 none, 1 registered, 2 registered and suspended */
 static int nh = 0, loaded = 0;
+/* publish/subscribe (W18): the case's retained publications (mq.cfg `T TOPIC MQMD DATA`), and the subscriptions,
+ * indexed by their Hsub's place in handles[] (that place stays closed, so every other call answers 2019 for it) */
+#define MAXT 16
+#define TOPICLEN 256
+static struct { char name[49]; unsigned char md[MDLEN]; unsigned char *data; int len; } topics[MAXT];
+static int ntopics = 0, nmanaged = 0;
+static struct { int open, on_request, hobj; char topic[TOPICLEN + 1]; } subs[MAXH];
 /* the calls the case plans to fail (mq.cfg `FAULT VERB NTH REASON`): the nth call of that verb answers the reason, unperformed */
 #define MAXF 32
 static struct { char verb[16]; int nth, reason; } faults[MAXF];
@@ -199,6 +206,14 @@ static void load(const char *call) {
             strcpy(faults[nfaults].verb, a);
             faults[nfaults].nth = x;
             faults[nfaults++].reason = y;
+        } else if (sscanf(line, "T %48s %1000s %8000s", b, c, e) == 3) {
+            if (ntopics == MAXT || unhex(c, md, MDLEN) != MDLEN) refuse(call, "a malformed mq.cfg topic line");
+            strcpy(topics[ntopics].name, b);
+            memcpy(topics[ntopics].md, md, MDLEN);
+            topics[ntopics].len = unhex(e, data, (int)sizeof data);
+            topics[ntopics].data = malloc((size_t)topics[ntopics].len + 1);
+            memcpy(topics[ntopics].data, data, (size_t)topics[ntopics].len);
+            ntopics++;
         } else if ((nf = sscanf(line, "M %48s %1000s %8000s %80s", b, c, e, g)) >= 3) {
             int q = find_q(b);
             if (q < 0 || unhex(c, md, MDLEN) != MDLEN) refuse(call, "a malformed mq.cfg message line");
@@ -442,6 +457,15 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
         ev("MQCLOSE", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, "", NULL, 0);
         return 0;
     }
+    int s = be32(hobj);
+    if (s >= 1 && s <= nh && subs[s - 1].open) { /* a subscription handle: MQCO_NONE removes a non-durable one (W18) */
+        if (be32(options)) refuse("MQCLOSE", "an option other than MQCO_NONE on a subscription");
+        subs[s - 1].open = 0;
+        put32(hobj, -1);
+        done(cc, rc, 0);
+        ev("MQCLOSE", "", 0, 0, "", NULL, 0);
+        return 0;
+    }
     int h = handle(hobj), q = h >= 0 ? handles[h].q : -1, r = h < 0 ? 2019 : 0; /* MQRC_HOBJ_ERROR */
     int o = be32(options), creator = q >= 0 && qkind[q] == Q_TEMP && qowner[q] == h;
     /* MQCO_DELETE (1) and MQCO_DELETE_PURGE (2) only on the handle that made a temporary dynamic queue */
@@ -465,6 +489,121 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
     }
     done(cc, rc, r);
     ev("MQCLOSE", qname(q), comp(r), r, "", NULL, 0);
+    return 0;
+}
+
+/* Publish/subscribe (W18): z/OS batch, a non-durable subscription to a managed queue. */
+#define SO_CREATE 2
+#define SO_MANAGED 32
+#define SO_ON_REQUEST 2048
+#define SO_FAIL_IF_QUIESCING 8192
+#define SDLEN 312 /* MQSD version 1 */
+
+/* the MQCHARV at `p` holds no string */
+static int no_charv(const unsigned char *p) { return !be32(p) && !be32(p + 12); }
+
+/* MQSD ObjectString, by VSOffset from the start of the MQSD and VSLength (or -1, null terminated) */
+static void topic_string(const unsigned char *sd, char *out) {
+    int off = be32(sd + 120), len = be32(sd + 128), n = 0;
+    if (be32(sd + 116) || be32(sd + 132) || off <= 0 || off > 65536 || len == 0 || len < -1 || len > TOPICLEN)
+        refuse("MQSUB", "an ObjectString other than VSOffset and a VSLength of 1-256 in the default CCSID");
+    const unsigned char *p = sd + off;
+    for (; len < 0 ? p[n] != 0 : n < len; n++) {
+        if (n == TOPICLEN || p[n] < 0x20 || p[n] > 0x7E || strchr("#+*?", p[n]))
+            refuse("MQSUB", "a topic string with a wildcard or a non-printable character, or over 256 long");
+        out[n] = (char)p[n];
+    }
+    out[n] = '\0';
+    if (!n || out[n - 1] == ' ') refuse("MQSUB", "an empty topic string, or one ending in a blank");
+}
+
+/* the topic's retained publication, if the case states one, put on the subscription's managed queue */
+static int send_retained(const char *topic, int q) {
+    for (int i = 0; i < ntopics; i++)
+        if (strcmp(topics[i].name, topic) == 0) {
+            add_msg(q, topics[i].md, topics[i].data, topics[i].len, AVAIL);
+            return 1;
+        }
+    return 0;
+}
+
+/* MQSUB (Hconn, SubDesc, Hobj, Hsub, CompCode, Reason) */
+int MQSUB(unsigned char *hconn, unsigned char *sd, unsigned char *hobj, unsigned char *hsub, unsigned char *cc,
+          unsigned char *rc) {
+    char topic[TOPICLEN + 1], extra[64];
+    load("MQSUB");
+    if (!batch_mode) refuse("MQSUB", "a subscription under CICS");
+    int fr = hconn_reason(hconn, planned("MQSUB"));
+    int o = be32(sd + 8);
+    if (fr) {
+        done(cc, rc, fr);
+        snprintf(extra, sizeof extra, " options=%d hobj=0", o);
+        ev("MQSUB", "", comp(fr), fr, extra, NULL, 0);
+        return 0;
+    }
+    if (memcmp(sd, "SD  ", 4) != 0 || be32(sd + 4) != 1) refuse("MQSUB", "an MQSD other than version 1");
+    if ((o & ~(SO_ON_REQUEST | SO_FAIL_IF_QUIESCING)) != (SO_CREATE | SO_MANAGED))
+        refuse("MQSUB", "options other than CREATE and MANAGED, with PUBLICATIONS-ON-REQUEST or FAIL-IF-QUIESCING");
+    if ((sd[12] != ' ' && sd[12] != 0) || be32(sd + 112) != -1 || !no_charv(sd + 136) || !no_charv(sd + 156)
+        || be32(sd + 200) != -3 || !no_charv(sd + 268) || be32(sd + 288) != 1 || !no_charv(sd + 292)
+        || be32(sd + 300))
+        refuse("MQSUB", "an ObjectName, SubName, SubUserData, SelectionString or ResObjectString, or a SubExpiry, "
+                        "PubPriority or SubLevel other than the default");
+    topic_string(sd, topic);
+    if (nh + 2 > MAXH || nq == MAXQ) refuse("MQSUB", "a subscription beyond the model's tables");
+    int q = nq++;
+    snprintf(qnames[q], sizeof qnames[q], "SYSTEM.MANAGED.NDURABLE.%016X", ++nmanaged);
+    qkind[q] = Q_MANAGED;
+    for (int k = 0; k < 2; k++, nh++) { /* Hobj, then Hsub (the numbering is assumed) */
+        handles[nh].q = q;
+        handles[nh].opts = k ? 0 : 2 | OO_BROWSE; /* MQOO_INPUT_SHARED and BROWSE */
+        handles[nh].open = !k;
+        handles[nh].browse = handles[nh].lock = -1;
+        memset(&order[nh], 0, sizeof order[nh]);
+        memset(&gpos[nh], 0, sizeof gpos[nh]);
+        moved[nh] = lost[nh] = 0;
+    }
+    subs[nh - 1].open = 1;
+    subs[nh - 1].on_request = !!(o & SO_ON_REQUEST);
+    subs[nh - 1].hobj = nh - 2;
+    strcpy(subs[nh - 1].topic, topic);
+    if (!(o & SO_ON_REQUEST)) send_retained(topic, q);
+    put32(hobj, nh - 1);
+    put32(hsub, nh);
+    done(cc, rc, 0);
+    snprintf(extra, sizeof extra, " options=%d hobj=%d", o, nh - 1);
+    ev("MQSUB", topic, 0, 0, extra, NULL, 0);
+    return 0;
+}
+
+/* the open subscription `hsub` names, or -1 */
+static int subscription(const unsigned char *hsub) {
+    int h = be32(hsub);
+    return h >= 1 && h <= nh && subs[h - 1].open ? h - 1 : -1;
+}
+
+/* MQSUBRQ (Hconn, Hsub, Action, SubRqOpts, CompCode, Reason) */
+int MQSUBRQ(unsigned char *hconn, unsigned char *hsub, unsigned char *action, unsigned char *sro, unsigned char *cc,
+            unsigned char *rc) {
+    load("MQSUBRQ");
+    if (!batch_mode) refuse("MQSUBRQ", "a subscription under CICS");
+    int fr = hconn_reason(hconn, planned("MQSUBRQ"));
+    if (fr) {
+        done(cc, rc, fr);
+        ev("MQSUBRQ", "", comp(fr), fr, "", NULL, 0);
+        return 0;
+    }
+    int s = subscription(hsub);
+    if (s < 0) refuse("MQSUBRQ", "an Hsub that is not an open subscription");
+    if (!subs[s].on_request) refuse("MQSUBRQ", "a subscription without MQSO_PUBLICATIONS_ON_REQUEST");
+    if (be32(action) != 1) refuse("MQSUBRQ", "an Action other than MQSR_ACTION_PUBLICATION");
+    if (memcmp(sro, "SRO ", 4) != 0 || be32(sro + 4) != 1 || be32(sro + 8))
+        refuse("MQSUBRQ", "an MQSRO other than version 1 with no options");
+    if (!handles[subs[s].hobj].open) refuse("MQSUBRQ", "a subscription whose managed queue handle was closed");
+    int r = send_retained(subs[s].topic, handles[subs[s].hobj].q) ? 0 : 2437; /* MQRC_NO_RETAINED_MSG */
+    if (!r) put32(sro + 12, 1); /* NumPubs; left as it was when none is sent (assumed) */
+    done(cc, rc, r);
+    ev("MQSUBRQ", subs[s].topic, comp(r), r, "", NULL, 0);
     return 0;
 }
 
@@ -1043,7 +1182,7 @@ int MQDISC(unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
     int r = hconn_reason(hconn, 0);
     if (batch_mode && r == 0) {
         for (int i = 0; i < nh; i++) handles[i].open = 0;
-        memset(callbacks, 0, sizeof callbacks);
+        memset(callbacks, 0, sizeof callbacks); memset(subs, 0, sizeof subs);
         for (int i = 0; i < nmsgs; i++) {
             msgs[i].marks = 0;
             msgs[i].coop = 0;
@@ -1114,6 +1253,7 @@ int MQINQ(unsigned char *hconn, unsigned char *hobj, unsigned char *selcount, un
     }
     int h = handle(hobj), q = h >= 0 ? handles[h].q : -1;
     int sc = be32(selcount), ic = be32(intcount), cl = be32(charlen), r = 0;
+    if (h >= 0 && qkind[q] == Q_MANAGED) refuse("MQINQ", "inquiring on a subscription's managed queue");
     if (h < 0) r = 2019;                                   /* MQRC_HOBJ_ERROR */
     else if (!(handles[h].opts & OO_INQUIRE)) r = 2038;    /* MQRC_NOT_OPEN_FOR_INQUIRE */
     else if (sc < 0) r = 2065;                             /* MQRC_SELECTOR_COUNT_ERROR */

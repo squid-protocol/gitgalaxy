@@ -1,0 +1,233 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSAAVL",
+ "program_source": "estate/apps/MQSA/cobol/MQSAAVL.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "AVL310",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.GRP": {
+    "messages": [
+     {
+      "data": "ORDER B SINGLE",
+      "format": "MQSTR"
+     },
+     {
+      "data": "GROUP S LINE 1",
+      "format": "MQSTR",
+      "msgid": "                        ",
+      "msgflags": 8,
+      "groupid": "                        ",
+      "msgseqnumber": 1,
+      "offset": 0
+     },
+     {
+      "data": "GROUP S LINE 2",
+      "format": "MQSTR",
+      "msgflags": 16,
+      "groupid": "                        ",
+      "msgseqnumber": 2,
+      "offset": 0
+     }
+    ]
+   },
+   "ORDERS.SEG": {
+    "messages": [
+     {
+      "data": "SEGMENT ONE OF D              ",
+      "format": "MQSTR",
+      "msgflags": 2,
+      "groupid": "SD",
+      "msgseqnumber": 1,
+      "offset": 0
+     },
+     {
+      "data": "SEGMENT TWO OF D",
+      "format": "MQSTR",
+      "msgflags": 4,
+      "groupid": "SD",
+      "msgseqnumber": 1,
+      "offset": 30
+     }
+    ]
+   }
+  }
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11412, MQSA): MQSAAVL gets with MQGMO_ALL_MSGS_AVAILABLE, MQGMO_ALL_SEGMENTS_AVAILABLE, then by GroupId and MsgSeqNumber, then by MsgId (register W16). As MQSARUN step AVL310 runs it. ASSUMPTION: the program never initialises WS-WANT-GROUP or WS-WANT-MSGID; GnuCOBOL makes them spaces and their content on z/OS is undefined, so the scenarios that find a message seed a GroupId and MsgId of 24 spaces. COPY MQSMD / MQSOD / MQSGMO come from the MQSA overlays (register W9; MQSMD and MQSGMO are version 2). Batch mode queue manager (register W11). The compare adds the queues' final contents ('MQ QUEUES') to RC and SYSOUT. The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "group-left-open",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": [
+       {
+        "data": "GROUP S LINE 1",
+        "format": "MQSTR",
+        "msgid": "                        ",
+        "msgflags": 8,
+        "groupid": "                        ",
+        "msgseqnumber": 1,
+        "offset": 0
+       },
+       {
+        "data": "GROUP S LINE 2",
+        "format": "MQSTR",
+        "msgflags": 16,
+        "groupid": "                        ",
+        "msgseqnumber": 2,
+        "offset": 0
+       }
+      ]
+     },
+     "ORDERS.SEG": {
+      "messages": [
+       {
+        "data": "SEGMENT ONE OF D              ",
+        "format": "MQSTR",
+        "msgflags": 2,
+        "groupid": "SD",
+        "msgseqnumber": 1,
+        "offset": 0
+       },
+       {
+        "data": "SEGMENT TWO OF D",
+        "format": "MQSTR",
+        "msgflags": 4,
+        "groupid": "SD",
+        "msgseqnumber": 1,
+        "offset": 30
+       }
+      ]
+     }
+    }
+   },
+   "why": "the first get takes line 1 of the wanted group in logical order; the get by group and sequence is not in logical order, so it returns line 2 with the warning 2241; the MsgId get then finds nothing"
+  },
+  {
+   "name": "nothing-to-find",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": [
+       {
+        "data": "ORDER C LINE 1",
+        "format": "MQSTR",
+        "msgflags": 8,
+        "groupid": "C",
+        "msgseqnumber": 1,
+        "offset": 0
+       }
+      ]
+     },
+     "ORDERS.SEG": {
+      "messages": [
+       {
+        "data": "SEGMENT ONE OF E              ",
+        "format": "MQSTR",
+        "msgflags": 2,
+        "groupid": "SE",
+        "msgseqnumber": 1,
+        "offset": 0
+       }
+      ]
+     }
+    }
+   },
+   "why": "no complete group, no complete message, no group of spaces, no MsgId of spaces: 2033 four times"
+  },
+  {
+   "name": "segment-queue-empty",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": [
+       {
+        "data": "ORDER B SINGLE",
+        "format": "MQSTR"
+       },
+       {
+        "data": "GROUP S LINE 1",
+        "format": "MQSTR",
+        "msgid": "                        ",
+        "msgflags": 8,
+        "groupid": "                        ",
+        "msgseqnumber": 1,
+        "offset": 0
+       },
+       {
+        "data": "GROUP S LINE 2",
+        "format": "MQSTR",
+        "msgflags": 16,
+        "groupid": "                        ",
+        "msgseqnumber": 2,
+        "offset": 0
+       }
+      ]
+     },
+     "ORDERS.SEG": {
+      "messages": []
+     }
+    }
+   },
+   "why": "no segments at all: 2033"
+  },
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": []
+     },
+     "ORDERS.SEG": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers 2058 (W11)"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "the first MQOPEN answers MQRC_NOT_AUTHORIZED"
+  },
+  {
+   "name": "segment-open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 2,
+     "reason": 2035
+    }
+   ],
+   "why": "the second MQOPEN answers MQRC_NOT_AUTHORIZED"
+  }
+ ]
+}

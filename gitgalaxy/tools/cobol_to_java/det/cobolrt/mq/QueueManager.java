@@ -704,6 +704,7 @@ public final class QueueManager {
         return new ArrayList<>();
     }
 
+    // [rule RT-MQ-GET-AVAILABILITY]
     /** IBM MQGMO_ALL_MSGS_AVAILABLE: the group's members, MsgSeqNumber 1 to the last, are all there to get. */
     private boolean groupComplete(int of, java.util.BitSet elsewhere) {
         Msg one = msgs.get(of);

@@ -147,8 +147,9 @@ KSDS = "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
 def test_the_creastmt_forged_case_states_transacts_record_format_and_cites_it():
     job = eq.load_case(CREASTMT)
     ej.check_job(job, ej.load_steps(job, eq.load_case))
-    assert job["ibm_stops"]["step"] == job["steps"][0]["case"] == "carddemo-sort-creastmt"
-    dcb = job["steps"][0]["forged_job"]["dcb"][KSDS]
+    (at,) = [i for i, s in enumerate(job["steps"]) if s["case"] == "carddemo-sort-creastmt"]
+    assert job["ibm_stops"]["step"] == "carddemo-sort-creastmt"
+    dcb = job["steps"][at]["forged_job"]["dcb"][KSDS]
     assert (dcb["lrecl"], dcb["recfm"]) == (350, "FB")
     assert "RECORDSIZE(350 350)" in dcb["source"] and "TRANFILE.jcl" in dcb["source"]
 
@@ -215,4 +216,4 @@ def test_the_forged_creastmt_job_ends_step010_as_ibm_does():
     )  # fmt: skip
     assert out.returncode == 0, out.stdout[-2000:] + out.stderr[-2000:]
     assert "forged job RC 16, outputs written []" in out.stdout
-    assert "proven over 1 of 3 steps" in out.stdout
+    assert "proven over 2 of 4 steps" in out.stdout

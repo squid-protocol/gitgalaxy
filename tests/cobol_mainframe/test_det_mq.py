@@ -2950,10 +2950,10 @@ def SUBRQ(hsub: int, action: int = 1, sro: bytes | None = None):
     return ("SUBRQ", str(hsub), str(action), (sro or mqsro()).hex())
 
 
-def _topics(*faults: dict, mode: str | None = "batch") -> dict:
+def _topics(*faults: dict, mode: str | None = "batch", topic: str = "ORDERS/NEW") -> dict:
     out = state(q("A"), mode=mode)
     if mode == "batch":
-        out["topics"] = {"ORDERS/NEW": {"retained": {"data": "new order", "format": "MQSTR"}}}
+        out["topics"] = {topic: {"retained": {"data": "new order", "format": "MQSTR"}}}
     if faults:
         out["faults"] = list(faults)
     return out
@@ -2961,7 +2961,47 @@ def _topics(*faults: dict, mode: str | None = "batch") -> dict:
 
 _CONN = (("CONN", "-"), "0/0")
 _ON_REQ = SO_CREATE_MANAGED | SO_ON_REQUEST
+_PADDED = "ORDERS/NEW".ljust(64)  # MQSASUB's ObjectString: VSLength 64 over a blank padded field
 PUBSUB: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
+    (
+        "sub-blank-padded-topic-matched",  # trailing blanks are part of the topic (W18, assumed)
+        _topics(topic=_PADDED),
+        [
+            _CONN,
+            (SUB(_PADDED), "0/0"),
+            (GET(1, G_NOSYNC), "0/0"),
+            (SUB(_PADDED + "\0", _ON_REQ, length=-1), "0/0"),  # null terminated: the blanks stay
+            (SUBRQ(4), "0/0"),
+            (GET(3, G_NOSYNC), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "sub-blanks-make-another-topic",
+        _topics(),  # retained on the unpadded "ORDERS/NEW"
+        [
+            _CONN,
+            (SUB(_PADDED), "0/0"),
+            (GET(1, G_NOSYNC), "2/2033"),
+            (SUB(_PADDED, _ON_REQ), "0/0"),
+            (SUBRQ(4), "2/2437"),
+            (SUB(" ORDERS/NEW"), "0/0"),  # a leading and an embedded blank are characters like any other
+            (GET(5, G_NOSYNC), "2/2033"),
+            (SUB("ORDERS NEW"), "0/0"),
+            (GET(7, G_NOSYNC), "2/2033"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "sub-unpadded-does-not-meet-a-padded-topic",
+        _topics(topic=_PADDED),
+        [
+            _CONN,
+            (SUB("ORDERS/NEW"), "0/0"),
+            (GET(1, G_NOSYNC), "2/2033"),
+            (("END",), None),
+        ],
+    ),
     (
         "sub-retained-sent-at-once",  # MQSASUB
         _topics(),
@@ -3033,7 +3073,7 @@ _PUBSUB_REFUSED = {
     "subname": (None, [SUB("ORDERS/NEW", subname=4)]),
     "objectname": (None, [SUB("ORDERS/NEW", objectname="TOPIC.OBJ")]),
     "wildcard": (None, [SUB("ORDERS/#")]),
-    "trailing-blank": (None, [SUB("ORDERS/NEW ")]),
+    "all-blank-topic": (None, [SUB("    ")]),
     "empty-topic": (None, [SUB("", length=0)]),
     "ccsid": (None, [SUB("ORDERS/NEW", ccsid=1208)]),
     "no-offset": (None, [SUB("ORDERS/NEW", offset=0)]),
@@ -3074,16 +3114,27 @@ def test_the_retained_publication_reaches_the_managed_queue(c_driver, tmp_path):
     "bad",
     [
         {"topics": {"A B": {"retained": {"data": "x"}}}},
+        {"topics": {"    ": {"retained": {"data": "x"}}}},
+        {"topics": {" A": {"retained": {"data": "x"}}}},
+        {"topics": {"A".ljust(257): {"retained": {"data": "x"}}}},
         {"topics": {"A/#": {"retained": {"data": "x"}}}},
         {"topics": {"A": {}}},
         {"topics": {"A": {"retained": {"data": "x", "persistence": 1}}}},
         {"topics": {"A": {"retained": {"data": "x"}}}, "mode": "cics"},
     ],
-    ids=["blank", "wildcard", "nothing-retained", "persistent", "cics"],
+    ids=["blank", "all-blank", "leading-blank", "over-256", "wildcard", "nothing-retained", "persistent", "cics"],
 )
 def test_cfg_rejects_a_topic_the_model_does_not_hold(bad):
     with pytest.raises(ValueError, match="topic"):
         EQ.cfg({**QM, "mode": "batch", "queues": {}, **bad}, "latin-1")
+
+
+def test_cfg_states_a_blank_padded_topic_in_hex_and_both_models_name_it_the_same(c_driver, tmp_path):
+    text = EQ.cfg({**QM, **_topics(topic=_PADDED)}, "latin-1")
+    assert f"\nT {_PADDED.encode().hex().upper()} " in text
+    name, st, steps = next(s for s in PUBSUB if s[0] == "sub-blanks-make-another-topic")
+    events = [x.split()[2] for x in _run_c(c_driver, name, st, steps, tmp_path) if x.startswith("EV MQSUB queue=")]
+    assert events == [f"queue={t}" for t in ("ORDERS/NEW", "ORDERS/NEW", "~ORDERS/NEW", "ORDERS~NEW")]
 
 
 def test_a_consumer_is_given_what_ibm_says(c_driver, tmp_path):

@@ -158,3 +158,61 @@ def test_the_launch_stages_the_starts_and_keeps_what_each_step_wrote():
     assert java_side.whole_job_java({}) == ("", "")
     with pytest.raises(SystemExit, match="not JCL step or data set names"):
         java_side.whole_job_java({"whole_job": {**WHOLE, "starts": {'x"); evil("': {}}}})
+
+
+@pytest.mark.parametrize(("code", "ok"), [("BYPASSED", True), ("RC=0", False), (None, False)])
+def test_a_step_after_ibms_stop_must_be_bypassed_by_the_launch(monkeypatch, code, ok):
+    job = {**copy.deepcopy(JOB), "ibm_bypasses": ["S3"]}
+    monkeypatch.setattr(ej, "ibm_stop", lambda j: 2)
+    codes = b"S1.PRC001 RC=0\nS2 RC=16\n" + (f"S3 {code}\n".encode() if code else b"")
+    java = {java_side.JOB_STEP_CODES: codes, java_side.job_step_key("S1.PRC001"): b"aaaabbbb"}
+    assert ej.compare_whole_job(job, 2, {}, OUTPUTS, REPORT, java)["S3"]["ok"] is ok
+
+
+# ---- the feeds of an operating cycle (#11324) ----
+RECODE = {"step": "load", "dd": "VSAM", "recode": "cp037"}
+
+
+def test_a_copied_ebcdic_file_is_read_as_the_readers_text():
+    left = {"load": {"VSAM": "AB 1".encode("cp037")}}
+    assert ej.fed_bytes(left, RECODE, "ascii") == b"AB 1"
+    assert ej.fed_bytes(left, RECODE, "cp037") == left["load"]["VSAM"]
+    assert ej.fed_bytes({}, RECODE, "ascii") is None
+
+
+def test_bytes_that_are_not_text_are_never_recoded():
+    with pytest.raises(ej.Unsupported, match="is not text"):
+        ej.fed_bytes({"load": {"VSAM": b"\xc1\x00"}}, RECODE, "ascii")
+
+
+KEY, ALT = {"offset": 0, "length": 2}, {"offset": 2, "length": 2}
+
+
+def _feed(feed=RECODE, reader="cics", keys=(KEY,), src_kind="idcams", **out):
+    base = {"organization": "indexed", "reclen": 4, "keys": [KEY], "compare": True, **out}
+    cases = {"load": {"kind": src_kind, "datasets": {"VSAM": base}}}
+    spec = {"organization": "indexed", "reclen": 4, "keys": list(keys)}
+    ej._check_feed("read", "F", feed, {"kind": reader, "datasets": {"F": spec}}, ["load"], cases)
+
+
+def test_a_reader_may_take_an_idcams_cluster_with_its_own_alternate_keys():
+    _feed()
+    _feed(keys=(KEY, ALT))
+    _feed(organization="sequential", path=True)  # a task reads the base through its alternate index
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"feed": {**RECODE, "recode": "cp1047"}},
+        {"feed": {**RECODE, "encoding": "x"}},
+        {"src_kind": "batch"},  # only what IDCAMS copied is a shipped file's own bytes
+        {"reader": "idcams"},
+        {"keys": (ALT, KEY)},  # another primary key
+        {"organization": "sequential"},  # a flat file is no keyed file
+        {"organization": "sequential", "path": True, "reader": "batch"},
+    ],
+)
+def test_any_other_feed_of_a_copied_file_is_refused(change):
+    with pytest.raises(ej.Unsupported):
+        _feed(**change)

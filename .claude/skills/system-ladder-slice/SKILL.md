@@ -91,7 +91,12 @@ $PY tests/tools/pr_ship.py N      # push, wait for the runs, mark ready, watch; 
 
 - A generated-runtime change (`det/cobolrt/`) is a public API: `cobolrt_api.py generate --promote-used`, and keep the old
   signature as an overload. `pr_gates.py --only affected` runs its test first.
-- INTRDRJ1 submits INTRDRJ2 through the JES internal reader, which has no Java side.
+- A submitted job (INTRDRJ2) counts for its submitter (INTRDRJ1) only when the generated submit launched it: the spec's
+  `submitted` jobs are never started by the Spring driver.
+- An `ibm_stops` job needs `cond_jcl` and one `whole_job` launch: the steps IBM bypasses are read from the JCL, then held to it.
+- A cycle's load jobs need no spec: `equivalence_forged_utility.derive_cycle` reads them. A shipped EBCDIC file reaches a
+  program or task through a feed with `"recode": "cp037"`, text only.
+- "S2 (assumed)" is only for the jobs in `s2_job_proofs.ASSUMED_CREDIT`, each by the owner's ruling.
 - TRANREPT's case leaves out the job's first (unload) step, so its program step cannot credit the job alone.
 - BANKDATA's JCL asks for 10,000 customers; its case runs a smaller PARM, and the generated job passes the JCL's.
 - DB2 DDL jobs (GENADB2, HCZMDB2) need z/OS-only clauses (STOGROUP); the DSNTIAD stub runs no SQL.

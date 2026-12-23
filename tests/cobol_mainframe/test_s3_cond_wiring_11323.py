@@ -42,6 +42,7 @@ def test_every_step_after_the_stop_must_carry_cond_zero_ne(corpus):
     assert ej.jcl_cond_after(JCL, "STEP010") == ["STEP020", "STEP030", "STEP040"]
     got = ej.read_cond_wiring(_job(), corpus)
     assert got["ibm_stops"] == {"step": "s", "reason": "ICE043A"}  # read, so no longer a stated key
+    assert got["ibm_bypasses"] == ["STEP020", "STEP030", "STEP040"]
 
 
 @pytest.mark.parametrize(

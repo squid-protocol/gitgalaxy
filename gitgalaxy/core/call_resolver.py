@@ -2542,6 +2542,12 @@ def _js_node_io_head(head: str, imports: dict[str, str]) -> bool:
     return spec.removeprefix("node:") in _NODE_IO_MODULES
 
 
+def _js_node_io_chain(chain: str, imports: dict[str, str]) -> bool:
+    """Whether an expression chain (`net.connect()`, `new net.Socket()` as `net.Socket()`) starts at a call on a
+    Node core I/O binding."""
+    return "()" in chain and _js_node_io_head(chain.partition(".")[0].removesuffix("()"), imports)
+
+
 def _js_outside_namespace(
     receiver: str, receiver_types: dict[str, Any], caller: _File, imports: dict[str, str]
 ) -> bool:
@@ -4141,6 +4147,8 @@ def resolve_calls(
                     # #10126: one row per (unit, callee): a `std` receiver gives no link and does not speak for the others
                     options = [q for q in options if not str(receiver_types.get(q) or q).startswith("std.")] or options
 
+                js_imports: dict[str, str] = f.get("namespace_imports") or {}
+
                 def _resolve_option(
                     q: str | None,
                     *,
@@ -4154,6 +4162,7 @@ def resolve_calls(
                     _kind: str = kind,
                     _group: str = group,
                     _lang: str = lang,
+                    _js_imports: dict[str, str] = js_imports,
                     _receiver_types: dict[str, str] = receiver_types,
                     _where: _Cref | None = cref,
                     _chains: dict[str, str] = chains,
@@ -4182,6 +4191,13 @@ def resolve_calls(
                         if member is not None:
                             step_ = ("typed" if local else "qualified") if member[0] else "none"
                             return step_, member[1], q
+                    if (
+                        _lang in ("javascript", "typescript")
+                        and q == "<expr>"
+                        and _expr_chains.get(_callee)
+                        and all(_js_node_io_chain(ch, _js_imports) for ch in _expr_chains[_callee])
+                    ):
+                        return "none", None, q  # #11127: chained on a Node call (`net.connect(80).once(`)
                     if q == "<expr>" and _kind == "call" and _expr_chains.get(_callee):
                         best: tuple[str, _Definition | None, str | None] = ("none", None, q)
                         for ch in _expr_chains[_callee]:

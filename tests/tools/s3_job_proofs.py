@@ -61,7 +61,8 @@ FORMAT = "s3-job-proofs/1"
 
 def program_steps(case: dict[str, Any], report: dict[str, Any]) -> set[tuple[str, str]]:
     """(JCL job, JCL step) each `forged_job` step of one job case proved through its generated job, with the earlier steps of
-    that launch its `whole_job` compared (`job_steps`), each only when its own reference step is a proven one."""
+    that launch its `whole_job` compared (`job_steps`), each only when its own reference step is a proven one. A step IBM
+    bypasses after it ends the job (`ibm_stops`) has no reference run: it is credited when the launch bypassed it too."""
 
     def sound(row: dict[str, Any] | None) -> bool:
         return bool(row and row.get("ok")) and not any(row.get(k) for k in ("assumed", "model_only", "cobol_only"))
@@ -74,7 +75,7 @@ def program_steps(case: dict[str, Any], report: dict[str, Any]) -> set[tuple[str
             continue
         out.add((str(forged["job"]), str(forged["step"])))
         for name, row in (got.get("job_steps") or {}).items():
-            if row.get("ok") and sound(ran.get(str(row.get("case")))):
+            if row.get("ok") and (row.get("bypassed") or sound(ran.get(str(row.get("case"))))):
                 out.add((str(forged["job"]), str(name)))
     return out
 

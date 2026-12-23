@@ -4106,7 +4106,7 @@
       "rust/syn/custom_keyword.rs": "Large Core Modules",
       "rust/syn/custom_punctuation.rs": "Large Core Modules",
       "rust/syn/data.rs": "Large Core Modules",
-      "rust/syn/derive.rs": "Large Core Modules"
+      "rust/syn/derive.rs": "Type Conversions Files"
     },
     "rust/tokio": {
       "rust/tokio/addr_of.rs": "Declarative / Non-Code",

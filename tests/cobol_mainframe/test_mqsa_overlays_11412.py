@@ -240,9 +240,6 @@ def test_mqsaset_plants_a_selector_ibm_does_not_list_as_settable_so_mqset_fails_
 BLOCKED = {
     "MQSASUB": {"MQSUB": 1},
     "MQSASRQ": {"MQSUB": 1, "MQSUBRQ": 1},
-    "MQSAMHG": {"MQCRTMH": 1, "MQDLTMH": 1, "MQINQMP": 1},
-    "MQSAPMH": {"MQCRTMH": 1, "MQDLTMH": 1, "MQSETMP": 1},
-    "MQSAPRP": {"MQCRTMH": 1, "MQDLTMH": 1, "MQSETMP": 1, "MQINQMP": 1},
 }
 
 

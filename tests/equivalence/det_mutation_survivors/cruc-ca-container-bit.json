@@ -108,6 +108,42 @@
    ]
   },
   {
+   "id": "15f038e9a4",
+   "op": "CON",
+   "line": 94,
+   "before": "f2_WS_SRC = Cobol.text(Field.alphanumeric(s_WS_SRC, 0, 6, false), CS);",
+   "after": "f2_WS_SRC = Cobol.text(Field.alphanumeric(s_WS_SRC, 1, 6, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f2_WS_SRC() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "3dabecdecb",
+   "op": "DEL",
+   "line": 94,
+   "before": "f2_WS_SRC = Cobol.text(Field.alphanumeric(s_WS_SRC, 0, 6, false), CS);",
+   "after": "/* f2_WS_SRC = Cobol.text(Field.alphanumeric(s_WS_SRC, 0, 6, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f2_WS_SRC() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "50efcc18ca",
+   "op": "CON",
+   "line": 94,
+   "before": "f2_WS_SRC = Cobol.text(Field.alphanumeric(s_WS_SRC, 0, 6, false), CS);",
+   "after": "f2_WS_SRC = Cobol.text(Field.alphanumeric(s_WS_SRC, 0, 7, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f2_WS_SRC() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "70b1d71aec",
    "op": "LIT",
    "line": 100,
@@ -780,6 +816,30 @@
    ]
   },
   {
+   "id": "46133ff05d",
+   "op": "DEL",
+   "line": 372,
+   "before": "Cobol.store(f44_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont7.resp())), false, CS);",
+   "after": "/* Cobol.store(f44_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont7.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f44_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "1c63bc0c71",
+   "op": "DEL",
+   "line": 373,
+   "before": "Cobol.store(f45_EIBRESP2, BigDecimal.valueOf(cont7.resp2()), false, CS);",
+   "after": "/* Cobol.store(f45_EIBRESP2, BigDecimal.valueOf(cont7.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f45_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "9208c14e82",
    "op": "NEG",
    "line": 386,
@@ -789,6 +849,18 @@
    "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "04b94ab326",
+   "op": "DEL",
+   "line": 410,
+   "before": "Cobol.store(f44_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts10.resp())), false, CS);",
+   "after": "/* Cobol.store(f44_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts10.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f44_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {

@@ -648,6 +648,42 @@
    ]
   },
   {
+   "id": "27d3793a67",
+   "op": "DEL",
+   "line": 165,
+   "before": "f12_WS_PROMPT = Cobol.text(Field.alphanumeric(s_WS_PROMPT, 0, 8, false), CS);",
+   "after": "/* f12_WS_PROMPT = Cobol.text(Field.alphanumeric(s_WS_PROMPT, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f12_WS_PROMPT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "3caa515e00",
+   "op": "CON",
+   "line": 165,
+   "before": "f12_WS_PROMPT = Cobol.text(Field.alphanumeric(s_WS_PROMPT, 0, 8, false), CS);",
+   "after": "f12_WS_PROMPT = Cobol.text(Field.alphanumeric(s_WS_PROMPT, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f12_WS_PROMPT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "7d00c12c47",
+   "op": "CON",
+   "line": 165,
+   "before": "f12_WS_PROMPT = Cobol.text(Field.alphanumeric(s_WS_PROMPT, 0, 8, false), CS);",
+   "after": "f12_WS_PROMPT = Cobol.text(Field.alphanumeric(s_WS_PROMPT, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f12_WS_PROMPT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "ab574772d4",
    "op": "CON",
    "line": 166,

@@ -360,6 +360,42 @@
    ]
   },
   {
+   "id": "52db78960b",
+   "op": "CON",
+   "line": 99,
+   "before": "f7_WS_NOTERM = Cobol.text(Field.alphanumeric(s_WS_NOTERM, 0, 16, false), CS);",
+   "after": "f7_WS_NOTERM = Cobol.text(Field.alphanumeric(s_WS_NOTERM, 1, 16, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f7_WS_NOTERM() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "72f78963ef",
+   "op": "CON",
+   "line": 99,
+   "before": "f7_WS_NOTERM = Cobol.text(Field.alphanumeric(s_WS_NOTERM, 0, 16, false), CS);",
+   "after": "f7_WS_NOTERM = Cobol.text(Field.alphanumeric(s_WS_NOTERM, 0, 17, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f7_WS_NOTERM() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "9430a4730f",
+   "op": "DEL",
+   "line": 99,
+   "before": "f7_WS_NOTERM = Cobol.text(Field.alphanumeric(s_WS_NOTERM, 0, 16, false), CS);",
+   "after": "/* f7_WS_NOTERM = Cobol.text(Field.alphanumeric(s_WS_NOTERM, 0, 16, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f7_WS_NOTERM() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "abed7bd58f",
    "op": "DEL",
    "line": 123,

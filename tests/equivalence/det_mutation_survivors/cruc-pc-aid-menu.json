@@ -1044,6 +1044,78 @@
    ]
   },
   {
+   "id": "0324e5e6d4",
+   "op": "DEL",
+   "line": 156,
+   "before": "f100_WS_NEXT = Cobol.text(Field.alphanumeric(s_WS_NEXT, 0, 20, false), CS);",
+   "after": "/* f100_WS_NEXT = Cobol.text(Field.alphanumeric(s_WS_NEXT, 0, 20, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f100_WS_NEXT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "52616b6dad",
+   "op": "CON",
+   "line": 156,
+   "before": "f100_WS_NEXT = Cobol.text(Field.alphanumeric(s_WS_NEXT, 0, 20, false), CS);",
+   "after": "f100_WS_NEXT = Cobol.text(Field.alphanumeric(s_WS_NEXT, 0, 21, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f100_WS_NEXT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "53ee82196c",
+   "op": "CON",
+   "line": 156,
+   "before": "f100_WS_NEXT = Cobol.text(Field.alphanumeric(s_WS_NEXT, 0, 20, false), CS);",
+   "after": "f100_WS_NEXT = Cobol.text(Field.alphanumeric(s_WS_NEXT, 1, 20, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f100_WS_NEXT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "01acf607da",
+   "op": "CON",
+   "line": 167,
+   "before": "f99_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 10, false), CS);",
+   "after": "f99_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 1, 10, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f99_WS_BYE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "72a19a6b7f",
+   "op": "DEL",
+   "line": 167,
+   "before": "f99_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 10, false), CS);",
+   "after": "/* f99_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 10, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f99_WS_BYE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "7d90827aef",
+   "op": "CON",
+   "line": 167,
+   "before": "f99_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 10, false), CS);",
+   "after": "f99_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 11, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f99_WS_BYE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "bb3839ae16",
    "op": "CON",
    "line": 185,

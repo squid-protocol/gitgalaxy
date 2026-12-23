@@ -14,8 +14,9 @@
     python site/tools/build_blog.py --check    # exit 1 if the committed files are stale
 
 Input : site/blog/posts/*.md        (front matter: title, date, description; optional slug, draft, canonical)
-        site/blog/articles.yml      (existing articles that live on the docs site; linked, not copied)
-Output: site/blog/index.html, site/blog/<slug>/index.html, site/blog/feed.xml,
+        site/blog/catalog.yml       (categories -> systems -> posts, including posts built elsewhere)
+Output: site/blog/index.html (front page), site/blog/<category>/index.html, site/blog/<system>/index.html,
+        site/blog/all/index.html, site/blog/<slug>/index.html, site/blog/feed.xml,
         site/sitemap.xml, site/robots.txt
 
 Output is deterministic (no build timestamps) so --check can run in CI. Needs `markdown` and `pyyaml`.
@@ -39,16 +40,16 @@ SITE_URL = "https://gitgalaxy.io"
 DOCS_URL = "https://squid-protocol.github.io/gitgalaxy/"
 GITHUB_URL = "https://github.com/squid-protocol/gitgalaxy"
 BLOG_TITLE = "GitGalaxy blog"
-BLOG_DESC = "Studies and write-ups from the GitGalaxy project: what code looks like when you measure its structure."
+BLOG_DESC = "Studies of real software, from the Apollo 11 flight programs to mainframe COBOL and AI-written code."
 
 SITE = Path(__file__).resolve().parent.parent
 POSTS = SITE / "blog" / "posts"
-ARTICLES = SITE / "blog" / "articles.yml"
+CATALOG = SITE / "blog" / "catalog.yml"
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 FRONT_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n?(.*)\Z", re.DOTALL)
 
 # Locations the viewer's data and nginx already use; a post slug must not shadow them.
-RESERVED = {"data", "backend", "museum", "api", "css", "js", "tools", "config", "blog"}
+RESERVED = {"data", "backend", "museum", "api", "css", "js", "tools", "config", "blog", "all", "media", "posts"}
 
 
 def esc(text: object) -> str:
@@ -70,8 +71,7 @@ class Post:
         self.date = d if isinstance(d, dt.date) else dt.date.fromisoformat(str(d))
         self.description = str(meta["description"])
         self.slug = str(meta.get("slug") or path.stem)
-        if not SLUG_RE.match(self.slug) or self.slug in RESERVED:
-            raise SystemExit(f"{path.name}: bad or reserved slug '{self.slug}'")
+        _check_slug(self.slug, path.name)
         self.draft = bool(meta.get("draft", False))
         self.status = str(meta.get("status") or "").strip().lower()
         self.series = str(meta.get("series") or "").strip()
@@ -91,6 +91,97 @@ def load_posts() -> list[Post]:
     if len(slugs) != len(set(slugs)):
         raise SystemExit("duplicate post slugs")
     return sorted(posts, key=lambda p: (p.date, p.slug), reverse=True)
+
+
+class Listed:
+    """One line of a list: a native post, or a catalog entry that another repo or the docs site builds."""
+
+    def __init__(self, title: str, url: str, description: str, date: dt.date | None, group: str = ""):
+        self.title, self.url, self.description, self.date, self.group = title, url, description, date, group
+
+    @property
+    def absolute(self) -> str:
+        return SITE_URL + self.url if self.url.startswith("/") else self.url
+
+
+class System:
+    def __init__(self, raw: dict, posts: list[Post]):
+        self.title = str(raw["title"])
+        self.description = str(raw["description"])
+        self.heading = str(raw.get("heading") or self.title)
+        self.intro, self.outro = str(raw.get("intro") or ""), str(raw.get("outro") or "")
+        self.groups: list[dict] = raw.get("groups") or []
+        self.series = str(raw.get("series") or "")
+        self.native = sorted((p for p in posts if self.series and p.series == self.series), key=_series_key)
+        # A series' own landing post is the system page, so it is not counted or listed as one of its parts.
+        landing = self.native[0] if self.native and self.native[0].series_order == 0 else None
+        self.generated = not self.series
+        if self.generated:
+            self.slug = str(raw["slug"])
+            _check_slug(self.slug, "catalog.yml")
+            self.items = [
+                Listed(str(i["title"]), str(i["url"]), str(i["description"]), i.get("date"), str(i.get("group") or ""))
+                for i in raw["posts"]
+            ]
+            unknown = {i.group for i in self.items} - {g["id"] for g in self.groups} - {""}
+            if unknown or (self.groups and any(not i.group for i in self.items)):
+                raise SystemExit(f"catalog.yml: {self.title}: every post needs one of the system's group ids")
+        else:
+            if landing is None:
+                raise SystemExit(f"catalog.yml: series '{self.series}' has no landing post (series_order: 0)")
+            self.slug = landing.slug
+            members = raw.get("members") or {}
+            stray = set(members) - {p.slug for p in self.native}
+            if stray:
+                raise SystemExit(f"catalog.yml: {self.title}: no such post in the series: {sorted(stray)}")
+            self.items = [
+                Listed(str(members.get(p.slug, p.title)), f"/blog/{p.slug}/", p.description, p.date)
+                for p in self.native
+                if p is not landing
+            ]
+
+    @property
+    def url(self) -> str:
+        return f"/blog/{self.slug}/"
+
+    @property
+    def count(self) -> str:
+        return f"{len(self.items)} post" + ("" if len(self.items) == 1 else "s")
+
+
+class Category:
+    def __init__(self, raw: dict, posts: list[Post]):
+        self.slug = str(raw["slug"])
+        _check_slug(self.slug, "catalog.yml")
+        self.title, self.description = str(raw["title"]), str(raw["description"])
+        self.systems = [System(s, posts) for s in raw["systems"]]
+
+    @property
+    def url(self) -> str:
+        return f"/blog/{self.slug}/"
+
+
+def _series_key(p: Post) -> tuple[int, str]:
+    return p.series_order, p.slug
+
+
+def _check_slug(slug: str, where: str) -> None:
+    if not SLUG_RE.match(slug) or slug in RESERVED:
+        raise SystemExit(f"{where}: bad or reserved slug '{slug}'")
+
+
+def load_catalog(posts: list[Post]) -> list[Category]:
+    cats = [Category(c, posts) for c in yaml.safe_load(CATALOG.read_text(encoding="utf-8"))["categories"]]
+    systems = [s for c in cats for s in c.systems]
+    slugs = [c.slug for c in cats] + [s.slug for s in systems if s.generated] + [p.slug for p in posts]
+    dupes = sorted({s for s in slugs if slugs.count(s) > 1})
+    if dupes:
+        raise SystemExit(f"catalog.yml: two pages would share a URL: {dupes}")
+    placed = {s.series for s in systems if s.series}
+    lost = [p.slug for p in posts if p.series not in placed]
+    if lost:
+        raise SystemExit(f"catalog.yml: posts whose series is in no category: {lost}")
+    return cats
 
 
 def shell(
@@ -150,7 +241,7 @@ def _series_parts(p: Post, siblings: list[Post]) -> tuple[str, str]:
     """
     if not p.series or not siblings:
         return "", ""
-    ordered = sorted(siblings, key=lambda x: (x.series_order, x.slug))
+    ordered = sorted(siblings, key=_series_key)
     landing = ordered[0] if ordered[0].series_order == 0 else None
     numbered = [x for x in ordered if x is not landing]
     series_link = f'<a href="/blog/{esc(landing.slug)}/">{esc(p.series)}</a>' if landing else esc(p.series)
@@ -179,7 +270,7 @@ def _series_parts(p: Post, siblings: list[Post]) -> tuple[str, str]:
     return track, pager
 
 
-def render_post(p: Post, siblings: list[Post] | None = None) -> str:
+def render_post(p: Post, siblings: list[Post] | None = None, crumbs: str = "") -> str:
     ld = (
         '{"@context":"https://schema.org","@type":"BlogPosting",'
         f'"headline":{_json(p.title)},"datePublished":"{p.date.isoformat()}",'
@@ -190,7 +281,7 @@ def render_post(p: Post, siblings: list[Post] | None = None) -> str:
     badge = ' <span class="badge-draft">Draft</span>' if p.status == "draft" else ""
     track, pager = _series_parts(p, siblings or [])
     body = (
-        f"<article>\n{track}<h1>{esc(p.title)}</h1>\n"
+        f"{crumbs}<article>\n{track}<h1>{esc(p.title)}</h1>\n"
         f'<p class="meta"><time datetime="{p.date.isoformat()}">{p.date.isoformat()}</time>{badge}</p>\n'
         f"{p.body_html}\n{pager}</article>\n"
     )
@@ -210,63 +301,99 @@ def _json(value: str) -> str:
     return json.dumps(value, ensure_ascii=False).replace("</", "<\\/")
 
 
-def render_index(posts: list[Post], groups: list[dict], base: str) -> str:
+def _crumbs(*trail: tuple[str, str]) -> str:
+    """Breadcrumb line: every step is a link except the page itself, which the h1 names."""
+    links = "".join(f'<a href="{esc(url)}">{esc(name)}</a>' for name, url in (("Blog", "/blog/"), *trail))
+    return f'<nav class="crumbs" aria-label="Breadcrumb">{links}</nav>\n'
+
+
+def _entries(items: list[Listed]) -> str:
+    rows = []
+    for i in items:
+        date = f'<span class="date">{i.date.isoformat()}</span><br>' if i.date else ""
+        rows.append(
+            f'<li>{date}<a class="title" href="{esc(i.url)}">{esc(i.title)}</a>'
+            f'<span class="desc">{esc(i.description)}</span></li>\n'
+        )
+    return '<ul class="entries">\n' + "".join(rows) + "</ul>\n"
+
+
+def _dated(cats: list[Category]) -> list[Listed]:
+    items = [i for c in cats for s in c.systems for i in s.items if i.date]
+    return sorted(items, key=lambda i: i.date, reverse=True)
+
+
+def render_front(cats: list[Category]) -> str:
+    """The front page: categories and the systems in each. The posts themselves are one step further in."""
     parts = [f"<h1>{esc(BLOG_TITLE)}</h1>\n", f'<p class="lede">{esc(BLOG_DESC)}</p>\n']
-    standalone = [p for p in posts if not p.series]
-    series_map: dict[str, list[Post]] = {}
-    for p in posts:
-        if p.series:
-            series_map.setdefault(p.series, []).append(p)
-
-    def _entry_li(p: Post) -> str:
-        badge = ' <span class="badge-draft">Draft</span>' if p.status == "draft" else ""
-        return (
-            f'<li><span class="date">{p.date.isoformat()}</span>{badge}<br>'
-            f'<a class="title" href="/blog/{esc(p.slug)}/">{esc(p.title)}</a>'
-            f'<span class="desc">{esc(p.description)}</span></li>\n'
+    for c in cats:
+        parts.append(
+            f'<section class="category">\n<h2><a href="{esc(c.url)}">{esc(c.title)}</a></h2>\n'
+            f'<p>{esc(c.description)}</p>\n<ul class="systems">\n'
         )
-
-    if standalone:
-        parts.append('<h2>Posts</h2>\n<ul class="entries">\n')
-        parts.extend(_entry_li(p) for p in standalone)
-        parts.append("</ul>\n")
-    for series_name, sp in series_map.items():
-        sp_sorted = sorted(sp, key=lambda x: (x.series_order, x.slug))
-        has_draft = any(x.status == "draft" for x in sp_sorted)
-        s_badge = ' <span class="badge-draft">Draft</span>' if has_draft else ""
-        head = esc(series_name)
-        if sp_sorted[0].series_order == 0:
-            head = f'<a href="/blog/{esc(sp_sorted[0].slug)}/">{head}</a>'
-        parts.append(f'<h2 class="series">{head}{s_badge}</h2>\n<ul class="entries">\n')
-        parts.extend(_entry_li(p) for p in sp_sorted)
-        parts.append("</ul>\n")
-    for g in groups:
-        parts.append(f'<h2>{esc(g["title"])}</h2>\n<ul class="entries">\n')
         parts.extend(
-            f'<li><a class="title" href="{esc(base + it["path"])}">{esc(it["title"])}</a>'
-            f'<span class="desc">{esc(it["description"])}</span></li>\n'
-            for it in g["items"]
+            f'<li><a href="{esc(s.url)}"><strong>{esc(s.title)}</strong><span>{esc(s.description)}</span>'
+            f"<small>{s.count}</small></a></li>\n"
+            for s in c.systems
         )
+        parts.append("</ul>\n</section>\n")
+    parts.append('<p class="all-posts"><a href="/blog/all/">All posts, newest first</a></p>\n')
+    return shell(BLOG_TITLE, BLOG_DESC, f"{SITE_URL}/blog/", "".join(parts), current="blog")
+
+
+def render_category(c: Category) -> str:
+    parts = [_crumbs(), f"<h1>{esc(c.title)}</h1>\n", f'<p class="lede">{esc(c.description)}</p>\n']
+    for s in c.systems:
+        parts.append(
+            f'<h2 class="series"><a href="{esc(s.url)}">{esc(s.title)}</a></h2>\n<p>{esc(s.description)}</p>\n<ul class="titles">\n'
+        )
+        parts.extend(f'<li><a href="{esc(i.url)}">{esc(i.title)}</a></li>\n' for i in s.items)
         parts.append("</ul>\n")
-    return shell(
-        BLOG_TITLE + " | GitGalaxy",
-        BLOG_DESC,
-        f"{SITE_URL}/blog/",
-        "".join(parts),
-        current="blog",
-    )
+    return shell(f"{c.title} | GitGalaxy", c.description, SITE_URL + c.url, "".join(parts), current="blog")
 
 
-def render_feed(posts: list[Post]) -> str:
+def render_system(s: System, c: Category) -> str:
+    """Landing page of a system whose posts are built elsewhere (a native series writes its own)."""
+    parts = [
+        _crumbs((c.title, c.url)),
+        f"<h1>{esc(s.heading)}</h1>\n",
+        f'<p class="lede">{esc(s.description)}</p>\n',
+        markdown.markdown(s.intro) + "\n",
+    ]
+    for g in s.groups:
+        parts.append(f'<h2 id="{esc(g["id"])}">{esc(g["title"])}</h2>\n<p>{esc(g["description"])}</p>\n')
+        items = [i for i in s.items if i.group == g["id"]]
+        if items:
+            parts.append(_entries(items))
+        if g.get("pending"):
+            parts.append(f'<p class="pending">{esc(g["pending"])}</p>\n')
+    if not s.groups:
+        parts.append("<h2>Posts</h2>\n" + _entries(s.items))
+    if s.outro:
+        parts.append("<hr>\n" + markdown.markdown(s.outro) + "\n")
+    return shell(f"{s.heading} | GitGalaxy", s.description, SITE_URL + s.url, "".join(parts), current="blog")
+
+
+def render_all(cats: list[Category]) -> str:
+    desc = "Every post on the GitGalaxy blog, newest first."
+    undated = [i for c in cats for s in c.systems for i in s.items if not i.date]
+    parts = [_crumbs(), "<h1>All posts</h1>\n", f'<p class="lede">{desc}</p>\n', _entries(_dated(cats))]
+    if undated:
+        parts.append("<h2>Interactive studies on the docs site</h2>\n" + _entries(undated))
+    return shell("All posts | GitGalaxy", desc, f"{SITE_URL}/blog/all/", "".join(parts), current="blog")
+
+
+def render_feed(items_: list[Listed]) -> str:
     def rfc822(d: dt.date) -> str:
         return format_datetime(dt.datetime(d.year, d.month, d.day, 12, tzinfo=dt.UTC))
 
     items = "".join(
-        f'<item><title>{esc(p.title)}</title><link>{esc(p.url)}</link><guid isPermaLink="true">{esc(p.url)}</guid>'
+        f'<item><title>{esc(p.title)}</title><link>{esc(p.absolute)}</link><guid isPermaLink="true">{esc(p.absolute)}</guid>'
         f"<pubDate>{rfc822(p.date)}</pubDate><description>{esc(p.description)}</description></item>\n"
-        for p in posts[:30]
+        for p in items_[:30]
+        if p.date
     )
-    last = f"<lastBuildDate>{rfc822(posts[0].date)}</lastBuildDate>\n" if posts else ""
+    last = f"<lastBuildDate>{rfc822(items_[0].date)}</lastBuildDate>\n" if items_ and items_[0].date else ""
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n'
         f"<title>{esc(BLOG_TITLE)}</title>\n<link>{SITE_URL}/blog/</link>\n<description>{esc(BLOG_DESC)}</description>\n"
@@ -274,12 +401,21 @@ def render_feed(posts: list[Post]) -> str:
     )
 
 
-def render_sitemap(posts: list[Post]) -> str:
+def render_sitemap(posts: list[Post], cats: list[Category]) -> str:
+    dated = _dated(cats)
     urls = [
         (f"{SITE_URL}/", None),
-        (f"{SITE_URL}/blog/", posts[0].date if posts else None),
+        (f"{SITE_URL}/blog/", dated[0].date if dated else None),
         (f"{SITE_URL}/about/", None),
     ]
+    urls.append((f"{SITE_URL}/blog/all/", dated[0].date if dated else None))
+    for c in cats:
+        urls.append((SITE_URL + c.url, None))
+        for s in c.systems:
+            if s.generated:
+                urls.append((SITE_URL + s.url, None))
+                # posts served from this domain by another repo; docs-site pages have their own sitemap
+                urls += [(i.absolute, i.date) for i in s.items if i.url.startswith("/")]
     urls += [(p.url, p.date) for p in posts]
     body = "".join(
         f"<url><loc>{esc(u)}</loc>" + (f"<lastmod>{d.isoformat()}</lastmod>" if d else "") + "</url>\n" for u, d in urls
@@ -295,21 +431,32 @@ def render_robots() -> str:
     )
 
 
+def _feed_items(posts: list[Post], cats: list[Category]) -> list[Listed]:
+    """Native posts under their full titles (series landing pages included) plus the dated posts built elsewhere."""
+    items = [Listed(p.title, f"/blog/{p.slug}/", p.description, p.date) for p in posts]
+    items += [i for c in cats for s in c.systems if s.generated for i in s.items if i.date]
+    return sorted(items, key=lambda i: i.date, reverse=True)
+
+
 def build() -> dict[Path, str]:
-    cfg = yaml.safe_load(ARTICLES.read_text(encoding="utf-8"))
     posts = load_posts()
+    cats = load_catalog(posts)
+    blog = SITE / "blog"
     out: dict[Path, str] = {
-        SITE / "blog" / "index.html": render_index(posts, cfg["groups"], cfg["base"]),
-        SITE / "blog" / "feed.xml": render_feed(posts),
-        SITE / "sitemap.xml": render_sitemap(posts),
+        blog / "index.html": render_front(cats),
+        blog / "all" / "index.html": render_all(cats),
+        blog / "feed.xml": render_feed(_feed_items(posts, cats)),
+        SITE / "sitemap.xml": render_sitemap(posts, cats),
         SITE / "robots.txt": render_robots(),
     }
-    by_series: dict[str, list[Post]] = {}
-    for p in posts:
-        if p.series:
-            by_series.setdefault(p.series, []).append(p)
-    for p in posts:
-        out[SITE / "blog" / p.slug / "index.html"] = render_post(p, by_series.get(p.series))
+    for c in cats:
+        out[blog / c.slug / "index.html"] = render_category(c)
+        for s in c.systems:
+            if s.generated:
+                out[blog / s.slug / "index.html"] = render_system(s, c)
+            for p in s.native:
+                trail = [(c.title, c.url)] + ([] if p.slug == s.slug else [(s.title, s.url)])
+                out[blog / p.slug / "index.html"] = render_post(p, s.native, _crumbs(*trail))
     return out
 
 

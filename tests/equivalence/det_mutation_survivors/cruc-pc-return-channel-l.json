@@ -468,6 +468,42 @@
    ]
   },
   {
+   "id": "5cc8181815",
+   "op": "DEL",
+   "line": 86,
+   "before": "f2_WS_LINKED = Cobol.text(Field.alphanumeric(s_WS_LINKED, 0, 8, false), CS);",
+   "after": "/* f2_WS_LINKED = Cobol.text(Field.alphanumeric(s_WS_LINKED, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f2_WS_LINKED() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "631be023d4",
+   "op": "CON",
+   "line": 86,
+   "before": "f2_WS_LINKED = Cobol.text(Field.alphanumeric(s_WS_LINKED, 0, 8, false), CS);",
+   "after": "f2_WS_LINKED = Cobol.text(Field.alphanumeric(s_WS_LINKED, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f2_WS_LINKED() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "e71de41137",
+   "op": "CON",
+   "line": 86,
+   "before": "f2_WS_LINKED = Cobol.text(Field.alphanumeric(s_WS_LINKED, 0, 8, false), CS);",
+   "after": "f2_WS_LINKED = Cobol.text(Field.alphanumeric(s_WS_LINKED, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f2_WS_LINKED() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "68bb48656a",
    "op": "COR",
    "line": 88,

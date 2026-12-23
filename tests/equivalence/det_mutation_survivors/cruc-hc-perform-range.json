@@ -84,6 +84,18 @@
    ]
   },
   {
+   "id": "1491fbc4ba",
+   "op": "CON",
+   "line": 122,
+   "before": "f6_WS_ONE = Cobol.text(Field.alphanumeric(s_WS_ONE, 0, 1, false), CS);",
+   "after": "f6_WS_ONE = Cobol.text(Field.alphanumeric(s_WS_ONE, 0, 2, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f6_WS_ONE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "e8a55ff53f",
    "op": "DEL",
    "line": 167,

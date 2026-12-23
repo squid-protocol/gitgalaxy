@@ -102,6 +102,18 @@
    "reason": "GetpolService.java line 68: the guard of the private store(String) helper, which has no caller in GetpolService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
   },
   {
+   "id": "1c1c993c5e",
+   "op": "CON",
+   "line": 97,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_IMPORTANCE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "4d9ad17af2",
    "op": "NEG",
    "line": 97,
@@ -109,6 +121,30 @@
    "after": "if (!(CicsTask.undefinableFile(name))) {",
    "verdict": "unreachable",
    "reason": "CsstatusService.java line 97: the guard of the private store(String) helper, which has no caller in CsstatusService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
+  },
+  {
+   "id": "df5255d0a4",
+   "op": "CON",
+   "line": 97,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_IMPORTANCE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "ebc1a0063a",
+   "op": "DEL",
+   "line": 97,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "/* f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_IMPORTANCE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
   },
   {
    "id": "70a630e9a6",

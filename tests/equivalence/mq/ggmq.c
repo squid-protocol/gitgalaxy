@@ -48,6 +48,10 @@ typedef struct {
 
 static char qnames[MAXQ][49];
 static int qprio[MAXQ], qpers[MAXQ], qmaxd[MAXQ], nq = 0; /* qmaxd: stated MAXDEPTH, -1 when the case states none (W13) */
+/* a queue's kind: predefined, a model (MODEL mq.cfg line), a temporary dynamic queue MQOPEN made from one, or that
+ * queue once deleted; qowner is the handle that made it */
+enum { Q_LOCAL, Q_MODEL, Q_TEMP, Q_DELETED };
+static int qkind[MAXQ], qowner[MAXQ], ndynamic = 0;
 static char qmgr[49] = "";
 static int qmgr_ccsid = 37;
 static msg_t *msgs = NULL;
@@ -128,7 +132,7 @@ static void pad(unsigned char *p, const char *s, int n) {
 
 static int find_q(const char *name) {
     for (int i = 0; i < nq; i++)
-        if (strcmp(qnames[i], name) == 0) return i;
+        if (qkind[i] != Q_DELETED && strcmp(qnames[i], name) == 0) return i;
     return -1;
 }
 
@@ -169,6 +173,9 @@ static void load(const char *call) {
         if (sscanf(line, "QMGR %48s %d", a, &x) == 2) {
             strcpy(qmgr, a);
             qmgr_ccsid = x;
+        } else if (sscanf(line, "MODEL %48s", a) == 1) {
+            if ((x = find_q(a)) < 0) refuse(call, "a malformed mq.cfg MODEL line");
+            qkind[x] = Q_MODEL;
         } else if (sscanf(line, "MODE %15s", a) == 1) {
             if (strcmp(a, "BATCH") == 0) {
                 batch_mode = 1;
@@ -241,6 +248,7 @@ static void dump(void) {
     FILE *f = fopen(path, "w");
     if (!f) return;
     for (int q = 0; q < nq; q++) {
+        if (qkind[q] != Q_LOCAL) continue; /* a model holds nothing; a temporary dynamic queue ends with the task */
         fprintf(f, "Q %s\n", qnames[q]);
         int done[4096] = {0};
         for (;;) {
@@ -332,6 +340,36 @@ static int resolve_od(const char *call, const unsigned char *od, char *name) {
 #define OO_CO_OP 131072
 #define OO_MODELLED (OO_INPUT | OO_BROWSE | OO_OUTPUT | OO_INQUIRE | OO_SET | OO_SAVE_ALL | OO_PASS | OO_CO_OP | 8192)
 
+/* A temporary dynamic queue and its messages, deleted (IBM MQCLOSE: its creator's close deletes it whatever MQCO_*) */
+static void delete_dynamic(int q) {
+    qkind[q] = Q_DELETED;
+    for (int i = 0; i < nmsgs; i++)
+        if (msgs[i].q == q) msgs[i].state = GONE;
+}
+
+/* IBM MQOPEN of a model queue: a dynamic queue is created with the model's attributes, DynamicQName's trailing '*'
+ * replaced to make its name unique (ASSUMED: 16 hex digits of a counter), and ObjectName and ObjectQMgrName are set to
+ * the new queue's; DynamicQName is left as it was. Only the 'prefix*' form is modelled, with a prefix of 1-32. */
+static int create_dynamic(int model, unsigned char *od, char *name) {
+    char dyn[49];
+    name48(od + 108, dyn);
+    size_t n = strlen(dyn);
+    if (n < 2 || n > 33 || dyn[n - 1] != '*' || strchr(dyn, '*') != dyn + n - 1)
+        refuse("MQOPEN", "a DynamicQName that is not a prefix of 1-32 characters and '*'");
+    dyn[n - 1] = '\0';
+    snprintf(name, 49, "%s%016X", dyn, ++ndynamic);
+    if (nq == MAXQ || find_q(name) >= 0) refuse("MQOPEN", "a dynamic queue beyond the model's table of queues");
+    strcpy(qnames[nq], name);
+    qprio[nq] = qprio[model];
+    qpers[nq] = qpers[model];
+    qmaxd[nq] = qmaxd[model];
+    qkind[nq] = Q_TEMP;
+    qowner[nq] = nh;
+    pad(od + 12, name, 48);
+    pad(od + 60, qmgr, 48);
+    return nq++;
+}
+
 /* MQOPEN (Hconn, ObjDesc, Options, Hobj, CompCode, Reason) */
 int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsigned char *hobj, unsigned char *cc,
            unsigned char *rc) {
@@ -363,6 +401,10 @@ int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsi
                 refuse("MQOPEN", "a queue opened for input twice with MQOO_INPUT_EXCLUSIVE (MQRC_OBJECT_IN_USE)");
     if (!r) {
         if (nh == MAXH) refuse("MQOPEN", "more than 64 object handles in a task");
+        if (qkind[q] == Q_MODEL) {
+            char made[49]; /* the event names the model, as the program did; later calls name the new queue */
+            q = create_dynamic(q, od, made);
+        }
         handles[nh].q = q;
         handles[nh].opts = o;
         handles[nh].open = 1;
@@ -400,8 +442,11 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
         ev("MQCLOSE", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, "", NULL, 0);
         return 0;
     }
-    if (be32(options) != 0) refuse("MQCLOSE", "an option other than MQCO_NONE");
     int h = handle(hobj), q = h >= 0 ? handles[h].q : -1, r = h < 0 ? 2019 : 0; /* MQRC_HOBJ_ERROR */
+    int o = be32(options), creator = q >= 0 && qkind[q] == Q_TEMP && qowner[q] == h;
+    /* MQCO_DELETE (1) and MQCO_DELETE_PURGE (2) only on the handle that made a temporary dynamic queue */
+    if (o < 0 || o > 2 || (o && h >= 0 && !creator))
+        refuse("MQCLOSE", "an option other than MQCO_NONE, or a delete option on a queue its handle did not create");
     if (h >= 0) {
         /* IBM: MQCC_WARNING, the handle closes; an incomplete message is reported over an incomplete group (W16) */
         if (order[h].open == 2 || (gpos[h].open == 2 && gpos[h].lo)) r = 2242;
@@ -411,6 +456,12 @@ int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, u
         callbacks[h] = 0; /* IBM MQCB: closing the handle deregisters */
         unmark_closed(h);
         put32(hobj, -1); /* MQHO_UNUSABLE_HOBJ */
+        if (creator) {
+            for (int j = 0; j < nh; j++)
+                if (handles[j].open && handles[j].q == q)
+                    refuse("MQCLOSE", "a dynamic queue deleted while another handle holds it open");
+            delete_dynamic(q);
+        }
     }
     done(cc, rc, r);
     ev("MQCLOSE", qname(q), comp(r), r, "", NULL, 0);
@@ -803,6 +854,7 @@ static int put(const char *call, int q, unsigned char *md, unsigned char *pmo, u
     if (per < 0 || per > 2) refuse(call, "a Persistence other than 0, 1, 2 (MQRC_PERSISTENCE_ERROR)");
     int flags = mdv == 2 ? be32(md + 356) : 0; /* a version-1 MQMD: the fields are ignored (IBM) */
     int eff = per == 2 ? qpers[q] : per, sync = !(o & PMO_NOSYNC);
+    if (qkind[q] == Q_TEMP && eff == 1) refuse(call, "a persistent message on a temporary dynamic queue");
     int out = order_check(call, h, managed, mdv, flags, eff, sync);
     if (out) return out; /* nothing put, the MQMD and the handle's group or message as they were (IBM) */
     if ((o & PMO_NEW_MSG_ID) || memcmp(md + 48, zero24, 24) == 0) { /* MQMI_NONE / NEW_MSG_ID: unique MsgId (W4, W13) */
@@ -916,7 +968,9 @@ int MQPUT1(unsigned char *hconn, unsigned char *od, unsigned char *md, unsigned 
         put_event("MQPUT1", name, comp(fr), fr, md, buffer, be32(buflen));
         return 0;
     }
-    int q = resolve_od("MQPUT1", od, name), r = q < 0 ? 2085 : put("MQPUT1", q, md, pmo, buflen, buffer, -1);
+    int q = resolve_od("MQPUT1", od, name);
+    if (q >= 0 && qkind[q] == Q_MODEL) refuse("MQPUT1", "a model queue (IBM: MQPUT1 cannot put to one)");
+    int r = q < 0 ? 2085 : put("MQPUT1", q, md, pmo, buflen, buffer, -1);
     if (r == 0) r = fr; /* a planned warning: the put was made */
     done(cc, rc, r);
     put_event("MQPUT1", name, comp(r), r, md, buffer, be32(buflen));
@@ -995,6 +1049,8 @@ int MQDISC(unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
             msgs[i].coop = 0;
         }
         ggmq_uow_end(0);
+        for (int q = 0; q < nq; q++)
+            if (qkind[q] == Q_TEMP) delete_dynamic(q);
         connected = 0;
         active_hconn = -1;
         put32(hconn, -1); /* MQHC_UNUSABLE_HCONN */

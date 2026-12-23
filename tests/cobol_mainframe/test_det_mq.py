@@ -80,8 +80,8 @@ def cno(options: int = 0, version: int = 1, strucid: str = "CNO ") -> bytes:
     return b"".join([_c(strucid, 4), _l(version), _l(options)])
 
 
-def od(name: str, qmgr: str = "", objtype: int = 1, version: int = 1, recs: int = 0) -> bytes:
-    base = b"".join([_c("OD  ", 4), _l(version), _l(objtype), _c(name, 48), _c(qmgr, 48), _c("CSQ.*", 48), _c("", 12)])
+def od(name: str, qmgr: str = "", objtype: int = 1, version: int = 1, recs: int = 0, dynq: str = "CSQ.*") -> bytes:
+    base = b"".join([_c("OD  ", 4), _l(version), _l(objtype), _c(name, 48), _c(qmgr, 48), _c(dynq, 48), _c("", 12)])
     return (
         base if version == 1 else base + b"".join([_l(recs), _l(0), _l(0), _l(0), _l(0), _l(0), b"\0" * 4, b"\0" * 4])
     )
@@ -1338,6 +1338,49 @@ def _logical_get_scripts() -> list:
 SCRIPTS += _callback_scripts()
 SCRIPTS += _logical_get_scripts()
 
+# ---- model queues and temporary dynamic queues (MQSAMDL): a made name is the DynamicQName prefix and a counter
+_MODEL = ("M", {"model": "temporary", "priority": 0, "persistence": 0, "messages": []})
+_MADE = "D.0000000000000001"
+_OPEN_M = OPEN("M", INPUT_AS_Q_DEF, dynq="D.*")
+
+
+def _dynamic(name: str, *steps) -> tuple:
+    return name, state(q("A"), _MODEL), list(steps)
+
+
+SCRIPTS += [
+    _dynamic(
+        "dynamic-queue-made-used-and-deleted",
+        (_OPEN_M, "0/0"),
+        (OPEN(_MADE, OUTPUT), "0/0"),
+        (PUT(2, "reply", P_NOSYNC), "0/0"),
+        (GET(1), "0/0"),
+        (PUT(2, "left"), "0/0"),
+        (CLOSE(2), "0/0"),
+        (_OPEN_M, "0/0"),  # a second queue, the next name
+        (OPEN("D.0000000000000002", OUTPUT), "0/0"),
+        (CLOSE(4), "0/0"),
+        (CLOSE(3, 2), "0/0"),  # MQCO_DELETE_PURGE
+        (CLOSE(1, 1), "0/0"),  # MQCO_DELETE on the creating handle
+        (OPEN(_MADE, OUTPUT), "2/2085"),
+    ),
+    _dynamic("dynamic-name-without-prefix-refused", (OPEN("M", INPUT_AS_Q_DEF, dynq="*"), REFUSED)),
+    _dynamic("dynamic-name-without-star-refused", (OPEN("M", INPUT_AS_Q_DEF, dynq="FIXED.NAME"), REFUSED)),
+    _dynamic(
+        "delete-by-another-handle-refused", (_OPEN_M, "0/0"), (OPEN(_MADE, OUTPUT), "0/0"), (CLOSE(2, 1), REFUSED)
+    ),
+    _dynamic(
+        "delete-while-open-elsewhere-refused", (_OPEN_M, "0/0"), (OPEN(_MADE, OUTPUT), "0/0"), (CLOSE(1), REFUSED)
+    ),
+    _dynamic(
+        "persistent-put-on-temporary-queue-refused",
+        (_OPEN_M, "0/0"),
+        (OPEN(_MADE, OUTPUT), "0/0"),
+        (PUT(2, "x", m=md(format="MQSTR", persistence=1)), REFUSED),
+    ),
+    _dynamic("put1-to-a-model-refused", (PUT1("M", "x"), REFUSED)),
+]
+
 C_DRIVER = r"""
 #include <stdio.h>
 #include <stdlib.h>
@@ -1797,6 +1840,15 @@ def test_batch_uow_and_disc_semantics(c_driver, tmp_path):
     stored = [x for x in out if x.startswith("M ")]
     assert len(stored) == 1  # r1 restored on IN; dropped-by-abend gone from OUT
     assert bytes.fromhex(stored[0].split()[1])[96:100] == _l(1)  # BackoutCount = 1
+
+
+@pytest.mark.parametrize(
+    "bad", [{"model": "permanent"}, {"model": "temporary", "persistence": 1}], ids=["permanent", "persistent"]
+)
+def test_cfg_states_a_model_queue_and_rejects_one_the_model_does_not_hold(bad):
+    assert "\nMODEL M\n" in EQ.cfg(state(_MODEL), "latin-1")
+    with pytest.raises(ValueError, match="a model queue"):
+        EQ.cfg({**QM, "queues": {"M": bad}}, "latin-1")
 
 
 def test_cfg_rejects_unknown_mode():

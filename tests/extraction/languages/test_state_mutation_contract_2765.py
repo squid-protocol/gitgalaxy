@@ -35,6 +35,7 @@ from pathlib import Path
 import pytest
 
 from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.metrics.statistical_auditor import StatisticalAuditor
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -519,6 +520,32 @@ def _writes(lang: str, source: str) -> int:
 def test_state_mutation_python_first_binding_is_a_declaration(lang, name):
     source, expected = FIRST_BINDING[name]
     assert _writes(lang, source) == expected
+
+
+def test_state_mutation_python_constants_module_stays_in_the_scan():
+    """A module that only binds constants has no write, and is still code, not a data dump."""
+    source = "".join(f"SETTING_{i} = {i}\n" for i in range(60))
+    result = StructuralExtractor("python", LANGUAGE_DEFINITIONS).splice(source, "")
+    assert result["equations"].get("state_mutation", 0) == 0
+    assert result["first_bindings"] == 60
+    assert "first_bindings" not in result["mitigation_telemetry"]
+
+    artifact = {
+        "name": "settings.py",
+        "path": "settings.py",
+        "lang_id": "python",
+        "coding_loc": 60,
+        "total_loc": 60,
+        "equations": result["equations"],
+        "first_bindings": result["first_bindings"],
+        "telemetry": {"identity_lock_tier": 1},
+    }
+    auditor = StatisticalAuditor(lang_defs=LANGUAGE_DEFINITIONS)
+    kept, dropped = auditor.audit([dict(artifact)])
+    assert [a["name"] for a in kept] == ["settings.py"] and not dropped
+    del artifact["first_bindings"]
+    kept, dropped = auditor.audit([artifact])
+    assert not kept and "Zero-Density" in str(dropped)
 
 
 def test_state_mutation_python_first_binding_scan_is_linear():

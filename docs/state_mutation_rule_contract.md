@@ -248,6 +248,10 @@ call still count. The `global` / `nonlocal` statement is not counted; the write 
 unchanged: the detector drops these hits (`_python_declaration_offsets`, scope filter `python_first_binding`).
 The parser oracles (`family_oracle.py`, `family_oracle_ts.py`) read the same sentence. Ruby keeps #2817.
 
+A dropped binding is still evidence that the file is code. The detector reports the number per file (`first_bindings`,
+not a signal and in no report), and the statistical auditor adds it to its density counts, so a module that only binds
+constants is not excluded as a data dump.
+
 "First" is textual order within a function, class or module scope, a stated approximation: an assignment in an `else:`
 arm after one in the `if` arm reads as a re-binding, and an assignment inside a loop body reads as a first binding
 although later iterations re-bind it.

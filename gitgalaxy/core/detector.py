@@ -7617,6 +7617,9 @@ class StructuralExtractor:
                 # Store the top 3 parent entities to prevent massive string bloat on huge files
                 ghost_meta["parent_entity"] = ", ".join(list(dict.fromkeys(extracted_parents))[:3])
 
+            # #11125: dropped first bindings are not writes, but they still show the file is code (see below)
+            first_bindings = mitigation_telemetry.pop("first_bindings", 0)
+
             equations = self.comment_analysis(comment_stream, self.primary_lang_id, equations)
             if _doc_block_lines is not None:
                 # #9807: the file-level doc count is the block scan's, not the comment stream's line count
@@ -8524,6 +8527,8 @@ class StructuralExtractor:
                 "total_control_flow_ratio": total_control_flow_ratio,
                 "metadata": ghost_meta,
                 "mitigation_telemetry": mitigation_telemetry,
+                # #11125: read only by the statistical auditor's density gates, never a signal or a report line
+                **({"first_bindings": first_bindings} if first_bindings else {}),
                 "token_mass": file_token_mass,
                 "financial_read_cost": (
                     round((file_token_mass / 1000000) * 3.00, 5) if file_token_mass is not None else None
@@ -9366,6 +9371,7 @@ class StructuralExtractor:
 
             # ---> NEW: Spatial Map for this segment <---
             spatial_map: dict[str, list[int]] = {}
+            first_bindings = 0
 
             # #3069: the fold_haystack view backing case-insensitive prefilter
             # gates. Computed lazily -- only languages with IGNORECASE rules
@@ -9428,9 +9434,12 @@ class StructuralExtractor:
                             matches = list(pattern.finditer(seg_code))
                         scope_filter_name = scope_filters.get(rule_name)
                         if scope_filter_name and matches:
+                            unfiltered = len(matches)
                             matches = self._apply_scope_filter(
                                 scope_filter_name, seg_lang, rule_name, seg_code, matches, scope_cache
                             )
+                            if "python_first_binding" in scope_filter_name:
+                                first_bindings += unfiltered - len(matches)
                         if hyphen_words and matches:
                             matches = [m for m in matches if not _glued_to_hyphen_word(seg_code, m.start(), m.end())]
                         # #3641: the same keyword-named methods the slicer adds, so
@@ -9604,6 +9613,8 @@ class StructuralExtractor:
             for hits in spatial_map.values():
                 hits.sort()
             segment_spatial_maps.append(spatial_map)
+            if first_bindings:
+                mitigations["first_bindings"] = mitigations.get("first_bindings", 0) + first_bindings
 
         return counts, mitigations, segment_spatial_maps, extracted_parents, threat_locations
 

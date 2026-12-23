@@ -959,27 +959,24 @@ class Cics(
         return lines
 
     def overrun_bytes(self, opts: dict) -> None:
-        """#10822: a LENGTH longer than its data area, or one not known here, lets the command (a LINKed program) read
-        and write the storage that follows it in the record: the items there are used through their bytes."""
-        length = next((opts[k] for k in ("LENGTH", "FLENGTH") if opts.get(k)), None)
-        if length is None or not getattr(self.g, "lifted", None):
+        """#10822: a LINK / XCTL LENGTH longer than its COMMAREA, or one not known here, hands the other program the
+        storage that follows the area in the record: the items there are used through their bytes."""
+        length = opts.get("LENGTH")
+        if not length or not opts.get("COMMAREA") or not getattr(self.g, "lifted", None):
             return
-        for key in ("COMMAREA", "FROM", "INTO"):
-            if not opts.get(key):
-                continue
-            try:
-                area = self.g.resolve(self.ref(opts[key]))
-            except (CicsError, Untranslatable, E.ExprError):
-                continue  # (the command's own translation says what is wrong with it)
-            n = self.constant_int(length)
-            if area.record is None or (n is not None and n <= area.size):
-                continue
-            after, items = area.offset + area.size, [area.record]
-            while items:
-                it = items.pop()
-                items += it.children
-                if it.offset >= after and id(it) in self.g.lifted:
-                    self.g.violate(it)
+        try:
+            area = self.g.resolve(self.ref(opts["COMMAREA"]))
+        except (CicsError, Untranslatable, E.ExprError):
+            return
+        n = self.constant_int(length)
+        if area.record is None or (n is not None and n <= area.size):
+            return
+        after, items = area.offset + area.size, [area.record]
+        while items:
+            it = items.pop()
+            items += it.children
+            if it.offset >= after and id(it) in self.g.lifted:
+                self.g.violate(it)
 
     def pack_first(self, lines: list[str], ind: str) -> list[str]:
         """The command's Java with each typed item it writes packed ahead of it. An operand is the item's `pack_x()`

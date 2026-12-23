@@ -102,9 +102,9 @@ def test_the_scan_stays_linear(filler):
 )
 def test_for_of_over_a_typescript_cast_is_not_a_call(head):
     # #10124: the head is legal TypeScript only; the body call proves the unit was still read.
-    calls = _unit("typescript", f"  {head} {{ p(); }}")["calls_out_to"]
+    calls = _unit("typescript", f"  {head} {{ run(); }}")["calls_out_to"]
     assert "of" not in calls
-    assert "p" in calls
+    assert "run" in calls
 
 
 def test_private_keyword_call_after_a_non_null_assertion():

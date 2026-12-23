@@ -2237,7 +2237,7 @@ expect = []
 id = "CALL-TS-139"
 kind = "call"
 title = "a bare call outside the callback that binds the same name keeps its edge"
-shape = "call:name+in-callback"
+shape = "call:name"
 status = "supported"
 expect = ["app.ts:main -> util.ts:parse"]
 [case.files]

@@ -592,7 +592,8 @@ def _freeze_sites(lang: str, node) -> list[str]:
             return ["static"]
     elif lang == "java":
         if t == "modifiers" and node.parent.type not in _JAVA_FINAL_NOT_DATA:
-            return [c.type for c in node.children if c.type == "final"]
+            # the pinned grammar wraps the keyword in a `modifier` node, older ones do not: match the text
+            return ["final" for c in node.children if _text(c) == "final"]
         if t == "method_invocation":
             full = _callee(node)
             return [_text(node.child_by_field_name("name"))] if _JAVA_LOCK_CALL.search(full) else []

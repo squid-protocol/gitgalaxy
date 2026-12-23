@@ -2530,7 +2530,9 @@ def _js_node_io_head(head: str, imports: dict[str, str]) -> bool:
     return spec.removeprefix("node:") in _NODE_IO_MODULES
 
 
-def _js_outside_namespace(receiver: str, receiver_types: dict[str, Any], caller: _File, imports: dict) -> bool:
+def _js_outside_namespace(
+    receiver: str, receiver_types: dict[str, Any], caller: _File, imports: dict[str, str]
+) -> bool:
     """Whether `receiver`'s type was written under an outside module's name (`new net.Socket()`)."""
     ns = str(receiver_types.get(f"@ns:{receiver}") or "")
     return bool(ns) and (_JS_IMPORT_NAME_PREFIX + ns in caller.aliases or _js_node_io_head(ns, imports))
@@ -4243,11 +4245,11 @@ def resolve_calls(
                         # #10711: `new PassThrough()` imported from outside, or a callback's `res` under
                         # `http.request(..)`: the package's object, whatever repo class has the method
                         origin = str(receiver_types.get(f"@from:{used}") or "")
-                        imports = f.get("namespace_imports") or {}
+                        file_imports: Any = f.get("namespace_imports") or {}
                         external_recv = (
                             _JS_IMPORT_NAME_PREFIX + recv_t in caller.aliases
-                            or _js_node_io_head(origin, imports)
-                            or _js_outside_namespace(used, receiver_types, caller, imports)
+                            or _js_node_io_head(origin, file_imports)
+                            or _js_outside_namespace(used, receiver_types, caller, file_imports)
                         )
                     elif lang in ("csharp", "kotlin"):
                         # #8161 (PR 5): a receiver declared with a type the repo does not define (`BinaryReader _reader`,

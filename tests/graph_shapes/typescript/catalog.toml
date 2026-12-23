@@ -2336,7 +2336,7 @@ expect = ["app.ts:main -> util.ts:make"]
 id = "CALL-TS-148"
 kind = "call"
 title = "a method on a class field typed with an outside namespace draws no edge to a same-named repo method"
-shape = "call:attribute"
+shape = "call:dotted-attribute"
 status = "supported"
 expect = ["app.ts:run -> util.ts:Jar"]
 [case.files]

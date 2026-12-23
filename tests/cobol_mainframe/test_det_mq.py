@@ -2154,15 +2154,16 @@ def test_every_modelled_call_is_in_both_models_with_its_arity():
             assert f"public static void {call.lower()}(Field... args)" in java_batch, call
             continue
         assert sig and sig.group(1).count("unsigned char *") == len(params), call
-        if call in SPEC.HANDLE_CALLS:  # z/OS batch only (#11407): no CICS facade
-            assert call.lower() not in java_cics, call
+        batch_only = SPEC.HANDLE_CALLS | SPEC.SUBSCRIPTION_CALLS
+        if call in batch_only:  # z/OS batch only (#11407, #11412): no CICS facade
+            assert f"static void {call.lower()}(" not in java_cics, call
         m = re.search(rf"public static void {call.lower()}\(CicsTask task, ([^)]*)\)", java_cics, re.S)
-        assert call in SPEC.HANDLE_CALLS or m and m.group(1).count("Field ") == len(params), call
+        assert call in batch_only or m and m.group(1).count("Field ") == len(params), call
         mb = re.search(rf"public static void {call.lower()}\(([^)]*)\)", java_batch, re.S)
         assert mb and mb.group(1).count("Field ") == len(params), call
     assert not set(SPEC.CALLS) & set(SPEC.UNMODELLED)
     java = (RT / "mq" / "QueueManager.java").read_text(encoding="utf-8")
-    for call in ("MQCB", "MQCTL", "MQSTAT"):  # #11607, #11407: the port's methods behind those two facades
+    for call in ("MQCB", "MQCTL", "MQSTAT", "MQSUB", "MQSUBRQ"):  # #11607, #11407, #11412: the port's methods
         m = re.search(rf"public void {call.lower()}\(([^)]*)\)", java, re.S)
         assert m and m.group(1).count("Ref ") == len(SPEC.CALLS[call]), call
 
@@ -2566,17 +2567,30 @@ REST_MQ_VERBS = ("MQSUB", "MQSUBRQ")
 REST_MQ_NAME = re.compile(r"\b(?:" + "|".join(REST_MQ_VERBS) + r")\b", re.IGNORECASE)
 
 
-def test_every_other_mqi_verb_is_refused_by_name_with_its_reason():
-    """#5259 (W6): the pub/sub calls are each in UNMODELLED, not in
-    CALLS, and a CALL of any of them is a translation hole naming W6 (never a silent pass-through)."""
+def test_subscription_calls_are_batch_runtime_calls_and_a_cics_hole():
+    """#11412 (W18): MQSUB and MQSUBRQ call BatchMq in a batch program, their MQLONGs fullword BINARY; under CICS
+    each is a translation hole. MQBEGIN stays refused by name."""
     from gitgalaxy.tools.cobol_to_java.det import mq
 
-    g, G = _gen(True)
+    g, G = _gen(False)
+    assert _batch_call(mq, g, "MQSUB", _args("HC", "OD", "HO", "HO", "CC", "RC"), "") == [
+        "__PACKAGE__.cobolrt.mq.BatchMq.mqsub(f_HC, f_OD, f_HO, f_HO, f_CC, f_RC);"
+    ]
+    assert _batch_call(mq, g, "MQSUBRQ", _args("HC", "HO", "OPT", "OD", "CC", "RC"), "") == [
+        "__PACKAGE__.cobolrt.mq.BatchMq.mqsubrq(f_HC, f_HO, f_OPT, f_OD, f_CC, f_RC);"
+    ]
+    with pytest.raises(G.Untranslatable, match=r"CALL MQSUB: Hsub HALF is not a fullword BINARY item"):
+        mq.call(g, "MQSUB", _args("HC", "OD", "HO", "HALF", "CC", "RC"), "")
+    with pytest.raises(G.Untranslatable, match=r"CALL MQSUBRQ: Action C5 is not a fullword BINARY item"):
+        mq.call(g, "MQSUBRQ", _args("HC", "HO", "C5", "OD", "CC", "RC"), "")
+    cics, G = _gen(True)
     for prog in REST_MQ_VERBS:
-        assert prog in SPEC.UNMODELLED and prog not in SPEC.CALLS, prog
-        assert mq.handles(prog)
-        with pytest.raises(G.Untranslatable, match=rf"CALL {prog}: .* not modelled \(register W6\)"):
-            mq.call(g, prog, _args("HC", "HO"), "")
+        assert prog in SPEC.SUBSCRIPTION_CALLS and prog not in SPEC.UNMODELLED, prog
+        with pytest.raises(G.Untranslatable, match=rf"CALL {prog}: subscriptions are modelled for z/OS batch only"):
+            mq.call(cics, prog, _args("HC"), "")
+    assert set(SPEC.UNMODELLED) == {"MQBEGIN"}
+    with pytest.raises(G.Untranslatable, match=r"CALL MQBEGIN: .* not modelled \(register W6\)"):
+        mq.call(cics, "MQBEGIN", _args("HC"), "")
 
 
 def test_message_handle_calls_are_batch_runtime_calls_and_a_cics_hole():

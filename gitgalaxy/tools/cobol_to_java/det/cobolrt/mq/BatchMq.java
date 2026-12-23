@@ -169,6 +169,14 @@ public final class BatchMq {
         qm("MQCTL").mqctl(r(hconn), r(operation), r(controlOpts), r(cc), r(rc));
     }
 
+    public static void mqsub(Field hconn, Field subDesc, Field hobj, Field hsub, Field cc, Field rc) {
+        qm("MQSUB").mqsub(r(hconn), r(subDesc), r(hobj), r(hsub), r(cc), r(rc));
+    }
+
+    public static void mqsubrq(Field hconn, Field hsub, Field action, Field subRqOpts, Field cc, Field rc) {
+        qm("MQSUBRQ").mqsubrq(r(hconn), r(hsub), r(action), r(subRqOpts), r(cc), r(rc));
+    }
+
     public static void mqstat(Field hconn, Field type, Field sts, Field cc, Field rc) {
         qm("MQSTAT").mqstat(r(hconn), r(type), r(sts), r(cc), r(rc));
     }

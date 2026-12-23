@@ -51,6 +51,9 @@ CALLS: dict[str, tuple[str, ...]] = {
     # MQSTAT (#11407, register W6): MQSTAT_TYPE_ASYNC_ERROR only. IBM's name for the second parameter is "Type"; it is
     # "StatType" here so that MQLONG does not reach the "Type" of MQSETMP / MQINQMP
     "MQSTAT": ("Hconn", "StatType", "Stat", "CompCode", "Reason"),
+    # publish / subscribe (#11412, register W18): see SUBSCRIPTION_CALLS below
+    "MQSUB": ("Hconn", "SubDesc", "Hobj", "Hsub", "CompCode", "Reason"),
+    "MQSUBRQ": ("Hconn", "Hsub", "Action", "SubRqOpts", "CompCode", "Reason"),
     # message handles and properties (#11407, register W6): see HANDLE_CALLS below
     "MQCRTMH": ("Hconn", "CrtMsgHOpts", "Hmsg", "CompCode", "Reason"),
     "MQDLTMH": ("Hconn", "Hmsg", "DltMsgHOpts", "CompCode", "Reason"),
@@ -109,6 +112,8 @@ CALLS: dict[str, tuple[str, ...]] = {
 # MQCRTMH that must fail, an MQCMHO whose StrucId is not 'CMHO' (MQRC_CMHO_ERROR 2461, inferred); a valid MQCMHO, and
 # each of the other six verbs if a run reaches it, stops the run by name. No message handle is ever created.
 HANDLE_CALLS = frozenset({"MQCRTMH", "MQDLTMH", "MQSETMP", "MQINQMP", "MQDLTMP", "MQMHBUF", "MQBUFMH"})
+# subscriptions (#11412, register W18): z/OS batch only here, under CICS a translation hole
+SUBSCRIPTION_CALLS = frozenset({"MQSUB", "MQSUBRQ"})
 # kept apart from REASONS: the CMQV stand-in declares no constant for it
 HANDLE_REASONS = {2461: "MQRC_CMHO_ERROR"}
 
@@ -129,6 +134,8 @@ MQLONG = frozenset(
         "CharAttrLength",
         "ReturnCode",
         "StatType",
+        "Hsub",
+        "Action",
     }
 )
 
@@ -151,8 +158,6 @@ MQCTL_OPERATIONS = {
 # the MQI calls not modelled, each refused by name (a translation hole; the oracle has no symbol for them).
 UNMODELLED: dict[str, str] = {
     "MQBEGIN": "a unit of work of MQ's own (W5: no IBM z/OS statement)",
-    "MQSUB": "publish / subscribe",
-    "MQSUBRQ": "publish / subscribe",
 }
 
 # the completion and reason codes the models return (IBM MQ "Reason codes"); anything else is a refusal

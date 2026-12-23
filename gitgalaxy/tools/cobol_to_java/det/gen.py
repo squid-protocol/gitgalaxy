@@ -1443,9 +1443,14 @@ class Gen:
         typed number there reads back exactly. INITIALIZE: every one (its initial value, or the typed value packed
         into it just before, for an item INITIALIZE skips). A group receiver of bytes that are digits at known
         offsets (digit_offsets): the unsigned DISPLAY items lying wholly on them, inside the receiver. CEELOCT's
-        output_Gregorian is such a receiver."""
+        output_Gregorian is such a receiver. An INSPECT that can never replace a digit (inspect_keeps_digits) leaves
+        every unsigned DISPLAY item's digits, whichever part of the group it names."""
         if s.kind == "INITIALIZE":
             return {id(x) for x in grp.walk()}
+        if s.kind == "INSPECT":
+            if not self.inspect_keeps_digits(s):
+                return set()
+            return {id(x) for x in grp.walk() if x.category == "NUMERIC" and x.usage == "DISPLAY" and not x.signed}
         if s.kind == "MOVE":
             refs = s.data["to"]
         elif s.kind == "ACCEPT":
@@ -1477,6 +1482,30 @@ class Gen:
             if over and all(own <= digits for _, digits in over):
                 out.add(id(x))
         return out
+
+    def inspect_keeps_digits(self, s: S.Stmt) -> bool:
+        """#10822: no REPLACING / CONVERTING clause of this INSPECT can replace a digit byte: every searched pattern,
+        and every CONVERTING "from" character, is a literal or figurative holding no digit. CHARACTERS replaces any
+        byte; a data item's content is unknown. BEFORE / AFTER only narrow the range, and what is written never lands
+        on a digit."""
+
+        def digit_free(e) -> bool:
+            if isinstance(e, E.Fig):  # (IBM refuses ALL literal here: it stays unproven)
+                text = None if e.kind == "ALL" else self.fig_char(e.kind)
+            else:
+                value = e.value if isinstance(e, E.Lit) else None
+                if isinstance(value, bytes):
+                    value = value.decode("latin-1")
+                text = value if isinstance(value, str) else None
+            # ("0"-"9" as ASCII, or as EBCDIC X'F0'-X'F9' in a hex literal)
+            return isinstance(text, str) and not any("0" <= c <= "9" or 0xF0 <= ord(c) <= 0xF9 for c in text)
+
+        for c in s.data["clauses"]:
+            if c[0] == "replace" and (c[2] is None or not digit_free(c[2])):
+                return False
+            if c[0] not in ("tally", "replace") and not digit_free(c[1]):
+                return False
+        return True
 
     def digit_offsets(self, s: S.Stmt, size: int) -> set[int]:
         """The offsets of a `size`-byte group receiver where this MOVE / ACCEPT / CEELOCT provably leaves a digit."""
@@ -4222,11 +4251,12 @@ class Gen:
             for src in (*sources, *([delim] if delim is not None else [])):
                 self.string_sender(src)
             for src in sources:
-                a, a_field = self.string_operand(src)
+                with self.reading():  # #10822: a sender or delimiter is only read: no unpack after the statement
+                    a, a_field = self.string_operand(src)
+                    b, b_field = self.string_operand(delim) if delim is not None else (None, False)
                 if delim is None:
                     parts.append(f"Cobol.StringPart.size({a})" if a_field else f"Cobol.StringPart.size({a}, CS)")
                 else:
-                    b, b_field = self.string_operand(delim)
                     tail = "" if a_field and b_field else ", CS"
                     parts.append(f"Cobol.StringPart.delimited({a}, {b}{tail})")
         unpacks: dict[str, None] = {}
@@ -4718,7 +4748,8 @@ class Gen:
 
         def operand_text(e) -> str:
             if isinstance(e, E.Ref) and id(self.resolve(e)) not in written:
-                return self.receiver(e, reads)
+                with self.reading():
+                    return self.receiver(e, reads)
             return self.str_arg(e)
 
         for operand, every in d["delims"]:
@@ -4839,8 +4870,9 @@ class Gen:
         d = s.data
         unpacks: dict[str, None] = {}
         writes = any(c[0] != "tally" for c in d["clauses"])
-        f = self.receiver(d["target"], unpacks)
-        if not writes:  # TALLYING alone only reads the target
+        with contextlib.nullcontext() if writes else self.reading():  # TALLYING alone only reads the target
+            f = self.receiver(d["target"], unpacks)
+        if not writes:
             unpacks.clear()
         counters: dict[str, None] = {}  # (a TALLYING counter is read and written: it counts on from its value)
 
@@ -4852,7 +4884,8 @@ class Gen:
                 return jstr(ch * n)
             if isinstance(e, E.Fig):
                 return jstr(e.all_literal or "")
-            return self.text(e)
+            with self.reading():
+                return self.text(e)
 
         clauses = []
         for c in d["clauses"]:

@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 165, "types_public": 128, "members": 1526, "members_public": 976, "members_internal": 550},
+  "summary": {"types": 165, "types_public": 128, "members": 1527, "members_public": 977, "members_internal": 550},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -112,8 +112,8 @@
       {"id": "batch.MainframeClock.now()", "kind": "method", "returns": "LocalDateTime", "visibility": "public", "evidence": ["model-port", "harness"]},
       {"id": "batch.MainframeClock.zonedNow()", "kind": "method", "returns": "ZonedDateTime", "visibility": "internal", "evidence": ["runtime"]}
     ]},
-    {"id": "batch.Sysout", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness"], "members": [
-      {"id": "batch.Sysout.display(Object...)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness"]},
+    {"id": "batch.Sysout", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness", "runtime"], "members": [
+      {"id": "batch.Sysout.display(Object...)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "batch.Sysout.displayNoAdvancing(Object...)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "harness"]},
       {"id": "batch.Sysout.number(BigDecimal,int,int,boolean)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "model-port", "harness"]}
     ]},
@@ -154,7 +154,7 @@
       {"id": "cics.CicsTask.assignChannel()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
       {"id": "cics.CicsTask.assignFacility()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cics.CicsTask.assignScreen(boolean)", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["emitter", "harness"]},
-      {"id": "cics.CicsTask.assignStartcode()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cics.CicsTask.assignStartcode()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter", "model-port", "harness"]},
       {"id": "cics.CicsTask.assignSysid()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness"]},
       {"id": "cics.CicsTask.assignTerminalResp()", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cics.CicsTask.assignUserid()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["emitter", "harness"]},
@@ -174,7 +174,7 @@
       {"id": "cics.CicsTask.delayMillis(Long,Long,Long,Long,Long)", "kind": "method", "static": true, "returns": "long", "visibility": "public", "evidence": ["emitter", "model-port", "harness"]},
       {"id": "cics.CicsTask.delayOrInvreq(long,int,String)", "kind": "method", "returns": "int[]", "visibility": "public", "evidence": ["emitter", "model-port", "harness"]},
       {"id": "cics.CicsTask.delayRange(Long,Long,Long,Long,Long)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["emitter", "model-port", "harness"]},
-      {"id": "cics.CicsTask.delete(String,boolean,Runnable)", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "harness", "runtime"]},
+      {"id": "cics.CicsTask.delete(String,boolean,Runnable)", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "cics.CicsTask.deleteChannel(String)", "kind": "method", "returns": "cics.CicsTask.ContainerResult", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cics.CicsTask.deleteContainer(String,String)", "kind": "method", "returns": "cics.CicsTask.ContainerResult", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
       {"id": "cics.CicsTask.deleteCounter(String,String)", "kind": "method", "returns": "int[]", "visibility": "public", "evidence": ["emitter", "harness"]},
@@ -200,7 +200,7 @@
       {"id": "cics.CicsTask.endbrEvent(String)", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
       {"id": "cics.CicsTask.ended()", "kind": "method", "returns": "boolean", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness"]},
       {"id": "cics.CicsTask.enq(String,boolean)", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness", "runtime"]},
-      {"id": "cics.CicsTask.enqChecked(String,boolean,Integer,Integer)", "kind": "method", "returns": "int[]", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cics.CicsTask.enqChecked(String,boolean,Integer,Integer)", "kind": "method", "returns": "int[]", "visibility": "public", "evidence": ["emitter", "model-port", "harness"]},
       {"id": "cics.CicsTask.esdsRecords(String)", "kind": "method", "returns": "List<byte[]>", "visibility": "internal", "evidence": []},
       {"id": "cics.CicsTask.events()", "kind": "method", "returns": "List<Map<String, Object>>", "visibility": "public", "evidence": ["model-port", "harness"]},
       {"id": "cics.CicsTask.exactCommarea()", "kind": "method", "returns": "boolean", "visibility": "public", "evidence": ["det-port", "model-port", "harness", "runtime"]},
@@ -289,7 +289,7 @@
       {"id": "cics.CicsTask.readRba(String,long,int)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter-dynamic"]},
       {"id": "cics.CicsTask.readRrn(String,long,int)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter-dynamic"]},
       {"id": "cics.CicsTask.readSearch(String,boolean,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<T>", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
-      {"id": "cics.CicsTask.readSearchEvent(String,byte[],boolean,Integer,boolean,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cics.CicsTask.readSearchEvent(String,byte[],boolean,Integer,boolean,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter", "model-port", "harness"]},
       {"id": "cics.CicsTask.readSearchEvent(String,byte[],boolean,boolean,Integer,boolean,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
       {"id": "cics.CicsTask.readSetEvent(String,byte[],boolean,boolean,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
       {"id": "cics.CicsTask.readSetEvent(String,byte[],boolean,java.util.function.Supplier)", "kind": "method", "returns": "cics.CicsTask.FileRead<byte[]>", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
@@ -306,7 +306,7 @@
       {"id": "cics.CicsTask.readqTd(String,int)", "kind": "method", "returns": "cics.CicsTask.TdResult", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cics.CicsTask.readqTd(String,int,boolean)", "kind": "method", "returns": "cics.CicsTask.TdResult", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
       {"id": "cics.CicsTask.readqTs(String,int,int)", "kind": "method", "returns": "cics.CicsTask.TsResult", "visibility": "public", "evidence": ["emitter", "model-port", "harness"]},
-      {"id": "cics.CicsTask.readqTsNext(String,int)", "kind": "method", "returns": "cics.CicsTask.TsResult", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cics.CicsTask.readqTsNext(String,int)", "kind": "method", "returns": "cics.CicsTask.TsResult", "visibility": "public", "evidence": ["emitter", "model-port", "harness"]},
       {"id": "cics.CicsTask.receive(String,Class)", "kind": "method", "returns": "Optional<T>", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"]},
       {"id": "cics.CicsTask.receive(String,String,Class)", "kind": "method", "returns": "Optional<T>", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"]},
       {"id": "cics.CicsTask.receive(int,boolean)", "kind": "method", "returns": "cics.CicsTask.Received", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"]},
@@ -792,7 +792,7 @@
       {"id": "cobolrt.Cobol.add(BigDecimal,Dc)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness"]},
       {"id": "cobolrt.Cobol.align(BigDecimal,int)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "model-port"]},
       {"id": "cobolrt.Cobol.beyond(Field,byte[],int,boolean)", "kind": "method", "static": true, "returns": "void", "visibility": "internal", "evidence": ["runtime"]},
-      {"id": "cobolrt.Cobol.binary(BigDecimal,int,boolean,boolean,Charset)", "kind": "method", "static": true, "returns": "long", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "harness"]},
+      {"id": "cobolrt.Cobol.binary(BigDecimal,int,boolean,boolean,Charset)", "kind": "method", "static": true, "returns": "long", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness"]},
       {"id": "cobolrt.Cobol.binary(BigDecimal,int,boolean,boolean,boolean,Charset)", "kind": "method", "static": true, "returns": "long", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.binaryNative(BigDecimal,int,boolean,boolean,Charset)", "kind": "method", "static": true, "returns": "long", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Cobol.cmpNum(Field,Charset)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "runtime"]},
@@ -833,7 +833,7 @@
       {"id": "cobolrt.Cobol.move(String,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.moveAll(String,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Cobol.moveFigurative(Figurative,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"]},
-      {"id": "cobolrt.Cobol.moveText(Field,int,Charset)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter"]},
+      {"id": "cobolrt.Cobol.moveText(Field,int,Charset)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter", "model-port"]},
       {"id": "cobolrt.Cobol.multiply(BigDecimal,BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.Cobol.multiply(BigDecimal,Dc)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.Cobol.negate(BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "harness"]},
@@ -1039,7 +1039,7 @@
       {"id": "cobolrt.Field.offset()", "kind": "method", "returns": "int", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Field.packed(Storage,int,int,int,boolean)", "kind": "method", "static": true, "returns": "cobolrt.Field", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Field.putRaw(byte[])", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness", "runtime"]},
-      {"id": "cobolrt.Field.raw()", "kind": "method", "returns": "byte[]", "visibility": "public", "evidence": ["emitter-dynamic", "harness", "runtime"]},
+      {"id": "cobolrt.Field.raw()", "kind": "method", "returns": "byte[]", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Field.ref(int,Integer)", "kind": "method", "returns": "cobolrt.Field", "visibility": "public", "evidence": ["det-port", "model-port", "harness"]},
       {"id": "cobolrt.Field.scale()", "kind": "method", "returns": "int", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "cobolrt.Field.storage()", "kind": "method", "returns": "cobolrt.Storage", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness", "runtime"]},
@@ -1079,7 +1079,7 @@
       {"id": "cobolrt.Funcs.dateOfInteger(BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.Funcs.dateOfIntegerLilian(BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Funcs.displayOf(byte[],Charset)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "harness"]},
-      {"id": "cobolrt.Funcs.integer(BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
+      {"id": "cobolrt.Funcs.integer(BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness"]},
       {"id": "cobolrt.Funcs.integerOfDate(BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "model-port", "harness"]},
       {"id": "cobolrt.Funcs.integerOfDateLilian(BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Funcs.integerPart(BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter-dynamic", "harness"]},
@@ -1434,7 +1434,7 @@
       {"id": "cobolrt.cics.DetCics.layoutBytes(Object)", "kind": "method", "static": true, "returns": "byte[]", "visibility": "public", "evidence": ["det-port", "harness", "runtime"]},
       {"id": "cobolrt.cics.DetCics.loadCommarea(Storage,byte[])", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "model-port", "runtime"]},
       {"id": "cobolrt.cics.DetCics.noStore(CicsTask,String,Charset)", "kind": "method", "static": true, "returns": "cobolrt.cics.DetCics.Store<E>", "visibility": "public", "evidence": ["det-port", "emitter"]},
-      {"id": "cobolrt.cics.DetCics.padded(Field,int,String,Charset)", "kind": "method", "static": true, "returns": "byte[]", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
+      {"id": "cobolrt.cics.DetCics.padded(Field,int,String,Charset)", "kind": "method", "static": true, "returns": "byte[]", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness"]},
       {"id": "cobolrt.cics.DetCics.paragraph(java.util.Map,String)", "kind": "method", "static": true, "returns": "int", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "harness", "runtime"]},
       {"id": "cobolrt.cics.DetCics.pointerIn(String,__PACKAGE__.cobolrt.Storage,int,int)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness"]},
       {"id": "cobolrt.cics.DetCics.pointerOut(__PACKAGE__.cobolrt.Storage,int,int)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter", "model-port"]},
@@ -1536,7 +1536,8 @@
       {"id": "cobolrt.dli.DetDli.terminate()", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness"]}
     ]},
     {"id": "cobolrt.job.Dsntep2", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Dsntep2.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["emitter", "signature", "harness", "runtime"], "members": [
-      {"id": "cobolrt.job.Dsntep2.run(String,String,Connection,Map)", "kind": "method", "static": true, "returns": "cobolrt.job.Dsntep2.Result", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]}
+      {"id": "cobolrt.job.Dsntep2.run(String,String,Connection,Map)", "kind": "method", "static": true, "returns": "cobolrt.job.Dsntep2.Result", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.job.Dsntep2.run(String,String,Connection,Map,Consumer)", "kind": "method", "static": true, "returns": "cobolrt.job.Dsntep2.Result", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]}
     ]},
     {"id": "cobolrt.job.Dsntep2.Refused", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Dsntep2.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": ["RuntimeException"], "visibility": "internal", "evidence": ["runtime"], "members": [
       {"id": "cobolrt.job.Dsntep2.Refused.<init>(String)", "kind": "constructor", "visibility": "internal", "evidence": []}

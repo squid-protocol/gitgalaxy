@@ -108,11 +108,13 @@ def deck(text: str, job: str) -> list[tuple[str, str, dict[str, tuple[str, str |
             for key, val in params[1:]:
                 if key == "COND" and val.replace(" ", "").upper() in _CONDS:
                     continue
-                if key not in ("REGION", "TIME"):
+                if key not in ("REGION", "TIME", "DYNAMNBR"):
                     raise Unsupported(f"JCL step {name}: EXEC {key or val}={val} is not modelled")
             steps.append((name, program, {}))
             last_dd = ""
         elif op == "DD":
+            if not steps and name == "JOBLIB":
+                continue
             if not steps:
                 raise Unsupported(f"DD {name} comes before the first step")
             if not name and last_dd == "STEPLIB":
@@ -218,47 +220,64 @@ def _left(job_dir: Path) -> dict[str, bytes]:
     return out
 
 
+def can_run_java() -> bool:
+    """A JDK, the Db2 JDBC jar and the Spring jars are all here."""
+    return bool(
+        jdk_bin()
+        and JAR.is_file()
+        and spring.classpath() is not None
+        and shutil.which("javac")
+        and shutil.which("java")
+    )
+
+
+def run_generated(
+    work: Path, case: dict[str, Any], jcl: Path, job: str, sources: dict[str, tuple[int, bytes]], jvm: tuple[str, ...]
+) -> dict[str, Any]:
+    """The forge's generated Spring Batch job of this one JCL, run (strict) on the case's Db2 from the source datasets:
+    its result, COMPLETED with no failed step, or refused by name."""
+    from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
+
+    estate = work / "estate"
+    (estate / "jcl").mkdir(parents=True, exist_ok=True)
+    (estate / "cbl").mkdir(exist_ok=True)  # the utility is IBM's: the job has no program of the estate to stub
+    shutil.copyfile(jcl, estate / "jcl" / jcl.name)
+    seeds = {}
+    (work / "seeds" / "src").mkdir(parents=True, exist_ok=True)
+    for dsn, (reclen, held) in sources.items():
+        (work / "seeds" / "src" / dsn).write_bytes(held)
+        seeds[dsn] = {"lrecl": reclen, "chain_feed": {"case": "src", "dd": dsn}}
+    ir = load_galaxy_ir(scan_to_db(estate, work / "scan"))
+    # the JCL alone has no COBOL job, so the forge would only list this one (#10492): it is asked for by name
+    forge = spring.forge_estate(ir, estate, "cbl", {job: jcl.name}, utility_jobs=(job,))
+    shutil.rmtree(work / "datasets", ignore_errors=True)
+    shutil.rmtree(work / "build", ignore_errors=True)
+    try:
+        ran = spring.run_forged(forge, {}, work / "datasets", work / "build", seeds, outputs=work / "seeds",
+                                jvm=(*db2.java_props(case).split(), *jvm), extra_jars=(JAR,))  # fmt: skip
+    except RuntimeError as e:
+        raise Refused(f"the generated job did not run: {str(e).strip()[-600:]}") from e
+    jobs = (ran or {}).get("strict", {})
+    if len(jobs) != 1:
+        raise Refused(f"the forge generated {len(jobs)} jobs for the JCL, not one")
+    ((name, result),) = jobs.items()
+    if failed := [f"{step}: {why}" for step, (_, why) in result["steps"].items() if why]:
+        raise Refused(f"the generated job failed at {failed[0][:300]}")
+    if result["status"] != "COMPLETED":
+        raise Refused(f"the generated job {name} ended {result['status']}")
+    return dict(result)
+
+
 def java_runner(
     work: Path, case: dict[str, Any], jcl: Path, job: str, sources: dict[str, tuple[int, bytes]]
 ) -> Callable[[], dict[str, bytes]] | None:
     """The forge's generated Spring Batch job of this one JCL, run on the case's Db2 from the same source datasets;
     None with no JDK, no Db2 JDBC jar or no Spring jars."""
-    if jdk_bin() is None or not JAR.is_file() or spring.classpath() is None:
-        return None
-    if not (shutil.which("javac") and shutil.which("java")):
+    if not can_run_java():
         return None
 
     def run() -> dict[str, bytes]:
-        from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
-
-        estate = work / "estate"
-        (estate / "jcl").mkdir(parents=True, exist_ok=True)
-        (estate / "cbl").mkdir(exist_ok=True)  # DSNTIAUL is IBM's: the job has no program of the estate to stub
-        shutil.copyfile(jcl, estate / "jcl" / jcl.name)
-        seeds = {}
-        (work / "seeds" / "src").mkdir(parents=True, exist_ok=True)
-        for dsn, (reclen, held) in sources.items():
-            (work / "seeds" / "src" / dsn).write_bytes(held)
-            seeds[dsn] = {"lrecl": reclen, "chain_feed": {"case": "src", "dd": dsn}}
-        ir = load_galaxy_ir(scan_to_db(estate, work / "scan"))
-        # the JCL alone has no COBOL job, so the forge would only list this one (#10492): it is asked for by name
-        forge = spring.forge_estate(ir, estate, "cbl", {job: jcl.name}, utility_jobs=(job,))
-        shutil.rmtree(work / "datasets", ignore_errors=True)
-        shutil.rmtree(work / "build", ignore_errors=True)
-        jvm = (*db2.java_props(case).split(), "-Dgitgalaxy.data.charset=IBM037")  # the sources are EBCDIC
-        try:
-            ran = spring.run_forged(forge, {}, work / "datasets", work / "build", seeds,
-                                    outputs=work / "seeds", jvm=jvm, extra_jars=(JAR,))  # fmt: skip
-        except RuntimeError as e:
-            raise Refused(f"the generated job did not run: {str(e).strip()[-600:]}") from e
-        jobs = (ran or {}).get("strict", {})
-        if len(jobs) != 1:
-            raise Refused(f"the forge generated {len(jobs)} jobs for the JCL, not one")
-        ((name, result),) = jobs.items()
-        if failed := [f"{step}: {why}" for step, (_, why) in result["steps"].items() if why]:
-            raise Refused(f"the generated job failed at {failed[0][:300]}")
-        if result["status"] != "COMPLETED":
-            raise Refused(f"the generated job {name} ended {result['status']}")
+        run_generated(work, case, jcl, job, sources, ("-Dgitgalaxy.data.charset=IBM037",))  # the sources are EBCDIC
         (job_dir,) = (work / "datasets" / "strict").iterdir()
         return _left(job_dir)
 

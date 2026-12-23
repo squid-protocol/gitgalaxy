@@ -1626,6 +1626,12 @@ def _call_qualifier(
     return root + ".".join(reversed(segments))
 
 
+def _on_string_literal(text: str, pos: int) -> bool:
+    """Whether the call name at `pos` is written on a string literal (`"abc".length(`)."""
+    head = text[max(0, pos - 80) : pos].rstrip()
+    return head.endswith(".") and head[:-1].rstrip().endswith('"')
+
+
 def _message_receiver(chain: str | None) -> str:
     """#5639: an Objective-C send's receiver as a qualifier: `self`, `super`, `Foo`, `obj.view` (`->`
     reads as `.`). A receiver that is itself a send or a call (no name chain) is `<expr>`."""
@@ -17067,6 +17073,12 @@ class StructuralExtractor:
                         # #10712: `o.f(` / `o->f(` outside a message send is a call through a struct field (or a
                         # block property): whatever the field holds, never the C function named `f`
                         marked = VARIABLE_QUALIFIER
+                    if (
+                        marked == "<expr>"
+                        and self.primary_lang_id == "java"
+                        and _on_string_literal(safe_block, callee_pos)
+                    ):
+                        marked = "String"  # #11127: `"abc".length()` is java.lang.String's, never a repo method
                     if marked not in seen:
                         seen.append(marked)
                     if not is_decl:
@@ -17080,6 +17092,7 @@ class StructuralExtractor:
                             name_start,
                             _qualifier_separators(self._call_lang()),
                             cpp=self.primary_lang_id == "cpp",
+                            java=self.primary_lang_id == "java",
                         )
                         if chain:
                             seen_chains = expr_chains_seen.setdefault(callee, [])

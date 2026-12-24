@@ -385,6 +385,13 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
   directory and the case's copy directories are expanded, and their effects carry the invocation line and the member's
   file. What cannot be expanded (a missing COPY member, conditional assembly that holds an effect, the execute form
   `MF=`) is listed as unparsed. A user macro defined in none of those directories is not reported.
+- **Assembler file attributes and program end** (schema 13): each file effect carries the DDNAME, DSORG, RECFM, LRECL,
+  BLKSIZE, MACRF, EODAD, SYNAD and EXLST its DCB states; BLKSIZE, EODAD and SYNAD of the DCBE it names take precedence
+  (IBM, DFSMS Macro Instructions for Data Sets, SC23-6852). An attribute left to JCL or the data set label is not listed.
+  An `end` effect is a branch to register 14 (`BR`, `BCR`, the conditional forms, `BSM 0,14`), `RETURN` or `DFHEIRET`.
+  A source that calls its own labels with `BAS 14` (zECS) returns from them the same way, so each such branch says it may
+  be an internal subroutine's return. Where a program has an end, every instruction that sets register 15 (the return
+  code) is listed as written; the list is textual, not by flow.
 
 Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
 programs of one source file.

@@ -446,3 +446,47 @@ def test_the_areas_written_through_other_options_stay_typed(tmp_path: Path) -> N
     assert "packed_wsAlt()" in res.java
     assert "pack_wsNum()" not in res.java  # (a typed number that receives text stays bytes)
     assert "pack_wsSlot()" not in res.java  # (a subscripted area)
+
+
+# A number inside a group that a command fills from outside the program (a file record, a container).
+FILLED = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. QRD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-REC.
+          05 WS-REC-NAME          PIC X(6).
+          05 WS-REC-SCORE         PIC 9(3).
+       01 WS-CON.
+          05 WS-CON-NAME          PIC X(6).
+          05 WS-CON-SCORE         PIC 9(3).
+       01 WS-OWN.
+          05 WS-OWN-NAME          PIC X(6).
+          05 WS-OWN-SCORE         PIC 9(3).
+       01 WS-KEY                 PIC X(4) VALUE "K001".
+       01 WS-RESP                PIC S9(8) COMP VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS READ FILE("FILE1") INTO(WS-REC)
+               RIDFLD(WS-KEY) RESP(WS-RESP) END-EXEC
+           EXEC CICS GET CONTAINER("C1") CHANNEL("CH") INTO(WS-CON)
+               RESP(WS-RESP) END-EXEC
+           MOVE "OWN" TO WS-OWN-NAME
+           MOVE 7 TO WS-OWN-SCORE
+           DISPLAY WS-REC-NAME WS-REC-SCORE
+           DISPLAY WS-CON-NAME WS-CON-SCORE
+           DISPLAY WS-OWN-NAME WS-OWN-SCORE
+           EXEC CICS PUT CONTAINER("C2") CHANNEL("CH") FROM(WS-CON)
+               RESP(WS-RESP) END-EXEC
+           EXEC CICS RETURN END-EXEC.
+"""
+
+
+def test_a_number_in_a_filled_group_stays_bytes(tmp_path: Path) -> None:
+    """A record or container may hold non-digits (spaces) in a `PIC 9`: a typed number cannot give the same bytes
+    back, and no source proves what the data holds. The text beside it, and a number only the program writes, stay
+    typed."""
+    res = _translate(tmp_path, FILLED)
+    reasons = set(res.stats["lift_reasons"])
+    assert {"WS-REC-NAME", "WS-CON-NAME", "WS-OWN-NAME", "WS-OWN-SCORE"} <= reasons
+    assert "pack_wsRecScore()" not in res.java
+    assert "pack_wsConScore()" not in res.java

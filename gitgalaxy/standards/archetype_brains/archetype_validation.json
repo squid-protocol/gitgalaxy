@@ -687,11 +687,27 @@
         "file": "UNVALIDATED",
         "function": "UNVALIDATED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": null,
+        "composition_repo": null,
+        "file": null,
+        "function": null
+      },
+      "date": "2026-12-24",
+      "engine_commit": "978218d7",
+      "state": {
+        "composition_file": "UNVALIDATED",
+        "composition_repo": "UNVALIDATED",
+        "file": "UNVALIDATED",
+        "function": "UNVALIDATED"
+      }
     }
   ],
   "levels": {
     "composition_file": {
-      "agreement": 0.9828,
+      "agreement": 0.9787,
       "eroding": {
         "Compute Cores Files": {
           "files": 104,
@@ -702,6 +718,11 @@
           "files": 780,
           "mostly_to": "Callbacks & Closures Files",
           "retained": 0.9795
+        },
+        "Defensive Guards Files": {
+          "files": 254,
+          "mostly_to": "Test Methods Files",
+          "retained": 0.937
         },
         "Encapsulated Accessors Files": {
           "files": 49,
@@ -716,7 +737,12 @@
         "Large Core Modules": {
           "files": 637,
           "mostly_to": "Generic / Templated Code Files",
-          "retained": 0.9749
+          "retained": 0.9717
+        },
+        "Many-Argument Workhorses Files": {
+          "files": 225,
+          "mostly_to": "Large Core Modules",
+          "retained": 0.9778
         },
         "Parameter Forwarders Files": {
           "files": 130,
@@ -730,7 +756,7 @@
         }
       },
       "files_compared": 3889,
-      "fit_shift": -0.015
+      "fit_shift": -0.005
     },
     "composition_repo": {
       "crucible_label": {
@@ -740,8 +766,13 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.9856,
+      "agreement": 0.9812,
       "eroding": {
+        "Annotation/Test-Heavy Files": {
+          "files": 345,
+          "mostly_to": "Guard/Test-Heavy Files",
+          "retained": 0.9362
+        },
         "Closure/Test-Heavy Files": {
           "files": 130,
           "mostly_to": "State Mutators-Led Files",
@@ -771,7 +802,7 @@
       "files_compared": 3889
     },
     "function": {
-      "agreement": 0.9802,
+      "agreement": 0.979,
       "eroding": {
         "Annotated / Decorated Methods": {
           "functions": 2110,
@@ -783,7 +814,11 @@
         },
         "Compute Cores": {
           "functions": 6086,
-          "retained": 0.9593
+          "retained": 0.9589
+        },
+        "Defensive Guards": {
+          "functions": 6514,
+          "retained": 0.9791
         },
         "Encapsulated Accessors": {
           "functions": 2675,
@@ -795,7 +830,7 @@
         },
         "Many-Argument Workhorses": {
           "functions": 6652,
-          "retained": 0.9729
+          "retained": 0.971
         },
         "Parameter Forwarders": {
           "functions": 7337,
@@ -816,8 +851,8 @@
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 1.0,
-    "engine_commit": "4ef907ac",
-    "measured_at": "2026-12-23"
+    "engine_commit": "978218d7",
+    "measured_at": "2026-12-24"
   },
   "retrain_issue": null,
   "schema": 1,

@@ -19,8 +19,8 @@ Four semantics-preserving passes that make generated Java read and classify like
    is ``putRaw`` of the padded/truncated literal's bytes.
 9. ``plain_figurative_fill`` (#10912): a MOVE of SPACES, ZEROS, LOW-VALUES or QUOTES into such an item is ``putRaw``
    of that byte, repeated to its width; HIGH-VALUES too (X'FF') in a program with no PROGRAM COLLATING SEQUENCE.
-10. ``plain_text_move`` (#10912): a MOVE of a typed ``String`` into a plain alphanumeric item or inline view is
-    ``putRaw`` of ``Cobol.fixedBytes`` (the text encoded, cut and space-padded to the item's width).
+10. ``plain_text_move`` (#10912, #11689): a MOVE of a Java ``String`` into an alphanumeric, alphabetic or group item or
+    inline view is ``putRaw`` of ``Cobol.fixedBytes`` (the text encoded, cut and space-padded to the item's width).
 11. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
     more plain-literal 88s name the states of.
 """
@@ -545,14 +545,14 @@ def _rewrite_zero_tests(java: str, call: str, plain: Callable[[list[str]], str |
     return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
 
 
-def _byte_widths(java: str, sized: re.Pattern[str] = _SIZED_DECL, zoned: bool = True) -> dict[str, int]:
-    """The byte width of each declared item (those ``sized`` matches, and zoned numbers if ``zoned``), and of each
-    ``pack_x()`` group helper, by the operand that names it."""
+def _byte_widths(java: str) -> dict[str, int]:
+    """The byte width of each declared item, zoned numbers included, and of each ``pack_x()`` group helper, by the
+    operand that names it."""
     widths: dict[str, int] = {}
     for line in java.splitlines():
-        if m := sized.match(line):
+        if m := _SIZED_DECL.match(line):
             widths[m[1]] = int(m[2])
-        elif zoned and (m := _ZONED_DECL.match(line)):
+        elif m := _ZONED_DECL.match(line):
             widths[m[1]] = int(m[2]) + (m[3] == "true" and m[4] == "true")
     for m in _PACK_HELPER.finditer(java):
         if m[2] in widths:
@@ -668,16 +668,6 @@ def _rewrite_statements(java: str, call: str, plain: Callable[[list[str]], str |
             count += 1
         out.append(line)
     return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
-
-
-def _receiver_width(receiver: str, sender: str, widths: dict[str, int]) -> int | None:
-    """The receiver's fixed width, where ``receiver.putRaw(...)`` may stand for the MOVE. ``putRaw`` evaluates the
-    receiver first and the runtime call the sender first, so a ``pack_x()`` helper (it writes bytes) is kept as a
-    receiver, and as a sender unless the receiver is a bare name."""
-    if "pack_" in receiver or ("pack_" in sender and not receiver.isidentifier()):
-        return None
-    width = _operand_width(receiver, widths)
-    return width if width is not None and width > 0 else None
 
 
 def _byte_info(java: str) -> dict[str, tuple[int, bool]]:
@@ -881,43 +871,99 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
     return (_add_helper(java, _HIGH_VALUES_HELPER) if filled_high else java), count
 
 
-# A plain item the MOVE of a String writes as text: alphanumeric, not JUSTIFIED.
-_PLAIN_ALNUM_DECL = re.compile(
-    r"^    private final Field (\w+) = Field\.alphanumeric\([\w.]+(?:\(\))?, \d+, (\d+), false\);"
+# A declaration ``Type name`` (field, local or parameter), read on a line with its comments and literals blanked.
+_DECLARED = re.compile(
+    r"(?<![\w.])(String|long|int|boolean|double|char|byte\[\]|var|[A-Z]\w*(?:<[\w, ]*>)?(?:\[\])?)\s+(\w+)\s*(?=[=;,):])"
 )
-_STRING_DECL = re.compile(r"^\s+private String (\w+)\b")
-# A getter that is a String whatever the record holds: `d.getX() == null ? "" : d.getX()`.
+# The calls the translator emits that return a ``String``, by the text they start with.
+_STRING_CALLS = (
+    "Cobol.displayNumber(",
+    "Cobol.fit(",
+    "Cobol.moveText(",
+    "Cobol.text(",
+    "Funcs.upperCase(",
+    "Funcs.lowerCase(",
+    "Funcs.reverse(",
+    "Funcs.trim(",
+    "Funcs.trimLeading(",
+    "Funcs.trimTrailing(",
+    "Funcs.displayOf(",
+    "Funcs.currentDate(",
+    "DetCics.currentDate(",
+    "clock.currentDate(",
+    "CicsTask.formatDate(",
+    "CicsTask.formatTime(",
+    "task.transid(",
+)
+# The ``String`` calls that also write storage or move a PCB: the receiver must not be computed from either.
+_DLI_STRING_CALLS = (
+    "DetDli.get(",
+    "DetDli.execIsrt(",
+    "DetDli.execChange(",
+    "DetDli.checkpoint(",
+    "DetDli.schedule(",
+    "DetDli.terminate(",
+)
+# `x == null ? "" : x`: the other branch is "", so Java takes a `Cobol.move` of it only where x is a String.
 _NULL_SAFE_JOIN = ' == null ? "" : '
 
 
+def _string_names(java: str) -> set[str]:
+    """The names every declaration in ``java`` types ``String``. A name also declared as something else is left out:
+    the text does not say which one a sender reads."""
+    types: dict[str, set[str]] = {}
+    for line in java.splitlines():
+        if not line.lstrip().startswith(("*", "/*")):
+            for kind, name in _DECLARED.findall(_strip_comments_and_strings(line)):
+                types.setdefault(name, set()).add(kind)
+    return {name for name, kinds in types.items() if kinds == {"String"}}
+
+
 def _null_safe_string(sender: str) -> bool:
-    """True for ``g() == null ? "" : g()``; split on the fixed text, not a backreference regex (ReDoS recheck)."""
+    """True for ``g == null ? "" : g`` with ``g`` a name or a chain of getters (``d.getX()``, ``d.getX().get(0)``);
+    split on the fixed text, not a backreference regex (ReDoS recheck)."""
     head, sep, tail = sender.partition(_NULL_SAFE_JOIN)
-    if not sep or head != tail or not head.endswith("()") or len(head) < 3:
+    if not sep or head != tail or not head or head[0] == ".":
         return False
-    return head[:-2].replace(".", "").replace("_", "").isalnum() and head[0] != "."
+    return head.replace(".", "").replace("_", "").replace("(", "").replace(")", "").isalnum()
+
+
+def _is_call(expr: str, prefixes: tuple[str, ...]) -> bool:
+    """True where ``expr`` is one whole call of a method in ``prefixes``."""
+    return any(expr.startswith(p) and _past_closing_paren(expr, len(p)) == len(expr) for p in prefixes)
+
+
+def _is_string(expr: str, names: set[str]) -> bool:
+    """True where the text of ``expr`` fixes its Java type as ``String``."""
+    if expr in names or _null_safe_string(expr) or _is_call(expr, _STRING_CALLS + _DLI_STRING_CALLS):
+        return True
+    base, sep, args = expr.rpartition(".substring(")
+    return bool(sep) and _past_closing_paren(args, 0) == len(args) and _is_string(base, names)
 
 
 def plain_text_move(java: str) -> tuple[str, int]:
-    """Rewrite ``Cobol.move(text, b, CS);`` to ``b.putRaw(Cobol.fixedBytes(text, W, CS));`` where ``text`` is a typed
-    ``String`` item or a null-safe String getter and ``b`` is a plain alphanumeric item or inline view of fixed width W.
+    """Rewrite ``Cobol.move(text, b, CS);`` to ``b.putRaw(Cobol.fixedBytes(text, W, CS));`` where ``text`` is a
+    ``String`` by its own text (a ``String`` field, local or parameter, a runtime call that returns one, its
+    ``substring``, or a null-safe getter) and ``b`` is an alphanumeric, alphabetic or group operand of fixed width W,
+    declared or inline, subscripted or reference-modified with a constant length.
 
     The runtime encodes the characters in the record charset, cuts at the item's width and pads with spaces; that is
-    ``fixedBytes``. A JUSTIFIED, edited, numeric or group receiver, and a sender whose type the text does not fix (a
-    method call, a ``BigDecimal``), are kept."""
-    widths = _byte_widths(java, _PLAIN_ALNUM_DECL, zoned=False)
-    strings = {m[1] for m in map(_STRING_DECL.match, java.splitlines()) if m}
+    ``fixedBytes``. A DL/I call is moved only into a receiver with no subscript or reference modification, which
+    ``putRaw`` would compute before the call ran. A JUSTIFIED, edited or numeric receiver, and a sender whose type the
+    text does not fix (a ``BigDecimal``, a ``Field``), are kept."""
+    info = _byte_info(java)
+    names = _string_names(java)
 
     def plain(args: list[str]) -> str | None:
         sender, receiver = args[0], args[1]
-        if sender not in strings and not _null_safe_string(sender):
+        if not _is_string(sender, names):
             return None
-        if not (receiver.isidentifier() or _INLINE_VIEW.fullmatch(receiver)):
-            return None  # a subscript or reference modification keeps the runtime
-        width = _receiver_width(receiver, sender, widths)
-        if width is None:
+        spec = _receiver_byte(receiver, sender, info)
+        if spec is None or spec[1]:
             return None
-        return f"{receiver}.putRaw(Cobol.fixedBytes({sender}, {width}, CS))"
+        if "DetDli." in sender and (".at(" in receiver or ".ref(" in receiver):
+            return None
+        return f"{receiver}.putRaw(Cobol.fixedBytes({sender}, {spec[0]}, CS))"
 
     return _rewrite_statements(java, "Cobol.move(", plain)
 

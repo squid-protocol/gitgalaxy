@@ -36,7 +36,11 @@ V2 = "Field.alphanumeric(f_G.storage(), f_G.offset() + 0, 2, false)"
 V4J = "Field.alphanumeric(f_G.storage(), f_G.offset() + 4, 4, true)"
 
 
-STRINGS = "    private String v_name;  // V-NAME PIC X(08)\n    private BigDecimal v_num;\n"
+STRINGS = (
+    "    private String v_name;  // V-NAME PIC X(08)\n    private BigDecimal v_num;\n"
+    "    private String v_both;\n    private void p(long v_both, String v_param) {\n"
+    '        String v_local = "x";\n    }\n'
+)
 
 
 def _text(*lines: str) -> str:
@@ -232,34 +236,78 @@ def test_high_values_keeps_the_runtime_under_a_collating_sequence() -> None:
     assert I.plain_figurative_fill(java) == (java, 0)
 
 
-@pytest.mark.parametrize(
-    "call, plain",
-    [
-        ("Cobol.move(v_name, f_A, CS);", "f_A.putRaw(Cobol.fixedBytes(v_name, 4, CS));"),
-        ("Cobol.move(v_name, f_T, CS);", "f_T.putRaw(Cobol.fixedBytes(v_name, 12, CS));"),
-        (f"Cobol.move(v_name, {V4}, CS);", f"{V4}.putRaw(Cobol.fixedBytes(v_name, 4, CS));"),
-        ('Cobol.move(d.getX() == null ? "" : d.getX(), f_B, CS);',
-         'f_B.putRaw(Cobol.fixedBytes(d.getX() == null ? "" : d.getX(), 4, CS));'),
-    ],
-)  # fmt: skip
-def test_a_string_move_is_put_raw_of_fixed_bytes(call: str, plain: str) -> None:
-    assert I.plain_text_move(_text(call)) == (_text(plain), 1)
+# Every shape of sender whose own text makes it a String.
+STRING_SENDERS = [
+    "v_name",
+    "v_local",
+    "v_param",
+    'd.getX() == null ? "" : d.getX()',
+    'd.getX().get(0) == null ? "" : d.getX().get(0)',
+    'task.termid() == null ? "" : task.termid()',
+    "task.transid()",
+    "clock.currentDate()",
+    "DetCics.currentDate(task.now())",
+    "Funcs.currentDate(java.time.LocalDateTime.now())",
+    'CicsTask.formatDate(t, "YYMMDD", null)',
+    "CicsTask.formatTime(t, null)",
+    "Cobol.displayNumber(n, 4, 0, false, CS)",
+    "Cobol.moveText(f_B, 4, CS)",
+    "Cobol.text(f_B, CS)",
+    "Funcs.upperCase(Cobol.text(f_B, CS))",
+    "Funcs.trim(v_name)",
+    "v_name.substring(1, 3)",
+    "Cobol.displayNumber(n, 4, 0, false, CS).substring(2, 4)",
+]
+# Every shape of receiver that takes the text as bytes, with its width.
+RECEIVERS = [
+    ("f_A", 4),
+    ("f_T", 12),
+    ("f_L", None),
+    ("f_G", None),
+    (V4, 4),
+    ("f_T.at(2, 4)", None),
+    ("f_T.ref(1, Integer.valueOf(2))", 2),
+    ("Field.alphanumeric(s, base + 4, 8, false)", 8),
+    ("Field.group(s, 0, 6)", 6),
+]
+
+
+@pytest.mark.parametrize("sender", STRING_SENDERS)
+@pytest.mark.parametrize("receiver, width", RECEIVERS)
+def test_a_string_move_is_put_raw_of_fixed_bytes(sender: str, receiver: str, width: int | None) -> None:
+    call = f"Cobol.move({sender}, {receiver}, CS);"
+    if width is None:
+        width = I._byte_operand(receiver, I._byte_info(_text(call)))[0]
+    assert I.plain_text_move(_text(call)) == (_text(f"{receiver}.putRaw(Cobol.fixedBytes({sender}, {width}, CS));"), 1)
+
+
+@pytest.mark.parametrize("receiver", ["f_A", V4, "Field.group(s, 0, 6)"])
+def test_a_dli_status_is_put_raw_into_a_plain_receiver(receiver: str) -> None:
+    java = _text(f'Cobol.move(DetDli.get("GU", 1, f_B), {receiver}, CS);')
+    out, count = I.plain_text_move(java)
+    assert count == 1
+    assert 'putRaw(Cobol.fixedBytes(DetDli.get("GU", 1, f_B), ' in out
 
 
 @pytest.mark.parametrize(
     "call",
     [
         "Cobol.move(v_name, f_J, CS);",  # JUSTIFIED
-        "Cobol.move(v_name, f_L, CS);",  # alphabetic: not in the plain alphanumeric set
-        "Cobol.move(v_name, f_G, CS);",
+        f"Cobol.move(v_name, {V4J}, CS);",
         "Cobol.move(v_name, f_Z, CS);",
         "Cobol.move(v_name, f_E, CS);",
-        "Cobol.move(v_name, f_T.at(2, 4), CS);",
-        "Cobol.move(v_name, f_T.ref(1, Integer.valueOf(2)), CS);",
+        "Cobol.move(v_name, f_X, CS);",
+        "Cobol.move(v_name, f_T.ref(1, Integer.valueOf(n)), CS);",
         "Cobol.move(v_name, pack_g(), CS);",
-        f"Cobol.move(v_name, {V4J}, CS);",
+        "Cobol.move(DetDli.checkpoint(f_B), f_T.at(2, 4), CS);",  # putRaw would subscript before the call
         "Cobol.move(v_num, f_A, CS);",
-        "Cobol.move(task.transid(), f_A, CS);",
+        "Cobol.move(v_both, f_A, CS);",  # declared String in one place and long in another
+        "Cobol.move(v_unknown, f_A, CS);",
+        'Cobol.move(Accept.from(clock.currentDate(), "DATE"), f_A, CS);',  # a Field
+        "Cobol.move(v_num.substring(1), f_A, CS);",
+        "Cobol.move(other.transid(), f_A, CS);",
+        "Cobol.move(Cobol.text(f_B, CS) + v_num, f_A, CS);",
+        'Cobol.move(a == null ? "" : b, f_A, CS);',
         'Cobol.move("lit", f_A, CS);',
         "Cobol.move(f_B, f_A, CS);",
         "Cobol.move(v_name, f_A, CS, order);",
@@ -400,6 +448,16 @@ __HELPERS__
                 for (String text : new String[] {"", "A", "ABCD", "ABCDEFGH", "ab\u00e9\u20ac", "\u00ff\u0100z"}) {
                     same("text " + text, start, cs, (s, CS) -> Cobol.move(text, v(s, 16, 4), CS),
                             (s, CS) -> v(s, 16, 4).putRaw(Cobol.fixedBytes(text, 4, CS)));
+                    same("text group " + text, start, cs, (s, CS) -> Cobol.move(text, Field.group(s, 8, 6), CS),
+                            (s, CS) -> Field.group(s, 8, 6).putRaw(Cobol.fixedBytes(text, 6, CS)));
+                    same("text alphabetic " + text, start, cs,
+                            (s, CS) -> Cobol.move(text, Field.alphabetic(s, 8, 6, false), CS),
+                            (s, CS) -> Field.alphabetic(s, 8, 6, false).putRaw(Cobol.fixedBytes(text, 6, CS)));
+                    same("text subscript " + text, start, cs, (s, CS) -> Cobol.move(text, x(s, 8, 4).at(2, 4), CS),
+                            (s, CS) -> x(s, 8, 4).at(2, 4).putRaw(Cobol.fixedBytes(text, 4, CS)));
+                    same("text refmod " + text, start, cs,
+                            (s, CS) -> Cobol.move(text, x(s, 8, 12).ref(3, Integer.valueOf(5)), CS),
+                            (s, CS) -> x(s, 8, 12).ref(3, Integer.valueOf(5)).putRaw(Cobol.fixedBytes(text, 5, CS)));
                     same("text wide " + text, start, cs, (s, CS) -> Cobol.move(text, x(s, 8, 12), CS),
                             (s, CS) -> x(s, 8, 12).putRaw(Cobol.fixedBytes(text, 12, CS)));
                 }

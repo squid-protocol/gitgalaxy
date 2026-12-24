@@ -111,7 +111,8 @@ SOURCES = {
     "with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are "
     "cumulative (S2 needs S1, S3 needs S2, S4 needs S3); S3: s3_job_proofs.py (tests/fixtures/s3_job_proofs.json, every step run "
     "through the generated job); S4: s4_cycle_proofs.py (tests/fixtures/s4_cycle_proofs.json, equal through its generated "
-    "job in a cycle of batch jobs and online tasks that passed it data)",
+    "job in a cycle of batch jobs and online tasks that passed it data; one-way, batch to online only, for an estate with no "
+    "batch job that reads online data, and labelled so)",
 }
 
 
@@ -905,6 +906,7 @@ def build(
     s4: dict[str, list[str]] | None = None,
     s3_assumed: dict[str, dict[str, dict[str, Any]]] | None = None,
     s4_assumed: dict[str, dict[str, dict[str, Any]]] | None = None,
+    s4_one_way: dict[str, list[str]] | None = None,
 ) -> dict[str, Any]:
     per, pairs, undated = {}, {}, {}
     for name in sorted(reports):
@@ -947,6 +949,8 @@ def build(
 
     for name, e in per.items():  # #8888: the S ladder beside each estate's L ladder; no size recorded -> not measured
         e["system"] = system_of(name, (e.get("size") or {}).get("jcl_jobs"))
+        if one_way := (s4_one_way or {}).get(name):
+            e["system"]["s4_one_way"] = one_way
     level = s1_wired.LEVEL_ESTATE  # #7065: a development estate, shown in its own row and in no total
     level_row = (s1 or {}).get(level)
     open_world_system = {level: {"system": system_of(level, level_row["counts"]["jobs"])}} if level_row else {}
@@ -1061,6 +1065,7 @@ def gather() -> dict[str, Any]:
         s4=s4_cycle_proofs.load(),
         s3_assumed=s3_job_proofs.load_assumed(),
         s4_assumed=s4_cycle_proofs.load_assumed(),
+        s4_one_way=s4_cycle_proofs.load_one_way(),
     )
 
 
@@ -1140,6 +1145,10 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
     if blocked:
         out += ["", "Operating jobs no job case can prove, because a step runs an excluded program or one whose "
                 "output layout is unpublished (still counted in the bar): " + "; ".join(blocked) + "."]  # fmt: skip
+    if one_way := [f"`{name}` {', '.join(sy['s4_one_way'])}" for name, sy in rows if sy.get("s4_one_way")]:
+        out += ["", "S4 one-way (owner ruling 2026-12-24): the estate ships no batch job that reads what an online program "
+                "wrote, so these jobs' data was followed from batch to an online task and not back: "
+                + "; ".join(one_way) + "."]  # fmt: skip
     if assumed:
         out += ["", "Operating jobs with a job case that runs only on an assumption (never in the count of any S level itself, still "
                 "counted in the bar): " + "; ".join(assumed) + "."]  # fmt: skip

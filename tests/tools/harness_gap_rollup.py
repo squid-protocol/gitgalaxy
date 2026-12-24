@@ -117,6 +117,13 @@ CAUSES: tuple[Cause, ...] = (
         (r"WEB CLOSE cannot be stated",),
     ),
     Cause(
+        "java-commarea-object",
+        "A typed COMMAREA object a Java caller can read (XCTL target, or the input DTO written back) is not compared",
+        "harness: compare the object's fields with the COMMAREA bytes (#11415 does the XCTL one; a non-LINKed program's "
+        "written-back input DTO has no CICS counterpart)",
+        (r"COMMAREA object", r"(?-i:WS-THIS-PROGCOMMAREA) part", r"program's own commarea part"),
+    ),
+    Cause(
         "raw-commarea-entry",
         "Raw byte[] COMMAREA entry is not exercised: scenarios enter with the typed DTO",
         "harness: a scenario kind that enters with a raw COMMAREA (including one longer than the record)",

@@ -54,11 +54,11 @@ from typing import Any
 
 from gitgalaxy.core.cics_macro_level import ASSEMBLER_SUFFIXES
 from gitgalaxy.core.cics_resources import _DATA_NAME, cobol_move_literals
+from gitgalaxy.core.hlasm_statements import read_statements
 from gitgalaxy.core.mainframe_boundary import _cobol_value_map
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
-from gitgalaxy.tools.cobol_to_java.det.hlasm import _continues
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
 SCHEMA_VERSION = 20
@@ -710,43 +710,11 @@ _ASM_MEMBER_SUFFIXES = ("", ".MAC", ".ASM", ".CPY", ".COPY")
 
 
 def _asm_statements(source: str) -> list[tuple[int, str, str, str]]:
-    """The statements of an Assembler source as written: (line, label, opcode, operands). The operands end at the first
-    blank outside quotes (the rest is a remark); a non-blank column 72 continues them from column 16 of the next line.
-    An EXEC statement keeps all its words, from wherever a continuation line starts (the rule of ``det.hlasm``)."""
-    out: list[tuple[int, str, str, str]] = []
-    lines = source.splitlines()
-    i = 0
-    while i < len(lines):
-        raw, first = lines[i], i + 1
-        i += 1
-        if raw.startswith(("*", ".*")) or not raw.strip():
-            continue
-        text = raw[:71]
-        embedded = "EXEC" in text.upper().split()[:2]
-        while _continues(raw) and i < len(lines):
-            raw = lines[i]
-            i += 1
-            if embedded:
-                text = text.rstrip() + " " + raw[0 if raw[:15].strip() else 15 : 71].strip()
-            else:
-                text = text.rstrip() + raw[15:71]  # the operand goes on where the last line's text stopped
-        label = "" if text[:1] == " " else text.split()[0]
-        parts = text[len(label) :].split(None, 1)
-        if not parts:
-            continue
-        rest = parts[1] if len(parts) > 1 else ""
-        if parts[0].upper() == "EXEC":
-            out.append((first, label, "EXEC", rest.strip()))
-            continue
-        quote, end = False, len(rest)
-        for at, ch in enumerate(rest):
-            if ch == "'":
-                quote = not quote
-            elif ch == " " and not quote:
-                end = at
-                break
-        out.append((first, label, parts[0].upper(), rest[:end]))
-    return out
+    """The statements of an Assembler source as written: (line, label, opcode, operands) via the shared reader (#11944)."""
+    return [
+        (st.line, st.label, st.op, st.operands)
+        for st in read_statements(source, allow_col73_drift=True, col1_15="exec_keep")
+    ]
 
 
 def _split_top(operands: str) -> list[str]:

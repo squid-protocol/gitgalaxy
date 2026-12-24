@@ -107,6 +107,9 @@ Properties worth knowing before extending either:
 ### 5b. `cics_macro_level.py` (macro-level CICS and CICS Assembler, #5121)
 **Role:** Names two refusal families so such programs are refused by name, not read as broken COBOL: `macro-level CICS` (`DFHxx TYPE=` macro calls, CSA / TCA addressing, Era 0) and `CICS Assembler` (HLASM written for CICS). A pure function over COBOL code lines or assembler lines, used by the det translator (`det/source.py`) and the feature inventory (`refusal_families`). It never fires on command-level `EXEC CICS`, the macro TABLES (resource definitions, `cics_macro_tables.py`) or BMS map macros. Register entry X55.
 
+### 5c. `hlasm_statements.py` (Shared HLASM Statement Reader, #11944)
+**Role:** Single SC26-4940 fixed-format statement reader (comments, column-72 continuations with opt-in column-73 drift, sequence columns 73–80, quoted-literal & trailing-comma continuations, remarks stripping, and caller-chosen column 1–15 strictness policies) shared by `hlasm_cics.py`, `cics_macro_level.py`, `bms_screen_fields.py`, `det/hlasm.py`, and `det/contract.py`. Test oracles under `tests/tools/` remain independent.
+
 ### 6. `spatial_mapper.py` (The Positioning Engine)
 **Role:** 3D Geometric Resolution.
 Transforms the import graph into a deterministic 3D Cartesian coordinate map for the WebGPU visualizer. It groups files into directory clusters relative to high-impact central nodes.

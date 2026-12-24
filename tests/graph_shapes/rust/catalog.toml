@@ -1111,3 +1111,120 @@ expect = ["src/lib.rs:go -> src/lib.rs:build", "src/lib.rs:go -> src/pump.rs:run
 "src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\nfn build() -> Pump {\n    Pump\n}\n\npub fn go(xs: &[u8]) {\n    xs.iter().for_each(|_| build().run());\n}\n"
 "src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
 "src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-035"
+kind = "call"
+title = "multiline method call on a parameter of an imported type"
+shape = "call:selector+in-fn+multiline"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(p: &Pump) {\n    p.run(\n        1,\n        2,\n    );\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self, _a: u8, _b: u8) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self, _a: u8, _b: u8) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-036"
+kind = "call"
+title = "a multiline std method is not the repository method of the same name"
+shape = "call:selector+in-fn+multiline"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "mod pump;\n\npub fn go(v: &mut Vec<u8>) {\n    v.push(\n        1,\n    );\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn push(&self, _a: u8) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-037"
+kind = "call"
+title = "module function call inside a closure"
+shape = "call:scoped+in-closure"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:double"]
+[case.files]
+"src/lib.rs" = "mod pump;\n\npub fn go(xs: &[u8]) {\n    xs.iter().for_each(|x| {\n        pump::double(*x);\n    });\n}\n"
+"src/pump.rs" = "pub fn double(x: u8) -> u8 {\n    x\n}\n"
+
+[[case]]
+id = "CALL-RS-038"
+kind = "call"
+title = "a std associated function inside a closure is not the repository function of the same name"
+shape = "call:scoped+in-closure"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "fn from(x: u8) -> u8 {\n    x\n}\n\npub fn go(xs: &[u8]) -> Vec<u32> {\n    xs.iter().map(|x| u32::from(*x)).collect()\n}\n"
+
+[[case]]
+id = "CALL-RS-039"
+kind = "call"
+title = "an item macro is not the function of the same name"
+shape = "call:macro"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "macro_rules! declare {\n    ($n:ident) => {\n        struct $n;\n    };\n}\n\nfn declare() {}\n\ndeclare!(Marker);\n"
+
+[[case]]
+id = "CALL-RS-040"
+kind = "call"
+title = "a call inside an item macro's braces"
+shape = "call:macro"
+status = "supported"
+expect = ["src/lib.rs:<module> -> src/lib.rs:seed"]
+[case.files]
+"src/lib.rs" = "const fn seed() -> u32 {\n    1\n}\n\nthread_local! {\n    static SEED: u32 = seed();\n}\n"
+
+[[case]]
+id = "CALL-RS-041"
+kind = "call"
+title = "builder chain whose last call spans lines"
+shape = "call:chained+in-fn+multiline"
+status = "gap"
+issue = 11127
+expect = ["src/lib.rs:go -> src/pump.rs:new", "src/lib.rs:go -> src/pump.rs:run"]
+observed = ["src/lib.rs:go -> src/motor.rs:run", "src/lib.rs:go -> src/pump.rs:new"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go() {\n    Pump::new().run(\n        1,\n        2,\n    );\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn new() -> Self {\n        Motor\n    }\n    pub fn run(&self, _a: u8, _b: u8) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn new() -> Self {\n        Pump\n    }\n    pub fn run(&self, _a: u8, _b: u8) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-042"
+kind = "call"
+title = "method chained on a method result across lines"
+shape = "call:chained+in-fn+multiline"
+status = "gap"
+issue = 11127
+expect = ["src/lib.rs:go -> src/pump.rs:gear", "src/lib.rs:go -> src/pump.rs:run"]
+observed = ["src/lib.rs:go -> src/motor.rs:run", "src/lib.rs:go -> src/pump.rs:gear"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(p: &Pump) {\n    p.gear().run(\n        1,\n        2,\n    );\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn gear(&self) -> Self {\n        Motor\n    }\n    pub fn run(&self, _a: u8, _b: u8) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn gear(&self) -> Self {\n        Pump\n    }\n    pub fn run(&self, _a: u8, _b: u8) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-043"
+kind = "call"
+title = "turbofish method call on a parameter of an imported type"
+shape = "call:selector+in-fn+turbofish"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:read"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(p: &Pump) {\n    p.read::<u32>();\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn read<T: Default>(&self) -> T {\n        T::default()\n    }\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn read<T: Default>(&self) -> T {\n        T::default()\n    }\n}\n"
+
+[[case]]
+id = "CALL-RS-044"
+kind = "call"
+title = "a std turbofish method is not the repository method of the same name"
+shape = "call:selector+in-fn+turbofish"
+status = "gap"
+issue = 11127
+expect = []
+observed = ["src/lib.rs:go -> src/pump.rs:parse"]
+[case.files]
+"src/lib.rs" = "mod pump;\n\npub fn go(s: &str) -> Option<u32> {\n    s.parse::<u32>().ok()\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn parse<T: Default>(&self) -> T {\n        T::default()\n    }\n}\n"

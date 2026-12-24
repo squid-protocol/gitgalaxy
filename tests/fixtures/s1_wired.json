@@ -339,6 +339,67 @@
       "wired_jobs": [],
       "wired_keys": []
     },
+    "estate-crucible": {
+      "counts": {
+        "jobs": 17,
+        "not_measured": 0,
+        "tested": 17,
+        "no_hole": 9,
+        "holes_by_kind": {
+          "application": 1,
+          "build": 3,
+          "utility": 4
+        },
+        "flow_matches": 14,
+        "flow": {
+          "modelled_tests": 2,
+          "modelled_no_tests": 12,
+          "refused": 3
+        },
+        "wired_both": 9
+      },
+      "census_jobs": [
+        "BDLDADD",
+        "BDLDCHK",
+        "BDLDCKJ",
+        "BDLDGDG",
+        "BDLDINC",
+        "BDLDNITE",
+        "BDLDOUT",
+        "BDLDOVR",
+        "BDLDPRCJ",
+        "BDLDRST",
+        "BDLDSET",
+        "BDLDSYS",
+        "BDLDUT2",
+        "BDLDUT3",
+        "BDLDUT4",
+        "BDLDUT5",
+        "BDLDUTIL"
+      ],
+      "wired_jobs": [
+        "BDLDADD",
+        "BDLDCKJ",
+        "BDLDGDG",
+        "BDLDNITE",
+        "BDLDOUT",
+        "BDLDOVR",
+        "BDLDPRCJ",
+        "BDLDSET",
+        "BDLDSYS"
+      ],
+      "wired_keys": [
+        "estate/apps/BDLD/jcl/BDLDADD.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDCKJ.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDGDG.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDNITE.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDOUT.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDOVR.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDPRCJ.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDSET.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDSYS.jcl#0"
+      ]
+    },
     "example-health-apis": {
       "counts": {
         "jobs": 8,

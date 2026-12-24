@@ -589,6 +589,17 @@ def test_assumed_jobs_count_once_at_their_highest_rung_and_move_no_proven_count(
     assert "| 0 + 1 assumed | 1 + 1 assumed | 0 + 2 assumed |" in row
 
 
+def test_the_level_estate_has_its_own_system_row_and_is_in_no_estate_total(report):
+    import s1_wired
+
+    rep = report
+    level = s1_wired.LEVEL_ESTATE
+    assert level not in rep["ladder"]["estates"]
+    sy = rep["ladder"]["open_world_system"][level]["system"]
+    assert sum(v or 0 for v in sy["levels"].values()) == sy["of"] == sy["classes"]["operating"]
+    assert f"| `{level}` | {sy['jobs']} |" in pr.render(rep)
+
+
 def test_s4_moves_only_an_s3_job_up_and_is_not_measured_without_a_record():
     classes = {"operating_keys": {"a#0": "A", "b#0": "B", "c#0": "C"}}
     kw = {"classes": classes, "wired_keys": ["a#0", "b#0", "c#0"], "wired": ["A", "B", "C"], "proven": ["A", "B", "C"]}

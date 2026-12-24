@@ -9,6 +9,7 @@ from gitgalaxy.core.receiver_types import (
     js_local_value_scopes,
     js_module_values,
     js_parameter_calls,
+    js_returned_names,
     js_type_namespaces,
 )
 
@@ -136,12 +137,38 @@ def test_a_destructured_name_carries_the_factory_that_returned_it():
 
 def test_no_factory_when_the_name_is_not_a_member_of_what_the_call_returns():
     use = "function f() {{\n  const {} = {};\n  add(1);\n}}\n"
-    for pattern in ("[add]", "{ a, ...add }", "{ a: { b }, add }", "{ 'a-b': add }"):
+    for pattern in ("[...add]", "[[add]]", "{ a, ...add }", "{ a: { b }, add }", "{ 'a-b': add }"):
         assert _factory(use.format(pattern, "make()")) == "", pattern
     for init in ("make().settings", "make() || {}", "make()\n    .then(pick)", "a.b.make()"):
         assert _factory(use.format("{ add }", init)) == "", init
     two = use.format("{ add }", "make()")
     assert _factory(two + two.replace("make", "other")) == ""
+
+
+def test_an_array_element_carries_its_position():
+    use = "function f() {{\n  const {} = make();\n  add(1);\n}}\n"
+    for pattern, at in (("[add]", 0), ("[a, add]", 1), ("[, , add]", 2), ("[add = noop, b]", 0)):
+        assert _factory(use.format(pattern)) == f"make#{at}", pattern
+
+
+def test_the_returned_array_keeps_only_the_functions_declared_inside_by_position():
+    body = "function make() {\n  function add() {}\n  const sub = () => {};\n  %s\n}\n"
+    for ret, names in (
+        ("return [add, sub];", "add,sub"),
+        ("return [sub, value, add] as const;", "sub,,add"),
+        ("return [value];", ""),
+        ("return { add };", ""),
+        ("return [add].map(wrap);", ""),
+        ("return [add, ...rest];", ""),
+    ):
+        assert js_returned_names(body % ret) == names, ret
+    # a nested function's return is not the factory's; two returns of its own are not one answer
+    assert js_returned_names("function f() {\n  function a() {\n    return [a];\n  }\n}\n") == ""
+    assert js_returned_names(body % "return [add];\n  return [sub];") == ""
+    # a guard return hands nothing to a destructure; any other second value leaves it unknown
+    assert js_returned_names(body % "if (x) return null;\n  return [add];") == "add"
+    assert js_returned_names(body % "if (x) return;\n  if (y) return [add];\n  return [add];") == "add"
+    assert js_returned_names(body % "if (x) return other;\n  return [add];") == ""
 
 
 def test_a_renamed_member_carries_the_name_the_factory_returned():

@@ -2671,12 +2671,12 @@
    "state_mutation": {
     "corpus": "language-crucible v1.9.0",
     "functions": 4341,
-    "n_family": 2494,
+    "n_family": 1299,
     "n_oracle": 1306,
     "pinned": true,
-    "precision": 0.521,
-    "recall": 0.995,
-    "status": "over-counts"
+    "precision": 0.997,
+    "recall": 0.992,
+    "status": "ok"
    },
    "sync_locks": {
     "corpus": "language-crucible v1.9.0",

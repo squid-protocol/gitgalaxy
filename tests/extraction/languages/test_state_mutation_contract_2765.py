@@ -34,10 +34,13 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.metrics.statistical_auditor import StatisticalAuditor
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _strict_harness import assert_redos_immune  # type: ignore
+from _timing import assert_scales_linearly  # type: ignore
 
 
 def _rule(lang):
@@ -469,3 +472,83 @@ def test_state_mutation_contract_rules_are_redos_immune(lang):
     rule = _rule(lang)
     for payload in PAYLOADS:
         assert_redos_immune(rule, payload, timeout_sec=3.0)
+
+
+# #11125: the rule matches a plain `x = v`; the detector drops it when it is the first binding of `x` in its scope
+# (corollary 1: a declaration is not a write). Each entry is (source, writes counted).
+FIRST_BINDING = {
+    "module first": ("x = 1\n", 0),
+    "module rebind": ("x = 1\nx = 2\n", 1),
+    "local first": ("def f():\n    x = 1\n", 0),
+    "local is not the module's": ("x = 1\ndef f():\n    x = 2\n", 0),
+    "parameter": ("def f(a, *b, c: int = 0, **d):\n    a = 1\n    b = 2\n    c = 3\n    d = 4\n", 4),
+    "multi-line signature": ("def f(\n    a,\n    b=1,\n):\n    b = 2\n", 1),
+    "async def": ("async def f(a):\n    a = 1\n", 1),
+    "class body": ("class C:\n    x = 1\n    def f(self):\n        x = 2\n", 0),
+    "after a nested def": ("def f():\n    x = 1\n    def g():\n        x = 2\n    x = 3\n", 1),
+    "sibling defs": ("def f():\n    x = 1\ndef g():\n    x = 1\n", 0),
+    "for target": ("for x, y in r:\n    pass\nx = 1\n", 1),
+    "with target": ("with open(p) as fh:\n    pass\nfh = None\n", 1),
+    "except target": ("try:\n    pass\nexcept E as e:\n    pass\ne = None\n", 1),
+    "import": ("import os.path\nfrom a import (b, c as d)\nos = 1\nb = 1\nd = 1\n", 3),
+    "def and class names": ("def f():\n    pass\nclass C:\n    pass\nf = w(f)\nC = w(C)\n", 2),
+    "annotated then plain": ("x: int = 0\nx = 1\n", 1),
+    "bare annotation binds nothing": ("x: int\nx = 1\n", 0),
+    "augmented": ("x = 0\nx += 1\n", 1),
+    "attribute and subscript": ("o.a = 1\nd[k] = 1\n", 2),
+    "unpack first": ("a, b = 1, 2\n", 0),
+    "unpack rebind": ("a = 0\na, b = b, 1\n", 1),
+    "unpack into an object": ("a, o.b = 1, 2\n", 1),
+    "chain first": ("a = b = 0\n", 0),
+    "semicolons": ("x = 1; x = 2\n", 1),
+    "one-line suite": ("if c: y = 0\ny = 1\n", 1),
+    "walrus first": ("if (n := 1):\n    pass\n", 0),
+    "walrus rebind": ("n = 0\nif (n := 1):\n    pass\n", 1),
+    "global": ("def f():\n    global g\n    g = 1\n", 1),
+    "nonlocal": ("def f():\n    n = 0\n    def g():\n        nonlocal n\n        n = 1\n", 1),
+    "keyword argument on its own line": ("foo(\n    a = 1\n)\n", 0),
+    "col-0 text in a docstring": ('def f(a):\n    """doc\nx = 1\n"""\n    a = 2\n', 1),
+}
+
+
+def _writes(lang: str, source: str) -> int:
+    return StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(source, "")["equations"].get("state_mutation", 0)
+
+
+@pytest.mark.parametrize("lang", ["python", "embedded_python"])
+@pytest.mark.parametrize("name", sorted(FIRST_BINDING))
+def test_state_mutation_python_first_binding_is_a_declaration(lang, name):
+    source, expected = FIRST_BINDING[name]
+    assert _writes(lang, source) == expected
+
+
+def test_state_mutation_python_constants_module_stays_in_the_scan():
+    """A module that only binds constants has no write, and is still code, not a data dump."""
+    source = "".join(f"SETTING_{i} = {i}\n" for i in range(60))
+    result = StructuralExtractor("python", LANGUAGE_DEFINITIONS).splice(source, "")
+    assert result["equations"].get("state_mutation", 0) == 0
+    assert result["first_bindings"] == 60
+    assert "first_bindings" not in result["mitigation_telemetry"]
+
+    artifact = {
+        "name": "settings.py",
+        "path": "settings.py",
+        "lang_id": "python",
+        "coding_loc": 60,
+        "total_loc": 60,
+        "equations": result["equations"],
+        "first_bindings": result["first_bindings"],
+        "telemetry": {"identity_lock_tier": 1},
+    }
+    auditor = StatisticalAuditor(lang_defs=LANGUAGE_DEFINITIONS)
+    kept, dropped = auditor.audit([dict(artifact)])
+    assert [a["name"] for a in kept] == ["settings.py"] and not dropped
+    del artifact["first_bindings"]
+    kept, dropped = auditor.audit([artifact])
+    assert not kept and "Zero-Density" in str(dropped)
+
+
+def test_state_mutation_python_first_binding_scan_is_linear():
+    assert_scales_linearly(
+        lambda n: _writes("python", "def f(a):\n    x = (a,\n         1)\n    x = 2\n" * n), 300, 1200
+    )

@@ -19296,7 +19296,7 @@
         "_handleNVDAModuleCleanupBeforeGUIExit@550": "Defensive Guards",
         "_initializeObjectCaches@577": "Encapsulated Accessors",
         "_setInitialFocus@406": "Defensive Guards",
-        "_setUpWxApp@613": "Many-Argument Workhorses",
+        "_setUpWxApp@613": "Compute Cores",
         "_showAddonsErrors@76": "Many-Argument Workhorses",
         "_startNewInstance@442": "Encapsulated Accessors",
         "_terminate@1136": "Defensive Guards",
@@ -26539,7 +26539,7 @@
         "debug@53": "Parameter Forwarders",
         "error@45": "Parameter Forwarders",
         "ghost_crc16@229": "Compute Cores",
-        "ghost_frame_packet@244": "Compute Cores",
+        "ghost_frame_packet@244": "Parameter Forwarders",
         "info@37": "Parameter Forwarders",
         "main@535": "Many-Argument Workhorses",
         "parse_stream@279": "Many-Argument Workhorses",
@@ -27374,7 +27374,7 @@
         "dmCompilersAvailable@208": "Branch-Dense Kernels",
         "findFirstDifference@246": "Many-Argument Workhorses",
         "generateCMakeToolChainFile@522": "Many-Argument Workhorses",
-        "getOptionsParser@284": "Many-Argument Workhorses",
+        "getOptionsParser@284": "Interface Declarations",
         "getStringOptionSelection@412": "Many-Argument Workhorses",
         "getSubOptions@452": "Many-Argument Workhorses",
         "main@495": "Compute Cores",
@@ -43379,7 +43379,7 @@
         "load_string@1246": "Many-Argument Workhorses",
         "maybe_add_bucket_name@88": "Compute Cores",
         "parse_s3_url@224": "Many-Argument Workhorses",
-        "provide_bucket_name@77": "Many-Argument Workhorses",
+        "provide_bucket_name@77": "Compute Cores",
         "put_bucket_tagging@1690": "Defensive Guards",
         "read_key@1078": "Annotated / Decorated Methods",
         "resource@210": "Annotated / Decorated Methods",
@@ -43447,7 +43447,7 @@
         "_set_exceeds_max_active_runs@3241": "Encapsulated Accessors",
         "_start_queued_dagruns@2177": "Many-Argument Workhorses",
         "_try_to_load_executor@3175": "Many-Argument Workhorses",
-        "_update_asset_orphanage@2994": "Many-Argument Workhorses",
+        "_update_asset_orphanage@2994": "State Mutators",
         "_update_dag_run_state_for_paused_dags@1484": "Defensive Guards",
         "_update_state@2195": "Many-Argument Workhorses",
         "_verify_integrity_if_dag_changed@2407": "Many-Argument Workhorses",
@@ -43490,7 +43490,7 @@
         "get_runs@278": "Type Conversions",
         "get_ui_field_behaviour@90": "Generic / Templated Code",
         "get_vector_store@358": "Parameter Forwarders",
-        "get_vector_store_files@400": "Type Conversions",
+        "get_vector_store_files@400": "Generic / Templated Code",
         "get_vector_stores@353": "Type Conversions",
         "is_in_progress@66": "Annotated / Decorated Methods",
         "modify_assistant@167": "Parameter Forwarders",
@@ -43515,7 +43515,7 @@
         "delete_index@264": "Parameter Forwarders",
         "describe_collection@302": "Parameter Forwarders",
         "describe_index@256": "Parameter Forwarders",
-        "describe_index_stats@391": "Compute Cores",
+        "describe_index_stats@391": "Parameter Forwarders",
         "environment@105": "Annotated / Decorated Methods",
         "get_connection_form_widgets@63": "Generic / Templated Code",
         "get_pod_spec_obj@189": "Many-Argument Workhorses",
@@ -43883,7 +43883,7 @@
         "call_self_node@2917": "Compute Cores",
         "caller_will_check_exceptions@3110": "Parameter Forwarders",
         "caller_will_check_exceptions@3666": "Parameter Forwarders",
-        "check@128": "Compute Cores",
+        "check@128": "Parameter Forwarders",
         "check_for_yields@9084": "Compute Cores",
         "cimport_numpy_check@9285": "Branch-Dense Kernels",
         "cleanup_temps@9955": "Branch-Dense Kernels",
@@ -44000,13 +44000,13 @@
         "generate_execution_code@7021": "Compute Cores",
         "generate_execution_code@7075": "Many-Argument Workhorses",
         "generate_execution_code@7202": "Many-Argument Workhorses",
-        "generate_execution_code@7282": "Many-Argument Workhorses",
+        "generate_execution_code@7282": "Type Conversions",
         "generate_execution_code@7322": "State Mutators",
         "generate_execution_code@7372": "Compute Cores",
         "generate_execution_code@7417": "Compute Cores",
         "generate_execution_code@7453": "Compute Cores",
         "generate_execution_code@7486": "Compute Cores",
-        "generate_execution_code@7550": "Many-Argument Workhorses",
+        "generate_execution_code@7550": "Compute Cores",
         "generate_execution_code@7638": "Many-Argument Workhorses",
         "generate_execution_code@7713": "State Mutators",
         "generate_execution_code@7791": "Many-Argument Workhorses",
@@ -44198,7 +44198,7 @@
         "post@2318": "Many-Argument Workhorses",
         "put@1940": "Many-Argument Workhorses",
         "redoc_html@1151": "Parameter Forwarders",
-        "setup@1105": "Many-Argument Workhorses",
+        "setup@1105": "Compute Cores",
         "swagger_ui_html@1123": "Compute Cores",
         "swagger_ui_redirect@1141": "Parameter Forwarders",
         "trace@4193": "Many-Argument Workhorses",
@@ -44407,7 +44407,7 @@
       },
       "python/fastapi/tests/test_additional_properties_bool.py": {
         "post@19": "Annotated / Decorated Methods",
-        "test_call_invalid@28": "Defensive Guards",
+        "test_call_invalid@28": "Test Methods",
         "test_call_valid@33": "Defensive Guards",
         "test_openapi_schema@39": "Many-Argument Workhorses"
       },
@@ -44502,7 +44502,7 @@
       },
       "python/fastapi/tests/test_callable_endpoint.py": {
         "main@7": "Parameter Forwarders",
-        "test_partial@21": "Defensive Guards"
+        "test_partial@21": "Test Methods"
       },
       "python/fastapi/tests/test_compat.py": {
         "__bool__@43": "Parameter Forwarders",
@@ -44511,7 +44511,7 @@
         "test_complex@21": "Defensive Guards",
         "test_is_bytes_sequence_annotation_union@83": "Generic / Templated Code",
         "test_is_uploadfile_sequence_annotation@91": "Generic / Templated Code",
-        "test_model_field_default_required@12": "Defensive Guards",
+        "test_model_field_default_required@12": "Test Methods",
         "test_propagates_pydantic2_model_config@39": "Defensive Guards",
         "test_serialize_sequence_value_with_none_first_in_union@121": "Defensive Guards",
         "test_serialize_sequence_value_with_optional_list@99": "Defensive Guards",
@@ -44549,7 +44549,7 @@
       },
       "python/fastapi/tests/test_custom_swagger_ui_redirect.py": {
         "read_items@10": "Annotated / Decorated Methods",
-        "test_response@36": "Defensive Guards",
+        "test_response@36": "Test Methods",
         "test_swagger_ui@17": "Defensive Guards",
         "test_swagger_ui_oauth2_redirect@29": "Defensive Guards"
       },
@@ -44628,7 +44628,7 @@
         "test_router_b_override@174": "Defensive Guards"
       },
       "python/fastapi/tests/test_dependencies_utils.py": {
-        "test_get_typed_annotation@4": "Defensive Guards"
+        "test_get_typed_annotation@4": "Test Methods"
       },
       "python/fastapi/tests/test_dependency_after_yield_raise.py": {
         "broken@33": "Generic / Templated Code",
@@ -44658,9 +44658,9 @@
         "test_broken_session_data_no_raise@108": "Defensive Guards",
         "test_broken_session_stream_no_raise@121": "Defensive Guards",
         "test_broken_session_stream_raise@115": "Test Methods",
-        "test_regular_no_stream@88": "Defensive Guards",
-        "test_stream_session@98": "Defensive Guards",
-        "test_stream_simple@93": "Defensive Guards"
+        "test_regular_no_stream@88": "Test Methods",
+        "test_stream_session@98": "Test Methods",
+        "test_stream_simple@93": "Test Methods"
       },
       "python/fastapi/tests/test_dependency_after_yield_websockets.py": {
         "__init__@11": "Parameter Forwarders",
@@ -45029,7 +45029,7 @@
         "_get_client_key@8": "Encapsulated Accessors",
         "_get_client_tag@12": "Encapsulated Accessors",
         "foo_handler@19": "Annotated / Decorated Methods",
-        "test_get_invalid@29": "Defensive Guards",
+        "test_get_invalid@29": "Test Methods",
         "test_get_valid@34": "Defensive Guards",
         "test_openapi_schema@40": "Many-Argument Workhorses"
       },
@@ -45062,7 +45062,7 @@
         "test_head@73": "Defensive Guards",
         "test_openapi_schema@97": "Many-Argument Workhorses",
         "test_options@79": "Defensive Guards",
-        "test_patch@85": "Defensive Guards",
+        "test_patch@85": "Test Methods",
         "test_trace@91": "Defensive Guards",
         "trace_item@48": "Annotated / Decorated Methods"
       },
@@ -45165,7 +45165,7 @@
       },
       "python/fastapi/tests/test_get_request_body.py": {
         "create_item@16": "Annotated / Decorated Methods",
-        "test_get_with_body@23": "Defensive Guards",
+        "test_get_with_body@23": "Test Methods",
         "test_openapi_schema@29": "Many-Argument Workhorses"
       },
       "python/fastapi/tests/test_http_connection_injection.py": {
@@ -45231,7 +45231,7 @@
         "return_fast_uuid@33": "Test Methods",
         "return_some_user@51": "Annotated / Decorated Methods",
         "serialize_a_uuid@47": "Annotated / Decorated Methods",
-        "test_pydanticv2@27": "Defensive Guards"
+        "test_pydanticv2@27": "Test Methods"
       },
       "python/fastapi/tests/test_invalid_path_param.py": {
         "read_items@14": "Generic / Templated Code",
@@ -45280,10 +45280,10 @@
         "serialize_dt_field@147": "Annotated / Decorated Methods",
         "test_custom_encoders@205": "Callbacks & Closures",
         "test_custom_enum_encoders@228": "Test Methods",
-        "test_decimal_encoder_float@280": "Defensive Guards",
+        "test_decimal_encoder_float@280": "Test Methods",
         "test_decimal_encoder_infinity@295": "Defensive Guards",
-        "test_decimal_encoder_int@285": "Defensive Guards",
-        "test_decimal_encoder_nan@290": "Defensive Guards",
+        "test_decimal_encoder_int@285": "Test Methods",
+        "test_decimal_encoder_nan@290": "Test Methods",
         "test_encode_class@99": "Defensive Guards",
         "test_encode_custom_json_encoders_model_pydanticv2@140": "Test Methods",
         "test_encode_dataclass@125": "Defensive Guards",
@@ -45291,15 +45291,15 @@
         "test_encode_dict@75": "Defensive Guards",
         "test_encode_dict_include_exclude_list@87": "Defensive Guards",
         "test_encode_dictable@112": "Defensive Guards",
-        "test_encode_model_with_alias@182": "Defensive Guards",
+        "test_encode_model_with_alias@182": "Test Methods",
         "test_encode_model_with_alias_raises@177": "Test Methods",
-        "test_encode_model_with_config@172": "Defensive Guards",
+        "test_encode_model_with_config@172": "Test Methods",
         "test_encode_model_with_default@187": "Defensive Guards",
         "test_encode_model_with_pure_path@243": "Defensive Guards",
         "test_encode_model_with_pure_posix_path@254": "Defensive Guards",
         "test_encode_model_with_pure_windows_path@264": "Defensive Guards",
         "test_encode_pure_path@274": "Type Conversions",
-        "test_encode_pydantic_undefined@311": "Defensive Guards",
+        "test_encode_pydantic_undefined@311": "Test Methods",
         "test_encode_unsupported@134": "Test Methods",
         "test_json_encoder_error_with_pydanticv1@159": "Test Methods"
       },
@@ -45359,9 +45359,9 @@
       },
       "python/fastapi/tests/test_no_swagger_ui_redirect.py": {
         "read_items@8": "Annotated / Decorated Methods",
-        "test_response@29": "Defensive Guards",
+        "test_response@29": "Test Methods",
         "test_swagger_ui@15": "Defensive Guards",
-        "test_swagger_ui_no_oauth2_redirect@24": "Defensive Guards"
+        "test_swagger_ui_no_oauth2_redirect@24": "Test Methods"
       },
       "python/fastapi/tests/test_openapi_cache_root_path.py": {
         "read_root@30": "Annotated / Decorated Methods",
@@ -45417,7 +45417,7 @@
       },
       "python/fastapi/tests/test_openapi_servers.py": {
         "foo@18": "Annotated / Decorated Methods",
-        "test_app@25": "Defensive Guards",
+        "test_app@25": "Test Methods",
         "test_openapi_schema@30": "Defensive Guards"
       },
       "python/fastapi/tests/test_operations_signatures.py": {
@@ -45440,7 +45440,7 @@
       "python/fastapi/tests/test_param_in_path_and_dependency.py": {
         "read_users@13": "Annotated / Decorated Methods",
         "test_openapi_schema@25": "Many-Argument Workhorses",
-        "test_read_users@20": "Defensive Guards",
+        "test_read_users@20": "Test Methods",
         "user_exists@8": "Parameter Forwarders"
       },
       "python/fastapi/tests/test_param_include_in_schema.py": {
@@ -45521,7 +45521,7 @@
         "test_path_param_le_2@444": "Defensive Guards",
         "test_path_param_le_3@438": "Defensive Guards",
         "test_path_param_le_42@422": "Defensive Guards",
-        "test_path_param_le_ge_1@494": "Defensive Guards",
+        "test_path_param_le_ge_1@494": "Test Methods",
         "test_path_param_le_ge_2@488": "Defensive Guards",
         "test_path_param_le_ge_3@499": "Defensive Guards",
         "test_path_param_le_ge_4@505": "Defensive Guards",
@@ -45601,7 +45601,7 @@
         "test_query_list@257": "Defensive Guards",
         "test_query_list_default@268": "Defensive Guards",
         "test_query_list_default_empty@274": "Defensive Guards",
-        "test_query_list_empty@263": "Defensive Guards",
+        "test_query_list_empty@263": "Test Methods",
         "test_query_not_declared_baz@29": "Defensive Guards",
         "test_query_optional@44": "Defensive Guards",
         "test_query_optional_not_declared_baz@56": "Defensive Guards",
@@ -45651,7 +45651,7 @@
         "get_indirect_cookie@22": "Annotated / Decorated Methods",
         "set_cookie@7": "Parameter Forwarders",
         "set_indirect_cookie@12": "Parameter Forwarders",
-        "test_cookie_is_set_once@29": "Defensive Guards"
+        "test_cookie_is_set_once@29": "Test Methods"
       },
       "python/fastapi/tests/test_repeated_dependency_schema.py": {
         "get_deps@17": "Annotated / Decorated Methods",
@@ -45690,11 +45690,11 @@
         "read_explicit_query@13": "Annotated / Decorated Methods",
         "read_query@8": "Annotated / Decorated Methods",
         "send_body_embed@18": "Annotated / Decorated Methods",
-        "test_required_nonable_body_embed_invalid@52": "Defensive Guards",
-        "test_required_nonable_body_embed_no_content@47": "Defensive Guards",
-        "test_required_nonable_explicit_query_invalid@36": "Defensive Guards",
+        "test_required_nonable_body_embed_invalid@52": "Test Methods",
+        "test_required_nonable_body_embed_no_content@47": "Test Methods",
+        "test_required_nonable_explicit_query_invalid@36": "Test Methods",
         "test_required_nonable_explicit_query_value@41": "Defensive Guards",
-        "test_required_nonable_query_invalid@25": "Defensive Guards",
+        "test_required_nonable_query_invalid@25": "Test Methods",
         "test_required_noneable_body_embed_value@57": "Defensive Guards",
         "test_required_noneable_query_value@30": "Defensive Guards"
       },
@@ -45842,7 +45842,7 @@
         "read_pet@36": "Annotated / Decorated Methods",
         "read_pets@46": "Annotated / Decorated Methods",
         "test_filter_second_level_model@66": "Test Methods",
-        "test_filter_top_level_model@59": "Defensive Guards",
+        "test_filter_top_level_model@59": "Test Methods",
         "test_list_of_models@74": "Test Methods"
       },
       "python/fastapi/tests/test_response_model_data_filter_no_inheritance.py": {
@@ -45850,7 +45850,7 @@
         "read_pet@38": "Annotated / Decorated Methods",
         "read_pets@48": "Annotated / Decorated Methods",
         "test_filter_second_level_model@68": "Test Methods",
-        "test_filter_top_level_model@61": "Defensive Guards",
+        "test_filter_top_level_model@61": "Test Methods",
         "test_list_of_models@76": "Test Methods"
       },
       "python/fastapi/tests/test_response_model_default_factory.py": {
@@ -45898,8 +45898,8 @@
       "python/fastapi/tests/test_route_scope.py": {
         "get_user@10": "Annotated / Decorated Methods",
         "test_get@25": "Defensive Guards",
-        "test_invalid_method_doesnt_match@31": "Defensive Guards",
-        "test_invalid_path_doesnt_match@36": "Defensive Guards",
+        "test_invalid_method_doesnt_match@31": "Test Methods",
+        "test_invalid_path_doesnt_match@36": "Test Methods",
         "test_websocket@41": "Defensive Guards",
         "test_websocket_invalid_path_doesnt_match@47": "Test Methods",
         "websocket_item@16": "Annotated / Decorated Methods"
@@ -46287,8 +46287,8 @@
         "get_coerce@20": "Annotated / Decorated Methods",
         "get_valid@15": "Annotated / Decorated Methods",
         "get_validlist@25": "Annotated / Decorated Methods",
-        "test_coerce@42": "Defensive Guards",
-        "test_valid@36": "Defensive Guards",
+        "test_coerce@42": "Test Methods",
+        "test_valid@36": "Test Methods",
         "test_validlist@48": "Test Methods"
       },
       "python/fastapi/tests/test_serialize_response_dataclass.py": {
@@ -46317,9 +46317,9 @@
         "get_validlist@25": "Annotated / Decorated Methods",
         "get_validlist_exclude_unset@63": "Annotated / Decorated Methods",
         "test_coerce@93": "Test Methods",
-        "test_coerce_exclude_unset@129": "Defensive Guards",
-        "test_valid@87": "Defensive Guards",
-        "test_valid_exclude_unset@123": "Defensive Guards",
+        "test_coerce_exclude_unset@129": "Test Methods",
+        "test_valid@87": "Test Methods",
+        "test_valid_exclude_unset@123": "Test Methods",
         "test_validdict@113": "Test Methods",
         "test_validdict_exclude_unset@145": "Test Methods",
         "test_validlist@103": "Test Methods",
@@ -46331,11 +46331,11 @@
         "get_exclude_unset@38": "Annotated / Decorated Methods",
         "get_exclude_unset_none@64": "Annotated / Decorated Methods",
         "get_root@31": "Annotated / Decorated Methods",
-        "test_return_defaults@71": "Defensive Guards",
-        "test_return_exclude_defaults@81": "Defensive Guards",
-        "test_return_exclude_none@86": "Defensive Guards",
-        "test_return_exclude_unset@76": "Defensive Guards",
-        "test_return_exclude_unset_none@91": "Defensive Guards"
+        "test_return_defaults@71": "Test Methods",
+        "test_return_exclude_defaults@81": "Test Methods",
+        "test_return_exclude_none@86": "Test Methods",
+        "test_return_exclude_unset@76": "Test Methods",
+        "test_return_exclude_unset_none@91": "Test Methods"
       },
       "python/fastapi/tests/test_sse.py": {
         "client_fixture@103": "Annotated / Decorated Methods",
@@ -46407,8 +46407,8 @@
         "send@53": "Compute Cores",
         "stream_jsonl@33": "Generic / Templated Code",
         "stream_raw@24": "Generic / Templated Code",
-        "test_jsonl_stream_cancellation@85": "Defensive Guards",
-        "test_raw_stream_cancellation@77": "Defensive Guards"
+        "test_jsonl_stream_cancellation@85": "Test Methods",
+        "test_raw_stream_cancellation@77": "Test Methods"
       },
       "python/fastapi/tests/test_stream_json_validation_error.py": {
         "stream_items_invalid@19": "Generic / Templated Code",
@@ -46420,7 +46420,7 @@
         "app_default_post@8": "Annotated / Decorated Methods",
         "app_lax_post@16": "Annotated / Decorated Methods",
         "test_default_strict_accepts_json_content_type@29": "Defensive Guards",
-        "test_default_strict_rejects_no_content_type@24": "Defensive Guards",
+        "test_default_strict_rejects_no_content_type@24": "Test Methods",
         "test_lax_accepts_json_content_type@41": "Defensive Guards",
         "test_lax_accepts_no_content_type@35": "Defensive Guards"
       },
@@ -46429,25 +46429,25 @@
         "inner_strict_post@13": "Annotated / Decorated Methods",
         "mixed_inner_post@63": "Annotated / Decorated Methods",
         "mixed_outer_post@58": "Annotated / Decorated Methods",
-        "test_default_inner_accepts_json_content_type@45": "Defensive Guards",
+        "test_default_inner_accepts_json_content_type@45": "Test Methods",
         "test_default_inner_inherits_lax_from_app@34": "Defensive Guards",
-        "test_lax_outer_accepts_json_content_type@84": "Defensive Guards",
+        "test_lax_outer_accepts_json_content_type@84": "Test Methods",
         "test_lax_outer_on_strict_app_accepts_no_content_type@73": "Defensive Guards",
-        "test_strict_inner_accepts_json_content_type@40": "Defensive Guards",
-        "test_strict_inner_on_lax_app_rejects_no_content_type@29": "Defensive Guards",
-        "test_strict_inner_on_lax_outer_accepts_json_content_type@89": "Defensive Guards",
-        "test_strict_inner_on_lax_outer_rejects_no_content_type@79": "Defensive Guards"
+        "test_strict_inner_accepts_json_content_type@40": "Test Methods",
+        "test_strict_inner_on_lax_app_rejects_no_content_type@29": "Test Methods",
+        "test_strict_inner_on_lax_outer_accepts_json_content_type@89": "Test Methods",
+        "test_strict_inner_on_lax_outer_rejects_no_content_type@79": "Test Methods"
       },
       "python/fastapi/tests/test_strict_content_type_router_level.py": {
         "router_default_post@22": "Annotated / Decorated Methods",
         "router_lax_post@12": "Annotated / Decorated Methods",
         "router_strict_post@17": "Annotated / Decorated Methods",
-        "test_default_router_accepts_json_content_type@59": "Defensive Guards",
-        "test_default_router_inherits_strict_from_app@44": "Defensive Guards",
-        "test_lax_router_accepts_json_content_type@49": "Defensive Guards",
+        "test_default_router_accepts_json_content_type@59": "Test Methods",
+        "test_default_router_inherits_strict_from_app@44": "Test Methods",
+        "test_lax_router_accepts_json_content_type@49": "Test Methods",
         "test_lax_router_on_strict_app_accepts_no_content_type@33": "Defensive Guards",
-        "test_strict_router_accepts_json_content_type@54": "Defensive Guards",
-        "test_strict_router_on_strict_app_rejects_no_content_type@39": "Defensive Guards"
+        "test_strict_router_accepts_json_content_type@54": "Test Methods",
+        "test_strict_router_on_strict_app_rejects_no_content_type@39": "Test Methods"
       },
       "python/fastapi/tests/test_stringified_annotation_dependency.py": {
         "client_fixture@32": "Annotated / Decorated Methods",
@@ -46475,7 +46475,7 @@
       },
       "python/fastapi/tests/test_swagger_ui_init_oauth.py": {
         "read_items@10": "Annotated / Decorated Methods",
-        "test_response@26": "Defensive Guards",
+        "test_response@26": "Test Methods",
         "test_swagger_ui@17": "Defensive Guards"
       },
       "python/fastapi/tests/test_top_level_security_scheme_in_openapi.py": {
@@ -46521,7 +46521,7 @@
       },
       "python/fastapi/tests/test_union_forms.py": {
         "post_union_form@22": "Generic / Templated Code",
-        "test_empty_form@57": "Defensive Guards",
+        "test_empty_form@57": "Test Methods",
         "test_invalid_form_data@49": "Test Methods",
         "test_openapi_schema@62": "Many-Argument Workhorses",
         "test_post_company_form@39": "Defensive Guards",
@@ -46585,7 +46585,7 @@
       "python/fastapi/tests/test_wrapped_method_forward_reference.py": {
         "method@11": "Annotated / Decorated Methods",
         "passthrough@9": "Annotated / Decorated Methods",
-        "test_wrapped_method_type_inference@17": "Defensive Guards"
+        "test_wrapped_method_type_inference@17": "Test Methods"
       },
       "python/fastapi/tests/test_ws_dependencies.py": {
         "create_dependency@15": "Parameter Forwarders",
@@ -46696,7 +46696,7 @@
         "write@16": "Parameter Forwarders"
       },
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": {
-        "main@19": "Many-Argument Workhorses"
+        "main@19": "Compute Cores"
       }
     },
     "python/numpy": {
@@ -46794,7 +46794,7 @@
         "__array_finalize__@6764": "Compute Cores",
         "__array_wrap__@3143": "Many-Argument Workhorses",
         "__array_wrap__@6778": "Parameter Forwarders",
-        "__call__@1062": "Many-Argument Workhorses",
+        "__call__@1062": "Defensive Guards",
         "__call__@1207": "Defensive Guards",
         "__call__@6946": "Parameter Forwarders",
         "__call__@864": "Parameter Forwarders",
@@ -47020,7 +47020,7 @@
         "reduce@1109": "Many-Argument Workhorses",
         "reduce@6951": "Many-Argument Workhorses",
         "reshape@4761": "Many-Argument Workhorses",
-        "reshape@7641": "Many-Argument Workhorses",
+        "reshape@7641": "Defensive Guards",
         "resize@4828": "State Mutators",
         "resize@7691": "Many-Argument Workhorses",
         "right_shift@7468": "Many-Argument Workhorses",
@@ -47344,7 +47344,7 @@
     },
     "python/opencv_dnn_conversion": {
       "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": {
-        "get_pytorch_onnx_model@9": "Many-Argument Workhorses",
+        "get_pytorch_onnx_model@9": "State Mutators",
         "main@40": "Parameter Forwarders"
       }
     },
@@ -47383,7 +47383,7 @@
         "__aenter__@2197": "Parameter Forwarders",
         "__aexit__@2203": "Generic / Templated Code",
         "__cmp__@1400": "Defensive Guards",
-        "__del__@370": "Many-Argument Workhorses",
+        "__del__@370": "Compute Cores",
         "__init__@1380": "Parameter Forwarders",
         "__init__@1484": "Many-Argument Workhorses",
         "__init__@1645": "Generic / Templated Code",
@@ -47441,7 +47441,7 @@
         "addErrback@644": "Generic / Templated Code",
         "addErrback@653": "Generic / Templated Code",
         "addErrback@661": "Compute Cores",
-        "addTimeout@768": "Many-Argument Workhorses",
+        "addTimeout@768": "Generic / Templated Code",
         "asFuture@1199": "Compute Cores",
         "callback@866": "State Mutators",
         "callbacks@477": "Generic / Templated Code",

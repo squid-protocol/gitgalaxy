@@ -2325,6 +2325,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             java, idiom_stats["literal_equals"] = IDIOM.plain_literal_equality(java)
             java, idiom_stats["field_equals"] = IDIOM.plain_field_equality(java)
             java, idiom_stats["figurative_equals"] = IDIOM.plain_figurative_equality(java)
+            java, idiom_stats["orderings"] = IDIOM.plain_ordering(java)
             java, idiom_stats["byte_copies"] = IDIOM.plain_byte_copy(java)
             java, idiom_stats["literal_moves"] = IDIOM.plain_literal_move(java)
             java, idiom_stats["figurative_fills"] = IDIOM.plain_figurative_fill(

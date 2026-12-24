@@ -74,6 +74,7 @@ from gitgalaxy.core.python_outside_receivers import (
     ORIGIN_PREFIX,
     chain_targets,
     class_bodies,
+    default_factory,
     is_constructor_chain,
     multi_target_names,
     tuple_bindings,
@@ -4045,13 +4046,18 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
             note(m.group(1), m.group(2))
 
     def bound(name: str, rhs: str) -> None:
+        if factory := default_factory(rhs):
+            note(name, factory, ctor=True)
+            return
         call = _RECV_CTOR.match(rhs)
         note(name, call.group(1) if call else None, ctor=True, placeholder=rhs.partition("#")[0].strip() == "None")
 
     for m in _RECV_ASSIGN.finditer(text):
         name, annotation, rhs = m.group(1), m.group(2), m.group(3)
         if annotation:
-            note(name, annotation, placeholder=rhs.partition("#")[0].strip() == "None")
+            factory = default_factory(rhs)
+            empty = rhs.partition("#")[0].strip() == "None"
+            note(name, factory or annotation, ctor=bool(factory), placeholder=empty)
             continue
         more, value = chain_targets(rhs)
         for target in (name, *more):

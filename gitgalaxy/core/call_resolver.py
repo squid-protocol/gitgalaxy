@@ -71,6 +71,7 @@ from gitgalaxy.core.python_outside_receivers import (
     class_self_origins,
     drop_rebound_origins,
     inherit_self_facts,
+    is_outside_class_attribute,
     is_outside_receiver,
     outside_names,
     repo_module_names,
@@ -4398,7 +4399,15 @@ def resolve_calls(
                     elif lang in ("python", "embedded_python"):
                         # #10711/#10712: `sys.exit()`, or `done = threading.Event(); done.set()`
                         own = func.get("calls_out_receiver_types") or {}
-                        external_recv = is_outside_receiver(used, own, receiver_types, local_heads, outside)
+                        external_recv = is_outside_receiver(
+                            used, own, receiver_types, local_heads, outside
+                        ) or is_outside_class_attribute(
+                            used,
+                            _lineage(used.split(".", 1)[0], group, lang, parents),
+                            group,
+                            repo_class_self_types,
+                            local_heads,
+                        )
                     elif lang == "cpp":
                         external_recv = recv_t.startswith("std::")
                     elif lang == "zig":

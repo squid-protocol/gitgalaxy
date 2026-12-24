@@ -1762,3 +1762,80 @@ expect = ["app.py:__init__ -> util.py:Token", "app.py:run -> util.py:acquire"]
 [case.files]
 "app.py" = "from util import Token\n\nclass Guard:\n    def __init__(self):\n        self.lock, self.other = Token(), Token()\n\n    def run(self):\n        self.lock.acquire()\n"
 "util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-119"
+kind = "call"
+title = "a class-body attribute read by the class name is the library's object"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    lock = threading.Lock()\n\ndef run():\n    Guard.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-120"
+kind = "call"
+title = "a class-body attribute read by the class name still calls a repo object"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.py:<module> -> util.py:Token", "app.py:run -> util.py:acquire"]
+[case.files]
+"app.py" = "from util import Token\n\nclass Guard:\n    lock = Token()\n\ndef run():\n    Guard.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-121"
+kind = "call"
+title = "a dataclass field built by an outside default_factory"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\nfrom dataclasses import dataclass, field\n\n@dataclass\nclass Guard:\n    lock: object = field(default_factory=threading.Lock)\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-122"
+kind = "call"
+title = "a dataclass field built by a repo default_factory keeps the call"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:run -> util.py:acquire"]
+[case.files]
+"app.py" = "from dataclasses import dataclass, field\nfrom util import Token\n\n@dataclass\nclass Guard:\n    lock: Token = field(default_factory=Token)\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-123"
+kind = "call"
+title = "the later names of a class-body chain hold the library's object"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    first = lock = threading.Lock()\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-124"
+kind = "call"
+title = "a tuple assignment split over lines pairs its outside values"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    def __init__(self):\n        self.lock, self.done = (\n            threading.Lock(),\n            threading.Event(),\n        )\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-125"
+kind = "call"
+title = "a lower-case standard-library factory hands back the library's object"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import asyncio\n\nclass Guard:\n    def __init__(self):\n        self.loop = asyncio.new_event_loop()\n\n    def run(self):\n        self.loop.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"

@@ -7,7 +7,7 @@ method or function that merely shares the name is called.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from typing import Any
 
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
@@ -42,6 +42,14 @@ _BLOCK_HEADER = re.compile(r"(?:class|def|async[ \t]+def)\b")
 _BODY_TARGETS = re.compile(
     r"\A([ \t]*)(" + _NAME + r"(?:[ \t]*,[ \t]*" + _NAME + r"){0,20})(?=[ \t]*(?::[^=\n]{1,200})?=(?!=))"
 )
+# `field(default_factory=threading.Lock)`: the attribute holds what the factory builds
+_DEFAULT_FACTORY = re.compile(
+    r"\A(?:dataclasses\.)?field[ \t]*\((?:[^()\n]{0,200},)?[ \t]*default_factory[ \t]*=[ \t]*(["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r".]{0,120})[ \t]*[,)]"
+)
 # fields whose instance attribute is an object of the class they name, not the field's (Django relations)
 _RELATION_FIELDS = frozenset({"ForeignKey", "OneToOneField", "ForeignObject", "ParentalKey"})
 
@@ -51,7 +59,9 @@ _LIBRARY_FACTORIES = frozenset(
     """collections.defaultdict collections.deque array.array re.compile socket.socket threading.local
     itertools.count itertools.cycle hashlib.md5 hashlib.sha1 hashlib.sha256 hashlib.sha512 Path.cwd Path.home
     datetime.now datetime.utcnow datetime.today datetime.fromtimestamp datetime.fromisoformat datetime.strptime
-    date.today date.fromisoformat""".split()  # noqa: SIM905
+    datetime.combine date.today date.fromisoformat date.fromtimestamp itertools.chain hashlib.sha224
+    hashlib.sha384 hashlib.blake2b hashlib.blake2s hashlib.new io.open codecs.open gzip.open bz2.open lzma.open
+    asyncio.get_event_loop asyncio.get_running_loop asyncio.new_event_loop multiprocessing.get_context""".split()  # noqa: SIM905
 )
 # the ones code imports by name (`from collections import deque`)
 _BARE_FACTORIES = frozenset({"defaultdict", "deque"})
@@ -65,6 +75,12 @@ def is_constructor_chain(chain: str) -> bool:
     if leaf[:1].isupper() or leaf == "getLogger" or chain in _BARE_FACTORIES:
         return True
     return ".".join(parts[-2:]) in _LIBRARY_FACTORIES
+
+
+def default_factory(rhs: str) -> str:
+    """The library class or factory a dataclass `field(default_factory=...)` builds from; else ""."""
+    m = _DEFAULT_FACTORY.match(rhs)
+    return m.group(1) if m and is_constructor_chain(m.group(1)) else ""
 
 
 def chain_targets(rhs: str) -> tuple[list[str], str]:
@@ -108,11 +124,25 @@ def _statement_matches(pattern: re.Pattern[str], text: str) -> Iterator[re.Match
             yield m
 
 
+def _whole_value(text: str, m: re.Match[str]) -> str:
+    """A tuple's value with the lines its open brackets continue over."""
+    value = m.group(2).partition("#")[0]
+    depth = _net_brackets(value)
+    if depth > 0:
+        for line in text[m.end() : m.end() + 1000].split("\n")[1:]:
+            line = line.partition("#")[0]
+            value += " " + line.strip()
+            depth += _net_brackets(line)
+            if depth <= 0:
+                break
+    return value.strip()
+
+
 def tuple_bindings(text: str) -> Iterator[tuple[str, str]]:
     """(target, value) for each target of a tuple assignment; the value is "" when the text does not pair them."""
     for m in _statement_matches(_TUPLE_ASSIGN, text):
         targets = [t.strip() for t in m.group(1).split(",")]
-        value = m.group(2).partition("#")[0].strip()
+        value = _whole_value(text, m)
         items = _split_items(value)
         if items is not None and len(items) == 1 and value.startswith("(") and value.endswith(")"):
             items = _split_items(value[1:-1])
@@ -135,6 +165,19 @@ def multi_target_names(text: str) -> set[str]:
 def _is_relation_field(statement: str) -> bool:
     called = statement.partition("=")[2].partition("(")[0].partition("[")[0]
     return called.strip().rpartition(".")[2] in _RELATION_FIELDS
+
+
+def _as_attributes(statement: str) -> str:
+    """A class-body statement with every name it binds written `self.name`."""
+    m = _BODY_TARGETS.match(statement)
+    if not m:
+        return statement
+    names = ", ".join("self." + n.strip() for n in m.group(2).split(","))
+    annotation, equals, rhs = statement[m.end() :].partition("=")
+    more, value = chain_targets(rhs)  # `a = b = X()`
+    if more:
+        rhs = "".join(f" self.{n} =" for n in more) + " " + value
+    return m.group(1) + names + annotation + equals + rhs
 
 
 def class_bodies(code: str, module_text: str) -> Iterator[tuple[str, str]]:
@@ -165,16 +208,7 @@ def class_bodies(code: str, module_text: str) -> Iterator[tuple[str, str]]:
                 elif nested is None and not _is_relation_field(statement):
                     # its continuation lines are left out, so the brackets it opens are closed here
                     closers = ")" * max(0, _net_brackets(statement))
-                    body.append(
-                        _BODY_TARGETS.sub(
-                            lambda m: m.group(1) + ", ".join("self." + n.strip() for n in m.group(2).split(",")),
-                            statement,
-                            count=1,
-                        )
-                        if _BODY_TARGETS.match(statement)
-                        else statement
-                    )
-                    body[-1] += closers
+                    body.append(_as_attributes(statement) + closers)
             depth += _net_brackets(statement)
         if body:
             yield header.group(1), "\n".join(body)
@@ -252,6 +286,24 @@ def drop_rebound_origins(held: dict[str, str], own: Mapping[str, Any]) -> None:
     for q in own:
         if q.startswith("self.") and NONE_PREFIX + q not in own and ORIGIN_PREFIX + q not in own:
             held.pop(ORIGIN_PREFIX + q, None)
+
+
+def is_outside_class_attribute(
+    used: str,
+    lineage: Sequence[str],
+    group: str,
+    class_facts: Mapping[tuple[str, str], Mapping[str, str]],
+    local_heads: frozenset[str],
+) -> bool:
+    """`ClassName.x.f()` where `x` is a class-body attribute that only ever holds a library's object. `lineage`: the
+    keys of `ClassName` and its bases."""
+    head, _, attr = used.partition(".")
+    if not attr or "." in attr or head in ("self", "cls") or head in local_heads:
+        return False
+    held: dict[str, str] = {}
+    for key in reversed(lineage):
+        inherit_self_facts(held, class_facts.get((group, key), {}))
+    return held.get(ORIGIN_PREFIX + "cls." + attr) == OUTSIDE_ORIGIN
 
 
 def is_outside_receiver(

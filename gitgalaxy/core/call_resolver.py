@@ -2579,6 +2579,20 @@ def _go_bare(cset: _Set, caller: _File, cache: _Cache) -> tuple[str, _Definition
     return "unseen", _nearest(cset, caller, cache) or cset.defs[0]
 
 
+def _matlab_package_call(bucket: _Bucket, caller: _File, qualifier: str) -> _Definition | None:
+    """#10711: `a.b.fn(` names the package function in `+a/+b/fn.m` (`a.b.C(` the constructor in `+a/+b/C.m`), with no
+    `import`. Only the file's own function answers, not a local one; without that package folder, nothing does."""
+    folder = "".join(f"/+{part}" for part in qualifier.split("."))
+    via = [
+        d
+        for d in bucket.defs
+        if d.owner_key in (None, _key(d.stem, caller.lang))
+        and _leaf(d.name)[0] == d.stem
+        and ("/" + d.path).rsplit(".", 1)[0].endswith(f"{folder}/{d.stem}")
+    ]
+    return (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path)) if via else None
+
+
 def _go_package_call(bucket: _Bucket, caller: _File, qualifier: str) -> tuple[str, _Definition | None] | None:
     """#8161 (G1): `pkg.F()` where `pkg` is one of the caller's import names: a function of THAT package (any file
     of its directory), never another imported package's or the caller's own; `pkg.T.M()` a method of type `T`
@@ -3018,6 +3032,10 @@ def _resolve_one(
                     return "typed", _nearest_of(declared, caller.parts) or min(declared, key=lambda s: s.path)
     head = qualifier.split(".", 1)[0]
     last = qualifier.rsplit(".", 1)[-1]
+    if caller.lang == "matlab":
+        packaged = _matlab_package_call(bucket, caller, qualifier)
+        if packaged is not None:
+            return "import", packaged
     d = owned(_key(last, caller.lang))
     if d is not None:
         return "qualified", d

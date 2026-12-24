@@ -42,6 +42,7 @@ class Sym:
     section: str  # WS | CA | EIB | DATA | CODE | ABS
     off: int
     length: int = 1
+    dsect: str = ""
 
 
 @dataclass
@@ -131,9 +132,9 @@ def _const_bytes(typ: str, length: int | None, val: str) -> bytes:
         digits = digits.zfill(2 * n)[-2 * n :] if length is not None else digits + ("0" * (len(digits) % 2))
         return bytes.fromhex(digits)
     if typ == "H":
-        return (int(val) & 0xFFFF).to_bytes(2, "big")
+        return b"".join((int(v.strip()) & 0xFFFF).to_bytes(2, "big") for v in val.split(","))
     if typ == "F":
-        return (int(val) & M32).to_bytes(4, "big")
+        return b"".join((int(v.strip()) & M32).to_bytes(4, "big") for v in val.split(","))
     if typ == "P":
         neg = val.startswith("-")
         digits = val.lstrip("+-")
@@ -217,25 +218,53 @@ class Machine:
         self.equ: dict[str, int] = {}
         self.code: list[Stmt] = []
         self.labels: dict[str, int] = {}
-        self.using: dict[str, int] = {}  # DSECT name -> register
+        self.using: dict[str, int] = {}  # DSECT name -> register (fallback)
         self.sect_of: dict[str, str] = {}
+        self.adcons: dict[int, list[str]] = {}  # DATA addr -> symbol names (resolved at run time)
+        self.vcons: dict[int, str] = {}  # sentinel addr (0x7F000000+i) -> external subprogram name
+        self.vcon_by_name: dict[str, int] = {}
         self.pool_next = POOL
         self.pool: dict[tuple, int] = {}
         self._layout()
 
+    def _vcon_addr(self, name: str) -> int:
+        key = name.upper()
+        if key not in self.vcon_by_name:
+            addr = 0x7F000000 + len(self.vcon_by_name) + 1
+            self.vcon_by_name[key] = addr
+            self.vcons[addr] = key
+        return self.vcon_by_name[key]
+
     # ---- storage layout -------------------------------------------------------------------------------------------
     def _layout(self) -> None:
-        sec, loc = "", 0
-        data_next = DATA
+        sec, loc, max_loc = "", 0, 0
+        data_next, data_max = DATA, DATA
         for name, (off, ln) in EIB_FIELDS.items():
             self.syms[name] = Sym("EIB", off, ln)
         for s in self.stmts:
             if s.op == "DSECT":
-                sec, loc = s.label, 0
+                sec, loc, max_loc = s.label, 0, 0
                 self.sect_of[sec] = "WS" if sec == "DFHEISTG" else "CA"
                 continue
             if s.op == "DFHEIENT":
                 sec = "*CSECT"
+                continue
+            if s.op == "ORG":
+                op_t = s.operands.strip()
+                if not op_t:
+                    if sec == "*CSECT":
+                        data_next = data_max
+                    else:
+                        loc = max_loc
+                else:
+                    d = self._disp(op_t)
+                    if not isinstance(d, tuple) or d[0] not in self.syms:
+                        raise Unsupported(f"ORG {s.operands}")
+                    target_sym = self.syms[d[0]]
+                    if sec == "*CSECT":
+                        data_next = DATA + target_sym.off + d[1]
+                    else:
+                        loc = target_sym.off + d[1]
                 continue
             if s.op == "EQU":
                 m = re.fullmatch(r"\*-([A-Z0-9_]+)", s.operands, re.I)
@@ -248,6 +277,23 @@ class Machine:
                     self.equ[s.label] = int(s.operands)
                 continue
             if s.op in ("DS", "DC"):
+                am = re.fullmatch(r"([AV])\(([^()]+)\)", s.operands.strip(), re.I)
+                if am and sec == "*CSECT":
+                    atyp = am.group(1).upper()
+                    data_next = -(-data_next // 4) * 4
+                    args = [x.strip().upper() for x in am.group(2).split(",")]
+                    if s.label:
+                        self.syms[s.label] = Sym("DATA", data_next - DATA, 4 * len(args))
+                    if atyp == "V":
+                        for nm in args:
+                            va = self._vcon_addr(nm)
+                            self.mem[data_next : data_next + 4] = va.to_bytes(4, "big")
+                            data_next += 4
+                    else:
+                        self.adcons[data_next] = args
+                        data_next += 4 * len(args)
+                    data_max = max(data_max, data_next)
+                    continue
                 m = _DC.match(s.operands)
                 if not m:
                     raise Unsupported(f"{s.op} {s.operands}")
@@ -256,7 +302,11 @@ class Machine:
                 unit = (
                     int(ln)
                     if ln
-                    else (_SIZE[typ] if typ in _SIZE else (len(_const_bytes(typ, None, val)) if val is not None else 1))
+                    else (
+                        len(_const_bytes(typ, None, val))
+                        if val is not None and s.op == "DC"
+                        else (_SIZE[typ] if typ in _SIZE else 1)
+                    )
                 )
                 if typ in _ALIGN and sec != "*CSECT":
                     loc = -(-loc // _ALIGN[typ]) * _ALIGN[typ]
@@ -279,22 +329,28 @@ class Machine:
                         self.syms[s.label] = Sym("DATA", data_next - DATA, unit if n == 1 else len(blob))
                     self.mem[data_next : data_next + len(blob)] = blob
                     data_next += len(blob)
+                    data_max = max(data_max, data_next)
                     continue
                 if dup == "0":
                     if s.label:
-                        self.syms[s.label] = Sym(self.sect_of[sec], loc, unit)
+                        self.syms[s.label] = Sym(self.sect_of[sec], loc, unit, dsect=sec)
                     continue
                 if s.label:
-                    self.syms[s.label] = Sym(self.sect_of[sec], loc, unit * n if typ in "CX" else unit)
+                    self.syms[s.label] = Sym(self.sect_of[sec], loc, unit * n if typ in "CX" else unit, dsect=sec)
                 loc += unit * n
+                max_loc = max(max_loc, loc)
                 continue
-            if sec == "*CSECT" and s.op not in ("AMODE", "RMODE", "USING", "LTORG", "PRINT", "END", "CSECT"):
+            if sec == "*CSECT" and s.op not in ("AMODE", "RMODE", "LTORG", "PRINT", "END", "CSECT"):
+                if s.op == "USING":
+                    d_name, _, r_name = s.operands.partition(",")
+                    r_up = r_name.strip().upper()
+                    if r_up in self.equ:
+                        self.using[d_name.strip().upper()] = int(self.equ[r_up])
+                    elif re.fullmatch(r"R?\d+", r_up):
+                        self.using[d_name.strip().upper()] = int(r_up.lstrip("R"))
                 if s.label:
                     self.labels[s.label] = len(self.code)
                 self.code.append(s)
-            elif s.op == "USING":
-                d, _, r = s.operands.partition(",")
-                self.using[d] = int(self.equ[r]) if r in self.equ else int(r[1:])
             elif s.label and sec == "*CSECT":
                 self.labels[s.label] = len(self.code)
 
@@ -314,7 +370,16 @@ class Machine:
         return (name, add)
 
     def _base_of(self, sym: Sym, regs: list[int]) -> int:
-        return {"WS": WS, "EIB": EIB, "DATA": DATA}.get(sym.section) or regs[self.using["DFHCA"]]
+        fixed = {"WS": WS, "EIB": EIB, "DATA": DATA}.get(sym.section)
+        if fixed is not None:
+            return fixed
+        dsect = sym.dsect or "DFHCA"
+        r = self._active_using.get(dsect)
+        if r is None:
+            r = self.using.get(dsect, self.using.get("DFHCA"))
+        if r is None:
+            raise Unsupported(f"DSECT {dsect} not addressed")
+        return regs[r]
 
     def _lenattr(self, text: str) -> int:
         d = self._disp(text.split("(")[0])
@@ -353,6 +418,15 @@ class Machine:
         return total & 0x7FFFFFFF
 
     def _literal(self, text: str) -> int:
+        vm = re.fullmatch(r"V\(([A-Z][A-Z0-9_]*)\)", text.strip(), re.I)
+        if vm:
+            va = self._vcon_addr(vm.group(1))
+            key = ("V", vm.group(1).upper())
+            if key not in self.pool:
+                self.pool[key] = self.pool_next
+                self.mem[self.pool_next : self.pool_next + 4] = va.to_bytes(4, "big")
+                self.pool_next += 8
+            return self.pool[key]
         m = re.fullmatch(r"([CXHFPZ])(?:L(\d+))?'((?:[^']|'')*)'", text, re.I)
         if not m:
             raise Unsupported(f"literal ={text}")
@@ -394,6 +468,13 @@ class Machine:
         mem = self.mem
         regs = [0] * 16
         cc = 0
+        self._active_using: dict[str, int] = {}
+        for ad_addr, syms in self.adcons.items():
+            for i, sn in enumerate(syms):
+                if sn in self.syms:
+                    sym = self.syms[sn]
+                    base = {"WS": WS, "EIB": EIB, "DATA": DATA}.get(sym.section, 0)
+                    mem[ad_addr + 4 * i : ad_addr + 4 * i + 4] = (base + sym.off).to_bytes(4, "big")
         mem[WS : WS + 0x1000] = (
             bytes([facts.get("fill", 0)]) * 0x1000
         )  # DFHEISTG is not initialised (design doc assumption 2)
@@ -520,6 +601,36 @@ class Machine:
                     res.outcome = outcome
                     break
                 continue
+            if op == "USING":
+                d_name, r_name = ops[0].strip().upper(), ops[1].strip()
+                self._active_using[d_name] = self._reg(r_name)
+                continue
+            if op == "DROP":
+                for r_name in ops:
+                    rn = self._reg(r_name)
+                    for k_d in [k for k, v in self._active_using.items() if v == rn]:
+                        del self._active_using[k_d]
+                continue
+            if op == "CALL":
+                sub = ops[0].strip().upper()
+                arg_addrs: list[int] = []
+                if len(ops) >= 2 and ops[1].strip().startswith("("):
+                    inner = ops[1].strip()[1:-1]
+                    for a_txt in _split_top(inner):
+                        a_t = a_txt.strip()
+                        if not a_t:
+                            continue
+                        if a_t.startswith("(") and a_t.endswith(")"):
+                            arg_addrs.append(regs[self._reg(a_t[1:-1])])
+                        else:
+                            arg_addrs.append(self._address(a_t, regs))
+                fn = (facts.get("calls") or {}).get(sub)
+                if fn is None:
+                    raise Unsupported(f"CALL {sub} (no handler in facts['calls'])")
+                rc = fn(mem, arg_addrs)
+                regs[15] = rc & M32
+                res.events.append(("CALL", sub, tuple(arg_addrs)))
+                continue
             if op in ("B", "BC") or op in _EXT_BRANCH:
                 mask = 15 if op == "B" else (_EXT_BRANCH[op] if op in _EXT_BRANCH else self._imm(ops[0]))
                 target = ops[-1].strip()
@@ -537,10 +648,25 @@ class Machine:
             elif op in ("BALR", "BASR"):
                 r1, r2 = self._reg(ops[0]), self._reg(ops[1])
                 ret = CODE + 8 * pc
-                target_pc = (regs[r2] - CODE) // 8 if r2 != 0 else None
-                regs[r1] = ret
-                if target_pc is not None:
-                    pc = target_pc
+                if r2 != 0 and regs[r2] in self.vcons:
+                    sub = self.vcons[regs[r2]]
+                    plist_addr = regs[1]
+                    arg_addrs = []
+                    if plist_addr in self.adcons:
+                        for i in range(len(self.adcons[plist_addr])):
+                            arg_addrs.append(int.from_bytes(rd(plist_addr + 4 * i, 4), "big") & 0x7FFFFFFF)
+                    fn = (facts.get("calls") or {}).get(sub)
+                    if fn is None:
+                        raise Unsupported(f"CALL {sub} via =V({sub}) (no handler in facts['calls'])")
+                    rc = fn(mem, arg_addrs)
+                    regs[r1] = ret
+                    regs[15] = rc & M32
+                    res.events.append(("CALL", sub, tuple(arg_addrs)))
+                else:
+                    target_pc = (regs[r2] - CODE) // 8 if r2 != 0 else None
+                    regs[r1] = ret
+                    if target_pc is not None:
+                        pc = target_pc
             elif op == "BCT":
                 r = self._reg(ops[0])
                 regs[r] = (regs[r] - 1) & M32

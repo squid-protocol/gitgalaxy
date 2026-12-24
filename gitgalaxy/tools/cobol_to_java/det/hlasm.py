@@ -51,7 +51,7 @@ _EXT_BRANCH_REG: dict[str, int] = {"BR": 15, "NOPR": 0}
 _COPY_EXTS = ("", ".mac", ".MAC", ".cpy", ".CPY", ".asm", ".ASM", ".hlasm", ".HLASM", ".inc", ".INC")
 
 SUBSET = frozenset({
-    "B", "BC", "BCR", "BAS", "BAL", "BALR", "BASR", "L", "LA", "LH", "LR", "LTR", "ST", "STH",
+    "B", "BC", "BCR", "BAS", "BAL", "BALR", "BASR", "CALL", "L", "LA", "LH", "LR", "LTR", "ST", "STH",
     "A", "AR", "AH", "S", "SR", "SH", "M", "MR", "MH", "D", "DR", "C", "CR", "CH",
     "N", "NR", "O", "OR", "X", "XR",
     "CLC", "CLI", "MVC", "MVI", "OC", "XC", "TM", "OI", "NI", "XI",
@@ -129,10 +129,15 @@ class Item:
     section: str
     off: int
     length: int
-    typ: str  # C X H F D, or G for a 0CLn group
+    typ: str  # C X H F D P Z, or G for a 0CLn/ORG group
     value: str | None = None
     children: list[Item] = field(default_factory=list)
     doubleword: bool = False
+    occurs: int = 1
+    values: list[str] | None = None
+    overlays: list[Item] = field(default_factory=list)
+    redefines: str | None = None
+    cobol_name: str | None = None
 
 
 def _find_copy_member(name: str, dirs: list[Path]) -> Path | None:
@@ -238,8 +243,24 @@ class _Lowering:
         self.code_base_regs: set[int] = set()
         self.addr_regs: set[int] = set()
         self.param_regs: dict[int, int] = {}
+        self.commarea_regs: set[int] = set()
+        self.addr_sym_of_reg: dict[int, tuple[Item, int]] = {}
+        self.vcon_regs: dict[int, str] = {}
+        self.active_using: dict[int, str] = {}  # reg -> currently active DSECT name
+        self.active_dsect_prefix: dict[str, str] = {}  # active DSECT -> COBOL name prefix (for multi-buffer rebind)
+        self.active_dsect_target: dict[str, tuple[Item, int]] = {}  # buffer-bound DSECT -> (target item, disp)
         self.params: list[tuple[int, str]] = []
         self.param_dsects: set[str] = set()
+        self.slot_primary_dsect: dict[int, str] = {}
+        self.slot_redef_dsects: dict[int, list[str]] = {}
+        self.commarea_redef_dsects: list[str] = []
+        self.buffer_dsect_bindings: dict[tuple[str, int, int], str] = {}
+        self.used_dsects: set[str] = set()
+        self.adcons: dict[str, list[str]] = {}  # DC A(p1,p2,...) -> parameter symbol names
+        self.vcons: dict[str, str] = {}  # DC V(sub) -> external entry name
+        self.r1_state: str = "entry"  # "entry" | "plist" | "other"
+        self.call_plist: list[str] = []
+        self.org_count: int = 0
         self.entry_regs: set[int] = set(_RESERVED_REGS)
         self.commarea: str | None = None
         self.labels: list[str] = []
@@ -252,6 +273,7 @@ class _Lowering:
         self.dp_overlays: dict[str, dict[int, str]] = {}  # packed item name -> {l2: HL-DP<k>}
         self.ex_targets: dict[str, Stmt] = {}  # label -> target Stmt invoked by `EX Rn,label`
         self.unit: dict[int, Item] = {}  # id(item) -> the top-level item holding it
+        self.item_parent_target: dict[int, tuple[Item, int]] = {}  # id(overlay item) -> (root base item, offset)
 
     def refuse(self, s: Stmt | None, what: str) -> Refused:
         return Refused(f"{what} at line {s.line}" if s else what)
@@ -259,23 +281,124 @@ class _Lowering:
     def _abend(self) -> str:
         return _BATCH_ABEND if self.batch else _ASRA
 
+    @staticmethod
+    def _leaves(items: list[Item]) -> list[Item]:
+        """Return all elementary leaf items under `items` (including nested groups and overlays)."""
+        out: list[Item] = []
+        todo = list(items)
+        while todo:
+            it = todo.pop()
+            if it.typ == "G":
+                todo.extend(it.children)
+            else:
+                out.append(it)
+            todo.extend(it.overlays)
+        return out
+
+    def _check_overlay_compat(
+        self,
+        s: Stmt | None,
+        base_items: list[Item],
+        ov_items: list[Item],
+        what: str,
+        base_off: int = 0,
+        ov_off: int = 0,
+    ) -> None:
+        base_leaves = self._leaves(base_items)
+        ov_leaves = self._leaves(ov_items)
+        byte_t = {"C", "X"}
+        packed_t = {"P", "D"}
+        for o in ov_leaves:
+            o_lo, o_hi = o.off - ov_off, o.off - ov_off + o.length
+            for b in base_leaves:
+                b_lo, b_hi = b.off - base_off, b.off - base_off + b.length
+                if b_lo >= o_hi or o_lo >= b_hi:
+                    continue
+                if b.typ in byte_t and o.typ in byte_t:
+                    if b.typ == "C" and b.value is not None and o.typ == "X":
+                        raise self.refuse(s, f"{what} overlays a C constant with raw X bytes")
+                    continue
+                if b.typ in packed_t and o.typ in packed_t:
+                    continue
+                if b.typ == o.typ and b.typ in ("F", "H") and b_lo == o_lo and b_hi == o_hi:
+                    continue
+                raise self.refuse(s, f"{what} mixes incompatible field types ({b.typ} vs {o.typ})")
+
+    def _section_length(self, section: str) -> int:
+        tops = self.sections.get(section, [])
+        return max((t.off + t.length for t in tops), default=0)
+
+    def _clobber_reg(self, rn: int) -> None:
+        """Clear static register-tracking metadata when register `rn` is overwritten."""
+        self.param_regs.pop(rn, None)
+        self.commarea_regs.discard(rn)
+        self.addr_sym_of_reg.pop(rn, None)
+        self.vcon_regs.pop(rn, None)
+        if rn == 1:
+            self.r1_state = "other"
+            self.call_plist = []
+
+    def _flush_org(self, s: Stmt | None, org_ctx: tuple[Item, int, int, list[Item], list[Item]] | None) -> None:
+        if org_ctx is None:
+            return
+        target, base_off, org_disp, container, org_groups = org_ctx
+        if org_groups:
+            g = org_groups[-1]
+            raise self.refuse(s, f"{g.name} 0CL{g.length} not covered exactly by its fields inside ORG")
+        if not container:
+            return
+        ov_end = max(it.off + it.length for it in container)
+        if ov_end > target.off + target.length:
+            raise self.refuse(s, f"ORG overlay extends past {target.name} ({ov_end - target.off} > {target.length})")
+        self._check_overlay_compat(s, [target], container, f"ORG {target.name}", base_off=target.off, ov_off=target.off)
+        target_cob = _cobol(target.name)
+        if org_disp == 0 and len(container) == 1 and container[0].name:
+            ov = container[0]
+            ov.redefines = target_cob
+            target.overlays.append(ov)
+            self.item_parent_target[id(ov)] = (target, 0)
+        else:
+            self.org_count += 1
+            children: list[Item] = []
+            if org_disp > 0:
+                children.append(Item("", target.section, base_off, org_disp, "C"))
+            children.extend(container)
+            grp = Item(
+                f"HL_ORG_{self.org_count}",
+                target.section,
+                base_off,
+                ov_end - base_off,
+                "G",
+                children=children,
+                redefines=target_cob,
+            )
+            target.overlays.append(grp)
+            for ch in container:
+                self.item_parent_target[id(ch)] = (target, ch.off - target.off)
+
     # ---- pass 1: storage ---------------------------------------------------------------------------------------
     def layout(self) -> None:
         section: str | None = None
         loc = 0
+        max_loc = 0
         groups: list[Item] = []  # open 0CLn groups
+        org_ctx: tuple[Item, int, int, list[Item], list[Item]] | None = None
         entry: list[tuple[Stmt, str]] = []
         ext: Item | None = None  # the named X constant the next unnamed X rows of its width continue (a table)
+        ext_adcon: str | None = None  # named DC A(...) continued by unnamed DC A(...) rows
         row = 0
         for s in self.stmts:
             if s.op in ("DSECT", "DFHEIENT", "CSECT", "START"):
+                self._flush_org(s, org_ctx)
+                org_ctx = None
                 ext = None
+                ext_adcon = None
             if s.op == "DSECT":
-                section, loc, groups = s.label.upper(), 0, []
+                section, loc, max_loc, groups = s.label.upper(), 0, 0, []
                 self.sections[section] = []
                 continue
             if s.op == "DFHEIENT":
-                section, loc, groups = "*CSECT", 0, []
+                section, loc, max_loc, groups = "*CSECT", 0, 0, []
                 self.sections[section] = []
                 self.program = s.label.upper()
                 for reg in re.findall(r"(?:CODEREG|DATAREG|EIBREG)=(\([^)]*\)|[^,]+)", s.operands, re.I):
@@ -284,10 +407,39 @@ class _Lowering:
             if s.op in ("CSECT", "START") and not self.program:
                 if not s.label:
                     raise self.refuse(s, f"unnamed {s.op}")
-                section, loc, groups = "*CSECT", 0, []
+                section, loc, max_loc, groups = "*CSECT", 0, 0, []
                 self.sections[section] = []
                 self.program = s.label.upper()
                 self.batch = True
+                continue
+            if s.op == "ORG" and section is not None:
+                ext = None
+                ext_adcon = None
+                self._flush_org(s, org_ctx)
+                org_ctx = None
+                op_t = s.operands.strip()
+                if not op_t:
+                    loc = max_loc
+                    continue
+                om = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+(\d+))?", op_t, re.I)
+                if not om:
+                    raise self.refuse(s, f"ORG {s.operands}")
+                tname = om.group(1).upper()
+                disp = int(om.group(2) or 0)
+                target = self.items.get(tname)
+                if target is None or target.section != section:
+                    raise self.refuse(s, f"ORG {s.operands}")
+                if target.occurs > 1:
+                    raise self.refuse(s, f"ORG {s.operands} over OCCURS array")
+                # Resolve chained ORG (e.g. ORG B where B already overlays A) back to root non-REDEFINES item
+                if id(target) in self.item_parent_target:
+                    root_t, extra_d = self.item_parent_target[id(target)]
+                    disp += extra_d
+                    target = root_t
+                if disp >= target.length:
+                    raise self.refuse(s, f"ORG {s.operands} past {target.name}")
+                loc = target.off + disp
+                org_ctx = (target, target.off, disp, [], [])
                 continue
             if s.op == "EQU":
                 m = re.fullmatch(r"\*-([A-Z0-9_]+)", s.operands, re.I)
@@ -316,6 +468,32 @@ class _Lowering:
             ):
                 self.save_area = s.label.upper()
                 continue
+            # Address / V-con constants in *CSECT for CALL parameter lists (`DC A(P1,P2)`) and external entries (`DC V(SUB)`)
+            if section == "*CSECT" and s.op == "DC":
+                am = re.fullmatch(r"([AV])\(([^()]+)\)", s.operands.strip(), re.I)
+                if am:
+                    if org_ctx is not None:
+                        raise self.refuse(s, f"DC {s.operands} inside ORG")
+                    atyp = am.group(1).upper()
+                    syms = [x.strip().upper() for x in am.group(2).split(",")]
+                    if not syms or not all(_SYMBOL.match(x) for x in syms):
+                        raise self.refuse(s, f"DC {s.operands}")
+                    ext = None
+                    if atyp == "V":
+                        if len(syms) != 1 or not s.label:
+                            raise self.refuse(s, f"DC {s.operands}")
+                        self.vcons[s.label.upper()] = syms[0]
+                        ext_adcon = None
+                    else:
+                        if s.label:
+                            self.adcons[s.label.upper()] = syms
+                            ext_adcon = s.label.upper()
+                        elif ext_adcon is not None:
+                            self.adcons[ext_adcon].extend(syms)
+                        else:
+                            raise self.refuse(s, f"unnamed DC {s.operands}")
+                    continue
+            ext_adcon = None
             m = _DC_ITEM.match(s.operands)
             if not m:
                 raise self.refuse(s, f"{s.op} {s.operands}")
@@ -324,12 +502,16 @@ class _Lowering:
             if dup == "1":
                 dup = ""
             if (
-                (dup not in ("", "0") and typ not in ("C", "X"))  # H / F / D / P / Z copies need an array
+                (dup not in ("", "0") and typ not in ("C", "X", "H", "F"))  # D / P / Z copies still refused
                 or (ln and typ in _SIZE)
                 or (s.op == "DC" and val is None and dup != "0")
                 or (dup == "0" and typ in ("P", "Z") and (not ln or not s.label))
             ):
                 raise self.refuse(s, f"{s.op} {s.operands}")
+            active_groups = org_ctx[4] if org_ctx is not None else groups
+            active_dest = org_ctx[3] if org_ctx is not None else None
+            if org_ctx is not None and s.op == "DC" and val is not None:
+                raise self.refuse(s, f"DC with VALUE inside ORG ({s.operands})")
             if typ in ("P", "Z"):
                 if ln:
                     length = int(ln)
@@ -352,7 +534,7 @@ class _Lowering:
             if typ in _ALIGN:
                 aligned = -(-loc // _ALIGN[typ]) * _ALIGN[typ]
                 if aligned > loc:  # the boundary's skipped bytes keep every later offset in a group or the COMMAREA
-                    self._place(s, Item("", section, loc, aligned - loc, "C"), groups)
+                    self._place(s, Item("", section, loc, aligned - loc, "C"), active_groups, active_dest)
                 loc = aligned
             if dup == "0":
                 if typ in _ALIGN and not s.label:
@@ -362,12 +544,12 @@ class _Lowering:
                         continue
                     raise self.refuse(s, f"{s.op} {s.operands}")
                 item = Item(s.label.upper(), section, loc, length, "G")
-                self._place(s, item, groups)
-                groups.append(item)
+                self._place(s, item, active_groups, active_dest)
+                active_groups.append(item)
                 continue
             if s.op == "DC" and section != "*CSECT":
                 raise self.refuse(s, "DC in a DSECT")
-            if section == "*CSECT" and not s.label and not groups:
+            if section == "*CSECT" and not s.label and not active_groups and org_ctx is None:
                 # the next row of a table: `T DC XL16'..'` then `DC XL16'..'`
                 if (
                     ext is not None
@@ -380,24 +562,78 @@ class _Lowering:
                     ext.value = (ext.value or "") + (self._value(s, typ, length, val) or "")
                     ext.length += length
                     loc += length
+                    max_loc = max(max_loc, loc)
                     continue
                 ext = None
                 continue  # an unnamed constant (the eyecatcher a `B` jumps around): nothing names or reads it
             if s.op == "DS" and section == "*CSECT" and not self.batch:
                 raise self.refuse(s, "DS storage in the program CSECT")
+            # Aligned H / F arrays (`DS nF`, `DS nH`, `DC nF'v'`, `DC F'v1,v2,...'`)
+            if typ in ("H", "F") and (copies > 1 or (val is not None and "," in val)):
+                arr_vals: list[str] | None = None
+                single_val: str | None = None
+                if val is not None:
+                    raw_parts = [p.strip() for p in val.split(",")]
+                    lo_b, hi_b = (-32768, 32767) if typ == "H" else (-2147483648, 2147483647)
+                    parsed_vals: list[str] = []
+                    for p in raw_parts:
+                        if not re.fullmatch(r"[+-]?\d+", p) or not lo_b <= int(p) <= hi_b:
+                            raise self.refuse(s, f"{s.op} {s.operands}")
+                        parsed_vals.append(str(int(p)))
+                    full_vals = parsed_vals * copies
+                    occurs = len(full_vals)
+                    if len(set(full_vals)) == 1:
+                        single_val = full_vals[0]
+                    else:
+                        arr_vals = full_vals
+                else:
+                    occurs = copies
+                total_len = _SIZE[typ] * occurs
+                item = Item(
+                    s.label.upper() if s.label else "",
+                    section,
+                    loc,
+                    total_len,
+                    typ,
+                    single_val,
+                    occurs=occurs,
+                    values=arr_vals,
+                )
+                self._place(s, item, active_groups, active_dest)
+                ext = None
+                loc += total_len
+                if org_ctx is None:
+                    max_loc = max(max_loc, loc)
+                while active_groups and loc >= active_groups[-1].off + active_groups[-1].length:
+                    g = active_groups.pop()
+                    if loc != g.off + g.length:
+                        raise self.refuse(s, f"{g.name} 0CL{g.length} not covered exactly by its fields")
+                continue
             value = self._value(s, typ, length, val)
             row = length
             if copies > 1:  # `n C/X` copies of one element: one field of n elements
                 length *= copies
                 value = value * copies if value is not None else None
             item = Item(s.label.upper() if s.label else "", section, loc, length, typ, value)
-            self._place(s, item, groups)
-            ext = item if item.name and typ == "X" and section == "*CSECT" and not groups and copies == 1 else None
+            self._place(s, item, active_groups, active_dest)
+            ext = (
+                item
+                if item.name
+                and typ == "X"
+                and section == "*CSECT"
+                and not active_groups
+                and org_ctx is None
+                and copies == 1
+                else None
+            )
             loc += length
-            while groups and loc >= groups[-1].off + groups[-1].length:
-                g = groups.pop()
+            if org_ctx is None:
+                max_loc = max(max_loc, loc)
+            while active_groups and loc >= active_groups[-1].off + active_groups[-1].length:
+                g = active_groups.pop()
                 if loc != g.off + g.length:
                     raise self.refuse(s, f"{g.name} 0CL{g.length} not covered exactly by its fields")
+        self._flush_org(None, org_ctx)
         if not self.program:
             raise self.refuse(None, "no DFHEIENT or CSECT entry")
         for s, r in entry:  # (the register EQUs follow the code)
@@ -409,15 +645,16 @@ class _Lowering:
                     it = todo.pop()
                     self.unit[id(it)] = top
                     todo += it.children
+                    todo += it.overlays
 
-    def _place(self, s: Stmt, item: Item, groups: list[Item]) -> None:
+    def _place(self, s: Stmt, item: Item, groups: list[Item], dest: list[Item] | None = None) -> None:
         if item.name:
             if not _SYMBOL.match(item.name) or item.name in self.items:
                 raise self.refuse(s, f"symbol {item.name}")
             if _cobol(item.name).endswith(_RESERVED_SUFFIX) and _cobol(item.name) in {_cobol(n) for n in self.items}:
                 raise self.refuse(s, f"symbol {item.name} collides with its reserved-word rename")
             self.items[item.name] = item
-        (groups[-1].children if groups else self.sections[item.section]).append(item)
+        (groups[-1].children if groups else (dest if dest is not None else self.sections[item.section])).append(item)
 
     def _value(self, s: Stmt, typ: str, length: int, val: str | None) -> str | None:
         if val is None:
@@ -453,6 +690,12 @@ class _Lowering:
         return n
 
     # ---- operands ----------------------------------------------------------------------------------------------
+    def _item_cobol(self, item: Item) -> str:
+        if item.cobol_name is not None:
+            return item.cobol_name
+        prefix = self.active_dsect_prefix.get(item.section, "")
+        return f"{prefix}{_cobol(item.name)}"
+
     def storage(self, s: Stmt, text: str) -> tuple[Item, int, int]:
         """`SYM`, `SYM+n`, `SYM+n(len)` -> (item, displacement, length)."""
         m = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+(\d+))?(?:\((\d+)\))?", text.strip(), re.I)
@@ -465,11 +708,7 @@ class _Lowering:
             item = self.items[name]
         else:
             raise self.refuse(s, f"operand {text}")
-        if (
-            item.section not in ("DFHEISTG", "*CSECT", "*EIB")
-            and item.section != self.commarea
-            and item.section not in self.param_dsects
-        ):
+        if item.section not in ("DFHEISTG", "*CSECT", "*EIB") and item.section not in self.active_using.values():
             raise self.refuse(s, f"operand {text}: DSECT {item.section} not addressed")
         disp = int(m.group(2) or 0)
         length = int(m.group(3)) if m.group(3) else item.length - disp
@@ -477,11 +716,11 @@ class _Lowering:
             raise self.refuse(s, f"operand {text} past its symbol")
         return item, disp, length
 
-    @staticmethod
-    def ref(item: Item, disp: int, length: int) -> str:
+    def ref(self, item: Item, disp: int, length: int) -> str:
+        cname = self._item_cobol(item)
         if disp == 0 and length == item.length:
-            return _cobol(item.name)
-        return f"{_cobol(item.name)}({disp + 1}:{length})"
+            return cname
+        return f"{cname}({disp + 1}:{length})"
 
     def work_reg(self, s: Stmt, text: str) -> str:
         n = self._reg(s, text)
@@ -508,17 +747,62 @@ class _Lowering:
                     it = self.items.get(arg.strip().upper())
                     if opt.upper() in _DOUBLEWORD_OPTIONS and it and it.typ == "X" and it.length == 8:
                         it.doubleword = True
-        for s in code:  # the units an `LA Rn,SYM` or `TRT SYM,...` puts in a register, before any code dereferences one
-            if s.op == "LA":
+
+        def _is_using_la(pos: int) -> bool:
+            if pos + 1 >= len(code) or code[pos].op != "LA" or code[pos + 1].op != "USING" or code[pos + 1].label:
+                return False
+            la_ops, u_ops = _args(code[pos].operands), _args(code[pos + 1].operands)
+            if len(la_ops) != 2 or len(u_ops) != 2:
+                return False
+            d_nm = self.dsect_aliases.get(u_ops[0].strip().upper(), u_ops[0].strip().upper())
+            return d_nm in self.sections and self._reg(code[pos], la_ops[0]) == self._reg(code[pos + 1], u_ops[1])
+
+        for i_s, s in enumerate(
+            code
+        ):  # the units an `LA Rn,SYM` or `TRT SYM,...` puts in a register, before any code dereferences one
+            if s.op == "LA" and not _is_using_la(i_s):
                 arg = _args(s.operands)[-1].strip()
                 m = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+\d+)?", arg, re.I)
-                if m and self._number(arg) is None and m.group(1).upper() in self.items:
+                if (
+                    m
+                    and self._number(arg) is None
+                    and m.group(1).upper() in self.items
+                    and self.items[m.group(1).upper()].section in ("DFHEISTG", "*CSECT")
+                ):
                     self.region(s, self.items[m.group(1).upper()])
             elif s.op == "TRT":
                 arg = _args(s.operands)[0].strip()
                 m = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+\d+)?(?:\(\d+\))?", arg, re.I)
-                if m and m.group(1).upper() in self.items:
+                if (
+                    m
+                    and m.group(1).upper() in self.items
+                    and self.items[m.group(1).upper()].section in ("DFHEISTG", "*CSECT")
+                ):
                     self.region(s, self.items[m.group(1).upper()])
+        # Pre-register LINKAGE DSECTs (COMMAREA / batch param DSECTs) that are LA/TRT-addressed
+        linkage_dsects: set[str] = set()
+        link_regs: set[int] = set()
+        for s in code:
+            if s.op == "L":
+                ops_l = _args(s.operands)
+                if len(ops_l) == 2 and (
+                    ops_l[1].strip().upper() == "DFHEICAP" or self._r1_param_slot(s, ops_l[1]) is not None
+                ):
+                    link_regs.add(self._reg(s, ops_l[0]))
+            elif s.op == "USING":
+                ops_u = _args(s.operands)
+                if len(ops_u) == 2:
+                    d_nm = self.dsect_aliases.get(ops_u[0].strip().upper(), ops_u[0].strip().upper())
+                    if d_nm in self.sections and self._reg(s, ops_u[1]) in link_regs:
+                        linkage_dsects.add(d_nm)
+        for i_s, s in enumerate(code):
+            if (s.op == "LA" and not _is_using_la(i_s)) or s.op == "TRT":
+                arg = (_args(s.operands)[-1] if s.op == "LA" else _args(s.operands)[0]).strip()
+                m = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+\d+)?(?:\(\d+\))?", arg, re.I)
+                if m and self._number(arg) is None and m.group(1).upper() in self.items:
+                    it = self.items[m.group(1).upper()]
+                    if it.section in linkage_dsects:
+                        self.region(s, it)
         self._prescan_ex(code)
         self._prescan_decimal(code)
         proc = self._procedure(code)
@@ -540,7 +824,7 @@ class _Lowering:
                 inside = True
                 continue
             if not inside:
-                if s.op in ("DSECT", "DS", "DC", "EQU", "PRINT", "AMODE", "RMODE", "EJECT", "SPACE", "TITLE"):
+                if s.op in ("DSECT", "DS", "DC", "ORG", "EQU", "PRINT", "AMODE", "RMODE", "EJECT", "SPACE", "TITLE"):
                     continue
                 raise self.refuse(s, f"{s.op} before {self.program or 'entry'}")
             if s.op in ("LTORG", "END", "DSECT"):
@@ -555,7 +839,7 @@ class _Lowering:
                 if not self._after_unconditional(out, ex_lbls):
                     raise self.refuse(s, "constant reached by fall-through")
                 continue
-            if s.op in ("DS", "DC") and self.batch and self._after_unconditional(out, ex_lbls):
+            if s.op in ("DS", "DC", "ORG") and self.batch and self._after_unconditional(out, ex_lbls):
                 if s.op == "DS" and s.label and re.fullmatch(r"0H", s.operands, re.I):
                     out.append(Stmt(s.line, s.label, "", ""))
                 continue
@@ -759,7 +1043,7 @@ class _Lowering:
         if writable:
             self._writable(s, item)
         if item.typ in ("P", "D") and disp == 0 and length == item.length:
-            return _cobol(item.name), item, disp, length
+            return self._item_cobol(item), item, disp, length
         if item.typ == "G" and disp == 0 and length == item.length and item.name in self.packed_group_redefs:
             return self.packed_group_redefs[item.name], item, disp, length
         for l2, dp_id in sorted(self.dp_overlays.get(item.name, {}).items()):
@@ -842,11 +1126,185 @@ class _Lowering:
             f"           MOVE {zcell} TO {self.ref(dst_item, dd, dl)}",
         ]
 
+    def _clone_dsect_items(self, items: list[Item], section: str, base_off: int, prefix: str) -> list[Item]:
+        out: list[Item] = []
+        for it in items:
+            cname = f"{prefix}{_cobol(it.name)}" if it.name else None
+            cloned = Item(
+                it.name,
+                section,
+                base_off + it.off,
+                it.length,
+                it.typ,
+                it.value,
+                children=self._clone_dsect_items(it.children, section, base_off, prefix),
+                doubleword=it.doubleword,
+                occurs=it.occurs,
+                values=list(it.values) if it.values is not None else None,
+                overlays=self._clone_dsect_items(it.overlays, section, base_off, prefix),
+                redefines=f"{prefix}{it.redefines}" if it.redefines else None,
+                cobol_name=cname,
+            )
+            out.append(cloned)
+        return out
+
+    def _call_arg(self, s: Stmt, text: str) -> str:
+        """Resolve one CALL USING argument (symbol, bound DSECT name, or `(Rn)` register) -> COBOL item name."""
+        t = text.strip()
+        if not t:
+            raise self.refuse(s, f"empty CALL argument in {s.operands}")
+        if t.startswith("(") and t.endswith(")"):
+            rn = self._reg(s, t[1:-1])
+            if rn in self.active_using:
+                dsect = self.active_using[rn]
+                if dsect in self.active_dsect_target:
+                    t_item, t_disp = self.active_dsect_target[dsect]
+                    if t_disp != 0:
+                        raise self.refuse(s, f"CALL argument {t} at non-zero offset")
+                    prefix = self.active_dsect_prefix.get(dsect, "")
+                    return f"{prefix}{_cobol(dsect)}"
+                return "DFHCOMMAREA" if dsect == self.commarea else _cobol(dsect)
+            if rn in self.addr_sym_of_reg:
+                t_item, t_disp = self.addr_sym_of_reg[rn]
+                if t_disp != 0:
+                    raise self.refuse(s, f"CALL argument {t} at non-zero offset")
+                return self._call_item_name(t_item)
+            raise self.refuse(s, f"CALL register argument {t} is not a bound DSECT or symbol address")
+        up = t.upper()
+        dsect_alias = self.dsect_aliases.get(up, up)
+        if dsect_alias in self.active_using.values():
+            if dsect_alias in self.active_dsect_target:
+                prefix = self.active_dsect_prefix.get(dsect_alias, "")
+                return f"{prefix}{_cobol(dsect_alias)}"
+            return "DFHCOMMAREA" if dsect_alias == self.commarea else _cobol(dsect_alias)
+        item, disp, length = self.storage(s, t)
+        if disp != 0 or length != item.length:
+            raise self.refuse(s, f"CALL argument {t} must be a whole item (no offset/length slice)")
+        return self._call_item_name(item)
+
+    def _call_item_name(self, item: Item) -> str:
+        cname = self._item_cobol(item)
+        if item.occurs > 1 and item.section in ("DFHEISTG", "*CSECT") and self.unit.get(id(item)) is item:
+            return f"{cname}-TBL"
+        return cname
+
+    def _emit_call(self, s: Stmt, sub: str, args: list[str]) -> list[str]:
+        """Emit COBOL `CALL 'SUB' [USING ...]` + `MOVE RETURN-CODE TO HL-R15`."""
+        if not _SYMBOL.match(sub):
+            raise self.refuse(s, f"CALL target {sub}")
+        cob_args = [self._call_arg(s, a) for a in args]
+        self.used_regs.add(15)
+        self._clobber_reg(15)
+        self.addr_regs.discard(15)
+        self.r1_state = "other"
+        self.call_plist = []
+        if not cob_args:
+            return [f"           CALL '{sub}'", "           MOVE RETURN-CODE TO HL-R15"]
+        lines = [f"           CALL '{sub}'", f"               USING {cob_args[0]}"]
+        lines += [f"                     {a}" for a in cob_args[1:]]
+        lines.append("           MOVE RETURN-CODE TO HL-R15")
+        return lines
+
+    def _handle_using(self, s: Stmt, ops: list[str]) -> None:
+        if len(ops) != 2:
+            raise self.refuse(s, f"USING {s.operands}")
+        target_name, reg = ops[0].strip().upper(), ops[1].strip()
+        if not target_name or not reg:
+            raise self.refuse(s, f"USING {s.operands}")
+        rn = self._reg(s, reg)
+        if self.batch and target_name in (self.program, "*"):
+            self.code_base_regs.add(rn)
+            self.entry_regs.add(rn)
+            return
+        dsect = self.dsect_aliases.get(target_name, target_name)
+        if dsect not in self.sections or dsect in ("DFHEISTG", "*CSECT"):
+            raise self.refuse(s, f"USING {s.operands}")
+        old = self.active_using.pop(rn, None)
+        if old is not None and old not in self.active_using.values():
+            self.active_dsect_prefix.pop(old, None)
+            self.active_dsect_target.pop(old, None)
+        if self.batch and rn in self.param_regs:
+            slot = self.param_regs[rn]
+            if slot not in self.slot_primary_dsect:
+                self.slot_primary_dsect[slot] = dsect
+                self.params.append((slot, dsect))
+                self.param_dsects.add(dsect)
+            elif self.slot_primary_dsect[slot] != dsect and dsect not in self.slot_redef_dsects.get(slot, []):
+                prim = self.slot_primary_dsect[slot]
+                d_len, p_len = self._section_length(dsect), self._section_length(prim)
+                if d_len > p_len:
+                    raise self.refuse(s, f"USING {s.operands}: {dsect} ({d_len}B) exceeds {prim} ({p_len}B)")
+                self._check_overlay_compat(s, self.sections[prim], self.sections[dsect], f"USING {dsect}")
+                self.slot_redef_dsects.setdefault(slot, []).append(dsect)
+                self.param_dsects.add(dsect)
+            self.active_using[rn] = dsect
+            self.active_dsect_prefix[dsect] = ""
+            self.active_dsect_target.pop(dsect, None)
+            self.used_dsects.add(dsect)
+            self.entry_regs.add(rn)
+            return
+        if not self.batch and rn in self.commarea_regs:
+            if not self.commarea:
+                self.commarea = dsect
+            elif self.commarea != dsect and dsect not in self.commarea_redef_dsects:
+                d_len, c_len = self._section_length(dsect), self._section_length(self.commarea)
+                if d_len > c_len:
+                    raise self.refuse(s, f"USING {s.operands}: {dsect} ({d_len}B) exceeds {self.commarea} ({c_len}B)")
+                self._check_overlay_compat(s, self.sections[self.commarea], self.sections[dsect], f"USING {dsect}")
+                self.commarea_redef_dsects.append(dsect)
+            self.active_using[rn] = dsect
+            self.active_dsect_prefix[dsect] = ""
+            self.active_dsect_target.pop(dsect, None)
+            self.used_dsects.add(dsect)
+            self.entry_regs.add(rn)
+            return
+        if rn in self.addr_sym_of_reg:
+            t_item, t_disp = self.addr_sym_of_reg[rn]
+            d_len = self._section_length(dsect)
+            if d_len == 0 or t_disp + d_len > t_item.length:
+                raise self.refuse(s, f"USING {s.operands}: {dsect} ({d_len}B) does not fit in {t_item.name}+{t_disp}")
+            self._check_overlay_compat(
+                s, [t_item], self.sections[dsect], f"USING {dsect}", base_off=t_item.off + t_disp, ov_off=0
+            )
+            if id(t_item) in self.item_parent_target:
+                root_t, extra_d = self.item_parent_target[id(t_item)]
+                t_item, t_disp = root_t, t_disp + extra_d
+            key = (dsect, id(t_item), t_disp)
+            if key in self.buffer_dsect_bindings:
+                prefix = self.buffer_dsect_bindings[key]
+            else:
+                already_used = dsect in self.used_dsects
+                prefix = f"HL-D{len(self.buffer_dsect_bindings) + 1}-" if already_used else ""
+                children: list[Item] = []
+                if t_disp > 0:
+                    children.append(Item("", t_item.section, t_item.off, t_disp, "C"))
+                children.extend(
+                    self._clone_dsect_items(self.sections[dsect], t_item.section, t_item.off + t_disp, prefix)
+                )
+                ov = Item(
+                    dsect,
+                    t_item.section,
+                    t_item.off,
+                    t_disp + d_len,
+                    "G",
+                    children=children,
+                    redefines=_cobol(t_item.name),
+                    cobol_name=f"{prefix}{_cobol(dsect)}",
+                )
+                t_item.overlays.append(ov)
+                self.buffer_dsect_bindings[key] = prefix
+            self.active_using[rn] = dsect
+            self.active_dsect_prefix[dsect] = prefix
+            self.active_dsect_target[dsect] = (t_item, t_disp)
+            self.used_dsects.add(dsect)
+            self.entry_regs.add(rn)
+            return
+        raise self.refuse(s, f"USING {s.operands}")
+
     def _procedure(self, code: list[Stmt]) -> list[str]:
         body: list[str] = []
         prev: Stmt | None = None
         k = 0
-        loaded: dict[int, int] = {}  # register -> line of `L Rn,DFHEICAP`
         save_reg: int | None = None
         in_epilogue = False
         dispatches: list[tuple[int, Stmt, str, int]] = []  # (body idx, stmt, reg cell, indent)
@@ -873,33 +1331,17 @@ class _Lowering:
                     prev = None
                     continue
             if s.op == "USING":
-                target_name, reg = (o.strip().upper() for o in ops) if len(ops) == 2 else ("", "")
-                if not target_name or not reg:
-                    raise self.refuse(s, f"USING {s.operands}")
-                rn = self._reg(s, reg)
-                if self.batch and target_name in (self.program, "*"):
-                    self.code_base_regs.add(rn)
-                    self.entry_regs.add(rn)
-                else:
-                    dsect = self.dsect_aliases.get(target_name, target_name)
-                    if self.batch and dsect in self.sections and rn in self.param_regs:
-                        slot = self.param_regs[rn]
-                        if any(p_slot == slot for p_slot, _ in self.params):
-                            raise self.refuse(s, f"USING {s.operands}: parameter slot {slot} already bound")
-                        self.params.append((slot, dsect))
-                        self.param_dsects.add(dsect)
-                        self.entry_regs.add(rn)
-                    elif not self.batch and dsect in self.sections and rn in loaded and not self.commarea:
-                        self.commarea = dsect
-                    else:
-                        raise self.refuse(s, f"USING {s.operands}")
+                self._handle_using(s, ops)
             elif s.op == "DROP":
-                if not self.batch or not ops:
+                if not ops:
                     raise self.refuse(s, f"DROP {s.operands}")
                 for reg in ops:
                     rn = self._reg(s, reg)
                     self.code_base_regs.discard(rn)
-                    self.param_regs.pop(rn, None)
+                    old = self.active_using.pop(rn, None)
+                    if old is not None and old not in self.active_using.values():
+                        self.active_dsect_prefix.pop(old, None)
+                        self.active_dsect_target.pop(old, None)
                     if rn != 13:
                         self.entry_regs.discard(rn)
             elif s.op == "STM":
@@ -919,20 +1361,112 @@ class _Lowering:
                 save_reg = self._reg(s, ops[0])
             elif self._is_save_chain(s, ops, save_reg):
                 pass
-            elif self.batch and s.op == "LR" and len(ops) == 2 and self._reg(s, ops[1]) in self.code_base_regs:
+            elif s.op == "LA" and len(ops) == 2 and ops[1].strip().upper() in self.adcons:
+                rn = self._reg(s, ops[0])
+                if rn != 1:
+                    raise self.refuse(s, f"LA {s.operands}: parameter list must load into R1")
+                self._clobber_reg(1)
+                self.r1_state = "plist"
+                self.call_plist = list(self.adcons[ops[1].strip().upper()])
+            elif (
+                s.op == "LA"
+                and len(ops) == 2
+                and idx < len(code)
+                and code[idx].op == "USING"
+                and not code[idx].label
+                and self._number(ops[1]) is None
+                and self.operand(s, ops[1]) is None
+            ):
+                u_ops = _args(code[idx].operands)
+                d_nm = (
+                    self.dsect_aliases.get(u_ops[0].strip().upper(), u_ops[0].strip().upper())
+                    if len(u_ops) == 2
+                    else ""
+                )
+                rn = self._reg(s, ops[0])
+                if len(u_ops) == 2 and d_nm in self.sections and self._reg(code[idx], u_ops[1]) == rn:
+                    if rn in self.entry_regs:
+                        raise self.refuse(s, f"LA on reserved register {rn}")
+                    item, disp, _ = self.storage(s, ops[1])
+                    self._clobber_reg(rn)
+                    self.addr_regs.add(rn)
+                    self.addr_sym_of_reg[rn] = (item, disp)
+                else:
+                    body += self._simple(s, ops)
+            elif (
+                s.op == "L"
+                and len(ops) == 2
+                and (
+                    (vm := re.fullmatch(r"=V\(([A-Z][A-Z0-9_]*)\)", ops[1].strip(), re.I)) is not None
+                    or ops[1].strip().upper() in self.vcons
+                )
+            ):
+                rn = self._reg(s, ops[0])
+                if rn in self.entry_regs:
+                    raise self.refuse(s, f"L on reserved register {rn}")
+                sub = vm.group(1).upper() if vm is not None else self.vcons[ops[1].strip().upper()]
+                self._clobber_reg(rn)
+                self.addr_regs.discard(rn)
+                self.vcon_regs[rn] = sub
+            elif s.op == "LR" and len(ops) == 2 and self._reg(s, ops[1]) in self.code_base_regs and self.batch:
                 dst_r = self._reg(s, ops[0])
                 if dst_r == 13:
                     raise self.refuse(s, f"LR {s.operands}")
                 self.code_base_regs.add(dst_r)
                 self.entry_regs.add(dst_r)
+            elif s.op == "LR" and len(ops) == 2 and self._reg(s, ops[1]) in self.param_regs and self.batch:
+                dst_r, src_r = self._reg(s, ops[0]), self._reg(s, ops[1])
+                if dst_r == 13 or dst_r in self.code_base_regs:
+                    raise self.refuse(s, f"LR {s.operands}")
+                self._clobber_reg(dst_r)
+                self.param_regs[dst_r] = self.param_regs[src_r]
+                self.entry_regs.add(dst_r)
+            elif s.op == "LR" and len(ops) == 2 and self._reg(s, ops[1]) in self.commarea_regs and not self.batch:
+                dst_r = self._reg(s, ops[0])
+                if dst_r in self.entry_regs:
+                    raise self.refuse(s, f"LR {s.operands}")
+                self._clobber_reg(dst_r)
+                self.commarea_regs.add(dst_r)
+                self.entry_regs.add(dst_r)
+            elif s.op == "LR" and len(ops) == 2 and self._reg(s, ops[1]) in self.vcon_regs:
+                dst_r, src_r = self._reg(s, ops[0]), self._reg(s, ops[1])
+                if dst_r in self.entry_regs:
+                    raise self.refuse(s, f"LR {s.operands}")
+                self._clobber_reg(dst_r)
+                self.addr_regs.discard(dst_r)
+                self.vcon_regs[dst_r] = self.vcon_regs[src_r]
             elif s.op == "L" and len(ops) == 2 and ops[1].strip().upper() == "DFHEICAP":
                 n = self._reg(s, ops[0])
-                loaded[n] = s.line
+                self._clobber_reg(n)
+                self.commarea_regs.add(n)
                 self.entry_regs.add(n)  # the COMMAREA base: no work register from here on
-            elif s.op == "L" and len(ops) == 2 and (pslot := self._r1_param_slot(s, ops[1])) is not None:
+            elif (
+                s.op == "L"
+                and len(ops) == 2
+                and self.r1_state == "entry"
+                and (pslot := self._r1_param_slot(s, ops[1])) is not None
+            ):
                 n = self._reg(s, ops[0])
+                self._clobber_reg(n)
                 self.param_regs[n] = pslot
                 self.entry_regs.add(n)
+            elif s.op == "CALL":
+                if not ops:
+                    raise self.refuse(s, f"CALL {s.operands}")
+                sub_t = ops[0].strip().upper()
+                if not _SYMBOL.match(sub_t):
+                    raise self.refuse(s, f"CALL {s.operands} (only static subprogram names supported)")
+                call_args: list[str] = []
+                rest = [o.strip() for o in ops[1:] if o.strip()]
+                if rest and rest[0].startswith("(") and rest[0].endswith(")"):
+                    inner = rest.pop(0)[1:-1].strip()
+                    if inner:
+                        call_args = [a.strip() for a in _args(inner)]
+                if rest and rest[0].upper() == "VL":
+                    rest.pop(0)
+                if rest:
+                    raise self.refuse(s, f"CALL {s.operands} (unsupported option {rest[0]})")
+                body += self._emit_call(s, sub_t, call_args)
             elif s.op == "EXEC":
                 body += self._exec(s)
             elif s.op in ("B", "BC") or s.op in _EXT_BRANCH:
@@ -960,6 +1494,7 @@ class _Lowering:
             elif s.op in ("BAS", "BAL"):
                 rn = self._reg(s, ops[0])
                 reg, tgt = self.work_reg(s, ops[0]), self.target(s, ops[1])
+                self._clobber_reg(rn)
                 self.addr_regs.discard(rn)
                 k += 1
                 self.returns.append(f"HL-RET-{k}")
@@ -975,8 +1510,22 @@ class _Lowering:
                     if len(u_ops) == 2 and u_ops[0].strip() == "*" and self._reg(code[idx], u_ops[1]) == r1n:
                         prev = s
                         continue
+                if r2n != 0 and r2n in self.vcon_regs:
+                    sub_name = self.vcon_regs[r2n]
+                    if r1n != 14:
+                        raise self.refuse(s, f"{s.op} external call to {sub_name} requires R14 link register")
+                    if self.r1_state == "plist":
+                        c_args = list(self.call_plist)
+                    elif self.r1_state == "entry":
+                        c_args = [d for _, d in sorted(self.params)]
+                    else:
+                        raise self.refuse(s, f"{s.op} external call to {sub_name} with untracked R1 parameter list")
+                    body += self._emit_call(s, sub_name, c_args)
+                    prev = s
+                    continue
                 r1 = self.work_reg(s, ops[0])
                 if r2n == 0:
+                    self._clobber_reg(r1n)
                     self.addr_regs.discard(r1n)
                     k += 1
                     self.returns.append(f"HL-RET-{k}")
@@ -987,6 +1536,7 @@ class _Lowering:
                     if r2n in self.addr_regs:
                         raise self.refuse(s, f"{s.op} on address register {r2n}")
                     r2 = self.work_reg(s, ops[1])
+                    self._clobber_reg(r1n)
                     self.addr_regs.discard(r1n)
                     k += 1
                     self.returns.append(f"HL-RET-{k}")
@@ -1005,12 +1555,13 @@ class _Lowering:
                 if len(ops) != 2:
                     raise self.refuse(s, f"BCTR {s.operands}")
                 r1n, r2n = self._reg(s, ops[0]), self._reg(s, ops[1])
-                if r1n in self.addr_regs:
+                if r1n in self.addr_regs or r1n in self.vcon_regs:
                     raise self.refuse(s, f"BCTR on address register {r1n}")
                 r1 = self.work_reg(s, ops[0])
+                self._clobber_reg(r1n)
                 body += self._wrap32(r1, f"{r1} - 1")
                 if r2n != 0:
-                    if r2n in self.addr_regs:
+                    if r2n in self.addr_regs or r2n in self.vcon_regs:
                         raise self.refuse(s, f"BCTR on address register {r2n}")
                     r2 = self.work_reg(s, ops[1])
                     body.append(f"           IF {r1} NOT = 0")
@@ -1063,9 +1614,13 @@ class _Lowering:
 
     @staticmethod
     def _wrap32(dst: str, expr: str) -> list[str]:
+        mid = f"               FUNCTION MOD({expr} + 2147483648, 4294967296)"
+        if len(mid) <= 72:
+            return [f"           COMPUTE {dst} =", mid, "               - 2147483648"]
         return [
             f"           COMPUTE {dst} =",
-            f"               FUNCTION MOD({expr} + 2147483648, 4294967296)",
+            f"               FUNCTION MOD({expr}",
+            "                   + 2147483648, 4294967296)",
             "               - 2147483648",
         ]
 
@@ -1080,6 +1635,68 @@ class _Lowering:
             return n
         raise self.refuse(s, f"{s.op} mask {text}")
 
+    def _binary_ref(
+        self, s: Stmt, text: str, want: str, *, writable: bool = False, allow_lit: bool = True
+    ) -> tuple[list[str], str]:
+        """Resolve a fullword (`F`) or halfword (`H`) RX operand: scalar, `=F`/`=H` literal, constant-offset
+        element of an `OCCURS` array (`ARR+4`), or indexed `OCCURS` element (`ARR(R4)` / `ARR+4(R4)`)."""
+        t = text.strip()
+        if allow_lit and not writable and t.startswith("="):
+            m = re.fullmatch(rf"={want}'([+-]?\d+)'", t, re.I)
+            if not m:
+                raise self.refuse(s, f"{s.op} literal {text}")
+            val = int(m.group(1))
+            lo, hi = (-32768, 32767) if want == "H" else (-2147483648, 2147483647)
+            if not lo <= val <= hi:
+                raise self.refuse(s, f"{s.op} literal {text} out of range")
+            return [], str(val)
+        elem_len = _SIZE[want]
+        im = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+(\d+))?\(([^(),]+)\)", t, re.I)
+        if im:
+            sym_name = im.group(1).upper()
+            disp = int(im.group(2) or 0)
+            idx_txt = im.group(3).strip()
+            item, _, _ = self.storage(s, sym_name)
+            if item.typ != want or item.occurs <= 1:
+                raise self.refuse(s, f"{s.op} indexed operand {text} (requires {want} array)")
+            if writable:
+                self._writable(s, item)
+            rx_n = self._reg(s, idx_txt)
+            cname = self._item_cobol(item)
+            if rx_n == 0:
+                if disp % elem_len != 0 or disp >= item.length:
+                    raise self.refuse(s, f"{s.op} {text} (misaligned or out of bounds)")
+                return [], f"{cname}({disp // elem_len + 1})"
+            if rx_n in self.addr_regs or rx_n in self.vcon_regs:
+                raise self.refuse(s, f"{s.op} index uses address register {rx_n}")
+            rx = self.work_reg(s, idx_txt)
+            self.cells |= {"OF", "I"}
+            max_off = item.length - elem_len
+            plus = f"{disp} + {rx}" if disp else rx
+            setup = [
+                f"           COMPUTE HL-OF = {plus}",
+                f"           IF HL-OF < 0 OR HL-OF > {max_off}",
+                f"              OR FUNCTION MOD(HL-OF, {elem_len}) NOT = 0",
+                f"               {self._abend()}",
+                "           END-IF",
+                f"           DIVIDE HL-OF BY {elem_len} GIVING HL-I",
+                "           ADD 1 TO HL-I",
+            ]
+            return setup, f"{cname}(HL-I)"
+        item, disp, length = self.storage(s, t)
+        if item.typ != want:
+            raise self.refuse(s, f"{s.op} on {item.name} ({item.typ})")
+        if writable:
+            self._writable(s, item)
+        cname = self._item_cobol(item)
+        if item.occurs > 1:
+            if disp % elem_len != 0 or disp >= item.length:
+                raise self.refuse(s, f"{s.op} {text} (misaligned offset in {want} array)")
+            return [], f"{cname}({disp // elem_len + 1})"
+        if disp or length != item.length:
+            raise self.refuse(s, f"{s.op} on {item.name} ({item.typ})")
+        return [], cname
+
     def _simple(self, s: Stmt, ops: list[str]) -> list[str]:
         op = s.op
         if op in ("L", "LH", "ST", "STH", "CH", "C", "A", "AH", "S", "SH"):
@@ -1087,41 +1704,57 @@ class _Lowering:
                 raise self.refuse(s, f"{op} {s.operands}")
             rn = self._reg(s, ops[0])
             reg = self.work_reg(s, ops[0])
-            if op in ("A", "AH", "S", "SH") and rn in self.addr_regs:
+            if op in ("A", "AH", "S", "SH") and (rn in self.addr_regs or rn in self.vcon_regs):
                 raise self.refuse(s, f"arithmetic {op} on address register {rn}")
-            item, disp, length = self.storage(s, ops[1])
+            if op in ("ST", "STH", "C", "CH") and rn in self.vcon_regs:
+                raise self.refuse(s, f"{op} on external address register {rn}")
             want = "H" if op in ("LH", "STH", "CH", "AH", "SH") else "F"
-            if item.typ != want or disp or length != item.length:
-                raise self.refuse(s, f"{op} on {item.name} ({item.typ})")
-            name = _cobol(item.name)
-            if op in ("ST", "STH"):
-                self._writable(s, item)
+            setup, name = self._binary_ref(s, ops[1], want, writable=op in ("ST", "STH"))
             if op in ("L", "LH"):
+                self._clobber_reg(rn)
                 self.addr_regs.discard(rn)
-                return [f"           MOVE {name} TO {reg}"]
+                return [*setup, f"           MOVE {name} TO {reg}"]
             if op == "ST":
-                return [f"           MOVE {reg} TO {name}"]
+                return [*setup, f"           MOVE {reg} TO {name}"]
             if op == "STH":  # the low halfword, as a signed halfword (POPS: STH stores bits 48-63)
-                return [f"           COMPUTE {name} =", f"               FUNCTION MOD({reg} + 32768, 65536) - 32768"]
+                return [
+                    *setup,
+                    f"           COMPUTE {name} =",
+                    f"               FUNCTION MOD({reg} + 32768, 65536) - 32768",
+                ]
             if op in ("A", "AH"):
-                return self._wrap32(reg, f"{reg} + {name}")
+                self._clobber_reg(rn)
+                rhs_e = f"({name})" if name.startswith("-") else name
+                return [*setup, *self._wrap32(reg, f"{reg} + {rhs_e}")]
             if op in ("S", "SH"):
-                return self._wrap32(reg, f"{reg} - {name}")
+                self._clobber_reg(rn)
+                rhs_e = f"({name})" if name.startswith("-") else name
+                return [*setup, *self._wrap32(reg, f"{reg} - {rhs_e}")]
+            if setup:  # CH / C on indexed array element: snapshot element in HL-T for the next BC
+                self.cells.add("T")
+                return [*setup, f"           MOVE {name} TO HL-T"]
             return []  # CH / C: only sets the condition code, read by the next BC
         if op in ("LR", "LTR", "AR", "CR"):
             if len(ops) != 2:
                 raise self.refuse(s, f"{op} {s.operands}")
             rn1, rn2 = self._reg(s, ops[0]), self._reg(s, ops[1])
             r1, r2 = self.work_reg(s, ops[0]), self.work_reg(s, ops[1])
-            if op == "AR" and (rn1 in self.addr_regs or rn2 in self.addr_regs):
+            if op == "AR" and (
+                rn1 in self.addr_regs or rn2 in self.addr_regs or rn1 in self.vcon_regs or rn2 in self.vcon_regs
+            ):
                 raise self.refuse(s, f"arithmetic AR on address register ({s.operands})")
             if op in ("LR", "LTR"):
+                sym_src = self.addr_sym_of_reg.get(rn2)
+                self._clobber_reg(rn1)
+                if sym_src is not None:
+                    self.addr_sym_of_reg[rn1] = sym_src
                 if rn2 in self.addr_regs:
                     self.addr_regs.add(rn1)
                 else:
                     self.addr_regs.discard(rn1)
                 return [f"           MOVE {r2} TO {r1}"]
             if op == "AR":
+                self._clobber_reg(rn1)
                 return self._wrap32(r1, f"{r1} + {r2}")
             return []  # CR: sets CC only
         if op == "LA":
@@ -1132,6 +1765,10 @@ class _Lowering:
             if n is not None:
                 if not 0 <= n <= 4095:
                     raise self.refuse(s, f"LA of an address ({s.operands})")
+                self._clobber_reg(rn)
+                if rn == 1 and n == 0:
+                    self.r1_state = "plist"
+                    self.call_plist = []
                 self.addr_regs.discard(rn)
                 return [f"           MOVE {n} TO {reg}"]
             dyn = self.operand(s, v)
@@ -1139,6 +1776,7 @@ class _Lowering:
                 if dyn[0] != "dyn" or dyn[3] is not None:
                     raise self.refuse(s, f"LA {s.operands} (an index register)")
                 base_n = int(dyn[1].removeprefix("HL-R"))
+                self._clobber_reg(rn)
                 if base_n in self.addr_regs:
                     self.addr_regs.add(rn)
                 else:
@@ -1147,12 +1785,16 @@ class _Lowering:
                 return [f"           COMPUTE {reg} =", f"               FUNCTION MOD({dyn[1]}{plus}, 2147483648)"]
             item, disp, _ = self.storage(s, v)
             region, off = self.region(s, item)
+            self._clobber_reg(rn)
             self.addr_regs.add(rn)
+            self.addr_sym_of_reg[rn] = (item, disp)
             return [f"           MOVE {region.id * _SPAN + off + disp} TO {reg}"]
         if op == "IC":
             if len(ops) != 2:
                 raise self.refuse(s, f"IC {s.operands}")
+            rn = self._reg(s, ops[0])
             reg = self.work_reg(s, ops[0])
+            self._clobber_reg(rn)
             self.cells.add("N")
             return [  # POPS: the byte replaces bits 24-31 of the register, its other bits stay
                 *self._fetch(s, ops[1]),
@@ -1188,11 +1830,16 @@ class _Lowering:
                 raise self.refuse(s, f"SR {s.operands}")
             rn1, rn2 = self._reg(s, ops[0]), self._reg(s, ops[1])
             if rn1 == rn2:
+                self._clobber_reg(rn1)
+                if rn1 == 1:
+                    self.r1_state = "plist"
+                    self.call_plist = []
                 self.addr_regs.discard(rn1)
                 return [f"           MOVE 0 TO {self.work_reg(s, ops[0])}"]
-            if rn1 in self.addr_regs or rn2 in self.addr_regs:
+            if rn1 in self.addr_regs or rn2 in self.addr_regs or rn1 in self.vcon_regs or rn2 in self.vcon_regs:
                 raise self.refuse(s, f"arithmetic SR on address register ({s.operands})")
             r1, r2 = self.work_reg(s, ops[0]), self.work_reg(s, ops[1])
+            self._clobber_reg(rn1)
             return self._wrap32(r1, f"{r1} - {r2}")
         if op == "MVI":
             if len(ops) != 2:
@@ -1485,6 +2132,10 @@ class _Lowering:
         reaches: the top-level 01 of DFHEISTG or the program CSECT, or the whole COMMAREA."""
         if item.section == "*EIB":
             raise self.refuse(s, f"address of the EIB field {item.name}")
+        if item.section in self.active_dsect_target:
+            t_item, t_disp = self.active_dsect_target[item.section]
+            key, cob, t_off, length, writable = self._unit(s, t_item)
+            return key, cob, t_off + t_disp + item.off, length, writable
         if item.section in ("DFHEISTG", "*CSECT"):
             top = self.unit[id(item)]
             if not top.name:
@@ -1502,6 +2153,7 @@ class _Lowering:
             if it.typ == "C" and it.value is not None:  # (a C constant is ASCII here and EBCDIC on z/OS)
                 raise self.refuse(s, f"address into {cob}, which holds the character constant {it.name or 'FILLER'}")
             todo += it.children
+            todo += it.overlays
         writable = item.section != "*CSECT" or (self.batch and item.value is None)
         return key, cob, item.off - base, length, writable
 
@@ -1593,23 +2245,6 @@ class _Lowering:
             raise self.refuse(s, f"CLI {s.operands}")
         return f"X'{lit.group(2).encode('cp037').hex().upper()}'"
 
-    def _int_rhs(self, s: Stmt, text: str, want: str) -> str:
-        """Fullword (`F`) or halfword (`H`) storage symbol or `=F'...'`/`=H'...'` literal -> COBOL operand."""
-        t = text.strip()
-        if t.startswith("="):
-            m = re.fullmatch(rf"={want}'([+-]?\d+)'", t, re.I)
-            if not m:
-                raise self.refuse(s, f"{s.op} literal {text}")
-            val = int(m.group(1))
-            lo, hi = (-32768, 32767) if want == "H" else (-2147483648, 2147483647)
-            if not lo <= val <= hi:
-                raise self.refuse(s, f"{s.op} literal {text} out of range")
-            return str(val)
-        item, disp, length = self.storage(s, t)
-        if item.typ != want or disp or length != item.length:
-            raise self.refuse(s, f"{s.op} on {item.name} ({item.typ})")
-        return _cobol(item.name)
-
     def _pack64_signed(self, even: str, odd: str) -> list[str]:
         """Reconstruct 64-bit signed `(even, odd)` into `HL-PT` (`PIC S9(31) COMP-3`)."""
         self.cells |= {"PT", "T"}
@@ -1647,47 +2282,53 @@ class _Lowering:
             raise self.refuse(s, f"{op} {s.operands}")
         rn = self._reg(s, ops[0])
         if op == "MH":
-            if rn in self.addr_regs:
+            if rn in self.addr_regs or rn in self.vcon_regs:
                 raise self.refuse(s, f"arithmetic MH on address register {rn}")
             reg = self.work_reg(s, ops[0])
-            rhs = self._int_rhs(s, ops[1], "H")
+            setup, rhs = self._binary_ref(s, ops[1], "H")
             rhs_expr = f"({rhs})" if rhs.startswith("-") else rhs
+            self._clobber_reg(rn)
             self.cells.add("T")
-            return [f"           COMPUTE HL-T = {reg} * {rhs_expr}", *self._wrap32(reg, "HL-T")]
+            return [*setup, f"           COMPUTE HL-T = {reg} * {rhs_expr}", *self._wrap32(reg, "HL-T")]
         if rn % 2 or rn + 1 in self.entry_regs:
             raise self.refuse(s, f"{op} on {ops[0]}: not an even register with a free odd partner")
         even = self.work_reg(s, ops[0])
         odd = self.work_reg(s, str(rn + 1))
         if op in ("M", "MR"):
-            if rn + 1 in self.addr_regs:
+            if rn + 1 in self.addr_regs or rn + 1 in self.vcon_regs:
                 raise self.refuse(s, f"arithmetic {op} on address register {rn + 1}")
             if op == "MR":
                 rn2 = self._reg(s, ops[1])
-                if rn2 in self.addr_regs:
+                if rn2 in self.addr_regs or rn2 in self.vcon_regs:
                     raise self.refuse(s, f"arithmetic MR on address register {rn2}")
-                rhs = self.work_reg(s, ops[1])
+                setup, rhs = [], self.work_reg(s, ops[1])
             else:
-                rhs = self._int_rhs(s, ops[1], "F")
+                setup, rhs = self._binary_ref(s, ops[1], "F")
             rhs_expr = f"({rhs})" if rhs.startswith("-") else rhs
+            self._clobber_reg(rn)
+            self._clobber_reg(rn + 1)
             self.addr_regs.discard(rn)
             self.addr_regs.discard(rn + 1)
             self.cells.add("PT")
-            return [f"           COMPUTE HL-PT = {odd} * {rhs_expr}", *self._unpack64_signed(even, odd)]
+            return [*setup, f"           COMPUTE HL-PT = {odd} * {rhs_expr}", *self._unpack64_signed(even, odd)]
         # D / DR: 64-bit signed (even, odd) / 32-bit signed divisor -> even=remainder, odd=quotient
-        if rn in self.addr_regs or rn + 1 in self.addr_regs:
+        if rn in self.addr_regs or rn + 1 in self.addr_regs or rn in self.vcon_regs or rn + 1 in self.vcon_regs:
             raise self.refuse(s, f"arithmetic {op} on address register")
         if op == "DR":
             rn2 = self._reg(s, ops[1])
-            if rn2 in self.addr_regs:
+            if rn2 in self.addr_regs or rn2 in self.vcon_regs:
                 raise self.refuse(s, f"arithmetic DR on address register {rn2}")
-            rhs = self.work_reg(s, ops[1])
+            setup, rhs = [], self.work_reg(s, ops[1])
         else:
-            rhs = self._int_rhs(s, ops[1], "F")
+            setup, rhs = self._binary_ref(s, ops[1], "F")
+        self._clobber_reg(rn)
+        self._clobber_reg(rn + 1)
         self.addr_regs.discard(rn)
         self.addr_regs.discard(rn + 1)
         self.cells |= {"PT", "PQ", "PR", "T", "U"}
         abend = self._abend()
         return [
+            *setup,
             *self._pack64_signed(even, odd),
             f"           MOVE {rhs} TO HL-U",
             "           IF HL-U = 0",
@@ -1711,14 +2352,18 @@ class _Lowering:
         rn1 = self._reg(s, ops[0])
         r1 = self.work_reg(s, ops[0])
         if op == "XR" and self._reg(s, ops[1]) == rn1:
+            self._clobber_reg(rn1)
+            if rn1 == 1:
+                self.r1_state = "plist"
+                self.call_plist = []
             self.addr_regs.discard(rn1)
             return [f"           MOVE 0 TO {r1}"]
-        if rn1 in self.addr_regs:
+        if rn1 in self.addr_regs or rn1 in self.vcon_regs:
             raise self.refuse(s, f"bitwise {op} on address register {rn1}")
         load_u: list[str]
         if op in ("NR", "OR", "XR"):
             rn2 = self._reg(s, ops[1])
-            if rn2 in self.addr_regs:
+            if rn2 in self.addr_regs or rn2 in self.vcon_regs:
                 raise self.refuse(s, f"bitwise {op} on address register {rn2}")
             r2 = self.work_reg(s, ops[1])
             load_u = [f"           COMPUTE HL-U = FUNCTION MOD({r2}, 4294967296)"]
@@ -1731,10 +2376,14 @@ class _Lowering:
                 load_u = [f"           MOVE {val & 0xFFFFFFFF} TO HL-U"]
             elif m := re.fullmatch(r"=X'([0-9A-F]{8})'", t, re.I):
                 load_u = [f"           MOVE {int(m.group(1), 16)} TO HL-U"]
+            elif re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+(\d+))?\(([^(),]+)\)", t, re.I):
+                setup, name = self._binary_ref(s, t, "F", allow_lit=False)
+                load_u = [*setup, f"           COMPUTE HL-U = FUNCTION MOD({name}, 4294967296)"]
             else:
-                item, disp, length = self.storage(s, t)
-                if item.typ == "F" and disp == 0 and length == 4:
-                    load_u = [f"           COMPUTE HL-U = FUNCTION MOD({_cobol(item.name)}, 4294967296)"]
+                item, _, length = self.storage(s, t)
+                if item.typ == "F":
+                    setup, name = self._binary_ref(s, t, "F", allow_lit=False)
+                    load_u = [*setup, f"           COMPUTE HL-U = FUNCTION MOD({name}, 4294967296)"]
                 elif item.typ == "X" and not item.doubleword and length >= 4:
                     self.cells |= {"BUF", "N"}
                     load_u = [
@@ -1750,6 +2399,7 @@ class _Lowering:
                     ]
                 else:
                     raise self.refuse(s, f"{op} on {item.name} ({item.typ})")
+        self._clobber_reg(rn1)
         self.cells |= {"T", "U", "X", "Y", "I", "L1", "L2"}
         if op in ("N", "NR"):
             cond = "HL-L1 = 1 AND HL-L2 = 1"
@@ -3112,7 +3762,7 @@ class _Lowering:
             rel = {frozenset({0}): "=", frozenset({1}): "NOT ="}.get(frozenset(taken & {0, 1}))
             if rel is None:
                 raise self.refuse(s, f"BC {mask} after OC")
-            return f"{_cobol(item.name)} {rel} 0"
+            return f"{self._item_cobol(item)} {rel} 0"
         if setter.op in ("LTR", "SRA", "A", "AR", "AH", "S", "SR", "SH"):
             if setter.op not in ("LTR", "SRA") and taken in (frozenset({3}), frozenset({0, 1, 2})):
                 raise self.refuse(s, f"BC {mask} after {setter.op}: overflow CC 3 not modelled")
@@ -3129,11 +3779,9 @@ class _Lowering:
             if setter.op == "CR":
                 rhs = self.work_reg(setter, ops[1])
             else:
-                item, disp, length = self.storage(setter, ops[1])
                 want = "H" if setter.op == "CH" else "F"
-                if item.typ != want or disp or length != item.length:
-                    raise self.refuse(setter, f"{setter.op} on {item.name}")
-                rhs = _cobol(item.name)
+                setup, name = self._binary_ref(setter, ops[1], want)
+                rhs = "HL-T" if setup else name
             rel = {
                 frozenset({0}): "=", frozenset({1}): "<", frozenset({2}): ">",
                 frozenset({0, 1}): "<=", frozenset({0, 2}): ">=", frozenset({1, 2}): "NOT =",
@@ -3176,7 +3824,7 @@ class _Lowering:
             if typ in ("H", "F"):
                 if item.typ != typ or disp or length != item.length:
                     raise self.refuse(s, f"CLC {s.operands}")
-                return _cobol(item.name), str(int(val))
+                return self._item_cobol(item), str(int(val))
             if item.typ in _NON_BYTE or item.doubleword:
                 raise self.refuse(s, f"CLC {s.operands}")
             if typ == "C":
@@ -3223,8 +3871,8 @@ class _Lowering:
             return arg
         name = arg.upper()
         if name in _EIB or name in self.items:
-            self.storage(s, arg)  # addressed?
-            return _cobol(name)
+            item, _, _ = self.storage(s, arg)  # addressed?
+            return self._item_cobol(item)
         raise self.refuse(s, f"EXEC CICS operand {arg}")
 
     # ---- data division ------------------------------------------------------------------------------------------
@@ -3254,72 +3902,136 @@ class _Lowering:
             for it in self.sections.get(sec, []):
                 out += self._item(it, 1)
         for sec in self.sections:
-            if sec not in ("DFHEISTG", "*CSECT") and sec != self.commarea and sec not in self.param_dsects:
+            if (
+                sec not in ("DFHEISTG", "*CSECT")
+                and sec != self.commarea
+                and sec not in self.param_dsects
+                and sec not in self.used_dsects
+            ):
                 raise Refused(f"DSECT {sec}, which no USING addresses")
         if self.commarea:
             out += ["       LINKAGE SECTION.", "       01  DFHCOMMAREA."]
             for it in self.sections[self.commarea]:
                 out += self._item(it, 5)
+            for alt in self.commarea_redef_dsects:
+                out.append(f"       01  {_cobol(alt)} REDEFINES DFHCOMMAREA.")
+                for it in self.sections[alt]:
+                    out += self._item(it, 5)
         elif self.batch and self.params:
             out.append("       LINKAGE SECTION.")
-            for _, dsect in sorted(self.params):
-                out.append(f"       01  {_cobol(dsect)}.")
+            for slot, dsect in sorted(self.params):
+                prim_cob = _cobol(dsect)
+                out.append(f"       01  {prim_cob}.")
                 for it in self.sections[dsect]:
                     out += self._item(it, 5)
+                for alt in self.slot_redef_dsects.get(slot, []):
+                    out.append(f"       01  {_cobol(alt)} REDEFINES {prim_cob}.")
+                    for it in self.sections[alt]:
+                        out += self._item(it, 5)
         return out
 
     def _item(self, it: Item, level: int) -> list[str]:
-        name = _cobol(it.name) if it.name else "FILLER"
+        name = it.cobol_name if it.cobol_name is not None else (_cobol(it.name) if it.name else "FILLER")
         lvl = f"{level:02d}"
         ind = "       " if level == 1 else "           " + "   " * ((level - 5) // 5)
+        redef = f" REDEFINES {it.redefines}" if it.redefines else ""
+        sub_lvl = level + 5 if level > 1 else 5
+        sub = f"{sub_lvl:02d}"
+        sub_ind = "           " + "   " * ((sub_lvl - 5) // 5)
+
+        def header(decl_tail: str = ".") -> list[str]:
+            line = f"{ind}{lvl}  {name}{redef}{decl_tail}"
+            if len(line) <= 72:
+                return [line]
+            return [f"{ind}{lvl}  {name}", f"{ind}        {redef.lstrip()}{decl_tail}"]
+
+        def with_overlays(lines: list[str]) -> list[str]:
+            for ov in it.overlays:
+                lines += self._item(ov, level)
+            return lines
+
         if it.typ == "G":
             if not it.name and level == 1:
                 raise Refused("an unnamed 0CL group")
-            out = [f"{ind}{lvl}  {name}."]
+            out = header(".")
             for c in it.children:
-                out += self._item(c, level + 5 if level > 1 else 5)
+                out += self._item(c, sub_lvl)
             out += self._decimal_redefs(it, name, level, ind, lvl)
-            return out
-        if not it.name and level == 1 and it.value is None:
+            return with_overlays(out)
+        if not it.name and level == 1 and it.value is None and not it.values:
             return []  # unnamed top-level storage: nothing names it
+        if it.occurs > 1 and it.typ in ("H", "F"):
+            pic = _PIC[it.typ]
+            if it.values is not None:
+                vals_name = f"{name}-VALS"
+                tbl_name = f"{name}-TBL"
+                out = [f"{ind}{lvl}  {vals_name}."]
+                out += [f"{sub_ind}{sub}  FILLER PIC {pic} VALUE {v}." for v in it.values]
+                out += [
+                    f"{ind}{lvl}  {tbl_name} REDEFINES {vals_name}.",
+                    f"{sub_ind}{sub}  {name} OCCURS {it.occurs} TIMES",
+                    f"{sub_ind}        PIC {pic}.",
+                ]
+                return with_overlays(out)
+            value = f" VALUE {it.value}" if it.value is not None else ""
+            if level == 1:
+                out = [
+                    f"{ind}{lvl}  {name}-TBL{redef}.",
+                    f"{sub_ind}{sub}  {name} OCCURS {it.occurs} TIMES",
+                    f"{sub_ind}        PIC {pic}{value}.",
+                ]
+                return with_overlays(out)
+            out = [
+                f"{ind}{lvl}  {name}{redef} OCCURS {it.occurs} TIMES",
+                f"{ind}        PIC {pic}{value}.",
+            ]
+            return with_overlays(out)
         if it.typ in ("H", "F", "D"):
             pic = _PIC[it.typ]
             value = f" VALUE {it.value}" if it.value is not None else ""
-            out = [f"{ind}{lvl}  {name} PIC {pic}{value}."]
+            line = f"{ind}{lvl}  {name}{redef} PIC {pic}{value}."
+            out = [line] if len(line) <= 72 else [f"{ind}{lvl}  {name}{redef}", f"{ind}        PIC {pic}{value}."]
             if it.typ == "D":
                 out += self._decimal_redefs(it, name, level, ind, lvl)
-            return out
+            return with_overlays(out)
         if it.typ in ("P", "Z"):
             pic = f"S9({2 * it.length - 1}) COMP-3" if it.typ == "P" else f"S9({it.length})"
             value = f" VALUE {it.value}" if it.value is not None else ""
-            out = [f"{ind}{lvl}  {name} PIC {pic}{value}."]
+            line = f"{ind}{lvl}  {name}{redef} PIC {pic}{value}."
+            out = [line] if len(line) <= 72 else [f"{ind}{lvl}  {name}{redef}", f"{ind}        PIC {pic}{value}."]
             if it.typ == "P":
                 out += self._decimal_redefs(it, name, level, ind, lvl)
-            return out
+            return with_overlays(out)
         if it.doubleword:
             v = int(it.value, 16) if it.value is not None else None
             if v is not None and v >= 10**18:
                 raise Refused(f"{it.name} past PIC 9(18)")
-            return [f"{ind}{lvl}  {name} PIC 9(18) COMP-5" + (f" VALUE {v}." if v is not None else ".")]
+            return with_overlays(
+                [f"{ind}{lvl}  {name}{redef} PIC 9(18) COMP-5" + (f" VALUE {v}." if v is not None else ".")]
+            )
         if it.value is None:
-            return [f"{ind}{lvl}  {name} PIC X({it.length})."]
+            line = f"{ind}{lvl}  {name}{redef} PIC X({it.length})."
+            out = [line] if len(line) <= 72 else [f"{ind}{lvl}  {name}{redef}", f"{ind}        PIC X({it.length})."]
+            return with_overlays(out)
         if it.typ == "X" and len(it.value) <= 40:
-            return [f"{ind}{lvl}  {name} PIC X({it.length})", f"{ind}        VALUE X'{it.value}'."]
+            return with_overlays(
+                [f"{ind}{lvl}  {name}{redef} PIC X({it.length})", f"{ind}        VALUE X'{it.value}'."]
+            )
         if it.typ == "X":  # a table: one FILLER per 16 bytes, as a long C value is split
-            out = [f"{ind}{lvl}  {name}."]
-            sub = f"{level + 5 if level > 1 else 5:02d}"
+            out = header(".")
             for i in range(0, len(it.value), 32):
                 part = it.value[i : i + 32]
                 out += [f"{ind}    {sub}  FILLER PIC X({len(part) // 2})", f"{ind}        VALUE X'{part}'."]
-            return out
+            return with_overlays(out)
         chunks = [it.value[i : i + 40] for i in range(0, len(it.value), 40)]
         if len(chunks) == 1:
-            return [f"{ind}{lvl}  {name} PIC X({it.length})", f"{ind}        VALUE {_quote(it.value)}."]
-        out = [f"{ind}{lvl}  {name}."]
-        sub = f"{level + 5 if level > 1 else 5:02d}"
+            return with_overlays(
+                [f"{ind}{lvl}  {name}{redef} PIC X({it.length})", f"{ind}        VALUE {_quote(it.value)}."]
+            )
+        out = header(".")
         for chunk in chunks:
             out += [f"{ind}    {sub}  FILLER PIC X({len(chunk)})", f"{ind}        VALUE {_quote(chunk)}."]
-        return out
+        return with_overlays(out)
 
     def _decimal_redefs(self, it: Item, name: str, level: int, ind: str, lvl: str) -> list[str]:
         """Emit REDEFINES aliases for a packed group (0PLn/0CLn) or DP quotient/remainder split."""

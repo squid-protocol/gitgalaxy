@@ -198,7 +198,7 @@ def test_duplicated_c_and_x_storage_is_one_field_of_n_elements():
     assert "PIC X(6)" in out and "VALUE 'AB AB '." in out
 
 
-@pytest.mark.parametrize("data", ["W_H2     DS    2H", "W_F2     DS    2F", "W_D8     DS    2D"])
+@pytest.mark.parametrize("data", ["W_D8     DS    2D", "W_P2     DS    2PL4", "W_Z2     DS    2ZL4"])
 def test_duplicated_binary_storage_is_refused(data):
     with pytest.raises(hlasm.Refused, match="DS 2"):
         lower("         EXEC CICS RETURN", data=(data,))

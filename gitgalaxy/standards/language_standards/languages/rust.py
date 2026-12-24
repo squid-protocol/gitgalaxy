@@ -255,9 +255,16 @@ _FIELD_OR_INDEX = r"(?:\.(?:" + _NAME + r"|[0-9]{1,3})|\[[^\]\n]{0,80}\])"
 _TARGET = r"\**" + _NAME + _FIELD_OR_INDEX + r"*"
 _GROUP = r"\((?:[^()\n]|\([^()\n]{0,80}\)){0,120}\)"
 _CALL_TARGET = (
-    r"\**(?:" + _NAME + _FIELD_OR_INDEX + r"*(?:::<[^()\n]{0,80}>)?)?"
+    r"\**(?:"
+    + _NAME
+    + _FIELD_OR_INDEX
+    + r"*(?:::<[^()\n]{0,80}>)?)?"
     + _GROUP
-    + r"(?:" + _FIELD_OR_INDEX + r"|(?:::<[^()\n]{0,80}>)?" + _GROUP + r")*"
+    + r"(?:"
+    + _FIELD_OR_INDEX
+    + r"|(?:::<[^()\n]{0,80}>)?"
+    + _GROUP
+    + r")*"
 )
 
 DEFINITION: dict[str, Any] = {
@@ -500,9 +507,7 @@ DEFINITION: dict[str, Any] = {
             # `x += 1`, a container mutator, or a mutable borrow being taken.
             # #11125: a target may be a tuple field or hold a call (`*x.get_mut(i) = v`, `b.0 += 1`), and a match arm
             # (`=> last = e,`) starts a statement whose trailing comma ends the arm, not a list.
-            r"(?:^|[;{}])[ \t]*"
-            + _TARGET
-            + r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
+            r"(?:^|[;{}])[ \t]*" + _TARGET + r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
             r"|=>[ \t]*" + _TARGET + r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])"
             r"|(?:^|[;{}])[ \t]*" + _CALL_TARGET + r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
             r"|\.(?:push|push_str|push_back|push_front|pop|pop_back|pop_front|insert|remove|clear|extend|truncate|retain|drain|append|swap|sort|sort_by|sort_unstable|reverse|resize|fill)(?:::<[^()\n]{0,80}>)?\s*\("

@@ -25,9 +25,19 @@ _LVALUE = (
 _GROUP = r"\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,80}\)){0,80}\)){0,120}\)"
 _FIELD_OR_INDEX = r"(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"]*|\[[^\]\n]{0,80}\])"
 _CALL_TARGET = (
-    r"\**(?:[" + ID_START + r"][" + ID_CONTINUE + r"]*" + _FIELD_OR_INDEX + r"*\.?)?"
+    r"\**(?:["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r"]*"
+    + _FIELD_OR_INDEX
+    + r"*\.?)?"
     + _GROUP
-    + r"(?:" + _FIELD_OR_INDEX + r"|\.?" + _GROUP + r")*"
+    + r"(?:"
+    + _FIELD_OR_INDEX
+    + r"|\.?"
+    + _GROUP
+    + r")*"
 )
 
 DEFINITION: dict[str, Any] = {

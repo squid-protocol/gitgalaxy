@@ -549,11 +549,16 @@ _ORDERS_ZERO = re.compile(r" ([<>]=?) 0\b")
 
 
 def _rewrite_zero_tests(
-    java: str, call: str, plain: Callable[[list[str]], str | None], zero_test: re.Pattern[str] = _EQUALS_ZERO
+    java: str,
+    call: str,
+    plain: Callable[[list[str]], str | None],
+    zero_test: re.Pattern[str] = _EQUALS_ZERO,
+    texts: bool = False,
 ) -> tuple[str, int]:
     """Replace each ``call(a, b, CS) == 0`` (or ``!= 0``) with ``plain([a, b, CS])``, negated for ``!=``, wherever
     ``plain`` returns a text. With ``zero_test=_ORDERS_ZERO`` the tests taken are the orderings instead, and each keeps
-    its operator and ``0``. Comment lines and other argument counts (a collating sequence) are kept."""
+    its operator and ``0``. Comment lines and other argument counts (a collating sequence) are kept. ``texts`` also
+    takes the two-argument ``call(a, b)``: ``compareText`` of two texts, which has no charset."""
     count = 0
     out: list[str] = []
     for line in java.splitlines():
@@ -566,7 +571,7 @@ def _rewrite_zero_tests(
                 break
             args = _split_top_level_args(line[start : end - 1])
             test = zero_test.match(line, end)
-            if args is None or len(args) != 3 or args[2] != "CS" or test is None:
+            if args is None or test is None or not ((len(args) == 3 and args[2] == "CS") or (texts and len(args) == 2)):
                 continue
             repl = plain(args)
             if repl is None:
@@ -766,11 +771,13 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
     character, so with both sides at one width nothing is padded: (in)equality is ``equals`` and an ordering is
     ``compareUnsigned`` of the bytes. Unequal or unknown widths and a collating sequence are kept.
 
-    (In)equality also takes a side that is a function's result: ``UPPER-CASE`` / ``LOWER-CASE`` keep their argument's
-    length (``Cobol.text`` of a ``PIC X`` item or a lifted item), and two ``TRIM`` results (a case change around them or
+    (In)equality also takes a side that is a function's result (the translator then calls ``compareText(a, b)``): ``UPPER-CASE`` / ``LOWER-CASE`` keep their argument's
+    length (of a lifted item, or ``Cobol.text`` of a ``PIC X`` item, a group or its ``pack_x()``), and two ``TRIM`` results (a case change around them or
     not) end in no space, so padding the shorter one never makes them equal. A trimmed result against a fixed width is
     kept."""
     texts = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, java.splitlines()) if m}
+
+    sized = {name: width for name, (width, _) in _byte_info(java).items()}
 
     def item(name: str, other: str) -> str | None:
         if (width := lifted.get(name)) is None:
@@ -792,7 +799,7 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
             return "trimmed"
         if (inner := _whole_call(expr, ("Cobol.text(",))) is not None:
             args = _split_top_level_args(inner)
-            return _operand_width(args[0], texts) if args and args[1:] == ["CS"] else None
+            return _operand_width(args[0], sized) if args and args[1:] == ["CS"] else None
         return lifted.get(expr)
 
     def item_equality(args: list[str]) -> str | None:
@@ -827,7 +834,7 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
         ("Cobol.compare(", field_equality, _EQUALS_ZERO),
         ("Cobol.compare(", field_ordering, _ORDERS_ZERO),
     ):
-        java, n = _rewrite_zero_tests(java, call, plain, zero_test)
+        java, n = _rewrite_zero_tests(java, call, plain, zero_test, texts=plain is item_equality)
         count += n
     return java, count
 

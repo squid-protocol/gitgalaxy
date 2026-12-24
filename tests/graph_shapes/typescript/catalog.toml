@@ -2645,7 +2645,7 @@ expect = ["app.ts:<module> -> app.ts:Builder", "app.ts:<module> -> app.ts:make",
 id = "CALL-TS-185"
 kind = "call"
 title = "a call on an imported object literal draws the member and its nested function"
-shape = "attr:recv.name"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.ts:main -> b.ts:add", "app.ts:main -> b.ts:make"]
 [case.files]
@@ -2657,7 +2657,7 @@ expect = ["app.ts:main -> b.ts:add", "app.ts:main -> b.ts:make"]
 id = "CALL-TS-186"
 kind = "call"
 title = "a call on a renamed default import of an object literal draws the member"
-shape = "attr:recv.name"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.ts:main -> b.ts:make"]
 [case.files]
@@ -2669,7 +2669,7 @@ expect = ["app.ts:main -> b.ts:make"]
 id = "CALL-TS-187"
 kind = "call"
 title = "an imported object that lacks the member draws no edge to another object's"
-shape = "attr:recv.name"
+shape = "call:attribute"
 status = "supported"
 expect = []
 [case.files]
@@ -2681,7 +2681,7 @@ expect = []
 id = "CALL-TS-188"
 kind = "call"
 title = "a parameter of an imported object's name hides the import"
-shape = "attr:recv.name"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.ts:main -> app.ts:start"]
 [case.files]

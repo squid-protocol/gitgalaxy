@@ -2517,7 +2517,7 @@ expect = ["app.js:<module> -> app.js:Builder", "app.js:<module> -> app.js:make",
 id = "CALL-JS-141"
 kind = "call"
 title = "a call on an imported object literal draws the member and its nested function"
-shape = "attr:recv.name"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.js:main -> b.js:add", "app.js:main -> b.js:make"]
 [case.files]
@@ -2529,7 +2529,7 @@ expect = ["app.js:main -> b.js:add", "app.js:main -> b.js:make"]
 id = "CALL-JS-142"
 kind = "call"
 title = "a call on a renamed default import of an object literal draws the member"
-shape = "attr:recv.name"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.js:main -> b.js:make"]
 [case.files]
@@ -2541,7 +2541,7 @@ expect = ["app.js:main -> b.js:make"]
 id = "CALL-JS-143"
 kind = "call"
 title = "an imported object that lacks the member draws no edge to another object's"
-shape = "attr:recv.name"
+shape = "call:attribute"
 status = "supported"
 expect = []
 [case.files]
@@ -2553,7 +2553,7 @@ expect = []
 id = "CALL-JS-144"
 kind = "call"
 title = "a parameter of an imported object's name hides the import"
-shape = "attr:recv.name"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.js:main -> app.js:start"]
 [case.files]

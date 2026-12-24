@@ -22,6 +22,8 @@ It is free for noncommercial use, and a company needs a commercial license.
 </table>
 
 <a href="#quickstart"><strong>Quickstart</strong></a> ·
+<a href="#where-it-fits"><strong>Where it fits</strong></a> ·
+<a href="#go-further"><strong>Commands</strong></a> ·
 <a href="#what-it-has-found"><strong>Findings</strong></a> ·
 <a href="#how-we-validated-it"><strong>Validation</strong></a> ·
 <a href="https://squid-protocol.github.io/gitgalaxy/"><strong>Docs</strong></a> ·
@@ -53,6 +55,79 @@ codebase"*. The brief carries its own interpretation prompt, so the model does n
 mean. Other modes are `--sarif-only`, `--sbom-only`, `--db-only`, `--gpu-only` and `--audit-only`. See
 [Installation](#installation) for the optional extras and CI templates.
 
+<a id="how-it-does-it"></a>
+<a id="how-it-works"></a>
+
+## How it works
+
+**1. It reads every function.** GitGalaxy finds each function, counts its language keywords by family (I/O, branching,
+concurrency, memory and so on), and turns those counts into a fingerprint that can be compared across languages and
+repositories.
+
+<p><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/main/docs/media/function-c.gif" width="760" alt="GitGalaxy reading zlib's gzeof(): language detection, each keyword family highlighted and counted, a size and comment pass, then the function's fingerprint"></p>
+<sub><strong>What the engine reads in one function</strong>, rendered from real engine output.
+<a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/how-it-works.md">The same film in Python, Java and COBOL</a> ·
+<a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/02-07-the-prism.md">how functions are found</a> ·
+<a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/02-08-the-detector.md">how keywords are counted</a></sub>
+
+<a id="call-graph"></a>
+
+**2. It links the functions into a call graph.** The scan works out which function each call refers to and which files
+import which. That graph is what answers "who calls this?" and "what breaks if I change it?".
+
+<p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/main/docs/media/callgraph-c.gif"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/main/docs/media/callgraph-c.gif" width="100%" alt="From one function to the whole call graph of zlib: gzread's calls, a second hop, its file, then 25 files and 187 functions joined by 291 calls and 33 imports"></a></p>
+<sub><strong>From one function to the whole program</strong>: zlib's 25 top-level source files, 187 functions, 291 calls and 33 imports,
+drawn from the scan's own output.
+<a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/function_call_graph.md">How calls are resolved</a> ·
+<a href="#call-graph-validation">how accurate it is</a></sub>
+
+Against compilers and language servers, in the 11 languages measured so far, the links it draws are 98.3% to 100% right,
+and it finds 55% to 98% of the calls the reference finds (baselines read 2026-12-24). A link you see is almost always real. A
+missing link proves nothing.
+
+<a id="where-it-came-from"></a>
+
+The idea comes from biology. GitGalaxy's creator, Joe Esquibel, used BLAST every day as a scientist. BLAST breaks a
+DNA or protein sequence into short words, finds where those words match across millions of other sequences, and
+extends the matches. You can find a gene's relatives without knowing what the gene does. GitGalaxy breaks every
+function into the same structural words, so code can be compared without reading its names and without a compiler.
+
+<details>
+<summary><strong>Where the BLAST comparison holds, and where it stops</strong></summary>
+
+It holds for the search strategy. Break the input into small comparable units, index them, and find relatives by
+shared units instead of by name ([the search strategy, in full](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/03-01-claim-1-search-strategies.md)).
+
+It stops at the statistics. BLAST aligns ordered sequences and gives each match a significance score. A GitGalaxy
+fingerprint is a set of counts with no order, so there is no alignment step and no equivalent of BLAST's E-value.
+Matching instead has to beat shuffled decoys, and the hit rates are measured, not derived
+([finding a copy without its name](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/how-it-works.md#finding-a-copy-without-its-name)).
+
+</details>
+
+<a id="where-it-fits"></a>
+
+## Where it fits, and where it doesn't
+
+A simple test: **can you follow a feature by reading explicit calls?** If so, expect a useful map. If you need the
+framework manual or the deployment config to follow it, expect gaps.
+
+| Fit | Kind of program | Why |
+|---|---|---|
+| **Strong** | COBOL and CICS estates | On top of keywords, the scan records CICS commands, screens, datasets, record layouts, SQL and JCL job flow in their own tables |
+| **Good** | Command-line tools, libraries, ordinary procedural or object-oriented code | Direct calls and imports, which is what the graph is built from |
+| **Good** | Code that does its work through named calls: network services, file I/O, locking | The keyword families are built to see these |
+| **Fair** | Business applications | The structure is visible. The business rules are not |
+| **Fair to poor** | Framework-heavy apps (Spring, Django, Rails) | Functions are read, but the framework calls them, so a route handler can look as if nothing calls it |
+| **Poor** | Heavy macros, templates or runtime metaprogramming | Much of the real code is never written out |
+| **Poor** | Event-driven systems and microservices | Links run through topic names, URLs and config, and the graph does not follow them |
+| **Poor** | GPU code, notebooks, SQL pipelines, low-code | CUDA (`.cu`) and notebook (`.ipynb`) files are not read at all, and dbt-style `ref()` links are not followed |
+
+**These ratings are our judgment**, from the rules, the benchmarks below and small test programs. They are not a
+measured score per program type. [What GitGalaxy reads well, and what it does not yet](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/what_it_reads_well.md) shows the
+test programs, what the scan reported for each, and the open issue where a gap has one. Missed calls also vary by
+language ([call recall](#call-graph-validation)).
+
 <a id="what-a-scan-gives-you"></a>
 <a id="what-it-does"></a>
 <a id="the-scanner"></a>
@@ -71,7 +146,7 @@ its real wall clock.
 | You ask | GitGalaxy gives you |
 |---|---|
 | *What is this repository made of?* | Language composition and the overall state of the repository, on the first page of the [architecture brief](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/gitgalaxy_architecture_brief.md). |
-| *What is load-bearing? What breaks if I change this?* | An import graph and a function call graph, with PageRank, articulation points, choke points and cycles. `gitgalaxy neighbourhood` lists a function's callers and callees two calls out, other files first; it is a place to start looking, not a complete list ([what it catches and misses](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-30-call-neighbourhood.md)). [Call graph](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/function_call_graph.md) · [graph accuracy](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/graph_accuracy.md) |
+| *What is load-bearing? What breaks if I change this?* | An import graph and a function call graph, with PageRank, articulation points, choke points and cycles. [Call graph](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/function_call_graph.md) · [graph accuracy](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/graph_accuracy.md) · [ask about one function](#go-further) |
 | *Where should I read first?* | The heaviest functions and files, ranked, with the ranking formula printed in the report. |
 | *Where are secrets, unsafe calls, dynamic execution, I/O, concurrency?* | The Structural Surface Profile, 13 per-file vectors that show where each pattern concentrates. [Vectors](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/vectors.md) |
 | *What dependencies are actually on disk?* | A CycloneDX SBOM from the scan itself, plus supply-chain audits. [SBOM](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/04-02-sbom-generator.md) |
@@ -145,40 +220,48 @@ How well each language is *measured* is a separate question, answered in
 
 </details>
 
-<a id="how-it-does-it"></a>
-<a id="how-it-works"></a>
+<a id="go-further"></a>
 
-## How it works
+## Go further with a finished scan
 
-GitGalaxy reads every function, in every language, with the same sensors. It finds the function, counts its language
-keywords by family (I/O, branching, concurrency, memory and so on), and turns those counts into a fingerprint that
-can be compared across languages and repositories.
+A scan leaves a database behind. The `gitgalaxy` commands ask it, or your Git history, one question at a time. Each
+prints a list or a count you can check, with no score. None of them changes your code or the scan.
 
-<p><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/main/docs/media/function-c.gif" width="760" alt="GitGalaxy reading zlib's gzeof(): language detection, each keyword family highlighted and counted, a size and comment pass, then the function's fingerprint"></p>
-<sub><strong>What the engine reads in one function</strong>, rendered from real engine output.
-<a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/how-it-works.md">The same film in Python, Java and COBOL</a> ·
-<a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/02-07-the-prism.md">how functions are found</a> ·
-<a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/02-08-the-detector.md">how keywords are counted</a></sub>
+| Command | What it answers | Reads |
+|---|---|---|
+| [`gitgalaxy neighbourhood`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-30-call-neighbourhood.md) † | I am changing this function. Who calls it, and what does it call, two calls out? | a scan |
+| [`gitgalaxy reach`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-24-reach-sensor.md) | How much code is on the receiving end of this file? | a scan |
+| [`gitgalaxy change`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-26-change-report.md) | Which parts of this commit are one rename repeated, and which touched functions do others depend on? | Git history, and a scan for the callers |
+| [`gitgalaxy activity`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-27-activity-sensor.md) | Which files are busy, which are settled, and who looks after them? | Git history |
+| [`gitgalaxy libsurface`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-25-library-surface.md) | Which libraries does this lean on, and where? | a scan, or two to compare |
+| [`gitgalaxy blast`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/02-23-blast-atlas.md) † | Which functions elsewhere have the same structure as this one? | one or more scans |
+| [`gitgalaxy assess`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/readiness/README.md) | What stands between this COBOL or CICS estate and a Java port? | the source |
 
-<a id="where-it-came-from"></a>
+<sub>† Added after v2.13.0. Until the next release, install from the main branch.</sub>
 
-The idea comes from biology. GitGalaxy's creator, Joe Esquibel, used BLAST every day as a scientist. BLAST breaks a
-DNA or protein sequence into short words, finds where those words match across millions of other sequences, and
-extends the matches. You can find a gene's relatives without knowing what the gene does. GitGalaxy breaks every
-function into the same structural words, so code can be compared without reading its names and without a compiler.
+**An example.** What is near `inflate_table` in zlib?
 
-<details>
-<summary><strong>Where the BLAST comparison holds, and where it stops</strong></summary>
+```bash
+galaxyscope path/to/zlib --db-only
+gitgalaxy neighbourhood zlib_galaxy_master.db inflate_table
+```
 
-It holds for the search strategy. Break the input into small comparable units, index them, and find relatives by
-shared units instead of by name ([the search strategy, in full](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/03-01-claim-1-search-strategies.md)).
+```text
+In other files:
+  Callers: 4
+    1  infback.c:191  inflateBack  [import]
+    1  inflate.c:482  inflate  [import]
+    2  gzread.c:187  gz_decomp  [unique, through inflate]
+    2  uncompr.c:29  uncompress2_z  [unique, through inflate]
+```
 
-It stops at the statistics. BLAST aligns ordered sequences and gives each match a significance score. A GitGalaxy
-fingerprint is a set of counts with no order, so there is no alignment step and no equivalent of BLAST's E-value.
-Matching instead has to beat shuffled decoys, and the hit rates are measured, not derived
-([finding a copy without its name](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/how-it-works.md#finding-a-copy-without-its-name)).
+The first column is the number of calls away. Use the list as a place to start: on eight repositories it held 7% to 27%
+of the related changes a later fix made in other files, which beat picking functions from the same directory and
+[still missed most of them](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-30-call-neighbourhood.md#how-much-of-a-fix-it-catches).
 
-</details>
+**In development: `gitgalaxy evolution`**, a one-page history of a repository: how it grew, where the work went and which
+functions keep needing repair. It is not in the package yet
+([#8715](https://github.com/squid-protocol/gitgalaxy/issues/8715)).
 
 <a id="what-it-has-found"></a>
 
@@ -197,11 +280,8 @@ is the study's own stated limit.
 | [Does code structure predict defects?](https://github.com/squid-protocol/temporal-crucible) | No. A pre-registered test over about 3,550 Git snapshots of curl and nDPI found that per-file structure does not predict defects beyond file size. Two history measures did: recidivism and change entropy. | Two C repositories. |
 | [Where does it go blind?](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/known_blind_spots.md) | curl's count of memory allocations fell from 1,197 to 171 between releases 8.17 and 8.18. curl had wrapped its allocator, and the scan follows no data flow. | This is the limit: a keyword count cannot see through a wrapper. |
 
-<p><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/main/docs/media/copyfinding.gif" width="760" alt="OpenSSL functions ranked against all BoringSSL functions by structure only, as three layers of the fingerprint are added"></p>
-<sub><strong>Finding a copy without its name.</strong> OpenSSL functions ranked against BoringSSL as each layer of the
-fingerprint is added.
-<a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/museum-of-code/index.md">Every study in the Museum of Code</a> ·
-<a href="https://github.com/squid-protocol/gitgalaxy/blob/main/docs/how-it-works.md">every film, explained</a></sub>
+More: [every study in the Museum of Code](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/museum-of-code/index.md) ·
+[every film, explained](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/how-it-works.md)
 
 <a id="how-we-validated-it"></a>
 <a id="accuracy-measured"></a>
@@ -299,6 +379,18 @@ setup, not the tools in general.
 - **Where no comparison tool exists**, a hand-reviewed record stands in
   ([`manual_verification.json`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/self_scan/manual_verification.json)).
 
+**Every language against Tree-sitter.** The top bar is GitGalaxy and the bottom bar is Tree-sitter, for functions, classes
+and arguments. A `T` marks a cell where Tree-sitter scored higher and a `G` one where GitGalaxy did. The map is redrawn
+from newer runs and scores both tools against a reconciled answer, so a few figures differ from the raw agreement above.
+
+<p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/tree_sitter_accuracy_chart.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/tree_sitter_accuracy_chart.svg" width="100%" alt="Function recall and precision, class recall and precision, and argument match for every language, GitGalaxy beside Tree-sitter"></a></p>
+
+**Every language against Tree-sitter and Ctags together.** No tool is treated as the truth. Precision here is the share of
+one tool's finds that another tool also found, so a language only GitGalaxy reads can show 0: nothing was there to
+confirm it. A `*` marks a disagreement nobody has ruled on yet.
+
+<p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/tri_comparison_chart.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/tri_comparison_chart.svg" width="100%" alt="Functions, classes and arguments found in each language by GitGalaxy, Tree-sitter and Universal Ctags, with precision"></a></p>
+
 More: [where it beats a parser](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/why_gitgalaxy_beats_ast_here.md) ·
 [where it goes blind](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/known_blind_spots.md).
 
@@ -312,13 +404,11 @@ More: [where it beats a parser](https://github.com/squid-protocol/gitgalaxy/blob
 The "what breaks if I change this" answers come from the import graph. The function rankings come from the call
 graph.
 
-<p><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/main/docs/media/callgraph-c.gif" width="760" alt="From one function to the whole call graph: functions inside their files, joined by call and import lines"></p>
-
 - **Call links are measured in 11 languages** against a reference analyzer for each, on pinned real repositories
-  (baselines of 2026-12-06). The references include libclang for C and C++, the TypeScript type checker, scip-java,
+  (baselines read 2026-12-24). The references include libclang for C and C++, the TypeScript type checker, scip-java,
   rust-analyzer and the Go VTA call graph.
 - **Precision.** Of the links GitGalaxy draws with confidence, 98.3% (Rust) to 100.0% (C, TypeScript) are right.
-- **Recall.** GitGalaxy links from 54.5% (Kotlin) and 54.8% (Python) to 90.3% (JavaScript) and 97.9% (PHP) of the
+- **Recall.** GitGalaxy links from 55.0% (Python) and 55.3% (Kotlin) to 90.3% (JavaScript) and 97.9% (PHP) of the
   calls the reference finds. The graph is therefore incomplete. A function's fan-in is undercounted, and a ranking
   such as PageRank can shift where calls are missed.
 - **Missed calls are not random.** In C++, operator and conversion calls are missed entirely and constructor calls
@@ -328,32 +418,38 @@ graph.
   [language sheets](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_sheets/README.md) name
   every language not yet measured.
 
-| Language | Precision | Recall | | Language | Precision | Recall |
-|---|---|---|---|---|---|---|
-| C | 100.0% | 57.9% | | Kotlin | 98.4% | 54.5% |
-| C++ | 99.3% | 60.9% | | PHP | 99.9% | 97.9% |
-| C# | 99.7% | 79.0% | | Python | 99.9% | 54.8% |
-| Go | 99.6% | 77.8% | | Rust | 98.3% | 81.5% |
-| Java | 99.8% | 82.5% | | TypeScript | 100.0% | 83.0% |
-| JavaScript | 99.4% | 90.3% | | | | |
+**Every language, four measurements.** "Call resolution" is the column that says whether a call reached the right
+definition. "Callee names" only asks whether the call was seen. Python's 86.5% in that column also counts decorators and
+functions passed as values, and leaves out 196 reference artifacts. Counting plain calls only, as the range above does,
+it is 55.0%.
+
+<p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/graph_coverage_chart.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/graph_coverage_chart.svg" width="100%" alt="Precision and recall of imports, callee names, call resolution and hub agreement for every measured language, with the unmeasured languages listed"></a></p>
+
+**Which ways of writing a call are covered.** Each bar is all the calls, or imports, mined from real code in one language.
+Blue is a form with a passing test case, red a known gap, and outlined grey a form nobody has tested. It shows test
+coverage and is not an accuracy score.
+[The table behind it](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/graph_shapes/coverage.md) ·
+[what gets fixed next](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/graph_shapes/priority.md)
+
+<p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/graph_shapes/coverage.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/graph_shapes/coverage.svg" width="100%" alt="Share of each language's real calls and imports written in a form that is supported, partly supported, a known gap or untested"></a></p>
 
 </details>
 
 <a id="keyword-validation"></a>
 
 <details>
-<summary><strong>Keyword validation: 2,936 rules, and how many are tested</strong></summary>
+<summary><strong>Keyword validation: 2,942 rules, and how many are tested</strong></summary>
 
 Every per-function signal (I/O, regex, time, decorators, bitwise and so on) is a keyword family with a written
 contract ([`signal_contracts.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/standards/signal_contracts.py):
-72 families across 73 code languages). There are 2,936 language-by-family rules. They are tested on three rungs.
+72 families across 73 code languages). There are 2,942 language-by-family rules. They are tested on three rungs.
 
-| Rung | Rules (chart of 2026-12-06) | What the test does |
+| Rung | Rules (chart of 2026-12-24) | What the test does |
 |---|---|---|
-| **Parser** (blue cells) | 218, in 19 languages | A parser (Python `ast`, Tree-sitter) says what each function does. The family is scored against it on recall and precision, and the cell shows the lower of the two. |
+| **Parser** (blue cells) | 358, in 48 languages | A parser (Python `ast`, Tree-sitter) says what each function does. The family is scored against it on recall and precision, and the cell shows the lower of the two. |
 | **Planted constructs** (light green) | shown beside a parser score where both exist | Known constructs are planted among fake-outs (comments, strings, identifiers, near misses), run through the real pipeline and scored the same way ([protocol](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/agents/planted-test-protocol.md)). |
-| **Decoy only** (grey) | 427 | The family's keyword is planted in a comment and in a string. The test shows the rule ignores them. It does not measure the family. |
-| **Not tested, or a first pass only** | 2,291 | Nothing quotable yet. |
+| **Decoy only** (grey) | 422 | The family's keyword is planted in a comment and in a string. The test shows the rule ignores them. It does not measure the family. |
+| **Not tested, or a first pass only** | 2,162 | Nothing quotable yet. |
 
 - The measured cells range from 4% to 100%. The chart prints every score, including the bad ones.
 - A cell shows the lower of recall and precision, so a family that finds every construct but also fires on strings
@@ -369,9 +465,12 @@ contract ([`signal_contracts.py`](https://github.com/squid-protocol/gitgalaxy/bl
 
 ![Keyword families: how much is checked, and how well](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_chart.svg)
 
-The full 73 x 72 matrix is
-[`family_validity_matrix.svg`](https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_matrix.svg).
-Open the raw file to get a hover card on each cell with every measurement behind it.
+**The full map**, every language against every family. Blue is scored against a parser, dark grey is untested. Light grey here
+also includes first-pass decoy tests, which the table above counts as not tested.
+
+<p><a href="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_matrix.svg"><img src="https://raw.githubusercontent.com/squid-protocol/gitgalaxy/generated/docs/self_scan/family_validity_matrix.svg" width="100%" alt="Matrix of every keyword family against every language, colored by how each rule was tested and how it scored"></a></p>
+
+Open the image on its own to get a hover card on each cell with every measurement behind it.
 
 </details>
 

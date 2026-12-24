@@ -512,6 +512,12 @@ _ZONED_DECL = re.compile(
     r"(true|false), (true|false), (true|false)\);"
 )
 # A numeric literal the translator declares as a constant, negative ones aside: its integer and fraction digits.
+_OWN_STORAGE = re.compile(r"^    private final Storage (\w+) = new Storage\(", re.MULTILINE)
+# ``_ZONED_DECL`` with the storage name kept.
+_ZONED_ITEM = re.compile(
+    r"^    private final Field (\w+) = Field\.zoned\((\w+), \d+, (\d+), (\d+), (true|false), (true|false), "
+    r"(true|false)\);"
+)
 _NUMBER_CONSTANT = re.compile(r'^    private static final BigDecimal (\w+) = new BigDecimal\("(\d+)(?:\.(\d+))?"\);')
 _VALUE_OF = re.compile(r"BigDecimal\.valueOf\((0|[1-9]\d*)L?\)")
 # The overpunched sign byte of a positive digit, the same characters in every record charset (Codec.POSITIVE).
@@ -861,6 +867,19 @@ _HIGH_VALUES_HELPER = """
         return out;
     }
 """
+_PACKED_ZERO_HELPER = """
+    /** A packed-decimal zero of `width` bytes: zero digits, then the sign nibble (C signed, F unsigned). */
+    private static byte[] packedZero(int width, int sign) {
+        byte[] out = new byte[width];
+        out[width - 1] = (byte) sign;
+        return out;
+    }
+"""
+# A declared packed or binary item: its kind, then the factory's arguments after the storage and offset.
+_PACKED_BINARY_DECL = re.compile(
+    r"^    private final Field (\w+) = Field\.(packed|binary)\([\w.]+(?:\(\))?, \d+, (\d+), \d+, (true|false)"
+    r"(?:, (?:true|false))?\);"
+)
 
 
 def _add_helper(java: str, helper: str) -> str:
@@ -892,6 +911,16 @@ def _digit_items(java: str) -> dict[str, tuple[int, int]]:
     return items
 
 
+def _own_zoned_copy(java: str) -> set[tuple[str, str]]:
+    """``(sender, receiver)`` pairs of declared DISPLAY numbers of one shape in two of the class's own storages
+    (``private final Storage s = new Storage(...)``, so two objects): the runtime copies such bytes as they are."""
+    own = set(_OWN_STORAGE.findall(java))
+    items = {
+        m[1]: (m[2], m.group(3, 4, 5, 6, 7)) for m in map(_ZONED_ITEM.match, java.splitlines()) if m and m[2] in own
+    }
+    return {(a, b) for a, (sa, x) in items.items() for b, (sb, y) in items.items() if sa != sb and x == y}
+
+
 def plain_byte_copy(java: str) -> tuple[str, int]:
     """Rewrite ``Cobol.move(a, b, CS);`` to ``b.putRaw(a.raw());`` where the runtime copies ``a``'s bytes as they are
     into ``b``, both have a fixed width, and either the widths match or ``b`` is left-aligned. A shorter sender becomes
@@ -905,6 +934,9 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
     text is its digit bytes); into a group (not reference-modified), which takes any sender's bytes, also a signed or
     scaled DISPLAY number.
 
+    Also two declared DISPLAY numbers of one shape (digits, scale, sign and its place) in two of the class's own
+    storages: the runtime copies those bytes without reading them (RT-CBL-MOVE-SAME-ZONED-SHAPE).
+
     At equal widths (any JUSTIFIED) or into a non-JUSTIFIED receiver, ``putRaw`` of the (padded) sender writes those
     bytes. ``raw()`` copies first, so overlapping operands behave as before. A subscript outside the storage, which IBM
     leaves undefined, may throw without the runtime's part copy
@@ -917,11 +949,16 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
     sized = {m[1]: int(m[2]) for m in map(_SIZED_DECL.match, lines) if m}
     digit_text = sized | {name: digits for name, (digits, scale) in _digit_items(java).items() if scale == 0}
     any_bytes = sized | _byte_widths(java)
+    zoned, zoned_copies = _zoned_items(java), _own_zoned_copy(java)
     padded = put_padded = False
 
     def plain(args: list[str]) -> str | None:
         nonlocal padded, put_padded
         sender, receiver = args[0], args[1]
+        s_base, r_base = _OPERAND_BASE.match(sender), _OPERAND_BASE.match(receiver)
+        if s_base and r_base and (s_base[0], r_base[0]) in zoned_copies:
+            if _zoned_receiver(sender, zoned) and _zoned_receiver(receiver, zoned):  # nothing but ``.at(...)`` after
+                return f"{receiver}.putRaw({sender}.raw())"
         r_spec = _receiver_byte(receiver, sender, info)
         s_spec = _byte_operand(sender, info, runtime=True)
         if r_spec is None:
@@ -1078,6 +1115,32 @@ def _zoned_receiver(
     return spec
 
 
+def _packed_binary_receiver(receiver: str, declared: dict[str, tuple[str, int, bool]]) -> tuple[str, int, bool] | None:
+    """``(kind, digits, signed)`` of a packed or binary item, declared or inline, with optional ``.at(...)``; None for
+    anything else."""
+    if receiver.startswith(("Field.packed(", "Field.binary(")):
+        start = len("Field.packed(")
+        end = _past_closing_paren(receiver, start)
+        args = None if end is None else _split_top_level_args(receiver[start : end - 1])
+        kind = receiver[len("Field.") : start - 1]
+        if end is None or args is None or len(args) != (5 if kind == "packed" else 6):
+            return None
+        if not args[2].isdigit() or args[4] not in ("true", "false"):
+            return None
+        spec, pos = (kind, int(args[2]), args[4] == "true"), end
+    else:
+        base = _OPERAND_BASE.match(receiver)
+        if base is None or base[0] not in declared:
+            return None
+        spec, pos = declared[base[0]], base.end()
+    while pos < len(receiver):
+        end = _past_closing_paren(receiver, pos + len(".at(")) if receiver.startswith(".at(", pos) else None
+        if end is None:
+            return None
+        pos = end
+    return spec
+
+
 def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str, int]:
     """Rewrite ``Cobol.moveFigurative(Figurative.SPACES, b, CS);`` (also ZEROS, LOW_VALUES and QUOTES) to
     ``b.putRaw(...)`` of that byte repeated to the width, where ``b`` is an alphanumeric, alphabetic or group operand of
@@ -1087,14 +1150,20 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
 
     A DISPLAY number (#11689) takes the other figuratives the same way, over its digits and any separate sign. ZEROS
     into one is its digits as ``0`` with the positive sign (``+`` before or after, or ``{`` overpunched): what the
-    runtime writes for a positive zero. A packed, binary or edited receiver (the runtime converts, and counts those
-    rules) and every other receiver are kept."""
+    runtime writes for a positive zero.
+
+    A packed or binary item (#11689), declared or inline, takes any figurative over its bytes (``digits / 2 + 1`` packed;
+    2, 4 or 8 binary). ZEROS into binary is all zero bytes; into packed, ``packedZero`` writes the zero digits and the
+    sign nibble. An edited or COMP-1 / COMP-2 receiver (the runtime converts) and every other receiver are kept."""
     info = _byte_info(java)
     zoned = _zoned_items(java)
-    filled_high = False
+    converted = {
+        m[1]: (m[2], int(m[3]), m[4] == "true") for m in map(_PACKED_BINARY_DECL.match, java.splitlines()) if m
+    }
+    filled_high = packed = False
 
     def plain(args: list[str]) -> str | None:
-        nonlocal filled_high
+        nonlocal filled_high, packed
         name = args[0].removeprefix("Figurative.")
         char = '\\"' if name == "QUOTES" else _FIGURATIVE_CHARS.get(name)
         if char is None and not (high_values and name == "HIGH_VALUES"):
@@ -1109,6 +1178,17 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
             if name == "ZEROS" and signed:
                 zeros = _positive_zoned("0" * digits, signed, leading, separate)
                 return f'{args[1]}.putRaw("{zeros}".getBytes(CS))'
+        elif stored := _packed_binary_receiver(args[1], converted):
+            kind, digits, signed = stored
+            if kind == "packed":
+                width = digits // 2 + 1
+            else:
+                width = 2 if digits <= 4 else 4 if digits <= 9 else 8
+            if name == "ZEROS":
+                if kind == "binary":
+                    return f"{args[1]}.putRaw(new byte[{width}])"
+                packed = True
+                return f"{args[1]}.putRaw(packedZero({width}, {'0x0C' if signed else '0x0F'}))"
         else:
             return None
         if char is None:
@@ -1120,6 +1200,8 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
         return f"{args[1]}.putRaw({value}.getBytes(CS))"
 
     java, count = _rewrite_statements(java, "Cobol.moveFigurative(", plain)
+    if packed:
+        java = _add_helper(java, _PACKED_ZERO_HELPER)
     return (_add_helper(java, _HIGH_VALUES_HELPER) if filled_high else java), count
 
 

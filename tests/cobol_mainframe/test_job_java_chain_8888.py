@@ -1,0 +1,185 @@
+"""#8888: `java_chain` on a job case -- the Java side of a step reads what the Java side of the step before wrote."""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import equivalence_cics
+import equivalence_gdg as gdg
+import equivalence_java as ej
+import equivalence_job
+import equivalence_job_java as chain_mod
+import mainframe_corpus as mc
+
+COBOL = b"KEY1000000KEY2000000"
+JAVA = b"KEY1000000KEY2      "  # record 2's FILLER: the comparison lets it pass
+
+
+def _case(program):
+    data = {"organization": "sequential", "reclen": 10}
+    return {"corpus": "c", "program": program, "datasets": {"IN": dict(data), "OUT": {**data, "compare": True}}}
+
+
+def _job(**more):
+    return {"name": "j", "kind": "job", "job": "J",
+            "steps": [{"case": "a"}, {"case": "b", "feeds": {"IN": {"step": "a", "dd": "OUT"}}}], **more}  # fmt: skip
+
+
+class _Api:
+    """Two copy programs. COBOL's PA writes COBOL, Java's PA writes JAVA; PB copies IN to OUT on both sides. A FILLER
+    difference passes the comparison of PA's file and fails PB's, as a DISPLAY of the whole record does."""
+
+    def load_case(self, name):
+        return _case("P" + name.upper())
+
+    def data_encoding(self, case):
+        return "latin-1"
+
+    def build_image(self):
+        pass
+
+    def run_cobol(self, case, corpus, work):
+        work.mkdir(parents=True, exist_ok=True)
+        out = COBOL
+        if case["program"] == "PB":
+            out = b"".join(Path(case["datasets"]["IN"]["input"]).read_bytes().splitlines())
+            (work / "IN.in").write_bytes(out)
+        return {"OUT": out, "RETURN-CODE": b"0"}
+
+    def compare_run(self, case, corpus, cobol, java):
+        ok = case["program"] == "PA" or cobol["OUT"] == java["OUT"]
+        return {"ok": ok, "return_code": {"cobol": "0", "java": "0"}, "abend": {"cobol": None, "java": None},
+                "outputs": {"OUT": {"equal": 2 if ok else 1, "records": 2, "diffs": []}}}  # fmt: skip
+
+
+@pytest.fixture
+def java_first(monkeypatch):
+    """Set what Java's first program writes; its second copies the IN it is given."""
+    wrote = {"PA": JAVA}
+
+    def java(case, corpus, work, inputs, *a, **k):
+        out = wrote["PA"] if case["program"] == "PA" else (inputs / "IN.in").read_bytes()
+        return {"default": {"OUT": out, "RETURN-CODE": b"0"}}
+
+    monkeypatch.setattr(ej, "run_java_environments", java)
+    monkeypatch.setattr(mc, "select", lambda names: [names[0]])
+    monkeypatch.setattr(mc, "require_clone", lambda entry: Path("/corpus"))
+    return wrote
+
+
+def _report(tmp_path):
+    return json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+
+
+def test_an_early_java_difference_reaches_the_next_step(java_first, tmp_path):
+    assert equivalence_job.run_case(_Api(), _job(java_chain=True), tmp_path) == 1
+    report = _report(tmp_path)
+    assert [s["ok"] for s in report["steps"]] == [True, False]
+    assert report["java_chain"] == {"ok": False, "hand_overs": [
+        {"step": "b", "dd": "IN", "from": "a.OUT", "records": 2, "differing_bytes": 1}]}  # fmt: skip
+
+
+def test_without_the_key_the_same_difference_is_lost(java_first, tmp_path):
+    assert equivalence_job.run_case(_Api(), _job(), tmp_path) == 0
+    assert "java_chain" not in _report(tmp_path)
+
+
+def test_a_chain_of_equal_steps_is_proven(java_first, tmp_path):
+    java_first["PA"] = COBOL
+    assert equivalence_job.run_case(_Api(), _job(java_chain=True), tmp_path) == 0
+    made = _report(tmp_path)["java_chain"]
+    assert made["ok"] and [h["differing_bytes"] for h in made["hand_overs"]] == [0]
+
+
+@pytest.mark.parametrize(
+    "job, case, said",
+    [
+        (_job(java_chain="yes"), {}, "true or absent"),
+        (_job(java_chain=True, restart="b"), {}, "restart is not carried"),
+        (_job(java_chain=True, ibm_stops={}), {}, "ibm_stops is not carried"),
+        (_job(java_chain=True), {"db2": {}}, "a database or queue"),
+        ({"java_chain": True, "steps": [{"case": "a", "dsntiaul": {}}]}, {}, "dsntiaul is not carried"),
+        ({"java_chain": True, "steps": [{"case": "a", "forged_job": {"whole_job": {}}}]}, {}, "whole_job"),
+    ],
+)
+def test_what_the_java_side_does_not_carry_is_refused(job, case, said):
+    with pytest.raises(gdg.Unsupported, match=said):
+        chain_mod.check(job, {"a": case, "b": case})
+
+
+def test_the_replaced_input_must_be_the_one_staged_for_the_cobol_side(tmp_path):
+    (tmp_path / "cobol").mkdir()
+    (tmp_path / "cobol" / "IN.in").write_bytes(COBOL)
+    (tmp_path / "cobol" / "CARD.in").write_bytes(b"card")
+    made = chain_mod.staged(tmp_path / "cobol", tmp_path / "java", {"IN": JAVA}, {"IN": COBOL})
+    assert (made / "IN.in").read_bytes() == JAVA and (made / "CARD.in").read_bytes() == b"card"
+    assert (tmp_path / "cobol" / "IN.in").read_bytes() == COBOL
+    with pytest.raises(gdg.Unsupported, match="not staged as the bytes"):
+        chain_mod.staged(tmp_path / "cobol", tmp_path / "java", {"IN": JAVA}, {"IN": b"other"})
+
+
+def test_a_generation_is_read_from_the_java_side_and_a_missing_output_is_named():
+    spec = {"B": {"limit": 3, "reclen": 10}}
+    chain, theirs = chain_mod.Chain(gdg.Catalog(spec)), gdg.Catalog(spec)
+    for cat in (chain.catalog, theirs):
+        cat.begin_step("ONE")
+    chain.left({"case": "a", "gdg_out": {"OUT": "B"}}, {"OUT": JAVA})
+    theirs.create("B", COBOL)
+    for cat in (chain.catalog, theirs):
+        cat.begin_step("TWO")
+    read = {"case": "b", "gdg_in": {"IN": {"base": "B", "gen": "0"}}}
+    assert chain.fed(read, {"IN": 10}, {}, theirs, None) == {"IN": JAVA}
+    assert chain.handed[-1]["differing_bytes"] == 1
+    with pytest.raises(gdg.Unsupported, match="left no GONE"):
+        chain.fed({"case": "b", "feeds": {"IN": {"step": "a", "dd": "GONE"}}}, {"IN": 10}, {}, theirs,
+                  lambda held, feed: held.get(feed["step"], {}).get(feed["dd"]))  # fmt: skip
+
+
+REPRO = {"case": "u", "feeds": {"FILEIN": {"step": "a", "dd": "OUT"}},
+         "idcams": {"deck": "repro.txt", "dds": {"FILEIN": {"reclen": 10}, "FILEOUT": {"reclen": 10}}}}  # fmt: skip
+
+
+@pytest.mark.parametrize("java, ok", [(COBOL, True), (JAVA, False)])
+def test_a_utility_step_runs_on_javas_bytes_and_must_leave_the_same(java, ok, tmp_path, monkeypatch):
+    (tmp_path / "repro.txt").write_text(" REPRO INFILE(FILEIN) OUTFILE(FILEOUT)\n", encoding="utf-8")
+    monkeypatch.setattr(equivalence_job, "JOBS", tmp_path)
+    monkeypatch.setattr(equivalence_job, "_compare_java", lambda *a, **k: {"equal": True, "lines": 1, "differs": []})
+    outputs, report, gens = {"a": {"OUT": COBOL}}, {"steps": []}, gdg.Catalog({})
+    chain = chain_mod.Chain(gdg.Catalog({}))
+    chain.left({"case": "a"}, {"OUT": java})
+    assert equivalence_job._idcams_step(REPRO, outputs, report, gens, None)
+    entry = report["steps"][-1]
+    assert equivalence_job._idcams_on_java(REPRO, "J", outputs, entry, gens, chain, None) is ok
+    assert chain.outputs["u"]["FILEOUT"] == java and outputs["u"]["FILEOUT"] == COBOL
+    assert entry["ok"] is ok and ("FILEOUT" in entry.get("stopped", "")) is not ok
+
+
+def test_an_online_task_gets_and_leaves_javas_file(tmp_path, monkeypatch):
+    seen = {}
+
+    def run_case(case, corpus, work, **kw):
+        seen.update(kw)
+        for d, name in (("cobol/scenarios/pay/files", "T.KSDS"), ("java/out", "pay.T.KSDS.out")):
+            (work / d).mkdir(parents=True)
+            (work / d / name).write_bytes(b"02bb01aa" if name == "T.KSDS" else b"02bb01ab")
+        facts = [{"base": "T.KSDS", "reclen": 4, "key_offset": 0, "key_length": 2}]
+        report = {"proven": True, "files": facts, "refused": {}, "outputs": {"pay": {}}}
+        (work / "report.json").write_text(json.dumps(report), encoding="utf-8")
+        return 0
+
+    monkeypatch.setattr(equivalence_cics, "run_case", run_case)
+    monkeypatch.setattr(mc, "select", lambda names: [names[0]])
+    monkeypatch.setattr(mc, "require_clone", lambda entry: tmp_path)
+    files = {"T.KSDS": {"reclen": 4, "keys": [{"offset": 0, "length": 2}], "compare": True}}
+    step = {"case": "pay", "cics": {"scenario": "pay", "files": files}, "feeds": {"T.KSDS": {"step": "a", "dd": "O"}}}
+    case = {"name": "pay", "kind": "cics", "program": "PAYC", "corpus": "c", "scenarios": [{"name": "pay"}],
+            "datasets": {"T.KSDS": {"input": "x", "organization": "indexed", **files["T.KSDS"]}}}  # fmt: skip
+    chain = chain_mod.Chain(gdg.Catalog({}))
+    chain.left({"case": "a"}, {"O": b"01xx"})
+    outputs = {"a": {"O": b"01aa"}}
+    assert equivalence_job._cics_step(_Api(), 1, step, case, outputs, {"steps": []}, tmp_path, True, None, False, chain)
+    assert seen["java_files"] == {"T.KSDS": b"01xx"}
+    assert chain.outputs["pay"] == {"T.KSDS": b"01ab02bb"} and outputs["pay"] == {"T.KSDS": b"01aa02bb"}

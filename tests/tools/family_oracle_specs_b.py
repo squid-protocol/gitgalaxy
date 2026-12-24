@@ -926,6 +926,130 @@ def _ruby_test_call(node, declared: frozenset[str], in_test: bool) -> str | None
     return site
 
 
+# #11125: `state_mutation` (`fts._MUTATION_FAMILY`). Neither language declares a local, so every assignment is a write
+# (Ruby's first binding too, #2817); a parameter default, a property, `static`, `global` and a constant are not.
+_PHP_ARRAY_MUTATORS = frozenset(
+    [
+        "array_push",
+        "array_pop",
+        "array_shift",
+        "array_unshift",
+        "array_splice",
+        "array_multisort",
+        "shuffle",
+        "sort",
+        "rsort",
+        "usort",
+        "uasort",
+        "uksort",
+        "asort",
+        "arsort",
+        "ksort",
+        "krsort",
+        "natsort",
+        "natcasesort",
+    ]
+)
+_PHP_WRITES = _fs(
+    "assignment_expression",
+    "augmented_assignment_expression",
+    "reference_assignment_expression",
+    "update_expression",
+)
+_RUBY_MUTATORS = frozenset(
+    [
+        "push",
+        "pop",
+        "shift",
+        "unshift",
+        "insert",
+        "concat",
+        "clear",
+        "delete",
+        "delete_at",
+        "delete_if",
+        "keep_if",
+        "fill",
+        "replace",
+        "store",
+        "append",
+        "prepend",
+    ]
+)
+_RUBY_BANGS = frozenset(
+    f"{name}!"
+    for name in [
+        "merge",
+        "update",
+        "gsub",
+        "sub",
+        "map",
+        "collect",
+        "select",
+        "filter",
+        "reject",
+        "sort",
+        "sort_by",
+        "uniq",
+        "compact",
+        "flatten",
+        "reverse",
+        "rotate",
+        "shuffle",
+        "slice",
+        "transform_keys",
+        "transform_values",
+        "strip",
+        "lstrip",
+        "rstrip",
+        "chomp",
+        "chop",
+        "squeeze",
+        "upcase",
+        "downcase",
+        "capitalize",
+        "swapcase",
+        "tr",
+        "tr_s",
+        "delete",
+        "delete_prefix",
+        "delete_suffix",
+        "succ",
+        "next",
+        "encode",
+        "scrub",
+        "unicode_normalize",
+    ]
+)
+
+
+def _php_mutation_site(node) -> str | None:
+    if node.type in _PHP_WRITES:
+        return node.type
+    if node.type == "function_call_expression":
+        name = _text(node.child_by_field_name("function")).lstrip("\\")
+        return name if name in _PHP_ARRAY_MUTATORS else None
+    return None
+
+
+def _ruby_mutation_site(node) -> str | None:
+    """An assignment to anything but a constant, a mutator or core bang method on a receiver, or a `<<` append."""
+    t = node.type
+    if t in ("assignment", "operator_assignment"):
+        left = node.child_by_field_name("left")
+        return None if left is None or left.type in ("constant", "scope_resolution") else t
+    if t == "call" and node.child_by_field_name("receiver") is not None:
+        name = _text(node.child_by_field_name("method"))
+        return name if name in _RUBY_MUTATORS or name in _RUBY_BANGS else None
+    if t == "binary" and _text(node.child_by_field_name("operator")) == "<<":
+        left = node.child_by_field_name("left")
+        return None if left is not None and left.type == "integer" else "<<"
+    return None
+
+
+_MUTATION_SITES = {"php": _php_mutation_site, "ruby": _ruby_mutation_site}
+
+
 class BOracle(TreeSitterOracle):
     """Per-language oracle for ruby / php / lua / bash."""
 
@@ -938,6 +1062,8 @@ class BOracle(TreeSitterOracle):
             self.families += (fts.Family(*_PHP_TEST_FAMILY),)
         if self.lang == "ruby":
             self.families += (fts.Family(*_RUBY_TEST_FAMILY),)
+        if self.lang in _MUTATION_SITES:
+            self.families += (fts.Family(*fts._MUTATION_FAMILY),)
         self._php_file: tuple[bytes, _PhpTestFile] | None = None  # the last file read, by its bytes
         self._ruby_file: tuple[bytes, frozenset[str]] | None = None  # the same, for the names a Ruby file declares
         self.stmt_parents = {
@@ -1234,6 +1360,9 @@ class BOracle(TreeSitterOracle):
             if not node.is_named:
                 continue
             t = node.type
+            written = _MUTATION_SITES[lang](node) if lang in _MUTATION_SITES else None
+            if written:
+                add("mutation", written)
             if php_file is not None and t in _PHP_CHAIN_LINKS:
                 site = _php_test_call(node, php_file, in_test)
                 if site:

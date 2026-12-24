@@ -924,6 +924,20 @@ def js_parameter_calls(code: str, names: Iterable[str], scopes: list[_JsScope]) 
     return out
 
 
+def js_shadowed_heads(code: str, heads: Iterable[str], scopes: list[_JsScope]) -> set[str]:
+    """#11127: the receiver `heads` whose every `head.` in `code` is inside a scope that binds the name: a parameter
+    or a local hides the import of that name."""
+    out: set[str] = set()
+    for head in heads:
+        spans = [(start, end) for bound, start, end, _ in scopes if head in bound]
+        if not spans:
+            continue
+        sites = [m.start() for m in re.finditer(r"(?<![\w$.])" + re.escape(head) + r"[ \t]{0,40}\??\.", code)]
+        if sites and all(any(start <= at <= end for start, end in spans) for at in sites):
+            out.add(head)
+    return out
+
+
 def js_callback_receivers(receivers: Iterable[str], scopes: list[_JsScope]) -> dict[str, str]:
     """Receiver -> the head of the call it is a callback parameter of (`http.get(u, res => res.on())` -> `http`).
     The innermost scope binding the name answers; "" when it is no call's callback."""
@@ -1026,6 +1040,7 @@ _JS_CHOICE = r"[ \t]{0,40}+(?P<value>" + _JS_TERM + r"(?:" + _JS_OP + _JS_TERM +
 _JS_PICKED_AT = re.compile(_JS_PICKED)
 _JS_CHOICE_AT = re.compile(_JS_CHOICE)
 _JS_DECL_HEAD = r"(?<![\w$.])(?:const|let|var)[ \t]{1,40}(?P<n>" + _TS_IDENT + r")[ \t]{0,40}(?::[^=;\n]{0,200}+)?="
+_JS_CHAIN_DECL = re.compile(_JS_DECL_HEAD)
 _JS_PICKED_DECL = re.compile(_JS_DECL_HEAD + _JS_PICKED)
 _JS_CHOICE_DECL = re.compile(_JS_DECL_HEAD + _JS_CHOICE)
 # `const { a } = this.props` / `= props`: the source chain, read to the end of the statement
@@ -1256,6 +1271,45 @@ def js_returned_names(code: str) -> str:
     return ",".join(kept) if any(kept) else ""
 
 
+# #11127: `= new B(..)`, `= (new B(..))`: the construction a chain starts from, and each `.m(..)` after it
+_JS_CHAIN_HEAD = re.compile(
+    r"[ \t]{0,40}(?:await[ \t]{1,40})?(?P<paren>\([ \t]{0,8})?new[ \t]{1,8}"
+    r"(?P<head>" + _TS_IDENT + r"(?:\??\." + _TS_IDENT + r"){0,4})(?:<[^<>()]{0,100}>)?(?P<call>\()"
+)
+_JS_CHAIN_LINK = re.compile(
+    r"\s{0,80}\??\.(?P<method>" + _TS_IDENT + r"(?:\??\." + _TS_IDENT + r"){0,4})(?:<[^<>()]{0,100}>)?(?P<call>\()"
+)
+_JS_VALUE_EQUALS = re.compile(r"[ \t]{0,40}(?::[^=;\n]{0,200})?=")
+
+
+def _js_chained_call(code: str, at: int) -> str | None:
+    """#11127: for a value written at `at` that is a method chain on a construction (`new B().make()`), the factory the
+    resolver can look up (`B.make`: one method on a written `new B()`), else "". None when the value is no such chain:
+    a lone call, a value that goes on after the last call, a `.bind` or a module load."""
+    head = _JS_CHAIN_HEAD.match(code, at)
+    if not head or (end := _close(code, head.start("call"))) < 0:
+        return None
+    if head.group("paren"):
+        close = end + len(code[end : end + 80]) - len(code[end : end + 80].lstrip())
+        if code[close : close + 1] != ")":
+            return None
+        end = close + 1
+    links: list[re.Match[str]] = []
+    while len(links) < 16 and (link := _JS_CHAIN_LINK.match(code, end)):
+        if (end := _close(code, link.start("call"))) < 0:
+            return None
+        links.append(link)
+    if not links or _whole_call(code, links[-1].start("call")) < 0:
+        return None
+    value = code[at:end].lower()
+    if ".bind" in value or "require" in value or "import" in value:
+        return None
+    names = (head.group("head"), links[0].group("method"))
+    if len(links) != 1 or not _js_call_is_all(code, end - 1) or "." in "".join(names):
+        return ""
+    return ".".join(names)
+
+
 def _js_factory_expr(code: str, call: re.Match[str]) -> str:
     """The factory a flat object destructure's names come from, or "" when the value is not the call itself or the
     resolver cannot look the call up."""
@@ -1282,13 +1336,19 @@ def _js_bound_values(
     for m, args in _js_call_results(code, starts):
         if not _function_literal(args):
             yield frozenset({m.group("n")}), m.end(), ""
+    for m in _js_matches(_JS_CHAIN_DECL, code, starts):
+        if _js_chained_call(code, m.end()) is not None:
+            yield frozenset({m.group("n")}), m.end(), ""
     is_param: Callable[[str, int], bool] | None = None
     for m in _js_matches(_JS_PATTERN_DECL, code, starts):
         end = _close(code, m.end())
         if end < 0:
             continue
         factory = ""
-        if call := _JS_PATTERN_CALL.match(code, end):
+        chain = None
+        if (equals := _JS_VALUE_EQUALS.match(code, end)) and (made := _js_chained_call(code, equals.end())) is not None:
+            call, chain, factory = None, made, made
+        elif call := _JS_PATTERN_CALL.match(code, end):
             if _module_or_bound(call) or _whole_call(code, call.start("call")) < 0:
                 continue
             factory = call.group(0)[call.start("head") - call.start() : call.start("call") - call.start()]
@@ -1309,11 +1369,14 @@ def _js_bound_values(
         # a default (`{ cb = noop }`) is read, not bound
         pattern = re.sub(r"=[^,{}\[\]]*+", "", code[m.end() : end])
         names = frozenset(_JS_PATTERN_NAME.findall(pattern))
-        members = _js_member_renames(pattern) if call else None
-        if call and members is None:
+        calls = call is not None or chain is not None
+        members = _js_member_renames(pattern) if calls else None
+        if calls and members is None:
             # an array element is the factory's by position, never by the local's name
             members = _js_array_slots(pattern)
-        source_call = _js_factory_expr(code, call) if call and members is not None else ""
+        source_call = ""
+        if members is not None:
+            source_call = chain if chain is not None else _js_factory_expr(code, call) if call else ""
         renamed = {local: key for local, key in (members or {}).items() if local in names}
         # a renamed local is not the factory's own declaration, whatever it is called
         own = names - renamed.keys()
@@ -1334,9 +1397,11 @@ def _js_bound_values(
         for at in values:
             if call := _JS_CALL_AT.match(code, at):
                 end = _whole_call(code, call.start("call"))
-                if end < 0 or _function_literal(code[call.start("call") : end]):
+                if (end < 0 and _js_chained_call(code, at) is None) or (
+                    end >= 0 and _function_literal(code[call.start("call") : end])
+                ):
                     break
-            elif not _JS_NOTHING_AT.match(code, at):
+            elif _js_chained_call(code, at) is None and not _JS_NOTHING_AT.match(code, at):
                 picked = _JS_PICKED_AT.match(code, at) or _JS_CHOICE_AT.match(code, at)
                 if not picked or not _own_pick(picked.group("value"), n):
                     break

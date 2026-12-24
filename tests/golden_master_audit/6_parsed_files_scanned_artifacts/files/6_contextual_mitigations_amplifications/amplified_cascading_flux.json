@@ -851,13 +851,13 @@
     },
     "html/threejs_shader_examples": {
       "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": "7 instances",
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": "4 instances",
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": "5 instances",
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": "3 instances",
       "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": "11 instances",
       "html/threejs_shader_examples/webgl_custom_attributes.html": "8 instances"
     },
     "html/vscode_webviews": {
-      "html/vscode_webviews/github_auth_media_index.html": "4 instances",
+      "html/vscode_webviews/github_auth_media_index.html": "5 instances",
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": "9 instances"
     },
     "java/flutter_android_editing_tests": {
@@ -884,13 +884,13 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": "1 instances"
     },
     "javascript/jquery": {
-      "javascript/jquery/ajax.js": "108 instances",
-      "javascript/jquery/buildFragment.js": "26 instances",
-      "javascript/jquery/core.js": "41 instances",
-      "javascript/jquery/css.js": "49 instances",
+      "javascript/jquery/ajax.js": "112 instances",
+      "javascript/jquery/buildFragment.js": "28 instances",
+      "javascript/jquery/core.js": "43 instances",
+      "javascript/jquery/css.js": "51 instances",
       "javascript/jquery/deferred.js": "23 instances",
-      "javascript/jquery/event.js": "113 instances",
-      "javascript/jquery/tokenize.js": "14 instances"
+      "javascript/jquery/event.js": "117 instances",
+      "javascript/jquery/tokenize.js": "17 instances"
     },
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": "1 instances",
@@ -900,7 +900,7 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": "2 instances",
       "javascript/react/ReactFiberBeginWork.js": "225 instances",
-      "javascript/react/ReactFiberWorkLoop.js": "304 instances",
+      "javascript/react/ReactFiberWorkLoop.js": "305 instances",
       "javascript/react/ReactFlightServer.js": "413 instances",
       "javascript/react/build.js": "14 instances"
     },
@@ -909,7 +909,7 @@
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": "71 instances",
-      "javascript/threejs/Editor.js": "47 instances",
+      "javascript/threejs/Editor.js": "51 instances",
       "javascript/threejs/GLTFLoader.js": "316 instances",
       "javascript/threejs/Matrix4.js": "97 instances",
       "javascript/threejs/WebGLProgram.js": "33 instances",
@@ -1890,10 +1890,10 @@
       "typescript/angular_zonejs_mocha/mocha.ts": "5 instances"
     },
     "typescript/assemblyscript": {
-      "typescript/assemblyscript/ast.ts": "27 instances",
+      "typescript/assemblyscript/ast.ts": "29 instances",
       "typescript/assemblyscript/builtins.ts": "401 instances",
-      "typescript/assemblyscript/compiler.ts": "977 instances",
-      "typescript/assemblyscript/parser.ts": "367 instances"
+      "typescript/assemblyscript/compiler.ts": "981 instances",
+      "typescript/assemblyscript/parser.ts": "369 instances"
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/collision_colliders_separating-axis.ts": "20 instances"
@@ -1917,19 +1917,19 @@
       "typescript/playwright/frames.ts": "87 instances"
     },
     "typescript/typescript_compiler": {
-      "typescript/typescript_compiler/binder.ts": "202 instances",
-      "typescript/typescript_compiler/checker.ts": "2322 instances",
-      "typescript/typescript_compiler/emitter.ts": "156 instances",
-      "typescript/typescript_compiler/parser.ts": "388 instances"
+      "typescript/typescript_compiler/binder.ts": "212 instances",
+      "typescript/typescript_compiler/checker.ts": "2485 instances",
+      "typescript/typescript_compiler/emitter.ts": "161 instances",
+      "typescript/typescript_compiler/parser.ts": "406 instances"
     },
     "typescript/vscode": {
-      "typescript/vscode/async.ts": "115 instances",
-      "typescript/vscode/codeEditorWidget.ts": "58 instances",
+      "typescript/vscode/async.ts": "116 instances",
+      "typescript/vscode/codeEditorWidget.ts": "63 instances",
       "typescript/vscode/extHost.api.impl.ts": "24 instances",
-      "typescript/vscode/gulpfile.vscode.ts": "30 instances",
+      "typescript/vscode/gulpfile.vscode.ts": "33 instances",
       "typescript/vscode/instantiationService.ts": "36 instances",
-      "typescript/vscode/ipc.ts": "62 instances",
-      "typescript/vscode/lifecycle.ts": "44 instances",
+      "typescript/vscode/ipc.ts": "65 instances",
+      "typescript/vscode/lifecycle.ts": "45 instances",
       "typescript/vscode/vscode.d.ts": "24 instances"
     },
     "xml/powertoys": {

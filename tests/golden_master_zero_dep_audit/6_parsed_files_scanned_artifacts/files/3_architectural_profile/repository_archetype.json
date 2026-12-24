@@ -1485,7 +1485,7 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": "Annotation/Test-Heavy Files",
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": "Guard/Test-Heavy Files",
-      "dockerfile/moby/builder/dockerfile/builder.go": "Spiky Guard/Const-Heavy Files",
+      "dockerfile/moby/builder/dockerfile/builder.go": "Const/Guard-Heavy Files",
       "dockerfile/moby/builder/dockerfile/builder_unix.go": "Mixed Snippets",
       "dockerfile/moby/builder/dockerfile/builder_windows.go": "Closure-Heavy Files",
       "dockerfile/moby/builder/dockerfile/containerbackend.go": "Annotation/Test-Heavy Files",
@@ -1525,7 +1525,7 @@
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": "Guard/Test-Heavy Files",
       "dockerfile/moby/builder/remotecontext/remote.go": "Const/Guard-Heavy Files",
       "dockerfile/moby/builder/remotecontext/remote_test.go": "Guard/Test-Heavy Files",
-      "dockerfile/moby/builder/remotecontext/tarsum_test.go": "Spiky Guard/Const-Heavy Files",
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": "Const/Guard-Heavy Files",
       "dockerfile/moby/builder/remotecontext/utils_test.go": "Annotation/Test-Heavy Files"
     },
     "dockerfile/moby/builder/remotecontext/git": {

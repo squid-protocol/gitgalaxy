@@ -887,6 +887,17 @@ DEFINITION: dict[str, Any] = {
             + r"$]*|\[[^\]\n]{0,80}\])*"
             r"[ \t]*(?:[-+*/%&|^]|\*\*|<<|>>>?|&&|\|\||\?\?)?=(?![=>{\"'`])(?![^\n(]{0,300},[ \t]*$)"
             r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_$(]"
+            # #11125: writes in expression position. A spaced compound assignment is never a declaration
+            # or a default (the space keeps regex literals `/[^=]+=/` out); a plain `=` counts after
+            # `return`, `=>` (not a function type's default), `|| (` / `&& (` / `?? (` and `if (` / `while (`.
+            r"|(?<=[\w$)\]][ \t])(?:\*\*|<<|>>>?|&&|\|\||\?\?|[-+*/%&|^])=(?!=)"
+            r"|(?:\breturn[ \t]|=>(?![ \t]*(?:void|boolean|string|number|any|unknown|never|object)\b)(?=[ \t]*[a-z_$])"
+            r"|(?:\|\||&&|\?\?)[ \t]*\(|\b(?:if|while)[ \t]*\((?:[ \t]*\()?)"
+            r"[ \t]*[" + ID_START + r"$][" + ID_CONTINUE + r"$]*"
+            r"(?:\??\.[" + ID_START + r"$][" + ID_CONTINUE + r"$]*|\[[^\]\n]{0,80}\])*"
+            r"[ \t]*=(?![=>])"
+            # `delete obj.k` / `delete obj[k]`
+            r"|\bdelete[ \t]+[" + ID_START + r"$][" + ID_CONTINUE + r"$]*(?=\??\.|\[)"
             r"|\bsetState[ \t]*\("
             r"|\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|delete|add|clear)[ \t]*\(",
             re.M,

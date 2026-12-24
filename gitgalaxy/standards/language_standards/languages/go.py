@@ -621,14 +621,16 @@ DEFINITION: dict[str, Any] = {
         "macros": re.compile(r"^//go:[a-z]\w*", re.M),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Explicit pointer addressing and dereferencing.
+        # #11125: the construct, not a list of pointee names. A unary / type `*` or `&` has no operand
+        # before it and touches what follows (gofmt writes the binary ones `a * b`, `a*b`, `a&mask`).
         "pointers": re.compile(
-            r"\b(?:uintptr|unsafe\.Pointer)\b|&["
-            + ID_CONTINUE
-            + r"]+|\*(?:["
-            + CAPITAL
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|int\d*|uint\d*|float\d*|byte|rune|string|bool)\b"
+            r"\b(?:uintptr|unsafe\.Pointer)\b"
+            r"|(?<![" + ID_CONTINUE + r")\]}./\\%\"'`])\*(?=[" + ID_START + r"(\[*])"
+            r"|(?<![" + ID_CONTINUE + r")\]}&])&(?=[" + ID_START + r"(\[])"
+            # element types: `[]*T`, `[8]*T`, `map[K]*V` (never the product `a[i]*x`)
+            r"|(?<=\[\])\*(?=[" + ID_START + r"(\[*])"
+            r"|(?<![" + ID_CONTINUE + r")\]])\[[\w.]{1,60}\]\*(?=[" + ID_START + r"(\[*])"
+            r"|\bmap\[[\w.]{1,60}\]\*(?=[" + ID_START + r"(\[*])"
         ),
         # 36. memory_alloc (Manual Memory Management)
         "memory_alloc": re.compile(r"\b(make|new)\s*\(|sync\.Pool\b"),

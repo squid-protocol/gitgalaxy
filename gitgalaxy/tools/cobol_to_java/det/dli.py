@@ -282,7 +282,7 @@ def _command(gen: Any, text: str, ind: str) -> list[str]:
             it = gen.resolve(E.Ref(s.group("area")))
             if it.usage not in (None, "", "DISPLAY") or it.size is None:
                 raise Untranslatable(f"EXEC DLI SCHD: the PSB name area {s.group('area')} is not a DISPLAY item")
-            name = gen.field_expr(E.Ref(s.group("area")))
+            name = str(gen.operand(E.Ref(s.group("area"))))
         else:
             name = jstr((s.group("lit") or s.group("name")).upper())
         call = f"{runtime}.schedule({name}, {'true' if s.group('nodh') else 'false'})"
@@ -329,8 +329,7 @@ class _Ops:
         return str(self.g.int_expr(e))
 
     def read_field(self, text: str) -> str:
-        with self.g.reading():
-            return str(self.g.field_expr(self.ref(text)))
+        return str(self.g.operand(self.ref(text)))
 
 
 def _ops(gen: Any) -> Any:
@@ -347,7 +346,7 @@ def _chkp(gen: Any, rest: str, ind: str) -> list[str]:
     if [k for k, _ in cl] != ["ID"]:
         raise Untranslatable("EXEC DLI CHKP: only ID(area) is modelled (register I5)")
     try:
-        ident = gen.field_expr(_ops(gen).ref(cl[0][1]))
+        ident = str(gen.operand(_ops(gen).ref(cl[0][1])))
     except CicsError as e:
         raise Untranslatable(f"EXEC DLI CHKP: {e}") from e
     dibstat = gen.field_expr(E.Ref("DIBSTAT"))
@@ -376,7 +375,7 @@ def _ssas(gen: Any, verb: str, cl: list[tuple[str, str]]) -> list[str]:
                 raise Untranslatable(f"EXEC DLI {verb}: WHERE must follow its SEGMENT, once (register I5)")
             if w is None or w.group("op").upper() not in _OPS:
                 raise Untranslatable(f"EXEC DLI {verb}: WHERE({v}): only field op value is modelled (register I5)")
-            val = gen.field_expr(cics.ref(w.group("v")))
+            val = str(gen.operand(cics.ref(w.group("v"))))
             ssas[-1] = f"({ssas[-1]}, {jstr(w.group('f').upper())}, {jstr(_OPS[w.group('op').upper()])}, {val})"
     runtime = "__PACKAGE__.cobolrt.dli.DetDli"
     return [f"{runtime}.ssa{a}" if a.startswith("(") else f"{runtime}.ssa({a})" for a in ssas]

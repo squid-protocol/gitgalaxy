@@ -1483,12 +1483,12 @@
       "dockerfile/SOURCES.md": -36.3
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/buildargs.go": -98.29,
+      "dockerfile/moby/builder/dockerfile/buildargs.go": 99.34,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 48.22,
-      "dockerfile/moby/builder/dockerfile/builder.go": 45.01,
+      "dockerfile/moby/builder/dockerfile/builder.go": 44.94,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 76.83,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": -190.44,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 34.14,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": -163.54,
       "dockerfile/moby/builder/dockerfile/copy.go": -136.58,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 132.86,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 63.16,
@@ -1743,14 +1743,14 @@
       "go/SOURCES.md": -122.51
     },
     "go/core": {
-      "go/core/PATENTS": 67.52,
-      "go/core/main.go": 140.12,
-      "go/core/mgc.go": 143.86,
-      "go/core/mutex.go": 330.41,
+      "go/core/PATENTS": 67.49,
+      "go/core/main.go": 140.11,
+      "go/core/mgc.go": 143.83,
+      "go/core/mutex.go": 330.44,
       "go/core/proc.go": 203.93,
       "go/core/server.go": 99.41,
-      "go/core/syscall_linux.go": 315.78,
-      "go/core/value.go": 212.27
+      "go/core/syscall_linux.go": 315.81,
+      "go/core/value.go": 212.44
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 196.39
@@ -4062,15 +4062,15 @@
       "rust/SOURCES.md": -2.03
     },
     "rust/bevy": {
-      "rust/bevy/LICENSE-APACHE": 135.65,
-      "rust/bevy/LICENSE-MIT": -84.64,
+      "rust/bevy/LICENSE-APACHE": 135.66,
+      "rust/bevy/LICENSE-MIT": -84.65,
       "rust/bevy/bevy_ecs_macros.rs": -19.58,
-      "rust/bevy/bevy_ecs_query.rs": 63.67,
-      "rust/bevy/bevy_ecs_table.rs": 60.24,
+      "rust/bevy/bevy_ecs_query.rs": 63.83,
+      "rust/bevy/bevy_ecs_table.rs": 60.3,
       "rust/bevy/bevy_ecs_world.rs": -1.82,
       "rust/bevy/bevy_reflect_path.rs": -35.78,
-      "rust/bevy/bevy_render_phase.rs": -4.57,
-      "rust/bevy/bevy_schedule_graph.rs": -62.08
+      "rust/bevy/bevy_render_phase.rs": -4.58,
+      "rust/bevy/bevy_schedule_graph.rs": -62.09
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 136.66,
@@ -4099,14 +4099,14 @@
       "rust/serde/test_annotations.rs": 21.37
     },
     "rust/syn": {
-      "rust/syn/LICENSE-APACHE": -183.99,
-      "rust/syn/bigint.rs": -166.53,
-      "rust/syn/buffer.rs": -132.43,
-      "rust/syn/classify.rs": -39.33,
-      "rust/syn/custom_keyword.rs": -91.78,
-      "rust/syn/custom_punctuation.rs": -91.06,
-      "rust/syn/data.rs": -130.69,
-      "rust/syn/derive.rs": -197.09
+      "rust/syn/LICENSE-APACHE": -184.12,
+      "rust/syn/bigint.rs": -166.6,
+      "rust/syn/buffer.rs": -115.59,
+      "rust/syn/classify.rs": -96.69,
+      "rust/syn/custom_keyword.rs": -91.81,
+      "rust/syn/custom_punctuation.rs": -90.96,
+      "rust/syn/data.rs": -195.85,
+      "rust/syn/derive.rs": -91.3
     },
     "rust/tokio": {
       "rust/tokio/addr_of.rs": -3.39,
@@ -4121,16 +4121,16 @@
       "rust/tokio/tests.rs": 130.49,
       "rust/tokio/tokio_mpsc_bounded.rs": 57.5,
       "rust/tokio/tokio_named_pipe.rs": 46.76,
-      "rust/tokio/tokio_udp.rs": 22.03
+      "rust/tokio/tokio_udp.rs": 22.02
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": 112.13
     },
     "rust/wasmtime": {
-      "rust/wasmtime/wasmtime_component_macro.rs": 184.83,
-      "rust/wasmtime/wasmtime_instance.rs": 150.53,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 174.65,
-      "rust/wasmtime/wasmtime_isle_parser.rs": 229.0,
+      "rust/wasmtime/wasmtime_component_macro.rs": 184.85,
+      "rust/wasmtime/wasmtime_instance.rs": 150.52,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 174.63,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 229.04,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 160.25
     },
     "scala": {

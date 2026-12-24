@@ -31,20 +31,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-
-# The statement rules of gitgalaxy/core/hlasm_cics.py, mirrored as cics_macro_level does: the translator fingerprint
-# (tests/tools/evidence_report.TRANSLATOR_INPUTS) reads det/, not that scanner module.
-def _is_comment(line: str) -> bool:
-    return line.startswith("*") or line.startswith(".*")
-
-
-def _continues(line: str) -> bool:
-    """Column 72 is non-blank, or a lone mark drifted into column 73 (zECS's `EXEC CICS WRITEQ TD ... X` lines)."""
-    body = line.rstrip("\r")
-    if len(body) > 71 and body[71] != " ":
-        return True
-    return len(body.rstrip()) == 73 and body[71] == " "
-
+from gitgalaxy.core.hlasm_statements import ContinuationError, read_statements
 
 SUBSET = frozenset({
     "B", "BC", "BCR", "BAS", "L", "LA", "ST", "STH", "CH", "CLC", "CLI", "MVC", "OC", "SR", "XC", "BCT",
@@ -111,51 +98,13 @@ class Item:
     doubleword: bool = False
 
 
-def _split_operands(text: str) -> str:
-    """The operand field: up to the first blank outside quotes (the remarks follow it)."""
-    quoted = False
-    for i, ch in enumerate(text):
-        if ch == "'":
-            quoted = not quoted
-        elif ch in " \t" and not quoted:
-            return text[:i]
-    return text
-
-
 def statements(text: str) -> list[Stmt]:
-    """Comment-free statements, each continuation (column 72) joined at column 16."""
-    lines = text.replace("\r", "").split("\n")
-    out: list[Stmt] = []
-    i = 0
-    while i < len(lines):
-        raw = lines[i]
-        if not raw.strip() or _is_comment(raw):
-            i += 1
-            continue
-        start, body = i, raw[:71]
-        while _continues(lines[i]) and i + 1 < len(lines):
-            i += 1
-            # HLASM resumes a continuation at column 16 and wants columns 1-15 blank. zECS's ZECS002 starts `NOHANDLE` in
-            # column 15; the CICS translator, which reads an EXEC CICS before the assembler does, takes the line's text
-            # wherever it starts, so that is the rule for EXEC CICS. Any other statement is refused, never a letter dropped.
-            if lines[i][:15].strip():
-                if " ".join(body.split()[:3]).find("EXEC CICS") < 0:
-                    raise Refused(f"line {i + 1}: continuation text before column 16")
-                body += " " + lines[i][:71].strip()
-            else:
-                body += " " + lines[i][15:71].strip()
-        i += 1
-        label = "" if body[:1] in (" ", "\t") else body.split()[0]
-        rest = body[len(label) :].strip()
-        if not rest:
-            continue
-        op, _, operands = rest.partition(" ")
-        op, operands = op.upper(), operands.strip()
-        if op == "EXEC":
-            out.append(Stmt(start + 1, label, op, operands))
-        else:
-            out.append(Stmt(start + 1, label, op, _split_operands(operands)))
-    return out
+    """Comment-free statements via the shared HLASM statement reader (#11944)."""
+    try:
+        parsed = read_statements(text, allow_col73_drift=True, col1_15="raise_non_exec")
+    except ContinuationError as exc:
+        raise Refused(str(exc)) from exc
+    return [Stmt(st.line, st.label, st.op, st.operands) for st in parsed]
 
 
 def _args(text: str) -> list[str]:

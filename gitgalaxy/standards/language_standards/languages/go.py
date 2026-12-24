@@ -20,6 +20,28 @@ _LVALUE = (
     r"\**[" + ID_START + r"][" + ID_CONTINUE + r"]*(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"]*|\[[^\]\n]{0,80}\])*"
 )
 
+# #11125: a write target holding a call, a cast or a type assertion (`getg().m.x`, `*(*T)(p)`, `v.(*T).f`): at least one
+# parenthesised group, nested at most three deep, then more field / index / call tails.
+_GROUP = r"\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,80}\)){0,80}\)){0,120}\)"
+_FIELD_OR_INDEX = r"(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"]*|\[[^\]\n]{0,80}\])"
+_CALL_TARGET = (
+    # the lookahead changes no match: it makes `=`, not `(`, the literal the line gate derives
+    r"(?=[^=\n]{0,300}=)"
+    r"\**(?:["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r"]*"
+    + _FIELD_OR_INDEX
+    + r"*\.?)?"
+    + _GROUP
+    + r"(?:"
+    + _FIELD_OR_INDEX
+    + r"|\.?"
+    + _GROUP
+    + r")*"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Go 1.22+ (Generics, Slog, Workspace paradigms)",
@@ -309,8 +331,12 @@ DEFINITION: dict[str, Any] = {
             + r"(?:[ \t]*,[ \t]*"
             + _LVALUE
             + r")*[ \t]*,[ \t]*_[ \t]*=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            r"|(?:^|[;{}])[ \t]*(?:(?:else[ \t]+)?(?:if|switch)[ \t]+)?"
+            + _CALL_TARGET
+            + r"[ \t]*(?:[-+*/%&|^]|<<|>>|&\^)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)"
-            r"|[" + ID_CONTINUE + r")\]][ \t]*<-[ \t]*\S"
+            # #11125: a send, not a receive after a keyword (`case <-done:`) or a channel type (`c <-chan int`)
+            r"|[" + ID_CONTINUE + r")\]](?<!\bcase)(?<!\breturn)(?<!\brange)[ \t]*<-(?![ \t]*chan\b)[ \t]*\S"
             r"|\batomic\.(?:Add|Store|Swap|CompareAndSwap)[" + ID_CONTINUE + r"]*\(|\bdelete\(",
             re.M,
         ),

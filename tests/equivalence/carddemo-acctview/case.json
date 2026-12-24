@@ -39,6 +39,7 @@
     {"name": "pf3-back-to-menu", "aid": "DFHPF3",
      "commarea": {"CDEMO-FROM-TRANID": "CM00", "CDEMO-FROM-PROGRAM": "COMEN01C", "CDEMO-USER-ID": "USER0001",
                   "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1}},
+    {"name": "pf3-carries-customer-names", "aid": "DFHPF3", "commarea": {"CDEMO-FROM-TRANID": "CM00", "CDEMO-FROM-PROGRAM": "COMEN01C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1, "CDEMO-CUST-MNAME": "QUINCY", "CDEMO-CUST-LNAME": "ZEPHYR"}, "why": "#11415 (mutation survivors dff58f1cc3): the XCTL's COMMAREA carries the customer's names on; non-blank, so the object's middle name is compared"},
     {"name": "xref-file-notopen", "aid": "DFHENTER",
      "commarea": {"CDEMO-FROM-TRANID": "CAVW", "CDEMO-FROM-PROGRAM": "COACTVWC", "CDEMO-USER-ID": "USER0001",
                   "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1},

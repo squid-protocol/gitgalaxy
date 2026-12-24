@@ -36,6 +36,8 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from gitgalaxy.core.hlasm_statements import read_statements
+
 FAMILY_MACRO = "macro-level CICS"
 FAMILY_ASSEMBLER = "CICS Assembler"
 FAMILIES = (FAMILY_MACRO, FAMILY_ASSEMBLER)
@@ -63,7 +65,6 @@ _LITERAL = re.compile(r"'[^'\n]*'|\"[^\"\n]*\"")
 _ASM_STATEMENT = re.compile(r"^(\S*)[ \t]+(\S+)(?:[ \t]+(.*))?$")
 _TYPE_OPERAND = re.compile(rf"(?:^|,)[ \t]*TYPE[ \t]*=[ \t]*([{_SYM}]*)", re.I)
 _CSATCA = re.compile(rf"(?<![{_SYM}])CSATCA(?![{_SYM}])", re.I)
-_STATEMENT_LIMIT = 200  # lines one statement may continue over (as hlasm_cics)
 
 
 @dataclass(frozen=True)
@@ -110,23 +111,11 @@ def cobol_hits(texts: Sequence[str]) -> list[Hit]:
 
 
 def _asm_statements(lines: Sequence[str]) -> list[tuple[int, str]]:
-    """(first line, statement text) of each assembler statement: comment lines (`*` / `.*` in column 1) dropped, a
-    statement continued by a non-blank column 72 resumed at column 16, the sequence field (73-80) dropped."""
+    """(first line, statement text) of each assembler statement via the shared HLASM statement reader (#11944)."""
     out: list[tuple[int, str]] = []
-    i, total = 0, len(lines)
-    while i < total:
-        line = lines[i]
-        if not line.strip() or line.startswith(("*", ".*")):
-            i += 1
-            continue
-        first, stmt, steps = i + 1, line[:71].rstrip(), 0
-        while len(line) > 71 and line[71] not in " \t" and i + 1 < total and steps < _STATEMENT_LIMIT:
-            i += 1
-            steps += 1
-            line = lines[i]
-            stmt += " " + line[15:71].strip() if len(line) > 15 else ""
-        out.append((first, stmt))
-        i += 1
+    for st in read_statements(lines, allow_col73_drift=True, col1_15="exec_keep"):
+        text = f"{st.label} {st.op} {st.operands}" if st.operands else f"{st.label} {st.op}"
+        out.append((st.line, text))
     return out
 
 
@@ -139,11 +128,8 @@ def assembler_hits(lines: Sequence[str]) -> list[Hit]:
     """Evidence in an assembler source (raw lines). A macro TABLE source (DFHFCT ...) and a BMS map source (DFHMSD ...)
     hold neither a macro-level call nor a command-level prologue, so they have no hit."""
     out: list[Hit] = []
-    for n, stmt in _asm_statements(lines):
-        m = _ASM_STATEMENT.match(stmt)
-        if not m:
-            continue
-        op, operands = m.group(2).upper(), m.group(3) or ""
+    for st in read_statements(lines, allow_col73_drift=True, col1_15="exec_keep"):
+        n, op, operands = st.line, st.op, st.operands
         if op in {f"DFH{x}" for x in MACROS}:
             t = _TYPE_OPERAND.search(operands)
             if t:

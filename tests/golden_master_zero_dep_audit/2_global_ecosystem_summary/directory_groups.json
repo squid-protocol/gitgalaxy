@@ -1965,20 +1965,20 @@
       "avg_exposures": {
         "api_exposure": 2.89,
         "churn": 0.0,
-        "cognitive_load": 15.98,
-        "concurrency": 4.71,
+        "cognitive_load": 15.1,
+        "concurrency": 3.92,
         "dead_code": 0.0,
         "documentation": 69.94,
-        "safety_score": 32.92,
+        "safety_score": 32.78,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 53.81,
+        "state_flux": 53.53,
         "tech_debt": 64.23,
         "verification": 14.39
       },
       "file_count": 30,
-      "total_mass": 2630.6
+      "total_mass": 2604.6
     },
     "dockerfile/moby/builder/remotecontext": {
       "avg_exposures": {
@@ -2402,20 +2402,20 @@
       "avg_exposures": {
         "api_exposure": 3.69,
         "churn": 0.0,
-        "cognitive_load": 41.1,
+        "cognitive_load": 41.39,
         "concurrency": 0.0,
         "dead_code": 1.82,
         "documentation": 29.66,
-        "safety_score": 50.82,
+        "safety_score": 51.14,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 74.91,
+        "state_flux": 74.99,
         "tech_debt": 41.14,
         "verification": 60.29
       },
       "file_count": 8,
-      "total_mass": 9715.12
+      "total_mass": 9904.12
     },
     "go/go_runtime_rand": {
       "avg_exposures": {
@@ -2440,11 +2440,11 @@
       "avg_exposures": {
         "api_exposure": 4.92,
         "churn": 0.0,
-        "cognitive_load": 22.69,
+        "cognitive_load": 22.65,
         "concurrency": 29.31,
         "dead_code": 0.0,
         "documentation": 27.11,
-        "safety_score": 46.03,
+        "safety_score": 46.02,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -2453,7 +2453,7 @@
         "verification": 57.82
       },
       "file_count": 7,
-      "total_mass": 2429.76
+      "total_mass": 2428.76
     },
     "go/kubernetes_kubectl_tls": {
       "avg_exposures": {
@@ -6126,20 +6126,20 @@
       "avg_exposures": {
         "api_exposure": 5.13,
         "churn": 0.0,
-        "cognitive_load": 8.72,
+        "cognitive_load": 9.18,
         "concurrency": 13.08,
         "dead_code": 0.0,
         "documentation": 35.44,
-        "safety_score": 37.65,
+        "safety_score": 37.88,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 38.89,
-        "state_flux": 28.54,
+        "state_flux": 31.3,
         "tech_debt": 48.43,
         "verification": 27.72
       },
       "file_count": 9,
-      "total_mass": 1650.3
+      "total_mass": 1678.3
     },
     "rust/bevy_asset_examples": {
       "avg_exposures": {
@@ -6183,7 +6183,7 @@
       "avg_exposures": {
         "api_exposure": 4.44,
         "churn": 0.0,
-        "cognitive_load": 4.57,
+        "cognitive_load": 4.58,
         "concurrency": 0.0,
         "dead_code": 1.25,
         "documentation": 51.47,
@@ -6191,50 +6191,50 @@
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 38.89,
-        "state_flux": 13.4,
+        "state_flux": 13.48,
         "tech_debt": 36.79,
         "verification": 36.34
       },
       "file_count": 9,
-      "total_mass": 2874.42
+      "total_mass": 2878.42
     },
     "rust/syn": {
       "avg_exposures": {
         "api_exposure": 5.55,
         "churn": 0.0,
-        "cognitive_load": 15.62,
+        "cognitive_load": 19.65,
         "concurrency": 1.86,
         "dead_code": 0.0,
         "documentation": 62.21,
-        "safety_score": 33.55,
+        "safety_score": 35.15,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 31.28,
+        "state_flux": 43.78,
         "tech_debt": 52.76,
         "verification": 40.89
       },
       "file_count": 8,
-      "total_mass": 649.8
+      "total_mass": 730.8
     },
     "rust/tokio": {
       "avg_exposures": {
         "api_exposure": 12.26,
         "churn": 0.0,
-        "cognitive_load": 12.8,
+        "cognitive_load": 12.93,
         "concurrency": 53.46,
         "dead_code": 0.0,
         "documentation": 38.26,
-        "safety_score": 28.72,
+        "safety_score": 28.78,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 14.86,
+        "state_flux": 16.12,
         "tech_debt": 48.74,
         "verification": 26.06
       },
       "file_count": 13,
-      "total_mass": 1602.32
+      "total_mass": 1609.32
     },
     "rust/tokio_util_rand": {
       "avg_exposures": {
@@ -6259,20 +6259,20 @@
       "avg_exposures": {
         "api_exposure": 7.89,
         "churn": 0.0,
-        "cognitive_load": 9.09,
+        "cognitive_load": 9.28,
         "concurrency": 6.48,
         "dead_code": 0.0,
         "documentation": 71.42,
-        "safety_score": 42.52,
+        "safety_score": 42.64,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 37.89,
+        "state_flux": 39.64,
         "tech_debt": 70.98,
         "verification": 64.47
       },
       "file_count": 5,
-      "total_mass": 4239.16
+      "total_mass": 4291.16
     },
     "scala": {
       "avg_exposures": {

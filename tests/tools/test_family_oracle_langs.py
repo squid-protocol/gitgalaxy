@@ -1033,6 +1033,23 @@ _MUTATIONS = [
         ),
         6,
     ),
+    (
+        "go",
+        (
+            "package p\nfunc M(p *T) { var a = 1; b := 2; _ = b; a = b; a += 1; a++; p.x().y = 1; *(*int)(q) = 1; ch <- a; "
+            "<-ch; delete(m, a); atomic.AddInt32(&n, 1); atomic.LoadInt32(&n) }"
+        ),
+        8,
+    ),
+    (
+        "rust",
+        (
+            "fn M(s: &mut S) { let mut a = 1; const B: u8 = 1; a = 2; a += 1; s.0.x = a; *s.v.get_mut(0) = a; "
+            "v.push(a); v.push::<u8>(a); c.borrow_mut(); std::mem::swap(a, b); v.len(); "
+            "match a { 1 => a = 2, _ => {} } }"
+        ),
+        9,
+    ),
 ]
 
 

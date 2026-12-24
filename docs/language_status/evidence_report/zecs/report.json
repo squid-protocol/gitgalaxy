@@ -1974,6 +1974,12 @@
     2,
     2
    ],
+   "est-bdld-sort-bdldset": [
+    1,
+    1,
+    0,
+    0
+   ],
    "est-hkep-hkepadd": [
     3,
     3,
@@ -2190,11 +2196,23 @@
     9,
     10
    ],
+   "est-mqsa-mqsasrq": [
+    3,
+    3,
+    8,
+    8
+   ],
    "est-mqsa-mqsasta": [
     2,
     2,
     4,
     4
+   ],
+   "est-mqsa-mqsasub": [
+    2,
+    2,
+    6,
+    6
    ],
    "est-mqsa-mqsatmc": [
     1,
@@ -3175,10 +3193,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "5de5110d80daf7467f4975db4dcd71d1509a2de2",
+   "sha": "7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
    "translator": {
-    "files": 233,
-    "sha256": "65dfa5227fcbe817d719f6967bd4a84683f93e1ec548e66c61fe094884336eb9"
+    "files": 239,
+    "sha256": "1780754dfb19d54689e71df1fb5c2ff18cc7c5f3ba69d780b9627590c9a2bf5b"
    }
   },
   "sweeps": {}
@@ -9264,8 +9282,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 5de5110d80daf7467f4975db4dcd71d1509a2de2",
-   "python tests/tools/evidence_report.py zecs --baseline --sha 5de5110d80daf7467f4975db4dcd71d1509a2de2",
+   "python tests/tools/cics_census.py survey --baseline --sha 7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
+   "python tests/tools/evidence_report.py zecs --baseline --sha 7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases zecs-ecs001,zecs-ecs001-linked,zecs-zecs000,zecs-zecs001,zecs-zecs002,zecs-zecs003,zecs-zecsnc,zecs-zecsplt",
    "python tests/tools/evidence.py prove zecs-ecs001 zecs-zecs000 zecs-zecs001 zecs-zecs002 zecs-zecs003 zecs-zecsnc zecs-zecsplt",
@@ -9287,13 +9305,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "5de5110d80daf7467f4975db4dcd71d1509a2de2",
+   "sha": "7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
    "translator": {
-    "files": 233,
-    "sha256": "65dfa5227fcbe817d719f6967bd4a84683f93e1ec548e66c61fe094884336eb9"
+    "files": 239,
+    "sha256": "1780754dfb19d54689e71df1fb5c2ff18cc7c5f3ba69d780b9627590c9a2bf5b"
    }
   },
-  "translator_commit": "5de5110d80daf7467f4975db4dcd71d1509a2de2",
+  "translator_commit": "7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -9336,6 +9354,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "65dfa5227fcbe817d719f6967bd4a84683f93e1ec548e66c61fe094884336eb9"
+  "fingerprint": "1780754dfb19d54689e71df1fb5c2ff18cc7c5f3ba69d780b9627590c9a2bf5b"
  }
 }

@@ -2408,10 +2408,35 @@ BATCH_FORMAT = (
     'input is `@generate`: the named fields\' generator specs are replaced, "records" is optional.\n'
     '- "sysin": the SYSIN text, or "parm": the PARM text, replacing the case\'s (one of each per try).\n'
     '- a fault run: "fault": {"plan": [{"dd": DD, "op": "OPEN" | "READ" | "WRITE" | ..., "nth": 1, "status": '
-    '"NN"}]}, the same shape as the case\'s `faults`: run as its own run beside the main one.'
+    '"NN"}]}, the same shape as the case\'s `faults`: run as its own run beside the main one. The fault run may also '
+    'state its own "sysin" (text) and "ims_seed" ({DBD: {"insert": [{"after": N, "segment": S, "like": M, '
+    '"fields": {FIELD: value}}]}}); "plan" may be [] when it states either.'
 )
 _NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
 _BATCH_KINDS = ("dataset", "generate", "sysin", "parm", "fault")
+
+
+def _fault_run(name: str, p: dict[str, Any]) -> dict[str, Any]:
+    """The case `faults` entry of a `fault` input: a plan, and the run's own SYSIN / IMS records (#6967)."""
+    fault = p["fault"]
+    shape = (
+        f'{name}: `fault` is {{"plan": [{{"dd": DD, "op": ..., "nth": 1, ...}}]}}, and may state "sysin" (text) or '
+        '"ims_seed" (an object), with "plan": [] when it does'
+    )
+    if not isinstance(fault, dict) or set(fault) - {"plan", "sysin", "ims_seed"}:
+        raise SystemExit(shape)
+    plan, sysin, seed = fault.get("plan", []), fault.get("sysin"), fault.get("ims_seed")
+    if (
+        not isinstance(plan, list)
+        or not all(isinstance(x, dict) and x.get("dd") for x in plan)
+        or not (sysin is None or isinstance(sysin, str))
+        or not (seed is None or (isinstance(seed, dict) and seed))
+        or not (plan or sysin is not None or seed)
+    ):
+        raise SystemExit(shape)
+    out = {"name": name, "plan": plan, "why": str(p.get("why") or "survivor_attack.py try")}
+    out.update({k: v for k, v in (("sysin", sysin), ("ims_seed", seed)) if v is not None})
+    return out
 
 
 def batch_trial(case: dict[str, Any], corpus: Path, proposals: list[dict[str, Any]], work: Path) -> dict[str, Any]:
@@ -2470,10 +2495,7 @@ def batch_trial(case: dict[str, Any], corpus: Path, proposals: list[dict[str, An
                 raise SystemExit(f"{name}: `{kind}` is a string")
             out[kind] = p[kind]
         else:
-            plan = p["fault"].get("plan") if isinstance(p["fault"], dict) else None
-            if not isinstance(plan, list) or not plan or not all(isinstance(x, dict) and x.get("dd") for x in plan):
-                raise SystemExit(f'{name}: `fault` is {{"plan": [{{"dd": DD, "op": ..., "nth": 1, ...}}]}}')
-            faults.append({"name": name, "plan": plan, "why": str(p.get("why") or "survivor_attack.py try")})
+            faults.append(_fault_run(name, p))
     if added:
         out = st.with_records(out, corpus, added, work)
     out["faults"] = faults

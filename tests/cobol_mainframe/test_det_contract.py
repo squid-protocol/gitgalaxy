@@ -734,7 +734,7 @@ def _args(effect: dict) -> list[tuple[str, str]]:
 
 def test_call_static_and_dynamic_targets() -> None:
     a, b, c = _calls_of("CALL 'SUB1'.\nCALL \"SUB2\"\n    USING WS-A.\nCALL WS-PGM OF WS-TAB (WS-I) USING WS-A.")
-    assert (a["line"], a["program"], a["using"], a["returning"], a["condition_phrase"]) == (1, "SUB1", [], None, None)
+    assert (a["line"], a["program"], a["using"], a["returning"]) == (1, "SUB1", [], None) and "conditions" not in a
     assert b["program"] == "SUB2" and _args(b) == [("REFERENCE", "WS-A")]
     assert c["line"] == 4 and c["identifier"] == "WS-PGM OF WS-TAB(WS-I)" and "program" not in c
 
@@ -774,7 +774,7 @@ def test_call_by_modes_persist_and_operands_keep_their_qualifiers() -> None:
 )
 def test_call_argument_list_ends_and_names_its_condition_phrase(tail: str, phrase: str | None) -> None:
     (e,) = _calls_of(f"CALL 'S' USING WS-A\n    {tail}")
-    assert _args(e) == [("REFERENCE", "WS-A")] and e["condition_phrase"] == phrase
+    assert _args(e) == [("REFERENCE", "WS-A")] and e.get("conditions") == ([phrase] if phrase else None)
 
 
 def test_call_in_a_comment_literal_or_data_name_is_no_call() -> None:
@@ -1419,7 +1419,7 @@ def test_assembler_macro_continuation_and_locate_mode() -> None:
 
 def test_assembler_file_macros_render_and_are_deterministic() -> None:
     c = K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM")
-    assert c["schema_version"] == 13
+    assert c["schema_version"] == 14
     md = K.render_markdown(c)
     assert (
         "- line 2: Assembler OPEN `FILEOUT` OUTPUT (DCB: DDNAME `OUTDD`, DSORG `PS`, RECFM `FB`, MACRF `(PM)`, SYNAD `BADOUT`)"
@@ -1752,3 +1752,105 @@ def test_pinned_burned_assembler_ends_are_listed_exactly(app: str, program: str,
     assert [e.get("internal", False) for e in got if e["kind"] == "end"] == [app == "zecs"] * sum(
         kind == "end" for _, kind in listed
     )
+
+
+@pytest.mark.parametrize(
+    "body, conditions",
+    [
+        (
+            "ON EXCEPTION CONTINUE NOT ON EXCEPTION CONTINUE END-CALL.",
+            ["ON EXCEPTION", "NOT ON EXCEPTION"],
+        ),
+        ("NOT EXCEPTION CONTINUE EXCEPTION CONTINUE.", ["NOT ON EXCEPTION", "ON EXCEPTION"]),
+        ("OVERFLOW CONTINUE NOT ON OVERFLOW CONTINUE.", ["ON OVERFLOW", "NOT ON OVERFLOW"]),
+        (
+            "ON EXCEPTION CALL 'B' ON EXCEPTION CONTINUE END-CALL\n    NOT ON EXCEPTION CONTINUE END-CALL.",
+            ["ON EXCEPTION", "NOT ON EXCEPTION"],
+        ),
+        # STRING takes OVERFLOW only, so the NOT ON EXCEPTION after it is the CALL's
+        (
+            "ON EXCEPTION STRING WS-A DELIMITED BY SIZE INTO WS-B\n    NOT ON EXCEPTION CONTINUE.",
+            ["ON EXCEPTION", "NOT ON EXCEPTION"],
+        ),
+        # DISPLAY takes no phrase in IBM's COBOL
+        ("ON EXCEPTION DISPLAY 'X' NOT ON EXCEPTION CONTINUE.", ["ON EXCEPTION", "NOT ON EXCEPTION"]),
+        # an END-IF closes the CALL nested inside it
+        (
+            "ON EXCEPTION IF A CALL 'B' END-IF\n    NOT ON EXCEPTION CONTINUE END-CALL.",
+            ["ON EXCEPTION", "NOT ON EXCEPTION"],
+        ),
+        ("ON EXCEPTION CALL 'B' NOT ON EXCEPTION CONTINUE.", ["ON EXCEPTION"]),
+        ("END-CALL ADD 1 TO X ON SIZE ERROR CONTINUE.", None),
+    ],
+)
+def test_call_keeps_every_condition_phrase_of_its_own(body: str, conditions: list | None) -> None:
+    e = _calls_of(f"CALL 'S'\n    {body}")[0]
+    assert e.get("conditions") == conditions
+
+
+def test_a_call_in_an_if_stops_at_its_end_if() -> None:
+    e = _calls_of("IF A CALL 'S' ON OVERFLOW CONTINUE END-IF\n    CALL 'T' ON EXCEPTION CONTINUE.")[0]
+    assert e["conditions"] == ["ON OVERFLOW"]
+
+
+def test_dynamic_call_and_cancel_list_the_names_the_source_gives() -> None:
+    src = "".join(
+        f"       {line}\n"
+        for line in (
+            "DATA DIVISION.",
+            "WORKING-STORAGE SECTION.",
+            " 01 WS-PGM PIC X(8) VALUE 'ALPHA'.",
+            " 01 WS-SRC PIC X(8) VALUE 'GAMMA'.",
+            " 01 WS-NONE PIC X(8).",
+            "PROCEDURE DIVISION.",
+            "    MOVE 'BETA' TO WS-PGM.",
+            "    MOVE WS-SRC TO WS-PGM.",
+            "    CALL WS-PGM.",
+            "    CANCEL WS-PGM.",
+            "    CALL WS-NONE.",
+            "    CALL WS-PGM (1).",
+            "    CALL WS-PGM OF WS-G.",
+        )
+    )
+    effects = K.source_effects(src)
+    got = [e.get("candidates") for e in effects if e["kind"] in ("call", "cancel")]
+    assert got == [["ALPHA", "BETA", "GAMMA"], ["ALPHA", "BETA", "GAMMA"], None, None, None]
+    md = K.render_markdown(K.build_contract("Demo", JAVA, src, "x.cbl"))
+    assert md.count("others possible: `ALPHA`, `BETA`, `GAMMA`") == 2
+
+
+def test_dynamic_call_reads_a_value_from_a_copybook() -> None:
+    from gitgalaxy.tools.cobol_to_java.det.source import Line
+
+    lines = [
+        Line(" 01 LIT-PGM PIC X(8) VALUE 'DSNTIAC'.", "lib/W.cpy", 1),
+        Line(" PROCEDURE DIVISION.", "DEMO.cbl", 2),
+        Line("     CALL LIT-PGM.", "DEMO.cbl", 3),
+    ]
+    (e,) = [e for e in K.expanded_effects(lines, "DEMO.cbl") if e["kind"] == "call"]
+    assert e["candidates"] == ["DSNTIAC"]
+
+
+@pytest.mark.parametrize(
+    "repository, clocks",
+    [
+        ("FUNCTION ALL INTRINSIC.", 2),
+        ("FUNCTION UPPER-CASE CURRENT-DATE INTRINSIC.", 2),
+        ("FUNCTION UPPER-CASE INTRINSIC.", 1),
+        ("CLASS C AS 'x'.", 1),
+    ],
+)
+def test_current_date_without_function_needs_the_repository(repository: str, clocks: int) -> None:
+    src = "".join(
+        f"       {line}\n"
+        for line in (
+            "ENVIRONMENT DIVISION.",
+            "CONFIGURATION SECTION.",
+            "REPOSITORY.",
+            f"    {repository}",
+            "PROCEDURE DIVISION.",
+            "    MOVE CURRENT-DATE TO WS-A.",
+            "    MOVE FUNCTION CURRENT-DATE TO WS-B.",
+        )
+    )
+    assert len([e for e in K.source_effects(src) if e["kind"] == "clock"]) == clocks

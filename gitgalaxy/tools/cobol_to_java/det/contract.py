@@ -10,7 +10,8 @@ module derives the part of that contract the translator and the COBOL source alr
   statements with their host variables, EXEC DLI commands, CALL statements (literal or identifier target, each USING
   argument with its BY mode, RETURNING, the condition phrases; a data-name target also lists the names its VALUE and
   MOVE literals give it, which is never claimed complete; where the translator can tell every name the item holds
-  when the CALL runs, ``targets`` lists them instead, ``det.dyncall``, schema 17), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the item
+  when the CALL runs, ``targets`` lists them instead, ``det.dyncall``, schema 17; an EXEC CICS LINK / XCTL whose
+  PROGRAM is a data item carries the same two keys, schema 18), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the item
   and its FROM source: SYSIN, the date, day or time, ...), CANCEL (one per program named) and each FUNCTION CURRENT-DATE
   (without FUNCTION where the REPOSITORY declares it intrinsic; a read of the run's clock); the file verbs (OPEN and CLOSE one per file, READ, WRITE, REWRITE, DELETE, START),
   SORT / MERGE and their RELEASE / RETURN (an in-memory table SORT is no effect), how the program ends (STOP RUN,
@@ -57,7 +58,7 @@ from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
 from gitgalaxy.tools.cobol_to_java.det.hlasm import _continues
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
-SCHEMA_VERSION = 17
+SCHEMA_VERSION = 18
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -533,16 +534,28 @@ def _statements(rest: str, starts: list[int], enders: list[int], tail: int) -> l
     return out
 
 
+def _program_identifier(e: dict[str, Any]) -> str | None:
+    """The data item an effect takes its program from: a CALL / CANCEL identifier, or what an EXEC CICS LINK / XCTL
+    writes in PROGRAM(...). None for a literal program and for any other effect."""
+    if e["kind"] in ("call", "cancel"):
+        return e.get("identifier")
+    if e["kind"] == "cics" and e.get("verb") in ("LINK", "XCTL"):
+        operand = e["options"].get("PROGRAM")
+        if operand and operand[0] not in "'\"":
+            return operand
+    return None
+
+
 def _add_candidates(effects: list[dict[str, Any]], code: str) -> None:
-    """Give each dynamic CALL / CANCEL of a plain data name the program names `code` puts in it (VALUE, MOVE literal,
+    """Give each dynamic CALL / CANCEL / CICS LINK / XCTL of a plain data name the program names `code` puts in it (VALUE, MOVE literal,
     MOVE chain). Others are possible: a table element, a group or STRING build and a parameter are not followed."""
-    dynamic = [e for e in effects if e["kind"] in ("call", "cancel") and _DATA_NAME.fullmatch(e.get("identifier", ""))]
+    dynamic = [(e, n) for e in effects if _DATA_NAME.fullmatch(n := _program_identifier(e) or "")]
     if not dynamic:
         return
     values = _cobol_value_map(code)
     moves = cobol_move_literals(code, values)
-    for e in dynamic:
-        name = e["identifier"].upper()
+    for e, identifier in dynamic:
+        name = identifier.upper()
         names = moves.get(name, set()) | ({values[name]} if name in values else set())
         if names:
             e["candidates"] = sorted(names)
@@ -1373,12 +1386,13 @@ def screen_layouts(project: Path, java: str) -> list[dict[str, Any]]:
 
 
 def _add_targets(effects: list[dict[str, Any]], dynamic_calls: list | tuple) -> list[dict[str, Any]]:
-    """Give each dynamic CALL the translator resolved (``det.dyncall.resolved``) its full ``targets``, in place of the
-    partial ``candidates``."""
+    """Give each dynamic CALL and CICS LINK / XCTL the translator resolved (``det.dyncall.resolved``) its full
+    ``targets``, in place of the partial ``candidates``."""
     known = {(line, name.upper()): names for line, name, names in dynamic_calls}
     for e in effects:
-        if e["kind"] == "call" and "identifier" in e and "program" not in e:
-            names = known.get((e["line"], " ".join(e["identifier"].upper().split()).replace(" IN ", " OF ")))
+        identifier = _program_identifier(e)
+        if identifier and e["kind"] != "cancel" and "program" not in e:
+            names = known.get((e["line"], " ".join(identifier.upper().split()).replace(" IN ", " OF ")))
             if names is not None:
                 e["targets"] = list(names)
                 e.pop("candidates", None)
@@ -1456,7 +1470,7 @@ def _effect_line(e: dict[str, Any]) -> str:
         if e.get("verb") is None:
             return f"- {where}: CICS (unparsed, keep as is): `{e['text']}`"
         opts = ", ".join(f"{k}({e['options'][k]})" if e["options"][k] is not None else k for k in e["options"])
-        return f"- {where}: CICS `{e['verb']}` {opts}".rstrip()
+        return f"- {where}: CICS `{e['verb']}` {opts}".rstrip() + _target_text(e)
     if e["kind"] == "sql":
         hv = ", ".join(e["host_variables"]) or "none"
         return f"- {where}: SQL {e['statement']}: `{e['text']}` (host variables: {hv})"
@@ -1574,7 +1588,8 @@ def _target_text(e: dict[str, Any]) -> str:
     if "targets" not in e:
         return _candidate_text(e)
     names = ", ".join(f"`'{n}'`" for n in e["targets"])
-    return f" (the names it can hold when the CALL runs: {names})"
+    ran = "command" if e["kind"] == "cics" else "CALL"
+    return f" (the names it can hold when the {ran} runs: {names})"
 
 
 def _call_text(e: dict[str, Any]) -> str:

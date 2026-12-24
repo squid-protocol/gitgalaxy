@@ -164,17 +164,24 @@ class Svg:
         self.add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" class="{cls}">{t}</rect>')
 
 
-def stacked(svg: Svg, x, y, w, h, values, classes, titles, label_min=26, label_cls=None, names=None, min_w=0) -> None:
+def stacked(svg: Svg, x, y, w, h, values, classes, titles, label_min=26, label_cls=None, names=None, min_w=0,
+            marks=None) -> None:  # fmt: skip
     """A 100%-width stacked bar with 2px surface gaps and in-segment counts where they fit. A non-zero segment is at
-    least `min_w` wide (taken from the wider ones), so a single program never vanishes into a sliver."""
+    least `min_w` wide (taken from the wider ones), so a single program never vanishes into a sliver.
+    `marks`: per segment, what follows its count (a footnote's `*`)."""
     total = sum(values)
     if not total:
         svg.rect(x, y, w, h, "track", rx=4)
         return
     segs = [
-        (v, c, t, lc, nm)
-        for v, c, t, lc, nm in zip(
-            values, classes, titles, label_cls or [None] * len(values), names or [None] * len(values)
+        (v, c, t, lc, nm, mk)
+        for v, c, t, lc, nm, mk in zip(
+            values,
+            classes,
+            titles,
+            label_cls or [None] * len(values),
+            names or [None] * len(values),
+            marks or [""] * len(values),
         )
         if v
     ]
@@ -188,17 +195,37 @@ def stacked(svg: Svg, x, y, w, h, values, classes, titles, label_min=26, label_c
         if short and room > need:
             widths = [min_w if i in short else sw - need * sw / room for i, sw in enumerate(widths)]
     cx = x
-    for i, ((v, c, t, lc, nm), sw) in enumerate(zip(segs, widths)):
+    for i, ((v, c, t, lc, nm, mk), sw) in enumerate(zip(segs, widths)):
         rx = 4 if i in (0, len(segs) - 1) else 0
         svg.rect(cx, y, sw, h, c, rx=rx, title=t)
-        long = f"{nm} · {v}" if nm else None
+        long = f"{nm} · {v}{mk}" if nm else None
         if long and sw >= 7.4 * len(long) + 14:  # a named label only where it fits inside its segment
             lab = long
         else:
-            lab = v if sw >= max(min(label_min, min_w or label_min), 7.4 * len(str(v)) + 8) else None
+            lab = f"{v}{mk}" if sw >= max(min(label_min, min_w or label_min), 7.4 * len(f"{v}{mk}") + 8) else None
         if lab is not None:
             svg.text(cx + sw / 2, y + h / 2 + 5, lab, cls=lc or "on-dark", size=13, weight=600, anchor="middle")
         cx += sw + gap
+
+
+def _assumed_from(sy: dict[str, Any]) -> tuple[int, int, int]:
+    """The jobs at S2, S3 and S4 or above only on a named assumption, cumulative like the captions."""
+    a2 = sy.get("assumed_from_s1") or 0
+    return a2, a2 - (sy.get("s2_assumed") or 0), sy.get("s4_assumed") or 0
+
+
+def assumed_footnote(sy: dict[str, Any] | None) -> str:
+    """What `*` means, with the split of the total row's starred counts (owner 2026-12-24); "" when nothing has one."""
+    if not sy:
+        return ""
+    s4 = sy["levels"].get("S4") or 0
+    s3 = s4 + (sy["levels"].get("S3") or 0)
+    held = (s3 + (sy["levels"].get("S2") or 0), s3, s4)
+    split = [f"{lv}: {n} proven + {a} assumed" for lv, n, a in zip(("S2", "S3", "S4"), held, _assumed_from(sy)) if a]
+    if not split:
+        return ""
+    return (f"* Includes jobs that match only on a named assumption about z/OS, so they are not proven. In all: "
+            f"{'; '.join(reversed(split))}.")  # fmt: skip
 
 
 def wrap(text: str, width: float, char_w: float) -> list[str]:
@@ -532,32 +559,33 @@ def render(prog: dict[str, Any]) -> str:
             s.text(r_x + 12, y + 23, f"No operating jobs (of {sy['jobs']}: {cl.get('build') or 0} build, "
                    f"{cl.get('unclassified') or 0} uncl.)", cls="t3", size=12)  # fmt: skip
             return False
-        # A job is drawn at the rung it reaches (owner 2026-12-24); one that reaches it on a named assumption is striped, so a
-        # full bar never reads as all proven. The record keeps it at the rung it is proven at: S1, or S3 for some at S4.
+        # A job is drawn at the rung it reaches (owner 2026-12-24); a count that holds one there on a named assumption has
+        # a `*`, and the footnote under the bars says how many are proven. The record keeps such a job at the rung it is proven
+        # at: S1, or S3 for some at S4.
         rung = [sy["levels"].get(lv) or 0 for lv, _ in S_STATES]
         from_s1 = sy.get("assumed_from_s1") or 0
         a2x, a3x, a4x = (sy.get(k) or 0 for k in ("s2_assumed", "s3_assumed", "s4_assumed"))
         from_s3 = a4x - (from_s1 - a2x - a3x)  # at S4 on an assumption, proven at S3
         rung[1] -= from_s1
         rung[3] -= from_s3
-        segs = [(rung[0], "sy0", 0, ""), (rung[1], "sy1", 1, "")]
-        for i, a in ((2, a2x), (3, a3x), (4, a4x)):
-            segs += [(rung[i], f"sy{i}", i, ""), (a, f"sy{i}a", i, " on an assumption, not proven")]
+        on = [0, 0, a2x, a3x, a4x]
         stacked(
             s,
             r_x,
             y + 5,
             r_w,
             bar_h,
-            [v for v, *_ in segs],
-            [c for _, c, *_ in segs],
+            [p + a for p, a in zip(rung, on)],
+            [f"sy{i}" for i in range(5)],
             [
-                f"{nm}: {v} job{'s' * (v != 1)} at {S_STATES[i][0]}{on or f' ({S_STATES[i][1]})'}"
-                for v, _, i, on in segs
+                f"{nm}: {p + a} job{'s' * (p + a != 1)} at {S_STATES[i][0]} "
+                + (f"({p} proven + {a} assumed)" if a else f"({S_STATES[i][1]})")
+                for i, (p, a) in enumerate(zip(rung, on))
             ],
-            label_cls=[SY_LABEL_CLS[i] for _, _, i, _ in segs],
-            names=[S_STATES[i][0] for _, _, i, _ in segs],
-            min_w=22,
+            label_cls=SY_LABEL_CLS,
+            names=[lv for lv, _ in S_STATES],
+            min_w=24,  # "1*" fits
+            marks=["*" if a else "" for a in on],
         )
         s1_n = sy["levels"].get("S1")
         s4_n = sy["levels"].get("S4") or 0
@@ -565,14 +593,12 @@ def render(prog: dict[str, Any]) -> str:
         s2_n = (sy["levels"].get("S2") or 0) + s3_n  # cumulative: an S3 job is an S2 job too
         of = sy.get("of", sy["jobs"])
         what = "operating" if sy.get("denominator") == "operating" else "jobs"
-        # every job at the rung, cumulative; how many of them rest on a named assumption is said once, after the counts
-        a2, a3, a4 = from_s1, from_s1 - a2x, a4x
-        n_on = from_s1 + from_s3
+        a2, a3, a4 = _assumed_from(sy)  # every job at the rung, cumulative; the `*` is the footnote's
         parts = []
         if s1_n is not None:
             parts.append(f"S1: {s1_n + s2_n}")
         rungs = [("S2", s2_n, a2), ("S3", s3_n, a3), ("S4", s4_n, a4)]
-        shown = [f"{lv}: {n + a}" for lv, n, a in rungs if n or a or lv == "S2"]
+        shown = [f"{lv}: {n + a}{'*' * bool(a)}" for lv, n, a in rungs if n or a or lv == "S2"]
         parts.append(f"{' · '.join(shown)} / {of} {what}")
         cl = sy.get("classes") or {}
         if sy.get("denominator") == "operating" and cl:
@@ -585,8 +611,8 @@ def render(prog: dict[str, Any]) -> str:
         n_asm = len(sy.get("assumed") or {})
         if n_unp:
             parts.append(f"{n_unp} unprovable")
-        if n_on or n_asm:
-            parts.append(f"{n_on or n_asm} assumed")
+        if n_asm and not (a2 or a4):  # none of them is on the bar past the rung it is proven at
+            parts.append(f"{n_asm} assumed")
         if sy.get("job_cases") and not s2_n and not a2:
             n = len(sy["job_cases"])
             parts.append(f"{n} case{'s' * (n != 1)} not in CI")
@@ -671,9 +697,9 @@ def render(prog: dict[str, Any]) -> str:
             s.text(cx, cy + 16, f"({', '.join(unmeasured)} not measured yet)", cls="t3", size=11.5)
         elif any(e["system"].get("assumed_from_s1") for e in estates.values() if e.get("system")):
             cx, cy = r_x + 14 + 2 * cell_w, y + 36 + 38
-            s.rect(cx, cy, 13, 13, "sy4a", rx=3, title="Striped: reaches the rung on a named assumption, not proven")
-            s.text(cx + 19, cy + 11, "Striped", cls="t1", size=12.5, weight=700)
-            s.text(cx + 19, cy + 26, "assumed, not proven", cls="t3", size=11.5)
+            s.text(cx + 2, cy + 14, "*", cls="t1", size=17, weight=700)
+            s.text(cx + 19, cy + 11, "Some assumed", cls="t1", size=12.5, weight=700)
+            s.text(cx + 19, cy + 26, "see the footnote", cls="t3", size=11.5)
     y += leg_h + 24
 
     band(
@@ -693,6 +719,8 @@ def render(prog: dict[str, Any]) -> str:
         bold=True,
     )
     notes = []
+    if star := assumed_footnote(_sum_system(estates)):
+        notes.append(star)
     if n_net:
         parts = [f"{net[f]} {lab}" for f, lab in progress_report.NETTED_CLASSES if net.get(f)]
         notes.append(f"Every branch is net of {', '.join(parts)} outcomes, each named in its evidence report.")
@@ -1131,22 +1159,15 @@ def render(prog: dict[str, Any]) -> str:
     {"".join(f".lv{i} {{ fill: {c}; }} " for i, c in enumerate(LADDER_DARK))}
     {"".join(f".s{i} {{ fill: {c}; }} " for i, c in enumerate(STATUS_DARK))}
     {"".join(f".sy{i} {{ fill: {c}; }} " for i, c in enumerate(SY_DARK))}
-    {"".join(f".sy{i}a {{ fill: url(#asm{i}); }} " for i in (2, 3, 4))}
     .st-good {{ fill: #3ccf98; }} .st-warn {{ fill: none; stroke: #c98500; stroke-width: 2; }}
     .st-warn-fill {{ fill: #c98500; }} .st-none {{ fill: none; stroke: #8a8984; stroke-width: 2; }}
     .slot {{ fill: none; stroke: #3a3d47; stroke-width: 1.5; stroke-dasharray: 5 5; }}
     .ln2 {{ fill: none; stroke: {LADDER_DARK[2]}; stroke-width: 2.5; stroke-linejoin: round; }}
     .ln1 {{ fill: none; stroke: {LADDER_DARK[1]}; stroke-width: 2.5; stroke-dasharray: 6 4; }}
   </style>"""
-    stripes = "".join(  # a rung reached on an assumption: that rung's colour, striped
-        f'<pattern id="asm{i}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
-        f'<rect width="8" height="8" fill="{SY_DARK[i]}"/><rect width="2.5" height="8" fill="#ffffff" fill-opacity="0.32"/>'
-        f"</pattern>"
-        for i in (2, 3, 4)
-    )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H:.0f}" width="{W}" height="{H:.0f}" '
-        f'role="img" aria-labelledby="ttl"><title id="ttl">COBOL to Java: where we stand</title>{style}<defs>{stripes}</defs>'
+        f'role="img" aria-labelledby="ttl"><title id="ttl">COBOL to Java: where we stand</title>{style}'
         f'<rect class="bg" width="{W}" height="{H:.0f}" rx="16"/>' + "".join(s.parts) + "</svg>"
     )
 

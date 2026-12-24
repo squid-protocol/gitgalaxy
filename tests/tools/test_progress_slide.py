@@ -419,7 +419,7 @@ def _s_caption(sy):
         ("S3", s3 + s4, a2 - sy.get("s2_assumed", 0)),
         ("S4", s4, sy.get("s4_assumed", 0)),
     ]
-    return " · ".join(f"{lv}: {n + a}" for lv, n, a in rungs if n or a or lv == "S2")
+    return " · ".join(f"{lv}: {n + a}{'*' * bool(a)}" for lv, n, a in rungs if n or a or lv == "S2")
 
 
 def test_each_training_codebase_has_an_s_bar_from_the_report(report):
@@ -554,25 +554,33 @@ def test_an_estate_with_no_job_record_is_not_measured_never_no_jobs(report):
     assert not any(t.startswith("CICS test suite: no JCL job") for t in titles)
 
 
-def test_an_assumed_job_is_drawn_at_the_rung_it_reaches_and_striped(report):
-    """Owner 2026-12-24: a job at S4 on an assumption is on the S4 part of the bar, not back at S1; striped, never as proven."""
+def test_an_assumed_job_is_counted_at_the_rung_it_reaches_with_a_footnote(report):
+    """Owner 2026-12-24: a job at S4 on an assumption is in the S4 count, not back at S1; a `*` leads to the footnote with the split."""
     rep = copy.deepcopy(report)
     key, e = next((k, e) for k, e in rep["ladder"]["estates"].items() if e["system"].get("of"))
     e["system"].update(levels={"S0": 0, "S1": 6, "S2": 1, "S3": 2, "S4": 1}, of=10, assumed={"X": {}},
                        s2_assumed=1, s3_assumed=2, s4_assumed=1, assumed_from_s1=4)  # fmt: skip
     svg = ps.render(rep)
-    assert any("S1: 10 · S2: 8 · S3: 6 · S4: 2 / 10 operating" in t and t.endswith("4 assumed") for t in _texts(svg))
+    assert any("S1: 10 · S2: 8* · S3: 6* · S4: 2* / 10 operating" in t and "assumed" not in t for t in _texts(svg))
     nm = ps.ESTATE_NAMES.get(key, key)
     mine = [t for t in _titles(svg) if t.startswith(f"{nm}: ") and re.search(r" jobs? at S\d", t)]
-    assert [re.sub(r" \(.*", "", t).removeprefix(f"{nm}: ") for t in mine] == [
-        "2 jobs at S1", "1 job at S2", "1 job at S2 on an assumption, not proven", "2 jobs at S3",
-        "2 jobs at S3 on an assumption, not proven", "1 job at S4", "1 job at S4 on an assumption, not proven"]  # fmt: skip
-    assert "Striped" in _texts(svg) and 'class="sy4a"' in svg and 'id="asm4"' in svg
+    assert [t.removeprefix(f"{nm}: ") for t in mine][1:] == [
+        "2 jobs at S2 (1 proven + 1 assumed)", "4 jobs at S3 (2 proven + 2 assumed)", "2 jobs at S4 (1 proven + 1 assumed)"]  # fmt: skip
+    assert mine[0].startswith(f"{nm}: 2 jobs at S1 (") and "Striped" not in svg and "<pattern" not in svg
     # one proven at S3 that is at S4 on an assumption leaves the S3 part: no job is drawn twice
     e["system"].update(s4_assumed=2)
     titles = _titles(ps.render(rep))
-    assert f"{nm}: 2 jobs at S4 on an assumption, not proven" in titles
-    assert any(t.startswith(f"{nm}: 1 job at S3 (") for t in titles)
+    assert f"{nm}: 3 jobs at S4 (1 proven + 2 assumed)" in titles
+    assert f"{nm}: 3 jobs at S3 (1 proven + 2 assumed)" in titles
+    s4 = [x["system"] for x in rep["ladder"]["estates"].values() if x["system"].get("jobs") is not None]
+    proven, assumed = (sum(x["levels"]["S4"] or 0 for x in s4), sum(x.get("s4_assumed") or 0 for x in s4))
+    notes = " ".join(_texts(ps.render(rep)))
+    assert "* Includes jobs that match only on a named assumption" in notes
+    assert f"S4: {proven} proven + {assumed} assumed" in notes
+
+
+def test_a_chart_with_no_assumed_job_has_no_star_and_no_footnote():
+    assert ps.assumed_footnote(None) == ps.assumed_footnote({"levels": {"S2": 3, "S3": 1, "S4": None}}) == ""
 
 
 def test_an_estate_whose_jobs_all_reach_s4_shows_a_full_s4_bar(report):

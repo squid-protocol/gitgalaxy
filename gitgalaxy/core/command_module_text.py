@@ -8,7 +8,7 @@ better than one given a wrong caller). Units are already blanked by the caller; 
   `switch` / `catch` / `try` / `eval` / `uplevel` / `after` / `time` / `dict for` / `namespace eval` (read the same
   way, its `{` turned into `;` so a one-line body's first word is at command position) or an expression (`expr`, a
   condition: only its `[..]` are read).
-* Scheme: every form, minus quoted data, syntax and record definitions, `import` / `export` clauses, a function
+* Scheme: every form, minus strings, quoted data, syntax and record definitions, `import` / `export` clauses, a function
   `define` no slicer took, and a `define`d `lambda`.
 
 Both walks are iterative (an explicit stack), so deep nesting costs no recursion.
@@ -189,6 +189,13 @@ def _tcl_text(text: str) -> str:
             args = [text[a:b] for a, b in words[1:]]
             roles = _tcl_roles(text[words[0][0] : words[0][1]].lstrip(":"), args)
             stack.extend(("script", a, b) for a, b in subs)
+            for a, b in words:
+                if text[a] == '"':  # only the substitutions of a quoted word run
+                    for x, y in subs:
+                        if a < x < b:
+                            _blank(out, a, x - 1)
+                            a = y + 1
+                    _blank(out, a, b)
             for k, (a, b) in enumerate(words[1:]):
                 if text[a] != "{":
                     continue
@@ -209,8 +216,27 @@ _SCHEME_TOKEN = re.compile(
 )
 _SCHEME_QUOTES = ("'", "`", "#'", "#`", "#;")
 _SCHEME_DROPPED = frozenset(
-    "quote quasiquote syntax quasisyntax syntax-rules syntax-case define-syntax define-syntax-rule let-syntax "
-    "letrec-syntax define-macro defmacro define-record-type define-struct struct import export require provide".split()
+    {
+        "quote",
+        "quasiquote",
+        "syntax",
+        "quasisyntax",
+        "syntax-rules",
+        "syntax-case",
+        "define-syntax",
+        "define-syntax-rule",
+        "let-syntax",
+        "letrec-syntax",
+        "define-macro",
+        "defmacro",
+        "define-record-type",
+        "define-struct",
+        "struct",
+        "import",
+        "export",
+        "require",
+        "provide",
+    }
 )
 
 
@@ -261,6 +287,8 @@ def _scheme_text(text: str) -> str:
             if stack:
                 stack[-1][0].append((kind, start, m.end()))
         elif token not in (",", ",@"):
+            if token[0] == '"':
+                _blank(out, m.start(), m.end())  # a string's text is never applied
             if stack:
                 stack[-1][0].append(("atom", m.start(), m.end()))
             quoted = False

@@ -49,6 +49,7 @@ def test_zig_text_without_top_level_code_is_blanked(text):
     [
         ("helper 1\n", "helper 1"),
         ("set a [helper 1]\n", "set a [helper 1]"),
+        ('puts "n: [helper 1] [two]"\n', "puts [helper 1] [two]"),
         ("if {[ready]} { go } else { stop }\n", "if [ready] ; go else ; stop"),
         ("namespace eval n { helper }\n", "namespace eval n ; helper"),
         ("catch {helper} e\n", "catch ;helper e"),
@@ -65,6 +66,7 @@ def test_tcl_evaluated_text_is_kept(text, kept):
     [
         "set d {helper x}\n",
         "proc p {} $body; bind . <1> {helper}\n",
+        'set x "\nhelper 1\n"\n',
         "test n-1 d { helper } {}\n",
         "oo::class create C { method m {} { helper } }\n",
     ],
@@ -90,6 +92,7 @@ def test_scheme_evaluated_forms_are_kept(text):
 @pytest.mark.parametrize(
     "text",
     [
+        '(define banner "\n(helper)\n")\n',
         "'(helper 1)\n",
         "`(a (helper))\n",
         "(quote (helper))\n",

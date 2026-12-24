@@ -211,8 +211,9 @@ _ZIG_FIELD = re.compile(
     r"(?:^|[{,;])[ \t]{0,64}[A-Za-z_]\w{0,127}[ \t]{0,16}:(?![:\w]{0,64}[ \t]{0,16}\{)", re.MULTILINE
 )
 _ZIG_FN = re.compile(r"(?<![.@\w])fn[ \t\r\n]{1,16}(?=[@A-Za-z_])")
+_ZIG_SPACE = re.compile(r"[ \t\r\n]*")
 _ZIG_CONTAINER = re.compile(
-    r"[ \t\r\n]{0,64}(?:(?:packed|extern)[ \t\r\n]{1,16})?(?:struct|union|enum|opaque|error)\b[ \t\r\n]{0,16}[({]"
+    r"(?:(?:packed|extern)[ \t\r\n]{1,16})?(?:struct|union|enum|opaque|error)\b[ \t\r\n]{0,16}[({]"
 )
 _ZIG_TYPE_KEYWORD = re.compile(
     r"(?:struct|union|enum|opaque|error)[ \t\r\n]{0,16}(?:\([^()]{0,200}\))?[ \t\r\n]{0,16}$"
@@ -281,7 +282,7 @@ def _zig_spans(safe: str) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]
             if m.start() < reach:
                 continue
             span = _zig_value(safe, m.end(), enders)
-            if span is None or _ZIG_CONTAINER.match(safe, span[0]):
+            if span is None or _ZIG_CONTAINER.match(safe, _ZIG_SPACE.match(safe, span[0]).end()):
                 continue
             reach = span[1]
             spans.append(span)

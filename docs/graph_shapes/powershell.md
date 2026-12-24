@@ -7,17 +7,17 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 279 | 73,525 | supported 77.2%, known gap 3.1%, untested 19.7% |
-| imports | 57 | 431 | supported 23.2%, known gap 45.9%, untested 30.9% |
+| imports | 57 | 431 | supported 55.0%, known gap 20.6%, untested 24.4% |
 
 ![powershell](powershell.svg)
 
 ## Next in the priority order
 
-- imports: #10718: IMP-PS-018 (`import:using-namespace+name`) (25.3% of its imports, score 0.012)
 - imports: #10715: IMP-PS-010, IMP-PS-016 (`import:requires`, `import:import-module+in-if+name+named-parameter`) (17.6% of its imports, score 0.008)
 - imports: #10716: IMP-PS-008, IMP-PS-009 (`import:dot-source+in-try+join-path+quoted`, `import:import-module+join-path+quoted`) (3.0% of its imports, score 0.001)
 - calls: #10708: CALL-PS-010 (`call:verb-noun`) (2.5% of its calls, score 0.001)
 - calls: #10710: CALL-PS-025, CALL-PS-026 (`call:constructor+assigned`, `call:new-object+assigned`) (2.3% of its calls, score 0.001)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+assigned`, `call:method+in-script-block`, `call:member-method+in-script-block` and 2 more) (8.4% of its calls, score 0.000)
 
 ## Known gaps by uses
 
@@ -26,7 +26,6 @@
 | `call:verb-noun` | 1,196 | 35 | Known gap | CALL-PS-010 |
 | `call:constructor+assigned` | 704 | 8 | Known gap | CALL-PS-025 |
 | `call:new-object+assigned` | 370 | 18 | Known gap | CALL-PS-026 |
-| `import:using-namespace+name` | 109 | 4 | Known gap | IMP-PS-018 |
 | `import:requires` | 75 | 1 | Known gap | IMP-PS-016 |
 | `import:dot-source+in-try+join-path+quoted` | 10 | 1 | Known gap | IMP-PS-008 |
 | `call:base-ctor` | 9 | 1 | Known gap | CALL-PS-036 |
@@ -59,6 +58,6 @@
 | `call:name+condition` | 68 | 10 | other-call-shape |
 | `call:method+in-string` | 35 | 10 | receiver-qualified-call |
 
-Catalog shapes not seen in the mined sources: 7.
+Catalog shapes not seen in the mined sources: 9.
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

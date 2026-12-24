@@ -123,13 +123,13 @@
 <rect x="944.9" y="236.4" width="9.2" height="45.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:module-qualified+assigned: 33 uses in 3 repos (other-call-shape); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">Not drawn: 199 rarer shapes, 2.0% of uses (4 supported, 2 known gap, 193 untested).</text>
-<text class="head" x="20" y="332">Imports: 57 shapes, 431 uses. Supported 23.2%, partly 0.0%, known gap 45.9%, untested 30.9%</text>
-<rect x="64.0" y="340.0" width="205.0" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 100 of 431 uses (23.2%), 8 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">23.2%</text>
-<rect x="271.0" y="340.0" width="407.8" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 198 of 431 uses (45.9%), 5 shapes</title></rect>
-<text class="seg" x="275.0" y="352.0">45.9%</text>
-<rect x="680.7" y="340.0" width="273.3" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 133 of 431 uses (30.9%), 44 shapes</title></rect>
-<text class="small" x="684.7" y="352.0">30.9%</text>
+<text class="head" x="20" y="332">Imports: 57 shapes, 431 uses. Supported 55.0%, partly 0.0%, known gap 20.6%, untested 24.4%</text>
+<rect x="64.0" y="340.0" width="488.5" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 237 of 431 uses (55.0%), 10 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">55.0%</text>
+<rect x="554.5" y="340.0" width="182.2" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 89 of 431 uses (20.6%), 4 shapes</title></rect>
+<text class="seg" x="558.5" y="352.0">20.6%</text>
+<rect x="738.7" y="340.0" width="215.3" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 105 of 431 uses (24.4%), 43 shapes</title></rect>
+<text class="small" x="742.7" y="352.0">24.4%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="428.0" y2="428.0"/>
@@ -138,10 +138,10 @@
 <text class="axis" x="60" y="401.0" text-anchor="end">100</text>
 <line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
 <text class="axis" x="60" y="371.0" text-anchor="end">1,000</text>
-<rect x="64.0" y="396.9" width="13.6" height="61.1" rx="2" fill="#e5534b"><title>import:using-namespace+name: 109 uses in 4 repos (dotted-module); Known gap; IMP-PS-018</title></rect>
+<rect x="64.0" y="396.9" width="13.6" height="61.1" rx="2" fill="#4f9be8"><title>import:using-namespace+name: 109 uses in 4 repos (dotted-module); Supported; IMP-PS-018</title></rect>
 <rect x="79.6" y="401.7" width="13.6" height="56.3" rx="2" fill="#e5534b"><title>import:requires: 75 uses in 1 repos (dotted-module); Known gap; IMP-PS-016</title></rect>
 <rect x="95.3" y="410.3" width="13.6" height="47.7" rx="2" fill="#4f9be8"><title>import:dot-source+script-dir: 39 uses in 4 repos (path-with-dirs); Supported; IMP-PS-002</title></rect>
-<rect x="110.9" y="414.6" width="13.6" height="43.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import-module+name: 28 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="110.9" y="414.6" width="13.6" height="43.4" rx="2" fill="#4f9be8"><title>import:import-module+name: 28 uses in 1 repos (bare-name); Supported; IMP-PS-024, IMP-PS-025</title></rect>
 <rect x="126.6" y="416.1" width="13.6" height="41.9" rx="2" fill="#4f9be8"><title>import:dot-source+quoted+script-dir: 25 uses in 4 repos (path-with-dirs); Supported; IMP-PS-005</title></rect>
 <rect x="142.2" y="426.8" width="13.6" height="31.2" rx="2" fill="#4f9be8"><title>import:dot-source+in-try+script-dir: 11 uses in 2 repos (path-with-dirs); Supported; IMP-PS-006</title></rect>
 <rect x="157.9" y="426.8" width="13.6" height="31.2" rx="2" fill="#4f9be8"><title>import:dot-source+quoted+variable-prefix: 11 uses in 2 repos (path-with-dirs); Supported; IMP-PS-017</title></rect>

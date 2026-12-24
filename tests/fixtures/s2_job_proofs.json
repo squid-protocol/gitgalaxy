@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "555c530e1",
+  "commit": "eb1a4e51a",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -87,14 +87,16 @@
           "program": "DFSURGU0",
           "kind": "unpublished_output",
           "issue": "#10497"
-        },
-        "FTPJCLS": {
-          "program": "FTP",
-          "kind": "no_oracle",
-          "issue": "#10493"
         }
       },
       "assumed_jobs": {
+        "FTPJCLS": {
+          "cases": [
+            "carddemo-job-ftpjcls"
+          ],
+          "register": "X89",
+          "issue": "#10493"
+        },
         "PRTCATBL": {
           "cases": [
             "carddemo-job-prtcatbl"
@@ -150,10 +152,12 @@
       "passing_cases": [
         "genapp-job-genavsam"
       ],
-      "unprovable_jobs": {
+      "assumed_jobs": {
         "GENADB2": {
-          "program": "DSNTIAD",
-          "kind": "no_oracle",
+          "cases": [
+            "genapp-job-genadb2"
+          ],
+          "register": "Q12",
           "issue": "#11322"
         }
       }
@@ -161,10 +165,13 @@
     "example-health-apis": {
       "proven_jobs": [],
       "passing_cases": [],
-      "unprovable_jobs": {
+      "assumed_jobs": {
         "HCZMDB2": {
-          "program": "DSNTIAD",
-          "kind": "no_oracle",
+          "cases": [
+            "hcaz-job-hczmdb2",
+            "hcaz-job-hczmdb2-db1s"
+          ],
+          "register": "Q12",
           "issue": "#11322"
         }
       }
@@ -360,6 +367,24 @@
       "proven_jobs": [
         "ESDSRRDS"
       ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-ftpjcls",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "FTPJCLS"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "FTPJCLS"
+      ],
+      "proven_jobs": [],
       "failed_jobs": [],
       "not_reached": [],
       "stopped": []
@@ -979,6 +1004,24 @@
       "stopped": []
     },
     {
+      "case": "genapp-job-genadb2",
+      "corpus": "cics-genapp",
+      "declared_jobs": [
+        "GENADB2"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "GENADB2"
+      ],
+      "proven_jobs": [],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
       "case": "genapp-job-genavsam",
       "corpus": "cics-genapp",
       "declared_jobs": [
@@ -991,6 +1034,42 @@
       "proven_jobs": [
         "GENAVSAM"
       ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "hcaz-job-hczmdb2",
+      "corpus": "example-health-apis",
+      "declared_jobs": [
+        "HCZMDB2"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "HCZMDB2"
+      ],
+      "proven_jobs": [],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "hcaz-job-hczmdb2-db1s",
+      "corpus": "example-health-apis",
+      "declared_jobs": [
+        "HCZMDB2"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "HCZMDB2"
+      ],
+      "proven_jobs": [],
       "failed_jobs": [],
       "not_reached": [],
       "stopped": []

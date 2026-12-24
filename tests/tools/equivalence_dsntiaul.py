@@ -239,6 +239,7 @@ def run_generated(
     sources: dict[str, tuple[int, bytes]],
     jvm: tuple[str, ...],
     written_by: Path | None = None,
+    modes: tuple[str, ...] = ("strict", "skip"),
 ) -> dict[str, Any]:
     """The forge's generated Spring Batch job of this one JCL, run (strict) from the source datasets, on the case's Db2
     (no `case`: a job with no Db2 step): its result, COMPLETED with no failed step, or refused by name. `written_by` is
@@ -267,7 +268,7 @@ def run_generated(
     shutil.rmtree(work / "build", ignore_errors=True)
     try:
         ran = spring.run_forged(forge, {}, work / "datasets", work / "build", seeds, outputs=work / "seeds",
-                                jvm=(*(db2.java_props(case).split() if case else ()), *jvm),
+                                modes=modes, jvm=(*(db2.java_props(case).split() if case else ()), *jvm),
                                 extra_jars=(JAR,) if case else ())  # fmt: skip
     except RuntimeError as e:
         raise Refused(f"the generated job did not run: {str(e).strip()[-600:]}") from e
@@ -279,19 +280,28 @@ def run_generated(
         raise Refused(f"the generated job failed at {failed[0][:300]}")
     if result["status"] != "COMPLETED":
         raise Refused(f"the generated job {name} ended {result['status']}")
-    return dict(result)
+    made = [st.name for j in forge.applications if j.job == job for st in j.steps]
+    return {**result, "generated_job": {"job": job, "steps": made, "ran": [n for n in made if n in result["steps"]]}}
 
 
 def java_runner(
-    work: Path, case: dict[str, Any], jcl: Path, job: str, sources: dict[str, tuple[int, bytes]]
+    work: Path,
+    case: dict[str, Any],
+    jcl: Path,
+    job: str,
+    sources: dict[str, tuple[int, bytes]],
+    seen: dict[str, Any] | None = None,
 ) -> Callable[[], dict[str, bytes]] | None:
     """The forge's generated Spring Batch job of this one JCL, run on the case's Db2 from the same source datasets;
-    None with no JDK, no Db2 JDBC jar or no Spring jars."""
+    None with no JDK, no Db2 JDBC jar or no Spring jars. `seen` gets the run's `generated_job` (S3 reads it)."""
     if not can_run_java():
         return None
 
     def run() -> dict[str, bytes]:
-        run_generated(work, case, jcl, job, sources, ("-Dgitgalaxy.data.charset=IBM037",))  # the sources are EBCDIC
+        # the sources are EBCDIC
+        got = run_generated(work, case, jcl, job, sources, ("-Dgitgalaxy.data.charset=IBM037",))
+        if seen is not None:
+            seen["generated_job"] = got["generated_job"]
         (job_dir,) = (work / "datasets" / "strict").iterdir()
         return _left(job_dir)
 
@@ -352,7 +362,7 @@ def run(
         outputs[name] = {dsn: held for dsn, (_, held) in data.items()}
         entry.update(ran=ran, assumed=[ASSUMED],
                      datasets={dsn: len(held) // lrecl for dsn, (lrecl, held) in data.items() if lrecl})  # fmt: skip
-        java = None if cobol_only else java_runner(work / "java", case, jcl, job["job"], sources)
+        java = None if cobol_only else java_runner(work / "java", case, jcl, job["job"], sources, entry)
         if java is None:
             entry.update(ok=True, **({"cobol_only": True} if cobol_only else {"model_only": True}))
             return True

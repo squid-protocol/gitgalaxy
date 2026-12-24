@@ -1,5 +1,6 @@
 """s_ladder.py: each operating job gets one rung and one blocker, read from the committed records."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -79,6 +80,13 @@ def test_a_job_the_owner_allowed_on_an_assumption_is_counted_apart(monkeypatch):
     assert (got.rung, got.assumed) == ("S1", "S2")
     assert s_ladder.classify("other", "GUESS", WIRED, S2, S3, CASES).assumed == ""  # no ruling, no credit
     assert "est: 1 operating jobs; S1 1, S2 0 (+1 assumed), S3 0" in s_ladder.render([got])
+    s3 = {**S3, "assumed_jobs": {"GUESS": {"register": "F4"}}}
+    up = s_ladder.classify("est", "GUESS", WIRED, S2, s3, CASES)
+    assert (up.rung, up.assumed) == ("S1", "S3")
+    assert "S1 1, S2 0 (+1 assumed), S3 0 (+1 assumed)" in s_ladder.render([up])
+    assert s_ladder.classify("other", "GUESS", WIRED, S2, s3, CASES).assumed == ""
+    s3 = {**S3, "assumed_not": {"GUESS": "no forged run of the job"}}
+    assert "not at S3 (assumed): no forged run" in s_ladder.classify("est", "GUESS", WIRED, S2, s3, CASES).detail
 
 
 def test_only_jobs_recorded_as_assumed_have_a_ruling_and_none_is_proven():
@@ -86,3 +94,11 @@ def test_only_jobs_recorded_as_assumed_have_a_ruling_and_none_is_proven():
     for estate, job in s2_job_proofs.ASSUMED_CREDIT:
         assert job in recorded[estate] and job not in s2_job_proofs.load()[estate]
         assert job not in s3_job_proofs.load().get(estate, [])
+        row = json.loads(s3_job_proofs.RECORD.read_text(encoding="utf-8"))["estates"][estate]
+        assert (job in row.get("assumed_jobs", {})) != (
+            job in row.get("assumed_not", {})
+        )  # its S3 is stated either way
+    for estate, jobs in s3_job_proofs.load_assumed().items():
+        for job, why in jobs.items():
+            assert (estate, job) in s2_job_proofs.ASSUMED_CREDIT
+            assert why["register"] == recorded[estate][job]["register"]

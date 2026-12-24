@@ -150,6 +150,7 @@ def run(
         sysout = work / "sysout.txt"
         sysout.unlink(missing_ok=True)
         got = unload.run_generated(work / "java", case, jcl, job["job"], {}, (f"-Dgitgalaxy.sysout={sysout}",))
+        entry["generated_job"] = got["generated_job"]
         printed = sysout.read_text(encoding="latin-1").splitlines() if sysout.is_file() else []
         ok, compared = compare(want, got["exit"], printed)
         entry.update(ok=ok, **compared)

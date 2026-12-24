@@ -320,6 +320,26 @@
    ]
   },
   {
+   "id": "98b15fb103",
+   "op": "DEL",
+   "line": 888,
+   "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
+   "verdict": "equivalent",
+   "reason": "without initialState's copy of DFHCOMMAREA's image the area keeps what was there before; COACTVWC reads DFHCOMMAREA only at lines 288-292, when EIBCALEN is not 0, and declares it OCCURS DEPENDING ON EIBCALEN, so every byte IBM defines there is one in_ writes from the caller's COMMAREA; a reference past EIBCALEN is undefined, and EIBCALEN 0 never references the area",
+   "tried": [
+    "carried-exact-length",
+    "carried-nothing-set",
+    "carried-pf3-exact-length",
+    "longer-commarea",
+    "low-values-commarea",
+    "no-commarea-typed-account",
+    "short-commarea-1",
+    "short-commarea-160",
+    "short-commarea-171"
+   ]
+  },
+  {
    "id": "a1eac6f139",
    "op": "LIT",
    "line": 909,

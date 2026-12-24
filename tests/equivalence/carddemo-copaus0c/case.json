@@ -1043,6 +1043,59 @@
     }
    },
    "why": "Invalid key with ACCSTAT, PAMT001, CREDLIM, TRNID02 and ERRMSG typed (#11193): the resent screen keeps them"
+  },
+  {
+   "name": "invalid-key-typed-date-balance",
+   "aid": "DFHPF5",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CM00",
+    "CDEMO-FROM-PROGRAM": "COMEN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 1,
+    "CDEMO-CPVS-PAGE-NUM": 1,
+    "CDEMO-CPVS-PAUKEY-LAST": "vp\fv\u0090\u0091F\u009c",
+    "CDEMO-CPVS-NEXT-PAGE-FLG": "Y",
+    "CDEMO-CPVS-PAUKEY-PREV-PG": "vi\u009c\u0099\u0087GDL",
+    "CDEMO-CPVS-AUTH-KEYS": "vi\u009c\u0099\u0087GDL",
+    "CDEMO-CPVS-AUTH-KEYS(2)": "vi\u009c\u0099\u0087H8\u008c",
+    "CDEMO-CPVS-AUTH-KEYS(3)": "vp\fv\u0090\u0089\u0011\\",
+    "CDEMO-CPVS-AUTH-KEYS(4)": "vp\fv\u0090\u00904|",
+    "CDEMO-CPVS-AUTH-KEYS(5)": "vp\fv\u0090\u0091F\u009c"
+   },
+   "receive": {
+    "COPAU0A": {
+     "ACCTIDI": "00000000001",
+     "PDATE01I": "01/02/03",
+     "CURTIMEI": "11:22:33",
+     "CREDBALI": "987654321",
+     "CURDATEI": "09/09/09"
+    }
+   },
+   "why": "Invalid key with a row date, the credit balance, the header date and the header time typed (#11193): the resent screen keeps the row date and the balance, and the header is the program's own"
+  },
+  {
+   "name": "dto-pf8-last-page-key",
+   "aid": "DFHPF8",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CM00",
+    "CDEMO-FROM-PROGRAM": "COMEN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 1,
+    "CDEMO-CPVS-PAGE-NUM": 1,
+    "CDEMO-CPVS-PAUKEY-LAST": "vp\fv\u0090\u0091F\u009c",
+    "CDEMO-CPVS-NEXT-PAGE-FLG": "Y"
+   },
+   "receive": {
+    "COPAU0A": {
+     "ACCTIDI": "00000000001"
+    }
+   },
+   "dto_entry": true,
+   "why": "A typed caller's PF8 (#11193): the page after the COMMAREA's last page key"
   }
  ]
 }

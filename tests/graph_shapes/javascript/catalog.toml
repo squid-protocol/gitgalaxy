@@ -2465,3 +2465,50 @@ expect = ["app.js:main -> util.js:add"]
 [case.files]
 "app.js" = "const { add: plus } = require('./util');\nfunction main() {\n  plus(1);\n}\nmodule.exports = { main };\n"
 "util.js" = "function add(x) {\n  return x;\n}\nmodule.exports = { add };\n"
+
+[[case]]
+id = "CALL-JS-137"
+kind = "call"
+title = "an array destructure of an imported factory draws each name's edge to the nested function at its position, whatever the local is called"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> adder.js:make", "app.js:main -> adder.js:sub"]
+[case.files]
+"app.js" = "import { make } from './adder';\nexport function main() {\n  const [plus, add] = make();\n  add(1);\n}\n"
+"adder.js" = "export function make() {\n  function add(x) {\n    return x;\n  }\n  function sub(x) {\n    return x;\n  }\n  return [add, sub];\n}\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-138"
+kind = "call"
+title = "an array destructure at module level keeps the nested edge"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:<module> -> adder.js:make", "app.js:main -> adder.js:add"]
+[case.files]
+"app.js" = "import { make } from './adder';\nconst [plus] = make();\nexport function main() {\n  plus(1);\n}\n"
+"adder.js" = "export function make() {\n  function add(x) {\n    return x;\n  }\n  function sub(x) {\n    return x;\n  }\n  return [add, sub];\n}\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-139"
+kind = "call"
+title = "an array destructure of a factory that returns no array draws no edge to a same-named repo function"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> adder.js:make"]
+[case.files]
+"app.js" = "import { make } from './adder';\nexport function main() {\n  const [add] = make();\n  add(1);\n}\n"
+"adder.js" = "export function make() {\n  function add(x) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-140"
+kind = "call"
+title = "a method factory destructured at module level draws the method's nested function, not a same-named repo function"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:<module> -> app.js:Builder", "app.js:<module> -> app.js:make", "app.js:main -> app.js:add"]
+[case.files]
+"app.js" = "class Builder {\n  make() {\n    function add(x) {\n      return x;\n    }\n    return { add };\n  }\n}\nconst builder = new Builder();\nconst { add } = builder.make();\nexport function main() {\n  add(1);\n}\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"

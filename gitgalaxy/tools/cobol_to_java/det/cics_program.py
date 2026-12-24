@@ -29,22 +29,23 @@ class ProgramControlCommands:
         def __getattr__(self, name: str) -> Any:
             """The members `Cics` defines, for the type checker."""
 
-    def _callee_writes(self, opts: dict) -> list[tuple[int, int]] | None:
-        """#10822: the COMMAREA byte ranges the LINKed program may write (link_readonly; [] when it only reads it),
-        when its name is certain (a literal, or a VALUE item nothing can change); None when that is not proven."""
+    def _callee_writes(self, opts: dict) -> tuple[list[tuple[int, int]] | None, str | None]:
+        """#10822: the COMMAREA byte ranges the LINKed program may write (link_readonly; [] when it only reads it) and
+        that program's name, when the name is certain (a literal, or a VALUE item nothing can change); (None, None)
+        when that is not proven."""
         g = self.g
         if getattr(g, "link_writes", None) is None:
-            return None
+            return None, None
         name = _literal(opts.get("PROGRAM"))
         if not name:
             name = self._value_name(opts.get("PROGRAM"))
             if not name:
-                return None
+                return None, None
             operand = _arg(opts["PROGRAM"])
             item = g.resolve(self.ref(operand))
             if item.children or item.redefines or not g.never_written(item) or self._named_beyond_reading(item):
-                return None
-        return g.link_writes(name)
+                return None, None
+        return g.link_writes(name), name
 
     def _named_beyond_reading(self, item: Any) -> bool:
         """Whether a statement other than a MOVE from it, a test, a DISPLAY or an EXEC (whose options never_written
@@ -96,7 +97,7 @@ class ProgramControlCommands:
                         raise
                     cls = None
                 # #10822: the linked program may write it, unless its source proves it only reads its COMMAREA
-                writes = self._callee_writes(opts)
+                writes, callee = self._callee_writes(opts)
                 f = self.read_field(_arg(opts["COMMAREA"])) if writes == [] else self.into_field(_arg(opts["COMMAREA"]))
                 length = (
                     self.int_(_arg(opts["LENGTH"])) if opts.get("LENGTH") else str(self.size(_arg(opts["COMMAREA"])))
@@ -138,7 +139,7 @@ class ProgramControlCommands:
             if "COMMAREA" in opts and writes:  # #10822: the typed numbers outside what it writes are kept
                 sets = {w for o in ("RESP", "RESP2") for w in re.findall(r"[A-Z0-9_-]+", (opts.get(o) or "").upper())}
                 if not (area.subscripts or area.refmod is not None):  # (else the area is at no fixed offset)
-                    g.link_written = (g.resolve(area), writes, sets)
+                    g.link_written = (g.resolve(area), writes, sets, g.link_numbers(callee))
             if exits:  # #10822: a typed COMMAREA read back before an abend's jump too
                 out += [f"{ind}{u}" for u in self._unpacks]
             out += exits  # #4534: an abend below went to the exit, or unwound

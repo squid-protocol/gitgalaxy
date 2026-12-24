@@ -1488,7 +1488,7 @@
       "dockerfile/moby/builder/dockerfile/builder.go": "Const/Guard-Heavy Files",
       "dockerfile/moby/builder/dockerfile/builder_unix.go": "Mixed Snippets",
       "dockerfile/moby/builder/dockerfile/builder_windows.go": "Closure-Heavy Files",
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": "Annotation/Test-Heavy Files",
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "Spiky Guard/Const-Heavy Files",
       "dockerfile/moby/builder/dockerfile/copy.go": "Const/Pointer-Heavy Modules",
       "dockerfile/moby/builder/dockerfile/copy_test.go": "Guard/Test-Heavy Files",
       "dockerfile/moby/builder/dockerfile/copy_unix.go": "Spiky Guard/Const-Heavy Files",

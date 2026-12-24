@@ -1674,3 +1674,91 @@ expect = ["app.py:main -> util.py:go"]
 [case.files]
 "app.py" = "import datetime\n\nimport util\n\n\ndef main():\n    util.go()\n    started = datetime.datetime.now()\n    return started.replace(microsecond=0)\n"
 "util.py" = "def go():\n    return 1\n\n\nclass Text:\n    def replace(self, old, new):\n        return new\n"
+
+[[case]]
+id = "CALL-PY-111"
+kind = "call"
+title = "a lock held in a class-body attribute is not the repo's class"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    lock = threading.Lock()\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-112"
+kind = "call"
+title = "a class-body attribute read through cls is not the repo's class"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    lock = threading.Lock()\n\n    @classmethod\n    def run(cls):\n        cls.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-113"
+kind = "call"
+title = "an inherited outside class-body attribute"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Base:\n    lock = threading.Lock()\n\nclass Guard(Base):\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-114"
+kind = "call"
+title = "a class-body attribute built by a repo class still calls it"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.py:<module> -> util.py:Token", "app.py:run -> util.py:acquire"]
+[case.files]
+"app.py" = "from util import Token\n\nclass Guard:\n    lock = Token()\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-115"
+kind = "call"
+title = "a method rebinding a class-body attribute to a repo object keeps the call"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:run -> util.py:acquire"]
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    lock = threading.Lock()\n\n    def use(self, token):\n        self.lock = token\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-116"
+kind = "call"
+title = "an annotated None placeholder does not hide the outside origin"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    def __init__(self):\n        self.lock: threading.Lock = None\n\n    def start(self):\n        self.lock = threading.Lock()\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-117"
+kind = "call"
+title = "a tuple assignment of self attributes from outside constructors"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\nimport queue\n\nclass Guard:\n    def __init__(self):\n        self.lock, self.jobs = threading.Lock(), queue.Queue()\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-118"
+kind = "call"
+title = "a tuple assignment of self attributes from repo constructors"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.py:__init__ -> util.py:Token", "app.py:run -> util.py:acquire"]
+[case.files]
+"app.py" = "from util import Token\n\nclass Guard:\n    def __init__(self):\n        self.lock, self.other = Token(), Token()\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"

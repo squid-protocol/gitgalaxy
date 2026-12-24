@@ -94,7 +94,8 @@ def write_contract(
     c = K.build_contract(res.service, res.java, text, source.name, res.record_layouts, found, applicable,
                          res.sql_hosts, K.dto_layouts(project, res.java), res.file_layouts,
                          K.entity_layouts(project, res.java), K.screen_layouts(project, res.java),
-                         res.source_lines, str(source), (source.parent, *copy_dirs))  # fmt: skip
+                         res.source_lines, str(source), (source.parent, *copy_dirs), res.program_id,
+                         res.outside_lines)  # fmt: skip
     (port / "contract").mkdir(parents=True, exist_ok=True)
     (port / "contract" / f"{res.service}.json").write_text(K.to_json(c), encoding="utf-8")
     (port / "contract" / f"{res.service}.md").write_text(K.render_markdown(c), encoding="utf-8")
@@ -279,6 +280,8 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
         if x.stats.get("companion"):  # an idiomatic pass's record DTOs: a file of the port, no program
             continue
         write_paragraph_methods(port / "service" / f"{x.service}.java", x.stats.get("paragraph_methods"))
+        if PROFILE.get("emit_contract"):
+            write_contract(port, x, program_file(case, corpus), case["corpus"], case["program_source"], project, dirs)
         r.stats["statements"] += x.stats["statements"]
         r.stats["translated"] += x.stats["translated"]
         r.stats["holes"] = [*r.stats["holes"], *x.stats["holes"]]

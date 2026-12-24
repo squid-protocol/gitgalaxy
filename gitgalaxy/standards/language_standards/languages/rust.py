@@ -44,8 +44,10 @@ def _blank_pattern_span(m: "re.Match[str]") -> str:
 # be paren-balanced, so a `,` inside a call's arguments (`g(a, Foo(1)), Bar(b) =>`) cannot open a span that would blank
 # the call; it holds no top-level `,` `:` (a struct literal's fields, `x: if ..`), `.` (a method call) or `<` `>` (a turbofish) beyond `..` / `::`; it stops at `=>` or at the guard's `if`, whose calls stay. A closure's `|` follows `=` `(` `,` `{` `;` `:` or
 # `move`/`return`, never an operand, so `a | b` and `a || b` are not read as one. Same bounds discipline as above.
+# The `(?!\s)` pins the leading run: `pat` can start with a space too, and handing them over one at a time was
+# quadratic on blanked text (a 500-line file hit the scan's 60 s fuse).
 _ARM_PATTERN = re.compile(
-    r"(?<=[{,}])(?!\s*(?:if|else)\b)\s*(?P<pat>(?:[^()\[\]=;{}.<>,:]|::|\.\.=?|\[[^\[\]]{0,100}\]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]{0,30}\)){0,30}\)){0,40}\)){0,60}\)|\{(?:[^{};]|\{[^{};]{0,60}\}){0,100}\}){1,200}?)(?=\s*=>|\s+if\b)"
+    r"(?<=[{,}])(?!\s*(?:if|else)\b)\s*(?!\s)(?P<pat>(?:[^()\[\]=;{}.<>,:]|::|\.\.=?|\[[^\[\]]{0,100}\]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]{0,30}\)){0,30}\)){0,40}\)){0,60}\)|\{(?:[^{};]|\{[^{};]{0,60}\}){0,100}\}){1,200}?)(?=\s*=>|\s+if\b)"
 )
 # #6454: a `select!` arm (`Foo { v: Bar(b) } = fut =>`, `(A(a), B(b)) = fut,`) and a destructuring assignment bind the same
 # way but end at `=`. The pattern must start like a constructor, tuple or reference (`[A-Z(&]`), so `*f(x) = 1` and

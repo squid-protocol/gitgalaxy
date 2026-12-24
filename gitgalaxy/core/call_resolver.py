@@ -64,8 +64,10 @@ from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
 from gitgalaxy.core.python_outside_receivers import (
+    NONE_PREFIX,
     ORIGIN_PREFIX,
     OUTSIDE_ORIGIN,
+    class_body_facts,
     class_self_origins,
     drop_rebound_origins,
     inherit_self_facts,
@@ -3712,6 +3714,20 @@ def _resolve_call_return_name(
     return cur_name
 
 
+# the steps that name the factory itself, not a guess by its name
+_FACTORY_STEPS = frozenset({"class", "qualified", "typed", "import", "file"})
+
+
+def _unit_ends(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, int], int]:
+    """(path, first line) -> last line of every JS/TS function unit."""
+    return {
+        (f.get("path", ""), int(u.get("start_line", 0) or 0)): int(u.get("end_line", 0) or 0)
+        for f in parsed_files
+        if str(f.get("lang_id", "")).lower() in ("javascript", "typescript")
+        for u in f.get("functions", []) or []
+    }
+
+
 def resolve_calls(
     parsed_files: list[dict[str, Any]],
     dependency_edges: list[dict[str, Any]] | None = None,
@@ -3783,10 +3799,12 @@ def resolve_calls(
             if d.kind == "class":
                 class_files.setdefault(key, set()).add(d.path)
     static_memo: dict[tuple[int, str], _Bucket] = {}
+    unit_ends = _unit_ends(parsed_files)
 
     repo_class_self_types: dict[tuple[str, str], dict[str, str]] = {}
     repo_names = repo_module_names(str(f.get("path", "")) for f in parsed_files)
     self_bindings: list[tuple[tuple[str, str], dict[str, str], frozenset[str]]] = []  # #11127
+    class_body_attrs: set[tuple[tuple[str, str], str]] = set()
     func_return_types: dict[tuple[str, str], str] = {}
     for pf in parsed_files:
         plang = str(pf.get("lang_id") or "").lower()
@@ -3795,6 +3813,13 @@ def resolve_calls(
         pgroup = _group(plang)
         file_outside = outside_names(pf, repo_names)
         for unit in pf.get("functions", []) or []:
+            # #11127: a class body's bindings are the module unit's facts, one more binding of `self.x`
+            for body_cls, facts in class_body_facts(unit.get("calls_out_receiver_types") or {}).items():
+                body_key = (pgroup, _key(body_cls, plang))
+                self_bindings.append((body_key, facts, file_outside))
+                class_body_attrs.update(
+                    (body_key, q) for q in facts if q.startswith("self.") and NONE_PREFIX + q not in facts
+                )
             pcls = unit.get("parent_class_name")
             if pcls:
                 cls_map = repo_class_self_types.setdefault((pgroup, _key(str(pcls), plang)), {})
@@ -3815,8 +3840,15 @@ def resolve_calls(
                 else:
                     func_return_types.setdefault(rkey, str(rtype))
 
+    for body_key, q in class_body_attrs:
+        # a class-body binding also replaces a base class's origin for the name (`inherit_self_facts`)
+        repo_class_self_types.setdefault(body_key, {}).setdefault(q, "")
     for origin_class, origins in class_self_origins(self_bindings).items():
-        repo_class_self_types[origin_class].update(origins)
+        repo_class_self_types.setdefault(origin_class, {}).update(origins)
+        for q, origin in origins.items():
+            attr = q.removeprefix(ORIGIN_PREFIX)
+            if (origin_class, attr) in class_body_attrs:
+                repo_class_self_types[origin_class][ORIGIN_PREFIX + "cls." + attr[5:]] = origin
 
     for f in parsed_files:
         src_path = f.get("path", "")
@@ -4141,6 +4173,62 @@ def resolve_calls(
                     # #10709: the bare spelling calls the function's own parameter; only `x.cb()` can name a def
                     options = [q for q in options if q]
                     if not options:
+                        # #11127: `const { add } = createAdder()`: the factory's own nested `add`
+                        factory_expr = str(receiver_types.get(f"@factory:{callee}") or "")
+                        factory_qual, _, factory = factory_expr.rpartition(".")
+                        if not factory or f"@param:{factory}" in receiver_types:
+                            continue
+                        found = index.get((group, _key(factory, lang)))
+                        factory_step, factory_def = _resolve_one(
+                            _visible_statics(found, caller, static_memo),
+                            caller,
+                            own_lineage if factory in main_defs else lineage,
+                            factory_qual,
+                            cache,
+                            typed,
+                            typed_scope,
+                            qual_lineage,
+                        )
+                        if (
+                            factory_step not in _FACTORY_STEPS
+                            or factory_def is None
+                            or factory_def.kind != "function"
+                            or bucket is None
+                        ):
+                            continue
+                        factory_end = unit_ends.get((factory_def.path, factory_def.line), 0)
+                        returned = [
+                            d
+                            for d in bucket.all.defs
+                            if d.path == factory_def.path
+                            and d.kind == "function"
+                            and factory_def.line < d.line <= factory_end
+                        ]
+                        if not returned:
+                            continue
+                        nested_def = min(returned, key=lambda d: d.line)
+                        by_step[factory_step] += 1
+                        lang_counts[RESOLUTION_OF_STEP[factory_step]] += 1
+                        sites.append(
+                            {
+                                "src_path": src_path,
+                                "src_name": caller_name,
+                                "src_line": caller_line,
+                                "src_synthetic": bool(func.get("is_synthetic_slice")),
+                                "callee": callee,
+                                "kind": kind,
+                                "qualifier": "",
+                                "step": factory_step,
+                                "resolution": RESOLUTION_OF_STEP[factory_step],
+                                "candidates": bucket.all.n_paths,
+                                "dst_path": nested_def.path,
+                                "dst_name": nested_def.name,
+                                "dst_line": nested_def.line,
+                                "dst_kind": nested_def.kind,
+                                "dst_class_path": None,
+                                "dst_class_name": None,
+                            }
+                        )
                         continue
 
                 if lang == "zig":

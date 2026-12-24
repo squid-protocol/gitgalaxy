@@ -284,10 +284,8 @@ id = "CALL-GO-013"
 kind = "call"
 title = "call in a package-level variable initialiser"
 shape = "call:name"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["main.go:<module> -> main.go:helper"]
-observed = []
 [case.files]
 "go.mod" = "module example.com/app\n\ngo 1.21\n"
 "main.go" = "package main\n\nvar value = helper()\n\nfunc helper() int { return 1 }\n\nfunc main() { _ = value }\n"
@@ -336,3 +334,26 @@ expect = []
 "go.mod" = "module example.com/app\n\ngo 1.21\n"
 "main.go" = "package main\n\n// #include <stdio.h>\nimport \"C\"\n\nfunc main() {}\n"
 "C/c.go" = "package C\n\nfunc F() {}\n"
+
+[[case]]
+id = "CALL-GO-017"
+kind = "call"
+title = "package-qualified call in a package-level variable block"
+shape = "call:selector"
+status = "supported"
+expect = ["main.go:<module> -> util/util.go:Helper"]
+[case.files]
+"go.mod" = "module example.com/app\n\ngo 1.21\n"
+"util/util.go" = "package util\n\nfunc Helper() int { return 1 }\n"
+"main.go" = "package main\n\nimport \"example.com/app/util\"\n\nvar (\n\tvalue = util.Helper()\n)\n\nfunc main() { _ = value }\n"
+
+[[case]]
+id = "CALL-GO-018"
+kind = "call"
+title = "an interface method and a function type are not calls"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"go.mod" = "module example.com/app\n\ngo 1.21\n"
+"main.go" = "package main\n\nfunc Size() int { return 1 }\n\ntype Grid interface {\n\tSize() int\n}\n\nvar pick func(Size int) int\n\nfunc main() { _ = pick }\n"

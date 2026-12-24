@@ -56,7 +56,7 @@ from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
 from gitgalaxy.tools.cobol_to_java.det.hlasm import _continues
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
-SCHEMA_VERSION = 14
+SCHEMA_VERSION = 16
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -634,6 +634,47 @@ _ASM_SETS_PAIR = _words("M MR ML MLR D DR DL DLR SLDL SRDL SLDA SRDA")  # the ev
 _ASM_LOADS_RANGE = {"LM", "LMY", "LMG", "LMH"}
 _ASM_EFFECT_OPCODES = _ASM_SERVICE_MACROS | _ASM_RETURN_OPCODES | {*_ASM_FILE_MACROS, "EXEC"}
 _ASM_CONDITIONAL = {"AIF", "AGO", "SETA", "SETB", "SETC"}
+_ASM_BRANCHES_TO_SEQUENCE = {"AIF", "AGO", "AIFB", "AGOB"}  # conditional assembly that skips or repeats statements
+# the conditions of the extended branch mnemonics: B..., B...R, J..., BR... and the long forms
+_ASM_CONDITIONS = _words("E NE H NH L NL M NM P NP Z NZ O NO")
+# The operation codes the reader knows to have no effect on the contract beyond those it reads: machine instructions
+# (z/Architecture Principles of Operation, SA22-7832), assembler and conditional-assembly instructions (HLASM Language
+# Reference, SC26-4940), and the IBM macros that only lay out storage or a control block. Not complete on purpose: an
+# operation that is absent is reported as not recognised, never dropped.
+_ASM_KNOWN = (
+    _words(
+        # loads and stores
+        "L LY LR LA LAY LAE LAEY LARL LRA LH LHY LHI LHR LTR LCR LPR LNR LM LMY LG LGR LGF LGFR LGH LGHI LGFI LLGF "
+        "LLGFR LLGH LLGC LLH LLC LFI IILF IIHF IC ICY ICM ICMY ICMH ST STY STH STHY STC STCY STCM STCMY STCMH STM STMY "
+        "STG STMG LMG LMH STRL STGRL LRL LGRL LT LTG LTGR LGBR LGHR LBR LHRL LOC LOCR STOC LAA LAAL "
+        # arithmetic, logic, shifts, compares
+        "A AY AH AHI AFI AR AL ALR ALY ALFI AG AGR AGF AGFR AGHI AGFI ALG ALGR ALC ALCR S SY SH SL SLR SR SLY SLFI SG "
+        "SGR SGF SGFR SLG SLGR SLB SLBR M MR MH MHI MS MSR MSFI MSG MSGR MSGF MSGFR MSGFI MGHI ML MLR MLG MLGR D DR DL "
+        "DLR DLG DLGR DSG DSGR DSGF DSGFR N NY NR NG NGR NI NIY NC NILL NILH NILF O OY OR OG OGR OI OIY OC OILL OILH "
+        "OILF X XY XR XG XGR XI XIY XC XILF SLL SRL SLA SRA SLLG SRLG SLAG SRAG SLDL SRDL SLDA SRDA RLL RLLG RISBG C "
+        "CY CR CH CHY CHI CFI CL CLR CLY CLFI CG CGR CGF CGFR CGHI CGFI CLG CLGR CLGF CLGFR CLI CLIY CLC CLCL CLCLE "
+        "CLM CLMY CDS CS CSY CSG TS TM TMY TML TMH TMLL TMLH "
+        # storage, decimal, conversion, translation
+        "MVC MVI MVIY MVCL MVCLE MVCIN MVN MVZ MVO MVCK PACK UNPK PKA PKU UNPKA UNPKU AP SP MP DP ZAP CP SRP ED EDMK "
+        "CVB CVBY CVBG CVD CVDY CVDG TR TRT TRTR TRE "
+        # branches, linkage and control
+        "B NOP BR NOPR BC BCR BAL BALR BAS BASR BASSM BSM BCT BCTR BCTG BCTGR BXH BXLE BRC BRCL BRAS BRASL BRCT BRCTG "
+        "BRXH BRXLE J JNOP JAS JASL JCT JCTG JXH JXLE JLU JLNOP BRU BRUL EX EXRL SVC PC PR IPM SPM STCK STCKE STCKF "
+        "SAM24 SAM31 SAM64 TAM EPSW "
+        # hexadecimal floating point
+        "LE LD LER LDR STE STD AE AD AER ADR SE SD SER SDR ME MD MER MDR DE DD DER DDR CE CD CER CDR "
+        # assembler and conditional-assembly instructions
+        "ACTR ADATA AEJECT AGO AGOB AIF AIFB AINSERT ALIAS AMODE ANOP AREAD ASPACE CATTR CCW CCW0 CCW1 CEJECT CNOP "
+        "COM COPY CSECT CXD DC DROP DS DSECT DXD EJECT END ENTRY EQU EXITCTL EXTRN GBLA GBLB GBLC ICTL ISEQ LCLA LCLB "
+        "LCLC LOCTR LTORG MACRO MEND MEXIT MHELP MNOTE OPSYN ORG POP PRINT PUNCH PUSH REPRO RMODE RSECT SETA SETAF "
+        "SETB SETC SETCF SPACE START TITLE USING WXTRN XATTR "
+        # IBM macros with no external effect
+        "DCB DCBD DCBE GETMAIN FREEMAIN STORAGE SAVE DFHEIENT DFHEISTG DFHEIEND"
+    )
+    | {f"{prefix}{c}{suffix}" for c in _ASM_CONDITIONS for prefix, suffix in (("B", ""), ("B", "R"), ("J", ""))}
+    | {f"{prefix}{c}{suffix}" for c in _ASM_CONDITIONS for prefix, suffix in (("BR", ""), ("JL", ""), ("BR", "L"))}
+    | _ASM_EFFECT_OPCODES
+)
 _ASM_VARIABLE = re.compile(r"&([A-Za-z0-9_@#$]+)\.?")  # a macro parameter, with the dot that ends it
 _ASM_MEMBER_SUFFIXES = ("", ".MAC", ".ASM", ".CPY", ".COPY")
 
@@ -762,8 +803,8 @@ def _asm_return(line: int, opcode: str, operands: str, equates: dict[str, str]) 
     return effect
 
 
-def _asm_sets_r15(opcode: str, operands: str, equates: dict[str, str]) -> bool:
-    """Whether the instruction sets register 15, where a program leaves its return code."""
+def _asm_sets(opcode: str, operands: str, equates: dict[str, str], register: int) -> bool:
+    """Whether the instruction sets `register`, as far as the operation codes listed here tell."""
     if opcode not in _ASM_SETS_REGISTER | _ASM_SETS_PAIR | _ASM_LOADS_RANGE:
         return False
     parts = _split_top(operands)
@@ -771,20 +812,47 @@ def _asm_sets_r15(opcode: str, operands: str, equates: dict[str, str]) -> bool:
     if opcode in _ASM_SETS_REGISTER:
         if opcode in ("LR", "LTR", "LGR") and _asm_number(parts[-1], equates) == first:
             return False  # a register loaded from itself only sets the condition code
-        return first == 15
+        return first == register
     if opcode in _ASM_SETS_PAIR:
-        return first == 14
+        return first in (register, register - 1) and first % 2 == 0
     last = _asm_number(parts[1], equates) if len(parts) > 2 else None
-    return first is not None and last is not None and (15 - first) % 16 <= (last - first) % 16  # LM wraps past 15
+    return first is not None and last is not None and (register - first) % 16 <= (last - first) % 16  # LM wraps past 15
+
+
+def _asm_equates(statements: list) -> dict[str, str]:
+    return {st[1].upper(): _split_top(st[3])[0] for st in statements if st[2] == "EQU" and st[1]}
+
+
+def _asm_register_dcbs(operand: str, statements: list, dcbs: dict, equates: dict[str, str]) -> list[str]:
+    """The DCBs a register operand ``(r)`` can name: those loaded by ``LA r,dcb``. None when any other listed
+    instruction also sets the register, and for the registers a macro or a call changes (0, 1, 14, 15). The list is a
+    candidate list: a called program can set the register too."""
+    if not (operand.startswith("(") and operand.endswith(")")):
+        return []
+    register = _asm_number(operand[1:-1], equates)
+    if register is None or register in (0, 1, 14, 15):
+        return []
+    found: list[str] = []
+    for _, _, opcode, operands, _ in statements:
+        parts = _split_top(operands)
+        links = opcode in _ASM_LINKS | {"BALR", "BASR", "BCT", "BCTR", "BXH", "BXLE"}
+        if links and _asm_number(parts[0], equates) == register:
+            return []
+        if not _asm_sets(opcode, operands, equates, register):
+            continue
+        name = parts[-1].strip().upper()
+        if opcode not in ("LA", "LAY") or name not in dcbs:
+            return []
+        if name not in found:
+            found.append(name)
+    return found
 
 
 def _asm_ends(statements: list[tuple[int, str, str, str, str]]) -> list[tuple[dict[str, Any], str]]:
     """How an Assembler program ends and what it leaves in register 15, each with its member. A source that calls its
     own labels through register 14 returns from them the same way, so such a branch is marked: it may be an internal
     subroutine's return. The statements that set register 15 are listed only for a source that returns."""
-    equates = {
-        label.upper(): _split_top(ops)[0] for _, label, opcode, ops, _ in statements if opcode == "EQU" and label
-    }
+    equates = _asm_equates(statements)
     links = any(op in _ASM_LINKS and _asm_number(_split_top(ops)[0], equates) == 14 for _, _, op, ops, _ in statements)
     found: list[tuple[dict[str, Any], str]] = []
     for line, _, opcode, operands, member in statements:
@@ -795,7 +863,7 @@ def _asm_ends(statements: list[tuple[int, str, str, str, str]]) -> list[tuple[di
     if not found:
         return []
     for line, _, opcode, operands, member in statements:
-        if _asm_sets_r15(opcode, operands, equates):
+        if _asm_sets(opcode, operands, equates, 15):
             text = f"{opcode} {operands}"
             found.append(({"kind": "return_code", "line": line, "assembler": True, "text": text}, member))
     return found
@@ -855,7 +923,8 @@ def _asm_arguments(label_param: str, prototype: str, label: str, operands: str) 
 
 class _Assembler:
     """One Assembler source with its COPY members and user macros put in place. ``statements`` holds
-    (line, label, opcode, operands, member) and ``effects`` what cannot be expanded. ``line`` is always the line of the source that brought the statement in."""
+    (line, label, opcode, operands, member) and ``effects`` what cannot be read: what cannot be expanded, an operation
+    not recognised, and conditional assembly outside a macro (it is not evaluated). ``line`` is always the line of the source that brought the statement in."""
 
     def __init__(self, macro_dirs: list | tuple) -> None:
         self.files: list[dict[str, Path]] = [
@@ -907,6 +976,11 @@ class _Assembler:
             macro = self._macro(opcode)
             if macro is None:
                 self.statements.append((here, label, opcode, operands, member))
+                if opcode in _ASM_BRANCHES_TO_SEQUENCE and all(name.startswith("COPY ") for name in inside):
+                    self.unparsed("conditional_assembly", here, f"{opcode} {operands}", member)
+                elif opcode not in _ASM_KNOWN:
+                    self.unparsed("macro", here, f"{opcode} {operands}", member)
+                    self.effects[-1]["undefined"] = True
             elif opcode in inside:
                 self.unparsed("macro", here, f"{opcode} {operands}", member)
             else:
@@ -1013,11 +1087,19 @@ def _asm_effects(source: str, macro_dirs: list | tuple) -> list[dict[str, Any]]:
     asm.walk(outside)
     dcbs = _asm_dcbs([(line, label, opcode, operands) for line, label, opcode, operands, _ in asm.statements])
     found = list(asm.effects)
+    equates = _asm_equates(asm.statements)
     for line, _, opcode, operands, member in asm.statements:
         if opcode == "EXEC":
             effects = _asm_exec_effect(line, operands)
         elif opcode in _ASM_FILE_MACROS:
             effects = _asm_file_macro(line, opcode, operands, dcbs)
+            for e in effects:
+                if e["kind"] not in ("get", "put") or "file" not in e:
+                    continue
+                if found_dcbs := _asm_register_dcbs(e["file"], asm.statements, dcbs, equates):
+                    e["candidates"] = found_dcbs
+                if "record" not in e and f"{e['kind'][0].upper()}L" in e.get("macrf", ""):
+                    e["locate"] = True  # locate mode: the macro returns the record's address in register 1
         elif opcode in _ASM_SERVICE_MACROS:
             effects = [_asm_service_effect(line, opcode, operands)]
         else:
@@ -1305,10 +1387,14 @@ def build_contract(
     source_lines: list | tuple = (),
     program: str = "",
     macro_dirs: list | tuple = (),
+    program_id: str = "",
+    outside: frozenset | tuple = (),
 ) -> dict:
     """The contract of one translated program: `java` is its service class text, `source` its COBOL text,
     `source_lines` the translator's expanded lines of it and `program` the path they give its own lines. Without
-    lines (an Assembler source) `source` is read, with the COPY members and macros of `macro_dirs`."""
+    lines (an Assembler source) `source` is read, with the COPY members and macros of `macro_dirs`. A source of
+    several programs gives one contract each: `program_id` names this one, and a quirk on a line of `outside` (the
+    other programs' lines of the source file) is not its quirk."""
     records = [
         {
             "type": r.type_name,
@@ -1322,6 +1408,7 @@ def build_contract(
     return {
         "schema_version": SCHEMA_VERSION,
         "service": service,
+        "program": program_id,
         "source": source_name,
         "entry_points": COMP._public_entry_signatures(service, java),
         "records": records,
@@ -1333,7 +1420,7 @@ def build_contract(
         "files": list(files),
         "entities": list(entities),
         "screens": list(screens),
-        "quirks": list(quirks),
+        "quirks": [q for q in quirks if q["line"] not in outside],
         "rulings": list(rulings),
     }
 
@@ -1401,6 +1488,13 @@ def _asm_text(e: dict[str, Any]) -> str:
         return out + (" (may be an internal subroutine's return)" if e.get("internal") else "")
     if e["kind"] == "return_code":
         return f"Assembler sets register 15, where the return code is left: `{e['text']}`"
+    if e["kind"] == "conditional_assembly":
+        return f"Assembler conditional assembly, not evaluated (statements may not be assembled): `{e['unparsed']}`"
+    if e.get("undefined"):
+        return (
+            "Assembler operation not recognised (a macro not given to the reader, or an instruction it does not "
+            f"know), keep as is: `{e['unparsed']}`"
+        )
     if "unparsed" in e:
         return f"Assembler {verb} (unparsed, keep as is): `{e['unparsed']}`"
     if "operands" in e:
@@ -1413,6 +1507,9 @@ def _asm_text(e: dict[str, Any]) -> str:
     out = f"Assembler {verb} `{e['file']}`"
     out += f" {e['mode']}" if e.get("mode") else ""
     out += f" record `{e['record']}`" if e.get("record") else ""
+    out += " (locate mode: register 1 has the record's address)" if e.get("locate") else ""
+    if "candidates" in e:
+        out += f" (the register is loaded with {', '.join(f'`{c}`' for c in e['candidates'])}; check other callers)"
     exits = [f"{k.upper()} `{e[k]}`" for k in (*_ASM_DCB_KEYS, "dcbe") if k in e]
     return out + (f" (DCB: {', '.join(exits)})" if exits else "")
 
@@ -1543,12 +1640,13 @@ def _screen_lines(s: dict[str, Any]) -> list[str]:
 
 def render_markdown(contract: dict) -> str:
     """A short summary a cleanup brief can include."""
+    program = f", program `{contract['program']}`" if contract["program"] else ""
     out = [
         f"# Must-not-change contract: {contract['service']}",
         "",
         (
-            f"Source: `{contract['source']}`. A cleanup keeps every item below exactly; the machine-readable form "
-            f"is `{contract['service']}.json`."
+            f"Source: `{contract['source']}`{program}. A cleanup keeps every item below exactly; the machine-readable "
+            f"form is `{contract['service']}.json`."
         ),
         "",
         "## Public entry points",

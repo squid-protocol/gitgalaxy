@@ -46,6 +46,8 @@ from gitgalaxy.core.call_resolver import (
 from gitgalaxy.core.cobol_perform_ranges import apply_perform_ranges
 from gitgalaxy.core.cobol_source_format import FIXED, line_formats
 from gitgalaxy.core.cpp_ctor_forms import ctor_sites
+from gitgalaxy.core.decl_module_text import DECL_MODULE_LANGS
+from gitgalaxy.core.decl_module_text import module_text as decl_module_text
 from gitgalaxy.core.dense_source import DENSE_LANGS, defines_inline, split_inline_definitions
 from gitgalaxy.core.det_dispatch_calls import dispatch_table as det_dispatch_table
 from gitgalaxy.core.det_dispatch_calls import expand_perform as det_expand_perform
@@ -66,7 +68,16 @@ from gitgalaxy.core.php_module_text import module_text as php_module_text
 from gitgalaxy.core.pli_calls import blank_sequence_fields
 from gitgalaxy.core.preproc_toggles import toggle_condition_value
 from gitgalaxy.core.prism import CPP_CHAR_LITERAL_PATTERN, CPP_DIGIT_SEPARATED_NUMBER_PATTERN, CPP_LANG_IDS
-from gitgalaxy.core.python_outside_receivers import NONE_PREFIX, ORIGIN_PREFIX, is_constructor_chain
+from gitgalaxy.core.python_outside_receivers import (
+    CLASS_PREFIX,
+    NONE_PREFIX,
+    ORIGIN_PREFIX,
+    chain_targets,
+    class_bodies,
+    is_constructor_chain,
+    multi_target_names,
+    tuple_bindings,
+)
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
     cpp_const_receivers,
@@ -74,10 +85,11 @@ from gitgalaxy.core.receiver_types import (
     js_call_result_heads,
     js_callback_receivers,
     js_factory_lookup,
+    js_factory_of,
     js_field_call_heads,
     js_field_namespaces,
     js_local_value_scopes,
-    js_module_value_names,
+    js_module_values,
     js_param_scopes,
     js_parameter_calls,
     js_type_namespaces,
@@ -4009,7 +4021,8 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
 
     `@from:<name>` keeps the head of the constructor chain (`threading` of `threading.Event()`), so the resolver
     can tell a library's object from a repo class's (#10711). `x = None` is a placeholder and does not hide it
-    (#11127); a `self.x` bound to nothing else is marked `@none:self.x`.
+    (#11127), annotated or not; a `self.x` bound to nothing else is marked `@none:self.x`. A tuple or chained
+    assignment pairs each target with its value.
     """
     found: dict[str, str | None] = {}
     heads: dict[str, set[str]] = {}
@@ -4030,13 +4043,21 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
     if header:
         for m in _RECV_PARAM.finditer(header.group(1)):
             note(m.group(1), m.group(2))
+
+    def bound(name: str, rhs: str) -> None:
+        call = _RECV_CTOR.match(rhs)
+        note(name, call.group(1) if call else None, ctor=True, placeholder=rhs.partition("#")[0].strip() == "None")
+
     for m in _RECV_ASSIGN.finditer(text):
         name, annotation, rhs = m.group(1), m.group(2), m.group(3)
         if annotation:
-            note(name, annotation)
+            note(name, annotation, placeholder=rhs.partition("#")[0].strip() == "None")
             continue
-        call = _RECV_CTOR.match(rhs)
-        note(name, call.group(1) if call else None, ctor=True, placeholder=rhs.partition("#")[0].strip() == "None")
+        more, value = chain_targets(rhs)
+        for target in (name, *more):
+            bound(target, value)
+    for target, value in tuple_bindings(text):
+        bound(target, value)
     for m in _RECV_WITH.finditer(text):
         note(m.group(2), m.group(1), ctor=True)
     for m in _RECV_FOR.finditer(text):
@@ -7125,7 +7146,7 @@ class StructuralExtractor:
         self._js_field_namespaces: dict[str, str] = {}
         self._js_factories: Callable[[str], frozenset[str]] | None = None
         self._js_field_heads: dict[str, str] = {}
-        self._js_module_values: frozenset[str] = frozenset()
+        self._js_module_values: dict[str, str] = {}
         # `literal_shields` copies of the current file's segments, shared by the class pass and the scope filters
         self._shielded_segments: dict[tuple[str, str], str] = {}
         # Pinned explicitly: LANGUAGE_DEFINITIONS (assigned to this same
@@ -9698,9 +9719,10 @@ class StructuralExtractor:
             (u for u in functions if not u.get("is_synthetic_slice")), key=lambda u: int(u.get("start_idx", 0) or 0)
         )
         starts = sorted((u["start_line"], u["name"]) for u in units)
-        module_values = self._js_module_values - {name for _, name in starts}
+        own_names = {name for _, name in starts}
+        module_values = {n: factory for n, factory in self._js_module_values.items() if n not in own_names}
         # per enclosing unit: each bound name's spans, and the names of the functions written inside it
-        inside: dict[int, tuple[dict[str, list[tuple[int, int]]], set[str]]] = {}
+        inside: dict[int, tuple[dict[str, list[tuple[int, int, str]]], set[str]]] = {}
         around: list[FunctionNode] = []
         for func in units:
             at = int(func.get("start_idx", 0) or 0)
@@ -9712,9 +9734,8 @@ class StructuralExtractor:
             bare = [c for c, quals in func.get("calls_out_qualifiers", {}).items() if "" in quals and c != func["name"]]
             if not bare:
                 continue
-            for c in bare:
-                if c in module_values:
-                    func.setdefault("calls_out_receiver_types", {})[f"@param:{c}"] = "1"
+            # name -> the factory of the innermost binding outside the unit (or "")
+            bound_outside = {c: module_values[c] for c in bare if c in module_values}
             for outer in outers:
                 start = int(outer.get("start_idx", 0) or 0)
                 if start not in inside:
@@ -9722,17 +9743,25 @@ class StructuralExtractor:
                     for _ in range(outer["end_line"] - outer["start_line"] + 1):
                         end = code_stream.find("\n", end) + 1 or len(code_stream)
                     text = self._apply_literal_shield(code_stream[start:end], self.primary_lang_id)
-                    spans: dict[str, list[tuple[int, int]]] = {}
-                    for names, lo, hi, _ in js_param_scopes(text) + js_local_value_scopes(text, self._js_factories):
+                    spans: dict[str, list[tuple[int, int, str]]] = {}
+                    for names, lo, hi, head in js_param_scopes(text) + js_local_value_scopes(text, self._js_factories):
                         for name in names:
-                            spans.setdefault(name, []).append((lo, hi))
+                            spans.setdefault(name, []).append((lo, hi, head))
                     first = bisect.bisect_right(starts, (outer["start_line"], chr(0x10FFFF)))
                     last = bisect.bisect_right(starts, (outer["end_line"], chr(0x10FFFF)))
                     inside[start] = spans, {name for _, name in starts[first:last]}
                 spans, nested = inside[start]
                 for c in bare:
-                    if c not in nested and any(lo <= at - start <= hi for lo, hi in spans.get(c, ())):
-                        func.setdefault("calls_out_receiver_types", {})[f"@param:{c}"] = "1"
+                    covering = [(lo, head) for lo, hi, head in spans.get(c, ()) if lo <= at - start <= hi]
+                    if c not in nested and covering:
+                        head = max(covering)[1]
+                        bound_outside[c] = head[1:] if head.startswith("=") else ""
+            for c, factory in bound_outside.items():
+                types = func.setdefault("calls_out_receiver_types", {})
+                # the unit's own binding, already recorded, hides the outer one
+                if f"@param:{c}" not in types and factory:
+                    types[f"@factory:{c}"] = factory
+                types[f"@param:{c}"] = "1"
 
     def _apply_literal_shield(self, text: str, lang_id: str | None = None) -> str:
         """`_shield_literals` once per (text, language) per file: it is pure, and the file's text is shielded by
@@ -10470,13 +10499,15 @@ class StructuralExtractor:
                         # #10124 (CALL-JS-008): the code outside every unit calls too. JS/TS only: the module
                         # text filter reads their syntax.
                         # #10707: Solidity too: `contract C is Base(1)` runs Base's constructor outside any function.
-                        # #10708: Java / Apex field and static initialisers and Apex accessors; Perl file-level code.
+                        # #10708: Java / Apex field and static initialisers and Apex accessors; Perl file-level code; Go and
+                        # Rust declaration initialisers.
                         if (
                             lang_id in _JS_MODULE_LANGS
                             or lang_id == "solidity"
                             or lang_id in JAVA_MODULE_LANGS
                             or lang_id in PERL_MODULE_LANGS
                             or lang_id in PHP_MODULE_LANGS
+                            or lang_id in DECL_MODULE_LANGS
                         ):
                             module_sat = self._module_level_unit(code, sats, rules, offset)
                             if module_sat is not None and module_sat["calls_out_to"]:  # only for its edges (#4302)
@@ -11730,13 +11761,13 @@ class StructuralExtractor:
             # #8161 (X3): the file's struct/class fields, for `self.x` / `this.x` receivers
             self._file_declared_types = file_field_types(lang_id, self._apply_literal_shield(code, lang_id))
         self._js_field_namespaces, self._js_factories = {}, None
-        self._js_field_heads, self._js_module_values = {}, frozenset()
+        self._js_field_heads, self._js_module_values = {}, {}
         if lang_id in ("javascript", "typescript"):
             whole_file = self._apply_literal_shield(code, lang_id)
             self._js_field_namespaces = js_field_namespaces(whole_file)
             self._js_factories = js_factory_lookup(whole_file)
             self._js_field_heads = js_field_call_heads(whole_file)
-            self._js_module_values = js_module_value_names(whole_file, self._js_factories)
+            self._js_module_values = js_module_values(whole_file, self._js_factories)
 
         # KNOWN-MACRO SHIELD (tri-comparison sweep, cpp): a function-like macro's own
         # INVOCATION (`OPCODE(OPCODE_OPERATOR) { ... }`, godot/gdscript_vm.cpp's bytecode
@@ -13926,6 +13957,9 @@ class StructuralExtractor:
             text = perl_module_text(text)
         elif self._call_lang() in PHP_MODULE_LANGS:
             text = php_module_text(text)
+        elif self._call_lang() in DECL_MODULE_LANGS:
+            safe = self._build_brace_safe_stream(text, self.primary_lang_id)
+            text = decl_module_text(text, safe, self._call_lang())
         if not text.strip():
             return None
         loc = sum(1 for line in text.splitlines() if line.strip())
@@ -13952,11 +13986,19 @@ class StructuralExtractor:
         ):
             # #8161 (Y1): every module-level binding is typed (`app = FastAPI()`), not only the receivers the
             # module code itself calls on: the resolver hands these types to every function of the file
+            shielded = self._call_scan_shield(text)
             assigned = {m.group(1) for m in _PY_MODULE_ASSIGN.finditer(text)}
+            assigned |= {n for n in multi_target_names(shielded) if "." not in n}
             if assigned - set(sat["calls_out_receiver_types"]):
                 sat["calls_out_receiver_types"] = _python_receiver_types(
-                    self._call_scan_shield(text), assigned | set(sat["calls_out_receiver_types"])
+                    shielded, assigned | set(sat["calls_out_receiver_types"])
                 )
+            # #11127: a class-body attribute (`lock = threading.Lock()`, read as `self.lock`), by its class
+            for cls, body in class_bodies(code, shielded):
+                names = {m.group(1) for m in _RECV_SELF_ASSIGN.finditer(body)} | multi_target_names(body)
+                for q, c in _python_receiver_types(body, names).items():
+                    if "self." in q:
+                        sat.setdefault("calls_out_receiver_types", {})[f"{CLASS_PREFIX}{cls}:{q}"] = c
         # References stay on real functions for now: synthetic_unit_data does not
         # persist them, and a delta scan must resolve exactly like a fresh one.
         sat["references_to"] = []
@@ -17654,14 +17696,15 @@ class StructuralExtractor:
         js_code = ""
         js_scopes: list[Any] = []
         js_param_called: set[str] = set()
+        js_factory_calls: dict[str, str] = {}
         if calls_out and qualifiers_seen and self.primary_lang_id in ("javascript", "typescript"):
             js_code = self._apply_literal_shield(block, self.primary_lang_id)
             js_scopes = js_param_scopes(js_code)
             # #10709: a bare call of a parameter (`new Promise(resolve => resolve(1))`) calls no repo function
             bare = [c for c in calls_out if "" in qualifiers_seen.get(c, ()) and c != name]
-            js_param_called = js_parameter_calls(
-                js_code, bare, js_scopes + js_local_value_scopes(js_code, self._js_factories)
-            )
+            bound = js_scopes + js_local_value_scopes(js_code, self._js_factories)
+            js_param_called = js_parameter_calls(js_code, bare, bound)
+            js_factory_calls = {f"@factory:{c}": f for c in js_param_called if (f := js_factory_of(js_code, c, bound))}
 
         receiver_types: dict[str, str] = {}
         cpp_const_method = False
@@ -17673,6 +17716,7 @@ class StructuralExtractor:
             receivers = {q for c in calls_out for q in qualifiers_seen.get(c, ()) if q and q != "<expr>"}
             if self.primary_lang_id in ("python", "embedded_python"):
                 receivers |= {m.group(1) for m in _RECV_SELF_ASSIGN.finditer(receiver_text)}
+                receivers |= multi_target_names(receiver_text)
             if self.primary_lang_id == "cpp":
                 # Also type the base of 1-hop dotted C++ receivers (`pipe.read_end` -> `pipe`) and chains.
                 receivers |= {q.partition(".")[0] for q in receivers if "." in q}
@@ -17724,6 +17768,7 @@ class StructuralExtractor:
                     receiver_types[f"@ns:{r}"] = ns
             # #10709: the call stays in `calls_out_to` (the unit does call it); the resolver draws no edge for it
             receiver_types.update({f"@param:{c}": "1" for c in js_param_called})
+            receiver_types.update(js_factory_calls)
             if self.primary_lang_id == "cpp":
                 hdr_end = receiver_text.find("{")
                 if hdr_end > 0:

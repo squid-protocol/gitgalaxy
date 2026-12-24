@@ -365,10 +365,8 @@ id = "CALL-RS-015"
 kind = "call"
 title = "call in a const initialiser"
 shape = "call:name+in-const"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["src/lib.rs:<module> -> src/lib.rs:size"]
-observed = []
 [case.files]
 "src/lib.rs" = "const fn size() -> usize {\n    1\n}\n\npub const N: usize = size();\n"
 
@@ -521,3 +519,34 @@ expect = []
 [case.files]
 "src/lib.rs" = "pub fn gen(krate: u8) {\n    quote! {\n        use #krate::inner::Thing;\n    };\n}\n"
 "src/krate/inner.rs" = "pub struct Thing;\n"
+
+[[case]]
+id = "CALL-RS-019"
+kind = "call"
+title = "module-path call in a const initialiser"
+shape = "call:scoped+in-const"
+status = "supported"
+expect = ["src/lib.rs:<module> -> src/geom.rs:size"]
+[case.files]
+"src/lib.rs" = "mod geom;\n\npub const N: usize = geom::size();\n"
+"src/geom.rs" = "pub const fn size() -> usize {\n    1\n}\n"
+
+[[case]]
+id = "CALL-RS-020"
+kind = "call"
+title = "Self:: call in an associated const"
+shape = "call:self-type+in-const"
+status = "supported"
+expect = ["src/lib.rs:<module> -> src/lib.rs:size"]
+[case.files]
+"src/lib.rs" = "pub struct Grid;\n\nimpl Grid {\n    pub const N: usize = Self::size();\n\n    const fn size() -> usize {\n        1\n    }\n}\n"
+
+[[case]]
+id = "CALL-RS-021"
+kind = "call"
+title = "names before a parenthesis in declarations that run nothing"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "pub fn derive() {}\n\npub fn size() {}\n\n#[derive(Debug)]\npub struct Wrapper(u8);\n\npub trait Grid {\n    fn size(&self) -> usize;\n}\n"

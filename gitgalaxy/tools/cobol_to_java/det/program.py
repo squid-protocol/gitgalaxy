@@ -113,7 +113,9 @@ class Result:
     record_layouts: tuple[COMP.RecordLayout, ...] = ()
     sql_hosts: tuple[dict, ...] = ()  # #10921: the contract's SQL host variables (det.sql.Sql.host_layouts)
     file_layouts: tuple[dict, ...] = ()  # #10921: the contract's file records (det.contract.file_layouts)
-    source_lines: tuple = ()  # #10921: the expanded source the contract reads effects from (none for Assembler)
+    source_lines: tuple = ()  # #10921: this program's expanded lines, which the contract reads (none for Assembler)
+    program_id: str = ""  # #10921: the PROGRAM-ID this service is (a source can hold several programs)
+    outside_lines: frozenset = frozenset()  # #10921: lines of the program file that belong to its other programs
 
 
 IMAGE_PIECE = 400  # base64 characters per line of a storage image
@@ -1516,7 +1518,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         if project is None:
             raise ValueError("a CICS program needs the generated project")
         gen.cics = C.Cics(gen, C.Generated(project, stub), package)
-        gen.link_writes = LINKS.reader(program, copy_dirs)  # #10822
+        gen.link_writes, gen.link_numbers = LINKS.reader(program, copy_dirs)  # #10822
         gen.cics.region = C.region_page(engine.page(program) if engine is not None else None)  # #4528
         # #4414: HANDLE AID / PUSH HANDLE anywhere in the program, before its input commands are translated
         execs = [s.text for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "EXEC"]
@@ -2346,8 +2348,11 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     sql_hosts = tuple(gen.sql.host_layouts()) if gen.sql is not None else ()  # (#10921: after the Java is emitted)
     files = tuple(CT.file_layouts(prog.files, records))
     lowered_asm = program.suffix.lower() in ASSEMBLER_SUFFIXES  # (their lines number the lowered text)
-    expanded = () if lowered_asm else tuple(source_lines)
-    return Result(java, service, stats, siblings_out, record_layouts, sql_hosts, files, expanded)
+    own = () if lowered_asm else tuple(program_unit(source_lines, unit))  # (not `lines`: those are BLL-lowered)
+    in_file = {ln.line for ln in own if ln.file == str(program)}
+    outside = frozenset(ln.line for ln in source_lines if ln.file == str(program) and ln.line not in in_file)
+    return Result(java, service, stats, siblings_out, record_layouts, sql_hosts, files, own, own_name,
+                  frozenset() if lowered_asm else outside)  # fmt: skip
 
 
 def sync_code(gen: G.Gen, records: list, roots: dict) -> list[str]:

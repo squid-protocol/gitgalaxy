@@ -137,7 +137,8 @@ def test_write_contract_writes_both_files(tmp_path: Path) -> None:
 
     src = tmp_path / "DEMO.cbl"
     src.write_text(CICS, encoding="utf-8")
-    res = SimpleNamespace(service="Demo", java=JAVA, record_layouts=(), sql_hosts=(), file_layouts=(), source_lines=())
+    res = SimpleNamespace(service="Demo", java=JAVA, record_layouts=(), sql_hosts=(), file_layouts=(), source_lines=(),
+                          program_id="DEMO", outside_lines=frozenset())  # fmt: skip
     det_port.write_contract(tmp_path / "port", res, src, "no-such-corpus", "DEMO.cbl", tmp_path)
     assert json.loads((tmp_path / "port/contract/Demo.json").read_text(encoding="utf-8"))["source"] == "DEMO.cbl"
     assert (
@@ -905,7 +906,11 @@ def test_accept_cancel_and_clock_words_that_are_no_statement() -> None:
     )
     assert [e["kind"] for e in K.source_effects(src)] == ["sysout", "cics", "cics", "end"]
     asm = "         ACCEPT WS-A\n         CANCEL SUBPGM\n         MVC   A,FUNCTION CURRENT-DATE\n"
-    assert K.build_contract("Demo", JAVA, asm, "X.ASM")["effects"] == []
+    got = K.build_contract("Demo", JAVA, asm, "X.ASM")["effects"]  # no COBOL statement: operations not recognised
+    assert [(e["kind"], e["unparsed"], e["undefined"]) for e in got] == [
+        ("macro", "ACCEPT WS-A", True),
+        ("macro", "CANCEL SUBPGM", True),
+    ]
 
 
 def test_input_effects_from_a_member_keep_order_and_render(tmp_path: Path) -> None:
@@ -1419,7 +1424,7 @@ def test_assembler_macro_continuation_and_locate_mode() -> None:
 
 def test_assembler_file_macros_render_and_are_deterministic() -> None:
     c = K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM")
-    assert c["schema_version"] == 14
+    assert c["schema_version"] == 16
     md = K.render_markdown(c)
     assert (
         "- line 2: Assembler OPEN `FILEOUT` OUTPUT (DCB: DDNAME `OUTDD`, DSORG `PS`, RECFM `FB`, MACRF `(PM)`, SYNAD `BADOUT`)"
@@ -1484,9 +1489,9 @@ def test_look_alikes_are_no_macro_and_the_execute_form_is_kept_whole() -> None:
         ".* STIMER WAIT\n"
         "TIME     DS    F\n"
         "         GETMAIN R,LV=100\n"
-        "         LOAD1 X\n"
     )
     assert _asm(src) == []
+    assert _asm("         LOAD1 X\n") == [{"kind": "macro", "unparsed": "LOAD1 X", "undefined": True}]
     assert _asm("         WTO   MF=(E,LIST)\n") == [{"kind": "wto", "unparsed": "WTO MF=(E,LIST)"}]
 
 
@@ -1519,7 +1524,10 @@ def test_a_user_macro_is_expanded_with_its_parameters_on_the_invoking_line(tmp_p
         (3, "wto", "'W00X'", "waitit.mac"),
         (3, "call", "TWO", "inner.mac"),
     ]
-    assert _asm_listed(src) == []  # no library: an unknown operation code is not reported
+    assert _asm_listed(src) == [  # no library: the macro is named, not dropped
+        (2, "macro", "WAITIT TEN,ID=42", None),
+        (3, "macro", "WAITIT TWO", None),
+    ]
 
 
 def test_copy_members_are_read_and_a_missing_or_recursive_one_is_kept(tmp_path: Path) -> None:
@@ -1564,6 +1572,82 @@ def test_a_macro_that_cannot_be_expanded_is_kept_whole(tmp_path: Path, body: str
 def test_conditional_assembly_with_no_effect_lists_nothing(tmp_path: Path) -> None:
     body = "         MACRO\n         PAD\n         AIF   (1 EQ 1).X\n         DS    F\n.X       ANOP\n         MEND\n"
     assert _asm_listed("         PAD\n", _maclib(tmp_path, pad=body)) == []
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        ("         ESTAE RECOVER\n", [(1, "macro", "ESTAE RECOVER", None)]),
+        ("         &OP   A\n", [(1, "macro", "&OP A", None)]),
+        ("         AIF   (&X EQ 1).SKIP\n", [(1, "conditional_assembly", "AIF (&X", None)]),
+        ("         AGO   .SKIP\n", [(1, "conditional_assembly", "AGO .SKIP", None)]),
+        (
+            "         AGO   .S\n         WTO   'A'\n.S       ANOP\n",
+            [(1, "conditional_assembly", "AGO .S", None), (2, "wto", "'A'", None)],
+        ),
+    ],
+)
+def test_what_the_reader_cannot_interpret_is_named(src: str, expected: list) -> None:
+    assert _asm_listed(src) == expected
+
+
+def test_an_unknown_operation_in_a_copy_member_or_a_macro_body_is_named(tmp_path: Path) -> None:
+    dirs = _maclib(
+        tmp_path,
+        part="         NOSUCH A\n         AGO   .X\n",
+        wrap="         MACRO\n         WRAP\n         OTHER B\n         MEND\n",
+    )
+    assert _asm_listed("         COPY  PART\n         WRAP\n", dirs) == [
+        (1, "macro", "NOSUCH A", "part.mac"),
+        (1, "conditional_assembly", "AGO .X", "part.mac"),
+        (2, "macro", "OTHER B", "wrap.mac"),
+    ]
+
+
+def test_instructions_directives_and_storage_macros_are_not_reported() -> None:
+    ops = (
+        "USING LR STM LM MVC CLC CLI BE BNER JZ JLNE BRNZ BRC AP ZAP EDMK PACK TRT BCT BAS LA ICM SLL SR EX DC DS "
+        "DSECT CSECT LTORG EJECT PRINT MNOTE SETC GBLA ANOP DFHEIENT DFHEISTG DFHEIEND DCB DCBE GETMAIN FREEMAIN "
+        "SAVE END"
+    ).split()
+    assert _asm("".join(f"         {op:<9}A,B\n" for op in ops)) == []
+
+
+def test_not_recognised_and_conditional_assembly_render() -> None:
+    c = K.build_contract("Demo", JAVA, "         ESTAE R\n         AGO   .X\n", "X.asm")
+    md = K.render_markdown(c)
+    assert "- line 1: Assembler operation not recognised (a macro not given" in md
+    assert "- line 2: Assembler conditional assembly, not evaluated" in md
+
+
+_DCBS = "IN1      DCB   DDNAME=A,MACRF=GL\nIN2      DCB   DDNAME=B,MACRF=GM\n"
+
+
+@pytest.mark.parametrize(
+    ("setup", "candidates"),
+    [
+        ("         LA    2,IN1\n", ["IN1"]),
+        ("R2       EQU   2\n         LA    R2,IN1\n         LA    R2,IN2\n", ["IN1", "IN2"]),
+        ("         LA    2,IN1\n         L     2,SAVE\n", None),
+        ("         LA    2,AREA\n", None),
+        ("         LA    2,IN1\n         LM    14,12,12(13)\n", None),
+        ("         LA    2,IN1\n         BAS   2,SUB\n", None),
+        ("", None),
+    ],
+)
+def test_a_register_dcb_operand_lists_candidates_only(setup: str, candidates: list | None) -> None:
+    (got,) = [e for e in _asm(_DCBS + setup + "         GET   (2),REC\n") if e["kind"] == "get"]
+    assert got["file"] == "(2)" and got.get("candidates") == candidates and "ddname" not in got
+
+
+def test_locate_mode_says_where_the_record_is() -> None:
+    got = _asm(_DCBS + "         GET   IN1\n         GET   IN2,REC\n")
+    assert [e.get("locate") for e in got] == [True, None]
+    md = K.render_markdown(
+        K.build_contract("Demo", JAVA, _DCBS + "         LA    3,IN1\n         GET   (3)\n", "a.asm")
+    )
+    assert "(the register is loaded with `IN1`; check other callers)" in md
+    assert "locate mode" in K.render_markdown(K.build_contract("Demo", JAVA, _DCBS + "         GET   IN1\n", "a.asm"))
 
 
 def test_pinned_carddemo_assembler_reads_its_macro_libraries() -> None:
@@ -1854,3 +1938,85 @@ def test_current_date_without_function_needs_the_repository(repository: str, clo
         )
     )
     assert len([e for e in K.source_effects(src) if e["kind"] == "clock"]) == clocks
+
+
+# ---- several programs in one source: one contract each --------------------------------------------------------------
+
+PKG = "com.example.sib"
+
+
+def _program(name: str, body: list[str], data: list[str] = [], inner: list[str] = []) -> list[str]:  # noqa: B006
+    """One program in area A / B columns; `inner` are whole programs nested in it."""
+    lines = ["IDENTIFICATION DIVISION.", f"PROGRAM-ID. {name}."]
+    if data:
+        lines += ["DATA DIVISION.", "WORKING-STORAGE SECTION.", *data]
+    return [*lines, "PROCEDURE DIVISION.", *(f"    {s}" for s in body), *inner, f"END PROGRAM {name}."]
+
+
+def _contracts(tmp_path: Path, lines: list[str], members: dict[str, list[str]] = {}):  # noqa: B006
+    """(translation Result, {PROGRAM-ID: contract}) of a source translated as the forge does, written as det_port does."""
+    pytest.importorskip("tree_sitter_language_pack")
+    import det_port
+
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    src = tmp_path / "MAINP.cbl"
+    for path, text in ((src, lines), *((tmp_path / n, t) for n, t in members.items())):
+        path.write_text("".join(f"{'':7}{ln}\n" for ln in text), encoding="utf-8")
+    project = tmp_path / "project"
+    (project / "src/main/java" / PKG.replace(".", "/") / "service").mkdir(parents=True)
+    r = P.translate(src, [tmp_path], "public class MainpService {\n}\n", PKG, None, project, typed=True)
+    out = {}
+    for x in (r, *r.extra):
+        if not x.stats.get("companion"):
+            det_port.write_contract(tmp_path / "port", x, src, "c", "MAINP.cbl", project, [tmp_path])
+            out[x.program_id] = json.loads((tmp_path / f"port/contract/{x.service}.json").read_text(encoding="utf-8"))
+    return r, out
+
+
+def _said(contract: dict) -> list[tuple]:
+    return [(e["kind"], e.get("values") or e.get("program") or e.get("identifier")) for e in contract["effects"]
+            if e["kind"] in ("sysout", "call")]  # fmt: skip
+
+
+def _texts(contract: dict) -> str:
+    return json.dumps(contract["effects"])
+
+
+def test_a_called_sibling_and_its_caller_each_keep_their_own_effects(tmp_path: Path) -> None:
+    main = _program("MAINP", ["DISPLAY 'FROM-MAIN'.", "MOVE 'SUBONE' TO WS-T.", "CALL WS-T.",
+                              "CALL 'SUBTWO'.", "STOP RUN."], ["01 WS-T PIC X(8) VALUE 'SUBTWO'."])  # fmt: skip
+    one = _program("SUBONE", ["DISPLAY 'FROM-ONE'.", "GOBACK."])
+    two = _program("SUBTWO", ["DISPLAY 'FROM-TWO'.", "CALL 'SUBONE'.", "GOBACK."])  # a sibling CALLs a sibling
+    r, got = _contracts(tmp_path, [*main, *one, *two])
+    assert set(got) == {"MAINP", "SUBONE", "SUBTWO"} and r.program_id == "MAINP"
+    for name, own in (("MAINP", "FROM-MAIN"), ("SUBONE", "FROM-ONE"), ("SUBTWO", "FROM-TWO")):
+        said = {t for t in ("FROM-MAIN", "FROM-ONE", "FROM-TWO") if t in _texts(got[name])}
+        assert said == {own}, (name, _said(got[name]))
+        assert got[name]["program"] == name
+        assert f"program `{name}`" in K.render_markdown(got[name])
+    calls = {name: [e for e in c["effects"] if e["kind"] == "call"] for name, c in got.items()}
+    assert [len(calls[n]) for n in ("MAINP", "SUBONE", "SUBTWO")] == [2, 0, 1]
+    assert any("candidates" in e for e in calls["MAINP"]) and not any("candidates" in e for e in calls["SUBTWO"])
+    written = sorted(p.name for p in (tmp_path / "port/contract").iterdir())
+    assert len(written) == 6  # one .json and one .md per program, none for a companion file
+
+
+def test_a_nested_program_and_a_copied_statement_stay_with_their_program(tmp_path: Path) -> None:
+    inner = _program("INNERP", ["COPY SAYIT.", "GOBACK."])
+    outer = _program("MAINP", ["DISPLAY 'FROM-MAIN'.", "CALL 'INNERP'.", "STOP RUN."], inner=inner)
+    _r, got = _contracts(tmp_path, outer, {"SAYIT.cpy": ["    DISPLAY 'FROM-COPY'."]})
+    assert "FROM-COPY" not in _texts(got["MAINP"]) and "FROM-MAIN" not in _texts(got["INNERP"])
+    copied = [e for e in got["INNERP"]["effects"] if e.get("copybook")]
+    assert [(e["kind"], e["copybook"]) for e in copied] == [("sysout", "SAYIT.cpy")]
+
+
+def test_a_quirk_goes_only_to_the_program_that_holds_its_line() -> None:
+    found = [{"id": "q", "title": "t", "keep": "k", "rulings": [], "line": 3, "text": "x", "case": "c", "witness": "w"}]
+    assert K.build_contract("A", JAVA, "", "a.cbl", quirks=found, outside=frozenset({3}))["quirks"] == []
+    assert K.build_contract("A", JAVA, "", "a.cbl", quirks=found, outside=frozenset({4}))["quirks"] == found
+
+
+def test_a_one_program_source_has_no_outside_lines(tmp_path: Path) -> None:
+    r, got = _contracts(tmp_path, _program("MAINP", ["DISPLAY 'FROM-MAIN'.", "STOP RUN."]))
+    assert r.outside_lines == frozenset() and set(got) == {"MAINP"} and "FROM-MAIN" in _texts(got["MAINP"])

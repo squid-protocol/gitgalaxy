@@ -2,10 +2,11 @@
 
 from gitgalaxy.core.receiver_types import (
     js_call_result_heads,
+    js_factory_of,
     js_field_call_heads,
     js_field_namespaces,
     js_local_value_scopes,
-    js_module_value_names,
+    js_module_values,
     js_parameter_calls,
     js_type_namespaces,
 )
@@ -101,7 +102,7 @@ def test_module_values_are_the_column_0_declarations_with_their_own_value():
     code = (
         "const a = x || y;\nexport const { b } = make();\nconst c = util.c;\nfunction f() {\n  const d = x || y;\n}\n"
     )
-    assert js_module_value_names(code) == {"a", "b"}
+    assert js_module_values(code) == {"a": "", "b": "make"}
 
 
 def test_a_two_name_declaration_counts_as_each_names_declaration():
@@ -115,3 +116,28 @@ def test_field_call_heads_need_every_assignment_to_be_one_calls_result():
     assert js_field_call_heads(one) == {"s": "net"}
     for other in ("this.s = jar;\n", "this.s = tls.connect(1);\n", "this.s ||= net.connect(1);\n"):
         assert js_field_call_heads(one + other) == {}, other
+
+
+def _factory(code: str) -> str:
+    return js_factory_of(code, "add", js_local_value_scopes(code))
+
+
+def test_a_destructured_name_carries_the_factory_that_returned_it():
+    use = "function f() {{\n  const {} = {};\n  add(1);\n}}\n"
+    for init, factory in (
+        ("createAdder()", "createAdder"),
+        ("await createAdder<T>(1, g(2));", "createAdder"),
+        ("this.make()", "this.make"),
+        ("builder?.make()", "builder.make"),
+    ):
+        assert _factory(use.format("{ add }", init)) == factory, init
+
+
+def test_no_factory_when_the_name_is_not_a_member_of_what_the_call_returns():
+    use = "function f() {{\n  const {} = {};\n  add(1);\n}}\n"
+    for pattern in ("[add]", "{ plus: add }", "{ a, ...add }"):
+        assert _factory(use.format(pattern, "make()")) == "", pattern
+    for init in ("make().settings", "make() || {}", "make()\n    .then(pick)", "a.b.make()"):
+        assert _factory(use.format("{ add }", init)) == "", init
+    two = use.format("{ add }", "make()")
+    assert _factory(two + two.replace("make", "other")) == ""

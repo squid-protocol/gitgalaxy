@@ -137,7 +137,8 @@ def test_write_contract_writes_both_files(tmp_path: Path) -> None:
 
     src = tmp_path / "DEMO.cbl"
     src.write_text(CICS, encoding="utf-8")
-    res = SimpleNamespace(service="Demo", java=JAVA, record_layouts=(), sql_hosts=(), file_layouts=(), source_lines=())
+    res = SimpleNamespace(service="Demo", java=JAVA, record_layouts=(), sql_hosts=(), file_layouts=(), source_lines=(),
+                          program_id="DEMO", outside_lines=frozenset())  # fmt: skip
     det_port.write_contract(tmp_path / "port", res, src, "no-such-corpus", "DEMO.cbl", tmp_path)
     assert json.loads((tmp_path / "port/contract/Demo.json").read_text(encoding="utf-8"))["source"] == "DEMO.cbl"
     assert (
@@ -1419,7 +1420,7 @@ def test_assembler_macro_continuation_and_locate_mode() -> None:
 
 def test_assembler_file_macros_render_and_are_deterministic() -> None:
     c = K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM")
-    assert c["schema_version"] == 14
+    assert c["schema_version"] == 15
     md = K.render_markdown(c)
     assert (
         "- line 2: Assembler OPEN `FILEOUT` OUTPUT (DCB: DDNAME `OUTDD`, DSORG `PS`, RECFM `FB`, MACRF `(PM)`, SYNAD `BADOUT`)"
@@ -1854,3 +1855,85 @@ def test_current_date_without_function_needs_the_repository(repository: str, clo
         )
     )
     assert len([e for e in K.source_effects(src) if e["kind"] == "clock"]) == clocks
+
+
+# ---- several programs in one source: one contract each --------------------------------------------------------------
+
+PKG = "com.example.sib"
+
+
+def _program(name: str, body: list[str], data: list[str] = [], inner: list[str] = []) -> list[str]:  # noqa: B006
+    """One program in area A / B columns; `inner` are whole programs nested in it."""
+    lines = ["IDENTIFICATION DIVISION.", f"PROGRAM-ID. {name}."]
+    if data:
+        lines += ["DATA DIVISION.", "WORKING-STORAGE SECTION.", *data]
+    return [*lines, "PROCEDURE DIVISION.", *(f"    {s}" for s in body), *inner, f"END PROGRAM {name}."]
+
+
+def _contracts(tmp_path: Path, lines: list[str], members: dict[str, list[str]] = {}):  # noqa: B006
+    """(translation Result, {PROGRAM-ID: contract}) of a source translated as the forge does, written as det_port does."""
+    pytest.importorskip("tree_sitter_language_pack")
+    import det_port
+
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    src = tmp_path / "MAINP.cbl"
+    for path, text in ((src, lines), *((tmp_path / n, t) for n, t in members.items())):
+        path.write_text("".join(f"{'':7}{ln}\n" for ln in text), encoding="utf-8")
+    project = tmp_path / "project"
+    (project / "src/main/java" / PKG.replace(".", "/") / "service").mkdir(parents=True)
+    r = P.translate(src, [tmp_path], "public class MainpService {\n}\n", PKG, None, project, typed=True)
+    out = {}
+    for x in (r, *r.extra):
+        if not x.stats.get("companion"):
+            det_port.write_contract(tmp_path / "port", x, src, "c", "MAINP.cbl", project, [tmp_path])
+            out[x.program_id] = json.loads((tmp_path / f"port/contract/{x.service}.json").read_text(encoding="utf-8"))
+    return r, out
+
+
+def _said(contract: dict) -> list[tuple]:
+    return [(e["kind"], e.get("values") or e.get("program") or e.get("identifier")) for e in contract["effects"]
+            if e["kind"] in ("sysout", "call")]  # fmt: skip
+
+
+def _texts(contract: dict) -> str:
+    return json.dumps(contract["effects"])
+
+
+def test_a_called_sibling_and_its_caller_each_keep_their_own_effects(tmp_path: Path) -> None:
+    main = _program("MAINP", ["DISPLAY 'FROM-MAIN'.", "MOVE 'SUBONE' TO WS-T.", "CALL WS-T.",
+                              "CALL 'SUBTWO'.", "STOP RUN."], ["01 WS-T PIC X(8) VALUE 'SUBTWO'."])  # fmt: skip
+    one = _program("SUBONE", ["DISPLAY 'FROM-ONE'.", "GOBACK."])
+    two = _program("SUBTWO", ["DISPLAY 'FROM-TWO'.", "CALL 'SUBONE'.", "GOBACK."])  # a sibling CALLs a sibling
+    r, got = _contracts(tmp_path, [*main, *one, *two])
+    assert set(got) == {"MAINP", "SUBONE", "SUBTWO"} and r.program_id == "MAINP"
+    for name, own in (("MAINP", "FROM-MAIN"), ("SUBONE", "FROM-ONE"), ("SUBTWO", "FROM-TWO")):
+        said = {t for t in ("FROM-MAIN", "FROM-ONE", "FROM-TWO") if t in _texts(got[name])}
+        assert said == {own}, (name, _said(got[name]))
+        assert got[name]["program"] == name
+        assert f"program `{name}`" in K.render_markdown(got[name])
+    calls = {name: [e for e in c["effects"] if e["kind"] == "call"] for name, c in got.items()}
+    assert [len(calls[n]) for n in ("MAINP", "SUBONE", "SUBTWO")] == [2, 0, 1]
+    assert any("candidates" in e for e in calls["MAINP"]) and not any("candidates" in e for e in calls["SUBTWO"])
+    written = sorted(p.name for p in (tmp_path / "port/contract").iterdir())
+    assert len(written) == 6  # one .json and one .md per program, none for a companion file
+
+
+def test_a_nested_program_and_a_copied_statement_stay_with_their_program(tmp_path: Path) -> None:
+    inner = _program("INNERP", ["COPY SAYIT.", "GOBACK."])
+    outer = _program("MAINP", ["DISPLAY 'FROM-MAIN'.", "CALL 'INNERP'.", "STOP RUN."], inner=inner)
+    _r, got = _contracts(tmp_path, outer, {"SAYIT.cpy": ["    DISPLAY 'FROM-COPY'."]})
+    assert "FROM-COPY" not in _texts(got["MAINP"]) and "FROM-MAIN" not in _texts(got["INNERP"])
+    copied = [e for e in got["INNERP"]["effects"] if e.get("copybook")]
+    assert [(e["kind"], e["copybook"]) for e in copied] == [("sysout", "SAYIT.cpy")]
+
+
+def test_a_quirk_goes_only_to_the_program_that_holds_its_line() -> None:
+    found = [{"id": "q", "title": "t", "keep": "k", "rulings": [], "line": 3, "text": "x", "case": "c", "witness": "w"}]
+    assert K.build_contract("A", JAVA, "", "a.cbl", quirks=found, outside=frozenset({3}))["quirks"] == []
+    assert K.build_contract("A", JAVA, "", "a.cbl", quirks=found, outside=frozenset({4}))["quirks"] == found
+
+
+def test_a_one_program_source_has_no_outside_lines(tmp_path: Path) -> None:
+    r, got = _contracts(tmp_path, _program("MAINP", ["DISPLAY 'FROM-MAIN'.", "STOP RUN."]))
+    assert r.outside_lines == frozenset() and set(got) == {"MAINP"} and "FROM-MAIN" in _texts(got["MAINP"])

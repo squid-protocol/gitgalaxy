@@ -94,9 +94,23 @@ def _split_items(value: str) -> list[str] | None:
     return [item.strip() for item in items if item.strip()]
 
 
+def _net_brackets(text: str) -> int:
+    return sum(text.count(c) for c in "([{") - sum(text.count(c) for c in ")]}")
+
+
+def _statement_matches(pattern: re.Pattern[str], text: str) -> Iterator[re.Match[str]]:
+    """The matches that start a statement: a line inside an open bracket (`a, b=1,` of a call) is not one."""
+    depth = last = 0
+    for m in pattern.finditer(text):
+        depth = max(0, depth + _net_brackets(text[last : m.start()]))
+        last = m.start()
+        if not depth:
+            yield m
+
+
 def tuple_bindings(text: str) -> Iterator[tuple[str, str]]:
     """(target, value) for each target of a tuple assignment; the value is "" when the text does not pair them."""
-    for m in _TUPLE_ASSIGN.finditer(text):
+    for m in _statement_matches(_TUPLE_ASSIGN, text):
         targets = [t.strip() for t in m.group(1).split(",")]
         value = m.group(2).partition("#")[0].strip()
         items = _split_items(value)
@@ -110,7 +124,7 @@ def tuple_bindings(text: str) -> Iterator[tuple[str, str]]:
 def multi_target_names(text: str) -> set[str]:
     """Every name a tuple or chained assignment binds: `_RECV_SELF_ASSIGN` and its kin see single targets only."""
     names = {name for name, _ in tuple_bindings(text)}
-    for m in _CHAIN_HEAD.finditer(text):
+    for m in _statement_matches(_CHAIN_HEAD, text):
         more, _ = chain_targets(text[m.end() : m.end() + 300].partition("\n")[0])
         if more:
             names.update(more)
@@ -149,6 +163,8 @@ def class_bodies(code: str, module_text: str) -> Iterator[tuple[str, str]]:
                 if nested is None and _BLOCK_HEADER.match(stripped):
                     nested = own
                 elif nested is None and not _is_relation_field(statement):
+                    # its continuation lines are left out, so the brackets it opens are closed here
+                    closers = ")" * max(0, _net_brackets(statement))
                     body.append(
                         _BODY_TARGETS.sub(
                             lambda m: m.group(1) + ", ".join("self." + n.strip() for n in m.group(2).split(",")),
@@ -158,7 +174,8 @@ def class_bodies(code: str, module_text: str) -> Iterator[tuple[str, str]]:
                         if _BODY_TARGETS.match(statement)
                         else statement
                     )
-            depth += sum(statement.count(c) for c in "([{") - sum(statement.count(c) for c in ")]}")
+                    body[-1] += closers
+            depth += _net_brackets(statement)
         if body:
             yield header.group(1), "\n".join(body)
 

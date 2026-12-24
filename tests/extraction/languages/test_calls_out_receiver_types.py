@@ -255,3 +255,10 @@ def test_a_rebinding_replaces_the_cls_alias_too():
     held = {"@from:cls.lock": "@outside", "@from:self.lock": "@outside"}
     inherit_self_facts(held, {"self.lock": "Jar"})
     assert held == {"self.lock": "Jar"}
+
+
+def test_a_call_argument_line_is_not_a_tuple_assignment():
+    """#11127: `router, prefix="/b"` continuing a call binds nothing, so it must not hide `router`'s type."""
+    text = 'router = APIRouter()\nother.include_router(\n    router, prefix="", default=Plain\n)\nlock, n = f(), 1\n'
+    assert dict(tuple_bindings(text)) == {"lock": "f()", "n": "1"}
+    assert multi_target_names(text) == {"lock", "n"}

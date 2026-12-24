@@ -97,7 +97,7 @@ def _another_record_length(job):
         (_skip_the_task, "last left by carddemo-cotrtupc"),
         (_a_table_nobody_left, "last left by None"),
         (_another_table, "feed DB2 CARDDEMO.TRANSACTION_TYPE is"),
-        (_a_table_the_case_lacks, "starts with no table"),
+        (_a_table_the_case_lacks, "X.Y was last left by None"),
         (_no_job, "db2 step is not modelled"),
         (_unload_without_its_job, "names its JCL job"),
         (_unload_fed_a_file, "Db2 tables only"),
@@ -148,10 +148,12 @@ def run(tmp_path, monkeypatch):
 
     sent: list[str] = []
 
-    def go(feeds, back=DUMP, seed="INSERT INTO S.T VALUES ('09','X');", identity=False, load=None):
+    def go(
+        feeds, back=DUMP, seed="INSERT INTO S.T VALUES ('09','X');", identity=False, load=None, start=2, name="seed.sql"
+    ):
         db2 = job_db2.equivalence_db2
         sent.clear()
-        monkeypatch.setattr(db2, "_clp", lambda script, check=True: sent.append(script))
+        monkeypatch.setattr(db2, "_clp", lambda script, check=True: (sent.append(script), f"START={start}\n"))
         monkeypatch.setattr(db2, "hold_lock", lambda: None)
         monkeypatch.setattr(db2, "create", lambda case, corpus: None)
         monkeypatch.setattr(db2, "columns", lambda table: ["K", "D"])
@@ -159,8 +161,8 @@ def run(tmp_path, monkeypatch):
         monkeypatch.setattr(db2, "_META", {("S", "T"): [("K", identity), ("D", False)]})
         monkeypatch.setattr(db2, "reset", load or (lambda case, corpus: None))
         monkeypatch.setattr(db2, "dumps", lambda case, tables: dict.fromkeys(tables, back))
-        (tmp_path / "seed.sql").write_text(seed)
-        case = {"name": "x", "db2": {"seed": str(tmp_path / "seed.sql"), "compare": ["S.T"]}}
+        (tmp_path / name).write_text(seed)
+        case = {"name": "x", "db2": {"seed": str(tmp_path / name), "compare": ["S.T"]}}
         step = {"case": "b", "feeds": feeds}
         return job_db2.hand_over(case, step, {"a": {"DB2 S.T": DUMP}}, tmp_path, tmp_path / "feeds" / "2-b")
 
@@ -179,6 +181,26 @@ def test_the_next_step_is_seeded_with_what_the_last_left(run):
     assert said == {"DB2 S.T": "a.DB2 S.T (3 rows)"}
 
 
+def test_a_table_whose_counter_has_not_moved_is_handed_on(run):
+    """Every number is below START WITH: INSERTs wrote them all, so a fresh table's counter is the right one."""
+    assert run(FED, identity=True, start=4)[1] == {"DB2 S.T": "a.DB2 S.T (3 rows)"}
+
+
+def test_a_jobs_inserts_are_a_seed(run):
+    """GenApp's cases are seeded by the JCL itself, install symbols in it: only its INSERTs are kept, the fed ones replaced."""
+    seed = "SET CURRENT SQLID='ME' ;\nCREATE TABLE S.T (K INT);\nINSERT INTO S.T VALUES ('09','X');\nINSERT INTO S.U VALUES (1);"
+    case, _ = run(FED, seed=f"//J JOB 1\n//SYSIN DD *\n{seed}\n/*\n", name="seed.jcl")
+    made = Path(case["db2"]["seed"]).read_text()
+    assert made == "INSERT INTO S.T (K, D) SELECT K, D FROM GGHAND.S_T;\nINSERT INTO S.U VALUES (1);\n"
+
+
+def test_a_table_the_seed_does_not_fill_and_the_case_does_not_name_is_not_fed(run):
+    """A seed can fill a table the case does not compare (Example Health's PATIENT): only the seed's text shows it."""
+    other = {"DB2 X.Y": {"step": "a", "dd": "DB2 X.Y"}}
+    with pytest.raises(ej.Unsupported, match="starts with no table X.Y"):
+        run(FED | other)
+
+
 def test_a_date_reads_the_same_in_either_form():
     """The batch side's dump and the online side's write a DATE differently; another date is still another date."""
     us, iso = b"K|D\n[1]|[02/07/2005]\n", b"K|D\n[1]|[2005-02-07]\n"
@@ -195,7 +217,7 @@ def _refuses_load(case, corpus):
     [
         (FED, {"back": DUMP.replace(b"O'NEIL  ", b"O'NEIL")}, "does not come back"),  # a lost trailing blank is seen
         (FED, {"back": DUMP.replace(b"\n[03]|NULL", b"")}, "does not come back"),
-        (FED, {"identity": True}, "identity column K"),
+        (FED, {"identity": True}, "identity column K has given out numbers"),  # START WITH 2, and 02 and 03 are there
         (FED, {"load": _refuses_load}, "do not load: SQL0530N"),
         ({}, {}, "its seed fills S.T"),
         ({"DB2 S.T": {"step": "z", "dd": "DB2 S.T"}}, {}, "z left no DB2 S.T"),
@@ -243,6 +265,44 @@ def _report_fed_a_file(job):
 )
 def test_a_report_job_that_would_not_read_the_tasks_rows_is_refused(change, why):
     job = copy.deepcopy(ACCOUNTS)
+    change(job)
+    with pytest.raises(ej.Unsupported, match=why):
+        _check(job)
+
+
+# ---- GenApp, Example Health: a DSNTIAD job as a cycle's first step ------------------------------------------------------
+SCHEMA = json.loads((ROOT / "tests/equivalence/jobs/genapp-job-s4-db2.json").read_text(encoding="utf-8"))
+P = "DB2 GENASA1.POLICY"
+
+
+@pytest.mark.parametrize("name", ["genapp-job-s4-db2", "hcaz-job-s4-patient", "hcaz-job-s4-patient-db1s"])
+def test_the_one_way_cycles_pass_the_job_rules(name):
+    _check(json.loads((ROOT / f"tests/equivalence/jobs/{name}.json").read_text(encoding="utf-8")))
+
+
+def _policy_unfed(job):
+    del _step(job, "genapp-lgtestp1")["feeds"][P]
+
+
+def _the_schema_job_unnamed(job):
+    del _step(job, "genadb2")["job"]
+
+
+def _leaves_not_said(job):
+    del _step(job, "genadb2")["dsntiad"]["leaves"]
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        (_policy_unfed, "POLICY was left by genadb2; feed it"),
+        (_the_schema_job_unnamed, "names its JCL job"),
+        (_leaves_not_said, "names the tables it leaves"),
+        (_not_a_cycle, "only step"),
+    ],
+)
+def test_a_schema_job_whose_rows_would_not_be_read_is_refused(change, why):
+    job = copy.deepcopy(SCHEMA)
     change(job)
     with pytest.raises(ej.Unsupported, match=why):
         _check(job)

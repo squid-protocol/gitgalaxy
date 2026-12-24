@@ -3,6 +3,9 @@
 
 An operating cycle is a job case with `"cycle": true`: batch jobs and online tasks (`cics` steps) over the same data, run as
 one chain. It has to cross both ways, a task reading what a job left and a job reading what a task left, or it is refused.
+One estate-wide exception (owner ruling 2026-12-24): an estate that ships no batch job reading what an online program writes
+(`ONE_WAY`) has no such cycle to prove. There a case says `"one_way": true` and crosses from batch to online only; the record
+marks it `one_way`.
 A JCL job is credited in a cycle when:
 
   * it is an S3 job (cumulative rungs), and in THIS run every step of the job the forge generated ran equal inside that
@@ -44,8 +47,12 @@ import s2_job_proofs  # noqa: E402
 import s3_job_proofs  # noqa: E402
 import s_ladder_runs  # noqa: E402
 
+JOB_CLASS = REPO / "tests" / "fixtures" / "job_class.json"
 RECORD = REPO / "tests" / "fixtures" / "s4_cycle_proofs.json"
 FORMAT = "s4-cycle-proofs/1"
+
+# The estates the one-way rule holds for (owner ruling 2026-12-24): their only operating jobs build files and Db2 tables.
+ONE_WAY = frozenset({"cics-genapp", "example-health-apis"})
 
 
 def sources(case: dict[str, Any]) -> dict[str, set[str]]:
@@ -92,7 +99,14 @@ def check(case: dict[str, Any]) -> None:
     up = upstream(sources(case))
     to_online = any(up[t] - tasks for t in tasks)
     to_batch = any(up[s] & tasks for s in up if s not in tasks)
-    if not (to_online and to_batch):
+    if case.get("one_way") is True:
+        if case.get("corpus") not in ONE_WAY:
+            raise SystemExit(
+                f"{name}: one_way is for an estate with no batch job that reads online data: {sorted(ONE_WAY)}"
+            )
+        if not to_online or to_batch:
+            raise SystemExit(f"{name}: one_way: data passes from a batch step to an online task, and not back")
+    elif not (to_online and to_batch):
         raise SystemExit(f"{name}: not a cycle: data must pass from a batch step to an online task and back")
 
 
@@ -186,6 +200,23 @@ def cycle_cases(only: set[str] | None = None) -> list[dict[str, Any]]:
     return out
 
 
+def _members(results: list[tuple[dict[str, Any], dict[str, Any]]]) -> dict[tuple[str, str], set[str]]:
+    """{(estate, job): the JCL members of that JOB name a cycle credited}, for the steps that name their member."""
+    out: dict[tuple[str, str], set[str]] = {}
+    for row, result in results:
+        for step in row["spec_case"]["steps"]:
+            jcl = next((v["jcl"] for v in step.values() if isinstance(v, dict) and "jcl" in v), None)
+            if jcl and step.get("job") in {*result["proven"], *(result.get("assumed") or {})}:
+                out.setdefault((row["corpus"], step["job"]), set()).add(jcl)
+    return out
+
+
+def _same_name(estate: str) -> dict[str, int]:
+    """{JOB name: how many of the estate's operating members have it}, for the names more than one has."""
+    jobs = (json.loads(JOB_CLASS.read_text(encoding="utf-8"))["estates"].get(estate) or {}).get("operating_jobs", [])
+    return {j: jobs.count(j) for j in set(jobs) if jobs.count(j) > 1}
+
+
 def record(results: list[tuple[dict[str, Any], dict[str, Any]]], s3: dict[str, list[str]]) -> dict[str, Any]:
     """The record of (cycle row, its result): a job is at S4 when any cycle credits it."""
     done: dict[str, set[str]] = {}
@@ -198,6 +229,15 @@ def record(results: list[tuple[dict[str, Any], dict[str, Any]]], s3: dict[str, l
             mine[job] = sorted({*mine.get(job, []), *registers})
         for job, reason in result["missing"].items():
             why.setdefault(row["corpus"], {}).setdefault(job, reason)
+    members = _members(results)
+    for estate in {*done, *on}:  # the ladder counts by name: a name two members share needs both
+        for job, count in _same_name(estate).items():
+            if len(members.get((estate, job), ())) < count:
+                done.get(estate, set()).discard(job)
+                on.get(estate, {}).pop(job, None)
+                why.setdefault(estate, {}).setdefault(
+                    job, f"{count} members have this JOB name, not all are in a cycle"
+                )
     estates = {}
     for estate, jobs in sorted(s3.items()):
         mine = done.get(estate, set())
@@ -209,7 +249,8 @@ def record(results: list[tuple[dict[str, Any], dict[str, Any]]], s3: dict[str, l
     cycles = [{"case": row["case"], "corpus": row["corpus"], "steps": len(row["spec_case"]["steps"]),
                "tasks": [s["case"] for s in row["spec_case"]["steps"] if "cics" in s],
                "proven_jobs": result["proven"], "not_proven": result["missing"],
-               **({"assumed_jobs": result["assumed"]} if result.get("assumed") else {})}
+               **({"assumed_jobs": result["assumed"]} if result.get("assumed") else {}),
+               **({"one_way": True} if row["spec_case"].get("one_way") is True else {})}
               for row, result in results]  # fmt: skip
     return {"format": FORMAT, "commit": s2_job_proofs._head_commit(), "cycles": cycles, "estates": estates}
 
@@ -222,6 +263,18 @@ def load(path: Path = RECORD) -> dict[str, list[str]] | None:
 def load_assumed(path: Path = RECORD) -> dict[str, dict[str, dict[str, Any]]]:
     """Recorded S4 (assumed) jobs per estate, {} for none."""
     return s3_job_proofs.load_assumed(path)
+
+
+def load_one_way(path: Path = RECORD) -> dict[str, list[str]]:
+    """{estate: its S4 jobs, proven or assumed, that only a one-way cycle credits}: the report says so beside the count."""
+    if not path.is_file():
+        return {}
+    one: dict[str, set[str]] = {}
+    both: dict[str, set[str]] = {}
+    for c in json.loads(path.read_text(encoding="utf-8")).get("cycles") or []:
+        jobs = {*c["proven_jobs"], *(c.get("assumed_jobs") or {})}
+        (one if c.get("one_way") else both).setdefault(c["corpus"], set()).update(jobs)
+    return {e: left for e, jobs in sorted(one.items()) if (left := sorted(jobs - both.get(e, set())))}
 
 
 def run_case(

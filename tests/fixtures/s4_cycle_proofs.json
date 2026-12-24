@@ -1,6 +1,6 @@
 {
   "format": "s4-cycle-proofs/1",
-  "commit": "d3eea7666",
+  "commit": "e93607a4f",
   "cycles": [
     {
       "case": "carddemo-job-s4-authorizations",
@@ -106,6 +106,71 @@
           "Q11"
         ]
       }
+    },
+    {
+      "case": "genapp-job-s4-db2",
+      "corpus": "cics-genapp",
+      "steps": 3,
+      "tasks": [
+        "genapp-lgtestc1",
+        "genapp-lgtestp1"
+      ],
+      "proven_jobs": [],
+      "not_proven": {},
+      "assumed_jobs": {
+        "GENADB2": [
+          "Q12"
+        ]
+      },
+      "one_way": true
+    },
+    {
+      "case": "genapp-job-s4-vsam",
+      "corpus": "cics-genapp",
+      "steps": 3,
+      "tasks": [
+        "genapp-lgtestc1",
+        "genapp-lgtestp1"
+      ],
+      "proven_jobs": [
+        "GENAVSAM"
+      ],
+      "not_proven": {},
+      "one_way": true
+    },
+    {
+      "case": "hcaz-job-s4-patient-db1s",
+      "corpus": "example-health-apis",
+      "steps": 3,
+      "tasks": [
+        "health-hcp1pl01",
+        "health-hct1pl01"
+      ],
+      "proven_jobs": [],
+      "not_proven": {},
+      "assumed_jobs": {
+        "HCZMDB2": [
+          "Q12"
+        ]
+      },
+      "one_way": true
+    },
+    {
+      "case": "hcaz-job-s4-patient",
+      "corpus": "example-health-apis",
+      "steps": 3,
+      "tasks": [
+        "health-hcp1pl01",
+        "health-hct1pl01"
+      ],
+      "proven_jobs": [],
+      "not_proven": {},
+      "assumed_jobs": {
+        "HCZMDB2": [
+          "Q12"
+        ]
+      },
+      "one_way": true
     }
   ],
   "estates": {
@@ -171,9 +236,16 @@
       }
     },
     "cics-genapp": {
-      "proven_jobs": [],
-      "not_proven": {
-        "GENAVSAM": "in no cycle case"
+      "proven_jobs": [
+        "GENAVSAM"
+      ],
+      "not_proven": {},
+      "assumed_jobs": {
+        "GENADB2": {
+          "registers": [
+            "Q12"
+          ]
+        }
       }
     },
     "estate-crucible": {
@@ -184,7 +256,14 @@
     },
     "example-health-apis": {
       "proven_jobs": [],
-      "not_proven": {}
+      "not_proven": {},
+      "assumed_jobs": {
+        "HCZMDB2": {
+          "registers": [
+            "Q12"
+          ]
+        }
+      }
     }
   }
 }

@@ -160,8 +160,27 @@ BANKDATA is at S4. BTCHSQL is at S4 (assumed): its report's layout is assumed (r
 
 Stated by the case, not by CBSA: the order, and what is typed on the screen.
 
-GenApp and Example Health have no cycle: their only operating jobs (GENAVSAM, GENADB2; HCZMDB2) build files and tables, and none
-reads what an online task wrote.
+## GenApp and Example Health: one-way
+
+Their only operating jobs (GENAVSAM, GENADB2; HCZMDB2, two members of that name) build files and Db2 tables. Neither estate ships
+a batch job that reads what an online program wrote, so no both-ways cycle exists to prove. **Owner ruling 2026-12-24:** for these
+two estates only (`s4_cycle_proofs.ONE_WAY`), batch to online counts as S4, and the report labels it one-way. The job case says
+`"one_way": true`; every other S4 condition is unchanged.
+
+| Job case | Batch job | Online tasks that read what it left | S4 |
+|---|---|---|---|
+| `genapp-job-s4-vsam` | GENAVSAM | SSC1 updates customer 5 in KSDSCUST; SSP1 updates motor policy 3 in KSDSPOLY | proven |
+| `genapp-job-s4-db2` | GENADB2 | SSC1 shows customer 7; SSP1 shows motor policy 3 | assumed (Q12) |
+| `hcaz-job-s4-patient` | HCZMDB2 (`DB2CRE.jcl`) | HCP1 shows patient 2; HCT1 the patient's thresholds | assumed (Q12) |
+| `hcaz-job-s4-patient-db1s` | HCZMDB2 (`@DB2CRE.jcl`) | the same | assumed (Q12) |
+
+- GENAVSAM and GENADB2 are two chains on purpose: a task that read both would make GENAVSAM rest on GENADB2's assumption. The two
+  tasks after GENAVSAM start their Db2 tables from their cases' own seed.
+- The ladder counts by JOB name, so HCZMDB2 is credited only when both members' cases pass.
+- A table with an identity column is handed on only while its counter has not moved (every number below START WITH): its position is
+  not in the dump. So no task here adds a customer or a patient.
+- Not run: HCM1, the medication list. The one patient the job gives medications has three, and HCIMDB01 stores the second while the
+  table's count (OCCURS DEPENDING ON) is still 1. IBM leaves that undefined; the harness refuses it.
 
 ## Next slices
 

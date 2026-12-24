@@ -192,7 +192,7 @@ def test_fixture_payload_and_load_roundtrip(estate, tmp_path):
 
 def test_the_recorded_fixture_adds_up():
     recorded = jc.load()
-    assert set(recorded) == set(jc.ESTATES)
+    assert set(recorded) == set(s1_wired.RECORDED) == {*jc.ESTATES, s1_wired.LEVEL_ESTATE}
     for estate, row in recorded.items():
         c = row["counts"]
         assert c["operating"] + c["build"] + c["unclassified"] == c["jobs"], estate

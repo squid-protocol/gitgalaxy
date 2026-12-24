@@ -878,11 +878,12 @@ def main(argv: list[str] | None = None) -> int:
     case = json.loads((repo / "tests/equivalence/jobs" / f"{spec['case']}.json").read_text(encoding="utf-8"))
     report_path = a.report or run_chain(spec["case"], a.run_chain)
     report = json.loads(report_path.read_text(encoding="utf-8"))
-    corpus = (
-        a.corpus or Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", repo / ".mainframe_corpora")) / spec["corpus"]
-    )
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import equivalence_forged_job as efj
+    import mainframe_corpus
+
+    corpora = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", repo / ".mainframe_corpora"))
+    corpus = a.corpus or mainframe_corpus.corpus_root(spec["corpus"], corpora)
 
     res = scan_and_run(
         spec,

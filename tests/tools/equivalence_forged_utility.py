@@ -33,6 +33,7 @@ sys.path.insert(0, str(REPO))
 
 import equivalence_forged_spring as spring  # noqa: E402
 import equivalence_job as job_harness  # noqa: E402
+import mainframe_corpus  # noqa: E402
 
 from gitgalaxy.core import job_flow  # noqa: E402
 
@@ -49,7 +50,8 @@ def corpus_of(case: dict[str, Any]) -> Path:
     """The case's corpus root; a case that names its corpus through a step case is not a utility-only job."""
     if not case.get("corpus"):
         raise NotDerivable("the case runs a program step")
-    return Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", REPO / ".mainframe_corpora")) / str(case["corpus"])
+    corpora = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", REPO / ".mainframe_corpora"))
+    return mainframe_corpus.corpus_root(str(case["corpus"]), corpora)
 
 
 def jcl_facts(text: str) -> tuple[list[str], dict[str, str]]:

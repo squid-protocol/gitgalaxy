@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 import tempfile
 from collections import Counter
@@ -71,6 +72,11 @@ ESTATES = (
     "example-health-apis",
     "zecs",
 )
+# Open World level apps on the system ladder (#7065): development estates (owner 2026-12-18, #11407) that sit inside the
+# estate-crucible checkout, at its pin. Named by their corpus, as their job cases are; beside the training estates, never in them.
+LEVEL_ESTATE = "estate-crucible"
+LEVEL_APPS = ("BDLD",)
+RECORDED = (*ESTATES, LEVEL_ESTATE)
 ANSWER_CASES = {
     "aws-mainframe-modernization-carddemo": REPO / "tests" / "equivalence" / "jcl" / "carddemo" / "scenarios.json"
 }
@@ -128,6 +134,20 @@ class Result:
             "flow": {s: flow[s] for s in FLOW_STATES if flow[s]},
             "wired_both": sum(1 for j in tested if j.no_hole and j.flow in FLOW_MET),
         }
+
+
+def estate_dir(corpora: Path, estate: str, work: Path) -> Path | None:
+    """Where `estate` is read from, None when the corpora lack it. The level estate is a copy under `work` of its measured apps
+    alone, paths kept: the checkout also holds apps that are not development data. A checkout off its pin is an error."""
+    if estate != LEVEL_ESTATE:
+        return corpora / estate if (corpora / estate).is_dir() else None
+    import mainframe_corpus
+
+    checkout = mainframe_corpus.require_clone(mainframe_corpus.select([estate])[0])
+    for app in LEVEL_APPS:
+        rel = Path("estate") / "apps" / app
+        shutil.copytree(checkout / rel, work / "level" / estate / rel)
+    return work / "level" / estate
 
 
 def census_jobs(root: Path) -> list[tuple[str, str]]:
@@ -267,10 +287,9 @@ def measure_ir(estate: str, root: Path, ir, members: dict[str, str] | None = Non
     return Result(estate, census, records)
 
 
-def measure_estate(corpora: Path, estate: str, work: Path) -> Result:
+def measure_estate(root: Path, estate: str, work: Path) -> Result:
     from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
 
-    root = corpora / estate
     ir = load_galaxy_ir(scan_to_db(root, work / estate))
     return measure_ir(estate, root, ir)
 
@@ -343,17 +362,18 @@ def fixture_payload(results: list[Result]) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("corpora", type=Path)
-    ap.add_argument("--estate", action="append", help="default: the training estates")
+    ap.add_argument("--estate", action="append", help="default: the training estates and the level estate")
     ap.add_argument("--json", type=Path, help="write per-job records and counts here")
     ap.add_argument("--write", action="store_true", help=f"rewrite {RECORD.relative_to(REPO)}")
     args = ap.parse_args(argv)
     results = []
     with tempfile.TemporaryDirectory(prefix="s1-wired-") as tmp:
-        for estate in args.estate or ESTATES:
-            if not (args.corpora / estate).is_dir():
+        for estate in args.estate or RECORDED:
+            root = estate_dir(args.corpora, estate, Path(tmp))
+            if root is None:
                 print(f"{estate}: not checked out", file=sys.stderr)
                 continue
-            results.append(measure_estate(args.corpora, estate, Path(tmp)))
+            results.append(measure_estate(root, estate, Path(tmp)))
     print(render(results))
     import job_class  # here: job_class imports this module
 

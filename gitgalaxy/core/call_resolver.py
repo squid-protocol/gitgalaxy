@@ -64,8 +64,10 @@ from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
 from gitgalaxy.core.python_outside_receivers import (
+    NONE_PREFIX,
     ORIGIN_PREFIX,
     OUTSIDE_ORIGIN,
+    class_body_facts,
     class_self_origins,
     drop_rebound_origins,
     inherit_self_facts,
@@ -3802,6 +3804,7 @@ def resolve_calls(
     repo_class_self_types: dict[tuple[str, str], dict[str, str]] = {}
     repo_names = repo_module_names(str(f.get("path", "")) for f in parsed_files)
     self_bindings: list[tuple[tuple[str, str], dict[str, str], frozenset[str]]] = []  # #11127
+    class_body_attrs: set[tuple[tuple[str, str], str]] = set()
     func_return_types: dict[tuple[str, str], str] = {}
     for pf in parsed_files:
         plang = str(pf.get("lang_id") or "").lower()
@@ -3810,6 +3813,13 @@ def resolve_calls(
         pgroup = _group(plang)
         file_outside = outside_names(pf, repo_names)
         for unit in pf.get("functions", []) or []:
+            # #11127: a class body's bindings are the module unit's facts, one more binding of `self.x`
+            for body_cls, facts in class_body_facts(unit.get("calls_out_receiver_types") or {}).items():
+                body_key = (pgroup, _key(body_cls, plang))
+                self_bindings.append((body_key, facts, file_outside))
+                class_body_attrs.update(
+                    (body_key, q) for q in facts if q.startswith("self.") and NONE_PREFIX + q not in facts
+                )
             pcls = unit.get("parent_class_name")
             if pcls:
                 cls_map = repo_class_self_types.setdefault((pgroup, _key(str(pcls), plang)), {})
@@ -3830,8 +3840,15 @@ def resolve_calls(
                 else:
                     func_return_types.setdefault(rkey, str(rtype))
 
+    for body_key, q in class_body_attrs:
+        # a class-body binding also replaces a base class's origin for the name (`inherit_self_facts`)
+        repo_class_self_types.setdefault(body_key, {}).setdefault(q, "")
     for origin_class, origins in class_self_origins(self_bindings).items():
-        repo_class_self_types[origin_class].update(origins)
+        repo_class_self_types.setdefault(origin_class, {}).update(origins)
+        for q, origin in origins.items():
+            attr = q.removeprefix(ORIGIN_PREFIX)
+            if (origin_class, attr) in class_body_attrs:
+                repo_class_self_types[origin_class][ORIGIN_PREFIX + "cls." + attr[5:]] = origin
 
     for f in parsed_files:
         src_path = f.get("path", "")

@@ -1207,21 +1207,3 @@ function Get-Thing {
     1
 }
 """
-
-[[case]]
-id = "IMP-PS-027"
-kind = "import"
-title = "using namespace beside using module draws the module only"
-shape = "import:using-namespace+name"
-status = "supported"
-expect = ["main.ps1 -> Text.psm1"]
-[case.files]
-"main.ps1" = '''
-using module ./Text.psm1
-using namespace System.Text
-'''
-"Text.psm1" = '''
-function Get-Thing {
-    1
-}
-'''

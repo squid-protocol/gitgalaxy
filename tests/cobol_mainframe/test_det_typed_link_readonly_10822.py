@@ -262,3 +262,65 @@ def test_a_passed_on_program_name_must_be_certain(tmp_path: Path) -> None:
 )
 def test_the_program_name_must_be_certain(tmp_path: Path, extra: str) -> None:
     assert "WS-KEY" not in _translate(tmp_path, "WS-PGM", READER, extra)
+
+
+HEADER = (
+    "       01 WS-HEADER.\n"
+    "          03 WS-ID                PIC X(4).\n"
+    "          03 WS-PTR               USAGE IS POINTER.\n"
+)
+TAKE = "           SET WS-PTR TO ADDRESS OF DFHCOMMAREA.\n"
+
+
+def _addressed(body: str, records: str = HEADER) -> str:
+    return _callee(body).replace("       01 WS-COPY ", records + "       01 WS-COPY ", 1)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        TAKE,
+        "           INITIALIZE WS-HEADER.\n" + TAKE,
+        "           INITIALIZE WS-PTR WS-NUM.\n" + TAKE + "           MOVE WS-ID TO WS-COPY.\n",
+        TAKE + "           EXEC SQL SELECT ADDRESS INTO :WS-COPY FROM T END-EXEC.\n",
+        "           EXEC SQL INSERT INTO T (ADDRESS) VALUES (:COMM-TEXT) END-EXEC.\n",
+    ],
+)
+def test_an_address_nothing_reads_back(tmp_path: Path, body: str) -> None:
+    assert _reads(tmp_path, _addressed(body))
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        TAKE + "           MOVE WS-HEADER TO WS-COPY.\n",
+        TAKE + "           IF WS-PTR = NULL\n              DISPLAY 'N'\n           END-IF.\n",
+        TAKE + "           DISPLAY WS-HEADER.\n",
+        TAKE + "           SET ADDRESS OF DFHCOMMAREA TO WS-PTR.\n",
+        TAKE + "           EXEC CICS WRITEQ TS QUEUE('Q') FROM(WS-HEADER) END-EXEC.\n",
+        TAKE + "           CALL 'OTHER' USING WS-HEADER.\n",
+        TAKE + "           INITIALIZE WS-ID REPLACING ALPHANUMERIC BY WS-HEADER.\n",
+        "           SET WS-PTR TO ADDRESS OF COMM-TEXT.\n",
+        "           SET WS-PTR TO ADDRESS OF DFHCOMMAREA WS-NUM.\n",
+    ],
+)
+def test_an_address_that_may_be_used_refuses(tmp_path: Path, body: str) -> None:
+    assert not _reads(tmp_path, _addressed(body))
+
+
+@pytest.mark.parametrize(
+    "records",
+    [
+        HEADER + "       01 WS-VIEW REDEFINES WS-HEADER PIC X(8).\n",
+        HEADER + "          03 WS-BYTES REDEFINES WS-PTR  PIC X(4).\n",
+        HEADER.replace("01 WS-HEADER.", "01 WS-HEADER EXTERNAL."),
+        HEADER + "       01 WS-OTHER.\n          03 WS-PTR               PIC X.\n",
+    ],
+)
+def test_an_address_kept_where_it_can_be_seen_refuses(tmp_path: Path, records: str) -> None:
+    assert not _reads(tmp_path, _addressed(TAKE, records))
+
+
+def test_a_write_beside_a_dropped_address_still_counts(tmp_path: Path) -> None:
+    (tmp_path / "CALLEE.cbl").write_text(_addressed(TAKE + "           MOVE 'A' TO COMM-TEXT.\n"), encoding="utf-8")
+    assert link_readonly.commarea_writes("CALLEE", tmp_path / "CALLER.cbl", []) == [(12, 22)]

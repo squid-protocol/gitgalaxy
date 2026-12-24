@@ -1168,16 +1168,46 @@ def _js_param_lookup(code: str) -> Callable[[str, int], bool]:
     return is_param
 
 
+# `make` / `this.make` / `builder.make`: a factory the resolver can look up
+_JS_FACTORY_EXPR = re.compile(r"(?:(?:this|" + _TS_IDENT + r")\.)?" + _TS_IDENT)
+
+
+def _js_call_is_all(code: str, close: int) -> bool:
+    """Whether the statement ends at the `)` at `close`: no `.x`, `[i]`, `|| y` or `.then(..)` picks from what the
+    factory returned."""
+    rest = code[close + 1 : close + 240].lstrip(" \t")
+    if not rest or rest[0] == ";":
+        return True
+    return rest[0] in "\r\n" and rest.lstrip()[:1] not in tuple(".?[(|&+")
+
+
+def _js_factory_expr(code: str, call: re.Match[str], pattern: str) -> str:
+    """The factory an object destructure's names come from, or "" when they are not its own member names (an array
+    pattern, a renamed key, a rest), the value is not the call itself or the resolver cannot look the call up."""
+    if not pattern.lstrip().startswith("{") or ":" in pattern or "..." in pattern:
+        return ""
+    depth, opened = 0, call.start("call")
+    for at in range(opened, min(len(code), opened + 2000)):
+        depth += (code[at] == "(") - (code[at] == ")")
+        if not depth:
+            break
+    if depth or not _js_call_is_all(code, at):
+        return ""
+    head = call.group(0)[call.start("head") - call.start() : call.start("call") - call.start()]
+    head = head.partition("<")[0].replace("?", "")
+    return head if _JS_FACTORY_EXPR.fullmatch(head) else ""
+
+
 def _js_bound_values(
     code: str, declares: Callable[[str], frozenset[str]], starts: list[int] | None = None
-) -> Iterator[tuple[frozenset[str], int]]:
-    """(names, offset of the binding) of each local that holds a value of its own: a call's result (also
+) -> Iterator[tuple[frozenset[str], int, str]]:
+    """(names, offset of the binding, the factory they are destructured from or "") of each local that holds a value of its own: a call's result (also
     destructured), a field or parameter destructured, a picked value, or a call's result or pick assigned later. A function literal is left out (the unit may
     be that literal under the local's name), and so is a value that names the local (`const done = util.done`).
     `starts` reads only the declarations at these offsets, and no parameter or later assignment."""
     for m, args in _js_call_results(code, starts):
         if not _function_literal(args):
-            yield frozenset({m.group("n")}), m.end()
+            yield frozenset({m.group("n")}), m.end(), ""
     is_param: Callable[[str, int], bool] | None = None
     for m in _js_matches(_JS_PATTERN_DECL, code, starts):
         end = _close(code, m.end())
@@ -1205,11 +1235,12 @@ def _js_bound_values(
         # a default (`{ cb = noop }`) is read, not bound
         pattern = re.sub(r"=[^,{}\[\]]*+", "", code[m.end() : end])
         names = frozenset(_JS_PATTERN_NAME.findall(pattern))
-        yield names - declares(factory) if factory else names, end
+        source_call = _js_factory_expr(code, call, pattern) if call else ""
+        yield names - declares(factory) if factory else names, end, source_call
     for decl in (_JS_PICKED_DECL, _JS_CHOICE_DECL):
         for m in _js_matches(decl, code, starts):
             if _own_pick(m.group("value"), m.group("n")):
-                yield frozenset({m.group("n")}), m.end()
+                yield frozenset({m.group("n")}), m.end(), ""
     if starts is not None:
         return
     late = _js_late_locals(code)
@@ -1227,18 +1258,20 @@ def _js_bound_values(
                 if not picked or not _own_pick(picked.group("value"), n):
                     break
         else:
-            yield frozenset({n}), declared_at
+            yield frozenset({n}), declared_at, ""
 
 
 def js_local_value_scopes(code: str, declares: Callable[[str], frozenset[str]] | None = None) -> list[_JsScope]:
     """Scopes, shaped as `js_param_scopes`, of the locals that hold a value of their own (`_js_bound_values`): a
     bare `done()` in the declaring block runs that value, never a repo function of the name. `declares` is the whole
-    file's `js_factory_lookup` when `code` is one unit of it."""
+    file's `js_factory_lookup` when `code` is one unit of it. Names destructured from a factory carry `=factory` as
+    their scope's head (`js_factory_of`)."""
     blocks = sorted(_brace_closes(code).items())
     around: list[int] = []  # closing offsets of the blocks open at the declaration, innermost last
     opened = 0
     out: list[_JsScope] = []
-    for names, at in sorted(_js_bound_values(code, declares or js_factory_lookup(code)), key=lambda v: v[1]):
+    values = _js_bound_values(code, declares or js_factory_lookup(code))
+    for names, at, factory in sorted(values, key=lambda v: v[1]):
         while opened < len(blocks) and blocks[opened][0] < at:
             while around and around[-1] <= blocks[opened][0]:
                 around.pop()
@@ -1248,21 +1281,35 @@ def js_local_value_scopes(code: str, declares: Callable[[str], frozenset[str]] |
         while around and around[-1] <= at:
             around.pop()
         end = around[-1] if around else len(code)
-        out.append((names, at, end, ""))
+        out.append((names, at, end, "=" + factory if factory else ""))
     return out
+
+
+def js_factory_of(code: str, name: str, scopes: list[_JsScope]) -> str:
+    """The factory whose destructure binds `name` at every bare `name(` in `code` (the innermost scope answers), or
+    "": a parameter, another value or two factories."""
+    spans = [(start, end, head) for bound, start, end, head in scopes if name in bound]
+    heads: set[str] = set()
+    for m in re.finditer(r"(?<![\w$.])" + re.escape(name) + r"[ \t]{0,40}(?:\?\.)?\(", code):
+        covering = [(start, head) for start, end, head in spans if start <= m.start() <= end]
+        if not covering:
+            return ""
+        heads.add(max(covering)[1])
+    head = heads.pop() if len(heads) == 1 else ""
+    return head[1:] if head.startswith("=") else ""
 
 
 # a declaration written at column 0, which no block holds
 _JS_MODULE_DECL = re.compile(r"^(?:export[ \t]{1,8}+)?+(?=(?:const|let|var)[ \t])", re.MULTILINE)
 
 
-def js_module_value_names(code: str, declares: Callable[[str], frozenset[str]] | None = None) -> frozenset[str]:
-    """The names a whole file declares at module level (column 0) with a value of their own (`const done = a || b`):
+def js_module_values(code: str, declares: Callable[[str], frozenset[str]] | None = None) -> dict[str, str]:
+    """name -> the factory it is destructured from (or ""), for the names a whole file declares at module level (column 0) with a value of their own (`const done = a || b`):
     a bare `done()` in any of the file's units runs that value, unless the file also has a function of the name.
     Only those declarations are read, so the pass costs no more than one scan of the file."""
     starts = [m.end() for m in _JS_MODULE_DECL.finditer(code)]
     values = _js_bound_values(code, declares or js_factory_lookup(code), starts)
-    return frozenset().union(*(names for names, _ in values))
+    return {name: factory for names, _, factory in values for name in names}
 
 
 # `this.s = `: a field assignment

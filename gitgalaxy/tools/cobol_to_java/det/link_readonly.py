@@ -14,7 +14,10 @@ occurrences under OCCURS); a name another record also has counts as the area's u
 - a CALL naming it refuses (a callee can overrun a BY REFERENCE argument); every other mention writes the item.
 
 Each mention is counted on the source text and on the parsed statements: a mention no statement accounts for refuses.
-Any ADDRESS or ENTRY refuses too, for storage reached that way is written under another name."""
+ENTRY and any ADDRESS refuse too, for storage reached that way is written under another name, but for one form:
+`SET p TO ADDRESS OF DFHCOMMAREA` where nothing reads `p` back. `p` is a WORKING-STORAGE item with no REDEFINES on or
+over it, and the body names it and the groups over it only as that SET's receiver or an INITIALIZE operand. A
+column called ADDRESS in an SQL statement is no storage form."""
 
 from __future__ import annotations
 
@@ -134,6 +137,41 @@ def _sql_written(words: list[str]) -> set[int]:
     return set(range(start + 1, stop))
 
 
+def _address_dropped(proc: Any, words: list[str], records: list) -> bool:
+    """Whether every ADDRESS in the body `words` is `SET p TO ADDRESS OF DFHCOMMAREA`, where no `p` can be read, or a
+    column of that name in an SQL statement (COBOL reserves the word, so it names no data)."""
+    statements = [_words(s.text) for p in proc.paragraphs for s in S.walk(p.body)]
+    takes = [w for w in statements if len(w) == 6 and w[0] == "SET" and w[2:] == ["TO", "ADDRESS", "OF", AREA]]
+    columns = sum(
+        w[i] == "ADDRESS" and w[i + 1 : i + 2] != ["OF"]
+        for w in statements
+        if w[:2] == ["EXEC", "SQL"]
+        for i in range(len(w))
+    )
+    if words.count("ADDRESS") != len(takes) + columns:
+        return False
+    every = [it for r in records for it in r.walk()]
+    for name in {w[1] for w in takes}:
+        items = [it for it in every if it.name.upper() == name]
+        if len(items) != 1 or items[0].section != "WORKING-STORAGE":
+            return False
+        held: set[str] = set()
+        a = items[0]
+        while a is not None:
+            if a.redefines:
+                return False
+            held.add(a.name.upper())
+            a = a.parent
+        held.discard("FILLER")
+        if any(it.redefines and it.redefines.upper() in held for it in every):
+            return False
+        dropped = sum(w[1] == name for w in takes)
+        dropped += sum(n in held for w in statements if w[:1] == ["INITIALIZE"] and "REPLACING" not in w for n in w[1:])
+        if sum(w in held for w in words) != dropped:
+            return False
+    return True
+
+
 class _Callee:
     """One program's writes to its DFHCOMMAREA; `path` holds the programs whose LINKs led here."""
 
@@ -168,7 +206,10 @@ class _Callee:
         if header is None or found_names is None or not {u.upper() for u in proc.using} <= {"DFHEIBLK", AREA, "BY"}:
             return None
         body = text[header.end() :]
-        if {"ADDRESS", "ENTRY"} & set(_words(body)):
+        said = _words(body)
+        if "ENTRY" in said or ("ADDRESS" in said and not _address_dropped(proc, said, records)):
+            return None
+        if "ADDRESS" in said and "EXTERNAL" in _words(text[: header.start()]):  # another program reads that storage
             return None
         names, elsewhere = found_names
         inner = _Callee(self.program, self.copy_dirs, self.path | {name})

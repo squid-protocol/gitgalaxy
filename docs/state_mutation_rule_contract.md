@@ -261,7 +261,7 @@ Measured on language-crucible v1.9.0 (`family_oracle_sweep.py`, `state_flux` aga
 | language | recall | precision | note |
 |---|---|---|---|
 | Java | 0.996 | 1.000 | |
-| JavaScript | 0.982 | 0.990 | |
-| TypeScript | 0.938 | 0.997 | misses include `||=`, `??=`, `|=`, `delete` and some plain `=` |
+| JavaScript | 0.995 | 0.990 | writes in expression position counted (#11125) |
+| TypeScript | 0.986 | 0.997 | left: cast lvalues (`(x as T).y = v`), call-argument and `(`-only assignments, the second write of a chain |
 | Python, before the ruling | 0.995 | 0.521 | 2,494 hits, 1,306 oracle writes |
 | Python, first bindings not counted | 0.992 | 0.997 | 1,299 hits |

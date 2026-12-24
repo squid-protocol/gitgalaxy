@@ -234,6 +234,8 @@ DEFINITION: dict[str, Any] = {
     # `Ensure-DotNetSdk` for `Ensure-DotnetSdk`, which the case-sensitive test read as uncalled.
     # TOP LEVEL, never inside `rules` (#2806).
     "identifier_case": "insensitive",
+    # #10718: a module or namespace name holds dots (`Az.Accounts`, `System.Text`); they never separate a path.
+    "dots_are_part_of_the_name": True,
     "rules": {
         # Epic #3264: PowerShell commands (statement/pipeline/RHS/subexpression) + .NET method/static calls
         "calls_out": _PS_CALLS_OUT,

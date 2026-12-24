@@ -374,6 +374,29 @@ def test_a_malformed_batch_input_is_refused_by_name(tmp_path, monkeypatch, input
         sa.batch_trial(_batch_case(tmp_path, monkeypatch), tmp_path, inputs, tmp_path / "work")
 
 
+@pytest.mark.parametrize("fault, want", [
+    ({"plan": [{"dd": "DLI", "op": "GN", "nth": 1, "status": "AM"}]}, {}),
+    ({"plan": [], "ims_seed": {"DBD1": {"insert": []}}}, {"ims_seed": {"DBD1": {"insert": []}}}),
+    ({"sysin": "00 1"}, {"sysin": "00 1"}),
+    ({"sysin": "00 1", "ims_seed": {"D": {}}}, {"sysin": "00 1", "ims_seed": {"D": {}}}),
+])  # fmt: skip
+def test_a_batch_fault_run_states_its_own_sysin_and_ims_records(tmp_path, monkeypatch, fault, want):
+    case = _batch_case(tmp_path, monkeypatch)
+    out = sa.batch_trial(case, tmp_path, [{"name": "a", "fault": fault}], tmp_path / "w")
+    (run,) = out["faults"]
+    assert run == {"name": "a", "plan": fault.get("plan", []), "why": "survivor_attack.py try", **want}
+
+
+@pytest.mark.parametrize("fault", [
+    {"plan": []}, {"plan": [], "ims_seed": {}}, {"plan": [], "sysin": 3}, {"plan": [], "ims_seed": []},
+    {"plan": [{"op": "GN"}], "sysin": "x"}, {"sysin": "x", "parm": "y"}, "DLI",
+])  # fmt: skip
+def test_a_batch_fault_run_with_nothing_to_run_or_a_wrong_type_is_refused(tmp_path, monkeypatch, fault):
+    case = _batch_case(tmp_path, monkeypatch)
+    with pytest.raises(SystemExit, match="`fault` is"):
+        sa.batch_trial(case, tmp_path, [{"name": "a", "fault": fault}], tmp_path / "w")
+
+
 def test_try_runs_a_batch_case_with_its_fault_runs_only_when_proposed(tmp_path, monkeypatch):
     import equivalence as eq
     import mainframe_corpus as mc

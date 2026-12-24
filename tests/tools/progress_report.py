@@ -907,10 +907,11 @@ def build(
     for name, size in (sizes or {}).items():  # recorded from the corpora (estate_size.py); shown, never counted
         if name in per:
             per[name]["size"] = size
-    for name, e in per.items():  # #8888: the S ladder beside each estate's L ladder; no size recorded -> not measured
+
+    def system_of(name: str, n: int | None) -> dict[str, Any]:
         s1_row = (s1 or {}).get(name)
-        e["system"] = system_ladder(
-            (e.get("size") or {}).get("jcl_jobs"),
+        return system_ladder(
+            n,
             (jobs or {}).get(name, []),
             proven=(s2 or {}).get(name),
             wired=s1_row.get("wired_jobs") if s1_row is not None else None,
@@ -925,6 +926,12 @@ def build(
             s3=None if s3 is None else s3.get(name, []),
             s4=None if s4 is None else s4.get(name, []),
         )
+
+    for name, e in per.items():  # #8888: the S ladder beside each estate's L ladder; no size recorded -> not measured
+        e["system"] = system_of(name, (e.get("size") or {}).get("jcl_jobs"))
+    level = s1_wired.LEVEL_ESTATE  # #7065: a development estate, shown in its own row and in no total
+    level_row = (s1 or {}).get(level)
+    open_world_system = {level: {"system": system_of(level, level_row["counts"]["jobs"])}} if level_row else {}
     if sizes:
         keys = ("program_lines", "copybooks", "copybook_lines", "jcl_members", "jcl_jobs", "jcl_cond_jobs",
                 "jcl_checked_jobs")  # fmt: skip
@@ -944,6 +951,7 @@ def build(
             "total": total,
             "test_estates": {n: ladder(r["programs"]) for n, r in sorted((test_estates or {}).items())},
             "below_l4": below_l4(reports),
+            "open_world_system": open_world_system,
         },
         "components": {
             "translator": {"whole": total["translated_whole"], "of": total["programs"]},
@@ -1058,6 +1066,14 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
         "the classification rule cannot read (unclassified) are shown in their own columns, never in the S bar",
         "(`tests/tools/job_class.py`, #10208). **The rungs are cumulative** like L0-L5: a job is at S2 only if it is also",
         f"wired at S1 (owner ruling 2026-12-07). Source: {source}.",
+        *(
+            [
+                f"`{s1_wired.LEVEL_ESTATE}` is our own synthetic estate, its level apps {', '.join(s1_wired.LEVEL_APPS)} only "
+                "(#7065): written to be hard, not a customer's, and in no total."
+            ]
+            if s1_wired.LEVEL_ESTATE in estates
+            else []
+        ),
         "",
         "| Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) | S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 |",  # fmt: skip
         "|---|---|---|---|---|---|---|---|---|---|---|",
@@ -1266,7 +1282,9 @@ def render(rep: dict[str, Any]) -> str:
         "",
         *_test_estate_lines(lad["test_estates"]),
         *_open_world_lines(rep["components"]["crucibles"]["estate_crucible"]),
-        *_system_ladder_lines(lad["estates"], rep["sources"].get("system", "")),
+        *_system_ladder_lines(
+            {**lad["estates"], **(lad.get("open_world_system") or {})}, rep["sources"].get("system", "")
+        ),
         *_fresh_lines(rep.get("fresh") or {}, rep["sources"].get("fresh", "")),
         "## L5: what it rests on",
         "",

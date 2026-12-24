@@ -2333,7 +2333,7 @@
     },
     "html/threejs_shader_examples": {
       "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 0.769,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 0.659,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 0.705,
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 0.598,
       "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 0.802,
       "html/threejs_shader_examples/webgl_custom_attributes.html": 0.768
@@ -2341,7 +2341,7 @@
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0.0,
       "html/vscode_webviews/build_builtin_index.html": 0.0,
-      "html/vscode_webviews/github_auth_media_index.html": 0.769,
+      "html/vscode_webviews/github_auth_media_index.html": 0.862,
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": 1.387,
       "html/vscode_webviews/webview_pre_index.html": 0.0,
       "html/vscode_webviews/workbench.html": 0.0
@@ -2408,7 +2408,7 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 0.341,
       "javascript/react/ReactFiberBeginWork.js": 0.618,
-      "javascript/react/ReactFiberWorkLoop.js": 0.703,
+      "javascript/react/ReactFiberWorkLoop.js": 0.704,
       "javascript/react/ReactFlightServer.js": 1.113,
       "javascript/react/ReactSymbols.js": 0.16,
       "javascript/react/build.js": 0.426
@@ -4836,11 +4836,11 @@
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0.0,
-      "typescript/assemblyscript/ast.ts": 0.243,
+      "typescript/assemblyscript/ast.ts": 0.253,
       "typescript/assemblyscript/builtins.ts": 0.997,
-      "typescript/assemblyscript/compiler.ts": 0.976,
+      "typescript/assemblyscript/compiler.ts": 0.978,
       "typescript/assemblyscript/package.json": 0.0,
-      "typescript/assemblyscript/parser.ts": 0.804
+      "typescript/assemblyscript/parser.ts": 0.807
     },
     "typescript/effect_ai_anthropic": {
       "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 0.08
@@ -4877,28 +4877,28 @@
       "typescript/playwright/connection.ts": 1.825,
       "typescript/playwright/crConnection.ts": 1.344,
       "typescript/playwright/dispatcher.ts": 2.095,
-      "typescript/playwright/frames.ts": 1.724,
+      "typescript/playwright/frames.ts": 1.739,
       "typescript/playwright/protocol.ts": 0.08
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
-      "typescript/typescript_compiler/binder.ts": 1.103,
-      "typescript/typescript_compiler/checker.ts": 1.039,
-      "typescript/typescript_compiler/emitter.ts": 0.661,
+      "typescript/typescript_compiler/binder.ts": 1.129,
+      "typescript/typescript_compiler/checker.ts": 1.073,
+      "typescript/typescript_compiler/emitter.ts": 0.671,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": 0.622,
+      "typescript/typescript_compiler/parser.ts": 0.639,
       "typescript/typescript_compiler/types.ts": 0.234
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0.0,
-      "typescript/vscode/async.ts": 1.736,
-      "typescript/vscode/codeEditorWidget.ts": 0.451,
+      "typescript/vscode/async.ts": 1.79,
+      "typescript/vscode/codeEditorWidget.ts": 0.468,
       "typescript/vscode/eslint.config.js": 0.002,
       "typescript/vscode/extHost.api.impl.ts": 0.55,
-      "typescript/vscode/gulpfile.vscode.ts": 0.695,
+      "typescript/vscode/gulpfile.vscode.ts": 0.737,
       "typescript/vscode/instantiationService.ts": 0.913,
-      "typescript/vscode/ipc.ts": 1.014,
-      "typescript/vscode/lifecycle.ts": 0.931,
+      "typescript/vscode/ipc.ts": 1.05,
+      "typescript/vscode/lifecycle.ts": 0.944,
       "typescript/vscode/package.json": 0.0,
       "typescript/vscode/vscode.d.ts": 0.401
     },

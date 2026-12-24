@@ -91,6 +91,12 @@ NO_SITE = [
     ("cpp", "requires(T t) { { t.size() } -> std::integral; };"),
     ("cpp", "size_t n = 0; ptrdiff_t d = 0;"),
     ("c", "size_t n = 0; ptrdiff_t d = 0;"),
+    # binary `*` / `&` as gofmt writes them
+    ("go", "x := a * b"),
+    ("go", "x := a*b + 2*math.Pi + f(c)*d + e[i]*f"),
+    ("go", "return w&mask == exited && ok"),
+    ("go", "f &^= flagAddr; g := a & b"),
+    ("csharp", "var @fixed = 1; @stackalloc(x);"),
 ]
 
 SITE = [
@@ -102,6 +108,14 @@ SITE = [
     ("cpp", "std::uintptr_t raw; intptr_t off;", 2),
     ("c", "node->next = NULL;", 1),
     ("c", "uintptr_t raw; intptr_t off;", 2),
+    # #11125: Go pointee names are not a list
+    ("go", "func (w *response) f(p *node, t *testing.T) {", 3),
+    ("go", "*p = (*q).x", 2),
+    ("go", "var pp **node", 2),
+    ("go", "var a []*node; var b [8]*node; var m map[string]*node", 3),
+    ("go", "p := &x; q := &pkg.T{}; r := &[]int{}; s := &(v)", 4),
+    ("go", "var u uintptr = uintptr(unsafe.Pointer(&x))", 4),
+    ("csharp", "fixed (byte* p = b) { IntPtr h; q->n = 0; }", 3),
 ]
 
 
@@ -115,7 +129,71 @@ def test_raw_address_sites_still_count(lang, code, want):
     assert _pointer_count(lang, code) == want
 
 
-@pytest.mark.parametrize("lang", ["rust", "c", "cpp"])
-@pytest.mark.parametrize("payload", ["->" * 20000, ") " * 20000 + "->", "const " * 20000, "* const " * 10000])
+@pytest.mark.parametrize("lang", ["rust", "c", "cpp", "go", "csharp"])
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "->" * 20000,
+        ") " * 20000 + "->",
+        "const " * 20000,
+        "* const " * 10000,
+        "[" + "a" * 40000,
+        "map[" * 10000,
+        "*&" * 20000,
+    ],
+)
 def test_pointers_rules_are_redos_immune(lang, payload):
     assert_redos_immune(LD[lang]["rules"]["pointers"], payload)
+
+
+# #11125: `state_mutation` writes in expression position (#2765: a write to an existing binding).
+WRITES = [
+    ("return this.x ||= v;", 1),
+    ("return (cache ??= make());", 1),
+    ("return a || (a = b);", 1),
+    ("while ((m = re.exec(s)) !== null) {}", 1),
+    ("new Promise(resolve => promiseResolve = resolve)", 1),
+    ("getLinks(node).flags |= Flags.This;", 1),
+    ("delete this.cache[key];", 1),
+    ("if (x) delete map.entry;", 1),
+    ("x ||= v;", 1),
+    ("kind => new (Ctor || (Ctor = make()))(kind)", 1),
+]
+
+NOT_WRITES = [
+    "const depth = 1;",
+    "function f(a = 1, b = 2) {}",
+    "const f = (a = 1) => a;",
+    "const r = /[^=]+=/;",
+    "const s = url.replace(/=+$/, '');",
+    "return a !== b && c >= d && e <= f;",
+    "type F = { cb: () => void = noop };",
+    "deleteUser(x.id); const delete_ = 1;",
+]
+
+
+@pytest.mark.parametrize("lang", ["javascript", "typescript"])
+@pytest.mark.parametrize(("code", "want"), WRITES)
+def test_expression_position_writes_count_once(lang, code, want):
+    assert len(LD[lang]["rules"]["state_mutation"].findall(code)) == want
+
+
+@pytest.mark.parametrize("lang", ["javascript", "typescript"])
+@pytest.mark.parametrize("code", NOT_WRITES)
+def test_declarations_and_comparisons_are_not_writes(lang, code):
+    assert _hits(lang, "state_mutation", code) == []
+
+
+@pytest.mark.parametrize("lang", ["javascript", "typescript"])
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "return " * 10000,
+        "if (" + " " * 40000,
+        "|| (" * 10000,
+        "if (" * 10000 + "a.b" * 10000,
+        "delete " + "a" * 40000,
+    ],
+)
+def test_state_mutation_expression_arms_are_redos_immune(lang, payload):
+    assert_redos_immune(LD[lang]["rules"]["state_mutation"], payload)

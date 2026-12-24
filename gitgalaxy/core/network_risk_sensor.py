@@ -1063,7 +1063,11 @@ class NetworkRiskSensor:
         for form in (literal_path, literal_path.rsplit("/", 1)[-1]):
             if form and form != target_token:
                 lookup_forms.setdefault(form, literal_cmp)
-        lookup_forms.setdefault(bare_component, token_as_path)
+        # #10718: where a dot is part of the name (PowerShell `Az.Accounts`, ObjC `@import UIKit.UIView`), the
+        # last dotted segment alone names another module: only the whole token is looked up.
+        src_def = LANGUAGE_DEFINITIONS.get(src_lang or "", {})
+        if not (src_def.get("dots_are_part_of_the_name") and "/" not in literal_path):
+            lookup_forms.setdefault(bare_component, token_as_path)
 
         folded_hit = False
         match_cmp = token_as_path
@@ -1121,7 +1125,6 @@ class NetworkRiskSensor:
             return None
 
         candidates = list(dict.fromkeys(candidates))  # de-dupe, preserve order
-        src_def = LANGUAGE_DEFINITIONS.get(src_lang or "", {})
         target_langs = src_def.get("import_target_langs")
         if target_langs and file_facts and len(candidates) > 1:
             lang_filtered = [c for c in candidates if (file_facts.get(c) or ("", False))[0] in target_langs]

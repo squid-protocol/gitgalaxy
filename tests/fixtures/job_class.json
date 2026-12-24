@@ -189,6 +189,67 @@
       "operating_keys": {},
       "unclassified": []
     },
+    "estate-crucible": {
+      "counts": {
+        "build": 0,
+        "jcl_elsewhere": 0,
+        "jcl_ext_without_jcl": 0,
+        "jcl_fragments": 1,
+        "jobs": 17,
+        "mixed": 2,
+        "operating": 15,
+        "unclassified": 2
+      },
+      "jcl_elsewhere": [],
+      "jcl_ext_settled": {},
+      "jcl_ext_without_jcl": [],
+      "operating_jobs": [
+        "BDLDADD",
+        "BDLDCHK",
+        "BDLDCKJ",
+        "BDLDGDG",
+        "BDLDINC",
+        "BDLDNITE",
+        "BDLDOUT",
+        "BDLDOVR",
+        "BDLDPRCJ",
+        "BDLDRST",
+        "BDLDSET",
+        "BDLDSYS",
+        "BDLDUT2",
+        "BDLDUT3",
+        "BDLDUTIL"
+      ],
+      "operating_keys": {
+        "estate/apps/BDLD/jcl/BDLDADD.jcl#0": "BDLDADD",
+        "estate/apps/BDLD/jcl/BDLDCHK.jcl#0": "BDLDCHK",
+        "estate/apps/BDLD/jcl/BDLDCKJ.jcl#0": "BDLDCKJ",
+        "estate/apps/BDLD/jcl/BDLDGDG.jcl#0": "BDLDGDG",
+        "estate/apps/BDLD/jcl/BDLDINC.jcl#0": "BDLDINC",
+        "estate/apps/BDLD/jcl/BDLDNITE.jcl#0": "BDLDNITE",
+        "estate/apps/BDLD/jcl/BDLDOUT.jcl#0": "BDLDOUT",
+        "estate/apps/BDLD/jcl/BDLDOVR.jcl#0": "BDLDOVR",
+        "estate/apps/BDLD/jcl/BDLDPRCJ.jcl#0": "BDLDPRCJ",
+        "estate/apps/BDLD/jcl/BDLDRST.jcl#0": "BDLDRST",
+        "estate/apps/BDLD/jcl/BDLDSET.jcl#0": "BDLDSET",
+        "estate/apps/BDLD/jcl/BDLDSYS.jcl#0": "BDLDSYS",
+        "estate/apps/BDLD/jcl/BDLDUT2.jcl#0": "BDLDUT2",
+        "estate/apps/BDLD/jcl/BDLDUT3.jcl#0": "BDLDUT3",
+        "estate/apps/BDLD/jcl/BDLDUTIL.jcl#0": "BDLDUTIL"
+      },
+      "unclassified": [
+        {
+          "file": "estate/apps/BDLD/jcl/BDLDUT4.jcl",
+          "job": "BDLDUT4",
+          "reason": "program ADRDSSU is neither named here nor in the estate"
+        },
+        {
+          "file": "estate/apps/BDLD/jcl/BDLDUT5.jcl",
+          "job": "BDLDUT5",
+          "reason": "program BPXBATCH is neither named here nor in the estate"
+        }
+      ]
+    },
     "example-health-apis": {
       "counts": {
         "build": 6,

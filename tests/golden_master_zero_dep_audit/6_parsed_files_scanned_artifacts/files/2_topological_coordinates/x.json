@@ -1,7 +1,7 @@
 {
   "groups": {
     "abap": {
-      "abap/SOURCES.md": 2048.73
+      "abap/SOURCES.md": 2048.8
     },
     "abap/abap2xlsx": {
       "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_alv.clas.locals_def.abap": -3468.5,
@@ -525,7 +525,7 @@
       "c/SOURCES.md": 13902.19
     },
     "c/cosmopolitan_intrin": {
-      "c/cosmopolitan_intrin/countbits.c": 2826.62
+      "c/cosmopolitan_intrin/countbits.c": 2826.71
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 8064.03,
@@ -1241,13 +1241,13 @@
       "cpp/mlir/tf_tfl_translate.cc": 8358.73
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": 9900.98,
-      "cpp/powertoys/FancyZones.h": 10371.56,
-      "cpp/powertoys/ImageResizerExt.cpp": 9357.81,
-      "cpp/powertoys/centralized_kb_hook.cpp": 9915.35,
-      "cpp/powertoys/logger.cpp": 10190.92,
-      "cpp/powertoys/main.cpp": 9645.96,
-      "cpp/powertoys/powertoy_module.h": 9789.12
+      "cpp/powertoys/FancyZones.cpp": 9901.14,
+      "cpp/powertoys/FancyZones.h": 10371.72,
+      "cpp/powertoys/ImageResizerExt.cpp": 9357.97,
+      "cpp/powertoys/centralized_kb_hook.cpp": 9915.51,
+      "cpp/powertoys/logger.cpp": 10191.08,
+      "cpp/powertoys/main.cpp": 9646.11,
+      "cpp/powertoys/powertoy_module.h": 9789.28
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": -11645.59,
@@ -1409,9 +1409,9 @@
       "css/tailwindcss_atrules/utilities.css": -10750.81
     },
     "css/threejs_app_ui": {
-      "css/threejs_app_ui/editor_main.css": 12827.12,
-      "css/threejs_app_ui/examples_main.css": 12848.12,
-      "css/threejs_app_ui/threejs-lessons.css": 12620.16
+      "css/threejs_app_ui/editor_main.css": 12827.51,
+      "css/threejs_app_ui/examples_main.css": 12848.51,
+      "css/threejs_app_ui/threejs-lessons.css": 12620.55
     },
     "css/wordpress": {
       "css/wordpress/LICENSE.txt": 8585.15
@@ -1480,7 +1480,7 @@
       "db2_sql/db2unit/PROVENANCE.md": -8892.61
     },
     "dockerfile": {
-      "dockerfile/SOURCES.md": 13044.58
+      "dockerfile/SOURCES.md": 13044.95
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 5429.76,
@@ -2270,11 +2270,11 @@
       "html/baseline/control_standard.html": -6098.71
     },
     "html/cesium_sandcastle": {
-      "html/cesium_sandcastle/CesiumViewer_index.html": 10819.46,
-      "html/cesium_sandcastle/HelloWorld.html": 10515.66,
-      "html/cesium_sandcastle/LICENSE.md": 10734.84,
-      "html/cesium_sandcastle/bucket.html": 10997.56,
-      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 10321.33
+      "html/cesium_sandcastle/CesiumViewer_index.html": 10819.64,
+      "html/cesium_sandcastle/HelloWorld.html": 10515.84,
+      "html/cesium_sandcastle/LICENSE.md": 10735.03,
+      "html/cesium_sandcastle/bucket.html": 10997.74,
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 10321.51
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": -9342.71,
@@ -2325,18 +2325,18 @@
       "html/polyglot_vscode/vscode_builtin.html": -9705.97
     },
     "html/revealjs_decks": {
-      "html/revealjs_decks/500-slides.html": 13150.25,
-      "html/revealjs_decks/auto-animate.html": 12773.26,
-      "html/revealjs_decks/barebones.html": 12593.56,
-      "html/revealjs_decks/demo.html": 12918.93,
-      "html/revealjs_decks/math.html": 13008.67
+      "html/revealjs_decks/500-slides.html": 13150.85,
+      "html/revealjs_decks/auto-animate.html": 12773.87,
+      "html/revealjs_decks/barebones.html": 12594.17,
+      "html/revealjs_decks/demo.html": 12919.54,
+      "html/revealjs_decks/math.html": 13009.28
     },
     "html/threejs_shader_examples": {
       "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": -5633.37,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": -5210.92,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": -5415.93,
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": -5856.31,
       "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": -5422.53,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": -5402.59
+      "html/threejs_shader_examples/webgl_custom_attributes.html": -5197.59
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": -3461.74,
@@ -2387,14 +2387,14 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": -11908.1
     },
     "javascript/jquery": {
-      "javascript/jquery/LICENSE.txt": 11821.78,
-      "javascript/jquery/ajax.js": 12114.55,
-      "javascript/jquery/buildFragment.js": 12565.92,
-      "javascript/jquery/core.js": 11607.55,
-      "javascript/jquery/css.js": 12139.93,
-      "javascript/jquery/deferred.js": 12450.95,
-      "javascript/jquery/event.js": 11807.94,
-      "javascript/jquery/tokenize.js": 12009.7
+      "javascript/jquery/LICENSE.txt": 11821.87,
+      "javascript/jquery/ajax.js": 12114.72,
+      "javascript/jquery/buildFragment.js": 12566.63,
+      "javascript/jquery/core.js": 11607.32,
+      "javascript/jquery/css.js": 12140.13,
+      "javascript/jquery/deferred.js": 12451.24,
+      "javascript/jquery/event.js": 11807.82,
+      "javascript/jquery/tokenize.js": 12009.53
     },
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": -4797.17,
@@ -2408,18 +2408,18 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": -11059.1,
       "javascript/react/ReactFiberBeginWork.js": -10512.12,
-      "javascript/react/ReactFiberWorkLoop.js": -10871.06,
+      "javascript/react/ReactFiberWorkLoop.js": -10871.07,
       "javascript/react/ReactFlightServer.js": -10541.11,
       "javascript/react/ReactSymbols.js": -10074.99,
       "javascript/react/build.js": -10245.63
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 11423.06
+      "javascript/react_error_codes/extract-errors.js": 11423.25
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 8850.68,
-      "javascript/threejs/Editor.js": 9827.93,
-      "javascript/threejs/GLTFLoader.js": 9004.49,
+      "javascript/threejs/BufferGeometry.js": 8850.65,
+      "javascript/threejs/Editor.js": 9828.26,
+      "javascript/threejs/GLTFLoader.js": 9004.48,
       "javascript/threejs/Matrix4.js": 9680.27,
       "javascript/threejs/Nodes.js": 9174.98,
       "javascript/threejs/WebGLProgram.js": 9402.73,
@@ -2954,7 +2954,7 @@
       "lua/redis/xd.lua": 10372.14
     },
     "m4": {
-      "m4/SOURCES.md": 3318.24
+      "m4/SOURCES.md": 3318.35
     },
     "m4/curl": {
       "m4/curl/COPYING": -6523.99,
@@ -3038,7 +3038,7 @@
       "markdown/kubernetes_client_go/ARCHITECTURE.md": -9901.78
     },
     "matlab": {
-      "matlab/SOURCES.md": 11581.99
+      "matlab/SOURCES.md": 11582.14
     },
     "matlab/eeglab": {
       "matlab/eeglab/README.md": -7522.1,
@@ -3274,13 +3274,13 @@
       "php/SOURCES.md": 1738.43
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 3434.65,
-      "php/guzzle/CurlFactory.php": 3426.99,
-      "php/guzzle/CurlMultiHandler.php": 3642.3,
-      "php/guzzle/Middleware.php": 3854.1,
-      "php/guzzle/Pool.php": 3276.43,
-      "php/guzzle/RequestException.php": 2924.32,
-      "php/guzzle/StreamHandler.php": 3099.63
+      "php/guzzle/Client.php": 3434.76,
+      "php/guzzle/CurlFactory.php": 3427.09,
+      "php/guzzle/CurlMultiHandler.php": 3642.41,
+      "php/guzzle/Middleware.php": 3854.2,
+      "php/guzzle/Pool.php": 3276.54,
+      "php/guzzle/RequestException.php": 2924.42,
+      "php/guzzle/StreamHandler.php": 3099.74
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": -11812.28,
@@ -3297,14 +3297,14 @@
       "php/laravel_validation_rules/LICENSE.md": -11650.16
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 9599.0,
-      "php/magento2/AbstractModel.php": 9964.03,
-      "php/magento2/Application.php": 9770.53,
-      "php/magento2/Http.php": 9362.12,
-      "php/magento2/Interceptor.php": 10229.98,
-      "php/magento2/LICENSE.txt": 9596.46,
-      "php/magento2/Mysql.php": 9929.09,
-      "php/magento2/ObjectManager.php": 10377.06
+      "php/magento2/AbstractBlock.php": 9599.19,
+      "php/magento2/AbstractModel.php": 9964.22,
+      "php/magento2/Application.php": 9770.72,
+      "php/magento2/Http.php": 9362.32,
+      "php/magento2/Interceptor.php": 10230.17,
+      "php/magento2/LICENSE.txt": 9596.65,
+      "php/magento2/Mysql.php": 9929.28,
+      "php/magento2/ObjectManager.php": 10377.25
     },
     "php/symfony": {
       "php/symfony/Application.php": 6090.92,
@@ -3345,7 +3345,7 @@
       "plaintext/opencv/data/CMakeLists.txt": 12364.3
     },
     "plaintext/opencv/include": {
-      "plaintext/opencv/include/CMakeLists.txt": 2639.38
+      "plaintext/opencv/include/CMakeLists.txt": 2639.46
     },
     "pli": {
       "pli/SOURCES.md": -3141.87
@@ -3840,14 +3840,14 @@
       "python/homeassistant_ble_integrations/utils.py": 10313.8
     },
     "python/langchain_agents": {
-      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 3830.01,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 4053.45,
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 4108.46
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 3830.12,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 4053.56,
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 4108.57
     },
     "python/micropython_usb_tls": {
-      "python/micropython_usb_tls/ssl_verify_callback.py": 1985.23,
-      "python/micropython_usb_tls/tls_dtls.py": 2197.77,
-      "python/micropython_usb_tls/usb_simple_host_pyusb.py": 2203.95
+      "python/micropython_usb_tls/ssl_verify_callback.py": 1985.31,
+      "python/micropython_usb_tls/tls_dtls.py": 2197.86,
+      "python/micropython_usb_tls/usb_simple_host_pyusb.py": 2204.04
     },
     "python/numpy": {
       "python/numpy/LICENSE.txt": 3633.98,
@@ -3883,8 +3883,8 @@
       "python/scikit-learn_examples/svm_plot_custom_kernel.py": 12039.21
     },
     "python/tensorflow_ml_ops": {
-      "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": 10884.97,
-      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": 11130.58
+      "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": 10885.13,
+      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": 11130.74
     },
     "python/tensorflow_model_fixtures": {
       "python/tensorflow_model_fixtures/lite_testdata_multi_add.pb": -4086.86,
@@ -4510,16 +4510,16 @@
       "solidity/openzeppelin/StorageSlot.sol": -689.64
     },
     "solidity/openzeppelin_tokens": {
-      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 2032.33,
-      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": 1774.33,
-      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": 2514.02,
-      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": 1677.09,
-      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": 2079.58,
-      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": 2262.64,
-      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": 1979.6,
-      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": 2763.89,
-      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": 2666.65,
-      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 2250.87
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 2032.42,
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": 1774.42,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": 2514.11,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": 1677.18,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": 2079.67,
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": 2262.73,
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": 1979.69,
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": 2763.98,
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": 2666.74,
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 2250.97
     },
     "solidity/solady_utils": {
       "solidity/solady_utils/LICENSE.txt": -48.22,
@@ -4745,7 +4745,7 @@
       "tabular/csv_erp/test.translation.import.model1-translated.csv": 287.86
     },
     "tabular/devsecops_payloads": {
-      "tabular/devsecops_payloads/weaponized_export.csv": 13355.17
+      "tabular/devsecops_payloads/weaponized_export.csv": 13355.76
     },
     "tabular/tsv_genomics": {
       "tabular/tsv_genomics/B.cell_eQTL.tsv": -12648.53
@@ -4809,14 +4809,14 @@
       "tcl/sqlite_query_planner/LICENSE.md": 11435.91
     },
     "tcl/sqlite_rtree": {
-      "tcl/sqlite_rtree/LICENSE.md": 3997.22
+      "tcl/sqlite_rtree/LICENSE.md": 3997.32
     },
     "td": {
       "td/SOURCES.md": -7597.03
     },
     "td/tensorflow/compiler/mlir/tfrt": {
-      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": 3452.49,
-      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": 3242.19
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": 3452.59,
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": 3242.28
     },
     "td/tensorflow/core/ir": {
       "td/tensorflow/core/ir/dialect.td": 5044.14,
@@ -4836,7 +4836,7 @@
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 4525.43,
-      "typescript/assemblyscript/ast.ts": 5312.15,
+      "typescript/assemblyscript/ast.ts": 5312.2,
       "typescript/assemblyscript/builtins.ts": 4649.67,
       "typescript/assemblyscript/compiler.ts": 5032.29,
       "typescript/assemblyscript/package.json": 5460.63,
@@ -4868,21 +4868,21 @@
       "typescript/pixijs_examples/events_dragging.ts": -1693.13
     },
     "typescript/playwright": {
-      "typescript/playwright/NOTICE": 9167.16,
-      "typescript/playwright/README.md": 8631.95,
-      "typescript/playwright/SECURITY.md": 9370.21,
+      "typescript/playwright/NOTICE": 9167.26,
+      "typescript/playwright/README.md": 8631.99,
+      "typescript/playwright/SECURITY.md": 9370.34,
       "typescript/playwright/SUPPORT.md": 8299.16,
-      "typescript/playwright/api.ts": 9308.82,
-      "typescript/playwright/bidiConnection.ts": 9133.17,
-      "typescript/playwright/connection.ts": 8931.49,
-      "typescript/playwright/crConnection.ts": 8303.58,
-      "typescript/playwright/dispatcher.ts": 8576.13,
-      "typescript/playwright/frames.ts": 8811.97,
-      "typescript/playwright/protocol.ts": 8700.72
+      "typescript/playwright/api.ts": 9308.95,
+      "typescript/playwright/bidiConnection.ts": 9133.28,
+      "typescript/playwright/connection.ts": 8931.57,
+      "typescript/playwright/crConnection.ts": 8303.59,
+      "typescript/playwright/dispatcher.ts": 8576.14,
+      "typescript/playwright/frames.ts": 8812.04,
+      "typescript/playwright/protocol.ts": 8700.77
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": -3798.02,
-      "typescript/typescript_compiler/binder.ts": -3317.66,
+      "typescript/typescript_compiler/binder.ts": -3317.58,
       "typescript/typescript_compiler/checker.ts": -3567.08,
       "typescript/typescript_compiler/emitter.ts": -3534.98,
       "typescript/typescript_compiler/package.json": -3161.97,
@@ -4890,17 +4890,17 @@
       "typescript/typescript_compiler/types.ts": -4179.92
     },
     "typescript/vscode": {
-      "typescript/vscode/LICENSE.txt": 2907.44,
-      "typescript/vscode/async.ts": 2402.68,
-      "typescript/vscode/codeEditorWidget.ts": 2666.6,
-      "typescript/vscode/eslint.config.js": 3218.15,
-      "typescript/vscode/extHost.api.impl.ts": 2670.98,
-      "typescript/vscode/gulpfile.vscode.ts": 2530.73,
-      "typescript/vscode/instantiationService.ts": 3157.39,
-      "typescript/vscode/ipc.ts": 2918.19,
-      "typescript/vscode/lifecycle.ts": 2105.11,
-      "typescript/vscode/package.json": 2060.81,
-      "typescript/vscode/vscode.d.ts": 2397.13
+      "typescript/vscode/LICENSE.txt": 2907.54,
+      "typescript/vscode/async.ts": 2703.22,
+      "typescript/vscode/codeEditorWidget.ts": 2666.67,
+      "typescript/vscode/eslint.config.js": 3218.31,
+      "typescript/vscode/extHost.api.impl.ts": 2370.33,
+      "typescript/vscode/gulpfile.vscode.ts": 3170.74,
+      "typescript/vscode/instantiationService.ts": 2517.63,
+      "typescript/vscode/ipc.ts": 2918.43,
+      "typescript/vscode/lifecycle.ts": 2104.94,
+      "typescript/vscode/package.json": 2060.72,
+      "typescript/vscode/vscode.d.ts": 2397.1
     },
     "typescript/zod": {
       "typescript/zod/package.json": -2975.63,
@@ -4972,10 +4972,10 @@
       "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": -4004.22
     },
     "yacc/gnucobol_cobc": {
-      "yacc/gnucobol_cobc/COPYING": 3158.99,
-      "yacc/gnucobol_cobc/cobc_pplex.l": 2933.12,
-      "yacc/gnucobol_cobc/cobc_ppparse.y": 2925.47,
-      "yacc/gnucobol_cobc/cobc_scanner.l": 2630.46
+      "yacc/gnucobol_cobc/COPYING": 3159.09,
+      "yacc/gnucobol_cobc/cobc_pplex.l": 2933.22,
+      "yacc/gnucobol_cobc/cobc_ppparse.y": 2925.57,
+      "yacc/gnucobol_cobc/cobc_scanner.l": 2630.56
     },
     "yacc/prometheus_goyacc": {
       "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": -10738.44,

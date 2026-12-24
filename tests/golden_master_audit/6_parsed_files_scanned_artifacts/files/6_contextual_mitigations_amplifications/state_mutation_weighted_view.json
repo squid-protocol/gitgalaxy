@@ -851,13 +851,13 @@
     },
     "html/threejs_shader_examples": {
       "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 41,
-      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 39,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 42,
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 33,
       "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 65,
       "html/threejs_shader_examples/webgl_custom_attributes.html": 46
     },
     "html/vscode_webviews": {
-      "html/vscode_webviews/github_auth_media_index.html": 12,
+      "html/vscode_webviews/github_auth_media_index.html": 15,
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": 28
     },
     "java/flutter_android_editing_tests": {
@@ -884,13 +884,13 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": 5
     },
     "javascript/jquery": {
-      "javascript/jquery/ajax.js": 337,
-      "javascript/jquery/buildFragment.js": 78,
-      "javascript/jquery/core.js": 127,
-      "javascript/jquery/css.js": 150,
+      "javascript/jquery/ajax.js": 349,
+      "javascript/jquery/buildFragment.js": 84,
+      "javascript/jquery/core.js": 133,
+      "javascript/jquery/css.js": 156,
       "javascript/jquery/deferred.js": 74,
-      "javascript/jquery/event.js": 350,
-      "javascript/jquery/tokenize.js": 43
+      "javascript/jquery/event.js": 363,
+      "javascript/jquery/tokenize.js": 52
     },
     "javascript/node_tls_security_tests": {
       "javascript/node_tls_security_tests/regexp-unicode-sets.js": 3,
@@ -900,7 +900,7 @@
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 6,
       "javascript/react/ReactFiberBeginWork.js": 755,
-      "javascript/react/ReactFiberWorkLoop.js": 1021,
+      "javascript/react/ReactFiberWorkLoop.js": 1024,
       "javascript/react/ReactFlightServer.js": 1349,
       "javascript/react/build.js": 43
     },
@@ -908,9 +908,9 @@
       "javascript/react_error_codes/extract-errors.js": 22
     },
     "javascript/threejs": {
-      "javascript/threejs/BufferGeometry.js": 261,
-      "javascript/threejs/Editor.js": 202,
-      "javascript/threejs/GLTFLoader.js": 1061,
+      "javascript/threejs/BufferGeometry.js": 262,
+      "javascript/threejs/Editor.js": 215,
+      "javascript/threejs/GLTFLoader.js": 1063,
       "javascript/threejs/Matrix4.js": 520,
       "javascript/threejs/WebGLProgram.js": 117,
       "javascript/threejs/WebGLRenderer.js": 828
@@ -1890,10 +1890,10 @@
       "typescript/angular_zonejs_mocha/mocha.ts": 34
     },
     "typescript/assemblyscript": {
-      "typescript/assemblyscript/ast.ts": 91,
+      "typescript/assemblyscript/ast.ts": 97,
       "typescript/assemblyscript/builtins.ts": 2673,
-      "typescript/assemblyscript/compiler.ts": 3119,
-      "typescript/assemblyscript/parser.ts": 1120
+      "typescript/assemblyscript/compiler.ts": 3131,
+      "typescript/assemblyscript/parser.ts": 1126
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/collision_colliders_separating-axis.ts": 62
@@ -1914,22 +1914,22 @@
       "typescript/playwright/connection.ts": 132,
       "typescript/playwright/crConnection.ts": 55,
       "typescript/playwright/dispatcher.ts": 126,
-      "typescript/playwright/frames.ts": 303
+      "typescript/playwright/frames.ts": 307
     },
     "typescript/typescript_compiler": {
-      "typescript/typescript_compiler/binder.ts": 721,
-      "typescript/typescript_compiler/checker.ts": 7665,
-      "typescript/typescript_compiler/emitter.ts": 520,
-      "typescript/typescript_compiler/parser.ts": 1276
+      "typescript/typescript_compiler/binder.ts": 751,
+      "typescript/typescript_compiler/checker.ts": 8228,
+      "typescript/typescript_compiler/emitter.ts": 538,
+      "typescript/typescript_compiler/parser.ts": 1347
     },
     "typescript/vscode": {
-      "typescript/vscode/async.ts": 428,
-      "typescript/vscode/codeEditorWidget.ts": 289,
+      "typescript/vscode/async.ts": 432,
+      "typescript/vscode/codeEditorWidget.ts": 307,
       "typescript/vscode/extHost.api.impl.ts": 152,
-      "typescript/vscode/gulpfile.vscode.ts": 106,
+      "typescript/vscode/gulpfile.vscode.ts": 116,
       "typescript/vscode/instantiationService.ts": 115,
-      "typescript/vscode/ipc.ts": 215,
-      "typescript/vscode/lifecycle.ts": 150,
+      "typescript/vscode/ipc.ts": 225,
+      "typescript/vscode/lifecycle.ts": 153,
       "typescript/vscode/vscode.d.ts": 96
     },
     "xml/powertoys": {

@@ -2396,3 +2396,69 @@ status = "supported"
 expect = ["app.ts:main -> app.ts:add", "app.ts:main -> app.ts:createAdder"]
 [case.files]
 "app.ts" = "function createAdder() {\n  return { add };\n  function add(x: number) {\n    return x;\n  }\n}\n\nexport function main() {\n  const { add } = createAdder();\n  add(1);\n}\n"
+
+[[case]]
+id = "CALL-TS-154"
+kind = "call"
+title = "a function destructured from a field or a parameter draws no edge to a same-named repo function"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> util.ts:Jar"]
+[case.files]
+"app.ts" = "import * as net from 'node:net';\nimport { Jar, done, make } from './util';\nexport function main(props: any) {\n  new Jar();\n  const { done } = props;\n  done();\n}\n"
+"util.ts" = "export class Jar {\n  once(event: string) {\n    return event;\n  }\n}\nexport function done() {\n  return 1;\n}\nexport function make(): any {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-TS-155"
+kind = "call"
+title = "a module-level picked value called from a function draws no edge to a same-named repo function"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> util.ts:Jar"]
+[case.files]
+"app.ts" = "import * as net from 'node:net';\nimport { Jar, done, make } from './util';\nconst done = window.finish || window.noop;\nexport function main() {\n  new Jar();\n  done();\n}\n"
+"util.ts" = "export class Jar {\n  once(event: string) {\n    return event;\n  }\n}\nexport function done() {\n  return 1;\n}\nexport function make(): any {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-TS-156"
+kind = "call"
+title = "a method on a class field assigned a Node call draws no edge to a same-named repo method"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.ts:main -> util.ts:Jar"]
+[case.files]
+"app.ts" = "import * as net from 'node:net';\nimport { Jar, done, make } from './util';\nexport class App {\n  s: any;\n  open() {\n    this.s = net.connect(80);\n  }\n  main() {\n    new Jar();\n    this.s.once('x');\n  }\n}\n"
+"util.ts" = "export class Jar {\n  once(event: string) {\n    return event;\n  }\n}\nexport function done() {\n  return 1;\n}\nexport function make(): any {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-TS-157"
+kind = "call"
+title = "a local from a two-name declaration assigned a Node call draws no edge to a same-named repo method"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> util.ts:Jar"]
+[case.files]
+"app.ts" = "import * as net from 'node:net';\nimport { Jar, done, make } from './util';\nexport function main() {\n  new Jar();\n  let a, b;\n  b = net.connect(80);\n  b.once('x');\n}\n"
+"util.ts" = "export class Jar {\n  once(event: string) {\n    return event;\n  }\n}\nexport function done() {\n  return 1;\n}\nexport function make(): any {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-TS-158"
+kind = "call"
+title = "a picked value with a call operand keeps the call edge and draws none for the local"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> util.ts:make"]
+[case.files]
+"app.ts" = "import * as net from 'node:net';\nimport { Jar, done, make } from './util';\nexport function main(a: any) {\n  const done = a || make();\n  done();\n}\n"
+"util.ts" = "export class Jar {\n  once(event: string) {\n    return event;\n  }\n}\nexport function done() {\n  return 1;\n}\nexport function make(): any {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-TS-159"
+kind = "call"
+title = "a function destructured from an imported namespace keeps its bare call edge"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> util.ts:done"]
+[case.files]
+"app.ts" = "import * as utils from './util';\nexport function main() {\n  const { done } = utils;\n  done();\n}\n"
+"util.ts" = "export class Jar {\n  once(event: string) {\n    return event;\n  }\n}\nexport function done() {\n  return 1;\n}\nexport function make(): any {\n  return null;\n}\n"

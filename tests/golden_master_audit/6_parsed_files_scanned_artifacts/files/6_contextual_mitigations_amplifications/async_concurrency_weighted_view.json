@@ -296,13 +296,13 @@
       "typescript/playwright/connection.ts": 27,
       "typescript/playwright/crConnection.ts": 31,
       "typescript/playwright/dispatcher.ts": 63,
-      "typescript/playwright/frames.ts": 547
+      "typescript/playwright/frames.ts": 552
     },
     "typescript/vscode": {
-      "typescript/vscode/async.ts": 667,
+      "typescript/vscode/async.ts": 697,
       "typescript/vscode/codeEditorWidget.ts": 10,
       "typescript/vscode/extHost.api.impl.ts": 49,
-      "typescript/vscode/ipc.ts": 105,
+      "typescript/vscode/ipc.ts": 110,
       "typescript/vscode/lifecycle.ts": 13
     },
     "yaml/vscode_workflows": {

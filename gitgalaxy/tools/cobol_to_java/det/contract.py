@@ -8,14 +8,24 @@ module derives the part of that contract the translator and the COBOL source alr
 - ``effects``: every external effect in the program as the translator expanded it (COPY and EXEC SQL INCLUDE members
   included), each with its line and, from a member, the member's file: EXEC CICS commands with their options, EXEC SQL
   statements with their host variables, EXEC DLI commands, CALL statements (literal or identifier target, each USING
-  argument with its BY mode, RETURNING, the condition phrase), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the item
+  argument with its BY mode, RETURNING, the condition phrases; a data-name target also lists the names its VALUE and
+  MOVE literals give it, which is never claimed complete), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the item
   and its FROM source: SYSIN, the date, day or time, ...), CANCEL (one per program named) and each FUNCTION CURRENT-DATE
-  (a read of the run's clock); the file verbs (OPEN and CLOSE one per file, READ, WRITE, REWRITE, DELETE, START),
+  (without FUNCTION where the REPOSITORY declares it intrinsic; a read of the run's clock); the file verbs (OPEN and CLOSE one per file, READ, WRITE, REWRITE, DELETE, START),
   SORT / MERGE and their RELEASE / RETURN (an in-memory table SORT is no effect), how the program ends (STOP RUN,
   GOBACK, EXIT PROGRAM; STOP literal as an operator message) and every statement that names RETURN-CODE. An Assembler
-  source is read as written (its lowered lines do not number like the source), and none of the COBOL statements is read
-  from it (only its EXEC blocks, FILE-CONTROL and DISPLAY); its file macros OPEN and CLOSE (one effect per DCB), GET and
-  PUT are read from it, each with the DDNAME, EODAD and SYNAD of a DCB written in the same source (schema 11);
+  source is read as written (its lowered lines do not number like the source), and no COBOL statement is read from it;
+  its EXEC CICS / SQL / DLI statements (written with no END-EXEC) are, and its file macros OPEN and CLOSE (one effect per DCB), GET and
+  PUT are read from it, each with the attributes and exits of its DCB and of the DCBE it names (DDNAME, DSORG, RECFM,
+  LRECL, BLKSIZE, MACRF, EODAD, SYNAD, EXLST; schema 13). Its program ends are the branches to register 14, RETURN and
+  DFHEIRET (one through register 14 is marked when the source also calls its own labels through it), and where it has
+  one, every instruction that sets register 15 (the return code) is listed. The system-service macros (CALL, LINK, XCTL,
+  LOAD, DELETE, ATTACH, WTO, WTOR, WTL, STIMER, STIMERM, TIME, ABEND, ENQ, DEQ, READ, WRITE) are listed with their
+  operands as written and the program a program-management one names. COPY members and user macros found in the macro
+  libraries given are put in place first: an effect from one is on the invoking line and names the member (``member``).
+  A COPY member not found, an execute or list form (MF=), a macro that brings itself in and a macro whose effects hang
+  on conditional assembly are kept whole as ``unparsed``. A user macro not found in the libraries is not reported
+  (schema 12);
 - ``quirks``: byte-exact behaviour the port reproduces on purpose, from a curated file, each with its COBOL line and a
   case that compares it. A quirk whose quoted line no longer matches the source is refused by name;
 - ``rulings``: the owner rulings that apply to the program, from a register;
@@ -38,11 +48,15 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.core.cics_macro_level import ASSEMBLER_SUFFIXES
+from gitgalaxy.core.cics_resources import _DATA_NAME, cobol_move_literals
+from gitgalaxy.core.mainframe_boundary import _cobol_value_map
+from gitgalaxy.core.source_text import read_source
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
+from gitgalaxy.tools.cobol_to_java.det.hlasm import _continues
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 15
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -78,6 +92,10 @@ _FILE_OPTIONS = {"WITH", "NO", "REWIND", "LOCK", "REVERSED", "REEL", "UNIT", "FO
 _RELATION = {"=", ">", "<", ">=", "<=", "EQUAL", "GREATER", "LESS", "THAN", "OR", "TO", "NOT"}
 # the words a statement that names RETURN-CODE starts at (the rest of _STATEMENT_WORDS only goes inside one)
 _VERBS = _STATEMENT_WORDS - {"ELSE", "NOT", "AT", "INVALID", "NEXT"}
+# the statements that take an exception or overflow phrase, and which (IBM's DISPLAY and ACCEPT take none)
+_PHRASE_TAKERS = {"CALL": ("EXCEPTION", "OVERFLOW"), "INVOKE": ("EXCEPTION",), "XML": ("EXCEPTION",),
+                  "JSON": ("EXCEPTION",), "STRING": ("OVERFLOW",), "UNSTRING": ("OVERFLOW",)}  # fmt: skip
+_SCOPES = ("IF", "EVALUATE", "PERFORM", "SEARCH")  # statements whose END- closes every statement inside them
 
 
 def _joined(bodies: list[str]) -> tuple[str, list[int]]:
@@ -181,7 +199,7 @@ def _call_effect(line: int, words: list[str], upper: list[str], i: int) -> dict[
     else:
         effect["identifier"] = target
     using: list[dict[str, str]] = []
-    returning = phrase = None
+    returning = None
     if i < len(words) and upper[i] == "USING":
         i += 1
         mode = "REFERENCE"  # a BY phrase holds for the arguments after it
@@ -194,14 +212,41 @@ def _call_effect(line: int, words: list[str], upper: list[str], i: int) -> dict[
             using.append({"by": mode, "item": item})
     if i < len(words) and upper[i] in ("RETURNING", "GIVING"):
         returning, i = _operand(words, upper, i + 1)
-    ahead = upper[i : i + 3]
-    negated = ahead[:1] == ["NOT"]
-    ahead = ahead[negated:]
-    if ahead[:1] == ["ON"]:
-        ahead = ahead[1:]
-    if ahead and ahead[0] in ("EXCEPTION", "OVERFLOW"):
-        phrase = ("NOT " if negated else "") + "ON " + ahead[0]
-    return {**effect, "using": using, "returning": returning, "condition_phrase": phrase}
+    effect |= {"using": using, "returning": returning}
+    if phrases := _call_conditions(upper, i):
+        effect["conditions"] = phrases
+    return effect
+
+
+def _call_conditions(upper: list[str], i: int) -> list[str]:
+    """The exception / overflow phrases of the CALL whose operands end at token `i`. A phrase belongs to the innermost
+    statement still open in a phrase body that takes it, else to the CALL."""
+    found: list[str] = []
+    nested: list[str] = []
+    body = False
+    while i < len(upper) and upper[i] != ".":
+        word = upper[i]
+        j = i + (word == "NOT")
+        j += upper[j : j + 1] == ["ON"]
+        kind = upper[j] if j < len(upper) else ""
+        if kind in ("EXCEPTION", "OVERFLOW"):
+            if not any(kind in _PHRASE_TAKERS.get(verb, ()) for verb in nested):
+                found.append(("NOT ON " if word == "NOT" else "ON ") + kind)
+                body = True
+            i = j + 1
+            continue
+        if word.startswith("END-"):
+            verb = word[4:]
+            if verb in nested:
+                del nested[len(nested) - 1 - nested[::-1].index(verb) :]
+            elif verb == "CALL" or verb in _SCOPES:
+                break
+        elif body and (word in _PHRASE_TAKERS or word in _SCOPES):
+            nested.append(word)
+        elif (word in ("ELSE", "THEN") and not nested) or (not body and word in _VERBS):
+            break
+        i += 1
+    return found
 
 
 def _accept_effect(line: int, words: list[str], upper: list[str], i: int) -> dict[str, Any]:
@@ -421,6 +466,24 @@ def _sorts(rest: str, starts: list[int], at: int) -> list[tuple[int, int, dict[s
     return out
 
 
+def _intrinsic_clock(upper: list[str], body: int) -> bool:
+    """Whether the REPOSITORY paragraph before `body` lets CURRENT-DATE be written without FUNCTION."""
+    start = next((i for i in range(body) if upper[i] == "REPOSITORY"), body)
+    clause: list[str] | None = None
+    for word in upper[start:body]:
+        if word in ("DIVISION", "SECTION"):
+            break
+        if word == "FUNCTION":
+            clause = []
+        elif word == "INTRINSIC" and clause is not None:
+            if "ALL" in clause or "CURRENT-DATE" in clause:
+                return True
+            clause = None
+        elif clause is not None:
+            clause.append(word)
+    return False
+
+
 def _statements(rest: str, starts: list[int], enders: list[int], tail: int) -> list[tuple[int, int, dict[str, Any]]]:
     """Every COBOL statement effect of `rest` (EXEC blocks blanked) as (line, offset, effect). All but CALL are read
     after PROCEDURE DIVISION when the text has one (an identification paragraph is free text)."""
@@ -430,6 +493,7 @@ def _statements(rest: str, starts: list[int], enders: list[int], tail: int) -> l
     body = next((i for i in range(len(upper) - 1) if upper[i : i + 2] == ["PROCEDURE", "DIVISION"]), 0)
     out = _sorts(rest, starts, tokens[body].start() if tokens else 0)
     named: set[int] = set()  # the statements already listed for RETURN-CODE
+    bare_clock = _intrinsic_clock(upper, body)
     for i, word in enumerate(upper):
         if word != "CALL" and i < body:
             continue
@@ -441,7 +505,9 @@ def _statements(rest: str, starts: list[int], enders: list[int], tail: int) -> l
             found = [_accept_effect(line, words, upper, i + 1)]
         elif word == "CANCEL":
             found = _cancel_effects(line, words, upper, i + 1)
-        elif word == "FUNCTION" and upper[i + 1 : i + 2] == ["CURRENT-DATE"]:
+        elif (word == "FUNCTION" and upper[i + 1 : i + 2] == ["CURRENT-DATE"]) or (
+            word == "CURRENT-DATE" and bare_clock and upper[i - 1] != "FUNCTION"
+        ):
             found = [{"kind": "clock", "line": line, "function": "CURRENT-DATE"}]
         elif word in ("OPEN", "CLOSE"):
             found = _file_list(word, line, words, upper, i + 1)
@@ -466,9 +532,23 @@ def _statements(rest: str, starts: list[int], enders: list[int], tail: int) -> l
     return out
 
 
-def _scan(text: str, starts: list[int], cobol: bool = True) -> list[dict[str, Any]]:
-    """Every external effect in `text`, in text order; ``line`` is the 1-based line of `text`. `cobol` False (an
-    Assembler source) reads no COBOL statement: its CALL or OPEN is a macro, not the COBOL one."""
+def _add_candidates(effects: list[dict[str, Any]], code: str) -> None:
+    """Give each dynamic CALL / CANCEL of a plain data name the program names `code` puts in it (VALUE, MOVE literal,
+    MOVE chain). Others are possible: a table element, a group or STRING build and a parameter are not followed."""
+    dynamic = [e for e in effects if e["kind"] in ("call", "cancel") and _DATA_NAME.fullmatch(e.get("identifier", ""))]
+    if not dynamic:
+        return
+    values = _cobol_value_map(code)
+    moves = cobol_move_literals(code, values)
+    for e in dynamic:
+        name = e["identifier"].upper()
+        names = moves.get(name, set()) | ({values[name]} if name in values else set())
+        if names:
+            e["candidates"] = sorted(names)
+
+
+def _scan(text: str, starts: list[int]) -> list[dict[str, Any]]:
+    """Every external effect in the COBOL `text`, in text order; ``line`` is the 1-based line of `text`."""
     found: list[tuple[int, int, dict[str, Any]]] = []
     masked = list(text)
     enders: list[int] = []  # EXEC CICS commands that end the task
@@ -505,9 +585,10 @@ def _scan(text: str, starts: list[int], cobol: bool = True) -> list[dict[str, An
         operand = " ".join(rest[m.start(1) : m.end(1)].split()).rstrip(".")
         line = _line_of(starts, m.start())
         found.append((line, m.start(), {"kind": "sysout", "line": line, "operand": operand[:120]}))
-    if cobol:
-        found += _statements(rest, starts, enders, max((m.end() for m in _EXEC.finditer(text)), default=0))
-    return [effect for _, _, effect in sorted(found, key=lambda f: (f[0], f[1]))]
+    found += _statements(rest, starts, enders, max((m.end() for m in _EXEC.finditer(text)), default=0))
+    effects = [effect for _, _, effect in sorted(found, key=lambda f: (f[0], f[1]))]
+    _add_candidates(effects, rest)
+    return effects
 
 
 _ASM_OPEN_MODES = {"INPUT", "OUTPUT", "UPDATE", "INOUT", "OUTIN", "OUTINX", "RDBACK", "EXTEND"}
@@ -515,9 +596,52 @@ _ASM_CLOSE_OPTIONS = {"REREAD", "LEAVE", "REWIND", "FREE", "DISP", "TYPE=T"}
 _ASM_FILE_MACROS = ("OPEN", "CLOSE", "GET", "PUT")
 
 
+def _words(text: str) -> frozenset[str]:
+    return frozenset(text.split())
+
+
+# the system-service macros listed with their operands as written; the first group names a program
+_ASM_PROGRAM_MACROS = {"CALL", "LINK", "LINKX", "XCTL", "XCTLX", "LOAD", "DELETE", "ATTACH", "ATTACHX"}
+_ASM_SERVICE_MACROS = _ASM_PROGRAM_MACROS | {
+    "WTO",
+    "WTOR",
+    "WTL",
+    "STIMER",
+    "STIMERM",
+    "TIME",
+    "ABEND",
+    "ENQ",
+    "DEQ",
+    "READ",
+    "WRITE",
+}
+# the DCB attributes and exits listed with a file, in the order they are written out
+_ASM_DCB_KEYS = ("ddname", "dsorg", "recfm", "lrecl", "blksize", "macrf", "eodad", "synad", "exlst")
+# of a DCBE's operands, those that take precedence over the DCB's (IBM SC23-6852, DCBE macro)
+_ASM_DCBE_KEYS = ("blksize", "eodad", "synad")
+_ASM_RETURN_MACROS = {"RETURN", "DFHEIRET"}
+# the extended mnemonics of BCR: a branch to the register when the condition is met
+_ASM_CONDITIONAL_BRANCHES = _words("BER BNER BHR BNHR BLR BNLR BOR BNOR BPR BNPR BMR BNMR BZR BNZR")
+_ASM_RETURN_OPCODES = _ASM_RETURN_MACROS | _ASM_CONDITIONAL_BRANCHES | {"BR", "BCR", "BSM"}
+_ASM_LINKS = {"BAL", "BAS", "BRAS", "JAS", "BRASL", "JASL"}  # a call of a label in the same source
+# instructions that set the register their first operand names
+_ASM_SETS_REGISTER = _words(
+    "L LY LA LAY LAE LARL LRA LH LHY LHI LR LTR LCR LPR LNR LG LGR LGF LGFR LGH LGHI LGFI LLGF LLGFR LLH LLC LFI IILF "
+    "IC ICY ICM ICMY A AY AH AHI AFI AR AL ALR S SY SH SL SLR SR N NY NR O OY OR X XY XR MH MHI MS MSR MSFI "
+    "SLL SRL SLA SRA SLLG SRLG SLAG SRAG CVB CVBY IPM"
+)
+_ASM_SETS_PAIR = _words("M MR ML MLR D DR DL DLR SLDL SRDL SLDA SRDA")  # the even register and the next one
+_ASM_LOADS_RANGE = {"LM", "LMY", "LMG", "LMH"}
+_ASM_EFFECT_OPCODES = _ASM_SERVICE_MACROS | _ASM_RETURN_OPCODES | {*_ASM_FILE_MACROS, "EXEC"}
+_ASM_CONDITIONAL = {"AIF", "AGO", "SETA", "SETB", "SETC"}
+_ASM_VARIABLE = re.compile(r"&([A-Za-z0-9_@#$]+)\.?")  # a macro parameter, with the dot that ends it
+_ASM_MEMBER_SUFFIXES = ("", ".MAC", ".ASM", ".CPY", ".COPY")
+
+
 def _asm_statements(source: str) -> list[tuple[int, str, str, str]]:
     """The statements of an Assembler source as written: (line, label, opcode, operands). The operands end at the first
-    blank outside quotes (the rest is a remark); a non-blank column 72 continues them from column 16 of the next line."""
+    blank outside quotes (the rest is a remark); a non-blank column 72 continues them from column 16 of the next line.
+    An EXEC statement keeps all its words, from wherever a continuation line starts (the rule of ``det.hlasm``)."""
     out: list[tuple[int, str, str, str]] = []
     lines = source.splitlines()
     i = 0
@@ -527,15 +651,22 @@ def _asm_statements(source: str) -> list[tuple[int, str, str, str]]:
         if raw.startswith(("*", ".*")) or not raw.strip():
             continue
         text = raw[:71]
-        while len(raw) > 71 and raw[71] != " " and i < len(lines):
+        embedded = "EXEC" in text.upper().split()[:2]
+        while _continues(raw) and i < len(lines):
             raw = lines[i]
             i += 1
-            text = text.rstrip() + raw[15:71]  # the operand goes on where the last line's text stopped
+            if embedded:
+                text = text.rstrip() + " " + raw[0 if raw[:15].strip() else 15 : 71].strip()
+            else:
+                text = text.rstrip() + raw[15:71]  # the operand goes on where the last line's text stopped
         label = "" if text[:1] == " " else text.split()[0]
         parts = text[len(label) :].split(None, 1)
         if not parts:
             continue
         rest = parts[1] if len(parts) > 1 else ""
+        if parts[0].upper() == "EXEC":
+            out.append((first, label, "EXEC", rest.strip()))
+            continue
         quote, end = False, len(rest)
         for at, ch in enumerate(rest):
             if ch == "'":
@@ -565,70 +696,343 @@ def _split_top(operands: str) -> list[str]:
     return [*out, cur]
 
 
+def _asm_keywords(operands: str) -> dict[str, str]:
+    """The keyword operands of a statement, as written (names in lower case, values in upper case)."""
+    parts = (part.strip().partition("=") for part in _split_top(operands))
+    return {name.lower(): value.upper() for name, found, value in parts if found and value}
+
+
 def _asm_dcbs(statements: list[tuple[int, str, str, str]]) -> dict[str, dict[str, str]]:
-    """The DDNAME, EODAD and SYNAD of each DCB, by its label."""
-    dcbs: dict[str, dict[str, str]] = {}
+    """The attributes and exits of each DCB, by its label, with those of the DCBE it names. An attribute the source
+    leaves to the DD statement or the data set label is not listed; a named DCBE that is not in the source is kept."""
+    blocks: dict[str, dict[str, dict[str, str]]] = {"DCB": {}, "DCBE": {}}
     for _, label, opcode, operands in statements:
-        if opcode == "DCB" and label:
-            keys = {}
-            for part in _split_top(operands):
-                name, _, value = part.partition("=")
-                if name.upper() in ("DDNAME", "EODAD", "SYNAD") and value:
-                    keys[name.lower()] = value.upper()
-            dcbs[label.upper()] = keys
+        if opcode in blocks and label:
+            blocks[opcode][label.upper()] = _asm_keywords(operands)
+    dcbs: dict[str, dict[str, str]] = {}
+    for label, keys in blocks["DCB"].items():
+        found = {key: keys[key] for key in _ASM_DCB_KEYS if key in keys}
+        if "dcbe" in keys:
+            if keys["dcbe"] in blocks["DCBE"]:
+                found |= {k: v for k, v in blocks["DCBE"][keys["dcbe"]].items() if k in _ASM_DCBE_KEYS}
+            else:
+                found["dcbe"] = keys["dcbe"]
+        dcbs[label] = found
     return dcbs
 
 
-def _asm_file_effects(source: str) -> list[dict[str, Any]]:
-    """The OPEN, CLOSE, GET and PUT macros of an Assembler source, in source order. OPEN and CLOSE give one effect per
-    DCB (OPEN with its mode, INPUT when none is written). A macro the reader cannot split (execute form MF=, no
-    operand) is kept whole as `unparsed`."""
+def _asm_number(term: str, equates: dict[str, str], seen: frozenset = frozenset()) -> int | None:
+    """The value of a register or mask term: a self-defining term, a symbol the source equates to one, or R0-R15."""
+    term = term.strip().upper()
+    if term.isdigit():
+        return int(term)
+    if m := re.fullmatch(r"([BX])'([0-9A-F]+)'", term):
+        digits, base = m.group(2), 2 if m.group(1) == "B" else 16
+        return int(digits, base) if base == 16 or set(digits) <= {"0", "1"} else None
+    if term in equates:
+        return None if term in seen else _asm_number(equates[term], equates, seen | {term})
+    m = re.fullmatch(r"R(1[0-5]|[0-9])", term)
+    return int(m.group(1)) if m else None
+
+
+def _asm_return(line: int, opcode: str, operands: str, equates: dict[str, str]) -> dict[str, Any] | None:
+    """The program end this statement is: a RETURN or DFHEIRET macro, or a branch to the address in register 14."""
+    if opcode not in _ASM_RETURN_OPCODES:
+        return None
+    effect: dict[str, Any] = {"kind": "end", "line": line, "assembler": True, "verb": opcode,
+                              "text": f"{opcode} {operands}".strip()}  # fmt: skip
+    if opcode in _ASM_RETURN_MACROS:
+        return effect
+    numbers = [_asm_number(part, equates) for part in _split_top(operands)]
+    if numbers[-1] != 14:
+        return None
+    effect["register"] = 14
+    if opcode == "BCR":
+        if len(numbers) != 2 or numbers[0] == 0:  # mask 0 never branches
+            return None
+        if numbers[0] != 15:
+            effect["conditional"] = True
+    elif opcode == "BSM":
+        if len(numbers) != 2 or numbers[0] != 0:  # BSM 14,x saves the mode: a call, not a return
+            return None
+    elif len(numbers) != 1:
+        return None
+    elif opcode != "BR":
+        effect["conditional"] = True
+    return effect
+
+
+def _asm_sets_r15(opcode: str, operands: str, equates: dict[str, str]) -> bool:
+    """Whether the instruction sets register 15, where a program leaves its return code."""
+    if opcode not in _ASM_SETS_REGISTER | _ASM_SETS_PAIR | _ASM_LOADS_RANGE:
+        return False
+    parts = _split_top(operands)
+    first = _asm_number(parts[0], equates)
+    if opcode in _ASM_SETS_REGISTER:
+        if opcode in ("LR", "LTR", "LGR") and _asm_number(parts[-1], equates) == first:
+            return False  # a register loaded from itself only sets the condition code
+        return first == 15
+    if opcode in _ASM_SETS_PAIR:
+        return first == 14
+    last = _asm_number(parts[1], equates) if len(parts) > 2 else None
+    return first is not None and last is not None and (15 - first) % 16 <= (last - first) % 16  # LM wraps past 15
+
+
+def _asm_ends(statements: list[tuple[int, str, str, str, str]]) -> list[tuple[dict[str, Any], str]]:
+    """How an Assembler program ends and what it leaves in register 15, each with its member. A source that calls its
+    own labels through register 14 returns from them the same way, so such a branch is marked: it may be an internal
+    subroutine's return. The statements that set register 15 are listed only for a source that returns."""
+    equates = {
+        label.upper(): _split_top(ops)[0] for _, label, opcode, ops, _ in statements if opcode == "EQU" and label
+    }
+    links = any(op in _ASM_LINKS and _asm_number(_split_top(ops)[0], equates) == 14 for _, _, op, ops, _ in statements)
+    found: list[tuple[dict[str, Any], str]] = []
+    for line, _, opcode, operands, member in statements:
+        if effect := _asm_return(line, opcode, operands, equates):
+            if links and "register" in effect:
+                effect["internal"] = True
+            found.append((effect, member))
+    if not found:
+        return []
+    for line, _, opcode, operands, member in statements:
+        if _asm_sets_r15(opcode, operands, equates):
+            text = f"{opcode} {operands}"
+            found.append(({"kind": "return_code", "line": line, "assembler": True, "text": text}, member))
+    return found
+
+
+def _asm_split(source: str) -> tuple[list[tuple[int, str, str, str]], dict[str, tuple]]:
+    """A source without its macro definitions: the statements outside them, and each definition by name as (label
+    parameter, prototype operands, body statements)."""
     statements = _asm_statements(source)
-    dcbs = _asm_dcbs(statements)
-    out: list[dict[str, Any]] = []
-    for line, _, opcode, operands in statements:
-        if opcode not in _ASM_FILE_MACROS:
+    outside: list[tuple[int, str, str, str]] = []
+    macros: dict[str, tuple] = {}
+    i = 0
+    while i < len(statements):
+        opcode = statements[i][2]
+        if opcode != "MACRO":
+            outside.append(statements[i])
+            i += 1
             continue
-        kind = opcode.lower()
-        items = _split_top(operands)
-        base: dict[str, Any] = {"kind": kind, "line": line, "assembler": True}
-        if not items[0].strip() or "MF=" in operands.upper():
-            out.append({**base, "unparsed": f"{opcode} {operands}".strip()})
+        depth, end = 1, i + 1
+        while end < len(statements) and depth:
+            depth += {"MACRO": 1, "MEND": -1}.get(statements[end][2], 0)
+            end += 1
+        block = statements[i + 1 : end if depth else end - 1]
+        if block:
+            _, label, name, prototype = block[0]
+            macros[name] = (label, prototype, block[1:])
+        i = end
+    return outside, macros
+
+
+def _asm_arguments(label_param: str, prototype: str, label: str, operands: str) -> dict[str, str]:
+    """The value of each parameter of a macro for one invocation: positional, keyword (with its default) and label."""
+    values: dict[str, str] = {}
+    positional: list[str] = []
+    if label_param.startswith("&"):
+        values[label_param[1:].upper()] = label
+    for part in _split_top(prototype):
+        name, keyword, default = part.strip().partition("=")
+        if not name.startswith("&"):
             continue
-        if kind in ("get", "put"):
-            effect = {**base, "file": items[0].strip()}
-            if len(items) > 1 and items[1].strip():
-                effect["record"] = items[1].strip()
-            out.append(effect | dcbs.get(items[0].strip().upper(), {}))
+        if keyword:
+            values[name[1:].upper()] = default
+        else:
+            positional.append(name[1:].upper())
+            values[name[1:].upper()] = ""
+    at = 0
+    for part in _split_top(operands):
+        name, keyword, value = part.partition("=")
+        if keyword and name.upper() in values and name.upper() not in positional:
+            values[name.upper()] = value
             continue
-        if operands.startswith("("):
-            items = _split_top(operands[1 : operands.rindex(")")])
-        files: list[list[str | None]] = []
-        for item in items:
-            word = item.strip().strip("()").upper()
-            if not word or word.startswith(("MODE=", "TYPE=")):
+        if at < len(positional):
+            values[positional[at]] = part
+        at += 1
+    return values
+
+
+class _Assembler:
+    """One Assembler source with its COPY members and user macros put in place. ``statements`` holds
+    (line, label, opcode, operands, member) and ``effects`` what cannot be expanded. ``line`` is always the line of the source that brought the statement in."""
+
+    def __init__(self, macro_dirs: list | tuple) -> None:
+        self.files: list[dict[str, Path]] = [
+            {p.name.upper(): p for p in sorted(Path(d).iterdir()) if p.is_file()}
+            for d in macro_dirs
+            if Path(d).is_dir()
+        ]
+        self.macros: dict[str, tuple] = {}  # name -> (label parameter, prototype, body, member)
+        self.statements: list[tuple[int, str, str, str, str]] = []
+        self.effects: list[dict[str, Any]] = []
+
+    def _member(self, name: str) -> Path | None:
+        for listing in self.files:
+            for suffix in _ASM_MEMBER_SUFFIXES:
+                if name + suffix in listing:
+                    return listing[name + suffix]
+        return None
+
+    def _macro(self, name: str) -> tuple | None:
+        if name not in self.macros:
+            path = self._member(name)
+            found = _asm_split(read_source(path).text)[1] if path else {}
+            if path and name in found:
+                self.macros[name] = (*found[name], path.name)
+        return self.macros.get(name)
+
+    def define(self, macros: dict[str, tuple], member: str) -> None:
+        self.macros.update({name: (*m, member) for name, m in macros.items()})
+
+    def unparsed(self, kind: str, line: int, text: str, member: str) -> None:
+        effect = {"kind": kind, "line": line, "assembler": True, "unparsed": text.strip()}
+        self.effects.append(effect | ({"member": member} if member else {}))
+
+    def walk(self, statements: list, line: int = 0, member: str = "", inside: frozenset = frozenset()) -> None:
+        """Put `statements` in place. `line` is the invoking line (0 in the source itself), `inside` the members and
+        macros being expanded (one that brings itself in is kept as `unparsed`)."""
+        for own, label, opcode, operands in statements:
+            here = line or own
+            if opcode == "COPY":
+                name = operands.strip().upper()
+                path = self._member(name)
+                if path is None or f"COPY {name}" in inside:
+                    self.unparsed("copy", here, f"COPY {name}", member)
+                    continue
+                outside, macros = _asm_split(read_source(path).text)
+                self.define(macros, path.name)
+                self.walk(outside, here, path.name, inside | {f"COPY {name}"})
                 continue
-            if kind == "open" and word in _ASM_OPEN_MODES and files and files[-1][1] is None:
-                files[-1][1] = word
-            elif kind == "close" and word in _ASM_CLOSE_OPTIONS:
-                continue
+            macro = self._macro(opcode)
+            if macro is None:
+                self.statements.append((here, label, opcode, operands, member))
+            elif opcode in inside:
+                self.unparsed("macro", here, f"{opcode} {operands}", member)
             else:
-                files.append([item.strip(), None])
-        for name, mode in files:
-            effect = {**base, "file": name}
-            if kind == "open":
-                effect["mode"] = mode or "INPUT"
-            out.append(effect | dcbs.get(str(name).upper(), {}))
+                self._invoke(macro, here, label, opcode, operands, inside)
+
+    def _invoke(self, macro: tuple, line: int, label: str, opcode: str, operands: str, inside: frozenset) -> None:
+        label_param, prototype, body, member = macro
+        values = _asm_arguments(label_param, prototype, label, operands)
+
+        def put(part: str) -> str:
+            return _ASM_VARIABLE.sub(lambda m: values.get(m.group(1).upper(), m.group(0)), part)
+
+        expanded = [(at, put(lb), put(op).upper(), put(ops)) for at, lb, op, ops in body]
+        statements, effects = len(self.statements), len(self.effects)
+        self.walk(expanded, line, member, inside | {opcode})
+        # what a macro generates under conditional assembly, or from a variable operation code, is not known
+        unknown = any(op.startswith("&") for _, _, op, _ in expanded)
+        if not unknown and any(op in _ASM_CONDITIONAL for _, _, op, _ in expanded):
+            unknown = len(self.effects) > effects or any(
+                op in _ASM_EFFECT_OPCODES for _, _, op, _, _ in self.statements[statements:]
+            )
+        if unknown:
+            del self.statements[statements:], self.effects[effects:]
+            self.unparsed("macro", line, f"{opcode} {operands}", member)
+
+
+def _asm_named_program(opcode: str, operands: str) -> dict[str, str]:
+    """The program a program-management macro names: a literal name, or where its name or address is taken from."""
+    items = [part.strip() for part in _split_top(operands)]
+    keys = {name.upper(): value for name, found, value in (part.partition("=") for part in items) if found}
+    for key in ("EP",):  # the entry point written as a literal name
+        if key in keys:
+            return {"program": keys[key].strip("'").upper()}
+    for key in ("EPLOC", "DE"):
+        if key in keys:
+            return {"identifier": keys[key]}
+    if opcode != "CALL" or not items[0] or "=" in items[0]:
+        return {}
+    return {"identifier" if items[0].startswith("(") else "program": items[0]}
+
+
+def _asm_service_effect(line: int, opcode: str, operands: str) -> dict[str, Any]:
+    effect: dict[str, Any] = {"kind": opcode.lower(), "line": line, "assembler": True}
+    if "MF=" in operands.upper():
+        return effect | {"unparsed": f"{opcode} {operands}".strip()}
+    named = _asm_named_program(opcode, operands) if opcode in _ASM_PROGRAM_MACROS else {}
+    return effect | {"operands": operands} | named
+
+
+def _asm_file_macro(line: int, opcode: str, operands: str, dcbs: dict[str, dict[str, str]]) -> list[dict[str, Any]]:
+    """An OPEN, CLOSE, GET or PUT: OPEN and CLOSE give one effect per DCB (OPEN with its mode, INPUT when none is
+    written). A macro the reader cannot split (execute form MF=, no operand) is kept whole as `unparsed`."""
+    kind = opcode.lower()
+    items = _split_top(operands)
+    base: dict[str, Any] = {"kind": kind, "line": line, "assembler": True}
+    if not items[0].strip() or "MF=" in operands.upper():
+        return [{**base, "unparsed": f"{opcode} {operands}".strip()}]
+    if kind in ("get", "put"):
+        effect = {**base, "file": items[0].strip()}
+        if len(items) > 1 and items[1].strip():
+            effect["record"] = items[1].strip()
+        return [effect | dcbs.get(items[0].strip().upper(), {})]
+    if operands.startswith("("):
+        items = _split_top(operands[1 : operands.rindex(")")])
+    files: list[list[str | None]] = []
+    for item in items:
+        word = item.strip().strip("()").upper()
+        if not word or word.startswith(("MODE=", "TYPE=")):
+            continue
+        if kind == "open" and word in _ASM_OPEN_MODES and files and files[-1][1] is None:
+            files[-1][1] = word
+        elif kind == "close" and word in _ASM_CLOSE_OPTIONS:
+            continue
+        else:
+            files.append([item.strip(), None])
+    out: list[dict[str, Any]] = []
+    for name, mode in files:
+        effect = {**base, "file": name}
+        if kind == "open":
+            effect["mode"] = mode or "INPUT"
+        out.append(effect | dcbs.get(str(name).upper(), {}))
     return out
 
 
-def source_effects(source: str, cobol: bool = True) -> list[dict[str, Any]]:
+def _asm_exec_effect(line: int, operands: str) -> list[dict[str, Any]]:
+    """An EXEC CICS / SQL / DLI statement. Assembler writes no END-EXEC: the statement ends where its continuation does
+    (an END-EXEC written anyway is dropped)."""
+    kind, _, body = operands.partition(" ")
+    end = body.upper().find("END-EXEC")
+    body = body if end < 0 else body[:end]
+    read = {"CICS": _cics_effect, "SQL": _sql_effect, "DLI": _dli_effect}.get(kind.upper())
+    if read is None or (kind.upper() == "SQL" and _DECLARE_TABLE.match(body.strip())):
+        return []
+    return [read(line, body)]
+
+
+def _asm_effects(source: str, macro_dirs: list | tuple) -> list[dict[str, Any]]:
+    """Every external effect of an Assembler source in source order: its EXEC blocks, file macros and system-service
+    macros, with COPY members and user macros from `macro_dirs` (the assembler's SYSLIB) put in place. A macro defined
+    in the source counts only where it is invoked."""
+    outside, macros = _asm_split(source)
+    asm = _Assembler(macro_dirs)
+    asm.define(macros, "")
+    asm.walk(outside)
+    dcbs = _asm_dcbs([(line, label, opcode, operands) for line, label, opcode, operands, _ in asm.statements])
+    found = list(asm.effects)
+    for line, _, opcode, operands, member in asm.statements:
+        if opcode == "EXEC":
+            effects = _asm_exec_effect(line, operands)
+        elif opcode in _ASM_FILE_MACROS:
+            effects = _asm_file_macro(line, opcode, operands, dcbs)
+        elif opcode in _ASM_SERVICE_MACROS:
+            effects = [_asm_service_effect(line, opcode, operands)]
+        else:
+            continue
+        found += [effect | ({"member": member} if member else {}) for effect in effects]
+    found += [effect | ({"member": member} if member else {}) for effect, member in _asm_ends(asm.statements)]
+    return sorted(found, key=lambda e: e["line"])
+
+
+def source_effects(source: str, cobol: bool = True, macro_dirs: list | tuple = ()) -> list[dict[str, Any]]:
     """Every external effect in one fixed-format COBOL source text, in source order (no COPY is expanded). `cobol`
-    False for an Assembler source (no COBOL statement is read)."""
-    found = _scan(*_code_text(source), cobol=cobol)
+    False for an Assembler source (no COBOL statement is read; its COPY members and macros come from `macro_dirs`)."""
     if not cobol:
-        found = sorted(found + _asm_file_effects(source), key=lambda e: e["line"])
-    return found
+        return _asm_effects(source, macro_dirs)
+    return _scan(*_code_text(source))
 
 
 def expanded_effects(lines: list | tuple, program: str) -> list[dict[str, Any]]:
@@ -900,10 +1304,15 @@ def build_contract(
     screens: list | tuple = (),
     source_lines: list | tuple = (),
     program: str = "",
+    macro_dirs: list | tuple = (),
+    program_id: str = "",
+    outside: frozenset | tuple = (),
 ) -> dict:
     """The contract of one translated program: `java` is its service class text, `source` its COBOL text,
     `source_lines` the translator's expanded lines of it and `program` the path they give its own lines. Without
-    lines (an Assembler source) only `source` is read."""
+    lines (an Assembler source) `source` is read, with the COPY members and macros of `macro_dirs`. A source of
+    several programs gives one contract each: `program_id` names this one, and a quirk on a line of `outside` (the
+    other programs' lines of the source file) is not its quirk."""
     records = [
         {
             "type": r.type_name,
@@ -917,18 +1326,19 @@ def build_contract(
     return {
         "schema_version": SCHEMA_VERSION,
         "service": service,
+        "program": program_id,
         "source": source_name,
         "entry_points": COMP._public_entry_signatures(service, java),
         "records": records,
         "effects": expanded_effects(source_lines, program)
         if source_lines
-        else source_effects(source, Path(source_name).suffix.lower() not in ASSEMBLER_SUFFIXES),
+        else source_effects(source, Path(source_name).suffix.lower() not in ASSEMBLER_SUFFIXES, macro_dirs),
         "host_variables": list(host_variables),
         "dtos": list(dtos),
         "files": list(files),
         "entities": list(entities),
         "screens": list(screens),
-        "quirks": list(quirks),
+        "quirks": [q for q in quirks if q["line"] not in outside],
         "rulings": list(rulings),
     }
 
@@ -941,6 +1351,10 @@ def _effect_line(e: dict[str, Any]) -> str:
     where = f"line {e['line']}"
     if "copybook" in e:
         where += f" of `{e['copybook']}`"
+    if "member" in e:  # Assembler: the line is the invoking one, in the source
+        where += f" (from `{e['member']}`)"
+    if e.get("assembler"):
+        return f"- {where}: {_asm_text(e)}"
     if e["kind"] == "cics":
         if e.get("verb") is None:
             return f"- {where}: CICS (unparsed, keep as is): `{e['text']}`"
@@ -957,12 +1371,11 @@ def _effect_line(e: dict[str, Any]) -> str:
         source = f" FROM {e['from']}" if e["from"] else ""
         return f"- {where}: input `ACCEPT {e['target']}{source}`"
     if e["kind"] == "cancel":
-        target = f"`'{e['program']}'`" if "program" in e else f"the program named in `{e['identifier']}`"
+        named = f"the program named in `{e.get('identifier')}`{_candidate_text(e)}"
+        target = f"`'{e['program']}'`" if "program" in e else named
         return f"- {where}: CANCEL {target} (its next CALL starts it in its initial state)"
     if e["kind"] == "clock":
         return f"- {where}: reads the run's clock (`FUNCTION {e['function']}`)"
-    if e.get("assembler"):
-        return f"- {where}: {_asm_file_text(e)}"
     if e["kind"] in ("open", "close"):
         mode = f" {e['mode']}" if e.get("mode") else ""
         return f"- {where}: {e['kind'].upper()}{mode} `{e['file']}`"
@@ -985,14 +1398,27 @@ def _effect_line(e: dict[str, Any]) -> str:
     return f"- {where}: SYSOUT `DISPLAY {e['operand']}`"
 
 
-def _asm_file_text(e: dict[str, Any]) -> str:
+def _asm_text(e: dict[str, Any]) -> str:
     verb = e["kind"].upper()
+    if e["kind"] == "end":
+        out = f"Assembler program end `{e['text']}`"
+        out += " when the condition is met" if e.get("conditional") else ""
+        return out + (" (may be an internal subroutine's return)" if e.get("internal") else "")
+    if e["kind"] == "return_code":
+        return f"Assembler sets register 15, where the return code is left: `{e['text']}`"
     if "unparsed" in e:
         return f"Assembler {verb} (unparsed, keep as is): `{e['unparsed']}`"
+    if "operands" in e:
+        out = f"Assembler {verb}"
+        if "program" in e:
+            out += f" of program `{e['program']}`"
+        elif "identifier" in e:
+            out += f" of the program taken from `{e['identifier']}`"
+        return out + (f": `{e['operands']}`" if e["operands"] else "")
     out = f"Assembler {verb} `{e['file']}`"
     out += f" {e['mode']}" if e.get("mode") else ""
     out += f" record `{e['record']}`" if e.get("record") else ""
-    exits = [f"{k.upper()} `{e[k]}`" for k in ("ddname", "eodad", "synad") if k in e]
+    exits = [f"{k.upper()} `{e[k]}`" for k in (*_ASM_DCB_KEYS, "dcbe") if k in e]
     return out + (f" (DCB: {', '.join(exits)})" if exits else "")
 
 
@@ -1031,11 +1457,18 @@ def _sort_text(e: dict[str, Any]) -> str:
     return out
 
 
+def _candidate_text(e: dict[str, Any]) -> str:
+    if "candidates" not in e:
+        return ""
+    return f" (names the source gives it, others possible: {', '.join(f'`{n}`' for n in e['candidates'])})"
+
+
 def _call_text(e: dict[str, Any]) -> str:
-    target = f"`'{e['program']}'`" if "program" in e else f"dynamic, the program named in `{e['identifier']}`"
+    named = f"dynamic, the program named in `{e.get('identifier')}`{_candidate_text(e)}"
+    target = f"`'{e['program']}'`" if "program" in e else named
     using = ", ".join(f"BY {a['by']} `{a['item']}`" for a in e["using"]) or "nothing"
     returning = f", RETURNING `{e['returning']}`" if e["returning"] else ""
-    phrase = f", with {e['condition_phrase']}" if e["condition_phrase"] else ""
+    phrase = f", with {' and '.join(e['conditions'])}" if "conditions" in e else ""
     return f"CALL {target} USING {using}{returning}{phrase}"
 
 
@@ -1115,12 +1548,13 @@ def _screen_lines(s: dict[str, Any]) -> list[str]:
 
 def render_markdown(contract: dict) -> str:
     """A short summary a cleanup brief can include."""
+    program = f", program `{contract['program']}`" if contract["program"] else ""
     out = [
         f"# Must-not-change contract: {contract['service']}",
         "",
         (
-            f"Source: `{contract['source']}`. A cleanup keeps every item below exactly; the machine-readable form "
-            f"is `{contract['service']}.json`."
+            f"Source: `{contract['source']}`{program}. A cleanup keeps every item below exactly; the machine-readable "
+            f"form is `{contract['service']}.json`."
         ),
         "",
         "## Public entry points",

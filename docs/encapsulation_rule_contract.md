@@ -129,6 +129,15 @@ against the probe before editing.
 | yaml | None | agrees |
 | zig | 15430 → None | counting non-pub declarations (incl. locals) measured volume; hiding is the unmarked default (C5) |
 
+## The derived ratio and the function-brain cap (#3078, #11124)
+
+`encapsulation_ratio` is computed from `globals` and `core_var_decl`, not from this signal. Where the language
+has no `globals` rule it is NULL, not 1.0 (`docs/globals_rule_contract.md`).
+
+The `33.33` cap on `def_encapsulation` (`CAP_VALUES` in `analysis_lens.py`) stays. It is part of the trained
+function brain's feature contract: changing it without a retrain would score files with inputs the brain never
+saw. Revisit it at the next retrain (#11125, tier 3).
+
 ## Bless scope
 
 `tests/golden_master_*.json`: the `encapsulation` leaf and the gated readers —

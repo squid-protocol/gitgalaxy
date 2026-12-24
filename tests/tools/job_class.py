@@ -56,6 +56,7 @@ import argparse
 import json
 import re
 import sys
+import tempfile
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -577,11 +578,13 @@ def render(results: list[Result]) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("corpora", type=Path)
-    ap.add_argument("--estate", action="append", help="default: every training estate")
+    ap.add_argument("--estate", action="append", help="default: every training estate and the level estate")
     ap.add_argument("--json", type=Path, help="write the per-job records here")
     ap.add_argument("--write", action="store_true", help=f"rewrite {RECORD.relative_to(REPO)}")
     args = ap.parse_args(argv)
-    results = [measure_estate(args.corpora / e, e) for e in (args.estate or ESTATES) if (args.corpora / e).is_dir()]
+    with tempfile.TemporaryDirectory(prefix="job-class-") as tmp:
+        roots = {e: s1_wired.estate_dir(args.corpora, e, Path(tmp)) for e in args.estate or s1_wired.RECORDED}
+        results = [measure_estate(root, e) for e, root in roots.items() if root]
     print(render(results))
     if args.json:
         args.json.write_text(json.dumps([{"estate": r.estate, "jobs": [asdict(j) for j in r.jobs]} for r in results],

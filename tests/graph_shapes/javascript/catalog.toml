@@ -2512,3 +2512,85 @@ expect = ["app.js:<module> -> app.js:Builder", "app.js:<module> -> app.js:make",
 [case.files]
 "app.js" = "class Builder {\n  make() {\n    function add(x) {\n      return x;\n    }\n    return { add };\n  }\n}\nconst builder = new Builder();\nconst { add } = builder.make();\nexport function main() {\n  add(1);\n}\n"
 "util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-141"
+kind = "call"
+title = "a call on an imported object literal draws the member and its nested function"
+shape = "attr:recv.name"
+status = "supported"
+expect = ["app.js:main -> b.js:add", "app.js:main -> b.js:make"]
+[case.files]
+"app.js" = "import { builder } from './b';\nexport function main() {\n  const { add } = builder.make();\n  add(1);\n}\n"
+"b.js" = "export const builder = {\n  make() {\n    function add(x) {\n      return x;\n    }\n    return { add };\n  }\n};\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-142"
+kind = "call"
+title = "a call on a renamed default import of an object literal draws the member"
+shape = "attr:recv.name"
+status = "supported"
+expect = ["app.js:main -> b.js:make"]
+[case.files]
+"app.js" = "import kit from './b';\nexport function main() {\n  kit.make();\n}\n"
+"b.js" = "export default {\n  make() {\n    function add(x) {\n      return x;\n    }\n    return { add };\n  }\n};\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-143"
+kind = "call"
+title = "an imported object that lacks the member draws no edge to another object's"
+shape = "attr:recv.name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { builder } from './b';\nexport function main() {\n  const { add } = builder.make();\n  add(1);\n}\n"
+"b.js" = "export const builder = {};\nexport const other = {\n  make() {\n    function add(x) {\n      return x;\n    }\n    return { add };\n  }\n};\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-144"
+kind = "call"
+title = "a parameter of an imported object's name hides the import"
+shape = "attr:recv.name"
+status = "supported"
+expect = ["app.js:main -> app.js:start"]
+[case.files]
+"app.js" = "import { builder } from './b';\nfunction start() {}\nexport function main(builder) {\n  start();\n  builder.make();\n}\n"
+"b.js" = "export const builder = {\n  make() {\n    function add(x) {\n      return x;\n    }\n    return { add };\n  }\n};\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-145"
+kind = "call"
+title = "a destructure of new X().make() draws the method's nested function, not a same-named repo function"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> app.js:Builder", "app.js:main -> app.js:add", "app.js:main -> app.js:make"]
+[case.files]
+"app.js" = "class Builder {\n  make() {\n    function add(x) {\n      return x;\n    }\n    return { add };\n  }\n}\nexport function main() {\n  const { add } = new Builder().make();\n  add(1);\n}\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-146"
+kind = "call"
+title = "a destructure of (new X()).make() across an import draws the method's nested function"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> b.js:Builder", "app.js:main -> b.js:add", "app.js:main -> b.js:make"]
+[case.files]
+"app.js" = "import { Builder } from './b';\nexport function main() {\n  const { add } = (new Builder()).make();\n  add(1);\n}\n"
+"b.js" = "export class Builder {\n  make() {\n    function add(x) {\n      return x;\n    }\n    return { add };\n  }\n}\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-147"
+kind = "call"
+title = "a destructure of a chain the scan cannot follow draws no edge to a same-named repo function"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> app.js:get"]
+[case.files]
+"app.js" = "function get() {\n  return null;\n}\nexport function main() {\n  const { add } = get().make();\n  add(1);\n}\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"

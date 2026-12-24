@@ -2640,3 +2640,85 @@ expect = ["app.ts:<module> -> app.ts:Builder", "app.ts:<module> -> app.ts:make",
 [case.files]
 "app.ts" = "class Builder {\n  make() {\n    function add(x: number) {\n      return x;\n    }\n    return { add };\n  }\n}\nconst builder = new Builder();\nconst { add } = builder.make();\nexport function main() {\n  add(1);\n}\n"
 "util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-185"
+kind = "call"
+title = "a call on an imported object literal draws the member and its nested function"
+shape = "attr:recv.name"
+status = "supported"
+expect = ["app.ts:main -> b.ts:add", "app.ts:main -> b.ts:make"]
+[case.files]
+"app.ts" = "import { builder } from './b';\nexport function main() {\n  const { add } = builder.make();\n  add(1);\n}\n"
+"b.ts" = "export const builder = {\n  make() {\n    function add(x: number) {\n      return x;\n    }\n    return { add };\n  }\n};\n"
+"util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-186"
+kind = "call"
+title = "a call on a renamed default import of an object literal draws the member"
+shape = "attr:recv.name"
+status = "supported"
+expect = ["app.ts:main -> b.ts:make"]
+[case.files]
+"app.ts" = "import kit from './b';\nexport function main() {\n  kit.make();\n}\n"
+"b.ts" = "export default {\n  make() {\n    function add(x: number) {\n      return x;\n    }\n    return { add };\n  }\n};\n"
+"util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-187"
+kind = "call"
+title = "an imported object that lacks the member draws no edge to another object's"
+shape = "attr:recv.name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { builder } from './b';\nexport function main() {\n  const { add } = builder.make();\n  add(1);\n}\n"
+"b.ts" = "export const builder = {};\nexport const other = {\n  make() {\n    function add(x: number) {\n      return x;\n    }\n    return { add };\n  }\n};\n"
+"util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-188"
+kind = "call"
+title = "a parameter of an imported object's name hides the import"
+shape = "attr:recv.name"
+status = "supported"
+expect = ["app.ts:main -> app.ts:start"]
+[case.files]
+"app.ts" = "import { builder } from './b';\nfunction start() {}\nexport function main(builder: any) {\n  start();\n  builder.make();\n}\n"
+"b.ts" = "export const builder = {\n  make() {\n    function add(x: number) {\n      return x;\n    }\n    return { add };\n  }\n};\n"
+"util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-189"
+kind = "call"
+title = "a destructure of new X().make() draws the method's nested function, not a same-named repo function"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> app.ts:Builder", "app.ts:main -> app.ts:add", "app.ts:main -> app.ts:make"]
+[case.files]
+"app.ts" = "class Builder {\n  make() {\n    function add(x: number) {\n      return x;\n    }\n    return { add };\n  }\n}\nexport function main() {\n  const { add } = new Builder().make();\n  add(1);\n}\n"
+"util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-190"
+kind = "call"
+title = "a destructure of (new X()).make() across an import draws the method's nested function"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> b.ts:Builder", "app.ts:main -> b.ts:add", "app.ts:main -> b.ts:make"]
+[case.files]
+"app.ts" = "import { Builder } from './b';\nexport function main() {\n  const { add } = (new Builder()).make();\n  add(1);\n}\n"
+"b.ts" = "export class Builder {\n  make() {\n    function add(x: number) {\n      return x;\n    }\n    return { add };\n  }\n}\n"
+"util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-191"
+kind = "call"
+title = "a destructure of a chain the scan cannot follow draws no edge to a same-named repo function"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> app.ts:get"]
+[case.files]
+"app.ts" = "function get() {\n  return null;\n}\nexport function main() {\n  const { add } = get().make();\n  add(1);\n}\n"
+"util.ts" = "export function add(x: number) {\n  return x;\n}\n"

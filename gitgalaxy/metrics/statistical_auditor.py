@@ -302,6 +302,7 @@ class StatisticalAuditor:
             confidence = artifact.get("telemetry", {}).get("identity_confidence", artifact.get("intensity", 0.0))
             equations = self._scored_equations(artifact)
             signal_hits = sum(v for k, v in equations.items() if k in self.SIGNAL_KEYS and isinstance(v, (int, float)))
+            signal_hits += artifact.get("first_bindings", 0)  # #11125, as in the density gates below
             # a calls-only bucket (Python's module-level unit) is not a named symbol
             named_structure = len([u for u in artifact.get("functions", []) if not u.get("calls_only")]) + len(
                 artifact.get("classes", [])
@@ -425,6 +426,9 @@ class StatisticalAuditor:
                 try:
                     equations = self._scored_equations(artifact)
                     signal_hits = sum(equations.get(k, 0) for k in self.SIGNAL_KEYS)
+                    # #11125: a first binding is not a write, but a module of constants is still code:
+                    # without it a settings file reads as a data dump and leaves the scan
+                    signal_hits += artifact.get("first_bindings", 0)
                     # Denominator MUST be total physical lines to detect 'hollowness'
                     total_physical_loc = max(artifact.get("total_loc", artifact.get("coding_loc", 1)), 1)
                     artifact["_rho"] = signal_hits / total_physical_loc

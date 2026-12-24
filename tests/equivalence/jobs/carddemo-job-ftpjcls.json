@@ -1,0 +1,20 @@
+{
+  "kind": "job",
+  "job": "FTPJCLS",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "notes": "#10493: CardDemo FTPJCLS (app/jcl/FTPJCL.JCL), one PGM=FTP step sending AWS.M2.CARDEMO.FTP.TEST as /ftpfolder/welcome.txt. MADE UP (owner ruling 2026-12-23): the data and the record length (80), the same file the INTRDRJ1 case uses, because CardDemo ships no such data set. The generated job sends to a test FTP server on this machine, never to the address in the JCL, with a test logon. The file on the server is compared byte for byte with the one the documented defaults of IBM's client give. ASSUMED (register X89): the client's settings and messages, so the job is never proven on this alone.",
+  "steps": [
+    {
+      "case": "ftpjcls",
+      "ftp": {
+        "jcl": "@corpus/app/jcl/FTPJCL.JCL",
+        "reclen": 80,
+        "made_up": {
+          "dsn": "AWS.M2.CARDEMO.FTP.TEST",
+          "file": "intrdrj1-ftp-test-madeup.txt",
+          "why": "CardDemo ships no AWS.M2.CARDEMO.FTP.TEST and states no record length for it"
+        }
+      }
+    }
+  ]
+}

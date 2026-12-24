@@ -324,9 +324,7 @@ id = "IMP-PS-018"
 kind = "import"
 title = "using namespace names a .NET namespace, no file"
 shape = "import:using-namespace+name"
-status = "gap"
-issue = 10718
-observed = ["main.ps1 -> Text.psm1"]
+status = "supported"
 expect = []
 [case.files]
 "main.ps1" = """
@@ -1139,5 +1137,73 @@ function Run($g) {
     process {
         $g
     }
+}
+"""
+
+[[case]]
+id = "IMP-PS-023"
+kind = "import"
+title = "using assembly names a .NET assembly, no file"
+shape = "import:using-assembly+name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+using assembly System.Windows.Forms
+"""
+"Forms.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-024"
+kind = "import"
+title = "A dotted module name is one name, not a path"
+shape = "import:import-module+name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+Import-Module Az.Accounts
+"""
+"Accounts.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-025"
+kind = "import"
+title = "Import-Module of a dotted module name in the repository"
+shape = "import:import-module+name"
+status = "supported"
+expect = ["main.ps1 -> My.Tools.psm1"]
+[case.files]
+"main.ps1" = """
+Import-Module My.Tools
+"""
+"My.Tools.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-026"
+kind = "import"
+title = "using module of a dotted module name"
+shape = "import:using-module+name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+using module Vendor.Logging
+"""
+"Logging.psm1" = """
+function Get-Thing {
+    1
 }
 """

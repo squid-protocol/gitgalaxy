@@ -8,14 +8,14 @@
       {
         "btw": 0.0001,
         "path": "python/fastapi/fastapi/applications.py",
-        "score": 0.003,
-        "state_mutation": 32.0709
+        "score": 0.002,
+        "state_mutation": 19.414
       },
       {
         "btw": 0.0,
         "path": "python/fastapi/fastapi/routing.py",
         "score": 0.002,
-        "state_mutation": 99.6756
+        "state_mutation": 95.6604
       },
       {
         "btw": 0.0,
@@ -30,24 +30,18 @@
         "state_mutation": 99.9994
       },
       {
-        "btw": 0.0001,
-        "path": "python/fastapi/fastapi/__init__.py",
+        "btw": 0.0,
+        "path": "crystal/crystal_stdlib_http/common.cr",
         "score": 0.001,
-        "state_mutation": 16.7982
+        "state_mutation": 100.0
       }
     ],
     "fragile_dependency_chain": [
       {
         "close": 0.0444,
-        "err": 55.6865,
+        "err": 54.8638,
         "path": "python/fastapi/fastapi/applications.py",
-        "score": 2.475
-      },
-      {
-        "close": 0.0465,
-        "err": 50.5714,
-        "path": "python/fastapi/fastapi/__init__.py",
-        "score": 2.352
+        "score": 2.438
       },
       {
         "close": 0.0433,
@@ -66,6 +60,12 @@
         "err": 80.0,
         "path": "python/fastapi/fastapi/datastructures.py",
         "score": 1.966
+      },
+      {
+        "close": 0.0264,
+        "err": 70.5405,
+        "path": "python/fastapi/fastapi/exceptions.py",
+        "score": 1.86
       }
     ],
     "undocumented_critical_path": [

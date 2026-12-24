@@ -22,9 +22,13 @@ STEPS = {"POST": ["S1"], "BKP": ["S1"], "COMB": ["S1", "S2"], "ALONE": ["S1"]}
 PARTS = [{"kind": "spec", "run": "r", "forge": STEPS, "covered": [[j, s] for j, ss in STEPS.items() for s in ss]}]
 
 
-def _credit(case=CASE, parts=PARTS, s3=frozenset(STEPS), **rows):
+def _full(case=CASE, parts=PARTS, s3=frozenset(STEPS), held=None, **rows):
     report = {"steps": [{"case": s["case"], "ok": True, **rows.get(s["case"], {})} for s in case["steps"]]}
-    return s4.credit(case, report, parts, set(s3))
+    return s4.credit(case, report, parts, set(s3), held)
+
+
+def _credit(**kw):
+    return _full(**kw)[:2]
 
 
 def test_the_jobs_that_exchange_data_with_a_task_are_credited():
@@ -50,6 +54,65 @@ def test_an_assumed_step_takes_its_job_and_those_after_it():
     proven, missing = _credit(sort={"assumed": ["x"]})
     assert proven == ["BKP", "POST"] and "assumed" in missing["COMB"]
     assert _credit(copy={"assumed": ["x"]})[0] == ["POST"]
+
+
+BLOCKER = {"register": "Z9", "issue": "#1"}
+
+
+def _on_comb(monkeypatch, **kw):
+    """COMB's generated job ran equal, but its S1 rests on COMB's stated assumption."""
+    monkeypatch.setitem(s4.s2_job_proofs.ASSUMED_BLOCKERS, ("e", "COMB"), BLOCKER)
+    case = copy.deepcopy(CASE) | {"corpus": "e"}
+    case["steps"].append({"case": "after", "job": "LAST", "feeds": {"IN": {"step": "load", "dd": "OUT"}}})
+    cov = [*(c for c in PARTS[0]["covered"] if c[0] != "COMB"), ["LAST", "S1"]]
+    part = {**PARTS[0], "forge": {**STEPS, "LAST": ["S1"]}, "covered": cov, "assumed": [["COMB", "S1"], ["COMB", "S2"]]}
+    base = {"parts": [part], "s3": {"POST", "BKP", "LAST"}, "held": {"COMB": {"register": "Z9"}}}
+    return _full(case=case, **{"sort": {"assumed": ["x"]}, **base, **kw})
+
+
+def test_an_assumed_job_and_every_job_that_reads_its_output_are_assumed_never_proven(monkeypatch):
+    proven, missing, assumed = _on_comb(monkeypatch)
+    assert proven == ["BKP", "POST"]
+    assert assumed == {"COMB": ["Z9"], "LAST": ["Z9"]}  # LAST itself is proven at S3: it read what COMB left
+    assert set(missing) == {"ALONE"}
+
+
+def test_an_s3_assumed_job_stays_assumed_when_this_run_flags_no_step(monkeypatch):
+    proven, _, assumed = _on_comb(monkeypatch, sort={})
+    assert "COMB" not in proven and assumed["COMB"] == ["Z9"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"held": {}},  # not at S3 (assumed)
+        {"sort": {"assumed": ["x"], "model_only": True}},  # the Java side was not compared
+        {"load": {"ok": False}},
+        {
+            "parts": [{**PARTS[0], "assumed": [["COMB", "S1"]], "covered": [["POST", "S1"], ["BKP", "S1"]]}]
+        },  # S2 not equal
+    ],
+)
+def test_s4_assumed_needs_what_a_proven_job_needs(monkeypatch, change):
+    proven, _, assumed = _on_comb(monkeypatch, **change)
+    assert "COMB" not in assumed and "COMB" not in proven
+
+
+def test_an_assumption_with_no_register_entry_credits_nothing(monkeypatch):
+    _, _, assumed = _on_comb(monkeypatch, copy={"assumed": ["unstated"]})
+    assert assumed == {}
+
+
+def test_a_job_alone_is_not_at_s4_assumed():
+    _, missing, assumed = _full(s3=set(STEPS) - {"ALONE"}, held={"ALONE": {"register": "Z9"}})
+    assert assumed == {} and "ALONE" in missing
+
+
+def test_the_record_keeps_assumed_jobs_apart():
+    row = {"case": "c", "corpus": "e", "spec_case": CASE}
+    got = s4.record([(row, {"proven": ["POST"], "missing": {}, "assumed": {"COMB": ["Z9"]}})], {"e": ["POST"]})
+    assert got["estates"]["e"]["proven_jobs"] == ["POST"]
+    assert got["estates"]["e"]["assumed_jobs"] == {"COMB": {"registers": ["Z9"]}}
 
 
 def test_a_generated_step_that_did_not_run_equal_or_a_job_below_s3_is_not_credited():

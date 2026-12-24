@@ -32,7 +32,8 @@ Four semantics-preserving passes that make generated Java read and classify like
 11. ``plain_ordering`` (#11689): an ordering of an item against a literal, SPACES, LOW-VALUES, ZEROS or another PIC X
     item of its width is ``java.util.Arrays.compareUnsigned`` of the bytes; a collating sequence keeps the runtime.
 12. ``plain_lifted_compare`` (#11689): a comparison with a lifted ``PIC X`` ``String`` item, both sides of one width:
-    ``equals`` for (in)equality, ``compareUnsigned`` of the bytes for an ordering.
+    ``equals`` for (in)equality, ``compareUnsigned`` of the bytes for an ordering. (In)equality of two ``UPPER-CASE`` /
+    ``LOWER-CASE`` / ``TRIM`` results is ``equals`` too, where both have one width or both are trimmed.
 13. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
     more plain-literal 88s name the states of.
 """
@@ -746,12 +747,29 @@ def lifted_text_widths(java: str) -> dict[str, int]:
     }
 
 
+_CASE_CALLS = ("Funcs.upperCase(", "Funcs.lowerCase(")  # the argument's length (#11689)
+_TRIM_CALLS = ("Funcs.trim(", "Funcs.trimTrailing(")  # never ends in a space
+
+
+def _whole_call(expr: str, calls: tuple[str, ...]) -> str | None:
+    """The arguments of ``expr`` where the whole of it is one of ``calls``, else None."""
+    for call in calls:
+        if expr.startswith(call) and _past_closing_paren(expr, len(call)) == len(expr):
+            return expr[len(call) : -1]
+    return None
+
+
 def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
     """Rewrite a comparison with a lifted ``String`` item: ``Cobol.compareText(a, b, CS)`` (``b`` another item or a
     literal) and ``Cobol.compare(field, b, CS)`` (``field`` a ``PIC X`` item), each with ``== 0``, ``!= 0`` or an
     ordering. A lifted item always holds exactly its width (``Cobol.putText``) and a record charset has one byte per
     character, so with both sides at one width nothing is padded: (in)equality is ``equals`` and an ordering is
-    ``compareUnsigned`` of the bytes. Unequal or unknown widths and a collating sequence are kept."""
+    ``compareUnsigned`` of the bytes. Unequal or unknown widths and a collating sequence are kept.
+
+    (In)equality also takes a side that is a function's result: ``UPPER-CASE`` / ``LOWER-CASE`` keep their argument's
+    length (``Cobol.text`` of a ``PIC X`` item or a lifted item), and two ``TRIM`` results (a case change around them or
+    not) end in no space, so padding the shorter one never makes them equal. A trimmed result against a fixed width is
+    kept."""
     texts = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, java.splitlines()) if m}
 
     def item(name: str, other: str) -> str | None:
@@ -766,9 +784,27 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
         width = _operand_width(operand, texts)
         return width is not None and width == lifted.get(name)
 
+    def length(expr: str) -> int | str | None:
+        """The characters ``expr`` always has, ``"trimmed"`` for a text ending in no space, or None (unknown)."""
+        if (inner := _whole_call(expr, _CASE_CALLS)) is not None:
+            return length(inner)
+        if _whole_call(expr, _TRIM_CALLS) is not None:
+            return "trimmed"
+        if (inner := _whole_call(expr, ("Cobol.text(",))) is not None:
+            args = _split_top_level_args(inner)
+            return _operand_width(args[0], texts) if args and args[1:] == ["CS"] else None
+        return lifted.get(expr)
+
     def item_equality(args: list[str]) -> str | None:
-        other = item(args[0], args[1])
-        return None if other is None else f"{args[0]}.equals({other})"
+        a, b = args[0], args[1]
+        if (width := length(a)) is None:
+            return None
+        if literal := _PLAIN_LITERAL.fullmatch(b):
+            if isinstance(width, str):
+                return None if literal[1].endswith(" ") else f"{a}.equals({b})"
+            fitted = _fitted_literal(literal[1], width)
+            return None if fitted is None else f'{a}.equals("{fitted}")'
+        return f"{a}.equals({b})" if length(b) == width else None
 
     def item_ordering(args: list[str]) -> str | None:
         other = item(args[0], args[1])

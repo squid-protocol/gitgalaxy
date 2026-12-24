@@ -11,13 +11,27 @@ public final class Funcs {
     private Funcs() {
     }
 
+    /** FUNCTION UPPER-CASE of an alphanumeric argument: a to z only, whatever the code page, and the argument's length
+     *  (IBM Language Reference, UPPER-CASE). Not String.toUpperCase, which changes accented letters and makes a sharp s
+     *  two characters. */
     // [rule RT-FUNC-CASE]
     public static String upperCase(String s) {
-        return s.toUpperCase(Locale.ROOT);
+        return shiftLetters(s, 'a', 'z', 'A' - 'a');
     }
 
+    /** FUNCTION LOWER-CASE of an alphanumeric argument: A to Z only. */
     public static String lowerCase(String s) {
-        return s.toLowerCase(Locale.ROOT);
+        return shiftLetters(s, 'A', 'Z', 'a' - 'A');
+    }
+
+    private static String shiftLetters(String s, char first, char last, int by) {
+        char[] chars = s.toCharArray();
+        for (int i = 0; i < chars.length; i++) {
+            if (chars[i] >= first && chars[i] <= last) {
+                chars[i] += by;
+            }
+        }
+        return new String(chars);
     }
 
     // [rule RT-FUNC-REVERSE]

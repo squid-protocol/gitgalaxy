@@ -719,7 +719,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Native pointers and modern memory structures (Span/Memory).
-        "pointers": re.compile(r"\b(?:fixed|stackalloc|Unsafe\.AsPointer|IntPtr|UIntPtr|nint|nuint)\b|->"),
+        "pointers": re.compile(r"(?<!@)\b(?:fixed|stackalloc)\b|\b(?:Unsafe\.AsPointer|IntPtr|UIntPtr|nint|nuint)\b|->"),
         # 36. memory_alloc (Manual Memory Management)
         "memory_alloc": re.compile(
             r"\b(Marshal\.AllocHGlobal|GC\.AllocateArray|MemoryPool|ArrayPool<[^>]*>\.Shared\.Rent|ref\s+struct|scoped\s+ref)\b"

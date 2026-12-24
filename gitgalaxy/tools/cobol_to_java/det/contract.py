@@ -8,9 +8,10 @@ module derives the part of that contract the translator and the COBOL source alr
 - ``effects``: every external effect in the program as the translator expanded it (COPY and EXEC SQL INCLUDE members
   included), each with its line and, from a member, the member's file: EXEC CICS commands with their options, EXEC SQL
   statements with their host variables, EXEC DLI commands, CALL statements (literal or identifier target, each USING
-  argument with its BY mode, RETURNING, the condition phrase), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the item
+  argument with its BY mode, RETURNING, the condition phrases; a data-name target also lists the names its VALUE and
+  MOVE literals give it, which is never claimed complete), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the item
   and its FROM source: SYSIN, the date, day or time, ...), CANCEL (one per program named) and each FUNCTION CURRENT-DATE
-  (a read of the run's clock); the file verbs (OPEN and CLOSE one per file, READ, WRITE, REWRITE, DELETE, START),
+  (without FUNCTION where the REPOSITORY declares it intrinsic; a read of the run's clock); the file verbs (OPEN and CLOSE one per file, READ, WRITE, REWRITE, DELETE, START),
   SORT / MERGE and their RELEASE / RETURN (an in-memory table SORT is no effect), how the program ends (STOP RUN,
   GOBACK, EXIT PROGRAM; STOP literal as an operator message) and every statement that names RETURN-CODE. An Assembler
   source is read as written (its lowered lines do not number like the source), and no COBOL statement is read from it;
@@ -47,13 +48,15 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.core.cics_macro_level import ASSEMBLER_SUFFIXES
+from gitgalaxy.core.cics_resources import _DATA_NAME, cobol_move_literals
+from gitgalaxy.core.mainframe_boundary import _cobol_value_map
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
 from gitgalaxy.tools.cobol_to_java.det.hlasm import _continues
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
-SCHEMA_VERSION = 13
+SCHEMA_VERSION = 14
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -89,6 +92,10 @@ _FILE_OPTIONS = {"WITH", "NO", "REWIND", "LOCK", "REVERSED", "REEL", "UNIT", "FO
 _RELATION = {"=", ">", "<", ">=", "<=", "EQUAL", "GREATER", "LESS", "THAN", "OR", "TO", "NOT"}
 # the words a statement that names RETURN-CODE starts at (the rest of _STATEMENT_WORDS only goes inside one)
 _VERBS = _STATEMENT_WORDS - {"ELSE", "NOT", "AT", "INVALID", "NEXT"}
+# the statements that take an exception or overflow phrase, and which (IBM's DISPLAY and ACCEPT take none)
+_PHRASE_TAKERS = {"CALL": ("EXCEPTION", "OVERFLOW"), "INVOKE": ("EXCEPTION",), "XML": ("EXCEPTION",),
+                  "JSON": ("EXCEPTION",), "STRING": ("OVERFLOW",), "UNSTRING": ("OVERFLOW",)}  # fmt: skip
+_SCOPES = ("IF", "EVALUATE", "PERFORM", "SEARCH")  # statements whose END- closes every statement inside them
 
 
 def _joined(bodies: list[str]) -> tuple[str, list[int]]:
@@ -192,7 +199,7 @@ def _call_effect(line: int, words: list[str], upper: list[str], i: int) -> dict[
     else:
         effect["identifier"] = target
     using: list[dict[str, str]] = []
-    returning = phrase = None
+    returning = None
     if i < len(words) and upper[i] == "USING":
         i += 1
         mode = "REFERENCE"  # a BY phrase holds for the arguments after it
@@ -205,14 +212,41 @@ def _call_effect(line: int, words: list[str], upper: list[str], i: int) -> dict[
             using.append({"by": mode, "item": item})
     if i < len(words) and upper[i] in ("RETURNING", "GIVING"):
         returning, i = _operand(words, upper, i + 1)
-    ahead = upper[i : i + 3]
-    negated = ahead[:1] == ["NOT"]
-    ahead = ahead[negated:]
-    if ahead[:1] == ["ON"]:
-        ahead = ahead[1:]
-    if ahead and ahead[0] in ("EXCEPTION", "OVERFLOW"):
-        phrase = ("NOT " if negated else "") + "ON " + ahead[0]
-    return {**effect, "using": using, "returning": returning, "condition_phrase": phrase}
+    effect |= {"using": using, "returning": returning}
+    if phrases := _call_conditions(upper, i):
+        effect["conditions"] = phrases
+    return effect
+
+
+def _call_conditions(upper: list[str], i: int) -> list[str]:
+    """The exception / overflow phrases of the CALL whose operands end at token `i`. A phrase belongs to the innermost
+    statement still open in a phrase body that takes it, else to the CALL."""
+    found: list[str] = []
+    nested: list[str] = []
+    body = False
+    while i < len(upper) and upper[i] != ".":
+        word = upper[i]
+        j = i + (word == "NOT")
+        j += upper[j : j + 1] == ["ON"]
+        kind = upper[j] if j < len(upper) else ""
+        if kind in ("EXCEPTION", "OVERFLOW"):
+            if not any(kind in _PHRASE_TAKERS.get(verb, ()) for verb in nested):
+                found.append(("NOT ON " if word == "NOT" else "ON ") + kind)
+                body = True
+            i = j + 1
+            continue
+        if word.startswith("END-"):
+            verb = word[4:]
+            if verb in nested:
+                del nested[len(nested) - 1 - nested[::-1].index(verb) :]
+            elif verb == "CALL" or verb in _SCOPES:
+                break
+        elif body and (word in _PHRASE_TAKERS or word in _SCOPES):
+            nested.append(word)
+        elif (word in ("ELSE", "THEN") and not nested) or (not body and word in _VERBS):
+            break
+        i += 1
+    return found
 
 
 def _accept_effect(line: int, words: list[str], upper: list[str], i: int) -> dict[str, Any]:
@@ -432,6 +466,24 @@ def _sorts(rest: str, starts: list[int], at: int) -> list[tuple[int, int, dict[s
     return out
 
 
+def _intrinsic_clock(upper: list[str], body: int) -> bool:
+    """Whether the REPOSITORY paragraph before `body` lets CURRENT-DATE be written without FUNCTION."""
+    start = next((i for i in range(body) if upper[i] == "REPOSITORY"), body)
+    clause: list[str] | None = None
+    for word in upper[start:body]:
+        if word in ("DIVISION", "SECTION"):
+            break
+        if word == "FUNCTION":
+            clause = []
+        elif word == "INTRINSIC" and clause is not None:
+            if "ALL" in clause or "CURRENT-DATE" in clause:
+                return True
+            clause = None
+        elif clause is not None:
+            clause.append(word)
+    return False
+
+
 def _statements(rest: str, starts: list[int], enders: list[int], tail: int) -> list[tuple[int, int, dict[str, Any]]]:
     """Every COBOL statement effect of `rest` (EXEC blocks blanked) as (line, offset, effect). All but CALL are read
     after PROCEDURE DIVISION when the text has one (an identification paragraph is free text)."""
@@ -441,6 +493,7 @@ def _statements(rest: str, starts: list[int], enders: list[int], tail: int) -> l
     body = next((i for i in range(len(upper) - 1) if upper[i : i + 2] == ["PROCEDURE", "DIVISION"]), 0)
     out = _sorts(rest, starts, tokens[body].start() if tokens else 0)
     named: set[int] = set()  # the statements already listed for RETURN-CODE
+    bare_clock = _intrinsic_clock(upper, body)
     for i, word in enumerate(upper):
         if word != "CALL" and i < body:
             continue
@@ -452,7 +505,9 @@ def _statements(rest: str, starts: list[int], enders: list[int], tail: int) -> l
             found = [_accept_effect(line, words, upper, i + 1)]
         elif word == "CANCEL":
             found = _cancel_effects(line, words, upper, i + 1)
-        elif word == "FUNCTION" and upper[i + 1 : i + 2] == ["CURRENT-DATE"]:
+        elif (word == "FUNCTION" and upper[i + 1 : i + 2] == ["CURRENT-DATE"]) or (
+            word == "CURRENT-DATE" and bare_clock and upper[i - 1] != "FUNCTION"
+        ):
             found = [{"kind": "clock", "line": line, "function": "CURRENT-DATE"}]
         elif word in ("OPEN", "CLOSE"):
             found = _file_list(word, line, words, upper, i + 1)
@@ -475,6 +530,21 @@ def _statements(rest: str, starts: list[int], enders: list[int], tail: int) -> l
     if implicit := _implicit_end(upper, body, tokens, starts, enders, tail):
         out.append(implicit)
     return out
+
+
+def _add_candidates(effects: list[dict[str, Any]], code: str) -> None:
+    """Give each dynamic CALL / CANCEL of a plain data name the program names `code` puts in it (VALUE, MOVE literal,
+    MOVE chain). Others are possible: a table element, a group or STRING build and a parameter are not followed."""
+    dynamic = [e for e in effects if e["kind"] in ("call", "cancel") and _DATA_NAME.fullmatch(e.get("identifier", ""))]
+    if not dynamic:
+        return
+    values = _cobol_value_map(code)
+    moves = cobol_move_literals(code, values)
+    for e in dynamic:
+        name = e["identifier"].upper()
+        names = moves.get(name, set()) | ({values[name]} if name in values else set())
+        if names:
+            e["candidates"] = sorted(names)
 
 
 def _scan(text: str, starts: list[int]) -> list[dict[str, Any]]:
@@ -516,7 +586,9 @@ def _scan(text: str, starts: list[int]) -> list[dict[str, Any]]:
         line = _line_of(starts, m.start())
         found.append((line, m.start(), {"kind": "sysout", "line": line, "operand": operand[:120]}))
     found += _statements(rest, starts, enders, max((m.end() for m in _EXEC.finditer(text)), default=0))
-    return [effect for _, _, effect in sorted(found, key=lambda f: (f[0], f[1]))]
+    effects = [effect for _, _, effect in sorted(found, key=lambda f: (f[0], f[1]))]
+    _add_candidates(effects, rest)
+    return effects
 
 
 _ASM_OPEN_MODES = {"INPUT", "OUTPUT", "UPDATE", "INOUT", "OUTIN", "OUTINX", "RDBACK", "EXTEND"}
@@ -1294,7 +1366,8 @@ def _effect_line(e: dict[str, Any]) -> str:
         source = f" FROM {e['from']}" if e["from"] else ""
         return f"- {where}: input `ACCEPT {e['target']}{source}`"
     if e["kind"] == "cancel":
-        target = f"`'{e['program']}'`" if "program" in e else f"the program named in `{e['identifier']}`"
+        named = f"the program named in `{e.get('identifier')}`{_candidate_text(e)}"
+        target = f"`'{e['program']}'`" if "program" in e else named
         return f"- {where}: CANCEL {target} (its next CALL starts it in its initial state)"
     if e["kind"] == "clock":
         return f"- {where}: reads the run's clock (`FUNCTION {e['function']}`)"
@@ -1379,11 +1452,18 @@ def _sort_text(e: dict[str, Any]) -> str:
     return out
 
 
+def _candidate_text(e: dict[str, Any]) -> str:
+    if "candidates" not in e:
+        return ""
+    return f" (names the source gives it, others possible: {', '.join(f'`{n}`' for n in e['candidates'])})"
+
+
 def _call_text(e: dict[str, Any]) -> str:
-    target = f"`'{e['program']}'`" if "program" in e else f"dynamic, the program named in `{e['identifier']}`"
+    named = f"dynamic, the program named in `{e.get('identifier')}`{_candidate_text(e)}"
+    target = f"`'{e['program']}'`" if "program" in e else named
     using = ", ".join(f"BY {a['by']} `{a['item']}`" for a in e["using"]) or "nothing"
     returning = f", RETURNING `{e['returning']}`" if e["returning"] else ""
-    phrase = f", with {e['condition_phrase']}" if e["condition_phrase"] else ""
+    phrase = f", with {' and '.join(e['conditions'])}" if "conditions" in e else ""
     return f"CALL {target} USING {using}{returning}{phrase}"
 
 

@@ -24,10 +24,11 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | SYS: standalone SYSOUT and abends | `standalone/CobolAbend.java`, `standalone/Sysout.java` | 2 | yes |
 | MVS: z/OS control blocks a batch program reads | `DetMvs.java` | 2 | yes |
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
-| DSNT: DSNTIAUL unload and DSNTEP2 SQL steps (job harness) | `job/Dsntiaul.java`, `job/Dsntep2.java` | 4 | yes |
+| DSNT: DSNTIAUL unload, DSNTEP2 and DSNTIAD SQL steps (job harness) | `job/Dsntiaul.java`, `job/Dsntep2.java`, `job/Dsntiad.java` | 6 | yes |
 | PDF: TXT2PDF step (job harness) | `job/Txt2pdf.java` | 2 | yes |
+| FTP: Batch FTP step (job harness) | `job/FtpSend.java` | 2 | yes |
 
-231 rules: 106 MATCHED, 29 DIFFERS, 14 REFUSED, 82 ASSUMED; 0 measured on z/OS (#4702).
+235 rules: 107 MATCHED, 29 DIFFERS, 14 REFUSED, 85 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -401,7 +402,7 @@ The IDCAMS step (REPRO, DELETE, DEFINE CLUSTER/AIX/PATH, BLDINDEX, SET MAXCC, IF
 | RT-IDC-BLDINDEX | BLDINDEX builds an alternate index from its base: records ordered by alternate key, ties in primary-key order (checked against GnuCOBOL BDB alternate keys) | `idcams` BLDINDEX | - | F6 (PARTIAL (IDCAMS step model: REPRO, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF; path order cross-checked on GnuCOBOL BDB alternate keys for a KSDS base; Java runtime `cobolrt/job/Idcams.java` agrees with the model on authored decks; job harness not yet)) | MATCHED | uncalibrated |
 | RT-IDC-REPRO | REPRO between sequential, ESDS, KSDS and a path: the record copy, the order of a KSDS, and a duplicate key refused | `idcams` REPRO | - | F6 (PARTIAL (IDCAMS step model: REPRO, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF; path order cross-checked on GnuCOBOL BDB alternate keys for a KSDS base; Java runtime `cobolrt/job/Idcams.java` agrees with the model on authored decks; job harness not yet)) | MATCHED | uncalibrated |
 
-## DSNT: DSNTIAUL unload and DSNTEP2 SQL steps (job harness)
+## DSNT: DSNTIAUL unload, DSNTEP2 and DSNTIAD SQL steps (job harness)
 
 IBM's DSNTIAUL with PARMS('SQL') (each SELECT of SYSIN unloaded to SYSREC00, SYSREC01, ...) as a second implementation of det/dsntiaul.py, checked against the model by tests/cobol_mainframe/test_dsntiaul_java_10497.py. Not wired into the job harness or the batch forge yet (#10497).
 
@@ -411,6 +412,8 @@ IBM's DSNTIAUL with PARMS('SQL') (each SELECT of SYSIN unloaded to SYSREC00, SYS
 | RT-DSNT-RECORD | Each SELECT unloaded to its SYSRECnn: fixed CHAR(n) NOT NULL columns as their cp037 bytes back to back (the record bytes are assumed) | `db2-app` DSNTIAUL sample program | - | F7 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-DSNT-TEP2-SYSIN | DSNTEP2 SYSIN read as SELECT and SET CURRENT SQLID statements ending in a semicolon, columns 1-72; any other statement, a comment or a * record is refused by name | `db2-app` DSNTEP2 and DSNTEP4 sample programs | - | Q11 (ASSUMED) | MATCHED | uncalibrated |
 | RT-DSNT-TEP2-RUN | DSNTEP2 step: PARMS none or ALIGN, SYSPRINT SYSOUT or DUMMY; SET CURRENT SQLID sets the schema for the run, each SELECT run and its rows printed, RC 0 or 8, stop after MAXERRORS 10 (the report and the RC after a failed statement are assumed) | `db2-app` DSNTEP2 and DSNTEP4 sample programs | - | Q11 (ASSUMED) | ASSUMED | uncalibrated |
+| RT-DSNT-TIAD-SYSIN | DSNTIAD SYSIN read as statements ending in a semicolon, columns 1-72; a statement the generator did not accept is refused by name | `db2-app` DSNTIAD sample program | - | Q12 (ASSUMED) | MATCHED | uncalibrated |
+| RT-DSNT-TIAD-RUN | DSNTIAD step: CREATE TABLE / INDEX, INSERT and table GRANTs run on the application's database, RC 0, 4 for a warning, 8 for an error; Db2 for z/OS storage statements and clauses left out and logged (these, and the step going on after a failed statement, are assumed) | `db2-app` DSNTIAD sample program | - | Q12 (ASSUMED) | ASSUMED | uncalibrated |
 
 ## PDF: TXT2PDF step (job harness)
 
@@ -420,3 +423,12 @@ The TXT2PDF exec's IN / OUT / BROWSE command as our own PDF writer, from the exe
 |---|---|---|---|---|---|---|
 | RT-PDF-COMMAND | The TXT2PDF command read as keyword and argument pairs: IN and OUT required, BROWSE checked and without effect in a batch job; every other keyword is refused by name | none: TXT2PDF is not an IBM program, so no IBM manual applies. The reference is its own user manual (USAGE), which also gives the defaults; the program was not run for comparison. | - | X88 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-PDF-WRITE | One line of Courier 9 per text record, 80 lines to a letter page, as an uncompressed PDF 1.4 file; an empty input, text past column 100 and a character outside WinAnsiEncoding are refused by name | none: TXT2PDF is not an IBM program, so no IBM manual applies. The reference is its own user manual (USAGE), which also gives the defaults; the file format is ISO 32000-1. ASSUMED, the manual being silent: the refusal of long lines and of control characters, the font encoding, the first baseline and the undrawn trailing blanks. The bytes are not the program's own. | - | X88 (ASSUMED) | ASSUMED | uncalibrated |
+
+## FTP: Batch FTP step (job harness)
+
+A PGM=FTP session that only sends, run on a real FTP server with the z/OS client's documented defaults, checked by tests/cobol_mainframe/test_batch_ftp_step_10493.py. The batch forge runs it (JclSteps.ftp, register X89).
+
+| id | rule | IBM | options | register (its status) | status | calibration |
+|---|---|---|---|---|---|---|
+| RT-FTP-SESSION | ASCII, PWD, DIR, CD, PUT and QUIT run in order on the server; an error of the session is kept for the log and the session goes on; every other subcommand is refused by name before anything is sent | none: z/OS 3.1 Communications Server IP User's Guide and Commands (SC27-3662-60), FTP return codes: by default the client ignores any error of the session and ends with return code zero. ASSUMED: the subcommands are coded under SYSIN, where IBM documents the INPUT DD; data connections are opened by this client, not by the server. | - | X89 (ASSUMED) | ASSUMED | uncalibrated |
+| RT-FTP-ASCII | A fixed-length data set sent in ASCII type: trailing blanks not sent, each record ended by CR LF; a character that is not printable ASCII is refused by name | none: z/OS 3.1 Communications Server IP Configuration Reference, TRAILINGBLANKS: FALSE, not sent, is the default. ASSUMED: the translation of printable characters, IBM's own table not being modelled. | - | X89 (ASSUMED) | ASSUMED | uncalibrated |

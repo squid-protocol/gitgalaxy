@@ -201,8 +201,9 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X84 | CICS | EXEC CICS SOAPFAULT CREATE {CLIENT|SERVER|SENDER|RECEIVER} FAULTSTRING(area) [FAULTSTRLEN(n)] [DETAIL(area) DETAILLENGTH(n)] lowers onto CicsTask.soapfaultCreate and records a SOAPFAULT-CREATE event (NORMAL 0/0, or LENGERR 22/1 on a negative length). GnuCOBOL has no CICS web-service pipeline, so this model is ASSUMED (oracle-unbacked, queued for z/OS calibration on #6492). FAULTCODE / FAULTCODESTR / NATLANG / ROLE / FAULTACTOR / FROMCCSID and SOAPFAULT ADD / DELETE stay refused by name | ASSUMED | DBB MortgageApplication epscsmrd (SEND-SOAP-FAULT, line 276) and fixture tests/cobol_mainframe/test_det_cics_soapfault.py |
 | X85 | CICS | example-health-apis does not ship LGCMAREA; the translation survey takes cics-genapp's member for HCP1BU01 only, so the program is measured on the ladder | ASSUMED | — |
 | X86 | COBOL | An elementary 01 / 77 PIC N USAGE NATIONAL item (one UTF-16BE character) may be the receiver of MOVE SPACE or MOVE XML-NTEXT and the argument of FUNCTION DISPLAY-OF with no code page; every other use refuses by name. GnuCOBOL does not back national data or XML PARSE, so no L2+ claim | ASSUMED | yes, DBB EPSCSMRI (tests/cobol_mainframe/test_national_text_burned_reach_11114.py); fixture tests/cobol_mainframe/test_det_epscsmrd_holes_5106.py |
-| X87 | JCL | a DFSRRC00 PARM=(ULU,DFSURGU0,dbd) step and a PGM=FTP step with no receive command end RC 0 and log what was not done | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_assumed_steps_11320.py) |
+| X87 | JCL | a DFSRRC00 PARM=(ULU,DFSURGU0,dbd) step ends RC 0 and logs what was not done | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_assumed_steps_11320.py) |
 | X88 | JCL | a TSO step whose whole SYSTSIN is `%TXT2PDF BROWSE Y IN DD:ddname OUT 'dsn'` writes the PDF with cobolrt/job/Txt2pdf.java, from the exec's user manual; the exec's bytes, messages and return code are not known | ASSUMED | yes, CardDemo TXT2PDF1 (tests/equivalence/jobs/carddemo-job-txt2pdf1.json); fixture tests/cobol_mainframe/test_batch_txt2pdf_step_11320.py |
+| X89 | JCL | a PGM=FTP step with no PARM whose SYSIN is a logon and then ASCII, PWD, DIR, CD, PUT 'dsn' name and QUIT sends the data sets to the FTP server with cobolrt/job/FtpSend.java; any other session is refused by name | ASSUMED | yes, CardDemo FTPJCLS (tests/equivalence/jobs/carddemo-job-ftpjcls.json); fixture tests/cobol_mainframe/test_batch_ftp_step_10493.py |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container) |
@@ -224,7 +225,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | Q9 | Db2 | More host variables than columns: SQLWARN3, the rest untouched | MATCHED (declared difference: SQLWARN3) | yes (GenApp LGUPDB01) |
 | Q10 | Db2 | A statement the driver fails with no Db2 SQLCODE (a blank timestamp host variable) | REFUSED (the task; an enumerated fault task not judged) | yes (GenApp LGTESTP4: its add's enumerated fault task `add--sql-lgapdb01-316` (SELECT LASTCHANGED faulted), not run) |
 | Q11 | Db2 | GnuCOBOL has no DSNTEP2, so det/dsntep2.py models RUN PROGRAM(DSNTEP2) as a stubbed step: SELECT and SET CURRENT SQLID statements of SYSIN run on Db2, each row is printed, RC 0 or 8; everything else is refused by name (#11321, #11322) | ASSUMED | — |
-| Q12 | Db2 | GnuCOBOL has no DSNTIAD and the generated job has no Db2 storage objects, so det/dsntiad.py decides which RUN PROGRAM(DSNTIAD) decks the batch forge may stub: no PARMS, one in-stream SYSIN of non-SELECT statements; the step ends RC 0 and logs that no SQL ran (#11321) | ASSUMED | no (fixture tests/cobol_mainframe/test_batch_dsntiad_11321.py) |
+| Q12 | Db2 | det/dsntiad.py decides: a job whose every DSNTIAD deck holds CREATE TABLE / INDEX, INSERT and table GRANTs runs them on the application's database, STOGROUP, DATABASE, TABLESPACE, CCSID EBCDIC, IN database.tablespace and COPY left out and logged (#11322); any other modelled deck is a stub that ends RC 0 and logs that no SQL ran (#11321) | ASSUMED | yes, GenApp GENADB2 and Example Health HCZMDB2, two members (tests/equivalence/jobs/genapp-job-genadb2.json, hcaz-job-hczmdb2.json, hcaz-job-hczmdb2-db1s.json); fixtures tests/cobol_mainframe/test_batch_dsntiad_run_11322.py, test_batch_dsntiad_11321.py |
 | I1 | IMS | CBLTDLI GU GHU GN GHN GNP GHNP ISRT REPL DLET on a stated hierarchy (DBD / PSB sources, a seed), status codes from IBM's table, RETURN-CODE 0 after each call | ASSUMED | yes (CardDemo PAUDBUNL, carddemo-paudbunl, #4893) |
 | I2 | IMS | twins and qualifications compare the field's stored bytes; a C / X key's order is the data page's (ASCII on both sides), not EBCDIC's; a P qualification only where packed and logical comparison agree | DIFFERS | no (CardDemo's keys are packed and binary bytes, the same in both pages) |
 | I3 | IMS | position and parentage kept per PCB as IBM describes them; after a call whose position IBM leaves to IMS's search, the next call that needs it is refused | ASSUMED | yes (PAUDBUNL: GN after GNP's GE) |
@@ -6864,18 +6865,14 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **What we assume.** (1) XML-NTEXT is always zero-length: `XmlParse` stops with a `Hole` on a character reference outside ASCII, the only thing that raises a national event for an alphanumeric document (X83), so `FUNCTION LENGTH (XML-NTEXT)` is 0 and a MOVE of it gives national spaces. (2) A character the record charset lacks is refused at run time (`UnsupportedOperationException`) instead of IBM's substitution character. (3) The record charset stands for the program's `CODEPAGE`.
 - **Status:** ASSUMED, **oracle-unbacked**. No L2+ claim rests on this entry.
 
-### X87. An IMS DFSURGU0 unload and a batch FTP step that only sends are not run: RC 0, nothing moved — ASSUMED
-- **What.** In a generated JCL job, `PGM=DFSRRC00,PARM=(ULU,DFSURGU0,<dbd>)` (the HD reorganization unload) and `PGM=FTP`
-  whose in-stream SYSIN holds no `GET`, `MGET`, `RECV`, `MRECV` or `APPEND` end RC 0 and log "not run". The unload's
-  DFSURGU1 data set is not written; nothing is sent to or received from a server. The FTP log never quotes the SYSIN
-  (it carries the logon). Any other utility, PARM, deck, or an FTP step that receives a file is refused by name as before
-  (#11320, CardDemo DBPAUTP0 and FTPJCLS). A `%TXT2PDF` step was here too until our own writer ran it: register X88.
-- **Not proven.** No oracle runs IMS utilities or an FTP server. Assumed: the step ends RC 0 on z/OS (a failed logon,
-  an unreachable server or a missing database is not seen here), and no later step of the job reads the unload data
-  set (the model does not check this: the migrator must).
-- **IBM (document).** IMS Database Utilities, HD Reorganization Unload (DFSURGU0), DFSURGU1 as its output DD; z/OS
-  Communications Server IP User's Guide, FTP batch (`PGM=FTP`, SYSIN subcommands, PUT / GET).
-- **Declared difference.** z/OS unloads the database and transfers the file; the generated job does not.
+### X87. An IMS DFSURGU0 unload step is not run: RC 0, nothing moved — ASSUMED
+- **What.** In a generated JCL job, `PGM=DFSRRC00,PARM=(ULU,DFSURGU0,<dbd>)` (the HD reorganization unload) ends RC 0 and logs
+  "not run". The unload's DFSURGU1 data set is not written. Any other utility or PARM is refused by name as before (#11320,
+  CardDemo DBPAUTP0). Two steps were here too and are now run: `%TXT2PDF` (register X88) and a batch FTP step that only sends (X89).
+- **Not proven.** No oracle runs IMS utilities. Assumed: the step ends RC 0 on z/OS (a missing database is not seen here), and
+  no later step of the job reads the unload data set (the model does not check this: the migrator must).
+- **IBM (document).** IMS Database Utilities, HD Reorganization Unload (DFSURGU0), DFSURGU1 as its output DD.
+- **Declared difference.** z/OS unloads the database; the generated job does not.
 
 ### X88. A TSO step running the TXT2PDF exec writes its PDF with our own writer, not the exec — ASSUMED
 - **What.** TXT2PDF is a third-party REXX exec no estate ships (CardDemo's SYSEXEC names a data set outside the repository). A
@@ -6896,6 +6893,29 @@ that the health estate's own `CUSTOMER` table behaves the same.
 - **IBM.** The exec is not an IBM program, and the command is not documented by IBM: the reference is the exec's own user manual.
 - **Declared difference.** On z/OS the exec writes the PDF; the generated job writes one with the same text, not the same bytes,
   and writes none of the exec's messages.
+
+### X89. A batch FTP step that only sends is run with our own FTP client, logon from configuration — ASSUMED
+- **What.** The step is lowered to `JclSteps.ftp`, which runs the session on the FTP server (#10493, owner ruling 2026-12-23: send
+  where possible). An FTP step that receives a file, an EXEC PARM, a `+` continuation or any other subcommand is refused by name.
+- **The logon is not in the generated code.** The JCL codes the user and password in clear. The generated step reads
+  `gitgalaxy.ftp.<JOB>.<STEP>.user` and `.password` from its configuration and fails by name without them. `.host` replaces the
+  JCL's host. The log never quotes the logon.
+- **Record length.** `PUT 'dsn'` names a data set with no DD, so its length is the DCB the estate's JCL states for it, or `.lrecl`
+  in the configuration. With neither, the step fails by name. CardDemo states none for `AWS.M2.CARDEMO.FTP.TEST`.
+- **IBM (z/OS 3.1 Communications Server).** IP User's Guide and Commands, "FTP return codes": "By default, the FTP client ignores
+  any errors that occur during a session and exits with a return code of zero." So a refused logon or transfer ends RC 0 here too,
+  and each one is logged as an error. IP Configuration Reference, TRAILINGBLANKS: "the trailing blanks in a fixed format data set
+  are not sent. This is the default."
+- **Checked.** The generated Spring job sends a file to a test FTP server that shares no code with the client, and the bytes on the
+  server are the expected ones. The server itself is checked with curl. The job case does the same with CardDemo's own JCL.
+- **Security.** This is plain FTP, as the JCL's step is: the logon and the data travel unencrypted. FTP over TLS is not modelled.
+  Use it only on a network where that is acceptable.
+- **Made up (owner ruling 2026-12-23).** CardDemo ships no `AWS.M2.CARDEMO.FTP.TEST`, so the job case sends the file the INTRDRJ1
+  case made up for it, 80-byte records. The proof is of the step on that data, not on the real file.
+- **ASSUMED, never proven:** (1) the client's FTP.DATA has IBM's defaults; (2) subcommands coded under SYSIN are read as under the
+  INPUT DD IBM documents; (3) printable ASCII characters translate as in code page 037 to ASCII; any other character is refused.
+- **Declared differences.** The client opens the data connections (EPSV, then PASV), where z/OS by default (FWFRIENDLY FALSE)
+  has the server open them. The OUTPUT listing (messages, DIR's lines) is not written. FTP sends the logon and the data in clear, as the JCL's own step does.
 
 ## Language Environment
 
@@ -7814,17 +7834,29 @@ that the health estate's own `CUSTOMER` table behaves the same.
   is a data set, and DSNTEP4. RC 4 (warnings) and RC 12 (severe SQLCODEs) are not modelled: a severe error fails the
   step instead.
 
-### Q12. DSNTIAD batch step — the SQL is not run: RC 0 and a log line, an assumption listed for z/OS verification
-- `gitgalaxy/tools/cobol_to_java/det/dsntiad.py` (`check(parms, sysin)`) reads the deck; the forge
-  (`BatchForge._dsntiad_assume`) then lowers the step to `steps.ended(..., 0, <note>)`, the same stub as register X87. No
-  statement is run, no Java twin exists, and no job case executes it: the step is generated, not executed-equivalent.
-  First wired job: GenApp `db2cre.jcl` (GENADB2's create job).
+### Q12. DSNTIAD batch step — a deck that builds and fills tables is run without its z/OS storage statements; any other deck is not run, RC 0 and a log line
+- **Two outcomes**, decided a job at a time (`BatchForge._dsntiad_run`), so a job never runs half of its decks:
+  1. *Run* (`dsntiad.runnable`, `cobolrt/job/Dsntiad.java`): every deck holds only SET CURRENT SQLID, CREATE TABLE, CREATE [UNIQUE]
+     INDEX, INSERT INTO, GRANT ALL PRIVILEGES ON TABLE, and the storage statements below. The SQL runs on the application's database.
+  2. *Stub* (`steps.ended(..., 0, <note>)`, as in register X87): any other deck `check(parms, sysin)` accepts, for example DROP, or
+     one that still holds an install placeholder (`<DB2DBID>`: the JCL as GenApp ships it). No statement is run and the log says so.
+- **Left out, each named in the log (owner ruling 2026-12-23).** The generated application's database has no z/OS storage: CREATE
+  STOGROUP, DATABASE and TABLESPACE; GRANT DBADM ON DATABASE and USE OF TABLESPACE; the clauses CCSID EBCDIC, IN
+  database.tablespace and COPY YES / NO.
+- **Compared** (`tests/tools/equivalence_dsntiad.py`): the generated job of the JCL against Db2 for Linux running the same SQL
+  through its command line processor, from Db2's own catalog: columns, identities, keys, foreign keys, indexes, PUBLIC's table
+  privileges, every row, and RC 0. GenApp's JCL is first installed with the values its own `cust1.rexx` ships.
 - **IBM.** Db2 13 for z/OS Application Programming and SQL Guide (SC28-2762-00), "DSNTIAD sample program": DSNTIAD runs
   dynamically executable SQL other than SELECT, read from SYSIN, each statement ending with a semicolon (the default
   SQLTERM); only the first 72 columns of a record are read; comments in the input are not supported; the parameters are
   PKGSET, RC0 and SQLTERM; the return code is 0 for success, 4 for a warning, 8 for an error and 12 for an unopenable data
   set, a statement over 2 MB or a severe SQLCODE. Db2 13 Messages lists the DSNTIAD messages.
-- **ASSUMED** (listed for z/OS verification, never proven): (1) the DDL, GRANT, INSERT and COMMIT of SYSIN succeed on z/OS
+- **ASSUMED** (listed for z/OS verification, never proven), a deck that is run: (1) what is left out would have succeeded and changes
+  nothing the application sees; (2) text is held in the database's code page, not EBCDIC, so it may sort differently (register Q7);
+  (3) each statement is committed by itself, a failed one gives RC 8 and the step goes on, RC 12 is not modelled; (4) a unique
+  index on the primary key's columns is not built on Db2 for Linux (SQL0605W: the key's own index serves), which is logged and
+  keeps RC 0; (5) SET CURRENT SQLID sets only the schema of unqualified names; (6) the SYSPRINT report is not produced.
+- **ASSUMED** (listed for z/OS verification, never proven), a stubbed deck: (1) the DDL, GRANT, INSERT and COMMIT of SYSIN succeed on z/OS
   (a Db2 that already holds the objects ends RC 8, which this stub never reports); (2) the generated application keeps
   its schema outside this step (the one DataSource has no storage groups, databases or table spaces to create); (3) the
   SYSPRINT report is not produced; (4) PLAN, subsystem and LIB are recorded, not compared; a subsystem written as an install placeholder (`<DB2SSID>`, as in
@@ -9734,4 +9766,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 177 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 178 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

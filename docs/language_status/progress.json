@@ -1,5 +1,5 @@
 {
- "commit": "fb2035c6e",
+ "commit": "b5fe76199",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 177,
+    "entries": 178,
     "refused": 75
    },
    "rows": [
@@ -291,13 +291,13 @@
      "unit": ""
     },
     {
-     "done": 2,
+     "done": 3,
      "found": "",
      "group": "Batch",
      "have": "PARMS('SQL') SELECT unload to SYSRECnn; other modes refused by name",
      "name": "Db2 unload (DSNTIAUL)",
      "note": "",
-     "of": 4,
+     "of": 6,
      "state": "partial",
      "unit": "rules match IBM"
     },
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "47 multi-step job cases (6 forged from JCL)",
+     "have": "51 multi-step job cases (6 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 231
+    "of": 235
    }
   },
   "cics": {
@@ -441,8 +441,8 @@
      "MATCHED": 3
     },
     "DSNT": {
-     "ASSUMED": 2,
-     "MATCHED": 2
+     "ASSUMED": 3,
+     "MATCHED": 3
     },
     "EDIT": {
      "DIFFERS": 1,
@@ -451,6 +451,9 @@
     "FILE": {
      "ASSUMED": 4,
      "REFUSED": 1
+    },
+    "FTP": {
+     "ASSUMED": 2
     },
     "FUNC": {
      "ASSUMED": 3,
@@ -500,11 +503,11 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 231,
+   "rules": 235,
    "status": {
-    "ASSUMED": 82,
+    "ASSUMED": 85,
     "DIFFERS": 29,
-    "MATCHED": 106,
+    "MATCHED": 107,
     "REFUSED": 14
    }
   },
@@ -1289,7 +1292,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-24T00:48:48Z",
+  "as_of": "2026-12-24T01:22:04Z",
   "core": {
    "closed": 302,
    "open": 15,
@@ -1737,6 +1740,13 @@
     "stale": 0,
     "system": {
      "assumed": {
+      "FTPJCLS": {
+       "cases": [
+        "carddemo-job-ftpjcls"
+       ],
+       "issue": "#10493",
+       "register": "X89"
+      },
       "PRTCATBL": {
        "cases": [
         "carddemo-job-prtcatbl"
@@ -1816,6 +1826,7 @@
       "DISCGRP",
       "DUSRSECJ",
       "ESDSRRDS",
+      "FTPJCLS",
       "INTCALC",
       "INTRDRJ1",
       "INTRDRJ2",
@@ -1879,7 +1890,7 @@
       "tested": 55,
       "wired_both": 46
      },
-     "s2_assumed": 3,
+     "s2_assumed": 4,
      "s2_without_s1": [],
      "unprovable": {
       "CBEXPORT": {
@@ -1896,11 +1907,6 @@
        "issue": "#10497",
        "kind": "unpublished_output",
        "program": "DFSURGU0"
-      },
-      "FTPJCLS": {
-       "issue": "#10493",
-       "kind": "no_oracle",
-       "program": "FTP"
       }
      },
      "wired_jobs": [
@@ -2158,6 +2164,15 @@
     },
     "stale": 0,
     "system": {
+     "assumed": {
+      "GENADB2": {
+       "cases": [
+        "genapp-job-genadb2"
+       ],
+       "issue": "#11322",
+       "register": "Q12"
+      }
+     },
      "chain_proven": [
       "GENAVSAM"
      ],
@@ -2168,6 +2183,7 @@
      },
      "denominator": "operating",
      "job_cases": [
+      "GENADB2",
       "GENAVSAM"
      ],
      "jobs": 29,
@@ -2203,14 +2219,8 @@
       "tested": 29,
       "wired_both": 4
      },
+     "s2_assumed": 1,
      "s2_without_s1": [],
-     "unprovable": {
-      "GENADB2": {
-       "issue": "#11322",
-       "kind": "no_oracle",
-       "program": "DSNTIAD"
-      }
-     },
      "wired_jobs": [
       "EYUWREP",
       "GENADB2",
@@ -2330,6 +2340,16 @@
     },
     "stale": 0,
     "system": {
+     "assumed": {
+      "HCZMDB2": {
+       "cases": [
+        "hcaz-job-hczmdb2",
+        "hcaz-job-hczmdb2-db1s"
+       ],
+       "issue": "#11322",
+       "register": "Q12"
+      }
+     },
      "chain_proven": [],
      "classes": {
       "build": 6,
@@ -2337,7 +2357,9 @@
       "unclassified": 0
      },
      "denominator": "operating",
-     "job_cases": [],
+     "job_cases": [
+      "HCZMDB2"
+     ],
      "jobs": 8,
      "levels": {
       "S0": 0,
@@ -2370,14 +2392,8 @@
       "tested": 8,
       "wired_both": 3
      },
+     "s2_assumed": 2,
      "s2_without_s1": [],
-     "unprovable": {
-      "HCZMDB2": {
-       "issue": "#11322",
-       "kind": "no_oracle",
-       "program": "DSNTIAD"
-      }
-     },
      "wired_jobs": [
       "HCZMDB2"
      ]

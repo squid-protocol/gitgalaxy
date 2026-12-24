@@ -21,7 +21,7 @@ from gitgalaxy.standards.cics.commands.assign import (
 )
 from gitgalaxy.standards.cics.commands.handles import AID_KEYS  # noqa: F401 -- the conditions mixin reads it here
 from gitgalaxy.standards.cics.commands.task import DATE_FORMS, NUMBER_FORMS
-from gitgalaxy.standards.cics.commands.terminal import MAP_OPTIONS
+from gitgalaxy.standards.cics.commands.terminal import MAP_OPTIONS  # noqa: F401 -- tests read it here
 from gitgalaxy.standards.cics.resp import DFHRESP  # noqa: F401 -- tests and the conditions mixin read it here
 from gitgalaxy.tools.cobol_to_java.det import cics_filecontrol as FC
 from gitgalaxy.tools.cobol_to_java.det import expr as E
@@ -39,6 +39,7 @@ from gitgalaxy.tools.cobol_to_java.det.cics_common import (  # noqa: F401 -- re-
     _option,
     _requires,
     jstr,
+    parse_exec,
     region_page,
 )
 from gitgalaxy.tools.cobol_to_java.det.cics_conditions import ConditionCommands  # #5274
@@ -163,68 +164,6 @@ def check_options(words: list[str], opts: dict) -> None:
     bad = [o for o in opts if o not in allowed]
     if bad:
         raise CicsError(SPEC[key].refusal_message(bad))
-
-
-# ---- the EXEC text ----------------------------------------------------------------------------------------------
-# an option with no argument that can come first, so is never a verb word (#4413: RECEIVE NOTRUNCATE INTO(...))
-_BARE_OPTIONS = ("NOTRUNCATE", "NOHANDLE")  # (#4737: ASKTIME NOHANDLE)
-# a second word that is an option of the verb before it, never a verb word (#5119: IBM's own `READ UPDATE DATASET(...)`)
-_SECOND_OPTIONS = {
-    "READ": ("UPDATE",),
-    "READNEXT": ("UPDATE",),
-    "READPREV": ("UPDATE",),
-    "POST": ("AFTER", "AT"),  # #5079 (X63): POST AFTER SECONDS(n)
-}
-
-
-def parse_exec(text: str) -> tuple[list[str], dict[str, str | None]]:
-    """EXEC CICS VERB [VERB2] OPT(arg) OPT ... END-EXEC -> ([verb words], {option: arg text or None})."""
-    # END-EXEC from the start of its blank run (or right after the EXEC CICS), possessive: linear (#3641)
-    body = re.sub(r"(?is)^\s*EXEC\s+CICS\s+|(?:(?<!\s)\s*+|(?<=\s))END-EXEC\s*+\.?\s*+$", "", text).strip()
-    words: list[str] = []
-    opts: dict[str, str | None] = {}
-    i = 0
-    while i < len(body):
-        if body[i].isspace():
-            i += 1
-            continue
-        m = re.match(r"[A-Za-z0-9-]+", body[i:])
-        if not m:
-            raise CicsError(f"cannot read {body[i : i + 20]!r}")
-        name = m.group(0).upper()
-        i += m.end()
-        j = i
-        while j < len(body) and body[j].isspace():
-            j += 1
-        if j < len(body) and body[j] == "(":
-            depth, k, quote = 0, j, None
-            while k < len(body):
-                ch = body[k]
-                if quote:
-                    if ch == quote:
-                        quote = None
-                elif ch in "'\"":
-                    quote = ch
-                elif ch == "(":
-                    depth += 1
-                elif ch == ")":
-                    depth -= 1
-                    if depth == 0:
-                        break
-                k += 1
-            opts[name] = body[j + 1 : k].strip()
-            i = k + 1
-        elif (
-            not opts
-            and len(words) < 2
-            and name not in MAP_OPTIONS
-            and name not in _BARE_OPTIONS
-            and not (words and name in _SECOND_OPTIONS.get(words[0], ()))
-        ):
-            words.append(name)
-        else:
-            opts[name] = None
-    return words, opts
 
 
 # ---- the generated DTOs ----------------------------------------------------------------------------------------

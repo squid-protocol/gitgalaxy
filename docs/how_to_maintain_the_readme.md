@@ -4,8 +4,8 @@ description: "The rules for the root README and for the network of READMEs under
 # How to Maintain the GitGalaxy README
 
 This page holds the rules for the root `README.md` and for every other README in the repository. Use it each time
-you touch one. The root README was rebuilt on 2026-12-06 after a seven-reviewer pass; the section order below is the
-one that shipped then.
+you touch one. The root README was rebuilt on 2026-12-06 after a seven-reviewer pass; its section order was
+revised on 2026-12-24.
 
 The tone bar is the README's own "How we validated it" section. It states a limit before a reader has to find it,
 and every claim links to something a reader can inspect (a ledger, a baseline file, a corpus).
@@ -58,10 +58,10 @@ closing morals, dates as YYYY-MM-DD.
    comparison stops.
 4. **Where it fits, and where it doesn't**: the explicit-calls test and the table of program types, labeled as a
    judgment. The probes and the list of gaps are in `docs/what_it_reads_well.md`. Change both together.
-5. **What a scan gives you**: the scan film, the "You ask" table, the curl example. Collapsed: the seven reports,
+5. **What a scan gives you**: the scan film, the "You ask" table. Collapsed: the curl example, the seven reports,
    the brief's contents with the cics-genapp example, the language table.
 6. **Go further with a finished scan**: the home of the `gitgalaxy` commands, one table row each with the question it
-   answers, and one worked example. Mark a command that is newer than the last release. A command that has not merged gets one
+   answers, and one worked example. Mark a new command with the version that adds it, so the note stays true on PyPI. A command that has not merged gets one
    line under "In development" with its issue, and no claim about results.
 7. **What it has found**: one table, a row per study, with a Limit column. Add a row only for a published study.
 8. **How we validated it**: the upper-bound caveat and the seven measurements. Collapsed, one section each: the
@@ -70,7 +70,7 @@ closing morals, dates as YYYY-MM-DD.
    (owner, 2026-12-24). When a chart and the text give different figures, say why beside the chart. Visible: what it
    does not claim.
 9. **Every size, in seconds**: the chart, the batch average and one labeled single run. Collapsed: the model, the
-   median and the comparison with the previous batch.
+   median and how batches vary. Refresh the tile, the text and the log link together when a new batch is published.
 10. **What GitGalaxy is, and isn't**: two paragraphs and the tool table.
 11. **CICS to Java, built on the scanner**: a short pointer, the progress chart, and a collapsed "how a port is made
    and checked" with its limit.

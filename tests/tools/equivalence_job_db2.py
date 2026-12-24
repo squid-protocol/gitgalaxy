@@ -69,13 +69,17 @@ def check(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         starts = starts_with(case)
         for table, feed in fed.items():
             if set(feed) != {"step", "dd"} or feed["dd"] != PREFIX + table:
-                raise Unsupported(f"step {name}: feed {PREFIX}{table} is {{'step': a step case, 'dd': '{PREFIX}{table}'}}")
+                raise Unsupported(
+                    f"step {name}: feed {PREFIX}{table} is {{'step': a step case, 'dd': '{PREFIX}{table}'}}"
+                )
             if table not in starts:
                 raise Unsupported(f"step {name}: its case starts with no table {table}, so none is fed")
             if last.get(table) != feed["step"]:
                 raise Unsupported(f"step {name}: {table} was last left by {last.get(table)}, not {feed['step']}")
         if stale := sorted(t for t in starts if t in last and t not in fed):
-            raise Unsupported(f"step {name}: {stale[0]} was left by {last[stale[0]]}; feed it, the case's seed is not it")
+            raise Unsupported(
+                f"step {name}: {stale[0]} was left by {last[stale[0]]}; feed it, the case's seed is not it"
+            )
         last |= {table: name for table in left_by(case)}
 
 

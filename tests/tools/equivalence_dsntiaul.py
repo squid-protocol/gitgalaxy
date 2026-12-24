@@ -75,7 +75,11 @@ def check(job: dict[str, Any], step: dict[str, Any]) -> None:
         raise Unsupported(f"step {name}: a dsntiaul step is its job case's only step, with nothing wired to it")
     if not job.get("job") or not job.get("corpus"):
         raise Unsupported(f"step {name}: a dsntiaul job case needs 'job' (the JCL's JOB) and 'corpus'")
-    if not isinstance(spec, dict) or set(spec) - {"leaves"} != _SPEC_KEYS or set(spec["db2"]) != {"ddl", "seed", "tables"}:
+    if (
+        not isinstance(spec, dict)
+        or set(spec) - {"leaves"} != _SPEC_KEYS
+        or set(spec["db2"]) != {"ddl", "seed", "tables"}
+    ):
         raise Unsupported(f"step {name}: dsntiaul needs exactly {sorted(_SPEC_KEYS)}, db2 exactly ddl, seed, tables")
     for dsn, source in spec["sources"].items():
         if set(source) != {"file", "reclen"} or not source["file"].startswith(harness.CORPUS_PREFIX):

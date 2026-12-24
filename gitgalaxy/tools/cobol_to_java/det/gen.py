@@ -180,7 +180,8 @@ class Gen:
         self.comments: Any = None  # #10815: comments.SourceComments of the main program (None: none carried)
         self.write_only_pointers: set[str] = set()  # program.write_only_pointers
         self.link_writes: Callable[[str], list[tuple[int, int]] | None] | None = None  # #10822: link_readonly.reader
-        self.link_written: tuple[L.Item, list[tuple[int, int]], set[str]] | None = None  # this EXEC CICS LINK's
+        self.link_numbers: Callable[[str], list[tuple[int, int]]] | None = None  # #10822: its number-only extents
+        self.link_written: tuple | None = None  # this EXEC CICS LINK's
         self.entry_address_pointers: set[str] = set()  # program.entry_address_pointers (#11509)
         self.overlaid_pointers: set[str] = set()  # program.overlaid_pointers (#4771)
         self.pointer_views: set[str] = set()  # program.pointer_views (#4771)
@@ -1443,25 +1444,32 @@ class Gen:
             f"{ind}}}",
         ]
 
-    def link_kept(self, grp: L.Item, link: tuple[L.Item, list[tuple[int, int]], set[str]] | None) -> set[int]:
+    def link_kept(self, grp: L.Item, link: tuple | None) -> set[int]:
         """#10822: the items of the synced group `grp` a LINK leaves as they were packed: those of the COMMAREA's
-        record lying wholly outside what the callee may write (link_readonly) and outside RESP / RESP2. An item under
+        record lying wholly outside what the callee may write (link_readonly), or an unsigned integer whose own bytes
+        it only ever writes numbers to, and outside RESP / RESP2. An item under
         OCCURS, or a record whose length varies, is not judged."""
         if link is None:
             return set()
-        area, writes, sets = link
+        area, writes, sets, numbers = link
         record = area.record or area
         if any(x.depending for x in record.walk()):
             return set()
         written = [(area.offset + a, area.offset + b) for a, b in writes]
-        written += [(x.offset, x.offset + x.size * x.occurs) for x in record.walk() if x.name.upper() in sets]
+        kept = [(area.offset + a, area.offset + b) for a, b in numbers]
+        answers = [(x.offset, x.offset + x.size * x.occurs) for x in record.walk() if x.name.upper() in sets]
+
+        def clear(x: L.Item, ranges: list[tuple[int, int]]) -> bool:
+            return all(x.offset + x.size <= a or b <= x.offset for a, b in ranges)
+
         return {
             id(x)
             for x in grp.walk()
             if (x.record or x) is record
             and x.occurs == 1
             and not _occurs_chain(x)
-            and all(x.offset + x.size <= a or b <= x.offset for a, b in written)
+            and clear(x, answers)
+            and (clear(x, written) or (self.digit_item(x) and (x.offset, x.offset + x.size) in kept))
         }
 
     def digit_written(self, s: S.Stmt, grp: L.Item) -> set[int]:

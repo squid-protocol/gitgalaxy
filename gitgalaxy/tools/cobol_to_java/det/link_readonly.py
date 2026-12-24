@@ -13,6 +13,12 @@ occurrences under OCCURS); a name another record also has counts as the area's u
 - any other EXEC CICS mention writes from the item to the end of the area and past it (a LENGTH may overrun the item);
 - a CALL naming it refuses (a callee can overrun a BY REFERENCE argument); every other mention writes the item.
 
+A write leaves a number when it is a MOVE of digits -- a literal of digits only, ZERO, or a constant: a level 01 / 77
+WORKING-STORAGE unsigned integer with a digit VALUE that the program only reads and nothing overlays -- to an unsigned
+integer DISPLAY item of the area named with no subscript or reference modification (or that write passed on by such a
+LINK). `commarea_numbers` gives the items every write of which is one of those, over exactly their bytes: a number there
+is still a number after the LINK.
+
 Each mention is counted on the source text and on the parsed statements: a mention no statement accounts for refuses.
 ENTRY and any ADDRESS refuse too, for storage reached that way is written under another name, but for one form:
 `SET p TO ADDRESS OF DFHCOMMAREA` where nothing reads `p` back. `p` is a WORKING-STORAGE item with no REDEFINES on or
@@ -53,6 +59,8 @@ def _words(text: str) -> list[str]:
 
 END = 1 << 31  # past any COMMAREA: a write that may run beyond the item naming it
 Ranges = list[tuple[int, int]]
+Writes = list[tuple[int, int, bool]]  # (start, end, whether what is written there is certainly a number)
+_DIGITS = re.compile(r"[0-9]{1,31}")
 
 
 def _area_names(records: list) -> tuple[dict[str, list[Any]], set[str]] | None:
@@ -172,13 +180,80 @@ def _address_dropped(proc: Any, words: list[str], records: list) -> bool:
     return True
 
 
+def _digit_item(item: Any) -> bool:
+    """An unsigned DISPLAY integer outside any table: digits moved to it leave every byte a digit."""
+    if item.category != "NUMERIC" or item.usage != "DISPLAY" or item.signed or item.scale or item.children:
+        return False
+    while item is not None:
+        if item.occurs > 1:
+            return False
+        item = item.parent
+    return True
+
+
+def _digit_value(kind: str, value: Any) -> bool:
+    """Whether a VALUE entry or a MOVE's literal is digits alone."""
+    if kind == "fig":
+        return value == "ZEROS"
+    spelling = getattr(value, "spelling", value)  # a numeric literal as written
+    return isinstance(spelling, str) and _DIGITS.fullmatch(spelling) is not None
+
+
+def _constant(name: str, proc: Any, body: str, records: list) -> bool:
+    """Whether `name` is a WORKING-STORAGE number that holds its digit VALUE for the program's whole run."""
+    items = [it for r in records for it in r.walk() if it.name.upper() == name]
+    if len(items) != 1:
+        return False
+    item = items[0]
+    if item.section != "WORKING-STORAGE" or item.level not in (1, 77) or item.redefines or not _digit_item(item):
+        return False
+    if len(item.values) != 1 or not _digit_value(*item.values[0][:2]):
+        return False
+    if any(r.redefines and r.redefines.upper() == name for root in records for r in root.walk()):
+        return False
+    seen = 0
+    for p in proc.paragraphs:
+        for s in S.walk(p.body):
+            done: set[int] = set()
+            seen += sum(n.upper() == name for conds, _ in s.whens for n in _named(conds, done))
+            words = _words(s.text)
+            at = {i for i, w in enumerate(words) if w == name}
+            if not at:
+                continue
+            seen += len(at)
+            if words[:2] == ["EXEC", "CICS"]:
+                return False
+            sql = words[:2] == ["EXEC", "SQL"]
+            written = _sql_written(words) if sql else _written_positions(s.kind, words, s.text)
+            if written is None or at & written:
+                return False
+    return seen == _words(body).count(name)
+
+
+def _number_move(s: Any, name: str, targets: list[Any], proc: Any, body: str, records: list) -> bool:
+    """Whether the statement `s`, writing the area's `name` (the items `targets`), certainly leaves a number there."""
+    if s.kind != "MOVE" or len(targets) != 1 or not _digit_item(targets[0]):
+        return False
+    refs = [r for r in s.data["to"] if r.name.upper() == name]
+    if not refs or any(r.subscripts or r.refmod is not None for r in refs):
+        return False
+    sender = s.data["from"]
+    if isinstance(sender, E.Lit):
+        return _digit_value("lit", sender.value)
+    if isinstance(sender, E.Fig):
+        return _digit_value("fig", sender.kind)
+    if not isinstance(sender, E.Ref) or sender.qualifiers or sender.subscripts or sender.refmod is not None:
+        return False
+    return _constant(sender.name.upper(), proc, body, records)
+
+
 class _Callee:
     """One program's writes to its DFHCOMMAREA; `path` holds the programs whose LINKs led here."""
 
     def __init__(self, program: Path, copy_dirs: list[Path], path: frozenset[str]) -> None:
         self.program, self.copy_dirs, self.path = program, copy_dirs, path
 
-    def writes(self, name: str) -> Ranges | None:
+    def writes(self, name: str) -> Writes | None:
         from gitgalaxy.tools.cobol_to_java.det.cics import COPY
 
         name = name.strip().upper()
@@ -220,10 +295,10 @@ class _Callee:
 
     def statements(
         self, proc: Any, body: str, records: list, names: dict[str, list[Any]], elsewhere: set[str]
-    ) -> Ranges | None:
+    ) -> Writes | None:
         total = sum(w in names for w in _words(body))
         seen = 0
-        out: set[tuple[int, int]] = set()
+        out: set[tuple[int, int, bool]] = set()
         for p in proc.paragraphs:
             for s in S.walk(p.body):
                 if s.kind == "HOLE":
@@ -256,10 +331,11 @@ class _Callee:
                     if i in written:
                         for item in names[words[i]]:
                             start, end = _extent(item)
-                            out.add((start, END if cics else end))
+                            number = not cics and _number_move(s, words[i], names[words[i]], proc, body, records)
+                            out.add((start, END if cics else end, number))
         return sorted(out) if seen == total else None
 
-    def linked(self, text: str, body: str, records: list, names: dict[str, list[Any]]) -> Ranges | None:
+    def linked(self, text: str, body: str, records: list, names: dict[str, list[Any]]) -> Writes | None:
         """The writes of the program an `EXEC CICS LINK ... COMMAREA(DFHCOMMAREA)` calls, or None where this is no
         such LINK, the program is not certain or its own writes are not proven."""
         from gitgalaxy.tools.cobol_to_java.det.cics import CicsError, parse_exec
@@ -299,10 +375,30 @@ class _Callee:
         return self.writes(value[1])
 
 
+def _ranges(writes: Writes | None) -> Ranges | None:
+    return None if writes is None else sorted({(start, end) for start, end, _ in writes})
+
+
+def _numbers(writes: Writes | None) -> Ranges:
+    found = writes or []
+    return sorted(
+        {
+            (start, end)
+            for start, end, number in found
+            if number and all(n and (a, b) == (start, end) for a, b, n in found if a < end and start < b)
+        }
+    )
+
+
 def commarea_writes(name: str, program: Path, copy_dirs: list[Path]) -> Ranges | None:
     """The (start, end) byte ranges of its COMMAREA that program `name`, LINKed to by `program`, may write; [] when
     it provably leaves every byte as it was; None when nothing is proven."""
-    return _Callee(program, copy_dirs, frozenset()).writes(name)
+    return _ranges(_Callee(program, copy_dirs, frozenset()).writes(name))
+
+
+def commarea_numbers(name: str, program: Path, copy_dirs: list[Path]) -> Ranges:
+    """The (start, end) extents program `name` writes only numbers to, each write over exactly those bytes."""
+    return _numbers(_Callee(program, copy_dirs, frozenset()).writes(name))
 
 
 def reads_commarea_only(name: str, program: Path, copy_dirs: list[Path]) -> bool:
@@ -310,6 +406,7 @@ def reads_commarea_only(name: str, program: Path, copy_dirs: list[Path]) -> bool
     return commarea_writes(name, program, copy_dirs) == []
 
 
-def reader(program: Path, copy_dirs: list[Path]) -> Callable[[str], Ranges | None]:
-    """`commarea_writes` for the programs `program` LINKs to, each callee read once."""
-    return functools.cache(lambda name: commarea_writes(name, program, copy_dirs))
+def reader(program: Path, copy_dirs: list[Path]) -> tuple[Callable[[str], Ranges | None], Callable[[str], Ranges]]:
+    """`commarea_writes` and `commarea_numbers` for the programs `program` LINKs to, each callee read once."""
+    read = functools.cache(lambda name: _Callee(program, copy_dirs, frozenset()).writes(name))
+    return (lambda name: _ranges(read(name))), (lambda name: _numbers(read(name)))

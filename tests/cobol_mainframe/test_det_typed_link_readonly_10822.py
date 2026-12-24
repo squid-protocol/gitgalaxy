@@ -324,3 +324,134 @@ def test_an_address_kept_where_it_can_be_seen_refuses(tmp_path: Path, records: s
 def test_a_write_beside_a_dropped_address_still_counts(tmp_path: Path) -> None:
     (tmp_path / "CALLEE.cbl").write_text(_addressed(TAKE + "           MOVE 'A' TO COMM-TEXT.\n"), encoding="utf-8")
     assert link_readonly.commarea_writes("CALLEE", tmp_path / "CALLER.cbl", []) == [(12, 22)]
+
+
+# #10822: a write that can only leave a number of the item's own shape. COMM-NUM and COMM-ALT follow AREA (23-25, 25-29).
+NUMBERS = "          05 COMM-NUM              PIC 9(2).\n          05 COMM-ALT              PIC 9(4).\n"
+NUM, ALT = (23, 25), (25, 29)
+
+
+def _numbers(tmp_path: Path, body: str, records: str = NUMBERS, storage: str = "") -> list[tuple[int, int]]:
+    source = _callee(body, records).replace("       01 WS-COPY ", storage + "       01 WS-COPY ", 1)
+    (tmp_path / "CALLEE.cbl").write_text(source, encoding="utf-8")
+    return link_readonly.commarea_numbers("CALLEE", tmp_path / "CALLER.cbl", [])
+
+
+CONSTANT = "       77 WS-CONST               PIC 9(4) VALUE 1234.\n"
+
+
+@pytest.mark.parametrize(
+    "sender", ["'00'", "7", "12345", "'7'", "ZERO", "ZEROS", "ZEROES", "WS-CONST"], ids=lambda s: s
+)
+def test_digits_moved_leave_a_number(tmp_path: Path, sender: str) -> None:
+    assert _numbers(tmp_path, f"           MOVE {sender} TO COMM-NUM.\n", storage=CONSTANT) == [NUM]
+
+
+def test_every_target_of_several_writes(tmp_path: Path) -> None:
+    body = "           MOVE '01' TO COMM-NUM COMM-ALT.\n           MOVE 2 TO COMM-NUM.\n"
+    assert _numbers(tmp_path, body) == [NUM, ALT]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "           MOVE SPACES TO COMM-NUM.\n",
+        "           MOVE LOW-VALUES TO COMM-NUM.\n",
+        "           MOVE 'AB' TO COMM-NUM.\n",
+        "           MOVE -1 TO COMM-NUM.\n",
+        "           MOVE 1.5 TO COMM-NUM.\n",
+        "           MOVE WS-NUM TO COMM-NUM.\n",
+        "           MOVE COMM-ALT TO COMM-NUM.\n",
+        "           MOVE '1' TO COMM-NUM(1:1).\n",
+        "           ADD 1 TO COMM-NUM.\n",
+        "           COMPUTE COMM-NUM = 1.\n",
+        "           INITIALIZE COMM-NUM.\n",
+        "           EXEC SQL SELECT A INTO :COMM-NUM FROM T END-EXEC.\n",
+        "           EXEC CICS ASKTIME ABSTIME(COMM-NUM) END-EXEC.\n",
+        "           MOVE 1 TO COMM-NUM.\n           MOVE SPACES TO DFHCOMMAREA.\n",
+        "           MOVE 1 TO COMM-NUM.\n           MOVE 'A' TO COMM-NUM.\n",
+    ],
+)
+def test_any_other_write_is_not_a_number(tmp_path: Path, body: str) -> None:
+    assert NUM not in _numbers(tmp_path, body)
+
+
+@pytest.mark.parametrize(
+    "picture",
+    ["PIC S9(2)", "PIC 9V9", "PIC 9(2) COMP", "PIC 9(2) COMP-3", "PIC X(2)", "PIC Z9", "PIC 9(2) OCCURS 2"],
+)
+def test_only_an_unsigned_integer_receiver(tmp_path: Path, picture: str) -> None:
+    records = f"          05 COMM-NUM              {picture}.\n"
+    body = "           MOVE 1 TO COMM-NUM(1).\n" if "OCCURS" in picture else "           MOVE 1 TO COMM-NUM.\n"
+    assert _numbers(tmp_path, body, records) == []
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        "           MOVE 'AB' TO WS-CONST.\n",
+        "           ADD 1 TO WS-CONST.\n",
+        "           INITIALIZE WS-CONST.\n",
+        "           CALL 'OTHER' USING WS-CONST.\n",
+        "           EXEC CICS ASKTIME ABSTIME(WS-CONST) END-EXEC.\n",
+        "           EXEC SQL SELECT A INTO :WS-CONST FROM T END-EXEC.\n",
+    ],
+    ids=["moved", "added", "initialized", "called", "cics", "sql"],
+)
+def test_a_constant_that_may_change_is_none(tmp_path: Path, extra: str) -> None:
+    body = extra + "           MOVE WS-CONST TO COMM-NUM.\n"
+    assert _numbers(tmp_path, body, storage=CONSTANT) == []
+
+
+@pytest.mark.parametrize(
+    "storage",
+    [
+        "       01 WS-CONST               PIC 9(4).\n",
+        "       01 WS-CONST               PIC X(4) VALUE '1234'.\n",
+        "       01 WS-CONST               PIC 9(4) VALUE SPACES.\n",
+        CONSTANT + "       01 WS-VIEW REDEFINES WS-CONST PIC X(4).\n",
+        "       01 WS-GROUP.\n          05 WS-CONST            PIC 9(4) VALUE 1.\n",
+    ],
+    ids=["no-value", "text", "spaces", "redefined", "grouped"],
+)
+def test_an_item_that_is_no_constant(tmp_path: Path, storage: str) -> None:
+    assert _numbers(tmp_path, "           MOVE WS-CONST TO COMM-NUM.\n", storage=storage) == []
+
+
+@pytest.mark.parametrize(("inner", "numbers"), [("MOVE 1", [NUM]), ("MOVE SPACES", [])])
+def test_a_passed_on_write_keeps_its_kind(tmp_path: Path, inner: str, numbers: list[tuple[int, int]]) -> None:
+    body = "           EXEC CICS LINK PROGRAM('INNER') COMMAREA(DFHCOMMAREA)\n           END-EXEC.\n"
+    (tmp_path / "INNER.cbl").write_text(
+        _callee(f"           {inner} TO COMM-NUM.\n", NUMBERS, name="INNER"), encoding="utf-8"
+    )
+    assert _numbers(tmp_path, body) == numbers
+
+
+@pytest.mark.parametrize(
+    ("write", "picture", "typed"),
+    [
+        ("MOVE '01' TO COMM-CODE", "PIC 9(4)", True),
+        ("MOVE 'AB' TO COMM-CODE", "PIC 9(4)", False),
+        ("MOVE '01' TO COMM-CODE", "PIC 9(6)", False),  # the caller's item is longer than what is written
+    ],
+    ids=["number", "text", "other-shape"],
+)
+def test_the_caller_keeps_a_written_number_typed(tmp_path: Path, write: str, picture: str, typed: bool) -> None:
+    src = tmp_path / "CALLER.cbl"
+    src.write_text(
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CALLER.\n       DATA DIVISION.\n"
+        "       WORKING-STORAGE SECTION.\n"
+        f"       01 WS-AREA.\n          05 WS-CODE             {picture}.\n"
+        "       PROCEDURE DIVISION.\n       MAIN-PARA.\n"
+        "           MOVE 5 TO WS-CODE\n"
+        "           EXEC CICS LINK PROGRAM('CALLEE') COMMAREA(WS-AREA)\n           END-EXEC\n"
+        "           ADD 1 TO WS-CODE\n           DISPLAY WS-CODE\n"
+        "           EXEC CICS RETURN END-EXEC.\n",
+        encoding="utf-8",
+    )
+    callee = _callee(f"           {write}.\n").replace(AREA, "          05 COMM-CODE             PIC 9(4).\n")
+    (tmp_path / "CALLEE.cbl").write_text(callee, encoding="utf-8")
+    (tmp_path / "proj/src/main/java/com/x").mkdir(parents=True)
+    res = P.translate(src, [], STUB, "com.x", {}, tmp_path / "proj", typed=True, groups=True, style="structured")
+    assert not res.stats.get("holes")
+    assert ("WS-CODE" in res.stats.get("lift_reasons", {})) is typed

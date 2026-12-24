@@ -15,7 +15,10 @@ module derives the part of that contract the translator and the COBOL source alr
   GOBACK, EXIT PROGRAM; STOP literal as an operator message) and every statement that names RETURN-CODE. An Assembler
   source is read as written (its lowered lines do not number like the source), and no COBOL statement is read from it;
   its EXEC CICS / SQL / DLI statements (written with no END-EXEC) are, and its file macros OPEN and CLOSE (one effect per DCB), GET and
-  PUT are read from it, each with the DDNAME, EODAD and SYNAD of its DCB. The system-service macros (CALL, LINK, XCTL,
+  PUT are read from it, each with the attributes and exits of its DCB and of the DCBE it names (DDNAME, DSORG, RECFM,
+  LRECL, BLKSIZE, MACRF, EODAD, SYNAD, EXLST; schema 13). Its program ends are the branches to register 14, RETURN and
+  DFHEIRET (one through register 14 is marked when the source also calls its own labels through it), and where it has
+  one, every instruction that sets register 15 (the return code) is listed. The system-service macros (CALL, LINK, XCTL,
   LOAD, DELETE, ATTACH, WTO, WTOR, WTL, STIMER, STIMERM, TIME, ABEND, ENQ, DEQ, READ, WRITE) are listed with their
   operands as written and the program a program-management one names. COPY members and user macros found in the macro
   libraries given are put in place first: an effect from one is on the invoking line and names the member (``member``).
@@ -50,7 +53,7 @@ from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
 from gitgalaxy.tools.cobol_to_java.det.hlasm import _continues
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
-SCHEMA_VERSION = 12
+SCHEMA_VERSION = 13
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -519,6 +522,12 @@ def _scan(text: str, starts: list[int]) -> list[dict[str, Any]]:
 _ASM_OPEN_MODES = {"INPUT", "OUTPUT", "UPDATE", "INOUT", "OUTIN", "OUTINX", "RDBACK", "EXTEND"}
 _ASM_CLOSE_OPTIONS = {"REREAD", "LEAVE", "REWIND", "FREE", "DISP", "TYPE=T"}
 _ASM_FILE_MACROS = ("OPEN", "CLOSE", "GET", "PUT")
+
+
+def _words(text: str) -> frozenset[str]:
+    return frozenset(text.split())
+
+
 # the system-service macros listed with their operands as written; the first group names a program
 _ASM_PROGRAM_MACROS = {"CALL", "LINK", "LINKX", "XCTL", "XCTLX", "LOAD", "DELETE", "ATTACH", "ATTACHX"}
 _ASM_SERVICE_MACROS = _ASM_PROGRAM_MACROS | {
@@ -534,7 +543,24 @@ _ASM_SERVICE_MACROS = _ASM_PROGRAM_MACROS | {
     "READ",
     "WRITE",
 }
-_ASM_EFFECT_OPCODES = _ASM_SERVICE_MACROS | {*_ASM_FILE_MACROS, "EXEC"}
+# the DCB attributes and exits listed with a file, in the order they are written out
+_ASM_DCB_KEYS = ("ddname", "dsorg", "recfm", "lrecl", "blksize", "macrf", "eodad", "synad", "exlst")
+# of a DCBE's operands, those that take precedence over the DCB's (IBM SC23-6852, DCBE macro)
+_ASM_DCBE_KEYS = ("blksize", "eodad", "synad")
+_ASM_RETURN_MACROS = {"RETURN", "DFHEIRET"}
+# the extended mnemonics of BCR: a branch to the register when the condition is met
+_ASM_CONDITIONAL_BRANCHES = _words("BER BNER BHR BNHR BLR BNLR BOR BNOR BPR BNPR BMR BNMR BZR BNZR")
+_ASM_RETURN_OPCODES = _ASM_RETURN_MACROS | _ASM_CONDITIONAL_BRANCHES | {"BR", "BCR", "BSM"}
+_ASM_LINKS = {"BAL", "BAS", "BRAS", "JAS", "BRASL", "JASL"}  # a call of a label in the same source
+# instructions that set the register their first operand names
+_ASM_SETS_REGISTER = _words(
+    "L LY LA LAY LAE LARL LRA LH LHY LHI LR LTR LCR LPR LNR LG LGR LGF LGFR LGH LGHI LGFI LLGF LLGFR LLH LLC LFI IILF "
+    "IC ICY ICM ICMY A AY AH AHI AFI AR AL ALR S SY SH SL SLR SR N NY NR O OY OR X XY XR MH MHI MS MSR MSFI "
+    "SLL SRL SLA SRA SLLG SRLG SLAG SRAG CVB CVBY IPM"
+)
+_ASM_SETS_PAIR = _words("M MR ML MLR D DR DL DLR SLDL SRDL SLDA SRDA")  # the even register and the next one
+_ASM_LOADS_RANGE = {"LM", "LMY", "LMG", "LMH"}
+_ASM_EFFECT_OPCODES = _ASM_SERVICE_MACROS | _ASM_RETURN_OPCODES | {*_ASM_FILE_MACROS, "EXEC"}
 _ASM_CONDITIONAL = {"AIF", "AGO", "SETA", "SETB", "SETC"}
 _ASM_VARIABLE = re.compile(r"&([A-Za-z0-9_@#$]+)\.?")  # a macro parameter, with the dot that ends it
 _ASM_MEMBER_SUFFIXES = ("", ".MAC", ".ASM", ".CPY", ".COPY")
@@ -598,18 +624,109 @@ def _split_top(operands: str) -> list[str]:
     return [*out, cur]
 
 
+def _asm_keywords(operands: str) -> dict[str, str]:
+    """The keyword operands of a statement, as written (names in lower case, values in upper case)."""
+    parts = (part.strip().partition("=") for part in _split_top(operands))
+    return {name.lower(): value.upper() for name, found, value in parts if found and value}
+
+
 def _asm_dcbs(statements: list[tuple[int, str, str, str]]) -> dict[str, dict[str, str]]:
-    """The DDNAME, EODAD and SYNAD of each DCB, by its label."""
-    dcbs: dict[str, dict[str, str]] = {}
+    """The attributes and exits of each DCB, by its label, with those of the DCBE it names. An attribute the source
+    leaves to the DD statement or the data set label is not listed; a named DCBE that is not in the source is kept."""
+    blocks: dict[str, dict[str, dict[str, str]]] = {"DCB": {}, "DCBE": {}}
     for _, label, opcode, operands in statements:
-        if opcode == "DCB" and label:
-            keys = {}
-            for part in _split_top(operands):
-                name, _, value = part.partition("=")
-                if name.upper() in ("DDNAME", "EODAD", "SYNAD") and value:
-                    keys[name.lower()] = value.upper()
-            dcbs[label.upper()] = keys
+        if opcode in blocks and label:
+            blocks[opcode][label.upper()] = _asm_keywords(operands)
+    dcbs: dict[str, dict[str, str]] = {}
+    for label, keys in blocks["DCB"].items():
+        found = {key: keys[key] for key in _ASM_DCB_KEYS if key in keys}
+        if "dcbe" in keys:
+            if keys["dcbe"] in blocks["DCBE"]:
+                found |= {k: v for k, v in blocks["DCBE"][keys["dcbe"]].items() if k in _ASM_DCBE_KEYS}
+            else:
+                found["dcbe"] = keys["dcbe"]
+        dcbs[label] = found
     return dcbs
+
+
+def _asm_number(term: str, equates: dict[str, str], seen: frozenset = frozenset()) -> int | None:
+    """The value of a register or mask term: a self-defining term, a symbol the source equates to one, or R0-R15."""
+    term = term.strip().upper()
+    if term.isdigit():
+        return int(term)
+    if m := re.fullmatch(r"([BX])'([0-9A-F]+)'", term):
+        digits, base = m.group(2), 2 if m.group(1) == "B" else 16
+        return int(digits, base) if base == 16 or set(digits) <= {"0", "1"} else None
+    if term in equates:
+        return None if term in seen else _asm_number(equates[term], equates, seen | {term})
+    m = re.fullmatch(r"R(1[0-5]|[0-9])", term)
+    return int(m.group(1)) if m else None
+
+
+def _asm_return(line: int, opcode: str, operands: str, equates: dict[str, str]) -> dict[str, Any] | None:
+    """The program end this statement is: a RETURN or DFHEIRET macro, or a branch to the address in register 14."""
+    if opcode not in _ASM_RETURN_OPCODES:
+        return None
+    effect: dict[str, Any] = {"kind": "end", "line": line, "assembler": True, "verb": opcode,
+                              "text": f"{opcode} {operands}".strip()}  # fmt: skip
+    if opcode in _ASM_RETURN_MACROS:
+        return effect
+    numbers = [_asm_number(part, equates) for part in _split_top(operands)]
+    if numbers[-1] != 14:
+        return None
+    effect["register"] = 14
+    if opcode == "BCR":
+        if len(numbers) != 2 or numbers[0] == 0:  # mask 0 never branches
+            return None
+        if numbers[0] != 15:
+            effect["conditional"] = True
+    elif opcode == "BSM":
+        if len(numbers) != 2 or numbers[0] != 0:  # BSM 14,x saves the mode: a call, not a return
+            return None
+    elif len(numbers) != 1:
+        return None
+    elif opcode != "BR":
+        effect["conditional"] = True
+    return effect
+
+
+def _asm_sets_r15(opcode: str, operands: str, equates: dict[str, str]) -> bool:
+    """Whether the instruction sets register 15, where a program leaves its return code."""
+    if opcode not in _ASM_SETS_REGISTER | _ASM_SETS_PAIR | _ASM_LOADS_RANGE:
+        return False
+    parts = _split_top(operands)
+    first = _asm_number(parts[0], equates)
+    if opcode in _ASM_SETS_REGISTER:
+        if opcode in ("LR", "LTR", "LGR") and _asm_number(parts[-1], equates) == first:
+            return False  # a register loaded from itself only sets the condition code
+        return first == 15
+    if opcode in _ASM_SETS_PAIR:
+        return first == 14
+    last = _asm_number(parts[1], equates) if len(parts) > 2 else None
+    return first is not None and last is not None and (15 - first) % 16 <= (last - first) % 16  # LM wraps past 15
+
+
+def _asm_ends(statements: list[tuple[int, str, str, str, str]]) -> list[tuple[dict[str, Any], str]]:
+    """How an Assembler program ends and what it leaves in register 15, each with its member. A source that calls its
+    own labels through register 14 returns from them the same way, so such a branch is marked: it may be an internal
+    subroutine's return. The statements that set register 15 are listed only for a source that returns."""
+    equates = {
+        label.upper(): _split_top(ops)[0] for _, label, opcode, ops, _ in statements if opcode == "EQU" and label
+    }
+    links = any(op in _ASM_LINKS and _asm_number(_split_top(ops)[0], equates) == 14 for _, _, op, ops, _ in statements)
+    found: list[tuple[dict[str, Any], str]] = []
+    for line, _, opcode, operands, member in statements:
+        if effect := _asm_return(line, opcode, operands, equates):
+            if links and "register" in effect:
+                effect["internal"] = True
+            found.append((effect, member))
+    if not found:
+        return []
+    for line, _, opcode, operands, member in statements:
+        if _asm_sets_r15(opcode, operands, equates):
+            text = f"{opcode} {operands}"
+            found.append(({"kind": "return_code", "line": line, "assembler": True, "text": text}, member))
+    return found
 
 
 def _asm_split(source: str) -> tuple[list[tuple[int, str, str, str]], dict[str, tuple]]:
@@ -834,6 +951,7 @@ def _asm_effects(source: str, macro_dirs: list | tuple) -> list[dict[str, Any]]:
         else:
             continue
         found += [effect | ({"member": member} if member else {}) for effect in effects]
+    found += [effect | ({"member": member} if member else {}) for effect, member in _asm_ends(asm.statements)]
     return sorted(found, key=lambda e: e["line"])
 
 
@@ -1204,6 +1322,12 @@ def _effect_line(e: dict[str, Any]) -> str:
 
 def _asm_text(e: dict[str, Any]) -> str:
     verb = e["kind"].upper()
+    if e["kind"] == "end":
+        out = f"Assembler program end `{e['text']}`"
+        out += " when the condition is met" if e.get("conditional") else ""
+        return out + (" (may be an internal subroutine's return)" if e.get("internal") else "")
+    if e["kind"] == "return_code":
+        return f"Assembler sets register 15, where the return code is left: `{e['text']}`"
     if "unparsed" in e:
         return f"Assembler {verb} (unparsed, keep as is): `{e['unparsed']}`"
     if "operands" in e:
@@ -1216,7 +1340,7 @@ def _asm_text(e: dict[str, Any]) -> str:
     out = f"Assembler {verb} `{e['file']}`"
     out += f" {e['mode']}" if e.get("mode") else ""
     out += f" record `{e['record']}`" if e.get("record") else ""
-    exits = [f"{k.upper()} `{e[k]}`" for k in ("ddname", "eodad", "synad") if k in e]
+    exits = [f"{k.upper()} `{e[k]}`" for k in (*_ASM_DCB_KEYS, "dcbe") if k in e]
     return out + (f" (DCB: {', '.join(exits)})" if exits else "")
 
 

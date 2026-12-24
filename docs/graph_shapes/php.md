@@ -7,14 +7,13 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 86 | 1,950,812 | supported 82.8%, untested 17.2% |
-| imports | 18 | 216,220 | supported 100%, untested 0.0% |
+| imports | 18 | 216,220 | supported 100% |
 
 ![php](php.svg)
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-fn`, `call:selector`, `call:name+in-method+multiline` and 2 more) (14.1% of its calls, score 0.001)
-- imports: probe: write catalog cases for the 3 most-written untested shapes (`import:include-once+dynamic`, `import:use+alias+function`, `import:require-once`) (0.6% of its imports, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-fn`, `call:selector`, `call:name+in-method+multiline` and 2 more) (14.1% of its calls, score 0.002)
 
 ## Most-written untested shapes (most repositories first)
 

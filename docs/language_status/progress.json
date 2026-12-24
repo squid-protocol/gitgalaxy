@@ -1,5 +1,5 @@
 {
- "commit": "ee65d6452",
+ "commit": "ba6ad7f30",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "53 multi-step job cases (7 forged from JCL)",
+     "have": "55 multi-step job cases (8 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -890,7 +890,7 @@
      "closed": 26,
      "closed_caught": 4987,
      "closed_survived": 3206,
-     "equivalent": 5636,
+     "equivalent": 5660,
      "l5": 26,
      "measured": 42,
      "mutants": 74872,
@@ -1029,7 +1029,7 @@
     "closed": 47,
     "closed_caught": 8612,
     "closed_survived": 7859,
-    "equivalent": 13241,
+    "equivalent": 13265,
     "l5": 47,
     "measured": 92,
     "mutants": 137666,
@@ -1355,7 +1355,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-24T13:35:41Z",
+  "as_of": "2026-12-24T14:21:00Z",
   "core": {
    "closed": 302,
    "open": 15,
@@ -1907,6 +1907,7 @@
       "READCUST",
       "READXREF",
       "REPRTEST",
+      "S4-AUTHORIZATIONS",
       "S4-BILLPAY",
       "S4-FIRST-DAY",
       "SORTTEST",
@@ -1926,8 +1927,8 @@
       "S0": 0,
       "S1": 7,
       "S2": 0,
-      "S3": 16,
-      "S4": 15
+      "S3": 11,
+      "S4": 20
      },
      "measured": [
       "S0",

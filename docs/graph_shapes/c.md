@@ -6,30 +6,30 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 20 | 15,779,801 | supported 81.5%, out of contract 2.9%, untested 15.6% |
+| calls | 20 | 15,779,801 | supported 10.5%, partly supported 86.3%, out of contract 3.0%, untested 0.2% |
 | imports | 3 | 1,357,604 | supported 100% |
 
 ![c](c.svg)
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+multiline`, `call:chained+in-fn` and 2 more) (32.0% of its calls, score 0.005)
+- calls: #11127: CALL-C-013, CALL-C-014, CALL-C-015, CALL-C-021 (`call:name+in-fn`, `call:name`, `call:name+multiline`) (15.3% of its calls, score 1.30)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other`, `call:chained`, `call:selector+dot+multiline` and 2 more) (10.5% of its calls, score 0.229)
+
+## Known gaps by uses
+
+| shape | uses | repos | status | cases |
+|---|---:|---:|---|---|
+| `call:name+in-fn` | 11,343,250 | 161 | Partly supported | CALL-C-001, CALL-C-003, CALL-C-007, CALL-C-021 |
+| `call:name` | 2,087,900 | 124 | Partly supported | CALL-C-011, CALL-C-013, CALL-C-015, CALL-C-016 |
+| `call:name+multiline` | 179,103 | 93 | Partly supported | CALL-C-012, CALL-C-014 |
 
 ## Most-written untested shapes (most repositories first)
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:name` | 2,087,900 | 124 | bare-name-call |
-| `call:name+multiline` | 179,103 | 93 | bare-name-call |
 | `call:other` | 11,998 | 72 | bare-name-call |
-| `call:chained+in-fn` | 30,869 | 61 | bare-name-call |
-| `call:selector+arrow+in-fn+multiline` | 15,223 | 59 | receiver-qualified-call |
 | `call:chained` | 9,079 | 59 | bare-name-call |
-| `call:selector+dot` | 76,992 | 54 | receiver-qualified-call |
-| `call:other+in-fn+multiline` | 6,855 | 53 | bare-name-call |
-| `call:selector+arrow` | 32,786 | 52 | receiver-qualified-call |
-| `call:selector+dot+in-fn+multiline` | 7,200 | 46 | receiver-qualified-call |
-| `call:chained+in-fn+multiline` | 2,988 | 37 | bare-name-call |
 | `call:other+multiline` | 654 | 35 | bare-name-call |
 | `call:chained+multiline` | 1,243 | 33 | bare-name-call |
 | `call:selector+dot+multiline` | 2,583 | 31 | chained-call |

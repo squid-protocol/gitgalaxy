@@ -13,8 +13,8 @@
 
 ## Next in the priority order
 
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:from+dotted+in-function`, `import:from-relative+list`, `import:from+dotted+in-if` and 2 more) (9.5% of its imports, score 0.000)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+await`, `call:attribute+await+multiline`, `call:name+await+multiline` and 2 more) (3.9% of its calls, score 0.000)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:from+dotted+in-function`, `import:from-relative+list`, `import:from+dotted+in-if` and 2 more) (9.5% of its imports, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 

@@ -6,39 +6,39 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 117 | 3,062,729 | supported 71.1%, untested 28.9% |
+| calls | 117 | 3,062,729 | supported 99.7%, untested 0.3% |
 | imports | 19 | 38,979 | supported 96.3%, untested 3.7% |
 
 ![go](go.svg)
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-func`, `call:selector+in-defer+in-func`, `call:selector+in-func+multiline` and 2 more) (16.8% of its calls, score 0.001)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:decl+dot+grouped`, `import:decl+blank+grouped`, `import:decl+alias+blank+grouped` and 2 more) (12.3% of its imports, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-literal`, `call:builtin+in-literal+multiline`, `call:literal+in-go+in-literal` and 2 more) (3.5% of its calls, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:builtin+in-func` | 241,239 | 20 | bare-name-call |
-| `call:selector+in-func+multiline` | 77,729 | 17 | receiver-qualified-call |
-| `call:selector+in-defer+in-func` | 18,264 | 17 | receiver-qualified-call |
-| `call:selector+in-literal` | 329,616 | 15 | receiver-qualified-call |
-| `call:builtin+in-literal` | 26,444 | 14 | bare-name-call |
-| `call:name+in-func+multiline` | 19,001 | 14 | bare-name-call |
-| `call:chained+in-literal` | 48,249 | 12 | chained-call |
-| `call:selector+in-literal+multiline` | 22,363 | 12 | receiver-qualified-call |
-| `call:other+in-func` | 17,545 | 12 | bare-name-call |
-| `call:builtin+in-func+multiline` | 4,490 | 12 | bare-name-call |
-| `call:literal+in-func+in-go` | 3,424 | 12 | bare-name-call |
-| `call:builtin+in-func+spread` | 10,358 | 11 | bare-name-call |
-| `call:literal+in-defer+in-func` | 4,131 | 11 | bare-name-call |
-| `call:selector+in-defer+in-literal` | 3,858 | 11 | receiver-qualified-call |
-| `call:builtin` | 15,022 | 10 | bare-name-call |
-| `call:name+in-literal+multiline` | 4,499 | 10 | bare-name-call |
-| `call:chained+in-func+multiline` | 3,399 | 10 | chained-call |
-| `call:name+in-func+spread` | 3,324 | 10 | bare-name-call |
-| `call:chained+in-literal+multiline` | 3,279 | 10 | bare-name-call |
-| `call:selector+in-func+in-go` | 1,044 | 10 | receiver-qualified-call |
+| `call:literal+in-go+in-literal` | 654 | 9 | bare-name-call |
+| `import:decl+alias+blank+grouped` | 281 | 9 | path-with-dirs |
+| `call:other+in-literal` | 936 | 8 | bare-name-call |
+| `call:builtin+in-literal+multiline` | 756 | 8 | bare-name-call |
+| `call:builtin+in-defer+in-func` | 583 | 8 | bare-name-call |
+| `import:decl+blank+grouped` | 315 | 8 | path-with-dirs |
+| `call:name+in-literal+spread` | 558 | 7 | bare-name-call |
+| `call:builtin+in-defer+in-literal` | 453 | 7 | bare-name-call |
+| `call:literal+in-literal` | 367 | 7 | bare-name-call |
+| `call:selector+in-func+multiline+spread` | 360 | 7 | receiver-qualified-call |
+| `call:chained+in-defer+in-func` | 83 | 7 | chained-call |
+| `call:chained+in-literal+spread` | 56 | 7 | chained-call |
+| `call:chained+in-func+spread` | 417 | 6 | chained-call |
+| `call:builtin+in-literal+multiline+spread` | 246 | 6 | bare-name-call |
+| `call:selector+in-go+in-literal` | 242 | 6 | receiver-qualified-call |
+| `call:indexed+in-literal` | 152 | 6 | bare-name-call |
+| `call:name+in-func+multiline+spread` | 89 | 6 | bare-name-call |
+| `call:other+in-func+multiline` | 37 | 6 | bare-name-call |
+| `call:chained+in-defer+in-literal` | 36 | 6 | chained-call |
+| `import:decl+dot+grouped` | 793 | 5 | path-with-dirs |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

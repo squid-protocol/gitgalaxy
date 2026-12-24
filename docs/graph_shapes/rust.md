@@ -7,14 +7,14 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 132 | 3,324,404 | supported 80.9%, untested 19.1% |
-| imports | 57 | 232,443 | supported 92.8%, untested 7.2% |
+| imports | 57 | 232,443 | supported 99.9%, untested 0.1% |
 
 ![rust](rust.svg)
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-fn`, `call:selector+in-closure`, `call:macro+in-closure` and 2 more) (15.6% of its calls, score 0.000)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+alias`, `import:use+alias+list`, `import:use+list+super` and 2 more) (10.4% of its imports, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-fn`, `call:selector+in-closure`, `call:macro+in-closure` and 2 more) (15.6% of its calls, score 0.001)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+alias+pub+super`, `import:use+alias+list+pub+self`, `import:use+alias+crate+list+wildcard` and 2 more) (0.1% of its imports, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 
@@ -38,7 +38,7 @@
 | `call:chained+in-closure+multiline` | 4,588 | 41 | bare-name-call |
 | `call:name+in-closure+multiline` | 5,238 | 40 | bare-name-call |
 | `call:macro+in-fn+scoped` | 13,947 | 38 | other-call-shape |
-| `import:use+alias+list` | 2,411 | 38 | scoped-name |
-| `import:use+alias` | 2,572 | 36 | scoped-name |
+| `call:self+in-fn+multiline` | 6,853 | 35 | self-receiver-call |
+| `call:self+in-closure` | 4,514 | 34 | self-receiver-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

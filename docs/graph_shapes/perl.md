@@ -7,29 +7,31 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 389 | 549,093 | supported 66.2%, partly supported 2.6%, known gap 0.3%, out of contract 0.2%, untested 30.7% |
-| imports | 147 | 43,885 | supported 79.3%, known gap 1.0%, untested 19.7% |
+| imports | 147 | 43,885 | supported 94.8%, known gap 2.7%, untested 2.4% |
 
 ![perl](perl.svg)
 
 ## Next in the priority order
 
+- imports: #10716: IMP-PL-007, IMP-PL-008, IMP-PL-025 (`import:require+in-phaser+string`, `import:require+string`, `import:do-file+string`) (2.4% of its imports, score 0.012)
 - calls: #10714: CALL-PL-003, CALL-PL-004, CALL-PL-006, CALL-PL-007 and 2 more (`call:amp+in-sub`, `call:bareword+in-sub`, `call:indirect-object+in-sub` and 2 more) (1.4% of its calls, score 0.007)
-- imports: #10716: IMP-PL-007, IMP-PL-008 (`import:require+string`, `import:do-file+string`) (1.2% of its imports, score 0.006)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:method`, `call:method+in-sub`, `call:method+in-sub+no-parens` and 2 more) (12.3% of its calls, score 0.002)
 - calls: #10707: CALL-PL-018 (`call:super+in-sub`) (0.4% of its calls, score 0.002)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+pragma+qw`, `import:use+qualified+string-arg`, `import:no+pragma+string-arg` and 2 more) (10.3% of its imports, score 0.001)
+- imports: #11127: IMP-PL-046 (`import:use+base`) (0.1% of its imports, score 0.001)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
 | `call:amp+in-sub` | 14,414 | 14 | Partly supported | CALL-PL-005, CALL-PL-006 |
+| `import:require+in-phaser+string` | 711 | 2 | Known gap | IMP-PL-025 |
 | `call:bareword+in-sub` | 662 | 14 | Known gap | CALL-PL-003, CALL-PL-004 |
 | `call:super+in-sub` | 660 | 12 | Known gap | CALL-PL-018 |
 | `import:require+string` | 355 | 5 | Known gap | IMP-PL-007 |
 | `call:indirect-object+in-sub` | 274 | 5 | Known gap | CALL-PL-014 |
 | `call:amp+goto+in-sub` | 118 | 7 | Known gap | CALL-PL-007 |
 | `import:do-file+string` | 84 | 2 | Known gap | IMP-PL-008 |
+| `import:use+base` | 52 | 1 | Known gap | IMP-PL-046 |
 | `call:sort-sub+in-sub` | 36 | 7 | Known gap | CALL-PL-010 |
 
 ## Most-written untested shapes (most repositories first)
@@ -50,11 +52,11 @@
 | `call:chained-method+in-sub+no-parens` | 2,215 | 17 | other-call-shape |
 | `call:class-method+in-sub+no-parens` | 2,152 | 17 | other-call-shape |
 | `call:expression-method+in-sub` | 1,895 | 17 | bare-name-call |
-| `import:require+bareword+qualified` | 482 | 17 | scoped-name |
 | `call:method+multiline` | 1,218 | 16 | receiver-qualified-call |
-| `import:use+pragma+qw` | 1,148 | 16 | bare-name |
 | `call:class-method+in-sub+multiline` | 666 | 16 | receiver-qualified-call |
 | `call:class-method+no-parens` | 2,733 | 15 | other-call-shape |
 | `call:name+in-phaser` | 1,302 | 15 | bare-name-call |
+| `call:name+in-phaser+no-parens` | 1,690 | 14 | other-call-shape |
+| `call:class-method+multiline` | 1,284 | 14 | receiver-qualified-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

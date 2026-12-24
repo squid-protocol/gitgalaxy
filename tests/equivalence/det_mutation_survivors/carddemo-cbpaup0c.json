@@ -72,26 +72,6 @@
    ]
   },
   {
-   "id": "5c2438c292",
-   "op": "CON",
-   "line": 96,
-   "before": "private final Field f35_P_CHKP_FREQ = Field.alphanumeric(s_PRM_INFO, 3, 5, false);",
-   "after": "private final Field f35_P_CHKP_FREQ = Field.alphanumeric(s_PRM_INFO, 4, 5, false);",
-   "verdict": "case-gap",
-   "reason": "no tried input (SYSIN frequencies and expiry, debug flag, CHKP faults) shows a difference; the surrounding behaviour is not reached by the case",
-   "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
-   ]
-  },
-  {
    "id": "7e4ab2653b",
    "op": "CON",
    "line": 104,
@@ -393,66 +373,6 @@
    ]
   },
   {
-   "id": "257c7e940f",
-   "op": "DEL",
-   "line": 332,
-   "before": "Cobol.move(D5, f6_WS_EXPIRY_DAYS, CS);",
-   "after": "/* Cobol.move(D5, f6_WS_EXPIRY_DAYS, CS); */",
-   "verdict": "case-gap",
-   "reason": "the P-CHKP-FREQ / P-EXPIRY-DAYS default tests: sysin with zero, non-numeric, space and absent values tried (freq-zero-defaults, expiry-non-numeric, expiry-zero); no output or IMS-state difference, the defaulted value is read only by the cadence tests above",
-   "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
-   ]
-  },
-  {
-   "id": "241038cd7e",
-   "op": "ROR",
-   "line": 335,
-   "before": "if (((Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.SPACES, CS) == 0 || Cobol.compare(f35_P_CHKP_FREQ, \"0\", CS) == 0) || Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.LOW_VALUES, CS) == 0)) {",
-   "after": "if (((Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.SPACES, CS) == 0 || Cobol.compare(f35_P_CHKP_FREQ, \"0\", CS) != 0) || Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.LOW_VALUES, CS) == 0)) {",
-   "verdict": "case-gap",
-   "reason": "the P-CHKP-FREQ / P-EXPIRY-DAYS default tests: sysin with zero, non-numeric, space and absent values tried (freq-zero-defaults, expiry-non-numeric, expiry-zero); no output or IMS-state difference, the defaulted value is read only by the cadence tests above",
-   "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
-   ]
-  },
-  {
-   "id": "9693c8ca43",
-   "op": "ROR",
-   "line": 335,
-   "before": "if (((Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.SPACES, CS) == 0 || Cobol.compare(f35_P_CHKP_FREQ, \"0\", CS) == 0) || Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.LOW_VALUES, CS) == 0)) {",
-   "after": "if (((Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.SPACES, CS) == 0 || Cobol.compare(f35_P_CHKP_FREQ, \"0\", CS) == 0) || Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.LOW_VALUES, CS) != 0)) {",
-   "verdict": "case-gap",
-   "reason": "the P-CHKP-FREQ / P-EXPIRY-DAYS default tests: sysin with zero, non-numeric, space and absent values tried (freq-zero-defaults, expiry-non-numeric, expiry-zero); no output or IMS-state difference, the defaulted value is read only by the cadence tests above",
-   "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
-   ]
-  },
-  {
    "id": "b830f930c2",
    "op": "LIT",
    "line": 337,
@@ -543,26 +463,6 @@
    "tried": [
     "declined-debug-attack",
     "freq-blank-two-attack"
-   ]
-  },
-  {
-   "id": "2fad0eda63",
-   "op": "CON",
-   "line": 441,
-   "before": "f5_WS_AUTH_DATE = Cobol.zoned(v7, 5, 0, false, false, CS);",
-   "after": "f5_WS_AUTH_DATE = Cobol.zoned(v7, 6, 0, false, false, CS);",
-   "verdict": "case-gap",
-   "reason": "no tried input (SYSIN frequencies and expiry, debug flag, CHKP faults) shows a difference; the surrounding behaviour is not reached by the case",
-   "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
    ]
   },
   {

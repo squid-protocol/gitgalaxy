@@ -1644,7 +1644,7 @@ def test_every_dcb_attribute_is_listed_as_written_and_none_is_invented() -> None
         {
             "kind": "open",
             "file": "F1",
-            "mode": None,
+            "mode": "INPUT",
             "ddname": "D1",
             "dsorg": "PS",
             "recfm": "VBA",
@@ -1655,7 +1655,7 @@ def test_every_dcb_attribute_is_listed_as_written_and_none_is_invented() -> None
             "synad": "S1",
             "exlst": "X1",
         },  # fmt: skip
-        {"kind": "open", "file": "F2", "mode": None},
+        {"kind": "open", "file": "F2", "mode": "INPUT"},
     ]
     md = K.render_markdown(K.build_contract("Demo", JAVA, src, "X.asm"))
     assert "RECFM `VBA`, LRECL `137`, BLKSIZE `27998`, MACRF `(GM,PL)`" in md

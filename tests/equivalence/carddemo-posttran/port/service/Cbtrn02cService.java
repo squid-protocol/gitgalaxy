@@ -96,6 +96,8 @@ public class Cbtrn02cService {
         AccountRecord account = new AccountRecord();
         int failReason;                               // WS-VALIDATION-FAIL-REASON 9(04)
         String failDesc = "";                         // WS-VALIDATION-FAIL-REASON-DESC X(76)
+        // TRAN-CAT-BAL-RECORD's FILLER X(22): the last good READ INTO's (spaces before one: no VALUE clause)
+        byte[] balanceFiller = CobolRecords.blank(22, TEXT);
         long transactions;                            // WS-TRANSACTION-COUNT
         long rejects;                                 // WS-REJECT-COUNT
 
@@ -232,6 +234,9 @@ public class Cbtrn02cService {
         key.setFdTrancatCd(CobolRecords.zoned(tran, 18, 4, 0, TEXT).intValue());    // DALYTRAN-CAT-CD
         CobolFiles.Read<FdTranCatBalRecord> r = files.read("TCATBALF",
                 () -> fdTranCatBalRecordRepository.findById(key).map(this::copy));
+        if (r.found()) {                                                             // READ ... INTO
+            w.balanceFiller = Arrays.copyOfRange(r.record().toRecord(TEXT), 28, 50);
+        }
         boolean create = invalidKey(r.status());                                     // INVALID KEY
         if (create) {
             Sysout.display("TCATBAL record not found for key : ",                    // FD-TRAN-CAT-KEY
@@ -247,6 +252,7 @@ public class Cbtrn02cService {
             CobolRecords.putText(rec, 11, 2, key.getFdTrancatTypeCd(), TEXT);
             CobolRecords.putZoned(rec, 13, 4, 0, false, BigDecimal.valueOf(key.getFdTrancatCd()), TEXT);
             CobolRecords.putZoned(rec, 17, 11, 2, true, pic(amt, 9, 2), TEXT);     // ADD DALYTRAN-AMT TO 0
+            System.arraycopy(w.balanceFiller, 0, rec, 28, 22);                      // INITIALIZE skips a FILLER
             FdTranCatBalRecord bal = FdTranCatBalRecord.fromRecord(rec, TEXT);
             boolean duplicate = fdTranCatBalRecordRepository.existsById(key);  // a KSDS WRITE never replaces: 22
             String st = files.write("TCATBALF", () -> {

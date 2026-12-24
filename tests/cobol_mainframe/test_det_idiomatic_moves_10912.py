@@ -133,6 +133,16 @@ def test_a_literal_move_is_put_raw(call: str, plain: str) -> None:
         ("D0", "f_Z", "0000"),
         ("D12", "f_Z", "0012"),
         ("D12", "f_DZ", "01250"),
+        ("BigDecimal.valueOf(12)", "f_Z", "0012"),
+        ("BigDecimal.valueOf(7L)", "f_DZ", "00700"),
+        ('"1"', "f_SZ", "000A"),
+        ("D0", "f_SZ", "000{"),
+        ("D12", "f_SL", "+0012"),
+        ("D12", "f_ST", "0012+"),
+        ('"1000001"', "Field.zoned(f_G.storage(), f_G.offset() + 4, 10, 0, true, false, false)", "000100000A"),
+        ("D12", "Field.zoned(f_G.storage(), f_G.offset() + 4, 4, 0, true, true, false)", "{012"),
+        ("D12", "Field.zoned(f_G.storage(), f_G.offset() + 4, 4, 0, true, true, true)", "+0012"),
+        ("D12", "Field.zoned(f_G.storage(), f_G.offset() + 4, 4, 0, false, false, true)", "0012"),
     ],
 )
 def test_a_number_from_a_literal_is_put_raw_as_its_digits(sender: str, receiver: str, digits: str) -> None:
@@ -146,8 +156,13 @@ def test_a_number_from_a_literal_is_put_raw_as_its_digits(sender: str, receiver:
         'Cobol.move("", f_Z, CS);',
         'Cobol.move("12A", f_Z, CS);',
         'Cobol.move("-1", f_Z, CS);',
-        'Cobol.move("1", f_SZ, CS);',  # a signed number
-        "Cobol.move(D0, f_SZ, CS);",
+        "Cobol.move(DM1, f_SZ, CS);",  # the runtime records the negative overpunch
+        "Cobol.move(BigDecimal.valueOf(-1), f_Z, CS);",
+        "Cobol.move(BigDecimal.valueOf(n), f_Z, CS);",
+        "Cobol.move(BigDecimal.valueOf(12345), f_Z, CS);",
+        "Cobol.move(D0, f_SZ.ref(1, Integer.valueOf(2)), CS);",
+        "Cobol.move(D0, Field.binary(s, 0, 4, 0, true, false), CS);",
+        "Cobol.move(D0, Field.zoned(s, 0, n, 0, true, false, false), CS);",
         "Cobol.move(DM1, f_Z, CS);",
         "Cobol.move(DBIG, f_Z, CS);",  # the runtime records the truncation
         "Cobol.move(D0, f_P, CS);",
@@ -202,6 +217,11 @@ def test_a_fill_is_put_raw(call: str, plain: str) -> None:
         ),
         ("Cobol.moveFigurative(Figurative.SPACES, f_Z, CS);", 'f_Z.putRaw(" ".repeat(4).getBytes(CS));'),
         ("Cobol.moveFigurative(Figurative.LOW_VALUES, f_SL, CS);", "f_SL.putRaw(new byte[5]);"),
+        ("Cobol.moveFigurative(Figurative.ZEROS, f_SZ, CS);", 'f_SZ.putRaw("000{".getBytes(CS));'),
+        (
+            "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(s, 0, 4, 0, true, true, false), CS);",
+            'Field.zoned(s, 0, 4, 0, true, true, false).putRaw("{000".getBytes(CS));',
+        ),
         (
             "Cobol.moveFigurative(Figurative.SPACES, Field.zoned(s, 0, 4, 2, true, false, false), CS);",
             'Field.zoned(s, 0, 4, 2, true, false, false).putRaw(" ".repeat(4).getBytes(CS));',
@@ -448,13 +468,11 @@ def test_other_string_moves_keep_the_runtime(call: str) -> None:
         "Cobol.move(pack_g(), f_T.at(Cobol.toInt(f_Z), 4), CS);",
         "Cobol.move(pack_g(), Field.alphanumeric(s, 0, 4, false), CS);",
         "// Cobol.move(f_A, f_B, CS);",
-        "Cobol.moveFigurative(Figurative.ZEROS, f_SZ, CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, f_P, CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, f_E, CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, f_X, CS);",
         "Cobol.moveFigurative(Figurative.SPACES, pack_g(), CS);",
         "Cobol.moveFigurative(Figurative.SPACES, f_T.ref(n, null), CS);",
-        "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(s, 0, 4, 0, true, false, false), CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(s, 0, 4, 0, true, false), CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(s, 0, n, 0, false, false, false), CS);",
         "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(pack_g().storage(), 0, 4, false), CS);",
@@ -666,6 +684,25 @@ __HELPERS__
                 same("constant integer", start, cs,
                         (s, CS) -> Cobol.move(new BigDecimal("12.5"), z(s, 8, 4, 0, false), CS),
                         (s, CS) -> z(s, 8, 4, 0, false).putRaw("0012".getBytes(CS)));
+                for (boolean lead : new boolean[] {false, true}) {
+                    for (boolean separate : new boolean[] {false, true}) {
+                        String twelve = separate ? (lead ? "+0012" : "0012+") : (lead ? "{012" : "001B");
+                        String nil = separate ? (lead ? "+0000" : "0000+") : (lead ? "{000" : "000{");
+                        String scaled = separate ? (lead ? "+01250" : "01250+") : (lead ? "{1250" : "0125{");
+                        same("signed literal " + twelve, start, cs,
+                                (s, CS) -> Cobol.move("12", Field.zoned(s, 8, 4, 0, true, lead, separate), CS),
+                                (s, CS) -> Field.zoned(s, 8, 4, 0, true, lead, separate).putRaw(twelve.getBytes(CS)));
+                        same("signed constant " + nil, start, cs,
+                                (s, CS) -> Cobol.move(BigDecimal.valueOf(0), Field.zoned(s, 8, 4, 0, true, lead, separate), CS),
+                                (s, CS) -> Field.zoned(s, 8, 4, 0, true, lead, separate).putRaw(nil.getBytes(CS)));
+                        same("signed scaled " + scaled, start, cs,
+                                (s, CS) -> Cobol.move(new BigDecimal("12.5"), Field.zoned(s, 8, 5, 2, true, lead, separate), CS),
+                                (s, CS) -> Field.zoned(s, 8, 5, 2, true, lead, separate).putRaw(scaled.getBytes(CS)));
+                        same("signed zeros " + nil, start, cs,
+                                (s, CS) -> Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(s, 8, 4, 0, true, lead, separate), CS),
+                                (s, CS) -> Field.zoned(s, 8, 4, 0, true, lead, separate).putRaw(nil.getBytes(CS)));
+                    }
+                }
                 same("number into alnum", start, cs, (s, CS) -> Cobol.move(z(s, 0, 4, 0, false), x(s, 8, 4), CS),
                         (s, CS) -> x(s, 8, 4).putRaw(z(s, 0, 4, 0, false).raw()));
                 same("number into shorter", start, cs, (s, CS) -> Cobol.move(z(s, 0, 8, 0, false), x(s, 8, 4), CS),

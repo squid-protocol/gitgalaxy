@@ -120,12 +120,12 @@
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": 0.036,
       "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": 0.599,
-      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": -0.283,
+      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": -0.264,
       "agc_assembly/apollo-11/CONTRIBUTING.md": 0.0,
       "agc_assembly/apollo-11/EXECUTIVE.agc": -0.612,
       "agc_assembly/apollo-11/INTERPRETER.agc": 0.003,
       "agc_assembly/apollo-11/LICENSE.md": 0.0,
-      "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 0.819,
+      "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": 0.839,
       "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 0.407,
       "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": -0.7,
       "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": -0.264,
@@ -664,7 +664,7 @@
       "cobol/aws-mainframe-modernization-carddemo/COMEN01.CPY": 0.061,
       "cobol/aws-mainframe-modernization-carddemo/COMEN01C.cbl": 0.855,
       "cobol/aws-mainframe-modernization-carddemo/COMEN02Y.cpy": -0.401,
-      "cobol/aws-mainframe-modernization-carddemo/CORPT00.CPY": -0.067,
+      "cobol/aws-mainframe-modernization-carddemo/CORPT00.CPY": -0.036,
       "cobol/aws-mainframe-modernization-carddemo/CORPT00C.cbl": 1.054,
       "cobol/aws-mainframe-modernization-carddemo/COSGN00.CPY": -0.259,
       "cobol/aws-mainframe-modernization-carddemo/COSGN00C.cbl": 1.381,
@@ -1222,7 +1222,7 @@
       "cpp/godot/gdscript_vm.cpp": 1.205,
       "cpp/godot/main.cpp": 0.004,
       "cpp/godot/main.h": 1.415,
-      "cpp/godot/node.cpp": -0.738,
+      "cpp/godot/node.cpp": -0.716,
       "cpp/godot/node.h": 0.633,
       "cpp/godot/object.cpp": -1.574,
       "cpp/godot/object.h": -0.839,
@@ -1559,7 +1559,7 @@
     },
     "elixir/elixir_stdlib": {
       "elixir/elixir_stdlib/access.ex": 1.238,
-      "elixir/elixir_stdlib/agent.ex": 1.305,
+      "elixir/elixir_stdlib/agent.ex": 1.329,
       "elixir/elixir_stdlib/agent_server.ex": 1.222,
       "elixir/elixir_stdlib/application.ex": 2.509,
       "elixir/elixir_stdlib/atom.ex": 1.626,
@@ -4788,7 +4788,7 @@
     "tcl/sqlite": {
       "tcl/sqlite/LICENSE.md": 0.0,
       "tcl/sqlite/README.md": 0.0,
-      "tcl/sqlite/malloc_common.tcl": 1.658,
+      "tcl/sqlite/malloc_common.tcl": 1.634,
       "tcl/sqlite/speedtest.tcl": 0.433,
       "tcl/sqlite/tester.tcl": -0.062,
       "tcl/sqlite/testrunner.tcl": -1.026
@@ -4886,7 +4886,7 @@
       "typescript/typescript_compiler/checker.ts": -1.524,
       "typescript/typescript_compiler/emitter.ts": 0.061,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": -1.368,
+      "typescript/typescript_compiler/parser.ts": -1.384,
       "typescript/typescript_compiler/types.ts": 1.7
     },
     "typescript/vscode": {

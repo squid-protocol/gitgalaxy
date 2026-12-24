@@ -353,3 +353,25 @@ def targets(gen, s: S.Stmt) -> list[str]:
         if n not in _SERVICES and n not in gen.callees and n not in LIBRARY and n not in MQ_CALLS:  # (#4892: MQI)
             raise Untranslatable(f"{n}: no program of that name with a CALL entry in the estate")
     return names
+
+
+def resolved(gen) -> tuple[tuple[int, str, tuple[str, ...]], ...]:
+    """(line, identifier, names) of each dynamic CALL whose names `values` knows, for the contract (#11688). `values`,
+    not `targets`: a name the port cannot call is still what the item holds. Two CALLs of one identifier on the same
+    line number (two COPY members) are one key: their names are joined, and neither is listed if one is unknown."""
+    from gitgalaxy.tools.cobol_to_java.det.cics_common import Untranslatable
+
+    found: dict[tuple[int, str], set[str] | None] = {}
+    for para in gen.p.proc.paragraphs:
+        for s in S.walk(para.body):
+            if s.kind != "CALL" or s.data.get("dynamic") is None:
+                continue
+            key = (s.line, _name_of(s.data["dynamic"]))
+            try:
+                names = set(values(gen, s))
+            except (Unknown, Untranslatable):
+                found[key] = None
+                continue
+            earlier = found.get(key, set())
+            found[key] = None if earlier is None else earlier | names
+    return tuple((line, name, tuple(sorted(n))) for (line, name), n in found.items() if n is not None)

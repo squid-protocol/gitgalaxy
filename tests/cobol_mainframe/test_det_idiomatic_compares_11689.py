@@ -1,0 +1,231 @@
+"""#11689: under ``--idiomatic`` an ordering against a literal, SPACES, LOW-VALUES, ZEROS or another PIC X item is
+``compareUnsigned`` of the bytes, and a literal longer than its item only by spaces is still an ``equals``."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
+from gitgalaxy.tools.cobol_to_java.det import program as P
+
+DECLS = """    private final Field f1_A = Field.alphanumeric(s_A, 0, 4, false);
+    private final Field f2_N = Field.zoned(s_N, 0, 4, 0, false, false, false);
+    private final Field f3_G = Field.group(s_G, 0, 4);
+    private final Field f5_J = Field.alphanumeric(s_J, 0, 4, true);
+    private final Field f6_B = Field.alphanumeric(s_B, 0, 1, false);
+    private final Field f7_L = Field.alphanumeric(s_L, 0, 10, false);
+
+    private Field pack_f3_G() {
+        return f3_G;
+    }
+
+"""
+
+
+def _rewrite(expr: str) -> tuple[str, int]:
+    out, count = IDIOM.plain_ordering(f"{DECLS}        if ({expr}) {{\n")
+    return out.removeprefix(f"{DECLS}        if (").removesuffix(") {\n"), count
+
+
+@pytest.mark.parametrize("op", ["<", ">", "<=", ">="])
+@pytest.mark.parametrize(
+    ("operand", "width"),
+    [
+        ("f1_A", 4),
+        ("f2_N", 4),
+        ("f3_G", 4),
+        ("pack_f3_G()", 4),
+        ("f6_B", 1),
+        ("f1_A.at(Cobol.num(f2_N, CS).intValue(), 4)", 4),
+        ("f1_A.ref(2, Integer.valueOf(2))", 2),
+        ("f1_A.ref(3, null)", 2),
+        ("f7_L.at(i, 80).ref(j, Integer.valueOf(1))", 1),
+    ],
+)
+def test_ordering_against_a_literal_compares_the_bytes(operand: str, width: int, op: str) -> None:
+    text = "1".ljust(width)
+    assert _rewrite(f'Cobol.compare({operand}, "1", CS) {op} 0') == (
+        f'java.util.Arrays.compareUnsigned({operand}.raw(), "{text}".getBytes(CS)) {op} 0',
+        1,
+    )
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ("Cobol.compareFigurative(f1_A, Figurative.SPACES, CS) > 0", '(f1_A.raw(), " ".repeat(4).getBytes(CS)) > 0'),
+        ("Cobol.compareFigurative(f6_B, Figurative.SPACES, CS) > 0", '(f6_B.raw(), " ".getBytes(CS)) > 0'),
+        ("Cobol.compareFigurative(f3_G, Figurative.LOW_VALUES, CS) > 0", "(f3_G.raw(), new byte[4]) > 0"),
+        ("Cobol.compareFigurative(f1_A, Figurative.ZEROS, CS) <= 0", '(f1_A.raw(), "0".repeat(4).getBytes(CS)) <= 0'),
+        ("Cobol.compare(f1_A, f5_J, CS) >= 0", "(f1_A.raw(), f5_J.raw()) >= 0"),
+        (
+            "Cobol.compare(f1_A, f7_L.ref(1, Integer.valueOf(4)), CS) < 0",
+            "(f1_A.raw(), f7_L.ref(1, Integer.valueOf(4)).raw()) < 0",
+        ),
+        ('Cobol.compare(f6_B, "1          ", CS) > 0', '(f6_B.raw(), "1".getBytes(CS)) > 0'),
+    ],
+)
+def test_figurative_item_and_space_tailed_orderings(before: str, after: str) -> None:
+    assert _rewrite(before) == (f"java.util.Arrays.compareUnsigned{after}", 1)
+
+
+@pytest.mark.parametrize(
+    "expr",
+    [
+        'Cobol.compare(f1_A, "A", CS, COLLATING) >= 0',  # collating sequence
+        "Cobol.compare(f1_A, f5_J, CS, COLLATING) >= 0",
+        "Cobol.compareFigurative(f1_A, Figurative.SPACES, CS, COLLATING) > 0",
+        'Cobol.compare(f9_X, "A", CS) > 0',  # no declaration seen
+        'Cobol.compare(f1_A.ref(1, Integer.valueOf(n)), "A", CS) > 0',  # variable length
+        'Cobol.compare(f1_A, "ABCDE", CS) > 0',  # longer than the item by more than spaces
+        "Cobol.compare(f1_A, DC_1, CS) > 0",  # a numeric comparison
+        "Cobol.compare(f1_A, f6_B, CS) > 0",  # unequal widths
+        "Cobol.compare(f1_A, f3_G, CS) > 0",  # a group, not two PIC X items
+        "Cobol.compare(f2_N, f1_A, CS) > 0",  # a number
+        "Cobol.compareFigurative(f2_N, Figurative.ZEROS, CS) > 0",  # by value
+        "Cobol.compareFigurative(f1_A, Figurative.HIGH_VALUES, CS) < 0",
+        "Cobol.compareFigurative(f1_A, Figurative.QUOTES, CS) > 0",
+        'Cobol.compare(f1_A, "A", CS) == 0',  # equality belongs to the other passes
+    ],
+)
+def test_everything_else_keeps_the_runtime(expr: str) -> None:
+    assert _rewrite(expr) == (expr, 0)
+
+
+def test_comments_are_kept() -> None:
+    comment = f'{DECLS}        // Cobol.compare(f1_A, "A", CS) > 0\n'
+    assert IDIOM.plain_ordering(comment) == (comment, 0)
+
+
+def test_a_literal_longer_only_by_spaces_is_equals() -> None:
+    before = f'{DECLS}        if (Cobol.compare(f1_A, "Mr    ", CS) != 0) {{\n'
+    after = f'{DECLS}        if (!Cobol.text(f1_A, CS).equals("Mr  ")) {{\n'
+    assert IDIOM.plain_literal_equality(before) == (after, 1)
+
+
+COBOL = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ORDERS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-MONTH    PIC X(2) VALUE "01".
+       01 WS-LIMIT    PIC X(2) VALUE "12".
+       01 WS-OUT      PIC X VALUE SPACE.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           IF WS-MONTH > "12" MOVE "1" TO WS-OUT END-IF
+           IF WS-MONTH > SPACES MOVE "2" TO WS-OUT END-IF
+           IF WS-MONTH < WS-LIMIT MOVE "3" TO WS-OUT END-IF
+           IF WS-MONTH(2:1) >= "1" MOVE "4" TO WS-OUT END-IF
+           IF WS-MONTH = "12   " MOVE "5" TO WS-OUT END-IF
+           GOBACK.
+"""
+
+
+@pytest.mark.parametrize("idiomatic", [False, True])
+def test_translation_rewrites_only_in_the_idiomatic_profile(tmp_path: Path, idiomatic: bool) -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    source = tmp_path / "ORDERS.cbl"
+    source.write_text(COBOL, encoding="utf-8")
+    stub = "package com.example.service;\n\npublic class OrdersService {\n}\n"
+    res = P.translate(source, [], stub, "com.example", idiomatic=idiomatic)
+    assert ("Cobol.compare" in res.java) is not idiomatic
+    if idiomatic:
+        assert res.stats["idiomatic"]["orderings"] == 4
+        assert res.stats["idiomatic"]["literal_equals"] == 1
+
+
+HARNESS = """import com.example.cobolrt.Cobol;
+import com.example.cobolrt.Field;
+import com.example.cobolrt.Figurative;
+import com.example.cobolrt.Storage;
+import java.nio.charset.Charset;
+import java.util.Arrays;
+
+public class Diff {
+    static void same(int old, int now, String what) {
+        if (Integer.signum(old) != Integer.signum(now)) {
+            throw new AssertionError(what + ": " + old + " / " + now);
+        }
+    }
+
+    public static void main(String[] args) {
+        for (String name : new String[] {"ISO-8859-1", "IBM037", "IBM1047", "UTF-8"}) {
+            Charset cs = Cobol.recordCharset(Charset.forName(name));
+            Storage s = new Storage(8);
+            Storage t = new Storage(3);
+            Field other = Field.alphanumeric(t, 0, 3, false);
+            Field[] views = {
+                Field.group(s, 0, 3),
+                Field.zoned(s, 0, 3, 0, false, false, false),
+                Field.zoned(s, 0, 2, 0, true, false, true),
+                Field.alphanumeric(s, 0, 8, false).ref(3, 3),
+                Field.alphanumeric(s, 0, 8, false).ref(6, null),
+                Field.alphanumeric(s, 0, 3, false).at(2, 3),
+            };
+            for (Field v : views) {
+                for (int at = 0; at < s.bytes.length; at++) {
+                    for (int b = 0; b < 256; b++) {
+                        for (String lit : new String[] {"", "0", "12", "a z", "{}", "0     "}) {
+                            String text = (lit + "   ").substring(0, 3);
+                            Arrays.fill(s.bytes, (byte) 0);
+                            System.arraycopy(text.getBytes(cs), 0, s.bytes, v.offset(), 3);
+                            s.bytes[at] = (byte) b;
+                            same(Cobol.compare(v, lit, cs), Arrays.compareUnsigned(v.raw(), text.getBytes(cs)),
+                                    name + " '" + lit + "' byte " + b + " at " + at);
+                        }
+                        Arrays.fill(s.bytes, " ".getBytes(cs)[0]);
+                        s.bytes[at] = (byte) b;
+                        same(Cobol.compareFigurative(v, Figurative.SPACES, cs),
+                                Arrays.compareUnsigned(v.raw(), " ".repeat(3).getBytes(cs)), name + " SPACES " + b);
+                        same(Cobol.compareFigurative(v, Figurative.LOW_VALUES, cs),
+                                Arrays.compareUnsigned(v.raw(), new byte[3]), name + " LOW-VALUES " + b);
+                    }
+                }
+            }
+            // two PIC X items, and ZEROS on one
+            Field a = Field.alphanumeric(s, 0, 3, false);
+            for (int at = 0; at < 3; at++) {
+                for (int x = 0; x < 256; x++) {
+                    Arrays.fill(s.bytes, "0".getBytes(cs)[0]);
+                    s.bytes[at] = (byte) x;
+                    same(Cobol.compareFigurative(a, Figurative.ZEROS, cs),
+                            Arrays.compareUnsigned(a.raw(), "0".repeat(3).getBytes(cs)), name + " ZEROS " + x);
+                    for (int y = 0; y < 256; y++) {
+                        Arrays.fill(t.bytes, "0".getBytes(cs)[0]);
+                        t.bytes[at] = (byte) y;
+                        same(Cobol.compare(a, other, cs), Arrays.compareUnsigned(a.raw(), other.raw()),
+                                name + " items " + x + "," + y);
+                    }
+                }
+            }
+        }
+        System.out.print("same");
+    }
+}
+"""
+
+
+def test_the_runtime_orders_the_same_way_for_every_byte(tmp_path: Path) -> None:
+    if shutil.which("javac") is None:
+        pytest.skip("javac not installed")
+    rt = tmp_path / "com/example/cobolrt"
+    (rt / "standalone").mkdir(parents=True)
+    for jf in [*P.RUNTIME.glob("*.java"), *(P.RUNTIME / "standalone").glob("*.java")]:
+        text = jf.read_text(encoding="utf-8").replace("__PACKAGE__", "com.example")
+        (rt / jf.relative_to(P.RUNTIME)).write_text(text, encoding="utf-8")
+    (tmp_path / "Diff.java").write_text(HARNESS, encoding="utf-8")
+    built = subprocess.run(
+        ["javac", "-encoding", "UTF-8", "-d", str(tmp_path / "out"), "-sourcepath", str(tmp_path),
+         str(tmp_path / "Diff.java")],
+        capture_output=True, text=True, encoding="utf-8", check=False,
+    )  # fmt: skip
+    assert built.returncode == 0, built.stderr
+    run = subprocess.run(
+        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(tmp_path / "out"), "Diff"],
+        capture_output=True, text=True, encoding="utf-8", check=False,
+    )  # fmt: skip
+    assert run.stdout == "same", run.stderr

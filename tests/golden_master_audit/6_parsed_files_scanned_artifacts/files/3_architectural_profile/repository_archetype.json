@@ -4776,8 +4776,8 @@
     },
     "tcl/macports_registry": {
       "tcl/macports_registry/common.tcl": "State Mutators-Led Files",
-      "tcl/macports_registry/depends.tcl": "State Mutators-Led Files",
-      "tcl/macports_registry/entry.tcl": "State Mutators-Led Files",
+      "tcl/macports_registry/depends.tcl": "Macro-Heavy Files",
+      "tcl/macports_registry/entry.tcl": "Macro-Heavy Files",
       "tcl/macports_registry/portimage.tcl": "Pointer/Const-Heavy Modules",
       "tcl/macports_registry/portuninstall.tcl": "Branchy Pointer/Const-Heavy Files",
       "tcl/macports_registry/receipt_flat.tcl": "Const/Pointer-Heavy Modules",

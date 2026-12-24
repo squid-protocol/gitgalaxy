@@ -71,6 +71,7 @@ from gitgalaxy.core.python_outside_receivers import (
     class_self_origins,
     drop_rebound_origins,
     inherit_self_facts,
+    is_outside_class_attribute,
     is_outside_receiver,
     outside_names,
     repo_module_names,
@@ -4174,7 +4175,8 @@ def resolve_calls(
                     options = [q for q in options if q]
                     if not options:
                         # #11127: `const { add } = createAdder()`: the factory's own nested `add`
-                        factory_expr = str(receiver_types.get(f"@factory:{callee}") or "")
+                        # `factory#member` after `const { add: plus } = createAdder()`: `plus` is the nested `add`
+                        factory_expr, _, member = str(receiver_types.get(f"@factory:{callee}") or "").partition("#")
                         factory_qual, _, factory = factory_expr.rpartition(".")
                         if not factory or f"@param:{factory}" in receiver_types:
                             continue
@@ -4189,6 +4191,8 @@ def resolve_calls(
                             typed_scope,
                             qual_lineage,
                         )
+                        if member:
+                            bucket = _visible_statics(index.get((group, _key(member, lang))), caller, static_memo)
                         if (
                             factory_step not in _FACTORY_STEPS
                             or factory_def is None
@@ -4398,7 +4402,15 @@ def resolve_calls(
                     elif lang in ("python", "embedded_python"):
                         # #10711/#10712: `sys.exit()`, or `done = threading.Event(); done.set()`
                         own = func.get("calls_out_receiver_types") or {}
-                        external_recv = is_outside_receiver(used, own, receiver_types, local_heads, outside)
+                        external_recv = is_outside_receiver(
+                            used, own, receiver_types, local_heads, outside
+                        ) or is_outside_class_attribute(
+                            used,
+                            _lineage(used.split(".", 1)[0], group, lang, parents),
+                            group,
+                            repo_class_self_types,
+                            local_heads,
+                        )
                     elif lang == "cpp":
                         external_recv = recv_t.startswith("std::")
                     elif lang == "zig":

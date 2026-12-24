@@ -1,5 +1,5 @@
 {
- "commit": "a000b0fee",
+ "commit": "ee65d6452",
  "components": {
   "capabilities": {
    "groups": [
@@ -599,7 +599,67 @@
       "next": [],
       "pass": 26,
       "programs": 5,
-      "region": 1
+      "region": 1,
+      "system": {
+       "chain_proven": [
+        "BDLDSET"
+       ],
+       "classes": {
+        "build": 0,
+        "operating": 15,
+        "unclassified": 2
+       },
+       "denominator": "operating",
+       "job_cases": [
+        "BDLDSET"
+       ],
+       "jobs": 17,
+       "levels": {
+        "S0": 6,
+        "S1": 8,
+        "S2": 0,
+        "S3": 1,
+        "S4": 0
+       },
+       "measured": [
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+       ],
+       "of": 15,
+       "s1_counts": {
+        "flow": {
+         "modelled_no_tests": 12,
+         "modelled_tests": 2,
+         "refused": 3
+        },
+        "flow_matches": 14,
+        "holes_by_kind": {
+         "application": 1,
+         "build": 3,
+         "utility": 4
+        },
+        "jobs": 17,
+        "no_hole": 9,
+        "not_measured": 0,
+        "tested": 17,
+        "wired_both": 9
+       },
+       "s2_without_s1": [],
+       "wired_jobs": [
+        "BDLDADD",
+        "BDLDCKJ",
+        "BDLDGDG",
+        "BDLDNITE",
+        "BDLDOUT",
+        "BDLDOVR",
+        "BDLDPRCJ",
+        "BDLDSET",
+        "BDLDSYS"
+       ]
+      }
      },
      {
       "about": "VSAM AIX, ESDS, RRDS",
@@ -671,7 +731,8 @@
       "next": [],
       "pass": 23,
       "programs": 17,
-      "region": 2
+      "region": 2,
+      "system": null
      },
      {
       "about": "IBM MQ, deeper",
@@ -743,7 +804,8 @@
       "next": [],
       "pass": 52,
       "programs": 57,
-      "region": 3
+      "region": 3,
+      "system": null
      },
      {
       "about": "IMS DL/I and TM",
@@ -813,7 +875,8 @@
       ],
       "pass": 11,
       "programs": 4,
-      "region": 4
+      "region": 4,
+      "system": null
      }
     ],
     "pass": 174,
@@ -827,7 +890,7 @@
      "closed": 26,
      "closed_caught": 4987,
      "closed_survived": 3206,
-     "equivalent": 5620,
+     "equivalent": 5636,
      "l5": 26,
      "measured": 42,
      "mutants": 74872,
@@ -837,7 +900,7 @@
      "sampled": 14318,
      "sampled_pct": 19.1,
      "survived": 5885,
-     "unreachable": 612
+     "unreachable": 615
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3323,
@@ -966,7 +1029,7 @@
     "closed": 47,
     "closed_caught": 8612,
     "closed_survived": 7859,
-    "equivalent": 13225,
+    "equivalent": 13241,
     "l5": 47,
     "measured": 92,
     "mutants": 137666,
@@ -976,7 +1039,7 @@
     "sampled": 39755,
     "sampled_pct": 28.9,
     "survived": 20078,
-    "unreachable": 1943
+    "unreachable": 1946
    }
   },
   "mutation": {
@@ -1292,7 +1355,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-24T13:01:34Z",
+  "as_of": "2026-12-24T13:35:41Z",
   "core": {
    "closed": 302,
    "open": 15,

@@ -173,7 +173,7 @@ public class Cbtrn02cService {
         String cardNum = CobolRecords.text(tran, 262, 16, TEXT);                     // DALYTRAN-CARD-NUM
         CobolFiles.Read<CardXrefRecord> x = files.read("XREFFILE",                    // 1500-A-LOOKUP-XREF
                 () -> cardXrefRecordRepository.findById(cardNum).map(this::copy));
-        if ("23".equals(x.status())) {                                               // INVALID KEY
+        if (invalidKey(x.status())) {                                                // INVALID KEY
             w.failReason = 100;
             w.failDesc = "INVALID CARD NUMBER FOUND";
         } else if (x.found()) {                                                      // READ ... INTO
@@ -185,7 +185,7 @@ public class Cbtrn02cService {
         long acctId = w.xref.getXrefAcctId();                                        // 1500-B-LOOKUP-ACCT
         CobolFiles.Read<AccountRecord> a = files.read("ACCTFILE",
                 () -> accountRecordRepository.findById(acctId).map(this::copy));
-        if ("23".equals(a.status())) {                                               // INVALID KEY
+        if (invalidKey(a.status())) {                                                // INVALID KEY
             w.failReason = 101;
             w.failDesc = "ACCOUNT RECORD NOT FOUND";
         } else if (a.found()) {                                                      // NOT INVALID KEY
@@ -232,13 +232,14 @@ public class Cbtrn02cService {
         key.setFdTrancatCd(CobolRecords.zoned(tran, 18, 4, 0, TEXT).intValue());    // DALYTRAN-CAT-CD
         CobolFiles.Read<FdTranCatBalRecord> r = files.read("TCATBALF",
                 () -> fdTranCatBalRecordRepository.findById(key).map(this::copy));
-        boolean create = "23".equals(r.status());                                    // INVALID KEY
+        boolean create = invalidKey(r.status());                                     // INVALID KEY
         if (create) {
             Sysout.display("TCATBAL record not found for key : ",                    // FD-TRAN-CAT-KEY
                     String.format(Locale.ROOT, "%011d", key.getFdTrancatAcctId()), key.getFdTrancatTypeCd(),
                     String.format(Locale.ROOT, "%04d", key.getFdTrancatCd()), ".. Creating.");
-        } else {
-            check(r.status(), "ERROR READING TRANSACTION BALANCE FILE");            // '00' OR '23' is APPL-AOK
+        }
+        if (!"23".equals(r.status())) {                                              // '00' OR '23' is APPL-AOK
+            check(r.status(), "ERROR READING TRANSACTION BALANCE FILE");
         }
         if (create) {                                                                // 2700-A-CREATE-TCATBAL-REC
             byte[] rec = CobolRecords.blank(50, TEXT);                               // INITIALIZE, then the key
@@ -293,6 +294,11 @@ public class Cbtrn02cService {
     }
 
     // ---- helpers ----------------------------------------------------------------------------------------
+    /** INVALID KEY: status key 1 is 2 (IBM Enterprise COBOL Language Reference, "File status key"). */
+    private static boolean invalidKey(String status) {
+        return status.startsWith("2");
+    }
+
     private static Dd dd(List<Dd> dds, String name) {
         return dds.stream().filter(d -> name.equals(d.name())).findFirst().orElseThrow();
     }

@@ -157,6 +157,8 @@ public final class FtpSend {
 
     /** One control connection. */
     private static final class Session implements AutoCloseable {
+        // The JCL asks for plain FTP, which has no encryption: register X89 states the risk.
+        // nosemgrep: java.lang.security.audit.crypto.unencrypted-socket.unencrypted-socket
         private final Socket control = new Socket();
         private final BufferedReader in;
         private final String host;
@@ -211,6 +213,8 @@ public final class FtpSend {
 
         /** A data transfer: the file is whole on the server only when its reply after the data says so. */
         private String transfer(String command, byte[] sent) throws IOException {
+            // plain FTP, as above
+            // nosemgrep: java.lang.security.audit.crypto.unencrypted-socket.unencrypted-socket
             try (Socket data = new Socket()) {
                 data.connect(new InetSocketAddress(control.getInetAddress(), dataPort()), timeout);
                 data.setSoTimeout(timeout);

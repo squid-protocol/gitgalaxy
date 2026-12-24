@@ -46,6 +46,8 @@ from gitgalaxy.core.call_resolver import (
 from gitgalaxy.core.cobol_perform_ranges import apply_perform_ranges
 from gitgalaxy.core.cobol_source_format import FIXED, line_formats
 from gitgalaxy.core.cpp_ctor_forms import ctor_sites
+from gitgalaxy.core.decl_module_text import DECL_MODULE_LANGS
+from gitgalaxy.core.decl_module_text import module_text as decl_module_text
 from gitgalaxy.core.dense_source import DENSE_LANGS, defines_inline, split_inline_definitions
 from gitgalaxy.core.det_dispatch_calls import dispatch_table as det_dispatch_table
 from gitgalaxy.core.det_dispatch_calls import expand_perform as det_expand_perform
@@ -10497,13 +10499,15 @@ class StructuralExtractor:
                         # #10124 (CALL-JS-008): the code outside every unit calls too. JS/TS only: the module
                         # text filter reads their syntax.
                         # #10707: Solidity too: `contract C is Base(1)` runs Base's constructor outside any function.
-                        # #10708: Java / Apex field and static initialisers and Apex accessors; Perl file-level code.
+                        # #10708: Java / Apex field and static initialisers and Apex accessors; Perl file-level code; Go and
+                        # Rust declaration initialisers.
                         if (
                             lang_id in _JS_MODULE_LANGS
                             or lang_id == "solidity"
                             or lang_id in JAVA_MODULE_LANGS
                             or lang_id in PERL_MODULE_LANGS
                             or lang_id in PHP_MODULE_LANGS
+                            or lang_id in DECL_MODULE_LANGS
                         ):
                             module_sat = self._module_level_unit(code, sats, rules, offset)
                             if module_sat is not None and module_sat["calls_out_to"]:  # only for its edges (#4302)
@@ -13953,6 +13957,9 @@ class StructuralExtractor:
             text = perl_module_text(text)
         elif self._call_lang() in PHP_MODULE_LANGS:
             text = php_module_text(text)
+        elif self._call_lang() in DECL_MODULE_LANGS:
+            safe = self._build_brace_safe_stream(text, self.primary_lang_id)
+            text = decl_module_text(text, safe, self._call_lang())
         if not text.strip():
             return None
         loc = sum(1 for line in text.splitlines() if line.strip())

@@ -1,5 +1,5 @@
 {
- "commit": "a308b5132",
+ "commit": "29a25e629",
  "components": {
   "capabilities": {
    "groups": [
@@ -1292,7 +1292,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-24T01:55:22Z",
+  "as_of": "2026-12-24T02:34:00Z",
   "core": {
    "closed": 302,
    "open": 15,
@@ -1777,6 +1777,7 @@
        "register": "X88"
       }
      },
+     "assumed_from_s1": 4,
      "chain_proven": [
       "ACCTFILE",
       "CARDFILE",
@@ -1890,8 +1891,9 @@
       "tested": 55,
       "wired_both": 46
      },
-     "s2_assumed": 4,
+     "s2_assumed": 1,
      "s2_without_s1": [],
+     "s3_assumed": 3,
      "unprovable": {
       "CBEXPORT": {
        "issue": "#5866",
@@ -2074,6 +2076,7 @@
        "register": "Q11"
       }
      },
+     "assumed_from_s1": 1,
      "chain_proven": [
       "BANKDATA"
      ],
@@ -2122,8 +2125,8 @@
       "tested": 46,
       "wired_both": 2
      },
-     "s2_assumed": 1,
      "s2_without_s1": [],
+     "s3_assumed": 1,
      "wired_jobs": [
       "BANKDATA",
       "BTCHSQL"
@@ -2173,6 +2176,7 @@
        "register": "Q12"
       }
      },
+     "assumed_from_s1": 1,
      "chain_proven": [
       "GENAVSAM"
      ],
@@ -2219,8 +2223,8 @@
       "tested": 29,
       "wired_both": 4
      },
-     "s2_assumed": 1,
      "s2_without_s1": [],
+     "s3_assumed": 1,
      "wired_jobs": [
       "EYUWREP",
       "GENADB2",
@@ -2350,6 +2354,7 @@
        "register": "Q12"
       }
      },
+     "assumed_from_s1": 2,
      "chain_proven": [],
      "classes": {
       "build": 6,
@@ -2392,8 +2397,8 @@
       "tested": 8,
       "wired_both": 3
      },
-     "s2_assumed": 2,
      "s2_without_s1": [],
+     "s3_assumed": 2,
      "wired_jobs": [
       "HCZMDB2"
      ]

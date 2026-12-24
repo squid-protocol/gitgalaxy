@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `a308b5132` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `29a25e629` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -55,17 +55,17 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 
 | Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) | S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 55 | 17 | 0 | 38 | 0 | 3 | 46/55 no hole, 55/55 flow | 0 + 4 assumed | 16 | 15 |
+| `aws-mainframe-modernization-carddemo` | 55 | 17 | 0 | 38 | 0 | 3 | 46/55 no hole, 55/55 flow | 0 + 1 assumed | 16 + 3 assumed | 15 |
 | `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | 0 | 0 |
-| `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 0 | 0 | 2/46 no hole, 41/46 flow | 0 + 1 assumed | 1 | 0 |
-| `cics-genapp` | 29 | 27 | 0 | 2 | 0 | 0 | 4/29 no hole, 29/29 flow | 0 + 1 assumed | 1 | 0 |
+| `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 0 | 0 | 2/46 no hole, 41/46 flow | 0 | 1 + 1 assumed | 0 |
+| `cics-genapp` | 29 | 27 | 0 | 2 | 0 | 0 | 4/29 no hole, 29/29 flow | 0 | 1 + 1 assumed | 0 |
 | `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | 0 | 0 |
-| `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 0 | 3/8 no hole, 8/8 flow | 0 + 2 assumed | 0 | 0 |
+| `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 0 | 3/8 no hole, 8/8 flow | 0 | 0 + 2 assumed | 0 |
 | `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | 0 | 0 |
 
 Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497).
 
-Operating jobs with a job case that runs only on an assumption (never in the S2 count itself, still counted in the bar): `aws-mainframe-modernization-carddemo` FTPJCLS (register X89, #10493, counted apart as S2 assumed); `aws-mainframe-modernization-carddemo` PRTCATBL (register F4, #4890, counted apart as S2 assumed); `aws-mainframe-modernization-carddemo` TRANEXTR (register F7, #10497, counted apart as S2 assumed); `aws-mainframe-modernization-carddemo` TRANIDX (register F4, #10496); `aws-mainframe-modernization-carddemo` TXT2PDF1 (register X88, #11320, counted apart as S2 assumed); `cics-banking-sample-application-cbsa` BTCHSQL (register Q11, #11322, counted apart as S2 assumed); `cics-genapp` GENADB2 (register Q12, #11322, counted apart as S2 assumed); `example-health-apis` HCZMDB2 (register Q12, #11322, counted apart as S2 assumed).
+Operating jobs with a job case that runs only on an assumption (never in the count of any S level itself, still counted in the bar): `aws-mainframe-modernization-carddemo` FTPJCLS (register X89, #10493, counted apart as assumed); `aws-mainframe-modernization-carddemo` PRTCATBL (register F4, #4890, counted apart as assumed); `aws-mainframe-modernization-carddemo` TRANEXTR (register F7, #10497, counted apart as assumed); `aws-mainframe-modernization-carddemo` TRANIDX (register F4, #10496); `aws-mainframe-modernization-carddemo` TXT2PDF1 (register X88, #11320, counted apart as assumed); `cics-banking-sample-application-cbsa` BTCHSQL (register Q11, #11322, counted apart as assumed); `cics-genapp` GENADB2 (register Q12, #11322, counted apart as assumed); `example-health-apis` HCZMDB2 (register Q12, #11322, counted apart as assumed).
 
 
 Code we had never seen when we met it, never in the denominator above. L1 is measured from first contact; L2
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-24T01:55:22Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-24T02:34:00Z.
 
 - `scope:core`: 15 open, 302 closed.
 - Milestone 28: 1 open, 55 closed.

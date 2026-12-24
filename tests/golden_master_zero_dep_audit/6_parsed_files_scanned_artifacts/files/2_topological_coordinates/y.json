@@ -3274,59 +3274,59 @@
       "php/SOURCES.md": 215.25
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": -394.32,
+      "php/guzzle/Client.php": -393.98,
       "php/guzzle/CurlFactory.php": -231.59,
-      "php/guzzle/CurlMultiHandler.php": -172.87,
-      "php/guzzle/Middleware.php": -363.75,
-      "php/guzzle/Pool.php": -81.15,
-      "php/guzzle/RequestException.php": -250.77,
-      "php/guzzle/StreamHandler.php": -175.08
+      "php/guzzle/CurlMultiHandler.php": -173.11,
+      "php/guzzle/Middleware.php": -363.67,
+      "php/guzzle/Pool.php": -81.37,
+      "php/guzzle/RequestException.php": -250.78,
+      "php/guzzle/StreamHandler.php": -175.2
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": -76.54,
+      "php/laravel_core/Application.php": -76.55,
       "php/laravel_core/BladeCompiler.php": -154.89,
       "php/laravel_core/Collection.php": -114.66,
-      "php/laravel_core/Container.php": -150.39,
-      "php/laravel_core/Facade.php": -147.67,
-      "php/laravel_core/LICENSE.md": -127.69,
+      "php/laravel_core/Container.php": -150.4,
+      "php/laravel_core/Facade.php": -147.66,
+      "php/laravel_core/LICENSE.md": -127.7,
       "php/laravel_core/Model.php": -156.07,
-      "php/laravel_core/Router.php": -126.96
+      "php/laravel_core/Router.php": -126.95
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 137.92,
       "php/laravel_validation_rules/LICENSE.md": 175.04
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": -74.9,
-      "php/magento2/AbstractModel.php": -317.32,
-      "php/magento2/Application.php": -15.47,
+      "php/magento2/AbstractBlock.php": -74.94,
+      "php/magento2/AbstractModel.php": -317.26,
+      "php/magento2/Application.php": -15.51,
       "php/magento2/Http.php": -189.54,
-      "php/magento2/Interceptor.php": -114.27,
-      "php/magento2/LICENSE.txt": -309.97,
+      "php/magento2/Interceptor.php": -114.3,
+      "php/magento2/LICENSE.txt": -309.94,
       "php/magento2/Mysql.php": -169.99,
-      "php/magento2/ObjectManager.php": -280.67
+      "php/magento2/ObjectManager.php": -280.65
     },
     "php/symfony": {
-      "php/symfony/Application.php": 166.42,
-      "php/symfony/ContainerBuilder.php": 265.06,
-      "php/symfony/EventDispatcher.php": 225.1,
-      "php/symfony/HttpKernel.php": 135.27,
-      "php/symfony/Parser.php": 311.41,
+      "php/symfony/Application.php": 166.48,
+      "php/symfony/ContainerBuilder.php": 265.0,
+      "php/symfony/EventDispatcher.php": 225.08,
+      "php/symfony/HttpKernel.php": 135.3,
+      "php/symfony/Parser.php": 311.39,
       "php/symfony/Request.php": 257.91,
-      "php/symfony/Router.php": 404.33
+      "php/symfony/Router.php": 404.27
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 143.4
     },
     "php/wordpress": {
-      "php/wordpress/admin-ajax.php": -297.02,
+      "php/wordpress/admin-ajax.php": -297.01,
       "php/wordpress/class-wp-query.php": -230.63,
-      "php/wordpress/formatting.php": -107.55,
+      "php/wordpress/formatting.php": -107.57,
       "php/wordpress/functions.php": -224.26,
-      "php/wordpress/license.txt": -107.49,
-      "php/wordpress/plugin.php": -105.89,
-      "php/wordpress/wp-login.php": -352.01,
-      "php/wordpress/wp-settings.php": -226.25
+      "php/wordpress/license.txt": -107.51,
+      "php/wordpress/plugin.php": -105.94,
+      "php/wordpress/wp-login.php": -351.97,
+      "php/wordpress/wp-settings.php": -226.16
     },
     "plaintext": {
       "plaintext/SOURCES.md": 248.42

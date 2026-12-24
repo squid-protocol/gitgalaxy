@@ -519,7 +519,7 @@
       "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": -6696.79
     },
     "bms/genapp": {
-      "bms/genapp/ssmap.bms": 3393.6
+      "bms/genapp/ssmap.bms": 3393.5
     },
     "c": {
       "c/SOURCES.md": 1829.68
@@ -2259,22 +2259,22 @@
       "html/SOURCES.md": -7181.73
     },
     "html/angular_adev_templates": {
-      "html/angular_adev_templates/api-reference-list.component.html": -11303.41,
-      "html/angular_adev_templates/app.component.html": -11789.71,
-      "html/angular_adev_templates/navigation.component.html": -11557.98,
-      "html/angular_adev_templates/playground.component.html": -11157.89,
-      "html/angular_adev_templates/update.component.html": -11465.2
+      "html/angular_adev_templates/api-reference-list.component.html": -11303.16,
+      "html/angular_adev_templates/app.component.html": -11789.46,
+      "html/angular_adev_templates/navigation.component.html": -11557.73,
+      "html/angular_adev_templates/playground.component.html": -11157.64,
+      "html/angular_adev_templates/update.component.html": -11464.95
     },
     "html/baseline": {
       "html/baseline/control_polyglot.html": -11159.74,
       "html/baseline/control_standard.html": -11062.4
     },
     "html/cesium_sandcastle": {
-      "html/cesium_sandcastle/CesiumViewer_index.html": -1619.7,
-      "html/cesium_sandcastle/HelloWorld.html": -1257.96,
-      "html/cesium_sandcastle/LICENSE.md": -1503.52,
-      "html/cesium_sandcastle/bucket.html": -1129.46,
-      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": -1506.13
+      "html/cesium_sandcastle/CesiumViewer_index.html": -1619.64,
+      "html/cesium_sandcastle/HelloWorld.html": -1257.91,
+      "html/cesium_sandcastle/LICENSE.md": -1503.47,
+      "html/cesium_sandcastle/bucket.html": -1129.41,
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": -1506.08
     },
     "html/cpython_jinja": {
       "html/cpython_jinja/LICENSE.txt": 6995.01,
@@ -2406,15 +2406,15 @@
       "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 12408.09
     },
     "javascript/react": {
-      "javascript/react/BabelPlugin.ts": 2767.69,
-      "javascript/react/ReactFiberBeginWork.js": 2558.36,
-      "javascript/react/ReactFiberWorkLoop.js": 3119.65,
-      "javascript/react/ReactFlightServer.js": 2833.4,
-      "javascript/react/ReactSymbols.js": 2489.17,
-      "javascript/react/build.js": 3257.15
+      "javascript/react/BabelPlugin.ts": 10286.14,
+      "javascript/react/ReactFiberBeginWork.js": 10076.81,
+      "javascript/react/ReactFiberWorkLoop.js": 10638.1,
+      "javascript/react/ReactFlightServer.js": 10351.85,
+      "javascript/react/ReactSymbols.js": 10007.62,
+      "javascript/react/build.js": 10775.6
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": -1277.15
+      "javascript/react_error_codes/extract-errors.js": -1277.11
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 6205.79,
@@ -2627,7 +2627,7 @@
       "jcl/zopeneditor-sample/RUNPSAM1.jcl": -10006.99
     },
     "json": {
-      "json/SOURCES.md": -5703.55
+      "json/SOURCES.md": -5703.48
     },
     "json/baseline": {
       "json/baseline/control-package.json": -1689.06
@@ -3038,7 +3038,7 @@
       "markdown/kubernetes_client_go/ARCHITECTURE.md": 7105.58
     },
     "matlab": {
-      "matlab/SOURCES.md": -1635.84
+      "matlab/SOURCES.md": -1635.79
     },
     "matlab/eeglab": {
       "matlab/eeglab/README.md": -7726.21,
@@ -3274,59 +3274,59 @@
       "php/SOURCES.md": -11677.0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 9947.13,
-      "php/guzzle/CurlFactory.php": 10406.08,
-      "php/guzzle/CurlMultiHandler.php": 10691.93,
-      "php/guzzle/Middleware.php": 10128.03,
-      "php/guzzle/Pool.php": 11136.6,
-      "php/guzzle/RequestException.php": 10456.37,
-      "php/guzzle/StreamHandler.php": 10713.63
+      "php/guzzle/Client.php": 2429.68,
+      "php/guzzle/CurlFactory.php": 2887.28,
+      "php/guzzle/CurlMultiHandler.php": 3171.88,
+      "php/guzzle/Middleware.php": 2609.46,
+      "php/guzzle/Pool.php": 3616.93,
+      "php/guzzle/RequestException.php": 2937.64,
+      "php/guzzle/StreamHandler.php": 3194.41
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": -10838.09,
-      "php/laravel_core/BladeCompiler.php": -10931.93,
-      "php/laravel_core/Collection.php": -10353.58,
-      "php/laravel_core/Container.php": -11199.31,
-      "php/laravel_core/Facade.php": -10022.23,
-      "php/laravel_core/LICENSE.md": -11229.59,
-      "php/laravel_core/Model.php": -10723.87,
-      "php/laravel_core/Router.php": -10147.11
+      "php/laravel_core/Application.php": -10837.96,
+      "php/laravel_core/BladeCompiler.php": -10931.74,
+      "php/laravel_core/Collection.php": -10353.56,
+      "php/laravel_core/Container.php": -11198.86,
+      "php/laravel_core/Facade.php": -10022.5,
+      "php/laravel_core/LICENSE.md": -11229.42,
+      "php/laravel_core/Model.php": -10723.78,
+      "php/laravel_core/Router.php": -10147.12
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": -11346.31,
       "php/laravel_validation_rules/LICENSE.md": -11249.87
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": -683.88,
-      "php/magento2/AbstractModel.php": -1264.56,
-      "php/magento2/Application.php": -451.82,
-      "php/magento2/Http.php": -1082.73,
-      "php/magento2/Interceptor.php": -274.36,
-      "php/magento2/LICENSE.txt": -1411.17,
-      "php/magento2/Mysql.php": -990.18,
-      "php/magento2/ObjectManager.php": -1285.21
+      "php/magento2/AbstractBlock.php": -684.03,
+      "php/magento2/AbstractModel.php": -1264.27,
+      "php/magento2/Application.php": -451.98,
+      "php/magento2/Http.php": -1082.68,
+      "php/magento2/Interceptor.php": -274.48,
+      "php/magento2/LICENSE.txt": -1411.0,
+      "php/magento2/Mysql.php": -990.16,
+      "php/magento2/ObjectManager.php": -1285.1
     },
     "php/symfony": {
-      "php/symfony/Application.php": 4841.01,
-      "php/symfony/ContainerBuilder.php": 5552.79,
+      "php/symfony/Application.php": 4841.18,
+      "php/symfony/ContainerBuilder.php": 5552.5,
       "php/symfony/EventDispatcher.php": 5318.48,
-      "php/symfony/HttpKernel.php": 5095.03,
-      "php/symfony/Parser.php": 6012.07,
-      "php/symfony/Request.php": 5358.7,
-      "php/symfony/Router.php": 6057.12
+      "php/symfony/HttpKernel.php": 5095.02,
+      "php/symfony/Parser.php": 6011.83,
+      "php/symfony/Request.php": 5358.62,
+      "php/symfony/Router.php": 6056.78
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": -11877.14
     },
     "php/wordpress": {
-      "php/wordpress/admin-ajax.php": -3918.66,
-      "php/wordpress/class-wp-query.php": -3910.06,
-      "php/wordpress/formatting.php": -4917.78,
-      "php/wordpress/functions.php": -4497.63,
-      "php/wordpress/license.txt": -5060.79,
-      "php/wordpress/plugin.php": -4504.07,
-      "php/wordpress/wp-login.php": -4138.95,
-      "php/wordpress/wp-settings.php": -4530.36
+      "php/wordpress/admin-ajax.php": -3918.71,
+      "php/wordpress/class-wp-query.php": -3910.24,
+      "php/wordpress/formatting.php": -4917.64,
+      "php/wordpress/functions.php": -4497.59,
+      "php/wordpress/license.txt": -5060.69,
+      "php/wordpress/plugin.php": -4504.0,
+      "php/wordpress/wp-login.php": -4139.03,
+      "php/wordpress/wp-settings.php": -4529.28
     },
     "plaintext": {
       "plaintext/SOURCES.md": 2755.53
@@ -3408,7 +3408,7 @@
       "postgresql/pgvector_tests/vector_type.sql": 1967.39
     },
     "powershell": {
-      "powershell/SOURCES.md": -12042.93
+      "powershell/SOURCES.md": -12042.69
     },
     "powershell/PowerToys": {
       "powershell/PowerToys/Build-Awake.ps1": -5760.62,
@@ -3570,15 +3570,15 @@
       "python/airflow/scheduler_job_runner.py": 2284.38
     },
     "python/airflow_ai_providers": {
-      "python/airflow_ai_providers/NOTICE": -5120.84,
-      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": -5197.66,
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": -5067.6,
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": -5576.58,
-      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": -5000.5
+      "python/airflow_ai_providers/NOTICE": -5120.75,
+      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": -5197.57,
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": -5067.51,
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": -5576.49,
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": -5000.4
     },
     "python/airflow_opsgenie_tests": {
-      "python/airflow_opsgenie_tests/NOTICE": -5469.59,
-      "python/airflow_opsgenie_tests/test_opsgenie.py": -5823.3
+      "python/airflow_opsgenie_tests/NOTICE": -5469.51,
+      "python/airflow_opsgenie_tests/test_opsgenie.py": -5823.22
     },
     "python/cython": {
       "python/cython/COPYING.txt": -5635.65,
@@ -3840,9 +3840,9 @@
       "python/homeassistant_ble_integrations/utils.py": 5686.07
     },
     "python/langchain_agents": {
-      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 11309.3,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 10965.26,
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 10546.56
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 11308.4,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 10964.37,
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 10545.67
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": 11643.69,
@@ -3883,8 +3883,8 @@
       "python/scikit-learn_examples/svm_plot_custom_kernel.py": -595.84
     },
     "python/tensorflow_ml_ops": {
-      "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": -1547.31,
-      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": -1846.68
+      "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": -1547.25,
+      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": -1846.62
     },
     "python/tensorflow_model_fixtures": {
       "python/tensorflow_model_fixtures/lite_testdata_multi_add.pb": 12748.4,
@@ -4539,7 +4539,7 @@
       "sql/SOURCES.md": 9507.4
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": -5433.1
+      "sql/baseline/schema.php": -5433.01
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 6860.87,
@@ -4809,14 +4809,14 @@
       "tcl/sqlite_query_planner/LICENSE.md": -4681.22
     },
     "tcl/sqlite_rtree": {
-      "tcl/sqlite_rtree/LICENSE.md": 11397.55
+      "tcl/sqlite_rtree/LICENSE.md": 11396.66
     },
     "td": {
       "td/SOURCES.md": -10387.01
     },
     "td/tensorflow/compiler/mlir/tfrt": {
-      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": 11377.02,
-      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": 11595.85
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": 11376.29,
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": 11595.11
     },
     "td/tensorflow/core/ir": {
       "td/tensorflow/core/ir/dialect.td": 10768.26,
@@ -4983,15 +4983,15 @@
       "yacc/prometheus_goyacc/promql_parser_generated_parser.y": -7605.62
     },
     "yacc/sqlite_lemon": {
-      "yacc/sqlite_lemon/LICENSE.md": 3105.77,
-      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": 3655.25,
-      "yacc/sqlite_lemon/test_lemon-test01.y": 3702.67
+      "yacc/sqlite_lemon/LICENSE.md": 3105.66,
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": 3655.13,
+      "yacc/sqlite_lemon/test_lemon-test01.y": 3702.56
     },
     "yaml": {
-      "yaml/SOURCES.md": -5096.55
+      "yaml/SOURCES.md": -5096.47
     },
     "yaml/ansible": {
-      "yaml/ansible/COPYING": -11891.17
+      "yaml/ansible/COPYING": -11890.93
     },
     "yaml/ansible/blocks": {
       "yaml/ansible/blocks/block_fail_tasks.yml": -817.5,

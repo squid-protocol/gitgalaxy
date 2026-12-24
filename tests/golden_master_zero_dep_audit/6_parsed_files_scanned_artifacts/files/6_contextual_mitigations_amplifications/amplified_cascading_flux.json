@@ -1206,52 +1206,52 @@
       "perl/spamassassin/SpamAssassin.pm": "134 instances"
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": "62 instances",
-      "php/guzzle/CurlFactory.php": "115 instances",
-      "php/guzzle/CurlMultiHandler.php": "26 instances",
+      "php/guzzle/Client.php": "54 instances",
+      "php/guzzle/CurlFactory.php": "107 instances",
+      "php/guzzle/CurlMultiHandler.php": "21 instances",
       "php/guzzle/Middleware.php": "4 instances",
-      "php/guzzle/Pool.php": "10 instances",
+      "php/guzzle/Pool.php": "9 instances",
       "php/guzzle/RequestException.php": "13 instances",
-      "php/guzzle/StreamHandler.php": "69 instances"
+      "php/guzzle/StreamHandler.php": "67 instances"
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": "26 instances",
-      "php/laravel_core/BladeCompiler.php": "59 instances",
+      "php/laravel_core/Application.php": "24 instances",
+      "php/laravel_core/BladeCompiler.php": "58 instances",
       "php/laravel_core/Collection.php": "128 instances",
-      "php/laravel_core/Container.php": "95 instances",
-      "php/laravel_core/Facade.php": "14 instances",
-      "php/laravel_core/Model.php": "84 instances",
+      "php/laravel_core/Container.php": "91 instances",
+      "php/laravel_core/Facade.php": "13 instances",
+      "php/laravel_core/Model.php": "82 instances",
       "php/laravel_core/Router.php": "42 instances"
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": "1 instances"
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": "65 instances",
-      "php/magento2/AbstractModel.php": "39 instances",
+      "php/magento2/AbstractBlock.php": "64 instances",
+      "php/magento2/AbstractModel.php": "38 instances",
       "php/magento2/Application.php": "4 instances",
       "php/magento2/Http.php": "8 instances",
       "php/magento2/Interceptor.php": "15 instances",
-      "php/magento2/Mysql.php": "475 instances",
+      "php/magento2/Mysql.php": "465 instances",
       "php/magento2/ObjectManager.php": "3 instances"
     },
     "php/symfony": {
-      "php/symfony/Application.php": "189 instances",
-      "php/symfony/ContainerBuilder.php": "169 instances",
-      "php/symfony/EventDispatcher.php": "28 instances",
+      "php/symfony/Application.php": "186 instances",
+      "php/symfony/ContainerBuilder.php": "165 instances",
+      "php/symfony/EventDispatcher.php": "26 instances",
       "php/symfony/HttpKernel.php": "23 instances",
       "php/symfony/Parser.php": "49 instances",
-      "php/symfony/Request.php": "234 instances",
+      "php/symfony/Request.php": "229 instances",
       "php/symfony/Router.php": "21 instances"
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": "2 instances",
-      "php/wordpress/class-wp-query.php": "801 instances",
-      "php/wordpress/formatting.php": "672 instances",
-      "php/wordpress/functions.php": "822 instances",
-      "php/wordpress/plugin.php": "55 instances",
-      "php/wordpress/wp-login.php": "143 instances",
-      "php/wordpress/wp-settings.php": "20 instances"
+      "php/wordpress/class-wp-query.php": "786 instances",
+      "php/wordpress/formatting.php": "670 instances",
+      "php/wordpress/functions.php": "815 instances",
+      "php/wordpress/plugin.php": "53 instances",
+      "php/wordpress/wp-login.php": "142 instances",
+      "php/wordpress/wp-settings.php": "15 instances"
     },
     "pli/dsf_cics_admin": {
       "pli/dsf_cics_admin/R0010301.pli": "30 instances",

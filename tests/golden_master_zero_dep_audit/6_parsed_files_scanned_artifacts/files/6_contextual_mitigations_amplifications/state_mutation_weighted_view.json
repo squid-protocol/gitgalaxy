@@ -1206,52 +1206,52 @@
       "perl/spamassassin/SpamAssassin.pm": 424
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 202,
-      "php/guzzle/CurlFactory.php": 359,
-      "php/guzzle/CurlMultiHandler.php": 82,
+      "php/guzzle/Client.php": 175,
+      "php/guzzle/CurlFactory.php": 335,
+      "php/guzzle/CurlMultiHandler.php": 67,
       "php/guzzle/Middleware.php": 17,
-      "php/guzzle/Pool.php": 35,
+      "php/guzzle/Pool.php": 32,
       "php/guzzle/RequestException.php": 41,
-      "php/guzzle/StreamHandler.php": 220
+      "php/guzzle/StreamHandler.php": 214
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 122,
-      "php/laravel_core/BladeCompiler.php": 197,
-      "php/laravel_core/Collection.php": 398,
-      "php/laravel_core/Container.php": 323,
-      "php/laravel_core/Facade.php": 46,
-      "php/laravel_core/Model.php": 301,
-      "php/laravel_core/Router.php": 146
+      "php/laravel_core/Application.php": 116,
+      "php/laravel_core/BladeCompiler.php": 194,
+      "php/laravel_core/Collection.php": 397,
+      "php/laravel_core/Container.php": 307,
+      "php/laravel_core/Facade.php": 43,
+      "php/laravel_core/Model.php": 294,
+      "php/laravel_core/Router.php": 145
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 9
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 225,
-      "php/magento2/AbstractModel.php": 138,
+      "php/magento2/AbstractBlock.php": 222,
+      "php/magento2/AbstractModel.php": 135,
       "php/magento2/Application.php": 13,
       "php/magento2/Http.php": 31,
       "php/magento2/Interceptor.php": 57,
-      "php/magento2/Mysql.php": 1534,
+      "php/magento2/Mysql.php": 1502,
       "php/magento2/ObjectManager.php": 13
     },
     "php/symfony": {
-      "php/symfony/Application.php": 591,
-      "php/symfony/ContainerBuilder.php": 535,
-      "php/symfony/EventDispatcher.php": 86,
+      "php/symfony/Application.php": 582,
+      "php/symfony/ContainerBuilder.php": 519,
+      "php/symfony/EventDispatcher.php": 79,
       "php/symfony/HttpKernel.php": 81,
-      "php/symfony/Parser.php": 156,
-      "php/symfony/Request.php": 751,
-      "php/symfony/Router.php": 73
+      "php/symfony/Parser.php": 155,
+      "php/symfony/Request.php": 735,
+      "php/symfony/Router.php": 71
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 9,
-      "php/wordpress/class-wp-query.php": 2537,
-      "php/wordpress/formatting.php": 2173,
-      "php/wordpress/functions.php": 2568,
-      "php/wordpress/plugin.php": 173,
-      "php/wordpress/wp-login.php": 445,
-      "php/wordpress/wp-settings.php": 71
+      "php/wordpress/class-wp-query.php": 2483,
+      "php/wordpress/formatting.php": 2167,
+      "php/wordpress/functions.php": 2546,
+      "php/wordpress/plugin.php": 167,
+      "php/wordpress/wp-login.php": 442,
+      "php/wordpress/wp-settings.php": 55
     },
     "pli/dsf_cics_admin": {
       "pli/dsf_cics_admin/R0010301.pli": 193,

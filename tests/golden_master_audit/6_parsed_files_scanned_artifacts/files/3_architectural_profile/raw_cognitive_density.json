@@ -3283,14 +3283,14 @@
       "php/guzzle/StreamHandler.php": 0.979
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 0.566,
-      "php/laravel_core/BladeCompiler.php": 0.915,
+      "php/laravel_core/Application.php": 0.544,
+      "php/laravel_core/BladeCompiler.php": 0.904,
       "php/laravel_core/Collection.php": 1.239,
-      "php/laravel_core/Container.php": 1.013,
-      "php/laravel_core/Facade.php": 0.577,
+      "php/laravel_core/Container.php": 0.999,
+      "php/laravel_core/Facade.php": 0.546,
       "php/laravel_core/LICENSE.md": 0.0,
-      "php/laravel_core/Model.php": 0.943,
-      "php/laravel_core/Router.php": 0.838
+      "php/laravel_core/Model.php": 0.928,
+      "php/laravel_core/Router.php": 0.834
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 0.522,
@@ -3298,7 +3298,7 @@
     },
     "php/magento2": {
       "php/magento2/AbstractBlock.php": 0.946,
-      "php/magento2/AbstractModel.php": 0.961,
+      "php/magento2/AbstractModel.php": 0.944,
       "php/magento2/Application.php": 0.6,
       "php/magento2/Http.php": 0.842,
       "php/magento2/Interceptor.php": 0.879,
@@ -3313,7 +3313,7 @@
       "php/symfony/HttpKernel.php": 0.941,
       "php/symfony/Parser.php": 0.986,
       "php/symfony/Request.php": 1.406,
-      "php/symfony/Router.php": 0.892
+      "php/symfony/Router.php": 0.873
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 0.0
@@ -3326,7 +3326,7 @@
       "php/wordpress/license.txt": 0.0,
       "php/wordpress/plugin.php": 0.953,
       "php/wordpress/wp-login.php": 0.991,
-      "php/wordpress/wp-settings.php": 0.371
+      "php/wordpress/wp-settings.php": 0.302
     },
     "plaintext": {
       "plaintext/SOURCES.md": 0.0

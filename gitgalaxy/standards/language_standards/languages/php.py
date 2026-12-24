@@ -266,6 +266,8 @@ DEFINITION: dict[str, Any] = {
             r"|(?<=\breturn \$)|(?<=\belse \$)|(?<=\becho \$)|(?<=\bprint \$)|(?<=\byield \$)|(?<=\bor \$)|(?<=\band \$)"
             r"|(?<=<\?php \$))"
             r"[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*"
+            # the name never backtracks: a no-break space is both a name byte and `\s`, which is quadratic
+            r"(?![a-zA-Z0-9_\x80-\U0010ffff])"
             # an index may hold one more level of brackets (`$a[$b['k']] = v`)
             r"(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,80}\])*\s*"
             r"(?:(?:\*\*|<<|>>|\?\?|[-+*./%&|^])=(?![=>])"
@@ -279,7 +281,7 @@ DEFINITION: dict[str, Any] = {
             r"(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,80}\])*[ \t]*(?:[-+*./%&|^]|\?\?)?=(?![=>])"
             # #11125: destructuring (`list($a, $b) = v`, `[$a, $b] = v`)
             r"|(?<![>:$\w])list[ \t]*\([^()\n]{0,200}\)[ \t]*=(?![=>])"
-            r"|(?:^|[;{}])[ \t]*\[[ \t]*,?[ \t]*&?\$(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,200}\][ \t]*=(?![=>])"
+            r"|(?:^|[;{}])[ \t]*\[[ \t]*(?:,[ \t]*)?&?\$(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,200}\][ \t]*=(?![=>])"
             # #11125: every core function that changes an array in place; a method or a declaration of
             # the same name (`->sort(`, `function sort(`) is not one. `unset` is `cleanup`'s (corollary 4).
             r"|(?<![>:$\w])(?<!function )(?:array_(?:push|pop|shift|unshift|splice|multisort)"

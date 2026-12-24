@@ -4857,7 +4857,7 @@
         "concurrency": 6.42,
         "dead_code": 0.0,
         "documentation": 21.0,
-        "safety_score": 64.64,
+        "safety_score": 63.02,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -4866,26 +4866,26 @@
         "verification": 35.35
       },
       "file_count": 7,
-      "total_mass": 1907.32
+      "total_mass": 1832.32
     },
     "php/laravel_core": {
       "avg_exposures": {
         "api_exposure": 6.8,
         "churn": 0.0,
-        "cognitive_load": 26.28,
+        "cognitive_load": 25.75,
         "concurrency": 1.62,
         "dead_code": 0.0,
         "documentation": 0.46,
-        "safety_score": 51.17,
+        "safety_score": 50.84,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 87.22,
+        "state_flux": 87.13,
         "tech_debt": 82.12,
         "verification": 60.3
       },
       "file_count": 8,
-      "total_mass": 4478.0
+      "total_mass": 4441.0
     },
     "php/laravel_validation_rules": {
       "avg_exposures": {
@@ -4910,11 +4910,11 @@
       "avg_exposures": {
         "api_exposure": 3.74,
         "churn": 0.0,
-        "cognitive_load": 26.08,
+        "cognitive_load": 25.99,
         "concurrency": 5.49,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 55.43,
+        "safety_score": 55.3,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -4923,17 +4923,17 @@
         "verification": 31.21
       },
       "file_count": 8,
-      "total_mass": 4100.1
+      "total_mass": 4062.1
     },
     "php/symfony": {
       "avg_exposures": {
         "api_exposure": 5.38,
         "churn": 0.0,
-        "cognitive_load": 51.02,
+        "cognitive_load": 50.87,
         "concurrency": 2.43,
         "dead_code": 0.0,
         "documentation": 42.75,
-        "safety_score": 64.0,
+        "safety_score": 63.46,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -4942,7 +4942,7 @@
         "verification": 57.88
       },
       "file_count": 7,
-      "total_mass": 5211.82
+      "total_mass": 5160.82
     },
     "php/symfony_emoji_data": {
       "avg_exposures": {
@@ -4967,20 +4967,20 @@
       "avg_exposures": {
         "api_exposure": 1.18,
         "churn": 0.0,
-        "cognitive_load": 26.93,
+        "cognitive_load": 26.7,
         "concurrency": 2.42,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 59.79,
+        "safety_score": 59.36,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 81.11,
+        "state_flux": 80.31,
         "tech_debt": 33.93,
         "verification": 50.57
       },
       "file_count": 8,
-      "total_mass": 13685.32
+      "total_mass": 13578.32
     },
     "plaintext": {
       "avg_exposures": {

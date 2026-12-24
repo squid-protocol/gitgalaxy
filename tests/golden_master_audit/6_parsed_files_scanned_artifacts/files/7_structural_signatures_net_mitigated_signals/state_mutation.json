@@ -3274,59 +3274,59 @@
       "php/SOURCES.md": 0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 78,
-      "php/guzzle/CurlFactory.php": 129,
-      "php/guzzle/CurlMultiHandler.php": 30,
+      "php/guzzle/Client.php": 67,
+      "php/guzzle/CurlFactory.php": 121,
+      "php/guzzle/CurlMultiHandler.php": 25,
       "php/guzzle/Middleware.php": 9,
-      "php/guzzle/Pool.php": 15,
+      "php/guzzle/Pool.php": 14,
       "php/guzzle/RequestException.php": 15,
-      "php/guzzle/StreamHandler.php": 82
+      "php/guzzle/StreamHandler.php": 80
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 70,
-      "php/laravel_core/BladeCompiler.php": 79,
-      "php/laravel_core/Collection.php": 142,
-      "php/laravel_core/Container.php": 133,
-      "php/laravel_core/Facade.php": 18,
+      "php/laravel_core/Application.php": 68,
+      "php/laravel_core/BladeCompiler.php": 78,
+      "php/laravel_core/Collection.php": 141,
+      "php/laravel_core/Container.php": 125,
+      "php/laravel_core/Facade.php": 17,
       "php/laravel_core/LICENSE.md": 0,
-      "php/laravel_core/Model.php": 133,
-      "php/laravel_core/Router.php": 62
+      "php/laravel_core/Model.php": 130,
+      "php/laravel_core/Router.php": 61
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 7,
       "php/laravel_validation_rules/LICENSE.md": 0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 95,
-      "php/magento2/AbstractModel.php": 60,
+      "php/magento2/AbstractBlock.php": 94,
+      "php/magento2/AbstractModel.php": 59,
       "php/magento2/Application.php": 5,
       "php/magento2/Http.php": 15,
       "php/magento2/Interceptor.php": 27,
       "php/magento2/LICENSE.txt": 0,
-      "php/magento2/Mysql.php": 584,
+      "php/magento2/Mysql.php": 572,
       "php/magento2/ObjectManager.php": 7
     },
     "php/symfony": {
-      "php/symfony/Application.php": 213,
-      "php/symfony/ContainerBuilder.php": 197,
-      "php/symfony/EventDispatcher.php": 30,
+      "php/symfony/Application.php": 210,
+      "php/symfony/ContainerBuilder.php": 189,
+      "php/symfony/EventDispatcher.php": 27,
       "php/symfony/HttpKernel.php": 35,
-      "php/symfony/Parser.php": 58,
-      "php/symfony/Request.php": 283,
-      "php/symfony/Router.php": 31
+      "php/symfony/Parser.php": 57,
+      "php/symfony/Request.php": 277,
+      "php/symfony/Router.php": 29
     },
     "php/symfony_emoji_data": {
       "php/symfony_emoji_data/emoji-ccp.php": 0
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 5,
-      "php/wordpress/class-wp-query.php": 935,
-      "php/wordpress/formatting.php": 829,
-      "php/wordpress/functions.php": 924,
+      "php/wordpress/class-wp-query.php": 911,
+      "php/wordpress/formatting.php": 827,
+      "php/wordpress/functions.php": 916,
       "php/wordpress/license.txt": 0,
-      "php/wordpress/plugin.php": 63,
-      "php/wordpress/wp-login.php": 159,
-      "php/wordpress/wp-settings.php": 31
+      "php/wordpress/plugin.php": 61,
+      "php/wordpress/wp-login.php": 158,
+      "php/wordpress/wp-settings.php": 25
     },
     "plaintext": {
       "plaintext/SOURCES.md": 0

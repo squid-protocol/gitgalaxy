@@ -10854,8 +10854,8 @@
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
         "Compute Cores": 36,
-        "Defensive Guards": 31,
-        "Many-Argument Workhorses": 104,
+        "Defensive Guards": 32,
+        "Many-Argument Workhorses": 103,
         "Parameter Forwarders": 27,
         "Type Conversions": 12
       },

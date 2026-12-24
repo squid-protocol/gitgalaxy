@@ -187,6 +187,42 @@ def test_the_bytes_a_callee_may_write(tmp_path: Path, body: str, ranges: list[tu
 
 
 @pytest.mark.parametrize(
+    "statement",
+    [
+        "EXEC CICS PUT CONTAINER('C') FROM(DFHCOMMAREA)\n               CHANNEL('H') END-EXEC",
+        "EXEC CICS WRITE FILE('F') FROM(COMM-TEXT)\n               RIDFLD(WS-NUM) END-EXEC",
+        "EXEC CICS WRITEQ TS QUEUE('Q') FROM(COMM-CODE) END-EXEC",
+        "STRING COMM-TEXT COMM-CODE DELIMITED BY SIZE\n               INTO WS-COPY",
+        "UNSTRING COMM-TEXT DELIMITED BY ','\n               INTO WS-COPY",
+        "ADD COMM-CODE 1 GIVING WS-NUM",
+        "SUBTRACT COMM-CODE FROM WS-NUM GIVING WS-NUM",
+        "MULTIPLY COMM-CODE BY 2 GIVING WS-NUM",
+        "DIVIDE COMM-CODE BY 2 GIVING WS-NUM",
+    ],
+)
+def test_a_sender_operand_is_a_read(tmp_path: Path, statement: str) -> None:
+    assert _writes(tmp_path, f"           {statement}.\n") == []
+
+
+@pytest.mark.parametrize(
+    ("statement", "ranges"),
+    [
+        ("EXEC CICS WRITE FILE('F') FROM(COMM-TEXT)\n               RIDFLD(COMM-CODE) END-EXEC",
+         [(8, link_readonly.END), (12, link_readonly.END)]),
+        ("EXEC CICS RECEIVE INTO(COMM-TEXT) END-EXEC", [(12, link_readonly.END)]),
+        ("EXEC CICS GET CONTAINER('C') INTO(COMM-CODE) END-EXEC", [(8, link_readonly.END)]),
+        ("STRING WS-COPY DELIMITED BY SIZE\n               INTO COMM-TEXT WITH POINTER COMM-CODE", [CODE, TEXT]),
+        ("UNSTRING WS-COPY INTO COMM-TEXT", [TEXT]),
+        ("ADD 1 WS-NUM GIVING COMM-CODE", [CODE]),
+        ("DIVIDE WS-NUM BY 2 GIVING WS-NUM REMAINDER COMM-CODE", [CODE]),
+        ("SUBTRACT 1 FROM COMM-CODE", [CODE]),
+    ],
+)  # fmt: skip
+def test_a_receiver_operand_is_a_write(tmp_path: Path, statement: str, ranges: list[tuple[int, int]]) -> None:
+    assert _writes(tmp_path, f"           {statement}.\n") == ranges
+
+
+@pytest.mark.parametrize(
     "when",
     ["TRUE\n             WHEN COMM-TEXT(1:2) = 'AB'", "COMM-TEXT\n             WHEN 'A' THRU 'B'"],
 )

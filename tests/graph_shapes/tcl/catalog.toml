@@ -275,10 +275,8 @@ id = "CALL-TCL-010"
 kind = "call"
 title = "command at file level"
 shape = "call:command"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["main.tcl:<module> -> main.tcl:helper"]
-observed = []
 [case.files]
 "main.tcl" = "proc helper {x} {\n    return $x\n}\nhelper 1\n"
 
@@ -287,10 +285,8 @@ id = "CALL-TCL-011"
 kind = "call"
 title = "command substitution at file level"
 shape = "call:command+in-substitution"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["main.tcl:<module> -> main.tcl:helper"]
-observed = []
 [case.files]
 "main.tcl" = "proc helper {x} {\n    return $x\n}\nset a [helper 1]\n"
 

@@ -1,5 +1,5 @@
 {
- "commit": "82c012644",
+ "commit": "f2dbdb030",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "55 multi-step job cases (8 forged from JCL)",
+     "have": "57 multi-step job cases (9 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -1355,7 +1355,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-24T16:32:02Z",
+  "as_of": "2026-12-24T16:55:52Z",
   "core": {
    "closed": 302,
    "open": 15,
@@ -1910,6 +1910,7 @@
       "S4-AUTHORIZATIONS",
       "S4-BILLPAY",
       "S4-FIRST-DAY",
+      "S4-TRANSACTION-TYPES",
       "SORTTEST",
       "TCATBALF",
       "TRANCATG",
@@ -1927,8 +1928,8 @@
       "S0": 0,
       "S1": 7,
       "S2": 0,
-      "S3": 11,
-      "S4": 20
+      "S3": 10,
+      "S4": 21
      },
      "measured": [
       "S0",
@@ -1957,7 +1958,8 @@
      },
      "s2_assumed": 1,
      "s2_without_s1": [],
-     "s3_assumed": 3,
+     "s3_assumed": 2,
+     "s4_assumed": 2,
      "unprovable": {
       "CBEXPORT": {
        "issue": "#5866",

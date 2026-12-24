@@ -26,6 +26,7 @@ from gitgalaxy.tools.cobol_to_java.det import comments as CM
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det import contract as CT
 from gitgalaxy.tools.cobol_to_java.det import dli as DLI
+from gitgalaxy.tools.cobol_to_java.det import dyncall as DYN
 from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import gen as G
 from gitgalaxy.tools.cobol_to_java.det import house_idioms as HOUSE
@@ -116,6 +117,7 @@ class Result:
     source_lines: tuple = ()  # #10921: this program's expanded lines, which the contract reads (none for Assembler)
     program_id: str = ""  # #10921: the PROGRAM-ID this service is (a source can hold several programs)
     outside_lines: frozenset = frozenset()  # #10921: lines of the program file that belong to its other programs
+    dynamic_calls: tuple = ()  # #11688: the contract's dynamic CALL names (det.dyncall.resolved)
 
 
 IMAGE_PIECE = 400  # base64 characters per line of a storage image
@@ -1563,6 +1565,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         siblings=siblings,
         layouts=layouts,
     )  # (det/sibling_calls.py)
+    dynamic_calls = DYN.resolved(gen)
     if gen.zos_comp5:
         why = zos_comp5_refusal(gen, proc, calls, sib_done)
         if why:
@@ -2353,7 +2356,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     in_file = {ln.line for ln in own if ln.file == str(program)}
     outside = frozenset(ln.line for ln in source_lines if ln.file == str(program) and ln.line not in in_file)
     return Result(java, service, stats, siblings_out, record_layouts, sql_hosts, files, own, own_name,
-                  frozenset() if lowered_asm else outside)  # fmt: skip
+                  frozenset() if lowered_asm else outside, dynamic_calls)  # fmt: skip
 
 
 def sync_code(gen: G.Gen, records: list, roots: dict) -> list[str]:

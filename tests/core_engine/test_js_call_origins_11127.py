@@ -2,8 +2,10 @@
 
 from gitgalaxy.core.receiver_types import (
     js_call_result_heads,
+    js_field_call_heads,
     js_field_namespaces,
     js_local_value_scopes,
+    js_module_value_names,
     js_parameter_calls,
     js_type_namespaces,
 )
@@ -85,3 +87,31 @@ def test_field_namespace_needs_every_typing_of_the_name_to_agree():
     assert js_field_namespaces(one) == {"s": "net"}
     assert js_field_namespaces("class A {\n  s = new net.Socket();\n}\n") == {"s": "net"}
     assert js_field_namespaces(one + "class B {\n  s: Socket;\n}\n") == {}
+
+
+def test_a_destructure_from_a_field_or_parameter_binds_its_names():
+    use = "  const {{ run }} = {};\n  run();\n}}\n"
+    for source in ("this.props", "props", "props.handlers"):
+        assert _calls("function f(props) {\n" + use.format(source), "run"), source
+    for source in ("utils", "this", "require('./util')"):
+        assert not _calls("function f(props) {\n" + use.format(source), "run"), source
+
+
+def test_module_values_are_the_column_0_declarations_with_their_own_value():
+    code = (
+        "const a = x || y;\nexport const { b } = make();\nconst c = util.c;\nfunction f() {\n  const d = x || y;\n}\n"
+    )
+    assert js_module_value_names(code) == {"a", "b"}
+
+
+def test_a_two_name_declaration_counts_as_each_names_declaration():
+    code = "function f() {\n  let a, run;\n  run = wrap(1);\n  run();\n}\n"
+    assert _calls(code, "run")
+    assert not _calls(code.replace("wrap(1)", "util.run"), "run")
+
+
+def test_field_call_heads_need_every_assignment_to_be_one_calls_result():
+    one = "this.s = null;\nthis.s = net.connect(80);\n"
+    assert js_field_call_heads(one) == {"s": "net"}
+    for other in ("this.s = jar;\n", "this.s = tls.connect(1);\n", "this.s ||= net.connect(1);\n"):
+        assert js_field_call_heads(one + other) == {}, other

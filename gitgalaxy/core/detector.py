@@ -74,8 +74,10 @@ from gitgalaxy.core.receiver_types import (
     js_call_result_heads,
     js_callback_receivers,
     js_factory_lookup,
+    js_field_call_heads,
     js_field_namespaces,
     js_local_value_scopes,
+    js_module_value_names,
     js_param_scopes,
     js_parameter_calls,
     js_type_namespaces,
@@ -7122,6 +7124,8 @@ class StructuralExtractor:
         self._file_declared_types: dict[str, str | None] | None = None
         self._js_field_namespaces: dict[str, str] = {}
         self._js_factories: Callable[[str], frozenset[str]] | None = None
+        self._js_field_heads: dict[str, str] = {}
+        self._js_module_values: frozenset[str] = frozenset()
         # `literal_shields` copies of the current file's segments, shared by the class pass and the scope filters
         self._shielded_segments: dict[tuple[str, str], str] = {}
         # Pinned explicitly: LANGUAGE_DEFINITIONS (assigned to this same
@@ -9694,6 +9698,7 @@ class StructuralExtractor:
             (u for u in functions if not u.get("is_synthetic_slice")), key=lambda u: int(u.get("start_idx", 0) or 0)
         )
         starts = sorted((u["start_line"], u["name"]) for u in units)
+        module_values = self._js_module_values - {name for _, name in starts}
         # per enclosing unit: each bound name's spans, and the names of the functions written inside it
         inside: dict[int, tuple[dict[str, list[tuple[int, int]]], set[str]]] = {}
         around: list[FunctionNode] = []
@@ -9707,6 +9712,9 @@ class StructuralExtractor:
             bare = [c for c, quals in func.get("calls_out_qualifiers", {}).items() if "" in quals and c != func["name"]]
             if not bare:
                 continue
+            for c in bare:
+                if c in module_values:
+                    func.setdefault("calls_out_receiver_types", {})[f"@param:{c}"] = "1"
             for outer in outers:
                 start = int(outer.get("start_idx", 0) or 0)
                 if start not in inside:
@@ -11722,10 +11730,13 @@ class StructuralExtractor:
             # #8161 (X3): the file's struct/class fields, for `self.x` / `this.x` receivers
             self._file_declared_types = file_field_types(lang_id, self._apply_literal_shield(code, lang_id))
         self._js_field_namespaces, self._js_factories = {}, None
+        self._js_field_heads, self._js_module_values = {}, frozenset()
         if lang_id in ("javascript", "typescript"):
             whole_file = self._apply_literal_shield(code, lang_id)
             self._js_field_namespaces = js_field_namespaces(whole_file)
             self._js_factories = js_factory_lookup(whole_file)
+            self._js_field_heads = js_field_call_heads(whole_file)
+            self._js_module_values = js_module_value_names(whole_file, self._js_factories)
 
         # KNOWN-MACRO SHIELD (tri-comparison sweep, cpp): a function-like macro's own
         # INVOCATION (`OPCODE(OPCODE_OPERATOR) { ... }`, godot/gdscript_vm.cpp's bytecode
@@ -17698,6 +17709,10 @@ class StructuralExtractor:
                 # #10711: the call a receiver arrives from (returned by it, or its callback's parameter) and the
                 # namespace of its written type, for the resolver to judge (`@` = a fact)
                 origins = js_call_result_heads(js_code, receivers) | js_callback_receivers(receivers, js_scopes)
+                # #11127: a field the file only ever assigns a call (`this.s = net.connect(80)`)
+                for r in receivers:
+                    if r.startswith("this.") and not receiver_types.get(r) and r[5:] in self._js_field_heads:
+                        origins[r] = self._js_field_heads[r[5:]]
                 for r, head in origins.items():
                     receiver_types[f"@from:{r}"] = head
                 fields = {

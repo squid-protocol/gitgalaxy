@@ -13,7 +13,7 @@ name:
   * a Db2 program step in a chain that does not name its own JCL job, or carries more than its feeds, inputs, PARM and `forged_job`;
   * a step that starts with a table an earlier step left, unless it is fed what the LAST such step left: the chain would
     silently go back to the seed;
-  * a generated seed, and a table with an identity column (its counter is not in the dump).
+  * a generated seed, and a table whose identity column has given out a number (its counter is not in the dump).
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ def dataset_feeds(step: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 def left_by(case: dict[str, Any]) -> set[str]:
     """The tables a step's run leaves for the next: the ones its case compares. A DSNTIAUL job only reads its tables."""
-    return set((case.get("db2") or {}).get("compare", []))
+    return {*(case.get("db2") or {}).get("compare", []), *case.get("makes", [])}  # `makes`: a DSNTIAD job's own tables
 
 
 def starts_with(case: dict[str, Any]) -> set[str]:
@@ -76,7 +76,7 @@ def check(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
                 raise Unsupported(
                     f"step {name}: feed {PREFIX}{table} is {{'step': a step case, 'dd': '{PREFIX}{table}'}}"
                 )
-            if table not in starts:
+            if table not in starts and not (case.get("db2") or {}).get("seed"):  # else `hand_over` reads the seed
                 raise Unsupported(f"step {name}: its case starts with no table {table}, so none is fed")
             if last.get(table) != feed["step"]:
                 raise Unsupported(f"step {name}: {table} was last left by {last.get(table)}, not {feed['step']}")
@@ -161,17 +161,23 @@ def hand_over(
     statements: list[str] = []
     if seed and seed != "@generate":
         path = common._input_path(case, corpus, seed)
-        if path.suffix.lower() == ".jcl" or spec.get("symbols"):
-            if fed:
-                raise Unsupported(f"step {step['case']}: a table is fed to a case whose seed is a job or has symbols")
+        symbols = spec.get("symbols") or {}
+        if path.suffix.lower() == ".jcl":  # a job's INSERTs, as `equivalence_db2.reset_script` takes them
+            text = equivalence_db2.ddl_text(path, symbols)
+            statements = [st for st in equivalence_db2.split_sql(text, str(seed)) if _INSERT.match(st.strip())]
         else:
-            statements = equivalence_db2.split_sql(path.read_text(encoding="latin-1"), str(seed))
+            text = path.read_text(encoding="latin-1")
+            for k, v in symbols.items():
+                text = text.replace(k, v)
+            statements = equivalence_db2.split_sql(text, str(seed))
     # a table the seed fills but the case does not name: `check` cannot see it without the corpus
     filled = {m[1].upper() for st in statements if (m := _INSERT.match(st.strip()))}
     if stale := sorted((filled & before) - {t.upper() for t in fed}):
         raise Unsupported(f"step {step['case']}: its seed fills {stale[0]}, which an earlier step left; feed it")
     if not fed:
         return case, {}
+    if other := sorted(t for t in fed if t.upper() not in filled and t not in starts_with(case)):
+        raise Unsupported(f"step {step['case']}: its case starts with no table {other[0]}, so none is fed")
     dumps, said = {}, {}
     for table, feed in fed.items():
         data = outputs.get(feed["step"], {}).get(PREFIX + table)
@@ -188,6 +194,23 @@ def hand_over(
     return case, said
 
 
+def _numbers(dump: bytes, column: str) -> list[int]:
+    head, *rows = _rows(dump)
+    at = head.split("|").index(column)
+    return [int(equivalence_db2.split_row(r)[at][1:-1]) for r in rows]
+
+
+def _start(table: str, column: str) -> int:
+    """START WITH of an identity column. Every number below it was written by an INSERT, so the counter has not moved."""
+    schema, name = equivalence_db2._key(table)
+    _, out = equivalence_db2._clp(f"SELECT 'START=' || VARCHAR(START) FROM SYSCAT.COLIDENTATTRIBUTES WHERE TABSCHEMA = "
+                                  f"'{schema}' AND TABNAME = '{name}' AND COLNAME = '{column}';")  # fmt: skip
+    found = re.search(r"^START=(\d+)", out, re.M)
+    if not found:
+        raise Unsupported(f"{PREFIX}{table}: START WITH of {column} could not be read")
+    return int(found[1])
+
+
 def _come_back(case: dict[str, Any], corpus: Path, dumps: dict[str, bytes]) -> None:
     """Fill the side tables, load the case's tables from its new seed and dump the fed ones: each must be, row for row, what
     the earlier step left."""
@@ -195,9 +218,12 @@ def _come_back(case: dict[str, Any], corpus: Path, dumps: dict[str, bytes]) -> N
     equivalence_db2.create(case, corpus)
     equivalence_db2.columns(next(iter(dumps)))
     equivalence_db2._load_meta(list(dumps))
-    for table in dumps:
-        if counted := [c for c, identity in equivalence_db2._META.get(equivalence_db2._key(table), []) if identity]:
-            raise Unsupported(f"{PREFIX}{table}: identity column {counted[0]}: its counter is not handed over")
+    for table, left in dumps.items():
+        for c in [c for c, identity in equivalence_db2._META.get(equivalence_db2._key(table), []) if identity]:
+            if max(_numbers(left, c), default=_start(table, c) - 1) >= _start(table, c):
+                raise Unsupported(
+                    f"{PREFIX}{table}: identity column {c} has given out numbers: its counter is not handed over"
+                )
     equivalence_db2._clp("".join(f"DROP TABLE {side(t)};\n" for t in dumps), check=False)  # an earlier hand-over's
     try:
         equivalence_db2._clp("".join(f"CREATE TABLE {side(t)} LIKE {t};\n" for t in dumps)

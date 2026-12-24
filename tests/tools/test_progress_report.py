@@ -589,6 +589,14 @@ def test_assumed_jobs_count_once_at_their_highest_rung_and_move_no_proven_count(
     assert "| 0 + 1 assumed | 1 + 1 assumed | 0 + 2 assumed |" in row
 
 
+def test_a_one_way_s4_credit_is_labelled():
+    classes = {"operating_keys": {"a#0": "A"}, "counts": {"operating": 1}}
+    sy = pr.system_ladder(1, [], classes=classes, wired_keys=["a#0"], wired=["A"], proven=["A"], s3=["A"], s4=["A"])
+    said = lambda s: [ln for ln in pr._system_ladder_lines({"e": {"system": s}}, "x") if "one-way" in ln]  # noqa: E731
+    assert not said(sy)
+    assert said({**sy, "s4_one_way": ["A"]})[0].endswith("and not back: `e` A.")
+
+
 def test_the_level_estate_has_its_own_system_row_and_is_in_no_estate_total(report):
     import s1_wired
 

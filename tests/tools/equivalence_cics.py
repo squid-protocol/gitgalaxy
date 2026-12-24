@@ -5078,6 +5078,13 @@ def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
                     e.get("event") == "COMMAREA" and sc.get("dto_entry") and isinstance(e.get("commarea"), dict)
                 ):  # #5863: the DTO too (cics_compare.compare_events)
                     e["dto"] = java_commarea(e["commarea"], shape, ca_fields or [], enc)
+                # #11415: an XCTL's object too, when every property is one of this program's (a composite COMMAREA's part
+                # is flat, so `shape`'s own keys are the parts); another program's DTO stays its bytes only
+                if xctl_bytes and set(e["commarea"]) <= set(_leaves(shape)):
+                    try:
+                        e["dto"] = java_commarea(e["commarea"], shape, ca_fields or [], enc)
+                    except UnreadableCommarea as bad:
+                        e["commarea_error"] = str(bad)
                 e["commarea"] = java_area(e.pop("area"), ca_fields or [], enc)
             elif e.get("event") == "COMMAREA" and isinstance(e.get("commarea"), str) and not ca_fields:
                 pass  # #5859: an untyped COMMAREA's end storage: cics_compare.linked_result drops it for a program not LINKed to, as the stub's

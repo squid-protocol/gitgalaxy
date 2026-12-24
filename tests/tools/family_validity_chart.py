@@ -636,7 +636,7 @@ def render_matrix_svg(
     )
     p.append(
         f'<text class="subtitle" x="{left}" y="42">{_fmt_int(s["defined"])} cells have a rule: {s["scored"]} measured against a parser, {_fmt_int(s["planted_only"])} planted-construct test (SOP-004), {_fmt_int(s["decoy_only"])} decoy test only, '
-        f"{_fmt_int(s['untested_any'])} not tested; {_fmt_int(s['na'])} cells are N/A. Hover a cell for its card: every measurement we hold for it. Open this file directly (raw link), not through an image tag. The README figure is the summary of this.</text>"
+        f"{_fmt_int(s['untested_any'])} not tested; {_fmt_int(s['na'])} cells are N/A. Open the raw file and hover over a cell for its card.</text>"
     )
     lx, ly = left, 56
     for i, fill in enumerate(BIN_FILLS):

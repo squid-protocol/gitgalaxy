@@ -1181,11 +1181,31 @@ def _js_call_is_all(code: str, close: int) -> bool:
     return rest[0] in "\r\n" and rest.lstrip()[:1] not in tuple(".?[(|&+")
 
 
-def _js_factory_expr(code: str, call: re.Match[str], pattern: str) -> str:
-    """The factory an object destructure's names come from, or "" when they are not its own member names (an array
-    pattern, a renamed key, a rest), the value is not the call itself or the resolver cannot look the call up."""
-    if not pattern.lstrip().startswith("{") or ":" in pattern or "..." in pattern:
-        return ""
+# one member of a flat object pattern: `add` or `add: plus`
+_JS_FLAT_MEMBER = re.compile(r"(?P<key>" + _TS_IDENT + r")(?:\s{0,40}:\s{0,40}(?P<local>" + _TS_IDENT + r"))?")
+
+
+def _js_member_renames(pattern: str) -> dict[str, str] | None:
+    """local -> member name of the renamed members of a flat object pattern, or None when the pattern is not one (an
+    array pattern, a rest, a nested pattern, a quoted or computed key)."""
+    text = pattern.strip()
+    if not text.startswith("{") or not text.endswith("}"):
+        return None
+    renamed: dict[str, str] = {}
+    for item in text[1:-1].split(","):
+        if not (item := item.strip()):
+            continue
+        member = _JS_FLAT_MEMBER.fullmatch(item)
+        if not member:
+            return None
+        if member.group("local") and member.group("local") != member.group("key"):
+            renamed[member.group("local")] = member.group("key")
+    return renamed
+
+
+def _js_factory_expr(code: str, call: re.Match[str]) -> str:
+    """The factory a flat object destructure's names come from, or "" when the value is not the call itself or the
+    resolver cannot look the call up."""
     depth, opened = 0, call.start("call")
     for at in range(opened, min(len(code), opened + 2000)):
         depth += (code[at] == "(") - (code[at] == ")")
@@ -1201,7 +1221,8 @@ def _js_factory_expr(code: str, call: re.Match[str], pattern: str) -> str:
 def _js_bound_values(
     code: str, declares: Callable[[str], frozenset[str]], starts: list[int] | None = None
 ) -> Iterator[tuple[frozenset[str], int, str]]:
-    """(names, offset of the binding, the factory they are destructured from or "") of each local that holds a value of its own: a call's result (also
+    """(names, offset of the binding, the factory they are destructured from or "", `factory#member` for a renamed
+    member) of each local that holds a value of its own: a call's result (also
     destructured), a field or parameter destructured, a picked value, or a call's result or pick assigned later. A function literal is left out (the unit may
     be that literal under the local's name), and so is a value that names the local (`const done = util.done`).
     `starts` reads only the declarations at these offsets, and no parameter or later assignment."""
@@ -1235,8 +1256,14 @@ def _js_bound_values(
         # a default (`{ cb = noop }`) is read, not bound
         pattern = re.sub(r"=[^,{}\[\]]*+", "", code[m.end() : end])
         names = frozenset(_JS_PATTERN_NAME.findall(pattern))
-        source_call = _js_factory_expr(code, call, pattern) if call else ""
-        yield names - declares(factory) if factory else names, end, source_call
+        members = _js_member_renames(pattern) if call else None
+        source_call = _js_factory_expr(code, call) if call and members is not None else ""
+        renamed = {local: key for local, key in (members or {}).items() if local in names}
+        # a renamed local is not the factory's own declaration, whatever it is called
+        own = names - renamed.keys()
+        yield own - declares(factory) if factory else own, end, source_call
+        for local, key in renamed.items():
+            yield frozenset({local}), end, f"{source_call}#{key}" if source_call else ""
     for decl in (_JS_PICKED_DECL, _JS_CHOICE_DECL):
         for m in _js_matches(decl, code, starts):
             if _own_pick(m.group("value"), m.group("n")):

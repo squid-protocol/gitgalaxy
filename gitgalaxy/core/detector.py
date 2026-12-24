@@ -9757,11 +9757,20 @@ class StructuralExtractor:
                         head = max(covering)[1]
                         bound_outside[c] = head[1:] if head.startswith("=") else ""
             for c, factory in bound_outside.items():
+                head = factory.partition("#")[0]
+                if factory and not any(head in inside[int(u.get("start_idx", 0) or 0)][0] for u in outers):
+                    factory = self._js_imported_factory(factory)
                 types = func.setdefault("calls_out_receiver_types", {})
                 # the unit's own binding, already recorded, hides the outer one
                 if f"@param:{c}" not in types and factory:
                     types[f"@factory:{c}"] = factory
                 types[f"@param:{c}"] = "1"
+
+    def _js_imported_factory(self, expr: str) -> str:
+        """`@factory:` value `expr` with a factory the file imports under another name (`make` of
+        `import { createAdder as make }`) spelled as its definition is."""
+        head, mark, member = expr.partition("#")
+        return self._name_renames.get(head, head) + mark + member
 
     def _apply_literal_shield(self, text: str, lang_id: str | None = None) -> str:
         """`_shield_literals` once per (text, language) per file: it is pure, and the file's text is shielded by
@@ -17704,7 +17713,12 @@ class StructuralExtractor:
             bare = [c for c in calls_out if "" in qualifiers_seen.get(c, ()) and c != name]
             bound = js_scopes + js_local_value_scopes(js_code, self._js_factories)
             js_param_called = js_parameter_calls(js_code, bare, bound)
-            js_factory_calls = {f"@factory:{c}": f for c in js_param_called if (f := js_factory_of(js_code, c, bound))}
+            js_factory_calls = {
+                # a factory the unit itself binds (a parameter `make`) is not the import of that name
+                f"@factory:{c}": f if f.partition("#")[0] in js_param_called else self._js_imported_factory(f)
+                for c in js_param_called
+                if (f := js_factory_of(js_code, c, bound))
+            }
 
         receiver_types: dict[str, str] = {}
         cpp_const_method = False

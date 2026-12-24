@@ -2370,3 +2370,98 @@ expect = ["src/app.js -> u.js"]
 [case.files]
 "src/app.js" = "import u from '../u';\n"
 "u.js" = "export default function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-129"
+kind = "call"
+title = "a function destructured from an imported factory draws its edge to the factory's nested function"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> adder.js:add", "app.js:main -> adder.js:createAdder"]
+[case.files]
+"app.js" = "import { createAdder } from './adder';\nexport function main() {\n  const { add } = createAdder();\n  add(1);\n}\n"
+"adder.js" = "export function createAdder() {\n  function add(x) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-130"
+kind = "call"
+title = "a renamed member of an imported factory draws its edge to the factory's nested function, not to a repo function of the new name"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> adder.js:add", "app.js:main -> adder.js:createAdder"]
+[case.files]
+"app.js" = "import { createAdder } from './adder';\nexport function main() {\n  const { add: plus } = createAdder();\n  plus(1);\n}\n"
+"adder.js" = "export function createAdder() {\n  function add(x) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.js" = "export function plus(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-131"
+kind = "call"
+title = "a factory imported under another name, destructured at module level, keeps its nested edge"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:<module> -> adder.js:createAdder", "app.js:main -> adder.js:add"]
+[case.files]
+"app.js" = "import { createAdder as make } from './adder';\nconst { add } = make();\nexport function main() {\n  add(1);\n}\n"
+"adder.js" = "export function createAdder() {\n  function add(x) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-132"
+kind = "call"
+title = "a factory imported under another name, destructured in an outer function with a renamed member, draws the inner function's edge"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> adder.js:createAdder", "app.js:run -> adder.js:add"]
+[case.files]
+"app.js" = "import { createAdder as make } from './adder';\nexport function main() {\n  const { add: plus } = make();\n  function run() {\n    plus(1);\n  }\n  return run;\n}\n"
+"adder.js" = "export function createAdder() {\n  function add(x) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.js" = "export function plus(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-133"
+kind = "call"
+title = "a parameter named like the factory's import alias is not the import"
+shape = "call:name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import { createAdder as make } from './adder';\nexport function main(make) {\n  const { add } = make();\n  add(1);\n}\n"
+"adder.js" = "export function createAdder() {\n  function add(x) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-134"
+kind = "call"
+title = "a renamed member the factory does not declare draws no edge"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> adder.js:createAdder"]
+[case.files]
+"app.js" = "import { createAdder } from './adder';\nexport function main() {\n  const { sub: add } = createAdder();\n  add(1);\n}\n"
+"adder.js" = "export function createAdder() {\n  function add(x) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.js" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-JS-135"
+kind = "call"
+title = "a factory required under another name keeps the nested edge"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> adder.js:add", "app.js:main -> adder.js:createAdder"]
+[case.files]
+"app.js" = "const { createAdder: make } = require('./adder');\nfunction main() {\n  const { add } = make();\n  add(1);\n}\nmodule.exports = { main };\n"
+"adder.js" = "function createAdder() {\n  function add(x) {\n    return x;\n  }\n  return { add };\n}\nmodule.exports = { createAdder };\n"
+"util.js" = "function add(x) {\n  return x;\n}\nmodule.exports = { add };\n"
+
+[[case]]
+id = "CALL-JS-136"
+kind = "call"
+title = "a function required under another name is called by that name"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> util.js:add"]
+[case.files]
+"app.js" = "const { add: plus } = require('./util');\nfunction main() {\n  plus(1);\n}\nmodule.exports = { main };\n"
+"util.js" = "function add(x) {\n  return x;\n}\nmodule.exports = { add };\n"

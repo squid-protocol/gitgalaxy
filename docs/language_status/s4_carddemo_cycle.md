@@ -123,9 +123,30 @@ card says 0). DL/I is the harness stub (register family I), not IMS.
 Not in a cycle: TRANFILE. Its shipped file is one record of binary zeros, and an online task that reads it computes on
 invalid digits, which GnuCOBOL and z/OS need not treat alike.
 
-## Next slices
+## Slice 5: the transaction-type cycle, over one Db2 table
 
-- A Db2 table handed from step to step: MNTTRDB2, then the online type screens, then TRANEXTR (assumed).
+`tests/equivalence/jobs/carddemo-job-s4-transaction-types.json` hands CARDDEMO.TRANSACTION_TYPE from step to step
+(`tests/tools/equivalence_job_db2.py`): each step's tables are loaded from the rows the step before it left, then dumped and
+compared with them before it runs. A step that would go back to its own seed is refused.
+
+| Step | What it does |
+|---|---|
+| MNTTRDB2 | adds types 08 and 09, corrects the description of 06 |
+| CTLI (COTRTLIC, online) | filtered on 08, lists the type the job added |
+| CTTU (COTRTUPC, online) | adds type 20 |
+| TRANEXTR | unloads both tables: 10 types, 18 categories |
+| TRANTYPE | loads its cluster from the file TRANEXTR wrote: 10 records, type 20 among them |
+
+MNTTRDB2 is at S4. TRANEXTR and TRANTYPE are at S4 (assumed): the record bytes of the unload are assumed (register F7), and
+TRANTYPE reads them.
+
+Stated by the case, not by CardDemo: the order; MNTTRDB2's input, which CardDemo does not ship; what is typed on the screens.
+Its step case deletes type 07, whose table has no categories beside it there; in the cycle the categories are present, and
+Db2 refuses it. Db2 is Db2 LUW, not Db2 for z/OS.
+
+Not in the cycle: TRANCATG. It loads the category unload, and no online task writes that table.
+
+## Next slices
 
 - Take a typed field from an earlier step's records instead of a written id.
 - The job case states the order of jobs and tasks; no schedule is read.

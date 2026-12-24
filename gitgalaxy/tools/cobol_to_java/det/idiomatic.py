@@ -31,7 +31,9 @@ Four semantics-preserving passes that make generated Java read and classify like
     a runtime-length reference modification, ``putPadded`` of its bytes.
 11. ``plain_ordering`` (#11689): an ordering of an item against a literal, SPACES, LOW-VALUES, ZEROS or another PIC X
     item of its width is ``java.util.Arrays.compareUnsigned`` of the bytes; a collating sequence keeps the runtime.
-12. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
+12. ``plain_lifted_compare`` (#11689): a comparison with a lifted ``PIC X`` ``String`` item, both sides of one width:
+    ``equals`` for (in)equality, ``compareUnsigned`` of the bytes for an ordering.
+13. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
     more plain-literal 88s name the states of.
 """
 
@@ -727,6 +729,71 @@ def plain_ordering(java: str) -> tuple[str, int]:
     java, items = _rewrite_zero_tests(java, "Cobol.compare(", literal_or_item, _ORDERS_ZERO)
     java, figures = _rewrite_zero_tests(java, "Cobol.compareFigurative(", figurative, _ORDERS_ZERO)
     return java, items + figures
+
+
+_LIFTED_TEXT_DECL = re.compile(r"^    private String (\w+);  // [\w-]+ PIC ((?:X(?:\(\d+\))?)+)$", re.MULTILINE)
+_PIC_X = re.compile(r"X(?:\((\d+)\))?")
+
+
+def lifted_text_widths(java: str) -> dict[str, int]:
+    """The characters of each lifted ``PIC X`` item, from its field's declaration comment. Read before the passes that
+    turn a field into a local, which drops the comment. A name also declared as another type is left out."""
+    strings = _string_names(java)
+    return {
+        m[1]: sum(int(n or 1) for n in _PIC_X.findall(m[2]))
+        for m in _LIFTED_TEXT_DECL.finditer(java)
+        if m[1] in strings
+    }
+
+
+def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
+    """Rewrite a comparison with a lifted ``String`` item: ``Cobol.compareText(a, b, CS)`` (``b`` another item or a
+    literal) and ``Cobol.compare(field, b, CS)`` (``field`` a ``PIC X`` item), each with ``== 0``, ``!= 0`` or an
+    ordering. A lifted item always holds exactly its width (``Cobol.putText``) and a record charset has one byte per
+    character, so with both sides at one width nothing is padded: (in)equality is ``equals`` and an ordering is
+    ``compareUnsigned`` of the bytes. Unequal or unknown widths and a collating sequence are kept."""
+    texts = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, java.splitlines()) if m}
+
+    def item(name: str, other: str) -> str | None:
+        if (width := lifted.get(name)) is None:
+            return None
+        if literal := _PLAIN_LITERAL.fullmatch(other):
+            fitted = _fitted_literal(literal[1], width)
+            return None if fitted is None else f'"{fitted}"'
+        return other if lifted.get(other) == width else None
+
+    def field(operand: str, name: str) -> bool:
+        width = _operand_width(operand, texts)
+        return width is not None and width == lifted.get(name)
+
+    def item_equality(args: list[str]) -> str | None:
+        other = item(args[0], args[1])
+        return None if other is None else f"{args[0]}.equals({other})"
+
+    def item_ordering(args: list[str]) -> str | None:
+        other = item(args[0], args[1])
+        if other is None:
+            return None
+        return f"java.util.Arrays.compareUnsigned({args[0]}.getBytes(CS), {other}.getBytes(CS))"
+
+    def field_equality(args: list[str]) -> str | None:
+        return f"Cobol.text({args[0]}, CS).equals({args[1]})" if field(*args[:2]) else None
+
+    def field_ordering(args: list[str]) -> str | None:
+        if not field(*args[:2]):
+            return None
+        return f"java.util.Arrays.compareUnsigned({args[0]}.raw(), {args[1]}.getBytes(CS))"
+
+    count = 0
+    for call, plain, zero_test in (
+        ("Cobol.compareText(", item_equality, _EQUALS_ZERO),
+        ("Cobol.compareText(", item_ordering, _ORDERS_ZERO),
+        ("Cobol.compare(", field_equality, _EQUALS_ZERO),
+        ("Cobol.compare(", field_ordering, _ORDERS_ZERO),
+    ):
+        java, n = _rewrite_zero_tests(java, call, plain, zero_test)
+        count += n
+    return java, count
 
 
 def _rewrite_statements(java: str, call: str, plain: Callable[[list[str]], str | None]) -> tuple[str, int]:

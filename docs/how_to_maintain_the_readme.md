@@ -4,8 +4,8 @@ description: "The rules for the root README and for the network of READMEs under
 # How to Maintain the GitGalaxy README
 
 This page holds the rules for the root `README.md` and for every other README in the repository. Use it each time
-you touch one. The root README was rebuilt on 2026-12-06 after a seven-reviewer pass; the section order below is the
-one that shipped then.
+you touch one. The root README was rebuilt on 2026-12-06 after a seven-reviewer pass; its section order was
+revised on 2026-12-24.
 
 The tone bar is the README's own "How we validated it" section. It states a limit before a reader has to find it,
 and every claim links to something a reader can inspect (a ledger, a baseline file, a corpus).
@@ -53,23 +53,31 @@ closing morals, dates as YYYY-MM-DD.
    three-sentence description that ends with the license, three stat tiles (average scan
    rate, languages, install dependencies), the nav row.
 2. **Quickstart**: install, the free-tier key, `galaxyscope`, `--llm-only`, the Python floor, the other modes.
-3. **What a scan gives you**: the scan film, the "You ask" table, the curl example. Collapsed: the seven reports,
-   the brief's contents with the cics-genapp example, the language table.
-4. **How it works**: the one-function film and the BLAST origin in a paragraph. Collapsed: where the BLAST
+3. **How it works** (owner, 2026-12-24: the call graph film goes front and center): the one-function film, then the
+   call graph film with its precision and recall in one paragraph, then the BLAST origin. Collapsed: where the BLAST
    comparison stops.
-5. **What it has found**: one table, a row per study, with a Limit column. Add a row only for a published study.
-6. **How we validated it**: the upper-bound caveat and the seven measurements. Collapsed, one section each: the
+4. **Where it fits, and where it doesn't**: the explicit-calls test and the table of program types, labeled as a
+   judgment. The probes and the list of gaps are in `docs/what_it_reads_well.md`. Change both together.
+5. **What a scan gives you**: the scan film, the "You ask" table. Collapsed: the curl example, the seven reports,
+   the brief's contents with the cics-genapp example, the language table.
+6. **Go further with a finished scan**: the home of the `gitgalaxy` commands, one table row each with the question it
+   answers, and one worked example. Mark a new command with the version that adds it, so the note stays true on PyPI. A command that has not merged gets one
+   line under "In development" with its issue, and no claim about results.
+7. **What it has found**: one table, a row per study, with a Limit column. Add a row only for a published study.
+8. **How we validated it**: the upper-bound caveat and the seven measurements. Collapsed, one section each: the
    three per-language matrices, function validation, call graph and import graph validation, keyword validation,
-   cross-language consistency. Visible: what it does not claim.
-7. **Every size, in seconds**: the chart, the batch average and one labeled single run. Collapsed: the model, the
-   median and the comparison with the previous batch.
-8. **What GitGalaxy is, and isn't**: two paragraphs and the tool table.
-9. **CICS to Java, built on the scanner**: a short pointer, the progress chart, and a collapsed "how a port is made
+   cross-language consistency. Each embeds its full live chart from the `generated` branch, in place of a summary table
+   (owner, 2026-12-24). When a chart and the text give different figures, say why beside the chart. Visible: what it
+   does not claim.
+9. **Every size, in seconds**: the chart, the batch average and one labeled single run. Collapsed: the model, the
+   median and how batches vary. Refresh the tile, the text and the log link together when a new batch is published.
+10. **What GitGalaxy is, and isn't**: two paragraphs and the tool table.
+11. **CICS to Java, built on the scanner**: a short pointer, the progress chart, and a collapsed "how a port is made
    and checked" with its limit.
-10. **Privacy and deployment**: a paragraph. Collapsed: the offline guarantee, command by command.
-11. **Installation**: the three install lines and CI templates. Collapsed: zero-dependency mode.
-12. **Repository map**: the README network's top level. Collapsed: sibling repositories and reference documents.
-13. **License.**
+12. **Privacy and deployment**: a paragraph. Collapsed: the offline guarantee, command by command.
+13. **Installation**: the three install lines and CI templates. Collapsed: zero-dependency mode.
+14. **Repository map**: the README network's top level. Collapsed: sibling repositories and reference documents.
+15. **License.**
 
 Refresh the worked examples by rerunning `galaxyscope --llm-only` on the same repositories. Do not edit their
 numbers by hand. Generated pages (the progress chart, the language matrices, the keyword chart) are linked or

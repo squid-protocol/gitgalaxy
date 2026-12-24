@@ -896,9 +896,12 @@ def layout_fields(
     a record is BUILT from (a scenario's COMMAREA, generated inputs), as the DTO lists them; a record COMPARED is
     read with every occurrence."""
     import cobol_answer_key as ak
+    import hlasm_dsect
 
     path = corpus / copybook
     dirs = copy_dirs if copy_dirs is not None else [path.parent, corpus]
+    if hlasm_dsect.is_hlasm_file(path):
+        return hlasm_dsect.layout_fields(corpus, copybook, record, dirs, occurrences)
     unresolved: list[tuple[int, str]] = []
     text = _expanded_lines(path, dirs, unresolved)
     items = [it for it in ak._data_items(ak.Source(path, list(enumerate(text, 1)))) if it["level"] not in (66, 88)]

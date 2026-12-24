@@ -443,6 +443,29 @@
    "why": "a refused SYNCPOINT (INVREQ, RESP2 200) with no RESP or HANDLE CONDITION: the default action abends the task"
   },
   {
+   "name": "syncpoint-rolledback",
+   "mq_messages": {
+    "CARDDEMO.REQUEST.QUEUE": [
+     {
+      "data": "INQA00000000001",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.ACCT",
+      "correlid": "REQ-0001"
+     }
+    ]
+   },
+   "faults": [
+    {
+     "cmd": "SYNCPOINT",
+     "file": "-",
+     "nth": 1,
+     "resp": "ROLLEDBACK"
+    }
+   ],
+   "why": "a SYNCPOINT driven into rollback (ROLLEDBACK, no RESP2) with no RESP or HANDLE CONDITION: the default action abends the task"
+  },
+  {
    "name": "account-found-no-aid",
    "termid": "",
    "no_aid": true,

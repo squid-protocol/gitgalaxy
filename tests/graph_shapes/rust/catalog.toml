@@ -950,3 +950,164 @@ expect = ["src/geom.rs -> src/geom/shape/circle.rs", "src/geom.rs -> src/geom/sh
 "src/geom/shape.rs" = "pub mod circle;\npub mod square;\n"
 "src/geom/shape/circle.rs" = "pub struct Circle;\n"
 "src/geom/shape/square.rs" = "pub struct Square;\n"
+
+[[case]]
+id = "CALL-RS-022"
+kind = "call"
+title = "method called on an indexed element"
+shape = "call:other+in-fn"
+status = "gap"
+issue = 11127
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+observed = ["src/lib.rs:go -> src/motor.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pumps: &[Pump]) {\n    pumps[0].run();\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-023"
+kind = "call"
+title = "method called on a parenthesised dereference"
+shape = "call:other+in-fn"
+status = "gap"
+issue = 11127
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+observed = ["src/lib.rs:go -> src/motor.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pump: &Pump) {\n    (*pump).run();\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-024"
+kind = "call"
+title = "trait method called on a string literal"
+shape = "call:other+in-fn"
+status = "gap"
+issue = 11127
+expect = ["src/lib.rs:go -> src/wail.rs:shout"]
+observed = ["src/lib.rs:go -> src/shout.rs:shout"]
+[case.files]
+"src/lib.rs" = "mod shout;\nmod wail;\nuse crate::shout::Shout;\n\npub fn go() {\n    \"hi\".shout();\n}\n"
+"src/shout.rs" = "pub trait Shout {\n    fn shout(&self);\n}\n"
+"src/wail.rs" = "use crate::shout::Shout;\n\nimpl Shout for str {\n    fn shout(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-025"
+kind = "call"
+title = "function held in a field and called"
+shape = "call:other+in-fn"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "pub struct K {\n    hook: fn(),\n}\n\nfn hook() {}\n\nimpl K {\n    pub fn go(&self) {\n        (self.hook)();\n    }\n}\n"
+
+[[case]]
+id = "CALL-RS-026"
+kind = "call"
+title = "method called on a captured typed parameter inside a closure"
+shape = "call:selector+in-closure"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pump: &Pump, xs: &[u8]) {\n    xs.iter().for_each(|_| pump.run());\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-027"
+kind = "call"
+title = "method called on a typed closure parameter"
+shape = "call:selector+in-closure"
+status = "gap"
+issue = 11127
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+observed = ["src/lib.rs:go -> src/motor.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pumps: &[Pump]) {\n    pumps.iter().for_each(|m: &Pump| m.run());\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-028"
+kind = "call"
+title = "method called on an element of a typed slice inside a closure"
+shape = "call:selector+in-closure"
+status = "gap"
+issue = 11127
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+observed = ["src/lib.rs:go -> src/motor.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pumps: &[Pump]) {\n    pumps.iter().for_each(|m| m.run());\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-029"
+kind = "call"
+title = "call of a macro_rules macro inside a closure"
+shape = "call:macro+in-closure"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "macro_rules! shout {\n    () => {};\n}\n\npub fn go(xs: &[u8]) {\n    xs.iter().for_each(|_| shout!());\n}\n"
+
+[[case]]
+id = "CALL-RS-030"
+kind = "call"
+title = "call in the argument of a macro inside a closure"
+shape = "call:macro+in-closure"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:label"]
+[case.files]
+"src/lib.rs" = "fn label(x: u8) -> u8 {\n    x\n}\n\npub fn go(xs: &[u8]) {\n    xs.iter().for_each(|x| println!(\"{}\", label(*x)));\n}\n"
+
+[[case]]
+id = "CALL-RS-031"
+kind = "call"
+title = "module-path call with wrapped arguments"
+shape = "call:scoped+in-fn+multiline"
+status = "supported"
+expect = ["src/lib.rs:go -> src/util.rs:run"]
+[case.files]
+"src/lib.rs" = "mod util;\n\npub fn go() {\n    util::run(\n        1,\n        2,\n    );\n}\n"
+"src/util.rs" = "pub fn run(a: u8, b: u8) -> u8 {\n    a + b\n}\n"
+
+[[case]]
+id = "CALL-RS-032"
+kind = "call"
+title = "associated function of an imported type with wrapped arguments"
+shape = "call:scoped+in-fn+multiline"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:new"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go() {\n    let _m = Pump::new(\n        1,\n    );\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn new(_a: u8) -> Self {\n        Motor\n    }\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn new(_a: u8) -> Self {\n        Pump\n    }\n}\n"
+
+[[case]]
+id = "CALL-RS-033"
+kind = "call"
+title = "method chained on an associated function inside a closure"
+shape = "call:chained+in-closure"
+status = "gap"
+issue = 11127
+expect = ["src/lib.rs:go -> src/pump.rs:new", "src/lib.rs:go -> src/pump.rs:run"]
+observed = ["src/lib.rs:go -> src/motor.rs:run", "src/lib.rs:go -> src/pump.rs:new"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(xs: &[u8]) {\n    xs.iter().for_each(|_| Pump::new().run());\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn new() -> Self {\n        Motor\n    }\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn new() -> Self {\n        Pump\n    }\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-034"
+kind = "call"
+title = "method chained on a call of a local function inside a closure"
+shape = "call:chained+in-closure"
+status = "supported"
+expect = ["src/lib.rs:go -> src/lib.rs:build", "src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\nfn build() -> Pump {\n    Pump\n}\n\npub fn go(xs: &[u8]) {\n    xs.iter().for_each(|_| build().run());\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"

@@ -261,7 +261,8 @@ def eq_cics() -> Any:
 def commarea_names(case: dict[str, Any], corpus: Path) -> set[str] | None:
     if case.get("kind") != "cics" or not case.get("commarea"):
         return None
-    return {f["name"] for f in eq_cics().commarea_fields(corpus, case)}
+    # a table's field once (as the DTO lists it) and each occurrence, NAME(3): the harness takes both
+    return {f["name"] for occ in (False, True) for f in eq_cics().commarea_fields(corpus, case, occurrences=occ)}
 
 
 def cics_inputs(case: dict[str, Any], corpus: Path) -> dict[str, dict[str, Any]]:

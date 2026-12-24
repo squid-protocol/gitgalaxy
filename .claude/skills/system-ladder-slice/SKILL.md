@@ -107,7 +107,7 @@ $PY tests/tools/pr_ship.py N      # push, wait for the runs, mark ready, watch; 
 ## S4: a cycle
 
 A job case with `"cycle": true` mixes batch jobs and online tasks over the same data. Each task states `cics.shows` (with no
-screen, `cics.replies`: what the queue message it left holds). An IMS database passes by `feeds` `"IMS <DBD>"`; the batch
+screen, `cics.replies`: what the queue message it left holds). An IMS database passes by `feeds` `"IMS <DBD>"`, a Db2 table by `"DB2 <SCHEMA.TABLE>"`; the batch
 steps run through their generated jobs (`forged_job`, or a `.forged.json` beside the case). Record it with
 `$PY tests/tools/s4_cycle_proofs.py --write` after S3: only an S3 job can be credited.
 Nothing in CI runs a cycle: when a step case's inputs change, re-run the cycles that use it (#11884 left one stale).

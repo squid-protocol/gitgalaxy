@@ -578,10 +578,10 @@ class Cics(
             self._receiving, self._kinds = False, None
 
     def read_field(self, text: str) -> str:
-        """An operand the command only reads (FROM, a READ's RIDFLD): nothing to unpack after it. #10822: a typed `X`
-        item (or a plain alias of one) stays typed, its bytes packed as the operand; any other is `field`'s."""
-        with self.g.reading():
-            return self.g.receiver(self.ref(text), {})
+        """An operand the command only reads (FROM, a READ's RIDFLD): nothing to unpack after it. #10822: a typed
+        item, text or number (or a plain alias of one), stays typed, its bytes packed as the operand (`Gen.operand`);
+        any other is `field`'s."""
+        return self.g.operand(self.ref(text))
 
     def linkage_record(self, text: str) -> bool:
         """Whether the operand is a LINKAGE 01 record (a SET ADDRESS OF can window it onto a larger block)."""
@@ -901,12 +901,15 @@ class Cics(
 
     def overrun_bytes(self, opts: dict) -> None:
         """#10822: a LINK / XCTL LENGTH longer than its COMMAREA, or one not known here, hands the other program the
-        storage that follows the area in the record: the items there are used through their bytes."""
+        storage that follows the area in the record: the items there are used through their bytes. A file WRITE /
+        REWRITE reads FROM's record the same way (`record_from`)."""
         length = opts.get("LENGTH")
-        if not length or not opts.get("COMMAREA") or not getattr(self.g, "lifted", None):
+        file = opts.get("FILE") or opts.get("DATASET")
+        source = opts.get("COMMAREA") or (opts.get("FROM") if file else None)
+        if not length or not source or not getattr(self.g, "lifted", None):
             return
         try:
-            area = self.g.resolve(self.ref(opts["COMMAREA"]))
+            area = self.g.resolve(self.ref(source))
         except (CicsError, Untranslatable, E.ExprError):
             return
         n = self.constant_int(length)

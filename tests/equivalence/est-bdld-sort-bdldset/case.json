@@ -1,0 +1,26 @@
+{
+ "corpus": "estate-crucible",
+ "program": "DFSORTST",
+ "program_source": "@case/DFSORTST.cbl",
+ "copy_dirs": [
+  "estate/apps/BDLD/copybook"
+ ],
+ "job": "BDLDSET",
+ "step": "SET010",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "SORTIN": {
+   "input": "@case/sortin.txt",
+   "organization": "sequential",
+   "reclen": 40
+  },
+  "SORTOUT": {
+   "organization": "sequential",
+   "reclen": 40,
+   "compare": true,
+   "copybook": "estate/apps/BDLD/copybook/BDLREC.cpy"
+  }
+ },
+ "notes": "estate-crucible Batch Badlands (#7065, BDLD): job BDLDSET step SET010, a DFSORT step, not a COBOL program: SORT FIELDS=(1,10,CH,A). DFSORTST.cbl is that step lowered by gitgalaxy/tools/cobol_to_java/det/dfsort.py; GnuCOBOL runs it (the oracle), the port is its det translation. The estate ships no data: sortin.txt is 50 MADE-UP records in the BDLREC layout (seed 7065), one per account key, unsorted, the keys a mix of digits, letters and short space-padded ones, so EBCDIC order (letters before digits) differs from ASCII order. The step has no EQUALS, so no key repeats (register F4). BDLREC.cpy starts at level 05, so the layout names BDL-ACCT and the other 30 bytes are compared as bytes. The oracle is GnuCOBOL, not z/OS."
+}

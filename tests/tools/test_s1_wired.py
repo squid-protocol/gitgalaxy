@@ -227,6 +227,28 @@ def test_every_operating_training_job_is_wired_in_the_committed_records():
     import job_class
 
     wired, classes = s1.load(), job_class.load()
-    assert set(classes) == set(wired) == set(s1.ESTATES)
+    assert set(classes) == set(wired) == set(s1.RECORDED)
     lost = {e: sorted(set(c["operating_keys"]) - set(wired[e]["wired_keys"])) for e, c in classes.items()}
+    lost.pop(s1.LEVEL_ESTATE)  # written to be hard (#7065): its unwired jobs are the work, listed by `s_ladder.py next`
     assert not {e: keys for e, keys in lost.items() if keys}
+
+
+def test_the_level_estate_is_read_from_its_measured_apps_only(tmp_path, monkeypatch):
+    import mainframe_corpus
+
+    for app in (*s1.LEVEL_APPS, "HELDOUT"):
+        jcl = tmp_path / "checkout" / "estate" / "apps" / app / "jcl"
+        jcl.mkdir(parents=True)
+        (jcl / f"{app}.jcl").write_text(f"//{app[:8]} JOB\n//S1 EXEC PGM=IEFBR14\n", encoding="utf-8")
+    monkeypatch.setattr(mainframe_corpus, "require_clone", lambda corpus: tmp_path / "checkout")
+    root = s1.estate_dir(tmp_path / "corpora", s1.LEVEL_ESTATE, tmp_path / "work")
+    assert [job for _, job in s1.census_jobs(root)] == list(s1.LEVEL_APPS)
+
+
+def test_a_training_estate_the_corpora_lack_is_no_directory(tmp_path):
+    assert s1.estate_dir(tmp_path, "zecs", tmp_path) is None
+
+
+def test_the_recorded_level_jobs_come_from_the_measured_apps():
+    keys = s1.load()[s1.LEVEL_ESTATE]["wired_keys"]
+    assert keys and {k.split("/")[2] for k in keys} == set(s1.LEVEL_APPS)

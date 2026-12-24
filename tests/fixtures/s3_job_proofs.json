@@ -1,6 +1,6 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "d15f22152",
+  "commit": "08f1ba5ec",
   "runs": [
     "carddemo-job-acctfile (derived)",
     "carddemo-job-cardfile (derived)",
@@ -41,6 +41,7 @@
     "carddemo-nightly.forged",
     "cbsa-job-bankdata",
     "cbsa-job-btchsql",
+    "estate-job-bdldset.forged",
     "genapp-job-genadb2",
     "genapp-job-genavsam (derived)",
     "hcaz-job-hczmdb2",
@@ -118,6 +119,12 @@
           "register": "Q12"
         }
       }
+    },
+    "estate-crucible": {
+      "proven_jobs": [
+        "BDLDSET"
+      ],
+      "not_proven": {}
     },
     "example-health-apis": {
       "proven_jobs": [],

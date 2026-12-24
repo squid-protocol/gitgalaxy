@@ -1498,7 +1498,7 @@
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": "Type Conversions Files",
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": "Test Methods Files",
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": "Large Core Modules",
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": "Test Methods Files",
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": "Many-Argument Workhorses Files",
       "dockerfile/moby/builder/dockerfile/evaluator.go": "Large Core Modules",
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": "Test Methods Files",
       "dockerfile/moby/builder/dockerfile/imagecontext.go": "Large Core Modules",

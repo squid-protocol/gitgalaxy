@@ -25,7 +25,6 @@ VALIDIN1 EQU   *
          MVC   COOUTDT+5(2),COINPDT+4
          MVI   COOUTDT+7,C'-'
          MVC   COOUTDT+8(2),COINPDT+6
-         SR    R15,R15
          B     EXITL
 VALIDIN2 EQU   *
          CLI   COOUTYPE,C'1'
@@ -33,14 +32,13 @@ VALIDIN2 EQU   *
          MVC   COOUTDT(4),COINPDT
          MVC   COOUTDT+4(2),COINPDT+5
          MVC   COOUTDT+6(2),COINPDT+8
-         SR    R15,R15
          B     EXITL
 GOTOERR  EQU   *
          MVC   COERMSG(13),=C'INVALID INPUT'
-         LA    R15,8
 EXITL    EQU   *
          L     R13,SAVE+4
          LM    R14,R12,12(R13)
+         SR    R15,R15
          BR    R14
 SAVE     DS    18F
          COPY  COCDATFT

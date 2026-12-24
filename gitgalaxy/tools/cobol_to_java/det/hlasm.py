@@ -880,6 +880,26 @@ class _Lowering:
             self._reg(s, ops[0]) == 14 and self._reg(s, ops[1]) == 12 and disp == 12 and self._reg(s, m.group(2)) == 13
         )
 
+    def _is_keep_r15_restore(self, s: Stmt, ops: list[str]) -> bool:
+        """`LM 0,12,20(13)` or `L 14,12(,13)`: the two halves of the OS/360 return that leaves R15, the code, alone."""
+        if not self.batch or len(ops) != (3 if s.op == "LM" else 2):
+            return False
+        m = _DYN.fullmatch(ops[-1].strip())
+        if not m:
+            return False
+        base, index = m.group(3), m.group(2).strip()
+        if base is not None and index:
+            return False
+        regs = [self._reg(s, o) for o in ops[:-1]]
+        want = ([0, 12], 20) if s.op == "LM" else ([14], 12)
+        return (regs, self._number(m.group(1))) == want and self._reg(s, base.strip() if base else index) == 13
+
+    def _sets_return_code(self, s: Stmt, ops: list[str]) -> bool:
+        """`SR 15,15`, `XR 15,15` or `LA 15,n`: R15 set again from no register an `LM` has just restored."""
+        if len(ops) != 2 or s.op not in ("SR", "XR", "LA") or self._reg(s, ops[0]) != 15:
+            return False
+        return self._number(ops[1]) is not None if s.op == "LA" else self._reg(s, ops[1]) == 15
+
     def _r1_param_slot(self, s: Stmt, op_text: str) -> int | None:
         """In batch mode, `disp(R1)` or `disp(,R1)` (disp multiple of 4) -> 0-based parameter index, else None."""
         if not self.batch:
@@ -1309,6 +1329,7 @@ class _Lowering:
         k = 0
         save_reg: int | None = None
         in_epilogue = False
+        r15_lost = False  # `LM 14,12` reloads R15 too: the caller's entry address, not the code set before it
         dispatches: list[tuple[int, Stmt, str, int]] = []  # (body idx, stmt, reg cell, indent)
         idx = 0
         while idx < len(code):
@@ -1325,6 +1346,8 @@ class _Lowering:
                 continue
             body.append(f"      *    {self.file.rsplit('/', 1)[-1]}:{s.line}: {s.op} {s.operands}"[:72].rstrip())
             ops = _args(s.operands) if s.op != "EXEC" else []
+            if r15_lost and self._sets_return_code(s, ops):
+                r15_lost = False
             if s.op == "UNPK" and idx < len(code):
                 fused = self._unpk_oi_fused(s, code[idx], ops)
                 if fused is not None:
@@ -1350,9 +1373,13 @@ class _Lowering:
                 if not self._is_std_save_op(s, ops):
                     raise self.refuse(s, f"STM {s.operands}")
             elif s.op == "LM":
-                if not self._is_std_save_op(s, ops):
+                if self._is_std_save_op(s, ops):
+                    r15_lost = True
+                elif not self._is_keep_r15_restore(s, ops):
                     raise self.refuse(s, f"LM {s.operands}")
                 in_epilogue = True
+            elif s.op == "L" and self._is_keep_r15_restore(s, ops):
+                pass
             elif (
                 self.batch
                 and s.op == "LA"
@@ -1581,6 +1608,8 @@ class _Lowering:
                 elif rmask != 15:
                     raise self.refuse(s, f"conditional {s.op}")
                 elif self.batch and self._reg(s, reg_arg) == 14 and (in_epilogue or not self.returns):
+                    if r15_lost:
+                        raise self.refuse(s, f"{s.op} {s.operands}: R15 is not set again after `LM 14,12` restored it")
                     if 15 in self.used_regs:
                         body.append("           MOVE HL-R15 TO RETURN-CODE")
                     body.append("           GOBACK")

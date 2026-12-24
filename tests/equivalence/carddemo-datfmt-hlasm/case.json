@@ -13,7 +13,7 @@
    "size": 80
   }
  ],
- "notes": "#11938 Slice 8a / #4510: batch CALLable S/370 HLASM subroutine derived from AWS CardDemo COBDATFT.asm + app/maclib/COCDATFT.mac, with exact explicit lengths on CLC COINPDT+4(1),=C'-' and MVC COERMSG(13),=C'INVALID INPUT' (avoiding AWS COBDATFT's literal-pool over-reads). Lowered whole by det/hlasm.py, translated with zero holes by det/program.py, proved end-to-end (GnuCOBOL vs det Java), and era-compatible with MVS 3.8J IFOX00.",
+ "notes": "#11938 Slice 8a / #4510: batch CALLable S/370 HLASM subroutine derived from AWS CardDemo COBDATFT.asm + app/maclib/COCDATFT.mac, with exact explicit lengths on CLC COINPDT+4(1),=C'-' and MVC COERMSG(13),=C'INVALID INPUT' (avoiding AWS COBDATFT's literal-pool over-reads). COBDATFT sets R15 to 0 after restoring the registers, so every call returns 0. It differs from COBDATFT on the error path: COBDATFT's 20-byte `CLC` never rejects a type-1 date with a hyphen, and its 38-byte `MVC` copies bytes past the message. Lowered whole by det/hlasm.py, translated with zero holes by det/program.py, proved end-to-end (GnuCOBOL vs det Java), and era-compatible with MVS 3.8J IFOX00.",
  "calls": [
   {
    "name": "type1-to-iso",
@@ -41,14 +41,14 @@
    "args": [
     "12026-12-24          1"
    ],
-   "why": "input type 1 containing '-' at COINPDT+4 -> GOTOERR ('INVALID INPUT'), RC=8"
+   "why": "input type 1 containing '-' at COINPDT+4 -> GOTOERR ('INVALID INPUT'), RC=0 as in COBDATFT"
   },
   {
    "name": "type1-bad-outtype",
    "args": [
     "120261224            2"
    ],
-   "why": "input type 1 with mismatched COOUTYPE='2' -> GOTOERR ('INVALID INPUT'), RC=8"
+   "why": "input type 1 with mismatched COOUTYPE='2' -> GOTOERR ('INVALID INPUT'), RC=0 as in COBDATFT"
   },
   {
    "name": "type2-to-compact",
@@ -69,14 +69,14 @@
    "args": [
     "22026-12-24          1"
    ],
-   "why": "input type 2 with mismatched COOUTYPE='1' -> GOTOERR ('INVALID INPUT'), RC=8"
+   "why": "input type 2 with mismatched COOUTYPE='1' -> GOTOERR ('INVALID INPUT'), RC=0 as in COBDATFT"
   },
   {
    "name": "invalid-intype",
    "args": [
     "920261224            1"
    ],
-   "why": "unknown COINTYPE='9' falls through to GOTOERR ('INVALID INPUT'), RC=8"
+   "why": "unknown COINTYPE='9' falls through to GOTOERR ('INVALID INPUT'), RC=0 as in COBDATFT"
   }
  ]
 }

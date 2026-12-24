@@ -82,7 +82,8 @@ GOTOERR  EQU   *
          LA    R15,8
 EXITL    EQU   *
          L     R13,SAVE+4
-         LM    R14,R12,12(R13)
+         L     R14,12(,R13)
+         LM    R0,R12,20(R13)
          BR    R14
 SAVE     DS    18F
          COPY  COCDATFT
@@ -258,3 +259,35 @@ def test_batch_csect_runs_end_to_end_in_equivalence_call_harness(tmp_path: Path)
     assert v1["COOUTDT"] == "20261224" and v1["COERMSG"] == "" and rc1 == "+0000"
     v2, rc2 = decode_call(2)
     assert v2["COERMSG"] == "INVALID INPUT" and rc2 == "+0008"
+
+
+def _returning(*epilogue: str) -> str:
+    body = ["RCPROG   CSECT", "         STM   14,12,12(13)", "         BALR  12,0", "         USING *,12",
+            "         LA    15,8", *epilogue, "         BR    14", "         END"]  # fmt: skip
+    return "\n".join(body) + "\n"
+
+
+@pytest.mark.parametrize(
+    "epilogue",
+    [
+        ["         LM    14,12,12(13)"],
+        ["         LM    14,12,12(13)", "         LR    15,2"],
+    ],
+)
+def test_a_return_code_lost_to_lm_14_12_is_refused(epilogue):
+    """`LM 14,12` reloads R15 with the value the caller passed (POPS, LOAD MULTIPLE wraps from 15 to 0), so a
+    code set before it is gone."""
+    with pytest.raises(hlasm.Refused, match="R15 is not set again"):
+        hlasm.lower_text(_returning(*epilogue), "RCPROG.asm")
+
+
+@pytest.mark.parametrize(
+    "epilogue",
+    [
+        ["         LM    14,12,12(13)", "         SR    15,15"],
+        ["         LM    14,12,12(13)", "         LA    15,4"],
+        ["         L     14,12(,13)", "         LM    0,12,20(13)"],
+    ],
+)
+def test_the_returns_that_keep_or_reset_r15_lower(epilogue):
+    assert "GOBACK" in hlasm.lower_text(_returning(*epilogue), "RCPROG.asm")

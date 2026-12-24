@@ -76,7 +76,8 @@ OVF_RC   EQU   *
          LA    R15,8
 EXITL    EQU   *
          L     R13,SAVE+4
-         LM    R14,R12,12(R13)
+         L     R14,12(,R13)
+         LM    R0,R12,20(R13)
          BR    R14
 SAVE     DS    18F
 ONE_F    DC    F'1'

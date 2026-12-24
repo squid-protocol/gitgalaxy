@@ -35,7 +35,7 @@ Statement reading and column-72 continuation joining go through the shared HLASM
 
 | Area | Accepted | Lowered as |
 |---|---|---|
-| Entry & linkage | CICS `DFHEIENT CODEREG= DATAREG= EIBREG=`; batch `CSECT` / `START` with OS/360 save-area linkage (`STM`/`LM 14,12,12(13)`, `SAVE DS 18F`), `BALR`/`BASR Rn,0` + `USING *,Rn` base setup, and `R1` DSECT parameter loading (`L Rn,4*k(R1)`) | `PROGRAM-ID`; `PROCEDURE DIVISION USING ...` + `MOVE HL-R15 TO RETURN-CODE` / `GOBACK` in batch mode; entry/base registers and `R13` are reserved |
+| Entry & linkage | CICS `DFHEIENT CODEREG= DATAREG= EIBREG=`; batch `CSECT` / `START` with OS/360 save-area linkage (`STM`/`LM 14,12,12(13)`, `SAVE DS 18F`; `LM 14,12` reloads R15, so the return code is set after it with `SR`/`XR 15,15` or `LA 15,n`, or kept with `L 14,12(,13)` + `LM 0,12,20(13)`; any other return is refused), `BALR`/`BASR Rn,0` + `USING *,Rn` base setup, and `R1` DSECT parameter loading (`L Rn,4*k(R1)`) | `PROGRAM-ID`; `PROCEDURE DIVISION USING ...` + `MOVE HL-R15 TO RETURN-CODE` / `GOBACK` in batch mode; entry/base registers and `R13` are reserved |
 | Storage & overlays | `DSECT`, `DS`/`DC` of `C`, `X`, `H`, `F`, `D`, `P` (`COMP-3`, 1..16B), `Z` (`DISPLAY`, 1..16B); `0CLn`/`0PLn`/`0ZLn` groups; `DS 0F/0H/0D`; `nCLm`/`nXLm` copies; aligned `DS nF`/`nH`, `DC nF/nH'v'`, `DC F/H'v1,...'` arrays (`OCCURS`); `ORG SYM[+d]` / bare `ORG` (`REDEFINES`); multi-DSECT `USING`/`DROP` rebinding (slot reuse, same-slot/COMMAREA overlays, `LA`+`USING`+`DROP` buffer views) | see Storage below; incompatible binary/byte overlays and unclosed groups are refused by name |
 | Symbols | `EQU n`, `EQU *`, `EQU *-sym` (a length) | a constant, code label, or DSECT alias |
 | Load / store | `L`, `LH`, `LR`, `LTR`, `ST`, `STH`, `LA` (constant `0..4095`, `d(,Rm)`, or symbol), `IC`, `ICM`, `STCM`; constant-offset (`ARR+4`) and indexed (`ARR(Rx)`) access on `F`/`H` arrays | `MOVE` / 32-bit wrap; `STH` is `MOD(r + 32768, 65536) - 32768`; array indexing emits runtime bounds and alignment guards |
@@ -180,8 +180,9 @@ operand.
   - Shared statement reader (`gitgalaxy/core/hlasm_statements.py`, #11944) wired into all five product callers.
   - HLASM DSECT layout engine (`tests/tools/hlasm_dsect.py`, SC26-4940), `@dsect` input generation, field-by-field
     diffing, and committed DSECT-driven CICS cases `zecs-zecsnc-generated` and `zecs-zecs002-generated` (#11924).
-  - MVS 3.8J `IFOX00`/`IEWL` batch HLASM runner (`tests/tools/box/mvs38j/hlasm.py`, #11925) ready for live S/370
-    cross-checks (remaining work: live MVS 3.8J run on the Hercules box and z/OS capture in #4050).
+  - MVS 3.8J `IFOX00`/`IEWL` batch HLASM runner (`tests/tools/box/mvs38j/hlasm.py`, #11925), run live for the
+    batch case; the record is `tests/equivalence/hlasm/datfmt/mvs38j_probe.json`, internal only (Q16). z/OS capture
+    remains #4050.
   - Batch `CSECT` lowering & core S/370 ops (#11931), packed & zoned decimal + `CVB`/`CVD` (#11939), variable-length
     moves, scans & byte-mask ops (`EX`/`TRT`/`MVCL`/`CLCL`/`ICM`/`CLM`, #11945), fullword multiply/divide, register
     bitwise, remaining shifts & loops (`M`/`MR`/`MH`/`D`/`DR`/`N`/`O`/`X`/`SLA`/`SRA`/`SRL`/`SLDA`/`SRDA`/`SRDL`/

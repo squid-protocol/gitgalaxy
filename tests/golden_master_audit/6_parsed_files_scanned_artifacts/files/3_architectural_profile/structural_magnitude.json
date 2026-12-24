@@ -2341,7 +2341,7 @@
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 1.0,
       "html/vscode_webviews/build_builtin_index.html": 0.03,
-      "html/vscode_webviews/github_auth_media_index.html": 0.26,
+      "html/vscode_webviews/github_auth_media_index.html": 0.27,
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": 0.11,
       "html/vscode_webviews/webview_pre_index.html": 0.03,
       "html/vscode_webviews/workbench.html": 0.05
@@ -2388,12 +2388,12 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 1.0,
-      "javascript/jquery/ajax.js": 871.7,
+      "javascript/jquery/ajax.js": 877.7,
       "javascript/jquery/buildFragment.js": 149.28,
-      "javascript/jquery/core.js": 319.26,
+      "javascript/jquery/core.js": 323.26,
       "javascript/jquery/css.js": 388.76,
       "javascript/jquery/deferred.js": 326.54,
-      "javascript/jquery/event.js": 820.04,
+      "javascript/jquery/event.js": 859.04,
       "javascript/jquery/tokenize.js": 85.44
     },
     "javascript/node_tls_security_tests": {
@@ -2407,9 +2407,9 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 71.2,
-      "javascript/react/ReactFiberBeginWork.js": 2361.84,
-      "javascript/react/ReactFiberWorkLoop.js": 3029.12,
-      "javascript/react/ReactFlightServer.js": 4451.3,
+      "javascript/react/ReactFiberBeginWork.js": 2379.84,
+      "javascript/react/ReactFiberWorkLoop.js": 3043.12,
+      "javascript/react/ReactFlightServer.js": 4475.3,
       "javascript/react/ReactSymbols.js": 37.3,
       "javascript/react/build.js": 468.56
     },
@@ -2419,11 +2419,11 @@
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 490.06,
       "javascript/threejs/Editor.js": 409.16,
-      "javascript/threejs/GLTFLoader.js": 2862.06,
+      "javascript/threejs/GLTFLoader.js": 2866.06,
       "javascript/threejs/Matrix4.js": 726.94,
       "javascript/threejs/Nodes.js": 156.8,
       "javascript/threejs/WebGLProgram.js": 727.42,
-      "javascript/threejs/WebGLRenderer.js": 3134.26
+      "javascript/threejs/WebGLRenderer.js": 3140.26
     },
     "jcl": {
       "jcl/SOURCES.md": 1.0
@@ -4832,15 +4832,15 @@
       "typescript/SOURCES.md": 1.0
     },
     "typescript/angular_zonejs_mocha": {
-      "typescript/angular_zonejs_mocha/mocha.ts": 110.2
+      "typescript/angular_zonejs_mocha/mocha.ts": 117.2
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 15.94,
-      "typescript/assemblyscript/ast.ts": 1036.82,
+      "typescript/assemblyscript/ast.ts": 1045.82,
       "typescript/assemblyscript/builtins.ts": 6971.3,
-      "typescript/assemblyscript/compiler.ts": 8188.04,
+      "typescript/assemblyscript/compiler.ts": 8303.04,
       "typescript/assemblyscript/package.json": 2.3,
-      "typescript/assemblyscript/parser.ts": 3322.08
+      "typescript/assemblyscript/parser.ts": 3328.08
     },
     "typescript/effect_ai_anthropic": {
       "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 19.72
@@ -4865,7 +4865,7 @@
       "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": 7.76
     },
     "typescript/pixijs_examples": {
-      "typescript/pixijs_examples/events_dragging.ts": 41.18
+      "typescript/pixijs_examples/events_dragging.ts": 52.18
     },
     "typescript/playwright": {
       "typescript/playwright/NOTICE": 1.0,
@@ -4877,28 +4877,28 @@
       "typescript/playwright/connection.ts": 371.28,
       "typescript/playwright/crConnection.ts": 185.62,
       "typescript/playwright/dispatcher.ts": 380.48,
-      "typescript/playwright/frames.ts": 2020.06,
+      "typescript/playwright/frames.ts": 2034.06,
       "typescript/playwright/protocol.ts": 18.44
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 1.12,
-      "typescript/typescript_compiler/binder.ts": 4069.62,
-      "typescript/typescript_compiler/checker.ts": 59930.44,
-      "typescript/typescript_compiler/emitter.ts": 6888.58,
+      "typescript/typescript_compiler/binder.ts": 4100.62,
+      "typescript/typescript_compiler/checker.ts": 60058.44,
+      "typescript/typescript_compiler/emitter.ts": 6892.58,
       "typescript/typescript_compiler/package.json": 2.36,
-      "typescript/typescript_compiler/parser.ts": 7743.44,
+      "typescript/typescript_compiler/parser.ts": 7764.44,
       "typescript/typescript_compiler/types.ts": 220.77
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 1.0,
-      "typescript/vscode/async.ts": 2096.96,
-      "typescript/vscode/codeEditorWidget.ts": 1552.2,
+      "typescript/vscode/async.ts": 2097.96,
+      "typescript/vscode/codeEditorWidget.ts": 1563.2,
       "typescript/vscode/eslint.config.js": 63.08,
       "typescript/vscode/extHost.api.impl.ts": 2078.52,
       "typescript/vscode/gulpfile.vscode.ts": 392.12,
       "typescript/vscode/instantiationService.ts": 386.96,
       "typescript/vscode/ipc.ts": 1012.74,
-      "typescript/vscode/lifecycle.ts": 536.44,
+      "typescript/vscode/lifecycle.ts": 543.44,
       "typescript/vscode/package.json": 5.2,
       "typescript/vscode/vscode.d.ts": 134.8
     },

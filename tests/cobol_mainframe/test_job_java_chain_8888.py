@@ -13,6 +13,7 @@ import equivalence_gdg as gdg
 import equivalence_java as ej
 import equivalence_job
 import equivalence_job_db2 as job_db2
+import equivalence_job_ims as job_ims
 import equivalence_job_java as chain_mod
 import mainframe_corpus as mc
 
@@ -102,8 +103,8 @@ def test_a_chain_of_equal_steps_is_proven(java_first, tmp_path):
         (_job(java_chain="yes"), {}, "true or absent"),
         (_job(java_chain=True, restart="b"), {}, "restart is not carried"),
         (_job(java_chain=True, ibm_stops={}), {}, "ibm_stops is not carried"),
-        (_job(java_chain=True), {"ims": {}}, "an IMS database or a queue"),
-        ({"java_chain": True, "steps": [{"case": "a", "dsntiaul": {}}]}, {}, "dsntiaul is not carried"),
+        (_job(java_chain=True), {"mq": {}}, "a batch step's queue"),
+        ({"java_chain": True, "steps": [{"case": "a", "ftp": {}}]}, {}, "ftp is not carried"),
     ],
 )
 def test_what_the_java_side_does_not_carry_is_refused(job, case, said):
@@ -257,3 +258,88 @@ def test_a_whole_generated_job_finds_what_java_left():
     step = {"case": "b", "forged_job": {"whole_job": {"starts": {"MY.DSN": {"step": "a", "dd": "OUT"}}}}}
     chain.whole_job(step, {"a": {"OUT": COBOL}}, lambda ref: 10)
     assert chain.handed == [{"step": "b", "dd": "MY.DSN", "from": "a.OUT", "records": 2, "differing_bytes": 1}]
+
+
+DBD = {"name": "D", "segments": [{"name": "ROOT", "bytes": 2}]}
+SEG = b"ROOT    "
+
+
+def _databases(monkeypatch, tmp_path, java):
+    monkeypatch.setattr(job_ims.equivalence_ims, "dbd_definitions", lambda case, corpus: {"D": DBD})
+    chain = chain_mod.Chain(gdg.Catalog({}))
+    chain.left({"case": "a"}, {"IMS D": java} if java else {})
+    case = {"ims": {"seed": {"D": {"unload": "shipped"}}, "compare": ["D"]}}
+    step = {"case": "b", "feeds": {"IMS D": {"step": "a", "dd": "IMS D"}}}
+    cobol = {"a": {"IMS D": SEG + b"01" + SEG + b"02"}}
+    return chain, case, chain.databases(step, case, cobol, tmp_path, tmp_path / "feeds" / "2-b-java")
+
+
+def test_the_java_run_starts_from_the_segments_java_left(tmp_path, monkeypatch):
+    java = SEG + b"01" + SEG + b"0X"
+    chain, case, made = _databases(monkeypatch, tmp_path, java)
+    assert Path(made["seed"]["D"]["left"]).read_bytes() == java
+    assert case["ims"]["seed"] == {"D": {"unload": "shipped"}}  # the COBOL side's case is not touched
+    assert chain.handed == [{"step": "b", "dd": "IMS D", "from": "a.IMS D", "records": 2, "differing_bytes": 1}]
+
+
+def test_a_database_java_did_not_leave_is_refused(tmp_path, monkeypatch):
+    with pytest.raises(gdg.Unsupported, match="left no IMS D"):
+        _databases(monkeypatch, tmp_path, None)
+
+
+def test_a_step_that_is_fed_no_database_keeps_its_cases_seed(tmp_path):
+    chain = chain_mod.Chain(gdg.Catalog({}))
+    assert chain.databases({"case": "b"}, {"ims": {"seed": {"D": {}}}}, {}, tmp_path, tmp_path / "x") is None
+
+
+def test_the_batch_java_run_reads_javas_seed_in_place_of_the_cobol_sides(tmp_path):
+    dli = tmp_path / "cobol" / "dli"
+    dli.mkdir(parents=True)
+    (dli / "seed.D").write_bytes(b"cobol")
+    (dli / "psb.cfg").write_bytes(b"psb")
+    made = chain_mod.staged(tmp_path / "cobol", tmp_path / "java", {}, {}, {"D": (b"cobol", b"java")})
+    assert (made / "dli/seed.D").read_bytes() == b"java" and (made / "dli/psb.cfg").read_bytes() == b"psb"
+    assert (dli / "seed.D").read_bytes() == b"cobol"
+    with pytest.raises(gdg.Unsupported, match="database D is not staged"):
+        chain_mod.staged(tmp_path / "cobol", tmp_path / "java", {}, {}, {"D": (b"other", b"java")})
+
+
+@pytest.mark.parametrize(("java", "equal"), [(b"AB", True), (b"AX", False)])
+def test_the_unload_job_runs_on_the_tables_java_left(tmp_path, monkeypatch, java, equal):
+    """DSNTIAUL: the model unloads the COBOL side's tables; before the generated job runs, the tables are Java's."""
+    import equivalence_dsntiaul as unload
+
+    seeds = []
+    (tmp_path / "j.jcl").write_text("//J JOB\n")
+    monkeypatch.setattr(unload, "deck", lambda text, job: [])
+    monkeypatch.setattr(unload, "run_deck", lambda steps, sources, query: ({"OUT": (1, b"AB")}, [], []))
+    monkeypatch.setattr(unload, "java_runner", lambda *a: lambda: seeds.append("ran") or {"OUT": java})
+    monkeypatch.setattr(job_db2, "_come_back", lambda *a: None)
+    for name in ("hold_lock", "create"):
+        monkeypatch.setattr(equivalence_db2, name, lambda *a: None)
+    monkeypatch.setattr(
+        equivalence_db2, "reset", lambda case, corpus: seeds.append(Path(case["db2"]["seed"]).read_text())
+    )
+    chain = chain_mod.Chain(gdg.Catalog({}))
+    chain.left({"case": "a"}, {"DB2 S.T": b"K\n[9]\n"})
+    spec = {
+        "jcl": "@corpus/j.jcl",
+        "sources": {},
+        "db2": {"ddl": [], "seed": [], "tables": ["S.T"], "compare": ["S.T"]},
+    }
+    step = {"case": "b", "job": "J", "dsntiaul": spec, "feeds": TABLE}
+    outputs, report = {"a": {"DB2 S.T": b"K\n[1]\n"}}, {"steps": []}
+    ok = unload.run({"job": "J"}, step, outputs, report, tmp_path, tmp_path / "w", False, chain)
+    assert ok is equal, report
+    assert "FROM GGHAND.S_T" in seeds[0] and "FROM GGHANDJ.S_T" in seeds[1] and seeds[2:] == ["ran"]
+    assert chain.outputs["b"] == {"OUT": java} and outputs["b"] == {"OUT": b"AB"}  # each side keeps its own
+
+
+def test_a_pool_database_gets_the_main_ones_log_space_once(monkeypatch):
+    """CBSA's 25,046 accounts overran a pool database's own log (SQLCODE -964): the cycle failed only when run beside others."""
+    said = []
+    monkeypatch.setattr(equivalence_db2, "_instance", lambda command: said.append(command) or "")
+    monkeypatch.setattr(equivalence_db2, "_ACTIVE", set())
+    for db in ("GGDB", "GGDB1", "GGDB1"):
+        equivalence_db2.activate(db)
+    assert [c for c in said if "LOGSECOND" in c] == ["db2 update db cfg for GGDB1 using LOGSECOND 25 immediate"]

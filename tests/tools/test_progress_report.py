@@ -504,7 +504,14 @@ def test_job_cases_name_their_corpus_and_jcl_job():
 
 def test_the_s_ladder_counts_jobs_at_s0_s1_and_s2_without_double_counting():
     sy = pr.system_ladder(10, ["TRANREPT"])
-    assert sy["levels"] == {"S0": 10, "S1": None, "S2": 0, "S3": None, "S4": None}  # a written job case moves nothing
+    assert sy["levels"] == {
+        "S0": 10,
+        "S1": None,
+        "S2": 0,
+        "S3": None,
+        "S4": None,
+        "S5": None,
+    }  # a written job case moves nothing
     assert sy["measured"] == ["S0", "S2"] and sy["job_cases"] == ["TRANREPT"]
     assert pr.system_ladder(10, [], proven=["A", "B", "A"])["levels"]["S2"] == 2
     assert pr.system_ladder(1, [], proven=["A", "B"])["levels"] == {
@@ -513,12 +520,13 @@ def test_the_s_ladder_counts_jobs_at_s0_s1_and_s2_without_double_counting():
         "S2": 1,
         "S3": None,
         "S4": None,
+        "S5": None,
     }
     # S1 + S2, cumulative (owner 2026-12-07, #10208): B's case passes but B is not wired, so B stays at S0 and is
     # listed; A is wired and proven (S2), C and D wired only (S1); counts sum to total jobs
     sy_both = pr.system_ladder(10, ["A", "B"], proven=["A", "B"], wired=["A", "C", "D"])
     assert sy_both["measured"] == ["S0", "S1", "S2"]
-    assert sy_both["levels"] == {"S0": 7, "S1": 2, "S2": 1, "S3": None, "S4": None}
+    assert sy_both["levels"] == {"S0": 7, "S1": 2, "S2": 1, "S3": None, "S4": None, "S5": None}
     assert sy_both["wired_jobs"] == ["A", "C", "D"]
     assert sy_both["chain_proven"] == ["A", "B"]
     assert sy_both["s2_without_s1"] == ["B"]
@@ -535,7 +543,7 @@ def test_the_s_ladder_counts_operating_jobs_only_by_file_and_position():  # #102
     sy = pr.system_ladder(6, [], proven=["PROVEN", "AHEAD"], wired=["DUP", "PROVEN", "Z"], classes=classes,
                           wired_keys=wired_keys)  # fmt: skip
     assert sy["denominator"] == "operating" and sy["of"] == 3 and sy["jobs"] == 6
-    assert sy["levels"] == {"S0": 1, "S1": 1, "S2": 1, "S3": None, "S4": None}  # sums to the operating jobs
+    assert sy["levels"] == {"S0": 1, "S1": 1, "S2": 1, "S3": None, "S4": None, "S5": None}  # sums to the operating jobs
     assert sy["s2_without_s1"] == ["AHEAD"]  # its case passes, it is not wired: counted at S0, listed
     assert sy["classes"] == {"operating": 3, "build": 2, "unclassified": 1}
     lines = "\n".join(pr._system_ladder_lines({"est": {"system": sy}}, "src"))
@@ -561,7 +569,7 @@ def test_s3_moves_only_an_s2_job_up_and_is_not_measured_without_a_record():
     classes = {"operating_keys": {"a#0": "A", "b#0": "B", "c#0": "C"}}
     kw = {"classes": classes, "wired_keys": ["a#0", "b#0", "c#0"], "wired": ["A", "B", "C"]}
     sy = pr.system_ladder(3, [], proven=["A", "B"], s3=["A", "C"], **kw)  # C is not at S2, so it stays at S1
-    assert sy["levels"] == {"S0": 0, "S1": 1, "S2": 1, "S3": 1, "S4": None} and sy["measured"][-1] == "S3"
+    assert sy["levels"] == {"S0": 0, "S1": 1, "S2": 1, "S3": 1, "S4": None, "S5": None} and sy["measured"][-1] == "S3"
     assert pr.system_ladder(3, [], proven=["A", "B"], **kw)["levels"]["S3"] is None
 
 
@@ -586,7 +594,7 @@ def test_assumed_jobs_count_once_at_their_highest_rung_and_move_no_proven_count(
     # PROVEN keeps its proven S3 place and is at S4 on an assumption
     assert (sy["s2_assumed"], sy["s3_assumed"], sy["s4_assumed"], sy["assumed_from_s1"]) == (1, 1, 2, 3)
     row = next(ln for ln in pr._system_ladder_lines({"e": {"system": sy}}, "x") if ln.startswith("| `e`"))
-    assert "| 0 + 1 assumed | 1 + 1 assumed | 0 + 2 assumed |" in row
+    assert "| 0 + 1 assumed | 1 + 1 assumed | 0 + 2 assumed | not measured |" in row
 
 
 def test_a_one_way_s4_credit_is_labelled():
@@ -612,8 +620,20 @@ def test_s4_moves_only_an_s3_job_up_and_is_not_measured_without_a_record():
     classes = {"operating_keys": {"a#0": "A", "b#0": "B", "c#0": "C"}}
     kw = {"classes": classes, "wired_keys": ["a#0", "b#0", "c#0"], "wired": ["A", "B", "C"], "proven": ["A", "B", "C"]}
     sy = pr.system_ladder(3, [], s3=["A", "B"], s4=["A", "C"], **kw)  # C is not at S3, so it stays at S2
-    assert sy["levels"] == {"S0": 0, "S1": 0, "S2": 1, "S3": 1, "S4": 1} and sy["measured"][-1] == "S4"
+    assert sy["levels"] == {"S0": 0, "S1": 0, "S2": 1, "S3": 1, "S4": 1, "S5": None} and sy["measured"][-1] == "S4"
     assert pr.system_ladder(3, [], s4=["A"], **kw)["levels"]["S4"] is None  # no S3 record: nothing to stand on
+
+
+def test_s5_moves_only_an_s4_job_up_and_its_assumed_jobs_are_counted_once():
+    names = {"a": "A", "b": "B", "c": "C", "d": "D"}
+    kw = {"classes": {"operating_keys": names, "counts": {"operating": 4}}, "wired_keys": list(names),
+          "wired": list(names.values()), "proven": ["A", "B", "C"], "s3": ["A", "B", "C"], "s4": ["A", "B"],
+          "assumed_credit": {"D"}, "s3_assumed": {"D"}, "s4_assumed": {"D"}}  # fmt: skip
+    sy = pr.system_ladder(4, [], s5=["A", "C"], s5_assumed={"D", "B"}, **kw)  # C is not at S4, so it stays at S3
+    assert sy["levels"] == {"S0": 0, "S1": 1, "S2": 0, "S3": 1, "S4": 1, "S5": 1} and sy["measured"][-1] == "S5"
+    # D counts once, at S5 and no longer at S4; B keeps its proven S4 place
+    assert (sy["s5_assumed"], sy.get("s4_assumed"), sy["assumed_from_s1"], sy["assumed_from_s4"]) == (2, None, 1, 1)
+    assert "S5" not in pr.system_ladder(4, [], **kw)["measured"]
 
 
 def test_without_a_recorded_size_the_jobs_are_not_measured_never_zero():

@@ -3,6 +3,7 @@
   "job": "S4-TRANSACTION-TYPES",
   "corpus": "aws-mainframe-modernization-carddemo",
   "cycle": true,
+  "java_chain": true,
   "steps": [
     {
       "case": "carddemo-cobtupdt",

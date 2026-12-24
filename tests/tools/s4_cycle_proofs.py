@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""S4 (operating cycle proven) of the system ladder, per JCL job (#8888).
+"""S4 (operating cycle proven) and S5 (all-Java cycle) of the system ladder, per JCL job (#8888).
 
 An operating cycle is a job case with `"cycle": true`: batch jobs and online tasks (`cics` steps) over the same data, run as
 one chain. It has to cross both ways, a task reading what a job left and a job reading what a task left, or it is refused.
@@ -19,9 +19,14 @@ A JCL job is credited in a cycle when:
 through other steps, what a step with an assumed outcome left. It is listed in `assumed_jobs` with the register entries it rests
 on, a count of its own and never proven. An assumption with no entry in `s2_job_proofs.ASSUMED_BLOCKERS` credits nothing.
 
-What it does not say: the order of the jobs and when a task runs between them are the case's statement, not read from a
-schedule; each step is given the reference side's bytes, which are the bytes the Java step before it wrote because that step
-compared equal; the oracle is GnuCOBOL plus stubs and models, not z/OS.
+**S5 (all-Java cycle)** (owner ruling 2026-12-24): a job credited at S4 in a cycle that ran with `"java_chain": true` and whose
+whole chain was equal (`report["java_chain"]["ok"]`): the Java side of every step read what the Java side of the step before
+wrote, not the reference side's bytes (`equivalence_job_java.py`). S5 (assumed) is counted apart like S4 (assumed). It is a claim
+about the steps' Java, run one by one by this harness: not about one deployed system running by itself.
+
+What S4 does not say: the order of the jobs and when a task runs between them are the case's statement, not read from a
+schedule; each step is given the reference side's bytes, which stand for what the Java step before it wrote because that step
+compared equal (S5 checks that); the oracle is GnuCOBOL plus stubs and models, not z/OS.
 
     eval "$(python tests/tools/equivalence_env.py --shell)"; python tests/tools/s4_cycle_proofs.py [--corpora DIR]
         [--case NAME ...] [--jobs N] [--reuse] [--write]
@@ -217,8 +222,13 @@ def _same_name(estate: str) -> dict[str, int]:
     return {j: jobs.count(j) for j in set(jobs) if jobs.count(j) > 1}
 
 
-def record(results: list[tuple[dict[str, Any], dict[str, Any]]], s3: dict[str, list[str]]) -> dict[str, Any]:
-    """The record of (cycle row, its result): a job is at S4 when any cycle credits it."""
+Results = list[tuple[dict[str, Any], dict[str, Any]]]
+
+
+def _by_estate(
+    results: Results,
+) -> tuple[dict[str, set[str]], dict[str, dict[str, list[str]]], dict[str, dict[str, str]]]:
+    """({estate: its proven jobs}, {estate: {assumed job: registers}}, {estate: {job: why no cycle credits it}})."""
     done: dict[str, set[str]] = {}
     why: dict[str, dict[str, str]] = {}
     on: dict[str, dict[str, list[str]]] = {}
@@ -238,6 +248,13 @@ def record(results: list[tuple[dict[str, Any], dict[str, Any]]], s3: dict[str, l
                 why.setdefault(estate, {}).setdefault(
                     job, f"{count} members have this JOB name, not all are in a cycle"
                 )
+    return done, on, why
+
+
+def record(results: Results, s3: dict[str, list[str]]) -> dict[str, Any]:
+    """The record of (cycle row, its result): a job is at S4 when any cycle credits it, at S5 when an all-Java one does."""
+    done, on, why = _by_estate(results)
+    java, java_on, _ = _by_estate([(row, result) for row, result in results if result.get("all_java")])
     estates = {}
     for estate, jobs in sorted(s3.items()):
         mine = done.get(estate, set())
@@ -246,11 +263,15 @@ def record(results: list[tuple[dict[str, Any], dict[str, Any]]], s3: dict[str, l
         if apart := {j: {"registers": r} for j, r in sorted(on.get(estate, {}).items()) if j not in mine}:
             estates[estate]["assumed_jobs"] = apart
             estates[estate]["not_proven"] = {j: r for j, r in reasons.items() if j not in apart}
+        at_s5 = java.get(estate, set())
+        assumed_s5 = {j: {"registers": r} for j, r in sorted(java_on.get(estate, {}).items()) if j not in at_s5}
+        estates[estate]["s5"] = {"proven_jobs": sorted(at_s5), "assumed_jobs": assumed_s5}
     cycles = [{"case": row["case"], "corpus": row["corpus"], "steps": len(row["spec_case"]["steps"]),
                "tasks": [s["case"] for s in row["spec_case"]["steps"] if "cics" in s],
                "proven_jobs": result["proven"], "not_proven": result["missing"],
                **({"assumed_jobs": result["assumed"]} if result.get("assumed") else {}),
-               **({"one_way": True} if row["spec_case"].get("one_way") is True else {})}
+               **({"one_way": True} if row["spec_case"].get("one_way") is True else {}),
+               **({"all_java": True} if result.get("all_java") else {})}
               for row, result in results]  # fmt: skip
     return {"format": FORMAT, "commit": s2_job_proofs._head_commit(), "cycles": cycles, "estates": estates}
 
@@ -263,6 +284,24 @@ def load(path: Path = RECORD) -> dict[str, list[str]] | None:
 def load_assumed(path: Path = RECORD) -> dict[str, dict[str, dict[str, Any]]]:
     """Recorded S4 (assumed) jobs per estate, {} for none."""
     return s3_job_proofs.load_assumed(path)
+
+
+def _s5(path: Path) -> dict[str, dict[str, Any]] | None:
+    if not path.is_file():
+        return None
+    rows = json.loads(path.read_text(encoding="utf-8"))["estates"]
+    return {e: row["s5"] for e, row in rows.items() if "s5" in row} or None
+
+
+def load_s5(path: Path = RECORD) -> dict[str, list[str]] | None:
+    """Recorded S5 job names per estate; None when the record holds none (S5 is then "not measured")."""
+    rows = _s5(path)
+    return None if rows is None else {e: row["proven_jobs"] for e, row in rows.items()}
+
+
+def load_s5_assumed(path: Path = RECORD) -> dict[str, dict[str, dict[str, Any]]]:
+    """Recorded S5 (assumed) jobs per estate, {} for none."""
+    return {e: row["assumed_jobs"] for e, row in (_s5(path) or {}).items() if row["assumed_jobs"]}
 
 
 def load_one_way(path: Path = RECORD) -> dict[str, list[str]]:
@@ -284,7 +323,8 @@ def run_case(
     report = json.loads((work / row["case"] / "report.json").read_text(encoding="utf-8"))
     case = {**row["spec_case"], "corpus": row["corpus"]}
     proven, missing, assumed = credit(case, report, parts, s3, s3_assumed)
-    return {"proven": proven, "missing": missing, "assumed": assumed}
+    all_java = (report.get("java_chain") or {}).get("ok") is True
+    return {"proven": proven, "missing": missing, "assumed": assumed, "all_java": all_java}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -316,9 +356,10 @@ def main(argv: list[str] | None = None) -> int:
         results = s_ladder_runs.run_all("s4", [unit(r) for r in rows], args.reuse, args.jobs)
     payload = record(list(zip(rows, results, strict=True)), s3)
     for c in payload["cycles"]:
-        print(f"{c['case']}: S4 {len(c['proven_jobs'])}: {', '.join(c['proven_jobs']) or 'none'}")
+        rung = "S5" if c.get("all_java") else "S4"
+        print(f"{c['case']}: {rung} {len(c['proven_jobs'])}: {', '.join(c['proven_jobs']) or 'none'}")
         for job, registers in (c.get("assumed_jobs") or {}).items():
-            print(f"    S4 (assumed), counted apart: {job}, register {', '.join(registers)}")
+            print(f"    {rung} (assumed), counted apart: {job}, register {', '.join(registers)}")
         for job, reason in c["not_proven"].items():
             print(f"    not {job}: {reason}")
     if args.write:

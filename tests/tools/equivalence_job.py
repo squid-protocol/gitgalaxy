@@ -1552,7 +1552,9 @@ def run_case(
         if "dsntiaul" in step:
             import equivalence_dsntiaul as unload  # (it imports this module)
 
-            ok &= unload.run(job, step, outputs, report, utility_corpus, work, cobol_only)
+            ok &= unload.run(
+                job, step, outputs, report, utility_corpus, work, cobol_only, **({"chain": chain} if chain else {})
+            )
             continue
         if "dsntep2" in step:
             import equivalence_dsntep2 as tep2  # (it imports this module)
@@ -1635,8 +1637,10 @@ def run_case(
         else:
             (entry,) = mc.select([case["corpus"]])
             corpus = mc.require_clone(entry)
+            java_db2, java_ims = None, None
+            if chain:
+                java_ims = chain.databases(step, case, outputs, corpus, work / "feeds" / f"{i + 1}-{name}-java")
             case, databases = job_ims.hand_over(case, step, outputs, corpus, work / "feeds" / f"{i + 1}-{name}")
-            java_db2 = None
             if chain:
                 java_db2 = chain.tables(step, case, outputs, corpus, work / "feeds" / f"{i + 1}-{name}-java")
             case, tables = job_db2.hand_over(case, step, outputs, corpus, work / "feeds" / f"{i + 1}-{name}")
@@ -1687,11 +1691,13 @@ def run_case(
             else:
                 det_dir = det_port_dir(name, case, corpus, sw) if port else None
             java_dir = cobol_dir
-            if java_in:
+            if java_in or java_ims:
                 theirs = {dd: fed_bytes(outputs, f, enc) or b"" for dd, f in job_db2.dataset_feeds(step).items()}
                 theirs |= {dd: b"".join(catalog.read(r["base"], r["gen"])[1])
                            for dd, r in step.get("gdg_in", {}).items()}  # fmt: skip
-                java_dir = job_java.staged(cobol_dir, sw / "java-in", java_in, theirs)
+                seeds = {dd[len(job_ims.PREFIX) :]: (outputs[f["step"]][dd], chain.outputs[f["step"]][dd])
+                         for dd, f in step.get("feeds", {}).items() if job_ims.is_feed(dd)}  # fmt: skip
+                java_dir = job_java.staged(cobol_dir, sw / "java-in", java_in, theirs, seeds)
             java_case = {**case, "db2": java_db2} if java_db2 else case
             runs = ej.run_java_environments(java_case, corpus, sw / "java", java_dir, [ej.environment("default")],
                                             port=port, port_dir=det_dir)  # fmt: skip
@@ -1706,7 +1712,7 @@ def run_case(
                     {
                         dd: b
                         for dd, b in runs["default"].items()
-                        if case["datasets"].get(dd, {}).get("compare") or job_db2.is_feed(dd)
+                        if case["datasets"].get(dd, {}).get("compare") or job_db2.is_feed(dd) or job_ims.is_feed(dd)
                     },
                 )
             whole = {}
@@ -2059,8 +2065,10 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
     scenario = task["name"]
     (entry,) = mc.select([case["corpus"]])
     corpus = mc.require_clone(entry)
+    java_files, java_db2, java_ims = {}, None, None
+    if chain:
+        java_ims = chain.databases(step, case, outputs, corpus, work / "feeds" / f"{i + 1}-{name}-java")
     case, databases = job_ims.hand_over(case, step, outputs, corpus, work / "feeds" / f"{i + 1}-{name}")
-    java_files, java_db2 = {}, None
     if chain:
         java_db2 = chain.tables(step, case, outputs, corpus, work / "feeds" / f"{i + 1}-{name}-java")
     case, tables = job_db2.hand_over(case, step, outputs, corpus, work / "feeds" / f"{i + 1}-{name}")
@@ -2075,7 +2083,8 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
     rc = equivalence_cics.run_case({**case, "datasets": datasets, "scenarios": [task]}, corpus, sw, port=port,
                                    port_dir=port_dir, cobol_only=cobol_only, facades=True,
                                    **({"java_files": java_files} if java_files else {}),
-                                   **({"java_db2": java_db2} if java_db2 else {}))  # fmt: skip
+                                   **({"java_db2": java_db2} if java_db2 else {}),
+                                   **({"java_ims": java_ims} if java_ims else {}))  # fmt: skip
     judged: dict[str, Any] = {}
     if not cobol_only:
         if not (sw / "report.json").is_file():
@@ -2103,6 +2112,10 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
             wrote = sw / "java" / "out" / f"{scenario}.{job_db2.PREFIX.strip()}_{table}.out"
             if wrote.is_file():
                 java_left[f"{job_db2.PREFIX}{table}"] = wrote.read_bytes()
+        for db in job_ims.left_by(case):
+            wrote = sw / "java" / "out" / f"{scenario}.dli" / f"{db}.out"
+            if wrote.is_file():
+                java_left[f"{job_ims.PREFIX}{db}"] = wrote.read_bytes()
         chain.left(step, java_left)
     databases_left = {}
     for db in sorted(job_ims.left_by(case)):

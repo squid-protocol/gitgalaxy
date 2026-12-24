@@ -41,7 +41,7 @@ PRELUDE = [
     "W_PR     DS    PL3",
     "PROG     DFHEIENT CODEREG=(R12),DATAREG=R10,EIBREG=R11",
 ]
-ENDING = [f"R{n}       EQU   {n}" for n in (2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14)] + ["         END   PROG"]
+ENDING = [f"R{n}       EQU   {n}" for n in (0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14)] + ["         END   PROG"]
 OBSERVED = (2, 3, 4, 5, 6, 7)
 RETURN = "         EXEC CICS RETURN"
 DATA = "=DATA"  # in a case: the lines after it are constants placed after the closing RETURN, as the zECS tables are
@@ -91,6 +91,322 @@ def cases() -> dict[str, list[str]]:
     out.update(link_cases())
     out.update(general_cases())
     out.update(decimal_cases())
+    out.update(varlen_cases())
+    return out
+
+
+def varlen_cases() -> dict[str, list[str]]:
+    """#11938 Slice 5: ICM, CLM, TRT, MVCL, CLCL, and EX (MVC, CLC, TRT, TR, OC, XC, PACK)."""
+    out: dict[str, list[str]] = {}
+    # 256-byte TRT table: 0x00 everywhere except byte 0x7E -> 0x05 and byte 0xFF -> 0x2A
+    trt_tbl = []
+    for row in range(16):
+        cells = []
+        for col in range(16):
+            v = row * 16 + col
+            cells.append("05" if v == 0x7E else "2A" if v == 0xFF else "00")
+        trt_tbl.append(f"{'TRTTBL' if row == 0 else '':<9}DC    XL16'{''.join(cells)}'")
+
+    def add_raw(name: str, code: list[str], fields: tuple[str, ...]) -> None:
+        k, v = _case(name, code, fields, raw=True)
+        out[k] = ["         XC    W_B,W_B", "         XC    W_C,W_C", *v]
+
+    # ICM across masks (0, 1, 3, 7, 15, B'1010') and CC (0=zero, 1=MSB 1, 2=MSB 0)
+    for tag, mask, vals, br in (
+        ("icm-zero-bz", "7", [0x00, 0x00, 0x00], "BZ"),
+        ("icm-neg-bm", "7", [0x80, 0x01, 0x02], "BM"),
+        ("icm-pos-bp", "7", [0x00, 0x80, 0x01], "BP"),
+        ("icm-mask0-bz", "0", [0xFF, 0xFF, 0xFF], "BZ"),
+        ("icm-full-bm", "15", [0xA1, 0xB2, 0xC3, 0xD4], "BM"),
+        ("icm-sparse-bp", "B'1010'", [0x12, 0x34], "BP"),
+    ):
+        out[tag] = [
+            *raw_bytes("W_B", vals),
+            *word(0x1122, 0x3344),
+            f"         ICM   R2,{mask},W_B",
+            f"         {br:<5} T",
+            "         LA    R5,1",
+            "         B     DONE",
+            "T        EQU   *",
+            "         LA    R5,2",
+            "DONE     EQU   *",
+        ]
+
+    # CLM unsigned byte comparison (using dynamic 0(R4) so all 6 relations are tested cleanly)
+    for tag, mask, r_hi, r_lo, mvals, br in (
+        ("clm-eq", "15", 0x0102, 0x80FF, [0x01, 0x02, 0x80, 0xFF], "BE"),
+        ("clm-lt-unsigned", "1", 0x0000, 0x007F, [0x80], "BL"),
+        ("clm-gt-unsigned", "3", 0x1122, 0x8001, [0x7F, 0xFF], "BH"),
+        ("clm-sparse-ne", "B'1010'", 0x1234, 0x5678, [0x12, 0x57], "BNE"),
+        ("clm-mask0-eq", "0", 0xFFFF, 0xFFFF, [0x00], "BE"),
+    ):
+        out[tag] = [
+            *raw_bytes("W_B", mvals),
+            "         LA    R4,W_B",
+            *word(r_hi, r_lo),
+            f"         CLM   R2,{mask},0(R4)",
+            f"         {br:<5} T",
+            "         LA    R5,1",
+            "         B     DONE",
+            "T        EQU   *",
+            "         LA    R5,2",
+            "DONE     EQU   *",
+            "         LA    R4,0",
+        ]
+
+    # TRT: no match (CC 0), middle match (CC 1), last-byte match (CC 2); check R2 high bytes preserved + 0(R1) byte
+    for tag, vals, br in (
+        ("trt-none-bz", [0x01, 0x02, 0x03, 0x04], "BZ"),
+        ("trt-mid-bm", [0x01, 0x7E, 0xFF, 0x04], "BM"),
+        ("trt-last-bp", [0x01, 0x02, 0x03, 0xFF], "BP"),
+    ):
+        code = [
+            *raw_bytes("W_B", vals),
+            *word(0xABCD, 0x1200),
+            "         LA    R3,0",
+            "         TRT   W_B(4),TRTTBL",
+            f"         {br:<5} HIT",
+            "         LA    R5,1",
+            "         B     DONE",
+            "HIT      EQU   *",
+            "         LA    R5,2",
+            *(["         IC    R3,0(R1)"] if tag != "trt-none-bz" else []),
+            "DONE     EQU   *",
+            DATA,
+            *trt_tbl,
+        ]
+        out[tag] = code
+
+    # MVCL: equal length (CC 0), shorter dst (CC 1), longer dst with pad byte (CC 2), destructive overlap (CC 3)
+    # Note: R2/R4 hold opaque addresses so reset them to 0 after observing R3/R5 lengths + storage bytes.
+    add_raw(
+        "mvcl-eq-cc0",
+        [
+            *raw_bytes("W_B", [10, 20, 30, 40, 50]),
+            "         LA    R2,W_C",
+            "         LA    R3,5",
+            "         LA    R4,W_B",
+            "         LA    R5,5",
+            "         MVCL  R2,R4",
+            "         BE    OK",
+            "         LA    R6,1",
+            "         B     DONE",
+            "OK       EQU   *",
+            "         LA    R6,2",
+            "DONE     EQU   *",
+            "         LA    R2,0",
+            "         LA    R4,0",
+        ],
+        ("W_C",),
+    )
+    add_raw(
+        "mvcl-pad-cc2",
+        [
+            *raw_bytes("W_B", [0x11, 0x22, 0x33]),
+            "         LA    R2,W_C",
+            "         LA    R3,6",
+            "         LA    R4,W_B",
+            "         LA    R5,128",  # pad = 0x80 (high bit set -> negative signed 32-bit R5!)
+            "         SLL   R5,24",
+            "         LA    R6,3",
+            "         AR    R5,R6",
+            "         MVCL  R2,R4",
+            "         BH    OK",
+            "         LA    R6,1",
+            "         B     DONE",
+            "OK       EQU   *",
+            "         LA    R6,2",
+            "DONE     EQU   *",
+            "         LA    R2,0",
+            "         LA    R4,0",
+        ],
+        ("W_C",),
+    )
+    add_raw(
+        "mvcl-trunc-cc1",
+        [
+            *raw_bytes("W_B", [0x11, 0x22, 0x33, 0x44, 0x55]),
+            "         LA    R2,W_C",
+            "         LA    R3,3",
+            "         LA    R4,W_B",
+            "         LA    R5,5",
+            "         MVCL  R2,R4",
+            "         BL    OK",
+            "         LA    R6,1",
+            "         B     DONE",
+            "OK       EQU   *",
+            "         LA    R6,2",
+            "DONE     EQU   *",
+            "         LA    R2,0",
+            "         LA    R4,0",
+        ],
+        ("W_C",),
+    )
+    add_raw(
+        "mvcl-ovl-cc3",
+        [
+            *raw_bytes("W_B", [1, 2, 3, 4, 5, 6]),
+            "         LA    R2,W_B+2",
+            "         LA    R3,4",
+            "         LA    R4,W_B",
+            "         LA    R5,4",
+            "         MVCL  R2,R4",
+            "         BO    OK",
+            "         LA    R6,1",
+            "         B     DONE",
+            "OK       EQU   *",
+            "         LA    R6,2",
+            "DONE     EQU   *",
+            "         LA    R2,0",
+            "         LA    R4,0",
+        ],
+        ("W_B",),
+    )
+
+    # CLCL: equal with padding (CC 0), op1 < op2 (CC 1), op1 > op2 (CC 2); check remaining lengths in R3/R5
+    for tag, b1, l1, b2, l2, pad, br in (
+        ("clcl-eq-pad", [0x11, 0x22], 2, [0x11, 0x22, 0x40, 0x40], 4, 0x40, "BE"),
+        ("clcl-lt", [0x11, 0x20, 0x33], 3, [0x11, 0x22, 0x33], 3, 0x00, "BL"),
+        ("clcl-gt-pad", [0x11, 0x80], 2, [0x11], 1, 0x7F, "BH"),
+    ):
+        out[tag] = [
+            *raw_bytes("W_B", b1),
+            *raw_bytes("W_C", b2),
+            "         LA    R2,W_B",
+            f"         LA    R3,{l1}",
+            "         LA    R4,W_C",
+            f"         LA    R5,{pad}",
+            "         SLL   R5,24",
+            f"         LA    R6,{l2}",
+            "         AR    R5,R6",
+            "         CLCL  R2,R4",
+            f"         {br:<5} OK",
+            "         LA    R6,1",
+            "         B     DONE",
+            "OK       EQU   *",
+            "         LA    R6,2",
+            "DONE     EQU   *",
+            "         LA    R2,0",
+            "         LA    R4,0",
+        ]
+
+    # EX: MVC, CLC, TRT, TR, OC, XC, PACK (variable lengths + R0 unmodified)
+    add_raw(
+        "ex-mvc-static",
+        [
+            *raw_bytes("W_B", [11, 22, 33, 44, 55, 66]),
+            "         LA    R3,3",  # length 4
+            "         EX    R3,EXMVC",
+            "         B     DONE",
+            "EXMVC    MVC   W_C(0),W_B+1",
+            "DONE     EQU   *",
+        ],
+        ("W_C",),
+    )
+    add_raw(
+        "ex-mvc-dyn",
+        [
+            *raw_bytes("W_B", [1, 2, 3, 4, 5]),
+            "         LA    R4,W_C+2",
+            "         LA    R5,W_B",
+            "         LA    R3,2",  # length 3
+            "         EX    R3,EXMVCD",
+            "         B     DONE",
+            "EXMVCD   MVC   0(0,R4),0(R5)",
+            "DONE     EQU   *",
+            "         LA    R4,0",
+            "         LA    R5,0",
+        ],
+        ("W_C",),
+    )
+    out["ex-clc-eq-ne"] = [
+        "         MVC   W_B,=C'ABCDEFGH'",
+        "         MVC   W_C,=C'ABCDXXXX'",
+        "         LA    R3,3",  # first 4 bytes match
+        "         EX    R3,EXCLC",
+        "         BE    MATCH1",
+        "         LA    R5,1",
+        "         B     NEXT",
+        "MATCH1   EQU   *",
+        "         LA    R5,2",
+        "NEXT     EQU   *",
+        "         LA    R3,4",  # first 5 bytes differ
+        "         EX    R3,EXCLC",
+        "         BNE   MATCH2",
+        "         LA    R6,1",
+        "         B     DONE",
+        "MATCH2   EQU   *",
+        "         LA    R6,2",
+        "         B     DONE",
+        "EXCLC    CLC   W_B(0),W_C",
+        "DONE     EQU   *",
+    ]
+    out["ex-trt-mid"] = [
+        *raw_bytes("W_B", [0x01, 0x02, 0x7E, 0x04, 0x05]),
+        "         LA    R2,0",
+        "         LA    R3,3",  # scan 4 bytes -> match at index 2 (CC 1)
+        "         EX    R3,EXTRT",
+        "         BM    OK",
+        "         LA    R5,1",
+        "         B     DONE",
+        "OK       EQU   *",
+        "         LA    R5,2",
+        "         IC    R4,0(R1)",
+        "         B     DONE",
+        "EXTRT    TRT   W_B(0),TRTTBL",
+        "DONE     EQU   *",
+        DATA,
+        *trt_tbl,
+    ]
+    add_raw(
+        "ex-tr-varlen",
+        [
+            *raw_bytes("W_B", [0, 1, 15, 16, 128, 255]),
+            "         LA    R3,3",  # translate 4 bytes
+            "         EX    R3,EXTR",
+            "         B     DONE",
+            "EXTR     TR    W_B(0),TBL",
+            "DONE     EQU   *",
+            DATA,
+            *TABLE,
+        ],
+        ("W_B",),
+    )
+    add_raw(
+        "ex-oc-xc",
+        [
+            *raw_bytes("W_B", [0x0F, 0xA0, 0x55, 0xFF]),
+            *raw_bytes("W_C", [0xF0, 0x05, 0x55, 0x00]),
+            "         LA    R3,2",  # 3 bytes
+            "         EX    R3,EXOC",
+            "         BNZ   OK1",
+            "         LA    R5,1",
+            "         B     NEXT",
+            "OK1      EQU   *",
+            "         LA    R5,2",
+            "NEXT     EQU   *",
+            "         EX    R3,EXXC",
+            "         BZ    OK2",
+            "         LA    R6,1",
+            "         B     DONE",
+            "OK2      EQU   *",
+            "         LA    R6,2",
+            "         B     DONE",
+            "EXOC     OC    W_B(0),W_C",
+            "EXXC     XC    W_C(0),W_C",
+            "DONE     EQU   *",
+        ],
+        ("W_B", "W_C"),
+    )
+    out["ex-pack-varlen"] = [
+        "         MVC   W_B,=C'456XXXXX'",
+        "         LA    R3,2",  # 3 digits -> '456'
+        "         EX    R3,EXPACK",
+        "         CVB   R2,W_D",
+        "         B     DONE",
+        "EXPACK   PACK  W_D,W_B(0)",
+        "DONE     EQU   *",
+    ]
     return out
 
 

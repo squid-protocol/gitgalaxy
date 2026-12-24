@@ -418,6 +418,93 @@ class Machine:
         def fetch_len(sym_text: str) -> int:
             return self._lenattr(sym_text)
 
+        def exec_ss(
+            s_op: str, s_ops: list[str], len1_override: int | None = None, len2_override: int | None = None
+        ) -> None:
+            nonlocal cc
+            if s_op == "CLC":
+                n = (
+                    len1_override
+                    if len1_override is not None
+                    else (
+                        self._ss_len(s_ops[0])
+                        or (self._lit_len(s_ops[0]) if s_ops[0].startswith("=") else fetch_len(s_ops[0]))
+                    )
+                )
+                a = rd(self._address(s_ops[0], regs, True), n)
+                b = rd(self._address(s_ops[1], regs), n)
+                cc = 0 if a == b else 1 if a < b else 2
+            elif s_op in ("MVC", "OC", "XC"):
+                n = len1_override if len1_override is not None else (self._ss_len(s_ops[0]) or fetch_len(s_ops[0]))
+                dst = self._address(s_ops[0], regs, True)
+                src = self._address(s_ops[1], regs)
+                if s_op == "MVC":
+                    for k in range(n):  # byte by byte, left to right: an overlap propagates (POPS)
+                        mem[dst + k] = mem[src + k]
+                else:
+                    acc = 0
+                    for k in range(n):
+                        mem[dst + k] = (mem[dst + k] | mem[src + k]) if s_op == "OC" else (mem[dst + k] ^ mem[src + k])
+                        acc |= mem[dst + k]
+                    cc = 0 if acc == 0 else 1
+            elif s_op == "TR":
+                n = len1_override if len1_override is not None else self._ss_len(s_ops[0])
+                if n is None:
+                    raise Unsupported("TR without an explicit length")
+                a = self._address(s_ops[0], regs, True)
+                t = self._address(s_ops[1], regs)
+                for k in range(n):
+                    mem[a + k] = mem[t + mem[a + k]]
+            elif s_op == "TRT":
+                n = len1_override if len1_override is not None else (self._ss_len(s_ops[0]) or fetch_len(s_ops[0]))
+                a = self._address(s_ops[0], regs, True)
+                t = self._address(s_ops[1], regs)
+                cc = 0
+                for k in range(n):
+                    fn = mem[t + mem[a + k]]
+                    if fn != 0:
+                        regs[1] = (a + k) & 0x7FFFFFFF
+                        regs[2] = (regs[2] & 0xFFFFFF00) | fn
+                        cc = 2 if k == n - 1 else 1
+                        break
+            elif s_op == "PACK":
+                n1 = len1_override if len1_override is not None else (self._ss_len(s_ops[0]) or fetch_len(s_ops[0]))
+                n2 = len2_override if len2_override is not None else (self._ss_len(s_ops[1]) or fetch_len(s_ops[1]))
+                a1 = self._address(s_ops[0], regs, True)
+                a2 = self._address(s_ops[1], regs, True)
+                src_b = rd(a2, n2)
+                out_b = bytearray(n1)
+                last = src_b[-1]
+                out_b[-1] = ((last & 0x0F) << 4) | ((last >> 4) & 0x0F)
+                si = n2 - 2
+                for di in range(n1 - 2, -1, -1):
+                    lo = src_b[si] & 0x0F if si >= 0 else 0
+                    si -= 1
+                    hi = src_b[si] & 0x0F if si >= 0 else 0
+                    si -= 1
+                    out_b[di] = (hi << 4) | lo
+                wr(a1, bytes(out_b))
+            elif s_op == "UNPK":
+                n1 = len1_override if len1_override is not None else (self._ss_len(s_ops[0]) or fetch_len(s_ops[0]))
+                n2 = len2_override if len2_override is not None else (self._ss_len(s_ops[1]) or fetch_len(s_ops[1]))
+                a1 = self._address(s_ops[0], regs, True)
+                a2 = self._address(s_ops[1], regs, True)
+                src_b = rd(a2, n2)
+                out_b = bytearray(b"\xf0" * n1)
+                last = src_b[-1]
+                out_b[-1] = ((last & 0x0F) << 4) | ((last >> 4) & 0x0F)
+                nibbles = []
+                for b in src_b[:-1]:
+                    nibbles.append((b >> 4) & 0x0F)
+                    nibbles.append(b & 0x0F)
+                ni = len(nibbles) - 1
+                for di in range(n1 - 2, -1, -1):
+                    out_b[di] = 0xF0 | (nibbles[ni] if ni >= 0 else 0)
+                    ni -= 1
+                wr(a1, bytes(out_b))
+            else:
+                raise Unsupported(f"EX target instruction {s_op}")
+
         while True:
             if pc >= len(self.code):
                 raise Unsupported("fell off the end of the program")
@@ -506,28 +593,12 @@ class Machine:
                 val = (mem[addr] | imm) if op == "OI" else (mem[addr] & imm) if op == "NI" else (mem[addr] ^ imm)
                 mem[addr] = val
                 cc = 0 if val == 0 else 1
-            elif op == "CLC":
-                n = self._ss_len(ops[0]) or (self._lit_len(ops[0]) if ops[0].startswith("=") else fetch_len(ops[0]))
-                a = rd(self._address(ops[0], regs, True), n)
-                b = rd(self._address(ops[1], regs), n)
-                cc = 0 if a == b else 1 if a < b else 2
+            elif op in ("CLC", "MVC", "OC", "XC", "TR", "TRT", "PACK", "UNPK"):
+                exec_ss(op, ops)
             elif op == "CLI":
                 a = rd(self._address(ops[0], regs), 1)[0]
                 b = self._imm(ops[1])
                 cc = 0 if a == b else 1 if a < b else 2
-            elif op in ("MVC", "OC", "XC"):
-                n = self._ss_len(ops[0]) or fetch_len(ops[0])
-                dst = self._address(ops[0], regs, True)
-                src = self._address(ops[1], regs)
-                if op == "MVC":
-                    for k in range(n):  # byte by byte, left to right: an overlap propagates (POPS)
-                        mem[dst + k] = mem[src + k]
-                else:
-                    acc = 0
-                    for k in range(n):
-                        mem[dst + k] = (mem[dst + k] | mem[src + k]) if op == "OC" else (mem[dst + k] ^ mem[src + k])
-                        acc |= mem[dst + k]
-                    cc = 0 if acc == 0 else 1
             elif op == "IC":
                 r = self._reg(ops[0])
                 regs[r] = (regs[r] & 0xFFFFFF00) | mem[self._address(ops[1], regs)]
@@ -538,14 +609,92 @@ class Machine:
                     if mask & (8 >> k):
                         mem[a] = (regs[r] >> (24 - 8 * k)) & 0xFF
                         a += 1
-            elif op == "TR":
-                n = self._ss_len(ops[0])
-                if n is None:
-                    raise Unsupported("TR without an explicit length")
-                a = self._address(ops[0], regs, True)
-                t = self._address(ops[1], regs)
-                for k in range(n):
-                    mem[a + k] = mem[t + mem[a + k]]
+            elif op == "ICM":
+                r, mask = self._reg(ops[0]), self._imm(ops[1])
+                if mask == 0:
+                    cc = 0
+                else:
+                    a = self._address(ops[2], regs)
+                    fetched: list[int] = []
+                    val = regs[r]
+                    for k in range(4):
+                        if mask & (8 >> k):
+                            b = mem[a]
+                            a += 1
+                            fetched.append(b)
+                            shift = 24 - 8 * k
+                            val = (val & ~(0xFF << shift)) | (b << shift)
+                    regs[r] = val & M32
+                    cc = 0 if all(b == 0 for b in fetched) else 1 if (fetched[0] & 0x80) else 2
+            elif op == "CLM":
+                r, mask = self._reg(ops[0]), self._imm(ops[1])
+                if mask == 0:
+                    cc = 0
+                else:
+                    a = self._address(ops[2], regs)
+                    rbytes = bytes((regs[r] >> (24 - 8 * k)) & 0xFF for k in range(4) if mask & (8 >> k))
+                    mbytes = rd(a, len(rbytes))
+                    cc = 0 if rbytes == mbytes else 1 if rbytes < mbytes else 2
+            elif op == "MVCL":
+                e1, e2 = self._reg(ops[0]), self._reg(ops[1])
+                if e1 % 2 or e2 % 2:
+                    raise Unsupported("S0C6 MVCL odd register")
+                a1, l1 = regs[e1] & 0x7FFFFFFF, regs[e1 + 1] & 0xFFFFFF
+                a2, l2 = regs[e2] & 0x7FFFFFFF, regs[e2 + 1] & 0xFFFFFF
+                pad = (regs[e2 + 1] >> 24) & 0xFF
+                k = min(l1, l2)
+                if k > 0 and a1 > a2 and a1 < a2 + k:
+                    cc = 3
+                else:
+                    cc = 0 if l1 == l2 else 1 if l1 < l2 else 2
+                    for i in range(l1):
+                        mem[a1 + i] = mem[a2 + i] if i < l2 else pad
+                    if l1 > 0:
+                        regs[e1] = (a1 + l1) & 0x7FFFFFFF
+                    regs[e1 + 1] = 0
+                    if e2 != e1 and k > 0:
+                        regs[e2] = (a2 + k) & 0x7FFFFFFF
+                        regs[e2 + 1] = (pad << 24) | (l2 - k)
+            elif op == "CLCL":
+                e1, e2 = self._reg(ops[0]), self._reg(ops[1])
+                if e1 % 2 or e2 % 2:
+                    raise Unsupported("S0C6 CLCL odd register")
+                a1, l1, hi1 = regs[e1] & 0x7FFFFFFF, regs[e1 + 1] & 0xFFFFFF, regs[e1 + 1] & 0xFF000000
+                a2, l2, pad = regs[e2] & 0x7FFFFFFF, regs[e2 + 1] & 0xFFFFFF, (regs[e2 + 1] >> 24) & 0xFF
+                cc = 0
+                adv1, adv2 = l1, l2
+                for i in range(max(l1, l2)):
+                    b1 = mem[a1 + i] if i < l1 else pad
+                    b2 = mem[a2 + i] if i < l2 else pad
+                    if b1 != b2:
+                        cc = 1 if b1 < b2 else 2
+                        adv1, adv2 = min(i, l1), min(i, l2)
+                        break
+                regs[e1] = (a1 + adv1) & 0x7FFFFFFF
+                regs[e1 + 1] = hi1 | (l1 - adv1)
+                if e2 != e1:
+                    regs[e2] = (a2 + adv2) & 0x7FFFFFFF
+                    regs[e2 + 1] = (pad << 24) | (l2 - adv2)
+            elif op == "EX":
+                r = self._reg(ops[0])
+                tgt = self.code[self.labels[ops[1].strip().upper()]]
+                if tgt.op == "EX":
+                    raise Unsupported("S0C3 EX of EX")
+                tops = _split_top(tgt.operands)
+                mod = 0 if r == 0 else (regs[r] & 0xFF)
+                if tgt.op in ("MVC", "CLC", "OC", "XC", "TR", "TRT"):
+                    raw_l = self._ss_len(tops[0])
+                    base_code = max((raw_l if raw_l is not None else fetch_len(tops[0])) - 1, 0)
+                    exec_ss(tgt.op, tops, len1_override=(base_code | mod) + 1)
+                elif tgt.op in ("PACK", "UNPK"):
+                    r1 = self._ss_len(tops[0])
+                    r2 = self._ss_len(tops[1])
+                    b1 = max((r1 if r1 is not None else fetch_len(tops[0])) - 1, 0)
+                    b2 = max((r2 if r2 is not None else fetch_len(tops[1])) - 1, 0)
+                    eff = ((b1 << 4) | b2) | mod
+                    exec_ss(tgt.op, tops, len1_override=((eff >> 4) & 0xF) + 1, len2_override=(eff & 0xF) + 1)
+                else:
+                    raise Unsupported(f"EX target {tgt.op}")
             elif op == "SLL":
                 r = self._reg(ops[0])
                 regs[r] = (regs[r] << (self._shift(ops[1], regs))) & M32
@@ -556,43 +705,6 @@ class Machine:
                 pair = (regs[r] << 32) | regs[r + 1]
                 pair = (pair << self._shift(ops[1], regs)) & ((1 << 64) - 1)
                 regs[r], regs[r + 1] = pair >> 32, pair & M32
-            elif op == "PACK":
-                n1 = self._ss_len(ops[0]) or fetch_len(ops[0])
-                n2 = self._ss_len(ops[1]) or fetch_len(ops[1])
-                a1 = self._address(ops[0], regs, True)
-                a2 = self._address(ops[1], regs, True)
-                src_b = rd(a2, n2)
-                # POPS PACK: rightmost byte swaps zone/digit; remaining bytes contribute low nibbles right-to-left
-                out_b = bytearray(n1)
-                last = src_b[-1]
-                out_b[-1] = ((last & 0x0F) << 4) | ((last >> 4) & 0x0F)
-                si = n2 - 2
-                for di in range(n1 - 2, -1, -1):
-                    lo = src_b[si] & 0x0F if si >= 0 else 0
-                    si -= 1
-                    hi = src_b[si] & 0x0F if si >= 0 else 0
-                    si -= 1
-                    out_b[di] = (hi << 4) | lo
-                wr(a1, bytes(out_b))
-            elif op == "UNPK":
-                n1 = self._ss_len(ops[0]) or fetch_len(ops[0])
-                n2 = self._ss_len(ops[1]) or fetch_len(ops[1])
-                a1 = self._address(ops[0], regs, True)
-                a2 = self._address(ops[1], regs, True)
-                src_b = rd(a2, n2)
-                # POPS UNPK: rightmost byte swaps nibbles; remaining nibbles get 0xF zone right-to-left
-                out_b = bytearray(b"\xf0" * n1)
-                last = src_b[-1]
-                out_b[-1] = ((last & 0x0F) << 4) | ((last >> 4) & 0x0F)
-                nibbles = []
-                for b in src_b[:-1]:
-                    nibbles.append((b >> 4) & 0x0F)
-                    nibbles.append(b & 0x0F)
-                ni = len(nibbles) - 1
-                for di in range(n1 - 2, -1, -1):
-                    out_b[di] = 0xF0 | (nibbles[ni] if ni >= 0 else 0)
-                    ni -= 1
-                wr(a1, bytes(out_b))
             elif op in ("ZAP", "AP", "SP", "CP", "MP", "DP"):
                 n1 = self._ss_len(ops[0]) or fetch_len(ops[0])
                 n2 = self._ss_len(ops[1]) or (self._lit_len(ops[1]) if ops[1].startswith("=") else fetch_len(ops[1]))

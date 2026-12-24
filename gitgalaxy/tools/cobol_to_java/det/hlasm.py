@@ -31,6 +31,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from gitgalaxy.core.source_text import read_source
 
@@ -68,6 +69,7 @@ SUBSET = frozenset({
     "A", "AR", "AH", "S", "SR", "SH", "C", "CR", "CH",
     "CLC", "CLI", "MVC", "MVI", "OC", "XC", "TM", "OI", "NI", "XI",
     "PACK", "UNPK", "ZAP", "AP", "SP", "CP", "MP", "DP", "CVB", "CVD",
+    "ICM", "CLM", "TRT", "MVCL", "CLCL", "EX",
     "BCT", "IC", "STCM", "TR", "SLL", "SLDL",
     "STM", "LM", "DROP",
     *_EXT_BRANCH, *_EXT_BRANCH_REG,
@@ -97,6 +99,9 @@ _SPAN = 65536  # an address is region * _SPAN + offset: the region is a top-leve
 # The scratch cells of the address model, each emitted only when a lowering uses it: name -> PICTURE
 _CELLS = {
     "RG": "S9(9) COMP-5 VALUE 0", "OF": "S9(9) COMP-5 VALUE 0", "B": "X", "BUF": "X(4)", "OUT": "X(4)",
+    "RG2": "S9(9) COMP-5 VALUE 0", "OF2": "S9(9) COMP-5 VALUE 0", "B2": "X VALUE LOW-VALUE",
+    "PAD": "X VALUE LOW-VALUE", "I": "S9(9) COMP-5 VALUE 0", "L1": "S9(9) COMP-5 VALUE 0",
+    "L2": "S9(9) COMP-5 VALUE 0", "K": "S9(9) COMP-5 VALUE 0", "CC": "9 VALUE 0",
     "T": "S9(18) COMP-5 VALUE 0", "U": "S9(18) COMP-5 VALUE 0", "X": "S9(18) COMP-5 VALUE 0",
     "Y": "S9(18) COMP-5 VALUE 0",
     "PT": "S9(31) COMP-3 VALUE 0", "PQ": "S9(31) COMP-3 VALUE 0", "PR": "S9(15) COMP-3 VALUE 0",
@@ -291,6 +296,7 @@ class _Lowering:
         self.zoned_cells: set[int] = set()  # HL-Z<n> PIC 9(<n>) cells for PACK/UNPK with C fields
         self.packed_group_redefs: dict[str, str] = {}  # 0PLn/0CLn group name -> HL-P<k> REDEFINES
         self.dp_overlays: dict[str, dict[int, str]] = {}  # packed item name -> {l2: HL-DP<k>}
+        self.ex_targets: dict[str, Stmt] = {}  # label -> target Stmt invoked by `EX Rn,label`
         self.unit: dict[int, Item] = {}  # id(item) -> the top-level item holding it
 
     def refuse(self, s: Stmt | None, what: str) -> Refused:
@@ -532,7 +538,7 @@ class _Lowering:
 
     def target(self, s: Stmt, text: str) -> str:
         name = text.strip().upper()
-        if name not in self.labels:
+        if name not in self.labels or name in self.ex_targets:
             raise self.refuse(s, f"branch target {text}")
         return _cobol(name)
 
@@ -548,11 +554,18 @@ class _Lowering:
                     it = self.items.get(arg.strip().upper())
                     if opt.upper() in _DOUBLEWORD_OPTIONS and it and it.typ == "X" and it.length == 8:
                         it.doubleword = True
-        for s in code:  # the units an `LA Rn,SYM` puts in a register, before any code dereferences one
-            arg = _args(s.operands)[-1].strip() if s.op == "LA" else ""
-            m = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+\d+)?", arg, re.I)
-            if m and self._number(arg) is None and m.group(1).upper() in self.items:
-                self.region(s, self.items[m.group(1).upper()])
+        for s in code:  # the units an `LA Rn,SYM` or `TRT SYM,...` puts in a register, before any code dereferences one
+            if s.op == "LA":
+                arg = _args(s.operands)[-1].strip()
+                m = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+\d+)?", arg, re.I)
+                if m and self._number(arg) is None and m.group(1).upper() in self.items:
+                    self.region(s, self.items[m.group(1).upper()])
+            elif s.op == "TRT":
+                arg = _args(s.operands)[0].strip()
+                m = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+\d+)?(?:\(\d+\))?", arg, re.I)
+                if m and m.group(1).upper() in self.items:
+                    self.region(s, self.items[m.group(1).upper()])
+        self._prescan_ex(code)
         self._prescan_decimal(code)
         proc = self._procedure(code)
         lines = self._data() + proc
@@ -563,6 +576,9 @@ class _Lowering:
 
     def _code_stmts(self) -> list[Stmt]:
         """The executable statements of the CSECT: from DFHEIENT / CSECT / START to LTORG / END / trailing DSECT."""
+        ex_lbls = {
+            _args(st.operands)[1].strip().upper() for st in self.stmts if st.op == "EX" and len(_args(st.operands)) == 2
+        }
         out: list[Stmt] = []
         inside = False
         for s in self.stmts:
@@ -582,10 +598,10 @@ class _Lowering:
                     out.append(Stmt(s.line, s.label, "", ""))
                 continue
             if s.op == "DC" and not s.label:
-                if not self._after_unconditional(out):
+                if not self._after_unconditional(out, ex_lbls):
                     raise self.refuse(s, "constant reached by fall-through")
                 continue
-            if s.op in ("DS", "DC") and self.batch and self._after_unconditional(out):
+            if s.op in ("DS", "DC") and self.batch and self._after_unconditional(out, ex_lbls):
                 if s.op == "DS" and s.label and re.fullmatch(r"0H", s.operands, re.I):
                     out.append(Stmt(s.line, s.label, "", ""))
                 continue
@@ -599,11 +615,14 @@ class _Lowering:
         return out
 
     @staticmethod
-    def _after_unconditional(out: list[Stmt]) -> bool:
-        last = next((s for s in reversed(out) if s.op), None)
+    def _after_unconditional(out: list[Stmt], skip_labels: set[str] | None = None) -> bool:
+        skip = skip_labels or set()
+        last = next((s for s in reversed(out) if s.op and s.label.upper() not in skip), None)
         if last is None:
             return False
         if last.op in ("B", "BR"):
+            return True
+        if last.op == "EXEC" and re.match(r"CICS\s+(?:RETURN|ABEND)\b", last.operands.strip(), re.I):
             return True
         if last.op == "BC" and _mask(last.operands) == 15:
             return True
@@ -666,6 +685,36 @@ class _Lowering:
                 if m.group(3) is None or not m.group(2).strip():
                     return self._reg(s, base_txt) == 13
         return False
+
+    def _prescan_ex(self, code: list[Stmt]) -> None:
+        """Collect all `EX Rn,TARGET` targets, verifying they exist, are non-EX, and are not reached by fall-through."""
+        by_label: dict[str, int] = {}
+        for i, s in enumerate(code):
+            if s.label:
+                by_label[s.label.upper()] = i
+        wanted: set[str] = set()
+        for s in code:
+            if s.op != "EX":
+                continue
+            ops = _args(s.operands)
+            if len(ops) != 2:
+                raise self.refuse(s, f"EX {s.operands}")
+            tname = ops[1].strip().upper()
+            if tname not in by_label:
+                raise self.refuse(s, f"EX target {ops[1]}")
+            tgt = code[by_label[tname]]
+            if not tgt.op or tgt.op == "EX":
+                raise self.refuse(s, f"EX target {tname} ({tgt.op or 'empty'})")
+            wanted.add(tname)
+            self.ex_targets[tname] = tgt
+        for tname in wanted:
+            pos = by_label[tname]
+            # Walk back past adjacent EX target statements to verify the block is preceded by an unconditional transfer
+            j = pos - 1
+            while j >= 0 and code[j].label.upper() in wanted:
+                j -= 1
+            if j < 0 or not self._after_unconditional(code[: j + 1]):
+                raise self.refuse(code[pos], f"EX target {tname} reachable by fall-through")
 
     def _prescan_decimal(self, code: list[Stmt]) -> None:
         """Discover 0PLn/0CLn groups used as packed operands and DP targets needing quotient/remainder REDEFINES."""
@@ -850,6 +899,9 @@ class _Lowering:
         while idx < len(code):
             s = code[idx]
             idx += 1
+            if s.label and s.label.upper() in self.ex_targets:
+                prev = None
+                continue
             if s.label:
                 _close(body)
                 body.append(f"       {_cobol(s.label)}.")
@@ -949,6 +1001,7 @@ class _Lowering:
                         f"               GO TO {self.target(s, tgt)}",
                         "           END-IF",
                     ]
+                    continue  # conditional branch leaves CC unchanged: chained BZ/BM/BP reads the same setter
             elif s.op in ("BAS", "BAL"):
                 reg, tgt = self.work_reg(s, ops[0]), self.target(s, ops[1])
                 k += 1
@@ -1099,8 +1152,20 @@ class _Lowering:
             return self._shift(s, ops)
         if op == "STCM":
             return self._stcm(s, ops)
+        if op == "ICM":
+            return self._icm(s, ops)
+        if op == "CLM":
+            return self._clm(s, ops)
         if op == "TR":
             return self._tr(s, ops)
+        if op == "TRT":
+            return self._trt(s, ops)
+        if op == "MVCL":
+            return self._mvcl(s, ops)
+        if op == "CLCL":
+            return self._clcl(s, ops)
+        if op == "EX":
+            return self._ex(s, ops)
         if op == "SR":
             if len(ops) != 2:
                 raise self.refuse(s, f"SR {s.operands}")
@@ -1554,6 +1619,87 @@ class _Lowering:
             *wrap(odd, "HL-T"),
         ]
 
+    def _reg_to_buf(self, reg: str) -> list[str]:
+        """Unpack 32-bit register `reg` into big-endian bytes HL-BUF(1:4)."""
+        self.cells |= {"T", "U", "X", "BUF", "N"}
+        lines = [f"           COMPUTE HL-T = FUNCTION MOD({reg}, 4294967296)"]
+        for pos, (src, dst) in zip((4, 3, 2), (("T", "U"), ("U", "T"), ("T", "U")), strict=True):
+            lines += [
+                f"           DIVIDE HL-{src} BY 256 GIVING HL-{dst} REMAINDER HL-X",
+                "           MOVE HL-X TO HL-N",
+                f"           MOVE HL-LO TO HL-BUF({pos}:1)",
+            ]
+        return [*lines, "           MOVE HL-U TO HL-N", "           MOVE HL-LO TO HL-BUF(1:1)"]
+
+    def _buf_to_reg(self, reg: str) -> list[str]:
+        """Pack big-endian bytes HL-BUF(1:4) into signed 32-bit register `reg`."""
+        self.cells |= {"T", "BUF", "N"}
+        return [
+            "           MOVE HL-BUF(1:1) TO HL-LO",
+            "           COMPUTE HL-T = HL-N * 16777216",
+            "           MOVE HL-BUF(2:1) TO HL-LO",
+            "           COMPUTE HL-T = HL-T + HL-N * 65536",
+            "           MOVE HL-BUF(3:1) TO HL-LO",
+            "           COMPUTE HL-T = HL-T + HL-N * 256",
+            "           MOVE HL-BUF(4:1) TO HL-LO",
+            "           COMPUTE HL-T = HL-T + HL-N",
+            *self._wrap32(reg, "HL-T"),
+        ]
+
+    def _fetch_n(self, s: Stmt, text: str, n: int, dst: str) -> list[str]:
+        """Fetch `n` consecutive bytes (1..4) from `text` into `dst(1:n)`."""
+        op = self.operand(s, text, False)
+        if op is None:
+            item, disp, length = self.storage(s, text)
+            if length < n:
+                raise self.refuse(s, f"fetch of {n} bytes from {text}")
+            self._plain(s, item)
+            return [f"           MOVE {self.ref(item, disp, n)}", f"             TO {dst}(1:{n})"]
+        if op[0] == "idx":
+            raise self.refuse(s, f"indexed fetch in {s.op} {s.operands}")
+        return [
+            *self._locate(op[1], op[2]),
+            *self._switch(n, False, lambda r: [f"MOVE {r}(HL-OF + 1:{n})", f"  TO {dst}(1:{n})"]),
+        ]
+
+    def _fetch_dyn_byte(self, rg_cell: str, of_cell: str, dst_byte: str, indent: int = 11) -> list[str]:
+        """Emit EVALUATE `rg_cell` reading 1 byte at `of_cell` into `dst_byte` (abend if OOB)."""
+        p = " " * indent
+        abend = self._abend()
+        out = [f"{p}EVALUATE {rg_cell}"]
+        for r in self.regions.values():
+            if r.length < 1:
+                continue
+            out += [
+                f"{p}  WHEN {r.id}",
+                f"{p}    IF {of_cell} < 0 OR {of_cell} >= {r.length}",
+                f"{p}      {abend}",
+                f"{p}    ELSE",
+                f"{p}      MOVE {r.cobol}({of_cell} + 1:1)",
+                f"{p}        TO {dst_byte}",
+                f"{p}    END-IF",
+            ]
+        return [*out, f"{p}  WHEN OTHER", f"{p}    {abend}", f"{p}END-EVALUATE"]
+
+    def _store_dyn_byte(self, rg_cell: str, of_cell: str, src_byte: str, indent: int = 11) -> list[str]:
+        """Emit EVALUATE `rg_cell` storing `src_byte` at `of_cell` (abend if OOB or read-only)."""
+        p = " " * indent
+        abend = self._abend()
+        out = [f"{p}EVALUATE {rg_cell}"]
+        for r in self.regions.values():
+            if r.length < 1 or not r.writable:
+                continue
+            out += [
+                f"{p}  WHEN {r.id}",
+                f"{p}    IF {of_cell} < 0 OR {of_cell} >= {r.length}",
+                f"{p}      {abend}",
+                f"{p}    ELSE",
+                f"{p}      MOVE {src_byte}",
+                f"{p}        TO {r.cobol}({of_cell} + 1:1)",
+                f"{p}    END-IF",
+            ]
+        return [*out, f"{p}  WHEN OTHER", f"{p}    {abend}", f"{p}END-EVALUATE"]
+
     def _stcm(self, s: Stmt, ops: list[str]) -> list[str]:
         """STCM Rn,mask,d(b): the bytes of the register the mask picks (bit 8 the high byte), stored side by side."""
         if len(ops) != 3:
@@ -1562,17 +1708,620 @@ class _Lowering:
         if mask is None or mask == 0:
             raise self.refuse(s, f"STCM mask {ops[1]}")
         picked = [i for i in range(4) if mask & (8 >> i)]
-        self.cells |= {"T", "U", "X", "BUF", "OUT", "N"}
-        lines = [f"           COMPUTE HL-T = FUNCTION MOD({reg}, 4294967296)"]
-        for pos, (src, dst) in zip((4, 3, 2), (("T", "U"), ("U", "T"), ("T", "U")), strict=True):
-            lines += [
-                f"           DIVIDE HL-{src} BY 256 GIVING HL-{dst} REMAINDER HL-X",
-                "           MOVE HL-X TO HL-N",
-                f"           MOVE HL-LO TO HL-BUF({pos}:1)",
-            ]
-        lines += ["           MOVE HL-U TO HL-N", "           MOVE HL-LO TO HL-BUF(1:1)"]
+        self.cells.add("OUT")
+        lines = self._reg_to_buf(reg)
         lines += [f"           MOVE HL-BUF({i + 1}:1) TO HL-OUT({j + 1}:1)" for j, i in enumerate(picked)]
         return [*lines, *self._store(s, ops[2], len(picked), f"HL-OUT(1:{len(picked)})")]
+
+    def _icm(self, s: Stmt, ops: list[str]) -> list[str]:
+        """ICM Rn,mask,op2: insert masked bytes into Rn and set CC (0=all zero/mask 0, 1=first bit 1, 2=first bit 0)."""
+        if len(ops) != 3:
+            raise self.refuse(s, f"ICM {s.operands}")
+        rn = self._reg(s, ops[0])
+        reg = self.work_reg(s, ops[0])
+        mask = self._mask(ops[1])
+        if mask is None:
+            raise self.refuse(s, f"ICM mask {ops[1]}")
+        self.cells.add("CC")
+        if mask == 0:
+            if self.operand(s, ops[2], False) is None:
+                item, _, _ = self.storage(s, ops[2])
+                self._plain(s, item)
+            return ["           MOVE 0 TO HL-CC"]
+        picked = [i for i in range(4) if mask & (8 >> i)]
+        k = len(picked)
+        self.addr_regs.discard(rn)
+        self.cells |= {"BUF", "OUT", "T", "U", "X", "N", "CC"}
+        lines = self._fetch_n(s, ops[2], k, "HL-OUT")
+        lines += [
+            "           MOVE HL-OUT(1:1) TO HL-LO",
+            f"           IF HL-OUT(1:{k}) = LOW-VALUES",
+            "               MOVE 0 TO HL-CC",
+            "           ELSE",
+            "               IF HL-N >= 128",
+            "                   MOVE 1 TO HL-CC",
+            "               ELSE",
+            "                   MOVE 2 TO HL-CC",
+            "               END-IF",
+            "           END-IF",
+        ]
+        if mask != 15:
+            lines += self._reg_to_buf(reg)
+        lines += [f"           MOVE HL-OUT({j + 1}:1) TO HL-BUF({i + 1}:1)" for j, i in enumerate(picked)]
+        return [*lines, *self._buf_to_reg(reg)]
+
+    def _clm(self, s: Stmt, ops: list[str]) -> list[str]:
+        """CLM Rn,mask,op2: unsigned byte comparison of masked register bytes against storage -> HL-CC (0, 1, 2)."""
+        if len(ops) != 3:
+            raise self.refuse(s, f"CLM {s.operands}")
+        reg = self.work_reg(s, ops[0])
+        mask = self._mask(ops[1])
+        if mask is None:
+            raise self.refuse(s, f"CLM mask {ops[1]}")
+        self.cells.add("CC")
+        if mask == 0:
+            if self.operand(s, ops[2], False) is None:
+                item, _, _ = self.storage(s, ops[2])
+                self._plain(s, item)
+            return ["           MOVE 0 TO HL-CC"]
+        picked = [i for i in range(4) if mask & (8 >> i)]
+        k = len(picked)
+        self.cells |= {"BUF", "OUT", "T", "U", "X", "N", "CC"}
+        lines = self._reg_to_buf(reg)
+        lines += [f"           MOVE HL-BUF({i + 1}:1) TO HL-BUF({j + 1}:1)" for j, i in enumerate(picked)]
+        lines += self._fetch_n(s, ops[2], k, "HL-OUT")
+        lines += [
+            f"           IF HL-BUF(1:{k}) = HL-OUT(1:{k})",
+            "               MOVE 0 TO HL-CC",
+            "           ELSE",
+            f"               IF HL-BUF(1:{k}) < HL-OUT(1:{k})",
+            "                   MOVE 1 TO HL-CC",
+            "               ELSE",
+            "                   MOVE 2 TO HL-CC",
+            "               END-IF",
+            "           END-IF",
+        ]
+        return lines
+
+    def _trt(
+        self,
+        s: Stmt,
+        ops: list[str],
+        len_lines: list[str] | None = None,
+        static_override: tuple[Item, int] | None = None,
+    ) -> list[str]:
+        """TRT op1,table: scan bytes left to right via 256-byte table; first nonzero -> R1=addr, R2[lo]=fn, CC=1/2."""
+        if len(ops) != 2:
+            raise self.refuse(s, f"TRT {s.operands}")
+        self.work_reg(s, "1")
+        self.work_reg(s, "2")
+        self.addr_regs.add(1)
+        table, tdisp, _ = self.storage(s, ops[1])
+        _, tcob, toff, tlen, _w = self._unit(s, table)
+        if tlen < toff + tdisp + 256:
+            raise self.refuse(s, f"TRT table {table.name} shorter than 256 bytes")
+        self.cells |= {"I", "L1", "CC", "B", "N"}
+        pick = f"MOVE {tcob}(HL-N + {toff + tdisp + 1}:1)"
+
+        def scan_body(cob: str, base_expr: str, addr_base: str, indent: int) -> list[str]:
+            p = " " * indent
+            return [
+                f"{p}PERFORM VARYING HL-I FROM 0 BY 1",
+                f"{p}  UNTIL HL-I >= HL-L1 OR HL-CC NOT = 0",
+                f"{p}  MOVE {cob}({base_expr} + HL-I:1)",
+                f"{p}    TO HL-LO",
+                f"{p}  {pick}",
+                f"{p}    TO HL-B",
+                f"{p}  IF HL-B NOT = LOW-VALUE",
+                f"{p}    MOVE HL-B TO HL-LO",
+                f"{p}    COMPUTE HL-R2 = HL-R2",
+                f"{p}      - FUNCTION MOD(HL-R2, 256) + HL-N",
+                f"{p}    COMPUTE HL-R1 =",
+                f"{p}      {addr_base} + HL-I",
+                f"{p}    IF HL-I = HL-L1 - 1",
+                f"{p}      MOVE 2 TO HL-CC",
+                f"{p}    ELSE",
+                f"{p}      MOVE 1 TO HL-CC",
+                f"{p}    END-IF",
+                f"{p}  END-IF",
+                f"{p}END-PERFORM",
+            ]
+
+        if static_override is not None:
+            item, disp = static_override
+            self._plain(s, item)
+            region, roff = self.region(s, item)
+            avail = item.length - disp
+            if len_lines is None:
+                raise self.refuse(s, f"TRT {s.operands}")
+            return [
+                "           MOVE 0 TO HL-CC",
+                *len_lines,
+                f"           IF HL-L1 > {avail}",
+                f"               {self._abend()}",
+                "           END-IF",
+                *scan_body(region.cobol, str(roff + disp + 1), str(region.id * _SPAN + roff + disp), 11),
+            ]
+        dst = self.operand(s, ops[0], True)
+        if dst is None:
+            item, disp, n = self.storage(s, ops[0])
+            self._plain(s, item)
+            if not 1 <= n <= 256:
+                raise self.refuse(s, f"TRT length {n}")
+            region, roff = self.region(s, item)
+            return [
+                "           MOVE 0 TO HL-CC",
+                f"           MOVE {n} TO HL-L1",
+                *scan_body(region.cobol, str(roff + disp + 1), str(region.id * _SPAN + roff + disp), 11),
+            ]
+        if dst[0] == "idx":
+            raise self.refuse(s, f"TRT {s.operands}")
+        if len_lines is None:
+            n = dst[3] or 1
+            if not 1 <= n <= 256:
+                raise self.refuse(s, f"TRT length {n}")
+            len_setup = [f"           MOVE {n} TO HL-L1"]
+        else:
+            len_setup = len_lines
+        abend = self._abend()
+        out = ["           MOVE 0 TO HL-CC", *len_setup, *self._locate(dst[1], dst[2]), "           EVALUATE HL-RG"]
+        for r in self.regions.values():
+            if r.length < 1:
+                continue
+            out += [
+                f"             WHEN {r.id}",
+                f"               IF HL-OF < 0 OR HL-OF + HL-L1 > {r.length}",
+                f"                 {abend}",
+                "               ELSE",
+                *scan_body(r.cobol, "HL-OF + 1", f"{r.id * _SPAN} + HL-OF", 17),
+                "               END-IF",
+            ]
+        return [*out, "             WHEN OTHER", f"               {abend}", "           END-EVALUATE"]
+
+    def _mvcl(self, s: Stmt, ops: list[str]) -> list[str]:
+        """MVCL Re1,Re2: move long with pad byte and destructive-overlap CC 3 check (POPS Chapter 7)."""
+        if len(ops) != 2:
+            raise self.refuse(s, f"MVCL {s.operands}")
+        e1, e2 = self._reg(s, ops[0]), self._reg(s, ops[1])
+        if e1 % 2 or e2 % 2:
+            raise self.refuse(s, f"MVCL {s.operands} (requires even registers)")
+        r1a, r1l = self.work_reg(s, str(e1)), self.work_reg(s, str(e1 + 1))
+        r2a, r2l = self.work_reg(s, str(e2)), self.work_reg(s, str(e2 + 1))
+        self.cells |= {"RG", "OF", "RG2", "OF2", "L1", "L2", "K", "I", "B", "PAD", "CC", "T", "N"}
+        lines = [
+            f"           DIVIDE {r1a} BY {_SPAN} GIVING HL-RG REMAINDER HL-OF",
+            f"           COMPUTE HL-L1 = FUNCTION MOD({r1l}, 16777216)",
+            f"           DIVIDE {r2a} BY {_SPAN} GIVING HL-RG2 REMAINDER HL-OF2",
+            f"           COMPUTE HL-L2 = FUNCTION MOD({r2l}, 16777216)",
+            f"           COMPUTE HL-T = FUNCTION MOD({r2l}, 4294967296)",
+            "           DIVIDE HL-T BY 16777216 GIVING HL-N",
+            "           MOVE HL-LO TO HL-PAD",
+            "           IF HL-L1 < HL-L2",
+            "               MOVE HL-L1 TO HL-K",
+            "           ELSE",
+            "               MOVE HL-L2 TO HL-K",
+            "           END-IF",
+            "           IF HL-RG = HL-RG2 AND HL-K > 0",
+            "              AND HL-OF > HL-OF2 AND HL-OF < HL-OF2 + HL-K",
+            "               MOVE 3 TO HL-CC",
+            "           ELSE",
+            "               IF HL-L1 = HL-L2",
+            "                   MOVE 0 TO HL-CC",
+            "               ELSE",
+            "                   IF HL-L1 < HL-L2",
+            "                       MOVE 1 TO HL-CC",
+            "                   ELSE",
+            "                       MOVE 2 TO HL-CC",
+            "                   END-IF",
+            "               END-IF",
+            "               PERFORM VARYING HL-I FROM 0 BY 1",
+            "                 UNTIL HL-I >= HL-L1",
+            "                 IF HL-I < HL-L2",
+            *self._fetch_dyn_byte("HL-RG2", "HL-OF2", "HL-B", 19),
+            "                   ADD 1 TO HL-OF2",
+            "                 ELSE",
+            "                   MOVE HL-PAD TO HL-B",
+            "                 END-IF",
+            *self._store_dyn_byte("HL-RG", "HL-OF", "HL-B", 17),
+            "                 ADD 1 TO HL-OF",
+            "               END-PERFORM",
+            "               IF HL-L1 > 0",
+            f"                   COMPUTE {r1a} = {r1a} + HL-L1",
+            "               END-IF",
+            f"               MOVE 0 TO {r1l}",
+        ]
+        if e2 != e1:
+            lines += [
+                "               IF HL-K > 0",
+                f"                   COMPUTE {r2a} = {r2a} + HL-K",
+                f"                   COMPUTE {r2l} = {r2l} - HL-K",
+                "               END-IF",
+            ]
+        return [*lines, "           END-IF"]
+
+    def _clcl(self, s: Stmt, ops: list[str]) -> list[str]:
+        """CLCL Re1,Re2: compare logical long with pad byte -> HL-CC (0, 1, 2) and register advance (POPS Ch. 7)."""
+        if len(ops) != 2:
+            raise self.refuse(s, f"CLCL {s.operands}")
+        e1, e2 = self._reg(s, ops[0]), self._reg(s, ops[1])
+        if e1 % 2 or e2 % 2:
+            raise self.refuse(s, f"CLCL {s.operands} (requires even registers)")
+        r1a, r1l = self.work_reg(s, str(e1)), self.work_reg(s, str(e1 + 1))
+        r2a, r2l = self.work_reg(s, str(e2)), self.work_reg(s, str(e2 + 1))
+        self.cells |= {"RG", "OF", "RG2", "OF2", "L1", "L2", "K", "I", "B", "B2", "PAD", "CC", "T", "N"}
+        lines = [
+            f"           DIVIDE {r1a} BY {_SPAN} GIVING HL-RG REMAINDER HL-OF",
+            f"           COMPUTE HL-L1 = FUNCTION MOD({r1l}, 16777216)",
+            f"           DIVIDE {r2a} BY {_SPAN} GIVING HL-RG2 REMAINDER HL-OF2",
+            f"           COMPUTE HL-L2 = FUNCTION MOD({r2l}, 16777216)",
+            f"           COMPUTE HL-T = FUNCTION MOD({r2l}, 4294967296)",
+            "           DIVIDE HL-T BY 16777216 GIVING HL-N",
+            "           MOVE HL-LO TO HL-PAD",
+            "           IF HL-L1 > HL-L2",
+            "               MOVE HL-L1 TO HL-K",
+            "           ELSE",
+            "               MOVE HL-L2 TO HL-K",
+            "           END-IF",
+            "           MOVE 0 TO HL-CC",
+            "           PERFORM VARYING HL-I FROM 0 BY 1",
+            "             UNTIL HL-I >= HL-K OR HL-CC NOT = 0",
+            "             IF HL-I < HL-L1",
+            *self._fetch_dyn_byte("HL-RG", "HL-OF", "HL-B", 15),
+            "             ELSE",
+            "               MOVE HL-PAD TO HL-B",
+            "             END-IF",
+            "             IF HL-I < HL-L2",
+            *self._fetch_dyn_byte("HL-RG2", "HL-OF2", "HL-B2", 15),
+            "             ELSE",
+            "               MOVE HL-PAD TO HL-B2",
+            "             END-IF",
+            "             IF HL-B NOT = HL-B2",
+            "               IF HL-B < HL-B2",
+            "                 MOVE 1 TO HL-CC",
+            "               ELSE",
+            "                 MOVE 2 TO HL-CC",
+            "               END-IF",
+            "             ELSE",
+            "               IF HL-I < HL-L1",
+            "                 ADD 1 TO HL-OF",
+            "               END-IF",
+            "               IF HL-I < HL-L2",
+            "                 ADD 1 TO HL-OF2",
+            "               END-IF",
+            "             END-IF",
+            "           END-PERFORM",
+            "           IF HL-CC = 0",
+            "               MOVE HL-L1 TO HL-T",
+            "               MOVE HL-L2 TO HL-U",
+            "           ELSE",
+            "               COMPUTE HL-K = HL-I - 1",
+            "               IF HL-K < HL-L1",
+            "                   MOVE HL-K TO HL-T",
+            "               ELSE",
+            "                   MOVE HL-L1 TO HL-T",
+            "               END-IF",
+            "               IF HL-K < HL-L2",
+            "                   MOVE HL-K TO HL-U",
+            "               ELSE",
+            "                   MOVE HL-L2 TO HL-U",
+            "               END-IF",
+            "           END-IF",
+            "           IF HL-T > 0",
+            f"               COMPUTE {r1a} = {r1a} + HL-T",
+            f"               COMPUTE {r1l} = {r1l} - HL-T",
+            "           END-IF",
+        ]
+        self.cells.add("U")
+        if e2 != e1:
+            lines += [
+                "           IF HL-U > 0",
+                f"               COMPUTE {r2a} = {r2a} + HL-U",
+                f"               COMPUTE {r2l} = {r2l} - HL-U",
+                "           END-IF",
+            ]
+        return lines
+
+    def _parse_ex_ss_op(self, s: Stmt, text: str, r_num: int) -> tuple[str, Any]:
+        """Parse an SS operand for EX: returns ('static', (item, disp, explicit_len)) or ('dyn', (cell, disp, len))."""
+        dyn = self.operand(s, text, True)
+        if dyn is not None:
+            if dyn[0] == "idx":
+                raise self.refuse(s, f"EX target indexed operand {text}")
+            expl = dyn[3]
+            if r_num != 0 and expl not in (None, 0, 1):
+                raise self.refuse(s, f"EX target {text} (length {expl} must be 0 or 1 for EX)")
+            return "dyn", (dyn[1], dyn[2], expl if expl is not None else 1)
+        m = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+(\d+))?(?:\((\d+)\))?", text.strip(), re.I)
+        if not m:
+            raise self.refuse(s, f"EX target operand {text}")
+        name = m.group(1).upper()
+        disp = int(m.group(2) or 0)
+        expl = int(m.group(3)) if m.group(3) is not None else None
+        base_str = f"{name}+{disp}" if disp else name
+        item, _, _ = self.storage(s, base_str)
+        if r_num != 0 and expl not in (0, 1):
+            raise self.refuse(s, f"EX target {text} (explicit length must be 0 or 1 for EX)")
+        return "static", (item, disp, expl if expl is not None else item.length - disp)
+
+    def _ex(self, s: Stmt, ops: list[str]) -> list[str]:
+        """EX Rn,TARGET: execute standard variable-length SS idioms (MVC, CLC, TRT, TR, OC, XC, PACK)."""
+        if len(ops) != 2:
+            raise self.refuse(s, f"EX {s.operands}")
+        r_num = self._reg(s, ops[0])
+        tname = ops[1].strip().upper()
+        tgt = self.ex_targets[tname]
+        tops = _args(tgt.operands)
+        if len(tops) != 2:
+            raise self.refuse(s, f"EX target {tgt.op} {tgt.operands}")
+        r_cell = None if r_num == 0 else self.work_reg(s, ops[0])
+
+        def len_lines(default_len: int) -> list[str]:
+            self.cells.add("L1")
+            if r_cell is None:
+                return [f"           MOVE {max(default_len, 1)} TO HL-L1"]
+            return [f"           COMPUTE HL-L1 = FUNCTION MOD({r_cell}, 256) + 1"]
+
+        if tgt.op == "TRT":
+            kind, info = self._parse_ex_ss_op(tgt, tops[0], r_num)
+            if kind == "static":
+                item, disp, expl = info
+                return self._trt(tgt, tops, len_lines=len_lines(expl), static_override=(item, disp))
+            _, _, expl = info
+            return self._trt(tgt, tops, len_lines=len_lines(expl))
+
+        if tgt.op == "PACK":
+            dst_cobol, dst_item, dd, dl = self._packed_ref(tgt, tops[0], writable=True)
+            skind, sinfo = self._parse_ex_ss_op(tgt, tops[1], r_num)
+            self.zoned_cells.add(16)
+            self.cells |= {"L1", "I"}
+            abend = self._abend()
+            if r_cell is None:
+                _, _, expl = sinfo
+                l2 = max(expl, 1)
+                if l2 > 16:
+                    raise self.refuse(s, f"EX PACK length {l2} > 16")
+                setup = [f"           MOVE {l2} TO HL-L1"]
+            else:
+                setup = [
+                    f"           COMPUTE HL-L1 = FUNCTION MOD({r_cell}, 256)",
+                    "           IF HL-L1 > 15",
+                    f"               {abend}",
+                    "           END-IF",
+                    "           ADD 1 TO HL-L1",
+                ]
+            if skind == "static":
+                sitem, sdisp, _ = sinfo
+                if sitem.typ != "C":
+                    raise self.refuse(s, f"EX PACK from {sitem.name} ({sitem.typ})")
+                if self._range_overlap(dst_item, dd, dl, sitem, sdisp, sitem.length - sdisp):
+                    raise self.refuse(s, "overlapping EX PACK")
+                avail = sitem.length - sdisp
+                return [
+                    *setup,
+                    f"           IF HL-L1 > {avail}",
+                    f"               {abend}",
+                    "           END-IF",
+                    "           MOVE ZEROS TO HL-Z16",
+                    f"           MOVE {_cobol(sitem.name)}({sdisp + 1}:HL-L1)",
+                    "             TO HL-Z16(17 - HL-L1:HL-L1)",
+                    f"           MOVE HL-Z16 TO {dst_cobol}",
+                ]
+            scell, sdisp, _ = sinfo
+            self.cells |= {"RG", "OF", "B"}
+            return [
+                *setup,
+                *self._locate(scell, sdisp),
+                "           MOVE ZEROS TO HL-Z16",
+                "           PERFORM VARYING HL-I FROM 0 BY 1",
+                "             UNTIL HL-I >= HL-L1",
+                *self._fetch_dyn_byte("HL-RG", "HL-OF", "HL-B", 13),
+                "             MOVE HL-B TO HL-Z16(17 - HL-L1 + HL-I:1)",
+                "             ADD 1 TO HL-OF",
+                "           END-PERFORM",
+                f"           MOVE HL-Z16 TO {dst_cobol}",
+            ]
+
+        if tgt.op == "TR":
+            kind, info = self._parse_ex_ss_op(tgt, tops[0], r_num)
+            table, tdisp, _ = self.storage(tgt, tops[1])
+            _, tcob, toff, tlen, _w = self._unit(tgt, table)
+            if tlen < toff + tdisp + 256:
+                raise self.refuse(tgt, f"TR table {table.name} shorter than 256 bytes")
+            self.cells |= {"I", "L1", "N", "B"}
+            pick = f"MOVE {tcob}(HL-N + {toff + tdisp + 1}:1)"
+            if kind == "static":
+                item, disp, expl = info
+                self._plain(tgt, item)
+                self._writable(tgt, item)
+                if self._unit(tgt, item)[1] == tcob:
+                    raise self.refuse(tgt, "TR over its own table")
+                return [
+                    *len_lines(expl),
+                    f"           IF HL-L1 > {item.length - disp}",
+                    f"               {self._abend()}",
+                    "           END-IF",
+                    "           PERFORM VARYING HL-I FROM 0 BY 1",
+                    "             UNTIL HL-I >= HL-L1",
+                    f"             MOVE {_cobol(item.name)}({disp + 1} + HL-I:1)",
+                    "               TO HL-LO",
+                    f"             {pick}",
+                    f"               TO {_cobol(item.name)}({disp + 1} + HL-I:1)",
+                    "           END-PERFORM",
+                ]
+            cell, disp, expl = info
+            self.cells |= {"RG", "OF"}
+            return [
+                *len_lines(expl),
+                *self._locate(cell, disp),
+                "           PERFORM VARYING HL-I FROM 0 BY 1",
+                "             UNTIL HL-I >= HL-L1",
+                *self._fetch_dyn_byte("HL-RG", "HL-OF", "HL-LO", 13),
+                f"             {pick}",
+                "               TO HL-B",
+                *self._store_dyn_byte("HL-RG", "HL-OF", "HL-B", 13),
+                "             ADD 1 TO HL-OF",
+                "           END-PERFORM",
+            ]
+
+        if tgt.op in ("MVC", "CLC", "OC", "XC"):
+            k1, i1 = self._parse_ex_ss_op(tgt, tops[0], r_num)
+            d2 = self.operand(tgt, tops[1], True)
+            if d2 is not None:
+                if d2[0] == "idx":
+                    raise self.refuse(tgt, f"EX {tgt.op} indexed operand {tops[1]}")
+                k2, i2 = "dyn", (d2[1], d2[2])
+            else:
+                s2, sd2, _ = self.storage(tgt, tops[1])
+                self._plain(tgt, s2)
+                k2, i2 = "static", (s2, sd2)
+
+            if k1 == "static":
+                it1, d1_off, expl = i1
+                self._plain(tgt, it1)
+                if tgt.op != "CLC":
+                    self._writable(tgt, it1)
+                if (
+                    k2 == "static"
+                    and tgt.op == "MVC"
+                    and self._range_overlap(it1, d1_off, it1.length - d1_off, i2[0], i2[1], i2[0].length - i2[1])
+                ):
+                    raise self.refuse(tgt, "overlapping EX MVC")
+                if k2 == "static" and tgt.op == "XC" and (it1, d1_off) == i2:
+                    self.cells |= {"I", "L1", "CC"}
+                    return [
+                        *len_lines(expl),
+                        f"           IF HL-L1 > {it1.length - d1_off}",
+                        f"               {self._abend()}",
+                        "           END-IF",
+                        "           MOVE 0 TO HL-CC",
+                        "           PERFORM VARYING HL-I FROM 0 BY 1",
+                        "             UNTIL HL-I >= HL-L1",
+                        "             MOVE LOW-VALUE",
+                        f"               TO {_cobol(it1.name)}({d1_off + 1} + HL-I:1)",
+                        "           END-PERFORM",
+                    ]
+            else:
+                expl = i1[2]
+
+            self.cells |= {"I", "L1", "B"}
+            lines = len_lines(expl)
+            if k1 == "static":
+                it1, d1_off, _ = i1
+                lines += [
+                    f"           IF HL-L1 > {it1.length - d1_off}",
+                    f"               {self._abend()}",
+                    "           END-IF",
+                ]
+            else:
+                lines += self._locate(i1[0], i1[1])
+            if k2 == "static":
+                it2, d2_off = i2
+                lines += [
+                    f"           IF HL-L1 > {it2.length - d2_off}",
+                    f"               {self._abend()}",
+                    "           END-IF",
+                ]
+            else:
+                self.cells |= {"RG2", "OF2"}
+                lines += [f"           DIVIDE {i2[0]} BY {_SPAN} GIVING HL-RG2 REMAINDER HL-OF2"]
+                if i2[1]:
+                    lines += [f"           ADD {i2[1]} TO HL-OF2"]
+
+            def fetch1(dst_b: str, ind: int) -> list[str]:
+                p = " " * ind
+                if k1 == "static":
+                    it1, d1_off, _ = i1
+                    return [f"{p}MOVE {_cobol(it1.name)}({d1_off + 1} + HL-I:1)", f"{p}  TO {dst_b}"]
+                return self._fetch_dyn_byte("HL-RG", "HL-OF", dst_b, ind)
+
+            def fetch2(dst_b: str, ind: int) -> list[str]:
+                p = " " * ind
+                if k2 == "static":
+                    it2, d2_off = i2
+                    return [f"{p}MOVE {_cobol(it2.name)}({d2_off + 1} + HL-I:1)", f"{p}  TO {dst_b}"]
+                return self._fetch_dyn_byte("HL-RG2", "HL-OF2", dst_b, ind)
+
+            def store1(src_b: str, ind: int) -> list[str]:
+                p = " " * ind
+                if k1 == "static":
+                    it1, d1_off, _ = i1
+                    return [f"{p}MOVE {src_b}", f"{p}  TO {_cobol(it1.name)}({d1_off + 1} + HL-I:1)"]
+                return self._store_dyn_byte("HL-RG", "HL-OF", src_b, ind)
+
+            adv = [
+                *(["             ADD 1 TO HL-OF"] if k1 == "dyn" else []),
+                *(["             ADD 1 TO HL-OF2"] if k2 == "dyn" else []),
+            ]
+
+            if tgt.op == "MVC":
+                return [
+                    *lines,
+                    "           PERFORM VARYING HL-I FROM 0 BY 1",
+                    "             UNTIL HL-I >= HL-L1",
+                    *fetch2("HL-B", 13),
+                    *store1("HL-B", 13),
+                    *adv,
+                    "           END-PERFORM",
+                ]
+            if tgt.op == "CLC":
+                self.cells |= {"B2", "CC"}
+                return [
+                    *lines,
+                    "           MOVE 0 TO HL-CC",
+                    "           PERFORM VARYING HL-I FROM 0 BY 1",
+                    "             UNTIL HL-I >= HL-L1 OR HL-CC NOT = 0",
+                    *fetch1("HL-B", 13),
+                    *fetch2("HL-B2", 13),
+                    "             IF HL-B NOT = HL-B2",
+                    "               IF HL-B < HL-B2",
+                    "                 MOVE 1 TO HL-CC",
+                    "               ELSE",
+                    "                 MOVE 2 TO HL-CC",
+                    "               END-IF",
+                    "             END-IF",
+                    *adv,
+                    "           END-PERFORM",
+                ]
+            # OC / XC byte-by-byte bitwise OR / XOR + HL-CC (0 if all zero else 1)
+            self.cells |= {"B2", "CC", "N", "T", "U"}
+            bit_lines: list[str] = []
+            for b in (1, 2, 4, 8, 16, 32, 64, 128):
+                if tgt.op == "OC":
+                    bit_lines += [
+                        f"             IF FUNCTION MOD(FUNCTION INTEGER(HL-T / {b}), 2) = 1",
+                        f"                OR FUNCTION MOD(FUNCTION INTEGER(HL-N / {b}), 2) = 1",
+                        f"               ADD {b} TO HL-U",
+                        "             END-IF",
+                    ]
+                else:
+                    bit_lines += [
+                        f"             IF FUNCTION MOD(FUNCTION INTEGER(HL-T / {b}), 2)",
+                        f"                NOT = FUNCTION MOD(FUNCTION INTEGER(HL-N / {b}), 2)",
+                        f"               ADD {b} TO HL-U",
+                        "             END-IF",
+                    ]
+            return [
+                *lines,
+                "           MOVE 0 TO HL-CC",
+                "           PERFORM VARYING HL-I FROM 0 BY 1",
+                "             UNTIL HL-I >= HL-L1",
+                *fetch1("HL-B", 13),
+                *fetch2("HL-B2", 13),
+                "             MOVE HL-B TO HL-LO",
+                "             MOVE HL-N TO HL-T",
+                "             MOVE HL-B2 TO HL-LO",
+                "             MOVE 0 TO HL-U",
+                *bit_lines,
+                "             MOVE HL-U TO HL-N",
+                "             MOVE HL-LO TO HL-B",
+                "             IF HL-U NOT = 0",
+                "               MOVE 1 TO HL-CC",
+                "             END-IF",
+                *store1("HL-B", 13),
+                *adv,
+                "           END-PERFORM",
+            ]
+        raise self.refuse(s, f"EX target instruction {tgt.op}")
 
     def _mask(self, text: str) -> int | None:
         return _mask(text) if _mask(text) is not None else self._number(text)
@@ -1624,16 +2373,96 @@ class _Lowering:
         lo, hi = a.off + ad, b.off + bd
         return lo < hi + n and hi < lo + n
 
+    @staticmethod
+    def _hl_cc_cond(taken: set[int], allow_cc3: bool = False) -> str | None:
+        """Map a BC taken-CC set onto a COBOL condition over `HL-CC` (0..2, or 0..3 when `allow_cc3`)."""
+        if not allow_cc3:
+            bits = frozenset(taken & {0, 1, 2})
+            return {
+                frozenset({0}): "HL-CC = 0",
+                frozenset({1}): "HL-CC = 1",
+                frozenset({2}): "HL-CC = 2",
+                frozenset({0, 1}): "HL-CC <= 1",
+                frozenset({0, 2}): "HL-CC NOT = 1",
+                frozenset({1, 2}): "HL-CC NOT = 0",
+            }.get(bits)
+        bits = frozenset(taken & {0, 1, 2, 3})
+        return {
+            frozenset({0}): "HL-CC = 0",
+            frozenset({1}): "HL-CC = 1",
+            frozenset({2}): "HL-CC = 2",
+            frozenset({3}): "HL-CC = 3",
+            frozenset({0, 1}): "HL-CC <= 1",
+            frozenset({0, 2}): "(HL-CC = 0 OR HL-CC = 2)",
+            frozenset({0, 3}): "(HL-CC = 0 OR HL-CC = 3)",
+            frozenset({1, 2}): "(HL-CC = 1 OR HL-CC = 2)",
+            frozenset({1, 3}): "(HL-CC = 1 OR HL-CC = 3)",
+            frozenset({2, 3}): "HL-CC >= 2",
+            frozenset({0, 1, 2}): "HL-CC NOT = 3",
+            frozenset({0, 1, 3}): "HL-CC NOT = 2",
+            frozenset({0, 2, 3}): "HL-CC NOT = 1",
+            frozenset({1, 2, 3}): "HL-CC NOT = 0",
+        }.get(bits)
+
     def _condition(self, s: Stmt, setter: Stmt | None, mask: int) -> str:
         """The branch condition of `BC mask` after `setter` (POPS: CC 0 equal / zero, 1 low / nonzero, 2 high, 3 ones)."""
         cc_ops = (
             "CLC", "CLI", "CH", "C", "CR", "OC", "LTR", "A", "AR", "AH", "S", "SR", "SH",
             "TM", "OI", "NI", "XI", "ZAP", "AP", "SP", "CP",
+            "ICM", "CLM", "TRT", "MVCL", "CLCL", "EX",
         )  # fmt: skip
         if setter is None or s.label or setter.op not in cc_ops:
             raise self.refuse(s, "conditional BC not directly after its CC-setting instruction")
         taken = {cc for cc, bit in enumerate((8, 4, 2, 1)) if mask & bit}
         ops = [o.strip() for o in _args(setter.operands)]
+        if setter.op in ("ICM", "TRT", "CLCL"):
+            cond = self._hl_cc_cond(taken, allow_cc3=False)
+            if cond is None:
+                raise self.refuse(s, f"BC {mask} after {setter.op}")
+            return cond
+        if setter.op == "MVCL":
+            cond = self._hl_cc_cond(taken, allow_cc3=True)
+            if cond is None:
+                raise self.refuse(s, f"BC {mask} after MVCL")
+            return cond
+        if setter.op == "CLM":
+            is_char = False
+            if self.operand(setter, ops[2], False) is None:
+                it, _, _ = self.storage(setter, ops[2])
+                is_char = it.typ == "C"
+            if is_char and frozenset(taken & {0, 1, 2}) not in (frozenset({0}), frozenset({1, 2})):
+                raise self.refuse(s, f"BC {mask} after CLM: a high / low outcome (EBCDIC collating)")
+            cond = self._hl_cc_cond(taken, allow_cc3=False)
+            if cond is None:
+                raise self.refuse(s, f"BC {mask} after CLM")
+            return cond
+        if setter.op == "EX":
+            tgt = self.ex_targets[ops[1].strip().upper()]
+            if tgt.op == "TRT":
+                cond = self._hl_cc_cond(taken, allow_cc3=False)
+                if cond is None:
+                    raise self.refuse(s, f"BC {mask} after EX TRT")
+                return cond
+            if tgt.op in ("OC", "XC"):
+                rel = {frozenset({0}): "=", frozenset({1}): "NOT ="}.get(frozenset(taken & {0, 1}))
+                if rel is None:
+                    raise self.refuse(s, f"BC {mask} after EX {tgt.op}")
+                return f"HL-CC {rel} 0"
+            if tgt.op == "CLC":
+                tops = [o.strip() for o in _args(tgt.operands)]
+                is_char = False
+                for top in tops:
+                    if self.operand(tgt, top, True) is None:
+                        m_sym = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+(\d+))?(?:\(\d+\))?", top, re.I)
+                        if m_sym and m_sym.group(1).upper() in self.items:
+                            is_char = is_char or self.items[m_sym.group(1).upper()].typ == "C"
+                if is_char and frozenset(taken & {0, 1, 2}) not in (frozenset({0}), frozenset({1, 2})):
+                    raise self.refuse(s, f"BC {mask} after EX CLC: a high / low outcome (EBCDIC collating)")
+                cond = self._hl_cc_cond(taken, allow_cc3=False)
+                if cond is None:
+                    raise self.refuse(s, f"BC {mask} after EX CLC")
+                return cond
+            raise self.refuse(s, f"conditional BC after EX {tgt.op} (does not set CC)")
         if setter.op == "CP":
             left, _, _, _ = self._packed_ref(setter, ops[0], writable=False)
             right, _, _, _ = self._packed_rhs(setter, ops[1])

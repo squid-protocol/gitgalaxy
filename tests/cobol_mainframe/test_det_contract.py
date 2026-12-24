@@ -906,7 +906,11 @@ def test_accept_cancel_and_clock_words_that_are_no_statement() -> None:
     )
     assert [e["kind"] for e in K.source_effects(src)] == ["sysout", "cics", "cics", "end"]
     asm = "         ACCEPT WS-A\n         CANCEL SUBPGM\n         MVC   A,FUNCTION CURRENT-DATE\n"
-    assert K.build_contract("Demo", JAVA, asm, "X.ASM")["effects"] == []
+    got = K.build_contract("Demo", JAVA, asm, "X.ASM")["effects"]  # no COBOL statement: operations not recognised
+    assert [(e["kind"], e["unparsed"], e["undefined"]) for e in got] == [
+        ("macro", "ACCEPT WS-A", True),
+        ("macro", "CANCEL SUBPGM", True),
+    ]
 
 
 def test_input_effects_from_a_member_keep_order_and_render(tmp_path: Path) -> None:
@@ -1420,7 +1424,7 @@ def test_assembler_macro_continuation_and_locate_mode() -> None:
 
 def test_assembler_file_macros_render_and_are_deterministic() -> None:
     c = K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM")
-    assert c["schema_version"] == 15
+    assert c["schema_version"] == 16
     md = K.render_markdown(c)
     assert (
         "- line 2: Assembler OPEN `FILEOUT` OUTPUT (DCB: DDNAME `OUTDD`, DSORG `PS`, RECFM `FB`, MACRF `(PM)`, SYNAD `BADOUT`)"
@@ -1485,9 +1489,9 @@ def test_look_alikes_are_no_macro_and_the_execute_form_is_kept_whole() -> None:
         ".* STIMER WAIT\n"
         "TIME     DS    F\n"
         "         GETMAIN R,LV=100\n"
-        "         LOAD1 X\n"
     )
     assert _asm(src) == []
+    assert _asm("         LOAD1 X\n") == [{"kind": "macro", "unparsed": "LOAD1 X", "undefined": True}]
     assert _asm("         WTO   MF=(E,LIST)\n") == [{"kind": "wto", "unparsed": "WTO MF=(E,LIST)"}]
 
 
@@ -1520,7 +1524,10 @@ def test_a_user_macro_is_expanded_with_its_parameters_on_the_invoking_line(tmp_p
         (3, "wto", "'W00X'", "waitit.mac"),
         (3, "call", "TWO", "inner.mac"),
     ]
-    assert _asm_listed(src) == []  # no library: an unknown operation code is not reported
+    assert _asm_listed(src) == [  # no library: the macro is named, not dropped
+        (2, "macro", "WAITIT TEN,ID=42", None),
+        (3, "macro", "WAITIT TWO", None),
+    ]
 
 
 def test_copy_members_are_read_and_a_missing_or_recursive_one_is_kept(tmp_path: Path) -> None:
@@ -1565,6 +1572,82 @@ def test_a_macro_that_cannot_be_expanded_is_kept_whole(tmp_path: Path, body: str
 def test_conditional_assembly_with_no_effect_lists_nothing(tmp_path: Path) -> None:
     body = "         MACRO\n         PAD\n         AIF   (1 EQ 1).X\n         DS    F\n.X       ANOP\n         MEND\n"
     assert _asm_listed("         PAD\n", _maclib(tmp_path, pad=body)) == []
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        ("         ESTAE RECOVER\n", [(1, "macro", "ESTAE RECOVER", None)]),
+        ("         &OP   A\n", [(1, "macro", "&OP A", None)]),
+        ("         AIF   (&X EQ 1).SKIP\n", [(1, "conditional_assembly", "AIF (&X", None)]),
+        ("         AGO   .SKIP\n", [(1, "conditional_assembly", "AGO .SKIP", None)]),
+        (
+            "         AGO   .S\n         WTO   'A'\n.S       ANOP\n",
+            [(1, "conditional_assembly", "AGO .S", None), (2, "wto", "'A'", None)],
+        ),
+    ],
+)
+def test_what_the_reader_cannot_interpret_is_named(src: str, expected: list) -> None:
+    assert _asm_listed(src) == expected
+
+
+def test_an_unknown_operation_in_a_copy_member_or_a_macro_body_is_named(tmp_path: Path) -> None:
+    dirs = _maclib(
+        tmp_path,
+        part="         NOSUCH A\n         AGO   .X\n",
+        wrap="         MACRO\n         WRAP\n         OTHER B\n         MEND\n",
+    )
+    assert _asm_listed("         COPY  PART\n         WRAP\n", dirs) == [
+        (1, "macro", "NOSUCH A", "part.mac"),
+        (1, "conditional_assembly", "AGO .X", "part.mac"),
+        (2, "macro", "OTHER B", "wrap.mac"),
+    ]
+
+
+def test_instructions_directives_and_storage_macros_are_not_reported() -> None:
+    ops = (
+        "USING LR STM LM MVC CLC CLI BE BNER JZ JLNE BRNZ BRC AP ZAP EDMK PACK TRT BCT BAS LA ICM SLL SR EX DC DS "
+        "DSECT CSECT LTORG EJECT PRINT MNOTE SETC GBLA ANOP DFHEIENT DFHEISTG DFHEIEND DCB DCBE GETMAIN FREEMAIN "
+        "SAVE END"
+    ).split()
+    assert _asm("".join(f"         {op:<9}A,B\n" for op in ops)) == []
+
+
+def test_not_recognised_and_conditional_assembly_render() -> None:
+    c = K.build_contract("Demo", JAVA, "         ESTAE R\n         AGO   .X\n", "X.asm")
+    md = K.render_markdown(c)
+    assert "- line 1: Assembler operation not recognised (a macro not given" in md
+    assert "- line 2: Assembler conditional assembly, not evaluated" in md
+
+
+_DCBS = "IN1      DCB   DDNAME=A,MACRF=GL\nIN2      DCB   DDNAME=B,MACRF=GM\n"
+
+
+@pytest.mark.parametrize(
+    ("setup", "candidates"),
+    [
+        ("         LA    2,IN1\n", ["IN1"]),
+        ("R2       EQU   2\n         LA    R2,IN1\n         LA    R2,IN2\n", ["IN1", "IN2"]),
+        ("         LA    2,IN1\n         L     2,SAVE\n", None),
+        ("         LA    2,AREA\n", None),
+        ("         LA    2,IN1\n         LM    14,12,12(13)\n", None),
+        ("         LA    2,IN1\n         BAS   2,SUB\n", None),
+        ("", None),
+    ],
+)
+def test_a_register_dcb_operand_lists_candidates_only(setup: str, candidates: list | None) -> None:
+    (got,) = [e for e in _asm(_DCBS + setup + "         GET   (2),REC\n") if e["kind"] == "get"]
+    assert got["file"] == "(2)" and got.get("candidates") == candidates and "ddname" not in got
+
+
+def test_locate_mode_says_where_the_record_is() -> None:
+    got = _asm(_DCBS + "         GET   IN1\n         GET   IN2,REC\n")
+    assert [e.get("locate") for e in got] == [True, None]
+    md = K.render_markdown(
+        K.build_contract("Demo", JAVA, _DCBS + "         LA    3,IN1\n         GET   (3)\n", "a.asm")
+    )
+    assert "(the register is loaded with `IN1`; check other callers)" in md
+    assert "locate mode" in K.render_markdown(K.build_contract("Demo", JAVA, _DCBS + "         GET   IN1\n", "a.asm"))
 
 
 def test_pinned_carddemo_assembler_reads_its_macro_libraries() -> None:

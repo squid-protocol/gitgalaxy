@@ -384,7 +384,7 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
   Assembler writes them (before schema 12 none of them was listed). `COPY` members and user macros found in the source's
   directory and the case's copy directories are expanded, and their effects carry the invocation line and the member's
   file. What cannot be expanded (a missing COPY member, conditional assembly that holds an effect, the execute form
-  `MF=`) is listed as unparsed. A user macro defined in none of those directories is not reported.
+  `MF=`) is listed as unparsed.
 - **Assembler file attributes and program end** (schema 13): each file effect carries the DDNAME, DSORG, RECFM, LRECL,
   BLKSIZE, MACRF, EODAD, SYNAD and EXLST its DCB states; BLKSIZE, EODAD and SYNAD of the DCBE it names take precedence
   (IBM, DFSMS Macro Instructions for Data Sets, SC23-6852). An attribute left to JCL or the data set label is not listed.
@@ -392,6 +392,13 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
   A source that calls its own labels with `BAS 14` (zECS) returns from them the same way, so each such branch says it may
   be an internal subroutine's return. Where a program has an end, every instruction that sets register 15 (the return
   code) is listed as written; the list is textual, not by flow.
+
+- **Nothing is dropped in silence** (schema 16): an operation that is no macro in the searched directories and no
+  instruction, directive or storage macro the reader knows is listed as not recognised (IBM system macros with an
+  effect the reader does not model, such as `ESTAE`, are among them). `AIF` / `AGO` outside a macro definition is listed
+  as conditional assembly that is not evaluated: statements around it may not be assembled. A GET or PUT that takes its
+  DCB from a register carries `candidates` when `LA` of a DCB is all that sets that register (never the file itself),
+  and a locate-mode GET or PUT says register 1 holds the record's address.
 
 - **CALL phrases, dynamic names, the clock** (schema 14): `conditions` lists every phrase the CALL writes at its own
   level (ON and NOT ON, EXCEPTION or OVERFLOW). A dynamic CALL or CANCEL target that is a plain data name carries

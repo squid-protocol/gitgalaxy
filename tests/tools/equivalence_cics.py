@@ -5561,12 +5561,14 @@ def java_raw(out: Path, name: str) -> list[dict[str, Any]]:
 
 
 def caller_bytes_diff(sc: dict[str, Any], cobol_out: Path, java_events: list[dict[str, Any]],
-                      case: dict[str, Any] | None = None) -> dict[str, str] | None:  # fmt: skip
+                      case: dict[str, Any] | None = None,
+                      ca_fields: list[dict[str, Any]] | None = None) -> dict[str, Any] | None:  # fmt: skip
     """#7607: the bytes an untyped COMMAREA (`commarea_hex`) holds once the task ended, as a LINKing caller sees them
     (the program's DFHCOMMAREA written back into the caller's own array, by reference). The oracle is the bytes the
     GnuCOBOL run left there (the stub's commarea.out), the port's the area it took (`area` of its COMMAREA event).
     #7954 (X10): a typed scenario that states `commarea_tail_hex` is judged the same way, over the whole area (record and
     tail), so the end area of the byte[] entry is compared, on the runTask side and the java-facade's.
+    #4510: when `ca_fields` (e.g. an HLASM DSECT layout) covers the area, a mismatch also reports the field-by-field diff.
     None when they agree, the scenario states no bytes, or either side left none (the port never took the area)."""
     if not (sc.get("commarea_hex") or sc.get("commarea_tail_hex")):
         return None
@@ -5585,7 +5587,15 @@ def caller_bytes_diff(sc: dict[str, Any], cobol_out: Path, java_events: list[dic
 
         if got.decode(REGION_PAGE).encode(common.data_encoding(case)) == want:
             return None
-    return None if want == got else {"cobol": want.hex().upper(), "java": got.hex().upper()}
+    if want == got:
+        return None
+    diff: dict[str, Any] = {"cobol": want.hex().upper(), "java": got.hex().upper()}
+    if ca_fields and len(want) == len(got):
+        enc = common.data_encoding(case) if case is not None else common.DEFAULT_DATA_ENCODING
+        rec_diff = common.diff_records(want, got, len(want), ca_fields, common.sign_page(enc), enc)
+        if rec_diff["diffs"]:
+            diff["fields"] = rec_diff["diffs"][0]["fields"]
+    return diff
 
 
 def caller_object_diff(case: dict[str, Any], sc: dict[str, Any], res: dict[str, Any],
@@ -5712,6 +5722,12 @@ def evaluate_cics_outputs(case: dict[str, Any], corpus: Path, cobol_work: Path, 
     """Compare COBOL vs Java CICS scenario outcomes; returns `(ok, outputs_by_scenario)`."""
     ok = True
     outputs: dict[str, dict[str, Any]] = {}
+    segs = (case.get("commarea") or {}).get("segments") or []
+    ca_read = (
+        commarea_fields(corpus, case, occurrences=True)
+        if segs and all((corpus / seg["copybook"]).is_file() for seg in segs)
+        else []
+    )
     for name, res in cobol.items():
         clock = [0]  # the clock fields masked in this scenario (a case's "clock_fields")
         ran = cics_compare.cobol_events(res)
@@ -5724,7 +5740,7 @@ def evaluate_cics_outputs(case: dict[str, Any], corpus: Path, cobol_work: Path, 
         undefined = [0]  # COMMAREA fields a task with no COMMAREA copied from nowhere (X12)
         cev, jev = mask_absent_commarea(sc, cev, jev, undefined)
         d = cics_compare.compare_events(cev, jev, exact_bytes=bool(case.get("exact_bytes")))
-        moved = caller_bytes_diff(sc, cobol_work / "scenarios" / name / "out", java_raw(java_out, name), case)
+        moved = caller_bytes_diff(sc, cobol_work / "scenarios" / name / "out", java_raw(java_out, name), case, ca_read)
         outputs[name] = {"equal": d["equal"], "records": d["events"], "diffs": d["diffs"],
                          "cobol": cev, "java": jev,
                          **({"not_compared": d["not_compared"]} if d.get("not_compared") else {})}  # fmt: skip
@@ -5858,9 +5874,9 @@ def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, 
         return load_galaxy_ir(equivalence_cache.scan_db(owner, work / scan))  # (once per corpus and engine)
 
     files = program_files(case, corpus, facts, symbols)
-    case = areas_as_bytes(case, corpus)
     case = with_program_id(case, common.program_file(case, corpus))
     case = equivalence_inputs.prepare_cics_case(case, corpus, files)  # #3804: generated files and scenarios
+    case = areas_as_bytes(case, corpus)  # #11318 / #4510: encode hand-written and generated layout_only COMMAREAs
     # #4173: SQL faults -- `auto` adds a task per SQL statement the tasks executed (enumerated_sql_faults), each run
     # on both sides; `declared` runs only the scenarios' own sql_faults; `none` drops those too
     if sql_faults == "none":

@@ -104,7 +104,11 @@ CAUSES: tuple[Cause, ...] = (
         "dto-mapping-not-asserted",
         "A DTO mapping method's (in_X()/fill_X()) result is computed but the harness never asserts or compares it",
         "harness: compare the DTO fields the mapping method writes, the same way #9172/#11017 added a request-object compare",
-        (r"does not assert or compare typed DTO mapping results",),
+        (
+            r"does not assert or compare typed DTO mapping results",
+            # 2026-12-24 (#11664): compared by via:dto calls, but no call yet shows this particular change
+            r"via:dto calls run this (?:DTO-to-record|record-to-DTO) copy",
+        ),
     ),
     Cause(
         "web-close-fault-unplannable",

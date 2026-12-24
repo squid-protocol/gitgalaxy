@@ -38,6 +38,8 @@ SCENARIOS = [
     "entered-with-account-id-letters",
     # #11193: the typed COMMAREA in, a selected row with no saved key, typed outputs resent on an invalid key
     "dto-invalid-key", "select-row-without-key", "invalid-key-typed-outputs",
+    # #11193: a typed row date, credit balance and header time on an invalid key
+    "invalid-key-typed-date-balance",
 ]  # fmt: skip
 
 

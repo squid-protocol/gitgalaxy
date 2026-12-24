@@ -819,11 +819,28 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Raw memory addressing and pointer manipulation. CRITICAL: Uses lookbehinds `(?<=[=\s,(])` to strictly capture pointer dereferences `*ptr` and memory addresses `&var` without flagging standard multiplication `a * b` or logical AND `a & b`.
         "pointers": re.compile(
-            r"(?<!\) )(?<!const )(?<!noexcept )(?<!mutable )(?<!override )(?<!\] )(?<!\} )->|\b(?:uintptr_t|intptr_t)\b|(?<=[=\s,(])&["
+            # Member access. A trailing return type names a type keyword or `std::` where a member name would be.
+            r"(?<!\) )(?<!const )(?<!noexcept )(?<!mutable )(?<!override )(?<!\] )(?<!\} )(?<!operator)->"
+            r"(?![ \t]{0,8}(?:decltype|typename|const|void|bool|auto|int|char|float|double|std::))"
+            r"|\b(?:uintptr_t|intptr_t)\b"
+            # Address-of is `&` where an expression starts; after a type or `>` it declares a reference (#11125).
+            r"|(?:(?<=[=(,{?;])|(?<=[=(,{?;] )|(?<=return )|(?<=<< )|(?<=&& )|(?<=\|\| )|(?m:^)[ \t]{0,64})"
+            r"&(?=[(*:" + ID_CONTINUE + r"])"
+            # Address-of behind a pointer cast: `(void **)&x`.
+            r"|(?:(?<=\*\))|(?<=\*\) ))&(?=[(" + ID_CONTINUE + r"])"
+            # A pointer star, one hit per level (#11125), in the positions text can decide. Before `)` `>` `,` it is
+            # a type (`(char *)`, `<T*>`, `T *&ref`): multiplication has a right operand.
+            r"|(?<=[" + ID_CONTINUE + r"> *\]])(?<!operator)\*(?=\*{0,8}(?:&|(?:[ \t]{0,8}const)?[ \t]{0,8}[)>,]))"
+            # Tight on the type and spaced from the name: `int* p`, `T** out`.
+            r"|(?<=[" + ID_CONTINUE + r">*])(?<!operator)\*(?=\*{0,8}[ \t]{1,8}[A-Za-z_])"
+            # Prefix on a name, stacked too: `*p`, `**argv`, `T *const p`.
+            r"|(?<=[=\s,(\[!{;*])\*(?=\*{0,8}(?:\+\+|--|[ \t]{0,8}const\b[ \t]{0,8})?[" + ID_CONTINUE + r"])"
+            # Dereference of a parenthesised expression: `*(p + 1)`, `return *(T *)x`.
+            r"|(?:(?<=[=(,!\[{;])|(?<=[=(,!\[{;] )|(?<=return )|(?m:^)[ \t]{0,64})\*(?=\*{0,8}\()"
+            # The return type on its own line: `PyObject *` / `static char **`.
+            r"|(?m:^[ \t]{0,32}(?:(?:static|extern|inline|const|struct|unsigned)[ \t]{1,8}){0,3}["
             + ID_CONTINUE
-            + r"]+|(?<=[=\s,(])\*(?:\s*const\s*)?["
-            + ID_CONTINUE
-            + r"]+"
+            + r"]{1,128}[ \t]{0,8}\*{1,8}$)"
         ),
         # 36. memory_alloc (Manual Memory Management)
         "memory_alloc": re.compile(r"\b(new|malloc|calloc|realloc|aligned_alloc|mmap|alloca)\b"),

@@ -81,7 +81,9 @@ def contract_data() -> tuple[str, dict, dict]:
     return hashlib.sha256(b"\0".join(raw)).hexdigest(), json.loads(raw[0]), json.loads(raw[1])
 
 
-def write_contract(port: Path, res: Any, source: Path, corpus: str, rel_source: str, project: Path) -> None:
+def write_contract(
+    port: Path, res: Any, source: Path, corpus: str, rel_source: str, project: Path, copy_dirs: list | tuple = ()
+) -> None:
     """#10921: the must-not-change contract of one translated program, `port/contract/<Service>.json` and `.md`."""
     from gitgalaxy.core.source_text import read_source
     from gitgalaxy.tools.cobol_to_java.det import contract as K
@@ -92,7 +94,7 @@ def write_contract(port: Path, res: Any, source: Path, corpus: str, rel_source: 
     c = K.build_contract(res.service, res.java, text, source.name, res.record_layouts, found, applicable,
                          res.sql_hosts, K.dto_layouts(project, res.java), res.file_layouts,
                          K.entity_layouts(project, res.java), K.screen_layouts(project, res.java),
-                         res.source_lines, str(source))  # fmt: skip
+                         res.source_lines, str(source), (source.parent, *copy_dirs))  # fmt: skip
     (port / "contract").mkdir(parents=True, exist_ok=True)
     (port / "contract" / f"{res.service}.json").write_text(K.to_json(c), encoding="utf-8")
     (port / "contract" / f"{res.service}.md").write_text(K.render_markdown(c), encoding="utf-8")
@@ -271,7 +273,7 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
     (port / "service" / f"{r.service}.java").write_text(r.java, encoding="utf-8")
     write_paragraph_methods(port / "service" / f"{r.service}.java", r.stats.get("paragraph_methods"))
     if PROFILE.get("emit_contract"):
-        write_contract(port, r, program_file(case, corpus), case["corpus"], case["program_source"], project)
+        write_contract(port, r, program_file(case, corpus), case["corpus"], case["program_source"], project, dirs)
     for x in r.extra:  # #5106: the sibling programs of the same source the program CALLs, each its own service
         (port / "service" / f"{x.service}.java").write_text(x.java, encoding="utf-8")
         if x.stats.get("companion"):  # an idiomatic pass's record DTOs: a file of the port, no program
@@ -310,7 +312,7 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
         write_paragraph_methods(port / "service" / f"{x.service}.java", x.stats.get("paragraph_methods"))
         if PROFILE.get("emit_contract"):
             src = program_file(case, corpus, extra["program_source"])
-            write_contract(port, x, src, x_corpus.name if away else case["corpus"], x_source, x_project)
+            write_contract(port, x, src, x_corpus.name if away else case["corpus"], x_source, x_project, dirs)
         for c in getattr(x, "extra", []):
             if c.stats.get("companion"):
                 (port / "service" / f"{c.service}.java").write_text(c.java, encoding="utf-8")

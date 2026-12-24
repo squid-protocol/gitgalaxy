@@ -700,8 +700,9 @@ def test_build_contract_and_markdown_name_the_copybook(tmp_path: Path) -> None:
     c = K.build_contract("Demo", JAVA, "", "demo.cbl", source_lines=lines, program="x/demo.cbl")
     assert "line 4 of `PROCS.cpy`: CICS `RETURN`" in K.render_markdown(c)
     # with no expanded lines (an Assembler source) the source text is read as written
-    raw = K.build_contract("Demo", JAVA, CICS, "demo.asm")
-    assert raw["effects"] == K.source_effects(CICS)
+    asm = "         EXEC CICS RETURN\n"
+    raw = K.build_contract("Demo", JAVA, asm, "demo.asm")
+    assert raw["effects"] == K.source_effects(asm, cobol=False) != []
 
 
 def test_cotrtlic_lists_the_sql_of_its_procedure_copybook() -> None:
@@ -790,9 +791,9 @@ def test_call_in_a_comment_literal_or_data_name_is_no_call() -> None:
     assert [e["kind"] for e in eff if e["line"] == 5] == ["sysout", "call"]  # text order on one line
 
 
-def test_assembler_source_gives_no_call_but_keeps_its_commands() -> None:
+def test_assembler_source_lists_its_call_macro_and_keeps_its_commands() -> None:
     src = "         CALL  SUBPGM,(A,B)\n         EXEC CICS RETURN END-EXEC\n"
-    assert [e["kind"] for e in K.build_contract("Demo", JAVA, src, "X.ASM")["effects"]] == ["cics"]
+    assert [e["kind"] for e in K.build_contract("Demo", JAVA, src, "X.ASM")["effects"]] == ["call", "cics"]
     assert [e["kind"] for e in K.build_contract("Demo", JAVA, src, "x.cbl")["effects"]] == ["call", "cics"]
 
 
@@ -1356,12 +1357,7 @@ def test_assembler_file_macros_are_listed_per_dcb_with_the_dcb_exits() -> None:
 
 def test_assembler_macros_that_are_no_file_macro() -> None:
     src = (
-        "OPENX    DS    0H\n"
-        "         MVC   GETAREA,=C'PUT X'\n"
-        "GET      EQU   *\n"
-        "         WTO   'OPEN (A,INPUT)'\n"
-        "         GETMAIN R,LV=100\n"
-        "* PUT A,B\n"
+        "OPENX    DS    0H\n         MVC   GETAREA,=C'PUT X'\nGET      EQU   *\n         GETMAIN R,LV=100\n* PUT A,B\n"
     )
     assert _asm(src) == []
 
@@ -1381,7 +1377,7 @@ def test_assembler_macro_continuation_and_locate_mode() -> None:
 
 def test_assembler_file_macros_render_and_are_deterministic() -> None:
     c = K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM")
-    assert c["schema_version"] == 11
+    assert c["schema_version"] == 12
     md = K.render_markdown(c)
     assert "- line 2: Assembler OPEN `FILEOUT` OUTPUT (DCB: DDNAME `OUTDD`, SYNAD `BADOUT`)" in md
     assert "- line 3: Assembler GET `FILEIN` record `INREC` (DCB: DDNAME `INDD`, EODAD `READIEOF`)" in md
@@ -1395,6 +1391,7 @@ def test_pinned_zopeneditor_asam1_is_listed_exactly() -> None:
     got = [
         (e["kind"], e["line"], e.get("file"))
         for e in K.source_effects(read_source(root / "ASM/ASAM1.asm").text, cobol=False)
+        if e["kind"] in ("open", "close", "get", "put")
     ]
     assert got == [
         ("open", 98, "FILEOUT"),
@@ -1404,3 +1401,170 @@ def test_pinned_zopeneditor_asam1_is_listed_exactly() -> None:
         ("get", 127, "FILEIN"),
         ("put", 139, "FILEOUT"),
     ]
+
+
+@pytest.mark.parametrize("opcode", sorted(K._ASM_SERVICE_MACROS))
+def test_every_system_service_macro_is_listed_with_its_operands(opcode: str) -> None:
+    got = _asm(f"         {opcode:<8}A,B    a remark\n")
+    assert [(e["kind"], e["operands"]) for e in got] == [(opcode.lower(), "A,B")]
+
+
+@pytest.mark.parametrize(
+    ("statement", "named"),
+    [
+        ("CALL  SUB1,(A,B),VL", {"program": "SUB1"}),
+        ("CALL  (15),(A)", {"identifier": "(15)"}),
+        ("LINK  EP=SUB2,PARAM=(X)", {"program": "SUB2"}),
+        ("LINK  EPLOC=PGMNAME", {"identifier": "PGMNAME"}),
+        ("XCTL  (2,12),DE=(R5)", {"identifier": "(R5)"}),
+        ("LOAD  EP='SUB3'", {"program": "SUB3"}),
+        ("ATTACH EP=TASK1,ECB=E", {"program": "TASK1"}),
+        ("DELETE EP=SUB3", {"program": "SUB3"}),
+        ("XCTL  SF=(E,LIST)", {}),
+    ],
+)
+def test_program_macros_name_their_program(statement: str, named: dict) -> None:
+    (got,) = _asm(f"         {statement}\n")
+    assert {k: v for k, v in got.items() if k in ("program", "identifier")} == named
+
+
+def test_look_alikes_are_no_macro_and_the_execute_form_is_kept_whole() -> None:
+    src = (
+        "CALL     DS    0H\n"
+        "         MVC   MSG,=C'WTO X'\n"
+        "* CALL SUB1\n"
+        ".* STIMER WAIT\n"
+        "TIME     DS    F\n"
+        "         GETMAIN R,LV=100\n"
+        "         LOAD1 X\n"
+    )
+    assert _asm(src) == []
+    assert _asm("         WTO   MF=(E,LIST)\n") == [{"kind": "wto", "unparsed": "WTO MF=(E,LIST)"}]
+
+
+def _maclib(tmp_path: Path, **members: str) -> list[Path]:
+    for name, body in members.items():
+        (tmp_path / f"{name}.mac").write_text(body, encoding="utf-8")
+    return [tmp_path]
+
+
+def _asm_listed(src: str, dirs: list | tuple = ()) -> list[tuple]:
+    return [
+        (e["line"], e["kind"], e.get("operands", e.get("unparsed", e.get("file"))), e.get("member"))
+        for e in K.source_effects(src, cobol=False, macro_dirs=dirs)
+    ]
+
+
+def test_a_user_macro_is_expanded_with_its_parameters_on_the_invoking_line(tmp_path: Path) -> None:
+    dirs = _maclib(
+        tmp_path,
+        waitit="* header\n         MACRO\n&L       WAITIT &B,&ID=00,&T=\n&L       STIMER WAIT,BINTVL=&B\n"
+        "         WTO   'W&ID.X&T'\n         INNER &B\n         MEND\n",
+        inner="         MACRO\n         INNER &A\n         CALL  &A\n         MEND\n",
+    )
+    src = "         CSECT\nHERE     WAITIT TEN,ID=42\n         WAITIT TWO\n"
+    assert _asm_listed(src, dirs) == [
+        (2, "stimer", "WAIT,BINTVL=TEN", "waitit.mac"),
+        (2, "wto", "'W42X'", "waitit.mac"),
+        (2, "call", "TEN", "inner.mac"),
+        (3, "stimer", "WAIT,BINTVL=TWO", "waitit.mac"),
+        (3, "wto", "'W00X'", "waitit.mac"),
+        (3, "call", "TWO", "inner.mac"),
+    ]
+    assert _asm_listed(src) == []  # no library: an unknown operation code is not reported
+
+
+def test_copy_members_are_read_and_a_missing_or_recursive_one_is_kept(tmp_path: Path) -> None:
+    dirs = _maclib(
+        tmp_path,
+        io="         COPY  DCBS\n         PUT   OUTF,REC\n",
+        dcbs="OUTF     DCB   DDNAME=OUTDD\n         EXEC CICS RETURN END-EXEC\n",
+        again="         COPY  AGAIN\n",
+    )
+    src = "         COPY  IO\n         COPY  NOTHERE\n         COPY  AGAIN\n"
+    assert _asm_listed(src, dirs) == [
+        (1, "cics", None, "dcbs.mac"),
+        (1, "put", "OUTF", "io.mac"),
+        (2, "copy", "COPY NOTHERE", None),
+        (3, "copy", "COPY AGAIN", "again.mac"),
+    ]
+    assert K.source_effects(src, cobol=False, macro_dirs=dirs)[1]["ddname"] == "OUTDD"
+
+
+def test_a_definition_in_the_source_counts_only_where_invoked() -> None:
+    define = "         MACRO\n         SAY   &M\n         WTO   &M\n         EXEC CICS RETURN END-EXEC\n         MEND\n"
+    assert _asm_listed(define) == []
+    got = _asm_listed(define + "         SAY   'HI'\n")
+    assert [(line, kind, text) for line, kind, text, _ in got] == [(6, "wto", "'HI'"), (6, "cics", None)]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "         AIF   ('&A' EQ '').X\n         WTO   &A\n.X       ANOP\n",
+        "         &OTHER 'X'\n",
+        "         SELF  &A\n         WTO   &A\n",
+    ],
+)
+def test_a_macro_that_cannot_be_expanded_is_kept_whole(tmp_path: Path, body: str) -> None:
+    dirs = _maclib(tmp_path, self=f"         MACRO\n         SELF  &A\n{body}         MEND\n")
+    got = _asm_listed("         SELF  WTO\n", dirs)
+    assert (1, "macro", "SELF WTO", "self.mac") in got
+    assert all(line == 1 for line, *_ in got)
+
+
+def test_conditional_assembly_with_no_effect_lists_nothing(tmp_path: Path) -> None:
+    body = "         MACRO\n         PAD\n         AIF   (1 EQ 1).X\n         DS    F\n.X       ANOP\n         MEND\n"
+    assert _asm_listed("         PAD\n", _maclib(tmp_path, pad=body)) == []
+
+
+def test_pinned_carddemo_assembler_reads_its_macro_libraries() -> None:
+    app = _corpus("aws-mainframe-modernization-carddemo") / "app"
+    dirs = [app / "asm", app / "maclib"]
+    got = _asm_listed(read_source(app / "asm/MVSWAIT.asm").text, dirs)
+    assert [(kind, text, member) for _, kind, text, member in got] == [("stimer", "WAIT,BINTVL=BINLBL", "ASMWAIT.mac")]
+    text = read_source(app / "asm/MVSWAIT.asm").text.splitlines()
+    assert text[got[0][0] - 1].split()[0] == "ASMWAIT"
+    assert _asm_listed(read_source(app / "asm/COBDATFT.asm").text, dirs) == []
+    assert _asm_listed(read_source(app / "asm/COBDATFT.asm").text) == [
+        (e, "copy", "COPY COCDATFT", None)
+        for e, line in enumerate(read_source(app / "asm/COBDATFT.asm").text.splitlines(), 1)
+        if line.split()[:2] == ["COPY", "COCDATFT"]
+    ]
+
+
+def test_assembler_service_macros_render_and_are_deterministic(tmp_path: Path) -> None:
+    dirs = _maclib(tmp_path, say="         MACRO\n         SAY\n         WTO   'HI'\n         MEND\n")
+    src = "         CALL  SUB1,(A)\n         LINK  EPLOC=N\n         SAY\n         COPY  GONE\n"
+    c = K.build_contract("Demo", JAVA, src, "X.asm", macro_dirs=dirs)
+    md = K.render_markdown(c)
+    assert "- line 1: Assembler CALL of program `SUB1`: `SUB1,(A)`" in md
+    assert "- line 2: Assembler LINK of the program taken from `N`: `EPLOC=N`" in md
+    assert "- line 3 (from `say.mac`): Assembler WTO: `'HI'`" in md
+    assert "- line 4: Assembler COPY (unparsed, keep as is): `COPY GONE`" in md
+    assert K.to_json(c) == K.to_json(K.build_contract("Demo", JAVA, src, "X.asm", macro_dirs=dirs))
+
+
+def test_assembler_exec_statements_need_no_end_exec() -> None:
+    src = (
+        "         EXEC CICS ASSIGN APPLID(APPLID) NOHANDLE\n"
+        "* EXEC CICS ABEND\n"
+        + _cont("         EXEC CICS VERIFY USERID(USERID) PASSWORD(PASSWORD)")
+        + "              NOHANDLE\n"
+        + "         EXEC CICS RETURN\n"
+    )
+    got = K.source_effects(src, cobol=False)
+    assert [(e["line"], e["kind"], e["verb"], sorted(e["options"])) for e in got] == [
+        (1, "cics", "ASSIGN", ["APPLID", "NOHANDLE"]),
+        (3, "cics", "VERIFY", ["NOHANDLE", "PASSWORD", "USERID"]),
+        (5, "cics", "RETURN", []),
+    ]
+
+
+@pytest.mark.parametrize("name", ["ZECS002.asm", "ZECSNC.asm"])
+def test_pinned_zecs_assembler_lists_every_exec_cics(name: str) -> None:
+    text = read_source(_corpus("zecs") / "Source" / name).text
+    written = [n for n, ln in enumerate(text.splitlines(), 1) if not ln.startswith(("*", ".*")) and "EXEC CICS" in ln]
+    got = K.source_effects(text, cobol=False)
+    assert [e["line"] for e in got if e["kind"] == "cics"] == written
+    assert all(e["verb"] for e in got if e["kind"] == "cics")

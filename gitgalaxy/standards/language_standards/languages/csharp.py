@@ -721,6 +721,12 @@ DEFINITION: dict[str, Any] = {
         # Native pointers and modern memory structures (Span/Memory).
         "pointers": re.compile(
             r"(?<!@)\b(?:fixed|stackalloc)\b|\b(?:Unsafe\.AsPointer|IntPtr|UIntPtr|nint|nuint)\b|->"
+            # Pointer types, one hit per level (#11125): a cast `(byte*)`, or a declarator `int* p`.
+            r"|(?<=[\w?*\]])\*(?=\*{0,8}(?:[)>\[]|[ \t]{1,8}@?[A-Za-z_]\w{0,128}[ \t]{0,8}[=;,)]))"
+            r"|(?:(?<=\bint )|(?<=\bbyte )|(?<=\bchar )|(?<=\bvoid ))\*(?=\*{0,8}[ \t]{0,8}[\w)])"
+            # Unary address-of and dereference, where an expression starts: `= &x`, `(*p)`, `*p++ = 0`.
+            r"|(?:(?<=[=(,{;])|(?<=[=(,{;] )|(?<=return ))[&*](?=[A-Za-z_(])"
+            r"|(?m:^[ \t]{0,64}\*(?=[A-Za-z_]\w{0,128}(?:\+\+|--)?[ \t]{0,8}[-+*/|&^]?=(?!=)))"
         ),
         # 36. memory_alloc (Manual Memory Management)
         "memory_alloc": re.compile(

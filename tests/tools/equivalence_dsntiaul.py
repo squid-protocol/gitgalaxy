@@ -7,6 +7,9 @@
          "sources": {DSN: {"file": "@corpus/<file>", "reclen": n}}  # the datasets that exist before the job
      }}]}
 
+In an operating cycle (`"cycle": true`, #11324) it is one step of the chain: it names its JCL `job`, its tables may be fed
+from the steps before it (`equivalence_job_db2.py`), and `"leaves": {DSN: record length}` names the datasets a later step reads.
+
 EVERY step of the corpus JCL runs, in JCL order, from the one deck (`// SET` symbols substituted). IEBGENER and IEFBR14
 are the job harness's own models (`equivalence_job._iebgener` / `_iefbr14`). IKJEFT01 must run DSNTIAUL (`det/tso.py`):
 the oracle is the model `det/dsntiaul.py` over the Db2 CLP. The Java side is the forge's generated Spring Batch job of
@@ -39,6 +42,7 @@ import equivalence_db2 as db2  # noqa: E402
 import equivalence_forged_spring as spring  # noqa: E402
 import equivalence_gdg as gdg  # noqa: E402
 import equivalence_job as harness  # noqa: E402
+import equivalence_job_db2 as job_db2  # noqa: E402
 from equivalence_gdg import Unsupported  # noqa: E402
 from javac_server import jdk_bin  # noqa: E402
 
@@ -48,6 +52,7 @@ from gitgalaxy.tools.cobol_to_java.det import dsntiaul, tso  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det.dfsort import Refused  # noqa: E402
 
 _SPEC_KEYS = {"jcl", "db2", "sources"}
+_FEEDS = "DB2 "  # the only feeds it takes: tables (equivalence_job_db2.PREFIX)
 _CONDS = ("(0,NE)", "(4,LT)")  # both false where every earlier step ended 0
 _SYSOUT_DDS = ("SYSTSPRT", "SYSPRINT", "SYSUDUMP")
 _SYSREC = re.compile(r"SYSREC[0-9]{2}")
@@ -61,11 +66,16 @@ JAR = JAR.with_name(JAR.name + ".jar")
 def check(job: dict[str, Any], step: dict[str, Any]) -> None:
     """The case's shape; the JCL itself is read, and refused, when the case runs."""
     name, spec = step["case"], step["dsntiaul"]
-    if len(job.get("steps", [])) != 1 or set(step) - {"case", "dsntiaul"}:
+    if job.get("cycle") is True:
+        if not step.get("job") or set(step) - {"case", "job", "dsntiaul", "feeds"}:
+            raise Unsupported(f"step {name}: a dsntiaul step of a cycle names its JCL job and takes only feeds")
+        if other := sorted(dd for dd in step.get("feeds", {}) if not dd.startswith(_FEEDS)):
+            raise Unsupported(f"step {name}: a dsntiaul step is fed Db2 tables only, not {other[0]}")
+    elif len(job.get("steps", [])) != 1 or set(step) - {"case", "dsntiaul"} or "leaves" in spec:
         raise Unsupported(f"step {name}: a dsntiaul step is its job case's only step, with nothing wired to it")
     if not job.get("job") or not job.get("corpus"):
         raise Unsupported(f"step {name}: a dsntiaul job case needs 'job' (the JCL's JOB) and 'corpus'")
-    if not isinstance(spec, dict) or set(spec) != _SPEC_KEYS or set(spec["db2"]) != {"ddl", "seed", "tables"}:
+    if not isinstance(spec, dict) or set(spec) - {"leaves"} != _SPEC_KEYS or set(spec["db2"]) != {"ddl", "seed", "tables"}:
         raise Unsupported(f"step {name}: dsntiaul needs exactly {sorted(_SPEC_KEYS)}, db2 exactly ddl, seed, tables")
     for dsn, source in spec["sources"].items():
         if set(source) != {"file", "reclen"} or not source["file"].startswith(harness.CORPUS_PREFIX):
@@ -341,11 +351,13 @@ def run(
     entry: dict[str, Any] = {"case": name, "program": "DSNTIAUL", "ok": False, "rc": 0}
     report["steps"].append(entry)
     prefix = len(harness.CORPUS_PREFIX)
-    work = (work / f"step1-{name}").resolve()
+    jcl_job = str(step.get("job", job["job"]))
+    feeds = (work / "feeds" / name).resolve()
+    work = (work / f"step{len(report['steps'])}-{name}").resolve()
     work.mkdir(parents=True, exist_ok=True)
     try:
         jcl = corpus / spec["jcl"][prefix:]
-        steps = deck(read_source(jcl).text, job["job"])
+        steps = deck(read_source(jcl).text, jcl_job)
         sources = {}
         for dsn, source in spec["sources"].items():
             held = (corpus / source["file"][prefix:]).read_bytes()
@@ -354,15 +366,19 @@ def run(
             sources[dsn] = (source["reclen"], held)
         seed = work / "seed.sql"  # the corpus's own members, joined at run time: no corpus text is committed
         seed.write_text("\n".join(read_source(corpus / m).text for m in spec["db2"]["seed"]), encoding="latin-1")
-        case = {"name": job["job"].lower(), "db2": {**spec["db2"], "seed": str(seed)}}
+        case = {"name": jcl_job.lower(), "db2": {**spec["db2"], "seed": str(seed)}}
+        case, fed = job_db2.hand_over(case, step, outputs, corpus, feeds)
         db2.hold_lock()
         db2.create(case, corpus)
         db2.reset(case, corpus)
         data, ran, _ = run_deck(steps, sources, db2_query)
+        for dsn, reclen in spec.get("leaves", {}).items():
+            if data.get(dsn, (None, b""))[0] != reclen:
+                raise Unsupported(f"the job leaves no {dsn} of {reclen}-byte records")
         outputs[name] = {dsn: held for dsn, (_, held) in data.items()}
-        entry.update(ran=ran, assumed=[ASSUMED],
+        entry.update(ran=ran, assumed=[ASSUMED], **({"fed": fed} if fed else {}),
                      datasets={dsn: len(held) // lrecl for dsn, (lrecl, held) in data.items() if lrecl})  # fmt: skip
-        java = None if cobol_only else java_runner(work / "java", case, jcl, job["job"], sources, entry)
+        java = None if cobol_only else java_runner(work / "java", case, jcl, jcl_job, sources, entry)
         if java is None:
             entry.update(ok=True, **({"cobol_only": True} if cobol_only else {"model_only": True}))
             return True

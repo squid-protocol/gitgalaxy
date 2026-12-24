@@ -2,6 +2,7 @@
   "kind": "job",
   "job": "S4-BILLPAY",
   "cycle": true,
+  "java_chain": true,
   "gdgs": {
     "AWS.M2.CARDDEMO.TRANSACT.BKUP": {
       "limit": 5,

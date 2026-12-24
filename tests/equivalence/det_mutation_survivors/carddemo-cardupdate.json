@@ -220,6 +220,18 @@
    ]
   },
   {
+   "id": "54bee1c1c6",
+   "op": "CON",
+   "line": 436,
+   "before": "private final Field f379_CURDATEH = Field.alphanumeric(s_CCRDUPAI, 75, 1, false);",
+   "after": "private final Field f379_CURDATEH = Field.alphanumeric(s_CCRDUPAI, 76, 1, false);",
+   "verdict": "equivalent",
+   "reason": "The offset moves CURDATEH from byte 75 to 76 of the BMS area, which is CURDATEV. COCRDUPC names neither item, and 3100-SCREEN-INIT moves LOW-VALUES to the whole of CCRDUPAO before every SEND MAP, so both bytes hold X'00' when sent, typed input in CURDATEI included.",
+   "tried": [
+    "search-card-date-typed"
+   ]
+  },
+  {
    "id": "fc8db4d05f",
    "op": "LIT",
    "line": 875,

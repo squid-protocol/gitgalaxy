@@ -48,7 +48,9 @@ from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
+    JS_DEFAULT_EXPORT_KEY,
     JS_IMPORT_NAME_PREFIX,
+    JS_IMPORT_OBJECT_PREFIX,
     MACRO_DEFINE_PREFIX,
     MACRO_INCLUDE_PREFIX,
     PACKAGE_HEADER_PREFIX,
@@ -908,19 +910,32 @@ _JS_NAMED_REQUIRE = re.compile(
     r"""\b(?:const|let|var)\s+(\{[^{}]{0,2000}\}|[A-Za-z_$][\w$]*)\s*=\s*require\s*\(\s*(['"])([^'"\n]{1,300})\2\s*\)"""
 )
 _JS_NAME = re.compile(r"[A-Za-z_$][\w$]*")
+# #11127: `export default builder;` -- the local name a default import of this file stands for
+_EXPORT_DEFAULT_NAME = re.compile(
+    r"^[ \t]{0,40}export[ \t]{1,40}default[ \t]{1,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40};?[ \t]{0,40}\r?$", re.M
+)
 
 
-def _js_imported_names(code: str) -> list[tuple[str, str]]:
-    """`(local name, specifier)` for each name a default or named import, or a `require`, binds."""
-    out: list[tuple[str, str]] = []
+def _js_imported_names(code: str) -> list[tuple[str, str, str]]:
+    """`(local name, exported name, specifier)` for each name a default or named import, or a `require`, binds.
+
+    The exported name is `default` for a default import and "" where the name is the whole module (#11127)."""
+    out: list[tuple[str, str, str]] = []
     for m in _JS_NAMED_IMPORT.finditer(code):
         default, _, braced = m.group(1).strip().removeprefix("type ").partition("{")
-        items = [default.split(",")[0], *braced.partition("}")[0].split(",")]
-        out.extend((words[-1], m.group(3)) for words in (i.split() for i in items) if words)
+        if words := default.split(",")[0].split():
+            out.append((words[-1], "" if words[0] == "*" else "default", m.group(3)))
+        for words in (i.split() for i in braced.partition("}")[0].split(",")):
+            if words:
+                exported = words[1] if words[0] == "type" and len(words) > 1 else words[0]
+                out.append((words[-1], exported, m.group(3)))
     for m in _JS_NAMED_REQUIRE.finditer(code):
-        items = m.group(1).strip("{}").split(",")
-        out.extend((item.partition("=")[0].rpartition(":")[2].strip(), m.group(3)) for item in items)
-    return [(name, spec) for name, spec in out if _JS_NAME.fullmatch(name)]
+        braced = m.group(1).startswith("{")
+        for item in m.group(1).strip("{}").split(","):
+            exported, _, local = item.partition("=")[0].rpartition(":")
+            exported = (exported.strip() or local.strip()) if braced else ""
+            out.append((local.strip(), exported, m.group(3)))
+    return [(name, exported, spec) for name, exported, spec in out if _JS_NAME.fullmatch(name)]
 
 
 # #8161 (G3): a Go dot import `. "example.com/m/pkg"` (alone or in an import block) puts that package's names in scope
@@ -1245,13 +1260,23 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
             clash.add(alias)
     out = {a: sp for a, sp in found.items() if a not in clash}
     # #10124: the names bound from a bare specifier; a name bound to two specifiers is dropped
-    names: dict[str, set[str]] = {}
-    for name, spec in _js_imported_names(code):
-        names.setdefault(name, set()).add(spec)
-    for name, specs in names.items():
+    names: dict[str, set[tuple[str, str]]] = {}
+    for name, exported, spec in _js_imported_names(code):
+        names.setdefault(name, set()).add((exported, spec))
+    for name, bindings in names.items():
+        specs = {spec for _, spec in bindings}
+        if len(specs) != 1:
+            continue
         spec = next(iter(specs))
-        if len(specs) == 1 and not spec.startswith((".", "/")):
+        if not spec.startswith((".", "/")):
             out[JS_IMPORT_NAME_PREFIX + name] = spec
+        # #11127: which export of which module the name is, so `name.f()` reaches that object's own member
+        used = re.search(r"(?<![\w$.])" + re.escape(name) + r"\??\.", code)
+        for exported, _ in bindings if used else ():
+            if _JS_NAME.fullmatch(exported):
+                out[f"{JS_IMPORT_OBJECT_PREFIX}{name} {exported}"] = spec
+    if found_default := _EXPORT_DEFAULT_NAME.search(code):
+        out[JS_DEFAULT_EXPORT_KEY] = found_default.group(1)
     for m in _STAR_EXPORT.finditer(code):
         out[STAR_EXPORT_PREFIX + m.group(2)] = m.group(2)
     return out

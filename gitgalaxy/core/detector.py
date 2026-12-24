@@ -94,6 +94,7 @@ from gitgalaxy.core.receiver_types import (
     js_param_scopes,
     js_parameter_calls,
     js_returned_names,
+    js_shadowed_heads,
     js_type_namespaces,
     objc_receiver_types,
 )
@@ -5549,6 +5550,7 @@ def _ts_js_def_shape(code: str, match: "re.Match[str]", bodyless: bool) -> str:
 # links `api.run()` in that file. Any doubt about what the name is bound to records no object (plain `member`).
 _TS_JS_IDENT = re.compile(r"(?<![\w$])[A-Za-z_$][\w$]*")
 _TS_JS_LITERAL_DECL = re.compile(r"(?<![.\w$])(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)\s*(?::[^=;(){}]{0,200})?=\s*\{")
+_TS_JS_DEFAULT_LITERAL = re.compile(r"(?<![.\w$])export[ \t]{1,40}default\s{0,40}\{")
 _TS_JS_DECL_BEFORE = re.compile(r"(?<![.\w$])(?:const|let|var|function|class)\s+(?:\*\s*)?$")
 _TS_JS_PATTERN_BEFORE = re.compile(r"(?<![.\w$])(?:import|const|let|var)(?![\w$])[^;=]*$")
 _TS_JS_REBINDS = re.compile(r"\s*+(?:(?:[-+*/%&|^]|\*\*|\|\||&&|\?\?|<<|>>>?)?=(?!=)|=>|\+\+|--)")
@@ -5594,6 +5596,9 @@ class _TsJsObjectOwners:
     def __init__(self, safe: str) -> None:
         self.safe = safe
         self.literals = {m.end() - 1: m.group(1) for m in _TS_JS_LITERAL_DECL.finditer(safe)}
+        # #11127: `export default { make() {} }` is the object a default import stands for, named `default`
+        self.default_literals = {m.end() - 1 for m in _TS_JS_DEFAULT_LITERAL.finditer(safe)}
+        self.literals.update(dict.fromkeys(self.default_literals, "default"))
         self.braces: list[int] = []  # every brace position, and the innermost `{` open after it
         self.open_after: list[int] = []
         self.closes: dict[int, int] = {}
@@ -5673,6 +5678,7 @@ class _TsJsObjectOwners:
         safe = self.safe
         head_start = max(0, name_start - 200)
         owner = None
+        brace = -1
         assigned = _TS_JS_ASSIGNED_TO.search(safe, head_start, name_start)
         if assigned:
             if safe[name_end : name_end + 8].lstrip().startswith("="):
@@ -5684,7 +5690,8 @@ class _TsJsObjectOwners:
                 self.spread[brace] = "..." in _depth_zero(safe[brace + 1 : self.closes.get(brace, brace + 1)])
             if owner and self.spread[brace]:
                 owner = None  # a spread may replace the member
-        if not owner or not self._bound_once(owner):
+        # `default` is a keyword no file can rebind, so the export's own literal needs no binding check
+        if not owner or (brace not in self.default_literals and not self._bound_once(owner)):
             return "member"
         return f"member=>{owner}" if _TS_JS_ARROW_VALUE.match(safe, name_end) else f"member:{owner}"
 
@@ -17724,6 +17731,7 @@ class StructuralExtractor:
         js_scopes: list[Any] = []
         js_param_called: set[str] = set()
         js_factory_calls: dict[str, str] = {}
+        js_shadowed: set[str] = set()
         if calls_out and qualifiers_seen and self.primary_lang_id in ("javascript", "typescript"):
             js_code = self._apply_literal_shield(block, self.primary_lang_id)
             js_scopes = js_param_scopes(js_code)
@@ -17731,6 +17739,8 @@ class StructuralExtractor:
             bare = [c for c in calls_out if "" in qualifiers_seen.get(c, ()) and c != name]
             bound = js_scopes + js_local_value_scopes(js_code, self._js_factories)
             js_param_called = js_parameter_calls(js_code, bare, bound)
+            heads = {q.partition(".")[0] for quals in qualifiers_seen.values() for q in quals if q and q != "<expr>"}
+            js_shadowed = js_shadowed_heads(js_code, heads - {"this", "super"}, bound)
             js_factory_calls = {
                 # a factory the unit itself binds (a parameter `make`) is not the import of that name
                 f"@factory:{c}": f if f.partition("#")[0] in js_param_called else self._js_imported_factory(f)
@@ -17801,6 +17811,7 @@ class StructuralExtractor:
             # #10709: the call stays in `calls_out_to` (the unit does call it); the resolver draws no edge for it
             receiver_types.update({f"@param:{c}": "1" for c in js_param_called})
             receiver_types.update(js_factory_calls)
+            receiver_types.update({f"@local:{head}": "" for head in js_shadowed})
             # what an array destructure of this unit's result takes, by position (`const [add] = make()`)
             if (
                 self.primary_lang_id in ("javascript", "typescript")

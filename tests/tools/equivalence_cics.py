@@ -4720,7 +4720,8 @@ def sql_unjudged(plan: list[str], seams: set[str]) -> str:
 def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Path, files: list[dict[str, Any]],
                   port: bool = True, port_dir: Path | None = None,
                   facade: dict[str, Any] | None = None,
-                  one_jvm: bool = False) -> dict[str, list[dict[str, Any]]]:  # fmt: skip
+                  one_jvm: bool = False,
+                  java_files: dict[str, bytes] | None = None) -> dict[str, list[dict[str, Any]]]:  # fmt: skip
     """The generated project runs every scenario as a CicsTask; {scenario: its events}, each
     COMMAREA mapped back to COBOL field names through the DTO's own comments.
 
@@ -4763,6 +4764,8 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
     inputs.mkdir(parents=True, exist_ok=True)
     for f in files:
         shutil.copy(cobol_work / "files" / f["base"], inputs / f"{f['base']}.in")
+        if f["base"] in (java_files or {}):  # #8888: a job's Java chain, the file as Java's earlier step left it
+            (inputs / f"{f['base']}.in").write_bytes(java_files[f["base"]])  # type: ignore[index]
         if variable_file(case, f["base"]):  # #6839: the lengths the task starts with (the case's, as stated)
             (inputs / f"{f['base']}.len").write_bytes(record_lengths(case, corpus, case["datasets"][f["base"]], f))
     for n, f in region_instances(case, files):  # #7965 slice 2: an instance's records (inputs/<base>.<NAME>.in)
@@ -5078,6 +5081,13 @@ def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
                     e.get("event") == "COMMAREA" and sc.get("dto_entry") and isinstance(e.get("commarea"), dict)
                 ):  # #5863: the DTO too (cics_compare.compare_events)
                     e["dto"] = java_commarea(e["commarea"], shape, ca_fields or [], enc)
+                # #11415: an XCTL's object too, when every property is one of this program's (a composite COMMAREA's part
+                # is flat, so `shape`'s own keys are the parts); another program's DTO stays its bytes only
+                if xctl_bytes and set(e["commarea"]) <= set(_leaves(shape)):
+                    try:
+                        e["dto"] = java_commarea(e["commarea"], shape, ca_fields or [], enc)
+                    except UnreadableCommarea as bad:
+                        e["commarea_error"] = str(bad)
                 e["commarea"] = java_area(e.pop("area"), ca_fields or [], enc)
             elif e.get("event") == "COMMAREA" and isinstance(e.get("commarea"), str) and not ca_fields:
                 pass  # #5859: an untyped COMMAREA's end storage: cics_compare.linked_result drops it for a program not LINKed to, as the stub's
@@ -5849,7 +5859,7 @@ def areas_as_bytes(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
 
 def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, port_dir: Path | None = None,
              cobol_only: bool = False, sql_faults: str = "auto", facades: bool = False,
-             one_jvm: bool = False) -> int:  # fmt: skip
+             one_jvm: bool = False, java_files: dict[str, bytes] | None = None) -> int:  # fmt: skip
     """A CICS case end to end: facts -> stub files, the COBOL tasks, the Java tasks, the report.
 
     #4449: `facades` (with a port) runs the java-facade side too -- every scenario again, entered through the
@@ -5894,7 +5904,9 @@ def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, 
     try:
         facade: dict[str, Any] | None = {} if facades and port else None
         with common.phase("java_cics"):  # #5882: holds java_generate and java_maven
-            java = run_java_cics(case, corpus, work / "java", work / "cobol", files, port, port_dir, facade, one_jvm)
+            java = run_java_cics(
+                case, corpus, work / "java", work / "cobol", files, port, port_dir, facade, one_jvm, java_files
+            )
     except RuntimeError as e:  # the port does not compile, or its run fails: the loop's feedback, not a crash
         common.write_java_failure(case, work, str(e))
         return 1

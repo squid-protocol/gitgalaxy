@@ -52,6 +52,7 @@ An IDCAMS step may say `"assume": ["IDC1646I"]` (#10496, owner 2026-12-08): BLDI
 does not state, is then ASSUMED (`idcams_model.py`) on both sides instead of refused. The step reports `assumed`, the
 condition code 4 that assumption gives does not stop it, and the case is NEVER `proven` (it exits 1). Only on a deck file
 beside the case, with no `gdg_out`, on the last step of its JCL job, and no later step may read what it left.
+`"java_chain": true` on the job (#8888, `equivalence_job_java.py`): each Java step reads what the Java step before wrote.
 A lowered DFSORT step may say `"assume": {"outrec_over_lrecl": N}` (#10497, owner 2026-12-09, CardDemo PRTCATBL): its OUTREC
 builds more bytes than the JCL's SORTOUT `LRECL=N`, a case IBM states no outcome for (ICE043A reason 9 covers a shorter
 OUTREC, register F4). The step is then run as built, reports `assumed`, and the job is NEVER `proven`. Only on the last step
@@ -130,6 +131,7 @@ import equivalence_gdg as gdg
 import equivalence_intrdr as intrdr
 import equivalence_job_db2 as job_db2
 import equivalence_job_ims as job_ims
+import equivalence_job_java as job_java
 from equivalence_gdg import Unsupported
 
 from gitgalaxy.core import job_flow, job_submits
@@ -302,7 +304,8 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
             out[name] = {"kind": "txt2pdf", "program": "TXT2PDF", "corpus": job.get("corpus"), "datasets": {}}
             continue
         if "dsntiad" in step:  # it leaves Db2 tables, no dataset
-            out[name] = {"kind": "dsntiad", "program": "DSNTIAD", "corpus": job.get("corpus"), "datasets": {}}
+            out[name] = {"kind": "dsntiad", "program": "DSNTIAD", "corpus": job.get("corpus"),
+                         "makes": step["dsntiad"].get("leaves", []), "datasets": {}}  # fmt: skip
             continue
         if "ftp" in step:  # it leaves a file on a server, no dataset
             out[name] = {"kind": "ftp", "program": "FTP", "corpus": job.get("corpus"), "datasets": {}}
@@ -1079,6 +1082,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             _check_feed(name, dd, feed, case, names[:i], cases)
     job_ims.check(job, cases)
     job_db2.check(job, cases)
+    job_java.check(job, cases)
     if stop is not None:  # #8885: IBM ends one JCL job, not the nightly: its not-reached steps catalogue nothing
         for k in range(stop + 1, len(steps)):
             if jnames[k] == jnames[stop] and steps[k].get("gdg_out"):
@@ -1451,6 +1455,7 @@ def run_case(
                               "java": "ported" if port else "generated"}  # fmt: skip
     outputs: dict[str, dict[str, bytes]] = {}  # step case -> {dd: COBOL output bytes}
     catalog = _catalog(api, job, cases)
+    chain = job_java.Chain(_catalog(api, job, cases)) if job_java.on(job) and not cobol_only else None
     jobs = gdg.job_names(job)
     if source := job.get("utility_steps"):  # #10497: the JCL's leading utility steps, ahead of the case's own
         src = utility_corpus / source[len(CORPUS_PREFIX) :]
@@ -1539,6 +1544,8 @@ def run_case(
         if "idcams" in step:
             catalog.begin_step(jobs[i])
             ok &= _idcams_step(step, outputs, report, catalog, utility_corpus)
+            if ok and chain:
+                ok &= _idcams_on_java(step, jobs[i], outputs, report["steps"][-1], catalog, chain, utility_corpus)
             if not ok:
                 break
             continue
@@ -1560,7 +1567,7 @@ def run_case(
         if "dsntiad" in step:
             import equivalence_dsntiad as build  # (it imports this module)
 
-            ok &= build.run(job, step, report, utility_corpus, work, cobol_only)
+            ok &= build.run(job, step, report, utility_corpus, work, cobol_only, outputs)
             continue
         if "ftp" in step:
             import equivalence_ftp as ftp  # (it imports this module)
@@ -1569,7 +1576,7 @@ def run_case(
             continue
         if "cics" in step:
             det_dir = (step_ports or {}).get(name)
-            ok &= _cics_step(api, i, step, case, outputs, report, work, port, det_dir, cobol_only)
+            ok &= _cics_step(api, i, step, case, outputs, report, work, port, det_dir, cobol_only, chain)
             if not ok:
                 break
             continue
@@ -1625,6 +1632,11 @@ def run_case(
             case, databases = job_ims.hand_over(case, step, outputs, corpus, work / "feeds" / f"{i + 1}-{name}")
             case, tables = job_db2.hand_over(case, step, outputs, corpus, work / "feeds" / f"{i + 1}-{name}")
             fed |= databases | tables
+            java_in: dict[str, bytes] = {}
+            if chain:
+                chain.catalog.begin_step(jobs[i])
+                java_in = chain.fed(step, {dd: d["reclen"] for dd, d in case["datasets"].items() if "reclen" in d},
+                                    outputs, catalog, lambda held, feed: fed_bytes(held, feed, enc))  # fmt: skip
             sw = work / f"step{i + 1}-{name}"
             batch_steps_ran += 1
             reused = _load_reused_outputs(reuse, name) if reuse is not None else None
@@ -1665,13 +1677,23 @@ def run_case(
                 det_dir: Path | None = step_ports[name]
             else:
                 det_dir = det_port_dir(name, case, corpus, sw) if port else None
-            runs = ej.run_java_environments(case, corpus, sw / "java", cobol_dir, [ej.environment("default")],
+            java_dir = cobol_dir
+            if java_in:
+                theirs = {dd: fed_bytes(outputs, f, enc) or b"" for dd, f in job_db2.dataset_feeds(step).items()}
+                theirs |= {dd: b"".join(catalog.read(r["base"], r["gen"])[1])
+                           for dd, r in step.get("gdg_in", {}).items()}  # fmt: skip
+                java_dir = job_java.staged(cobol_dir, sw / "java-in", java_in, theirs)
+            runs = ej.run_java_environments(case, corpus, sw / "java", java_dir, [ej.environment("default")],
                                             port=port, port_dir=det_dir)  # fmt: skip
             held_to_ibm = i == stop and "forged_job" in step
             if held_to_ibm:
                 run = forged_stop_run(case, runs["default"])
             else:
                 run = api.compare_run(case, corpus, cobol, runs["default"])
+            if chain:
+                chain.left(
+                    step, {dd: b for dd, b in runs["default"].items() if case["datasets"].get(dd, {}).get("compare")}
+                )
             whole = {}
             if "whole_job" in step.get("forged_job", {}):
                 whole = compare_whole_job(job, i, cases, outputs, report, runs["default"])
@@ -1704,6 +1726,8 @@ def run_case(
     ran = len(job["steps"]) - len(not_reached)
     report["proven"] = (ok and not cobol_only and len(report["steps"]) == ran
                         and not any(s.get("model_only") or s.get("assumed") for s in report["steps"]))  # fmt: skip
+    if chain:
+        report["java_chain"] = chain.report(report["steps"], len(job["steps"]))
     if agg_cov := _aggregate_coverage(step_coverage, batch_steps_ran):
         report["coverage"] = agg_cov
     work.mkdir(parents=True, exist_ok=True)
@@ -1752,6 +1776,11 @@ def run_case(
             f" ({c['paragraphs']['pct']}%), branches {c['branches']['covered']}/{c['branches']['total']}"
             f" ({c['branches']['pct']}%) across {c['steps_measured']}/{c['steps_total']} batch steps"
         )
+    if made := report.get("java_chain"):
+        apart = [f"{h['step']}.{h['dd']} {h['differing_bytes']}/{h['records']}" for h in made["hand_overs"]
+                 if h["differing_bytes"]]  # fmt: skip
+        print(f"{job['name']}: all-Java chain {'equal' if made['ok'] else 'NOT equal'} over {len(made['hand_overs'])} "
+              f"hand-overs" + (f"; records whose bytes differ from the COBOL side's: {', '.join(apart)}" if apart else ""))  # fmt: skip
     print(f"{job['name']}: {'proven' if report['proven'] else 'NOT proven'} over {ran} of {len(job['steps'])} steps")
     print(f"report: {work / 'report.json'}")
     return 0 if report["proven"] or cobol_only else 1
@@ -1987,7 +2016,8 @@ def _export_generations(catalog: gdg.Catalog, out: Path) -> bool:
 
 
 def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], outputs: dict[str, dict[str, bytes]],
-               report: dict[str, Any], work: Path, port: bool, port_dir: Path | None, cobol_only: bool) -> bool:  # fmt: skip
+               report: dict[str, Any], work: Path, port: bool, port_dir: Path | None, cobol_only: bool,
+               chain: job_java.Chain | None = None) -> bool:  # fmt: skip
     """Run one CICS task as a job step (#11324 S4): the earlier steps' datasets go in, the online harness judges the
     task on both sides, and the files the step declares `compare` are its outputs -- as the COBOL task left them,
     a KSDS in key order. The step is proven only when the task is."""
@@ -2017,12 +2047,17 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
     case, databases = job_ims.hand_over(case, step, outputs, corpus, work / "feeds" / f"{i + 1}-{name}")
     case, tables = job_db2.hand_over(case, step, outputs, corpus, work / "feeds" / f"{i + 1}-{name}")
     fed |= databases | tables
+    java_files = {}
+    if chain:
+        reclens = {dsn: d["reclen"] for dsn, d in datasets.items() if "reclen" in d}
+        java_files = chain.fed(step, reclens, outputs, gdg.Catalog({}), lambda held, feed: fed_bytes(held, feed, enc))
     sw = work / f"step{i + 1}-{name}"
     (sw / "report.json").unlink(missing_ok=True)  # a kept work dir: an earlier run's verdict is not this one's
     if port and not cobol_only and port_dir is None:  # as a program step: a swept case commits no port (#10497)
         port_dir = det_port_dir(name, case, corpus, sw)
     rc = equivalence_cics.run_case({**case, "datasets": datasets, "scenarios": [task]}, corpus, sw, port=port,
-                                   port_dir=port_dir, cobol_only=cobol_only, facades=True)  # fmt: skip
+                                   port_dir=port_dir, cobol_only=cobol_only, facades=True,
+                                   **({"java_files": java_files} if java_files else {}))  # fmt: skip
     judged: dict[str, Any] = {}
     if not cobol_only:
         if not (sw / "report.json").is_file():
@@ -2031,6 +2066,7 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
         judged = json.loads((sw / "report.json").read_text(encoding="utf-8"))
     left = sw / "cobol" / "scenarios" / scenario / "files"
     out: dict[str, bytes] = {}
+    java_left: dict[str, bytes] = {}
     for dsn, f in spec["files"].items():
         if not f.get("compare"):
             continue
@@ -2039,10 +2075,13 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
             return False
         data = (left / dsn).read_bytes()
         records_as_lines(data, f["reclen"], enc)  # whole records of the stated length, or refused
-        records = [data[at : at + f["reclen"]] for at in range(0, len(data), f["reclen"])]
-        if f.get("keys"):
-            records.sort(key=lambda r: b"".join(r[k["offset"] : k["offset"] + k["length"]] for k in f["keys"]))
-        out[dsn] = b"".join(records)
+        out[dsn] = _in_key_order(data, f)
+        wrote = sw / "java" / "out" / f"{scenario}.{dsn}.out"
+        if chain and wrote.is_file():
+            records_as_lines(wrote.read_bytes(), f["reclen"], enc)
+            java_left[dsn] = _in_key_order(wrote.read_bytes(), f)
+    if chain:
+        chain.left(step, java_left)
     databases_left = {}
     for db in sorted(job_ims.left_by(case)):
         dump = left.parent / "out" / f"{db}.out"
@@ -2078,6 +2117,32 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
     report["steps"].append({**row, "ok": ok and not unseen, "outputs": compared,
                             **({"stopped": stopped} if stopped else {})})  # fmt: skip
     return ok and not unseen
+
+
+def _in_key_order(data: bytes, f: dict[str, Any]) -> bytes:
+    """A task's file as whole records, a KSDS in key order."""
+    records = [data[at : at + f["reclen"]] for at in range(0, len(data), f["reclen"])]
+    if f.get("keys"):
+        records.sort(key=lambda r: b"".join(r[k["offset"] : k["offset"] + k["length"]] for k in f["keys"]))
+    return b"".join(records)
+
+
+def _idcams_on_java(step: dict[str, Any], job_name: str, outputs: dict[str, dict[str, bytes]], entry: dict[str, Any],
+                    cobol_gens: gdg.Catalog, chain: job_java.Chain, corpus: Path | None) -> bool:  # fmt: skip
+    """The IDCAMS step once more, on what Java's earlier steps left (#8888 `java_chain`). `entry`: the step's report."""
+    name = step["case"]
+    reclens = {dd: d["reclen"] for dd, d in step["idcams"]["dds"].items()}
+    chain.catalog.begin_step(job_name)
+    chain.fed(step, reclens, outputs, cobol_gens, lambda held, feed: held.get(feed["step"], {}).get(feed["dd"]))
+    ran = _idcams_step(step, chain.outputs, chain.utilities, chain.catalog, corpus)
+    mine = chain.utilities["steps"][-1]
+    if ran and mine.get("model_only"):
+        ran, mine["stopped"] = False, "no JDK: the Java IDCAMS step was not run"
+    if ran and (apart := job_java.utility_differs(outputs[name], chain.outputs[name])):
+        ran, mine["stopped"] = False, f"it left other bytes than the COBOL chain in {', '.join(apart)}"
+    if not ran:
+        entry.update(ok=False, stopped=f"on the Java chain: {mine.get('stopped')}")
+    return ran
 
 
 def _not_shown(shows: dict[str, str], events: list[dict[str, Any]]) -> list[str]:

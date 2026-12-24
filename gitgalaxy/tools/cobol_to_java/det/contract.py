@@ -21,7 +21,8 @@ module derives the part of that contract the translator and the COBOL source alr
   source is read as written (its lowered lines do not number like the source), and no COBOL statement is read from it;
   its EXEC CICS / SQL / DLI statements (written with no END-EXEC) are, and its file macros OPEN and CLOSE (one effect per DCB), GET and
   PUT are read from it, each with the attributes and exits of its DCB and of the DCBE it names (DDNAME, DSORG, RECFM,
-  LRECL, BLKSIZE, MACRF, EODAD, SYNAD, EXLST; schema 13). Its program ends are the branches to register 14, RETURN and
+  LRECL, BLKSIZE, MACRF, EODAD, SYNAD, EXLST; schema 13). A file macro that takes its DCB from a register names it
+  (``dcb``) when the ``LA`` reaching it over unlabelled statements loads one (schema 20). Its program ends are the branches to register 14, RETURN and
   DFHEIRET (one through register 14 is marked when the source also calls its own labels through it), and where it has
   one, every instruction that sets register 15 (the return code) is listed. The system-service macros (CALL, LINK, XCTL,
   LOAD, DELETE, ATTACH, WTO, WTOR, WTL, STIMER, STIMERM, TIME, ABEND, ENQ, DEQ, READ, WRITE) are listed with their
@@ -53,14 +54,14 @@ from typing import Any
 
 from gitgalaxy.core.cics_macro_level import ASSEMBLER_SUFFIXES
 from gitgalaxy.core.cics_resources import _DATA_NAME, cobol_move_literals
+from gitgalaxy.core.hlasm_statements import read_statements
 from gitgalaxy.core.mainframe_boundary import _cobol_value_map
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
-from gitgalaxy.tools.cobol_to_java.det.hlasm import _continues
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
-SCHEMA_VERSION = 19
+SCHEMA_VERSION = 20
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -696,48 +697,24 @@ _ASM_KNOWN = (
     | {f"{prefix}{c}{suffix}" for c in _ASM_CONDITIONS for prefix, suffix in (("BR", ""), ("JL", ""), ("BR", "L"))}
     | _ASM_EFFECT_OPCODES
 )
+# Operations that write no general register, so a register loaded above one of them still holds what was loaded:
+# stores, storage moves and arithmetic, compares, the conditional branches and the file macros (those change only
+# registers 0, 1, 14 and 15). Absent, and so stopping the walk: MVCL, CLCL, TRT, EDMK, CS, EX, EXEC and every other one.
+_ASM_KEEPS_REGISTERS = _words(
+    "ST STY STH STHY STC STCY STCM STCMY STM STMY STG STMG MVC MVI MVIY MVN MVZ MVO PACK UNPK AP SP MP DP ZAP SRP "
+    "ED TR CVD CVDY CVDG C CY CR CH CHI CL CLR CLI CLIY CLC CLM TM TMY NI NIY OI OIY XI XIY NC OC XC "
+    "GET PUT OPEN CLOSE WTO WTL DC DS USING DROP EJECT SPACE PRINT"
+) | {f"{prefix}{c}{suffix}" for c in _ASM_CONDITIONS for prefix, suffix in (("B", ""), ("B", "R"), ("J", ""))}
 _ASM_VARIABLE = re.compile(r"&([A-Za-z0-9_@#$]+)\.?")  # a macro parameter, with the dot that ends it
 _ASM_MEMBER_SUFFIXES = ("", ".MAC", ".ASM", ".CPY", ".COPY")
 
 
 def _asm_statements(source: str) -> list[tuple[int, str, str, str]]:
-    """The statements of an Assembler source as written: (line, label, opcode, operands). The operands end at the first
-    blank outside quotes (the rest is a remark); a non-blank column 72 continues them from column 16 of the next line.
-    An EXEC statement keeps all its words, from wherever a continuation line starts (the rule of ``det.hlasm``)."""
-    out: list[tuple[int, str, str, str]] = []
-    lines = source.splitlines()
-    i = 0
-    while i < len(lines):
-        raw, first = lines[i], i + 1
-        i += 1
-        if raw.startswith(("*", ".*")) or not raw.strip():
-            continue
-        text = raw[:71]
-        embedded = "EXEC" in text.upper().split()[:2]
-        while _continues(raw) and i < len(lines):
-            raw = lines[i]
-            i += 1
-            if embedded:
-                text = text.rstrip() + " " + raw[0 if raw[:15].strip() else 15 : 71].strip()
-            else:
-                text = text.rstrip() + raw[15:71]  # the operand goes on where the last line's text stopped
-        label = "" if text[:1] == " " else text.split()[0]
-        parts = text[len(label) :].split(None, 1)
-        if not parts:
-            continue
-        rest = parts[1] if len(parts) > 1 else ""
-        if parts[0].upper() == "EXEC":
-            out.append((first, label, "EXEC", rest.strip()))
-            continue
-        quote, end = False, len(rest)
-        for at, ch in enumerate(rest):
-            if ch == "'":
-                quote = not quote
-            elif ch == " " and not quote:
-                end = at
-                break
-        out.append((first, label, parts[0].upper(), rest[:end]))
-    return out
+    """The statements of an Assembler source as written: (line, label, opcode, operands) via the shared reader (#11944)."""
+    return [
+        (st.line, st.label, st.op, st.operands)
+        for st in read_statements(source, allow_col73_drift=True, col1_15="exec_keep")
+    ]
 
 
 def _split_top(operands: str) -> list[str]:
@@ -867,6 +844,40 @@ def _asm_register_dcbs(operand: str, statements: list, dcbs: dict, equates: dict
         if name not in found:
             found.append(name)
     return found
+
+
+def _asm_offset_targets(statements: list) -> bool:
+    """Whether some address is written as an offset, so control can arrive where there is no label: location counter
+    arithmetic (``*+8``), or a branch to a label plus or minus a number."""
+    return any(
+        "*+" in operands or "*-" in operands or (opcode[:1] in ("B", "J") and ("+" in operands or "-" in operands))
+        for _, _, opcode, operands, _ in statements
+    )
+
+
+def _asm_register_dcb(operand: str, at: int, statements: list, dcbs: dict, equates: dict[str, str]) -> str | None:
+    """The DCB a register operand ``(r)`` of the file macro ``statements[at]`` names: the one the ``LA r,dcb`` that
+    reaches it loads. The walk goes back over unlabelled statements only (a label is a place control can arrive from
+    elsewhere) and over operations known to leave the register alone; anything else gives None."""
+    if not (operand.startswith("(") and operand.endswith(")")) or statements[at][1]:
+        return None
+    register = _asm_number(operand[1:-1], equates)
+    if register is None or register in (0, 1, 14, 15):
+        return None
+    for _, label, opcode, operands, _ in reversed(statements[:at]):
+        parts = _split_top(operands)
+        if opcode in _ASM_SETS_REGISTER | _ASM_SETS_PAIR | _ASM_LOADS_RANGE:
+            named = parts[:2] if opcode in _ASM_LOADS_RANGE else parts[:1]
+            if any(_asm_number(term, equates) is None for term in named):
+                return None  # which register it sets is not known
+            if _asm_sets(opcode, operands, equates, register):
+                name = parts[-1].strip().upper()
+                return name if opcode in ("LA", "LAY") and name in dcbs else None
+        elif opcode not in _ASM_KEEPS_REGISTERS and not (opcode == "EQU" and operands.strip() != "*"):
+            return None
+        if label and opcode != "EQU":
+            return None
+    return None
 
 
 def _asm_ends(statements: list[tuple[int, str, str, str, str]]) -> list[tuple[dict[str, Any], str]]:
@@ -1109,15 +1120,22 @@ def _asm_effects(source: str, macro_dirs: list | tuple) -> list[dict[str, Any]]:
     dcbs = _asm_dcbs([(line, label, opcode, operands) for line, label, opcode, operands, _ in asm.statements])
     found = list(asm.effects)
     equates = _asm_equates(asm.statements)
-    for line, _, opcode, operands, member in asm.statements:
+    # a register's DCB is stated only when the whole source was read and every branch target is a label
+    unread = any(e["kind"] in ("copy", "macro", "conditional_assembly") for e in asm.effects)
+    traceable = not unread and not _asm_offset_targets(asm.statements)
+    for at, (line, _, opcode, operands, member) in enumerate(asm.statements):
         if opcode == "EXEC":
             effects = _asm_exec_effect(line, operands)
         elif opcode in _ASM_FILE_MACROS:
             effects = _asm_file_macro(line, opcode, operands, dcbs)
             for e in effects:
-                if e["kind"] not in ("get", "put") or "file" not in e:
+                if "file" not in e:
                     continue
-                if found_dcbs := _asm_register_dcbs(e["file"], asm.statements, dcbs, equates):
+                if traceable and (dcb := _asm_register_dcb(e["file"], at, asm.statements, dcbs, equates)):
+                    e.update({"dcb": dcb, **dcbs[dcb]})
+                if e["kind"] not in ("get", "put"):
+                    continue
+                if "dcb" not in e and (found_dcbs := _asm_register_dcbs(e["file"], asm.statements, dcbs, equates)):
                     e["candidates"] = found_dcbs
                 if "record" not in e and f"{e['kind'][0].upper()}L" in e.get("macrf", ""):
                     e["locate"] = True  # locate mode: the macro returns the record's address in register 1
@@ -1545,6 +1563,7 @@ def _asm_text(e: dict[str, Any]) -> str:
     out += f" {e['mode']}" if e.get("mode") else ""
     out += f" record `{e['record']}`" if e.get("record") else ""
     out += " (locate mode: register 1 has the record's address)" if e.get("locate") else ""
+    out += f" (the register holds DCB `{e['dcb']}`)" if "dcb" in e else ""
     if "candidates" in e:
         out += f" (the register is loaded with {', '.join(f'`{c}`' for c in e['candidates'])}; check other callers)"
     exits = [f"{k.upper()} `{e[k]}`" for k in (*_ASM_DCB_KEYS, "dcbe") if k in e]

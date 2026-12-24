@@ -160,12 +160,46 @@ BANKDATA is at S4. BTCHSQL is at S4 (assumed): its report's layout is assumed (r
 
 Stated by the case, not by CBSA: the order, and what is typed on the screen.
 
-GenApp and Example Health have no cycle: their only operating jobs (GENAVSAM, GENADB2; HCZMDB2) build files and tables, and none
-reads what an online task wrote.
+## GenApp and Example Health: one-way
+
+Their only operating jobs (GENAVSAM, GENADB2; HCZMDB2, two members of that name) build files and Db2 tables. Neither estate ships
+a batch job that reads what an online program wrote, so no both-ways cycle exists to prove. **Owner ruling 2026-12-24:** for these
+two estates only (`s4_cycle_proofs.ONE_WAY`), batch to online counts as S4, and the report labels it one-way. The job case says
+`"one_way": true`; every other S4 condition is unchanged.
+
+| Job case | Batch job | Online tasks that read what it left | S4 |
+|---|---|---|---|
+| `genapp-job-s4-vsam` | GENAVSAM | SSC1 updates customer 5 in KSDSCUST; SSP1 updates motor policy 3 in KSDSPOLY | proven |
+| `genapp-job-s4-db2` | GENADB2 | SSC1 shows customer 7; SSP1 shows motor policy 3 | assumed (Q12) |
+| `hcaz-job-s4-patient` | HCZMDB2 (`DB2CRE.jcl`) | HCP1 shows patient 2; HCT1 the patient's thresholds | assumed (Q12) |
+| `hcaz-job-s4-patient-db1s` | HCZMDB2 (`@DB2CRE.jcl`) | the same | assumed (Q12) |
+
+- GENAVSAM and GENADB2 are two chains on purpose: a task that read both would make GENAVSAM rest on GENADB2's assumption. The two
+  tasks after GENAVSAM start their Db2 tables from their cases' own seed.
+- The ladder counts by JOB name, so HCZMDB2 is credited only when both members' cases pass.
+- A table with an identity column is handed on only while its counter has not moved (every number below START WITH): its position is
+  not in the dump. So no task here adds a customer or a patient.
+- Not run: HCM1, the medication list. The one patient the job gives medications has three, and HCIMDB01 stores the second while the
+  table's count (OCCURS DEPENDING ON) is still 1. IBM leaves that undefined; the harness refuses it.
+
+## The bill payment cycle all-Java (2026-12-24)
+
+By default both sides of a step read what the COBOL side left. `"java_chain": true` on a job case makes the Java side of
+every step read what the Java side of the step before wrote (`tests/tools/equivalence_job_java.py`); the COBOL chain is
+unchanged and is still what each step is compared with. `carddemo-job-s4-billpay` runs that way: 8 steps equal, 11
+hand-overs (files and generations), and no record's bytes differ from the COBOL side's at any of them. It adds no job to the
+S4 count, and TRANIDX stays assumed.
+
+**What it found.** The first run failed at INTCALC. CBTRN02C (POSTTRAN) creates a category balance with INITIALIZE, which
+leaves the record's FILLER as the last READ INTO left it; the committed port wrote spaces. The comparison counts FILLER bytes
+apart (`filler_differs`, 50 of 100 records), so POSTTRAN passed. CBACT04C DISPLAYs the whole record, and its SYSOUT differed. The
+port now carries the FILLER. What z/OS leaves there is on the calibration list (#6492).
+
+The key refuses by name what it does not carry: a database or queue step, a whole generated job, a restart, an IBM stop.
 
 ## Next slices
 
 - Take a typed field from an earlier step's records instead of a written id.
 - The job case states the order of jobs and tasks; no schedule is read.
 - CREASTMT over the combined TRANSACT, once its stop is settled.
-- Feed the Java side what the Java step before wrote, instead of the COBOL bytes.
+- Run the other cycles all-Java (the section above does it for the bill payment cycle only).

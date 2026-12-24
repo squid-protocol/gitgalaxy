@@ -23,12 +23,11 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 330 shapes, 175,229 uses. Supported 75.9%, partly 1.0%, known gap 6.9%, untested 14.9%</text>
-<rect x="64.0" y="104.0" width="675.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 133,019 of 175,229 uses (75.9%), 14 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">75.9%</text>
-<rect x="741.1" y="104.0" width="6.6" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 1,694 of 175,229 uses (1.0%), 1 shapes</title></rect>
-<rect x="749.8" y="104.0" width="59.1" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 12,008 of 175,229 uses (6.9%), 3 shapes</title></rect>
-<text class="seg" x="753.8" y="116.0">6.9%</text>
+<text class="head" x="20" y="96">Calls: 330 shapes, 175,229 uses. Supported 82.4%, partly 1.0%, known gap 0.3%, untested 14.9%</text>
+<rect x="64.0" y="104.0" width="733.3" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 144,444 of 175,229 uses (82.4%), 16 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">82.4%</text>
+<rect x="799.3" y="104.0" width="6.6" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 1,694 of 175,229 uses (1.0%), 1 shapes</title></rect>
+<rect x="807.9" y="104.0" width="1.0" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 583 of 175,229 uses (0.3%), 1 shapes</title></rect>
 <rect x="810.9" y="104.0" width="10.6" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 2,474 of 175,229 uses (1.4%), 1 shapes</title></rect>
 <rect x="823.5" y="104.0" width="130.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 26,034 of 175,229 uses (14.9%), 311 shapes</title></rect>
 <text class="small" x="827.5" y="116.0">14.9%</text>
@@ -48,10 +47,10 @@
 <rect x="75.2" y="147.0" width="9.2" height="135.0" rx="2" fill="#4f9be8"><title>call:command+in-proc+in-substitution: 31,547 uses in 7 repos (other-call-shape); Supported; CALL-TCL-002</title></rect>
 <rect x="86.3" y="151.5" width="9.2" height="130.5" rx="2" fill="#4f9be8"><title>call:command+in-expr+in-proc+in-substitution: 22,375 uses in 7 repos (other-call-shape); Supported; CALL-TCL-004</title></rect>
 <rect x="97.5" y="152.0" width="9.2" height="130.0" rx="2" fill="#4f9be8"><title>call:command+in-proc+in-switch: 21,489 uses in 6 repos (other-call-shape); Supported; CALL-TCL-003</title></rect>
-<rect x="108.6" y="165.2" width="9.2" height="116.8" rx="2" fill="#e5534b"><title>call:command: 7,806 uses in 7 repos (other-call-shape); Known gap; CALL-TCL-010</title></rect>
+<rect x="108.6" y="165.2" width="9.2" height="116.8" rx="2" fill="#4f9be8"><title>call:command: 7,806 uses in 7 repos (other-call-shape); Supported; CALL-TCL-010</title></rect>
 <rect x="119.8" y="173.6" width="9.2" height="108.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-proc+in-substitution+in-switch: 4,107 uses in 6 repos (other-call-shape); Untested</title></rect>
 <rect x="130.9" y="173.7" width="9.2" height="108.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-expr+in-proc+in-substitution+in-switch: 4,080 uses in 6 repos (other-call-shape); Untested</title></rect>
-<rect x="142.1" y="175.2" width="9.2" height="106.8" rx="2" fill="#e5534b"><title>call:command+in-substitution: 3,619 uses in 7 repos (other-call-shape); Known gap; CALL-TCL-011</title></rect>
+<rect x="142.1" y="175.2" width="9.2" height="106.8" rx="2" fill="#4f9be8"><title>call:command+in-substitution: 3,619 uses in 7 repos (other-call-shape); Supported; CALL-TCL-011</title></rect>
 <rect x="153.2" y="180.2" width="9.2" height="101.8" rx="2" fill="#6b6f7b"><title>call:object-method+in-proc: 2,474 uses in 5 repos (other-call-shape); Out of contract; CALL-TCL-017</title></rect>
 <rect x="164.4" y="182.7" width="9.2" height="99.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:object-method+in-proc+in-substitution: 2,048 uses in 5 repos (other-call-shape); Untested</title></rect>
 <rect x="175.5" y="184.1" width="9.2" height="97.9" rx="2" fill="#4f9be8"><title>call:command+in-proc+in-quotes+in-substitution: 1,835 uses in 7 repos (other-call-shape); Supported; CALL-TCL-005</title></rect>

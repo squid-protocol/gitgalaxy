@@ -6,25 +6,23 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 330 | 175,229 | supported 75.9%, partly supported 1.0%, known gap 6.9%, out of contract 1.4%, untested 14.9% |
+| calls | 330 | 175,229 | supported 82.4%, partly supported 1.0%, known gap 0.3%, out of contract 1.4%, untested 14.9% |
 | imports | 35 | 2,069 | supported 90.0%, known gap 2.6%, untested 7.4% |
 
 ![tcl](tcl.svg)
 
 ## Next in the priority order
 
-- calls: #10708: CALL-TCL-010, CALL-TCL-011 (`call:command`, `call:command+in-substitution`) (8.4% of its calls, score 0.002)
 - imports: #10716: IMP-TCL-010 (`import:source+file-join`) (2.7% of its imports, score 0.000)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:command+in-expr+in-proc+in-substitution+in-switch`, `call:command+in-proc+in-substitution+in-switch`, `call:object-method+in-proc+in-substitution` and 2 more) (15.6% of its calls, score 0.000)
 - calls: #10709: CALL-TCL-021 (`call:command+in-proc+one-line-body`) (1.8% of its calls, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:command+in-expr+in-proc+in-substitution+in-switch`, `call:command+in-proc+in-substitution+in-switch`, `call:object-method+in-proc+in-substitution` and 2 more) (15.6% of its calls, score 0.000)
 - calls: #10711: CALL-TCL-016 (`call:my+in-proc`) (0.6% of its calls, score 0.000)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:package-require+in-catch+in-expr+in-proc+in-switch`, `import:package-require+in-catch+in-expr+version`, `import:package-require+in-catch+in-expr+in-proc` and 2 more) (4.7% of its imports, score 0.000)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:command` | 7,806 | 7 | Known gap | CALL-TCL-010 |
-| `call:command+in-substitution` | 3,619 | 7 | Known gap | CALL-TCL-011 |
 | `call:command+in-proc+one-line-body` | 1,694 | 6 | Partly supported | CALL-TCL-006, CALL-TCL-021 |
 | `call:my+in-proc` | 583 | 1 | Known gap | CALL-TCL-016 |
 | `import:source+file-join` | 53 | 3 | Known gap | IMP-TCL-010 |

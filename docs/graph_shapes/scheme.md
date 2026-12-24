@@ -6,16 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 12 | 243,439 | supported 41.7%, partly supported 22.3%, known gap 20.1%, untested 15.8% |
+| calls | 12 | 243,439 | supported 61.8%, partly supported 22.3%, untested 15.8% |
 | imports | 20 | 527 | supported 93.7%, untested 6.3% |
 
 ![scheme](scheme.svg)
 
 ## Next in the priority order
 
-- calls: #10708: CALL-SC-004 (`call:name`) (15.9% of its calls, score 0.006)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda+multiline`, `call:other+in-define+multiline` and 2 more) (40.6% of its calls, score 0.003)
 - calls: #10713: CALL-SC-010, CALL-SC-011 (`call:name+in-define`) (4.3% of its calls, score 0.002)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+multiline`, `call:name+in-lambda+multiline`, `call:other+in-define+multiline` and 2 more) (40.6% of its calls, score 0.001)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:require+nested+no-string`, `import:import+multiple+only`, `import:include+dynamic` and 2 more) (4.5% of its imports, score 0.000)
 
 ## Known gaps by uses
@@ -23,7 +22,6 @@
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
 | `call:name+in-define` | 54,390 | 6 | Partly supported | CALL-SC-001, CALL-SC-002, CALL-SC-003, CALL-SC-005, CALL-SC-008, CALL-SC-010, CALL-SC-011 |
-| `call:name` | 48,872 | 11 | Known gap | CALL-SC-004 |
 
 ## Most-written untested shapes (most repositories first)
 

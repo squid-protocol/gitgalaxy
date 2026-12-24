@@ -1524,8 +1524,10 @@ class Gen:
 
     @staticmethod
     def digit_item(it: L.Item) -> bool:
-        """An unsigned DISPLAY integer: text of digits alone moved to it leaves every byte a digit."""
-        return it.category == "NUMERIC" and it.usage == "DISPLAY" and not it.signed and it.scale == 0
+        """An unsigned DISPLAY integer: text of digits alone moved to it leaves every byte a digit. Not one with BLANK
+        WHEN ZERO, where a zero leaves spaces."""
+        plain = it.category == "NUMERIC" and it.usage == "DISPLAY" and not it.signed and it.scale == 0
+        return plain and not it.blank_when_zero
 
     def digit_receiver(self, ref) -> bool:
         """`ref` is such an item named itself, not a part of one by reference modification."""

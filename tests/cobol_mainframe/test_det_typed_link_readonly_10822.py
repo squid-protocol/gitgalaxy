@@ -378,7 +378,7 @@ def test_any_other_write_is_not_a_number(tmp_path: Path, body: str) -> None:
 
 @pytest.mark.parametrize(
     "picture",
-    ["PIC S9(2)", "PIC 9V9", "PIC 9(2) COMP", "PIC 9(2) COMP-3", "PIC X(2)", "PIC Z9", "PIC 9(2) OCCURS 2"],
+    ["PIC S9(2)", "PIC 9V9", "PIC 9(2) COMP", "PIC 9(2) COMP-3", "PIC X(2)", "PIC Z9", "PIC 9(2) OCCURS 2", "PIC 9(2) BLANK WHEN ZERO"],
 )
 def test_only_an_unsigned_integer_receiver(tmp_path: Path, picture: str) -> None:
     records = f"          05 COMM-NUM              {picture}.\n"
@@ -409,10 +409,11 @@ def test_a_constant_that_may_change_is_none(tmp_path: Path, extra: str) -> None:
         "       01 WS-CONST               PIC 9(4).\n",
         "       01 WS-CONST               PIC X(4) VALUE '1234'.\n",
         "       01 WS-CONST               PIC 9(4) VALUE SPACES.\n",
+        "       01 WS-CONST               PIC 9(4) BLANK WHEN ZERO VALUE 0.\n",
         CONSTANT + "       01 WS-VIEW REDEFINES WS-CONST PIC X(4).\n",
         "       01 WS-GROUP.\n          05 WS-CONST            PIC 9(4) VALUE 1.\n",
     ],
-    ids=["no-value", "text", "spaces", "redefined", "grouped"],
+    ids=["no-value", "text", "spaces", "blank-when-zero", "redefined", "grouped"],
 )
 def test_an_item_that_is_no_constant(tmp_path: Path, storage: str) -> None:
     assert _numbers(tmp_path, "           MOVE WS-CONST TO COMM-NUM.\n", storage=storage) == []
@@ -433,8 +434,9 @@ def test_a_passed_on_write_keeps_its_kind(tmp_path: Path, inner: str, numbers: l
         ("MOVE '01' TO COMM-CODE", "PIC 9(4)", True),
         ("MOVE 'AB' TO COMM-CODE", "PIC 9(4)", False),
         ("MOVE '01' TO COMM-CODE", "PIC 9(6)", False),  # the caller's item is longer than what is written
+        ("MOVE ZERO TO COMM-CODE", "PIC 9(4) BLANK WHEN ZERO", False),  # its zero is spaces, not the digits written
     ],
-    ids=["number", "text", "other-shape"],
+    ids=["number", "text", "other-shape", "blank-when-zero"],
 )
 def test_the_caller_keeps_a_written_number_typed(tmp_path: Path, write: str, picture: str, typed: bool) -> None:
     src = tmp_path / "CALLER.cbl"

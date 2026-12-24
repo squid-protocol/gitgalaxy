@@ -181,8 +181,11 @@ def _address_dropped(proc: Any, words: list[str], records: list) -> bool:
 
 
 def _digit_item(item: Any) -> bool:
-    """An unsigned DISPLAY integer outside any table: digits moved to it leave every byte a digit."""
+    """An unsigned DISPLAY integer outside any table: digits moved to it leave every byte a digit. BLANK WHEN ZERO
+    leaves spaces for a zero, so such an item is not one."""
     if item.category != "NUMERIC" or item.usage != "DISPLAY" or item.signed or item.scale or item.children:
+        return False
+    if item.blank_when_zero:
         return False
     while item is not None:
         if item.occurs > 1:

@@ -25,6 +25,8 @@ _LVALUE = (
 _GROUP = r"\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,80}\)){0,80}\)){0,120}\)"
 _FIELD_OR_INDEX = r"(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"]*|\[[^\]\n]{0,80}\])"
 _CALL_TARGET = (
+    # the lookahead changes no match: it makes `=`, not `(`, the literal the line gate derives
+    r"(?=[^=\n]{0,300}=)"
     r"\**(?:["
     + ID_START
     + r"]["

@@ -255,6 +255,8 @@ _FIELD_OR_INDEX = r"(?:\.(?:" + _NAME + r"|[0-9]{1,3})|\[[^\]\n]{0,80}\])"
 _TARGET = r"\**" + _NAME + _FIELD_OR_INDEX + r"*"
 _GROUP = r"\((?:[^()\n]|\([^()\n]{0,80}\)){0,120}\)"
 _CALL_TARGET = (
+    # the lookahead changes no match: it makes `=`, not `(`, the literal the line gate derives
+    r"(?=[^=\n]{0,300}=)"
     r"\**(?:"
     + _NAME
     + _FIELD_OR_INDEX

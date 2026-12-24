@@ -179,6 +179,7 @@ class Gen:
     def __init__(self, prog: Program, structured: bool = False):
         self.comments: Any = None  # #10815: comments.SourceComments of the main program (None: none carried)
         self.write_only_pointers: set[str] = set()  # program.write_only_pointers
+        self.link_reads_only: Callable[[str], bool] | None = None  # #10822: link_readonly.reader (a CICS program)
         self.entry_address_pointers: set[str] = set()  # program.entry_address_pointers (#11509)
         self.overlaid_pointers: set[str] = set()  # program.overlaid_pointers (#4771)
         self.pointer_views: set[str] = set()  # program.pointer_views (#4771)

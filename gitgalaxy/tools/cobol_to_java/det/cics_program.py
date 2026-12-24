@@ -3,8 +3,10 @@ registry calls `dispatch`. The translator's shared helpers come from det/cics_co
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING, Any
 
+from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     CicsError,
     _arg,
@@ -26,6 +28,43 @@ class ProgramControlCommands:
 
         def __getattr__(self, name: str) -> Any:
             """The members `Cics` defines, for the type checker."""
+
+    def _callee_only_reads(self, opts: dict) -> bool:
+        """#10822: the LINK's program name is certain (a literal, or a VALUE item nothing can change) and
+        `link_readonly` proves that program leaves its COMMAREA as it was."""
+        g = self.g
+        if getattr(g, "link_reads_only", None) is None:
+            return False
+        name = _literal(opts.get("PROGRAM"))
+        if not name:
+            name = self._value_name(opts.get("PROGRAM"))
+            if not name:
+                return False
+            operand = _arg(opts["PROGRAM"])
+            item = g.resolve(self.ref(operand))
+            if item.children or item.redefines or not g.never_written(item) or self._named_beyond_reading(item):
+                return False
+        return g.link_reads_only(name)
+
+    def _named_beyond_reading(self, item: Any) -> bool:
+        """Whether a statement other than a MOVE from it, a test, a DISPLAY or an EXEC (whose options never_written
+        judges) names the item or a group holding it: an UNSTRING INTO list, an INSPECT, a REDEFINES view's writer."""
+        names = set()
+        a = item
+        while a is not None:
+            names.add(a.name.upper())
+            a = a.parent
+        g = self.g
+        if any(r.redefines and r.redefines.upper() in names for root in g.p.records for r in root.walk()):
+            return True
+        for p in g.p.proc.paragraphs:
+            for s in S.walk(p.body):
+                words = re.findall(r"[A-Z0-9_-]+", s.text.upper())
+                if not names & set(words) or s.kind in ("IF", "EVALUATE", "DISPLAY", "EXEC"):
+                    continue
+                if not (s.kind == "MOVE" and words[1:2] and words[1] in names and names.isdisjoint(words[2:])):
+                    return True
+        return False
 
     def dispatch_program(self, words: list[str], verb: str, key: str, opts: dict, ind: str) -> list[str] | None:  # noqa: ARG002
         """The program control commands, or None for a command of another family."""
@@ -55,7 +94,11 @@ class ProgramControlCommands:
                     if "no generated DTO" not in str(e):
                         raise
                     cls = None
-                f = self.into_field(_arg(opts["COMMAREA"]))  # #10822: the linked program may write it
+                # #10822: the linked program may write it, unless its source proves it only reads its COMMAREA
+                if self._callee_only_reads(opts):
+                    f = self.read_field(_arg(opts["COMMAREA"]))
+                else:
+                    f = self.into_field(_arg(opts["COMMAREA"]))
                 length = (
                     self.int_(_arg(opts["LENGTH"])) if opts.get("LENGTH") else str(self.size(_arg(opts["COMMAREA"])))
                 )

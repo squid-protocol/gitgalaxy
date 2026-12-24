@@ -401,6 +401,9 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 `java_cleanup.py prove` checks a cleaned port against the contract: a public entry point the cleaned service no longer
 declares fails the run, and quirks compared by another case are named.
 
-Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
-programs of one source file.
+- **One contract per program** (schema 15): a source that holds several programs (nested or batch-compiled) gets a
+  contract for each service translated from it, named by `program`, with only that program's effects, files, CALL
+  candidates and curated quirks. A sibling that no program CALLs has no service and so no contract.
+
+Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts.
 - The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

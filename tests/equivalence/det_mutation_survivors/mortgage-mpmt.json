@@ -189,40 +189,13 @@
    "reason": "Initial storage image declaration at line 73: variation in initial buffer byte contents is unexercised by current test input scenarios."
   },
   {
-   "id": "6566aa7cee",
-   "op": "ROR",
-   "line": 81,
-   "before": "if (d == null) {",
-   "after": "if (d != null) {",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 81."
-  },
-  {
-   "id": "bb2296ee02",
-   "op": "NEG",
-   "line": 81,
-   "before": "if (d == null) {",
-   "after": "if (!(d == null)) {",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 81."
-  },
-  {
    "id": "726a5fdd26",
    "op": "DEL",
    "line": 82,
    "before": "return;",
    "after": "/* return; */",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 82."
-  },
-  {
-   "id": "7ca2130224",
-   "op": "CON",
-   "line": 84,
-   "before": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 3, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 84."
+   "reason": "#11664: the via:dto calls run this DTO-to-record path, but none shows a change to the early return for a null DTO."
   },
   {
    "id": "97f555fadf",
@@ -231,25 +204,7 @@
    "before": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false), CS);",
    "after": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 12, 2, true, false), CS);",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 84."
-  },
-  {
-   "id": "9959a55d52",
-   "op": "CON",
-   "line": 84,
-   "before": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 1, 11, 2, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 84."
-  },
-  {
-   "id": "c348a79748",
-   "op": "DEL",
-   "line": 84,
-   "before": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false), CS);",
-   "after": "/* Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false), CS); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 84."
+   "reason": "#11664: the via:dto calls run this DTO-to-record path, but none shows a change to the PrincipleData mapping."
   },
   {
    "id": "d09dd086ef",
@@ -258,124 +213,7 @@
    "before": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false), CS);",
    "after": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base - 0, 11, 2, true, false), CS);",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 84."
-  },
-  {
-   "id": "f2d07f148b",
-   "op": "ROR",
-   "line": 84,
-   "before": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataPrincipleData() != null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 84."
-  },
-  {
-   "id": "0685504f34",
-   "op": "CON",
-   "line": 85,
-   "before": "Cobol.move(d.getEpspdataNumberOfYears() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfYears().toString()), Field.binary(s, base + 8, 4, 0, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataNumberOfYears() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfYears().toString()), Field.binary(s, base + 9, 4, 0, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 85."
-  },
-  {
-   "id": "08e581b968",
-   "op": "CON",
-   "line": 85,
-   "before": "Cobol.move(d.getEpspdataNumberOfYears() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfYears().toString()), Field.binary(s, base + 8, 4, 0, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataNumberOfYears() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfYears().toString()), Field.binary(s, base + 8, 5, 0, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 85."
-  },
-  {
-   "id": "59862b46c1",
-   "op": "ROR",
-   "line": 85,
-   "before": "Cobol.move(d.getEpspdataNumberOfYears() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfYears().toString()), Field.binary(s, base + 8, 4, 0, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataNumberOfYears() != null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfYears().toString()), Field.binary(s, base + 8, 4, 0, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 85."
-  },
-  {
-   "id": "8e3c317c27",
-   "op": "AOR",
-   "line": 85,
-   "before": "Cobol.move(d.getEpspdataNumberOfYears() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfYears().toString()), Field.binary(s, base + 8, 4, 0, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataNumberOfYears() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfYears().toString()), Field.binary(s, base - 8, 4, 0, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 85."
-  },
-  {
-   "id": "aed364db96",
-   "op": "CON",
-   "line": 85,
-   "before": "Cobol.move(d.getEpspdataNumberOfYears() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfYears().toString()), Field.binary(s, base + 8, 4, 0, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataNumberOfYears() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfYears().toString()), Field.binary(s, base + 8, 4, 1, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 85."
-  },
-  {
-   "id": "ee00c008fa",
-   "op": "DEL",
-   "line": 85,
-   "before": "Cobol.move(d.getEpspdataNumberOfYears() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfYears().toString()), Field.binary(s, base + 8, 4, 0, true, false), CS);",
-   "after": "/* Cobol.move(d.getEpspdataNumberOfYears() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfYears().toString()), Field.binary(s, base + 8, 4, 0, true, false), CS); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 85."
-  },
-  {
-   "id": "1c4aefeabb",
-   "op": "DEL",
-   "line": 86,
-   "before": "Cobol.move(d.getEpspdataNumberOfMonths() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfMonths().toString()), Field.binary(s, base + 10, 4, 0, true, false), CS);",
-   "after": "/* Cobol.move(d.getEpspdataNumberOfMonths() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfMonths().toString()), Field.binary(s, base + 10, 4, 0, true, false), CS); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 86."
-  },
-  {
-   "id": "3c8c869a1e",
-   "op": "CON",
-   "line": 86,
-   "before": "Cobol.move(d.getEpspdataNumberOfMonths() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfMonths().toString()), Field.binary(s, base + 10, 4, 0, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataNumberOfMonths() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfMonths().toString()), Field.binary(s, base + 10, 5, 0, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 86."
-  },
-  {
-   "id": "4d30932c57",
-   "op": "ROR",
-   "line": 86,
-   "before": "Cobol.move(d.getEpspdataNumberOfMonths() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfMonths().toString()), Field.binary(s, base + 10, 4, 0, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataNumberOfMonths() != null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfMonths().toString()), Field.binary(s, base + 10, 4, 0, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 86."
-  },
-  {
-   "id": "50fab561f3",
-   "op": "AOR",
-   "line": 86,
-   "before": "Cobol.move(d.getEpspdataNumberOfMonths() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfMonths().toString()), Field.binary(s, base + 10, 4, 0, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataNumberOfMonths() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfMonths().toString()), Field.binary(s, base - 10, 4, 0, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 86."
-  },
-  {
-   "id": "514f1ee6f1",
-   "op": "CON",
-   "line": 86,
-   "before": "Cobol.move(d.getEpspdataNumberOfMonths() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfMonths().toString()), Field.binary(s, base + 10, 4, 0, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataNumberOfMonths() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfMonths().toString()), Field.binary(s, base + 11, 4, 0, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 86."
-  },
-  {
-   "id": "9d56c8c10c",
-   "op": "CON",
-   "line": 86,
-   "before": "Cobol.move(d.getEpspdataNumberOfMonths() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfMonths().toString()), Field.binary(s, base + 10, 4, 0, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataNumberOfMonths() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataNumberOfMonths().toString()), Field.binary(s, base + 10, 4, 1, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 86."
+   "reason": "#11664: the via:dto calls run this DTO-to-record path, but none shows a change to the PrincipleData mapping."
   },
   {
    "id": "36738a4af6",
@@ -384,79 +222,7 @@
    "before": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 5, 3, true, false), CS);",
    "after": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 6, 3, true, false), CS);",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 87."
-  },
-  {
-   "id": "6e851bad27",
-   "op": "DEL",
-   "line": 87,
-   "before": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 5, 3, true, false), CS);",
-   "after": "/* Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 5, 3, true, false), CS); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 87."
-  },
-  {
-   "id": "81b5514bb0",
-   "op": "CON",
-   "line": 87,
-   "before": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 5, 3, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 13, 5, 3, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 87."
-  },
-  {
-   "id": "8c7efa15af",
-   "op": "AOR",
-   "line": 87,
-   "before": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 5, 3, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base - 12, 5, 3, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 87."
-  },
-  {
-   "id": "ba8d3ff8e1",
-   "op": "CON",
-   "line": 87,
-   "before": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 5, 3, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 5, 4, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 87."
-  },
-  {
-   "id": "f84ef5a830",
-   "op": "ROR",
-   "line": 87,
-   "before": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 5, 3, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataQuotedInterestRate() != null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 5, 3, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 87."
-  },
-  {
-   "id": "0ce61af789",
-   "op": "CON",
-   "line": 88,
-   "before": "Cobol.move(d.getEpspdataYearMonthInd() == null ? \"\" : d.getEpspdataYearMonthInd(), Field.alphanumeric(s, base + 16, 1, false), CS);",
-   "after": "Cobol.move(d.getEpspdataYearMonthInd() == null ? \"\" : d.getEpspdataYearMonthInd(), Field.alphanumeric(s, base + 17, 1, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 88."
-  },
-  {
-   "id": "74aa8c9d23",
-   "op": "ROR",
-   "line": 88,
-   "before": "Cobol.move(d.getEpspdataYearMonthInd() == null ? \"\" : d.getEpspdataYearMonthInd(), Field.alphanumeric(s, base + 16, 1, false), CS);",
-   "after": "Cobol.move(d.getEpspdataYearMonthInd() != null ? \"\" : d.getEpspdataYearMonthInd(), Field.alphanumeric(s, base + 16, 1, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 88."
-  },
-  {
-   "id": "c1beadd013",
-   "op": "AOR",
-   "line": 88,
-   "before": "Cobol.move(d.getEpspdataYearMonthInd() == null ? \"\" : d.getEpspdataYearMonthInd(), Field.alphanumeric(s, base + 16, 1, false), CS);",
-   "after": "Cobol.move(d.getEpspdataYearMonthInd() == null ? \"\" : d.getEpspdataYearMonthInd(), Field.alphanumeric(s, base - 16, 1, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 88."
+   "reason": "#11664: the via:dto calls run this DTO-to-record path, but none shows a change to the QuotedInterestRate mapping."
   },
   {
    "id": "d650a6f9f1",
@@ -465,79 +231,7 @@
    "before": "Cobol.move(d.getEpspdataYearMonthInd() == null ? \"\" : d.getEpspdataYearMonthInd(), Field.alphanumeric(s, base + 16, 1, false), CS);",
    "after": "Cobol.move(d.getEpspdataYearMonthInd() == null ? \"\" : d.getEpspdataYearMonthInd(), Field.alphanumeric(s, base + 16, 2, false), CS);",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 88."
-  },
-  {
-   "id": "273691099b",
-   "op": "ROR",
-   "line": 89,
-   "before": "Cobol.move(d.getEpspdataReturnMonthPayment() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataReturnMonthPayment().toString()), Field.binary(s, base + 17, 9, 2, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataReturnMonthPayment() != null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataReturnMonthPayment().toString()), Field.binary(s, base + 17, 9, 2, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 89."
-  },
-  {
-   "id": "5c39431489",
-   "op": "CON",
-   "line": 89,
-   "before": "Cobol.move(d.getEpspdataReturnMonthPayment() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataReturnMonthPayment().toString()), Field.binary(s, base + 17, 9, 2, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataReturnMonthPayment() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataReturnMonthPayment().toString()), Field.binary(s, base + 17, 10, 2, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 89."
-  },
-  {
-   "id": "5cea2958c6",
-   "op": "CON",
-   "line": 89,
-   "before": "Cobol.move(d.getEpspdataReturnMonthPayment() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataReturnMonthPayment().toString()), Field.binary(s, base + 17, 9, 2, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataReturnMonthPayment() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataReturnMonthPayment().toString()), Field.binary(s, base + 17, 9, 3, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 89."
-  },
-  {
-   "id": "5d8c52b150",
-   "op": "AOR",
-   "line": 89,
-   "before": "Cobol.move(d.getEpspdataReturnMonthPayment() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataReturnMonthPayment().toString()), Field.binary(s, base + 17, 9, 2, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataReturnMonthPayment() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataReturnMonthPayment().toString()), Field.binary(s, base - 17, 9, 2, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 89."
-  },
-  {
-   "id": "7b980d28e0",
-   "op": "DEL",
-   "line": 89,
-   "before": "Cobol.move(d.getEpspdataReturnMonthPayment() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataReturnMonthPayment().toString()), Field.binary(s, base + 17, 9, 2, true, false), CS);",
-   "after": "/* Cobol.move(d.getEpspdataReturnMonthPayment() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataReturnMonthPayment().toString()), Field.binary(s, base + 17, 9, 2, true, false), CS); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 89."
-  },
-  {
-   "id": "a926242a18",
-   "op": "CON",
-   "line": 89,
-   "before": "Cobol.move(d.getEpspdataReturnMonthPayment() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataReturnMonthPayment().toString()), Field.binary(s, base + 17, 9, 2, true, false), CS);",
-   "after": "Cobol.move(d.getEpspdataReturnMonthPayment() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataReturnMonthPayment().toString()), Field.binary(s, base + 18, 9, 2, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 89."
-  },
-  {
-   "id": "831b6af1a1",
-   "op": "CON",
-   "line": 90,
-   "before": "Cobol.move(d.getEpspdataReturnError() == null ? \"\" : d.getEpspdataReturnError(), Field.alphanumeric(s, base + 21, 80, false), CS);",
-   "after": "Cobol.move(d.getEpspdataReturnError() == null ? \"\" : d.getEpspdataReturnError(), Field.alphanumeric(s, base + 21, 81, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 90."
-  },
-  {
-   "id": "97998da7ea",
-   "op": "AOR",
-   "line": 90,
-   "before": "Cobol.move(d.getEpspdataReturnError() == null ? \"\" : d.getEpspdataReturnError(), Field.alphanumeric(s, base + 21, 80, false), CS);",
-   "after": "Cobol.move(d.getEpspdataReturnError() == null ? \"\" : d.getEpspdataReturnError(), Field.alphanumeric(s, base - 21, 80, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 90."
+   "reason": "#11664: the via:dto calls run this DTO-to-record path, but none shows a change to the YearMonthInd mapping."
   },
   {
    "id": "c0823680d3",
@@ -546,16 +240,7 @@
    "before": "Cobol.move(d.getEpspdataReturnError() == null ? \"\" : d.getEpspdataReturnError(), Field.alphanumeric(s, base + 21, 80, false), CS);",
    "after": "Cobol.move(d.getEpspdataReturnError() != null ? \"\" : d.getEpspdataReturnError(), Field.alphanumeric(s, base + 21, 80, false), CS);",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 90."
-  },
-  {
-   "id": "f7626e0eb4",
-   "op": "CON",
-   "line": 90,
-   "before": "Cobol.move(d.getEpspdataReturnError() == null ? \"\" : d.getEpspdataReturnError(), Field.alphanumeric(s, base + 21, 80, false), CS);",
-   "after": "Cobol.move(d.getEpspdataReturnError() == null ? \"\" : d.getEpspdataReturnError(), Field.alphanumeric(s, base + 22, 80, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 90."
+   "reason": "#11664: the via:dto calls run this DTO-to-record path, but none shows a change to the ReturnError mapping."
   },
   {
    "id": "5c07f68480",
@@ -564,16 +249,7 @@
    "before": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS));",
    "after": "/* d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS)); */",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 94."
-  },
-  {
-   "id": "7429c43c1b",
-   "op": "CON",
-   "line": 94,
-   "before": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS));",
-   "after": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 3, true, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 94."
+   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the PrincipleData mapping."
   },
   {
    "id": "cdf33d0702",
@@ -582,7 +258,7 @@
    "before": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS));",
    "after": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 12, 2, true, false), CS));",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 94."
+   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the PrincipleData mapping."
   },
   {
    "id": "ee526f4dae",
@@ -591,43 +267,7 @@
    "before": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS));",
    "after": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base - 0, 11, 2, true, false), CS));",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 94."
-  },
-  {
-   "id": "f9236cbf1e",
-   "op": "CON",
-   "line": 94,
-   "before": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS));",
-   "after": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 1, 11, 2, true, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 94."
-  },
-  {
-   "id": "48bbf52939",
-   "op": "CON",
-   "line": 95,
-   "before": "d.setEpspdataNumberOfYears(Cobol.num(Field.binary(s, base + 8, 4, 0, true, false), CS).intValue());",
-   "after": "d.setEpspdataNumberOfYears(Cobol.num(Field.binary(s, base + 8, 4, 1, true, false), CS).intValue());",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 95."
-  },
-  {
-   "id": "6afb85bc1a",
-   "op": "CON",
-   "line": 95,
-   "before": "d.setEpspdataNumberOfYears(Cobol.num(Field.binary(s, base + 8, 4, 0, true, false), CS).intValue());",
-   "after": "d.setEpspdataNumberOfYears(Cobol.num(Field.binary(s, base + 9, 4, 0, true, false), CS).intValue());",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 95."
-  },
-  {
-   "id": "d27ac777d8",
-   "op": "CON",
-   "line": 95,
-   "before": "d.setEpspdataNumberOfYears(Cobol.num(Field.binary(s, base + 8, 4, 0, true, false), CS).intValue());",
-   "after": "d.setEpspdataNumberOfYears(Cobol.num(Field.binary(s, base + 8, 5, 0, true, false), CS).intValue());",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 95."
+   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the PrincipleData mapping."
   },
   {
    "id": "ea0bb32f2b",
@@ -636,7 +276,7 @@
    "before": "d.setEpspdataNumberOfYears(Cobol.num(Field.binary(s, base + 8, 4, 0, true, false), CS).intValue());",
    "after": "/* d.setEpspdataNumberOfYears(Cobol.num(Field.binary(s, base + 8, 4, 0, true, false), CS).intValue()); */",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 95."
+   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the NumberOfYears mapping."
   },
   {
    "id": "24a36bf650",
@@ -645,34 +285,7 @@
    "before": "d.setEpspdataNumberOfMonths(Cobol.num(Field.binary(s, base + 10, 4, 0, true, false), CS).intValue());",
    "after": "/* d.setEpspdataNumberOfMonths(Cobol.num(Field.binary(s, base + 10, 4, 0, true, false), CS).intValue()); */",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 96."
-  },
-  {
-   "id": "31a6a99c6f",
-   "op": "CON",
-   "line": 96,
-   "before": "d.setEpspdataNumberOfMonths(Cobol.num(Field.binary(s, base + 10, 4, 0, true, false), CS).intValue());",
-   "after": "d.setEpspdataNumberOfMonths(Cobol.num(Field.binary(s, base + 10, 5, 0, true, false), CS).intValue());",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 96."
-  },
-  {
-   "id": "3f011ad1b0",
-   "op": "CON",
-   "line": 96,
-   "before": "d.setEpspdataNumberOfMonths(Cobol.num(Field.binary(s, base + 10, 4, 0, true, false), CS).intValue());",
-   "after": "d.setEpspdataNumberOfMonths(Cobol.num(Field.binary(s, base + 10, 4, 1, true, false), CS).intValue());",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 96."
-  },
-  {
-   "id": "d9a5f5096f",
-   "op": "CON",
-   "line": 96,
-   "before": "d.setEpspdataNumberOfMonths(Cobol.num(Field.binary(s, base + 10, 4, 0, true, false), CS).intValue());",
-   "after": "d.setEpspdataNumberOfMonths(Cobol.num(Field.binary(s, base + 11, 4, 0, true, false), CS).intValue());",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 96."
+   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the NumberOfMonths mapping."
   },
   {
    "id": "019549efc9",
@@ -681,25 +294,7 @@
    "before": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 3, true, false), CS));",
    "after": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 6, 3, true, false), CS));",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 97."
-  },
-  {
-   "id": "07e0912a5f",
-   "op": "CON",
-   "line": 97,
-   "before": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 3, true, false), CS));",
-   "after": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 4, true, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 97."
-  },
-  {
-   "id": "795729ec12",
-   "op": "CON",
-   "line": 97,
-   "before": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 3, true, false), CS));",
-   "after": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 13, 5, 3, true, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 97."
+   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the QuotedInterestRate mapping."
   },
   {
    "id": "a2dc22bf90",
@@ -708,7 +303,7 @@
    "before": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 3, true, false), CS));",
    "after": "/* d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 3, true, false), CS)); */",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 97."
+   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the QuotedInterestRate mapping."
   },
   {
    "id": "138d2a6d30",
@@ -717,16 +312,7 @@
    "before": "d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 16, 1, false), CS));",
    "after": "/* d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 16, 1, false), CS)); */",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 98."
-  },
-  {
-   "id": "18e61b505e",
-   "op": "CON",
-   "line": 98,
-   "before": "d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 16, 1, false), CS));",
-   "after": "d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 17, 1, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 98."
+   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the YearMonthInd mapping."
   },
   {
    "id": "99dec520a9",
@@ -735,52 +321,7 @@
    "before": "d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 16, 1, false), CS));",
    "after": "d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 16, 2, false), CS));",
    "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 98."
-  },
-  {
-   "id": "157ab8501a",
-   "op": "DEL",
-   "line": 99,
-   "before": "d.setEpspdataReturnMonthPayment(Cobol.num(Field.binary(s, base + 17, 9, 2, true, false), CS));",
-   "after": "/* d.setEpspdataReturnMonthPayment(Cobol.num(Field.binary(s, base + 17, 9, 2, true, false), CS)); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 99."
-  },
-  {
-   "id": "1d5d22008b",
-   "op": "CON",
-   "line": 99,
-   "before": "d.setEpspdataReturnMonthPayment(Cobol.num(Field.binary(s, base + 17, 9, 2, true, false), CS));",
-   "after": "d.setEpspdataReturnMonthPayment(Cobol.num(Field.binary(s, base + 17, 10, 2, true, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 99."
-  },
-  {
-   "id": "20dc7560f8",
-   "op": "CON",
-   "line": 99,
-   "before": "d.setEpspdataReturnMonthPayment(Cobol.num(Field.binary(s, base + 17, 9, 2, true, false), CS));",
-   "after": "d.setEpspdataReturnMonthPayment(Cobol.num(Field.binary(s, base + 17, 9, 3, true, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 99."
-  },
-  {
-   "id": "5fc0a17f0e",
-   "op": "CON",
-   "line": 99,
-   "before": "d.setEpspdataReturnMonthPayment(Cobol.num(Field.binary(s, base + 17, 9, 2, true, false), CS));",
-   "after": "d.setEpspdataReturnMonthPayment(Cobol.num(Field.binary(s, base + 18, 9, 2, true, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 99."
-  },
-  {
-   "id": "6d469c4702",
-   "op": "DEL",
-   "line": 100,
-   "before": "d.setEpspdataReturnError(Cobol.text(Field.alphanumeric(s, base + 21, 80, false), CS));",
-   "after": "/* d.setEpspdataReturnError(Cobol.text(Field.alphanumeric(s, base + 21, 80, false), CS)); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness does not assert or compare typed DTO mapping results in method fill_Epspdata() at line 100."
+   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the YearMonthInd mapping."
   },
   {
    "id": "3f9555047e",
@@ -885,42 +426,6 @@
    "reason": "Test harness entry point dispatch in runProgram() at line 138: auxiliary return value or error framing is not asserted by the harness."
   },
   {
-   "id": "458a7ce1c6",
-   "op": "DEL",
-   "line": 159,
-   "before": "callAreas = null;",
-   "after": "/* callAreas = null; */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in handleCall() at line 159: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
-   "id": "31f149e088",
-   "op": "ROR",
-   "line": 160,
-   "before": "if (areas != null) {",
-   "after": "if (areas == null) {",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in handleCall() at line 160: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
-   "id": "551d5a4155",
-   "op": "NEG",
-   "line": 160,
-   "before": "if (areas != null) {",
-   "after": "if (!(areas != null)) {",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in handleCall() at line 160: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
-   "id": "2254f50059",
-   "op": "DEL",
-   "line": 163,
-   "before": "in_Epspdata(arg1, f37_EPSPDATA.storage(), f37_EPSPDATA.offset());",
-   "after": "/* in_Epspdata(arg1, f37_EPSPDATA.storage(), f37_EPSPDATA.offset()); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in handleCall() at line 163: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
    "id": "1f5a2fdc20",
    "op": "CON",
    "line": 166,
@@ -928,33 +433,6 @@
    "after": "perform(0, 5);",
    "verdict": "harness-gap",
    "reason": "Test harness entry point dispatch in handleCall() at line 166: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
-   "id": "36a6667043",
-   "op": "DEL",
-   "line": 173,
-   "before": "fill_Epspdata(arg1, f37_EPSPDATA.storage(), f37_EPSPDATA.offset());",
-   "after": "/* fill_Epspdata(arg1, f37_EPSPDATA.storage(), f37_EPSPDATA.offset()); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in handleCall() at line 173: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
-   "id": "a694c9da90",
-   "op": "DEL",
-   "line": 176,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in handleCall() at line 176: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
-   "id": "51efeaad79",
-   "op": "DEL",
-   "line": 177,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in handleCall() at line 177: auxiliary return value or error framing is not asserted by the harness."
   },
   {
    "id": "0a9fff1b33",

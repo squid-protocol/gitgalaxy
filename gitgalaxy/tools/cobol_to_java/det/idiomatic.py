@@ -16,13 +16,16 @@ Four semantics-preserving passes that make generated Java read and classify like
    unsigned integer number into a byte item; from any DISPLAY number into a group), of equal width or into a
    left-aligned receiver, is ``putRaw`` of the sender's bytes (a shorter sender's space-padded by the ``spacePadded``
    helper the pass adds). A reference modification whose length is only known at run time is cut or padded by that
-   helper as a sender, and by ``putPadded`` as a receiver.
+   helper as a sender, and by ``putPadded`` as a receiver. So is a MOVE between DISPLAY numbers of one shape held in
+   two storages.
 8. ``plain_literal_move`` (#10912, #11689): a MOVE of a printable ASCII literal into an alphanumeric, alphabetic or
    group item is ``putRaw`` of the padded/truncated literal's bytes; of digits or a non-negative number into a DISPLAY
    number, ``putRaw`` of its zero-filled digits with a positive sign (separate or overpunched).
 9. ``plain_figurative_fill`` (#10912, #11689): a MOVE of SPACES, ZEROS, LOW-VALUES or QUOTES into such an item is
    ``putRaw`` of that byte, repeated to its width; HIGH-VALUES too (X'FF') in a program with no PROGRAM COLLATING
-   SEQUENCE. A DISPLAY number takes it too (ZEROS with the positive sign, separate or overpunched).
+   SEQUENCE. A DISPLAY number takes it too (ZEROS with the positive sign, separate or overpunched). A packed or
+   binary item takes a fill as well: ZEROS writes the number zero (all-zero binary; packed digits with the sign
+   nibble, the ``packedZero`` helper), another figurative fills its bytes.
 10. ``plain_text_move`` (#10912, #11689): a MOVE of a Java ``String`` into an alphanumeric, alphabetic or group item or
     inline view is ``putRaw`` of ``Cobol.fixedBytes`` (the text encoded, cut and space-padded to the item's width); into
     a runtime-length reference modification, ``putPadded`` of its bytes.
@@ -956,9 +959,9 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
         nonlocal padded, put_padded
         sender, receiver = args[0], args[1]
         s_base, r_base = _OPERAND_BASE.match(sender), _OPERAND_BASE.match(receiver)
-        if s_base and r_base and (s_base[0], r_base[0]) in zoned_copies:
-            if _zoned_receiver(sender, zoned) and _zoned_receiver(receiver, zoned):  # nothing but ``.at(...)`` after
-                return f"{receiver}.putRaw({sender}.raw())"
+        own_copy = s_base and r_base and (s_base[0], r_base[0]) in zoned_copies
+        if own_copy and _zoned_receiver(sender, zoned) and _zoned_receiver(receiver, zoned):  # only ``.at(...)`` after
+            return f"{receiver}.putRaw({sender}.raw())"
         r_spec = _receiver_byte(receiver, sender, info)
         s_spec = _byte_operand(sender, info, runtime=True)
         if r_spec is None:
@@ -1180,10 +1183,8 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
                 return f'{args[1]}.putRaw("{zeros}".getBytes(CS))'
         elif stored := _packed_binary_receiver(args[1], converted):
             kind, digits, signed = stored
-            if kind == "packed":
-                width = digits // 2 + 1
-            else:
-                width = 2 if digits <= 4 else 4 if digits <= 9 else 8
+            binary = 2 if digits <= 4 else 4 if digits <= 9 else 8
+            width = digits // 2 + 1 if kind == "packed" else binary
             if name == "ZEROS":
                 if kind == "binary":
                     return f"{args[1]}.putRaw(new byte[{width}])"

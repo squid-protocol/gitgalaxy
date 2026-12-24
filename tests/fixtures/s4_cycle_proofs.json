@@ -1,6 +1,6 @@
 {
   "format": "s4-cycle-proofs/1",
-  "commit": "91d608879",
+  "commit": "b0fd76514",
   "cycles": [
     {
       "case": "carddemo-job-s4-authorizations",
@@ -42,7 +42,7 @@
     {
       "case": "carddemo-job-s4-first-day",
       "corpus": "aws-mainframe-modernization-carddemo",
-      "steps": 24,
+      "steps": 25,
       "tasks": [
         "carddemo-userupd",
         "carddemo-acctupdate",
@@ -62,6 +62,7 @@
         "READCARD",
         "READCUST",
         "REPRTEST",
+        "SORTTEST",
         "TCATBALF",
         "TRANREPT",
         "XREFFILE"
@@ -200,6 +201,7 @@
         "READCARD",
         "READCUST",
         "REPRTEST",
+        "SORTTEST",
         "TCATBALF",
         "TRANBKP",
         "TRANREPT",
@@ -214,7 +216,6 @@
         "INTRDRJ1": "in no cycle case",
         "INTRDRJ2": "in no cycle case",
         "READXREF": "in no cycle case",
-        "SORTTEST": "in no cycle case",
         "TRANCATG": "in no cycle case",
         "TRANFILE": "in no cycle case"
       },
@@ -247,6 +248,7 @@
           "READCARD",
           "READCUST",
           "REPRTEST",
+          "SORTTEST",
           "TCATBALF",
           "TRANBKP",
           "TRANREPT",

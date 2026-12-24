@@ -237,6 +237,23 @@ COTRTUPC's Java left makes TRANEXTR's unloaded file differ. A queue is never han
 record holds both rungs (`tests/fixtures/s4_cycle_proofs.json`, `s5` per estate). It says that each step's Java works on what
 the Java before it wrote. It does not say that one deployed Java system ran by itself: the harness still runs the steps one by one.
 
+## SORTTEST joins the first-day cycle (2026-12-24)
+
+SORTTEST (`samples/jcl`) keeps, from the newest TRANSACT backup, what was processed on the date in its own control card,
+2022-06-02. COTRN02C's transaction is now given that date, still inside TRANREPT's window, and REPRTEST's backup carries it: the
+job writes that one record of 316, on both sides. The cycle is 25 steps and 32 hand-overs, all equal, and SORTTEST is at S5.
+
+## Operating jobs of CardDemo that are in no cycle
+
+| Job | Why |
+|---|---|
+| CREASTMT | IBM ends it (ICE043A); where a cycle goes on from there is not settled |
+| TXT2PDF1 | prints CREASTMT's statement file, so it waits for it; S3 (assumed) |
+| READXREF, TRANCATG, DEFGDGD, ESDSRRDS | no online task writes what they read or reads what they write |
+| TRANFILE | its one record is binary zeros: a task would compute on invalid digits |
+| INTRDRJ1, INTRDRJ2, FTPJCLS | they move a test file CardDemo does not ship; no task touches it |
+| CBEXPORT, CBIMPORT, DBPAUTP0, PRTCATBL | not at S3: IBM's compiler rejects the source of the first two, IBM publishes no layout for the third's output, and the fourth has no generated run |
+
 ## Next slices
 
 - Take a typed field from an earlier step's records instead of a written id.

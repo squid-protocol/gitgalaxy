@@ -26,7 +26,7 @@ its job behind IDCAMS steps only (#11322, CBSA BANKDATA), which touch no table; 
 A CICS step (#11324 S4) is one task of an online case:
 `cics` names the scenario and states each file it hands in or out; `feeds` / `inputs` fill its datasets and a `compare`
 file is its output, as the COBOL task left it (`_cics_step`). Refused by name: a CICS case without `cics`, a `kind: call`
-step, an IMS or Db2 step in a chain, a feed between an indexed and a sequential dataset, indexed feeds whose keys or record lengths differ, a feed from a step that is not earlier or a dataset that
+step, a Db2 step in a chain, an IMS step in one that does not name its job (`equivalence_job_ims.py` hands its database on), a feed between an indexed and a sequential dataset, indexed feeds whose keys or record lengths differ, a feed from a step that is not earlier or a dataset that
 step does not compare, record lengths that differ across a feed, a fault run on a step (a fault plan names one step's
 datasets; not modelled in the job). A step that abended feeds nothing (the job stops). An `inputs` value beginning
 `@corpus/` names a file in the step's corpus (CardDemo's shipped data) instead of one beside the job case.

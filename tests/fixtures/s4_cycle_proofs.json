@@ -1,7 +1,24 @@
 {
   "format": "s4-cycle-proofs/1",
-  "commit": "d15f22152",
+  "commit": "9d6d0ca54",
   "cycles": [
+    {
+      "case": "carddemo-job-s4-authorizations",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "steps": 7,
+      "tasks": [
+        "carddemo-copaua0c",
+        "carddemo-copaus0c",
+        "carddemo-copaus1c"
+      ],
+      "proven_jobs": [
+        "CBPAUP0J",
+        "LOADPADB",
+        "UNLDGSAM",
+        "UNLDPADB"
+      ],
+      "not_proven": {}
+    },
     {
       "case": "carddemo-job-s4-billpay",
       "corpus": "aws-mainframe-modernization-carddemo",
@@ -23,7 +40,7 @@
     {
       "case": "carddemo-job-s4-first-day",
       "corpus": "aws-mainframe-modernization-carddemo",
-      "steps": 23,
+      "steps": 24,
       "tasks": [
         "carddemo-userupd",
         "carddemo-acctupdate",
@@ -42,6 +59,7 @@
         "READACCT",
         "READCARD",
         "READCUST",
+        "REPRTEST",
         "TCATBALF",
         "TRANREPT",
         "XREFFILE"
@@ -57,37 +75,37 @@
       "proven_jobs": [
         "ACCTFILE",
         "CARDFILE",
+        "CBPAUP0J",
         "COMBTRAN",
         "CUSTFILE",
         "DISCGRP",
         "DUSRSECJ",
         "INTCALC",
+        "LOADPADB",
         "POSTTRAN",
         "READACCT",
         "READCARD",
         "READCUST",
+        "REPRTEST",
         "TCATBALF",
         "TRANBKP",
         "TRANREPT",
+        "UNLDGSAM",
+        "UNLDPADB",
         "XREFFILE"
       ],
       "not_proven": {
-        "CBPAUP0J": "in no cycle case",
         "CREASTMT": "in no cycle case",
         "DEFGDGD": "in no cycle case",
         "ESDSRRDS": "in no cycle case",
         "INTRDRJ1": "in no cycle case",
         "INTRDRJ2": "in no cycle case",
-        "LOADPADB": "in no cycle case",
         "MNTTRDB2": "in no cycle case",
         "READXREF": "in no cycle case",
-        "REPRTEST": "in no cycle case",
         "SORTTEST": "in no cycle case",
         "TRANCATG": "in no cycle case",
         "TRANFILE": "in no cycle case",
-        "TRANTYPE": "in no cycle case",
-        "UNLDGSAM": "in no cycle case",
-        "UNLDPADB": "in no cycle case"
+        "TRANTYPE": "in no cycle case"
       }
     },
     "cics-banking-sample-application-cbsa": {
@@ -100,6 +118,12 @@
       "proven_jobs": [],
       "not_proven": {
         "GENAVSAM": "in no cycle case"
+      }
+    },
+    "estate-crucible": {
+      "proven_jobs": [],
+      "not_proven": {
+        "BDLDSET": "in no cycle case"
       }
     },
     "example-health-apis": {

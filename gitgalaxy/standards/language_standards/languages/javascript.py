@@ -441,7 +441,8 @@ DEFINITION: dict[str, Any] = {
             # #11125: statement starts also cover `else x =`, `case A: x =`, `for (i =`, `!(x =` and the
             # comma after `i++,`. The lvalue may be headed by a cast or a call: `(x as T).y =`, `get(k).y =`.
             r"(?:(?:^|[;})]|(?<![=,(])(?<![=,(][ \t])(?<!\bconst)(?<!\bconst[ \t])(?<!\blet)(?<!\blet[ \t])(?<!\bvar)(?<!\bvar[ \t])\{)|\belse(?=[ \t])|\bdefault:|\bcase[ \t][^\n:?]{1,80}:|\bfor[ \t]?\(|!\("
-            r"|(?<=\+\+,)|(?<=--,))[ \t]*" + _LVALUE
+            r"|(?<=\+\+,)|(?<=--,))[ \t]*"
+            + _LVALUE
             + r"[ \t]*(?:[-+*/%&|^]|\*\*|<<|>>>?|&&|\|\||\?\?)?=(?![=>{\"'`])(?![^\n(]{0,300},[ \t]*$)"
             r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_$(]"
             # #11125: writes in expression position. A spaced compound assignment is never a declaration

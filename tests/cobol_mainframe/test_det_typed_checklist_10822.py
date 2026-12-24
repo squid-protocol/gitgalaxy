@@ -15,9 +15,18 @@ STUB = "public class T { void f() { runTask(CicsTask t); } }"
 
 
 def _translate(tmp_path: Path, ws: list[str], proc: list[str], linkage: list[str] | None = None) -> Any:
-    lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. TYPED.", "DATA DIVISION.", "WORKING-STORAGE SECTION.", *ws,
-             *(["LINKAGE SECTION.", *linkage] if linkage else []), "PROCEDURE DIVISION.", "MAIN-PARA.", *proc,
-             "    GOBACK."]  # fmt: skip
+    lines = [
+        "IDENTIFICATION DIVISION.",
+        "PROGRAM-ID. TYPED.",
+        "DATA DIVISION.",
+        "WORKING-STORAGE SECTION.",
+        *ws,
+        *(["LINKAGE SECTION.", *linkage] if linkage else []),
+        "PROCEDURE DIVISION.",
+        "MAIN-PARA.",
+        *proc,
+        "    GOBACK.",
+    ]
     f = tmp_path / "TYPED.cbl"
     f.write_text("\n".join(" " * 7 + ln for ln in lines) + "\n", encoding="utf-8")
     return P.translate(f, [], STUB, "com.example", project=tmp_path, typed=True, groups=True, style="structured")
@@ -26,11 +35,20 @@ def _translate(tmp_path: Path, ws: list[str], proc: list[str], linkage: list[str
 def test_operands_an_exec_dli_command_only_reads_stay_typed(tmp_path: Path) -> None:
     res = _translate(
         tmp_path,
-        ["01  PSB-NAME PIC X(8) VALUE 'PSBX'.", "01  SEG-KEY PIC X(8).", "01  SEG-NUM PIC S9(9) COMP.",
-         "01  IOA PIC X(20)."],  # fmt: skip
-        ["    MOVE 'PSBY' TO PSB-NAME.", "    EXEC DLI SCHD PSB((PSB-NAME)) END-EXEC.",
-         "    EXEC DLI GU USING PCB(1) SEGMENT(ROOT) INTO(IOA)", "         WHERE(KEYF = SEG-KEY) END-EXEC.",
-         "    EXEC DLI GN USING PCB(1) SEGMENT(ROOT) INTO(IOA)", "         WHERE(NUMF = SEG-NUM) END-EXEC."],  # fmt: skip
+        [
+            "01  PSB-NAME PIC X(8) VALUE 'PSBX'.",
+            "01  SEG-KEY PIC X(8).",
+            "01  SEG-NUM PIC S9(9) COMP.",
+            "01  IOA PIC X(20).",
+        ],
+        [
+            "    MOVE 'PSBY' TO PSB-NAME.",
+            "    EXEC DLI SCHD PSB((PSB-NAME)) END-EXEC.",
+            "    EXEC DLI GU USING PCB(1) SEGMENT(ROOT) INTO(IOA)",
+            "         WHERE(KEYF = SEG-KEY) END-EXEC.",
+            "    EXEC DLI GN USING PCB(1) SEGMENT(ROOT) INTO(IOA)",
+            "         WHERE(NUMF = SEG-NUM) END-EXEC.",
+        ],
     )
     assert not res.stats["holes"]
     assert {"PSB-NAME", "SEG-KEY", "SEG-NUM"} <= set(res.stats["lift_reasons"])
@@ -45,8 +63,10 @@ def _repository(tmp_path: Path, statement: str, hosts: list[str]) -> None:
         # _translate's lines: four of header, SQLCA and OUT-NAME, the hosts, two of PROCEDURE DIVISION, then the statements
         line = 4 + 2 + len(hosts) + 2 + i * len(statement.split("\n")) + 1
         params = [f"p{i} = :{host}"] + (["out = :OUT-NAME"] if verb == "SELECT" else [])
-        methods.append(f"/** EXEC SQL {verb} at TYPED.cbl:{line} (TYPED, x)\n * Parameters: {', '.join(params)}.\n */\n"
-                       f"public int m{i}(Map<String, Object> p) {{ return 0; }}")  # fmt: skip
+        methods.append(
+            f"/** EXEC SQL {verb} at TYPED.cbl:{line} (TYPED, x)\n * Parameters: {', '.join(params)}.\n */\n"
+            f"public int m{i}(Map<String, Object> p) {{ return 0; }}"
+        )
     f = tmp_path / "src/main/java/repository/db2/TRepository.java"
     f.parent.mkdir(parents=True)
     f.write_text("class TRepository {\n" + "\n".join(methods) + "\n}\n", encoding="utf-8")
@@ -80,8 +100,11 @@ def test_a_number_a_pointer_redefines_is_a_handle_and_stays_bytes(tmp_path: Path
     res = _translate(
         tmp_path,
         ["01  ADDR-NUM PIC S9(8) BINARY VALUE ZERO.", *pointer],
-        ["    COMPUTE ADDR-NUM = ADDR-NUM + LENGTH OF BLOCK-A.", "    SET ADDRESS OF BLOCK-A TO ADDR-PTR.",
-         "    DISPLAY BLOCK-A."],  # fmt: skip
+        [
+            "    COMPUTE ADDR-NUM = ADDR-NUM + LENGTH OF BLOCK-A.",
+            "    SET ADDRESS OF BLOCK-A TO ADDR-PTR.",
+            "    DISPLAY BLOCK-A.",
+        ],
         linkage=["01  BLOCK-A PIC X(8)."],
     )
     assert not res.stats["holes"]

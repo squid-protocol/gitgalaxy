@@ -6,22 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 117 | 3,062,729 | supported 68.8%, known gap 0.9%, untested 30.3% |
+| calls | 117 | 3,062,729 | supported 71.1%, untested 28.9% |
 | imports | 19 | 38,979 | supported 96.3%, untested 3.7% |
 
 ![go](go.svg)
 
 ## Next in the priority order
 
-- calls: #10708: CALL-GO-013 (`call:name`) (2.0% of its calls, score 0.030)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-func`, `call:selector+in-defer+in-func`, `call:selector+in-func+multiline` and 2 more) (16.8% of its calls, score 0.015)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-func`, `call:selector+in-defer+in-func`, `call:selector+in-func+multiline` and 2 more) (16.8% of its calls, score 0.001)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:decl+dot+grouped`, `import:decl+blank+grouped`, `import:decl+alias+blank+grouped` and 2 more) (12.3% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:name` | 27,344 | 10 | Known gap | CALL-GO-013 |
 
 ## Most-written untested shapes (most repositories first)
 
@@ -33,7 +26,6 @@
 | `call:selector+in-literal` | 329,616 | 15 | receiver-qualified-call |
 | `call:builtin+in-literal` | 26,444 | 14 | bare-name-call |
 | `call:name+in-func+multiline` | 19,001 | 14 | bare-name-call |
-| `call:selector` | 43,851 | 13 | receiver-qualified-call |
 | `call:chained+in-literal` | 48,249 | 12 | chained-call |
 | `call:selector+in-literal+multiline` | 22,363 | 12 | receiver-qualified-call |
 | `call:other+in-func` | 17,545 | 12 | bare-name-call |
@@ -47,5 +39,6 @@
 | `call:chained+in-func+multiline` | 3,399 | 10 | chained-call |
 | `call:name+in-func+spread` | 3,324 | 10 | bare-name-call |
 | `call:chained+in-literal+multiline` | 3,279 | 10 | bare-name-call |
+| `call:selector+in-func+in-go` | 1,044 | 10 | receiver-qualified-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

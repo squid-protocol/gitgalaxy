@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `d66a3df24` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `9a32ceaa9` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -88,14 +88,14 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 42 | 23 | 0 | 57.2% (7911 of 13840) | 19.1% (14317 of 74858) | 5522 | 605 |
+| `aws-mainframe-modernization-carddemo` | 44 | 42 | 23 | 0 | 57.2% (7911 of 13840) | 19.1% (14317 of 74858) | 5543 | 608 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 68.7% (3323 of 4835) | 100.0% (4865 of 4865) | 1223 | 117 |
 | `cics-banking-sample-application-cbsa` | 31 | 23 | 12 | 0 | 42.3% (3315 of 7832) | 17.7% (8047 of 45404) | 3340 | 874 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 27.7% (2603 of 9394) | 100.0% (9555 of 9555) | 2074 | 4 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 54.2% (307 of 566) | 100.0% (574 of 574) | 12 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 3 | 0 | 52.1% (1203 of 2307) | 100.0% (2385 of 2385) | 956 | 336 |
-| **Total** | 158 | 92 | 45 | 0 | 48.1% (18662 of 38774) | 28.9% (39743 of 137641) | 13127 | 1936 |
+| **Total** | 158 | 92 | 45 | 0 | 48.1% (18662 of 38774) | 28.9% (39743 of 137641) | 13148 | 1939 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 11 | 0 | 36.5% (6643 of 18204) | 57.9% (18543 of 31999) | 8947 | 520 |
 
 ## Capability ledger
@@ -172,7 +172,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-24T09:02:45Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-24T09:24:43Z.
 
 - `scope:core`: 15 open, 302 closed.
 - Milestone 28: 1 open, 55 closed.

@@ -134,10 +134,58 @@ def _const_bytes(typ: str, length: int | None, val: str) -> bytes:
         return (int(val) & 0xFFFF).to_bytes(2, "big")
     if typ == "F":
         return (int(val) & M32).to_bytes(4, "big")
+    if typ == "P":
+        neg = val.startswith("-")
+        digits = val.lstrip("+-")
+        n = length if length is not None else (len(digits) + 2) // 2
+        return _pack_int(-int(digits) if neg else int(digits), n)[0]
+    if typ == "Z":
+        neg = val.startswith("-")
+        digits = val.lstrip("+-")
+        n = length if length is not None else len(digits)
+        s = digits.zfill(n)[-n:]
+        sign = 0xD if neg else 0xC
+        out = bytearray(0xF0 | int(ch) for ch in s)
+        out[-1] = (sign << 4) | int(s[-1])
+        return bytes(out)
     raise Unsupported(f"DC type {typ}")
 
 
-_DC = re.compile(r"^(\d*)([CXHFD])(?:L(\d+))?(?:'((?:[^']|'')*)')?$", re.I)
+def _unpack_packed(raw: bytes) -> int:
+    """Decode IBM S/370 packed decimal bytes -> signed Python int, raising Unsupported on S0C7."""
+    if not raw:
+        raise Unsupported("S0C7 empty packed field")
+    sign = raw[-1] & 0x0F
+    if sign < 0xA:
+        raise Unsupported(f"S0C7 invalid packed sign nibble 0x{sign:X}")
+    val = 0
+    for i, b in enumerate(raw):
+        hi = (b >> 4) & 0x0F
+        if hi > 9:
+            raise Unsupported(f"S0C7 invalid packed digit 0x{hi:X}")
+        val = val * 10 + hi
+        if i < len(raw) - 1:
+            lo = b & 0x0F
+            if lo > 9:
+                raise Unsupported(f"S0C7 invalid packed digit 0x{lo:X}")
+            val = val * 10 + lo
+    return -val if sign in (0xB, 0xD) else val
+
+
+def _pack_int(val: int, nbytes: int) -> tuple[bytes, bool]:
+    """Encode signed Python int into `nbytes` packed decimal bytes -> `(bytes, overflow)`."""
+    max_digits = 2 * nbytes - 1
+    limit = 10**max_digits
+    overflow = abs(val) >= limit
+    mag = abs(val) % limit
+    # POPS: preferred sign C (+) or D (-); zero without overflow always gets positive sign C
+    sign = 0xD if (val < 0 and (mag != 0 or overflow)) else 0xC
+    digits = f"{mag:0{max_digits}d}"
+    nibbles = [int(ch) for ch in digits] + [sign]
+    return bytes((nibbles[i] << 4) | nibbles[i + 1] for i in range(0, len(nibbles), 2)), overflow
+
+
+_DC = re.compile(r"^(\d*)([CXHFDPZ])(?:L(\d+))?(?:'((?:[^']|'')*)')?$", re.I)
 _ALIGN = {"H": 2, "F": 4, "D": 8}
 _SIZE = {"H": 2, "F": 4, "D": 8}
 _EXT_BRANCH = {
@@ -305,7 +353,7 @@ class Machine:
         return total & 0x7FFFFFFF
 
     def _literal(self, text: str) -> int:
-        m = re.fullmatch(r"([CXHF])(?:L(\d+))?'((?:[^']|'')*)'", text, re.I)
+        m = re.fullmatch(r"([CXHFPZ])(?:L(\d+))?'((?:[^']|'')*)'", text, re.I)
         if not m:
             raise Unsupported(f"literal ={text}")
         blob = _const_bytes(m.group(1).upper(), int(m.group(2)) if m.group(2) else None, m.group(3))
@@ -317,7 +365,7 @@ class Machine:
         return self.pool[key]
 
     def _lit_len(self, text: str) -> int:
-        m = re.fullmatch(r"=([CXHF])(?:L(\d+))?'((?:[^']|'')*)'", text.strip(), re.I)
+        m = re.fullmatch(r"=([CXHFPZ])(?:L(\d+))?'((?:[^']|'')*)'", text.strip(), re.I)
         if not m:
             raise Unsupported(f"literal {text}")
         return len(_const_bytes(m.group(1).upper(), int(m.group(2)) if m.group(2) else None, m.group(3)))
@@ -508,6 +556,94 @@ class Machine:
                 pair = (regs[r] << 32) | regs[r + 1]
                 pair = (pair << self._shift(ops[1], regs)) & ((1 << 64) - 1)
                 regs[r], regs[r + 1] = pair >> 32, pair & M32
+            elif op == "PACK":
+                n1 = self._ss_len(ops[0]) or fetch_len(ops[0])
+                n2 = self._ss_len(ops[1]) or fetch_len(ops[1])
+                a1 = self._address(ops[0], regs, True)
+                a2 = self._address(ops[1], regs, True)
+                src_b = rd(a2, n2)
+                # POPS PACK: rightmost byte swaps zone/digit; remaining bytes contribute low nibbles right-to-left
+                out_b = bytearray(n1)
+                last = src_b[-1]
+                out_b[-1] = ((last & 0x0F) << 4) | ((last >> 4) & 0x0F)
+                si = n2 - 2
+                for di in range(n1 - 2, -1, -1):
+                    lo = src_b[si] & 0x0F if si >= 0 else 0
+                    si -= 1
+                    hi = src_b[si] & 0x0F if si >= 0 else 0
+                    si -= 1
+                    out_b[di] = (hi << 4) | lo
+                wr(a1, bytes(out_b))
+            elif op == "UNPK":
+                n1 = self._ss_len(ops[0]) or fetch_len(ops[0])
+                n2 = self._ss_len(ops[1]) or fetch_len(ops[1])
+                a1 = self._address(ops[0], regs, True)
+                a2 = self._address(ops[1], regs, True)
+                src_b = rd(a2, n2)
+                # POPS UNPK: rightmost byte swaps nibbles; remaining nibbles get 0xF zone right-to-left
+                out_b = bytearray(b"\xf0" * n1)
+                last = src_b[-1]
+                out_b[-1] = ((last & 0x0F) << 4) | ((last >> 4) & 0x0F)
+                nibbles = []
+                for b in src_b[:-1]:
+                    nibbles.append((b >> 4) & 0x0F)
+                    nibbles.append(b & 0x0F)
+                ni = len(nibbles) - 1
+                for di in range(n1 - 2, -1, -1):
+                    out_b[di] = 0xF0 | (nibbles[ni] if ni >= 0 else 0)
+                    ni -= 1
+                wr(a1, bytes(out_b))
+            elif op in ("ZAP", "AP", "SP", "CP", "MP", "DP"):
+                n1 = self._ss_len(ops[0]) or fetch_len(ops[0])
+                n2 = self._ss_len(ops[1]) or (self._lit_len(ops[1]) if ops[1].startswith("=") else fetch_len(ops[1]))
+                a1 = self._address(ops[0], regs, True)
+                a2 = self._address(ops[1], regs, True)
+                v2 = _unpack_packed(rd(a2, n2))
+                if op == "ZAP":
+                    raw, ovf = _pack_int(v2, n1)
+                    wr(a1, raw)
+                    cc = 3 if ovf else 0 if v2 == 0 else 1 if v2 < 0 else 2
+                elif op in ("AP", "SP"):
+                    v1 = _unpack_packed(rd(a1, n1))
+                    val = v1 + v2 if op == "AP" else v1 - v2
+                    raw, ovf = _pack_int(val, n1)
+                    wr(a1, raw)
+                    cc = 3 if ovf else 0 if val == 0 else 1 if val < 0 else 2
+                elif op == "CP":
+                    v1 = _unpack_packed(rd(a1, n1))
+                    cc = 0 if v1 == v2 else 1 if v1 < v2 else 2
+                elif op == "MP":
+                    if not (1 <= n2 <= 8 and n2 < n1):
+                        raise Unsupported(f"S0C6 MP lengths {n1},{n2}")
+                    raw1 = rd(a1, n1)
+                    if any(raw1[:n2]):
+                        raise Unsupported("S0C7 MP missing leading zero bytes")
+                    v1 = _unpack_packed(raw1)
+                    raw, _ = _pack_int(v1 * v2, n1)
+                    wr(a1, raw)
+                else:  # DP
+                    if not (1 <= n2 <= 8 and n2 < n1):
+                        raise Unsupported(f"S0C6 DP lengths {n1},{n2}")
+                    v1 = _unpack_packed(rd(a1, n1))
+                    if v2 == 0:
+                        raise Unsupported("S0CB DP divide by zero")
+                    q_mag = abs(v1) // abs(v2)
+                    q = -q_mag if (v1 < 0) ^ (v2 < 0) else q_mag
+                    r = v1 - q * v2
+                    q_bytes, q_ovf = _pack_int(q, n1 - n2)
+                    if q_ovf:
+                        raise Unsupported("S0CB DP quotient overflow")
+                    r_bytes, _ = _pack_int(r, n2)
+                    wr(a1, q_bytes + r_bytes)
+            elif op == "CVB":
+                v = _unpack_packed(rd(self._address(ops[1], regs), 8))
+                if v < -(1 << 31) or v >= (1 << 31):
+                    raise Unsupported(f"S0C9 CVB overflow ({v})")
+                regs[self._reg(ops[0])] = v & M32
+            elif op == "CVD":
+                raw_r = regs[self._reg(ops[0])]
+                sv = raw_r - (1 << 32) if raw_r & 0x80000000 else raw_r
+                wr(self._address(ops[1], regs), _pack_int(sv, 8)[0])
             else:
                 raise Unsupported(f"instruction {op} at line {s.line}")
         res.commarea = bytes(mem[CA : CA + len(commarea)])

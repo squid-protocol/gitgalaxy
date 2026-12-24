@@ -67,6 +67,7 @@ SUBSET = frozenset({
     "B", "BC", "BCR", "BAS", "BAL", "L", "LA", "LH", "LR", "LTR", "ST", "STH",
     "A", "AR", "AH", "S", "SR", "SH", "C", "CR", "CH",
     "CLC", "CLI", "MVC", "MVI", "OC", "XC", "TM", "OI", "NI", "XI",
+    "PACK", "UNPK", "ZAP", "AP", "SP", "CP", "MP", "DP", "CVB", "CVD",
     "BCT", "IC", "STCM", "TR", "SLL", "SLDL",
     "STM", "LM", "DROP",
     *_EXT_BRANCH, *_EXT_BRANCH_REG,
@@ -75,7 +76,12 @@ _IGNORED = frozenset({"AMODE", "RMODE", "PRINT", "LTORG", "END", "EJECT", "SPACE
 _RESERVED_REGS = {13}  # the save area, never a work register here
 _ALIGN = {"H": 2, "F": 4, "D": 8}
 _SIZE = {"H": 2, "F": 4, "D": 8}
+_NON_BYTE = frozenset({"H", "F", "D", "P", "Z"})
 _PIC = {"H": "S9(4) COMP-5", "F": "S9(9) COMP-5", "D": "S9(15) COMP-3"}
+_ARITH_REL: dict[frozenset[int], str] = {
+    frozenset({0}): "=", frozenset({1}): "<", frozenset({2}): ">",
+    frozenset({0, 1}): "<=", frozenset({0, 2}): ">=", frozenset({1, 2}): "NOT =",
+}  # fmt: skip
 # DFHEIBLK (CICS Application Programming Reference, "EIB fields"): the ones the subset reads, with their HLASM type
 _EIB = {
     "EIBTRNID": ("C", 4), "EIBTRMID": ("C", 4), "EIBCALEN": ("H", 2), "EIBRESP": ("F", 4), "EIBRESP2": ("F", 4),
@@ -93,8 +99,11 @@ _CELLS = {
     "RG": "S9(9) COMP-5 VALUE 0", "OF": "S9(9) COMP-5 VALUE 0", "B": "X", "BUF": "X(4)", "OUT": "X(4)",
     "T": "S9(18) COMP-5 VALUE 0", "U": "S9(18) COMP-5 VALUE 0", "X": "S9(18) COMP-5 VALUE 0",
     "Y": "S9(18) COMP-5 VALUE 0",
+    "PT": "S9(31) COMP-3 VALUE 0", "PQ": "S9(31) COMP-3 VALUE 0", "PR": "S9(15) COMP-3 VALUE 0",
+    "OV": "9 VALUE 0",
 }  # fmt: skip
-_DC_ITEM = re.compile(r"^(\d*)([CXHFD])(?:L(\d+))?(?:'((?:[^']|'')*)')?$", re.I)
+_DC_ITEM = re.compile(r"^(\d*)([CXHFDPZ])(?:L(\d+))?(?:'((?:[^']|'')*)')?$", re.I)
+_PACKED_LIT = re.compile(r"^=P(?:L(\d+))?'([+-]?\d+)'$", re.I)
 
 
 class Refused(ValueError):
@@ -279,6 +288,9 @@ class _Lowering:
         self.returns: list[str] = []
         self.regions: dict[str, Region] = {}  # the units an `LA Rn,SYM` can put in a register
         self.cells: set[str] = set()  # the scratch cells (_CELLS, "N") the lowering uses
+        self.zoned_cells: set[int] = set()  # HL-Z<n> PIC 9(<n>) cells for PACK/UNPK with C fields
+        self.packed_group_redefs: dict[str, str] = {}  # 0PLn/0CLn group name -> HL-P<k> REDEFINES
+        self.dp_overlays: dict[str, dict[int, str]] = {}  # packed item name -> {l2: HL-DP<k>}
         self.unit: dict[int, Item] = {}  # id(item) -> the top-level item holding it
 
     def refuse(self, s: Stmt | None, what: str) -> Refused:
@@ -352,14 +364,30 @@ class _Lowering:
             if dup == "1":
                 dup = ""
             if (
-                (dup not in ("", "0") and typ not in ("C", "X"))  # H / F / D copies need alignment and an array
+                (dup not in ("", "0") and typ not in ("C", "X"))  # H / F / D / P / Z copies need an array
                 or (ln and typ in _SIZE)
                 or (s.op == "DC" and val is None and dup != "0")
+                or (dup == "0" and typ in ("P", "Z") and (not ln or not s.label))
             ):
                 raise self.refuse(s, f"{s.op} {s.operands}")
-            length = int(ln) if ln else _SIZE.get(typ, 1) if typ != "C" or val is None else len(val.replace("''", "'"))
-            if not ln and typ == "X" and val is not None:
-                length = (len(val) + 1) // 2
+            if typ in ("P", "Z"):
+                if ln:
+                    length = int(ln)
+                elif val is not None:
+                    if not re.fullmatch(r"[+-]?\d+", val):
+                        raise self.refuse(s, f"{s.op} {s.operands}")
+                    digits = len(val.lstrip("+-"))
+                    length = (digits + 2) // 2 if typ == "P" else digits
+                else:
+                    length = 1
+                if not 1 <= length <= 16:
+                    raise self.refuse(s, f"{s.op} {s.operands} (length {length} outside 1..16)")
+            else:
+                length = (
+                    int(ln) if ln else _SIZE.get(typ, 1) if typ != "C" or val is None else len(val.replace("''", "'"))
+                )
+                if not ln and typ == "X" and val is not None:
+                    length = (len(val) + 1) // 2
             copies = int(dup) if dup not in ("", "0") else 1
             if typ in _ALIGN:
                 aligned = -(-loc // _ALIGN[typ]) * _ALIGN[typ]
@@ -445,6 +473,16 @@ class _Lowering:
             return val.upper().rjust(2 * length, "0")[-2 * length :]
         if typ in ("H", "F") and re.fullmatch(r"[+-]?\d+", val):
             return str(int(val))
+        if typ == "P" and re.fullmatch(r"[+-]?\d+", val):
+            num = int(val)
+            if abs(num) >= 10 ** (2 * length - 1):
+                raise self.refuse(s, f"{s.op} {s.operands} (does not fit in PL{length})")
+            return str(num)
+        if typ == "Z" and re.fullmatch(r"[+-]?\d+", val):
+            num = int(val)
+            if abs(num) >= 10**length:
+                raise self.refuse(s, f"{s.op} {s.operands} (does not fit in ZL{length})")
+            return str(num)
         raise self.refuse(s, f"{s.op} {s.operands}")
 
     def _reg(self, s: Stmt, text: str) -> int:
@@ -515,6 +553,7 @@ class _Lowering:
             m = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+\d+)?", arg, re.I)
             if m and self._number(arg) is None and m.group(1).upper() in self.items:
                 self.region(s, self.items[m.group(1).upper()])
+        self._prescan_decimal(code)
         proc = self._procedure(code)
         lines = self._data() + proc
         for line in lines:  # fixed format ends at column 72: a longer line would lose its tail silently
@@ -628,6 +667,178 @@ class _Lowering:
                     return self._reg(s, base_txt) == 13
         return False
 
+    def _prescan_decimal(self, code: list[Stmt]) -> None:
+        """Discover 0PLn/0CLn groups used as packed operands and DP targets needing quotient/remainder REDEFINES."""
+        dp_count = 0
+
+        def raw_sym(text: str) -> tuple[Item, int, int] | None:
+            m = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+(\d+))?(?:\((\d+)\))?", text.strip(), re.I)
+            if not m:
+                return None
+            it = self.items.get(m.group(1).upper())
+            if it is None:
+                return None
+            disp = int(m.group(2) or 0)
+            length = int(m.group(3)) if m.group(3) else it.length - disp
+            return it, disp, length
+
+        def mark_group(text: str) -> None:
+            r = raw_sym(text)
+            if r is None:
+                return
+            it, disp, length = r
+            if (
+                it.typ == "G"
+                and disp == 0
+                and length == it.length
+                and 1 <= it.length <= 16
+                and it.name
+                and it.name not in self.packed_group_redefs
+            ):
+                self.packed_group_redefs[it.name] = f"HL-P{len(self.packed_group_redefs) + 1}"
+
+        for s in code:
+            if s.op not in ("ZAP", "AP", "SP", "CP", "MP", "DP", "PACK", "UNPK", "CVB", "CVD"):
+                continue
+            ops = _args(s.operands)
+            if len(ops) != 2:
+                continue
+            if s.op in ("ZAP", "AP", "SP", "CP", "MP", "DP"):
+                mark_group(ops[0])
+                if not ops[1].strip().startswith("="):
+                    mark_group(ops[1])
+            elif s.op == "PACK":
+                mark_group(ops[0])
+            else:  # UNPK, CVB, CVD
+                mark_group(ops[1])
+            if s.op == "DP":
+                lhs = raw_sym(ops[0])
+                if lhs is None:
+                    continue
+                it, disp, l1 = lhs
+                if disp != 0 or l1 != it.length or it.typ not in ("P", "D", "G") or not it.name:
+                    continue
+                lit = self._parse_packed_lit(s, ops[1])
+                if lit is not None:
+                    l2 = lit[1]
+                else:
+                    rhs = raw_sym(ops[1])
+                    if rhs is None:
+                        continue
+                    l2 = rhs[2]
+                if 1 <= l2 <= 8 and l2 < l1:
+                    by_l2 = self.dp_overlays.setdefault(it.name, {})
+                    if l2 not in by_l2:
+                        dp_count += 1
+                        by_l2[l2] = f"HL-DP{dp_count}"
+
+    def _parse_packed_lit(self, s: Stmt, text: str) -> tuple[str, int] | None:
+        t = text.strip()
+        if not t.startswith("="):
+            return None
+        m = _PACKED_LIT.fullmatch(t)
+        if not m:
+            raise self.refuse(s, f"{s.op} literal {text}")
+        ln, val = m.group(1), m.group(2)
+        digits = val.lstrip("+-")
+        n = int(ln) if ln else (len(digits) + 2) // 2
+        if not 1 <= n <= 16:
+            raise self.refuse(s, f"{s.op} literal {text} (length {n} outside 1..16)")
+        num = int(val)
+        if abs(num) >= 10 ** (2 * n - 1):
+            raise self.refuse(s, f"{s.op} literal {text} (does not fit in PL{n})")
+        return str(num), n
+
+    def _packed_ref(self, s: Stmt, text: str, *, writable: bool) -> tuple[str, Item, int, int]:
+        item, disp, length = self.storage(s, text)
+        if not 1 <= length <= 16:
+            raise self.refuse(s, f"{s.op} packed operand {text} (length {length} outside 1..16)")
+        if writable:
+            self._writable(s, item)
+        if item.typ in ("P", "D") and disp == 0 and length == item.length:
+            return _cobol(item.name), item, disp, length
+        if item.typ == "G" and disp == 0 and length == item.length and item.name in self.packed_group_redefs:
+            return self.packed_group_redefs[item.name], item, disp, length
+        for l2, dp_id in sorted(self.dp_overlays.get(item.name, {}).items()):
+            q_len = item.length - l2
+            if disp == 0 and length == q_len:
+                return f"{dp_id}-Q", item, disp, length
+            if disp == q_len and length == l2:
+                return f"{dp_id}-R", item, disp, length
+        raise self.refuse(s, f"{s.op} packed operand {text}")
+
+    def _packed_rhs(self, s: Stmt, text: str) -> tuple[str, Item | None, int, int]:
+        lit = self._parse_packed_lit(s, text)
+        if lit is not None:
+            return lit[0], None, 0, lit[1]
+        return self._packed_ref(s, text, writable=False)
+
+    def _dec_store(self, dst_cobol: str, dst_len: int, expr: str, fallback: list[str]) -> list[str]:
+        """Store a packed decimal result into `dst_cobol`, setting `HL-OV` = 1 iff high-order digits overflowed."""
+        self.cells |= {"PT", "OV"}
+        if dst_len <= 15:
+            lim = 10 ** (2 * dst_len - 1) - 1
+            return [
+                "           MOVE 0 TO HL-OV",
+                f"           COMPUTE HL-PT = {expr}",
+                f"           IF HL-PT > {lim}",
+                f"              OR HL-PT < -{lim}",
+                "               MOVE 1 TO HL-OV",
+                "           END-IF",
+                f"           MOVE HL-PT TO {dst_cobol}",
+            ]
+        return [
+            "           MOVE 0 TO HL-OV",
+            f"           COMPUTE HL-PT = {expr}",
+            "               ON SIZE ERROR",
+            "                   MOVE 1 TO HL-OV",
+            "           END-COMPUTE",
+            "           IF HL-OV = 1",
+            *(f"               {line}" for line in fallback),
+            "           ELSE",
+            f"               MOVE HL-PT TO {dst_cobol}",
+            "           END-IF",
+        ]
+
+    @staticmethod
+    def _range_overlap(a: Item, ad: int, al: int, b: Item, bd: int, bl: int) -> bool:
+        if a.section != b.section:
+            return False
+        return a.off + ad < b.off + bd + bl and b.off + bd < a.off + ad + al
+
+    def _unpk_oi_fused(self, s: Stmt, nxt: Stmt, ops: list[str]) -> list[str] | None:
+        """If `UNPK C_dst, P_src` is immediately followed by `OI C_dst+(L1-1),X'F0'`, lower as unsigned digits."""
+        if len(ops) != 2 or nxt.label or nxt.op != "OI":
+            return None
+        dst_item, dd, dl = self.storage(s, ops[0])
+        if dst_item.typ != "C" or not 1 <= dl <= 16:
+            return None
+        nxt_ops = _args(nxt.operands)
+        if len(nxt_ops) != 2:
+            return None
+        try:
+            mask = self._byte_mask(nxt, nxt_ops[1])
+            ni, nd, _ = self.storage(nxt, nxt_ops[0])
+        except Refused:
+            return None
+        if mask != 0xF0 or ni is not dst_item or nd != dd + dl - 1:
+            return None
+        self._writable(s, dst_item)
+        src_cobol, src_item, sd, sl = self._packed_ref(s, ops[1], writable=False)
+        if self._range_overlap(dst_item, dd, dl, src_item, sd, sl):
+            raise self.refuse(s, "overlapping UNPK")
+        self.zoned_cells.add(dl)
+        zcell = f"HL-Z{dl}"
+        return [
+            f"      *    {self.file.rsplit('/', 1)[-1]}:{nxt.line}: {nxt.op} {nxt.operands}"[:72].rstrip(),
+            f"           IF {src_cobol} < 0",
+            f"               COMPUTE {zcell} = 0 - {src_cobol}",
+            "           ELSE",
+            f"               MOVE {src_cobol} TO {zcell}",
+            "           END-IF",
+            f"           MOVE {zcell} TO {self.ref(dst_item, dd, dl)}",
+        ]
+
     def _procedure(self, code: list[Stmt]) -> list[str]:
         body: list[str] = []
         prev: Stmt | None = None
@@ -635,7 +846,10 @@ class _Lowering:
         loaded: dict[int, int] = {}  # register -> line of `L Rn,DFHEICAP`
         save_reg: int | None = None
         in_epilogue = False
-        for s in code:
+        idx = 0
+        while idx < len(code):
+            s = code[idx]
+            idx += 1
             if s.label:
                 _close(body)
                 body.append(f"       {_cobol(s.label)}.")
@@ -644,6 +858,13 @@ class _Lowering:
                 continue
             body.append(f"      *    {self.file.rsplit('/', 1)[-1]}:{s.line}: {s.op} {s.operands}"[:72].rstrip())
             ops = _args(s.operands) if s.op != "EXEC" else []
+            if s.op == "UNPK" and idx < len(code):
+                fused = self._unpk_oi_fused(s, code[idx], ops)
+                if fused is not None:
+                    body += fused
+                    idx += 1
+                    prev = None
+                    continue
             if s.op == "USING":
                 target_name, reg = (o.strip().upper() for o in ops) if len(ops) == 2 else ("", "")
                 if not target_name or not reg:
@@ -959,8 +1180,9 @@ class _Lowering:
             other, odisp, olen = self.storage(s, ops[1])
             if (other, odisp) != (item, disp) or olen < length:  # `XC X(n),X` is the same field, as for OC X,X
                 raise self.refuse(s, f"XC {s.operands} (only XC X,X, a field clear)")
-            if item.typ in ("H", "F", "D") or item.doubleword:
-                raise self.refuse(s, "XC on binary fields")
+            if item.typ in _NON_BYTE or item.doubleword:
+                kind = "decimal" if item.typ in ("P", "Z") else "binary"
+                raise self.refuse(s, f"XC on {kind} fields")
             self._writable(s, item)
             return [f"           MOVE LOW-VALUES TO {self.ref(item, disp, length)}"]
         if op == "BCT":
@@ -973,6 +1195,137 @@ class _Lowering:
                 f"               GO TO {tgt}",
                 "           END-IF",
             ]
+        if op in ("ZAP", "AP", "SP"):
+            if len(ops) != 2:
+                raise self.refuse(s, f"{op} {s.operands}")
+            dst_cobol, dst_item, dd, dl = self._packed_ref(s, ops[0], writable=True)
+            src_cobol, src_item, sd, sl = self._packed_rhs(s, ops[1])
+            if (
+                src_item is not None
+                and (dst_item, dd, dl) != (src_item, sd, sl)
+                and self._range_overlap(dst_item, dd, dl, src_item, sd, sl)
+            ):
+                raise self.refuse(s, f"overlapping {op}")
+            rhs_expr = f"({src_cobol})" if src_cobol.startswith("-") else src_cobol
+            if op == "ZAP":
+                return self._dec_store(dst_cobol, dl, src_cobol, [f"MOVE {src_cobol} TO {dst_cobol}"])
+            if op == "AP":
+                return self._dec_store(dst_cobol, dl, f"{dst_cobol} + {rhs_expr}", [f"ADD {src_cobol} TO {dst_cobol}"])
+            return self._dec_store(
+                dst_cobol, dl, f"{dst_cobol} - {rhs_expr}", [f"SUBTRACT {src_cobol} FROM {dst_cobol}"]
+            )
+        if op == "CP":
+            if len(ops) != 2:
+                raise self.refuse(s, f"CP {s.operands}")
+            self._packed_ref(s, ops[0], writable=False)
+            self._packed_rhs(s, ops[1])
+            return []  # sets CC only, read by the next BC
+        if op == "MP":
+            if len(ops) != 2:
+                raise self.refuse(s, f"MP {s.operands}")
+            dst_cobol, dst_item, dd, l1 = self._packed_ref(s, ops[0], writable=True)
+            src_cobol, src_item, sd, l2 = self._packed_rhs(s, ops[1])
+            if l2 < 1 or l2 > 8 or l2 >= l1:
+                raise self.refuse(s, f"MP {s.operands} (requires 1 <= L2 <= 8 and L2 < L1)")
+            if src_item is not None and self._range_overlap(dst_item, dd, l1, src_item, sd, l2):
+                raise self.refuse(s, "overlapping MP")
+            rhs_expr = f"({src_cobol})" if src_cobol.startswith("-") else src_cobol
+            lim = 10 ** (2 * (l1 - l2) - 1) - 1
+            return [
+                f"           IF {dst_cobol} > {lim}",
+                f"              OR {dst_cobol} < -{lim}",
+                f"               {self._abend()}",
+                "           END-IF",
+                f"           COMPUTE {dst_cobol} = {dst_cobol} * {rhs_expr}",
+            ]
+        if op == "DP":
+            if len(ops) != 2:
+                raise self.refuse(s, f"DP {s.operands}")
+            dst_cobol, dst_item, dd, l1 = self._packed_ref(s, ops[0], writable=True)
+            src_cobol, src_item, sd, l2 = self._packed_rhs(s, ops[1])
+            if dd != 0 or l1 != dst_item.length or l2 < 1 or l2 > 8 or l2 >= l1:
+                raise self.refuse(s, f"DP {s.operands} (requires 1 <= L2 <= 8 and L2 < L1)")
+            if src_item is not None and self._range_overlap(dst_item, dd, l1, src_item, sd, l2):
+                raise self.refuse(s, "overlapping DP")
+            dp_id = self.dp_overlays.get(dst_item.name, {}).get(l2)
+            if dp_id is None:
+                raise self.refuse(s, f"DP {s.operands} (no quotient/remainder overlay)")
+            self.cells |= {"PQ", "PR"}
+            qlim = 10 ** (2 * (l1 - l2) - 1) - 1
+            return [
+                f"           IF {src_cobol} = 0",
+                f"               {self._abend()}",
+                "           END-IF",
+                f"           DIVIDE {dst_cobol} BY {src_cobol}",
+                "               GIVING HL-PQ REMAINDER HL-PR",
+                f"           IF HL-PQ > {qlim}",
+                f"              OR HL-PQ < -{qlim}",
+                f"               {self._abend()}",
+                "           END-IF",
+                f"           MOVE HL-PQ TO {dp_id}-Q",
+                f"           MOVE HL-PR TO {dp_id}-R",
+            ]
+        if op == "CVB":
+            if len(ops) != 2:
+                raise self.refuse(s, f"CVB {s.operands}")
+            rn = self._reg(s, ops[0])
+            reg = self.work_reg(s, ops[0])
+            d2_cobol, _, _, d2_len = self._packed_ref(s, ops[1], writable=False)
+            if d2_len != 8:
+                raise self.refuse(s, f"CVB {s.operands} (requires 8-byte doubleword packed field)")
+            self.addr_regs.discard(rn)
+            return [
+                f"           IF {d2_cobol} < -2147483648",
+                f"              OR {d2_cobol} > 2147483647",
+                f"               {self._abend()}",
+                "           END-IF",
+                f"           MOVE {d2_cobol} TO {reg}",
+            ]
+        if op == "CVD":
+            if len(ops) != 2:
+                raise self.refuse(s, f"CVD {s.operands}")
+            rn = self._reg(s, ops[0])
+            reg = self.work_reg(s, ops[0])
+            if rn in self.addr_regs:
+                raise self.refuse(s, f"CVD on address register {rn}")
+            d2_cobol, _, _, d2_len = self._packed_ref(s, ops[1], writable=True)
+            if d2_len != 8:
+                raise self.refuse(s, f"CVD {s.operands} (requires 8-byte doubleword packed field)")
+            return [f"           MOVE {reg} TO {d2_cobol}"]
+        if op == "PACK":
+            if len(ops) != 2:
+                raise self.refuse(s, f"PACK {s.operands}")
+            dst_cobol, dst_item, dd, dl = self._packed_ref(s, ops[0], writable=True)
+            src_item, sd, sl = self.storage(s, ops[1])
+            if not 1 <= sl <= 16:
+                raise self.refuse(s, f"PACK {s.operands} (source length {sl} outside 1..16)")
+            if self._range_overlap(dst_item, dd, dl, src_item, sd, sl):
+                raise self.refuse(s, "overlapping PACK")
+            if src_item.typ == "Z" and sd == 0 and sl == src_item.length:
+                return [f"           MOVE {_cobol(src_item.name)} TO {dst_cobol}"]
+            if src_item.typ == "C":
+                self.zoned_cells.add(sl)
+                zcell = f"HL-Z{sl}"
+                return [
+                    f"           MOVE {self.ref(src_item, sd, sl)} TO {zcell}",
+                    f"           MOVE {zcell} TO {dst_cobol}",
+                ]
+            raise self.refuse(s, f"PACK from {src_item.name} ({src_item.typ})")
+        if op == "UNPK":
+            if len(ops) != 2:
+                raise self.refuse(s, f"UNPK {s.operands}")
+            dst_item, dd, dl = self.storage(s, ops[0])
+            if not 1 <= dl <= 16:
+                raise self.refuse(s, f"UNPK {s.operands} (destination length {dl} outside 1..16)")
+            src_cobol, src_item, sd, sl = self._packed_ref(s, ops[1], writable=False)
+            if self._range_overlap(dst_item, dd, dl, src_item, sd, sl):
+                raise self.refuse(s, "overlapping UNPK")
+            self._writable(s, dst_item)
+            if dst_item.typ == "Z" and dd == 0 and dl == dst_item.length:
+                return [f"           MOVE {src_cobol} TO {_cobol(dst_item.name)}"]
+            if dst_item.typ == "C":
+                raise self.refuse(s, "UNPK into C field without sign-normalizing OI X'F0' (EBCDIC overpunch)")
+            raise self.refuse(s, f"UNPK into {dst_item.name} ({dst_item.typ})")
         if op == "MVC":
             dst_op = self.operand(s, ops[0], True)
             if dst_op is not None or (len(ops) == 2 and self.operand(s, ops[1], True) is not None):
@@ -984,7 +1337,7 @@ class _Lowering:
             if lit:  # a literal-pool constant: the destination must be exactly its length
                 ltyp, lval = lit.group(1).upper(), lit.group(2)
                 dst, dd, dl = self.storage(s, ops[0])
-                if dst.typ in ("H", "F", "D") or dst.doubleword:
+                if dst.typ in _NON_BYTE or dst.doubleword:
                     raise self.refuse(s, f"MVC {s.operands}")
                 if ltyp == "C":
                     text = lval.replace("''", "'")
@@ -1004,8 +1357,9 @@ class _Lowering:
             src, sd, sl = self.storage(s, ops[1])
             if sl < dl:
                 raise self.refuse(s, "MVC reading past its source symbol")
-            if dst.typ in ("H", "F", "D") or src.typ in ("H", "F", "D") or dst.doubleword or src.doubleword:
-                raise self.refuse(s, "MVC on binary fields")
+            if dst.typ in _NON_BYTE or src.typ in _NON_BYTE or dst.doubleword or src.doubleword:
+                kind = "decimal" if (dst.typ in ("P", "Z") or src.typ in ("P", "Z")) else "binary"
+                raise self.refuse(s, f"MVC on {kind} fields")
             self._writable(s, dst)
             if self._overlap(dst, dd, src, sd, dl):
                 raise self.refuse(s, "overlapping MVC")
@@ -1061,7 +1415,7 @@ class _Lowering:
         todo = list(tops)
         while todo:
             it = todo.pop()
-            if it.typ in ("H", "F", "D") or it.doubleword:  # (the bytes of a binary field differ: little endian here)
+            if it.typ in _NON_BYTE or it.doubleword:  # (binary/decimal bytes differ or must not be byte-addressed)
                 raise self.refuse(s, f"address into {cob}, which holds the binary field {it.name or 'FILLER'}")
             if it.typ == "C" and it.value is not None:  # (a C constant is ASCII here and EBCDIC on z/OS)
                 raise self.refuse(s, f"address into {cob}, which holds the character constant {it.name or 'FILLER'}")
@@ -1102,7 +1456,7 @@ class _Lowering:
         return [*out, "               WHEN OTHER", f"                   {abend}", "           END-EVALUATE"]
 
     def _plain(self, s: Stmt, item: Item) -> None:
-        if item.typ in ("H", "F", "D") or item.doubleword or (item.typ == "C" and item.value is not None):
+        if item.typ in _NON_BYTE or item.doubleword or (item.typ == "C" and item.value is not None):
             raise self.refuse(s, f"byte of {item.name} ({item.typ})")
 
     def _fetch(self, s: Stmt, text: str, ss: bool = False) -> list[str]:
@@ -1272,11 +1626,32 @@ class _Lowering:
 
     def _condition(self, s: Stmt, setter: Stmt | None, mask: int) -> str:
         """The branch condition of `BC mask` after `setter` (POPS: CC 0 equal / zero, 1 low / nonzero, 2 high, 3 ones)."""
-        cc_ops = ("CLC", "CLI", "CH", "C", "CR", "OC", "LTR", "A", "AR", "AH", "S", "SR", "SH", "TM", "OI", "NI", "XI")
+        cc_ops = (
+            "CLC", "CLI", "CH", "C", "CR", "OC", "LTR", "A", "AR", "AH", "S", "SR", "SH",
+            "TM", "OI", "NI", "XI", "ZAP", "AP", "SP", "CP",
+        )  # fmt: skip
         if setter is None or s.label or setter.op not in cc_ops:
             raise self.refuse(s, "conditional BC not directly after its CC-setting instruction")
         taken = {cc for cc, bit in enumerate((8, 4, 2, 1)) if mask & bit}
         ops = [o.strip() for o in _args(setter.operands)]
+        if setter.op == "CP":
+            left, _, _, _ = self._packed_ref(setter, ops[0], writable=False)
+            right, _, _, _ = self._packed_rhs(setter, ops[1])
+            rel = _ARITH_REL.get(frozenset(taken & {0, 1, 2}))
+            if rel is None:
+                raise self.refuse(s, f"BC {mask} after CP")
+            return f"{left} {rel} {right}"
+        if setter.op in ("ZAP", "AP", "SP"):
+            dst, _, _, _ = self._packed_ref(setter, ops[0], writable=False)
+            has_ov = 3 in taken
+            non_ov = frozenset(taken & {0, 1, 2})
+            if not has_ov:
+                if non_ov == frozenset({0, 1, 2}):
+                    return "HL-OV = 0"
+                return f"HL-OV = 0 AND {dst} {_ARITH_REL[non_ov]} 0"
+            if not non_ov:
+                return "HL-OV = 1"
+            return f"HL-OV = 1 OR {dst} {_ARITH_REL[non_ov]} 0"
         if setter.op == "TM":
             tmask = self._byte_mask(setter, ops[1])
             if tmask == 0:
@@ -1357,7 +1732,7 @@ class _Lowering:
         item, disp, length = self.storage(s, ops[0])
         lit = re.fullmatch(r"(=)?([CXHF])'((?:[^']|'')*)'", ops[1], re.I)
         if s.op == "CLI":
-            if not lit or lit.group(1) or lit.group(2).upper() not in "CX" or item.typ in ("H", "F", "D"):
+            if not lit or lit.group(1) or lit.group(2).upper() not in "CX" or item.typ in _NON_BYTE:
                 raise self.refuse(s, f"CLI {s.operands}")
             val = lit.group(3)
             if lit.group(2).upper() == "C":
@@ -1379,7 +1754,7 @@ class _Lowering:
                 if item.typ != typ or disp or length != item.length:
                     raise self.refuse(s, f"CLC {s.operands}")
                 return _cobol(item.name), str(int(val))
-            if item.typ in ("H", "F", "D") or item.doubleword:
+            if item.typ in _NON_BYTE or item.doubleword:
                 raise self.refuse(s, f"CLC {s.operands}")
             if typ == "C":
                 text = val.replace("''", "'")
@@ -1390,8 +1765,13 @@ class _Lowering:
                 raise self.refuse(s, f"CLC {s.operands}")
             return self.ref(item, disp, length), f"X'{val.upper()}'"
         other, od, ol = self.storage(s, ops[1])
-        binary = {"H", "F", "D"}
-        if ol < length or ((item.typ in binary) != (other.typ in binary)) or item.typ == "D" or other.typ == "D":
+        binary = _NON_BYTE
+        if (
+            ol < length
+            or ((item.typ in binary) != (other.typ in binary))
+            or item.typ in ("D", "P", "Z")
+            or other.typ in ("D", "P", "Z")
+        ):
             raise self.refuse(s, f"CLC {s.operands}")
         if item.typ in binary and (item.typ != other.typ or disp or od):
             raise self.refuse(s, f"CLC {s.operands}")
@@ -1436,9 +1816,10 @@ class _Lowering:
         if self.used_regs:
             out.append("       01  HL-REGISTERS.")
             out += [f"           05  HL-R{n} PIC S9(9) COMP-5 VALUE 0." for n in sorted(self.used_regs)]
-        if self.cells:
+        if self.cells or self.zoned_cells:
             out.append("       01  HL-WORK.")
             out += [f"           05  HL-{n} PIC {pic}." for n, pic in _CELLS.items() if n in self.cells]
+            out += [f"           05  HL-Z{n} PIC 9({n}) VALUE 0." for n in sorted(self.zoned_cells)]
         if "N" in self.cells:  # a byte as a number and back: the low byte of a 2-byte binary (big endian)
             out += [
                 "       01  HL-W2.",
@@ -1474,13 +1855,24 @@ class _Lowering:
             out = [f"{ind}{lvl}  {name}."]
             for c in it.children:
                 out += self._item(c, level + 5 if level > 1 else 5)
+            out += self._decimal_redefs(it, name, level, ind, lvl)
             return out
         if not it.name and level == 1 and it.value is None:
             return []  # unnamed top-level storage: nothing names it
         if it.typ in ("H", "F", "D"):
             pic = _PIC[it.typ]
             value = f" VALUE {it.value}" if it.value is not None else ""
-            return [f"{ind}{lvl}  {name} PIC {pic}{value}."]
+            out = [f"{ind}{lvl}  {name} PIC {pic}{value}."]
+            if it.typ == "D":
+                out += self._decimal_redefs(it, name, level, ind, lvl)
+            return out
+        if it.typ in ("P", "Z"):
+            pic = f"S9({2 * it.length - 1}) COMP-3" if it.typ == "P" else f"S9({it.length})"
+            value = f" VALUE {it.value}" if it.value is not None else ""
+            out = [f"{ind}{lvl}  {name} PIC {pic}{value}."]
+            if it.typ == "P":
+                out += self._decimal_redefs(it, name, level, ind, lvl)
+            return out
         if it.doubleword:
             v = int(it.value, 16) if it.value is not None else None
             if v is not None and v >= 10**18:
@@ -1504,6 +1896,26 @@ class _Lowering:
         sub = f"{level + 5 if level > 1 else 5:02d}"
         for chunk in chunks:
             out += [f"{ind}    {sub}  FILLER PIC X({len(chunk)})", f"{ind}        VALUE {_quote(chunk)}."]
+        return out
+
+    def _decimal_redefs(self, it: Item, name: str, level: int, ind: str, lvl: str) -> list[str]:
+        """Emit REDEFINES aliases for a packed group (0PLn/0CLn) or DP quotient/remainder split."""
+        out: list[str] = []
+        if it.name in self.packed_group_redefs:
+            pid = self.packed_group_redefs[it.name]
+            out += [
+                f"{ind}{lvl}  {pid} REDEFINES {name}",
+                f"{ind}        PIC S9({2 * it.length - 1}) COMP-3.",
+            ]
+        for l2, dp_id in sorted(self.dp_overlays.get(it.name, {}).items()):
+            sub = f"{level + 5 if level > 1 else 5:02d}"
+            q_dig = 2 * (it.length - l2) - 1
+            r_dig = 2 * l2 - 1
+            out += [
+                f"{ind}{lvl}  {dp_id} REDEFINES {name}.",
+                f"{ind}    {sub}  {dp_id}-Q PIC S9({q_dig}) COMP-3.",
+                f"{ind}    {sub}  {dp_id}-R PIC S9({r_dig}) COMP-3.",
+            ]
         return out
 
 

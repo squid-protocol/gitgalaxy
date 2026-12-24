@@ -31,6 +31,14 @@ PRELUDE = [
     "W_B      DS    CL8",
     "W_C      DS    CL8",
     "W_S      DS    F",
+    "W_D      DS    D",
+    "W_P1     DS    PL5",
+    "W_P2     DS    PL2",
+    "W_P3     DS    PL3",
+    "W_Z1     DS    ZL5",
+    "W_PW     DS    0PL8",
+    "W_PQ     DS    PL5",
+    "W_PR     DS    PL3",
     "PROG     DFHEIENT CODEREG=(R12),DATAREG=R10,EIBREG=R11",
 ]
 ENDING = [f"R{n}       EQU   {n}" for n in (2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14)] + ["         END   PROG"]
@@ -82,6 +90,183 @@ def cases() -> dict[str, list[str]]:
     out.update(byte_cases())
     out.update(link_cases())
     out.update(general_cases())
+    out.update(decimal_cases())
+    return out
+
+
+def decimal_cases() -> dict[str, list[str]]:
+    """#11938 Slice 4: packed/zoned decimal (ZAP, AP, SP, CP, MP, DP, PACK, UNPK+OI) and binary conversion (CVB, CVD)."""
+    out: dict[str, list[str]] = {}
+
+    def add_text(name: str, code: list[str], fields: tuple[str, ...] = ("W_B",)) -> None:
+        k, v = _case(name, code, fields, raw=False)
+        out[k] = ["         XC    W_B,W_B", *v]
+
+    # CVD / CVB round-trips including 0, positive, negative, and 32-bit signed extrema
+    for tag, setup in (
+        ("cvd-cvb-zero", ["         LA    R2,0"]),
+        ("cvd-cvb-pos", ["         LA    R2,1234"]),
+        ("cvd-cvb-max", word(0x7FFF, 0xFFFF)),
+        ("cvd-cvb-min", word(0x8000, 0x0000)),
+        ("cvd-cvb-neg1", word(0xFFFF, 0xFFFF)),
+    ):
+        out[tag] = [
+            *setup,
+            "         CVD   R2,W_D",
+            "         LA    R2,9",
+            "         CVB   R3,W_D",
+        ]
+
+    # ZAP + AP + SP + CP + literal =P'...'
+    out["zap-ap-sp-basic"] = [
+        "         ZAP   W_D,=P'1000'",
+        "         AP    W_D,=P'250'",
+        "         SP    W_D,=P'375'",
+        "         CVB   R2,W_D",
+        "         SP    W_D,=P'1000'",
+        "         CVB   R3,W_D",
+    ]
+    out["zap-neg-lit"] = [
+        "         ZAP   W_D,=P'-42'",
+        "         AP    W_D,=P'-8'",
+        "         SP    W_D,=P'-100'",
+        "         CVB   R2,W_D",
+    ]
+    out["sp-self-zero"] = [
+        "         ZAP   W_P1,=P'999'",
+        "         SP    W_P1,W_P1",
+        "         BZ    OK",
+        "         LA    R5,1",
+        "         B     DONE",
+        "OK       EQU   *",
+        "         LA    R5,2",
+        "DONE     EQU   *",
+    ]
+    # Decimal overflow CC 3 (BO / BNO / BZ / BNZ) on PL2 (max 999)
+    for tag, init, addend, br in (
+        ("ap-ovf-bo", "950", "100", "BO"),
+        ("ap-ovf-bno", "950", "100", "BNO"),
+        ("ap-ovf-zero-bz", "950", "50", "BZ"),
+        ("ap-ovf-zero-bnz", "950", "50", "BNZ"),
+        ("ap-noovf-bno", "950", "49", "BNO"),
+        ("ap-noovf-bp", "950", "49", "BP"),
+        ("sp-ovf-neg-bo", "-950", "100", "BO"),
+        ("zap-ovf-bo", "1234", None, "BO"),
+    ):
+        if addend is None:
+            op_lines = [f"         ZAP   W_P1,=P'{init}'", "         ZAP   W_P2,W_P1"]
+        else:
+            op_lines = [
+                f"         ZAP   W_P2,=P'{init}'",
+                f"         {'SP' if 'sp-' in tag else 'AP'}    W_P2,=P'{addend}'",
+            ]
+        out[tag] = [
+            *op_lines,
+            f"         {br:<5} T",
+            "         LA    R5,1",
+            "         B     DONE",
+            "T        EQU   *",
+            "         LA    R5,2",
+            "DONE     EQU   *",
+            "         ZAP   W_D,W_P2",
+            "         CVB   R2,W_D",
+        ]
+
+    # CP signed comparison across all 6 relations
+    for tag, a, b, br in (
+        ("cp-eq", "100", "100", "BE"),
+        ("cp-lt", "-50", "10", "BL"),
+        ("cp-gt", "10", "-50", "BH"),
+        ("cp-ne", "-5", "5", "BNE"),
+        ("cp-le", "-5", "-5", "BNH"),
+        ("cp-ge", "0", "-1", "BNL"),
+    ):
+        out[tag] = [
+            f"         ZAP   W_P1,=P'{a}'",
+            f"         CP    W_P1,=P'{b}'",
+            f"         {br:<5} T",
+            "         LA    R5,1",
+            "         B     DONE",
+            "T        EQU   *",
+            "         LA    R5,2",
+            "DONE     EQU   *",
+        ]
+
+    # MP (valid leading zeros, positive & negative)
+    out["mp-pos-neg"] = [
+        "         ZAP   W_P1,=P'1234'",
+        "         MP    W_P1,=P'56'",
+        "         ZAP   W_D,W_P1",
+        "         CVB   R2,W_D",
+        "         ZAP   W_P1,=P'-321'",
+        "         MP    W_P1,=P'12'",
+        "         ZAP   W_D,W_P1",
+        "         CVB   R3,W_D",
+    ]
+
+    # DP via elementary DS D + sub-slices W_D(5) / W_D+5(3)
+    out["dp-slice-pos"] = [
+        "         ZAP   W_D,=P'1000'",
+        "         ZAP   W_P3,=P'7'",
+        "         DP    W_D,W_P3",
+        "         ZAP   W_P1,W_D(5)",
+        "         ZAP   W_P3,W_D+5(3)",
+        "         ZAP   W_D,W_P1",
+        "         CVB   R2,W_D",
+        "         ZAP   W_D,W_P3",
+        "         CVB   R3,W_D",
+    ]
+    # DP via 0PL8 group (W_PW covering W_PQ + W_PR) with negative dividend
+    out["dp-group-neg"] = [
+        "         ZAP   W_PW,=P'-1000'",
+        "         ZAP   W_P3,=P'7'",
+        "         DP    W_PW,W_P3",
+        "         ZAP   W_D,W_PQ",
+        "         CVB   R2,W_D",
+        "         ZAP   W_D,W_PR",
+        "         CVB   R3,W_D",
+    ]
+    out["dp-lit-divisor"] = [
+        "         ZAP   W_D,=P'98765'",
+        "         DP    W_D,=P'100'",
+        "         ZAP   W_P1,W_D(6)",
+        "         ZAP   W_P2,W_D+6(2)",
+        "         ZAP   W_D,W_P1",
+        "         CVB   R2,W_D",
+        "         ZAP   W_D,W_P2",
+        "         CVB   R3,W_D",
+    ]
+
+    # PACK (from C digits and from Z signed) + UNPK (to Z signed and to C + OI X'F0')
+    out["pack-c-to-cvb"] = [
+        "         MVC   W_B,=C'00012345'",
+        "         PACK  W_D,W_B",
+        "         CVB   R2,W_D",
+    ]
+    out["unpk-pack-z-signed"] = [
+        "         ZAP   W_P1,=P'-4321'",
+        "         UNPK  W_Z1,W_P1",
+        "         PACK  W_D,W_Z1",
+        "         CVB   R2,W_D",
+    ]
+    add_text(
+        "unpk-oi-c-pos",
+        [
+            "         MVC   W_B,=C'XXXXXXXX'",
+            "         ZAP   W_P1,=P'427'",
+            "         UNPK  W_B(5),W_P1",
+            "         OI    W_B+4,X'F0'",
+        ],
+    )
+    add_text(
+        "unpk-oi-c-neg-trunc",
+        [
+            "         MVC   W_B,=C'XXXXXXXX'",
+            "         ZAP   W_P1,=P'-12345'",
+            "         UNPK  W_B+2(3),W_P1",
+            "         OI    W_B+4,X'F0'",
+        ],
+    )
     return out
 
 

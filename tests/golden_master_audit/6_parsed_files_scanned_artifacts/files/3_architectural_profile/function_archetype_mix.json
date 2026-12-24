@@ -15440,12 +15440,12 @@
       },
       "typescript/typescript_compiler/package.json": {},
       "typescript/typescript_compiler/parser.ts": {
-        "Branch-Dense Kernels": 110,
+        "Branch-Dense Kernels": 109,
         "Callbacks & Closures": 23,
         "Compute Cores": 131,
         "Defensive Guards": 16,
-        "Generic / Templated Code": 163,
-        "Many-Argument Workhorses": 81,
+        "Generic / Templated Code": 162,
+        "Many-Argument Workhorses": 83,
         "Parameter Forwarders": 133,
         "State Mutators": 25,
         "Type Conversions": 33

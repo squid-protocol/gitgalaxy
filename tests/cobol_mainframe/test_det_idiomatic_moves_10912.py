@@ -133,6 +133,16 @@ def test_a_literal_move_is_put_raw(call: str, plain: str) -> None:
         ("D0", "f_Z", "0000"),
         ("D12", "f_Z", "0012"),
         ("D12", "f_DZ", "01250"),
+        ("BigDecimal.valueOf(12)", "f_Z", "0012"),
+        ("BigDecimal.valueOf(7L)", "f_DZ", "00700"),
+        ('"1"', "f_SZ", "000A"),
+        ("D0", "f_SZ", "000{"),
+        ("D12", "f_SL", "+0012"),
+        ("D12", "f_ST", "0012+"),
+        ('"1000001"', "Field.zoned(f_G.storage(), f_G.offset() + 4, 10, 0, true, false, false)", "000100000A"),
+        ("D12", "Field.zoned(f_G.storage(), f_G.offset() + 4, 4, 0, true, true, false)", "{012"),
+        ("D12", "Field.zoned(f_G.storage(), f_G.offset() + 4, 4, 0, true, true, true)", "+0012"),
+        ("D12", "Field.zoned(f_G.storage(), f_G.offset() + 4, 4, 0, false, false, true)", "0012"),
     ],
 )
 def test_a_number_from_a_literal_is_put_raw_as_its_digits(sender: str, receiver: str, digits: str) -> None:
@@ -146,8 +156,13 @@ def test_a_number_from_a_literal_is_put_raw_as_its_digits(sender: str, receiver:
         'Cobol.move("", f_Z, CS);',
         'Cobol.move("12A", f_Z, CS);',
         'Cobol.move("-1", f_Z, CS);',
-        'Cobol.move("1", f_SZ, CS);',  # a signed number
-        "Cobol.move(D0, f_SZ, CS);",
+        "Cobol.move(DM1, f_SZ, CS);",  # the runtime records the negative overpunch
+        "Cobol.move(BigDecimal.valueOf(-1), f_Z, CS);",
+        "Cobol.move(BigDecimal.valueOf(n), f_Z, CS);",
+        "Cobol.move(BigDecimal.valueOf(12345), f_Z, CS);",
+        "Cobol.move(D0, f_SZ.ref(1, Integer.valueOf(2)), CS);",
+        "Cobol.move(D0, Field.binary(s, 0, 4, 0, true, false), CS);",
+        "Cobol.move(D0, Field.zoned(s, 0, n, 0, true, false, false), CS);",
         "Cobol.move(DM1, f_Z, CS);",
         "Cobol.move(DBIG, f_Z, CS);",  # the runtime records the truncation
         "Cobol.move(D0, f_P, CS);",
@@ -202,6 +217,11 @@ def test_a_fill_is_put_raw(call: str, plain: str) -> None:
         ),
         ("Cobol.moveFigurative(Figurative.SPACES, f_Z, CS);", 'f_Z.putRaw(" ".repeat(4).getBytes(CS));'),
         ("Cobol.moveFigurative(Figurative.LOW_VALUES, f_SL, CS);", "f_SL.putRaw(new byte[5]);"),
+        ("Cobol.moveFigurative(Figurative.ZEROS, f_SZ, CS);", 'f_SZ.putRaw("000{".getBytes(CS));'),
+        (
+            "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(s, 0, 4, 0, true, true, false), CS);",
+            'Field.zoned(s, 0, 4, 0, true, true, false).putRaw("{000".getBytes(CS));',
+        ),
         (
             "Cobol.moveFigurative(Figurative.SPACES, Field.zoned(s, 0, 4, 2, true, false, false), CS);",
             'Field.zoned(s, 0, 4, 2, true, false, false).putRaw(" ".repeat(4).getBytes(CS));',
@@ -305,6 +325,86 @@ def test_a_shorter_sender_is_put_raw_space_padded(call: str, plain: str) -> None
     assert I.plain_byte_copy(java) == (want, 1)
 
 
+@pytest.mark.parametrize(
+    "sender, receiver, width",
+    [
+        ("f_T.ref(1, Integer.valueOf(n))", "f_A", 4),
+        ("f_T.ref(n, null)", "f_G", 4),
+        ("f_T.at(2, 4).ref(1, Cobol.num(f_Z, CS).intValue())", "f_T", 12),
+        ("f_Z.ref(2, null)", "f_A", 4),
+    ],
+)
+def test_a_runtime_length_sender_is_cut_or_padded(sender: str, receiver: str, width: int) -> None:
+    java = f"class S {{\n{_java(f'Cobol.move({sender}, {receiver}, CS);')}}}\n"
+    plain = f"{receiver}.putRaw(spacePadded({sender}.raw(), {width}));"
+    assert I.plain_byte_copy(java) == (f"class S {{\n{_java(plain)}{I._SPACE_PADDED_HELPER}}}\n", 1)
+
+
+@pytest.mark.parametrize(
+    "sender",
+    ["f_A", "f_G", "f_T.ref(n, null)", "Field.group(s, 0, 6)"],
+)
+def test_a_byte_copy_into_a_runtime_length_is_put_padded(sender: str) -> None:
+    receiver = "f_T.ref(1, Integer.valueOf(n))"
+    java = f"class S {{\n{_java(f'Cobol.move({sender}, {receiver}, CS);')}}}\n"
+    out, count = I.plain_byte_copy(java)
+    assert count == 1
+    assert f"putPadded({receiver}, {sender}.raw());" in out
+    assert out.endswith(f"{I._SPACE_PADDED_HELPER}{I._PUT_PADDED_HELPER}}}\n")
+
+
+@pytest.mark.parametrize(
+    "sender",
+    ["v_name", "v_ref.get()", 'CicsTask.formatDate(abstime, "YYYYMMDD", "/")', 'a.getX() == null ? "" : a.getX()'],
+)
+def test_text_that_reads_no_storage_is_put_raw_into_a_pack_helper(sender: str) -> None:
+    java = _text(f"Cobol.move({sender}, pack_g(), CS);")
+    assert I.plain_text_move(java) == (_text(f"pack_g().putRaw(Cobol.fixedBytes({sender}, 4, CS));"), 1)
+
+
+@pytest.mark.parametrize(
+    "sender",
+    ["Cobol.text(f_B, CS)", "Cobol.fit(Cobol.text(pack_g(), CS), 4)", "DetDli.checkpoint(f_B)",
+     "CicsTask.formatDate(Cobol.num(f_Z, CS).longValue(), \"YYYYMMDD\", \"/\")", "v_name.substring(1)"],
+)  # fmt: skip
+def test_text_that_may_read_storage_keeps_a_pack_helper_on_the_runtime(sender: str) -> None:
+    java = _text(f"Cobol.move({sender}, pack_g(), CS);")
+    assert I.plain_text_move(java) == (java, 0)
+
+
+@pytest.mark.parametrize(
+    "sender, text",
+    [("v_name", "v_name"), ('a == null ? "" : a', '(a == null ? "" : a)')],
+)
+def test_text_into_a_runtime_length_is_put_padded(sender: str, text: str) -> None:
+    receiver = "f_T.ref(n, null)"
+    out, count = I.plain_text_move(_text(f"Cobol.move({sender}, {receiver}, CS);"))
+    assert count == 1
+    assert f"putPadded({receiver}, {text}.getBytes(CS));" in out
+    assert out.count("static byte[] spacePadded(") == out.count("static void putPadded(") == 1
+
+
+def test_the_runtime_length_helpers_are_added_once_across_passes() -> None:
+    calls = ["Cobol.move(f_A, f_T.ref(n, null), CS);", "Cobol.move(v_name, f_T.ref(n, null), CS);"]
+    java, copies = I.plain_byte_copy(_text(*calls))
+    java, texts = I.plain_text_move(java)
+    assert (copies, texts) == (1, 1)
+    assert java.count("static byte[] spacePadded(") == java.count("static void putPadded(") == 1
+
+
+def test_a_pack_helper_returning_an_inline_view_has_its_width() -> None:
+    helper = (
+        "    private Field pack_h() {\n"
+        "        Cobol.putText(Field.alphanumeric(s, 0, 8, false), v_name, CS);\n"
+        "        return Field.alphanumeric(s, 0, 8, false);\n"
+        "    }\n"
+    )
+    java = _text("Cobol.move(v_name, pack_h(), CS);") + helper
+    out, count = I.plain_text_move(java)
+    assert count == 1
+    assert "pack_h().putRaw(Cobol.fixedBytes(v_name, 8, CS));" in out
+
+
 def test_each_helper_is_added_once() -> None:
     calls = ["Cobol.move(f_S, f_A, CS);"] * 2 + ["Cobol.moveFigurative(Figurative.HIGH_VALUES, f_A, CS);"] * 2
     java, copies = I.plain_byte_copy(f"class S {{\n{_java(*calls)}}}\n")
@@ -401,13 +501,9 @@ def test_a_dli_status_is_put_raw_into_a_plain_receiver(receiver: str, dli: str) 
         f"Cobol.move(v_name, {V4J}, CS);",
         "Cobol.move(v_name, f_Z, CS);",
         "Cobol.move(v_name, f_Z.at(2, 4), CS);",  # still numeric
-        "Cobol.move(v_name, f_Z.ref(1, Integer.valueOf(n)), CS);",
-        "Cobol.move(v_name, f_Z.ref(2, null), CS);",  # the width of a numeric item is not read
         "Cobol.move(v_name, f_unknown.ref(1, Integer.valueOf(2)), CS);",
         "Cobol.move(v_name, f_E, CS);",
         "Cobol.move(v_name, f_X, CS);",
-        "Cobol.move(v_name, f_T.ref(1, Integer.valueOf(n)), CS);",
-        "Cobol.move(v_name, pack_g(), CS);",
         "Cobol.move(DetDli.checkpoint(f_B), f_T.at(2, 4), CS);",  # putRaw would subscript before the call
         "Cobol.move(v_num, f_A, CS);",
         "Cobol.move(v_both, f_A, CS);",  # declared String in one place and long in another
@@ -438,23 +534,24 @@ def test_other_string_moves_keep_the_runtime(call: str) -> None:
         'Cobol.move("AB", f_E, CS);',
         'Cobol.move("AB", f_X, CS);',
         'Cobol.move("AB", pack_g(), CS);',
-        'Cobol.move("AB", f_T.ref(1, Integer.valueOf(n)), CS);',
+        'Cobol.move("AB", f_T.ref(1, Integer.valueOf(n)), CS);',  # a literal into a runtime length
         "Cobol.move(v_name, f_A, CS);",
         "Cobol.move(f_A, f_Z, CS);",
         "Cobol.move(f_A, f_X, CS);",
         "Cobol.move(f_A, f_B, CS, order);",
-        "Cobol.move(f_A, f_T.ref(1, Integer.valueOf(n)), CS);",
         "Cobol.move(f_A, pack_g(), CS);",
+        "Cobol.move(f_Z, f_T.ref(1, Integer.valueOf(n)), CS);",  # a number into a runtime length
+        "Cobol.move(pack_g(), f_T.ref(1, Integer.valueOf(n)), CS);",
+        "Cobol.move(f_A.ref(1, Integer.valueOf(n)), f_J, CS);",  # JUSTIFIED
+        "Cobol.move(f_A.ref(1, Integer.valueOf(n)), f_Z, CS);",
         "Cobol.move(pack_g(), f_T.at(Cobol.toInt(f_Z), 4), CS);",
         "Cobol.move(pack_g(), Field.alphanumeric(s, 0, 4, false), CS);",
         "// Cobol.move(f_A, f_B, CS);",
-        "Cobol.moveFigurative(Figurative.ZEROS, f_SZ, CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, f_P, CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, f_E, CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, f_X, CS);",
         "Cobol.moveFigurative(Figurative.SPACES, pack_g(), CS);",
         "Cobol.moveFigurative(Figurative.SPACES, f_T.ref(n, null), CS);",
-        "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(s, 0, 4, 0, true, false, false), CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(s, 0, 4, 0, true, false), CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(s, 0, n, 0, false, false, false), CS);",
         "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(pack_g().storage(), 0, 4, false), CS);",
@@ -548,6 +645,36 @@ __HELPERS__
                 for (int at : new int[] {1, 2, 3}) {
                     same("overlap", start, cs, (s, CS) -> Cobol.move(x(s, 2, 8), x(s, at, 8), CS),
                             (s, CS) -> x(s, at, 8).putRaw(x(s, 2, 8).raw()));
+                }
+                for (int n : new int[] {0, 1, 3, 4, 5, 12}) {
+                    for (int at : new int[] {0, 2, 8}) {
+                        same("runtime sender " + n + " " + at, start, cs,
+                                (s, CS) -> Cobol.move(x(s, 2, 14).ref(1, Integer.valueOf(n)), x(s, at, 4), CS),
+                                (s, CS) -> x(s, at, 4).putRaw(
+                                        spacePadded(x(s, 2, 14).ref(1, Integer.valueOf(n)).raw(), 4, CS)));
+                        same("runtime sender group " + n + " " + at, start, cs,
+                                (s, CS) -> Cobol.move(x(s, 2, 14).ref(1, Integer.valueOf(n)), Field.group(s, at, 4), CS),
+                                (s, CS) -> Field.group(s, at, 4).putRaw(
+                                        spacePadded(x(s, 2, 14).ref(1, Integer.valueOf(n)).raw(), 4, CS)));
+                        same("runtime receiver " + n + " " + at, start, cs,
+                                (s, CS) -> Cobol.move(x(s, 2, 4), x(s, at, 14).ref(1, Integer.valueOf(n)), CS),
+                                (s, CS) -> putPadded(x(s, at, 14).ref(1, Integer.valueOf(n)), x(s, 2, 4).raw(), CS));
+                        same("runtime group receiver " + n + " " + at, start, cs,
+                                (s, CS) -> Cobol.move(Field.group(s, 2, 4),
+                                        Field.group(s, at, 14).ref(1, Integer.valueOf(n)), CS),
+                                (s, CS) -> putPadded(Field.group(s, at, 14).ref(1, Integer.valueOf(n)),
+                                        Field.group(s, 2, 4).raw(), CS));
+                        same("runtime both " + n + " " + at, start, cs,
+                                (s, CS) -> Cobol.move(x(s, 2, 14).ref(1, Integer.valueOf(3)),
+                                        x(s, at, 14).ref(2, Integer.valueOf(n)), CS),
+                                (s, CS) -> putPadded(x(s, at, 14).ref(2, Integer.valueOf(n)),
+                                        x(s, 2, 14).ref(1, Integer.valueOf(3)).raw(), CS));
+                        for (String text : new String[] {"", "A", "ABCDEFGH", "ab\u00e9\u20ac"}) {
+                            same("runtime text " + text + " " + n + " " + at, start, cs,
+                                    (s, CS) -> Cobol.move(text, x(s, at, 14).ref(1, Integer.valueOf(n)), CS),
+                                    (s, CS) -> putPadded(x(s, at, 14).ref(1, Integer.valueOf(n)), text.getBytes(CS), CS));
+                        }
+                    }
                 }
                 same("views", start, cs,
                         (s, CS) -> Cobol.move(x(s, 0, 4).at(2, 4), x(s, 16, 12).ref(3, Integer.valueOf(4)), CS),
@@ -666,6 +793,25 @@ __HELPERS__
                 same("constant integer", start, cs,
                         (s, CS) -> Cobol.move(new BigDecimal("12.5"), z(s, 8, 4, 0, false), CS),
                         (s, CS) -> z(s, 8, 4, 0, false).putRaw("0012".getBytes(CS)));
+                for (boolean lead : new boolean[] {false, true}) {
+                    for (boolean separate : new boolean[] {false, true}) {
+                        String twelve = separate ? (lead ? "+0012" : "0012+") : (lead ? "{012" : "001B");
+                        String nil = separate ? (lead ? "+0000" : "0000+") : (lead ? "{000" : "000{");
+                        String scaled = separate ? (lead ? "+01250" : "01250+") : (lead ? "{1250" : "0125{");
+                        same("signed literal " + twelve, start, cs,
+                                (s, CS) -> Cobol.move("12", Field.zoned(s, 8, 4, 0, true, lead, separate), CS),
+                                (s, CS) -> Field.zoned(s, 8, 4, 0, true, lead, separate).putRaw(twelve.getBytes(CS)));
+                        same("signed constant " + nil, start, cs,
+                                (s, CS) -> Cobol.move(BigDecimal.valueOf(0), Field.zoned(s, 8, 4, 0, true, lead, separate), CS),
+                                (s, CS) -> Field.zoned(s, 8, 4, 0, true, lead, separate).putRaw(nil.getBytes(CS)));
+                        same("signed scaled " + scaled, start, cs,
+                                (s, CS) -> Cobol.move(new BigDecimal("12.5"), Field.zoned(s, 8, 5, 2, true, lead, separate), CS),
+                                (s, CS) -> Field.zoned(s, 8, 5, 2, true, lead, separate).putRaw(scaled.getBytes(CS)));
+                        same("signed zeros " + nil, start, cs,
+                                (s, CS) -> Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(s, 8, 4, 0, true, lead, separate), CS),
+                                (s, CS) -> Field.zoned(s, 8, 4, 0, true, lead, separate).putRaw(nil.getBytes(CS)));
+                    }
+                }
                 same("number into alnum", start, cs, (s, CS) -> Cobol.move(z(s, 0, 4, 0, false), x(s, 8, 4), CS),
                         (s, CS) -> x(s, 8, 4).putRaw(z(s, 0, 4, 0, false).raw()));
                 same("number into shorter", start, cs, (s, CS) -> Cobol.move(z(s, 0, 8, 0, false), x(s, 8, 4), CS),
@@ -705,7 +851,9 @@ def test_the_runtime_writes_the_same_bytes(tmp_path) -> None:
         text = source.read_text(encoding="utf-8").replace("__PACKAGE__", "com.example")
         (runtime / source.name).write_text(text, encoding="utf-8")
     padded = I._SPACE_PADDED_HELPER.replace("int width)", "int width, Charset CS)")  # a service's CS is a field
-    harness = HARNESS.replace("__HELPERS__", padded + I._HIGH_VALUES_HELPER)
+    put = I._PUT_PADDED_HELPER.replace("byte[] sender)", "byte[] sender, Charset CS)")
+    put = put.replace("to.length())", "to.length(), CS)")
+    harness = HARNESS.replace("__HELPERS__", padded + put + I._HIGH_VALUES_HELPER)
     (tmp_path / "Diff.java").write_text(harness, encoding="utf-8")
     out = tmp_path / "out"
     subprocess.run(

@@ -69,7 +69,7 @@ outcome. The payment's record reaches the rebuilt TRANSACT KSDS and its alternat
 The view step is online -> online: COTRN01C is fed the TRANSACT the payment task left, and TRANBKP is fed the one the
 view left. The case's own scenarios cannot name the payment's id (the run creates it), so the job step types that
 screen (`cics.scenario` as `{name, aid, commarea, receive}`; an existing case scenario is still named by string). The
-map it sends carries id `0000000996722788`, "BILL PAYMENT - ONLINE" and the amount 1288.10, the balance the batch
+map it sent when this was measured carried id `0000000996722788`, "BILL PAYMENT - ONLINE" and the amount 1288.10, the balance the batch
 posted. The id is written in the job case: if posting changes it, the view shows "not found" on both sides and the
 step still reads equal, so equality alone does not say the record was found.
 
@@ -99,7 +99,33 @@ jobs: POSTTRAN and INTCALC with their ported programs, TRANBKP and COMBTRAN from
 Each task states what its last screen holds (`cics.shows`), so the gap named in slice 2 is closed: with an id that does not
 exist typed in the view, both sides still agree, and the step now fails because the screen does not hold the payment.
 
+## Slice 4: the authorization cycle, over one IMS database
+
+`tests/equivalence/jobs/carddemo-job-s4-authorizations.json` runs CardDemo's pending-authorization application. The IMS
+database DBPAUTP0 is handed from step to step (`tests/tools/equivalence_job_ims.py`): each step starts from the bytes the
+step before it left, and a step that would go back to its own seed is refused.
+
+| Step | What it does with the one new authorization |
+|---|---|
+| CP00 (COPAUA0C, online, started by a message) | declines a purchase on account 17, replies 05 / 4100, stores it |
+| CPVS (COPAUS0C, online) | lists it as the account's third, declined |
+| UNLDPADB, UNLDGSAM | unload it: 21 accounts, 203 authorizations |
+| LOADPADB | loads an empty database from the two files UNLDPADB wrote; the JCL of both jobs names them |
+| CPVD (COPAUS1C, online) | marks it as fraud |
+| CBPAUP0J | purges it with the other expired ones: 224 segments become 182 |
+
+UNLDPADB, UNLDGSAM, LOADPADB and CBPAUP0J are at S4. REPRTEST reaches it at the end of the first-day cycle, where it unloads
+the TRANSACT that COTRN02C added to.
+
+Stated by the case, not by CardDemo: the order; that DBPAUTP0 is emptied before the load; a purge after 13 days (the JCL's
+card says 0). DL/I is the harness stub (register family I), not IMS.
+
+Not in a cycle: TRANFILE. Its shipped file is one record of binary zeros, and an online task that reads it computes on
+invalid digits, which GnuCOBOL and z/OS need not treat alike.
+
 ## Next slices
+
+- A Db2 table handed from step to step: MNTTRDB2, then the online type screens, then TRANEXTR (assumed).
 
 - Take a typed field from an earlier step's records instead of a written id.
 - The job case states the order of jobs and tasks; no schedule is read.

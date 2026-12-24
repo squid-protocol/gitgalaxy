@@ -2533,3 +2533,63 @@ expect = ["app.ts:main -> adder.ts:createAdder", "app.ts:run -> adder.ts:add"]
 "app.ts" = "import { createAdder } from './adder';\nexport function main() {\n  const { add } = createAdder();\n  function run() {\n    add(1);\n  }\n  return run;\n}\n"
 "adder.ts" = "export function createAdder() {\n  function add(x: number) {\n    return x;\n  }\n  return { add };\n}\n"
 "util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-166"
+kind = "call"
+title = "a renamed member of an imported factory draws its edge to the factory's nested function, not to a repo function of the new name"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> adder.ts:add", "app.ts:main -> adder.ts:createAdder"]
+[case.files]
+"app.ts" = "import { createAdder } from './adder';\nexport function main() {\n  const { add: plus } = createAdder();\n  plus(1);\n}\n"
+"adder.ts" = "export function createAdder() {\n  function add(x) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.ts" = "export function plus(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-167"
+kind = "call"
+title = "a factory imported under another name, destructured at module level, keeps its nested edge"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:<module> -> adder.ts:createAdder", "app.ts:main -> adder.ts:add"]
+[case.files]
+"app.ts" = "import { createAdder as make } from './adder';\nconst { add } = make();\nexport function main() {\n  add(1);\n}\n"
+"adder.ts" = "export function createAdder() {\n  function add(x) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.ts" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-168"
+kind = "call"
+title = "a factory imported under another name, destructured in an outer function with a renamed member, draws the inner function's edge"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> adder.ts:createAdder", "app.ts:run -> adder.ts:add"]
+[case.files]
+"app.ts" = "import { createAdder as make } from './adder';\nexport function main() {\n  const { add: plus } = make();\n  function run() {\n    plus(1);\n  }\n  return run;\n}\n"
+"adder.ts" = "export function createAdder() {\n  function add(x) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.ts" = "export function plus(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-169"
+kind = "call"
+title = "a parameter named like the factory's import alias is not the import"
+shape = "call:name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { createAdder as make } from './adder';\nexport function main(make) {\n  const { add } = make();\n  add(1);\n}\n"
+"adder.ts" = "export function createAdder() {\n  function add(x) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.ts" = "export function add(x) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-170"
+kind = "call"
+title = "a renamed member the factory does not declare draws no edge"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> adder.ts:createAdder"]
+[case.files]
+"app.ts" = "import { createAdder } from './adder';\nexport function main() {\n  const { sub: add } = createAdder();\n  add(1);\n}\n"
+"adder.ts" = "export function createAdder() {\n  function add(x) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.ts" = "export function add(x) {\n  return x;\n}\n"

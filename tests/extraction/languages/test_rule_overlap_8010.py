@@ -185,6 +185,27 @@ WRITES = [
     ("if (x) delete map.entry;", 1),
     ("x ||= v;", 1),
     ("kind => new (Ctor || (Ctor = make()))(kind)", 1),
+    # cast, non-null and call-result targets
+    ("(node as Node).flowNode = currentFlow;", 1),
+    ("(child as any)[tracked] = true;", 1),
+    ("(<any>window).count += 1;", 1),
+    ("this.data!.done = true;", 1),
+    ("properties.get(texture).__webglTexture = color;", 1),
+    ("delete (x as any).y;", 1),
+    ("delete this.map!.entry;", 1),
+    # chained writes, statement starts, the comma after `++`
+    ("a = b = c;", 2),
+    ("const emit = state.stack[i] = check(node);", 1),
+    ("global.after = global.suiteTeardown = function () {};", 2),
+    ("if (a) x = 1; else y = 2;", 2),
+    ("case Token.Plus_Equals: compound = true;", 1),
+    ("default: result = x;", 1),
+    ("for (i = 0; i < n; i++) {}", 2),
+    ("if (!(expr = parse(tn))) return null;", 1),
+    ("i++, j = 0;", 2),
+    # TypeScript had not got javascript's swap and DOM mutator arms
+    ("[a, b] = [b, a];", 1),
+    ("document.head.appendChild(script);", 1),
 ]
 
 NOT_WRITES = [
@@ -196,6 +217,13 @@ NOT_WRITES = [
     "return a !== b && c >= d && e <= f;",
     "type F = { cb: () => void = noop };",
     "deleteUser(x.id); const delete_ = 1;",
+    "const same = a === b;",
+    "for (let i = 0; ;) {}",
+    "const ok = x != y && p >= q;",
+    "f(x).y === 1;",
+    "(a as any).b == c;",
+    "const g: () => void = noop;",
+    "switch (x) { case 'a': return; default: break; }",
 ]
 
 
@@ -220,6 +248,15 @@ def test_declarations_and_comparisons_are_not_writes(lang, code):
         "|| (" * 10000,
         "if (" * 10000 + "a.b" * 10000,
         "delete " + "a" * 40000,
+        "= a." * 10000,
+        "= (" * 10000,
+        "a(" * 20000,
+        ";a" + ".a" * 20000,
+        ";(" + " " * 40000,
+        "case " * 8000,
+        "!(" * 20000,
+        "delete (" * 5000,
+        "; [" + " " * 40000,
     ],
 )
 def test_state_mutation_expression_arms_are_redos_immune(lang, payload):

@@ -26,7 +26,14 @@ from .._shared_patterns import (
     JS_LLM_VECTOR_STORE,
     commented_keyword_statement,
 )
-from .javascript import _JS_CONVERSION_CALL, _JS_NOT_MEMBER, _JS_PARAMS, _js_calls_out_pre_shield
+from .javascript import (
+    _JS_CONVERSION_CALL,
+    _JS_NOT_MEMBER,
+    _JS_PARAMS,
+    _LVALUE,
+    _NAME,
+    _js_calls_out_pre_shield,
+)
 
 # #11121: a method or signature header spelled like a call (`assert(x: T): asserts x {`, `async expect(p: P): Promise<R> {`):
 # a body after the `)` (javascript's test, #11125), or a return type (no paren inside: a ternary arm has one).
@@ -872,20 +879,14 @@ DEFINITION: dict[str, Any] = {
             # string literal is not an increment).
             # Same shape as javascript: `let`/`var`/`const` declare, a bare `this.` reads,
             # `=` directly followed by `{`/quote is a TSX attribute.
-            r"(?:^|[;{})])[ \t]*["
-            + ID_START
-            + r"$]["
-            + ID_CONTINUE
-            + r"$]*(?:\.["
-            + ID_START
-            + r"$]["
-            + ID_CONTINUE
-            + r"$]*|\?\.["
-            + ID_START
-            + r"$]["
-            + ID_CONTINUE
-            + r"$]*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*(?:[-+*/%&|^]|\*\*|<<|>>>?|&&|\|\||\?\?)?=(?![=>{\"'`])(?![^\n(]{0,300},[ \t]*$)"
+            # #11125: statement starts also cover `else x =`, `case A: x =`, `for (i =`, `!(x =` and the
+            # comma after `i++,`. The lvalue may be headed by a cast or a call: `(x as T).y =`, `get(k).y =`.
+            # Each keyword branch leads with its literal (`else(?<=\belse)`, not `\belse`) so the regex engine
+            # skips it on the first character: with `\b` first this rule pushed checker.ts past CI's 60 s fuse.
+            r"(?:(?:^|[;{})])|else(?<=\belse)(?=[ \t])|default:(?<=\bdefault:)|case(?<=\bcase)[ \t][^\n:?]{1,80}:|for(?<=\bfor)[ \t]?\(|!\("
+            r"|,(?<=\+\+,)|,(?<=--,))[ \t]*"
+            + _LVALUE
+            + r"[ \t]*(?:[-+*/%&|^]|\*\*|<<|>>>?|&&|\|\||\?\?)?=(?![=>{\"'`])(?![^\n(]{0,300},[ \t]*$)"
             r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_$(]"
             # #11125: writes in expression position. A spaced compound assignment is never a declaration
             # or a default (the space keeps regex literals `/[^=]+=/` out); a plain `=` counts after
@@ -896,10 +897,16 @@ DEFINITION: dict[str, Any] = {
             r"[ \t]*[" + ID_START + r"$][" + ID_CONTINUE + r"$]*"
             r"(?:\??\.[" + ID_START + r"$][" + ID_CONTINUE + r"$]*|\[[^\]\n]{0,80}\])*"
             r"[ \t]*=(?![=>])"
-            # `delete obj.k` / `delete obj[k]`
-            r"|\bdelete[ \t]+[" + ID_START + r"$][" + ID_CONTINUE + r"$]*(?=\??\.|\[)"
+            # #11125: the second write of a chain (`a = b = c`): a target between two `=`.
+            r"|(?<==[ \t])(?<![=!<>]=[ \t])" + _LVALUE + r"[ \t]*=(?![=>])"
+            # `delete obj.k` / `delete obj[k]` / `delete (x as any).k`
+            r"|delete(?<=\bdelete)[ \t]+(?:\([^()\n]{1,120}\)|" + _NAME + r")(?=!?(?:\??\.|\[))"
+            # #9843: a destructuring swap `[a, b] = [b, a]` writes both names
+            r"|(?:^|[;{})])[ \t]*\[[^\]\n]{0,80}\][ \t]*=(?![=>])"
             r"|\bsetState[ \t]*\("
-            r"|\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|delete|add|clear)[ \t]*\(",
+            # Owner ruling 2026-12-02 (Q4): the DOM Node child-list mutators are writes too, as in javascript.
+            r"|\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|delete|add|clear"
+            r"|removeChild|replaceChild|appendChild|insertBefore)[ \t]*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)

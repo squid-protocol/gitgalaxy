@@ -2296,7 +2296,7 @@
       "html/jquery_test_fixtures/name.html": 4.607,
       "html/jquery_test_fixtures/qunit-fixture.html": 5.829,
       "html/jquery_test_fixtures/table.html": 4.431,
-      "html/jquery_test_fixtures/trusted-html.html": 5.374
+      "html/jquery_test_fixtures/trusted-html.html": 5.379
     },
     "html/odoo_mako": {
       "html/odoo_mako/LICENSE.txt": 0.0,
@@ -2306,7 +2306,7 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 7.391,
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 5.005,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 5.015,
       "html/playwright_dom_fixtures/headings.html": 2.892,
       "html/playwright_dom_fixtures/historyapi.html": 5.629,
       "html/playwright_dom_fixtures/overflow-large.html": 3.823,
@@ -2335,13 +2335,13 @@
       "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 5.8,
       "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 4.765,
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 4.912,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 5.737,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 5.125
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 5.738,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 5.129
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0.0,
       "html/vscode_webviews/build_builtin_index.html": 2.923,
-      "html/vscode_webviews/github_auth_media_index.html": 6.239,
+      "html/vscode_webviews/github_auth_media_index.html": 6.255,
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": 7.057,
       "html/vscode_webviews/webview_pre_index.html": 2.923,
       "html/vscode_webviews/workbench.html": 4.606
@@ -2390,10 +2390,10 @@
       "javascript/jquery/LICENSE.txt": 0.0,
       "javascript/jquery/ajax.js": 5.546,
       "javascript/jquery/buildFragment.js": 3.445,
-      "javascript/jquery/core.js": 7.341,
+      "javascript/jquery/core.js": 7.342,
       "javascript/jquery/css.js": 6.688,
       "javascript/jquery/deferred.js": 6.443,
-      "javascript/jquery/event.js": 6.495,
+      "javascript/jquery/event.js": 6.497,
       "javascript/jquery/tokenize.js": 5.086
     },
     "javascript/node_tls_security_tests": {
@@ -4832,13 +4832,13 @@
       "typescript/SOURCES.md": 0.0
     },
     "typescript/angular_zonejs_mocha": {
-      "typescript/angular_zonejs_mocha/mocha.ts": 6.341
+      "typescript/angular_zonejs_mocha/mocha.ts": 6.352
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 1.349,
-      "typescript/assemblyscript/ast.ts": 7.745,
+      "typescript/assemblyscript/ast.ts": 7.744,
       "typescript/assemblyscript/builtins.ts": 8.215,
-      "typescript/assemblyscript/compiler.ts": 6.367,
+      "typescript/assemblyscript/compiler.ts": 6.368,
       "typescript/assemblyscript/package.json": 0.0,
       "typescript/assemblyscript/parser.ts": 5.74
     },
@@ -4865,7 +4865,7 @@
       "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": 4.352
     },
     "typescript/pixijs_examples": {
-      "typescript/pixijs_examples/events_dragging.ts": 5.702
+      "typescript/pixijs_examples/events_dragging.ts": 5.707
     },
     "typescript/playwright": {
       "typescript/playwright/NOTICE": 0.0,
@@ -4886,7 +4886,7 @@
       "typescript/typescript_compiler/checker.ts": 21.516,
       "typescript/typescript_compiler/emitter.ts": 12.16,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": 13.461,
+      "typescript/typescript_compiler/parser.ts": 13.457,
       "typescript/typescript_compiler/types.ts": 8.274
     },
     "typescript/vscode": {

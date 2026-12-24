@@ -335,6 +335,19 @@
    ]
   },
   {
+   "id": "a6b51aa1b7",
+   "op": "DEL",
+   "line": 320,
+   "before": "Cobol.putBinary(Field.binary(s_QMGR_HANDLE_CONN, 0, 9, 0, true, false), f219_QMGR_HANDLE_CONN);",
+   "after": "/* Cobol.putBinary(Field.binary(s_QMGR_HANDLE_CONN, 0, 9, 0, true, false), f219_QMGR_HANDLE_CONN); */",
+   "verdict": "equivalent",
+   "reason": "QMGR-HANDLE-CONN is VALUE 0, CODATE01 issues no MQCONN and MQOPEN takes it as input, so the pack would write binary 0 over storage that already holds binary 0",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
    "id": "ec53f787e8",
    "op": "LIT",
    "line": 323,
@@ -383,6 +396,19 @@
    ]
   },
   {
+   "id": "80052a0de3",
+   "op": "CON",
+   "line": 331,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_OPTIONS, 0, 9, 0, true, false), f20_MQ_OPTIONS);",
+   "after": "Cobol.putBinary(Field.binary(s_MQ_OPTIONS, 0, 9, 1, true, false), f20_MQ_OPTIONS);",
+   "verdict": "equivalent",
+   "reason": "the mutated scale is on the Field handed to Cobol.putBinary for MQ-OPTIONS; putBinary stores the long's low bytes by the field length and never reads the scale, so the same four bytes are written",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
    "id": "775c1cfc22",
    "op": "CON",
    "line": 343,
@@ -419,6 +445,19 @@
     "empty-request-then-reply-fail",
     "get-fails-second",
     "two-requests-ids"
+   ]
+  },
+  {
+   "id": "204e0fca54",
+   "op": "CON",
+   "line": 364,
+   "before": "Cobol.putBinary(Field.binary(s_MQ_REASON_CODE, 0, 9, 0, true, false), f18_MQ_REASON_CODE);",
+   "after": "Cobol.putBinary(Field.binary(s_MQ_REASON_CODE, 0, 9, 1, true, false), f18_MQ_REASON_CODE);",
+   "verdict": "equivalent",
+   "reason": "putBinary ignores the Field's scale (it writes the long by length), so MQ-REASON-CODE's bytes are unchanged; the MQ call that follows the pack overwrites them as its out parameter in any case",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
    ]
   },
   {
@@ -1083,6 +1122,19 @@
    ]
   },
   {
+   "id": "c477461a0b",
+   "op": "LIT",
+   "line": 544,
+   "before": "f22_MQ_BUFFER = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f22_MQ_BUFFER = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "only the initial MQ-BUFFER changes: every MQPUT follows a MOVE into MQ-BUFFER, and after MQGET it is read only into REQUEST-MESSAGE, then REQUEST-MSG-COPY (WS-FUNC, WS-KEY), which no statement reads; a zero-length request was tried",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
    "id": "33d63c3077",
    "op": "DEL",
    "line": 547,
@@ -1287,6 +1339,19 @@
    ]
   },
   {
+   "id": "c2ab9d14c5",
+   "op": "DEL",
+   "line": 583,
+   "before": "f128_MQOO_INPUT_AS_Q_DEF = 1L;",
+   "after": "/* f128_MQOO_INPUT_AS_Q_DEF = 1L; */",
+   "verdict": "equivalent",
+   "reason": "MQOO-INPUT-AS-Q-DEF is assigned once and never referenced: CODATE01 opens its input queue with MQOO-INPUT-SHARED",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
    "id": "5462578d35",
    "op": "DEL",
    "line": 605,
@@ -1296,6 +1361,19 @@
    "reason": "every read of f154_MQPMO_NO_SYNCPOINT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "d9ea93eb4f",
+   "op": "DEL",
+   "line": 609,
+   "before": "f154_MQMO_MATCH_CORREL_ID = 2L;",
+   "after": "/* f154_MQMO_MATCH_CORREL_ID = 2L; */",
+   "verdict": "equivalent",
+   "reason": "MQMO-MATCH-CORREL-ID is assigned once and never referenced: CODATE01 sets no MQGMO-MATCHOPTIONS from it",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
    ]
   },
   {
@@ -1311,6 +1389,19 @@
    ]
   },
   {
+   "id": "0e2b96f123",
+   "op": "DEL",
+   "line": 620,
+   "before": "f165_MQCNO_VERSION_1 = 1L;",
+   "after": "/* f165_MQCNO_VERSION_1 = 1L; */",
+   "verdict": "equivalent",
+   "reason": "MQCNO-VERSION-1 is assigned once and never referenced: CODATE01 makes no MQCONNX call and passes no MQCNO",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
    "id": "728af560d6",
    "op": "DEL",
    "line": 624,
@@ -1320,6 +1411,32 @@
    "reason": "every read of f173_MQMT_DATAGRAM follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9ba86413fc",
+   "op": "LIT",
+   "line": 625,
+   "before": "f170_MQFMT_NONE = \"        \";",
+   "after": "f170_MQFMT_NONE = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "MQFMT-NONE is assigned once and never referenced: every put in CODATE01 moves MQFMT-STRING to MQMD-FORMAT",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "5baa41163d",
+   "op": "DEL",
+   "line": 628,
+   "before": "f173_MQMT_REQUEST = 1L;",
+   "after": "/* f173_MQMT_REQUEST = 1L; */",
+   "verdict": "equivalent",
+   "reason": "MQMT-REQUEST is assigned once and never referenced: CODATE01 neither sets nor tests MQMD-MSGTYPE against it",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
    ]
   },
   {
@@ -1361,6 +1478,32 @@
    "reason": "every read of f194_MQOP_REGISTER follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "2890932ea5",
+   "op": "DEL",
+   "line": 648,
+   "before": "f193_MQOP_START = 1L;",
+   "after": "/* f193_MQOP_START = 1L; */",
+   "verdict": "equivalent",
+   "reason": "MQOP-START is assigned once and never referenced: CODATE01 makes no MQCTL or MQCB call that takes an operation",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "7acbc15803",
+   "op": "DEL",
+   "line": 649,
+   "before": "f194_MQOP_START_WAIT = 2L;",
+   "after": "/* f194_MQOP_START_WAIT = 2L; */",
+   "verdict": "equivalent",
+   "reason": "MQOP-START-WAIT is assigned once and never referenced: it is an MQCTL operation and CODATE01 makes no MQCTL call",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
    ]
   },
   {
@@ -1437,6 +1580,110 @@
     "atk-c",
     "atk-d",
     "atk-e"
+   ]
+  },
+  {
+   "id": "b91a5826f6",
+   "op": "DEL",
+   "line": 693,
+   "before": "heldKey.clear();",
+   "after": "/* heldKey.clear(); */",
+   "verdict": "equivalent",
+   "reason": "heldKey is the port's record of keys held by READ UPDATE; CODATE01 has no file-control command, so the map is declared, cleared and never put into or read",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "7318694fc1",
+   "op": "AOR",
+   "line": 699,
+   "before": "Cobol.store(f234_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f234_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "(year-1900)/1000 instead of *1000 changes only the number stored into EIBDATE, which no statement of CODATE01 reads; the date in the reply comes from FORMATTIME",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "7fcc03e4f5",
+   "op": "AOR",
+   "line": 699,
+   "before": "Cobol.store(f234_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f234_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the year offset becomes year+1900, which changes only the value stored into EIBDATE (EIB bytes 4..7); CODATE01 takes its date from ASKTIME and FORMATTIME and never reads EIBDATE, and the value still fits the 7-digit item",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "9f6a02d501",
+   "op": "AOR",
+   "line": 699,
+   "before": "Cobol.store(f234_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f234_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "subtracting the day of year instead of adding it gives a different EIBDATE, an item CODATE01 never references; the reply's SYSTEM DATE is formatted from WS-ABS-TIME",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "434c690d2b",
+   "op": "AOR",
+   "line": 700,
+   "before": "Cobol.store(f233_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f233_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "hour/10000 drops the hours from EIBTIME only; CODATE01 never references EIBTIME, and the reply's SYSTEM TIME comes from FORMATTIME TIME(WS-TIME)",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "6d1047e55b",
+   "op": "AOR",
+   "line": 700,
+   "before": "Cobol.store(f233_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f233_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the seconds are subtracted from the EIBTIME value; EIBTIME is stored at task start and never referenced by CODATE01 afterwards",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "8af5420e6e",
+   "op": "AOR",
+   "line": 700,
+   "before": "Cobol.store(f233_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f233_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "subtracting the minutes term can make EIBTIME negative, which the signed packed item holds without failing; nothing in CODATE01 reads EIBTIME",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "ccb1d277df",
+   "op": "AOR",
+   "line": 700,
+   "before": "Cobol.store(f233_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f233_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "minute/100 zeroes the minutes digits of EIBTIME, a store into EIB bytes 0..3 that no statement or runtime call of CODATE01 reads",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
    ]
   },
   {
@@ -1585,6 +1832,19 @@
    ]
   },
   {
+   "id": "eaff3f8ed0",
+   "op": "DEL",
+   "line": 964,
+   "before": "unpack_f20_MQ_OPTIONS();",
+   "after": "/* unpack_f20_MQ_OPTIONS(); */",
+   "verdict": "equivalent",
+   "reason": "MQ-OPTIONS is an input to MQOPEN and the runtime does not write it, so unpacking it after the OUTPUT-queue open reads back the value that was just packed",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
    "id": "4dfab532b7",
    "op": "CON",
    "line": 983,
@@ -1623,6 +1883,19 @@
     "request-close-input-fails",
     "request-close-reply-fails",
     "request-with-commarea"
+   ]
+  },
+  {
+   "id": "4a8443f7ba",
+   "op": "DEL",
+   "line": 1001,
+   "before": "Cobol.store(f262_EIBRESP2, BigDecimal.valueOf(planned5[1]), false, CS);",
+   "after": "/* Cobol.store(f262_EIBRESP2, BigDecimal.valueOf(planned5[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "the skipped store is EIBRESP2 after SYNCPOINT; CODATE01's SYNCPOINT has no RESP2 option and no statement reads EIBRESP2 (the port only ever stores into it)",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
    ]
   },
   {
@@ -1886,6 +2159,32 @@
    ]
   },
   {
+   "id": "7167feca98",
+   "op": "LIT",
+   "line": 1098,
+   "before": "f222_REPLY_MESSAGE = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f222_REPLY_MESSAGE = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "the MOVE SPACES TO REPLY-MESSAGE literal gains an 'X' at character 1, which the STRING that follows in the same paragraph overwrites with the S of 'SYSTEM DATE : ' before REPLY-MESSAGE is used",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
+   "id": "d4182e30fc",
+   "op": "DEL",
+   "line": 1122,
+   "before": "Cobol.move(f28_SAVE_MSGID, f74_MQMD_MSGID, CS);",
+   "after": "/* Cobol.move(f28_SAVE_MSGID, f74_MQMD_MSGID, CS); */",
+   "verdict": "equivalent",
+   "reason": "the reply's MQMD is the one MQGET filled, with no MQ call in between, so MQMD-MSGID already holds the bytes that SAVE-MSGID was copied from; a request with non-ASCII MsgId bytes survived, so the round trip is exact",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
+   ]
+  },
+  {
    "id": "4393be6628",
    "op": "DEL",
    "line": 1140,
@@ -1907,6 +2206,19 @@
    "reason": "the PERFORM starts at a paragraph that never returns, so its THRU paragraph is never read (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "e61e249922",
+   "op": "DEL",
+   "line": 1324,
+   "before": "unpack_f19_MQ_HOBJ();",
+   "after": "/* unpack_f19_MQ_HOBJ(); */",
+   "verdict": "equivalent",
+   "reason": "this unpack follows the MQCLOSE of the error queue, the last close; MQ-HOBJ is always reloaded from a saved queue handle before it is used, so the closed handle's unusable value is never read",
+   "tried": [
+    "atk-empty-data",
+    "atk-highbyte-msgid"
    ]
   }
  ]

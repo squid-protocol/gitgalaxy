@@ -1,5 +1,6 @@
 """#11127: which JS/TS locals hold a call's result, where its receivers come from, and which namespace typed them."""
 
+from gitgalaxy.core.import_renames import import_renames
 from gitgalaxy.core.receiver_types import (
     js_call_result_heads,
     js_factory_of,
@@ -135,9 +136,23 @@ def test_a_destructured_name_carries_the_factory_that_returned_it():
 
 def test_no_factory_when_the_name_is_not_a_member_of_what_the_call_returns():
     use = "function f() {{\n  const {} = {};\n  add(1);\n}}\n"
-    for pattern in ("[add]", "{ plus: add }", "{ a, ...add }"):
+    for pattern in ("[add]", "{ a, ...add }", "{ a: { b }, add }", "{ 'a-b': add }"):
         assert _factory(use.format(pattern, "make()")) == "", pattern
     for init in ("make().settings", "make() || {}", "make()\n    .then(pick)", "a.b.make()"):
         assert _factory(use.format("{ add }", init)) == "", init
     two = use.format("{ add }", "make()")
     assert _factory(two + two.replace("make", "other")) == ""
+
+
+def test_a_renamed_member_carries_the_name_the_factory_returned():
+    use = "function f() {{\n  const {{ {} }} = createAdder();\n  add(1);\n}}\n"
+    assert _factory(use.format("plus: add")) == "createAdder#plus"
+    assert _factory(use.format("plus: add = noop")) == "createAdder#plus"
+    assert _factory(use.format("add: add")) == "createAdder"
+    two = use.format("plus: add")
+    assert _factory(two + two.replace("plus", "minus").replace("f()", "g()")) == ""
+
+
+def test_a_column_0_require_rename_is_a_rename_and_a_block_one_is_not():
+    code = "const { add: plus, sub } = require('');\nfunction f() {\n  const { a: b } = require('');\n}\n"
+    assert import_renames("javascript", code) == {"plus": "add"}

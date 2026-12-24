@@ -355,7 +355,7 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
   each with the condition phrases it writes: AT END, NOT AT END, INVALID KEY, NOT INVALID KEY, AT END-OF-PAGE),
   SORT / MERGE with their keys, files and procedures and their RELEASE / RETURN (not an in-memory table SORT), how the
   program ends (STOP RUN, GOBACK, EXIT PROGRAM; STOP literal as an operator message) and every statement that names
-  RETURN-CODE; none of these COBOL statements is read from Assembler sources. Effects are read from the program as the translator expands it, so those inside COPY and SQL INCLUDE members are listed, with the member's file
+  RETURN-CODE; no COBOL statement is read from an Assembler source. Effects are read from the program as the translator expands it, so those inside COPY and SQL INCLUDE members are listed, with the member's file
   and line (an Assembler source is read as written);
 - **quirks**: byte-exact behaviour to reproduce on purpose, each with its COBOL line and a case that compares it,
   curated in `tests/equivalence/contract/quirks.json`. A quoted line that no longer matches the source stops the run;
@@ -377,8 +377,21 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 
 - **Assembler file macros** (schema 11): OPEN and CLOSE (one effect per DCB, OPEN with its mode), GET and PUT (with the record
   operand) of an Assembler source, each with the DDNAME, EODAD and SYNAD of a DCB written in the same source. A macro the
-  reader cannot split (execute form `MF=`) is listed whole as `unparsed`. A DCB, macro or COPY member that is not in the source
-  file is not expanded.
+  reader cannot split (execute form `MF=`) is listed whole as `unparsed`.
+- **Assembler calls, service macros and expansion** (schema 12): CALL and the program macros (LINK, XCTL, LOAD, DELETE,
+  ATTACH; the program named, or the register it is taken from), WTO / WTOR / WTL, STIMER / STIMERM / TIME, ABEND,
+  ENQ / DEQ and READ / WRITE, each with its operands as written. EXEC CICS / SQL / DLI are read with no END-EXEC, as
+  Assembler writes them (before schema 12 none of them was listed). `COPY` members and user macros found in the source's
+  directory and the case's copy directories are expanded, and their effects carry the invocation line and the member's
+  file. What cannot be expanded (a missing COPY member, conditional assembly that holds an effect, the execute form
+  `MF=`) is listed as unparsed. A user macro defined in none of those directories is not reported.
+- **Assembler file attributes and program end** (schema 13): each file effect carries the DDNAME, DSORG, RECFM, LRECL,
+  BLKSIZE, MACRF, EODAD, SYNAD and EXLST its DCB states; BLKSIZE, EODAD and SYNAD of the DCBE it names take precedence
+  (IBM, DFSMS Macro Instructions for Data Sets, SC23-6852). An attribute left to JCL or the data set label is not listed.
+  An `end` effect is a branch to register 14 (`BR`, `BCR`, the conditional forms, `BSM 0,14`), `RETURN` or `DFHEIRET`.
+  A source that calls its own labels with `BAS 14` (zECS) returns from them the same way, so each such branch says it may
+  be an internal subroutine's return. Where a program has an end, every instruction that sets register 15 (the return
+  code) is listed as written; the list is textual, not by flow.
 
 Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
 programs of one source file.

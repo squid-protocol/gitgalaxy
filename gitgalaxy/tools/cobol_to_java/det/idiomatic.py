@@ -19,8 +19,9 @@ Four semantics-preserving passes that make generated Java read and classify like
 8. ``plain_literal_move`` (#10912, #11689): a MOVE of a printable ASCII literal into an alphanumeric, alphabetic or
    group item is ``putRaw`` of the padded/truncated literal's bytes; of digits or a numeric constant into an unsigned
    DISPLAY number, ``putRaw`` of its zero-filled digits.
-9. ``plain_figurative_fill`` (#10912): a MOVE of SPACES, ZEROS, LOW-VALUES or QUOTES into such an item is ``putRaw``
-   of that byte, repeated to its width; HIGH-VALUES too (X'FF') in a program with no PROGRAM COLLATING SEQUENCE.
+9. ``plain_figurative_fill`` (#10912, #11689): a MOVE of SPACES, ZEROS, LOW-VALUES or QUOTES into such an item is
+   ``putRaw`` of that byte, repeated to its width; HIGH-VALUES too (X'FF') in a program with no PROGRAM COLLATING
+   SEQUENCE. A DISPLAY number with no overpunched sign takes it too (a separate sign gets ``+`` for ZEROS).
 10. ``plain_text_move`` (#10912, #11689): a MOVE of a Java ``String`` into an alphanumeric, alphabetic or group item or
     inline view is ``putRaw`` of ``Cobol.fixedBytes`` (the text encoded, cut and space-padded to the item's width).
 11. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
@@ -504,7 +505,7 @@ _INLINE_BYTE_VIEWS = (
 )
 _ZONED_DECL = re.compile(
     r"^    private final Field (\w+) = Field\.zoned\([\w.]+(?:\(\))?, \d+, (\d+), (\d+), "
-    r"(true|false), (?:true|false), (true|false)\);"
+    r"(true|false), (true|false), (true|false)\);"
 )
 # A numeric literal the translator declares as a constant, negative ones aside: its integer and fraction digits.
 _NUMBER_CONSTANT = re.compile(r'^    private static final BigDecimal (\w+) = new BigDecimal\("(\d+)(?:\.(\d+))?"\);')
@@ -559,7 +560,7 @@ def _byte_widths(java: str) -> dict[str, int]:
         if m := _SIZED_DECL.match(line):
             widths[m[1]] = int(m[2])
         elif m := _ZONED_DECL.match(line):
-            widths[m[1]] = int(m[2]) + (m[4] == "true" and m[5] == "true")
+            widths[m[1]] = int(m[2]) + (m[4] == "true" and m[6] == "true")
     for m in _PACK_HELPER.finditer(java):
         if m[2] in widths:
             widths[f"{m[1]}()"] = widths[m[2]]
@@ -789,7 +790,7 @@ def _digit_items(java: str) -> dict[str, tuple[int, int]]:
     """``(digits, scale)`` of each declared unsigned DISPLAY number with no P scaling: its bytes are its digits."""
     items: dict[str, tuple[int, int]] = {}
     for m in map(_ZONED_DECL.match, java.splitlines()):
-        if m and m[4] == "false" and m[5] == "false" and int(m[3]) <= int(m[2]):
+        if m and m[4] == "false" and m[6] == "false" and int(m[3]) <= int(m[2]):
             items[m[1]] = (int(m[2]), int(m[3]))
     return items
 
@@ -911,23 +912,72 @@ def plain_literal_move(java: str) -> tuple[str, int]:
     return _rewrite_statements(java, "Cobol.move(", plain)
 
 
+def _zoned_receiver(
+    receiver: str, declared: dict[str, tuple[int, bool, bool, bool]]
+) -> tuple[int, bool, bool, bool] | None:
+    """``(digits, signed, sign_leading, sign_separate)`` of a DISPLAY number, declared or inline, with optional
+    ``.at(...)``; None for anything else."""
+    if receiver.startswith("Field.zoned("):
+        start = len("Field.zoned(")
+        end = _past_closing_paren(receiver, start)
+        args = None if end is None else _split_top_level_args(receiver[start : end - 1])
+        if end is None or args is None or len(args) != 7 or not args[2].isdigit():
+            return None
+        if any(flag not in ("true", "false") for flag in args[4:]):
+            return None
+        spec, pos = (int(args[2]), args[4] == "true", args[5] == "true", args[6] == "true"), end
+    else:
+        base = _OPERAND_BASE.match(receiver)
+        if base is None or base[0] not in declared:
+            return None
+        spec, pos = declared[base[0]], base.end()
+    while pos < len(receiver):
+        end = _past_closing_paren(receiver, pos + len(".at(")) if receiver.startswith(".at(", pos) else None
+        if end is None:
+            return None
+        pos = end
+    return spec
+
+
 def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str, int]:
     """Rewrite ``Cobol.moveFigurative(Figurative.SPACES, b, CS);`` (also ZEROS, LOW_VALUES and QUOTES) to
     ``b.putRaw(...)`` of that byte repeated to the width, where ``b`` is an alphanumeric, alphabetic or group operand of
     fixed width (declared or inline): the runtime fills such a receiver with the byte. HIGH-VALUES is X'FF' in every
     code page and is rewritten only with ``high_values``, which the caller sets for a program with no PROGRAM COLLATING
-    SEQUENCE (under one, HIGH-VALUE is the sequence's highest character). Every other receiver is kept."""
+    SEQUENCE (under one, HIGH-VALUE is the sequence's highest character).
+
+    A DISPLAY number (#11689) takes the other figuratives the same way, over its digits and any separate sign. ZEROS
+    into one is its digits as ``0``, with ``+`` before or after for a separate sign: what the runtime writes for a
+    positive zero. An overpunched sign (the zero's sign byte depends on the sign's encoding), a packed, binary or
+    edited receiver (the runtime converts, and counts those rules) and every other receiver are kept."""
     info = _byte_info(java)
+    zoned = {
+        m[1]: (int(m[2]), m[4] == "true", m[5] == "true", m[6] == "true")
+        for m in map(_ZONED_DECL.match, java.splitlines())
+        if m
+    }
     filled_high = False
 
     def plain(args: list[str]) -> str | None:
         nonlocal filled_high
         name = args[0].removeprefix("Figurative.")
         char = '\\"' if name == "QUOTES" else _FIGURATIVE_CHARS.get(name)
-        spec = _receiver_byte(args[1], "", info)
-        if spec is None or (char is None and not (high_values and name == "HIGH_VALUES")):
+        if char is None and not (high_values and name == "HIGH_VALUES"):
             return None
-        width, _ = spec
+        spec = _receiver_byte(args[1], "", info)
+        if spec is not None:
+            width = spec[0]
+        elif number := _zoned_receiver(args[1], zoned):
+            digits, signed, leading, separate = number
+            separate = separate and signed  # Field.zoned gives an unsigned item no sign byte
+            width = digits + separate
+            if name == "ZEROS" and signed:
+                if not separate:
+                    return None
+                zeros = "+" + "0" * digits if leading else "0" * digits + "+"
+                return f'{args[1]}.putRaw("{zeros}".getBytes(CS))'
+        else:
+            return None
         if char is None:
             filled_high = True
             return f"{args[1]}.putRaw(highValues({width}))"

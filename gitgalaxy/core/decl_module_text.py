@@ -32,7 +32,7 @@ _GO_DECL = re.compile(r"^(?:var|const)\b[ \t]{0,16}", re.MULTILINE)
 _GO_LINE_END = re.compile(r"[" + ID_CONTINUE + r"\"'`)\]}]|\+\+|--")
 
 _RUST_ITEM = re.compile(
-    r"\b(?:const|static[ \t\r\n]{1,16}(?:(?:mut|ref)\b)?)[ \t\r\n]{0,16}(?:r#)?"
+    r"\b(?:const|static(?:[ \t\r\n]{1,16}(?:mut|ref))?)[ \t\r\n]{1,16}(?:r#)?"
     r"[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127}[ \t\r\n]{0,16}:(?!:)"
 )
 _RUST_TEMPLATE = re.compile(

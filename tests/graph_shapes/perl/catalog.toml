@@ -582,3 +582,282 @@ expect = []
 [case.files]
 "main.pl" = "use parent -norequire, 'Helper';\n"
 "lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-022"
+kind = "import"
+title = "a lower-case local module with a qw list"
+shape = "import:use+pragma+qw"
+status = "supported"
+expect = ["main.pl -> lib/helper.pm"]
+[case.files]
+"main.pl" = "use helper qw(run stop);\n"
+"lib/helper.pm" = "package helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-023"
+kind = "import"
+title = "a qualified module given a string argument"
+shape = "import:use+qualified+string-arg"
+status = "supported"
+expect = ["main.pl -> lib/App/Helper.pm"]
+[case.files]
+"main.pl" = "use App::Helper 'run';\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-024"
+kind = "import"
+title = "no of a lower-case local module with a string argument"
+shape = "import:no+pragma+string-arg"
+status = "supported"
+expect = ["main.pl -> lib/helper.pm"]
+[case.files]
+"main.pl" = "no helper 'refs';\n"
+"lib/helper.pm" = "package helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-025"
+kind = "import"
+title = "require of a quoted path inside BEGIN"
+shape = "import:require+in-phaser+string"
+status = "gap"
+issue = 10716
+expect = ["main.pl -> lib/App/Helper.pm"]
+observed = []
+[case.files]
+"main.pl" = "BEGIN { require 'App/Helper.pm'; }\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-026"
+kind = "import"
+title = "use of a qualified module with an empty import list"
+shape = "import:use+empty-list+qualified"
+status = "supported"
+expect = ["main.pl -> lib/App/Helper.pm"]
+[case.files]
+"main.pl" = "use App::Helper ();\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-027"
+kind = "import"
+title = "require of a qualified module"
+shape = "import:require+bareword+qualified"
+status = "supported"
+expect = ["main.pl -> lib/App/Helper.pm"]
+[case.files]
+"main.pl" = "require App::Helper;\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-028"
+kind = "import"
+title = "no of a local module inside a sub"
+shape = "import:no+in-sub+pragma+string-arg"
+status = "supported"
+expect = ["main.pl -> lib/helper.pm"]
+[case.files]
+"main.pl" = "sub f {\n    no helper 'refs';\n}\n"
+"lib/helper.pm" = "package helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-029"
+kind = "import"
+title = "use base with a string argument"
+shape = "import:use+base+string-arg"
+status = "supported"
+expect = ["main.pl -> lib/App/Helper.pm"]
+[case.files]
+"main.pl" = "use base 'App::Helper';\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-030"
+kind = "import"
+title = "require of a qualified module inside eval"
+shape = "import:require+bareword+in-eval+qualified"
+status = "supported"
+expect = ["main.pl -> lib/App/Helper.pm"]
+[case.files]
+"main.pl" = "eval { require App::Helper; };\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-031"
+kind = "import"
+title = "require inside a sub"
+shape = "import:require+bareword+in-sub"
+status = "supported"
+expect = ["main.pl -> lib/helper.pm"]
+[case.files]
+"main.pl" = "sub f {\n    require helper;\n}\n"
+"lib/helper.pm" = "package helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-032"
+kind = "import"
+title = "no of a lower-case local module"
+shape = "import:no+pragma"
+status = "supported"
+expect = ["main.pl -> lib/helper.pm"]
+[case.files]
+"main.pl" = "no helper;\n"
+"lib/helper.pm" = "package helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-033"
+kind = "import"
+title = "require inside BEGIN"
+shape = "import:require+bareword+in-phaser"
+status = "supported"
+expect = ["main.pl -> lib/helper.pm"]
+[case.files]
+"main.pl" = "BEGIN { require helper; }\n"
+"lib/helper.pm" = "package helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-034"
+kind = "import"
+title = "require of a qualified module inside eval inside BEGIN"
+shape = "import:require+bareword+in-eval+in-phaser+qualified"
+status = "supported"
+expect = ["main.pl -> lib/App/Helper.pm"]
+[case.files]
+"main.pl" = "BEGIN { eval { require App::Helper; }; }\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-035"
+kind = "import"
+title = "a module given one string argument"
+shape = "import:use+string-arg"
+status = "supported"
+expect = ["main.pl -> lib/Helper.pm"]
+[case.files]
+"main.pl" = "use Helper 'run';\n"
+"lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-036"
+kind = "import"
+title = "require of a qualified module inside eval inside a sub"
+shape = "import:require+bareword+in-eval+in-sub+qualified"
+status = "supported"
+expect = ["main.pl -> lib/App/Helper.pm"]
+[case.files]
+"main.pl" = "sub f {\n    eval { require App::Helper; 1 };\n}\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-037"
+kind = "import"
+title = "use of a lower-case local module inside a sub"
+shape = "import:use+in-sub+pragma"
+status = "supported"
+expect = ["main.pl -> lib/helper.pm"]
+[case.files]
+"main.pl" = "sub f {\n    use helper;\n}\n"
+"lib/helper.pm" = "package helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-038"
+kind = "import"
+title = "use of a qualified module with a version"
+shape = "import:use+qualified+version"
+status = "supported"
+expect = ["main.pl -> lib/App/Helper.pm"]
+[case.files]
+"main.pl" = "use App::Helper 1.02;\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-039"
+kind = "import"
+title = "use of a module with an empty import list"
+shape = "import:use+empty-list"
+status = "supported"
+expect = ["main.pl -> lib/Helper.pm"]
+[case.files]
+"main.pl" = "use Helper ();\n"
+"lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-040"
+kind = "import"
+title = "require of a qualified module inside BEGIN"
+shape = "import:require+bareword+in-phaser+qualified"
+status = "supported"
+expect = ["main.pl -> lib/App/Helper.pm"]
+[case.files]
+"main.pl" = "BEGIN { require App::Helper; }\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-041"
+kind = "import"
+title = "use of a qualified module inside BEGIN"
+shape = "import:use+in-phaser+qualified"
+status = "supported"
+expect = ["main.pl -> lib/App/Helper.pm"]
+[case.files]
+"main.pl" = "BEGIN { use App::Helper; }\n"
+"lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-042"
+kind = "import"
+title = "no of a local module inside a sub with no argument"
+shape = "import:no+in-sub+pragma"
+status = "supported"
+expect = ["main.pl -> lib/helper.pm"]
+[case.files]
+"main.pl" = "sub f {\n    no helper;\n}\n"
+"lib/helper.pm" = "package helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-043"
+kind = "import"
+title = "use inside a sub with a string argument"
+shape = "import:use+in-sub+pragma+string-arg"
+status = "supported"
+expect = ["main.pl -> lib/helper.pm"]
+[case.files]
+"main.pl" = "sub f {\n    use helper 'run';\n}\n"
+"lib/helper.pm" = "package helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-044"
+kind = "import"
+title = "require inside eval inside a sub"
+shape = "import:require+bareword+in-eval+in-sub"
+status = "supported"
+expect = ["main.pl -> lib/helper.pm"]
+[case.files]
+"main.pl" = "sub f {\n    eval { require helper };\n}\n"
+"lib/helper.pm" = "package helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-045"
+kind = "import"
+title = "no of a local module with a qw list"
+shape = "import:no+pragma+qw"
+status = "supported"
+expect = ["main.pl -> lib/helper.pm"]
+[case.files]
+"main.pl" = "no helper qw(a b);\n"
+"lib/helper.pm" = "package helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-046"
+kind = "import"
+title = "use base with a bareword module name"
+shape = "import:use+base"
+status = "gap"
+issue = 11127
+expect = ["main.pl -> lib/Helper.pm"]
+observed = []
+[case.files]
+"main.pl" = "use base Helper;\n"
+"lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"

@@ -115,7 +115,7 @@
       "ada/functional/test_try_map_to_result.adb": 1592.97
     },
     "agc_assembly": {
-      "agc_assembly/SOURCES.md": -11878.86
+      "agc_assembly/SOURCES.md": -11879.15
     },
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": -6600.38,
@@ -460,7 +460,7 @@
       "batch/SOURCES.md": 3.22
     },
     "batch/cpython/Tools/buildbot": {
-      "batch/cpython/Tools/buildbot/clean.bat": -12184.31
+      "batch/cpython/Tools/buildbot/clean.bat": -12184.63
     },
     "batch/cpython/Tools/msi": {
       "batch/cpython/Tools/msi/build.bat": -7613.26,
@@ -1483,18 +1483,18 @@
       "dockerfile/SOURCES.md": 13045.14
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/buildargs.go": 5429.76,
+      "dockerfile/moby/builder/dockerfile/buildargs.go": 5555.71,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 6526.05,
-      "dockerfile/moby/builder/dockerfile/builder.go": 5918.38,
+      "dockerfile/moby/builder/dockerfile/builder.go": 5918.12,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 6500.87,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 5349.08,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5535.16,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5409.97,
       "dockerfile/moby/builder/dockerfile/copy.go": 5727.16,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 5627.88,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 5233.48,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 5105.74,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 5632.55,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 5430.84,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 5430.8,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 6225.55,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 4788.08,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 5890.66,
@@ -1529,8 +1529,8 @@
       "dockerfile/moby/builder/remotecontext/utils_test.go": 11316.33
     },
     "dockerfile/moby/builder/remotecontext/git": {
-      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 7021.02,
-      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 6782.08
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 7022.41,
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 6783.47
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": -8616.39,
@@ -1617,7 +1617,7 @@
       "embedded_python/meow_turtle/vibration_driver.py": -8929.82
     },
     "erlang": {
-      "erlang/SOURCES.md": 7513.13
+      "erlang/SOURCES.md": 7514.53
     },
     "erlang/cowboy_http_server": {
       "erlang/cowboy_http_server/cowboy.erl": 2670.24,
@@ -1743,14 +1743,14 @@
       "go/SOURCES.md": -9176.56
     },
     "go/core": {
-      "go/core/PATENTS": -10645.64,
-      "go/core/main.go": -9889.6,
-      "go/core/mgc.go": -10879.87,
-      "go/core/mutex.go": -10536.16,
-      "go/core/proc.go": -10339.03,
-      "go/core/server.go": -10364.21,
-      "go/core/syscall_linux.go": -10062.16,
-      "go/core/value.go": -10655.31
+      "go/core/PATENTS": -10645.84,
+      "go/core/main.go": -9889.62,
+      "go/core/mgc.go": -10880.25,
+      "go/core/mutex.go": -10536.33,
+      "go/core/proc.go": -10339.16,
+      "go/core/server.go": -10364.35,
+      "go/core/syscall_linux.go": -10062.22,
+      "go/core/value.go": -10656.48
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 11950.81
@@ -1762,7 +1762,7 @@
       "go/kubernetes/options.go": 10278.52,
       "go/kubernetes/proxier.go": 10374.85,
       "go/kubernetes/replica_set.go": 10437.65,
-      "go/kubernetes/scheduler.go": 9933.54
+      "go/kubernetes/scheduler.go": 9933.58
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 786.79
@@ -2339,12 +2339,12 @@
       "html/threejs_shader_examples/webgl_custom_attributes.html": -5197.59
     },
     "html/vscode_webviews": {
-      "html/vscode_webviews/LICENSE.txt": -3461.74,
-      "html/vscode_webviews/build_builtin_index.html": -3856.78,
-      "html/vscode_webviews/github_auth_media_index.html": -3572.58,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": -3433.05,
-      "html/vscode_webviews/webview_pre_index.html": -3046.92,
-      "html/vscode_webviews/workbench.html": -3172.44
+      "html/vscode_webviews/LICENSE.txt": -3461.77,
+      "html/vscode_webviews/build_builtin_index.html": -3856.82,
+      "html/vscode_webviews/github_auth_media_index.html": -3572.61,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": -3433.09,
+      "html/vscode_webviews/webview_pre_index.html": -3046.96,
+      "html/vscode_webviews/workbench.html": -3172.47
     },
     "html/wordpress_blocks": {
       "html/wordpress_blocks/LICENSE.txt": 7735.69,
@@ -2722,7 +2722,7 @@
       "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": -9164.71
     },
     "livecode": {
-      "livecode/SOURCES.md": -3957.15
+      "livecode/SOURCES.md": -3957.19
     },
     "livecode/livecode": {
       "livecode/livecode/_clipboard_private_setter.livecodescript": -2793.02,
@@ -3005,7 +3005,7 @@
       "m4/nasm_autoconf_macros/configure.ac": 445.45
     },
     "makefile": {
-      "makefile/SOURCES.md": -11893.09
+      "makefile/SOURCES.md": -11893.35
     },
     "makefile/cosmopolitan_build_mk": {
       "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 5777.01,
@@ -3031,8 +3031,8 @@
       "markdown/SOURCES.md": -2241.89
     },
     "markdown/airflow_job_lifecycle": {
-      "markdown/airflow_job_lifecycle/JOB_LIFECYCLE.md": 7929.82,
-      "markdown/airflow_job_lifecycle/NOTICE": 7776.3
+      "markdown/airflow_job_lifecycle/JOB_LIFECYCLE.md": 7930.24,
+      "markdown/airflow_job_lifecycle/NOTICE": 7776.73
     },
     "markdown/kubernetes_client_go": {
       "markdown/kubernetes_client_go/ARCHITECTURE.md": -9901.78
@@ -3293,8 +3293,8 @@
       "php/laravel_core/Router.php": -10980.9
     },
     "php/laravel_validation_rules": {
-      "php/laravel_validation_rules/Can.php": -11392.36,
-      "php/laravel_validation_rules/LICENSE.md": -11650.16
+      "php/laravel_validation_rules/Can.php": -11392.63,
+      "php/laravel_validation_rules/LICENSE.md": -11650.43
     },
     "php/magento2": {
       "php/magento2/AbstractBlock.php": 9599.49,
@@ -3564,10 +3564,10 @@
       "python/SOURCES.md": -12525.67
     },
     "python/airflow": {
-      "python/airflow/NOTICE": -10867.89,
-      "python/airflow/dag.py": -11106.37,
-      "python/airflow/s3.py": -11437.36,
-      "python/airflow/scheduler_job_runner.py": -11174.57
+      "python/airflow/NOTICE": -10868.23,
+      "python/airflow/dag.py": -11106.71,
+      "python/airflow/s3.py": -11437.7,
+      "python/airflow/scheduler_job_runner.py": -11174.91
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 10040.05,
@@ -3979,8 +3979,8 @@
       "rexx/genapp_rexx/base_exec_mac1.rexx": -7547.0
     },
     "rexx/hercules_390_hyperion": {
-      "rexx/hercules_390_hyperion/COPYRIGHT": -4259.18,
-      "rexx/hercules_390_hyperion/sample.rexx": -4009.11
+      "rexx/hercules_390_hyperion/COPYRIGHT": -4259.21,
+      "rexx/hercules_390_hyperion/sample.rexx": -4009.15
     },
     "rexx/hercules_hyperion": {
       "rexx/hercules_hyperion/COPYRIGHT": -851.52,
@@ -4062,15 +4062,15 @@
       "rust/SOURCES.md": -7687.33
     },
     "rust/bevy": {
-      "rust/bevy/LICENSE-APACHE": -3034.39,
-      "rust/bevy/LICENSE-MIT": -2219.99,
-      "rust/bevy/bevy_ecs_macros.rs": -3052.89,
-      "rust/bevy/bevy_ecs_query.rs": -2692.61,
-      "rust/bevy/bevy_ecs_table.rs": -3230.8,
-      "rust/bevy/bevy_ecs_world.rs": -2694.48,
-      "rust/bevy/bevy_reflect_path.rs": -2304.02,
-      "rust/bevy/bevy_render_phase.rs": -2931.28,
-      "rust/bevy/bevy_schedule_graph.rs": -2496.67
+      "rust/bevy/LICENSE-APACHE": -3034.42,
+      "rust/bevy/LICENSE-MIT": -2219.96,
+      "rust/bevy/bevy_ecs_macros.rs": -3052.94,
+      "rust/bevy/bevy_ecs_query.rs": -2692.51,
+      "rust/bevy/bevy_ecs_table.rs": -3231.16,
+      "rust/bevy/bevy_ecs_world.rs": -2694.5,
+      "rust/bevy/bevy_reflect_path.rs": -2304.0,
+      "rust/bevy/bevy_render_phase.rs": -2931.3,
+      "rust/bevy/bevy_schedule_graph.rs": -2496.66
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": -7406.88,
@@ -4090,7 +4090,7 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 9520.95,
       "rust/serde/LICENSE-MIT": 10354.65,
-      "rust/serde/serde_core_de_impls.rs": 9543.61,
+      "rust/serde/serde_core_de_impls.rs": 9543.57,
       "rust/serde/serde_core_de_mod.rs": 9324.1,
       "rust/serde/serde_core_macros.rs": 9671.15,
       "rust/serde/serde_derive_de.rs": 9870.37,
@@ -4099,14 +4099,14 @@
       "rust/serde/test_annotations.rs": 10088.74
     },
     "rust/syn": {
-      "rust/syn/LICENSE-APACHE": -8148.68,
-      "rust/syn/bigint.rs": -8300.78,
-      "rust/syn/buffer.rs": -7891.31,
-      "rust/syn/classify.rs": -7581.63,
-      "rust/syn/custom_keyword.rs": -7381.52,
-      "rust/syn/custom_punctuation.rs": -7973.74,
-      "rust/syn/data.rs": -8141.97,
-      "rust/syn/derive.rs": -7787.3
+      "rust/syn/LICENSE-APACHE": -8149.97,
+      "rust/syn/bigint.rs": -8302.6,
+      "rust/syn/buffer.rs": -8149.06,
+      "rust/syn/classify.rs": -7855.98,
+      "rust/syn/custom_keyword.rs": -7381.5,
+      "rust/syn/custom_punctuation.rs": -7974.82,
+      "rust/syn/data.rs": -7851.46,
+      "rust/syn/derive.rs": -7549.94
     },
     "rust/tokio": {
       "rust/tokio/addr_of.rs": 7453.92,
@@ -4117,21 +4117,21 @@
       "rust/tokio/fuzz.rs": 7395.7,
       "rust/tokio/interval.rs": 7623.49,
       "rust/tokio/lib.rs": 7040.62,
-      "rust/tokio/maybe_done.rs": 6909.67,
+      "rust/tokio/maybe_done.rs": 6909.56,
       "rust/tokio/tests.rs": 6695.8,
       "rust/tokio/tokio_mpsc_bounded.rs": 7449.99,
       "rust/tokio/tokio_named_pipe.rs": 7183.11,
-      "rust/tokio/tokio_udp.rs": 7236.02
+      "rust/tokio/tokio_udp.rs": 7236.04
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": -11602.88
     },
     "rust/wasmtime": {
-      "rust/wasmtime/wasmtime_component_macro.rs": 6799.1,
-      "rust/wasmtime/wasmtime_instance.rs": 7604.79,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 7337.19,
-      "rust/wasmtime/wasmtime_isle_parser.rs": 6961.66,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 7271.38
+      "rust/wasmtime/wasmtime_component_macro.rs": 6798.97,
+      "rust/wasmtime/wasmtime_instance.rs": 7605.15,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 7337.4,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 6961.61,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 7271.55
     },
     "scala": {
       "scala/SOURCES.md": -11433.91
@@ -4172,7 +4172,7 @@
       "scala/kafka/SocketServer.scala": 7501.71
     },
     "scheme": {
-      "scheme/SOURCES.md": 8376.46
+      "scheme/SOURCES.md": 8376.88
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 12454.82,
@@ -4832,7 +4832,7 @@
       "typescript/SOURCES.md": 6269.42
     },
     "typescript/angular_zonejs_mocha": {
-      "typescript/angular_zonejs_mocha/mocha.ts": -3407.46
+      "typescript/angular_zonejs_mocha/mocha.ts": -3407.49
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 4525.43,
@@ -5012,9 +5012,9 @@
       "yaml/black_action/action.yml": -10722.52
     },
     "yaml/grafana_compose": {
-      "yaml/grafana_compose/docker_ha-test-unified-alerting_docker-compose.yaml": -11587.18,
-      "yaml/grafana_compose/frontend-service_docker-compose.yaml": -11312.66,
-      "yaml/grafana_compose/local_cdn_docker-compose.yaml": -11274.02
+      "yaml/grafana_compose/docker_ha-test-unified-alerting_docker-compose.yaml": -11587.48,
+      "yaml/grafana_compose/frontend-service_docker-compose.yaml": -11312.96,
+      "yaml/grafana_compose/local_cdn_docker-compose.yaml": -11274.32
     },
     "yaml/moby_workflows": {
       "yaml/moby_workflows/arm64.yml": 7397.36,
@@ -5096,7 +5096,7 @@
       "zig/zig/main.zig": -9880.16
     },
     "zig/zig_std_linux_mips": {
-      "zig/zig_std_linux_mips/mips.zig": -11837.24
+      "zig/zig_std_linux_mips/mips.zig": -11837.58
     },
     "zig/zls": {
       "zig/zls/DocumentScope.zig": 11063.13,

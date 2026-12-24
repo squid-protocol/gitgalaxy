@@ -4,11 +4,13 @@ A step that runs SQL, a batch program, an online task or a DSNTIAUL job, starts 
 
     "feeds": {"DB2 CARDDEMO.TRANSACTION_TYPE": {"step": "<step case>", "dd": "DB2 CARDDEMO.TRANSACTION_TYPE"}}
 
-What is fed is the COBOL side's dump of the table (`equivalence_db2.dump_query`), turned into the INSERTs that replace the
-seed's own for that table; both sides of the next step are reset from them. Before the step runs, the tables are loaded once
-and dumped again: a value that does not come back as it was left stops the job. Refused by name:
+What is fed is the COBOL side's dump of the table (`equivalence_db2.dump_query`). Its rows are loaded once into a side table of
+the same database (`side`), and one INSERT ... SELECT from it replaces the seed's own INSERTs for that table; both sides of the
+next step are reset from that. (Not the rows themselves: `ggsqlrun.c`, the COBOL side's loader, reads 1 MB of a seed.) Before
+the step runs, the tables are loaded and dumped again: a value that does not come back as it was left stops the job. Refused by
+name:
 
-  * a Db2 program step in a chain that does not name its own JCL job, or carries more than its feeds, inputs and `forged_job`;
+  * a Db2 program step in a chain that does not name its own JCL job, or carries more than its feeds, inputs, PARM and `forged_job`;
   * a step that starts with a table an earlier step left, unless it is fed what the LAST such step left: the chain would
     silently go back to the seed;
   * a generated seed, and a table with an identity column (its counter is not in the dump).
@@ -26,6 +28,8 @@ import equivalence_job_ims as job_ims
 from equivalence_gdg import Unsupported
 
 PREFIX = "DB2 "
+ROWS_TEXT = 30_000  # characters of rows in one INSERT: Db2 takes at most 2 MB of SQL text in a statement
+_US_DATE = re.compile(r"\[(\d\d)/(\d\d)/(\d{4})\]")
 _INSERT = re.compile(r"INSERT\s+INTO\s+([A-Z0-9_.$#@]+)", re.I)
 
 
@@ -49,11 +53,11 @@ def starts_with(case: dict[str, Any]) -> set[str]:
 
 
 def in_chain(step: dict[str, Any], case: dict[str, Any]) -> bool:
-    """A Db2 program step a chain may hold: its JCL job's own step, named, with its feeds, inputs and generated job."""
+    """A Db2 program step a chain may hold: its JCL job's own step, named, with its feeds, inputs, PARM and generated job."""
     return (
         bool(step.get("job"))
         and step["job"] == case.get("job")
-        and set(step) <= {"case", "job", "feeds", "inputs", "forged_job"}
+        and set(step) <= {"case", "job", "feeds", "inputs", "forged_job", "parm"}
     )
 
 
@@ -88,8 +92,24 @@ def _rows(dump: bytes) -> list[str]:
     return [ln.rstrip() for ln in dump.decode("latin-1").splitlines() if ln.strip()]
 
 
-def inserts(table: str, dump: bytes) -> list[str]:
-    """The INSERT that puts a dump's rows back, each value a character string Db2 converts to the column's type."""
+def _same_dates(rows: list[str]) -> list[str]:
+    """Rows with each date in ISO form: the command line processor writes one MM/DD/YYYY, the CLI driver YYYY-MM-DD."""
+    return [_US_DATE.sub(r"[\3-\1-\2]", ln) for ln in rows]
+
+
+def side(table: str) -> str:
+    """The table that holds a fed table's rows while the step runs. No dataset and no table of an estate."""
+    return "GGHAND." + table.replace(".", "_")
+
+
+def copy_rows(table: str, dump: bytes) -> str:
+    """The seed's one statement for a fed table."""
+    names = ", ".join(_rows(dump)[0].split("|"))
+    return f"INSERT INTO {table} ({names}) SELECT {names} FROM {side(table)}"
+
+
+def inserts(table: str, dump: bytes, into: str) -> list[str]:
+    """The INSERTs that put a dump's rows `into` its side table, `ROWS_TEXT` at a time, each value a character string Db2 converts to the column's type."""
     head, *rows = _rows(dump)
     names = head.split("|")
     values = []
@@ -99,7 +119,16 @@ def inserts(table: str, dump: bytes) -> list[str]:
             raise Unsupported(f"{PREFIX}{table}: a row that does not split into its {len(names)} columns: {row[:80]!r}")
         values.append("(" + ", ".join("NULL" if p == "NULL" else "'" + p[1:-1].replace("'", "''") + "'"
                                       for p in parts) + ")")  # fmt: skip
-    return [f"INSERT INTO {table} ({', '.join(names)}) VALUES\n" + ",\n".join(values)] if values else []
+    head_sql = f"INSERT INTO {into} ({', '.join(names)}) VALUES\n"
+    out: list[list[str]] = []
+    size = 0
+    for row in values:
+        if not out or size + len(row) > ROWS_TEXT:
+            out.append([])
+            size = 0
+        out[-1].append(row)
+        size += len(row) + 2
+    return [head_sql + ",\n".join(rows) for rows in out]
 
 
 def seeded(statements: list[str], fed: dict[str, list[str]]) -> list[str]:
@@ -150,7 +179,7 @@ def hand_over(
             raise Unsupported(f"{feed['step']} left no {PREFIX}{table}")
         dumps[table] = data
         said[PREFIX + table] = f"{feed['step']}.{PREFIX}{table} ({len(_rows(data)) - 1} rows)"
-    made = seeded(statements, {t: inserts(t, d) for t, d in dumps.items()})
+    made = seeded(statements, {t: [copy_rows(t, d)] for t, d in dumps.items()})
     path = feeds.parent / f"{feeds.name}-db2.sql"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(st + ";\n" for st in made), encoding="latin-1")
@@ -160,7 +189,8 @@ def hand_over(
 
 
 def _come_back(case: dict[str, Any], corpus: Path, dumps: dict[str, bytes]) -> None:
-    """Load the tables from the new seed and dump the fed ones: each must be, row for row, what the earlier step left."""
+    """Fill the side tables, load the case's tables from its new seed and dump the fed ones: each must be, row for row, what
+    the earlier step left."""
     equivalence_db2.hold_lock()
     equivalence_db2.create(case, corpus)
     equivalence_db2.columns(next(iter(dumps)))
@@ -168,11 +198,14 @@ def _come_back(case: dict[str, Any], corpus: Path, dumps: dict[str, bytes]) -> N
     for table in dumps:
         if counted := [c for c, identity in equivalence_db2._META.get(equivalence_db2._key(table), []) if identity]:
             raise Unsupported(f"{PREFIX}{table}: identity column {counted[0]}: its counter is not handed over")
+    equivalence_db2._clp("".join(f"DROP TABLE {side(t)};\n" for t in dumps), check=False)  # an earlier hand-over's
     try:
+        equivalence_db2._clp("".join(f"CREATE TABLE {side(t)} LIKE {t};\n" for t in dumps)
+                             + "".join(st + ";\n" for t, d in dumps.items() for st in inserts(t, d, side(t))))  # fmt: skip
         equivalence_db2.reset(case, corpus)
     except RuntimeError as e:  # a row of another table that the fed one no longer allows (a foreign key), among others
         raise Unsupported(f"the tables an earlier step left do not load: {e}") from e
     back = equivalence_db2.dumps(case, list(dumps))
     for table, left in dumps.items():
-        if _rows(back[table]) != _rows(left):
+        if _same_dates(_rows(back[table])) != _same_dates(_rows(left)):
             raise Unsupported(f"{PREFIX}{table} does not come back from Db2 as the earlier step left it")

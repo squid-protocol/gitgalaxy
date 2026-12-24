@@ -1,6 +1,6 @@
 {
   "format": "s4-cycle-proofs/1",
-  "commit": "ea7471d3f",
+  "commit": "d3eea7666",
   "cycles": [
     {
       "case": "carddemo-job-s4-authorizations",
@@ -89,6 +89,23 @@
           "F7"
         ]
       }
+    },
+    {
+      "case": "cbsa-job-s4-accounts",
+      "corpus": "cics-banking-sample-application-cbsa",
+      "steps": 5,
+      "tasks": [
+        "cbsa-bnk1cra"
+      ],
+      "proven_jobs": [
+        "BANKDATA"
+      ],
+      "not_proven": {},
+      "assumed_jobs": {
+        "BTCHSQL": [
+          "Q11"
+        ]
+      }
     }
   ],
   "estates": {
@@ -141,9 +158,16 @@
       }
     },
     "cics-banking-sample-application-cbsa": {
-      "proven_jobs": [],
-      "not_proven": {
-        "BANKDATA": "in no cycle case"
+      "proven_jobs": [
+        "BANKDATA"
+      ],
+      "not_proven": {},
+      "assumed_jobs": {
+        "BTCHSQL": {
+          "registers": [
+            "Q11"
+          ]
+        }
       }
     },
     "cics-genapp": {

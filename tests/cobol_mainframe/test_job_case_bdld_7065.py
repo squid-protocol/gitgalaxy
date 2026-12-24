@@ -39,3 +39,9 @@ def test_a_crucible_is_found_in_its_own_checkout_and_any_other_corpus_under_the_
     case = json.loads((JOBS / "estate-job-bdldset.json").read_text(encoding="utf-8"))
     assert equivalence_forged_utility.corpus_of(case) == tmp_path / "crucible"
     assert equivalence_forged_utility.corpus_of({"corpus": "zecs"}) == tmp_path / "corpora" / "zecs"
+
+
+def test_the_file_the_generated_job_writes_is_compared():
+    """A plain catalogued data set is compared only when the spec names it: without this the step's return code was all."""
+    spec = json.loads((JOBS / "estate-job-bdldset.forged.json").read_text(encoding="utf-8"))
+    assert [(f["dd"], f["dataset"]) for f in spec["final_outputs"]] == [("SORTOUT", "PROD.BDLD.SETOUT")]

@@ -26,5 +26,13 @@
         "SET010"
       ]
     }
+  ],
+  "final_outputs": [
+    {
+      "case": "est-bdld-sort-bdldset",
+      "dd": "SORTOUT",
+      "job": "BDLDSET",
+      "dataset": "PROD.BDLD.SETOUT"
+    }
   ]
 }

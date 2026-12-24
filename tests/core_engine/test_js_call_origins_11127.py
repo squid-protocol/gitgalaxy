@@ -165,6 +165,10 @@ def test_the_returned_array_keeps_only_the_functions_declared_inside_by_position
     # a nested function's return is not the factory's; two returns of its own are not one answer
     assert js_returned_names("function f() {\n  function a() {\n    return [a];\n  }\n}\n") == ""
     assert js_returned_names(body % "return [add];\n  return [sub];") == ""
+    # a guard return hands nothing to a destructure; any other second value leaves it unknown
+    assert js_returned_names(body % "if (x) return null;\n  return [add];") == "add"
+    assert js_returned_names(body % "if (x) return;\n  if (y) return [add];\n  return [add];") == "add"
+    assert js_returned_names(body % "if (x) return other;\n  return [add];") == ""
 
 
 def test_a_renamed_member_carries_the_name_the_factory_returned():

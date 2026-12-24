@@ -1220,12 +1220,14 @@ _JS_RETURN_ARRAY = re.compile(
     r"(?<![\w$.])return[ \t]{1,40}\[(?P<items>[\w$, \t\r\n]{1,400})\](?:[ \t]{1,8}as[ \t]{1,8}const)?"
     r"(?=[ \t]{0,40}(?:;|\}|\r?\n|$))"
 )
+# `return;` / `return null`: a guard return, which hands no element to a destructure
+_JS_EMPTY_RETURN = re.compile(r"return(?:[ \t]{1,40}(?:null|undefined))?(?=[ \t]{0,40}(?:;|\}|\r?\n|$))")
 
 
 def js_returned_names(code: str) -> str:
     """ "add,,sub": by position, the names declared inside unit `code` that its own `return [..]` hands back ("" for an
-    element that is not one of them). Empty when the unit's body has no such return, more than one `return` of its own
-    or none of the elements is declared inside."""
+    element that is not one of them). Empty when the unit's body has no such return, when its own returns are not all
+    that one array or empty (`return null`), or when none of the elements is declared inside."""
     opened = code.find("{")
     if opened < 0:
         return ""
@@ -1238,10 +1240,18 @@ def js_returned_names(code: str) -> str:
             depth -= 1
         elif depth == 1:
             own.append(opened + m.start())
-    if len(own) != 1 or not (found := _JS_RETURN_ARRAY.match(code, own[0])):
+    arrays: set[tuple[str, ...]] = set()
+    first = 0
+    for at in own:
+        if found := _JS_RETURN_ARRAY.match(code, at):
+            arrays.add(tuple(item.strip() for item in found.group("items").split(",")))
+            first = first or at
+        elif not _JS_EMPTY_RETURN.match(code, at):
+            return ""
+    if len(arrays) != 1:
         return ""
-    declared = set(_JS_ANY_DECL.findall(code, opened, own[0]))
-    names = [item.strip() for item in found.group("items").split(",")]
+    declared = set(_JS_ANY_DECL.findall(code, opened, first))
+    names = arrays.pop()
     kept = [name if name in declared else "" for name in names]
     return ",".join(kept) if any(kept) else ""
 

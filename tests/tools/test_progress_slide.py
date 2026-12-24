@@ -416,7 +416,7 @@ def _s_caption(sy):
     a2, a5 = sy.get("assumed_from_s1", 0), sy.get("s5_assumed", 0)
     apart = [a2, a2 - sy.get("s2_assumed", 0), sy.get("s4_assumed", 0) + a5 - sy.get("assumed_from_s4", 0), a5]
     rungs = [(f"S{i + 2}", sum(held[i:]), a) for i, a in enumerate(apart)]
-    return " · ".join(f"{lv}: {n + a}{'*' * bool(a)}" for lv, n, a in rungs if n or a or lv == "S2")
+    return " · ".join(f"{lv} {n + a}{'*' * bool(a)}" for lv, n, a in rungs if n or a or lv == "S2")
 
 
 def test_each_training_codebase_has_an_s_bar_from_the_report(report):
@@ -560,7 +560,7 @@ def test_an_assumed_job_is_counted_at_the_rung_it_reaches_with_a_footnote(report
     e["system"].update(levels={"S0": 0, "S1": 6, "S2": 1, "S3": 2, "S4": 1}, of=10, assumed={"X": {}},
                        s2_assumed=1, s3_assumed=2, s4_assumed=1, assumed_from_s1=4)  # fmt: skip
     svg = ps.render(rep)
-    assert any("S1: 10 · S2: 8* · S3: 6* · S4: 2* / 10 operating" in t and "assumed" not in t for t in _texts(svg))
+    assert any("S1 10 · S2 8* · S3 6* · S4 2* / 10 operating" in t and "assumed" not in t for t in _texts(svg))
     nm = ps.ESTATE_NAMES.get(key, key)
     mine = [t for t in _titles(svg) if t.startswith(f"{nm}: ") and re.search(r" jobs? at S\d", t)]
     assert [t.removeprefix(f"{nm}: ") for t in mine][1:] == [

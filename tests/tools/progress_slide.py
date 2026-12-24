@@ -600,9 +600,9 @@ def render(prog: dict[str, Any]) -> str:
         a2, a3, a4, a5 = _assumed_from(sy)  # every job at the rung, cumulative; the `*` is the footnote's
         parts = []
         if s1_n is not None:
-            parts.append(f"S1: {s1_n + s2_n}")
+            parts.append(f"S1 {s1_n + s2_n}")
         rungs = [("S2", s2_n, a2), ("S3", s3_n, a3), ("S4", s4_n, a4), ("S5", s5_n, a5)]
-        shown = [f"{lv}: {n + a}{'*' * bool(a)}" for lv, n, a in rungs if n or a or lv == "S2"]
+        shown = [f"{lv} {n + a}{'*' * bool(a)}" for lv, n, a in rungs if n or a or lv == "S2"]
         parts.append(f"{' · '.join(shown)} / {of} {what}")
         cl = sy.get("classes") or {}
         if sy.get("denominator") == "operating" and cl:
@@ -701,7 +701,7 @@ def render(prog: dict[str, Any]) -> str:
                 r_x + r_w - 14, y + 22, f"({', '.join(unmeasured)} not measured yet)", cls="t3", size=11.5, anchor="end"
             )
         elif any(e["system"].get("assumed_from_s1") for e in estates.values() if e.get("system")):
-            s.text(r_x + r_w - 14, y + 22, "* some assumed, see the footnote", cls="t3", size=11.5, anchor="end")
+            s.text(r_x + r_w - 14, y + 22, "* see the footnote", cls="t3", size=11.5, anchor="end")
     y += leg_h + 24
 
     band(

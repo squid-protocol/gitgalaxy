@@ -26,7 +26,7 @@ from decimal import Decimal
 import gitgalaxy.tools.cobol_to_java.det.expr as E
 import gitgalaxy.tools.cobol_to_java.det.layout as L
 import gitgalaxy.tools.cobol_to_java.det.stmt as S
-from gitgalaxy.tools.cobol_to_java.det.cics_common import LIBRARY, _extents, _occurs_chain
+from gitgalaxy.tools.cobol_to_java.det.cics_common import LIBRARY, CicsError, _extents, _occurs_chain, parse_exec
 
 _WORD = re.compile(r"[A-Z0-9][A-Z0-9-]*")
 # a program name the port matches: IBM's PGMNAME(COMPAT) names are at most 8 characters, uppercase (PGMNAME(MIXED) /
@@ -125,8 +125,6 @@ def _overlap_names(gen, it: L.Item) -> set[str]:
 
 def _exec_cics(text: str) -> tuple[list[str], dict[str, str | None]] | None:
     """The verb words and options of an EXEC CICS statement; None for any other EXEC, or one that cannot be read."""
-    from gitgalaxy.tools.cobol_to_java.det.cics import CicsError, parse_exec
-
     if not re.match(r"(?i)\s*EXEC\s+CICS\s", text):
         return None
     try:

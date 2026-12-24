@@ -34,16 +34,16 @@ _TUPLE_ASSIGN = re.compile(
     + r"){1,20})(?:[ \t]*,)?(?:[ \t]*\))?[ \t]*=(?!=)([^\n]{0,300})"
 )
 # the second and later targets of `a = self.b = ...`
-_CHAIN_TARGET = re.compile(r"[ \t]*(" + _TARGET + r")[ \t]*=(?!=)[ \t]*")
+_CHAIN_TARGET = re.compile(r"\A[ \t]*(" + _TARGET + r")[ \t]*=(?!=)[ \t]*")
 _CHAIN_HEAD = re.compile(r"(?m)^[ \t]*" + _TARGET + r"[ \t]*=(?!=)")
-_CLASS_HEADER = re.compile(r"[ \t]*class[ \t]+(" + _NAME + ")")
+_CLASS_HEADER = re.compile(r"\A[ \t]*class[ \t]+(" + _NAME + ")")
 _BLOCK_HEADER = re.compile(r"(?:class|def|async[ \t]+def)\b")
 # the targets a class-body statement binds, before `=`
 _BODY_TARGETS = re.compile(
-    r"([ \t]*)(" + _NAME + r"(?:[ \t]*,[ \t]*" + _NAME + r"){0,20})(?=[ \t]*(?::[^=\n]{1,200})?=(?!=))"
+    r"\A([ \t]*)(" + _NAME + r"(?:[ \t]*,[ \t]*" + _NAME + r"){0,20})(?=[ \t]*(?::[^=\n]{1,200})?=(?!=))"
 )
-# a field whose instance attribute is an object of the class it names, not the field's (Django relations)
-_RELATION_FIELD = re.compile(r"=[^(\n]{0,120}?(?:ForeignKey|OneToOneField|ForeignObject|ParentalKey)[ \t]*[\[(]")
+# fields whose instance attribute is an object of the class they name, not the field's (Django relations)
+_RELATION_FIELDS = frozenset({"ForeignKey", "OneToOneField", "ForeignObject", "ParentalKey"})
 
 # Lower-case standard-library factories whose result is always the library's object. Not a general rule: `copy.copy`
 # or `typing.cast` hand back what they are given.
@@ -104,7 +104,7 @@ def tuple_bindings(text: str) -> Iterator[tuple[str, str]]:
             items = _split_items(value[1:-1])
         if items is None or len(items) != len(targets):
             items = [""] * len(targets)
-        yield from zip(targets, items)
+        yield from zip(targets, items, strict=True)
 
 
 def multi_target_names(text: str) -> set[str]:
@@ -116,6 +116,11 @@ def multi_target_names(text: str) -> set[str]:
             names.update(more)
             names.add(m.group(0).partition("=")[0].strip())
     return names
+
+
+def _is_relation_field(statement: str) -> bool:
+    called = statement.partition("=")[2].partition("(")[0].partition("[")[0]
+    return called.strip().rpartition(".")[2] in _RELATION_FIELDS
 
 
 def class_bodies(code: str, module_text: str) -> Iterator[tuple[str, str]]:
@@ -143,7 +148,7 @@ def class_bodies(code: str, module_text: str) -> Iterator[tuple[str, str]]:
                     nested = None
                 if nested is None and _BLOCK_HEADER.match(stripped):
                     nested = own
-                elif nested is None and not _RELATION_FIELD.search(statement):
+                elif nested is None and not _is_relation_field(statement):
                     body.append(
                         _BODY_TARGETS.sub(
                             lambda m: m.group(1) + ", ".join("self." + n.strip() for n in m.group(2).split(",")),

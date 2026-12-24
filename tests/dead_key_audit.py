@@ -409,6 +409,8 @@ ALLOWLIST = {
     "sbcs": "EBCDIC DBCS table key (JSON-written by tests/tools/gen_ebcdic_dbcs.py)",
     "dbcs": "EBCDIC DBCS table key (JSON-written by tests/tools/gen_ebcdic_dbcs.py)",
     "encode_overrides": "EBCDIC DBCS table key (JSON-written by tests/tools/gen_ebcdic_dbcs.py)",
+    # Assembler DCB operand: written by the `{key: keys[key] for key in _ASM_DCB_KEYS}` comprehension (#11688).
+    "macrf": "DCB keyword copied from the source by det/contract.py _asm_dcbs, a comprehension the walker cannot see",
 }
 
 

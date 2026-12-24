@@ -1344,12 +1344,54 @@ def _asm(src: str) -> list[dict]:
 
 def test_assembler_file_macros_are_listed_per_dcb_with_the_dcb_exits() -> None:
     assert _asm(ASM_SAMPLE) == [
-        {"kind": "open", "file": "FILEOUT", "mode": "OUTPUT", "ddname": "OUTDD", "synad": "BADOUT"},
-        {"kind": "open", "file": "FILEIN", "mode": "INPUT", "ddname": "INDD", "eodad": "READIEOF"},
-        {"kind": "get", "file": "FILEIN", "record": "INREC", "ddname": "INDD", "eodad": "READIEOF"},
-        {"kind": "put", "file": "FILEOUT", "record": "OUTREC", "ddname": "OUTDD", "synad": "BADOUT"},
-        {"kind": "close", "file": "FILEOUT", "ddname": "OUTDD", "synad": "BADOUT"},
-        {"kind": "close", "file": "FILEIN", "ddname": "INDD", "eodad": "READIEOF"},
+        {
+            "kind": "open",
+            "file": "FILEOUT",
+            "mode": "OUTPUT",
+            "ddname": "OUTDD",
+            "dsorg": "PS",
+            "recfm": "FB",
+            "macrf": "(PM)",
+            "synad": "BADOUT",
+        },
+        {
+            "kind": "open",
+            "file": "FILEIN",
+            "mode": "INPUT",
+            "ddname": "INDD",
+            "dsorg": "PS",
+            "macrf": "(GM)",
+            "eodad": "READIEOF",
+        },
+        {
+            "kind": "get",
+            "file": "FILEIN",
+            "record": "INREC",
+            "ddname": "INDD",
+            "dsorg": "PS",
+            "macrf": "(GM)",
+            "eodad": "READIEOF",
+        },
+        {
+            "kind": "put",
+            "file": "FILEOUT",
+            "record": "OUTREC",
+            "ddname": "OUTDD",
+            "dsorg": "PS",
+            "recfm": "FB",
+            "macrf": "(PM)",
+            "synad": "BADOUT",
+        },
+        {
+            "kind": "close",
+            "file": "FILEOUT",
+            "ddname": "OUTDD",
+            "dsorg": "PS",
+            "recfm": "FB",
+            "macrf": "(PM)",
+            "synad": "BADOUT",
+        },
+        {"kind": "close", "file": "FILEIN", "ddname": "INDD", "dsorg": "PS", "macrf": "(GM)", "eodad": "READIEOF"},
         {"kind": "close", "unparsed": "CLOSE FILEIN,MF=(E,LIST)"},
     ]
     assert [e["line"] for e in K.source_effects(ASM_SAMPLE, cobol=False)][:4] == [2, 2, 3, 4]
@@ -1377,10 +1419,16 @@ def test_assembler_macro_continuation_and_locate_mode() -> None:
 
 def test_assembler_file_macros_render_and_are_deterministic() -> None:
     c = K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM")
-    assert c["schema_version"] == 12
+    assert c["schema_version"] == 13
     md = K.render_markdown(c)
-    assert "- line 2: Assembler OPEN `FILEOUT` OUTPUT (DCB: DDNAME `OUTDD`, SYNAD `BADOUT`)" in md
-    assert "- line 3: Assembler GET `FILEIN` record `INREC` (DCB: DDNAME `INDD`, EODAD `READIEOF`)" in md
+    assert (
+        "- line 2: Assembler OPEN `FILEOUT` OUTPUT (DCB: DDNAME `OUTDD`, DSORG `PS`, RECFM `FB`, MACRF `(PM)`, SYNAD `BADOUT`)"
+        in md
+    )
+    assert (
+        "- line 3: Assembler GET `FILEIN` record `INREC` (DCB: DDNAME `INDD`, DSORG `PS`, MACRF `(GM)`, EODAD `READIEOF`)"
+        in md
+    )
     assert "Assembler CLOSE (unparsed, keep as is): `CLOSE FILEIN,MF=(E,LIST)`" in md
     assert K.to_json(c) == K.to_json(K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM"))
     assert [e["kind"] for e in K.build_contract("Demo", JAVA, ASM_SAMPLE, "x.cbl")["effects"]] != []
@@ -1521,12 +1569,14 @@ def test_conditional_assembly_with_no_effect_lists_nothing(tmp_path: Path) -> No
 def test_pinned_carddemo_assembler_reads_its_macro_libraries() -> None:
     app = _corpus("aws-mainframe-modernization-carddemo") / "app"
     dirs = [app / "asm", app / "maclib"]
-    got = _asm_listed(read_source(app / "asm/MVSWAIT.asm").text, dirs)
+    listed = _asm_listed(read_source(app / "asm/MVSWAIT.asm").text, dirs)
+    got = [e for e in listed if e[1] not in ("end", "return_code")]
     assert [(kind, text, member) for _, kind, text, member in got] == [("stimer", "WAIT,BINTVL=BINLBL", "ASMWAIT.mac")]
     text = read_source(app / "asm/MVSWAIT.asm").text.splitlines()
     assert text[got[0][0] - 1].split()[0] == "ASMWAIT"
-    assert _asm_listed(read_source(app / "asm/COBDATFT.asm").text, dirs) == []
-    assert _asm_listed(read_source(app / "asm/COBDATFT.asm").text) == [
+    text = read_source(app / "asm/COBDATFT.asm").text
+    assert [k for _, k, *_ in _asm_listed(text, dirs) if k not in ("end", "return_code")] == []
+    assert [e for e in _asm_listed(text) if e[1] == "copy"] == [
         (e, "copy", "COPY COCDATFT", None)
         for e, line in enumerate(read_source(app / "asm/COBDATFT.asm").text.splitlines(), 1)
         if line.split()[:2] == ["COPY", "COCDATFT"]
@@ -1568,3 +1618,137 @@ def test_pinned_zecs_assembler_lists_every_exec_cics(name: str) -> None:
     got = K.source_effects(text, cobol=False)
     assert [e["line"] for e in got if e["kind"] == "cics"] == written
     assert all(e["verb"] for e in got if e["kind"] == "cics")
+
+
+def _ends(src: str) -> list[tuple]:
+    return [
+        (e["line"], e["text"], e.get("conditional", False), e.get("internal", False))
+        for e in K.source_effects(src, cobol=False)
+        if e["kind"] == "end"
+    ]
+
+
+def _r15(src: str) -> list[str]:
+    return [e["text"] for e in K.source_effects(src, cobol=False) if e["kind"] == "return_code"]
+
+
+def test_every_dcb_attribute_is_listed_as_written_and_none_is_invented() -> None:
+    src = (
+        _cont("F1       DCB   DDNAME=D1,DSORG=PS,RECFM=VBA,LRECL=137,BLKSIZE=27998,")
+        + _cont("               MACRF=(GM,PL),EODAD=E1,SYNAD=S1,")
+        + "               EXLST=X1,BUFNO=5,LRECLX=9\n"
+        + "F2       DCB   BUFNO=2\n"
+        + "         OPEN  (F1,,F2)\n"
+    )
+    assert _asm(src) == [
+        {
+            "kind": "open",
+            "file": "F1",
+            "mode": "INPUT",
+            "ddname": "D1",
+            "dsorg": "PS",
+            "recfm": "VBA",
+            "lrecl": "137",
+            "blksize": "27998",
+            "macrf": "(GM,PL)",
+            "eodad": "E1",
+            "synad": "S1",
+            "exlst": "X1",
+        },  # fmt: skip
+        {"kind": "open", "file": "F2", "mode": "INPUT"},
+    ]
+    md = K.render_markdown(K.build_contract("Demo", JAVA, src, "X.asm"))
+    assert "RECFM `VBA`, LRECL `137`, BLKSIZE `27998`, MACRF `(GM,PL)`" in md
+
+
+def test_the_dcbe_takes_precedence_and_a_missing_one_is_named() -> None:
+    src = (
+        "F1       DCB   DDNAME=D1,BLKSIZE=80,EODAD=OLD,SYNAD=KEPT,DCBE=X1\n"
+        "X1       DCBE  BLKSIZE=0,EODAD=NEW,RMODE31=BUFF\n"
+        "F2       DCB   DDNAME=D2,EODAD=E2,DCBE=GONE\n"
+        "         CLOSE (F1,,F2)\n"
+    )
+    assert _asm(src) == [
+        {"kind": "close", "file": "F1", "ddname": "D1", "blksize": "0", "eodad": "NEW", "synad": "KEPT"},
+        {"kind": "close", "file": "F2", "ddname": "D2", "eodad": "E2", "dcbe": "GONE"},
+    ]
+
+
+@pytest.mark.parametrize(
+    ("statement", "conditional"),
+    [
+        ("BR    14", False),
+        ("BR    R14", False),
+        ("BR    RET", False),
+        ("BCR   15,14", False),
+        ("BCR   B'1111',R14", False),
+        ("BCR   X'F',14", False),
+        ("BCR   8,14", True),
+        ("BZR   R14", True),
+        ("BNER  14", True),
+        ("BSM   0,14", False),
+        ("RETURN (14,12),RC=0", False),
+        ("DFHEIRET RCREG=15", False),
+    ],
+)
+def test_every_return_form_is_a_program_end(statement: str, conditional: bool) -> None:
+    got = _ends(f"RET      EQU   14\n         {statement}\n")
+    assert got == [(2, " ".join(statement.split()), conditional, False)]
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "BR    1",
+        "BR    R10",
+        "BCR   0,14",
+        "BSM   14,15",
+        "B     RETURN",
+        "BALR  14,15",
+        "BR    NOWHERE",
+        "BCR   15,R1",
+    ],
+)
+def test_a_branch_that_is_no_return_ends_nothing(statement: str) -> None:
+    assert _ends(f"         {statement}\n") == []
+    assert _r15(f"         SR    15,15\n         {statement}\n") == []
+
+
+def test_a_return_is_marked_when_the_source_calls_its_own_labels_through_14() -> None:
+    src = "         BAS   R14,SUB\n         RETURN\nSUB      BR    R14\n"
+    assert _ends(src) == [(2, "RETURN", False, False), (3, "BR R14", False, True)]
+    md = K.render_markdown(K.build_contract("Demo", JAVA, src, "X.asm"))
+    assert "Assembler program end `BR R14` (may be an internal subroutine's return)" in md
+    assert "Assembler program end `RETURN`\n" in md
+    assert _ends("         BAS   R10,SUB\n         BR    14\n") == [(2, "BR 14", False, False)]
+
+
+def test_every_instruction_that_sets_register_15_is_listed() -> None:
+    writes = ["SR    15,15", "LA    R15,8", "LH    RC,CODE", "LM    14,12,12(13)", "LM    R15,R1,AREA",
+              "LM    R2,R15,AREA", "M     14,=F'2'", "DR    R14,R3", "SLDL  14,4", "L     X'F',SAVE"]  # fmt: skip
+    others = ["ST    15,SAVE", "C     15,=F'0'", "CR    15,15", "LTR   R15,R15", "LR    15,15", "BALR  14,15",
+              "LM    R0,R2,AREA", "LM    R2,R12,AREA", "M     2,=F'2'", "LA    14,8", "MVC   15(4,1),X"]  # fmt: skip
+    src = "RC       EQU   15\n" + "".join(f"         {s}\n" for s in writes + others)
+    assert _r15(src) == []  # no return: register 15 is nobody's return code
+    assert _r15(src + "         BR    14\n") == [" ".join(s.split()) for s in writes]
+    md = K.render_markdown(K.build_contract("Demo", JAVA, src + "         BR 14\n", "X.asm"))
+    assert "Assembler sets register 15, where the return code is left: `SR 15,15`" in md
+
+
+@pytest.mark.parametrize(
+    ("app", "program", "listed"),
+    [
+        (CARDDEMO, "app/asm/COBDATFT.asm", [(60, "return_code"), (61, "return_code"), (62, "end")]),
+        (CARDDEMO, "app/asm/MVSWAIT.asm", [(24, "return_code"), (27, "end")]),
+        ("zecs", "Source/ZECS002.asm", [(239, "end"), (249, "end"), (259, "end"), (308, "end")]),
+        ("zecs", "Source/ZECSNC.asm", [(232, "end")]),
+    ],
+)
+def test_pinned_burned_assembler_ends_are_listed_exactly(app: str, program: str, listed: list) -> None:
+    root = _corpus(app)
+    dirs = [root / "app/asm", root / "app/maclib"] if app == CARDDEMO else []
+    got = K.source_effects(read_source(root / program).text, cobol=False, macro_dirs=dirs)
+    assert [(e["line"], e["kind"]) for e in got if e["kind"] in ("end", "return_code")] == listed
+    assert [e.get("internal", False) for e in got if e["kind"] == "end"] == [app == "zecs"] * sum(
+        kind == "end" for _, kind in listed
+    )

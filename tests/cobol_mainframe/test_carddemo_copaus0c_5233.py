@@ -40,6 +40,8 @@ SCENARIOS = [
     "dto-invalid-key", "select-row-without-key", "invalid-key-typed-outputs",
     # #11193: a typed row date, credit balance and header time on an invalid key
     "invalid-key-typed-date-balance",
+    # #11193: the typed caller's page after its last page key
+    "dto-pf8-last-page-key",
 ]  # fmt: skip
 
 

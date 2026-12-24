@@ -1641,3 +1641,36 @@ expect = ["app.py:main -> util.py:Jar", "app.py:main -> util.py:store"]
 [case.files]
 "app.py" = "import copy\n\nfrom util import Jar\n\n\ndef main(value):\n    jar = copy.copy(Jar())\n    jar.store(value)\n"
 "util.py" = "class Jar:\n    def store(self, value):\n        return value\n"
+
+[[case]]
+id = "CALL-PY-108"
+kind = "call"
+title = "a stdlib object held in self.x by one method (threading.Event) draws no edge from another to a same-named repo method"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:run -> util.py:go"]
+[case.files]
+"app.py" = "import threading\n\nimport util\n\n\nclass Job:\n    def __init__(self):\n        self.done = None\n\n    def start(self):\n        self.done = threading.Event()\n\n    def run(self):\n        util.go()\n        self.done.set()\n"
+"util.py" = "def go():\n    return 1\n\n\nclass Jar:\n    def set(self, key=None):\n        return key\n"
+
+[[case]]
+id = "CALL-PY-109"
+kind = "call"
+title = "a lower-case stdlib factory's object (collections.deque) draws no edge to a same-named repo method"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> util.py:go"]
+[case.files]
+"app.py" = "from collections import deque\n\nimport util\n\n\ndef main():\n    util.go()\n    pending = deque()\n    pending.append(1)\n"
+"util.py" = "def go():\n    return 1\n\n\nclass Log:\n    def append(self, row):\n        return row\n"
+
+[[case]]
+id = "CALL-PY-110"
+kind = "call"
+title = "a stdlib class method's object (datetime.datetime.now) draws no edge to a same-named repo method"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> util.py:go"]
+[case.files]
+"app.py" = "import datetime\n\nimport util\n\n\ndef main():\n    util.go()\n    started = datetime.datetime.now()\n    return started.replace(microsecond=0)\n"
+"util.py" = "def go():\n    return 1\n\n\nclass Text:\n    def replace(self, old, new):\n        return new\n"

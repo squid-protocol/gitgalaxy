@@ -665,6 +665,17 @@
    "done": true,
    "about": "IBM's DSNTIAUL with PARMS('SQL') (each SELECT of SYSIN unloaded to SYSREC00, SYSREC01, ...) as a second implementation of det/dsntiaul.py, checked against the model by tests/cobol_mainframe/test_dsntiaul_java_10497.py. Not wired into the job harness or the batch forge yet (#10497).",
    "plumbing": []
+  },
+  {
+   "id": "PDF",
+   "prefix": "PDF",
+   "title": "TXT2PDF step (job harness)",
+   "files": [
+    "job/Txt2pdf.java"
+   ],
+   "done": true,
+   "about": "The TXT2PDF exec's IN / OUT / BROWSE command as our own PDF writer, from the exec's user manual and ISO 32000-1 only (its source was not read), checked by tests/cobol_mainframe/test_txt2pdf_java.py. The batch forge runs it (JclSteps.txt2pdf, register X88); the job case is carddemo-job-txt2pdf1.",
+   "plumbing": []
   }
  ],
  "rules": [
@@ -5715,6 +5726,42 @@
    "register": [
     "Q11"
    ],
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-PDF-COMMAND",
+   "family": "PDF",
+   "title": "The TXT2PDF command read as keyword and argument pairs: IN and OUT required, BROWSE checked and without effect in a batch job; every other keyword is refused by name",
+   "methods": [
+    "parse",
+    "words"
+   ],
+   "ibm": null,
+   "ibm_note": "TXT2PDF is not an IBM program, so no IBM manual applies. The reference is its own user manual (USAGE), which also gives the defaults; the program was not run for comparison.",
+   "options": [],
+   "register": [
+    "X88"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-PDF-WRITE",
+   "family": "PDF",
+   "title": "One line of Courier 9 per text record, 80 lines to a letter page, as an uncompressed PDF 1.4 file; an empty input, text past column 100 and a character outside WinAnsiEncoding are refused by name",
+   "methods": [
+    "pdf",
+    "object",
+    "page",
+    "line"
+   ],
+   "ibm": null,
+   "ibm_note": "TXT2PDF is not an IBM program, so no IBM manual applies. The reference is its own user manual (USAGE), which also gives the defaults; the file format is ISO 32000-1. ASSUMED, the manual being silent: the refusal of long lines and of control characters, the font encoding, the first baseline and the undrawn trailing blanks. The bytes are not the program's own.",
+   "options": [],
+   "register": [
+    "X88"
+   ],
+   "status": "ASSUMED",
    "calibration": "uncalibrated"
   }
  ]

@@ -19,7 +19,7 @@ An operating job with a step that runs a program the L ladder excludes (`ladder_
 rejects, ...) can never be proven. It is listed in the estate's `unprovable_jobs` with the blocking issue (#10497).
 So is one with a step that runs an IBM program whose output layout IBM does not publish (`UNPUBLISHED_OUTPUT`): a model
 of it would be a guess, and a step run on an assumption credits nothing (#10496). And so is one with a step no oracle can
-run (`NO_ORACLE_STEP`: a file transfer to a remote server, a REXX the estate does not ship, Db2's own SQL programs).
+run (`NO_ORACLE_STEP`: a file transfer to a remote server, Db2's own SQL programs).
 
 An operating job whose case runs only on an assumption is listed in the estate's `assumed_jobs` with its cases and the
 register entry it rests on (`ASSUMED_BLOCKERS`, #10497): not proven, and not a job nobody has worked. The ones the owner
@@ -68,10 +68,6 @@ UNPUBLISHED_OUTPUT: dict[tuple[str, str], dict[str, str]] = {
 # the mainframe datasets unchanged would drop the transfer, which is all the step does.
 NO_ORACLE_STEP: dict[tuple[str, str], dict[str, str]] = {
     ("aws-mainframe-modernization-carddemo", "FTP"): {"kind": "no_oracle", "issue": "#10493"},
-    # TXT2PDF (#11320): a third-party REXX the estate does not ship (SYSEXEC names a data set outside the repo), and the
-    # generated step is a stub that writes no PDF, so there is no Java side to compare. Its author publishes a version under
-    # the GPL that a REXX interpreter could run as a reference; whether to use it is the owner's decision.
-    ("aws-mainframe-modernization-carddemo", "TXT2PDF"): {"kind": "no_oracle", "issue": "#11320"},
     # Db2's DSNTIAD (#11322) runs the DDL in SYSIN against a Db2 subsystem. The forge's DSNTIAD is a stub that runs no SQL
     # (register Q12, ASSUMED), so there is no Java side to compare.
     ("cics-genapp", "DSNTIAD"): {"kind": "no_oracle", "issue": "#11322"},
@@ -89,6 +85,7 @@ ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
     ("aws-mainframe-modernization-carddemo", "PRTCATBL"): {"register": "F4", "issue": "#4890"},
     ("aws-mainframe-modernization-carddemo", "TRANEXTR"): {"register": "F7", "issue": "#10497"},
     ("aws-mainframe-modernization-carddemo", "TRANIDX"): {"register": "F4", "issue": "#10496"},
+    ("aws-mainframe-modernization-carddemo", "TXT2PDF1"): {"register": "X88", "issue": "#11320"},
     ("cics-banking-sample-application-cbsa", "BTCHSQL"): {"register": "Q11", "issue": "#11322"},
 }
 
@@ -99,6 +96,7 @@ ASSUMED_CREDIT: frozenset[tuple[str, str]] = frozenset(
     {
         ("aws-mainframe-modernization-carddemo", "PRTCATBL"),
         ("aws-mainframe-modernization-carddemo", "TRANEXTR"),
+        ("aws-mainframe-modernization-carddemo", "TXT2PDF1"),
         ("cics-banking-sample-application-cbsa", "BTCHSQL"),
     }
 )

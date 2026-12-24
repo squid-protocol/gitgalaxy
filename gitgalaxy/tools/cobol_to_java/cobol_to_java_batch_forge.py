@@ -122,19 +122,19 @@ IMS_UTILITIES = {
 }
 # #11320 (register X87, ASSUMED): steps with no oracle are modelled as "ends RC 0, moves nothing, the log says so" (the
 # SDSF shape, X79). DFSURGU0 under a DFSRRC00 `ULU` region (the HD unload; its DFSURGU1 output is not written) and the
-# batch FTP client (nothing is sent or received). TXT2PDF: a REXX exec no estate ships, so only the one command shape read
-# from CardDemo's deck (BROWSE Y IN DD:ddname OUT 'dsn') is taken; its PDF data set is not written.
+# batch FTP client (nothing is sent or received).
 _IMS_UNLOAD_PARM = re.compile(
     r"\(?[ \t]{0,8}ULU[ \t]{0,8},[ \t]{0,8}DFSURGU0[ \t]{0,8},[ \t]{0,8}[A-Z0-9$@#]{1,8}[ \t]{0,8}\)?", re.I
 )
 _FTP_RECEIVE = re.compile(r"^[ \t]{0,80}(?:GET|MGET|RECV|MRECV|APPEND)\b", re.I | re.M)
+# TXT2PDF (register X88): a REXX exec no estate ships, so only the one command shape read from CardDemo's deck (BROWSE Y IN
+# DD:ddname OUT 'dsn') is taken; our own writer (cobolrt/job/Txt2pdf.java) makes its PDF.
 _TXT2PDF_DECK = re.compile(
-    r"\s{0,200}%TXT2PDF[ \t]{1,40}BROWSE[ \t]{1,40}Y[ \t]{1,40}IN[ \t]{1,40}DD:([A-Z0-9$@#]{1,8})[ \t]{1,40}"
-    r"(?:\+[ \t]{0,72}\n[ \t]{0,72})?OUT[ \t]{1,40}'[A-Z0-9$@#.]{1,44}'\s{0,200}",
+    r"\s{0,200}(%TXT2PDF[ \t]{1,40}BROWSE[ \t]{1,40}Y[ \t]{1,40}IN[ \t]{1,40}DD:([A-Z0-9$@#]{1,8}))[ \t]{1,40}"
+    r"(?:\+[ \t]{0,72}\n[ \t]{0,72})?(OUT[ \t]{1,40}'[A-Z0-9$@#.]{1,44}')\s{0,200}",
     re.I,
 )
 _ASSUMED_NOTE = {
-    "TXT2PDF": "TXT2PDF not run (ASSUMED, X87): the PDF data set is not written",
     "DFSURGU0": "IMS unload not run (ASSUMED, X87): the DFSURGU1 unload data set is not written",
     "FTP": "FTP not run (ASSUMED, X87): nothing was sent or received",
 }
@@ -197,6 +197,7 @@ class Step:
     dsntep2: str | None = None  # #11321: the SYSIN of a DSNTEP2 step the model runs (cobolrt/job/Dsntep2.java)
     frees: tuple[str, ...] = ()  # #11321: FREE commands after a stubbed DSNTIAD's RUN
     dsntiaul: str | None = None  # #10497: the SYSIN of a DSNTIAUL unload the model runs (cobolrt/job/Dsntiaul.java)
+    txt2pdf: tuple[str, int] | None = None  # X88: the TXT2PDF command (one line) and its input's record length
     assumed: str = ""  # #11320: the log line of a step modelled as "RC 0, moves nothing" (ASSUMED, register X87)
 
     @property
@@ -707,6 +708,7 @@ class BatchForge:
             (st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only)
             or st.dsntiaul is not None
             or st.dsntep2 is not None
+            or st.txt2pdf is not None
             or bool(st.assumed)
             for st in steps
         )
@@ -1038,10 +1040,9 @@ class BatchForge:
 
     def _assume(self, unit: tuple, ordinal: int, st: Step) -> None:
         """#11320 (register X87, ASSUMED): set `st.assumed` for a DFSURGU0 `ULU` unload, an FTP step whose SYSIN deck was read and
-        receives nothing, or a TSO step whose whole SYSTSIN deck is one `%TXT2PDF`; clears the refusal the DL/I region model
-        gave the unload. Any other shape keeps its refusal."""
+        receives nothing; clears the refusal the DL/I region model gave the unload. Any other shape keeps its refusal."""
         if st.program in RUNNERS:
-            self._assume_txt2pdf(unit, ordinal, st)
+            self._txt2pdf_step(unit, ordinal, st)
             return
         if st.key or st.program not in _ASSUMED_NOTE or st.symbol_refused:
             return
@@ -1056,17 +1057,27 @@ class BatchForge:
                 return  # no deck read, or a GET that would write a data set the model does not fill
         st.assumed = _ASSUMED_NOTE[st.program]
 
-    def _assume_txt2pdf(self, unit: tuple, ordinal: int, st: Step) -> None:
-        """#11320 (register X87, ASSUMED): the step stays a named hole unless its in-stream SYSTSIN is that one command and
-        the DD it reads is on the step (without it the exec could not end RC 0)."""
+    def _txt2pdf_step(self, unit: tuple, ordinal: int, st: Step) -> None:
+        """#11320 (register X88): a TSO step whose whole in-stream SYSTSIN is that one command and whose input DD names one
+        data set of fixed-length records runs our own PDF writer. Without the DD the step stays a named hole; an input
+        whose record length no job states is refused by name (the data set alone does not say where a record ends)."""
         decks = self._deck(unit, ordinal, st, "SYSTSIN")
         if st.symbol_refused or len(decks) != 1 or not (m := _TXT2PDF_DECK.fullmatch(decks[0])):
             return
-        if not any(str(d.get("dd") or "").upper() == m.group(1).upper() for d in st.dds):
+        dd = m.group(2).upper()
+        rows = [d for d in st.dds if str(d.get("dd") or "").upper() == dd]
+        if not rows:
             return
         st.runner, st.via, st.program, st.unresolved = st.program, "TSO EXEC", "TXT2PDF", ""
         st.parm = None
-        st.assumed = _ASSUMED_NOTE["TXT2PDF"]
+        if len(rows) > 1 or not rows[0].get("dsn"):
+            st.refused = f"reads {dd}, which is not one data set"
+            return
+        length = self._sort_reclen(unit, st, [dd], rebuilt=True)
+        if isinstance(length, str):
+            st.refused = f"reads {dd}, whose record length is not known: {length}"
+            return
+        st.txt2pdf = (f"{m.group(1)} {m.group(3)}", length[0])
 
     def _sysin_member(self, st: Step, dd: str = "SYSIN") -> str | None:
         """#8886: the text of a SYSIN that is a member of a control-statement library the caller supplied
@@ -1412,6 +1423,7 @@ class BatchForge:
         idcams_used = any(st.idcams_deck for j in self.applications for st in j.steps)
         dsntiaul_used = any(st.dsntiaul is not None for j in self.applications for st in j.steps)
         dsntep2_used = any(st.dsntep2 is not None for j in self.applications for st in j.steps)
+        txt2pdf_used = any(st.txt2pdf is not None for j in self.applications for st in j.steps)
         submit_used = any(
             st.program in COPY and not st.refused and self._reader(st, "SYSUT2")
             for j in self.applications
@@ -1421,6 +1433,7 @@ class BatchForge:
             "IDCAMS": idcams_used,
             "DSNTIAUL": dsntiaul_used,
             "DSNTEP2": dsntep2_used,
+            "TXT2PDF": txt2pdf_used,
             "DB2": dsntiaul_used or dsntep2_used,
             "SUBMIT": bool(submit_used),
         }
@@ -1450,7 +1463,8 @@ class BatchForge:
             out["BatchJobController"] = _CONTROLLER.replace("{pkg}", pkg)
         for j in self.applications:
             out[j.cls] = self._job_source(j)
-        used = [n for n, on in (("Idcams", idcams_used), ("Dsntiaul", dsntiaul_used), ("Dsntep2", dsntep2_used)) if on]
+        models = {"Idcams": idcams_used, "Dsntiaul": dsntiaul_used, "Dsntep2": dsntep2_used, "Txt2pdf": txt2pdf_used}
+        used = [n for n, on in models.items() if on]
         return {("base_pkg", SUBPACKAGE): out, **self._sort_sources(), **self._model_sources(used)}
 
     def dataset_names(self) -> list[str]:
@@ -1705,7 +1719,7 @@ class BatchForge:
             return f"TODO: {st.jcl} runs {p}, which {st.symbol_refused} -- not run: {todo}"
         if st.program is None and st.refused:
             return f"TODO: {st.jcl} {st.refused} -- not run: a utility step to port"
-        if st.assumed:
+        if st.assumed or st.txt2pdf is not None:
             return None
         if p in IMS_UTILITIES and not st.key:  # before the runner's refusal: the DL/I region model refuses ULU / UDR
             return (f"TODO: {st.jcl} runs {p}, an IMS utility that {IMS_UTILITIES[p]} (not modelled) "
@@ -1817,6 +1831,8 @@ class BatchForge:
             return f"steps.ended({head}, 0, {_jstr(why)})"
         if st.assumed:  # #11320: no data effect, RC 0 and the log says what was not done (register X87)
             return f"steps.ended({head}, 0, {_jstr(st.assumed)})"
+        if st.txt2pdf is not None:
+            return f"steps.txt2pdf({head}, {consts}, {_jstr(st.txt2pdf[0])}, {st.txt2pdf[1]})"
         if st.program == "IEFBR14":
             return f"steps.iefbr14({head}, {consts})"
         if st.dsntep2 is not None:  # #11321: PARMS is none or ALIGN; the model refused every other shape
@@ -3305,6 +3321,12 @@ import __BASE__.cobolrt.job.Dsntiaul;
 //{DSNTEP2_IMPORT}
 import __BASE__.cobolrt.job.Dsntep2;
 //{/DSNTEP2_IMPORT}
+//{TXT2PDF_IMPORT}
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import __BASE__.cobolrt.job.Txt2pdf;
+//{/TXT2PDF_IMPORT}
 import java.util.function.IntSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -3898,6 +3920,46 @@ public class JclSteps {
         });
     }
 //{/DSNTEP2_METHOD}
+//{TXT2PDF_METHOD}
+
+    /**
+     * A TSO step running %TXT2PDF: the `lrecl`-byte records of the DD the command names, in the code page the estate's
+     * data sets are held in, written as a PDF by our own writer (`Txt2pdf`; ASSUMED, register X88: not the exec's own
+     * bytes, and the return code 0 is ours). An existing OUT data set is replaced. An empty input, or one the page
+     * cannot show, fails the step by name and writes nothing.
+     */
+    public Tasklet txt2pdf(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
+            String command, int lrecl) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            try {
+                Txt2pdf.Options options = Txt2pdf.parse(command);
+                String in = options.in().substring("DD:".length());
+                Dd source = dds.stream().filter(d -> d.name().equalsIgnoreCase(in)).findFirst().orElseThrow();
+                requireExisting(List.of(source));  // not the exec's own libraries (STEPLIB, SYSEXEC): it is not run
+                byte[] held = Files.readAllBytes(datasets.path(source));
+                if (held.length % lrecl != 0) {
+                    throw new Txt2pdf.Refused(source.dsn() + " is not whole records of " + lrecl + " bytes");
+                }
+                List<byte[]> records = new ArrayList<>();
+                for (int at = 0; at < held.length; at += lrecl) {
+                    records.add(Arrays.copyOfRange(held, at, at + lrecl));
+                }
+                Charset data = Charset.forName(System.getProperty("gitgalaxy.data.charset", "{record_charset}"));
+                byte[] pdf = Txt2pdf.pdf(records, data);
+                String dsn = options.out().replace("'", "");
+                Path out = datasets.path(new Dd("OUT", dsn, "NEW", "CATLG", null));
+                Files.createDirectories(out.getParent() == null ? Path.of(".") : out.getParent());
+                Files.write(out, pdf);
+                LOG.info("{} TXT2PDF (ASSUMED, X88): {} records of {} to {}", jcl, records.size(), source.dsn(), dsn);
+                return 0;
+            } catch (Txt2pdf.Refused e) {
+                throw new UnsupportedOperationException(jcl + " TXT2PDF: " + e.getMessage(), e);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
+    }
+//{/TXT2PDF_METHOD}
 
     /** A step IBM ends before it does its work (a DFSORT ICE043A, #8886): its RC is the one IBM ends it with, the
      *  reason is logged, so COND / IF on it behave as in the chain. */

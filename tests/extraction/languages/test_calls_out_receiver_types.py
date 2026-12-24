@@ -13,13 +13,18 @@ than guessed. Driven through `StructuralExtractor.splice()`, the path a scan tak
 
 from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.core.python_outside_receivers import (
+    chain_targets,
+    class_bodies,
+    class_body_facts,
     class_self_origins,
     drop_rebound_origins,
     inherit_self_facts,
     is_constructor_chain,
     is_outside_receiver,
+    multi_target_names,
     outside_names,
     repo_module_names,
+    tuple_bindings,
 )
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
@@ -169,3 +174,84 @@ def test_a_rebinding_replaces_an_inherited_origin():
     inherit_self_facts(held, {"self.done": "Event", "@from:self.done": "@outside"})
     inherit_self_facts(held, {"self.done": "Jar"})
     assert "@from:self.done" not in held
+
+
+def _module_facts(code: str) -> dict[str, str]:
+    return next(v for k, v in _types(code).items() if k == "__global_context__")
+
+
+def test_an_annotated_none_placeholder_names_a_type_and_no_origin():
+    code = "class Job:\n    def stop(self):\n        self.done: Event = None\n        self.done.set()\n"
+    facts = _types(code)["stop"]
+    assert facts["self.done"] == "Event"
+    assert facts["@none:self.done"] == "1"
+    assert "@from:self.done" not in facts
+
+
+def test_tuple_and_chained_assignments_pair_each_target_with_its_value():
+    assert list(tuple_bindings("a, self.b = f(1, 2), g()  # c, d\n")) == [("a", "f(1, 2)"), ("self.b", "g()")]
+    assert list(tuple_bindings("(a, b) = (X(), None)\n")) == [("a", "X()"), ("b", "None")]
+    # an unpacked call, or a value that does not end on the line, pairs nothing
+    assert list(tuple_bindings("a, b = pair()\n")) == [("a", ""), ("b", "")]
+    assert list(tuple_bindings("a, b = X(\n")) == [("a", ""), ("b", "")]
+    assert chain_targets(" self.b = c = Lock()") == (["self.b", "c"], "Lock()")
+    assert multi_target_names("x = y = f()\nself.a, self.b = 1, 2\nz == 3\n") == {"x", "y", "self.a", "self.b"}
+
+
+def test_tuple_assigned_attributes_keep_their_origins():
+    code = (
+        "class Job:\n"
+        "    def __init__(self):\n"
+        "        self.lock, self.jobs = threading.Lock(), Jar()\n"
+        "        self.a = self.b = threading.Event()\n"
+        "        self.lock.acquire()\n"
+        "        self.jobs.add()\n"
+        "        self.a.set()\n"
+        "        self.b.set()\n"
+    )
+    facts = _types(code)["__init__"]
+    assert facts["@from:self.lock"] == "threading"
+    assert facts["self.jobs"] == "Jar"
+    assert facts["@from:self.a"] == facts["@from:self.b"] == "threading"
+
+
+def test_class_body_attributes_are_recorded_by_class():
+    code = (
+        "class Job(Base,\n"
+        "          metaclass=Meta):\n"
+        "    lock = threading.Lock()\n"
+        "    owner = models.ForeignKey(User)\n"
+        "    done: Event = None\n"
+        "    options = dict(\n"
+        "        timer=threading.Timer(1),\n"
+        "    )\n"
+        "\n"
+        "    class Inner:\n"
+        "        event = threading.Event()\n"
+        "\n"
+        "    def run(self):\n"
+        "        self.lock.acquire()\n"
+        "\n"
+        "    jobs = queue.Queue()\n"
+        "\n"
+        "other = threading.Lock()\n"
+    )
+    found = class_body_facts(_module_facts(code))
+    assert found["Job"]["@from:self.lock"] == "threading"
+    assert found["Job"]["@from:self.jobs"] == "queue"
+    assert found["Job"]["@none:self.done"] == "1"
+    assert found["Inner"]["@from:self.event"] == "threading"
+    # a relation field's instance attribute is the related object; a call's keyword is no attribute
+    for absent in ("self.owner", "self.timer", "self.event", "self.other"):
+        assert absent not in found["Job"]
+
+
+def test_class_bodies_skips_a_header_word_inside_a_literal():
+    code = 'x = """\nclass Not:\n    y = 1\n"""\n'
+    assert list(class_bodies(code, "x = \n\n\n\n")) == []
+
+
+def test_a_rebinding_replaces_the_cls_alias_too():
+    held = {"@from:cls.lock": "@outside", "@from:self.lock": "@outside"}
+    inherit_self_facts(held, {"self.lock": "Jar"})
+    assert held == {"self.lock": "Jar"}

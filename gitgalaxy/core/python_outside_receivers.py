@@ -6,9 +6,11 @@ method or function that merely shares the name is called.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+import re
+from collections.abc import Iterable, Iterator, Mapping
 from typing import Any
 
+from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 from gitgalaxy.standards.stdlib_modules import is_stdlib_module
 
 # the fact key the detector writes beside a receiver's type: the head of the constructor chain that binds it
@@ -17,6 +19,31 @@ ORIGIN_PREFIX = "@from:"
 NONE_PREFIX = "@none:"
 # the head a class's `self.x` origin is held under once the binding file's imports have judged it
 OUTSIDE_ORIGIN = "@outside"
+
+# the module unit's fact for a class-body binding: `@class:<Class>:<fact about self.attr>`
+CLASS_PREFIX = "@class:"
+
+_NAME = "[" + ID_START + "][" + ID_CONTINUE + "]{0,63}"
+_TARGET = r"(?:self\.)?" + _NAME
+# `a, self.b = ...` / `(a, b) = ...`
+_TUPLE_ASSIGN = re.compile(
+    r"(?m)^[ \t]*(?:\([ \t]*)?("
+    + _TARGET
+    + r"(?:[ \t]*,[ \t]*"
+    + _TARGET
+    + r"){1,20})(?:[ \t]*,)?(?:[ \t]*\))?[ \t]*=(?!=)([^\n]{0,300})"
+)
+# the second and later targets of `a = self.b = ...`
+_CHAIN_TARGET = re.compile(r"[ \t]*(" + _TARGET + r")[ \t]*=(?!=)[ \t]*")
+_CHAIN_HEAD = re.compile(r"(?m)^[ \t]*" + _TARGET + r"[ \t]*=(?!=)")
+_CLASS_HEADER = re.compile(r"[ \t]*class[ \t]+(" + _NAME + ")")
+_BLOCK_HEADER = re.compile(r"(?:class|def|async[ \t]+def)\b")
+# the targets a class-body statement binds, before `=`
+_BODY_TARGETS = re.compile(
+    r"([ \t]*)(" + _NAME + r"(?:[ \t]*,[ \t]*" + _NAME + r"){0,20})(?=[ \t]*(?::[^=\n]{1,200})?=(?!=))"
+)
+# a field whose instance attribute is an object of the class it names, not the field's (Django relations)
+_RELATION_FIELD = re.compile(r"=[^(\n]{0,120}?(?:ForeignKey|OneToOneField|ForeignObject|ParentalKey)[ \t]*[\[(]")
 
 # Lower-case standard-library factories whose result is always the library's object. Not a general rule: `copy.copy`
 # or `typing.cast` hand back what they are given.
@@ -38,6 +65,107 @@ def is_constructor_chain(chain: str) -> bool:
     if leaf[:1].isupper() or leaf == "getLogger" or chain in _BARE_FACTORIES:
         return True
     return ".".join(parts[-2:]) in _LIBRARY_FACTORIES
+
+
+def chain_targets(rhs: str) -> tuple[list[str], str]:
+    """(the further targets, the value) of what follows the first `=` of `a = self.b = value`."""
+    more: list[str] = []
+    while m := _CHAIN_TARGET.match(rhs):
+        more.append(m.group(1))
+        rhs = rhs[m.end() :]
+    return more, rhs
+
+
+def _split_items(value: str) -> list[str] | None:
+    """The top-level comma items of a one-line tuple value; None when the line does not hold the whole of it."""
+    items: list[str] = []
+    depth = start = 0
+    for i, ch in enumerate(value):
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and not depth:
+            items.append(value[start:i])
+            start = i + 1
+    items.append(value[start:])
+    if depth:
+        return None
+    return [item.strip() for item in items if item.strip()]
+
+
+def tuple_bindings(text: str) -> Iterator[tuple[str, str]]:
+    """(target, value) for each target of a tuple assignment; the value is "" when the text does not pair them."""
+    for m in _TUPLE_ASSIGN.finditer(text):
+        targets = [t.strip() for t in m.group(1).split(",")]
+        value = m.group(2).partition("#")[0].strip()
+        items = _split_items(value)
+        if items is not None and len(items) == 1 and value.startswith("(") and value.endswith(")"):
+            items = _split_items(value[1:-1])
+        if items is None or len(items) != len(targets):
+            items = [""] * len(targets)
+        yield from zip(targets, items)
+
+
+def multi_target_names(text: str) -> set[str]:
+    """Every name a tuple or chained assignment binds: `_RECV_SELF_ASSIGN` and its kin see single targets only."""
+    names = {name for name, _ in tuple_bindings(text)}
+    for m in _CHAIN_HEAD.finditer(text):
+        more, _ = chain_targets(text[m.end() : m.end() + 300].partition("\n")[0])
+        if more:
+            names.update(more)
+            names.add(m.group(0).partition("=")[0].strip())
+    return names
+
+
+def class_bodies(code: str, module_text: str) -> Iterator[tuple[str, str]]:
+    """(class name, its own statements) with each bound name written `self.name`.
+
+    `module_text` is `code` with every function's span and every literal blanked, line for line. A statement's
+    continuation lines and nested `class` / `def` blocks are left out."""
+    lines = module_text.split("\n")
+    for i, line in enumerate(code.split("\n")[: len(lines)]):
+        header = _CLASS_HEADER.match(line)
+        if not header or not lines[i].lstrip().startswith("class"):
+            continue
+        indent = len(lines[i]) - len(lines[i].lstrip())
+        depth = lines[i].count("(") - lines[i].count(")")
+        nested: int | None = None
+        body: list[str] = []
+        for j in range(i + 1, len(lines)):
+            statement = lines[j]
+            stripped = statement.lstrip()
+            if depth <= 0 and stripped:
+                own = len(statement) - len(stripped)
+                if own <= indent:
+                    break
+                if nested is not None and own <= nested:
+                    nested = None
+                if nested is None and _BLOCK_HEADER.match(stripped):
+                    nested = own
+                elif nested is None and not _RELATION_FIELD.search(statement):
+                    body.append(
+                        _BODY_TARGETS.sub(
+                            lambda m: m.group(1) + ", ".join("self." + n.strip() for n in m.group(2).split(",")),
+                            statement,
+                            count=1,
+                        )
+                        if _BODY_TARGETS.match(statement)
+                        else statement
+                    )
+            depth += sum(statement.count(c) for c in "([{") - sum(statement.count(c) for c in ")]}")
+        if body:
+            yield header.group(1), "\n".join(body)
+
+
+def class_body_facts(facts: Mapping[str, str]) -> dict[str, dict[str, str]]:
+    """Class name -> the `self.x` facts its body records, out of a module unit's receiver facts."""
+    found: dict[str, dict[str, str]] = {}
+    for key, value in facts.items():
+        if key.startswith(CLASS_PREFIX):
+            cls, _, fact = key[len(CLASS_PREFIX) :].partition(":")
+            found.setdefault(cls, {})[fact] = value
+    return found
 
 
 def repo_module_names(paths: Iterable[str]) -> tuple[frozenset[str], bool]:
@@ -92,6 +220,8 @@ def inherit_self_facts(held: dict[str, str], facts: Mapping[str, str]) -> None:
     """Lay a subclass's `self.x` facts over its bases': a rebinding also replaces the base's origin."""
     for q in facts:
         held.pop(ORIGIN_PREFIX + q, None)
+        if q.startswith("self."):
+            held.pop(ORIGIN_PREFIX + "cls." + q[5:], None)
     held.update(facts)
 
 

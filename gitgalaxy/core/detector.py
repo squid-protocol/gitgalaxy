@@ -66,7 +66,16 @@ from gitgalaxy.core.php_module_text import module_text as php_module_text
 from gitgalaxy.core.pli_calls import blank_sequence_fields
 from gitgalaxy.core.preproc_toggles import toggle_condition_value
 from gitgalaxy.core.prism import CPP_CHAR_LITERAL_PATTERN, CPP_DIGIT_SEPARATED_NUMBER_PATTERN, CPP_LANG_IDS
-from gitgalaxy.core.python_outside_receivers import NONE_PREFIX, ORIGIN_PREFIX, is_constructor_chain
+from gitgalaxy.core.python_outside_receivers import (
+    CLASS_PREFIX,
+    NONE_PREFIX,
+    ORIGIN_PREFIX,
+    chain_targets,
+    class_bodies,
+    is_constructor_chain,
+    multi_target_names,
+    tuple_bindings,
+)
 from gitgalaxy.core.receiver_types import (
     TYPED_LANGS,
     cpp_const_receivers,
@@ -4007,7 +4016,8 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
 
     `@from:<name>` keeps the head of the constructor chain (`threading` of `threading.Event()`), so the resolver
     can tell a library's object from a repo class's (#10711). `x = None` is a placeholder and does not hide it
-    (#11127); a `self.x` bound to nothing else is marked `@none:self.x`.
+    (#11127), annotated or not; a `self.x` bound to nothing else is marked `@none:self.x`. A tuple or chained
+    assignment pairs each target with its value.
     """
     found: dict[str, str | None] = {}
     heads: dict[str, set[str]] = {}
@@ -4028,13 +4038,21 @@ def _python_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
     if header:
         for m in _RECV_PARAM.finditer(header.group(1)):
             note(m.group(1), m.group(2))
+
+    def bound(name: str, rhs: str) -> None:
+        call = _RECV_CTOR.match(rhs)
+        note(name, call.group(1) if call else None, ctor=True, placeholder=rhs.partition("#")[0].strip() == "None")
+
     for m in _RECV_ASSIGN.finditer(text):
         name, annotation, rhs = m.group(1), m.group(2), m.group(3)
         if annotation:
-            note(name, annotation)
+            note(name, annotation, placeholder=rhs.partition("#")[0].strip() == "None")
             continue
-        call = _RECV_CTOR.match(rhs)
-        note(name, call.group(1) if call else None, ctor=True, placeholder=rhs.partition("#")[0].strip() == "None")
+        more, value = chain_targets(rhs)
+        for target in (name, *more):
+            bound(target, value)
+    for target, value in tuple_bindings(text):
+        bound(target, value)
     for m in _RECV_WITH.finditer(text):
         note(m.group(2), m.group(1), ctor=True)
     for m in _RECV_FOR.finditer(text):
@@ -13941,11 +13959,19 @@ class StructuralExtractor:
         ):
             # #8161 (Y1): every module-level binding is typed (`app = FastAPI()`), not only the receivers the
             # module code itself calls on: the resolver hands these types to every function of the file
+            shielded = self._call_scan_shield(text)
             assigned = {m.group(1) for m in _PY_MODULE_ASSIGN.finditer(text)}
+            assigned |= {n for n in multi_target_names(shielded) if "." not in n}
             if assigned - set(sat["calls_out_receiver_types"]):
                 sat["calls_out_receiver_types"] = _python_receiver_types(
-                    self._call_scan_shield(text), assigned | set(sat["calls_out_receiver_types"])
+                    shielded, assigned | set(sat["calls_out_receiver_types"])
                 )
+            # #11127: a class-body attribute (`lock = threading.Lock()`, read as `self.lock`), by its class
+            for cls, body in class_bodies(code, shielded):
+                names = {m.group(1) for m in _RECV_SELF_ASSIGN.finditer(body)} | multi_target_names(body)
+                for q, c in _python_receiver_types(body, names).items():
+                    if "self." in q:
+                        sat.setdefault("calls_out_receiver_types", {})[f"{CLASS_PREFIX}{cls}:{q}"] = c
         # References stay on real functions for now: synthetic_unit_data does not
         # persist them, and a delta scan must resolve exactly like a fresh one.
         sat["references_to"] = []
@@ -17662,6 +17688,7 @@ class StructuralExtractor:
             receivers = {q for c in calls_out for q in qualifiers_seen.get(c, ()) if q and q != "<expr>"}
             if self.primary_lang_id in ("python", "embedded_python"):
                 receivers |= {m.group(1) for m in _RECV_SELF_ASSIGN.finditer(receiver_text)}
+                receivers |= multi_target_names(receiver_text)
             if self.primary_lang_id == "cpp":
                 # Also type the base of 1-hop dotted C++ receivers (`pipe.read_end` -> `pipe`) and chains.
                 receivers |= {q.partition(".")[0] for q in receivers if "." in q}

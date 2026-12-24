@@ -4102,7 +4102,7 @@
       "rust/syn/LICENSE-APACHE": 0.0,
       "rust/syn/bigint.rs": 0.793,
       "rust/syn/buffer.rs": -0.857,
-      "rust/syn/classify.rs": -0.667,
+      "rust/syn/classify.rs": -0.264,
       "rust/syn/custom_keyword.rs": 0.787,
       "rust/syn/custom_punctuation.rs": 1.625,
       "rust/syn/data.rs": 0.107,

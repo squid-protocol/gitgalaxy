@@ -248,6 +248,27 @@ def _blank_binding_patterns(text: str) -> str:
     return _CLOSURE_PARAMS.sub(_blank_pattern_span, _ARM_PATTERN.sub(_blank_pattern_span, text))
 
 
+# #11125: a write target: a path with tuple fields and indexes, or (`_CALL_TARGET`) one that holds at least one call or
+# parenthesised group (`(*p).x`, `x.get_mut(i).0`), nested at most two deep.
+_NAME = r"[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+_FIELD_OR_INDEX = r"(?:\.(?:" + _NAME + r"|[0-9]{1,3})|\[[^\]\n]{0,80}\])"
+_TARGET = r"\**" + _NAME + _FIELD_OR_INDEX + r"*"
+_GROUP = r"\((?:[^()\n]|\([^()\n]{0,80}\)){0,120}\)"
+_CALL_TARGET = (
+    # the lookahead changes no match: it makes `=`, not `(`, the literal the line gate derives
+    r"(?=[^=\n]{0,300}=)"
+    r"\**(?:"
+    + _NAME
+    + _FIELD_OR_INDEX
+    + r"*(?:::<[^()\n]{0,80}>)?)?"
+    + _GROUP
+    + r"(?:"
+    + _FIELD_OR_INDEX
+    + r"|(?:::<[^()\n]{0,80}>)?"
+    + _GROUP
+    + r")*"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Rust 1.93.1 / Edition 2024 / Modern Async & Macro Stacks",
@@ -486,17 +507,12 @@ DEFINITION: dict[str, Any] = {
             # `mut` marks a binding or borrow as writable and `Cell::`/`RefCell::`/`Atomic*`
             # name mutable state (corollaries 1 and 2); the write is `x = v`, `*p = v`,
             # `x += 1`, a container mutator, or a mutable borrow being taken.
-            r"(?:^|[;{}])[ \t]*\**["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*(?:\.["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
-            r"|\.(?:push|push_str|push_back|push_front|pop|pop_back|pop_front|insert|remove|clear|extend|truncate|retain|drain|append|swap|sort|sort_by|sort_unstable|reverse|resize|fill)\s*\("
+            # #11125: a target may be a tuple field or hold a call (`*x.get_mut(i) = v`, `b.0 += 1`), and a match arm
+            # (`=> last = e,`) starts a statement whose trailing comma ends the arm, not a list.
+            r"(?:^|[;{}])[ \t]*" + _TARGET + r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
+            r"|=>[ \t]*" + _TARGET + r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])"
+            r"|(?:^|[;{}])[ \t]*" + _CALL_TARGET + r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
+            r"|\.(?:push|push_str|push_back|push_front|pop|pop_back|pop_front|insert|remove|clear|extend|truncate|retain|drain|append|swap|sort|sort_by|sort_unstable|reverse|resize|fill)(?:::<[^()\n]{0,80}>)?\s*\("
             r"|\.borrow_mut\(\)|\bstd::mem::(?:swap|replace|take)\s*\(|\.(?:store|swap|fetch_add|fetch_sub|compare_exchange)\s*\(",
             re.M,
         ),

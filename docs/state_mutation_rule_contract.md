@@ -265,3 +265,5 @@ Measured on language-crucible v1.9.0 (`family_oracle_sweep.py`, `state_flux` aga
 | TypeScript | 0.986 | 0.997 | left: cast lvalues (`(x as T).y = v`), call-argument and `(`-only assignments, the second write of a chain |
 | Python, before the ruling | 0.995 | 0.521 | 2,494 hits, 1,306 oracle writes |
 | Python, first bindings not counted | 0.992 | 0.997 | 1,299 hits |
+| Go | 1.000 | 0.982 | writes through a cast or a call result counted, receives not (#11125). Left: for-header `x = v` (#2765), members of a grouped `var (` / `const (` block read as writes |
+| Rust | 1.000 | 0.989 | tuple fields, match arms, call-result targets and turbofish mutators counted (#11125). Left: multi-line attribute arguments read as writes |

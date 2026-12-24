@@ -1194,20 +1194,6 @@
    ]
   },
   {
-   "id": "51201264d0",
-   "op": "ROR",
-   "line": 589,
-   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
-   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
-   "verdict": "harness-gap",
-   "reason": "AID switch has only default; the sole difference is an NPE for a null AID, and the harness allows no_aid only on a LINKed case (equivalence_cics.py), COACCT01 is not LINKed",
-   "tried": [
-    "found-then-get-fails",
-    "found-then-notfound-with-ids",
-    "short-request-reply-put-fails"
-   ]
-  },
-  {
    "id": "f57226f020",
    "op": "CON",
    "line": 593,
@@ -2183,26 +2169,6 @@
    "reason": "f21_MQ_BUFFER_LENGTH at line 1036 is unconditionally overwritten by f21_MQ_BUFFER_LENGTH at line 1039 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
-   ]
-  },
-  {
-   "id": "512b10d2ac",
-   "op": "CON",
-   "line": 1054,
-   "before": "if (planned5[0] != 0) {",
-   "after": "if (planned5[1] != 0) {",
-   "verdict": "harness-gap",
-   "reason": "the SYNCPOINT condition test reads RESP2 instead of RESP: a SYNCPOINT that raises ROLLEDBACK (RESP2 0) would separate them, and the fault layer refuses ROLLEDBACK on SYNCPOINT (atk-syncpoint-rolledback); INVREQ always carries RESP2 200 and survives (#6271)",
-   "tried": [
-    "atk-close-fails-after-reply",
-    "atk-empty-after-found",
-    "atk-empty-first",
-    "atk-errput-fails-after-reply",
-    "atk-highbyte-ids",
-    "atk-long-and-notfound",
-    "atk-put-fails-notfound",
-    "atk-second-get-fails",
-    "atk-second-read-fails"
    ]
   },
   {

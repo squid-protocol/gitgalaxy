@@ -60,8 +60,8 @@ The film starts on zlib's `gzread()` and follows its calls two hops out. Then it
 - 33 `#include` links.
 
 How accurate the graphs are:
-- **Precision:** where they are measured, call links are 93-99.9% precise.
-- **Recall:** about half of all calls are left unlinked, so fan-in is a lower bound.
+- **Precision:** in the 11 languages where they are measured, 98.3% to 100% of the call links drawn are right.
+- **Recall:** 55.0% (Python) to 97.9% (PHP) of real calls are linked, so fan-in is a lower bound (read 2026-12-24).
 
 (continued → [graph accuracy](graph_accuracy.md) · [how the graph is built](wiki/02-16-network-risk-sensor.md))
 

@@ -1,5 +1,5 @@
 """#11689: under ``--idiomatic`` an ordering against a literal, SPACES, LOW-VALUES, ZEROS or another PIC X item is
-``compareUnsigned`` of the bytes, and a literal longer than its item only by spaces is still an ``equals``."""
+``compareUnsigned`` of the bytes, and a literal longer than its item only by spaces is still an ``equals``. So is a comparison with a lifted ``PIC X`` item of one width."""
 
 from __future__ import annotations
 
@@ -107,6 +107,82 @@ def test_a_literal_longer_only_by_spaces_is_equals() -> None:
     assert IDIOM.plain_literal_equality(before) == (after, 1)
 
 
+LIFTED = """    private String s4_A;  // WS-A PIC X(4)
+    private String s4_B;  // WS-B PIC XXXX
+    private String s2_C;  // WS-C PIC X(02)
+    private String s4_D;  // WS-D PIC A(4)
+    private String s4_E;  // WS-E PIC X(4)
+    private BigDecimal s4_E;  // WS-E PIC 9(4)
+"""
+
+
+def _lifted(expr: str) -> tuple[str, int]:
+    java = f"{DECLS}{LIFTED}        if ({expr}) {{\n"
+    out, count = IDIOM.plain_lifted_compare(java, IDIOM.lifted_text_widths(java))
+    return out.removeprefix(f"{DECLS}{LIFTED}        if (").removesuffix(") {\n"), count
+
+
+def test_only_a_pic_x_string_has_a_width() -> None:
+    assert IDIOM.lifted_text_widths(LIFTED) == {"s4_A": 4, "s4_B": 4, "s2_C": 2}
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ("Cobol.compareText(s4_A, s4_B, CS) == 0", "s4_A.equals(s4_B)"),
+        ("Cobol.compareText(s4_A, s4_B, CS) != 0", "!s4_A.equals(s4_B)"),
+        ('Cobol.compareText(s4_A, "AB    ", CS) != 0', '!s4_A.equals("AB  ")'),
+        (
+            "Cobol.compareText(s4_A, s4_B, CS) >= 0",
+            "java.util.Arrays.compareUnsigned(s4_A.getBytes(CS), s4_B.getBytes(CS)) >= 0",
+        ),
+        (
+            'Cobol.compareText(s4_A, "1", CS) < 0',
+            'java.util.Arrays.compareUnsigned(s4_A.getBytes(CS), "1   ".getBytes(CS)) < 0',
+        ),
+        ("Cobol.compare(f1_A, s4_A, CS) == 0", "Cobol.text(f1_A, CS).equals(s4_A)"),
+        ("Cobol.compare(f1_A, s4_A, CS) != 0", "!Cobol.text(f1_A, CS).equals(s4_A)"),
+        (
+            "Cobol.compare(f7_L.ref(1, Integer.valueOf(4)), s4_A, CS) <= 0",
+            "java.util.Arrays.compareUnsigned(f7_L.ref(1, Integer.valueOf(4)).raw(), s4_A.getBytes(CS)) <= 0",
+        ),
+    ],
+)
+def test_a_comparison_with_a_lifted_item_is_plain(before: str, after: str) -> None:
+    assert _lifted(before) == (after, 1)
+
+
+@pytest.mark.parametrize(
+    "expr",
+    [
+        "Cobol.compareText(s4_A, s2_C, CS) == 0",  # unequal widths
+        'Cobol.compareText(s4_A, "ABCDE", CS) != 0',  # longer by more than spaces
+        "Cobol.compareText(s4_A, s4_D, CS) == 0",  # not PIC X
+        "Cobol.compareText(s4_A, s4_E, CS) == 0",  # a name with two types
+        "Cobol.compareText(s4_A, s9_X, CS) == 0",  # no declaration seen
+        "Cobol.compareText(Funcs.trim(s4_A), s4_B, CS) == 0",  # a function's result
+        "Cobol.compareText(s4_A, s4_B, CS, COLLATING) == 0",
+        "Cobol.compare(f1_A, s4_A, CS, COLLATING) >= 0",
+        "Cobol.compare(f1_A, s2_C, CS) >= 0",  # unequal widths
+        "Cobol.compare(f2_N, s4_A, CS) == 0",  # a number
+        "Cobol.compare(f3_G, s4_A, CS) == 0",  # a group
+    ],
+)
+def test_other_lifted_comparisons_keep_the_runtime(expr: str) -> None:
+    assert _lifted(expr) == (expr, 0)
+
+
+def test_a_comment_keeps_its_lifted_comparison() -> None:
+    java = f"{LIFTED}        // Cobol.compareText(s4_A, s4_B, CS) == 0\n"
+    assert IDIOM.plain_lifted_compare(java, IDIOM.lifted_text_widths(java)) == (java, 0)
+
+
+def test_a_promoted_local_keeps_the_width_read_before() -> None:
+    java = "        String s4_A = s4_B;\n        if (Cobol.compareText(s4_A, s4_B, CS) == 0) {\n"
+    out, count = IDIOM.plain_lifted_compare(java, {"s4_A": 4, "s4_B": 4})
+    assert (count, "if (s4_A.equals(s4_B)) {" in out) == (1, True)
+
+
 COBOL = """       IDENTIFICATION DIVISION.
        PROGRAM-ID. ORDERS.
        DATA DIVISION.
@@ -199,6 +275,23 @@ public class Diff {
                         t.bytes[at] = (byte) y;
                         same(Cobol.compare(a, other, cs), Arrays.compareUnsigned(a.raw(), other.raw()),
                                 name + " items " + x + "," + y);
+                    }
+                }
+            }
+            // a lifted item against a field, another item and a literal
+            for (int at = 0; at < 3; at++) {
+                for (int x = 0; x < 256; x++) {
+                    Arrays.fill(s.bytes, "0".getBytes(cs)[0]);
+                    String item = Cobol.text(a, cs);
+                    s.bytes[at] = (byte) x;
+                    String now = Cobol.text(a, cs);
+                    same(Cobol.compare(a, item, cs), Arrays.compareUnsigned(a.raw(), item.getBytes(cs)),
+                            name + " field/String " + x);
+                    same(Cobol.compareText(now, item, cs),
+                            Arrays.compareUnsigned(now.getBytes(cs), item.getBytes(cs)), name + " texts " + x);
+                    if ((Cobol.compare(a, item, cs) == 0) != Cobol.text(a, cs).equals(item)
+                            || (Cobol.compareText(now, item, cs) == 0) != now.equals(item)) {
+                        throw new AssertionError(name + " equals " + x);
                     }
                 }
             }

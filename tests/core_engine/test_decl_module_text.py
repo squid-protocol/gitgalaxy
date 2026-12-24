@@ -1,8 +1,15 @@
 """#10708: Go and Rust keep the calls of declaration initialisers, and nothing else outside a function."""
 
+import sys
+from pathlib import Path
+
 import pytest
 
 from gitgalaxy.core.decl_module_text import module_text
+from gitgalaxy.standards.language_standards.languages.rust import DEFINITION
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _timing import REDOS_LIMIT_S, assert_cpu_below
 
 
 def _kept(text: str, lang: str) -> str:
@@ -83,3 +90,13 @@ def test_rust_initialisers_are_kept(text, kept):
 )
 def test_rust_declarations_without_an_initialiser_are_blanked(text):
     assert _kept(text, "rust") == ""
+
+
+def test_rust_call_rewrite_is_fast_on_the_blanked_module_text():
+    # The module text is mostly blanked space, and the match-arm pattern took 60 s on one real 500-line file,
+    # which the scan then dropped as timed out. The old pattern needs about 15 s here.
+    src = "const A: S = S { a: one() };\nfn f() {\n" + "    x();\n" * 700 + "}\n"
+    text = module_text(src, src, "rust")
+    assert text.split() == ["S", "{", "a:", "one()", "}"]
+    rewrite = DEFINITION["rules"]["_calls_out_rewrite"]
+    assert_cpu_below(lambda: rewrite(text), REDOS_LIMIT_S, what="rust call rewrite over blank text")

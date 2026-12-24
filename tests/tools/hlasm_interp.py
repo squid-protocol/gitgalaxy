@@ -534,11 +534,34 @@ class Machine:
                 r = self._reg(ops[0])
                 regs[r] = CODE + 8 * pc
                 pc = self.labels[ops[1].strip().upper()]
+            elif op in ("BALR", "BASR"):
+                r1, r2 = self._reg(ops[0]), self._reg(ops[1])
+                ret = CODE + 8 * pc
+                target_pc = (regs[r2] - CODE) // 8 if r2 != 0 else None
+                regs[r1] = ret
+                if target_pc is not None:
+                    pc = target_pc
             elif op == "BCT":
                 r = self._reg(ops[0])
                 regs[r] = (regs[r] - 1) & M32
                 if regs[r] != 0:
                     pc = self.labels[ops[1].strip().upper()]
+            elif op == "BCTR":
+                r1, r2 = self._reg(ops[0]), self._reg(ops[1])
+                regs[r1] = (regs[r1] - 1) & M32
+                if regs[r1] != 0 and r2 != 0:
+                    pc = (regs[r2] - CODE) // 8
+            elif op in ("BXH", "BXLE"):
+                r1, r3 = self._reg(ops[0]), self._reg(ops[1])
+                s1 = regs[r1] - (1 << 32) if regs[r1] & 0x80000000 else regs[r1]
+                s3 = regs[r3] - (1 << 32) if regs[r3] & 0x80000000 else regs[r3]
+                raw_c = regs[r3 | 1]
+                sc = raw_c - (1 << 32) if raw_c & 0x80000000 else raw_c
+                sum_u = (s1 + s3) & M32
+                regs[r1] = sum_u
+                sum_s = sum_u - (1 << 32) if sum_u & 0x80000000 else sum_u
+                if (op == "BXH" and sum_s > sc) or (op == "BXLE" and sum_s <= sc):
+                    pc = self.labels[ops[2].strip().upper()]
             elif op == "L":
                 regs[self._reg(ops[0])] = int.from_bytes(rd(self._address(ops[1], regs), 4), "big")
             elif op == "LH":
@@ -695,9 +718,80 @@ class Machine:
                     exec_ss(tgt.op, tops, len1_override=((eff >> 4) & 0xF) + 1, len2_override=(eff & 0xF) + 1)
                 else:
                     raise Unsupported(f"EX target {tgt.op}")
+            elif op == "MH":
+                r = self._reg(ops[0])
+                sa = regs[r] - (1 << 32) if regs[r] & 0x80000000 else regs[r]
+                sb = int.from_bytes(rd(self._address(ops[1], regs), 2), "big", signed=True)
+                regs[r] = (sa * sb) & M32
+            elif op in ("M", "MR"):
+                r = self._reg(ops[0])
+                if r % 2:
+                    raise Unsupported(f"S0C6 {op} odd register")
+                sa = regs[r + 1] - (1 << 32) if regs[r + 1] & 0x80000000 else regs[r + 1]
+                if op == "MR":
+                    raw_b = regs[self._reg(ops[1])]
+                    sb = raw_b - (1 << 32) if raw_b & 0x80000000 else raw_b
+                else:
+                    sb = int.from_bytes(rd(self._address(ops[1], regs), 4), "big", signed=True)
+                prod = (sa * sb) & ((1 << 64) - 1)
+                regs[r], regs[r + 1] = prod >> 32, prod & M32
+            elif op in ("D", "DR"):
+                r = self._reg(ops[0])
+                if r % 2:
+                    raise Unsupported(f"S0C6 {op} odd register")
+                s_hi = regs[r] - (1 << 32) if regs[r] & 0x80000000 else regs[r]
+                dividend = (s_hi << 32) | regs[r + 1]
+                if op == "DR":
+                    raw_b = regs[self._reg(ops[1])]
+                    divisor = raw_b - (1 << 32) if raw_b & 0x80000000 else raw_b
+                else:
+                    divisor = int.from_bytes(rd(self._address(ops[1], regs), 4), "big", signed=True)
+                if divisor == 0:
+                    raise Unsupported(f"S0C9 {op} divide by zero")
+                q_mag = abs(dividend) // abs(divisor)
+                q = -q_mag if (dividend < 0) ^ (divisor < 0) else q_mag
+                if q < -(1 << 31) or q >= (1 << 31):
+                    raise Unsupported(f"S0C9 {op} quotient overflow ({q})")
+                rem = dividend - q * divisor
+                regs[r], regs[r + 1] = rem & M32, q & M32
+            elif op in ("N", "NR", "O", "OR", "X", "XR"):
+                r = self._reg(ops[0])
+                if op in ("NR", "OR", "XR"):
+                    b = regs[self._reg(ops[1])]
+                else:
+                    b = int.from_bytes(rd(self._address(ops[1], regs), 4), "big")
+                if op in ("N", "NR"):
+                    regs[r] = (regs[r] & b) & M32
+                elif op in ("O", "OR"):
+                    regs[r] = (regs[r] | b) & M32
+                else:
+                    regs[r] = (regs[r] ^ b) & M32
+                cc = 0 if regs[r] == 0 else 1
             elif op == "SLL":
                 r = self._reg(ops[0])
                 regs[r] = (regs[r] << (self._shift(ops[1], regs))) & M32
+            elif op == "SRL":
+                r = self._reg(ops[0])
+                regs[r] = (regs[r] >> self._shift(ops[1], regs)) & M32
+            elif op == "SRA":
+                r = self._reg(ops[0])
+                sa = regs[r] - (1 << 32) if regs[r] & 0x80000000 else regs[r]
+                val = sa >> self._shift(ops[1], regs)
+                regs[r] = val & M32
+                cc = 0 if val == 0 else 1 if val < 0 else 2
+            elif op == "SLA":
+                r = self._reg(ops[0])
+                k = self._shift(ops[1], regs)
+                sign = (regs[r] >> 31) & 1
+                mag = regs[r] & 0x7FFFFFFF
+                ovf = False
+                for _ in range(k):
+                    if ((mag >> 30) & 1) != sign:
+                        ovf = True
+                    mag = (mag << 1) & 0x7FFFFFFF
+                regs[r] = (sign << 31) | mag
+                sv = regs[r] - (1 << 32) if sign else regs[r]
+                cc = 3 if ovf else 0 if sv == 0 else 1 if sv < 0 else 2
             elif op == "SLDL":
                 r = self._reg(ops[0])
                 if r % 2:
@@ -705,6 +799,36 @@ class Machine:
                 pair = (regs[r] << 32) | regs[r + 1]
                 pair = (pair << self._shift(ops[1], regs)) & ((1 << 64) - 1)
                 regs[r], regs[r + 1] = pair >> 32, pair & M32
+            elif op == "SRDL":
+                r = self._reg(ops[0])
+                if r % 2:
+                    raise Unsupported("S0C6 SRDL odd register")
+                pair = ((regs[r] << 32) | regs[r + 1]) >> self._shift(ops[1], regs)
+                regs[r], regs[r + 1] = (pair >> 32) & M32, pair & M32
+            elif op == "SRDA":
+                r = self._reg(ops[0])
+                if r % 2:
+                    raise Unsupported("S0C6 SRDA odd register")
+                s_hi = regs[r] - (1 << 32) if regs[r] & 0x80000000 else regs[r]
+                val64 = ((s_hi << 32) | regs[r + 1]) >> self._shift(ops[1], regs)
+                regs[r], regs[r + 1] = (val64 >> 32) & M32, val64 & M32
+                cc = 0 if val64 == 0 else 1 if val64 < 0 else 2
+            elif op == "SLDA":
+                r = self._reg(ops[0])
+                if r % 2:
+                    raise Unsupported("S0C6 SLDA odd register")
+                k = self._shift(ops[1], regs)
+                sign = (regs[r] >> 31) & 1
+                mag = ((regs[r] & 0x7FFFFFFF) << 32) | regs[r + 1]
+                ovf = False
+                for _ in range(k):
+                    if ((mag >> 62) & 1) != sign:
+                        ovf = True
+                    mag = (mag << 1) & ((1 << 63) - 1)
+                u64 = (sign << 63) | mag
+                regs[r], regs[r + 1] = (u64 >> 32) & M32, u64 & M32
+                s64 = u64 - (1 << 64) if sign else u64
+                cc = 3 if ovf else 0 if s64 == 0 else 1 if s64 < 0 else 2
             elif op in ("ZAP", "AP", "SP", "CP", "MP", "DP"):
                 n1 = self._ss_len(ops[0]) or fetch_len(ops[0])
                 n2 = self._ss_len(ops[1]) or (self._lit_len(ops[1]) if ops[1].startswith("=") else fetch_len(ops[1]))
@@ -763,6 +887,12 @@ class Machine:
         return res
 
     def _shift(self, text: str, regs: list[int]) -> int:
+        m = re.fullmatch(r"([^()]*)\(([^(),]+)\)", text.strip())
+        if m and m.group(2).strip().isdigit():
+            d = self._disp(m.group(1) or "0")
+            base = int(m.group(2).strip())
+            if isinstance(d, int):
+                return (d + (regs[base] if base else 0)) & 0x3F
         return self._address(text, regs) & 0x3F  # the second-operand address, low six bits (POPS)
 
     # ---- EXEC CICS ------------------------------------------------------------------------------------------------

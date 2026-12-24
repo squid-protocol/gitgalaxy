@@ -30,6 +30,7 @@ PRELUDE = [
     "W_F      DS    F",
     "W_B      DS    CL8",
     "W_C      DS    CL8",
+    "W_X      DS    XL4",
     "W_S      DS    F",
     "W_D      DS    D",
     "W_P1     DS    PL5",
@@ -92,6 +93,346 @@ def cases() -> dict[str, list[str]]:
     out.update(general_cases())
     out.update(decimal_cases())
     out.update(varlen_cases())
+    out.update(arith_loops_cases())
+    return out
+
+
+def arith_loops_cases() -> dict[str, list[str]]:
+    """#11938 Slice 6: M/MR/MH, D/DR, N/NR/O/OR/X/XR, SRL/SRA/SLA/SRDL/SRDA/SLDA, BCTR, BXH/BXLE, BALR/BASR."""
+    out: dict[str, list[str]] = {}
+
+    # MH: storage H, =H'...' literal, negative, 32-bit overflow wrap
+    out["mh-pos-neg-wrap"] = [
+        "         LA    R2,1000",
+        "         MH    R2,=H'-7'",
+        "         LA    R3,3000",
+        "         MH    R3,=H'10'",  # 30,000
+        "         STH   R3,W_H",
+        "         LA    R4,1000",
+        "         SLL   R4,10",  # 1,024,000
+        "         MH    R4,W_H",  # overflows 32 bits -> wraps
+    ]
+
+    # M / MR: 32x32 -> 64-bit signed even/odd pair, including extrema and register aliasing
+    out["m-pos-neg-lit"] = [
+        "         LA    R2,999",  # ignored high register
+        "         LA    R3,1000",
+        "         M     R2,=F'5000000'",
+        "         LA    R4,77",  # ignored
+        "         LA    R5,3456",
+        "         M     R4,=F'-1000000'",
+    ]
+    out["mr-extrema-neg-neg"] = [
+        *word(0x8000, 0x0000),  # R2 = -2^31
+        "         LR    R3,R2",  # R3 = -2^31
+        "         LR    R4,R2",  # R4 = -2^31
+        "         MR    R2,R4",  # (-2^31)*(-2^31) = +2^62 -> R2=0x40000000, R3=0
+        *word(0x7FFF, 0xFFFF),  # R2 = +2^31-1
+        "         LR    R5,R2",  # R5 = +2^31-1
+        "         MR    R4,R5",  # R4,R5 = (+2^31-1)*(+2^31-1) (R2=R5 aliasing!)
+    ]
+    out["mr-extrema-min-max"] = [
+        *word(0x8000, 0x0000),  # R2 = -2^31
+        "         LR    R3,R2",  # R3 = -2^31
+        *word(0x7FFF, 0xFFFF),  # R2 = +2^31-1 (also tests R2 == even reg aliasing!)
+        "         MR    R2,R2",  # (-2^31)*(+2^31-1) = -2^62 + 2^31 -> R2=0xC0000000, R3=0x80000000
+    ]
+    out["m-storage-f"] = [
+        "         LA    R4,250",
+        "         ST    R4,W_F",
+        "         LA    R3,100",
+        "         M     R2,W_F",
+    ]
+
+    # D / DR: 64/32 -> R_even=remainder (sign of dividend), R_odd=quotient (trunc toward 0)
+    for tag, num, den in (
+        ("d-pos-pos", "100", "7"),
+        ("d-neg-pos", "-100", "7"),
+        ("d-pos-neg", "100", "-7"),
+        ("d-neg-neg", "-100", "-7"),
+        ("d-exact", "-84", "12"),
+    ):
+        out[tag] = [
+            f"         ZAP   W_D,=P'{num}'",
+            "         CVB   R2,W_D",
+            "         SRDA  R2,32",
+            f"         D     R2,=F'{den}'",
+        ]
+    out["dr-64bit-roundtrip"] = [
+        "         LA    R3,1000",
+        "         M     R2,=F'5000000'",  # 5,000,000,000 (> 2^32!)
+        "         LA    R4,3",
+        "         AR    R3,R4",  # 5,000,000,003
+        "         LA    R5,1000",
+        "         DR    R2,R5",  # rem=3 in R2, quot=5,000,000 in R3
+    ]
+    out["dr-min-quotient"] = [
+        *word(0x8000, 0x0000),  # R2 = -2^31
+        "         SRDA  R2,32",  # 64-bit -2^31
+        "         LA    R4,1",
+        "         DR    R2,R4",  # rem=0, quot=-2^31 (fits in signed 32-bit!)
+    ]
+    out["dr-alias-divisor"] = [
+        "         LA    R2,0",
+        "         LA    R3,17",
+        "         DR    R2,R3",  # 17 / 17 -> R2=0, R3=1
+    ]
+
+    # N / NR / O / OR / X / XR + CC (BZ / BNZ)
+    out["nr-or-xr-basic"] = [
+        *word(0xF0F0, 0xAA55),
+        "         LR    R4,R2",
+        *word(0x0FF0, 0x0F0F),
+        "         LR    R5,R2",
+        "         LR    R2,R4",
+        "         NR    R2,R5",
+        "         LR    R3,R4",
+        "         OR    R3,R5",
+        "         LR    R6,R4",
+        "         XR    R6,R5",
+        "         XR    R7,R7",
+    ]
+    out["n-o-x-lits-and-storage"] = [
+        *word(0x8000, 0x1234),
+        "         N     R2,=X'7FFFFFFF'",
+        "         O     R2,=X'80000001'",
+        "         X     R2,=F'-1'",
+        *raw_bytes("W_X", [0x0F, 0xF0, 0xAA, 0x55]),
+        "         LA    R3,0",
+        "         O     R3,W_X",
+        "         ST    R3,W_F",
+        "         LA    R4,255",
+        "         N     R4,W_F",
+    ]
+    for tag, op_line, br in (
+        ("nr-zero-bz", "         NR    R2,R3", "BZ"),
+        ("nr-zero-bnz", "         NR    R2,R3", "BNZ"),
+        ("or-nz-bnz", "         OR    R2,R3", "BNZ"),
+        ("xr-self-bz", "         XR    R2,R2", "BZ"),
+        ("n-lit-zero-bz", "         N     R2,=X'00000000'", "BZ"),
+    ):
+        out[tag] = [
+            "         LA    R2,15",
+            "         LA    R3,240",
+            op_line,
+            f"         {br:<5} T",
+            "         LA    R5,1",
+            "         B     DONE",
+            "T        EQU   *",
+            "         LA    R5,2",
+            "DONE     EQU   *",
+        ]
+
+    # SRL: immediate + dynamic
+    for k in (0, 1, 15, 31, 32, 63):
+        out[f"srl-neg-{k}"] = [*word(0xF0A5, 0x5A0F), f"         SRL   R2,{k}"]
+    out["srl-dyn"] = [
+        *word(0x8000, 0x00F0),
+        "         LA    R3,4",
+        "         SRL   R2,0(R3)",
+        "         LA    R4,20",
+        "         SRL   R2,8(R4)",  # shift by 28
+    ]
+
+    # SRA: positive, negative odd/even, min int, dynamic, and CC (BZ / BM / BP)
+    for tag, hi, lo, shift, br in (
+        ("sra-neg-odd-bm", 0xFFFF, 0xFFFB, "1", "BM"),  # -5 >> 1 = -3
+        ("sra-neg-even-bm", 0xFFFF, 0xFFFC, "1", "BM"),  # -4 >> 1 = -2
+        ("sra-min-31-bm", 0x8000, 0x0000, "31", "BM"),  # -2^31 >> 31 = -1
+        ("sra-pos-zero-bz", 0x0000, 0x000F, "4", "BZ"),  # 15 >> 4 = 0
+        ("sra-pos-bp", 0x0000, 0x00F0, "4", "BP"),  # 240 >> 4 = 15
+        ("sra-zero-shift-bm", 0xFFFF, 0xFFFF, "0", "BM"),
+        ("sra-63-neg-bm", 0x8000, 0x0001, "63", "BM"),
+    ):
+        out[tag] = [
+            *word(hi, lo),
+            f"         SRA   R2,{shift}",
+            f"         {br:<5} T",
+            "         LA    R5,1",
+            "         B     DONE",
+            "T        EQU   *",
+            "         LA    R5,2",
+            "DONE     EQU   *",
+        ]
+    out["sra-dyn"] = [*word(0xFFFF, 0xFF80), "         LA    R3,3", "         SRA   R2,0(R3)"]
+
+    # SLA: sign preservation, overflow CC 3 (BO / BNO), zero/pos/neg CC 0/1/2, dynamic
+    for tag, hi, lo, shift, br in (
+        ("sla-pos-noovf-bp", 0x0000, 0x0005, "2", "BP"),
+        ("sla-pos-ovf-bo", 0x4000, 0x0000, "1", "BO"),  # +2^30 << 1 -> 0 with CC 3
+        ("sla-pos-ovf-bno", 0x4000, 0x0000, "1", "BNO"),
+        ("sla-neg-noovf-bm", 0xFFFF, 0xFFFF, "1", "BM"),  # -1 << 1 = -2, no ovf
+        ("sla-neg-31-noovf-bm", 0xFFFF, 0xFFFF, "31", "BM"),  # -1 << 31 = -2^31, no ovf
+        ("sla-neg-32-ovf-bo", 0xFFFF, 0xFFFF, "32", "BO"),  # -1 << 32 -> -2^31, ovf CC 3
+        ("sla-min-1-ovf-bo", 0x8000, 0x0000, "1", "BO"),  # -2^31 << 1 -> -2^31, ovf CC 3
+        ("sla-zero-63-bz", 0x0000, 0x0000, "63", "BZ"),
+    ):
+        out[tag] = [
+            *word(hi, lo),
+            f"         SLA   R2,{shift}",
+            f"         {br:<5} T",
+            "         LA    R5,1",
+            "         B     DONE",
+            "T        EQU   *",
+            "         LA    R5,2",
+            "DONE     EQU   *",
+        ]
+    out["sla-dyn"] = ["         LA    R2,3", "         LA    R3,5", "         SLA   R2,0(R3)"]
+
+    # SRDL: immediate (0, 1, 12, 31, 32, 33, 63) + dynamic
+    for k in (0, 1, 12, 31, 32, 33, 63):
+        out[f"srdl-{k}"] = [
+            *word(0xF0A5, 0x5A0F),
+            "         LR    R4,R2",
+            *word(0x1234, 0x5678),
+            "         LR    R5,R2",
+            f"         SRDL  R4,{k}",
+        ]
+    out["srdl-dyn"] = [
+        *word(0x8000, 0x0001),
+        "         LR    R4,R2",
+        "         LA    R5,16",
+        "         LA    R6,4",
+        "         SRDL  R4,0(R6)",
+    ]
+
+    # SRDA: immediate (0, 1, 32 sign-extend pos/neg/zero, 33, 63) + dynamic + CC (BZ/BM/BP)
+    for tag, e_hi, e_lo, o_hi, o_lo, shift, br in (
+        ("srda-32-neg-bm", 0xFFFF, 0xFFFB, 0x1234, 0x5678, "32", "BM"),
+        ("srda-32-pos-bp", 0x0000, 0x002A, 0xFFFF, 0xFFFF, "32", "BP"),
+        ("srda-32-zero-bz", 0x0000, 0x0000, 0xFFFF, 0xFFFF, "32", "BZ"),
+        ("srda-1-neg-bm", 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFB, "1", "BM"),  # -5 >> 1 = -3
+        ("srda-40-neg-bm", 0x8000, 0x0000, 0x0000, 0x0000, "40", "BM"),
+        ("srda-63-neg-bm", 0x8000, 0x0000, 0x0000, 0x0000, "63", "BM"),
+        ("srda-low-pos-bp", 0x0000, 0x0000, 0x0000, 0x0010, "2", "BP"),  # R4=0, R5=4 -> BP!
+    ):
+        out[tag] = [
+            *word(e_hi, e_lo),
+            "         LR    R4,R2",
+            *word(o_hi, o_lo),
+            "         LR    R5,R2",
+            f"         SRDA  R4,{shift}",
+            f"         {br:<5} T",
+            "         LA    R6,1",
+            "         B     DONE",
+            "T        EQU   *",
+            "         LA    R6,2",
+            "DONE     EQU   *",
+        ]
+    out["srda-dyn"] = [
+        *word(0xFFFF, 0xFFF0),
+        "         LR    R4,R2",
+        "         LA    R5,0",
+        "         LA    R6,32",
+        "         SRDA  R4,0(R6)",
+    ]
+
+    # SLDA: sign preservation, overflow CC 3 (BO / BNO), 63-bit boundary shifts, dynamic
+    for tag, e_hi, e_lo, o_hi, o_lo, shift, br in (
+        ("slda-pos-bp", 0x0000, 0x0001, 0x8000, 0x0001, "4", "BP"),
+        ("slda-pos-62-bp", 0x0000, 0x0000, 0x0000, 0x0001, "62", "BP"),  # +1 << 62, no ovf
+        ("slda-pos-63-bo", 0x0000, 0x0000, 0x0000, 0x0001, "63", "BO"),  # +1 << 63, ovf CC 3
+        ("slda-neg-63-bm", 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, "63", "BM"),  # -1 << 63 = -2^63, no ovf!
+        ("slda-neg2-63-bo", 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFE, "63", "BO"),  # -2 << 63, ovf CC 3!
+        ("slda-zero-bz", 0x0000, 0x0000, 0x0000, 0x0000, "17", "BZ"),
+    ):
+        out[tag] = [
+            *word(e_hi, e_lo),
+            "         LR    R4,R2",
+            *word(o_hi, o_lo),
+            "         LR    R5,R2",
+            f"         SLDA  R4,{shift}",
+            f"         {br:<5} T",
+            "         LA    R6,1",
+            "         B     DONE",
+            "T        EQU   *",
+            "         LA    R6,2",
+            "DONE     EQU   *",
+        ]
+    out["slda-dyn"] = ["         LA    R4,0", "         LA    R5,3", "         LA    R6,33", "         SLDA  R4,0(R6)"]
+
+    # BCTR: R2=0 decrement idiom (with wrap) + R2!=0 loop via BALR R7,0
+    out["bctr-dec-zero"] = [
+        "         LA    R2,5",
+        "         BCTR  R2,0",
+        "         LA    R3,0",
+        "         BCTR  R3,0",  # wraps to -1
+        *word(0x8000, 0x0000),  # R2 = -2^31
+        "         LR    R4,R2",
+        "         BCTR  R4,0",  # wraps to +2^31-1
+    ]
+    out["bctr-balr-loop"] = [
+        "         LA    R3,5",
+        "         LA    R4,0",
+        "         BALR  R7,0",
+        "         LA    R4,7(,R4)",
+        "         BCTR  R3,R7",
+        "         LA    R7,0",  # reset opaque link reg before observing
+    ]
+
+    # BXH & BXLE: even R3 pair, odd R3 self-comparand, negative step, and R1 == comparand aliasing
+    out["bxle-even-pair"] = [
+        "         LA    R2,0",
+        "         LA    R3,0",
+        "         LA    R4,3",  # inc = 3
+        "         LA    R5,12",  # limit = 12
+        "LP1      EQU   *",
+        "         AR    R3,R2",  # sum 0+3+6+9+12 = 30
+        "         BXLE  R2,R4,LP1",
+    ]
+    out["bxh-even-neg-step"] = [
+        "         LA    R2,10",
+        "         LA    R3,0",
+        "         ZAP   W_D,=P'-3'",
+        "         CVB   R4,W_D",  # inc = -3
+        "         LA    R5,0",  # limit = 0
+        "LP2      EQU   *",
+        "         AR    R3,R2",  # 10 + 7 + 4 + 1 = 22
+        "         BXH   R2,R4,LP2",
+    ]
+    out["bxle-odd-self-cmp"] = [
+        "         ZAP   W_D,=P'-4'",
+        "         CVB   R2,W_D",
+        "         LA    R3,0",
+        "         LA    R5,2",  # odd R3=5: inc=2 AND limit=2!
+        "LP3      EQU   *",
+        "         LA    R3,1(,R3)",  # runs for R2=-4,-2,0,2 (4 iters), stops at 4
+        "         BXLE  R2,R5,LP3",
+    ]
+    out["bxle-alias-r1-cmp"] = [
+        "         LA    R4,2",  # inc = 2
+        "         LA    R5,3",  # R1 = R5 = comparand (3): 3+2=5 > original 3 -> no branch, R5=5
+        "         LA    R6,0",
+        "LP4      EQU   *",
+        "         LA    R6,1(,R6)",
+        "         BXLE  R5,R4,LP4",
+    ]
+
+    # BALR / BASR: R2=0 address capture, R2!=0 indirect register call, and R1==R2 swap/aliasing
+    out["basr-balr-call"] = [
+        "         LA    R4,0",
+        "         B     MAIN",
+        "SUBENT   EQU   *",
+        "         LA    R4,10(,R4)",
+        "         BR    R14",
+        "MAIN     EQU   *",
+        "         BASR  R7,0",
+        "         LA    R4,1(,R4)",
+        "         LA    R5,1",
+        "         CR    R4,R5",
+        "         BNE   AFTER1",
+        "         BR    R7",  # jump back to BASR R7,0 return point once
+        "AFTER1   EQU   *",
+        "         LA    R6,0",
+        "         BAS   R7,CAPT",  # R7 = addr of CAPT_RET, jump to CAPT
+        "CAPT_RET EQU   *",
+        "         LA    R6,5(,R6)",
+        "         BR    R14",
+        "CAPT     EQU   *",
+        "         BASR  R14,R7",  # call CAPT_RET via R7, return here!
+        "         BALR  R14,R7",  # call CAPT_RET again via BALR!
+        "         LA    R7,0",
+    ]
     return out
 
 

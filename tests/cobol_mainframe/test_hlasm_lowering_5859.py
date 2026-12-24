@@ -114,7 +114,7 @@ def test_mvc_displacement_and_explicit_length_are_reference_modification():
         ("         MVC   W_A,W_C", "past its source symbol"),
         ("         MVC   W_A(2),W_H", "binary fields"),
         ("         IPM   R2", "instruction IPM"),
-        ("         MR    R2,R4", "instruction MR"),
+        ("         MLR   R2,R4", "instruction MLR"),
         ("         XC    W_A,W_B", "only XC X,X"),
         ("         XC    W_H,W_H", "XC on binary fields"),
         ("         MVC   W_A,=C'AB'", "MVC W_A"),

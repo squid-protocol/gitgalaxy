@@ -560,13 +560,14 @@ __HELPERS__
                         (s, CS) -> v(s, 17, 2).putRaw("0".repeat(2).getBytes(CS)));
                 same("number zeros", start, cs, (s, CS) -> Cobol.moveFigurative(Figurative.ZEROS, z(s, 8, 5, 2, false), CS),
                         (s, CS) -> z(s, 8, 5, 2, false).putRaw("0".repeat(5).getBytes(CS)));
-                for (boolean signed : new boolean[] {false, true}) {
-                    same("separate lead zeros " + signed, start, cs,
-                            (s, CS) -> Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(s, 8, 4, 0, signed, true, true), CS),
-                            (s, CS) -> Field.zoned(s, 8, 4, 0, signed, true, true).putRaw("+0000".getBytes(CS)));
-                    same("separate trail zeros " + signed, start, cs,
-                            (s, CS) -> Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(s, 8, 4, 0, signed, false, true), CS),
-                            (s, CS) -> Field.zoned(s, 8, 4, 0, signed, false, true).putRaw("0000+".getBytes(CS)));
+                for (boolean lead : new boolean[] {false, true}) {
+                    String zeros = lead ? "+0000" : "0000+";
+                    same("separate zeros " + zeros, start, cs,
+                            (s, CS) -> Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(s, 8, 4, 0, true, lead, true), CS),
+                            (s, CS) -> Field.zoned(s, 8, 4, 0, true, lead, true).putRaw(zeros.getBytes(CS)));
+                    same("unsigned separate zeros " + lead, start, cs,
+                            (s, CS) -> Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(s, 8, 4, 0, false, lead, true), CS),
+                            (s, CS) -> Field.zoned(s, 8, 4, 0, false, lead, true).putRaw("0".repeat(4).getBytes(CS)));
                 }
                 same("number spaces", start, cs,
                         (s, CS) -> Cobol.moveFigurative(Figurative.SPACES, Field.zoned(s, 8, 4, 0, true, true, true), CS),

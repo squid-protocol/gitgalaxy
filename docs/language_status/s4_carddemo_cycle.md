@@ -146,6 +146,23 @@ Db2 refuses it. Db2 is Db2 LUW, not Db2 for z/OS.
 
 Not in the cycle: TRANCATG. It loads the category unload, and no online task writes that table.
 
+## CBSA: the account cycle
+
+`tests/equivalence/jobs/cbsa-job-s4-accounts.json` hands CBSA's Db2 table ACCOUNT from step to step, as slice 5 does.
+
+| Step | What it does |
+|---|---|
+| BANKDATA | defines its two clusters, generates 10,000 customers and 25,046 accounts (the JCL's own PARM) |
+| OCRA (BNK1CRA, online) | credits 100.50 to account 1; the screen shows 156780.27, the generated balance plus the credit |
+| BTCHSQL | lists the table: 25,046 rows, that balance among them |
+
+BANKDATA is at S4. BTCHSQL is at S4 (assumed): its report's layout is assumed (register Q11).
+
+Stated by the case, not by CBSA: the order, and what is typed on the screen.
+
+GenApp and Example Health have no cycle: their only operating jobs (GENAVSAM, GENADB2; HCZMDB2) build files and tables, and none
+reads what an online task wrote.
+
 ## Next slices
 
 - Take a typed field from an earlier step's records instead of a written id.

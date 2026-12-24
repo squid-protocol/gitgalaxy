@@ -879,6 +879,7 @@ _DECLARED = re.compile(
 _STRING_CALLS = (
     "Cobol.displayNumber(",
     "Cobol.fit(",
+    "Cobol.hex(",
     "Cobol.moveText(",
     "Cobol.text(",
     "Funcs.upperCase(",
@@ -909,14 +910,16 @@ _NULL_SAFE_JOIN = ' == null ? "" : '
 
 
 def _string_names(java: str) -> set[str]:
-    """The names every declaration in ``java`` types ``String``. A name also declared as something else is left out:
+    """The expressions that read a ``String`` by name: each name every declaration in ``java`` types ``String``, and
+    ``x.get()`` for each ``x`` declared only ``CobolRef<String>``. A name also declared as something else is left out:
     the text does not say which one a sender reads."""
     types: dict[str, set[str]] = {}
     for line in java.splitlines():
         if not line.lstrip().startswith(("*", "/*")):
             for kind, name in _DECLARED.findall(_strip_comments_and_strings(line)):
                 types.setdefault(name, set()).add(kind)
-    return {name for name, kinds in types.items() if kinds == {"String"}}
+    refs = {f"{name}.get()" for name, kinds in types.items() if kinds == {"CobolRef<String>"}}
+    return refs | {name for name, kinds in types.items() if kinds == {"String"}}
 
 
 def _null_safe_string(sender: str) -> bool:
@@ -929,7 +932,10 @@ def _null_safe_string(sender: str) -> bool:
 
 
 def _is_call(expr: str, prefixes: tuple[str, ...]) -> bool:
-    """True where ``expr`` is one whole call of a method in ``prefixes``."""
+    """True where ``expr`` is one whole call of a method in ``prefixes``, package-qualified or not."""
+    package, sep, call = expr.partition(".DetDli.")
+    if sep and package.replace(".", "").isalnum():
+        expr = f"DetDli.{call}"
     return any(expr.startswith(p) and _past_closing_paren(expr, len(p)) == len(expr) for p in prefixes)
 
 

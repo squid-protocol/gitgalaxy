@@ -38,7 +38,7 @@ V4J = "Field.alphanumeric(f_G.storage(), f_G.offset() + 4, 4, true)"
 
 STRINGS = (
     "    private String v_name;  // V-NAME PIC X(08)\n    private BigDecimal v_num;\n"
-    "    private String v_both;\n    private void p(long v_both, String v_param) {\n"
+    "    private String v_both;\n    private CobolRef<String> v_ref;\n    private void p(long v_both, String v_param) {\n"
     '        String v_local = "x";\n    }\n'
 )
 
@@ -252,6 +252,8 @@ STRING_SENDERS = [
     "CicsTask.formatTime(t, null)",
     "Cobol.displayNumber(n, 4, 0, false, CS)",
     "Cobol.moveText(f_B, 4, CS)",
+    r'Cobol.hex("\350", CS)',
+    "v_ref.get()",
     "Cobol.text(f_B, CS)",
     "Funcs.upperCase(Cobol.text(f_B, CS))",
     "Funcs.trim(v_name)",
@@ -281,12 +283,13 @@ def test_a_string_move_is_put_raw_of_fixed_bytes(sender: str, receiver: str, wid
     assert I.plain_text_move(_text(call)) == (_text(f"{receiver}.putRaw(Cobol.fixedBytes({sender}, {width}, CS));"), 1)
 
 
+@pytest.mark.parametrize("dli", ["DetDli", "com.gitgalaxy.modernized.cobolrt.dli.DetDli"])
 @pytest.mark.parametrize("receiver", ["f_A", V4, "Field.group(s, 0, 6)"])
-def test_a_dli_status_is_put_raw_into_a_plain_receiver(receiver: str) -> None:
-    java = _text(f'Cobol.move(DetDli.get("GU", 1, f_B), {receiver}, CS);')
+def test_a_dli_status_is_put_raw_into_a_plain_receiver(receiver: str, dli: str) -> None:
+    java = _text(f'Cobol.move({dli}.get("GU", 1, f_B), {receiver}, CS);')
     out, count = I.plain_text_move(java)
     assert count == 1
-    assert 'putRaw(Cobol.fixedBytes(DetDli.get("GU", 1, f_B), ' in out
+    assert f'putRaw(Cobol.fixedBytes({dli}.get("GU", 1, f_B), ' in out
 
 
 @pytest.mark.parametrize(

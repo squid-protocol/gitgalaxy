@@ -17795,10 +17795,13 @@ class StructuralExtractor:
             # #10709: the call stays in `calls_out_to` (the unit does call it); the resolver draws no edge for it
             receiver_types.update({f"@param:{c}": "1" for c in js_param_called})
             receiver_types.update(js_factory_calls)
-            if self.primary_lang_id in ("javascript", "typescript") and "return [" in block:
-                # what an array destructure of this unit's result takes, by position (`const [add] = make()`)
-                if returned := js_returned_names(self._apply_literal_shield(block, self.primary_lang_id)):
-                    receiver_types["@returns"] = returned
+            # what an array destructure of this unit's result takes, by position (`const [add] = make()`)
+            if (
+                self.primary_lang_id in ("javascript", "typescript")
+                and "return [" in block
+                and (returned := js_returned_names(self._apply_literal_shield(block, self.primary_lang_id)))
+            ):
+                receiver_types["@returns"] = returned
             if self.primary_lang_id == "cpp":
                 hdr_end = receiver_text.find("{")
                 if hdr_end > 0:

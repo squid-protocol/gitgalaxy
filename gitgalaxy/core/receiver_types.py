@@ -1210,7 +1210,7 @@ def _js_array_slots(pattern: str) -> dict[str, str] | None:
     if not text.startswith("[") or not text.endswith("]"):
         return None
     items = [item.strip() for item in text[1:-1].split(",")]
-    if any(item and not _JS_PARAM_NAME.fullmatch(item) or item.startswith(".") for item in items):
+    if any((item and not _JS_PARAM_NAME.fullmatch(item)) or item.startswith(".") for item in items):
         return None
     return {item: str(i) for i, item in enumerate(items) if item}
 
@@ -1230,7 +1230,6 @@ def js_returned_names(code: str) -> str:
     if opened < 0:
         return ""
     depth = 0
-    at = opened
     own: list[int] = []
     for m in re.finditer(r"[{}]|(?<![\w$.])return(?![\w$])", code[opened:]):
         if m.group(0) == "{":

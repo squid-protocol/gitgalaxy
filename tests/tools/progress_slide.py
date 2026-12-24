@@ -515,11 +515,7 @@ def render(prog: dict[str, Any]) -> str:
     def s_bar_right(sy: dict[str, Any] | None, nm: str) -> bool:
         """#8888: the estate's operating JCL jobs on the S0-S4 ladder, equal width beside L0-L5. Returns True if a
         sub-caption line was drawn underneath the bar."""
-        if sy is None:
-            s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=f"{nm}: no JCL jobs")
-            s.text(r_x + 12, y + 23, "No JCL jobs", cls="t3", size=12.5)
-            return False
-        if sy.get("jobs") is None:
+        if sy is None or sy.get("jobs") is None:  # no record is not "no jobs": cics-crucible holds setup jobs
             s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=f"{nm}: JCL jobs not measured")
             s.text(r_x + 12, y + 23, "Jobs: not measured", cls="t3", size=12.5)
             return False

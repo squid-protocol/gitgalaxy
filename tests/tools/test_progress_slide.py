@@ -544,6 +544,16 @@ def test_a_level_app_with_measured_jobs_is_drawn_from_the_record_never_as_not_me
     assert texts.count("S1–S4 not measured yet") == sum(1 for lv in levels if lv["jobs"] and not lv["system"])
 
 
+def test_an_estate_with_no_job_record_is_not_measured_never_no_jobs(report):
+    rep = copy.deepcopy(report)
+    rep["ladder"]["test_estates"] = {
+        "cics-crucible": {k: v for k, v in rep["ladder"]["total"].items() if k != "system"}
+    }
+    titles = _titles(ps.render(rep))
+    assert "CICS test suite: JCL jobs not measured" in titles
+    assert not any(t.startswith("CICS test suite: no JCL job") for t in titles)
+
+
 def test_an_assumed_job_is_beside_the_proven_count_at_its_rung_and_in_no_segment(report):
     rep = copy.deepcopy(report)
     key, e = next((k, e) for k, e in rep["ladder"]["estates"].items() if e["system"].get("of"))

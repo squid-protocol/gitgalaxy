@@ -151,11 +151,18 @@ def java(tmp_path_factory):
         pytest.skip("no JDK")
     tmp = tmp_path_factory.mktemp("tiad")
     source = ROOT / "gitgalaxy/tools/cobol_to_java/det/cobolrt/job/Dsntiad.java"
-    (tmp / "Dsntiad.java").write_text(source.read_text().replace("__PACKAGE__", "com.gitgalaxy"))
-    (tmp / "Drive.java").write_text(DRIVER)
-    subprocess.run(["javac", "-d", str(tmp), str(tmp / "Dsntiad.java"), str(tmp / "Drive.java")], check=True)
+    (tmp / "Dsntiad.java").write_text(
+        source.read_text(encoding="utf-8").replace("__PACKAGE__", "com.gitgalaxy"), encoding="utf-8"
+    )
+    (tmp / "Drive.java").write_text(DRIVER, encoding="utf-8")
+    subprocess.run(
+        ["javac", "-encoding", "UTF-8", "-d", str(tmp), str(tmp / "Dsntiad.java"), str(tmp / "Drive.java")], check=True
+    )
     return lambda deck: subprocess.run(
-        ["java", "-cp", str(tmp), "Drive", deck], check=True, capture_output=True, text=True
+        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(tmp), "Drive", deck],
+        check=True,
+        capture_output=True,
+        encoding="utf-8",
     ).stdout.splitlines()
 
 

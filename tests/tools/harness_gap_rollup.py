@@ -119,8 +119,8 @@ CAUSES: tuple[Cause, ...] = (
     Cause(
         "java-commarea-object",
         "A typed COMMAREA object a Java caller can read (XCTL target, or the input DTO written back) is not compared",
-        "harness: compare the object's fields with the COMMAREA bytes (#11415 does the XCTL one; a non-LINKed program's "
-        "written-back input DTO has no CICS counterpart)",
+        "harness: compare the object's fields with the COMMAREA bytes (the XCTL target's is always compared; for the "
+        "written-back input DTO add a `plain_entry` scenario, #9630)",
         (r"COMMAREA object", r"(?-i:WS-THIS-PROGCOMMAREA) part", r"program's own commarea part"),
     ),
     Cause(

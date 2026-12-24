@@ -6,25 +6,29 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 132 | 3,324,404 | supported 80.9%, untested 19.1% |
+| calls | 132 | 3,324,404 | supported 84.0%, partly supported 7.1%, untested 8.9% |
 | imports | 57 | 232,443 | supported 99.9%, untested 0.1% |
 
 ![rust](rust.svg)
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-fn`, `call:selector+in-closure`, `call:macro+in-closure` and 2 more) (15.6% of its calls, score 0.001)
+- calls: #11127: CALL-RS-022, CALL-RS-023, CALL-RS-024, CALL-RS-027 and 2 more (`call:selector+in-closure`, `call:chained+in-closure`, `call:other+in-fn`) (4.7% of its calls, score 0.119)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-fn+multiline`, `call:scoped+in-closure`, `call:macro` and 2 more) (14.4% of its calls, score 0.032)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+alias+pub+super`, `import:use+alias+list+pub+self`, `import:use+alias+crate+list+wildcard` and 2 more) (0.1% of its imports, score 0.000)
+
+## Known gaps by uses
+
+| shape | uses | repos | status | cases |
+|---|---:|---:|---|---|
+| `call:selector+in-closure` | 127,814 | 52 | Partly supported | CALL-RS-026, CALL-RS-027, CALL-RS-028 |
+| `call:chained+in-closure` | 54,291 | 50 | Partly supported | CALL-RS-033, CALL-RS-034 |
+| `call:other+in-fn` | 52,413 | 55 | Partly supported | CALL-RS-022, CALL-RS-023, CALL-RS-024, CALL-RS-025 |
 
 ## Most-written untested shapes (most repositories first)
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:other+in-fn` | 52,413 | 55 | bare-name-call |
-| `call:selector+in-closure` | 127,814 | 52 | receiver-qualified-call |
-| `call:scoped+in-fn+multiline` | 56,758 | 51 | scoped-call |
-| `call:macro+in-closure` | 47,182 | 51 | other-call-shape |
-| `call:chained+in-closure` | 54,291 | 50 | chained-call |
 | `call:selector+in-fn+multiline` | 48,028 | 50 | receiver-qualified-call |
 | `call:scoped+in-closure` | 49,005 | 49 | scoped-call |
 | `call:macro` | 25,321 | 48 | other-call-shape |
@@ -40,5 +44,10 @@
 | `call:macro+in-fn+scoped` | 13,947 | 38 | other-call-shape |
 | `call:self+in-fn+multiline` | 6,853 | 35 | self-receiver-call |
 | `call:self+in-closure` | 4,514 | 34 | self-receiver-call |
+| `call:macro+in-const` | 4,033 | 33 | other-call-shape |
+| `call:macro+scoped` | 3,323 | 33 | other-call-shape |
+| `call:chained+in-closure+turbofish` | 1,165 | 33 | other-call-shape |
+| `call:selector+in-closure+turbofish` | 1,064 | 33 | other-call-shape |
+| `call:scoped+in-const+multiline` | 3,274 | 30 | scoped-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

@@ -6,28 +6,30 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 1078 | 5,201,523 | supported 75.6%, out of contract 0.3%, untested 24.1% |
+| calls | 1078 | 5,201,523 | supported 77.8%, partly supported 0.3%, out of contract 0.3%, untested 21.6% |
 | imports | 247 | 624,201 | supported 44.6%, untested 55.4% |
 
 ![typescript](typescript.svg)
 
 ## Next in the priority order
 
+- calls: #11127: CALL-TS-180 (`call:chained+multiline`) (0.7% of its calls, score 0.037)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+in-callback`, `call:dotted-attribute+multiline`, `call:name+in-callback+multiline+name-argument` and 2 more) (5.7% of its calls, score 0.005)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:static+default+package`, `import:static+named+package+type`, `import:static+named+parent` and 2 more) (27.8% of its imports, score 0.000)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`new:name+name-argument`, `call:chained+multiline`, `call:name+multiline+name-argument` and 2 more) (6.4% of its calls, score 0.000)
+
+## Known gaps by uses
+
+| shape | uses | repos | status | cases |
+|---|---:|---:|---|---|
+| `call:chained+multiline` | 15,746 | 80 | Partly supported | CALL-TS-179, CALL-TS-180 |
 
 ## Most-written untested shapes (most repositories first)
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `new:name+name-argument` | 24,950 | 84 | constructor-call |
-| `call:chained+name-argument` | 11,933 | 81 | chained-call |
-| `call:chained+multiline` | 15,746 | 80 | chained-call |
 | `import:static+default+package` | 35,123 | 77 | bare-name |
 | `import:static+named+parent` | 134,483 | 76 | relative-path |
 | `import:static+named+package+type` | 42,206 | 76 | path-with-dirs |
-| `new:name+in-callback` | 54,654 | 75 | constructor-call |
-| `call:name+multiline+name-argument` | 23,055 | 75 | bare-name-call |
 | `import:static+namespace+package` | 13,753 | 75 | bare-name |
 | `call:dotted-attribute+in-callback` | 89,003 | 71 | receiver-qualified-call |
 | `call:dotted-attribute+multiline` | 19,391 | 71 | receiver-qualified-call |
@@ -40,5 +42,10 @@
 | `call:attribute+in-template` | 7,045 | 65 | template-call |
 | `call:attribute+await+in-callback` | 126,131 | 64 | receiver-qualified-call |
 | `call:name+await+in-callback+name-argument` | 63,726 | 63 | bare-name-call |
+| `call:dotted-attribute+in-callback+name-argument` | 29,447 | 63 | receiver-qualified-call |
+| `import:static+multiline+named+relative` | 4,048 | 63 | relative-path |
+| `call:name+await+in-callback` | 66,273 | 62 | bare-name-call |
+| `call:attribute+await+name-argument` | 13,061 | 62 | receiver-qualified-call |
+| `call:dotted-attribute+in-callback+multiline` | 11,574 | 62 | receiver-qualified-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

@@ -48,7 +48,7 @@ AUDITED = {
     ("cics_filecontrol.py", "read_set", "area"): 3,
     ("cics_filecontrol.py", "record_from", "area"): 1,
     ("cics_filecontrol.py", "token_out", "area"): 1,
-    ("cics_program.py", "_callee_only_reads", "area"): 1,  # #10822: the LINK's program-name item
+    ("cics_program.py", "_callee_writes", "area"): 1,  # #10822: the LINK's program-name item
     ("cics_program.py", "dispatch_program", "area"): 3,  # #10822: the COMMAREA, read or written
     ("cics_queues.py", "dispatch_queues", "area"): 3,
     ("cics_queues.py", "readq_td", "area"): 2,

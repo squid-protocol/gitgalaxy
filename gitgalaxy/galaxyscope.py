@@ -1271,7 +1271,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         if not spec.startswith((".", "/")):
             out[JS_IMPORT_NAME_PREFIX + name] = spec
         # #11127: which export of which module the name is, so `name.f()` reaches that object's own member
-        for exported, _ in bindings:
+        used = re.search(r"(?<![\w$.])" + re.escape(name) + r"\??\.", code)
+        for exported, _ in bindings if used else ():
             if _JS_NAME.fullmatch(exported):
                 out[f"{JS_IMPORT_OBJECT_PREFIX}{name} {exported}"] = spec
     if found_default := _EXPORT_DEFAULT_NAME.search(code):

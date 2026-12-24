@@ -2715,10 +2715,10 @@ expect = ["app.ts:main -> b.ts:Builder", "app.ts:main -> b.ts:add", "app.ts:main
 [[case]]
 id = "CALL-TS-191"
 kind = "call"
-title = "a destructure of a chain the scan cannot follow draws no edge to a same-named repo function"
+title = "a destructure of a longer chain on a construction draws no edge to a same-named repo function"
 shape = "call:name"
 status = "supported"
-expect = ["app.ts:main -> app.ts:get"]
+expect = ["app.ts:main -> app.ts:Builder", "app.ts:main -> app.ts:make"]
 [case.files]
-"app.ts" = "function get() {\n  return null;\n}\nexport function main() {\n  const { add } = get().make();\n  add(1);\n}\n"
+"app.ts" = "class Builder {\n  make() {\n    function add(x: number) {\n      return x;\n    }\n    return { add };\n  }\n}\nexport function main() {\n  const { add } = new Builder().make().other();\n  add(1);\n}\n"
 "util.ts" = "export function add(x: number) {\n  return x;\n}\n"

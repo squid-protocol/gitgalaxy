@@ -2587,10 +2587,10 @@ expect = ["app.js:main -> b.js:Builder", "app.js:main -> b.js:add", "app.js:main
 [[case]]
 id = "CALL-JS-147"
 kind = "call"
-title = "a destructure of a chain the scan cannot follow draws no edge to a same-named repo function"
+title = "a destructure of a longer chain on a construction draws no edge to a same-named repo function"
 shape = "call:name"
 status = "supported"
-expect = ["app.js:main -> app.js:get"]
+expect = ["app.js:main -> app.js:Builder", "app.js:main -> app.js:make"]
 [case.files]
-"app.js" = "function get() {\n  return null;\n}\nexport function main() {\n  const { add } = get().make();\n  add(1);\n}\n"
+"app.js" = "class Builder {\n  make() {\n    function add(x) {\n      return x;\n    }\n    return { add };\n  }\n}\nexport function main() {\n  const { add } = new Builder().make().other();\n  add(1);\n}\n"
 "util.js" = "export function add(x) {\n  return x;\n}\n"

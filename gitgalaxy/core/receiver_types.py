@@ -1271,9 +1271,9 @@ def js_returned_names(code: str) -> str:
     return ",".join(kept) if any(kept) else ""
 
 
-# #11127: `= new B(..)`, `= (new B(..))`, `= f(..)`: the first call of a chain, and each `.m(..)` after it
+# #11127: `= new B(..)`, `= (new B(..))`: the construction a chain starts from, and each `.m(..)` after it
 _JS_CHAIN_HEAD = re.compile(
-    r"[ \t]{0,40}(?:await[ \t]{1,40})?(?P<paren>\([ \t]{0,8}(?=new[ \t]))?(?P<new>new[ \t]{1,8})?"
+    r"[ \t]{0,40}(?:await[ \t]{1,40})?(?P<paren>\([ \t]{0,8})?new[ \t]{1,8}"
     r"(?P<head>" + _TS_IDENT + r"(?:\??\." + _TS_IDENT + r"){0,4})(?:<[^<>()]{0,100}>)?(?P<call>\()"
 )
 _JS_CHAIN_LINK = re.compile(
@@ -1283,7 +1283,7 @@ _JS_VALUE_EQUALS = re.compile(r"[ \t]{0,40}(?::[^=;\n]{0,200})?=")
 
 
 def _js_chained_call(code: str, at: int) -> str | None:
-    """#11127: for a value written at `at` that is a chain of calls (`new B().make()`, `get().make()`), the factory the
+    """#11127: for a value written at `at` that is a method chain on a construction (`new B().make()`), the factory the
     resolver can look up (`B.make`: one method on a written `new B()`), else "". None when the value is no such chain:
     a lone call, a value that goes on after the last call, a `.bind` or a module load."""
     head = _JS_CHAIN_HEAD.match(code, at)
@@ -1305,7 +1305,7 @@ def _js_chained_call(code: str, at: int) -> str | None:
     if ".bind" in value or "require" in value or "import" in value:
         return None
     names = (head.group("head"), links[0].group("method"))
-    if not head.group("new") or len(links) != 1 or not _js_call_is_all(code, end - 1) or "." in "".join(names):
+    if len(links) != 1 or not _js_call_is_all(code, end - 1) or "." in "".join(names):
         return ""
     return ".".join(names)
 

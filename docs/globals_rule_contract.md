@@ -28,6 +28,12 @@ Dependencies" display row, and two per-language fidelity coefficients
 corpus's 27 open-defect cells (csharp, shell — 5% of its 44 comparable cells);
 after it, every corpus language reads **2**.
 
+**No rule, no ratio (#3078).** A language whose `globals` rule is `None` can never count a global, so the
+formula would read 1.0 whatever the file holds. For those files `encapsulation_ratio` is None: NULL in
+`file_data`, left out of `repo_data.avg_encapsulation_ratio` (NULL when no file was measured). A file that
+did count a global (an embedded block in another language) keeps a number. The archetype classifiers read
+NULL as 1.0, the value their frozen brains were trained on.
+
 The sentence has two halves on purpose. The declaration half is what the
 encapsulation ratio divides into `core_var_decl`; the ambient-handle half
 (`os.environ`, `$PATH`) is a *site*, not a declaration, and inflates that

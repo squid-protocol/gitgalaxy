@@ -1649,6 +1649,7 @@ class RecordKeeper:
         agg_func_count = 0
         agg_import_count = 0
         agg_encapsulation = 0.0
+        agg_encapsulation_files = 0  # #3078: files that have a ratio
         agg_hits = [0] * len(self.SIGNAL_SCHEMA)
 
         agg_doc_files = 0
@@ -1779,7 +1780,10 @@ class RecordKeeper:
                 float(file_data.get("coding_loc", 0) or 0), EVIDENCE_MASS_FLOOR
             )
 
-            encapsulation_ratio = float(tel.get("encapsulation_ratio", 1.0))
+            # #3078: None (stored NULL) means never measured. The frozen file brain was trained with 1.0 there.
+            encapsulation_ratio = tel.get("encapsulation_ratio", 1.0)
+            if encapsulation_ratio is not None:
+                encapsulation_ratio = float(encapsulation_ratio)
 
             rv = file_data.get("risk_vector", [0.0] * len(self.RISK_SCHEMA))
             hv = file_data.get("hit_vector", [0] * len(self.SIGNAL_SCHEMA))
@@ -1836,7 +1840,7 @@ class RecordKeeper:
                             "func_complexity_gini": float(tel.get("func_complexity_gini", 0.0)),
                             "func_internal_density": func_internal_density,
                             "dependency_density": dependency_density,
-                            "encapsulation_ratio": encapsulation_ratio,
+                            "encapsulation_ratio": 1.0 if encapsulation_ratio is None else encapsulation_ratio,
                         },
                     },
                     hv,
@@ -1856,7 +1860,9 @@ class RecordKeeper:
             agg_coding_loc += file_data.get("coding_loc", 0)
             agg_func_count += func_count
             agg_import_count += import_count
-            agg_encapsulation += encapsulation_ratio
+            if encapsulation_ratio is not None:
+                agg_encapsulation += encapsulation_ratio
+                agg_encapsulation_files += 1
             for i, val in enumerate(hv):
                 if i < len(agg_hits):
                     agg_hits[i] += val
@@ -2682,7 +2688,10 @@ class RecordKeeper:
         total_files = len(parsed_files)
         total_unparsable = len(unparsable_files)
 
-        avg_encapsulation = (agg_encapsulation / total_files) if total_files > 0 else 1.0
+        # #3078: the mean over measured files; NULL when there are files and none was measured.
+        avg_encapsulation: float | None = None if total_files > 0 else 1.0
+        if agg_encapsulation_files:
+            avg_encapsulation = agg_encapsulation / agg_encapsulation_files
         avg_imports = (agg_import_count / total_files) if total_files > 0 else 0.0
 
         typosquat_count = summary.get("typosquat_hits", summary.get("summary", {}).get("typosquat_hits", 0))
@@ -2719,7 +2728,7 @@ class RecordKeeper:
             typosquat_count,
             macro_info.get("name", "Unclassified"),
             None if macro_info.get("z_score") is None else float(macro_info["z_score"]),
-            round(avg_encapsulation, 3),
+            None if avg_encapsulation is None else round(avg_encapsulation, 3),
             round(avg_imports, 3),
             net_modularity,
             net_assortativity,

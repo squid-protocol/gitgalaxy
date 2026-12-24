@@ -115,7 +115,7 @@
 /action.yml	tests/core_engine
 /api_v1	tests/security_auditing
 /api_v2	tests/security_auditing
-/app.py	tests/security_auditing,tests/tools/test_cli_contract.py
+/app.py	tests/core_engine,tests/security_auditing,tests/tools/test_cli_contract.py
 /approved	tests/security_auditing
 /approved_keys	tests/security_auditing
 /apps	tests/cobol_mainframe,tests/tools/test_cics_preflight_copy_real_8111.py,tests/tools/test_copy_resolution_census.py
@@ -199,6 +199,7 @@
 /other	tests/cobol_mainframe
 /other.py	tests/core_engine
 /package.json	gitgalaxy,tests/security_auditing
+/page.html	tests/core_engine
 /pairs.json	tests/tools/port_invariance.py
 /payr	tests/cobol_mainframe
 /pgm.cbl	tests/tools/test_cics_census_listing_8112.py,tests/tools/test_cics_preflight.py

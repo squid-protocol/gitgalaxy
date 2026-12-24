@@ -51,12 +51,14 @@ _EXT_BRANCH_REG: dict[str, int] = {"BR": 15, "NOPR": 0}
 _COPY_EXTS = ("", ".mac", ".MAC", ".cpy", ".CPY", ".asm", ".ASM", ".hlasm", ".HLASM", ".inc", ".INC")
 
 SUBSET = frozenset({
-    "B", "BC", "BCR", "BAS", "BAL", "L", "LA", "LH", "LR", "LTR", "ST", "STH",
-    "A", "AR", "AH", "S", "SR", "SH", "C", "CR", "CH",
+    "B", "BC", "BCR", "BAS", "BAL", "BALR", "BASR", "L", "LA", "LH", "LR", "LTR", "ST", "STH",
+    "A", "AR", "AH", "S", "SR", "SH", "M", "MR", "MH", "D", "DR", "C", "CR", "CH",
+    "N", "NR", "O", "OR", "X", "XR",
     "CLC", "CLI", "MVC", "MVI", "OC", "XC", "TM", "OI", "NI", "XI",
     "PACK", "UNPK", "ZAP", "AP", "SP", "CP", "MP", "DP", "CVB", "CVD",
     "ICM", "CLM", "TRT", "MVCL", "CLCL", "EX",
-    "BCT", "IC", "STCM", "TR", "SLL", "SLDL",
+    "BCT", "BCTR", "BXH", "BXLE", "IC", "STCM", "TR",
+    "SLL", "SRL", "SLA", "SRA", "SLDL", "SRDL", "SLDA", "SRDA",
     "STM", "LM", "DROP",
     *_EXT_BRANCH, *_EXT_BRANCH_REG,
 })  # fmt: skip
@@ -847,6 +849,7 @@ class _Lowering:
         loaded: dict[int, int] = {}  # register -> line of `L Rn,DFHEICAP`
         save_reg: int | None = None
         in_epilogue = False
+        dispatches: list[tuple[int, Stmt, str, int]] = []  # (body idx, stmt, reg cell, indent)
         idx = 0
         while idx < len(code):
             s = code[idx]
@@ -955,12 +958,65 @@ class _Lowering:
                     ]
                     continue  # conditional branch leaves CC unchanged: chained BZ/BM/BP reads the same setter
             elif s.op in ("BAS", "BAL"):
+                rn = self._reg(s, ops[0])
                 reg, tgt = self.work_reg(s, ops[0]), self.target(s, ops[1])
+                self.addr_regs.discard(rn)
                 k += 1
                 self.returns.append(f"HL-RET-{k}")
                 body += [f"           MOVE {k} TO {reg}", f"           GO TO {tgt}"]
                 _close(body)
                 body.append(f"       HL-RET-{k}.")
+            elif s.op in ("BALR", "BASR"):
+                if len(ops) != 2:
+                    raise self.refuse(s, f"{s.op} {s.operands}")
+                r1n, r2n = self._reg(s, ops[0]), self._reg(s, ops[1])
+                if self.batch and r2n == 0 and idx < len(code) and code[idx].op == "USING" and not code[idx].label:
+                    u_ops = _args(code[idx].operands)
+                    if len(u_ops) == 2 and u_ops[0].strip() == "*" and self._reg(code[idx], u_ops[1]) == r1n:
+                        prev = s
+                        continue
+                r1 = self.work_reg(s, ops[0])
+                if r2n == 0:
+                    self.addr_regs.discard(r1n)
+                    k += 1
+                    self.returns.append(f"HL-RET-{k}")
+                    body.append(f"           MOVE {k} TO {r1}")
+                    _close(body)
+                    body.append(f"       HL-RET-{k}.")
+                else:
+                    if r2n in self.addr_regs:
+                        raise self.refuse(s, f"{s.op} on address register {r2n}")
+                    r2 = self.work_reg(s, ops[1])
+                    self.addr_regs.discard(r1n)
+                    k += 1
+                    self.returns.append(f"HL-RET-{k}")
+                    if r1n == r2n:
+                        self.cells.add("K")
+                        body.append(f"           MOVE {r2} TO HL-K")
+                        disp_reg = "HL-K"
+                    else:
+                        disp_reg = r2
+                    body.append(f"           MOVE {k} TO {r1}")
+                    dispatches.append((len(body), s, disp_reg, 11))
+                    body.append("")
+                    _close(body)
+                    body.append(f"       HL-RET-{k}.")
+            elif s.op == "BCTR":
+                if len(ops) != 2:
+                    raise self.refuse(s, f"BCTR {s.operands}")
+                r1n, r2n = self._reg(s, ops[0]), self._reg(s, ops[1])
+                if r1n in self.addr_regs:
+                    raise self.refuse(s, f"BCTR on address register {r1n}")
+                r1 = self.work_reg(s, ops[0])
+                body += self._wrap32(r1, f"{r1} - 1")
+                if r2n != 0:
+                    if r2n in self.addr_regs:
+                        raise self.refuse(s, f"BCTR on address register {r2n}")
+                    r2 = self.work_reg(s, ops[1])
+                    body.append(f"           IF {r1} NOT = 0")
+                    dispatches.append((len(body), s, r2, 15))
+                    body.append("")
+                    body.append("           END-IF")
             elif s.op == "BCR" or s.op in _EXT_BRANCH_REG:
                 rmask: int | None
                 if s.op in _EXT_BRANCH_REG:
@@ -976,10 +1032,16 @@ class _Lowering:
                         body.append("           MOVE HL-R15 TO RETURN-CODE")
                     body.append("           GOBACK")
                 else:
-                    body += self._dispatch(s, self.work_reg(s, reg_arg))
+                    dispatches.append((len(body), s, self.work_reg(s, reg_arg), 11))
+                    body.append("")
             else:
                 body += self._simple(s, ops)
             prev = s
+        for pos, ds, dreg, ind in reversed(dispatches):
+            dlines = self._dispatch(ds, dreg, ind)
+            if body[pos] == ".":
+                dlines[-1] += "."
+            body[pos : pos + 1] = dlines
         _close(body)
         if self.batch and self.params:
             ordered = sorted(self.params)
@@ -991,16 +1053,13 @@ class _Lowering:
             head = "       PROCEDURE DIVISION."
         return [head, *body]
 
-    def _dispatch(self, s: Stmt, reg: str) -> list[str]:
+    def _dispatch(self, s: Stmt, reg: str, indent: int = 11) -> list[str]:
         if not self.returns:
-            raise self.refuse(s, "BCR with no BAS return point")
-        out = (
-            ["           GO TO"]
-            + [f"               {r}" for r in self.returns]
-            + [f"               DEPENDING ON {reg}"]
-        )
+            raise self.refuse(s, f"{s.op} with no BAS return point")
+        p = " " * indent
+        out = [f"{p}GO TO"] + [f"{p}    {r}" for r in self.returns] + [f"{p}    DEPENDING ON {reg}"]
         # A return id no BAS stored: a branch to an address the program never took, a program check (ASRA)
-        return [*out, f"           {self._abend()}"]
+        return [*out, f"{p}{self._abend()}"]
 
     @staticmethod
     def _wrap32(dst: str, expr: str) -> list[str]:
@@ -1100,8 +1159,14 @@ class _Lowering:
                 "           MOVE HL-B TO HL-LO",
                 f"           COMPUTE {reg} = {reg} - FUNCTION MOD({reg}, 256) + HL-N",
             ]
-        if op in ("SLL", "SLDL"):
+        if op in ("SLL", "SRL", "SLA", "SRA", "SLDL", "SRDL", "SLDA", "SRDA"):
             return self._shift(s, ops)
+        if op in ("M", "MR", "MH", "D", "DR"):
+            return self._mul_div(s, ops)
+        if op in ("N", "NR", "O", "OR", "X", "XR"):
+            return self._bitwise_reg(s, ops)
+        if op in ("BXH", "BXLE"):
+            return self._bxh_bxle(s, ops)
         if op == "STCM":
             return self._stcm(s, ops)
         if op == "ICM":
@@ -1528,47 +1593,617 @@ class _Lowering:
             raise self.refuse(s, f"CLI {s.operands}")
         return f"X'{lit.group(2).encode('cp037').hex().upper()}'"
 
-    def _shift(self, s: Stmt, ops: list[str]) -> list[str]:
-        """SLL Rn,k (a 32-bit logical left shift) and SLDL Rn,k (the even/odd pair as one 64-bit value): POPS, chapter 7.
-        k is an immediate here; no condition code is set."""
-        k = self._number(ops[1]) if len(ops) == 2 else None
-        if k is None or not 0 <= k <= 63:
-            raise self.refuse(s, f"{s.op} {s.operands} (a shift count that is not an immediate)")
-        reg = self.work_reg(s, ops[0])
+    def _int_rhs(self, s: Stmt, text: str, want: str) -> str:
+        """Fullword (`F`) or halfword (`H`) storage symbol or `=F'...'`/`=H'...'` literal -> COBOL operand."""
+        t = text.strip()
+        if t.startswith("="):
+            m = re.fullmatch(rf"={want}'([+-]?\d+)'", t, re.I)
+            if not m:
+                raise self.refuse(s, f"{s.op} literal {text}")
+            val = int(m.group(1))
+            lo, hi = (-32768, 32767) if want == "H" else (-2147483648, 2147483647)
+            if not lo <= val <= hi:
+                raise self.refuse(s, f"{s.op} literal {text} out of range")
+            return str(val)
+        item, disp, length = self.storage(s, t)
+        if item.typ != want or disp or length != item.length:
+            raise self.refuse(s, f"{s.op} on {item.name} ({item.typ})")
+        return _cobol(item.name)
 
-        def wrap(dst: str, src: str) -> list[str]:  # (to a signed 32-bit value)
+    def _pack64_signed(self, even: str, odd: str) -> list[str]:
+        """Reconstruct 64-bit signed `(even, odd)` into `HL-PT` (`PIC S9(31) COMP-3`)."""
+        self.cells |= {"PT", "T"}
+        return [
+            f"           IF {odd} < 0",
+            f"               COMPUTE HL-T = {odd} + 4294967296",
+            "           ELSE",
+            f"               MOVE {odd} TO HL-T",
+            "           END-IF",
+            f"           COMPUTE HL-PT = {even} * 4294967296 + HL-T",
+        ]
+
+    def _unpack64_signed(self, even: str, odd: str) -> list[str]:
+        """Split 64-bit signed `HL-PT` into signed 32-bit `even` and `odd`."""
+        self.cells |= {"PT", "PQ", "PR"}
+        return [
+            "           DIVIDE HL-PT BY 4294967296",
+            "               GIVING HL-PQ REMAINDER HL-PR",
+            "           IF HL-PR < 0",
+            "               SUBTRACT 1 FROM HL-PQ",
+            "               ADD 4294967296 TO HL-PR",
+            "           END-IF",
+            f"           MOVE HL-PQ TO {even}",
+            "           IF HL-PR >= 2147483648",
+            f"               COMPUTE {odd} = HL-PR - 4294967296",
+            "           ELSE",
+            f"               MOVE HL-PR TO {odd}",
+            "           END-IF",
+        ]
+
+    def _mul_div(self, s: Stmt, ops: list[str]) -> list[str]:
+        """M/MR/MH (signed binary multiply) and D/DR (signed 64/32 divide with S0C9 guards): POPS Chapter 7."""
+        op = s.op
+        if len(ops) != 2:
+            raise self.refuse(s, f"{op} {s.operands}")
+        rn = self._reg(s, ops[0])
+        if op == "MH":
+            if rn in self.addr_regs:
+                raise self.refuse(s, f"arithmetic MH on address register {rn}")
+            reg = self.work_reg(s, ops[0])
+            rhs = self._int_rhs(s, ops[1], "H")
+            rhs_expr = f"({rhs})" if rhs.startswith("-") else rhs
+            self.cells.add("T")
+            return [f"           COMPUTE HL-T = {reg} * {rhs_expr}", *self._wrap32(reg, "HL-T")]
+        if rn % 2 or rn + 1 in self.entry_regs:
+            raise self.refuse(s, f"{op} on {ops[0]}: not an even register with a free odd partner")
+        even = self.work_reg(s, ops[0])
+        odd = self.work_reg(s, str(rn + 1))
+        if op in ("M", "MR"):
+            if rn + 1 in self.addr_regs:
+                raise self.refuse(s, f"arithmetic {op} on address register {rn + 1}")
+            if op == "MR":
+                rn2 = self._reg(s, ops[1])
+                if rn2 in self.addr_regs:
+                    raise self.refuse(s, f"arithmetic MR on address register {rn2}")
+                rhs = self.work_reg(s, ops[1])
+            else:
+                rhs = self._int_rhs(s, ops[1], "F")
+            rhs_expr = f"({rhs})" if rhs.startswith("-") else rhs
+            self.addr_regs.discard(rn)
+            self.addr_regs.discard(rn + 1)
+            self.cells.add("PT")
+            return [f"           COMPUTE HL-PT = {odd} * {rhs_expr}", *self._unpack64_signed(even, odd)]
+        # D / DR: 64-bit signed (even, odd) / 32-bit signed divisor -> even=remainder, odd=quotient
+        if rn in self.addr_regs or rn + 1 in self.addr_regs:
+            raise self.refuse(s, f"arithmetic {op} on address register")
+        if op == "DR":
+            rn2 = self._reg(s, ops[1])
+            if rn2 in self.addr_regs:
+                raise self.refuse(s, f"arithmetic DR on address register {rn2}")
+            rhs = self.work_reg(s, ops[1])
+        else:
+            rhs = self._int_rhs(s, ops[1], "F")
+        self.addr_regs.discard(rn)
+        self.addr_regs.discard(rn + 1)
+        self.cells |= {"PT", "PQ", "PR", "T", "U"}
+        abend = self._abend()
+        return [
+            *self._pack64_signed(even, odd),
+            f"           MOVE {rhs} TO HL-U",
+            "           IF HL-U = 0",
+            f"               {abend}",
+            "           END-IF",
+            "           DIVIDE HL-PT BY HL-U",
+            "               GIVING HL-PQ REMAINDER HL-PR",
+            "           IF HL-PQ < -2147483648",
+            "              OR HL-PQ > 2147483647",
+            f"               {abend}",
+            "           END-IF",
+            f"           MOVE HL-PR TO {even}",
+            f"           MOVE HL-PQ TO {odd}",
+        ]
+
+    def _bitwise_reg(self, s: Stmt, ops: list[str]) -> list[str]:
+        """N/NR, O/OR, X/XR: 32-bit bitwise AND/OR/XOR on registers, setting CC 0 (zero) or 1 (nonzero)."""
+        op = s.op
+        if len(ops) != 2:
+            raise self.refuse(s, f"{op} {s.operands}")
+        rn1 = self._reg(s, ops[0])
+        r1 = self.work_reg(s, ops[0])
+        if op == "XR" and self._reg(s, ops[1]) == rn1:
+            self.addr_regs.discard(rn1)
+            return [f"           MOVE 0 TO {r1}"]
+        if rn1 in self.addr_regs:
+            raise self.refuse(s, f"bitwise {op} on address register {rn1}")
+        load_u: list[str]
+        if op in ("NR", "OR", "XR"):
+            rn2 = self._reg(s, ops[1])
+            if rn2 in self.addr_regs:
+                raise self.refuse(s, f"bitwise {op} on address register {rn2}")
+            r2 = self.work_reg(s, ops[1])
+            load_u = [f"           COMPUTE HL-U = FUNCTION MOD({r2}, 4294967296)"]
+        else:
+            t = ops[1].strip()
+            if m := re.fullmatch(r"=F'([+-]?\d+)'", t, re.I):
+                val = int(m.group(1))
+                if not -2147483648 <= val <= 2147483647:
+                    raise self.refuse(s, f"{op} literal {ops[1]} out of range")
+                load_u = [f"           MOVE {val & 0xFFFFFFFF} TO HL-U"]
+            elif m := re.fullmatch(r"=X'([0-9A-F]{8})'", t, re.I):
+                load_u = [f"           MOVE {int(m.group(1), 16)} TO HL-U"]
+            else:
+                item, disp, length = self.storage(s, t)
+                if item.typ == "F" and disp == 0 and length == 4:
+                    load_u = [f"           COMPUTE HL-U = FUNCTION MOD({_cobol(item.name)}, 4294967296)"]
+                elif item.typ == "X" and not item.doubleword and length >= 4:
+                    self.cells |= {"BUF", "N"}
+                    load_u = [
+                        *self._fetch_n(s, t, 4, "HL-BUF"),
+                        "           MOVE HL-BUF(1:1) TO HL-LO",
+                        "           COMPUTE HL-U = HL-N * 16777216",
+                        "           MOVE HL-BUF(2:1) TO HL-LO",
+                        "           COMPUTE HL-U = HL-U + HL-N * 65536",
+                        "           MOVE HL-BUF(3:1) TO HL-LO",
+                        "           COMPUTE HL-U = HL-U + HL-N * 256",
+                        "           MOVE HL-BUF(4:1) TO HL-LO",
+                        "           COMPUTE HL-U = HL-U + HL-N",
+                    ]
+                else:
+                    raise self.refuse(s, f"{op} on {item.name} ({item.typ})")
+        self.cells |= {"T", "U", "X", "Y", "I", "L1", "L2"}
+        if op in ("N", "NR"):
+            cond = "HL-L1 = 1 AND HL-L2 = 1"
+        elif op in ("O", "OR"):
+            cond = "HL-L1 = 1 OR HL-L2 = 1"
+        else:
+            cond = "HL-L1 NOT = HL-L2"
+        return [
+            f"           COMPUTE HL-T = FUNCTION MOD({r1}, 4294967296)",
+            *load_u,
+            "           MOVE 0 TO HL-X",
+            "           MOVE 1 TO HL-Y",
+            "           PERFORM VARYING HL-I FROM 1 BY 1 UNTIL HL-I > 32",
+            "               DIVIDE HL-T BY 2 GIVING HL-T REMAINDER HL-L1",
+            "               DIVIDE HL-U BY 2 GIVING HL-U REMAINDER HL-L2",
+            f"               IF {cond}",
+            "                   ADD HL-Y TO HL-X",
+            "               END-IF",
+            "               MULTIPLY 2 BY HL-Y",
+            "           END-PERFORM",
+            *self._wrap32(r1, "HL-X"),
+        ]
+
+    def _bxh_bxle(self, s: Stmt, ops: list[str]) -> list[str]:
+        """BXH/BXLE R1,R3,target: R1 += R3 (32-bit wrap), branch if R1 > or <= original R[R3|1]; CC unchanged."""
+        if len(ops) != 3:
+            raise self.refuse(s, f"{s.op} {s.operands}")
+        r1n, r3n = self._reg(s, ops[0]), self._reg(s, ops[1])
+        cmp_n = r3n | 1
+        if r1n in self.addr_regs or r3n in self.addr_regs or cmp_n in self.addr_regs:
+            raise self.refuse(s, f"{s.op} on address register ({s.operands})")
+        r1 = self.work_reg(s, ops[0])
+        r3 = self.work_reg(s, ops[1])
+        rc = self.work_reg(s, str(cmp_n))
+        tgt = self.target(s, ops[2])
+        self.cells.add("T")
+        rel = ">" if s.op == "BXH" else "<="
+        return [
+            f"           MOVE {rc} TO HL-T",
+            *self._wrap32(r1, f"{r1} + {r3}"),
+            f"           IF {r1} {rel} HL-T",
+            f"               GO TO {tgt}",
+            "           END-IF",
+        ]
+
+    def _shift_count(self, s: Stmt, text: str) -> tuple[int | None, list[str]]:
+        """Parse RS shift count `k` or `d(Rb)` -> `(imm, [])` or `(None, lines setting HL-K in 0..63)`."""
+        t = text.strip()
+        n = self._number(t)
+        if n is not None:
+            if not 0 <= n <= 4095:
+                raise self.refuse(s, f"{s.op} shift count {text}")
+            return n & 63, []
+        m = _DYN.fullmatch(t)
+        if m and m.group(3) is None:
+            d_txt, b_txt = m.group(1).strip(), m.group(2).strip()
+            disp = 0 if not d_txt else self._number(d_txt)
+            if disp is not None and 0 <= disp <= 4095:
+                bn = self._reg(s, b_txt)
+                if bn == 0:
+                    return disp & 63, []
+                if bn in self.addr_regs:
+                    raise self.refuse(s, f"{s.op} shift count uses address register {bn}")
+                breg = self.work_reg(s, b_txt)
+                self.cells.add("K")
+                plus = f" + {disp}" if disp else ""
+                return None, [f"           COMPUTE HL-K = FUNCTION MOD({breg}{plus}, 64)"]
+        raise self.refuse(s, f"{s.op} {s.operands} (unsupported shift count)")
+
+    def _shift(self, s: Stmt, ops: list[str]) -> list[str]:
+        """SLL/SRL/SLA/SRA (32-bit) and SLDL/SRDL/SLDA/SRDA (64-bit even/odd pair): POPS Chapter 7."""
+        op = s.op
+        if len(ops) != 2:
+            raise self.refuse(s, f"{op} {s.operands}")
+        rn = self._reg(s, ops[0])
+        if rn in self.addr_regs:
+            raise self.refuse(s, f"shift {op} on address register {rn}")
+        reg = self.work_reg(s, ops[0])
+        k, k_lines = self._shift_count(s, ops[1])
+        wrap = self._wrap32
+
+        if op == "SLL":
+            if k is not None:
+                if k == 0:
+                    return []
+                if k >= 32:
+                    return [f"           MOVE 0 TO {reg}"]
+                self.cells.add("T")
+                return [
+                    f"           COMPUTE HL-T = FUNCTION MOD({reg}, {2 ** (32 - k)}) * {2**k}",
+                    *wrap(reg, "HL-T"),
+                ]
+            self.cells |= {"K", "I", "T"}
             return [
-                f"           COMPUTE {dst} =",
-                f"               FUNCTION MOD({src} + 2147483648, 4294967296)",
-                "               - 2147483648",
+                *k_lines,
+                "           IF HL-K >= 32",
+                f"               MOVE 0 TO {reg}",
+                "           ELSE",
+                f"               COMPUTE HL-T = FUNCTION MOD({reg}, 4294967296)",
+                "               PERFORM VARYING HL-I FROM 1 BY 1",
+                "                 UNTIL HL-I > HL-K",
+                "                   COMPUTE HL-T =",
+                "                       FUNCTION MOD(HL-T * 2, 4294967296)",
+                "               END-PERFORM",
+                *wrap(reg, "HL-T"),
+                "           END-IF",
             ]
 
-        if s.op == "SLL":
+        if op == "SRL":
+            if k is not None:
+                if k == 0:
+                    return []
+                if k >= 32:
+                    return [f"           MOVE 0 TO {reg}"]
+                self.cells |= {"T", "U"}
+                return [
+                    f"           COMPUTE HL-T = FUNCTION MOD({reg}, 4294967296)",
+                    f"           DIVIDE HL-T BY {2**k} GIVING HL-U",
+                    f"           MOVE HL-U TO {reg}",
+                ]
+            self.cells |= {"K", "I", "T"}
+            return [
+                *k_lines,
+                "           IF HL-K >= 32",
+                f"               MOVE 0 TO {reg}",
+                "           ELSE",
+                "               IF HL-K > 0",
+                f"                   COMPUTE HL-T = FUNCTION MOD({reg}, 4294967296)",
+                "                   PERFORM VARYING HL-I FROM 1 BY 1",
+                "                     UNTIL HL-I > HL-K",
+                "                       DIVIDE HL-T BY 2 GIVING HL-T",
+                "                   END-PERFORM",
+                f"                   MOVE HL-T TO {reg}",
+                "               END-IF",
+                "           END-IF",
+            ]
+
+        if op == "SRA":
+            if k is not None:
+                if k == 0:
+                    return []
+                if k >= 31:
+                    return [
+                        f"           IF {reg} < 0",
+                        f"               MOVE -1 TO {reg}",
+                        "           ELSE",
+                        f"               MOVE 0 TO {reg}",
+                        "           END-IF",
+                    ]
+                self.cells |= {"T", "U"}
+                return [
+                    f"           DIVIDE {reg} BY {2**k} GIVING HL-T REMAINDER HL-U",
+                    "           IF HL-U < 0",
+                    "               SUBTRACT 1 FROM HL-T",
+                    "           END-IF",
+                    f"           MOVE HL-T TO {reg}",
+                ]
+            self.cells |= {"K", "I", "T", "U"}
+            return [
+                *k_lines,
+                "           IF HL-K >= 31",
+                f"               IF {reg} < 0",
+                f"                   MOVE -1 TO {reg}",
+                "               ELSE",
+                f"                   MOVE 0 TO {reg}",
+                "               END-IF",
+                "           ELSE",
+                f"               MOVE {reg} TO HL-T",
+                "               PERFORM VARYING HL-I FROM 1 BY 1",
+                "                 UNTIL HL-I > HL-K",
+                "                   DIVIDE HL-T BY 2",
+                "                       GIVING HL-T REMAINDER HL-U",
+                "                   IF HL-U < 0",
+                "                       SUBTRACT 1 FROM HL-T",
+                "                   END-IF",
+                "               END-PERFORM",
+                f"               MOVE HL-T TO {reg}",
+                "           END-IF",
+            ]
+
+        if op == "SLA":
+            self.cells |= {"K", "I", "T", "L1", "L2", "OV", "CC"}
+            k_setup = (
+                [f"           MOVE {min(k, 32)} TO HL-K"]
+                if k is not None
+                else [*k_lines, "           IF HL-K > 32", "               MOVE 32 TO HL-K", "           END-IF"]
+            )
+            return [
+                *k_setup,
+                "           MOVE 0 TO HL-OV",
+                f"           IF {reg} < 0",
+                "               MOVE 1 TO HL-L1",
+                f"               COMPUTE HL-T = {reg} + 2147483648",
+                "           ELSE",
+                "               MOVE 0 TO HL-L1",
+                f"               MOVE {reg} TO HL-T",
+                "           END-IF",
+                "           PERFORM VARYING HL-I FROM 1 BY 1 UNTIL HL-I > HL-K",
+                "               IF HL-T >= 1073741824",
+                "                   MOVE 1 TO HL-L2",
+                "                   SUBTRACT 1073741824 FROM HL-T",
+                "               ELSE",
+                "                   MOVE 0 TO HL-L2",
+                "               END-IF",
+                "               IF HL-L2 NOT = HL-L1",
+                "                   MOVE 1 TO HL-OV",
+                "               END-IF",
+                "               MULTIPLY 2 BY HL-T",
+                "           END-PERFORM",
+                "           IF HL-L1 = 1",
+                f"               COMPUTE {reg} = HL-T - 2147483648",
+                "           ELSE",
+                f"               MOVE HL-T TO {reg}",
+                "           END-IF",
+                "           IF HL-OV = 1",
+                "               MOVE 3 TO HL-CC",
+                "           ELSE",
+                f"               IF {reg} = 0",
+                "                   MOVE 0 TO HL-CC",
+                "               ELSE",
+                f"                   IF {reg} < 0",
+                "                       MOVE 1 TO HL-CC",
+                "                   ELSE",
+                "                       MOVE 2 TO HL-CC",
+                "                   END-IF",
+                "               END-IF",
+                "           END-IF",
+            ]
+
+        # Double shifts: SLDL, SRDL, SRDA, SLDA require an even/odd register pair
+        if rn % 2 or rn + 1 in self.entry_regs:
+            raise self.refuse(s, f"{op} on {ops[0]}: not an even register with a free odd partner")
+        if rn + 1 in self.addr_regs:
+            raise self.refuse(s, f"shift {op} on address register {rn + 1}")
+        odd = self.work_reg(s, str(rn + 1))
+
+        if op == "SLDL":
+            if k is not None and 0 < k < 32:
+                self.cells |= {"T", "U", "X", "Y"}
+                m, f = 2 ** (32 - k), 2**k
+                return [
+                    f"           COMPUTE HL-U = FUNCTION MOD({reg}, 4294967296)",
+                    f"           COMPUTE HL-T = FUNCTION MOD({odd}, 4294967296)",
+                    f"           DIVIDE HL-T BY {m} GIVING HL-X REMAINDER HL-Y",
+                    f"           COMPUTE HL-U = FUNCTION MOD(HL-U, {m}) * {f} + HL-X",
+                    f"           COMPUTE HL-T = HL-Y * {f}",
+                    *wrap(reg, "HL-U"),
+                    *wrap(odd, "HL-T"),
+                ]
             if k == 0:
                 return []
-            if k >= 32:
-                return [f"           MOVE 0 TO {reg}"]
-            self.cells.add("T")
+            if k is not None and 32 <= k <= 63:
+                sub_k = k - 32
+                if sub_k == 0:
+                    return [f"           MOVE {odd} TO {reg}", f"           MOVE 0 TO {odd}"]
+                self.cells.add("T")
+                return [
+                    f"           COMPUTE HL-T = FUNCTION MOD({odd}, {2 ** (32 - sub_k)}) * {2**sub_k}",
+                    *wrap(reg, "HL-T"),
+                    f"           MOVE 0 TO {odd}",
+                ]
+            self.cells |= {"K", "I", "T", "U", "PT", "PQ", "PR"}
             return [
-                f"           COMPUTE HL-T = FUNCTION MOD({reg}, {2 ** (32 - k)}) * {2**k}",
-                *wrap(reg, "HL-T"),
+                *k_lines,
+                f"           COMPUTE HL-T = FUNCTION MOD({reg}, 4294967296)",
+                f"           COMPUTE HL-U = FUNCTION MOD({odd}, 4294967296)",
+                "           COMPUTE HL-PT = HL-T * 4294967296 + HL-U",
+                "           MOVE 2147483648 TO HL-PQ",
+                "           MULTIPLY 2147483648 BY HL-PQ",
+                "           MULTIPLY 2 BY HL-PQ",
+                "           PERFORM VARYING HL-I FROM 1 BY 1 UNTIL HL-I > HL-K",
+                "               IF HL-PT >= HL-PQ",
+                "                   SUBTRACT HL-PQ FROM HL-PT",
+                "               END-IF",
+                "               MULTIPLY 2 BY HL-PT",
+                "           END-PERFORM",
+                "           DIVIDE HL-PT BY 4294967296",
+                "               GIVING HL-PQ REMAINDER HL-PR",
+                "           IF HL-PQ >= 2147483648",
+                f"               COMPUTE {reg} = HL-PQ - 4294967296",
+                "           ELSE",
+                f"               MOVE HL-PQ TO {reg}",
+                "           END-IF",
+                "           IF HL-PR >= 2147483648",
+                f"               COMPUTE {odd} = HL-PR - 4294967296",
+                "           ELSE",
+                f"               MOVE HL-PR TO {odd}",
+                "           END-IF",
             ]
-        n = self._reg(s, ops[0])
-        if n % 2 or n + 1 in self.entry_regs:
-            raise self.refuse(s, f"SLDL on {ops[0]}: not an even register with a free odd partner")
-        odd = self.work_reg(s, str(n + 1))
-        if not 0 < k < 32:
-            raise self.refuse(s, f"SLDL by {k} (only 1 to 31)")
-        self.cells |= {"T", "U", "X", "Y"}
-        m, f = 2 ** (32 - k), 2**k
-        return [  # even' = (even mod 2^(32-k)) * 2^k + (odd div 2^(32-k)), odd' = (odd mod 2^(32-k)) * 2^k, unsigned
-            f"           COMPUTE HL-U = FUNCTION MOD({reg}, 4294967296)",
-            f"           COMPUTE HL-T = FUNCTION MOD({odd}, 4294967296)",
-            f"           DIVIDE HL-T BY {m} GIVING HL-X REMAINDER HL-Y",
-            f"           COMPUTE HL-U = FUNCTION MOD(HL-U, {m}) * {f} + HL-X",
-            f"           COMPUTE HL-T = HL-Y * {f}",
-            *wrap(reg, "HL-U"),
-            *wrap(odd, "HL-T"),
+
+        if op == "SRDL":
+            if k == 0:
+                return []
+            if k is not None and k >= 32:
+                sub_k = k - 32
+                if sub_k == 0:
+                    return [f"           MOVE {reg} TO {odd}", f"           MOVE 0 TO {reg}"]
+                self.cells |= {"T", "U"}
+                return [
+                    f"           COMPUTE HL-T = FUNCTION MOD({reg}, 4294967296)",
+                    f"           DIVIDE HL-T BY {2**sub_k} GIVING HL-U",
+                    f"           MOVE 0 TO {reg}",
+                    f"           MOVE HL-U TO {odd}",
+                ]
+            self.cells |= {"T", "U", "PT", "PQ", "PR"}
+            shift_lines: list[str]
+            if k is not None:
+                shift_lines = [f"           DIVIDE HL-PT BY {2**k} GIVING HL-PT"]
+            else:
+                self.cells |= {"K", "I"}
+                shift_lines = [
+                    *k_lines,
+                    "           PERFORM VARYING HL-I FROM 1 BY 1 UNTIL HL-I > HL-K",
+                    "               DIVIDE HL-PT BY 2 GIVING HL-PT",
+                    "           END-PERFORM",
+                ]
+            return [
+                f"           COMPUTE HL-T = FUNCTION MOD({reg}, 4294967296)",
+                f"           COMPUTE HL-U = FUNCTION MOD({odd}, 4294967296)",
+                "           COMPUTE HL-PT = HL-T * 4294967296 + HL-U",
+                *shift_lines,
+                "           DIVIDE HL-PT BY 4294967296",
+                "               GIVING HL-PQ REMAINDER HL-PR",
+                "           IF HL-PQ >= 2147483648",
+                f"               COMPUTE {reg} = HL-PQ - 4294967296",
+                "           ELSE",
+                f"               MOVE HL-PQ TO {reg}",
+                "           END-IF",
+                "           IF HL-PR >= 2147483648",
+                f"               COMPUTE {odd} = HL-PR - 4294967296",
+                "           ELSE",
+                f"               MOVE HL-PR TO {odd}",
+                "           END-IF",
+            ]
+
+        if op == "SRDA":
+            self.cells |= {"PT", "PQ", "PR", "T", "CC"}
+            body: list[str] = self._pack64_signed(reg, odd)
+            if k is not None:
+                if k == 63:
+                    body += [
+                        "           IF HL-PT < 0",
+                        "               MOVE -1 TO HL-PT",
+                        "           ELSE",
+                        "               MOVE 0 TO HL-PT",
+                        "           END-IF",
+                    ]
+                elif k == 32:
+                    body += [f"           MOVE {reg} TO HL-PT"]
+                elif 1 <= k <= 31:
+                    body += [
+                        f"           DIVIDE HL-PT BY {2**k}",
+                        "               GIVING HL-PQ REMAINDER HL-PR",
+                        "           IF HL-PR < 0",
+                        "               SUBTRACT 1 FROM HL-PQ",
+                        "           END-IF",
+                        "           MOVE HL-PQ TO HL-PT",
+                    ]
+                elif 33 <= k <= 62:
+                    body += [
+                        f"           MOVE {reg} TO HL-PT",
+                        f"           DIVIDE HL-PT BY {2 ** (k - 32)}",
+                        "               GIVING HL-PQ REMAINDER HL-PR",
+                        "           IF HL-PR < 0",
+                        "               SUBTRACT 1 FROM HL-PQ",
+                        "           END-IF",
+                        "           MOVE HL-PQ TO HL-PT",
+                    ]
+            else:
+                self.cells |= {"K", "I"}
+                body += [
+                    *k_lines,
+                    "           IF HL-K >= 63",
+                    "               IF HL-PT < 0",
+                    "                   MOVE -1 TO HL-PT",
+                    "               ELSE",
+                    "                   MOVE 0 TO HL-PT",
+                    "               END-IF",
+                    "           ELSE",
+                    "               PERFORM VARYING HL-I FROM 1 BY 1",
+                    "                 UNTIL HL-I > HL-K",
+                    "                   DIVIDE HL-PT BY 2",
+                    "                       GIVING HL-PQ REMAINDER HL-PR",
+                    "                   IF HL-PR < 0",
+                    "                       SUBTRACT 1 FROM HL-PQ",
+                    "                   END-IF",
+                    "                   MOVE HL-PQ TO HL-PT",
+                    "               END-PERFORM",
+                    "           END-IF",
+                ]
+            return [
+                *body,
+                "           IF HL-PT = 0",
+                "               MOVE 0 TO HL-CC",
+                "           ELSE",
+                "               IF HL-PT < 0",
+                "                   MOVE 1 TO HL-CC",
+                "               ELSE",
+                "                   MOVE 2 TO HL-CC",
+                "               END-IF",
+                "           END-IF",
+                *self._unpack64_signed(reg, odd),
+            ]
+
+        # SLDA: 64-bit signed arithmetic left shift with overflow CC 3
+        self.cells |= {"K", "I", "T", "U", "L1", "L2", "OV", "CC", "PT", "PQ", "PR"}
+        k_setup = [f"           MOVE {k} TO HL-K"] if k is not None else k_lines
+        return [
+            *k_setup,
+            "           MOVE 0 TO HL-OV",
+            f"           IF {reg} < 0",
+            "               MOVE 1 TO HL-L1",
+            f"               COMPUTE HL-T = {reg} + 2147483648",
+            "           ELSE",
+            "               MOVE 0 TO HL-L1",
+            f"               MOVE {reg} TO HL-T",
+            "           END-IF",
+            f"           IF {odd} < 0",
+            f"               COMPUTE HL-U = {odd} + 4294967296",
+            "           ELSE",
+            f"               MOVE {odd} TO HL-U",
+            "           END-IF",
+            "           COMPUTE HL-PT = HL-T * 4294967296 + HL-U",
+            "           MOVE 2147483648 TO HL-PQ",
+            "           MULTIPLY 2147483648 BY HL-PQ",
+            "           PERFORM VARYING HL-I FROM 1 BY 1 UNTIL HL-I > HL-K",
+            "               IF HL-PT >= HL-PQ",
+            "                   MOVE 1 TO HL-L2",
+            "                   SUBTRACT HL-PQ FROM HL-PT",
+            "               ELSE",
+            "                   MOVE 0 TO HL-L2",
+            "               END-IF",
+            "               IF HL-L2 NOT = HL-L1",
+            "                   MOVE 1 TO HL-OV",
+            "               END-IF",
+            "               MULTIPLY 2 BY HL-PT",
+            "           END-PERFORM",
+            "           IF HL-L1 = 1",
+            "               COMPUTE HL-PT = HL-PT - HL-PQ - HL-PQ",
+            "           END-IF",
+            "           IF HL-OV = 1",
+            "               MOVE 3 TO HL-CC",
+            "           ELSE",
+            "               IF HL-PT = 0",
+            "                   MOVE 0 TO HL-CC",
+            "               ELSE",
+            "                   IF HL-PT < 0",
+            "                       MOVE 1 TO HL-CC",
+            "                   ELSE",
+            "                       MOVE 2 TO HL-CC",
+            "                   END-IF",
+            "               END-IF",
+            "           END-IF",
+            *self._unpack64_signed(reg, odd),
         ]
 
     def _reg_to_buf(self, reg: str) -> list[str]:
@@ -2360,6 +2995,7 @@ class _Lowering:
         """The branch condition of `BC mask` after `setter` (POPS: CC 0 equal / zero, 1 low / nonzero, 2 high, 3 ones)."""
         cc_ops = (
             "CLC", "CLI", "CH", "C", "CR", "OC", "LTR", "A", "AR", "AH", "S", "SR", "SH",
+            "N", "NR", "O", "OR", "X", "XR", "SRA", "SLA", "SRDA", "SLDA",
             "TM", "OI", "NI", "XI", "ZAP", "AP", "SP", "CP",
             "ICM", "CLM", "TRT", "MVCL", "CLCL", "EX",
         )  # fmt: skip
@@ -2367,15 +3003,15 @@ class _Lowering:
             raise self.refuse(s, "conditional BC not directly after its CC-setting instruction")
         taken = {cc for cc, bit in enumerate((8, 4, 2, 1)) if mask & bit}
         ops = [o.strip() for o in _args(setter.operands)]
-        if setter.op in ("ICM", "TRT", "CLCL"):
+        if setter.op in ("ICM", "TRT", "CLCL", "SRDA"):
             cond = self._hl_cc_cond(taken, allow_cc3=False)
             if cond is None:
                 raise self.refuse(s, f"BC {mask} after {setter.op}")
             return cond
-        if setter.op == "MVCL":
+        if setter.op in ("MVCL", "SLA", "SLDA"):
             cond = self._hl_cc_cond(taken, allow_cc3=True)
             if cond is None:
-                raise self.refuse(s, f"BC {mask} after MVCL")
+                raise self.refuse(s, f"BC {mask} after {setter.op}")
             return cond
         if setter.op == "CLM":
             is_char = False
@@ -2461,6 +3097,12 @@ class _Lowering:
             if rel is None:
                 raise self.refuse(s, f"BC {mask} after {setter.op}")
             return f"HL-N {rel} 0"
+        if setter.op in ("N", "NR", "O", "OR", "X", "XR"):
+            reg = self.work_reg(setter, ops[0])
+            rel = {frozenset({0}): "=", frozenset({1}): "NOT ="}.get(frozenset(taken & {0, 1}))
+            if rel is None:
+                raise self.refuse(s, f"BC {mask} after {setter.op}")
+            return f"{reg} {rel} 0"
         if setter.op == "OC":
             if len(ops) != 2 or ops[0].upper() != ops[1].upper():
                 raise self.refuse(setter, "OC other than OC X,X")
@@ -2471,8 +3113,8 @@ class _Lowering:
             if rel is None:
                 raise self.refuse(s, f"BC {mask} after OC")
             return f"{_cobol(item.name)} {rel} 0"
-        if setter.op in ("LTR", "A", "AR", "AH", "S", "SR", "SH"):
-            if setter.op != "LTR" and taken in (frozenset({3}), frozenset({0, 1, 2})):
+        if setter.op in ("LTR", "SRA", "A", "AR", "AH", "S", "SR", "SH"):
+            if setter.op not in ("LTR", "SRA") and taken in (frozenset({3}), frozenset({0, 1, 2})):
                 raise self.refuse(s, f"BC {mask} after {setter.op}: overflow CC 3 not modelled")
             reg = self.work_reg(setter, ops[0])
             rel = {

@@ -343,10 +343,8 @@ id = "CALL-ZIG-016"
 kind = "call"
 title = "call in a test block"
 shape = "call:selector+in-test"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["src/main.zig:<module> -> src/helper.zig:run"]
-observed = []
 [case.files]
 "src/main.zig" = "const helper = @import(\"helper.zig\");\n\ntest \"run\" {\n    _ = helper.run();\n}\n"
 "src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
@@ -356,10 +354,8 @@ id = "CALL-ZIG-017"
 kind = "call"
 title = "call in a top-level comptime block"
 shape = "call:name"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["src/main.zig:<module> -> src/main.zig:helper"]
-observed = []
 [case.files]
 "src/main.zig" = "fn helper() void {}\n\ncomptime {\n    helper();\n}\n"
 

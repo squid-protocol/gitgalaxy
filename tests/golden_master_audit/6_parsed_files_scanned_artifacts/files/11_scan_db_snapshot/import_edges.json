@@ -5645,6 +5645,9 @@
       "tcl/sqlite/malloc_common.tcl": [
         "fcall:tcl/sqlite/tester.tcl"
       ],
+      "tcl/sqlite/speedtest.tcl": [
+        "fcall:tcl/sqlite/tester.tcl"
+      ],
       "tcl/sqlite/tester.tcl": [
         "import:tcl/sqlite/malloc_common.tcl"
       ],

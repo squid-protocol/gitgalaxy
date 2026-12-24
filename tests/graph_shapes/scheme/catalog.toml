@@ -339,10 +339,8 @@ id = "CALL-SC-004"
 kind = "call"
 title = "call at top level"
 shape = "call:name"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["main.scm:<module> -> main.scm:helper"]
-observed = []
 [case.files]
 "main.scm" = "(define (helper) 1)\n(define (other) 2)\n(helper)\n"
 

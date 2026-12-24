@@ -633,7 +633,8 @@ def test_scheme_define_inside_a_multi_line_string_is_not_a_unit():
 
 def test_scheme_referenced_but_not_applied_name_after_a_span_is_not_its_call():
     code = "(define (f x)\n  (list 'tag x))\n\n(define table (vector handler 'other))\n(register! handler)\n"
-    assert _scheme_units(code) == {"f": (1, 2, ["list"])}
+    # the two top-level applications are the module unit's calls (#10708, CALL-SC-004); `handler` is in neither
+    assert _scheme_units(code) == {"f": (1, 2, ["list"]), "__global_context__": (1, 6, ["vector", "register!"])}
 
 
 def test_scheme_slicing_shield_is_linear():

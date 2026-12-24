@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `6937d6347` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `60ca33793` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -52,6 +52,7 @@ that runs business work or loads data. Build / setup jobs (compile, link, bind, 
 the classification rule cannot read (unclassified) are shown in their own columns, never in the S bar
 (`tests/tools/job_class.py`, #10208). **The rungs are cumulative** like L0-L5: a job is at S2 only if it is also
 wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are cumulative (S2 needs S1, S3 needs S2, S4 needs S3); S3: s3_job_proofs.py (tests/fixtures/s3_job_proofs.json, every step run through the generated job); S4: s4_cycle_proofs.py (tests/fixtures/s4_cycle_proofs.json, equal through its generated job in a cycle of batch jobs and online tasks that passed it data).
+`estate-crucible` is our own synthetic estate, its level apps BDLD only (#7065): written to be hard, not a customer's, and in no total.
 
 | Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) | S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -62,6 +63,7 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 | `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | 0 | 0 |
 | `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 0 | 3/8 no hole, 8/8 flow | 0 | 0 + 2 assumed | 0 |
 | `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | 0 | 0 |
+| `estate-crucible` | 17 | 0 | 2 | 15 | 6 | 8 | 9/17 no hole, 14/17 flow | 0 | 1 | 0 |
 
 Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497).
 
@@ -124,7 +126,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Data and messaging | VSAM RRDS | Refused | no denominator | relative record access under CICS (CICS RRN refused by name; IDCAMS DEFINE NUMBERED & REPRO modelled for batch (register F6)) |
 | Data and messaging | IBM MQ | Partial | 24 of 25 calls modelled | CICS and batch calls (19 stand-in copybooks); 0 of 18 rules match IBM |
 | Data and messaging | IMS DL/I & TM | Partial | 3 of 17 rules match IBM | batch CBLTDLI / CEETDLI, CICS EXEC DLI, IMS TM slice 1 (I/O & TP PCBs) |
-| Batch | DFSORT | Partial | no denominator | SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats (6 sort equivalence cases) |
+| Batch | DFSORT | Partial | no denominator | SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats (7 sort equivalence cases) |
 | Batch | IDCAMS | Works | 6 of 6 rules match IBM | REPRO, DELETE, DEFINE, SET, IF, BLDINDEX (KSDS/ESDS/RRDS/AIX/PATH/GDG); other commands refused |
 | Batch | IEBGENER, IEFBR14 | Partial | no denominator | plain copies (IEBGENER / ICEGENER, in-stream DD *) and DISP create / delete (IEFBR14) |
 | Batch | TSO batch (IKJEFT01) | Partial | no denominator | DSN SYSTEM / RUN PROGRAM / PARMS / END; other subcommands refused by name |
@@ -133,7 +135,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Batch | JCL step flow | Works | 184 of 184 IBM-written scenarios | run or bypass per step (COND), CardDemo's 8 COND jobs: 34 of 34 answers (answers written from IBM's manuals before the evaluator ran; plus 56 ASSUMED scenarios (a stated assumption, not IBM text), 56 reproduced) |
 | Batch | JCL on MVS 3.8J (tier 2) | Partial | 102 of 104 scenarios agreeing on the box | dataflow/scenarios.json: 6 of 6 agree (file has 7); fixture/scenarios.json: 8 of 8 agree (file has 14); gdg/scenarios.json: 18 of 20 agree (file has 67); proc/scenarios.json: 15 of 15 agree (file has 46); restart/scenarios.json: 21 of 21 agree (file has 25); carddemo/scenarios.json: 34 of 34 agree (file has 34); 170 scenarios in 12 answer files not run on the box (not checked on 3.8J: IF / THEN / ELSE, JCLLIB, INCLUDE, SET, modern DFSORT / ICETOOL, Enterprise COBOL, CICS) |
 | Batch | JCL in the real codebases | Partial | 8 of 20 COND jobs answer-checked | 151 jobs read in 222 JCL members; 20 depend on COND / IF (sizes recorded from the pinned corpora (estate_size.py)) |
-| Batch | JCL job execution | Partial | no denominator | 51 multi-step job cases (6 forged from JCL) (Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)) |
+| Batch | JCL job execution | Partial | no denominator | 53 multi-step job cases (7 forged from JCL) (Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)) |
 | Other languages | HLASM assembler | Partial | no denominator | 21 opcodes, the zECS subset |
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
@@ -170,7 +172,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-24T06:07:01Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-24T06:34:11Z.
 
 - `scope:core`: 15 open, 302 closed.
 - Milestone 28: 1 open, 55 closed.

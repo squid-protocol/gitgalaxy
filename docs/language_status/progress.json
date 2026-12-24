@@ -1,5 +1,5 @@
 {
- "commit": "6937d6347",
+ "commit": "60ca33793",
  "components": {
   "capabilities": {
    "groups": [
@@ -252,7 +252,7 @@
      "group": "Batch",
      "have": "SORT, MERGE, COPY, INCLUDE, OMIT, INREC, SUM, OUTREC (EDIT), SYMNAMES; 4 key formats",
      "name": "DFSORT",
-     "note": "6 sort equivalence cases",
+     "note": "7 sort equivalence cases",
      "of": null,
      "state": "partial",
      "unit": ""
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "51 multi-step job cases (6 forged from JCL)",
+     "have": "53 multi-step job cases (7 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -1292,7 +1292,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-24T06:07:01Z",
+  "as_of": "2026-12-24T06:34:11Z",
   "core": {
    "closed": 302,
    "open": 15,
@@ -2481,6 +2481,70 @@
      "wired_jobs": []
     },
     "translated_whole": 7
+   }
+  },
+  "open_world_system": {
+   "estate-crucible": {
+    "system": {
+     "chain_proven": [
+      "BDLDSET"
+     ],
+     "classes": {
+      "build": 0,
+      "operating": 15,
+      "unclassified": 2
+     },
+     "denominator": "operating",
+     "job_cases": [
+      "BDLDSET"
+     ],
+     "jobs": 17,
+     "levels": {
+      "S0": 6,
+      "S1": 8,
+      "S2": 0,
+      "S3": 1,
+      "S4": 0
+     },
+     "measured": [
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+     ],
+     "of": 15,
+     "s1_counts": {
+      "flow": {
+       "modelled_no_tests": 12,
+       "modelled_tests": 2,
+       "refused": 3
+      },
+      "flow_matches": 14,
+      "holes_by_kind": {
+       "application": 1,
+       "build": 3,
+       "utility": 4
+      },
+      "jobs": 17,
+      "no_hole": 9,
+      "not_measured": 0,
+      "tested": 17,
+      "wired_both": 9
+     },
+     "s2_without_s1": [],
+     "wired_jobs": [
+      "BDLDADD",
+      "BDLDCKJ",
+      "BDLDGDG",
+      "BDLDNITE",
+      "BDLDOUT",
+      "BDLDOVR",
+      "BDLDPRCJ",
+      "BDLDSET",
+      "BDLDSYS"
+     ]
+    }
    }
   },
   "test_estates": {

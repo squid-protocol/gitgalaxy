@@ -1,10 +1,15 @@
-"""IBM's DSNTIAD step as a stub, for a job case (#11321, part of #4890): `RUN PROGRAM(DSNTIAD)` under IKJEFT01 runs the
-non-SELECT dynamic SQL of SYSIN (DDL, GRANT, INSERT, COMMIT). GnuCOBOL has no DSNTIAD and the generated job has one
-application DataSource, with no Db2 storage groups, databases or table spaces, so the batch forge does not run the SQL:
-the step ends RC 0 and its log says nothing was run (register Q12, ASSUMED). This module only decides which decks that
-stub may stand in for.
+"""IBM's DSNTIAD step (#11321, #11322, part of #4890): `RUN PROGRAM(DSNTIAD)` under IKJEFT01 runs the non-SELECT dynamic
+SQL of SYSIN (DDL, GRANT, INSERT, COMMIT). Register Q12, ASSUMED.
 
-    check(parms, sysin) -> the statements, in order     (anything outside the model raises Refused, by name)
+    runnable(sysin) -> what each statement does         (a deck of CREATE TABLE / INDEX, INSERT and table GRANTs: the
+                                                         generated step runs it, cobolrt/job/Dsntiad.java)
+    check(parms, sysin) -> the statements, in order     (any other modelled deck: a stub, RC 0, and its log says that no
+                                                         SQL was run)
+
+`runnable` leaves out what only Db2 for z/OS storage has (owner ruling 2026-12-23): CREATE STOGROUP / DATABASE /
+TABLESPACE, GRANT DBADM ON DATABASE, GRANT USE OF TABLESPACE, and the clauses CCSID EBCDIC, IN database.tablespace and
+COPY YES / NO. Any other statement (DROP, DELETE, ALTER, COMMIT), or an install placeholder (`<DB2DBID>`), refuses the
+deck. Anything outside the model raises Refused, by name.
 
 The model (IBM Db2 13 for z/OS Application Programming and SQL Guide, "DSNTIAD sample program"):
 
@@ -21,6 +26,7 @@ empty SYSIN. RC 4, 8 and 12 are not modelled: the stub never runs a statement, s
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
 from .dfsort import Refused
 
@@ -69,3 +75,58 @@ def check(parms: str | None, sysin: str) -> list[str]:
         if word.group(0).upper() in _NOT_DDL:
             raise Refused("a SELECT, VALUES or WITH statement (DSNTIAD runs no query)")
     return stmts
+
+
+_NAME = r"[\w$#@]+"
+_SQLID = re.compile(r"SET\s+CURRENT\s+SQLID\s*=\s*'([^']{1,8})'", re.I)
+_STORAGE = re.compile(
+    r"(CREATE\s+(?:STOGROUP|DATABASE|TABLESPACE)|GRANT\s+DBADM\s+ON\s+DATABASE|GRANT\s+USE\s+OF\s+TABLESPACE)"
+    rf"\s+({_NAME}(?:\.{_NAME})?)\s.*",
+    re.I | re.S,
+)
+_RUN = re.compile(
+    r"(CREATE\s+(?:TABLE|INDEX|UNIQUE\s+INDEX)|INSERT\s+INTO|GRANT\s+ALL\s+PRIVILEGES\s+ON\s+TABLE)"
+    rf"\s+({_NAME}(?:\.{_NAME})?)[\s(].*",
+    re.I | re.S,
+)
+_TABLE_TAIL = re.compile(rf"\s(?:CCSID\s+EBCDIC|IN\s+{_NAME}\.{_NAME})$", re.I)
+_INDEX_TAIL = re.compile(r"\sCOPY\s+(?:YES|NO)$", re.I)
+_PLACEHOLDER = re.compile(r"<\w+>")
+
+
+@dataclass(frozen=True)
+class Action:
+    """One statement: the SQL to run ("" when it is left out whole) and the statement or clauses left out."""
+
+    sql: str
+    left_out: tuple[str, ...] = ()
+
+
+def _words(text: str) -> str:
+    return " ".join(text.split())
+
+
+def runnable(sysin: str) -> list[Action]:
+    """What the generated step does with each statement of the deck; raises Refused where it does not run the deck."""
+    out = []
+    for stmt in check(None, sysin):
+        if _PLACEHOLDER.search(stmt):
+            raise Refused("an install placeholder (the JCL is not installed)")
+        if m := _STORAGE.fullmatch(stmt):
+            out.append(Action("", (f"{_words(m[1])} {m[2]}",)))
+        elif _SQLID.fullmatch(stmt):
+            out.append(Action(stmt))
+        elif m := _RUN.fullmatch(stmt):
+            verb, sql, left = _words(m[1]).upper(), stmt, []
+            tail = {"CREATE TABLE": _TABLE_TAIL, "INSERT INTO": None}.get(
+                verb, _INDEX_TAIL if verb.startswith("CREATE") else None
+            )
+            while tail is not None and (cut := tail.search(sql)):
+                left.append(_words(cut[0]))
+                sql = sql[: cut.start()].rstrip()
+            out.append(Action(sql, tuple(left)))
+        else:
+            raise Refused(f"a {_words(stmt)[:40]!r} statement, which the generated step does not run")
+    if all(not a.sql or _SQLID.fullmatch(a.sql) for a in out) and not any(a.left_out for a in out):
+        raise Refused("nothing to run")
+    return out

@@ -19,7 +19,7 @@ An operating job with a step that runs a program the L ladder excludes (`ladder_
 rejects, ...) can never be proven. It is listed in the estate's `unprovable_jobs` with the blocking issue (#10497).
 So is one with a step that runs an IBM program whose output layout IBM does not publish (`UNPUBLISHED_OUTPUT`): a model
 of it would be a guess, and a step run on an assumption credits nothing (#10496). And so is one with a step no oracle can
-run (`NO_ORACLE_STEP`: a file transfer to a remote server, Db2's own SQL programs).
+run (`NO_ORACLE_STEP`: Db2's own SQL programs).
 
 An operating job whose case runs only on an assumption is listed in the estate's `assumed_jobs` with its cases and the
 register entry it rests on (`ASSUMED_BLOCKERS`, #10497): not proven, and not a job nobody has worked. The ones the owner
@@ -63,16 +63,8 @@ FORMAT = "s2-job-proofs/1"
 UNPUBLISHED_OUTPUT: dict[tuple[str, str], dict[str, str]] = {
     ("aws-mainframe-modernization-carddemo", "DFSURGU0"): {"kind": "unpublished_output", "issue": "#10497"},
 }
-# (estate, program) -> a step no oracle can run, refused by name by the forge, so no job case has a second side for it.
-# FTP (#10493): the batch FTP client moves a dataset to or from a remote server. Calling the step "equal" because it leaves
-# the mainframe datasets unchanged would drop the transfer, which is all the step does.
-NO_ORACLE_STEP: dict[tuple[str, str], dict[str, str]] = {
-    ("aws-mainframe-modernization-carddemo", "FTP"): {"kind": "no_oracle", "issue": "#10493"},
-    # Db2's DSNTIAD (#11322) runs the DDL in SYSIN against a Db2 subsystem. The forge's DSNTIAD is a stub that runs no SQL
-    # (register Q12, ASSUMED), so there is no Java side to compare.
-    ("cics-genapp", "DSNTIAD"): {"kind": "no_oracle", "issue": "#11322"},
-    ("example-health-apis", "DSNTIAD"): {"kind": "no_oracle", "issue": "#11322"},
-}
+# (estate, program) -> a step no oracle can run, so no job case has a second side for it.
+NO_ORACLE_STEP: dict[tuple[str, str], dict[str, str]] = {}
 KIND_LABEL = {
     **ladder_exclusions.KIND_LABEL,
     "unpublished_output": "IBM publishes no layout for its output",
@@ -82,11 +74,14 @@ KIND_LABEL = {
 # (estate, job) -> the register entry the job's case assumes, and where lifting it is tracked (#10497). Not a proof and
 # not an exclusion: the case runs, and an IBM statement or a z/OS output would settle it.
 ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
+    ("aws-mainframe-modernization-carddemo", "FTPJCLS"): {"register": "X89", "issue": "#10493"},
     ("aws-mainframe-modernization-carddemo", "PRTCATBL"): {"register": "F4", "issue": "#4890"},
     ("aws-mainframe-modernization-carddemo", "TRANEXTR"): {"register": "F7", "issue": "#10497"},
     ("aws-mainframe-modernization-carddemo", "TRANIDX"): {"register": "F4", "issue": "#10496"},
     ("aws-mainframe-modernization-carddemo", "TXT2PDF1"): {"register": "X88", "issue": "#11320"},
     ("cics-banking-sample-application-cbsa", "BTCHSQL"): {"register": "Q11", "issue": "#11322"},
+    ("cics-genapp", "GENADB2"): {"register": "Q12", "issue": "#11322"},
+    ("example-health-apis", "HCZMDB2"): {"register": "Q12", "issue": "#11322"},  # two members of that JOB name
 }
 
 
@@ -94,10 +89,13 @@ ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
 # beside the proven jobs: never in `proven_jobs`, never the ground for S3 or S4. Any other assumed job has no credit.
 ASSUMED_CREDIT: frozenset[tuple[str, str]] = frozenset(
     {
+        ("aws-mainframe-modernization-carddemo", "FTPJCLS"),
         ("aws-mainframe-modernization-carddemo", "PRTCATBL"),
         ("aws-mainframe-modernization-carddemo", "TRANEXTR"),
         ("aws-mainframe-modernization-carddemo", "TXT2PDF1"),
         ("cics-banking-sample-application-cbsa", "BTCHSQL"),
+        ("cics-genapp", "GENADB2"),
+        ("example-health-apis", "HCZMDB2"),
     }
 )
 

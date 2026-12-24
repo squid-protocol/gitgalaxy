@@ -186,6 +186,12 @@ public final class SpringDrive {
                         System.getProperty("gitgalaxy.db2.password")));
             }
         }
+        for (java.lang.reflect.Field field : JclSteps.class.getDeclaredFields()) {
+            if (field.getName().equals("environment")) {  // an FTP step's configuration: the JVM's properties
+                field.setAccessible(true);
+                field.set(steps, new org.springframework.core.env.StandardEnvironment());
+            }
+        }
         // #11323: a job submitted through the internal reader is launched by the generated launcher, never by this driver
         java.util.Map<String, JobExecution> submitted = new java.util.LinkedHashMap<>();
         List<Job> held = new ArrayList<>();
@@ -518,6 +524,7 @@ def run_forged(
     jvm: tuple[str, ...] = (),
     extra_jars: tuple[Path, ...] = (),
     submitted: tuple[str, ...] = (),
+    modes: tuple[str, ...] = ("strict", "skip"),
 ) -> dict | None:
     """Compile the forge's generated sources and run every generated job, strict and skip-unimplemented.
 
@@ -525,7 +532,8 @@ def run_forged(
     Returns {mode: {job: {"status", "exit", "steps": {name: (exit code, failure)}}}, "datasets": {mode: {file: {size,
     sha256}}}} or None without Spring jars. `seeds` are the input datasets written before each run (`seed_datasets`, from `chain`'s generations where it has them). `jvm` are more JVM flags for the run (`gitgalaxy.db2.url` / `user` /
     `password` give `JclSteps` its DataSource) and `extra_jars` more classpath (a JDBC driver). A job in `submitted` is
-    never launched by the driver: it has a result only when another job submitted it (#11323)."""
+    never launched by the driver: it has a result only when another job submitted it (#11323). `modes` is
+    ("strict",) for a job whose second run would change what its first left in a database (#11322)."""
     jars = classpath()
     if jars is None or not shutil.which("javac") or not shutil.which("java"):
         return None
@@ -575,7 +583,7 @@ def run_forged(
     if held:
         jvm = (*jvm, f"-Dgg.submitted={','.join(f'{PKG}.{n}' for n in sorted(held))}")
     out: dict[str, dict] = {}
-    for mode, skip in (("strict", "false"), ("skip", "true")):
+    for mode, skip in ((m, {"strict": "false", "skip": "true"}[m]) for m in modes):
         jobs: dict[str, dict] = {}
         by_job: dict[str, dict] = {}
         seeded_by_job: dict[str, dict] = {}

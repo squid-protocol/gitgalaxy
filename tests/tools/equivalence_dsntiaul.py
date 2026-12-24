@@ -239,6 +239,7 @@ def run_generated(
     sources: dict[str, tuple[int, bytes]],
     jvm: tuple[str, ...],
     written_by: Path | None = None,
+    modes: tuple[str, ...] = ("strict", "skip"),
 ) -> dict[str, Any]:
     """The forge's generated Spring Batch job of this one JCL, run (strict) from the source datasets, on the case's Db2
     (no `case`: a job with no Db2 step): its result, COMPLETED with no failed step, or refused by name. `written_by` is
@@ -267,7 +268,7 @@ def run_generated(
     shutil.rmtree(work / "build", ignore_errors=True)
     try:
         ran = spring.run_forged(forge, {}, work / "datasets", work / "build", seeds, outputs=work / "seeds",
-                                jvm=(*(db2.java_props(case).split() if case else ()), *jvm),
+                                modes=modes, jvm=(*(db2.java_props(case).split() if case else ()), *jvm),
                                 extra_jars=(JAR,) if case else ())  # fmt: skip
     except RuntimeError as e:
         raise Refused(f"the generated job did not run: {str(e).strip()[-600:]}") from e

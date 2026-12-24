@@ -4,9 +4,9 @@ them, when it only reads it) stay typed.
 `commarea_writes` is a proof that refuses whenever in doubt and over-states what is written. The callee's source is
 found beside the caller and read by the translator's own parser. Every place its PROCEDURE DIVISION names DFHCOMMAREA
 (or an item, a condition-name or a REDEFINES view of it) is either a read or a write of the item's bytes (all its
-occurrences under OCCURS):
+occurrences under OCCURS); a name another record also has counts as the area's unless OF / IN names that record:
 
-- reads: a MOVE's sender, a DISPLAY operand, an IF / EVALUATE / PERFORM UNTIL condition, a COMPUTE's operand right of
+- reads: a MOVE's sender, a DISPLAY operand, an IF / EVALUATE / WHEN / PERFORM UNTIL condition, a COMPUTE's operand right of
   `=`, a qualifier after IN / OF, a host variable an SQL INSERT / UPDATE / DELETE / DECLARE takes, or a SELECT outside
   its INTO list;
 - a LINK passing DFHCOMMAREA itself to a program whose name is certain writes what that program writes;
@@ -18,13 +18,15 @@ Any ADDRESS or ENTRY refuses too, for storage reached that way is written under 
 
 from __future__ import annotations
 
+import dataclasses
 import functools
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
 from gitgalaxy.tools.cobol_to_java.det import bll as B
+from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.source import program_lines, program_unit, program_units
@@ -50,9 +52,9 @@ END = 1 << 31  # past any COMMAREA: a write that may run beyond the item naming 
 Ranges = list[tuple[int, int]]
 
 
-def _area_names(records: list) -> dict[str, list[Any]] | None:
-    """Every name that reaches DFHCOMMAREA's bytes and the items it may mean (a condition-name: its item), or None
-    where one is also a name outside the area or there is no such record."""
+def _area_names(records: list) -> tuple[dict[str, list[Any]], set[str]] | None:
+    """Every name that reaches DFHCOMMAREA's bytes and the items it may mean (a condition-name: its item), and the
+    names only items outside the area have; None where there is no such record."""
     areas = [r for r in records if r.section == "LINKAGE" and r.level == 1 and r.name.upper() == AREA]
     if len(areas) != 1:
         return None
@@ -75,7 +77,7 @@ def _area_names(records: list) -> dict[str, list[Any]] | None:
                 continue
             for name in found:
                 names.setdefault(name, []).append(it)
-    return None if names.keys() & outside else names
+    return names, outside - names.keys()
 
 
 def _extent(item: Any) -> tuple[int, int]:
@@ -86,6 +88,22 @@ def _extent(item: Any) -> tuple[int, int]:
             top = a
         a = a.parent
     return top.offset, top.offset + top.size * top.occurs
+
+
+def _named(node: Any, done: set[int]) -> Iterator[str]:
+    """The data-names in a parsed WHEN condition (a statement's text stops before it; a condition only reads). A node
+    the parser repeats (an abbreviated condition's subject) is counted once."""
+    if id(node) in done:
+        return
+    done.add(id(node))
+    if isinstance(node, E.Ref):
+        yield from (node.name, *node.qualifiers)
+    if isinstance(node, (list, tuple)):
+        parts = list(node)
+    else:
+        parts = [getattr(node, f.name) for f in dataclasses.fields(node)] if dataclasses.is_dataclass(node) else []
+    for part in parts:
+        yield from _named(part, done)
 
 
 def _written_positions(kind: str, words: list[str], text: str) -> set[int] | None:
@@ -146,19 +164,22 @@ class _Callee:
             return None
         text = " ".join(ln.text for ln in lines)
         header = re.search(r"\bPROCEDURE\s{1,80}DIVISION\b([^.]{0,2000})\.", text, re.I)
-        names = _area_names(records)
-        if header is None or names is None or not {u.upper() for u in proc.using} <= {"DFHEIBLK", AREA, "BY"}:
+        found_names = _area_names(records)
+        if header is None or found_names is None or not {u.upper() for u in proc.using} <= {"DFHEIBLK", AREA, "BY"}:
             return None
         body = text[header.end() :]
         if {"ADDRESS", "ENTRY"} & set(_words(body)):
             return None
+        names, elsewhere = found_names
         inner = _Callee(self.program, self.copy_dirs, self.path | {name})
-        ranges = inner.statements(proc, body, records, names)
+        ranges = inner.statements(proc, body, records, names, elsewhere)
         if ranges and any(it.depending for items in names.values() for it in items):
             return None  # (offsets past a variable table move)
         return ranges
 
-    def statements(self, proc: Any, body: str, records: list, names: dict[str, list[Any]]) -> Ranges | None:
+    def statements(
+        self, proc: Any, body: str, records: list, names: dict[str, list[Any]], elsewhere: set[str]
+    ) -> Ranges | None:
         total = sum(w in names for w in _words(body))
         seen = 0
         out: set[tuple[int, int]] = set()
@@ -166,11 +187,17 @@ class _Callee:
             for s in S.walk(p.body):
                 if s.kind == "HOLE":
                     return None
+                done: set[int] = set()
+                seen += sum(n.upper() in names for conds, _ in s.whens for n in _named(conds, done))
                 words = _words(s.text)
                 at = [i for i, w in enumerate(words) if w in names]
                 if not at:
                     continue
                 seen += len(at)
+                # a namesake qualified by a record outside the area is that record's; any other may be the area's
+                at = [i for i in at if words[i + 1 : i + 2] not in (["OF"], ["IN"]) or words[i + 2] not in elsewhere]
+                if not at:
+                    continue
                 cics = words[:2] == ["EXEC", "CICS"]
                 if cics:
                     linked = self.linked(s.text, body, records, names)

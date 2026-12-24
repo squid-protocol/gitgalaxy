@@ -186,6 +186,24 @@ def test_the_bytes_a_callee_may_write(tmp_path: Path, body: str, ranges: list[tu
     assert _writes(tmp_path, body) == ranges
 
 
+@pytest.mark.parametrize(
+    "when",
+    ["TRUE\n             WHEN COMM-TEXT(1:2) = 'AB'", "COMM-TEXT\n             WHEN 'A' THRU 'B'"],
+)
+def test_a_when_condition_is_a_read(tmp_path: Path, when: str) -> None:
+    body = f"           EVALUATE {when}\n               DISPLAY 'A'\n           END-EVALUATE.\n"
+    assert _writes(tmp_path, body) == []
+
+
+@pytest.mark.parametrize(("qualifier", "written"), [("", True), (" OF DFHCOMMAREA", True), (" OF WS-SAME", False)])
+def test_a_name_another_record_also_has(tmp_path: Path, qualifier: str, written: bool) -> None:
+    same = "       01 WS-SAME.\n          05 COMM-TEXT            PIC X(2).\n"
+    source = _callee(f"           MOVE SPACES TO COMM-TEXT{qualifier}.\n")
+    source = source.replace("       LINKAGE SECTION.\n", same + "       LINKAGE SECTION.\n")
+    (tmp_path / "CALLEE.cbl").write_text(source, encoding="utf-8")
+    assert link_readonly.commarea_writes("CALLEE", tmp_path / "CALLER.cbl", []) == ([TEXT] if written else [])
+
+
 def test_a_table_element_stands_for_the_whole_table(tmp_path: Path) -> None:
     assert _writes(tmp_path, "           MOVE 'AB' TO COMM-CELL(2).\n", TABLE) == [(23, 29)]
 

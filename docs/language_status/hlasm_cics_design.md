@@ -181,8 +181,13 @@ operand.
   - HLASM DSECT layout engine (`tests/tools/hlasm_dsect.py`, SC26-4940), `@dsect` input generation, field-by-field
     diffing, and committed DSECT-driven CICS cases `zecs-zecsnc-generated` and `zecs-zecs002-generated` (#11924).
   - MVS 3.8J `IFOX00`/`IEWL` batch HLASM runner (`tests/tools/box/mvs38j/hlasm.py`, #11925), run live for the
-    batch case; the record is `tests/equivalence/hlasm/datfmt/mvs38j_probe.json`, internal only (Q16). z/OS capture
+    batch case; the record is `tests/equivalence/hlasm/datfmt/mvs38j_probe.json` (MVS 3.8J under Hercules, not z/OS; no IBM
+    endorsement). z/OS capture
     remains #4050.
+  - The differential's snippets also run on that box (`tests/tools/box/mvs38j/snippets.py`, record
+    `tests/equivalence/hlasm/snippets/mvs38j_probe.json`; the four using `BAS` / `BASR` cannot). Every one agrees with
+    the interpreter except `SLA` by 32 or more, where the emulator behaves as if the count were taken modulo 32;
+    IBM's manual takes the count from six bits (0 to 63), and the lowering follows the manual.
   - Batch `CSECT` lowering & core S/370 ops (#11931), packed & zoned decimal + `CVB`/`CVD` (#11939), variable-length
     moves, scans & byte-mask ops (`EX`/`TRT`/`MVCL`/`CLCL`/`ICM`/`CLM`, #11945), fullword multiply/divide, register
     bitwise, remaining shifts & loops (`M`/`MR`/`MH`/`D`/`DR`/`N`/`O`/`X`/`SLA`/`SRA`/`SRL`/`SLDA`/`SRDA`/`SRDL`/

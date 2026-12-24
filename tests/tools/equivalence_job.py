@@ -295,13 +295,15 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
                                       for dsn, n in step["dsntiaul"].get("leaves", {}).items()}}  # fmt: skip
             continue
         if "dsntep2" in step:  # it reads Db2 and writes a report, no dataset
-            out[name] = {"kind": "dsntep2", "program": "DSNTEP2", "corpus": job.get("corpus"), "datasets": {}}
+            out[name] = {"kind": "dsntep2", "program": "DSNTEP2", "corpus": job.get("corpus"),
+                         "db2": step["dsntep2"].get("db2"), "datasets": {}}  # fmt: skip
             continue
         if "txt2pdf" in step:  # its datasets are the JCL's, read when the case runs
             out[name] = {"kind": "txt2pdf", "program": "TXT2PDF", "corpus": job.get("corpus"), "datasets": {}}
             continue
         if "dsntiad" in step:  # it leaves Db2 tables, no dataset
-            out[name] = {"kind": "dsntiad", "program": "DSNTIAD", "corpus": job.get("corpus"), "datasets": {}}
+            out[name] = {"kind": "dsntiad", "program": "DSNTIAD", "corpus": job.get("corpus"),
+                         "makes": step["dsntiad"].get("leaves", []), "datasets": {}}  # fmt: skip
             continue
         if "ftp" in step:  # it leaves a file on a server, no dataset
             out[name] = {"kind": "ftp", "program": "FTP", "corpus": job.get("corpus"), "datasets": {}}
@@ -1549,7 +1551,7 @@ def run_case(
         if "dsntep2" in step:
             import equivalence_dsntep2 as tep2  # (it imports this module)
 
-            ok &= tep2.run(job, step, report, utility_corpus, work, cobol_only)
+            ok &= tep2.run(job, step, report, utility_corpus, work, cobol_only, outputs)
             continue
         if "txt2pdf" in step:
             import equivalence_txt2pdf as txt2pdf  # (it imports this module)
@@ -1559,7 +1561,7 @@ def run_case(
         if "dsntiad" in step:
             import equivalence_dsntiad as build  # (it imports this module)
 
-            ok &= build.run(job, step, report, utility_corpus, work, cobol_only)
+            ok &= build.run(job, step, report, utility_corpus, work, cobol_only, outputs)
             continue
         if "ftp" in step:
             import equivalence_ftp as ftp  # (it imports this module)

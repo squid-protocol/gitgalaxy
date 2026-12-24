@@ -1485,16 +1485,16 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 91.32,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 17.4,
-      "dockerfile/moby/builder/dockerfile/builder.go": 213.7,
+      "dockerfile/moby/builder/dockerfile/builder.go": 205.7,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 1.68,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 6.4,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 103.46,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 83.46,
       "dockerfile/moby/builder/dockerfile/copy.go": 296.32,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 18.54,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 49.52,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 17.68,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 484.62,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 418.88,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 420.88,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 23.72,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 12.62,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 63.0,
@@ -1745,12 +1745,12 @@
     "go/core": {
       "go/core/PATENTS": 1.0,
       "go/core/main.go": 215.36,
-      "go/core/mgc.go": 716.88,
+      "go/core/mgc.go": 722.88,
       "go/core/mutex.go": 8.72,
-      "go/core/proc.go": 3684.46,
-      "go/core/server.go": 2006.22,
+      "go/core/proc.go": 3713.46,
+      "go/core/server.go": 1985.22,
       "go/core/syscall_linux.go": 975.34,
-      "go/core/value.go": 2107.14
+      "go/core/value.go": 2282.14
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 114.3
@@ -1762,7 +1762,7 @@
       "go/kubernetes/options.go": 17.68,
       "go/kubernetes/proxier.go": 728.3,
       "go/kubernetes/replica_set.go": 447.3,
-      "go/kubernetes/scheduler.go": 313.76
+      "go/kubernetes/scheduler.go": 312.76
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 33.58
@@ -4065,9 +4065,9 @@
       "rust/bevy/LICENSE-APACHE": 3.54,
       "rust/bevy/LICENSE-MIT": 1.0,
       "rust/bevy/bevy_ecs_macros.rs": 252.04,
-      "rust/bevy/bevy_ecs_query.rs": 216.1,
-      "rust/bevy/bevy_ecs_table.rs": 98.06,
-      "rust/bevy/bevy_ecs_world.rs": 907.18,
+      "rust/bevy/bevy_ecs_query.rs": 238.1,
+      "rust/bevy/bevy_ecs_table.rs": 101.06,
+      "rust/bevy/bevy_ecs_world.rs": 910.18,
       "rust/bevy/bevy_reflect_path.rs": 56.08,
       "rust/bevy/bevy_render_phase.rs": 9.76,
       "rust/bevy/bevy_schedule_graph.rs": 106.54
@@ -4090,7 +4090,7 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 3.54,
       "rust/serde/LICENSE-MIT": 1.0,
-      "rust/serde/serde_core_de_impls.rs": 824.7,
+      "rust/serde/serde_core_de_impls.rs": 828.7,
       "rust/serde/serde_core_de_mod.rs": 283.22,
       "rust/serde/serde_core_macros.rs": 17.38,
       "rust/serde/serde_derive_de.rs": 317.2,
@@ -4102,7 +4102,7 @@
       "rust/syn/LICENSE-APACHE": 3.54,
       "rust/syn/bigint.rs": 46.38,
       "rust/syn/buffer.rs": 175.0,
-      "rust/syn/classify.rs": 110.72,
+      "rust/syn/classify.rs": 191.72,
       "rust/syn/custom_keyword.rs": 27.12,
       "rust/syn/custom_punctuation.rs": 22.9,
       "rust/syn/data.rs": 142.22,
@@ -4117,11 +4117,11 @@
       "rust/tokio/fuzz.rs": 11.52,
       "rust/tokio/interval.rs": 58.04,
       "rust/tokio/lib.rs": 40.28,
-      "rust/tokio/maybe_done.rs": 39.1,
+      "rust/tokio/maybe_done.rs": 40.1,
       "rust/tokio/tests.rs": 168.8,
       "rust/tokio/tokio_mpsc_bounded.rs": 229.44,
       "rust/tokio/tokio_named_pipe.rs": 345.54,
-      "rust/tokio/tokio_udp.rs": 297.92
+      "rust/tokio/tokio_udp.rs": 303.92
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": 28.76
@@ -4129,9 +4129,9 @@
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 14.94,
       "rust/wasmtime/wasmtime_instance.rs": 325.5,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 488.18,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 489.18,
       "rust/wasmtime/wasmtime_isle_parser.rs": 728.44,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 2682.1
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 2733.1
     },
     "scala": {
       "scala/SOURCES.md": 1.0

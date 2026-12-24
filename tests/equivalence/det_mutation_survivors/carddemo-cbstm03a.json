@@ -12968,6 +12968,18 @@
    ]
   },
   {
+   "id": "402e881ab3",
+   "op": "LIT",
+   "line": 946,
+   "before": "f148_L23_NAME = \"                                                  \";",
+   "after": "f148_L23_NAME = \"X                                                 \";",
+   "verdict": "equivalent",
+   "reason": "L23-NAME is written by MOVE ST-NAME TO L23-NAME, all 50 bytes, before its only read (the STRING that follows), and nothing writes or reads the HTML-L23 group as a whole, so its initial value never reaches an output",
+   "tried": [
+    "new-customer-full-width-name"
+   ]
+  },
+  {
    "id": "5f771564eb",
    "op": "LIT",
    "line": 946,

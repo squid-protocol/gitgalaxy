@@ -11,7 +11,9 @@ module derives the part of that contract the translator and the COBOL source alr
   argument with its BY mode, RETURNING, the condition phrases; a data-name target also lists the names its VALUE and
   MOVE literals give it, which is never claimed complete; where the translator can tell every name the item holds
   when the CALL runs, ``targets`` lists them instead, ``det.dyncall``, schema 17; an EXEC CICS LINK / XCTL whose
-  PROGRAM is a data item carries the same two keys, schema 18), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the item
+  PROGRAM is a data item carries the same two keys, schema 18, as does a RETURN / START / RUN whose TRANSID is one;
+  the ``targets`` of a table element are every name the constant table holds, its spare slots (no VALUE) holding
+  none, schema 19), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the item
   and its FROM source: SYSIN, the date, day or time, ...), CANCEL (one per program named) and each FUNCTION CURRENT-DATE
   (without FUNCTION where the REPOSITORY declares it intrinsic; a read of the run's clock); the file verbs (OPEN and CLOSE one per file, READ, WRITE, REWRITE, DELETE, START),
   SORT / MERGE and their RELEASE / RETURN (an in-memory table SORT is no effect), how the program ends (STOP RUN,
@@ -51,14 +53,14 @@ from typing import Any
 
 from gitgalaxy.core.cics_macro_level import ASSEMBLER_SUFFIXES
 from gitgalaxy.core.cics_resources import _DATA_NAME, cobol_move_literals
+from gitgalaxy.core.hlasm_statements import read_statements
 from gitgalaxy.core.mainframe_boundary import _cobol_value_map
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
-from gitgalaxy.tools.cobol_to_java.det.hlasm import _continues
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
-SCHEMA_VERSION = 18
+SCHEMA_VERSION = 19
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -534,20 +536,25 @@ def _statements(rest: str, starts: list[int], enders: list[int], tail: int) -> l
     return out
 
 
+_NAMED_BY = {"LINK": "PROGRAM", "XCTL": "PROGRAM", "RETURN": "TRANSID", "START": "TRANSID", "RUN": "TRANSID"}
+
+
 def _program_identifier(e: dict[str, Any]) -> str | None:
-    """The data item an effect takes its program from: a CALL / CANCEL identifier, or what an EXEC CICS LINK / XCTL
-    writes in PROGRAM(...). None for a literal program and for any other effect."""
+    """The data item an effect takes its program or transaction from: a CALL / CANCEL identifier, or what an EXEC CICS
+    LINK / XCTL writes in PROGRAM(...) and a RETURN / START / RUN in TRANSID(...). None for a literal and for any
+    other effect."""
     if e["kind"] in ("call", "cancel"):
         return e.get("identifier")
-    if e["kind"] == "cics" and e.get("verb") in ("LINK", "XCTL"):
-        operand = e["options"].get("PROGRAM")
+    verb = (e.get("verb") or "").split(" ")[0] if e["kind"] == "cics" else ""
+    if verb in _NAMED_BY:
+        operand = e["options"].get(_NAMED_BY[verb])
         if operand and operand[0] not in "'\"":
             return operand
     return None
 
 
 def _add_candidates(effects: list[dict[str, Any]], code: str) -> None:
-    """Give each dynamic CALL / CANCEL / CICS LINK / XCTL of a plain data name the program names `code` puts in it (VALUE, MOVE literal,
+    """Give each dynamic CALL / CANCEL / CICS command naming a plain data name the names `code` puts in it (VALUE, MOVE literal,
     MOVE chain). Others are possible: a table element, a group or STRING build and a parameter are not followed."""
     dynamic = [(e, n) for e in effects if _DATA_NAME.fullmatch(n := _program_identifier(e) or "")]
     if not dynamic:
@@ -694,43 +701,11 @@ _ASM_MEMBER_SUFFIXES = ("", ".MAC", ".ASM", ".CPY", ".COPY")
 
 
 def _asm_statements(source: str) -> list[tuple[int, str, str, str]]:
-    """The statements of an Assembler source as written: (line, label, opcode, operands). The operands end at the first
-    blank outside quotes (the rest is a remark); a non-blank column 72 continues them from column 16 of the next line.
-    An EXEC statement keeps all its words, from wherever a continuation line starts (the rule of ``det.hlasm``)."""
-    out: list[tuple[int, str, str, str]] = []
-    lines = source.splitlines()
-    i = 0
-    while i < len(lines):
-        raw, first = lines[i], i + 1
-        i += 1
-        if raw.startswith(("*", ".*")) or not raw.strip():
-            continue
-        text = raw[:71]
-        embedded = "EXEC" in text.upper().split()[:2]
-        while _continues(raw) and i < len(lines):
-            raw = lines[i]
-            i += 1
-            if embedded:
-                text = text.rstrip() + " " + raw[0 if raw[:15].strip() else 15 : 71].strip()
-            else:
-                text = text.rstrip() + raw[15:71]  # the operand goes on where the last line's text stopped
-        label = "" if text[:1] == " " else text.split()[0]
-        parts = text[len(label) :].split(None, 1)
-        if not parts:
-            continue
-        rest = parts[1] if len(parts) > 1 else ""
-        if parts[0].upper() == "EXEC":
-            out.append((first, label, "EXEC", rest.strip()))
-            continue
-        quote, end = False, len(rest)
-        for at, ch in enumerate(rest):
-            if ch == "'":
-                quote = not quote
-            elif ch == " " and not quote:
-                end = at
-                break
-        out.append((first, label, parts[0].upper(), rest[:end]))
-    return out
+    """The statements of an Assembler source as written: (line, label, opcode, operands) via the shared reader (#11944)."""
+    return [
+        (st.line, st.label, st.op, st.operands)
+        for st in read_statements(source, allow_col73_drift=True, col1_15="exec_keep")
+    ]
 
 
 def _split_top(operands: str) -> list[str]:
@@ -1386,13 +1361,14 @@ def screen_layouts(project: Path, java: str) -> list[dict[str, Any]]:
 
 
 def _add_targets(effects: list[dict[str, Any]], dynamic_calls: list | tuple) -> list[dict[str, Any]]:
-    """Give each dynamic CALL and CICS LINK / XCTL the translator resolved (``det.dyncall.resolved``) its full
+    """Give each dynamic CALL and CICS command the translator resolved (``det.dyncall.resolved``) its full
     ``targets``, in place of the partial ``candidates``."""
     known = {(line, name.upper()): names for line, name, names in dynamic_calls}
     for e in effects:
         identifier = _program_identifier(e)
         if identifier and e["kind"] != "cancel" and "program" not in e:
-            names = known.get((e["line"], " ".join(identifier.upper().split()).replace(" IN ", " OF ")))
+            name = re.sub(r"\([^():]*\)\s*$", "", identifier.upper())  # a table element: the key has no subscripts
+            names = known.get((e["line"], " ".join(name.split()).replace(" IN ", " OF ")))
             if names is not None:
                 e["targets"] = list(names)
                 e.pop("candidates", None)

@@ -234,7 +234,9 @@ UI_FAULT_CONDITIONS: dict[str, dict[str, tuple[int, ...]]] = {
     # lists TERMERR (a session error, RESP2 none) for that SEND, so TERMERR is planned only on a program that codes a plain SEND
     "SEND-TEXT": {"TSIOERR": (), "INVREQ": (200,), "LENGERR": (), "TERMERR": ()},
     "RETURN": {"INVREQ": (1, 2, 4, 200), "LENGERR": (11, 26, 27)},
-    "SYNCPOINT": {"INVREQ": (200,)},
+    # #11193: ROLLEDBACK (a remote system cannot commit; no RESP2; all changes backed out). The stubs do not back out on an
+    # injected fault, so plan it only on a SYNCPOINT whose default action (abend) does: no RESP and no HANDLE (X71)
+    "SYNCPOINT": {"INVREQ": (200,), "ROLLEDBACK": ()},
     "ROLLBACK": {"INVREQ": (200,)},
     # #6271 (X72): DELAY -- EXPIRED (a TIME already past; no RESP2) and INVREQ RESP2 4 / 5 / 6 / 22 (hours / minutes / seconds /
     # milliseconds out of range). IBM's NORMAL RESP2 23 (cancelled by another task) needs a second task: refused (X72)

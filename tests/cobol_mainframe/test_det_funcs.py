@@ -116,6 +116,7 @@ def test_random_is_the_oracles_sequence_and_refuses_what_ibm_does_not_allow(tmp_
     assert got == want
 
 
+@pytest.mark.skipif(_java() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
 def test_case_functions_change_a_to_z_only_and_keep_the_length(tmp_path):
     """IBM Language Reference, UPPER-CASE / LOWER-CASE of an alphanumeric argument: a to z (A to Z) only, whatever the
     code page, and the argument's length (#11689). Every character of the first 256, a sharp s among them."""

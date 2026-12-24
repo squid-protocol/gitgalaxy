@@ -70,8 +70,7 @@
       "dart/flutter/editable_text.dart": "11 instances"
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/builder.go": "1 instances",
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": "4 instances"
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "2 instances"
     },
     "elixir/elixir_tests": {
       "elixir/elixir_tests/agent_test.exs": "10 instances"
@@ -94,7 +93,7 @@
     },
     "go/core": {
       "go/core/mgc.go": "3 instances",
-      "go/core/server.go": "11 instances"
+      "go/core/server.go": "10 instances"
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": "2 instances",

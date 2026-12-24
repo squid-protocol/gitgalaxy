@@ -1424,7 +1424,7 @@ def test_assembler_macro_continuation_and_locate_mode() -> None:
 
 def test_assembler_file_macros_render_and_are_deterministic() -> None:
     c = K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM")
-    assert c["schema_version"] == 18
+    assert c["schema_version"] == 19
     md = K.render_markdown(c)
     assert (
         "- line 2: Assembler OPEN `FILEOUT` OUTPUT (DCB: DDNAME `OUTDD`, DSORG `PS`, RECFM `FB`, MACRF `(PM)`, SYNAD `BADOUT`)"
@@ -2002,7 +2002,7 @@ def test_two_calls_on_one_line_number_claim_nothing_if_one_is_unknown() -> None:
     gen = NS(p=NS(proc=NS(paragraphs=[NS(body=[call("PGM"), call("PGM")])])))
     answers = iter([["A"], DYN.Unknown("no")])
 
-    def values(_gen, _s):
+    def values(_gen, _s, _ref=None, tables=False):
         got = next(answers)
         if isinstance(got, Exception):
             raise got
@@ -2068,12 +2068,11 @@ def test_a_cics_program_data_name_lists_every_name(
         (["01 G.", "   05 PGM PIC X(8) VALUE 'ALPHA'.", "01 H PIC X(8)."], ["MOVE H TO G", _LINK]),
         (["01 G.", "   05 PGM PIC X(8) VALUE 'ALPHA'."], ["EXEC CICS LINK PROGRAM(PGM) COMMAREA(G) END-EXEC"] * 2),
         (_PGM, ["EXEC CICS ASSIGN PROGRAM(PGM) END-EXEC", _LINK]),
-        (_PGM, ["EXEC CICS INQUIRE PROGRAM(PGM) END-EXEC", _LINK]),
-        (_TABLE, ["EXEC CICS LINK PROGRAM(T-NAME(1)) END-EXEC"]),
+        (_PGM, ["EXEC CICS INQUIRE PROGRAM(PGM) NEXT END-EXEC", _LINK]),
         (_PGM, ["EXEC CICS LINK PROGRAM(PGM(1:4)) END-EXEC"]),
         (["01 X PIC X."], ["EXEC CICS LINK PROGRAM(NOWHERE) END-EXEC"]),
     ],
-    ids=["group-move", "commarea-holds-it", "assign", "inquire", "table-element", "refmod", "undeclared"],
+    ids=["group-move", "commarea-holds-it", "assign", "inquire-next", "refmod", "undeclared"],
 )
 def test_a_cics_program_data_name_claims_no_targets_when_unknown(
     tmp_path: Path, data: list[str], proc: list[str]
@@ -2245,3 +2244,147 @@ def test_a_quirk_goes_only_to_the_program_that_holds_its_line() -> None:
 def test_a_one_program_source_has_no_outside_lines(tmp_path: Path) -> None:
     r, got = _contracts(tmp_path, _program("MAINP", ["DISPLAY 'FROM-MAIN'.", "STOP RUN."]))
     assert r.outside_lines == frozenset() and set(got) == {"MAINP"} and "FROM-MAIN" in _texts(got["MAINP"])
+
+
+# a menu: three slots, two of them named by the VALUE data, the third spare
+_MENU = [
+    "01 MENU-DATA.",
+    "   05 FILLER PIC X(10) VALUE 'A'.",
+    "   05 FILLER PIC X(8) VALUE 'ALPHA'.",
+    "   05 FILLER PIC X(10) VALUE 'B'.",
+    "   05 FILLER PIC X(8) VALUE 'BETA'.",
+    "01 MENU-R REDEFINES MENU-DATA.",
+    "   05 OPT OCCURS 3 TIMES.",
+    "      10 OPT-NAME PIC X(10).",
+    "      10 OPT-PGM  PIC X(8).",
+    "01 I PIC 9.",
+    "01 LINE-OUT PIC X(40).",
+]
+_XCTL = "EXEC CICS XCTL PROGRAM(OPT-PGM(I)) END-EXEC"
+
+
+@pytest.mark.parametrize(
+    "proc, names",
+    [
+        ([_XCTL], ["ALPHA", "BETA"]),
+        (["EXEC CICS LINK PROGRAM(OPT-PGM OF OPT (I)) END-EXEC"], ["ALPHA", "BETA"]),
+        (["EXEC CICS XCTL PROGRAM(OPT-PGM(2)) END-EXEC"], ["BETA"]),
+        (["STRING OPT-NAME(I) OPT-PGM(I) DELIMITED BY SIZE INTO LINE-OUT", _XCTL], ["ALPHA", "BETA"]),
+        (["EXEC CICS INQUIRE PROGRAM(OPT-PGM(I)) NOHANDLE END-EXEC", _XCTL], ["ALPHA", "BETA"]),
+    ],
+    ids=["computed", "qualified", "literal", "string-source", "inquire-by-name"],
+)
+def test_a_table_element_program_lists_every_name_of_the_table(
+    tmp_path: Path, proc: list[str], names: list[str]
+) -> None:
+    (e,) = _linked(tmp_path, _MENU, proc)
+    assert e["targets"] == names and "candidates" not in e
+
+
+@pytest.mark.parametrize(
+    "proc",
+    [
+        ["MOVE 'GAMMA' TO OPT-PGM(3)", _XCTL],
+        ["MOVE LINE-OUT TO MENU-DATA", _XCTL],
+        ["STRING LINE-OUT DELIMITED BY SIZE INTO OPT-PGM(I)", _XCTL],
+        ["STRING LINE-OUT DELIMITED BY SIZE INTO LINE-OUT WITH POINTER I", "ACCEPT OPT-NAME(I)", _XCTL],
+        ["EXEC CICS INQUIRE PROGRAM(OPT-PGM(I)) NEXT END-EXEC", _XCTL],
+        ["EXEC CICS INQUIRE TRANSACTION(LINE-OUT) PROGRAM(OPT-PGM(I)) END-EXEC", _XCTL],
+        ["EXEC CICS XCTL PROGRAM(OPT-PGM(3)) END-EXEC"],
+        ["EXEC CICS XCTL PROGRAM(OPT-PGM(4)) END-EXEC"],
+        ["EXEC CICS XCTL PROGRAM(OPT-PGM(I)(1:4)) END-EXEC"],
+    ],
+    ids=[
+        "move-element",
+        "group-move",
+        "string-into",
+        "accept-sibling-column",
+        "inquire-next",
+        "inquire-transaction",
+        "literal-spare-slot",
+        "outside",
+        "refmod",
+    ],
+)
+def test_a_table_element_program_claims_no_targets_when_unknown(tmp_path: Path, proc: list[str]) -> None:
+    got = _linked(tmp_path, _MENU, proc)
+    assert got and all("targets" not in e for e in got)
+
+
+@pytest.mark.parametrize(
+    "data, names",
+    [
+        (["01 T.", "   05 E PIC X(8) OCCURS 2 TIMES VALUE 'ALPHA'.", "01 I PIC 9."], ["ALPHA"]),
+        (
+            ["01 T.", "   05 FILLER PIC X(16) VALUE 'AAAAAAAABBBBBBBB'.", "01 R REDEFINES T.",
+             "   05 G OCCURS 2 TIMES.", "      10 E PIC X(4) OCCURS 2 TIMES.", "01 I PIC 9."],
+            ["AAAA", "BBBB"],
+        ),
+        (["01 T.", "   05 E PIC X(8) OCCURS 2 TIMES.", "01 I PIC 9."], None),
+        (["01 T.", "   05 FILLER PIC X(12) VALUE 'ALPHA'.", "01 R REDEFINES T.", "   05 E PIC X(8) OCCURS 2 TIMES.",
+          "01 I PIC 9."], None),  # fmt: skip
+        (["01 I PIC 9.", "01 T.", "   05 E PIC X(8) OCCURS 1 TO 2 TIMES", "      DEPENDING ON I VALUE 'ALPHA'."], None),
+    ],
+    ids=["occurs-value", "two-levels", "no-value", "partly-fixed-element", "depending-on"],
+)  # fmt: skip
+def test_a_table_is_read_only_where_its_values_fix_every_name(
+    tmp_path: Path, data: list[str], names: list[str] | None
+) -> None:
+    subs = "I, I" if any("10 E" in d for d in data) else "I"
+    (e,) = _linked(tmp_path, data, [f"EXEC CICS XCTL PROGRAM(E({subs})) END-EXEC"])
+    assert e.get("targets") == names
+
+
+def test_a_dynamic_call_of_a_table_element_lists_the_table(tmp_path: Path) -> None:
+    (e,) = _translated(tmp_path, _MENU, ["CALL OPT-PGM(I)"])
+    assert e["targets"] == ["ALPHA", "BETA"]
+
+
+def _transids(tmp: Path, data: list[str], proc: list[str]) -> list[dict]:
+    effects = _translated(tmp, data, proc, kind="cics")
+    return [e for e in effects if e["verb"].split()[0] in ("RETURN", "START", "RUN")]
+
+
+_TRAN = ["01 TRN PIC X(4) VALUE 'CM00'.", "01 H PIC X(4).", "01 CHILD PIC X(16)."]
+
+
+@pytest.mark.parametrize(
+    "proc, targets",
+    [
+        (["EXEC CICS RETURN TRANSID(TRN) END-EXEC"], [["CM00"]]),
+        (["MOVE 'CA00' TO TRN", "EXEC CICS START TRANSID(TRN) END-EXEC"], [["CA00"]]),
+        (["EXEC CICS RUN TRANSID(TRN) CHILD(CHILD) END-EXEC"], [["CM00"]]),
+        (["EXEC CICS START TRANSID(TRN) END-EXEC", "EXEC CICS RETURN TRANSID(TRN) END-EXEC"], [["CM00"]] * 2),
+        (["MOVE H TO TRN", "EXEC CICS RETURN TRANSID(TRN) END-EXEC"], [None]),
+        (["EXEC CICS RETURN TRANSID('CM00') END-EXEC"], [None]),
+    ],
+    ids=["return", "start-move", "run", "repeated", "unknown", "literal"],
+)
+def test_a_cics_transid_data_name_lists_every_name(tmp_path: Path, proc: list[str], targets: list) -> None:
+    assert [e.get("targets") for e in _transids(tmp_path, _TRAN, proc)] == targets
+
+
+@pytest.mark.parametrize("program_name, count", [("COMEN01C", 11), ("COADM01C", 6)])
+def test_the_carddemo_menus_name_every_program_of_their_table(tmp_path: Path, program_name: str, count: int) -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    app = _corpus("aws-mainframe-modernization-carddemo") / "app"
+    src = app / f"cbl/{program_name}.cbl"
+    stub = f"public class {program_name.title()}Service {{\n}}\n"
+    res = P.translate(src, [app / "cpy", app / "cpy-bms", app / "cbl"], stub, "demo", None, tmp_path / "project")
+    menus = [names for _, name, names in res.dynamic_calls if name.endswith("-OPT-PGMNAME")]
+    assert menus and all(len(names) == count for names in menus)
+
+
+def test_the_translator_s_dispatch_still_refuses_a_table_element() -> None:
+    from types import SimpleNamespace as NS
+
+    from gitgalaxy.tools.cobol_to_java.det import dyncall as DYN
+
+    pytest.importorskip("tree_sitter_language_pack")
+    ref = DYN.E.Ref("E", subscripts=[DYN.E.Ref("I")])
+    item = NS(category="ALPHANUMERIC", usage="DISPLAY", children=[], justified=False, occurs=3, parent=None)
+    stmt = DYN.S.Stmt("CALL", 1, "CALL E(I)", data={"dynamic": ref})
+    with pytest.raises(DYN.Unknown, match="a table element"):
+        DYN.values(NS(resolve=lambda _: item), stmt)

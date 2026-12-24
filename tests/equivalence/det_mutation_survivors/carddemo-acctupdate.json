@@ -29,6 +29,21 @@
    ]
   },
   {
+   "id": "ce29ffadde",
+   "op": "CON",
+   "line": 95,
+   "before": "private final Field f27_FEEDBACK_TOKEN_VALUE = Field.group(s_FEEDBACK_CODE, 0, 8);",
+   "after": "private final Field f27_FEEDBACK_TOKEN_VALUE = Field.group(s_FEEDBACK_CODE, 0, 9);",
+   "verdict": "equivalent",
+   "reason": "The longer FEEDBACK-TOKEN-VALUE only changes which 88-level selects the WS-RESULT text in CSUTLDTC. COACTUPC reads the severity and message number of the validation result and never WS-RESULT.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
    "id": "3fd58991c2",
    "op": "LIT",
    "line": 166,
@@ -75,6 +90,21 @@
    ]
   },
   {
+   "id": "09e6e31705",
+   "op": "CON",
+   "line": 413,
+   "before": "private final Field f173_ACUP_NEW_CASH_CREDIT_LIMIT_X = Field.alphanumeric(s_WS_MISC_STORAGE, 721, 15, false);",
+   "after": "private final Field f173_ACUP_NEW_CASH_CREDIT_LIMIT_X = Field.alphanumeric(s_WS_MISC_STORAGE, 721, 16, false);",
+   "verdict": "equivalent",
+   "reason": "The 16th byte the longer ACUP-NEW-CASH-CREDIT-LIMIT-X gains is the first byte of ACUP-NEW-CURR-BAL-X. Both arms of the cash-limit IF in 1100-RECEIVE-MAP write it (space padded or LOW-VALUES), and both arms of the current-balance IF that follows overwrite it. NUMVAL-C sees only a trailing space, and every MOVE from the field truncates to a 15-byte target.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
    "id": "d7ae865aef",
    "op": "CON",
    "line": 709,
@@ -84,6 +114,21 @@
    "reason": "field_observability: truncated: EXPYEARH is only ever moved whole into alphanumeric items of at most 1 bytes, so its 1 or 2 bytes give them the same leading bytes (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "4e348d9c15",
+   "op": "CON",
+   "line": 824,
+   "before": "private final Field f1011_ERRMSGO = Field.alphanumeric(s_CACTUPAI, 958, 78, false);",
+   "after": "private final Field f1011_ERRMSGO = Field.alphanumeric(s_CACTUPAI, 959, 78, false);",
+   "verdict": "equivalent",
+   "reason": "ERRMSGO shifted one byte is written and read back through the same field, so the screen receives the same 78 bytes. The extra byte it overwrites belongs to FKEYSL, which nothing reads, and the byte it no longer covers has no other reader.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
    ]
   },
   {
@@ -121,6 +166,21 @@
    ]
   },
   {
+   "id": "a0badaeea3",
+   "op": "CON",
+   "line": 1215,
+   "before": "java.util.Map.entry(\"1230-EDIT-ALPHANUM-REQD-EXIT\", 20),",
+   "after": "java.util.Map.entry(\"1230-EDIT-ALPHANUM-REQD-EXIT\", 21),",
+   "verdict": "equivalent",
+   "reason": "The PARAGRAPHS entry for 1230-EDIT-ALPHANUM-REQD-EXIT is looked up only for a label that HANDLE ABEND returns, and the only HANDLE ABEND names ABEND-ROUTINE.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
    "id": "e4433fab99",
    "op": "LIT",
    "line": 1227,
@@ -138,6 +198,36 @@
    ]
   },
   {
+   "id": "01ae34e2f9",
+   "op": "LIT",
+   "line": 1519,
+   "before": "f261_US_STATE_AND_FIRST_ZIP2 = \"    \";",
+   "after": "f261_US_STATE_AND_FIRST_ZIP2 = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "The only reader of US-STATE-AND-FIRST-ZIP2 is the state and zip check, which first fills all four bytes with STRING, so its initial value is never seen.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "3cac332a21",
+   "op": "DEL",
+   "line": 1863,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 313, 4, 0, true), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 313, 4, 0, true), CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-EDIT-ALPHANUM-LENGTH is read only by the edit paragraphs, and each PERFORM of one is preceded by a MOVE to it, so the value INITIALIZE gives is never read.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
    "id": "9ab15c3110",
    "op": "DEL",
    "line": 1975,
@@ -152,6 +242,51 @@
     "search-with-other-card-held",
     "ssn2-only-zero",
     "unknown-change-action"
+   ]
+  },
+  {
+   "id": "ccb0515f5a",
+   "op": "DEL",
+   "line": 2019,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 12, 1, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 12, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "In the branch without a carried program commarea (no commarea, or from the menu and not re-entered) nothing is moved into WS-THIS-PROGCOMMAREA, so the field at offset 12 still holds the spaces of the task's fresh storage and INITIALIZE changes nothing.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "118ef21dea",
+   "op": "DEL",
+   "line": 2024,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 57, 8, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 57, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The 8-byte field at offset 57 of WS-THIS-PROGCOMMAREA is still spaces when this first-entry INITIALIZE runs: the branch has moved no commarea into it, so skipping it leaves the same bytes.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "5f925c737b",
+   "op": "DEL",
+   "line": 2029,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 107, 9, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 107, 9, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "Offset 107 of WS-THIS-PROGCOMMAREA is untouched since task start in the first-entry branch, which copies no incoming commarea there; its 9 bytes are spaces with or without this INITIALIZE.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
    ]
   },
   {
@@ -184,6 +319,21 @@
    ]
   },
   {
+   "id": "65bae311cf",
+   "op": "DEL",
+   "line": 2327,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 384, 2, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 384, 2, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "In the changes-done / changes-failed branch no input edit has run in the task, so WS-EDIT-DATE-MM still holds the spaces of the INITIALIZE WS-MISC-STORAGE at task start.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
    "id": "27fcf4c1f7",
    "op": "DEL",
    "line": 2339,
@@ -198,6 +348,21 @@
     "search-with-other-card-held",
     "ssn2-only-zero",
     "unknown-change-action"
+   ]
+  },
+  {
+   "id": "1523189a05",
+   "op": "DEL",
+   "line": 2353,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 507, 1, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 507, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The date-of-birth year flag is set only by the input edits, which the changes-done / changes-failed branch never performs. It still holds the space from task start, so the cursor EVALUATE and the screen attributes read the same value without this second INITIALIZE.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
    ]
   },
   {
@@ -269,6 +434,36 @@
    ]
   },
   {
+   "id": "10ee40c349",
+   "op": "CON",
+   "line": 2683,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1221_ACUP_NEW_DETAILS.storage(), f1221_ACUP_NEW_DETAILS.offset() + 0, 11, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1221_ACUP_NEW_DETAILS.storage(), f1221_ACUP_NEW_DETAILS.offset() + 0, 12, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The twelfth byte the longer slice covers is set to SPACES by the next statement, before anything reads it.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "39867536f8",
+   "op": "AOR",
+   "line": 2683,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1221_ACUP_NEW_DETAILS.storage(), f1221_ACUP_NEW_DETAILS.offset() + 0, 11, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1221_ACUP_NEW_DETAILS.storage(), f1221_ACUP_NEW_DETAILS.offset() - 0, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Adding zero and subtracting zero from the offset give the same offset.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
    "id": "37b7c56b09",
    "op": "CON",
    "line": 3461,
@@ -300,6 +495,21 @@
     "search-with-other-card-held",
     "ssn2-only-zero",
     "unknown-change-action"
+   ]
+  },
+  {
+   "id": "95a0f4e313",
+   "op": "DEL",
+   "line": 3781,
+   "before": "Cobol.moveFigurative(Figurative.LOW_VALUES, f14_WS_EDIT_ALPHANUM_ONLY_FLAGS, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.LOW_VALUES, f14_WS_EDIT_ALPHANUM_ONLY_FLAGS, CS); */",
+   "verdict": "unreachable",
+   "reason": "Paragraph 1230-EDIT-ALPHANUM-REQD is never performed in COACTUPC: its only references are its own GO TOs, so the statement cannot run.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
    ]
   },
   {
@@ -351,6 +561,21 @@
     "search-with-other-card-held",
     "ssn2-only-zero",
     "unknown-change-action"
+   ]
+  },
+  {
+   "id": "fac28adbe5",
+   "op": "NEG",
+   "line": 6726,
+   "before": "if (true) return GOTO | 98;",
+   "after": "if (!(true)) return GOTO | 98;",
+   "verdict": "equivalent",
+   "reason": "Falling through instead of leaving EDIT-DATE-CCYYMMDD, the day tests that follow cannot match the day this block rejected, and the closing IF WS-EDIT-DATE-IS-VALID is false with the day flag set, so it takes the same exit with the same flags and message.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
    ]
   },
   {

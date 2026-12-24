@@ -315,9 +315,9 @@ def stage_java_datasets(case: dict[str, Any], corpus: Path, work: Path, inputs: 
             shutil.copy(inputs / f"{dd}.in", datasets / dd)
 
 
-def _lower_hlasm(case: dict[str, Any], corpus: Path, source: str) -> str:
+def _lower_hlasm(case: dict[str, Any], corpus: Path, source: str, rel: str | None = None) -> str:
     """#4510: lower a batch CALLable HLASM program (.asm/.hlasm) to fixed-format COBOL via det/hlasm.py."""
-    prog = corpus / case["program_source"]
+    prog = corpus / (rel or case["program_source"])
     if prog.suffix.lower() not in (".asm", ".hlasm", ".s"):
         return source
     from gitgalaxy.tools.cobol_to_java.det import hlasm
@@ -342,6 +342,14 @@ def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
         raise RuntimeError(f"not runnable faithfully: {e}") from e
     plain, program = program, lowered
     (src / "PROGRAM.cbl").write_text(program, encoding=staged)
+    sub_files: list[str] = []
+    for i, rel in enumerate(case.get("subprograms", [])):
+        sub_src, sub_enc = common.read_program(case, corpus / rel)
+        sub_src = _lower_hlasm(case, corpus, sub_src, rel=rel)
+        sub_prog, _ = common.compile_options(case, sub_src)
+        sub_name = f"SUB{i}.cbl"
+        (src / sub_name).write_text(sub_prog, encoding=sub_enc)
+        sub_files.append(f"src/{sub_name}")
     common.stage_copybooks(case, corpus, src)
     common.comp5_layout_guard(src)  # #4751: a 1- or 2-digit COMP-5 is one byte in GnuCOBOL, a halfword on z/OS (C16)
     (src / "EQCALLDR.cbl").write_text(cobol_driver(case, corpus), encoding="ascii")
@@ -361,8 +369,9 @@ def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
         shutil.copy(FAULTS / "ggfault.c", src / "ggfault.c")
         loaders = [*loaders, "gcc -shared -fPIC -O2 -o /work/ggfault.so src/ggfault.c -ldl"]
         dd_env += "GGFAULT_PLAN=/work/fault.plan GGFAULT_LOG=/work/FAULTS LD_PRELOAD=/work/ggfault.so "
+    sub_arg = (" " + " ".join(sub_files)) if sub_files else ""
     script = ["set -e", "cd /work",
-              f"cobc -x {flags} -o call src/EQCALLDR.cbl src/PROGRAM.cbl {' '.join('src/' + p.name for p in stubs)}"
+              f"cobc -x {flags} -o call src/EQCALLDR.cbl src/PROGRAM.cbl{sub_arg} {' '.join('src/' + p.name for p in stubs)}"
               + (f" {common.LE_CONDITION_LIBS}" if le_cond else ""),
               *loaders,
               (f"{cov.trace_env('/work/' + cov.TRACE_NAME)}GG_ABEND=/work/ABEND OUTFILE=/work/CALLS.out {dd_env}./call "

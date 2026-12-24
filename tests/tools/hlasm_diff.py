@@ -40,6 +40,15 @@ PRELUDE = [
     "W_PW     DS    0PL8",
     "W_PQ     DS    PL5",
     "W_PR     DS    PL3",
+    "W_FA     DS    4F",
+    "W_HA     DS    4H",
+    "W_ORG    DS    CL8",
+    "         ORG   W_ORG",
+    "W_OHI    DS    CL4",
+    "W_OLO    DS    CL4",
+    "         ORG   W_ORG+2",
+    "W_OMID   DS    CL4",
+    "         ORG",
     "PROG     DFHEIENT CODEREG=(R12),DATAREG=R10,EIBREG=R11",
 ]
 ENDING = [f"R{n}       EQU   {n}" for n in (0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14)] + ["         END   PROG"]
@@ -94,6 +103,139 @@ def cases() -> dict[str, list[str]]:
     out.update(decimal_cases())
     out.update(varlen_cases())
     out.update(arith_loops_cases())
+    out.update(slice7_cases())
+    return out
+
+
+def slice7_cases() -> dict[str, list[str]]:
+    """#11938 Slice 7: DS nF/nH aligned arrays (OCCURS), DC F/H constant tables, ORG overlays (REDEFINES),
+    and multi-DSECT USING/DROP rebinding."""
+    out: dict[str, list[str]] = {}
+
+    def add_text(name: str, code: list[str], fields: tuple[str, ...]) -> None:
+        k, v = _case(name, code, fields, raw=False)
+        out[k] = ["         XC    W_B,W_B", "         XC    W_C,W_C", "         XC    W_ORG,W_ORG", *v]
+
+    # DS 4F constant-offset and indexed RX access in a BXLE loop
+    out["arr-4f-const-and-idx"] = [
+        "         LA    R2,10",
+        "         ST    R2,W_FA",
+        "         LA    R2,25",
+        "         ST    R2,W_FA+4",
+        "         LA    R2,40",
+        "         ST    R2,W_FA+8",
+        "         LA    R2,55",
+        "         ST    R2,W_FA+12",
+        "         SR    R2,R2",
+        "         SR    R4,R4",
+        "         LA    R6,4",
+        "         LA    R7,12",
+        "LPF      EQU   *",
+        "         A     R2,W_FA(R4)",
+        "         BXLE  R4,R6,LPF",
+        "         LA    R3,40",
+        "         LA    R4,8",
+        "         C     R3,W_FA(R4)",
+        "         BE    HITF",
+        "         LA    R5,1",
+        "         B     DONEF",
+        "HITF     EQU   *",
+        "         LA    R5,2",
+        "DONEF    EQU   *",
+    ]
+
+    # DS 4H halfword array with negative values, STH/LH/AH/CH indexed
+    out["arr-4h-signed-idx"] = [
+        "         ZAP   W_D,=P'-10'",
+        "         CVB   R2,W_D",
+        "         STH   R2,W_HA",
+        "         LA    R2,30",
+        "         STH   R2,W_HA+2",
+        "         ZAP   W_D,=P'-5'",
+        "         CVB   R2,W_D",
+        "         STH   R2,W_HA+4",
+        "         LA    R2,100",
+        "         STH   R2,W_HA+6",
+        "         SR    R2,R2",
+        "         SR    R4,R4",
+        "         LA    R6,2",
+        "         LA    R7,6",
+        "LPH      EQU   *",
+        "         AH    R2,W_HA(R4)",
+        "         BXLE  R4,R6,LPH",
+        "         LA    R4,4",
+        "         LH    R3,W_HA(R4)",
+        "         CH    R3,W_HA+4",
+        "         BE    HITH",
+        "         LA    R5,1",
+        "         B     DONEH",
+        "HITH     EQU   *",
+        "         LA    R5,2",
+        "DONEH    EQU   *",
+    ]
+
+    # DC F'...' and DC H'...' constant arrays in *CSECT with indexed M/MH/N/O/X
+    out["arr-dc-f-h-tables"] = [
+        "         SR    R2,R2",
+        "         LA    R4,0",
+        "         LA    R6,4",
+        "         LA    R7,12",
+        "LPT      EQU   *",
+        "         A     R2,FTBL(R4)",
+        "         BXLE  R4,R6,LPT",
+        "         LA    R4,4",
+        "         LA    R3,10",
+        "         M     R2,FTBL(R4)",  # R3 = 10 * 20 = 200 (R2 = 0)
+        "         LA    R4,2",
+        "         MH    R3,HTBL(R4)",  # 200 * (-3) = -600
+        "         LA    R4,8",
+        "         L     R5,FTBL(R4)",  # 30
+        "         O     R5,FTBL+12",  # 30 | 40
+        DATA,
+        "FTBL     DC    F'10,20,30,40'",
+        "HTBL     DC    H'2,-3,5,-7'",
+    ]
+
+    # ORG overlays (disp 0 + disp 2) on W_ORG
+    add_text(
+        "org-redefines-hi-lo-mid",
+        [
+            "         MVC   W_OHI,=C'ABCD'",
+            "         MVC   W_OLO,=C'EFGH'",
+            "         MVC   W_B,W_ORG",
+            "         MVC   W_OMID,=C'WXYZ'",
+        ],
+        ("W_B", "W_ORG"),
+    )
+
+    # Multi-DSECT USING / DROP rebinding: bind SUBD to W_B, DROP, rebind SUBD to W_C, plus offset SUB4 on W_B+2
+    add_text(
+        "using-drop-rebind-buffers",
+        [
+            "         LA    R5,W_B",
+            "         USING SUBD,R5",
+            "         MVC   SUB_A,=C'ABCD'",
+            "         MVC   SUB_B,=C'EFGH'",
+            "         DROP  R5",
+            "         LA    R5,W_C",
+            "         USING SUBD,R5",
+            "         MVC   SUB_A,=C'IJKL'",
+            "         MVC   SUB_B,=C'MNOP'",
+            "         DROP  R5",
+            "         LA    R5,W_B+2",
+            "         USING SUB4,R5",
+            "         MVC   SUB4_X,=C'QRST'",
+            "         DROP  R5",
+            "         LA    R5,0",
+            DATA,
+            "SUBD     DSECT",
+            "SUB_A    DS    CL4",
+            "SUB_B    DS    CL4",
+            "SUB4     DSECT",
+            "SUB4_X   DS    CL4",
+        ],
+        ("W_B", "W_C"),
+    )
     return out
 
 

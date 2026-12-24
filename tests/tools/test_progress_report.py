@@ -575,6 +575,20 @@ def test_a_job_credited_on_an_assumption_is_a_count_of_its_own():
     assert "| 0 |" in row and "| 1 + 1 assumed |" in row
 
 
+def test_assumed_jobs_count_once_at_their_highest_rung_and_move_no_proven_count():
+    names = {"p": "PROVEN", "a": "AT2", "b": "AT3", "c": "AT4", "d": "NOT_AT2"}
+    kw = {"classes": {"operating_keys": names, "counts": {"operating": 5}}, "wired_keys": list(names),
+          "wired": list(names.values()), "proven": ["PROVEN"], "s3": ["PROVEN"], "s4": []}  # fmt: skip
+    plain = pr.system_ladder(5, [], **kw)
+    sy = pr.system_ladder(5, [], assumed_credit={"AT2", "AT3", "AT4"}, s3_assumed={"AT3", "AT4", "NOT_AT2"},
+                          s4_assumed={"AT4", "AT2", "PROVEN"}, **kw)  # fmt: skip
+    assert sy["levels"] == plain["levels"]
+    # PROVEN keeps its proven S3 place and is at S4 on an assumption
+    assert (sy["s2_assumed"], sy["s3_assumed"], sy["s4_assumed"], sy["assumed_from_s1"]) == (1, 1, 2, 3)
+    row = next(ln for ln in pr._system_ladder_lines({"e": {"system": sy}}, "x") if ln.startswith("| `e`"))
+    assert "| 0 + 1 assumed | 1 + 1 assumed | 0 + 2 assumed |" in row
+
+
 def test_s4_moves_only_an_s3_job_up_and_is_not_measured_without_a_record():
     classes = {"operating_keys": {"a#0": "A", "b#0": "B", "c#0": "C"}}
     kw = {"classes": classes, "wired_keys": ["a#0", "b#0", "c#0"], "wired": ["A", "B", "C"], "proven": ["A", "B", "C"]}

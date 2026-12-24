@@ -56,7 +56,11 @@ def check(job: dict[str, Any], step: dict[str, Any]) -> None:
         raise Unsupported(f"step {name}: a txt2pdf step is its job case's only step, with nothing wired to it")
     if not job.get("job") or not job.get("corpus"):
         raise Unsupported(f"step {name}: a txt2pdf job case needs 'job' (the JCL's JOB) and 'corpus'")
-    if not isinstance(spec, dict) or set(spec) != {"jcl", "input"} or set(spec["input"]) != {"case", "dd", "written_by"}:
+    if (
+        not isinstance(spec, dict)
+        or set(spec) != {"jcl", "input"}
+        or set(spec["input"]) != {"case", "dd", "written_by"}
+    ):
         raise Unsupported(f"step {name}: txt2pdf needs exactly jcl and input, input exactly case, dd, written_by")
     if not all(str(v).startswith(harness.CORPUS_PREFIX) for v in (spec["jcl"], spec["input"]["written_by"])):
         raise Unsupported(f"step {name}: txt2pdf jcl and written_by must be @corpus/<jcl>")
@@ -141,6 +145,7 @@ def run(
             return True
         got = generated.run_generated(work / "java", None, jcl, job["job"], {source: (lrecl, held)},
                                       ("-Dgitgalaxy.data.charset=IBM037",), written_by)  # fmt: skip
+        entry["generated_job"] = got["generated_job"]
         (job_dir,) = (work / "java" / "datasets" / "strict").iterdir()
         left = generated._left(job_dir)
         entry["return_code"] = {"assumed": 0, "java": got["exit"]}

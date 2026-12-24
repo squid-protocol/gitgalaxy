@@ -171,6 +171,7 @@ def run(
             return True
         drop(tables)
         got = unload.run_generated(work / "java", case, jcl, job["job"], {}, (), modes=("strict",))
+        entry["generated_job"] = got["generated_job"]
         ours = snapshot(tables)
         entry["return_code"] = {"expected": "RC=0", "java": got["exit"]}
         entry["compared"] = {what: {"equal": ours[what] == rows, "rows": len(rows)} for what, rows in want.items()}

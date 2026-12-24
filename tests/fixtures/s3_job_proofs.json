@@ -1,6 +1,6 @@
 {
   "format": "s3-job-proofs/1",
-  "commit": "2dd4c8a4e",
+  "commit": "d15f22152",
   "runs": [
     "carddemo-job-acctfile (derived)",
     "carddemo-job-cardfile (derived)",
@@ -11,6 +11,7 @@
     "carddemo-job-discgrp (derived)",
     "carddemo-job-dusrsecj (derived)",
     "carddemo-job-esdsrrds (derived)",
+    "carddemo-job-ftpjcls",
     "carddemo-job-intrdrj1 (derived)",
     "carddemo-job-intrdrj2 (derived)",
     "carddemo-job-loadpadb",
@@ -28,16 +29,22 @@
     "carddemo-job-sorttest.forged",
     "carddemo-job-tcatbalf (derived)",
     "carddemo-job-trancatg (derived)",
+    "carddemo-job-tranextr",
     "carddemo-job-tranfile (derived)",
     "carddemo-job-tranrept",
     "carddemo-job-trantype (derived)",
+    "carddemo-job-txt2pdf1",
     "carddemo-job-unldgsam",
     "carddemo-job-unldpadb",
     "carddemo-job-xreffile (derived)",
     "carddemo-nightly",
     "carddemo-nightly.forged",
     "cbsa-job-bankdata",
-    "genapp-job-genavsam (derived)"
+    "cbsa-job-btchsql",
+    "genapp-job-genadb2",
+    "genapp-job-genavsam (derived)",
+    "hcaz-job-hczmdb2",
+    "hcaz-job-hczmdb2-db1s"
   ],
   "estates": {
     "aws-mainframe-modernization-carddemo": {
@@ -74,23 +81,52 @@
         "UNLDPADB",
         "XREFFILE"
       ],
-      "not_proven": {}
+      "not_proven": {},
+      "assumed_jobs": {
+        "FTPJCLS": {
+          "register": "X89"
+        },
+        "TRANEXTR": {
+          "register": "F7"
+        },
+        "TXT2PDF1": {
+          "register": "X88"
+        }
+      },
+      "assumed_not": {
+        "PRTCATBL": "no forged run of the job"
+      }
     },
     "cics-banking-sample-application-cbsa": {
       "proven_jobs": [
         "BANKDATA"
       ],
-      "not_proven": {}
+      "not_proven": {},
+      "assumed_jobs": {
+        "BTCHSQL": {
+          "register": "Q11"
+        }
+      }
     },
     "cics-genapp": {
       "proven_jobs": [
         "GENAVSAM"
       ],
-      "not_proven": {}
+      "not_proven": {},
+      "assumed_jobs": {
+        "GENADB2": {
+          "register": "Q12"
+        }
+      }
     },
     "example-health-apis": {
       "proven_jobs": [],
-      "not_proven": {}
+      "not_proven": {},
+      "assumed_jobs": {
+        "HCZMDB2": {
+          "register": "Q12"
+        }
+      }
     }
   }
 }

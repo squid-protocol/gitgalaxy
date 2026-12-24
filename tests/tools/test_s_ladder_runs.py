@@ -141,7 +141,7 @@ def test_s2_writes_a_partial_run_into_the_record_without_dropping_the_rest():
 
 
 def _part(kind, run, steps, covered):
-    return {"kind": kind, "run": run, "forge": {"J": steps}, "covered": [["J", s] for s in covered]}
+    return {"kind": kind, "run": run, "forge": {"J": steps}, "covered": [["J", s] for s in covered], "assumed": []}
 
 
 def test_s3_merges_the_parts_in_one_order_whatever_finished_first():

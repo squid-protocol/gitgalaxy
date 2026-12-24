@@ -119,5 +119,5 @@ def test_committed_ledgers_parse(capsys):
 
 
 def test_a_mapping_note_left_open_after_dto_calls_keeps_its_cause():
-    reason = "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the Number mapping."
+    reason = "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the Number mapping."
     assert [c.key for c in hgr.CAUSES if c.matches(reason)][0] == "dto-mapping-not-asserted"

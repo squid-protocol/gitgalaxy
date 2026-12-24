@@ -107,7 +107,7 @@ CAUSES: tuple[Cause, ...] = (
         (
             r"does not assert or compare typed DTO mapping results",
             # 2026-12-24 (#11664): compared by via:dto calls, but no call yet shows this particular change
-            r"via:dto calls run this (?:DTO-to-record|record-to-DTO) path",
+            r"via:dto calls run this (?:DTO-to-record|record-to-DTO) copy",
         ),
     ),
     Cause(

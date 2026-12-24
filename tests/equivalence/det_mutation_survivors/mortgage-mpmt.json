@@ -195,7 +195,7 @@
    "before": "return;",
    "after": "/* return; */",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record path, but none shows a change to the early return for a null DTO."
+   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the early return for a null DTO."
   },
   {
    "id": "97f555fadf",
@@ -204,7 +204,7 @@
    "before": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false), CS);",
    "after": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 12, 2, true, false), CS);",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record path, but none shows a change to the PrincipleData mapping."
+   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the PrincipleData mapping."
   },
   {
    "id": "d09dd086ef",
@@ -213,7 +213,7 @@
    "before": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false), CS);",
    "after": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base - 0, 11, 2, true, false), CS);",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record path, but none shows a change to the PrincipleData mapping."
+   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the PrincipleData mapping."
   },
   {
    "id": "36738a4af6",
@@ -222,7 +222,7 @@
    "before": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 5, 3, true, false), CS);",
    "after": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 6, 3, true, false), CS);",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record path, but none shows a change to the QuotedInterestRate mapping."
+   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the QuotedInterestRate mapping."
   },
   {
    "id": "d650a6f9f1",
@@ -231,7 +231,7 @@
    "before": "Cobol.move(d.getEpspdataYearMonthInd() == null ? \"\" : d.getEpspdataYearMonthInd(), Field.alphanumeric(s, base + 16, 1, false), CS);",
    "after": "Cobol.move(d.getEpspdataYearMonthInd() == null ? \"\" : d.getEpspdataYearMonthInd(), Field.alphanumeric(s, base + 16, 2, false), CS);",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record path, but none shows a change to the YearMonthInd mapping."
+   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the YearMonthInd mapping."
   },
   {
    "id": "c0823680d3",
@@ -240,7 +240,7 @@
    "before": "Cobol.move(d.getEpspdataReturnError() == null ? \"\" : d.getEpspdataReturnError(), Field.alphanumeric(s, base + 21, 80, false), CS);",
    "after": "Cobol.move(d.getEpspdataReturnError() != null ? \"\" : d.getEpspdataReturnError(), Field.alphanumeric(s, base + 21, 80, false), CS);",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record path, but none shows a change to the ReturnError mapping."
+   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the ReturnError mapping."
   },
   {
    "id": "5c07f68480",
@@ -249,7 +249,7 @@
    "before": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS));",
    "after": "/* d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS)); */",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the PrincipleData mapping."
+   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the PrincipleData mapping."
   },
   {
    "id": "cdf33d0702",
@@ -258,7 +258,7 @@
    "before": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS));",
    "after": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 12, 2, true, false), CS));",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the PrincipleData mapping."
+   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the PrincipleData mapping."
   },
   {
    "id": "ee526f4dae",
@@ -267,7 +267,7 @@
    "before": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS));",
    "after": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base - 0, 11, 2, true, false), CS));",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the PrincipleData mapping."
+   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the PrincipleData mapping."
   },
   {
    "id": "ea0bb32f2b",
@@ -276,7 +276,7 @@
    "before": "d.setEpspdataNumberOfYears(Cobol.num(Field.binary(s, base + 8, 4, 0, true, false), CS).intValue());",
    "after": "/* d.setEpspdataNumberOfYears(Cobol.num(Field.binary(s, base + 8, 4, 0, true, false), CS).intValue()); */",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the NumberOfYears mapping."
+   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the NumberOfYears mapping."
   },
   {
    "id": "24a36bf650",
@@ -285,7 +285,7 @@
    "before": "d.setEpspdataNumberOfMonths(Cobol.num(Field.binary(s, base + 10, 4, 0, true, false), CS).intValue());",
    "after": "/* d.setEpspdataNumberOfMonths(Cobol.num(Field.binary(s, base + 10, 4, 0, true, false), CS).intValue()); */",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the NumberOfMonths mapping."
+   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the NumberOfMonths mapping."
   },
   {
    "id": "019549efc9",
@@ -294,7 +294,7 @@
    "before": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 3, true, false), CS));",
    "after": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 6, 3, true, false), CS));",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the QuotedInterestRate mapping."
+   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the QuotedInterestRate mapping."
   },
   {
    "id": "a2dc22bf90",
@@ -303,7 +303,7 @@
    "before": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 3, true, false), CS));",
    "after": "/* d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 3, true, false), CS)); */",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the QuotedInterestRate mapping."
+   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the QuotedInterestRate mapping."
   },
   {
    "id": "138d2a6d30",
@@ -312,7 +312,7 @@
    "before": "d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 16, 1, false), CS));",
    "after": "/* d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 16, 1, false), CS)); */",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the YearMonthInd mapping."
+   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the YearMonthInd mapping."
   },
   {
    "id": "99dec520a9",
@@ -321,7 +321,7 @@
    "before": "d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 16, 1, false), CS));",
    "after": "d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 16, 2, false), CS));",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO path, but none shows a change to the YearMonthInd mapping."
+   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the YearMonthInd mapping."
   },
   {
    "id": "3f9555047e",

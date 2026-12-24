@@ -1050,6 +1050,24 @@ _MUTATIONS = [
         ),
         9,
     ),
+    # #11125: every write shape next to every declaration shape
+    (
+        "php",
+        (
+            "<?php function M($d = 1, ?string $e = null) { static $s = 0; global $g; $a = 1; $a += 1; $a ??= 2; "
+            "$r = &$a; $a++; --$a; $this->x = 1; self::$y = 1; $a[$b['k']] = 1; [$p, $q] = $a; list($p) = $a; "
+            "unset($a, $b); sort($a); \\array_push($a, 1); $this->sort($a); count($a); $a == $b; }"
+        ),
+        14,
+    ),
+    (
+        "ruby",
+        (
+            "def M(d = 1)\n  CONST_A = d\n  x = 1\n  x ||= 2\n  x += 1\n  @h[d] = 1\n  self[:k] ||= 1\n  A::B.c = 1\n"
+            "  a, b = d\n  a.push(1)\n  a << 1\n  a.map!(&:to_s)\n  a.map(&:to_s)\n  a.save!\n  x == 1\nend\n"
+        ),
+        10,
+    ),
 ]
 
 

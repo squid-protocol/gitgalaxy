@@ -253,17 +253,37 @@ DEFINITION: dict[str, Any] = {
             # operator set, a trailing-comma line (enum member / named argument) is not
             # a statement, and `++`/`--` must touch an operand (a run of dashes inside a
             # string literal is not an increment).
-            # PHP has no declaration syntax, so every assignment statement is a write
+            # PHP has no declaration syntax for locals, so every assignment statement is a write
             # (contract corollary 1's fallback). `global $x` is the `globals` rule's token
             # (corollary 4) and `&$x` a reference declaration -- neither writes. `==`,
             # `===` and `=>` are excluded.
-            r"\$[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*(?:\[[^\]\n]{0,80}\])*\s*(?:[-+*./%&|^]|\*\*|<<|>>|\?\?)?=(?![=>])"
+            # #11125: a parameter default and a property / `static` initializer ARE declarations: a
+            # `$x` straight after a type or modifier word is one (`?string $x = null`,
+            # `private $x = []`; `return $x = v` and friends are not), and so is a plain `=` to a
+            # constant-shaped value followed by `,` or `)` (`function f($a = 1, $b = [])`).
+            r"(?:(?<![A-Za-z0-9_][ \t])(?<![A-Za-z0-9_][ \t][ \t])(?<![A-Za-z0-9_][ \t][ \t][ \t])"
+            r"|(?<=\breturn )|(?<=\belse )|(?<=\becho )|(?<=\bprint )|(?<=\byield )|(?<=\bor )|(?<=\band )|(?<=<\?php ))"
+            r"\$[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*"
+            # an index may hold one more level of brackets (`$a[$b['k']] = v`)
+            r"(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,80}\])*\s*"
+            r"(?:(?:\*\*|<<|>>|\?\?|[-+*./%&|^])=(?![=>])"
+            r"|=(?![=>])(?!\s{0,40}(?:-?\d[\d_.]{0,40}|'(?:[^'\\\n]|\\.){0,200}'|\"(?:[^\"\\\n]|\\.){0,200}\"|\[[^\[\]\n]{0,200}\]"
+            r"|array\([^()\n]{0,200}\)|[\\A-Za-z_][\\\w]{0,200}(?:::\w{1,100})?)\s{0,40}[,)]))"
+            # a `for` initializer (`for ($i = 0, $n = count($a); ...`) is followed by `,` and still writes
+            r"|(?<![>:$\w])for[ \t]*\([ \t]*\$[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*[ \t]*=(?![=>])"
             r"|(?:["
             + ID_CONTINUE
-            + r"]{1,100})?(?:->|::)\$?[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*(?:\[[^\]\n]{0,80}\])*[ \t]*(?:[-+*./%&|^]|\?\?)?=(?![=>])"
-            r"|\barray_(?:push|pop|shift|unshift|splice)\b|["
-            + ID_CONTINUE
-            + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*\$"
+            + r"]{1,100})?(?:->|::)(?:\$?[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*|\{[^{}\n]{0,80}\})"
+            r"(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,80}\])*[ \t]*(?:[-+*./%&|^]|\?\?)?=(?![=>])"
+            # #11125: destructuring (`list($a, $b) = v`, `[$a, $b] = v`)
+            r"|(?<![>:$\w])list[ \t]*\([^()\n]{0,200}\)[ \t]*=(?![=>])"
+            r"|(?:^|[;{}])[ \t]*\[[ \t]*,?[ \t]*&?\$(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,200}\][ \t]*=(?![=>])"
+            # #11125: `unset` and every core function that changes an array in place; a method or a
+            # declaration of the same name (`->sort(`, `function unset(`) is not one.
+            r"|(?<![>:$\w])(?<!function )(?:unset|array_(?:push|pop|shift|unshift|splice|multisort)"
+            r"|(?:[ak]r?|r|u[ak]?)?sort|nat(?:case)?sort|shuffle)[ \t]*\("
+            r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*\$",
+            re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
         # BUG FIX: the `function|class|namespace|use|if|foreach`

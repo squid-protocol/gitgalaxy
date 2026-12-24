@@ -1206,52 +1206,52 @@
       "perl/spamassassin/SpamAssassin.pm": 424
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 189,
-      "php/guzzle/CurlFactory.php": 343,
-      "php/guzzle/CurlMultiHandler.php": 74,
-      "php/guzzle/Middleware.php": 33,
+      "php/guzzle/Client.php": 202,
+      "php/guzzle/CurlFactory.php": 359,
+      "php/guzzle/CurlMultiHandler.php": 82,
+      "php/guzzle/Middleware.php": 17,
       "php/guzzle/Pool.php": 35,
-      "php/guzzle/RequestException.php": 62,
+      "php/guzzle/RequestException.php": 41,
       "php/guzzle/StreamHandler.php": 220
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 174,
-      "php/laravel_core/BladeCompiler.php": 233,
-      "php/laravel_core/Collection.php": 538,
-      "php/laravel_core/Container.php": 395,
-      "php/laravel_core/Facade.php": 49,
-      "php/laravel_core/Model.php": 402,
-      "php/laravel_core/Router.php": 209
+      "php/laravel_core/Application.php": 122,
+      "php/laravel_core/BladeCompiler.php": 197,
+      "php/laravel_core/Collection.php": 398,
+      "php/laravel_core/Container.php": 323,
+      "php/laravel_core/Facade.php": 46,
+      "php/laravel_core/Model.php": 301,
+      "php/laravel_core/Router.php": 146
     },
     "php/laravel_validation_rules": {
-      "php/laravel_validation_rules/Can.php": 10
+      "php/laravel_validation_rules/Can.php": 9
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 310,
-      "php/magento2/AbstractModel.php": 181,
+      "php/magento2/AbstractBlock.php": 225,
+      "php/magento2/AbstractModel.php": 138,
       "php/magento2/Application.php": 13,
-      "php/magento2/Http.php": 34,
+      "php/magento2/Http.php": 31,
       "php/magento2/Interceptor.php": 57,
-      "php/magento2/Mysql.php": 1648,
-      "php/magento2/ObjectManager.php": 16
+      "php/magento2/Mysql.php": 1534,
+      "php/magento2/ObjectManager.php": 13
     },
     "php/symfony": {
-      "php/symfony/Application.php": 645,
-      "php/symfony/ContainerBuilder.php": 602,
-      "php/symfony/EventDispatcher.php": 89,
-      "php/symfony/HttpKernel.php": 111,
-      "php/symfony/Parser.php": 163,
-      "php/symfony/Request.php": 874,
-      "php/symfony/Router.php": 92
+      "php/symfony/Application.php": 591,
+      "php/symfony/ContainerBuilder.php": 535,
+      "php/symfony/EventDispatcher.php": 86,
+      "php/symfony/HttpKernel.php": 81,
+      "php/symfony/Parser.php": 156,
+      "php/symfony/Request.php": 751,
+      "php/symfony/Router.php": 73
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 9,
-      "php/wordpress/class-wp-query.php": 2500,
-      "php/wordpress/formatting.php": 2278,
-      "php/wordpress/functions.php": 2845,
-      "php/wordpress/plugin.php": 207,
-      "php/wordpress/wp-login.php": 447,
-      "php/wordpress/wp-settings.php": 55
+      "php/wordpress/class-wp-query.php": 2537,
+      "php/wordpress/formatting.php": 2173,
+      "php/wordpress/functions.php": 2568,
+      "php/wordpress/plugin.php": 173,
+      "php/wordpress/wp-login.php": 445,
+      "php/wordpress/wp-settings.php": 71
     },
     "pli/dsf_cics_admin": {
       "pli/dsf_cics_admin/R0010301.pli": 193,
@@ -1529,22 +1529,22 @@
     },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 10,
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 28,
-      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": 15
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 43,
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": 21
     },
     "ruby/rails": {
-      "ruby/rails/Rakefile": 77,
-      "ruby/rails/base.rb": 28,
-      "ruby/rails/blob.rb": 18,
-      "ruby/rails/generator.rb": 113,
+      "ruby/rails/Rakefile": 93,
+      "ruby/rails/base.rb": 34,
+      "ruby/rails/blob.rb": 25,
+      "ruby/rails/generator.rb": 116,
       "ruby/rails/inbound_emails_controller.rb": 4,
-      "ruby/rails/metal.rb": 70
+      "ruby/rails/metal.rb": 74
     },
     "ruby/rails_http_token_auth": {
-      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 42
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 51
     },
     "ruby/selenium_ruby": {
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 22,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 42,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": 6,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 10,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 43
@@ -1630,10 +1630,10 @@
     },
     "shell/brew": {
       "shell/brew/brew": 90,
-      "shell/brew/brew.rb": 219,
-      "shell/brew/cask.rb": 39,
-      "shell/brew/download_strategy.rb": 363,
-      "shell/brew/formula.rb": 29
+      "shell/brew/brew.rb": 282,
+      "shell/brew/cask.rb": 49,
+      "shell/brew/download_strategy.rb": 416,
+      "shell/brew/formula.rb": 39
     },
     "shell/curl": {
       "shell/curl/appveyor.sh": 34,
@@ -1808,7 +1808,7 @@
       "solidity/solady_utils/src_utils_clz_LibRLP.sol": 8
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 343
+      "sql/baseline/schema.php": 324
     },
     "sql/mediawiki_postgresql": {
       "sql/mediawiki_postgresql/tables.sql": 6

@@ -753,7 +753,7 @@ def lifted_text_widths(java: str) -> dict[str, int]:
 
 
 _CASE_CALLS = ("Funcs.upperCase(", "Funcs.lowerCase(")  # the argument's length (#11689)
-_TRIM_CALLS = ("Funcs.trim(", "Funcs.trimTrailing(")  # never ends in a space
+_TRIM_CALLS = ("Funcs.trim(",)  # never ends in a space
 
 
 def _whole_call(expr: str, calls: tuple[str, ...]) -> str | None:

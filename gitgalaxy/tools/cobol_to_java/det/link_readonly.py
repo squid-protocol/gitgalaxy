@@ -1,10 +1,20 @@
-"""#10822: whether a LINKed program only READS its COMMAREA, so the caller's typed items in it need no read-back.
+"""#10822: which bytes of its COMMAREA a LINKed program may write, so the caller's typed numbers outside them (all of
+them, when it only reads it) stay typed.
 
-`reads_commarea_only` is a proof that refuses whenever in doubt. The callee's source is found beside the caller, read
-by the translator's own parser, and every place its PROCEDURE DIVISION names DFHCOMMAREA (or an item, a condition-name
-or a REDEFINES view of it) must be a MOVE's sender, a DISPLAY operand or an IF / EVALUATE condition. Each mention is
-counted on the source text and on the parsed statements: a mention no allowed statement accounts for refuses. Any
-ADDRESS or ENTRY refuses too, for storage reached that way is written under another name."""
+`commarea_writes` is a proof that refuses whenever in doubt and over-states what is written. The callee's source is
+found beside the caller and read by the translator's own parser. Every place its PROCEDURE DIVISION names DFHCOMMAREA
+(or an item, a condition-name or a REDEFINES view of it) is either a read or a write of the item's bytes (all its
+occurrences under OCCURS):
+
+- reads: a MOVE's sender, a DISPLAY operand, an IF / EVALUATE / PERFORM UNTIL condition, a COMPUTE's operand right of
+  `=`, a qualifier after IN / OF, a host variable an SQL INSERT / UPDATE / DELETE / DECLARE takes, or a SELECT outside
+  its INTO list;
+- a LINK passing DFHCOMMAREA itself to a program whose name is certain writes what that program writes;
+- any other EXEC CICS mention writes from the item to the end of the area and past it (a LENGTH may overrun the item);
+- a CALL naming it refuses (a callee can overrun a BY REFERENCE argument); every other mention writes the item.
+
+Each mention is counted on the source text and on the parsed statements: a mention no statement accounts for refuses.
+Any ADDRESS or ENTRY refuses too, for storage reached that way is written under another name."""
 
 from __future__ import annotations
 
@@ -36,8 +46,13 @@ def _words(text: str) -> list[str]:
     return _WORD.findall(_LITERAL.sub(" '' ", text).upper())
 
 
-def _area_names(records: list) -> set[str] | None:
-    """Every name that reaches DFHCOMMAREA's bytes, or None where one is ambiguous or there is no such record."""
+END = 1 << 31  # past any COMMAREA: a write that may run beyond the item naming it
+Ranges = list[tuple[int, int]]
+
+
+def _area_names(records: list) -> dict[str, list[Any]] | None:
+    """Every name that reaches DFHCOMMAREA's bytes and the items it may mean (a condition-name: its item), or None
+    where one is also a name outside the area or there is no such record."""
     areas = [r for r in records if r.section == "LINKAGE" and r.level == 1 and r.name.upper() == AREA]
     if len(areas) != 1:
         return None
@@ -48,72 +63,185 @@ def _area_names(records: list) -> set[str] | None:
             views.add(r.name.upper())
             mine.append(r)
     inside = {id(it) for r in mine for it in r.walk()}
-    names: set[str] = set()
+    names: dict[str, list[Any]] = {}
     outside: set[str] = set()
     for r in records:
         for it in r.walk():
             if it.level == 66:  # RENAMES: another name for the same bytes, not followed
                 return None
             found = {it.name.upper(), *(c.name.upper() for c in it.conditions)} - {"FILLER"}
-            (names if id(it) in inside else outside).update(found)
-    return None if names & outside else names
-
-
-def _only_reads(proc: Any, body: str, names: set[str]) -> bool:
-    total = sum(w in names for w in _words(body))
-    seen = 0
-    for p in proc.paragraphs:
-        for s in S.walk(p.body):
-            if s.kind == "HOLE":
-                return False
-            words = _words(s.text)
-            count = sum(w in names for w in words)
-            if not count:
+            if id(it) not in inside:
+                outside.update(found)
                 continue
-            if s.kind == "MOVE":  # the sender alone: `MOVE name ... TO`, never a receiver
-                if count != 1 or words[0] != "MOVE" or words[1] not in names:
-                    return False
-            elif s.kind == "DISPLAY":
-                if "EXCEPTION" in words or _VERBS & set(words):
-                    return False
-            elif s.kind not in ("IF", "EVALUATE") or _VERBS & set(words):
-                return False
-            seen += count
-    return seen == total
+            for name in found:
+                names.setdefault(name, []).append(it)
+    return None if names.keys() & outside else names
+
+
+def _extent(item: Any) -> tuple[int, int]:
+    """The bytes a write of `item` may change: under OCCURS, every occurrence of the outermost table."""
+    top, a = item, item
+    while a is not None:
+        if a.occurs > 1:
+            top = a
+        a = a.parent
+    return top.offset, top.offset + top.size * top.occurs
+
+
+def _written_positions(kind: str, words: list[str], text: str) -> set[int] | None:
+    """The positions in `words` a statement may write through, or None for one that cannot be judged."""
+    every = {i for i in range(len(words)) if i == 0 or words[i - 1] not in ("IN", "OF")}  # a qualifier names no target
+    if kind in ("IF", "EVALUATE", "DISPLAY") or (kind == "PERFORM" and "VARYING" not in words):
+        return None if _VERBS - {"PERFORM"} & set(words) or "EXCEPTION" in words else set()
+    if kind == "MOVE":
+        return {i for i in every if i > words.index("TO")} if "TO" in words else None
+    if kind == "COMPUTE":
+        left = _LITERAL.sub(" '' ", text).split("=", 1)
+        return {i for i in every if i < len(_words(left[0]))} if len(left) == 2 else None
+    if kind == "CALL":
+        return None
+    return every
+
+
+def _sql_written(words: list[str]) -> set[int]:
+    """The host variables an SQL statement may set: a SELECT's or FETCH's INTO list; none for a statement that only
+    sends them; every one for a statement not known."""
+    verb = words[2] if len(words) > 2 else ""
+    if verb in ("INSERT", "UPDATE", "DELETE", "DECLARE"):
+        return set()
+    if verb not in ("SELECT", "FETCH") or "INTO" not in words:
+        return set(range(len(words)))
+    start = words.index("INTO")
+    stop = words.index("FROM", start) if verb == "SELECT" and "FROM" in words[start:] else len(words)
+    return set(range(start + 1, stop))
+
+
+class _Callee:
+    """One program's writes to its DFHCOMMAREA; `path` holds the programs whose LINKs led here."""
+
+    def __init__(self, program: Path, copy_dirs: list[Path], path: frozenset[str]) -> None:
+        self.program, self.copy_dirs, self.path = program, copy_dirs, path
+
+    def writes(self, name: str) -> Ranges | None:
+        from gitgalaxy.tools.cobol_to_java.det.cics import COPY
+
+        name = name.strip().upper()
+        if not _PROGRAM_NAME.fullmatch(name):
+            return None
+        if name in self.path:  # a LINK cycle: that program's writes are already being collected
+            return []
+        beside = self.program.parent.iterdir()
+        found = [p for p in beside if p.stem.upper() == name and p.suffix.lower() in (".cbl", ".cob")]
+        if len(found) != 1:
+            return None
+        try:
+            source = program_lines(found[0], [*self.copy_dirs, COPY])
+            units = program_units(source)
+            if len(units) != 1 or units[0].name.upper() != name:
+                return None
+            lines = B.lower(program_unit(source, None), str(found[0]))
+            records = L.parse(lines)
+            proc = S.parse(lines)
+        except Exception:  # anything the translator cannot read is not proven
+            return None
+        text = " ".join(ln.text for ln in lines)
+        header = re.search(r"\bPROCEDURE\s{1,80}DIVISION\b([^.]{0,2000})\.", text, re.I)
+        names = _area_names(records)
+        if header is None or names is None or not {u.upper() for u in proc.using} <= {"DFHEIBLK", AREA, "BY"}:
+            return None
+        body = text[header.end() :]
+        if {"ADDRESS", "ENTRY"} & set(_words(body)):
+            return None
+        inner = _Callee(self.program, self.copy_dirs, self.path | {name})
+        ranges = inner.statements(proc, body, records, names)
+        if ranges and any(it.depending for items in names.values() for it in items):
+            return None  # (offsets past a variable table move)
+        return ranges
+
+    def statements(self, proc: Any, body: str, records: list, names: dict[str, list[Any]]) -> Ranges | None:
+        total = sum(w in names for w in _words(body))
+        seen = 0
+        out: set[tuple[int, int]] = set()
+        for p in proc.paragraphs:
+            for s in S.walk(p.body):
+                if s.kind == "HOLE":
+                    return None
+                words = _words(s.text)
+                at = [i for i, w in enumerate(words) if w in names]
+                if not at:
+                    continue
+                seen += len(at)
+                cics = words[:2] == ["EXEC", "CICS"]
+                if cics:
+                    linked = self.linked(s.text, body, records, names)
+                    if linked is not None:
+                        out.update(linked)
+                        continue
+                    written: set[int] | None = set(at)
+                elif words[:2] == ["EXEC", "SQL"]:
+                    written = _sql_written(words)
+                else:
+                    written = _written_positions(s.kind, words, s.text)
+                if written is None:
+                    return None
+                for i in at:
+                    if i in written:
+                        for item in names[words[i]]:
+                            start, end = _extent(item)
+                            out.add((start, END if cics else end))
+        return sorted(out) if seen == total else None
+
+    def linked(self, text: str, body: str, records: list, names: dict[str, list[Any]]) -> Ranges | None:
+        """The writes of the program an `EXEC CICS LINK ... COMMAREA(DFHCOMMAREA)` calls, or None where this is no
+        such LINK, the program is not certain or its own writes are not proven."""
+        from gitgalaxy.tools.cobol_to_java.det.cics import CicsError, parse_exec
+
+        try:
+            verb, opts = parse_exec(text)
+        except CicsError:
+            return None
+        area = (opts.get("COMMAREA") or "").upper()
+        if verb != ["LINK"] or area != AREA or opts.keys() - {"PROGRAM", "COMMAREA", "LENGTH", "RESP", "RESP2"}:
+            return None
+        if any(w in names for k, v in opts.items() if k in ("PROGRAM", "RESP", "RESP2") for w in _words(v or "")):
+            return None
+        program = (opts.get("PROGRAM") or "").strip()
+        if program[:1] in ("'", '"'):
+            return self.writes(program[1:-1])
+        items = [it for r in records for it in r.walk() if it.name.upper() == program.upper()]
+        if len(items) != 1:
+            return None
+        item = items[0]
+        value = item.values[0] if len(item.values) == 1 else None
+        if item.section != "WORKING-STORAGE" or item.children or value is None or value[0] != "lit":
+            return None
+        held: set[str] = set()
+        a = item
+        while a is not None:
+            if a.redefines:
+                return None
+            held.add(a.name.upper())
+            a = a.parent
+        if any(r.redefines and r.redefines.upper() in held for root in records for r in root.walk()):
+            return None
+        # certain: the body names the item (and no group over it) only as a LINK's or XCTL's program
+        used = len(re.findall(rf"(?i)\bPROGRAM\s{{0,9}}\(\s{{0,9}}{re.escape(program)}\s{{0,9}}\)", body))
+        if sum(w in held for w in _words(body)) != used:
+            return None
+        return self.writes(value[1])
+
+
+def commarea_writes(name: str, program: Path, copy_dirs: list[Path]) -> Ranges | None:
+    """The (start, end) byte ranges of its COMMAREA that program `name`, LINKed to by `program`, may write; [] when
+    it provably leaves every byte as it was; None when nothing is proven."""
+    return _Callee(program, copy_dirs, frozenset()).writes(name)
 
 
 def reads_commarea_only(name: str, program: Path, copy_dirs: list[Path]) -> bool:
     """Whether program `name`, LINKed to by `program`, provably leaves every byte of its COMMAREA as it was."""
-    from gitgalaxy.tools.cobol_to_java.det.cics import COPY
-
-    name = name.strip().upper()
-    if not _PROGRAM_NAME.fullmatch(name):
-        return False
-    found = [p for p in program.parent.iterdir() if p.stem.upper() == name and p.suffix.lower() in (".cbl", ".cob")]
-    if len(found) != 1:
-        return False
-    try:
-        source = program_lines(found[0], [*copy_dirs, COPY])
-        units = program_units(source)
-        if len(units) != 1 or units[0].name.upper() != name:
-            return False
-        lines = B.lower(program_unit(source, None), str(found[0]))
-        records = L.parse(lines)
-        proc = S.parse(lines)
-    except Exception:  # anything the translator cannot read is not proven
-        return False
-    header = re.search(
-        r"\bPROCEDURE\s{1,80}DIVISION\b([^.]{0,2000})\.", text := " ".join(ln.text for ln in lines), re.I
-    )
-    names = _area_names(records)
-    if header is None or names is None or not {u.upper() for u in proc.using} <= {"DFHEIBLK", AREA, "BY"}:
-        return False
-    body = text[header.end() :]
-    if {"ADDRESS", "ENTRY"} & set(_words(body)):
-        return False
-    return _only_reads(proc, body, names)
+    return commarea_writes(name, program, copy_dirs) == []
 
 
-def reader(program: Path, copy_dirs: list[Path]) -> Callable[[str], bool]:
-    """`reads_commarea_only` for the programs `program` LINKs to, each callee read once."""
-    return functools.cache(lambda name: reads_commarea_only(name, program, copy_dirs))
+def reader(program: Path, copy_dirs: list[Path]) -> Callable[[str], Ranges | None]:
+    """`commarea_writes` for the programs `program` LINKs to, each callee read once."""
+    return functools.cache(lambda name: commarea_writes(name, program, copy_dirs))

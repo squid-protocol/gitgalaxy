@@ -273,5 +273,5 @@ Measured on language-crucible v1.9.0 (`family_oracle_sweep.py`, `state_flux` aga
 | Python, first bindings not counted | 0.992 | 0.997 | 1,299 hits |
 | Go | 1.000 | 0.982 | writes through a cast or a call result counted, receives not (#11125). Left: for-header `x = v` (#2765), members of a grouped `var (` / `const (` block read as writes |
 | Rust | 1.000 | 0.989 | tuple fields, match arms, call-result targets and turbofish mutators counted (#11125). Left: multi-line attribute arguments read as writes |
-| PHP | 0.999 | 1.000 | 0.984 / 0.875 before: parameter defaults no longer count; `unset`, in-place array functions and destructuring do (#11125) |
+| PHP | 0.999 | 1.000 | 0.984 / 0.875 before: parameter defaults no longer count; in-place array functions and destructuring do; `unset` stays `cleanup`'s, corollary 4 (#11125) |
 | Ruby | 1.000 | 1.000 | 0.935 / 1.000 before: `@h[k] =`, compound, multiple and in-condition assignments counted (#11125) |

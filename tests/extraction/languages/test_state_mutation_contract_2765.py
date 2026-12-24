@@ -301,7 +301,6 @@ CASES = {
             "$n++;",
             "array_push($a, 1);",
             # #11125: in-place functions, destructuring, nested and dynamic targets
-            "unset($a['b']);",
             "sort($a);",
             "\\ksort($a);",
             "list($a, $b) = $p;",
@@ -331,7 +330,8 @@ CASES = {
             "$this->sort($a);",
             "Arr::sort($a);",
             "function sort($a) {",
-            "function unset($k)",
+            "unset($a['b']);",  # `cleanup`'s token (contract corollary 4)
+            "function sort($k)",
         ],
     ),
     "ruby": (

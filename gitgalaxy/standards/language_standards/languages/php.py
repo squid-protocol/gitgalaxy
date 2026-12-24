@@ -280,9 +280,9 @@ DEFINITION: dict[str, Any] = {
             # #11125: destructuring (`list($a, $b) = v`, `[$a, $b] = v`)
             r"|(?<![>:$\w])list[ \t]*\([^()\n]{0,200}\)[ \t]*=(?![=>])"
             r"|(?:^|[;{}])[ \t]*\[[ \t]*,?[ \t]*&?\$(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,200}\][ \t]*=(?![=>])"
-            # #11125: `unset` and every core function that changes an array in place; a method or a
-            # declaration of the same name (`->sort(`, `function unset(`) is not one.
-            r"|(?<![>:$\w])(?<!function )(?:unset|array_(?:push|pop|shift|unshift|splice|multisort)"
+            # #11125: every core function that changes an array in place; a method or a declaration of
+            # the same name (`->sort(`, `function sort(`) is not one. `unset` is `cleanup`'s (corollary 4).
+            r"|(?<![>:$\w])(?<!function )(?:array_(?:push|pop|shift|unshift|splice|multisort)"
             r"|(?:[ak]r?|r|u[ak]?)?sort|nat(?:case)?sort|shuffle)[ \t]*\("
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*\$",
             re.M,

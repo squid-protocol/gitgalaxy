@@ -1058,7 +1058,7 @@ _MUTATIONS = [
             "$r = &$a; $a++; --$a; $this->x = 1; self::$y = 1; $a[$b['k']] = 1; [$p, $q] = $a; list($p) = $a; "
             "unset($a, $b); sort($a); \\array_push($a, 1); $this->sort($a); count($a); $a == $b; }"
         ),
-        14,
+        13,
     ),
     (
         "ruby",

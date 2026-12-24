@@ -955,7 +955,6 @@ _PHP_WRITES = _fs(
     "augmented_assignment_expression",
     "reference_assignment_expression",
     "update_expression",
-    "unset_statement",
 )
 _RUBY_MUTATORS = frozenset(
     [

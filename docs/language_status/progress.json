@@ -1,5 +1,5 @@
 {
- "commit": "dd590987e",
+ "commit": "91be07ed1",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 176,
+    "entries": 177,
     "refused": 75
    },
    "rows": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "46 multi-step job cases (6 forged from JCL)",
+     "have": "47 multi-step job cases (6 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -392,7 +392,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 229
+    "of": 231
    }
   },
   "cics": {
@@ -484,6 +484,9 @@
      "MATCHED": 4,
      "REFUSED": 4
     },
+    "PDF": {
+     "ASSUMED": 2
+    },
     "SORT": {
      "MATCHED": 5,
      "REFUSED": 2
@@ -497,9 +500,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 229,
+   "rules": 231,
    "status": {
-    "ASSUMED": 80,
+    "ASSUMED": 82,
     "DIFFERS": 29,
     "MATCHED": 106,
     "REFUSED": 14
@@ -1286,7 +1289,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-23T23:30:05Z",
+  "as_of": "2026-12-24T00:00:09Z",
   "core": {
    "closed": 302,
    "open": 15,
@@ -1755,6 +1758,13 @@
        ],
        "issue": "#10496",
        "register": "F4"
+      },
+      "TXT2PDF1": {
+       "cases": [
+        "carddemo-job-txt2pdf1"
+       ],
+       "issue": "#11320",
+       "register": "X88"
       }
      },
      "chain_proven": [
@@ -1831,6 +1841,7 @@
       "TRANFILE",
       "TRANREPT",
       "TRANTYPE",
+      "TXT2PDF1",
       "UNLDGSAM",
       "UNLDPADB",
       "XREFFILE"
@@ -1868,7 +1879,7 @@
       "tested": 55,
       "wired_both": 46
      },
-     "s2_assumed": 2,
+     "s2_assumed": 3,
      "s2_without_s1": [],
      "unprovable": {
       "CBEXPORT": {
@@ -1890,11 +1901,6 @@
        "issue": "#10493",
        "kind": "no_oracle",
        "program": "FTP"
-      },
-      "TXT2PDF1": {
-       "issue": "#11320",
-       "kind": "no_oracle",
-       "program": "TXT2PDF"
       }
      },
      "wired_jobs": [

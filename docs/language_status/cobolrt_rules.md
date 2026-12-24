@@ -25,8 +25,9 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | MVS: z/OS control blocks a batch program reads | `DetMvs.java` | 2 | yes |
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
 | DSNT: DSNTIAUL unload and DSNTEP2 SQL steps (job harness) | `job/Dsntiaul.java`, `job/Dsntep2.java` | 4 | yes |
+| PDF: TXT2PDF step (job harness) | `job/Txt2pdf.java` | 2 | yes |
 
-229 rules: 106 MATCHED, 29 DIFFERS, 14 REFUSED, 80 ASSUMED; 0 measured on z/OS (#4702).
+231 rules: 106 MATCHED, 29 DIFFERS, 14 REFUSED, 82 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -410,3 +411,12 @@ IBM's DSNTIAUL with PARMS('SQL') (each SELECT of SYSIN unloaded to SYSREC00, SYS
 | RT-DSNT-RECORD | Each SELECT unloaded to its SYSRECnn: fixed CHAR(n) NOT NULL columns as their cp037 bytes back to back (the record bytes are assumed) | `db2-app` DSNTIAUL sample program | - | F7 (ASSUMED) | ASSUMED | uncalibrated |
 | RT-DSNT-TEP2-SYSIN | DSNTEP2 SYSIN read as SELECT and SET CURRENT SQLID statements ending in a semicolon, columns 1-72; any other statement, a comment or a * record is refused by name | `db2-app` DSNTEP2 and DSNTEP4 sample programs | - | Q11 (ASSUMED) | MATCHED | uncalibrated |
 | RT-DSNT-TEP2-RUN | DSNTEP2 step: PARMS none or ALIGN, SYSPRINT SYSOUT or DUMMY; SET CURRENT SQLID sets the schema for the run, each SELECT run and its rows printed, RC 0 or 8, stop after MAXERRORS 10 (the report and the RC after a failed statement are assumed) | `db2-app` DSNTEP2 and DSNTEP4 sample programs | - | Q11 (ASSUMED) | ASSUMED | uncalibrated |
+
+## PDF: TXT2PDF step (job harness)
+
+The TXT2PDF exec's IN / OUT / BROWSE command as our own PDF writer, from the exec's user manual and ISO 32000-1 only (its source was not read), checked by tests/cobol_mainframe/test_txt2pdf_java.py. The batch forge runs it (JclSteps.txt2pdf, register X88); the job case is carddemo-job-txt2pdf1.
+
+| id | rule | IBM | options | register (its status) | status | calibration |
+|---|---|---|---|---|---|---|
+| RT-PDF-COMMAND | The TXT2PDF command read as keyword and argument pairs: IN and OUT required, BROWSE checked and without effect in a batch job; every other keyword is refused by name | none: TXT2PDF is not an IBM program, so no IBM manual applies. The reference is its own user manual (USAGE), which also gives the defaults; the program was not run for comparison. | - | X88 (ASSUMED) | ASSUMED | uncalibrated |
+| RT-PDF-WRITE | One line of Courier 9 per text record, 80 lines to a letter page, as an uncompressed PDF 1.4 file; an empty input, text past column 100 and a character outside WinAnsiEncoding are refused by name | none: TXT2PDF is not an IBM program, so no IBM manual applies. The reference is its own user manual (USAGE), which also gives the defaults; the file format is ISO 32000-1. ASSUMED, the manual being silent: the refusal of long lines and of control characters, the font encoding, the first baseline and the undrawn trailing blanks. The bytes are not the program's own. | - | X88 (ASSUMED) | ASSUMED | uncalibrated |

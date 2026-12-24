@@ -468,3 +468,140 @@ status = "supported"
 expect = ["src/main.zig:go -> src/main.zig:helper"]
 [case.files]
 "src/main.zig" = "fn call() i32 {\n    return 2;\n}\n\nfn helper() i32 {\n    return 1;\n}\n\npub fn go() i32 {\n    return @call(.auto, helper, .{});\n}\n"
+
+[[case]]
+id = "CALL-ZIG-029"
+kind = "call"
+title = "multiline call through an imported file's const"
+shape = "call:selector+in-function+multiline"
+status = "supported"
+expect = ["src/main.zig:go -> src/helper.zig:run"]
+[case.files]
+"src/main.zig" = "const helper = @import(\"helper.zig\");\n\npub fn go() i32 {\n    return helper.run(\n        1,\n        2,\n    );\n}\n"
+"src/helper.zig" = "pub fn run(a: i32, b: i32) i32 {\n    return a + b;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-030"
+kind = "call"
+title = "multiline method call on a parameter of a local struct, after try"
+shape = "call:selector+in-function+multiline"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:emit"]
+[case.files]
+"src/main.zig" = "const P = struct {\n    fn emit(self: *P, a: i32) !void {\n        _ = self;\n        _ = a;\n    }\n};\n\npub fn go(p: *P) !void {\n    try p.emit(\n        1,\n    );\n}\n"
+
+[[case]]
+id = "CALL-ZIG-031"
+kind = "call"
+title = "multiline method call on a parameter typed as an imported file-struct"
+shape = "call:selector+in-function+multiline"
+status = "gap"
+issue = 10711
+expect = ["src/main.zig:go -> src/Parser.zig:emit"]
+observed = []
+[case.files]
+"src/main.zig" = "const Parser = @import(\"Parser.zig\");\n\npub fn go(p: *Parser) void {\n    p.emit(\n        1,\n    );\n}\n"
+"src/Parser.zig" = "const Parser = @This();\n\npub fn emit(self: *Parser, a: i32) void {\n    _ = self;\n    _ = a;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-032"
+kind = "call"
+title = "a top-level builtin is not the function of the same name"
+shape = "call:builtin"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "fn This() u32 {\n    return 1;\n}\n\nconst Self = @This();\n"
+
+[[case]]
+id = "CALL-ZIG-033"
+kind = "call"
+title = "a call inside a top-level builtin's arguments"
+shape = "call:builtin"
+status = "supported"
+expect = ["src/main.zig:<module> -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "fn helper() u32 {\n    return 1;\n}\n\nconst count = @as(u64, helper());\n"
+
+[[case]]
+id = "CALL-ZIG-034"
+kind = "call"
+title = "top-level const initialised through an imported file's const"
+shape = "call:selector"
+status = "supported"
+expect = ["src/main.zig:<module> -> src/helper.zig:run"]
+[case.files]
+"src/main.zig" = "const helper = @import(\"helper.zig\");\n\nconst value = helper.run();\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-035"
+kind = "call"
+title = "a field default calls an imported function"
+shape = "call:selector"
+status = "supported"
+expect = ["src/main.zig:<module> -> src/helper.zig:run"]
+[case.files]
+"src/main.zig" = "const helper = @import(\"helper.zig\");\n\nconst S = struct {\n    count: i32 = helper.run(),\n};\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-036"
+kind = "call"
+title = "a top-level std call is not the repository function of the same name"
+shape = "call:selector"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "const std = @import(\"std\");\n\nfn maxInt(comptime T: type) T {\n    return 1;\n}\n\nconst limit = std.math.maxInt(usize);\n"
+
+[[case]]
+id = "CALL-ZIG-037"
+kind = "call"
+title = "call of a file function in a test block, after try"
+shape = "call:name+in-test"
+status = "supported"
+expect = ["src/main.zig:<module> -> src/main.zig:check"]
+[case.files]
+"src/main.zig" = "fn check(a: i32) !void {\n    _ = a;\n}\n\ntest \"check\" {\n    try check(1);\n}\n"
+
+[[case]]
+id = "CALL-ZIG-038"
+kind = "call"
+title = "call of a generic type function in a test block"
+shape = "call:name+in-test"
+status = "supported"
+expect = ["src/main.zig:<module> -> src/main.zig:Box"]
+[case.files]
+"src/main.zig" = "fn Box(comptime T: type) type {\n    return struct { value: T };\n}\n\ntest \"box\" {\n    const b = Box(i32){ .value = 1 };\n    _ = b;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-039"
+kind = "call"
+title = "call of a member bound to a const, in a decltest"
+shape = "call:name+in-test"
+status = "supported"
+expect = ["src/main.zig:<module> -> src/helper.zig:run"]
+[case.files]
+"src/main.zig" = "const run = @import(\"helper.zig\").run;\n\nfn go() void {}\n\ntest go {\n    _ = run();\n}\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-040"
+kind = "call"
+title = "a call inside a multiline builtin's arguments"
+shape = "call:builtin+in-function+multiline"
+status = "supported"
+expect = ["src/main.zig:go -> src/main.zig:helper"]
+[case.files]
+"src/main.zig" = "fn helper() u32 {\n    return 1;\n}\n\npub fn go() u64 {\n    return @as(\n        u64,\n        helper(),\n    );\n}\n"
+
+[[case]]
+id = "CALL-ZIG-041"
+kind = "call"
+title = "a multiline @Type is not the function of the same name"
+shape = "call:builtin+in-function+multiline"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "fn Type(a: u8) u8 {\n    return a;\n}\n\npub fn go() type {\n    return @Type(.{\n        .int = .{ .signedness = .unsigned, .bits = 8 },\n    });\n}\n"

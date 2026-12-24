@@ -4790,7 +4790,7 @@
       "tcl/sqlite/README.md": 0,
       "tcl/sqlite/malloc_common.tcl": 1,
       "tcl/sqlite/speedtest.tcl": 0,
-      "tcl/sqlite/tester.tcl": 8,
+      "tcl/sqlite/tester.tcl": 9,
       "tcl/sqlite/testrunner.tcl": 0
     },
     "tcl/sqlite_core_dml": {

@@ -1,7 +1,7 @@
-"""The code a Go or Rust file runs outside every function (#10708).
+"""The code a Go, Rust or Zig file runs outside every function (#10708).
 
-Both languages allow only declarations outside a function, and only one part of a declaration runs: the initialiser.
-So `module_text` keeps those expressions and blanks everything else (a whitelist: an interface method, a `#[derive(..)]`
+All three allow only declarations outside a function (plus zig's blocks), and only one part of a declaration runs: the
+initialiser. So `module_text` keeps those expressions and blanks everything else (a whitelist: an interface method, a `#[derive(..)]`
 attribute, a tuple struct or a `macro_rules!` pattern all look like calls and are none). C8: a call dropped is better
 than one given a wrong caller.
 
@@ -10,18 +10,23 @@ than one given a wrong caller.
   `impl` or `trait`). Not read: a `macro_rules!` or `quote!` body (a template, not code), a `fn` body (that function
   already owns its calls), a block initialiser that declares items (`const _: () = { fn f() {} };`), and a const
   generic's default (`<const N: usize = 4>`), which is not an item.
+* Zig: the body of a `test` or `comptime` block, the right side of a `const` / `var` at any depth, and a container
+  field's default (`n: u8 = size(),`). A container initialiser (`= struct { .. }`) is not kept whole: its own
+  declarations and defaults are found inside it. A `fn` no slicer took (one written mid-line) is skipped, body and all.
 
 A call inside a type (`[u8; size()]`) is not read. `safe` is the literal-shielded copy of `text`, index for index;
-newlines are kept. Each file is walked once per declaration, and every pattern is a bounded class run.
+newlines are kept. Tcl and Scheme are read by
+`command_module_text.py`. Each file is walked once per declaration, and every pattern is a bounded class run.
 """
 
 from __future__ import annotations
 
 import re
 
+from gitgalaxy.core import command_module_text
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
-DECL_MODULE_LANGS = ("go", "rust")
+DECL_MODULE_LANGS = ("go", "rust", "zig", *command_module_text.COMMAND_MODULE_LANGS)
 
 _NON_NEWLINE = re.compile(r"[^\n]")
 _OPENERS = "([{"
@@ -200,9 +205,121 @@ def _rust_spans(safe: str) -> list[tuple[int, int]]:
     return spans
 
 
+# `comptime {`, and `test "name" {` but not a `test` used as a name or a field
+_ZIG_COMPTIME = r"comptime[ \t\r\n]{0,16}"
+_ZIG_TEST = r"test\b(?![ \t]{0,8}[:=(,.])[^{};=():,]{0,200}"
+_ZIG_BLOCK = re.compile(r"(?<![.@\w])(?:" + _ZIG_COMPTIME + "|" + _ZIG_TEST + r")\{")
+_ZIG_DECL = re.compile(r"(?<![.@\w])(?:const|var)[ \t\r\n]{1,16}(?=[@A-Za-z_])")
+_ZIG_FIELD = re.compile(
+    r"(?:^|[{,;])[ \t]{0,64}[A-Za-z_]\w{0,127}[ \t]{0,16}:(?![:\w]{0,64}[ \t]{0,16}\{)", re.MULTILINE
+)
+_ZIG_FN = re.compile(r"(?<![.@\w])fn[ \t\r\n]{1,16}(?=[@A-Za-z_])")
+_ZIG_SPACE = re.compile(r"[ \t\r\n]*")
+_ZIG_CONTAINER = re.compile(
+    r"(?:(?:packed|extern)[ \t\r\n]{1,16})?(?:struct|union|enum|opaque|error)\b[ \t\r\n]{0,16}[({]"
+)
+_ZIG_TYPE_KEYWORD = re.compile(
+    r"(?:struct|union|enum|opaque|error)[ \t\r\n]{0,16}(?:\([^()]{0,200}\))?[ \t\r\n]{0,16}$"
+)
+
+
+def _zig_fn_end(safe: str, start: int) -> int | None:
+    """Index after the body of the `fn` whose name is at `start`, or None for a bodiless prototype."""
+    paren = safe.find("(", start, start + 200)
+    if paren < 0:
+        return None
+    i = _group_end(safe, paren)
+    while i < len(safe):
+        ch = safe[i]
+        if ch == "{":
+            end = _group_end(safe, i)
+            if not _ZIG_TYPE_KEYWORD.search(safe, max(0, i - 240), i):
+                return end
+            i = end  # `error{..}!void`: a type in the result, not the body
+        elif ch in "([":
+            i = _group_end(safe, i)
+        elif ch in ";,)]}=":
+            return None
+        else:
+            i += 1
+    return None
+
+
+def _zig_value(safe: str, start: int, enders: str) -> tuple[int, int] | None:
+    """The span after the first depth-0 `=` from `start` up to a depth-0 ender or closer, or None."""
+    depth = 0
+    value: int | None = None
+    end = len(safe)
+    for i in range(start, len(safe)):
+        ch = safe[i]
+        if ch in _OPENERS:
+            depth += 1
+        elif ch in _CLOSERS:
+            if depth == 0:
+                end = i
+                break
+            depth -= 1
+        elif depth:
+            continue
+        elif ch in enders:
+            end = i
+            break
+        elif ch == "=" and value is None:
+            value = i + 1
+    return None if value is None else (value, end)
+
+
+def _zig_spans(safe: str) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
+    """(the spans that run, the unsliced `fn`s inside them to blank again)."""
+    skipped: list[tuple[int, int]] = []
+    for m in _ZIG_FN.finditer(safe):
+        if skipped and m.start() < skipped[-1][1]:
+            continue
+        end = _zig_fn_end(safe, m.end())
+        if end is not None:
+            skipped.append((m.start(), end))
+    spans = [(m.end(), _group_end(safe, m.end() - 1) - 1) for m in _ZIG_BLOCK.finditer(safe)]
+    for pattern, enders in ((_ZIG_DECL, ";"), (_ZIG_FIELD, ",;")):
+        reach = 0
+        for m in pattern.finditer(safe):
+            if m.start() < reach:
+                continue
+            span = _zig_value(safe, m.end(), enders)
+            if span is None:
+                continue
+            space = _ZIG_SPACE.match(safe, span[0])
+            if _ZIG_CONTAINER.match(safe, space.end() if space else span[0]):
+                continue
+            reach = span[1]
+            spans.append(span)
+    merged: list[tuple[int, int]] = []
+    for a, b in sorted(spans):
+        if merged and a <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(b, merged[-1][1]))
+        else:
+            merged.append((a, b))
+    # a span that starts inside an unsliced `fn` is that fn's own code
+    index = 0
+    kept: list[tuple[int, int]] = []
+    for a, b in merged:
+        while index < len(skipped) and skipped[index][1] <= a:
+            index += 1
+        if index == len(skipped) or a < skipped[index][0]:
+            kept.append((a, b))
+    return kept, skipped
+
+
 def module_text(text: str, safe: str, lang_id: str) -> str:
-    """`text` with everything but its declarations' initialisers blanked (newlines kept)."""
-    spans = _go_spans(safe, text) if lang_id == "go" else _rust_spans(safe)
+    """`text` with everything but the code it runs outside a function blanked (newlines kept)."""
+    if lang_id in command_module_text.COMMAND_MODULE_LANGS:
+        return command_module_text.module_text(text, lang_id)
+    skipped: list[tuple[int, int]] = []
+    if lang_id == "zig":
+        spans, skipped = _zig_spans(safe)
+    else:
+        spans = _go_spans(safe, text) if lang_id == "go" else _rust_spans(safe)
+    for a, b in skipped:
+        text = text[:a] + _NON_NEWLINE.sub(" ", text[a:b]) + text[b:]
     parts: list[str] = []
     prev = 0
     for a, b in spans:

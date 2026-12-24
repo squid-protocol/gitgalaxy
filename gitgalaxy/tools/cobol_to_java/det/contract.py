@@ -9,7 +9,8 @@ module derives the part of that contract the translator and the COBOL source alr
   included), each with its line and, from a member, the member's file: EXEC CICS commands with their options, EXEC SQL
   statements with their host variables, EXEC DLI commands, CALL statements (literal or identifier target, each USING
   argument with its BY mode, RETURNING, the condition phrases; a data-name target also lists the names its VALUE and
-  MOVE literals give it, which is never claimed complete), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the item
+  MOVE literals give it, which is never claimed complete; where the translator can tell every name the item holds
+  when the CALL runs, ``targets`` lists them instead, ``det.dyncall``, schema 17), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the item
   and its FROM source: SYSIN, the date, day or time, ...), CANCEL (one per program named) and each FUNCTION CURRENT-DATE
   (without FUNCTION where the REPOSITORY declares it intrinsic; a read of the run's clock); the file verbs (OPEN and CLOSE one per file, READ, WRITE, REWRITE, DELETE, START),
   SORT / MERGE and their RELEASE / RETURN (an in-memory table SORT is no effect), how the program ends (STOP RUN,
@@ -56,7 +57,7 @@ from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
 from gitgalaxy.tools.cobol_to_java.det.hlasm import _continues
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
-SCHEMA_VERSION = 16
+SCHEMA_VERSION = 17
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -1371,6 +1372,19 @@ def screen_layouts(project: Path, java: str) -> list[dict[str, Any]]:
     return [_screen_entry(cls, text) for cls, text in sorted(found.items()) if "String MAPSET = " in text]
 
 
+def _add_targets(effects: list[dict[str, Any]], dynamic_calls: list | tuple) -> list[dict[str, Any]]:
+    """Give each dynamic CALL the translator resolved (``det.dyncall.resolved``) its full ``targets``, in place of the
+    partial ``candidates``."""
+    known = {(line, name.upper()): names for line, name, names in dynamic_calls}
+    for e in effects:
+        if e["kind"] == "call" and "identifier" in e and "program" not in e:
+            names = known.get((e["line"], " ".join(e["identifier"].upper().split()).replace(" IN ", " OF ")))
+            if names is not None:
+                e["targets"] = list(names)
+                e.pop("candidates", None)
+    return effects
+
+
 def build_contract(
     service: str,
     java: str,
@@ -1389,6 +1403,7 @@ def build_contract(
     macro_dirs: list | tuple = (),
     program_id: str = "",
     outside: frozenset | tuple = (),
+    dynamic_calls: list | tuple = (),
 ) -> dict:
     """The contract of one translated program: `java` is its service class text, `source` its COBOL text,
     `source_lines` the translator's expanded lines of it and `program` the path they give its own lines. Without
@@ -1412,7 +1427,7 @@ def build_contract(
         "source": source_name,
         "entry_points": COMP._public_entry_signatures(service, java),
         "records": records,
-        "effects": expanded_effects(source_lines, program)
+        "effects": _add_targets(expanded_effects(source_lines, program), dynamic_calls)
         if source_lines
         else source_effects(source, Path(source_name).suffix.lower() not in ASSEMBLER_SUFFIXES, macro_dirs),
         "host_variables": list(host_variables),
@@ -1555,8 +1570,15 @@ def _candidate_text(e: dict[str, Any]) -> str:
     return f" (names the source gives it, others possible: {', '.join(f'`{n}`' for n in e['candidates'])})"
 
 
+def _target_text(e: dict[str, Any]) -> str:
+    if "targets" not in e:
+        return _candidate_text(e)
+    names = ", ".join(f"`'{n}'`" for n in e["targets"])
+    return f" (the names it can hold when the CALL runs: {names})"
+
+
 def _call_text(e: dict[str, Any]) -> str:
-    named = f"dynamic, the program named in `{e.get('identifier')}`{_candidate_text(e)}"
+    named = f"dynamic, the program named in `{e.get('identifier')}`{_target_text(e)}"
     target = f"`'{e['program']}'`" if "program" in e else named
     using = ", ".join(f"BY {a['by']} `{a['item']}`" for a in e["using"]) or "nothing"
     returning = f", RETURNING `{e['returning']}`" if e["returning"] else ""

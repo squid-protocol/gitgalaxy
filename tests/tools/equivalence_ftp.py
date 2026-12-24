@@ -119,6 +119,7 @@ def run(
             jvm = [f"-Dgitgalaxy.ftp.{job['job']}.{jcl_step}.{k}={v}" for k, v in conf.items()]
             got = generated.run_generated(work / "java", None, jcl, job["job"], {made["dsn"]: (reclen, held)},
                                           ("-Dgitgalaxy.data.charset=IBM037", *jvm))  # fmt: skip
+        entry["generated_job"] = got["generated_job"]
         want = {path: wire(records) for path in sent}
         (job_dir,) = (work / "java" / "datasets" / "strict").iterdir()
         entry["return_code"] = {"ibm_default": 0, "java": got["exit"]}

@@ -85,6 +85,45 @@ def test_a_job_needs_every_forged_step_and_s2():
     }
 
 
+ALLOWED = {"JOB": {"register": "Z9"}}
+
+
+def _whole(**row):
+    made = {"job": "JOB", "steps": ["S1", "S2"], "ran": row.pop("ran", ["S1", "S2"])}
+    return {"steps": [{"case": "c", "ok": True, "generated_job": made, **row}]}
+
+
+def _record(monkeypatch, *reports, s2=()):
+    monkeypatch.setattr(s3, "credited", lambda estate: ALLOWED)
+    parts = []
+    for n, report in enumerate(reports):
+        steps, equal = s3.whole_job(report)
+        done = set() if report["steps"][0].get("assumed") else equal
+        parts.append(s3._part("whole", f"r{n}", steps, done, equal))
+    return s3.record({"est": list(s2)}, [("est", {"parts": parts})])["estates"]["est"]
+
+
+def test_a_whole_job_equal_on_its_stated_assumption_is_counted_apart(monkeypatch):
+    got = _record(monkeypatch, _whole(assumed=["x"]))
+    assert got == {"proven_jobs": [], "not_proven": {}, "assumed_jobs": {"JOB": {"register": "Z9"}}}
+
+
+@pytest.mark.parametrize("row", [{"ok": False}, {"model_only": True}, {"cobol_only": True}, {"ran": ["S1"]}])
+def test_an_assumed_job_passes_the_same_test_as_a_proven_one(monkeypatch, row):
+    got = _record(monkeypatch, _whole(assumed=["x"], **row))
+    assert "assumed_jobs" not in got and "JOB" in got["assumed_not"]
+
+
+def test_two_members_with_one_job_name_both_have_to_run_equal(monkeypatch):
+    got = _record(monkeypatch, _whole(assumed=["x"]), _whole(assumed=["x"], ok=False))
+    assert "assumed_jobs" not in got and got["assumed_not"]["JOB"].startswith("r1: not run equal")
+
+
+def test_an_assumed_step_never_proves_a_job(monkeypatch):
+    got = _record(monkeypatch, _whole(assumed=["x"]), s2=["JOB"])
+    assert got["proven_jobs"] == [] and "JOB" in got["not_proven"]
+
+
 def test_no_record_is_not_measured_not_zero(tmp_path):
     assert s3.load(tmp_path / "absent.json") is None
 

@@ -70,7 +70,7 @@ not take it away, and a job with an unequal step in any case is not proven. S3 i
 `tests/tools/s3_job_proofs.py` (`tests/fixtures/s3_job_proofs.json`): an S2 job whose every step ran equal inside its
 generated Spring Batch job. Where IBM itself ends a job (CardDemo `CREASTMT`, ICE043A at STEP010), the steps its
 `COND=(0,NE)` bypasses are credited when the generated job bypassed them too. An alternate-index path is no data set, so it is compared by what it reads in the catalog the
-generated job left. A step the harness stubbed, or one that ran on an assumption, earns nothing; the harness
+generated job left. A step the harness stubbed earns nothing, and one that ran on an assumption proves nothing (see "assumed" below); the harness
 reading the JCL to wire a job case is not S3. S4 is recorded by `tests/tools/s4_cycle_proofs.py`
 (`tests/fixtures/s4_cycle_proofs.json`): an S3 job that also ran equal through its generated job in a declared cycle (a job
 case with `"cycle": true`), where data passed between it and an online task, every step of the cycle was equal, every task's
@@ -95,9 +95,15 @@ rests on (CardDemo `TRANEXTR`, F7): not proven, and counted in the bar.
 **Decided (owner, 2026-12-23):** three such jobs count as **S2 (assumed)**: CardDemo `PRTCATBL` (F4) and `TRANEXTR` (F7), and
 CBSA `BTCHSQL` (Q11). The same day CardDemo `TXT2PDF1` (X88) joined them, its PDF made by our own writer, and `FTPJCLS` (X89), sending a made-up data set to a test server.
 So did the jobs that build a Db2 schema with DSNTIAD (Q12), their z/OS-only statements left out and listed: GenApp `GENADB2` and
-the two Example Health members of `HCZMDB2`. The count is its own ("S2 n + k assumed"), never added to the proven one, and it is no ground for S3
-or S4. An IBM statement or a z/OS output settles each. The list is `s2_job_proofs.ASSUMED_CREDIT`; another job needs its own
+the two Example Health members of `HCZMDB2`. The count is its own ("S2 n + k assumed"), never added to the proven one.
+An IBM statement or a z/OS output settles each. The list is `s2_job_proofs.ASSUMED_CREDIT`; another job needs its own
 ruling.
+
+**Decided (owner, 2026-12-23, later the same day):** such a job can go on to **S3 (assumed)** and **S4 (assumed)**, on four conditions.
+The assumed counts always stand apart ("S3 n + k assumed") and are never added to the proven ones. Every assumed job names the
+register entry it rests on. A job that reads what an assumed step left is assumed too, however it ran itself. And the job passes the
+same test as a proven job at that level: at S3 every step of its generated job ran and compared equal. The records list them in
+`assumed_jobs`; a job that has the S2 (assumed) credit and does not pass is in `assumed_not`, with the reason.
 
 **Decided (#8888):** the default promise adds **S2** for every batch job in scope, next to the program promise above.
 

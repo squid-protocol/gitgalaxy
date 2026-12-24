@@ -23,7 +23,8 @@ run (`NO_ORACLE_STEP`: Db2's own SQL programs).
 
 An operating job whose case runs only on an assumption is listed in the estate's `assumed_jobs` with its cases and the
 register entry it rests on (`ASSUMED_BLOCKERS`, #10497): not proven, and not a job nobody has worked. The ones the owner
-named (`ASSUMED_CREDIT`) are reported as "S2 (assumed)", a separate count that is never added to the proven one.
+named (`ASSUMED_CREDIT`) are reported as "S2 (assumed)", a separate count that is never added to the proven one. They can go on
+to S3 (assumed) and S4 (assumed) by the same tests a proven job passes (`s3_job_proofs.py`, `s4_cycle_proofs.py`).
 
     python tests/tools/s2_job_proofs.py [--corpora DIR] [--case NAME ... | --job JCLJOB ...] [--jobs N] [--reuse] [--write]
 
@@ -86,7 +87,7 @@ ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
 
 
 # (estate, job) the owner allowed S2 credit on its assumption (2026-12-23). The credit is a count of its own, "assumed",
-# beside the proven jobs: never in `proven_jobs`, never the ground for S3 or S4. Any other assumed job has no credit.
+# beside the proven jobs: never in `proven_jobs`, the ground for S3 or S4 only as "assumed" there too. Any other assumed job has no credit.
 ASSUMED_CREDIT: frozenset[tuple[str, str]] = frozenset(
     {
         ("aws-mainframe-modernization-carddemo", "FTPJCLS"),

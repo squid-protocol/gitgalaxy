@@ -53,7 +53,7 @@ If the probe shows a different blocker from the one listed, say so and re-plan. 
 
 ## 4. What is never credit
 
-- A step that ran on an ASSUMED behaviour, a `model_only` / `cobol_only` step, or a program step run as the harness's stub.
+- As proven: a step that ran on an ASSUMED behaviour (the jobs the owner named are counted apart, see the last section). At all: a `model_only` / `cobol_only` step, or a program step run as the harness's stub.
 - An authored variant of the JCL. CREASTMT as shipped fails its SORT on z/OS (ICE043A); its padded case proves the variant.
 - A job with a step nobody ran. Say which step; do not drop it from the list.
 - An empty output that is equal to an empty output, unless the job is meant to write nothing.
@@ -97,6 +97,7 @@ $PY tests/tools/pr_ship.py N      # push, wait for the runs, mark ready, watch; 
 - A cycle's load jobs need no spec: `equivalence_forged_utility.derive_cycle` reads them. A shipped EBCDIC file reaches a
   program or task through a feed with `"recode": "cp037"`, text only.
 - "S2 (assumed)" is only for the jobs in `s2_job_proofs.ASSUMED_CREDIT`, each by the owner's ruling.
+  They reach S3 and S4 "(assumed)" by the same tests as a proven job; whatever reads their output is assumed too.
 - TRANREPT's case leaves out the job's first (unload) step, so its program step cannot credit the job alone.
 - BANKDATA's JCL asks for 10,000 customers; its case runs a smaller PARM, and the generated job passes the JCL's.
 - DB2 DDL jobs (GENADB2, HCZMDB2) need z/OS-only clauses (STOGROUP); the DSNTIAD stub runs no SQL.

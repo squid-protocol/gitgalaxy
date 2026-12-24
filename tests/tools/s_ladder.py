@@ -11,7 +11,8 @@ TRANFILE and XREFFILE together). Each job is in exactly one group, by the first 
   not wired (S1)       the generated job has a hole; `s1_wired.py` names it
   unprovable (S2)      a step no oracle can prove, with its issue; listed last, it is not work
   assumed (S2)         the job runs only on a modelled assumption; an IBM statement or a z/OS output would settle it. One the
-                       owner allowed credit is counted apart, "+n assumed", never with the proven jobs
+                       owner allowed credit is counted apart, "+n assumed", never with the proven jobs, at S2 or, when its
+                       generated job passes the same test, at S3
   no chain proof (S2)  no job case, or its case is not proven
   S3, no forged run    its case runs a program step with no `forged_job`, or why no Spring run could be derived from it
                        (`equivalence_forged_utility.derive`)
@@ -53,7 +54,9 @@ class Job:
     group: str = ""  # what blocks the next rung; "" at S3
     detail: str = ""
     cases: list[str] = field(default_factory=list)
-    assumed: str = ""  # "S2": at S2 on an assumption the owner allowed, counted apart from the proven rung (2026-12-23)
+    assumed: str = (
+        ""  # "S2" / "S3": there on an assumption the owner allowed, counted apart from the proven rung (2026-12-23)
+    )
     file: str = ""  # its JCL member: a job name can repeat within an estate
 
 
@@ -101,7 +104,10 @@ def classify(
         elif why := (s2.get("assumed_jobs") or {}).get(job):
             out.group = f"assumed (S2): register {why['register']}"
             out.detail = why["issue"]
-            out.assumed = "S2" if s2_job_proofs.credited_on_assumption(estate, {job: why}) else ""
+            if s2_job_proofs.credited_on_assumption(estate, {job: why}):
+                out.assumed = "S3" if job in ((s3 or {}).get("assumed_jobs") or {}) else "S2"
+                if not_yet := ((s3 or {}).get("assumed_not") or {}).get(job):
+                    out.detail += f"; not at S3 (assumed): {not_yet}"
         else:
             out.group = "no chain proof (S2)"
             out.detail = "; ".join(f"{c['case']} {c['verdict']}" for c in cases) or "no job case"
@@ -158,8 +164,8 @@ def render(jobs: list[Job]) -> str:
     for estate in sorted({j.estate for j in jobs}):
         mine = [j for j in jobs if j.estate == estate]
         at = {r: sum(j.rung >= r for j in mine) for r in ("S1", "S2", "S3")}
-        extra = sum(j.assumed == "S2" for j in mine)
-        said = {r: f"{r} {n}" + (f" (+{extra} assumed)" if r == "S2" and extra else "") for r, n in at.items()}
+        extra = {r: sum(j.assumed >= r for j in mine) for r in ("S2", "S3")}  # cumulative, as the proven counts
+        said = {r: f"{r} {n}" + (f" (+{extra[r]} assumed)" if extra.get(r) else "") for r, n in at.items()}
         out.append(f"{estate}: {len(mine)} operating jobs; " + ", ".join(said.values()))
     for why, members in groups(jobs):
         out += ["", f"[{len(members)}] {why}"]

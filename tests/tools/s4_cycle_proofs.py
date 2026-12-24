@@ -12,6 +12,10 @@ A JCL job is credited in a cycle when:
     two sides that both answer "not found" are equal too;
   * nothing it read, directly or through other steps, came from a step with an assumed outcome.
 
+**S4 (assumed)** (owner ruling 2026-12-23): a job that meets every other condition but is at S3 (assumed), or read, directly or
+through other steps, what a step with an assumed outcome left. It is listed in `assumed_jobs` with the register entries it rests
+on, a count of its own and never proven. An assumption with no entry in `s2_job_proofs.ASSUMED_BLOCKERS` credits nothing.
+
 What it does not say: the order of the jobs and when a task runs between them are the case's statement, not read from a
 schedule; each step is given the reference side's bytes, which are the bytes the Java step before it wrote because that step
 compared equal; the oracle is GnuCOBOL plus stubs and models, not z/OS.
@@ -91,9 +95,13 @@ def check(case: dict[str, Any]) -> None:
 
 
 def credit(
-    case: dict[str, Any], report: dict[str, Any], parts: list[dict[str, Any]], s3: set[str]
-) -> tuple[list[str], dict[str, str]]:
-    """(S4 jobs, {job of the cycle not credited: why}) of one run of a cycle."""
+    case: dict[str, Any],
+    report: dict[str, Any],
+    parts: list[dict[str, Any]],
+    s3: set[str],
+    s3_assumed: dict[str, dict[str, Any]] | None = None,
+) -> tuple[list[str], dict[str, str], dict[str, list[str]]]:
+    """(S4 jobs, {job of the cycle not credited: why}, {S4 (assumed) job: the register entries it rests on}) of one run."""
     check(case)
     reads, jobs = sources(case), job_steps(case)
     up = upstream(reads)
@@ -101,23 +109,42 @@ def credit(
     ran = {str(s.get("case")): s for s in report.get("steps") or []}
     wrong = [n for n in reads if not (ran.get(n) or {}).get("ok")]
     # `model_only` / `cobol_only`: the Java side was not compared
-    weak = {n for n in reads if any((ran.get(n) or {}).get(k) for k in ("assumed", "model_only", "cobol_only"))}
+    uncompared = {n for n in reads if any((ran.get(n) or {}).get(k) for k in ("model_only", "cobol_only"))}
+    weak = uncompared | {n for n in reads if (ran.get(n) or {}).get("assumed")}
+    of_job = {n: job for job, steps in jobs.items() for n in steps}
+    held = s3_assumed or {}
     forge: dict[str, list[str]] = {}
     covered: set[tuple[str, str]] = set()
+    equal: set[tuple[str, str]] = set()
     for p in sorted(parts, key=lambda p: s3_job_proofs.KINDS.index(p["kind"])):
         covered |= {(j, s) for j, s in p["covered"]}
+        equal |= {(j, s) for j, s in p.get("assumed") or []}
         for job, steps in p["forge"].items():
             if p["kind"] != "program" or job not in forge:
                 forge[job] = steps
-    proven, missing = [], {}
+    proven, missing, assumed = [], {}, {}
     in_forge, not_forged = s3_job_proofs.credit(forge, covered, set(jobs))
+    ran_equal, _ = s3_job_proofs.credit(forge, covered | equal, set(jobs))
+
+    def rests_on(job: str, bad: list[str]) -> list[str]:
+        """The register entries a job at S3, proven or assumed, rests on in this cycle; [] when it earns no assumed credit."""
+        blockers = [s2_job_proofs.ASSUMED_BLOCKERS.get((str(case.get("corpus")), of_job.get(n, ""))) for n in bad]
+        if (job not in s3 and job not in held) or job not in ran_equal or set(bad) & uncompared or None in blockers:
+            return []
+        own = [held[job]["register"]] if job in held else []
+        return sorted({*own, *(b["register"] for b in blockers if b)})
+
     for job, steps in jobs.items():
         before = {s for n in steps for s in up[n]}
         after = {n for n in up if up[n] & set(steps)}
         if wrong:
             missing[job] = f"the cycle has a step that is not equal: {', '.join(wrong)}"
-        elif bad := sorted((before | set(steps)) & weak):
-            missing[job] = f"rests on an assumed or uncompared step: {', '.join(bad)}"
+        elif ((bad := sorted((before | set(steps)) & weak)) or job in held) and not (
+            (before | after) & tasks and (on := rests_on(job, bad))
+        ):
+            missing[job] = f"rests on an assumed or uncompared step: {', '.join(bad) or 'its own (S3 assumed)'}"
+        elif bad or job in held:
+            assumed[job] = on
         elif not (before | after) & tasks:
             missing[job] = "no data passed between it and an online task"
         elif job not in in_forge:
@@ -126,7 +153,7 @@ def credit(
             missing[job] = "not at S3"
         else:
             proven.append(job)
-    return sorted(proven), missing
+    return sorted(proven), missing, assumed
 
 
 def cycles() -> list[dict[str, Any]]:
@@ -161,8 +188,12 @@ def record(results: list[tuple[dict[str, Any], dict[str, Any]]], s3: dict[str, l
     """The record of (cycle row, its result): a job is at S4 when any cycle credits it."""
     done: dict[str, set[str]] = {}
     why: dict[str, dict[str, str]] = {}
+    on: dict[str, dict[str, list[str]]] = {}
     for row, result in results:
         done.setdefault(row["corpus"], set()).update(result["proven"])
+        for job, registers in (result.get("assumed") or {}).items():
+            mine = on.setdefault(row["corpus"], {})
+            mine[job] = sorted({*mine.get(job, []), *registers})
         for job, reason in result["missing"].items():
             why.setdefault(row["corpus"], {}).setdefault(job, reason)
     estates = {}
@@ -170,9 +201,13 @@ def record(results: list[tuple[dict[str, Any], dict[str, Any]]], s3: dict[str, l
         mine = done.get(estate, set())
         reasons = {j: why.get(estate, {}).get(j, "in no cycle case") for j in sorted(set(jobs) - mine)}
         estates[estate] = {"proven_jobs": sorted(mine), "not_proven": reasons}
+        if apart := {j: {"registers": r} for j, r in sorted(on.get(estate, {}).items()) if j not in mine}:
+            estates[estate]["assumed_jobs"] = apart
+            estates[estate]["not_proven"] = {j: r for j, r in reasons.items() if j not in apart}
     cycles = [{"case": row["case"], "corpus": row["corpus"], "steps": len(row["spec_case"]["steps"]),
                "tasks": [s["case"] for s in row["spec_case"]["steps"] if "cics" in s],
-               "proven_jobs": result["proven"], "not_proven": result["missing"]}
+               "proven_jobs": result["proven"], "not_proven": result["missing"],
+               **({"assumed_jobs": result["assumed"]} if result.get("assumed") else {})}
               for row, result in results]  # fmt: skip
     return {"format": FORMAT, "commit": s2_job_proofs._head_commit(), "cycles": cycles, "estates": estates}
 
@@ -182,11 +217,19 @@ def load(path: Path = RECORD) -> dict[str, list[str]] | None:
     return s3_job_proofs.load(path)
 
 
-def run_case(row: dict[str, Any], work: Path, env: dict[str, str], s3: set[str]) -> dict[str, Any]:
+def load_assumed(path: Path = RECORD) -> dict[str, dict[str, dict[str, Any]]]:
+    """Recorded S4 (assumed) jobs per estate, {} for none."""
+    return s3_job_proofs.load_assumed(path)
+
+
+def run_case(
+    row: dict[str, Any], work: Path, env: dict[str, str], s3: set[str], s3_assumed: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
     parts = s3_job_proofs.run_case({k: v for k, v in row.items() if k != "spec_case"}, work, env)["parts"]
     report = json.loads((work / row["case"] / "report.json").read_text(encoding="utf-8"))
-    proven, missing = credit(row["spec_case"], report, parts, s3)
-    return {"proven": proven, "missing": missing}
+    case = {**row["spec_case"], "corpus": row["corpus"]}
+    proven, missing, assumed = credit(case, report, parts, s3, s3_assumed)
+    return {"proven": proven, "missing": missing, "assumed": assumed}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -211,13 +254,16 @@ def main(argv: list[str] | None = None) -> int:
         def unit(row: dict[str, Any]) -> s_ladder_runs.Unit:
             corpus = mainframe_corpus.require_clone(mainframe_corpus.select([row["corpus"]])[0])
             mine = set(s3.get(row["corpus"], []))
-            return s_ladder_runs.Unit(row["case"], corpus, lambda: run_case(row, Path(tmp), env, mine),
-                                      lambda r: bool(r["proven"]) and not r["missing"], json.dumps(sorted(mine)))  # fmt: skip
+            held = s3_job_proofs.load_assumed().get(row["corpus"]) or {}
+            return s_ladder_runs.Unit(row["case"], corpus, lambda: run_case(row, Path(tmp), env, mine, held),
+                                      lambda r: bool(r["proven"]) and not r["missing"], json.dumps([sorted(mine), sorted(held)]))  # fmt: skip
 
         results = s_ladder_runs.run_all("s4", [unit(r) for r in rows], args.reuse, args.jobs)
     payload = record(list(zip(rows, results, strict=True)), s3)
     for c in payload["cycles"]:
         print(f"{c['case']}: S4 {len(c['proven_jobs'])}: {', '.join(c['proven_jobs']) or 'none'}")
+        for job, registers in (c.get("assumed_jobs") or {}).items():
+            print(f"    S4 (assumed), counted apart: {job}, register {', '.join(registers)}")
         for job, reason in c["not_proven"].items():
             print(f"    not {job}: {reason}")
     if args.write:

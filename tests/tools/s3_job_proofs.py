@@ -12,6 +12,12 @@ generated (procedure steps expanded) ran inside that generated Spring Batch job 
             `tests/equivalence/jobs/*.forged.json` spec or one derived from a one-step IDCAMS job case
             (`equivalence_forged_utility.py`): every step row of the job is equal as shipped (`strict`), every dataset row of the job is
             equal, and every chain step of the job that wrote data has a dataset row.
+  whole     a job case whose one step runs the whole generated job itself (`WHOLE`: DSNTIAUL, DSNTEP2, DSNTIAD, TXT2PDF, FTP):
+            the case is equal and every step of the generated job ran (`generated_job` in its report).
+
+**S3 (assumed)** (owner ruling 2026-12-23): a job at S2 (assumed) (`s2_job_proofs.ASSUMED_CREDIT`) whose every step passes the
+same test, where "equal" may rest on the job's stated assumption. Recorded in `assumed_jobs` with its register entry (why not, in
+`assumed_not`), a count of its own: never in `proven_jobs`, and an assumed step never helps to prove another job.
 
 A `forged_job` job has no spec, so its step list is read from the job config the forge generated for the run
 (`generated_steps`). An IEFBR14 step of it is credited (`delete_steps`) only when it is unconditional, runs before the proven step
@@ -59,13 +65,19 @@ RECORD = REPO / "tests" / "fixtures" / "s3_job_proofs.json"
 FORMAT = "s3-job-proofs/1"
 
 
-def program_steps(case: dict[str, Any], report: dict[str, Any]) -> set[tuple[str, str]]:
+# the job-case steps that run the whole generated job themselves
+WHOLE = frozenset({"dsntiaul", "dsntep2", "dsntiad", "txt2pdf", "ftp"})
+_UNCOMPARED = ("model_only", "cobol_only")  # the Java side was not compared
+
+
+def program_steps(case: dict[str, Any], report: dict[str, Any], assumed: bool = False) -> set[tuple[str, str]]:
     """(JCL job, JCL step) each `forged_job` step of one job case proved through its generated job, with the earlier steps of
     that launch its `whole_job` compared (`job_steps`), each only when its own reference step is a proven one. A step IBM
-    bypasses after it ends the job (`ibm_stops`) has no reference run: it is credited when the launch bypassed it too."""
+    bypasses after it ends the job (`ibm_stops`) has no reference run: it is credited when the launch bypassed it too. `assumed`: a step equal on an assumption counts."""
+    no = _UNCOMPARED if assumed else ("assumed", *_UNCOMPARED)
 
     def sound(row: dict[str, Any] | None) -> bool:
-        return bool(row and row.get("ok")) and not any(row.get(k) for k in ("assumed", "model_only", "cobol_only"))
+        return bool(row and row.get("ok")) and not any(row.get(k) for k in no)
 
     ran = {str(s.get("case")): s for s in report.get("steps") or []}
     out: set[tuple[str, str]] = set()
@@ -135,8 +147,21 @@ def program_job(case: dict[str, Any], report: dict[str, Any], keep: Path) -> tup
     return forge, deleted
 
 
-def utility_jobs(result: dict[str, Any], report: dict[str, Any]) -> dict[str, set[str]]:
-    """job -> the JCL steps a `.forged.json` run proved, for the utility-only jobs whose every row and dataset is equal."""
+def whole_job(report: dict[str, Any]) -> tuple[dict[str, list[str]], set[tuple[str, str]]]:
+    """({job: its generated steps}, the (job, step) pairs that ran equal) of a case that ran the whole generated job."""
+    forge: dict[str, list[str]] = {}
+    done: set[tuple[str, str]] = set()
+    for row in report.get("steps") or []:
+        if made := row.get("generated_job"):
+            forge[made["job"]] = list(made["steps"])
+            if row.get("ok") and not any(row.get(k) for k in _UNCOMPARED):
+                done |= {(made["job"], s) for s in made["ran"]}
+    return forge, done
+
+
+def utility_jobs(result: dict[str, Any], report: dict[str, Any], assumed: bool = False) -> dict[str, set[str]]:
+    """job -> the JCL steps a `.forged.json` run proved, for the utility-only jobs whose every row and dataset is equal.
+    `assumed`: a step equal on an assumption counts."""
     out: dict[str, set[str]] = {}
     chain = {str(s.get("case")): s for s in report.get("steps") or []}
     for job, info in (result.get("jobs") or {}).items():
@@ -147,7 +172,7 @@ def utility_jobs(result: dict[str, Any], report: dict[str, Any]) -> dict[str, se
         if any(m["modes"]["strict"]["status"] != "equal" for m in (*rows, *data)):
             continue
         steps = [chain.get(r["case"]) for r in rows]
-        if any(s is None or not s.get("ok") or s.get("assumed") for s in steps):
+        if any(s is None or not s.get("ok") or (s.get("assumed") and not assumed) for s in steps):
             continue
         compared = {d["case"] for d in data}
         if any((s.get("outputs") or s.get("gdg_created")) and s["case"] not in compared for s in steps if s):
@@ -173,6 +198,19 @@ def credit(
     return proven, missing
 
 
+def credited(estate: str) -> dict[str, dict[str, Any]]:
+    """The estate's S2 (assumed) jobs with their recorded entry: the only ones that can be at S3 (assumed)."""
+    mine = s2_job_proofs.load_assumed().get(estate) or {}
+    allowed = s2_job_proofs.credited_on_assumption(estate, mine)
+    return {job: why for job, why in mine.items() if job in allowed}
+
+
+def load_assumed(path: Path = RECORD) -> dict[str, dict[str, dict[str, Any]]]:
+    """Recorded `assumed_jobs` per estate ({} for none): the jobs at this rung on a named assumption, never proven ones."""
+    estates = json.loads(path.read_text(encoding="utf-8")).get("estates") or {} if path.is_file() else {}
+    return {estate: row["assumed_jobs"] for estate, row in estates.items() if row.get("assumed_jobs")}
+
+
 def load(path: Path = RECORD) -> dict[str, list[str]] | None:
     """Recorded S3 job names per estate; None when there is no record (S3 is then "not measured")."""
     if not path.is_file():
@@ -192,7 +230,7 @@ def _run(argv: list[str], env: dict[str, str], wrote: Path) -> dict[str, Any]:
 
 
 # What one job case can be credited by, in the order the record merges them: a later kind's step list replaces an earlier one's.
-KINDS = ("program", "spec", "derived")
+KINDS = ("program", "spec", "derived", "whole")
 
 
 def plan(s2: dict[str, list[str]], only: set[str] | None = None) -> list[dict[str, Any]]:
@@ -203,23 +241,24 @@ def plan(s2: dict[str, list[str]], only: set[str] | None = None) -> list[dict[st
         case = json.loads((JOB_CASES / f"{info['case']}.json").read_text(encoding="utf-8"))
         jobs = set(case.get("declared_jobs") or info["declared_jobs"])
         derived = False
-        if jobs & set(s2.get(info["corpus"], [])):  # else nothing a derived run could credit
+        if jobs & {*s2.get(info["corpus"], []), *credited(info["corpus"])}:  # else nothing a derived run could credit
             try:
                 utility.derive(case, utility.corpus_of(case))
                 derived = True
             except (utility.NotDerivable, utility.job_harness.Unsupported):
                 pass
         program = any("forged_job" in s for s in case["steps"])
+        whole = any(WHOLE & set(s) for s in case["steps"])
         out[info["case"]] = {"case": info["case"], "corpus": info["corpus"], "program": program, "specs": [],
-                             "derived": derived, "jobs": jobs}  # fmt: skip
+                             "derived": derived, "whole": whole, "jobs": jobs}  # fmt: skip
     for path in sorted(JOB_CASES.glob("*.forged.json")):
         spec = json.loads(path.read_text(encoding="utf-8"))
         name = str(spec["case"])
         row = out.setdefault(name, {"case": name, "corpus": str(spec["corpus"]), "program": False, "specs": [],
-                                    "derived": False, "jobs": set()})  # fmt: skip
+                                    "derived": False, "whole": False, "jobs": set()})  # fmt: skip
         row["specs"].append(path.name)
         row["jobs"] |= set(spec.get("jobs") or {})
-    rows = [r for r in out.values() if r["program"] or r["specs"] or r["derived"]]
+    rows = [r for r in out.values() if r["program"] or r["specs"] or r["derived"] or r["whole"]]
     if only is None:
         return rows
     if unknown := sorted(only - {r["case"] for r in rows} - {j for r in rows for j in r["jobs"]}):
@@ -227,8 +266,12 @@ def plan(s2: dict[str, list[str]], only: set[str] | None = None) -> list[dict[st
     return [r for r in rows if r["case"] in only or r["jobs"] & only]
 
 
-def _part(kind: str, run: str, forge: dict[str, list[str]], covered: set[tuple[str, str]]) -> dict[str, Any]:
-    return {"kind": kind, "run": run, "forge": forge, "covered": sorted([j, s] for j, s in covered)}
+def _part(
+    kind: str, run: str, forge: dict[str, list[str]], covered: set[tuple[str, str]], equal: set[tuple[str, str]]
+) -> dict[str, Any]:
+    """`covered`: the steps proved; `assumed`: the ones only `equal`, resting on an assumption."""
+    return {"kind": kind, "run": run, "forge": forge, "covered": sorted([j, s] for j, s in covered),
+            "assumed": sorted([j, s] for j, s in equal - covered)}  # fmt: skip
 
 
 def run_case(row: dict[str, Any], work: Path, env: dict[str, str]) -> dict[str, Any]:
@@ -242,13 +285,15 @@ def run_case(row: dict[str, Any], work: Path, env: dict[str, str]) -> dict[str, 
     def spring(kind: str, run: str, argv: list[str], out: Path) -> None:
         result = _run([*argv, "--json", str(out)], env, out)
         forge = {job: info["steps"] for job, info in result["jobs"].items()}
-        done = {(job, s) for job, steps in utility_jobs(result, report).items() for s in steps}
-        parts.append(_part(kind, run, forge, done))
+        done, equal = ({(job, s) for job, steps in utility_jobs(result, report, a).items() for s in steps}
+                       for a in (False, True))  # fmt: skip
+        parts.append(_part(kind, run, forge, done, equal))
 
     if row["program"]:
         case = json.loads((JOB_CASES / f"{name}.json").read_text(encoding="utf-8"))
         steps, deleted = program_job(case, report, keep)
-        parts.append(_part("program", name, steps, program_steps(case, report) | deleted))
+        done = program_steps(case, report) | deleted
+        parts.append(_part("program", name, steps, done, program_steps(case, report, True) | deleted))
     for spec in row["specs"]:
         stem = spec.removesuffix(".json")
         argv = [str(TOOLS / "equivalence_forged_spring.py"), "--spec", str(JOB_CASES / spec)]
@@ -256,12 +301,16 @@ def run_case(row: dict[str, Any], work: Path, env: dict[str, str]) -> dict[str, 
     if row["derived"]:
         argv = [str(TOOLS / "equivalence_forged_utility.py"), name, "--keep", str(keep)]
         spring("derived", f"{name} (derived)", argv, work / f"{name}.derived.json")
+    if row["whole"]:
+        steps, equal = whole_job(report)
+        on = {str(made["job"]) for s in report["steps"] if (made := s.get("generated_job")) and s.get("assumed")}
+        parts.append(_part("whole", name, steps, {(j, s) for j, s in equal if j not in on}, equal))
     print(f"[ran] {name}: {_say(parts)}", flush=True)
     return {"parts": parts}
 
 
 def _open_steps(part: dict[str, Any]) -> dict[str, list[str]]:
-    done = {(j, s) for j, s in part["covered"]}
+    done = {(j, s) for j, s in [*part["covered"], *part["assumed"]]}
     return {j: rest for j, steps in part["forge"].items() if (rest := [s for s in steps if (j, s) not in done])}
 
 
@@ -269,7 +318,9 @@ def _say(parts: list[dict[str, Any]]) -> str:
     said = []
     for p in parts:
         left = _open_steps(p)
-        said += [f"{j} not equal: {', '.join(left[j])}" if j in left else f"{j} equal" for j in p["forge"]]
+        on = {j for j, _ in p["assumed"]}
+        said += [f"{j} not equal: {', '.join(left[j])}" if j in left else f"{j} equal" + " (assumed)" * (j in on)
+                 for j in p["forge"]]  # fmt: skip
     return "; ".join(said)
 
 
@@ -281,11 +332,19 @@ def full_pass(result: dict[str, Any]) -> bool:
 def record(s2: dict[str, list[str]], results: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
     """The record from each case's (corpus, result)."""
     covered: dict[str, set[tuple[str, str]]] = {}
+    equal: dict[str, set[tuple[str, str]]] = {}
+    failed: dict[
+        str, dict[str, str]
+    ] = {}  # two members can share a JOB name: one whole run that is not equal stops both
     forge_steps: dict[str, dict[str, list[str]]] = {}
     runs: set[str] = set()
     parts = [(estate, p) for estate, result in results for p in result["parts"]]
     for estate, p in sorted(parts, key=lambda x: (KINDS.index(x[1]["kind"]), x[1]["run"])):
         covered.setdefault(estate, set()).update((j, s) for j, s in p["covered"])
+        equal.setdefault(estate, set()).update((j, s) for j, s in p["assumed"])
+        if p["kind"] == "whole":
+            failed.setdefault(estate, {}).update({j: f"{p['run']}: not run equal: {', '.join(rest)}"
+                                                  for j, rest in _open_steps(p).items()})  # fmt: skip
         mine = forge_steps.setdefault(estate, {})
         for job, steps in p["forge"].items():
             if p["kind"] != "program" or job not in mine:
@@ -293,8 +352,16 @@ def record(s2: dict[str, list[str]], results: list[tuple[str, dict[str, Any]]]) 
         runs.add(p["run"])
     estates = {}
     for estate, jobs in sorted(s2.items()):
-        proven, missing = credit(forge_steps.get(estate, {}), covered.get(estate, set()), set(jobs))
+        steps, done = forge_steps.get(estate, {}), covered.get(estate, set())
+        proven, missing = credit(steps, done, set(jobs))
         estates[estate] = {"proven_jobs": proven, "not_proven": missing}
+        allowed = credited(estate)
+        passed, left = credit(steps, done | equal.get(estate, set()), set(allowed))
+        left |= {j: why for j, why in failed.get(estate, {}).items() if j in allowed}
+        if on := {j: {"register": allowed[j]["register"]} for j in passed if j not in left}:
+            estates[estate]["assumed_jobs"] = on
+        if left:
+            estates[estate]["assumed_not"] = left
     return {"format": FORMAT, "commit": s2_job_proofs._head_commit(), "runs": sorted(runs), "estates": estates}
 
 
@@ -306,7 +373,7 @@ def measure(
 
     def unit(row: dict[str, Any]) -> s_ladder_runs.Unit:
         corpus = mainframe_corpus.require_clone(mainframe_corpus.select([row["corpus"]])[0])
-        what = json.dumps([row["program"], row["specs"], row["derived"]])
+        what = json.dumps([row["program"], row["specs"], row["derived"], row["whole"], sorted(credited(row["corpus"]))])
         return s_ladder_runs.Unit(row["case"], corpus, lambda: run_case(row, work, env), full_pass, what)
 
     results = s_ladder_runs.run_all("s3", [unit(r) for r in rows], reuse, jobs)
@@ -342,6 +409,8 @@ def main(argv: list[str] | None = None) -> int:
     for estate, row in payload["estates"].items():
         print(f"{estate}: S3 {len(row['proven_jobs'])} of {len(row['proven_jobs']) + len(row['not_proven'])} S2 jobs: "
               f"{', '.join(row['proven_jobs']) or 'none'}")  # fmt: skip
+        if on := row.get("assumed_jobs"):
+            print(f"    S3 (assumed), counted apart: {', '.join(on)}")
     if args.write:
         RECORD.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         print(f"wrote {RECORD.relative_to(REPO)}")

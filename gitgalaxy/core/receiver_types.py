@@ -1172,8 +1172,13 @@ def _js_param_lookup(code: str) -> Callable[[str, int], bool]:
 _JS_FACTORY_EXPR = re.compile(r"(?:(?:this|" + _TS_IDENT + r")\.)?" + _TS_IDENT)
 
 
-# the statement ends at the call: no `.x`, `[i]`, `|| y` or `.then(..)` picks from what the factory returned
-_JS_CALL_IS_ALL = re.compile(r"[ \t]{0,40}(?:;|$|\r?\n(?![ \t\r\n]{0,200}[.?\[(|&+]))")
+def _js_call_is_all(code: str, close: int) -> bool:
+    """Whether the statement ends at the `)` at `close`: no `.x`, `[i]`, `|| y` or `.then(..)` picks from what the
+    factory returned."""
+    rest = code[close + 1 : close + 240].lstrip(" \t")
+    if not rest or rest[0] == ";":
+        return True
+    return rest[0] in "\r\n" and rest.lstrip()[:1] not in tuple(".?[(|&+")
 
 
 def _js_factory_expr(code: str, call: re.Match[str], pattern: str) -> str:
@@ -1186,7 +1191,7 @@ def _js_factory_expr(code: str, call: re.Match[str], pattern: str) -> str:
         depth += (code[at] == "(") - (code[at] == ")")
         if not depth:
             break
-    if depth or not _JS_CALL_IS_ALL.match(code, at + 1):
+    if depth or not _js_call_is_all(code, at):
         return ""
     head = call.group(0)[call.start("head") - call.start() : call.start("call") - call.start()]
     head = head.partition("<")[0].replace("?", "")

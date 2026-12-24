@@ -440,8 +440,10 @@ DEFINITION: dict[str, Any] = {
             # so a default inside it (`const { depth = 1 } = o`, `function f({ a = 1 })`) declares, it does not write.
             # #11125: statement starts also cover `else x =`, `case A: x =`, `for (i =`, `!(x =` and the
             # comma after `i++,`. The lvalue may be headed by a cast or a call: `(x as T).y =`, `get(k).y =`.
-            r"(?:(?:^|[;})]|(?<![=,(])(?<![=,(][ \t])(?<!\bconst)(?<!\bconst[ \t])(?<!\blet)(?<!\blet[ \t])(?<!\bvar)(?<!\bvar[ \t])\{)|\belse(?=[ \t])|\bdefault:|\bcase[ \t][^\n:?]{1,80}:|\bfor[ \t]?\(|!\("
-            r"|(?<=\+\+,)|(?<=--,))[ \t]*"
+            # Each keyword branch leads with its literal (`else(?<=\belse)`, not `\belse`) so the regex engine
+            # skips it on the first character: with `\b` first this rule pushed checker.ts past CI's 60 s fuse.
+            r"(?:(?:^|[;})]|(?<![=,(])(?<![=,(][ \t])(?<!\bconst)(?<!\bconst[ \t])(?<!\blet)(?<!\blet[ \t])(?<!\bvar)(?<!\bvar[ \t])\{)|else(?<=\belse)(?=[ \t])|default:(?<=\bdefault:)|case(?<=\bcase)[ \t][^\n:?]{1,80}:|for(?<=\bfor)[ \t]?\(|!\("
+            r"|,(?<=\+\+,)|,(?<=--,))[ \t]*"
             + _LVALUE
             + r"[ \t]*(?:[-+*/%&|^]|\*\*|<<|>>>?|&&|\|\||\?\?)?=(?![=>{\"'`])(?![^\n(]{0,300},[ \t]*$)"
             r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_$(]"
@@ -457,7 +459,7 @@ DEFINITION: dict[str, Any] = {
             # #11125: the second write of a chain (`a = b = c`): a target between two `=`.
             r"|(?<==[ \t])(?<![=!<>]=[ \t])" + _LVALUE + r"[ \t]*=(?![=>])"
             # `delete obj.k` / `delete obj[k]` / `delete (x as any).k`
-            r"|\bdelete[ \t]+(?:\([^()\n]{1,120}\)|" + _NAME + r")(?=!?(?:\??\.|\[))"
+            r"|delete(?<=\bdelete)[ \t]+(?:\([^()\n]{1,120}\)|" + _NAME + r")(?=!?(?:\??\.|\[))"
             # #9843: a destructuring swap `[a, b] = [b, a]` writes both names
             r"|(?:^|[;{})])[ \t]*\[[^\]\n]{0,80}\][ \t]*=(?![=>])"
             r"|\bsetState[ \t]*\("

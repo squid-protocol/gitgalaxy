@@ -205,7 +205,10 @@ def _rust_spans(safe: str) -> list[tuple[int, int]]:
     return spans
 
 
-_ZIG_BLOCK = re.compile(r"(?<![.@\w])(?:comptime[ \t\r\n]{0,16}|test\b(?![ \t]{0,8}[:=(,.])[^{};=():,]{0,200})\{")
+# `comptime {`, and `test "name" {` but not a `test` used as a name or a field
+_ZIG_COMPTIME = r"comptime[ \t\r\n]{0,16}"
+_ZIG_TEST = r"test\b(?![ \t]{0,8}[:=(,.])[^{};=():,]{0,200}"
+_ZIG_BLOCK = re.compile(r"(?<![.@\w])(?:" + _ZIG_COMPTIME + "|" + _ZIG_TEST + r")\{")
 _ZIG_DECL = re.compile(r"(?<![.@\w])(?:const|var)[ \t\r\n]{1,16}(?=[@A-Za-z_])")
 _ZIG_FIELD = re.compile(
     r"(?:^|[{,;])[ \t]{0,64}[A-Za-z_]\w{0,127}[ \t]{0,16}:(?![:\w]{0,64}[ \t]{0,16}\{)", re.MULTILINE
@@ -282,7 +285,10 @@ def _zig_spans(safe: str) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]
             if m.start() < reach:
                 continue
             span = _zig_value(safe, m.end(), enders)
-            if span is None or _ZIG_CONTAINER.match(safe, _ZIG_SPACE.match(safe, span[0]).end()):
+            if span is None:
+                continue
+            space = _ZIG_SPACE.match(safe, span[0])
+            if _ZIG_CONTAINER.match(safe, space.end() if space else span[0]):
                 continue
             reach = span[1]
             spans.append(span)

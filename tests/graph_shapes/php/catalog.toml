@@ -533,3 +533,37 @@ expect = []
 [case.files]
 "app/Main.php" = "<?php\nrequire $dir . '/part.php';\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-030"
+kind = "import"
+title = "include_once of a variable names no file"
+shape = "import:include-once+dynamic"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\ninclude_once $part;\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-031"
+kind = "import"
+title = "use function with an alias"
+shape = "import:use+alias+function"
+status = "supported"
+expect = ["app/Main.php -> src/Util/funcs.php"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse function Util\\first as head;\n\nclass Main {}\n"
+"src/Util/funcs.php" = "<?php\nnamespace Util;\n\nfunction first() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-032"
+kind = "import"
+title = "require_once of a relative string"
+shape = "import:require-once"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\nrequire_once 'part.php';\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"

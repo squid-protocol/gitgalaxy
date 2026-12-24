@@ -4104,3 +4104,25 @@ def service_stub(program: str, package: str) -> str:
         "}",
         "",
     ])  # fmt: skip
+
+
+def call_service_stub(program: str, package: str, params: list[str]) -> str:
+    """The generated service stub for a batch CALLable HLASM program (`handleCall(CobolRef<String>, ...)`)."""
+    from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
+
+    cls = java_class_base(program) + "Service"
+    args = ", ".join(f"CobolRef<String> {p.lower().replace('-', '_')}" for p in params)
+    return "\n".join([
+        f"package {package}.service;",
+        "",
+        f"import {package}.call.CobolRef;",
+        "import org.springframework.stereotype.Service;",
+        "",
+        "@Service",
+        f"public class {cls} {{",
+        f"    public int handleCall({args}) {{",
+        "        return 0;",
+        "    }",
+        "}",
+        "",
+    ])  # fmt: skip

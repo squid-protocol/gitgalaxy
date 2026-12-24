@@ -317,7 +317,7 @@ def stage_java_datasets(case: dict[str, Any], corpus: Path, work: Path, inputs: 
 
 def _lower_hlasm(case: dict[str, Any], corpus: Path, source: str, rel: str | None = None) -> str:
     """#4510: lower a batch CALLable HLASM program (.asm/.hlasm) to fixed-format COBOL via det/hlasm.py."""
-    prog = corpus / (rel or case["program_source"])
+    prog = common.program_file(case, corpus, rel)
     if prog.suffix.lower() not in (".asm", ".hlasm", ".s"):
         return source
     from gitgalaxy.tools.cobol_to_java.det import hlasm
@@ -333,7 +333,7 @@ def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
     work.mkdir(parents=True, exist_ok=True)
     src = work / "src"
     src.mkdir(exist_ok=True)
-    source, staged = common.read_program(case, corpus / case["program_source"])
+    source, staged = common.read_program(case, common.program_file(case, corpus))
     source = _lower_hlasm(case, corpus, source)
     program, option_flags = common.compile_options(case, source)
     try:  # #5867 (C6): EPSMPMT's payment formula, binary64 by the owner's ruling, computed by ggb64.c
@@ -344,7 +344,7 @@ def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
     (src / "PROGRAM.cbl").write_text(program, encoding=staged)
     sub_files: list[str] = []
     for i, rel in enumerate(case.get("subprograms", [])):
-        sub_src, sub_enc = common.read_program(case, corpus / rel)
+        sub_src, sub_enc = common.read_program(case, common.program_file(case, corpus, rel))
         sub_src = _lower_hlasm(case, corpus, sub_src, rel=rel)
         sub_prog, _ = common.compile_options(case, sub_src)
         sub_name = f"SUB{i}.cbl"
@@ -825,10 +825,11 @@ def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, 
         diff = common.diff_records(cobol, java, n, record_fields(case), case.get("code_page", "cp037"),
                                    common.data_encoding(case))  # fmt: skip
     ok = diff["equal"] == diff["records"] == len(case["calls"]) and not diff["diffs"]
-    source, staged = common.read_program(case, corpus / case["program_source"])
+    prog_path = common.program_file(case, corpus)
+    source, staged = common.read_program(case, prog_path)
     source = _lower_hlasm(case, corpus, source)
     program, _flags = common.compile_options(case, source)
-    coverage = cov.write_run_coverage(work / "coverage.json", source=corpus / case["program_source"], original=source,
+    coverage = cov.write_run_coverage(work / "coverage.json", source=prog_path, original=source,
                                       compiled=program, traces=[work / "cobol" / cov.TRACE_NAME],
                                       compiled_name="PROGRAM.cbl", copybooks=corpus, encoding=staged)  # fmt: skip
     report = {"case": case["name"], "program": case["program"], "kind": "call", "proven": ok,

@@ -70,8 +70,7 @@
       "dart/flutter/editable_text.dart": 85
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/builder.go": 7,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 24
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 14
     },
     "elixir/elixir_tests": {
       "elixir/elixir_tests/agent_test.exs": 74
@@ -94,7 +93,7 @@
     },
     "go/core": {
       "go/core/mgc.go": 18,
-      "go/core/server.go": 67
+      "go/core/server.go": 62
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 15,

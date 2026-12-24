@@ -49748,7 +49748,7 @@
         "requires_semi_to_be_stmt@16": "Annotated / Decorated Methods",
         "tokens_trailing_brace@304": "Defensive Guards",
         "trailing_unparameterized_path@70": "Many-Argument Workhorses",
-        "type_trailing_brace@244": "Compute Cores"
+        "type_trailing_brace@244": "Many-Argument Workhorses"
       },
       "rust/syn/custom_keyword.rs": {
         "clone@206": "State Mutators",

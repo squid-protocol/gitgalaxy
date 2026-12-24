@@ -1,5 +1,5 @@
 {
- "commit": "3232ca8c2",
+ "commit": "d122cb7c8",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "58 multi-step job cases (9 forged from JCL)",
+     "have": "62 multi-step job cases (9 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -1355,7 +1355,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-24T18:32:48Z",
+  "as_of": "2026-12-24T18:56:28Z",
   "core": {
    "closed": 302,
    "open": 15,
@@ -2255,15 +2255,17 @@
      "denominator": "operating",
      "job_cases": [
       "GENADB2",
-      "GENAVSAM"
+      "GENAVSAM",
+      "S4-GENAPP-DB2",
+      "S4-GENAPP-VSAM"
      ],
      "jobs": 29,
      "levels": {
       "S0": 0,
       "S1": 1,
       "S2": 0,
-      "S3": 1,
-      "S4": 0
+      "S3": 0,
+      "S4": 1
      },
      "measured": [
       "S0",
@@ -2291,7 +2293,11 @@
       "wired_both": 4
      },
      "s2_without_s1": [],
-     "s3_assumed": 1,
+     "s4_assumed": 1,
+     "s4_one_way": [
+      "GENADB2",
+      "GENAVSAM"
+     ],
      "wired_jobs": [
       "EYUWREP",
       "GENADB2",
@@ -2430,7 +2436,9 @@
      },
      "denominator": "operating",
      "job_cases": [
-      "HCZMDB2"
+      "HCZMDB2",
+      "S4-PATIENT",
+      "S4-PATIENT-DB1S"
      ],
      "jobs": 8,
      "levels": {
@@ -2465,7 +2473,10 @@
       "wired_both": 3
      },
      "s2_without_s1": [],
-     "s3_assumed": 2,
+     "s4_assumed": 2,
+     "s4_one_way": [
+      "HCZMDB2"
+     ],
      "wired_jobs": [
       "HCZMDB2"
      ]
@@ -2708,6 +2719,6 @@
   "mutation": "docs/language_status/mutation_scores.json",
   "open_world": "docs/language_status/evidence_report/estate-crucible/report.json (evidence_report.py, generated branch), split per level app",
   "rules": "docs/language_status/cobolrt_rules.json",
-  "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are cumulative (S2 needs S1, S3 needs S2, S4 needs S3); S3: s3_job_proofs.py (tests/fixtures/s3_job_proofs.json, every step run through the generated job); S4: s4_cycle_proofs.py (tests/fixtures/s4_cycle_proofs.json, equal through its generated job in a cycle of batch jobs and online tasks that passed it data)"
+  "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are cumulative (S2 needs S1, S3 needs S2, S4 needs S3); S3: s3_job_proofs.py (tests/fixtures/s3_job_proofs.json, every step run through the generated job); S4: s4_cycle_proofs.py (tests/fixtures/s4_cycle_proofs.json, equal through its generated job in a cycle of batch jobs and online tasks that passed it data; one-way, batch to online only, for an estate with no batch job that reads online data, and labelled so)"
  }
 }

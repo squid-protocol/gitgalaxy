@@ -3516,6 +3516,142 @@ def _python_scope_names(text: str) -> tuple[set[str], set[str]]:
     return bound, module
 
 
+# #11125: `state_mutation` in python is a write into state that already exists. A plain `x = v` that is the first binding
+# of `x` in its function / class / module scope is a declaration (contract corollary 1). One linear token pass.
+_PY_BIND_TOKEN = re.compile(
+    r"""\"\"\"|'''|#[^\n]*+|\\\n|\*\*=|//=|<<=|>>=|==|!=|<=|>=|:=|->|[-+*/%@&|^]=|[=()\[\]{};:\n]"""
+)
+_PY_BIND_HEAD = re.compile(
+    r"[ \t]*+(?:async[ \t]++)?(def|class|for|with|import|from|global|nonlocal|except|if|elif|else|while|try|finally)\b"
+)
+_PY_BIND_NAMES = re.compile(_PY_NAME)
+_PY_BIND_TAIL = re.compile(_PY_NOT_AFTER + r"(" + _PY_NAME + r")[ \t]*+\Z")
+
+
+def _python_target_names(lhs: str) -> list[str] | None:
+    """The names an assignment target list binds, or None when a part writes into an object (`a.b`, `d[k]`)."""
+    names: list[str] = []
+    for part in _python_param_parts(lhs):
+        part = part.strip().lstrip("*").strip()
+        if len(part) > 1 and part[0] + part[-1] in ("()", "[]"):
+            inner = _python_target_names(part[1:-1]) if part.count(part[0]) < 8 else None
+            if inner is None:
+                return None
+            names.extend(inner)
+        elif part:
+            if not _PY_BIND_NAMES.fullmatch(part):
+                return None
+            names.append(part)
+    return names
+
+
+def _python_declaration_offsets(code: str) -> set[int]:
+    """Offsets of the `=` characters in `code` (literals blanked) that write no existing state: the `=` of a first
+    binding (`x = v`, `a, b = v`, `x := v`) and a keyword argument's on its own line inside a call."""
+    out: set[int] = set()
+    scopes: list[tuple[int, set[str], set[str]]] = [(-1, set(), set())]  # header indent, bound, global / nonlocal
+    start = depth = 0
+    quote = ""
+    equals: list[int] = []
+    walrus: list[int] = []
+    colon = -1
+
+    def statement(end: int) -> None:
+        text = code[start:end]
+        body = text.lstrip(" \t")
+        if not body.strip():
+            return
+        indent = len(text) - len(body)
+        # a statement after a header or `;` on the same line belongs to that line's scope
+        line = code.rfind("\n", 0, start) + 1
+        if line == start:
+            while len(scopes) > 1 and indent <= scopes[-1][0]:
+                scopes.pop()
+        _, bound, outer = scopes[-1]
+        for at in walrus:
+            m = _PY_BIND_TAIL.search(code, max(start, at - 130), at)
+            if m:
+                if m.group(1) not in bound and m.group(1) not in outer:
+                    out.add(at + 1)
+                bound.add(m.group(1))
+        head = _PY_BIND_HEAD.match(text)
+        word = head.group(1) if head else ""
+        rest = text[head.end() :] if head else text
+        if word in ("def", "class"):
+            name = _PY_BIND_NAMES.search(rest)
+            if name:
+                bound.add(name.group(0))
+            params: set[str] = set()
+            open_at, close_at = rest.find("("), rest.rfind(")")
+            if word == "def" and 0 <= open_at < close_at:
+                for part in _python_param_parts(rest[open_at + 1 : close_at]):
+                    pm = _REF_PARAM_NAME.match(part)
+                    if pm:
+                        params.add(pm.group(1))
+            scopes.append((indent, params, set()))
+        elif word == "for":
+            bound.update(_PY_BIND_NAMES.findall(rest.partition(" in ")[0]))
+        elif word in ("with", "except"):
+            bound.update(_SHADOW_AS.findall(rest))
+        elif word in ("import", "from"):
+            names = rest if word == "import" else rest.partition("import")[2]
+            for part in names.strip().strip("()").split(","):
+                words = part.split()
+                if words:
+                    bound.add(words[-1] if "as" in words else words[0].partition(".")[0])
+        elif word in ("global", "nonlocal"):
+            outer.update(_PY_BIND_NAMES.findall(rest))
+        elif equals:
+            if 0 <= colon < equals[0]:  # annotated: a declaration the rule never matches, but it binds
+                bound.update(_python_target_names(code[start:colon].strip()) or ())
+                return
+            left = start
+            targets: list[str] = []
+            writes = False
+            for at in equals:
+                found = _python_target_names(code[left:at].strip())
+                writes = writes or found is None or any(n in bound or n in outer for n in found)
+                targets.extend(found or ())
+                left = at + 1
+            if not writes:
+                out.add(equals[0])
+            bound.update(targets)
+
+    for m in _PY_BIND_TOKEN.finditer(code):
+        mark = m.group(0)
+        if mark in ('"""', "'''"):
+            quote = "" if quote == mark else quote or mark
+        elif quote or mark[0] in "#\\":
+            continue
+        elif mark in "([{":
+            depth += 1
+        elif mark in ")]}":
+            depth = max(0, depth - 1)
+        elif mark == ":=":
+            walrus.append(m.start())
+        elif mark == "=":
+            if depth:
+                out.add(m.start())  # a keyword argument or a default, never an assignment statement
+            else:
+                equals.append(m.start())
+        elif mark == ":" and not depth and not _PY_BIND_HEAD.match(code, start, m.start()):
+            colon = m.start()
+        elif mark in (";", "\n", ":") and not depth:
+            statement(m.start())
+            start, colon = m.end(), -1
+            equals.clear()
+            walrus.clear()
+        elif mark == "\n":
+            word = _PY_BIND_HEAD.match(code, m.end())
+            if word and word.group(1) in ("def", "class"):  # an unbalanced bracket: resynchronize
+                statement(m.start())
+                start, colon, depth = m.end(), -1, 0
+                equals.clear()
+                walrus.clear()
+    statement(len(code))
+    return out
+
+
 def _mark_python_shadowed_receivers(
     code: str, satellites: list[FunctionNode], shield: Callable[[str], str] = str
 ) -> None:
@@ -7138,6 +7274,11 @@ class StructuralExtractor:
                 default = default_scope_filter(seg_lang, rule_name, mapped_key)
                 if default:
                     filters[rule_name] = default
+        if seg_lang in ("python", "embedded_python") and "state_mutation" in filters:
+            # #11125: python's first binding is a declaration, not a write; both dialects share the syntax
+            filters["state_mutation"] += "+python_first_binding"
+        elif seg_lang in ("python", "embedded_python"):
+            filters["state_mutation"] = "python_first_binding"
         cache[seg_lang] = filters
         return filters
 
@@ -7481,6 +7622,9 @@ class StructuralExtractor:
             if extracted_parents:
                 # Store the top 3 parent entities to prevent massive string bloat on huge files
                 ghost_meta["parent_entity"] = ", ".join(list(dict.fromkeys(extracted_parents))[:3])
+
+            # #11125: dropped first bindings are not writes, but they still show the file is code (see below)
+            first_bindings = mitigation_telemetry.pop("first_bindings", 0)
 
             equations = self.comment_analysis(comment_stream, self.primary_lang_id, equations)
             if _doc_block_lines is not None:
@@ -8389,6 +8533,8 @@ class StructuralExtractor:
                 "total_control_flow_ratio": total_control_flow_ratio,
                 "metadata": ghost_meta,
                 "mitigation_telemetry": mitigation_telemetry,
+                # #11125: read only by the statistical auditor's density gates, never a signal or a report line
+                **({"first_bindings": first_bindings} if first_bindings else {}),
                 "token_mass": file_token_mass,
                 "financial_read_cost": (
                     round((file_token_mass / 1000000) * 3.00, 5) if file_token_mass is not None else None
@@ -9231,6 +9377,7 @@ class StructuralExtractor:
 
             # ---> NEW: Spatial Map for this segment <---
             spatial_map: dict[str, list[int]] = {}
+            first_bindings = 0
 
             # #3069: the fold_haystack view backing case-insensitive prefilter
             # gates. Computed lazily -- only languages with IGNORECASE rules
@@ -9293,9 +9440,12 @@ class StructuralExtractor:
                             matches = list(pattern.finditer(seg_code))
                         scope_filter_name = scope_filters.get(rule_name)
                         if scope_filter_name and matches:
+                            unfiltered = len(matches)
                             matches = self._apply_scope_filter(
                                 scope_filter_name, seg_lang, rule_name, seg_code, matches, scope_cache
                             )
+                            if "python_first_binding" in scope_filter_name:
+                                first_bindings += unfiltered - len(matches)
                         if hyphen_words and matches:
                             matches = [m for m in matches if not _glued_to_hyphen_word(seg_code, m.start(), m.end())]
                         # #3641: the same keyword-named methods the slicer adds, so
@@ -9469,6 +9619,8 @@ class StructuralExtractor:
             for hits in spatial_map.values():
                 hits.sort()
             segment_spatial_maps.append(spatial_map)
+            if first_bindings:
+                mitigations["first_bindings"] = mitigations.get("first_bindings", 0) + first_bindings
 
         return counts, mitigations, segment_spatial_maps, extracted_parents, threat_locations
 
@@ -15416,6 +15568,18 @@ class StructuralExtractor:
             for part in filter_name.split("+"):
                 matches = self._apply_scope_filter(part, seg_lang, rule_name, code, matches, cache)
             return matches
+        if filter_name == "python_first_binding":
+            declarations = cache.get("python_first_binding")
+            if declarations is None:
+                safe = self._outside_literals_stream(seg_lang, rule_name, code, cache)
+                declarations = cache["python_first_binding"] = _python_declaration_offsets(safe)
+            # a `global` / `nonlocal` statement declares too; the write it allows is what counts
+            return [
+                m
+                for m in matches
+                if m.group() not in ("global", "nonlocal")
+                and not (m.group().endswith("=") and m.end() - 1 in declarations)
+            ]
         if filter_name == "python_bitwise_per_operator":
             # #9585: one hit per operator. The rule matches a line once, up to its first operator, and only on a line that
             # can hold a value expression; the further operators of that line are added here, from the shielded copy.

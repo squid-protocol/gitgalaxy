@@ -3906,11 +3906,11 @@
       "cpp/NVDA/contributors.txt": {},
       "cpp/NVDA/copying.txt": {},
       "cpp/NVDA/core.py": {
-        "Compute Cores": 8,
+        "Compute Cores": 9,
         "Defensive Guards": 9,
         "Encapsulated Accessors": 4,
         "Generic / Templated Code": 1,
-        "Many-Argument Workhorses": 7,
+        "Many-Argument Workhorses": 6,
         "Parameter Forwarders": 5
       },
       "cpp/NVDA/ensureuv.ps1": {
@@ -5436,10 +5436,10 @@
         "Parameter Forwarders": 1
       },
       "embedded_python/meow_turtle/boot.py": {
-        "Compute Cores": 2,
+        "Compute Cores": 1,
         "Defensive Guards": 10,
         "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 7,
+        "Parameter Forwarders": 8,
         "Type Conversions": 1
       },
       "embedded_python/meow_turtle/diagnostics.py": {
@@ -5760,7 +5760,8 @@
       "fortran/wrf/configure_reader.py": {
         "Branch-Dense Kernels": 2,
         "Compute Cores": 5,
-        "Many-Argument Workhorses": 10,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 9,
         "Type Conversions": 1
       },
       "fortran/wrf/gen_be_wrapper.ksh": {},
@@ -11375,11 +11376,11 @@
       "python/airflow/s3.py": {
         "Annotated / Decorated Methods": 15,
         "Branch-Dense Kernels": 2,
-        "Compute Cores": 4,
+        "Compute Cores": 5,
         "Defensive Guards": 9,
         "Encapsulated Accessors": 2,
         "Generic / Templated Code": 1,
-        "Many-Argument Workhorses": 22,
+        "Many-Argument Workhorses": 21,
         "Type Conversions": 1
       },
       "python/airflow/scheduler_job_runner.py": {
@@ -11388,7 +11389,8 @@
         "Defensive Guards": 8,
         "Encapsulated Accessors": 11,
         "Generic / Templated Code": 4,
-        "Many-Argument Workhorses": 31,
+        "Many-Argument Workhorses": 30,
+        "State Mutators": 1,
         "Type Conversions": 2
       }
     },
@@ -11397,18 +11399,17 @@
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": {
         "Annotated / Decorated Methods": 2,
         "Compute Cores": 1,
-        "Generic / Templated Code": 9,
+        "Generic / Templated Code": 10,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 21,
-        "Type Conversions": 7
+        "Type Conversions": 6
       },
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": {
         "Annotated / Decorated Methods": 5,
-        "Compute Cores": 1,
         "Encapsulated Accessors": 1,
         "Generic / Templated Code": 3,
         "Many-Argument Workhorses": 3,
-        "Parameter Forwarders": 9,
+        "Parameter Forwarders": 10,
         "State Mutators": 1,
         "Type Conversions": 2
       },
@@ -11460,10 +11461,10 @@
         "Compute Cores": 156,
         "Defensive Guards": 37,
         "Encapsulated Accessors": 5,
-        "Many-Argument Workhorses": 75,
-        "Parameter Forwarders": 150,
+        "Many-Argument Workhorses": 73,
+        "Parameter Forwarders": 151,
         "State Mutators": 3,
-        "Type Conversions": 4
+        "Type Conversions": 5
       }
     },
     "python/django_db_tests": {
@@ -11485,9 +11486,9 @@
       "python/fastapi/fastapi/__init__.py": {},
       "python/fastapi/fastapi/__main__.py": {},
       "python/fastapi/fastapi/applications.py": {
-        "Compute Cores": 2,
+        "Compute Cores": 3,
         "Generic / Templated Code": 8,
-        "Many-Argument Workhorses": 14,
+        "Many-Argument Workhorses": 13,
         "Parameter Forwarders": 6,
         "State Mutators": 1,
         "Type Conversions": 1
@@ -11576,8 +11577,9 @@
       },
       "python/fastapi/tests/test_additional_properties_bool.py": {
         "Annotated / Decorated Methods": 1,
-        "Defensive Guards": 2,
-        "Many-Argument Workhorses": 1
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_additional_response_extra.py": {
         "Annotated / Decorated Methods": 1,
@@ -11639,13 +11641,14 @@
         "Parameter Forwarders": 2
       },
       "python/fastapi/tests/test_callable_endpoint.py": {
-        "Defensive Guards": 1,
-        "Parameter Forwarders": 1
+        "Parameter Forwarders": 1,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_compat.py": {
-        "Defensive Guards": 6,
+        "Defensive Guards": 5,
         "Generic / Templated Code": 4,
-        "Parameter Forwarders": 1
+        "Parameter Forwarders": 1,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_computed_fields.py": {
         "Annotated / Decorated Methods": 3,
@@ -11670,7 +11673,8 @@
       },
       "python/fastapi/tests/test_custom_swagger_ui_redirect.py": {
         "Annotated / Decorated Methods": 1,
-        "Defensive Guards": 3
+        "Defensive Guards": 2,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_datastructures.py": {
         "Annotated / Decorated Methods": 1,
@@ -11691,7 +11695,7 @@
         "Defensive Guards": 14
       },
       "python/fastapi/tests/test_dependencies_utils.py": {
-        "Defensive Guards": 1
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_dependency_after_yield_raise.py": {
         "Defensive Guards": 4,
@@ -11702,10 +11706,10 @@
       "python/fastapi/tests/test_dependency_after_yield_streaming.py": {
         "Annotated / Decorated Methods": 4,
         "Branch-Dense Kernels": 1,
-        "Defensive Guards": 5,
+        "Defensive Guards": 2,
         "Generic / Templated Code": 1,
         "Parameter Forwarders": 6,
-        "Test Methods": 2,
+        "Test Methods": 5,
         "Type Conversions": 1
       },
       "python/fastapi/tests/test_dependency_after_yield_websockets.py": {
@@ -11825,9 +11829,10 @@
       },
       "python/fastapi/tests/test_enforce_once_required_parameter.py": {
         "Annotated / Decorated Methods": 1,
-        "Defensive Guards": 2,
+        "Defensive Guards": 1,
         "Encapsulated Accessors": 2,
-        "Many-Argument Workhorses": 1
+        "Many-Argument Workhorses": 1,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_exception_handlers.py": {
         "Annotated / Decorated Methods": 4,
@@ -11837,9 +11842,10 @@
       },
       "python/fastapi/tests/test_extra_routes.py": {
         "Annotated / Decorated Methods": 6,
-        "Defensive Guards": 7,
+        "Defensive Guards": 6,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 1
+        "Parameter Forwarders": 1,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_fastapi_cli.py": {
         "Defensive Guards": 1,
@@ -11891,8 +11897,8 @@
       },
       "python/fastapi/tests/test_get_request_body.py": {
         "Annotated / Decorated Methods": 1,
-        "Defensive Guards": 1,
-        "Many-Argument Workhorses": 1
+        "Many-Argument Workhorses": 1,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_http_connection_injection.py": {
         "Annotated / Decorated Methods": 2,
@@ -11916,9 +11922,8 @@
       },
       "python/fastapi/tests/test_inherited_custom_class.py": {
         "Annotated / Decorated Methods": 4,
-        "Defensive Guards": 1,
         "Parameter Forwarders": 2,
-        "Test Methods": 1
+        "Test Methods": 2
       },
       "python/fastapi/tests/test_invalid_path_param.py": {
         "Annotated / Decorated Methods": 4,
@@ -11938,9 +11943,9 @@
         "Annotated / Decorated Methods": 2,
         "Branch-Dense Kernels": 2,
         "Callbacks & Closures": 1,
-        "Defensive Guards": 17,
+        "Defensive Guards": 11,
         "Parameter Forwarders": 4,
-        "Test Methods": 5,
+        "Test Methods": 11,
         "Type Conversions": 1
       },
       "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": {
@@ -11972,7 +11977,8 @@
       },
       "python/fastapi/tests/test_no_swagger_ui_redirect.py": {
         "Annotated / Decorated Methods": 1,
-        "Defensive Guards": 3
+        "Defensive Guards": 1,
+        "Test Methods": 2
       },
       "python/fastapi/tests/test_openapi_cache_root_path.py": {
         "Annotated / Decorated Methods": 4,
@@ -12008,7 +12014,8 @@
       },
       "python/fastapi/tests/test_openapi_servers.py": {
         "Annotated / Decorated Methods": 1,
-        "Defensive Guards": 2
+        "Defensive Guards": 1,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_operations_signatures.py": {
         "Defensive Guards": 1
@@ -12027,9 +12034,9 @@
       },
       "python/fastapi/tests/test_param_in_path_and_dependency.py": {
         "Annotated / Decorated Methods": 1,
-        "Defensive Guards": 1,
         "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 1
+        "Parameter Forwarders": 1,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_param_include_in_schema.py": {
         "Annotated / Decorated Methods": 4,
@@ -12043,7 +12050,8 @@
         "Test Methods": 25
       },
       "python/fastapi/tests/test_path.py": {
-        "Defensive Guards": 75
+        "Defensive Guards": 74,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_put_no_body.py": {
         "Annotated / Decorated Methods": 1,
@@ -12060,7 +12068,8 @@
         "Defensive Guards": 1
       },
       "python/fastapi/tests/test_query.py": {
-        "Defensive Guards": 29
+        "Defensive Guards": 28,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_query_cookie_header_model_extra_params.py": {
         "Annotated / Decorated Methods": 3,
@@ -12082,8 +12091,8 @@
       },
       "python/fastapi/tests/test_repeated_cookie_headers.py": {
         "Annotated / Decorated Methods": 2,
-        "Defensive Guards": 1,
-        "Parameter Forwarders": 2
+        "Parameter Forwarders": 2,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_repeated_dependency_schema.py": {
         "Annotated / Decorated Methods": 1,
@@ -12112,7 +12121,8 @@
       },
       "python/fastapi/tests/test_required_noneable.py": {
         "Annotated / Decorated Methods": 3,
-        "Defensive Guards": 7
+        "Defensive Guards": 3,
+        "Test Methods": 4
       },
       "python/fastapi/tests/test_response_by_alias.py": {
         "Annotated / Decorated Methods": 9,
@@ -12149,13 +12159,11 @@
       },
       "python/fastapi/tests/test_response_model_data_filter.py": {
         "Annotated / Decorated Methods": 3,
-        "Defensive Guards": 1,
-        "Test Methods": 2
+        "Test Methods": 3
       },
       "python/fastapi/tests/test_response_model_data_filter_no_inheritance.py": {
         "Annotated / Decorated Methods": 3,
-        "Defensive Guards": 1,
-        "Test Methods": 2
+        "Test Methods": 3
       },
       "python/fastapi/tests/test_response_model_default_factory.py": {
         "Annotated / Decorated Methods": 2,
@@ -12180,8 +12188,8 @@
       },
       "python/fastapi/tests/test_route_scope.py": {
         "Annotated / Decorated Methods": 2,
-        "Defensive Guards": 4,
-        "Test Methods": 1
+        "Defensive Guards": 2,
+        "Test Methods": 3
       },
       "python/fastapi/tests/test_router_circular_import.py": {
         "Test Methods": 1
@@ -12393,8 +12401,7 @@
       },
       "python/fastapi/tests/test_serialize_response.py": {
         "Annotated / Decorated Methods": 3,
-        "Defensive Guards": 2,
-        "Test Methods": 1
+        "Test Methods": 3
       },
       "python/fastapi/tests/test_serialize_response_dataclass.py": {
         "Annotated / Decorated Methods": 7,
@@ -12402,12 +12409,11 @@
       },
       "python/fastapi/tests/test_serialize_response_model.py": {
         "Annotated / Decorated Methods": 8,
-        "Defensive Guards": 3,
-        "Test Methods": 5
+        "Test Methods": 8
       },
       "python/fastapi/tests/test_skip_defaults.py": {
         "Annotated / Decorated Methods": 5,
-        "Defensive Guards": 5
+        "Test Methods": 5
       },
       "python/fastapi/tests/test_sse.py": {
         "Annotated / Decorated Methods": 10,
@@ -12431,8 +12437,8 @@
       },
       "python/fastapi/tests/test_stream_cancellation.py": {
         "Compute Cores": 1,
-        "Defensive Guards": 2,
         "Generic / Templated Code": 2,
+        "Test Methods": 2,
         "Type Conversions": 2
       },
       "python/fastapi/tests/test_stream_json_validation_error.py": {
@@ -12441,15 +12447,18 @@
       },
       "python/fastapi/tests/test_strict_content_type_app_level.py": {
         "Annotated / Decorated Methods": 2,
-        "Defensive Guards": 4
+        "Defensive Guards": 3,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_strict_content_type_nested.py": {
         "Annotated / Decorated Methods": 4,
-        "Defensive Guards": 8
+        "Defensive Guards": 2,
+        "Test Methods": 6
       },
       "python/fastapi/tests/test_strict_content_type_router_level.py": {
         "Annotated / Decorated Methods": 3,
-        "Defensive Guards": 6
+        "Defensive Guards": 1,
+        "Test Methods": 5
       },
       "python/fastapi/tests/test_stringified_annotation_dependency.py": {
         "Annotated / Decorated Methods": 2,
@@ -12472,7 +12481,8 @@
       },
       "python/fastapi/tests/test_swagger_ui_init_oauth.py": {
         "Annotated / Decorated Methods": 1,
-        "Defensive Guards": 2
+        "Defensive Guards": 1,
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_top_level_security_scheme_in_openapi.py": {
         "Annotated / Decorated Methods": 1,
@@ -12504,10 +12514,10 @@
         "Many-Argument Workhorses": 1
       },
       "python/fastapi/tests/test_union_forms.py": {
-        "Defensive Guards": 3,
+        "Defensive Guards": 2,
         "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 1,
-        "Test Methods": 1
+        "Test Methods": 2
       },
       "python/fastapi/tests/test_union_inherited_body.py": {
         "Annotated / Decorated Methods": 1,
@@ -12539,7 +12549,7 @@
       },
       "python/fastapi/tests/test_wrapped_method_forward_reference.py": {
         "Annotated / Decorated Methods": 2,
-        "Defensive Guards": 1
+        "Test Methods": 1
       },
       "python/fastapi/tests/test_ws_dependencies.py": {
         "Annotated / Decorated Methods": 3,
@@ -12607,7 +12617,7 @@
         "Parameter Forwarders": 3
       },
       "python/micropython_usb_tls/usb_simple_host_pyusb.py": {
-        "Many-Argument Workhorses": 1
+        "Compute Cores": 1
       }
     },
     "python/numpy": {
@@ -12630,9 +12640,9 @@
         "Annotated / Decorated Methods": 15,
         "Branch-Dense Kernels": 2,
         "Compute Cores": 27,
-        "Defensive Guards": 28,
+        "Defensive Guards": 30,
         "Encapsulated Accessors": 24,
-        "Many-Argument Workhorses": 98,
+        "Many-Argument Workhorses": 96,
         "Parameter Forwarders": 50,
         "State Mutators": 14,
         "Type Conversions": 10
@@ -12720,8 +12730,8 @@
     },
     "python/opencv_dnn_conversion": {
       "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": {
-        "Many-Argument Workhorses": 1,
-        "Parameter Forwarders": 1
+        "Parameter Forwarders": 1,
+        "State Mutators": 1
       }
     },
     "python/pip_vendored_requests": {
@@ -12765,11 +12775,11 @@
     "python/twisted": {
       "python/twisted/defer.py": {
         "Annotated / Decorated Methods": 4,
-        "Compute Cores": 18,
+        "Compute Cores": 19,
         "Defensive Guards": 17,
         "Encapsulated Accessors": 11,
-        "Generic / Templated Code": 38,
-        "Many-Argument Workhorses": 12,
+        "Generic / Templated Code": 39,
+        "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 12,
         "State Mutators": 2,
         "Type Conversions": 2

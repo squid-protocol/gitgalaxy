@@ -104,6 +104,14 @@ def _js_calls_out_pre_shield(text: str) -> str:
     return _FOR_OF.sub(_blank_for_of, text)
 
 
+# #11125: a `state_mutation` write target (shared with typescript): a name, or a cast `(x as T)` with a member after it,
+# then members, subscripts, non-null `!` and calls whose result is written into (`m.get(k).y`).
+_NAME = r"[" + ID_START + r"$][" + ID_CONTINUE + r"$]*"
+_LVALUE = (
+    r"(?:\([^()\n]{1,120}\)(?=!?(?:\??\.|\[))|" + _NAME + r")"
+    r"(?:!?(?:\??\." + _NAME + r"|\[[^\]\n]{0,80}\])|\([^()\n]{0,120}\)(?=!?[.\[]))*"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "ES2025 / React 19 / Node 22+",
@@ -430,20 +438,11 @@ DEFINITION: dict[str, Any] = {
             # (`bar={x}`), not a statement.
             # #9935: a `{` that opens a destructuring PATTERN (after `const`/`let`/`var`, `(`, `,` or `=`; a `:` is left out because `case 1: {` opens a block) is not a block,
             # so a default inside it (`const { depth = 1 } = o`, `function f({ a = 1 })`) declares, it does not write.
-            r"(?:^|[;})]|(?<![=,(])(?<![=,(][ \t])(?<!\bconst)(?<!\bconst[ \t])(?<!\blet)(?<!\blet[ \t])(?<!\bvar)(?<!\bvar[ \t])\{)[ \t]*["
-            + ID_START
-            + r"$]["
-            + ID_CONTINUE
-            + r"$]*(?:\.["
-            + ID_START
-            + r"$]["
-            + ID_CONTINUE
-            + r"$]*|\?\.["
-            + ID_START
-            + r"$]["
-            + ID_CONTINUE
-            + r"$]*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*(?:[-+*/%&|^]|\*\*|<<|>>>?|&&|\|\||\?\?)?=(?![=>{\"'`])(?![^\n(]{0,300},[ \t]*$)"
+            # #11125: statement starts also cover `else x =`, `case A: x =`, `for (i =`, `!(x =` and the
+            # comma after `i++,`. The lvalue may be headed by a cast or a call: `(x as T).y =`, `get(k).y =`.
+            r"(?:(?:^|[;})]|(?<![=,(])(?<![=,(][ \t])(?<!\bconst)(?<!\bconst[ \t])(?<!\blet)(?<!\blet[ \t])(?<!\bvar)(?<!\bvar[ \t])\{)|\belse(?=[ \t])|\bdefault:|\bcase[ \t][^\n:?]{1,80}:|\bfor[ \t]?\(|!\("
+            r"|(?<=\+\+,)|(?<=--,))[ \t]*" + _LVALUE
+            + r"[ \t]*(?:[-+*/%&|^]|\*\*|<<|>>>?|&&|\|\||\?\?)?=(?![=>{\"'`])(?![^\n(]{0,300},[ \t]*$)"
             r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_$(]"
             # #11125: writes in expression position. A spaced compound assignment is never a declaration
             # or a default (the space keeps regex literals `/[^=]+=/` out); a plain `=` counts after
@@ -454,8 +453,10 @@ DEFINITION: dict[str, Any] = {
             r"[ \t]*[" + ID_START + r"$][" + ID_CONTINUE + r"$]*"
             r"(?:\??\.[" + ID_START + r"$][" + ID_CONTINUE + r"$]*|\[[^\]\n]{0,80}\])*"
             r"[ \t]*=(?![=>])"
-            # `delete obj.k` / `delete obj[k]`
-            r"|\bdelete[ \t]+[" + ID_START + r"$][" + ID_CONTINUE + r"$]*(?=\??\.|\[)"
+            # #11125: the second write of a chain (`a = b = c`): a target between two `=`.
+            r"|(?<==[ \t])(?<![=!<>]=[ \t])" + _LVALUE + r"[ \t]*=(?![=>])"
+            # `delete obj.k` / `delete obj[k]` / `delete (x as any).k`
+            r"|\bdelete[ \t]+(?:\([^()\n]{1,120}\)|" + _NAME + r")(?=!?(?:\??\.|\[))"
             # #9843: a destructuring swap `[a, b] = [b, a]` writes both names
             r"|(?:^|[;{})])[ \t]*\[[^\]\n]{0,80}\][ \t]*=(?![=>])"
             r"|\bsetState[ \t]*\("

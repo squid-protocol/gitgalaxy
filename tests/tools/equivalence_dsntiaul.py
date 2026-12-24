@@ -220,11 +220,11 @@ def _left(job_dir: Path) -> dict[str, bytes]:
     return out
 
 
-def can_run_java() -> bool:
-    """A JDK, the Db2 JDBC jar and the Spring jars are all here."""
+def can_run_java(db2_jar: bool = True) -> bool:
+    """A JDK, the Spring jars and (for a job that uses Db2) the Db2 JDBC jar are all here."""
     return bool(
         jdk_bin()
-        and JAR.is_file()
+        and (JAR.is_file() or not db2_jar)
         and spring.classpath() is not None
         and shutil.which("javac")
         and shutil.which("java")
@@ -232,10 +232,18 @@ def can_run_java() -> bool:
 
 
 def run_generated(
-    work: Path, case: dict[str, Any], jcl: Path, job: str, sources: dict[str, tuple[int, bytes]], jvm: tuple[str, ...]
+    work: Path,
+    case: dict[str, Any] | None,
+    jcl: Path,
+    job: str,
+    sources: dict[str, tuple[int, bytes]],
+    jvm: tuple[str, ...],
+    written_by: Path | None = None,
+    modes: tuple[str, ...] = ("strict", "skip"),
 ) -> dict[str, Any]:
-    """The forge's generated Spring Batch job of this one JCL, run (strict) on the case's Db2 from the source datasets:
-    its result, COMPLETED with no failed step, or refused by name."""
+    """The forge's generated Spring Batch job of this one JCL, run (strict) from the source datasets, on the case's Db2
+    (no `case`: a job with no Db2 step): its result, COMPLETED with no failed step, or refused by name. `written_by` is
+    another JCL of the estate that writes a source: the DCB its DDs state for it joins the facts the forge reads."""
     from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
 
     estate = work / "estate"
@@ -247,14 +255,21 @@ def run_generated(
     for dsn, (reclen, held) in sources.items():
         (work / "seeds" / "src" / dsn).write_bytes(held)
         seeds[dsn] = {"lrecl": reclen, "chain_feed": {"case": "src", "dd": dsn}}
+    if written_by is not None:
+        shutil.copyfile(written_by, estate / "jcl" / written_by.name)
     ir = load_galaxy_ir(scan_to_db(estate, work / "scan"))
+    dcb = {}
+    for d in ir.job_dds() if written_by is not None else ():
+        if d["file"] == f"jcl/{written_by.name}" and d.get("dsn") in sources and d.get("lrecl") and d.get("recfm"):
+            dcb[d["dsn"]] = {"job": job, "lrecl": d["lrecl"], "recfm": d["recfm"]}
     # the JCL alone has no COBOL job, so the forge would only list this one (#10492): it is asked for by name
-    forge = spring.forge_estate(ir, estate, "cbl", {job: jcl.name}, utility_jobs=(job,))
+    forge = spring.forge_estate(ir, estate, "cbl", {job: jcl.name}, datasets=dcb, utility_jobs=(job,))
     shutil.rmtree(work / "datasets", ignore_errors=True)
     shutil.rmtree(work / "build", ignore_errors=True)
     try:
         ran = spring.run_forged(forge, {}, work / "datasets", work / "build", seeds, outputs=work / "seeds",
-                                jvm=(*db2.java_props(case).split(), *jvm), extra_jars=(JAR,))  # fmt: skip
+                                modes=modes, jvm=(*(db2.java_props(case).split() if case else ()), *jvm),
+                                extra_jars=(JAR,) if case else ())  # fmt: skip
     except RuntimeError as e:
         raise Refused(f"the generated job did not run: {str(e).strip()[-600:]}") from e
     jobs = (ran or {}).get("strict", {})

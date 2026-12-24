@@ -109,6 +109,12 @@ A job that unloads Db2 tables with IBM's DSNTIAUL (CardDemo TRANEXTR; `assumed`,
 JCL (#10497, `equivalence_dsntiaul.py`): model against the generated Spring job, on a real Db2, dataset by dataset.
 A job that queries Db2 with DSNTEP2 (CBSA BTCHSQL; `assumed` too) is one `"dsntep2"` step (#11322, `equivalence_dsntep2.py`):
 the JCL's SQL run by Db2 itself against the generated Spring job, return code and row by row.
+A job that makes a PDF with the TXT2PDF exec (CardDemo TXT2PDF1; `assumed` too) is one `"txt2pdf"` step (#11320,
+`equivalence_txt2pdf.py`): the generated Spring job's PDF read back against the page its input should give.
+A job that builds a Db2 schema with DSNTIAD (GenApp GENADB2; `assumed` too) is one `"dsntiad"` step (#11322,
+`equivalence_dsntiad.py`): the tables, keys, privileges and rows the generated Spring job leaves, against Db2's own.
+A job that sends a data set with the batch FTP client (CardDemo FTPJCLS; `assumed` too) is one `"ftp"` step (#10493,
+`equivalence_ftp.py`): the file the generated Spring job leaves on a test FTP server, byte for byte.
 """
 
 from __future__ import annotations
@@ -160,6 +166,7 @@ MADE_UP_INPUTS = frozenset(
     {
         ("aws-mainframe-modernization-carddemo", "INTRDRJ1", "AWS.M2.CARDEMO.FTP.TEST"),
         ("aws-mainframe-modernization-carddemo", "INTRDRJ2", "AWS.M2.CARDEMO.FTP.TEST.BKUP"),
+        ("aws-mainframe-modernization-carddemo", "FTPJCLS", "AWS.M2.CARDEMO.FTP.TEST"),  # owner ruling 2026-12-23
     }
 )
 MADE_UP_STATEMENT = "the data and the record length are made up (owner ruling 2026-12-08, #10497)"
@@ -285,6 +292,15 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
             continue
         if "dsntep2" in step:  # it reads Db2 and writes a report, no dataset
             out[name] = {"kind": "dsntep2", "program": "DSNTEP2", "corpus": job.get("corpus"), "datasets": {}}
+            continue
+        if "txt2pdf" in step:  # its datasets are the JCL's, read when the case runs
+            out[name] = {"kind": "txt2pdf", "program": "TXT2PDF", "corpus": job.get("corpus"), "datasets": {}}
+            continue
+        if "dsntiad" in step:  # it leaves Db2 tables, no dataset
+            out[name] = {"kind": "dsntiad", "program": "DSNTIAD", "corpus": job.get("corpus"), "datasets": {}}
+            continue
+        if "ftp" in step:  # it leaves a file on a server, no dataset
+            out[name] = {"kind": "ftp", "program": "FTP", "corpus": job.get("corpus"), "datasets": {}}
             continue
         spec = step.get("idcams")
         if spec is None:
@@ -938,7 +954,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     one_sort = len(steps) == 1 and (cases.get(names[0]) or {}).get("program") == DFSORT_PROGRAM
     # a one-step program job whose case is that JCL job's own step (READXREF: STEP05 is its only program step, #10497)
     one_read = len(steps) == 1 and bool(job.get("job")) and (cases.get(names[0]) or {}).get("job") == job["job"]
-    one_unload = len(steps) == 1 and bool({"dsntiaul", "dsntep2"} & set(steps[0]))  # a whole JCL job in one step
+    one_unload = len(steps) == 1 and bool(
+        {"dsntiaul", "dsntep2", "dsntiad", "txt2pdf", "ftp"} & set(steps[0])
+    )  # a whole JCL job in one step
     if len(steps) < 2 and not (program_less or one_sort or one_read or one_unload):
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
     # an IMS or Db2 step is proven only as a whole job (#10497): that JCL job's own step, with nothing wired to it. Inside
@@ -1005,6 +1023,21 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
 
             tep2.check(job, step)
             what = "batch"
+        elif "txt2pdf" in step:
+            import equivalence_txt2pdf as txt2pdf  # (it imports this module)
+
+            txt2pdf.check(job, step)
+            what = "batch"
+        elif "dsntiad" in step:
+            import equivalence_dsntiad as build  # (it imports this module)
+
+            build.check(job, step)
+            what = "batch"
+        elif "ftp" in step:
+            import equivalence_ftp as ftp  # (it imports this module)
+
+            ftp.check(job, step)
+            what = "batch"
         elif "cics" in step:
             _check_cics(job, step, case)
             what = "batch"
@@ -1070,6 +1103,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "idcams",
         "dsntiaul",
         "dsntep2",
+        "txt2pdf",
+        "ftp",
+        "dsntiad",
         "forged_job",
         "parm",
         "made_up",
@@ -1493,6 +1529,21 @@ def run_case(
             import equivalence_dsntep2 as tep2  # (it imports this module)
 
             ok &= tep2.run(job, step, report, utility_corpus, work, cobol_only)
+            continue
+        if "txt2pdf" in step:
+            import equivalence_txt2pdf as txt2pdf  # (it imports this module)
+
+            ok &= txt2pdf.run(api, job, step, report, utility_corpus, work, cobol_only)
+            continue
+        if "dsntiad" in step:
+            import equivalence_dsntiad as build  # (it imports this module)
+
+            ok &= build.run(job, step, report, utility_corpus, work, cobol_only)
+            continue
+        if "ftp" in step:
+            import equivalence_ftp as ftp  # (it imports this module)
+
+            ok &= ftp.run(job, step, report, utility_corpus, work, cobol_only)
             continue
         if "cics" in step:
             det_dir = (step_ports or {}).get(name)

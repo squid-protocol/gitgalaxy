@@ -13,6 +13,9 @@ than guessed. Driven through `StructuralExtractor.splice()`, the path a scan tak
 
 from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.core.python_outside_receivers import (
+    class_self_origins,
+    drop_rebound_origins,
+    inherit_self_facts,
     is_constructor_chain,
     is_outside_receiver,
     outside_names,
@@ -130,3 +133,39 @@ def test_a_name_the_module_rebinds_is_judged_by_what_binds_it():
     outside = frozenset({"sys"})
     assert is_outside_receiver("sys", {}, {}, frozenset(), outside)
     assert not is_outside_receiver("sys", {}, {"sys": "make_sys"}, frozenset(), outside)
+
+
+def test_a_none_placeholder_does_not_hide_where_a_receiver_comes_from():
+    start = _types("def start(self):\n    self.done = None\n    self.done = threading.Event()\n    self.done.set()\n")
+    assert start["start"]["@from:self.done"] == "threading"
+    stop = _types("def stop(self):\n    self.done = None\n    log()\n")
+    assert stop["stop"]["@none:self.done"] == "1"
+
+
+def test_lower_case_library_factories():
+    for chain in ("collections.defaultdict", "deque", "Path.cwd", "datetime.datetime.now", "dt.date.today"):
+        assert is_constructor_chain(chain), chain
+    for chain in ("now", "self.now", "typing.cast", "functools.reduce"):
+        assert not is_constructor_chain(chain), chain
+
+
+def test_a_class_attribute_is_a_librarys_only_if_every_binding_is():
+    key, outside = ("python", "Job"), frozenset({"threading"})
+    event = {"self.done": "Event", "@from:self.done": "threading"}
+    none = {"self.done": "", "@none:self.done": "1"}
+    assert class_self_origins([(key, none, outside), (key, event, outside)])[key] == {"@from:self.done": "@outside"}
+    assert class_self_origins([(key, event, outside), (key, {"self.done": "Jar"}, outside)])[key] == {}
+    # the file that binds it judges the import: `threading` is a repo module there
+    assert class_self_origins([(key, event, frozenset())])[key] == {}
+
+
+def test_a_rebinding_replaces_an_inherited_origin():
+    held = {}
+    inherit_self_facts(held, {"self.done": "Event", "@from:self.done": "@outside"})
+    drop_rebound_origins(held, {"self.done": "", "@none:self.done": "1"})
+    assert held["@from:self.done"] == "@outside"
+    drop_rebound_origins(held, {"self.done": "Jar"})
+    assert "@from:self.done" not in held
+    inherit_self_facts(held, {"self.done": "Event", "@from:self.done": "@outside"})
+    inherit_self_facts(held, {"self.done": "Jar"})
+    assert "@from:self.done" not in held

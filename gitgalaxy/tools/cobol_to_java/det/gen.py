@@ -179,6 +179,8 @@ class Gen:
     def __init__(self, prog: Program, structured: bool = False):
         self.comments: Any = None  # #10815: comments.SourceComments of the main program (None: none carried)
         self.write_only_pointers: set[str] = set()  # program.write_only_pointers
+        self.link_writes: Callable[[str], list[tuple[int, int]] | None] | None = None  # #10822: link_readonly.reader
+        self.link_written: tuple[L.Item, list[tuple[int, int]], set[str]] | None = None  # this EXEC CICS LINK's
         self.entry_address_pointers: set[str] = set()  # program.entry_address_pointers (#11509)
         self.overlaid_pointers: set[str] = set()  # program.overlaid_pointers (#4771)
         self.pointer_views: set[str] = set()  # program.pointer_views (#4771)
@@ -1380,6 +1382,7 @@ class Gen:
         (digit_written): elsewhere the bytes may be no number (MOVE SPACES), and a statement with phrases of its own
         runs them before the unpack: both are violations -- those items stay byte storage. A write that can transfer control (return, throw, jump, break, continue) is wrapped in try / finally
         so every exit leaves the typed fields as the bytes are (#10822)."""
+        link, self.link_written = self.link_written, None
         if self.view_need or self.view_release:
             lines = self.view_switches(s, lines, ind)
         if not self.touched:
@@ -1421,7 +1424,7 @@ class Gen:
         nested = bool(s.body or s.orelse or any(s.phrases.values()))
         unpacks = []
         for grp in written:
-            exact = set() if nested else self.digit_written(s, grp)
+            exact = set() if nested else self.digit_written(s, grp) | self.link_kept(grp, link)
             if exact:
                 self.initialized.add(id(grp))  # (its numbers left lifted are exact: unpack_ reads them back)
             for x in grp.walk():
@@ -1439,6 +1442,27 @@ class Gen:
             *(f"{ind}    {u}" for u in unpacks),
             f"{ind}}}",
         ]
+
+    def link_kept(self, grp: L.Item, link: tuple[L.Item, list[tuple[int, int]], set[str]] | None) -> set[int]:
+        """#10822: the items of the synced group `grp` a LINK leaves as they were packed: those of the COMMAREA's
+        record lying wholly outside what the callee may write (link_readonly) and outside RESP / RESP2. An item under
+        OCCURS, or a record whose length varies, is not judged."""
+        if link is None:
+            return set()
+        area, writes, sets = link
+        record = area.record or area
+        if any(x.depending for x in record.walk()):
+            return set()
+        written = [(area.offset + a, area.offset + b) for a, b in writes]
+        written += [(x.offset, x.offset + x.size * x.occurs) for x in record.walk() if x.name.upper() in sets]
+        return {
+            id(x)
+            for x in grp.walk()
+            if (x.record or x) is record
+            and x.occurs == 1
+            and not _occurs_chain(x)
+            and all(x.offset + x.size <= a or b <= x.offset for a, b in written)
+        }
 
     def digit_written(self, s: S.Stmt, grp: L.Item) -> set[int]:
         """#10822: the items of the synced group `grp` that hold a number after this statement wrote the group, so a

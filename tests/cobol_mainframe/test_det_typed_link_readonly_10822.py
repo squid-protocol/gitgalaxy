@@ -1,0 +1,264 @@
+"""#10822: a LINK leaves the caller's numbers typed where the callee never writes them in its DFHCOMMAREA (all of them
+when it only reads it), when the program name is certain and the callee's source beside the caller proves it.
+Anything else keeps them bytes."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from gitgalaxy.tools.cobol_to_java.det import link_readonly
+from gitgalaxy.tools.cobol_to_java.det import program as P
+
+pytest.importorskip("tree_sitter_language_pack")
+
+STUB = (
+    "package com.x.service;\nimport com.x.cics.CicsTask;\npublic class CallerService {\n"
+    "    public void runTask(CicsTask task) {}\n}\n"
+)
+AREA = (
+    "          05 COMM-KEY              PIC S9(15) COMP-3.\n"
+    "          05 COMM-CODE             PIC S9(8) COMP.\n"
+    "          05 COMM-TEXT             PIC X(10).\n"
+    "          05 COMM-FLAG             PIC X.\n"
+    "             88 COMM-ON            VALUE 'Y'.\n"
+)
+
+
+def _callee(body: str, records: str = "", using: str = "DFHCOMMAREA", name: str = "CALLEE") -> str:
+    return (
+        f"       IDENTIFICATION DIVISION.\n       PROGRAM-ID. {name}.\n       DATA DIVISION.\n"
+        "       WORKING-STORAGE SECTION.\n"
+        "       01 WS-COPY                PIC X(40).\n"
+        "       01 WS-NUM                 PIC S9(9) COMP.\n"
+        "       LINKAGE SECTION.\n"
+        f"       01 DFHCOMMAREA.\n{AREA}{records}"
+        f"       PROCEDURE DIVISION USING {using}.\n       MAIN-PARA.\n"
+        f"{body}"
+        "           EXEC CICS RETURN END-EXEC.\n"
+    )
+
+
+def _reads(tmp_path: Path, source: str) -> bool:
+    (tmp_path / "CALLEE.cbl").write_text(source, encoding="utf-8")
+    return link_readonly.reads_commarea_only("CALLEE", tmp_path / "CALLER.cbl", [])
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "           MOVE DFHCOMMAREA TO WS-COPY.\n",
+        "           MOVE COMM-CODE TO WS-NUM.\n",
+        "           DISPLAY COMM-TEXT ' ' COMM-KEY.\n",
+        "           IF COMM-ON\n              DISPLAY 'ON'\n           END-IF.\n",
+        "           IF COMM-CODE > 0\n              MOVE 1 TO WS-NUM\n           END-IF.\n",
+        "           DISPLAY 'DONE'.\n",
+    ],
+)
+def test_a_callee_that_only_reads(tmp_path: Path, body: str) -> None:
+    assert _reads(tmp_path, _callee(body))
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "           MOVE WS-COPY TO DFHCOMMAREA.\n",
+        "           MOVE 'X' TO COMM-TEXT(1:1).\n",
+        "           MOVE COMM-TEXT TO WS-COPY COMM-TEXT.\n",
+        "           SET COMM-ON TO TRUE.\n",
+        "           COMPUTE COMM-CODE = WS-NUM + 1.\n",
+        "           ADD 1 TO COMM-CODE.\n",
+        "           INITIALIZE DFHCOMMAREA.\n",
+        "           STRING 'A' DELIMITED BY SIZE INTO COMM-TEXT.\n",
+        "           EXEC CICS LINK PROGRAM('OTHER') COMMAREA(DFHCOMMAREA)\n           END-EXEC.\n",
+        "           EXEC CICS XCTL PROGRAM('OTHER') COMMAREA(DFHCOMMAREA)\n           END-EXEC.\n",
+        "           CALL 'OTHER' USING DFHCOMMAREA.\n",
+        "           EXEC CICS ADDRESS COMMAREA(WS-NUM) END-EXEC.\n",
+    ],
+)
+def test_a_callee_that_may_write(tmp_path: Path, body: str) -> None:
+    assert not _reads(tmp_path, _callee(body))
+
+
+def test_a_write_through_a_redefines_view_counts(tmp_path: Path) -> None:
+    view = "       01 COMM-VIEW REDEFINES DFHCOMMAREA.\n          05 VIEW-TEXT             PIC X(23).\n"
+    assert _reads(tmp_path, _callee("           DISPLAY VIEW-TEXT.\n", view))
+    assert not _reads(tmp_path, _callee("           MOVE SPACES TO VIEW-TEXT.\n", view))
+
+
+def test_a_callee_that_cannot_be_read_proves_nothing(tmp_path: Path) -> None:
+    caller = tmp_path / "CALLER.cbl"
+    assert not link_readonly.reads_commarea_only("CALLEE", caller, [])  # no source
+    assert not _reads(tmp_path, _callee("           DISPLAY 'A'.\n", name="ELSE"))  # another PROGRAM-ID
+    assert not _reads(tmp_path, _callee("           COPY NOSUCH.\n"))
+    assert not _reads(tmp_path, _callee("           DISPLAY 'A'.\n", using="DFHCOMMAREA WS-OTHER"))
+    (tmp_path / "CALLEE.cob").write_text(_callee("           DISPLAY 'A'.\n"), encoding="utf-8")
+    assert not _reads(tmp_path, _callee("           DISPLAY 'A'.\n"))  # two sources
+
+
+def _translate(tmp_path: Path, link: str, callee: str, extra: str = "") -> set[str]:
+    src = tmp_path / "CALLER.cbl"
+    src.write_text(
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CALLER.\n       DATA DIVISION.\n"
+        "       WORKING-STORAGE SECTION.\n"
+        "       01 WS-PGM                 PIC X(8) VALUE 'CALLEE'.\n"
+        f"       01 WS-AREA.\n{AREA.replace('COMM-', 'WS-')}"
+        "       PROCEDURE DIVISION.\n       MAIN-PARA.\n"
+        f"{extra}"
+        "           MOVE 5 TO WS-CODE\n"
+        f"           EXEC CICS LINK PROGRAM({link}) COMMAREA(WS-AREA)\n           END-EXEC\n"
+        "           ADD 1 TO WS-CODE\n           DISPLAY WS-CODE WS-KEY\n"
+        "           EXEC CICS RETURN END-EXEC.\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "CALLEE.cbl").write_text(callee, encoding="utf-8")
+    (tmp_path / "proj/src/main/java/com/x").mkdir(parents=True)
+    res = P.translate(src, [], STUB, "com.x", {}, tmp_path / "proj", typed=True, groups=True, style="structured")
+    assert not res.stats.get("holes")
+    return set(res.stats["lift_reasons"])
+
+
+READER = _callee("           MOVE DFHCOMMAREA TO WS-COPY.\n")
+WRITER = _callee("           MOVE 1 TO COMM-KEY.\n")
+OTHER_WRITER = _callee("           MOVE 1 TO COMM-CODE.\n           MOVE 'A' TO COMM-TEXT.\n")
+
+
+# WS-KEY is the S9(15) COMP-3 the unpack after a written LINK cannot take back as a number.
+@pytest.mark.parametrize("link", ["'CALLEE'", "WS-PGM"])
+def test_the_callers_numbers_stay_typed(tmp_path: Path, link: str) -> None:
+    assert "WS-KEY" in _translate(tmp_path, link, READER)
+
+
+def test_a_writing_callee_keeps_them_bytes(tmp_path: Path) -> None:
+    assert "WS-KEY" not in _translate(tmp_path, "'CALLEE'", WRITER)
+
+
+def test_a_number_the_callee_never_writes_stays_typed(tmp_path: Path) -> None:
+    assert "WS-KEY" in _translate(tmp_path, "'CALLEE'", OTHER_WRITER)
+
+
+@pytest.mark.parametrize(
+    "callee",
+    [
+        _callee("           MOVE SPACES TO DFHCOMMAREA.\n"),
+        _callee("           EXEC CICS ASKTIME ABSTIME(COMM-KEY) END-EXEC.\n"),
+        _callee("           CALL 'OTHER' USING COMM-CODE.\n"),
+    ],
+    ids=["group", "cics", "call"],
+)
+def test_a_write_that_reaches_it_keeps_it_bytes(tmp_path: Path, callee: str) -> None:
+    assert "WS-KEY" not in _translate(tmp_path, "'CALLEE'", callee)
+
+
+# offsets in AREA: COMM-KEY 0-8 (S9(15) COMP-3), COMM-CODE 8-12, COMM-TEXT 12-22, COMM-FLAG 22-23
+KEY, CODE, TEXT, FLAG = (0, 8), (8, 12), (12, 22), (22, 23)
+TABLE = "          05 COMM-ROW OCCURS 3.\n             10 COMM-CELL          PIC X(2).\n"
+
+
+def _writes(tmp_path: Path, body: str, records: str = "") -> list[tuple[int, int]] | None:
+    (tmp_path / "CALLEE.cbl").write_text(_callee(body, records), encoding="utf-8")
+    return link_readonly.commarea_writes("CALLEE", tmp_path / "CALLER.cbl", [])
+
+
+@pytest.mark.parametrize(
+    ("body", "ranges"),
+    [
+        ("           MOVE COMM-KEY TO WS-NUM.\n", []),
+        ("           MOVE COMM-KEY IN DFHCOMMAREA TO WS-NUM.\n", []),
+        ("           MOVE WS-NUM TO COMM-CODE IN DFHCOMMAREA.\n", [CODE]),
+        ("           MOVE ZERO TO COMM-CODE COMM-TEXT.\n", [CODE, TEXT]),
+        ("           MOVE 'AB' TO COMM-TEXT(2:2).\n", [TEXT]),
+        ("           ADD 1 TO COMM-CODE.\n", [CODE]),
+        ("           COMPUTE COMM-CODE = COMM-KEY + 1.\n", [CODE]),
+        ("           INITIALIZE COMM-TEXT.\n", [TEXT]),
+        ("           STRING 'A' DELIMITED BY SIZE INTO COMM-TEXT.\n", [TEXT]),
+        ("           SET COMM-ON TO TRUE.\n", [FLAG]),
+        ("           PERFORM UNTIL COMM-CODE > 0\n              CONTINUE\n           END-PERFORM.\n", []),
+        ("           EXEC SQL INSERT INTO T VALUES (:COMM-KEY) END-EXEC.\n", []),
+        ("           EXEC SQL UPDATE T SET A = :COMM-CODE WHERE K = :COMM-KEY END-EXEC.\n", []),
+        ("           EXEC SQL SELECT A INTO :COMM-CODE FROM T WHERE K = :COMM-KEY END-EXEC.\n", [CODE]),
+        ("           EXEC SQL FETCH C INTO :COMM-TEXT, :COMM-CODE END-EXEC.\n", [CODE, TEXT]),
+        ("           EXEC CICS ASKTIME ABSTIME(COMM-CODE) END-EXEC.\n", [(8, link_readonly.END)]),
+    ],
+)
+def test_the_bytes_a_callee_may_write(tmp_path: Path, body: str, ranges: list[tuple[int, int]]) -> None:
+    assert _writes(tmp_path, body) == ranges
+
+
+@pytest.mark.parametrize(
+    "when",
+    ["TRUE\n             WHEN COMM-TEXT(1:2) = 'AB'", "COMM-TEXT\n             WHEN 'A' THRU 'B'"],
+)
+def test_a_when_condition_is_a_read(tmp_path: Path, when: str) -> None:
+    body = f"           EVALUATE {when}\n               DISPLAY 'A'\n           END-EVALUATE.\n"
+    assert _writes(tmp_path, body) == []
+
+
+@pytest.mark.parametrize(("qualifier", "written"), [("", True), (" OF DFHCOMMAREA", True), (" OF WS-SAME", False)])
+def test_a_name_another_record_also_has(tmp_path: Path, qualifier: str, written: bool) -> None:
+    same = "       01 WS-SAME.\n          05 COMM-TEXT            PIC X(2).\n"
+    source = _callee(f"           MOVE SPACES TO COMM-TEXT{qualifier}.\n")
+    source = source.replace("       LINKAGE SECTION.\n", same + "       LINKAGE SECTION.\n")
+    (tmp_path / "CALLEE.cbl").write_text(source, encoding="utf-8")
+    assert link_readonly.commarea_writes("CALLEE", tmp_path / "CALLER.cbl", []) == ([TEXT] if written else [])
+
+
+def test_a_table_element_stands_for_the_whole_table(tmp_path: Path) -> None:
+    assert _writes(tmp_path, "           MOVE 'AB' TO COMM-CELL(2).\n", TABLE) == [(23, 29)]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "           CALL 'OTHER' USING COMM-CODE.\n",
+        "           COPY NOSUCH.\n",
+        "           EXEC CICS LINK PROGRAM('NOSUCH') COMMAREA(DFHCOMMAREA)\n           END-EXEC.\n",
+    ],
+    ids=["call", "hole", "linked-without-source"],
+)
+def test_an_unjudged_write_proves_nothing(tmp_path: Path, body: str) -> None:
+    got = _writes(tmp_path, body)
+    assert got is None or got == [(0, link_readonly.END)]
+
+
+@pytest.mark.parametrize(
+    ("link", "inner", "ranges"),
+    [
+        ("'INNER'", "           DISPLAY COMM-TEXT.\n", []),
+        ("'INNER'", "           MOVE 1 TO COMM-CODE.\n", [CODE]),
+        ("WS-INNER", "           MOVE 1 TO COMM-CODE.\n", [CODE]),
+        ("'INNER'", "           EXEC CICS LINK PROGRAM('CALLEE') COMMAREA(DFHCOMMAREA)\n           END-EXEC.\n", []),
+    ],
+    ids=["reads", "writes", "named-by-value", "cycle"],
+)
+def test_a_link_passing_the_area_on(tmp_path: Path, link: str, inner: str, ranges: list[tuple[int, int]]) -> None:
+    source = _callee(f"           EXEC CICS LINK PROGRAM({link}) COMMAREA(DFHCOMMAREA)\n           END-EXEC.\n")
+    source = source.replace("       LINKAGE", "       01 WS-INNER PIC X(8) VALUE 'INNER'.\n       LINKAGE")
+    (tmp_path / "CALLEE.cbl").write_text(source, encoding="utf-8")
+    (tmp_path / "INNER.cbl").write_text(_callee(inner, name="INNER"), encoding="utf-8")
+    assert link_readonly.commarea_writes("CALLEE", tmp_path / "CALLER.cbl", []) == ranges
+
+
+def test_a_passed_on_program_name_must_be_certain(tmp_path: Path) -> None:
+    body = (
+        "           MOVE 'OTHER' TO WS-INNER.\n"
+        "           EXEC CICS LINK PROGRAM(WS-INNER) COMMAREA(DFHCOMMAREA)\n           END-EXEC.\n"
+    )
+    source = _callee(body).replace("       LINKAGE", "       01 WS-INNER PIC X(8) VALUE 'INNER'.\n       LINKAGE")
+    (tmp_path / "CALLEE.cbl").write_text(source, encoding="utf-8")
+    (tmp_path / "INNER.cbl").write_text(_callee("           DISPLAY 'A'.\n", name="INNER"), encoding="utf-8")
+    assert link_readonly.commarea_writes("CALLEE", tmp_path / "CALLER.cbl", []) == [(0, link_readonly.END)]
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        "           MOVE 'OTHER' TO WS-PGM\n",
+        "           UNSTRING WS-TEXT DELIMITED BY ' ' INTO WS-PGM\n",
+        "           INSPECT WS-PGM REPLACING ALL 'C' BY 'D'\n",
+    ],
+    ids=["moved", "unstrung", "inspected"],
+)
+def test_the_program_name_must_be_certain(tmp_path: Path, extra: str) -> None:
+    assert "WS-KEY" not in _translate(tmp_path, "WS-PGM", READER, extra)

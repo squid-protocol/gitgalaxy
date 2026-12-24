@@ -3240,10 +3240,10 @@
     },
     "perl/bugzilla": {
       "perl/bugzilla/Auth.pm": 12,
-      "perl/bugzilla/Bug.pm": 28,
-      "perl/bugzilla/CGI.pm": 9,
+      "perl/bugzilla/Bug.pm": 30,
+      "perl/bugzilla/CGI.pm": 10,
       "perl/bugzilla/DB.pm": 18,
-      "perl/bugzilla/Requirements.pm": 8
+      "perl/bugzilla/Requirements.pm": 9
     },
     "perl/exiftool": {
       "perl/exiftool/ExifTool.pm": 41,

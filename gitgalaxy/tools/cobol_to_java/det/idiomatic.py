@@ -508,6 +508,8 @@ _PACK_HELPER = re.compile(
     r"^    private Field (pack_\w+)\(\) \{\n(?:        (?!return ).*\n)*        return (\w+);", re.MULTILINE
 )
 _OPERAND_BASE = re.compile(r"pack_\w+\(\)|\w+")
+# A declared item of any category.
+_FIELD_DECL = re.compile(r"^    private final Field (\w+) = Field\.\w+\(", re.MULTILINE)
 # An inline view of a group's storage (#10912): a fixed-width, not JUSTIFIED alphanumeric item at a constant offset.
 _INLINE_VIEW = re.compile(r"Field\.alphanumeric\((\w+)\.storage\(\), \1\.offset\(\) \+ \d+, (\d+), false\)")
 _CONSTANT_LENGTH = re.compile(r"Integer\.valueOf\((\d+)\)")
@@ -951,13 +953,15 @@ def plain_text_move(java: str) -> tuple[str, int]:
     """Rewrite ``Cobol.move(text, b, CS);`` to ``b.putRaw(Cobol.fixedBytes(text, W, CS));`` where ``text`` is a
     ``String`` by its own text (a ``String`` field, local or parameter, a runtime call that returns one, its
     ``substring``, or a null-safe getter) and ``b`` is an alphanumeric, alphabetic or group operand of fixed width W,
-    declared or inline, subscripted or reference-modified with a constant length.
+    declared or inline, subscripted or reference-modified with a constant length. A reference modification is
+    alphanumeric whatever its base item is, so one of a numeric item qualifies too.
 
     The runtime encodes the characters in the record charset, cuts at the item's width and pads with spaces; that is
     ``fixedBytes``. A DL/I call is moved only into a receiver with no subscript or reference modification, which
     ``putRaw`` would compute before the call ran. A JUSTIFIED, edited or numeric receiver, and a sender whose type the
     text does not fix (a ``BigDecimal``, a ``Field``), are kept."""
-    info = _byte_info(java)
+    # Width 0 for every other item: only a constant-length `.ref(...)` of it gives a width to write to.
+    info = dict.fromkeys(_FIELD_DECL.findall(java), (0, False)) | _byte_info(java)
     names = _string_names(java)
 
     def plain(args: list[str]) -> str | None:

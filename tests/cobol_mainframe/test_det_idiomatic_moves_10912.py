@@ -271,6 +271,9 @@ RECEIVERS = [
     ("f_T.ref(1, Integer.valueOf(2))", 2),
     ("Field.alphanumeric(s, base + 4, 8, false)", 8),
     ("Field.group(s, 0, 6)", 6),
+    ("f_Z.ref(1, Integer.valueOf(2))", 2),  # a reference modification of a numeric item is alphanumeric
+    ("f_Z.at(2, 4).ref(3, Integer.valueOf(2))", 2),
+    ("f_E.ref(2, Integer.valueOf(3))", 3),
 ]
 
 
@@ -298,6 +301,10 @@ def test_a_dli_status_is_put_raw_into_a_plain_receiver(receiver: str, dli: str) 
         "Cobol.move(v_name, f_J, CS);",  # JUSTIFIED
         f"Cobol.move(v_name, {V4J}, CS);",
         "Cobol.move(v_name, f_Z, CS);",
+        "Cobol.move(v_name, f_Z.at(2, 4), CS);",  # still numeric
+        "Cobol.move(v_name, f_Z.ref(1, Integer.valueOf(n)), CS);",
+        "Cobol.move(v_name, f_Z.ref(2, null), CS);",  # the width of a numeric item is not read
+        "Cobol.move(v_name, f_unknown.ref(1, Integer.valueOf(2)), CS);",
         "Cobol.move(v_name, f_E, CS);",
         "Cobol.move(v_name, f_X, CS);",
         "Cobol.move(v_name, f_T.ref(1, Integer.valueOf(n)), CS);",
@@ -461,6 +468,11 @@ __HELPERS__
                     same("text refmod " + text, start, cs,
                             (s, CS) -> Cobol.move(text, x(s, 8, 12).ref(3, Integer.valueOf(5)), CS),
                             (s, CS) -> x(s, 8, 12).ref(3, Integer.valueOf(5)).putRaw(Cobol.fixedBytes(text, 5, CS)));
+                    same("text numeric refmod " + text, start, cs,
+                            (s, CS) -> Cobol.move(text, Field.zoned(s, 8, 8, 0, false, false, false)
+                                    .ref(3, Integer.valueOf(4)), CS),
+                            (s, CS) -> Field.zoned(s, 8, 8, 0, false, false, false).ref(3, Integer.valueOf(4))
+                                    .putRaw(Cobol.fixedBytes(text, 4, CS)));
                     same("text wide " + text, start, cs, (s, CS) -> Cobol.move(text, x(s, 8, 12), CS),
                             (s, CS) -> x(s, 8, 12).putRaw(Cobol.fixedBytes(text, 12, CS)));
                 }

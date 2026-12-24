@@ -2720,3 +2720,16 @@ expect = []
 "app.js" = "import { builder } from './mid';\nexport function main() {\n  builder.make();\n}\n"
 "mid.js" = "export const builder = {};\nexport * from './b';\n"
 "b.js" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+
+[[case]]
+id = "CALL-JS-158"
+kind = "call"
+title = "a namespace import reaches a function its module re-exports"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js:main -> b.js:add"]
+[case.files]
+"app.js" = "import * as m from './mid';\nexport function main() {\n  m.add();\n}\n"
+"mid.js" = "export { add } from './b';\n"
+"b.js" = "export function add() {\n  return 1;\n}\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"

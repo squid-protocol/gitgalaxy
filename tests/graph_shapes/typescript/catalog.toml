@@ -2971,3 +2971,16 @@ expect = []
 "app.ts" = "import { builder } from './mid';\nexport function main() {\n  builder.make();\n}\n"
 "mid.ts" = "export const builder = {};\nexport * from './b';\n"
 "b.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+
+[[case]]
+id = "CALL-TS-202"
+kind = "call"
+title = "a namespace import reaches a function its module re-exports"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:add"]
+[case.files]
+"app.ts" = "import * as m from './mid';\nexport function main() {\n  m.add();\n}\n"
+"mid.ts" = "export { add } from './b';\n"
+"b.ts" = "export function add() {\n  return 1;\n}\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"

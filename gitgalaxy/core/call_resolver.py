@@ -2531,7 +2531,6 @@ _JS_IMPORT_OBJECT_PREFIX = "import object "
 _JS_EXPORT_FROM_PREFIX = "export from "
 _JS_EXPORT_LOCAL_PREFIX = "export local "
 _JsExports = dict[str, dict[str, tuple[str, str | None]]]
-_JS_EXPORT_HOPS = 8  # re-exports of re-exports followed this deep
 
 
 def _js_export_tables(parsed_files: list[dict[str, Any]], aliases: dict[str, dict[str, str]]) -> _JsExports:
@@ -2561,25 +2560,37 @@ def _js_import_bindings(aliases: dict[str, str]) -> dict[str, list[tuple[str, st
 
 
 def _js_follow(
-    bucket: _Bucket, caller: _File, path: str, name: str, chain: list[str], hops: int = 0
+    bucket: _Bucket, caller: _File, path: str, name: str, chain: list[str], seen: set[tuple[str, str, int]]
 ) -> list[_Definition]:
     """#11127: the definitions `<path's export `name`>.<chain>.f` reaches, `f` the bucket's name. `name` `*` is the
-    module itself."""
-    if hops > _JS_EXPORT_HOPS:
+    module itself. `seen` ends a cycle of re-exports and walks each module once."""
+    if (path, name, len(chain)) in seen:
         return []
+    seen.add((path, name, len(chain)))
     if name == "*":
         if chain:
-            return _js_follow(bucket, caller, path, chain[0], chain[1:], hops + 1)
+            return _js_follow(bucket, caller, path, chain[0], chain[1:], seen)
+        # ns.f is the module's function, or the one it re-exports under the same name
+        own = [d for d in bucket.all.defs if d.path == path and d.owner_key is None and not _object_of(d.shape)]
+        if own or not bucket.defs:
+            return own
+        f = bucket.defs[0].name
+        entry = caller.js_exports.get(path, {}).get(f)
+        if entry is not None:
+            origin, module = entry
+            return _js_follow(bucket, caller, module, "*", chain, seen) if module and origin == f else []
         return [
-            d for d in bucket.all.defs if d.path == path and d.owner_key is None and not _object_of(d.shape)
-        ]  # `export * as ns`: ns.f is the module's function
+            d
+            for star in sorted(caller.js_stars.get(path, ()))
+            for d in _js_follow(bucket, caller, star, "*", chain, seen)
+        ]
     entry = caller.js_exports.get(path, {}).get(name)
     if entry is not None:
         origin, module = entry
         if module is None:
             return []  # re-exported from outside the repo
         if module:
-            return _js_follow(bucket, caller, module, origin, chain, hops + 1)
+            return _js_follow(bucket, caller, module, origin, chain, seen)
         return [] if chain else bucket.members_of(path, origin)
     held = [] if chain else bucket.members_of(path, name)
     if held or name == "default":  # `export *` passes on no default
@@ -2588,7 +2599,7 @@ def _js_follow(
         dict.fromkeys(
             d
             for star in sorted(caller.js_stars.get(path, ()))
-            for d in _js_follow(bucket, caller, star, name, chain, hops + 1)
+            for d in _js_follow(bucket, caller, star, name, chain, seen)
         )
     )
 
@@ -2599,12 +2610,14 @@ def _js_imported_member(bucket: _Bucket, caller: _File, qualifier: str) -> _Defi
     head, *chain = qualifier.split(".")
     if head in caller.shadowed:
         return None
+    name = bucket.defs[0].name if bucket.defs else ""
     held = list(
         dict.fromkeys(
             d
             for exported, path in caller.js_imports.get(head, ())
-            if chain or exported != "*"  # `m.f()` is the namespace alias rung's
-            for d in _js_follow(bucket, caller, path, exported, chain)
+            # `m.f()` is the namespace alias rung's, unless the module says it re-exports `f`
+            if chain or exported != "*" or name in caller.js_exports.get(path, {})
+            for d in _js_follow(bucket, caller, path, exported, chain, set())
         )
     )
     return held[0] if len(held) == 1 else None

@@ -663,7 +663,7 @@ expect = []
 id = "IMP-OC-021"
 kind = "import"
 title = "a quoted #import of a header whose name holds a dot"
-shape = "import:#import+quoted"
+shape = "import:import-local"
 status = "supported"
 expect = ["app/main.m -> app/X.generated.h"]
 [case.files]

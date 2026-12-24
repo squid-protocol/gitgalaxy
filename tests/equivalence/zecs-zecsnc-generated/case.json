@@ -1,0 +1,90 @@
+{
+ "kind": "cics",
+ "corpus": "zecs",
+ "program": "ZECSNC",
+ "program_source": "Source/ZECSNC.asm",
+ "copy_dirs": [],
+ "transid": "ZNCD",
+ "clock": "2026/10/01 10:30:15.00",
+ "datasets": {},
+ "commarea": {
+  "segments": [
+   {
+    "copybook": "Source/ZECSNC.asm",
+    "record": "DFHCA"
+   }
+  ],
+  "layout_only": true
+ },
+ "linked": true,
+ "screens": {},
+ "region": {
+  "applid": "ZECSAPPL",
+  "sysid": "ZECS"
+ },
+ "notes": "zECS Named Counter creator (ZECSNC, HLASM) driven by inputs generated directly from its DFHCA DSECT (#4510, #3804). Each generated scenario populates CA_RC and CA_TRAN from DFHCA (8 bytes: CL02, 2-byte alignment filler, CL04), encodes the DSECT bytes for both sides, and compares the end-state COMMAREA field by field through DFHCA. Terminal paths and off-length EIBCALEN ABEND checks sit alongside so coverage covers all 13/13 paragraphs and 10/10 branches.",
+ "scenarios": [
+  {
+   "name": "terminal-new",
+   "commarea": null,
+   "startcode": "TD",
+   "terminal": "ZNCD,ZC01",
+   "why": "terminal entry (EIBCALEN 0): defines /ZC01_ZECS, writes TD and WTO, starts expiration task, replies to terminal"
+  },
+  {
+   "name": "terminal-bad-input",
+   "commarea": null,
+   "startcode": "TD",
+   "terminal": "ZNCD",
+   "why": "terminal input missing the transid: DEFINE DCOUNTER fails, ER_0020 path"
+  },
+  {
+   "name": "terminal-wrong-transid",
+   "commarea": null,
+   "startcode": "TD",
+   "terminal": "ABCD,ZC01",
+   "why": "prefix does not match EIBTRNID: ER_0010 path"
+  },
+  {
+   "name": "terminal-duplicate-counter",
+   "commarea": null,
+   "startcode": "TD",
+   "terminal": "ZNCD,ZC01",
+   "counters": {
+    "/ZC01_ZECS": 1
+   },
+   "why": "named counter already exists: ER_0020 path"
+  },
+  {
+   "name": "commarea-too-short",
+   "commarea": null,
+   "commarea_hex": "5A433031",
+   "startcode": "S",
+   "why": "EIBCALEN 4 != DFHCA length 8: ABEND with ABCODE(EIBTRNID), NOHANDLE"
+  },
+  {
+   "name": "commarea-too-long",
+   "commarea": null,
+   "commarea_hex": "000000005A43303120",
+   "startcode": "S",
+   "why": "EIBCALEN 9 != DFHCA length 8: ABEND with ABCODE(EIBTRNID), NOHANDLE"
+  }
+ ],
+ "scenario_generate": {
+  "seed": 4510,
+  "count": 8,
+  "prefix": "dsect",
+  "startcode": "S",
+  "commarea": {
+   "@dsect": {},
+   "CA_TRAN": {
+    "values": [
+     "ZC01",
+     "ZC02",
+     "AB12",
+     "    "
+    ]
+   }
+  }
+ }
+}

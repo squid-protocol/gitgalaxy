@@ -29,22 +29,23 @@ class ProgramControlCommands:
         def __getattr__(self, name: str) -> Any:
             """The members `Cics` defines, for the type checker."""
 
-    def _callee_name(self, opts: dict) -> str | None:
-        """#10822: the LINKed program's name when it is certain (a literal, or a VALUE item nothing can change) and
-        callees are read; None otherwise."""
+    def _callee_writes(self, opts: dict) -> tuple[list[tuple[int, int]] | None, str | None]:
+        """#10822: the COMMAREA byte ranges the LINKed program may write (link_readonly; [] when it only reads it) and
+        that program's name, when the name is certain (a literal, or a VALUE item nothing can change); (None, None)
+        when that is not proven."""
         g = self.g
         if getattr(g, "link_writes", None) is None:
-            return None
+            return None, None
         name = _literal(opts.get("PROGRAM"))
         if not name:
             name = self._value_name(opts.get("PROGRAM"))
             if not name:
-                return None
+                return None, None
             operand = _arg(opts["PROGRAM"])
             item = g.resolve(self.ref(operand))
             if item.children or item.redefines or not g.never_written(item) or self._named_beyond_reading(item):
-                return None
-        return name
+                return None, None
+        return g.link_writes(name), name
 
     def _named_beyond_reading(self, item: Any) -> bool:
         """Whether a statement other than a MOVE from it, a test, a DISPLAY or an EXEC (whose options never_written
@@ -96,8 +97,7 @@ class ProgramControlCommands:
                         raise
                     cls = None
                 # #10822: the linked program may write it, unless its source proves it only reads its COMMAREA
-                callee = self._callee_name(opts)
-                writes = g.link_writes(callee) if callee else None
+                writes, callee = self._callee_writes(opts)
                 f = self.read_field(_arg(opts["COMMAREA"])) if writes == [] else self.into_field(_arg(opts["COMMAREA"]))
                 length = (
                     self.int_(_arg(opts["LENGTH"])) if opts.get("LENGTH") else str(self.size(_arg(opts["COMMAREA"])))

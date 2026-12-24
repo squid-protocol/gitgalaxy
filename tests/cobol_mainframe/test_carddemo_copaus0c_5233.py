@@ -36,6 +36,8 @@ SCENARIOS = [
     "enter-account-declined-detail",
     # #6072: CDEMO-ACCT-ID holds letters, so IS NUMERIC is false (raw COMMAREA bytes)
     "entered-with-account-id-letters",
+    # #11193: the typed COMMAREA in, a selected row with no saved key, typed outputs resent on an invalid key
+    "dto-invalid-key", "select-row-without-key", "invalid-key-typed-outputs",
 ]  # fmt: skip
 
 

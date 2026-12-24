@@ -164,6 +164,15 @@ def _fit_z(dist, name, brain) -> float:
     return round((dist - zp["mean"]) / (zp["std"] or 1.0), 3)
 
 
+def _encapsulation_input(tel: dict) -> float:
+    """The frozen brain's `encapsulation_ratio` input. None (#3078, never measured) is 1.0, what the
+    brain was trained on; a missing key stays 0.0."""
+    value = tel.get("encapsulation_ratio", 0.0)
+    if value is None:
+        return 1.0
+    return min(max(float(value or 0.0), 0.0), 1.0)
+
+
 def classify_file(f: dict[str, Any], drift: dict | None = None):
     """Return (composition_archetype, fit_z_score) for a file, or (None, None) if the
     brain is unavailable or the engine cannot honour its feature contract. Bucket
@@ -192,7 +201,7 @@ def classify_file(f: dict[str, Any], drift: dict | None = None):
         "log_function_count": math.log1p(len([u for u in f.get("functions", []) if not u.get("calls_only")])),
         "log_class_count": math.log1p(len(f.get("classes", []))),
         "log_import_count": math.log1p(len(f.get("raw_imports", []))),
-        "encapsulation_ratio": min(max(float(tel.get("encapsulation_ratio", 0.0) or 0.0), 0.0), 1.0),
+        "encapsulation_ratio": _encapsulation_input(tel),
         "doc_ratio": min(float(f.get("doc_loc", 0) or 0) / denom, 2.0),
         "control_flow_ratio": min(float(tel.get("control_flow_ratio", 0.0) or 0.0), 5.0),
         "log_pagerank": math.log1p(max(float(net.get("pagerank_score", 0.0) or 0.0), 0.0)),

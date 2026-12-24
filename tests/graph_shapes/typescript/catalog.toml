@@ -2462,3 +2462,74 @@ expect = ["app.ts:main -> util.ts:done"]
 [case.files]
 "app.ts" = "import * as utils from './util';\nexport function main() {\n  const { done } = utils;\n  done();\n}\n"
 "util.ts" = "export class Jar {\n  once(event: string) {\n    return event;\n  }\n}\nexport function done() {\n  return 1;\n}\nexport function make(): any {\n  return null;\n}\n"
+
+[[case]]
+id = "CALL-TS-160"
+kind = "call"
+title = "a function destructured from an imported factory draws its edge to the factory's nested function"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> adder.ts:add", "app.ts:main -> adder.ts:createAdder"]
+[case.files]
+"app.ts" = "import { createAdder } from './adder';\nexport function main() {\n  const { add } = createAdder();\n  add(1);\n}\n"
+"adder.ts" = "export function createAdder() {\n  function add(x: number) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-161"
+kind = "call"
+title = "a function destructured from a method factory draws its edge to the method's nested function"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> lib.ts:add", "app.ts:main -> lib.ts:make", "app.ts:main -> lib.ts:Builder"]
+[case.files]
+"app.ts" = "import { Builder } from './lib';\nexport function main() {\n  const builder = new Builder();\n  const { add } = builder.make();\n  add(1);\n}\n"
+"lib.ts" = "export class Builder {\n  make() {\n    const add = (x: number) => {\n      return x;\n    };\n    return { add };\n  }\n}\n"
+"util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-162"
+kind = "call"
+title = "a function destructured at module level from an imported factory keeps its edge when a function calls it"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:<module> -> adder.ts:createAdder", "app.ts:main -> adder.ts:add"]
+[case.files]
+"app.ts" = "import { createAdder } from './adder';\nconst { add } = createAdder();\nexport function main() {\n  add(1);\n}\n"
+"adder.ts" = "export function createAdder() {\n  function add(x: number) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-163"
+kind = "call"
+title = "a function destructured from an imported factory with no nested function of the name draws no edge to a same-named repo function"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> adder.ts:createAdder"]
+[case.files]
+"app.ts" = "import { createAdder } from './adder';\nexport function main() {\n  const { add } = createAdder();\n  add(1);\n}\n"
+"adder.ts" = "export function createAdder(): any {\n  return null;\n}\n"
+"util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-164"
+kind = "call"
+title = "a method factory on this draws its edge to the method's nested function, and a parameter of the same name none"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> app.ts:add", "app.ts:main -> app.ts:make"]
+[case.files]
+"app.ts" = "export class App {\n  make() {\n    function add(x: number) {\n      return x;\n    }\n    return { add };\n  }\n  main() {\n    const { add } = this.make();\n    add(1);\n  }\n  other(add: (x: number) => void) {\n    add(2);\n  }\n}\n"
+"util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-165"
+kind = "call"
+title = "a function destructured in an outer function from an imported factory draws its edge from the inner function that calls it"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> adder.ts:createAdder", "app.ts:run -> adder.ts:add"]
+[case.files]
+"app.ts" = "import { createAdder } from './adder';\nexport function main() {\n  const { add } = createAdder();\n  function run() {\n    add(1);\n  }\n  return run;\n}\n"
+"adder.ts" = "export function createAdder() {\n  function add(x: number) {\n    return x;\n  }\n  return { add };\n}\n"
+"util.ts" = "export function add(x: number) {\n  return x;\n}\n"

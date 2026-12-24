@@ -24,7 +24,9 @@ Four semantics-preserving passes that make generated Java read and classify like
    SEQUENCE. A DISPLAY number takes it too (ZEROS with the positive sign, separate or overpunched).
 10. ``plain_text_move`` (#10912, #11689): a MOVE of a Java ``String`` into an alphanumeric, alphabetic or group item or
     inline view is ``putRaw`` of ``Cobol.fixedBytes`` (the text encoded, cut and space-padded to the item's width).
-11. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
+11. ``plain_ordering`` (#11689): an ordering of an item against a literal, SPACES, LOW-VALUES, ZEROS or another PIC X
+    item of its width is ``java.util.Arrays.compareUnsigned`` of the bytes; a collating sequence keeps the runtime.
+12. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
     more plain-literal 88s name the states of.
 """
 
@@ -525,11 +527,15 @@ _CONSTANT_LENGTH = re.compile(r"Integer\.valueOf\((\d+)\)")
 # charset encodes it.
 _PLAIN_LITERAL = re.compile(r'"([ !#-\[\]-~]*)"')
 _EQUALS_ZERO = re.compile(r" ([=!])= 0\b")
+_ORDERS_ZERO = re.compile(r" ([<>]=?) 0\b")
 
 
-def _rewrite_zero_tests(java: str, call: str, plain: Callable[[list[str]], str | None]) -> tuple[str, int]:
+def _rewrite_zero_tests(
+    java: str, call: str, plain: Callable[[list[str]], str | None], zero_test: re.Pattern[str] = _EQUALS_ZERO
+) -> tuple[str, int]:
     """Replace each ``call(a, b, CS) == 0`` (or ``!= 0``) with ``plain([a, b, CS])``, negated for ``!=``, wherever
-    ``plain`` returns a text. Comment lines, other argument counts (a collating sequence) and orderings are kept."""
+    ``plain`` returns a text. With ``zero_test=_ORDERS_ZERO`` the tests taken are the orderings instead, and each keeps
+    its operator and ``0``. Comment lines and other argument counts (a collating sequence) are kept."""
     count = 0
     out: list[str] = []
     for line in java.splitlines():
@@ -541,13 +547,16 @@ def _rewrite_zero_tests(java: str, call: str, plain: Callable[[list[str]], str |
             if end is None:
                 break
             args = _split_top_level_args(line[start : end - 1])
-            test = _EQUALS_ZERO.match(line, end)
+            test = zero_test.match(line, end)
             if args is None or len(args) != 3 or args[2] != "CS" or test is None:
                 continue
             repl = plain(args)
             if repl is None:
                 continue
-            repl = f"!{repl}" if test[1] == "!" else repl
+            if zero_test is _ORDERS_ZERO:
+                repl = f"{repl}{test[0]}"
+            elif test[1] == "!":
+                repl = f"!{repl}"
             line = line[:idx] + repl + line[test.end() :]
             pos = idx + len(repl)
             count += 1
@@ -600,23 +609,31 @@ def _operand_width(operand: str, widths: dict[str, int]) -> int | None:
     return width
 
 
+def _fitted_literal(literal: str, width: int) -> str | None:
+    """The literal at exactly ``width`` characters, as the runtime's space padding makes it compare with an operand of
+    that width; None where it is longer by anything but spaces."""
+    if literal[width:].strip(" "):
+        return None
+    return literal[:width].ljust(width)
+
+
 def plain_literal_equality(java: str) -> tuple[str, int]:
     """Rewrite ``Cobol.compare(operand, "lit", CS) == 0`` (or ``!= 0``) to ``Cobol.text(operand, CS).equals("lit   ")``.
 
     Against a nonnumeric literal the runtime reads the operand's bytes whatever the item is (a group, a zoned number, a
     subscript, a reference modification), pads the shorter side with spaces and compares. Where the operand's width is
-    fixed and the literal no longer than it, that is equality of its text with the padded literal (a printable ASCII
-    text decodes only from those bytes). A subscript outside the storage, which IBM leaves undefined, could stop at an
+    fixed and the literal no longer than it (or longer only by spaces), that is equality of its text with the literal at
+    that width (a printable ASCII text decodes only from those bytes). A subscript outside the storage, which IBM leaves undefined, could stop at an
     early mismatch in the runtime and throws here. Exact from the code alone, so it needs no rule telemetry. Anything
-    else (an unknown width, a longer literal, a numeric literal, an ordering, a collating sequence) is kept."""
+    else (an unknown width, a longer non-space tail, a numeric literal, a collating sequence) is kept."""
     widths = _byte_widths(java)
 
     def plain(args: list[str]) -> str | None:
         literal = _PLAIN_LITERAL.fullmatch(args[1])
         width = _operand_width(args[0], widths)
-        if literal is None or width is None or width < 1 or len(literal[1]) > width:
+        if literal is None or width is None or width < 1 or (text := _fitted_literal(literal[1], width)) is None:
             return None
-        return f'Cobol.text({args[0]}, CS).equals("{literal[1].ljust(width)}")'
+        return f'Cobol.text({args[0]}, CS).equals("{text}")'
 
     return _rewrite_zero_tests(java, "Cobol.compare(", plain)
 
@@ -652,6 +669,49 @@ def plain_figurative_equality(java: str) -> tuple[str, int]:
         return f'Cobol.text({operand}, CS).matches("{char}*")'
 
     return _rewrite_zero_tests(java, "Cobol.compareFigurative(", plain)
+
+
+def plain_ordering(java: str) -> tuple[str, int]:
+    """Rewrite ``Cobol.compare(operand, "lit", CS) > 0`` (any of ``< > <= >=``) to
+    ``java.util.Arrays.compareUnsigned(operand.raw(), "lit".getBytes(CS)) > 0``, likewise against SPACES, LOW_VALUES,
+    ZEROS on a PIC X item, or another PIC X item.
+
+    A nonnumeric comparison is of unsigned bytes in the record charset's order, the shorter side space-padded, so with
+    both sides at one width it is ``compareUnsigned`` in every code page (``String.compareTo`` would order EBCDIC data
+    as Unicode). The operand's width has to be fixed; two items are both PIC X (a subscript or a constant reference
+    modification included) of one width. Anything else (an unknown width, a numeric literal, HIGH-VALUES, QUOTES, a
+    collating sequence) is kept. A subscript outside the storage behaves as in ``plain_literal_equality``."""
+    widths = _byte_widths(java)
+    texts = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, java.splitlines()) if m}
+
+    def compared(operand: str, other: str) -> str:
+        return f"java.util.Arrays.compareUnsigned({operand}.raw(), {other})"
+
+    def literal_or_item(args: list[str]) -> str | None:
+        if literal := _PLAIN_LITERAL.fullmatch(args[1]):
+            width = _operand_width(args[0], widths)
+            if width is None or width < 1 or (text := _fitted_literal(literal[1], width)) is None:
+                return None
+            return compared(args[0], f'"{text}".getBytes(CS)')
+        width = _operand_width(args[0], texts)
+        if width is None or width < 1 or width != _operand_width(args[1], texts):
+            return None
+        return compared(args[0], f"{args[1]}.raw()")
+
+    def figurative(args: list[str]) -> str | None:
+        operand, name = args[0], args[1].removeprefix("Figurative.")
+        char = _FIGURATIVE_CHARS.get(name)
+        width = _operand_width(operand, widths)
+        if char is None or width is None or width < 1 or (char == "0" and operand not in texts):
+            return None
+        if name == "LOW_VALUES":
+            return compared(operand, f"new byte[{width}]")
+        value = f'"{char}"' if width == 1 else f'"{char}".repeat({width})'
+        return compared(operand, f"{value}.getBytes(CS)")
+
+    java, items = _rewrite_zero_tests(java, "Cobol.compare(", literal_or_item, _ORDERS_ZERO)
+    java, figures = _rewrite_zero_tests(java, "Cobol.compareFigurative(", figurative, _ORDERS_ZERO)
+    return java, items + figures
 
 
 def _rewrite_statements(java: str, call: str, plain: Callable[[list[str]], str | None]) -> tuple[str, int]:

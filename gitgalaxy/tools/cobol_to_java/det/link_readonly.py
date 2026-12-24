@@ -16,7 +16,8 @@ occurrences under OCCURS); a name another record also has counts as the area's u
 A write leaves a number when it is a MOVE of digits -- a literal of digits only, ZERO, or a constant: a level 01 / 77
 WORKING-STORAGE unsigned integer with a digit VALUE that the program only reads and nothing overlays -- to an unsigned
 integer DISPLAY item of the area named with no subscript or reference modification (or that write passed on by such a
-LINK). `commarea_numbers` gives the items every write of which is one of those, over exactly their bytes: a number there
+LINK). So is any other MOVE to such an item, or to a constant part of one, that digit_flow proves writes digits alone on
+every path reaching it. `commarea_numbers` gives the items every write of which is one of those, over exactly their bytes: a number there
 is still a number after the LINK.
 
 Each mention is counted on the source text and on the parsed statements: a mention no statement accounts for refuses.
@@ -35,6 +36,7 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.tools.cobol_to_java.det import bll as B
+from gitgalaxy.tools.cobol_to_java.det import digit_flow
 from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
@@ -233,12 +235,17 @@ def _constant(name: str, proc: Any, body: str, records: list) -> bool:
     return seen == _words(body).count(name)
 
 
-def _number_move(s: Any, name: str, targets: list[Any], proc: Any, body: str, records: list) -> bool:
-    """Whether the statement `s`, writing the area's `name` (the items `targets`), certainly leaves a number there."""
+def _number_move(s: Any, name: str, targets: list[Any], proc: Any, body: str, records: list, flowed: set[int]) -> bool:
+    """Whether the statement `s`, writing the area's `name` (the items `targets`), certainly leaves a number there.
+    `flowed` holds the MOVEs digit_flow proves write digits alone, on part of an item or all of it."""
     if s.kind != "MOVE" or len(targets) != 1 or not _digit_item(targets[0]):
         return False
     refs = [r for r in s.data["to"] if r.name.upper() == name]
-    if not refs or any(r.subscripts or r.refmod is not None for r in refs):
+    if not refs or any(r.subscripts for r in refs):
+        return False
+    if id(s) in flowed:
+        return True
+    if any(r.refmod is not None for r in refs):
         return False
     sender = s.data["from"]
     if isinstance(sender, E.Lit):
@@ -300,6 +307,7 @@ class _Callee:
         self, proc: Any, body: str, records: list, names: dict[str, list[Any]], elsewhere: set[str]
     ) -> Writes | None:
         total = sum(w in names for w in _words(body))
+        flowed = digit_flow.digit_moves(proc, records)
         seen = 0
         out: set[tuple[int, int, bool]] = set()
         for p in proc.paragraphs:
@@ -334,7 +342,9 @@ class _Callee:
                     if i in written:
                         for item in names[words[i]]:
                             start, end = _extent(item)
-                            number = not cics and _number_move(s, words[i], names[words[i]], proc, body, records)
+                            number = not cics and _number_move(
+                                s, words[i], names[words[i]], proc, body, records, flowed
+                            )
                             out.add((start, END if cics else end, number))
         return sorted(out) if seen == total else None
 

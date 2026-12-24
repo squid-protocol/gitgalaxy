@@ -4795,7 +4795,7 @@ class Gen:
             return self.field_expr(ref)
         name = self.ids[id(typed)]
         self.synced[id(typed)] = typed
-        if self.lifted[id(typed)] == "NUM":
+        if self.lifted[id(typed)] == "NUM" and not self._reading:
             self.initialized.add(id(typed))  # its bytes are a number after the call: sync_code unpacks it
         unpacks[f"unpack_{name}();"] = None
         if typed is it:
@@ -4808,6 +4808,12 @@ class Gen:
             start, length = ref.refmod
             out += f".ref({self.int_expr(start)}, {('Integer.valueOf(' + self.int_expr(length) + ')') if length is not None else 'null'})"
         return out
+
+    def operand(self, ref: E.Ref) -> str:
+        """The Field a runtime call only reads (#10822): a typed item stays typed, packed into its bytes as the
+        operand; nothing is read back."""
+        with self.reading():
+            return self.receiver(ref, {}, kinds=("X", "BIN", "NUM"))
 
     def overflow(self, s: S.Stmt, call: str, ind: str, unpacks: dict[str, None]) -> list[str]:
         """A STRING / UNSTRING call (true: OVERFLOW), its typed receivers read back, and its ON OVERFLOW / NOT ON

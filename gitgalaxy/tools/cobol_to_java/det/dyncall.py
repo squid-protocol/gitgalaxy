@@ -32,7 +32,8 @@ _WORD = re.compile(r"[A-Z0-9][A-Z0-9-]*")
 # a program name the port matches: IBM's PGMNAME(COMPAT) names are at most 8 characters, uppercase (PGMNAME(MIXED) /
 # LONGUPPER names are not modelled)
 _NAME = re.compile(r"[A-Z0-9@#$]{1,8}")
-# IBM CICS TS command reference: PROGRAM(name) of these commands is input only (INQUIRE / ASSIGN PROGRAM set it)
+# IBM CICS TS command reference: PROGRAM(name) of these commands is input only. ASSIGN PROGRAM sets it, and
+# INQUIRE PROGRAM does in its browse form (NEXT): both stay writers.
 _PROGRAM_IS_INPUT = (("LINK",), ("XCTL",), ("LOAD",), ("RELEASE",), ("HANDLE", "ABEND"))
 _DATA_NAME = re.compile(r"[A-Z0-9][A-Z0-9-]*(?:\s+(?:OF|IN)\s+[A-Z0-9][A-Z0-9-]*)*")
 # statements that write no data item of their own (their nested statements are walked on their own)

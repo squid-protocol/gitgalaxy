@@ -33,22 +33,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from gitgalaxy.core.hlasm_statements import ContinuationError, read_statements
 from gitgalaxy.core.source_text import read_source
-
-
-# The statement rules of gitgalaxy/core/hlasm_cics.py, mirrored as cics_macro_level does: the translator fingerprint
-# (tests/tools/evidence_report.TRANSLATOR_INPUTS) reads det/, not that scanner module.
-def _is_comment(line: str) -> bool:
-    return line.startswith("*") or line.startswith(".*")
-
-
-def _continues(line: str) -> bool:
-    """Column 72 is non-blank, or a lone mark drifted into column 73 (zECS's `EXEC CICS WRITEQ TD ... X` lines)."""
-    body = line.rstrip("\r")
-    if len(body) > 71 and body[71] != " ":
-        return True
-    return len(body.rstrip()) == 73 and body[71] == " "
-
 
 _EXT_BRANCH: dict[str, int] = {
     "BE": 8, "BZ": 8,
@@ -147,17 +133,6 @@ class Item:
     doubleword: bool = False
 
 
-def _split_operands(text: str) -> str:
-    """The operand field: up to the first blank outside quotes (the remarks follow it)."""
-    quoted = False
-    for i, ch in enumerate(text):
-        if ch == "'":
-            quoted = not quoted
-        elif ch in " \t" and not quoted:
-            return text[:i]
-    return text
-
-
 def _find_copy_member(name: str, dirs: list[Path]) -> Path | None:
     target = name.strip().strip("'\"")
     low = target.lower()
@@ -175,49 +150,26 @@ def _find_copy_member(name: str, dirs: list[Path]) -> Path | None:
 
 
 def statements(text: str, copy_dirs: list[Path] | None = None, _depth: int = 0) -> list[Stmt]:
-    """Comment-free statements, each continuation (column 72) joined at column 16.
+    """Comment-free statements via the shared HLASM statement reader (#11944).
     When `copy_dirs` is provided, `COPY member` statements expand inline from those directories."""
     if _depth > 16:
         raise Refused("COPY recursion exceeds 16 levels")
-    lines = text.replace("\r", "").split("\n")
+    try:
+        parsed = read_statements(text, allow_col73_drift=True, col1_15="raise_non_exec")
+    except ContinuationError as exc:
+        raise Refused(str(exc)) from exc
     out: list[Stmt] = []
-    i = 0
-    while i < len(lines):
-        raw = lines[i]
-        if not raw.strip() or _is_comment(raw):
-            i += 1
-            continue
-        start, body = i, raw[:71]
-        while _continues(lines[i]) and i + 1 < len(lines):
-            i += 1
-            # HLASM resumes a continuation at column 16 and wants columns 1-15 blank. zECS's ZECS002 starts `NOHANDLE` in
-            # column 15; the CICS translator, which reads an EXEC CICS before the assembler does, takes the line's text
-            # wherever it starts, so that is the rule for EXEC CICS. Any other statement is refused, never a letter dropped.
-            if lines[i][:15].strip():
-                if " ".join(body.split()[:3]).find("EXEC CICS") < 0:
-                    raise Refused(f"line {i + 1}: continuation text before column 16")
-                body += " " + lines[i][:71].strip()
-            else:
-                body += " " + lines[i][15:71].strip()
-        i += 1
-        label = "" if body[:1] in (" ", "\t") else body.split()[0]
-        rest = body[len(label) :].strip()
-        if not rest:
-            continue
-        op, _, operands = rest.partition(" ")
-        op, operands = op.upper(), operands.strip()
-        if op == "COPY":
-            member = _split_operands(operands).strip().upper()
+    for st in parsed:
+        if st.op == "COPY":
+            member = st.operands.strip().upper()
             if copy_dirs is None:
-                raise Refused(f"COPY {member} at line {start + 1} (no copy_dirs)")
+                raise Refused(f"COPY {member} at line {st.line} (no copy_dirs)")
             found = _find_copy_member(member, copy_dirs) if member else None
             if found is None:
-                raise Refused(f"COPY {member} not found at line {start + 1}")
+                raise Refused(f"COPY {member} not found at line {st.line}")
             out.extend(statements(read_source(found).text, copy_dirs, _depth + 1))
-        elif op == "EXEC":
-            out.append(Stmt(start + 1, label, op, operands))
         else:
-            out.append(Stmt(start + 1, label, op, _split_operands(operands)))
+            out.append(Stmt(st.line, st.label, st.op, st.operands))
     return out
 
 

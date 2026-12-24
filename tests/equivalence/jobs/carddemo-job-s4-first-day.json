@@ -833,7 +833,40 @@
         "config": "ReadcustJobConfig",
         "dds": "DDS_STEP05"
       }
+    },
+    {
+      "case": "carddemo-reprtest-idcams",
+      "idcams": {
+        "deck": "carddemo-reproct.idc",
+        "dds": {
+          "FILEIN": {
+            "cluster": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          },
+          "FILEOUT": {
+            "reclen": 350,
+            "compare": true
+          }
+        }
+      },
+      "feeds": {
+        "FILEIN": {
+          "step": "carddemo-tranadd",
+          "dd": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
+        }
+      },
+      "gdg_jcl": {
+        "deck": "@corpus/samples/jcl/REPRTEST.jcl",
+        "step": "STEP05"
+      },
+      "job": "REPRTEST"
     }
   ],
-  "notes": "The second S4 cycle (#11324): CardDemo's first day from its shipped files. (1) Seven load jobs, in the order of README.md, 'Running Batch Jobs': ACCTFILE, CARDFILE, XREFFILE, CUSTFILE, DISCGRP, TCATBALF, DUSRSECJ. (2) Online: COUSR02C changes USER0003's last name, COACTUPC confirms account 24's credit limit (5,174.00 to 6,000.00) and the customer's ZIP, COCRDUPC confirms a card's new name, status and date. (3) The night: POSTTRAN on the accounts COACTUPC left, INTCALC, TRANBKP, COMBTRAN (README order). (4) The next day: COACTVWC shows account 24 with the limit typed the day before, COTRN02C adds one transaction dated inside TRANREPT's window; TRANREPT (submitted from CICS, says README) reports that one record, every other one being dated by the night's clock. READACCT, READCARD and READCUST print what the tasks left. The three EBCDIC loads and the in-stream user cards are recoded to the programs' code page at the hand-off (`recode`: text only, anything else is refused). The cross reference is fed from its alternate-index path, which is how the tasks read it. What it does not claim: when the tasks run is the case's statement; COACTUPC writes the group id over the ZIP field (CardDemo's own record layout, both sides), so the screen cannot change the interest group. Left out: TRANFILE (not in README's sequence, and its one record would reach no screen in it), READXREF (no task writes the cross reference), CREASTMT (IBM ends it), TRANIDX (ASSUMED outcome), TRANTYPE / TRANCATG (no task reads them); the first TRANBKP, which only creates the empty TRANSACT. The load jobs run through their generated jobs by `equivalence_forged_utility.derive_cycle`; the programs and TRANREPT by `forged_job`. TRANBKP and COMBTRAN are compared in the chain and credited by carddemo-job-s4-billpay."
+  "notes": "The second S4 cycle (#11324): CardDemo's first day from its shipped files. (1) Seven load jobs, in the order of README.md, 'Running Batch Jobs': ACCTFILE, CARDFILE, XREFFILE, CUSTFILE, DISCGRP, TCATBALF, DUSRSECJ. (2) Online: COUSR02C changes USER0003's last name, COACTUPC confirms account 24's credit limit (5,174.00 to 6,000.00) and the customer's ZIP, COCRDUPC confirms a card's new name, status and date. (3) The night: POSTTRAN on the accounts COACTUPC left, INTCALC, TRANBKP, COMBTRAN (README order). (4) The next day: COACTVWC shows account 24 with the limit typed the day before, COTRN02C adds one transaction dated inside TRANREPT's window; TRANREPT (submitted from CICS, says README) reports that one record, every other one being dated by the night's clock. READACCT, READCARD and READCUST print what the tasks left. The three EBCDIC loads and the in-stream user cards are recoded to the programs' code page at the hand-off (`recode`: text only, anything else is refused). The cross reference is fed from its alternate-index path, which is how the tasks read it. What it does not claim: when the tasks run is the case's statement; COACTUPC writes the group id over the ZIP field (CardDemo's own record layout, both sides), so the screen cannot change the interest group. Left out: TRANFILE (not in README's sequence, and its one record would reach no screen in it), READXREF (no task writes the cross reference), CREASTMT (IBM ends it), TRANIDX (ASSUMED outcome), TRANTYPE / TRANCATG (no task reads them); the first TRANBKP, which only creates the empty TRANSACT. The load jobs run through their generated jobs by `equivalence_forged_utility.derive_cycle`; the programs and TRANREPT by `forged_job`. TRANBKP and COMBTRAN are compared in the chain and credited by carddemo-job-s4-billpay. (5) Last, REPRTEST (samples/jcl) unloads the TRANSACT that COTRN02C left, the added transaction in it, to a new backup generation; its generated job runs from carddemo-job-s4-first-day.forged.json."
 }

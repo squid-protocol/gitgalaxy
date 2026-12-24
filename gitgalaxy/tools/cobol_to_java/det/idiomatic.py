@@ -15,18 +15,25 @@ Four semantics-preserving passes that make generated Java read and classify like
 7. ``plain_byte_copy`` (#10912, #11689): a MOVE the runtime does as a byte copy (from a byte or edited item or an
    unsigned integer number into a byte item; from any DISPLAY number into a group), of equal width or into a
    left-aligned receiver, is ``putRaw`` of the sender's bytes (a shorter sender's space-padded by the ``spacePadded``
-   helper the pass adds).
+   helper the pass adds). A reference modification whose length is only known at run time is cut or padded by that
+   helper as a sender, and by ``putPadded`` as a receiver. So is a MOVE between DISPLAY numbers of one shape held in
+   two storages.
 8. ``plain_literal_move`` (#10912, #11689): a MOVE of a printable ASCII literal into an alphanumeric, alphabetic or
    group item is ``putRaw`` of the padded/truncated literal's bytes; of digits or a non-negative number into a DISPLAY
    number, ``putRaw`` of its zero-filled digits with a positive sign (separate or overpunched).
 9. ``plain_figurative_fill`` (#10912, #11689): a MOVE of SPACES, ZEROS, LOW-VALUES or QUOTES into such an item is
    ``putRaw`` of that byte, repeated to its width; HIGH-VALUES too (X'FF') in a program with no PROGRAM COLLATING
-   SEQUENCE. A DISPLAY number takes it too (ZEROS with the positive sign, separate or overpunched).
+   SEQUENCE. A DISPLAY number takes it too (ZEROS with the positive sign, separate or overpunched). A packed or
+   binary item takes a fill as well: ZEROS writes the number zero (all-zero binary; packed digits with the sign
+   nibble, the ``packedZero`` helper), another figurative fills its bytes.
 10. ``plain_text_move`` (#10912, #11689): a MOVE of a Java ``String`` into an alphanumeric, alphabetic or group item or
-    inline view is ``putRaw`` of ``Cobol.fixedBytes`` (the text encoded, cut and space-padded to the item's width).
+    inline view is ``putRaw`` of ``Cobol.fixedBytes`` (the text encoded, cut and space-padded to the item's width); into
+    a runtime-length reference modification, ``putPadded`` of its bytes.
 11. ``plain_ordering`` (#11689): an ordering of an item against a literal, SPACES, LOW-VALUES, ZEROS or another PIC X
     item of its width is ``java.util.Arrays.compareUnsigned`` of the bytes; a collating sequence keeps the runtime.
-12. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
+12. ``plain_lifted_compare`` (#11689): a comparison with a lifted ``PIC X`` ``String`` item, both sides of one width:
+    ``equals`` for (in)equality, ``compareUnsigned`` of the bytes for an ordering.
+13. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
     more plain-literal 88s name the states of.
 """
 
@@ -510,12 +517,22 @@ _ZONED_DECL = re.compile(
     r"(true|false), (true|false), (true|false)\);"
 )
 # A numeric literal the translator declares as a constant, negative ones aside: its integer and fraction digits.
+_OWN_STORAGE = re.compile(r"^    private final Storage (\w+) = new Storage\(", re.MULTILINE)
+# ``_ZONED_DECL`` with the storage name kept.
+_ZONED_ITEM = re.compile(
+    r"^    private final Field (\w+) = Field\.zoned\((\w+), \d+, (\d+), (\d+), (true|false), (true|false), "
+    r"(true|false)\);"
+)
 _NUMBER_CONSTANT = re.compile(r'^    private static final BigDecimal (\w+) = new BigDecimal\("(\d+)(?:\.(\d+))?"\);')
 _VALUE_OF = re.compile(r"BigDecimal\.valueOf\((0|[1-9]\d*)L?\)")
 # The overpunched sign byte of a positive digit, the same characters in every record charset (Codec.POSITIVE).
 _POSITIVE_OVERPUNCH = "{ABCDEFGHI"
 _PACK_HELPER = re.compile(
     r"^    private Field (pack_\w+)\(\) \{\n(?:        (?!return ).*\n)*        return (\w+);", re.MULTILINE
+)
+# The same helper where it returns an inline view of its group's bytes rather than a declared item.
+_PACK_VIEW_HELPER = re.compile(
+    r"^    private Field (pack_\w+)\(\) \{\n(?:        (?!return ).*\n)*        return (Field\.[^;\n]+);", re.MULTILINE
 )
 _OPERAND_BASE = re.compile(r"pack_\w+\(\)|\w+")
 # A declared item of any category.
@@ -714,6 +731,71 @@ def plain_ordering(java: str) -> tuple[str, int]:
     return java, items + figures
 
 
+_LIFTED_TEXT_DECL = re.compile(r"^    private String (\w+);  // [\w-]+ PIC ((?:X(?:\(\d+\))?)+)$", re.MULTILINE)
+_PIC_X = re.compile(r"X(?:\((\d+)\))?")
+
+
+def lifted_text_widths(java: str) -> dict[str, int]:
+    """The characters of each lifted ``PIC X`` item, from its field's declaration comment. Read before the passes that
+    turn a field into a local, which drops the comment. A name also declared as another type is left out."""
+    strings = _string_names(java)
+    return {
+        m[1]: sum(int(n or 1) for n in _PIC_X.findall(m[2]))
+        for m in _LIFTED_TEXT_DECL.finditer(java)
+        if m[1] in strings
+    }
+
+
+def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
+    """Rewrite a comparison with a lifted ``String`` item: ``Cobol.compareText(a, b, CS)`` (``b`` another item or a
+    literal) and ``Cobol.compare(field, b, CS)`` (``field`` a ``PIC X`` item), each with ``== 0``, ``!= 0`` or an
+    ordering. A lifted item always holds exactly its width (``Cobol.putText``) and a record charset has one byte per
+    character, so with both sides at one width nothing is padded: (in)equality is ``equals`` and an ordering is
+    ``compareUnsigned`` of the bytes. Unequal or unknown widths and a collating sequence are kept."""
+    texts = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, java.splitlines()) if m}
+
+    def item(name: str, other: str) -> str | None:
+        if (width := lifted.get(name)) is None:
+            return None
+        if literal := _PLAIN_LITERAL.fullmatch(other):
+            fitted = _fitted_literal(literal[1], width)
+            return None if fitted is None else f'"{fitted}"'
+        return other if lifted.get(other) == width else None
+
+    def field(operand: str, name: str) -> bool:
+        width = _operand_width(operand, texts)
+        return width is not None and width == lifted.get(name)
+
+    def item_equality(args: list[str]) -> str | None:
+        other = item(args[0], args[1])
+        return None if other is None else f"{args[0]}.equals({other})"
+
+    def item_ordering(args: list[str]) -> str | None:
+        other = item(args[0], args[1])
+        if other is None:
+            return None
+        return f"java.util.Arrays.compareUnsigned({args[0]}.getBytes(CS), {other}.getBytes(CS))"
+
+    def field_equality(args: list[str]) -> str | None:
+        return f"Cobol.text({args[0]}, CS).equals({args[1]})" if field(*args[:2]) else None
+
+    def field_ordering(args: list[str]) -> str | None:
+        if not field(*args[:2]):
+            return None
+        return f"java.util.Arrays.compareUnsigned({args[0]}.raw(), {args[1]}.getBytes(CS))"
+
+    count = 0
+    for call, plain, zero_test in (
+        ("Cobol.compareText(", item_equality, _EQUALS_ZERO),
+        ("Cobol.compareText(", item_ordering, _ORDERS_ZERO),
+        ("Cobol.compare(", field_equality, _EQUALS_ZERO),
+        ("Cobol.compare(", field_ordering, _ORDERS_ZERO),
+    ):
+        java, n = _rewrite_zero_tests(java, call, plain, zero_test)
+        count += n
+    return java, count
+
+
 def _rewrite_statements(java: str, call: str, plain: Callable[[list[str]], str | None]) -> tuple[str, int]:
     """Replace each statement ``call(a, b, CS);`` with ``plain([a, b, CS]);`` wherever ``plain`` returns a text.
     Comment lines and other argument counts are kept."""
@@ -750,6 +832,9 @@ def _byte_info(java: str) -> dict[str, tuple[int, bool]]:
     for m in _PACK_HELPER.finditer(java):
         if m[2] in info:
             info[f"{m[1]}()"] = info[m[2]]
+    for m in _PACK_VIEW_HELPER.finditer(java):
+        if (view := _inline_byte_view(m[2])) and view[2] == len(m[2]):
+            info[f"{m[1]}()"] = view[:2]
     return info
 
 
@@ -776,10 +861,10 @@ def _inline_byte_view(operand: str) -> tuple[int, bool, int] | None:
     return None
 
 
-def _byte_operand(operand: str, info: dict[str, tuple[int, bool]]) -> tuple[int, bool] | None:
+def _byte_operand(operand: str, info: dict[str, tuple[int, bool]], runtime: bool = False) -> tuple[int, bool] | None:
     """``(width, justified_right)`` for a byte operand (declared item, ``pack_x()`` helper, or inline ``Field`` view),
     with optional ``.at(...)`` and ``.ref(...)`` suffixes. ``.ref(...)`` always produces a non-justified alphanumeric
-    view."""
+    view. A ``.ref`` whose length is only known at run time gives None, or a negative width with ``runtime``."""
     if inline := _inline_byte_view(operand):
         width, just, pos = inline
     else:
@@ -803,6 +888,8 @@ def _byte_operand(operand: str, info: dict[str, tuple[int, bool]]) -> tuple[int,
                 width = int(length[1])
             elif args[1] == "null" and args[0].isdigit():
                 width -= int(args[0]) - 1
+            elif runtime:
+                width = -1
             else:
                 return None
         pos = end
@@ -819,12 +906,27 @@ def _receiver_byte(receiver: str, sender: str, info: dict[str, tuple[int, bool]]
     return spec if spec is not None and spec[0] > 0 else None
 
 
+def _runtime_receiver(receiver: str, sender: str, info: dict[str, tuple[int, bool]]) -> bool:
+    """True where ``receiver`` is a reference modification whose length is only known at run time, and neither side is a
+    ``pack_x()`` helper: the receiver is computed before the sender."""
+    if "pack_" in receiver or "pack_" in sender:
+        return False
+    spec = _byte_operand(receiver, info, runtime=True)
+    return spec is not None and spec[0] < 0
+
+
 _SPACE_PADDED_HELPER = """
     /** A shorter MOVE sender's bytes, space-padded to the receiver's width. */
     private static byte[] spacePadded(byte[] sender, int width) {
         byte[] out = " ".repeat(width).getBytes(CS);
         System.arraycopy(sender, 0, out, 0, Math.min(sender.length, width));
         return out;
+    }
+"""
+_PUT_PADDED_HELPER = """
+    /** A MOVE into a length known at run time: the sender's bytes, cut or space-padded to it. */
+    private static void putPadded(Field to, byte[] sender) {
+        to.putRaw(spacePadded(sender, to.length()));
     }
 """
 _HIGH_VALUES_HELPER = """
@@ -835,12 +937,33 @@ _HIGH_VALUES_HELPER = """
         return out;
     }
 """
+_PACKED_ZERO_HELPER = """
+    /** A packed-decimal zero of `width` bytes: zero digits, then the sign nibble (C signed, F unsigned). */
+    private static byte[] packedZero(int width, int sign) {
+        byte[] out = new byte[width];
+        out[width - 1] = (byte) sign;
+        return out;
+    }
+"""
+# A declared packed or binary item: its kind, then the factory's arguments after the storage and offset.
+_PACKED_BINARY_DECL = re.compile(
+    r"^    private final Field (\w+) = Field\.(packed|binary)\([\w.]+(?:\(\))?, \d+, (\d+), \d+, (true|false)"
+    r"(?:, (?:true|false))?\);"
+)
 
 
 def _add_helper(java: str, helper: str) -> str:
     """``java`` with ``helper`` as the last member of its class."""
     end = java.rfind("\n}")
     return java + helper if end < 0 else java[: end + 1] + helper + java[end + 1 :]
+
+
+def _add_space_padded(java: str) -> str:
+    return java if "static byte[] spacePadded(" in java else _add_helper(java, _SPACE_PADDED_HELPER)
+
+
+def _add_put_padded(java: str) -> str:
+    return java if "static void putPadded(" in java else _add_helper(java, _PUT_PADDED_HELPER)
 
 
 def _ref_info(java: str) -> dict[str, tuple[int, bool]]:
@@ -858,37 +981,68 @@ def _digit_items(java: str) -> dict[str, tuple[int, int]]:
     return items
 
 
+def _own_zoned_copy(java: str) -> set[tuple[str, str]]:
+    """``(sender, receiver)`` pairs of declared DISPLAY numbers of one shape in two of the class's own storages
+    (``private final Storage s = new Storage(...)``, so two objects): the runtime copies such bytes as they are."""
+    own = set(_OWN_STORAGE.findall(java))
+    items = {
+        m[1]: (m[2], m.group(3, 4, 5, 6, 7)) for m in map(_ZONED_ITEM.match, java.splitlines()) if m and m[2] in own
+    }
+    return {(a, b) for a, (sa, x) in items.items() for b, (sb, y) in items.items() if sa != sb and x == y}
+
+
 def plain_byte_copy(java: str) -> tuple[str, int]:
     """Rewrite ``Cobol.move(a, b, CS);`` to ``b.putRaw(a.raw());`` where the runtime copies ``a``'s bytes as they are
     into ``b``, both have a fixed width, and either the widths match or ``b`` is left-aligned. A shorter sender becomes
     ``spacePadded(a.raw(), width)``.
+
+    A reference modification whose length is only known at run time is taken on either side: as ``a`` into a fixed,
+    non-JUSTIFIED ``b`` it is ``spacePadded`` (cut or padded); as ``b`` it takes ``putPadded(b, a.raw())``.
 
     ``b`` is alphanumeric, alphabetic or group (declared or inline, subscripted), or a constant-length reference
     modification of any item. ``a`` is one of those too, an edited item, or an unsigned integer DISPLAY number (its
     text is its digit bytes); into a group (not reference-modified), which takes any sender's bytes, also a signed or
     scaled DISPLAY number.
 
+    Also two declared DISPLAY numbers of one shape (digits, scale, sign and its place) in two of the class's own
+    storages: the runtime copies those bytes without reading them (RT-CBL-MOVE-SAME-ZONED-SHAPE).
+
     At equal widths (any JUSTIFIED) or into a non-JUSTIFIED receiver, ``putRaw`` of the (padded) sender writes those
     bytes. ``raw()`` copies first, so overlapping operands behave as before. A subscript outside the storage, which IBM
-    leaves undefined, may throw without the runtime's part copy. Exact from the code alone, so it needs no rule
+    leaves undefined, may throw without the runtime's part copy
+    (as may a negative reference-modification length). Exact from the code alone, so it needs no rule
     telemetry. Anything else (a literal, a signed or scaled number into an alphanumeric item, a packed or binary item,
-    unequal widths into a JUSTIFIED receiver, unknown widths) is kept."""
+    unequal or runtime widths into a JUSTIFIED receiver, a number into a runtime length, unknown widths) is kept."""
     info = _ref_info(java)
     lines = java.splitlines()
     groups = {m[1] for m in map(_SIZED_DECL.match, lines) if m and " = Field.group(" in m[0]}
     sized = {m[1]: int(m[2]) for m in map(_SIZED_DECL.match, lines) if m}
     digit_text = sized | {name: digits for name, (digits, scale) in _digit_items(java).items() if scale == 0}
     any_bytes = sized | _byte_widths(java)
-    padded = False
+    zoned, zoned_copies = _zoned_items(java), _own_zoned_copy(java)
+    padded = put_padded = False
 
     def plain(args: list[str]) -> str | None:
-        nonlocal padded
+        nonlocal padded, put_padded
         sender, receiver = args[0], args[1]
+        s_base, r_base = _OPERAND_BASE.match(sender), _OPERAND_BASE.match(receiver)
+        own_copy = s_base and r_base and (s_base[0], r_base[0]) in zoned_copies
+        if own_copy and _zoned_receiver(sender, zoned) and _zoned_receiver(receiver, zoned):  # only ``.at(...)`` after
+            return f"{receiver}.putRaw({sender}.raw())"
         r_spec = _receiver_byte(receiver, sender, info)
+        s_spec = _byte_operand(sender, info, runtime=True)
         if r_spec is None:
-            return None
+            # Width 0 is an item that is not bytes (a number by name): kept.
+            if s_spec is None or not s_spec[0] or not _runtime_receiver(receiver, sender, info):
+                return None
+            put_padded = True
+            return f"putPadded({receiver}, {sender}.raw())"
         r_width, r_just = r_spec
-        s_spec = _byte_operand(sender, info)
+        if s_spec and s_spec[0] < 0:
+            if r_just:
+                return None
+            padded = True
+            return f"{receiver}.putRaw(spacePadded({sender}.raw(), {r_width}))"
         s_width = s_spec[0] if s_spec else 0
         if s_width <= 0 and ".ref(" not in sender and "pack_" not in sender:
             base = _OPERAND_BASE.match(receiver)
@@ -904,7 +1058,11 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
         return f"{receiver}.putRaw({sender}.raw())"
 
     java, count = _rewrite_statements(java, "Cobol.move(", plain)
-    return (_add_helper(java, _SPACE_PADDED_HELPER) if padded else java), count
+    if padded or put_padded:
+        java = _add_space_padded(java)
+    if put_padded:
+        java = _add_put_padded(java)
+    return java, count
 
 
 def _zoned_digits(sender: str, constants: dict[str, tuple[str, str]], digits: int, scale: int) -> str | None:
@@ -1027,6 +1185,32 @@ def _zoned_receiver(
     return spec
 
 
+def _packed_binary_receiver(receiver: str, declared: dict[str, tuple[str, int, bool]]) -> tuple[str, int, bool] | None:
+    """``(kind, digits, signed)`` of a packed or binary item, declared or inline, with optional ``.at(...)``; None for
+    anything else."""
+    if receiver.startswith(("Field.packed(", "Field.binary(")):
+        start = len("Field.packed(")
+        end = _past_closing_paren(receiver, start)
+        args = None if end is None else _split_top_level_args(receiver[start : end - 1])
+        kind = receiver[len("Field.") : start - 1]
+        if end is None or args is None or len(args) != (5 if kind == "packed" else 6):
+            return None
+        if not args[2].isdigit() or args[4] not in ("true", "false"):
+            return None
+        spec, pos = (kind, int(args[2]), args[4] == "true"), end
+    else:
+        base = _OPERAND_BASE.match(receiver)
+        if base is None or base[0] not in declared:
+            return None
+        spec, pos = declared[base[0]], base.end()
+    while pos < len(receiver):
+        end = _past_closing_paren(receiver, pos + len(".at(")) if receiver.startswith(".at(", pos) else None
+        if end is None:
+            return None
+        pos = end
+    return spec
+
+
 def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str, int]:
     """Rewrite ``Cobol.moveFigurative(Figurative.SPACES, b, CS);`` (also ZEROS, LOW_VALUES and QUOTES) to
     ``b.putRaw(...)`` of that byte repeated to the width, where ``b`` is an alphanumeric, alphabetic or group operand of
@@ -1036,14 +1220,20 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
 
     A DISPLAY number (#11689) takes the other figuratives the same way, over its digits and any separate sign. ZEROS
     into one is its digits as ``0`` with the positive sign (``+`` before or after, or ``{`` overpunched): what the
-    runtime writes for a positive zero. A packed, binary or edited receiver (the runtime converts, and counts those
-    rules) and every other receiver are kept."""
+    runtime writes for a positive zero.
+
+    A packed or binary item (#11689), declared or inline, takes any figurative over its bytes (``digits / 2 + 1`` packed;
+    2, 4 or 8 binary). ZEROS into binary is all zero bytes; into packed, ``packedZero`` writes the zero digits and the
+    sign nibble. An edited or COMP-1 / COMP-2 receiver (the runtime converts) and every other receiver are kept."""
     info = _byte_info(java)
     zoned = _zoned_items(java)
-    filled_high = False
+    converted = {
+        m[1]: (m[2], int(m[3]), m[4] == "true") for m in map(_PACKED_BINARY_DECL.match, java.splitlines()) if m
+    }
+    filled_high = packed = False
 
     def plain(args: list[str]) -> str | None:
-        nonlocal filled_high
+        nonlocal filled_high, packed
         name = args[0].removeprefix("Figurative.")
         char = '\\"' if name == "QUOTES" else _FIGURATIVE_CHARS.get(name)
         if char is None and not (high_values and name == "HIGH_VALUES"):
@@ -1058,6 +1248,15 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
             if name == "ZEROS" and signed:
                 zeros = _positive_zoned("0" * digits, signed, leading, separate)
                 return f'{args[1]}.putRaw("{zeros}".getBytes(CS))'
+        elif stored := _packed_binary_receiver(args[1], converted):
+            kind, digits, signed = stored
+            binary = 2 if digits <= 4 else 4 if digits <= 9 else 8
+            width = digits // 2 + 1 if kind == "packed" else binary
+            if name == "ZEROS":
+                if kind == "binary":
+                    return f"{args[1]}.putRaw(new byte[{width}])"
+                packed = True
+                return f"{args[1]}.putRaw(packedZero({width}, {'0x0C' if signed else '0x0F'}))"
         else:
             return None
         if char is None:
@@ -1069,6 +1268,8 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
         return f"{args[1]}.putRaw({value}.getBytes(CS))"
 
     java, count = _rewrite_statements(java, "Cobol.moveFigurative(", plain)
+    if packed:
+        java = _add_helper(java, _PACKED_ZERO_HELPER)
     return (_add_helper(java, _HIGH_VALUES_HELPER) if filled_high else java), count
 
 
@@ -1146,6 +1347,17 @@ def _is_string(expr: str, names: set[str]) -> bool:
     return bool(sep) and _past_closing_paren(args, 0) == len(args) and _is_string(base, names)
 
 
+_CS_ARGUMENT = re.compile(r"\bCS\b")
+
+
+def _reads_no_storage(expr: str, names: set[str]) -> bool:
+    """True where the ``String`` ``expr`` cannot read a record's bytes: a name, a null-safe getter, or a CICS date or
+    time format none of whose arguments takes the record charset."""
+    if "pack_" in expr or "DetDli." in expr or ".raw(" in expr or _CS_ARGUMENT.search(expr):
+        return False
+    return expr in names or _null_safe_string(expr) or _is_call(expr, ("CicsTask.formatDate(", "CicsTask.formatTime("))
+
+
 def plain_text_move(java: str) -> tuple[str, int]:
     """Rewrite ``Cobol.move(text, b, CS);`` to ``b.putRaw(Cobol.fixedBytes(text, W, CS));`` where ``text`` is a
     ``String`` by its own text (a ``String`` field, local or parameter, a runtime call that returns one, its
@@ -1156,22 +1368,38 @@ def plain_text_move(java: str) -> tuple[str, int]:
     The runtime encodes the characters in the record charset, cuts at the item's width and pads with spaces; that is
     ``fixedBytes``. A DL/I call is moved only into a receiver with no subscript or reference modification, which
     ``putRaw`` would compute before the call ran. A JUSTIFIED, edited or numeric receiver, and a sender whose type the
-    text does not fix (a ``BigDecimal``, a ``Field``), are kept."""
+    text does not fix (a ``BigDecimal``, a ``Field``), are kept.
+
+    A reference modification whose length is only known at run time takes ``putPadded(b, text.getBytes(CS))``. A bare
+    ``pack_x()`` receiver is rewritten only for a ``text`` that reads no storage (``_reads_no_storage``): the helper
+    writes its bytes before ``putRaw`` evaluates the text."""
     info = _ref_info(java)
     names = _string_names(java)
+    put_padded = False
 
     def plain(args: list[str]) -> str | None:
+        nonlocal put_padded
         sender, receiver = args[0], args[1]
         if not _is_string(sender, names):
             return None
-        spec = _receiver_byte(receiver, sender, info)
-        if spec is None or spec[1]:
-            return None
         if "DetDli." in sender and (".at(" in receiver or ".ref(" in receiver):
+            return None
+        if receiver.startswith("pack_") and receiver.endswith("()") and receiver[:-2].isidentifier():
+            spec = _byte_operand(receiver, info) if _reads_no_storage(sender, names) else None
+        else:
+            spec = _receiver_byte(receiver, sender, info)
+            if spec is None and _runtime_receiver(receiver, sender, info):
+                put_padded = True
+                text = f"({sender})" if _null_safe_string(sender) else sender
+                return f"putPadded({receiver}, {text}.getBytes(CS))"
+        if spec is None or spec[0] <= 0 or spec[1]:
             return None
         return f"{receiver}.putRaw(Cobol.fixedBytes({sender}, {spec[0]}, CS))"
 
-    return _rewrite_statements(java, "Cobol.move(", plain)
+    java, count = _rewrite_statements(java, "Cobol.move(", plain)
+    if put_padded:
+        java = _add_put_padded(_add_space_padded(java))
+    return java, count
 
 
 # Two items by name: `CS)` right after the second, so no PROGRAM COLLATING SEQUENCE argument.

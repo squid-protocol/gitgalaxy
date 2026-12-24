@@ -70,8 +70,7 @@
       "dart/flutter/editable_text.dart": 85
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/builder.go": 7,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 24
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 14
     },
     "elixir/elixir_tests": {
       "elixir/elixir_tests/agent_test.exs": 74
@@ -94,7 +93,7 @@
     },
     "go/core": {
       "go/core/mgc.go": 18,
-      "go/core/server.go": 67
+      "go/core/server.go": 62
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 15,
@@ -289,18 +288,18 @@
       "tcl/sqlite/testrunner.tcl": 32
     },
     "typescript/pixijs_examples": {
-      "typescript/pixijs_examples/events_dragging.ts": 8
+      "typescript/pixijs_examples/events_dragging.ts": 18
     },
     "typescript/playwright": {
       "typescript/playwright/bidiConnection.ts": 10,
       "typescript/playwright/connection.ts": 27,
       "typescript/playwright/crConnection.ts": 31,
       "typescript/playwright/dispatcher.ts": 63,
-      "typescript/playwright/frames.ts": 552
+      "typescript/playwright/frames.ts": 557
     },
     "typescript/vscode": {
       "typescript/vscode/async.ts": 697,
-      "typescript/vscode/codeEditorWidget.ts": 10,
+      "typescript/vscode/codeEditorWidget.ts": 15,
       "typescript/vscode/extHost.api.impl.ts": 49,
       "typescript/vscode/ipc.ts": 110,
       "typescript/vscode/lifecycle.ts": 13

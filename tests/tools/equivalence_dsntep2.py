@@ -10,6 +10,9 @@ JCL's own SYSIN, `SET CURRENT SQLID` included, and `det/dsntep2.py` turns the ou
 Java side is the forge's generated Spring Batch job of the same JCL on the same tables. Compared: the return code and every
 value of every row. The rows are compared in any order (the SQL may state none).
 
+In an operating cycle (`"cycle": true`, #11324) it is one step of the chain: it names its JCL `job`, and its tables may be fed
+from the steps before it (`equivalence_job_db2.py`).
+
 ASSUMED (register Q11): IBM does not publish the SYSPRINT report's layout, so headings and spacing are not compared and the step
 reports `assumed`: the job is never `proven` on this alone.
 """
@@ -26,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import equivalence_db2 as db2  # noqa: E402
 import equivalence_dsntiaul as unload  # noqa: E402
 import equivalence_job as harness  # noqa: E402
+import equivalence_job_db2 as job_db2  # noqa: E402
 from equivalence_gdg import Unsupported  # noqa: E402
 
 from gitgalaxy.core.source_text import read_source  # noqa: E402
@@ -47,7 +51,12 @@ _DDS = {"SYSTSPRT", "SYSPRINT", "SYSUDUMP", "SYSTSIN", "SYSIN", "STEPLIB"}
 def check(job: dict[str, Any], step: dict[str, Any]) -> None:
     """The case's shape; the JCL itself is read, and refused, when the case runs."""
     name, spec = step["case"], step["dsntep2"]
-    if len(job.get("steps", [])) != 1 or set(step) != {"case", "dsntep2"}:
+    if job.get("cycle") is True:
+        if not step.get("job") or set(step) - {"case", "job", "dsntep2", "feeds"}:
+            raise Unsupported(f"step {name}: a dsntep2 step of a cycle names its JCL job and takes only feeds")
+        if other := sorted(dd for dd in step.get("feeds", {}) if not job_db2.is_feed(dd)):
+            raise Unsupported(f"step {name}: a dsntep2 step is fed Db2 tables only, not {other[0]}")
+    elif len(job.get("steps", [])) != 1 or set(step) != {"case", "dsntep2"}:
         raise Unsupported(f"step {name}: a dsntep2 step is its job case's only step, with nothing wired to it")
     if not job.get("job") or not job.get("corpus"):
         raise Unsupported(f"step {name}: a dsntep2 job case needs 'job' (the JCL's JOB) and 'corpus'")
@@ -127,29 +136,38 @@ def compare(want: dsntep2.Result, exit_code: str, printed: list[str]) -> tuple[b
 
 
 def run(
-    job: dict[str, Any], step: dict[str, Any], report: dict[str, Any], corpus: Path, work: Path, cobol_only: bool
+    job: dict[str, Any],
+    step: dict[str, Any],
+    report: dict[str, Any],
+    corpus: Path,
+    work: Path,
+    cobol_only: bool,
+    outputs: dict[str, dict[str, bytes]] | None = None,
 ) -> bool:
     """Run the job case's one DSNTEP2 job on both sides. False when it differs or is refused."""
     name, spec = step["case"], step["dsntep2"]
     entry: dict[str, Any] = {"case": name, "program": "DSNTEP2", "ok": False}
     report["steps"].append(entry)
-    work = (work / f"step1-{name}").resolve()
+    jcl_job = str(step.get("job", job["job"]))
+    feeds = (work / "feeds" / name).resolve()
+    work = (work / f"step{len(report['steps'])}-{name}").resolve()
     work.mkdir(parents=True, exist_ok=True)
     try:
         jcl = corpus / spec["jcl"][len(harness.CORPUS_PREFIX) :]
-        what, sysin, kinds = call(read_source(jcl).text, job["job"])
-        case = {"name": job["job"].lower(), "db2": {**spec["db2"], "seed": str(CASES / spec["db2"]["seed"])}}
+        what, sysin, kinds = call(read_source(jcl).text, jcl_job)
+        case = {"name": jcl_job.lower(), "db2": {**spec["db2"], "seed": str(CASES / spec["db2"]["seed"])}}
+        case, fed = job_db2.hand_over(case, step, outputs or {}, corpus, feeds)
         db2.hold_lock()
         db2.create(case, corpus)
         db2.reset(case, corpus)
         want = dsntep2.run(what, sysin, Session(), kinds)
-        entry.update(rc=want.rc, ran=want.log, assumed=[ASSUMED])
+        entry.update(rc=want.rc, ran=want.log, assumed=[ASSUMED], **({"fed": fed} if fed else {}))
         if cobol_only or not unload.can_run_java():
             entry.update(ok=True, **({"cobol_only": True} if cobol_only else {"model_only": True}))
             return True
         sysout = work / "sysout.txt"
         sysout.unlink(missing_ok=True)
-        got = unload.run_generated(work / "java", case, jcl, job["job"], {}, (f"-Dgitgalaxy.sysout={sysout}",))
+        got = unload.run_generated(work / "java", case, jcl, jcl_job, {}, (f"-Dgitgalaxy.sysout={sysout}",))
         entry["generated_job"] = got["generated_job"]
         printed = sysout.read_text(encoding="latin-1").splitlines() if sysout.is_file() else []
         ok, compared = compare(want, got["exit"], printed)

@@ -440,6 +440,17 @@ def seed(case: dict[str, Any], corpus: Path, name: str, db: dict[str, Any],
         return b""
     enc = common.data_encoding(case)
     sizes = {s["name"]: s["bytes"] for s in db["segments"]}
+    if "left" in spec:  # a job case's earlier step left it (equivalence_job_ims.py): already in this format
+        if over:
+            raise Unsupported(f"ims_seed: DBD {name} was left by an earlier step: nothing is inserted into it")
+        left = Path(spec["left"]).read_bytes()
+        try:
+            whole = sum(8 + sizes[seg] for seg, _ in split(left, sizes)) == len(left)
+        except ValueError as e:
+            raise Unsupported(f"DBD {name}: what the earlier step left is not its segments ({e})") from e
+        if not whole:
+            raise Unsupported(f"DBD {name}: what the earlier step left ends inside a segment")
+        return left
     out = bytearray()
     if "unload" in spec:
         layouts: dict[str, list[dict[str, Any]]] = {}

@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 6.148,
       "assembly/cosmopolitan/ape.S": 5.163,
-      "assembly/cosmopolitan/loader.c": 5.731,
+      "assembly/cosmopolitan/loader.c": 5.763,
       "assembly/cosmopolitan/notice.inc": 0.0,
       "assembly/cosmopolitan/start.S": 4.885
     },
@@ -529,50 +529,50 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 7.342,
-      "c/cpython/ceval.c": 6.011,
-      "c/cpython/compile.c": 4.183,
-      "c/cpython/dictobject.c": 9.78,
-      "c/cpython/frameobject.c": 6.48,
-      "c/cpython/gc.c": 6.093,
-      "c/cpython/object.c": 6.613,
-      "c/cpython/typeobject.c": 8.252
+      "c/cpython/ceval.c": 6.034,
+      "c/cpython/compile.c": 4.203,
+      "c/cpython/dictobject.c": 9.804,
+      "c/cpython/frameobject.c": 6.508,
+      "c/cpython/gc.c": 6.118,
+      "c/cpython/object.c": 6.605,
+      "c/cpython/typeobject.c": 8.277
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
       "c/doom/README.TXT": 0.0,
-      "c/doom/d_main.c": 5.849,
+      "c/doom/d_main.c": 5.811,
       "c/doom/doomdef.h": 3.709,
-      "c/doom/i_system.c": 5.682,
+      "c/doom/i_system.c": 5.819,
       "c/doom/m_fixed.c": 6.196,
       "c/doom/m_fixed.h": 4.378,
-      "c/doom/p_mobj.c": 7.447,
-      "c/doom/p_mobj.h": 2.617,
-      "c/doom/r_bsp.c": 8.124,
-      "c/doom/r_defs.h": 3.128,
-      "c/doom/w_wad.c": 6.153,
-      "c/doom/z_zone.c": 6.187
+      "c/doom/p_mobj.c": 7.468,
+      "c/doom/p_mobj.h": 3.221,
+      "c/doom/r_bsp.c": 8.15,
+      "c/doom/r_defs.h": 3.664,
+      "c/doom/w_wad.c": 6.124,
+      "c/doom/z_zone.c": 6.297
     },
     "c/freebsd_openpam": {
       "c/freebsd_openpam/pam_acct_mgmt.c": 4.675
     },
     "c/micropython": {
-      "c/micropython/compile.c": 5.948,
+      "c/micropython/compile.c": 5.983,
       "c/micropython/compile.h": 5.586,
       "c/micropython/emitnative.c": 7.156,
-      "c/micropython/gc.c": 6.765,
-      "c/micropython/gc.h": 4.695,
-      "c/micropython/modmachine.c": 6.534,
+      "c/micropython/gc.c": 6.797,
+      "c/micropython/gc.h": 4.735,
+      "c/micropython/modmachine.c": 6.543,
       "c/micropython/modmachine.h": 5.058,
-      "c/micropython/objtype.c": 7.545,
-      "c/micropython/objtype.h": 5.13,
-      "c/micropython/vfs.c": 6.728,
-      "c/micropython/vfs.h": 4.369,
-      "c/micropython/vm.c": 5.604
+      "c/micropython/objtype.c": 7.552,
+      "c/micropython/objtype.h": 5.215,
+      "c/micropython/vfs.c": 6.75,
+      "c/micropython/vfs.h": 4.412,
+      "c/micropython/vm.c": 5.621
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": 7.927,
+      "c/sqlite/lemon.c": 7.964,
       "c/sqlite/parse.y": 8.968
     },
     "cobol": {
@@ -1171,9 +1171,9 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
-      "cobol/gnucobol_internals/codegen.c": 8.404,
-      "cobol/gnucobol_internals/fileio.c": 8.138,
-      "cobol/gnucobol_internals/numeric.c": 6.126,
+      "cobol/gnucobol_internals/codegen.c": 8.407,
+      "cobol/gnucobol_internals/fileio.c": 8.148,
+      "cobol/gnucobol_internals/numeric.c": 6.138,
       "cobol/gnucobol_internals/parser.y": 8.849,
       "cobol/gnucobol_internals/scanner.l": 8.933,
       "cobol/gnucobol_internals/syn_misc.at": 3.843
@@ -1208,50 +1208,50 @@
       "cpp/NVDA/core.py": 5.698,
       "cpp/NVDA/ensureuv.ps1": 6.713,
       "cpp/NVDA/espeak.py": 6.468,
-      "cpp/NVDA/inProcess.cpp": 6.121,
-      "cpp/NVDA/nvdaControllerInternal.cpp": 6.991,
+      "cpp/NVDA/inProcess.cpp": 6.181,
+      "cpp/NVDA/nvdaControllerInternal.cpp": 7.161,
       "cpp/NVDA/readme.md": 0.0,
-      "cpp/NVDA/storage.cpp": 5.145
+      "cpp/NVDA/storage.cpp": 5.192
     },
     "cpp/godot": {
       "cpp/godot/AUTHORS.md": 0.0,
       "cpp/godot/DONORS.md": 0.0,
       "cpp/godot/LICENSE.txt": 0.0,
-      "cpp/godot/editor_node.cpp": 8.688,
-      "cpp/godot/editor_node.h": 6.532,
-      "cpp/godot/gdscript_vm.cpp": 9.281,
-      "cpp/godot/main.cpp": 5.855,
-      "cpp/godot/main.h": 3.959,
-      "cpp/godot/node.cpp": 9.813,
-      "cpp/godot/node.h": 7.645,
-      "cpp/godot/object.cpp": 7.945,
-      "cpp/godot/object.h": 7.312,
+      "cpp/godot/editor_node.cpp": 8.679,
+      "cpp/godot/editor_node.h": 6.423,
+      "cpp/godot/gdscript_vm.cpp": 9.295,
+      "cpp/godot/main.cpp": 5.852,
+      "cpp/godot/main.h": 3.913,
+      "cpp/godot/node.cpp": 9.806,
+      "cpp/godot/node.h": 7.595,
+      "cpp/godot/object.cpp": 7.933,
+      "cpp/godot/object.h": 7.337,
       "cpp/godot/rendering_server_default.cpp": 8.405,
-      "cpp/godot/rendering_server_default.h": 7.128,
-      "cpp/godot/variant.cpp": 8.628,
-      "cpp/godot/variant.h": 7.935
+      "cpp/godot/rendering_server_default.h": 7.126,
+      "cpp/godot/variant.cpp": 8.674,
+      "cpp/godot/variant.h": 7.837
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 7.416,
+      "cpp/mlir/flatbuffer_export.cc": 7.42,
       "cpp/mlir/glob_lit_test.bzl": 6.201,
-      "cpp/mlir/mlir_bridge_rollout_policy.cc": 7.263,
-      "cpp/mlir/mlir_graph_optimization_pass.cc": 7.786,
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": 7.165,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 7.82,
       "cpp/mlir/stablehlo.cc": 3.381,
-      "cpp/mlir/tf_mlir_opt_main.cc": 3.27,
-      "cpp/mlir/tf_tfl_translate.cc": 3.466
+      "cpp/mlir/tf_mlir_opt_main.cc": 3.47,
+      "cpp/mlir/tf_tfl_translate.cc": 3.505
     },
     "cpp/powertoys": {
       "cpp/powertoys/FancyZones.cpp": 6.97,
-      "cpp/powertoys/FancyZones.h": 4.813,
-      "cpp/powertoys/ImageResizerExt.cpp": 6.577,
-      "cpp/powertoys/centralized_kb_hook.cpp": 7.278,
-      "cpp/powertoys/logger.cpp": 6.637,
-      "cpp/powertoys/main.cpp": 8.164,
-      "cpp/powertoys/powertoy_module.h": 5.291
+      "cpp/powertoys/FancyZones.h": 4.639,
+      "cpp/powertoys/ImageResizerExt.cpp": 6.222,
+      "cpp/powertoys/centralized_kb_hook.cpp": 7.275,
+      "cpp/powertoys/logger.cpp": 6.658,
+      "cpp/powertoys/main.cpp": 8.138,
+      "cpp/powertoys/powertoy_module.h": 5.333
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 6.566,
-      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 8.654
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 8.643
     },
     "crystal": {
       "crystal/SOURCES.md": 0.0
@@ -1488,7 +1488,7 @@
       "dockerfile/moby/builder/dockerfile/builder.go": 5.924,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 6.231,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 5.521,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5.921,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5.923,
       "dockerfile/moby/builder/dockerfile/copy.go": 5.714,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 5.383,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 5.906,
@@ -1750,7 +1750,7 @@
       "go/core/proc.go": 7.882,
       "go/core/server.go": 7.05,
       "go/core/syscall_linux.go": 7.259,
-      "go/core/value.go": 8.593
+      "go/core/value.go": 8.592
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 7.69
@@ -2296,7 +2296,7 @@
       "html/jquery_test_fixtures/name.html": 4.607,
       "html/jquery_test_fixtures/qunit-fixture.html": 5.829,
       "html/jquery_test_fixtures/table.html": 4.431,
-      "html/jquery_test_fixtures/trusted-html.html": 5.374
+      "html/jquery_test_fixtures/trusted-html.html": 5.379
     },
     "html/odoo_mako": {
       "html/odoo_mako/LICENSE.txt": 0.0,
@@ -2306,7 +2306,7 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 7.391,
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 5.005,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 5.015,
       "html/playwright_dom_fixtures/headings.html": 2.892,
       "html/playwright_dom_fixtures/historyapi.html": 5.629,
       "html/playwright_dom_fixtures/overflow-large.html": 3.823,
@@ -2335,13 +2335,13 @@
       "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 5.8,
       "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 4.765,
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 4.912,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 5.737,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 5.125
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 5.738,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 5.129
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0.0,
       "html/vscode_webviews/build_builtin_index.html": 2.923,
-      "html/vscode_webviews/github_auth_media_index.html": 6.239,
+      "html/vscode_webviews/github_auth_media_index.html": 6.255,
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": 7.057,
       "html/vscode_webviews/webview_pre_index.html": 2.923,
       "html/vscode_webviews/workbench.html": 4.606
@@ -2390,10 +2390,10 @@
       "javascript/jquery/LICENSE.txt": 0.0,
       "javascript/jquery/ajax.js": 5.546,
       "javascript/jquery/buildFragment.js": 3.445,
-      "javascript/jquery/core.js": 7.341,
+      "javascript/jquery/core.js": 7.342,
       "javascript/jquery/css.js": 6.688,
       "javascript/jquery/deferred.js": 6.443,
-      "javascript/jquery/event.js": 6.495,
+      "javascript/jquery/event.js": 6.497,
       "javascript/jquery/tokenize.js": 5.086
     },
     "javascript/node_tls_security_tests": {
@@ -3141,7 +3141,7 @@
       "nix/bun/shell.nix": 1.47
     },
     "nix/ghostty": {
-      "nix/ghostty/build.zig": 4.152,
+      "nix/ghostty/build.zig": 5.657,
       "nix/ghostty/default.nix": 1.723,
       "nix/ghostty/flake.nix": 1.666,
       "nix/ghostty/shell.nix": 1.651
@@ -3189,7 +3189,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 7.108,
-      "objective-c/worldwideweb/HText.c": 6.416,
+      "objective-c/worldwideweb/HText.c": 6.468,
       "objective-c/worldwideweb/HyperManager.m": 6.796,
       "objective-c/worldwideweb/HyperText.h": 7.973,
       "objective-c/worldwideweb/HyperText.m": 7.647,
@@ -3863,7 +3863,7 @@
       "python/numpy/generate_ufunc_api.py": 4.664,
       "python/numpy/generate_umath.py": 6.585,
       "python/numpy/generate_umath_doc.py": 4.835,
-      "python/numpy/lapack_litemodule.c": 5.834,
+      "python/numpy/lapack_litemodule.c": 5.846,
       "python/numpy/numpy_api.py": 4.587,
       "python/numpy/symbolic.py": 5.973,
       "python/numpy/testutils.py": 7.176,
@@ -4065,7 +4065,7 @@
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
       "rust/bevy/bevy_ecs_macros.rs": 8.926,
-      "rust/bevy/bevy_ecs_query.rs": 6.407,
+      "rust/bevy/bevy_ecs_query.rs": 6.399,
       "rust/bevy/bevy_ecs_table.rs": 6.337,
       "rust/bevy/bevy_ecs_world.rs": 6.999,
       "rust/bevy/bevy_reflect_path.rs": 6.305,
@@ -4102,7 +4102,7 @@
       "rust/syn/LICENSE-APACHE": 0.0,
       "rust/syn/bigint.rs": 5.813,
       "rust/syn/buffer.rs": 6.269,
-      "rust/syn/classify.rs": 6.381,
+      "rust/syn/classify.rs": 6.508,
       "rust/syn/custom_keyword.rs": 5.638,
       "rust/syn/custom_punctuation.rs": 5.292,
       "rust/syn/data.rs": 8.895,
@@ -4117,11 +4117,11 @@
       "rust/tokio/fuzz.rs": 3.614,
       "rust/tokio/interval.rs": 6.078,
       "rust/tokio/lib.rs": 6.326,
-      "rust/tokio/maybe_done.rs": 5.282,
+      "rust/tokio/maybe_done.rs": 5.272,
       "rust/tokio/tests.rs": 4.948,
       "rust/tokio/tokio_mpsc_bounded.rs": 5.972,
       "rust/tokio/tokio_named_pipe.rs": 5.999,
-      "rust/tokio/tokio_udp.rs": 5.802
+      "rust/tokio/tokio_udp.rs": 5.799
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": 6.573
@@ -4131,7 +4131,7 @@
       "rust/wasmtime/wasmtime_instance.rs": 6.535,
       "rust/wasmtime/wasmtime_ir_instructions.rs": 7.221,
       "rust/wasmtime/wasmtime_isle_parser.rs": 8.428,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.505
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 5.508
     },
     "scala": {
       "scala/SOURCES.md": 0.0
@@ -4176,22 +4176,22 @@
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0.0,
-      "scheme/racket/cpnanopass.ss": 7.262,
-      "scheme/racket/eval.c": 6.592,
-      "scheme/racket/fun.c": 7.656,
+      "scheme/racket/cpnanopass.ss": 7.263,
+      "scheme/racket/eval.c": 6.638,
+      "scheme/racket/fun.c": 7.69,
       "scheme/racket/io.ss": 6.509,
       "scheme/racket/schemify.rkt": 6.181,
-      "scheme/racket/thread.rkt": 6.046
+      "scheme/racket/thread.rkt": 6.045
     },
     "scheme/racket_scheme": {
       "scheme/racket_scheme/LICENSE.txt": 0.0,
       "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 5.423,
       "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 7.979,
-      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 8.903,
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 8.916,
       "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 4.625,
       "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 4.23,
       "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 4.547,
-      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 6.137,
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 6.939,
       "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 5.253,
       "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 8.344,
       "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": 5.253
@@ -4754,44 +4754,44 @@
       "tcl/SOURCES.md": 0.0
     },
     "tcl/macports_port_api": {
-      "tcl/macports_port_api/fetch_common.tcl": 7.779,
+      "tcl/macports_port_api/fetch_common.tcl": 7.826,
       "tcl/macports_port_api/library.tcl": 6.695,
-      "tcl/macports_port_api/portactivate.tcl": 5.15,
-      "tcl/macports_port_api/portbuild.tcl": 5.617,
-      "tcl/macports_port_api/portbump.tcl": 5.502,
-      "tcl/macports_port_api/portchecksum.tcl": 5.716,
-      "tcl/macports_port_api/portclean.tcl": 6.971,
-      "tcl/macports_port_api/portdeactivate.tcl": 5.377,
-      "tcl/macports_port_api/portdepends.tcl": 3.18,
-      "tcl/macports_port_api/portdestroot.tcl": 8.849,
-      "tcl/macports_port_api/portdistcheck.tcl": 3.218,
-      "tcl/macports_port_api/portdistfiles.tcl": 6.177,
-      "tcl/macports_port_api/portextract.tcl": 5.92,
-      "tcl/macports_port_api/portfetch.tcl": 7.536,
-      "tcl/macports_port_api/portinstall.tcl": 6.537,
-      "tcl/macports_port_api/portlint.tcl": 8.077,
-      "tcl/macports_port_api/portlivecheck.tcl": 8.673,
-      "tcl/macports_port_api/portload.tcl": 5.898,
-      "tcl/macports_port_api/portmain.tcl": 9.587
+      "tcl/macports_port_api/portactivate.tcl": 5.679,
+      "tcl/macports_port_api/portbuild.tcl": 5.866,
+      "tcl/macports_port_api/portbump.tcl": 5.818,
+      "tcl/macports_port_api/portchecksum.tcl": 5.826,
+      "tcl/macports_port_api/portclean.tcl": 7.16,
+      "tcl/macports_port_api/portdeactivate.tcl": 5.872,
+      "tcl/macports_port_api/portdepends.tcl": 4.263,
+      "tcl/macports_port_api/portdestroot.tcl": 9.045,
+      "tcl/macports_port_api/portdistcheck.tcl": 5.012,
+      "tcl/macports_port_api/portdistfiles.tcl": 6.677,
+      "tcl/macports_port_api/portextract.tcl": 6.117,
+      "tcl/macports_port_api/portfetch.tcl": 7.577,
+      "tcl/macports_port_api/portinstall.tcl": 6.944,
+      "tcl/macports_port_api/portlint.tcl": 8.267,
+      "tcl/macports_port_api/portlivecheck.tcl": 8.918,
+      "tcl/macports_port_api/portload.tcl": 6.733,
+      "tcl/macports_port_api/portmain.tcl": 8.959
     },
     "tcl/macports_registry": {
       "tcl/macports_registry/common.tcl": 3.119,
-      "tcl/macports_registry/depends.tcl": 5.389,
-      "tcl/macports_registry/entry.tcl": 5.562,
-      "tcl/macports_registry/portimage.tcl": 7.463,
+      "tcl/macports_registry/depends.tcl": 4.979,
+      "tcl/macports_registry/entry.tcl": 5.205,
+      "tcl/macports_registry/portimage.tcl": 7.536,
       "tcl/macports_registry/portuninstall.tcl": 7.102,
       "tcl/macports_registry/receipt_flat.tcl": 6.285,
       "tcl/macports_registry/receipt_sqlite.tcl": 5.457,
       "tcl/macports_registry/registry.tcl": 4.663,
-      "tcl/macports_registry/registry_util.tcl": 5.052
+      "tcl/macports_registry/registry_util.tcl": 5.412
     },
     "tcl/sqlite": {
       "tcl/sqlite/LICENSE.md": 0.0,
       "tcl/sqlite/README.md": 0.0,
-      "tcl/sqlite/malloc_common.tcl": 5.549,
-      "tcl/sqlite/speedtest.tcl": 4.245,
-      "tcl/sqlite/tester.tcl": 8.276,
-      "tcl/sqlite/testrunner.tcl": 6.438
+      "tcl/sqlite/malloc_common.tcl": 5.571,
+      "tcl/sqlite/speedtest.tcl": 4.243,
+      "tcl/sqlite/tester.tcl": 8.27,
+      "tcl/sqlite/testrunner.tcl": 6.423
     },
     "tcl/sqlite_core_dml": {
       "tcl/sqlite_core_dml/LICENSE.md": 0.0
@@ -4832,13 +4832,13 @@
       "typescript/SOURCES.md": 0.0
     },
     "typescript/angular_zonejs_mocha": {
-      "typescript/angular_zonejs_mocha/mocha.ts": 6.341
+      "typescript/angular_zonejs_mocha/mocha.ts": 6.352
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 1.349,
-      "typescript/assemblyscript/ast.ts": 7.745,
+      "typescript/assemblyscript/ast.ts": 7.744,
       "typescript/assemblyscript/builtins.ts": 8.215,
-      "typescript/assemblyscript/compiler.ts": 6.367,
+      "typescript/assemblyscript/compiler.ts": 6.368,
       "typescript/assemblyscript/package.json": 0.0,
       "typescript/assemblyscript/parser.ts": 5.74
     },
@@ -4865,7 +4865,7 @@
       "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": 4.352
     },
     "typescript/pixijs_examples": {
-      "typescript/pixijs_examples/events_dragging.ts": 5.702
+      "typescript/pixijs_examples/events_dragging.ts": 5.707
     },
     "typescript/playwright": {
       "typescript/playwright/NOTICE": 0.0,
@@ -4886,7 +4886,7 @@
       "typescript/typescript_compiler/checker.ts": 21.516,
       "typescript/typescript_compiler/emitter.ts": 12.16,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": 13.461,
+      "typescript/typescript_compiler/parser.ts": 13.457,
       "typescript/typescript_compiler/types.ts": 8.274
     },
     "typescript/vscode": {
@@ -5058,55 +5058,55 @@
     },
     "zig/bun": {
       "zig/bun/LICENSE.md": 0.0,
-      "zig/bun/MimallocArena.zig": 6.623,
-      "zig/bun/Parser.zig": 8.549,
-      "zig/bun/comptime_string_map.zig": 7.233,
-      "zig/bun/napi.zig": 5.588
+      "zig/bun/MimallocArena.zig": 6.641,
+      "zig/bun/Parser.zig": 8.601,
+      "zig/bun/comptime_string_map.zig": 7.229,
+      "zig/bun/napi.zig": 5.568
     },
     "zig/mach": {
-      "zig/mach/Core.zig": 5.796,
-      "zig/mach/StringTable.zig": 6.944,
-      "zig/mach/collision.zig": 7.986,
-      "zig/mach/graph.zig": 7.987,
+      "zig/mach/Core.zig": 5.777,
+      "zig/mach/StringTable.zig": 7.081,
+      "zig/mach/collision.zig": 7.947,
+      "zig/mach/graph.zig": 8.091,
       "zig/mach/main.zig": 4.848,
-      "zig/mach/module.zig": 8.226,
-      "zig/mach/testing.zig": 8.641,
-      "zig/mach/win32.zig": 8.132
+      "zig/mach/module.zig": 8.235,
+      "zig/mach/testing.zig": 8.555,
+      "zig/mach/win32.zig": 8.117
     },
     "zig/tigerbeetle": {
-      "zig/tigerbeetle/aof.zig": 6.754,
-      "zig/tigerbeetle/build.zig": 5.686,
-      "zig/tigerbeetle/build_multiversion.zig": 5.739,
-      "zig/tigerbeetle/cluster.zig": 8.105,
-      "zig/tigerbeetle/config.zig": 5.991,
-      "zig/tigerbeetle/constants.zig": 5.588,
-      "zig/tigerbeetle/copyhound.zig": 8.173,
-      "zig/tigerbeetle/counting_allocator.zig": 7.298,
-      "zig/tigerbeetle/direction.zig": 6.973,
+      "zig/tigerbeetle/aof.zig": 6.711,
+      "zig/tigerbeetle/build.zig": 5.685,
+      "zig/tigerbeetle/build_multiversion.zig": 5.663,
+      "zig/tigerbeetle/cluster.zig": 8.104,
+      "zig/tigerbeetle/config.zig": 5.754,
+      "zig/tigerbeetle/constants.zig": 6.499,
+      "zig/tigerbeetle/copyhound.zig": 8.323,
+      "zig/tigerbeetle/counting_allocator.zig": 7.129,
+      "zig/tigerbeetle/direction.zig": 6.881,
       "zig/tigerbeetle/download.sh": 8.172,
       "zig/tigerbeetle/download.win.ps1": 5.838,
-      "zig/tigerbeetle/state_machine.zig": 7.378
+      "zig/tigerbeetle/state_machine.zig": 7.372
     },
     "zig/zig": {
-      "zig/zig/Compilation.zig": 7.181,
+      "zig/zig/Compilation.zig": 7.166,
       "zig/zig/InternPool.zig": 9.504,
-      "zig/zig/Sema.zig": 10.008,
+      "zig/zig/Sema.zig": 10.005,
       "zig/zig/Type.zig": 6.616,
-      "zig/zig/Zcu.zig": 7.43,
-      "zig/zig/main.zig": 7.357
+      "zig/zig/Zcu.zig": 7.428,
+      "zig/zig/main.zig": 7.344
     },
     "zig/zig_std_linux_mips": {
-      "zig/zig_std_linux_mips/mips.zig": 4.48
+      "zig/zig_std_linux_mips/mips.zig": 4.464
     },
     "zig/zls": {
-      "zig/zls/DocumentScope.zig": 5.731,
-      "zig/zls/DocumentStore.zig": 8.015,
-      "zig/zls/Server.zig": 7.182,
-      "zig/zls/analysis.zig": 7.866,
-      "zig/zls/ast.zig": 5.467,
-      "zig/zls/config_gen.zig": 7.675,
+      "zig/zls/DocumentScope.zig": 5.755,
+      "zig/zls/DocumentStore.zig": 7.701,
+      "zig/zls/Server.zig": 7.205,
+      "zig/zls/analysis.zig": 7.829,
+      "zig/zls/ast.zig": 5.499,
+      "zig/zls/config_gen.zig": 7.706,
       "zig/zls/langref.html.in": 5.224,
-      "zig/zls/print_ast.zig": 6.994
+      "zig/zls/print_ast.zig": 7.079
     }
   },
   "path": [

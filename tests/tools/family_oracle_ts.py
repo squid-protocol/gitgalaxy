@@ -1981,7 +1981,12 @@ _MUTATION_FAMILY = (
     ),
     "state_mutation",
 )
-_MUTATION_LANGS = ("java", "javascript", "typescript")
+_MUTATION_LANGS = ("go", "java", "javascript", "rust", "typescript")
+_GO_ATOMIC_WRITE = re.compile(r"atomic\.(?:Add|Store|Swap|CompareAndSwap)\w*\Z")
+_RUST_MUTATORS = frozenset(
+    "push push_str push_back push_front pop pop_back pop_front insert remove clear extend truncate retain drain append "
+    "swap sort sort_by sort_unstable reverse resize fill borrow_mut store fetch_add fetch_sub compare_exchange".split()
+)
 _JS_MUTATORS = frozenset(
     {
         "push",
@@ -2010,9 +2015,50 @@ _JAVA_MUTATORS = re.compile(
 )
 
 
+def _go_mutation_sites(node) -> list[str]:
+    """An assignment (not `:=`, not to blanks alone), `++` / `--`, a channel send, `delete(` or a writing `atomic.` call."""
+    t = node.type
+    if t == "assignment_statement":
+        left = node.child_by_field_name("left")
+        if left is not None and all(_text(c) == "_" for c in left.named_children):
+            return []
+        return [_text(node.child_by_field_name("operator")) or "="]
+    if t in ("inc_statement", "dec_statement"):
+        return ["++"]
+    if t == "send_statement":
+        return ["<-"]
+    if t == "call_expression":
+        name = _text(node.child_by_field_name("function"))
+        if name == "delete" or _GO_ATOMIC_WRITE.match(name):
+            return [name]
+    return []
+
+
+def _rust_mutation_sites(node) -> list[str]:
+    """An assignment, a compound assignment, a container mutator or atomic call, or a `mem::` swap / replace / take."""
+    t = node.type
+    if t in ("assignment_expression", "compound_assignment_expr"):
+        return [_text(node.child_by_field_name("operator")) or "="]
+    if t == "call_expression":
+        called = node.child_by_field_name("function")
+        if called is not None and called.type == "generic_function":
+            called = called.child_by_field_name("function")
+        if called is not None and called.type == "field_expression":
+            name = _text(called.child_by_field_name("field"))
+            if name in _RUST_MUTATORS:
+                return [name]
+        elif re.search(r"(?:^|::)mem::(?:swap|replace|take)\Z", _text(called)):
+            return ["mem"]
+    return []
+
+
 def _mutation_sites(lang: str, node) -> list[str]:
     """The token of the write `node` itself is."""
     t = node.type
+    if lang == "go":
+        return _go_mutation_sites(node)
+    if lang == "rust":
+        return _rust_mutation_sites(node)
     if t in ("assignment_expression", "augmented_assignment_expression"):
         return [_text(node.child_by_field_name("operator")) or "="]
     if t == "update_expression":

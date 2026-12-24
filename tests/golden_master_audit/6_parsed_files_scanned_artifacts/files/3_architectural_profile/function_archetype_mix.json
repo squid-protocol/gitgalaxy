@@ -1650,10 +1650,10 @@
       },
       "c/cpython/ceval.c": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 24,
+        "Compute Cores": 23,
         "Defensive Guards": 7,
         "Encapsulated Accessors": 5,
-        "Many-Argument Workhorses": 43,
+        "Many-Argument Workhorses": 44,
         "Parameter Forwarders": 17,
         "State Mutators": 2,
         "Type Conversions": 16
@@ -1671,36 +1671,36 @@
         "Compute Cores": 18,
         "Defensive Guards": 52,
         "Encapsulated Accessors": 53,
-        "Many-Argument Workhorses": 65,
+        "Many-Argument Workhorses": 64,
         "Parameter Forwarders": 24,
         "Test Methods": 1,
-        "Type Conversions": 69
+        "Type Conversions": 70
       },
       "c/cpython/frameobject.c": {
         "Compute Cores": 5,
-        "Defensive Guards": 12,
+        "Defensive Guards": 11,
         "Encapsulated Accessors": 28,
         "Many-Argument Workhorses": 21,
         "Parameter Forwarders": 3,
-        "Type Conversions": 13
+        "Type Conversions": 14
       },
       "c/cpython/gc.c": {
         "Compute Cores": 11,
-        "Defensive Guards": 19,
+        "Defensive Guards": 18,
         "Encapsulated Accessors": 29,
         "Many-Argument Workhorses": 15,
         "Parameter Forwarders": 9,
         "State Mutators": 1,
-        "Type Conversions": 20
+        "Type Conversions": 21
       },
       "c/cpython/object.c": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 29,
-        "Defensive Guards": 10,
+        "Defensive Guards": 9,
         "Encapsulated Accessors": 16,
         "Many-Argument Workhorses": 28,
         "Parameter Forwarders": 50,
-        "Type Conversions": 18
+        "Type Conversions": 19
       },
       "c/cpython/typeobject.c": {
         "Branch-Dense Kernels": 1,
@@ -1763,9 +1763,9 @@
       "c/micropython/compile.c": {
         "Defensive Guards": 2,
         "Encapsulated Accessors": 43,
-        "Many-Argument Workhorses": 35,
+        "Many-Argument Workhorses": 34,
         "Parameter Forwarders": 1,
-        "Type Conversions": 19
+        "Type Conversions": 20
       },
       "c/micropython/compile.h": {},
       "c/micropython/emitnative.c": {
@@ -1820,9 +1820,9 @@
         "Defensive Guards": 5,
         "Encapsulated Accessors": 11,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 41,
+        "Many-Argument Workhorses": 40,
         "Parameter Forwarders": 13,
-        "Type Conversions": 31
+        "Type Conversions": 32
       },
       "c/sqlite/parse.y": {
         "Branch-Dense Kernels": 3,
@@ -3986,8 +3986,9 @@
       },
       "cpp/godot/main.h": {},
       "cpp/godot/node.cpp": {
+        "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 8,
-        "Compute Cores": 52,
+        "Compute Cores": 51,
         "Generic / Templated Code": 46,
         "Interface Declarations": 51,
         "Many-Argument Workhorses": 45,
@@ -4038,8 +4039,8 @@
         "Interface Declarations": 3
       },
       "cpp/godot/variant.cpp": {
-        "Branch-Dense Kernels": 16,
-        "Compute Cores": 5,
+        "Branch-Dense Kernels": 17,
+        "Compute Cores": 4,
         "Defensive Guards": 20,
         "Generic / Templated Code": 51,
         "Interface Declarations": 13,
@@ -13490,10 +13491,9 @@
       },
       "rust/syn/classify.rs": {
         "Annotated / Decorated Methods": 1,
-        "Compute Cores": 1,
         "Defensive Guards": 3,
         "Generic / Templated Code": 3,
-        "Many-Argument Workhorses": 2,
+        "Many-Argument Workhorses": 3,
         "State Mutators": 1
       },
       "rust/syn/custom_keyword.rs": {
@@ -13802,8 +13802,8 @@
         "Encapsulated Accessors": 76,
         "Interface Declarations": 3,
         "Many-Argument Workhorses": 83,
-        "Parameter Forwarders": 59,
-        "State Mutators": 3,
+        "Parameter Forwarders": 60,
+        "State Mutators": 2,
         "Type Conversions": 39
       },
       "scheme/racket/io.ss": {
@@ -15439,12 +15439,12 @@
       },
       "typescript/typescript_compiler/package.json": {},
       "typescript/typescript_compiler/parser.ts": {
-        "Branch-Dense Kernels": 110,
+        "Branch-Dense Kernels": 109,
         "Callbacks & Closures": 23,
         "Compute Cores": 131,
         "Defensive Guards": 16,
-        "Generic / Templated Code": 163,
-        "Many-Argument Workhorses": 81,
+        "Generic / Templated Code": 162,
+        "Many-Argument Workhorses": 83,
         "Parameter Forwarders": 133,
         "State Mutators": 25,
         "Type Conversions": 33

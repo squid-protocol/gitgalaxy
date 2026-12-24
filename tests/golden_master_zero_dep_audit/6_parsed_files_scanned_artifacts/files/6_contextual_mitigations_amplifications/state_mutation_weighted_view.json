@@ -609,12 +609,12 @@
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 25,
-      "dockerfile/moby/builder/dockerfile/builder.go": 59,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 23,
+      "dockerfile/moby/builder/dockerfile/builder.go": 56,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 13,
       "dockerfile/moby/builder/dockerfile/copy.go": 59,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 18,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 172,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 82,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 84,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 9,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 20,
       "dockerfile/moby/builder/dockerfile/evaluator.go": 34,
@@ -717,11 +717,11 @@
     },
     "go/core": {
       "go/core/main.go": 113,
-      "go/core/mgc.go": 320,
-      "go/core/proc.go": 1560,
-      "go/core/server.go": 660,
+      "go/core/mgc.go": 326,
+      "go/core/proc.go": 1589,
+      "go/core/server.go": 644,
       "go/core/syscall_linux.go": 353,
-      "go/core/value.go": 470
+      "go/core/value.go": 645
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 55
@@ -732,7 +732,7 @@
       "go/kubernetes/kubelet.go": 28,
       "go/kubernetes/proxier.go": 206,
       "go/kubernetes/replica_set.go": 92,
-      "go/kubernetes/scheduler.go": 102
+      "go/kubernetes/scheduler.go": 101
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 5
@@ -843,21 +843,21 @@
       "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 6
     },
     "html/jquery_test_fixtures": {
-      "html/jquery_test_fixtures/trusted-html.html": 17
+      "html/jquery_test_fixtures/trusted-html.html": 20
     },
     "html/playwright_dom_fixtures": {
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 13,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 14,
       "html/playwright_dom_fixtures/overflow-large.html": 4
     },
     "html/threejs_shader_examples": {
       "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 41,
       "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 42,
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 33,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 65,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 46
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 66,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 48
     },
     "html/vscode_webviews": {
-      "html/vscode_webviews/github_auth_media_index.html": 15,
+      "html/vscode_webviews/github_auth_media_index.html": 27,
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": 28
     },
     "java/flutter_android_editing_tests": {
@@ -884,12 +884,12 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": 5
     },
     "javascript/jquery": {
-      "javascript/jquery/ajax.js": 349,
+      "javascript/jquery/ajax.js": 355,
       "javascript/jquery/buildFragment.js": 84,
-      "javascript/jquery/core.js": 133,
+      "javascript/jquery/core.js": 137,
       "javascript/jquery/css.js": 156,
       "javascript/jquery/deferred.js": 74,
-      "javascript/jquery/event.js": 363,
+      "javascript/jquery/event.js": 402,
       "javascript/jquery/tokenize.js": 52
     },
     "javascript/node_tls_security_tests": {
@@ -899,9 +899,9 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 6,
-      "javascript/react/ReactFiberBeginWork.js": 755,
-      "javascript/react/ReactFiberWorkLoop.js": 1024,
-      "javascript/react/ReactFlightServer.js": 1349,
+      "javascript/react/ReactFiberBeginWork.js": 773,
+      "javascript/react/ReactFiberWorkLoop.js": 1038,
+      "javascript/react/ReactFlightServer.js": 1373,
       "javascript/react/build.js": 43
     },
     "javascript/react_error_codes": {
@@ -910,10 +910,10 @@
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 262,
       "javascript/threejs/Editor.js": 215,
-      "javascript/threejs/GLTFLoader.js": 1063,
+      "javascript/threejs/GLTFLoader.js": 1067,
       "javascript/threejs/Matrix4.js": 520,
       "javascript/threejs/WebGLProgram.js": 117,
-      "javascript/threejs/WebGLRenderer.js": 828
+      "javascript/threejs/WebGLRenderer.js": 834
     },
     "julia/dataframes_jl": {
       "julia/dataframes_jl/abstractdataframe_iteration.jl": 19,
@@ -1551,8 +1551,9 @@
     },
     "rust/bevy": {
       "rust/bevy/bevy_ecs_macros.rs": 52,
-      "rust/bevy/bevy_ecs_table.rs": 4,
-      "rust/bevy/bevy_ecs_world.rs": 53,
+      "rust/bevy/bevy_ecs_query.rs": 24,
+      "rust/bevy/bevy_ecs_table.rs": 7,
+      "rust/bevy/bevy_ecs_world.rs": 56,
       "rust/bevy/bevy_reflect_path.rs": 5,
       "rust/bevy/bevy_schedule_graph.rs": 53
     },
@@ -1566,7 +1567,7 @@
       "rust/holylang/transpiler.rs": 240
     },
     "rust/serde": {
-      "rust/serde/serde_core_de_impls.rs": 49,
+      "rust/serde/serde_core_de_impls.rs": 53,
       "rust/serde/serde_derive_de.rs": 23,
       "rust/serde/serde_internals_ast.rs": 3,
       "rust/serde/serde_internals_attr.rs": 90
@@ -1574,6 +1575,7 @@
     "rust/syn": {
       "rust/syn/bigint.rs": 25,
       "rust/syn/buffer.rs": 29,
+      "rust/syn/classify.rs": 81,
       "rust/syn/data.rs": 4,
       "rust/syn/derive.rs": 15
     },
@@ -1581,16 +1583,17 @@
       "rust/tokio/builder.rs": 31,
       "rust/tokio/tests.rs": 11,
       "rust/tokio/tokio_mpsc_bounded.rs": 3,
-      "rust/tokio/tokio_named_pipe.rs": 53
+      "rust/tokio/tokio_named_pipe.rs": 53,
+      "rust/tokio/tokio_udp.rs": 8
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": 7
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_instance.rs": 14,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 47,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 48,
       "rust/wasmtime/wasmtime_isle_parser.rs": 69,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 392
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 443
     },
     "scala/cobrix_scala": {
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": 81,
@@ -1887,13 +1890,13 @@
       "tcl/sqlite/testrunner.tcl": 1103
     },
     "typescript/angular_zonejs_mocha": {
-      "typescript/angular_zonejs_mocha/mocha.ts": 34
+      "typescript/angular_zonejs_mocha/mocha.ts": 41
     },
     "typescript/assemblyscript": {
-      "typescript/assemblyscript/ast.ts": 97,
+      "typescript/assemblyscript/ast.ts": 106,
       "typescript/assemblyscript/builtins.ts": 2673,
-      "typescript/assemblyscript/compiler.ts": 3131,
-      "typescript/assemblyscript/parser.ts": 1126
+      "typescript/assemblyscript/compiler.ts": 3246,
+      "typescript/assemblyscript/parser.ts": 1132
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/collision_colliders_separating-axis.ts": 62
@@ -1907,29 +1910,29 @@
       "typescript/fp-ts/pipeable.ts": 108
     },
     "typescript/pixijs_examples": {
-      "typescript/pixijs_examples/events_dragging.ts": 22
+      "typescript/pixijs_examples/events_dragging.ts": 23
     },
     "typescript/playwright": {
       "typescript/playwright/bidiConnection.ts": 87,
       "typescript/playwright/connection.ts": 132,
       "typescript/playwright/crConnection.ts": 55,
       "typescript/playwright/dispatcher.ts": 126,
-      "typescript/playwright/frames.ts": 307
+      "typescript/playwright/frames.ts": 316
     },
     "typescript/typescript_compiler": {
-      "typescript/typescript_compiler/binder.ts": 751,
-      "typescript/typescript_compiler/checker.ts": 8228,
-      "typescript/typescript_compiler/emitter.ts": 538,
-      "typescript/typescript_compiler/parser.ts": 1347
+      "typescript/typescript_compiler/binder.ts": 782,
+      "typescript/typescript_compiler/checker.ts": 8356,
+      "typescript/typescript_compiler/emitter.ts": 542,
+      "typescript/typescript_compiler/parser.ts": 1368
     },
     "typescript/vscode": {
-      "typescript/vscode/async.ts": 432,
-      "typescript/vscode/codeEditorWidget.ts": 307,
+      "typescript/vscode/async.ts": 433,
+      "typescript/vscode/codeEditorWidget.ts": 313,
       "typescript/vscode/extHost.api.impl.ts": 152,
       "typescript/vscode/gulpfile.vscode.ts": 116,
       "typescript/vscode/instantiationService.ts": 115,
       "typescript/vscode/ipc.ts": 225,
-      "typescript/vscode/lifecycle.ts": 153,
+      "typescript/vscode/lifecycle.ts": 160,
       "typescript/vscode/vscode.d.ts": 96
     },
     "xml/powertoys": {

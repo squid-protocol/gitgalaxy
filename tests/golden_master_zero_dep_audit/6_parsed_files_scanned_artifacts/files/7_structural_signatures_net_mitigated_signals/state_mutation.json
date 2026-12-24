@@ -1485,16 +1485,16 @@
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": 11,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/builder.go": 21,
+      "dockerfile/moby/builder/dockerfile/builder.go": 20,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 9,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5,
       "dockerfile/moby/builder/dockerfile/copy.go": 21,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 6,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers.go": 60,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 48,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 50,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 3,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 8,
@@ -1745,12 +1745,12 @@
     "go/core": {
       "go/core/PATENTS": 0,
       "go/core/main.go": 53,
-      "go/core/mgc.go": 132,
+      "go/core/mgc.go": 134,
       "go/core/mutex.go": 0,
-      "go/core/proc.go": 582,
-      "go/core/server.go": 238,
+      "go/core/proc.go": 593,
+      "go/core/server.go": 232,
       "go/core/syscall_linux.go": 139,
-      "go/core/value.go": 168
+      "go/core/value.go": 229
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 23
@@ -1762,7 +1762,7 @@
       "go/kubernetes/options.go": 0,
       "go/kubernetes/proxier.go": 88,
       "go/kubernetes/replica_set.go": 40,
-      "go/kubernetes/scheduler.go": 46
+      "go/kubernetes/scheduler.go": 45
     },
     "go/kubernetes_kubectl_tls": {
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 3
@@ -2296,7 +2296,7 @@
       "html/jquery_test_fixtures/name.html": 0,
       "html/jquery_test_fixtures/qunit-fixture.html": 0,
       "html/jquery_test_fixtures/table.html": 0,
-      "html/jquery_test_fixtures/trusted-html.html": 9
+      "html/jquery_test_fixtures/trusted-html.html": 10
     },
     "html/odoo_mako": {
       "html/odoo_mako/LICENSE.txt": 0,
@@ -2306,7 +2306,7 @@
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/csp.html": 1,
-      "html/playwright_dom_fixtures/dynamic-oopif.html": 5,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 6,
       "html/playwright_dom_fixtures/headings.html": 0,
       "html/playwright_dom_fixtures/historyapi.html": 0,
       "html/playwright_dom_fixtures/overflow-large.html": 2,
@@ -2335,13 +2335,13 @@
       "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 27,
       "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 32,
       "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 27,
-      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 43,
-      "html/threejs_shader_examples/webgl_custom_attributes.html": 30
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 44,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 32
     },
     "html/vscode_webviews": {
       "html/vscode_webviews/LICENSE.txt": 0,
       "html/vscode_webviews/build_builtin_index.html": 0,
-      "html/vscode_webviews/github_auth_media_index.html": 5,
+      "html/vscode_webviews/github_auth_media_index.html": 9,
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": 10,
       "html/vscode_webviews/webview_pre_index.html": 0,
       "html/vscode_webviews/workbench.html": 1
@@ -2388,12 +2388,12 @@
     },
     "javascript/jquery": {
       "javascript/jquery/LICENSE.txt": 0,
-      "javascript/jquery/ajax.js": 125,
+      "javascript/jquery/ajax.js": 127,
       "javascript/jquery/buildFragment.js": 28,
-      "javascript/jquery/core.js": 47,
+      "javascript/jquery/core.js": 49,
       "javascript/jquery/css.js": 54,
       "javascript/jquery/deferred.js": 28,
-      "javascript/jquery/event.js": 129,
+      "javascript/jquery/event.js": 142,
       "javascript/jquery/tokenize.js": 18
     },
     "javascript/node_tls_security_tests": {
@@ -2407,9 +2407,9 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": 2,
-      "javascript/react/ReactFiberBeginWork.js": 305,
-      "javascript/react/ReactFiberWorkLoop.js": 414,
-      "javascript/react/ReactFlightServer.js": 523,
+      "javascript/react/ReactFiberBeginWork.js": 311,
+      "javascript/react/ReactFiberWorkLoop.js": 420,
+      "javascript/react/ReactFlightServer.js": 531,
       "javascript/react/ReactSymbols.js": 0,
       "javascript/react/build.js": 15
     },
@@ -2419,11 +2419,11 @@
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 120,
       "javascript/threejs/Editor.js": 113,
-      "javascript/threejs/GLTFLoader.js": 431,
+      "javascript/threejs/GLTFLoader.js": 433,
       "javascript/threejs/Matrix4.js": 326,
       "javascript/threejs/Nodes.js": 0,
       "javascript/threejs/WebGLProgram.js": 51,
-      "javascript/threejs/WebGLRenderer.js": 378
+      "javascript/threejs/WebGLRenderer.js": 380
     },
     "jcl": {
       "jcl/SOURCES.md": 0
@@ -4065,9 +4065,9 @@
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
       "rust/bevy/bevy_ecs_macros.rs": 24,
-      "rust/bevy/bevy_ecs_query.rs": 2,
-      "rust/bevy/bevy_ecs_table.rs": 2,
-      "rust/bevy/bevy_ecs_world.rs": 31,
+      "rust/bevy/bevy_ecs_query.rs": 10,
+      "rust/bevy/bevy_ecs_table.rs": 5,
+      "rust/bevy/bevy_ecs_world.rs": 34,
       "rust/bevy/bevy_reflect_path.rs": 3,
       "rust/bevy/bevy_render_phase.rs": 1,
       "rust/bevy/bevy_schedule_graph.rs": 21
@@ -4090,7 +4090,7 @@
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
-      "rust/serde/serde_core_de_impls.rs": 19,
+      "rust/serde/serde_core_de_impls.rs": 21,
       "rust/serde/serde_core_de_mod.rs": 4,
       "rust/serde/serde_core_macros.rs": 0,
       "rust/serde/serde_derive_de.rs": 11,
@@ -4102,7 +4102,7 @@
       "rust/syn/LICENSE-APACHE": 0,
       "rust/syn/bigint.rs": 9,
       "rust/syn/buffer.rs": 13,
-      "rust/syn/classify.rs": 0,
+      "rust/syn/classify.rs": 33,
       "rust/syn/custom_keyword.rs": 0,
       "rust/syn/custom_punctuation.rs": 0,
       "rust/syn/data.rs": 2,
@@ -4117,11 +4117,11 @@
       "rust/tokio/fuzz.rs": 0,
       "rust/tokio/interval.rs": 4,
       "rust/tokio/lib.rs": 1,
-      "rust/tokio/maybe_done.rs": 0,
+      "rust/tokio/maybe_done.rs": 1,
       "rust/tokio/tests.rs": 5,
       "rust/tokio/tokio_mpsc_bounded.rs": 1,
       "rust/tokio/tokio_named_pipe.rs": 29,
-      "rust/tokio/tokio_udp.rs": 2
+      "rust/tokio/tokio_udp.rs": 4
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": 5
@@ -4129,9 +4129,9 @@
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 0,
       "rust/wasmtime/wasmtime_instance.rs": 6,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 23,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 24,
       "rust/wasmtime/wasmtime_isle_parser.rs": 23,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 156
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 197
     },
     "scala": {
       "scala/SOURCES.md": 0
@@ -4832,15 +4832,15 @@
       "typescript/SOURCES.md": 0
     },
     "typescript/angular_zonejs_mocha": {
-      "typescript/angular_zonejs_mocha/mocha.ts": 24
+      "typescript/angular_zonejs_mocha/mocha.ts": 31
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0,
-      "typescript/assemblyscript/ast.ts": 39,
+      "typescript/assemblyscript/ast.ts": 42,
       "typescript/assemblyscript/builtins.ts": 1871,
-      "typescript/assemblyscript/compiler.ts": 1169,
+      "typescript/assemblyscript/compiler.ts": 1208,
       "typescript/assemblyscript/package.json": 0,
-      "typescript/assemblyscript/parser.ts": 388
+      "typescript/assemblyscript/parser.ts": 390
     },
     "typescript/effect_ai_anthropic": {
       "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 0
@@ -4865,7 +4865,7 @@
       "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": 0
     },
     "typescript/pixijs_examples": {
-      "typescript/pixijs_examples/events_dragging.ts": 14
+      "typescript/pixijs_examples/events_dragging.ts": 15
     },
     "typescript/playwright": {
       "typescript/playwright/NOTICE": 0,
@@ -4877,28 +4877,28 @@
       "typescript/playwright/connection.ts": 48,
       "typescript/playwright/crConnection.ts": 29,
       "typescript/playwright/dispatcher.ts": 48,
-      "typescript/playwright/frames.ts": 133,
+      "typescript/playwright/frames.ts": 138,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
-      "typescript/typescript_compiler/binder.ts": 327,
-      "typescript/typescript_compiler/checker.ts": 3258,
-      "typescript/typescript_compiler/emitter.ts": 216,
+      "typescript/typescript_compiler/binder.ts": 338,
+      "typescript/typescript_compiler/checker.ts": 3322,
+      "typescript/typescript_compiler/emitter.ts": 218,
       "typescript/typescript_compiler/package.json": 0,
-      "typescript/typescript_compiler/parser.ts": 535,
+      "typescript/typescript_compiler/parser.ts": 548,
       "typescript/typescript_compiler/types.ts": 8
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 200,
-      "typescript/vscode/codeEditorWidget.ts": 181,
+      "typescript/vscode/async.ts": 201,
+      "typescript/vscode/codeEditorWidget.ts": 183,
       "typescript/vscode/eslint.config.js": 1,
       "typescript/vscode/extHost.api.impl.ts": 104,
       "typescript/vscode/gulpfile.vscode.ts": 50,
       "typescript/vscode/instantiationService.ts": 43,
       "typescript/vscode/ipc.ts": 95,
-      "typescript/vscode/lifecycle.ts": 63,
+      "typescript/vscode/lifecycle.ts": 66,
       "typescript/vscode/package.json": 0,
       "typescript/vscode/vscode.d.ts": 48
     },

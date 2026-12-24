@@ -93,6 +93,7 @@ from gitgalaxy.core.receiver_types import (
     js_module_values,
     js_param_scopes,
     js_parameter_calls,
+    js_returned_names,
     js_type_namespaces,
     objc_receiver_types,
 )
@@ -9726,7 +9727,18 @@ class StructuralExtractor:
         )
         starts = sorted((u["start_line"], u["name"]) for u in units)
         own_names = {name for _, name in starts}
-        module_values = {n: factory for n, factory in self._js_module_values.items() if n not in own_names}
+        outermost: set[str] = set()
+        reach = 0
+        for u in units:
+            if u["end_line"] > reach:
+                outermost.add(u["name"])
+                reach = u["end_line"]
+        # a function the factory holds inside it is not visible at module level: it does not hide the destructured name
+        module_values = {
+            n: factory
+            for n, factory in self._js_module_values.items()
+            if n not in (outermost if factory else own_names)
+        }
         # per enclosing unit: each bound name's spans, and the names of the functions written inside it
         inside: dict[int, tuple[dict[str, list[tuple[int, int, str]]], set[str]]] = {}
         around: list[FunctionNode] = []
@@ -17789,6 +17801,13 @@ class StructuralExtractor:
             # #10709: the call stays in `calls_out_to` (the unit does call it); the resolver draws no edge for it
             receiver_types.update({f"@param:{c}": "1" for c in js_param_called})
             receiver_types.update(js_factory_calls)
+            # what an array destructure of this unit's result takes, by position (`const [add] = make()`)
+            if (
+                self.primary_lang_id in ("javascript", "typescript")
+                and "return [" in block
+                and (returned := js_returned_names(self._apply_literal_shield(block, self.primary_lang_id)))
+            ):
+                receiver_types["@returns"] = returned
             if self.primary_lang_id == "cpp":
                 hdr_end = receiver_text.find("{")
                 if hdr_end > 0:

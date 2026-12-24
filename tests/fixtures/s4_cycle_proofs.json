@@ -1,7 +1,24 @@
 {
   "format": "s4-cycle-proofs/1",
-  "commit": "d15f22152",
+  "commit": "d3eea7666",
   "cycles": [
+    {
+      "case": "carddemo-job-s4-authorizations",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "steps": 7,
+      "tasks": [
+        "carddemo-copaua0c",
+        "carddemo-copaus0c",
+        "carddemo-copaus1c"
+      ],
+      "proven_jobs": [
+        "CBPAUP0J",
+        "LOADPADB",
+        "UNLDGSAM",
+        "UNLDPADB"
+      ],
+      "not_proven": {}
+    },
     {
       "case": "carddemo-job-s4-billpay",
       "corpus": "aws-mainframe-modernization-carddemo",
@@ -23,7 +40,7 @@
     {
       "case": "carddemo-job-s4-first-day",
       "corpus": "aws-mainframe-modernization-carddemo",
-      "steps": 23,
+      "steps": 24,
       "tasks": [
         "carddemo-userupd",
         "carddemo-acctupdate",
@@ -42,6 +59,7 @@
         "READACCT",
         "READCARD",
         "READCUST",
+        "REPRTEST",
         "TCATBALF",
         "TRANREPT",
         "XREFFILE"
@@ -50,6 +68,44 @@
         "TRANBKP": "no forged run of the job",
         "COMBTRAN": "no forged run of the job"
       }
+    },
+    {
+      "case": "carddemo-job-s4-transaction-types",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "steps": 5,
+      "tasks": [
+        "carddemo-cotrtlic",
+        "carddemo-cotrtupc"
+      ],
+      "proven_jobs": [
+        "MNTTRDB2"
+      ],
+      "not_proven": {},
+      "assumed_jobs": {
+        "TRANEXTR": [
+          "F7"
+        ],
+        "TRANTYPE": [
+          "F7"
+        ]
+      }
+    },
+    {
+      "case": "cbsa-job-s4-accounts",
+      "corpus": "cics-banking-sample-application-cbsa",
+      "steps": 5,
+      "tasks": [
+        "cbsa-bnk1cra"
+      ],
+      "proven_jobs": [
+        "BANKDATA"
+      ],
+      "not_proven": {},
+      "assumed_jobs": {
+        "BTCHSQL": [
+          "Q11"
+        ]
+      }
     }
   ],
   "estates": {
@@ -57,49 +113,73 @@
       "proven_jobs": [
         "ACCTFILE",
         "CARDFILE",
+        "CBPAUP0J",
         "COMBTRAN",
         "CUSTFILE",
         "DISCGRP",
         "DUSRSECJ",
         "INTCALC",
+        "LOADPADB",
+        "MNTTRDB2",
         "POSTTRAN",
         "READACCT",
         "READCARD",
         "READCUST",
+        "REPRTEST",
         "TCATBALF",
         "TRANBKP",
         "TRANREPT",
+        "UNLDGSAM",
+        "UNLDPADB",
         "XREFFILE"
       ],
       "not_proven": {
-        "CBPAUP0J": "in no cycle case",
         "CREASTMT": "in no cycle case",
         "DEFGDGD": "in no cycle case",
         "ESDSRRDS": "in no cycle case",
         "INTRDRJ1": "in no cycle case",
         "INTRDRJ2": "in no cycle case",
-        "LOADPADB": "in no cycle case",
-        "MNTTRDB2": "in no cycle case",
         "READXREF": "in no cycle case",
-        "REPRTEST": "in no cycle case",
         "SORTTEST": "in no cycle case",
         "TRANCATG": "in no cycle case",
-        "TRANFILE": "in no cycle case",
-        "TRANTYPE": "in no cycle case",
-        "UNLDGSAM": "in no cycle case",
-        "UNLDPADB": "in no cycle case"
+        "TRANFILE": "in no cycle case"
+      },
+      "assumed_jobs": {
+        "TRANEXTR": {
+          "registers": [
+            "F7"
+          ]
+        },
+        "TRANTYPE": {
+          "registers": [
+            "F7"
+          ]
+        }
       }
     },
     "cics-banking-sample-application-cbsa": {
-      "proven_jobs": [],
-      "not_proven": {
-        "BANKDATA": "in no cycle case"
+      "proven_jobs": [
+        "BANKDATA"
+      ],
+      "not_proven": {},
+      "assumed_jobs": {
+        "BTCHSQL": {
+          "registers": [
+            "Q11"
+          ]
+        }
       }
     },
     "cics-genapp": {
       "proven_jobs": [],
       "not_proven": {
         "GENAVSAM": "in no cycle case"
+      }
+    },
+    "estate-crucible": {
+      "proven_jobs": [],
+      "not_proven": {
+        "BDLDSET": "in no cycle case"
       }
     },
     "example-health-apis": {

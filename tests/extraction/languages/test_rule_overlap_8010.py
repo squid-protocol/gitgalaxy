@@ -97,6 +97,16 @@ NO_SITE = [
     ("go", "return w&mask == exited && ok"),
     ("go", "f &^= flagAddr; g := a & b"),
     ("csharp", "var @fixed = 1; @stackalloc(x);"),
+    # #11125: a reference declares no address, and multiplication has no type
+    ("cpp", "void f(const String &p_name, Vector<T> &out, T &&tmp);"),
+    ("cpp", "for (auto &x : items) {} const auto& y = x;"),
+    ("cpp", "Foo &Foo::operator=(const Foo &other)"),
+    ("cpp", "auto run()\n    -> std::string;"),
+    ("cpp", "T operator*(T a, T b); x = a & b; y = a && b;"),
+    ("cpp", "x = a * b; x *= 2; y = a*b;"),
+    ("c", "x = a * b; x *= 2; y = a*b; z = a & b;"),
+    ("csharp", "var z = a * b; var w = a & b && c; x *= 2; y = a*(b + c);"),
+    ("csharp", 'int? n = null; var s = "a.*b"; using Alias = System.*;'),
 ]
 
 SITE = [
@@ -115,7 +125,18 @@ SITE = [
     ("go", "var a []*node; var b [8]*node; var m map[string]*node", 3),
     ("go", "p := &x; q := &pkg.T{}; r := &[]int{}; s := &(v)", 4),
     ("go", "var u uintptr = uintptr(unsafe.Pointer(&x))", 4),
-    ("csharp", "fixed (byte* p = b) { IntPtr h; q->n = 0; }", 3),
+    ("csharp", "fixed (byte* p = b) { IntPtr h; q->n = 0; }", 4),
+    # #11125: one site per level, however the star or ampersand is spaced
+    ("c", "int* p; int *q; int** pp; char **argv;", 6),
+    ("c", "x = (char *)buf; y = (T*)z; n = sizeof(PyObject *);", 3),
+    ("c", "static PyObject *\nfoo(void)", 1),
+    ("c", "static PyTypeObject*\n", 1),
+    ("c", "*(p + 1) = 0; *++start = *next; x = &(a[0]); y = (void **)&q;", 7),
+    ("cpp", "f(&x, &y); p = &obj; return &items[0];", 4),
+    ("cpp", "std::vector<Node*> v; auto p = static_cast<T *>(q);", 2),
+    ("cpp", "const Variant **p_args; Foo *&r = head;", 3),
+    ("csharp", "byte* p; int** pp; MyStruct* s = (MyStruct*)h;", 5),
+    ("csharp", "int *p = &x; *p = 1; Use(*p, &y);", 5),
 ]
 
 
@@ -140,6 +161,12 @@ def test_raw_address_sites_still_count(lang, code, want):
         "[" + "a" * 40000,
         "map[" * 10000,
         "*&" * 20000,
+        "*" * 40000,
+        " " * 40000 + "&x",
+        "a* " * 10000,
+        "static " * 10000 + "a *",
+        "(" + " " * 40000 + "*",
+        "\n" * 20000,
     ],
 )
 def test_pointers_rules_are_redos_immune(lang, payload):
@@ -158,6 +185,27 @@ WRITES = [
     ("if (x) delete map.entry;", 1),
     ("x ||= v;", 1),
     ("kind => new (Ctor || (Ctor = make()))(kind)", 1),
+    # cast, non-null and call-result targets
+    ("(node as Node).flowNode = currentFlow;", 1),
+    ("(child as any)[tracked] = true;", 1),
+    ("(<any>window).count += 1;", 1),
+    ("this.data!.done = true;", 1),
+    ("properties.get(texture).__webglTexture = color;", 1),
+    ("delete (x as any).y;", 1),
+    ("delete this.map!.entry;", 1),
+    # chained writes, statement starts, the comma after `++`
+    ("a = b = c;", 2),
+    ("const emit = state.stack[i] = check(node);", 1),
+    ("global.after = global.suiteTeardown = function () {};", 2),
+    ("if (a) x = 1; else y = 2;", 2),
+    ("case Token.Plus_Equals: compound = true;", 1),
+    ("default: result = x;", 1),
+    ("for (i = 0; i < n; i++) {}", 2),
+    ("if (!(expr = parse(tn))) return null;", 1),
+    ("i++, j = 0;", 2),
+    # TypeScript had not got javascript's swap and DOM mutator arms
+    ("[a, b] = [b, a];", 1),
+    ("document.head.appendChild(script);", 1),
 ]
 
 NOT_WRITES = [
@@ -169,6 +217,13 @@ NOT_WRITES = [
     "return a !== b && c >= d && e <= f;",
     "type F = { cb: () => void = noop };",
     "deleteUser(x.id); const delete_ = 1;",
+    "const same = a === b;",
+    "for (let i = 0; ;) {}",
+    "const ok = x != y && p >= q;",
+    "f(x).y === 1;",
+    "(a as any).b == c;",
+    "const g: () => void = noop;",
+    "switch (x) { case 'a': return; default: break; }",
 ]
 
 
@@ -193,6 +248,15 @@ def test_declarations_and_comparisons_are_not_writes(lang, code):
         "|| (" * 10000,
         "if (" * 10000 + "a.b" * 10000,
         "delete " + "a" * 40000,
+        "= a." * 10000,
+        "= (" * 10000,
+        "a(" * 20000,
+        ";a" + ".a" * 20000,
+        ";(" + " " * 40000,
+        "case " * 8000,
+        "!(" * 20000,
+        "delete (" * 5000,
+        "; [" + " " * 40000,
     ],
 )
 def test_state_mutation_expression_arms_are_redos_immune(lang, payload):

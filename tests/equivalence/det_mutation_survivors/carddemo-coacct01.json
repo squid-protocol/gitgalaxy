@@ -38,6 +38,26 @@
    ]
   },
   {
+   "id": "052d060a2e",
+   "op": "LIT",
+   "line": 60,
+   "before": "\"AAAAAA==\"));",
+   "after": "\"XAAAAA==\"));",
+   "verdict": "equivalent",
+   "reason": "only byte 0 of MQ-OPTIONS' initial storage changes; every pack of it into an MQ call follows an assignment of the typed field in the same method, so the initial storage byte is never read",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "cabef3ef3e",
    "op": "LIT",
    "line": 63,
@@ -47,6 +67,26 @@
    "reason": "every read of image byte(s) [0] of s_MQ_BUFFER_LENGTH follows a top-level Cobol.store in its own method (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "3f91abb15f",
+   "op": "LIT",
+   "line": 64,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "only byte 0 of MQ-BUFFER's initial storage changes: the program holds MQ-BUFFER in a typed field and pack_f22_MQ_BUFFER writes that field over all the bytes before every MQGET and MQPUT that passes them",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
    ]
   },
   {
@@ -64,6 +104,26 @@
    ]
   },
   {
+   "id": "3bb39c2849",
+   "op": "LIT",
+   "line": 71,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAgIDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAgIDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "byte 0 of MQ-ERR-DISPLAY (MQ-ERROR-PARA) is filled with SPACES by the INITIALIZE that opens 1000-CONTROL, before any statement reads the group",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "5b814a3f3b",
    "op": "LIT",
    "line": 87,
@@ -75,6 +135,26 @@
     "found-then-get-fails",
     "found-then-notfound-with-ids",
     "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "fb3082d238",
+   "op": "LIT",
+   "line": 87,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "byte 0 of MQTM is its StrucId: the only MQTM item the program names is MQTM-QNAME at offset 8, read after EXEC CICS RETRIEVE INTO(MQTM)",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
    ]
   },
   {
@@ -92,6 +172,26 @@
    ]
   },
   {
+   "id": "d537cd385f",
+   "op": "LIT",
+   "line": 97,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "only byte 0 of REPLY-MESSAGE's initial storage changes: the port holds REPLY-MESSAGE in a typed field, and pack_f222_REPLY_MESSAGE writes it over all 1000 bytes before the storage is used",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "68e96ea7c4",
    "op": "LIT",
    "line": 102,
@@ -106,6 +206,26 @@
    ]
   },
   {
+   "id": "9c76c2653a",
+   "op": "LIT",
+   "line": 102,
+   "before": "\"ICAgIDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgIDAwMDAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "byte 0 of REQUEST-MSG-COPY (WS-FUNC) is read only after 3000-GET-REQUEST has MOVEd REQUEST-MESSAGE over the whole group, so the initial byte is gone before the first read",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "c6f4ac7e32",
    "op": "LIT",
    "line": 116,
@@ -115,6 +235,46 @@
    "reason": "LIT at Java line 116: every read of image byte(s) [0] of s_DFHEIBLK follows a top-level Cobol.store in its own method",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "8bb08420fa",
+   "op": "CON",
+   "line": 155,
+   "before": "private final Field f45_MQGMO_WAITINTERVAL = Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 12, 9, 0, true, false);",
+   "after": "private final Field f45_MQGMO_WAITINTERVAL = Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 12, 9, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "MQGMO-WAITINTERVAL at scale 1 holds 50000 for 5000: the MQ stub acts on the interval only when it is -1 or negative, and any positive wait on an empty queue ends at once because nothing fills the queue during the task (register W2)",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "5ed157cf52",
+   "op": "CON",
+   "line": 168,
+   "before": "private final Field f204_MQTM_QNAME = Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 8, 48, false);",
+   "after": "private final Field f204_MQTM_QNAME = Field.alphanumeric(s_MQ_GET_QUEUE_MESSAGE, 8, 49, false);",
+   "verdict": "equivalent",
+   "reason": "a 49-byte MQTM-QNAME adds one byte that the only use drops: MOVE MQTM-QNAME TO INPUT-QUEUE-NAME PIC X(48) truncates it",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
    ]
   },
   {
@@ -157,6 +317,26 @@
     "found-then-get-fails",
     "found-then-notfound-with-ids",
     "short-request-reply-put-fails"
+   ]
+  },
+  {
+   "id": "bb7e7db094",
+   "op": "CON",
+   "line": 203,
+   "before": "private final Field f283_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f283_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN with 5 digits instead of 4: COACCT01 never names EIBCALEN, the value is stored and not read",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
    ]
   },
   {
@@ -315,6 +495,26 @@
    "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a0b3669ce2",
+   "op": "CON",
+   "line": 398,
+   "before": "return Field.binary(s_MQ_REASON_CODE, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_MQ_REASON_CODE, 0, 9, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "the scale is on the Field pack_f18_MQ_REASON_CODE returns: every caller is a DetMq call, which takes only the storage bytes and offset and writes the reason as a fullword, and the unpack reads with its own Field",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
    ]
   },
   {
@@ -636,6 +836,26 @@
    ]
   },
   {
+   "id": "dba0ca2959",
+   "op": "LIT",
+   "line": 520,
+   "before": "java.util.Map.entry(\"4000-MAIN-PROCESS\", 4),",
+   "after": "java.util.Map.entry(\"X000-MAIN-PROCESS\", 4),",
+   "verdict": "equivalent",
+   "reason": "the PARAGRAPHS name map is read only to resolve a HANDLE CONDITION or ERROR label by name; COACCT01 issues no HANDLE CONDITION, so no name is ever looked up",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "210a6021f3",
    "op": "AOR",
    "line": 521,
@@ -845,6 +1065,46 @@
    ]
   },
   {
+   "id": "3514666a32",
+   "op": "LIT",
+   "line": 579,
+   "before": "f1_WS_MQ_MSG_FLAG = \"N\";",
+   "after": "f1_WS_MQ_MSG_FLAG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-MQ-MSG-FLAG is read only as the 88-level NO-MORE-MSGS (= 'Y'): the initial 'N' and the mutant 'X' both fail that test",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "c23b33e560",
+   "op": "LIT",
+   "line": 581,
+   "before": "f3_WS_ERR_QUEUE_STS = \"N\";",
+   "after": "f3_WS_ERR_QUEUE_STS = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-ERR-QUEUE-STS is read only as its 88-level test = 'Y': the initial 'N' and the mutant 'X' both fail that test",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "82995408fc",
    "op": "NEG",
    "line": 584,
@@ -934,20 +1194,6 @@
    ]
   },
   {
-   "id": "51201264d0",
-   "op": "ROR",
-   "line": 589,
-   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
-   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
-   "verdict": "harness-gap",
-   "reason": "AID switch has only default; the sole difference is an NPE for a null AID, and the harness allows no_aid only on a LINKed case (equivalence_cics.py), COACCT01 is not LINKed",
-   "tried": [
-    "found-then-get-fails",
-    "found-then-notfound-with-ids",
-    "short-request-reply-put-fails"
-   ]
-  },
-  {
    "id": "f57226f020",
    "op": "CON",
    "line": 593,
@@ -983,6 +1229,26 @@
    "reason": "f267_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7a3e35de03",
+   "op": "LIT",
+   "line": 601,
+   "before": "f28_SAVE_MSGID = \"                        \";",
+   "after": "f28_SAVE_MSGID = \"X                       \";",
+   "verdict": "equivalent",
+   "reason": "SAVE-MSGID is read only by 4100-PUT-REPLY, reached only after a successful MQGET whose arm first MOVEs MQ-MSG-ID to SAVE-MSGID",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
    ]
   },
   {
@@ -1156,6 +1422,86 @@
    ]
   },
   {
+   "id": "f53b3b7105",
+   "op": "DEL",
+   "line": 634,
+   "before": "f128_MQOO_INPUT_AS_Q_DEF = 1L;",
+   "after": "/* f128_MQOO_INPUT_AS_Q_DEF = 1L; */",
+   "verdict": "equivalent",
+   "reason": "MQOO-INPUT-AS-Q-DEF is assigned its constant in initialState and referenced by no statement",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "13dace6a36",
+   "op": "DEL",
+   "line": 648,
+   "before": "f142_MQGMO_NO_SYNCPOINT = 4L;",
+   "after": "/* f142_MQGMO_NO_SYNCPOINT = 4L; */",
+   "verdict": "equivalent",
+   "reason": "MQGMO-NO-SYNCPOINT is assigned its constant in initialState and referenced by no statement",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "4abafe98b7",
+   "op": "DEL",
+   "line": 655,
+   "before": "f149_MQGMO_BROWSE_MSG_UNDER_CURSOR = 2048L;",
+   "after": "/* f149_MQGMO_BROWSE_MSG_UNDER_CURSOR = 2048L; */",
+   "verdict": "equivalent",
+   "reason": "MQGMO-BROWSE-MSG-UNDER-CURSOR is assigned its constant in initialState and referenced by no statement",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "902572e685",
+   "op": "DEL",
+   "line": 668,
+   "before": "f162_MQCO_NONE = 0L;",
+   "after": "/* f162_MQCO_NONE = 0L; */",
+   "verdict": "equivalent",
+   "reason": "MQCO-NONE is 0 and assigned nowhere else: without the assignment the Java long still holds 0 at each MQCLOSE that reads it",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "d708c4e0e3",
    "op": "LIT",
    "line": 688,
@@ -1244,6 +1590,26 @@
    ]
   },
   {
+   "id": "11a0698ac9",
+   "op": "LIT",
+   "line": 715,
+   "before": "f221_REQUEST_MESSAGE = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f221_REQUEST_MESSAGE = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "REQUEST-MESSAGE is read once, by the MOVE to REQUEST-MSG-COPY, which directly follows MOVE MQ-BUFFER TO REQUEST-MESSAGE in the same arm",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "ef32aa1ea6",
    "op": "LIT",
    "line": 726,
@@ -1262,6 +1628,146 @@
    ]
   },
   {
+   "id": "25fad853c6",
+   "op": "AOR",
+   "line": 751,
+   "before": "Cobol.store(f277_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f277_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the 1900 subtraction turned into addition changes only EIBDATE, which COACCT01 never names: the value is stored and not read",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "9b861bfff7",
+   "op": "AOR",
+   "line": 751,
+   "before": "Cobol.store(f277_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f277_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the multiply by 1000 turned into a divide changes only EIBDATE, which COACCT01 never names: the value is stored and not read",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "db4995bb5d",
+   "op": "AOR",
+   "line": 751,
+   "before": "Cobol.store(f277_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f277_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the day-of-year added turned into a subtract changes only EIBDATE, which COACCT01 never names: the value is stored and not read",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "077864d376",
+   "op": "AOR",
+   "line": 752,
+   "before": "Cobol.store(f276_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f276_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "only EIBTIME changes (the sign of the minute term), and COACCT01 never names EIBTIME: the value is stored and not read",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "7c4e4deac8",
+   "op": "AOR",
+   "line": 752,
+   "before": "Cobol.store(f276_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f276_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "only EIBTIME changes (the minute term's factor), and COACCT01 never names EIBTIME: the value is stored and not read",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "a61416de62",
+   "op": "AOR",
+   "line": 752,
+   "before": "Cobol.store(f276_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f276_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "only EIBTIME changes (the sign of the seconds), and COACCT01 never names EIBTIME: the value is stored and not read",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "bc66abb3c1",
+   "op": "AOR",
+   "line": 752,
+   "before": "Cobol.store(f276_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f276_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "only EIBTIME changes (the hour term), and COACCT01 never names EIBTIME: the value is stored and not read",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "515030df93",
    "op": "DEL",
    "line": 764,
@@ -1271,6 +1777,26 @@
    "reason": "f35_MQ_APPL_CONDITION_CODE at line 764 is unconditionally overwritten by f35_MQ_APPL_CONDITION_CODE at line 773 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "b7fd9d08e7",
+   "op": "DEL",
+   "line": 765,
+   "before": "calen = DetCics.eibCalen(task, 4096);",
+   "after": "/* calen = DetCics.eibCalen(task, 4096); */",
+   "verdict": "equivalent",
+   "reason": "the deleted arm only chooses the EIBCALEN value for one commarea class, and COACCT01 never names EIBCALEN",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
    ]
   },
   {
@@ -1297,6 +1823,26 @@
    ]
   },
   {
+   "id": "52115fd2a2",
+   "op": "LIT",
+   "line": 859,
+   "before": "f213_INPUT_QUEUE_NAME = \"                                                \";",
+   "after": "f213_INPUT_QUEUE_NAME = \"X                                               \";",
+   "verdict": "equivalent",
+   "reason": "INPUT-QUEUE-NAME is overwritten by MQTM-QNAME when RETRIEVE succeeds; when it fails, no queue was opened and that path MOVEs no queue name into the error record before RETURN, so the initial value is never read",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "36bb071340",
    "op": "DEL",
    "line": 860,
@@ -1306,6 +1852,26 @@
    "reason": "f37_MQ_APPL_REASON_CODE at line 860 is unconditionally overwritten by f37_MQ_APPL_REASON_CODE at line 869 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "97d957f2ea",
+   "op": "DEL",
+   "line": 863,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f30_MQ_ERR_DISPLAY.storage(), f30_MQ_ERR_DISPLAY.offset() + 0, 25, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f30_MQ_ERR_DISPLAY.storage(), f30_MQ_ERR_DISPLAY.offset() + 0, 25, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "the deleted INITIALIZE of MQ-ERROR-PARA writes SPACES over bytes whose initial image is already SPACES, and nothing writes them earlier in the task",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
    ]
   },
   {
@@ -1490,6 +2056,26 @@
    ]
   },
   {
+   "id": "8fdc3a0836",
+   "op": "CON",
+   "line": 966,
+   "before": "f20_MQ_OPTIONS = Cobol.binary(v3, 9, true, false, CS);",
+   "after": "f20_MQ_OPTIONS = Cobol.binary(v3, 10, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "MQ-OPTIONS is a sum of MQ option constants far below 9 digits, so a 10-digit truncation keeps the same number",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "04902b3edf",
    "op": "DEL",
    "line": 971,
@@ -1517,6 +2103,46 @@
     "atk-e",
     "atk-f",
     "atk-g"
+   ]
+  },
+  {
+   "id": "f61673a40e",
+   "op": "CON",
+   "line": 998,
+   "before": "return 3;",
+   "after": "return 4;",
+   "verdict": "equivalent",
+   "reason": "2400-OPEN-OUTPUT-QUEUE is run only by PERFORM of that one paragraph, and perform(2,2) returns when it falls off the end without looking at the next paragraph number",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "e3fa007af5",
+   "op": "DEL",
+   "line": 1015,
+   "before": "unpack_f219_QMGR_HANDLE_CONN();",
+   "after": "/* unpack_f219_QMGR_HANDLE_CONN(); */",
+   "verdict": "equivalent",
+   "reason": "QMGR-HANDLE-CONN is only an input to MQOPEN, so the deleted unpack would read back the value the pack had just written",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
    ]
   },
   {
@@ -1558,6 +2184,46 @@
    ]
   },
   {
+   "id": "a1245e393a",
+   "op": "LIT",
+   "line": 1070,
+   "before": "f24_MQ_CORRELID = \"                        \";",
+   "after": "f24_MQ_CORRELID = \"X                       \";",
+   "verdict": "equivalent",
+   "reason": "MQ-CORRELID is read only after the successful-MQGET arm has MOVEd MQMD-CORRELID to it, so the SPACES moved before the get are never read",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "35265ac07d",
+   "op": "DEL",
+   "line": 1074,
+   "before": "f14_MQ_QUEUE = f213_INPUT_QUEUE_NAME;",
+   "after": "/* f14_MQ_QUEUE = f213_INPUT_QUEUE_NAME; */",
+   "verdict": "equivalent",
+   "reason": "the deleted MOVE puts the input queue name into MQ-QUEUE, which no statement of the program reads",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "52b9740f3c",
    "op": "CON",
    "line": 1078,
@@ -1580,6 +2246,46 @@
    "tried": [
     "start-clear-aid",
     "start-pf3-aid"
+   ]
+  },
+  {
+   "id": "b3a44aa041",
+   "op": "DEL",
+   "line": 1123,
+   "before": "f26_MQ_MSG_COUNT = Cobol.zoned(f26_MQ_MSG_COUNT.add(t7), 9, 0, false, false, CS);",
+   "after": "/* f26_MQ_MSG_COUNT = Cobol.zoned(f26_MQ_MSG_COUNT.add(t7), 9, 0, false, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "MQ-MSG-COUNT is only added to; no statement reads it",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "213643ae52",
+   "op": "LIT",
+   "line": 1150,
+   "before": "f222_REPLY_MESSAGE = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f222_REPLY_MESSAGE = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "byte 0 of the SPACES moved to REPLY-MESSAGE is overwritten before the put on each replying path, by the whole MOVE of the account response or by the STRING that begins 'INVALID REQUEST PARAMETERS'",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
    ]
   },
   {
@@ -1721,6 +2427,26 @@
    ]
   },
   {
+   "id": "804efe8cc2",
+   "op": "DEL",
+   "line": 1257,
+   "before": "Cobol.move(BigDecimal.valueOf(f18_MQ_REASON_CODE), f37_MQ_APPL_REASON_CODE, CS);",
+   "after": "/* Cobol.move(BigDecimal.valueOf(f18_MQ_REASON_CODE), f37_MQ_APPL_REASON_CODE, CS); */",
+   "verdict": "equivalent",
+   "reason": "after a successful reply MQPUT the reason is 0, and MQ-APPL-REASON-CODE already holds 0 from the successful MQGET before it (every failing MQ call ends the task), so the deleted MOVE changes nothing",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "21088e2418",
    "op": "DEL",
    "line": 1364,
@@ -1733,6 +2459,26 @@
    ]
   },
   {
+   "id": "14a3638938",
+   "op": "DEL",
+   "line": 1389,
+   "before": "f14_MQ_QUEUE = f214_REPLY_QUEUE_NAME;",
+   "after": "/* f14_MQ_QUEUE = f214_REPLY_QUEUE_NAME; */",
+   "verdict": "equivalent",
+   "reason": "the deleted MOVE puts the reply queue name into MQ-QUEUE, which no statement of the program reads",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
    "id": "101d1f099f",
    "op": "DEL",
    "line": 1399,
@@ -1742,6 +2488,46 @@
    "reason": "f35_MQ_APPL_CONDITION_CODE at line 1399 is unconditionally overwritten by f35_MQ_APPL_CONDITION_CODE at line 1404 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "48cc6cd842",
+   "op": "DEL",
+   "line": 1414,
+   "before": "Cobol.move(f213_INPUT_QUEUE_NAME, f39_MQ_APPL_QUEUE_NAME, CS);",
+   "after": "/* Cobol.move(f213_INPUT_QUEUE_NAME, f39_MQ_APPL_QUEUE_NAME, CS); */",
+   "verdict": "equivalent",
+   "reason": "the MQCLOSE error arm of 5100 goes straight to 8000-TERMINATION, and every later 9000-ERROR MOVEs its own queue name over MQ-APPL-QUEUE-NAME first",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
+   ]
+  },
+  {
+   "id": "91741378e5",
+   "op": "DEL",
+   "line": 1426,
+   "before": "f14_MQ_QUEUE = f215_ERROR_QUEUE_NAME;",
+   "after": "/* f14_MQ_QUEUE = f215_ERROR_QUEUE_NAME; */",
+   "verdict": "equivalent",
+   "reason": "the deleted MOVE puts the error queue name into MQ-QUEUE, which no statement of the program reads",
+   "tried": [
+    "atk-close-fails-after-reply",
+    "atk-empty-after-found",
+    "atk-empty-first",
+    "atk-errput-fails-after-reply",
+    "atk-highbyte-ids",
+    "atk-long-and-notfound",
+    "atk-put-fails-notfound",
+    "atk-second-get-fails",
+    "atk-second-read-fails"
    ]
   }
  ]

@@ -100,6 +100,8 @@ CONDITION_ABEND: Mapping[str, str] = {
     "NOTOPEN": "AEIS",
     "QZERO": "AEIW",
     "USERIDERR": "AEYX",
+    # #11193: https://www.ibm.com/docs/en/cics-ts/6.x?topic=codes-aexj ("ROLLEDBACK condition not handled")
+    "ROLLEDBACK": "AEXJ",
 }
 ABEND_DOCS: Mapping[str, Doc] = {code: _abend_doc(code) for code in CONDITION_ABEND.values()}
 

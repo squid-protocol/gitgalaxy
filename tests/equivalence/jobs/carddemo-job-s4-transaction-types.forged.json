@@ -1,0 +1,43 @@
+{
+  "case": "carddemo-job-s4-transaction-types",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "jcl_dir": "app/jcl",
+  "proc_dir": "app/proc",
+  "jobs": {
+    "TRANTYPE": "TRANTYPE.jcl"
+  },
+  "forge_utility_jobs": [
+    "TRANTYPE"
+  ],
+  "datasets": {
+    "AWS.M2.CARDDEMO.TRANTYPE.PS": {
+      "job": "TRANTYPE",
+      "lrecl": 60,
+      "recfm": "FB",
+      "chain_feed": {
+        "case": "tranextr",
+        "dd": "AWS.M2.CARDDEMO.TRANTYPE.PS"
+      },
+      "source": "LRECL=60 in TRANEXTR.jcl's STEP10; the bytes are the file TRANEXTR unloaded in the cycle"
+    }
+  },
+  "final_outputs": [
+    {
+      "case": "carddemo-trantype-idcams",
+      "dd": "TTYPVSAM",
+      "job": "TRANTYPE",
+      "dataset": "AWS.M2.CARDDEMO.TRANTYPE.VSAM.KSDS"
+    }
+  ],
+  "steps": [
+    {
+      "case": "carddemo-trantype-idcams",
+      "job": "TRANTYPE",
+      "jcl_steps": [
+        "STEP05",
+        "STEP10",
+        "STEP15"
+      ]
+    }
+  ]
+}

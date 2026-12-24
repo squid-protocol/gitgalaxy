@@ -609,8 +609,8 @@
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/buildargs.go": "7 instances",
-      "dockerfile/moby/builder/dockerfile/builder.go": "19 instances",
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": "7 instances",
+      "dockerfile/moby/builder/dockerfile/builder.go": "18 instances",
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "4 instances",
       "dockerfile/moby/builder/dockerfile/copy.go": "19 instances",
       "dockerfile/moby/builder/dockerfile/copy_unix.go": "6 instances",
       "dockerfile/moby/builder/dockerfile/dispatchers.go": "56 instances",
@@ -717,11 +717,11 @@
     },
     "go/core": {
       "go/core/main.go": "30 instances",
-      "go/core/mgc.go": "94 instances",
-      "go/core/proc.go": "489 instances",
-      "go/core/server.go": "211 instances",
+      "go/core/mgc.go": "96 instances",
+      "go/core/proc.go": "498 instances",
+      "go/core/server.go": "206 instances",
       "go/core/syscall_linux.go": "107 instances",
-      "go/core/value.go": "151 instances"
+      "go/core/value.go": "208 instances"
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": "16 instances"
@@ -843,7 +843,7 @@
       "html/cesium_sandcastle/gallery_cylinders_and_cones.html": "1 instances"
     },
     "html/jquery_test_fixtures": {
-      "html/jquery_test_fixtures/trusted-html.html": "4 instances"
+      "html/jquery_test_fixtures/trusted-html.html": "5 instances"
     },
     "html/playwright_dom_fixtures": {
       "html/playwright_dom_fixtures/dynamic-oopif.html": "4 instances",
@@ -857,7 +857,7 @@
       "html/threejs_shader_examples/webgl_custom_attributes.html": "8 instances"
     },
     "html/vscode_webviews": {
-      "html/vscode_webviews/github_auth_media_index.html": "5 instances",
+      "html/vscode_webviews/github_auth_media_index.html": "9 instances",
       "html/vscode_webviews/webWorkerExtensionHostIframe.html": "9 instances"
     },
     "java/flutter_android_editing_tests": {
@@ -884,12 +884,12 @@
       "javascript/javascript_algorithms_bits/fullAdder.js": "1 instances"
     },
     "javascript/jquery": {
-      "javascript/jquery/ajax.js": "112 instances",
+      "javascript/jquery/ajax.js": "114 instances",
       "javascript/jquery/buildFragment.js": "28 instances",
-      "javascript/jquery/core.js": "43 instances",
+      "javascript/jquery/core.js": "44 instances",
       "javascript/jquery/css.js": "51 instances",
       "javascript/jquery/deferred.js": "23 instances",
-      "javascript/jquery/event.js": "117 instances",
+      "javascript/jquery/event.js": "130 instances",
       "javascript/jquery/tokenize.js": "17 instances"
     },
     "javascript/node_tls_security_tests": {
@@ -899,9 +899,9 @@
     },
     "javascript/react": {
       "javascript/react/BabelPlugin.ts": "2 instances",
-      "javascript/react/ReactFiberBeginWork.js": "225 instances",
-      "javascript/react/ReactFiberWorkLoop.js": "305 instances",
-      "javascript/react/ReactFlightServer.js": "413 instances",
+      "javascript/react/ReactFiberBeginWork.js": "231 instances",
+      "javascript/react/ReactFiberWorkLoop.js": "309 instances",
+      "javascript/react/ReactFlightServer.js": "421 instances",
       "javascript/react/build.js": "14 instances"
     },
     "javascript/react_error_codes": {
@@ -910,10 +910,10 @@
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": "71 instances",
       "javascript/threejs/Editor.js": "51 instances",
-      "javascript/threejs/GLTFLoader.js": "316 instances",
+      "javascript/threejs/GLTFLoader.js": "317 instances",
       "javascript/threejs/Matrix4.js": "97 instances",
       "javascript/threejs/WebGLProgram.js": "33 instances",
-      "javascript/threejs/WebGLRenderer.js": "225 instances"
+      "javascript/threejs/WebGLRenderer.js": "227 instances"
     },
     "julia/dataframes_jl": {
       "julia/dataframes_jl/abstractdataframe_iteration.jl": "6 instances",
@@ -1551,6 +1551,7 @@
     },
     "rust/bevy": {
       "rust/bevy/bevy_ecs_macros.rs": "14 instances",
+      "rust/bevy/bevy_ecs_query.rs": "7 instances",
       "rust/bevy/bevy_ecs_table.rs": "1 instances",
       "rust/bevy/bevy_ecs_world.rs": "11 instances",
       "rust/bevy/bevy_reflect_path.rs": "1 instances",
@@ -1566,7 +1567,7 @@
       "rust/holylang/transpiler.rs": "74 instances"
     },
     "rust/serde": {
-      "rust/serde/serde_core_de_impls.rs": "15 instances",
+      "rust/serde/serde_core_de_impls.rs": "16 instances",
       "rust/serde/serde_derive_de.rs": "6 instances",
       "rust/serde/serde_internals_ast.rs": "1 instances",
       "rust/serde/serde_internals_attr.rs": "25 instances"
@@ -1574,6 +1575,7 @@
     "rust/syn": {
       "rust/syn/bigint.rs": "8 instances",
       "rust/syn/buffer.rs": "8 instances",
+      "rust/syn/classify.rs": "24 instances",
       "rust/syn/data.rs": "1 instances",
       "rust/syn/derive.rs": "5 instances"
     },
@@ -1581,7 +1583,8 @@
       "rust/tokio/builder.rs": "1 instances",
       "rust/tokio/tests.rs": "3 instances",
       "rust/tokio/tokio_mpsc_bounded.rs": "1 instances",
-      "rust/tokio/tokio_named_pipe.rs": "12 instances"
+      "rust/tokio/tokio_named_pipe.rs": "12 instances",
+      "rust/tokio/tokio_udp.rs": "2 instances"
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": "1 instances"
@@ -1590,7 +1593,7 @@
       "rust/wasmtime/wasmtime_instance.rs": "4 instances",
       "rust/wasmtime/wasmtime_ir_instructions.rs": "12 instances",
       "rust/wasmtime/wasmtime_isle_parser.rs": "23 instances",
-      "rust/wasmtime/wasmtime_pulley_interp.rs": "118 instances"
+      "rust/wasmtime/wasmtime_pulley_interp.rs": "123 instances"
     },
     "scala/cobrix_scala": {
       "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": "27 instances",
@@ -1890,10 +1893,10 @@
       "typescript/angular_zonejs_mocha/mocha.ts": "5 instances"
     },
     "typescript/assemblyscript": {
-      "typescript/assemblyscript/ast.ts": "29 instances",
+      "typescript/assemblyscript/ast.ts": "32 instances",
       "typescript/assemblyscript/builtins.ts": "401 instances",
-      "typescript/assemblyscript/compiler.ts": "981 instances",
-      "typescript/assemblyscript/parser.ts": "369 instances"
+      "typescript/assemblyscript/compiler.ts": "1019 instances",
+      "typescript/assemblyscript/parser.ts": "371 instances"
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/collision_colliders_separating-axis.ts": "20 instances"
@@ -1914,22 +1917,22 @@
       "typescript/playwright/connection.ts": "42 instances",
       "typescript/playwright/crConnection.ts": "13 instances",
       "typescript/playwright/dispatcher.ts": "39 instances",
-      "typescript/playwright/frames.ts": "87 instances"
+      "typescript/playwright/frames.ts": "89 instances"
     },
     "typescript/typescript_compiler": {
-      "typescript/typescript_compiler/binder.ts": "212 instances",
-      "typescript/typescript_compiler/checker.ts": "2485 instances",
-      "typescript/typescript_compiler/emitter.ts": "161 instances",
-      "typescript/typescript_compiler/parser.ts": "406 instances"
+      "typescript/typescript_compiler/binder.ts": "222 instances",
+      "typescript/typescript_compiler/checker.ts": "2517 instances",
+      "typescript/typescript_compiler/emitter.ts": "162 instances",
+      "typescript/typescript_compiler/parser.ts": "410 instances"
     },
     "typescript/vscode": {
       "typescript/vscode/async.ts": "116 instances",
-      "typescript/vscode/codeEditorWidget.ts": "63 instances",
+      "typescript/vscode/codeEditorWidget.ts": "65 instances",
       "typescript/vscode/extHost.api.impl.ts": "24 instances",
       "typescript/vscode/gulpfile.vscode.ts": "33 instances",
       "typescript/vscode/instantiationService.ts": "36 instances",
       "typescript/vscode/ipc.ts": "65 instances",
-      "typescript/vscode/lifecycle.ts": "45 instances",
+      "typescript/vscode/lifecycle.ts": "47 instances",
       "typescript/vscode/vscode.d.ts": "24 instances"
     },
     "xml/powertoys": {

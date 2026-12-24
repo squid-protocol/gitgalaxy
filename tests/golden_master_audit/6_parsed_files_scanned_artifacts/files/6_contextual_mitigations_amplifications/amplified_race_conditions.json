@@ -70,8 +70,7 @@
       "dart/flutter/editable_text.dart": "11 instances"
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/builder.go": "1 instances",
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": "4 instances"
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "2 instances"
     },
     "elixir/elixir_tests": {
       "elixir/elixir_tests/agent_test.exs": "10 instances"
@@ -94,7 +93,7 @@
     },
     "go/core": {
       "go/core/mgc.go": "3 instances",
-      "go/core/server.go": "11 instances"
+      "go/core/server.go": "10 instances"
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": "2 instances",
@@ -289,18 +288,18 @@
       "tcl/sqlite/testrunner.tcl": "5 instances"
     },
     "typescript/pixijs_examples": {
-      "typescript/pixijs_examples/events_dragging.ts": "1 instances"
+      "typescript/pixijs_examples/events_dragging.ts": "3 instances"
     },
     "typescript/playwright": {
       "typescript/playwright/bidiConnection.ts": "1 instances",
       "typescript/playwright/connection.ts": "3 instances",
       "typescript/playwright/crConnection.ts": "2 instances",
       "typescript/playwright/dispatcher.ts": "8 instances",
-      "typescript/playwright/frames.ts": "47 instances"
+      "typescript/playwright/frames.ts": "48 instances"
     },
     "typescript/vscode": {
       "typescript/vscode/async.ts": "90 instances",
-      "typescript/vscode/codeEditorWidget.ts": "1 instances",
+      "typescript/vscode/codeEditorWidget.ts": "2 instances",
       "typescript/vscode/extHost.api.impl.ts": "5 instances",
       "typescript/vscode/ipc.ts": "13 instances",
       "typescript/vscode/lifecycle.ts": "1 instances"

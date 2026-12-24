@@ -95,7 +95,7 @@ def write_contract(
                          res.sql_hosts, K.dto_layouts(project, res.java), res.file_layouts,
                          K.entity_layouts(project, res.java), K.screen_layouts(project, res.java),
                          res.source_lines, str(source), (source.parent, *copy_dirs), res.program_id,
-                         res.outside_lines)  # fmt: skip
+                         res.outside_lines, res.dynamic_calls)  # fmt: skip
     (port / "contract").mkdir(parents=True, exist_ok=True)
     (port / "contract" / f"{res.service}.json").write_text(K.to_json(c), encoding="utf-8")
     (port / "contract" / f"{res.service}.md").write_text(K.render_markdown(c), encoding="utf-8")

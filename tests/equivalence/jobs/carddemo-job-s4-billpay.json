@@ -54,7 +54,7 @@
           }
         },
         "shows": {
-          "ERRMSG": "Payment successful.  Your Transaction ID is 0000000996722788."
+          "ERRMSG": "Payment successful.  Your Transaction ID is 9999000000000002."
         }
       },
       "inputs": {
@@ -86,7 +86,7 @@
           },
           "receive": {
             "COTRN1A": {
-              "TRNIDINI": "0000000996722788"
+              "TRNIDINI": "9999000000000002"
             }
           }
         },
@@ -103,9 +103,9 @@
           }
         },
         "shows": {
-          "TRNID": "0000000996722788",
+          "TRNID": "9999000000000002",
           "TDESC": "BILL PAYMENT - ONLINE",
-          "TRNAMT": "+00001288.10"
+          "TRNAMT": "+00002072.46"
         }
       },
       "feeds": {

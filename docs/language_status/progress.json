@@ -1,5 +1,5 @@
 {
- "commit": "f4aee70ce",
+ "commit": "595ae2572",
  "components": {
   "capabilities": {
    "groups": [
@@ -1355,7 +1355,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-24T18:00:07Z",
+  "as_of": "2026-12-24T18:29:11Z",
   "core": {
    "closed": 302,
    "open": 15,
@@ -1381,9 +1381,9 @@
   },
   "eta": "105 days",
   "frontier": {
-   "closed": 170,
+   "closed": 171,
    "found_last_window": 13,
-   "open": 80,
+   "open": 79,
    "total": 250
   },
   "frontier_milestone": {

@@ -1424,7 +1424,7 @@ def test_assembler_macro_continuation_and_locate_mode() -> None:
 
 def test_assembler_file_macros_render_and_are_deterministic() -> None:
     c = K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM")
-    assert c["schema_version"] == 19
+    assert c["schema_version"] == 20
     md = K.render_markdown(c)
     assert (
         "- line 2: Assembler OPEN `FILEOUT` OUTPUT (DCB: DDNAME `OUTDD`, DSORG `PS`, RECFM `FB`, MACRF `(PM)`, SYNAD `BADOUT`)"
@@ -1624,10 +1624,31 @@ _DCBS = "IN1      DCB   DDNAME=A,MACRF=GL\nIN2      DCB   DDNAME=B,MACRF=GM\n"
 
 
 @pytest.mark.parametrize(
+    "setup",
+    [
+        "         LA    2,IN1\n",
+        "R2       EQU   2\n         LAY   R2,IN1\n",
+        "LOOP     LA    2,IN1\n",
+        "         LA    2,IN2\n         LA    2,IN1\n",
+        "         LA    2,IN1\n         L     3,SAVE\n         LM    4,6,SAVE\n         ST    2,SAVE\n",
+        "         LA    2,IN1\n         GET   IN2,REC\n         CLI   REC,0\n         BE    DONE\n",
+    ],
+)
+def test_a_register_dcb_operand_is_resolved_by_the_la_that_reaches_it(setup: str) -> None:
+    (got,) = [e for e in _asm(_DCBS + setup + "         GET   (2),REC\n") if e.get("file") == "(2)"]
+    assert (got["dcb"], got["ddname"]) == ("IN1", "A") and "candidates" not in got
+
+
+@pytest.mark.parametrize(
     ("setup", "candidates"),
     [
-        ("         LA    2,IN1\n", ["IN1"]),
-        ("R2       EQU   2\n         LA    R2,IN1\n         LA    R2,IN2\n", ["IN1", "IN2"]),
+        ("         LA    2,IN1\nLOOP     DS    0H\n", ["IN1"]),
+        ("         LA    2,IN1\n         B     ON\n", ["IN1"]),
+        ("         LA    2,IN1\n         EXEC  CICS GETMAIN SET(2) LENGTH(8)\n", ["IN1"]),
+        ("         LA    2,IN1\n         MVCL  2,4\n", ["IN1"]),
+        ("         LA    2,IN1\n         NOSUCH\n", ["IN1"]),
+        ("         LA    2,IN1\n         BE    *+8\n", ["IN1"]),
+        ("         LA    2,IN1\n         L     RX,SAVE\n", ["IN1"]),
         ("         LA    2,IN1\n         L     2,SAVE\n", None),
         ("         LA    2,AREA\n", None),
         ("         LA    2,IN1\n         LM    14,12,12(13)\n", None),
@@ -1635,19 +1656,33 @@ _DCBS = "IN1      DCB   DDNAME=A,MACRF=GL\nIN2      DCB   DDNAME=B,MACRF=GM\n"
         ("", None),
     ],
 )
-def test_a_register_dcb_operand_lists_candidates_only(setup: str, candidates: list | None) -> None:
+def test_a_register_the_walk_cannot_follow_is_left_unresolved(setup: str, candidates: list | None) -> None:
     (got,) = [e for e in _asm(_DCBS + setup + "         GET   (2),REC\n") if e["kind"] == "get"]
-    assert got["file"] == "(2)" and got.get("candidates") == candidates and "ddname" not in got
+    assert got["file"] == "(2)" and got.get("candidates") == candidates and "dcb" not in got and "ddname" not in got
+
+
+def test_a_labelled_file_macro_is_not_resolved_from_the_line_above() -> None:
+    (got,) = [e for e in _asm(_DCBS + "         LA    2,IN1\nNEXT     GET   (2),REC\n") if e["kind"] == "get"]
+    assert "dcb" not in got and got["candidates"] == ["IN1"]
+
+
+def test_open_and_close_name_the_dcb_their_register_holds() -> None:
+    src = _DCBS + "         LA    2,IN1\n         LA    3,IN2\n         OPEN  ((2),INPUT,(3))\n         CLOSE ((2))\n"
+    got = [(e["kind"], e["file"], e.get("dcb")) for e in _asm(src) if e["kind"] in ("open", "close")]
+    assert got == [("open", "(2)", "IN1"), ("open", "(3)", "IN2"), ("close", "(2)", "IN1")]
 
 
 def test_locate_mode_says_where_the_record_is() -> None:
-    got = _asm(_DCBS + "         GET   IN1\n         GET   IN2,REC\n")
-    assert [e.get("locate") for e in got] == [True, None]
+    got = _asm(_DCBS + "         GET   IN1\n         GET   IN2,REC\n         LA    3,IN1\n         GET   (3)\n")
+    assert [e.get("locate") for e in got] == [True, None, True]
     md = K.render_markdown(
         K.build_contract("Demo", JAVA, _DCBS + "         LA    3,IN1\n         GET   (3)\n", "a.asm")
     )
+    assert "(locate mode: register 1 has the record's address) (the register holds DCB `IN1`)" in md
+    md = K.render_markdown(
+        K.build_contract("Demo", JAVA, _DCBS + "         LA    3,IN1\nX        GET   (3)\n", "a.asm")
+    )
     assert "(the register is loaded with `IN1`; check other callers)" in md
-    assert "locate mode" in K.render_markdown(K.build_contract("Demo", JAVA, _DCBS + "         GET   IN1\n", "a.asm"))
 
 
 def test_pinned_carddemo_assembler_reads_its_macro_libraries() -> None:

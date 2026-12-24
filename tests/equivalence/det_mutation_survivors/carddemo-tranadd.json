@@ -314,6 +314,18 @@
    "reason": "the scan over outer PERFORMs runs only after a paragraph that is not its range's last returns; every PERFORM in COTRN02C names one paragraph (from == thru) except runTask's perform(0, 17), and MAIN-PARA (0) always ends in RETURN / XCTL, so the test is never evaluated"
   },
   {
+   "id": "0a6d0b894b",
+   "op": "CON",
+   "line": 1035,
+   "before": "f15_WS_ACCT_ID_N = Cobol.zoned(Hfp.fixedStore(v1, 0, false), 11, 0, false, false, CS);",
+   "after": "f15_WS_ACCT_ID_N = Cobol.zoned(Hfp.fixedStore(v1, 1, false), 11, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "NUMVAL is reached only when ACTIDINI is NUMERIC (otherwise SEND-TRNADD-SCREEN ends the task with EXEC CICS RETURN), so the value is an 11-digit integer and storing it with one decimal place changes no digit of WS-ACCT-ID-N",
+   "tried": [
+    "add-by-leading-zero-account"
+   ]
+  },
+  {
    "id": "935ea7ac81",
    "op": "CON",
    "line": 1061,

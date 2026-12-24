@@ -63,6 +63,14 @@ def test_dto_call_entry_catches_the_cics_crucible_wording_too():
         assert hgr.classify(reason) == "dto-call-entry", reason
 
 
+def test_java_commarea_object():
+    for reason in (
+        "CDEMO-TO-TRANID is left unset on the COMMAREA object a Java caller or XCTL target receives",
+        "CA-FROM-TRANID of the program's own commarea part is read from base - 8.",
+    ):
+        assert hgr.classify(reason) == "java-commarea-object"
+
+
 def test_web_close_fault_unplannable():
     # #11415 sibling (zecs-ecs001, 2026-12-21): 11 survivors, one root cause -- a failed WEB CLOSE can't be
     # stated as a fault at all, so nothing downstream of it is ever observed.

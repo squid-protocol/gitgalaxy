@@ -3712,6 +3712,20 @@ def _resolve_call_return_name(
     return cur_name
 
 
+# the steps that name the factory itself, not a guess by its name
+_FACTORY_STEPS = frozenset({"class", "qualified", "typed", "import", "file"})
+
+
+def _unit_ends(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, int], int]:
+    """(path, first line) -> last line of every JS/TS function unit."""
+    return {
+        (f.get("path", ""), int(u.get("start_line", 0) or 0)): int(u.get("end_line", 0) or 0)
+        for f in parsed_files
+        if str(f.get("lang_id", "")).lower() in ("javascript", "typescript")
+        for u in f.get("functions", []) or []
+    }
+
+
 def resolve_calls(
     parsed_files: list[dict[str, Any]],
     dependency_edges: list[dict[str, Any]] | None = None,
@@ -3783,6 +3797,7 @@ def resolve_calls(
             if d.kind == "class":
                 class_files.setdefault(key, set()).add(d.path)
     static_memo: dict[tuple[int, str], _Bucket] = {}
+    unit_ends = _unit_ends(parsed_files)
 
     repo_class_self_types: dict[tuple[str, str], dict[str, str]] = {}
     repo_names = repo_module_names(str(f.get("path", "")) for f in parsed_files)
@@ -4141,6 +4156,55 @@ def resolve_calls(
                     # #10709: the bare spelling calls the function's own parameter; only `x.cb()` can name a def
                     options = [q for q in options if q]
                     if not options:
+                        # #11127: `const { add } = createAdder()`: the factory's own nested `add`
+                        source = str(receiver_types.get(f"@factory:{callee}") or "")
+                        head, _, factory = source.rpartition(".")
+                        if not factory or f"@param:{factory}" in receiver_types:
+                            continue
+                        found = index.get((group, _key(factory, lang)))
+                        step, made = _resolve_one(
+                            _visible_statics(found, caller, static_memo),
+                            caller,
+                            own_lineage if factory in main_defs else lineage,
+                            head,
+                            cache,
+                            typed,
+                            typed_scope,
+                            qual_lineage,
+                        )
+                        if step not in _FACTORY_STEPS or made is None or made.kind != "function" or bucket is None:
+                            continue
+                        last = unit_ends.get((made.path, made.line), 0)
+                        inner = [
+                            d
+                            for d in bucket.all.defs
+                            if d.path == made.path and d.kind == "function" and made.line < d.line <= last
+                        ]
+                        if not inner:
+                            continue
+                        dst = min(inner, key=lambda d: d.line)
+                        by_step[step] += 1
+                        lang_counts[RESOLUTION_OF_STEP[step]] += 1
+                        sites.append(
+                            {
+                                "src_path": src_path,
+                                "src_name": caller_name,
+                                "src_line": caller_line,
+                                "src_synthetic": bool(func.get("is_synthetic_slice")),
+                                "callee": callee,
+                                "kind": kind,
+                                "qualifier": "",
+                                "step": step,
+                                "resolution": RESOLUTION_OF_STEP[step],
+                                "candidates": bucket.all.n_paths,
+                                "dst_path": dst.path,
+                                "dst_name": dst.name,
+                                "dst_line": dst.line,
+                                "dst_kind": dst.kind,
+                                "dst_class_path": None,
+                                "dst_class_name": None,
+                            }
+                        )
                         continue
 
                 if lang == "zig":

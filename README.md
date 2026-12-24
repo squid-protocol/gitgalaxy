@@ -117,7 +117,7 @@ framework manual or the deployment config to follow it, expect gaps.
 | Fit | Kind of program | Why |
 |---|---|---|
 | **Strong** | COBOL and CICS estates | The scan also records CICS commands, screens, datasets, record layouts, SQL and JCL job flow, each in its own database table |
-| **Good** | Command-line tools, libraries, ordinary procedural or object-oriented code | The graph is built from direct calls and imports. It still misses some: 2% to 45% of calls, depending on the language |
+| **Good** | Command-line tools, libraries, ordinary procedural or object-oriented code | The graph is built from direct calls and imports. It still misses some: 2% to 45% of calls in the ten languages checked against compiler-based tools |
 | **Good** | Code that does its work through named calls: network services, file I/O | The keyword families are built to see these. File I/O is the best tested |
 | **Fair** | Business applications | The structure is visible. The business rules are not |
 | **Fair to poor** | Framework-heavy apps (Spring, Django, Rails) | Functions are read, but the framework calls them or supplies them, so a route handler or an injected class can look as if nothing calls it. The calls it makes itself are still linked |
@@ -440,8 +440,8 @@ rankings come from the call graph.
 
 **Every language, four measurements.** "Call resolution" is the column that says whether a call reached the right
 definition. "Callee names" only asks whether the call was seen. Python's call resolution reads 86.5% because it also counts
-decorators and functions passed as values, and leaves out 196 errors in the reference. With those errors left in it is
-81.8%. The 55.0% in the chart's footnote sets plain calls alone against all of those links, so it is too low for calls.
+decorators and functions passed as values, and leaves out 196 links we class as reference artifacts. With those left in it is
+81.8%. These come from a set of sample files. On Flask, kept whole, the 86.5% is 69.9%. The 55.0% in the chart's footnote sets plain calls alone against all of those links, so it is too low for calls.
 "Hub agreement" asks whether the most depended-on files match. In Go they do not: 47% of the top ten agree, and the order
 runs the other way (-0.46). Do not rely on file rankings there.
 
@@ -527,7 +527,7 @@ pre-registered, and [per-file structure did not predict defects beyond file size
 
 [![Engine time against lines of code for the public repositories of the latest batch, log-log](https://raw.githubusercontent.com/squid-protocol/gitgalaxy-raw-output/main/speed_charts/latest/loc_vs_time.png)](https://raw.githubusercontent.com/squid-protocol/gitgalaxy-raw-output/main/speed_charts/latest/loc_vs_time.png)
 
-Every dot is a real public repository. The latest published batch (engine v2.13.0, 2026-12-13) read 764
+Every dot is a real public repository. The latest published batch (engine v2.13.0 plus scan-speed fixes, 2026-12-13) read 764
 repositories and 283 million lines in 4.0 hours of engine time, an average of 19,477 lines per second.
 **Single run, measured 2026-12-13**: Kubernetes, 2.52M analyzed lines, took about 111 s between the first and last
 line of its scan log.
@@ -538,12 +538,12 @@ line of its scan log.
 - **The model** (764 repositories). Scan time is flat at about 0.12 s below about 3,200 lines, then
   `time(s) ≈ 4.09e-05 × LOC^0.989` (R² = 0.89 over the 282 repositories above 50,000 lines). The numbers are in
   [`rate_model.json`](https://github.com/squid-protocol/gitgalaxy-raw-output/tree/main/speed_charts/latest).
-- **The median.** Across the 766 scan logs published for that engine version, the median scan took 1.6 s from first
+- **The median.** Across the 766 scan logs published for that batch, the median scan took 1.6 s from first
   log line to last, 36% finished in under one second and 72% in under five.
 - **The slow end.** `linux` and `freebsd-src` took about 13 and 14 minutes.
-- **Batches vary.** The seven since August averaged from 19,477 to 45,392 lines per second on a similar set of
-  repositories. Each is one run on a shared machine. v2.13.0, the slowest, shipped three slowdowns that
-  [were fixed after it](https://github.com/squid-protocol/gitgalaxy/pull/11020). No batch has been run since.
+- **Batches vary.** The seven since August read 599 to 764 repositories and averaged 19,477 to 45,392 lines per second.
+  Each is one run on a shared machine. The latest is the slowest, although it already had the
+  [fixes for v2.13.0's slowdowns](https://github.com/squid-protocol/gitgalaxy/pull/11020).
 
 Every scan behind the chart is published unedited in
 [gitgalaxy-raw-output](https://github.com/squid-protocol/gitgalaxy-raw-output), with the

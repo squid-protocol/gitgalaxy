@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `817e0ec95` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `dea119bc8` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -86,14 +86,14 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 44 | 42 | 23 | 0 | 57.2% (7911 of 13840) | 19.1% (14317 of 74858) | 5466 | 598 |
+| `aws-mainframe-modernization-carddemo` | 44 | 42 | 23 | 0 | 57.2% (7911 of 13840) | 19.1% (14317 of 74858) | 5492 | 598 |
 | `cics-async-api-credit-card-application-example` | 10 | 10 | 7 | 0 | 68.7% (3323 of 4835) | 100.0% (4865 of 4865) | 1223 | 117 |
 | `cics-banking-sample-application-cbsa` | 31 | 23 | 12 | 0 | 42.3% (3315 of 7832) | 17.7% (8047 of 45404) | 3340 | 874 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 27.7% (2603 of 9394) | 100.0% (9555 of 9555) | 2074 | 4 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 54.2% (307 of 566) | 100.0% (574 of 574) | 12 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 3 | 0 | 52.1% (1203 of 2307) | 100.0% (2385 of 2385) | 956 | 336 |
-| **Total** | 158 | 92 | 45 | 0 | 48.1% (18662 of 38774) | 28.9% (39743 of 137641) | 13071 | 1929 |
+| **Total** | 158 | 92 | 45 | 0 | 48.1% (18662 of 38774) | 28.9% (39743 of 137641) | 13097 | 1929 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 11 | 0 | 36.5% (6643 of 18204) | 57.9% (18543 of 31999) | 8947 | 520 |
 
 ## Capability ledger
@@ -108,7 +108,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | COBOL language | Copybook search | Works | no denominator | 17 member layouts the engine and translator both resolve (extensionless and program-extension members, lowercase, nested COPY, OF library, deep directories) |
 | COBOL language | JSON GENERATE / PARSE | Partial | no denominator | translated from IBM's text; GnuCOBOL has no JSON, so no oracle backs it (register X77: ASSUMED) |
 | COBOL language | OS/VS BLL & dynamic CALL | Works | no denominator | BLL cells & SERVICE RELOAD (Era 1) lowered to pointers; dynamic CALL identifier |
-| COBOL language | Idiomatic Java & Spring | Partial | no denominator | structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v12 |
+| COBOL language | Idiomatic Java & Spring | Partial | no denominator | structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v13 |
 | Code pages and national text | EBCDIC code pages | Works | 20 of 20 in the Java too | 15 single-byte national pages, 5 double-byte (US, European, Arabic, Hebrew, Greek, Turkish; Japanese, Chinese, Korean) |
 | Code pages and national text | Cultural dialects | Works | no denominator | 10 source dialects in 7 EBCDIC pages (comma decimal point, pound / euro / rupee signs, lakh grouping, rounding, Lilian dates; 0 failing cells (Cultural Gauntlet)) |
 | Code pages and national text | Multicultural test estate | Works | 15 of 15 traps read right | members as raw exported mainframe bytes (EBCDIC incl. Arabic and Japanese DBCS, Shift-JIS, UTF-8 with and without BOM) |
@@ -170,7 +170,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-24T03:24:47Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-24T04:33:23Z.
 
 - `scope:core`: 15 open, 302 closed.
 - Milestone 28: 1 open, 55 closed.
@@ -181,7 +181,7 @@ Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-
 
 Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and each one is a new entry.
 
-- `scope:frontier`: 11 found in the last 7 days, 248 in total (79 open, 169 closed).
+- `scope:frontier`: 11 found in the last 7 days, 248 in total (78 open, 170 closed).
 - Milestone 30 (Gap Atlas): 39 issues.
 - `scope:sweep`: 7 open, 138 closed.
 - `scope:infra`: 42 open, 584 closed.

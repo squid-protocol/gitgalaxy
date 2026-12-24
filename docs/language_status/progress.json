@@ -1,5 +1,5 @@
 {
- "commit": "817e0ec95",
+ "commit": "dea119bc8",
  "components": {
   "capabilities": {
    "groups": [
@@ -74,7 +74,7 @@
      "done": null,
      "found": "",
      "group": "COBOL language",
-     "have": "structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v12",
+     "have": "structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v13",
      "name": "Idiomatic Java & Spring",
      "note": "",
      "of": null,
@@ -827,7 +827,7 @@
      "closed": 23,
      "closed_caught": 4708,
      "closed_survived": 3030,
-     "equivalent": 5466,
+     "equivalent": 5492,
      "l5": 23,
      "measured": 42,
      "mutants": 74858,
@@ -966,7 +966,7 @@
     "closed": 45,
     "closed_caught": 8664,
     "closed_survived": 7937,
-    "equivalent": 13071,
+    "equivalent": 13097,
     "l5": 45,
     "measured": 92,
     "mutants": 137641,
@@ -1292,7 +1292,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-24T03:24:47Z",
+  "as_of": "2026-12-24T04:33:23Z",
   "core": {
    "closed": 302,
    "open": 15,
@@ -1318,9 +1318,9 @@
   },
   "eta": "26 days",
   "frontier": {
-   "closed": 169,
+   "closed": 170,
    "found_last_window": 11,
-   "open": 79,
+   "open": 78,
    "total": 248
   },
   "frontier_milestone": {
@@ -1463,9 +1463,9 @@
     "total": 3
    },
    {
-    "closed": 66,
+    "closed": 67,
     "number": 22,
-    "open": 4,
+    "open": 3,
     "title": "Does It Actually Crit? \ud83c\udfb2 \u2014 Metrics That Earn Their Place",
     "total": 70
    },

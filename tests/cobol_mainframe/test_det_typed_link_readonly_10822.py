@@ -198,6 +198,10 @@ def test_the_bytes_a_callee_may_write(tmp_path: Path, body: str, ranges: list[tu
         "SUBTRACT COMM-CODE FROM WS-NUM GIVING WS-NUM",
         "MULTIPLY COMM-CODE BY 2 GIVING WS-NUM",
         "DIVIDE COMM-CODE BY 2 GIVING WS-NUM",
+        "ADD COMM-CODE TO WS-NUM",
+        "SUBTRACT COMM-CODE FROM WS-NUM",
+        "MULTIPLY COMM-CODE BY WS-NUM",
+        "DIVIDE COMM-CODE INTO WS-NUM",
     ],
 )
 def test_a_sender_operand_is_a_read(tmp_path: Path, statement: str) -> None:
@@ -216,6 +220,9 @@ def test_a_sender_operand_is_a_read(tmp_path: Path, statement: str) -> None:
         ("ADD 1 WS-NUM GIVING COMM-CODE", [CODE]),
         ("DIVIDE WS-NUM BY 2 GIVING WS-NUM REMAINDER COMM-CODE", [CODE]),
         ("SUBTRACT 1 FROM COMM-CODE", [CODE]),
+        ("ADD WS-NUM TO COMM-CODE", [CODE]),
+        ("MULTIPLY WS-NUM BY COMM-CODE", [CODE]),
+        ("DIVIDE WS-NUM INTO COMM-CODE", [CODE]),
     ],
 )  # fmt: skip
 def test_a_receiver_operand_is_a_write(tmp_path: Path, statement: str, ranges: list[tuple[int, int]]) -> None:

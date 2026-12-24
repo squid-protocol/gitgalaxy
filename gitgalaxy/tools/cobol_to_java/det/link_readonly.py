@@ -9,7 +9,7 @@ occurrences under OCCURS); a name another record also has counts as the area's u
 - reads: a MOVE's sender, a DISPLAY operand, an IF / EVALUATE / WHEN / PERFORM UNTIL condition, a COMPUTE's operand right of
   `=`, a qualifier after IN / OF, a host variable an SQL INSERT / UPDATE / DELETE / DECLARE takes, or a SELECT outside
   its INTO list, a STRING / UNSTRING operand left of INTO, an ADD / SUBTRACT / MULTIPLY / DIVIDE operand left of
-  GIVING, or an EXEC CICS `FROM` operand, in a statement naming the area nowhere else;
+  GIVING (without one, left of TO / FROM / BY / INTO), or an EXEC CICS `FROM` operand, in a statement naming the area nowhere else;
 - a LINK passing DFHCOMMAREA itself to a program whose name is certain writes what that program writes;
 - any other EXEC CICS mention writes from the item to the end of the area and past it (a LENGTH may overrun the item);
 - a CALL naming it refuses (a callee can overrun a BY REFERENCE argument); every other mention writes the item.
@@ -55,6 +55,10 @@ _VERBS = frozenset(
         "SEARCH SET SORT STRING SUBTRACT UNSTRING WRITE"
     )
 )
+
+
+# the word an arithmetic verb's receivers follow when it has no GIVING
+_ARITH_TARGETS = {"ADD": "TO", "SUBTRACT": "FROM", "MULTIPLY": "BY", "DIVIDE": "INTO"}
 
 
 def _words(text: str) -> list[str]:
@@ -144,7 +148,9 @@ def _written_positions(kind: str, words: list[str], text: str) -> set[int] | Non
         return {i for i in every if i < len(_words(left[0]))} if len(left) == 2 else None
     if kind == "CALL":
         return None
-    mark = {"STRING": "INTO", "UNSTRING": "INTO", "ARITH": "GIVING"}.get(kind)  # what stands left of it is sent
+    mark = {"STRING": "INTO", "UNSTRING": "INTO"}.get(kind)  # what stands left of it is sent
+    if kind == "ARITH":
+        mark = "GIVING" if "GIVING" in words else _ARITH_TARGETS.get(words[0])
     return {i for i in every if i >= words.index(mark)} if mark in words else every
 
 

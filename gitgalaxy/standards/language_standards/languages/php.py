@@ -261,9 +261,11 @@ DEFINITION: dict[str, Any] = {
             # `$x` straight after a type or modifier word is one (`?string $x = null`,
             # `private $x = []`; `return $x = v` and friends are not), and so is a plain `=` to a
             # constant-shaped value followed by `,` or `)` (`function f($a = 1, $b = [])`).
-            r"(?:(?<![A-Za-z0-9_][ \t])(?<![A-Za-z0-9_][ \t][ \t])(?<![A-Za-z0-9_][ \t][ \t][ \t])"
-            r"|(?<=\breturn )|(?<=\belse )|(?<=\becho )|(?<=\bprint )|(?<=\byield )|(?<=\bor )|(?<=\band )|(?<=<\?php ))"
-            r"\$[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*"
+            # the `$` leads so the scan can skip to it; the look-behinds therefore end in it
+            r"\$(?:(?<![A-Za-z0-9_][ \t]\$)(?<![A-Za-z0-9_][ \t][ \t]\$)(?<![A-Za-z0-9_][ \t][ \t][ \t]\$)"
+            r"|(?<=\breturn \$)|(?<=\belse \$)|(?<=\becho \$)|(?<=\bprint \$)|(?<=\byield \$)|(?<=\bor \$)|(?<=\band \$)"
+            r"|(?<=<\?php \$))"
+            r"[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*"
             # an index may hold one more level of brackets (`$a[$b['k']] = v`)
             r"(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,80}\])*\s*"
             r"(?:(?:\*\*|<<|>>|\?\?|[-+*./%&|^])=(?![=>])"

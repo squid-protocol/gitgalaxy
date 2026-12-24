@@ -929,8 +929,26 @@ def _ruby_test_call(node, declared: frozenset[str], in_test: bool) -> str | None
 # #11125: `state_mutation` (`fts._MUTATION_FAMILY`). Neither language declares a local, so every assignment is a write
 # (Ruby's first binding too, #2817); a parameter default, a property, `static`, `global` and a constant are not.
 _PHP_ARRAY_MUTATORS = frozenset(
-    "array_push array_pop array_shift array_unshift array_splice array_multisort shuffle sort rsort usort uasort uksort "
-    "asort arsort ksort krsort natsort natcasesort".split()
+    [
+        "array_push",
+        "array_pop",
+        "array_shift",
+        "array_unshift",
+        "array_splice",
+        "array_multisort",
+        "shuffle",
+        "sort",
+        "rsort",
+        "usort",
+        "uasort",
+        "uksort",
+        "asort",
+        "arsort",
+        "ksort",
+        "krsort",
+        "natsort",
+        "natcasesort",
+    ]
 )
 _PHP_WRITES = _fs(
     "assignment_expression",
@@ -940,15 +958,69 @@ _PHP_WRITES = _fs(
     "unset_statement",
 )
 _RUBY_MUTATORS = frozenset(
-    "push pop shift unshift insert concat clear delete delete_at delete_if keep_if fill replace store append prepend".split()
+    [
+        "push",
+        "pop",
+        "shift",
+        "unshift",
+        "insert",
+        "concat",
+        "clear",
+        "delete",
+        "delete_at",
+        "delete_if",
+        "keep_if",
+        "fill",
+        "replace",
+        "store",
+        "append",
+        "prepend",
+    ]
 )
 _RUBY_BANGS = frozenset(
     f"{name}!"
-    for name in (
-        "merge update gsub sub map collect select filter reject sort sort_by uniq compact flatten reverse rotate shuffle "
-        "slice transform_keys transform_values strip lstrip rstrip chomp chop squeeze upcase downcase capitalize swapcase "
-        "tr tr_s delete delete_prefix delete_suffix succ next encode scrub unicode_normalize"
-    ).split()
+    for name in [
+        "merge",
+        "update",
+        "gsub",
+        "sub",
+        "map",
+        "collect",
+        "select",
+        "filter",
+        "reject",
+        "sort",
+        "sort_by",
+        "uniq",
+        "compact",
+        "flatten",
+        "reverse",
+        "rotate",
+        "shuffle",
+        "slice",
+        "transform_keys",
+        "transform_values",
+        "strip",
+        "lstrip",
+        "rstrip",
+        "chomp",
+        "chop",
+        "squeeze",
+        "upcase",
+        "downcase",
+        "capitalize",
+        "swapcase",
+        "tr",
+        "tr_s",
+        "delete",
+        "delete_prefix",
+        "delete_suffix",
+        "succ",
+        "next",
+        "encode",
+        "scrub",
+        "unicode_normalize",
+    ]
 )
 
 

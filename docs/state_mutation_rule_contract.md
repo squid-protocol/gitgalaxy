@@ -205,10 +205,16 @@ abapGit, more than half of them parameters.
   line, a kotlin named argument without a trailing comma) is indistinguishable from a statement
   at the text level. The trailing-comma guard `(?![^\n(]{0,300},[ \t]*$)` removes the common
   case; the remainder is a bounded over-count in the same direction for every C-family language.
-- **Default parameter values** (`function f(x = 1)`, php `function f($x = 1)`) are matched where
+- **Default parameter values** (`function f(x = 1)`) are matched where
   the language's `(` is a statement start for the rule (c-family `for (i = 0; ...)`). javascript,
   typescript, java, kotlin, scala, swift, dart and csharp therefore do *not* treat `(` as a
   statement start, and their `for (i = 0` init is counted only through its `i++`.
+  php has no such anchor (#11125): a `$x` straight after a type or modifier word, and a plain `=` to a constant-shaped
+  value followed by `,` or `)`, are declarations. **Residue:** the second and later names of one `static` / property
+  list, a default spelled as an expression, and `$x = 1` as a call argument (not counted).
+- **PHP and Ruby forms still open** (#11125): php `array_walk`, `settype`, `preg_match` and other by-reference out
+  parameters; ruby an assignment opened by a bare `(`, a second target chained on one line (`a[x] = b[y] = v`), a
+  multiple assignment or `=` whose line ends in a comma, and a user's own bang method is not a write.
 
 ## Adding a language after this
 

@@ -2,6 +2,7 @@
 
 import copy
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -117,14 +118,21 @@ def test_a_restart_is_refused():
 
 
 def test_a_dump_becomes_the_insert_that_puts_its_rows_back():
-    (sql,) = job_db2.inserts("S.T", DUMP)
-    assert sql == "INSERT INTO S.T (K, D) VALUES\n('01', 'PURCHASE'),\n('02', 'O''NEIL  '),\n('03', NULL)"
-    assert job_db2.inserts("S.T", b"K|D\n") == []  # an empty table stays empty
+    (sql,) = job_db2.inserts("S.T", DUMP, "X.S_T")
+    assert sql == "INSERT INTO X.S_T (K, D) VALUES\n('01', 'PURCHASE'),\n('02', 'O''NEIL  '),\n('03', NULL)"
+    assert job_db2.inserts("S.T", b"K|D\n", "X.S_T") == []  # an empty table stays empty
+
+
+def test_many_rows_are_split_over_statements_and_none_is_lost():
+    rows = [f"[{k:05d}]|[{'x' * 40}]" for k in range(3000)]
+    made = job_db2.inserts("S.T", ("K|D\n" + "\n".join(rows) + "\n").encode(), "X.S_T")
+    assert len(made) > 1 and max(map(len, made)) < 2 * job_db2.ROWS_TEXT
+    assert [k for sql in made for k in re.findall(r"\('(\d{5})'", sql)] == [f"{k:05d}" for k in range(3000)]
 
 
 def test_a_row_that_does_not_split_is_refused():
     with pytest.raises(ej.Unsupported, match="does not split"):
-        job_db2.inserts("S.T", b"K|D\n[01]|[a]|[b]\n")
+        job_db2.inserts("S.T", b"K|D\n[01]|[a]|[b]\n", "X.S_T")
 
 
 def test_the_fed_rows_stand_where_the_seeds_did():
@@ -138,8 +146,12 @@ def test_the_fed_rows_stand_where_the_seeds_did():
 def run(tmp_path, monkeypatch):
     """hand_over with no Db2: `back` is what the tables hold once loaded."""
 
+    sent: list[str] = []
+
     def go(feeds, back=DUMP, seed="INSERT INTO S.T VALUES ('09','X');", identity=False, load=None):
         db2 = job_db2.equivalence_db2
+        sent.clear()
+        monkeypatch.setattr(db2, "_clp", lambda script, check=True: sent.append(script))
         monkeypatch.setattr(db2, "hold_lock", lambda: None)
         monkeypatch.setattr(db2, "create", lambda case, corpus: None)
         monkeypatch.setattr(db2, "columns", lambda table: ["K", "D"])
@@ -152,6 +164,7 @@ def run(tmp_path, monkeypatch):
         step = {"case": "b", "feeds": feeds}
         return job_db2.hand_over(case, step, {"a": {"DB2 S.T": DUMP}}, tmp_path, tmp_path / "feeds" / "2-b")
 
+    go.sent = sent
     return go
 
 
@@ -161,8 +174,16 @@ FED = {"DB2 S.T": {"step": "a", "dd": "DB2 S.T"}}
 def test_the_next_step_is_seeded_with_what_the_last_left(run):
     case, said = run(FED)
     seed = Path(case["db2"]["seed"]).read_text()
-    assert "O''NEIL  " in seed and "'09'" not in seed
+    assert seed == "INSERT INTO S.T (K, D) SELECT K, D FROM GGHAND.S_T;\n"  # and none of the shipped rows
+    assert "CREATE TABLE GGHAND.S_T LIKE S.T" in run.sent[-1] and "'O''NEIL  '" in run.sent[-1]
     assert said == {"DB2 S.T": "a.DB2 S.T (3 rows)"}
+
+
+def test_a_date_reads_the_same_in_either_form():
+    """The batch side's dump and the online side's write a DATE differently; another date is still another date."""
+    us, iso = b"K|D\n[1]|[02/07/2005]\n", b"K|D\n[1]|[2005-02-07]\n"
+    same = [job_db2._same_dates(job_db2._rows(d)) for d in (us, iso, b"K|D\n[1]|[07/02/2005]\n")]
+    assert same[0] == same[1] != same[2]
 
 
 def _refuses_load(case, corpus):
@@ -183,3 +204,45 @@ def _refuses_load(case, corpus):
 def test_what_cannot_be_handed_on_is_refused(run, feeds, how, why):
     with pytest.raises(ej.Unsupported, match=why):
         run(feeds, **how)
+
+
+# ---- CBSA: a DSNTEP2 job as a cycle's step ---------------------------------------------------------------------------
+ACCOUNTS = json.loads((ROOT / "tests/equivalence/jobs/cbsa-job-s4-accounts.json").read_text(encoding="utf-8"))
+A = "DB2 IBMUSER.ACCOUNT"
+
+
+def test_the_account_cycle_passes_the_job_rules():
+    _check(ACCOUNTS)
+
+
+def _report_unfed(job):
+    del _step(job, "btchsql")["feeds"]
+
+
+def _report_skips_the_task(job):
+    _step(job, "btchsql")["feeds"][A]["step"] = "cbsa-bankdata"
+
+
+def _report_without_its_job(job):
+    del _step(job, "btchsql")["job"]
+
+
+def _report_fed_a_file(job):
+    _step(job, "btchsql")["feeds"]["SYSIN"] = {"step": "cbsa-bankdata", "dd": "VSAM"}
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        (_report_unfed, "the case's seed is not it"),
+        (_report_skips_the_task, "last left by cbsa-bnk1cra"),
+        (_report_without_its_job, "names its JCL job"),
+        (_report_fed_a_file, "Db2 tables only"),
+        (_not_a_cycle, "only step"),
+    ],
+)
+def test_a_report_job_that_would_not_read_the_tasks_rows_is_refused(change, why):
+    job = copy.deepcopy(ACCOUNTS)
+    change(job)
+    with pytest.raises(ej.Unsupported, match=why):
+        _check(job)

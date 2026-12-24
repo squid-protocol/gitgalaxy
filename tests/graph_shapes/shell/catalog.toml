@@ -515,7 +515,7 @@ expect = []
 id = "CALL-SH-029"
 kind = "call"
 title = "call in backticks inside a double-quoted string"
-shape = "call:name+in-backtick"
+shape = "call:name+in-string-substitution"
 status = "supported"
 expect = ["main.sh:run -> lib.sh:help"]
 [case.files]
@@ -533,7 +533,7 @@ help() { echo ok; }
 id = "CALL-SH-030"
 kind = "call"
 title = "function name in a quoted here-document substitution (decoy: string)"
-shape = "call:name+in-heredoc"
+shape = "call:name+in-function"
 status = "supported"
 expect = []
 [case.files]

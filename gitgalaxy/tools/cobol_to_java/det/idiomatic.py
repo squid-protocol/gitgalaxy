@@ -888,8 +888,6 @@ _STRING_CALLS = (
     "Funcs.lowerCase(",
     "Funcs.reverse(",
     "Funcs.trim(",
-    "Funcs.trimLeading(",
-    "Funcs.trimTrailing(",
     "Funcs.displayOf(",
     "Funcs.currentDate(",
     "DetCics.currentDate(",

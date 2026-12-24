@@ -2306,6 +2306,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     if idiomatic or telemetry_counts is not None:
         idiom_stats: dict[str, Any] = {"pruned_empty_paras": len(gen.pruned_paras)}
         if idiomatic:
+            lifted_texts = IDIOM.lifted_text_widths(java)  # (#11689: before promotion drops the PIC comments)
             java, promoted = IDIOM.promote_single_paragraph_locals(java)
             idiom_stats["promoted_locals"] = promoted
             java, param_changes = IDIOM.parameterize_leaf_methods(java)
@@ -2329,6 +2330,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             java, idiom_stats["field_equals"] = IDIOM.plain_field_equality(java)
             java, idiom_stats["figurative_equals"] = IDIOM.plain_figurative_equality(java)
             java, idiom_stats["orderings"] = IDIOM.plain_ordering(java)
+            java, idiom_stats["lifted_compares"] = IDIOM.plain_lifted_compare(java, lifted_texts)
             java, idiom_stats["byte_copies"] = IDIOM.plain_byte_copy(java)
             java, idiom_stats["literal_moves"] = IDIOM.plain_literal_move(java)
             java, idiom_stats["figurative_fills"] = IDIOM.plain_figurative_fill(

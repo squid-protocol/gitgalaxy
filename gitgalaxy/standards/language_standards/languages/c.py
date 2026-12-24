@@ -539,11 +539,24 @@ DEFINITION: dict[str, Any] = {
         ),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": re.compile(
-            r"->|\b(?:uintptr_t|intptr_t)\b|(?<=[=\s,(])&["
+            r"->|\b(?:uintptr_t|intptr_t)\b|(?<=[=\s,(])&[" + ID_CONTINUE + r"]+"
+            # Address of a parenthesised lvalue: `&(a->b)`.
+            r"|(?:(?<=[=(,])|(?<=[=(,] )|(?<=return ))&(?=\()"
+            # Address-of behind a pointer cast: `(void **)&x`.
+            r"|(?:(?<=\*\))|(?<=\*\) ))&(?=[(" + ID_CONTINUE + r"])"
+            # A pointer star, one hit per level (#11125), in the positions text can decide. Before `)` `>` `,` it is
+            # a type (`(char *)`, `<T*>`, `T *&ref`): multiplication has a right operand.
+            r"|(?<=[" + ID_CONTINUE + r"> *\]])(?<!operator)\*(?=\*{0,8}(?:&|(?:[ \t]{0,8}const)?[ \t]{0,8}[)>,]))"
+            # Tight on the type and spaced from the name: `int* p`, `T** out`.
+            r"|(?<=[" + ID_CONTINUE + r">*])(?<!operator)\*(?=\*{0,8}[ \t]{1,8}[A-Za-z_])"
+            # Prefix on a name, stacked too: `*p`, `**argv`, `T *const p`.
+            r"|(?<=[=\s,(\[!{;*])\*(?=\*{0,8}(?:\+\+|--|[ \t]{0,8}const\b[ \t]{0,8})?[" + ID_CONTINUE + r"])"
+            # Dereference of a parenthesised expression: `*(p + 1)`, `return *(T *)x`.
+            r"|(?:(?<=[=(,!\[{;])|(?<=[=(,!\[{;] )|(?<=return )|(?m:^)[ \t]{0,64})\*(?=\*{0,8}\()"
+            # The return type on its own line: `PyObject *` / `static char **`.
+            r"|(?m:^[ \t]{0,32}(?:(?:static|extern|inline|const|struct|unsigned)[ \t]{1,8}){0,3}["
             + ID_CONTINUE
-            + r"]+|(?<=[=\s,(])\*(?:\s*const\s*)?["
-            + ID_CONTINUE
-            + r"]+"
+            + r"]{1,128}[ \t]{0,8}\*{1,8}$)"
         ),
         # 36. memory_alloc (Manual Memory Management)
         # #2899: anchored to the call form -- bare names matched `"malloc failed"`

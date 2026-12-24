@@ -547,12 +547,12 @@ def test_other_string_moves_keep_the_runtime(call: str) -> None:
         "Cobol.move(pack_g(), f_T.at(Cobol.toInt(f_Z), 4), CS);",
         "Cobol.move(pack_g(), Field.alphanumeric(s, 0, 4, false), CS);",
         "// Cobol.move(f_A, f_B, CS);",
-        "Cobol.moveFigurative(Figurative.ZEROS, f_P, CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, f_E, CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, f_X, CS);",
         "Cobol.moveFigurative(Figurative.SPACES, pack_g(), CS);",
         "Cobol.moveFigurative(Figurative.SPACES, f_T.ref(n, null), CS);",
-        "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(s, 0, 4, 0, true, false), CS);",
+        "Cobol.moveFigurative(Figurative.ZEROS, Field.hfp(s, 0, false), CS);",
+        "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(s, 0, n, 0, true, false), CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(s, 0, n, 0, false, false, false), CS);",
         "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(pack_g().storage(), 0, 4, false), CS);",
     ],
@@ -590,6 +590,55 @@ def test_translate_rewrites_only_under_idiomatic(tmp_path, idiomatic: bool) -> N
         assert res.stats["idiomatic"]["literal_moves"] == 1
         assert res.stats["idiomatic"]["figurative_fills"] == 1
         assert res.stats["idiomatic"]["text_moves"] == 0
+
+
+@pytest.mark.parametrize(
+    "call, plain",
+    [
+        ("Cobol.moveFigurative(Figurative.ZEROS, f_P, CS);", "f_P.putRaw(packedZero(3, 0x0F));"),
+        ("Cobol.moveFigurative(Figurative.ZEROS, Field.packed(s, 0, 7, 2, true), CS);",
+         "Field.packed(s, 0, 7, 2, true).putRaw(packedZero(4, 0x0C));"),
+        ("Cobol.moveFigurative(Figurative.ZEROS, Field.binary(s, 0, 4, 0, true, false), CS);",
+         "Field.binary(s, 0, 4, 0, true, false).putRaw(new byte[2]);"),
+        ("Cobol.moveFigurative(Figurative.ZEROS, Field.binary(s, 0, 9, 0, false, true).at(2, 4), CS);",
+         "Field.binary(s, 0, 9, 0, false, true).at(2, 4).putRaw(new byte[4]);"),
+        ("Cobol.moveFigurative(Figurative.ZEROS, Field.binary(s, 0, 18, 0, true, false), CS);",
+         "Field.binary(s, 0, 18, 0, true, false).putRaw(new byte[8]);"),
+        ("Cobol.moveFigurative(Figurative.LOW_VALUES, f_P, CS);", "f_P.putRaw(new byte[3]);"),
+        ("Cobol.moveFigurative(Figurative.SPACES, f_P, CS);", 'f_P.putRaw(" ".repeat(3).getBytes(CS));'),
+    ],
+)  # fmt: skip
+def test_a_fill_of_a_packed_or_binary_item_is_put_raw(call: str, plain: str) -> None:
+    out, count = I.plain_figurative_fill(_java(call))
+    helper = I._PACKED_ZERO_HELPER if "packedZero" in plain else ""
+    assert (out, count) == (_java(plain) + helper, 1)
+
+
+OWN = (
+    "    private final Storage s_A = new Storage(IMAGE_s_A.length);\n"
+    "    private final Storage s_B = new Storage(IMAGE_s_B.length);\n"
+    "    private final Field a = Field.zoned(s_A, 0, 4, 0, false, false, false);\n"
+    "    private final Field b = Field.zoned(s_B, 8, 4, 0, false, false, false);\n"
+    "    private final Field signed = Field.zoned(s_B, 0, 4, 0, true, false, false);\n"
+    "    private final Field same = Field.zoned(s_A, 4, 4, 0, false, false, false);\n"
+    "    private final Field other = Field.zoned(s_L, 0, 4, 0, false, false, false);\n"
+)
+
+
+@pytest.mark.parametrize(
+    "call, plain",
+    [
+        ("Cobol.move(a, b, CS);", "b.putRaw(a.raw());"),
+        ("Cobol.move(b.at(2, 4), a, CS);", "a.putRaw(b.at(2, 4).raw());"),
+        ("Cobol.move(a, signed, CS);", None),  # another shape converts
+        ("Cobol.move(a, same, CS);", None),  # one storage: the runtime rewrites the number
+        ("Cobol.move(a, other, CS);", None),  # a storage the class does not create may be the same object
+    ],
+)
+def test_a_copy_between_like_numbers_of_two_storages_is_put_raw(call: str, plain: str | None) -> None:
+    java = OWN + f"        {call}\n"
+    expected = (java, 0) if plain is None else (OWN + f"        {plain}\n", 1)
+    assert I.plain_byte_copy(java) == expected
 
 
 HARNESS = """\
@@ -812,6 +861,38 @@ __HELPERS__
                                 (s, CS) -> Field.zoned(s, 8, 4, 0, true, lead, separate).putRaw(nil.getBytes(CS)));
                     }
                 }
+                for (int digits = 1; digits <= 18; digits++) {
+                    for (boolean signed : new boolean[] {false, true}) {
+                        int d = digits;
+                        int width = digits / 2 + 1;
+                        same("packed zeros " + digits + signed, start, cs,
+                                (s, CS) -> Cobol.moveFigurative(Figurative.ZEROS, Field.packed(s, 8, d, 0, signed), CS),
+                                (s, CS) -> Field.packed(s, 8, d, 0, signed).putRaw(
+                                        packedZero(width, signed ? 0x0C : 0x0F)));
+                        for (boolean comp5 : new boolean[] {false, true}) {
+                            int size = digits <= 4 ? 2 : digits <= 9 ? 4 : 8;
+                            same("binary zeros " + digits + signed + comp5, start, cs,
+                                    (s, CS) -> Cobol.moveFigurative(
+                                            Figurative.ZEROS, Field.binary(s, 8, d, 0, signed, comp5), CS),
+                                    (s, CS) -> Field.binary(s, 8, d, 0, signed, comp5).putRaw(new byte[size]));
+                        }
+                    }
+                }
+                for (boolean signed : new boolean[] {false, true}) {
+                    for (boolean separate : new boolean[] {false, true}) {
+                        Storage from = Storage.of(start.clone());
+                        Storage a = Storage.of(new byte[SIZE]);
+                        Storage b = Storage.of(new byte[SIZE]);
+                        Cobol.move(Field.zoned(from, 0, 6, 2, signed, false, separate),
+                                Field.zoned(a, 8, 6, 2, signed, false, separate), cs);
+                        Field.zoned(b, 8, 6, 2, signed, false, separate)
+                                .putRaw(Field.zoned(from, 0, 6, 2, signed, false, separate).raw());
+                        if (!Arrays.equals(a.bytes, b.bytes)) {
+                            System.out.println("like numbers " + signed + separate + " differ under " + cs);
+                            System.exit(1);
+                        }
+                    }
+                }
                 same("number into alnum", start, cs, (s, CS) -> Cobol.move(z(s, 0, 4, 0, false), x(s, 8, 4), CS),
                         (s, CS) -> x(s, 8, 4).putRaw(z(s, 0, 4, 0, false).raw()));
                 same("number into shorter", start, cs, (s, CS) -> Cobol.move(z(s, 0, 8, 0, false), x(s, 8, 4), CS),
@@ -853,7 +934,7 @@ def test_the_runtime_writes_the_same_bytes(tmp_path) -> None:
     padded = I._SPACE_PADDED_HELPER.replace("int width)", "int width, Charset CS)")  # a service's CS is a field
     put = I._PUT_PADDED_HELPER.replace("byte[] sender)", "byte[] sender, Charset CS)")
     put = put.replace("to.length())", "to.length(), CS)")
-    harness = HARNESS.replace("__HELPERS__", padded + put + I._HIGH_VALUES_HELPER)
+    harness = HARNESS.replace("__HELPERS__", padded + put + I._HIGH_VALUES_HELPER + I._PACKED_ZERO_HELPER)
     (tmp_path / "Diff.java").write_text(harness, encoding="utf-8")
     out = tmp_path / "out"
     subprocess.run(

@@ -1424,7 +1424,7 @@ def test_assembler_macro_continuation_and_locate_mode() -> None:
 
 def test_assembler_file_macros_render_and_are_deterministic() -> None:
     c = K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM")
-    assert c["schema_version"] == 17
+    assert c["schema_version"] == 18
     md = K.render_markdown(c)
     assert (
         "- line 2: Assembler OPEN `FILEOUT` OUTPUT (DCB: DDNAME `OUTDD`, DSORG `PS`, RECFM `FB`, MACRF `(PM)`, SYNAD `BADOUT`)"
@@ -1915,8 +1915,10 @@ def test_dynamic_call_reads_a_value_from_a_copybook() -> None:
     assert e["candidates"] == ["DSNTIAC"]
 
 
-def _translated(tmp: Path, data: list[str], proc: list[str], copies: dict[str, str] | None = None) -> list[dict]:
-    """The CALL effects of the contract of a translated program (no estate: none of the names has a callee)."""
+def _translated(
+    tmp: Path, data: list[str], proc: list[str], copies: dict[str, str] | None = None, kind: str = "call"
+) -> list[dict]:
+    """The CALL (or `kind`) effects of the contract of a translated program (no estate: none of the names has a callee)."""
     pytest.importorskip("tree_sitter_language_pack")
     from test_det_programs import program
 
@@ -1929,7 +1931,7 @@ def _translated(tmp: Path, data: list[str], proc: list[str], copies: dict[str, s
     res = P.translate(src, [tmp], "public class DemoService {\n}\n", "demo", None, tmp / "project")
     c = K.build_contract(res.service, res.java, src.read_text(encoding="utf-8"), "DEMO.cbl",
                          source_lines=res.source_lines, program=str(src), dynamic_calls=res.dynamic_calls)  # fmt: skip
-    return [e for e in c["effects"] if e["kind"] == "call"]
+    return [e for e in c["effects"] if e["kind"] == kind]
 
 
 _TABLE = [
@@ -2022,6 +2024,118 @@ def test_the_value_table_call_of_dbb_epscsmrt_names_its_program(tmp_path: Path) 
     stub = "public class EpscsmrtService {\n}\n"
     res = P.translate(src, [app / "copybook", app / "cobol"], stub, "demo", None, tmp_path / "project")
     assert [(line, names) for line, _, names in res.dynamic_calls] == [(48, ("EPSMPMT",))]
+
+
+def _linked(tmp: Path, data: list[str], proc: list[str], copies: dict[str, str] | None = None) -> list[dict]:
+    """The CICS LINK / XCTL effects of the translated program's contract."""
+    effects = _translated(tmp, data, proc, copies, kind="cics")
+    return [e for e in effects if e["verb"] in ("LINK", "XCTL")]
+
+
+_PGM = ["01 PGM PIC X(8) VALUE 'ALPHA'."]
+_LINK = "EXEC CICS LINK PROGRAM(PGM) END-EXEC"
+
+
+@pytest.mark.parametrize(
+    "data, proc, names",
+    [
+        (_PGM, [_LINK], [["ALPHA"]]),
+        (["01 W PIC X.", "LOCAL-STORAGE SECTION.", "01 PGM PIC X(8) VALUE 'ALPHA'."], [_LINK], [["ALPHA"]]),
+        (_PGM, ["EXEC CICS XCTL PROGRAM(PGM) END-EXEC"], [["ALPHA"]]),
+        (["01 PGM PIC X(8)."], ["MOVE 'BETA' TO PGM", _LINK], [["BETA"]]),
+        (_TABLE, ["MOVE T-NAME(2) TO PGM", _LINK], [["CALLEEB"]]),
+        (["01 G.", "   05 PGM PIC X(8) VALUE 'ALPHA'."], ["EXEC CICS LINK PROGRAM(PGM OF G) END-EXEC"], [["ALPHA"]]),
+        (_PGM, ["exec cics link Program ( pgm ) end-exec"], [["ALPHA"]]),
+        (_PGM + ["01 C PIC X(10).", "01 R PIC S9(8) COMP."],
+         ["EXEC CICS LINK", "    PROGRAM(PGM)", "    COMMAREA(C) RESP(R)", "END-EXEC"], [["ALPHA"]]),  # fmt: skip
+        (_PGM, [_LINK, "EXEC CICS XCTL PROGRAM(PGM) END-EXEC", _LINK], [["ALPHA"]] * 3),
+        (_PGM, ["EXEC CICS LOAD PROGRAM(PGM) END-EXEC", "EXEC CICS HANDLE ABEND PROGRAM(PGM) END-EXEC", _LINK],
+         [["ALPHA"]]),  # fmt: skip
+    ],
+    ids=["link", "local-storage", "xctl", "move", "value-table", "qualified", "spacing", "multi-line", "repeated", "load-handle"],
+)  # fmt: skip
+def test_a_cics_program_data_name_lists_every_name(
+    tmp_path: Path, data: list[str], proc: list[str], names: list[list[str]]
+) -> None:
+    got = _linked(tmp_path, data, proc)
+    assert [e.get("targets") for e in got] == names
+    assert all("candidates" not in e for e in got)
+
+
+@pytest.mark.parametrize(
+    "data, proc",
+    [
+        (["01 G.", "   05 PGM PIC X(8) VALUE 'ALPHA'.", "01 H PIC X(8)."], ["MOVE H TO G", _LINK]),
+        (["01 G.", "   05 PGM PIC X(8) VALUE 'ALPHA'."], ["EXEC CICS LINK PROGRAM(PGM) COMMAREA(G) END-EXEC"] * 2),
+        (_PGM, ["EXEC CICS ASSIGN PROGRAM(PGM) END-EXEC", _LINK]),
+        (_PGM, ["EXEC CICS INQUIRE PROGRAM(PGM) END-EXEC", _LINK]),
+        (_TABLE, ["EXEC CICS LINK PROGRAM(T-NAME(1)) END-EXEC"]),
+        (_PGM, ["EXEC CICS LINK PROGRAM(PGM(1:4)) END-EXEC"]),
+        (["01 X PIC X."], ["EXEC CICS LINK PROGRAM(NOWHERE) END-EXEC"]),
+    ],
+    ids=["group-move", "commarea-holds-it", "assign", "inquire", "table-element", "refmod", "undeclared"],
+)
+def test_a_cics_program_data_name_claims_no_targets_when_unknown(
+    tmp_path: Path, data: list[str], proc: list[str]
+) -> None:
+    got = _linked(tmp_path, data, proc)
+    assert got and all("targets" not in e for e in got)
+
+
+def test_a_literal_cics_program_adds_no_keys(tmp_path: Path) -> None:
+    (e,) = _linked(tmp_path, _PGM, ["EXEC CICS LINK PROGRAM('OTHER') END-EXEC"])
+    assert "targets" not in e and "candidates" not in e
+
+
+def test_a_cics_program_value_from_a_copybook_is_a_target(tmp_path: Path) -> None:
+    (e,) = _linked(tmp_path, ["COPY W."], [_LINK], {"W.cpy": "       01 PGM PIC X(8) VALUE 'ALPHA'.\n"})
+    assert e["targets"] == ["ALPHA"]
+
+
+def test_an_unresolved_cics_program_lists_candidates_and_both_render() -> None:
+    src = "".join(
+        f"       {line}\n"
+        for line in (
+            "PROCEDURE DIVISION.",
+            "    MOVE 'ALPHA' TO PGM.",
+            "    EXEC CICS LINK PROGRAM(PGM) END-EXEC.",
+            "    EXEC CICS XCTL PROGRAM(PGM) END-EXEC.",
+            "    EXEC CICS LINK PROGRAM('BETA') END-EXEC.",
+        )
+    )
+    c = K.build_contract("Demo", JAVA, src, "x.cbl")
+    assert [e.get("candidates") for e in c["effects"] if e["kind"] == "cics"] == [["ALPHA"], ["ALPHA"], None]
+    md = K.render_markdown(c)
+    assert md.count("others possible: `ALPHA`") == 2
+    c["effects"] = K._add_targets(c["effects"], ((3, "PGM", ("ALPHA",)),))
+    assert "(the names it can hold when the command runs: `'ALPHA'`)" in K.render_markdown(c)
+
+
+def test_a_call_after_a_link_of_the_same_item_still_resolves(tmp_path: Path) -> None:
+    (e,) = _translated(tmp_path, _PGM, [_LINK, "CALL PGM"])
+    assert e["targets"] == ["ALPHA"]
+
+
+@pytest.mark.parametrize(
+    "corpus, source, copies, item, names",
+    [
+        ("cics-banking-sample-application-cbsa", "src/base/cobol_src/INQCUST.cbl", "src/base/cobol_copy",
+         "WS-ABEND-PGM", ("ABNDPROC",)),  # fmt: skip
+        ("cics-genapp", "base/src/lgupdb01.cbl", "base/src", "LGUPVS01", ("LGUPVS01",)),
+    ],
+    ids=["cbsa", "genapp"],
+)  # fmt: skip
+def test_the_links_of_the_burned_estates_name_their_programs(
+    tmp_path: Path, corpus: str, source: str, copies: str, item: str, names: tuple
+) -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    root = _corpus(corpus)
+    stub = "public class DemoService {\n}\n"
+    res = P.translate(root / source, [root / copies], stub, "demo", None, tmp_path / "project")
+    got = {(name, n) for _, name, n in res.dynamic_calls}
+    assert (item, names) in got
 
 
 @pytest.mark.parametrize(

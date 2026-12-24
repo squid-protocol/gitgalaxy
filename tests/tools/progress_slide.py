@@ -509,6 +509,7 @@ def render(prog: dict[str, Any]) -> str:
                 f"{i}:{k}": v for i, sr in enumerate(sys_rows) for k, v in (sr.get("unprovable") or {}).items()
             },
             "assumed": {f"{i}:{k}": v for i, sr in enumerate(sys_rows) for k, v in (sr.get("assumed") or {}).items()},
+            **{k: sum(sr.get(k) or 0 for sr in sys_rows) for k in ("s2_assumed", "s4_assumed", "assumed_from_s1")},
         }
 
     def s_bar_right(sy: dict[str, Any] | None, nm: str) -> bool:
@@ -552,13 +553,16 @@ def render(prog: dict[str, Any]) -> str:
         s2_n = (sy["levels"].get("S2") or 0) + s3_n  # cumulative: an S3 job is an S2 job too
         of = sy.get("of", sy["jobs"])
         what = "operating" if sy.get("denominator") == "operating" else "jobs"
+        # jobs that reach the rung on a named assumption (owner 2026-12-23): beside the proven count, never in it, and
+        # cumulative like it. The bar's segments stay proven only.
+        a2 = sy.get("assumed_from_s1") or 0
+        a3, a4 = a2 - (sy.get("s2_assumed") or 0), sy.get("s4_assumed") or 0
         parts = []
         if s1_n is not None:
             parts.append(f"S1: {s1_n + s2_n}")
-        parts.append(f"S2: {s2_n} / {of} {what}")
-        if s3_n:
-            top = f" · S4: {s4_n}" if s4_n else ""
-            parts[-1] = f"S2: {s2_n} · S3: {s3_n}{top} / {of} {what}"
+        rungs = [("S2", s2_n, a2), ("S3", s3_n, a3), ("S4", s4_n, a4)]
+        shown = [f"{lv}: {n}" + (f"+{a}" if a else "") for lv, n, a in rungs if n or a or lv == "S2"]
+        parts.append(f"{' · '.join(shown)} / {of} {what}")
         cl = sy.get("classes") or {}
         if sy.get("denominator") == "operating" and cl:
             b_n, u_n = cl.get("build") or 0, cl.get("unclassified") or 0
@@ -570,9 +574,9 @@ def render(prog: dict[str, Any]) -> str:
         n_asm = len(sy.get("assumed") or {})
         if n_unp:
             parts.append(f"{n_unp} unprovable")
-        if n_asm:
+        if n_asm and not (a2 or a4):
             parts.append(f"{n_asm} assumed")
-        if sy.get("job_cases") and not s2_n:
+        if sy.get("job_cases") and not s2_n and not a2:
             n = len(sy["job_cases"])
             parts.append(f"{n} case{'s' * (n != 1)} not in CI")
         s.text(r_x, y + bar_h + 19, " · ".join(parts), cls="t3", size=11.5)
@@ -654,6 +658,10 @@ def render(prog: dict[str, Any]) -> str:
         if unmeasured:
             cx, cy = r_x + 14 + 2 * cell_w, y + 36 + 38
             s.text(cx, cy + 16, f"({', '.join(unmeasured)} not measured yet)", cls="t3", size=11.5)
+        elif any(e["system"].get("assumed_from_s1") for e in estates.values() if e.get("system")):
+            cx, cy = r_x + 14 + 2 * cell_w, y + 36 + 38
+            s.text(cx, cy + 11, "+n Assumed", cls="t1", size=12.5, weight=700)
+            s.text(cx, cy + 26, "extra, not proven", cls="t3", size=11.5)
     y += leg_h + 24
 
     band(
@@ -846,7 +854,10 @@ def render(prog: dict[str, Any]) -> str:
             s.text(bar_x + bar_w, y + bar_h + 19, right, cls="t3", size=11.5, anchor="end")
             # Right bar: S0-S4 batch job status for this practice level
             jobs_n = lv.get("jobs") or 0
-            if jobs_n:
+            has_cap = False
+            if lv.get("system"):  # #7065: the level's jobs are measured, so the bar is the record, like any codebase's
+                has_cap = s_bar_right(lv["system"], lv["name"])
+            elif jobs_n:
                 s.rect(
                     r_x,
                     y + 5,
@@ -871,8 +882,8 @@ def render(prog: dict[str, Any]) -> str:
             else:
                 s.rect(r_x, y + 5, r_w, bar_h, "track", rx=4, title=f"{lv['name']}: no JCL job at the pin")
                 s.text(r_x + 12, y + 23, "No JCL jobs", cls="t3", size=12.5)
-            s.text(r_x, y + bar_h + 19, built, cls="t3", size=11.5)
-            y += 54
+            s.text(r_x, y + bar_h + (33 if has_cap else 19), built, cls="t3", size=11.5)
+            y += 68 if has_cap else 54
     y += 40
 
     # ---------------------------------------------------------------- results by age of code

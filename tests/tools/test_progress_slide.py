@@ -411,6 +411,17 @@ def test_the_code_page_rows_are_counted_from_the_codecs_the_gauntlet_and_the_cru
 
 
 # ---- #8888: an S0-S4 bar beside each training codebase (50/50 split with L0-L5) --------------------------------------
+def _s_caption(sy):
+    s2, s3, s4 = (sy["levels"][lv] or 0 for lv in ("S2", "S3", "S4"))  # exclusive; the caption is cumulative
+    a2 = sy.get("assumed_from_s1", 0)
+    rungs = [
+        ("S2", s2 + s3 + s4, a2),
+        ("S3", s3 + s4, a2 - sy.get("s2_assumed", 0)),
+        ("S4", s4, sy.get("s4_assumed", 0)),
+    ]
+    return " · ".join(f"{lv}: {n}" + (f"+{a}" if a else "") for lv, n, a in rungs if n or a or lv == "S2")
+
+
 def test_each_training_codebase_has_an_s_bar_from_the_report(report):
     estates = report["ladder"]["estates"]
     svg = ps.render(report)
@@ -425,9 +436,7 @@ def test_each_training_codebase_has_an_s_bar_from_the_report(report):
             if n0:  # a segment with no job is not drawn, so an estate with every job past S0 has no S0 title (#11320)
                 assert f"{nm}: {n0} job{'s' * (n0 != 1)} at S0 (jobs inventoried)" in titles
             what = "operating" if sy["denominator"] == "operating" else "jobs"
-            s2, s3, s4 = (sy["levels"][lv] or 0 for lv in ("S2", "S3", "S4"))  # exclusive; the caption is cumulative
-            want = f"S2: {s2 + s3 + s4}" + (f" · S3: {s3 + s4}" if s3 + s4 else "") + (f" · S4: {s4}" if s4 else "")
-            assert any(f"{want} / {sy['of']} {what}" in t for t in texts)
+            assert any(f"{_s_caption(sy)} / {sy['of']} {what}" in t for t in texts)
             drawn += 1
     assert drawn  # the committed estate sizes (tests/fixtures/estate_size.json) give the fixture estates their jobs
     assert not any("S4" in t and "not measured" in t for t in texts if t.startswith("(S"))  # its record is committed
@@ -514,6 +523,36 @@ def test_a_level_app_with_a_ladder_is_drawn_from_it_not_from_the_hand_kept_numbe
     now = row.get("latest_translate")
     if now:
         assert f"translated {now['whole']} of {now['programs']} whole" not in texts
+
+
+def test_a_level_app_with_measured_jobs_is_drawn_from_the_record_never_as_not_measured(report):
+    """#7065: Batch Badlands' jobs were recorded at S0-S3 and the row still said "S1–S4 not measured yet", fixed text."""
+    import s1_wired
+
+    levels = report["components"]["crucibles"]["estate_crucible"]["levels"]
+    svg = ps.render(report)
+    titles, texts = _titles(svg), _texts(svg)
+    measured = [lv for lv in levels if lv["system"]]
+    assert {lv["app"] for lv in measured} == set(s1_wired.LEVEL_APPS)  # every measured app reaches its row
+    for lv in measured:
+        sy = lv["system"]
+        assert sy == report["ladder"]["open_world_system"][s1_wired.LEVEL_ESTATE]["system"]
+        for rung, n in sy["levels"].items():
+            if n:
+                assert any(t.startswith(f"{lv['name']}: {n} job{'s' * (n != 1)} at {rung} (") for t in titles)
+        assert any(f"{_s_caption(sy)} / {sy['of']} operating" in t for t in texts)
+    assert texts.count("S1–S4 not measured yet") == sum(1 for lv in levels if lv["jobs"] and not lv["system"])
+
+
+def test_an_assumed_job_is_beside_the_proven_count_at_its_rung_and_in_no_segment(report):
+    rep = copy.deepcopy(report)
+    key, e = next((k, e) for k, e in rep["ladder"]["estates"].items() if e["system"].get("of"))
+    e["system"].update(levels={"S0": 0, "S1": 6, "S2": 1, "S3": 2, "S4": 1}, of=10, assumed={"X": {}},
+                       s2_assumed=1, s3_assumed=2, s4_assumed=1, assumed_from_s1=4)  # fmt: skip
+    svg = ps.render(rep)
+    assert any("S1: 10 · S2: 4+4 · S3: 3+3 · S4: 1+1 / 10 operating" in t for t in _texts(svg))
+    nm = ps.ESTATE_NAMES.get(key, key)
+    assert any(t.startswith(f"{nm}: 2 jobs at S3 (") for t in _titles(svg)) and "+n Assumed" in _texts(svg)
 
 
 def test_a_level_app_never_draws_a_segment_above_its_cap(report):

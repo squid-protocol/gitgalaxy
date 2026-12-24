@@ -12,11 +12,13 @@ Four semantics-preserving passes that make generated Java read and classify like
    the item's text ``equals`` the literal padded to the item's width.
 6. ``plain_figurative_equality`` (#10912): the same for SPACES, ZEROS and LOW-VALUES, the character repeated to the
    item's width.
-7. ``plain_byte_copy`` (#10912): a MOVE between alphanumeric, alphabetic or group items (declared or inline) of equal
-   width, or into a left-aligned receiver of another width, is ``putRaw`` of the sender's bytes (a shorter sender's
-   space-padded by the ``spacePadded`` helper the pass adds).
-8. ``plain_literal_move`` (#10912): a MOVE of a printable ASCII literal into an alphanumeric, alphabetic or group item
-   is ``putRaw`` of the padded/truncated literal's bytes.
+7. ``plain_byte_copy`` (#10912, #11689): a MOVE the runtime does as a byte copy (from a byte or edited item or an
+   unsigned integer number into a byte item; from any DISPLAY number into a group), of equal width or into a
+   left-aligned receiver, is ``putRaw`` of the sender's bytes (a shorter sender's space-padded by the ``spacePadded``
+   helper the pass adds).
+8. ``plain_literal_move`` (#10912, #11689): a MOVE of a printable ASCII literal into an alphanumeric, alphabetic or
+   group item is ``putRaw`` of the padded/truncated literal's bytes; of digits or a numeric constant into an unsigned
+   DISPLAY number, ``putRaw`` of its zero-filled digits.
 9. ``plain_figurative_fill`` (#10912): a MOVE of SPACES, ZEROS, LOW-VALUES or QUOTES into such an item is ``putRaw``
    of that byte, repeated to its width; HIGH-VALUES too (X'FF') in a program with no PROGRAM COLLATING SEQUENCE.
 10. ``plain_text_move`` (#10912, #11689): a MOVE of a Java ``String`` into an alphanumeric, alphabetic or group item or
@@ -501,9 +503,11 @@ _INLINE_BYTE_VIEWS = (
     ("Field.alphabetic(", 4, True),
 )
 _ZONED_DECL = re.compile(
-    r"^    private final Field (\w+) = Field\.zoned\([\w.]+(?:\(\))?, \d+, (\d+), \d+, "
+    r"^    private final Field (\w+) = Field\.zoned\([\w.]+(?:\(\))?, \d+, (\d+), (\d+), "
     r"(true|false), (?:true|false), (true|false)\);"
 )
+# A numeric literal the translator declares as a constant, negative ones aside: its integer and fraction digits.
+_NUMBER_CONSTANT = re.compile(r'^    private static final BigDecimal (\w+) = new BigDecimal\("(\d+)(?:\.(\d+))?"\);')
 _PACK_HELPER = re.compile(
     r"^    private Field (pack_\w+)\(\) \{\n(?:        (?!return ).*\n)*        return (\w+);", re.MULTILINE
 )
@@ -555,7 +559,7 @@ def _byte_widths(java: str) -> dict[str, int]:
         if m := _SIZED_DECL.match(line):
             widths[m[1]] = int(m[2])
         elif m := _ZONED_DECL.match(line):
-            widths[m[1]] = int(m[2]) + (m[3] == "true" and m[4] == "true")
+            widths[m[1]] = int(m[2]) + (m[4] == "true" and m[5] == "true")
     for m in _PACK_HELPER.finditer(java):
         if m[2] in widths:
             widths[f"{m[1]}()"] = widths[m[2]]
@@ -775,28 +779,60 @@ def _add_helper(java: str, helper: str) -> str:
     return java + helper if end < 0 else java[: end + 1] + helper + java[end + 1 :]
 
 
-def plain_byte_copy(java: str) -> tuple[str, int]:
-    """Rewrite ``Cobol.move(a, b, CS);`` to ``b.putRaw(a.raw());`` where both are alphanumeric, alphabetic or group
-    operands of fixed width (declared or inline, subscripted, or reference-modified with a constant length), and either
-    the widths match or the receiver is left-aligned. A shorter sender becomes ``spacePadded(a.raw(), width)``.
+def _ref_info(java: str) -> dict[str, tuple[int, bool]]:
+    """``_byte_info`` plus every other declared item at width 0: only a constant-length ``.ref(...)`` of one, which is
+    alphanumeric whatever its base is, gives a width."""
+    return dict.fromkeys(_FIELD_DECL.findall(java), (0, False)) | _byte_info(java)
 
-    The runtime moves such a pair as bytes, cutting or space-padding to the receiver. At equal widths (any JUSTIFIED) or
-    into a non-JUSTIFIED receiver, ``putRaw`` of the (padded) sender writes those bytes. ``raw()`` copies first, so overlapping operands behave as before. A subscript outside the storage, which IBM leaves undefined, may
-    throw without the runtime's part copy. Exact from the code alone, so it needs no rule telemetry. Anything else (a
-    literal, a numeric or edited item, unequal widths into a JUSTIFIED receiver, unknown widths) is kept."""
-    info = _byte_info(java)
+
+def _digit_items(java: str) -> dict[str, tuple[int, int]]:
+    """``(digits, scale)`` of each declared unsigned DISPLAY number with no P scaling: its bytes are its digits."""
+    items: dict[str, tuple[int, int]] = {}
+    for m in map(_ZONED_DECL.match, java.splitlines()):
+        if m and m[4] == "false" and m[5] == "false" and int(m[3]) <= int(m[2]):
+            items[m[1]] = (int(m[2]), int(m[3]))
+    return items
+
+
+def plain_byte_copy(java: str) -> tuple[str, int]:
+    """Rewrite ``Cobol.move(a, b, CS);`` to ``b.putRaw(a.raw());`` where the runtime copies ``a``'s bytes as they are
+    into ``b``, both have a fixed width, and either the widths match or ``b`` is left-aligned. A shorter sender becomes
+    ``spacePadded(a.raw(), width)``.
+
+    ``b`` is alphanumeric, alphabetic or group (declared or inline, subscripted), or a constant-length reference
+    modification of any item. ``a`` is one of those too, an edited item, or an unsigned integer DISPLAY number (its
+    text is its digit bytes); into a group (not reference-modified), which takes any sender's bytes, also a signed or
+    scaled DISPLAY number.
+
+    At equal widths (any JUSTIFIED) or into a non-JUSTIFIED receiver, ``putRaw`` of the (padded) sender writes those
+    bytes. ``raw()`` copies first, so overlapping operands behave as before. A subscript outside the storage, which IBM
+    leaves undefined, may throw without the runtime's part copy. Exact from the code alone, so it needs no rule
+    telemetry. Anything else (a literal, a signed or scaled number into an alphanumeric item, a packed or binary item,
+    unequal widths into a JUSTIFIED receiver, unknown widths) is kept."""
+    info = _ref_info(java)
+    lines = java.splitlines()
+    groups = {m[1] for m in map(_SIZED_DECL.match, lines) if m and " = Field.group(" in m[0]}
+    sized = {m[1]: int(m[2]) for m in map(_SIZED_DECL.match, lines) if m}
+    digit_text = sized | {name: digits for name, (digits, scale) in _digit_items(java).items() if scale == 0}
+    any_bytes = sized | _byte_widths(java)
     padded = False
 
     def plain(args: list[str]) -> str | None:
         nonlocal padded
         sender, receiver = args[0], args[1]
         r_spec = _receiver_byte(receiver, sender, info)
-        s_spec = _byte_operand(sender, info)
-        if r_spec is None or s_spec is None:
+        if r_spec is None:
             return None
         r_width, r_just = r_spec
-        s_width, _ = s_spec
-        if s_width != r_width and r_just:
+        s_spec = _byte_operand(sender, info)
+        s_width = s_spec[0] if s_spec else 0
+        if s_width <= 0 and ".ref(" not in sender and "pack_" not in sender:
+            base = _OPERAND_BASE.match(receiver)
+            to_group = ".ref(" not in receiver and (
+                receiver.startswith("Field.group(") or (base is not None and base[0] in groups)
+            )
+            s_width = _operand_width(sender, any_bytes if to_group else digit_text) or 0
+        if s_width <= 0 or (s_width != r_width and r_just):
             return None
         if s_width < r_width:
             padded = True
@@ -805,6 +841,24 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
 
     java, count = _rewrite_statements(java, "Cobol.move(", plain)
     return (_add_helper(java, _SPACE_PADDED_HELPER) if padded else java), count
+
+
+def _zoned_digits(sender: str, constants: dict[str, tuple[str, str]], digits: int, scale: int) -> str | None:
+    """The digits the runtime writes when it moves ``sender`` (an all-digit string literal, or a numeric constant) into
+    an unsigned DISPLAY number of ``digits`` with ``scale`` decimals, or None where the move is left to the runtime."""
+    size = digits - scale
+    if literal := _PLAIN_LITERAL.fullmatch(sender):
+        if not literal[1].isdigit():
+            return None
+        # Read as an integer: aligned on the decimal point, high-order digits cut.
+        return (literal[1][-size:] if size else "").zfill(size) + "0" * scale
+    if sender not in constants:
+        return None
+    whole, fraction = constants[sender]
+    whole = whole.lstrip("0")
+    if len(whole) > size:  # the runtime records that it cut high-order digits
+        return None
+    return whole.zfill(size) + fraction[:scale].ljust(scale, "0")
 
 
 def _padded_literal_expr(lit: str, width: int, just_right: bool) -> str:
@@ -823,23 +877,36 @@ def _padded_literal_expr(lit: str, width: int, just_right: bool) -> str:
 
 def plain_literal_move(java: str) -> tuple[str, int]:
     """Rewrite ``Cobol.move("lit", b, CS);`` to ``b.putRaw(...getBytes(CS));`` where ``"lit"`` is printable ASCII and
-    ``b`` is an alphanumeric, alphabetic or group operand of fixed width (declared or inline, with optional ``.at`` /
-    ``.ref``).
+    ``b`` is an alphanumeric, alphabetic or group operand of fixed width (declared or inline, with optional ``.at``), or
+    a constant-length ``.ref`` of any item. An unsigned DISPLAY number ``b`` (optional ``.at``) takes the same rewrite
+    for an all-digit literal, or for a non-negative numeric constant that fits its integer digits.
 
-    The runtime writes the literal padded with spaces or truncated to ``b``'s width (right-aligned for JUSTIFIED RIGHT).
-    Every printable ASCII character encodes identically under every single-byte record charset and UTF-8. Exact from
-    the code alone, so it needs no rule telemetry. Numeric or edited receivers, non-ASCII / escaped literals and
-    unknown widths are kept."""
-    info = _byte_info(java)
+    Into bytes the runtime writes the literal padded with spaces or truncated to ``b``'s width (right-aligned for
+    JUSTIFIED RIGHT). Into a number it aligns on the decimal point, fills with zeros and cuts a constant's extra
+    decimals. Every printable ASCII character encodes identically under every single-byte record charset and UTF-8.
+    Exact from the code alone, so it needs no rule telemetry. Signed, P-scaled or edited receivers, a negative or
+    too-large constant, non-ASCII / escaped literals and unknown widths are kept."""
+    info = _ref_info(java)
+    numbers = _digit_items(java)
+    number_widths = {name: digits for name, (digits, _) in numbers.items()}
+    constants = {m[1]: (m[2], m[3] or "") for m in map(_NUMBER_CONSTANT.match, java.splitlines()) if m}
 
     def plain(args: list[str]) -> str | None:
-        literal = _PLAIN_LITERAL.fullmatch(args[0])
-        spec = _receiver_byte(args[1], "", info)
-        if literal is None or spec is None:
+        sender, receiver = args[0], args[1]
+        literal = _PLAIN_LITERAL.fullmatch(sender)
+        spec = _receiver_byte(receiver, "", info)
+        if spec is not None:
+            if literal is None:
+                return None
+            width, just_right = spec
+            return f"{receiver}.putRaw({_padded_literal_expr(literal[1], width, just_right)}.getBytes(CS))"
+        base = _OPERAND_BASE.match(receiver)
+        if base is None or base[0] not in numbers or ".ref(" in receiver:
             return None
-        width, just_right = spec
-        expr = _padded_literal_expr(literal[1], width, just_right)
-        return f"{args[1]}.putRaw({expr}.getBytes(CS))"
+        if _operand_width(receiver, number_widths) is None:
+            return None
+        text = _zoned_digits(sender, constants, *numbers[base[0]])
+        return None if text is None else f'{receiver}.putRaw("{text}".getBytes(CS))'
 
     return _rewrite_statements(java, "Cobol.move(", plain)
 
@@ -958,8 +1025,7 @@ def plain_text_move(java: str) -> tuple[str, int]:
     ``fixedBytes``. A DL/I call is moved only into a receiver with no subscript or reference modification, which
     ``putRaw`` would compute before the call ran. A JUSTIFIED, edited or numeric receiver, and a sender whose type the
     text does not fix (a ``BigDecimal``, a ``Field``), are kept."""
-    # Width 0 for every other item: only a constant-length `.ref(...)` of it gives a width to write to.
-    info = dict.fromkeys(_FIELD_DECL.findall(java), (0, False)) | _byte_info(java)
+    info = _ref_info(java)
     names = _string_names(java)
 
     def plain(args: list[str]) -> str | None:

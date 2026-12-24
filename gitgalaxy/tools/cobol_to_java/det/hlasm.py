@@ -65,6 +65,8 @@ SUBSET = frozenset({
 _IGNORED = frozenset({"AMODE", "RMODE", "PRINT", "LTORG", "END", "EJECT", "SPACE", "TITLE"})
 _RESERVED_REGS = {13}  # the save area, never a work register here
 _ALIGN = {"H": 2, "F": 4, "D": 8}
+# `ARR(R4)` / `ARR+4(R4)`. The `^` states the fullmatch anchor in the pattern itself, so a scan is linear.
+_INDEXED = re.compile(r"^([A-Z][A-Z0-9_]*)(?:\+(\d+))?\(([^(),]+)\)$", re.I)
 _SIZE = {"H": 2, "F": 4, "D": 8}
 _NON_BYTE = frozenset({"H", "F", "D", "P", "Z"})
 _PIC = {"H": "S9(4) COMP-5", "F": "S9(9) COMP-5", "D": "S9(15) COMP-3"}
@@ -1651,7 +1653,7 @@ class _Lowering:
                 raise self.refuse(s, f"{s.op} literal {text} out of range")
             return [], str(val)
         elem_len = _SIZE[want]
-        im = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+(\d+))?\(([^(),]+)\)", t, re.I)
+        im = _INDEXED.fullmatch(t)
         if im:
             sym_name = im.group(1).upper()
             disp = int(im.group(2) or 0)
@@ -2376,7 +2378,7 @@ class _Lowering:
                 load_u = [f"           MOVE {val & 0xFFFFFFFF} TO HL-U"]
             elif m := re.fullmatch(r"=X'([0-9A-F]{8})'", t, re.I):
                 load_u = [f"           MOVE {int(m.group(1), 16)} TO HL-U"]
-            elif re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+(\d+))?\(([^(),]+)\)", t, re.I):
+            elif _INDEXED.fullmatch(t):
                 setup, name = self._binary_ref(s, t, "F", allow_lit=False)
                 load_u = [*setup, f"           COMPUTE HL-U = FUNCTION MOD({name}, 4294967296)"]
             else:

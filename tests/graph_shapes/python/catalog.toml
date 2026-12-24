@@ -1789,7 +1789,7 @@ expect = ["app.py:<module> -> util.py:Token", "app.py:run -> util.py:acquire"]
 id = "CALL-PY-121"
 kind = "call"
 title = "a dataclass field built by an outside default_factory"
-shape = "call:attribute"
+shape = "call:dotted-attribute"
 status = "supported"
 expect = []
 [case.files]
@@ -1800,7 +1800,7 @@ expect = []
 id = "CALL-PY-122"
 kind = "call"
 title = "a dataclass field built by a repo default_factory keeps the call"
-shape = "call:attribute"
+shape = "call:dotted-attribute"
 status = "supported"
 expect = ["app.py:run -> util.py:acquire"]
 [case.files]

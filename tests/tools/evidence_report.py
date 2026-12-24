@@ -244,6 +244,8 @@ TRANSLATOR_INPUTS = (
     "gitgalaxy/core/bms_screen_fields.py",
     "gitgalaxy/core/bms_symbolic.py",
     "gitgalaxy/core/cics_macro_level.py",
+    "gitgalaxy/core/cics_resources.py",  # det/contract names a dynamic CALL target with it (#11688)
+    "gitgalaxy/core/mainframe_boundary.py",  # likewise: the VALUE map
     "gitgalaxy/core/cobol_preprocessor.py",
     "gitgalaxy/core/cobol_conditional.py",
     "gitgalaxy/core/cobol_source_format.py",

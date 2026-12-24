@@ -349,7 +349,7 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **records**: the LINKAGE records the idiomatic passes made, with their COBOL offsets and lengths;
 - **effects**, each with its COBOL line: EXEC CICS commands with every option (and which options the cases compare),
   EXEC SQL statements with their host variables, EXEC DLI commands, CALL statements (literal or identifier target, USING
-  arguments with their BY modes, RETURNING, the condition phrase), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the
+  arguments with their BY modes, RETURNING, its condition phrases), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the
   item and its FROM source, such as SYSIN, DATE, DAY or TIME), CANCEL (one per program named) and FUNCTION CURRENT-DATE
   (a clock read), the file verbs (OPEN and CLOSE one per file, with the open mode; READ, WRITE, REWRITE, DELETE, START,
   each with the condition phrases it writes: AT END, NOT AT END, INVALID KEY, NOT INVALID KEY, AT END-OF-PAGE),
@@ -392,6 +392,14 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
   A source that calls its own labels with `BAS 14` (zECS) returns from them the same way, so each such branch says it may
   be an internal subroutine's return. Where a program has an end, every instruction that sets register 15 (the return
   code) is listed as written; the list is textual, not by flow.
+
+- **CALL phrases, dynamic names, the clock** (schema 14): `conditions` lists every phrase the CALL writes at its own
+  level (ON and NOT ON, EXCEPTION or OVERFLOW). A dynamic CALL or CANCEL target that is a plain data name carries
+  `candidates`, the names its VALUE and the MOVEd literals give it; others are possible (tables, group moves). A bare
+  `CURRENT-DATE` is a clock read only when REPOSITORY declares it `INTRINSIC`.
+
+`java_cleanup.py prove` checks a cleaned port against the contract: a public entry point the cleaned service no longer
+declares fails the run, and quirks compared by another case are named.
 
 Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
 programs of one source file.

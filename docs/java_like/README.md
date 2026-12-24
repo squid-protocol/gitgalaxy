@@ -412,5 +412,11 @@ declares fails the run, and quirks compared by another case are named.
   contract for each service translated from it, named by `program`, with only that program's effects, files, CALL
   candidates and curated quirks. A sibling that no program CALLs has no service and so no contract.
 
+- **Dynamic CALL targets** (schema 17): where the translator can tell every name the identifier holds when the CALL runs
+  (`det/dyncall.py`: the MOVE that reaches it, else the VALUE and every MOVEd literal, a VALUE table under REDEFINES
+  included), the CALL carries `targets`, the whole list, instead of `candidates`. Any other write (STRING, a group or
+  unknown MOVE, the item passed to a CALL, a computed subscript) keeps `candidates`. CANCEL and CICS LINK / XCTL
+  `PROGRAM(data-name)` have no `targets`.
+
 Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts.
 - The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

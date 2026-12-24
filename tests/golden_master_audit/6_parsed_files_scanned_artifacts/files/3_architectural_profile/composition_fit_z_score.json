@@ -4886,7 +4886,7 @@
       "typescript/typescript_compiler/checker.ts": -1.524,
       "typescript/typescript_compiler/emitter.ts": 0.061,
       "typescript/typescript_compiler/package.json": 0.0,
-      "typescript/typescript_compiler/parser.ts": -1.368,
+      "typescript/typescript_compiler/parser.ts": -1.384,
       "typescript/typescript_compiler/types.ts": 1.7
     },
     "typescript/vscode": {

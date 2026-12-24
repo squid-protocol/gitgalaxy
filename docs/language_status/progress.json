@@ -1,5 +1,5 @@
 {
- "commit": "451d0afa9",
+ "commit": "e93607a4f",
  "components": {
   "capabilities": {
    "groups": [
@@ -349,7 +349,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "57 multi-step job cases (9 forged from JCL)",
+     "have": "58 multi-step job cases (9 forged from JCL)",
      "name": "JCL job execution",
      "note": "Spring Batch jobs generated from JCL (S1) and checked in multi-step job cases (S2)",
      "of": null,
@@ -1355,7 +1355,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-24T17:38:19Z",
+  "as_of": "2026-12-24T17:47:19Z",
   "core": {
    "closed": 302,
    "open": 15,
@@ -2154,15 +2154,16 @@
      "denominator": "operating",
      "job_cases": [
       "BANKDATA",
-      "BTCHSQL"
+      "BTCHSQL",
+      "S4-ACCOUNTS"
      ],
      "jobs": 46,
      "levels": {
       "S0": 0,
       "S1": 1,
       "S2": 0,
-      "S3": 1,
-      "S4": 0
+      "S3": 0,
+      "S4": 1
      },
      "measured": [
       "S0",
@@ -2192,7 +2193,7 @@
       "wired_both": 2
      },
      "s2_without_s1": [],
-     "s3_assumed": 1,
+     "s4_assumed": 1,
      "wired_jobs": [
       "BANKDATA",
       "BTCHSQL"

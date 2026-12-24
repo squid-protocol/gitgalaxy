@@ -1203,6 +1203,50 @@ def _js_member_renames(pattern: str) -> dict[str, str] | None:
     return renamed
 
 
+def _js_array_slots(pattern: str) -> dict[str, str] | None:
+    """local -> position of a flat array pattern's names (`[add, , sub]` -> add 0, sub 2), or None when the pattern is
+    not one (an object pattern, a rest, a nested pattern)."""
+    text = pattern.strip()
+    if not text.startswith("[") or not text.endswith("]"):
+        return None
+    items = [item.strip() for item in text[1:-1].split(",")]
+    if any(item and not _JS_PARAM_NAME.fullmatch(item) or item.startswith(".") for item in items):
+        return None
+    return {item: str(i) for i, item in enumerate(items) if item}
+
+
+# `return [add, sub];` / `return [add] as const`: a flat array of names
+_JS_RETURN_ARRAY = re.compile(
+    r"(?<![\w$.])return[ \t]{1,40}\[(?P<items>[\w$, \t\r\n]{1,400})\](?:[ \t]{1,8}as[ \t]{1,8}const)?"
+    r"(?=[ \t]{0,40}(?:;|\}|\r?\n|$))"
+)
+
+
+def js_returned_names(code: str) -> str:
+    """ "add,,sub": by position, the names declared inside unit `code` that its own `return [..]` hands back ("" for an
+    element that is not one of them). Empty when the unit's body has no such return, more than one `return` of its own
+    or none of the elements is declared inside."""
+    opened = code.find("{")
+    if opened < 0:
+        return ""
+    depth = 0
+    at = opened
+    own: list[int] = []
+    for m in re.finditer(r"[{}]|(?<![\w$.])return(?![\w$])", code[opened:]):
+        if m.group(0) == "{":
+            depth += 1
+        elif m.group(0) == "}":
+            depth -= 1
+        elif depth == 1:
+            own.append(opened + m.start())
+    if len(own) != 1 or not (found := _JS_RETURN_ARRAY.match(code, own[0])):
+        return ""
+    declared = set(_JS_ANY_DECL.findall(code, opened, own[0]))
+    names = [item.strip() for item in found.group("items").split(",")]
+    kept = [name if name in declared else "" for name in names]
+    return ",".join(kept) if any(kept) else ""
+
+
 def _js_factory_expr(code: str, call: re.Match[str]) -> str:
     """The factory a flat object destructure's names come from, or "" when the value is not the call itself or the
     resolver cannot look the call up."""
@@ -1222,7 +1266,7 @@ def _js_bound_values(
     code: str, declares: Callable[[str], frozenset[str]], starts: list[int] | None = None
 ) -> Iterator[tuple[frozenset[str], int, str]]:
     """(names, offset of the binding, the factory they are destructured from or "", `factory#member` for a renamed
-    member) of each local that holds a value of its own: a call's result (also
+    member and `factory#position` for an array element) of each local that holds a value of its own: a call's result (also
     destructured), a field or parameter destructured, a picked value, or a call's result or pick assigned later. A function literal is left out (the unit may
     be that literal under the local's name), and so is a value that names the local (`const done = util.done`).
     `starts` reads only the declarations at these offsets, and no parameter or later assignment."""
@@ -1257,6 +1301,9 @@ def _js_bound_values(
         pattern = re.sub(r"=[^,{}\[\]]*+", "", code[m.end() : end])
         names = frozenset(_JS_PATTERN_NAME.findall(pattern))
         members = _js_member_renames(pattern) if call else None
+        if call and members is None:
+            # an array element is the factory's by position, never by the local's name
+            members = _js_array_slots(pattern)
         source_call = _js_factory_expr(code, call) if call and members is not None else ""
         renamed = {local: key for local, key in (members or {}).items() if local in names}
         # a renamed local is not the factory's own declaration, whatever it is called

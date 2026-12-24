@@ -3718,6 +3718,16 @@ def _resolve_call_return_name(
 _FACTORY_STEPS = frozenset({"class", "qualified", "typed", "import", "file"})
 
 
+def _unit_returns(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, int], list[str]]:
+    """(path, first line) -> the nested functions a JS/TS unit returns as an array, by position (`@returns`)."""
+    return {
+        (str(f.get("path") or ""), int(u.get("start_line") or 0)): held.split(",")
+        for f in parsed_files
+        for u in f.get("functions") or []
+        if (held := (u.get("calls_out_receiver_types") or {}).get("@returns"))
+    }
+
+
 def _unit_ends(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, int], int]:
     """(path, first line) -> last line of every JS/TS function unit."""
     return {
@@ -3800,6 +3810,7 @@ def resolve_calls(
                 class_files.setdefault(key, set()).add(d.path)
     static_memo: dict[tuple[int, str], _Bucket] = {}
     unit_ends = _unit_ends(parsed_files)
+    unit_returns = _unit_returns(parsed_files)
 
     repo_class_self_types: dict[tuple[str, str], dict[str, str]] = {}
     repo_names = repo_module_names(str(f.get("path", "")) for f in parsed_files)
@@ -4190,6 +4201,13 @@ def resolve_calls(
                             typed_scope,
                             qual_lineage,
                         )
+                        if member.isdigit():
+                            # `const [plus] = createAdder()`: what the factory's returned array holds at that place
+                            at = int(member)
+                            names = unit_returns.get((factory_def.path, factory_def.line), []) if factory_def else []
+                            if at >= len(names) or not names[at]:
+                                continue
+                            member = names[at]
                         if member:
                             bucket = _visible_statics(index.get((group, _key(member, lang))), caller, static_memo)
                         if (

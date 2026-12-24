@@ -198,6 +198,10 @@ port now carries the FILLER. What z/OS leaves there is on the calibration list (
 The key refuses by name what it does not carry: an IMS database or a queue step, a DSNTIAUL, FTP or TXT2PDF step, a restart, an
 IBM stop.
 
+`carddemo-job-s4-first-day` runs all-Java too, with no change to the harness: 24 steps equal (its files are loaded from the
+shipped data, five online tasks, the daily jobs and the report), 31 hand-overs, no record's bytes differ, and the case is
+proven over all 24 steps.
+
 ## CBSA, GenApp and Example Health all-Java (2026-12-24)
 
 Their five cycles hand on Db2 tables, so the Java side has a second hand-over: the Java run of a step starts from the rows the
@@ -221,4 +225,4 @@ added to the S4 count.
 - Take a typed field from an earlier step's records instead of a written id.
 - The job case states the order of jobs and tasks; no schedule is read.
 - CREASTMT over the combined TRANSACT, once its stop is settled.
-- Run CardDemo's other three cycles all-Java: the authorizations hand on an IMS database, the transaction types a DSNTIAUL unload.
+- Run CardDemo's last two cycles all-Java: the authorizations hand on an IMS database, the transaction types a DSNTIAUL unload.

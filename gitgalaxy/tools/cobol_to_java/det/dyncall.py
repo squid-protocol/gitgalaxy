@@ -126,7 +126,7 @@ def _overlap_names(gen, it: L.Item) -> set[str]:
 
 def _exec_cics(text: str) -> tuple[list[str], dict[str, str | None]] | None:
     """The verb words and options of an EXEC CICS statement; None for any other EXEC, or one that cannot be read."""
-    if not re.match(r"(?i)\s*EXEC\s+CICS\s", text):
+    if [w.upper() for w in text.split(None, 2)[:2]] != ["EXEC", "CICS"]:  # no regex: \s*..\s+ backtracks (ReDoS)
         return None
     try:
         return parse_exec(text)

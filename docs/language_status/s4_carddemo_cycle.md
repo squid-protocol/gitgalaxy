@@ -195,11 +195,30 @@ leaves the record's FILLER as the last READ INTO left it; the committed port wro
 apart (`filler_differs`, 50 of 100 records), so POSTTRAN passed. CBACT04C DISPLAYs the whole record, and its SYSOUT differed. The
 port now carries the FILLER. What z/OS leaves there is on the calibration list (#6492).
 
-The key refuses by name what it does not carry: a database or queue step, a whole generated job, a restart, an IBM stop.
+The key refuses by name what it does not carry: an IMS database or a queue step, a DSNTIAUL, FTP or TXT2PDF step, a restart, an
+IBM stop.
+
+## CBSA, GenApp and Example Health all-Java (2026-12-24)
+
+Their five cycles hand on Db2 tables, so the Java side has a second hand-over: the Java run of a step starts from the rows the
+Java run before it left, held in side tables of its own (schema `GGHANDJ`). A DSNTIAD job hands on the tables its generated job
+built, BTCHSQL's generated job reads the tables Java left, and BANKDATA's whole generated job runs its own IDCAMS steps.
+
+| Case | Steps | Hand-overs | Rows or records that differ |
+|---|---|---|---|
+| `cbsa-job-s4-accounts` | 5 equal | 3 (25,046 accounts twice) | 0 |
+| `genapp-job-s4-vsam` | 3 equal | 4 | 0 |
+| `genapp-job-s4-db2` | 3 equal | 14 | 0 |
+| `hcaz-job-s4-patient` | 3 equal | 4 | 0 |
+| `hcaz-job-s4-patient-db1s` | 3 equal | 4 | 0 |
+
+No difference was found. That the check would show one: with a patient's first name changed in the table Java's first step left,
+HCP1's screen and COMMAREA differ on the Java side and the cycle fails. The assumed steps (Q11, Q12) stay assumed, and no job is
+added to the S4 count.
 
 ## Next slices
 
 - Take a typed field from an earlier step's records instead of a written id.
 - The job case states the order of jobs and tasks; no schedule is read.
 - CREASTMT over the combined TRANSACT, once its stop is settled.
-- Run the other cycles all-Java (the section above does it for the bill payment cycle only).
+- Run CardDemo's other three cycles all-Java: the authorizations hand on an IMS database, the transaction types a DSNTIAUL unload.

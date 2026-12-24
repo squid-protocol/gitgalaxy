@@ -1557,7 +1557,9 @@ def run_case(
         if "dsntep2" in step:
             import equivalence_dsntep2 as tep2  # (it imports this module)
 
-            ok &= tep2.run(job, step, report, utility_corpus, work, cobol_only, outputs)
+            ok &= tep2.run(
+                job, step, report, utility_corpus, work, cobol_only, outputs, **({"chain": chain} if chain else {})
+            )
             continue
         if "txt2pdf" in step:
             import equivalence_txt2pdf as txt2pdf  # (it imports this module)
@@ -1567,7 +1569,9 @@ def run_case(
         if "dsntiad" in step:
             import equivalence_dsntiad as build  # (it imports this module)
 
-            ok &= build.run(job, step, report, utility_corpus, work, cobol_only, outputs)
+            ok &= build.run(
+                job, step, report, utility_corpus, work, cobol_only, outputs, **({"chain": chain} if chain else {})
+            )
             continue
         if "ftp" in step:
             import equivalence_ftp as ftp  # (it imports this module)
@@ -1584,7 +1588,9 @@ def run_case(
         if "forged_job" in step:  # #8886: the Java side enters the step through the forge's generated Spring Batch job
             case["forged_job"] = dict(step["forged_job"])
             if "whole_job" in step["forged_job"] and not cobol_only:
-                case["forged_job"]["stage"] = stage_whole_job(job, i, cases, outputs, work)
+                case["forged_job"]["stage"] = stage_whole_job(job, i, cases, chain.outputs if chain else outputs, work)
+                if chain:
+                    chain.whole_job(step, outputs, lambda ref: _dd_reclen(job, cases, ref))
                 if step["forged_job"]["whole_job"].get("defines"):
                     case["forged_job"]["catalog_seed"] = old_clusters_deck(job, i)
         if "parm" in step:  # the JCL's own PARM, where the step's case runs a shorter one
@@ -1630,6 +1636,9 @@ def run_case(
             (entry,) = mc.select([case["corpus"]])
             corpus = mc.require_clone(entry)
             case, databases = job_ims.hand_over(case, step, outputs, corpus, work / "feeds" / f"{i + 1}-{name}")
+            java_db2 = None
+            if chain:
+                java_db2 = chain.tables(step, case, outputs, corpus, work / "feeds" / f"{i + 1}-{name}-java")
             case, tables = job_db2.hand_over(case, step, outputs, corpus, work / "feeds" / f"{i + 1}-{name}")
             fed |= databases | tables
             java_in: dict[str, bytes] = {}
@@ -1683,7 +1692,8 @@ def run_case(
                 theirs |= {dd: b"".join(catalog.read(r["base"], r["gen"])[1])
                            for dd, r in step.get("gdg_in", {}).items()}  # fmt: skip
                 java_dir = job_java.staged(cobol_dir, sw / "java-in", java_in, theirs)
-            runs = ej.run_java_environments(case, corpus, sw / "java", java_dir, [ej.environment("default")],
+            java_case = {**case, "db2": java_db2} if java_db2 else case
+            runs = ej.run_java_environments(java_case, corpus, sw / "java", java_dir, [ej.environment("default")],
                                             port=port, port_dir=det_dir)  # fmt: skip
             held_to_ibm = i == stop and "forged_job" in step
             if held_to_ibm:
@@ -1692,7 +1702,12 @@ def run_case(
                 run = api.compare_run(case, corpus, cobol, runs["default"])
             if chain:
                 chain.left(
-                    step, {dd: b for dd, b in runs["default"].items() if case["datasets"].get(dd, {}).get("compare")}
+                    step,
+                    {
+                        dd: b
+                        for dd, b in runs["default"].items()
+                        if case["datasets"].get(dd, {}).get("compare") or job_db2.is_feed(dd)
+                    },
                 )
             whole = {}
             if "whole_job" in step.get("forged_job", {}):
@@ -2045,9 +2060,11 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
     (entry,) = mc.select([case["corpus"]])
     corpus = mc.require_clone(entry)
     case, databases = job_ims.hand_over(case, step, outputs, corpus, work / "feeds" / f"{i + 1}-{name}")
+    java_files, java_db2 = {}, None
+    if chain:
+        java_db2 = chain.tables(step, case, outputs, corpus, work / "feeds" / f"{i + 1}-{name}-java")
     case, tables = job_db2.hand_over(case, step, outputs, corpus, work / "feeds" / f"{i + 1}-{name}")
     fed |= databases | tables
-    java_files = {}
     if chain:
         reclens = {dsn: d["reclen"] for dsn, d in datasets.items() if "reclen" in d}
         java_files = chain.fed(step, reclens, outputs, gdg.Catalog({}), lambda held, feed: fed_bytes(held, feed, enc))
@@ -2057,7 +2074,8 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
         port_dir = det_port_dir(name, case, corpus, sw)
     rc = equivalence_cics.run_case({**case, "datasets": datasets, "scenarios": [task]}, corpus, sw, port=port,
                                    port_dir=port_dir, cobol_only=cobol_only, facades=True,
-                                   **({"java_files": java_files} if java_files else {}))  # fmt: skip
+                                   **({"java_files": java_files} if java_files else {}),
+                                   **({"java_db2": java_db2} if java_db2 else {}))  # fmt: skip
     judged: dict[str, Any] = {}
     if not cobol_only:
         if not (sw / "report.json").is_file():
@@ -2081,6 +2099,10 @@ def _cics_step(api: Any, i: int, step: dict[str, Any], case: dict[str, Any], out
             records_as_lines(wrote.read_bytes(), f["reclen"], enc)
             java_left[dsn] = _in_key_order(wrote.read_bytes(), f)
     if chain:
+        for table in job_db2.left_by(case):
+            wrote = sw / "java" / "out" / f"{scenario}.{job_db2.PREFIX.strip()}_{table}.out"
+            if wrote.is_file():
+                java_left[f"{job_db2.PREFIX}{table}"] = wrote.read_bytes()
         chain.left(step, java_left)
     databases_left = {}
     for db in sorted(job_ims.left_by(case)):

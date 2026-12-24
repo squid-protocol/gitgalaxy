@@ -100,3 +100,35 @@ def test_rust_call_rewrite_is_fast_on_the_blanked_module_text():
     assert text.split() == ["S", "{", "a:", "one()", "}"]
     rewrite = DEFINITION["rules"]["_calls_out_rewrite"]
     assert_cpu_below(lambda: rewrite(text), REDOS_LIMIT_S, what="rust call rewrite over blank text")
+
+
+@pytest.mark.parametrize(
+    ("text", "kept"),
+    [
+        ("let h: Helper = .make()\n", ".make()"),
+        ("Helper.make()\n", "Helper.make()"),
+        ("class     {\n    static let shared = Helper.make()\n}\n", "Helper.make()"),
+        ("final class A: Base {\n    private(set) var h = Helper.make()\n}\n", "Helper.make()"),
+        ("enum E {\n    static let all = one() ??\n        two()\n}\n", "one() ?? two()"),
+    ],
+)
+def test_swift_initialisers_and_file_statements_are_kept(text, kept):
+    assert _kept(text, "swift") == kept
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "class     {\n    var size: Int {\n        Helper.make()\n    }\n}\n",
+        "struct S {\n    var v = 0 {\n        didSet { Helper.make() }\n    }\n}\n",
+        "extension S {\n    class var v: Int {\n        Helper.make()\n    }\n}\n",
+        "protocol P {\n    var v: Int { get }\n}\n",
+        "enum E {\n    case one(Int)\n}\n",
+    ],
+)
+def test_swift_bodies_that_run_later_are_blanked(text):
+    assert "Helper" not in _kept(text, "swift") and "one(" not in _kept(text, "swift")
+
+
+def test_swift_module_text_is_bounded_on_an_unclosed_run():
+    assert_cpu_below(lambda: module_text("let a = (\n" * 20000, "let a = (\n" * 20000, "swift"), REDOS_LIMIT_S)

@@ -217,6 +217,8 @@ def test_the_other_areas_a_command_writes_stay_typed(tmp_path: Path) -> None:
     for item in AREA_ITEMS:
         assert re.search(rf"\bpack_{item}\(\);", res.java), item
         assert f"unpack_{item}();" in res.java, item
+    # #10822: a date of digits alone (no DATESEP) into a number, then only read (WRITEQ TS FROM): typed
+    assert "WS-NUMDATE" in reasons and "unpack_wsNumdate();" in res.java
     for item in ("wsDate", "wsTime", "wsRtr", "wsTdt", "wsChild", "wsDoc", "wsHost"):
         assert re.search(rf"unpack_{item}\(\);\n(?:\s+unpack_\w+\(\);\n)*\s+Cobol\.store\(eibresp,", res.java), item
 
@@ -231,7 +233,6 @@ def test_a_typed_number_is_assigned_with_no_bytes(tmp_path: Path) -> None:
 
 def test_bytes_stay_bytes_where_a_typed_item_cannot_hold_them(tmp_path: Path) -> None:
     res = _translate(tmp_path, AREAS)
-    assert "pack_wsNumdate()" not in res.java  # (a date's text into a numeric DISPLAY item)
     assert "pack_wsSlot()" not in res.java  # (a subscripted area)
 
 
@@ -347,9 +348,9 @@ def test_a_commarea_is_packed_once_and_read_back_before_an_abend_exit(tmp_path: 
     assert re.search(r"unpack_wsArea\(\);\n\s+return lr\d+;", body)
 
 
-def test_a_numeric_or_subscripted_key_stays_bytes(tmp_path: Path) -> None:
+def test_a_numeric_key_read_stays_typed_and_a_subscripted_key_stays_bytes(tmp_path: Path) -> None:
     java = _translate(tmp_path, KEYS).java
-    assert "pack_wsNumkey()" not in java
+    assert "pack_wsNumkey()" in java and "unpack_wsNumkey();" not in java
     assert "pack_wsSlot()" not in java
 
 

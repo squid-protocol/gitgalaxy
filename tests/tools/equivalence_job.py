@@ -302,7 +302,8 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
             out[name] = {"kind": "txt2pdf", "program": "TXT2PDF", "corpus": job.get("corpus"), "datasets": {}}
             continue
         if "dsntiad" in step:  # it leaves Db2 tables, no dataset
-            out[name] = {"kind": "dsntiad", "program": "DSNTIAD", "corpus": job.get("corpus"), "datasets": {}}
+            out[name] = {"kind": "dsntiad", "program": "DSNTIAD", "corpus": job.get("corpus"),
+                         "makes": step["dsntiad"].get("leaves", []), "datasets": {}}  # fmt: skip
             continue
         if "ftp" in step:  # it leaves a file on a server, no dataset
             out[name] = {"kind": "ftp", "program": "FTP", "corpus": job.get("corpus"), "datasets": {}}
@@ -1560,7 +1561,7 @@ def run_case(
         if "dsntiad" in step:
             import equivalence_dsntiad as build  # (it imports this module)
 
-            ok &= build.run(job, step, report, utility_corpus, work, cobol_only)
+            ok &= build.run(job, step, report, utility_corpus, work, cobol_only, outputs)
             continue
         if "ftp" in step:
             import equivalence_ftp as ftp  # (it imports this module)

@@ -110,4 +110,6 @@ A job case with `"cycle": true` mixes batch jobs and online tasks over the same 
 screen, `cics.replies`: what the queue message it left holds). An IMS database passes by `feeds` `"IMS <DBD>"`, a Db2 table by `"DB2 <SCHEMA.TABLE>"`; the batch
 steps run through their generated jobs (`forged_job`, or a `.forged.json` beside the case). Record it with
 `$PY tests/tools/s4_cycle_proofs.py --write` after S3: only an S3 job can be credited.
+A cycle crosses both ways. Only GenApp and Example Health may use `"one_way": true` (batch to online; owner ruling 2026-12-24): they
+ship no batch job that reads online data. A DSNTIAD step names its tables in `leaves`.
 Nothing in CI runs a cycle: when a step case's inputs change, re-run the cycles that use it (#11884 left one stale).

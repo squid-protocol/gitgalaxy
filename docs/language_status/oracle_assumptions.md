@@ -239,10 +239,10 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W3 | MQ | the queue manager and its local queues are case facts; MSGDLVSQ(PRIORITY), DEFPRTY / DEFPSIST stated (default 0 / NO) | ASSUMED | yes (carddemo-codate01, #4892) |
 | W4 | MQ | a generated MsgId is GGMQ + a 20-digit counter; a stated message's is GGMQSTATED + its number; handles 1, 2, 3 ... | ASSUMED | yes (carddemo-codate01, #4892) |
 | W5 | MQ | gets / puts under syncpoint joined to the CICS UOW (z/OS default: in it); BackoutCount counted; MQCMIT / MQBACK / MQBEGIN refused | ASSUMED | yes (carddemo-codate01, #4892) |
-| W6 | MQ | MQCONN / MQCONNX (CNO v1) / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK / MQINQ / MQSET (one shape) / MQSTAT (async error) from CICS or batch; a failing MQCRTMH from batch; every other MQI call refused by name | REFUSED | yes (carddemo-codate01, #4892) |
+| W6 | MQ | MQCONN / MQCONNX (CNO v1) / MQDISC / MQOPEN / MQGET / MQPUT / MQPUT1 / MQCLOSE / MQCMIT / MQBACK / MQINQ / MQSET (one shape) / MQSTAT (async error) / MQCB / MQCTL from CICS or batch; MQSUB / MQSUBRQ (W18) and a failing MQCRTMH from batch; every other MQI call refused by name | REFUSED | yes (carddemo-codate01, #4892) |
 | W7 | MQ | CONVERT with the message's own CCSID and encoding (MQCCSI_Q_MGR: the queue manager's, stated, default 37) is a no-op; any conversion refused | REFUSED | yes (carddemo-codate01, #4892) |
 | W8 | MQ | DEFAULT_CONTEXT: PutApplType MQAT_CICS, PutDate / PutTime the case clock as GMT, UserIdentifier / AccountingToken / PutApplName placeholders; NO_CONTEXT blank | ASSUMED | yes (carddemo-codate01, #4892) |
-| W9 | MQ | estate-crucible MQSA / MQBR carry stand-in MQ copybooks (MQSMD, MQSOD, MQSGMO, MQSPMO, MQSCNO, MQSSD and the rest) written from public IBM MQ 9.3 / 9.4 documentation, with the planted MQI calls beyond OPEN / GET / PUT1 / CLOSE; MQBEGIN is not planted (no z/OS statement) and MQSTAT is plantable on z/OS (stub rows, 2026-12-15) but not yet planted; none of it is translator support | ASSUMED | no (level estate only: no engine or translator path reads these copybooks as MQ support; W1 / W6 stand for the translator) |
+| W9 | MQ | estate-crucible MQSA / MQBR carry stand-in MQ copybooks (MQSMD, MQSOD, MQSGMO, MQSPMO, MQSCNO, MQSSD and the rest) written from public IBM MQ 9.3 / 9.4 documentation, with the planted MQI calls beyond OPEN / GET / PUT1 / CLOSE; MQBEGIN is not planted (no z/OS statement) and MQSTAT is planted (MQSASTA); the estate's copybooks are not translator support (MQSA's cases use GitGalaxy's overlays) | ASSUMED | no (no engine or translator path reads the estate's copybooks as MQ support; MQSA cases use GitGalaxy's overlays in their place, W1 / W6 stand for the translator) |
 | W10 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java) and translator (det/mq.py) accept MQCONN and MQDISC as IBM documents them for a CICS application: MQCONN answers MQHC_DEF_HCONN, a repeat is MQCC_WARNING / MQRC_ALREADY_CONNECTED, MQDISC changes nothing; an Hconn other than 0 is MQRC_HCONN_ERROR on every call | ASSUMED | yes (translator and runtime models; no burned CICS program calls MQCONN / MQDISC) |
 | W11 | MQ | under MODE BATCH in mq.cfg, oracle (ggmq.c), runtime (QueueManager.java / BatchMq.java) and translator (det/mq.py) support batch MQCONN, MQDISC, MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE, MQCMIT and MQBACK (2/2012 under CICS), normal-end commit and abnormal-end backout | ASSUMED | yes (translator and runtime models; no burned batch program calls MQ yet) |
 | W12 | MQ | oracle (ggmq.c), runtime (QueueManager.java / DetMq.java / BatchMq.java) and translator (det/mq.py) support MQCONNX with MQCNO v1 (MQCNO_NONE / MQCNO_STANDARD_BINDING), the failing call of a connection-tag option below MQCNO version 3 (2046, inferred), and MQMD v2 with default grouping fields; stand-in copybooks CMQCNOV, CMQMD2V, CMQPDV, CMQSTSV, CMQCBDV and CMQSDV are shipped from IBM MQ 9.4 field tables; SET TO ENTRY into a pointer only MQCB takes writes a stand-in value | ASSUMED | yes (translator, runtime models and stand-in copybooks; est-mqsa-mqsacnx reaches the failing connection-tag MQCONNX, and no burned program makes a successful one) |
@@ -8899,7 +8899,8 @@ that the health estate's own `CUSTOMER` table behaves the same.
   synchronous put is never counted), the other MQSTS fields are left alone, and a failing call leaves the MQSTS
   unchanged.
 - **Publish/subscribe: the two models only (#11412).** `ggmq.c` and `QueueManager.mqsub` / `mqsubrq` model a
-  non-durable managed subscription and its retained publication (W18). The translator still refuses both verbs.
+  non-durable managed subscription and its retained publication (W18). The translator emits both verbs for z/OS batch
+  (`BatchMq`); under CICS each is a translation hole.
 - **MQCB / MQCTL: registration, control and delivery (#11607).** IBM's semantics, reason codes and sources are in
   W17. `ggmq.c` and `QueueManager.mqcb` / `mqctl` keep, per object handle, whether a callback is registered and whether
   it is suspended. MQCB REGISTER (alone or with SUSPEND / RESUME) replaces the registration; DEREGISTER, SUSPEND and
@@ -8945,10 +8946,8 @@ that the health estate's own `CUSTOMER` table behaves the same.
   (`test_no_burned_program_is_batch_mq`). The connection model (a handle from MQCONN, MQDISC, MQCONNX options) stays
   refused by name until a burned program needs it (`mainframe-evidence-policy.md`, section 2: nothing to prove).
 - **The other verbs have no burned consumer (#5259).** No `BURNED_CORPORA` source names MQINQ, MQSET, MQSUB, MQSUBRQ,
-  MQCB or MQCTL in code (nor, outside those level-app programs, a message-handle call; MQSTAT is MQSA MQSASTA's)
-  (`test_no_burned_program_names_any_other_mqi_verb`), and MQSUB and MQSUBRQ are refused by name with their reason
-  (`test_every_other_mqi_verb_is_refused_by_name_with_its_reason`). The refused ones' models stay unbuilt until a burned
-  program needs one (`mainframe-evidence-policy.md`, section 2: nothing to prove).
+  MQCB or MQCTL in code, or a message-handle call (MQSTAT is MQSA MQSASTA's). `test_no_burned_program_names_any_other_mqi_verb`
+  pins MQSUB and MQSUBRQ. Their models serve the MQSA level app's cases only.
 - **COPAUA0C translates with no MQ hole (#5278).** Under CICS its MQOPEN / MQGET / MQPUT1 / MQCLOSE and the CMQ* layouts
   translate; the options it builds (MQGMO NO-SYNCPOINT + WAIT + CONVERT + FAIL-IF-QUIESCING, MQPMO NO-SYNCPOINT +
   DEFAULT-CONTEXT, MQOO INPUT-SHARED, MQCO NONE) are inside the modelled sets. Measured (#5278, det_survey on the
@@ -9016,7 +9015,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
     MQCONN can be omitted with `MQHC_DEF_HCONN`; `MQSTAT_TYPE_ASYNC_ERROR` has no platform limit; `MQSTAT_TYPE_RECONNECTION` and
     `MQSTAT_TYPE_RECONNECTION_ERROR` are client-connection only (other connections fail `MQRC_ENVIRONMENT_ERROR`, 2012). So a
     batch `CALL 'MQSTAT' USING HCONN, STSTYPE, MQSTS, COMPCODE, REASON` with `MQSTAT_TYPE_ASYNC_ERROR` is the shape to plant in
-    `MQSA`; the reconnection types stay unplanted. Planting it is an estate-crucible change (companion slice), not done here.
+    `MQSA`; the reconnection types stay unplanted. It is planted since (`MQSASTA`, #11407; case `est-mqsa-mqsasta`, W6).
   - **MQBEGIN: no z/OS statement; stays unplanted.** The same Table has no `MQBEGIN` row for batch, CICS or IMS; *Developing
     applications*, "Sync point calls": "IBM MQ for z/OS provides the MQCMIT and MQBACK calls"; *Reference*, "MQBEGIN - Begin
     unit of work", usage notes 1-6: the call names no z/OS behaviour (a queue-manager-coordinated global unit of work uses
@@ -9033,12 +9032,13 @@ that the health estate's own `CUSTOMER` table behaves the same.
   the public field tables (never IBM's), that keep the estate's `MQS-` field names over IBM's layout (MD 324, OD 168, GMO 72, PMO 128
   bytes; unnamed IBM fields are FILLER with IBM's initial values; the estate's own values for MsgType, Format and Persistence are
   kept). A case names the overlay directory as its copy_dirs **in place of** the estate's copybook directory: the translator refuses
-  a COPY member held by two directories (CopyAmbiguous), so it cannot be shadowed. **Not yet nameable (#11412):** copy_dirs resolve against the corpus clone at every harness site, so the overlay directory needs a repo-local form first (mq_model_design.md, section 7). The estate's files stay untouched. The overlays hold
+  a COPY member held by two directories (CopyAmbiguous), so it cannot be shadowed. A case names it with a repo-local `@repo/<path>` entry (mq_model_design.md, section 7). The estate's files stay untouched. The overlays hold
   no queue behaviour, are for MQSA cases only, and move no ladder level by themselves (`test_mqsa_overlays_11412.py`). MQSET is modelled for MQSASET's one shape (W6). `MQSCBD` (136 bytes) and `MQSCTLO` (4 bytes), added for MQSACBK
   (#11607), and `MQSCBC` repeat the estate's own declarations rather than IBM's layout, because the models read none of them. `MQSCBDF`, added for MQSACBF (#11412), does the same with one change: the estate's FUNCTION-POINTER, which GnuCOBOL does not compile, is declared PROCEDURE-POINTER (the descriptor is never read). `MQSSD` (MQSD version 1 and the estate's topic fields, W18) and `MQSSRO` (MQSRO, 16 bytes) serve MQSASUB and MQSASRQ. Still refused:
-  message handles beyond a failing MQCRTMH, callback delivery (MQCB / MQCTL are failing calls only, W6).
-- **Where it ends.** Any case, equivalence or proof run over an MQSA / MQBR program is out of scope (section 2): the engine's
-  first-time run on this level is recorded once in the level README with its date and commit, as scan evidence only.
+  message handles beyond a failing MQCRTMH; callback delivery is modelled for a consumer registered by name only (W6, W17).
+- **Where it ends.** The engine's first-time run on each level is recorded once in the level README with its date and commit.
+  After it, `MQSA` is a development estate for L1-L4 only (evidence policy section 2, #11407): its programs have equivalence
+  cases, with no det-port mutation and no L5. Any case or proof run over an `MQBR` program stays out of scope.
 - **Status:** ASSUMED (IBM text for the shapes and lengths; the estate's own names and unasserted values).
 
 ### W10. MQCONN / MQDISC and Hconn validity in the models — a CICS task's connection (#4514, slice 2)
@@ -9144,9 +9144,9 @@ that the health estate's own `CUSTOMER` table behaves the same.
   - **MQ structure stand-in copybooks (`det/copy/CMQ*.cpy`).** GitGalaxy-written stand-ins from IBM MQ 9.4 field tables
     for `CMQCNOV` (12 bytes), `CMQMD2V` (364 bytes), `CMQPDV` (24 bytes), `CMQSTSV` (224 bytes), `CMQCBDV` (156 bytes,
     31-bit z/OS pointer slots) and `CMQSDV` (312 bytes, 31-bit z/OS `MQCHARV` slots). Copybooks alone allow programs
-    that `COPY` them to scan and translate their data divisions; verbs that consume `MQPD`, `MQSTS` and `MQSD`
-    (`MQSUB`, `MQSUBRQ`; `MQSTAT` is modelled, W6) remain refused by name (W6). `MQCB`, `MQCTL` and the message-handle calls are
-    modelled as failing calls only and read no `MQCBD` or `MQPD` (W6, #11607, #11407).
+    that `COPY` them to scan and translate their data divisions. The verbs that take these structures are stated elsewhere:
+    `MQSUB` / `MQSUBRQ` (W18), `MQSTAT`, `MQCB` and `MQCTL` (W6, W17), and the message-handle calls, which are modelled as
+    a failing MQCRTMH only and read no `MQPD` (W6, #11407).
 - **IBM's text (MQ 9.4 *Developing applications reference*: MQCONNX, MQCNO, MQMD, MQPD, MQSTS, MQCBD, MQSD;
   https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqconnx-connect-queue-manager-extended,
   https://www.ibm.com/docs/en/ibm-mq/9.4?topic=reference-mqcno-connect-options,
@@ -9166,8 +9166,8 @@ that the health estate's own `CUSTOMER` table behaves the same.
   a PROCEDURE- / FUNCTION-POINTER in a WORKING- or LOCAL-STORAGE group passed as MQCB's third argument, not EXTERNAL or
   GLOBAL, with no OCCURS, REDEFINES or RENAMES over it, named only as a SET TO ENTRY target, its groups named only as
   that argument or in INITIALIZE (`program.entry_address_pointers`). Any other use keeps the refusal (register L8). The value is ASSUMED:
-  IBM gives the routine's entry address, which the port does not have, and no oracle run compares it. MQCB callback
-  delivery stays refused (W6, #5259); MQSACBF's MQCB passes Operation 1, a failing call that `est-mqsa-mqsacbf` proves (#11412).
+  IBM gives the routine's entry address, which the port does not have, and no oracle run compares it. MQCB delivery to a
+  routine named by address stays refused (W6, W17); MQSACBF's MQCB passes Operation 1, a failing call that `est-mqsa-mqsacbf` proves (#11412).
 
 ### W13. Enterprise MQI features — MsgId/CorrelId matching, queue browsing, MQINQ, v2 OD/GMO/PMO, and CMQ*L / CMQDLHV copybooks (#4892, #5259)
 - **What is modelled.** Both twins (`tests/equivalence/mq/ggmq.c`, `det/cobolrt/mq/QueueManager.java`), byte-for-byte equal

@@ -347,6 +347,27 @@ def test_digits_moved_leave_a_number(tmp_path: Path, sender: str) -> None:
     assert _numbers(tmp_path, f"           MOVE {sender} TO COMM-NUM.\n", storage=CONSTANT) == [NUM]
 
 
+@pytest.mark.parametrize(
+    "body",
+    [
+        "           ADD 1 TO COMM-NUM.\n",
+        "           ADD 1 TO WS-CONST GIVING COMM-NUM.\n",
+        "           SUBTRACT 1 FROM COMM-NUM.\n",
+        "           MULTIPLY WS-CONST BY 2 GIVING COMM-NUM ROUNDED.\n",
+        "           DIVIDE WS-CONST BY 7 GIVING WS-CONST REMAINDER COMM-NUM.\n",
+        "           COMPUTE COMM-NUM = 1 - 2.\n",
+        "           ADD 1 TO COMM-NUM ON SIZE ERROR DISPLAY 'X' END-ADD.\n",
+    ],
+    ids=["add", "giving", "subtract", "multiply", "remainder", "compute", "size-error"],
+)
+def test_arithmetic_stores_a_number(tmp_path: Path, body: str) -> None:
+    assert NUM in _numbers(tmp_path, body, storage=CONSTANT)
+
+
+def test_every_receiver_of_a_giving(tmp_path: Path) -> None:
+    assert _numbers(tmp_path, "           ADD 1 TO 2 GIVING COMM-NUM COMM-ALT.\n") == [NUM, ALT]
+
+
 def test_every_target_of_several_writes(tmp_path: Path) -> None:
     body = "           MOVE '01' TO COMM-NUM COMM-ALT.\n           MOVE 2 TO COMM-NUM.\n"
     assert _numbers(tmp_path, body) == [NUM, ALT]
@@ -361,8 +382,6 @@ def test_every_target_of_several_writes(tmp_path: Path) -> None:
         "           MOVE -1 TO COMM-NUM.\n",
         "           MOVE 1.5 TO COMM-NUM.\n",
         "           MOVE COMM-ALT TO COMM-NUM.\n",
-        "           ADD 1 TO COMM-NUM.\n",
-        "           COMPUTE COMM-NUM = 1.\n",
         "           INITIALIZE COMM-NUM.\n",
         "           EXEC SQL SELECT A INTO :COMM-NUM FROM T END-EXEC.\n",
         "           EXEC CICS ASKTIME ABSTIME(COMM-NUM) END-EXEC.\n",
@@ -391,19 +410,19 @@ def test_only_an_unsigned_integer_receiver(tmp_path: Path, picture: str) -> None
     records = f"          05 COMM-NUM              {picture}.\n"
     body = "           MOVE 1 TO COMM-NUM(1).\n" if "OCCURS" in picture else "           MOVE 1 TO COMM-NUM.\n"
     assert _numbers(tmp_path, body, records) == []
+    assert _numbers(tmp_path, body.replace("MOVE 1 TO", "ADD 1 TO"), records) == []
 
 
 @pytest.mark.parametrize(
     "extra",
     [
         "           MOVE 'AB' TO WS-CONST.\n",
-        "           ADD 1 TO WS-CONST.\n",
         "           INITIALIZE WS-CONST.\n",
         "           CALL 'OTHER' USING WS-CONST.\n",
         "           EXEC CICS ASKTIME ABSTIME(WS-CONST) END-EXEC.\n",
         "           EXEC SQL SELECT A INTO :WS-CONST FROM T END-EXEC.\n",
     ],
-    ids=["moved", "added", "initialized", "called", "cics", "sql"],
+    ids=["moved", "initialized", "called", "cics", "sql"],
 )
 def test_a_constant_that_may_change_is_none(tmp_path: Path, extra: str) -> None:
     body = extra + "           MOVE WS-CONST TO COMM-NUM.\n"
@@ -434,6 +453,11 @@ def test_an_item_that_is_no_constant(tmp_path: Path, storage: str) -> None:
 )
 def test_digit_flow_proves_an_unwritten_item(tmp_path: Path, storage: str) -> None:
     assert _numbers(tmp_path, "           MOVE WS-CONST TO COMM-NUM.\n", storage=storage) == [NUM]
+
+
+def test_digit_flow_proves_a_counted_item(tmp_path: Path) -> None:
+    body = "           ADD 1 TO WS-CONST.\n           MOVE WS-CONST TO COMM-NUM.\n"
+    assert _numbers(tmp_path, body, storage=CONSTANT) == [NUM]
 
 
 @pytest.mark.parametrize(("inner", "numbers"), [("MOVE 1", [NUM]), ("MOVE SPACES", [])])

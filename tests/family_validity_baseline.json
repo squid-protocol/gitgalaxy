@@ -10314,9 +10314,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "global",
+    "keyword": "x = x := 1(y)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -21284,7 +21284,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "x = A-Z_a-z(y)",
+    "keyword": "x = x := 1(y)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -30254,7 +30254,7 @@
    },
    "state_mutation": {
     "added_after_run": 1,
-    "case_set_sha256": "33828f899f8b43290404d9d5a0f7e104876a4b8c7fa9c4e19c9e8679b8e371bb",
+    "case_set_sha256": "ba1b47e9a7c5e43865961f550f9a52af5617f57932fbe5e6abce274c66bccb64",
     "classes": {
      "F1_line_comment": "pass",
      "F3_string": "pass",
@@ -30271,19 +30271,19 @@
      "P5_repeated": "pass"
     },
     "extra": 0,
-    "hits": 30,
+    "hits": 19,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 5,
     "precision": 1.0,
     "precision_ci": [
-     0.886,
+     0.832,
      1.0
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
     "recall_ci": [
-     0.886,
+     0.832,
      1.0
     ],
     "score": 1.0,

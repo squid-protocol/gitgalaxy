@@ -17,7 +17,8 @@ A write leaves a number when it is a MOVE of digits -- a literal of digits only,
 WORKING-STORAGE unsigned integer with a digit VALUE that the program only reads and nothing overlays -- to an unsigned
 integer DISPLAY item of the area named with no subscript or reference modification (or that write passed on by such a
 LINK). So is any other MOVE to such an item, or to a constant part of one, that digit_flow proves writes digits alone on
-every path reaching it. `commarea_numbers` gives the items every write of which is one of those, over exactly their bytes: a number there
+every path reaching it. So is a COMPUTE, ADD, SUBTRACT, MULTIPLY or DIVIDE whose result (or REMAINDER) is stored in
+such an item: it stores digits, or with SIZE ERROR nothing. `commarea_numbers` gives the items every write of which is one of those, over exactly their bytes: a number there
 is still a number after the LINK.
 
 Each mention is counted on the source text and on the parsed statements: a mention no statement accounts for refuses.
@@ -235,10 +236,15 @@ def _constant(name: str, proc: Any, body: str, records: list) -> bool:
     return seen == _words(body).count(name)
 
 
-def _number_move(s: Any, name: str, targets: list[Any], proc: Any, body: str, records: list, flowed: set[int]) -> bool:
+def _number_write(s: Any, name: str, targets: list[Any], proc: Any, body: str, records: list, flowed: set[int]) -> bool:
     """Whether the statement `s`, writing the area's `name` (the items `targets`), certainly leaves a number there.
     `flowed` holds the MOVEs digit_flow proves write digits alone, on part of an item or all of it."""
-    if s.kind != "MOVE" or len(targets) != 1 or not _digit_item(targets[0]):
+    if len(targets) != 1 or not _digit_item(targets[0]):
+        return False
+    if s.kind in ("COMPUTE", "ARITH"):
+        stored = [r for r in digit_flow.receivers(s) if r.name.upper() == name]
+        return bool(stored) and not any(r.subscripts or r.refmod is not None for r in stored)
+    if s.kind != "MOVE":
         return False
     refs = [r for r in s.data["to"] if r.name.upper() == name]
     if not refs or any(r.subscripts for r in refs):
@@ -342,7 +348,7 @@ class _Callee:
                     if i in written:
                         for item in names[words[i]]:
                             start, end = _extent(item)
-                            number = not cics and _number_move(
+                            number = not cics and _number_write(
                                 s, words[i], names[words[i]], proc, body, records, flowed
                             )
                             out.add((start, END if cics else end, number))

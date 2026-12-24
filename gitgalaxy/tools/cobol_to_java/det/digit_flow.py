@@ -5,7 +5,8 @@ byte is one of a WORKING-STORAGE or LOCAL-STORAGE record (a REDEFINES view is th
 fresh copy of that storage, so an unsigned DISPLAY integer with a digit VALUE starts as digits and nothing else does.
 
 - a MOVE copies the sender's digits byte for byte (an unsigned DISPLAY integer receiver of an all-digit sender is all
-  digits); a digit literal or ZERO writes digits; a COMPUTE leaves its unsigned DISPLAY integers digits;
+  digits); a digit literal or ZERO writes digits; COMPUTE, ADD, SUBTRACT, MULTIPLY and DIVIDE leave their unsigned
+  DISPLAY integer receivers digits (with SIZE ERROR: only one that already was);
 - EXEC CICS FORMATTIME writes digits at the offsets of each date and time text (IBM's formats);
 - paths meet by intersection, loops run to a fixed point, RETURN / GOBACK / STOP RUN / ABEND end a path;
 - every other write forgets the items it names; any other EXEC CICS forgets each record it names; a CALL, a file verb
@@ -26,10 +27,17 @@ State = frozenset[Byte] | None  # the bytes that are digits; None: no path reach
 _NOTHING: frozenset[Byte] = frozenset()
 _LOCAL = ("WORKING-STORAGE", "LOCAL-STORAGE")
 # statements that write only what they name (bounded by the item)
-_WRITES_NAMED = frozenset(
-    {"ARITH", "SET", "SET-BY", "SET-NULL", "INITIALIZE", "STRING", "UNSTRING", "INSPECT", "ACCEPT"}
-)
+_WRITES_NAMED = frozenset({"SET", "SET-BY", "SET-NULL", "INITIALIZE", "STRING", "UNSTRING", "INSPECT", "ACCEPT"})
 _ENDS_TASK = frozenset({"RETURN", "XCTL", "ABEND"})
+
+
+def receivers(s: Any) -> list[E.Ref]:
+    """The items an arithmetic statement stores its result (or REMAINDER) in."""
+    if s.kind not in ("COMPUTE", "ARITH"):
+        return []
+    pairs = [*(s.data.get("targets") or []), *(s.data.get("giving") or [])]
+    remainder = s.data.get("remainder")
+    return [ref for ref, _ in pairs] + ([] if remainder is None else [remainder])
 
 
 class _Refuse(Exception):
@@ -210,11 +218,16 @@ class _Flow:
             return none
         return (known + none)[:size]  # a byte copy, space padded
 
-    def compute(self, s: Any, state: frozenset[Byte]) -> frozenset[Byte]:
-        out = state
-        for ref, _ in s.data["targets"]:
+    def arithmetic(self, s: Any, state: frozenset[Byte], words: list[str]) -> frozenset[Byte]:
+        refs = receivers(s)
+        if any(self.resolve(ref) is None for ref in refs):
+            return _NOTHING  # a name this walk does not know may lie over anything
+        # ADD / SUBTRACT / ... without GIVING: every item named is forgotten, so an operand too
+        out = self.forget(
+            state, [ref.name.upper() for ref in refs] if s.kind == "COMPUTE" else self.written(s.kind, words)
+        )
+        for ref in refs:
             target = self.span(ref)
-            out = self.forget(out, [ref.name.upper()]) if self.resolve(ref) else _NOTHING
             if target and ref.refmod is None and self.digit_item(target[0]):
                 out = out | set(target[1])
         return out
@@ -276,8 +289,8 @@ class _Flow:
         if s.whens or s.body or s.orelse:
             raise _Refuse
         out = state
-        if kind == "COMPUTE":
-            out = self.compute(s, state)
+        if kind in ("COMPUTE", "ARITH"):
+            out = self.arithmetic(s, state, words)
         elif kind in _WRITES_NAMED:
             out = self.forget(state, self.written(kind, words))
         elif words[:2] == ["EXEC", "CICS"]:

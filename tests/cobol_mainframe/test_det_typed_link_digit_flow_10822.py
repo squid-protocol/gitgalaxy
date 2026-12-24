@@ -64,6 +64,8 @@ def _move(sender: str, receiver: str = "COMM-NUM") -> str:
         "           IF WS-AT = 1\n" + _move("1", "WS-NUM") + "           ELSE\n" + _move("2", "WS-NUM")
         + "           END-IF.\n" + _move("WS-NUM"),
         _move("1", "WS-NUM") + "           ADD 1 TO WS-AT\n" + _move("WS-NUM"),
+        "           ADD 1 TO 2 GIVING WS-NUM\n" + _move("WS-NUM"),
+        "           SUBTRACT 1 FROM WS-NUM\n" + _move("WS-NUM"),
     ],
 )  # fmt: skip
 def test_a_digit_write_keeps_the_number(tmp_path: Path, body: str) -> None:
@@ -80,6 +82,8 @@ def test_a_performed_section_sets_the_sender(tmp_path: Path) -> None:
     [
         _move("WS-TEXT"),
         _move("WS-NUM"),
+        # SIZE ERROR leaves a target that held no digits as it was
+        "           ADD 1 TO 2 GIVING WS-NUM ON SIZE ERROR CONTINUE END-ADD\n" + _move("WS-NUM"),
         "           IF WS-AT = 1\n" + _move("1", "WS-NUM") + "           END-IF.\n" + _move("WS-NUM"),
         _move("1", "WS-NUM") + _move("'AB'", "WS-NUM(1:2)") + _move("WS-NUM"),
         _move("1", "WS-NUM") + "           CALL 'OTHER' USING WS-NUM\n" + _move("WS-NUM"),

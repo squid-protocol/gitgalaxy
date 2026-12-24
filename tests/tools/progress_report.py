@@ -490,15 +490,31 @@ def open_world_ladders(report: dict[str, Any] | None) -> dict[str, dict[str, Any
     return {a: ladder(progs) for a, progs in sorted(per.items()) if progs}
 
 
+def level_systems(open_world_system: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """The measured S ladder per level app (#7065). The records hold ONE row for the level estate, so it is a level's own
+    row only while one app is measured; with a second app it must be split first, and this raises until it is."""
+    row = open_world_system.get(s1_wired.LEVEL_ESTATE)
+    if not row:
+        return {}
+    if len(s1_wired.LEVEL_APPS) != 1:
+        raise RuntimeError(f"split the {s1_wired.LEVEL_ESTATE} job row per app first: {s1_wired.LEVEL_APPS} (#7065)")
+    return {s1_wired.LEVEL_APPS[0]: row["system"]}
+
+
 def estate_levels(
-    plan: dict[str, Any], baseline: dict[str, Any], ladders: dict[str, dict[str, Any]] | None = None
+    plan: dict[str, Any],
+    baseline: dict[str, Any],
+    ladders: dict[str, dict[str, Any]] | None = None,
+    systems: dict[str, dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Each Open World level's progress at the pinned estate-crucible release: a planned construct is built when every
     horror it names is in the pinned baseline; the horrors and passes count only built constructs.
 
     `ladders` (#11407) is open_world_ladders(): the level app's measured L0-L4 ladder, when its evidence report is
     published. Without it the row still carries first_run / latest_translate, which are hand-kept in levels.json and
-    say nothing above L1 -- so a row with a ladder must be drawn from the ladder, never from those two."""
+    say nothing above L1 -- so a row with a ladder must be drawn from the ladder, never from those two.
+
+    `systems` (#7065) is the same for the jobs: level_systems(), the level app's measured S ladder."""
     horrors = baseline.get("horrors") or {}
     out = []
     for lv in plan.get("levels") or []:
@@ -522,6 +538,7 @@ def estate_levels(
                 "latest_translate": lv.get("latest_translate"),
                 # the measured ladder, or None while the app has no published evidence report
                 "ladder": (ladders or {}).get(lv["app"]),
+                "system": (systems or {}).get(lv["app"]),
                 "programs": (lv.get("members_at_pin") or {}).get("cobol", 0),
                 "jobs": (lv.get("members_at_pin") or {}).get("jcl", 0),
             }
@@ -567,6 +584,7 @@ def crucibles_component(
     estate: dict[str, Any],
     levels_plan: dict[str, Any] | None = None,
     open_world_report: dict[str, Any] | None = None,
+    systems: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     progs = cics["programs"]
     horrors = estate.get("horrors") or {}
@@ -580,7 +598,7 @@ def crucibles_component(
             "ref": estate.get("pinned_ref"),
             "horrors": len(horrors),
             "pass": sum(1 for v in horrors.values() if v == "PASS"),
-            "levels": estate_levels(levels_plan or {}, estate, open_world_ladders(open_world_report)),
+            "levels": estate_levels(levels_plan or {}, estate, open_world_ladders(open_world_report), systems),
             # #11407: the four level apps are development estates for the L1-L4 ladder only. Carried only
             # when the report states it, as evidence_report.py writes it: absent means nothing is capped.
             **({"level_cap": cap} if (cap := (open_world_report or {}).get("level_cap")) else {}),
@@ -964,7 +982,9 @@ def build(
                 "test_estates": det_mutation_component(test_estates or {}, ledger or {}, claims or {})["estates"],
             },
             "capabilities": capability_ledger.build(rules, cics),
-            "crucibles": crucibles_component(cics_crucible, estate_crucible, estate_levels_plan, open_world_report),
+            "crucibles": crucibles_component(
+                cics_crucible, estate_crucible, estate_levels_plan, open_world_report, level_systems(open_world_system)
+            ),
         },
         "eras": era_table(pairs),
         "eras_undated": undated,  # estate -> programs: no feature inventory, so not in the era table (never "none")

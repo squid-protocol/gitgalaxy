@@ -550,3 +550,403 @@ status = "supported"
 expect = []
 [case.files]
 "src/lib.rs" = "pub fn derive() {}\n\npub fn size() {}\n\n#[derive(Debug)]\npub struct Wrapper(u8);\n\npub trait Grid {\n    fn size(&self) -> usize;\n}\n"
+
+[[case]]
+id = "IMP-RS-029"
+kind = "import"
+title = "use with an alias"
+shape = "import:use+alias"
+status = "supported"
+expect = ["app/src/main.rs -> geo/src/point.rs", "geo/src/lib.rs -> geo/src/line.rs", "geo/src/lib.rs -> geo/src/point.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ngeo = { path = \"../geo\" }\n"
+"app/src/main.rs" = "use geo::point::Point as Dot;\n"
+"geo/Cargo.toml" = "[package]\nname = \"geo\"\nedition = \"2021\"\n"
+"geo/src/lib.rs" = "pub mod line;\npub mod point;\n"
+"geo/src/line.rs" = "pub struct Line;\npub fn draw() {}\n"
+"geo/src/point.rs" = "pub struct Point;\npub fn plot() {}\n"
+
+[[case]]
+id = "IMP-RS-030"
+kind = "import"
+title = "aliases in a brace list"
+shape = "import:use+alias+list"
+status = "supported"
+expect = ["app/src/main.rs -> geo/src/line.rs", "app/src/main.rs -> geo/src/point.rs", "geo/src/lib.rs -> geo/src/line.rs", "geo/src/lib.rs -> geo/src/point.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ngeo = { path = \"../geo\" }\n"
+"app/src/main.rs" = "use geo::{line::Line as Edge, point::Point as Dot};\n"
+"geo/Cargo.toml" = "[package]\nname = \"geo\"\nedition = \"2021\"\n"
+"geo/src/lib.rs" = "pub mod line;\npub mod point;\n"
+"geo/src/line.rs" = "pub struct Line;\npub fn draw() {}\n"
+"geo/src/point.rs" = "pub struct Point;\npub fn plot() {}\n"
+
+[[case]]
+id = "IMP-RS-031"
+kind = "import"
+title = "super:: brace list"
+shape = "import:use+list+super"
+status = "supported"
+expect = ["src/a/user.rs -> src/a/left.rs", "src/a/user.rs -> src/a/right.rs", "src/lib.rs -> src/a.rs", "src/a.rs -> src/a/left.rs", "src/a.rs -> src/a/right.rs", "src/a.rs -> src/a/user.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a.rs" = "mod left;\nmod right;\nmod user;\n"
+"src/a/left.rs" = "pub struct Left;\npub fn go() {}\n"
+"src/a/right.rs" = "pub struct Right;\npub fn run() {}\n"
+"src/a/user.rs" = "use super::{left::Left, right::Right};\n"
+
+[[case]]
+id = "IMP-RS-032"
+kind = "import"
+title = "pub use with a brace list"
+shape = "import:use+list+pub"
+status = "supported"
+expect = ["app/src/main.rs -> geo/src/line.rs", "app/src/main.rs -> geo/src/point.rs", "geo/src/lib.rs -> geo/src/line.rs", "geo/src/lib.rs -> geo/src/point.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ngeo = { path = \"../geo\" }\n"
+"app/src/main.rs" = "pub use geo::{line::Line, point::Point};\n"
+"geo/Cargo.toml" = "[package]\nname = \"geo\"\nedition = \"2021\"\n"
+"geo/src/lib.rs" = "pub mod line;\npub mod point;\n"
+"geo/src/line.rs" = "pub struct Line;\npub fn draw() {}\n"
+"geo/src/point.rs" = "pub struct Point;\npub fn plot() {}\n"
+
+[[case]]
+id = "IMP-RS-033"
+kind = "import"
+title = "brace list holding a glob"
+shape = "import:use+list+wildcard"
+status = "supported"
+expect = ["app/src/main.rs -> geo/src/line.rs", "app/src/main.rs -> geo/src/point.rs", "geo/src/lib.rs -> geo/src/line.rs", "geo/src/lib.rs -> geo/src/point.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ngeo = { path = \"../geo\" }\n"
+"app/src/main.rs" = "use geo::{line::*, point::Point};\n"
+"geo/Cargo.toml" = "[package]\nname = \"geo\"\nedition = \"2021\"\n"
+"geo/src/lib.rs" = "pub mod line;\npub mod point;\n"
+"geo/src/line.rs" = "pub struct Line;\npub fn draw() {}\n"
+"geo/src/point.rs" = "pub struct Point;\npub fn plot() {}\n"
+
+[[case]]
+id = "IMP-RS-034"
+kind = "import"
+title = "pub use through self::"
+shape = "import:use+pub+self"
+status = "supported"
+expect = ["src/geom.rs -> src/geom/shape/circle.rs", "src/lib.rs -> src/geom.rs", "src/geom.rs -> src/geom/shape.rs", "src/geom/shape.rs -> src/geom/shape/circle.rs", "src/geom/shape.rs -> src/geom/shape/square.rs"]
+[case.files]
+"src/lib.rs" = "mod geom;\n"
+"src/geom.rs" = "mod shape;\npub use self::shape::circle::Circle;\n"
+"src/geom/shape.rs" = "pub mod circle;\npub mod square;\n"
+"src/geom/shape/circle.rs" = "pub struct Circle;\n"
+"src/geom/shape/square.rs" = "pub struct Square;\n"
+
+[[case]]
+id = "IMP-RS-035"
+kind = "import"
+title = "pub use crate:: brace list"
+shape = "import:use+crate+list+pub"
+status = "supported"
+expect = ["src/a/user.rs -> src/a/left.rs", "src/a/user.rs -> src/a/right.rs", "src/lib.rs -> src/a.rs", "src/a.rs -> src/a/left.rs", "src/a.rs -> src/a/right.rs", "src/a.rs -> src/a/user.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a.rs" = "mod left;\nmod right;\nmod user;\n"
+"src/a/left.rs" = "pub struct Left;\npub fn go() {}\n"
+"src/a/right.rs" = "pub struct Right;\npub fn run() {}\n"
+"src/a/user.rs" = "pub use crate::a::{left::Left, right::Right};\n"
+
+[[case]]
+id = "IMP-RS-036"
+kind = "import"
+title = "pub use self:: brace list"
+shape = "import:use+list+pub+self"
+status = "supported"
+expect = ["src/geom.rs -> src/geom/shape/circle.rs", "src/geom.rs -> src/geom/shape/square.rs", "src/lib.rs -> src/geom.rs", "src/geom.rs -> src/geom/shape.rs", "src/geom/shape.rs -> src/geom/shape/circle.rs", "src/geom/shape.rs -> src/geom/shape/square.rs"]
+[case.files]
+"src/lib.rs" = "mod geom;\n"
+"src/geom.rs" = "mod shape;\npub use self::shape::{circle::Circle, square::Square};\n"
+"src/geom/shape.rs" = "pub mod circle;\npub mod square;\n"
+"src/geom/shape/circle.rs" = "pub struct Circle;\n"
+"src/geom/shape/square.rs" = "pub struct Square;\n"
+
+[[case]]
+id = "IMP-RS-037"
+kind = "import"
+title = "pub use with an alias"
+shape = "import:use+alias+pub"
+status = "supported"
+expect = ["app/src/main.rs -> geo/src/point.rs", "geo/src/lib.rs -> geo/src/line.rs", "geo/src/lib.rs -> geo/src/point.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ngeo = { path = \"../geo\" }\n"
+"app/src/main.rs" = "pub use geo::point::Point as Dot;\n"
+"geo/Cargo.toml" = "[package]\nname = \"geo\"\nedition = \"2021\"\n"
+"geo/src/lib.rs" = "pub mod line;\npub mod point;\n"
+"geo/src/line.rs" = "pub struct Line;\npub fn draw() {}\n"
+"geo/src/point.rs" = "pub struct Point;\npub fn plot() {}\n"
+
+[[case]]
+id = "IMP-RS-038"
+kind = "import"
+title = "pub use glob through self::"
+shape = "import:use+pub+self+wildcard"
+status = "supported"
+expect = ["src/geom.rs -> src/geom/shape/circle.rs", "src/lib.rs -> src/geom.rs", "src/geom.rs -> src/geom/shape.rs", "src/geom/shape.rs -> src/geom/shape/circle.rs", "src/geom/shape.rs -> src/geom/shape/square.rs"]
+[case.files]
+"src/lib.rs" = "mod geom;\n"
+"src/geom.rs" = "mod shape;\npub use self::shape::circle::*;\n"
+"src/geom/shape.rs" = "pub mod circle;\npub mod square;\n"
+"src/geom/shape/circle.rs" = "pub struct Circle;\n"
+"src/geom/shape/square.rs" = "pub struct Square;\n"
+
+[[case]]
+id = "IMP-RS-039"
+kind = "import"
+title = "aliases in a crate:: brace list"
+shape = "import:use+alias+crate+list"
+status = "supported"
+expect = ["src/a/user.rs -> src/a/left.rs", "src/a/user.rs -> src/a/right.rs", "src/lib.rs -> src/a.rs", "src/a.rs -> src/a/left.rs", "src/a.rs -> src/a/right.rs", "src/a.rs -> src/a/user.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a.rs" = "mod left;\nmod right;\nmod user;\n"
+"src/a/left.rs" = "pub struct Left;\npub fn go() {}\n"
+"src/a/right.rs" = "pub struct Right;\npub fn run() {}\n"
+"src/a/user.rs" = "use crate::a::{left::Left as L, right::Right as R};\n"
+
+[[case]]
+id = "IMP-RS-040"
+kind = "import"
+title = "glob inside a crate:: brace list"
+shape = "import:use+crate+list+wildcard"
+status = "supported"
+expect = ["src/a/user.rs -> src/a/left.rs", "src/a/user.rs -> src/a/right.rs", "src/lib.rs -> src/a.rs", "src/a.rs -> src/a/left.rs", "src/a.rs -> src/a/right.rs", "src/a.rs -> src/a/user.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a.rs" = "mod left;\nmod right;\nmod user;\n"
+"src/a/left.rs" = "pub struct Left;\npub fn go() {}\n"
+"src/a/right.rs" = "pub struct Right;\npub fn run() {}\n"
+"src/a/user.rs" = "use crate::a::{left::*, right::Right};\n"
+
+[[case]]
+id = "IMP-RS-041"
+kind = "import"
+title = "glob through self::"
+shape = "import:use+self+wildcard"
+status = "supported"
+expect = ["src/geom.rs -> src/geom/shape/circle.rs", "src/lib.rs -> src/geom.rs", "src/geom.rs -> src/geom/shape.rs", "src/geom/shape.rs -> src/geom/shape/circle.rs", "src/geom/shape.rs -> src/geom/shape/square.rs"]
+[case.files]
+"src/lib.rs" = "mod geom;\n"
+"src/geom.rs" = "mod shape;\nuse self::shape::circle::*;\n"
+"src/geom/shape.rs" = "pub mod circle;\npub mod square;\n"
+"src/geom/shape/circle.rs" = "pub struct Circle;\n"
+"src/geom/shape/square.rs" = "pub struct Square;\n"
+
+[[case]]
+id = "IMP-RS-042"
+kind = "import"
+title = "pub use crate:: glob"
+shape = "import:use+crate+pub+wildcard"
+status = "supported"
+expect = ["src/a/user.rs -> src/a/left.rs", "src/lib.rs -> src/a.rs", "src/a.rs -> src/a/left.rs", "src/a.rs -> src/a/right.rs", "src/a.rs -> src/a/user.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a.rs" = "mod left;\nmod right;\nmod user;\n"
+"src/a/left.rs" = "pub struct Left;\npub fn go() {}\n"
+"src/a/right.rs" = "pub struct Right;\npub fn run() {}\n"
+"src/a/user.rs" = "pub use crate::a::left::*;\n"
+
+[[case]]
+id = "IMP-RS-043"
+kind = "import"
+title = "pub use crate:: with an alias"
+shape = "import:use+alias+crate+pub"
+status = "supported"
+expect = ["src/a/user.rs -> src/a/left.rs", "src/lib.rs -> src/a.rs", "src/a.rs -> src/a/left.rs", "src/a.rs -> src/a/right.rs", "src/a.rs -> src/a/user.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a.rs" = "mod left;\nmod right;\nmod user;\n"
+"src/a/left.rs" = "pub struct Left;\npub fn go() {}\n"
+"src/a/right.rs" = "pub struct Right;\npub fn run() {}\n"
+"src/a/user.rs" = "pub use crate::a::left::Left as L;\n"
+
+[[case]]
+id = "IMP-RS-044"
+kind = "import"
+title = "self inside a brace list names the module"
+shape = "import:use+list"
+status = "supported"
+expect = ["app/src/main.rs -> geo/src/point.rs", "geo/src/lib.rs -> geo/src/line.rs", "geo/src/lib.rs -> geo/src/point.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ngeo = { path = \"../geo\" }\n"
+"app/src/main.rs" = "use geo::point::{self, Point};\n"
+"geo/Cargo.toml" = "[package]\nname = \"geo\"\nedition = \"2021\"\n"
+"geo/src/lib.rs" = "pub mod line;\npub mod point;\n"
+"geo/src/line.rs" = "pub struct Line;\npub fn draw() {}\n"
+"geo/src/point.rs" = "pub struct Point;\npub fn plot() {}\n"
+
+[[case]]
+id = "IMP-RS-045"
+kind = "import"
+title = "pub use through super::"
+shape = "import:use+pub+super"
+status = "supported"
+expect = ["src/a/user.rs -> src/a/left.rs", "src/lib.rs -> src/a.rs", "src/a.rs -> src/a/left.rs", "src/a.rs -> src/a/right.rs", "src/a.rs -> src/a/user.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a.rs" = "mod left;\nmod right;\nmod user;\n"
+"src/a/left.rs" = "pub struct Left;\npub fn go() {}\n"
+"src/a/right.rs" = "pub struct Right;\npub fn run() {}\n"
+"src/a/user.rs" = "pub use super::left::Left;\n"
+
+[[case]]
+id = "IMP-RS-046"
+kind = "import"
+title = "super:: with an alias"
+shape = "import:use+alias+super"
+status = "supported"
+expect = ["src/a/user.rs -> src/a/left.rs", "src/lib.rs -> src/a.rs", "src/a.rs -> src/a/left.rs", "src/a.rs -> src/a/right.rs", "src/a.rs -> src/a/user.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a.rs" = "mod left;\nmod right;\nmod user;\n"
+"src/a/left.rs" = "pub struct Left;\npub fn go() {}\n"
+"src/a/right.rs" = "pub struct Right;\npub fn run() {}\n"
+"src/a/user.rs" = "use super::left::Left as L;\n"
+
+[[case]]
+id = "IMP-RS-047"
+kind = "import"
+title = "pub use brace list with aliases"
+shape = "import:use+alias+list+pub"
+status = "supported"
+expect = ["app/src/main.rs -> geo/src/line.rs", "app/src/main.rs -> geo/src/point.rs", "geo/src/lib.rs -> geo/src/line.rs", "geo/src/lib.rs -> geo/src/point.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ngeo = { path = \"../geo\" }\n"
+"app/src/main.rs" = "pub use geo::{line::Line as Edge, point::Point as Dot};\n"
+"geo/Cargo.toml" = "[package]\nname = \"geo\"\nedition = \"2021\"\n"
+"geo/src/lib.rs" = "pub mod line;\npub mod point;\n"
+"geo/src/line.rs" = "pub struct Line;\npub fn draw() {}\n"
+"geo/src/point.rs" = "pub struct Point;\npub fn plot() {}\n"
+
+[[case]]
+id = "IMP-RS-048"
+kind = "import"
+title = "brace list with an alias and a glob"
+shape = "import:use+alias+list+wildcard"
+status = "supported"
+expect = ["app/src/main.rs -> geo/src/line.rs", "app/src/main.rs -> geo/src/point.rs", "geo/src/lib.rs -> geo/src/line.rs", "geo/src/lib.rs -> geo/src/point.rs"]
+[case.files]
+"app/Cargo.toml" = "[package]\nname = \"app\"\nedition = \"2021\"\n[dependencies]\ngeo = { path = \"../geo\" }\n"
+"app/src/main.rs" = "use geo::{line::*, point::Point as Dot};\n"
+"geo/Cargo.toml" = "[package]\nname = \"geo\"\nedition = \"2021\"\n"
+"geo/src/lib.rs" = "pub mod line;\npub mod point;\n"
+"geo/src/line.rs" = "pub struct Line;\npub fn draw() {}\n"
+"geo/src/point.rs" = "pub struct Point;\npub fn plot() {}\n"
+
+[[case]]
+id = "IMP-RS-049"
+kind = "import"
+title = "pub use super:: brace list"
+shape = "import:use+list+pub+super"
+status = "supported"
+expect = ["src/a/user.rs -> src/a/left.rs", "src/a/user.rs -> src/a/right.rs", "src/lib.rs -> src/a.rs", "src/a.rs -> src/a/left.rs", "src/a.rs -> src/a/right.rs", "src/a.rs -> src/a/user.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a.rs" = "mod left;\nmod right;\nmod user;\n"
+"src/a/left.rs" = "pub struct Left;\npub fn go() {}\n"
+"src/a/right.rs" = "pub struct Right;\npub fn run() {}\n"
+"src/a/user.rs" = "pub use super::{left::Left, right::Right};\n"
+
+[[case]]
+id = "IMP-RS-050"
+kind = "import"
+title = "pub use super:: glob"
+shape = "import:use+pub+super+wildcard"
+status = "supported"
+expect = ["src/a/user.rs -> src/a/left.rs", "src/lib.rs -> src/a.rs", "src/a.rs -> src/a/left.rs", "src/a.rs -> src/a/right.rs", "src/a.rs -> src/a/user.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a.rs" = "mod left;\nmod right;\nmod user;\n"
+"src/a/left.rs" = "pub struct Left;\npub fn go() {}\n"
+"src/a/right.rs" = "pub struct Right;\npub fn run() {}\n"
+"src/a/user.rs" = "pub use super::left::*;\n"
+
+[[case]]
+id = "IMP-RS-051"
+kind = "import"
+title = "self:: with an alias"
+shape = "import:use+alias+self"
+status = "supported"
+expect = ["src/geom.rs -> src/geom/shape/circle.rs", "src/lib.rs -> src/geom.rs", "src/geom.rs -> src/geom/shape.rs", "src/geom/shape.rs -> src/geom/shape/circle.rs", "src/geom/shape.rs -> src/geom/shape/square.rs"]
+[case.files]
+"src/lib.rs" = "mod geom;\n"
+"src/geom.rs" = "mod shape;\nuse self::shape::circle::Circle as C;\n"
+"src/geom/shape.rs" = "pub mod circle;\npub mod square;\n"
+"src/geom/shape/circle.rs" = "pub struct Circle;\n"
+"src/geom/shape/square.rs" = "pub struct Square;\n"
+
+[[case]]
+id = "IMP-RS-052"
+kind = "import"
+title = "super:: brace list with an alias"
+shape = "import:use+alias+list+super"
+status = "supported"
+expect = ["src/a/user.rs -> src/a/left.rs", "src/a/user.rs -> src/a/right.rs", "src/lib.rs -> src/a.rs", "src/a.rs -> src/a/left.rs", "src/a.rs -> src/a/right.rs", "src/a.rs -> src/a/user.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a.rs" = "mod left;\nmod right;\nmod user;\n"
+"src/a/left.rs" = "pub struct Left;\npub fn go() {}\n"
+"src/a/right.rs" = "pub struct Right;\npub fn run() {}\n"
+"src/a/user.rs" = "use super::{left::Left as L, right::Right};\n"
+
+[[case]]
+id = "IMP-RS-053"
+kind = "import"
+title = "pub use crate:: brace list with an alias"
+shape = "import:use+alias+crate+list+pub"
+status = "supported"
+expect = ["src/a/user.rs -> src/a/left.rs", "src/a/user.rs -> src/a/right.rs", "src/lib.rs -> src/a.rs", "src/a.rs -> src/a/left.rs", "src/a.rs -> src/a/right.rs", "src/a.rs -> src/a/user.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a.rs" = "mod left;\nmod right;\nmod user;\n"
+"src/a/left.rs" = "pub struct Left;\npub fn go() {}\n"
+"src/a/right.rs" = "pub struct Right;\npub fn run() {}\n"
+"src/a/user.rs" = "pub use crate::a::{left::Left as L, right::Right};\n"
+
+[[case]]
+id = "IMP-RS-054"
+kind = "import"
+title = "pub use self:: with an alias"
+shape = "import:use+alias+pub+self"
+status = "supported"
+expect = ["src/geom.rs -> src/geom/shape/circle.rs", "src/lib.rs -> src/geom.rs", "src/geom.rs -> src/geom/shape.rs", "src/geom/shape.rs -> src/geom/shape/circle.rs", "src/geom/shape.rs -> src/geom/shape/square.rs"]
+[case.files]
+"src/lib.rs" = "mod geom;\n"
+"src/geom.rs" = "mod shape;\npub use self::shape::circle::Circle as C;\n"
+"src/geom/shape.rs" = "pub mod circle;\npub mod square;\n"
+"src/geom/shape/circle.rs" = "pub struct Circle;\n"
+"src/geom/shape/square.rs" = "pub struct Square;\n"
+
+[[case]]
+id = "IMP-RS-055"
+kind = "import"
+title = "super:: brace list holding a glob"
+shape = "import:use+list+super+wildcard"
+status = "supported"
+expect = ["src/a/user.rs -> src/a/left.rs", "src/a/user.rs -> src/a/right.rs", "src/lib.rs -> src/a.rs", "src/a.rs -> src/a/left.rs", "src/a.rs -> src/a/right.rs", "src/a.rs -> src/a/user.rs"]
+[case.files]
+"src/lib.rs" = "mod a;\n"
+"src/a.rs" = "mod left;\nmod right;\nmod user;\n"
+"src/a/left.rs" = "pub struct Left;\npub fn go() {}\n"
+"src/a/right.rs" = "pub struct Right;\npub fn run() {}\n"
+"src/a/user.rs" = "use super::{left::*, right::Right};\n"
+
+[[case]]
+id = "IMP-RS-056"
+kind = "import"
+title = "use self:: brace list"
+shape = "import:use+list+self"
+status = "supported"
+expect = ["src/geom.rs -> src/geom/shape/circle.rs", "src/geom.rs -> src/geom/shape/square.rs", "src/lib.rs -> src/geom.rs", "src/geom.rs -> src/geom/shape.rs", "src/geom/shape.rs -> src/geom/shape/circle.rs", "src/geom/shape.rs -> src/geom/shape/square.rs"]
+[case.files]
+"src/lib.rs" = "mod geom;\n"
+"src/geom.rs" = "mod shape;\nuse self::shape::{circle::Circle, square::Square};\n"
+"src/geom/shape.rs" = "pub mod circle;\npub mod square;\n"
+"src/geom/shape/circle.rs" = "pub struct Circle;\n"
+"src/geom/shape/square.rs" = "pub struct Square;\n"

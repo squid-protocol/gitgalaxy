@@ -166,3 +166,15 @@ def test_the_committed_cycles_are_cycles_and_the_record_is_of_s3_jobs():
     s3 = json.loads(s4.s3_job_proofs.RECORD.read_text())["estates"]
     for estate, jobs in s4.load().items():
         assert set(jobs) <= set(s3[estate]["proven_jobs"])
+
+
+def test_the_bill_payment_cycle_states_the_id_that_follows_the_posted_ones():
+    """COBIL00C numbers the payment one past the highest posted id. The cycle writes that id by hand, and nothing in CI runs
+    the cycle: #11884 added a daily transaction and left it stale. A changed input fails here instead."""
+    cases = s4.REPO / "tests/equivalence"
+    lines = (cases / "carddemo-posttran/dailytran.txt").read_text(encoding="latin-1").splitlines()
+    after = f"{max(int(line[:16]) for line in lines if line.strip()) + 1:016d}"
+    job = json.loads((cases / "jobs/carddemo-job-s4-billpay.json").read_text(encoding="utf-8"))
+    steps = {s["case"]: s.get("cics") for s in job["steps"]}
+    assert steps["carddemo-tranview"]["shows"]["TRNID"] == after
+    assert after in steps["carddemo-billpay"]["shows"]["ERRMSG"]

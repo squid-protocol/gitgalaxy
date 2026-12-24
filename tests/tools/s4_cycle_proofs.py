@@ -9,7 +9,7 @@ A JCL job is credited in a cycle when:
     generated job, by S3's own rule (`s3_job_proofs.credit`): a `forged_job` step, or the cycle's `*.forged.json` run;
   * data passed between it and an online task: through `feeds` and GDG generations, directly or through other steps;
   * every step of the cycle ran equal, and every online task showed on its screen what the case says it shows (`cics.shows`):
-    two sides that both answer "not found" are equal too;
+    two sides that both answer "not found" are equal too (a task a message starts states its reply, `cics.replies`);
   * nothing it read, directly or through other steps, came from a step with an assumed outcome.
 
 **S4 (assumed)** (owner ruling 2026-12-23): a job that meets every other condition but is at S3 (assumed), or read, directly or
@@ -85,8 +85,10 @@ def check(case: dict[str, Any]) -> None:
     """Refuse a cycle case that is not one: it crosses from batch to online and back, and each task says what it shows."""
     name = case.get("name", case.get("job"))
     tasks = {str(s["case"]) for s in case["steps"] if "cics" in s}
-    if mute := sorted(str(s["case"]) for s in case["steps"] if "cics" in s and not s["cics"].get("shows")):
-        raise SystemExit(f"{name}: a cycle's online task states what its screen shows (cics.shows): {', '.join(mute)}")
+    said = ("shows", "replies")
+    if mute := sorted(str(s["case"]) for s in case["steps"] if "cics" in s and not any(s["cics"].get(k) for k in said)):
+        raise SystemExit(f"{name}: a cycle's online task states what its screen shows (cics.shows) or, with no screen, "
+                         f"what its reply holds (cics.replies): {', '.join(mute)}")  # fmt: skip
     up = upstream(sources(case))
     to_online = any(up[t] - tasks for t in tasks)
     to_batch = any(up[s] & tasks for s in up if s not in tasks)

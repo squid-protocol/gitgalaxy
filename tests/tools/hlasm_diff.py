@@ -81,6 +81,190 @@ def cases() -> dict[str, list[str]]:
                                          "DONE     DS    0H"]  # fmt: skip
     out.update(byte_cases())
     out.update(link_cases())
+    out.update(general_cases())
+    return out
+
+
+def general_cases() -> dict[str, list[str]]:
+    """#4510: general-purpose S/370 instructions added to det/hlasm.py (LR, LTR, LH, A/AR/AH, S/SR/SH, C/CR, MVI, TM,
+    OI/NI/XI, BAL/BR, extended branch mnemonics, exact-length CLC =C'/'=X')."""
+    out: dict[str, list[str]] = {}
+
+    def add_bytes(name: str, code: list[str], fields: tuple[str, ...], raw: bool = True) -> None:
+        k, v = _case(name, code, fields, raw)
+        out[k] = ["         XC    W_B,W_B", *v]
+
+    # LR / LTR + BZ / BM / BP
+    out["lr-ltr-zero"] = [
+        "         LA    R2,0",
+        "         LTR   R3,R2",
+        "         BZ    OK",
+        "         LA    R5,1",
+        "         B     END1",
+        "OK       EQU   *",
+        "         LA    R5,2",
+        "END1     EQU   *",
+    ]
+    out["lr-ltr-pos"] = [
+        "         LA    R2,7",
+        "         LR    R4,R2",
+        "         LTR   R3,R4",
+        "         BP    OK",
+        "         LA    R5,1",
+        "         B     END1",
+        "OK       EQU   *",
+        "         LA    R5,2",
+        "END1     EQU   *",
+    ]
+    out["ltr-neg"] = [
+        *word(0xFFFF, 0xFFF9),
+        "         LTR   R3,R2",
+        "         BM    OK",
+        "         LA    R5,1",
+        "         B     END1",
+        "OK       EQU   *",
+        "         LA    R5,2",
+        "END1     EQU   *",
+    ]
+    # LH signed sign-extension
+    out["lh-neg"] = [
+        *word(0xFFFF, 0xFFFE),
+        "         STH   R2,W_H",
+        "         LH    R4,W_H",
+        "         LTR   R5,R4",
+        "         BM    OK",
+        "         LA    R6,1",
+        "         B     END1",
+        "OK       EQU   *",
+        "         LA    R6,2",
+        "END1     EQU   *",
+    ]
+    # AR / A / AH / SR / S / SH including 32-bit wrap
+    out["ar-wrap"] = [*word(0x7FFF, 0xFFFF), "         LA    R3,1", "         AR    R2,R3"]
+    out["sr-wrap"] = [*word(0x8000, 0x0000), "         LA    R3,1", "         SR    R2,R3"]
+    out["a-s-fullword"] = [
+        "         LA    R2,100",
+        "         ST    R2,W_F",
+        "         LA    R3,25",
+        "         A     R3,W_F",
+        "         S     R3,W_F",
+        "         AH    R3,W_H",
+    ]
+    out["ah-sh-halfword"] = [
+        "         LA    R2,10",
+        "         STH   R2,W_H",
+        "         LA    R3,4",
+        "         SH    R3,W_H",
+        "         BM    OK",
+        "         LA    R5,1",
+        "         B     END1",
+        "OK       EQU   *",
+        "         LA    R5,2",
+        "END1     EQU   *",
+    ]
+    # CR / C signed compare
+    out["cr-neg-lt-pos"] = [
+        *word(0xFFFF, 0xFFFF),
+        "         LA    R3,1",
+        "         CR    R2,R3",
+        "         BL    OK",
+        "         LA    R5,1",
+        "         B     END1",
+        "OK       EQU   *",
+        "         LA    R5,2",
+        "END1     EQU   *",
+    ]
+    out["c-eq"] = [
+        "         LA    R2,42",
+        "         ST    R2,W_F",
+        "         LA    R3,42",
+        "         C     R3,W_F",
+        "         BE    OK",
+        "         LA    R5,1",
+        "         B     END1",
+        "OK       EQU   *",
+        "         LA    R5,2",
+        "END1     EQU   *",
+    ]
+    # BAL + BR
+    out["bal-br"] = [
+        "         LA    R5,0",
+        "         BAL   R14,SUB",
+        "         LA    R4,7",
+        "         B     DONE",
+        "SUB      EQU   *",
+        "         LA    R5,3(,R5)",
+        "         BR    R14",
+        "DONE     EQU   *",
+    ]
+    # MVI raw and text
+    add_bytes("mvi-raw", ["         MVI   W_B,X'A5'", "         MVI   W_B+3,X'FF'"], ("W_B",), raw=True)
+    add_bytes("mvi-text", ["         MVC   W_B,=C'ABCDEFGH'", "         MVI   W_B+4,C'Z'"], ("W_B",), raw=False)
+    # TM: all zeros (CC 0), mixed (CC 1), all ones (CC 3)
+    for tag, byte_val, tmask, br_op in (
+        ("tm-zero-bz", "00", "0F", "BZ"),
+        ("tm-ones-bo", "FF", "0F", "BO"),
+        ("tm-mixed-bm", "05", "0F", "BM"),
+        ("tm-mixed-bnz", "05", "0F", "BNZ"),
+        ("tm-mixed-bno", "05", "0F", "BNO"),
+        ("tm-single-bo", "80", "80", "BO"),
+        ("tm-single-bz", "7F", "80", "BZ"),
+    ):
+        out[tag] = [
+            f"         MVI   W_B,X'{byte_val}'",
+            f"         TM    W_B,X'{tmask}'",
+            f"         {br_op:<5} T",
+            "         LA    R5,1",
+            "         B     DONE",
+            "T        EQU   *",
+            "         LA    R5,2",
+            "DONE     EQU   *",
+        ]
+    # OI / NI / XI + CC
+    add_bytes(
+        "oi-ni-xi",
+        [
+            "         MVI   W_B,X'0F'",
+            "         OI    W_B,X'A0'",
+            "         MVI   W_B+1,X'FF'",
+            "         NI    W_B+1,X'3C'",
+            "         MVI   W_B+2,X'AA'",
+            "         XI    W_B+2,X'F0'",
+        ],
+        ("W_B",),
+        raw=True,
+    )
+    out["ni-zero-bz"] = [
+        "         MVI   W_B,X'0F'",
+        "         NI    W_B,X'F0'",
+        "         BZ    OK",
+        "         LA    R5,1",
+        "         B     DONE",
+        "OK       EQU   *",
+        "         LA    R5,2",
+        "DONE     EQU   *",
+    ]
+    # Exact-length CLC =C'...'
+    out["clc-lit-eq"] = [
+        "         MVC   W_A,=C'TEST'",
+        "         CLC   W_A,=C'TEST'",
+        "         BE    OK",
+        "         LA    R5,1",
+        "         B     DONE",
+        "OK       EQU   *",
+        "         LA    R5,2",
+        "DONE     EQU   *",
+    ]
+    out["clc-lit-ne"] = [
+        "         MVC   W_A,=C'TEST'",
+        "         CLC   W_A,=C'NOPE'",
+        "         BNE   OK",
+        "         LA    R5,1",
+        "         B     DONE",
+        "OK       EQU   *",
+        "         LA    R5,2",
+        "DONE     EQU   *",
+    ]
     return out
 
 

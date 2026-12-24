@@ -315,11 +315,26 @@ def stage_java_datasets(case: dict[str, Any], corpus: Path, work: Path, inputs: 
             shutil.copy(inputs / f"{dd}.in", datasets / dd)
 
 
+def _lower_hlasm(case: dict[str, Any], corpus: Path, source: str) -> str:
+    """#4510: lower a batch CALLable HLASM program (.asm/.hlasm) to fixed-format COBOL via det/hlasm.py."""
+    prog = corpus / case["program_source"]
+    if prog.suffix.lower() not in (".asm", ".hlasm", ".s"):
+        return source
+    from gitgalaxy.tools.cobol_to_java.det import hlasm
+
+    dirs = [prog.parent, *(common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])), corpus]
+    try:
+        return hlasm.lower_text(source, prog.name, copy_dirs=dirs)
+    except hlasm.Refused as e:
+        raise Unsupported(f"HLASM lowering refused: {e}") from e
+
+
 def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
     work.mkdir(parents=True, exist_ok=True)
     src = work / "src"
     src.mkdir(exist_ok=True)
     source, staged = common.read_program(case, corpus / case["program_source"])
+    source = _lower_hlasm(case, corpus, source)
     program, option_flags = common.compile_options(case, source)
     try:  # #5867 (C6): EPSMPMT's payment formula, binary64 by the owner's ruling, computed by ggb64.c
         lowered = equivalence_binary64.lower(program)
@@ -802,6 +817,7 @@ def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, 
                                    common.data_encoding(case))  # fmt: skip
     ok = diff["equal"] == diff["records"] == len(case["calls"]) and not diff["diffs"]
     source, staged = common.read_program(case, corpus / case["program_source"])
+    source = _lower_hlasm(case, corpus, source)
     program, _flags = common.compile_options(case, source)
     coverage = cov.write_run_coverage(work / "coverage.json", source=corpus / case["program_source"], original=source,
                                       compiled=program, traces=[work / "cobol" / cov.TRACE_NAME],

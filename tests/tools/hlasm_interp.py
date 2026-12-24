@@ -140,6 +140,18 @@ def _const_bytes(typ: str, length: int | None, val: str) -> bytes:
 _DC = re.compile(r"^(\d*)([CXHFD])(?:L(\d+))?(?:'((?:[^']|'')*)')?$", re.I)
 _ALIGN = {"H": 2, "F": 4, "D": 8}
 _SIZE = {"H": 2, "F": 4, "D": 8}
+_EXT_BRANCH = {
+    "BE": 8, "BZ": 8,
+    "BNE": 7, "BNZ": 7,
+    "BH": 2, "BP": 2,
+    "BL": 4, "BM": 4,
+    "BNH": 13, "BNP": 13,
+    "BNL": 11, "BNM": 11,
+    "BO": 1,
+    "BNO": 14,
+    "NOP": 0,
+}  # fmt: skip
+_EXT_BRANCH_REG = {"BR": 15, "NOPR": 0}
 
 
 def _counter_name_ok(name: str) -> bool:
@@ -181,6 +193,9 @@ class Machine:
                 m = re.fullmatch(r"\*-([A-Z0-9_]+)", s.operands, re.I)
                 if m:
                     self.equ[s.label] = loc - self.syms[m.group(1).upper()].off
+                elif s.operands.strip() == "*" and sec == "*CSECT":
+                    if s.label:
+                        self.labels[s.label] = len(self.code)
                 else:
                     self.equ[s.label] = int(s.operands)
                 continue
@@ -370,16 +385,17 @@ class Machine:
                     res.outcome = outcome
                     break
                 continue
-            if op in ("B", "BC"):
-                mask = 15 if op == "B" else self._imm(ops[0])
+            if op in ("B", "BC") or op in _EXT_BRANCH:
+                mask = 15 if op == "B" else (_EXT_BRANCH[op] if op in _EXT_BRANCH else self._imm(ops[0]))
                 target = ops[-1].strip()
                 if mask & (8 >> cc):
                     pc = self.labels[target.upper()]
-            elif op == "BCR":
-                mask, r = self._imm(ops[0]), self._reg(ops[1])
+            elif op == "BCR" or op in _EXT_BRANCH_REG:
+                mask = _EXT_BRANCH_REG[op] if op in _EXT_BRANCH_REG else self._imm(ops[0])
+                r = self._reg(ops[0] if op in _EXT_BRANCH_REG else ops[1])
                 if mask & (8 >> cc) and r != 0:
                     pc = (regs[r] - CODE) // 8
-            elif op == "BAS":
+            elif op in ("BAS", "BAL"):
                 r = self._reg(ops[0])
                 regs[r] = CODE + 8 * pc
                 pc = self.labels[ops[1].strip().upper()]
@@ -390,18 +406,58 @@ class Machine:
                     pc = self.labels[ops[1].strip().upper()]
             elif op == "L":
                 regs[self._reg(ops[0])] = int.from_bytes(rd(self._address(ops[1], regs), 4), "big")
+            elif op == "LH":
+                v = int.from_bytes(rd(self._address(ops[1], regs), 2), "big", signed=True)
+                regs[self._reg(ops[0])] = v & M32
+            elif op in ("LR", "LTR"):
+                a, b = self._reg(ops[0]), self._reg(ops[1])
+                regs[a] = regs[b]
+                if op == "LTR":
+                    sv = regs[a] - (1 << 32) if regs[a] & 0x80000000 else regs[a]
+                    cc = 0 if sv == 0 else 1 if sv < 0 else 2
             elif op == "LA":
                 regs[self._reg(ops[0])] = self._address(ops[1], regs)
             elif op == "ST":
                 wr(self._address(ops[1], regs), regs[self._reg(ops[0])].to_bytes(4, "big"))
             elif op == "STH":
                 wr(self._address(ops[1], regs), (regs[self._reg(ops[0])] & 0xFFFF).to_bytes(2, "big"))
-            elif op == "CH":
+            elif op in ("CH", "C", "CR"):
                 a = regs[self._reg(ops[0])]
                 a = a - (1 << 32) if a & 0x80000000 else a
-                b = int.from_bytes(rd(self._address(ops[1], regs), 2), "big")
-                b = b - (1 << 16) if b & 0x8000 else b
+                if op == "CR":
+                    raw_b = regs[self._reg(ops[1])]
+                    b = raw_b - (1 << 32) if raw_b & 0x80000000 else raw_b
+                elif op == "C":
+                    b = int.from_bytes(rd(self._address(ops[1], regs), 4), "big", signed=True)
+                else:
+                    b = int.from_bytes(rd(self._address(ops[1], regs), 2), "big", signed=True)
                 cc = 0 if a == b else 1 if a < b else 2
+            elif op in ("A", "AR", "AH", "S", "SR", "SH"):
+                r = self._reg(ops[0])
+                sa = regs[r] - (1 << 32) if regs[r] & 0x80000000 else regs[r]
+                if op in ("AR", "SR"):
+                    raw_b = regs[self._reg(ops[1])]
+                    sb = raw_b - (1 << 32) if raw_b & 0x80000000 else raw_b
+                elif op in ("A", "S"):
+                    sb = int.from_bytes(rd(self._address(ops[1], regs), 4), "big", signed=True)
+                else:
+                    sb = int.from_bytes(rd(self._address(ops[1], regs), 2), "big", signed=True)
+                d = sa + sb if op in ("A", "AR", "AH") else sa - sb
+                cc = 3 if d < -(1 << 31) or d >= (1 << 31) else 0 if d == 0 else 1 if d < 0 else 2
+                regs[r] = d & M32
+            elif op == "MVI":
+                mem[self._address(ops[0], regs)] = self._imm(ops[1]) & 0xFF
+            elif op == "TM":
+                val = mem[self._address(ops[0], regs)]
+                mask = self._imm(ops[1]) & 0xFF
+                masked = val & mask
+                cc = 0 if (mask == 0 or masked == 0) else 3 if masked == mask else 1
+            elif op in ("OI", "NI", "XI"):
+                addr = self._address(ops[0], regs)
+                imm = self._imm(ops[1]) & 0xFF
+                val = (mem[addr] | imm) if op == "OI" else (mem[addr] & imm) if op == "NI" else (mem[addr] ^ imm)
+                mem[addr] = val
+                cc = 0 if val == 0 else 1
             elif op == "CLC":
                 n = self._ss_len(ops[0]) or (self._lit_len(ops[0]) if ops[0].startswith("=") else fetch_len(ops[0]))
                 a = rd(self._address(ops[0], regs, True), n)
@@ -424,13 +480,6 @@ class Machine:
                         mem[dst + k] = (mem[dst + k] | mem[src + k]) if op == "OC" else (mem[dst + k] ^ mem[src + k])
                         acc |= mem[dst + k]
                     cc = 0 if acc == 0 else 1
-            elif op == "SR":
-                a, b = self._reg(ops[0]), self._reg(ops[1])
-                sa = regs[a] - (1 << 32) if regs[a] & 0x80000000 else regs[a]
-                sb = regs[b] - (1 << 32) if regs[b] & 0x80000000 else regs[b]
-                d = sa - sb
-                cc = 3 if d < -(1 << 31) or d >= (1 << 31) else 0 if d == 0 else 1 if d < 0 else 2
-                regs[a] = d & M32
             elif op == "IC":
                 r = self._reg(ops[0])
                 regs[r] = (regs[r] & 0xFFFFFF00) | mem[self._address(ops[1], regs)]

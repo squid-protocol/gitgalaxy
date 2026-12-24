@@ -6,7 +6,7 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 81 | 915,319 | supported 71.6%, known gap 1.4%, untested 27.1% |
+| calls | 81 | 915,319 | supported 89.9%, partly supported 2.7%, known gap 1.4%, untested 6.1% |
 | imports | 27 | 98,157 | supported 38.8%, known gap 0.2%, untested 61.0% |
 
 ![zig](zig.svg)
@@ -14,15 +14,16 @@
 ## Next in the priority order
 
 - calls: #10710: CALL-ZIG-008 (`call:chained+in-function`) (5.3% of its calls, score 0.016)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-function+multiline`, `call:builtin`, `call:selector` and 2 more) (24.5% of its calls, score 0.007)
+- calls: #10711: CALL-ZIG-004, CALL-ZIG-031 (`call:selector+in-function+multiline`, `call:import-member+in-function`) (3.3% of its calls, score 0.010)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-test`, `call:selector+in-test+multiline`, `call:import-member` and 2 more) (15.6% of its calls, score 0.005)
 - imports: #10715: IMP-ZIG-012 (`import:cinclude`) (0.9% of its imports, score 0.003)
-- calls: #10711: CALL-ZIG-004 (`call:import-member+in-function`) (0.4% of its calls, score 0.001)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:import+member+sdk`, `import:import+in-test+member+sdk`, `import:import+in-function+member+sdk` and 2 more) (20.7% of its imports, score 0.000)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
+| `call:selector+in-function+multiline` | 24,506 | 25 | Partly supported | CALL-ZIG-029, CALL-ZIG-030, CALL-ZIG-031 |
 | `call:chained+in-function` | 12,027 | 23 | Known gap | CALL-ZIG-008 |
 | `call:import-member+in-function` | 379 | 13 | Known gap | CALL-ZIG-004 |
 | `import:cinclude` | 189 | 11 | Known gap | IMP-ZIG-012 |
@@ -31,11 +32,6 @@
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:selector+in-function+multiline` | 24,506 | 25 | receiver-qualified-call |
-| `call:builtin` | 104,448 | 22 | bare-name-call |
-| `call:selector` | 28,765 | 22 | receiver-qualified-call |
-| `call:name+in-test` | 32,381 | 21 | bare-name-call |
-| `call:builtin+in-function+multiline` | 1,745 | 20 | bare-name-call |
 | `call:chained+in-test` | 1,469 | 18 | chained-call |
 | `call:builtin+in-test` | 20,238 | 16 | bare-name-call |
 | `call:selector+in-test+multiline` | 3,981 | 16 | receiver-qualified-call |
@@ -51,6 +47,11 @@
 | `call:selector+multiline` | 794 | 11 | receiver-qualified-call |
 | `call:chained+in-function+optional` | 443 | 11 | bare-name-call |
 | `call:chained+multiline` | 83 | 11 | chained-call |
+| `call:dot-literal+in-test` | 1,909 | 10 | bare-name-call |
+| `import:import+in-test+member+sdk` | 1,020 | 10 | bare-name |
+| `call:self+in-function+multiline` | 932 | 10 | self-receiver-call |
+| `call:dot-literal` | 511 | 10 | bare-name-call |
+| `call:import-member+in-test` | 707 | 9 | receiver-qualified-call |
 
 Catalog shapes not seen in the mined sources: 1.
 

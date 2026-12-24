@@ -4157,34 +4157,41 @@ def resolve_calls(
                     options = [q for q in options if q]
                     if not options:
                         # #11127: `const { add } = createAdder()`: the factory's own nested `add`
-                        source = str(receiver_types.get(f"@factory:{callee}") or "")
-                        head, _, factory = source.rpartition(".")
+                        factory_expr = str(receiver_types.get(f"@factory:{callee}") or "")
+                        factory_qual, _, factory = factory_expr.rpartition(".")
                         if not factory or f"@param:{factory}" in receiver_types:
                             continue
                         found = index.get((group, _key(factory, lang)))
-                        step, made = _resolve_one(
+                        factory_step, factory_def = _resolve_one(
                             _visible_statics(found, caller, static_memo),
                             caller,
                             own_lineage if factory in main_defs else lineage,
-                            head,
+                            factory_qual,
                             cache,
                             typed,
                             typed_scope,
                             qual_lineage,
                         )
-                        if step not in _FACTORY_STEPS or made is None or made.kind != "function" or bucket is None:
+                        if (
+                            factory_step not in _FACTORY_STEPS
+                            or factory_def is None
+                            or factory_def.kind != "function"
+                            or bucket is None
+                        ):
                             continue
-                        last = unit_ends.get((made.path, made.line), 0)
-                        inner = [
+                        factory_end = unit_ends.get((factory_def.path, factory_def.line), 0)
+                        returned = [
                             d
                             for d in bucket.all.defs
-                            if d.path == made.path and d.kind == "function" and made.line < d.line <= last
+                            if d.path == factory_def.path
+                            and d.kind == "function"
+                            and factory_def.line < d.line <= factory_end
                         ]
-                        if not inner:
+                        if not returned:
                             continue
-                        dst = min(inner, key=lambda d: d.line)
-                        by_step[step] += 1
-                        lang_counts[RESOLUTION_OF_STEP[step]] += 1
+                        nested_def = min(returned, key=lambda d: d.line)
+                        by_step[factory_step] += 1
+                        lang_counts[RESOLUTION_OF_STEP[factory_step]] += 1
                         sites.append(
                             {
                                 "src_path": src_path,
@@ -4194,13 +4201,13 @@ def resolve_calls(
                                 "callee": callee,
                                 "kind": kind,
                                 "qualifier": "",
-                                "step": step,
-                                "resolution": RESOLUTION_OF_STEP[step],
+                                "step": factory_step,
+                                "resolution": RESOLUTION_OF_STEP[factory_step],
                                 "candidates": bucket.all.n_paths,
-                                "dst_path": dst.path,
-                                "dst_name": dst.name,
-                                "dst_line": dst.line,
-                                "dst_kind": dst.kind,
+                                "dst_path": nested_def.path,
+                                "dst_name": nested_def.name,
+                                "dst_line": nested_def.line,
+                                "dst_kind": nested_def.kind,
                                 "dst_class_path": None,
                                 "dst_class_name": None,
                             }

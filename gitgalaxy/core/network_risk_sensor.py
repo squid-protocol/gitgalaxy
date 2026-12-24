@@ -73,6 +73,10 @@ PY_IMPORT_LANGS = frozenset({"python", "embedded_python"})
 # #10124: a JS/TS name bound by an import of a bare specifier rides there as `{JS_IMPORT_NAME_PREFIX + name: spec}`. It
 # stays in `namespace_aliases` (as `""`) only when the specifier is a package outside the repo.
 JS_IMPORT_NAME_PREFIX = "import name "
+# #11127: `{JS_IMPORT_OBJECT_PREFIX + "local exported": spec}` for each imported name; kept in `namespace_aliases` when the
+# specifier is a repo file. `JS_DEFAULT_EXPORT_KEY` maps to the name a file exports as default: no specifier.
+JS_IMPORT_OBJECT_PREFIX = "import object "
+JS_DEFAULT_EXPORT_KEY = "export default"
 _DEPENDENCY_FIELDS = ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies")
 _LOCAL_DEPENDENCY_PREFIXES = ("workspace:", "file:", "link:", "portal:", ".", "/")
 _MAX_MANIFEST_BYTES = 1_000_000
@@ -2436,6 +2440,8 @@ class NetworkRiskSensor:
             for alias, spec in (f.get("namespace_imports") or {}).items():
                 if src_lang in PY_IMPORT_LANGS and alias.startswith(PY_FROM_PREFIX):
                     continue  # the names a `from M import` takes, not an alias (read by _python_from_targets)
+                if alias == JS_DEFAULT_EXPORT_KEY:
+                    continue  # #11127: a name of this file, not a specifier (read by the call resolver)
                 if alias.startswith(JS_IMPORT_NAME_PREFIX):
                     local = self._resolve_target(
                         spec, resolution_map, curr_path, src_lang=src_lang, file_facts=file_facts

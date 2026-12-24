@@ -29,6 +29,8 @@ Four semantics-preserving passes that make generated Java read and classify like
 10. ``plain_text_move`` (#10912, #11689): a MOVE of a Java ``String`` into an alphanumeric, alphabetic or group item or
     inline view is ``putRaw`` of ``Cobol.fixedBytes`` (the text encoded, cut and space-padded to the item's width); into
     a runtime-length reference modification, ``putPadded`` of its bytes.
+    ``plain_number_move`` is the numeric side: a DTO's numeric property loads through ``moveNumber``, and an integer
+    constant into a binary item is ``Cobol.putBinary``.
 11. ``plain_ordering`` (#11689): an ordering of an item against a literal, SPACES, LOW-VALUES, ZEROS or another PIC X
     item of its width is ``java.util.Arrays.compareUnsigned`` of the bytes; a collating sequence keeps the runtime.
 12. ``plain_lifted_compare`` (#11689): a comparison with a lifted ``PIC X`` ``String`` item, both sides of one width:
@@ -1211,6 +1213,94 @@ def _packed_binary_receiver(receiver: str, declared: dict[str, tuple[str, int, b
     return spec
 
 
+# `g == null ? BigDecimal.ZERO : new BigDecimal(g.toString())`: how a DTO's numeric property is loaded.
+_NULL_ZERO_JOIN = " == null ? BigDecimal.ZERO : new BigDecimal("
+_LIST_ZERO_JOIN = " ? BigDecimal.ZERO : new BigDecimal("
+_MOVE_NUMBER_HELPER = """
+    /** A numeric property into storage; an absent one is zero. */
+    private static void moveNumber(Object value, Field to) {
+        Cobol.move(value == null ? BigDecimal.ZERO : new BigDecimal(value.toString()), to, CS);
+    }
+"""
+_MOVE_ENTRY_HELPER = """
+    /** A table property's occurrence `i` into storage; an absent list or entry is zero. */
+    private static void moveNumber(java.util.List<?> values, int i, Field to) {
+        moveNumber(values == null || values.size() <= i ? null : values.get(i), to);
+    }
+"""
+_INTEGER_CONSTANT = re.compile(r'^    private static final BigDecimal (\w+) = new BigDecimal\("(-?\d+)"\);')
+_INTEGER_VALUE_OF = re.compile(r"BigDecimal\.valueOf\((0|-?[1-9]\d*)L?\)")
+# A declared binary item with no decimal places: its digits and whether it is signed.
+_INTEGER_BINARY_DECL = re.compile(
+    r"^    private final Field (\w+) = Field\.binary\([\w.]+(?:\(\))?, \d+, (\d+), 0, (true|false), (?:true|false)\);"
+)
+
+
+def _null_zero_load(sender: str) -> tuple[str, str | None] | None:
+    """``(g, i)`` of a null-safe numeric load of ``g`` (``i`` is None) or of its occurrence ``g.get(i)``."""
+    head, sep, tail = sender.partition(_NULL_ZERO_JOIN)
+    if sep:
+        return (head, None) if _is_getter_chain(head) and tail == f"{head}.toString())" else None
+    head, sep, tail = sender.partition(_LIST_ZERO_JOIN)
+    entry = _table_entry(head) if sep else None
+    if entry is None or tail != f"{entry[0]}.get({entry[1]}).toString())":
+        return None
+    return entry
+
+
+def _integer_binary_receiver(receiver: str, declared: dict[str, tuple[str, int, bool]]) -> tuple[int, bool] | None:
+    """``(digits, signed)`` of a binary item with no decimal places, declared or inline, with optional ``.at(...)``."""
+    if receiver.startswith("Field.binary("):
+        end = _past_closing_paren(receiver, len("Field.binary("))
+        args = None if end is None else _split_top_level_args(receiver[len("Field.binary(") : end - 1])
+        if args is None or len(args) != 6 or args[3] != "0":
+            return None
+    spec = _packed_binary_receiver(receiver, declared)
+    return None if spec is None or spec[0] != "binary" else (spec[1], spec[2])
+
+
+def plain_number_move(java: str) -> tuple[str, int]:
+    """Rewrite the numeric moves whose bytes the code alone fixes (#11689).
+
+    A DTO's numeric property, ``Cobol.move(g == null ? BigDecimal.ZERO : new BigDecimal(g.toString()), b, CS);`` (or a
+    table's occurrence ``g.get(i)``), becomes ``moveNumber(g, b);`` (``moveNumber(g, i, b)``): the emitted helper is the
+    same test and the same ``Cobol.move``, so any receiver takes it.
+
+    An integer constant into a binary item with no decimal places, declared or inline, becomes
+    ``Cobol.putBinary(b, n)``: the runtime writes the value's low bytes when it fits the PICTURE's digits. A value past
+    the digits (TRUNC decides) and a negative one into an unsigned item (the sign is dropped) are kept."""
+    constants = {m[1]: int(m[2]) for m in map(_INTEGER_CONSTANT.match, java.splitlines()) if m}
+    declared = {
+        m[1]: ("binary", int(m[2]), m[3] == "true") for m in map(_INTEGER_BINARY_DECL.match, java.splitlines()) if m
+    }
+    scalar = table = False
+
+    def plain(args: list[str]) -> str | None:
+        nonlocal scalar, table
+        sender, receiver = args[0], args[1]
+        load = _null_zero_load(sender)
+        if load is not None:
+            scalar = True
+            if load[1] is None:
+                return f"moveNumber({load[0]}, {receiver})"
+            table = True
+            return f"moveNumber({load[0]}, {load[1]}, {receiver})"
+        literal = _INTEGER_VALUE_OF.fullmatch(sender)
+        value = int(literal[1]) if literal else constants.get(sender)
+        spec = None if value is None else _integer_binary_receiver(receiver, declared)
+        if value is None or spec is None or not (-(10 ** spec[0]) if spec[1] else -1) < value < 10 ** spec[0]:
+            return None
+        suffix = "" if -(2**31) <= value < 2**31 else "L"
+        return f"Cobol.putBinary({receiver}, {value}{suffix})"
+
+    java, count = _rewrite_statements(java, "Cobol.move(", plain)
+    if scalar and "static void moveNumber(Object " not in java:
+        java = _add_helper(java, _MOVE_NUMBER_HELPER)
+    if table and "static void moveNumber(java.util.List<?> " not in java:
+        java = _add_helper(java, _MOVE_ENTRY_HELPER)
+    return java, count
+
+
 def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str, int]:
     """Rewrite ``Cobol.moveFigurative(Figurative.SPACES, b, CS);`` (also ZEROS, LOW_VALUES and QUOTES) to
     ``b.putRaw(...)`` of that byte repeated to the width, where ``b`` is an alphanumeric, alphabetic or group operand of
@@ -1307,6 +1397,7 @@ _DLI_STRING_CALLS = (
 )
 # `x == null ? "" : x`: the other branch is "", so Java takes a `Cobol.move` of it only where x is a String.
 _NULL_SAFE_JOIN = ' == null ? "" : '
+_LIST_SAFE_JOIN = ' ? "" : '  # after a `_table_entry` test
 
 
 def _string_names(java: str) -> set[str]:
@@ -1323,12 +1414,32 @@ def _string_names(java: str) -> set[str]:
 
 
 def _null_safe_string(sender: str) -> bool:
-    """True for ``g == null ? "" : g`` with ``g`` a name or a chain of getters (``d.getX()``, ``d.getX().get(0)``);
-    split on the fixed text, not a backreference regex (ReDoS recheck)."""
+    """True for ``g == null ? "" : g`` with ``g`` a name or a chain of getters (``d.getX()``, ``d.getX().get(0)``),
+    or a table's ``g == null || g.size() <= i ? "" : g.get(i)``; split on the fixed text, not a backreference regex
+    (ReDoS recheck)."""
     head, sep, tail = sender.partition(_NULL_SAFE_JOIN)
-    if not sep or head != tail or not head or head[0] == ".":
+    if sep:
+        return head == tail and _is_getter_chain(head)
+    head, sep, tail = sender.partition(_LIST_SAFE_JOIN)
+    entry = _table_entry(head) if sep else None
+    return entry is not None and tail == f"{entry[0]}.get({entry[1]})"
+
+
+def _is_getter_chain(text: str) -> bool:
+    """True for a name or a chain of calls on one: ``x``, ``d.getX()``, ``d.getX().get(0)``."""
+    if not text or text[0] == ".":
         return False
-    return head.replace(".", "").replace("_", "").replace("(", "").replace(")", "").isalnum()
+    return text.replace(".", "").replace("_", "").replace("(", "").replace(")", "").isalnum()
+
+
+def _table_entry(test: str) -> tuple[str, str] | None:
+    """``(g, i)`` of ``g == null || g.size() <= i``, the absent-or-short-list test of a DTO table load."""
+    head, sep, rest = test.partition(" == null || ")
+    size = f"{head}.size() <= "
+    if not sep or not rest.startswith(size) or not _is_getter_chain(head):
+        return None
+    index = rest[len(size) :]
+    return (head, index) if index.isalnum() else None
 
 
 def _is_call(expr: str, prefixes: tuple[str, ...]) -> bool:

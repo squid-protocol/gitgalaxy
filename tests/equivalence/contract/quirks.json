@@ -1529,6 +1529,70 @@
           "witness": "delay-invreq-children"
         }
       ]
+    },
+    {
+      "id": "put-drops-blank-body-lines",
+      "title": "A PUT from the terminal drops blank body lines",
+      "keep": "A screen line that is all blanks is not sent: ECS001 keeps only lines above SPACES, trims each one's trailing blanks and joins them with X'0D25', none after the last. A blank line inside the value is lost. Do not keep the screen's line count.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "zecs",
+          "source": "Source/ECS001.cbl",
+          "line": 159,
+          "text": "IF TERM-LINES(TERM-IDX) > SPACES",
+          "case": "zecs-ecs001",
+          "witness": "put-three-lines"
+        }
+      ]
+    },
+    {
+      "id": "web-service-result-always-success",
+      "title": "The sequential web service reports success whatever happened",
+      "keep": "SEQPNT moves APPLICATION-SUCCESS to APPLICATION-RESULT unconditionally: no RESP of any LINK or GET CONTAINER before it is tested, so a failed or refused check still answers success. Do not derive the result from the services' outcomes.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "cics-async-api-credit-card-application-example",
+          "source": "src/SEQPNT.cbl",
+          "line": 291,
+          "text": "MOVE APPLICATION-SUCCESS TO APPLICATION-RESULT",
+          "case": "asynccc-seqpnt",
+          "witness": "web-service-other-account"
+        }
+      ]
+    },
+    {
+      "id": "unhandled-key-on-calculator-ends-conversation",
+      "title": "An unhandled key on the calculator ends the conversation",
+      "keep": "On WHEN OTHER with PROCESS-INDICATOR '3', EPSCMORT calculates, sends no map and RETURNs with no TRANSID, so the conversation ends and the COMMAREA is dropped. The error message and alarm in the ELSE branch are commented out. Do not add a redisplay.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "dbb-mortgage-application",
+          "source": "zBuilder/MortgageApplication/cobol/epscmort.cbl",
+          "line": 134,
+          "text": "EXEC CICS RETURN END-EXEC",
+          "case": "mortgage-cmort",
+          "witness": "other-key-calc-principal-zero"
+        }
+      ]
+    },
+    {
+      "id": "security-scan-stops-at-twentieth-entry",
+      "title": "The security scan reads only the first 20 entries",
+      "keep": "SD-TABLE holds 63 entries, but 1600-USER-ACCESS stops when SD-INDEX equals 20: a user granted in a later entry is refused with the authorization error. Do not scan the whole table.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "zecs",
+          "source": "Source/ZECS001.cbl",
+          "line": 822,
+          "text": "UNTIL   SD-INDEX    EQUAL 20  OR",
+          "case": "zecs-zecs001",
+          "witness": "auth-scan-bound-21st-entry"
+        }
+      ]
     }
   ],
   "exempt": {

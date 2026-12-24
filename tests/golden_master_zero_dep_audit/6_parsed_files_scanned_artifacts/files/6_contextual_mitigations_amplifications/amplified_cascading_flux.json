@@ -1206,51 +1206,51 @@
       "perl/spamassassin/SpamAssassin.pm": "134 instances"
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": "57 instances",
-      "php/guzzle/CurlFactory.php": "109 instances",
-      "php/guzzle/CurlMultiHandler.php": "22 instances",
-      "php/guzzle/Middleware.php": "9 instances",
-      "php/guzzle/Pool.php": "10 instances",
-      "php/guzzle/RequestException.php": "20 instances",
-      "php/guzzle/StreamHandler.php": "69 instances"
+      "php/guzzle/Client.php": "54 instances",
+      "php/guzzle/CurlFactory.php": "107 instances",
+      "php/guzzle/CurlMultiHandler.php": "21 instances",
+      "php/guzzle/Middleware.php": "4 instances",
+      "php/guzzle/Pool.php": "9 instances",
+      "php/guzzle/RequestException.php": "13 instances",
+      "php/guzzle/StreamHandler.php": "67 instances"
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": "36 instances",
-      "php/laravel_core/BladeCompiler.php": "65 instances",
-      "php/laravel_core/Collection.php": "169 instances",
-      "php/laravel_core/Container.php": "111 instances",
-      "php/laravel_core/Facade.php": "15 instances",
-      "php/laravel_core/Model.php": "100 instances",
-      "php/laravel_core/Router.php": "56 instances"
+      "php/laravel_core/Application.php": "24 instances",
+      "php/laravel_core/BladeCompiler.php": "58 instances",
+      "php/laravel_core/Collection.php": "128 instances",
+      "php/laravel_core/Container.php": "91 instances",
+      "php/laravel_core/Facade.php": "13 instances",
+      "php/laravel_core/Model.php": "82 instances",
+      "php/laravel_core/Router.php": "42 instances"
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": "1 instances"
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": "86 instances",
-      "php/magento2/AbstractModel.php": "49 instances",
+      "php/magento2/AbstractBlock.php": "64 instances",
+      "php/magento2/AbstractModel.php": "38 instances",
       "php/magento2/Application.php": "4 instances",
-      "php/magento2/Http.php": "9 instances",
+      "php/magento2/Http.php": "8 instances",
       "php/magento2/Interceptor.php": "15 instances",
-      "php/magento2/Mysql.php": "501 instances",
+      "php/magento2/Mysql.php": "465 instances",
       "php/magento2/ObjectManager.php": "3 instances"
     },
     "php/symfony": {
-      "php/symfony/Application.php": "207 instances",
-      "php/symfony/ContainerBuilder.php": "187 instances",
-      "php/symfony/EventDispatcher.php": "29 instances",
-      "php/symfony/HttpKernel.php": "32 instances",
-      "php/symfony/Parser.php": "50 instances",
-      "php/symfony/Request.php": "268 instances",
-      "php/symfony/Router.php": "27 instances"
+      "php/symfony/Application.php": "186 instances",
+      "php/symfony/ContainerBuilder.php": "165 instances",
+      "php/symfony/EventDispatcher.php": "26 instances",
+      "php/symfony/HttpKernel.php": "23 instances",
+      "php/symfony/Parser.php": "49 instances",
+      "php/symfony/Request.php": "229 instances",
+      "php/symfony/Router.php": "21 instances"
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": "2 instances",
-      "php/wordpress/class-wp-query.php": "779 instances",
-      "php/wordpress/formatting.php": "697 instances",
-      "php/wordpress/functions.php": "903 instances",
-      "php/wordpress/plugin.php": "64 instances",
-      "php/wordpress/wp-login.php": "144 instances",
+      "php/wordpress/class-wp-query.php": "786 instances",
+      "php/wordpress/formatting.php": "670 instances",
+      "php/wordpress/functions.php": "815 instances",
+      "php/wordpress/plugin.php": "53 instances",
+      "php/wordpress/wp-login.php": "142 instances",
       "php/wordpress/wp-settings.php": "15 instances"
     },
     "pli/dsf_cics_admin": {
@@ -1529,22 +1529,22 @@
     },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": "3 instances",
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "9 instances",
-      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": "5 instances"
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "14 instances",
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": "7 instances"
     },
     "ruby/rails": {
-      "ruby/rails/Rakefile": "22 instances",
-      "ruby/rails/base.rb": "6 instances",
-      "ruby/rails/blob.rb": "5 instances",
-      "ruby/rails/generator.rb": "33 instances",
+      "ruby/rails/Rakefile": "27 instances",
+      "ruby/rails/base.rb": "8 instances",
+      "ruby/rails/blob.rb": "7 instances",
+      "ruby/rails/generator.rb": "32 instances",
       "ruby/rails/inbound_emails_controller.rb": "1 instances",
-      "ruby/rails/metal.rb": "18 instances"
+      "ruby/rails/metal.rb": "19 instances"
     },
     "ruby/rails_http_token_auth": {
       "ruby/rails_http_token_auth/http_token_authentication_test.rb": "1 instances"
     },
     "ruby/selenium_ruby": {
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": "4 instances",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": "10 instances",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": "2 instances",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": "1 instances",
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": "12 instances"
@@ -1630,10 +1630,10 @@
     },
     "shell/brew": {
       "shell/brew/brew": "27 instances",
-      "shell/brew/brew.rb": "65 instances",
-      "shell/brew/cask.rb": "11 instances",
-      "shell/brew/download_strategy.rb": "106 instances",
-      "shell/brew/formula.rb": "6 instances"
+      "shell/brew/brew.rb": "85 instances",
+      "shell/brew/cask.rb": "14 instances",
+      "shell/brew/download_strategy.rb": "121 instances",
+      "shell/brew/formula.rb": "9 instances"
     },
     "shell/curl": {
       "shell/curl/appveyor.sh": "11 instances",
@@ -1808,7 +1808,7 @@
       "solidity/solady_utils/src_utils_clz_LibRLP.sol": "1 instances"
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": "104 instances"
+      "sql/baseline/schema.php": "100 instances"
     },
     "sql/mediawiki_postgresql": {
       "sql/mediawiki_postgresql/tables.sql": "2 instances"

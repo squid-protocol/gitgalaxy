@@ -13,7 +13,10 @@ hold and refuses by name when it cannot know them:
 A "known" source is a literal, or an alphanumeric item that nothing in the program writes (or overlaps through a
 REDEFINES or a group) whose VALUE clauses (through a REDEFINES table too) fix the bytes, subscripted by literals only.
 Anything else -- a READ INTO, a STRING, a group MOVE, the item passed to a CALL, a MOVE from COMMAREA data, a
-computed subscript, an item with no VALUE, a CALL inside a loop that rewrites the item -- is named in the refusal."""
+computed subscript, an item with no VALUE, a CALL inside a loop that rewrites the item -- is named in the refusal.
+
+#11688: the same reading names what the PROGRAM(data-name) of an EXEC CICS LINK / XCTL holds, for the det contract
+only (`resolved`): the translator does not dispatch over them here."""
 
 from __future__ import annotations
 
@@ -29,6 +32,9 @@ _WORD = re.compile(r"[A-Z0-9][A-Z0-9-]*")
 # a program name the port matches: IBM's PGMNAME(COMPAT) names are at most 8 characters, uppercase (PGMNAME(MIXED) /
 # LONGUPPER names are not modelled)
 _NAME = re.compile(r"[A-Z0-9@#$]{1,8}")
+# IBM CICS TS command reference: PROGRAM(name) of these commands is input only (INQUIRE / ASSIGN PROGRAM set it)
+_PROGRAM_IS_INPUT = (("LINK",), ("XCTL",), ("LOAD",), ("RELEASE",), ("HANDLE", "ABEND"))
+_DATA_NAME = re.compile(r"[A-Z0-9][A-Z0-9-]*(?:\s+(?:OF|IN)\s+[A-Z0-9][A-Z0-9-]*)*")
 # statements that write no data item of their own (their nested statements are walked on their own)
 _READ_ONLY = {"DISPLAY", "GOTO", "CONTINUE", "EXIT", "GOBACK", "STOP", "NEXT-SENTENCE", "IF", "EVALUATE"}
 # IBM's Db2 SQLCA formatter: the text is Db2's message catalogue (register Q5); DSNTIAC, its CICS interface,
@@ -117,6 +123,26 @@ def _overlap_names(gen, it: L.Item) -> set[str]:
     return names
 
 
+def _exec_cics(text: str) -> tuple[list[str], dict[str, str | None]] | None:
+    """The verb words and options of an EXEC CICS statement; None for any other EXEC, or one that cannot be read."""
+    from gitgalaxy.tools.cobol_to_java.det.cics import CicsError, parse_exec
+
+    if not re.match(r"(?i)\s*EXEC\s+CICS\s", text):
+        return None
+    try:
+        return parse_exec(text)
+    except CicsError:
+        return None
+
+
+def _exec_text(st: S.Stmt) -> str:
+    """The text of an EXEC statement that may name an item it writes."""
+    read = _exec_cics(st.text)
+    if read is None or not any(tuple(read[0][: len(v)]) == v for v in _PROGRAM_IS_INPUT):
+        return st.text
+    return " ".join(arg for opt, arg in read[1].items() if opt != "PROGRAM" and arg)
+
+
 def _may_write(st: S.Stmt, names: set[str]) -> bool:
     k = st.kind
     if k in _READ_ONLY:
@@ -129,7 +155,8 @@ def _may_write(st: S.Stmt, names: set[str]) -> bool:
     if k == "CALL":  # the program-name is read; every USING / RETURNING item may be changed by the callee
         tail = re.split(r"\bUSING\b|\bRETURNING\b", st.text.upper(), maxsplit=1)
         return len(tail) > 1 and bool(set(_WORD.findall(tail[1])) & names)
-    return bool(set(_WORD.findall(st.text.upper())) & names)
+    text = _exec_text(st) if k == "EXEC" else st.text
+    return bool(set(_WORD.findall(text.upper())) & names)
 
 
 def _closure(gen, stmts, seen: set[int]):
@@ -231,8 +258,9 @@ def _item_values(gen, ref: E.Ref, it: L.Item, seen: tuple) -> set[str]:
     if id(it) in seen:
         return set()  # a cycle of MOVEs: the values it adds are the ones already collected
     seen = (*seen, id(it))
-    if it.section != "WORKING-STORAGE":
-        raise Unknown(f"{ref.name}: not in WORKING-STORAGE, so its initial content is not the program's")
+    # IBM: LOCAL-STORAGE is allocated, and its VALUE clauses applied, on each invocation
+    if it.section not in ("WORKING-STORAGE", "LOCAL-STORAGE"):
+        raise Unknown(f"{ref.name}: not in WORKING- or LOCAL-STORAGE, so its initial content is not the program's")
     lo, hi = _element(ref, it) if ref.subscripts else (it.offset, it.offset + it.size)
     rec = it.record
     if rec is None:
@@ -300,9 +328,10 @@ def sibling_refusal(name: str, why: str | None = None) -> str:
             "so a CALL cannot reach it)")  # fmt: skip
 
 
-def values(gen, s: S.Stmt) -> list[str]:
-    """The program names (blanks trimmed) the CALL's identifier can hold; Unknown (its reason) when not known."""
-    ref = s.data["dynamic"]
+def values(gen, s: S.Stmt, ref: E.Ref | None = None) -> list[str]:
+    """The program names (blanks trimmed) the CALL's identifier can hold; Unknown (its reason) when not known.
+    `ref` is the identifier of a statement that is no CALL (an EXEC CICS LINK / XCTL)."""
+    ref = ref or s.data["dynamic"]
     it = _plain_text_item(gen, ref, "CALL")
     if ref.subscripts or it.occurs > 1 or any(a.occurs > 1 for a in _ancestors(it)):
         raise Unknown(f"{ref.name}: a table element as the program name")
@@ -355,20 +384,38 @@ def targets(gen, s: S.Stmt) -> list[str]:
     return names
 
 
+def _program_ref(s: S.Stmt) -> E.Ref | None:
+    """The data item an EXEC CICS LINK / XCTL takes its PROGRAM from; None for a literal, a table element or a
+    reference-modified operand (nothing is claimed for those)."""
+    read = _exec_cics(s.text)
+    if read is None or read[0][:1] not in (["LINK"], ["XCTL"]):
+        return None
+    operand = (read[1].get("PROGRAM") or "").upper()
+    if not _DATA_NAME.fullmatch(operand):
+        return None
+    words = operand.split()
+    return E.Ref(words[0], words[2::2])
+
+
 def resolved(gen) -> tuple[tuple[int, str, tuple[str, ...]], ...]:
-    """(line, identifier, names) of each dynamic CALL whose names `values` knows, for the contract (#11688). `values`,
-    not `targets`: a name the port cannot call is still what the item holds. Two CALLs of one identifier on the same
-    line number (two COPY members) are one key: their names are joined, and neither is listed if one is unknown."""
+    """(line, identifier, names) of each dynamic CALL, and each EXEC CICS LINK / XCTL PROGRAM(data-name), whose names
+    `values` knows, for the contract (#11688). `values`, not `targets`: a name the port cannot call is still what the
+    item holds. Two statements on one identifier and line number (two COPY members) are one key: their names are
+    joined, and neither is listed if one is unknown."""
     from gitgalaxy.tools.cobol_to_java.det.cics_common import Untranslatable
 
     found: dict[tuple[int, str], set[str] | None] = {}
     for para in gen.p.proc.paragraphs:
         for s in S.walk(para.body):
-            if s.kind != "CALL" or s.data.get("dynamic") is None:
+            ref = None
+            if s.kind == "CALL" and s.data.get("dynamic") is not None:
+                key = (s.line, _name_of(s.data["dynamic"]))
+            elif s.kind == "EXEC" and (ref := _program_ref(s)) is not None:
+                key = (s.line, _name_of(ref))
+            else:
                 continue
-            key = (s.line, _name_of(s.data["dynamic"]))
             try:
-                names = set(values(gen, s))
+                names = set(values(gen, s) if ref is None else values(gen, s, ref))
             except (Unknown, Untranslatable):
                 found[key] = None
                 continue

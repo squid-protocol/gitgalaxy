@@ -700,14 +700,11 @@ _ASM_KNOWN = (
 # Operations that write no general register, so a register loaded above one of them still holds what was loaded:
 # stores, storage moves and arithmetic, compares, the conditional branches and the file macros (those change only
 # registers 0, 1, 14 and 15). Absent, and so stopping the walk: MVCL, CLCL, TRT, EDMK, CS, EX, EXEC and every other one.
-_ASM_KEEPS_REGISTERS = (
-    _words(
-        "ST STY STH STHY STC STCY STCM STCMY STM STMY STG STMG MVC MVI MVIY MVN MVZ MVO PACK UNPK AP SP MP DP ZAP SRP "
-        "ED TR CVD CVDY CVDG C CY CR CH CHI CL CLR CLI CLIY CLC CLM TM TMY NI NIY OI OIY XI XIY NC OC XC "
-        "GET PUT OPEN CLOSE WTO WTL DC DS USING DROP EJECT SPACE PRINT"
-    )
-    | {f"{prefix}{c}{suffix}" for c in _ASM_CONDITIONS for prefix, suffix in (("B", ""), ("B", "R"), ("J", ""))}
-)
+_ASM_KEEPS_REGISTERS = _words(
+    "ST STY STH STHY STC STCY STCM STCMY STM STMY STG STMG MVC MVI MVIY MVN MVZ MVO PACK UNPK AP SP MP DP ZAP SRP "
+    "ED TR CVD CVDY CVDG C CY CR CH CHI CL CLR CLI CLIY CLC CLM TM TMY NI NIY OI OIY XI XIY NC OC XC "
+    "GET PUT OPEN CLOSE WTO WTL DC DS USING DROP EJECT SPACE PRINT"
+) | {f"{prefix}{c}{suffix}" for c in _ASM_CONDITIONS for prefix, suffix in (("B", ""), ("B", "R"), ("J", ""))}
 _ASM_VARIABLE = re.compile(r"&([A-Za-z0-9_@#$]+)\.?")  # a macro parameter, with the dot that ends it
 _ASM_MEMBER_SUFFIXES = ("", ".MAC", ".ASM", ".CPY", ".COPY")
 

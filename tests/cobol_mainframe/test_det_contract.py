@@ -1679,7 +1679,9 @@ def test_locate_mode_says_where_the_record_is() -> None:
         K.build_contract("Demo", JAVA, _DCBS + "         LA    3,IN1\n         GET   (3)\n", "a.asm")
     )
     assert "(locate mode: register 1 has the record's address) (the register holds DCB `IN1`)" in md
-    md = K.render_markdown(K.build_contract("Demo", JAVA, _DCBS + "         LA    3,IN1\nX        GET   (3)\n", "a.asm"))
+    md = K.render_markdown(
+        K.build_contract("Demo", JAVA, _DCBS + "         LA    3,IN1\nX        GET   (3)\n", "a.asm")
+    )
     assert "(the register is loaded with `IN1`; check other callers)" in md
 
 

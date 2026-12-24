@@ -173,6 +173,11 @@ def record_file_updates() -> Iterator[None]:
         RECORD_FILE_UPDATES = saved
 
 
+# #10822: the typed kinds RIDFLD may be when READNEXT / READPREV write it (the key or address found). They are raw
+# bytes: every pattern is a binary number, not every one a DISPLAY number.
+KEY_KINDS = ("X", "BIN")
+
+
 class FileControlCommands:
     """The file-control commands of `Cics` (det/cics.py), which defines the members declared below."""
 
@@ -191,7 +196,7 @@ class FileControlCommands:
         def int_(self, text: str) -> str: ...
         def field(self, text: str) -> str: ...
         def read_field(self, text: str) -> str: ...
-        def into_field(self, text: str) -> str: ...
+        def into_field(self, text: str, kinds: tuple[str, ...] | None = None) -> str: ...
         def size(self, text: str) -> int: ...
         def store(self, opts: dict) -> str: ...
         def constant(self, text: str | None) -> str | None: ...
@@ -229,7 +234,11 @@ class FileControlCommands:
     def rba_browse(self, verb: str, opts: dict, ind: str) -> list[str]:
 
         file = self.file_name(_arg(opts.get("DATASET") or opts.get("FILE")))
-        rid = self.read_field(opts["RIDFLD"]) if verb in ("READ", "STARTBR") else self.into_field(opts["RIDFLD"])
+        rid = (
+            self.read_field(opts["RIDFLD"])
+            if verb in ("READ", "STARTBR")
+            else self.into_field(opts["RIDFLD"], kinds=KEY_KINDS)
+        )
         rba = f"CicsTask.rba(DetCics.bytes({rid}, 4))"
         if verb == "READ":  # #11410 (X87): CicsTask.readRba / readRrn; LENGERR copies what INTO takes
             r = self.g.tmpname("read")
@@ -418,7 +427,7 @@ class FileControlCommands:
         st = self.store(opts)
         file = self.file_name(_arg(opts.get("DATASET") or opts.get("FILE")))
         into = self.into_field(opts["INTO"])
-        rid = self.read_field(opts["RIDFLD"]) if verb == "READ" else self.into_field(opts["RIDFLD"])
+        rid = self.read_field(opts["RIDFLD"]) if verb == "READ" else self.into_field(opts["RIDFLD"], kinds=KEY_KINDS)
         if verb == "READ" and length is not None:
             return self.read_length(opts, length, file, st, into, rid, ind)
         g = self.g
@@ -477,7 +486,7 @@ class FileControlCommands:
         ptr, put = self.set_target(opts["SET"])
         st = self.store(opts)
         file = self.file_name(_arg(opts.get("DATASET") or opts.get("FILE")))
-        rid = self.read_field(opts["RIDFLD"]) if verb == "READ" else self.into_field(opts["RIDFLD"])
+        rid = self.read_field(opts["RIDFLD"]) if verb == "READ" else self.into_field(opts["RIDFLD"], kinds=KEY_KINDS)
         length = None
         if "LENGTH" in opts:
             arg = _arg(opts["LENGTH"])

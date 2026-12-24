@@ -4174,7 +4174,8 @@ def resolve_calls(
                     options = [q for q in options if q]
                     if not options:
                         # #11127: `const { add } = createAdder()`: the factory's own nested `add`
-                        factory_expr = str(receiver_types.get(f"@factory:{callee}") or "")
+                        # `factory#member` after `const { add: plus } = createAdder()`: `plus` is the nested `add`
+                        factory_expr, _, member = str(receiver_types.get(f"@factory:{callee}") or "").partition("#")
                         factory_qual, _, factory = factory_expr.rpartition(".")
                         if not factory or f"@param:{factory}" in receiver_types:
                             continue
@@ -4189,6 +4190,8 @@ def resolve_calls(
                             typed_scope,
                             qual_lineage,
                         )
+                        if member:
+                            bucket = _visible_statics(index.get((group, _key(member, lang))), caller, static_memo)
                         if (
                             factory_step not in _FACTORY_STEPS
                             or factory_def is None

@@ -56,7 +56,7 @@ from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
 from gitgalaxy.tools.cobol_to_java.det.hlasm import _continues
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
-SCHEMA_VERSION = 14
+SCHEMA_VERSION = 15
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -1305,10 +1305,14 @@ def build_contract(
     source_lines: list | tuple = (),
     program: str = "",
     macro_dirs: list | tuple = (),
+    program_id: str = "",
+    outside: frozenset | tuple = (),
 ) -> dict:
     """The contract of one translated program: `java` is its service class text, `source` its COBOL text,
     `source_lines` the translator's expanded lines of it and `program` the path they give its own lines. Without
-    lines (an Assembler source) `source` is read, with the COPY members and macros of `macro_dirs`."""
+    lines (an Assembler source) `source` is read, with the COPY members and macros of `macro_dirs`. A source of
+    several programs gives one contract each: `program_id` names this one, and a quirk on a line of `outside` (the
+    other programs' lines of the source file) is not its quirk."""
     records = [
         {
             "type": r.type_name,
@@ -1322,6 +1326,7 @@ def build_contract(
     return {
         "schema_version": SCHEMA_VERSION,
         "service": service,
+        "program": program_id,
         "source": source_name,
         "entry_points": COMP._public_entry_signatures(service, java),
         "records": records,
@@ -1333,7 +1338,7 @@ def build_contract(
         "files": list(files),
         "entities": list(entities),
         "screens": list(screens),
-        "quirks": list(quirks),
+        "quirks": [q for q in quirks if q["line"] not in outside],
         "rulings": list(rulings),
     }
 
@@ -1543,12 +1548,13 @@ def _screen_lines(s: dict[str, Any]) -> list[str]:
 
 def render_markdown(contract: dict) -> str:
     """A short summary a cleanup brief can include."""
+    program = f", program `{contract['program']}`" if contract["program"] else ""
     out = [
         f"# Must-not-change contract: {contract['service']}",
         "",
         (
-            f"Source: `{contract['source']}`. A cleanup keeps every item below exactly; the machine-readable form "
-            f"is `{contract['service']}.json`."
+            f"Source: `{contract['source']}`{program}. A cleanup keeps every item below exactly; the machine-readable "
+            f"form is `{contract['service']}.json`."
         ),
         "",
         "## Public entry points",

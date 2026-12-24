@@ -169,6 +169,7 @@ input in INPUTS.json has a `name`, a `why`, and exactly one of:
 | `"generate": {DD: {"fields": {FIELD: {"values": [...]}}, "records": N}}` | Replaces those fields' generator specs on a `@generate` dataset (binary records, as PAUDBLOD's) |
 | `"sysin": "..."` / `"parm": "..."` | Replaces SYSIN / PARM (one of each per `try`) |
 | `"fault": {"plan": [{"dd": DD, "op": "READ", "nth": 1, "status": "NN"}]}` | Runs a fault run beside the main run |
+| `"fault": {"plan": [], "sysin": "...", "ims_seed": {DBD: {"insert": [...]}}}` | The fault run states its own SYSIN and IMS records (`equivalence_ims.py`); `plan` may be empty then |
 
 All the inputs of one `try` go into the same run. A record that makes the step ABEND early hides everything after it:
 aim at paths the run continues through, and use a `fault` for an error path. The kill is kept by copying the record,

@@ -72,43 +72,16 @@
    ]
   },
   {
-   "id": "5c2438c292",
-   "op": "CON",
-   "line": 96,
-   "before": "private final Field f35_P_CHKP_FREQ = Field.alphanumeric(s_PRM_INFO, 3, 5, false);",
-   "after": "private final Field f35_P_CHKP_FREQ = Field.alphanumeric(s_PRM_INFO, 4, 5, false);",
-   "verdict": "case-gap",
-   "reason": "no tried input (SYSIN frequencies and expiry, debug flag, CHKP faults) shows a difference; the surrounding behaviour is not reached by the case",
-   "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
-   ]
-  },
-  {
    "id": "7e4ab2653b",
    "op": "CON",
    "line": 104,
    "before": "private final Field f51_PA_DECLINED_AUTH_CNT = Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false);",
    "after": "private final Field f51_PA_DECLINED_AUTH_CNT = Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 1, true, false);",
-   "verdict": "case-gap",
-   "reason": "the declined-response-code / amount accounting of an expired detail: no input reaches an expired detail whose summary survives, so the summary segment these write back is never compared; needs a DBPAUTP0 record the case does not hold",
+   "verdict": "equivalent",
+   "reason": "the summary segment is never REPL'd and its DLET never succeeds (the loop's GNP always ends the hold first), and no statement reads this field, so the stored value reaches no output",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "declined-debug-attack",
+    "freq-blank-two-attack"
    ]
   },
   {
@@ -177,18 +150,11 @@
    "line": 155,
    "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length);",
    "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length); */",
-   "verdict": "case-gap",
-   "reason": "initial image of an IMS segment I/O area; no run shows it overwritten before every read, and none reads it before a GN/GNP fills it",
+   "verdict": "equivalent",
+   "reason": "every statement that reads this I/O area comes after the GN or GNP that fills the whole segment, so its initial image is never read",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "declined-debug-attack",
+    "freq-blank-two-attack"
    ]
   },
   {
@@ -197,18 +163,11 @@
    "line": 156,
    "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_DETAILS, 0, s_PENDING_AUTH_DETAILS.bytes, 0, IMAGE_s_PENDING_AUTH_DETAILS.length);",
    "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_DETAILS, 0, s_PENDING_AUTH_DETAILS.bytes, 0, IMAGE_s_PENDING_AUTH_DETAILS.length); */",
-   "verdict": "case-gap",
-   "reason": "initial image of an IMS segment I/O area; no run shows it overwritten before every read, and none reads it before a GN/GNP fills it",
+   "verdict": "equivalent",
+   "reason": "every statement that reads this I/O area comes after the GN or GNP that fills the whole segment, so its initial image is never read",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "declined-debug-attack",
+    "freq-blank-two-attack"
    ]
   },
   {
@@ -381,18 +340,11 @@
    "line": 276,
    "before": "if (Cobol.compare(f11_WS_AUTH_SMRY_PROC_CNT, f35_P_CHKP_FREQ, CS) > 0) {",
    "after": "if (Cobol.compare(f11_WS_AUTH_SMRY_PROC_CNT, f35_P_CHKP_FREQ, CS) >= 0) {",
-   "verdict": "case-gap",
-   "reason": "the checkpoint cadence (WS-AUTH-SMRY-PROC-CNT against P-CHKP-FREQ, WS-NO-CHKP against P-CHKP-DIS-FREQ): the 13-day run reaches at most one CHKP, and frequencies 1/1, 3/3, 7/2, defaults and a CHKP fault at nth 1 all end with the same output and IMS state; a case needs more summaries read per run than CardDemo's DBPAUTP0 gives",
+   "verdict": "equivalent",
+   "reason": "> and >= differ only when the two are equal; the left side is an unsigned 8-digit number and the right side a PIC X(05) value that the comparison pads with three spaces, so the two are never equal",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "declined-debug-attack",
+    "freq-blank-two-attack"
    ]
   },
   {
@@ -401,18 +353,11 @@
    "line": 294,
    "before": "Sysout.display(\"# SUMMARY REC DELETED :\", Cobol.displayNumber(BigDecimal.valueOf(f14_WS_NO_SUMRY_DELETED), 8, 0, true, CS));",
    "after": "Sysout.display(\"# SUMMARY REC DELETED :\", Cobol.displayNumber(BigDecimal.valueOf(f14_WS_NO_SUMRY_DELETED), 8, 1, true, CS));",
-   "verdict": "case-gap",
-   "reason": "the successful summary DLET path: every run that reaches a summary delete (expiry 00 shown) answers DJ and abends, so the count after a successful delete is never displayed",
+   "verdict": "equivalent",
+   "reason": "WS-NO-SUMRY-DELETED is always zero (the summary DLET always follows a GNP, so it never succeeds), and zero with scale 0 or 1 DISPLAYs the same digits",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "declined-debug-attack",
+    "freq-blank-two-attack"
    ]
   },
   {
@@ -425,66 +370,6 @@
    "reason": "line 305 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
    "tried": [
     "dead-after-throw"
-   ]
-  },
-  {
-   "id": "257c7e940f",
-   "op": "DEL",
-   "line": 332,
-   "before": "Cobol.move(D5, f6_WS_EXPIRY_DAYS, CS);",
-   "after": "/* Cobol.move(D5, f6_WS_EXPIRY_DAYS, CS); */",
-   "verdict": "case-gap",
-   "reason": "the P-CHKP-FREQ / P-EXPIRY-DAYS default tests: sysin with zero, non-numeric, space and absent values tried (freq-zero-defaults, expiry-non-numeric, expiry-zero); no output or IMS-state difference, the defaulted value is read only by the cadence tests above",
-   "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
-   ]
-  },
-  {
-   "id": "241038cd7e",
-   "op": "ROR",
-   "line": 335,
-   "before": "if (((Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.SPACES, CS) == 0 || Cobol.compare(f35_P_CHKP_FREQ, \"0\", CS) == 0) || Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.LOW_VALUES, CS) == 0)) {",
-   "after": "if (((Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.SPACES, CS) == 0 || Cobol.compare(f35_P_CHKP_FREQ, \"0\", CS) != 0) || Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.LOW_VALUES, CS) == 0)) {",
-   "verdict": "case-gap",
-   "reason": "the P-CHKP-FREQ / P-EXPIRY-DAYS default tests: sysin with zero, non-numeric, space and absent values tried (freq-zero-defaults, expiry-non-numeric, expiry-zero); no output or IMS-state difference, the defaulted value is read only by the cadence tests above",
-   "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
-   ]
-  },
-  {
-   "id": "9693c8ca43",
-   "op": "ROR",
-   "line": 335,
-   "before": "if (((Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.SPACES, CS) == 0 || Cobol.compare(f35_P_CHKP_FREQ, \"0\", CS) == 0) || Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.LOW_VALUES, CS) == 0)) {",
-   "after": "if (((Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.SPACES, CS) == 0 || Cobol.compare(f35_P_CHKP_FREQ, \"0\", CS) == 0) || Cobol.compareFigurative(f35_P_CHKP_FREQ, Figurative.LOW_VALUES, CS) != 0)) {",
-   "verdict": "case-gap",
-   "reason": "the P-CHKP-FREQ / P-EXPIRY-DAYS default tests: sysin with zero, non-numeric, space and absent values tried (freq-zero-defaults, expiry-non-numeric, expiry-zero); no output or IMS-state difference, the defaulted value is read only by the cadence tests above",
-   "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
    ]
   },
   {
@@ -573,38 +458,11 @@
    "line": 415,
    "before": "} else if ((Cobol.compare(f90_DIBSTAT, \"GE\", CS) == 0) || (Cobol.compare(f90_DIBSTAT, \"GB\", CS) == 0)) {",
    "after": "} else if ((Cobol.compare(f90_DIBSTAT, \"GE\", CS) == 0) || (Cobol.compare(f90_DIBSTAT, \"XB\", CS) == 0)) {",
-   "verdict": "case-gap",
-   "reason": "no tried input (SYSIN frequencies and expiry, debug flag, CHKP faults) shows a difference; the surrounding behaviour is not reached by the case",
+   "verdict": "unreachable",
+   "reason": "GB is returned only to an unqualified GN at the end of the database; this is the status of a GNP, which answers GE when the parent has no further child",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
-   ]
-  },
-  {
-   "id": "2fad0eda63",
-   "op": "CON",
-   "line": 441,
-   "before": "f5_WS_AUTH_DATE = Cobol.zoned(v7, 5, 0, false, false, CS);",
-   "after": "f5_WS_AUTH_DATE = Cobol.zoned(v7, 6, 0, false, false, CS);",
-   "verdict": "case-gap",
-   "reason": "no tried input (SYSIN frequencies and expiry, debug flag, CHKP faults) shows a difference; the surrounding behaviour is not reached by the case",
-   "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "declined-debug-attack",
+    "freq-blank-two-attack"
    ]
   },
   {
@@ -613,18 +471,11 @@
    "line": 456,
    "before": "Cobol.store(f52_PA_APPROVED_AUTH_AMT, Cobol.receiverNum(f52_PA_APPROVED_AUTH_AMT, CS).subtract(t11), false, CS);",
    "after": "Cobol.store(f52_PA_APPROVED_AUTH_AMT, Cobol.receiverNum(f52_PA_APPROVED_AUTH_AMT, CS).add(t11), false, CS);",
-   "verdict": "case-gap",
-   "reason": "the declined-response-code / amount accounting of an expired detail: no input reaches an expired detail whose summary survives, so the summary segment these write back is never compared; needs a DBPAUTP0 record the case does not hold",
+   "verdict": "equivalent",
+   "reason": "the summary segment is never REPL'd and its DLET never succeeds (the loop's GNP always ends the hold first), and no statement reads this field, so the stored value reaches no output",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "declined-debug-attack",
+    "freq-blank-two-attack"
    ]
   },
   {
@@ -633,18 +484,11 @@
    "line": 460,
    "before": "Cobol.store(f51_PA_DECLINED_AUTH_CNT, Cobol.receiverNum(f51_PA_DECLINED_AUTH_CNT, CS).subtract(t13), false, CS);",
    "after": "Cobol.store(f51_PA_DECLINED_AUTH_CNT, Cobol.receiverNum(f51_PA_DECLINED_AUTH_CNT, CS).add(t13), false, CS);",
-   "verdict": "case-gap",
-   "reason": "the declined-response-code / amount accounting of an expired detail: no input reaches an expired detail whose summary survives, so the summary segment these write back is never compared; needs a DBPAUTP0 record the case does not hold",
+   "verdict": "equivalent",
+   "reason": "the summary segment is never REPL'd and its DLET never succeeds (the loop's GNP always ends the hold first), and no statement reads this field, so the stored value reaches no output",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "declined-debug-attack",
+    "freq-blank-two-attack"
    ]
   },
   {
@@ -653,18 +497,11 @@
    "line": 463,
    "before": "Cobol.store(f53_PA_DECLINED_AUTH_AMT, Cobol.receiverNum(f53_PA_DECLINED_AUTH_AMT, CS).subtract(t15), false, CS);",
    "after": "Cobol.store(f53_PA_DECLINED_AUTH_AMT, Cobol.receiverNum(f53_PA_DECLINED_AUTH_AMT, CS).add(t15), false, CS);",
-   "verdict": "case-gap",
-   "reason": "the declined-response-code / amount accounting of an expired detail: no input reaches an expired detail whose summary survives, so the summary segment these write back is never compared; needs a DBPAUTP0 record the case does not hold",
+   "verdict": "equivalent",
+   "reason": "the summary segment is never REPL'd and its DLET never succeeds (the loop's GNP always ends the hold first), and no statement reads this field, so the stored value reaches no output",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "declined-debug-attack",
+    "freq-blank-two-attack"
    ]
   },
   {
@@ -733,18 +570,11 @@
    "line": 522,
    "before": "f14_WS_NO_SUMRY_DELETED = Cobol.binary(BigDecimal.valueOf(f14_WS_NO_SUMRY_DELETED).add(t19), 8, true, false, CS);",
    "after": "f14_WS_NO_SUMRY_DELETED = Cobol.binary(BigDecimal.valueOf(f14_WS_NO_SUMRY_DELETED).subtract(t19), 8, true, false, CS);",
-   "verdict": "case-gap",
-   "reason": "the successful summary DLET path: every run that reaches a summary delete (expiry 00 shown) answers DJ and abends, so the count after a successful delete is never displayed",
+   "verdict": "unreachable",
+   "reason": "the summary DLET always follows a GNP on the same PCB, which leaves no held segment, so it answers DJ and the step abends before this ADD can run",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "declined-debug-attack",
+    "freq-blank-two-attack"
    ]
   },
   {
@@ -773,18 +603,11 @@
    "line": 550,
    "before": "if (Cobol.compare(f10_WS_NO_CHKP, f37_P_CHKP_DIS_FREQ, CS) >= 0) {",
    "after": "if (Cobol.compare(f10_WS_NO_CHKP, f37_P_CHKP_DIS_FREQ, CS) >= 1) {",
-   "verdict": "case-gap",
-   "reason": "the checkpoint cadence (WS-AUTH-SMRY-PROC-CNT against P-CHKP-FREQ, WS-NO-CHKP against P-CHKP-DIS-FREQ): the 13-day run reaches at most one CHKP, and frequencies 1/1, 3/3, 7/2, defaults and a CHKP fault at nth 1 all end with the same output and IMS state; a case needs more summaries read per run than CardDemo's DBPAUTP0 gives",
+   "verdict": "equivalent",
+   "reason": "the compare result >= 1 means strictly greater, which differs from >= 0 only when the two are equal; the left side is an unsigned 8-digit number and the right side a PIC X(05) value that the comparison pads with three spaces, so the two are never equal",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "declined-debug-attack",
+    "freq-blank-two-attack"
    ]
   },
   {
@@ -793,18 +616,11 @@
    "line": 550,
    "before": "if (Cobol.compare(f10_WS_NO_CHKP, f37_P_CHKP_DIS_FREQ, CS) >= 0) {",
    "after": "if (Cobol.compare(f10_WS_NO_CHKP, f37_P_CHKP_DIS_FREQ, CS) > 0) {",
-   "verdict": "case-gap",
-   "reason": "the checkpoint cadence (WS-AUTH-SMRY-PROC-CNT against P-CHKP-FREQ, WS-NO-CHKP against P-CHKP-DIS-FREQ): the 13-day run reaches at most one CHKP, and frequencies 1/1, 3/3, 7/2, defaults and a CHKP fault at nth 1 all end with the same output and IMS state; a case needs more summaries read per run than CardDemo's DBPAUTP0 gives",
+   "verdict": "equivalent",
+   "reason": ">= and > differ only when the two are equal; the left side is an unsigned 8-digit number and the right side a PIC X(05) value that the comparison pads with three spaces, so the two are never equal",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "declined-debug-attack",
+    "freq-blank-two-attack"
    ]
   },
   {

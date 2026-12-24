@@ -74,10 +74,11 @@ from gitgalaxy.core.receiver_types import (
     js_call_result_heads,
     js_callback_receivers,
     js_factory_lookup,
+    js_factory_of,
     js_field_call_heads,
     js_field_namespaces,
     js_local_value_scopes,
-    js_module_value_names,
+    js_module_values,
     js_param_scopes,
     js_parameter_calls,
     js_type_namespaces,
@@ -7125,7 +7126,7 @@ class StructuralExtractor:
         self._js_field_namespaces: dict[str, str] = {}
         self._js_factories: Callable[[str], frozenset[str]] | None = None
         self._js_field_heads: dict[str, str] = {}
-        self._js_module_values: frozenset[str] = frozenset()
+        self._js_module_values: dict[str, str] = {}
         # `literal_shields` copies of the current file's segments, shared by the class pass and the scope filters
         self._shielded_segments: dict[tuple[str, str], str] = {}
         # Pinned explicitly: LANGUAGE_DEFINITIONS (assigned to this same
@@ -9698,9 +9699,10 @@ class StructuralExtractor:
             (u for u in functions if not u.get("is_synthetic_slice")), key=lambda u: int(u.get("start_idx", 0) or 0)
         )
         starts = sorted((u["start_line"], u["name"]) for u in units)
-        module_values = self._js_module_values - {name for _, name in starts}
+        own_names = {name for _, name in starts}
+        module_values = {n: factory for n, factory in self._js_module_values.items() if n not in own_names}
         # per enclosing unit: each bound name's spans, and the names of the functions written inside it
-        inside: dict[int, tuple[dict[str, list[tuple[int, int]]], set[str]]] = {}
+        inside: dict[int, tuple[dict[str, list[tuple[int, int, str]]], set[str]]] = {}
         around: list[FunctionNode] = []
         for func in units:
             at = int(func.get("start_idx", 0) or 0)
@@ -9712,9 +9714,8 @@ class StructuralExtractor:
             bare = [c for c, quals in func.get("calls_out_qualifiers", {}).items() if "" in quals and c != func["name"]]
             if not bare:
                 continue
-            for c in bare:
-                if c in module_values:
-                    func.setdefault("calls_out_receiver_types", {})[f"@param:{c}"] = "1"
+            # name -> the factory of the innermost binding outside the unit (or "")
+            bound_outside = {c: module_values[c] for c in bare if c in module_values}
             for outer in outers:
                 start = int(outer.get("start_idx", 0) or 0)
                 if start not in inside:
@@ -9722,17 +9723,25 @@ class StructuralExtractor:
                     for _ in range(outer["end_line"] - outer["start_line"] + 1):
                         end = code_stream.find("\n", end) + 1 or len(code_stream)
                     text = self._apply_literal_shield(code_stream[start:end], self.primary_lang_id)
-                    spans: dict[str, list[tuple[int, int]]] = {}
-                    for names, lo, hi, _ in js_param_scopes(text) + js_local_value_scopes(text, self._js_factories):
+                    spans: dict[str, list[tuple[int, int, str]]] = {}
+                    for names, lo, hi, head in js_param_scopes(text) + js_local_value_scopes(text, self._js_factories):
                         for name in names:
-                            spans.setdefault(name, []).append((lo, hi))
+                            spans.setdefault(name, []).append((lo, hi, head))
                     first = bisect.bisect_right(starts, (outer["start_line"], chr(0x10FFFF)))
                     last = bisect.bisect_right(starts, (outer["end_line"], chr(0x10FFFF)))
                     inside[start] = spans, {name for _, name in starts[first:last]}
                 spans, nested = inside[start]
                 for c in bare:
-                    if c not in nested and any(lo <= at - start <= hi for lo, hi in spans.get(c, ())):
-                        func.setdefault("calls_out_receiver_types", {})[f"@param:{c}"] = "1"
+                    covering = [(lo, head) for lo, hi, head in spans.get(c, ()) if lo <= at - start <= hi]
+                    if c not in nested and covering:
+                        head = max(covering)[1]
+                        bound_outside[c] = head[1:] if head.startswith("=") else ""
+            for c, factory in bound_outside.items():
+                types = func.setdefault("calls_out_receiver_types", {})
+                # the unit's own binding, already recorded, hides the outer one
+                if f"@param:{c}" not in types and factory:
+                    types[f"@factory:{c}"] = factory
+                types[f"@param:{c}"] = "1"
 
     def _apply_literal_shield(self, text: str, lang_id: str | None = None) -> str:
         """`_shield_literals` once per (text, language) per file: it is pure, and the file's text is shielded by
@@ -11730,13 +11739,13 @@ class StructuralExtractor:
             # #8161 (X3): the file's struct/class fields, for `self.x` / `this.x` receivers
             self._file_declared_types = file_field_types(lang_id, self._apply_literal_shield(code, lang_id))
         self._js_field_namespaces, self._js_factories = {}, None
-        self._js_field_heads, self._js_module_values = {}, frozenset()
+        self._js_field_heads, self._js_module_values = {}, {}
         if lang_id in ("javascript", "typescript"):
             whole_file = self._apply_literal_shield(code, lang_id)
             self._js_field_namespaces = js_field_namespaces(whole_file)
             self._js_factories = js_factory_lookup(whole_file)
             self._js_field_heads = js_field_call_heads(whole_file)
-            self._js_module_values = js_module_value_names(whole_file, self._js_factories)
+            self._js_module_values = js_module_values(whole_file, self._js_factories)
 
         # KNOWN-MACRO SHIELD (tri-comparison sweep, cpp): a function-like macro's own
         # INVOCATION (`OPCODE(OPCODE_OPERATOR) { ... }`, godot/gdscript_vm.cpp's bytecode
@@ -17654,14 +17663,15 @@ class StructuralExtractor:
         js_code = ""
         js_scopes: list[Any] = []
         js_param_called: set[str] = set()
+        js_factory_calls: dict[str, str] = {}
         if calls_out and qualifiers_seen and self.primary_lang_id in ("javascript", "typescript"):
             js_code = self._apply_literal_shield(block, self.primary_lang_id)
             js_scopes = js_param_scopes(js_code)
             # #10709: a bare call of a parameter (`new Promise(resolve => resolve(1))`) calls no repo function
             bare = [c for c in calls_out if "" in qualifiers_seen.get(c, ()) and c != name]
-            js_param_called = js_parameter_calls(
-                js_code, bare, js_scopes + js_local_value_scopes(js_code, self._js_factories)
-            )
+            bound = js_scopes + js_local_value_scopes(js_code, self._js_factories)
+            js_param_called = js_parameter_calls(js_code, bare, bound)
+            js_factory_calls = {f"@factory:{c}": f for c in js_param_called if (f := js_factory_of(js_code, c, bound))}
 
         receiver_types: dict[str, str] = {}
         cpp_const_method = False
@@ -17724,6 +17734,7 @@ class StructuralExtractor:
                     receiver_types[f"@ns:{r}"] = ns
             # #10709: the call stays in `calls_out_to` (the unit does call it); the resolver draws no edge for it
             receiver_types.update({f"@param:{c}": "1" for c in js_param_called})
+            receiver_types.update(js_factory_calls)
             if self.primary_lang_id == "cpp":
                 hdr_end = receiver_text.find("{")
                 if hdr_end > 0:

@@ -320,3 +320,185 @@ expect = []
 "app/main.c" = "#include \"util.h\"\n\nint main(void) {\n    int util = 1;\n    return util;\n}\n"
 "app/util.h" = "int util(int x);\n"
 "app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\n"
+
+[[case]]
+id = "CALL-C-011"
+kind = "call"
+title = "call in a function whose head is a macro"
+shape = "call:name"
+status = "supported"
+expect = ["app/main.c:close -> app/util.c:util"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n#define SYSCALL(n, t, a) long n(t a)\n\nSYSCALL(close, int, fd) {\n    return util(fd);\n}\n"
+
+[[case]]
+id = "CALL-C-012"
+kind = "call"
+title = "call with arguments over lines in a function whose head is a macro"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["app/main.c:close -> app/util.c:util"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n#define SYSCALL(n, t, a) long n(t a)\n\nSYSCALL(close, int, fd) {\n    return util(\n        fd);\n}\n"
+
+[[case]]
+id = "CALL-C-013"
+kind = "call"
+title = "macro invocation that declares functions, at file scope"
+shape = "call:name"
+status = "gap"
+issue = 11127
+expect = ["app/main.c:<module> -> app/main.c:SLOT"]
+observed = []
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n#define SLOT(n, d) static const char *n(void) { return d; }\n\nSLOT(first, \"x\")\nSLOT(second, \"y\")\n"
+
+[[case]]
+id = "CALL-C-014"
+kind = "call"
+title = "macro invocation over lines at file scope"
+shape = "call:name+multiline"
+status = "gap"
+issue = 11127
+expect = ["app/main.c:<module> -> app/main.c:DOC"]
+observed = []
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n#define DOC(n, s) static const char n[] = s\n\nDOC(update_doc,\n    \"update the map\");\n"
+
+[[case]]
+id = "CALL-C-015"
+kind = "call"
+title = "macro in a file-scope designated initializer"
+shape = "call:name"
+status = "gap"
+issue = 11127
+expect = ["app/main.c:<module> -> app/main.c:ID"]
+observed = []
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n#define ID(x) (#x)\n\nstruct n { const char *name; };\n\nstatic struct n names[] = {\n    [0] = { .name = ID(enter) },\n};\n"
+
+[[case]]
+id = "CALL-C-016"
+kind = "call"
+title = "call inside sizeof at file scope is never run"
+shape = "call:name"
+status = "supported"
+expect = []
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n\nstatic const int n = sizeof(util(1));\n"
+
+[[case]]
+id = "CALL-C-017"
+kind = "call"
+title = "field call inside sizeof at file scope is never run"
+shape = "call:selector+dot"
+status = "supported"
+expect = ["app/main.c:<module> -> app/util.c:util [reference]"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\nstruct ops { int (*cb)(int); };\n\nstatic struct ops s = { util };\nstatic const int n = sizeof(s.cb(1));\n"
+
+[[case]]
+id = "CALL-C-018"
+kind = "call"
+title = "pointer field call inside sizeof at file scope is never run"
+shape = "call:selector+arrow"
+status = "supported"
+expect = ["app/main.c:<module> -> app/util.c:util [reference]"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\nstruct ops { int (*cb)(int); };\n\nstatic struct ops s = { util };\nstatic struct ops *p = &s;\nstatic const int n = sizeof(p->cb(1));\n"
+
+[[case]]
+id = "CALL-C-019"
+kind = "call"
+title = "call of the function a call returned"
+shape = "call:chained+in-fn"
+status = "supported"
+expect = ["app/main.c:main -> app/main.c:get"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\ntypedef int (*fn)(int);\n\nstatic fn get(void) { return util; }\n\nint main(void) {\n    return get()(1);\n}\n"
+
+[[case]]
+id = "CALL-C-020"
+kind = "call"
+title = "call of a returned function with arguments over lines"
+shape = "call:chained+in-fn+multiline"
+status = "supported"
+expect = ["app/main.c:main -> app/main.c:get"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\ntypedef int (*fn)(int);\n\nstatic fn get(void) { return util; }\n\nint main(void) {\n    return get()(\n        1);\n}\n"
+
+[[case]]
+id = "CALL-C-021"
+kind = "call"
+title = "call in a function with a macro around its return type"
+shape = "call:name+in-fn"
+status = "gap"
+issue = 11127
+expect = ["app/main.c:main -> app/util.c:util"]
+observed = []
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n#define API(t) t\n\nAPI(int)\nmain(void)\n{\n    return util(1);\n}\n"
+
+[[case]]
+id = "CALL-C-022"
+kind = "call"
+title = "call through a struct field over lines"
+shape = "call:selector+dot+in-fn+multiline"
+status = "out-of-contract"
+why = "the callee is the value a struct field holds at run time; the contract has no data flow (calls_out C1). The `{ util }` initializer is drawn as the reference edge"
+expect = ["app/main.c:main -> app/util.c:util"]
+observed = ["app/main.c:main -> app/util.c:util [reference]"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\nstruct ops { int (*cb)(int); };\n\nint main(void) {\n    struct ops s = { util };\n    return s.cb(\n        1);\n}\n"
+
+[[case]]
+id = "CALL-C-023"
+kind = "call"
+title = "call through a struct pointer over lines"
+shape = "call:selector+arrow+in-fn+multiline"
+status = "out-of-contract"
+why = "the callee is the value a struct field holds at run time; the contract has no data flow (calls_out C1). The `{ util }` initializer is drawn as the reference edge"
+expect = ["app/main.c:main -> app/util.c:util"]
+observed = ["app/main.c:main -> app/util.c:util [reference]"]
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\nstruct ops { int (*cb)(int); };\n\nint main(void) {\n    struct ops s = { util };\n    struct ops *p = &s;\n    return p->cb(\n        1);\n}\n"
+
+[[case]]
+id = "CALL-C-024"
+kind = "call"
+title = "call through a dereferenced function pointer over lines"
+shape = "call:other+in-fn+multiline"
+status = "out-of-contract"
+why = "the callee is the value a local function pointer holds at run time; the contract has no data flow (calls_out C1)"
+expect = ["app/main.c:main -> app/util.c:util"]
+observed = []
+[case.files]
+"app/util.h" = "int util(int x);\nint other(int x);\n"
+"app/util.c" = "#include \"util.h\"\n\nint util(int x) { return x + 1; }\nint other(int x) { return x; }\n"
+"app/main.c" = "#include \"util.h\"\n\nint main(void) {\n    int (*fp)(int) = util;\n    return (*fp)(\n        1);\n}\n"

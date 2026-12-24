@@ -63,7 +63,7 @@ python3 tests/tools/java_cleanup.py prove CASE --clean DIR --work W [--first-dif
     [--note "what changed"]
 ```
 
-It copies the det port, drops the det files your files replace (same path; a det sibling whose name starts with yours,
+It also fails when the contract's entry points are not kept. It copies the det port, drops the det files your files replace (same path; a det sibling whose name starts with yours,
 such as `FooServiceParas` beside `FooService`), lays your files over it, proves the case and prints one verdict:
 
 ```

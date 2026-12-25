@@ -1003,22 +1003,7 @@ def _amount_cases() -> list[tuple[str, str]]:
 
 @pytest.mark.parametrize(
     "picture",
-    [
-        "ZZ.ZZ",
-        "Z9.9Z",
-        "9V99",
-        "--9.99",
-        "++9.99",
-        "$9.99",
-        "99,99.99",
-        ",999.99",
-        "999",
-        "9.99CR",
-        "+9.99-",
-        "9.",
-        "Z9Z.99",
-        "9(25).99",
-    ],  # fmt: skip
+    "ZZ.ZZ Z9.9Z 9V99 --9.99 ++9.99 $9.99 99,99.99 ,999.99 999 9.99CR +9.99- 9. Z9Z.99 9(25).99".split(),
 )
 def test_an_amount_picture_outside_the_pattern_is_kept(picture: str) -> None:
     assert I._amount_pattern(picture, len(I._expanded_picture(picture)), False) is None

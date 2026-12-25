@@ -1370,7 +1370,8 @@
     "putText",
     "fixedBytes",
     "fit",
-    "moveText"
+    "moveText",
+    "moveTextInto"
    ],
    "ibm": {
     "doc": "cobol-lr",

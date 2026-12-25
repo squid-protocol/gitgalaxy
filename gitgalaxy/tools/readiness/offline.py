@@ -148,7 +148,13 @@ def installed() -> bool:
     return _installed
 
 
-def guarded_scan(target: Path, out_dir: Path, timeout: int = 3600, verbose: bool = False) -> Path:
+def guarded_scan(
+    target: Path,
+    out_dir: Path,
+    timeout: int = 3600,
+    verbose: bool = False,
+    source_encoding: str | None = None,
+) -> Path:
     """`galaxy_ir.scan_to_db`'s scan, offline and writing nothing into `target`: galaxyscope `--db-only` (which opens
     no dependency cache) with `--no-dependency-cache` as well, git history off, the guard installed in the child.
     Its console output is shown only with `verbose` or on failure (it is the local terminal, never the report)."""
@@ -166,6 +172,8 @@ def guarded_scan(target: Path, out_dir: Path, timeout: int = 3600, verbose: bool
         "--output",
         str(out_dir),
     ]
+    if source_encoding:
+        argv.extend(["--source-encoding", source_encoding])
     res = subprocess.run(  # noqa: S603 -- this interpreter + a fixed bootstrap; target/out_dir are argv entries
         argv,
         env=env,

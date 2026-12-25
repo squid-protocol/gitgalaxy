@@ -70,6 +70,10 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
         action="store_true",
         help="skip the translate-only dry run (whole / holes / refused per program); the inventory alone",
     )
+    p.add_argument(
+        "--source-encoding",
+        help="declared source code page or GLOB=CODEC map (e.g. cp037, cp500, *.cpy=cp037) for EBCDIC / legacy files",
+    )
     p.add_argument("--verbose", action="store_true", help="show the scan's own console output")
 
 
@@ -88,10 +92,13 @@ def build(
     redact_key: bytes | None = None,
     verbose: bool = False,
     translate: bool = True,
+    source_encoding: str | None = None,
 ) -> dict[str, Any]:
     """The report of `estate`, offline. Raises on a scan failure."""
+    from gitgalaxy.core.source_text import parse_source_encoding
     from gitgalaxy.tools.readiness import offline
 
+    parsed_encoding = parse_source_encoding(source_encoding)
     offline.install()
     from gitgalaxy.tools.readiness.inventory import scan_estate
     from gitgalaxy.tools.readiness.schema import project
@@ -99,20 +106,29 @@ def build(
     scans: list[Path] = []
 
     def scan(target: Path, out_dir: Path) -> Path:
-        scans.append(offline.guarded_scan(target, out_dir, verbose=verbose))
+        scans.append(offline.guarded_scan(target, out_dir, verbose=verbose, source_encoding=source_encoding))
         return scans[-1]
 
     with tempfile.TemporaryDirectory(prefix="gitgalaxy-assess-") as tmp:
         if _inside(Path(tmp), estate):
             raise RuntimeError("the temporary directory is inside the estate: set TMPDIR elsewhere")
         root = estate.resolve()
-        inv = scan_estate(root, Path(tmp), scan=scan, estate_opt=options)
-        outcomes = _translate_only(root, Path(tmp), options, inv, scans[-1] if scans else None) if translate else None
+        inv = scan_estate(root, Path(tmp), scan=scan, estate_opt=options, source_encoding=parsed_encoding)
+        outcomes = (
+            _translate_only(root, Path(tmp), options, inv, scans[-1] if scans else None, parsed_encoding)
+            if translate
+            else None
+        )
     return project(inv, redact_key=redact_key, tool_version=tool_version(), translation=outcomes)
 
 
 def _translate_only(
-    estate: Path, tmp: Path, options: dict[str, Any] | None, inv: dict[str, Any], scan_db: Path | None = None
+    estate: Path,
+    tmp: Path,
+    options: dict[str, Any] | None,
+    inv: dict[str, Any],
+    scan_db: Path | None = None,
+    source_encoding: Any = None,
 ):
     """The translate-only dry run (dryrun.py) of every COBOL program the inventory parsed: no Docker, Db2 or JDK.
     #5649: on the engine's record layouts from the inventory's own scan (`scan_db`), the translator's checked against them."""
@@ -122,7 +138,14 @@ def _translate_only(
 
     unparsed = {u["program"] for u in inv.get("unparsed_programs", [])}
     programs = [estate / rel for rel in sorted(inv.get("eras", {}).get("programs", {})) if rel not in unparsed]
-    return dry_run(estate, [*copy_dirs(estate), tmp / "bms", C.COPY], options, programs, scan_db=scan_db)
+    return dry_run(
+        estate,
+        [*copy_dirs(estate), tmp / "bms", C.COPY],
+        options,
+        programs,
+        scan_db=scan_db,
+        source_encoding=source_encoding,
+    )
 
 
 def run(args: argparse.Namespace) -> int:
@@ -156,6 +179,14 @@ def run(args: argparse.Namespace) -> int:
         options, notices = options_from_jcl(args.jcl)
         for line in notices:
             print(f"gitgalaxy assess: --jcl: {line}", file=sys.stderr)
+    source_encoding = getattr(args, "source_encoding", None)
+    if source_encoding is not None:
+        from gitgalaxy.core.source_text import parse_source_encoding
+
+        try:
+            parse_source_encoding(source_encoding)
+        except ValueError as exc:
+            return _fail(f"--source-encoding: {exc}")
     key = None
     if args.redact:
         key = args.redact_key_file.read_bytes().strip() if args.redact_key_file else os.urandom(32)
@@ -169,7 +200,14 @@ def run(args: argparse.Namespace) -> int:
         # a clean `pip install gitgalaxy` has no COBOL parser: say so, rather than report every program as refused
         print("gitgalaxy assess: translate-only dry run skipped: pip install gitgalaxy[translator]", file=sys.stderr)
         translate = False
-    report = build(estate, options=options, redact_key=key, verbose=args.verbose, translate=translate)
+    report = build(
+        estate,
+        options=options,
+        redact_key=key,
+        verbose=args.verbose,
+        translate=translate,
+        source_encoding=source_encoding,
+    )
     problems = check(report)
     if problems:
         for line in problems[:20]:
@@ -207,6 +245,19 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines.append(
             f"- **Dry-run translation:** `{tr.get(WHOLE, 0)}` whole, "
             f"`{tr.get(HOLES, 0)}` with holes, `{tr.get(REFUSED, 0)}` refused"
+        )
+    ambiguities = report.get("copybook_ambiguities") or []
+    if ambiguities:
+        lines.append(
+            f"- **Ambiguous copybooks:** `{len(ambiguities)}` member(s) have differing copies in multiple libraries"
+        )
+    guesses = report.get("copybook_guesses") or []
+    if guesses:
+        lines.append(f"- **Guessed copybooks:** `{len(guesses)}` member(s) resolved by body-judged fallback")
+    ebcdic_n = sum(1 for r in report.get("programs", []) if r.get("reason") == "UndeclaredEbcdicRefused")
+    if ebcdic_n:
+        lines.append(
+            f"- **Undeclared EBCDIC:** `{ebcdic_n}` program(s) refused as raw EBCDIC — re-run with `--source-encoding` (e.g. `cp037`, `cp500`)"
         )
     if by_era:
         lines += ["", "## CICS Eras", "", "| Era | Programs |", "|---|---:|"]

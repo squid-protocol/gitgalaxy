@@ -252,6 +252,13 @@ def main() -> int:
                 f"translate-only dry run {'ran' if translated else 'skipped'} as expected",
                 failures,
             )
+            if with_extra and translated:
+                tr = report["totals"]["translation"]
+                check(
+                    int(tr.get("whole", 0)) >= 1 and int(tr.get("refused", 0)) == 0,
+                    f"translator extra actually translated ONLINE1 whole (got {tr})",
+                    failures,
+                )
             check(
                 (NOTICE in res.stderr) == (not with_extra),
                 "the skip notice appears exactly when the extra is absent",

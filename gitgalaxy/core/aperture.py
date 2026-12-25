@@ -929,6 +929,12 @@ class ApertureFilter:
         if ext.lower() in self._BODY_JUDGED_MEMBER_EXTENSIONS:
             return True, size_bytes, "Passed (COPY member extension -> body decides)"
 
+        # #11988: z/OS PDS dataset-qualified member filenames (`PAYR.COPYLIB(MEMBER)` / `PAYR.COPYLIB.MEMBER`)
+        from gitgalaxy.core.copy_libraries import pds_member_name
+
+        if pds_member_name(path_obj.name) is not None and _head_is_text(path_obj):
+            return True, size_bytes, "Passed (PDS member name -> body decides)"
+
         # #2555: defensive -- never emit a malformed extension into user-facing text.
         # The census is now dequoted upstream (git ls-files -z), but any path that
         # reaches here carrying stray bytes (a quotepath artifact, a non-git census

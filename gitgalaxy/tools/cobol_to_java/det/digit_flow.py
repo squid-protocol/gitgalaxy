@@ -366,7 +366,8 @@ class _Flow:
 
     def walk(self, start: int, stop: int, state: State) -> State:
         """The state after the paragraphs [start, stop), fallen through in order and joined by their forward GO TOs."""
-        outer, jumps = self.frame, {}
+        outer = self.frame
+        jumps: dict[int, State] = {}
         for at in range(start, stop):
             state = _meet(state, jumps.pop(at, None))
             self.frame = (at, stop, jumps)

@@ -3,6 +3,7 @@
   "job": "S4-ACCOUNTS",
   "corpus": "cics-banking-sample-application-cbsa",
   "cycle": true,
+  "java_chain": true,
   "steps": [
     {
       "case": "cbsa-bankdata-bankdat0-idcams",

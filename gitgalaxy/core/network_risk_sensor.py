@@ -874,6 +874,7 @@ class NetworkRiskSensor:
                 and target_langs
                 and file_facts
                 and (file_facts.get(hit) or ("", False))[0] not in target_langs
+                and not (src_def.get("import_named_file_any_language") and self._spells_file(token, hit))
             ):
                 return None
             return hit
@@ -1940,6 +1941,11 @@ class NetworkRiskSensor:
         name = token.rsplit("/", 1)[-1]
         same = [c for c in dict.fromkeys(resolution_map.get(name, ())) if self._path_ends_with(c, token)]
         return same[0] if len(same) == 1 else None
+
+    def _spells_file(self, target_token: str, path: str) -> bool:
+        """#10715: the token carries `path`'s extension and `path` ends with it: an include, not a module name."""
+        token = LEADING_RELATIVE_MARKER.sub("", target_token.replace("\\", "/")).strip("/")
+        return bool(posixpath.splitext(token)[1]) and self._path_ends_with(path, token)
 
     def _resolve_header_forwarder(self, target_token: str, resolution_map: dict[str, list[str]]) -> str | None:
         """#6266: `<de/EmbeddedApp>` -> .../de/embeddedapp.h, or None.

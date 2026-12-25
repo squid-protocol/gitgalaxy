@@ -259,10 +259,8 @@ id = "CALL-MAT-004"
 kind = "call"
 title = "call a package function by its dotted name"
 shape = "call:method+dotted"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = ["app.m:app -> +a/+b/fn.m:fn"]
-observed = []
 [case.files]
 "app.m" = '''
 function app()
@@ -440,6 +438,47 @@ end
 '''
 "helper.m" = '''
 function r = helper(x)
+  r = x;
+end
+'''
+
+[[case]]
+id = "CALL-MAT-013"
+kind = "call"
+title = "construct a package class by its dotted name"
+shape = "call:method"
+status = "supported"
+expect = ["app.m:app -> +a/Box.m:Box"]
+[case.files]
+"app.m" = '''
+function app()
+  b = a.Box(1);
+end
+'''
+"+a/Box.m" = '''
+classdef Box
+  methods
+    function obj = Box(x)
+    end
+  end
+end
+'''
+
+[[case]]
+id = "CALL-MAT-014"
+kind = "call"
+title = "dotted name of a package the repo does not have (decoy: library)"
+shape = "call:method+dotted"
+status = "supported"
+expect = []
+[case.files]
+"app.m" = '''
+function app()
+  lib.b.fn(1);
+end
+'''
+"+a/+b/fn.m" = '''
+function r = fn(x)
   r = x;
 end
 '''

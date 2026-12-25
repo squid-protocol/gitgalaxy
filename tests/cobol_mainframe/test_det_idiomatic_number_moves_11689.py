@@ -1,0 +1,367 @@
+"""#11689: under --idiomatic a DTO's numeric load is moveNumber, and an integer constant into a binary item is
+Cobol.putBinary. A DISPLAY or binary
+integer into a binary item is moveDigits / moveBinary, which keep Cobol.move for a value the receiver does not
+hold as it is."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from gitgalaxy.tools.cobol_to_java.det import idiomatic as I
+from gitgalaxy.tools.cobol_to_java.det import program as P
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from javac_server import javac as javac_run
+
+DECLS = """\
+    private final Field f_Z = Field.zoned(s, 0, 4, 0, false, false, false);
+    private final Field f_P = Field.packed(s, 4, 4, 0, true);
+    private final Field f_H = Field.binary(s, 8, 4, 0, true, false);
+    private final Field f_U = Field.binary(s, 10, 4, 0, false, false);
+    private final Field f_D = Field.binary(s, 12, 18, 0, true, false);
+    private final Field f_V = Field.binary(s, 20, 4, 2, true, false);
+    private final Field f_S = Field.zoned(s, 24, 4, 0, true, false, false);
+    private final Field f_W = Field.zoned(s, 28, 9, 0, false, false, false);
+    private final Field f_Q = Field.binary(s, 40, 10, 0, false, false);
+    private static final BigDecimal D0 = new BigDecimal("0");
+    private static final BigDecimal DM1 = new BigDecimal("-1");
+    private static final BigDecimal D12 = new BigDecimal("12.5");
+    private static final BigDecimal DBIG = new BigDecimal("123456");
+    private static final BigDecimal DLONG = new BigDecimal("123456789012");
+    private Field pack_g() {
+        return f_H;
+    }
+"""
+IN_H = "Field.binary(s, base + 33, 4, 0, true, false)"
+
+
+def _java(line: str) -> str:
+    return "class C {\n" + DECLS + f"        {line}\n}}\n"
+
+
+def _load(getter: str) -> str:
+    return f"{getter} == null ? BigDecimal.ZERO : new BigDecimal({getter}.toString())"
+
+
+def _entry(getter: str, index: str) -> str:
+    return (
+        f"{getter} == null || {getter}.size() <= {index} ? BigDecimal.ZERO : "
+        f"new BigDecimal({getter}.get({index}).toString())"
+    )
+
+
+@pytest.mark.parametrize(
+    "receiver",
+    [
+        "f_Z",
+        "f_P",
+        "f_H",
+        "f_Z.at(Cobol.toInt(f_Z))",
+        "pack_g()",
+        "Field.zoned(s, base + 33, 1, 0, false, false, false)",
+        "Field.packed(s, base + 9, 7, 2, true)",
+        "Field.alphanumeric(s, base + 169 + i * 8, 8, false)",
+    ],
+)
+def test_a_dto_load_is_the_helper(receiver: str) -> None:
+    out, count = I.plain_number_move(_java(f"Cobol.move({_load('d.getX()')}, {receiver}, CS);"))
+    assert count == 1
+    assert f"        moveNumber(d.getX(), {receiver});\n" in out
+    assert I._MOVE_NUMBER_HELPER in out
+    assert I._MOVE_ENTRY_HELPER not in out
+
+
+def test_a_table_load_is_the_helper_with_the_occurrence() -> None:
+    line = f"for (int i = 0; i < 7; i++) {{ Cobol.move({_entry('d.getX()', 'i')}, {IN_H}, CS); }}"
+    out, count = I.plain_number_move(_java(line))
+    assert count == 1
+    assert f"for (int i = 0; i < 7; i++) {{ moveNumber(d.getX(), i, {IN_H}); }}" in out
+    assert I._MOVE_NUMBER_HELPER in out and I._MOVE_ENTRY_HELPER in out
+    assert out.endswith("}\n")
+
+
+@pytest.mark.parametrize(
+    "sender, receiver, plain",
+    [
+        ("DM1", "f_H", "Cobol.putBinary(f_H, -1);"),
+        ("DM1", "f_D.at(2)", "Cobol.putBinary(f_D.at(2), -1);"),
+        ("D0", "f_U", "Cobol.putBinary(f_U, 0);"),
+        ("BigDecimal.valueOf(9999)", "f_U", "Cobol.putBinary(f_U, 9999);"),
+        ("DLONG", "f_D", "Cobol.putBinary(f_D, 123456789012L);"),
+        ("DM1", IN_H, f"Cobol.putBinary({IN_H}, -1);"),
+    ],
+)
+def test_an_integer_constant_into_binary(sender: str, receiver: str, plain: str) -> None:
+    out, count = I.plain_number_move(_java(f"Cobol.move({sender}, {receiver}, CS);"))
+    assert count == 1
+    assert f"        {plain}\n" in out
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        f"Cobol.move({_load('d.getX()').replace('d.getX().toString', 'd.getY().toString')}, f_Z, CS);",
+        f"Cobol.move({_entry('d.getX()', 'i').replace('.get(i)', '.get(j)')}, f_Z, CS);",
+        "Cobol.move(v == null ? BigDecimal.ONE : new BigDecimal(v.toString()), f_Z, CS);",
+        "Cobol.move(D12, f_H, CS);",
+        "Cobol.move(DBIG, f_H, CS);",  # past the PICTURE: TRUNC decides
+        "Cobol.move(DM1, f_U, CS);",  # the sign is dropped
+        "Cobol.move(D0, f_V, CS);",  # decimal places
+        "Cobol.move(D0, Field.binary(s, 0, 4, 2, true, false), CS);",
+        "Cobol.move(D0, f_P, CS);",
+        "Cobol.move(D0, f_Z, CS);",
+        "Cobol.move(D0, pack_g(), CS);",
+        "Cobol.move(f_S, f_H, CS);",  # a signed zoned sender
+        "Cobol.move(f_Z, f_V, CS);",  # decimal places
+        "Cobol.move(f_V, f_H, CS);",
+        "Cobol.move(f_Q, f_D, CS);",  # an unsigned doubleword does not fit a long
+        "Cobol.move(f_Z.ref(1, 2, CS), f_H, CS);",
+        "Cobol.move(f_P, f_H, CS);",
+        "Cobol.move(f_Z, f_P, CS);",
+        "Cobol.move(pack_g(), f_H, CS);",
+        "Cobol.move(other, f_H, CS);",
+        f"// Cobol.move({_load('d.getX()')}, f_Z, CS);",
+    ],
+)
+def test_other_moves_keep_the_runtime(call: str) -> None:
+    java = _java(call)
+    assert I.plain_number_move(java) == (java, 0)
+
+
+IN_Z = "Field.zoned(s, base + 2, 4, 0, false, false, false)"
+
+
+@pytest.mark.parametrize(
+    "sender, receiver, plain",
+    [
+        ("f_Z", "f_H", "moveDigits(f_Z, f_H);"),
+        ("f_W", "f_D.at(2)", "moveDigits(f_W, f_D.at(2));"),
+        ("f_Z.at(i)", "f_U", "moveDigits(f_Z.at(i), f_U);"),
+        ("f_W", "f_H", "moveDigits(f_W, f_H, 9999);"),
+        (IN_Z, IN_H, f"moveDigits({IN_Z}, {IN_H});"),
+        ("f_H", "f_H.at(2)", "moveBinary(f_H, f_H.at(2), -9999, 9999);"),
+        ("f_D", "f_U", "moveBinary(f_D, f_U, 0, 9999);"),
+        ("f_U", IN_H, f"moveBinary(f_U, {IN_H}, -9999, 9999);"),
+        ("f_H", "f_D", "moveBinary(f_H, f_D, -999999999999999999L, 999999999999999999L);"),
+    ],
+)
+def test_an_integer_item_into_binary(sender: str, receiver: str, plain: str) -> None:
+    line = f"Cobol.move({sender}, {receiver}, CS);"
+    out, count = I.plain_number_move(_java(f"{line}\n        {line}"))
+    assert count == 2
+    assert f"        {plain}\n        {plain}\n" in out
+    helpers = [I._MOVE_DIGITS_HELPER, I._MOVE_NARROW_HELPER, I._MOVE_BINARY_HELPER]
+    assert sorted(out.count(h) for h in helpers) == [0, 0, 1]
+
+
+def test_a_table_property_of_strings_is_a_string_sender() -> None:
+    java = (
+        "class C {\n"
+        + DECLS
+        + (
+            '        Cobol.move(d.getX() == null || d.getX().size() <= i ? "" : d.getX().get(i), '
+            "Field.alphanumeric(s, base + i * 8, 8, false), CS);\n}\n"
+        )
+    )
+    out, count = I.plain_text_move(java)
+    assert count == 1
+    assert "Cobol.fixedBytes(d.getX() == null" in out
+    assert not I._null_safe_string('d.getX() == null || d.getX().size() <= i ? "" : d.getX().get(j)')
+
+
+HARNESS = """\
+import com.example.cobolrt.*;
+import java.math.BigDecimal;
+import java.nio.charset.Charset;
+import java.util.Arrays;
+
+public class Diff {
+    public static void main(String[] args) {
+        for (String name : new String[] {"ISO-8859-1", "IBM037"}) {
+            Charset cs = Charset.forName(name);
+            for (int digits = 1; digits <= 18; digits++) {
+                long max = 1;
+                for (int i = 0; i < digits; i++) max *= 10;
+                max -= 1;
+                for (boolean signed : new boolean[] {true, false}) {
+                    for (boolean nat : new boolean[] {true, false}) {
+                        for (long v : new long[] {0, 1, -1, 7, max, -max, max / 3, -(max / 3)}) {
+                            if (v < 0 && !signed) continue;
+                            Storage a = new Storage(12);
+                            Storage b = new Storage(12);
+                            Arrays.fill(a.bytes, (byte) 0x5A);
+                            Arrays.fill(b.bytes, (byte) 0x5A);
+                            Cobol.move(BigDecimal.valueOf(v), Field.binary(a, 2, digits, 0, signed, nat), cs);
+                            Cobol.putBinary(Field.binary(b, 2, digits, 0, signed, nat), v);
+                            if (!Arrays.equals(a.bytes, b.bytes)) {
+                                throw new AssertionError(name + " " + digits + " " + signed + " " + nat + " " + v);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        System.out.println("same");
+    }
+}
+"""
+
+
+def test_the_runtime_writes_the_same_binary_bytes(tmp_path) -> None:
+    assert _run_java(tmp_path, "Diff", HARNESS) == "same"
+
+
+PROOF = """\
+import com.example.cobolrt.*;
+import java.math.BigDecimal;
+import java.nio.charset.Charset;
+import java.util.Arrays;
+
+public class Moves {
+    static Charset CS;
+    static int compared;
+__HELPERS__
+    interface Move {
+        void run(Field from, Field to);
+    }
+
+    static String outcome(Storage s, Field from, Field to, Move move) {
+        String thrown = "";
+        try {
+            move.run(from, to);
+        } catch (RuntimeException e) {
+            thrown = e.getClass().getName() + " " + e.getMessage();
+        }
+        return thrown + Arrays.toString(s.bytes);
+    }
+
+    interface Make {
+        Field of(Storage s, int at);
+    }
+
+    static void same(byte[] sender, Make from, Make to, Move helper, String what) {
+        String[] got = new String[2];
+        for (int k = 0; k < 2; k++) {
+            Storage s = new Storage(48);
+            Arrays.fill(s.bytes, (byte) 0x5A);
+            System.arraycopy(sender, 0, s.bytes, 0, sender.length);
+            Field a = from.of(s, 0);
+            Field b = to.of(s, 24);
+            got[k] = outcome(s, a, b, k == 0 ? (x, y) -> Cobol.move(x, y, CS) : helper);
+        }
+        compared++;
+        if (!got[0].equals(got[1])) throw new AssertionError(what + " " + got[0] + " != " + got[1]);
+    }
+
+    static void digits(String mode) {
+        for (int n = 1; n <= 18; n++) {
+            for (int m = 1; m <= 18; m++) {
+                int sent = n, held = m;
+                long most = 1;
+                for (int i = 0; i < m; i++) most *= 10;
+                long top = most - 1;
+                String[] senders = {String.format("%0" + n + "d", Math.min(top, Long.parseLong("9".repeat(n)))),
+                        String.format("%0" + n + "d", n > m ? most : 0),
+                        "9".repeat(n), "0".repeat(n), "123456789012345678".substring(0, n),
+                        " ".repeat(n), "A".repeat(n), "1".repeat(n - 1) + " ", "1".repeat(n - 1) + "J",
+                        "\\u0000".repeat(n), "\\u00ff".repeat(n)};
+                for (String text : senders) {
+                    byte[] bytes = text.getBytes(CS);
+                    if (text.startsWith("\\u0000") || text.startsWith("\\u00ff")) {
+                        Arrays.fill(bytes, (byte) (text.charAt(0) == 0 ? 0 : 0xFF));
+                    }
+                    Move plain = (a, b) -> moveDigits(a, b, top);
+                    if (n <= m) plain = (a, b) -> moveDigits(a, b);
+                    for (int shape = 0; shape < 4; shape++) {
+                        boolean signed = shape % 2 == 0, nat = shape / 2 == 0;
+                        same(bytes, (s, at) -> Field.zoned(s, at, sent, 0, false, false, false),
+                                (s, at) -> Field.binary(s, at, held, 0, signed, nat),
+                                plain,
+                                mode + " digits " + n + " " + m + " " + signed + " " + nat + " " + text);
+                    }
+                }
+            }
+        }
+    }
+
+    static void binary(String mode) {
+        int[] widths = {1, 2, 4, 5, 8, 9, 10, 18};
+        for (int n : widths) {
+            for (int m : widths) {
+                for (int shape = 0; shape < 16; shape++) {
+                    boolean fromSigned = (shape & 1) != 0, fromNat = (shape & 2) != 0;
+                    boolean toSigned = (shape & 4) != 0, toNat = (shape & 8) != 0;
+                    if (!fromSigned && n > 9) continue;
+                    long max = 1;
+                    for (int i = 0; i < m; i++) max *= 10;
+                    max -= 1;
+                    long top = max;
+                    for (long v : new long[] {0, 1, -1, 9, 10, max, max + 1, -max, -max - 1, 32767, -32768, 65535,
+                            2147483647L, -2147483648L, Long.MAX_VALUE, Long.MIN_VALUE, 0x5A5A5A5A5A5A5A5AL}) {
+                        Storage s = new Storage(8);
+                        Cobol.putBinary(Field.binary(s, 0, n, 0, fromSigned, fromNat), v);
+                        Field from = Field.binary(s, 0, n, 0, fromSigned, fromNat);
+                        int w = n;
+                        same(Arrays.copyOf(s.bytes, from.length()),
+                                (st, at) -> Field.binary(st, at, w, 0, fromSigned, fromNat),
+                                (st, at) -> Field.binary(st, at, m, 0, toSigned, toNat),
+                                (a, b) -> moveBinary(a, b, toSigned ? -top : 0, top),
+                                mode + " binary " + n + " " + m + " " + shape + " " + v);
+                    }
+                }
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        for (String name : new String[] {"ISO-8859-1", "IBM037"}) {
+            CS = Charset.forName(name);
+            for (boolean std : new boolean[] {false, true}) {
+                for (boolean opt : new boolean[] {false, true}) {
+                    for (boolean pfd : new boolean[] {false, true}) {
+                        Cobol.swapTruncBinary(std);
+                        Cobol.swapTruncOpt(opt);
+                        Cobol.swapNumprocPfd(pfd);
+                        String mode = name + " " + std + " " + opt + " " + pfd;
+                        digits(mode);
+                        binary(mode);
+                    }
+                }
+            }
+        }
+        System.out.println("same " + (compared > 100000));
+    }
+}
+"""
+
+
+def _run_java(tmp_path, name: str, source: str) -> str:
+    javac, java = shutil.which("javac"), shutil.which("java")
+    if not javac or not java:
+        pytest.skip("no JDK")
+    runtime = tmp_path / "com" / "example" / "cobolrt"
+    runtime.mkdir(parents=True)
+    for file in [*P.RUNTIME.glob("*.java"), *(P.RUNTIME / "standalone").glob("*.java")]:
+        text = file.read_text(encoding="utf-8").replace("__PACKAGE__", "com.example")
+        (runtime / file.name).write_text(text, encoding="utf-8")
+    (tmp_path / f"{name}.java").write_text(source, encoding="utf-8")
+    out = tmp_path / "out"
+    argv = [javac, "-encoding", "UTF-8", "-d", str(out), "-sourcepath", str(tmp_path), str(tmp_path / f"{name}.java")]
+    built = javac_run(argv, capture_output=True, encoding="utf-8")
+    assert built.returncode == 0, built.stderr
+    res = subprocess.run(
+        [java, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(out), name],
+        capture_output=True,
+        encoding="utf-8",
+    )
+    return res.stdout.strip() or res.stderr
+
+
+def test_the_move_helpers_write_what_the_runtime_writes(tmp_path) -> None:
+    helpers = I._MOVE_DIGITS_HELPER + I._MOVE_NARROW_HELPER + I._MOVE_BINARY_HELPER
+    assert _run_java(tmp_path, "Moves", PROOF.replace("__HELPERS__", helpers)) == "same true"

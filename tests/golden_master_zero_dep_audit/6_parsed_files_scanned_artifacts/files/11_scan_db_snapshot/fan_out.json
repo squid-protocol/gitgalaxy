@@ -53085,7 +53085,7 @@
         "bail@54": 0,
         "check_for_persona_support@36": 0,
         "check_return@69": 1,
-        "create_persona@347": 4,
+        "create_persona@347": 5,
         "destroy_persona@432": 1,
         "expect_failure@90": 1,
         "get_created_id@334": 0,

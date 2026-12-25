@@ -96904,10 +96904,14 @@
       },
       "fortran/wrf/regtest.csh": {
         "Anonymous_Block_[Truncated]@24": [
+          "uname",
           "xlf",
           "module",
+          "grep",
+          "cut",
           "endif",
           "mkdir",
+          "hostname",
           "setenv",
           "unalias",
           "ls",
@@ -96915,8 +96919,9 @@
           "foreach",
           "rsh",
           "ping",
-          "grep",
+          "pwd",
           "end",
+          "date",
           "unsetenv",
           "io_bin",
           "em_real",
@@ -97068,11 +97073,11 @@
           "touch",
           "lslpp",
           "head",
+          "awk",
           "version_info",
           "pgf90",
           "tail",
           "g95",
-          "uname",
           "ps",
           "mpd",
           "mpirun",
@@ -97086,6 +97091,7 @@
           "tar",
           "clean",
           "ln",
+          "finger",
           "goto",
           "BUILD_REGARDLESS:",
           "foo",
@@ -97097,6 +97103,7 @@
           "namelist.input",
           "namelist.input.temp",
           "ncdump",
+          "wc",
           "BYPASS_COMP_LOOP_REAL:",
           "nproc_xy",
           "file.foo",
@@ -97111,6 +97118,9 @@
       },
       "fortran/wrf/regtest_hwrf.csh": {
         "Anonymous_Block_[Truncated]@45": [
+          "uname",
+          "hostname",
+          "cut",
           "setenv",
           "endif",
           "unalias",
@@ -97120,7 +97130,9 @@
           "rsh",
           "ping",
           "grep",
+          "pwd",
           "end",
+          "date",
           "unsetenv",
           "mkdir",
           "io_bin",
@@ -97209,11 +97221,11 @@
           "touch",
           "lslpp",
           "head",
+          "awk",
           "version_info",
           "pgf90",
           "tail",
           "g95",
-          "uname",
           "ps",
           "mpd",
           "mpirun",
@@ -97227,6 +97239,7 @@
           "tar",
           "clean",
           "ln",
+          "finger",
           "goto",
           "BUILD_REGARDLESS:",
           "foo",
@@ -97238,6 +97251,7 @@
           "namelist.input",
           "namelist.input.temp",
           "ncdump",
+          "wc",
           "BYPASS_COMP_LOOP_REAL:",
           "nproc_xy",
           "file.foo",
@@ -97250,6 +97264,9 @@
       },
       "fortran/wrf/regtest_nmmnest.csh": {
         "Anonymous_Block_[Truncated]@46": [
+          "uname",
+          "hostname",
+          "cut",
           "setenv",
           "endif",
           "unalias",
@@ -97259,7 +97276,9 @@
           "rsh",
           "ping",
           "grep",
+          "pwd",
           "end",
+          "date",
           "unsetenv",
           "mkdir",
           "io_bin",
@@ -97348,11 +97367,11 @@
           "touch",
           "lslpp",
           "head",
+          "awk",
           "version_info",
           "pgf90",
           "tail",
           "g95",
-          "uname",
           "ps",
           "mpd",
           "mpirun",
@@ -97366,6 +97385,7 @@
           "tar",
           "clean",
           "ln",
+          "finger",
           "goto",
           "BUILD_REGARDLESS:",
           "foo",
@@ -97377,6 +97397,7 @@
           "namelist.input",
           "namelist.input.temp",
           "ncdump",
+          "wc",
           "BYPASS_COMP_LOOP_REAL:",
           "nproc_xy",
           "file.foo",
@@ -220407,7 +220428,9 @@
     },
     "shell/darwin-xnu": {
       "shell/darwin-xnu/MPMMtest_run.sh": {
-        "is_64_bit_env@9": []
+        "is_64_bit_env@9": [
+          "file"
+        ]
       },
       "shell/darwin-xnu/make_posix_availability.sh": {
         "usage@25": []
@@ -220425,6 +220448,7 @@
           "bail",
           "check_return",
           "cat",
+          "get_created_id",
           "test_num",
           "get_persona_info"
         ],
@@ -220966,7 +220990,8 @@
           "head"
         ],
         "usage@3": [
-          "cat"
+          "cat",
+          "basename"
         ]
       },
       "shell/freebsd-src/echo_test.sh": {
@@ -222704,6 +222729,7 @@
         ],
         "save_ztest_artifacts@37": [
           "atf_config_has",
+          "atf_config_get",
           "atf_get",
           "mkdir",
           "mv"
@@ -222829,6 +222855,7 @@
           "rm"
         ],
         "DisplayAlert@42": [
+          "alert",
           "ViewLicenses",
           "InstallAllFirmwares"
         ],
@@ -222881,6 +222908,7 @@
           "makePackageInfo",
           "package",
           "mv",
+          "finddir",
           "rm"
         ],
         "PostFirmwareInstallation@138": [
@@ -222923,15 +222951,19 @@
       },
       "shell/illumos-gate/dircmp.sh": {
         "dodiffs@48": [
+          "file",
+          "basename",
           "pr",
-          "fsize2"
+          "fsize2",
+          "cat"
         ]
       },
       "shell/illumos-gate/exportfs.sh": {
         "bad@61": [],
         "fixopts@41": [
           "ro",
-          "rw"
+          "rw",
+          "sed"
         ]
       },
       "shell/illumos-gate/illumos_13434_chunked_heredoc.sh": {
@@ -224182,7 +224214,8 @@
       },
       "shell/reactos/do_code_format.sh": {
         "usage@9": [
-          "cat"
+          "cat",
+          "basename"
         ],
         "version@4": [
           "basename"

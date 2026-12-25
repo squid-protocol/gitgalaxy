@@ -955,7 +955,8 @@ _EXPORT_DEFAULT_DECL = re.compile(
 # #11127: CommonJS -- a statement assigning `module.exports` / `exports.a`, chained or not (`exports.a = exports.b = c`)
 _CJS_ASSIGN = re.compile(
     r"^[ \t]{0,40}(?:(?:const|let|var)[ \t]{1,40}[A-Za-z_$][\w$]{0,200}[ \t]{0,40}=[ \t]{0,40})?"
-    r"((?:(?:module\.)?exports(?:\.[A-Za-z_$][\w$]{0,200})?[ \t]{0,40}=(?![=>])\s{0,40}){1,8})", re.M
+    r"((?:(?:module\.)?exports(?:\.[A-Za-z_$][\w$]{0,200})?[ \t]{0,40}=(?![=>])\s{0,40}){1,8})",
+    re.M,
 )
 _CJS_TARGET = re.compile(r"(module\.)?exports(?:\.([A-Za-z_$][\w$]{0,200}))?")
 # an inline `require("x")` / `require("x").name` as the value
@@ -1029,6 +1030,7 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
         add("default", found_default.group(1))
     if found_default := _EXPORT_DEFAULT_DECL.search(code):
         add("default", found_default.group(1))
+
     def require(exported: str, found: re.Match) -> None:
         """`exported` (`=`: the module itself) is the value of an inline `require`."""
         spec, prop = found["spec"], found["prop"]

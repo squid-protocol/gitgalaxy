@@ -927,7 +927,7 @@ _NAMESPACE_IMPORT = re.compile(
 # `const { a, b: c } = require("x")`. A name from a package outside the repo is never a repo function.
 _JS_NAMED_IMPORT = re.compile(r"""\bimport\b([^;'"()=]{1,2000}?)\bfrom\s*(['"])([^'"\n]{1,300})\2""")
 _JS_NAMED_REQUIRE = re.compile(
-    r"""\b(?:const|let|var)\s+(\{[^{}]{0,2000}\}|[A-Za-z_$][\w$]*)\s*=\s*require\s*\(\s*(['"])([^'"\n]{1,300})\2\s*\)"""
+    r"""\b(?:const|let|var)\s+(\{[^{}]{0,2000}\}|[A-Za-z_$][\w$]*)\s*=\s*require\s*\(\s*(['"])([^'"\n]{1,300})\2\s*\)(?:\.([A-Za-z_$][\w$]{0,200}))?"""
 )
 _JS_NAME = re.compile(r"[A-Za-z_$][\w$]*")
 # #11127: `export default builder;` -- the local name a default import of this file stands for
@@ -952,22 +952,52 @@ _EXPORT_DEFAULT_DECL = re.compile(
     r"(?!extends\b)([A-Za-z_$][\w$]{0,200})",
     re.M,
 )
-# #11127: CommonJS -- `module.exports = { a, b: c }`, `exports.a = c`, `module.exports = c`, `= require("x")`
-_CJS_EXPORT_OBJECT = re.compile(r"^[ \t]{0,40}module\.exports[ \t]{0,40}=[ \t]{0,40}\{([^{}]{0,2000})\}", re.M)
-_CJS_EXPORT_MEMBER = re.compile(
-    r"^[ \t]{0,40}(?:module\.)?exports\.([A-Za-z_$][\w$]{0,200})[ \t]{0,40}=[ \t]{0,40}"
-    r"([A-Za-z_$][\w$]{0,200})[ \t]{0,40};?[ \t]{0,40}\r?$",
+# #11127: CommonJS -- a statement assigning `module.exports` / `exports.a`, chained or not (`exports.a = exports.b = c`)
+_CJS_ASSIGN = re.compile(
+    r"^[ \t]{0,40}(?:(?:const|let|var)[ \t]{1,40}[A-Za-z_$][\w$]{0,200}[ \t]{0,40}=[ \t]{0,40})?"
+    r"((?:(?:module\.)?exports(?:\.[A-Za-z_$][\w$]{0,200})?[ \t]{0,40}=(?![=>])\s{0,40}){1,8})", re.M
+)
+_CJS_TARGET = re.compile(r"(module\.)?exports(?:\.([A-Za-z_$][\w$]{0,200}))?")
+# an inline `require("x")` / `require("x").name` as the value
+_CJS_REQUIRE = (
+    r"""require\([ \t]{0,40}(?P<quote>['"])(?P<spec>[^'"\n]{1,300})(?P=quote)[ \t]{0,40}\)"""
+    r"""(?:\.(?P<prop>[A-Za-z_$][\w$]{0,200}))?"""
+)
+_CJS_ITEM_REQUIRE = re.compile(_CJS_REQUIRE)
+_CJS_VALUE = re.compile(  # the value ends its statement: nothing on the next line continues it
+    rf"(?:{_CJS_REQUIRE}|(?P<name>[A-Za-z_$][\w$]{{0,200}}))"
+    r"[ \t]{0,40}(?:;|(?=\r?$)(?!\s{0,40}[.(\[?|&+]))",
     re.M,
 )
-_CJS_EXPORT_VALUE = re.compile(  # also TypeScript's `export = c`
-    r"^[ \t]{0,40}(?:module\.exports|export)[ \t]{0,40}=[ \t]{0,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40};?[ \t]{0,40}\r?$",
-    re.M,
+_TS_EXPORT_ASSIGN = re.compile(
+    r"^[ \t]{0,40}export[ \t]{0,40}=[ \t]{0,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40};?[ \t]{0,40}\r?$", re.M
 )
-_CJS_EXPORT_REQUIRE = re.compile(
-    r"""^[ \t]{0,40}module\.exports[ \t]{0,40}=[ \t]{0,40}require\([ \t]{0,40}(['"])([^'"\n]{1,300})\1[ \t]{0,40}\)"""
-    r"""[ \t]{0,40};?[ \t]{0,40}\r?$""",
-    re.M,
-)
+_JS_OBJECT_LIMIT = 20000
+
+
+def _js_object_items(code: str, start: int) -> list[str]:
+    """#11127: the top-level items of the object literal whose `{` ends just before `start`, nested objects,
+    function bodies and strings skipped over. [] when it does not close within the limit."""
+    items: list[str] = []
+    depth, last, i = 0, start, start
+    end = min(len(code), start + _JS_OBJECT_LIMIT)
+    while i < end:
+        ch = code[i]
+        if ch in "'\"`":
+            i += 1
+            while i < end and code[i] != ch:
+                i += 2 if code[i] == "\\" else 1
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if not depth:
+                return [*items, code[last:i]] if ch == "}" else []
+            depth -= 1
+        elif ch == "," and not depth:
+            items.append(code[last:i])
+            last = i + 1
+        i += 1
+    return []
 
 
 def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[str, str]:
@@ -999,15 +1029,38 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
         add("default", found_default.group(1))
     if found_default := _EXPORT_DEFAULT_DECL.search(code):
         add("default", found_default.group(1))
-    for m in _CJS_EXPORT_OBJECT.finditer(code):
-        for item in m.group(1).split(","):
-            key, colon, value = (part.strip() for part in item.partition(":"))
-            value = value if colon else key
-            if _JS_NAME.fullmatch(key) and _JS_NAME.fullmatch(value):
-                add(key, value)
-    for m in _CJS_EXPORT_MEMBER.finditer(code):
-        add(m.group(1), m.group(2))
-    for m in _CJS_EXPORT_VALUE.finditer(code):
+    def require(exported: str, found: re.Match) -> None:
+        """`exported` (`=`: the module itself) is the value of an inline `require`."""
+        spec, prop = found["spec"], found["prop"]
+        if exported == "=" and not prop:  # `module.exports = require("x")` passes x's names on
+            out[STAR_EXPORT_PREFIX + spec] = spec
+        else:
+            out[f"{JS_EXPORT_FROM_PREFIX}{exported} {prop or '*'}"] = spec
+
+    for m in _CJS_ASSIGN.finditer(code):
+        targets = _CJS_TARGET.findall(m.group(1))
+        # `exports = x` alone rebinds a local; it exports only chained with `module.exports`
+        names = [name or "=" for host, name in targets if name or host]
+        if value := _CJS_VALUE.match(code, m.end()):
+            for exported in names:
+                if value["spec"]:
+                    require(exported, value)
+                else:
+                    add(exported, value["name"])
+        elif "=" in names and code.startswith("{", m.end()):
+            for item in _js_object_items(code, m.end() + 1):
+                key, colon, held = (part.strip() for part in item.partition(":"))
+                held = held if colon else key
+                if key.startswith("...") and (found := _CJS_ITEM_REQUIRE.fullmatch(item.strip()[3:])):
+                    if not found["prop"]:
+                        require("=", found)
+                elif not _JS_NAME.fullmatch(key):
+                    continue
+                elif found := _CJS_ITEM_REQUIRE.fullmatch(held):
+                    require(key, found)
+                elif _JS_NAME.fullmatch(held):
+                    add(key, held)
+    for m in _TS_EXPORT_ASSIGN.finditer(code):
         add("=", m.group(1))  # the module itself is this value
     if _STAR_EXPORT.search(code):  # an own export shadows the star's same name
         for m in _JS_EXPORT_DECL.finditer(code):
@@ -1032,7 +1085,7 @@ def _js_imported_names(code: str) -> list[tuple[str, str, str]]:
         braced = m.group(1).startswith("{")
         for item in m.group(1).strip("{}").split(","):
             exported, _, local = item.partition("=")[0].rpartition(":")
-            exported = (exported.strip() or local.strip()) if braced else ""
+            exported = (exported.strip() or local.strip()) if braced else m.group(4) or ""
             out.append((local.strip(), exported, m.group(3)))
     return [(name, exported, spec) for name, exported, spec in out if _JS_NAME.fullmatch(name)]
 
@@ -1376,8 +1429,6 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
                 out[f"{JS_IMPORT_OBJECT_PREFIX}{name} {exported}"] = spec
     out.update(_js_exports(code, names))
     for m in _STAR_EXPORT.finditer(code):
-        out[STAR_EXPORT_PREFIX + m.group(2)] = m.group(2)
-    for m in _CJS_EXPORT_REQUIRE.finditer(code):  # `module.exports = require("x")` passes x's names on
         out[STAR_EXPORT_PREFIX + m.group(2)] = m.group(2)
     return out
 

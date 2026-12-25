@@ -118,8 +118,8 @@ def test_mvc_overlap_propagates_byte_by_byte():
 
 
 def test_unsupported_instruction_is_refused_by_name():
-    with pytest.raises(H.Unsupported, match="AR"):
-        run("         AR    R2,R3")
+    with pytest.raises(H.Unsupported, match="MLR"):
+        run("         MLR   R2,R4")
 
 
 # ---- the lowering's branch conditions against the interpreter ------------------------------------------------------

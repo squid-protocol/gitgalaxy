@@ -653,6 +653,7 @@ holes.md	tests/tools/test_det_hole_groups.py
 how_to_add_a_fact_channel.md	tests/core_engine
 how_to_add_a_language.md	tests/core_engine,tests/signal_contract_audit.py,tests/tools/language_addition_audit.py
 indented4.md	tests/core_engine
+index.json	tests/tools/box
 intro.md	tests/core_engine
 issue.md	tests/tools/test_context_pack.py
 jcl.md	tests/tools/test_language_sheets.py

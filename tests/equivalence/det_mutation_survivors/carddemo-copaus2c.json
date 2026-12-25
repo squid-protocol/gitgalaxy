@@ -12,6 +12,189 @@
  "case": "carddemo-copaus2c",
  "survivors": [
   {
+   "id": "7f5fc1758e",
+   "op": "LIT",
+   "line": 67,
+   "before": "\"ICAgICAgICAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XCAgICAgICAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "changes the first byte of the SQLCA eyecatcher (SQLCAID), which the program never reads: it tests SQLCODE and SQLSTATE",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "055dead933",
+   "op": "LIT",
+   "line": 73,
+   "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+   "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+   "verdict": "unreachable",
+   "reason": "corrupts byte 600 of the 4096-byte DFHCOMMAREA image; the program's record ends at byte 272 and no field or reference reaches that offset",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "944032a03d",
+   "op": "LIT",
+   "line": 76,
+   "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+   "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+   "verdict": "unreachable",
+   "reason": "corrupts byte 1500 of the 4096-byte DFHCOMMAREA image; the program's record ends at byte 272 and no field or reference reaches that offset",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "fa28655b8c",
+   "op": "LIT",
+   "line": 81,
+   "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+   "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+   "verdict": "unreachable",
+   "reason": "corrupts byte 3000 of the 4096-byte DFHCOMMAREA image; the program's record ends at byte 272 and no field or reference reaches that offset",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "b0475b4be8",
+   "op": "LIT",
+   "line": 82,
+   "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+   "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
+   "verdict": "unreachable",
+   "reason": "corrupts byte 3300 of the 4096-byte DFHCOMMAREA image; the program's record ends at byte 272 and no field or reference reaches that offset",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "97b2e6ea08",
+   "op": "CON",
+   "line": 105,
+   "before": "private final Field f18_WS_AUTH_SSS = Field.alphanumeric(s_WS_VARIABLES, 36, 3, false);",
+   "after": "private final Field f18_WS_AUTH_SSS = Field.alphanumeric(s_WS_VARIABLES, 37, 3, false);",
+   "verdict": "harness-gap",
+   "reason": "separated only by how Db2 reads a blank inside the timestamp string ('SS ddd00' for 'SSddd000'); the Db2 LUW of the harness reads the same instant, and Db2 for z/OS is not available to judge it",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "9476636397",
+   "op": "CON",
+   "line": 123,
+   "before": "private final Field f87_PA_CARD_EXPIRY_DATE = Field.alphanumeric(s_DFHCOMMAREA, 60, 4, false);",
+   "after": "private final Field f87_PA_CARD_EXPIRY_DATE = Field.alphanumeric(s_DFHCOMMAREA, 60, 5, false);",
+   "verdict": "equivalent",
+   "reason": "the COMMAREA view at offset 60 grows from 4 to 5 bytes, but its only read moves it into a 4-byte receiver, which truncates the extra byte",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "0985b89304",
+   "op": "CON",
+   "line": 128,
+   "before": "private final Field f92_PA_AUTH_RESP_REASON = Field.alphanumeric(s_DFHCOMMAREA, 84, 4, false);",
+   "after": "private final Field f92_PA_AUTH_RESP_REASON = Field.alphanumeric(s_DFHCOMMAREA, 84, 5, false);",
+   "verdict": "equivalent",
+   "reason": "the COMMAREA view at offset 84 grows from 4 to 5 bytes, but its only read moves it into a 4-byte receiver, which truncates the extra byte",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "c7287a3d2b",
+   "op": "CON",
+   "line": 143,
+   "before": "private final Field f110_WS_FRD_ACTION = Field.alphanumeric(s_DFHCOMMAREA, 220, 1, false);",
+   "after": "private final Field f110_WS_FRD_ACTION = Field.alphanumeric(s_DFHCOMMAREA, 220, 2, false);",
+   "verdict": "equivalent",
+   "reason": "WS-FRD-ACTION's view grows to 2 bytes; its only read moves it into a 1-byte receiver, so the second byte is dropped",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "0da92bfbc2",
+   "op": "CON",
+   "line": 147,
+   "before": "private final Field f115_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f115_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f115_EIBDATE is only stored into: bytes 4..7 of s_DFHEIBLK are in no read EIB item",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "05c2048984",
    "op": "CON",
    "line": 168,
@@ -36,6 +219,49 @@
    ]
   },
   {
+   "id": "f43c14af2d",
+   "op": "CON",
+   "line": 192,
+   "before": "Cobol.putText(Field.alphanumeric(s_DCLAUTHFRDS, 0, 16, false), f48_CARD_NUM, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_DCLAUTHFRDS, 0, 17, false), f48_CARD_NUM, CS);",
+   "verdict": "equivalent",
+   "reason": "the 17th byte written for CARD-NUM lands on the first byte of AUTH-TS, which is packed again in full before either statement reads it",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "bef5fe5b75",
+   "op": "DEL",
+   "line": 209,
+   "before": "f49_AUTH_TS = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 16, 26, false), CS);",
+   "after": "/* f49_AUTH_TS = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 16, 26, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f49_AUTH_TS() is reached from no entry point of the program",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "40dd38c282",
+   "op": "DEL",
+   "line": 231,
+   "before": "f51_CARD_EXPIRY_DATE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 46, 4, false), CS);",
+   "after": "/* f51_CARD_EXPIRY_DATE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 46, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f51_CARD_EXPIRY_DATE() is reached from no entry point of the program",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "2d70b52b4d",
    "op": "DEL",
    "line": 281,
@@ -43,6 +269,18 @@
    "after": "/* fill_Copaus2cDfhcommarea(d, s, base); */",
    "verdict": "unreachable",
    "reason": "out_Copaus2cDfhcommarea() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "a258eecce9",
+   "op": "DEL",
+   "line": 319,
+   "before": "f61_ACQR_COUNTRY_CODE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 98, 3, false), CS);",
+   "after": "/* f61_ACQR_COUNTRY_CODE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 98, 3, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f61_ACQR_COUNTRY_CODE() is reached from no entry point of the program",
    "tried": [
     "no-entry-path"
    ]
@@ -96,6 +334,159 @@
    ]
   },
   {
+   "id": "1f58a180f5",
+   "op": "DEL",
+   "line": 363,
+   "before": "f68_MERCHANT_STATE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 155, 2, false), CS);",
+   "after": "/* f68_MERCHANT_STATE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 155, 2, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f68_MERCHANT_STATE() is reached from no entry point of the program",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "958fe19ad7",
+   "op": "CON",
+   "line": 457,
+   "before": "Cobol.move(d.getPaApprovedAmt() == null ? BigDecimal.ZERO : new BigDecimal(d.getPaApprovedAmt().toString()), Field.packed(s, base + 101, 12, 2, true), CS);",
+   "after": "Cobol.move(d.getPaApprovedAmt() == null ? BigDecimal.ZERO : new BigDecimal(d.getPaApprovedAmt().toString()), Field.packed(s, base + 101, 13, 2, true), CS);",
+   "verdict": "equivalent",
+   "reason": "APPROVED-AMT packed as 13 digits takes the same 7 bytes as 12, and every S9(10)V99 value has a zero high digit, so the bytes are identical",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "666272ee9f",
+   "op": "DEL",
+   "line": 533,
+   "before": "System.arraycopy(IMAGE_s_DCLAUTHFRDS, 0, s_DCLAUTHFRDS.bytes, 0, IMAGE_s_DCLAUTHFRDS.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DCLAUTHFRDS, 0, s_DCLAUTHFRDS.bytes, 0, IMAGE_s_DCLAUTHFRDS.length); */",
+   "verdict": "equivalent",
+   "reason": "the deleted reset of the DCLAUTHFRDS storage is unobservable: every host variable is packed into it before a statement reads it",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "45ed5fd201",
+   "op": "LIT",
+   "line": 537,
+   "before": "f2_WS_PGMNAME = \"COPAUS2C\";",
+   "after": "f2_WS_PGMNAME = \"XOPAUS2C\";",
+   "verdict": "equivalent",
+   "reason": "the changed literal initialises WS-PGMNAME, which the program never reads",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "5b2adf8806",
+   "op": "LIT",
+   "line": 543,
+   "before": "f49_AUTH_TS = \"                          \";",
+   "after": "f49_AUTH_TS = \"X                         \";",
+   "verdict": "equivalent",
+   "reason": "f49_AUTH_TS's initial value is stored again at the start of p0 before any read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "33f4af729e",
+   "op": "LIT",
+   "line": 544,
+   "before": "f50_AUTH_TYPE = \"    \";",
+   "after": "f50_AUTH_TYPE = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "f50_AUTH_TYPE's initial value is stored again at the start of p0 before any read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f2b2822caf",
+   "op": "LIT",
+   "line": 547,
+   "before": "f53_MESSAGE_SOURCE = \"      \";",
+   "after": "f53_MESSAGE_SOURCE = \"X     \";",
+   "verdict": "equivalent",
+   "reason": "f53_MESSAGE_SOURCE's initial value is stored again at the start of p0 before any read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "46553d3a3c",
+   "op": "LIT",
+   "line": 549,
+   "before": "f55_AUTH_RESP_CODE = \"  \";",
+   "after": "f55_AUTH_RESP_CODE = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f55_AUTH_RESP_CODE's initial value is stored again at the start of p0 before any read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "702b21d8d6",
+   "op": "LIT",
+   "line": 550,
+   "before": "f56_AUTH_RESP_REASON = \"    \";",
+   "after": "f56_AUTH_RESP_REASON = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "f56_AUTH_RESP_REASON's initial value is stored again at the start of p0 before any read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "3dd953f4e0",
+   "op": "LIT",
+   "line": 553,
+   "before": "f61_ACQR_COUNTRY_CODE = \"   \";",
+   "after": "f61_ACQR_COUNTRY_CODE = \"X  \";",
+   "verdict": "equivalent",
+   "reason": "f61_ACQR_COUNTRY_CODE's initial value is stored again at the start of p0 before any read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "092ad79b7e",
+   "op": "LIT",
+   "line": 556,
+   "before": "f67_MERCHANT_CITY = \"             \";",
+   "after": "f67_MERCHANT_CITY = \"X            \";",
+   "verdict": "equivalent",
+   "reason": "f67_MERCHANT_CITY's initial value is stored again at the start of p0 before any read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "500d61bfe5",
    "op": "DEL",
    "line": 557,
@@ -105,6 +496,168 @@
    "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
    "tried": [
     "return-tail-deleted"
+   ]
+  },
+  {
+   "id": "4dc147e73e",
+   "op": "LIT",
+   "line": 560,
+   "before": "f71_MATCH_STATUS = \" \";",
+   "after": "f71_MATCH_STATUS = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f71_MATCH_STATUS's initial value is stored again at the start of p0 before any read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "46bceb6f4a",
+   "op": "LIT",
+   "line": 562,
+   "before": "f73_FRAUD_RPT_DATE = \"          \";",
+   "after": "f73_FRAUD_RPT_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "the changed literal initialises the FRAUD-RPT-DATE host variable, which no statement reads (both use CURRENT DATE)",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "9b9a3918d0",
+   "op": "DEL",
+   "line": 587,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "the deleted no-op value of caBack is replaced by the typed write-back in runTask before anything calls it",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "2baf925294",
+   "op": "AOR",
+   "line": 595,
+   "before": "Cobol.store(f115_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f115_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f115_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "f154a27cac",
+   "op": "DEL",
+   "line": 596,
+   "before": "Cobol.store(f114_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "/* Cobol.store(f114_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f114_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "3268fcb5e2",
+   "op": "CON",
+   "line": 670,
+   "before": "protected int paragraphCount() { return 2; }",
+   "after": "protected int paragraphCount() { return 3; }",
+   "verdict": "equivalent",
+   "reason": "`next == 2` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 1 is reached only as a PERFORM's thru, which returns before the count is read",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "4a49119392",
+   "op": "CON",
+   "line": 684,
+   "before": "f23_WS_ABS_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f23_WS_ABS_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 1, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-ABS-TIME gains a decimal place but its only read takes the whole-number value for FORMATTIME, which is unchanged",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "e691abebff",
+   "op": "CON",
+   "line": 696,
+   "before": "Cobol.move(f83_PA_AUTH_ORIG_DATE.ref(5, Integer.valueOf(2)), f11_WS_AUTH_DD, CS);",
+   "after": "Cobol.move(f83_PA_AUTH_ORIG_DATE.ref(5, Integer.valueOf(3)), f11_WS_AUTH_DD, CS);",
+   "verdict": "equivalent",
+   "reason": "the longer reference of PA-AUTH-ORIG-DATE is moved into the 2-byte WS-AUTH-DD, which truncates to the same two characters",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "5b038566d3",
+   "op": "CON",
+   "line": 719,
+   "before": "f53_MESSAGE_SOURCE = Cobol.moveText(f89_PA_MESSAGE_SOURCE, 6, CS);",
+   "after": "f53_MESSAGE_SOURCE = Cobol.moveText(f89_PA_MESSAGE_SOURCE, 7, CS);",
+   "verdict": "equivalent",
+   "reason": "the longer move adds one trailing blank to a value bound for a 6-character column; the pack truncates it",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "f410cc3753",
+   "op": "CON",
+   "line": 747,
+   "before": "f68_MERCHANT_STATE = Cobol.moveText(f102_PA_MERCHANT_STATE, 2, CS);",
+   "after": "f68_MERCHANT_STATE = Cobol.moveText(f102_PA_MERCHANT_STATE, 3, CS);",
+   "verdict": "equivalent",
+   "reason": "the longer move adds one trailing blank to a value bound for a 2-character column; the pack truncates it",
+   "tried": [
+    "dto-again-wide",
+    "dto-insert-fails",
+    "dto-merchant-name-tab",
+    "dto-new-negative",
+    "dto-no-status-or-message",
+    "dto-remove-wide",
+    "dto-update-fails",
+    "report-fraud-sss-007"
    ]
   }
  ]

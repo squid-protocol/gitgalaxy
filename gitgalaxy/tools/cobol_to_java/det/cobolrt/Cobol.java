@@ -1163,6 +1163,15 @@ public final class Cobol {
         return num(t, cs).longValue();
     }
 
+    /** #10822: a MOVE of `from`'s bytes into a binary item held as a long: the ordinary MOVE into its storage. */
+    public static long moveBinary(Field from, int digits, boolean signed, boolean comp5, Charset cs) {
+        RuleTelemetry.ran();  // #10821: the call ran (counted per call site only in a sites run)
+        int bytes = digits <= 4 ? 2 : digits <= 9 ? 4 : 8;
+        Field t = Field.binary(new Storage(bytes), 0, digits, 0, signed, comp5);
+        move(from, t, cs);
+        return num(t, cs).longValue();
+    }
+
     /** A typed binary item's value written back into its bytes in a group (det-port B3's pack, #4749): the long's
      *  low 2 / 4 / 8 bytes as they are -- no TRUNC applies, since no new value is stored: the long holds what those
      *  bytes held or what a store under the run's TRUNC left (big-endian; a COMP-5 item in its native order). */

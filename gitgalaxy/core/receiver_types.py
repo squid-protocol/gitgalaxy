@@ -274,17 +274,20 @@ def _rust_declared(text: str) -> _Found:
         if m.start() not in typed_lets and not _RS_LET_TYPED.match(text, m.start()):
             _note(found, m.group("n"), None)
     elements = _rust_elements(text)
+    # a name a parameter or `let` also binds is shadowed somewhere: the scan is not scope-aware, so no element type
+    shadowed = frozenset(found)
     # where a binding's pattern starts -> the element type it takes from the collection it walks
     from_for = {m.start("p"): elements.get(m.group("x")) for m in _RS_ELEMENT_FOR.finditer(text)}
     from_closure = {m.end("bar"): elements.get(m.group("x")) for m in _RS_ELEMENT_CLOSURE.finditer(text)}
     for m in _RS_FOR.finditer(text):
         for n in _RS_NAME.findall(m.group("p")):
-            _note(found, n, from_for.get(m.start("p")) or None)
+            _note(found, n, None if n in shadowed else from_for.get(m.start("p")) or None)
     for m in _RS_CLOSURE.finditer(text):
         for part in m.group("p").split(","):
             name = _RS_NAME.search(part)
             if name and ":" not in part:
-                _note(found, name.group(0), from_closure.get(m.start("p")) or None)
+                n = name.group(0)
+                _note(found, n, None if n in shadowed else from_closure.get(m.start("p")) or None)
             elif typed := _RS_PARAM.search(part.strip()):
                 _note(found, typed.group("n"), _rs_leaf(typed) or None)
     return found

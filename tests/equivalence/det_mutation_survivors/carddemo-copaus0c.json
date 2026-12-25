@@ -338,48 +338,6 @@
    ]
   },
   {
-   "id": "f7e7feb0a7",
-   "op": "ROR",
-   "line": 912,
-   "before": "for (int i = 0; i < 20; i++) { Cobol.move(d.getCdemoCpvsPaukeyPrevPg() == null || d.getCdemoCpvsPaukeyPrevPg().size() <= i ? \"\" : d.getCdemoCpvsPaukeyPrevPg().get(i), Field.alphanumeric(s, base + 169 + i * 8, 8, false), CS); }",
-   "after": "for (int i = 0; i < 20; i++) { Cobol.move(d.getCdemoCpvsPaukeyPrevPg() == null || d.getCdemoCpvsPaukeyPrevPg().size() < i ? \"\" : d.getCdemoCpvsPaukeyPrevPg().get(i), Field.alphanumeric(s, base + 169 + i * 8, 8, false), CS); }",
-   "verdict": "harness-gap",
-   "reason": "A typed caller that passes fewer than 20 previous-page keys would make the changed bound read past the end of its list. The byte COMMAREA entry never builds that list.",
-   "tried": [
-    "dto-invalid-key-all-page-keys",
-    "invalid-key-typed-date-balance",
-    "pf16-invalid-key"
-   ]
-  },
-  {
-   "id": "8146701f1d",
-   "op": "AOR",
-   "line": 916,
-   "before": "for (int i = 0; i < 5; i++) { Cobol.move(d.getCdemoCpvsAuthKeys() == null || d.getCdemoCpvsAuthKeys().size() <= i ? \"\" : d.getCdemoCpvsAuthKeys().get(i), Field.alphanumeric(s, base + 340 + i * 8, 8, false), CS); }",
-   "after": "for (int i = 0; i < 5; i++) { Cobol.move(d.getCdemoCpvsAuthKeys() == null || d.getCdemoCpvsAuthKeys().size() <= i ? \"\" : d.getCdemoCpvsAuthKeys().get(i), Field.alphanumeric(s, base + 340 + i / 8, 8, false), CS); }",
-   "verdict": "harness-gap",
-   "reason": "The five row keys of a typed request would be written over one another. Only a caller that hands in the typed COMMAREA without its bytes sees the difference.",
-   "tried": [
-    "dto-invalid-key-all-page-keys",
-    "invalid-key-typed-date-balance",
-    "pf16-invalid-key"
-   ]
-  },
-  {
-   "id": "5ed6ccf9ea",
-   "op": "ROR",
-   "line": 938,
-   "before": "{ java.util.List<String> t = new java.util.ArrayList<>(); for (int i = 0; i < 20; i++) { t.add(Cobol.text(Field.alphanumeric(s, base + 169 + i * 8, 8, false), CS)); } d.setCdemoCpvsPaukeyPrevPg(t); }",
-   "after": "{ java.util.List<String> t = new java.util.ArrayList<>(); for (int i = 0; i <= 20; i++) { t.add(Cobol.text(Field.alphanumeric(s, base + 169 + i * 8, 8, false), CS)); } d.setCdemoCpvsPaukeyPrevPg(t); }",
-   "verdict": "harness-gap",
-   "reason": "The typed COMMAREA returned would carry a twenty-first previous-page key taken from the bytes after the table. It shows only to a caller that reads the returned list itself.",
-   "tried": [
-    "dto-invalid-key-all-page-keys",
-    "invalid-key-typed-date-balance",
-    "pf16-invalid-key"
-   ]
-  },
-  {
    "id": "cd6c3a384d",
    "op": "DEL",
    "line": 964,
@@ -509,20 +467,6 @@
    "after": "case \"XF16\" -> Cobol.move(f996_DFHPF16, f1084_EIBAID, CS);",
    "verdict": "equivalent",
    "reason": "PF16 no longer sets EIBAID. The program asks only whether the key is ENTER, PF3, PF7 or PF8; PF16 is none of them and takes the invalid-key branch either way.",
-   "tried": [
-    "dto-invalid-key-all-page-keys",
-    "invalid-key-typed-date-balance",
-    "pf16-invalid-key"
-   ]
-  },
-  {
-   "id": "0e9f405c67",
-   "op": "LIT",
-   "line": 1146,
-   "before": "region.run(task, \"COPAUS0C\", this::runTask);",
-   "after": "region.run(task, \"XOPAUS0C\", this::runTask);",
-   "verdict": "harness-gap",
-   "reason": "The program name the typed transaction entry gives the region. A region that dispatches by program name would not find XOPAUS0C; a program run on its own never looks.",
    "tried": [
     "dto-invalid-key-all-page-keys",
     "invalid-key-typed-date-balance",

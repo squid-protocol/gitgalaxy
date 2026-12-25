@@ -93,6 +93,42 @@ jobs:
           filter: blob:none  # #5882: history without file contents (~1 s, not ~45-75 s); a file git reads is fetched then
           persist-credentials: false
 
+      # IBM's JDBC driver for every Db2 job. A pull request can only read main's cache entry, and this nightly plans no
+      # Db2 case, so no Db2 job runs on main to save one: PRs asked Maven Central each time and got 429. Best effort.
+      - name: Name the JDBC driver cache entry (main)
+        id: jcckey
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: echo "key=$(python3 tests/tools/db2_image_cache.py jcc-key)" >> "$GITHUB_OUTPUT"
+
+      - name: Look for the cached JDBC driver (main)
+        id: jcccache
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/com/ibm/db2/jcc
+          key: ${{ steps.jcckey.outputs.key }}
+          lookup-only: true
+
+      - name: Fetch the JDBC driver to cache it (main)
+        id: jccfetch
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.jcccache.outputs.cache-hit != 'true'
+        continue-on-error: true  # a throttled Central must not fail the plan; the next run on main tries again
+        run: |
+          version=${JCC_KEY#db2-jcc-}
+          tests/tools/ci_retry.sh 4 30 -- mvn -B -q -U dependency:get "-Dartifact=com.ibm.db2:jcc:${version}"
+          find ~/.m2/repository/com/ibm/db2/jcc -name '_remote.repositories' -delete
+          ls -l "$HOME/.m2/repository/com/ibm/db2/jcc/${version}/jcc-${version}.jar"
+        env:
+          JCC_KEY: ${{ steps.jcckey.outputs.key }}
+
+      - name: Save the JDBC driver to the cache (main)
+        if: github.event_name != 'pull_request' && steps.jccfetch.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/com/ibm/db2/jcc
+          key: ${{ steps.jcckey.outputs.key }}
+
       # #5048: the durations every shard and Db2 shard balances by, chosen ONCE here (the newest measured ones, else the
       # committed file) and handed on as an artifact: shards that restored different files cut different slices.
       # #5919: chosen before the plan, which sizes its shard counts and timeouts from the same file.
@@ -492,6 +528,17 @@ jobs:
           version=$(PYTHONPATH=. python3 -c "from gitgalaxy.tools.cobol_to_java.java_target import SpringBoot; print(SpringBoot().version)")
           find ~/.m2/repository -name '*.lastUpdated' -delete 2>/dev/null || true
           tests/tools/ci_retry.sh 4 15 -- mvn -B -q -U dependency:get "-Dartifact=org.springframework.boot:spring-boot-starter-parent:${version}:pom"
+
+      # The driver comes from the cache main's nightly saves (det-sweep.yml's plan job); a miss fetches it below.
+      - name: Name the JDBC driver cache entry
+        id: jcckey
+        run: echo "key=$(python3 gitgalaxy/tests/tools/db2_image_cache.py jcc-key)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the JDBC driver from the cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/com/ibm/db2/jcc
+          key: ${{ steps.jcckey.outputs.key }}
 
       # #10034: IBM's jcc driver the Db2 ports add; a throttled Central (429) fails a proof mid-run. Fetched only when the
       # restored repository lacks it, retried with backoff, and kept under this job's own key (a key shared with jobs that

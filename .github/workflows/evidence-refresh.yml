@@ -330,6 +330,17 @@ jobs:
             cics-crucible-m2-
             java-compile-m2-
 
+      # The driver comes from the cache main's nightly saves (det-sweep.yml's plan job); a miss fetches it below.
+      - name: Name the JDBC driver cache entry
+        id: jcckey
+        run: echo "key=$(python3 gitgalaxy/tests/tools/db2_image_cache.py jcc-key)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the JDBC driver from the cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/com/ibm/db2/jcc
+          key: ${{ steps.jcckey.outputs.key }}
+
       # #10034: IBM's jcc driver the Db2 ports add; a throttled Central (429) fails a proof mid-run. Fetched only when the
       # restored repository lacks it, retried with backoff, and kept under this job's own key (a key shared with jobs that
       # build no Db2 port can be saved without it).

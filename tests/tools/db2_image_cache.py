@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""db2_image_cache.py <key|load|save> [DIR]   (#5262)
+"""db2_image_cache.py <key|jcc-key|load|save> [DIR]   (#5262)
 
 CI keeps the digest-pinned Db2 image in actions/cache instead of pulling icr.io in every shard (icr.io outages outlast
 the #5048 retry). Stdlib only: the workflows run it before the project is installed.
 
   key        print the cache key, `db2-image-v2-<64 hex digest>` (v2 since #8185) (the pin is the key, so a new pin is a new entry)
+  jcc-key    print the cache key of IBM's JDBC driver (jcc), `db2-jcc-<version>`: main's nightly saves it, every Db2 job
+             restores it, so a pull request asks Maven Central (which answers a shared runner 429) for it no more
   load DIR   exit 0 when the pinned image is on this host, or was restored from DIR (`docker save | zstd`, image id checked
              against the one recorded at save time, tagged IMAGE_ALIAS: a digest cannot be a local tag, and the harness runs
              from the alias, equivalence_db2.run_ref). Exit 1 on a miss or a mismatch: the caller then pulls with ci_retry.sh.
@@ -22,6 +24,9 @@ IMAGE = re.search(
     r'^IMAGE = "(icr\.io/db2_community/db2@sha256:[0-9a-f]{64})"', SOURCE.read_text(encoding="utf-8"), re.M
 ).group(1)
 DIGEST = IMAGE.rsplit(":", 1)[1]
+JCC_VERSION = re.search(
+    r'^JCC = \("com\.ibm\.db2", "jcc", "([^"]+)"\)$', SOURCE.read_text(encoding="utf-8"), re.M
+).group(1)
 ALIAS = "gitgalaxy-db2-pinned:" + DIGEST[:12]
 TAR = "image.tar.zst"
 IDFILE = "image.id"
@@ -31,6 +36,10 @@ KEY_VERSION = "v2"  # #8185: v1 entries were checked by an id the runner's docke
 
 def key() -> str:
     return f"db2-image-{KEY_VERSION}-{DIGEST}"
+
+
+def jcc_key() -> str:
+    return f"db2-jcc-{JCC_VERSION}"
 
 
 def _image_id(ref: str) -> str:
@@ -116,6 +125,9 @@ def save(directory: Path) -> bool:
 def main(argv: list[str]) -> int:
     if argv[:1] == ["key"]:
         print(key())
+        return 0
+    if argv[:1] == ["jcc-key"]:
+        print(jcc_key())
         return 0
     if len(argv) == 2 and argv[0] in ("load", "save"):
         return 0 if (load if argv[0] == "load" else save)(Path(argv[1])) else 1

@@ -123,7 +123,7 @@ STANDING: dict[str, dict[str, Any]] = {
     },
 }
 
-_INC = re.compile(rb'^[ \t]*#[ \t]*include[ \t]*([<"])([^>"\n]+)[>"]', re.M)
+_INC = re.compile(rb'^[ \t]*#[ \t]*include[ \t]*([<"])([^>"<\r\n]+)[>"]', re.M)
 _PYIMP = re.compile(rb"^[ \t]*(?:from[ \t]+([.\w]+)[ \t]+import[ \t]+([\w, *]+)|import[ \t]+([\w., ]+))", re.M)
 
 

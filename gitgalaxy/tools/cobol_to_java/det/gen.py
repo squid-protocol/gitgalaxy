@@ -3484,6 +3484,11 @@ class Gen:
             if frm not in ("DATE", "DATE YYYYMMDD", "TIME", "DAY", "DAY YYYYDDD"):
                 raise Untranslatable(f"ACCEPT FROM {frm}")
             src = f"Accept.from({self.current_date_expr()}, {jstr(frm)})"
+            lt = self.lift(s.data["target"])
+            if lt and lt[0] == "X":  # a typed receiver (#10822): the digits as the MOVE leaves them
+                return [c, f"{ind}{lt[1]} = Cobol.moveText({src}, {lt[2].size}, CS);"]
+            if lt:  # (an unsigned sender: no negative zero, so the number stored as the item stores it)
+                return [c, ind + self.store_into(s.data["target"], f"Cobol.num({src}, CS)", False)]
             return [c, f"{ind}Cobol.move({src}, {self.field_expr(s.data['target'])}, CS);"]
         if k == "STRING":
             return [c, *self.string(s, ind)]
@@ -3838,7 +3843,11 @@ class Gen:
 
                 def after(v, q=q):
                     rem = f"Cobol.remainder({self.num(ops[0])}, {v}, {self.num(ops[1])}, {q.scale})"
-                    return [f"{ind}Cobol.store({self.field_expr(d['remainder'])}, {rem}, false, CS);"]
+                    if not self.lift(d["remainder"]):
+                        return [ind + self.store_into(d["remainder"], rem, False)]
+                    r = self.tmpname("r")  # a typed receiver (#10822): no store of libcob's NaN
+                    return [f"{ind}BigDecimal {r} = {rem};",
+                            f"{ind}if (!Cobol.isNan({r})) {self.store_into(d['remainder'], r, False)}"]  # fmt: skip
 
             return self.store_all(s, d["giving"], val, ind, expr, after)
         if len(ops) > 1:

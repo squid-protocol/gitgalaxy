@@ -253,7 +253,7 @@ class FuncRuleMeta:
 FUNC_RULES: dict[str, FuncRuleMeta] = {
     "RT-FUNC-CASE": FuncRuleMeta(
         id="RT-FUNC-CASE",
-        title="FUNCTION UPPER-CASE / LOWER-CASE of single-byte letters",
+        title="FUNCTION UPPER-CASE / LOWER-CASE: a-z and A-Z only, the argument's length",
         status="MATCHED",
         ibm={"doc": "cobol-lr", "section": "UPPER-CASE and LOWER-CASE functions"},
         description="Converts character case for single-byte standard character sets.",

@@ -260,7 +260,7 @@ ONLY_TESTS_AND_DOCS = ["tests/tools/test_x.py", "docs/ci.md", "README.md", "test
 
 
 @pytest.mark.parametrize("name", ["muninn.yml", "codeql.yml"])
-def test_security_scans_run_on_prs_only_for_engine_dependency_or_workflow_changes(name):
+def test_security_scans_run_on_prs_only_for_changes_they_read(name):
     assert "schedule" in _on(name)  # the backstop that covers everything the PR filter skips
     assert "paths-ignore" not in _on(name)["pull_request"]
     for changed in (
@@ -272,7 +272,17 @@ def test_security_scans_run_on_prs_only_for_engine_dependency_or_workflow_change
     ):
         assert _starts(name, [changed]), changed
     for changed in ONLY_TESTS_AND_DOCS:
-        assert not _starts(name, [changed]), changed
+        # owner 2026-12-25: CodeQL reads every Python file, tests included; test-only PRs put 29 alerts on main unseen
+        assert _starts(name, [changed]) is (name == "codeql.yml" and changed.endswith(".py")), changed
+
+
+def test_the_codeql_gate_fails_when_it_cannot_read_what_it_compares():
+    """`|| exit 0` on main's results, or an empty file list, made the gate green with nothing checked."""
+    step = next(
+        s for s in _jobs("codeql.yml")["analyze"]["steps"] if s.get("name", "").startswith("Report the results")
+    )
+    assert "exit 0" not in step["run"] and "|| true" not in step["run"]
+    assert "--enforce" in step["run"] and '[ -n "$changed" ] ||' in step["run"]
 
 
 def test_golden_crucible_skips_translator_only_and_prose_changes():

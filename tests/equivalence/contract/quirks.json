@@ -1617,6 +1617,62 @@
           "witness": "pf8-from-page-9-numbers-page-1"
         }
       ]
+    },
+    {
+      "id": "query-parameter-name-ignored",
+      "title": "The query string's parameter name is never read, so any name sets the TTL and any 7-byte ?????=* clears the cache",
+      "keep": "Take the value after '=' whatever stands before it. Do not require the name ttl or clear.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "zecs",
+          "source": "Source/ZECS001.cbl",
+          "line": 702,
+          "text": "INTO QUERY-TEXT",
+          "case": "zecs-zecs001",
+          "witness": "post-other-name-ttl"
+        },
+        {
+          "corpus": "zecs",
+          "source": "Source/ZECS001.cbl",
+          "line": 746,
+          "text": "IF WEB-QUERYSTRING-LENGTH EQUAL SEVEN",
+          "case": "zecs-zecs001",
+          "witness": "delete-clear-other-name"
+        }
+      ]
+    },
+    {
+      "id": "expired-record-kept-without-dc-template",
+      "title": "With no data center template the expired record is neither deleted nor updated, because EIBRESP still holds the DOCUMENT CREATE failure",
+      "keep": "Test the response of the last command here, not the data center type. Do not delete the record when the template is missing.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "zecs",
+          "source": "Source/ZECS000.cbl",
+          "line": 461,
+          "text": "IF EIBRESP EQUAL DFHRESP(NORMAL)",
+          "case": "zecs-zecs000",
+          "witness": "expired-no-dc-template"
+        }
+      ]
+    },
+    {
+      "id": "wto-bypass-never-taken",
+      "title": "The branch commented 'Bypass WTO' has mask B'0000' and is never taken, so the operator message is always written",
+      "keep": "Always write the operator message. Do not skip it on the strength of the comment.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "zecs",
+          "source": "Source/ZECSNC.asm",
+          "line": 222,
+          "text": "BC B'0000',SY_9100 Bypass WTO",
+          "case": "zecs-zecsnc",
+          "witness": "terminal-new"
+        }
+      ]
     }
   ],
   "exempt": {

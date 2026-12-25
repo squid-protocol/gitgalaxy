@@ -417,6 +417,24 @@
       "why": "TTL query ttl=600: numeric, inside 5 min .. 24 h, kept as ZF-TTL"
     },
     {
+      "name": "post-other-name-ttl",
+      "commarea": null,
+      "tod": "6262626262620708090A0B0C0D0E0F10",
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "zecs.example.com",
+        "port": 8080,
+        "method": "POST",
+        "version": "HTTP/1.1",
+        "path": "/resources/ecs/walmart/cache/ttlother",
+        "query": "xyz=600",
+        "headers": [],
+        "mediatype": "application/octet-stream",
+        "body": "v"
+      },
+      "why": "#11688 quirk: 1310-TTL unstrings the query on '=' and never reads the name, so xyz=600 sets ZF-TTL to 600, not the 1800 default"
+    },
+    {
       "name": "get-empty-path",
       "commarea": null,
       "tod": "C1C1C1C1C1C10708090A0B0C0D0E0F10",
@@ -601,6 +619,32 @@
         "body": null
       },
       "why": "DELETE with a 7-byte query clear=*: 1320-CLEAR sets CLEAR-TEXT '*' and XCTLs to ZECS003 with ZECS003-COMM-AREA"
+    },
+    {
+      "name": "delete-clear-other-name",
+      "commarea": null,
+      "tod": "6363636363630708090A0B0C0D0E0F10",
+      "datasets": {
+        "ZECS.ZC01FILE.TEST": {
+          "input": "@case/zcfile-ops.bin"
+        },
+        "ZECS.ZC01KEY.TEST": {
+          "input": "@case/zckey-ops.bin"
+        }
+      },
+      "http_request": {
+        "scheme": "HTTP",
+        "host": "zecs.example.com",
+        "port": 8080,
+        "method": "DELETE",
+        "version": "HTTP/1.1",
+        "path": "/resources/ecs/walmart/cache/clearstar",
+        "query": "abcde=*",
+        "headers": [],
+        "mediatype": null,
+        "body": null
+      },
+      "why": "#11688 quirk: 1320-CLEAR tests only the 7-byte query length and the '*' after '=', so abcde=* XCTLs to ZECS003 as clear=* does"
     },
     {
       "name": "post-body-32000",

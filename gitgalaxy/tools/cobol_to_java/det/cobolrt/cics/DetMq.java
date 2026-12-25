@@ -94,4 +94,23 @@ public final class DetMq {
         qm(task, "MQINQ").mqinq(r(hconn), r(hobj), r(selCount), r(selectors), r(intCount), r(intAttrs), r(charLen),
                 r(charAttrs), r(cc), r(rc));
     }
+
+    public static void mqset(CicsTask task, Field hconn, Field hobj, Field selCount, Field selectors, Field intCount,
+            Field intAttrs, Field charLen, Field charAttrs, Field cc, Field rc) {
+        qm(task, "MQSET").mqset(r(hconn), r(hobj), r(selCount), r(selectors), r(intCount), r(intAttrs), r(charLen),
+                r(charAttrs), r(cc), r(rc));
+    }
+
+    public static void mqcb(CicsTask task, Field hconn, Field operation, Field callbackDesc, Field hobj, Field md, Field gmo,
+            Field cc, Field rc) {
+        qm(task, "MQCB").mqcb(r(hconn), r(operation), r(callbackDesc), r(hobj), r(md), r(gmo), r(cc), r(rc));
+    }
+
+    public static void mqctl(CicsTask task, Field hconn, Field operation, Field controlOpts, Field cc, Field rc) {
+        qm(task, "MQCTL").mqctl(r(hconn), r(operation), r(controlOpts), r(cc), r(rc));
+    }
+
+    public static void mqstat(CicsTask task, Field hconn, Field type, Field sts, Field cc, Field rc) {
+        qm(task, "MQSTAT").mqstat(r(hconn), r(type), r(sts), r(cc), r(rc));
+    }
 }

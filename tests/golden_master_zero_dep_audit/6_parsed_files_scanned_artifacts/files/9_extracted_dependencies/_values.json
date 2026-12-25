@@ -5898,24 +5898,79 @@
       ],
       "fortran/wrf/gen_be_wrapper.ksh": [],
       "fortran/wrf/module_configure.F": [
+        "config_assigns.inc",
+        "config_reads.inc",
+        "in_use_for_config_a.inc",
+        "in_use_for_config_b.inc",
+        "in_use_for_config_c.inc",
+        "in_use_for_config_d.inc",
+        "in_use_for_config_e.inc",
+        "in_use_for_config_f.inc",
+        "in_use_for_config_g.inc",
+        "in_use_for_config_h.inc",
+        "in_use_for_config_i.inc",
+        "in_use_for_config_j.inc",
+        "in_use_for_config_k.inc",
+        "in_use_for_config_l.inc",
+        "in_use_for_config_m.inc",
+        "in_use_for_config_n.inc",
+        "in_use_for_config_o.inc",
+        "in_use_for_config_p.inc",
+        "in_use_for_config_q.inc",
+        "in_use_for_config_r.inc",
+        "in_use_for_config_s.inc",
+        "in_use_for_config_t.inc",
+        "in_use_for_config_u.inc",
+        "in_use_for_config_v.inc",
+        "in_use_for_config_w.inc",
+        "in_use_for_config_x.inc",
+        "in_use_for_config_y.inc",
+        "in_use_for_config_z.inc",
         "module_configure",
         "module_domain_type",
         "module_driver_constants",
         "module_irr_diag",
         "module_scalar_tables",
         "module_state_description",
-        "module_wrf_error"
+        "module_wrf_error",
+        "namelist_defaults.inc",
+        "namelist_defines.inc",
+        "namelist_defines2.inc",
+        "namelist_nametest.inc",
+        "namelist_statements.inc",
+        "scalar_indices.inc",
+        "scalar_indices_init.inc",
+        "scalar_indices_irr_diag.inc",
+        "scalar_indices_irr_diag_decls.inc",
+        "scalar_tables.inc",
+        "scalar_tables_init.inc"
       ],
       "fortran/wrf/module_domain.F": [
+        "allocs.inc",
+        "allocs_calls.inc",
+        "deallocs.inc",
         "module_configure",
         "module_domain",
         "module_domain_type",
         "module_driver_constants",
         "module_machine",
         "module_utility",
-        "module_wrf_error"
+        "module_wrf_error",
+        "streams.h"
       ],
       "fortran/wrf/module_initialize_real.F": [
+        "HALO_EM_INIT_1.inc",
+        "HALO_EM_INIT_2.inc",
+        "HALO_EM_INIT_3.inc",
+        "HALO_EM_INIT_4.inc",
+        "HALO_EM_INIT_5.inc",
+        "HALO_EM_INIT_6.inc",
+        "HALO_EM_VINTERP_UV_1.inc",
+        "XPOSE_POLAR_FILTER_TOPO_x2z.inc",
+        "XPOSE_POLAR_FILTER_TOPO_z2x.inc",
+        "actual_new_args.inc",
+        "dummy_new_args.inc",
+        "dummy_new_decl.inc",
         "module_bc",
         "module_comm_dm",
         "module_configure",
@@ -12025,7 +12080,8 @@
         "genode/env",
         "std/jsffi",
         "std/posix",
-        "std/private/win_getsysteminfo"
+        "std/private/win_getsysteminfo",
+        "system/inclrtl"
       ],
       "nim/nim_stdlib/copying.txt": []
     },
@@ -12524,11 +12580,13 @@
         "Bugzilla::Hook",
         "Bugzilla::Keyword",
         "Bugzilla::Milestone",
+        "Bugzilla::Object",
         "Bugzilla::Product",
         "Bugzilla::Status",
         "Bugzilla::User",
         "Bugzilla::Util",
         "Bugzilla::Version",
+        "Exporter",
         "List::MoreUtils",
         "List::Util",
         "Scalar::Util",
@@ -12544,6 +12602,7 @@
         "Bugzilla::Hook",
         "Bugzilla::Search::Recent",
         "Bugzilla::Util",
+        "CGI",
         "File::Basename",
         "base",
         "strict",
@@ -12572,6 +12631,7 @@
       "perl/bugzilla/Requirements.pm": [
         "Bugzilla::Constants",
         "Bugzilla::Install::Util",
+        "Exporter",
         "List::Util",
         "Term::ANSIColor",
         "base",
@@ -13341,7 +13401,7 @@
       "php/wordpress/admin-ajax.php": [
         "ABSPATH . 'wp-admin/includes/admin.php'",
         "ABSPATH . 'wp-admin/includes/ajax-actions.php'",
-        "dirname( __DIR__ ) . '/wp-load.php'"
+        "__DIR__/../wp-load.php"
       ],
       "php/wordpress/class-wp-query.php": [],
       "php/wordpress/formatting.php": [],
@@ -13356,11 +13416,11 @@
       ],
       "php/wordpress/license.txt": [],
       "php/wordpress/plugin.php": [
-        "__DIR__ . '/class-wp-hook.php'"
+        "__DIR__/class-wp-hook.php"
       ],
       "php/wordpress/wp-login.php": [
         "ABSPATH . WPINC . '/class-phpass.php'",
-        "__DIR__ . '/wp-load.php'"
+        "__DIR__/wp-load.php"
       ],
       "php/wordpress/wp-settings.php": [
         "$file",
@@ -13898,9 +13958,7 @@
         "PKI"
       ],
       "powershell/PowerToys/Capture-MonitorLayout.ps1": [],
-      "powershell/PowerToys/Check preview handler registration.ps1": [
-        "System.Management.Automation"
-      ],
+      "powershell/PowerToys/Check preview handler registration.ps1": [],
       "powershell/PowerToys/Check-ProcessIdentity.ps1": [],
       "powershell/PowerToys/CheckCmdNotFoundRequirements.ps1": [],
       "powershell/PowerToys/CleanUp_tool.ps1": [],

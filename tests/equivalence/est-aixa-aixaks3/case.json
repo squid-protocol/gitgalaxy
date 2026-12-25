@@ -1,0 +1,57 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAKS3",
+ "program_source": "estate/apps/AIXA/cobol/AIXAKS3.cbl",
+ "copy_dirs": [],
+ "job": "AIXARU2",
+ "step": "KS3040",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "CUSKSD": {
+   "input": "@case/seed.txt",
+   "organization": "indexed",
+   "reclen": 40,
+   "keys": [
+    {
+     "offset": 0,
+     "length": 8
+    },
+    {
+     "offset": 8,
+     "length": 9
+    },
+    {
+     "offset": 17,
+     "length": 20,
+     "duplicates": true
+    }
+   ],
+   "entity": "CusRec",
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAKS3.cbl",
+   "record": "CUS-REC"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAKS3 as AIXARU2 step KS3040 runs it (EXEC PGM=AIXAKS3, CUSKSD is PROD.AIXA.CUST, DISP=OLD). The customer KSDS holds three 40-byte records, tax ids 123456789, 987654321 and 555555555. The first REWRITE has no READ before it, in sequential access: status 43 (IBM Enterprise COBOL for z/OS 6.4 Language Reference, REWRITE statement, file status 43). The second follows READ NEXT of CUS00001 and gives it the tax id of CUS00002, a unique alternate key: status 22 and RETURN-CODE 4. The oracle is GnuCOBOL, not z/OS.",
+ "faults": [
+  {
+   "name": "rewrite-fail",
+   "plan": [
+    {
+     "dd": "CUSKSD",
+     "op": "REWRITE",
+     "nth": 1,
+     "status": "30"
+    },
+    {
+     "dd": "CUSKSD",
+     "op": "REWRITE",
+     "nth": 2,
+     "status": "30"
+    }
+   ],
+   "why": "both REWRITEs answer a permanent error (30): the blind REWRITE no longer answers 43 and the tax id clash no longer answers 22"
+  }
+ ]
+}

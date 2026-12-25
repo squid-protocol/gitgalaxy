@@ -140,10 +140,13 @@ DEFINITION: dict[str, Any] = {
     # #3553: `#import "x.h"` is searched in the importing file's own directory first
     # (network_risk_sensor.py tries dirname(importer)/x.h before a name search).
     "imports_resolve_from_importer_dir": True,
+    "imports_follow_macro_includes": True,  # #10716: `#include HDR` through the file\'s `#define HDR "x.h"`
     # import-graph precision: an include names a file LITERALLY. An extensionless one
     # (`<chrono>`, `<ostream>`, `<QString>`) is a file with no extension, never a
     # same-stem `chrono.h` (fmt's own header), so the resolver matches it exactly.
     "include_names_file_literally": True,
+    # #10718: `@import UIKit.UIView` names a submodule, never the header `UIView.h`.
+    "dots_are_part_of_the_name": True,
     # #5639: `calls_out` groups are (C callee, receiver chain, selector); the detector keeps the receiver as the
     # send's qualifier (`self`, `super`, `obj.view`; a nested or call receiver is `<expr>`).
     "calls_out_message_receivers": True,
@@ -451,12 +454,22 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 5. class_start: Object / Entity Declarations. Defines OO boundaries.
+        # #11125 (ABAP IMPLEMENTATION precedent): an `@implementation` fills in a type already declared,
+        # and a category / class extension `@interface A (Cat)` / `A ()` reopens one: neither declares a type.
         "class_start": re.compile(
-            r"^[ \t]*@\s*(?:interface|implementation|protocol)(?:\\?\s)+(["
+            r"^[ \t]*@\s*(?:interface|protocol)(?:\\?\s)+(["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*)(?=(?:\\?\s)*(?:[:(<{/\n]|$))",
+            + r"]*)(?=(?:\\?\s)*(?:[:<{/\n]|$))"
+            # #11125: ObjC is a C superset, and the contract (C1) names a struct, union and enum: a tagged one
+            # counts at its body (`struct Name {`, `typedef enum Name : int {`); a use (`struct Name *p;`), a forward
+            # declaration or a tag-less body (`typedef struct {...} T;`) does not. The name is group 2 here.
+            r"|^[ \t]*(?:typedef[ \t]+)?(?:struct|union|enum)[ \t]+(["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*)(?=[^;(){}=,*]{0,120}\{)",
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---

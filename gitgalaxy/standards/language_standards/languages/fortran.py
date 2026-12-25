@@ -121,7 +121,12 @@ DEFINITION: dict[str, Any] = {
     # module name (e.g. `module fpm_cmd_export` inside `src/fpm/cmd/export.f90`).
     "imports_may_name_declaration": True,
     "imports_declaration_is_flat": True,
+    # #10715: `submodule (ancestor:parent) name` also imports the parent submodule, known as `ancestor:parent`.
+    "imports_follow_submodules": True,
     "import_target_langs": frozenset({"fortran"}),
+    # #10715: an include that spells the whole file name (`#include "params.h"`) names it whatever its
+    # language: a preprocessed header reads as C. `USE mod` still binds Fortran files only.
+    "import_named_file_any_language": True,
     # #5638: `x = F(a)` is a call to the function F unless the unit declares F an array
     # (core/fortran_calls.py). TOP LEVEL, never inside `rules` (#2806).
     "calls_out_function_refs": True,
@@ -252,10 +257,15 @@ DEFINITION: dict[str, Any] = {
         # named-entity extractor; previously class_start only fed a
         # numeric signal count that never surfaced the bad name.
         "class_start": re.compile(
-            r"^[ \t]*(?!\bEND\b)(?:(?:MODULE|BLOCK\s+DATA|INTERFACE)\s+|SUBMODULE\s*(?:\([^)]*\))?\s+)(?!PROCEDURE\b)([A-Za-z_]\w*)|"
+            # An interface block names no type (a bare one captured the next line's word, #11125); the separators stay on
+            # one line so a header never reads the following line, and `module subroutine|function|procedure` is a
+            # submodule interface body, not a module.
+            r"^[ \t]*(?!\bEND\b)(?:(?:MODULE|BLOCK[ \t]+DATA)[ \t]+|SUBMODULE[ \t]*(?:\([^)]*\))?[ \t]+)(?!(?:PROCEDURE|SUBROUTINE|FUNCTION)\b)([A-Za-z_]\w*)|"
             r"^[ \t]*(?!\bEND\b)TYPE(?:[ \t]*::\s*|,[^:]*::\s*|\s+)([A-Za-z_]\w*)(?=[ \t]*(?:!|\n|$))",
             re.I | re.M,
         ),
+        # #11125: a procedure inside `interface ... end interface` is a bodiless interface body, not a unit.
+        "_scope_filters": {"func_start": "outside_literals+fortran_interface_body"},
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards)
         # Fortification markers establishing strict boundaries: explicit typing (`IMPLICIT NONE`),
@@ -443,7 +453,7 @@ DEFINITION: dict[str, Any] = {
             re.IGNORECASE | re.MULTILINE,
         ),
         "_dependency_capture": re.compile(
-            r"^[ \t]*(?:USE(?:\s+|\s*(?:,[^:]*)?::\s*)([a-zA-Z0-9_]+)|INCLUDE[ \t\n]*['\"]([^'\"]+)['\"]|SUBMODULE\s*\((?=[^)]*\))\s*([^):]+)[^)]*\))",
+            r"^[ \t]*(?:USE(?:\s+|\s*(?:,[^:]*)?::\s*)([a-zA-Z0-9_]+)|INCLUDE[ \t\n]*['\"]([^'\"]+)['\"]|SUBMODULE\s*\((?=[^)]*\))\s*([^):]+)[^)]*\)|#[ \t]*(?-i:include)[ \t]*(?:\"([^\"\n]+)\"|<([^<>\n]+)>))",
             re.IGNORECASE | re.MULTILINE,
         ),
         # 25. ownership (Authorship Metadata)

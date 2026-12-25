@@ -41,8 +41,8 @@ ruff format <changed files>                    # zero-tolerance formatting (not 
 
 Commits and PRs targeting `main` are pre-authorized: don't ask before `git commit` or `gh pr create`. Merging a PR,
 force-pushing and any destructive git operation (`reset --hard`, `--no-verify`, rewriting published history) need
-explicit confirmation each time. Commit only files relevant to the change (never `git add -A`), check `main..HEAD`
-carries no unrelated work, and run the relevant audits / `crucible_check.py` before pushing parsing-logic changes.
+explicit confirmation each time. Commit only files relevant to the change (never `git add -A`).
+**Before the first push of any PR, follow the `ship-pr` skill**: which checks to run for what changed, then `pr_ship.py`.
 
 - **PR file cap: headless agents only** (churn workers, unattended sessions: at most the file cap your launch prompt
   states); a headed session has none. How to tell which you are: `.claude/rules/pr-file-cap.md`.
@@ -91,7 +91,7 @@ brain, or changing `SIGNAL_SCHEMA`, means a golden re-bless with the drift attri
 ## Orientation, debugging, signatures (pointers; details are on demand)
 
 - **Before editing a file, even when the task names exact lines**, check its risk standing (brief Sections 7, 8, 11: `python tests/tools/generated_branch.py show docs/gitgalaxy_architecture_brief.md`, published daily to the `generated` branch and not in the checkout, or the self-scan DB) rather than guess how conservative to be. Query recipes, DB regen, and dependency caveats: `docs/agents/self-scan-orientation.md`.
-- Signal looks wrong for a file: check the engine's actual extraction first (`galaxyscope <path> --db-only --debug --output <scratch>`, grep `[WORKER-TRACE]`). Details, including the registry-declaration trap (a string value inside a language's `rules` is compiled to a regex; helper keys go at the TOP LEVEL of the definition) and scan non-determinism (`GALAXYSCOPE_MAX_WORKERS=1`): `docs/agents/detector-debugging.md`.
+- Signal looks wrong for a file: check the engine's actual extraction first (`galaxyscope <path> --db-only --debug --output <scratch>`, grep `[WORKER-TRACE]`). Details, including the registry-declaration trap (a string value in a language's `rules` is compiled to a regex; helper keys go at the TOP LEVEL) and scan non-determinism (`GALAXYSCOPE_MAX_WORKERS=1`): `docs/agents/detector-debugging.md`.
 - Adding or hardening a language: read `gitgalaxy/standards/how_to_add_a_language.md` directly (never paraphrase it); use the `add-language` skill for a new language and `harden-language-extraction` for an existing one. Layout of strict/gauntlet tests: `docs/agents/language-signatures.md`.
 
 ## Baseline-gated audits (ruff / mypy / dead-key / doc-refs)

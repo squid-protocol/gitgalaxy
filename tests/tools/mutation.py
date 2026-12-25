@@ -346,9 +346,7 @@ def _cached_baseline_classpath(project: Path) -> str | None:
     else:
         return None
     cp_entries = [
-        e
-        for e in entries
-        if not e.replace("\\", "/").endswith("/test-classes") and not e.endswith("test-classes")
+        e for e in entries if not e.replace("\\", "/").endswith("/test-classes") and not e.endswith("test-classes")
     ]
     if not cp_entries or str(classes) not in cp_entries:
         return None
@@ -440,7 +438,11 @@ def compiles(mutant_port: Path, classpath: str, out: Path, only_file: str | None
     try:
         proc = javac_server.javac(
             [javac_exe, *JAVAC_OPTIONS, *proc_opts, "-d", str(out), "-cp", classpath, *sp, *sources],
-            capture_output=True, text=True, encoding="utf-8", check=False, timeout=JAVAC_MUTANT_TIMEOUT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            timeout=JAVAC_MUTANT_TIMEOUT,
         )
     except subprocess.TimeoutExpired:
         return False, f"javac timed out after {JAVAC_MUTANT_TIMEOUT}s"
@@ -715,6 +717,8 @@ def baseline_cobol_outputs(case: dict[str, Any], work: Path, fault: dict[str, An
     cases `_DirectContext` takes (batch, no Db2 or IMS), and pinned by a test equal to `run_cobol`."""
     outs = {dd: (work / f"{dd}.out").read_bytes() for dd, spec in case["datasets"].items()
             if spec.get("compare") and (work / f"{dd}.out").is_file()}  # fmt: skip
+    if (work / "mvswait.out").is_file():  # #11193: the wait value a CALL 'MVSWAIT' got (equivalence.run_cobol)
+        outs["MVSWAIT"] = (work / "mvswait.out").read_bytes()
     outs["SYSOUT"] = (work / "stdout.txt").read_bytes() if (work / "stdout.txt").is_file() else b""
     abend = work / "ABEND"
     if abend.is_file():
@@ -724,6 +728,11 @@ def baseline_cobol_outputs(case: dict[str, Any], work: Path, fault: dict[str, An
     if fault is not None:
         fired = work / "FAULTS"
         outs["FAULTS"] = fired.read_bytes() if fired.is_file() else b""
+    import equivalence as eq
+
+    if fault is None and eq.runs_second(case):  # #11415: the second run's, as run_cobol carries them
+        outs = eq.Outputs(outs)
+        outs.second = baseline_cobol_outputs(eq.second_case(case), work / "second")
     return outs
 
 
@@ -922,10 +931,22 @@ class _DirectContext:
             base_out = baseline_work / "java" / "out"
             facade_base_out = baseline_work / "facade" / "out"
             return cls(
-                kind="cics", case=case, corpus=corpus, project=project, base_classes=base_classes,
-                env_default=env0, base_jvm_flags=base_flags, shell=shell, inputs=cics_in,
-                cics_in=cics_in, cics_cobol_work=cobol_work, cics_files=files, cics_cobol=cobol,
-                cics_shape=shape, cics_ret_read=ret_read, cics_facade=report.get("facade") is not None,
+                kind="cics",
+                case=case,
+                corpus=corpus,
+                project=project,
+                base_classes=base_classes,
+                env_default=env0,
+                base_jvm_flags=base_flags,
+                shell=shell,
+                inputs=cics_in,
+                cics_in=cics_in,
+                cics_cobol_work=cobol_work,
+                cics_files=files,
+                cics_cobol=cobol,
+                cics_shape=shape,
+                cics_ret_read=ret_read,
+                cics_facade=report.get("facade") is not None,
                 cics_baseline_out=base_out if base_out.is_dir() else None,
                 cics_facade_baseline_out=facade_base_out if facade_base_out.is_dir() else None,
             )
@@ -948,10 +969,19 @@ class _DirectContext:
                 java_root = Path(jr_f.read_text(encoding="utf-8"))
                 call_types = json.loads(ht_f.read_text(encoding="utf-8"))
             return cls(
-                kind="call", case=case, corpus=corpus, project=project, base_classes=base_classes,
-                env_default=env0, base_jvm_flags=base_flags, shell=shell, inputs=call_in,
-                call_cobol=cobol_out.read_bytes(), call_dto=is_dto,
-                call_java_root=java_root, call_types=call_types,
+                kind="call",
+                case=case,
+                corpus=corpus,
+                project=project,
+                base_classes=base_classes,
+                env_default=env0,
+                base_jvm_flags=base_flags,
+                shell=shell,
+                inputs=call_in,
+                call_cobol=cobol_out.read_bytes(),
+                call_dto=is_dto,
+                call_java_root=java_root,
+                call_types=call_types,
             )
 
         inputs = baseline_work / "cobol"
@@ -975,15 +1005,27 @@ class _DirectContext:
             fp = f"-Dgitgalaxy.faults.plan={fdir / 'fault.plan'}"
             if f.get("parm") is not None:
                 fp += f" -Dequivalence.parm={ej.run_parm(eq.run_parm(case, f))}"
+            if f.get("mvs_step") is not None:
+                fp += f" -Dgitgalaxy.mvs.step={f['mvs_step']}"
             if f.get("sysin") is not None:
                 sysin = f["sysin"] if f["sysin"].endswith("\n") else f["sysin"] + "\n"
                 (fdir / "SYSIN.in").write_bytes(sysin.encode(enc))
                 fp += f" -Dequivalence.sysin={fdir / 'SYSIN.in'}"
             fault_props[f["name"]] = fp
         return cls(
-            kind="batch", case=case, corpus=corpus, project=project, base_classes=base_classes,
-            env_default=env0, base_jvm_flags=base_flags, shell=shell, inputs=inputs,
-            faults=faults, cobol_batch=cobol, cobol_faults=cobol_faults, fault_props=fault_props,
+            kind="batch",
+            case=case,
+            corpus=corpus,
+            project=project,
+            base_classes=base_classes,
+            env_default=env0,
+            base_jvm_flags=base_flags,
+            shell=shell,
+            inputs=inputs,
+            faults=faults,
+            cobol_batch=cobol,
+            cobol_faults=cobol_faults,
+            fault_props=fault_props,
         )
 
     def _run_batch_area(self, worker: _MutantWorker, m_id: str, area: Path, timeout: float,
@@ -997,8 +1039,12 @@ class _DirectContext:
         sysout = out / "SYSOUT"
         sysout.unlink(missing_ok=True)
         (out / "FAULTS").unlink(missing_ok=True)
+        shutil.rmtree(out / "second", ignore_errors=True)  # #11415: never an earlier mutant's
         props = extra_props
-        if self.case.get("mvs_step") is not None:
+        mvswait = out / "mvswait.out"  # #11193: the wait value a CALL 'MVSWAIT' passes (Mvswait.java)
+        mvswait.unlink(missing_ok=True)
+        props = f"{props} -Dgitgalaxy.mvswait.out={mvswait}"
+        if self.case.get("mvs_step") is not None and "-Dgitgalaxy.mvs.step=" not in props:
             props = f"{props} -Dgitgalaxy.mvs.step={self.case['mvs_step']}"
         if self.case.get("sysin") is not None and "-Dequivalence.sysin=" not in props:
             props = f"{props} -Dequivalence.sysin={self.inputs / 'SYSIN.in'}"
@@ -1026,9 +1072,18 @@ class _DirectContext:
             outs[extra] = out / extra
         read = {dd: f.read_bytes() for dd, f in outs.items() if f.is_file()}
         read["SYSOUT"] = sysout.read_bytes() if sysout.is_file() else b""
+        if mvswait.is_file():
+            read["MVSWAIT"] = mvswait.read_bytes()
         for extra in ("RETURN-CODE", "ABEND"):
             if extra in read:
                 read[extra] = read[extra].strip()
+        import equivalence as eq
+
+        if eq.runs_second(self.case):
+            import equivalence_java as ej
+
+            read = eq.Outputs(read)
+            read.second = ej.read_second(self.case, out)
         return 0, read
 
     def _run_facade(self, session: Any, worker: _MutantWorker, m_id: str, area: Path,
@@ -1105,8 +1160,11 @@ class _DirectContext:
                         if active_sc is not None and len(active_sc) < len(self.case["scenarios"]):
                             extra_cics += f" -Dequivalence.scenarios.only={','.join(active_sc)}"
                     if cov_dir is None and fault_ranks:
-                        hot = [k for k, _ in sorted(fault_ranks.items(), key=lambda kv: -kv[1])
-                               if not k.endswith("[java-facade]") and k not in ("main", "java")]
+                        hot = [
+                            k
+                            for k, _ in sorted(fault_ranks.items(), key=lambda kv: -kv[1])
+                            if not k.endswith("[java-facade]") and k not in ("main", "java")
+                        ]
                         if hot:
                             extra_cics += f" -Dequivalence.scenarios.order={','.join(hot)}"
                     use_early = (
@@ -1144,12 +1202,21 @@ class _DirectContext:
                     eval_cobol = self.cics_cobol
                     if stopped_early or (active_sc is not None and len(active_sc) < len(self.case["scenarios"])):
                         ran_names = {p.stem for p in out.glob("*.json") if not p.name.endswith(".entries.json")}
-                        eval_case = {**self.case, "scenarios": [sc for sc in self.case["scenarios"] if sc["name"] in ran_names]}
+                        eval_case = {
+                            **self.case,
+                            "scenarios": [sc for sc in self.case["scenarios"] if sc["name"] in ran_names],
+                        }
                         eval_cobol = {k: v for k, v in self.cics_cobol.items() if k in ran_names}
                     java = ec._java_events(eval_case, out, self.cics_shape, self.cics_ret_read)
                     ok, outs = ec.evaluate_cics_outputs(
-                        eval_case, self.corpus, self.cics_cobol_work, out, self.cics_files,
-                        eval_cobol, java, quiet=True,
+                        eval_case,
+                        self.corpus,
+                        self.cics_cobol_work,
+                        out,
+                        self.cics_files,
+                        eval_cobol,
+                        java,
+                        quiet=True,
                     )
                     if not ok:
                         return {"verdict": "killed", "seconds": secs,
@@ -1176,15 +1243,24 @@ class _DirectContext:
                             return {"verdict": "killed", "seconds": secs, "killed_by": ["java"]}
                         if active_sc is not None and len(active_sc) < len(self.case["scenarios"]):
                             active_set = set(active_sc)
-                            eval_case_full = {**self.case, "scenarios": [sc for sc in self.case["scenarios"] if sc["name"] in active_set]}
+                            eval_case_full = {
+                                **self.case,
+                                "scenarios": [sc for sc in self.case["scenarios"] if sc["name"] in active_set],
+                            }
                             eval_cobol_full = {k: v for k, v in self.cics_cobol.items() if k in active_set}
                         else:
                             eval_case_full = self.case
                             eval_cobol_full = self.cics_cobol
                         java = ec._java_events(eval_case_full, out, self.cics_shape, self.cics_ret_read)
                         ok, outs = ec.evaluate_cics_outputs(
-                            eval_case_full, self.corpus, self.cics_cobol_work, out, self.cics_files,
-                            eval_cobol_full, java, quiet=True,
+                            eval_case_full,
+                            self.corpus,
+                            self.cics_cobol_work,
+                            out,
+                            self.cics_files,
+                            eval_cobol_full,
+                            java,
+                            quiet=True,
                         )
                         if not ok:
                             return {"verdict": "killed", "seconds": secs,
@@ -1223,6 +1299,10 @@ class _DirectContext:
                     f"{self.base_jvm_flags} -Dequivalence.in={self.inputs} "
                     f"-Dequivalence.out={out} -Dequivalence.datasets={datasets}"
                 )
+                plan = ecall.file_fault_plan(self.case)
+                if plan:  # #11193: a call case's file-status faults, as the baseline run gave them to CobolFiles
+                    (proof / "java" / "fault.plan").write_text("".join(x + "\n" for x in plan), encoding="ascii")
+                    argline += f" -Dgitgalaxy.faults.plan={proof / 'java' / 'fault.plan'}"
                 call_cov = str(cov_dir / "main.json") if cov_dir is not None else None
                 if call_cov is not None:
                     proc = session.run(argline, limit, epoch=m.id, cp=worker.cp, cov=call_cov)
@@ -1243,13 +1323,19 @@ class _DirectContext:
                 if self.call_dto:
                     assert self.call_java_root is not None
                     jbytes = (out / "CALLS.json").read_bytes() if (out / "CALLS.json").is_file() else b"[]"
-                    diff = ecall.compare_dto(self.case, self.corpus, self.call_cobol, jbytes,
-                                             self.call_java_root, self.call_types)
+                    diff = ecall.compare_dto(
+                        self.case, self.corpus, self.call_cobol, jbytes, self.call_java_root, self.call_types
+                    )
                 else:
                     jbytes = (out / "CALLS.out").read_bytes() if (out / "CALLS.out").is_file() else b""
-                    diff = ecommon.diff_records(self.call_cobol, jbytes, ecall.reclen(self.case),
-                                                ecall.record_fields(self.case), self.case.get("code_page", "cp037"),
-                                                ecommon.data_encoding(self.case))
+                    diff = ecommon.diff_records(
+                        self.call_cobol,
+                        jbytes,
+                        ecall.reclen(self.case),
+                        ecall.record_fields(self.case),
+                        self.case.get("code_page", "cp037"),
+                        ecommon.data_encoding(self.case),
+                    )
                 ok = diff["equal"] == diff["records"] == len(self.case["calls"]) and not diff["diffs"]
                 if not ok:
                     return {"verdict": "killed", "seconds": secs, "killed_by": ["CALLS"]}
@@ -1259,8 +1345,9 @@ class _DirectContext:
 
             if cov_dir is not None or self.coverage is None or self.coverage.run_reached("main", m):
                 main_cov = str(cov_dir / "main.json") if cov_dir is not None else None
-                rc, java = self._run_batch_area(worker, m.id, proof / "java", max(1.0, deadline - time.monotonic()),
-                                                cov=main_cov)
+                rc, java = self._run_batch_area(
+                    worker, m.id, proof / "java", max(1.0, deadline - time.monotonic()), cov=main_cov
+                )
                 secs = round(time.time() - started)
                 if rc == 124:
                     poisoned = True
@@ -1275,7 +1362,11 @@ class _DirectContext:
                     return {"verdict": "killed", "seconds": secs, "killed_by": ["main"]}
             ordered = sorted(enumerate(self.faults), key=lambda it: (-fault_ranks.get(it[1]["name"], 0), it[0]))
             for _, f in ordered:
-                if cov_dir is None and self.coverage is not None and not self.coverage.run_reached(f"fault:{f['name']}", m):
+                if (
+                    cov_dir is None
+                    and self.coverage is not None
+                    and not self.coverage.run_reached(f"fault:{f['name']}", m)
+                ):
                     continue
                 rem = deadline - time.monotonic()
                 if rem <= 0:
@@ -1507,8 +1598,9 @@ def run(case: str, work: Path, jobs: int, n: int | None, seed: int, ops: set[str
         nonlocal done, last_save
         worker = _MutantWorker(worker_id, work, direct) if direct is not None else None
         if worker is not None and direct is not None and live:
-            seconds = calibrate(direct, worker, work / "mutants" / f".calibrate-{worker_id}", limit,
-                                record_cov=(worker_id == 0))
+            seconds = calibrate(
+                direct, worker, work / "mutants" / f".calibrate-{worker_id}", limit, record_cov=(worker_id == 0)
+            )
             if seconds is None:  # the in-process runner does not reproduce the proven baseline: the slow path only
                 print(f"{case}: worker {worker_id}: the unmutated port does not survive in process: "
                       "proving its mutants as separate runs", flush=True)  # fmt: skip

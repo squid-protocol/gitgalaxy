@@ -892,34 +892,6 @@
    ]
   },
   {
-   "id": "deb7d5e5f9",
-   "op": "DEL",
-   "line": 184,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "this restores the caller's NUMPROC setting after A000-MAIN has ended; no CardDemo program states NUMPROC, so CSUTLDTC and every program that CALLs it run under the same default NOPFD and the restored value equals the one left",
-   "tried": [
-    "bad-after-good",
-    "before-lilian-compact",
-    "dotted-reversed",
-    "eight-after-ten",
-    "filled-result-valid",
-    "first-call-fails",
-    "julian-after-calendar",
-    "julian-dashed",
-    "last-day-of-range",
-    "letters-after-range",
-    "month-first",
-    "one-character-result",
-    "range-after-valid",
-    "short-format-argument",
-    "ten-after-eight",
-    "two-character-picture",
-    "valid-after-letters"
-   ]
-  },
-  {
    "id": "6c46e55425",
    "op": "CON",
    "line": 216,

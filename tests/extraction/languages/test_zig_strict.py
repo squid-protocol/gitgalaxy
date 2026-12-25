@@ -416,11 +416,14 @@ def test_zig_deep_structural_signatures_ambiguity():
     # 3. func_start
     func_start = ZIG_RULES["func_start"]
     # Weird modifier stacking and nested parens in attributes
-    weird_func = 'pub inline extern "C" callconv(.C) align(@alignOf(T(u8, F(1)))) linksection(".text.(main)") fn @"my weird func"() void {'
+    weird_func = 'pub inline export "C" callconv(.C) align(@alignOf(T(u8, F(1)))) linksection(".text.(main)") fn @"my weird func"() void {'
     m = func_start.search(weird_func)
     assert m and m.group(1) == '@"my weird func"', (
         "func_start should handle complex modifier stacking and deep parens in align()"
     )
+
+    # #11125: an extern prototype has no body, so no modifier stack ending in `extern` opens a function
+    assert not func_start.search('pub extern "C" callconv(.C) fn proto(a: c_int) c_int;')
 
     # 4. class_start
     class_start = ZIG_RULES["class_start"]

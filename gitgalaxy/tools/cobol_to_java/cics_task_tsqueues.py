@@ -132,6 +132,12 @@ TSQUEUES_JAVA = """\
             List<byte[]> items = queues.get(queue);
             int want = item > 0 ? item : next.getOrDefault(queue, 0) + 1;
             Object shown = item > 0 ? (Object) item : "NEXT";
+            int[] planned = task.root().injected("READQ-TS", queue.stripTrailing());  // #11717: nothing is read
+            if (planned != null) {
+                String resp = respName(planned[0]);
+                task.event("READQ-TS", "queue", queue, "item", shown, "resp", resp, "length", null, "data", null);
+                return new TsResult(resp, want, -1, null, 0);
+            }
             if (items == null || want < 1 || want > items.size()) {
                 String resp = items == null ? "QIDERR" : "ITEMERR";
                 task.event("READQ-TS", "queue", queue, "item", shown, "resp", resp, "length", null, "data", null);

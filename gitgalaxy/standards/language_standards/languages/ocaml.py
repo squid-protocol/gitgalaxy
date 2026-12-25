@@ -21,6 +21,12 @@ _VALUE = r"[" + SMALL + r"][" + ID_CONTINUE + r"']*"
 _NAME = r"[" + ID_START + r"][" + ID_CONTINUE + r"']*"
 # `let` / `let rec` / `and`, never `rec` itself as the bound name.
 _BINDER = r"^(?:let|and)[ \t]+(?:rec[ \t]+)?(?!rec\b)"
+# The same, at any indentation (func_start only: args and the rest keep the column-0 reading).
+# #11125: `let[@inline] f`, `let[@inline always] rec f` carry an attribute between the keyword and the name; an `and type`
+# / `and module` is a constraint of a signature (`with type t := u and type v := w`), never a binding.
+_BINDER_ANY_DEPTH = r"^[ \t]*(?:let|and)(?:\[@[^\]\n]{0,60}\])?[ \t]+(?:rec[ \t]+)?(?!rec\b|type\b|module\b)"
+# A binding's name: a value, or a parenthesised operator (`let ( >>| ) t f =`, `let ( && ) a b =`).
+_FUNC_NAME = _VALUE + r"|\([ \t]*[!$%&*+\-./:<=>?@^|~]{1,6}[ \t]*\)"
 # One parameter: `x`, `(x : int)`, `~lbl`, `~lbl:x`, `?(opt = 1)`, `~(x : t)`.
 _PARAM = r"[~?]?(?:\([^()\n]+\)|[^\s=:|()~?]+)(?::(?:\([^()\n]+\)|[^\s=:|()~?]+))?"
 
@@ -68,17 +74,23 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:module|type|let|in|and|val|external|exception|open|include|struct|sig|end|begin|match|with"
             r"|function|class|object|functor)\b"
         ),
-        # func_start: a column-0 `let` / `let rec` / `and` binding that takes a parameter (`let f x =`,
+        # func_start: a `let` / `let rec` / `and` binding, at any indentation, that takes a parameter (`let f x =`,
         # `let f ~lbl (x : t) =`) or is bound straight to `fun` / `function` (`let f = fun x ->`). A bare
-        # `let x = 1`, `let x : int = 3`, `let () =` and `let _ =` are values. Indented (module-body and local) bindings
-        # and the `val` of an interface are not units yet.
+        # `let x = 1`, `let x : int = 3`, `let () =` and `let _ =` are values. #11125: a binding in a `struct` body or a
+        # local `let f x = ... in` is a named function like a column-0 one (the contract counts a nested function);
+        # it was column-0 only (recall 0.512). The `val` of an interface is not a unit yet.
+        # Also a unit: an attribute after the keyword (`let[@inline] f x`), a parenthesised operator name
+        # (`let ( >>| ) a b =`), a name with its parameters on the next line, and `let f : type a. ... =`. `and type` /
+        # `and module` are signature constraints, not bindings.
         "func_start": re.compile(
-            _BINDER
+            _BINDER_ANY_DEPTH
             + r"("
-            + _VALUE
+            + _FUNC_NAME
             + r")(?=[ \t]+[~?(\[{"
             + SMALL
-            + r"]|[ \t]*(?::[^=\n]{0,200})?=[ \t]*(?:fun|function)\b)",
+            + r"]|[ \t]*\n[ \t]*[~?(\[{"
+            + SMALL
+            + r"]|(?:[ \t]*\n)?[ \t]*:[ \t]*type\b|[ \t]*(?::[^=\n]{0,200})?=[ \t]*(?:fun|function)\b)",
             re.M,
         ),
         # class_start: `module X`, `module type S`, `module rec`, `type t` (with parameters `'a t`, `('a, 'b) t`),

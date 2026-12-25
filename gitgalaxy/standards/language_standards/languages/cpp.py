@@ -23,6 +23,34 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .c import _C_CONVERSION_GUARD, _C_CONVERSIONS, _C_STATE_MUTATION
+
+# #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
+_CPP_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
+_CPP_QUALIFIER = _CPP_ID + r"(?:<[^<>()\n]{0,80}>)?+::"
+# #11123: the type of a cast to a function, member or array pointer (`void (*)(int)`, `void (T::*)() const`, `char (*)[10]`):
+# a parenthesised `*` with no name is an abstract declarator, never an expression or a declaration
+_CPP_FNPTR_TYPE = (
+    r"(?:(?:::)?+(?:" + _CPP_QUALIFIER + r")*+" + _CPP_ID + r"(?:<[^<>()\n]{0,80}>)?+[ \t\n]*+(?:[*&][ \t\n]*+)*+){1,6}"
+    r"\([ \t\n]*+(?:"
+    + _CPP_ID
+    + r"(?!:)[ \t\n]*+)?+(?:"
+    + _CPP_QUALIFIER
+    + r")*+(?:\*[ \t\n]*+)++(?:const[ \t\n]*+)?+\)[ \t\n]*+"
+    r"(?:\((?:[^()]|\([^()]{0,60}\)){0,200}\)(?:[ \t]*+(?:const|noexcept))*+|\[[^\[\]\n]{0,40}\])[ \t\n]*+"
+)
+# #11123: what may not open the operand of a cast to a qualified name (`(Ns::flag) and x`)
+_CPP_NOT_OPERAND = r"(?!(?:const|volatile|noexcept|override|final|throw|requires|and|or|xor|bitand|bitor|not_eq|and_eq|or_eq|xor_eq)\b)"
+_CPP_TYPE_ARG = (
+    r"[ \t\n]*+(?:(?:const|unsigned|signed|typename|struct|class)[ \t]++){0,2}+[\w:]{1,80}+"
+    r"(?:[ \t]*+[*&]{1,2}+)?(?:\[\])?(?:\([^<>()\n]{0,80}+\))?"
+)
+
+# #11123: C's conversion calls (optionally `std::`), and the `<string>` / `<charconv>` / `<cstddef>` ones, which need `std::`
+_CPP_CONVERSIONS = (
+    r"(?:(?:(?:std)?::)?(?:" + _C_CONVERSIONS + r")"
+    r"|std::(?:sto(?:i|ll|l|ull|ul|f|ld|d)|to_w?string|(?:from|to)_chars|to_integer(?:<[^<>()\n]{0,60}>)?))"
+)
 
 # #5462: a class-template qualifier segment (`Foo<A, B>::`) in an out-of-line member
 # definition; the template argument list nests two levels and is bounded by the `::`.
@@ -123,6 +151,7 @@ DEFINITION: dict[str, Any] = {
     # #3553: `#include "x.h"` is searched in the including file's own directory first
     # (network_risk_sensor.py tries dirname(importer)/x.h before a name search).
     "imports_resolve_from_importer_dir": True,
+    "imports_follow_macro_includes": True,  # #10716: `#include HDR` through the file\'s `#define HDR "x.h"`
     # import-graph precision: an include names a file LITERALLY. An extensionless one
     # (`<chrono>`, `<ostream>`, `<QString>`) is a file with no extension, never a
     # same-stem `chrono.h` (fmt's own header), so the resolver matches it exactly.
@@ -546,6 +575,8 @@ DEFINITION: dict[str, Any] = {
         # 6. safety (Defensive Checks: assert/try/guards)
         "safety": re.compile(
             r"\b(try|catch|finally|std::unique_ptr|std::shared_ptr|std::weak_ptr|override|final|noexcept|static_assert|assert|std::optional|std::expected|std::span|std::variant|std::lock_guard|std::atomic)\b"
+            # #11123: the handled-absence member call `.value_or(` / `->value_or<T>(`
+            r"|(?:\.|->)[ \t]{0,20}value_or(?=[ \t]{0,20}(?:<(?:[^<>()\n]|<[^<>()\n]{0,40}>){0,60}>)?[ \t]{0,20}\()"
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Swallowing errors or bypassing types. EXCLUDES standard casting (Phase 5).
@@ -606,18 +637,9 @@ DEFINITION: dict[str, Any] = {
             # (zero occurrences corpus-wide when narrowed) and makes every arm
             # provably newline-free, which is what lets this rule opt into
             # `_line_gates` below.
-            r"(?:^|[;{}(),])[ \t]*\**["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*(?:(?:\.|->)["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
-            r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]"
-            r"|\bstd::(?:swap|exchange)[ \t]*\(|\bstd::mem::(?:swap|replace)[ \t]*\("
-            r"|\.(?:push_back|emplace_back|emplace|insert|erase|clear|pop_back|pop_front|push_front|resize|assign|swap)[ \t]*\(",
+            _C_STATE_MUTATION + r"|\bstd::(?:swap|exchange)[ \t]*\(|\bstd::mem::(?:swap|replace)[ \t]*\("
+            r"|(?:\.|->)(?:push_back|push_front|emplace_back|emplace_front|emplace|insert|erase|clear"
+            r"|pop_back|pop_front|push|pop|append|resize|assign|swap)[ \t]*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
@@ -702,7 +724,14 @@ DEFINITION: dict[str, Any] = {
         # attribute that precedes a declaration or statement is not followed by `;`.
         "decorators": re.compile(r"\[\[\s*[" + ID_START + r":][^\]]*\]\](?![ \t]*;)"),
         # 20. generics (Generics / Type Parameters)
-        "generics": re.compile(r"\btemplate\s*<[^>]*>|\b(?:concept|requires)\b"),
+        # #11123: the contract names an instantiation too (`std::vector<int>`, `make_unique<Foo>(`): a name glued to a flat
+        # list of type-like arguments (the innermost list of a nested one). Not a named cast's `<T>` (explicit_casts'),
+        # an `#include<..>` or a spaced comparison `a < b`.
+        "generics": re.compile(
+            r"\btemplate\s*<[^>]*>|\b(?:concept|requires)\b"
+            r"|\b(?!(?:static_cast|dynamic_cast|reinterpret_cast|const_cast|bit_cast|include)\b)[A-Za-z_]\w*+<"
+            rf"{_CPP_TYPE_ARG}(?:,{_CPP_TYPE_ARG}){{0,8}}[ \t]*>"
+        ),
         # 21. comprehensions (Iterators / Comprehensions)
         # Range pipelines acting as functional mappers.
         "comprehensions": re.compile(
@@ -781,11 +810,28 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Raw memory addressing and pointer manipulation. CRITICAL: Uses lookbehinds `(?<=[=\s,(])` to strictly capture pointer dereferences `*ptr` and memory addresses `&var` without flagging standard multiplication `a * b` or logical AND `a & b`.
         "pointers": re.compile(
-            r"->|\b(?:uintptr_t|intptr_t|ptrdiff_t|size_t)\b|(?<=[=\s,(])&["
+            # Member access. A trailing return type names a type keyword or `std::` where a member name would be.
+            r"(?<!\) )(?<!const )(?<!noexcept )(?<!mutable )(?<!override )(?<!\] )(?<!\} )(?<!operator)->"
+            r"(?![ \t]{0,8}(?:decltype|typename|const|void|bool|auto|int|char|float|double|std::))"
+            r"|\b(?:uintptr_t|intptr_t)\b"
+            # Address-of is `&` where an expression starts; after a type or `>` it declares a reference (#11125).
+            r"|(?:(?<=[=(,{?;])|(?<=[=(,{?;] )|(?<=return )|(?<=<< )|(?<=&& )|(?<=\|\| )|(?m:^)[ \t]{0,64})"
+            r"&(?=[(*:" + ID_CONTINUE + r"])"
+            # Address-of behind a pointer cast: `(void **)&x`.
+            r"|(?:(?<=\*\))|(?<=\*\) ))&(?=[(" + ID_CONTINUE + r"])"
+            # A pointer star, one hit per level (#11125), in the positions text can decide. Before `)` `>` `,` it is
+            # a type (`(char *)`, `<T*>`, `T *&ref`): multiplication has a right operand.
+            r"|(?<=[" + ID_CONTINUE + r"> *\]])(?<!operator)\*(?=\*{0,8}(?:&|(?:[ \t]{0,8}const)?[ \t]{0,8}[)>,]))"
+            # Tight on the type and spaced from the name: `int* p`, `T** out`.
+            r"|(?<=[" + ID_CONTINUE + r">*])(?<!operator)\*(?=\*{0,8}[ \t]{1,8}[A-Za-z_])"
+            # Prefix on a name, stacked too: `*p`, `**argv`, `T *const p`.
+            r"|(?<=[=\s,(\[!{;*])\*(?=\*{0,8}(?:\+\+|--|[ \t]{0,8}const\b[ \t]{0,8})?[" + ID_CONTINUE + r"])"
+            # Dereference of a parenthesised expression: `*(p + 1)`, `return *(T *)x`.
+            r"|(?:(?<=[=(,!\[{;])|(?<=[=(,!\[{;] )|(?<=return )|(?m:^)[ \t]{0,64})\*(?=\*{0,8}\()"
+            # The return type on its own line: `PyObject *` / `static char **`.
+            r"|(?m:^[ \t]{0,32}(?:(?:static|extern|inline|const|struct|unsigned)[ \t]{1,8}){0,3}["
             + ID_CONTINUE
-            + r"]+|(?<=[=\s,(])\*(?:\s*const\s*)?["
-            + ID_CONTINUE
-            + r"]+"
+            + r"]{1,128}[ \t]{0,8}\*{1,8}$)"
         ),
         # 36. memory_alloc (Manual Memory Management)
         "memory_alloc": re.compile(r"\b(new|malloc|calloc|realloc|aligned_alloc|mmap|alloca)\b"),
@@ -825,25 +871,65 @@ DEFINITION: dict[str, Any] = {
         # (O(1) alternation per the same fix already applied in C).
         "explicit_casts": re.compile(
             r"\b(?:static_cast|dynamic_cast|reinterpret_cast|const_cast|bit_cast)\b|"
-            r"\b(?<!["
+            # #11123: a template call is a cast only when its name says so (`narrow_cast<int>(x)`, `Object::cast_to<T>(p)`);
+            # `make_unique<T>(` and `GetVector<float>(` construct or fetch.
+            r"(?<!["
             + ID_CONTINUE
-            + r"])["
+            + r"])(?=["
+            + ID_CONTINUE
+            + r"]{0,60}?[Cc]ast)["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*<\s*["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*\s*>\s*\(|"
+            + r"]*<[^<>()\n]{0,80}(?:<[^<>()\n]{0,60}>[^<>()\n]{0,20})?>\s*\(|"
+            # #11123: a functional cast to a built-in type (`int(x)`, `uint64_t(i)`), not a type written `std::function<int(int)>`,
+            # a `new int(5)` or an `operator int()`
+            r"(?<![" + ID_CONTINUE + r":.<>~])(?<!new )(?<!operator )"
+            r"(?:std::)?(?:bool|char|int|long|short|float|double|unsigned|u?int(?:8|16|32|64)_t|size_t)\("
+            r"(?![ \t]*(?:[*&)]|(?:const|int|char|float|double|bool|void|unsigned|long)\b))|"
             # #9470: the `(` may not follow an identifier or `]` (`void f(int) const;`, `[x](int) mutable {}` are
             # declarators, not casts), except after the keywords that take an expression (C's #9433 guard).
             r"(?:(?<![\w\]])(?<![\w\]][ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
-            # multi-word types (`unsigned char`), standard typedefs (`size_t`, `std::uint8_t`) and an operand that
-            # starts with a digit or `(` (`(int)3`, `(int)(x)`) are casts too.
-            r"\(\s*(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"
+            r"\(\s*(?:" + _CPP_FNPTR_TYPE + r"|"
+            # an elaborated type (`(enum Color)x`)
+            r"(?:struct|union|enum)[ \t\n]+(?:::)?+(?:" + _CPP_QUALIFIER + r")*+" + _CPP_ID + r"[ \t\n]*|"
+            # multi-word types (`unsigned char`), standard typedefs (`size_t`, `std::uint8_t`)
+            r"(?:(?:const|volatile)[ \t\n]+)?"
+            r"(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"
             r"|(?:std::)?(?:size|ssize|ptrdiff|intptr|uintptr|intmax|uintmax|wchar|u?int(?:8|16|32|64))_t)"
-            r"[ \t\n]*(?:\*[ \t\n]*)*\)\s*[(0-9" + ID_START + r"]"
+            r"[ \t\n]*(?:\*[ \t\n]*)*"
+            # #10807 / #11123: a C-style cast to any named pointer type (`(ClassFactoryInfo*)p->Key`, `(const Ref<T> *)&v`)
+            r"|(?:(?:const|volatile|struct|union|enum|class|typename)[ \t\n]+)*(?:::)?["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*"
+            r"(?:::[" + ID_START + r"][" + ID_CONTINUE + r"]*)*(?:[ \t]*<[^<>()\n]{0,80}>)?"
+            r"[ \t\n]*(?:\*[ \t\n]*)+(?:(?:const|volatile)[ \t\n]*(?:\*[ \t\n]*)*)?"
+            # #11123: a `_t` typedef (`(my_size_t)n`); a built-in keyword plus `_t` (`(int_t)x`) stays uncounted, as the decoys pin
+            r"|(?:const[ \t\n]+)?(?!(?:int|float|double|char|bool|long|short|unsigned|signed|void)_t\b)"
+            r"[" + ID_START + r"][" + ID_CONTINUE + r"]*_t[ \t\n]*"
+            r")\)\s*"
+            # the operand: not a declarator qualifier; a unary `&` / `*` only right before what it applies to
+            r"(?!(?:const|volatile|noexcept|override|final|throw|requires)\b)"
+            # a conversion call as the operand is left for its own match (`(int)std::stoi(s)` is two)
+            r"(?:(?="
+            + _CPP_CONVERSIONS
+            + r"[ \t]*\()|[(0-9\"'~"
+            + ID_START
+            + r"]|!(?!=)|-(?![-=>])|[&*](?=[ \t]*[(*"
+            + ID_START
+            + r"]))|"
+            # #11123: a cast to a qualified name (`(Variant::Type)x`, `(Node::Mode)(v + 1)`). No `-`, `*` or `&` operand
+            # (`(Grid::kSize) - 1`), and a `(` only after a capitalised last name (`(std::max)(a, b)` is a call)
+            # (the leading `(?=\()` keeps the lookbehinds off every other position)
+            r"(?=\()(?:(?<![\w\]])(?<![\w\]][ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
+            r"\([ \t]*+(?:const[ \t]++)?+(?:::)?+(?:" + _CPP_QUALIFIER + r")++"
+            r"(?:[" + CAPITAL + r"][" + ID_CONTINUE + r"]*+[ \t]*+\)(?=[ \t]*+\()|" + _CPP_ID + r"[ \t]*+\)"
+            r"(?=[ \t]*+" + _CPP_NOT_OPERAND + r"(?:[0-9\"'~" + ID_START + r"]|!(?!=))))|"
+            # #11123: a conversion call is a cast too: C's (`std::atoi`, `strtol`) and `std::stoi` / `to_string` / `from_chars`.
+            # `Parser::atoi(s)` is that class's own.
+            r"(?=[:abcmsw])" + _C_CONVERSION_GUARD + r"(?<!\w::)" + _CPP_CONVERSIONS + r"[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9335: process-exit names count in call form (`exit(1)`, `std::abort()`), never as a bare identifier or a
@@ -885,7 +971,8 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
-        "immutability_locks": re.compile(r"\b(const|constexpr|consteval|constinit|final|readonly|Immutable)\b"),
+        # #11125: not `final` (class / method), `consteval` (function) or `constinit` (start-up order): no value is locked.
+        "immutability_locks": re.compile(r"\b(const|constexpr|readonly|Immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(delete|free|close|fclose|dispose|shutdown|std::destroy|reset)\b\s*\("),
         # 47. encapsulation (Private Scope: private/static/_name)

@@ -1,0 +1,14 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "est-mqsa-mqsaset",
+  "entries": [
+    {
+      "unit": "0000-MAIN",
+      "line": 51,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "IBM MQ 9.4 MQSET Table 1 does not list selector 6 (MQIA_DEF_PRIORITY), the program's one selector, so the modelled call always fails with MQCC_FAILED (2067, or the planned reason): WS-COMPCODE is never 0 here. This rests on the inference in register W6 (owner ruling 2026-12-21)."
+    }
+  ]
+}

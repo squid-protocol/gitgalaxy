@@ -13,22 +13,37 @@ hold and refuses by name when it cannot know them:
 A "known" source is a literal, or an alphanumeric item that nothing in the program writes (or overlaps through a
 REDEFINES or a group) whose VALUE clauses (through a REDEFINES table too) fix the bytes, subscripted by literals only.
 Anything else -- a READ INTO, a STRING, a group MOVE, the item passed to a CALL, a MOVE from COMMAREA data, a
-computed subscript, an item with no VALUE, a CALL inside a loop that rewrites the item -- is named in the refusal."""
+computed subscript, an item with no VALUE, a CALL inside a loop that rewrites the item -- is named in the refusal.
+
+#11688: the same reading names what the PROGRAM(data-name) of an EXEC CICS LINK / XCTL, and the TRANSID(data-name)
+of a RETURN / START / RUN, holds, for the det contract only (`resolved`): the translator does not dispatch over them
+here. For the contract alone, a table element as the name (a menu: `XCTL PROGRAM(OPT-PGMNAME(WS-OPTION))`) is every
+name the constant table holds: each element the subscript can reach, where nothing writes the table. An element no
+VALUE clause touches (a spare slot of a table longer than its data) holds no name."""
 
 from __future__ import annotations
 
+import itertools
 import re
 from decimal import Decimal
 
 import gitgalaxy.tools.cobol_to_java.det.expr as E
 import gitgalaxy.tools.cobol_to_java.det.layout as L
 import gitgalaxy.tools.cobol_to_java.det.stmt as S
-from gitgalaxy.tools.cobol_to_java.det.cics_common import LIBRARY, _extents, _occurs_chain
+from gitgalaxy.tools.cobol_to_java.det.cics_common import LIBRARY, CicsError, _extents, _occurs_chain, parse_exec
 
 _WORD = re.compile(r"[A-Z0-9][A-Z0-9-]*")
 # a program name the port matches: IBM's PGMNAME(COMPAT) names are at most 8 characters, uppercase (PGMNAME(MIXED) /
 # LONGUPPER names are not modelled)
 _NAME = re.compile(r"[A-Z0-9@#$]{1,8}")
+# IBM CICS TS command reference: PROGRAM(name) of these commands is input only, as is TRANSID(name) of RETURN, START
+# and RUN. ASSIGN PROGRAM sets it, and INQUIRE PROGRAM does in its browse form (NEXT): both stay writers.
+_PROGRAM_IS_INPUT = (("LINK",), ("XCTL",), ("LOAD",), ("RELEASE",), ("HANDLE", "ABEND"))
+_TRANSID_IS_INPUT = ("RETURN", "START", "RUN")
+# a direct INQUIRE PROGRAM(name) reads the name; with any other option than these it is not claimed to
+_INQUIRE_BY_NAME = {"PROGRAM", "NOHANDLE", "RESP", "RESP2"}
+# the option that names what an effect of the contract runs
+_NAMED_BY = {"LINK": "PROGRAM", "XCTL": "PROGRAM", **dict.fromkeys(_TRANSID_IS_INPUT, "TRANSID")}
 # statements that write no data item of their own (their nested statements are walked on their own)
 _READ_ONLY = {"DISPLAY", "GOTO", "CONTINUE", "EXIT", "GOBACK", "STOP", "NEXT-SENTENCE", "IF", "EVALUATE"}
 # IBM's Db2 SQLCA formatter: the text is Db2's message catalogue (register Q5); DSNTIAC, its CICS interface,
@@ -48,7 +63,7 @@ REFUSED_BY_NAME = {
     # the three LE services whose lowering needs the CALL's own text (det/bll.py rewrites a literal CALL 'CEE3SRP' with
     # its SERVICE LABEL and a literal CALL 'CEESGL' with the jump after it, and guards FUNCTION NUMVAL in a unit with a
     # literal CALL 'CEEHDLR'; program._le_token_pointers reads the token of a literal CEEHDLR): a dynamic CALL of one
-    # would skip those, so it is refused. CEEHDLU, CEEMGET and CEEMRCE read nothing of the sort: a dynamic CALL of one
+    # would skip those, so it is refused. CEEHDLU, CEEMGET, CEEMSG and CEEMRCE read nothing of the sort: a dynamic CALL of one
     # is lowered as the literal one is (#11114, ASSUMED, register L8).
     "CEEHDLR": "CEEHDLR: registering an LE user condition handler is not modelled from a dynamic CALL (only a "
     "literal CALL 'CEEHDLR' is: the NUMVAL guard, the token's kind and the handler's SET TO ENTRY are read from the "
@@ -61,7 +76,7 @@ REFUSED_BY_NAME = {
 
 # the services a dynamic CALL reaches that no estate program or library routine stands behind: CEE3ABD and CEECMI, and
 # the LE condition services lowered as a literal CALL is (#11114, ASSUMED, register L8)
-_SERVICES = ("CEE3ABD", "CEECMI", "CEEHDLU", "CEEMGET", "CEEMRCE")
+_SERVICES = ("CEE3ABD", "CEECMI", "CEEHDLU", "CEEMGET", "CEEMRCE", "CEEMSG")
 
 
 class Unknown(Exception):
@@ -117,6 +132,36 @@ def _overlap_names(gen, it: L.Item) -> set[str]:
     return names
 
 
+def _exec_cics(text: str) -> tuple[list[str], dict[str, str | None]] | None:
+    """The verb words and options of an EXEC CICS statement; None for any other EXEC, or one that cannot be read."""
+    if [w.upper() for w in text.split(None, 2)[:2]] != ["EXEC", "CICS"]:  # no regex: \s*..\s+ backtracks (ReDoS)
+        return None
+    try:
+        return parse_exec(text)
+    except CicsError:
+        return None
+
+
+def _input_only(verb: list[str], opts: dict[str, str | None]) -> set[str]:
+    """The options of an EXEC CICS command whose data item the command only reads."""
+    out = set()
+    by_name = verb[:1] == ["INQUIRE"] and next(iter(opts), None) == "PROGRAM" and set(opts) <= _INQUIRE_BY_NAME
+    if by_name or any(tuple(verb[: len(v)]) == v for v in _PROGRAM_IS_INPUT):
+        out.add("PROGRAM")
+    if verb and verb[0] in _TRANSID_IS_INPUT:
+        out.add("TRANSID")
+    return out
+
+
+def _exec_text(st: S.Stmt) -> str:
+    """The text of an EXEC statement that may name an item it writes."""
+    read = _exec_cics(st.text)
+    inputs = _input_only(*read) if read is not None else set()
+    if read is None or not inputs:
+        return st.text
+    return " ".join(arg for opt, arg in read[1].items() if opt not in inputs and arg)
+
+
 def _may_write(st: S.Stmt, names: set[str]) -> bool:
     k = st.kind
     if k in _READ_ONLY:
@@ -126,10 +171,13 @@ def _may_write(st: S.Stmt, names: set[str]) -> bool:
         return v is not None and v[0].name in names
     if k == "MOVE":
         return any(t.name in names for t in st.data["to"])
+    if k == "STRING":  # IBM: only INTO and POINTER are written; the sending items and delimiters are read
+        return any(r is not None and r.name in names for r in (st.data["into"], st.data["pointer"]))
     if k == "CALL":  # the program-name is read; every USING / RETURNING item may be changed by the callee
         tail = re.split(r"\bUSING\b|\bRETURNING\b", st.text.upper(), maxsplit=1)
         return len(tail) > 1 and bool(set(_WORD.findall(tail[1])) & names)
-    return bool(set(_WORD.findall(st.text.upper())) & names)
+    text = _exec_text(st) if k == "EXEC" else st.text
+    return bool(set(_WORD.findall(text.upper())) & names)
 
 
 def _closure(gen, stmts, seen: set[int]):
@@ -208,6 +256,23 @@ def _element(ref: E.Ref, it: L.Item) -> tuple[int, int]:
     return off, off + it.size
 
 
+def _elements(ref: E.Ref, it: L.Item) -> list[tuple[int, int]]:
+    """The byte ranges of every element a subscripted reference can name: all the occurrences of a level whose
+    subscript is computed, the one a literal names."""
+    chain = _occurs_chain(it)
+    if len(chain) != len(ref.subscripts):
+        raise Unknown(f"{ref.name}: {len(ref.subscripts)} subscripts for {len(chain)} OCCURS levels")
+    steps = []
+    for lvl, sub in zip(chain, ref.subscripts, strict=True):
+        n = _const_int(sub)
+        if lvl.depending:
+            raise Unknown(f"{ref.name}: an OCCURS DEPENDING ON table")
+        if n is not None and not 1 <= n <= lvl.occurs:
+            raise Unknown(f"{ref.name}({n}): outside the table")
+        steps.append([k * lvl.size for k in (range(lvl.occurs) if n is None else (n - 1,))])
+    return [(it.offset + sum(at), it.offset + sum(at) + it.size) for at in itertools.product(*steps)]
+
+
 def _fit(text: str, size: int) -> str:
     """An alphanumeric MOVE into an item of `size` bytes: cut on the right, padded with blanks."""
     return text[:size].ljust(size)
@@ -225,22 +290,35 @@ def _source_values(gen, src, dst: L.Item, seen: tuple, why: str) -> set[str]:
     raise Unknown(f"{why}: the MOVE source is not an alphanumeric literal or item")
 
 
-def _item_values(gen, ref: E.Ref, it: L.Item, seen: tuple) -> set[str]:
+def _item_values(gen, ref: E.Ref, it: L.Item, seen: tuple, table: bool = False) -> set[str]:
     """Every content an elementary alphanumeric item can hold, in the characters of its bytes: its VALUE-fixed bytes
-    and each MOVE into it of a known value. Anything else that may write it (or a byte of it) is an Unknown."""
+    and each MOVE into it of a known value. Anything else that may write it (or a byte of it) is an Unknown.
+    `table`: a computed subscript reads every element it can name, and nothing may write the table."""
     if id(it) in seen:
         return set()  # a cycle of MOVEs: the values it adds are the ones already collected
     seen = (*seen, id(it))
-    if it.section != "WORKING-STORAGE":
-        raise Unknown(f"{ref.name}: not in WORKING-STORAGE, so its initial content is not the program's")
-    lo, hi = _element(ref, it) if ref.subscripts else (it.offset, it.offset + it.size)
+    # IBM: LOCAL-STORAGE is allocated, and its VALUE clauses applied, on each invocation
+    if it.section not in ("WORKING-STORAGE", "LOCAL-STORAGE"):
+        raise Unknown(f"{ref.name}: not in WORKING- or LOCAL-STORAGE, so its initial content is not the program's")
+    if not ref.subscripts:
+        ranges = [(it.offset, it.offset + it.size)]
+    else:
+        ranges = _elements(ref, it) if table else [_element(ref, it)]
     rec = it.record
     if rec is None:
         raise Unknown(f"{ref.name}: no record")
     mask = _valued(rec)
-    if not all(mask[lo:hi]):
+    image = L.image(rec)
+    values = set()
+    for lo, hi in ranges:
+        fixed = sum(mask[lo:hi])
+        if len(ranges) > 1 and not fixed:
+            continue  # a spare slot: no VALUE clause gives it a name
+        if fixed != hi - lo:
+            raise Unknown(f"{ref.name}: no VALUE clause fixes its initial content")
+        values.add(image[lo:hi].decode("latin-1"))
+    if not values:
         raise Unknown(f"{ref.name}: no VALUE clause fixes its initial content")
-    values = {L.image(rec)[lo:hi].decode("latin-1")}
     names = _overlap_names(gen, it)
     for para in gen.p.proc.paragraphs:
         for st in S.walk(para.body):
@@ -300,12 +378,16 @@ def sibling_refusal(name: str, why: str | None = None) -> str:
             "so a CALL cannot reach it)")  # fmt: skip
 
 
-def values(gen, s: S.Stmt) -> list[str]:
-    """The program names (blanks trimmed) the CALL's identifier can hold; Unknown (its reason) when not known."""
-    ref = s.data["dynamic"]
+def values(gen, s: S.Stmt, ref: E.Ref | None = None, tables: bool = False) -> list[str]:
+    """The program names (blanks trimmed) the CALL's identifier can hold; Unknown (its reason) when not known.
+    `ref` is the identifier of a statement that is no CALL (an EXEC CICS command). `tables`: a table element is every
+    name the constant table holds (the contract's reading; the translator's dispatch refuses it)."""
+    ref = ref or s.data["dynamic"]
     it = _plain_text_item(gen, ref, "CALL")
     if ref.subscripts or it.occurs > 1 or any(a.occurs > 1 for a in _ancestors(it)):
-        raise Unknown(f"{ref.name}: a table element as the program name")
+        if not (tables and ref.subscripts):
+            raise Unknown(f"{ref.name}: a table element as the program name")
+        return sorted({c.rstrip(" ") for c in _item_values(gen, ref, it, (), table=True)})
     first = None
     try:
         contents = _reaching(gen, s, ref, it)
@@ -353,3 +435,47 @@ def targets(gen, s: S.Stmt) -> list[str]:
         if n not in _SERVICES and n not in gen.callees and n not in LIBRARY and n not in MQ_CALLS:  # (#4892: MQI)
             raise Untranslatable(f"{n}: no program of that name with a CALL entry in the estate")
     return names
+
+
+def _named_ref(s: S.Stmt) -> E.Ref | None:
+    """The data item an EXEC CICS LINK / XCTL takes its PROGRAM from, or a RETURN / START / RUN its TRANSID; None for
+    a literal or a reference-modified operand (nothing is claimed for those)."""
+    read = _exec_cics(s.text)
+    if read is None or not read[0] or read[0][0] not in _NAMED_BY:
+        return None
+    operand = (read[1].get(_NAMED_BY[read[0][0]]) or "").upper()
+    if not operand or operand[0] in "'\"":
+        return None
+    try:
+        p = E.Parser(E.tokenize(operand))
+        ref = p.ref()
+    except E.ExprError:
+        return None
+    return ref if p.done() and ref.refmod is None else None
+
+
+def resolved(gen) -> tuple[tuple[int, str, tuple[str, ...]], ...]:
+    """(line, identifier, names) of each dynamic CALL, EXEC CICS LINK / XCTL PROGRAM(data-name) and RETURN / START /
+    RUN TRANSID(data-name) whose names `values` knows, for the contract (#11688); the identifier without subscripts. `values`, not `targets`: a name the port cannot call is still what the
+    item holds. Two statements on one identifier and line number (two COPY members) are one key: their names are
+    joined, and neither is listed if one is unknown."""
+    from gitgalaxy.tools.cobol_to_java.det.cics_common import Untranslatable
+
+    found: dict[tuple[int, str], set[str] | None] = {}
+    for para in gen.p.proc.paragraphs:
+        for s in S.walk(para.body):
+            ref = None
+            if s.kind == "CALL" and s.data.get("dynamic") is not None:
+                key = (s.line, _name_of(s.data["dynamic"]))
+            elif s.kind == "EXEC" and (ref := _named_ref(s)) is not None:
+                key = (s.line, _name_of(ref))
+            else:
+                continue
+            try:
+                names = set(values(gen, s, ref, tables=True))
+            except (Unknown, Untranslatable):
+                found[key] = None
+                continue
+            earlier = found.get(key, set())
+            found[key] = None if earlier is None else earlier | names
+    return tuple((line, name, tuple(sorted(n))) for (line, name), n in found.items() if n is not None)

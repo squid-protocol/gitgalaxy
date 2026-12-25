@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -192,6 +192,31 @@
    ]
   },
   {
+   "id": "04529c663d",
+   "op": "CON",
+   "line": 142,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_DONE, 0, 8, false), f25_WS_DONE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_DONE, 0, 9, false), f25_WS_DONE, CS);",
+   "verdict": "equivalent",
+   "reason": "The ninth byte is past the 8-byte item: pack_ returns the 8-byte view that SEND TEXT takes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "2f6f1b3268",
+   "op": "CON",
+   "line": 142,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_DATE, 0, 10, false), f16_WS_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_DATE, 0, 11, false), f16_WS_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f16 pads an eleventh byte past WS-DATE PIC X(10) in its own storage, which is never unpacked.",
+   "tried": [
+    "survived"
+   ]
+  },
+  {
    "id": "bc243be1f4",
    "op": "LIT",
    "line": 146,
@@ -201,6 +226,19 @@
    "reason": "store() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "0900452d50",
+   "op": "CON",
+   "line": 148,
+   "before": "f25_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS);",
+   "after": "f25_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of this item is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {
@@ -228,6 +266,18 @@
    ]
   },
   {
+   "id": "04610dbf03",
+   "op": "CON",
+   "line": 153,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_TIME, 0, 8, false), f17_WS_TIME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_TIME, 0, 9, false), f17_WS_TIME, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f17 pads a ninth byte past WS-TIME PIC X(8) in its own storage, which unpack does not read.",
+   "tried": [
+    "survived"
+   ]
+  },
+  {
    "id": "408aefd0e9",
    "op": "DEL",
    "line": 180,
@@ -240,6 +290,45 @@
    ]
   },
   {
+   "id": "027263bef1",
+   "op": "CON",
+   "line": 181,
+   "before": "f22_WS_QAREA = Cobol.text(Field.alphanumeric(s_WS_QAREA, 0, 20, false), CS);",
+   "after": "f22_WS_QAREA = Cobol.text(Field.alphanumeric(s_WS_QAREA, 1, 20, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of this item is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "09b5b7cecc",
+   "op": "CON",
+   "line": 181,
+   "before": "f22_WS_QAREA = Cobol.text(Field.alphanumeric(s_WS_QAREA, 0, 20, false), CS);",
+   "after": "f22_WS_QAREA = Cobol.text(Field.alphanumeric(s_WS_QAREA, 0, 21, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_ of this item is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "36bdd19470",
+   "op": "DEL",
+   "line": 181,
+   "before": "f22_WS_QAREA = Cobol.text(Field.alphanumeric(s_WS_QAREA, 0, 20, false), CS);",
+   "after": "/* f22_WS_QAREA = Cobol.text(Field.alphanumeric(s_WS_QAREA, 0, 20, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_ of this item is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "8176ee90de",
    "op": "DEL",
    "line": 183,
@@ -249,6 +338,19 @@
    "reason": "every read of s_WS_R_D's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "0974eb90e3",
+   "op": "DEL",
+   "line": 192,
+   "before": "f23_WS_QSHORT = Cobol.text(Field.alphanumeric(s_WS_QSHORT, 0, 12, false), CS);",
+   "after": "/* f23_WS_QSHORT = Cobol.text(Field.alphanumeric(s_WS_QSHORT, 0, 12, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_ of this item is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {
@@ -1005,26 +1107,6 @@
    ]
   },
   {
-   "id": "3f7534b339",
-   "op": "DEL",
-   "line": 299,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "restoring the thread's TRUNC(BIN) setting after the task: every runTask sets it on entry, and no statement of HCOPT runs afterwards",
-   "tried": [
-    "asis-writeq",
-    "log-f-writeq-ioerr",
-    "log-f-writeq-second",
-    "log-q-writeq",
-    "readq-first-writeq",
-    "readq-second-writeq",
-    "receive-too-long",
-    "send-text-invreq",
-    "show-map-invreq"
-   ]
-  },
-  {
    "id": "6e05991abd",
    "op": "DEL",
    "line": 303,
@@ -1321,6 +1403,18 @@
    ]
   },
   {
+   "id": "1ec2f3c5a0",
+   "op": "CON",
+   "line": 461,
+   "before": "f15_WS_ABS = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f15_WS_ABS = Cobol.packed(BigDecimal.valueOf(task.asktime()), 16, 0, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-ABS precision 15 to 16: ASKTIME's 13-digit millisecond count fits both.",
+   "tried": [
+    "survived"
+   ]
+  },
+  {
    "id": "f12314d6b6",
    "op": "DEL",
    "line": 462,
@@ -1350,6 +1444,30 @@
     "receive-too-long",
     "send-text-invreq",
     "show-map-invreq"
+   ]
+  },
+  {
+   "id": "3a9ab864d5",
+   "op": "DEL",
+   "line": 463,
+   "before": "pack_f16_WS_DATE();",
+   "after": "/* pack_f16_WS_DATE(); */",
+   "verdict": "equivalent",
+   "reason": "f16 (WS-DATE) is assigned only by init and unpack, so storage already equals it and the pack before FORMATTIME is a no-op.",
+   "tried": [
+    "survived"
+   ]
+  },
+  {
+   "id": "374ad11e31",
+   "op": "DEL",
+   "line": 464,
+   "before": "pack_f17_WS_TIME();",
+   "after": "/* pack_f17_WS_TIME(); */",
+   "verdict": "equivalent",
+   "reason": "f17 (WS-TIME) is assigned only by init and unpack, so storage already equals it and the pack before FORMATTIME is a no-op.",
+   "tried": [
+    "survived"
    ]
   },
   {
@@ -1670,6 +1788,18 @@
    ]
   },
   {
+   "id": "10405deb2e",
+   "op": "DEL",
+   "line": 557,
+   "before": "pack_f24_WS_SMALL();",
+   "after": "/* pack_f24_WS_SMALL(); */",
+   "verdict": "equivalent",
+   "reason": "Before the first READQ TS, WS-SMALL storage is still its blank initial image, equal to f24; a successful read packs again in the put argument.",
+   "tried": [
+    "survived"
+   ]
+  },
+  {
    "id": "74eca6c948",
    "op": "DEL",
    "line": 558,
@@ -1731,6 +1861,19 @@
    ]
   },
   {
+   "id": "13d184ddfc",
+   "op": "LIT",
+   "line": 573,
+   "before": "CicsTask.TsResult ts7 = task.writeqTs(\"HCQ\".strip(), DetCics.toRegion(DetCics.padded(pack_f22_WS_QAREA(), 20, \"WRITEQ TS\", CS), CS, REGION));",
+   "after": "CicsTask.TsResult ts7 = task.writeqTs(\"HCQ\".strip(), DetCics.toRegion(DetCics.padded(pack_f22_WS_QAREA(), 20, \"XRITEQ TS\", CS), CS, REGION));",
+   "verdict": "equivalent",
+   "reason": "The mutated literal is the command name DetCics.padded puts in the error for an over-long FROM, which a FROM of exactly its item's length never raises.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "44b12f0173",
    "op": "ROR",
    "line": 573,
@@ -1780,6 +1923,19 @@
     "receive-too-long",
     "send-text-invreq",
     "show-map-invreq"
+   ]
+  },
+  {
+   "id": "124bab0ea0",
+   "op": "LIT",
+   "line": 581,
+   "before": "CicsTask.TsResult ts8 = task.writeqTs(\"HCQ\".strip(), DetCics.toRegion(DetCics.padded(pack_f23_WS_QSHORT(), 12, \"WRITEQ TS\", CS), CS, REGION));",
+   "after": "CicsTask.TsResult ts8 = task.writeqTs(\"HCQ\".strip(), DetCics.toRegion(DetCics.padded(pack_f23_WS_QSHORT(), 12, \"XRITEQ TS\", CS), CS, REGION));",
+   "verdict": "equivalent",
+   "reason": "The mutated literal is the command name DetCics.padded puts in the error for an over-long FROM, which a FROM of exactly its item's length never raises.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {

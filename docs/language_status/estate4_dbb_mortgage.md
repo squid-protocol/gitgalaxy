@@ -37,8 +37,8 @@ truncation (#4204) and `MOVE ALL X'..'` (#4205).
 `tests/tools/det_survey.py --corpus dbb-mortgage-application`: **202 of 204 statements (99.0%) translate
 deterministically.** Of 6 programs, 3 translate whole and 2 with one hole each: EPSCSMRT's dynamic `CALL
 WS-CALLED-PROGRAM` and EPSMPMT's `FUNCTION ANNUITY`, in A300-TRY2, which is dead code (the survey's figure; since
-#6831 the det port translates both of EPSMPMT's float COMPUTEs as IEEE binary64, an owner-stated assumption, #5867). EPSCSMRD is refused: its
-DATA DIVISION is nine programs'. Before the fixes below, all 6 were refused.
+#6831 the det port translates both of EPSMPMT's float COMPUTEs as IEEE binary64, an owner-stated assumption, #5867). EPSCSMRD is no longer refused (owner, 2026-12-15, #11114): it is L1, every one of its programs translates with no hole, and its LE, XML and SOAP models are ASSUMED (registers L8, X82-X86). **L1 is its ceiling** (owner, 2026-12-21, #11679): no equivalence case can run it, because it statically CALLs its sibling EPSCSMRI, whose IBM `XML PARSE` GnuCOBOL 3.1.2 does not implement, so the oracle cannot compile the source for any scenario -- not even the path that enters no converter. An oracle model of `XML PARSE` would be assumption-only and carries no L2+ claim without a per-program ruling (definition_of_done.md section 4), so the rung waits on the z/OS calibration of #6492. The ceiling is the oracle's, not a translator gap. Its
+DATA DIVISION is nine programs' (read since #4245). Before the fixes below, all 6 were refused.
 
 ## Cases
 
@@ -67,7 +67,7 @@ to vary. Its SQLCODE branches are run by the automatic SQL-fault task; +100 cann
   2026-10-11, #4803). That hole is closed (#6831, #5867: binary64 by owner decision), so the tenth scenario is no longer blocked by it. The RBA browse is judged by
   its outcomes there, and pinned rule by rule on both sides by `tests/cics_crucible/test_cics_runtimes.py`
   (oracle_assumptions.md X13).
-- EPSCSMRD has no case: nine programs in one source, LE condition handlers, channels and containers.
+- EPSCSMRD has no equivalence case and stays L1: GnuCOBOL has no LE runtime, CICS web services or XML PARSE, so no oracle can compare the assumed models (z/OS calibration, #6492).
 
 ## What it took
 

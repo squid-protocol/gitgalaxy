@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -33,6 +33,390 @@
    "reason": "GOTO is only ORed on, tested and cleared as one flag bit: bit 21 is as good as bit 20",
    "tried": [
     "goto-flag-bit"
+   ]
+  },
+  {
+   "id": "aa65a6b2eb",
+   "op": "LIT",
+   "line": 46,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "27442a5d6d",
+   "op": "LIT",
+   "line": 47,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "2c13c9e591",
+   "op": "LIT",
+   "line": 52,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_DRATEVAL follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "aaf581b0c9",
+   "op": "LIT",
+   "line": 56,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_ORATEVAL follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "655ce778b2",
+   "op": "LIT",
+   "line": 58,
+   "before": "\"MDAwMDAw\"));",
+   "after": "\"XDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_ICOUNTVAL follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "3fe4ca78d9",
+   "op": "LIT",
+   "line": 60,
+   "before": "\"MDAwMDAw\"));",
+   "after": "\"XDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_HHVAL follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "b8dcbbd76d",
+   "op": "LIT",
+   "line": 62,
+   "before": "\"MDAwMDAw\"));",
+   "after": "\"XDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_MMVAL follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "cc66623f89",
+   "op": "LIT",
+   "line": 64,
+   "before": "\"MDAwMDAw\"));",
+   "after": "\"XDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_SSVAL follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "edfc4f113f",
+   "op": "LIT",
+   "line": 66,
+   "before": "\"AAAAAA==\"));",
+   "after": "\"XAAAAA==\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_WS_ABSTIME follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "bef142fc9b",
+   "op": "LIT",
+   "line": 76,
+   "before": "\"ICAgICAg\"));",
+   "after": "\"XCAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_WS_HHMMSS follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "ea4b41449f",
+   "op": "LIT",
+   "line": 78,
+   "before": "\"ICAgICAgICAgIA==\"));",
+   "after": "\"XCAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_WS_DATE follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "55411bbe0e",
+   "op": "LIT",
+   "line": 84,
+   "before": "\"ICAgICAg\"));",
+   "after": "\"XCAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_WS_NEWV follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "8c981db3b3",
+   "op": "LIT",
+   "line": 86,
+   "before": "\"TEdXRUJTVDUtLS0tLS1XUyAgICAgICAgMDAwMDAwMDAwMDAwMDA=\"));",
+   "after": "\"XEdXRUJTVDUtLS0tLS1XUyAgICAgICAgMDAwMDAwMDAwMDAwMDA=\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) 0..0 of s_WS_HEADER are filled by the entry paragraph before anything reads s_WS_HEADER (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "3623191160",
+   "op": "LIT",
+   "line": 93,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACOUNT_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "e6e6fb503b",
+   "op": "LIT",
+   "line": 95,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNT100_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "1b24914fde",
+   "op": "LIT",
+   "line": 97,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNT200_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "6aa967df60",
+   "op": "LIT",
+   "line": 99,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNT300_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "3dc50f3678",
+   "op": "LIT",
+   "line": 101,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNT400_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "db2259ca0c",
+   "op": "LIT",
+   "line": 103,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNT500_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "9ee8582732",
+   "op": "LIT",
+   "line": 105,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNT600_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "3388b7f65f",
+   "op": "LIT",
+   "line": 107,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNT700_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "50223eb629",
+   "op": "LIT",
+   "line": 109,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNT800_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "324cc849e3",
+   "op": "LIT",
+   "line": 111,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNT900_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "5e06680614",
+   "op": "LIT",
+   "line": 113,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNTA00_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "fc9a876c7f",
+   "op": "LIT",
+   "line": 115,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNTB00_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "a2ca7624fc",
+   "op": "LIT",
+   "line": 117,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNTC00_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "b3a62e4ee5",
+   "op": "LIT",
+   "line": 119,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNTD00_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "f8dca067ab",
+   "op": "LIT",
+   "line": 121,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNTE00_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "b0ddf7fc4c",
+   "op": "LIT",
+   "line": 123,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNTF00_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "6e66b1e07a",
+   "op": "LIT",
+   "line": 125,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNTG00_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "606a4bd063",
+   "op": "LIT",
+   "line": 127,
+   "before": "\"MDAwMDAwMDAw\"));",
+   "after": "\"XDAwMDAwMDAw\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_GENACNTH00_V follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "a0b148174b",
+   "op": "LIT",
+   "line": 239,
+   "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_DFHEIBLK follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
    ]
   },
   {
@@ -984,6 +1368,78 @@
    ]
   },
   {
+   "id": "3481377d92",
+   "op": "CON",
+   "line": 350,
+   "before": "private final Field f221_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f221_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f221_EIBDATE is only stored into: bytes 4..7 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "31e7f5e8f7",
+   "op": "CON",
+   "line": 356,
+   "before": "private final Field f249_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+   "after": "private final Field f249_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into: bytes 80..83 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ef6839ca47",
+   "op": "CON",
+   "line": 356,
+   "before": "private final Field f249_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+   "after": "private final Field f249_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into: bytes 80..83 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "f4564482b8",
+   "op": "CON",
+   "line": 356,
+   "before": "private final Field f249_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+   "after": "private final Field f249_EIBRESP2 = Field.binary(s_DFHEIBLK, 81, 8, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into: bytes 81..84 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "054edd283e",
+   "op": "CON",
+   "line": 357,
+   "before": "private final Field f251_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f251_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (f251_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
+   "tried": [
+    "return-code-unread"
+   ]
+  },
+  {
+   "id": "ac2d833c35",
+   "op": "CON",
+   "line": 357,
+   "before": "private final Field f251_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f251_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (f251_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
+   "tried": [
+    "return-code-unread"
+   ]
+  },
+  {
    "id": "0615ac3423",
    "op": "NEG",
    "line": 461,
@@ -1344,6 +1800,42 @@
    ]
   },
   {
+   "id": "95f3e3280c",
+   "op": "DEL",
+   "line": 512,
+   "before": "f49_WS_NEWV = Cobol.text(Field.alphanumeric(s_WS_NEWV, 0, 6, false), CS);",
+   "after": "/* f49_WS_NEWV = Cobol.text(Field.alphanumeric(s_WS_NEWV, 0, 6, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f49_WS_NEWV() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "99c07396de",
+   "op": "CON",
+   "line": 512,
+   "before": "f49_WS_NEWV = Cobol.text(Field.alphanumeric(s_WS_NEWV, 0, 6, false), CS);",
+   "after": "f49_WS_NEWV = Cobol.text(Field.alphanumeric(s_WS_NEWV, 1, 6, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f49_WS_NEWV() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "f3d6daa422",
+   "op": "CON",
+   "line": 512,
+   "before": "f49_WS_NEWV = Cobol.text(Field.alphanumeric(s_WS_NEWV, 0, 6, false), CS);",
+   "after": "f49_WS_NEWV = Cobol.text(Field.alphanumeric(s_WS_NEWV, 0, 7, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f49_WS_NEWV() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "4e3f3b04c9",
    "op": "DEL",
    "line": 533,
@@ -1353,6 +1845,342 @@
    "reason": "out_Lgwebst5Dfhcommarea() is reached from no entry point of the program",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "42edc842c2",
+   "op": "DEL",
+   "line": 536,
+   "before": "System.arraycopy(IMAGE_s_DRATEVAL, 0, s_DRATEVAL.bytes, 0, IMAGE_s_DRATEVAL.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DRATEVAL, 0, s_DRATEVAL.bytes, 0, IMAGE_s_DRATEVAL.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_DRATEVAL's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "8335e04754",
+   "op": "DEL",
+   "line": 538,
+   "before": "System.arraycopy(IMAGE_s_ORATEVAL, 0, s_ORATEVAL.bytes, 0, IMAGE_s_ORATEVAL.length);",
+   "after": "/* System.arraycopy(IMAGE_s_ORATEVAL, 0, s_ORATEVAL.bytes, 0, IMAGE_s_ORATEVAL.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_ORATEVAL's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "eb6fd2c0cf",
+   "op": "DEL",
+   "line": 539,
+   "before": "System.arraycopy(IMAGE_s_ICOUNTVAL, 0, s_ICOUNTVAL.bytes, 0, IMAGE_s_ICOUNTVAL.length);",
+   "after": "/* System.arraycopy(IMAGE_s_ICOUNTVAL, 0, s_ICOUNTVAL.bytes, 0, IMAGE_s_ICOUNTVAL.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_ICOUNTVAL's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "e3919f2334",
+   "op": "DEL",
+   "line": 540,
+   "before": "System.arraycopy(IMAGE_s_HHVAL, 0, s_HHVAL.bytes, 0, IMAGE_s_HHVAL.length);",
+   "after": "/* System.arraycopy(IMAGE_s_HHVAL, 0, s_HHVAL.bytes, 0, IMAGE_s_HHVAL.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_HHVAL's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "b496fa85e6",
+   "op": "DEL",
+   "line": 541,
+   "before": "System.arraycopy(IMAGE_s_MMVAL, 0, s_MMVAL.bytes, 0, IMAGE_s_MMVAL.length);",
+   "after": "/* System.arraycopy(IMAGE_s_MMVAL, 0, s_MMVAL.bytes, 0, IMAGE_s_MMVAL.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_MMVAL's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "e4b3dca0f5",
+   "op": "DEL",
+   "line": 542,
+   "before": "System.arraycopy(IMAGE_s_SSVAL, 0, s_SSVAL.bytes, 0, IMAGE_s_SSVAL.length);",
+   "after": "/* System.arraycopy(IMAGE_s_SSVAL, 0, s_SSVAL.bytes, 0, IMAGE_s_SSVAL.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_SSVAL's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "865567d84a",
+   "op": "DEL",
+   "line": 543,
+   "before": "System.arraycopy(IMAGE_s_WS_ABSTIME, 0, s_WS_ABSTIME.bytes, 0, IMAGE_s_WS_ABSTIME.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_ABSTIME, 0, s_WS_ABSTIME.bytes, 0, IMAGE_s_WS_ABSTIME.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_ABSTIME's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "0134bb7b97",
+   "op": "DEL",
+   "line": 548,
+   "before": "System.arraycopy(IMAGE_s_WS_HHMMSS, 0, s_WS_HHMMSS.bytes, 0, IMAGE_s_WS_HHMMSS.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_HHMMSS, 0, s_WS_HHMMSS.bytes, 0, IMAGE_s_WS_HHMMSS.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_HHMMSS's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "0ccd2eb07e",
+   "op": "DEL",
+   "line": 549,
+   "before": "System.arraycopy(IMAGE_s_WS_DATE, 0, s_WS_DATE.bytes, 0, IMAGE_s_WS_DATE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_DATE, 0, s_WS_DATE.bytes, 0, IMAGE_s_WS_DATE.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_DATE's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "c3385c7494",
+   "op": "DEL",
+   "line": 552,
+   "before": "System.arraycopy(IMAGE_s_WS_NEWV, 0, s_WS_NEWV.bytes, 0, IMAGE_s_WS_NEWV.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_NEWV, 0, s_WS_NEWV.bytes, 0, IMAGE_s_WS_NEWV.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_NEWV's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "ea3d50dabf",
+   "op": "DEL",
+   "line": 555,
+   "before": "System.arraycopy(IMAGE_s_GENACOUNT_V, 0, s_GENACOUNT_V.bytes, 0, IMAGE_s_GENACOUNT_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACOUNT_V, 0, s_GENACOUNT_V.bytes, 0, IMAGE_s_GENACOUNT_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACOUNT_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "c414dd2f3c",
+   "op": "DEL",
+   "line": 556,
+   "before": "System.arraycopy(IMAGE_s_GENACNT100_V, 0, s_GENACNT100_V.bytes, 0, IMAGE_s_GENACNT100_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNT100_V, 0, s_GENACNT100_V.bytes, 0, IMAGE_s_GENACNT100_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNT100_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "45a5ba1e25",
+   "op": "DEL",
+   "line": 557,
+   "before": "System.arraycopy(IMAGE_s_GENACNT200_V, 0, s_GENACNT200_V.bytes, 0, IMAGE_s_GENACNT200_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNT200_V, 0, s_GENACNT200_V.bytes, 0, IMAGE_s_GENACNT200_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNT200_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "4017157841",
+   "op": "DEL",
+   "line": 558,
+   "before": "System.arraycopy(IMAGE_s_GENACNT300_V, 0, s_GENACNT300_V.bytes, 0, IMAGE_s_GENACNT300_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNT300_V, 0, s_GENACNT300_V.bytes, 0, IMAGE_s_GENACNT300_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNT300_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "e71ec94811",
+   "op": "DEL",
+   "line": 559,
+   "before": "System.arraycopy(IMAGE_s_GENACNT400_V, 0, s_GENACNT400_V.bytes, 0, IMAGE_s_GENACNT400_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNT400_V, 0, s_GENACNT400_V.bytes, 0, IMAGE_s_GENACNT400_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNT400_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "53362c12d1",
+   "op": "DEL",
+   "line": 560,
+   "before": "System.arraycopy(IMAGE_s_GENACNT500_V, 0, s_GENACNT500_V.bytes, 0, IMAGE_s_GENACNT500_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNT500_V, 0, s_GENACNT500_V.bytes, 0, IMAGE_s_GENACNT500_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNT500_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "40ebcad4f9",
+   "op": "DEL",
+   "line": 561,
+   "before": "System.arraycopy(IMAGE_s_GENACNT600_V, 0, s_GENACNT600_V.bytes, 0, IMAGE_s_GENACNT600_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNT600_V, 0, s_GENACNT600_V.bytes, 0, IMAGE_s_GENACNT600_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNT600_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "039448a243",
+   "op": "DEL",
+   "line": 562,
+   "before": "System.arraycopy(IMAGE_s_GENACNT700_V, 0, s_GENACNT700_V.bytes, 0, IMAGE_s_GENACNT700_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNT700_V, 0, s_GENACNT700_V.bytes, 0, IMAGE_s_GENACNT700_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNT700_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "bce9c9fc6a",
+   "op": "DEL",
+   "line": 563,
+   "before": "System.arraycopy(IMAGE_s_GENACNT800_V, 0, s_GENACNT800_V.bytes, 0, IMAGE_s_GENACNT800_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNT800_V, 0, s_GENACNT800_V.bytes, 0, IMAGE_s_GENACNT800_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNT800_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "0bcdca1ed9",
+   "op": "DEL",
+   "line": 564,
+   "before": "System.arraycopy(IMAGE_s_GENACNT900_V, 0, s_GENACNT900_V.bytes, 0, IMAGE_s_GENACNT900_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNT900_V, 0, s_GENACNT900_V.bytes, 0, IMAGE_s_GENACNT900_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNT900_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "7748ae0065",
+   "op": "DEL",
+   "line": 565,
+   "before": "System.arraycopy(IMAGE_s_GENACNTA00_V, 0, s_GENACNTA00_V.bytes, 0, IMAGE_s_GENACNTA00_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNTA00_V, 0, s_GENACNTA00_V.bytes, 0, IMAGE_s_GENACNTA00_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNTA00_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "e12c225324",
+   "op": "DEL",
+   "line": 566,
+   "before": "System.arraycopy(IMAGE_s_GENACNTB00_V, 0, s_GENACNTB00_V.bytes, 0, IMAGE_s_GENACNTB00_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNTB00_V, 0, s_GENACNTB00_V.bytes, 0, IMAGE_s_GENACNTB00_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNTB00_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "50af618edf",
+   "op": "DEL",
+   "line": 567,
+   "before": "System.arraycopy(IMAGE_s_GENACNTC00_V, 0, s_GENACNTC00_V.bytes, 0, IMAGE_s_GENACNTC00_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNTC00_V, 0, s_GENACNTC00_V.bytes, 0, IMAGE_s_GENACNTC00_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNTC00_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "75c0451897",
+   "op": "DEL",
+   "line": 568,
+   "before": "System.arraycopy(IMAGE_s_GENACNTD00_V, 0, s_GENACNTD00_V.bytes, 0, IMAGE_s_GENACNTD00_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNTD00_V, 0, s_GENACNTD00_V.bytes, 0, IMAGE_s_GENACNTD00_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNTD00_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "4baff98ef9",
+   "op": "DEL",
+   "line": 569,
+   "before": "System.arraycopy(IMAGE_s_GENACNTE00_V, 0, s_GENACNTE00_V.bytes, 0, IMAGE_s_GENACNTE00_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNTE00_V, 0, s_GENACNTE00_V.bytes, 0, IMAGE_s_GENACNTE00_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNTE00_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "f26ff2ba25",
+   "op": "DEL",
+   "line": 570,
+   "before": "System.arraycopy(IMAGE_s_GENACNTF00_V, 0, s_GENACNTF00_V.bytes, 0, IMAGE_s_GENACNTF00_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNTF00_V, 0, s_GENACNTF00_V.bytes, 0, IMAGE_s_GENACNTF00_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNTF00_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "fd0bc3f694",
+   "op": "DEL",
+   "line": 571,
+   "before": "System.arraycopy(IMAGE_s_GENACNTG00_V, 0, s_GENACNTG00_V.bytes, 0, IMAGE_s_GENACNTG00_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNTG00_V, 0, s_GENACNTG00_V.bytes, 0, IMAGE_s_GENACNTG00_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNTG00_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "c8c0a14c7b",
+   "op": "DEL",
+   "line": 572,
+   "before": "System.arraycopy(IMAGE_s_GENACNTH00_V, 0, s_GENACNTH00_V.bytes, 0, IMAGE_s_GENACNTH00_V.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GENACNTH00_V, 0, s_GENACNTH00_V.bytes, 0, IMAGE_s_GENACNTH00_V.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_GENACNTH00_V's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
    ]
   },
   {
@@ -1476,6 +2304,138 @@
    ]
   },
   {
+   "id": "4426b66ba7",
+   "op": "DEL",
+   "line": 637,
+   "before": "f18_WS_ABSTIME = 0L;",
+   "after": "/* f18_WS_ABSTIME = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f18_WS_ABSTIME follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "874851e944",
+   "op": "AOR",
+   "line": 733,
+   "before": "Cobol.store(f221_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f221_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f221_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "878ccf4030",
+   "op": "CON",
+   "line": 733,
+   "before": "Cobol.store(f221_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f221_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f221_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b736013ec6",
+   "op": "AOR",
+   "line": 733,
+   "before": "Cobol.store(f221_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f221_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f221_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "cef91ac9a4",
+   "op": "AOR",
+   "line": 733,
+   "before": "Cobol.store(f221_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f221_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f221_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "f87b760619",
+   "op": "DEL",
+   "line": 733,
+   "before": "Cobol.store(f221_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "/* Cobol.store(f221_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f221_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "523c75b8f1",
+   "op": "AOR",
+   "line": 734,
+   "before": "Cobol.store(f220_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f220_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f220_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "af2e8f78f3",
+   "op": "AOR",
+   "line": 734,
+   "before": "Cobol.store(f220_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f220_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f220_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ca365dc76a",
+   "op": "AOR",
+   "line": 734,
+   "before": "Cobol.store(f220_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f220_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f220_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "df5c159ab4",
+   "op": "AOR",
+   "line": 734,
+   "before": "Cobol.store(f220_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f220_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f220_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ff9d4a63b4",
+   "op": "DEL",
+   "line": 734,
+   "before": "Cobol.store(f220_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "/* Cobol.store(f220_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f220_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "9683b051ac",
    "op": "DEL",
    "line": 741,
@@ -1485,6 +2445,18 @@
    "reason": "handlers is a map nothing puts into: clear() and get() see it empty",
    "tried": [
     "never-populated"
+   ]
+  },
+  {
+   "id": "a40705e63f",
+   "op": "DEL",
+   "line": 741,
+   "before": "caBack = ca::toCaller;",
+   "after": "/* caBack = ca::toCaller; */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
    ]
   },
   {
@@ -1500,6 +2472,78 @@
    ]
   },
   {
+   "id": "b8c0d089a2",
+   "op": "DEL",
+   "line": 751,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "9fb2fcb336",
+   "op": "CON",
+   "line": 806,
+   "before": "protected int paragraphCount() { return 4; }",
+   "after": "protected int paragraphCount() { return 5; }",
+   "verdict": "equivalent",
+   "reason": "`next == 4` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 3 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "5723aa6133",
+   "op": "DEL",
+   "line": 823,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f51_WS_HEADER.storage(), f51_WS_HEADER.offset() + 16, 4, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f51_WS_HEADER.storage(), f51_WS_HEADER.offset() + 16, 4, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "bytes 16..19 of s_WS_HEADER already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "bc3a593aac",
+   "op": "CON",
+   "line": 823,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f51_WS_HEADER.storage(), f51_WS_HEADER.offset() + 16, 4, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f51_WS_HEADER.storage(), f51_WS_HEADER.offset() + 17, 4, false), CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 16..20 of s_WS_HEADER already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "fcc4b1ecc8",
+   "op": "CON",
+   "line": 823,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f51_WS_HEADER.storage(), f51_WS_HEADER.offset() + 16, 4, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f51_WS_HEADER.storage(), f51_WS_HEADER.offset() + 16, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 16..20 of s_WS_HEADER already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "3bd0a272ee",
+   "op": "DEL",
+   "line": 824,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f51_WS_HEADER.storage(), f51_WS_HEADER.offset() + 20, 4, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f51_WS_HEADER.storage(), f51_WS_HEADER.offset() + 20, 4, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "bytes 20..23 of s_WS_HEADER already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
    "id": "d5fb762888",
    "op": "CON",
    "line": 847,
@@ -1509,6 +2553,42 @@
    "reason": "the PERFORM stack never holds more than 5 entries, so a capacity of 65 is never filled",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "54614b19df",
+   "op": "DEL",
+   "line": 849,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter1[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter1[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "709f356b8b",
+   "op": "CON",
+   "line": 849,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter1[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter1[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "2162f191a4",
+   "op": "DEL",
+   "line": 850,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter1[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter1[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -1557,6 +2637,42 @@
    "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 5",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "dc3b0a3c64",
+   "op": "CON",
+   "line": 868,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter2[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter2[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ed44dfddce",
+   "op": "DEL",
+   "line": 868,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter2[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter2[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "d78e09fff7",
+   "op": "DEL",
+   "line": 869,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter2[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter2[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -1716,6 +2832,30 @@
    ]
   },
   {
+   "id": "162ecb36d9",
+   "op": "DEL",
+   "line": 891,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter3[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter3[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 891 is unconditionally overwritten by f248_EIBRESP at line 905 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "69861fcd4c",
+   "op": "CON",
+   "line": 891,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter3[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter3[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 891 is unconditionally overwritten by f248_EIBRESP at line 905 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "2d572b4e8f",
    "op": "ROR",
    "line": 892,
@@ -1725,6 +2865,18 @@
    "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "7dd88b4d21",
+   "op": "CON",
+   "line": 892,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter3[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter3[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 892 is unconditionally overwritten by f249_EIBRESP2 at line 906 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {
@@ -1740,6 +2892,54 @@
    ]
   },
   {
+   "id": "fb3d8f5721",
+   "op": "DEL",
+   "line": 892,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter3[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter3[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 892 is unconditionally overwritten by f249_EIBRESP2 at line 906 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "02e4b7ccac",
+   "op": "DEL",
+   "line": 905,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter4[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter4[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "610b087f1a",
+   "op": "CON",
+   "line": 905,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter4[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter4[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "32b2b94963",
+   "op": "DEL",
+   "line": 906,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter4[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter4[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "c4b10a03ab",
    "op": "LIT",
    "line": 906,
@@ -1749,6 +2949,1518 @@
    "reason": "run()'s default arm is entered by no index: every paragraph and PERFORM target is one of its case labels",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "96deb272a2",
+   "op": "DEL",
+   "line": 929,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter6[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter6[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 929 is unconditionally overwritten by f248_EIBRESP at line 944 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "eee69d4992",
+   "op": "CON",
+   "line": 929,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter6[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter6[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 929 is unconditionally overwritten by f248_EIBRESP at line 944 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1010bff72e",
+   "op": "DEL",
+   "line": 930,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter6[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter6[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 930 is unconditionally overwritten by f249_EIBRESP2 at line 945 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "2e1e920bfa",
+   "op": "CON",
+   "line": 930,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter6[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter6[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 930 is unconditionally overwritten by f249_EIBRESP2 at line 945 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "4eddb377ea",
+   "op": "DEL",
+   "line": 944,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter8[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter8[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ee4d73ba5e",
+   "op": "CON",
+   "line": 944,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter8[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter8[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "480bfd62c1",
+   "op": "DEL",
+   "line": 945,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter8[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter8[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7ed668d365",
+   "op": "CON",
+   "line": 969,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter11[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter11[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 969 is unconditionally overwritten by f248_EIBRESP at line 984 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "d71f08a8ac",
+   "op": "DEL",
+   "line": 969,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter11[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter11[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 969 is unconditionally overwritten by f248_EIBRESP at line 984 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9f4aef65be",
+   "op": "CON",
+   "line": 970,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter11[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter11[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 970 is unconditionally overwritten by f249_EIBRESP2 at line 985 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f2d8b47eea",
+   "op": "DEL",
+   "line": 970,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter11[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter11[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 970 is unconditionally overwritten by f249_EIBRESP2 at line 985 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "54e5ed7888",
+   "op": "DEL",
+   "line": 984,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter13[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter13[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "dbc3b8d53a",
+   "op": "CON",
+   "line": 984,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter13[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter13[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b3d075430d",
+   "op": "DEL",
+   "line": 985,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter13[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter13[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "4ca789447d",
+   "op": "CON",
+   "line": 1009,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter16[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter16[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1009 is unconditionally overwritten by f248_EIBRESP at line 1024 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "5352c40b28",
+   "op": "DEL",
+   "line": 1009,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter16[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter16[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1009 is unconditionally overwritten by f248_EIBRESP at line 1024 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "0770750618",
+   "op": "DEL",
+   "line": 1010,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter16[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter16[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1010 is unconditionally overwritten by f249_EIBRESP2 at line 1025 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "ef9707beaf",
+   "op": "CON",
+   "line": 1010,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter16[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter16[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1010 is unconditionally overwritten by f249_EIBRESP2 at line 1025 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "328f2cb570",
+   "op": "DEL",
+   "line": 1024,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter18[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter18[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "77cde63993",
+   "op": "CON",
+   "line": 1024,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter18[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter18[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "6b04afbdd7",
+   "op": "DEL",
+   "line": 1025,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter18[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter18[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "823d762fd3",
+   "op": "CON",
+   "line": 1048,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter20[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter20[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1048 is unconditionally overwritten by f248_EIBRESP at line 1063 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9728024b7a",
+   "op": "DEL",
+   "line": 1048,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter20[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter20[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1048 is unconditionally overwritten by f248_EIBRESP at line 1063 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "87a01aec75",
+   "op": "DEL",
+   "line": 1049,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter20[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter20[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1049 is unconditionally overwritten by f249_EIBRESP2 at line 1064 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "fef37f0e06",
+   "op": "CON",
+   "line": 1049,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter20[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter20[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1049 is unconditionally overwritten by f249_EIBRESP2 at line 1064 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "7465688520",
+   "op": "DEL",
+   "line": 1063,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter22[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter22[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7bded08f54",
+   "op": "CON",
+   "line": 1063,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter22[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter22[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "2c526ab7b6",
+   "op": "DEL",
+   "line": 1064,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter22[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter22[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "808289702c",
+   "op": "CON",
+   "line": 1087,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter24[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter24[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1087 is unconditionally overwritten by f248_EIBRESP at line 1102 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "8c6a83c3c7",
+   "op": "DEL",
+   "line": 1087,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter24[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter24[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1087 is unconditionally overwritten by f248_EIBRESP at line 1102 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1f4dd4008a",
+   "op": "CON",
+   "line": 1088,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter24[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter24[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1088 is unconditionally overwritten by f249_EIBRESP2 at line 1103 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "e17f517066",
+   "op": "DEL",
+   "line": 1088,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter24[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter24[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1088 is unconditionally overwritten by f249_EIBRESP2 at line 1103 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "22d9c7c9eb",
+   "op": "CON",
+   "line": 1102,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter26[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter26[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "fa882bc7b7",
+   "op": "DEL",
+   "line": 1102,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter26[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter26[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "98c7068136",
+   "op": "DEL",
+   "line": 1103,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter26[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter26[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "751476e51a",
+   "op": "CON",
+   "line": 1127,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter29[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter29[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1127 is unconditionally overwritten by f248_EIBRESP at line 1142 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "baac2b3038",
+   "op": "DEL",
+   "line": 1127,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter29[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter29[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1127 is unconditionally overwritten by f248_EIBRESP at line 1142 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "549cec3bee",
+   "op": "DEL",
+   "line": 1128,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter29[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter29[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1128 is unconditionally overwritten by f249_EIBRESP2 at line 1143 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "e132bd5f2f",
+   "op": "CON",
+   "line": 1128,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter29[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter29[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1128 is unconditionally overwritten by f249_EIBRESP2 at line 1143 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "bdcaebee6f",
+   "op": "CON",
+   "line": 1142,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter31[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter31[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "fff864eac5",
+   "op": "DEL",
+   "line": 1142,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter31[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter31[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "a0f1b5b27a",
+   "op": "DEL",
+   "line": 1143,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter31[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter31[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "a350922a77",
+   "op": "DEL",
+   "line": 1167,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter34[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter34[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1167 is unconditionally overwritten by f248_EIBRESP at line 1182 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "e1f9d62a77",
+   "op": "CON",
+   "line": 1167,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter34[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter34[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1167 is unconditionally overwritten by f248_EIBRESP at line 1182 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "14b78c2758",
+   "op": "DEL",
+   "line": 1168,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter34[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter34[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1168 is unconditionally overwritten by f249_EIBRESP2 at line 1183 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "34ffbc83e6",
+   "op": "CON",
+   "line": 1168,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter34[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter34[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1168 is unconditionally overwritten by f249_EIBRESP2 at line 1183 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "00f519610a",
+   "op": "CON",
+   "line": 1182,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter36[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter36[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "40deb60c6e",
+   "op": "DEL",
+   "line": 1182,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter36[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter36[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "30270df0bc",
+   "op": "DEL",
+   "line": 1183,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter36[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter36[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "97e24baabb",
+   "op": "DEL",
+   "line": 1207,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter39[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter39[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1207 is unconditionally overwritten by f248_EIBRESP at line 1222 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f4bbb3f7f0",
+   "op": "CON",
+   "line": 1207,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter39[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter39[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1207 is unconditionally overwritten by f248_EIBRESP at line 1222 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "c5f01df157",
+   "op": "CON",
+   "line": 1208,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter39[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter39[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1208 is unconditionally overwritten by f249_EIBRESP2 at line 1223 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f495f161ce",
+   "op": "DEL",
+   "line": 1208,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter39[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter39[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1208 is unconditionally overwritten by f249_EIBRESP2 at line 1223 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "0571a356e3",
+   "op": "DEL",
+   "line": 1222,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter41[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter41[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "dc83ec36c1",
+   "op": "CON",
+   "line": 1222,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter41[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter41[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "76cd3accab",
+   "op": "DEL",
+   "line": 1223,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter41[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter41[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "3b1660c8b5",
+   "op": "CON",
+   "line": 1247,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter44[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter44[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1247 is unconditionally overwritten by f248_EIBRESP at line 1262 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9471ee7007",
+   "op": "DEL",
+   "line": 1247,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter44[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter44[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1247 is unconditionally overwritten by f248_EIBRESP at line 1262 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "8ffeb470a9",
+   "op": "CON",
+   "line": 1248,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter44[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter44[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1248 is unconditionally overwritten by f249_EIBRESP2 at line 1263 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "ddf213c47b",
+   "op": "DEL",
+   "line": 1248,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter44[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter44[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1248 is unconditionally overwritten by f249_EIBRESP2 at line 1263 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9764b8a4cc",
+   "op": "CON",
+   "line": 1262,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter46[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter46[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "dd689bfe26",
+   "op": "DEL",
+   "line": 1262,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter46[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter46[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "fd5075b31e",
+   "op": "DEL",
+   "line": 1263,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter46[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter46[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "2cf3247bf7",
+   "op": "CON",
+   "line": 1287,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter49[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter49[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1287 is unconditionally overwritten by f248_EIBRESP at line 1302 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "a2de6dd1e1",
+   "op": "DEL",
+   "line": 1287,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter49[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter49[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1287 is unconditionally overwritten by f248_EIBRESP at line 1302 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "401e8b843c",
+   "op": "CON",
+   "line": 1288,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter49[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter49[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1288 is unconditionally overwritten by f249_EIBRESP2 at line 1303 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "e99093f567",
+   "op": "DEL",
+   "line": 1288,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter49[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter49[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1288 is unconditionally overwritten by f249_EIBRESP2 at line 1303 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "072ed52e2b",
+   "op": "CON",
+   "line": 1302,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter51[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter51[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "d915c61009",
+   "op": "DEL",
+   "line": 1302,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter51[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter51[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "93ba9611ee",
+   "op": "DEL",
+   "line": 1303,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter51[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter51[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "8dae675680",
+   "op": "DEL",
+   "line": 1327,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter54[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter54[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1327 is unconditionally overwritten by f248_EIBRESP at line 1342 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "e69c952d51",
+   "op": "CON",
+   "line": 1327,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter54[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter54[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1327 is unconditionally overwritten by f248_EIBRESP at line 1342 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "941fbbcda6",
+   "op": "DEL",
+   "line": 1328,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter54[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter54[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1328 is unconditionally overwritten by f249_EIBRESP2 at line 1343 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "bbfda267b6",
+   "op": "CON",
+   "line": 1328,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter54[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter54[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1328 is unconditionally overwritten by f249_EIBRESP2 at line 1343 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "2caa829dfd",
+   "op": "DEL",
+   "line": 1342,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter56[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter56[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7359f1531c",
+   "op": "CON",
+   "line": 1342,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter56[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter56[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "33b5bb7dd9",
+   "op": "DEL",
+   "line": 1343,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter56[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter56[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "2744788865",
+   "op": "DEL",
+   "line": 1367,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter59[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter59[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1367 is unconditionally overwritten by f248_EIBRESP at line 1382 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "eaea2ea610",
+   "op": "CON",
+   "line": 1367,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter59[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter59[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1367 is unconditionally overwritten by f248_EIBRESP at line 1382 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9cf60eb6e6",
+   "op": "DEL",
+   "line": 1368,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter59[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter59[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1368 is unconditionally overwritten by f249_EIBRESP2 at line 1383 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "c0d65317fe",
+   "op": "CON",
+   "line": 1368,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter59[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter59[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1368 is unconditionally overwritten by f249_EIBRESP2 at line 1383 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "5d097859c3",
+   "op": "CON",
+   "line": 1382,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter61[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter61[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "6079de987e",
+   "op": "DEL",
+   "line": 1382,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter61[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter61[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "f613aab75e",
+   "op": "DEL",
+   "line": 1383,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter61[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter61[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "3e216a246b",
+   "op": "DEL",
+   "line": 1407,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter64[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter64[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1407 is unconditionally overwritten by f248_EIBRESP at line 1422 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "99ff658c3e",
+   "op": "CON",
+   "line": 1407,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter64[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter64[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1407 is unconditionally overwritten by f248_EIBRESP at line 1422 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "4c62215069",
+   "op": "CON",
+   "line": 1408,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter64[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter64[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1408 is unconditionally overwritten by f249_EIBRESP2 at line 1423 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "e76b0b4c00",
+   "op": "DEL",
+   "line": 1408,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter64[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter64[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1408 is unconditionally overwritten by f249_EIBRESP2 at line 1423 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "2c2bf40ad1",
+   "op": "DEL",
+   "line": 1422,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter66[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter66[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "90ae54d937",
+   "op": "CON",
+   "line": 1422,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter66[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter66[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "870347fe5c",
+   "op": "DEL",
+   "line": 1423,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter66[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter66[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "98d412f032",
+   "op": "DEL",
+   "line": 1447,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter69[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter69[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1447 is unconditionally overwritten by f248_EIBRESP at line 1462 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "c42f6f8656",
+   "op": "CON",
+   "line": 1447,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter69[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter69[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1447 is unconditionally overwritten by f248_EIBRESP at line 1462 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "7c3afc5292",
+   "op": "DEL",
+   "line": 1448,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter69[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter69[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1448 is unconditionally overwritten by f249_EIBRESP2 at line 1463 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f7c53bb85d",
+   "op": "CON",
+   "line": 1448,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter69[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter69[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1448 is unconditionally overwritten by f249_EIBRESP2 at line 1463 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "74276348ca",
+   "op": "CON",
+   "line": 1462,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter71[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter71[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "e87946b247",
+   "op": "DEL",
+   "line": 1462,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter71[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter71[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b95658fd27",
+   "op": "DEL",
+   "line": 1463,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter71[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter71[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "375373399c",
+   "op": "DEL",
+   "line": 1487,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter74[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter74[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1487 is unconditionally overwritten by f248_EIBRESP at line 1502 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "cf81e75769",
+   "op": "CON",
+   "line": 1487,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter74[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter74[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1487 is unconditionally overwritten by f248_EIBRESP at line 1502 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9218d9b636",
+   "op": "DEL",
+   "line": 1488,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter74[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter74[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1488 is unconditionally overwritten by f249_EIBRESP2 at line 1503 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "e79ab687c8",
+   "op": "CON",
+   "line": 1488,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter74[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter74[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1488 is unconditionally overwritten by f249_EIBRESP2 at line 1503 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "0ab4eb0a9b",
+   "op": "CON",
+   "line": 1502,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter76[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter76[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "19f2e5d589",
+   "op": "DEL",
+   "line": 1502,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter76[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter76[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7e9239944c",
+   "op": "DEL",
+   "line": 1503,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter76[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter76[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "d050c40644",
+   "op": "DEL",
+   "line": 1527,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter79[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter79[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1527 is unconditionally overwritten by f248_EIBRESP at line 1542 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "eb97006c18",
+   "op": "CON",
+   "line": 1527,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter79[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter79[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1527 is unconditionally overwritten by f248_EIBRESP at line 1542 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "37151b161d",
+   "op": "CON",
+   "line": 1528,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter79[1]), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter79[2]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1528 is unconditionally overwritten by f249_EIBRESP2 at line 1543 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "5e7e46af03",
+   "op": "DEL",
+   "line": 1528,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter79[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter79[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1528 is unconditionally overwritten by f249_EIBRESP2 at line 1543 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "7fe3e5ed9c",
+   "op": "CON",
+   "line": 1542,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter81[0]), false, CS);",
+   "after": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter81[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "e0ecb1fe91",
+   "op": "DEL",
+   "line": 1542,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter81[0]), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(counter81[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "bd3dce7f5e",
+   "op": "DEL",
+   "line": 1543,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter81[1]), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(counter81[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "3ff3c79429",
+   "op": "DEL",
+   "line": 1597,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "a374ffc3a3",
+   "op": "DEL",
+   "line": 1598,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
+   ]
+  },
+  {
+   "id": "b51de2d87b",
+   "op": "DEL",
+   "line": 1619,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts82.resp())), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts82.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1619 is unconditionally overwritten by f248_EIBRESP at line 1629 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "032458bca6",
+   "op": "CON",
+   "line": 1620,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1620 is unconditionally overwritten by f249_EIBRESP2 at line 1630 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "92179db0b2",
+   "op": "DEL",
+   "line": 1620,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1620 is unconditionally overwritten by f249_EIBRESP2 at line 1630 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9a4b30fdc3",
+   "op": "DEL",
+   "line": 1629,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(ts83), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(ts83), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1629 is unconditionally overwritten by f248_EIBRESP at line 1636 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "2daff7f1e9",
+   "op": "CON",
+   "line": 1630,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1630 is unconditionally overwritten by f249_EIBRESP2 at line 1637 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "b04f3eaf67",
+   "op": "DEL",
+   "line": 1630,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1630 is unconditionally overwritten by f249_EIBRESP2 at line 1637 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "81a2ed4cd7",
+   "op": "DEL",
+   "line": 1636,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts84.resp())), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts84.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1636 is unconditionally overwritten by f248_EIBRESP at line 1667 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "98aaf16299",
+   "op": "CON",
+   "line": 1637,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1637 is unconditionally overwritten by f249_EIBRESP2 at line 1668 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "b4d2781ea6",
+   "op": "DEL",
+   "line": 1637,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1637 is unconditionally overwritten by f249_EIBRESP2 at line 1668 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "3289ac4d4b",
+   "op": "DEL",
+   "line": 1667,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts88.resp())), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts88.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1667 is unconditionally overwritten by f248_EIBRESP at line 1672 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1157fe8e8e",
+   "op": "DEL",
+   "line": 1668,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1668 is unconditionally overwritten by f249_EIBRESP2 at line 1673 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "c976d1da07",
+   "op": "CON",
+   "line": 1668,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1668 is unconditionally overwritten by f249_EIBRESP2 at line 1673 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
    ]
   },
   {
@@ -1764,6 +4476,30 @@
    ]
   },
   {
+   "id": "cf1bbf844d",
+   "op": "DEL",
+   "line": 1672,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(start89.resp())), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(start89.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b499c900e4",
+   "op": "DEL",
+   "line": 1673,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(start89.resp2()), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(start89.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "ec2b099c83",
    "op": "CON",
    "line": 1676,
@@ -1773,6 +4509,186 @@
    "reason": "line 1676 follows an unconditional `if (true) throw new Goback();`: it is never reached",
    "tried": [
     "dead-after-throw"
+   ]
+  },
+  {
+   "id": "c94dbaa19c",
+   "op": "DEL",
+   "line": 1684,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts90.resp())), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts90.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1684 is unconditionally overwritten by f248_EIBRESP at line 1691 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1e87ecee0f",
+   "op": "DEL",
+   "line": 1685,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1685 is unconditionally overwritten by f249_EIBRESP2 at line 1692 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "6eef7e4377",
+   "op": "CON",
+   "line": 1685,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1685 is unconditionally overwritten by f249_EIBRESP2 at line 1692 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "cdb74bebb4",
+   "op": "DEL",
+   "line": 1691,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(ts91), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(ts91), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1691 is unconditionally overwritten by f248_EIBRESP at line 1698 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "25daef16fe",
+   "op": "DEL",
+   "line": 1692,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1692 is unconditionally overwritten by f249_EIBRESP2 at line 1699 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "4b93500e55",
+   "op": "CON",
+   "line": 1692,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1692 is unconditionally overwritten by f249_EIBRESP2 at line 1699 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "4ba6b65fa5",
+   "op": "DEL",
+   "line": 1698,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts92.resp())), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts92.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1698 is unconditionally overwritten by f248_EIBRESP at line 1705 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1d62bd1a89",
+   "op": "CON",
+   "line": 1699,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1699 is unconditionally overwritten by f249_EIBRESP2 at line 1706 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "548ff2e290",
+   "op": "DEL",
+   "line": 1699,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1699 is unconditionally overwritten by f249_EIBRESP2 at line 1706 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "d96f531179",
+   "op": "DEL",
+   "line": 1705,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts93.resp())), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts93.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP at line 1705 is unconditionally overwritten by f248_EIBRESP at line 1715 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1883c5d63e",
+   "op": "DEL",
+   "line": 1706,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1706 is unconditionally overwritten by f249_EIBRESP2 at line 1716 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "4aea25079c",
+   "op": "CON",
+   "line": 1706,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 at line 1706 is unconditionally overwritten by f249_EIBRESP2 at line 1716 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "6ce6ae33dd",
+   "op": "DEL",
+   "line": 1715,
+   "before": "Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts95.resp())), false, CS);",
+   "after": "/* Cobol.store(f248_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts95.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f248_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "868fc935bf",
+   "op": "CON",
+   "line": 1716,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ca5acd43b3",
+   "op": "DEL",
+   "line": 1716,
+   "before": "Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f249_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f249_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   }
  ]

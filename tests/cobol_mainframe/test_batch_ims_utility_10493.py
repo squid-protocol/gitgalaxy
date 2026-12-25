@@ -65,8 +65,10 @@ def test_every_shape_is_refused_by_name_and_fails_the_step(utility, region):
 
 @pytest.mark.parametrize("utility", CLASS)
 def test_a_utility_only_job_is_listed_and_an_estate_job_is_generated(utility):
+    # #11321: the estate has a program (POSTIT), so a utility-only job is generated when every step is modelled;
+    # DFSURGU0's unload is the one modelled (ASSUMED, X87, #11320), the rest of the class stays listed only
     alone = _forge(utility, before="IEFBR14").jobs[0]
-    assert (alone.kind, alone.forged) == ("utility", False)
+    assert (alone.kind, alone.forged) == ("utility", utility == "DFSURGU0")
     mixed = _forge(utility).jobs[0]
     assert (mixed.kind, mixed.forged) == ("application", True)
 

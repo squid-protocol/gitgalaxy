@@ -1271,6 +1271,10 @@ PROGRAMS = {
             "DISPLAY R",
             "COMPUTE R = FUNCTION RANDOM(2147483647)",
             "DISPLAY R",
+            "COMPUTE R = FUNCTION RANDOM(1000000000000000)",  # past IBM's distinct range: BANKDATA.jcl's seed (C12)
+            "DISPLAY R",
+            "COMPUTE R = FUNCTION RANDOM(4294967303)",
+            "DISPLAY R",
         ],
     ),
     # #4665: a numeric-edited item is not numeric: compared with a number it is compared as text (IBM, "Comparison of

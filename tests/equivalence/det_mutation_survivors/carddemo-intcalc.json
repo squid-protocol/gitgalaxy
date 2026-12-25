@@ -227,6 +227,19 @@
    ]
   },
   {
+   "id": "04c4308f2a",
+   "op": "CON",
+   "line": 347,
+   "before": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withAlternates(25, 11, false);",
+   "after": "XREF_FILE = new DetFiles.Indexed<CardXrefRecord>(files, \"XREFFILE\", s_FD_XREFFILE_REC, 0, 50, 0, 16, cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), cardXrefRecordRepository::save, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withAlternates(26, 11, false);",
+   "verdict": "equivalent",
+   "reason": "XREFFILE's alternate key offset moves from 25 to 26; CBACT04C opens the file INPUT, reads it only with readKey(25, 11) and closes it, so no START, WRITE or REWRITE ever consults the declared alternate key",
+   "tried": [
+    "tcat-lead-digit-acct",
+    "xref-lead-digit-acct"
+   ]
+  },
+  {
    "id": "f599cef95f",
    "op": "CON",
    "line": 347,

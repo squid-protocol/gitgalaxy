@@ -35,6 +35,7 @@ public final class DetMvs {
     static final int POINTER = 8;
 
     private static List<byte[]> blocks;
+    private static String laidStep;
 
     private DetMvs() {
     }
@@ -162,8 +163,10 @@ public final class DetMvs {
     }
 
     private static synchronized List<byte[]> blocks(Charset cs) {
-        if (blocks == null) {
-            blocks = build(System.getProperty("gitgalaxy.mvs.step", ""), cs);
+        String step = System.getProperty("gitgalaxy.mvs.step", "");
+        if (blocks == null || !step.equals(laidStep)) {  // one JVM runs several steps in the equivalence harness
+            blocks = build(step, cs);
+            laidStep = step;
         }
         return blocks;
     }

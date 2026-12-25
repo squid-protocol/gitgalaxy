@@ -1,0 +1,647 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-cbpaup0c",
+ "survivors": [
+  {
+   "id": "238fac1cd1",
+   "op": "LIT",
+   "line": 65,
+   "before": "\"MDAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XDAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "case-gap",
+   "reason": "initial image of an IMS segment I/O area; no run shows it overwritten before every read, and none reads it before a GN/GNP fills it",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "a8c9ed3a6b",
+   "op": "LIT",
+   "line": 71,
+   "before": "\"IA==\"));",
+   "after": "\"XA==\"));",
+   "verdict": "equivalent",
+   "reason": "IO-PCB-MASK (PIC X, a USING parameter) is never named in the PROCEDURE DIVISION, so its initial image is never read",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "f88475d246",
+   "op": "CON",
+   "line": 91,
+   "before": "private final Field f10_WS_NO_CHKP = Field.zoned(s_WS_VARIABLES, 41, 8, 0, false, false, false);",
+   "after": "private final Field f10_WS_NO_CHKP = Field.zoned(s_WS_VARIABLES, 42, 8, 0, false, false, false);",
+   "verdict": "case-gap",
+   "reason": "the checkpoint cadence (WS-AUTH-SMRY-PROC-CNT against P-CHKP-FREQ, WS-NO-CHKP against P-CHKP-DIS-FREQ): the 13-day run reaches at most one CHKP, and frequencies 1/1, 3/3, 7/2, defaults and a CHKP fault at nth 1 all end with the same output and IMS state; a case needs more summaries read per run than CardDemo's DBPAUTP0 gives",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "7e4ab2653b",
+   "op": "CON",
+   "line": 104,
+   "before": "private final Field f51_PA_DECLINED_AUTH_CNT = Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 0, true, false);",
+   "after": "private final Field f51_PA_DECLINED_AUTH_CNT = Field.binary(s_PENDING_AUTH_SUMMARY, 52, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "the summary segment is never REPL'd and its DLET never succeeds (the loop's GNP always ends the hold first), and no statement reads this field, so the stored value reaches no output",
+   "tried": [
+    "declined-debug-attack",
+    "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "6535a75bb4",
+   "op": "CON",
+   "line": 112,
+   "before": "private final Field f71_PA_APPROVED_AMT = Field.packed(s_PENDING_AUTH_DETAILS, 81, 12, 2, true);",
+   "after": "private final Field f71_PA_APPROVED_AMT = Field.packed(s_PENDING_AUTH_DETAILS, 82, 12, 2, true);",
+   "verdict": "case-gap",
+   "reason": "the declined-response-code / amount accounting of an expired detail: no input reaches an expired detail whose summary survives, so the summary segment these write back is never compared; needs a DBPAUTP0 record the case does not hold",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "d65caf965f",
+   "op": "CON",
+   "line": 115,
+   "before": "private final Field f86_PGM_PCB_MASK = Field.alphanumeric(s_PGM_PCB_MASK, 0, 1, false);",
+   "after": "private final Field f86_PGM_PCB_MASK = Field.alphanumeric(s_PGM_PCB_MASK, 1, 1, false);",
+   "verdict": "equivalent",
+   "reason": "PGM-PCB-MASK (PIC X, a USING parameter) is never named in the PROCEDURE DIVISION, so neither its initial image nor its field offset is read",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "7156966e7d",
+   "op": "DEL",
+   "line": 154,
+   "before": "System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length); */",
+   "verdict": "case-gap",
+   "reason": "initial image of an IMS segment I/O area; no run shows it overwritten before every read, and none reads it before a GN/GNP fills it",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "9bce1e8346",
+   "op": "DEL",
+   "line": 155,
+   "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length); */",
+   "verdict": "equivalent",
+   "reason": "every statement that reads this I/O area comes after the GN or GNP that fills the whole segment, so its initial image is never read",
+   "tried": [
+    "declined-debug-attack",
+    "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "3a349ec5aa",
+   "op": "DEL",
+   "line": 156,
+   "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_DETAILS, 0, s_PENDING_AUTH_DETAILS.bytes, 0, IMAGE_s_PENDING_AUTH_DETAILS.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_DETAILS, 0, s_PENDING_AUTH_DETAILS.bytes, 0, IMAGE_s_PENDING_AUTH_DETAILS.length); */",
+   "verdict": "equivalent",
+   "reason": "every statement that reads this I/O area comes after the GN or GNP that fills the whole segment, so its initial image is never read",
+   "tried": [
+    "declined-debug-attack",
+    "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "eab431123c",
+   "op": "DEL",
+   "line": 157,
+   "before": "System.arraycopy(IMAGE_s_IO_PCB_MASK, 0, s_IO_PCB_MASK.bytes, 0, IMAGE_s_IO_PCB_MASK.length);",
+   "after": "/* System.arraycopy(IMAGE_s_IO_PCB_MASK, 0, s_IO_PCB_MASK.bytes, 0, IMAGE_s_IO_PCB_MASK.length); */",
+   "verdict": "equivalent",
+   "reason": "IO-PCB-MASK (PIC X, a USING parameter) is never named in the PROCEDURE DIVISION, so its initial image is never read",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "65988980d9",
+   "op": "DEL",
+   "line": 158,
+   "before": "System.arraycopy(IMAGE_s_PGM_PCB_MASK, 0, s_PGM_PCB_MASK.bytes, 0, IMAGE_s_PGM_PCB_MASK.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PGM_PCB_MASK, 0, s_PGM_PCB_MASK.bytes, 0, IMAGE_s_PGM_PCB_MASK.length); */",
+   "verdict": "equivalent",
+   "reason": "PGM-PCB-MASK (PIC X, a USING parameter) is never named in the PROCEDURE DIVISION, so neither its initial image nor its field offset is read",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "995ab02225",
+   "op": "DEL",
+   "line": 160,
+   "before": "System.arraycopy(IMAGE_s_DIB, 0, s_DIB.bytes, 0, IMAGE_s_DIB.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DIB, 0, s_DIB.bytes, 0, IMAGE_s_DIB.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_DIB's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "9d7cd0e423",
+   "op": "DEL",
+   "line": 163,
+   "before": "f7_WS_DAY_DIFF = 0L;",
+   "after": "/* f7_WS_DAY_DIFF = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f7_WS_DAY_DIFF follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "0f2999f905",
+   "op": "DEL",
+   "line": 168,
+   "before": "f14_WS_NO_SUMRY_DELETED = 0L;",
+   "after": "/* f14_WS_NO_SUMRY_DELETED = 0L; */",
+   "verdict": "equivalent",
+   "reason": "a COMP counter with VALUE 0 that is only ADDed to and DISPLAYed: the Java field already starts at 0L and runProgram runs once per instance, so the re-zeroing in initialState changes nothing",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "ac5e9c7ad2",
+   "op": "DEL",
+   "line": 169,
+   "before": "f15_WS_NO_DTL_READ = 0L;",
+   "after": "/* f15_WS_NO_DTL_READ = 0L; */",
+   "verdict": "equivalent",
+   "reason": "a COMP counter with VALUE 0 that is only ADDed to and DISPLAYed: the Java field already starts at 0L and runProgram runs once per instance, so the re-zeroing in initialState changes nothing",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "2c7b71d7a0",
+   "op": "LIT",
+   "line": 180,
+   "before": "f31_WS_IMS_PSB_SCHD_FLG = \" \";",
+   "after": "f31_WS_IMS_PSB_SCHD_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-IMS-PSB-SCHD-FLG (and its 88 IMS-PSB-SCHD) is never read or set in the PROCEDURE DIVISION; the initial value is not observed",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "d5a2a22ee7",
+   "op": "DEL",
+   "line": 189,
+   "before": "perform(0, 16);",
+   "after": "/* perform(0, 16); */",
+   "verdict": "unreachable",
+   "reason": "line 189 is in runProgram, the standalone entry; this IMS BMP case enters through runBatch (line 209, its own perform(0, 16)), so runProgram is never called",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "7d02b8ce47",
+   "op": "COR",
+   "line": 271,
+   "before": "if ((Cobol.num(f50_PA_APPROVED_AUTH_CNT, CS).compareTo(D0) <= 0 && Cobol.num(f50_PA_APPROVED_AUTH_CNT, CS).compareTo(D0) <= 0)) {",
+   "after": "if ((Cobol.num(f50_PA_APPROVED_AUTH_CNT, CS).compareTo(D0) <= 0 || Cobol.num(f50_PA_APPROVED_AUTH_CNT, CS).compareTo(D0) <= 0)) {",
+   "verdict": "equivalent",
+   "reason": "both operands of the AND are the same test (PA-APPROVED-AUTH-CNT <= 0 twice, a pure expression), so AND and OR give one value",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "35b22e9b2f",
+   "op": "ROR",
+   "line": 276,
+   "before": "if (Cobol.compare(f11_WS_AUTH_SMRY_PROC_CNT, f35_P_CHKP_FREQ, CS) > 0) {",
+   "after": "if (Cobol.compare(f11_WS_AUTH_SMRY_PROC_CNT, f35_P_CHKP_FREQ, CS) >= 0) {",
+   "verdict": "equivalent",
+   "reason": "> and >= differ only when the two are equal; the left side is an unsigned 8-digit number and the right side a PIC X(05) value that the comparison pads with three spaces, so the two are never equal",
+   "tried": [
+    "declined-debug-attack",
+    "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "c48acdc6a8",
+   "op": "CON",
+   "line": 294,
+   "before": "Sysout.display(\"# SUMMARY REC DELETED :\", Cobol.displayNumber(BigDecimal.valueOf(f14_WS_NO_SUMRY_DELETED), 8, 0, true, CS));",
+   "after": "Sysout.display(\"# SUMMARY REC DELETED :\", Cobol.displayNumber(BigDecimal.valueOf(f14_WS_NO_SUMRY_DELETED), 8, 1, true, CS));",
+   "verdict": "equivalent",
+   "reason": "WS-NO-SUMRY-DELETED is always zero (the summary DLET always follows a GNP, so it never succeeds), and zero with scale 0 or 1 DISPLAYs the same digits",
+   "tried": [
+    "declined-debug-attack",
+    "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "7b89fcbbce",
+   "op": "CON",
+   "line": 305,
+   "before": "return 1;",
+   "after": "return 2;",
+   "verdict": "equivalent",
+   "reason": "line 305 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "tried": [
+    "dead-after-throw"
+   ]
+  },
+  {
+   "id": "b830f930c2",
+   "op": "LIT",
+   "line": 337,
+   "before": "Cobol.move(\"5\", f35_P_CHKP_FREQ, CS);",
+   "after": "Cobol.move(\"X\", f35_P_CHKP_FREQ, CS);",
+   "verdict": "case-gap",
+   "reason": "the P-CHKP-FREQ / P-EXPIRY-DAYS default tests: sysin with zero, non-numeric, space and absent values tried (freq-zero-defaults, expiry-non-numeric, expiry-zero); no output or IMS-state difference, the defaulted value is read only by the cadence tests above",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "12aaecd8e9",
+   "op": "LIT",
+   "line": 347,
+   "before": "Cobol.move(\"N\", f39_P_DEBUG_FLAG, CS);",
+   "after": "Cobol.move(\"X\", f39_P_DEBUG_FLAG, CS);",
+   "verdict": "equivalent",
+   "reason": "P-DEBUG-FLAG is read only through the 88 DEBUG-ON (= 'Y') and PRM-INFO is displayed before this default; 'N' and 'X' both leave DEBUG-ON false (debug-x run: same output)",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "10104f1f5f",
+   "op": "DEL",
+   "line": 376,
+   "before": "Cobol.store(f11_WS_AUTH_SMRY_PROC_CNT, Cobol.receiverNum(f11_WS_AUTH_SMRY_PROC_CNT, CS).add(t3), false, CS);",
+   "after": "/* Cobol.store(f11_WS_AUTH_SMRY_PROC_CNT, Cobol.receiverNum(f11_WS_AUTH_SMRY_PROC_CNT, CS).add(t3), false, CS); */",
+   "verdict": "case-gap",
+   "reason": "the checkpoint cadence (WS-AUTH-SMRY-PROC-CNT against P-CHKP-FREQ, WS-NO-CHKP against P-CHKP-DIS-FREQ): the 13-day run reaches at most one CHKP, and frequencies 1/1, 3/3, 7/2, defaults and a CHKP fault at nth 1 all end with the same output and IMS state; a case needs more summaries read per run than CardDemo's DBPAUTP0 gives",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "f54455b0d3",
+   "op": "BDM",
+   "line": 376,
+   "before": "Cobol.store(f11_WS_AUTH_SMRY_PROC_CNT, Cobol.receiverNum(f11_WS_AUTH_SMRY_PROC_CNT, CS).add(t3), false, CS);",
+   "after": "Cobol.store(f11_WS_AUTH_SMRY_PROC_CNT, Cobol.receiverNum(f11_WS_AUTH_SMRY_PROC_CNT, CS).subtract(t3), false, CS);",
+   "verdict": "case-gap",
+   "reason": "the checkpoint cadence (WS-AUTH-SMRY-PROC-CNT against P-CHKP-FREQ, WS-NO-CHKP against P-CHKP-DIS-FREQ): the 13-day run reaches at most one CHKP, and frequencies 1/1, 3/3, 7/2, defaults and a CHKP fault at nth 1 all end with the same output and IMS state; a case needs more summaries read per run than CardDemo's DBPAUTP0 gives",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "474f947b77",
+   "op": "LIT",
+   "line": 415,
+   "before": "} else if ((Cobol.compare(f90_DIBSTAT, \"GE\", CS) == 0) || (Cobol.compare(f90_DIBSTAT, \"GB\", CS) == 0)) {",
+   "after": "} else if ((Cobol.compare(f90_DIBSTAT, \"GE\", CS) == 0) || (Cobol.compare(f90_DIBSTAT, \"XB\", CS) == 0)) {",
+   "verdict": "unreachable",
+   "reason": "GB is returned only to an unqualified GN at the end of the database; this is the status of a GNP, which answers GE when the parent has no further child",
+   "tried": [
+    "declined-debug-attack",
+    "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "f2057aa9d6",
+   "op": "BDM",
+   "line": 456,
+   "before": "Cobol.store(f52_PA_APPROVED_AUTH_AMT, Cobol.receiverNum(f52_PA_APPROVED_AUTH_AMT, CS).subtract(t11), false, CS);",
+   "after": "Cobol.store(f52_PA_APPROVED_AUTH_AMT, Cobol.receiverNum(f52_PA_APPROVED_AUTH_AMT, CS).add(t11), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the summary segment is never REPL'd and its DLET never succeeds (the loop's GNP always ends the hold first), and no statement reads this field, so the stored value reaches no output",
+   "tried": [
+    "declined-debug-attack",
+    "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "06ebda8915",
+   "op": "BDM",
+   "line": 460,
+   "before": "Cobol.store(f51_PA_DECLINED_AUTH_CNT, Cobol.receiverNum(f51_PA_DECLINED_AUTH_CNT, CS).subtract(t13), false, CS);",
+   "after": "Cobol.store(f51_PA_DECLINED_AUTH_CNT, Cobol.receiverNum(f51_PA_DECLINED_AUTH_CNT, CS).add(t13), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the summary segment is never REPL'd and its DLET never succeeds (the loop's GNP always ends the hold first), and no statement reads this field, so the stored value reaches no output",
+   "tried": [
+    "declined-debug-attack",
+    "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "cf5b417062",
+   "op": "BDM",
+   "line": 463,
+   "before": "Cobol.store(f53_PA_DECLINED_AUTH_AMT, Cobol.receiverNum(f53_PA_DECLINED_AUTH_AMT, CS).subtract(t15), false, CS);",
+   "after": "Cobol.store(f53_PA_DECLINED_AUTH_AMT, Cobol.receiverNum(f53_PA_DECLINED_AUTH_AMT, CS).add(t15), false, CS);",
+   "verdict": "equivalent",
+   "reason": "the summary segment is never REPL'd and its DLET never succeeds (the loop's GNP always ends the hold first), and no statement reads this field, so the stored value reaches no output",
+   "tried": [
+    "declined-debug-attack",
+    "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "28ca119f29",
+   "op": "LIT",
+   "line": 467,
+   "before": "f20_WS_QUALIFY_DELETE_FLAG = \"N\";",
+   "after": "f20_WS_QUALIFY_DELETE_FLAG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-QUALIFY-DELETE-FLAG appears only in its declaration (VALUE 'N'); the PROCEDURE DIVISION never reads it",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "01ce004d1e",
+   "op": "CON",
+   "line": 475,
+   "before": "return 9;",
+   "after": "return 10;",
+   "verdict": "equivalent",
+   "reason": "the return value of an EXIT paragraph is read only when control falls off a paragraph that ends no active PERFORM; every PERFORM reaching 4000-EXIT / 9000-EXIT has it as THRU, so DetProgram.perform returns on i == thru first",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "61497b43b7",
+   "op": "LIT",
+   "line": 517,
+   "before": "Cobol.move(com.gitgalaxy.modernized.cobolrt.dli.DetDli.execChange(\"DLET\", BigDecimal.valueOf(f29_PAUT_PCB_NUM).intValue(), f41_PENDING_AUTH_SUMMARY, \"PAUTSUM0\"), f90_DIBSTAT, CS);",
+   "after": "Cobol.move(com.gitgalaxy.modernized.cobolrt.dli.DetDli.execChange(\"DLET\", BigDecimal.valueOf(f29_PAUT_PCB_NUM).intValue(), f41_PENDING_AUTH_SUMMARY, \"XAUTSUM0\"), f90_DIBSTAT, CS);",
+   "verdict": "case-gap",
+   "reason": "the successful summary DLET path: every run that reaches a summary delete (expiry 00 shown) answers DJ and abends, so the count after a successful delete is never displayed",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "165451666b",
+   "op": "BDM",
+   "line": 522,
+   "before": "f14_WS_NO_SUMRY_DELETED = Cobol.binary(BigDecimal.valueOf(f14_WS_NO_SUMRY_DELETED).add(t19), 8, true, false, CS);",
+   "after": "f14_WS_NO_SUMRY_DELETED = Cobol.binary(BigDecimal.valueOf(f14_WS_NO_SUMRY_DELETED).subtract(t19), 8, true, false, CS);",
+   "verdict": "unreachable",
+   "reason": "the summary DLET always follows a GNP on the same PCB, which leaves no held segment, so it answers DJ and the step abends before this ADD can run",
+   "tried": [
+    "declined-debug-attack",
+    "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "871ffb2791",
+   "op": "BDM",
+   "line": 548,
+   "before": "Cobol.store(f10_WS_NO_CHKP, Cobol.receiverNum(f10_WS_NO_CHKP, CS).add(t21), false, CS);",
+   "after": "Cobol.store(f10_WS_NO_CHKP, Cobol.receiverNum(f10_WS_NO_CHKP, CS).subtract(t21), false, CS);",
+   "verdict": "case-gap",
+   "reason": "the checkpoint cadence (WS-AUTH-SMRY-PROC-CNT against P-CHKP-FREQ, WS-NO-CHKP against P-CHKP-DIS-FREQ): the 13-day run reaches at most one CHKP, and frequencies 1/1, 3/3, 7/2, defaults and a CHKP fault at nth 1 all end with the same output and IMS state; a case needs more summaries read per run than CardDemo's DBPAUTP0 gives",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  },
+  {
+   "id": "2759a3831b",
+   "op": "CON",
+   "line": 550,
+   "before": "if (Cobol.compare(f10_WS_NO_CHKP, f37_P_CHKP_DIS_FREQ, CS) >= 0) {",
+   "after": "if (Cobol.compare(f10_WS_NO_CHKP, f37_P_CHKP_DIS_FREQ, CS) >= 1) {",
+   "verdict": "equivalent",
+   "reason": "the compare result >= 1 means strictly greater, which differs from >= 0 only when the two are equal; the left side is an unsigned 8-digit number and the right side a PIC X(05) value that the comparison pads with three spaces, so the two are never equal",
+   "tried": [
+    "declined-debug-attack",
+    "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "4b98b40c83",
+   "op": "ROR",
+   "line": 550,
+   "before": "if (Cobol.compare(f10_WS_NO_CHKP, f37_P_CHKP_DIS_FREQ, CS) >= 0) {",
+   "after": "if (Cobol.compare(f10_WS_NO_CHKP, f37_P_CHKP_DIS_FREQ, CS) > 0) {",
+   "verdict": "equivalent",
+   "reason": ">= and > differ only when the two are equal; the left side is an unsigned 8-digit number and the right side a PIC X(05) value that the comparison pads with three spaces, so the two are never equal",
+   "tried": [
+    "declined-debug-attack",
+    "freq-blank-two-attack"
+   ]
+  },
+  {
+   "id": "ea444bf7f8",
+   "op": "CON",
+   "line": 568,
+   "before": "return 15;",
+   "after": "return 16;",
+   "verdict": "equivalent",
+   "reason": "the return value of an EXIT paragraph is read only when control falls off a paragraph that ends no active PERFORM; every PERFORM reaching 4000-EXIT / 9000-EXIT has it as THRU, so DetProgram.perform returns on i == thru first",
+   "tried": [
+    "debug-x",
+    "debug-y-freq1",
+    "expiry-30",
+    "expiry-60",
+    "expiry-non-numeric",
+    "expiry-zero",
+    "freq-one-one",
+    "freq-seven-two",
+    "freq-three-three"
+   ]
+  }
+ ]
+}

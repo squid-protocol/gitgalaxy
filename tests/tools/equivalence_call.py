@@ -96,7 +96,7 @@ def item_layout(
     #4778 `occurrences`: every occurrence of a table a field of its own, by subscript (common.layout_fields): the
     layout an item a call left is compared by; without it, the fields as a DTO lists them (an argument is built)."""
     rec = u["record"]
-    dirs = [corpus / d for d in case.get("copy_dirs", [])]
+    dirs = [common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])]
     fields = common.layout_fields(corpus, rec["copybook"], rec.get("name"), copy_dirs=[*dirs, corpus],
                                   occurrences=occurrences)  # fmt: skip
     end = max((f["offset"] + f["bytes"] for f in fields), default=0)
@@ -206,6 +206,44 @@ def stage_inputs(case: dict[str, Any], corpus: Path, dest: Path) -> None:
                                                           spec["reclen"], enc))  # fmt: skip
 
 
+FAULT_OPS = ("OPEN", "CLOSE", "READ", "WRITE", "REWRITE", "DELETE", "START")
+
+
+def file_fault_plan(case: dict[str, Any]) -> list[str]:
+    """#11193: the case's `file_faults` [{"dd", "op", "nth", "status"}] as the plan lines both runtimes read
+    (`DD OP NTH STATUS`: ggfault.c on the COBOL side, CobolFiles on the Java side). The run is ONE process, so NTH counts
+    that operation on that DD across every call before it: a fault belongs on a call placed after the ones that
+    already use the file. A DD the case does not declare, an unknown operation or a status that is not two characters
+    is refused, so a typo cannot silently plan nothing."""
+    lines = []
+    for f in case.get("file_faults") or []:
+        dd, op, nth, status = f.get("dd"), f.get("op"), f.get("nth"), f.get("status")
+        if dd not in (case.get("datasets") or {}):
+            raise Unsupported(f"file_faults: {dd!r} is not one of the case's datasets")
+        if op not in FAULT_OPS:
+            raise Unsupported(f"file_faults: {op!r} is not one of {', '.join(FAULT_OPS)}")
+        if not (isinstance(nth, int) and nth >= 1) and nth != "*":
+            raise Unsupported(f"file_faults: nth {nth!r} is not a positive count or '*'")
+        if not (isinstance(status, str) and len(status) == 2):
+            raise Unsupported(f"file_faults: status {status!r} is not a two-character FILE STATUS")
+        lines.append(f"{dd} {op} {nth} {status}")
+    return lines
+
+
+def check_faults_fired(case: dict[str, Any], log: Path, side: str) -> None:
+    """A planned fault the run never reached is a call that tested nothing: refuse it (ggfault.c's own rule)."""
+    want = file_fault_plan(case)
+    if not want:
+        return
+    fired = [x.split() for x in log.read_text(encoding="ascii").splitlines()] if log.is_file() else []
+    for ln in want:
+        dd, op, nth, status = ln.split()
+        if not any(x[:2] == [dd, op] and x[3] == status and (nth == "*" or x[2] == nth) for x in fired):
+            raise RuntimeError(
+                f"file_faults: `{ln}` never fired on the {side} side (a fault no call reaches tests nothing)"
+            )
+
+
 def cobol_datasets(case: dict[str, Any], src: Path, flags: str) -> tuple[list[str], str]:
     """(script lines that build and run the loaders, the run's DD environment) for the case's datasets."""
     import equivalence  # lazy: equivalence dispatches to this module
@@ -277,11 +315,26 @@ def stage_java_datasets(case: dict[str, Any], corpus: Path, work: Path, inputs: 
             shutil.copy(inputs / f"{dd}.in", datasets / dd)
 
 
+def _lower_hlasm(case: dict[str, Any], corpus: Path, source: str, rel: str | None = None) -> str:
+    """#4510: lower a batch CALLable HLASM program (.asm/.hlasm) to fixed-format COBOL via det/hlasm.py."""
+    prog = common.program_file(case, corpus, rel)
+    if prog.suffix.lower() not in (".asm", ".hlasm", ".s"):
+        return source
+    from gitgalaxy.tools.cobol_to_java.det import hlasm
+
+    dirs = [prog.parent, *(common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])), corpus]
+    try:
+        return hlasm.lower_text(source, prog.name, copy_dirs=dirs)
+    except hlasm.Refused as e:
+        raise Unsupported(f"HLASM lowering refused: {e}") from e
+
+
 def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
     work.mkdir(parents=True, exist_ok=True)
     src = work / "src"
     src.mkdir(exist_ok=True)
-    source, staged = common.read_program(case, corpus / case["program_source"])
+    source, staged = common.read_program(case, common.program_file(case, corpus))
+    source = _lower_hlasm(case, corpus, source)
     program, option_flags = common.compile_options(case, source)
     try:  # #5867 (C6): EPSMPMT's payment formula, binary64 by the owner's ruling, computed by ggb64.c
         lowered = equivalence_binary64.lower(program)
@@ -289,6 +342,14 @@ def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
         raise RuntimeError(f"not runnable faithfully: {e}") from e
     plain, program = program, lowered
     (src / "PROGRAM.cbl").write_text(program, encoding=staged)
+    sub_files: list[str] = []
+    for i, rel in enumerate(case.get("subprograms", [])):
+        sub_src, sub_enc = common.read_program(case, common.program_file(case, corpus, rel))
+        sub_src = _lower_hlasm(case, corpus, sub_src, rel=rel)
+        sub_prog, _ = common.compile_options(case, sub_src)
+        sub_name = f"SUB{i}.cbl"
+        (src / sub_name).write_text(sub_prog, encoding=sub_enc)
+        sub_files.append(f"src/{sub_name}")
     common.stage_copybooks(case, corpus, src)
     common.comp5_layout_guard(src)  # #4751: a 1- or 2-digit COMP-5 is one byte in GnuCOBOL, a halfword on z/OS (C16)
     (src / "EQCALLDR.cbl").write_text(cobol_driver(case, corpus), encoding="ascii")
@@ -302,8 +363,15 @@ def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
     flags = " ".join(["-std=ibm -fsign=EBCDIC", *option_flags, cov.TRACE_FLAG, "-I /work/src"])
     stage_inputs(case, corpus, work)
     loaders, dd_env = cobol_datasets(case, src, flags)  # #5561: the subprogram's own files
+    plan = file_fault_plan(case)
+    if plan:  # #11193: file-status faults, injected in front of libcob as a batch fault run does
+        (work / "fault.plan").write_text("".join(x + "\n" for x in plan), encoding="ascii")
+        shutil.copy(FAULTS / "ggfault.c", src / "ggfault.c")
+        loaders = [*loaders, "gcc -shared -fPIC -O2 -o /work/ggfault.so src/ggfault.c -ldl"]
+        dd_env += "GGFAULT_PLAN=/work/fault.plan GGFAULT_LOG=/work/FAULTS LD_PRELOAD=/work/ggfault.so "
+    sub_arg = (" " + " ".join(sub_files)) if sub_files else ""
     script = ["set -e", "cd /work",
-              f"cobc -x {flags} -o call src/EQCALLDR.cbl src/PROGRAM.cbl {' '.join('src/' + p.name for p in stubs)}"
+              f"cobc -x {flags} -o call src/EQCALLDR.cbl src/PROGRAM.cbl{sub_arg} {' '.join('src/' + p.name for p in stubs)}"
               + (f" {common.LE_CONDITION_LIBS}" if le_cond else ""),
               *loaders,
               (f"{cov.trace_env('/work/' + cov.TRACE_NAME)}GG_ABEND=/work/ABEND OUTFILE=/work/CALLS.out {dd_env}./call "
@@ -316,12 +384,21 @@ def run_cobol(case: dict[str, Any], corpus: Path, work: Path) -> bytes:
         if stopped:  # #4449 (X8): a call that drives a subscript / reference modification past its item has no oracle
             raise RuntimeError(f"the run drives an item past its bounds ({stopped}) -- not runnable faithfully (X8)")
         raise RuntimeError(f"COBOL side failed:\n{proc.stdout}\n{proc.stderr}\n{out}")
+    check_faults_fired(case, work / "FAULTS", "COBOL")
     return (work / "CALLS.out").read_bytes()
 
 
-def java_test(case: dict[str, Any]) -> str:
-    """The generated JUnit run: each call through the service's handleCall, its record written as the COBOL's."""
+def java_test(case: dict[str, Any], svc_text: str = "") -> str:
+    """The generated JUnit run: each call through the service's handleCall, its record written as the COBOL's.
+    #11612: given the service text, each call runs under the OPPOSITE of the profile the program swaps in; a port
+    that does not give it back writes LEAK! where the record's RETURN-CODE goes."""
+    import equivalence_cics as ec
     import equivalence_java as ej
+
+    before, after = ec.jvm_profile_probe(svc_text, ej.PKG)
+    code = 'String.format(Locale.ROOT, "%s%04d", rc < 0 ? "-" : "+", Math.abs(rc) % 10000)'
+    if before:
+        code = f'(profLeak ? "LEAK!" : {code})'
 
     svc = ej._service_class(case["program"])
     var = svc[0].lower() + svc[1:]
@@ -363,8 +440,8 @@ class EquivalenceRunTest {{
 {ds["loads"]}        try (OutputStream o = Files.newOutputStream(out.resolve("CALLS.out"))) {{
             for (JsonNode c : new ObjectMapper().readTree(in.resolve("calls.json").toFile())) {{
 {sets}
-                int rc = {var}.handleCall({refs});
-                o.write(({rec} + String.format(Locale.ROOT, "%s%04d", rc < 0 ? "-" : "+", Math.abs(rc) % 10000))
+{before}                int rc = {var}.handleCall({refs});
+{after}                o.write(({rec} + {code})
                         .getBytes(TEXT));
             }}
         }}
@@ -388,6 +465,8 @@ def run_java(case: dict[str, Any], corpus: Path, work: Path, port: bool, port_di
     svc = next((project / "src/main/java").rglob(f"{ej._service_class(case['program'])}.java"), None)
     if svc is None or "handleCall(CobolRef<String>" not in svc.read_text(encoding="utf-8"):
         raise Unsupported(f"{case['program']}'s service has no handleCall(CobolRef<String>, ...) to drive")
+    test = next(project.rglob("EquivalenceRunTest.java"))
+    test.write_text(java_test(case, svc.read_text(encoding="utf-8")), encoding="utf-8")
     inputs = work / "in"
     inputs.mkdir(parents=True, exist_ok=True)
     (inputs / "calls.json").write_text(json.dumps([c["args"] for c in case["calls"]]), encoding="utf-8")
@@ -409,12 +488,22 @@ def sessions_for(case: dict[str, Any], project: Path, one_jvm: bool) -> Any:
 def _run_calls(ej: Any, case: dict[str, Any], project: Path, work: Path, inputs: Path, one_jvm: bool) -> Path:
     """The one run of the calls (#4047: in a session JVM under --one-jvm, when the project can run directly)."""
     sessions = sessions_for(case, project, one_jvm)
+    props = ej.data_charset_arg(case)
+    plan = file_fault_plan(case)
+    if plan:  # #11193: the plan CobolFiles reads (`gitgalaxy.faults.plan`): the lines the COBOL side's ggfault.c reads
+        (work / "fault.plan").write_text("".join(x + "\n" for x in plan), encoding="ascii")
+        (work / "FAULTS").unlink(missing_ok=True)
+        props = (
+            f"{props} -Dgitgalaxy.faults.plan={work / 'fault.plan'} -Dgitgalaxy.faults.log={work / 'FAULTS'}".strip()
+        )
     try:
-        return ej.run_maven(project, work, inputs, props=ej.data_charset_arg(case),
-                            session=sessions.get() if sessions else None)  # fmt: skip
+        out = ej.run_maven(project, work, inputs, props=props,
+                           session=sessions.get() if sessions else None)  # fmt: skip
     finally:
         if sessions:
             sessions.close()
+    check_faults_fired(case, work / "FAULTS", "Java")
+    return out
 
 
 def handle_call_types(svc_text: str) -> list[str]:
@@ -435,8 +524,11 @@ def dto_args(case: dict[str, Any], corpus: Path, java_root: Path, types: list[st
             raw = arg_bytes(case, corpus, u, arg)
             props = dto_properties(java_root, typ)
             obj = {}
+            # #11664: a via:"dto" argument given as fields sets only the properties it names, so the port's in_ path
+            # meets a null one; the COBOL side's item holds that field INITIALIZEd (arg_bytes).
+            stated = arg if call.get("via") == "dto" and isinstance(arg, dict) else None
             for f in item_layout(case, corpus, u):
-                if f["name"] in props:
+                if f["name"] in props and (stated is None or f["name"] in stated):
                     v = common.decode_field(raw[f["offset"] : f["offset"] + f["bytes"]], f["pic"], f["usage"],
                                             common.sign_page(enc), f.get("sign_separate", False), enc)  # fmt: skip
                     obj[props[f["name"]][0]] = _value(v)
@@ -461,16 +553,18 @@ def run_java_dto(case: dict[str, Any], corpus: Path, work: Path, port: bool, por
         if bool(u.get("record")) == (t == "CobolRef<String>"):
             raise Unsupported(f"{u['name']}: the case and handleCall's {t} disagree on a text vs a group item")
     test = next(project.rglob("EquivalenceRunTest.java"))
-    test.write_text(java_test_dto(case, types), encoding="utf-8")
     inputs = work / "in"
     inputs.mkdir(parents=True, exist_ok=True)
     (inputs / "calls.json").write_text(json.dumps(dto_args(case, corpus, java_root, types)), encoding="utf-8")
-    if takes_areas(svc.read_text(encoding="utf-8") if svc else ""):
-        test.write_text(java_test_dto(case, types, areas=True), encoding="utf-8")
+    svc_text = svc.read_text(encoding="utf-8") if svc else ""
+    test.write_text(java_test_dto(case, types, svc_text=svc_text), encoding="utf-8")
+    if takes_areas(svc_text):
+        test.write_text(java_test_dto(case, types, areas=True, svc_text=svc_text), encoding="utf-8")
         # #4778: each call's items as the very bytes the COBOL side's CALL passed (EQCALLDR's MOVEs)
-        (inputs / "areas.json").write_text(json.dumps([[arg_bytes(case, corpus, u, a).hex().upper()
-                                                         for u, a in zip(case["using"], call["args"], strict=False)]  # reason: length may differ
-                                                        for call in case["calls"]]), encoding="utf-8")  # fmt: skip
+        (inputs / "areas.json").write_text(json.dumps([None if call.get("via") == "dto" else
+                                                       [arg_bytes(case, corpus, u, a).hex().upper()
+                                                        for u, a in zip(case["using"], call["args"], strict=False)]  # reason: length may differ
+                                                       for call in case["calls"]]), encoding="utf-8")  # fmt: skip
     stage_java_datasets(case, corpus, work, inputs)
     (work / "java_root.txt").write_text(str(java_root), encoding="utf-8")
     (work / "handle_call_types.json").write_text(json.dumps(types), encoding="utf-8")
@@ -483,11 +577,14 @@ def takes_areas(svc_text: str) -> bool:
     return re.search(r"public void withCallAreas\(byte\[\]\.\.\. \w+\)", svc_text) is not None
 
 
-def java_test_dto(case: dict[str, Any], types: list[str], areas: bool = False) -> str:
+def java_test_dto(case: dict[str, Any], types: list[str], areas: bool = False, svc_text: str = "") -> str:
     """The generated JUnit run for group items: each call's items built (a DTO from its JSON), handleCall, and the
     items as the call left them written as JSON with the RETURN-CODE. #4778 `areas`: the port takes the items' bytes
     too (withCallAreas): each call's (in/areas.json) passed before handleCall, and what it left in them written
-    beside the items (base64)."""
+    beside the items (base64). #11193: a call whose `via` is "dto" is made without them (its areas.json entry is
+    null), so the port's DTO path (in_ / fill_) runs and is compared by the DTO's fields. #11193 / #11612: given the
+    service text, each call runs under the OPPOSITE of the profile the program swaps in and must give it back."""
+    import equivalence_cics as ec
     import equivalence_java as ej
 
     svc = ej._service_class(case["program"])
@@ -502,25 +599,32 @@ def java_test_dto(case: dict[str, Any], types: list[str], areas: bool = False) -
             outs.append(f"            items.add(mapper.valueToTree(a{i}));")
         refs.append(f"a{i}")
     give = (
-        "            byte[][] areas = new byte[ab.get(n).size()][];\n"
-        "            for (int k = 0; k < areas.length; k++) {\n"
-        "                areas[k] = java.util.HexFormat.of().parseHex(ab.get(n).get(k).asText());\n"
+        "            byte[][] areas = null;\n"
+        "            if (!ab.get(n).isNull()) {\n"
+        "                areas = new byte[ab.get(n).size()][];\n"
+        "                for (int k = 0; k < areas.length; k++) {\n"
+        "                    areas[k] = java.util.HexFormat.of().parseHex(ab.get(n).get(k).asText());\n"
+        "                }\n"
+        f"                {var}.withCallAreas(areas);\n"
         "            }\n"
-        f"            {var}.withCallAreas(areas);\n"
         if areas
         else ""
     )
     left = (
-        "            java.util.List<String> left = new java.util.ArrayList<>();\n"
-        "            for (byte[] a : areas) {\n"
-        "                left.add(java.util.Base64.getEncoder().encodeToString(a));\n"
+        "            java.util.List<String> left = null;\n"
+        "            if (areas != null) {\n"
+        "                left = new java.util.ArrayList<>();\n"
+        "                for (byte[] a : areas) {\n"
+        "                    left.add(java.util.Base64.getEncoder().encodeToString(a));\n"
+        "                }\n"
         "            }\n"
         if areas
         else ""
     )
+    jvm_before, jvm_after = ec.jvm_profile_probe(svc_text, ej.PKG)
     body = (
         "\n".join(sets)
-        + f"\n{give}            int rc = {var}.handleCall({', '.join(refs)});\n"
+        + f"\n{give}{jvm_before}            int rc = {var}.handleCall({', '.join(refs)});\n{jvm_after}"
         + "            java.util.List<Object> items = new java.util.ArrayList<>();\n"
         + "\n".join(outs)
         + ("\n" + left.rstrip("\n") if areas else "")
@@ -529,6 +633,7 @@ def java_test_dto(case: dict[str, Any], types: list[str], areas: bool = False) -
     )
     read_areas = '        JsonNode ab = mapper.readTree(in.resolve("areas.json").toFile());\n' if areas else ""
     put_areas = '            rec.put("areas", left);\n' if areas else ""
+    put_jvm = '            rec.put("jvm_restored", !profLeak);\n' if jvm_before else ""
     cobolref = f"import {ej.PKG}.call.CobolRef;\n" if "CobolRef<String>" in types else ""
     ds = java_datasets(case, text=False)
     return (
@@ -566,7 +671,7 @@ class EquivalenceRunTest {{
 {body}
             Map<String, Object> rec = new LinkedHashMap<>();
             rec.put("items", items);
-{put_areas}            rec.put("rc", rc);
+{put_areas}{put_jvm}            rec.put("rc", rc);
             records.add(rec);
         }}
         mapper.writeValue(out.resolve("CALLS.json").toFile(), records);
@@ -614,13 +719,14 @@ def compare_dto(case: dict[str, Any], corpus: Path, cobol: bytes, java_json: byt
                     fields.append({"field": u["name"], "cobol": cv.rstrip(), "java": str(jv or "").rstrip()})
             else:
                 area = base64.b64decode(areas[k]) if areas is not None and k < len(areas) else None
-                bad, skipped = compare_item(
-                    case, corpus, u, item, jv, area, dto_properties(java_root, types[k]), enc, zos5
-                )
+                bad, skipped = compare_item(case, corpus, u, item, jv, area, dto_properties(java_root, types[k]), enc,
+                                            zos5, dto_call=case["calls"][i].get("via") == "dto")  # fmt: skip
                 fields += bad
                 for name in skipped:
                     not_compared.setdefault(f"{u['name']}.{name}", UNNAMED_IN_A_DTO)
             off += u["size"]
+        if jrec.get("jvm_restored") is False:  # #11193: the port handed back a JVM-wide setting it had changed
+            fields.append({"field": "TRUNC/NUMPROC", "cobol": "restored", "java": "not restored"})
         crc = int(rec[off : off + RC_BYTES].decode("ascii")) if rec[off : off + RC_BYTES].strip() else 0
         if crc != jrec.get("rc"):
             fields.append({"field": "RETURN-CODE", "cobol": crc, "java": jrec.get("rc")})
@@ -647,7 +753,7 @@ def _unnamed(fields: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def compare_item(case: dict[str, Any], corpus: Path, u: dict[str, Any], item: bytes, dto: Any, area: bytes | None,
                  props: dict[str, tuple[str, str]], enc: str,
-                 oracle_comp5_reversed: bool = False) -> tuple[list[dict[str, Any]], list[str]]:  # fmt: skip
+                 oracle_comp5_reversed: bool = False, dto_call: bool = False) -> tuple[list[dict[str, Any]], list[str]]:  # fmt: skip
     """#4778: one group USING item as a call left it, whole -- (differences, the unnamed bytes not compared).
 
     `area`, the bytes the port left in the item (withCallAreas): every field of the layout, every occurrence by its
@@ -657,7 +763,9 @@ def compare_item(case: dict[str, Any], corpus: Path, u: dict[str, Any], item: by
     first occurrence's (the DTO lists them once); a field the DTO does not map is absent, compared as such.
 
     #7646 `oracle_comp5_reversed` (the case declares comp5_byte_order): the oracle's COMP-5 fields are read as z/OS
-    holds them (reversed) on both paths: against the port's bytes, and before the DTO path decodes (and reads ODO counts)."""
+    holds them (reversed) on both paths: against the port's bytes, and before the DTO path decodes (and reads ODO counts).
+    #11664 `dto_call` (a via:"dto" call, the DTO being all the caller gets back): a property left null is no value,
+    not the zero or blank the field holds, and LOW-VALUES at the end of a text are not blanks."""
     import equivalence_cics as ec
 
     layout = item_layout(case, corpus, u, occurrences=True)
@@ -681,7 +789,9 @@ def compare_item(case: dict[str, Any], corpus: Path, u: dict[str, Any], item: by
         cv = _value(common.decode_field(item[f["offset"] : f["offset"] + f["bytes"]], f["pic"], f["usage"],
                                         common.sign_page(enc), f.get("sign_separate", False), enc))  # fmt: skip
         jval = (dto or {}).get(by_name[f["name"]]) if f["name"] in by_name else None
-        if (cv is None and jval is not None) or not ec._same(cv, jval):
+        same = ec._same_commarea if dto_call else ec._same
+        unset = dto_call and f["name"] in by_name and cv is not None and jval is None
+        if unset or (cv is None and jval is not None) or not same(cv, jval):
             bad.append({"field": f"{u['name']}.{f['name']}", "cobol": cv, "java": jval})
     return bad, skipped  # (item_layout refuses a layout that does not fill the item: no byte lies outside it)
 
@@ -721,9 +831,11 @@ def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, 
         diff = common.diff_records(cobol, java, n, record_fields(case), case.get("code_page", "cp037"),
                                    common.data_encoding(case))  # fmt: skip
     ok = diff["equal"] == diff["records"] == len(case["calls"]) and not diff["diffs"]
-    source, staged = common.read_program(case, corpus / case["program_source"])
+    prog_path = common.program_file(case, corpus)
+    source, staged = common.read_program(case, prog_path)
+    source = _lower_hlasm(case, corpus, source)
     program, _flags = common.compile_options(case, source)
-    coverage = cov.write_run_coverage(work / "coverage.json", source=corpus / case["program_source"], original=source,
+    coverage = cov.write_run_coverage(work / "coverage.json", source=prog_path, original=source,
                                       compiled=program, traces=[work / "cobol" / cov.TRACE_NAME],
                                       compiled_name="PROGRAM.cbl", copybooks=corpus, encoding=staged)  # fmt: skip
     report = {"case": case["name"], "program": case["program"], "kind": "call", "proven": ok,

@@ -1323,7 +1323,7 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 2,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 8,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 1,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 2,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 9
     },
@@ -1342,28 +1342,28 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 0
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 277,
-      "csharp/roslyn/CSharpSyntaxTree.cs": 17,
+      "csharp/roslyn/CSharpCompilation.cs": 352,
+      "csharp/roslyn/CSharpSyntaxTree.cs": 25,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
-      "csharp/roslyn/LanguageParser.cs": 277,
+      "csharp/roslyn/LanguageParser.cs": 431,
       "csharp/roslyn/License.txt": 0,
-      "csharp/roslyn/MethodCompiler.cs": 101,
-      "csharp/roslyn/Workspace.cs": 25
+      "csharp/roslyn/MethodCompiler.cs": 179,
+      "csharp/roslyn/Workspace.cs": 50
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": 7,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 6,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 7,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 3,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 1,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 35,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 19,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 1,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 18,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 3,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 11
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 36,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 4,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 22,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 5,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 29
     },
     "css": {
       "css/SOURCES.md": 0
@@ -1483,32 +1483,32 @@
       "dockerfile/SOURCES.md": 0
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/buildargs.go": 0,
+      "dockerfile/moby/builder/dockerfile/buildargs.go": 8,
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": 0,
       "dockerfile/moby/builder/dockerfile/builder.go": 19,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 6,
-      "dockerfile/moby/builder/dockerfile/copy.go": 43,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 8,
+      "dockerfile/moby/builder/dockerfile/copy.go": 47,
       "dockerfile/moby/builder/dockerfile/copy_test.go": 0,
       "dockerfile/moby/builder/dockerfile/copy_unix.go": 2,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers.go": 33,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 12,
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": 35,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 39,
       "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 0,
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 1,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/evaluator.go": 5,
+      "dockerfile/moby/builder/dockerfile/evaluator.go": 10,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 4,
-      "dockerfile/moby/builder/dockerfile/imagecontext.go": 3,
-      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 0,
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": 4,
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 2,
       "dockerfile/moby/builder/dockerfile/imageprobe.go": 3,
-      "dockerfile/moby/builder/dockerfile/internals.go": 14,
-      "dockerfile/moby/builder/dockerfile/internals_linux.go": 7,
+      "dockerfile/moby/builder/dockerfile/internals.go": 15,
+      "dockerfile/moby/builder/dockerfile/internals_linux.go": 9,
       "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 1,
       "dockerfile/moby/builder/dockerfile/internals_test.go": 1,
-      "dockerfile/moby/builder/dockerfile/internals_windows.go": 3,
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": 6,
       "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 0,
       "dockerfile/moby/builder/dockerfile/metrics.go": 0,
       "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 0,
@@ -1516,31 +1516,31 @@
     },
     "dockerfile/moby/builder/remotecontext": {
       "dockerfile/moby/builder/remotecontext/archive.go": 10,
-      "dockerfile/moby/builder/remotecontext/detect.go": 16,
+      "dockerfile/moby/builder/remotecontext/detect.go": 17,
       "dockerfile/moby/builder/remotecontext/detect_test.go": 2,
       "dockerfile/moby/builder/remotecontext/filehash.go": 3,
       "dockerfile/moby/builder/remotecontext/git.go": 4,
-      "dockerfile/moby/builder/remotecontext/lazycontext.go": 7,
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": 8,
       "dockerfile/moby/builder/remotecontext/mimetype.go": 1,
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": 0,
-      "dockerfile/moby/builder/remotecontext/remote.go": 7,
-      "dockerfile/moby/builder/remotecontext/remote_test.go": 10,
+      "dockerfile/moby/builder/remotecontext/remote.go": 9,
+      "dockerfile/moby/builder/remotecontext/remote_test.go": 12,
       "dockerfile/moby/builder/remotecontext/tarsum_test.go": 13,
       "dockerfile/moby/builder/remotecontext/utils_test.go": 1
     },
     "dockerfile/moby/builder/remotecontext/git": {
-      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 14,
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 17,
       "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 3
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": 0,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": 6,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": 0,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": 1,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 16,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 18,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 31,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 0,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 36,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 4,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 2,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 0
     },
@@ -1747,25 +1747,25 @@
       "go/core/main.go": 6,
       "go/core/mgc.go": 0,
       "go/core/mutex.go": 0,
-      "go/core/proc.go": 0,
-      "go/core/server.go": 32,
-      "go/core/syscall_linux.go": 20,
-      "go/core/value.go": 0
+      "go/core/proc.go": 1,
+      "go/core/server.go": 67,
+      "go/core/syscall_linux.go": 22,
+      "go/core/value.go": 2
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 0
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": 48,
-      "go/kubernetes/generic.go": 4,
+      "go/kubernetes/csi_plugin.go": 59,
+      "go/kubernetes/generic.go": 16,
       "go/kubernetes/kubelet.go": 6,
       "go/kubernetes/options.go": 0,
-      "go/kubernetes/proxier.go": 41,
-      "go/kubernetes/replica_set.go": 26,
-      "go/kubernetes/scheduler.go": 12
+      "go/kubernetes/proxier.go": 52,
+      "go/kubernetes/replica_set.go": 36,
+      "go/kubernetes/scheduler.go": 17
     },
     "go/kubernetes_kubectl_tls": {
-      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 3
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 4
     },
     "groovy": {
       "groovy/SOURCES.md": 0
@@ -2678,12 +2678,12 @@
     },
     "kotlin/okhttp": {
       "kotlin/okhttp/Call.kt": 0,
-      "kotlin/okhttp/Dispatcher.kt": 4,
+      "kotlin/okhttp/Dispatcher.kt": 5,
       "kotlin/okhttp/LICENSE.txt": 0,
       "kotlin/okhttp/OkHttp.android.kt": 0,
       "kotlin/okhttp/OkHttp.jvm.kt": 0,
       "kotlin/okhttp/OkHttp.kt": 0,
-      "kotlin/okhttp/build.gradle.kts": 0
+      "kotlin/okhttp/build.gradle.kts": 1
     },
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/LICENSE.txt": 0,
@@ -2696,20 +2696,20 @@
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 0,
-      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 0,
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 2,
+      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 6,
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 8,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 0,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 1,
-      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 3,
-      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 0
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 16,
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 0,
+      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 1
     },
     "kotlin/spring_boot_kotlin": {
       "kotlin/spring_boot_kotlin/LICENSE.txt": 0,
       "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 0,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 0,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 2,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 0,
@@ -4067,10 +4067,10 @@
       "rust/bevy/bevy_ecs_macros.rs": 8,
       "rust/bevy/bevy_ecs_query.rs": 7,
       "rust/bevy/bevy_ecs_table.rs": 0,
-      "rust/bevy/bevy_ecs_world.rs": 21,
+      "rust/bevy/bevy_ecs_world.rs": 25,
       "rust/bevy/bevy_reflect_path.rs": 5,
       "rust/bevy/bevy_render_phase.rs": 0,
-      "rust/bevy/bevy_schedule_graph.rs": 6
+      "rust/bevy/bevy_schedule_graph.rs": 7
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0,
@@ -4093,10 +4093,10 @@
       "rust/serde/serde_core_de_impls.rs": 45,
       "rust/serde/serde_core_de_mod.rs": 1,
       "rust/serde/serde_core_macros.rs": 0,
-      "rust/serde/serde_derive_de.rs": 28,
+      "rust/serde/serde_derive_de.rs": 29,
       "rust/serde/serde_internals_ast.rs": 2,
-      "rust/serde/serde_internals_attr.rs": 63,
-      "rust/serde/test_annotations.rs": 1
+      "rust/serde/serde_internals_attr.rs": 70,
+      "rust/serde/test_annotations.rs": 4
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0,
@@ -4129,7 +4129,7 @@
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": 5,
       "rust/wasmtime/wasmtime_instance.rs": 7,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 3,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 4,
       "rust/wasmtime/wasmtime_isle_parser.rs": 11,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 24
     },
@@ -4837,13 +4837,13 @@
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0,
       "typescript/assemblyscript/ast.ts": 6,
-      "typescript/assemblyscript/builtins.ts": 44,
+      "typescript/assemblyscript/builtins.ts": 45,
       "typescript/assemblyscript/compiler.ts": 231,
       "typescript/assemblyscript/package.json": 0,
       "typescript/assemblyscript/parser.ts": 17
     },
     "typescript/effect_ai_anthropic": {
-      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 3
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 0
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/LICENSE.md": 0,
@@ -4851,7 +4851,7 @@
       "typescript/excalibur_math/math_ray.ts": 0
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 4
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 5
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 6,
@@ -4877,13 +4877,13 @@
       "typescript/playwright/connection.ts": 4,
       "typescript/playwright/crConnection.ts": 5,
       "typescript/playwright/dispatcher.ts": 28,
-      "typescript/playwright/frames.ts": 55,
+      "typescript/playwright/frames.ts": 52,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 18,
-      "typescript/typescript_compiler/checker.ts": 631,
+      "typescript/typescript_compiler/checker.ts": 633,
       "typescript/typescript_compiler/emitter.ts": 54,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 68,
@@ -4891,14 +4891,14 @@
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 73,
-      "typescript/vscode/codeEditorWidget.ts": 28,
+      "typescript/vscode/async.ts": 65,
+      "typescript/vscode/codeEditorWidget.ts": 32,
       "typescript/vscode/eslint.config.js": 0,
-      "typescript/vscode/extHost.api.impl.ts": 24,
+      "typescript/vscode/extHost.api.impl.ts": 25,
       "typescript/vscode/gulpfile.vscode.ts": 0,
       "typescript/vscode/instantiationService.ts": 10,
-      "typescript/vscode/ipc.ts": 25,
-      "typescript/vscode/lifecycle.ts": 26,
+      "typescript/vscode/ipc.ts": 28,
+      "typescript/vscode/lifecycle.ts": 27,
       "typescript/vscode/package.json": 0,
       "typescript/vscode/vscode.d.ts": 0
     },

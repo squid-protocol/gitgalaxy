@@ -697,14 +697,10 @@ def test_detmut_job_runs_the_stale_check_against_main_on_ready_prs_only():
     assert checkout["with"]["fetch-depth"] == 0  # the merge base the --vs scope diffs against
 
 
-def test_detmut_job_fetches_its_own_corpora_before_the_check():
+def test_detmut_job_checks_the_notes_only_so_it_needs_no_corpora():
     job = _det_sweep_jobs()["detmut"]
-    runs = [s.get("run", "") for s in job["steps"]]
-    fetch = next(i for i, r in enumerate(runs) if "mainframe_corpus.py fetch" in r)
-    check = next(i for i, r in enumerate(runs) if "stale-check" in r)
-    assert fetch < check
-    assert "GITGALAXY_MAINFRAME_CORPORA" in job["env"]
-    assert "plan" not in job.get("needs", [])  # no diff-plan dependency: it only fingerprints
+    assert "mainframe_corpus.py" not in _runs(job)  # L5 floats: a PR holds no run to fingerprint
+    assert "plan" not in job.get("needs", [])
 
 
 def test_the_required_det_check_waits_for_detmut_and_fails_on_its_failure_only():

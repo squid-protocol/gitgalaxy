@@ -1,0 +1,218 @@
+"""#11323: one launch of a generated job is held step by step: an earlier step that wrote other records, wrote none, or ended
+with another return code is a difference, and a case may name only compared outputs of earlier steps."""
+
+import copy
+from pathlib import Path
+
+import equivalence_java as java_side
+import equivalence_job as ej
+import pytest
+
+KSDS, BKUP = "APP.KSDS", "APP.BKUP"
+WHOLE = {
+    "starts": {KSDS: {"step": "load", "dd": "VSAM"}},
+    "writes": {"S1.PRC001": {"step": "unload", "dd": "OUT", "dsn": BKUP}},
+}
+JOB = {
+    "steps": [
+        {"case": "load", "idcams": {"dds": {"VSAM": {"cluster": KSDS, "reclen": 4}}}},
+        {"case": "unload", "idcams": {"dds": {"OUT": {"reclen": 4, "compare": True}, "IN": {"reclen": 4}}}},
+        {"case": "report", "forged_job": {"job": "RPT", "step": "S2", "whole_job": WHOLE}},
+    ]
+}
+REPORT = {"steps": [{"case": "load", "rc": 0}, {"case": "unload", "rc": 0}]}
+OUTPUTS = {"load": {"VSAM": b"aaaabbbb"}, "unload": {"OUT": b"aaaabbbb"}}
+
+
+def _compare(wrote=b"aaaabbbb", codes=b"S1.PRC001 RC=0\nS2 RC=0\n", outputs=None):
+    java = {java_side.JOB_STEP_CODES: codes}
+    if wrote is not None:
+        java[java_side.job_step_key("S1.PRC001")] = wrote
+    return ej.compare_whole_job(JOB, 2, {}, outputs or OUTPUTS, REPORT, java)["S1.PRC001"]
+
+
+def test_the_same_records_and_return_code_are_equal():
+    got = _compare()
+    assert got["ok"] and got["equal"] == got["records"] == 2
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"wrote": b"aaaabbbX"},
+        {"wrote": b"aaaa"},
+        {"wrote": b"aaaabbbbcccc"},
+        {"wrote": b"bbbbaaaa"},  # the same records in another order
+        {"wrote": None},
+        {"codes": b"S1.PRC001 RC=4\nS2 RC=0\n"},
+        {"codes": b"S2 RC=0\n"},  # the launch never ran the step
+        {"wrote": b"", "outputs": {"unload": {"OUT": b""}}},  # nothing moved shows nothing
+        {"outputs": {"load": {}}},
+    ],
+)
+def test_anything_else_the_step_did_is_a_difference(change):
+    assert not _compare(**change)["ok"]
+
+
+def test_bytes_that_are_not_whole_records_are_refused():
+    with pytest.raises(ej.Unsupported, match="whole records"):
+        _compare(wrote=b"aaaa\nbbbb\n")
+
+
+def test_the_job_is_staged_with_what_the_reference_side_left(tmp_path):
+    staged = ej.stage_whole_job(JOB, 2, {}, OUTPUTS, tmp_path)
+    assert Path(staged[KSDS]).read_bytes() == b"aaaabbbb"
+    with pytest.raises(ej.Unsupported, match="left no"):
+        ej.stage_whole_job(JOB, 2, {}, {}, tmp_path)
+
+
+SHAPE = "INDEXED=true NUMBERED=false KEYS(2 0) RECORDSIZE(4 4) REUSE=false RECORDS=0 BYTES=0"
+
+
+def _defining(**step):
+    job = copy.deepcopy(JOB)
+    whole = {"starts": {}, "writes": {}, "defines": {"S0": {"step": "load", "dd": "VSAM", "dsn": KSDS, **step}}}
+    job["steps"][2]["forged_job"]["whole_job"] = whole
+    return job
+
+
+def _defined(left=SHAPE, codes=b"S0 RC=0\n", reference=SHAPE):
+    report = {"steps": [{"case": "load", "rc": 0, "clusters": {"VSAM": reference} if reference else {}}]}
+    java = {java_side.JOB_STEP_CODES: codes, **({java_side.job_step_key("S0"): left.encode()} if left else {})}
+    return ej.compare_whole_job(_defining(), 2, {}, {}, report, java)["S0"]["ok"]
+
+
+def test_a_define_step_is_held_to_the_cluster_it_leaves():
+    ej.check_whole_job(_defining(), 2, {})
+    assert _defined()
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"left": SHAPE.replace("KEYS(2 0)", "KEYS(2 1)")},
+        {"left": SHAPE.replace("RECORDS=0 BYTES=0", "RECORDS=1 BYTES=4")},  # the old cluster was never deleted
+        {"left": None},
+        {"left": None, "reference": None},
+        {"codes": b"S0 RC=8\n"},
+    ],
+)
+def test_another_cluster_or_none_is_a_difference(change):
+    assert not _defined(**change)
+
+
+def test_the_job_starts_with_an_old_cluster_that_holds_a_record(tmp_path):
+    staged = ej.stage_whole_job(_defining(), 2, {}, {}, tmp_path)
+    assert Path(staged[KSDS]).read_bytes() == b"XXXX"
+
+
+def test_a_define_names_the_cluster_of_its_reference_step():
+    with pytest.raises(ej.Unsupported, match="is not the cluster"):
+        ej.check_whole_job(_defining(dsn="APP.OTHER"), 2, {})
+
+
+def test_install_tokens_fill_the_estate_or_are_refused(tmp_path):
+    estate = tmp_path / "06_skeleton" / "estate.json"
+    estate.parent.mkdir()
+    estate.write_text('{"dsn": "@HLQ@.CUSTOMER"}')
+    java_side.install_tokens(tmp_path, {"@HLQ@": "APP.ONE"})
+    assert estate.read_text() == '{"dsn": "APP.ONE.CUSTOMER"}'
+    for tokens in ({"@HLQ@": "APP"}, {"HLQ": "APP"}, {"@HLQ@": '"x'}):  # no longer there, no token, no name
+        with pytest.raises(SystemExit):
+            java_side.install_tokens(tmp_path, tokens)
+
+
+def _changed(path, value):
+    job = copy.deepcopy(JOB)
+    at = job["steps"][2]["forged_job"]["whole_job"]
+    for key in path[:-1]:
+        at = at[key]
+    at[path[-1]] = value
+    return job
+
+
+def test_the_named_steps_pass_the_check():
+    ej.check_whole_job(JOB, 2, {})
+
+
+@pytest.mark.parametrize(
+    "path, value, why",
+    [
+        (("writes",), {}, "writes or defines something"),
+        (("writes", "S1.PRC001", "dd"), "IN", "not a compared output"),
+        (("writes", "S1.PRC001", "dd"), "NOPE", "no earlier step"),
+        (("writes", "S1.PRC001", "step"), "report", "no earlier step"),
+        (("starts", KSDS, "step"), "report", "no earlier step"),
+        (("stubs",), {}, "is {'starts', 'writes', 'defines'}"),
+    ],
+)
+def test_a_wrong_name_is_refused(path, value, why):
+    with pytest.raises(ej.Unsupported, match=why):
+        ej.check_whole_job(_changed(path, value), 2, {})
+
+
+def test_the_launch_stages_the_starts_and_keeps_what_each_step_wrote():
+    before, after = java_side.whole_job_java({"whole_job": WHOLE, "stage": {KSDS: "/w/ksds.dat"}})
+    assert '"/w/ksds.dat"' in before and f'datasets.resolve("{KSDS}")' in before
+    assert f'keepWritten("{BKUP}", "JOB S1.PRC001");' in after
+    assert java_side.whole_job_java({}) == ("", "")
+    with pytest.raises(SystemExit, match="not JCL step or data set names"):
+        java_side.whole_job_java({"whole_job": {**WHOLE, "starts": {'x"); evil("': {}}}})
+
+
+@pytest.mark.parametrize(("code", "ok"), [("BYPASSED", True), ("RC=0", False), (None, False)])
+def test_a_step_after_ibms_stop_must_be_bypassed_by_the_launch(monkeypatch, code, ok):
+    job = {**copy.deepcopy(JOB), "ibm_bypasses": ["S3"]}
+    monkeypatch.setattr(ej, "ibm_stop", lambda j: 2)
+    codes = b"S1.PRC001 RC=0\nS2 RC=16\n" + (f"S3 {code}\n".encode() if code else b"")
+    java = {java_side.JOB_STEP_CODES: codes, java_side.job_step_key("S1.PRC001"): b"aaaabbbb"}
+    assert ej.compare_whole_job(job, 2, {}, OUTPUTS, REPORT, java)["S3"]["ok"] is ok
+
+
+# ---- the feeds of an operating cycle (#11324) ----
+RECODE = {"step": "load", "dd": "VSAM", "recode": "cp037"}
+
+
+def test_a_copied_ebcdic_file_is_read_as_the_readers_text():
+    left = {"load": {"VSAM": "AB 1".encode("cp037")}}
+    assert ej.fed_bytes(left, RECODE, "ascii") == b"AB 1"
+    assert ej.fed_bytes(left, RECODE, "cp037") == left["load"]["VSAM"]
+    assert ej.fed_bytes({}, RECODE, "ascii") is None
+
+
+def test_bytes_that_are_not_text_are_never_recoded():
+    with pytest.raises(ej.Unsupported, match="is not text"):
+        ej.fed_bytes({"load": {"VSAM": b"\xc1\x00"}}, RECODE, "ascii")
+
+
+KEY, ALT = {"offset": 0, "length": 2}, {"offset": 2, "length": 2}
+
+
+def _feed(feed=RECODE, reader="cics", keys=(KEY,), src_kind="idcams", **out):
+    base = {"organization": "indexed", "reclen": 4, "keys": [KEY], "compare": True, **out}
+    cases = {"load": {"kind": src_kind, "datasets": {"VSAM": base}}}
+    spec = {"organization": "indexed", "reclen": 4, "keys": list(keys)}
+    ej._check_feed("read", "F", feed, {"kind": reader, "datasets": {"F": spec}}, ["load"], cases)
+
+
+def test_a_reader_may_take_an_idcams_cluster_with_its_own_alternate_keys():
+    _feed()
+    _feed(keys=(KEY, ALT))
+    _feed(organization="sequential", path=True)  # a task reads the base through its alternate index
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"feed": {**RECODE, "recode": "cp1047"}},
+        {"feed": {**RECODE, "encoding": "x"}},
+        {"src_kind": "batch"},  # only what IDCAMS copied is a shipped file's own bytes
+        {"reader": "idcams"},
+        {"keys": (ALT, KEY)},  # another primary key
+        {"organization": "sequential"},  # a flat file is no keyed file
+        {"organization": "sequential", "path": True, "reader": "batch"},
+    ],
+)
+def test_any_other_feed_of_a_copied_file_is_refused(change):
+    with pytest.raises(ej.Unsupported):
+        _feed(**change)

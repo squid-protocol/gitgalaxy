@@ -536,7 +536,285 @@
     "TRNXFILEC                           000{"
    ],
    "why": "close (TRNXFILE)"
+  },
+  {
+   "name": "dto-trnx-open-dirty-rc",
+   "args": [
+    "TRNXFILEO99                         000{"
+   ],
+   "via": "dto",
+   "why": "#11193: open TRNXFILE when RC has caller data: tests that OPER length is 1 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-trnx-open",
+   "args": [
+    "TRNXFILEO                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: OPEN INPUT: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-trnx-read-1",
+   "args": [
+    "TRNXFILER                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: READ NEXT, record 1: status 00, the record in LK-M03B-FLDT -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-trnx-read-2",
+   "args": [
+    "TRNXFILER                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: READ NEXT, record 2: status 00, the record in LK-M03B-FLDT -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-trnx-read-3",
+   "args": [
+    "TRNXFILER                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: READ NEXT, record 3: status 00, the record in LK-M03B-FLDT -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-trnx-read-4",
+   "args": [
+    "TRNXFILER                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: READ NEXT, record 4: status 00, the record in LK-M03B-FLDT -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-trnx-read-eof",
+   "args": [
+    "TRNXFILER                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: READ past the last record: status 10 (end of file), FLDT unchanged -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-trnx-close",
+   "args": [
+    "TRNXFILEC                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: CLOSE: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-xref-open",
+   "args": [
+    "XREFFILEO                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: OPEN INPUT: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-xref-read-1",
+   "args": [
+    "XREFFILER                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: READ NEXT, record 1 in key order: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-xref-read-2",
+   "args": [
+    "XREFFILER                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: READ NEXT, record 2 in key order: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-xref-read-3",
+   "args": [
+    "XREFFILER                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: READ NEXT, record 3 in key order: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-xref-write-op",
+   "args": [
+    "XREFFILEW                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: WRITE is not an operation the DD handles (the file is opened INPUT): RC is the file's status unchanged -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-xref-close",
+   "args": [
+    "XREFFILEC                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: CLOSE: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-cust-open",
+   "args": [
+    "CUSTFILEO                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: OPEN INPUT: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-cust-read-first",
+   "args": [
+    "CUSTFILEK  000000001                000I"
+   ],
+   "via": "dto",
+   "why": "#11193: keyed READ of the first customer: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-cust-read-last",
+   "args": [
+    "CUSTFILEK  000000050                000I"
+   ],
+   "via": "dto",
+   "why": "#11193: keyed READ of the last customer: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-cust-read-missing",
+   "args": [
+    "CUSTFILEK  000000099                000I"
+   ],
+   "via": "dto",
+   "why": "#11193: keyed READ of a key no record has: status 23 (record not found), FLDT unchanged -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-cust-read-short-key",
+   "args": [
+    "CUSTFILEK  000000001                000E"
+   ],
+   "via": "dto",
+   "why": "#11193: KEY-LN 5: the key moved to FD-CUST-ID is its first 5 bytes padded with spaces -- no such record, status 23 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-cust-close",
+   "args": [
+    "CUSTFILEC                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: CLOSE: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-acct-open",
+   "args": [
+    "ACCTFILEO                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: OPEN INPUT: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-acct-read-first",
+   "args": [
+    "ACCTFILEK  00000000001              001A"
+   ],
+   "via": "dto",
+   "why": "#11193: keyed READ of account 1: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-acct-read-keyed-offset",
+   "args": [
+    "ACCTFILEK  000000000010             001A"
+   ],
+   "via": "dto",
+   "why": "#11193: keyed READ with trailing character: tests that substring offset 1 selects account 1 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-acct-read-last",
+   "args": [
+    "ACCTFILEK  00000000050              001A"
+   ],
+   "via": "dto",
+   "why": "#11193: keyed READ of account 50: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-acct-read-missing",
+   "args": [
+    "ACCTFILEK  00000000099              001A"
+   ],
+   "via": "dto",
+   "why": "#11193: keyed READ of an account no record has: status 23 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-acct-close",
+   "args": [
+    "ACCTFILEC                           000{"
+   ],
+   "via": "dto",
+   "why": "#11193: CLOSE: status 00 -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-unknown-dd",
+   "args": [
+    "NOSUCHDDRZZ                         000{"
+   ],
+   "via": "dto",
+   "why": "#11193: a DD the program does not own: WHEN OTHER -> GOBACK, the area untouched -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-unknown-dd-filled",
+   "args": [
+    "NOSUCHDDZABKKKKKKKKKKKKKKKKKKKKKKKKK0007FFFFFFFF"
+   ],
+   "via": "dto",
+   "why": "#11193: every LK-M03B-AREA field filled with non-blank data on an unhandled DD, so the DTO-to-storage move and the copy back are observable"
+  },
+  {
+   "name": "trnx-open-faulted",
+   "args": [
+    "TRNXFILEO                           000{"
+   ],
+   "why": "#11193: the 7th OPEN of TRNXFILE (file_faults plans it to fail, FILE STATUS 35): RC 35. Only a fault planned on this DD name reaches it, so a DD literal changed in the port's file table (the fault-plan key) misses it and returns 00"
+  },
+  {
+   "name": "xref-open-faulted",
+   "args": [
+    "XREFFILEO                           000{"
+   ],
+   "why": "#11193: the 4th OPEN of XREFFILE (file_faults plans it to fail, FILE STATUS 35): RC 35. Only a fault planned on this DD name reaches it, so a DD literal changed in the port's file table (the fault-plan key) misses it and returns 00"
+  },
+  {
+   "name": "cust-open-faulted",
+   "args": [
+    "CUSTFILEO                           000{"
+   ],
+   "why": "#11193: the 4th OPEN of CUSTFILE (file_faults plans it to fail, FILE STATUS 35): RC 35. Only a fault planned on this DD name reaches it, so a DD literal changed in the port's file table (the fault-plan key) misses it and returns 00"
+  },
+  {
+   "name": "acct-open-faulted",
+   "args": [
+    "ACCTFILEO                           000{"
+   ],
+   "why": "#11193: the 4th OPEN of ACCTFILE (file_faults plans it to fail, FILE STATUS 35): RC 35. Only a fault planned on this DD name reaches it, so a DD literal changed in the port's file table (the fault-plan key) misses it and returns 00"
   }
  ],
- "notes": "CardDemo CBSTM03B, the file-I/O subprogram CBSTM03A CALLs (CBSTM03A is not a case: it needs the report writer's files). One request block, LK-M03B-AREA (DD X(8), OPER X(1), RC X(2), KEY X(25), KEY-LN S9(4), FLDT X(1000)); KEY-LN is spelled as the corpus spells a positive zoned number ('{' = +0, 'I' = +9, as in its data files): GnuCOBOL rewrites an unsigned digit it reads as a length to that form in place, which IBM would not; the item is compared whole -- the file status the program returns in RC and the record it READs INTO FLDT. Each file is driven through OPEN, READ (TRNXFILE / XREFFILE, sequential access) or keyed READ (CUSTFILE / ACCTFILE, random access) and CLOSE; the end of file (10, then 46), a missing record (23), and the file-state errors (READ before OPEN 47, a second OPEN 41, CLOSE of a closed file 42) are calls of their own. TRNXFILE is the first three records of the corpus's dailytran.txt (trnx.txt here) so its end of file is three READs away; the other three files are the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."
+ "notes": "CardDemo CBSTM03B, the file-I/O subprogram CBSTM03A CALLs (CBSTM03A is not a case: it needs the report writer's files). One request block, LK-M03B-AREA (DD X(8), OPER X(1), RC X(2), KEY X(25), KEY-LN S9(4), FLDT X(1000)); KEY-LN is spelled as the corpus spells a positive zoned number ('{' = +0, 'I' = +9, as in its data files): GnuCOBOL rewrites an unsigned digit it reads as a length to that form in place, which IBM would not; the item is compared whole -- the file status the program returns in RC and the record it READs INTO FLDT. Each file is driven through OPEN, READ (TRNXFILE / XREFFILE, sequential access) or keyed READ (CUSTFILE / ACCTFILE, random access) and CLOSE; the end of file (10, then 46), a missing record (23), and the file-state errors (READ before OPEN 47, a second OPEN 41, CLOSE of a closed file 42) are calls of their own. TRNXFILE is the first three records of the corpus's dailytran.txt (trnx.txt here) so its end of file is three READs away; the other three files are the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own. #11193: the calls named dto-* repeat a lifecycle of each file with `via: dto` (no withCallAreas): the port's DTO path (in_/fill_) runs and the DTO's named fields are compared, as a model port's are; every byte of the item is compared by the other calls.",
+ "file_faults": [
+  {
+   "dd": "TRNXFILE",
+   "op": "OPEN",
+   "nth": 7,
+   "status": "35"
+  },
+  {
+   "dd": "XREFFILE",
+   "op": "OPEN",
+   "nth": 4,
+   "status": "35"
+  },
+  {
+   "dd": "CUSTFILE",
+   "op": "OPEN",
+   "nth": 4,
+   "status": "35"
+  },
+  {
+   "dd": "ACCTFILE",
+   "op": "OPEN",
+   "nth": 4,
+   "status": "35"
+  }
+ ]
 }

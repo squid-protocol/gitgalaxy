@@ -48,6 +48,10 @@ DEFINITION: dict[str, Any] = {
     + "|"
     + r'(?!"\.\.?"/)"(?:[^"\\\n]|\\.){0,20000}"',
     "import_name_quote": '"',
+    # #10704: `import "util"` names its module in a one-line string, so only a multi-line literal and a `#` comment are
+    # blanked (the one-line strings stay for quote parity); an import keyword inside one never starts a line.
+    "import_capture_multiline_only": True,
+    "import_capture_blank_comment_prefix": "#",
     # Nim resolves relative to the importing file first, and imports `.nim` modules (never `.nimble` manifests).
     "imports_resolve_from_importer_dir": True,
     "import_target_langs": frozenset({"nim"}),
@@ -76,7 +80,17 @@ DEFINITION: dict[str, Any] = {
         ),
         # func_start: a routine definition at any indent. Group 1 is the name (a backticked operator keeps its
         # backticks). A `proc` type (`proc (x: int)`) names nothing, so it never matches.
-        "func_start": re.compile(r"^[ \t]*" + _ROUTINE + r"[ \t]+(" + _ROUTINE_NAME + r")(?=[ \t]*[*(\[=:{])", re.M),
+        # A prototype whose head ends in an import / magic pragma (`{.importc.}`, `{.magic: "X".}`, possibly run onto the
+        # next lines) has no `= body`: it declares a routine implemented elsewhere and opens no executable block (C1), so it is not counted (#11125).
+        "func_start": re.compile(
+            r"^[ \t]*"
+            + _ROUTINE
+            + r"[ \t]+("
+            + _ROUTINE_NAME
+            + r")(?=[ \t]*[*(\[=:{])"
+            + r"(?![^\n{]{0,300}\{\.[^}]{0,300}?\b(?:magic|importc|importcpp|importjs|importobjc|importwasm|dynlib)\b[^}]{0,300}\.\}[ \t]*(?:\#[^\n]{0,200})?$)",
+            re.M,
+        ),
         # class_start: a `type` section entry that declares an `object`, `enum`, `tuple`, `concept` or `distinct`
         # type, with or without the `type` keyword on the line (`ref object` / `ptr object` allowed). Group 1 is
         # the name. A plain alias (`type A = int`) is not a class. Group 2 is an object's parent (`object of T`, the
@@ -153,7 +167,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:getAst|newNimNode|newIdentNode|parseExpr|parseStmt|getTypeImpl|getTypeInst|astToStr|bindSym|genSym"
             r"|NimNode|typedesc|compiles|declared|hasCustomPragma)\b|\bnnk[A-Z]\w*|\bquote[ \t]+do\b"
         ),
-        "import": re.compile(r"^[ \t]*(?:import|from|include)[ \t]+[./A-Za-z_]", re.M),
+        "import": re.compile(r"^[ \t]*(?:import|from|include)[ \t]+[./\"A-Za-z_]", re.M),
         # Group 1: `from <module> import ...`; Group 2: single-line `import`/`include` comma-separated list
         # (including `prefix/[a, b]` bracket groups, stopping before `except`); Group 3: multi-line `import`/`include`
         # followed by indented module lines (bounded to 40 lines).
@@ -167,7 +181,7 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*)*)[ \t]+import\b"
-            r"|^[ \t]*(?:import|include)[ \t]+([^\n]+)"
+            r"|^[ \t]*(?:import|include)[ \t]+((?:[^ \t\n]++|[ \t]++(?!except\b))+)"
             r"|^[ \t]*(?:import|include)[ \t]*\r?\n((?:(?:[ \t]+[^\n]*|[ \t]*)\r?\n?){1,40})",
             re.M,
         ),

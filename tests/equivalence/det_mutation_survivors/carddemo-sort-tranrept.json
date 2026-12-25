@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -537,26 +537,6 @@
    "after": "perform(0, 3);",
    "verdict": "equivalent",
    "reason": "the THRU bound past the end: MAIN-PARA ends in GOBACK, so control never falls through to the bound."
-  },
-  {
-   "id": "08aaa03187",
-   "op": "DEL",
-   "file": "service/DfsortstService.java",
-   "line": 231,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "restores a process-wide compile option for the next run; the program has no binary item it computes in (only the zero RETURN-CODE)."
-  },
-  {
-   "id": "584b78c2de",
-   "op": "DEL",
-   "file": "service/DfsortstService.java",
-   "line": 232,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "restores a process-wide compile option for the next run; the program has no binary item it computes in (only the zero RETURN-CODE)."
   },
   {
    "id": "c0cb72846d",

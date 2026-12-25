@@ -11,7 +11,6 @@ import pytest
 yaml = pytest.importorskip("yaml")
 
 WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "evidence-refresh.yml"
-LEDGER_GLOB = "tests/equivalence/det_mutation/*.json"
 
 
 @pytest.fixture(scope="module")
@@ -59,7 +58,7 @@ def test_the_lane_runs_the_moved_ports_within_a_budget_under_the_job_timeout(job
     )  # setup, the oracle image and one case that runs past its estimate
 
 
-def test_the_ledgers_reach_the_refresh_job_and_the_bot_pr(jobs):
+def test_the_ledgers_reach_the_refresh_job_and_the_generated_branch_not_the_bot_pr(jobs):
     assert "det-mutation" in jobs["refresh"]["needs"]
     take = next(s for s in jobs["refresh"]["steps"] if s.get("id") == "detmut_in")
     # one artifact per shard (2026-11-07: the single runner ran past its limit), all merged into the refresh job
@@ -72,7 +71,12 @@ def test_the_ledgers_reach_the_refresh_job_and_the_bot_pr(jobs):
     )  # every shard of the matrix runs
     assert jobs["det-mutation"]["strategy"]["fail-fast"] is False  # one shard's failure keeps the others' ledgers
     cpr = next(s for s in jobs["refresh"]["steps"] if s.get("id") == "cpr")
-    assert LEDGER_GLOB in cpr["with"]["add-paths"].split()
+    assert not [p for p in cpr["with"]["add-paths"].split() if "det_mutation" in p]  # L5 floats: never a PR
+    publish = steps_text(jobs["publish-report"])
+    assert "--stamp detmut-runs" in publish
+    assert "tests/equivalence/det_mutation tests/equivalence/det_mutation_auto" in publish
+    for name in ("det-mutation", "refresh", "cluster-audit"):
+        assert "det_mutation.py fetch" in steps_text(jobs[name]), name
 
 
 def test_a_failed_ledger_job_blocks_auto_merge(jobs):

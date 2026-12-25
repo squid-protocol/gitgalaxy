@@ -652,3 +652,34 @@ def test_det_aggregate_of_resolution_failures_is_infra_8215():
 
     assert cd.triage("failure", "det a: NOT PROVEN\n" + ps.INFRA_LINE, []) == "infra"
     assert cd.triage("failure", "det a: NOT PROVEN [java did not build: [ERROR] cannot find symbol]", []) == "real"
+
+
+@pytest.mark.parametrize(
+    "attempt,note,kind",
+    [
+        (2, "The job has exceeded the maximum execution time of 30m0s", "real"),  # the rerun hit the cap again
+        (1, "The job has exceeded the maximum execution time of 30m0s", "infra"),  # once: a slow runner, rerun it
+        (2, "The operation was canceled.", "infra"),  # a newer push cancelled it
+    ],
+)
+def test_a_job_cut_at_its_time_limit_twice_is_real_not_infra(attempt, note, kind):
+    """#11754: #11690 and #11731 were rerun as `infra` for hours; a rerun replays the plan and hits the same limit."""
+    inner = fake_api([run(1, "full-suite part 1/1", "cancelled"), run(2, "full-suite", "failure")])
+
+    def api(path):
+        if path.endswith("/check-runs/1/annotations"):
+            return [{"message": note}]
+        if path.endswith("/actions/jobs/1"):
+            return {"run_attempt": attempt}
+        return inner(path)
+
+    d = cd.digest(7, api, lambda i: "full-suite parts: cancelled (tested-tree skip: , suite plan: select)")
+    got = {f["check"]: f for f in d["failed"]}
+    assert got["full-suite part 1/1"]["triage"] == kind and got["full-suite"]["triage"] == kind
+    assert ("shepherd:full" in (got["full-suite part 1/1"]["repro"] or "")) == (kind == "real")
+
+
+def test_a_job_cancelled_within_minutes_has_no_annotations_read():
+    short = {"started_at": "2026-12-22T01:00:00Z", "completed_at": "2026-12-22T01:00:40Z"}
+    assert cd.too_short_to_cap(short) and not cd.too_short_to_cap({**short, "completed_at": "2026-12-22T01:30:00Z"})
+    assert not cd.too_short_to_cap({})  # unknown times: read the annotation

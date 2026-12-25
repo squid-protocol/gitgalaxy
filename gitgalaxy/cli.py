@@ -12,6 +12,7 @@
     gitgalaxy assess ESTATE [...]      the offline readiness scan (gitgalaxy/tools/readiness/assess.py)
     gitgalaxy aggregate REPORT [...]   demand-ranked readiness backlog (gitgalaxy/tools/readiness/aggregate.py)
     gitgalaxy reach SCAN_DB [...]      who depends on a file, from a finished scan (gitgalaxy/tools/sensors/reach.py)
+    gitgalaxy neighbourhood SCAN_DB FUNCTION [...]  who calls a function and what it calls, two calls out (gitgalaxy/tools/sensors/neighbourhood.py)
     gitgalaxy libsurface SCAN_DB [...] which libraries a repository leans on, and how that moves (gitgalaxy/tools/sensors/libsurface.py)
     gitgalaxy activity REPO [...]      how active each file is, how long settled, who looks after it, from git history (gitgalaxy/tools/sensors/activity.py)
     gitgalaxy change REPO [...]        what a change did: repeated renames, debt markers, functions touched and who calls them (gitgalaxy/tools/sensors/change.py)
@@ -29,7 +30,7 @@ import sys
 def main(argv: list[str] | None = None) -> int:
     from gitgalaxy.tools.readiness import aggregate, assess
     from gitgalaxy.tools.readiness.offline import add_flag, enforce
-    from gitgalaxy.tools.sensors import activity, blast_atlas, change, libsurface, reach
+    from gitgalaxy.tools.sensors import activity, blast_atlas, change, libsurface, neighbourhood, reach
 
     p = argparse.ArgumentParser(prog="gitgalaxy")
     sub = p.add_subparsers(dest="command", required=True)
@@ -41,6 +42,10 @@ def main(argv: list[str] | None = None) -> int:
     aggregate.add_arguments(ag)
     r = sub.add_parser("reach", help="who depends on a file: caller counts from a finished scan (read-only)")
     reach.add_arguments(r)
+    nb = sub.add_parser(
+        "neighbourhood", help="who calls a function and what it calls, two calls out, from a finished scan (read-only)"
+    )
+    neighbourhood.add_arguments(nb)
     ls = sub.add_parser(
         "libsurface", help="which libraries a repository leans on and how that surface changes (read-only)"
     )
@@ -56,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
         help="compact .npz sidecar atlas builder, L1 twin/patch radar, and extreme-outlier triage (offline, read-only)",
     )
     blast_atlas.add_arguments(bl)
-    for sensor in (r, ls, c, ac, bl):
+    for sensor in (r, nb, ls, c, ac, bl):
         add_flag(sensor)  # #8624
     args = p.parse_args(argv)
     if args.command not in ("assess", "aggregate"):
@@ -65,6 +70,8 @@ def main(argv: list[str] | None = None) -> int:
         return aggregate.run(args)
     if args.command == "reach":
         return reach.run(args)
+    if args.command == "neighbourhood":
+        return neighbourhood.run(args)
     if args.command == "activity":
         return activity.run(args)
     if args.command == "change":

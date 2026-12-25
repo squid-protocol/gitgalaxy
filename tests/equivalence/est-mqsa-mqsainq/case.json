@@ -1,0 +1,81 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSAINQ",
+ "program_source": "estate/apps/MQSA/cobol/MQSAINQ.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "INQ040",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.IN": {
+    "max_depth": 5000,
+    "messages": [
+     {
+      "data": "ORDER 0001"
+     },
+     {
+      "data": "ORDER 0002"
+     },
+     {
+      "data": "ORDER 0003"
+     }
+    ]
+   }
+  }
+ },
+ "notes": "estate-crucible MQSA (#11412): MQSAINQ, the depth reader, as MQSARUN step INQ040 runs it (no PARM): MQCONN, MQOPEN for inquire, one MQINQ of CURRENT_Q_DEPTH (3) and MAX_Q_DEPTH (15), MQCLOSE, MQDISC. COPY MQSMD / MQSOD come from the MQSA overlays (copy_dirs, register W9). Batch mode (register W11). The case states ORDERS.IN's max_depth (5000, a stated test fact: IBM gives no installation default, and the model refuses MQIA_MAX_Q_DEPTH on a queue that states none, register W13). The compare adds the queues' final contents ('MQ QUEUES'). The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.IN": {
+      "max_depth": 5000,
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers 2058 (W11), RETURN-CODE 12 at once"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: RETURN-CODE 12 before any inquire"
+  },
+  {
+   "name": "inquire-fails",
+   "mq_faults": [
+    {
+     "call": "MQINQ",
+     "nth": 1,
+     "reason": 2009
+    }
+   ],
+   "why": "MQINQ answers MQRC_CONNECTION_BROKEN (2009): the DEPTH line is not displayed, the program closes and disconnects, RETURN-CODE 0"
+  },
+  {
+   "name": "empty-queue",
+   "mq_messages": {
+    "ORDERS.IN": []
+   },
+   "why": "no messages: the DEPTH line shows 0 of the stated maximum"
+  }
+ ]
+}

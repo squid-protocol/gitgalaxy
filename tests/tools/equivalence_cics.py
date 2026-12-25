@@ -294,7 +294,9 @@ def _literal(value: str) -> str | None:
 
 def _cfg_flags(case: dict[str, Any], f: dict[str, Any]) -> str:
     """files.cfg's sixth column: the file's flags, comma-separated -- NONE (RECOVERY(NONE)) and ESDS (#4213)."""
-    flags = (["NONE"] if _recovery(case, f) else []) + (["ESDS"] if f.get("organization") == "ESDS" else [])
+    flags = (["NONE"] if _recovery(case, f) else []) + (
+        [f["organization"]] if f.get("organization") in ("ESDS", "RRDS") else []
+    )
     flags += ["VAR"] if variable_file(case, f["base"]) else []  # #6839: records keep their own lengths
     return " " + ",".join(flags) if flags else ""
 
@@ -1442,12 +1444,14 @@ def stub_files(
                 raise Unsupported(f"CICS file {e['name']}: AIX {key.name} has no base cluster define")
         base = substitute_install_symbols(d.name, symbols)  # #5089: the define's name with the case's install symbols
         stated = ((datasets or {}).get(base) or {}).get("vsam") or {}
-        if key is d and (d.organization or "").upper() == "NONINDEXED":  # #4213: an ESDS: no key, browsed by RBA
+        org = (d.organization or "").upper() if key is d else ""
+        if org in ("NONINDEXED", "NUMBERED"):  # #4213: an ESDS (no key, by RBA); #11410: an RRDS (by RRN)
+            kind = "ESDS" if org == "NONINDEXED" else "RRDS"
             reclen = d.record_max if d.record_max is not None else stated.get("reclen")
             if reclen is None or (d.record_avg is not None and d.record_avg != reclen):
-                raise Unsupported(f"CICS file {e['name']}: ESDS {d.name} without fixed-length records (RECORDSIZE)")
+                raise Unsupported(f"CICS file {e['name']}: {kind} {d.name} without fixed-length records (RECORDSIZE)")
             out.append({"file": e["name"], "dsname": dsn, "base": base, "key_offset": 0, "key_length": 0,
-                        "reclen": reclen, "via": via, "organization": "ESDS"})  # fmt: skip
+                        "reclen": reclen, "via": via, "organization": kind})  # fmt: skip
             continue
         koff = key.key_offset if key.key_offset is not None else stated.get("key_offset")
         klen = key.key_length if key.key_length is not None else stated.get("key_length")
@@ -1766,7 +1770,7 @@ def commarea_fields(corpus: Path, case: dict[str, Any], occurrences: bool = Fals
     out, at = [], 0
     for seg in case["commarea"]["segments"]:
         src = corpus / seg["copybook"]
-        dirs = [src.parent, *(corpus / d for d in case.get("copy_dirs", [])), corpus]
+        dirs = [src.parent, *(common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])), corpus]
         fields = common.layout_fields(corpus, seg["copybook"], seg["record"], dirs, occurrences)
         out += [dict(f, offset=f["offset"] + at) for f in fields]
         at += max(f["offset"] + f["bytes"] for f in fields)
@@ -2180,7 +2184,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
     db2 = case.get("db2")
     dumps: list[tuple[str, str, list[str]]] = []
     if db2:  # a Db2 program: its EXEC SQL precompiled into calls of the SQL stub, before the EXEC CICS translation
-        dirs = [corpus / d for d in [*case.get("copy_dirs", []), *db2.get("include_dirs", [])]]
+        dirs = [common.copy_dir(corpus, d) for d in [*case.get("copy_dirs", []), *db2.get("include_dirs", [])]]
         try:
             source, table = equivalence_sql.precompile(
                 source, dirs, common.program_file(case, corpus), program=case["program"]
@@ -2288,7 +2292,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
         if re.search(r"\bEXEC\s+SQL\b", x_source, re.I):  # its statements join the task's table, ids of its own
             if not db2:
                 raise Unsupported(f'{extra["program"]}: EXEC SQL in a case with no "db2" section')
-            x_dirs = [corpus / d for d in [*case.get("copy_dirs", []), *db2.get("include_dirs", [])]]
+            x_dirs = [common.copy_dir(corpus, d) for d in [*case.get("copy_dirs", []), *db2.get("include_dirs", [])]]
             stmts_file = work / "stmts.txt"
             have = stmts_file.read_text(encoding="latin-1")
             first = sql_first_id(have)
@@ -3104,24 +3108,38 @@ def _dto_file_shape(src: Path, path: Path) -> dict[str, Any]:
     return shape
 
 
-def to_java(values: dict[str, Any], shape: dict[str, Any], text: frozenset[str] = frozenset()) -> dict[str, Any]:
+def to_java(values: dict[str, Any], shape: dict[str, Any], text: frozenset[str] = frozenset(),
+            tables: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
     """{COBOL name: value} -> the DTO's JSON (numbers as numbers, text as the program holds it). A field in `text`
     (an alphanumeric PICTURE) stays text even when it reads as a number: CardDemo's selected transaction id
-    '0000000000683580' (PIC X(16)) reached the port as 683580."""
+    '0000000000683580' (PIC X(16)) reached the port as 683580.
+
+    A table's list property is left out (the area's bytes set it) unless `tables` holds the record read by every
+    occurrence (#11415: a `dto_entry` scenario has no bytes, so the list is all the port gets)."""
+
+    def value(name: str, v: Any) -> Any:
+        if name in text:
+            return v
+        try:
+            d = Decimal(v)
+            return int(d) if d == d.to_integral_value() else float(d)
+        except (ArithmeticError, ValueError, TypeError):
+            return v
+
     out: dict[str, Any] = {}
     for var, spec in shape.items():
         if isinstance(spec, tuple):
-            out[var] = to_java(values, spec[1], text)
-        elif spec in values and not isinstance(spec, TableField):
-            v = values[spec]
-            if spec in text:
-                out[var] = v
-                continue
-            try:
-                d = Decimal(v)
-                out[var] = int(d) if d == d.to_integral_value() else float(d)
-            except (ArithmeticError, ValueError, TypeError):
-                out[var] = v
+            out[var] = to_java(values, spec[1], text, tables)
+        elif isinstance(spec, TableField):
+            at = 1
+            items = []
+            while tables is not None and f"{spec}({at})" in tables:
+                items.append(value(spec, tables[f"{spec}({at})"]))  # `text` names the field, not an occurrence
+                at += 1
+            if items:
+                out[var] = items
+        elif spec in values:
+            out[var] = value(spec, values[spec])
     return out
 
 
@@ -3144,6 +3162,48 @@ def dto_raw_overlay(
     if bad:
         raise Unsupported(f'scenario {name}: "dto_raw" names {bad}: only alphanumeric fields, with text', ["COMMAREA"])
     return {**ca, **to_java(raw, shape, text)}
+
+
+def dto_short_overlay(sc: dict[str, Any], ca: dict[str, Any], shape: dict[str, Any], ca_fields: list[dict[str, Any]],
+                      every: dict[str, Any] | None) -> dict[str, Any]:  # fmt: skip
+    """#11193: `"dto_short": {"CA-KEY": 3}` on a `dto_entry` scenario: the typed caller's list holds only the first 3
+    occurrences of that text table (0 is an empty list). The COBOL side runs the whole record, so every occurrence
+    left out must be spaces in it: the same value the port reads for an item the list does not have."""
+    short = sc.get("dto_short")
+    if short is None:
+        return ca
+    name = sc.get("name")
+    if not sc.get("dto_entry") or not isinstance(short, dict) or not short:
+        raise Unsupported(f'scenario {name}: "dto_short" is a non-empty object on a "dto_entry" scenario', ["COMMAREA"])
+    tables = {n for n in _leaves(shape).values() if isinstance(n, TableField)}
+    text = alphanumeric(ca_fields)
+    for table, keep in short.items():
+        if table not in tables or table not in text:
+            raise Unsupported(f'scenario {name}: "dto_short" names {table}: not a text table of the COMMAREA',
+                              ["COMMAREA"])  # fmt: skip
+        items: list[str] = []
+        while f"{table}({len(items) + 1})" in (every or {}):
+            items.append((every or {})[f"{table}({len(items) + 1})"])
+        if type(keep) is not int or not 0 <= keep < len(items):
+            raise Unsupported(f'scenario {name}: "dto_short" {table} keeps 0 to {len(items) - 1} occurrences, not '
+                              f"{keep!r}", ["COMMAREA"])  # fmt: skip
+        if any(str(v).strip(" ") for v in items[keep:]):
+            raise Unsupported(f'scenario {name}: "dto_short" {table} leaves out an occurrence that is not spaces in '
+                              "the record", ["COMMAREA"])  # fmt: skip
+        ca = _cut_list(ca, shape, table, items[:keep])
+    return ca
+
+
+def _cut_list(ca: dict[str, Any], shape: dict[str, Any], table: str, items: list[str]) -> dict[str, Any]:
+    """`ca` with the list property of `table`, in whichever part of the shape holds it, set to `items`."""
+    out = dict(ca)
+    for var, spec in shape.items():
+        if isinstance(spec, tuple):
+            if var in out:
+                out[var] = _cut_list(out[var], spec[1], table, items)
+        elif isinstance(spec, TableField) and spec == table:
+            out[var] = items
+    return out
 
 
 def shape_names(shape: dict[str, Any]) -> set[str]:
@@ -3311,6 +3371,7 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
         final boolean linkedEntry;
         boolean rawArea;  // #6166: a scenario's "link_bytes": the LINK caller passes its COMMAREA as raw bytes (byte[], no DTO)
         boolean plainEntry;  // #9630
+        boolean linkEntry;  // #11415: a scenario's "link_entry": a LINK passing the typed request and the area's bytes
         final List<Map<String, Object>> entries = new ArrayList<>();
         CicsTask top;  // the scenario's task, until handleTransaction asks the region for it
         CicsTask linked;  // the level a LINK runs, until handleLink asks for it
@@ -3381,11 +3442,11 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
 
         /** The scenario's program, entered through its facade. */
         void start(Object service) {
-            if (linkedEntry) {
-                Method mb = rawArea ? facade(service, "handleLink", 2, true) : null;
+            if (linkedEntry || linkEntry) {
+                Method mb = rawArea || linkEntry ? facade(service, "handleLink", 2, true) : null;
                 boolean rawBytes = commarea instanceof byte[] && scenario.linkAreaView() != null;
-                if (mb != null && (rawBytes || (commarea != null && scenario.linkAreaView() == null
-                        && mb.getParameterTypes()[0].isInstance(commarea)))) {
+                boolean typed = commarea != null && (linkEntry || scenario.linkAreaView() == null);
+                if (mb != null && (rawBytes || (typed && mb.getParameterTypes()[0].isInstance(commarea)))) {
                     // #6166: a caller that passes the COMMAREA's raw bytes (handleLink(request, byte[] area)); the
                     // bytes the program left there come back by lastLinkBytes(), which must be the area's own. A
                     // typed COMMAREA with no area (dto_entry) is the same overload given a null area: the caller
@@ -3408,6 +3469,9 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
                                 + " is not the bytes its task left in the LINK COMMAREA");
                     }
                     return;
+                }
+                if (linkEntry) {
+                    throw new FacadeRefused("\\"link_entry\\": " + program + " has no handleLink taking this COMMAREA and bytes");
                 }
                 Method m = method(service, "handleLink", 1);
                 if (m == null && commarea == null) {  // #4270: a program that takes no COMMAREA: handleLink()
@@ -3784,6 +3848,55 @@ def check_entity_table(src: Path, dsn: str, ent: str) -> None:
                               ["VSAM"])  # fmt: skip
 
 
+_ENTRY_TRUNC = re.compile(r"boolean truncBefore = Cobol\.swapTruncBinary\((true|false)\);")
+_ENTRY_PFD = re.compile(r"boolean pfdBefore = Cobol\.swapNumprocPfd\((true|false)\);")
+_ENTRY_COMP5 = "boolean comp5Before = Cobol.swapZosComp5(true);"  # #7646: swapped on only, so the opposite is off
+
+
+def jvm_profile_probe(svc_text: str, pkg: str) -> tuple[str, str]:
+    """#11612: the Java lines that set the thread's TRUNC / NUMPROC to the OPPOSITE of the ones the program's entry swaps
+    in (read off its `boolean truncBefore = Cobol.swapTruncBinary(X)` / `pfdBefore` lines), and those that, after the
+    task, record whether they were handed back. A port that deletes its restore leaves its own value behind (the next
+    scenario of the one session JVM, or a caller, would run under it): the task then carries a JVM-PROFILE-LEAK event the
+    COBOL side never has. A program that also swaps the z/OS COMP-5 order on is probed for that restore too. ("", "") for a service without both swaps (nothing to restore), or one whose entry's
+    values are not literals (the opposite is unknown, so no probe: never a blind one).
+    """
+    trunc, pfd = _ENTRY_TRUNC.search(svc_text), _ENTRY_PFD.search(svc_text)
+    if not trunc or not pfd:
+        return "", ""
+    set_trunc, set_pfd = ("false" if trunc[1] == "true" else "true"), ("false" if pfd[1] == "true" else "true")
+    cobol = f"{pkg}.cobolrt.Cobol"
+    before = (
+        f"            boolean profTruncWas = {cobol}.swapTruncBinary({set_trunc});\n"
+        f"            boolean profPfdWas = {cobol}.swapNumprocPfd({set_pfd});\n"
+    )
+    leaks = [
+        f"{cobol}.swapTruncBinary(profTruncWas) != {set_trunc}",
+        f"{cobol}.swapNumprocPfd(profPfdWas) != {set_pfd}",
+    ]
+    if _ENTRY_COMP5 in svc_text:
+        before += f"            boolean profComp5Was = {cobol}.swapZosComp5(false);\n"
+        leaks.append(f"{cobol}.swapZosComp5(profComp5Was) != false")
+    joined = "\n                    | ".join(leaks)
+    after = f"            boolean profLeak = {joined};\n"
+    return before, after
+
+
+def callee_run(program: str, var: str, svc_text: str, pkg: str) -> tuple[str, bool]:
+    """The `Programs.run` line for one of the case's other programs, and whether it is profile-probed (#11612): the
+    entry's `jvm_profile_probe` sees only the entry's own restore, so a LINK / RUN TRANSID target is probed around its
+    own `runTask` (a `finally`: it may end by abend or a refusal). Its leak is the test's `calleeLeak` field."""
+    before, after = jvm_profile_probe(svc_text, pkg)
+    call = f"{var}.runTask(t);"
+    if before:
+        call = f"\n{before}                        try {{ {call} }} finally {{\n{after}calleeLeak |= profLeak; }}\n"
+    line = (
+        f'                    if ("{program}".equals(program)) {{ if (facades) {{ region.enter("{program}", t, {var}); }} '
+        f"else {{ {call} }} return; }}\n"
+    )
+    return line, bool(before)
+
+
 def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str, Any]],
                           programs: list[str] | None = None, tdqueues: dict[str, str] | None = None,
                           tdattrs: dict[str, dict[str, str]] | None = None) -> str:  # fmt: skip
@@ -3811,6 +3924,7 @@ def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str,
     )
     svc = ej._service_class(case["program"])
     var = svc[0].lower() + svc[1:]
+    prof_before, prof_after = jvm_profile_probe(next(src.rglob(f"{svc}.java")).read_text(encoding="utf-8"), pkg)
     program_id = f'            region.programId = "{case["program_id"]}";\n' if case.get("program_id") else ""
     ca = commarea_class(case, src, next(src.rglob(f"{svc}.java")))
     commarea_java = ("null" if ca is None else 'sc.get("commarea").isNull() ? null\n                    : '
@@ -3846,11 +3960,23 @@ def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str,
             flat = ", ".join(f'"{q}", "{k}", "{v}"' for q in sorted(tdattrs) for k, v in tdattrs[q].items())
             csd_java += f"            task.withTdQueueAttributes({flat});\n"
     extras = [x["program"].upper() for x in case.get("programs", [])]
-    runs = "".join(
-        f'                    if ("{p}".equals(program)) {{ if (facades) {{ region.enter("{p}", t, {_svc_var(p)}); }} '
-        f"else {{ {_svc_var(p)}.runTask(t); }} return; }}\n"
-        for p in extras
-    )  # the case's other programs (a LINK's target), each through its service (#4449: java-facade: its handleLink)
+    callees = [  # the case's other programs (a LINK's target), each through its service (#4449: java-facade: its handleLink)
+        callee_run(p, _svc_var(p), "".join(f.read_text(encoding="utf-8") for f in svc), pkg)
+        for p, svc in ((p, sorted(src.rglob(f"{ej._service_class(p)}.java"))[:1]) for p in extras)
+    ]
+    runs = "".join(line for line, _ in callees)
+    leaks = ["profLeak"] if prof_after else []
+    if any(probed for _, probed in callees):
+        leaks.append("calleeLeak")
+        prof_before += "            calleeLeak = false;\n"
+    prof_event = (
+        f"            if ({' || '.join(leaks)}) {{  // #11612: the port left its TRUNC / NUMPROC on the thread; "
+        "COBOL has no such event\n"
+        '                events.add(new LinkedHashMap<>(Map.of("event", "JVM-PROFILE-LEAK")));\n'
+        "            }\n"
+        if leaks
+        else ""
+    )
     transactions = case_transactions(case) if case.get("transactions") is not None else None
     gone = undefined_programs(case)  # #7589
     if (
@@ -3882,12 +4008,15 @@ def cics_equivalence_test(case: dict[str, Any], src: Path, files: list[dict[str,
     for dsn, spec in case.get("datasets", {}).items():
         if by_base[dsn].get("runtime"):  # #4771: stated for the COBOL leg; the project stores no file named at run time
             continue
-        if by_base[dsn].get("organization") == "ESDS":  # #4213: the region's ESDS, on the task (CicsTask.withEsds)
+        if by_base[dsn].get("organization") in ("ESDS", "RRDS"):  # #4213: the region's ESDS / #11410 RRDS, on the task
             f = by_base[dsn]
+            kind = "Esds" if f["organization"] == "ESDS" else "Rrds"
             csd_java += (
-                f'            task.withEsds("{f["file"]}", {f["reclen"]}, records(sc, "{dsn}", {f["reclen"]}));\n'
+                f'            task.with{kind}("{f["file"]}", {f["reclen"]}, records(sc, "{dsn}", {f["reclen"]}));\n'
             )
-            dumps.append(f'            dump(sc.get("name").asText() + ".{dsn}.out", task.esdsRecords("{f["file"]}"));')
+            dumps.append(
+                f'            dump(sc.get("name").asText() + ".{dsn}.out", task.{kind.lower()}Records("{f["file"]}"));'
+            )
             continue
         ent = spec["entity"]
         check_entity_table(src, dsn, ent)
@@ -3995,6 +4124,7 @@ class EquivalenceRunTest {{
     final ObjectMapper json = new ObjectMapper().findAndRegisterModules();
     // #4449: java-facade -- each task entered through the program's deployed entry point (FacadeRegion)
     final boolean facades = Boolean.getBoolean("equivalence.facades");
+    boolean calleeLeak;  // #11612: a LINKed program left its TRUNC / NUMPROC behind (callee_run)
 
     @Autowired {pkg}.service.{svc} {var};
 {"".join(f"    @Autowired {pkg}.service.{ej._service_class(p)} {_svc_var(p)};{chr(10)}" for p in extras)}
@@ -4360,6 +4490,7 @@ class EquivalenceRunTest {{
                 task.withChannel(channel);
             }}
             FacadeRegion region = new FacadeRegion(task, commarea, "{case["program"]}", {"true" if case.get("linked") else "false"});
+            region.linkEntry = sc.path("link_entry").asBoolean(false);
 {program_id}            // #7954: a typed LINK given no area (dto_entry) enters the same byte overload with a null area, so
             // lastLinkBytes() must answer null (the one-argument handleLink never reaches it)
             region.rawArea = sc.path("link_bytes").asBoolean(false) || sc.path("dto_entry").asBoolean(false);
@@ -4387,7 +4518,7 @@ class EquivalenceRunTest {{
                 continue;  // not judged: recorded, never run unfaulted
             }}
             // one unit of work: a SYNCPOINT ROLLBACK, or an abend that ends the task, backs its changes out
-            {db2_begin}fileUnit(status -> {{
+{prof_before}            {db2_begin}fileUnit(status -> {{
                 task.onRollback(() -> {{ status.restart(); {db2_rollback_now}}});
                 try {{
                     if (facades) {{
@@ -4423,7 +4554,7 @@ class EquivalenceRunTest {{
                     {db2_rollback}
                 }}
             }});{db2_end}
-{chr(10).join(dumps)}
+{prof_after}{chr(10).join(dumps)}
 {db2_dump}
             List<Map<String, Object>> events = new ArrayList<>();
             for (Map<String, Object> e : task.events()) {{
@@ -4482,7 +4613,7 @@ class EquivalenceRunTest {{
                 }}
                 events.add(left);
             }}
-            json.writeValue(out.resolve(sc.get("name").asText() + ".json").toFile(), events);
+{prof_event}            json.writeValue(out.resolve(sc.get("name").asText() + ".json").toFile(), events);
             if (facades) {{  // #4449: the entry points the task ran by, and a facade's refusal
                 json.writeValue(out.resolve(sc.get("name").asText() + ".entries.json").toFile(), region.entries);
                 if (region.refused != null) {{
@@ -4650,7 +4781,9 @@ def sql_unjudged(plan: list[str], seams: set[str]) -> str:
 def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Path, files: list[dict[str, Any]],
                   port: bool = True, port_dir: Path | None = None,
                   facade: dict[str, Any] | None = None,
-                  one_jvm: bool = False) -> dict[str, list[dict[str, Any]]]:  # fmt: skip
+                  one_jvm: bool = False,
+                  java_files: dict[str, bytes] | None = None,
+                  java_db2: dict[str, Any] | None = None, java_ims: dict[str, Any] | None = None) -> dict[str, list[dict[str, Any]]]:  # fmt: skip
     """The generated project runs every scenario as a CicsTask; {scenario: its events}, each
     COMMAREA mapped back to COBOL field names through the DTO's own comments.
 
@@ -4693,6 +4826,8 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
     inputs.mkdir(parents=True, exist_ok=True)
     for f in files:
         shutil.copy(cobol_work / "files" / f["base"], inputs / f"{f['base']}.in")
+        if f["base"] in (java_files or {}):  # #8888: a job's Java chain, the file as Java's earlier step left it
+            (inputs / f"{f['base']}.in").write_bytes(java_files[f["base"]])  # type: ignore[index]
         if variable_file(case, f["base"]):  # #6839: the lengths the task starts with (the case's, as stated)
             (inputs / f"{f['base']}.len").write_bytes(record_lengths(case, corpus, case["datasets"][f["base"]], f))
     for n, f in region_instances(case, files):  # #7965 slice 2: an instance's records (inputs/<base>.<NAME>.in)
@@ -4728,9 +4863,15 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
             if lost:
                 raise Unsupported(f"scenario {sc['name']}: the COMMAREA DTO {ca_cls} has no field for {lost} -- "
                                   f"describe the COMMAREA with the record the DTO is generated from")  # fmt: skip
-            ca = to_java(values, shape, alphanumeric(ca_fields))
+            every = None
+            if (tabled or sc.get("dto_short")) and sc.get(
+                "dto_entry"
+            ):  # #11415: every occurrence, read from the very record the COBOL gets
+                every = decode_record(commarea_record(ca_read, dto_ca, enc), ca_read, enc, keep_nulls=True)
+            ca = to_java(values, shape, alphanumeric(ca_fields), every)
             ca = dto_raw_overlay(sc, ca, shape, ca_fields)  # #9630: DTO text the record would have cut
-            if (case.get("linked") or tabled or raw_names) and not sc.get(
+            ca = dto_short_overlay(sc, ca, shape, ca_fields, every)  # #11193: a shorter list than the table
+            if (case.get("linked") or tabled or raw_names or link_entry(case, sc)) and not sc.get(
                 "dto_entry"
             ):  # #4765: the very bytes the COBOL task was LINKed with (CicsTask.withLinkArea)
                 # #5863: a scenario with "dto_entry" gives the port the DTO alone -- the bytes would overwrite every
@@ -4742,7 +4883,7 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
             m: {f.removesuffix("I"): v for f, v in typed.items()} for m, typed in (sc.get("receive") or {}).items()
         }
         scenarios.append({"name": sc["name"], "aid": sc.get("aid", "DFHENTER").removeprefix("DFH"),
-                          "commarea": ca, "area": area, **({"raw_commarea": True} if raw_names_of(sc) or layout_only(case) else {}), **({"link_bytes": True} if sc.get("link_bytes") else {}), **({"dto_entry": True} if sc.get("dto_entry") else {}), **({"plain_entry": True} if plain_entry(case, sc) else {}), **({"no_aid": True} if no_aid(case, sc, corpus) else {}), **({"undefined_files": undefined_files(case, sc, files)} if sc.get("undefined_files") else {}), "receive": receive, "faults": cics_faults.fault_lines(sc), "sql_faults": sc.get("sql_plan", []),
+                          "commarea": ca, "area": area, **({"raw_commarea": True} if raw_names_of(sc) or layout_only(case) else {}), **({"link_bytes": True} if sc.get("link_bytes") else {}), **({"dto_entry": True} if sc.get("dto_entry") else {}), **({"plain_entry": True} if plain_entry(case, sc) else {}), **({"link_entry": True} if link_entry(case, sc) else {}), **({"no_aid": True} if no_aid(case, sc, corpus) else {}), **({"undefined_files": undefined_files(case, sc, files)} if sc.get("undefined_files") else {}), "receive": receive, "faults": cics_faults.fault_lines(sc), "sql_faults": sc.get("sql_plan", []),
                           "dli_faults": cics_faults.dli_fault_lines(case, sc),
                           "sql_unjudged": sql_unjudged(sc.get("sql_plan", []), seams),
                           "derived": bool(sc.get("derived")), "commarea_length": commarea_length(sc, ca_read),
@@ -4758,11 +4899,12 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
                           **({"td": td_seed(case, sc)} if td_seed(case, sc) else {}),
                           "doctemplates": doctemplates(case, sc), "http_peers": cics_web.http_peers(case, sc),
                           "http_request": cics_web.http_request(case, sc), "tcpip": cics_web.tcpip(case, sc),
-                          **_java_mq(case, sc, inputs, len(scenarios)), **_java_dli(case, corpus, inputs, sc)})  # fmt: skip
+                          **_java_mq(case, sc, inputs, len(scenarios)), **_java_dli({**case, "ims": java_ims} if java_ims else case, corpus, inputs, sc)})  # fmt: skip
     (inputs / "scenarios.json").write_text(json.dumps(scenarios, indent=1), encoding="utf-8")
     props = ej.data_charset_arg(case)
     if case.get("db2"):  # the seed and the dump queries, and the harness's Db2
-        (inputs / "db2reset.sql").write_text(equivalence_db2.reset_script(case, corpus), encoding="latin-1")
+        seeded = {**case, "db2": java_db2 or case["db2"]}  # #8888: a job's Java chain, its own rows
+        (inputs / "db2reset.sql").write_text(equivalence_db2.reset_script(seeded, corpus), encoding="latin-1")
         (inputs / "db2dumps.txt").write_text("".join(
             f"{t}\t{'|'.join(n)}\t{equivalence_db2.dump_query(t, n)}\n"
             for t, n in ((t, equivalence_db2.columns(t)) for t in case["db2"].get("compare", []))), encoding="latin-1")  # fmt: skip
@@ -4799,15 +4941,41 @@ def plain_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
     return True
 
 
+def link_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
+    """#11415: `"link_entry": true` enters a case that is not `linked` by handleLink(request, byte[] area), as a LINK of
+    that program would: the typed request and the bytes of the same COMMAREA (with "dto_entry", a null area). Only the facade side differs; the COBOL
+    run is the same task, so a run whose RETURN names a TRANSID or a COMMAREA is refused (`link_entry_refusal`)."""
+    if sc.get("link_entry") is None:
+        return False
+    name = sc.get("name")
+    if sc["link_entry"] is not True or case.get("linked") or not sc.get("commarea"):
+        raise Unsupported(f'scenario {name}: "link_entry" is true, on a case that is not "linked" and a scenario with '
+                          'a "commarea"', ["COMMAREA"])  # fmt: skip
+    for other in ("commarea_hex", "link_bytes", "plain_entry"):
+        if sc.get(other) is not None:
+            raise Unsupported(f'scenario {name}: "link_entry" with "{other}": each is its own entry', ["COMMAREA"])
+    return True
+
+
+def link_entry_refusal(sc: dict[str, Any], cobol_events: list[dict[str, Any]]) -> str | None:
+    """#11415: a LINKed program may not name a TRANSID or a COMMAREA on RETURN (IBM raises INVREQ below the highest
+    level), and neither side of the harness models that level for this run: such a scenario proves nothing."""
+    if sc.get("link_entry") and any(
+        e.get("event") == "RETURN" and (e.get("transid") or e.get("commarea") or e.get("area")) for e in cobol_events
+    ):
+        return '"link_entry": the task RETURNs a TRANSID or COMMAREA, which is INVREQ at a LINKed level'
+    return None
+
+
 def no_aid(case: dict[str, Any], sc: dict[str, Any], corpus: Path) -> bool:
     """#9630: `"no_aid": true` gives the port's task no AID (CicsTask.aid() null), as the region's LINK entry builds it
     (Region.linked). The COBOL side keeps the scenario's AID, so it is allowed only where no program of the case can
-    read one: a LINKed case, a task with no terminal, no EIBAID / DFHAID / HANDLE AID in any program source."""
+    read one: a LINKed or started case, a task with no terminal, no EIBAID / DFHAID / HANDLE AID in any program source."""
     if sc.get("no_aid") is None:
         return False
     name = sc.get("name")
-    if sc["no_aid"] is not True or not case.get("linked") or sc.get("termid") != "":
-        raise Unsupported(f'scenario {name}: "no_aid" is true, on a LINKed case and a task with "termid": ""', ["EIBAID"])  # fmt: skip
+    if sc["no_aid"] is not True or not (case.get("linked") or "start_data" in case) or sc.get("termid") != "":
+        raise Unsupported(f'scenario {name}: "no_aid" is true, on a LINKed or started ("start_data") case and a task with "termid": ""', ["EIBAID"])  # fmt: skip
     for source in [case["program_source"], *(p["program_source"] for p in case.get("programs") or [])]:
         text = common.read_program(case, common.program_file(case, corpus, source))[0]
         if re.search(r"\b(EIBAID|DFHAID|HANDLE\s+AID)\b", text, re.IGNORECASE):
@@ -4921,12 +5089,18 @@ def java_commarea(value: Any, shape: dict[str, Any], ca_fields: list[dict[str, A
 def first_occurrences(values: dict[str, Any], fields: list[dict[str, Any]]) -> dict[str, Any]:
     """#4765: a DTO's values by the layout's names. A generated DTO lists an OCCURS group's fields once ("Fields
     inside an OCCURS group appear once"), at the first occurrence: COMM-ACC-TYPE is COMM-ACC-TYPE(1) of a layout with
-    every occurrence. The others it does not carry, so they are absent -- compared, never assumed equal."""
+    every occurrence. The others it does not carry, so they are absent -- compared, never assumed equal.
+
+    #11193: a list with more entries than the layout's table has no COBOL name for the extra ones, and the comparison
+    walks the COBOL names: it raises UnreadableCommarea instead of passing."""
     first = {f["base"]: f["name"] for f in fields if f.get("subscripts") and all(k == 1 for k in f["subscripts"])}
     out: dict[str, Any] = {}
     for k, v in values.items():
         name = first.get(k, k)
         if isinstance(v, list) and all(not isinstance(x, (dict, list)) for x in v):  # #5233: a table of scalars
+            occurs = sum(1 for f in fields if f.get("base") == k and len(f.get("subscripts") or ()) == 1)
+            if occurs and len(v) > occurs:
+                raise UnreadableCommarea(f"java commarea table {k} has {len(v)} entries, the layout has {occurs}")
             out.update({re.sub(r"\(1\)$", f"({i})", name): x for i, x in enumerate(v, 1)})
         else:
             out[name] = v
@@ -4942,6 +5116,15 @@ def java_area(area: str, ca_fields: list[dict[str, Any]], enc: str) -> dict[str,
     if not ca_fields:
         raise Unsupported('a COMMAREA passed as bytes, in a case that describes none ("commarea": null)', ["COMMAREA"])
     return decode_record(base64.b64decode(area), ca_fields, enc, exact=True, unnamed=True)
+
+
+def java_xctl_length(e: dict[str, Any]) -> None:
+    """#11193: an XCTL that codes no LENGTH passes the whole area, so its bytes on the event give the length the target
+    sees as EIBCALEN (the event's own "length" is then null). A coded LENGTH stays as issued."""
+    import base64
+
+    if e.get("event") == "XCTL" and e.get("length") is None and e.get("area") is not None:
+        e["length"] = len(base64.b64decode(e["area"]))
 
 
 def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
@@ -4960,6 +5143,7 @@ def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
     def child(e: dict[str, Any]) -> None:  # #4950: a RUN TRANSID child's events, as a task's (no COMMAREA)
         for x in e.get("events") or []:
             queue_bytes(x)  # #11188: a child's temporary storage commands
+            java_xctl_length(x)
             if x.get("event") == "CHILD":
                 child(x)
             elif "commarea" in x:
@@ -4980,6 +5164,7 @@ def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
             if e.get("event") in cics_filecontrol.FILE_EVENT_VERBS:  # #7434: the data's bytes as hex
                 e.update(cics_filecontrol.java_file_event_as_compared(e))
             queue_bytes(e)
+            java_xctl_length(e)  # before "area" is read and dropped below
             if e.get("event") == "START":  # #4270: the FROM data's bytes as text
                 e.update(cics_taskcontrol.java_start_as_compared(e))
             if e.get("event") == "RETRIEVE":  # #5089: the data's bytes as text
@@ -4996,7 +5181,17 @@ def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
                 if (
                     e.get("event") == "COMMAREA" and sc.get("dto_entry") and isinstance(e.get("commarea"), dict)
                 ):  # #5863: the DTO too (cics_compare.compare_events)
-                    e["dto"] = java_commarea(e["commarea"], shape, ca_fields or [], enc)
+                    try:
+                        e["dto"] = java_commarea(e["commarea"], shape, ca_fields or [], enc)
+                    except UnreadableCommarea as bad:
+                        e["commarea_error"] = str(bad)
+                # #11415: an XCTL's object too, when every property is one of this program's (a composite COMMAREA's part
+                # is flat, so `shape`'s own keys are the parts); another program's DTO stays its bytes only
+                if xctl_bytes and set(e["commarea"]) <= set(_leaves(shape)):
+                    try:
+                        e["dto"] = java_commarea(e["commarea"], shape, ca_fields or [], enc)
+                    except UnreadableCommarea as bad:
+                        e["commarea_error"] = str(bad)
                 e["commarea"] = java_area(e.pop("area"), ca_fields or [], enc)
             elif e.get("event") == "COMMAREA" and isinstance(e.get("commarea"), str) and not ca_fields:
                 pass  # #5859: an untyped COMMAREA's end storage: cics_compare.linked_result drops it for a program not LINKed to, as the stub's
@@ -5050,7 +5245,7 @@ def compare_files(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]
         right = right_file.read_bytes() if right_file.is_file() else b""
 
         def by_key(data: bytes) -> bytes:
-            if f.get("organization") == "ESDS":  # #4213: an ESDS's order is its records' RBAs: data, kept
+            if f.get("organization") in ("ESDS", "RRDS"):  # #4213: an ESDS's order is its records' RBAs: data, kept
                 return data
             recs = [data[i : i + reclen] for i in range(0, len(data) - reclen + 1, reclen)]
             return b"".join(sorted(recs, key=lambda r: r[f["key_offset"] : f["key_offset"] + f["key_length"]]))
@@ -5065,7 +5260,7 @@ def compare_files(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]
         fields = []
         if spec.get("copybook"):  # the COPY members of a record in a program's own source: the case's copy_dirs
             src = corpus / spec["copybook"]
-            dirs = [src.parent, *(corpus / d for d in case.get("copy_dirs", [])), corpus]
+            dirs = [src.parent, *(common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])), corpus]
             fields = common.layout_fields(corpus, spec["copybook"], spec.get("record"), dirs, occurrences=True)  # #4765
         # #7646: a declared comp5_byte_order reads the oracle's COMP-5 fields as z/OS holds them, so raw equality no
         # longer means equal (a port that kept the oracle's little-endian image differs); undeclared: exactly as before
@@ -5473,12 +5668,14 @@ def java_raw(out: Path, name: str) -> list[dict[str, Any]]:
 
 
 def caller_bytes_diff(sc: dict[str, Any], cobol_out: Path, java_events: list[dict[str, Any]],
-                      case: dict[str, Any] | None = None) -> dict[str, str] | None:  # fmt: skip
+                      case: dict[str, Any] | None = None,
+                      ca_fields: list[dict[str, Any]] | None = None) -> dict[str, Any] | None:  # fmt: skip
     """#7607: the bytes an untyped COMMAREA (`commarea_hex`) holds once the task ended, as a LINKing caller sees them
     (the program's DFHCOMMAREA written back into the caller's own array, by reference). The oracle is the bytes the
     GnuCOBOL run left there (the stub's commarea.out), the port's the area it took (`area` of its COMMAREA event).
     #7954 (X10): a typed scenario that states `commarea_tail_hex` is judged the same way, over the whole area (record and
     tail), so the end area of the byte[] entry is compared, on the runTask side and the java-facade's.
+    #4510: when `ca_fields` (e.g. an HLASM DSECT layout) covers the area, a mismatch also reports the field-by-field diff.
     None when they agree, the scenario states no bytes, or either side left none (the port never took the area)."""
     if not (sc.get("commarea_hex") or sc.get("commarea_tail_hex")):
         return None
@@ -5497,7 +5694,15 @@ def caller_bytes_diff(sc: dict[str, Any], cobol_out: Path, java_events: list[dic
 
         if got.decode(REGION_PAGE).encode(common.data_encoding(case)) == want:
             return None
-    return None if want == got else {"cobol": want.hex().upper(), "java": got.hex().upper()}
+    if want == got:
+        return None
+    diff: dict[str, Any] = {"cobol": want.hex().upper(), "java": got.hex().upper()}
+    if ca_fields and len(want) == len(got):
+        enc = common.data_encoding(case) if case is not None else common.DEFAULT_DATA_ENCODING
+        rec_diff = common.diff_records(want, got, len(want), ca_fields, common.sign_page(enc), enc)
+        if rec_diff["diffs"]:
+            diff["fields"] = rec_diff["diffs"][0]["fields"]
+    return diff
 
 
 def caller_object_diff(case: dict[str, Any], sc: dict[str, Any], res: dict[str, Any],
@@ -5540,8 +5745,10 @@ def judge_facade(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]]
             continue
         sc = next(x for x in case["scenarios"] if x["name"] == name)
         clock = [0]
-        cev = mask_clock_events(case, cics_compare.linked_result(case, cics_compare.cobol_events(res)), clock)
-        jev = mask_clock_events(case, cics_compare.linked_result(case, facade["events"].get(name, [])), clock)
+        # #11415: a LINK's caller sees the area the program leaves, so a "link_entry" run compares it too
+        seen = {**case, "linked": True} if sc.get("link_entry") else case
+        cev = mask_clock_events(case, cics_compare.linked_result(seen, cics_compare.cobol_events(res)), clock)
+        jev = mask_clock_events(case, cics_compare.linked_result(seen, facade["events"].get(name, [])), clock)
         if sc.get("prefix_link"):
             cev, jev = _to_link(cev, sc["prefix_link"]), _to_link(jev, sc["prefix_link"])
         cev, jev, x6 = x6_judged(sc, out, cev, jev)
@@ -5554,7 +5761,7 @@ def judge_facade(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]]
         if x6:
             o["judged_to"], o["x6"] = judged_to(x6), x6
             ok &= x6["ok"]
-        why = facade["refused"].get(name)
+        why = facade["refused"].get(name) or link_entry_refusal(sc, cics_compare.cobol_events(res))
         if why:
             o["refused"] = why
             ok = False
@@ -5624,6 +5831,12 @@ def evaluate_cics_outputs(case: dict[str, Any], corpus: Path, cobol_work: Path, 
     """Compare COBOL vs Java CICS scenario outcomes; returns `(ok, outputs_by_scenario)`."""
     ok = True
     outputs: dict[str, dict[str, Any]] = {}
+    segs = (case.get("commarea") or {}).get("segments") or []
+    ca_read = (
+        commarea_fields(corpus, case, occurrences=True)
+        if segs and all((corpus / seg["copybook"]).is_file() for seg in segs)
+        else []
+    )
     for name, res in cobol.items():
         clock = [0]  # the clock fields masked in this scenario (a case's "clock_fields")
         ran = cics_compare.cobol_events(res)
@@ -5636,7 +5849,7 @@ def evaluate_cics_outputs(case: dict[str, Any], corpus: Path, cobol_work: Path, 
         undefined = [0]  # COMMAREA fields a task with no COMMAREA copied from nowhere (X12)
         cev, jev = mask_absent_commarea(sc, cev, jev, undefined)
         d = cics_compare.compare_events(cev, jev, exact_bytes=bool(case.get("exact_bytes")))
-        moved = caller_bytes_diff(sc, cobol_work / "scenarios" / name / "out", java_raw(java_out, name), case)
+        moved = caller_bytes_diff(sc, cobol_work / "scenarios" / name / "out", java_raw(java_out, name), case, ca_read)
         outputs[name] = {"equal": d["equal"], "records": d["events"], "diffs": d["diffs"],
                          "cobol": cev, "java": jev,
                          **({"not_compared": d["not_compared"]} if d.get("not_compared") else {})}  # fmt: skip
@@ -5752,7 +5965,8 @@ def areas_as_bytes(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
 
 def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, port_dir: Path | None = None,
              cobol_only: bool = False, sql_faults: str = "auto", facades: bool = False,
-             one_jvm: bool = False) -> int:  # fmt: skip
+             one_jvm: bool = False, java_files: dict[str, bytes] | None = None,
+             java_db2: dict[str, Any] | None = None, java_ims: dict[str, Any] | None = None) -> int:  # fmt: skip
     """A CICS case end to end: facts -> stub files, the COBOL tasks, the Java tasks, the report.
 
     #4449: `facades` (with a port) runs the java-facade side too -- every scenario again, entered through the
@@ -5770,9 +5984,9 @@ def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, 
         return load_galaxy_ir(equivalence_cache.scan_db(owner, work / scan))  # (once per corpus and engine)
 
     files = program_files(case, corpus, facts, symbols)
-    case = areas_as_bytes(case, corpus)
     case = with_program_id(case, common.program_file(case, corpus))
     case = equivalence_inputs.prepare_cics_case(case, corpus, files)  # #3804: generated files and scenarios
+    case = areas_as_bytes(case, corpus)  # #11318 / #4510: encode hand-written and generated layout_only COMMAREAs
     # #4173: SQL faults -- `auto` adds a task per SQL statement the tasks executed (enumerated_sql_faults), each run
     # on both sides; `declared` runs only the scenarios' own sql_faults; `none` drops those too
     if sql_faults == "none":
@@ -5797,7 +6011,20 @@ def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, 
     try:
         facade: dict[str, Any] | None = {} if facades and port else None
         with common.phase("java_cics"):  # #5882: holds java_generate and java_maven
-            java = run_java_cics(case, corpus, work / "java", work / "cobol", files, port, port_dir, facade, one_jvm)
+            java = run_java_cics(
+                case,
+                corpus,
+                work / "java",
+                work / "cobol",
+                files,
+                port,
+                port_dir,
+                facade,
+                one_jvm,
+                java_files,
+                java_db2,
+                java_ims,
+            )
     except RuntimeError as e:  # the port does not compile, or its run fails: the loop's feedback, not a crash
         common.write_java_failure(case, work, str(e))
         return 1

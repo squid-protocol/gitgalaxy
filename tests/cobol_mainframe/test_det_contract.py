@@ -112,7 +112,8 @@ def test_a_name_containing_display_is_no_sysout() -> None:
 
 
 def test_a_program_with_no_effects_has_empty_lists() -> None:
-    assert K.source_effects("       PROCEDURE DIVISION.\n           CONTINUE.\n") == []
+    assert [e["kind"] for e in K.source_effects("       PROCEDURE DIVISION.\n           CONTINUE.\n")] == ["end"]
+    assert K.source_effects("       WORKING-STORAGE SECTION.\n       01 A PIC X.\n") == []
     c = K.build_contract("Demo", "class Demo {}", "", "x.cbl")
     assert c["entry_points"] == [] and c["effects"] == [] and c["records"] == []
     assert "- none" in K.render_markdown(c)
@@ -136,7 +137,8 @@ def test_write_contract_writes_both_files(tmp_path: Path) -> None:
 
     src = tmp_path / "DEMO.cbl"
     src.write_text(CICS, encoding="utf-8")
-    res = SimpleNamespace(service="Demo", java=JAVA, record_layouts=(), sql_hosts=(), file_layouts=(), source_lines=())
+    res = SimpleNamespace(service="Demo", java=JAVA, record_layouts=(), sql_hosts=(), file_layouts=(), source_lines=(),
+                          program_id="DEMO", outside_lines=frozenset(), dynamic_calls=())  # fmt: skip
     det_port.write_contract(tmp_path / "port", res, src, "no-such-corpus", "DEMO.cbl", tmp_path)
     assert json.loads((tmp_path / "port/contract/Demo.json").read_text(encoding="utf-8"))["source"] == "DEMO.cbl"
     assert (
@@ -268,6 +270,35 @@ def test_class_sweep_every_carddemo_record_displayed_twice_is_curated() -> None:
             have.add(path.relative_to(root).as_posix())
     listed = {s["source"] for i, s in SITES if i == "record-displayed-twice"}
     assert have and have == listed
+
+
+def test_class_sweep_every_carddemo_one_digit_page_counter_is_curated() -> None:
+    root = _corpus(CARDDEMO)
+    have = {
+        p.relative_to(root).as_posix()
+        for p in root.rglob("*.cbl")
+        if re.search(r"SCREEN-NUM\s+PIC\s+9\(1\)", K._code_text(read_source(p).text)[0], re.I)
+    }
+    listed = {s["source"] for i, s in SITES if i == "one-digit-page-counter-wraps"}
+    assert have and have == listed
+
+
+@pytest.mark.parametrize(
+    "quirk, suffix, shape",
+    [
+        ("query-parameter-name-ignored", ".cbl", r"UNSTRING\s+WEB-QUERYSTRING"),
+        ("wto-bypass-never-taken", ".asm", r"\bBC\s+B'0000'"),
+    ],
+)
+def test_class_sweep_every_zecs_site_with_the_shape_is_curated(quirk: str, suffix: str, shape: str) -> None:
+    root = _corpus("zecs")
+    have = [
+        p.relative_to(root).as_posix()
+        for p in sorted(root.rglob(f"*{suffix}"))
+        for _ in re.finditer(shape, K._code_text(read_source(p).text)[0], re.I)
+    ]
+    # one curated site per occurrence: a site quotes the statement's first distinct line, not the matched one
+    assert have and have == sorted(s["source"] for i, s in SITES if i == quirk)
 
 
 def test_every_abend_time_witness_runs_on_a_clock_that_shows_the_quirk() -> None:
@@ -654,7 +685,7 @@ def test_nested_replacing_and_twice(tmp_path: Path) -> None:
         "INNER.cpy": "           DISPLAY 'INNER'.\n",
     }
     effects = _expanded(tmp_path, program, members)
-    assert _where(effects) == [("sysout", "INNER.cpy", 1), ("cics", "OUTER.cpy", 2)] * 2
+    assert _where(effects) == [("sysout", "INNER.cpy", 1), ("cics", "OUTER.cpy", 2)] * 2 + [("end", "OUTER.cpy", 2)]
     assert [e["options"]["QUEUE"] for e in effects if e["kind"] == "cics"] == ["'ONE'", "'TWO'"]
 
 
@@ -670,7 +701,8 @@ def test_file_control_from_a_copybook(tmp_path: Path) -> None:
            CONTINUE.
 """
     member = "           SELECT IN-FILE ASSIGN TO INFILE\n               ORGANIZATION IS INDEXED.\n"
-    (effect,) = _expanded(tmp_path, program, {"SELECTS.cpy": member})
+    effect, tail = _expanded(tmp_path, program, {"SELECTS.cpy": member})
+    assert tail["kind"] == "end" and tail["implicit"]
     assert (effect["select"], effect["organization"], effect["copybook"], effect["line"]) == (
         "IN-FILE",
         "INDEXED",
@@ -698,8 +730,9 @@ def test_build_contract_and_markdown_name_the_copybook(tmp_path: Path) -> None:
     c = K.build_contract("Demo", JAVA, "", "demo.cbl", source_lines=lines, program="x/demo.cbl")
     assert "line 4 of `PROCS.cpy`: CICS `RETURN`" in K.render_markdown(c)
     # with no expanded lines (an Assembler source) the source text is read as written
-    raw = K.build_contract("Demo", JAVA, CICS, "demo.asm")
-    assert raw["effects"] == K.source_effects(CICS)
+    asm = "         EXEC CICS RETURN\n"
+    raw = K.build_contract("Demo", JAVA, asm, "demo.asm")
+    assert raw["effects"] == K.source_effects(asm, cobol=False) != []
 
 
 def test_cotrtlic_lists_the_sql_of_its_procedure_copybook() -> None:
@@ -731,7 +764,7 @@ def _args(effect: dict) -> list[tuple[str, str]]:
 
 def test_call_static_and_dynamic_targets() -> None:
     a, b, c = _calls_of("CALL 'SUB1'.\nCALL \"SUB2\"\n    USING WS-A.\nCALL WS-PGM OF WS-TAB (WS-I) USING WS-A.")
-    assert (a["line"], a["program"], a["using"], a["returning"], a["condition_phrase"]) == (1, "SUB1", [], None, None)
+    assert (a["line"], a["program"], a["using"], a["returning"]) == (1, "SUB1", [], None) and "conditions" not in a
     assert b["program"] == "SUB2" and _args(b) == [("REFERENCE", "WS-A")]
     assert c["line"] == 4 and c["identifier"] == "WS-PGM OF WS-TAB(WS-I)" and "program" not in c
 
@@ -771,7 +804,7 @@ def test_call_by_modes_persist_and_operands_keep_their_qualifiers() -> None:
 )
 def test_call_argument_list_ends_and_names_its_condition_phrase(tail: str, phrase: str | None) -> None:
     (e,) = _calls_of(f"CALL 'S' USING WS-A\n    {tail}")
-    assert _args(e) == [("REFERENCE", "WS-A")] and e["condition_phrase"] == phrase
+    assert _args(e) == [("REFERENCE", "WS-A")] and e.get("conditions") == ([phrase] if phrase else None)
 
 
 def test_call_in_a_comment_literal_or_data_name_is_no_call() -> None:
@@ -788,9 +821,9 @@ def test_call_in_a_comment_literal_or_data_name_is_no_call() -> None:
     assert [e["kind"] for e in eff if e["line"] == 5] == ["sysout", "call"]  # text order on one line
 
 
-def test_assembler_source_gives_no_call_but_keeps_its_commands() -> None:
+def test_assembler_source_lists_its_call_macro_and_keeps_its_commands() -> None:
     src = "         CALL  SUBPGM,(A,B)\n         EXEC CICS RETURN END-EXEC\n"
-    assert [e["kind"] for e in K.build_contract("Demo", JAVA, src, "X.ASM")["effects"]] == ["cics"]
+    assert [e["kind"] for e in K.build_contract("Demo", JAVA, src, "X.ASM")["effects"]] == ["call", "cics"]
     assert [e["kind"] for e in K.build_contract("Demo", JAVA, src, "x.cbl")["effects"]] == ["call", "cics"]
 
 
@@ -900,9 +933,13 @@ def test_accept_cancel_and_clock_words_that_are_no_statement() -> None:
         "           EXEC CICS HANDLE ABEND CANCEL END-EXEC.\n"
         "           EXEC CICS CANCEL REQID('R') END-EXEC.\n"
     )
-    assert [e["kind"] for e in K.source_effects(src)] == ["sysout", "cics", "cics"]
+    assert [e["kind"] for e in K.source_effects(src)] == ["sysout", "cics", "cics", "end"]
     asm = "         ACCEPT WS-A\n         CANCEL SUBPGM\n         MVC   A,FUNCTION CURRENT-DATE\n"
-    assert K.build_contract("Demo", JAVA, asm, "X.ASM")["effects"] == []
+    got = K.build_contract("Demo", JAVA, asm, "X.ASM")["effects"]  # no COBOL statement: operations not recognised
+    assert [(e["kind"], e["unparsed"], e["undefined"]) for e in got] == [
+        ("macro", "ACCEPT WS-A", True),
+        ("macro", "CANCEL SUBPGM", True),
+    ]
 
 
 def test_input_effects_from_a_member_keep_order_and_render(tmp_path: Path) -> None:
@@ -923,6 +960,7 @@ def test_input_effects_from_a_member_keep_order_and_render(tmp_path: Path) -> No
         ("cancel", "PROCS.cpy", 1),
         ("accept", "PROCS.cpy", 2),
         ("clock", None, 9),
+        ("end", None, 9),
     ]
     md = K.render_markdown({**K.build_contract("Demo", JAVA, "", "x.cbl"), "effects": effects})
     assert "- line 7: input `ACCEPT WS-A FROM SYSIN`" in md
@@ -950,7 +988,11 @@ BATCH_VERBS = ("open", "close", "read", "write", "rewrite", "delete", "start", "
 
 def _verbs(body: str) -> list[dict]:
     src = "       PROCEDURE DIVISION.\n" + "".join(f"           {line}\n" for line in body.split("\n"))
-    return [{k: v for k, v in e.items() if k != "line"} for e in K.source_effects(src) if e["kind"] in BATCH_VERBS]
+    return [
+        {k: v for k, v in e.items() if k != "line"}
+        for e in K.source_effects(src)
+        if e["kind"] in BATCH_VERBS and not e.get("implicit")
+    ]
 
 
 @pytest.mark.parametrize(
@@ -970,29 +1012,56 @@ def _verbs(body: str) -> list[dict]:
         ("READ IN-A.", [{"kind": "read", "file": "IN-A"}]),
         (
             "READ IN-A NEXT RECORD INTO WS-REC (1:8) AT END CONTINUE END-READ.",
-            [{"kind": "read", "file": "IN-A", "direction": "NEXT", "into": "WS-REC(1:8)"}],
+            [{"kind": "read", "file": "IN-A", "direction": "NEXT", "into": "WS-REC(1:8)", "conditions": ["AT END"]}],
         ),
         (
             "READ MAST INTO WS-REC KEY IS K-ID OF MAST-REC\n    INVALID KEY CONTINUE END-READ.",
-            [{"kind": "read", "file": "MAST", "into": "WS-REC", "key": "K-ID OF MAST-REC"}],
+            [
+                {
+                    "kind": "read",
+                    "file": "MAST",
+                    "into": "WS-REC",
+                    "key": "K-ID OF MAST-REC",
+                    "conditions": ["INVALID KEY"],
+                }
+            ],
         ),
-        ("READ IN-A END CONTINUE END-READ.", [{"kind": "read", "file": "IN-A"}]),
+        ("READ IN-A END CONTINUE END-READ.", [{"kind": "read", "file": "IN-A", "conditions": ["AT END"]}]),
         ("WRITE OUT-REC.", [{"kind": "write", "record": "OUT-REC"}]),
         (
             "WRITE PRT-REC FROM WS-LINE AFTER ADVANCING 2 LINES\n    AT END-OF-PAGE CONTINUE END-WRITE.",
-            [{"kind": "write", "record": "PRT-REC", "from": "WS-LINE", "advancing": "AFTER ADVANCING 2 LINES"}],
+            [
+                {
+                    "kind": "write",
+                    "record": "PRT-REC",
+                    "from": "WS-LINE",
+                    "advancing": "AFTER ADVANCING 2 LINES",
+                    "conditions": ["AT END-OF-PAGE"],
+                }
+            ],
         ),
         ("REWRITE MAST-REC FROM WS-REC.", [{"kind": "rewrite", "record": "MAST-REC", "from": "WS-REC"}]),
-        ("DELETE MAST RECORD INVALID KEY CONTINUE END-DELETE.", [{"kind": "delete", "file": "MAST"}]),
         (
-            "START MAST KEY IS NOT LESS THAN K-ID INVALID KEY CONTINUE END-START.",
-            [{"kind": "start", "file": "MAST", "relation": "NOT LESS THAN", "key": "K-ID"}],
+            "DELETE MAST RECORD INVALID KEY CONTINUE END-DELETE.",
+            [{"kind": "delete", "file": "MAST", "conditions": ["INVALID KEY"]}],
+        ),
+        (
+            "START MAST KEY IS NOT LESS THAN K-ID\n    INVALID KEY CONTINUE END-START.",
+            [
+                {
+                    "kind": "start",
+                    "file": "MAST",
+                    "relation": "NOT LESS THAN",
+                    "key": "K-ID",
+                    "conditions": ["INVALID KEY"],
+                }
+            ],
         ),
         ("START MAST KEY >= K-ID.", [{"kind": "start", "file": "MAST", "relation": ">=", "key": "K-ID"}]),
         ("RELEASE S-REC FROM IN-REC.", [{"kind": "release", "record": "S-REC", "from": "IN-REC"}]),
         (
             "RETURN SORT-F INTO WS-REC AT END CONTINUE END-RETURN.",
-            [{"kind": "return", "file": "SORT-F", "into": "WS-REC"}],
+            [{"kind": "return", "file": "SORT-F", "into": "WS-REC", "conditions": ["AT END"]}],
         ),
         ("GOBACK.", [{"kind": "end", "verb": "GOBACK"}]),
         ("STOP RUN RETURNING WS-RC.", [{"kind": "end", "verb": "STOP RUN", "returning": "WS-RC"}]),
@@ -1062,7 +1131,9 @@ def test_words_that_are_no_file_verb(body: str) -> None:
 
 
 def test_an_assembler_source_has_no_cobol_file_verb() -> None:
-    assert K.source_effects("         OPEN  (INDD,INPUT)\n         CLOSE (INDD)\n", cobol=False) == []
+    src = "         OPEN  (INDD,INPUT)\n         CLOSE (INDD)\n"
+    assert {e["kind"] for e in K.source_effects(src, cobol=False)} == {"open", "close"}
+    assert all(e["assembler"] for e in K.source_effects(src, cobol=False))  # the macro, not the COBOL verb
 
 
 def test_batch_verbs_in_a_copybook_keep_the_member_and_line(tmp_path: Path) -> None:
@@ -1109,6 +1180,7 @@ def test_pinned_carddemo_batch_program_is_listed_exactly() -> None:
         ("read", 93, "CARDFILE-FILE"),
         ("open", 120, "CARDFILE-FILE"),
         ("close", 138, "CARDFILE-FILE"),
+        ("end", 174, None),
     ]
 
 
@@ -1145,7 +1217,1238 @@ def test_class_sweep_every_carddemo_batch_verb_the_translator_parses_is_listed()
                 want[st.kind.lower()] += 1
             elif st.kind == "GOBACK" or (st.kind in ("STOP", "EXIT") and re.search("RUN|PROGRAM", st.text.upper())):
                 want["end"] += 1
-        got = Counter(e["kind"] for e in K.source_effects(text) if e["kind"] in listed)
+        got = Counter(e["kind"] for e in K.source_effects(text) if e["kind"] in listed and not e.get("implicit"))
         assert got == want, path.name
         checked += 1
     assert checked >= 15
+
+
+@pytest.mark.parametrize(
+    "body, conditions",
+    [
+        ("READ A AT END CONTINUE NOT AT END CONTINUE END-READ.", ["AT END", "NOT AT END"]),
+        ("READ A NEXT RECORD END CONTINUE NOT END CONTINUE.", ["AT END", "NOT AT END"]),
+        ("READ A INVALID CONTINUE NOT INVALID KEY CONTINUE END-READ.", ["INVALID KEY", "NOT INVALID KEY"]),
+        ("WRITE R AFTER 1 EOP CONTINUE NOT AT EOP CONTINUE END-WRITE.", ["AT END-OF-PAGE", "NOT AT END-OF-PAGE"]),
+        ("REWRITE R INVALID KEY CONTINUE.", ["INVALID KEY"]),
+        (
+            "READ A\n  AT END\n    READ B AT END CONTINUE END-READ\n  NOT AT END CONTINUE\nEND-READ.",
+            ["AT END", "NOT AT END"],
+        ),
+        ("READ A AT END IF X = 1 PERFORM P END-IF NOT AT END CONTINUE END-READ.", ["AT END", "NOT AT END"]),
+        ("READ A\nMOVE 1 TO X.", []),
+        ("READ A END-READ\nIF X NOT = 1 CONTINUE END-IF.", []),
+        ("READ A INTO W\nPERFORM P1 UNTIL EOF.\nREAD B AT END CONTINUE.", []),
+        ("IF Y READ A ELSE READ B AT END CONTINUE END-IF.", []),
+    ],
+)
+def test_file_verb_condition_phrases(body: str, conditions: list) -> None:
+    first = _verbs(body)[0]
+    assert first.get("conditions", []) == conditions
+
+
+def test_a_nested_statements_phrases_are_its_own() -> None:
+    nested = _verbs("READ A AT END READ B AT END CONTINUE END-READ END-READ.")
+    assert [(e["file"], e["conditions"]) for e in nested] == [("A", ["AT END"]), ("B", ["AT END"])]
+    unterminated = _verbs("READ A AT END READ B NOT AT END CONTINUE END-READ.")
+    assert [(e["file"], e["conditions"]) for e in unterminated] == [("A", ["AT END"]), ("B", ["NOT AT END"])]
+
+
+def test_phrases_of_a_period_scoped_statement_stop_at_the_period() -> None:
+    effects = _verbs("READ A AT END CONTINUE.\nREAD B.")
+    assert [e.get("conditions") for e in effects] == [["AT END"], None]
+
+
+@pytest.mark.parametrize(
+    "select, status",
+    [
+        ("SELECT F ASSIGN TO D FILE STATUS IS ST.", ["ST"]),
+        ("SELECT F ASSIGN TO D FILE STATUS ST.", ["ST"]),
+        ("SELECT F ASSIGN TO D ORGANIZATION IS INDEXED\n  RECORD KEY IS K FILE STATUS IS ST VS.", ["ST", "VS"]),
+        ("SELECT F ASSIGN TO D FILE STATUS IS ST ACCESS MODE IS DYNAMIC.", ["ST"]),
+        ("SELECT F ASSIGN TO D\n  FILE STATUS IS ST\n  .\nSELECT G ASSIGN TO E.", ["ST"]),
+        ("SELECT F ASSIGN TO D.\nSELECT G ASSIGN TO E FILE STATUS IS ST.", None),
+    ],
+)
+def test_select_lists_its_file_status_items(select: str, status: list | None) -> None:
+    src = "       FILE-CONTROL.\n" + "".join(f"           {x}\n" for x in select.split("\n"))
+    first = [e for e in K.source_effects(src) if e["kind"] == "file"][0]
+    assert first.get("file_status") == status
+
+
+def test_conditions_and_status_render_and_are_deterministic() -> None:
+    src = (
+        "       FILE-CONTROL.\n           SELECT F ASSIGN TO D FILE STATUS IS ST.\n"
+        "       PROCEDURE DIVISION.\n           READ F AT END CONTINUE NOT AT END CONTINUE END-READ.\n"
+    )
+    effects = K.source_effects(src)
+    assert effects == K.source_effects(src)
+    lines = [K._effect_line(e) for e in effects]
+    assert "FILE STATUS `ST`" in lines[0]
+    assert lines[1].endswith("READ `F` (handles AT END, NOT AT END)")
+
+
+def test_every_carddemo_condition_phrase_in_source_is_listed() -> None:
+    """Program by program: the phrases the contract lists are the AT END / INVALID KEY headers the source spells."""
+    checked = 0
+    for path in sorted(_corpus(CARDDEMO).rglob("*.[cC][bB][lL]")):
+        text = read_source(path).text
+        if re.search(r"(?<![A-Z0-9-])SEARCH(?![A-Z0-9-])", text.upper()):
+            continue  # a table SEARCH's AT END is no file phrase
+        listed = sum(len(e.get("conditions", [])) for e in K.source_effects(text))
+        spelled = len(re.findall(r"(?<![A-Z0-9-])(?:AT\s+END|INVALID\s+KEY)(?![A-Z0-9-])", text.upper()))
+        assert listed == spelled, path.name
+        checked += listed
+    assert checked > 0
+
+
+def _implicit(src: str) -> list[dict]:
+    return [e for e in K.source_effects(src) if e.get("implicit")]
+
+
+@pytest.mark.parametrize(
+    ("last", "implicit"),
+    [
+        ("DISPLAY 'DONE'.", True),
+        ("PERFORM 100-X.", True),
+        ("CONTINUE.", True),
+        ("GOBACK.", False),
+        ("STOP RUN.", False),
+        ("EXIT PROGRAM.", False),
+        ("EXEC CICS RETURN END-EXEC.", False),
+        ("EXEC CICS XCTL PROGRAM('P') END-EXEC.", False),
+        ("EXEC CICS ABEND ABCODE('A') END-EXEC.", False),
+        ("EXEC CICS SEND TEXT FROM(A) END-EXEC.", True),
+    ],
+)
+def test_implicit_end_only_when_control_can_fall_off_the_end(last: str, implicit: bool) -> None:
+    src = f"       PROCEDURE DIVISION.\n           DISPLAY 'A'.\n           {last}\n"
+    got = _implicit(src)
+    assert bool(got) is implicit
+    if implicit:
+        (e,) = got
+        assert e["kind"] == "end" and e["verb"] == "END OF PROCEDURE DIVISION" and e["line"] == 3
+
+
+def test_implicit_end_none_without_a_procedure_division_and_renders() -> None:
+    assert _implicit("       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 A PIC X.\n") == []
+    src = "       PROCEDURE DIVISION.\n           DISPLAY 'A'.\n"
+    c = K.build_contract("Demo", "class Demo {}", src, "x.cbl")
+    assert "control falls off the end of the PROCEDURE DIVISION" in K.render_markdown(c)
+    assert K.to_json(c) == K.to_json(K.build_contract("Demo", "class Demo {}", src, "x.cbl"))
+
+
+def test_class_sweep_every_carddemo_program_end_is_listed_once() -> None:
+    """Each program lists one program-end effect at its last statement unless that statement already ends the run."""
+    checked = 0
+    for path in sorted(_corpus(CARDDEMO).rglob("*.[cC][bB][lL]")):
+        text = read_source(path).text
+        ends = [e for e in K.source_effects(text) if e["kind"] == "end"]
+        assert len([e for e in ends if e.get("implicit")]) <= 1, path.name
+        if "EXEC CICS" not in text:
+            assert ends, path.name  # a batch program ends by an explicit verb or by falling off its end
+        checked += 1
+    assert checked >= 15
+
+
+def _cont(text: str) -> str:
+    return text.ljust(71) + "X\n"  # a non-blank column 72 continues the statement on the next line
+
+
+ASM_SAMPLE = (
+    """\
+ASAM1    CSECT
+         OPEN  (FILEOUT,OUTPUT,FILEIN)  OPEN DDNAMES
+         GET   FILEIN,INREC           READ INPUT RECORD
+         PUT   FILEOUT,OUTREC
+* GET IN A COMMENT,NOTHING
+         CLOSE (FILEOUT,,FILEIN)
+         CLOSE FILEIN,MF=(E,LIST)
+"""
+    + _cont("FILEOUT  DCB   DSORG=PS,RECFM=FB,MACRF=(PM),DDNAME=OUTDD,")
+    + """               SYNAD=BADOUT
+FILEIN   DCB   DSORG=PS,MACRF=(GM),DDNAME=INDD,EODAD=READIEOF
+"""
+)
+
+
+def _asm(src: str) -> list[dict]:
+    return [{k: v for k, v in e.items() if k not in ("line", "assembler")} for e in K.source_effects(src, cobol=False)]
+
+
+def test_assembler_file_macros_are_listed_per_dcb_with_the_dcb_exits() -> None:
+    assert _asm(ASM_SAMPLE) == [
+        {
+            "kind": "open",
+            "file": "FILEOUT",
+            "mode": "OUTPUT",
+            "ddname": "OUTDD",
+            "dsorg": "PS",
+            "recfm": "FB",
+            "macrf": "(PM)",
+            "synad": "BADOUT",
+        },
+        {
+            "kind": "open",
+            "file": "FILEIN",
+            "mode": "INPUT",
+            "ddname": "INDD",
+            "dsorg": "PS",
+            "macrf": "(GM)",
+            "eodad": "READIEOF",
+        },
+        {
+            "kind": "get",
+            "file": "FILEIN",
+            "record": "INREC",
+            "ddname": "INDD",
+            "dsorg": "PS",
+            "macrf": "(GM)",
+            "eodad": "READIEOF",
+        },
+        {
+            "kind": "put",
+            "file": "FILEOUT",
+            "record": "OUTREC",
+            "ddname": "OUTDD",
+            "dsorg": "PS",
+            "recfm": "FB",
+            "macrf": "(PM)",
+            "synad": "BADOUT",
+        },
+        {
+            "kind": "close",
+            "file": "FILEOUT",
+            "ddname": "OUTDD",
+            "dsorg": "PS",
+            "recfm": "FB",
+            "macrf": "(PM)",
+            "synad": "BADOUT",
+        },
+        {"kind": "close", "file": "FILEIN", "ddname": "INDD", "dsorg": "PS", "macrf": "(GM)", "eodad": "READIEOF"},
+        {"kind": "close", "unparsed": "CLOSE FILEIN,MF=(E,LIST)"},
+    ]
+    assert [e["line"] for e in K.source_effects(ASM_SAMPLE, cobol=False)][:4] == [2, 2, 3, 4]
+
+
+def test_assembler_macros_that_are_no_file_macro() -> None:
+    src = (
+        "OPENX    DS    0H\n         MVC   GETAREA,=C'PUT X'\nGET      EQU   *\n         GETMAIN R,LV=100\n* PUT A,B\n"
+    )
+    assert _asm(src) == []
+
+
+def test_assembler_macro_continuation_and_locate_mode() -> None:
+    src = _cont("         OPEN  (IN1,(INPUT),OUT1,(OUTPUT),") + " " * 15 + "IN2)\n"
+    src += "         GET   IN1\n         PUT   (R2),(R3)\n"
+    got = _asm(src)
+    assert [(e["kind"], e.get("file"), e.get("mode"), e.get("record")) for e in got] == [
+        ("open", "IN1", "INPUT", None),
+        ("open", "OUT1", "OUTPUT", None),
+        ("open", "IN2", "INPUT", None),
+        ("get", "IN1", None, None),
+        ("put", "(R2)", None, "(R3)"),
+    ]
+
+
+def test_assembler_file_macros_render_and_are_deterministic() -> None:
+    c = K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM")
+    assert c["schema_version"] == 20
+    md = K.render_markdown(c)
+    assert (
+        "- line 2: Assembler OPEN `FILEOUT` OUTPUT (DCB: DDNAME `OUTDD`, DSORG `PS`, RECFM `FB`, MACRF `(PM)`, SYNAD `BADOUT`)"
+        in md
+    )
+    assert (
+        "- line 3: Assembler GET `FILEIN` record `INREC` (DCB: DDNAME `INDD`, DSORG `PS`, MACRF `(GM)`, EODAD `READIEOF`)"
+        in md
+    )
+    assert "Assembler CLOSE (unparsed, keep as is): `CLOSE FILEIN,MF=(E,LIST)`" in md
+    assert K.to_json(c) == K.to_json(K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM"))
+    assert [e["kind"] for e in K.build_contract("Demo", JAVA, ASM_SAMPLE, "x.cbl")["effects"]] != []
+
+
+def test_pinned_zopeneditor_asam1_is_listed_exactly() -> None:
+    root = _corpus("zopeneditor-sample")
+    got = [
+        (e["kind"], e["line"], e.get("file"))
+        for e in K.source_effects(read_source(root / "ASM/ASAM1.asm").text, cobol=False)
+        if e["kind"] in ("open", "close", "get", "put")
+    ]
+    assert got == [
+        ("open", 98, "FILEOUT"),
+        ("open", 101, "FILEIN"),
+        ("close", 117, "FILEOUT"),
+        ("close", 118, "FILEIN"),
+        ("get", 127, "FILEIN"),
+        ("put", 139, "FILEOUT"),
+    ]
+
+
+@pytest.mark.parametrize("opcode", sorted(K._ASM_SERVICE_MACROS))
+def test_every_system_service_macro_is_listed_with_its_operands(opcode: str) -> None:
+    got = _asm(f"         {opcode:<8}A,B    a remark\n")
+    assert [(e["kind"], e["operands"]) for e in got] == [(opcode.lower(), "A,B")]
+
+
+@pytest.mark.parametrize(
+    ("statement", "named"),
+    [
+        ("CALL  SUB1,(A,B),VL", {"program": "SUB1"}),
+        ("CALL  (15),(A)", {"identifier": "(15)"}),
+        ("LINK  EP=SUB2,PARAM=(X)", {"program": "SUB2"}),
+        ("LINK  EPLOC=PGMNAME", {"identifier": "PGMNAME"}),
+        ("XCTL  (2,12),DE=(R5)", {"identifier": "(R5)"}),
+        ("LOAD  EP='SUB3'", {"program": "SUB3"}),
+        ("ATTACH EP=TASK1,ECB=E", {"program": "TASK1"}),
+        ("DELETE EP=SUB3", {"program": "SUB3"}),
+        ("XCTL  SF=(E,LIST)", {}),
+    ],
+)
+def test_program_macros_name_their_program(statement: str, named: dict) -> None:
+    (got,) = _asm(f"         {statement}\n")
+    assert {k: v for k, v in got.items() if k in ("program", "identifier")} == named
+
+
+def test_look_alikes_are_no_macro_and_the_execute_form_is_kept_whole() -> None:
+    src = (
+        "CALL     DS    0H\n"
+        "         MVC   MSG,=C'WTO X'\n"
+        "* CALL SUB1\n"
+        ".* STIMER WAIT\n"
+        "TIME     DS    F\n"
+        "         GETMAIN R,LV=100\n"
+    )
+    assert _asm(src) == []
+    assert _asm("         LOAD1 X\n") == [{"kind": "macro", "unparsed": "LOAD1 X", "undefined": True}]
+    assert _asm("         WTO   MF=(E,LIST)\n") == [{"kind": "wto", "unparsed": "WTO MF=(E,LIST)"}]
+
+
+def _maclib(tmp_path: Path, **members: str) -> list[Path]:
+    for name, body in members.items():
+        (tmp_path / f"{name}.mac").write_text(body, encoding="utf-8")
+    return [tmp_path]
+
+
+def _asm_listed(src: str, dirs: list | tuple = ()) -> list[tuple]:
+    return [
+        (e["line"], e["kind"], e.get("operands", e.get("unparsed", e.get("file"))), e.get("member"))
+        for e in K.source_effects(src, cobol=False, macro_dirs=dirs)
+    ]
+
+
+def test_a_user_macro_is_expanded_with_its_parameters_on_the_invoking_line(tmp_path: Path) -> None:
+    dirs = _maclib(
+        tmp_path,
+        waitit="* header\n         MACRO\n&L       WAITIT &B,&ID=00,&T=\n&L       STIMER WAIT,BINTVL=&B\n"
+        "         WTO   'W&ID.X&T'\n         INNER &B\n         MEND\n",
+        inner="         MACRO\n         INNER &A\n         CALL  &A\n         MEND\n",
+    )
+    src = "         CSECT\nHERE     WAITIT TEN,ID=42\n         WAITIT TWO\n"
+    assert _asm_listed(src, dirs) == [
+        (2, "stimer", "WAIT,BINTVL=TEN", "waitit.mac"),
+        (2, "wto", "'W42X'", "waitit.mac"),
+        (2, "call", "TEN", "inner.mac"),
+        (3, "stimer", "WAIT,BINTVL=TWO", "waitit.mac"),
+        (3, "wto", "'W00X'", "waitit.mac"),
+        (3, "call", "TWO", "inner.mac"),
+    ]
+    assert _asm_listed(src) == [  # no library: the macro is named, not dropped
+        (2, "macro", "WAITIT TEN,ID=42", None),
+        (3, "macro", "WAITIT TWO", None),
+    ]
+
+
+def test_copy_members_are_read_and_a_missing_or_recursive_one_is_kept(tmp_path: Path) -> None:
+    dirs = _maclib(
+        tmp_path,
+        io="         COPY  DCBS\n         PUT   OUTF,REC\n",
+        dcbs="OUTF     DCB   DDNAME=OUTDD\n         EXEC CICS RETURN END-EXEC\n",
+        again="         COPY  AGAIN\n",
+    )
+    src = "         COPY  IO\n         COPY  NOTHERE\n         COPY  AGAIN\n"
+    assert _asm_listed(src, dirs) == [
+        (1, "cics", None, "dcbs.mac"),
+        (1, "put", "OUTF", "io.mac"),
+        (2, "copy", "COPY NOTHERE", None),
+        (3, "copy", "COPY AGAIN", "again.mac"),
+    ]
+    assert K.source_effects(src, cobol=False, macro_dirs=dirs)[1]["ddname"] == "OUTDD"
+
+
+def test_a_definition_in_the_source_counts_only_where_invoked() -> None:
+    define = "         MACRO\n         SAY   &M\n         WTO   &M\n         EXEC CICS RETURN END-EXEC\n         MEND\n"
+    assert _asm_listed(define) == []
+    got = _asm_listed(define + "         SAY   'HI'\n")
+    assert [(line, kind, text) for line, kind, text, _ in got] == [(6, "wto", "'HI'"), (6, "cics", None)]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "         AIF   ('&A' EQ '').X\n         WTO   &A\n.X       ANOP\n",
+        "         &OTHER 'X'\n",
+        "         SELF  &A\n         WTO   &A\n",
+    ],
+)
+def test_a_macro_that_cannot_be_expanded_is_kept_whole(tmp_path: Path, body: str) -> None:
+    dirs = _maclib(tmp_path, self=f"         MACRO\n         SELF  &A\n{body}         MEND\n")
+    got = _asm_listed("         SELF  WTO\n", dirs)
+    assert (1, "macro", "SELF WTO", "self.mac") in got
+    assert all(line == 1 for line, *_ in got)
+
+
+def test_conditional_assembly_with_no_effect_lists_nothing(tmp_path: Path) -> None:
+    body = "         MACRO\n         PAD\n         AIF   (1 EQ 1).X\n         DS    F\n.X       ANOP\n         MEND\n"
+    assert _asm_listed("         PAD\n", _maclib(tmp_path, pad=body)) == []
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        ("         ESTAE RECOVER\n", [(1, "macro", "ESTAE RECOVER", None)]),
+        ("         &OP   A\n", [(1, "macro", "&OP A", None)]),
+        ("         AIF   (&X EQ 1).SKIP\n", [(1, "conditional_assembly", "AIF (&X", None)]),
+        ("         AGO   .SKIP\n", [(1, "conditional_assembly", "AGO .SKIP", None)]),
+        (
+            "         AGO   .S\n         WTO   'A'\n.S       ANOP\n",
+            [(1, "conditional_assembly", "AGO .S", None), (2, "wto", "'A'", None)],
+        ),
+    ],
+)
+def test_what_the_reader_cannot_interpret_is_named(src: str, expected: list) -> None:
+    assert _asm_listed(src) == expected
+
+
+def test_an_unknown_operation_in_a_copy_member_or_a_macro_body_is_named(tmp_path: Path) -> None:
+    dirs = _maclib(
+        tmp_path,
+        part="         NOSUCH A\n         AGO   .X\n",
+        wrap="         MACRO\n         WRAP\n         OTHER B\n         MEND\n",
+    )
+    assert _asm_listed("         COPY  PART\n         WRAP\n", dirs) == [
+        (1, "macro", "NOSUCH A", "part.mac"),
+        (1, "conditional_assembly", "AGO .X", "part.mac"),
+        (2, "macro", "OTHER B", "wrap.mac"),
+    ]
+
+
+def test_instructions_directives_and_storage_macros_are_not_reported() -> None:
+    ops = (
+        "USING LR STM LM MVC CLC CLI BE BNER JZ JLNE BRNZ BRC AP ZAP EDMK PACK TRT BCT BAS LA ICM SLL SR EX DC DS "
+        "DSECT CSECT LTORG EJECT PRINT MNOTE SETC GBLA ANOP DFHEIENT DFHEISTG DFHEIEND DCB DCBE GETMAIN FREEMAIN "
+        "SAVE END"
+    ).split()
+    assert _asm("".join(f"         {op:<9}A,B\n" for op in ops)) == []
+
+
+def test_not_recognised_and_conditional_assembly_render() -> None:
+    c = K.build_contract("Demo", JAVA, "         ESTAE R\n         AGO   .X\n", "X.asm")
+    md = K.render_markdown(c)
+    assert "- line 1: Assembler operation not recognised (a macro not given" in md
+    assert "- line 2: Assembler conditional assembly, not evaluated" in md
+
+
+_DCBS = "IN1      DCB   DDNAME=A,MACRF=GL\nIN2      DCB   DDNAME=B,MACRF=GM\n"
+
+
+@pytest.mark.parametrize(
+    "setup",
+    [
+        "         LA    2,IN1\n",
+        "R2       EQU   2\n         LAY   R2,IN1\n",
+        "LOOP     LA    2,IN1\n",
+        "         LA    2,IN2\n         LA    2,IN1\n",
+        "         LA    2,IN1\n         L     3,SAVE\n         LM    4,6,SAVE\n         ST    2,SAVE\n",
+        "         LA    2,IN1\n         GET   IN2,REC\n         CLI   REC,0\n         BE    DONE\n",
+    ],
+)
+def test_a_register_dcb_operand_is_resolved_by_the_la_that_reaches_it(setup: str) -> None:
+    (got,) = [e for e in _asm(_DCBS + setup + "         GET   (2),REC\n") if e.get("file") == "(2)"]
+    assert (got["dcb"], got["ddname"]) == ("IN1", "A") and "candidates" not in got
+
+
+@pytest.mark.parametrize(
+    ("setup", "candidates"),
+    [
+        ("         LA    2,IN1\nLOOP     DS    0H\n", ["IN1"]),
+        ("         LA    2,IN1\n         B     ON\n", ["IN1"]),
+        ("         LA    2,IN1\n         EXEC  CICS GETMAIN SET(2) LENGTH(8)\n", ["IN1"]),
+        ("         LA    2,IN1\n         MVCL  2,4\n", ["IN1"]),
+        ("         LA    2,IN1\n         NOSUCH\n", ["IN1"]),
+        ("         LA    2,IN1\n         BE    *+8\n", ["IN1"]),
+        ("         LA    2,IN1\n         L     RX,SAVE\n", ["IN1"]),
+        ("         LA    2,IN1\n         L     2,SAVE\n", None),
+        ("         LA    2,AREA\n", None),
+        ("         LA    2,IN1\n         LM    14,12,12(13)\n", None),
+        ("         LA    2,IN1\n         BAS   2,SUB\n", None),
+        ("", None),
+    ],
+)
+def test_a_register_the_walk_cannot_follow_is_left_unresolved(setup: str, candidates: list | None) -> None:
+    (got,) = [e for e in _asm(_DCBS + setup + "         GET   (2),REC\n") if e["kind"] == "get"]
+    assert got["file"] == "(2)" and got.get("candidates") == candidates and "dcb" not in got and "ddname" not in got
+
+
+def test_a_labelled_file_macro_is_not_resolved_from_the_line_above() -> None:
+    (got,) = [e for e in _asm(_DCBS + "         LA    2,IN1\nNEXT     GET   (2),REC\n") if e["kind"] == "get"]
+    assert "dcb" not in got and got["candidates"] == ["IN1"]
+
+
+def test_open_and_close_name_the_dcb_their_register_holds() -> None:
+    src = _DCBS + "         LA    2,IN1\n         LA    3,IN2\n         OPEN  ((2),INPUT,(3))\n         CLOSE ((2))\n"
+    got = [(e["kind"], e["file"], e.get("dcb")) for e in _asm(src) if e["kind"] in ("open", "close")]
+    assert got == [("open", "(2)", "IN1"), ("open", "(3)", "IN2"), ("close", "(2)", "IN1")]
+
+
+def test_locate_mode_says_where_the_record_is() -> None:
+    got = _asm(_DCBS + "         GET   IN1\n         GET   IN2,REC\n         LA    3,IN1\n         GET   (3)\n")
+    assert [e.get("locate") for e in got] == [True, None, True]
+    md = K.render_markdown(
+        K.build_contract("Demo", JAVA, _DCBS + "         LA    3,IN1\n         GET   (3)\n", "a.asm")
+    )
+    assert "(locate mode: register 1 has the record's address) (the register holds DCB `IN1`)" in md
+    md = K.render_markdown(
+        K.build_contract("Demo", JAVA, _DCBS + "         LA    3,IN1\nX        GET   (3)\n", "a.asm")
+    )
+    assert "(the register is loaded with `IN1`; check other callers)" in md
+
+
+def test_pinned_carddemo_assembler_reads_its_macro_libraries() -> None:
+    app = _corpus("aws-mainframe-modernization-carddemo") / "app"
+    dirs = [app / "asm", app / "maclib"]
+    listed = _asm_listed(read_source(app / "asm/MVSWAIT.asm").text, dirs)
+    got = [e for e in listed if e[1] not in ("end", "return_code")]
+    assert [(kind, text, member) for _, kind, text, member in got] == [("stimer", "WAIT,BINTVL=BINLBL", "ASMWAIT.mac")]
+    text = read_source(app / "asm/MVSWAIT.asm").text.splitlines()
+    assert text[got[0][0] - 1].split()[0] == "ASMWAIT"
+    text = read_source(app / "asm/COBDATFT.asm").text
+    assert [k for _, k, *_ in _asm_listed(text, dirs) if k not in ("end", "return_code")] == []
+    assert [e for e in _asm_listed(text) if e[1] == "copy"] == [
+        (e, "copy", "COPY COCDATFT", None)
+        for e, line in enumerate(read_source(app / "asm/COBDATFT.asm").text.splitlines(), 1)
+        if line.split()[:2] == ["COPY", "COCDATFT"]
+    ]
+
+
+def test_assembler_service_macros_render_and_are_deterministic(tmp_path: Path) -> None:
+    dirs = _maclib(tmp_path, say="         MACRO\n         SAY\n         WTO   'HI'\n         MEND\n")
+    src = "         CALL  SUB1,(A)\n         LINK  EPLOC=N\n         SAY\n         COPY  GONE\n"
+    c = K.build_contract("Demo", JAVA, src, "X.asm", macro_dirs=dirs)
+    md = K.render_markdown(c)
+    assert "- line 1: Assembler CALL of program `SUB1`: `SUB1,(A)`" in md
+    assert "- line 2: Assembler LINK of the program taken from `N`: `EPLOC=N`" in md
+    assert "- line 3 (from `say.mac`): Assembler WTO: `'HI'`" in md
+    assert "- line 4: Assembler COPY (unparsed, keep as is): `COPY GONE`" in md
+    assert K.to_json(c) == K.to_json(K.build_contract("Demo", JAVA, src, "X.asm", macro_dirs=dirs))
+
+
+def test_assembler_exec_statements_need_no_end_exec() -> None:
+    src = (
+        "         EXEC CICS ASSIGN APPLID(APPLID) NOHANDLE\n"
+        "* EXEC CICS ABEND\n"
+        + _cont("         EXEC CICS VERIFY USERID(USERID) PASSWORD(PASSWORD)")
+        + "              NOHANDLE\n"
+        + "         EXEC CICS RETURN\n"
+    )
+    got = K.source_effects(src, cobol=False)
+    assert [(e["line"], e["kind"], e["verb"], sorted(e["options"])) for e in got] == [
+        (1, "cics", "ASSIGN", ["APPLID", "NOHANDLE"]),
+        (3, "cics", "VERIFY", ["NOHANDLE", "PASSWORD", "USERID"]),
+        (5, "cics", "RETURN", []),
+    ]
+
+
+@pytest.mark.parametrize("name", ["ZECS002.asm", "ZECSNC.asm"])
+def test_pinned_zecs_assembler_lists_every_exec_cics(name: str) -> None:
+    text = read_source(_corpus("zecs") / "Source" / name).text
+    written = [n for n, ln in enumerate(text.splitlines(), 1) if not ln.startswith(("*", ".*")) and "EXEC CICS" in ln]
+    got = K.source_effects(text, cobol=False)
+    assert [e["line"] for e in got if e["kind"] == "cics"] == written
+    assert all(e["verb"] for e in got if e["kind"] == "cics")
+
+
+def _ends(src: str) -> list[tuple]:
+    return [
+        (e["line"], e["text"], e.get("conditional", False), e.get("internal", False))
+        for e in K.source_effects(src, cobol=False)
+        if e["kind"] == "end"
+    ]
+
+
+def _r15(src: str) -> list[str]:
+    return [e["text"] for e in K.source_effects(src, cobol=False) if e["kind"] == "return_code"]
+
+
+def test_every_dcb_attribute_is_listed_as_written_and_none_is_invented() -> None:
+    src = (
+        _cont("F1       DCB   DDNAME=D1,DSORG=PS,RECFM=VBA,LRECL=137,BLKSIZE=27998,")
+        + _cont("               MACRF=(GM,PL),EODAD=E1,SYNAD=S1,")
+        + "               EXLST=X1,BUFNO=5,LRECLX=9\n"
+        + "F2       DCB   BUFNO=2\n"
+        + "         OPEN  (F1,,F2)\n"
+    )
+    assert _asm(src) == [
+        {
+            "kind": "open",
+            "file": "F1",
+            "mode": "INPUT",
+            "ddname": "D1",
+            "dsorg": "PS",
+            "recfm": "VBA",
+            "lrecl": "137",
+            "blksize": "27998",
+            "macrf": "(GM,PL)",
+            "eodad": "E1",
+            "synad": "S1",
+            "exlst": "X1",
+        },  # fmt: skip
+        {"kind": "open", "file": "F2", "mode": "INPUT"},
+    ]
+    md = K.render_markdown(K.build_contract("Demo", JAVA, src, "X.asm"))
+    assert "RECFM `VBA`, LRECL `137`, BLKSIZE `27998`, MACRF `(GM,PL)`" in md
+
+
+def test_the_dcbe_takes_precedence_and_a_missing_one_is_named() -> None:
+    src = (
+        "F1       DCB   DDNAME=D1,BLKSIZE=80,EODAD=OLD,SYNAD=KEPT,DCBE=X1\n"
+        "X1       DCBE  BLKSIZE=0,EODAD=NEW,RMODE31=BUFF\n"
+        "F2       DCB   DDNAME=D2,EODAD=E2,DCBE=GONE\n"
+        "         CLOSE (F1,,F2)\n"
+    )
+    assert _asm(src) == [
+        {"kind": "close", "file": "F1", "ddname": "D1", "blksize": "0", "eodad": "NEW", "synad": "KEPT"},
+        {"kind": "close", "file": "F2", "ddname": "D2", "eodad": "E2", "dcbe": "GONE"},
+    ]
+
+
+@pytest.mark.parametrize(
+    ("statement", "conditional"),
+    [
+        ("BR    14", False),
+        ("BR    R14", False),
+        ("BR    RET", False),
+        ("BCR   15,14", False),
+        ("BCR   B'1111',R14", False),
+        ("BCR   X'F',14", False),
+        ("BCR   8,14", True),
+        ("BZR   R14", True),
+        ("BNER  14", True),
+        ("BSM   0,14", False),
+        ("RETURN (14,12),RC=0", False),
+        ("DFHEIRET RCREG=15", False),
+    ],
+)
+def test_every_return_form_is_a_program_end(statement: str, conditional: bool) -> None:
+    got = _ends(f"RET      EQU   14\n         {statement}\n")
+    assert got == [(2, " ".join(statement.split()), conditional, False)]
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "BR    1",
+        "BR    R10",
+        "BCR   0,14",
+        "BSM   14,15",
+        "B     RETURN",
+        "BALR  14,15",
+        "BR    NOWHERE",
+        "BCR   15,R1",
+    ],
+)
+def test_a_branch_that_is_no_return_ends_nothing(statement: str) -> None:
+    assert _ends(f"         {statement}\n") == []
+    assert _r15(f"         SR    15,15\n         {statement}\n") == []
+
+
+def test_a_return_is_marked_when_the_source_calls_its_own_labels_through_14() -> None:
+    src = "         BAS   R14,SUB\n         RETURN\nSUB      BR    R14\n"
+    assert _ends(src) == [(2, "RETURN", False, False), (3, "BR R14", False, True)]
+    md = K.render_markdown(K.build_contract("Demo", JAVA, src, "X.asm"))
+    assert "Assembler program end `BR R14` (may be an internal subroutine's return)" in md
+    assert "Assembler program end `RETURN`\n" in md
+    assert _ends("         BAS   R10,SUB\n         BR    14\n") == [(2, "BR 14", False, False)]
+
+
+def test_every_instruction_that_sets_register_15_is_listed() -> None:
+    writes = ["SR    15,15", "LA    R15,8", "LH    RC,CODE", "LM    14,12,12(13)", "LM    R15,R1,AREA",
+              "LM    R2,R15,AREA", "M     14,=F'2'", "DR    R14,R3", "SLDL  14,4", "L     X'F',SAVE"]  # fmt: skip
+    others = ["ST    15,SAVE", "C     15,=F'0'", "CR    15,15", "LTR   R15,R15", "LR    15,15", "BALR  14,15",
+              "LM    R0,R2,AREA", "LM    R2,R12,AREA", "M     2,=F'2'", "LA    14,8", "MVC   15(4,1),X"]  # fmt: skip
+    src = "RC       EQU   15\n" + "".join(f"         {s}\n" for s in writes + others)
+    assert _r15(src) == []  # no return: register 15 is nobody's return code
+    assert _r15(src + "         BR    14\n") == [" ".join(s.split()) for s in writes]
+    md = K.render_markdown(K.build_contract("Demo", JAVA, src + "         BR 14\n", "X.asm"))
+    assert "Assembler sets register 15, where the return code is left: `SR 15,15`" in md
+
+
+@pytest.mark.parametrize(
+    ("app", "program", "listed"),
+    [
+        (CARDDEMO, "app/asm/COBDATFT.asm", [(60, "return_code"), (61, "return_code"), (62, "end")]),
+        (CARDDEMO, "app/asm/MVSWAIT.asm", [(24, "return_code"), (27, "end")]),
+        ("zecs", "Source/ZECS002.asm", [(239, "end"), (249, "end"), (259, "end"), (308, "end")]),
+        ("zecs", "Source/ZECSNC.asm", [(232, "end")]),
+    ],
+)
+def test_pinned_burned_assembler_ends_are_listed_exactly(app: str, program: str, listed: list) -> None:
+    root = _corpus(app)
+    dirs = [root / "app/asm", root / "app/maclib"] if app == CARDDEMO else []
+    got = K.source_effects(read_source(root / program).text, cobol=False, macro_dirs=dirs)
+    assert [(e["line"], e["kind"]) for e in got if e["kind"] in ("end", "return_code")] == listed
+    assert [e.get("internal", False) for e in got if e["kind"] == "end"] == [app == "zecs"] * sum(
+        kind == "end" for _, kind in listed
+    )
+
+
+@pytest.mark.parametrize(
+    "body, conditions",
+    [
+        (
+            "ON EXCEPTION CONTINUE NOT ON EXCEPTION CONTINUE END-CALL.",
+            ["ON EXCEPTION", "NOT ON EXCEPTION"],
+        ),
+        ("NOT EXCEPTION CONTINUE EXCEPTION CONTINUE.", ["NOT ON EXCEPTION", "ON EXCEPTION"]),
+        ("OVERFLOW CONTINUE NOT ON OVERFLOW CONTINUE.", ["ON OVERFLOW", "NOT ON OVERFLOW"]),
+        (
+            "ON EXCEPTION CALL 'B' ON EXCEPTION CONTINUE END-CALL\n    NOT ON EXCEPTION CONTINUE END-CALL.",
+            ["ON EXCEPTION", "NOT ON EXCEPTION"],
+        ),
+        # STRING takes OVERFLOW only, so the NOT ON EXCEPTION after it is the CALL's
+        (
+            "ON EXCEPTION STRING WS-A DELIMITED BY SIZE INTO WS-B\n    NOT ON EXCEPTION CONTINUE.",
+            ["ON EXCEPTION", "NOT ON EXCEPTION"],
+        ),
+        # DISPLAY takes no phrase in IBM's COBOL
+        ("ON EXCEPTION DISPLAY 'X' NOT ON EXCEPTION CONTINUE.", ["ON EXCEPTION", "NOT ON EXCEPTION"]),
+        # an END-IF closes the CALL nested inside it
+        (
+            "ON EXCEPTION IF A CALL 'B' END-IF\n    NOT ON EXCEPTION CONTINUE END-CALL.",
+            ["ON EXCEPTION", "NOT ON EXCEPTION"],
+        ),
+        ("ON EXCEPTION CALL 'B' NOT ON EXCEPTION CONTINUE.", ["ON EXCEPTION"]),
+        ("END-CALL ADD 1 TO X ON SIZE ERROR CONTINUE.", None),
+    ],
+)
+def test_call_keeps_every_condition_phrase_of_its_own(body: str, conditions: list | None) -> None:
+    e = _calls_of(f"CALL 'S'\n    {body}")[0]
+    assert e.get("conditions") == conditions
+
+
+def test_a_call_in_an_if_stops_at_its_end_if() -> None:
+    e = _calls_of("IF A CALL 'S' ON OVERFLOW CONTINUE END-IF\n    CALL 'T' ON EXCEPTION CONTINUE.")[0]
+    assert e["conditions"] == ["ON OVERFLOW"]
+
+
+def test_dynamic_call_and_cancel_list_the_names_the_source_gives() -> None:
+    src = "".join(
+        f"       {line}\n"
+        for line in (
+            "DATA DIVISION.",
+            "WORKING-STORAGE SECTION.",
+            " 01 WS-PGM PIC X(8) VALUE 'ALPHA'.",
+            " 01 WS-SRC PIC X(8) VALUE 'GAMMA'.",
+            " 01 WS-NONE PIC X(8).",
+            "PROCEDURE DIVISION.",
+            "    MOVE 'BETA' TO WS-PGM.",
+            "    MOVE WS-SRC TO WS-PGM.",
+            "    CALL WS-PGM.",
+            "    CANCEL WS-PGM.",
+            "    CALL WS-NONE.",
+            "    CALL WS-PGM (1).",
+            "    CALL WS-PGM OF WS-G.",
+        )
+    )
+    effects = K.source_effects(src)
+    got = [e.get("candidates") for e in effects if e["kind"] in ("call", "cancel")]
+    assert got == [["ALPHA", "BETA", "GAMMA"], ["ALPHA", "BETA", "GAMMA"], None, None, None]
+    md = K.render_markdown(K.build_contract("Demo", JAVA, src, "x.cbl"))
+    assert md.count("others possible: `ALPHA`, `BETA`, `GAMMA`") == 2
+
+
+def test_dynamic_call_reads_a_value_from_a_copybook() -> None:
+    from gitgalaxy.tools.cobol_to_java.det.source import Line
+
+    lines = [
+        Line(" 01 LIT-PGM PIC X(8) VALUE 'DSNTIAC'.", "lib/W.cpy", 1),
+        Line(" PROCEDURE DIVISION.", "DEMO.cbl", 2),
+        Line("     CALL LIT-PGM.", "DEMO.cbl", 3),
+    ]
+    (e,) = [e for e in K.expanded_effects(lines, "DEMO.cbl") if e["kind"] == "call"]
+    assert e["candidates"] == ["DSNTIAC"]
+
+
+def _translated(
+    tmp: Path, data: list[str], proc: list[str], copies: dict[str, str] | None = None, kind: str = "call"
+) -> list[dict]:
+    """The CALL (or `kind`) effects of the contract of a translated program (no estate: none of the names has a callee)."""
+    pytest.importorskip("tree_sitter_language_pack")
+    from test_det_programs import program
+
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    src = tmp / "DEMO.cbl"
+    src.write_text(program("DEMO", data, proc), encoding="utf-8")
+    for name, text in (copies or {}).items():
+        (tmp / name).write_text(text, encoding="utf-8")
+    res = P.translate(src, [tmp], "public class DemoService {\n}\n", "demo", None, tmp / "project")
+    c = K.build_contract(res.service, res.java, src.read_text(encoding="utf-8"), "DEMO.cbl",
+                         source_lines=res.source_lines, program=str(src), dynamic_calls=res.dynamic_calls)  # fmt: skip
+    return [e for e in c["effects"] if e["kind"] == kind]
+
+
+_TABLE = [
+    "01 TBL.",
+    "   05 FILLER PIC X(8) VALUE 'CALLEEA'.",
+    "   05 FILLER PIC X(8) VALUE 'CALLEEB'.",
+    "01 TBL-R REDEFINES TBL.",
+    "   05 T-NAME PIC X(8) OCCURS 2 TIMES.",
+    "01 PGM PIC X(8).",
+]
+
+
+@pytest.mark.parametrize(
+    "data, proc, names",
+    [
+        (["01 PGM PIC X(8) VALUE 'ALPHA'."], ["CALL PGM"], ["ALPHA"]),
+        (["01 PGM PIC X(8)."], ["MOVE 'BETA' TO PGM", "CALL PGM"], ["BETA"]),
+        (_TABLE, ["MOVE T-NAME(2) TO PGM", "CALL PGM"], ["CALLEEB"]),
+        (["01 PGM PIC X(8) VALUE 'ALPHA'.", "01 X PIC 9."],
+         ["IF X = 1", "    MOVE 'BETA' TO PGM", "END-IF", "CALL PGM"], ["ALPHA", "BETA"]),  # fmt: skip
+        (["01 G.", "   05 PGM PIC X(8) VALUE 'ALPHA'."], ["CALL PGM IN G"], ["ALPHA"]),
+        (["01 PGM PIC X(8) VALUE 'ALPHA'."], ["CALL PGM ON EXCEPTION CONTINUE END-CALL"], ["ALPHA"]),
+    ],
+    ids=["value", "move", "value-table", "two-values", "qualified", "on-exception"],
+)  # fmt: skip
+def test_a_dynamic_call_lists_every_name_the_item_holds(
+    tmp_path: Path, data: list[str], proc: list[str], names: list[str]
+) -> None:
+    (e,) = _translated(tmp_path, data, proc)
+    assert e["targets"] == names and "candidates" not in e
+    listed = ", ".join(f"`'{n}'`" for n in names)
+    assert f"(the names it can hold when the CALL runs: {listed})" in K._effect_line(e)
+
+
+@pytest.mark.parametrize(
+    "data, proc",
+    [
+        (["01 PGM PIC X(8) VALUE 'ALPHA'.", "01 X PIC X(8)."], ["MOVE X TO PGM", "CALL PGM"]),
+        (["01 PGM PIC X(8) VALUE 'ALPHA'."], ["STRING 'BE' 'TA' DELIMITED BY SIZE INTO PGM", "CALL PGM"]),
+        (["01 PGM PIC X(8) VALUE 'ALPHA'."], ["CALL 'SETNAME' USING PGM", "CALL PGM"]),
+        (_TABLE + ["01 I PIC 9."], ["MOVE T-NAME(I) TO PGM", "CALL PGM"]),
+    ],
+    ids=["unknown-move", "string", "passed-to-call", "computed-subscript"],
+)
+def test_a_dynamic_call_of_an_unknown_item_claims_no_targets(tmp_path: Path, data: list[str], proc: list[str]) -> None:
+    assert not any("targets" in e for e in _translated(tmp_path, data, proc))
+
+
+def test_a_dynamic_call_from_a_copybook_has_targets_on_the_member_s_line(tmp_path: Path) -> None:
+    member = "       CALL-IT.\n           CALL PGM.\n"
+    (e,) = _translated(
+        tmp_path, ["01 PGM PIC X(8) VALUE 'ALPHA'."], ["PERFORM CALL-IT", "GOBACK.", "COPY CALLIT."],
+        {"CALLIT.cpy": member},
+    )  # fmt: skip
+    assert (e["copybook"], e["line"], e["targets"]) == ("CALLIT.cpy", 2, ["ALPHA"])
+
+
+def test_two_calls_on_one_line_number_claim_nothing_if_one_is_unknown() -> None:
+    from types import SimpleNamespace as NS
+
+    from gitgalaxy.tools.cobol_to_java.det import dyncall as DYN
+
+    pytest.importorskip("tree_sitter_language_pack")
+
+    def call(name: str):
+        return DYN.S.Stmt("CALL", 7, f"CALL {name}", data={"dynamic": DYN.E.Ref(name)})
+
+    gen = NS(p=NS(proc=NS(paragraphs=[NS(body=[call("PGM"), call("PGM")])])))
+    answers = iter([["A"], DYN.Unknown("no")])
+
+    def values(_gen, _s, _ref=None, tables=False):
+        got = next(answers)
+        if isinstance(got, Exception):
+            raise got
+        return got
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(DYN, "values", values)
+        assert DYN.resolved(gen) == ()
+        answers = iter([["A"], ["B"]])
+        assert DYN.resolved(gen) == ((7, "PGM", ("A", "B")),)
+
+
+def test_the_value_table_call_of_dbb_epscsmrt_names_its_program(tmp_path: Path) -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    app = _corpus("dbb-mortgage-application") / "zBuilder/MortgageApplication"
+    src = app / "cobol/epscsmrt.cbl"
+    stub = "public class EpscsmrtService {\n}\n"
+    res = P.translate(src, [app / "copybook", app / "cobol"], stub, "demo", None, tmp_path / "project")
+    assert [(line, names) for line, _, names in res.dynamic_calls] == [(48, ("EPSMPMT",))]
+
+
+def _linked(tmp: Path, data: list[str], proc: list[str], copies: dict[str, str] | None = None) -> list[dict]:
+    """The CICS LINK / XCTL effects of the translated program's contract."""
+    effects = _translated(tmp, data, proc, copies, kind="cics")
+    return [e for e in effects if e["verb"] in ("LINK", "XCTL")]
+
+
+_PGM = ["01 PGM PIC X(8) VALUE 'ALPHA'."]
+_LINK = "EXEC CICS LINK PROGRAM(PGM) END-EXEC"
+
+
+@pytest.mark.parametrize(
+    "data, proc, names",
+    [
+        (_PGM, [_LINK], [["ALPHA"]]),
+        (["01 W PIC X.", "LOCAL-STORAGE SECTION.", "01 PGM PIC X(8) VALUE 'ALPHA'."], [_LINK], [["ALPHA"]]),
+        (_PGM, ["EXEC CICS XCTL PROGRAM(PGM) END-EXEC"], [["ALPHA"]]),
+        (["01 PGM PIC X(8)."], ["MOVE 'BETA' TO PGM", _LINK], [["BETA"]]),
+        (_TABLE, ["MOVE T-NAME(2) TO PGM", _LINK], [["CALLEEB"]]),
+        (["01 G.", "   05 PGM PIC X(8) VALUE 'ALPHA'."], ["EXEC CICS LINK PROGRAM(PGM OF G) END-EXEC"], [["ALPHA"]]),
+        (_PGM, ["exec cics link Program ( pgm ) end-exec"], [["ALPHA"]]),
+        (_PGM + ["01 C PIC X(10).", "01 R PIC S9(8) COMP."],
+         ["EXEC CICS LINK", "    PROGRAM(PGM)", "    COMMAREA(C) RESP(R)", "END-EXEC"], [["ALPHA"]]),  # fmt: skip
+        (_PGM, [_LINK, "EXEC CICS XCTL PROGRAM(PGM) END-EXEC", _LINK], [["ALPHA"]] * 3),
+        (_PGM, ["EXEC CICS LOAD PROGRAM(PGM) END-EXEC", "EXEC CICS HANDLE ABEND PROGRAM(PGM) END-EXEC", _LINK],
+         [["ALPHA"]]),  # fmt: skip
+    ],
+    ids=["link", "local-storage", "xctl", "move", "value-table", "qualified", "spacing", "multi-line", "repeated", "load-handle"],
+)  # fmt: skip
+def test_a_cics_program_data_name_lists_every_name(
+    tmp_path: Path, data: list[str], proc: list[str], names: list[list[str]]
+) -> None:
+    got = _linked(tmp_path, data, proc)
+    assert [e.get("targets") for e in got] == names
+    assert all("candidates" not in e for e in got)
+
+
+@pytest.mark.parametrize(
+    "data, proc",
+    [
+        (["01 G.", "   05 PGM PIC X(8) VALUE 'ALPHA'.", "01 H PIC X(8)."], ["MOVE H TO G", _LINK]),
+        (["01 G.", "   05 PGM PIC X(8) VALUE 'ALPHA'."], ["EXEC CICS LINK PROGRAM(PGM) COMMAREA(G) END-EXEC"] * 2),
+        (_PGM, ["EXEC CICS ASSIGN PROGRAM(PGM) END-EXEC", _LINK]),
+        (_PGM, ["EXEC CICS INQUIRE PROGRAM(PGM) NEXT END-EXEC", _LINK]),
+        (_PGM, ["EXEC CICS LINK PROGRAM(PGM(1:4)) END-EXEC"]),
+        (["01 X PIC X."], ["EXEC CICS LINK PROGRAM(NOWHERE) END-EXEC"]),
+    ],
+    ids=["group-move", "commarea-holds-it", "assign", "inquire-next", "refmod", "undeclared"],
+)
+def test_a_cics_program_data_name_claims_no_targets_when_unknown(
+    tmp_path: Path, data: list[str], proc: list[str]
+) -> None:
+    got = _linked(tmp_path, data, proc)
+    assert got and all("targets" not in e for e in got)
+
+
+def test_a_literal_cics_program_adds_no_keys(tmp_path: Path) -> None:
+    (e,) = _linked(tmp_path, _PGM, ["EXEC CICS LINK PROGRAM('OTHER') END-EXEC"])
+    assert "targets" not in e and "candidates" not in e
+
+
+def test_a_cics_program_value_from_a_copybook_is_a_target(tmp_path: Path) -> None:
+    (e,) = _linked(tmp_path, ["COPY W."], [_LINK], {"W.cpy": "       01 PGM PIC X(8) VALUE 'ALPHA'.\n"})
+    assert e["targets"] == ["ALPHA"]
+
+
+def test_an_unresolved_cics_program_lists_candidates_and_both_render() -> None:
+    src = "".join(
+        f"       {line}\n"
+        for line in (
+            "PROCEDURE DIVISION.",
+            "    MOVE 'ALPHA' TO PGM.",
+            "    EXEC CICS LINK PROGRAM(PGM) END-EXEC.",
+            "    EXEC CICS XCTL PROGRAM(PGM) END-EXEC.",
+            "    EXEC CICS LINK PROGRAM('BETA') END-EXEC.",
+        )
+    )
+    c = K.build_contract("Demo", JAVA, src, "x.cbl")
+    assert [e.get("candidates") for e in c["effects"] if e["kind"] == "cics"] == [["ALPHA"], ["ALPHA"], None]
+    md = K.render_markdown(c)
+    assert md.count("others possible: `ALPHA`") == 2
+    c["effects"] = K._add_targets(c["effects"], ((3, "PGM", ("ALPHA",)),))
+    assert "(the names it can hold when the command runs: `'ALPHA'`)" in K.render_markdown(c)
+
+
+def test_a_call_after_a_link_of_the_same_item_still_resolves(tmp_path: Path) -> None:
+    (e,) = _translated(tmp_path, _PGM, [_LINK, "CALL PGM"])
+    assert e["targets"] == ["ALPHA"]
+
+
+@pytest.mark.parametrize(
+    "corpus, source, copies, item, names",
+    [
+        ("cics-banking-sample-application-cbsa", "src/base/cobol_src/INQCUST.cbl", "src/base/cobol_copy",
+         "WS-ABEND-PGM", ("ABNDPROC",)),  # fmt: skip
+        ("cics-genapp", "base/src/lgupdb01.cbl", "base/src", "LGUPVS01", ("LGUPVS01",)),
+    ],
+    ids=["cbsa", "genapp"],
+)  # fmt: skip
+def test_the_links_of_the_burned_estates_name_their_programs(
+    tmp_path: Path, corpus: str, source: str, copies: str, item: str, names: tuple
+) -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    root = _corpus(corpus)
+    stub = "public class DemoService {\n}\n"
+    res = P.translate(root / source, [root / copies], stub, "demo", None, tmp_path / "project")
+    got = {(name, n) for _, name, n in res.dynamic_calls}
+    assert (item, names) in got
+
+
+@pytest.mark.parametrize(
+    "repository, clocks",
+    [
+        ("FUNCTION ALL INTRINSIC.", 2),
+        ("FUNCTION UPPER-CASE CURRENT-DATE INTRINSIC.", 2),
+        ("FUNCTION UPPER-CASE INTRINSIC.", 1),
+        ("CLASS C AS 'x'.", 1),
+    ],
+)
+def test_current_date_without_function_needs_the_repository(repository: str, clocks: int) -> None:
+    src = "".join(
+        f"       {line}\n"
+        for line in (
+            "ENVIRONMENT DIVISION.",
+            "CONFIGURATION SECTION.",
+            "REPOSITORY.",
+            f"    {repository}",
+            "PROCEDURE DIVISION.",
+            "    MOVE CURRENT-DATE TO WS-A.",
+            "    MOVE FUNCTION CURRENT-DATE TO WS-B.",
+        )
+    )
+    assert len([e for e in K.source_effects(src) if e["kind"] == "clock"]) == clocks
+
+
+# ---- several programs in one source: one contract each --------------------------------------------------------------
+
+PKG = "com.example.sib"
+
+
+def _program(name: str, body: list[str], data: list[str] = [], inner: list[str] = []) -> list[str]:  # noqa: B006
+    """One program in area A / B columns; `inner` are whole programs nested in it."""
+    lines = ["IDENTIFICATION DIVISION.", f"PROGRAM-ID. {name}."]
+    if data:
+        lines += ["DATA DIVISION.", "WORKING-STORAGE SECTION.", *data]
+    return [*lines, "PROCEDURE DIVISION.", *(f"    {s}" for s in body), *inner, f"END PROGRAM {name}."]
+
+
+def _contracts(tmp_path: Path, lines: list[str], members: dict[str, list[str]] = {}):  # noqa: B006
+    """(translation Result, {PROGRAM-ID: contract}) of a source translated as the forge does, written as det_port does."""
+    pytest.importorskip("tree_sitter_language_pack")
+    import det_port
+
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    src = tmp_path / "MAINP.cbl"
+    for path, text in ((src, lines), *((tmp_path / n, t) for n, t in members.items())):
+        path.write_text("".join(f"{'':7}{ln}\n" for ln in text), encoding="utf-8")
+    project = tmp_path / "project"
+    (project / "src/main/java" / PKG.replace(".", "/") / "service").mkdir(parents=True)
+    r = P.translate(src, [tmp_path], "public class MainpService {\n}\n", PKG, None, project, typed=True)
+    out = {}
+    for x in (r, *r.extra):
+        if not x.stats.get("companion"):
+            det_port.write_contract(tmp_path / "port", x, src, "c", "MAINP.cbl", project, [tmp_path])
+            out[x.program_id] = json.loads((tmp_path / f"port/contract/{x.service}.json").read_text(encoding="utf-8"))
+    return r, out
+
+
+def _said(contract: dict) -> list[tuple]:
+    return [(e["kind"], e.get("values") or e.get("program") or e.get("identifier")) for e in contract["effects"]
+            if e["kind"] in ("sysout", "call")]  # fmt: skip
+
+
+def _texts(contract: dict) -> str:
+    return json.dumps(contract["effects"])
+
+
+def test_a_called_sibling_and_its_caller_each_keep_their_own_effects(tmp_path: Path) -> None:
+    main = _program("MAINP", ["DISPLAY 'FROM-MAIN'.", "MOVE 'SUBONE' TO WS-T.", "CALL WS-T.",
+                              "CALL 'SUBTWO'.", "STOP RUN."], ["01 WS-T PIC X(8) VALUE 'SUBTWO'."])  # fmt: skip
+    one = _program("SUBONE", ["DISPLAY 'FROM-ONE'.", "GOBACK."])
+    two = _program("SUBTWO", ["DISPLAY 'FROM-TWO'.", "CALL 'SUBONE'.", "GOBACK."])  # a sibling CALLs a sibling
+    r, got = _contracts(tmp_path, [*main, *one, *two])
+    assert set(got) == {"MAINP", "SUBONE", "SUBTWO"} and r.program_id == "MAINP"
+    for name, own in (("MAINP", "FROM-MAIN"), ("SUBONE", "FROM-ONE"), ("SUBTWO", "FROM-TWO")):
+        said = {t for t in ("FROM-MAIN", "FROM-ONE", "FROM-TWO") if t in _texts(got[name])}
+        assert said == {own}, (name, _said(got[name]))
+        assert got[name]["program"] == name
+        assert f"program `{name}`" in K.render_markdown(got[name])
+    calls = {name: [e for e in c["effects"] if e["kind"] == "call"] for name, c in got.items()}
+    assert [len(calls[n]) for n in ("MAINP", "SUBONE", "SUBTWO")] == [2, 0, 1]
+    assert any(e.get("targets") == ["SUBONE"] for e in calls["MAINP"]) and not any(
+        "targets" in e for e in calls["SUBTWO"]
+    )
+    written = sorted(p.name for p in (tmp_path / "port/contract").iterdir())
+    assert len(written) == 6  # one .json and one .md per program, none for a companion file
+
+
+def test_a_nested_program_and_a_copied_statement_stay_with_their_program(tmp_path: Path) -> None:
+    inner = _program("INNERP", ["COPY SAYIT.", "GOBACK."])
+    outer = _program("MAINP", ["DISPLAY 'FROM-MAIN'.", "CALL 'INNERP'.", "STOP RUN."], inner=inner)
+    _r, got = _contracts(tmp_path, outer, {"SAYIT.cpy": ["    DISPLAY 'FROM-COPY'."]})
+    assert "FROM-COPY" not in _texts(got["MAINP"]) and "FROM-MAIN" not in _texts(got["INNERP"])
+    copied = [e for e in got["INNERP"]["effects"] if e.get("copybook")]
+    assert [(e["kind"], e["copybook"]) for e in copied] == [("sysout", "SAYIT.cpy")]
+
+
+def test_a_quirk_goes_only_to_the_program_that_holds_its_line() -> None:
+    found = [{"id": "q", "title": "t", "keep": "k", "rulings": [], "line": 3, "text": "x", "case": "c", "witness": "w"}]
+    assert K.build_contract("A", JAVA, "", "a.cbl", quirks=found, outside=frozenset({3}))["quirks"] == []
+    assert K.build_contract("A", JAVA, "", "a.cbl", quirks=found, outside=frozenset({4}))["quirks"] == found
+
+
+def test_a_one_program_source_has_no_outside_lines(tmp_path: Path) -> None:
+    r, got = _contracts(tmp_path, _program("MAINP", ["DISPLAY 'FROM-MAIN'.", "STOP RUN."]))
+    assert r.outside_lines == frozenset() and set(got) == {"MAINP"} and "FROM-MAIN" in _texts(got["MAINP"])
+
+
+# a menu: three slots, two of them named by the VALUE data, the third spare
+_MENU = [
+    "01 MENU-DATA.",
+    "   05 FILLER PIC X(10) VALUE 'A'.",
+    "   05 FILLER PIC X(8) VALUE 'ALPHA'.",
+    "   05 FILLER PIC X(10) VALUE 'B'.",
+    "   05 FILLER PIC X(8) VALUE 'BETA'.",
+    "01 MENU-R REDEFINES MENU-DATA.",
+    "   05 OPT OCCURS 3 TIMES.",
+    "      10 OPT-NAME PIC X(10).",
+    "      10 OPT-PGM  PIC X(8).",
+    "01 I PIC 9.",
+    "01 LINE-OUT PIC X(40).",
+]
+_XCTL = "EXEC CICS XCTL PROGRAM(OPT-PGM(I)) END-EXEC"
+
+
+@pytest.mark.parametrize(
+    "proc, names",
+    [
+        ([_XCTL], ["ALPHA", "BETA"]),
+        (["EXEC CICS LINK PROGRAM(OPT-PGM OF OPT (I)) END-EXEC"], ["ALPHA", "BETA"]),
+        (["EXEC CICS XCTL PROGRAM(OPT-PGM(2)) END-EXEC"], ["BETA"]),
+        (["STRING OPT-NAME(I) OPT-PGM(I) DELIMITED BY SIZE INTO LINE-OUT", _XCTL], ["ALPHA", "BETA"]),
+        (["EXEC CICS INQUIRE PROGRAM(OPT-PGM(I)) NOHANDLE END-EXEC", _XCTL], ["ALPHA", "BETA"]),
+    ],
+    ids=["computed", "qualified", "literal", "string-source", "inquire-by-name"],
+)
+def test_a_table_element_program_lists_every_name_of_the_table(
+    tmp_path: Path, proc: list[str], names: list[str]
+) -> None:
+    (e,) = _linked(tmp_path, _MENU, proc)
+    assert e["targets"] == names and "candidates" not in e
+
+
+@pytest.mark.parametrize(
+    "proc",
+    [
+        ["MOVE 'GAMMA' TO OPT-PGM(3)", _XCTL],
+        ["MOVE LINE-OUT TO MENU-DATA", _XCTL],
+        ["STRING LINE-OUT DELIMITED BY SIZE INTO OPT-PGM(I)", _XCTL],
+        ["STRING LINE-OUT DELIMITED BY SIZE INTO LINE-OUT WITH POINTER I", "ACCEPT OPT-NAME(I)", _XCTL],
+        ["EXEC CICS INQUIRE PROGRAM(OPT-PGM(I)) NEXT END-EXEC", _XCTL],
+        ["EXEC CICS INQUIRE TRANSACTION(LINE-OUT) PROGRAM(OPT-PGM(I)) END-EXEC", _XCTL],
+        ["EXEC CICS XCTL PROGRAM(OPT-PGM(3)) END-EXEC"],
+        ["EXEC CICS XCTL PROGRAM(OPT-PGM(4)) END-EXEC"],
+        ["EXEC CICS XCTL PROGRAM(OPT-PGM(I)(1:4)) END-EXEC"],
+    ],
+    ids=[
+        "move-element",
+        "group-move",
+        "string-into",
+        "accept-sibling-column",
+        "inquire-next",
+        "inquire-transaction",
+        "literal-spare-slot",
+        "outside",
+        "refmod",
+    ],
+)
+def test_a_table_element_program_claims_no_targets_when_unknown(tmp_path: Path, proc: list[str]) -> None:
+    got = _linked(tmp_path, _MENU, proc)
+    assert got and all("targets" not in e for e in got)
+
+
+@pytest.mark.parametrize(
+    "data, names",
+    [
+        (["01 T.", "   05 E PIC X(8) OCCURS 2 TIMES VALUE 'ALPHA'.", "01 I PIC 9."], ["ALPHA"]),
+        (
+            ["01 T.", "   05 FILLER PIC X(16) VALUE 'AAAAAAAABBBBBBBB'.", "01 R REDEFINES T.",
+             "   05 G OCCURS 2 TIMES.", "      10 E PIC X(4) OCCURS 2 TIMES.", "01 I PIC 9."],
+            ["AAAA", "BBBB"],
+        ),
+        (["01 T.", "   05 E PIC X(8) OCCURS 2 TIMES.", "01 I PIC 9."], None),
+        (["01 T.", "   05 FILLER PIC X(12) VALUE 'ALPHA'.", "01 R REDEFINES T.", "   05 E PIC X(8) OCCURS 2 TIMES.",
+          "01 I PIC 9."], None),  # fmt: skip
+        (["01 I PIC 9.", "01 T.", "   05 E PIC X(8) OCCURS 1 TO 2 TIMES", "      DEPENDING ON I VALUE 'ALPHA'."], None),
+    ],
+    ids=["occurs-value", "two-levels", "no-value", "partly-fixed-element", "depending-on"],
+)  # fmt: skip
+def test_a_table_is_read_only_where_its_values_fix_every_name(
+    tmp_path: Path, data: list[str], names: list[str] | None
+) -> None:
+    subs = "I, I" if any("10 E" in d for d in data) else "I"
+    (e,) = _linked(tmp_path, data, [f"EXEC CICS XCTL PROGRAM(E({subs})) END-EXEC"])
+    assert e.get("targets") == names
+
+
+def test_a_dynamic_call_of_a_table_element_lists_the_table(tmp_path: Path) -> None:
+    (e,) = _translated(tmp_path, _MENU, ["CALL OPT-PGM(I)"])
+    assert e["targets"] == ["ALPHA", "BETA"]
+
+
+def _transids(tmp: Path, data: list[str], proc: list[str]) -> list[dict]:
+    effects = _translated(tmp, data, proc, kind="cics")
+    return [e for e in effects if e["verb"].split()[0] in ("RETURN", "START", "RUN")]
+
+
+_TRAN = ["01 TRN PIC X(4) VALUE 'CM00'.", "01 H PIC X(4).", "01 CHILD PIC X(16)."]
+
+
+@pytest.mark.parametrize(
+    "proc, targets",
+    [
+        (["EXEC CICS RETURN TRANSID(TRN) END-EXEC"], [["CM00"]]),
+        (["MOVE 'CA00' TO TRN", "EXEC CICS START TRANSID(TRN) END-EXEC"], [["CA00"]]),
+        (["EXEC CICS RUN TRANSID(TRN) CHILD(CHILD) END-EXEC"], [["CM00"]]),
+        (["EXEC CICS START TRANSID(TRN) END-EXEC", "EXEC CICS RETURN TRANSID(TRN) END-EXEC"], [["CM00"]] * 2),
+        (["MOVE H TO TRN", "EXEC CICS RETURN TRANSID(TRN) END-EXEC"], [None]),
+        (["EXEC CICS RETURN TRANSID('CM00') END-EXEC"], [None]),
+    ],
+    ids=["return", "start-move", "run", "repeated", "unknown", "literal"],
+)
+def test_a_cics_transid_data_name_lists_every_name(tmp_path: Path, proc: list[str], targets: list) -> None:
+    assert [e.get("targets") for e in _transids(tmp_path, _TRAN, proc)] == targets
+
+
+@pytest.mark.parametrize("program_name, count", [("COMEN01C", 11), ("COADM01C", 6)])
+def test_the_carddemo_menus_name_every_program_of_their_table(tmp_path: Path, program_name: str, count: int) -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    app = _corpus("aws-mainframe-modernization-carddemo") / "app"
+    src = app / f"cbl/{program_name}.cbl"
+    stub = f"public class {program_name.title()}Service {{\n}}\n"
+    res = P.translate(src, [app / "cpy", app / "cpy-bms", app / "cbl"], stub, "demo", None, tmp_path / "project")
+    menus = [names for _, name, names in res.dynamic_calls if name.endswith("-OPT-PGMNAME")]
+    assert menus and all(len(names) == count for names in menus)
+
+
+def test_the_translator_s_dispatch_still_refuses_a_table_element() -> None:
+    from types import SimpleNamespace as NS
+
+    from gitgalaxy.tools.cobol_to_java.det import dyncall as DYN
+
+    pytest.importorskip("tree_sitter_language_pack")
+    ref = DYN.E.Ref("E", subscripts=[DYN.E.Ref("I")])
+    item = NS(category="ALPHANUMERIC", usage="DISPLAY", children=[], justified=False, occurs=3, parent=None)
+    stmt = DYN.S.Stmt("CALL", 1, "CALL E(I)", data={"dynamic": ref})
+    with pytest.raises(DYN.Unknown, match="a table element"):
+        DYN.values(NS(resolve=lambda _: item), stmt)

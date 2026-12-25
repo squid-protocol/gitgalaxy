@@ -1,0 +1,14 @@
+{
+  "kind": "job",
+  "job": "HCZMDB2",
+  "corpus": "example-health-apis",
+  "notes": "#11322: Example Health HCZMDB2 (DB2CRE.jcl). DSNTIAD builds the application's Db2 schema and fills it. The generated Spring job runs the JCL's own SQL and what it leaves (tables, keys, indexes, privileges, rows) is compared with Db2 for Linux running the same SQL. ASSUMED (register Q12, owner ruling 2026-12-23): the z/OS-only statements and clauses (STOGROUP, DATABASE, TABLESPACE, CCSID EBCDIC, IN database.tablespace, COPY) are left out and listed in the report, so the job is never proven on this alone.",
+  "steps": [
+    {
+      "case": "hczmdb2",
+      "dsntiad": {
+        "jcl": "@corpus/HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl"
+      }
+    }
+  ]
+}

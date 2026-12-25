@@ -1,0 +1,73 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSAPUT",
+ "program_source": "estate/apps/MQSA/cobol/MQSAPUT.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "PUT010",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.IN": {
+    "messages": []
+   }
+  }
+ },
+ "notes": "estate-crucible MQSA (#11412): MQSAPUT, as MQSARUN step PUT010 runs it (no PARM): MQCONN, MQOPEN for output, two MQPUTs on ORDERS.IN, MQCMIT, MQCLOSE, MQDISC. COPY MQSMD / MQSOD / MQSPMO come from the MQSA overlays (copy_dirs, register W9). Batch mode (register W11); the compare adds the queues' final contents ('MQ QUEUES'). Fault runs state their own queues or planned MQI failures (equivalence_mq.state, #11412). The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.IN": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers 2058 (W11), RETURN-CODE 12 at once"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: RETURN-CODE 12 before any put"
+  },
+  {
+   "name": "first-put-inhibited",
+   "mq_faults": [
+    {
+     "call": "MQPUT",
+     "nth": 1,
+     "reason": 2051
+    }
+   ],
+   "why": "the first MQPUT answers MQRC_PUT_INHIBITED: RETURN-CODE 12"
+  },
+  {
+   "name": "second-put-inhibited",
+   "mq_faults": [
+    {
+     "call": "MQPUT",
+     "nth": 2,
+     "reason": 2051
+    }
+   ],
+   "why": "the second MQPUT answers MQRC_PUT_INHIBITED after the first succeeded: RETURN-CODE 12"
+  }
+ ]
+}

@@ -306,6 +306,18 @@
    ]
   },
   {
+   "id": "1cbe3adfd5",
+   "op": "LIT",
+   "line": 162,
+   "before": "f1_WS_TRAIL = \"                                        \";",
+   "after": "f1_WS_TRAIL = \"X                                       \";",
+   "verdict": "equivalent",
+   "reason": "Only the first character of the initial blank trail changes, and every path to SEND TEXT first STRINGs a tag ('r', 'n', 'i' or 'e') into position 1.",
+   "tried": [
+    "probe-0"
+   ]
+  },
+  {
    "id": "77aaff913f",
    "op": "ROR",
    "line": 162,
@@ -951,28 +963,6 @@
    "reason": "local calen assigned at line 226 is never read in the rest of its method (local-unread)",
    "tried": [
     "local-unread"
-   ]
-  },
-  {
-   "id": "468c424c00",
-   "op": "DEL",
-   "line": 232,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "the restore of the TRUNC setting returns the run-wide COBOL profile to its prior value after the task; HCEOC's own stores are RESP codes and a length under 21 into COMP items, where STD and the default truncation give the same bytes, and no statement reads the profile after the task; every task sets TRUNC(STD) at entry",
-   "tried": [
-    "eoc-resp-20",
-    "eoc-resp-ca",
-    "normal-default",
-    "normal-handled",
-    "normal-resp",
-    "normal-resp-20",
-    "send-invreq-r2-0",
-    "send-text-invreq-default",
-    "send-text-invreq-handled",
-    "send-text-invreq-normal",
-    "send-text-invreq-resp"
    ]
   },
   {

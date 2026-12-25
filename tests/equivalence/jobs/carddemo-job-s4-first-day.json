@@ -1,0 +1,893 @@
+{
+  "kind": "job",
+  "job": "S4-FIRST-DAY",
+  "cycle": true,
+  "java_chain": true,
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "gdgs": {
+    "AWS.M2.CARDDEMO.TRANSACT.BKUP": {
+      "limit": 5,
+      "reclen": 350
+    },
+    "AWS.M2.CARDDEMO.SYSTRAN": {
+      "limit": 5,
+      "reclen": 350
+    },
+    "AWS.M2.CARDDEMO.TRANSACT.COMBINED": {
+      "limit": 5,
+      "reclen": 350
+    },
+    "AWS.M2.CARDDEMO.TRANSACT.DALY": {
+      "limit": 5,
+      "reclen": 350
+    }
+  },
+  "steps": [
+    {
+      "case": "carddemo-acctfile-idcams",
+      "job": "ACCTFILE",
+      "idcams": {
+        "deck": "@corpus/app/jcl/ACCTFILE.jcl",
+        "dds": {
+          "ACCTDATA": {
+            "reclen": 300
+          },
+          "ACCTVSAM": {
+            "reclen": 300,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 11
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "carddemo-cardfile-idcams",
+      "job": "CARDFILE",
+      "idcams": {
+        "deck": "@corpus/app/jcl/CARDFILE.jcl",
+        "dds": {
+          "CARDDATA": {
+            "reclen": 150
+          },
+          "CARDVSAM": {
+            "reclen": 150,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          },
+          "CARDPATH": {
+            "path": "AWS.M2.CARDDEMO.CARDDATA.VSAM.AIX.PATH",
+            "reclen": 150
+          }
+        }
+      }
+    },
+    {
+      "case": "carddemo-xreffile-idcams",
+      "job": "XREFFILE",
+      "idcams": {
+        "deck": "@corpus/app/jcl/XREFFILE.jcl",
+        "dds": {
+          "XREFDATA": {
+            "reclen": 50
+          },
+          "XREFVSAM": {
+            "reclen": 50,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          },
+          "XREFPATH": {
+            "path": "AWS.M2.CARDDEMO.CARDXREF.VSAM.AIX.PATH",
+            "reclen": 50
+          }
+        }
+      }
+    },
+    {
+      "case": "carddemo-custfile-idcams",
+      "job": "CUSTFILE",
+      "idcams": {
+        "deck": "@corpus/app/jcl/CUSTFILE.jcl",
+        "dds": {
+          "CUSTDATA": {
+            "reclen": 500
+          },
+          "CUSTVSAM": {
+            "reclen": 500,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 9
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "carddemo-discgrp-idcams",
+      "job": "DISCGRP",
+      "idcams": {
+        "deck": "@corpus/app/jcl/DISCGRP.jcl",
+        "dds": {
+          "DISCGRP": {
+            "reclen": 50
+          },
+          "DISCVSAM": {
+            "reclen": 50,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "carddemo-tcatbalf-idcams",
+      "job": "TCATBALF",
+      "idcams": {
+        "deck": "@corpus/app/jcl/TCATBALF.jcl",
+        "dds": {
+          "TCATBAL": {
+            "reclen": 50
+          },
+          "TCATBALV": {
+            "reclen": 50,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 17
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "carddemo-dusrsecj-idcams",
+      "job": "DUSRSECJ",
+      "idcams": {
+        "deck": "@corpus/app/jcl/DUSRSECJ.jcl",
+        "dds": {
+          "IN": {
+            "reclen": 80
+          },
+          "OUT": {
+            "reclen": 80,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 8
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "carddemo-userupd",
+      "cics": {
+        "scenario": "pf5-updates-last-name",
+        "files": {
+          "AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS": {
+            "reclen": 80,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 8
+              }
+            ],
+            "compare": true
+          }
+        },
+        "shows": {
+          "ERRMSG": "User USER0003 has been updated ..."
+        }
+      },
+      "feeds": {
+        "AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS": {
+          "step": "carddemo-dusrsecj-idcams",
+          "dd": "OUT",
+          "recode": "cp037"
+        }
+      }
+    },
+    {
+      "case": "carddemo-acctupdate",
+      "cics": {
+        "scenario": {
+          "name": "confirm-the-new-limit-and-zip",
+          "aid": "DFHPF5",
+          "commarea": {
+            "CDEMO-FROM-TRANID": "CM00",
+            "CDEMO-FROM-PROGRAM": "COMEN01C",
+            "CDEMO-USER-ID": "USER0001",
+            "CDEMO-USER-TYPE": "U",
+            "CDEMO-PGM-CONTEXT": 1,
+            "CDEMO-CUST-ID": 24,
+            "CDEMO-CUST-FNAME": "Stefanie",
+            "CDEMO-CUST-MNAME": "Verla",
+            "CDEMO-CUST-LNAME": "Dickinson",
+            "CDEMO-ACCT-ID": 24,
+            "CDEMO-ACCT-STATUS": "Y",
+            "CDEMO-CARD-NUM": "2760836797107565",
+            "ACUP-CHANGE-ACTION": "N",
+            "ACUP-OLD-ACCT-ID-X": "00000000024",
+            "ACUP-OLD-ACTIVE-STATUS": "Y",
+            "ACUP-OLD-CURR-BAL": "00000004000{",
+            "ACUP-OLD-CREDIT-LIMIT": "00000051740{",
+            "ACUP-OLD-CASH-CREDIT-LIMIT": "00000041290{",
+            "ACUP-OLD-OPEN-DATE": "20150808",
+            "ACUP-OLD-EXPIRAION-DATE": "20250211",
+            "ACUP-OLD-REISSUE-DATE": "20250211",
+            "ACUP-OLD-CURR-CYC-CREDIT": "00000000000{",
+            "ACUP-OLD-CURR-CYC-DEBIT": "00000000000{",
+            "ACUP-OLD-GROUP-ID": "",
+            "ACUP-OLD-CUST-ID-X": "000000024",
+            "ACUP-OLD-CUST-FIRST-NAME": "Stefanie",
+            "ACUP-OLD-CUST-MIDDLE-NAME": "Verla",
+            "ACUP-OLD-CUST-LAST-NAME": "Dickinson",
+            "ACUP-OLD-CUST-ADDR-LINE-1": "6367 Stracke River",
+            "ACUP-OLD-CUST-ADDR-LINE-2": "Apt. 444",
+            "ACUP-OLD-CUST-ADDR-LINE-3": "East Otho",
+            "ACUP-OLD-CUST-ADDR-STATE-CD": "KS",
+            "ACUP-OLD-CUST-ADDR-COUNTRY-CD": "USA",
+            "ACUP-OLD-CUST-ADDR-ZIP": "15414",
+            "ACUP-OLD-CUST-PHONE-NUM-1": "(617)348-9142",
+            "ACUP-OLD-CUST-PHONE-NUM-2": "(330)116-5634",
+            "ACUP-OLD-CUST-SSN-X": "017590544",
+            "ACUP-OLD-CUST-GOVT-ISSUED-ID": "00000000000439244633",
+            "ACUP-OLD-CUST-DOB-YYYY-MM-DD": "19960124",
+            "ACUP-OLD-CUST-EFT-ACCOUNT-ID": "0005459662",
+            "ACUP-OLD-CUST-PRI-HOLDER-IND": "Y",
+            "ACUP-OLD-CUST-FICO-SCORE-X": "711",
+            "ACUP-NEW-ACCT-ID-X": "00000000024",
+            "ACUP-NEW-ACTIVE-STATUS": "Y",
+            "ACUP-NEW-CURR-BAL": "00000004000{",
+            "ACUP-NEW-CREDIT-LIMIT": "00000060000{",
+            "ACUP-NEW-CASH-CREDIT-LIMIT": "00000041290{",
+            "ACUP-NEW-OPEN-DATE": "20150808",
+            "ACUP-NEW-EXPIRAION-DATE": "20250211",
+            "ACUP-NEW-REISSUE-DATE": "20250211",
+            "ACUP-NEW-CURR-CYC-CREDIT": "00000000000{",
+            "ACUP-NEW-CURR-CYC-DEBIT": "00000000000{",
+            "ACUP-NEW-GROUP-ID": "A000000000",
+            "ACUP-NEW-CUST-ID-X": "000000024",
+            "ACUP-NEW-CUST-FIRST-NAME": "Stefanie",
+            "ACUP-NEW-CUST-MIDDLE-NAME": "Verla",
+            "ACUP-NEW-CUST-LAST-NAME": "Dickinson",
+            "ACUP-NEW-CUST-ADDR-LINE-1": "6367 Stracke River",
+            "ACUP-NEW-CUST-ADDR-LINE-2": "Apt. 444",
+            "ACUP-NEW-CUST-ADDR-LINE-3": "East Otho",
+            "ACUP-NEW-CUST-ADDR-STATE-CD": "KS",
+            "ACUP-NEW-CUST-ADDR-COUNTRY-CD": "USA",
+            "ACUP-NEW-CUST-ADDR-ZIP": "66044",
+            "ACUP-NEW-CUST-PHONE-NUM-1": " 617 348 9142",
+            "ACUP-NEW-CUST-PHONE-NUM-2": " 330 116 5634",
+            "ACUP-NEW-CUST-SSN-1": "017",
+            "ACUP-NEW-CUST-SSN-2": "59",
+            "ACUP-NEW-CUST-SSN-3": "0544",
+            "ACUP-NEW-CUST-GOVT-ISSUED-ID": "00000000000439244633",
+            "ACUP-NEW-CUST-DOB-YYYY-MM-DD": "19960124",
+            "ACUP-NEW-CUST-EFT-ACCOUNT-ID": "0005459662",
+            "ACUP-NEW-CUST-PRI-HOLDER-IND": "Y",
+            "ACUP-NEW-CUST-FICO-SCORE-X": "711"
+          },
+          "receive": {
+            "CACTUPA": {
+              "ACCTSIDI": "00000000024",
+              "ACSTTUSI": "Y",
+              "OPNYEARI": "2015",
+              "OPNMONI": "08",
+              "OPNDAYI": "08",
+              "ACRDLIMI": "+      6,000.00",
+              "EXPYEARI": "2025",
+              "EXPMONI": "02",
+              "EXPDAYI": "11",
+              "ACSHLIMI": "+      4,129.00",
+              "RISYEARI": "2025",
+              "RISMONI": "02",
+              "RISDAYI": "11",
+              "ACURBALI": "+        400.00",
+              "ACRCYCRI": "+           .00",
+              "AADDGRPI": "A000000000",
+              "ACRCYDBI": "+           .00",
+              "ACSTNUMI": "000000024",
+              "ACTSSN1I": "017",
+              "ACTSSN2I": "59",
+              "ACTSSN3I": "0544",
+              "DOBYEARI": "1996",
+              "DOBMONI": "01",
+              "DOBDAYI": "24",
+              "ACSTFCOI": "711",
+              "ACSFNAMI": "Stefanie",
+              "ACSMNAMI": "Verla",
+              "ACSLNAMI": "Dickinson",
+              "ACSADL1I": "6367 Stracke River",
+              "ACSSTTEI": "KS",
+              "ACSADL2I": "Apt. 444",
+              "ACSZIPCI": "66044",
+              "ACSCITYI": "East Otho",
+              "ACSCTRYI": "USA",
+              "ACSPH1AI": "617",
+              "ACSPH1BI": "348",
+              "ACSPH1CI": "9142",
+              "ACSGOVTI": "00000000000439244633",
+              "ACSPH2AI": "330",
+              "ACSPH2BI": "116",
+              "ACSPH2CI": "5634",
+              "ACSEFTCI": "0005459662",
+              "ACSPFLGI": "Y"
+            }
+          }
+        },
+        "files": {
+          "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS": {
+            "reclen": 300,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 11
+              }
+            ],
+            "compare": true
+          },
+          "AWS.M2.CARDDEMO.CUSTDATA.VSAM.KSDS": {
+            "reclen": 500,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 9
+              }
+            ],
+            "compare": true
+          },
+          "AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS": {
+            "reclen": 50,
+            "keys": [
+              {
+                "offset": 25,
+                "length": 11
+              }
+            ]
+          }
+        },
+        "shows": {
+          "INFOMSG": "Changes committed to database"
+        }
+      },
+      "feeds": {
+        "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS": {
+          "step": "carddemo-acctfile-idcams",
+          "dd": "ACCTVSAM",
+          "recode": "cp037"
+        },
+        "AWS.M2.CARDDEMO.CUSTDATA.VSAM.KSDS": {
+          "step": "carddemo-custfile-idcams",
+          "dd": "CUSTVSAM",
+          "recode": "cp037"
+        },
+        "AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS": {
+          "step": "carddemo-xreffile-idcams",
+          "dd": "XREFPATH",
+          "recode": "cp037"
+        }
+      }
+    },
+    {
+      "case": "carddemo-cardupdate",
+      "cics": {
+        "scenario": "pf5-confirms-and-rewrites",
+        "files": {
+          "AWS.M2.CARDDEMO.CARDDATA.VSAM.KSDS": {
+            "reclen": 150,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ],
+            "compare": true
+          }
+        },
+        "shows": {
+          "INFOMSG": "Changes committed to database"
+        }
+      },
+      "feeds": {
+        "AWS.M2.CARDDEMO.CARDDATA.VSAM.KSDS": {
+          "step": "carddemo-cardfile-idcams",
+          "dd": "CARDVSAM",
+          "recode": "cp037"
+        }
+      }
+    },
+    {
+      "case": "carddemo-posttran",
+      "job": "POSTTRAN",
+      "feeds": {
+        "ACCTFILE": {
+          "step": "carddemo-acctupdate",
+          "dd": "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS"
+        },
+        "XREFFILE": {
+          "step": "carddemo-xreffile-idcams",
+          "dd": "XREFVSAM",
+          "recode": "cp037"
+        },
+        "TCATBALF": {
+          "step": "carddemo-tcatbalf-idcams",
+          "dd": "TCATBALV",
+          "recode": "cp037"
+        }
+      },
+      "forged_job": {
+        "job": "POSTTRAN",
+        "step": "STEP15",
+        "config": "PosttranJobConfig",
+        "dds": "DDS_STEP15"
+      }
+    },
+    {
+      "case": "carddemo-intcalc",
+      "job": "INTCALC",
+      "feeds": {
+        "ACCTFILE": {
+          "step": "carddemo-posttran",
+          "dd": "ACCTFILE"
+        },
+        "TCATBALF": {
+          "step": "carddemo-posttran",
+          "dd": "TCATBALF"
+        },
+        "XREFFILE": {
+          "step": "carddemo-xreffile-idcams",
+          "dd": "XREFVSAM",
+          "recode": "cp037"
+        },
+        "DISCGRP": {
+          "step": "carddemo-discgrp-idcams",
+          "dd": "DISCVSAM",
+          "recode": "cp037"
+        }
+      },
+      "gdg_out": {
+        "TRANSACT": "AWS.M2.CARDDEMO.SYSTRAN"
+      },
+      "forged_job": {
+        "job": "INTCALC",
+        "step": "STEP15",
+        "config": "IntcalcJobConfig",
+        "dds": "DDS_STEP15"
+      }
+    },
+    {
+      "case": "tranbkp-idcams",
+      "job": "TRANBKP",
+      "idcams": {
+        "deck": "carddemo-tranbkp.idc",
+        "dds": {
+          "FILEIN": {
+            "cluster": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          },
+          "FILEOUT": {
+            "reclen": 350,
+            "compare": true
+          }
+        }
+      },
+      "feeds": {
+        "FILEIN": {
+          "step": "carddemo-posttran",
+          "dd": "TRANFILE"
+        }
+      },
+      "gdg_out": {
+        "FILEOUT": "AWS.M2.CARDDEMO.TRANSACT.BKUP"
+      }
+    },
+    {
+      "case": "carddemo-sort-combtran",
+      "job": "COMBTRAN",
+      "gdg_in": {
+        "SORTIN1": {
+          "base": "AWS.M2.CARDDEMO.TRANSACT.BKUP",
+          "gen": "0"
+        },
+        "SORTIN2": {
+          "base": "AWS.M2.CARDDEMO.SYSTRAN",
+          "gen": "0"
+        }
+      },
+      "gdg_out": {
+        "SORTOUT": "AWS.M2.CARDDEMO.TRANSACT.COMBINED"
+      }
+    },
+    {
+      "case": "combtran-step10-idcams",
+      "idcams": {
+        "deck": "carddemo-combtran-step10.idc",
+        "dds": {
+          "TRANSACT": {
+            "reclen": 350
+          },
+          "TRANVSAM": {
+            "cluster": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          }
+        }
+      },
+      "feeds": {
+        "TRANVSAM": {
+          "step": "tranbkp-idcams",
+          "dd": "FILEIN"
+        }
+      },
+      "gdg_in": {
+        "TRANSACT": {
+          "base": "AWS.M2.CARDDEMO.TRANSACT.COMBINED",
+          "gen": "+1"
+        }
+      }
+    },
+    {
+      "case": "carddemo-acctview",
+      "cics": {
+        "scenario": {
+          "name": "view-the-updated-account",
+          "aid": "DFHENTER",
+          "commarea": {
+            "CDEMO-FROM-TRANID": "CAVW",
+            "CDEMO-FROM-PROGRAM": "COACTVWC",
+            "CDEMO-USER-ID": "USER0001",
+            "CDEMO-USER-TYPE": "U",
+            "CDEMO-PGM-CONTEXT": 1
+          },
+          "receive": {
+            "CACTVWA": {
+              "ACCTSIDI": "00000000024"
+            }
+          }
+        },
+        "files": {
+          "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS": {
+            "reclen": 300,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 11
+              }
+            ],
+            "compare": true
+          },
+          "AWS.M2.CARDDEMO.CUSTDATA.VSAM.KSDS": {
+            "reclen": 500,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 9
+              }
+            ],
+            "compare": true
+          },
+          "AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS": {
+            "reclen": 50,
+            "keys": [
+              {
+                "offset": 25,
+                "length": 11
+              }
+            ]
+          }
+        },
+        "shows": {
+          "ACRDLIM": "6,000.00"
+        }
+      },
+      "feeds": {
+        "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS": {
+          "step": "carddemo-intcalc",
+          "dd": "ACCTFILE"
+        },
+        "AWS.M2.CARDDEMO.CUSTDATA.VSAM.KSDS": {
+          "step": "carddemo-acctupdate",
+          "dd": "AWS.M2.CARDDEMO.CUSTDATA.VSAM.KSDS"
+        },
+        "AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS": {
+          "step": "carddemo-xreffile-idcams",
+          "dd": "XREFPATH",
+          "recode": "cp037"
+        }
+      }
+    },
+    {
+      "case": "carddemo-tranadd",
+      "cics": {
+        "scenario": {
+          "name": "add-inside-the-report-window",
+          "aid": "DFHENTER",
+          "commarea": {
+            "CDEMO-FROM-TRANID": "CM00",
+            "CDEMO-FROM-PROGRAM": "COMEN01C",
+            "CDEMO-USER-ID": "USER0001",
+            "CDEMO-USER-TYPE": "U",
+            "CDEMO-PGM-CONTEXT": 1
+          },
+          "receive": {
+            "COTRN2A": {
+              "TTYPCDI": "01",
+              "TCATCDI": "0001",
+              "TRNSRCI": "POS TERM",
+              "TDESCI": "Purchase at Corner Books",
+              "TRNAMTI": "+00000123.45",
+              "TORIGDTI": "2022-06-01",
+              "TPROCDTI": "2022-06-02",
+              "MIDI": "800000001",
+              "MNAMEI": "Corner Books",
+              "MCITYI": "Springfield",
+              "MZIPI": "12345",
+              "ACTIDINI": "00000000024",
+              "CONFIRMI": "Y"
+            }
+          }
+        },
+        "files": {
+          "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ],
+            "compare": true
+          },
+          "AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS": {
+            "reclen": 50,
+            "keys": [
+              {
+                "offset": 25,
+                "length": 11
+              }
+            ]
+          }
+        },
+        "shows": {
+          "ERRMSG": "Transaction added successfully."
+        }
+      },
+      "feeds": {
+        "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+          "step": "combtran-step10-idcams",
+          "dd": "TRANVSAM"
+        },
+        "AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS": {
+          "step": "carddemo-xreffile-idcams",
+          "dd": "XREFPATH",
+          "recode": "cp037"
+        }
+      }
+    },
+    {
+      "case": "carddemo-tranrept-unload",
+      "idcams": {
+        "deck": "carddemo-reproct.idc",
+        "dds": {
+          "FILEIN": {
+            "cluster": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          },
+          "FILEOUT": {
+            "reclen": 350,
+            "compare": true
+          }
+        }
+      },
+      "feeds": {
+        "FILEIN": {
+          "step": "carddemo-tranadd",
+          "dd": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
+        }
+      },
+      "gdg_out": {
+        "FILEOUT": "AWS.M2.CARDDEMO.TRANSACT.BKUP"
+      },
+      "job": "TRANREPT"
+    },
+    {
+      "case": "carddemo-sort-tranrept",
+      "gdg_in": {
+        "SORTIN": {
+          "base": "AWS.M2.CARDDEMO.TRANSACT.BKUP",
+          "gen": "+1"
+        }
+      },
+      "gdg_out": {
+        "SORTOUT": "AWS.M2.CARDDEMO.TRANSACT.DALY"
+      }
+    },
+    {
+      "case": "carddemo-trnrpt",
+      "gdg_in": {
+        "TRANFILE": {
+          "base": "AWS.M2.CARDDEMO.TRANSACT.DALY",
+          "gen": "+1"
+        }
+      },
+      "inputs": {
+        "DATEPARM": "tranrept-dateparm.txt"
+      },
+      "forged_job": {
+        "job": "TRANREPT",
+        "step": "STEP10R",
+        "config": "TranreptJobConfig",
+        "dds": "DDS_STEP10R",
+        "control_members": {
+          "AWS.M2.CARDDEMO.CNTL(REPROCT)": "app/ctl/REPROCT.ctl"
+        },
+        "whole_job": {
+          "starts": {
+            "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+              "step": "carddemo-tranadd",
+              "dd": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
+            }
+          },
+          "writes": {
+            "STEP05R.PRC001": {
+              "step": "carddemo-tranrept-unload",
+              "dd": "FILEOUT",
+              "dsn": "AWS.M2.CARDDEMO.TRANSACT.BKUP"
+            },
+            "STEP05R": {
+              "step": "carddemo-sort-tranrept",
+              "dd": "SORTOUT",
+              "dsn": "AWS.M2.CARDDEMO.TRANSACT.DALY"
+            }
+          }
+        }
+      },
+      "feeds": {
+        "CARDXREF": {
+          "step": "carddemo-xreffile-idcams",
+          "dd": "XREFVSAM",
+          "recode": "cp037"
+        }
+      }
+    },
+    {
+      "case": "carddemo-readacct",
+      "job": "READACCT",
+      "feeds": {
+        "ACCTFILE": {
+          "step": "carddemo-acctview",
+          "dd": "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS"
+        }
+      },
+      "forged_job": {
+        "job": "READACCT",
+        "step": "STEP05",
+        "config": "ReadacctJobConfig",
+        "dds": "DDS_STEP05"
+      }
+    },
+    {
+      "case": "carddemo-readcard",
+      "job": "READCARD",
+      "feeds": {
+        "CARDFILE": {
+          "step": "carddemo-cardupdate",
+          "dd": "AWS.M2.CARDDEMO.CARDDATA.VSAM.KSDS"
+        }
+      },
+      "forged_job": {
+        "job": "READCARD",
+        "step": "STEP05",
+        "config": "ReadcardJobConfig",
+        "dds": "DDS_STEP05"
+      }
+    },
+    {
+      "case": "carddemo-readcust",
+      "job": "READCUST",
+      "feeds": {
+        "CUSTFILE": {
+          "step": "carddemo-acctview",
+          "dd": "AWS.M2.CARDDEMO.CUSTDATA.VSAM.KSDS"
+        }
+      },
+      "forged_job": {
+        "job": "READCUST",
+        "step": "STEP05",
+        "config": "ReadcustJobConfig",
+        "dds": "DDS_STEP05"
+      }
+    },
+    {
+      "case": "carddemo-reprtest-idcams",
+      "idcams": {
+        "deck": "carddemo-reproct.idc",
+        "dds": {
+          "FILEIN": {
+            "cluster": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          },
+          "FILEOUT": {
+            "reclen": 350,
+            "compare": true
+          }
+        }
+      },
+      "feeds": {
+        "FILEIN": {
+          "step": "carddemo-tranadd",
+          "dd": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
+        }
+      },
+      "gdg_jcl": {
+        "deck": "@corpus/samples/jcl/REPRTEST.jcl",
+        "step": "STEP05"
+      },
+      "job": "REPRTEST",
+      "gdg_out": {
+        "FILEOUT": "AWS.M2.CARDDEMO.TRANSACT.BKUP"
+      }
+    },
+    {
+      "case": "carddemo-sort-sorttest",
+      "gdg_jcl": {
+        "deck": "@corpus/samples/jcl/SORTTEST.jcl",
+        "step": "STEP05R"
+      },
+      "job": "SORTTEST",
+      "gdg_in": {
+        "SORTIN": {
+          "base": "AWS.M2.CARDDEMO.TRANSACT.BKUP",
+          "gen": "0"
+        }
+      },
+      "gdg_out": {
+        "SORTOUT": "AWS.M2.CARDDEMO.TRANSACT.DALY"
+      }
+    }
+  ],
+  "notes": "The second S4 cycle (#11324): CardDemo's first day from its shipped files. (1) Seven load jobs, in the order of README.md, 'Running Batch Jobs': ACCTFILE, CARDFILE, XREFFILE, CUSTFILE, DISCGRP, TCATBALF, DUSRSECJ. (2) Online: COUSR02C changes USER0003's last name, COACTUPC confirms account 24's credit limit (5,174.00 to 6,000.00) and the customer's ZIP, COCRDUPC confirms a card's new name, status and date. (3) The night: POSTTRAN on the accounts COACTUPC left, INTCALC, TRANBKP, COMBTRAN (README order). (4) The next day: COACTVWC shows account 24 with the limit typed the day before, COTRN02C adds one transaction dated inside TRANREPT's window; TRANREPT (submitted from CICS, says README) reports that one record, every other one being dated by the night's clock. READACCT, READCARD and READCUST print what the tasks left. The three EBCDIC loads and the in-stream user cards are recoded to the programs' code page at the hand-off (`recode`: text only, anything else is refused). The cross reference is fed from its alternate-index path, which is how the tasks read it. What it does not claim: when the tasks run is the case's statement; COACTUPC writes the group id over the ZIP field (CardDemo's own record layout, both sides), so the screen cannot change the interest group. Left out: TRANFILE (not in README's sequence, and its one record would reach no screen in it), READXREF (no task writes the cross reference), CREASTMT (IBM ends it), TRANIDX (ASSUMED outcome), TRANTYPE / TRANCATG (no task reads them); the first TRANBKP, which only creates the empty TRANSACT. The load jobs run through their generated jobs by `equivalence_forged_utility.derive_cycle`; the programs and TRANREPT by `forged_job`. TRANBKP and COMBTRAN are compared in the chain and credited by carddemo-job-s4-billpay. (5) Last, REPRTEST (samples/jcl) unloads the TRANSACT that COTRN02C left, the added transaction in it, to a new backup generation; SORTTEST (samples/jcl) then keeps from that backup what was processed on 2022-06-02, the date in its own control card: COTRN02C's transaction is given that date here, and it is the one record of 316 the job writes. Their generated jobs run from carddemo-job-s4-first-day.forged.json and carddemo-job-s4-first-day-sorttest.forged.json."
+}

@@ -361,10 +361,34 @@ jobs:
       # #4980: IBM's ODBC driver (the Db2 image's one download) cached on its pin; on a miss the harness fetches it with
       # curl --retry and checks the sha256, and a failure there says it is infrastructure.
       - name: Cache the Db2 ODBC CLI driver (#4980)
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: db2_odbc_cli_driver
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: gitgalaxy/tests/equivalence/linuxx64_odbc_cli.tar.gz
           key: db2-odbc-cli-${{ hashFiles('gitgalaxy/tests/equivalence/odbc_cli.pin') }}
+
+      # #11605: equivalence-e2e.yml saves the driver under the same key with a root-checkout path, and a cache entry is
+      # matched on key AND path, so that entry never answered the restore above: every part missed, downloaded from IBM,
+      # and IBM's 403 on a cold fetch failed the records part (a failed job saves nothing). Take e2e's copy on a miss
+      # (as det-sweep.yml does); the harness still checks the sha256.
+      - name: Fall back to equivalence-e2e's cached copy of the driver (#11605)
+        id: db2_odbc_cli_driver_e2e
+        if: steps.db2_odbc_cli_driver.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tests/equivalence/linuxx64_odbc_cli.tar.gz
+          key: db2-odbc-cli-${{ hashFiles('gitgalaxy/tests/equivalence/odbc_cli.pin') }}
+      - name: Put the fallback copy where the harness reads it (#11605)
+        if: steps.db2_odbc_cli_driver.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          if [ -f tests/equivalence/linuxx64_odbc_cli.tar.gz ]; then
+            mv tests/equivalence/linuxx64_odbc_cli.tar.gz gitgalaxy/tests/equivalence/linuxx64_odbc_cli.tar.gz
+            echo "using equivalence-e2e's cached driver"
+          else
+            echo "no cached driver under either path: the harness downloads it"
+          fi
 
       - name: Build the oracle image and check it against its pin (#4309)
         run: |
@@ -438,6 +462,15 @@ jobs:
           python tests/tools/evidence.py refresh --stale --receipts --only-db2 --crucible ../cics-crucible --work "$RUNNER_TEMP/db2-evidence" $KEYS \
             | tee "$RUNNER_TEMP/db2-refresh.txt"
           echo "records_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
+
+      # #11605: main only; a miss saves what the harness fetched even when a later step failed (a failed job saves nothing)
+      - name: Save the Db2 ODBC CLI driver to the cache (#11605)
+        if: always() && github.event_name != 'pull_request' && steps.db2_odbc_cli_driver.outputs.cache-hit != 'true' && hashFiles('gitgalaxy/tests/equivalence/linuxx64_odbc_cli.tar.gz') != ''
+        continue-on-error: true  # best effort: a lost save race must not fail the job
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: gitgalaxy/tests/equivalence/linuxx64_odbc_cli.tar.gz
+          key: db2-odbc-cli-${{ hashFiles('gitgalaxy/tests/equivalence/odbc_cli.pin') }}
 
       - name: Stage what the db2 job takes
         if: always()
@@ -1128,6 +1161,9 @@ jobs:
           # the start); a moved port is run again (oldest ledger first) in what is left; the rest wait for the next night.
           # --skip-db2 (#9209): this job has no Db2 container, so a Db2 case's baseline proof is refuted (exit 1)
           # #8033: start from the published receipts, so a case re-checked on an earlier night is not stale again
+          # L5 floats (owner 2026-12-22): the runs are not on main, they are the ones published to `generated`
+          python tests/tools/det_mutation.py fetch || { echo "::error title=det mutation::the published runs could not be fetched"; exit 1; }
+          touch "$RUNNER_TEMP/detmut.fetched"  # a ledger newer than this is one this shard wrote
           python tests/tools/generated_branch.py fetch tests/equivalence/det_mutation_receipts.json \
             || echo "::warning title=det mutation::the published receipts could not be fetched; their cases are checked again"
           python -u tests/tools/det_mutation.py refresh --shard "${{ matrix.shard }}/3" --run-moved --budget-min 130 --skip-db2 \
@@ -1149,9 +1185,14 @@ jobs:
           # none (no always() step runs), which the refresh job reads as "lost to infra", not "a claim failed"
           echo "${{ steps.detmut.outcome }}" > "$out/shard-${{ matrix.shard }}.done"
           cd gitgalaxy
-          git ls-files -z --modified --others --exclude-standard -- 'tests/equivalence/det_mutation/*.json' \
-            | while IFS= read -r -d '' f; do mkdir -p "$out/records/$(dirname "$f")"; cp "$f" "$out/records/$f"; done
-          # #8033: git ignores the receipts file, so the listing above never names it
+          if [ -f "$RUNNER_TEMP/detmut.fetched" ]; then
+            for d in tests/equivalence/det_mutation tests/equivalence/det_mutation_auto; do  # (auto: carried verdicts)
+              [ -d "$d" ] || continue
+              find "$d" -name '*.json' -newer "$RUNNER_TEMP/detmut.fetched" -print0 \
+                | while IFS= read -r -d '' f; do mkdir -p "$out/records/$(dirname "$f")"; cp "$f" "$out/records/$f"; done
+            done
+          fi
+          # #8033: the receipts file, merged apart from the ledgers
           receipts=tests/equivalence/det_mutation_receipts.json
           if [ -f "$receipts" ]; then mkdir -p "$out/receipts"; cp "$receipts" "$out/receipts/shard-${{ matrix.shard }}.json"; fi
           find "$out" -type f | sort
@@ -1473,6 +1514,16 @@ jobs:
           echo "lost=$lost" >> "$GITHUB_OUTPUT"
           echo "failed=$failed" >> "$GITHUB_OUTPUT"
 
+      # L5 floats (owner 2026-12-22): the report below is built from the published runs; the shards' go over them
+      - name: Fetch the published det mutation runs
+        id: detfetch
+        if: always()
+        continue-on-error: true  # without them every case reads "not measured" and nothing is published back
+        shell: bash
+        run: |
+          cd gitgalaxy
+          python tests/tools/det_mutation.py fetch
+
       - name: Put the renewed det mutation ledgers in place (#5862)
         if: steps.detmut_in.outcome == 'success'
         shell: bash
@@ -1484,26 +1535,29 @@ jobs:
             bad=$(find "$RUNNER_TEMP/detmut-in" -type f ! -name '*.json' ! -name 'shard-*.done' -o -type l)
             if [ -n "$bad" ]; then echo "::error title=det mutation::unexpected files in the artifact: $bad"; exit 1; fi
           fi
-          if [ -d "$in" ]; then
-            cp -r "$in"/. gitgalaxy/tests/equivalence/det_mutation/
-          fi
+          for d in det_mutation det_mutation_auto; do
+            if [ -d "${in%/det_mutation}/$d" ]; then
+              mkdir -p "gitgalaxy/tests/equivalence/$d"
+              cp -r "${in%/det_mutation}/$d"/. "gitgalaxy/tests/equivalence/$d/"
+            fi
+          done
 
       # #11193: a re-run after a translator change gives the same surviving mutants new ids (the Java around them moved),
-      # so their stated verdicts stop matching and an L5 case drops out: 2026-12-18 #11380 merged and dropped eight. State
-      # what the port's text settles (survivor_attack.py's port facts, recorded as the attack `state` requires) before the
-      # PR goes up; a survivor left open fails the PR's L5 ratchet (det_mutation.py stale-check --vs origin/main).
+      # so their stated verdicts stop matching. State what the port's text settles (survivor_attack.py's port facts,
+      # recorded as the attack `state` requires) before the report is built; `--machine` keeps them off main, published
+      # with the runs. A survivor left open only means the case reads L4.
       - name: State the renewed ledgers' survivors the port's text settles (#11193)
         if: steps.detmut_in.outcome == 'success'
-        continue-on-error: true  # best effort: a survivor it cannot settle stays open, and the PR's ratchet names it
+        continue-on-error: true  # best effort: a survivor it cannot settle stays open
         timeout-minutes: 15
         shell: bash
         run: |
           cd gitgalaxy
           set +e  # the summary below is written whatever facts-all returns; the step's own status is facts-all's
-          mapfile -t cases < <(git ls-files --modified --others --exclude-standard -- 'tests/equivalence/det_mutation/*.json' \
+          mapfile -t cases < <(find "$RUNNER_TEMP/detmut-in/records/tests/equivalence/det_mutation" -name '*.json' 2>/dev/null \
             | xargs -r -n1 basename | sed 's/\.json$//')
           if [ "${#cases[@]}" -eq 0 ]; then echo "no ledger renewed"; exit 0; fi
-          python -u tests/tools/survivor_attack.py facts-all "${cases[@]}" --auto-state --work "$RUNNER_TEMP/detmut-facts" \
+          python -u tests/tools/survivor_attack.py facts-all "${cases[@]}" --auto-state --machine --work "$RUNNER_TEMP/detmut-facts" \
             > "$RUNNER_TEMP/detmut-facts.txt" 2>&1
           rc=$?
           {
@@ -1629,6 +1683,27 @@ jobs:
           path: gitgalaxy/tests/equivalence/det_mutation_receipts.json
           retention-days: 1
 
+      # L5 floats (owner 2026-12-22): the runs and the machine-settled verdicts go to `generated`, never into a PR
+      - name: Stage the det mutation runs for the publish job
+        id: detstage
+        if: always() && steps.detfetch.outcome == 'success'
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/detmut-publish"
+          mkdir -p "$out"
+          for d in det_mutation det_mutation_auto; do
+            if [ -d "gitgalaxy/tests/equivalence/$d" ]; then cp -r "gitgalaxy/tests/equivalence/$d" "$out/"; fi
+          done
+
+      - name: Keep the det mutation runs for the publish job
+        if: always() && steps.detstage.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: detmut-runs
+          path: ${{ runner.temp }}/detmut-publish
+          if-no-files-found: ignore
+          retention-days: 1
+
       # #4054: the estate roll-up (E0-E4 from the evidence records, lines from the corpora checked out above). It is written
       # outside the repository and published on its own path: evidence_report.py treats any extra file under evidence_report/
       # as stray. A failure here never blocks the L0-L5 report above.
@@ -1706,8 +1781,6 @@ jobs:
           cd gitgalaxy
           specs=(
             'tests/equivalence/det_sweep_coverage/*.json'
-            'tests/equivalence/det_mutation/*.json'
-            'tests/equivalence/det_mutation_survivors/*.json'
             'tests/equivalence/*/evidence.json'
             'tests/cics_crucible/ports/*/*/evidence.json'
           )
@@ -1750,17 +1823,14 @@ jobs:
             branch, not a change here (#8033). A proof that now fails is recorded as not proven. Record pages are
             published from main by evidence-pages.yml (#4825). The evidence reports (docs/language_status/evidence_report/)
             are re-rendered (#4703) and published to the `generated` branch, not committed (#4963). The det-sweep coverage
-            ledger (tests/equivalence/det_sweep_coverage/, one file per case: #4789) and the det mutation ledgers
-            (tests/equivalence/det_mutation/) come from the same run; a re-run survivor the det port's text settles is
-            stated in tests/equivalence/det_mutation_survivors/ with that fact as its attack (#11193). The CICS spec status page is published by
+            ledger (tests/equivalence/det_sweep_coverage/, one file per case: #4789) comes from the same run; the det
+            mutation runs are published to the `generated` branch, not committed. The CICS spec status page is published by
             generated-docs.yml (#5057).
             Approvals are never written by this job. Auto-merge (squash) is enabled when every proof succeeded.
           branch: auto/evidence-refresh${{ github.event_name != 'push' && '-full' || '' }}  # a lane's own branch (#4743)
           delete-branch: true
           add-paths: |
             tests/equivalence/det_sweep_coverage/*.json
-            tests/equivalence/det_mutation/*.json
-            tests/equivalence/det_mutation_survivors/*.json
             tests/equivalence/*/evidence.json
             tests/cics_crucible/ports/*/*/evidence.json
 
@@ -1887,6 +1957,28 @@ jobs:
           python tests/tools/generated_branch.py publish --stamp detmut-receipts \
             --message "det mutation receipts as of main $SHA" \
             tests/equivalence/det_mutation_receipts.json
+
+      # L5 floats (owner 2026-12-22): the latest runs, which every report reads L5 from
+      - name: Download the det mutation runs
+        id: detmut_runs
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: detmut-runs
+          path: main/tests/equivalence
+
+      - name: Publish the det mutation runs to the generated branch
+        if: steps.detmut_runs.outcome == 'success'
+        env:
+          SHA: ${{ needs.refresh.outputs.sha }}
+        run: |
+          cd main
+          dirs=()
+          for d in tests/equivalence/det_mutation tests/equivalence/det_mutation_auto; do
+            if [ -d "$d" ]; then dirs+=("$d"); fi
+          done
+          python tests/tools/generated_branch.py publish --stamp detmut-runs \
+            --message "det mutation runs as of main $SHA" "${dirs[@]}"
 
       # #8033: the evidence record receipts, when the refresh job wrote some.
       - name: Download the evidence record receipts
@@ -2084,3 +2176,45 @@ jobs:
             --message "fresh-estate trial pages as of main $SHA" \
             docs/language_status/trials docs/language_status/fresh_estate_trials.md
           echo "published the trial pages from main ${SHA::12}: https://github.com/${GITHUB_REPOSITORY}/tree/generated/docs/language_status/trials" >> "$GITHUB_STEP_SUMMARY"
+
+  # #11612: the next recurring open-survivor shape is found by a gate, not by accident. Reads only the committed det-mutation
+  # ledgers (no corpora, no Docker, ~1 s), so it needs none of the proof jobs and none of their outputs. A cluster of >= 20
+  # survivors across >= 5 cases that tests/cluster_audit_baseline.json does not know files (or adds to) ONE open issue; the
+  # job itself never fails the run over it (the proof lanes' status stays about proofs).
+  cluster-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write  # the one issue below; nothing else
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Fetch the published det mutation runs
+        run: python tests/tools/det_mutation.py fetch
+
+      - name: Audit the open survivor clusters against the baseline (#11612)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          python tests/cluster_audit.py --ci > "$RUNNER_TEMP/cluster-audit.txt" 2>&1
+          rc=$?
+          { echo "## Survivor cluster audit (#11612)"; echo '```'; cat "$RUNNER_TEMP/cluster-audit.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$rc" -eq 1 ] || exit "$rc"  # 0 = clean; anything but 1 is the tool itself failing, which is worth a red job
+          title="New recurring open-survivor cluster (cluster_audit)"
+          body="$(printf '%s\n\n%s\n\n%s\n' \
+            "tests/cluster_audit.py found open det-mutation survivors that recur beyond its baseline. Settle each shape once (the survivor-attack skill; same-mechanism siblings together), or, if it already has an owner, accept it with \`python tests/cluster_audit.py --write-baseline\` and say why in the PR." \
+            "$(cat "$RUNNER_TEMP/cluster-audit.txt")" \
+            "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")"
+          n=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 3 20 -- gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -n "$n" ]; then tests/tools/ci_retry.sh 3 20 -- gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else tests/tools/ci_retry.sh 3 20 -- gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi

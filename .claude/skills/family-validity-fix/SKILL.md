@@ -54,6 +54,22 @@ A cell is red when the weaker of recall and precision is under 0.8 on at least 1
   (`PYTHONPATH=<worktree>` for scans; clean venvs for blessing)
 - leave a surprise unreported: a family that fell, a language that moved that you did not touch, a rosetta cell that shifted
 
+## Family-oracle traps
+- `family_oracle.py --update-baseline` / `update_baseline` rewrites EVERY family of the language you pass: to record one
+  cell, update a copy and splice that cell (`indent=1, sort_keys=True`), or pinned cells silently become unpinned
+  (#11277, #11304, #11310).
+- A cell at `no-instances` can hide an engine over-count: cross-check on a second real repo (#11288). When widening a
+  rule, read the hits it adds in production code, not only the corpus score (#11275).
+- The oracle's per-function walk starts at the function's children: a site on the function node itself (a hook value, a
+  declaration) is added in `count()`; a property hook (`beforeEach: function () {}`) has its key outside the function:
+  attribute it to the value (#11293).
+- Check a test oracle's function index, not only totals: tree-sitter C reads `Test(suite, name) {}` as a call plus a
+  block, and macro blocks without `;` swallow following calls (#11310). tree-sitter-dart `function_signature` and
+  `function_body` are siblings, and an empty Ruby `def f; end` has no `body` field: `child_by_field_name("body")`
+  misreads both as bodiless (#11358).
+- `family_oracle_sweep.py` without `--db` strands its scan DB in `/tmp/family-sweep-*`: reuse with `--db ... --family X
+  --write` (#11475).
+
 ## Report back
 Per cell: before and after (recall / precision, functions), the cause class, and what you left. Plus CPU, rosetta, bless
 attribution, and the PR link. Plain words: say what each rule now counts.

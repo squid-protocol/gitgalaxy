@@ -63,7 +63,17 @@ from gitgalaxy.core.jcl_flow import flow_refusal, job_cond_refusal
 from gitgalaxy.core.jcl_runners import systsin_programs
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_common import TraceLog, java_path, status_text
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
-from gitgalaxy.tools.cobol_to_java.det import beans, dfsort, dsntiaul, idcams, idcams_model, ims_region, tso
+from gitgalaxy.tools.cobol_to_java.det import (
+    beans,
+    dfsort,
+    dsntep2,
+    dsntiad,
+    dsntiaul,
+    idcams,
+    idcams_model,
+    ims_region,
+    tso,
+)
 from gitgalaxy.tools.cobol_to_java.java_target import JavaTarget, record_charset_java
 
 SUBPACKAGE = "batch"
@@ -84,8 +94,8 @@ _SDSF_FILE_STATE = re.compile(
     r"(?:OP(?:EN?)?|CL(?:O|OS|OSE|OSED)?|ENA(?:B|BL|BLE|BLED)?|DIS(?:A|AB|ABL|ABLE|ABLED)?)'",
     re.I,
 )
-# #10493: z/OS's batch FTP client moves files to or from a remote server. Not modelled: no oracle runs the server, and the
-# subcommands (SYSIN / INPUT) carry the logon, so the refusal quotes nothing the step codes.
+# #10493: z/OS's batch FTP client moves files to or from a remote server. A session that only sends is run (`_ftp_step`);
+# any other is refused. The subcommands (SYSIN / INPUT) carry the logon, so the refusal quotes nothing the step codes.
 FTP = frozenset({"FTP"})
 # #10493: Db2's supplied programs that DSN RUN starts on SYSIN (SQL statements, or DSNTIAUL's table names). No oracle
 # runs them. #10497: one DSNTIAUL shape is modelled (`_dsntiaul_deck`, register F7, ASSUMED); the rest are refused.
@@ -110,17 +120,25 @@ IMS_UTILITIES = {
     "DFSUDMP0": "takes an image copy of a database",
     "DFSURDB0": "recovers a database",
 }
-# #11320 (register X87, ASSUMED): two steps with no oracle are modelled as "ends RC 0, moves nothing, the log says so" (the
-# SDSF shape, X79). DFSURGU0 under a DFSRRC00 `ULU` region (the HD unload; its DFSURGU1 output is not written) and the
-# batch FTP client (nothing is sent or received).
+# #11320 (register X87, ASSUMED): steps with no oracle are modelled as "ends RC 0, moves nothing, the log says so" (the
+# SDSF shape, X79). DFSURGU0 under a DFSRRC00 `ULU` region (the HD unload; its DFSURGU1 output is not written).
 _IMS_UNLOAD_PARM = re.compile(
     r"\(?[ \t]{0,8}ULU[ \t]{0,8},[ \t]{0,8}DFSURGU0[ \t]{0,8},[ \t]{0,8}[A-Z0-9$@#]{1,8}[ \t]{0,8}\)?", re.I
 )
-_FTP_RECEIVE = re.compile(r"^[ \t]{0,80}(?:GET|MGET|RECV|MRECV|APPEND)\b", re.I | re.M)
+# FTP (#10493, register X89): the subcommands of a session that only sends, as cobolrt/job/FtpSend.java runs them.
+_FTP_COMMAND = re.compile(r"ASCII|PWD|DIR|QUIT|CD +[^\s';+]{1,200}|PUT +'([A-Z0-9$@#.]{1,44})' +[^\s';+]{1,200}", re.I)
+# TXT2PDF (register X88): a REXX exec no estate ships, so only the one command shape read from CardDemo's deck (BROWSE Y IN
+# DD:ddname OUT 'dsn') is taken; our own writer (cobolrt/job/Txt2pdf.java) makes its PDF.
+_TXT2PDF_DECK = re.compile(
+    r"\s{0,200}(%TXT2PDF[ \t]{1,40}BROWSE[ \t]{1,40}Y[ \t]{1,40}IN[ \t]{1,40}DD:([A-Z0-9$@#]{1,8}))[ \t]{1,40}"
+    r"(?:\+[ \t]{0,72}\n[ \t]{0,72})?(OUT[ \t]{1,40}'[A-Z0-9$@#.]{1,44}')\s{0,200}",
+    re.I,
+)
 _ASSUMED_NOTE = {
     "DFSURGU0": "IMS unload not run (ASSUMED, X87): the DFSURGU1 unload data set is not written",
-    "FTP": "FTP not run (ASSUMED, X87): nothing was sent or received",
 }
+_SYSIN = "SYSIN"  # a DD name of the step, not a config key
+_DSNTIAD_NOTE = "DSNTIAD SQL not run (ASSUMED, Q12): no Db2 storage groups, databases or table spaces here"
 RUNNERS = frozenset({"IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"})
 COPY = frozenset({"IEBGENER", "ICEGENER"})
 IDCAMS = frozenset({"IDCAMS"})  # #4268: a REPRO INFILE/OUTFILE step is a record copy
@@ -175,7 +193,12 @@ class Step:
         None  # #8886: an IDCAMS deck the det model runs (cobolrt/job/Idcams.java), not a REPRO copy
     )
     operator_commands: list[str] = field(default_factory=list)  # #10493: an SDSF step's modelled ISFIN commands
+    dsntep2: str | None = None  # #11321: the SYSIN of a DSNTEP2 step the model runs (cobolrt/job/Dsntep2.java)
+    dsntiad: str | None = None  # #11322: the SYSIN of a DSNTIAD step the model runs (cobolrt/job/Dsntiad.java)
+    frees: tuple[str, ...] = ()  # #11321: FREE commands after a stubbed DSNTIAD's RUN
     dsntiaul: str | None = None  # #10497: the SYSIN of a DSNTIAUL unload the model runs (cobolrt/job/Dsntiaul.java)
+    txt2pdf: tuple[str, int] | None = None  # X88: the TXT2PDF command (one line) and its input's record length
+    ftp: tuple[str, str, int] | None = None  # X89: an FTP step's host, subcommands and record length (0: not stated)
     assumed: str = ""  # #11320: the log line of a step modelled as "RC 0, moves nothing" (ASSUMED, register X87)
 
     @property
@@ -183,7 +206,13 @@ class Step:
         """#10493: the S1 hole kind of a step that has one of its own, "" for the job's kind."""
         if self.program in FTP:
             return "ftp"
-        if self.program in DB2_SAMPLES and not self.key and self.dsntiaul is None:  # an estate program is run
+        if (
+            self.program in DB2_SAMPLES
+            and not self.key
+            and self.dsntiaul is None
+            and self.dsntep2 is None
+            and self.dsntiad is None
+        ):  # an estate program is run
             return "db2-sql"
         if self.program in IMS_UTILITIES and not self.key:
             return "ims-utility"
@@ -419,8 +448,16 @@ class BatchForge:
             self.lineage[key] = (secs.get("dataset_lineage") or {}).get("facts", [])
             self.submissions[key] = [s for s in (secs.get("job_submissions") or {}).get("facts", [])
                                      if s.get("submitter") == prog.get("file")]  # fmt: skip
+        # #11323: the DDs routed to the internal reader, by the file and line that code them, with the job they submit
+        self.readers: dict[tuple[str, int], dict] = {
+            (str(s["submitter"]), int(s["line"])): s
+            for s in (sections.get("job_submissions") or {}).get("facts", [])
+            if s.get("via") == "intrdr_dd"
+        }
         dds: dict[tuple[tuple, int, str | None], list[dict]] = {}
         for d in (sections.get("job_dds") or {}).get("facts", []):
+            if reader := self.readers.get((str(d.get("source")), int(d.get("line") or 0))):
+                d = {**d, "intrdr": reader}
             dds.setdefault((_unit(d), d["ordinal"], d.get("proc_step")), []).append(d)
         self.file_dds: dict[tuple, list[dict]] = {}  # #4268: every DD of a job, to find a dataset's stated DCB
         for d in (sections.get("job_dds") or {}).get("facts", []):
@@ -482,14 +519,15 @@ class BatchForge:
         }
         self.flows = (sections.get("job_dataset_flow") or {}).get("facts", [])
         self.jobs = [self._plan(j, dds) for j in (sections.get("job_steps") or {}).get("facts", [])]
-        # #10492: only beside an application job. A generated job brings the batch runtime (CobolFiles), which changes
-        # how every program of the estate is ported (det's has_batch, runBatch): a utility job alone must not.
-        if not any(j.kind == "application" for j in self.jobs):
+        # #10492, narrowed by #11321: a job of utilities is generated beside an application job, or in an estate that has
+        # programs to port (GenApp's IDCAMS job). It is held back only in an estate with neither: its runtime would
+        # name a CobolRecords no skeleton gives it (#4268). With programs, the generated batch runtime is the one det's
+        # has_batch sees, so every program's port takes the batch adapters (Sysout, CobolAbend): re-proved, #11321.
+        if not self.programs and not any(j.kind == "application" for j in self.jobs):
             for j in self.jobs:
-                if j.modelled:  # #11321: name the reason, so a modelled-utility job reads as held back, not unmodelled
+                if j.modelled:  # name the reason, so a modelled-utility job reads as held back, not unmodelled
                     j.reason = (f"{j.reason}; every step is a modelled utility, but the estate has no application "
-                                "job, so no job is generated (a generated job brings the batch runtime to every "
-                                "program of the estate)")  # fmt: skip
+                                "job and no program, so no job is generated")  # fmt: skip
                 j.modelled = False
         taken: set[str] = set()
         for j in self.jobs:
@@ -512,8 +550,40 @@ class BatchForge:
             j.spring = job if names.count(job) == 1 else f"{job}#{stem}"
             if j.index and stems.count((job, stem)) > 1:  # #10008: two jobs of one file share the name
                 j.spring += f"#{j.index}"
+        # #11321: files in different directories can share job name and stem (cics-crucible's ten DEFVSAM.jcl): Spring
+        # Batch refuses a second job of one name (DuplicateJobException), so a repeat is numbered
+        spring_taken: set[str] = set()
+        for j in self.applications:
+            first, n = j.spring, 1
+            while j.spring in spring_taken:
+                n += 1
+                j.spring = f"{first}#{n}"
+            spring_taken.add(j.spring)
         # #10008: what a member of several jobs submits is not one generated job, so it is not wired (a TODO says so)
         self.by_file = {j.file: j for j in self.applications if j.index is None}
+        for j in self.applications:
+            for st in j.steps:
+                if st.program in COPY and not st.refused and self._reader(st, "SYSUT2"):
+                    st.refused = self._submit_refusal(j, st)
+
+    @staticmethod
+    def _reader(st: Step, dd: str) -> dict | None:
+        """The submission fact of the step's DD `dd` when it is routed to the internal reader (#11323)."""
+        return next((d["intrdr"] for d in st.dds if d.get("dd") == dd and d.get("intrdr")), None)
+
+    def _submit_refusal(self, j: Job, st: Step) -> str | None:
+        """#11323: an IEBGENER copy to the internal reader is modelled when it copies one library member that is a
+        generated job, as the last step: IBM (z/OS JES Application Programming, "Internal reader facility") does not say
+        when the submitted job runs relative to the steps after the submit."""
+        source = [d for d in st.dds if d.get("dd") == "SYSUT1"]
+        runs = (self._reader(st, "SYSUT2") or {}).get("runs") or []
+        if len(source) != 1 or not str(source[0].get("dsn") or "").endswith(")") or not runs:
+            return "submits what is not one member of a library to the internal reader, which is not modelled"
+        if st is not j.steps[-1]:
+            return "submits a job to the internal reader before the job's last step, whose order IBM does not state"
+        if runs[0].get("resolves_to") not in self.by_file:
+            return f"submits job {runs[0].get('name')} to the internal reader, and no generated job matches it"
+        return None
 
     @property
     def applications(self) -> list[Job]:
@@ -562,6 +632,10 @@ class BatchForge:
             if inner is not None and (why := self._call_refusal(s, inner, steps[first:])):
                 for st in steps[first:]:
                     st.call_refused = why
+        for at, st in enumerate(steps):  # #11321: a later program could need the plan or package freed here
+            if st.frees and any(later.runner for later in steps[at + 1 :]):
+                st.assumed, st.refused = "", "frees a Db2 plan or package before a later step runs a program"
+        self._dsntiad_run(steps)
         names = [st.jcl for st in steps]
         for st in steps:
             if names.count(st.jcl) > 1:
@@ -639,6 +713,10 @@ class BatchForge:
         modelled = kind == "utility" and all(
             (st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only)
             or st.dsntiaul is not None
+            or st.dsntep2 is not None
+            or st.dsntiad is not None
+            or st.txt2pdf is not None
+            or st.ftp is not None
             or bool(st.assumed)
             for st in steps
         )
@@ -891,12 +969,12 @@ class BatchForge:
         if len(decks) != 1:
             return None  # a SYSTSIN dataset or none: the runner's rows already say what is known
         try:
-            run = tso.parse(decks[0])
+            run = tso.parse(decks[0], frees_ok=st.program == "DSNTIAD")
         except dfsort.Refused as e:
             return f"uses {e}, which the IKJEFT01 model refuses"
         if run.program != st.program:
             return f"runs {run.program} in its SYSTSIN, not {st.program}"
-        st.parm = run.parms
+        st.parm, st.frees = run.parms, run.frees
         return None
 
     def _dsntiaul_deck(self, unit: tuple, ordinal: int, st: Step, member_text: str | None) -> str | None:
@@ -920,6 +998,54 @@ class BatchForge:
             return None
         return decks[0]
 
+    def _dsntep2_deck(self, unit: tuple, ordinal: int, st: Step, member_text: str | None) -> str | None:
+        """#11321: the SYSIN of a DSNTEP2 step the model runs (`det/dsntep2.py`, register Q11, ASSUMED), else None and
+        the step stays a Db2 SQL utility step: not an estate program, one readable SYSTSIN, one in-stream SYSIN of
+        SELECT / SET CURRENT SQLID statements, and a SYSPRINT that is SYSOUT or DUMMY."""
+        systsin = self._deck(unit, ordinal, st, "SYSTSIN") or ([member_text] if member_text is not None else [])
+        if st.program != "DSNTEP2" or st.key or st.refused or len(systsin) != 1:
+            return None
+        decks = self._deck(unit, ordinal, st, "SYSIN")
+        if (unit, ordinal, st.proc_step) in self.sysin_symbolic or len(decks) != 1:
+            return None
+        if any(d.get("dd") == "SYSIN" and d.get("dsn") for d in st.dds):
+            return None
+        try:
+            dsntep2.check(st.parm, decks[0], {d["dd"]: str(d.get("kind") or "") for d in st.dds if d.get("dd")})
+        except dfsort.Refused:
+            return None
+        return decks[0]
+
+    def _dsntiad_assume(self, unit: tuple, ordinal: int, st: Step) -> None:
+        """#11321 (register Q12, ASSUMED): a `RUN PROGRAM(DSNTIAD)` step with no PARMS and one in-stream SYSIN of
+        non-SELECT statements (`det/dsntiad.py`) is not run: no Db2 storage objects here, so it ends RC 0 and logs it."""
+        if st.program != "DSNTIAD" or st.key or st.refused or st.symbol_refused:
+            return
+        decks = self._deck(unit, ordinal, st, "SYSIN")
+        if (unit, ordinal, st.proc_step) in self.sysin_symbolic or len(decks) != 1:
+            return
+        if any(d.get("dd") == _SYSIN and d.get("dsn") for d in st.dds):
+            return
+        try:
+            dsntiad.check(st.parm, decks[0])
+        except dfsort.Refused:
+            return
+        st.assumed, st.dsntiad = _DSNTIAD_NOTE, decks[0]
+        if st.frees:
+            st.assumed += f"; {', '.join(st.frees)} not run: no Db2 catalog here"
+
+    @staticmethod
+    def _dsntiad_run(steps: list[Step]) -> None:
+        """#11322: a job's DSNTIAD steps run their SQL when the model covers every one of them (`dsntiad.runnable`);
+        else none does and each stays the stub of `_dsntiad_assume`: a job never runs half of its decks."""
+        mine = [st for st in steps if st.program == "DSNTIAD" and not st.key]
+        try:
+            whole = all(st.dsntiad and dsntiad.runnable(st.dsntiad) and st.assumed and not st.frees for st in mine)
+        except dfsort.Refused:
+            whole = False
+        for st in mine:
+            st.assumed, st.dsntiad = ("", st.dsntiad) if whole else (st.assumed, None)
+
     def _ims_refusal(self, st: Step) -> str | None:
         """#4890: a DFSRRC00 step's PARM is the IMS region (`det/ims_region.py`), not the program's parameter: the program
         runs with no PARM; a region type, option or program the model does not read is refused by name."""
@@ -933,20 +1059,62 @@ class BatchForge:
         return None
 
     def _assume(self, unit: tuple, ordinal: int, st: Step) -> None:
-        """#11320 (register X87, ASSUMED): set `st.assumed` for a DFSURGU0 `ULU` unload or an FTP step whose SYSIN deck was read and receives
-        nothing; clears the refusal the DL/I region model gave the unload. Any other shape keeps its refusal."""
+        """#11320 (register X87, ASSUMED): set `st.assumed` for a DFSURGU0 `ULU` unload; clears the refusal the DL/I region model gave the unload. Any other shape keeps its refusal."""
+        if st.program in RUNNERS:
+            self._txt2pdf_step(unit, ordinal, st)
+            return
+        if st.program in FTP and not st.key:
+            self._ftp_step(unit, ordinal, st)
+            return
         if st.key or st.program not in _ASSUMED_NOTE or st.symbol_refused:
             return
-        if st.program == "DFSURGU0":
-            if st.runner != "DFSRRC00" or not _IMS_UNLOAD_PARM.fullmatch(st.parm or ""):
-                return
-            st.refused = None
-            st.parm = None
-        else:
-            decks = self._deck(unit, ordinal, st, "SYSIN")
-            if not decks or any(_FTP_RECEIVE.search(body) for body in decks):
-                return  # no deck read, or a GET that would write a data set the model does not fill
+        if st.runner != "DFSRRC00" or not _IMS_UNLOAD_PARM.fullmatch(st.parm or ""):
+            return
+        st.refused = None
+        st.parm = None
         st.assumed = _ASSUMED_NOTE[st.program]
+
+    def _ftp_step(self, unit: tuple, ordinal: int, st: Step) -> None:
+        """#10493 (register X89): a batch FTP step with no PARM whose in-stream SYSIN is the host, the user and password (on
+        one line or two) and then only the subcommands `FtpSend` runs. The user and the password are never kept: the
+        generated step asks its configuration for them. Any other deck, one that receives a file included, stays a hole."""
+        decks = self._deck(unit, ordinal, st, "SYSIN")
+        if st.symbol_refused or st.parm or len(decks) != 1:
+            return
+        lines = [ln.strip() for ln in decks[0].splitlines() if ln.strip()]
+        first = 2 if len(lines) > 1 and len(lines[1].split()) == 2 else 3
+        commands = [_FTP_COMMAND.fullmatch(ln) for ln in lines[first:]]
+        if not commands or not all(commands) or not re.fullmatch(r"[A-Za-z0-9.-]{1,253}", lines[0]):
+            return
+        lengths: set[int] = set()
+        for dsn in {m.group(1).upper() for m in commands if m and m.group(1)}:
+            rows = self.estate_dds.get(dsn, [])
+            if any(d.get("recfm") and not str(d["recfm"]).upper().startswith("F") for d in rows):
+                return  # only fixed-length records are split
+            lengths |= {int(d["lrecl"]) for d in rows if d.get("lrecl")}
+        st.ftp = (lines[0], "\n".join(lines[first:]), lengths.pop() if len(lengths) == 1 else 0)
+
+    def _txt2pdf_step(self, unit: tuple, ordinal: int, st: Step) -> None:
+        """#11320 (register X88): a TSO step whose whole in-stream SYSTSIN is that one command and whose input DD names one
+        data set of fixed-length records runs our own PDF writer. Without the DD the step stays a named hole; an input
+        whose record length no job states is refused by name (the data set alone does not say where a record ends)."""
+        decks = self._deck(unit, ordinal, st, "SYSTSIN")
+        if st.symbol_refused or len(decks) != 1 or not (m := _TXT2PDF_DECK.fullmatch(decks[0])):
+            return
+        dd = m.group(2).upper()
+        rows = [d for d in st.dds if str(d.get("dd") or "").upper() == dd]
+        if not rows:
+            return
+        st.runner, st.via, st.program, st.unresolved = st.program, "TSO EXEC", "TXT2PDF", ""
+        st.parm = None
+        if len(rows) > 1 or not rows[0].get("dsn"):
+            st.refused = f"reads {dd}, which is not one data set"
+            return
+        length = self._sort_reclen(unit, st, [dd], rebuilt=True)
+        if isinstance(length, str):
+            st.refused = f"reads {dd}, whose record length is not known: {length}"
+            return
+        st.txt2pdf = (f"{m.group(1)} {m.group(3)}", length[0])
 
     def _sysin_member(self, st: Step, dd: str = "SYSIN") -> str | None:
         """#8886: the text of a SYSIN that is a member of a control-statement library the caller supplied
@@ -1265,6 +1433,8 @@ class BatchForge:
             if tso and pick.get("via") == "RUN PROGRAM":
                 st.refused = self._tso_refusal(unit, ordinal, st, member_text)
                 st.dsntiaul = self._dsntiaul_deck(unit, ordinal, st, member_text)
+                st.dsntep2 = self._dsntep2_deck(unit, ordinal, st, member_text)
+                self._dsntiad_assume(unit, ordinal, st)
             elif pick.get("via") == "DFSRRC00":
                 st.refused = self._ims_refusal(st)
             return
@@ -1289,8 +1459,27 @@ class BatchForge:
         pkg = f"{self.package}.{SUBPACKAGE}"
         idcams_used = any(st.idcams_deck for j in self.applications for st in j.steps)
         dsntiaul_used = any(st.dsntiaul is not None for j in self.applications for st in j.steps)
+        dsntep2_used = any(st.dsntep2 is not None for j in self.applications for st in j.steps)
+        dsntiad_used = any(st.dsntiad is not None and not st.assumed for j in self.applications for st in j.steps)
+        txt2pdf_used = any(st.txt2pdf is not None for j in self.applications for st in j.steps)
+        ftp_used = any(st.ftp is not None for j in self.applications for st in j.steps)
+        submit_used = any(
+            st.program in COPY and not st.refused and self._reader(st, "SYSUT2")
+            for j in self.applications
+            for st in j.steps
+        )
+        parts = {
+            "IDCAMS": idcams_used,
+            "DSNTIAUL": dsntiaul_used,
+            "DSNTEP2": dsntep2_used,
+            "DSNTIAD": dsntiad_used,
+            "TXT2PDF": txt2pdf_used,
+            "FTP": ftp_used,
+            "DB2": dsntiaul_used or dsntep2_used or dsntiad_used,
+            "SUBMIT": bool(submit_used),
+        }
         out = {
-            name: self._optional_part(self._optional_part(text, "IDCAMS", idcams_used), "DSNTIAUL", dsntiaul_used)
+            name: self._optional_parts(text, parts)
             .replace(
                 "//{GDG_DEFINES}\n",
                 "".join(
@@ -1315,7 +1504,9 @@ class BatchForge:
             out["BatchJobController"] = _CONTROLLER.replace("{pkg}", pkg)
         for j in self.applications:
             out[j.cls] = self._job_source(j)
-        used = [n for n, on in (("Idcams", idcams_used), ("Dsntiaul", dsntiaul_used)) if on]
+        models = {"Idcams": idcams_used, "Dsntiaul": dsntiaul_used, "Dsntep2": dsntep2_used, "Dsntiad": dsntiad_used,
+                  "Txt2pdf": txt2pdf_used, "FtpSend": ftp_used}  # fmt: skip
+        used = [n for n, on in models.items() if on]
         return {("base_pkg", SUBPACKAGE): out, **self._sort_sources(), **self._model_sources(used)}
 
     def dataset_names(self) -> list[str]:
@@ -1333,6 +1524,12 @@ class BatchForge:
             and dsn not in self.gdg_bases
             and not _ABSOLUTE_GENERATION.search(dsn)  # BASE.G0001V00: a generation, by its own name
         )
+
+    @classmethod
+    def _optional_parts(cls, text: str, parts: dict[str, bool]) -> str:
+        for model, used in parts.items():
+            text = cls._optional_part(text, model, used)
+        return text
 
     @staticmethod
     def _optional_part(text: str, model: str, used: bool) -> str:
@@ -1517,6 +1714,10 @@ class BatchForge:
                 )
                 out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
                 continue
+            if d.get("intrdr") and not (st.program in COPY and name == "SYSUT2"):
+                why = "a DD routed to the internal reader: a job is submitted only by an IEBGENER copy (#11323)"
+                out.append(f"Dd.unbindable({_jstr(name)}, {_jstr(why)})")
+                continue
             if kind == "SYSOUT":
                 refs = ",".join(d.get("output_refs") or []) or None
                 out.append(f"Dd.spool({_jstr(name)}, {_jstr(d.get('sysout'))}, {_jstr(refs)})")
@@ -1560,7 +1761,7 @@ class BatchForge:
             return f"TODO: {st.jcl} runs {p}, which {st.symbol_refused} -- not run: {todo}"
         if st.program is None and st.refused:
             return f"TODO: {st.jcl} {st.refused} -- not run: a utility step to port"
-        if st.assumed:
+        if st.assumed or st.txt2pdf is not None or st.ftp is not None:
             return None
         if p in IMS_UTILITIES and not st.key:  # before the runner's refusal: the DL/I region model refuses ULU / UDR
             return (f"TODO: {st.jcl} runs {p}, an IMS utility that {IMS_UTILITIES[p]} (not modelled) "
@@ -1572,7 +1773,7 @@ class BatchForge:
         if p in FTP:
             return (f"TODO: {st.jcl} runs FTP, which transfers files to or from a remote server (not modelled) "
                     "-- not run: an FTP transfer step")  # fmt: skip
-        if p in DB2_SAMPLES and not st.key and st.dsntiaul is None:
+        if p in DB2_SAMPLES and not st.key and st.dsntiaul is None and st.dsntep2 is None and st.dsntiad is None:
             return (f"TODO: {st.jcl} runs {p}, a Db2 program that {DB2_SAMPLES[p]} (not modelled) "
                     "-- not run: a Db2 SQL utility step")  # fmt: skip
         if p in SDSF:
@@ -1593,7 +1794,13 @@ class BatchForge:
             why = st.not_ported or "it is not det-ported yet"
             return (f"TODO: {st.jcl} runs {p}, lowered to the COBOL SORT / MERGE program {st.lowered_path} "
                     f"({st.lowered_note}) -- not run: {why}; a utility step to port")  # fmt: skip
-        if st.key or st.dsntiaul is not None or p in ("IEFBR14", *COPY):
+        if (
+            st.key
+            or st.dsntiaul is not None
+            or st.dsntep2 is not None
+            or st.dsntiad is not None
+            or p in ("IEFBR14", *COPY)
+        ):
             return None
         if p in RUNNERS and st.commands_only:
             return (
@@ -1672,10 +1879,24 @@ class BatchForge:
             return f"steps.ended({head}, 0, {_jstr(why)})"
         if st.assumed:  # #11320: no data effect, RC 0 and the log says what was not done (register X87)
             return f"steps.ended({head}, 0, {_jstr(st.assumed)})"
+        if st.txt2pdf is not None:
+            return f"steps.txt2pdf({head}, {consts}, {_jstr(st.txt2pdf[0])}, {st.txt2pdf[1]})"
+        if st.ftp is not None:
+            host, commands, lrecl = st.ftp
+            where = _jstr(f"gitgalaxy.ftp.{j.job}.{st.name}.")
+            return f"steps.ftp({head}, {where}, {_jstr(host)}, {_jstr(commands, text=True)}, {lrecl})"
         if st.program == "IEFBR14":
             return f"steps.iefbr14({head}, {consts})"
+        if st.dsntep2 is not None:  # #11321: PARMS is none or ALIGN; the model refused every other shape
+            return f"steps.dsntep2({head}, {consts}, {_jstr(st.parm or '')}, {_jstr(st.dsntep2, text=True)})"
+        if st.dsntiad is not None:  # #11322 (a stubbed deck was answered by `st.assumed` above)
+            return f"steps.dsntiad({head}, {consts}, {_jstr(st.dsntiad, text=True)})"
         if st.dsntiaul is not None:  # #10497: the model refused every other shape; PARMS is 'SQL'
             return f'steps.dsntiaul({head}, {consts}, "SQL", {_jstr(st.dsntiaul, text=True)})'
+        if st.program in COPY and not st.refused and (reader := self._reader(st, "SYSUT2")):
+            run = reader["runs"][0]
+            job = self.by_file[run["resolves_to"]]
+            return f"steps.submit({head}, {consts}, {_jstr(job.job)}, {_jstr(job.spring)})"
         if st.program in COPY and not st.refused:
             return f"steps.copy({head}, {consts})"
         if st.program in IDCAMS and st.copy_dds:
@@ -2016,24 +2237,30 @@ public class CobolFiles {
         return close(dd, () -> { });
     }
 
+    /** A successful status other than 00 (first digit 0, #11193): the READ runs and answers it (IBM transfers the
+     *  record), unless there is no record. */
+    private static boolean warning(String status) {
+        return status.startsWith("0") && !status.equals("00");
+    }
+
     /** A keyed READ: "00" and the record, or "23" when there is none. */
     public <T> Read<T> read(String dd, Supplier<Optional<T>> read) {
         String p = planned(dd, Op.READ);
-        if (p != null) {
+        if (p != null && !warning(p)) {
             return new Read<>(p, null);
         }
         T r = read.get().orElse(null);
-        return new Read<>(r != null ? "00" : "23", r);
+        return new Read<>(r == null ? "23" : p != null ? p : "00", r);
     }
 
     /** A sequential READ (READ NEXT): "00" and the next record, or "10" at the end. A planned status does not
-     *  advance the cursor. */
+     *  advance the cursor (a successful one other than 00 does). */
     public <T> Read<T> readNext(String dd, Iterator<T> cursor) {
         String p = planned(dd, Op.READ);
-        if (p != null) {
+        if (p != null && !warning(p)) {
             return new Read<>(p, null);
         }
-        return cursor.hasNext() ? new Read<>("00", cursor.next()) : new Read<>("10", null);
+        return cursor.hasNext() ? new Read<>(p != null ? p : "00", cursor.next()) : new Read<>("10", null);
     }
 
     public String write(String dd, Io write) {
@@ -3127,15 +3354,44 @@ import java.util.ArrayList;
 import java.util.function.ToIntFunction;
 import __BASE__.cobolrt.job.Idcams;
 //{/IDCAMS_IMPORT}
-//{DSNTIAUL_IMPORT}
-import java.nio.charset.Charset;
-import java.nio.charset.CharsetEncoder;
+//{DB2_IMPORT}
 import java.sql.Connection;
 import java.sql.SQLException;
 import javax.sql.DataSource;
-import __BASE__.cobolrt.job.Dsntiaul;
 import org.springframework.beans.factory.annotation.Autowired;
+//{/DB2_IMPORT}
+//{SUBMIT_IMPORT}
+import java.nio.charset.Charset;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+//{/SUBMIT_IMPORT}
+//{DSNTIAUL_IMPORT}
+import java.nio.charset.Charset;
+import java.nio.charset.CharsetEncoder;
+import __BASE__.cobolrt.job.Dsntiaul;
 //{/DSNTIAUL_IMPORT}
+//{DSNTEP2_IMPORT}
+import __BASE__.cobolrt.job.Dsntep2;
+//{/DSNTEP2_IMPORT}
+//{DSNTIAD_IMPORT}
+import __BASE__.cobolrt.job.Dsntiad;
+//{/DSNTIAD_IMPORT}
+//{TXT2PDF_IMPORT}
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import __BASE__.cobolrt.job.Txt2pdf;
+//{/TXT2PDF_IMPORT}
+//{FTP_IMPORT}
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import __BASE__.cobolrt.job.FtpSend;
+//{/FTP_IMPORT}
 import java.util.function.IntSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -3166,10 +3422,22 @@ public class JclSteps {
     private final Map<Long, Map<String, Idcams.Entry>> catalogs = new ConcurrentHashMap<>();
 //{/IDCAMS_IMPORT}
 
-//{DSNTIAUL_IMPORT}
+//{DB2_IMPORT}
     @Autowired
-    private DataSource database;  // #10497: injected only where a DSNTIAUL step is run
-//{/DSNTIAUL_IMPORT}
+    private DataSource database;  // #10497, #11321: injected only where a Db2 sample program is run
+//{/DB2_IMPORT}
+//{FTP_IMPORT}
+    @Autowired
+    private Environment environment;  // X89: an FTP step's logon, never in the generated code
+//{/FTP_IMPORT}
+//{SUBMIT_IMPORT}
+    private static final Pattern JOB_CARD = Pattern.compile("//([A-Z@#$][A-Z0-9@#$]{0,7}) +JOB(?: .*)?");
+    private final Map<Long, String> submitted = new ConcurrentHashMap<>();
+    private final ThreadLocal<Long> submitting = new ThreadLocal<>();
+    @Autowired
+    private ObjectProvider<JclJobLauncher> submitter;  // #11323: asked for late, as the launcher takes every job
+
+//{/SUBMIT_IMPORT}
 
     public JclSteps(DatasetResolver datasets,
             @Value("${gitgalaxy.batch.skip-unimplemented:false}") boolean skipUnimplemented) {
@@ -3267,6 +3535,63 @@ public class JclSteps {
         return true;
     }
 
+//{SUBMIT_METHOD}
+    /**
+     * IEBGENER with SYSUT2 on the internal reader (#11323): SYSUT1, one member of a JCL library, is submitted as job
+     * `job`, which is the generated job `spring`. The cards are read when the step runs and must be the one job the
+     * member held when this was generated, by name (its text is not compared: the generated job is that member's
+     * migration). JES control statements and a JOB card that keeps the job from running are refused. The job runs when
+     * this job has ended; what it does is no part of this job's result, as under JES.
+     */
+    public Tasklet submit(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds, String job,
+            String spring) {
+        Tasklet step = guarded(jcl, jobCond, cond, ifCond, () -> {
+            requireExisting(dds);
+            Dd source = dds.stream().filter(d -> d.name().equals("SYSUT1")).findFirst().orElseThrow();
+            String text;
+            try {
+                text = Files.readString(datasets.path(source),
+                        Charset.forName(System.getProperty("gitgalaxy.data.charset", "{record_charset}")));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            // a library member is 80-byte records with no line ending; a text upload of it has one line per record
+            String[] cards = text.indexOf('\\n') >= 0 ? text.split("\\r?\\n") : text.split("(?<=\\\\G.{80})");
+            checkSubmitted(source.dsn(), cards, job);
+            submitted.put(submitting.get(), spring);
+            return 0;
+        });
+        return (contribution, chunk) -> {
+            submitting.set(chunk.getStepContext().getStepExecution().getJobExecutionId());
+            try {
+                return step.execute(contribution, chunk);
+            } finally {
+                submitting.remove();
+            }
+        };
+    }
+
+    private static void checkSubmitted(String dsn, String[] cards, String job) {
+        for (int i = 0; i < cards.length; i++) {
+            String card = cards[i].stripTrailing();
+            Matcher m = JOB_CARD.matcher(card);
+            String why = null;
+            if (i == 0 && !(m.matches() && m.group(1).equals(job))) {
+                why = "does not start with the JOB card of " + job + ", the job generated from it";
+            } else if (i > 0 && m.matches()) {
+                why = "holds more than one job";
+            } else if (card.startsWith("/*") && card.length() > 2) {
+                why = "holds the JES control statement " + card;
+            } else if (card.startsWith("//") && !card.startsWith("//*") && card.matches(".*\\\\b(TYPRUN|RESTART)=.*")) {
+                why = "codes TYPRUN or RESTART";
+            }
+            if (why != null) {
+                throw new UnsupportedOperationException(dsn + " " + why + ": not submitted (#11323)");
+            }
+        }
+    }
+
+//{/SUBMIT_METHOD}
     /** IEBGENER / ICEGENER: copies SYSUT1 to SYSUT2. */
     public Tasklet copy(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds) {
         return copy(name, jcl, jobCond, cond, ifCond, dds, "SYSUT1", "SYSUT2");
@@ -3288,7 +3613,8 @@ public class JclSteps {
                     .map(d -> "INSTREAM".equals(d.kind()) ? cardImages(datasets.path(d)) : datasets.path(d))
                     .toList();
             Dd target = dds.stream()
-                    .filter(d -> d.name().equals(outDd) && (d.dsn() != null || "SYSOUT".equals(d.kind())))
+                    .filter(d -> d.name().equals(outDd) && (d.dsn() != null || "SYSOUT".equals(d.kind())
+                            || "UNBINDABLE".equals(d.kind())))  // path() refuses it by name
                     .findFirst()
                     .orElse(null);
             Path out = target == null ? null : datasets.path(target);
@@ -3378,9 +3704,9 @@ public class JclSteps {
      * fixed-length ones (RECORDSIZE avg = max), cut at that length and kept in key order. A cluster with no such file
      * stays empty; a file that is not a whole number of records is refused by name, never truncated.
      */
-    private void loadSeededClusters(String jcl, Map<String, Idcams.Entry> catalog) {
+    private void loadClusterFiles(String jcl, Map<String, Idcams.Entry> catalog) {
         for (Idcams.Entry e : catalog.values()) {
-            if (!(e instanceof Idcams.Cluster c) || !c.records.isEmpty() || c.avg != c.max || c.avg <= 0) {
+            if (!(e instanceof Idcams.Cluster c) || c.avg != c.max || c.avg <= 0) {
                 continue;
             }
             Path p = datasets.path(new Dd(c.name, c.name, null, null, null));
@@ -3408,6 +3734,41 @@ public class JclSteps {
         }
     }
 
+    /** DEFINE CLUSTER makes a data set and DELETE removes it (DFSMS Access Method Services Commands, "DEFINE
+     * CLUSTER" and "DELETE"), so a later step that is not IDCAMS finds it, or does not. A new or changed cluster's
+     * records are written as its file; a variable-length cluster's records have no file form here and stay in the
+     * catalog (its file is made empty only when it is new and holds none). */
+    private void storeClusterFiles(Map<String, List<byte[]>> before, Map<String, Idcams.Entry> after) {
+        try {
+            for (String name : before.keySet()) {
+                if (!(after.get(name) instanceof Idcams.Cluster)) {
+                    Files.deleteIfExists(datasets.path(new Dd(name, name, null, null, null)));
+                }
+            }
+            for (Idcams.Entry e : after.values()) {
+                if (!(e instanceof Idcams.Cluster c)) {
+                    continue;
+                }
+                List<byte[]> was = before.get(c.name);
+                if (was != null && sameRecords(was, c.records)) {
+                    continue;
+                }
+                if (c.avg != c.max && !c.records.isEmpty()) {
+                    continue;
+                }
+                Path p = datasets.path(new Dd(c.name, c.name, null, null, null));
+                Files.createDirectories(p.getParent() == null ? Path.of(".") : p.getParent());
+                java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
+                for (byte[] rec : c.records) {
+                    all.writeBytes(rec);
+                }
+                Files.write(p, all.toByteArray());
+            }
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+    }
+
     private static List<String> fixedCards(String jcl, Path p) throws IOException {
         String all = Files.exists(p) ? Files.readString(p, StandardCharsets.ISO_8859_1) : "";
         if (all.length() % 80 != 0) {
@@ -3432,7 +3793,13 @@ public class JclSteps {
                 } catch (Idcams.Refused e) {
                     throw new UnsupportedOperationException(jcl + " IDCAMS catalog seed: " + e.getMessage(), e);
                 }
-                loadSeededClusters(jcl, catalog);
+            }
+            loadClusterFiles(jcl, catalog);  // another step (a plain copy, a program) may have written one
+            Map<String, List<byte[]>> had = new LinkedHashMap<>();
+            for (Idcams.Entry e : catalog.values()) {
+                if (e instanceof Idcams.Cluster c) {
+                    had.put(c.name, new ArrayList<>(c.records));
+                }
             }
             Map<String, Object> ddMap = new LinkedHashMap<>();
             Map<String, Path> files = new LinkedHashMap<>();
@@ -3467,6 +3834,7 @@ public class JclSteps {
                 }
                 Idcams.Result r = Idcams.run(deck, catalog, ddMap);
                 catalogs.put(jobId, r.catalog);
+                storeClusterFiles(had, r.catalog);
                 for (String ln : r.log) {
                     LOG.info("{}: {}", jcl, ln);
                 }
@@ -3593,6 +3961,145 @@ public class JclSteps {
         return out;
     }
 //{/DSNTIAUL_METHOD}
+//{DSNTEP2_METHOD}
+
+    /**
+     * #11321: IKJEFT01 running DSNTEP2: the SELECTs of `sysin` run on the application's database, the step's RC is 0,
+     * or 8 when a statement failed (`Dsntep2`). SYSPRINT gets one line per row (the layout is ASSUMED, register Q11);
+     * the log says what ran. A statement or PARMS the model does not cover fails the step by name.
+     */
+    public Tasklet dsntep2(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
+            String parms, String sysin) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            Map<String, String> kinds = new LinkedHashMap<>();
+            for (Dd dd : dds) {
+                kinds.put(dd.name(), dd.kind() == null ? "" : dd.kind());
+            }
+            try (Connection db = database.getConnection()) {
+                Dsntep2.Result res = Dsntep2.run(parms, sysin, db, kinds, Sysout::display);
+                for (String line : res.log) {
+                    LOG.info("{} DSNTEP2 (ASSUMED, Q11): {}", jcl, line);
+                }
+                return res.rc;
+            } catch (Dsntep2.Refused e) {
+                throw new UnsupportedOperationException(jcl + " DSNTEP2: " + e.getMessage(), e);
+            } catch (SQLException e) {
+                throw new IllegalStateException(jcl + " DSNTEP2: " + e.getMessage(), e);
+            }
+        });
+    }
+//{/DSNTEP2_METHOD}
+//{DSNTIAD_METHOD}
+
+    /**
+     * #11322: IKJEFT01 running DSNTIAD: the CREATE TABLE / INDEX, INSERT and GRANT statements of `sysin` run on the
+     * application's database (`Dsntiad`). What only Db2 for z/OS storage has is left out and named in the log. RC 8
+     * when a statement failed, 4 when one gave a warning (ASSUMED, register Q12).
+     */
+    public Tasklet dsntiad(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
+            String sysin) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            try (Connection db = database.getConnection()) {
+                Dsntiad.Result res = Dsntiad.run(sysin, db);
+                for (String line : res.log) {
+                    LOG.info("{} DSNTIAD (ASSUMED, Q12): {}", jcl, line);
+                }
+                return res.rc;
+            } catch (Dsntiad.Refused e) {
+                throw new UnsupportedOperationException(jcl + " DSNTIAD: " + e.getMessage(), e);
+            } catch (SQLException e) {
+                throw new IllegalStateException(jcl + " DSNTIAD: " + e.getMessage(), e);
+            }
+        });
+    }
+//{/DSNTIAD_METHOD}
+//{TXT2PDF_METHOD}
+
+    /**
+     * A TSO step running %TXT2PDF: the `lrecl`-byte records of the DD the command names, in the code page the estate's
+     * data sets are held in, written as a PDF by our own writer (`Txt2pdf`; ASSUMED, register X88: not the exec's own
+     * bytes, and the return code 0 is ours). An existing OUT data set is replaced. An empty input, or one the page
+     * cannot show, fails the step by name and writes nothing.
+     */
+    public Tasklet txt2pdf(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
+            String command, int lrecl) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            try {
+                Txt2pdf.Options options = Txt2pdf.parse(command);
+                String in = options.in().substring("DD:".length());
+                Dd source = dds.stream().filter(d -> d.name().equalsIgnoreCase(in)).findFirst().orElseThrow();
+                requireExisting(List.of(source));  // not the exec's own libraries (STEPLIB, SYSEXEC): it is not run
+                byte[] held = Files.readAllBytes(datasets.path(source));
+                if (held.length % lrecl != 0) {
+                    throw new Txt2pdf.Refused(source.dsn() + " is not whole records of " + lrecl + " bytes");
+                }
+                List<byte[]> records = new ArrayList<>();
+                for (int at = 0; at < held.length; at += lrecl) {
+                    records.add(Arrays.copyOfRange(held, at, at + lrecl));
+                }
+                Charset data = Charset.forName(System.getProperty("gitgalaxy.data.charset", "{record_charset}"));
+                byte[] pdf = Txt2pdf.pdf(records, data);
+                String dsn = options.out().replace("'", "");
+                Path out = datasets.path(new Dd("OUT", dsn, "NEW", "CATLG", null));
+                Files.createDirectories(out.getParent() == null ? Path.of(".") : out.getParent());
+                Files.write(out, pdf);
+                LOG.info("{} TXT2PDF (ASSUMED, X88): {} records of {} to {}", jcl, records.size(), source.dsn(), dsn);
+                return 0;
+            } catch (Txt2pdf.Refused e) {
+                throw new UnsupportedOperationException(jcl + " TXT2PDF: " + e.getMessage(), e);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
+    }
+//{/TXT2PDF_METHOD}
+//{FTP_METHOD}
+
+    /**
+     * PGM=FTP whose input only sends (`FtpSend`; ASSUMED, register X89): the subcommands run on the FTP server. The JCL's
+     * logon is not in this code: `where` + `user` and `password` are configuration (GITGALAXY_FTP_..., a secret store),
+     * and the step fails by name without them. `where` + `host` replaces the JCL's host, `where` + `lrecl` states the
+     * record length of the data sets sent when the estate's JCL does not. As IBM's client by default, the step ends
+     * RC 0 even when the server refused the logon or a transfer: each such error is logged as one.
+     */
+    public Tasklet ftp(String name, String jcl, String jobCond, String cond, String ifCond, String where, String host,
+            String subcommands, int lrecl) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            for (String key : List.of("user", "password")) {
+                if (environment.getProperty(where + key, "").isEmpty()) {
+                    throw new UnsupportedOperationException(jcl + " FTP: " + where + key + " is not configured");
+                }
+            }
+            int length = environment.getProperty(where + "lrecl", Integer.class, lrecl);
+            FtpSend.Logon logon = new FtpSend.Logon(environment.getProperty(where + "host", host),
+                    environment.getProperty(where + "user"), environment.getProperty(where + "password"));
+            Charset data = Charset.forName(System.getProperty("gitgalaxy.data.charset", "{record_charset}"));
+            try {
+                FtpSend.Result res = FtpSend.run(subcommands, logon, dsn -> fixedRecords(dsn, length, where), data, 60_000);
+                res.log().forEach(line -> LOG.info("{} FTP (ASSUMED, X89): {}", jcl, line));
+                res.errors().forEach(line -> LOG.error("{} FTP failed, RC=0 as IBM's client: {}", jcl, line));
+                return 0;
+            } catch (FtpSend.Refused e) {
+                throw new UnsupportedOperationException(jcl + " FTP: " + e.getMessage(), e);
+            }
+        });
+    }
+
+    private List<byte[]> fixedRecords(String dsn, int lrecl, String where) throws IOException {
+        if (lrecl <= 0) {
+            throw new FtpSend.Refused("the record length of " + dsn + " is not stated: configure " + where + "lrecl");
+        }
+        byte[] held = Files.readAllBytes(datasets.path(new Dd("PUT", dsn, "SHR", null, null)));
+        if (held.length % lrecl != 0) {
+            throw new FtpSend.Refused(dsn + " is not whole records of " + lrecl + " bytes");
+        }
+        List<byte[]> records = new ArrayList<>();
+        for (int at = 0; at < held.length; at += lrecl) {
+            records.add(Arrays.copyOfRange(held, at, at + lrecl));
+        }
+        return records;
+    }
+//{/FTP_METHOD}
 
     /** A step IBM ends before it does its work (a DFSORT ICE043A, #8886): its RC is the one IBM ends it with, the
      *  reason is logged, so COND / IF on it behave as in the chain. */
@@ -3682,6 +4189,19 @@ public class JclSteps {
                     job.setStatus(BatchStatus.FAILED);
                     job.setExitStatus(new ExitStatus("ABEND " + abended.values().iterator().next()));
                 }
+//{SUBMIT_METHOD}
+                String next = submitted.remove(job.getId());
+                if (next != null) {  // #11323: the job this one handed to the internal reader, now that this one is over
+                    try {
+                        submitter.getObject().launch(next);
+                    } catch (RuntimeException e) {  // Spring Batch drops what a listener throws: never lose the submit
+                        LOG.error("{}: the submitted job {} did not start", job.getJobInstance().getJobName(), next, e);
+                        job.addFailureException(e);
+                        job.setStatus(BatchStatus.FAILED);
+                        job.setExitStatus(ExitStatus.FAILED.addExitDescription("submitted job " + next + ": " + e));
+                    }
+                }
+//{/SUBMIT_METHOD}
             }
         };
     }

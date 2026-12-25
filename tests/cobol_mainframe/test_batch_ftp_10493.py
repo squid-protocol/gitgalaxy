@@ -64,9 +64,9 @@ def test_every_shape_is_refused_by_name_and_fails_the_step(dd, parm):
 @pytest.mark.parametrize(
     ("programs", "kind", "forged"),
     [
-        (("FTP",), "utility", False),
-        (("IDCAMS", "FTP"), "utility", False),
-        (("SDSF", "FTP"), "utility", False),
+        (("FTP",), "utility", True),
+        (("IDCAMS", "FTP"), "utility", True),
+        (("SDSF", "FTP"), "utility", True),
         (("IGYCRCTL", "FTP"), "build", False),
         (("POSTIT", "FTP"), "application", True),
     ],

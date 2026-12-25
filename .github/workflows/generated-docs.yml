@@ -39,10 +39,16 @@ on:
       - "tests/tools/readiness_report.py"
       - "tests/tools/progress_report.py"
       - "tests/tools/progress_slide.py"
+      - "tests/tools/det_mutation.py"
       - "tests/tools/s1_wired.py"
       - "tests/tools/s2_job_proofs.py"
+      - "tests/tools/s3_job_proofs.py"
+      - "tests/tools/s4_cycle_proofs.py"
+      - "tests/tools/s_ladder_runs.py"
       - "tests/fixtures/s1_wired.json"
       - "tests/fixtures/s2_job_proofs.json"
+      - "tests/fixtures/s3_job_proofs.json"
+      - "tests/fixtures/s4_cycle_proofs.json"
       - "tests/tools/job_class.py"
       - "tests/fixtures/job_class.json"
       - "tests/tools/family_validity_chart.py"  # #8863: the keyword-family charts and the language sheets
@@ -80,10 +86,16 @@ on:
       - "tests/tools/readiness_report.py"
       - "tests/tools/progress_report.py"
       - "tests/tools/progress_slide.py"
+      - "tests/tools/det_mutation.py"
       - "tests/tools/s1_wired.py"
       - "tests/tools/s2_job_proofs.py"
+      - "tests/tools/s3_job_proofs.py"
+      - "tests/tools/s4_cycle_proofs.py"
+      - "tests/tools/s_ladder_runs.py"
       - "tests/fixtures/s1_wired.json"
       - "tests/fixtures/s2_job_proofs.json"
+      - "tests/fixtures/s3_job_proofs.json"
+      - "tests/fixtures/s4_cycle_proofs.json"
       - "tests/tools/job_class.py"
       - "tests/fixtures/job_class.json"
       - "tests/tools/family_validity_chart.py"  # #8863: the keyword-family charts and the language sheets
@@ -220,6 +232,12 @@ jobs:
           tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
           tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
           tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
+
+      # L5 floats (owner 2026-12-22): progress.md reads it from the runs on `generated`
+      - name: Fetch the published det mutation runs
+        run: |
+          python tests/tools/det_mutation.py fetch \
+            || echo "::warning title=Generated docs::the det mutation runs could not be fetched: L5 reads as not measured"
 
       - name: Render the pages into the checkout (must succeed and be deterministic)
         env:

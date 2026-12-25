@@ -1,0 +1,1011 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-menu",
+ "survivors": [
+  {
+   "id": "cf531818d9",
+   "op": "LIT",
+   "line": 82,
+   "before": "\"ICAgICAgICAgICAgAAAgICAgICAgICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAgICAgICAgICAgICAgAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgAAAgICAgICAgICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAgICAgICAgICAgICAgAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is offset 0 of the initial COMEN1AI image, the 12-byte TIOAPFX filler in front of the first BMS field: no statement and no SEND MAP field reads it",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "2123031460",
+   "op": "LIT",
+   "line": 106,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is at offset 2400 of the initial DFHCOMMAREA image; MAIN-PARA reads only DFHCOMMAREA(1:EIBCALEN), which the passed bytes overwrite, into the 160-byte CARDDEMO-COMMAREA, so offset 2400 is never read",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "4862214a36",
+   "op": "LIT",
+   "line": 117,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is at offset 5700 of the initial DFHCOMMAREA image; MAIN-PARA reads only DFHCOMMAREA(1:EIBCALEN), which the passed bytes overwrite, into the 160-byte CARDDEMO-COMMAREA, so offset 5700 is never read",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "ac660f9a7c",
+   "op": "LIT",
+   "line": 119,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is at offset 6300 of the initial DFHCOMMAREA image; MAIN-PARA reads only DFHCOMMAREA(1:EIBCALEN), which the passed bytes overwrite, into the 160-byte CARDDEMO-COMMAREA, so offset 6300 is never read",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "7767f3f3c2",
+   "op": "LIT",
+   "line": 140,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is at offset 12600 of the initial DFHCOMMAREA image; MAIN-PARA reads only DFHCOMMAREA(1:EIBCALEN), which the passed bytes overwrite, into the 160-byte CARDDEMO-COMMAREA, so offset 12600 is never read",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "680525fb79",
+   "op": "LIT",
+   "line": 144,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is at offset 13800 of the initial DFHCOMMAREA image; MAIN-PARA reads only DFHCOMMAREA(1:EIBCALEN), which the passed bytes overwrite, into the 160-byte CARDDEMO-COMMAREA, so offset 13800 is never read",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "a19d309c48",
+   "op": "LIT",
+   "line": 180,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is at offset 24600 of the initial DFHCOMMAREA image; MAIN-PARA reads only DFHCOMMAREA(1:EIBCALEN), which the passed bytes overwrite, into the 160-byte CARDDEMO-COMMAREA, so offset 24600 is never read",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "92dc8d32e6",
+   "op": "LIT",
+   "line": 197,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is at offset 29700 of the initial DFHCOMMAREA image; MAIN-PARA reads only DFHCOMMAREA(1:EIBCALEN), which the passed bytes overwrite, into the 160-byte CARDDEMO-COMMAREA, so offset 29700 is never read",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "004d8f5df4",
+   "op": "LIT",
+   "line": 201,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "the changed byte is at offset 30900 of the initial DFHCOMMAREA image; MAIN-PARA reads only DFHCOMMAREA(1:EIBCALEN), which the passed bytes overwrite, into the 160-byte CARDDEMO-COMMAREA, so offset 30900 is never read",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "6f50f11807",
+   "op": "CON",
+   "line": 228,
+   "before": "private final Field f11_WS_IDX = Field.binary(s_WS_VARIABLES, 113, 4, 0, true, false);",
+   "after": "private final Field f11_WS_IDX = Field.binary(s_WS_VARIABLES, 113, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "WS-IDX is read and written only through this one Field, so the implied decimal place scales the store and the load alike; the values it takes (1 to 12) fit 4 binary digits at either scale",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "09f2ae78d1",
+   "op": "CON",
+   "line": 243,
+   "before": "private final Field f96_TITLE01L = Field.binary(s_COMEN1AI, 23, 4, 0, true, false);",
+   "after": "private final Field f96_TITLE01L = Field.binary(s_COMEN1AI, 24, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map length TITLE01L: its bytes and the mutant's hold only X'00', spaces or a typed length (under 255: no X'FF' byte), never the cursor's -1 (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "1e62d37cdf",
+   "op": "CON",
+   "line": 290,
+   "before": "private final Field f191_OPTN011I = Field.alphanumeric(s_COMEN1AI, 639, 40, false);",
+   "after": "private final Field f191_OPTN011I = Field.alphanumeric(s_COMEN1AI, 639, 41, false);",
+   "verdict": "equivalent",
+   "reason": "OPTN011I is written only by the typed input of a RECEIVE and never read; the one extra byte is the first byte of OPTN012L, which only the cursor test for -1 reads, and a space or typed padding there is never X'FFFF'",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "c6ab0e0bd8",
+   "op": "CON",
+   "line": 303,
+   "before": "private final Field f217_TRNNAMEO = Field.alphanumeric(s_COMEN1AI, 19, 4, false);",
+   "after": "private final Field f217_TRNNAMEO = Field.alphanumeric(s_COMEN1AI, 20, 4, false);",
+   "verdict": "equivalent",
+   "reason": "TRNNAMEO is written and sent through this same Field, so the 4 characters round-trip; the byte it spills into is the start of TITLE01L, which SEND MAP ERASE without CURSOR reads only to look for -1",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "6813930ea4",
+   "op": "CON",
+   "line": 318,
+   "before": "private final Field f247_CURTIMEO = Field.alphanumeric(s_COMEN1AI, 154, 8, false);",
+   "after": "private final Field f247_CURTIMEO = Field.alphanumeric(s_COMEN1AI, 155, 8, false);",
+   "verdict": "equivalent",
+   "reason": "CURTIMEO is written and sent through this same Field, so the 8 characters round-trip; the one byte it spills past its own end is a length field of the next map field, never set to the cursor's -1 by it",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "ea26ece283",
+   "op": "CON",
+   "line": 350,
+   "before": "private final Field f311_OPTN011H = Field.alphanumeric(s_COMEN1AI, 637, 1, false);",
+   "after": "private final Field f311_OPTN011H = Field.alphanumeric(s_COMEN1AI, 637, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute OPTN011H: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "5ed534d145",
+   "op": "CON",
+   "line": 376,
+   "before": "private final Field f386_DFHNULL = Field.alphanumeric(s_DFHAID, 0, 1, false);",
+   "after": "private final Field f386_DFHNULL = Field.alphanumeric(s_DFHAID, 0, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHNULL at (0, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "86ded07e96",
+   "op": "CON",
+   "line": 378,
+   "before": "private final Field f388_DFHCLEAR = Field.alphanumeric(s_DFHAID, 2, 1, false);",
+   "after": "private final Field f388_DFHCLEAR = Field.alphanumeric(s_DFHAID, 2, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHCLEAR at (2, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "17b03c6671",
+   "op": "CON",
+   "line": 393,
+   "before": "private final Field f403_DFHPF6 = Field.alphanumeric(s_DFHAID, 17, 1, false);",
+   "after": "private final Field f403_DFHPF6 = Field.alphanumeric(s_DFHAID, 17, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF6 at (17, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e1ce677af3",
+   "op": "CON",
+   "line": 396,
+   "before": "private final Field f406_DFHPF9 = Field.alphanumeric(s_DFHAID, 20, 1, false);",
+   "after": "private final Field f406_DFHPF9 = Field.alphanumeric(s_DFHAID, 20, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF9 at (20, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "158a8004a9",
+   "op": "CON",
+   "line": 398,
+   "before": "private final Field f408_DFHPF11 = Field.alphanumeric(s_DFHAID, 22, 1, false);",
+   "after": "private final Field f408_DFHPF11 = Field.alphanumeric(s_DFHAID, 23, 1, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF11 at (23, 1) as without (EIBAID is compared only with DFHENTER, DFHPF3) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "098ef4409c",
+   "op": "DEL",
+   "line": 454,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), f4_WS_MESSAGE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), f4_WS_MESSAGE, CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-MESSAGE's bytes are VALUE SPACES and STRING is the only writer of them, once per task, after MOVE SPACES TO WS-MESSAGE; packing the 80 spaces again stores what is already there",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "eb02aa7e3f",
+   "op": "CON",
+   "line": 488,
+   "before": "java.util.Map.entry(\"BUILD-MENU-OPTIONS\", 6),",
+   "after": "java.util.Map.entry(\"BUILD-MENU-OPTIONS\", 7),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "b23261298c",
+   "op": "LIT",
+   "line": 491,
+   "before": "java.util.Map.entry(\"SEND-MENU-SCREEN\", 3),",
+   "after": "java.util.Map.entry(\"XEND-MENU-SCREEN\", 3),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d903544801",
+   "op": "AOR",
+   "line": 510,
+   "before": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base + 0, 4, false), CS);",
+   "after": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base - 0, 4, false), CS);",
+   "verdict": "equivalent",
+   "reason": "base + 0 and base - 0 are the same offset, so CDEMO-FROM-TRANID is written to the same bytes",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "5fea5abffa",
+   "op": "AOR",
+   "line": 529,
+   "before": "d.setCdemoFromTranid(Cobol.text(Field.alphanumeric(s, base + 0, 4, false), CS));",
+   "after": "d.setCdemoFromTranid(Cobol.text(Field.alphanumeric(s, base - 0, 4, false), CS));",
+   "verdict": "equivalent",
+   "reason": "base + 0 and base - 0 are the same offset, so CDEMO-FROM-TRANID is read from the same bytes",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "a8b31e7100",
+   "op": "LIT",
+   "line": 590,
+   "before": "f335_CCDA_THANK_YOU = \"Thank you for using CCDA application... \";",
+   "after": "f335_CCDA_THANK_YOU = \"Xhank you for using CCDA application... \";",
+   "verdict": "equivalent",
+   "reason": "CCDA-MSG-THANK-YOU is declared by COPY CSMSG01Y and COMEN01C never moves or displays it",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "7cce5955a8",
+   "op": "CON",
+   "line": 635,
+   "before": "Cobol.store(f494_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f494_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f494_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "998da21701",
+   "op": "AOR",
+   "line": 635,
+   "before": "Cobol.store(f494_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f494_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f494_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "f4769456cd",
+   "op": "AOR",
+   "line": 635,
+   "before": "Cobol.store(f494_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f494_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f494_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "8bb1964f1d",
+   "op": "AOR",
+   "line": 636,
+   "before": "Cobol.store(f493_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f493_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f493_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "f1c25b8133",
+   "op": "AOR",
+   "line": 636,
+   "before": "Cobol.store(f493_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f493_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f493_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "bd67dfe8cd",
+   "op": "LIT",
+   "line": 650,
+   "before": "case \"PF1\" -> Cobol.move(f398_DFHPF1, f501_EIBAID, CS);",
+   "after": "case \"XF1\" -> Cobol.move(f398_DFHPF1, f501_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "without this case label EIBAID is not set to DFHPF1 on PF1; COMEN01C tests EIBAID only against DFHENTER and DFHPF3, so both values take the WHEN OTHER invalid-key branch",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "c1a08320af",
+   "op": "LIT",
+   "line": 664,
+   "before": "case \"PF15\" -> Cobol.move(f412_DFHPF15, f501_EIBAID, CS);",
+   "after": "case \"XF15\" -> Cobol.move(f412_DFHPF15, f501_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "without this case label EIBAID is not set to DFHPF15 on PF15; COMEN01C tests EIBAID only against DFHENTER and DFHPF3, so both values take the WHEN OTHER invalid-key branch",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "e3e6a87951",
+   "op": "COR",
+   "line": 735,
+   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
+   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
+   "verdict": "unreachable",
+   "reason": "this line is in handleLink, which runs only when another program LINKs to COMEN01C; CardDemo reaches the menu by XCTL and by its transaction, never by LINK",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "af7f631059",
+   "op": "LIT",
+   "line": 808,
+   "before": "f6_WS_ERR_FLG = \"N\";",
+   "after": "f6_WS_ERR_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-ERR-FLG is only ever compared with 'Y' (ERR-FLG-ON), so 'N' and 'X' both read as off",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "88448403a0",
+   "op": "DEL",
+   "line": 811,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, f331_ERRMSGO, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, f331_ERRMSGO, CS); */",
+   "verdict": "equivalent",
+   "reason": "ERRMSGO is not read before SEND-MENU-SCREEN moves WS-MESSAGE over all of it, and every path that sends goes through that MOVE; a path that transfers never sends it",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "ad0e7e4237",
+   "op": "CON",
+   "line": 831,
+   "before": "perform(4, 4);",
+   "after": "perform(4, 5);",
+   "verdict": "equivalent",
+   "reason": "PERFORM 4 THRU 5 adds POPULATE-HEADER-INFO after the RECEIVE; it writes only header output fields, which SEND-MENU-SCREEN populates again before any SEND, and no input field the key handling reads",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "1ac91c4d04",
+   "op": "CON",
+   "line": 855,
+   "before": "return 1;",
+   "after": "return 2;",
+   "verdict": "equivalent",
+   "reason": "line 855 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "tried": [
+    "dead-after-throw"
+   ]
+  },
+  {
+   "id": "c7a32fa55c",
+   "op": "BDM",
+   "line": 864,
+   "before": "Cobol.store(f11_WS_IDX, Cobol.receiverNum(f11_WS_IDX, CS).add(DM1), false, CS);",
+   "after": "Cobol.store(f11_WS_IDX, Cobol.receiverNum(f11_WS_IDX, CS).subtract(DM1), false, CS);",
+   "verdict": "unreachable",
+   "reason": "the loop body runs only if OPTIONI(2:1) is a space; OPTION is JUSTIFY=(RIGHT,ZERO), so a transmitted value ends in a digit or the last typed non-blank and never in a space",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "839244a0f5",
+   "op": "DEL",
+   "line": 892,
+   "before": "perform(3, 3);",
+   "after": "/* perform(3, 3); */",
+   "verdict": "unreachable",
+   "reason": "this PERFORM is inside the admin-only refusal: every one of the 11 COMEN02Y entries has CDEMO-MENU-OPT-USRTYPE 'U', and an option past 11 is already refused",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "5755b7522f",
+   "op": "ROR",
+   "line": 917,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a19ac69a91",
+   "op": "ROR",
+   "line": 917,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "08bdd13cd5",
+   "op": "LIT",
+   "line": 930,
+   "before": "f4_WS_MESSAGE = \"                                                                                \";",
+   "after": "f4_WS_MESSAGE = \"X                                                                               \";",
+   "verdict": "equivalent",
+   "reason": "the STRING INTO f4_WS_MESSAGE right after line 930 rewrites character(s) [0] of the literal (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "bc2694e303",
+   "op": "DEL",
+   "line": 932,
+   "before": "Cobol.move(f457_DFHGREEN, f327_ERRMSGC, CS);",
+   "after": "/* Cobol.move(f457_DFHGREEN, f327_ERRMSGC, CS); */",
+   "verdict": "unreachable",
+   "reason": "this MOVE runs only for a menu entry whose program name starts 'DUMMY'; none of the 11 names in COMEN02Y does",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "94922f7853",
+   "op": "NEG",
+   "line": 954,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "e4217f6533",
+   "op": "ROR",
+   "line": 967,
+   "before": "if ((Cobol.compareFigurative(f18_CDEMO_TO_PROGRAM, Figurative.LOW_VALUES, CS) == 0 || Cobol.compareFigurative(f18_CDEMO_TO_PROGRAM, Figurative.SPACES, CS) == 0)) {",
+   "after": "if ((Cobol.compareFigurative(f18_CDEMO_TO_PROGRAM, Figurative.LOW_VALUES, CS) != 0 || Cobol.compareFigurative(f18_CDEMO_TO_PROGRAM, Figurative.SPACES, CS) == 0)) {",
+   "verdict": "equivalent",
+   "reason": "both ways into RETURN-TO-SIGNON-SCREEN leave CDEMO-TO-PROGRAM either 'COSGN00C' (PF3 moves it) or blank: the flipped test still replaces blanks, and replacing 'COSGN00C' with 'COSGN00C' changes nothing",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "064eb60cd1",
+   "op": "DEL",
+   "line": 974,
+   "before": "Cobol.store(f521_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr4)), false, CS);",
+   "after": "/* Cobol.store(f521_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr4)), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "this stores EIBRESP after a failed XCTL; the next step is the default condition handling of that response, taken from the XCTL result itself, and the task abends without reading the EIBRESP item",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "5b32961d25",
+   "op": "DEL",
+   "line": 1038,
+   "before": "Cobol.store(f521_EIBRESP, BigDecimal.valueOf(planned8[0]), false, CS);",
+   "after": "/* Cobol.store(f521_EIBRESP, BigDecimal.valueOf(planned8[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "this stores EIBRESP after SEND MAP; the only statement that reads EIBRESP is the IF after INQUIRE PROGRAM, and INQUIRE stores its own response first",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "c79d3d021d",
+   "op": "LIT",
+   "line": 1103,
+   "before": "if (typed10.get(\"OPTN010\") != null) {",
+   "after": "if (typed10.get(\"XPTN010\") != null) {",
+   "verdict": "equivalent",
+   "reason": "the guard only decides whether typed input reaches OPTN010I; COMEN01C never reads OPTN010I, and BUILD-MENU-OPTIONS writes OPTN010O, the same bytes, before the next SEND",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "b5b8315118",
+   "op": "NEG",
+   "line": 1203,
+   "before": "} else if ((Cobol.num(f11_WS_IDX, CS).compareTo(D12) == 0)) {",
+   "after": "} else if (!((Cobol.num(f11_WS_IDX, CS).compareTo(D12) == 0))) {",
+   "verdict": "unreachable",
+   "reason": "the negated test is reached only when WS-IDX is none of 1 to 11; the loop runs WS-IDX from 1 to CDEMO-MENU-OPT-COUNT, which is 11",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "8eb7b92c1d",
+   "op": "NEG",
+   "line": 1206,
+   "before": "} else if (true) {",
+   "after": "} else if (!(true)) {",
+   "verdict": "equivalent",
+   "reason": "this is WHEN OTHER with a CONTINUE body: skipping an empty branch does the same as taking it",
+   "tried": [
+    "admin-user-option-1",
+    "invalid-key-receive-fails",
+    "no-commarea-pf3",
+    "option-10-everything-typed",
+    "option-11-xctl-fails",
+    "option-2-full-commarea",
+    "option-past-table-all-typed",
+    "pf1-is-invalid",
+    "pf15-is-invalid",
+    "pf3-full-commarea",
+    "pf3-receive-fails",
+    "pf3-xctl-fails",
+    "pf5-everything-typed"
+   ]
+  }
+ ]
+}

@@ -13,7 +13,13 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
-from .._shared_patterns import CALLS_OUT_KOTLIN, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._shared_patterns import (
+    CALLS_OUT_KOTLIN,
+    GLOBAL_FRAGILE_DEBT,
+    GLOBAL_PLANNED_DEBT,
+    commented_keyword_statement,
+    kotlin_calls_out_rewrite,
+)
 
 # An extension function's receiver type and its dot, shared by `args` and
 # `func_start`. #3608: the receiver can be generic (`Collection<CodeBlock>.`,
@@ -56,6 +62,12 @@ DEFINITION: dict[str, Any] = {
     # (network_risk_sensor.py).
     "imports_may_name_member": True,
     "imports_may_name_declaration": True,
+    # #10715: the `package` header says where a declaration lives; the directory need not mirror it
+    # (`Util/Helper.kt` declaring `package util`). Group 1 is the package.
+    "package_header_capture": re.compile(r"^[ \t]*package[ \t]+([\w.`]{1,300})", re.M),
+    # #10715: backticks only spell a keyword as a name (``com.`in`.util``): dropped from import tokens,
+    # the package header and declared names, so both sides of an import compare as the identifier.
+    "import_name_quote": "`",
     # #8161 (PR 5): record each callee's argument counts and argument types at its call sites, and each unit's
     # declared parameter types and the counts it accepts (defaults, `params` / `vararg`), so the call resolver
     # chooses among same-named overloads (call_resolver.OVERLOAD_LANGS, core/overload_types.py)
@@ -73,12 +85,18 @@ DEFINITION: dict[str, Any] = {
             "short_circuit": "outside_literals",
             # #9330: `and` / `or` in a message string is not an operator
             "bitwise_ops": "outside_literals",
+            # #11122: a `class` / `fun` written in a raw string (a test's embedded source) declares nothing
+            "class_start": "outside_literals",
+            "func_start": "outside_literals",
             "args": "outside_literals",  # #9784: a signature inside a raw string declares nothing
+            # #11123 / #9425: a cast in a string is prose; the `as` of an `import .. as ..` line is an alias
+            "explicit_casts": "outside_literals+kotlin_import_alias",
             # #11121: `assertX(` / `verify(` of a name the file declares with `fun` is its own helper
             "test": "outside_literals+kotlin_test_declared",
         },
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_KOTLIN,  # #3359 C1 annotation guard; #4124 `X<T>(`; #6266 `x.f { .. }`
+        "_calls_out_rewrite": kotlin_calls_out_rewrite,  # #10709: bare `name { .. }` is a call, a declared type is not
         # #3359 (contract C2): keywords and special forms, never calls
         "_calls_out_ignore": frozenset(
             {
@@ -215,9 +233,14 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards)
+        # #11123: the region openers and `?.` (it matched only at a line end). `assert(` is `test`'s.
+        # A declaration is not the handled-absence call: `fun onFailure(`, or (extension and generic forms) a name whose
+        # first parameter is typed (`fun <T> X.onFailure(action: ...`), which a call never writes.
         # C2: error() raises. C1: sealed/Result type-level. C4: bare fold is an ordinary fold.
         "safety": re.compile(
-            r"\?\.(?!.)|as\?|(?:\b(?:require|requireNotNull|check|checkNotNull|is|onSuccess|onFailure|runCatching)|(?<![\w-])!is)\b|\?:"
+            r"\?\.|\btry(?=[ \t\n]{0,40}\{)|\bcatch(?=[ \t\n]{0,40}\()|\bfinally(?=[ \t\n]{0,40}\{)|as\?|(?:(?<!\bfun )\b(?:require|requireNotNull|check|checkNotNull|onSuccess|onFailure|runCatching)\b(?![ \t]{0,20}\([ \t\r\n]{0,40}"
+            r"(?:(?:@\w{1,40}(?:\([^()\n]{0,60}\))?|crossinline|noinline|vararg)[ \t\r\n]{1,40}){0,3}\w{1,60}[ \t]{0,10}:(?!:))"
+            r"|\bis|(?<![\w-])!is)\b|\?:"
         ),
         # 7. safety_bypasses (Unsafe Constructs: !! force unwrap, unsafe casts, lateinit, @Suppress)
         # Force unwrapping, unsafe casts, and suppression.
@@ -390,19 +413,23 @@ DEFINITION: dict[str, Any] = {
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(r"^[ \t]*import\s+(?:static[ \t]+)?[\w.]+;?", re.M),
-        "_dependency_capture": re.compile(r"^[ \t]*import[ \t\n]+(?:static[ \t\n]+)?([\w.*]+)", re.M),
+        "_dependency_capture": re.compile(
+            r"^[ \t]*import[ \t\n]+(?:static[ \t\n]+)?((?:[\w.*]|`[^`\n]{1,200}`)+)", re.M
+        ),
         # #3660: the top-level PROPERTIES a file declares, for `import a.b.name` of a
         # property (#3596 indexes functions and classes only). Unindented only (a
         # member is indented), any receiver (`val KmConstructor.isPrimary`,
         # `val KmType?.simpleName`, `val <T> List<T>.head`), annotations and
         # modifiers first -- never `private`, which no other file can import. Group 1
         # is the name. Bounded; the receiver's `[\w.]` run ends at the name's `.`.
+        # #10715: also a top-level `fun` whose name is backticked: its unit is not named after it.
         "_declaration_capture": re.compile(
             r"^(?:@[\w.:]{1,120}(?:\([^)\n]{0,200}\))?[ \t]+"
-            r"|(?:public|internal|protected|const|inline|expect|actual|lateinit|external)[ \t]+){0,8}"
-            r"va[lr][ \t]+(?:<[^>\n]{1,100}>[ \t]*)?"
+            r"|(?:public|internal|protected|const|inline|expect|actual|lateinit|external|suspend|operator|infix|tailrec)"
+            r"[ \t]+){0,8}"
+            r"(?:va[lr]|fun(?=[^(=\n]{0,200}`))[ \t]+(?:<[^>\n]{1,100}>[ \t]*)?"
             r"(?:[" + ID_START + r"][" + ID_CONTINUE + r".]{0,120}(?:<[^\n=:]{0,120}>)?\??\.)?"
-            r"([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})(?=[ \t]*(?:[:=]|by\b|get\b|$))",
+            r"`?([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})`?(?=[ \t]*(?:[:=(]|by\b|get\b|$))",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)
@@ -459,13 +486,13 @@ DEFINITION: dict[str, Any] = {
         "debug_prints": re.compile(r"\b(println|print)\b\s*\("),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
-            # #9425: `import a.b.Bar as Baz` is an import alias, not a cast: the `as` alternative
-            # starts at a line start that is not an import (re has no variable-width lookbehind).
-            r"(?m:^(?![ \t]*import\b)[^\n]*?\bas\??\s+["
+            # #11123: the match starts at `as`, so a cast written inside a string is dropped by the literal filter (a line-start
+            # match began in code). #9425: the `as` of `import a.b.Bar as Baz` is an alias; `_scope_filters` drops it.
+            r"\bas\??\s+["
             + CAPITAL
             + r"]["
             + ID_CONTINUE
-            + r"]*)|\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)\(\)"
+            + r"]*|\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)\(\)"
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9330: `return` is an error return at most, not an abort (#8868); a bare `error(` /
@@ -473,6 +500,8 @@ DEFINITION: dict[str, Any] = {
         "panics_and_aborts": re.compile(
             r"\bthrow\b|(?<![\w.])(?:TODO|error|exitProcess)\b[ \t]*[(\"]|\bSystem\.exit\("
             r"|\bRuntime\.getRuntime\(\)\.halt\("
+            # #10894 (2026-12-11 ruling): a test framework's unconditional fail (JUnit `Assertions.fail`, `Assert.fail`, `kotlin.test.fail`)
+            r"|\b(?:Assert|Assertions)\.fail\b|\bkotlin\.test\.fail\b"
         ),
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         "thread_sleeps": re.compile(r"\b(delay|Thread\.sleep|yield)\b"),

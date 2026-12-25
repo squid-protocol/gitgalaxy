@@ -96,7 +96,12 @@ def test_the_jcl_record_lengths_are_the_idcams_dds_and_only_the_original_sort_mi
         assert dds["INFILE"]["reclen"] == dds["OUTFILE"]["reclen"] == 350
     assert eq.load_case("carddemo-sort-creastmt")["datasets"]["SORTOUT"]["reclen"] == 328
     assert eq.load_case("carddemo-sort-creastmt-padded")["datasets"]["SORTOUT"]["reclen"] == 350
-    assert orig["ibm_stops"] == {"step": "carddemo-sort-creastmt", "reason": "ICE043A"}
+    stops = {**orig["ibm_stops"]}
+    assert stops.pop("cond_jcl") == {
+        "deck": "@corpus/app/jcl/CREASTMT.JCL",
+        "step": "STEP010",
+    }  # #11323: COND read from the JCL
+    assert stops == {"step": "carddemo-sort-creastmt", "reason": "ICE043A"}
     assert "ibm_stops" not in padded
 
 

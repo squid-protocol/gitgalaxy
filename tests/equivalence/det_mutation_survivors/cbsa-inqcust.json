@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -96,6 +96,18 @@
    ]
   },
   {
+   "id": "859967c5dc",
+   "op": "AOR",
+   "line": 347,
+   "before": "d.setInqcustEye(Cobol.text(Field.alphanumeric(s, base + 0, 4, false), CS));",
+   "after": "d.setInqcustEye(Cobol.text(Field.alphanumeric(s, base - 0, 4, false), CS));",
+   "verdict": "unreachable",
+   "reason": "out_InqcustDfhcommarea() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "467ddb8f4c",
    "op": "DEL",
    "line": 411,
@@ -105,6 +117,18 @@
    "reason": "every read of s_HIGHEST_CUST_NUMBER's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "3010d1d6a6",
+   "op": "DEL",
+   "line": 445,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
    ]
   },
   {

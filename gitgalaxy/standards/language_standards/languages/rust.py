@@ -11,7 +11,7 @@
 from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
-from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
+from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
 from .._shared_patterns import (
     CALLS_OUT_RUST,
@@ -20,6 +20,9 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+
+# a `::<T>` turbofish, one level of nesting
+_RUST_TURBOFISH = r"::<[^<>()\n]{0,80}(?:<[^<>()\n]{0,60}>[^<>()\n]{0,20})?>"
 
 # #6454: the pattern a `let` / `for` binds (`let (A(a), b) = ..`, `if let Foo { x: B(y) } = ..`, `for Foo(a) in ..`) names
 # constructors, it calls nothing. CALLS_OUT_RUST cannot tell `A(a)` before a `,` / `)` / `in` / `:` from a call, so the
@@ -41,8 +44,10 @@ def _blank_pattern_span(m: "re.Match[str]") -> str:
 # be paren-balanced, so a `,` inside a call's arguments (`g(a, Foo(1)), Bar(b) =>`) cannot open a span that would blank
 # the call; it holds no top-level `,` `:` (a struct literal's fields, `x: if ..`), `.` (a method call) or `<` `>` (a turbofish) beyond `..` / `::`; it stops at `=>` or at the guard's `if`, whose calls stay. A closure's `|` follows `=` `(` `,` `{` `;` `:` or
 # `move`/`return`, never an operand, so `a | b` and `a || b` are not read as one. Same bounds discipline as above.
+# The `(?!\s)` pins the leading run: `pat` can start with a space too, and handing them over one at a time was
+# quadratic on blanked text (a 500-line file hit the scan's 60 s fuse).
 _ARM_PATTERN = re.compile(
-    r"(?<=[{,}])(?!\s*(?:if|else)\b)\s*(?P<pat>(?:[^()\[\]=;{}.<>,:]|::|\.\.=?|\[[^\[\]]{0,100}\]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]{0,30}\)){0,30}\)){0,40}\)){0,60}\)|\{(?:[^{};]|\{[^{};]{0,60}\}){0,100}\}){1,200}?)(?=\s*=>|\s+if\b)"
+    r"(?<=[{,}])(?!\s*(?:if|else)\b)\s*(?!\s)(?P<pat>(?:[^()\[\]=;{}.<>,:]|::|\.\.=?|\[[^\[\]]{0,100}\]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]{0,30}\)){0,30}\)){0,40}\)){0,60}\)|\{(?:[^{};]|\{[^{};]{0,60}\}){0,100}\}){1,200}?)(?=\s*=>|\s+if\b)"
 )
 # #6454: a `select!` arm (`Foo { v: Bar(b) } = fut =>`, `(A(a), B(b)) = fut,`) and a destructuring assignment bind the same
 # way but end at `=`. The pattern must start like a constructor, tuple or reference (`[A-Z(&]`), so `*f(x) = 1` and
@@ -243,6 +248,27 @@ def _blank_binding_patterns(text: str) -> str:
     return _CLOSURE_PARAMS.sub(_blank_pattern_span, _ARM_PATTERN.sub(_blank_pattern_span, text))
 
 
+# #11125: a write target: a path with tuple fields and indexes, or (`_CALL_TARGET`) one that holds at least one call or
+# parenthesised group (`(*p).x`, `x.get_mut(i).0`), nested at most two deep.
+_NAME = r"[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+_FIELD_OR_INDEX = r"(?:\.(?:" + _NAME + r"|[0-9]{1,3})|\[[^\]\n]{0,80}\])"
+_TARGET = r"\**" + _NAME + _FIELD_OR_INDEX + r"*"
+_GROUP = r"\((?:[^()\n]|\([^()\n]{0,80}\)){0,120}\)"
+_CALL_TARGET = (
+    # the lookahead changes no match: it makes `=`, not `(`, the literal the line gate derives
+    r"(?=[^=\n]{0,300}=)"
+    r"\**(?:"
+    + _NAME
+    + _FIELD_OR_INDEX
+    + r"*(?:::<[^()\n]{0,80}>)?)?"
+    + _GROUP
+    + r"(?:"
+    + _FIELD_OR_INDEX
+    + r"|(?:::<[^()\n]{0,80}>)?"
+    + _GROUP
+    + r")*"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Rust 1.93.1 / Edition 2024 / Modern Async & Macro Stacks",
@@ -434,9 +460,10 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards)
+        # #11123: let-else is `let PAT = expr else {`, never the words `let else`. `assert!` is `test`'s.
         # C1: type names/constructors invisible; fallback family + handled None arm are the forms. C3: bare match is branch's; Mutex/Arc concurrency-adjacent. (if let keeps its pre-existing branch dual — doc-noted.)
         "safety": re.compile(
-            r"\b(if\s+let|while\s+let|let\s+else)\b|\b(?:unwrap_or|unwrap_or_else|unwrap_or_default|ok_or|ok_or_else|map_or|map_or_else)\b|None\s*=>"
+            r"\b(if\s+let|while\s+let)\b|\blet\b(?=[^;=]{1,120}=(?!=)[^;{}]{1,200}?\belse[ \t\n]{0,40}\{)|\b(?:catch_unwind|set_hook)\b|\b(?:unwrap_or|unwrap_or_else|unwrap_or_default|ok_or|ok_or_else|map_or|map_or_else)\b|None\s*=>"
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Actively bypasses type safety (unwraps and forced expectations).
@@ -480,17 +507,12 @@ DEFINITION: dict[str, Any] = {
             # `mut` marks a binding or borrow as writable and `Cell::`/`RefCell::`/`Atomic*`
             # name mutable state (corollaries 1 and 2); the write is `x = v`, `*p = v`,
             # `x += 1`, a container mutator, or a mutable borrow being taken.
-            r"(?:^|[;{}])[ \t]*\**["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*(?:\.["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
-            r"|\.(?:push|push_str|push_back|push_front|pop|pop_back|pop_front|insert|remove|clear|extend|truncate|retain|drain|append|swap|sort|sort_by|sort_unstable|reverse|resize|fill)\s*\("
+            # #11125: a target may be a tuple field or hold a call (`*x.get_mut(i) = v`, `b.0 += 1`), and a match arm
+            # (`=> last = e,`) starts a statement whose trailing comma ends the arm, not a list.
+            r"(?:^|[;{}])[ \t]*" + _TARGET + r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
+            r"|=>[ \t]*" + _TARGET + r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])"
+            r"|(?:^|[;{}])[ \t]*" + _CALL_TARGET + r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
+            r"|\.(?:push|push_str|push_back|push_front|pop|pop_back|pop_front|insert|remove|clear|extend|truncate|retain|drain|append|swap|sort|sort_by|sort_unstable|reverse|resize|fill)(?:::<[^()\n]{0,80}>)?\s*\("
             r"|\.borrow_mut\(\)|\bstd::mem::(?:swap|replace|take)\s*\(|\.(?:store|swap|fetch_add|fetch_sub|compare_exchange)\s*\(",
             re.M,
         ),
@@ -560,8 +582,16 @@ DEFINITION: dict[str, Any] = {
         # 19. decorators (Decorators / Annotations)
         "decorators": re.compile(r"^[ \t]*#!?\[[^\]]*\]", re.M),
         # 20. generics (Generics / Type Parameters)
+        # #11123: the contract names a BRACKETED parameter list: a bare lifetime (`&'a str`) and an `impl Trait` with no
+        # `<..>` are none, and `< 'z'` compares a char. `where` stays (#8010, intended overlap).
         "generics": re.compile(
-            r"<\s*[A-Z\'][^>]*>|\bwhere\b|\'[a-z]+\b|\bimpl\s+[" + CAPITAL + r"][" + ID_CONTINUE + r"]+"
+            r"<\s*(?:[A-Z]|'[A-Za-z_]\w*+(?!'))[^>]{0,500}+>|\bwhere\b"
+            # #11123: a list opening on a primitive, `_`, a reference, tuple, slice or lower-case path (`Option<usize>`,
+            # `::<_>`, `io::Result<()>`), glued to its name or `::`
+            r"|(?<=[\w:])<(?=[^<>;\n]{0,80}>)"
+            r"(?:(?:u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize|f32|f64|bool|char|str|_)\b|dyn\b|fn\b|[&(\[]|[a-z_]\w*+::)"
+            # #11123: an array type holds a `;` (`::<[u8; 8]>`), and a const argument is a number (`::<2>`)
+            r"|(?<=[\w:])<(?=\[[^<>\[\]\n]{1,60};[^<>\[\]\n]{1,40}\])|(?<=::)<(?=\d+[ \t]*[,>])"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(r"\.(?:map|filter|fold|collect|flat_map|any|all|reduce|for_each|find|zip)\s*\("),
@@ -612,14 +642,26 @@ DEFINITION: dict[str, Any] = {
             # the `import` rule's, and it counts `use` (docs/import_rule_contract.md).
             # blanks after `use` taken possessively; one is left to the capture only when `;` follows them (what the
             # backtracking `\s+` did), linear (#3641)
-            r"\b(?:pub[ \t]+)?use\s(?:\s*+(?!;)|\s*(?=\s;))([a-zA-Z0-9_:{},*\s]+);"
-            r"|\b(?:pub(?:\([a-z:]{1,40}\))?[ \t]+)?mod[ \t]+([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})[ \t]*;"
+            # #11127: a name may be raw (`r#match`) or non-ASCII (Reference, "Identifiers"). `#` is read only in `r#`
+            # (`quote!`'s `use #path::X;` names nothing), and `r#` is not part of a module's file name, so the `mod` /
+            # `extern crate` groups start after it
+            r"\b(?:pub[ \t]+)?use\s(?:\s*+(?!;)|\s*(?=\s;))"
+            r"([" + ID_CONTINUE + r":{},*\s]+(?:(?<=\br)#[" + ID_CONTINUE + r":{},*\s]+)*);"
+            r"|\b(?:pub(?:\([a-z:]{1,40}\))?[ \t]+)?mod[ \t]+(?:r#)?(["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]{0,127})[ \t]*;"
             # #4544: `#[path = "x/y.rs"] mod name;` -- group 3, the file, relative to the
             # declaring file's directory (`module_path_capture_group`); other attributes may
             # sit between. `extern crate name;` -- group 4, the crate (`as` alias dropped).
             r"|#\[[ \t]*path[ \t]*=[ \t]*\"([^\"\n]{1,512})\"[ \t]*\](?:[ \t\n]*#\[[^\]\n]{0,200}\])*[ \t\n]*"
-            r"(?:pub(?:\([a-z:]{1,40}\))?[ \t]+)?mod[ \t]+[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127}[ \t]*;"
-            r"|\bextern[ \t]+crate[ \t]+([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})"
+            r"(?:pub(?:\([a-z:]{1,40}\))?[ \t]+)?mod[ \t]+(?:r#)?["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]{0,127}[ \t]*;"
+            r"|\bextern[ \t]+crate[ \t]+(?:r#)?([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})"
             r"(?:[ \t]+as[ \t]+[" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})?[ \t]*;",
             re.M,
         ),
@@ -657,7 +699,7 @@ DEFINITION: dict[str, Any] = {
         "macros": re.compile(r"macro_rules!|\b(?:proc_macro|proc_macro_derive|proc_macro_attribute)\b"),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Raw memory addressing. Shielded from standard multiplication by explicitly mapping to native Rust unsafe pointer primitives and dereferencing.
-        "pointers": re.compile(r"\*const\b|\*mut\b|\bNonNull\b|\bstd::ptr\b|->"),
+        "pointers": re.compile(r"\*const\b|\*mut\b|\bNonNull\b|\bstd::ptr\b"),
         # 36. memory_alloc (Manual Memory Management)
         "memory_alloc": re.compile(
             r"\b(Box::new|Rc::new|Arc::new|Vec::with_capacity|String::with_capacity|alloc::|GlobalAlloc)\b"
@@ -690,6 +732,14 @@ DEFINITION: dict[str, Any] = {
         # #9471: `as *const T` / `as *mut T` is a raw-pointer cast (never a `use ... as` rename, which takes an identifier).
         "explicit_casts": re.compile(
             r"\bas\s+(?:(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char)\b|\*(?:const|mut)\b)"
+            # #11123: a conversion call is a cast too. `.into()` / `.parse()` take no argument (`x.parse(input)` is a type's own);
+            # `.to_string()` / `.into_iter()` are not read.
+            r"|\.[ \t]*(?:into|try_into|parse)(?:" + _RUST_TURBOFISH + r")?[ \t]*\([ \t]*\)"
+            r"|::(?:from|try_from|from_str_radix|from_str|from_utf8(?:_lossy)?(?:_unchecked)?(?:_mut)?|from_utf16(?:_lossy)?"
+            r"|from_u32(?:_unchecked)?|from_digit|from_(?:be|le|ne)_bytes|from_bits)(?:"
+            + _RUST_TURBOFISH
+            + r")?[ \t]*\("
+            r"|\.[ \t]*(?:to_digit|to_bits|to_(?:be|le|ne)_bytes)[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: panic!/abort/process::exit/fatalError)
         # BUG FIX: same `panic!` trailing-`\b`-after-`!` defect as
@@ -720,8 +770,11 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(r"\b(Mutex|RwLock|lock|barrier|atomic|Semaphore)\b", re.I),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
-            r"(?<!\*)\bconst\b(?![ \t]*fn\b)|(?<!')\bstatic\b(?![ \t]*(?:\]|\)|,|>))"
-        ),  # #2772: `&'static str` is a lifetime, not a lock; `const fn` is a purity marker and *const the ordinary raw-pointer spelling. const/static items stay (rust's restricted constant forms; `let` immutability is the default and ambient)
+            r"(?<!\*)(?<![<,])(?<![<,] )(?<!\braw )\bconst\b"
+            r'(?![ \t]*(?:\{|(?:(?:async|unsafe|extern(?:[ \t]*"[^"\n]{0,20}")?)[ \t]+){0,3}fn\b))'
+            r"|(?<!')\bstatic\b(?![ \t]*(?:\]|\)|,|>|mut\b))"
+        ),  # #2772/#11125: not a lock: `&'static`, `*const` / `&raw const` pointers, `const fn` (function behaviour), a const
+        # generic parameter, an inline `const { }` block, `static mut`. `const` / `static` items stay (contract C1).
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
             r"\b(?<!fn )(drop|free|delete|close|shutdown)\b\s*\("

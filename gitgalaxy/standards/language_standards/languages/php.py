@@ -70,6 +70,24 @@ DEFINITION: dict[str, Any] = {
     # the Tier-3 lexical scan: a neighbourhood vote cannot confer PHP with no PHP
     # marker, and its broad rules do not outscore rival claimants (C/C++/Fortran/Assembly).
     "extensions_needing_discriminator": [".inc"],
+    # #10715: `use function A\B\helper` names a declaration of namespace `A\B`, whatever file or directory
+    # holds it (PSR-4 maps classes, not functions). The namespace header (group 1, empty for a global `namespace {` block) is the
+    # only evidence, and only a token spelled with the separator is looked up (never a `require` path).
+    "imports_may_name_declaration": True,
+    "import_declaration_separator": "\\",
+    # #10716: a path built from the script's own directory (`__DIR__ . '/x.php'`, `dirname(__FILE__, 2) . '/x'`,
+    # `__DIR__ . DIRECTORY_SEPARATOR . 'x.php'`) names exactly one file, recorded as `__DIR__/...`. Groups: the
+    # `dirname(` openers, the constant, their closers (with levels), the concatenated pieces. A variable, another
+    # constant or an interpolated string does not match. Every repetition is bounded and delimiter-led: linear.
+    "import_script_dir_expression": re.compile(
+        r"((?:dirname[ \t]{0,8}\([ \t]{0,8}){0,8})(__DIR__|__FILE__)"
+        r"((?:[ \t]{0,8}(?:,[ \t]{0,8}[1-9][ \t]{0,8})?\)){0,8})"
+        r"((?:[ \t]{0,8}\.[ \t]{0,8}(?:'[^'\\$\n]{0,300}'|\"[^\"\\$\n]{0,300}\"|DIRECTORY_SEPARATOR)){1,12})",
+        re.I,
+    ),
+    "package_header_capture": re.compile(
+        r"^[ \t]*(?:<\?php[ \t]+)?namespace(?![\w\\])(?:[ \t]+([\w\\]{1,300}))?[ \t\r]*(?=[;{]|$)", re.M | re.I
+    ),
     # UPGRADED: Maps to Family 6 (Polyglot)
     # Rationale: PHP fundamentally operates within an HTML context, requiring the parser
     # to explicitly hunt for <?php execution boundaries. It also supports multiple
@@ -235,17 +253,41 @@ DEFINITION: dict[str, Any] = {
             # operator set, a trailing-comma line (enum member / named argument) is not
             # a statement, and `++`/`--` must touch an operand (a run of dashes inside a
             # string literal is not an increment).
-            # PHP has no declaration syntax, so every assignment statement is a write
+            # PHP has no declaration syntax for locals, so every assignment statement is a write
             # (contract corollary 1's fallback). `global $x` is the `globals` rule's token
             # (corollary 4) and `&$x` a reference declaration -- neither writes. `==`,
             # `===` and `=>` are excluded.
-            r"\$[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*(?:\[[^\]\n]{0,80}\])*\s*(?:[-+*./%&|^]|\*\*|<<|>>|\?\?)?=(?![=>])"
+            # #11125: a parameter default and a property / `static` initializer ARE declarations: a
+            # `$x` straight after a type or modifier word is one (`?string $x = null`,
+            # `private $x = []`; `return $x = v` and friends are not), and so is a plain `=` to a
+            # constant-shaped value followed by `,` or `)` (`function f($a = 1, $b = [])`).
+            # the `$` leads so the scan can skip to it; the look-behinds therefore end in it
+            r"\$(?:(?<![A-Za-z0-9_][ \t]\$)(?<![A-Za-z0-9_][ \t][ \t]\$)(?<![A-Za-z0-9_][ \t][ \t][ \t]\$)"
+            r"|(?<=\breturn \$)|(?<=\belse \$)|(?<=\becho \$)|(?<=\bprint \$)|(?<=\byield \$)|(?<=\bor \$)|(?<=\band \$)"
+            r"|(?<=<\?php \$))"
+            r"[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*"
+            # the name never backtracks: a no-break space is both a name byte and `\s`, which is quadratic
+            r"(?![a-zA-Z0-9_\x80-\U0010ffff])"
+            # an index may hold one more level of brackets (`$a[$b['k']] = v`)
+            r"(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,80}\])*\s*"
+            r"(?:(?:\*\*|<<|>>|\?\?|[-+*./%&|^])=(?![=>])"
+            r"|=(?![=>])(?!\s{0,40}(?:-?\d[\d_.]{0,40}|'(?:[^'\\\n]|\\.){0,200}'|\"(?:[^\"\\\n]|\\.){0,200}\"|\[[^\[\]\n]{0,200}\]"
+            r"|array\([^()\n]{0,200}\)|[\\A-Za-z_][\\\w]{0,200}(?:::\w{1,100})?)\s{0,40}[,)]))"
+            # a `for` initializer (`for ($i = 0, $n = count($a); ...`) is followed by `,` and still writes
+            r"|(?<![>:$\w])for[ \t]*\([ \t]*\$[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*[ \t]*=(?![=>])"
             r"|(?:["
             + ID_CONTINUE
-            + r"]{1,100})?(?:->|::)\$?[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*(?:\[[^\]\n]{0,80}\])*[ \t]*(?:[-+*./%&|^]|\?\?)?=(?![=>])"
-            r"|\barray_(?:push|pop|shift|unshift|splice)\b|["
-            + ID_CONTINUE
-            + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*\$"
+            + r"]{1,100})?(?:->|::)(?:\$?[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*|\{[^{}\n]{0,80}\})"
+            r"(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,80}\])*[ \t]*(?:[-+*./%&|^]|\?\?)?=(?![=>])"
+            # #11125: destructuring (`list($a, $b) = v`, `[$a, $b] = v`)
+            r"|(?<![>:$\w])list[ \t]*\([^()\n]{0,200}\)[ \t]*=(?![=>])"
+            r"|(?:^|[;{}])[ \t]*\[[ \t]*(?:,[ \t]*)?&?\$(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,200}\][ \t]*=(?![=>])"
+            # #11125: every core function that changes an array in place; a method or a declaration of
+            # the same name (`->sort(`, `function sort(`) is not one. `unset` is `cleanup`'s (corollary 4).
+            r"|(?<![>:$\w])(?<!function )(?:array_(?:push|pop|shift|unshift|splice|multisort)"
+            r"|(?:[ak]r?|r|u[ak]?)?sort|nat(?:case)?sort|shuffle)[ \t]*\("
+            r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*\$",
+            re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
         # BUG FIX: the `function|class|namespace|use|if|foreach`
@@ -408,7 +450,10 @@ DEFINITION: dict[str, Any] = {
             # `include_once ABSPATH . 'x.php'` captured `_once ABSPATH . ...`.
             # The keyword must now be a whole word in statement position: line
             # start, or after `;` `{` `}` `=` `(` `,` `@` `&` `|` `)` (`if (...)
-            # require ...`), `return`, `else`, `echo`, `print` or `<?php`. The whole
+            # require ...`), `return`, `else`, `echo`, `print` or `<?php`, or after the `:`
+            # of a `case`, `default:`, `else:` or `if (..):`. A built path ends at `;`, at
+            # `?>`, or, for `(require X)->run()` (Laravel's front controller), at the
+            # wrapping `)` (the last alternative, group 4). The whole
             # statement stays on one line, the expression bounded and never
             # starting with a blank (no nested-whitespace backtracking). `use` imports
             # sit at statement start too; a group-use list (`A\{B, C}`) may span
@@ -416,10 +461,15 @@ DEFINITION: dict[str, Any] = {
             # =====================================================================
             # the alias / group list runs to its last non-blank character (what the lazy `+?` found), linear (#3641)
             r"(?:^|(?<=[;{}]))[ \t]*use[ \t\n]+(?:function[ \t\n]+|const[ \t\n]+)?([a-zA-Z0-9_\\]+(?:[ \t\n]*(?:as[ \t\n]+|[,{])[a-zA-Z0-9_\\ \t\n{},](?:[ \t\n]*[a-zA-Z0-9_\\{},])*)?)[ \t\n]*;"
-            r"|(?:^|(?<=[;{}=(,@&|)])|(?<=\breturn)|(?<=\belse)|(?<=\becho)|(?<=\bprint)|(?<=<\?php))[ \t]*(?:require|include)(?:_once)?\b"
-            r"[ \t]*(?:\([ \t]*)?(?:['\"]([^'\"\n]+)['\"]|([^;\n \t][^;\n]{0,299}?)[ \t]{0,40}(?=\)?[ \t]{0,40};))",
+            r"|(?:^|(?<=[;{}=(,@&|)])|(?<=\breturn)|(?<=\belse)|(?<=\becho)|(?<=\bprint)|(?<=<\?php)|(?<=['\"0-9)]:)|(?<=\bdefault:)|(?<=\belse:))"
+            r"[ \t]*(?:require|include)(?:_once)?\b"
+            r"[ \t]*(?:\([ \t]*)?(?:['\"]([^'\"\n]+)['\"]|([^;\n \t][^;\n]{0,299}?)[ \t]{0,40}(?=\)?[ \t]{0,40}(?:;|\?>)))"
+            r"|\([ \t]{0,8}(?:require|include)(?:_once)?\b[ \t]{0,8}([^;\n \t'\"(][^;\n]{0,299}?)[ \t]{0,40}(?=\)[ \t\r\n]{0,40}\??->)",
             re.M | re.I,
         ),
+        # #10715: namespace-level constants (`use const A\\LIMIT`), which are neither units nor classes.
+        # Unindented only: a class constant is indented and no other file imports it by namespace.
+        "_declaration_capture": re.compile(r"^const[ \t]+([A-Za-z_][\w]{0,127})[ \t]*=", re.M),
         # 25. ownership (Authorship Metadata)
         # #2882 contract: C2 `@copyright` out; C1 colon-less `Created by`/`Maintainer` matched prose
         # #3641: `(?<![ \t])` -- the lazy name never ends in a blank (the shorter name already matched), so the
@@ -513,7 +563,12 @@ DEFINITION: dict[str, Any] = {
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(mutex|lock|synchronized|Semaphore|flock|sem_acquire)\b", re.I),
         # 45. immutability_locks (Immutability (const/readonly/final))
-        "immutability_locks": re.compile(r"\b(const|readonly|final)\b"),
+        # #11125: `final` on a class or method locks a hierarchy, not data (C2); `define(..)` is the runtime constant call.
+        "immutability_locks": re.compile(
+            r"\b(?:const|readonly)\b"
+            r"|\bfinal\b(?![ \t]+(?:(?:public|protected|private|static|abstract|readonly)[ \t]+){0,4}(?:class|function)\b)"
+            r"|(?<![\w$])(?<!->)(?<!::)(?<!function )define[ \t]*\("
+        ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(unset|fclose|mysql_close|mysqli_close|PDO::null|dispose|cleanup)\b\s*\("),
         # 47. encapsulation (Private Scope: private/static/_name)

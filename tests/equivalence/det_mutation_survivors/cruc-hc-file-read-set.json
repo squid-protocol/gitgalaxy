@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -52,6 +52,18 @@
    "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTASKN or bytes 12-19 of DFHEIBLK (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "36f68a4f76",
+   "op": "CON",
+   "line": 115,
+   "before": "f8_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS);",
+   "after": "f8_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f8_WS_DONE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -628,25 +640,6 @@
    ]
   },
   {
-   "id": "52f40a0f9b",
-   "op": "DEL",
-   "line": 267,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "the finally block restores the thread-local truncate-binary option: the run ends right after, every scan starts the option again, and no later task in the case reads it",
-   "tried": [
-    "back-faults",
-    "fwd-faults",
-    "nf-faults",
-    "read-ioerr",
-    "send-text-invreq",
-    "send-text-ioerr",
-    "writeq-invreq",
-    "writeq-ioerr-browse"
-   ]
-  },
-  {
    "id": "197ba75bbc",
    "op": "LIT",
    "line": 275,
@@ -918,6 +911,18 @@
    ]
   },
   {
+   "id": "21e13d6a44",
+   "op": "LIT",
+   "line": 544,
+   "before": "if (rec22 != null) DetCics.setBlockAt(task, f19_LS_REC, \"BROWSE \" + \"HCRS\".stripTrailing(), rec22, true);",
+   "after": "if (rec22 != null) DetCics.setBlockAt(task, f19_LS_REC, \"BROWSE \" + \"XCRS\".stripTrailing(), rec22, true);",
+   "verdict": "equivalent",
+   "reason": "The string is only the key under which the task holds the SET record's storage; the program only reads LS-REC after each SET, so a differently named block holds the same bytes.",
+   "tried": [
+    "probe-0"
+   ]
+  },
+  {
    "id": "c6bb067fa1",
    "op": "LIT",
    "line": 558,
@@ -934,6 +939,18 @@
     "send-text-ioerr",
     "writeq-invreq",
     "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "2c2635f164",
+   "op": "DEL",
+   "line": 561,
+   "before": "Cobol.store(f49_EIBRESP, BigDecimal.valueOf(resp25), false, CS);",
+   "after": "/* Cobol.store(f49_EIBRESP, BigDecimal.valueOf(resp25), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f49_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -957,6 +974,54 @@
     "send-text-ioerr",
     "writeq-invreq",
     "writeq-ioerr-browse"
+   ]
+  },
+  {
+   "id": "045f241d84",
+   "op": "DEL",
+   "line": 623,
+   "before": "Cobol.store(f49_EIBRESP, BigDecimal.valueOf(read32.resp()), false, CS);",
+   "after": "/* Cobol.store(f49_EIBRESP, BigDecimal.valueOf(read32.resp()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f49_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "2c99c95fb3",
+   "op": "DEL",
+   "line": 633,
+   "before": "Cobol.store(f49_EIBRESP, BigDecimal.valueOf(resp37), false, CS);",
+   "after": "/* Cobol.store(f49_EIBRESP, BigDecimal.valueOf(resp37), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f49_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "32fb58e399",
+   "op": "LIT",
+   "line": 685,
+   "before": "CicsTask.TsResult ts38 = task.writeqTs(\"HCLOG\".strip(), DetCics.toRegion(DetCics.padded(f9_WS_CLOG, 40, \"WRITEQ TS\", CS), CS, REGION));",
+   "after": "CicsTask.TsResult ts38 = task.writeqTs(\"HCLOG\".strip(), DetCics.toRegion(DetCics.padded(f9_WS_CLOG, 40, \"XRITEQ TS\", CS), CS, REGION));",
+   "verdict": "equivalent",
+   "reason": "The mutated literal is the command name DetCics.padded puts in an error message for an over-long FROM, which a 40-byte WS-CLOG written with LENGTH 40 never raises.",
+   "tried": [
+    "probe-0"
+   ]
+  },
+  {
+   "id": "36ca490a36",
+   "op": "DEL",
+   "line": 686,
+   "before": "Cobol.store(f49_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts38.resp())), false, CS);",
+   "after": "/* Cobol.store(f49_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts38.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f49_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   }
  ]

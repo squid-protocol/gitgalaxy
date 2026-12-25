@@ -40,8 +40,9 @@
     },
     "go/core": {
       "go/core/main.go": 2,
-      "go/core/server.go": 10,
-      "go/core/syscall_linux.go": 0
+      "go/core/server.go": 8,
+      "go/core/syscall_linux.go": 0,
+      "go/core/value.go": 143
     },
     "haskell/pandoc": {
       "haskell/pandoc/App.hs": 1
@@ -209,6 +210,7 @@
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_instance.rs": 9,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 5,
       "rust/wasmtime/wasmtime_pulley_interp.rs": 3
     },
     "shell/kubernetes": {
@@ -248,7 +250,7 @@
       "tcl/sqlite/testrunner.tcl": 21
     },
     "typescript/playwright": {
-      "typescript/playwright/frames.ts": 1
+      "typescript/playwright/frames.ts": 2
     },
     "zig/bun": {
       "zig/bun/MimallocArena.zig": 0,

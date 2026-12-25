@@ -31,7 +31,15 @@ _SWIFT_CASE_PATTERN = re.compile(
 # never a trailing closure on the preceding dotted property. Replacing only the `{` keeps calls
 # inside the condition intact at the exact same length.
 _SWIFT_BLOCK_HEADER_BRACE = re.compile(
-    r"^([ \t]*(?:(?:public|private|internal|fileprivate|open|static|class|final|override|mutating|nonmutating|async|convenience|required|indirect|@[\w.]+)[ \t]+){0,6}\b(?:func|init|subscript|if|else[ \t]+if|while|switch|for|guard)\b[^\n{]{0,400})\{",
+    r"^([ \t]*(?:\}[ \t]*)?(?:\w+:[ \t]*)?(?:(?:public|private|internal|fileprivate|open|static|class|final|override|mutating|nonmutating|async|convenience|required|indirect|@[\w.]+)[ \t]+){0,6}\b(?:func|init|subscript|if|else[ \t]+if|while|switch|for|guard|catch|class|struct|enum|extension|protocol|actor|precedencegroup)\b[^\n{]{0,400})\{",
+    re.M,
+)
+# #10709: a computed property's type before its `{` (`var body: some View {`, `let id: ID {`) is a declaration, not a
+# trailing closure; an initial value (`let v = make {`) has an `=` and keeps its call.
+# A return type on a continuation line (`) async throws -> Widget {`) ends a signature, never a call.
+_SWIFT_RETURN_TYPE_BRACE = re.compile(r"^([^\n{]*->[^\n{=]{1,200})\{", re.M)
+_SWIFT_COMPUTED_PROPERTY_BRACE = re.compile(
+    r"^([ \t]*(?:(?:public|private|internal|fileprivate|open|static|class|final|override|lazy|@[\w.]+)[ \t]+){0,6}(?:var|let)\b[^\n{=]{0,300})\{",
     re.M,
 )
 # Multi-line `if let ..., !cookies.isEmpty {` continuation lines where a `,`-joined condition or
@@ -50,6 +58,8 @@ def _blank_swift_patterns(text: str) -> str:
 
     text = _SWIFT_CASE_PATTERN.sub(_blank, text)
     text = _SWIFT_BLOCK_HEADER_BRACE.sub(r"\1 ", text)
+    text = _SWIFT_COMPUTED_PROPERTY_BRACE.sub(r"\1 ", text)
+    text = _SWIFT_RETURN_TYPE_BRACE.sub(r"\1 ", text)
     return _SWIFT_COND_CONT_BRACE.sub(r"\1 ", text)
 
 
@@ -189,15 +199,15 @@ DEFINITION: dict[str, Any] = {
         # #1295: name wrapped in a capture group so the named-entity
         # extractor (detector.py's _CLASS_START_NAMED_EXTRACTION_LANGS)
         # can recover real names instead of flooding class_data with one
-        # "Anonymous_Class" phantom per match. Widened to an optional
-        # dotted chain (`\.[a-zA-Z_]\w*`) so nested-type extensions
-        # (`extension AFError.ParameterEncoderFailureReason { ... }`,
-        # mainstream in real Swift error-handling code) capture their
-        # full qualified name instead of truncating at the first dot.
+        # "Anonymous_Class" phantom per match. The optional dotted chain
+        # (`\.[a-zA-Z_]\w*`) keeps a nested type (`struct A.B`) whole.
+        # #11122 / contract C5: `extension X` is NOT counted -- it adds to a
+        # type declared elsewhere (ABAP IMPLEMENTATION #11499, Objective-C
+        # @implementation #11564); the import resolver still reads its name.
         "class_start": re.compile(
             r"^[ \t]*(?:@["
             + ID_CONTINUE
-            + r".]+(?:\([^)]*\))?[ \t]*){0,5}(?:(?:public|private|fileprivate|internal|open|package|final|distributed|indirect)[ \t]+){0,5}(?:class|struct|enum|protocol|actor|extension|macro)\s+(["
+            + r".]+(?:\([^)]*\))?[ \t]*){0,5}(?:(?:public|private|fileprivate|internal|open|package|final|distributed|indirect)[ \t]+){0,5}(?:class|struct|enum|protocol|actor|macro)\s+(["
             + ID_START
             + r"]["
             + ID_CONTINUE

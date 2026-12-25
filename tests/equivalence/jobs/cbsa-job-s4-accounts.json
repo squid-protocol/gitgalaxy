@@ -1,0 +1,124 @@
+{
+  "kind": "job",
+  "job": "S4-ACCOUNTS",
+  "corpus": "cics-banking-sample-application-cbsa",
+  "cycle": true,
+  "java_chain": true,
+  "steps": [
+    {
+      "case": "cbsa-bankdata-bankdat0-idcams",
+      "idcams": {
+        "deck": "cbsa-bankdata-bankdat0.idc",
+        "dds": {
+          "ABNDFILE": {
+            "cluster": "CBSA.CICSBSA.ABNDFILE",
+            "reclen": 681,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 12
+              }
+            ]
+          }
+        }
+      },
+      "job": "BANKDATA"
+    },
+    {
+      "case": "cbsa-bankdata-bankdat1-idcams",
+      "idcams": {
+        "deck": "cbsa-bankdata-bankdat1.idc",
+        "dds": {
+          "CUSTOMER": {
+            "cluster": "CBSA.CICSBSA.CUSTOMER",
+            "reclen": 259,
+            "keys": [
+              {
+                "offset": 4,
+                "length": 16
+              }
+            ]
+          }
+        }
+      },
+      "job": "BANKDATA"
+    },
+    {
+      "case": "cbsa-bankdata",
+      "feeds": {
+        "VSAM": {
+          "step": "cbsa-bankdata-bankdat1-idcams",
+          "dd": "CUSTOMER"
+        }
+      },
+      "parm": "1,10000,1,1000000000000000",
+      "forged_job": {
+        "job": "BANKDATA",
+        "step": "BANKDAT5",
+        "config": "BankdataJobConfig",
+        "dds": "DDS_BANKDAT5",
+        "tokens": {
+          "@BANK_PREFIX@": "CBSA.CICSBSA"
+        },
+        "whole_job": {
+          "starts": {},
+          "writes": {},
+          "defines": {
+            "BANKDAT0": {
+              "step": "cbsa-bankdata-bankdat0-idcams",
+              "dd": "ABNDFILE",
+              "dsn": "CBSA.CICSBSA.ABNDFILE"
+            },
+            "BANKDAT1": {
+              "step": "cbsa-bankdata-bankdat1-idcams",
+              "dd": "CUSTOMER",
+              "dsn": "CBSA.CICSBSA.CUSTOMER"
+            }
+          }
+        }
+      },
+      "job": "BANKDATA"
+    },
+    {
+      "case": "cbsa-bnk1cra",
+      "cics": {
+        "scenario": "credit",
+        "files": {},
+        "shows": {
+          "AVBAL": "156780.27",
+          "MESSAGE": "Amount successfully applied to the account."
+        }
+      },
+      "feeds": {
+        "DB2 IBMUSER.ACCOUNT": {
+          "step": "cbsa-bankdata",
+          "dd": "DB2 IBMUSER.ACCOUNT"
+        }
+      }
+    },
+    {
+      "case": "btchsql",
+      "dsntep2": {
+        "jcl": "@corpus/etc/install/base/db2jcl/BTCHSQL.jcl",
+        "db2": {
+          "ddl": [
+            "etc/install/base/db2jcl/CRETB01.jcl",
+            "etc/install/base/db2jcl/CREI101.jcl"
+          ],
+          "seed": "cbsa-inqacc/seed.sql",
+          "tables": [
+            "IBMUSER.ACCOUNT"
+          ]
+        }
+      },
+      "job": "BTCHSQL",
+      "feeds": {
+        "DB2 IBMUSER.ACCOUNT": {
+          "step": "cbsa-bnk1cra",
+          "dd": "DB2 IBMUSER.ACCOUNT"
+        }
+      }
+    }
+  ],
+  "notes": "CBSA's operating cycle (#11324), over the Db2 table ACCOUNT handed from step to step (equivalence_job_db2.py). (1) Batch: BANKDATA, all three steps with the JCL's own PARM, defines its two clusters and generates 10,000 customers and 25,046 accounts. (2) Online: OCRA (BNK1CRA, which LINKs DBCRFUN) credits 100.50 to account 1: the screen shows 156780.27, the 156679.77 BANKDATA generated plus the credit. (3) Batch: BTCHSQL lists the whole table, that balance among the rows. Assumed or stated here: the order (BANKDATA fills a new installation; no schedule is shipped) and what is typed on the screen. BTCHSQL's report layout is ASSUMED (register Q11), so it is never proven here; its return code and every row value are compared. The balance is the reference side's random sequence (register C12), so another generator would show another number. OCRA also writes PROCTRAN, which starts from its case's seed and is read by no job. The CUSTOMER KSDS BANKDATA writes is handed to nobody. Db2 is Db2 LUW, not Db2 for z/OS; the oracle is GnuCOBOL plus the CICS stub. Derived from the CICS Bank Sample Application (CBSA), EPL-2.0."
+}

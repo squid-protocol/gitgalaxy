@@ -86,6 +86,84 @@ public final class SpringDrive {
         return c.newInstance(v);
     }
 
+    /**
+     * What each alternate-index path the job defined reads, as a file under the path's name (#11323): a path is no data
+     * set, so the job leaves none. Read from the catalog the job's own IDCAMS steps left; a path whose index BLDINDEX
+     * never built is refused by the runtime and gets no file. An estate with no such step has no IDCAMS runtime.
+     */
+    static void paths(JclSteps steps, long job, String root) throws Exception {
+        java.lang.reflect.Field held;
+        Class<?> idcams;
+        try {
+            held = JclSteps.class.getDeclaredField("catalogs");
+            idcams = Class.forName("com.gitgalaxy.cobolrt.job.Idcams");
+        } catch (NoSuchFieldException | ClassNotFoundException e) {
+            return;
+        }
+        held.setAccessible(true);
+        Object catalog = ((java.util.Map<?, ?>) held.get(steps)).get(job);
+        if (catalog == null) {
+            return;
+        }
+        for (java.util.Map.Entry<?, ?> e : ((java.util.Map<?, ?>) catalog).entrySet()) {
+            if (!e.getValue().getClass().getSimpleName().equals("PathEntry")) {
+                continue;
+            }
+            java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
+            try {
+                Method read = idcams.getMethod("pathRecords", java.util.Map.class, String.class);
+                for (Object rec : (List<?>) read.invoke(null, catalog, e.getKey())) {
+                    all.writeBytes((byte[]) rec);
+                }
+            } catch (java.lang.reflect.InvocationTargetException refused) {
+                System.out.println("PATH\\t" + e.getKey() + "\\t" + refused.getCause().getMessage());
+                continue;
+            }
+            java.nio.file.Files.write(Path.of(root, (String) e.getKey()), all.toByteArray(),
+                    java.nio.file.StandardOpenOption.CREATE_NEW);
+        }
+    }
+
+    /** The Job a generated config builds, over this run's repository, runtime and services. */
+    static Job build(String config, JobRepository repo, PlatformTransactionManager tx, JclSteps steps,
+            DatasetResolver resolver) throws Exception {
+        Object cfg = Class.forName(config).getDeclaredConstructor().newInstance();
+        Method m = null;
+        for (Method c : cfg.getClass().getDeclaredMethods()) {
+            if (Job.class.isAssignableFrom(c.getReturnType())) {
+                m = c;
+            }
+        }
+        List<Object> args = new ArrayList<>();
+        for (Class<?> t : m.getParameterTypes()) {
+            if (t == JobRepository.class) {
+                args.add(repo);
+            } else if (t == PlatformTransactionManager.class) {
+                args.add(tx);
+            } else if (t == JclSteps.class) {
+                args.add(steps);
+            } else {
+                args.add(make(t, resolver));
+            }
+        }
+        return (Job) m.invoke(cfg, args.toArray());
+    }
+
+    static void print(String name, JobExecution ex) {
+        System.out.println("JOB\\t" + name + "\\t" + ex.getStatus() + "\\t" + ex.getExitStatus().getExitCode());
+        for (Throwable why : ex.getFailureExceptions()) {  // a submitted job that did not start is the job's own failure
+            System.err.println("JOB " + name + " failed: " + why);
+        }
+        List<StepExecution> done = new ArrayList<>(ex.getStepExecutions());
+        done.sort(Comparator.comparing(StepExecution::getId));
+        for (StepExecution s : done) {
+            String why = s.getFailureExceptions().isEmpty() ? "-"
+                    : s.getFailureExceptions().get(0).getClass().getSimpleName() + ": "
+                            + String.valueOf(s.getFailureExceptions().get(0).getMessage()).replace('\\n', ' ');
+            System.out.println("STEP\\t" + s.getStepName() + "\\t" + s.getExitStatus().getExitCode() + "\\t" + why);
+        }
+    }
+
     public static void main(String[] a) throws Exception {
         DriverManagerDataSource ds = new DriverManagerDataSource("jdbc:h2:mem:gg;DB_CLOSE_DELAY=-1", "sa", "");
         new ResourceDatabasePopulator(new ClassPathResource("org/springframework/batch/core/schema-h2.sql")).execute(ds);
@@ -108,37 +186,43 @@ public final class SpringDrive {
                         System.getProperty("gitgalaxy.db2.password")));
             }
         }
+        for (java.lang.reflect.Field field : JclSteps.class.getDeclaredFields()) {
+            if (field.getName().equals("environment")) {  // an FTP step's configuration: the JVM's properties
+                field.setAccessible(true);
+                field.set(steps, new org.springframework.core.env.StandardEnvironment());
+            }
+        }
+        // #11323: a job submitted through the internal reader is launched by the generated launcher, never by this driver
+        java.util.Map<String, JobExecution> submitted = new java.util.LinkedHashMap<>();
+        List<Job> held = new ArrayList<>();
+        for (String config : System.getProperty("gg.submitted", "").split(",")) {
+            if (!config.isEmpty()) {
+                held.add(build(config, repo, tx, steps, resolver));
+            }
+        }
+        for (java.lang.reflect.Field field : JclSteps.class.getDeclaredFields()) {
+            if (field.getName().equals("submitter")) {
+                org.springframework.beans.factory.support.DefaultListableBeanFactory beans =  // an application's own
+                        new org.springframework.beans.factory.support.DefaultListableBeanFactory();
+                beans.registerSingleton("jclJobLauncher", new JclJobLauncher(launcher, held) {
+                    @Override
+                    public JobExecution launch(String name) {
+                        JobExecution ex = super.launch(name);
+                        submitted.put(name, ex);
+                        return ex;
+                    }
+                });
+                field.setAccessible(true);
+                field.set(steps, beans.getBeanProvider(JclJobLauncher.class));
+            }
+        }
         for (int i = 2; i < a.length; i++) {
-            Object cfg = Class.forName(a[i]).getDeclaredConstructor().newInstance();
-            Method m = null;
-            for (Method c : cfg.getClass().getDeclaredMethods()) {
-                if (Job.class.isAssignableFrom(c.getReturnType())) {
-                    m = c;
-                }
-            }
-            List<Object> args = new ArrayList<>();
-            for (Class<?> t : m.getParameterTypes()) {
-                if (t == JobRepository.class) {
-                    args.add(repo);
-                } else if (t == PlatformTransactionManager.class) {
-                    args.add(tx);
-                } else if (t == JclSteps.class) {
-                    args.add(steps);
-                } else {
-                    args.add(make(t, resolver));
-                }
-            }
-            Job job = (Job) m.invoke(cfg, args.toArray());
+            Job job = build(a[i], repo, tx, steps, resolver);
+            submitted.clear();
             JobExecution ex = launcher.run(job, new JobParametersBuilder().addLong("run.id", 1L).toJobParameters());
-            System.out.println("JOB\\t" + job.getName() + "\\t" + ex.getStatus() + "\\t" + ex.getExitStatus().getExitCode());
-            List<StepExecution> done = new ArrayList<>(ex.getStepExecutions());
-            done.sort(Comparator.comparing(StepExecution::getId));
-            for (StepExecution s : done) {
-                String why = s.getFailureExceptions().isEmpty() ? "-"
-                        : s.getFailureExceptions().get(0).getClass().getSimpleName() + ": "
-                                + String.valueOf(s.getFailureExceptions().get(0).getMessage()).replace('\\n', ' ');
-                System.out.println("STEP\\t" + s.getStepName() + "\\t" + s.getExitStatus().getExitCode() + "\\t" + why);
-            }
+            print(job.getName(), ex);
+            submitted.forEach(SpringDrive::print);  // #11323: the jobs it handed to the internal reader, as they ran
+            paths(steps, ex.getId(), a[0]);
         }
         System.exit(0);
     }
@@ -243,6 +327,25 @@ def seed_datasets(
                 if g.stat().st_size % d["lrecl"]:
                     raise ValueError(f"{g}: not whole records of {d['lrecl']} bytes")
                 shutil.copyfile(g, root / dsn / g.name)
+        elif d.get("cards"):  # #11323: a JCL library member, 80-byte card images in the generated job's own code page
+            lines = Path(d["cards"]).read_text(encoding="ascii").splitlines()
+            if any(len(ln) > 80 for ln in lines):
+                raise ValueError(f"{d['cards']}: a card is past column 80")
+            (root / dsn).write_bytes("".join(ln.ljust(80) for ln in lines).encode("ascii"))
+        elif d.get("empty"):  # #11323: a data set the JCL takes as existing and the chain starts empty
+            (root / dsn).write_bytes(b"")
+        elif d.get("bytes"):  # #11323: a shipped fixed-block file (EBCDIC), byte for byte
+            data = Path(d["bytes"]).read_bytes()
+            if d.get(
+                "text"
+            ):  # one record per line, as a text-mode upload leaves it in this code page (never cut or padded)
+                lines = data.decode("ascii").splitlines()
+                if any(len(ln) != d["lrecl"] for ln in lines):
+                    raise ValueError(f"{d['bytes']}: a line is not {d['lrecl']} characters")
+                data = "".join(lines).encode(d["text"])
+            if len(data) % d["lrecl"]:
+                raise ValueError(f"{d['bytes']}: not whole records of {d['lrecl']} bytes")
+            (root / dsn).write_bytes(data)
         elif d.get("seed"):
             lines = (REPO / d["seed"]).read_bytes().split(b"\n")
             recs = [ln for ln in lines if ln]
@@ -294,12 +397,14 @@ def forge_estate(
     dds = [d for d in ir.job_dds() if d["file"] in files]
     sysin = ir.job_sysin()  # the whole estate's, as the controller reads it: other jobs DEFINE a GDG's LIMIT (#4891)
     dds += dcb_facts(jcl_members, datasets or {})
-    progs = sorted(p.stem.upper() for p in (corpus / cbl_dir).iterdir() if p.suffix.lower() == ".cbl")
+    programs = (corpus / cbl_dir).iterdir() if (corpus / cbl_dir).is_dir() or not utility_jobs else ()
+    progs = sorted(p.stem.upper() for p in programs if p.suffix.lower() == ".cbl")
     skeletons = {p: {"program": {"program_ids": [p], "file": f"cbl/{p}.cbl"}} for p in progs}
     sections = {
         "job_steps": {"facts": steps},
         "job_dds": {"facts": dds},
         "job_sysin": {"facts": sysin},
+        "job_submissions": {"facts": [s for s in ir.job_submissions() if s["submitter"] in files]},
     }
     names = set(utility_jobs)
 
@@ -333,13 +438,17 @@ def compare_final(spec: dict, outputs: Path | None, run: dict) -> list[dict]:
     """The datasets a step leaves that no GDG catalogs (a KSDS after REPRO): per spec `final_outputs` entry
     `{case, dd, job, dataset}`, the bytes the COBOL chain's step wrote to that DD (`outputs/<case>/<DD>`) against the
     file the forged job left under the dataset's name, per mode. Same row shape as `compare_datasets`, so `render` and
-    `differs` carry it: no chain output, or no file from the job, is `differs` and says so."""
+    `differs` carry it: no chain output, or no file from the job, is `differs` and says so. `text` (#11323) names the code
+    page of a chain file that is text only: the generated job writes its records in the target's own (latin-1), so the
+    chain's bytes are compared as that text."""
     rows = []
     for f in spec.get("final_outputs", ()):
         want_file = outputs / f["case"] / f["dd"] if outputs else None
         want = None
         if want_file is not None and want_file.is_file():
             data = want_file.read_bytes()
+            if f.get("text"):
+                data = data.decode(f["text"]).encode("latin-1")
             want = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
         row: dict = {"case": f["case"], "job": f["job"], "dataset": f["dataset"], "chain": want, "modes": {}}
         for mode in ("strict", "skip"):
@@ -414,13 +523,17 @@ def run_forged(
     outputs: Path | None = None,
     jvm: tuple[str, ...] = (),
     extra_jars: tuple[Path, ...] = (),
+    submitted: tuple[str, ...] = (),
+    modes: tuple[str, ...] = ("strict", "skip"),
 ) -> dict | None:
     """Compile the forge's generated sources and run every generated job, strict and skip-unimplemented.
 
     `rc_by_step[(job, jcl step)]` is the chain's return code for a program step (the stub service returns it).
     Returns {mode: {job: {"status", "exit", "steps": {name: (exit code, failure)}}}, "datasets": {mode: {file: {size,
     sha256}}}} or None without Spring jars. `seeds` are the input datasets written before each run (`seed_datasets`, from `chain`'s generations where it has them). `jvm` are more JVM flags for the run (`gitgalaxy.db2.url` / `user` /
-    `password` give `JclSteps` its DataSource) and `extra_jars` more classpath (a JDBC driver)."""
+    `password` give `JclSteps` its DataSource) and `extra_jars` more classpath (a JDBC driver). A job in `submitted` is
+    never launched by the driver: it has a result only when another job submitted it (#11323). `modes` is
+    ("strict",) for a job whose second run would change what its first left in a database (#11322)."""
     jars = classpath()
     if jars is None or not shutil.which("javac") or not shutil.which("java"):
         return None
@@ -465,9 +578,12 @@ def run_forged(
                        capture_output=True, text=True, encoding="utf-8")  # fmt: skip
     if r.returncode:
         raise RuntimeError(r.stderr[-4000:])
-    configs = [f"{PKG}.{n}" for n in src if n.endswith("JobConfig")]
+    held = {j.cls for j in forge.applications if j.job in submitted}
+    configs = [f"{PKG}.{n}" for n in src if n.endswith("JobConfig") and n not in held]
+    if held:
+        jvm = (*jvm, f"-Dgg.submitted={','.join(f'{PKG}.{n}' for n in sorted(held))}")
     out: dict[str, dict] = {}
-    for mode, skip in (("strict", "false"), ("skip", "true")):
+    for mode, skip in ((m, {"strict": "false", "skip": "true"}[m]) for m in modes):
         jobs: dict[str, dict] = {}
         by_job: dict[str, dict] = {}
         seeded_by_job: dict[str, dict] = {}
@@ -534,7 +650,7 @@ def compare_run(forge, spec: dict, rcs: dict, ran: set[str], run: dict) -> list[
                 issues.append(f"no forged job: {m['job']} is a {job.kind} job ({job.reason}), listed not generated")
                 row["modes"][mode] = {"status": "no forged job", "issues": issues, "got": {}}
                 continue
-            jr = run[mode][m["job"]]
+            jr = run[mode].get(m["job"], {"status": "never submitted", "steps": {}})  # #11323
             got = {}
             for j in m["jcl_steps"]:
                 code, why = jr["steps"].get(j, (None, None))
@@ -566,6 +682,8 @@ def seeded_names(datasets: dict[str, dict] | None, chain: Path | None = None) ->
         gens = chain_generations(chain, dsn) if d.get("gdg") else []
         if gens:
             names |= {f"{dsn}({g.name})" for g in gens}
+        elif d.get("bytes") or d.get("empty") or d.get("cards"):
+            names.add(dsn)
         elif d.get("seed"):
             names.add(f"{dsn}(G0001V00)" if d.get("gdg") else dsn)
     return names
@@ -625,8 +743,14 @@ def scan_and_run(
     work = Path(tempfile.mkdtemp(prefix="forged-spring-"))
     try:
         estate = work / "estate"
-        for sub, d in (("jcl", spec["jcl_dir"]), ("proc", spec["proc_dir"])):
-            shutil.copytree(corpus / d, estate / sub)
+        for sub, d in (("jcl", spec["jcl_dir"]), ("proc", spec.get("proc_dir"))):
+            if d:
+                shutil.copytree(corpus / d, estate / sub)
+        for member in spec["jobs"].values() if spec.get("tokens") else ():  # the install's own values (#11323)
+            text = (estate / "jcl" / member).read_text(encoding="latin-1")
+            for token, value in spec["tokens"].items():
+                text = text.replace(token, value)
+            (estate / "jcl" / member).write_text(text, encoding="latin-1")
         ir = load_galaxy_ir(scan_to_db(estate, work / "scan"))
         forge = forge_estate(
             ir,
@@ -647,7 +771,8 @@ def scan_and_run(
         ran = {s["case"] for s in case["steps"]} - set((report.get("ibm_stop") or {}).get("not_reached") or [])
         # a program step's stub returns the RC of the case step that covers it
         rc_by_step = {(m["job"], j): rcs.get(m["case"]) for m in spec["steps"] for j in m["jcl_steps"]}
-        run = run_forged(forge, rc_by_step, work / "datasets", work / "build", spec.get("datasets"), chain, outputs)
+        run = run_forged(forge, rc_by_step, work / "datasets", work / "build", spec.get("datasets"), chain, outputs,
+                         submitted=tuple(spec.get("submitted", ())))  # fmt: skip
         if run is None:
             return None
         rows = compare_run(forge, spec, rcs, ran, run)
@@ -656,7 +781,9 @@ def scan_and_run(
             "datasets": compare_datasets(spec, report, run, chain)
             + compare_final(spec, outputs, run)
             + compare_program_outputs(spec, report, outputs, run),
-            "jobs": {j.job: {"kind": _kind(j), "reason": j.reason} for j in forge.jobs},
+            "jobs": {
+                j.job: {"kind": _kind(j), "reason": j.reason, "steps": [st.jcl for st in j.steps]} for j in forge.jobs
+            },
             "raw": run,
             "idcams_lowered": sorted(  # the steps the forge runs through the IDCAMS model, not a copy or `utility`
                 f"{j.job}.{st.jcl}" for j in forge.applications for st in j.steps if st.idcams_deck
@@ -751,11 +878,12 @@ def main(argv: list[str] | None = None) -> int:
     case = json.loads((repo / "tests/equivalence/jobs" / f"{spec['case']}.json").read_text(encoding="utf-8"))
     report_path = a.report or run_chain(spec["case"], a.run_chain)
     report = json.loads(report_path.read_text(encoding="utf-8"))
-    corpus = (
-        a.corpus or Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", repo / ".mainframe_corpora")) / spec["corpus"]
-    )
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import equivalence_forged_job as efj
+    import mainframe_corpus
+
+    corpora = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", repo / ".mainframe_corpora"))
+    corpus = a.corpus or mainframe_corpus.corpus_root(spec["corpus"], corpora)
 
     res = scan_and_run(
         spec,

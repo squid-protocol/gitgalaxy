@@ -36,7 +36,7 @@
    "output": "CCRDLIAO"
   }
  },
- "notes": "CardDemo's credit card list (transaction CCLI, program COCRDLIC): seven cards a page browsed from CARDDAT (STARTBR GTEQ / READNEXT, ENDBR), filtered by an optional 11-digit account and 16-digit card number typed on the screen; an eighth READNEXT probes for a next page; PF8 / PF7 page forward from the probed card and back (READPREV) from the page's first; an 'S' or 'U' beside a row XCTLs to the card view (COCRDSLC) or update (COCRDUPC) with that row's account and card; PF3 (or PF15) XCTLs to the main menu; any other key acts as ENTER. The page state and the rows shown travel in the COMMAREA after CARDDEMO-COMMAREA (WS-THIS-PROGCOMMAREA, its rows as WS-ALL-ROWS); the scenarios that start mid-conversation set it as the program itself leaves it. Every file is the corpus's own data, but for `select-invalid-code-on-a-page-ending-at-the-last-card`'s own seed/carddata-7.txt (its first seven cards), so a page can end on the file's last record (50 cards, one per account: seven full pages and an eighth of one card). Defects of the original the scenarios show: a filtered browse starts at the current page's first card, not the file's start, so a card earlier in the file is never found (account-filter-from-page-3-misses-earlier-cards), and once a card filter has been used, clearing it lists from that card (enter-after-clearing-the-card-filter); a selection error browses from a key nothing set (spaces), so page 1's rows come back under the current page number (select-invalid-code-on-page-2); PF7 reports 'NO PREVIOUS PAGES TO DISPLAY' on arriving at page 1, and a filtered PF7 that runs off the start of the file shows an empty page 1 though a matching card exists; the STARTBR's RESP is never tested, so a file that is not open ends in the ENDBR (no RESP) abending with INVREQ; the PF3 / re-entry restart INITIALIZEs CARDDEMO-COMMAREA, user id included. Latent, not reachable with this data: WS-CA-SCREEN-NUM is PIC 9(1), so a tenth page would number 0. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own.",
+ "notes": "CardDemo's credit card list (transaction CCLI, program COCRDLIC): seven cards a page browsed from CARDDAT (STARTBR GTEQ / READNEXT, ENDBR), filtered by an optional 11-digit account and 16-digit card number typed on the screen; an eighth READNEXT probes for a next page; PF8 / PF7 page forward from the probed card and back (READPREV) from the page's first; an 'S' or 'U' beside a row XCTLs to the card view (COCRDSLC) or update (COCRDUPC) with that row's account and card; PF3 (or PF15) XCTLs to the main menu; any other key acts as ENTER. The page state and the rows shown travel in the COMMAREA after CARDDEMO-COMMAREA (WS-THIS-PROGCOMMAREA, its rows as WS-ALL-ROWS); the scenarios that start mid-conversation set it as the program itself leaves it. Every file is the corpus's own data, but for `select-invalid-code-on-a-page-ending-at-the-last-card`'s own seed/carddata-7.txt (its first seven cards), so a page can end on the file's last record (50 cards, one per account: seven full pages and an eighth of one card), and the page-9 scenarios' seed/carddata-64.txt (the corpus's 50 cards plus 14 synthetic higher keys, so a tenth page exists). Defects of the original the scenarios show: a filtered browse starts at the current page's first card, not the file's start, so a card earlier in the file is never found (account-filter-from-page-3-misses-earlier-cards), and once a card filter has been used, clearing it lists from that card (enter-after-clearing-the-card-filter); a selection error browses from a key nothing set (spaces), so page 1's rows come back under the current page number (select-invalid-code-on-page-2); PF7 reports 'NO PREVIOUS PAGES TO DISPLAY' on arriving at page 1, and a filtered PF7 that runs off the start of the file shows an empty page 1 though a matching card exists; the STARTBR's RESP is never tested, so a file that is not open ends in the ENDBR (no RESP) abending with INVREQ; the PF3 / re-entry restart INITIALIZEs CARDDEMO-COMMAREA, user id included. WS-CA-SCREEN-NUM is PIC 9(1), so PF8 from page 9 numbers the tenth page 1 and PF7 then reports no previous page (pf8-from-page-9-numbers-page-1, pf7-after-page-10-reports-no-previous-pages, on seed/carddata-64.txt). Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own.",
  "scenarios": [
   {
    "name": "first-entry-from-menu",
@@ -935,6 +935,7 @@
     "CCRDLIA": {}
    }
   },
+  {"name": "pf3-carries-customer-names", "aid": "DFHPF3", "commarea": {"CDEMO-FROM-TRANID": "CCLI", "CDEMO-FROM-PROGRAM": "COCRDLIC", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 0, "CDEMO-ACCT-ID": 0, "CDEMO-CARD-NUM": 0, "CDEMO-LAST-MAP": "CCRDLIA", "CDEMO-LAST-MAPSET": "COCRDLI", "WS-CA-LAST-CARD-NUM": "1561409106491600", "WS-CA-LAST-CARD-ACCT-ID": 35, "WS-CA-FIRST-CARD-NUM": "0500024453765740", "WS-CA-FIRST-CARD-ACCT-ID": 50, "WS-CA-SCREEN-NUM": 1, "WS-CA-LAST-PAGE-DISPLAYED": 9, "WS-CA-NEXT-PAGE-IND": "Y", "WS-ALL-ROWS": "000000000500500024453765740Y000000000270683586198171516Y000000000020923877193247330Y000000000200927987108636232Y000000000120982496213629795Y000000000441014086565224350Y000000000371142167692878931Y", "CDEMO-CUST-MNAME": "QUINCY", "CDEMO-CUST-LNAME": "ZEPHYR"}, "receive": {"CCRDLIA": {}}, "why": "#11415 (mutation survivors df17c7129e): the XCTL's COMMAREA carries the customer's names on; non-blank, so the object's middle name is compared"},
   {
    "name": "pf3-xctl-fails",
    "aid": "DFHPF3",
@@ -1753,6 +1754,279 @@
     "CDEMO-LAST-MAPSET": "COCRDSL"
    },
    "why": "PF8 arriving from COCRDSLC with its account and card still in the COMMAREA: the screen is not received, so neither filter is set and 1300 echoes CDEMO-ACCT-ID and CDEMO-CARD-NUM"
+  },
+  {
+   "name": "enter-bad-account-filter-good-card",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CCLI",
+    "CDEMO-FROM-PROGRAM": "COCRDLIC",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 0,
+    "CDEMO-ACCT-ID": 0,
+    "CDEMO-CARD-NUM": 0,
+    "CDEMO-LAST-MAP": "CCRDLIA",
+    "CDEMO-LAST-MAPSET": "COCRDLI",
+    "WS-CA-LAST-CARD-NUM": "1561409106491600",
+    "WS-CA-LAST-CARD-ACCT-ID": 35,
+    "WS-CA-FIRST-CARD-NUM": "0500024453765740",
+    "WS-CA-FIRST-CARD-ACCT-ID": 50,
+    "WS-CA-SCREEN-NUM": 1,
+    "WS-CA-LAST-PAGE-DISPLAYED": 9,
+    "WS-CA-NEXT-PAGE-IND": "Y",
+    "WS-ALL-ROWS": "000000000500500024453765740Y000000000270683586198171516Y000000000020923877193247330Y000000000200927987108636232Y000000000120982496213629795Y000000000441014086565224350Y000000000371142167692878931Y"
+   },
+   "receive": {
+    "CCRDLIA": {
+     "ACCTSIDI": "ABC",
+     "CARDSIDI": "0500024453765740"
+    }
+   },
+   "why": "ENTER with a non-numeric account filter beside a valid card filter"
+  },
+  {
+   "name": "pf7-typed-page-status-and-info-fields",
+   "aid": "DFHPF7",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CCLI",
+    "CDEMO-FROM-PROGRAM": "COCRDLIC",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 0,
+    "CDEMO-ACCT-ID": 0,
+    "CDEMO-CARD-NUM": 0,
+    "CDEMO-LAST-MAP": "CCRDLIA",
+    "CDEMO-LAST-MAPSET": "COCRDLI",
+    "WS-CA-LAST-CARD-NUM": "1561409106491600",
+    "WS-CA-LAST-CARD-ACCT-ID": 35,
+    "WS-CA-FIRST-CARD-NUM": "0500024453765740",
+    "WS-CA-FIRST-CARD-ACCT-ID": 50,
+    "WS-CA-SCREEN-NUM": 1,
+    "WS-CA-LAST-PAGE-DISPLAYED": 9,
+    "WS-CA-NEXT-PAGE-IND": "Y",
+    "WS-ALL-ROWS": "000000000500500024453765740Y000000000270683586198171516Y000000000020923877193247330Y000000000200927987108636232Y000000000120982496213629795Y000000000441014086565224350Y000000000371142167692878931Y"
+   },
+   "receive": {
+    "CCRDLIA": {
+     "PAGENOI": "999",
+     "CRDSTP2I": "Z",
+     "INFOMSGI": "TYPED INFO",
+     "CRDSTP3I": "Q"
+    }
+   },
+   "why": "PF7 where the received map also carries the protected page number, row status and info message fields"
+  },
+  {
+   "name": "pf8-next-page-not-exists",
+   "aid": "DFHPF8",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CCLI",
+    "CDEMO-FROM-PROGRAM": "COCRDLIC",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 0,
+    "CDEMO-ACCT-ID": 0,
+    "CDEMO-CARD-NUM": 0,
+    "CDEMO-LAST-MAP": "CCRDLIA",
+    "CDEMO-LAST-MAPSET": "COCRDLI",
+    "WS-CA-LAST-CARD-NUM": "1561409106491600",
+    "WS-CA-LAST-CARD-ACCT-ID": 35,
+    "WS-CA-FIRST-CARD-NUM": "0500024453765740",
+    "WS-CA-FIRST-CARD-ACCT-ID": 50,
+    "WS-CA-SCREEN-NUM": 1,
+    "WS-CA-LAST-PAGE-DISPLAYED": 9,
+    "WS-CA-NEXT-PAGE-IND": " ",
+    "WS-ALL-ROWS": "000000000500500024453765740Y000000000270683586198171516Y000000000020923877193247330Y000000000200927987108636232Y000000000120982496213629795Y000000000441014086565224350Y000000000371142167692878931Y"
+   },
+   "receive": {
+    "CCRDLIA": {}
+   },
+   "why": "PF8 when the page state says there is no next page"
+  },
+  {
+   "name": "menu-entry-stale-next-page-flag",
+   "aid": "DFHPF8",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CCLI",
+    "CDEMO-FROM-PROGRAM": "COMEN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 0,
+    "CDEMO-ACCT-ID": 0,
+    "CDEMO-CARD-NUM": 0,
+    "CDEMO-LAST-MAP": "CCRDLIA",
+    "CDEMO-LAST-MAPSET": "COCRDLI",
+    "WS-CA-LAST-CARD-NUM": "1561409106491600",
+    "WS-CA-LAST-CARD-ACCT-ID": 35,
+    "WS-CA-FIRST-CARD-NUM": "0500024453765740",
+    "WS-CA-FIRST-CARD-ACCT-ID": 50,
+    "WS-CA-SCREEN-NUM": 3,
+    "WS-CA-LAST-PAGE-DISPLAYED": 9,
+    "WS-CA-NEXT-PAGE-IND": "Y",
+    "WS-ALL-ROWS": "000000000500500024453765740Y000000000270683586198171516Y000000000020923877193247330Y000000000200927987108636232Y000000000120982496213629795Y000000000441014086565224350Y000000000371142167692878931Y"
+   },
+   "receive": {
+    "CCRDLIA": {}
+   },
+   "why": "first entry from the menu with a commarea whose page state is left over"
+  },
+  {
+   "name": "plain-entry-full-commarea",
+   "aid": "DFHPF8",
+   "plain_entry": true,
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CCLI",
+    "CDEMO-FROM-PROGRAM": "COCRDLIC",
+    "CDEMO-TO-TRANID": "CT01",
+    "CDEMO-TO-PROGRAM": "COTRN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 0,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "ADA",
+    "CDEMO-CUST-MNAME": "KING",
+    "CDEMO-CUST-LNAME": "LOVELACE",
+    "CDEMO-ACCT-ID": 0,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 0,
+    "CDEMO-LAST-MAP": "CCRDLIA",
+    "CDEMO-LAST-MAPSET": "COCRDLI",
+    "WS-CA-LAST-CARD-NUM": "5407099850479866",
+    "WS-CA-LAST-CARD-ACCT-ID": 21,
+    "WS-CA-FIRST-CARD-NUM": "3766281984155154",
+    "WS-CA-FIRST-CARD-ACCT-ID": 41,
+    "WS-CA-SCREEN-NUM": 3,
+    "WS-CA-LAST-PAGE-DISPLAYED": 9,
+    "WS-CA-NEXT-PAGE-IND": "Y",
+    "WS-RETURN-FLAG": "1",
+    "WS-ALL-ROWS": "000000000413766281984155154Y000000000193940246016141489Y000000000033999169246375885Y000000000134011500891777367Y000000000344385271476627819Y000000000364534784102713951Y000000000074859452612877065Y"
+   },
+   "receive": {
+    "CCRDLIA": {}
+   },
+   "why": "#11415: handleTransaction(transid, request), with every field of the COMMAREA given its own non-blank value, so the area the task leaves in the caller's request object is compared field by field"
+  },
+  {
+   "name": "pf8-from-page-9-numbers-page-1",
+   "aid": "DFHPF8",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CCLI",
+    "CDEMO-FROM-PROGRAM": "COCRDLIC",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 0,
+    "CDEMO-ACCT-ID": 0,
+    "CDEMO-CARD-NUM": 0,
+    "CDEMO-LAST-MAP": "CCRDLIA",
+    "CDEMO-LAST-MAPSET": "COCRDLI",
+    "WS-CA-LAST-CARD-NUM": "9999999999999964",
+    "WS-CA-LAST-CARD-ACCT-ID": 64,
+    "WS-CA-FIRST-CARD-NUM": "9999999999999957",
+    "WS-CA-FIRST-CARD-ACCT-ID": 57,
+    "WS-CA-SCREEN-NUM": 9,
+    "WS-CA-LAST-PAGE-DISPLAYED": 9,
+    "WS-CA-NEXT-PAGE-IND": "Y",
+    "WS-ALL-ROWS": "000000000579999999999999957Y000000000589999999999999958Y000000000599999999999999959Y000000000609999999999999960Y000000000619999999999999961Y000000000629999999999999962Y000000000639999999999999963Y"
+   },
+   "receive": {
+    "CCRDLIA": {}
+   },
+   "datasets": {
+    "AWS.M2.CARDDEMO.CARDDATA.VSAM.KSDS": {
+     "input": "@case/seed/carddata-64.txt"
+    }
+   },
+   "why": "PF8 from page 9 of a 64-card file (seed/carddata-64.txt: the corpus's 50 cards plus 14 synthetic higher keys): ADD +1 takes the PIC 9(1) WS-CA-SCREEN-NUM from 9 to 0, and 9000-READ-FORWARD's IF WS-CA-SCREEN-NUM = 0 bumps it to 1 on the first row, so the tenth page is numbered 1"
+  },
+  {
+   "name": "pf7-after-page-10-reports-no-previous-pages",
+   "aid": "DFHPF7",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CCLI",
+    "CDEMO-FROM-PROGRAM": "COCRDLIC",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 0,
+    "CDEMO-ACCT-ID": 0,
+    "CDEMO-CARD-NUM": 0,
+    "CDEMO-LAST-MAP": "CCRDLIA",
+    "CDEMO-LAST-MAPSET": "COCRDLI",
+    "WS-CA-LAST-CARD-NUM": "9999999999999964",
+    "WS-CA-LAST-CARD-ACCT-ID": 64,
+    "WS-CA-FIRST-CARD-NUM": "9999999999999964",
+    "WS-CA-FIRST-CARD-ACCT-ID": 64,
+    "WS-CA-SCREEN-NUM": 1,
+    "WS-CA-LAST-PAGE-DISPLAYED": 0,
+    "WS-CA-NEXT-PAGE-IND": "\u0000",
+    "WS-ALL-ROWS": "000000000649999999999999964Y\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+   },
+   "receive": {
+    "CCRDLIA": {}
+   },
+   "datasets": {
+    "AWS.M2.CARDDEMO.CARDDATA.VSAM.KSDS": {
+     "input": "@case/seed/carddata-64.txt"
+    }
+   },
+   "why": "the state pf8-from-page-9-numbers-page-1 returns: the tenth page is numbered 1, so CA-FIRST-PAGE is true and PF7 says 'NO PREVIOUS PAGES TO DISPLAY' though nine pages precede it"
+  },
+  {
+    "name": "pf3-to-menu-linked-entry",
+    "aid": "DFHPF3",
+    "commarea": {
+      "CDEMO-FROM-TRANID": "CCLI",
+      "CDEMO-FROM-PROGRAM": "COCRDLIC",
+      "CDEMO-USER-ID": "USER0001",
+      "CDEMO-USER-TYPE": "U",
+      "CDEMO-PGM-CONTEXT": 0,
+      "CDEMO-ACCT-ID": 0,
+      "CDEMO-CARD-NUM": 0,
+      "CDEMO-LAST-MAP": "CCRDLIA",
+      "CDEMO-LAST-MAPSET": "COCRDLI",
+      "WS-CA-LAST-CARD-NUM": "1561409106491600",
+      "WS-CA-LAST-CARD-ACCT-ID": 35,
+      "WS-CA-FIRST-CARD-NUM": "0500024453765740",
+      "WS-CA-FIRST-CARD-ACCT-ID": 50,
+      "WS-CA-SCREEN-NUM": 1,
+      "WS-CA-LAST-PAGE-DISPLAYED": 9,
+      "WS-CA-NEXT-PAGE-IND": "Y",
+      "WS-ALL-ROWS": "000000000500500024453765740Y000000000270683586198171516Y000000000020923877193247330Y000000000200927987108636232Y000000000120982496213629795Y000000000441014086565224350Y000000000371142167692878931Y"
+    },
+    "receive": {
+      "CCRDLIA": {}
+    },
+    "link_entry": true,
+    "why": "#11415: pf3-to-menu entered by handleLink(request, byte[]), as a LINK would: lastLinkBytes() must say the task left no bytes it did not take. PF3 ends in XCTL, legal at a LINKed level"
+  },
+  {
+    "name": "pf3-to-menu-linked-entry-no-area",
+    "aid": "DFHPF3",
+    "commarea": {
+      "CDEMO-FROM-TRANID": "CCLI",
+      "CDEMO-FROM-PROGRAM": "COCRDLIC",
+      "CDEMO-USER-ID": "USER0001",
+      "CDEMO-USER-TYPE": "U",
+      "CDEMO-PGM-CONTEXT": 0,
+      "CDEMO-ACCT-ID": 0,
+      "CDEMO-CARD-NUM": 0,
+      "CDEMO-LAST-MAP": "CCRDLIA",
+      "CDEMO-LAST-MAPSET": "COCRDLI",
+      "WS-CA-LAST-CARD-NUM": "1561409106491600",
+      "WS-CA-LAST-CARD-ACCT-ID": 35,
+      "WS-CA-FIRST-CARD-NUM": "0500024453765740",
+      "WS-CA-FIRST-CARD-ACCT-ID": 50,
+      "WS-CA-SCREEN-NUM": 1,
+      "WS-CA-LAST-PAGE-DISPLAYED": 9,
+      "WS-CA-NEXT-PAGE-IND": "Y",
+      "WS-ALL-ROWS": "000000000500500024453765740Y000000000270683586198171516Y000000000020923877193247330Y000000000200927987108636232Y000000000120982496213629795Y000000000441014086565224350Y000000000371142167692878931Y"
+    },
+    "receive": {
+      "CCRDLIA": {}
+    },
+    "link_entry": true,
+    "dto_entry": true,
+    "why": "#11415: the same LINK with the typed request and no area: lastLinkBytes() must answer null."
   }
  ],
  "bounds_refused": {

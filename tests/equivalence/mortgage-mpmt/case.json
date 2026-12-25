@@ -191,6 +191,74 @@
     }
    ],
    "why": "non-space return error buffer is cleared to spaces on valid calculation in A100"
+  },
+  {
+   "name": "dto-thirty-years",
+   "args": [
+    {
+     "EPSPDATA-PRINCIPLE-DATA": "200000.00",
+     "EPSPDATA-NUMBER-OF-YEARS": 30,
+     "EPSPDATA-NUMBER-OF-MONTHS": 0,
+     "EPSPDATA-QUOTED-INTEREST-RATE": "5.250",
+     "EPSPDATA-YEAR-MONTH-IND": "Y",
+     "EPSPDATA-RETURN-MONTH-PAYMENT": "0"
+    }
+   ],
+   "via": "dto",
+   "why": "#11664: a computed payment comes back in the DTO -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-months-given",
+   "args": [
+    {
+     "EPSPDATA-PRINCIPLE-DATA": "150000.00",
+     "EPSPDATA-NUMBER-OF-YEARS": 7,
+     "EPSPDATA-NUMBER-OF-MONTHS": 180,
+     "EPSPDATA-QUOTED-INTEREST-RATE": "3.875",
+     "EPSPDATA-YEAR-MONTH-IND": "N",
+     "EPSPDATA-RETURN-MONTH-PAYMENT": "0"
+    }
+   ],
+   "via": "dto",
+   "why": "#11664: years and months both set, the months used -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-untouched-fields",
+   "args": [
+    {
+     "EPSPDATA-PRINCIPLE-DATA": "0",
+     "EPSPDATA-NUMBER-OF-YEARS": 30,
+     "EPSPDATA-NUMBER-OF-MONTHS": 17,
+     "EPSPDATA-QUOTED-INTEREST-RATE": "5.125",
+     "EPSPDATA-YEAR-MONTH-IND": "Y",
+     "EPSPDATA-RETURN-MONTH-PAYMENT": "123.45",
+     "EPSPDATA-RETURN-ERROR": "OLD ERROR"
+    }
+   ],
+   "via": "dto",
+   "why": "#11664: an error return: the fields the program leaves alone come back as they went in -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-nothing-stated",
+   "args": [
+    {}
+   ],
+   "via": "dto",
+   "why": "#11664: a DTO with no property set: each null goes in as spaces or zero, and each property comes back set"
+  },
+  {
+   "name": "dto-small-loan",
+   "args": [
+    {
+     "EPSPDATA-PRINCIPLE-DATA": "1.00",
+     "EPSPDATA-NUMBER-OF-YEARS": 0,
+     "EPSPDATA-NUMBER-OF-MONTHS": 12,
+     "EPSPDATA-QUOTED-INTEREST-RATE": "1.000",
+     "EPSPDATA-YEAR-MONTH-IND": "N"
+    }
+   ],
+   "via": "dto",
+   "why": "#11664: a payment whose first byte is X'00' follows YEAR-MONTH-IND: a text read one byte long ends in LOW-VALUES"
   }
  ],
  "notes": "IBM DBB MortgageApplication's monthly-payment calculator (CALLed by EPSCSMRT; its business logic). It carries CBL NUMPROC(MIG); the estate builds it with Enterprise COBOL 6.1, which no longer supports MIG and compiles the default NUMPROC(NOPFD) instead (IBM Migration Guide; oracle_assumptions.md C5, #4271). NUMPROC does not touch binary or floating-point items in any case, and EPSMPMT's zoned items are unsigned items it fills itself. EPSPDATA's inputs are binary (COMP), so each call gives them as field values (equivalence_call.arg_bytes). The payment goes through WS-CALC-INTEREST COMP-1. z/OS would evaluate both COMPUTEs that name it in hexadecimal floating point (IBM Programming Guide, Appendix A), and IBM does not document the bits of the power. Owner decision 2026-10-27 (#5867): for EPSMPMT only, the `(1 + C) ** N` power (line 125) and FUNCTION ANNUITY (line 144) are stated as IEEE 754 binary64 on both sides, the det port and the oracle (a C stand-in, equivalence_binary64.py; GnuCOBOL's own decimal evaluation gives 599550.79 against an exact 599550.51 for maximum-principal). This is an owner-stated assumption, NOT a z/OS calibration: no z/OS capture agrees with it, and every other float power or ANNUITY stays under #4702 (real z/OS calibration only). EPSCSMRT, EPSCMORT and EPSMLIST reach this payment through EPSMPMT and inherit the assumption (oracle_assumptions.md C6). A zero-month loan is left out on purpose: the COMPUTE divides by ((1+i)**0)-1 = 0 with no ON SIZE ERROR, an outcome that is compiler-dependent. A300-TRY2 (FUNCTION ANNUITY, a translation hole) is dead code: never PERFORMed (answer key)."

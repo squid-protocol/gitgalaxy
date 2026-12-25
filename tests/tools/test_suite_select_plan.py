@@ -220,7 +220,11 @@ def test_the_workflow_wires_the_plan_to_skip_select_and_full():
     part = jobs["full-suite-part"]
     assert "suite-plan" in part["needs"] and "!= 'skip'" in part["if"]  # skip starts no part
     pytest_step = next(s for s in part["steps"] if s.get("name", "").startswith("Golden Record Integration Test"))
-    assert "matrix.group == 1" in pytest_step["if"] and "!= 'select'" in pytest_step["if"]
+    # #11754: every part runs its share of a select run, sized by the plan job from the same selection
+    assert "if" not in pytest_step and '"${paths[@]}" --splits "$SPLITS"' in pytest_step["run"]
+    sizing = jobs["shard-plan"]
+    assert sizing["env"]["SELECTED"] == "${{ needs.suite-plan.outputs.paths }}"
+    assert '--select "$SELECTED"' in "\n".join(s.get("run", "") for s in sizing["steps"])
     assert '[ "$PLAN" = "select" ]' in pytest_step["run"] and "$SELECTED" in pytest_step["run"]
     # the required check passes on a skipped part only for a skip plan (or the tested-tree gate)
     agg = jobs["full-suite"]
@@ -311,7 +315,14 @@ def test_a_test_module_runs_itself_its_importers_and_the_tree_guards():
     assert p["mode"] == "select"
     assert "tests/tools/test_zos_probes.py" in p["paths"]
     assert set(sp.TREE_GUARDS) <= set(p["paths"])
-    assert p["paths"] == sorted(p["paths"]) and len(p["paths"]) < 12
+    assert p["paths"] == sorted(p["paths"]) and len(p["paths"]) < 14
+
+
+def test_a_mainframe_test_edit_runs_the_ground_truth_reach_guards():
+    """#11982: #11969 edited only a mainframe test's comment and a tools test, and its selected suite ran neither guard."""
+    p = plan(["tests/cobol_mainframe/test_hlasm_diff_5859.py"])
+    assert p["mode"] == "select"
+    assert {"tests/tools/test_ground_truth_plan.py", "tests/tools/test_change_classifier.py"} <= set(p["paths"])
 
 
 def test_a_test_module_that_others_import_runs_those_importers():
@@ -533,7 +544,7 @@ def test_det_runtime_file_selects_the_tests_that_name_its_class(name):
     assert p["mode"] == "select"
     assert set(sp.RUNTIME_TREE_READERS) <= set(p["paths"])
     assert "tests/test_source_reads.py" in p["paths"]  # the tree guards ride along
-    assert len(p["paths"]) < 60
+    assert len(p["paths"]) < 62
 
 
 def test_det_runtime_class_readers_differ_per_file():

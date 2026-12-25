@@ -222,7 +222,7 @@ _COUNTED = [
     ("c", "branch", "int v = x ? 1 : 2;\n", 1),
     ("cpp", "branch", "int v = 1'000 ? 1 : 2;\n", 1),  # a digit separator is not a char literal
     ("c", "bitwise_ops", "#define SHIFT(a) ((a) << 3)\n", 1),  # a macro body is code
-    ("rust", "generics", "fn f<'a>(x: &'a str) {}\n", 2),  # a lifetime is not a char literal
+    ("rust", "generics", "fn f<'a>(x: &'a str) -> Vec<&'a str> {}\n", 2),  # a lifetime is not a char literal
 ]
 
 

@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pr_check as pc
 
@@ -299,3 +301,86 @@ def test_main_digest_passes_graphql_with_the_real_api_only(monkeypatch, capsys):
     pc.main(["7", "--digest"])
     pc.main(["7", "--digest"], api=fake_api(runs=[run("a", "failure", 1)]))
     assert seen == [{"graphql": gq}, {"graphql": None}]
+
+
+# --- #11670: a cancelled run replaced by a newer run of its workflow on the same head ---------------------------------
+
+PHANTOM = "shard ${{ matrix.shard }}"  # a matrix job cancelled before it expanded
+
+
+def suite(rid, conclusion, checks, workflow=77, event="pull_request", status="COMPLETED"):
+    nodes = [{"databaseId": rid * 10 + k, "name": n, "status": "COMPLETED", "conclusion": c, "detailsUrl": "", "url": ""}
+             for k, (n, c) in enumerate(checks)]  # fmt: skip
+    return {"createdAt": "t", "app": {"slug": "github-actions"}, "status": status, "conclusion": conclusion,
+            "workflowRun": {"databaseId": rid, "event": event, "workflow": {"databaseId": workflow}},
+            "checkRuns": {"totalCount": len(nodes), "nodes": nodes}}  # fmt: skip
+
+
+OLD = suite(1, "CANCELLED", [(PHANTOM, "CANCELLED"), ("det", "CANCELLED")])
+
+
+def test_the_cancelled_checks_of_a_replaced_run_are_left_out():
+    fresh = suite(2, "SUCCESS", [("shard 1", "SUCCESS"), ("det", "SUCCESS")])
+    for order in ([OLD, fresh], [fresh, OLD]):
+        runs = pc.runs_from_suites(order)
+        assert sorted(r["name"] for r in runs) == ["det", "shard 1"]
+        assert pc.failed_names(runs) == set()
+
+
+def test_a_red_replacement_still_reports_its_own_failure():
+    assert pc.failed_names(pc.runs_from_suites([OLD, suite(2, "FAILURE", [("det", "FAILURE")])])) == {"det"}
+
+
+def test_a_failed_check_of_a_replaced_run_is_kept():
+    old = suite(1, "FAILURE", [("det", "FAILURE"), (PHANTOM, "CANCELLED")])
+    runs = pc.runs_from_suites([old, suite(2, "SUCCESS", [("det", "SUCCESS")])])
+    assert [r["name"] for r in pc.superseded_failures(runs)] == ["det"]  # branch protection still counts it
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        suite(2, None, [("plan", "SUCCESS")], status="IN_PROGRESS"),  # still running: it has decided nothing
+        suite(2, "SKIPPED", [("det", "SKIPPED")]),
+        suite(2, "CANCELLED", [("plan", "CANCELLED")]),
+        suite(2, "SUCCESS", [("x", "SUCCESS")], workflow=78),
+        suite(2, "SUCCESS", [("x", "SUCCESS")], event="workflow_dispatch"),
+        suite(0, "SUCCESS", [("x", "SUCCESS")]),  # older than the cancelled run
+    ],
+)
+def test_a_run_that_does_not_replace_the_cancelled_one_leaves_it_failed(other):
+    assert {PHANTOM, "det"} <= pc.failed_names(pc.runs_from_suites([OLD, other]))
+
+
+def test_a_job_the_replacement_had_no_need_for_does_not_keep_the_old_run_failed():
+    # `publish-history` never runs on a PR: skipped in a whole run, `cancelled` in one stopped before reaching it
+    old = suite(1, "CANCELLED", [("publish-history", "CANCELLED"), (PHANTOM, "CANCELLED")])
+    fresh = suite(2, "SUCCESS", [("publish-history", "SKIPPED"), ("det", "SUCCESS")])
+    assert pc.failed_names(pc.runs_from_suites([old, fresh])) == set()
+
+
+# --- superseded failures: what GitHub still counts and classify() hides (#11619/#11606) ------------------------------
+
+
+def test_a_failed_run_behind_a_later_same_name_success_is_reported_as_superseded():
+    # the shape both stuck PRs had: a workflow ran twice on one head, the older copy failed, the newer passed
+    runs = [run("full-suite", "failure", 1), run("full-suite", "success", 2), run("det", "success", 3)]
+    assert pc.classify(runs, [])["failed"] == []  # classify reads one verdict per name: green
+    hidden = pc.superseded_failures(runs)
+    assert [(r["name"], r["id"]) for r in hidden] == [("full-suite", 1)]  # branch protection still counts it
+
+
+def test_a_failure_with_no_later_same_name_success_is_left_to_classify():
+    runs = [run("det", "success", 1), run("det", "failure", 2)]
+    assert pc.failed_names(runs) == {"det"}  # classify already reports it; the stuck pass must not double up
+    assert pc.superseded_failures(runs) == []
+
+
+def test_a_cancelled_run_behind_a_success_is_not_called_a_superseded_failure():
+    # #4790's rule stands: a cancelled duplicate is ignored, here too
+    assert pc.superseded_failures([run("det", "cancelled", 1), run("det", "success", 2)]) == []
+
+
+def test_a_timed_out_or_startup_failure_run_counts_as_superseded():
+    runs = [run("a", "timed_out", 1), run("a", "success", 2), run("b", "startup_failure", 3), run("b", "success", 4)]
+    assert sorted(r["name"] for r in pc.superseded_failures(runs)) == ["a", "b"]

@@ -293,6 +293,8 @@ SQL_BLOCK = re.compile(r"EXEC\s+SQL(.*?)END-EXEC", re.DOTALL | re.IGNORECASE)
 EXERCISE = {
     "le.runtime_options.TRAP": ("text", re.compile(r"\b(DIVIDE|COMPUTE)\b", re.IGNORECASE)),
     "le.runtime_options.ABTERMENC": ("text", re.compile(r"EXEC\s+CICS\s+ABEND\b|CEE3ABD", re.IGNORECASE)),
+    # ERRCOUNT is a run option no COBOL source names: a source that mentions it would be the first reader of it
+    "le.runtime_options.ERRCOUNT": ("text", re.compile(r"\bERRCOUNT\b", re.IGNORECASE)),
     "db2.format.DATE": ("text", re.compile(r"\bCURRENT\s+DATE\b|^\s+\w+\s+DATE\s*,?\s*$", re.IGNORECASE | re.MULTILINE)),
     "db2.format.TIME": ("text", re.compile(r"\bCURRENT\s+TIME\b|^\s+\w+\s+TIME\s*,?\s*$", re.IGNORECASE | re.MULTILINE)),
     "db2.format.DEC": ("sql", re.compile(r"\bDEC(IMAL)?\s*\(\s*(1[6-9]|2\d|3[01])\b", re.IGNORECASE)),
@@ -821,3 +823,47 @@ def test_a_recorded_measurement_missing_a_judged_key_would_fail():
     judged = _stated()
     for path in judged:
         assert calibration_problems({k: v for k, v in judged.items() if k != path}), path
+
+
+# --- ERRCOUNT: the ASSUMED LE condition model counts no severity 2+ condition, so only 0 is run (#11114, register L8) ---
+
+ERRCOUNT_PATH = "le.runtime_options.ERRCOUNT"
+
+
+def _errcount_hits(value):
+    return runtime_unhonoured({"le": {"runtime_options.ERRCOUNT": value}})
+
+
+@pytest.mark.parametrize("value", ["0", "00", "00000", " 0 ", 0])
+def test_errcount_every_spelling_of_zero_is_the_unlimited_default_and_honoured(value):
+    assert _errcount_hits(value) == []
+    assert runtime_effect(ERRCOUNT_PATH, value) == "honoured"
+
+
+@pytest.mark.parametrize("value", ["1", "2", "01", "100", "32767", 5])
+def test_errcount_a_nonzero_limit_is_refused_by_name(value):
+    (hit,) = _errcount_hits(value)
+    assert hit["policy"] == "refuse" and hit["option"] == ERRCOUNT_PATH
+    assert "ERRCOUNT" in hit["note"] and "L8" in hit["note"]
+    assert runtime_effect(ERRCOUNT_PATH, value) == "refused"
+
+
+@pytest.mark.parametrize("value", ["", "abc", "-1", "32768", "99999", "1.5", "0,1", "ERRCOUNT(0)"])
+def test_errcount_a_value_that_is_not_an_errcount_is_refused_as_not_le_syntax(value):
+    (hit,) = _errcount_hits(value)
+    assert hit["policy"] == "refuse"
+    assert "not Language Environment syntax" in hit["note"]
+
+
+def test_errcount_row_is_assumed_and_names_the_model_never_proven():
+    row = RUNTIME_OPTION_TABLE[ERRCOUNT_PATH]
+    assert row["default"] == "0" and row["honoured"] == ("0",)
+    assert "L8" in row["reason"] and "ASSUMED" in row["reason"] and "#11114" in row["reason"]
+    assert "proven" not in row["reason"].lower()  # evidence levels, never "proven" (policy rule 1)
+
+
+def test_errcount_z_os_measurement_must_state_errcount():
+    probs = calibration_problems({"le.runtime_options.TRAP": "ON,SPIE"})
+    assert any(ERRCOUNT_PATH in p and "not stated" in p for p in probs)
+    assert not any(ERRCOUNT_PATH in p for p in calibration_problems({ERRCOUNT_PATH: "0"}))
+    assert any(ERRCOUNT_PATH in p and "cannot honour" in p for p in calibration_problems({ERRCOUNT_PATH: "3"}))

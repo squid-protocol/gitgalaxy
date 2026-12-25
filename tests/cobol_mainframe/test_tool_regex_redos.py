@@ -115,3 +115,27 @@ def test_no_new_offenders():
 def test_baseline_entries_carry_a_note():
     for entry in tr.load_baseline():
         assert entry.get("note"), entry["pattern"]
+
+
+def test_no_unreferenced_compiled_regex_in_the_refraction_tools():
+    """#11562: the sweep cannot know how an unused module-level pattern is called, so it measures it as a worst-case
+    `findall`, and a timing blip on a slow runner flags dead code as quadratic (`_DSNAME`). Delete it instead."""
+    import ast
+
+    dead = []
+    for entry in tr.SUITES:
+        path = tr.REPO_ROOT / entry
+        for file in sorted(path.glob("*.py")) if path.is_dir() else [path]:
+            tree = ast.parse(file.read_text(encoding="utf-8"))
+            used = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+            used |= {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+            for node in tree.body:
+                if not (isinstance(node, ast.Assign) and isinstance(node.value, ast.Call)):
+                    continue
+                func = node.value.func
+                if not (
+                    isinstance(func, ast.Attribute) and func.attr == "compile" and getattr(func.value, "id", "") == "re"
+                ):
+                    continue
+                dead += [f"{file.name}:{t.id}" for t in node.targets if isinstance(t, ast.Name) and t.id not in used]
+    assert not dead, "unreferenced compiled regexes (delete them):\n" + "\n".join(dead)

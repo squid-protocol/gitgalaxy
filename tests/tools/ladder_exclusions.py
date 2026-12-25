@@ -95,6 +95,20 @@ HELD_BELOW_L4: dict[tuple[str, str], dict[str, str]] = {
         "short": "LINKs HCT1BU01, which was never published",
         "reason": "it LINKs HCT1BU01 (2 of 21 net branch outcomes wait on it), " + _NEVER_PUBLISHED,
     },
+    ("dbb-mortgage-application", "epscsmrd.cbl"): {
+        "kind": "owner_held",
+        "issue": "#11679",
+        "short": "no oracle: its XML PARSE sibling needs z/OS calibration",
+        "reason": (
+            "it translates whole with no hole, but no equivalence case can run it: it statically CALLs its sibling "
+            "EPSCSMRI, which parses the SOAP body with the IBM XML PARSE statement (XML-EVENT / XML-TEXT / "
+            "XML-NTEXT), and GnuCOBOL 3.1.2 implements none of it, so the oracle cannot compile the source for any "
+            "scenario -- not even the path that enters no converter. Modelling XML PARSE in the oracle would be an "
+            "assumption-only oracle, which carries no L2+ claim without a per-program ruling (definition_of_done.md "
+            "section 4, owner 2026-12-14; registers X82-X86), so the rung waits on the z/OS calibration of #6492. "
+            "Deferred by the owner on 2026-12-21: the ceiling is the oracle's, not a translator gap"
+        ),
+    },
 }
 
 

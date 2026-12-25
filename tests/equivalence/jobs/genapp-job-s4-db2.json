@@ -1,0 +1,109 @@
+{
+  "kind": "job",
+  "corpus": "cics-genapp",
+  "cycle": true,
+  "java_chain": true,
+  "one_way": true,
+  "job": "S4-GENAPP-DB2",
+  "steps": [
+    {
+      "case": "genadb2",
+      "job": "GENADB2",
+      "dsntiad": {
+        "jcl": "@corpus/base/cntl/db2cre.jcl",
+        "installer": "@corpus/base/exec/cust1.rexx",
+        "leaves": [
+          "GENASA1.CUSTOMER",
+          "GENASA1.CUSTOMER_SECURE",
+          "GENASA1.POLICY",
+          "GENASA1.ENDOWMENT",
+          "GENASA1.HOUSE",
+          "GENASA1.MOTOR",
+          "GENASA1.COMMERCIAL",
+          "GENASA1.CLAIM"
+        ]
+      }
+    },
+    {
+      "case": "genapp-lgtestc1",
+      "cics": {
+        "scenario": "inquire",
+        "files": {},
+        "shows": {
+          "ENT1FNA": "Troy"
+        }
+      },
+      "feeds": {
+        "DB2 GENASA1.CUSTOMER": {
+          "step": "genadb2",
+          "dd": "DB2 GENASA1.CUSTOMER"
+        },
+        "DB2 GENASA1.CUSTOMER_SECURE": {
+          "step": "genadb2",
+          "dd": "DB2 GENASA1.CUSTOMER_SECURE"
+        },
+        "DB2 GENASA1.POLICY": {
+          "step": "genadb2",
+          "dd": "DB2 GENASA1.POLICY"
+        },
+        "DB2 GENASA1.ENDOWMENT": {
+          "step": "genadb2",
+          "dd": "DB2 GENASA1.ENDOWMENT"
+        },
+        "DB2 GENASA1.HOUSE": {
+          "step": "genadb2",
+          "dd": "DB2 GENASA1.HOUSE"
+        },
+        "DB2 GENASA1.MOTOR": {
+          "step": "genadb2",
+          "dd": "DB2 GENASA1.MOTOR"
+        },
+        "DB2 GENASA1.COMMERCIAL": {
+          "step": "genadb2",
+          "dd": "DB2 GENASA1.COMMERCIAL"
+        }
+      }
+    },
+    {
+      "case": "genapp-lgtestp1",
+      "cics": {
+        "scenario": "inquire",
+        "files": {},
+        "shows": {
+          "ENP1CMK": "DENNIS"
+        }
+      },
+      "feeds": {
+        "DB2 GENASA1.CUSTOMER": {
+          "step": "genapp-lgtestc1",
+          "dd": "DB2 GENASA1.CUSTOMER"
+        },
+        "DB2 GENASA1.CUSTOMER_SECURE": {
+          "step": "genapp-lgtestc1",
+          "dd": "DB2 GENASA1.CUSTOMER_SECURE"
+        },
+        "DB2 GENASA1.POLICY": {
+          "step": "genadb2",
+          "dd": "DB2 GENASA1.POLICY"
+        },
+        "DB2 GENASA1.ENDOWMENT": {
+          "step": "genadb2",
+          "dd": "DB2 GENASA1.ENDOWMENT"
+        },
+        "DB2 GENASA1.HOUSE": {
+          "step": "genadb2",
+          "dd": "DB2 GENASA1.HOUSE"
+        },
+        "DB2 GENASA1.MOTOR": {
+          "step": "genadb2",
+          "dd": "DB2 GENASA1.MOTOR"
+        },
+        "DB2 GENASA1.COMMERCIAL": {
+          "step": "genadb2",
+          "dd": "DB2 GENASA1.COMMERCIAL"
+        }
+      }
+    }
+  ],
+  "notes": "GenApp's Db2 side (#11324). ONE-WAY cycle (owner ruling 2026-12-24): the estate ships no batch job that reads what an online program wrote, so data crosses from batch to online only. (1) Batch: GENADB2 builds the schema and fills it (see genapp-job-genadb2). (2) Online: SSC1 (LGTESTC1, option 1) shows customer 7, Troy, and (3) SSP1 (LGTESTP1, option 1) motor policy 3 of customer 5, a DENNIS, from the rows GENADB2 left. ASSUMED (register Q12): the z/OS-only statements and clauses are left out, so GENADB2 is counted as assumed here and never proven. Assumed here: which online task follows and what is typed. Db2 is Db2 for Linux, not Db2 for z/OS; the oracle is GnuCOBOL plus the CICS stub."
+}

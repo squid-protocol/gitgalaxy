@@ -1011,6 +1011,20 @@
       "found_by": "Java conversion review (a hand-written Java target of the update-customer chain)",
       "summary": "A one-field DFHCOMMAREA (PIC X(n)) let a WIDER caller record define the program's COMMAREA: GenApp's LGSTSQ declares COMMA-DATA X(90) at byte 0, but its contract DTO took the callers' 99-byte CA-ERROR-MSG, CA-DATA at byte 9. A one-field area now yields only to a caller record that fits in its n bytes; a wider one is a conflict, as D025's concrete areas are.",
       "fixed_by": "#10924"
+    },
+    {
+      "id": "D060",
+      "estate": null,
+      "after_round": 9,
+      "side": "forge",
+      "fields": [
+        "file control"
+      ],
+      "language": "cobol",
+      "severity": "fact",
+      "found_by": "review",
+      "issue": 11410,
+      "summary": "A KSDS that no JCL DD and no IDCAMS DEFINE binds (the program's own SELECT / RECORD KEY / FD are all the source says of it) got no VSAM store, so the forge made no entity or repository and the det port left every statement on the file a hole (port blocker P148, AIXAFSQ). Such an INDEXED SELECT is now its own store, keyed by DD name and record shape, when its DD is an external name that no job gives anything."
     }
   ],
   "fields": {

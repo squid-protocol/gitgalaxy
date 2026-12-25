@@ -7,6 +7,9 @@
          "sources": {DSN: {"file": "@corpus/<file>", "reclen": n}}  # the datasets that exist before the job
      }}]}
 
+In an operating cycle (`"cycle": true`, #11324) it is one step of the chain: it names its JCL `job`, its tables may be fed
+from the steps before it (`equivalence_job_db2.py`), and `"leaves": {DSN: record length}` names the datasets a later step reads.
+
 EVERY step of the corpus JCL runs, in JCL order, from the one deck (`// SET` symbols substituted). IEBGENER and IEFBR14
 are the job harness's own models (`equivalence_job._iebgener` / `_iefbr14`). IKJEFT01 must run DSNTIAUL (`det/tso.py`):
 the oracle is the model `det/dsntiaul.py` over the Db2 CLP. The Java side is the forge's generated Spring Batch job of
@@ -39,6 +42,7 @@ import equivalence_db2 as db2  # noqa: E402
 import equivalence_forged_spring as spring  # noqa: E402
 import equivalence_gdg as gdg  # noqa: E402
 import equivalence_job as harness  # noqa: E402
+import equivalence_job_db2 as job_db2  # noqa: E402
 from equivalence_gdg import Unsupported  # noqa: E402
 from javac_server import jdk_bin  # noqa: E402
 
@@ -48,6 +52,7 @@ from gitgalaxy.tools.cobol_to_java.det import dsntiaul, tso  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det.dfsort import Refused  # noqa: E402
 
 _SPEC_KEYS = {"jcl", "db2", "sources"}
+_FEEDS = "DB2 "  # the only feeds it takes: tables (equivalence_job_db2.PREFIX)
 _CONDS = ("(0,NE)", "(4,LT)")  # both false where every earlier step ended 0
 _SYSOUT_DDS = ("SYSTSPRT", "SYSPRINT", "SYSUDUMP")
 _SYSREC = re.compile(r"SYSREC[0-9]{2}")
@@ -61,11 +66,20 @@ JAR = JAR.with_name(JAR.name + ".jar")
 def check(job: dict[str, Any], step: dict[str, Any]) -> None:
     """The case's shape; the JCL itself is read, and refused, when the case runs."""
     name, spec = step["case"], step["dsntiaul"]
-    if len(job.get("steps", [])) != 1 or set(step) - {"case", "dsntiaul"}:
+    if job.get("cycle") is True:
+        if not step.get("job") or set(step) - {"case", "job", "dsntiaul", "feeds"}:
+            raise Unsupported(f"step {name}: a dsntiaul step of a cycle names its JCL job and takes only feeds")
+        if other := sorted(dd for dd in step.get("feeds", {}) if not dd.startswith(_FEEDS)):
+            raise Unsupported(f"step {name}: a dsntiaul step is fed Db2 tables only, not {other[0]}")
+    elif len(job.get("steps", [])) != 1 or set(step) - {"case", "dsntiaul"} or "leaves" in spec:
         raise Unsupported(f"step {name}: a dsntiaul step is its job case's only step, with nothing wired to it")
     if not job.get("job") or not job.get("corpus"):
         raise Unsupported(f"step {name}: a dsntiaul job case needs 'job' (the JCL's JOB) and 'corpus'")
-    if not isinstance(spec, dict) or set(spec) != _SPEC_KEYS or set(spec["db2"]) != {"ddl", "seed", "tables"}:
+    if (
+        not isinstance(spec, dict)
+        or set(spec) - {"leaves"} != _SPEC_KEYS
+        or set(spec["db2"]) != {"ddl", "seed", "tables"}
+    ):
         raise Unsupported(f"step {name}: dsntiaul needs exactly {sorted(_SPEC_KEYS)}, db2 exactly ddl, seed, tables")
     for dsn, source in spec["sources"].items():
         if set(source) != {"file", "reclen"} or not source["file"].startswith(harness.CORPUS_PREFIX):
@@ -108,11 +122,13 @@ def deck(text: str, job: str) -> list[tuple[str, str, dict[str, tuple[str, str |
             for key, val in params[1:]:
                 if key == "COND" and val.replace(" ", "").upper() in _CONDS:
                     continue
-                if key not in ("REGION", "TIME"):
+                if key not in ("REGION", "TIME", "DYNAMNBR"):
                     raise Unsupported(f"JCL step {name}: EXEC {key or val}={val} is not modelled")
             steps.append((name, program, {}))
             last_dd = ""
         elif op == "DD":
+            if not steps and name == "JOBLIB":
+                continue
             if not steps:
                 raise Unsupported(f"DD {name} comes before the first step")
             if not name and last_dd == "STEPLIB":
@@ -218,47 +234,88 @@ def _left(job_dir: Path) -> dict[str, bytes]:
     return out
 
 
+def can_run_java(db2_jar: bool = True) -> bool:
+    """A JDK, the Spring jars and (for a job that uses Db2) the Db2 JDBC jar are all here."""
+    return bool(
+        jdk_bin()
+        and (JAR.is_file() or not db2_jar)
+        and spring.classpath() is not None
+        and shutil.which("javac")
+        and shutil.which("java")
+    )
+
+
+def run_generated(
+    work: Path,
+    case: dict[str, Any] | None,
+    jcl: Path,
+    job: str,
+    sources: dict[str, tuple[int, bytes]],
+    jvm: tuple[str, ...],
+    written_by: Path | None = None,
+    modes: tuple[str, ...] = ("strict", "skip"),
+) -> dict[str, Any]:
+    """The forge's generated Spring Batch job of this one JCL, run (strict) from the source datasets, on the case's Db2
+    (no `case`: a job with no Db2 step): its result, COMPLETED with no failed step, or refused by name. `written_by` is
+    another JCL of the estate that writes a source: the DCB its DDs state for it joins the facts the forge reads."""
+    from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
+
+    estate = work / "estate"
+    (estate / "jcl").mkdir(parents=True, exist_ok=True)
+    (estate / "cbl").mkdir(exist_ok=True)  # the utility is IBM's: the job has no program of the estate to stub
+    shutil.copyfile(jcl, estate / "jcl" / jcl.name)
+    seeds = {}
+    (work / "seeds" / "src").mkdir(parents=True, exist_ok=True)
+    for dsn, (reclen, held) in sources.items():
+        (work / "seeds" / "src" / dsn).write_bytes(held)
+        seeds[dsn] = {"lrecl": reclen, "chain_feed": {"case": "src", "dd": dsn}}
+    if written_by is not None:
+        shutil.copyfile(written_by, estate / "jcl" / written_by.name)
+    ir = load_galaxy_ir(scan_to_db(estate, work / "scan"))
+    dcb = {}
+    for d in ir.job_dds() if written_by is not None else ():
+        if d["file"] == f"jcl/{written_by.name}" and d.get("dsn") in sources and d.get("lrecl") and d.get("recfm"):
+            dcb[d["dsn"]] = {"job": job, "lrecl": d["lrecl"], "recfm": d["recfm"]}
+    # the JCL alone has no COBOL job, so the forge would only list this one (#10492): it is asked for by name
+    forge = spring.forge_estate(ir, estate, "cbl", {job: jcl.name}, datasets=dcb, utility_jobs=(job,))
+    shutil.rmtree(work / "datasets", ignore_errors=True)
+    shutil.rmtree(work / "build", ignore_errors=True)
+    try:
+        ran = spring.run_forged(forge, {}, work / "datasets", work / "build", seeds, outputs=work / "seeds",
+                                modes=modes, jvm=(*(db2.java_props(case).split() if case else ()), *jvm),
+                                extra_jars=(JAR,) if case else ())  # fmt: skip
+    except RuntimeError as e:
+        raise Refused(f"the generated job did not run: {str(e).strip()[-600:]}") from e
+    jobs = (ran or {}).get("strict", {})
+    if len(jobs) != 1:
+        raise Refused(f"the forge generated {len(jobs)} jobs for the JCL, not one")
+    ((name, result),) = jobs.items()
+    if failed := [f"{step}: {why}" for step, (_, why) in result["steps"].items() if why]:
+        raise Refused(f"the generated job failed at {failed[0][:300]}")
+    if result["status"] != "COMPLETED":
+        raise Refused(f"the generated job {name} ended {result['status']}")
+    made = [st.name for j in forge.applications if j.job == job for st in j.steps]
+    return {**result, "generated_job": {"job": job, "steps": made, "ran": [n for n in made if n in result["steps"]]}}
+
+
 def java_runner(
-    work: Path, case: dict[str, Any], jcl: Path, job: str, sources: dict[str, tuple[int, bytes]]
+    work: Path,
+    case: dict[str, Any],
+    jcl: Path,
+    job: str,
+    sources: dict[str, tuple[int, bytes]],
+    seen: dict[str, Any] | None = None,
 ) -> Callable[[], dict[str, bytes]] | None:
     """The forge's generated Spring Batch job of this one JCL, run on the case's Db2 from the same source datasets;
-    None with no JDK, no Db2 JDBC jar or no Spring jars."""
-    if jdk_bin() is None or not JAR.is_file() or spring.classpath() is None:
-        return None
-    if not (shutil.which("javac") and shutil.which("java")):
+    None with no JDK, no Db2 JDBC jar or no Spring jars. `seen` gets the run's `generated_job` (S3 reads it)."""
+    if not can_run_java():
         return None
 
     def run() -> dict[str, bytes]:
-        from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
-
-        estate = work / "estate"
-        (estate / "jcl").mkdir(parents=True, exist_ok=True)
-        (estate / "cbl").mkdir(exist_ok=True)  # DSNTIAUL is IBM's: the job has no program of the estate to stub
-        shutil.copyfile(jcl, estate / "jcl" / jcl.name)
-        seeds = {}
-        (work / "seeds" / "src").mkdir(parents=True, exist_ok=True)
-        for dsn, (reclen, held) in sources.items():
-            (work / "seeds" / "src" / dsn).write_bytes(held)
-            seeds[dsn] = {"lrecl": reclen, "chain_feed": {"case": "src", "dd": dsn}}
-        ir = load_galaxy_ir(scan_to_db(estate, work / "scan"))
-        # the JCL alone has no COBOL job, so the forge would only list this one (#10492): it is asked for by name
-        forge = spring.forge_estate(ir, estate, "cbl", {job: jcl.name}, utility_jobs=(job,))
-        shutil.rmtree(work / "datasets", ignore_errors=True)
-        shutil.rmtree(work / "build", ignore_errors=True)
-        jvm = (*db2.java_props(case).split(), "-Dgitgalaxy.data.charset=IBM037")  # the sources are EBCDIC
-        try:
-            ran = spring.run_forged(forge, {}, work / "datasets", work / "build", seeds,
-                                    outputs=work / "seeds", jvm=jvm, extra_jars=(JAR,))  # fmt: skip
-        except RuntimeError as e:
-            raise Refused(f"the generated job did not run: {str(e).strip()[-600:]}") from e
-        jobs = (ran or {}).get("strict", {})
-        if len(jobs) != 1:
-            raise Refused(f"the forge generated {len(jobs)} jobs for the JCL, not one")
-        ((name, result),) = jobs.items()
-        if failed := [f"{step}: {why}" for step, (_, why) in result["steps"].items() if why]:
-            raise Refused(f"the generated job failed at {failed[0][:300]}")
-        if result["status"] != "COMPLETED":
-            raise Refused(f"the generated job {name} ended {result['status']}")
+        # the sources are EBCDIC
+        got = run_generated(work, case, jcl, job, sources, ("-Dgitgalaxy.data.charset=IBM037",))
+        if seen is not None:
+            seen["generated_job"] = got["generated_job"]
         (job_dir,) = (work / "datasets" / "strict").iterdir()
         return _left(job_dir)
 
@@ -292,17 +349,20 @@ def run(
     corpus: Path,
     work: Path,
     cobol_only: bool,
+    chain: Any = None,
 ) -> bool:
     """Run the job case's one DSNTIAUL job on both sides. False when it differs or is refused."""
     name, spec = step["case"], step["dsntiaul"]
     entry: dict[str, Any] = {"case": name, "program": "DSNTIAUL", "ok": False, "rc": 0}
     report["steps"].append(entry)
     prefix = len(harness.CORPUS_PREFIX)
-    work = (work / f"step1-{name}").resolve()
+    jcl_job = str(step.get("job", job["job"]))
+    feeds = (work / "feeds" / name).resolve()
+    work = (work / f"step{len(report['steps'])}-{name}").resolve()
     work.mkdir(parents=True, exist_ok=True)
     try:
         jcl = corpus / spec["jcl"][prefix:]
-        steps = deck(read_source(jcl).text, job["job"])
+        steps = deck(read_source(jcl).text, jcl_job)
         sources = {}
         for dsn, source in spec["sources"].items():
             held = (corpus / source["file"][prefix:]).read_bytes()
@@ -311,19 +371,31 @@ def run(
             sources[dsn] = (source["reclen"], held)
         seed = work / "seed.sql"  # the corpus's own members, joined at run time: no corpus text is committed
         seed.write_text("\n".join(read_source(corpus / m).text for m in spec["db2"]["seed"]), encoding="latin-1")
-        case = {"name": job["job"].lower(), "db2": {**spec["db2"], "seed": str(seed)}}
+        case = {"name": jcl_job.lower(), "db2": {**spec["db2"], "seed": str(seed)}}
+        own = case
+        case, fed = job_db2.hand_over(case, step, outputs, corpus, feeds)
         db2.hold_lock()
         db2.create(case, corpus)
         db2.reset(case, corpus)
         data, ran, _ = run_deck(steps, sources, db2_query)
+        for dsn, reclen in spec.get("leaves", {}).items():
+            if data.get(dsn, (None, b""))[0] != reclen:
+                raise Unsupported(f"the job leaves no {dsn} of {reclen}-byte records")
         outputs[name] = {dsn: held for dsn, (_, held) in data.items()}
-        entry.update(ran=ran, assumed=[ASSUMED],
+        entry.update(ran=ran, assumed=[ASSUMED], **({"fed": fed} if fed else {}),
                      datasets={dsn: len(held) // lrecl for dsn, (lrecl, held) in data.items() if lrecl})  # fmt: skip
-        java = None if cobol_only else java_runner(work / "java", case, jcl, job["job"], sources)
+        java = None if cobol_only else java_runner(work / "java", case, jcl, jcl_job, sources, entry)
         if java is None:
             entry.update(ok=True, **({"cobol_only": True} if cobol_only else {"model_only": True}))
             return True
-        ok, compared = compare(data, java())
+        if chain and (table_seed := chain.tables(step, own, outputs, corpus, feeds.with_name(f"{name}-java"))):
+            db2.reset(
+                {**case, "db2": table_seed}, corpus
+            )  # #8888 `java_chain`: the generated job unloads what Java left
+        left = java()
+        if chain:
+            chain.left(step, left)
+        ok, compared = compare(data, left)
         entry.update(ok=ok, outputs=compared)
         return ok
     except (Refused, Unsupported) as refusal:

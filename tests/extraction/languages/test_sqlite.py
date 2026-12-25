@@ -41,32 +41,30 @@ from _extraction_harness import (  # noqa: E402 # type: ignore
 SQLITE_RULES = LANGUAGE_DEFINITIONS["sqlite"]["rules"]
 
 # ==============================================================================
-# FUNC_START (func_start) -- CREATE TRIGGER/VIEW/INDEX.
+# FUNC_START (func_start) -- CREATE TRIGGER only (a view is a structure, an index names nothing executable; #11122).
 # ==============================================================================
 FUNCTION_CASES: dict[str, Any] = {
     "valid": [
         ("CREATE TRIGGER TargetFunc", "TargetFunc"),  # carried-forward
-        ("CREATE VIEW TargetFunc", "TargetFunc"),  # carried-forward
-        ("CREATE UNIQUE INDEX TargetFunc", "TargetFunc"),  # carried-forward
-        ("CREATE INDEX idx_email ON users(email);", "idx_email"),  # basic index
         ("CREATE TRIGGER my_trigger AFTER INSERT ON users BEGIN\nEND;", "my_trigger"),
         (
             "CREATE TRIGGER main.my_trigger AFTER INSERT ON users BEGIN\nEND;",
             "my_trigger",
         ),  # schema-qualified -- was a real bug, now fixed
-        ("CREATE INDEX main.idx_email ON users(email);", "idx_email"),  # schema-qualified index
         (
-            'CREATE VIEW "group" AS SELECT 1;',
+            'CREATE TRIGGER "group" AFTER INSERT ON t BEGIN\nEND;',
             "group",
         ),  # double-quoted (reserved-word name) -- was a real bug, now fixed
         (
-            "CREATE INDEX [my index] ON users(email);",
-            "my index",
+            "CREATE TRIGGER [my trig] AFTER INSERT ON t BEGIN\nEND;",
+            "my trig",
         ),  # bracket-quoted with space -- was a real bug, now fixed
         ("CREATE TRIGGER `my_trigger` AFTER INSERT ON users BEGIN\nEND;", "my_trigger"),  # backtick-quoted
     ],
     "invalid": [
-        "CREATE TABLE TargetFunc",  # carried-forward: TABLE isn't TRIGGER/VIEW/INDEX
+        "CREATE TABLE TargetFunc",  # carried-forward: TABLE isn't TRIGGER
+        "CREATE VIEW TargetFunc AS SELECT 1;",  # a view is a structure (#11122)
+        "CREATE UNIQUE INDEX idx_email ON users(email);",  # an index names nothing executable (#11122)
         "DROP VIEW TargetFunc",  # carried-forward: DROP isn't CREATE
         "-- CREATE TRIGGER my_trigger AFTER INSERT ON users BEGIN",  # commented-out (-- line comment)
         "SELECT * FROM users;",  # unrelated statement
@@ -124,7 +122,7 @@ def test_sqlite_func_start_quoted_identifier_regression():
     inheritance-parent extraction on other languages.
     """
     func_start = SQLITE_RULES["func_start"]
-    m = func_start.search('CREATE VIEW "group" AS SELECT 1;')
+    m = func_start.search('CREATE TRIGGER "group" AFTER INSERT ON t BEGIN SELECT 1; END;')
     assert m and m.group(1) == '"group"', "double-quoted reserved-word name regressed"
     assert func_start.groups == 1, "must stay a single capture group (class_start's group-2 convention)"
 

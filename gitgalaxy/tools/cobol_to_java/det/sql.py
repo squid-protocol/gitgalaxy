@@ -302,14 +302,17 @@ class Sql:
     def _field(self, it: L.Item) -> str:
         return self.g.field_expr(E.Ref(it.name, qualifiers=[it.parent.name] if it.parent else []))
 
+    def _input(self, it: L.Item) -> str:
+        return str(self.g.operand(E.Ref(it.name, qualifiers=[it.parent.name] if it.parent else [])))
+
     def value_in(self, it: L.Item) -> str:
         if self._varchar(it):
             ln, tx = it.children
-            return f"DetSql.varcharIn({self._field(ln)}, {self._field(tx)}, CS)"
+            return f"DetSql.varcharIn({self._input(ln)}, {self._input(tx)}, CS)"
         if it.category in ("ALPHANUMERIC", "ALPHABETIC"):
-            return f"DetSql.charIn({self._field(it)}, CS)"
+            return f"DetSql.charIn({self._input(it)}, CS)"
         if it.category == "NUMERIC":
-            return f"DetSql.numIn({self._field(it)}, CS)"
+            return f"DetSql.numIn({self._input(it)}, CS)"
         raise SqlError(f"host variable {it.name}: {it.category}")
 
     def _params(self, text: str, meth: Method, var: str, ind: str) -> list[str]:
@@ -325,7 +328,7 @@ class Sql:
                 raise SqlError(f"a host structure as an input (:{name})")
             value = self.value_in(items[0])
             if m.group(2):
-                value = f"DetSql.orNull({value}, {self.g.field_expr(self._ref(m.group(2)))}, CS)"
+                value = f"DetSql.orNull({value}, {self.g.operand(self._ref(m.group(2)))}, CS)"
             out.append(f"{ind}{var}.put({self.g_str(param)}, {value});")
         return out
 
@@ -800,7 +803,7 @@ class Sql:
                 raise SqlError(f"a host structure in EXECUTE {name} USING (:{h.group(1)})")
             value = self.value_in(items[0])
             if h.group(2):
-                value = f"DetSql.orNull({value}, {self.g.field_expr(self._ref(h.group(2)))}, CS)"
+                value = f"DetSql.orNull({value}, {self.g.operand(self._ref(h.group(2)))}, CS)"
             v = self.g.tmpname("sqlArg")
             out.append(f"{ind}Object {v} = {value};")
             lit = f'({v} == null ? "NULL" : {v} instanceof String ? "\'" + ((String) {v}).replace("\'", "\'\'") + '

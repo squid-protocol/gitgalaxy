@@ -123,6 +123,45 @@ def test_the_java_test_passes_and_returns_the_bytes():
     assert not call.takes_areas("    public int handleCall(ParmRec arg1) {")
 
 
+def test_a_dto_call_is_made_without_the_areas_and_compared_by_its_dto_fields(corpus, tmp_path, monkeypatch):
+    """#11193: `via: dto` -- the generated test skips withCallAreas when the call's areas.json entry is null, the
+    record then carries no areas, and compare_dto compares the DTO's named fields (a DTO field that differs fails)."""
+    case = {"name": "t", "program": "EPSNBRVL", "clock": "2026/10/03 10:30:15.00", "using": [{"name": "A", "size": 2}]}
+    src = call.java_test_dto(case, ["ParmRec"], areas=True)
+    assert "if (!ab.get(n).isNull()) {" in src and "if (areas != null) {" in src
+    assert "truncWas" not in src
+    monkeypatch.setattr(call, "dto_properties", lambda root, cls: PROPS)
+    case = dict(_case(), calls=[{"name": "c1", "args": ["x"], "via": "dto"}])
+    cobol = _bytes(rows=(("AA", "01"),) * 3) + b"+0000"
+    dto = {"parmId": "ID", "parmN": 3, "parmKey": "AA", "parmAmt": 1}
+    rows = [{"items": [dto], "areas": None, "rc": 0}]
+    d = call.compare_dto(case, corpus, cobol, json.dumps(rows).encode(), tmp_path, ["ParmRec"])
+    assert "PARM-REC.PARM-AMT(1)" not in [f["field"] for x in d["diffs"] for f in x["fields"]] and "not_compared" in d
+    rows[0]["items"] = [dict(dto, parmAmt=2)]
+    d = call.compare_dto(case, corpus, cobol, json.dumps(rows).encode(), tmp_path, ["ParmRec"])
+    assert "PARM-REC.PARM-AMT(1)" in [f["field"] for f in d["diffs"][0]["fields"]]
+
+
+def test_the_caller_profile_must_come_back_after_a_call(corpus, tmp_path, monkeypatch):
+    """#11193: a port that swaps the JVM-wide TRUNC / NUMPROC profile is probed: the caller's setting (the opposite
+    of the program's) is set before each call and must be back after it, or the call is a difference."""
+    svc = "boolean truncBefore = Cobol.swapTruncBinary(true);\nboolean pfdBefore = Cobol.swapNumprocPfd(false);\n"
+    case = {"name": "t", "program": "EPSNBRVL", "clock": "2026/10/03 10:30:15.00", "using": [{"name": "A", "size": 2}]}
+    src = call.java_test_dto(case, ["ParmRec"], areas=True, svc_text=svc)
+    assert "Cobol.swapTruncBinary(false)" in src and 'rec.put("jvm_restored"' in src
+    assert "jvm_restored" not in call.java_test_dto(case, ["ParmRec"], areas=True)
+    monkeypatch.setattr(call, "dto_properties", lambda root, cls: PROPS)
+    case = dict(_case(), calls=[{"name": "c1", "args": ["x"]}])
+    dto = {"parmId": "ID", "parmN": 3, "parmKey": "AA", "parmAmt": 1}
+    rows = [{"items": [dto], "rc": 0, "jvm_restored": True}]
+    cobol = _bytes(rows=(("AA", "01"),) * 3) + b"+0000"
+    d = call.compare_dto(case, corpus, cobol, json.dumps(rows).encode(), tmp_path, ["ParmRec"])
+    assert "TRUNC/NUMPROC" not in [f["field"] for x in d["diffs"] for f in x["fields"]]
+    rows[0]["jvm_restored"] = False
+    d = call.compare_dto(case, corpus, cobol, json.dumps(rows).encode(), tmp_path, ["ParmRec"])
+    assert "TRUNC/NUMPROC" in [f["field"] for f in d["diffs"][0]["fields"]]
+
+
 # ---- a COMMAREA's FILLER ---------------------------------------------------------------------------------------
 def test_a_commarea_filler_is_read_as_bytes_only_when_asked(corpus):
     fields = common.layout_fields(corpus, "parm.cpy", "PARM-REC", occurrences=True)
@@ -318,3 +357,32 @@ def test_every_case_map_resolves_and_bnk1cca_has_occurs():
         or not (eq.CASES / "cbsa-bnk1cca").is_dir()
         or not (root / "cics-banking-sample-application-cbsa").is_dir()
     )
+
+
+# ---- #11664: a via:"dto" call, the DTO being all the caller gets back ---------------------------------------------
+def _dto_cmp(corpus, dto, cobol, dto_call):
+    u = _case()["using"][0]
+    bad, _ = call.compare_item(_case(), corpus, u, cobol, dto, None, PROPS, "latin-1", dto_call=dto_call)
+    return [d["field"] for d in bad if not d["field"].endswith(("(2)", "(3)"))]  # a DTO holds occurrence 1 only
+
+
+def test_a_property_left_null_is_not_the_blank_the_field_holds(corpus):
+    cobol = b"  3" + b"AA01" * 3 + b"    "
+    dto = {"parmN": 3, "parmKey": "AA", "parmAmt": 1}
+    assert _dto_cmp(corpus, dto, cobol, dto_call=False) == []
+    assert _dto_cmp(corpus, dto, cobol, dto_call=True) == ["PARM-REC.PARM-ID"]
+
+
+def test_a_trailing_low_value_is_not_a_blank(corpus):
+    cobol = b"Y 3" + b"AA01" * 3 + b"    "
+    dto = {"parmId": "Y\x00", "parmN": 3, "parmKey": "AA", "parmAmt": 1}
+    assert _dto_cmp(corpus, dto, cobol, dto_call=False) == []
+    assert _dto_cmp(corpus, dto, cobol, dto_call=True) == ["PARM-REC.PARM-ID"]
+
+
+@pytest.mark.parametrize("via,expected", [("dto", {"parmId": "AB"}), (None, {"parmId", "parmN", "parmKey", "parmAmt"})])
+def test_a_via_dto_argument_sets_only_the_properties_it_names(corpus, monkeypatch, via, expected):
+    monkeypatch.setattr(call, "dto_properties", lambda root, cls: PROPS)
+    one = {"name": "c", "args": [{"PARM-ID": "AB"}], **({"via": via} if via else {})}
+    got = call.dto_args(dict(_case(), calls=[one]), corpus, corpus, ["ParmRec"])[0][0]
+    assert (got if via else set(got)) == expected

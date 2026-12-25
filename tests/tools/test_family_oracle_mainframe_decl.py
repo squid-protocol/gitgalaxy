@@ -27,12 +27,36 @@ BMS = (
     "MAPS     DFHMSD TYPE=&SYSPARM,MODE=INOUT\nM1       DFHMDI SIZE=(24,80)\nF        DFHMDF POS=(1,1)\n"
     "         DFHMSD TYPE=FINAL\n         END\n"
 )
+CSD = (
+    " DEFINE PROGRAM(A) GROUP(X)\n* DEFINE PROGRAM(B)\n/* DEFINE TRANSACTION(Z) */\n DEFINE   TRANSACTION(T1) GROUP(X)\n"
+    " DEFINE FILE(Q) GROUP(X)\n"
+)
+REXX = "/* x: */\n::CLASS Foo\n::METHOD bar\nsay 'a: b'\nstart: call sub\nsub:\n return\n-- lab: no\nx = a::b\n"
+PLI = (
+    "A: PROC OPTIONS(MAIN);\n /* B: PROC; */ DCL S CHAR(5) INIT('C: PROC;');\n B: C: PROCEDURE;\n"
+    " DEFINE STRUCTURE 1 T, 2 X FIXED;\n DEFINE ALIAS Q FIXED;\n DEFINE ORDINAL O (a,b);\n DCL E ENTRY;\n END;\n"
+)
+ABAP = "* CLASS c DEFINITION.\nCLASS lcl DEFINITION DEFERRED.\nCLASS lcl DEFINITION FINAL.\n  PUBLIC SECTION.\n    METHODS run.\n    CLASS-METHODS s.\nENDCLASS.\nCLASS lcl IMPLEMENTATION.\n  METHOD run. WRITE 'CLASS x DEFINITION.'. ENDMETHOD. \" METHOD q.\nENDCLASS.\nINTERFACE lif PUBLIC.\nENDINTERFACE.\nINTERFACE lx LOAD.\nINTERFACES lif.\nFORM f1 USING a.\nENDFORM.\nFUNCTION zf.\nENDFUNCTION.\nPERFORM f1.\nMODULE m1 OUTPUT.\nENDMODULE.\n"
 # (language, source, class_start, func_start)
 CASES = [
     ("cobol", COBOL, 1, 2),  # name on the next line; section and paragraph count, the commented-out one does not
     ("jcl", JCL, 1, 3),  # a continued, an unnamed and an in-stream-adjacent EXEC count; a `//*` comment does not
     ("hlasm", HLASM, 1, 2),  # a macro prototype and a labelled CSECT; labelless CSECT / DSECT are excluded
-    ("bms", BMS, 1, 1),  # the mapset opener and the map; the TYPE=FINAL closer is not a mapset
+    ("bms", BMS, 1, 1),
+    ("csd", CSD, 1, 1),  # a `*` line and a block comment are blanked; a FILE is neither
+    ("rexx", REXX, 1, 3),  # a method and two labels; a label in a string or a `--` comment and `a::b` are not
+    (
+        "abap",
+        ABAP,
+        2,
+        4,
+    ),  # a definition and an interface; DEFERRED / LOAD, IMPLEMENTATION, METHODS, comments, literals, PERFORM are not
+    (
+        "pli",
+        PLI,
+        2,
+        2,
+    ),  # a labelled PROC and a doubly-labelled PROCEDURE; a commented or quoted PROC, an ALIAS and ENTRY are not  # the mapset opener and the map; the TYPE=FINAL closer is not a mapset
 ]
 
 

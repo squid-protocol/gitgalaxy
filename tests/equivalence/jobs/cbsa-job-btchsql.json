@@ -1,0 +1,24 @@
+{
+  "kind": "job",
+  "job": "BTCHSQL",
+  "corpus": "cics-banking-sample-application-cbsa",
+  "notes": "#11322: CBSA BTCHSQL (etc/install/base/db2jcl/BTCHSQL.jcl), one IKJEFT01 step running DSNTEP2: SET CURRENT SQLID = 'IBMUSER', then SELECT * FROM ACCOUNT, unqualified, so the name resolves only if the SET is honoured. The table is CBSA's own DDL on Db2 for Linux (owner ruling 2026-12-18, #8888; not z/OS), filled with the 12 rows of the cbsa-inqacc case. Compared: the return code and every row value. ASSUMED: the SYSPRINT report's layout (register Q11), so the job is never proven on this alone.",
+  "steps": [
+    {
+      "case": "btchsql",
+      "dsntep2": {
+        "jcl": "@corpus/etc/install/base/db2jcl/BTCHSQL.jcl",
+        "db2": {
+          "ddl": [
+            "etc/install/base/db2jcl/CRETB01.jcl",
+            "etc/install/base/db2jcl/CREI101.jcl"
+          ],
+          "seed": "cbsa-inqacc/seed.sql",
+          "tables": [
+            "IBMUSER.ACCOUNT"
+          ]
+        }
+      }
+    }
+  ]
+}

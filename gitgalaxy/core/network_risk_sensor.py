@@ -24,6 +24,7 @@ from gitgalaxy.core.copy_libraries import (
     named_library_dirs,
 )
 from gitgalaxy.core.csharp_namespaces import CSharpNamespaces
+from gitgalaxy.core.dart_packages import DartPackages
 from gitgalaxy.core.fsharp_modules import FSharpModules
 from gitgalaxy.core.go_modules import GoModules
 from gitgalaxy.core.graph_engine import (
@@ -51,11 +52,13 @@ from gitgalaxy.core.package_self_reference import (
 from gitgalaxy.core.path_proximity import proximity_rank
 from gitgalaxy.core.r_packages import RPackages
 from gitgalaxy.core.rust_modules import RustModules
+from gitgalaxy.core.solidity_imports import Remapping, ancestors, declared_remappings, remapped_path
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.core.tsconfig_paths import TsConfigPaths
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.standards.analysis_lens import RECORDING_SCHEMAS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+from gitgalaxy.standards.language_standards.identifiers import NAME
 from gitgalaxy.standards.system_headers import is_system_header
 
 # #4253: a JS/TS file's `export * from "spec"` rides in `namespace_imports` as `{PREFIX + spec: spec}`
@@ -71,6 +74,14 @@ PY_IMPORT_LANGS = frozenset({"python", "embedded_python"})
 # #10124: a JS/TS name bound by an import of a bare specifier rides there as `{JS_IMPORT_NAME_PREFIX + name: spec}`. It
 # stays in `namespace_aliases` (as `""`) only when the specifier is a package outside the repo.
 JS_IMPORT_NAME_PREFIX = "import name "
+# #11127: `{JS_IMPORT_OBJECT_PREFIX + "local exported": spec}` for each imported name; kept in `namespace_aliases` when the
+# specifier is a repo file.
+JS_IMPORT_OBJECT_PREFIX = "import object "
+# #11127: what a file exports under another name or from another module. `{JS_EXPORT_FROM_PREFIX + "exported origin":
+# spec}` (origin `*` is the whole module) resolves like an alias; `{JS_EXPORT_LOCAL_PREFIX + exported: local name}`
+# names no specifier.
+JS_EXPORT_FROM_PREFIX = "export from "
+JS_EXPORT_LOCAL_PREFIX = "export local "
 _DEPENDENCY_FIELDS = ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies")
 _LOCAL_DEPENDENCY_PREFIXES = ("workspace:", "file:", "link:", "portal:", ".", "/")
 _MAX_MANIFEST_BYTES = 1_000_000
@@ -179,7 +190,7 @@ def _after_last_expansion(token: str) -> str | None:
 _DOTTED_MODULE = re.compile(r"\.{0,16}(?:[A-Za-z_]\w{0,255}(?:\.[A-Za-z_]\w{0,255}){0,64})?")
 
 # #3554: the module name of a Rust `mod name;` declaration.
-_MODULE_NAME = re.compile(r"[A-Za-z_]\w{0,127}")
+_MODULE_NAME = re.compile(NAME)
 _MODULE_TREE_OWNERS = frozenset({"mod.rs", "lib.rs", "main.rs", "build.rs"})
 # #4544: the languages whose import paths core/rust_modules.py resolves.
 MODULE_TREE_LANGS = frozenset(
@@ -188,6 +199,10 @@ MODULE_TREE_LANGS = frozenset(
 # #3798: the languages whose import paths core/go_modules.py resolves.
 GO_MODULE_LANGS = frozenset(
     lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_follow_go_modules")
+)
+# #10715: the languages whose `package:` URIs core/dart_packages.py resolves.
+PUBSPEC_PACKAGE_LANGS = frozenset(
+    lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_follow_pubspec_names")
 )
 MATLAB_PACKAGE_LANGS = frozenset(
     lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_follow_matlab_packages")
@@ -260,6 +275,14 @@ _JS_ALIAS_PREFIX = re.compile(r"^(?:@/|~/|#)")
 DECLARATION_IMPORT_LANGS = frozenset(
     lang_id for lang_id, definition in LANGUAGE_DEFINITIONS.items() if definition.get("imports_may_name_declaration")
 )
+
+# #10715: a file's `package` / `namespace` header, carried in `declared_names` (so the DB and an incremental
+# scan keep it) under a prefix no identifier can spell.
+PACKAGE_HEADER_PREFIX = "package:"
+
+# #10716: a C-family file's `#include NAME` uses and header-like `#define NAME` values, carried the same way.
+MACRO_INCLUDE_PREFIX = "macro-include:"
+MACRO_DEFINE_PREFIX = "macro-define:"
 
 # #10123: languages whose mixin statement names a module by constant ("imports_name_modules_by_constant").
 CONSTANT_IMPORT_LANGS = frozenset(
@@ -348,8 +371,12 @@ class NetworkRiskSensor:
         self._c_by_basename: dict[str, list[str]] | None = None
         # #3596: declared name -> the files declaring it (DECLARATION_IMPORT_LANGS).
         self._declared_in: dict[str, list[str]] = defaultdict(list)
+        # #10715: (package header, top-level declared name) -> the files declaring it there.
+        self._package_decls: dict[tuple[str, str], list[str]] = defaultdict(list)
         # #10123: path -> the leaf names of the classes and modules it declares (CONSTANT_IMPORT_LANGS).
         self._constants_in: dict[str, set[str]] = {}
+        # #10715: full constant path (`N::M`) -> the files declaring it ("imports_name_modules_by_declaration").
+        self._constant_paths: dict[str, set[str]] = defaultdict(set)
         # #4128: every trailing run of directory names (`circe/pointer`, `pointer`)
         # of the scanned files, built on first use -- does a dotted name spell a
         # package directory of this repo?
@@ -358,6 +385,7 @@ class NetworkRiskSensor:
         self._rust: RustModules | None = None
         # #3798: the Go module resolver of the latest _build_resolution_map, or None.
         self._go: GoModules | None = None
+        self._dart: DartPackages | None = None
         self._matlab: MatlabPackages | None = None
         self._csharp: CSharpNamespaces | None = None
         self._fsharp: FSharpModules | None = None
@@ -374,6 +402,8 @@ class NetworkRiskSensor:
         self._tsconfig: TsConfigPaths | None = None
         # #10124: scan-relative directory -> the dependencies its package.json declares
         self._dependencies: dict[str, frozenset[str]] = {}
+        # #10718: scan-relative directory -> the Solidity remappings declared there
+        self._remappings: dict[str, list[Remapping]] = {}
         # #4265: the estate's declared COPY libraries (galaxyscope --copy-libraries), or None: the
         # default resolver. `copy_collisions` lists the members a program's search order finds in
         # more than one library (the first wins, as on z/OS) from the latest _resolve_edges pass.
@@ -409,12 +439,15 @@ class NetworkRiskSensor:
         self._packages = {}
         self._workspace_pkgs = None
         self._dependencies = {}
+        self._remappings = {}
         self._tsconfig = None
         self._declared_in = defaultdict(list)
+        self._package_decls = defaultdict(list)
         self._declares: dict[str, set[str]] = {}
         self._flat_decl_langs = set()
         self._dir_tails = None
         self._constants_in = {}
+        self._constant_paths = defaultdict(set)
         for f in files:
             path = f.get("path", "")
             if not path:
@@ -424,6 +457,12 @@ class NetworkRiskSensor:
                 self._constants_in[path] = {
                     str(c.get("name") or "").split("(", 1)[0].rsplit("::", 1)[-1] for c in f.get("classes") or []
                 }
+            if LANGUAGE_DEFINITIONS.get(str(f.get("lang_id", "")).lower(), {}).get(
+                "imports_name_modules_by_declaration"
+            ):
+                for c in f.get("classes") or []:
+                    full = str(c.get("qualified_name") or c.get("name") or "").split("(", 1)[0]
+                    self._constant_paths[full.removeprefix("::")].add(path)
             # #3596: where each declaration lives, for languages whose import
             # names a declaration rather than a file (Kotlin top-level functions,
             # Fortran modules, Tcl `package provide`).
@@ -436,13 +475,33 @@ class NetworkRiskSensor:
                 # import must not link, so the captured names stand in for the units when present.
                 # Flat module-declaration languages (Fortran, Tcl) index ONLY `_declaration_capture`.
                 units: list[Any] | None = [] if (is_flat or (lang_low == "swift" and f.get("declared_names"))) else None
+                # #10715: a quoted name (Kotlin ``class `in` ``) is imported as the bare identifier.
+                quote = LANGUAGE_DEFINITIONS.get(lang_low, {}).get("import_name_quote") or ""
+
+                def bare(name: Any, quote: str = quote) -> Any:
+                    return name.replace(quote, "") if quote and name else name
+
                 for unit in (f.get("functions") or []) + (f.get("classes") or []) if units is None else units:
-                    name = unit.get("name") if isinstance(unit, dict) else None
+                    name = bare(unit.get("name")) if isinstance(unit, dict) else None
                     if name:
                         self._declared_in[name].append(path)
                 # #3660: top-level properties (`val KmConstructor.isPrimary`), which are
                 # neither units nor classes: the language's `_declaration_capture`.
-                for name in f.get("declared_names") or ():
+                declared = f.get("declared_names") or ()
+                headers = [n[len(PACKAGE_HEADER_PREFIX) :] for n in declared if n.startswith(PACKAGE_HEADER_PREFIX)]
+                declared = [n for n in declared if not n.startswith(PACKAGE_HEADER_PREFIX)]
+                if headers:
+                    # #10715: what another file can import from the package: never a method or other member.
+                    top_level = {
+                        bare(u.get("name"))
+                        for u in (f.get("functions") or []) + (f.get("classes") or [])
+                        if isinstance(u, dict) and not u.get("parent_class_name")
+                    }
+                    for package in headers:
+                        for name in top_level.union(declared):
+                            if name:
+                                self._package_decls[(package, name)].append(path)
+                for name in declared:
                     if is_flat:
                         self._flat_decl_langs.add(lang_low)
                         self._declares.setdefault(path, set()).add(name)
@@ -468,6 +527,12 @@ class NetworkRiskSensor:
         self._go = (
             GoModules(files, self._by_norm_path, self.root)
             if any(str(f.get("lang_id", "")).lower() in GO_MODULE_LANGS for f in files)
+            else None
+        )
+        # #10715: Dart `package:` URIs resolve by pubspec.yaml names (core/dart_packages.py).
+        self._dart = (
+            DartPackages(files, self._by_norm_path, self.root)
+            if any(str(f.get("lang_id", "")).lower() in PUBSPEC_PACKAGE_LANGS for f in files)
             else None
         )
         self._matlab = (
@@ -626,6 +691,10 @@ class NetworkRiskSensor:
         # decomposed (NFD) must name the same file, so the token is compared in NFC too.
         target_token = nfc(target_token)
         src_def = LANGUAGE_DEFINITIONS.get(src_lang or "", {})
+        # #10716: `__DIR__/x.php` is that one file from the importer's directory; a miss draws no edge.
+        if src_def.get("import_script_dir_expression") and target_token.startswith("__DIR__/"):
+            here = posixpath.dirname(curr_path.replace("\\", "/"))
+            return self._by_norm_path.get(posixpath.normpath(posixpath.join(here, target_token[8:])))
         # #10126: a Sass load rule names a file by Sass's own lookup, never by the name search below.
         if src_def.get("imports_follow_sass_loading") and curr_path.lower().endswith(_SASS_SUFFIXES):
             return self._resolve_sass(target_token, curr_path, resolution_map)
@@ -701,14 +770,21 @@ class NetworkRiskSensor:
                     return hit
             return None
 
-        # #3597: Dart `package:name/path.dart` is <name>/lib/path.dart, found as a
-        # path tail; any other scheme (`dart:io`) is the SDK.
+        # #3597: Dart `package:name/path.dart` is <name>/lib/path.dart: under the package whose
+        # pubspec declares `name` (#10715), else a path tail; `dart:io` is the SDK.
         scheme = src_def.get("import_package_scheme")
+        # #10718: with exact relative imports, a scheme-less Dart URI is that one file or no file.
+        if scheme and src_def.get("relative_imports_are_exact") and not _URI_SCHEME.match(target_token):
+            return self._resolve_from_importer_dir(target_token, curr_path, resolution_map, src_lang, file_facts)
         if scheme and _URI_SCHEME.match(target_token):
             if not target_token.startswith(scheme):
                 return None
             name, _, rest = target_token[len(scheme) :].partition("/")
-            return self._resolve_path_tail(f"{name}/lib/{rest}", resolution_map, curr_path) if name and rest else None
+            if not (name and rest):
+                return None
+            if self._dart is not None and self._dart.declares(name):
+                return self._dart.resolve(name, rest, curr_path)
+            return self._resolve_path_tail(f"{name}/lib/{rest}", resolution_map, curr_path)
 
         # #3598: `source "$DIR/lib/x.sh"` -- only the literal path after the last
         # variable names the file; `~/...` is the user's home directory.
@@ -750,6 +826,10 @@ class NetworkRiskSensor:
             # #10124: nor does a JS/TS directory import with no entry name some other file.
             if src_def.get("bare_import_names_package") and _JS_DIRECTORY_SPEC.search(target_token):
                 return None
+
+        # #10718: a Solidity path with a directory in it is a path or a package, never a file name to search for.
+        if src_def.get("imports_follow_solidity_paths") and not is_relative and "/" in target_token:
+            return self._resolve_solidity_import(target_token, curr_path, resolution_map)
 
         # #8161: a system header's name (`<errno.h>`) is the toolchain's unless the repo's include path holds it:
         # libuv's `include/uv/errno.h` is reached as `uv/errno.h`, never as `errno.h`
@@ -802,6 +882,7 @@ class NetworkRiskSensor:
                 and target_langs
                 and file_facts
                 and (file_facts.get(hit) or ("", False))[0] not in target_langs
+                and not (src_def.get("import_named_file_any_language") and self._spells_file(token, hit))
             ):
                 return None
             return hit
@@ -999,7 +1080,11 @@ class NetworkRiskSensor:
         for form in (literal_path, literal_path.rsplit("/", 1)[-1]):
             if form and form != target_token:
                 lookup_forms.setdefault(form, literal_cmp)
-        lookup_forms.setdefault(bare_component, token_as_path)
+        # #10718: where a dot is part of the name (PowerShell `Az.Accounts`, ObjC `@import UIKit.UIView`), the
+        # last dotted segment alone names another module: only the whole token is looked up.
+        src_def = LANGUAGE_DEFINITIONS.get(src_lang or "", {})
+        if not (src_def.get("dots_are_part_of_the_name") and "/" not in literal_path):
+            lookup_forms.setdefault(bare_component, token_as_path)
 
         folded_hit = False
         match_cmp = token_as_path
@@ -1057,7 +1142,6 @@ class NetworkRiskSensor:
             return None
 
         candidates = list(dict.fromkeys(candidates))  # de-dupe, preserve order
-        src_def = LANGUAGE_DEFINITIONS.get(src_lang or "", {})
         target_langs = src_def.get("import_target_langs")
         if target_langs and file_facts and len(candidates) > 1:
             lang_filtered = [c for c in candidates if (file_facts.get(c) or ("", False))[0] in target_langs]
@@ -1461,6 +1545,52 @@ class NetworkRiskSensor:
                 return hit
         return None
 
+    def _resolve_solidity_import(
+        self, specifier: str, curr_path: str, resolution_map: dict[str, list[str]]
+    ) -> str | None:
+        """#10718: a non-relative Solidity import: a remapping, a path from a project root, a
+        package in the repository, or a library's `src/` / `contracts/`; else no edge."""
+        directories = ancestors(curr_path)
+        if self.root is not None:
+            importer = curr_path.replace("\\", "/")
+            for directory in directories:
+                if directory not in self._remappings:
+                    self._remappings[directory] = declared_remappings(self.root, directory)
+                within = importer[len(directory) + 1 :] if directory else importer
+                mapped = remapped_path(self._remappings[directory], specifier, within)
+                if mapped is not None:
+                    # The project's own word: a target outside the scan draws no edge.
+                    return self._by_norm_path.get(posixpath.normpath(posixpath.join(directory, mapped)))
+        for directory in directories:
+            hit = self._by_norm_path.get(posixpath.normpath(posixpath.join(directory, specifier)))
+            if hit is not None:
+                return hit
+        hit = self._resolve_path_tail(specifier, resolution_map, curr_path)
+        if hit is not None:
+            return hit
+        name, subpath = split_specifier(specifier)
+        rest = subpath.removeprefix("./")
+        if rest == ".":
+            return None
+        if self.root is not None:
+            packaged = []
+            for path in dict.fromkeys(resolution_map.get(rest.rsplit("/", 1)[-1], ())):
+                norm = path.replace("\\", "/")
+                if norm != rest and not norm.endswith("/" + rest):
+                    continue
+                directory = norm[: -len(rest)].rstrip("/")
+                pkg = owning_package(self.root, directory, self._packages)
+                if pkg is not None and pkg.dir == directory and pkg.name == name:
+                    packaged.append(path)
+            if len(packaged) == 1:
+                return packaged[0]
+        # Foundry's own default for a library: `forge-std/Test.sol` is lib/forge-std/src/Test.sol.
+        for source_dir in ("src", "contracts"):
+            hit = self._resolve_path_tail(f"{name}/{source_dir}/{rest}", resolution_map, curr_path)
+            if hit is not None:
+                return hit
+        return None
+
     def _resolve_self_reference(self, specifier: str, curr_path: str) -> str | None:
         """#3789: `from "zod/v4"` inside zod -> the file zod's package.json `exports` declares.
 
@@ -1760,7 +1890,10 @@ class NetworkRiskSensor:
     ) -> list[str]:
         """#3596/#4125: every file of the importer's language that declares
         `parts[-1]` and sits under a directory ending in `a/b` (or, for flat
-        module-declaration languages like Fortran/Tcl, declares `target_token` directly)."""
+        module-declaration languages like Fortran/Tcl, declares `target_token` directly).
+
+        #10715: where no directory mirrors the package, the files whose header names it and declare the
+        name at top level. A language with `import_declaration_separator` (PHP) reads the header only."""
         if LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("imports_declaration_is_flat"):
             key = target_token.casefold() if src_lang in CASE_INSENSITIVE_IMPORT_LANGS else target_token
             hits = [
@@ -1777,21 +1910,33 @@ class NetworkRiskSensor:
                 if nearest is not None:
                     return [nearest]
             return hits
-        parts = target_token.split(".")
+        separator = LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("import_declaration_separator")
+        if separator and separator not in target_token:
+            return []
+        separator = separator or "."
+        parts = target_token.strip(separator).split(separator)
         if len(parts) < 2:
             return []
-        package_dir = "/".join(parts[:-1])
-        hits = [
-            c
-            for c in dict.fromkeys(self._declared_in.get(parts[-1], ()))
-            if self._path_ends_with(posixpath.dirname(c.replace("\\", "/")), package_dir)
-            and (not file_facts or (file_facts.get(c) or ("", False))[0] == src_lang)
-        ]
-        # A test's helper of the same name is not what production code imports
-        # (a Kotlin test `fun joinToCode()` beside an unextracted main one).
-        if not _is_test_path(curr_path):
-            hits = [c for c in hits if not _is_test_path(c)]
-        return hits
+
+        def importable(paths: list[str]) -> list[str]:
+            same = [
+                c for c in dict.fromkeys(paths) if not file_facts or (file_facts.get(c) or ("", False))[0] == src_lang
+            ]
+            # A test's helper of the same name is not what production code imports
+            # (a Kotlin test `fun joinToCode()` beside an unextracted main one).
+            return same if _is_test_path(curr_path) else [c for c in same if not _is_test_path(c)]
+
+        mirrored: list[str] = []
+        if separator == ".":
+            package_dir = "/".join(parts[:-1])
+            mirrored = importable(
+                [
+                    c
+                    for c in self._declared_in.get(parts[-1], ())
+                    if self._path_ends_with(posixpath.dirname(c.replace("\\", "/")), package_dir)
+                ]
+            )
+        return mirrored or importable(self._package_decls.get((separator.join(parts[:-1]), parts[-1]), []))
 
     def _resolve_unit(
         self,
@@ -1850,6 +1995,11 @@ class NetworkRiskSensor:
         name = token.rsplit("/", 1)[-1]
         same = [c for c in dict.fromkeys(resolution_map.get(name, ())) if self._path_ends_with(c, token)]
         return same[0] if len(same) == 1 else None
+
+    def _spells_file(self, target_token: str, path: str) -> bool:
+        """#10715: the token carries `path`'s extension and `path` ends with it: an include, not a module name."""
+        token = LEADING_RELATIVE_MARKER.sub("", target_token.replace("\\", "/")).strip("/")
+        return bool(posixpath.splitext(token)[1]) and self._path_ends_with(path, token)
 
     def _resolve_header_forwarder(self, target_token: str, resolution_map: dict[str, list[str]]) -> str | None:
         """#6266: `<de/EmbeddedApp>` -> .../de/embeddedapp.h, or None.
@@ -1911,7 +2061,8 @@ class NetworkRiskSensor:
 
         The file must mirror the constant's snake-cased path, be of the importer's language and declare the leaf
         name. Of several, the one the importer's own namespace directories reach first, else none (True, None).
-        (False, None): no such file, so the caller's name search decides.
+        With no mirroring file, a scoped name may still name one declaring file (`_resolve_constant_declaration`).
+        (False, None): neither, so the caller's name search decides.
         """
         segments = target_token.removeprefix("::").split("::")
         leaf = segments[-1]
@@ -1931,15 +2082,12 @@ class NetworkRiskSensor:
             and (not file_facts or (file_facts.get(c) or ("", False))[0] == src_lang)
         ]
         if not hits:
-            return False, None
+            return self._resolve_constant_declaration("::".join(segments), curr_path, src_lang, file_facts)
 
         # Product code never mixes in a test's module: declared only by tests, it is claimed and draws nothing.
         # `spec/` is the test directory of both languages.
-        def is_test(path: str) -> bool:
-            return _is_test_path(path) or "/spec/" in "/" + path.replace("\\", "/")
-
-        if not is_test(curr_path):
-            hits = [c for c in hits if not is_test(c)]
+        if not self._is_spec_or_test(curr_path):
+            hits = [c for c in hits if not self._is_spec_or_test(c)]
         hits = self._collapse_same_file(hits)
         if len(hits) == 1:
             return True, hits[0]
@@ -1950,6 +2098,35 @@ class NetworkRiskSensor:
                 return True, by_path[f"{scope}/{tail}"]
             scope = posixpath.dirname(scope)
         return True, by_path.get(tail)
+
+    @staticmethod
+    def _is_spec_or_test(path: str) -> bool:
+        return _is_test_path(path) or "/spec/" in "/" + path.replace("\\", "/")
+
+    def _resolve_constant_declaration(
+        self,
+        full: str,
+        curr_path: str,
+        src_lang: str | None,
+        file_facts: dict[str, tuple[str, bool]] | None,
+    ) -> tuple[bool, str | None]:
+        """#10715: `include N::M` -> the one other file declaring `N::M`, whatever it is called (`m.cr`).
+
+        No edge is guessed: a bare name, a path the importer declares itself, one several files reopen, or one that
+        also ends a longer declared path (`A::N::M`, which Crystal's lexical lookup could prefer) is (False, None).
+        """
+        if "::" not in full or curr_path in self._constant_paths.get(full, ()):
+            return False, None
+        if any(name.endswith("::" + full) for name in self._constant_paths):
+            return False, None
+        hits = [
+            c
+            for c in sorted(self._constant_paths.get(full, ()))
+            if (not file_facts or (file_facts.get(c) or ("", False))[0] == src_lang)
+            and (self._is_spec_or_test(curr_path) or not self._is_spec_or_test(c))
+        ]
+        hits = self._collapse_same_file(hits)
+        return (True, hits[0]) if len(hits) == 1 else (False, None)
 
     def _resolve_package_module(
         self,
@@ -2321,6 +2498,8 @@ class NetworkRiskSensor:
             for alias, spec in (f.get("namespace_imports") or {}).items():
                 if src_lang in PY_IMPORT_LANGS and alias.startswith(PY_FROM_PREFIX):
                     continue  # the names a `from M import` takes, not an alias (read by _python_from_targets)
+                if alias.startswith(JS_EXPORT_LOCAL_PREFIX):
+                    continue  # #11127: a name of this file, not a specifier (read by the call resolver)
                 if alias.startswith(JS_IMPORT_NAME_PREFIX):
                     local = self._resolve_target(
                         spec, resolution_map, curr_path, src_lang=src_lang, file_facts=file_facts
@@ -2352,9 +2531,10 @@ class NetworkRiskSensor:
                         self.star_exports.setdefault(curr_path, set()).add(aliased)
                     else:
                         self.namespace_aliases.setdefault(curr_path, {})[alias] = aliased
-                elif not aliased and src_lang in GO_MODULE_LANGS:
+                elif not aliased and (src_lang in GO_MODULE_LANGS or src_lang == "dart"):
                     # #8161 (G1): a Go import name bound to a package outside the scan (`errors`, `net/http`): `""`,
-                    # so the call resolver knows `errors.New()` names that package and no repo function
+                    # so the call resolver knows `errors.New()` names that package and no repo function.
+                    # #10713: the same for a Dart prefix on such a library (`dart:math` as `math`)
                     self.namespace_aliases.setdefault(curr_path, {})[alias] = ""
 
             if src_lang in CSHARP_NAMESPACE_LANGS and self._csharp is not None and self._csharp.has_source(curr_path):
@@ -2458,7 +2638,65 @@ class NetworkRiskSensor:
                     if entity:
                         edge["entity_imports"] += 1
 
+        self._add_macro_include_edges(parsed_files, edges, resolution_map, folded_maps, file_facts)
         return edges
+
+    def _add_macro_include_edges(
+        self,
+        parsed_files: list[dict[str, Any]],
+        edges: dict[tuple[str, str], dict[str, Any]],
+        resolution_map: dict[str, list[str]],
+        folded_maps: Any,
+        file_facts: dict[str, tuple[str, bool]],
+    ) -> None:
+        """#10716: `#include HDR` where an included header (at any depth) has the `#define HDR "x.h"`.
+
+        Textual inclusion is transitive, so every definition on the file's include chain counts, as every
+        `#if` branch's literal include does. A macro no included file defines (a build flag) draws nothing.
+        The target resolves from the file that writes the `#include`, as the compiler searches from there.
+        """
+        uses: dict[str, set[str]] = {}
+        defines: dict[str, dict[str, set[str]]] = {}
+        for f in parsed_files:
+            path = f.get("path", "")
+            for entry in f.get("declared_names") or ():
+                if entry.startswith(MACRO_INCLUDE_PREFIX):
+                    uses.setdefault(path, set()).add(entry[len(MACRO_INCLUDE_PREFIX) :])
+                elif entry.startswith(MACRO_DEFINE_PREFIX):
+                    name, _, token = entry[len(MACRO_DEFINE_PREFIX) :].partition(":")
+                    defines.setdefault(path, {}).setdefault(name, set()).add(token)
+        if not uses or not defines:
+            return
+        # The literal include graph, fixed before any macro edge is added, so file order cannot matter.
+        includes: dict[str, list[str]] = {}
+        for src, dst in edges:
+            includes.setdefault(src, []).append(dst)
+        for f in parsed_files:
+            path = f.get("path", "")
+            if path not in uses:
+                continue
+            seen = {path}
+            queue = list(includes.get(path, ()))
+            for header in queue:  # grows while walked: the include chain, breadth first
+                if header in seen:
+                    continue
+                seen.add(header)
+                queue.extend(includes.get(header, ()))
+                defined = defines.get(header, {})
+                for name in sorted(uses[path] & defined.keys()):
+                    for token in sorted(defined[name]):
+                        target = self._resolve_target(
+                            token,
+                            resolution_map,
+                            path,
+                            folded_maps=folded_maps,
+                            fold_lang=self._fold_lang(f),
+                            src_lang=str(f.get("lang_id", "")).lower(),
+                            file_facts=file_facts,
+                        )
+                        if target and target != path and (path, target) not in edges:
+                            edges[(path, target)] = {"weight": 1.0, "import_statements": 1, "entity_imports": 0}
+                            queue.append(target)  # a macro-included header may define further macros
 
     @staticmethod
     def _pick_source_members(

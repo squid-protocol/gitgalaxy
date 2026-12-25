@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -48,6 +48,81 @@
    ]
   },
   {
+   "id": "112203ad8d",
+   "op": "DEL",
+   "line": 100,
+   "before": "Cobol.putText(Field.alphanumeric(s_CHILD_TOKENS, 0, 16, false), f17_GET_POLICY_TKN, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CHILD_TOKENS, 0, 16, false), f17_GET_POLICY_TKN, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f17 need not copy f17 into GET-POLICY-TKN's 16 bytes: the RUN overwrites them and nothing reads the old value.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
+   "id": "9fe4a2aabd",
+   "op": "CON",
+   "line": 100,
+   "before": "Cobol.putText(Field.alphanumeric(s_CHILD_TOKENS, 0, 16, false), f17_GET_POLICY_TKN, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CHILD_TOKENS, 1, 16, false), f17_GET_POLICY_TKN, CS);",
+   "verdict": "equivalent",
+   "reason": "The GET-POLICY-TKN pad written by pack_f17 becomes 17 bytes, spilling one blank onto GET-SPEND-TKN, which is write-only.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
+   "id": "b94a5d3c63",
+   "op": "CON",
+   "line": 100,
+   "before": "Cobol.putText(Field.alphanumeric(s_CHILD_TOKENS, 0, 16, false), f17_GET_POLICY_TKN, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CHILD_TOKENS, 0, 17, false), f17_GET_POLICY_TKN, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f17 writes a 17th byte beyond GET-POLICY-TKN into GET-SPEND-TKN's first position, which is never read.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
+   "id": "2d3e799681",
+   "op": "CON",
+   "line": 101,
+   "before": "return Field.alphanumeric(s_CHILD_TOKENS, 0, 16, false);",
+   "after": "return Field.alphanumeric(s_CHILD_TOKENS, 0, 17, false);",
+   "verdict": "equivalent",
+   "reason": "pack_f17 hands back 17 bytes starting at GET-POLICY-TKN; the extra byte is GET-SPEND-TKN's first, which nothing reads.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
+   "id": "e6d6928e0c",
+   "op": "CON",
+   "line": 101,
+   "before": "return Field.alphanumeric(s_CHILD_TOKENS, 0, 16, false);",
+   "after": "return Field.alphanumeric(s_CHILD_TOKENS, 1, 16, false);",
+   "verdict": "equivalent",
+   "reason": "pack_f17 returns a 17-byte RUN CHILD area instead of 16; neither token is read afterwards.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
    "id": "61db8d4ae2",
    "op": "NEG",
    "line": 102,
@@ -55,6 +130,119 @@
    "after": "if (!(CicsTask.undefinableFile(name))) {",
    "verdict": "unreachable",
    "reason": "Csstats2Service.java line 102: the guard of the private store(String) helper, which has no caller in Csstats2Service.java: the program issues no file control command and the case has datasets {}, so no input runs it"
+  },
+  {
+   "id": "3bc36c79c2",
+   "op": "CON",
+   "line": 106,
+   "before": "f17_GET_POLICY_TKN = Cobol.text(Field.alphanumeric(s_CHILD_TOKENS, 0, 16, false), CS);",
+   "after": "f17_GET_POLICY_TKN = Cobol.text(Field.alphanumeric(s_CHILD_TOKENS, 1, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "unpack_f17 takes 17 bytes into f17; the value of GET-POLICY-TKN is never used.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
+   "id": "e29fa2273c",
+   "op": "CON",
+   "line": 106,
+   "before": "f17_GET_POLICY_TKN = Cobol.text(Field.alphanumeric(s_CHILD_TOKENS, 0, 16, false), CS);",
+   "after": "f17_GET_POLICY_TKN = Cobol.text(Field.alphanumeric(s_CHILD_TOKENS, 0, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f17_GET_POLICY_TKN is read only through MOVEs into items of at most 16 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e8fa8ae8e9",
+   "op": "DEL",
+   "line": 106,
+   "before": "f17_GET_POLICY_TKN = Cobol.text(Field.alphanumeric(s_CHILD_TOKENS, 0, 16, false), CS);",
+   "after": "/* f17_GET_POLICY_TKN = Cobol.text(Field.alphanumeric(s_CHILD_TOKENS, 0, 16, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "unpack_f17's only assignment is dead: no statement consumes GET-POLICY-TKN.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
+   "id": "1bab402245",
+   "op": "CON",
+   "line": 111,
+   "before": "Cobol.putText(Field.alphanumeric(s_CHILD_TOKENS, 16, 16, false), f18_GET_SPEND_TKN, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_CHILD_TOKENS, 16, 17, false), f18_GET_SPEND_TKN, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f18 pads a 17th byte past GET-SPEND-TKN PIC X(16) at the end of the token area; no statement reads it.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
+   "id": "eea48c4f89",
+   "op": "DEL",
+   "line": 111,
+   "before": "Cobol.putText(Field.alphanumeric(s_CHILD_TOKENS, 16, 16, false), f18_GET_SPEND_TKN, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_CHILD_TOKENS, 16, 16, false), f18_GET_SPEND_TKN, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f18 need not copy f18 into storage: GET-SPEND-TKN is only ever written by the RUN.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
+   "id": "3dc95aec00",
+   "op": "DEL",
+   "line": 117,
+   "before": "f18_GET_SPEND_TKN = Cobol.text(Field.alphanumeric(s_CHILD_TOKENS, 16, 16, false), CS);",
+   "after": "/* f18_GET_SPEND_TKN = Cobol.text(Field.alphanumeric(s_CHILD_TOKENS, 16, 16, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "unpack_f18 is dropped from the GET-SPEND-TKN sync, but the program has no statement that reads GET-SPEND-TKN.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
+   "id": "b4bccba3e2",
+   "op": "CON",
+   "line": 122,
+   "before": "Cobol.putText(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), f4_CUSTOMER_IMPORTANCE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_RETURN_DATA, 0, 9, false), f4_CUSTOMER_IMPORTANCE, CS);",
+   "verdict": "equivalent",
+   "reason": "The pack_ line states a length one past the 8-byte item: the text is space padded into the extra byte, and every reader (the returned 8-byte view, rewritten or cut to 8 by the command's FLENGTH) takes only the item's 8 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "bf0bfea6c7",
+   "op": "CON",
+   "line": 123,
+   "before": "return Field.alphanumeric(s_RETURN_DATA, 0, 8, false);",
+   "after": "return Field.alphanumeric(s_RETURN_DATA, 0, 9, false);",
+   "verdict": "equivalent",
+   "reason": "pack_ returns one byte past the 8-byte item, but its only consumer is DetCics.containerData with flen = 8, which takes exactly 8 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "378d2557df",
@@ -78,6 +266,45 @@
    "reason": "f10_GETSPND (GETSPND) is only declared and initialized in initialState(), never read anywhere in Csstats2Service",
    "tried": [
     "atk-acct-9999"
+   ]
+  },
+  {
+   "id": "3d4c11ecfb",
+   "op": "CON",
+   "line": 128,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "The typed field's unpack_ method is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "54dde622a4",
+   "op": "CON",
+   "line": 128,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "The typed field's unpack_ method is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "77afecfd15",
+   "op": "DEL",
+   "line": 128,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "/* f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "The typed field's unpack_ method is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {
@@ -141,6 +368,21 @@
    ]
   },
   {
+   "id": "b0f66191c7",
+   "op": "LIT",
+   "line": 169,
+   "before": "f17_GET_POLICY_TKN = \"                \";",
+   "after": "f17_GET_POLICY_TKN = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of GET-POLICY-TKN is replaced by the first RUN TRANSID and never read.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
    "id": "cfda8552a9",
    "op": "CON",
    "line": 169,
@@ -150,6 +392,21 @@
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "a8e5327fbd",
+   "op": "LIT",
+   "line": 170,
+   "before": "f18_GET_SPEND_TKN = \"                \";",
+   "after": "f18_GET_SPEND_TKN = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of GET-SPEND-TKN is replaced by the second RUN TRANSID and never read.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
    ]
   },
   {
@@ -174,6 +431,19 @@
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "79cd356e66",
+   "op": "LIT",
+   "line": 172,
+   "before": "f4_CUSTOMER_IMPORTANCE = \"        \";",
+   "after": "f4_CUSTOMER_IMPORTANCE = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "The constructor-state blank is replaced in its first character only, and every path assigns the whole field (both IF branches) before the single pack_ that reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {
@@ -354,6 +624,51 @@
    ]
   },
   {
+   "id": "6236f433dc",
+   "op": "DEL",
+   "line": 270,
+   "before": "pack_f17_GET_POLICY_TKN();",
+   "after": "/* pack_f17_GET_POLICY_TKN(); */",
+   "verdict": "equivalent",
+   "reason": "The standalone pack of GET-POLICY-TKN before the RUN is redundant because GET-POLICY-TKN is output only and never consulted.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
+   "id": "10be41316d",
+   "op": "DEL",
+   "line": 273,
+   "before": "unpack_f17_GET_POLICY_TKN();",
+   "after": "/* unpack_f17_GET_POLICY_TKN(); */",
+   "verdict": "equivalent",
+   "reason": "f17 is not refreshed from storage after the first RUN TRANSID; CSSTATS2 writes the child token on RUN TRANSID and never reads it, so GET-POLICY-TKN reaches no output.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
+   "id": "b2bd4cf708",
+   "op": "DEL",
+   "line": 281,
+   "before": "pack_f18_GET_SPEND_TKN();",
+   "after": "/* pack_f18_GET_SPEND_TKN(); */",
+   "verdict": "equivalent",
+   "reason": "The standalone pack of GET-SPEND-TKN before its RUN copies a value the RUN then replaces and nobody reads.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
+   ]
+  },
+  {
    "id": "03b5f7a22b",
    "op": "DEL",
    "line": 284,
@@ -375,6 +690,21 @@
    "reason": "f11_COMMAND_RESP (COMMAND-RESP) written from GET CONTAINER cont1.resp() is never read anywhere in Csstats2Service",
    "tried": [
     "atk-acct-9999"
+   ]
+  },
+  {
+   "id": "b1b7ba8d6c",
+   "op": "DEL",
+   "line": 284,
+   "before": "unpack_f18_GET_SPEND_TKN();",
+   "after": "/* unpack_f18_GET_SPEND_TKN(); */",
+   "verdict": "equivalent",
+   "reason": "Skipping the unpack after the second RUN leaves f18 stale; GET-SPEND-TKN is not used again.",
+   "tried": [
+    "atk-other",
+    "atk-plain",
+    "atk-run-first-fails",
+    "atk-run-second-fails"
    ]
   },
   {

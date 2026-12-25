@@ -272,6 +272,7 @@ public final class CicsSpec {
             case "NOTOPEN" -> "AEIS";
             case "QZERO" -> "AEIW";
             case "USERIDERR" -> "AEYX";
+            case "ROLLEDBACK" -> "AEXJ";
             default -> throw new IllegalArgumentException("no abend code known for condition " + condition);
         };
     }

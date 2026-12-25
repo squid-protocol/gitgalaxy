@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -96,6 +96,31 @@
     "counters-exist-dup",
     "counters-exist-fit",
     "recv-eoc-lutype2"
+   ]
+  },
+  {
+   "id": "01fb91efa5",
+   "op": "DEL",
+   "line": 130,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_DONE, 0, 8, false), f18_WS_DONE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_DONE, 0, 8, false), f18_WS_DONE, CS); */",
+   "verdict": "equivalent",
+   "reason": "Storage for WS-DONE is initialised from the program image with 'DONE OK ', the same value the field holds, and nothing else writes it, so SEND TEXT reads the same bytes without the sync.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "243524aace",
+   "op": "CON",
+   "line": 136,
+   "before": "f18_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS);",
+   "after": "f18_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f18_WS_DONE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -1094,6 +1119,18 @@
     "recv-eoc-lutype2",
     "send-text-invreq",
     "short-input"
+   ]
+  },
+  {
+   "id": "24b83c8884",
+   "op": "CON",
+   "line": 829,
+   "before": "f26_WS_I = Cobol.binary(BigDecimal.valueOf(f26_WS_I).add(D1), 4, false, false, CS);",
+   "after": "f26_WS_I = Cobol.binary(BigDecimal.valueOf(f26_WS_I).add(D1), 5, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-I is the loop index of the 1..8 hex-conversion loop (PERFORM until WS-I > 8), so it never exceeds 9; the digit count of its binary store (4 to 5) only matters from 10000",
+   "tried": [
+    "counter-loop-no-commarea"
    ]
   }
  ]

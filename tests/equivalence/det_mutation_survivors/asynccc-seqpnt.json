@@ -5,12 +5,180 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
  "case": "asynccc-seqpnt",
  "survivors": [
+  {
+   "id": "0bba9bac3d",
+   "op": "LIT",
+   "line": 47,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "2e39cb60e5",
+   "op": "LIT",
+   "line": 47,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "ed8e1f966e",
+   "op": "LIT",
+   "line": 47,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "49b2b1cf19",
+   "op": "LIT",
+   "line": 48,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "4e8f9a81b0",
+   "op": "LIT",
+   "line": 48,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "789bd8362b",
+   "op": "LIT",
+   "line": 48,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "e0115f9bde",
+   "op": "LIT",
+   "line": 48,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "fdcd7bf4e7",
+   "op": "LIT",
+   "line": 48,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "034dbd0154",
+   "op": "LIT",
+   "line": 49,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "ad649eb004",
+   "op": "LIT",
+   "line": 49,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "37a1ef78ed",
+   "op": "LIT",
+   "line": 51,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "d86351e7f5",
+   "op": "LIT",
+   "line": 51,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "2b444a13f5",
+   "op": "LIT",
+   "line": 52,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "55c32289fb",
+   "op": "LIT",
+   "line": 52,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
   {
    "id": "30428ca163",
    "op": "NEG",
@@ -28,6 +196,30 @@
    "after": "if (!(CicsTask.undefinableFile(name))) {",
    "verdict": "unreachable",
    "reason": "GetpolService.java line 68: the guard of the private store(String) helper, which has no caller in GetpolService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
+  },
+  {
+   "id": "064b14bda6",
+   "op": "LIT",
+   "line": 82,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "b7eb9c843d",
+   "op": "LIT",
+   "line": 83,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
   },
   {
    "id": "215598863a",
@@ -57,6 +249,42 @@
    "reason": "CrdtchkService.java line 92: the guard of the private store(String) helper, which has no caller in CrdtchkService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
   },
   {
+   "id": "7b3fd35799",
+   "op": "CON",
+   "line": 94,
+   "before": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), CS);",
+   "after": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 3, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CREDIT_CHECK_RESULT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "98ece8424f",
+   "op": "CON",
+   "line": 94,
+   "before": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), CS);",
+   "after": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CREDIT_CHECK_RESULT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bca682db2b",
+   "op": "DEL",
+   "line": 94,
+   "before": "f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), CS);",
+   "after": "/* f4_CREDIT_CHECK_RESULT = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 3, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CREDIT_CHECK_RESULT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "f57444ef6b",
    "op": "NEG",
    "line": 94,
@@ -64,6 +292,42 @@
    "after": "if (!(CicsTask.undefinableFile(name))) {",
    "verdict": "unreachable",
    "reason": "GetaddrService.java line 94: the guard of the private store(String) helper, which has no caller in GetaddrService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
+  },
+  {
+   "id": "14ea724e8b",
+   "op": "CON",
+   "line": 97,
+   "before": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 80, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_ADDRESS() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "1c1c993c5e",
+   "op": "CON",
+   "line": 97,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_IMPORTANCE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "34049290aa",
+   "op": "CON",
+   "line": 97,
+   "before": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 81, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_ADDRESS() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
   },
   {
    "id": "4d9ad17af2",
@@ -75,6 +339,270 @@
    "reason": "CsstatusService.java line 97: the guard of the private store(String) helper, which has no caller in CsstatusService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
   },
   {
+   "id": "a322c3b2ef",
+   "op": "DEL",
+   "line": 97,
+   "before": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "/* f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_ADDRESS() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "df5255d0a4",
+   "op": "CON",
+   "line": 97,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_IMPORTANCE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "ebc1a0063a",
+   "op": "DEL",
+   "line": 97,
+   "before": "f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS);",
+   "after": "/* f4_CUSTOMER_IMPORTANCE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_IMPORTANCE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "23fe385877",
+   "op": "DEL",
+   "line": 98,
+   "before": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "/* f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_NAME() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "abaff1ab74",
+   "op": "CON",
+   "line": 98,
+   "before": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 81, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_NAME() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bc7c72fd9a",
+   "op": "CON",
+   "line": 98,
+   "before": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 80, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_NAME() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "1db98717d9",
+   "op": "CON",
+   "line": 108,
+   "before": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 8, false), CS);",
+   "after": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_CUSTOMER_POSTCODE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "2cb2cd0629",
+   "op": "CON",
+   "line": 108,
+   "before": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 8, false), CS);",
+   "after": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 81, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_CUSTOMER_POSTCODE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "ecc591101c",
+   "op": "DEL",
+   "line": 108,
+   "before": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 8, false), CS);",
+   "after": "/* f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_CUSTOMER_POSTCODE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "d2c1f4fbca",
+   "op": "DEL",
+   "line": 126,
+   "before": "f9_COMMAND_RESP = 0L;",
+   "after": "/* f9_COMMAND_RESP = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f9_COMMAND_RESP follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "bc7f9f83fa",
+   "op": "DEL",
+   "line": 127,
+   "before": "f10_COMMAND_RESP2 = 0L;",
+   "after": "/* f10_COMMAND_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f10_COMMAND_RESP2 follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "2c292bfb83",
+   "op": "DEL",
+   "line": 128,
+   "before": "f10_COMMAND_RESP = 0L;",
+   "after": "/* f10_COMMAND_RESP = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f10_COMMAND_RESP follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "70a630e9a6",
+   "op": "DEL",
+   "line": 128,
+   "before": "f5_OK = 0L;",
+   "after": "/* f5_OK = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f5_OK follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "8a5937c396",
+   "op": "DEL",
+   "line": 129,
+   "before": "f11_COMMAND_RESP2 = 0L;",
+   "after": "/* f11_COMMAND_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f11_COMMAND_RESP2 follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "0469759c5a",
+   "op": "DEL",
+   "line": 132,
+   "before": "f10_COMMAND_RESP = 0L;",
+   "after": "/* f10_COMMAND_RESP = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f10_COMMAND_RESP follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1cc4d3fecb",
+   "op": "DEL",
+   "line": 132,
+   "before": "f12_COMMAND_RESP = 0L;",
+   "after": "/* f12_COMMAND_RESP = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f12_COMMAND_RESP follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "07fc8877d6",
+   "op": "DEL",
+   "line": 133,
+   "before": "f13_COMMAND_RESP2 = 0L;",
+   "after": "/* f13_COMMAND_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f13_COMMAND_RESP2 follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "380ee44108",
+   "op": "DEL",
+   "line": 133,
+   "before": "f12_COMMAND_RESP = 0L;",
+   "after": "/* f12_COMMAND_RESP = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f12_COMMAND_RESP follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "e7a4a72aa7",
+   "op": "DEL",
+   "line": 133,
+   "before": "f11_COMMAND_RESP2 = 0L;",
+   "after": "/* f11_COMMAND_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f11_COMMAND_RESP2 follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "d3019baa94",
+   "op": "DEL",
+   "line": 134,
+   "before": "f13_COMMAND_RESP2 = 0L;",
+   "after": "/* f13_COMMAND_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f13_COMMAND_RESP2 follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "37c8c5576a",
+   "op": "CON",
+   "line": 138,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "3a4ac28ee0",
+   "op": "DEL",
+   "line": 138,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "3482f9c6b3",
    "op": "NEG",
    "line": 139,
@@ -82,6 +610,702 @@
    "after": "if (!(CicsTask.undefinableFile(name))) {",
    "verdict": "unreachable",
    "reason": "SeqpntService.java line 139: the guard of the private store(String) helper, which has no caller in SeqpntService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
+  },
+  {
+   "id": "a0ce1689de",
+   "op": "DEL",
+   "line": 140,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "ddc42d15c3",
+   "op": "CON",
+   "line": 140,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "calen = DetCics.eibCalen(task, 4);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "1fb2d60d85",
+   "op": "DEL",
+   "line": 142,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "461c1eaa3d",
+   "op": "CON",
+   "line": 142,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5dab3b1cc8",
+   "op": "CON",
+   "line": 142,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "853fbfabbb",
+   "op": "DEL",
+   "line": 142,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "35aa772882",
+   "op": "CON",
+   "line": 144,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "calen = DetCics.eibCalen(task, 4);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5d9c8c31ed",
+   "op": "CON",
+   "line": 144,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "b27b566520",
+   "op": "DEL",
+   "line": 144,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d8b258d604",
+   "op": "DEL",
+   "line": 144,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "145f346572",
+   "op": "CON",
+   "line": 146,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5fb133da02",
+   "op": "DEL",
+   "line": 146,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "71e1db17e2",
+   "op": "CON",
+   "line": 146,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "7f7a6dd992",
+   "op": "DEL",
+   "line": 146,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "3c2c9639fe",
+   "op": "DEL",
+   "line": 148,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "463ff2beca",
+   "op": "CON",
+   "line": 148,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "55b648c8ce",
+   "op": "CON",
+   "line": 148,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d40c47e48f",
+   "op": "DEL",
+   "line": 148,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "024b02ebc5",
+   "op": "DEL",
+   "line": 150,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "/* calen = DetCics.eibCalen(task, 186); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "9b431eb57e",
+   "op": "CON",
+   "line": 150,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "c2ef927e51",
+   "op": "CON",
+   "line": 150,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "calen = DetCics.eibCalen(task, 187);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "eddaf813f9",
+   "op": "DEL",
+   "line": 150,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d324ad93be",
+   "op": "DEL",
+   "line": 152,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "de5bed08c5",
+   "op": "CON",
+   "line": 152,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "b34678a0b5",
+   "op": "DEL",
+   "line": 153,
+   "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
+   "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "8edb1bf7e5",
+   "op": "DEL",
+   "line": 154,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "/* calen = DetCics.eibCalen(task, 186); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "9154f3bac0",
+   "op": "CON",
+   "line": 154,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "calen = DetCics.eibCalen(task, 187);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "0b23d10ade",
+   "op": "DEL",
+   "line": 157,
+   "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
+   "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "964109b753",
+   "op": "DEL",
+   "line": 162,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "292a75e7a4",
+   "op": "CON",
+   "line": 165,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "b2e780de69",
+   "op": "DEL",
+   "line": 165,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "57e6203373",
+   "op": "DEL",
+   "line": 166,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "24146c7b77",
+   "op": "CON",
+   "line": 167,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "calen = DetCics.eibCalen(task, 4);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "4025c5c136",
+   "op": "DEL",
+   "line": 167,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "7450655a56",
+   "op": "CON",
+   "line": 167,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "cd913175bf",
+   "op": "DEL",
+   "line": 167,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "2853ea98ff",
+   "op": "DEL",
+   "line": 169,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "4c03b4af90",
+   "op": "CON",
+   "line": 169,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "calen = DetCics.eibCalen(task, 4);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "c7cc1fd2b2",
+   "op": "DEL",
+   "line": 169,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d45daa1c9a",
+   "op": "CON",
+   "line": 169,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "0aed7076b2",
+   "op": "DEL",
+   "line": 171,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "42aa8a68d5",
+   "op": "DEL",
+   "line": 171,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5447bca7a6",
+   "op": "CON",
+   "line": 171,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "786689e88b",
+   "op": "CON",
+   "line": 171,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "90362eb7be",
+   "op": "DEL",
+   "line": 171,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "9081ff899a",
+   "op": "DEL",
+   "line": 171,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "ece2a415e2",
+   "op": "CON",
+   "line": 171,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "eef3d0108c",
+   "op": "CON",
+   "line": 171,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5656451e9f",
+   "op": "DEL",
+   "line": 172,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "71cc691311",
+   "op": "CON",
+   "line": 172,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "499caf8cfd",
+   "op": "CON",
+   "line": 173,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "4a9ed69d87",
+   "op": "DEL",
+   "line": 173,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5a70518c89",
+   "op": "DEL",
+   "line": 173,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "61dd6282fd",
+   "op": "DEL",
+   "line": 173,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "7536adc2c6",
+   "op": "CON",
+   "line": 173,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "calen = DetCics.eibCalen(task, 4);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "8605a5c3d9",
+   "op": "CON",
+   "line": 173,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "97df24e993",
+   "op": "DEL",
+   "line": 173,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "c234afcc2d",
+   "op": "CON",
+   "line": 173,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "calen = DetCics.eibCalen(task, 4);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
   },
   {
    "id": "0876cd1329",
@@ -115,6 +1339,18 @@
     "attack-b-delay-invreq",
     "attack-b-delay-invreq-2",
     "attack-b-send-text-invreq"
+   ]
+  },
+  {
+   "id": "8bab649ad1",
+   "op": "DEL",
+   "line": 174,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
    ]
   },
   {
@@ -152,6 +1388,66 @@
    ]
   },
   {
+   "id": "e0752213d2",
+   "op": "CON",
+   "line": 174,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "calen = DetCics.eibCalen(task, 4);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "0e06ba592e",
+   "op": "CON",
+   "line": 175,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "31bce703e7",
+   "op": "DEL",
+   "line": 175,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "33e08df3ab",
+   "op": "DEL",
+   "line": 175,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "472e7fa1d0",
+   "op": "DEL",
+   "line": 175,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "77473f2a5d",
    "op": "DEL",
    "line": 175,
@@ -169,6 +1465,42 @@
    ]
   },
   {
+   "id": "9482b493c3",
+   "op": "CON",
+   "line": 175,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "977f23540e",
+   "op": "CON",
+   "line": 175,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "be86463e63",
+   "op": "DEL",
+   "line": 175,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "e93cc6243f",
    "op": "DEL",
    "line": 175,
@@ -183,6 +1515,498 @@
     "attack-b-delay-invreq",
     "attack-b-delay-invreq-2",
     "attack-b-send-text-invreq"
+   ]
+  },
+  {
+   "id": "efaa287e5d",
+   "op": "CON",
+   "line": 175,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "14714e1173",
+   "op": "DEL",
+   "line": 176,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "15d8d0b321",
+   "op": "CON",
+   "line": 176,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "134dbfbde5",
+   "op": "DEL",
+   "line": 177,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5458a7f6a4",
+   "op": "DEL",
+   "line": 177,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "/* calen = DetCics.eibCalen(task, 186); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "7a0dc5f979",
+   "op": "DEL",
+   "line": 177,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "8b6e1404b4",
+   "op": "CON",
+   "line": 177,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "aa191ad81e",
+   "op": "CON",
+   "line": 177,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "bd6e64c219",
+   "op": "CON",
+   "line": 177,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "bfd8570111",
+   "op": "CON",
+   "line": 177,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "calen = DetCics.eibCalen(task, 187);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "f78dfe98f3",
+   "op": "DEL",
+   "line": 177,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "9491b616ee",
+   "op": "DEL",
+   "line": 178,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "f838f39d13",
+   "op": "CON",
+   "line": 178,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "219e44384c",
+   "op": "DEL",
+   "line": 179,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "/* calen = DetCics.eibCalen(task, 186); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5bc0a39b4f",
+   "op": "CON",
+   "line": 179,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5d53f3acfb",
+   "op": "DEL",
+   "line": 179,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "acbe271082",
+   "op": "CON",
+   "line": 179,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d55456b701",
+   "op": "CON",
+   "line": 179,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "calen = DetCics.eibCalen(task, 187);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "f27c8f7aa9",
+   "op": "DEL",
+   "line": 179,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "f8e9bc55de",
+   "op": "CON",
+   "line": 179,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "`next == 1` never reaches `next >= paragraphCount()`: no paragraph can end with `return 1;`, and every GO TO target is below 1 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "12898b2704",
+   "op": "DEL",
+   "line": 180,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "aae95d0dba",
+   "op": "CON",
+   "line": 180,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "b71451cfa4",
+   "op": "DEL",
+   "line": 180,
+   "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
+   "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "14b3e45b9d",
+   "op": "DEL",
+   "line": 181,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "622b3779a1",
+   "op": "DEL",
+   "line": 181,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "c77ae77ee8",
+   "op": "CON",
+   "line": 181,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d9913a4674",
+   "op": "CON",
+   "line": 181,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5be974fa9e",
+   "op": "DEL",
+   "line": 182,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "be1f6e9dfa",
+   "op": "CON",
+   "line": 182,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "e097b9a58e",
+   "op": "DEL",
+   "line": 182,
+   "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
+   "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "10beb5bc26",
+   "op": "CON",
+   "line": 183,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "calen = DetCics.eibCalen(task, 187);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "4076a9395d",
+   "op": "DEL",
+   "line": 183,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "/* calen = DetCics.eibCalen(task, 186); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "4d8681387b",
+   "op": "DEL",
+   "line": 183,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "/* calen = DetCics.eibCalen(task, 186); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "986f112766",
+   "op": "CON",
+   "line": 183,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "calen = DetCics.eibCalen(task, 187);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d2e8860bce",
+   "op": "CON",
+   "line": 183,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "`next == 1` never reaches `next >= paragraphCount()`: no paragraph can end with `return 1;`, and every GO TO target is below 1 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "9cbe126a3f",
+   "op": "CON",
+   "line": 184,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "calen = DetCics.eibCalen(task, 187);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "dc3d0198bb",
+   "op": "DEL",
+   "line": 184,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "/* calen = DetCics.eibCalen(task, 186); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "0e83ece875",
+   "op": "DEL",
+   "line": 186,
+   "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
+   "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "3e51ac48c3",
+   "op": "DEL",
+   "line": 186,
+   "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
+   "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5cc3278e61",
+   "op": "DEL",
+   "line": 187,
+   "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
+   "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "085b363196",
+   "op": "DEL",
+   "line": 189,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
    ]
   },
   {
@@ -211,6 +2035,42 @@
     "send-text-invreq-0002",
     "terminal-long-account",
     "web-service-empty-container"
+   ]
+  },
+  {
+   "id": "fb50fd2408",
+   "op": "DEL",
+   "line": 191,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "0b8a7a5f94",
+   "op": "DEL",
+   "line": 195,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "2e50d1b1e3",
+   "op": "DEL",
+   "line": 195,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
    ]
   },
   {
@@ -244,6 +2104,18 @@
    ]
   },
   {
+   "id": "bdc92f3b8d",
+   "op": "DEL",
+   "line": 196,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
    "id": "3766113040",
    "op": "DEL",
    "line": 197,
@@ -256,6 +2128,18 @@
     "attack-a-terminal-0001",
     "attack-b-delay-invreq",
     "attack-b-send-text-invreq"
+   ]
+  },
+  {
+   "id": "d0a87b11ac",
+   "op": "DEL",
+   "line": 203,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
    ]
   },
   {
@@ -370,6 +2254,18 @@
    ]
   },
   {
+   "id": "c19cca982e",
+   "op": "CON",
+   "line": 206,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "`next == 1` never reaches `next >= paragraphCount()`: no paragraph can end with `return 1;`, and every GO TO target is below 1 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "cc2f4b89f2",
    "op": "CON",
    "line": 206,
@@ -385,6 +2281,30 @@
    ]
   },
   {
+   "id": "d5540cb505",
+   "op": "CON",
+   "line": 206,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "`next == 1` never reaches `next >= paragraphCount()`: no paragraph can end with `return 1;`, and every GO TO target is below 1 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "8ccc898b38",
+   "op": "DEL",
+   "line": 207,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
    "id": "9c62bd0f0d",
    "op": "DEL",
    "line": 207,
@@ -397,6 +2317,30 @@
     "attack-a-terminal-0001",
     "attack-b-delay-invreq",
     "attack-b-send-text-invreq"
+   ]
+  },
+  {
+   "id": "029197a245",
+   "op": "CON",
+   "line": 210,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "`next == 1` never reaches `next >= paragraphCount()`: no paragraph can end with `return 1;`, and every GO TO target is below 1 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "21b874720b",
+   "op": "CON",
+   "line": 210,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "`next == 1` never reaches `next >= paragraphCount()`: no paragraph can end with `return 1;`, and every GO TO target is below 1 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {
@@ -441,6 +2385,18 @@
     "send-text-invreq-0002",
     "terminal-long-account",
     "web-service-empty-container"
+   ]
+  },
+  {
+   "id": "bc62a3fa3f",
+   "op": "CON",
+   "line": 211,
+   "before": "protected int paragraphCount() { return 1; }",
+   "after": "protected int paragraphCount() { return 2; }",
+   "verdict": "equivalent",
+   "reason": "`next == 1` never reaches `next >= paragraphCount()`: no paragraph can end with `return 1;`, and every GO TO target is below 1 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {
@@ -501,6 +2457,30 @@
    ]
   },
   {
+   "id": "43b519a0d5",
+   "op": "DEL",
+   "line": 223,
+   "before": "f60_COMMAND_RESP = 0L;",
+   "after": "/* f60_COMMAND_RESP = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f60_COMMAND_RESP follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "800cfea150",
+   "op": "DEL",
+   "line": 224,
+   "before": "f61_COMMAND_RESP2 = 0L;",
+   "after": "/* f61_COMMAND_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f61_COMMAND_RESP2 follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "a87d6b560e",
    "op": "DEL",
    "line": 225,
@@ -512,6 +2492,42 @@
     "send-text-invreq-0002",
     "terminal-long-account",
     "web-service-empty-container"
+   ]
+  },
+  {
+   "id": "05487238e1",
+   "op": "DEL",
+   "line": 230,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "a1bab9e75e",
+   "op": "DEL",
+   "line": 249,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "8768f6e507",
+   "op": "DEL",
+   "line": 254,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
    ]
   },
   {
@@ -554,6 +2570,102 @@
    ]
   },
   {
+   "id": "dc5e5d563b",
+   "op": "DEL",
+   "line": 263,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "f50c28c29b",
+   "op": "CON",
+   "line": 263,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "1117b3b7c2",
+   "op": "CON",
+   "line": 265,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "calen = DetCics.eibCalen(task, 4);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "120292a8c6",
+   "op": "DEL",
+   "line": 265,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "263b99fe03",
+   "op": "DEL",
+   "line": 267,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "9c4498a1ae",
+   "op": "CON",
+   "line": 267,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "7151fc9257",
+   "op": "DEL",
+   "line": 269,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "77855a847a",
+   "op": "CON",
+   "line": 269,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "0d8a30cf46",
    "op": "NEG",
    "line": 271,
@@ -588,6 +2700,18 @@
    "after": "if (planned1[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
    "verdict": "equivalent",
    "reason": "GetspndService.java line 271: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
+  },
+  {
+   "id": "63a3166ce7",
+   "op": "DEL",
+   "line": 271,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
   },
   {
    "id": "858377d742",
@@ -644,6 +2768,18 @@
    "reason": "GetpolService.java line 271: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
   },
   {
+   "id": "c06dfa0fd8",
+   "op": "CON",
+   "line": 271,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "e9f57fcfb5",
    "op": "CON",
    "line": 271,
@@ -698,6 +2834,42 @@
    "reason": "GetpolService.java line 272: the store of the DELAY's answer into f30_EIBRESP is dead: f30_EIBRESP is written in GetpolService.java and read nowhere, and the branch after it tests planned[0] itself, not the field"
   },
   {
+   "id": "edfa274fab",
+   "op": "DEL",
+   "line": 272,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "4b604e3a09",
+   "op": "CON",
+   "line": 273,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "5b05dd5248",
+   "op": "DEL",
+   "line": 273,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "9a45da41e1",
    "op": "DEL",
    "line": 273,
@@ -714,6 +2886,18 @@
    "after": "/* Cobol.store(f31_EIBRESP2, BigDecimal.valueOf(planned1[1]), false, CS); */",
    "verdict": "equivalent",
    "reason": "GetspndService.java line 273: the store of the DELAY's answer into f31_EIBRESP2 is dead: f31_EIBRESP2 is written in GetspndService.java and read nowhere, and the branch after it tests planned[0] itself, not the field"
+  },
+  {
+   "id": "03f36a21f7",
+   "op": "DEL",
+   "line": 274,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
   },
   {
    "id": "47fae23bb1",
@@ -734,17 +2918,51 @@
    "reason": "planned1[1] is the RESP2 of the planned DELAY fault. Every DELAY fault this case plans is an INVREQ that carries a nonzero RESP2 (4; IBM sets RESP2 for these INVREQs), so planned[1] == 0 exactly when planned[0] == 0 on every input the case can plan, and the mutant behaves as the original (register X72, #5862)"
   },
   {
-   "id": "eda13a8fed",
-   "op": "DEL",
-   "line": 276,
-   "before": "Cobol.swapZosComp5(comp5Before);",
-   "after": "/* Cobol.swapZosComp5(comp5Before); */",
+   "id": "626aad9fd3",
+   "op": "CON",
+   "line": 275,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "calen = DetCics.eibCalen(task, 187);",
    "verdict": "equivalent",
-   "reason": "SeqpntService runTask is the top-level entry of the asynccc-seqpnt case: dropping the restore leaves Codec.zosComp5 true after the task ends; the next scenario's entry sets it true itself before running, and no code outside an entry reads a COMP-5 item through Codec (the comparator reverses raw oracle bytes), so no output, event or COMMAREA can differ",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
    "tried": [
-    "send-text-invreq-0002",
-    "terminal-long-account",
-    "web-service-empty-container"
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "c0c0609be6",
+   "op": "DEL",
+   "line": 275,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "/* calen = DetCics.eibCalen(task, 186); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "7c639bbe78",
+   "op": "DEL",
+   "line": 278,
+   "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
+   "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "82d12086cd",
+   "op": "DEL",
+   "line": 287,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
    ]
   },
   {
@@ -1124,6 +3342,18 @@
    "after": "/* Cobol.store(f13_COMMAND_RESP2, BigDecimal.valueOf(cont5.resp2()), false, CS); */",
    "verdict": "equivalent",
    "reason": "GetaddrService.java line 340: the store of the PUT CONTAINER's answer into f13_COMMAND_RESP2 is dead: f13_COMMAND_RESP2 is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
+  },
+  {
+   "id": "b29c22e056",
+   "op": "DEL",
+   "line": 473,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
   },
   {
    "id": "b8897631f5",

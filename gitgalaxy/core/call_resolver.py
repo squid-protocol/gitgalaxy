@@ -63,12 +63,27 @@ from gitgalaxy.core import overload_types
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
 from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
+from gitgalaxy.core.python_outside_receivers import (
+    NONE_PREFIX,
+    ORIGIN_PREFIX,
+    OUTSIDE_ORIGIN,
+    class_body_facts,
+    class_self_origins,
+    drop_rebound_origins,
+    inherit_self_facts,
+    is_outside_class_attribute,
+    is_outside_receiver,
+    outside_names,
+    repo_module_names,
+)
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 # #6266: the qualifier the detector gives a C++ constructor's bare initializer-list entry (`: Base(a)`, `: type(t)`)
 INIT_LIST_QUALIFIER = "<init>"
 # #10702: languages whose `Mod.f` qualifier names a module by its file's stem, with no import statement needed.
 _MODULE_PATH_LANGS = frozenset({"ocaml"})
+# #10700: an Elixir module name's CamelCase seam (`MyApp` -> `my_app`), to read the file stem it lives in.
+_ELIXIR_SNAKE = re.compile(r"([a-z0-9])([A-Z])")
 # #10128: the qualifier of a C++ `operator T()` call written in an expression.
 CONVERSION_CALL_QUALIFIER = "<conv>"
 # #8161 (X4): the `def_shape` of a C/C++ `static` free function (internal linkage: its own translation unit only)
@@ -2182,7 +2197,9 @@ def _lineage(owner: str | None, group: str, lang: str, parents: _Parents) -> lis
     while frontier and len(out) < 16:
         nxt = []
         for c in frontier:
-            for p in sorted(parents.get((group, c), ())):
+            # #10707: dart records its parents in lookup order (mixins last first, then the superclass)
+            held = parents.get((group, c), {})
+            for p in held if lang == "dart" else sorted(held):
                 if p not in out:
                     out.append(p)
                     nxt.append(p)
@@ -2236,6 +2253,10 @@ class _File:
         "imported_dirs",
         "imported_stems",
         "includes",
+        "java_imports",
+        "js_exports",
+        "js_imports",
+        "js_stars",
         "lang",
         "parts",
         "path",
@@ -2274,6 +2295,11 @@ class _File:
         # #8161 (X3): class name key -> the files defining a class of that name (shared, repo-wide)
         self.class_files: dict[str, set[str]] = {}
         # #3788: a namespace alias (`import * as ns from "x"`) -> the files `ns.f()` may reach
+        # #11127 (JS/TS): a name this file imports -> its `(exported name, module)`, `*` the whole module; and the
+        # repo's export tables (`path -> exported -> (name, module)`, "" this file, None outside) and `export *`
+        self.js_imports: dict[str, list[tuple[str, str]]] = {}
+        self.js_exports: _JsExports = {}
+        self.js_stars: dict[str, set[str]] = {}
         self.aliases = aliases or {}
         self.lang = lang
         self.dir = _dirname(path)
@@ -2282,9 +2308,91 @@ class _File:
         self.imported = imported
         self.imported_stems = {_stem(p) for p in imported}
         self.imported_dirs = {posixpath.basename(_dirname(p)) for p in imported}
+        self.java_imports: tuple[str, ...] = ()
 
 
 _Cache = dict[tuple[str, str, int], _Definition | None]
+
+# #10711: JDK classes whose statics hand back what the caller put in (generics), so the result can be a repo object
+_JAVA_PASS_THROUGH_HOSTS = frozenset(
+    {
+        "AccessController",
+        "Arrays",
+        "Class",
+        "Collections",
+        "CompletableFuture",
+        "Executors",
+        "List",
+        "Map",
+        "MethodHandles",
+        "Objects",
+        "Optional",
+        "ServiceLoader",
+        "Set",
+        "Stream",
+        "ThreadLocal",
+    }
+)
+
+
+# #11127: final java.lang classes, visible without an import, whose statics and instances hand back no repo object
+_JAVA_LANG_HOSTS = frozenset(
+    {
+        "Boolean",
+        "Byte",
+        "Character",
+        "Double",
+        "Float",
+        "Integer",
+        "Long",
+        "Math",
+        "Short",
+        "String",
+        "StringBuffer",
+        "StringBuilder",
+        "System",
+    }
+)
+
+
+def _java_jdk_import(name: str, java_imports: tuple[str, ...]) -> bool:
+    """Whether a single-type import binds `name` to a JDK class (it shadows the package's and any wildcard's)."""
+    return any(i.startswith(("java.", "javax.")) and i.rsplit(".", 1)[-1] == name for i in java_imports)
+
+
+def _java_jdk_chain(chain: str, java_imports: tuple[str, ...]) -> bool:
+    """#10711: a receiver chain `java.util.TimeZone.getDefault()` (or `TimeZone.getDefault()` under
+    `import java.util.TimeZone;`) rooted at a JDK class that cannot hand back a repo object."""
+    segments = chain.split("(", 1)[0].split(".")
+    if segments[0] in ("java", "javax"):
+        host = next((x for x in segments if x[:1].isupper()), "")
+    else:
+        host = segments[0]
+        if host not in _JAVA_LANG_HOSTS and not _java_jdk_import(host, java_imports):
+            return False
+    return bool(host) and host not in _JAVA_PASS_THROUGH_HOSTS
+
+
+def _java_static_member(bucket: _Bucket, caller: _File) -> _Definition | None:
+    """#10713: the method a bare Java call reaches through `import static a.b.C.member;` (which shadows) or, failing
+    that, `import static a.b.C.*;`: the member of class `C` in the file `a/b/C.java`. The capture drops `static`,
+    but no other import makes a bare call reach a method. A same-named member in the caller's own file (an
+    enclosing class's) shadows the import."""
+    if any(d.path == caller.path for d in bucket.defs):
+        return None
+    name = _leaf(bucket.defs[0].name)[0]
+    for member in (name, "*"):
+        hits: list[_Definition] = []
+        for imported in caller.java_imports:
+            cls, _, leaf = imported.rpartition(".")
+            if leaf != member or not cls:
+                continue
+            owner = _key(cls.rsplit(".", 1)[-1], "java")
+            suffix = "/" + cls.replace(".", "/") + ".java"
+            hits.extend(d for d in bucket.defs if d.owner_key == owner and ("/" + d.path).endswith(suffix))
+        if hits:
+            return min(hits, key=lambda d: (d.path, d.line)) if len({d.path for d in hits}) == 1 else None
+    return None
 
 
 def _java_jdk_static_host(qualifier: str, typed: dict[str, list[str]] | None) -> bool:
@@ -2418,6 +2526,195 @@ _GO_DOT_IMPORT_PREFIX = ". "
 # #10124: the alias-key prefix of a JS/TS name imported from a package outside the repo
 # (network_risk_sensor.JS_IMPORT_NAME_PREFIX)
 _JS_IMPORT_NAME_PREFIX = "import name "
+# (network_risk_sensor.JS_IMPORT_OBJECT_PREFIX / JS_EXPORT_FROM_PREFIX / JS_EXPORT_LOCAL_PREFIX)
+_JS_IMPORT_OBJECT_PREFIX = "import object "
+_JS_EXPORT_FROM_PREFIX = "export from "
+_JS_EXPORT_LOCAL_PREFIX = "export local "
+_JsExports = dict[str, dict[str, tuple[str, str | None]]]
+
+
+def _js_export_tables(parsed_files: list[dict[str, Any]], aliases: dict[str, dict[str, str]]) -> _JsExports:
+    """#11127: each file's export table, a re-export's specifier read back as the repo file it resolved to."""
+    tables: _JsExports = {}
+    for f in parsed_files:
+        path = str(f.get("path", ""))
+        for key, value in (f.get("namespace_imports") or {}).items():
+            if key.startswith(_JS_EXPORT_FROM_PREFIX):
+                exported, _, origin = key[len(_JS_EXPORT_FROM_PREFIX) :].partition(" ")
+                tables.setdefault(path, {})[exported] = (origin, aliases.get(path, {}).get(key))
+            elif key.startswith(_JS_EXPORT_LOCAL_PREFIX):
+                tables.setdefault(path, {})[key[len(_JS_EXPORT_LOCAL_PREFIX) :]] = (str(value), "")
+    return tables
+
+
+def _js_import_bindings(aliases: dict[str, str]) -> dict[str, list[tuple[str, str]]]:
+    """#11127: a file's imported names -> `(exported name, module file)`; `*` for a namespace alias."""
+    out: dict[str, list[tuple[str, str]]] = {}
+    for alias, target in aliases.items():
+        if alias.startswith(_JS_IMPORT_OBJECT_PREFIX):
+            name, _, exported = alias[len(_JS_IMPORT_OBJECT_PREFIX) :].partition(" ")
+            out.setdefault(name, []).append((exported, target))
+        elif target and " " not in alias:
+            out.setdefault(alias, []).append(("*", target))
+    return out
+
+
+def _js_follow(
+    bucket: _Bucket, caller: _File, path: str, name: str, chain: list[str], seen: set[tuple[str, str, int]]
+) -> list[_Definition]:
+    """#11127: the definitions `<path's export `name`>.<chain>.f` reaches, `f` the bucket's name. `name` `*` is the
+    module itself. `seen` ends a cycle of re-exports and walks each module once."""
+    if (path, name, len(chain)) in seen:
+        return []
+    seen.add((path, name, len(chain)))
+    if name == "*":
+        if chain:
+            return _js_follow(bucket, caller, path, chain[0], chain[1:], seen)
+        # ns.f is the module's function, or the one it re-exports under the same name
+        own = [d for d in bucket.all.defs if d.path == path and d.owner_key is None and not _object_of(d.shape)]
+        if own or not bucket.defs:
+            return own
+        f = bucket.defs[0].name
+        entry = caller.js_exports.get(path, {}).get(f)
+        if entry is not None:
+            origin, module = entry
+            return _js_follow(bucket, caller, module, "*", chain, seen) if module and origin == f else []
+        return [
+            d
+            for star in sorted(caller.js_stars.get(path, ()))
+            for d in _js_follow(bucket, caller, star, "*", chain, seen)
+        ]
+    entry = caller.js_exports.get(path, {}).get(name)
+    if entry is not None:
+        origin, module = entry
+        if module is None:
+            return []  # re-exported from outside the repo
+        if module:
+            return _js_follow(bucket, caller, module, origin, chain, seen)
+        return [] if chain else bucket.members_of(path, origin)
+    held = [] if chain else bucket.members_of(path, name)
+    if held or name == "default":  # `export *` passes on no default
+        return held
+    return list(
+        dict.fromkeys(
+            d
+            for star in sorted(caller.js_stars.get(path, ()))
+            for d in _js_follow(bucket, caller, star, name, chain, seen)
+        )
+    )
+
+
+def _js_imported_member(bucket: _Bucket, caller: _File, qualifier: str) -> _Definition | None:
+    """#11127: the member `qualifier.f` names through this file's imports (`builder.f`, `m.builder.f`), when exactly
+    one export holds it."""
+    head, *chain = qualifier.split(".")
+    if head in caller.shadowed:
+        return None
+    name = bucket.defs[0].name if bucket.defs else ""
+    held = list(
+        dict.fromkeys(
+            d
+            for exported, path in caller.js_imports.get(head, ())
+            # `m.f()` is the namespace alias rung's, unless the module says it re-exports `f`
+            if chain or exported != "*" or name in caller.js_exports.get(path, {})
+            for d in _js_follow(bucket, caller, path, exported, chain, set())
+        )
+    )
+    return held[0] if len(held) == 1 else None
+
+
+def _js_exported_functions(
+    named: Callable[[str], list[_Definition]], caller: _File, path: str, name: str, seen: set[tuple[str, str]]
+) -> list[_Definition] | None:
+    """#11127: the functions `path`'s export `name` stands for, `named` giving a name's definitions. `[]`: the export
+    was followed and leads to none. None: nothing says what `name` is."""
+    if (path, name) in seen:
+        return []
+    seen.add((path, name))
+
+    def own(local: str) -> list[_Definition]:
+        return [d for d in named(local) if d.path == path and d.owner_key is None and not _object_of(d.shape)]
+
+    entry = caller.js_exports.get(path, {}).get(name)
+    if entry is not None:
+        origin, module = entry
+        if module is None:
+            return []  # re-exported from outside the repo
+        if module:  # `*`: the value is the other module itself
+            return _js_exported_functions(named, caller, module, "=" if origin == "*" else origin, seen) or []
+        return own(origin)
+    if held := own(name):
+        return held
+    if name in ("default", "="):  # `export *` passes on neither
+        return None
+    found = [_js_exported_functions(named, caller, star, name, seen) for star in sorted(caller.js_stars.get(path, ()))]
+    if held := list(dict.fromkeys(d for defs in found for d in defs or ())):
+        return held
+    return [] if [] in found else None
+
+
+def _js_imported_bare(
+    named: Callable[[str], list[_Definition]], caller: _File, callee: str
+) -> tuple[str, _Definition | None] | None:
+    """#11127: a bare `name()` of an imported name, read through the module's exports (`export { sum as add } from`,
+    `module.exports = { add: sum }`). None where the imports and exports do not say."""
+    if callee in caller.shadowed or any(d.path == caller.path for d in named(callee)):
+        return None
+    held: list[_Definition] = []
+    dead_end = unknown = False
+    for exported, path in caller.js_imports.get(callee, ()):
+        entries = caller.js_exports.get(path, {})
+        if exported == "*" or (exported == "default" and "default" not in entries):
+            exported = "=" if "=" in entries else exported  # `const f = require("./x")`
+        defs = None if exported == "*" else _js_exported_functions(named, caller, path, exported, set())
+        unknown = unknown or defs is None
+        dead_end = dead_end or defs == []
+        held.extend(defs or ())
+    held = list(dict.fromkeys(held))
+    if len(held) == 1:
+        return "import", held[0]
+    return ("none", None) if dead_end and not unknown and not held else None
+
+
+# #10711: Node core modules whose calls hand out, and pass to their callbacks, Node's own objects
+_NODE_IO_MODULES = frozenset(
+    {
+        "child_process",
+        "cluster",
+        "dgram",
+        "dns",
+        "fs",
+        "fs/promises",
+        "http",
+        "http2",
+        "https",
+        "net",
+        "readline",
+        "stream",
+        "tls",
+        "zlib",
+    }
+)
+
+
+def _js_node_io_head(head: str, imports: dict[str, str]) -> bool:
+    """Whether `head` is bound in this file to a Node core I/O module (or to one of its exports)."""
+    spec = imports.get(_JS_IMPORT_NAME_PREFIX + head) or imports.get(head) or ""
+    return spec.removeprefix("node:") in _NODE_IO_MODULES
+
+
+def _js_node_io_chain(chain: str, imports: dict[str, str]) -> bool:
+    """Whether an expression chain (`net.connect()`, `new net.Socket()` as `net.Socket()`) starts at a call on a
+    Node core I/O binding."""
+    return "()" in chain and _js_node_io_head(chain.partition(".")[0].removesuffix("()"), imports)
+
+
+def _js_outside_namespace(
+    receiver: str, receiver_types: dict[str, Any], caller: _File, imports: dict[str, str]
+) -> bool:
+    """Whether `receiver`'s type was written under an outside module's name (`new net.Socket()`)."""
+    ns = str(receiver_types.get(f"@ns:{receiver}") or "")
+    return bool(ns) and (_JS_IMPORT_NAME_PREFIX + ns in caller.aliases or _js_node_io_head(ns, imports))
 
 
 def _go_bare(cset: _Set, caller: _File, cache: _Cache) -> tuple[str, _Definition | None]:
@@ -2438,6 +2735,20 @@ def _go_bare(cset: _Set, caller: _File, cache: _Cache) -> tuple[str, _Definition
             # several files of one package defining it: build-tag variants (`_linux.go`, `_windows.go`)
             return ("import", scope[0]) if len(paths) == 1 else ("tie", None)
     return "unseen", _nearest(cset, caller, cache) or cset.defs[0]
+
+
+def _matlab_package_call(bucket: _Bucket, caller: _File, qualifier: str) -> _Definition | None:
+    """#10711: `a.b.fn(` names the package function in `+a/+b/fn.m` (`a.b.C(` the constructor in `+a/+b/C.m`), with no
+    `import`. Only the file's own function answers, not a local one; without that package folder, nothing does."""
+    folder = "".join(f"/+{part}" for part in qualifier.split("."))
+    via = [
+        d
+        for d in bucket.defs
+        if d.owner_key in (None, _key(d.stem, caller.lang))
+        and _leaf(d.name)[0] == d.stem
+        and ("/" + d.path).rsplit(".", 1)[0].endswith(f"{folder}/{d.stem}")
+    ]
+    return (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path)) if via else None
 
 
 def _go_package_call(bucket: _Bucket, caller: _File, qualifier: str) -> tuple[str, _Definition | None] | None:
@@ -2670,6 +2981,7 @@ def _resolve_one(
     typed: dict[str, list[str]] | None = None,
     typed_scope: dict[str, set[str]] | None = None,
     qualified_lineage: Callable[[str], list[str]] | None = None,
+    external_base: bool = False,
 ) -> tuple[str, _Definition | None]:
     """One (caller, callee, qualifier) lookup. `qualifier` None = not captured. `typed_scope` (#8161, Go) names the
     only files a typed receiver's class may be defined in (`x *pkg.T`: the package `pkg` binds)."""
@@ -2773,6 +3085,13 @@ def _resolve_one(
         hit = None if qualifier == "" and caller.lang == "php" else walk(lineage)
         if hit is not None:
             return hit
+        jdk_name = qualifier == "" and bool(bucket.defs) and caller.lang == "java"
+        if jdk_name and _java_jdk_import(_leaf(bucket.defs[0].name)[0], caller.java_imports):
+            return "none", None  # #11127: `new ArrayList<>()` under `import java.util.ArrayList;`
+        if caller.java_imports and qualifier == "" and bucket.defs:
+            imported = _java_static_member(bucket, caller)
+            if imported is not None:
+                return "import", imported
         # A bare call cannot reach another class's method: only a free
         # function, a class (a constructor), or the caller's own lineage,
         # handled above. #8161: a Go method has no owner but is `member`-shaped,
@@ -2806,6 +3125,8 @@ def _resolve_one(
             qualifier = "self"
         else:
             return _rust_path(bucket, caller, path, owned, cache)
+    if caller.lang == "dart" and qualifier and caller.aliases.get(qualifier.split(".", 1)[0]) == {""}:
+        return "none", None  # #10713: an import prefix of a library outside the repo names no repo function
     if caller.lang == "go" and qualifier and caller.aliases:
         pkg_hit = _go_package_call(bucket, caller, qualifier)
         if pkg_hit is not None:
@@ -2817,10 +3138,16 @@ def _resolve_one(
         held = bucket.members_of(caller.path, obj) if obj else []
         if len(held) == 1:
             return "file", held[0]
+        # before any repo-wide owner of the same name: the import says which object this is
+        if caller.js_imports and (imported_member := _js_imported_member(bucket, caller, qualifier)) is not None:
+            return "import", imported_member
     if qualifier in _SELF_RECEIVERS and not ns:
         hit = walk(lineage)
         if hit is not None:
             return hit
+        if caller.lang == "java" and external_base:
+            # #10711: Java's `this.m()` is an own or inherited member; with a library base that is the library's
+            return "none", None
         return _ladder(bucket.methods, caller, True, cache)
     if qualifier in _SUPER_RECEIVERS:
         for owner_key in lineage[1:]:
@@ -2855,8 +3182,21 @@ def _resolve_one(
                     d = None
             if d is not None:
                 return "typed", d
+        if caller.lang == "java":
+            # #10711: no body anywhere on the declared type, only a declaration (an interface's method): javac binds
+            # the call to it, never to another class's same-named method
+            for owner_key in typed[qualifier]:
+                declared = [
+                    s for s in bucket.signatures if s.owner_key == owner_key and (scope is None or s.path in scope)
+                ]
+                if declared:
+                    return "typed", _nearest_of(declared, caller.parts) or min(declared, key=lambda s: s.path)
     head = qualifier.split(".", 1)[0]
     last = qualifier.rsplit(".", 1)[-1]
+    if caller.lang == "matlab":
+        packaged = _matlab_package_call(bucket, caller, qualifier)
+        if packaged is not None:
+            return "import", packaged
     d = owned(_key(last, caller.lang))
     if d is not None:
         return "qualified", d
@@ -2885,6 +3225,13 @@ def _resolve_one(
         # #10702: `Util.helper 1` names the module Util with no `open`: the file `util.ml` (its stem, case-folded).
         # Only a free function of that one module answers; no such file in the scan is a library module (`List.map`).
         via = [d for d in bucket.defs if d.owner_key is None and d.stem.casefold() == head.casefold()]
+        if via:
+            return "import", (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path))
+    if not local and caller.lang == "elixir" and last[:1].isupper():
+        # #10700: `Helper.help(x)` names the module Helper, which lives in the file `helper.ex` (`MyApp.Helper` too:
+        # the leaf, snake-cased). Only a function of that file answers; a module the scan lacks is a library's.
+        snake = _ELIXIR_SNAKE.sub(r"\1_\2", last).casefold()
+        via = [d for d in bucket.defs if d.owner_key is None and d.stem.casefold() == snake]
         if via:
             return "import", (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path))
     # #4991: `util.propertyKeyTypes.has(k)`: the receiver is a PROPERTY of the imported module (a
@@ -3547,6 +3894,67 @@ def _resolve_call_return_name(
     return cur_name
 
 
+# the steps that name the factory itself, not a guess by its name
+_FACTORY_STEPS = frozenset({"class", "qualified", "typed", "import", "file"})
+
+
+def _unit_returns(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, int], list[str]]:
+    """(path, first line) -> the nested functions a JS/TS unit returns as an array, by position (`@returns`)."""
+    return {
+        (str(f.get("path") or ""), int(u.get("start_line") or 0)): held.split(",")
+        for f in parsed_files
+        for u in f.get("functions") or []
+        if (held := (u.get("calls_out_receiver_types") or {}).get("@returns"))
+    }
+
+
+def _unit_ends(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, int], int]:
+    """(path, first line) -> last line of every JS/TS and Zig function unit."""
+    return {
+        (f.get("path", ""), int(u.get("start_line", 0) or 0)): int(u.get("end_line", 0) or 0)
+        for f in parsed_files
+        if str(f.get("lang_id", "")).lower() in ("javascript", "typescript", "zig")
+        for u in f.get("functions", []) or []
+    }
+
+
+def _zig_type_member(
+    expr: str,
+    member: _Bucket | None,
+    index: dict[tuple[str, str], _Bucket],
+    group: str,
+    caller: _File,
+    lineage: list[str],
+    cache: _Cache,
+    typed: dict[str, list[str]],
+    typed_scope: dict[str, set[str]],
+    static_memo: dict[tuple[int, str], _Bucket],
+    unit_ends: dict[tuple[str, int], int],
+) -> tuple[str, _Definition | None] | None:
+    """#10710: the method called on a Zig type function's result (`Box(i32).make()`, `lib.Box(i32).make()`).
+
+    Such a function (PascalCase by convention) builds its type inside its own body, so the method is a unit
+    between its first and last line: never a same-named one elsewhere. Returns (the type function's step, the
+    method or None), or None when `expr` is not one call of a repo type function.
+    """
+    qualifier, _, name = expr.removesuffix("()").rpartition(".")
+    if not expr.endswith("()") or "(" in qualifier or not name[:1].isupper():
+        return None
+    found = _visible_statics(index.get((group, _key(name, "zig"))), caller, static_memo)
+    step, factory = _resolve_one(found, caller, lineage, qualifier or None, cache, typed, typed_scope)
+    if step not in _FACTORY_STEPS or factory is None or factory.kind != "function":
+        return None
+    end = unit_ends.get((factory.path, factory.line), 0)
+    inside = [
+        d
+        for d in (member.all.defs if member else [])
+        if d.path == factory.path and d.kind == "function" and factory.line < d.line <= end
+    ]
+    # the returned `struct { ... }` has no name of its own; a method of a named one is taken only when alone
+    direct = [d for d in inside if not d.owner_key] or inside
+    return step, direct[0] if len(direct) == 1 else None
+
+
 def resolve_calls(
     parsed_files: list[dict[str, Any]],
     dependency_edges: list[dict[str, Any]] | None = None,
@@ -3618,19 +4026,34 @@ def resolve_calls(
             if d.kind == "class":
                 class_files.setdefault(key, set()).add(d.path)
     static_memo: dict[tuple[int, str], _Bucket] = {}
+    unit_ends = _unit_ends(parsed_files)
+    unit_returns = _unit_returns(parsed_files)
 
     repo_class_self_types: dict[tuple[str, str], dict[str, str]] = {}
+    repo_names = repo_module_names(str(f.get("path", "")) for f in parsed_files)
+    self_bindings: list[tuple[tuple[str, str], dict[str, str], frozenset[str]]] = []  # #11127
+    class_body_attrs: set[tuple[tuple[str, str], str]] = set()
     func_return_types: dict[tuple[str, str], str] = {}
     for pf in parsed_files:
         plang = str(pf.get("lang_id") or "").lower()
         if plang not in ("python", "embedded_python"):
             continue
         pgroup = _group(plang)
+        file_outside = outside_names(pf, repo_names)
         for unit in pf.get("functions", []) or []:
+            # #11127: a class body's bindings are the module unit's facts, one more binding of `self.x`
+            for body_cls, facts in class_body_facts(unit.get("calls_out_receiver_types") or {}).items():
+                body_key = (pgroup, _key(body_cls, plang))
+                self_bindings.append((body_key, facts, file_outside))
+                class_body_attrs.update(
+                    (body_key, q) for q in facts if q.startswith("self.") and NONE_PREFIX + q not in facts
+                )
             pcls = unit.get("parent_class_name")
             if pcls:
                 cls_map = repo_class_self_types.setdefault((pgroup, _key(str(pcls), plang)), {})
-                for q, c in (unit.get("calls_out_receiver_types") or {}).items():
+                facts = unit.get("calls_out_receiver_types") or {}
+                self_bindings.append(((pgroup, _key(str(pcls), plang)), facts, file_outside))
+                for q, c in facts.items():
                     if q.startswith("self."):
                         if q in cls_map and cls_map[q] != c:
                             cls_map[q] = ""
@@ -3645,10 +4068,25 @@ def resolve_calls(
                 else:
                     func_return_types.setdefault(rkey, str(rtype))
 
+    for body_key, q in class_body_attrs:
+        # a class-body binding also replaces a base class's origin for the name (`inherit_self_facts`)
+        repo_class_self_types.setdefault(body_key, {}).setdefault(q, "")
+    for origin_class, origins in class_self_origins(self_bindings).items():
+        repo_class_self_types.setdefault(origin_class, {}).update(origins)
+        for q, origin in origins.items():
+            attr = q.removeprefix(ORIGIN_PREFIX)
+            if (origin_class, attr) in class_body_attrs:
+                repo_class_self_types[origin_class][ORIGIN_PREFIX + "cls." + attr[5:]] = origin
+
+    js_exports = _js_export_tables(parsed_files, namespace_aliases or {})
+
     for f in parsed_files:
         src_path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
         group = _scoped_group(lang, src_path)  # #9964
+        outside: frozenset[str] = frozenset()
+        if lang in ("python", "embedded_python"):
+            outside = outside_names(f, repo_names) | {OUTSIDE_ORIGIN}
         file_aliases = (namespace_aliases or {}).get(src_path, {})
         if lang in _INCLUDE_VISIBILITY_LANGS:
             visible, depth, closure = _c_visibility(imports, src_path, lang, c_sources, closures)
@@ -3679,6 +4117,11 @@ def resolve_calls(
         if lang == "rust":
             caller.rust = rust_tree
         caller.class_files = class_files
+        if lang in ("javascript", "typescript"):
+            caller.js_imports = _js_import_bindings(file_aliases)
+            caller.js_exports, caller.js_stars = js_exports, star_exports or {}
+        if lang == "java":
+            caller.java_imports = tuple(str(i) for i in f.get("raw_imports") or ())
         lang_counts = by_lang.setdefault(lang, Counter())
         file_parents: dict[str, set[str]] = {}
         super_stems: dict[str, set[str]] = {}
@@ -3708,7 +4151,9 @@ def resolve_calls(
             if unit.get("calls_only") and lang not in ("javascript", "typescript"):
                 # `@...` keys are C type facts (#9042), no receiver of anything
                 held = unit.get("calls_out_receiver_types") or {}
-                module_types.update({q: c for q, c in held.items() if not q.startswith("@")})
+                module_types.update(
+                    {q: c for q, c in held.items() if not q.startswith("@") or q.startswith(ORIGIN_PREFIX)}
+                )
 
         def qual_lineage(cls_name: str, _g: str = group, _l: str = lang) -> list[str]:
             return _lineage(cls_name, _g, _l, parents) if _is_class(index, _g, cls_name, _l) else []
@@ -3775,7 +4220,8 @@ def resolve_calls(
             if pcls and lang in ("python", "embedded_python"):
                 # `self.<attr>` types set in any method of the class or a base hold in every method
                 for owner_key in reversed(_lineage(str(pcls), group, lang, parents)):
-                    self_types.update(repo_class_self_types.get((group, owner_key), {}))
+                    inherit_self_facts(self_types, repo_class_self_types.get((group, owner_key), {}))
+                drop_rebound_origins(self_types, func.get("calls_out_receiver_types") or {})
             receiver_types = {**module_types, **self_types, **(func.get("calls_out_receiver_types") or {})}
             chains: dict[str, str] = {}  # local -> the constructor chain it is bound to, as written
             if lang in _NEW_MESSAGE_LANGS:
@@ -3820,7 +4266,16 @@ def resolve_calls(
                 q: _lineage(c, group, lang, parents)
                 for q, c in receiver_types.items()
                 if c
+                and receiver_types.get(ORIGIN_PREFIX + q) not in outside  # #10711: `threading.Event()`
                 and lang != "zig"  # #10126: a Zig type here is always a `std` one, no repo class
+                # #10711: a type imported from outside is that package's, not a repo class of the same name
+                and not (
+                    lang in ("javascript", "typescript")
+                    and (
+                        _JS_IMPORT_NAME_PREFIX + str(c) in caller.aliases
+                        or _js_outside_namespace(q, receiver_types, caller, f.get("namespace_imports") or {})
+                    )
+                )
                 and (
                     _is_unique_class(index, group, str(c), lang)
                     if lang in _GUARD_ONLY_RECEIVER_TYPES
@@ -3947,10 +4402,83 @@ def resolve_calls(
                 # #6266: a C++ constructor's bare initializer-list entry is a call only to a base class
                 init_only = kind == "call" and bool(options) and all(q == INIT_LIST_QUALIFIER for q in options)
                 options = list(dict.fromkeys(None if q == INIT_LIST_QUALIFIER else q for q in options))
+                if kind == "call" and f"@param:{callee}" in receiver_types:
+                    # #10709: the bare spelling calls the function's own parameter; only `x.cb()` can name a def
+                    options = [q for q in options if q]
+                    if not options:
+                        # #11127: `const { add } = createAdder()`: the factory's own nested `add`
+                        # `factory#member` after `const { add: plus } = createAdder()`: `plus` is the nested `add`
+                        factory_expr, _, member = str(receiver_types.get(f"@factory:{callee}") or "").partition("#")
+                        factory_qual, _, factory = factory_expr.rpartition(".")
+                        if not factory or f"@param:{factory}" in receiver_types:
+                            continue
+                        found = index.get((group, _key(factory, lang)))
+                        factory_step, factory_def = _resolve_one(
+                            _visible_statics(found, caller, static_memo),
+                            caller,
+                            own_lineage if factory in main_defs else lineage,
+                            factory_qual,
+                            cache,
+                            typed,
+                            typed_scope,
+                            qual_lineage,
+                        )
+                        if member.isdigit():
+                            # `const [plus] = createAdder()`: what the factory's returned array holds at that place
+                            at = int(member)
+                            names = unit_returns.get((factory_def.path, factory_def.line), []) if factory_def else []
+                            if at >= len(names) or not names[at]:
+                                continue
+                            member = names[at]
+                        if member:
+                            bucket = _visible_statics(index.get((group, _key(member, lang))), caller, static_memo)
+                        if (
+                            factory_step not in _FACTORY_STEPS
+                            or factory_def is None
+                            or factory_def.kind != "function"
+                            or bucket is None
+                        ):
+                            continue
+                        factory_end = unit_ends.get((factory_def.path, factory_def.line), 0)
+                        returned = [
+                            d
+                            for d in bucket.all.defs
+                            if d.path == factory_def.path
+                            and d.kind == "function"
+                            and factory_def.line < d.line <= factory_end
+                        ]
+                        if not returned:
+                            continue
+                        nested_def = min(returned, key=lambda d: d.line)
+                        by_step[factory_step] += 1
+                        lang_counts[RESOLUTION_OF_STEP[factory_step]] += 1
+                        sites.append(
+                            {
+                                "src_path": src_path,
+                                "src_name": caller_name,
+                                "src_line": caller_line,
+                                "src_synthetic": bool(func.get("is_synthetic_slice")),
+                                "callee": callee,
+                                "kind": kind,
+                                "qualifier": "",
+                                "step": factory_step,
+                                "resolution": RESOLUTION_OF_STEP[factory_step],
+                                "candidates": bucket.all.n_paths,
+                                "dst_path": nested_def.path,
+                                "dst_name": nested_def.name,
+                                "dst_line": nested_def.line,
+                                "dst_kind": nested_def.kind,
+                                "dst_class_path": None,
+                                "dst_class_name": None,
+                            }
+                        )
+                        continue
 
                 if lang == "zig":
                     # #10126: one row per (unit, callee): a `std` receiver gives no link and does not speak for the others
                     options = [q for q in options if not str(receiver_types.get(q) or q).startswith("std.")] or options
+
+                js_imports: dict[str, str] = f.get("namespace_imports") or {}
 
                 def _resolve_option(
                     q: str | None,
@@ -3965,6 +4493,7 @@ def resolve_calls(
                     _kind: str = kind,
                     _group: str = group,
                     _lang: str = lang,
+                    _js_imports: dict[str, str] = js_imports,
                     _receiver_types: dict[str, str] = receiver_types,
                     _where: _Cref | None = cref,
                     _chains: dict[str, str] = chains,
@@ -3993,8 +4522,37 @@ def resolve_calls(
                         if member is not None:
                             step_ = ("typed" if local else "qualified") if member[0] else "none"
                             return step_, member[1], q
+                    if (
+                        _lang in ("javascript", "typescript")
+                        and q == "<expr>"
+                        and _expr_chains.get(_callee)
+                        and all(_js_node_io_chain(ch, _js_imports) for ch in _expr_chains[_callee])
+                    ):
+                        return "none", None, q  # #11127: chained on a Node call (`net.connect(80).once(`)
                     if q == "<expr>" and _kind == "call" and _expr_chains.get(_callee):
                         best: tuple[str, _Definition | None, str | None] = ("none", None, q)
+                        if _lang == "zig":
+                            results = [
+                                _zig_type_member(
+                                    ch,
+                                    _bucket,
+                                    index,
+                                    _group,
+                                    _caller,
+                                    _lineage,
+                                    cache,
+                                    _typed,
+                                    _typed_scope,
+                                    static_memo,
+                                    unit_ends,
+                                )
+                                for ch in _expr_chains[_callee]
+                            ]
+                            for hit in results:
+                                if hit is not None and hit[1] is not None:
+                                    return hit[0], hit[1], "<expr>"
+                            if all(hit is not None for hit in results):
+                                return "none", None, q  # the type is known and declares no such method
                         for ch in _expr_chains[_callee]:
                             ch_hit = _resolve_call_return_type(
                                 ch,
@@ -4028,6 +4586,10 @@ def resolve_calls(
                                     best = (st, d, "<expr>")
                         if best[1] is not None:
                             return best[0], best[1], best[2]
+                        if _lang == "java" and all(
+                            _java_jdk_chain(ch, _caller.java_imports) for ch in _expr_chains[_callee]
+                        ):
+                            return "none", None, q  # #10711: the JDK's result, not a repo method of the same name
                     if (
                         _lang == "kotlin"
                         and _kind == "call"
@@ -4059,7 +4621,22 @@ def resolve_calls(
                         ops = index.get((_group, _key("operator " + _callee, _lang)))
                         st, d = _resolve_one(ops, _caller, _lineage, None, cache)
                         return (st, d, q) if st in ("class", "receiver") else ("none", None, q)
-                    st, d = _resolve_one(_bucket, _caller, _lineage, q, cache, _typed, _typed_scope, _qual_lineage)
+                    external_base = (
+                        _lang == "java"
+                        and q == "this"
+                        and any(not _is_class(index, _group, k, _lang) for k in _lineage[1:])
+                    )
+                    if _kind == "call" and not q and _callee in _caller.js_imports:
+
+                        def _named(wanted: str, g: str = _group, lg: str = _lang) -> list[_Definition]:
+                            held = index.get((g, _key(wanted, lg)))
+                            return held.all.defs if held else []
+
+                        if (imported_bare := _js_imported_bare(_named, _caller, _callee)) is not None:
+                            return imported_bare[0], imported_bare[1], q
+                    st, d = _resolve_one(
+                        _bucket, _caller, _lineage, q, cache, _typed, _typed_scope, _qual_lineage, external_base
+                    )
                     return st, d, q
 
                 step, dst, used = _resolve_option(options[0])
@@ -4070,7 +4647,17 @@ def resolve_calls(
                 if kind == "call" and dst is not None and dst.shape != EXTENSION_SHAPE and used and used not in typed:
                     recv_t = str(receiver_types.get(used) or "")
                     external_recv = False
-                    if lang in ("csharp", "kotlin"):
+                    if lang in ("javascript", "typescript"):
+                        # #10711: `new PassThrough()` imported from outside, or a callback's `res` under
+                        # `http.request(..)`: the package's object, whatever repo class has the method
+                        origin = str(receiver_types.get(f"@from:{used}") or "")
+                        file_imports: Any = f.get("namespace_imports") or {}
+                        external_recv = (
+                            _JS_IMPORT_NAME_PREFIX + recv_t in caller.aliases
+                            or _js_node_io_head(origin, file_imports)
+                            or _js_outside_namespace(used, receiver_types, caller, file_imports)
+                        )
+                    elif lang in ("csharp", "kotlin"):
                         # #8161 (PR 5): a receiver declared with a type the repo does not define (`BinaryReader _reader`,
                         # `PropertyInfo p`) or a keyword type (`char.IsWhiteSpace`) is a library object: only an
                         # extension method of the repo can answer it, never a repo method that shares the name.
@@ -4081,6 +4668,18 @@ def resolve_calls(
                         external_recv = bool(recv_t) and len(recv_t) > 1 and not _is_class(index, group, recv_t, lang)
                     elif lang == "java":
                         external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
+                    elif lang in ("python", "embedded_python"):
+                        # #10711/#10712: `sys.exit()`, or `done = threading.Event(); done.set()`
+                        own = func.get("calls_out_receiver_types") or {}
+                        external_recv = is_outside_receiver(
+                            used, own, receiver_types, local_heads, outside
+                        ) or is_outside_class_attribute(
+                            used,
+                            _lineage(used.split(".", 1)[0], group, lang, parents),
+                            group,
+                            repo_class_self_types,
+                            local_heads,
+                        )
                     elif lang == "cpp":
                         external_recv = recv_t.startswith("std::")
                     elif lang == "zig":

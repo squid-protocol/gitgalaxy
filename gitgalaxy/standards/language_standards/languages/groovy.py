@@ -42,6 +42,12 @@ DEFINITION: dict[str, Any] = {
     # EXECUTION SIGNATURES
     "shebangs": ["groovy"],
     # LEXICAL FAMILY
+    # #11127: `import a.b.C` is .../a/b/C.groovy (or C.java), so a candidate must end in a/b/C even when it
+    # is the only C: `org.junit.Assert` never binds a local x/Assert.groovy (network_risk_sensor.py).
+    "import_path_mirrors_module_path": True,
+    # #11127: `import static a.b.C.member` and a nested `a.b.Outer.Inner` name something inside a class
+    # file; when the full name resolves to nothing the resolver retries the enclosing class.
+    "imports_may_name_member": True,
     "lexical_family": "standard_block",
     # #3641: group 2 of `_dependency_capture` is a `.groovy` path a script loads from its own
     # directory (`loadScript(new File("${scriptDir}/x.groovy"))`), recorded as `./x.groovy`. A `./`
@@ -636,7 +642,13 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(r"\b(synchronized|ReentrantLock|ReadWriteLock|Semaphore|Lock|Mutex)\b"),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # BUG FIX: `@Immutable` is `@`-prefixed -- same leading-\b bug.
-        "immutability_locks": re.compile(r"\bfinal\b|@Immutable"),
+        # #11125: `final` on a class or method locks a hierarchy, not data (C2). `def (a, b) =` is still a binding.
+        "immutability_locks": re.compile(
+            r"\bfinal\b(?![ \t]+(?:(?:static|synchronized|native|strictfp|abstract|public|protected|private)[ \t]+){0,4}"
+            r"(?:(?:class|interface|trait|record)\b|(?:<[^;(){}=\n]{0,120}>[ \t]*)?"
+            r"(?:[\w.$]+(?:<[^;(){}=\n]{0,120}>)?(?:\[\])*[ \t]+)?(?!def\b)[\w$]+[ \t]*\())"
+            r"|@Immutable"
+        ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(close|dispose|shutdown)\b\s*\("),
         # 47. encapsulation (Private Scope: private/static/_name)

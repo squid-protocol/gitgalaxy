@@ -73,6 +73,16 @@ in `tests/equivalence/infeasible_outcomes/<case>.json`.
   leaves undefined, so `carddemo-intcalc` `8b0eeee56a` is `undefined-by-ibm`. No kill can be recorded (the unmutated port
   differs from the COBOL run there too): the evidence is that `port-differs` attack, and the mutant is named in
   `det_mutation.RULED_UNDEFINED`. Another program or mutant needs its own ruling.
+  **KEY-LN 26, CBSTM03B only (owner, 2026-12-21, o571, #11193):** CardDemo CBSTM03B with a LK-M03B-KEY-LN of 26 is a
+  reference modification past the 25-byte LK-M03B-KEY, which IBM leaves undefined and GnuCOBOL refuses, so
+  `carddemo-cbstm03b` `b0a0dbd3bf` is `undefined-by-ibm`. No kill can be recorded: the evidence is that `refused` attack,
+  and the mutant is named in `det_mutation.RULED_UNDEFINED`. This mutant only (`9f2227302c` and the rest unchanged).
+  **Non-numeric ACCT-ID, CBSTM03A only (owner, 2026-12-22, #11193):** CardDemo CBSTM03A `f6287a0ed1` (the STRING delimiter
+  of ST-ACCT-ID) is separated only by an ACCT-ID holding 'X' or '*', non-digit data in a numeric DISPLAY key, so it is
+  `undefined-by-ibm`. No kill can be recorded (the unmutated port cannot load such a record): the evidence is that
+  `port-differs` attack, and the mutant is named in `det_mutation.RULED_UNDEFINED`. This mutant only.
+* **CBSTM03B null DTO (owner, 2026-12-22, #11193):** `carddemo-cbstm03b` `073664bc44` deletes the early return the Java
+  port takes when its DTO argument is null. A COBOL CALL cannot pass a null DTO, so it is `unreachable`.
 * Report it by name with counts (the evidence report's "undefined by IBM" line). Never as proven, never as infeasible: an
   input does reach it, and IBM does not say what happens.
 * The branch bar is taken net of it, as of stated infeasible outcomes; a proof that reaches one still refutes the entry.
@@ -134,3 +144,37 @@ PUT path can LINK HCP1BU01, whose source COPYs a member the health estate does n
   each borrowed member is recorded (source repo, commit, path, licence, case) in `estate_health_apis.md` and the register.
   Borrowed members do not become ladder programs. Ask before cloning a new repo to find a callee. HCPRESTW's chain is not
   borrowed yet: two of GenApp's programs have holes until the forge sees them (`estate_health_apis.md`, "Not here").
+
+### 12. L5 and gap entries nothing still measures (owner, 2026-12-21, #11662)
+A `harness-gap` / `case-gap` entry in `det_mutation_survivors/<case>.json` is **open work by its own text**, never
+accounted (`det_mutation.ACCOUNTED` is `equivalent`, `unreachable`, `undefined-by-ibm`; `det_mutation.GAPS` is the other
+two). A live survivor holding one is unaccounted and keeps its program at L4 -- that part always worked.
+* **The hole (measured 2026-12-21):** a ledger is a superset of its entry's survivors and nothing drops an entry when
+  its mutant leaves the sample, while `account` walks only the entry's `survived`. So a gap entry whose mutant the run
+  no longer carries was read by nothing, and five cases sat at L5 holding 78 such entries -- the port moved, the
+  mutation site changed id, and a named weakness went quiet instead of being closed.
+* **Ruling: no L6 rung.** An L6 of "L5 plus every gap closed" was proposed and **declined**: 147 of 164 cases would
+  have had it free on day one, it restates what L5 already claims rather than raising the bar, and a third of the
+  entries it would flag are closed gaps nobody deleted. A rung needs a distinct, independently-earned condition --
+  the same test the issue itself applied against L7-L10.
+* **Instead, L5 notices.** A gap entry is **orphaned** when the current entry neither carries its mutant as a survivor
+  nor killed it (`det_mutation.orphaned`). Any orphaned entry keeps the program at **L4** until it is deleted (the gap
+  really is closed) or re-triaged against today's port. This is the staleness family of #5862, not a new level.
+* A gap entry whose mutant the entry **killed** is not orphaned: the kill is the evidence the gap closed. It is stale
+  bookkeeping to delete (`det_mutation.refuted`'s note already says so) and does not hold the program down.
+* `tests/tools/l5_gap_report.py` lists both kinds per case (`--l5-only`, `--ids CASE`).
+
+### 13. L5 floats (owner, 2026-12-22)
+The L5 definition is unchanged: every surviving mutant accounted `equivalent`, `unreachable` or `undefined-by-ibm`.
+What changed is that nothing records it. Like L0-L4 and S0-S4 it is read at report time from the latest run.
+* The runs (`det_mutation/`) and the verdicts the nightly settles from the port's text (`det_mutation_auto/`) are not
+  on main: Evidence Refresh publishes them to the `generated` branch (`det_mutation.py fetch` reads them back). A
+  missing, stale or unreadable run reads as L4.
+* **No PR earns or keeps L5.** Never restate survivors or re-run a ledger because a PR moved a port or a case, and add
+  no test or CI job that asserts a case is at L5 (or a count of L5 cases). Tests of the tool use fixtures.
+* The notes (`det_mutation_survivors/`) stay on main and are optional: write one to raise a case. CI checks only that
+  a new note is honest (an attack on record, no one template on many mutants).
+* A stated mutant that a run kills is a report warning: remove the note.
+* A translator change that indents a line, or adds one like it, re-keys its mutant. The nightly carries an
+  `equivalent` / `unreachable` verdict to the new id only when the file, method, operator and line before / after are
+  the same and it is the only such site in both ports (`det_mutation.carried`). Anything else stays unstated.

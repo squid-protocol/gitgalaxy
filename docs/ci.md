@@ -71,6 +71,25 @@ An `action_required` from an app that never validates a pull request (`pr_check.
 is neutral: Azure posts "Skipped due to merge conflicts" on a conflicting PR and never replaces it, so after the conflict
 was fixed it held #7673's `ci-gate` red with every other check green. A conflict is read from `mergeable_state` instead.
 
+- **GitHub's refusal outranks the shepherd's own reading (#11619, #11606).** The shepherd reads one verdict per check
+  name (the newest run that says something), so a head that ran a workflow twice reads green as soon as either copy
+  passes. Branch protection does not: the earlier red run stays on the commit and its required check stays unsatisfied,
+  so auto-merge never fires. Both PRs above sat that way for a day -- `shepherd:merge` on, auto-merge on, no status
+  label, nothing failing by the shepherd's reckoning and nothing merging. A pass now treats that disagreement as a
+  fact about the head: when a labelled, non-draft PR has auto-merge on, every check the shepherd reads is finished and
+  green, every required check has reported, and GitHub has still called it `blocked` for 30 minutes
+  (`STUCK_GRACE`), the shepherd reruns the runs its own reading hid (`pr_check.superseded_failures`) and, when there is
+  nothing left to rerun, posts the digest and sets `shepherd:needs-fix` instead of leaving the PR looking healthy. The
+  two copies came from the drop-to-draft cycle, see the next rule.
+- **A cancelled run is not rerun once a newer run replaced it (#11670).** Dropping a new head to draft cancels its runs,
+  and `ready_for_review` starts a fresh copy of each. A matrix job cancelled before it expanded leaves a check named
+  `shard ${{ matrix.shard }}`, which the fresh copy never reports, so it stayed failed and the shepherd reran the whole
+  old run as soon as the fresh one finished: 16 of the 120 PRs merged up to 2026-12-22, 138-355 runner minutes each in
+  the 8 measured. `pr_check.runs_from_suites` now leaves out a run's cancelled checks when a newer run of the same
+  workflow and event on that head ended in success or failure. Failed checks are never left out, a copy still running
+  replaces nothing, and neither does a run that ended `skipped`, as every heavy run started on a draft does. The REST fallback has no workflow identity and
+  reads as before.
+
 Every check that can hold a PR is listed in `tests/tools/gate_controls.py` with the test that proves it can fail (#7155).
 `python tests/tools/gate_controls.py` prints the ones with no proof yet; that count may only go down. The list covers every workflow, not only PR ones: main, nightly and release checks carry a `trigger`, a gate that is one job of a workflow names it (`job`), and a workflow that holds nothing is in `NOT_GATES` with the reason.
 
@@ -83,7 +102,7 @@ Every check that can hold a PR is listed in `tests/tools/gate_controls.py` with 
   - A gate in a cancelled run ends `cancelled`, not `skipped`: 77 of 78 main Smoke runs of 2026-10-21..24 that reached `full-suite` under this same condition (the 78th ended `success`), and the check run on the commit said the same in the 3 sampled. None was `skipped`, the result that reads as green. On a PR too: in run 41321330516, `shard` and `db2`, whose `if:` carries `!cancelled()`, never started and ended `cancelled`.
   - GitHub counts only `success`, `skipped` and `neutral` as a passing required check. `cancelled` is not one of them.
   - A job that hits `timeout-minutes` also reports `cancelled`, but the run lives on and `cancelled()` stays false, so the gate runs and its own step fails (run 41330481108 on the scratch branch: a timed-out needed job, a single leg and a matrix leg, each left a `!cancelled()` gate at `failure`). Each gate's shell is unchanged; `tests/tools/test_cancelled_gates.py` runs it on `cancelled` inputs.
-  - `pr_check.classify` files a cancelled check as failed, `ci_digest` triages it `infra`, so `ci-gate` stays `pending` while the shepherd reruns it. The one exception was already there: a same-name success on the same SHA wins, because that tree was proven.
+  - `pr_check.classify` files a cancelled check as failed, `ci_digest` triages it `infra`, so `ci-gate` stays `pending` while the shepherd reruns it. Two exceptions: a same-name success on the same SHA wins, because that tree was proven, and a run replaced by a newer finished run of its workflow is left out (#11670, above).
   - Do not add another condition to these `if:`s. A false `if:` that is not a cancel is a `skipped` job, which reads as green. `test_cancelled_gates.py` pins the exact text.
 - **Permissions.** The request labels are honoured only from collaborators with `write`, `maintain` or `admin`.
 
@@ -272,6 +291,8 @@ Reading it: the register change runs the tests that read it (acceptance met). Th
 **Case records (2026-10-29, #6278 item 5, slice 9).** `tests/equivalence/infeasible_outcomes/*.json` and `tests/equivalence/det_mutation/*.json` now plan `select` through `named_data_targets`: the tests that name the directory or the case id as a word (16 and 5 test files name the directories), direct only, plus `TREE_GUARDS`. The case-agnostic readers that glob all of `tests/equivalence` are not followed (a closure through `evidence_report` / `proof_sweep` is 654 files); the nightly full run is the net for them. `tests/equivalence/<case>/case.json`, `<case>.json` and the C / SQL fixtures stay `full`. Replay of the 60 newest merged PRs touching these directories: 8 PRs, 3 flip full to select (#7001, #6996, #6978); the other 5 also change a `case.json` or an engine file with no mapping. Next blockers: `<case>/case.json` data (about 30 of 150), `.github/workflows/*.yml` (10), `tests/tools` non-Python files (about 15), golden-master snapshots (7).
 
 **Workflow files (2026-10-29, #6278 item 5, slice 10).** `.github/workflows/*.yml` now plans `select` through `workflow_targets`: the tests that name the workflows directory (`workflows`, `.github`) or the file by name or stem, direct only (88 test files today, the pin tests that glob every workflow), plus `TREE_GUARDS`. A closure through the helpers that name `workflows` is 677 files, so a test that reads a workflow only through a helper is not selected; the nightly full run is the net for it. Subdirectories, scripts and other `.github/` files stay `full`.
+
+**Sizing a `select` run (#11754).** A `select` run was one part with one full-run part's timeout; a translator change selects enough det-port tests to pass it (~33 min against a 30 min cap, #11690, #11731). `suite_shard_plan.py --smoke --select` now sizes it from the selected tests' own seconds (a selected file with no seconds weighs the average file), and each part runs its `pytest-split` share. A job cut at its time limit on a rerun is triaged `real`, not `infra` (`ci_digest.capped_again`): a rerun replays the same plan.
 
 **tests/tools data and scripts (2026-10-30, #6278 item 5, slice 11).** A `.json`, `.txt`, `.sh` or `.js` file directly under `tests/tools/` or `tests/tools/box/` (`wrapper_labels.json`, `docs_read_by_tests.txt`, `box/heavy-run.sh`, `ci_retry.sh`, `ts_callgraph.js`) now plans `select` through `named_data_targets`: the tests that name the file, its stem or the stem without `_baseline` / `_ledger` as a word, direct only, plus `TREE_GUARDS`; a file no test names (`worktree_env.sh`, `pin_*.sh`: a workflow or a person runs it) stays `full`. Not mapped: `README.md` (the stem names every doc), the language adapters and Go / Java sources in subdirectories, and `doom_speedrun/callgraph_baseline.json` (read by `callgraph_oracle.py`, a helper no test names; a closure through it is 654 files). Replay, no coverage map, 150 newest merged PRs: select 48 to 50, full 102 to 100 (engine PRs still need the map: `engine_select` is 0 without it).
 

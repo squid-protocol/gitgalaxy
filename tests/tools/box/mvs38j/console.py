@@ -1,6 +1,6 @@
 """A minimal telnet client for Hercules' 3215 console (device 001F, port 3270): JCL oracle tier 2 (#8414).
 
-Internal use only until counsel answers Q16. Stdlib only. The SMP stages of Jay Moseley's sysgen (smp1.cnf, smp2.cnf)
+Stdlib only. The SMP stages of Jay Moseley's sysgen (smp1.cnf, smp2.cnf)
 run on the telnet 3215 at 001F, not on the integrated 1052-C `/` console `sysgen.py` uses for the stand-alone programs.
 The client answers option negotiation by refusing everything except suppress-go-ahead, binary, echo and terminal-type (it
 identifies as ANSI: Hercules attaches the 3215 only after that), strips IAC

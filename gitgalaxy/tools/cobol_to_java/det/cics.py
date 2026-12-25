@@ -8,6 +8,7 @@ between them and the program's own bytes -- nothing is taken from a test case.""
 from __future__ import annotations
 
 import re
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
@@ -20,7 +21,7 @@ from gitgalaxy.standards.cics.commands.assign import (
 )
 from gitgalaxy.standards.cics.commands.handles import AID_KEYS  # noqa: F401 -- the conditions mixin reads it here
 from gitgalaxy.standards.cics.commands.task import DATE_FORMS, NUMBER_FORMS
-from gitgalaxy.standards.cics.commands.terminal import MAP_OPTIONS
+from gitgalaxy.standards.cics.commands.terminal import MAP_OPTIONS  # noqa: F401 -- tests read it here
 from gitgalaxy.standards.cics.resp import DFHRESP  # noqa: F401 -- tests and the conditions mixin read it here
 from gitgalaxy.tools.cobol_to_java.det import cics_filecontrol as FC
 from gitgalaxy.tools.cobol_to_java.det import expr as E
@@ -38,6 +39,7 @@ from gitgalaxy.tools.cobol_to_java.det.cics_common import (  # noqa: F401 -- re-
     _option,
     _requires,
     jstr,
+    parse_exec,
     region_page,
 )
 from gitgalaxy.tools.cobol_to_java.det.cics_conditions import ConditionCommands  # #5274
@@ -162,68 +164,6 @@ def check_options(words: list[str], opts: dict) -> None:
     bad = [o for o in opts if o not in allowed]
     if bad:
         raise CicsError(SPEC[key].refusal_message(bad))
-
-
-# ---- the EXEC text ----------------------------------------------------------------------------------------------
-# an option with no argument that can come first, so is never a verb word (#4413: RECEIVE NOTRUNCATE INTO(...))
-_BARE_OPTIONS = ("NOTRUNCATE", "NOHANDLE")  # (#4737: ASKTIME NOHANDLE)
-# a second word that is an option of the verb before it, never a verb word (#5119: IBM's own `READ UPDATE DATASET(...)`)
-_SECOND_OPTIONS = {
-    "READ": ("UPDATE",),
-    "READNEXT": ("UPDATE",),
-    "READPREV": ("UPDATE",),
-    "POST": ("AFTER", "AT"),  # #5079 (X63): POST AFTER SECONDS(n)
-}
-
-
-def parse_exec(text: str) -> tuple[list[str], dict[str, str | None]]:
-    """EXEC CICS VERB [VERB2] OPT(arg) OPT ... END-EXEC -> ([verb words], {option: arg text or None})."""
-    # END-EXEC from the start of its blank run (or right after the EXEC CICS), possessive: linear (#3641)
-    body = re.sub(r"(?is)^\s*EXEC\s+CICS\s+|(?:(?<!\s)\s*+|(?<=\s))END-EXEC\s*+\.?\s*+$", "", text).strip()
-    words: list[str] = []
-    opts: dict[str, str | None] = {}
-    i = 0
-    while i < len(body):
-        if body[i].isspace():
-            i += 1
-            continue
-        m = re.match(r"[A-Za-z0-9-]+", body[i:])
-        if not m:
-            raise CicsError(f"cannot read {body[i : i + 20]!r}")
-        name = m.group(0).upper()
-        i += m.end()
-        j = i
-        while j < len(body) and body[j].isspace():
-            j += 1
-        if j < len(body) and body[j] == "(":
-            depth, k, quote = 0, j, None
-            while k < len(body):
-                ch = body[k]
-                if quote:
-                    if ch == quote:
-                        quote = None
-                elif ch in "'\"":
-                    quote = ch
-                elif ch == "(":
-                    depth += 1
-                elif ch == ")":
-                    depth -= 1
-                    if depth == 0:
-                        break
-                k += 1
-            opts[name] = body[j + 1 : k].strip()
-            i = k + 1
-        elif (
-            not opts
-            and len(words) < 2
-            and name not in MAP_OPTIONS
-            and name not in _BARE_OPTIONS
-            and not (words and name in _SECOND_OPTIONS.get(words[0], ()))
-        ):
-            words.append(name)
-        else:
-            opts[name] = None
-    return words, opts
 
 
 # ---- the generated DTOs ----------------------------------------------------------------------------------------
@@ -544,6 +484,12 @@ class Cics(
         # there (`rcode_cmd`: the command being translated is one)
         self.eibrcode_read = False
         self.rcode_cmd = False
+        # #10822: the typed INTO items of the command being translated (packed into their bytes as its operand), whose
+        # unpack runs before the outcome (RESP / HANDLE jump); `_unpacked`: an outcome already carries them
+        self._unpacks: dict[str, None] = {}
+        self._unpacked = False
+        self._receiving = False
+        self._kinds: tuple[str, ...] | None = None  # `into_field`'s
         # #4528: the region's code page (region_page), set by program._translate; `region_used`: the port declares
         # REGION (a TS command moves bytes between the program's storage and the region)
         self.region = region_page(None)
@@ -608,12 +554,34 @@ class Cics(
         return f"{self.g.num(e)}.longValue()"
 
     def field(self, text: str) -> str:
-        return self.g.field_expr(self.ref(text))
+        ref = self.ref(text)
+        if self._receiving:
+            return self.g.receiver(ref, self._unpacks, kinds=self._kinds)
+        return self.g.field_expr(ref)
+
+    def into_field(self, text: str, kinds: tuple[str, ...] | None = None) -> str:
+        """#10822: a data area an EXEC CICS command writes (INTO or any other option). A typed `X` item (or a plain alias of one) stays
+        typed: its bytes are packed before the command (command()), written through this operand and read back by
+        outcome() -- before a RESP store or a HANDLE jump -- or at the command's end. Any other operand is `field`'s.
+        `kinds`: the typed kinds this writer may leave in the item (Gen.receiver)."""
+        with self.receiving(True, kinds):
+            area = self.field  # (the same operand path as `field`: audited with it, #8058)
+            return area(text)
+
+    @contextmanager
+    def receiving(self, on: bool, kinds: tuple[str, ...] | None = None):
+        """`field`, inside this with `on`, is `into_field`."""
+        self._receiving, self._kinds = on, kinds
+        try:
+            yield
+        finally:
+            self._receiving, self._kinds = False, None
 
     def read_field(self, text: str) -> str:
-        """An operand the command only reads (FROM): a typed group's bytes need no unpack after it."""
-        with self.g.reading():
-            return self.field(text)
+        """An operand the command only reads (FROM, a READ's RIDFLD): nothing to unpack after it. #10822: a typed
+        item, text or number (or a plain alias of one), stays typed, its bytes packed as the operand (`Gen.operand`);
+        any other is `field`'s."""
+        return self.g.operand(self.ref(text))
 
     def linkage_record(self, text: str) -> bool:
         """Whether the operand is a LINKAGE 01 record (a SET ADDRESS OF can window it onto a larger block)."""
@@ -632,8 +600,10 @@ class Cics(
     def outcome(self, opts: dict, resp: str, resp2: str, ind: str) -> list[str]:
         """After a command: EIBRESP, (EIBRCODE,) then RESP / RESP2 when given; else a condition other than NORMAL goes to its
         HANDLE CONDITION label, or (NOHANDLE aside) takes CICS's default action, an abend."""
-        out = [f"{ind}Cobol.store({self.g.eib('EIBRESP')}, BigDecimal.valueOf({resp}), false, CS);",
-               f"{ind}Cobol.store({self.g.eib('EIBRESP2')}, BigDecimal.valueOf({resp2}), false, CS);"]  # fmt: skip
+        out = [f"{ind}{u}" for u in self._unpacks]  # #10822: the typed INTO items, before any store or jump
+        self._unpacked = self._unpacked or bool(self._unpacks)
+        out += [f"{ind}Cobol.store({self.g.eib('EIBRESP')}, BigDecimal.valueOf({resp}), false, CS);",
+                f"{ind}Cobol.store({self.g.eib('EIBRESP2')}, BigDecimal.valueOf({resp2}), false, CS);"]  # fmt: skip
         if self.rcode_cmd:  # #5126 (X64): as the stub's GGCRCOD, before a condition's jump; unstated, the field is left
             out.append(f"{ind}if ({resp} != 0 && task.rcode() != null) {self.g.eib('EIBRCODE')}.putRaw(task.rcode());")
         if "RESP" in opts:
@@ -811,8 +781,7 @@ class Cics(
         r = self.ref(opts["COMMAREA"])
         size = self.size(opts["COMMAREA"])
         cls = self.dto_for(r, size, program)
-        with self.g.reading():  # RETURN / XCTL only read it (a LINK's write-back is the caller's own code)
-            f = self.g.field_expr(r)
+        f = self.g.operand(r)  # RETURN / XCTL only read it: #10822: a typed item stays typed, packed where it lives
         dto = f"out_{cls}({f}.storage(), {f}.offset())"
         length = self.int_(opts["LENGTH"]) if opts.get("LENGTH") else "null"
         d = self.gp.dto(cls)
@@ -847,8 +816,7 @@ class Cics(
         the target's DFHCOMMAREA as they are -- a numeric field holding spaces too, which the DTO reads as a number."""
         r = self.ref(opts["COMMAREA"])
         cls = self.dto_for(r, self.size(opts["COMMAREA"]), program)
-        with self.g.reading():
-            f = self.g.field_expr(r)
+        f = self.g.operand(r)
         return f"Cobol.commarea({f}, {self.gp.dto(cls).size}).bytes"
 
     # -- files
@@ -910,7 +878,14 @@ class Cics(
             self.rcode_cmd = bool(
                 words[:1] and " ".join(words) in EIBDS_VERBS and (opts.get("FILE") or opts.get("DATASET"))
             )
+        outer = (self._unpacks, self._unpacked)
+        self._unpacks, self._unpacked = {}, False
         lines = self._command(text, ind)
+        if self._unpacks and not self._unpacked:  # (a command with no outcome: its INTO items read back at its end)
+            lines = [*lines, *(f"{ind}{u}" for u in self._unpacks)]
+        # #10822: each is read back whatever the command did, so its bytes are packed first, outside any `if` of its write
+        lines = self.pack_first(lines, ind)
+        self._unpacks, self._unpacked = outer
         self.rcode_cmd = False
         if self.eibds_read or self.handle_abend:
             words, opts = parse_exec(text)
@@ -921,6 +896,49 @@ class Cics(
                 if self.eibds_read:
                     return [f"{ind}Cobol.move({self.text(file)}, {self.g.eib('EIBDS')}, CS);", *lines]
         return lines
+
+    def overrun_bytes(self, opts: dict) -> None:
+        """#10822: a LINK / XCTL LENGTH longer than its COMMAREA, or one not known here, hands the other program the
+        storage that follows the area in the record: the items there are used through their bytes. A file WRITE /
+        REWRITE reads FROM's record the same way (`record_from`)."""
+        length = opts.get("LENGTH")
+        file = opts.get("FILE") or opts.get("DATASET")
+        source = opts.get("COMMAREA") or (opts.get("FROM") if file else None)
+        if not length or not source or not getattr(self.g, "lifted", None):
+            return
+        try:
+            area = self.g.resolve(self.ref(source))
+        except (CicsError, Untranslatable, E.ExprError):
+            return
+        n = self.constant_int(length)
+        if area.record is None or (n is not None and n <= area.size):
+            return
+        after, items = area.offset + area.size, [area.record]
+        while items:
+            it = items.pop()
+            items += it.children
+            if it.offset >= after and id(it) in self.g.lifted:
+                self.g.violate(it)
+
+    def pack_first(self, lines: list[str], ind: str) -> list[str]:
+        """The command's Java with each typed item it writes packed ahead of it. An operand is the item's `pack_x()`
+        call, so a command naming one holder twice (two reference modifications, an item and its alias) would pack the
+        old value again over its first write: it packs once, into a local the operands then use."""
+        packs = []
+        for unpack in self._unpacks:
+            call = unpack.removeprefix("un").removesuffix(";")
+            holder = call.removeprefix("pack_").removesuffix("()")
+            aliases = [a for a, h in self.g.alias_helpers.items() if h == holder]
+            # (`(?<!\w)`: not the tail of `unpack_x()`)
+            names = {call: "", **{f"packed_{a}()": a for a in aliases}}
+            if sum(len(re.findall(rf"(?<!\w){re.escape(n)}", ln)) for n in names for ln in lines) < 2:
+                packs.append(f"{ind}{call};")
+                continue
+            names[call] = self.g.tmpname("held")
+            packs.append(f"{ind}Field {names[call]} = {call};")
+            for n, local in names.items():
+                lines = [re.sub(rf"(?<!\w){re.escape(n)}", local, ln) for ln in lines]
+        return [*packs, *lines]
 
     def _command(self, text: str, ind: str) -> list[str]:
         words, opts = parse_exec(text)
@@ -938,6 +956,7 @@ class Cics(
         verb = " ".join(words)
         check_options(words, opts)  # #4411: an option the translation would ignore is refused first
         key = command_key(words, opts)
+        self.overrun_bytes(opts)
         for dispatch in COMMAND_FAMILIES:
             lines = dispatch(self, words, verb, key, opts, ind)
             if lines is not None:

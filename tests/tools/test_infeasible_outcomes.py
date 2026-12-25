@@ -79,6 +79,19 @@ def test_load_reads_a_directory_and_the_old_single_file(tmp_path):
     assert io.load(tmp_path / "nothing") == {}
 
 
+def test_one_case_is_read_without_the_others_files(tmp_path):
+    """#11750: `stated(case)` decoded every case's file. A sibling that cannot be decoded shows a reader that still does."""
+    d = tmp_path / "infeasible_outcomes"
+    io.write_case("c", [E], d)
+    (tmp_path / "infeasible_outcomes.json").write_text(json.dumps({"cases": {"old": [E]}}))
+    (d / "other.json").write_text("not JSON")
+    with pytest.raises(json.JSONDecodeError):
+        io.load(d)
+    assert io.load(d, "c")["c"] == [E] and io.load(d, "old")["old"] == [E]  # the old single file still applies
+    assert io.stated("c", d) == io.stated("old", d) == [dict(E, key="P:9:true")]
+    assert io.stated("nope", d) == []
+
+
 PARA = {"unit": "6000-EXIT", "kind": "PARAGRAPH", "outcome": "entered", "family": "G", "reason": "no caller gets here"}
 
 

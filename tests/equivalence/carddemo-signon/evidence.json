@@ -7,7 +7,7 @@
   "paths": [
    "tests/equivalence/carddemo-signon/port/service/Cosgn00cService.java"
   ],
-  "sha256": "17283346f34df7d54d55fd86d90ae705af992ffeb577b5d38684ff3f1fff4901",
+  "sha256": "dea82af8e54a1b76c830c1d0d1bd87c2dbfc3fa2743cb2204d5a6f5ab0fc3623",
   "entry_points": [
    "handleTransaction",
    "runTask"
@@ -19,14 +19,14 @@
     "tests/equivalence/carddemo-signon/port/**"
    ],
    "files": 1,
-   "sha256": "17283346f34df7d54d55fd86d90ae705af992ffeb577b5d38684ff3f1fff4901"
+   "sha256": "dea82af8e54a1b76c830c1d0d1bd87c2dbfc3fa2743cb2204d5a6f5ab0fc3623"
   },
   "case": {
    "paths": [
     "tests/equivalence/carddemo-signon/**"
    ],
    "files": 2,
-   "sha256": "3f4c4cdf8fc0828a20db96668ddcf40ad93893a549df27c889d90309de2661f3"
+   "sha256": "33ab710067becb28fde937b2c142e9d901ff5b12526c75609eba3deb2145ad60"
   },
   "harness": {
    "paths": [
@@ -59,10 +59,10 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "0831eaacb37a7da0182525b11f3450dd76ca147f823daceaf61b9f5349efeae8",
+   "sha256": "4abc98b5d12b5e78ebb401f25a93b0d49132667bffb7694b830d504231838ab6",
    "components": {
-    "harness:cics": "eab0e6818bc0514030281a236715a1cb9a419e858d31a2a6ffd6d62d9c2b6686",
-    "harness:core": "317cee86e3804cdef859ed3680f1691c4a244d6a340a9c74ad1dd1258b35491f"
+    "harness:cics": "4330e902d28a30041f347acac65c6f4566163c40b824b82e5a32336062b1dd9d",
+    "harness:core": "5458a42f97a6eccbec74d38bf857349269721f23c58a91124542b4c5be9250ea"
    }
   },
   "oracle": {
@@ -79,43 +79,44 @@
     "tests/equivalence/ims/ggdli.c"
    ],
    "files": 62,
-   "sha256": "52b6dc0d092d1d04ae6cc01a392924680f0aa34661d8655c8d2f300f8da77879",
+   "sha256": "44a924a23125105a0046ae388ae44deff9fb75b4e89a5cb4dfc9626930b00856",
    "components": {
-    "oracle:cics-stub": "2278c2f79291b205d68483f2ca2c36053fb912af2ae20879ec007dcb8834e95b",
+    "oracle:cics-stub": "ae4f3d5f35c8b8464c7c5681bffea0c4e305378d22ebf955f790fdc1d0b4e14e",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
-    "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
+    "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
    }
   },
   "generator": {
    "paths": [
     "gitgalaxy/tools/cobol_to_java/**"
    ],
-   "files": 188,
-   "sha256": "d2704dd2ba11cde1a0e97f711e93ff76958e1388816203828e1e4e7e6c6a40df",
+   "files": 201,
+   "sha256": "e60b0914a2dcd6c1f10274d3fdb5eff6f8b7301fb7095547d683cd00f282a89b",
    "components": {
-    "generator:core": "61c7822fe4ecb5d06eb1e690e632c6fb565e8af628d8f1163f5a1f023a6aaebd",
+    "generator:core": "e4020a6e10f4990afa00ef2a2fb19f94d5e8209f4737b56ae053f1d59bd774b4",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "2c25cea092a11bf76ab7bcccd9e70641d647d84f1ed4a0b6ad5ae18d32596b4d",
-    "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
-    "generator:det/cics_conditions": "c2abb45bfc9eba1f265db47a5b34f41a21ea27de20d322aa7c011325632bcc9f",
-    "generator:det/cics_containers": "5b77c5c49588c57c834c64958976ad77180f7a66d297ced327a010314d655e96",
-    "generator:det/cics_counters": "494271d107d6554da2b7436d5c882f6c92db2141bb3b97c8fff218194d4993c4",
+    "generator:det/cics": "9b58ee586ce9bd68550f7b85eee62877140849d0e490d056313259160cb03490",
+    "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
+    "generator:det/cics_conditions": "10429e8f5131ac3b094ebe0e93d00743b3790645570e60d03c1f312256a3d712",
+    "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
+    "generator:det/cics_counters": "d1bd4ea1023a3e6cfe2184ad2611b4a6da3ceddfb7f5e4366bb8f7f843cb4e43",
     "generator:det/cics_faults": "863ce608ce8e183fe37350ba17f59b2176ce20452e1ebe86cb6b7ae6109fdb4e",
-    "generator:det/cics_filecontrol": "d53b17e2687d23af58033859fcab364aac594272a8134eea7e6b8df3de7703ea",
-    "generator:det/cics_program": "149c6194ff068a6758dc994eeb216768dd4264e5d060da56cebd5d7da5398a5f",
-    "generator:det/cics_queues": "0ad690c3e8132ee2c8ab6c28177e5069625a4d8821a374d3f9d69ba3a930e914",
-    "generator:det/cics_storage": "07b9418c57c5656977b3410a0101c7313e69b6dacd6d410750abbb750ad698b6",
-    "generator:det/cics_system": "2f9aed35e311ed43ffa83b5fb9ecd535c8b85cb4fb62c3a64604b683c3b8abeb",
-    "generator:det/cics_taskcontrol": "d25af58fbbb9a367274e13b481e36c1a4f1012c7fc11618e278345a51af432b9",
-    "generator:det/cics_terminal": "6b3bab93e910dd1f2c4544fad58471e6d45784d863cd5f46f2e245cc76c49977",
-    "generator:det/cics_web": "d99f731a399051290955dc150fb6b24f7b806f34522a7a4431a08f86f90300b2",
+    "generator:det/cics_filecontrol": "5f806d162849e4ecff182413e0c1867ebd83ee3a6259a9bce393a679cca3391d",
+    "generator:det/cics_program": "d674b680e2e1b561abf033f94185aa329f104f997165a318aece2ccbc1080feb",
+    "generator:det/cics_queues": "10b86e0e2cb07064da1d87a640d0bcc486f99b6978d60aab03446a1d6270f7ac",
+    "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
+    "generator:det/cics_system": "344f650a04a1cd4e037531aad0a5f5959b437c902de446bc1b4dd8e85baf81cf",
+    "generator:det/cics_taskcontrol": "4d2c89af78dff3a2aaa4ad21b263f72bf1289b83c1ad1dc3b8d06dbb81288ecb",
+    "generator:det/cics_terminal": "a1aa4a046e2f0ea4514695b7cd88caaae9c6a20c02a4621dd373c8834eb30d99",
+    "generator:det/cics_web": "7807fff0848dca7baeab06110bb463854174c348a980163db45940b45bfd1b41",
     "generator:det/cvda": "894dce1a06a317be4fee0935fba219b066ef141e48f783953a5fe85c16338e26",
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
-    "generator:det/hlasm": "7fe66c142eb3336c80e8ba18b17474c647e19f0de98cecd45f9e443c1610cc4e",
-    "generator:det/layout": "d9acbf102e0097d7a76d1ddca8fd9f4b946f17471530a94747fc6171ea19e757",
+    "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
+    "generator:det/layout": "58138fcb0ba903f29003ebba949ee1cffec607e4ba8a58ac2527a1ee3f6faf5d",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
-    "generator:det/source": "b009fc02e0401d45d7d05470fa6a2316aaaf1ae057d50d42871b596bd96450d8"
+    "generator:det/source": "cf0946cd70362969a6833e7d08eea7c4a77c9379f4a4c4ea617b80231a5f0c90",
+    "generator:det/stmt": "010061dfe5ee77aeeab83c43cab967ea77e15da58588c54406f4ffa41da2f0f5"
    }
   },
   "corpus": {
@@ -201,15 +202,15 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "2448a5cc06212043a5260a51e4b1228d89aaf31f98c9906089a18a7371e5be8a"
+   "sha256": "36ccb05577ddc69b334eaee8ef35b7ba8e801cd3cf1bd4ab2365bbd42b4b7992"
   },
-  "digest": "144b47241e1c60b5d43b8547c11222ad341cce8b1924badd8d11037dba7ec08d"
+  "digest": "32d45c37c232019d3334b024b94c8711d2a36ba6097be89c569aaca341059aa4"
  },
  "proof": {
-  "at": "2026-12-18T15:07:55Z",
+  "at": "2026-12-25T13:36:53Z",
   "verdict": "proven",
-  "runs": 26,
-  "fault_runs": 5,
+  "runs": 35,
+  "fault_runs": 10,
   "environments": null,
   "outputs": {
    "first-entry": {
@@ -447,6 +448,78 @@
      "RECEIVE-MAP",
      "XCTL"
     ]
+   },
+   "recv-map-invreq": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "RETURN",
+     "SEND-MAP"
+    ]
+   },
+   "send-map-invreq": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "ABEND",
+     "RECEIVE-MAP"
+    ]
+   },
+   "send-text-invreq": {
+    "equal": 1,
+    "records": 1,
+    "commands": [
+     "ABEND"
+    ]
+   },
+   "send-map-invmpsz": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "ABEND",
+     "RECEIVE-MAP"
+    ]
+   },
+   "send-text-tsioerr": {
+    "equal": 1,
+    "records": 1,
+    "commands": [
+     "ABEND"
+    ]
+   },
+   "pf24-key": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "RETURN",
+     "SEND-MAP"
+    ]
+   },
+   "all-screen-fields-empty-password": {
+    "equal": 3,
+    "records": 3,
+    "commands": [
+     "RECEIVE-MAP",
+     "RETURN",
+     "SEND-MAP"
+    ]
+   },
+   "aid-null": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "RETURN",
+     "SEND-MAP"
+    ]
+   },
+   "plain-entry-full-commarea-user": {
+    "equal": 2,
+    "records": 2,
+    "commands": [
+     "READ",
+     "RECEIVE-MAP",
+     "XCTL"
+    ]
    }
   },
   "return_code_equal": null,
@@ -455,16 +528,16 @@
   "java_failed": false,
   "facade": {
    "verdict": "proven",
-   "runs": 26,
-   "passed": 26,
+   "runs": 35,
+   "passed": 35,
    "entry_points": [
     "handleTransaction"
    ],
    "failed": [],
    "error": null
   },
-  "harness_commit": "64853733d504e17af9ed810a566b5a757d71f5a4",
-  "inputs_digest": "144b47241e1c60b5d43b8547c11222ad341cce8b1924badd8d11037dba7ec08d"
+  "harness_commit": "8a816fa770052256d0afe0a386fc288c6716dff6+uncommitted",
+  "inputs_digest": "32d45c37c232019d3334b024b94c8711d2a36ba6097be89c569aaca341059aa4"
  },
  "coverage": {
   "paragraphs": {
@@ -481,7 +554,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "144b47241e1c60b5d43b8547c11222ad341cce8b1924badd8d11037dba7ec08d"
+  "inputs_digest": "32d45c37c232019d3334b024b94c8711d2a36ba6097be89c569aaca341059aa4"
  },
  "reach": {
   "entry_points": [
@@ -510,19 +583,19 @@
    {
     "class": "Cosgn00cService",
     "method": "handleLink",
-    "line": 356,
+    "line": 382,
     "kind": "left_as_generated"
    },
    {
     "class": "Cosgn00cService",
     "method": "xctlCoadm01c",
-    "line": 366,
+    "line": 392,
     "kind": "left_as_generated"
    },
    {
     "class": "Cosgn00cService",
     "method": "xctlComen01c",
-    "line": 372,
+    "line": 398,
     "kind": "left_as_generated"
    }
   ],
@@ -533,7 +606,7 @@
    "ported_unproven": 0
   },
   "generated_compared": true,
-  "port_sha256": "17283346f34df7d54d55fd86d90ae705af992ffeb577b5d38684ff3f1fff4901"
+  "port_sha256": "dea82af8e54a1b76c830c1d0d1bd87c2dbfc3fa2743cb2204d5a6f5ab0fc3623"
  },
  "mutation": {
   "commit": "bcb4f6f82",
@@ -602,7 +675,7 @@
    },
    {
     "path": "tests/equivalence/cics/ggcics.c",
-    "sha256": "890a382e9dd66fe8928fc3eafcbce96222b3d0381f545b9065eb20ffc484ec45"
+    "sha256": "b49c71ca864690e9d551018d21d920fbca2a54f5d16f3da42d5fc8408b799d8d"
    },
    {
     "path": "tests/equivalence/cics/ggcics_conditions.c",
@@ -626,7 +699,7 @@
    },
    {
     "path": "tests/equivalence/cics/ggcics_filecontrol.c",
-    "sha256": "bcf1c9d8735a997cbc83c807dca64ed1fae0337d499c6415010719bbbf503d80"
+    "sha256": "b144e14c8fde3e74613177b013d1012b3ef7929f4bb9278293f62a74136a3842"
    },
    {
     "path": "tests/equivalence/cics/ggcics_filewrite.c",
@@ -646,7 +719,7 @@
    },
    {
     "path": "tests/equivalence/cics/ggcics_spec.h",
-    "sha256": "320707d458e0ffaa2782481915b8654952fe2b12dc508e0373309313824b61d5"
+    "sha256": "aa6505059802d175891fa5cbeb4e70258a82607cc17b396c95e1ec770fb10551"
    },
    {
     "path": "tests/equivalence/cics/ggcics_storage.c",
@@ -662,7 +735,7 @@
    },
    {
     "path": "tests/equivalence/cics/ggcics_tempstorage.c",
-    "sha256": "c6da1bf09578792d2e899b3ae3a5d28a92fdfd7716d72099a7c7cb5405081dc2"
+    "sha256": "221860fcad2e61c2a81e3240c3d7e622844731439ba4e935781d45fb1c333bbd"
    },
    {
     "path": "tests/equivalence/cics/ggcics_terminal.c",
@@ -770,7 +843,7 @@
    },
    {
     "path": "tests/equivalence/faults/ggfault.c",
-    "sha256": "82f3e785fe10be99567675d29eb5b5d164c48df9a839394e9d85cfa5ef3a5049"
+    "sha256": "021cf0b3d596d4ee60f07728df39a01f2c272631d6bbbc75898b25d7bcc8feb7"
    },
    {
     "path": "tests/equivalence/gnucobol-db2.Dockerfile",
@@ -782,7 +855,7 @@
    },
    {
     "path": "tests/equivalence/ims/ggdli.c",
-    "sha256": "5e091ce791a8ba5329c71cc9d45bbdbce4d4ec60cb2b02b82e52f5cdd2f3ab69"
+    "sha256": "5fd303bc5d189d054ad368e97948ccbb8fe6eb6ec404ff927a00dfe22dbbb435"
    },
    {
     "path": "tests/equivalence/le/ceedays.c",
@@ -814,7 +887,7 @@
    },
    {
     "path": "tests/equivalence/le/mvswait.c",
-    "sha256": "ed25d9c9cf3b8f2c7a9e319fdc117bff0ff775b15c1c32b3e0d9c20c33d66321"
+    "sha256": "edcbfda1ea05ec251af630e9bf6e5bb4ddff8028e69684fc562067a908de4eec"
    },
    {
     "path": "tests/equivalence/le/zuidstck.c",
@@ -822,7 +895,7 @@
    },
    {
     "path": "tests/equivalence/le_conditions/ceecond.c",
-    "sha256": "fe4e7ddcd3e471285859c6a8f13340f71577405253cc1fc20e7c19712dc29854"
+    "sha256": "54a27ccb4e71d46827c2b6e95f30c5b248fda745f3908e4ca7bf22360c598620"
    },
    {
     "path": "tests/equivalence/le_conditions/ggframes.c",

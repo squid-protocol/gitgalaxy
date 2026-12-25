@@ -159,6 +159,85 @@
     }
    },
    "why": "#6072: the shipped unload holds only approved ('00') details, so an expired detail never took the declined arm of 4000-CHECK-IF-EXPIRED (PA-AUTH-RESP-CODE = '00' false: the declined count and amount are subtracted). A declined detail copied from unload record 59 (an expired one, 0-based as skip counts) and inserted after it, with the next sequence time, reaches it on both sides (#6995 per-fault ims_seed)"
+  },
+  {
+   "name": "recent-detail-default",
+   "sysin": "XX 00002 00005 Y",
+   "plan": [],
+   "ims_seed": {
+    "DBPAUTP0": {
+     "insert": [
+      {
+       "after": 0,
+       "segment": "PAUTDTL1",
+       "like": 1,
+       "fields": {
+        "PA-AUTH-DATE-9C": 76695
+       }
+      }
+     ]
+    }
+   },
+   "why": "#11193: a non-numeric expiry takes the default of 5 days, and a detail one day old (copied from unload record 1, 0-based) is kept under it"
+  },
+  {
+   "name": "negative-date-key",
+   "sysin": "13 00002 00005 Y",
+   "plan": [],
+   "ims_seed": {
+    "DBPAUTP0": {
+     "insert": [
+      {
+       "after": 0,
+       "segment": "PAUTDTL1",
+       "like": 1,
+       "fields": {
+        "PA-AUTH-DATE-9C": -23201
+       }
+      }
+     ]
+    }
+   },
+   "why": "#11193: a negative inverted date makes 99999 - PA-AUTH-DATE-9C six digits, and WS-AUTH-DATE keeps five"
+  },
+  {
+   "name": "freq-blank-display-each",
+   "sysin": "13     1     1 N",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GN",
+     "nth": 3,
+     "status": "AM"
+    }
+   ],
+   "why": "#11193: a checkpoint frequency and a display frequency of four blanks and a 1 are both kept, so every summary takes a CHKP and every CHKP DISPLAYs; the third GN answers AM so the step ends"
+  },
+  {
+   "name": "freq-inner-blank",
+   "sysin": "13 5   1     1 N",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GN",
+     "nth": 3,
+     "status": "AM"
+    }
+   ],
+   "why": "#11193: a checkpoint frequency beginning with 5 never sorts below the 8-digit count, so no CHKP is taken in the loop"
+  },
+  {
+   "name": "freq-all-zero-digits",
+   "sysin": "13 00000     1 N",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GN",
+     "nth": 3,
+     "status": "AM"
+    }
+   ],
+   "why": "#11193: five zeros are not equal to the literal 0 as characters, so the frequency is kept and every summary takes a CHKP"
   }
  ]
 }

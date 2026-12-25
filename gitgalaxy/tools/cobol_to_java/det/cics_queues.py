@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Any
 
+from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     CicsError,
     _arg,
@@ -69,7 +70,9 @@ class QueueCommands:
                         ind + "    " + g.store_into(self.ref(_arg(opts[o])), f"BigDecimal.valueOf({r}[{i}])", False)
                     )
             if "TRANSID" in wanted:
-                lines.append(f"{ind}    Cobol.move(task.tdTransid({queue}), {self.field(_arg(opts['TRANSID']))}, CS);")
+                lines.append(
+                    f"{ind}    Cobol.move(task.tdTransid({queue}), {self.into_field(_arg(opts['TRANSID']))}, CS);"
+                )
             return [*lines, f"{ind}}}", *self.outcome(opts, f"{r}[0]", f"{r}[1]", ind)]
         if verb == "WRITEQ TD":
             r = g.tmpname("resp")
@@ -110,7 +113,7 @@ class QueueCommands:
             ptr = self.pointer(setp)
             into, maxlen = None, "Integer.MAX_VALUE"  # IBM gives SET no most: LENGTH is only set
         else:
-            into = self.field(_arg(opts["INTO"]))
+            into = self.into_field(_arg(opts["INTO"]))
             maxlen = self.int_(_arg(opts["LENGTH"])) if opts.get("LENGTH") else f"{into}.length()"
         nos = ", true" if "NOSUSPEND" in opts else ""
         out = [f"{ind}CicsTask.TdResult {r} = task.readqTd({self.name(_arg(opts['QUEUE']))}, {maxlen}{nos});"]
@@ -119,8 +122,8 @@ class QueueCommands:
         else:
             out.append(f"{ind}if ({r}.data() != null) DetCics.readTd({into}, {r}.data().getBytes(CS));")
         if opts.get("LENGTH") and re.fullmatch(r"(?is)\d+|LENGTH\s+OF\s+.+", opts["LENGTH"].strip()) is None:
-            out.append(f"{ind}if ({r}.length() >= 0) Cobol.store({self.field(_arg(opts['LENGTH']))}, "
-                       f"BigDecimal.valueOf({r}.length()), false, CS);")  # fmt: skip
+            set_back = g.store_into(self.ref(_arg(opts["LENGTH"])), f"BigDecimal.valueOf({r}.length())", False)
+            out.append(f"{ind}if ({r}.length() >= 0) {set_back}")
         return out + self.outcome(opts, f"{r}.resp()", "0", ind)
 
     def ts_queue(self, verb: str, opts: dict, ind: str) -> list[str]:
@@ -153,7 +156,7 @@ class QueueCommands:
                 out.append(f"{ind}CicsTask.TsResult {r} = task.writeqTs({queue}, {data});")
                 if opts.get("ITEM"):  # the item number assigned
                     out.append(
-                        f"{ind}Cobol.store({self.field(_arg(opts['ITEM']))}, BigDecimal.valueOf({r}.item()), false, CS);"
+                        ind + g.store_into(self.ref(_arg(opts["ITEM"])), f"BigDecimal.valueOf({r}.item())", False)
                     )
         else:
             setp = opts.get("SET")
@@ -167,7 +170,7 @@ class QueueCommands:
                 ptr = self.pointer(setp)
                 into, maxlen = None, "Integer.MAX_VALUE"  # IBM gives SET no most: LENGTH is only set
             else:
-                into = self.field(_arg(opts.get("INTO")))
+                into = self.into_field(_arg(opts.get("INTO")))
                 maxlen = self.int_(_arg(opts["LENGTH"])) if opts.get("LENGTH") else f"{into}.length()"
             if "NEXT" in opts or not opts.get("ITEM"):
                 out.append(f"{ind}CicsTask.TsResult {r} = task.readqTsNext({queue}, {maxlen});")
@@ -184,14 +187,17 @@ class QueueCommands:
                 )
             # #4737: LENGTH(LENGTH OF x) / a literal is the most the program takes; CICS's length goes to a temporary
             if opts.get("LENGTH") and re.fullmatch(r"(?is)\d+|LENGTH\s+OF\s+.+", opts["LENGTH"].strip()) is None:
-                out.append(f"{ind}if ({r}.length() >= 0) Cobol.store({self.field(_arg(opts['LENGTH']))}, "
-                           f"BigDecimal.valueOf({r}.length()), false, CS);")  # fmt: skip
+                text, took = _arg(opts["LENGTH"]), f"BigDecimal.valueOf({r}.length())"
+                length, lift = self.operand(text), getattr(g, "lift", None)
+                if lift is not None and isinstance(length, E.Ref) and lift(length):  # #10822: typed: assigned
+                    set_back = g.store_into(length, took, False)
+                else:
+                    set_back = f"Cobol.store({self.field(text)}, {took}, false, CS);"
+                out.append(f"{ind}if ({r}.length() >= 0) {set_back}")
             if opts.get("ITEM") and "NEXT" in opts:
-                out.append(
-                    f"{ind}Cobol.store({self.field(_arg(opts['ITEM']))}, BigDecimal.valueOf({r}.item()), false, CS);"
-                )
+                out.append(ind + g.store_into(self.ref(_arg(opts["ITEM"])), f"BigDecimal.valueOf({r}.item())", False))
         if opts.get("NUMITEMS"):
             out.append(
-                f"{ind}Cobol.store({self.field(_arg(opts['NUMITEMS']))}, BigDecimal.valueOf({r}.numItems()), false, CS);"
+                ind + g.store_into(self.ref(_arg(opts["NUMITEMS"])), f"BigDecimal.valueOf({r}.numItems())", False)
             )
         return out + self.outcome(opts, f"DetCics.resp({r}.resp())", "0", ind)

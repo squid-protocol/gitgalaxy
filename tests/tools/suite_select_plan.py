@@ -75,6 +75,9 @@ TREE_GUARDS = (
     "tests/cobol_mainframe/test_proof_reach.py",
     "tests/tools/test_posix_only_imports_4934.py",
     "tests/tools/test_no_file_uri_string_surgery_10000.py",
+    # one word in any test's comment can move what ground truth reads (#11982)
+    "tests/tools/test_ground_truth_plan.py",
+    "tests/tools/test_change_classifier.py",
 )
 
 

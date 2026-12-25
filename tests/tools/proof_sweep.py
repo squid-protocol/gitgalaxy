@@ -3,6 +3,10 @@
 
     python tests/tools/proof_sweep.py --work DIR [--det-only | --model-only] [--jobs 2] [--faults all] [--skip-db2]
 
+--java-like (with --det-only --no-ratchet) proves the Java-like profile (java_spot.PROFILE: structured, typed, groups,
+idiomatic) instead of det_port's default dispatch ports; a prototype switch such as GITGALAXY_DET_PROTO=inline exists only
+there (#10911). The baseline and the coverage ledger describe the default ports, so the ratchet is not applied.
+
 Two sweeps, as the det-port skill's checklists ask after a runtime or harness change:
   det    every equivalence case translated and proven (det_port.py run --all-cases);
   model  every committed model-written port (a case with port/) proven as committed (equivalence.py run --faults).
@@ -233,6 +237,9 @@ def retry_slow_translations(results: dict[str, dict], work: Path, jobs: int, fau
     return done
 
 
+DET_FLAGS: list[str] = []  # `det_port.py run` flags of the profile under proof (--java-like); empty: its defaults
+
+
 def det_sweep(
     work: Path, jobs: int, faults: str, skip_db2: bool = False, only: list[str] | None = None
 ) -> dict[str, dict]:
@@ -241,7 +248,7 @@ def det_sweep(
         work.mkdir(parents=True, exist_ok=True)
         return {}
     argv = [sys.executable, str(TOOLS / "det_port.py"), "run", *which, "--jobs", str(jobs), "--faults", faults,
-            "--work", str(work)]  # fmt: skip
+            "--work", str(work), *DET_FLAGS]  # fmt: skip
     subprocess.run(argv, cwd=REPO_ROOT, env=_env(), check=False, stdout=subprocess.DEVNULL)  # noqa: S603
     summary = json.loads((work / "summary.json").read_text(encoding="utf-8"))
     out = {}
@@ -411,7 +418,16 @@ def main() -> int:
     ap.add_argument("--durations", type=Path, default=DURATIONS,
                     help="the durations file --shard balances by and --update-durations writes (#5882: Evidence Refresh's Db2 "
                     "merge writes the Db2 cases' seconds to a file of their own, for det-sweep's plan to merge in)")  # fmt: skip
+    ap.add_argument("--java-like", action="store_true",
+                    help="prove the Java-like det ports (structured, typed, groups, idiomatic); needs --det-only "
+                    "--no-ratchet")  # fmt: skip
     args = ap.parse_args()
+    if args.java_like:
+        if not (args.det_only and args.no_ratchet) or args.update_durations or args.aggregate:
+            ap.error("--java-like needs --det-only --no-ratchet, without --aggregate / --update-durations")
+        import java_spot
+
+        DET_FLAGS[:] = java_spot.PROFILE
     if args.db2_only and args.skip_db2:
         ap.error("--db2-only and --skip-db2 leave out each other's cases")
     if args.aggregate:

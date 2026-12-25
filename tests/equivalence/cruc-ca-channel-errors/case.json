@@ -22,6 +22,18 @@
         "name": "CAERRCHAN",
         "containers": {}
       }
+    },
+    {
+      "name": "no-terminal",
+      "commarea": null,
+      "terminal": "CA06",
+      "termid": "",
+      "no_aid": true,
+      "why": "LINKed from a task with no terminal and no AID",
+      "channel": {
+        "name": "CAERRCHAN",
+        "containers": {}
+      }
     }
   ],
   "linked": true

@@ -45,6 +45,8 @@ _PERL_LITERAL = re.compile(
     ),
     re.MULTILINE,
 )
+# #10715: one quoted module name in a `use parent` / `use base` list.
+_QUOTED_NAME = r"""(?:'[^'\n]{0,200}'|"[^"\n]{0,200}")"""
 _PERL_BRACKETS = {"{": "}", "(": ")", "[": "]", "<": ">"}
 _PERL_BRACKET_TOKEN = re.compile(r"\\[\s\S]|[{}()\[\]<>]")
 _PERL_POD_END = re.compile(r"^=cut\b[^\n]*", re.MULTILINE)
@@ -319,6 +321,10 @@ DEFINITION: dict[str, Any] = {
     ),
     # #3554: `use A::B` is A/B.pm under an @INC root; `::` is the module path separator.
     "import_path_separator": "::",
+    # #10715: `use parent` / `use base` load the modules their argument list names (capture group 2).
+    "import_list_group": 2,
+    # A file's own name in its imports is another module (`use base qw(CGI)` in Bugzilla/CGI.pm).
+    "import_never_names_itself": True,
     # #3544: ...and a candidate must end in A/B even when it is the only B.pm.
     "import_path_mirrors_module_path": True,
     # #10128: a bareword `use` / `require` loads a `.pm`, never the `.t` or `.pl` sharing its stem.
@@ -683,7 +689,19 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*)*)",
+            + r"]*)*)"
+            # #10715: group 2, read only after `use parent` / `use base`: a `qw` list or quoted names. A leading
+            # `-norequire` matches neither, so nothing is loaded. Every repeat is bounded.
+            + r"(?=(?:\s{0,80}(?:\(\s{0,80})?("
+            + r"qw\s{0,8}(?:"
+            + "|".join(
+                (r"\([^()]{0,600}\)", r"\[[^\[\]]{0,600}\]", r"\{[^{}]{0,600}\}", r"<[^<>]{0,600}>", r"/[^/]{0,600}/")
+            )
+            + r")|"
+            + _QUOTED_NAME
+            + r"(?:\s{0,40},\s{0,40}"
+            + _QUOTED_NAME
+            + r"){0,20}))?)",
             re.M,
         ),
         # 25. ownership: Authorship metadata.

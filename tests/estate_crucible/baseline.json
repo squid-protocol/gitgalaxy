@@ -1,6 +1,6 @@
 {
  "format": "estate-crucible-baseline/1",
- "pinned_ref": "v0.11.0",
+ "pinned_ref": "v0.12.0",
  "key_generator": {
   "version": "0.4.0",
   "seed": 1,
@@ -132,6 +132,7 @@
   "H-0123": "PASS",
   "H-0124": "PASS",
   "H-0125": "PASS",
+  "H-0126": "PASS",
   "H-0129": "PASS",
   "H-0130": "PASS",
   "H-0131": "PASS",
@@ -150,53 +151,84 @@
   "H-0144": "PASS",
   "H-0145": "PASS",
   "H-0146": "PASS",
-  "H-0147": "PASS"
+  "H-0147": "PASS",
+  "H-0148": "PASS",
+  "H-0149": "PASS",
+  "H-0150": "PASS",
+  "H-0151": "PASS",
+  "H-0152": "PASS",
+  "H-0153": "PASS",
+  "H-0154": "PASS",
+  "H-0155": "PASS",
+  "H-0156": "PASS",
+  "H-0157": "PASS",
+  "H-0158": "PASS",
+  "H-0159": "PASS",
+  "H-0160": "PASS",
+  "H-0161": "PASS",
+  "H-0162": "PASS",
+  "H-0163": "PASS",
+  "H-0164": "PASS",
+  "H-0165": "PASS",
+  "H-0166": "PASS",
+  "H-0167": "PASS",
+  "H-0168": "PASS",
+  "H-0169": "PASS",
+  "H-0170": "PASS",
+  "H-0171": "PASS",
+  "H-0172": "PASS",
+  "H-0173": "PASS",
+  "H-0174": "PASS",
+  "H-0175": "PASS",
+  "H-0176": "PASS",
+  "H-0177": "PASS",
+  "H-0178": "PASS"
  },
  "channels": {
   "programs": {
-   "pass": 94,
+   "pass": 114,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "units": {
-   "pass": 264,
+   "pass": 329,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "edges": {
-   "pass": 330,
+   "pass": 511,
    "fail": 0,
    "missing": 1,
    "phantom": 2,
    "unscored": 0
   },
   "call_sites": {
-   "pass": 271,
+   "pass": 419,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "copies": {
-   "pass": 144,
+   "pass": 194,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "data_items": {
-   "pass": 1186,
+   "pass": 1507,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "layouts": {
-   "pass": 593,
+   "pass": 857,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
@@ -217,14 +249,14 @@
    "unscored": 0
   },
   "jcl_steps": {
-   "pass": 111,
+   "pass": 128,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "jcl_dds": {
-   "pass": 362,
+   "pass": 430,
    "fail": 0,
    "missing": 2,
    "phantom": 0,
@@ -245,7 +277,7 @@
    "unscored": 12
   },
   "dli_calls": {
-   "pass": 5,
+   "pass": 11,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
@@ -287,35 +319,35 @@
    "unscored": 0
   },
   "jcl_datasets": {
-   "pass": 209,
+   "pass": 260,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "file_control": {
-   "pass": 33,
+   "pass": 34,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "entry_points": {
-   "pass": 94,
+   "pass": 114,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "file_edges": {
-   "pass": 73,
+   "pass": 90,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
    "unscored": 0
   },
   "data_moves": {
-   "pass": 392,
+   "pass": 598,
    "fail": 0,
    "missing": 0,
    "phantom": 5,
@@ -329,7 +361,7 @@
    "unscored": 0
   },
   "gaps": {
-   "pass": 153,
+   "pass": 284,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
@@ -379,5 +411,5 @@
   "sql_statements|apps/CUST/cobol/CUSTDBIO.cbl|CALL @38 procedure PRODPROC.CUSTBAL": "unscored",
   "sql_statements|apps/CUST/cobol/CUSTDBIO.cbl|CALL @42 procedure CUSTAUDT": "unscored"
  },
- "checks_total": 4556
+ "checks_total": 6122
 }

@@ -14,29 +14,33 @@ command"):
   PARMS reach the program. A step with Db2 statements in the program still needs the Db2 oracle (a separate case).
 * One RUN only. Every other subcommand (BIND, REBIND, FREE, RETRY, SPUFI, ...), any other RUN keyword (CP, NOCP,
   IOSTAT ...), a PARMS that is not one quoted string and a second DSN is refused by name.
-* BIND / REBIND / FREE and a second RUN stay refused (#4890 checklist [c:dceb5ec5]) because executing one needs IBM
+* One exception (#11321, register Q12, ASSUMED): with `frees_ok`, `FREE PLAN(...)` / `FREE PACKAGE(...)` after the
+  RUN are returned in `Run.frees` and not run. They change the Db2 catalog, which the generated application does not
+  have. The batch forge asks for this only for a DSNTIAD step it stubs.
+* BIND / REBIND / FREE and a second RUN otherwise stay refused (#4890 checklist [c:dceb5ec5]) because executing one needs IBM
   text this repo does not hold: the oracle has no Db2 catalog, so what a subcommand leaves behind (SYSIBM.SYSPLAN /
   SYSPACKAGE rows, authorizations) can be read only by a later step, and IBM's Command Reference states the catalog
   effect but not how a later RUN PLAN(x) of a freed or rebound plan fails (that is in the Messages book, -805 and
   DSNE codes, not modelled). Each refusal names the chapter and the missing text (`_MISSING`). A burned program needs
-  them: GenApp `db2del.jcl` (RUN DSNTIAD, then FREE PACKAGE / FREE PLAN), CBSA `DB2BIND.jcl` (BIND PACKAGE / PLAN),
+  them: CBSA `DB2BIND.jcl` (BIND PACKAGE / PLAN),
   CardDemo `DB2FREE.ctl` and `CREADB21.jcl` (FREE PLAN / PACKAGE).
 """
 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .dfsort import Refused
 
 _NAME = r"[A-Za-z0-9@#$]{1,8}"
 # An install-time placeholder a sample's JCL asks the installer to replace (CBSA BANKDATA: "Change @DB2_SUBSYSTEM@ to
-# DBCG"). Accepted for the SSID only, which is recorded and never compared; PROGRAM stays a real load module name.
-_SSID = rf"(?:{_NAME}|@[A-Za-z][A-Za-z0-9_]*@)"
+# DBCG"; GenApp `db2cre.jcl`: `SYSTEM(<DB2SSID>)`). Accepted for the SSID only, which is recorded and never compared; PROGRAM stays a real load module name.
+_SSID = rf"(?:{_NAME}|@[A-Za-z][A-Za-z0-9_]*@|<[A-Za-z][A-Za-z0-9_]*>)"
 _KEY = re.compile(r"\s*([A-Za-z]+)\s*(?:\(\s*(.*?)\s*\))?(?=\s|$)", re.DOTALL)
 _PARMS = re.compile(r"\bPARMS?\s*\(\s*'((?:[^']|'')*)'\s*\)", re.IGNORECASE)
 _QUOTED = re.compile(r"'(?:[^']|'')*'")
+_FREE = re.compile(r"(?:PLAN|PACKAGE)\s*\([A-Za-z0-9@#$_.*, ]+\)", re.IGNORECASE)  # no other FREE keyword is read
 _ALLOWED = {"PROGRAM": "PROGRAM", "PROG": "PROGRAM", "PLAN": "PLAN", "LIB": "LIB", "PARMS": "PARMS", "PARM": "PARMS"}
 # `PARM` is PARMS abbreviated: IBM Db2 13 Application Programming and SQL Guide writes `RUN PROGRAM(DSNTIAUL)
 # PLAN(DSNTIBD1) PARM('SQL')` and `RUN PROGRAM(DSNTIAD) PLAN(DSNTIA!!) PARM('RC0')`; the Command Reference says some
@@ -68,6 +72,7 @@ class Run:
     plan: str | None
     lib: str | None
     parms: str | None  # the program's parameter string, quotes undoubled
+    frees: tuple[str, ...] = ()  # the FREE commands after the RUN, not run (`frees_ok` only)
 
 
 def _commands(text: str) -> list[str]:
@@ -107,9 +112,10 @@ def _operands(rest: str, verb: str) -> dict[str, str]:
     return found
 
 
-def parse(systsin: str) -> Run:
+def parse(systsin: str, frees_ok: bool = False) -> Run:
     """The one RUN PROGRAM in `systsin`; anything else is refused by name."""
     run: Run | None = None
+    frees: list[str] = []
     ssid: str | None = None
     seen_dsn = False
     for cmd in _commands(systsin):
@@ -144,6 +150,8 @@ def parse(systsin: str) -> Run:
             plan = ops.get("PLAN", "").strip().strip("'").upper() or None
             lib = ops.get("LIB", "").strip().strip("'") or None
             run = Run(prog, ssid, plan, lib, parms)
+        elif verb == "FREE" and frees_ok and run is not None and _FREE.fullmatch(rest.strip()):
+            frees.append(f"FREE {rest.strip().upper()}")
         elif verb == "END":
             if rest.strip():
                 raise Refused("an END with operands")
@@ -151,4 +159,4 @@ def parse(systsin: str) -> Run:
             raise Refused(f"the {verb} command ({_MISSING.get(verb, _OTHER)})")
     if run is None:
         raise Refused("no RUN PROGRAM")
-    return run
+    return replace(run, frees=tuple(frees))

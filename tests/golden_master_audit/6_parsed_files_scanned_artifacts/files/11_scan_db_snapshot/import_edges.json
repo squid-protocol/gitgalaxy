@@ -332,8 +332,7 @@
       ],
       "c/doom/w_wad.c": [
         "fcall:c/doom/i_system.c",
-        "fcall:c/doom/z_zone.c",
-        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m"
+        "fcall:c/doom/z_zone.c"
       ],
       "c/doom/z_zone.c": [
         "fcall:c/doom/i_system.c",
@@ -365,10 +364,6 @@
       "c/sqlite/lemon.c": [
         "fcall:assembly/xv6_x86_kernel/initcode.S",
         "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y"
-      ],
-      "c/sqlite/parse.y": [
-        "fcall:objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m",
-        "fcall:objective-c/worldwideweb/Anchor.m"
       ]
     },
     "cobol/Z-SMS-Gateway": {
@@ -1217,9 +1212,7 @@
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/fileio.c": [
         "fcall:assembly/xv6_x86_kernel/initcode.S",
-        "fcall:cobol/gnucobol_internals/numeric.c",
-        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
-        "fcall:objective-c/worldwideweb/Anchor.m"
+        "fcall:cobol/gnucobol_internals/numeric.c"
       ],
       "cobol/gnucobol_internals/parser.y": [
         "fcall:cobol/gnucobol_internals/codegen.c"
@@ -1326,11 +1319,6 @@
         "fcall:cpp/godot/variant.cpp"
       ]
     },
-    "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": [
-        "fcall:objective-c/worldwideweb/HyperText.m"
-      ]
-    },
     "cpp/powertoys": {
       "cpp/powertoys/FancyZones.cpp": [
         "import:cpp/powertoys/FancyZones.h"
@@ -1401,6 +1389,9 @@
       ],
       "crystal/crystal_stdlib_http/server_context.cr": [
         "import:crystal/crystal_stdlib_http/request.cr"
+      ],
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": [
+        "import:crystal/crystal_stdlib_http/server_handler.cr"
       ]
     },
     "crystal/kemal_framework": {
@@ -1410,6 +1401,9 @@
         "fcall:crystal/kemal_framework/kemal_config.cr",
         "fcall:crystal/kemal_framework/kemal_dsl.cr",
         "import:python/twisted/http.py"
+      ],
+      "crystal/kemal_framework/kemal_base_log_handler.cr": [
+        "import:crystal/crystal_stdlib_http/server_handler.cr"
       ],
       "crystal/kemal_framework/kemal_cli.cr": [
         "fcall:crystal/kemal_framework/kemal_config.cr"
@@ -1426,15 +1420,15 @@
         "fcall:crystal/kemal_framework/kemal_filter_handler.cr"
       ],
       "crystal/kemal_framework/kemal_exception_handler.cr": [
-        "fcall:crystal/crystal_stdlib_http/server_handler.cr",
-        "fcall:crystal/kemal_framework/kemal_config.cr"
+        "fcall:crystal/kemal_framework/kemal_config.cr",
+        "import:crystal/crystal_stdlib_http/server_handler.cr"
       ],
       "crystal/kemal_framework/kemal_filter_handler.cr": [
-        "fcall:crystal/crystal_stdlib_http/server_handler.cr",
-        "fcall:crystal/kemal_framework/kemal_config.cr"
+        "fcall:crystal/kemal_framework/kemal_config.cr",
+        "import:crystal/crystal_stdlib_http/server_handler.cr"
       ],
       "crystal/kemal_framework/kemal_handler.cr": [
-        "fcall:crystal/crystal_stdlib_http/server_handler.cr"
+        "import:crystal/crystal_stdlib_http/server_handler.cr"
       ]
     },
     "csd/carddemo": {
@@ -1741,6 +1735,9 @@
         "fcall:elixir/elixir_stdlib/calendar.ex",
         "fcall:elixir/elixir_stdlib/calendar_date_range.ex"
       ],
+      "elixir/elixir_stdlib/calendar_time.ex": [
+        "fcall:elixir/elixir_stdlib/calendar.ex"
+      ],
       "elixir/elixir_stdlib/code_fragment.ex": [
         "fcall:elixir/elixir_stdlib/access.ex",
         "fcall:elixir/elixir_stdlib/application.ex",
@@ -2023,19 +2020,6 @@
         "fcall:go/kubernetes/generic.go"
       ]
     },
-    "groovy/fineract_gradle_plugin": {
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": [
-        "import:kotlin/okhttp/Call.kt",
-        "import:php/magento2/Interceptor.php",
-        "import:swift/alamofire/Response.swift"
-      ],
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": [
-        "import:kotlin/okhttp/Call.kt"
-      ],
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": [
-        "import:perl/mojo/Template.pm"
-      ]
-    },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": [
         "fcall:groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_DomBuilder.groovy"
@@ -2054,8 +2038,7 @@
       ],
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_CleanAcceptedApiChanges.groovy": [
         "fcall:groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy",
-        "fcall:groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy",
-        "import:groovy/gradle/DefaultTask.java"
+        "fcall:groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy"
       ],
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": [
         "fcall:groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy",
@@ -2088,21 +2071,7 @@
         "fcall:groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy"
       ]
     },
-    "groovy/gradle_integtest_specs": {
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcIntegrationTest.groovy": [
-        "import:groovy/gradle/DefaultTask.java"
-      ],
-      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDebugLogIntegrationTest.groovy": [
-        "import:groovy/gradle/DefaultTask.java"
-      ]
-    },
     "groovy/gradle_sample_task_classes": {
-      "groovy/gradle_sample_task_classes/base_customExternalTask_groovy_task_src_main_groovy_org_gradle_GreetingTask.groovy": [
-        "import:groovy/gradle/DefaultTask.java"
-      ],
-      "groovy/gradle_sample_task_classes/base_customExternalTask_kotlin_task_src_main_groovy_org_gradle_GreetingTask.groovy": [
-        "import:groovy/gradle/DefaultTask.java"
-      ],
       "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_JoinUtils.groovy": [
         "fcall:groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_list_LinkedList.groovy"
       ],
@@ -2114,11 +2083,7 @@
         "fcall:groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_SplitUtils.groovy"
       ],
       "groovy/gradle_sample_task_classes/organizingGradleProjects_customGradleDistribution_groovy_buildSrc_src_main_groovy_org_gradle_distribution_DownloadGradle.groovy": [
-        "fcall:groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_list_LinkedList.groovy",
-        "import:groovy/gradle/DefaultTask.java"
-      ],
-      "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_MyCacheableTask.groovy": [
-        "import:groovy/gradle/DefaultTask.java"
+        "fcall:groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_list_LinkedList.groovy"
       ]
     },
     "groovy/spock": {
@@ -2132,38 +2097,39 @@
     },
     "groovy/spock_core_groovy": {
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": [
-        "fcall:groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy",
-        "import:powershell/roslyn/Test.ps1"
-      ],
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": [
-        "import:groovy/gradle/DefaultTask.java"
-      ],
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": [
-        "import:groovy/gradle/DefaultTask.java"
+        "fcall:groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy"
       ],
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": [
-        "fcall:groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy",
-        "import:haskell/pandoc/Filter.hs"
+        "fcall:groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy"
       ],
       "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_HamcrestMatchers.groovy": [
         "fcall:groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_IsCloseTo.groovy"
       ]
     },
-    "groovy/spock_smoke_specs": {
-      "groovy/spock_smoke_specs/FinalFields.groovy": [
-        "import:haskell/pandoc/Shared.hs"
+    "groovy/spring_boot_gradle": {
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
       ],
-      "groovy/spock_smoke_specs/MethodAccessibility.groovy": [
-        "import:haskell/pandoc/Shared.hs"
-      ]
-    },
-    "groovy/spock_specs": {
-      "groovy/spock_specs/org_spockframework_docs_datadriven_DataSpec.groovy": [
-        "import:cobol/che-che4z_lsp_project_fixtures/TEST.CBL",
-        "import:haskell/pandoc/Shared.hs"
+      "groovy/spring_boot_gradle/buildSrc_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle"
       ],
-      "groovy/spock_specs/org_spockframework_docs_extension_RetryDocSpec.groovy": [
-        "import:haskell/pandoc/Shared.hs"
+      "groovy/spring_boot_gradle/buildpack_spring-boot-buildpack-platform_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/cli_spring-boot-cli_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/core_spring-boot-docker-compose_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/core_spring-boot-testcontainers_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/integration-test_spring-boot-loader-integration-tests_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
+      ],
+      "groovy/spring_boot_gradle/integration-test_spring-boot-server-integration-tests_build.gradle": [
+        "fcall:groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle"
       ]
     },
     "haskell/aeson_core": {
@@ -2962,7 +2928,7 @@
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": [
         "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt",
         "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt",
-        "fcall:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt",
+        "import:kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt",
         "import:zig/zig/Type.zig"
       ],
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": [
@@ -3013,13 +2979,14 @@
         "fcall:kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt"
       ],
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": [
+        "import:kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt",
         "import:php/magento2/Interceptor.php",
         "import:swift/alamofire/Response.swift"
       ]
     },
     "kotlin/spring_boot_kotlin": {
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": [
-        "fcall:kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt"
+        "import:kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt"
       ],
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": [
         "import:powershell/roslyn/Test.ps1"
@@ -3030,6 +2997,7 @@
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": [
         "fcall:java/springboot/SpringApplication.java",
         "fcall:kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt",
+        "import:kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt",
         "import:powershell/roslyn/Test.ps1"
       ],
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": [
@@ -3049,7 +3017,7 @@
         "import:powershell/roslyn/Test.ps1"
       ],
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": [
-        "fcall:kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt"
+        "import:kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt"
       ],
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": [
         "fcall:kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt",
@@ -3188,6 +3156,7 @@
         "import:lua/cosmopolitan/tracegc.lua"
       ],
       "lua/cosmopolitan/api.lua": [
+        "fcall:lua/redis/trace-globals.lua",
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/attrib.lua": [
@@ -3214,7 +3183,11 @@
       ],
       "lua/cosmopolitan/closure.lua": [
         "fcall:lua/cosmopolitan/calls.lua",
+        "fcall:lua/redis/factorial.lua",
         "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/code.lua": [
+        "fcall:lua/freebsd-src/menu.lua"
       ],
       "lua/cosmopolitan/constructs.lua": [
         "import:elixir/phoenix_framework/debug.ex"
@@ -3222,6 +3195,7 @@
       "lua/cosmopolitan/coroutine.lua": [
         "fcall:lua/cosmopolitan/closure.lua",
         "fcall:lua/cosmopolitan/nextvar.lua",
+        "fcall:lua/redis/trace-globals.lua",
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/cstack.lua": [
@@ -3231,18 +3205,25 @@
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/errors.lua": [
+        "fcall:lua/redis/trace-globals.lua",
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/events.lua": [
         "fcall:lua/cosmopolitan/closure.lua",
+        "fcall:lua/redis/trace-globals.lua",
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/files.lua": [
         "fcall:lua/cosmopolitan/api.lua",
+        "fcall:lua/redis/trace-globals.lua",
         "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/finger.lua": [
+        "fcall:lua/redis/trace-globals.lua"
       ],
       "lua/cosmopolitan/gc.lua": [
         "fcall:lua/cosmopolitan/nextvar.lua",
+        "fcall:lua/redis/trace-globals.lua",
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/gengc.lua": [
@@ -3261,11 +3242,18 @@
       "lua/cosmopolitan/main.lua": [
         "fcall:lua/cosmopolitan/api.lua"
       ],
+      "lua/cosmopolitan/math.lua": [
+        "fcall:lua/redis/trace-globals.lua"
+      ],
+      "lua/cosmopolitan/maxmind.lua": [
+        "fcall:lua/redis/trace-globals.lua"
+      ],
       "lua/cosmopolitan/nextvar.lua": [
         "import:elixir/phoenix_framework/debug.ex"
       ],
       "lua/cosmopolitan/strings.lua": [
-        "fcall:lua/cosmopolitan/nextvar.lua"
+        "fcall:lua/cosmopolitan/nextvar.lua",
+        "fcall:lua/redis/trace-globals.lua"
       ]
     },
     "lua/darwin-xnu": {
@@ -3307,9 +3295,11 @@
         "fcall:lua/cosmopolitan/api.lua",
         "fcall:lua/cosmopolitan/nextvar.lua",
         "fcall:lua/freebsd-src/cli.lua",
+        "fcall:lua/redis/trace-globals.lua",
         "import:lua/freebsd-src/hook.lua"
       ],
       "lua/freebsd-src/core.lua": [
+        "fcall:lua/cosmopolitan/all.lua",
         "fcall:lua/cosmopolitan/nextvar.lua",
         "fcall:lua/freebsd-src/config.lua",
         "import:lua/freebsd-src/hook.lua"
@@ -3317,8 +3307,13 @@
       "lua/freebsd-src/drawer.lua": [
         "fcall:lua/freebsd-src/config.lua",
         "fcall:lua/freebsd-src/core.lua",
+        "fcall:lua/freebsd-src/menu.lua",
+        "fcall:lua/redis/trace-globals.lua",
         "import:lua/freebsd-src/color.lua",
         "import:lua/freebsd-src/screen.lua"
+      ],
+      "lua/freebsd-src/hook.lua": [
+        "fcall:lua/freebsd-src/menu.lua"
       ],
       "lua/freebsd-src/loader.lua": [
         "fcall:lua/freebsd-src/config.lua",
@@ -3343,11 +3338,15 @@
       ]
     },
     "lua/pandoc": {
+      "lua/pandoc/blocks-filter.lua": [
+        "fcall:lua/redis/trace-globals.lua"
+      ],
       "lua/pandoc/count_words.lua": [
         "fcall:lua/cosmopolitan/api.lua"
       ],
       "lua/pandoc/creole.lua": [
-        "fcall:lua/cosmopolitan/api.lua"
+        "fcall:lua/cosmopolitan/api.lua",
+        "fcall:lua/redis/trace-globals.lua"
       ],
       "lua/pandoc/manfilter.lua": [
         "fcall:lua/cosmopolitan/api.lua"
@@ -3594,7 +3593,6 @@
     },
     "ocaml/janestreet_base": {
       "ocaml/janestreet_base/applicative.ml": [
-        "fcall:ocaml/janestreet_base/array0.ml",
         "import:ocaml/janestreet_base/applicative_intf.ml"
       ],
       "ocaml/janestreet_base/applicative.mli": [
@@ -3603,6 +3601,7 @@
       "ocaml/janestreet_base/array.ml": [
         "fcall:ocaml/janestreet_base/array0.ml",
         "fcall:ocaml/janestreet_base/backtrace.ml",
+        "fcall:ocaml/janestreet_base/buffer.ml",
         "import:ocaml/janestreet_base/array_intf.ml",
         "import:ocaml/janestreet_base/binary_searchable.ml"
       ],
@@ -3614,17 +3613,21 @@
         "import:ocaml/janestreet_base/array.ml"
       ],
       "ocaml/janestreet_base/array_intf.ml": [
+        "fcall:ocaml/janestreet_base/array0.ml",
+        "fcall:ocaml/janestreet_base/buffer.ml",
         "import:ocaml/janestreet_base/binary_searchable.ml",
         "import:ocaml/janestreet_base/blit.ml"
       ],
       "ocaml/janestreet_base/array_permute.ml": [
+        "fcall:ocaml/janestreet_base/buffer.ml",
         "import:ocaml/janestreet_base/array0.ml"
       ],
       "ocaml/janestreet_base/base.ml": [
         "fcall:ocaml/janestreet_base/backtrace.ml"
       ],
       "ocaml/janestreet_base/binary_search.ml": [
-        "fcall:ocaml/janestreet_base/backtrace.ml"
+        "fcall:ocaml/janestreet_base/backtrace.ml",
+        "fcall:ocaml/janestreet_base/buffer.ml"
       ],
       "ocaml/janestreet_base/binary_searchable.ml": [
         "fcall:ocaml/janestreet_base/binary_search.ml",
@@ -3696,6 +3699,7 @@
       "php/laravel_core/Application.php": [
         "import:php/laravel_core/Collection.php",
         "import:php/laravel_core/Container.php",
+        "import:php/symfony/Request.php",
         "import:swift/alamofire/Response.swift"
       ],
       "php/laravel_core/BladeCompiler.php": [
@@ -3737,10 +3741,18 @@
         "fcall:php/laravel_core/Container.php"
       ],
       "php/symfony/HttpKernel.php": [
+        "import:php/symfony/Request.php",
         "import:swift/alamofire/Response.swift"
+      ],
+      "php/symfony/Router.php": [
+        "import:php/symfony/Request.php"
       ]
     },
     "php/wordpress": {
+      "php/wordpress/admin-ajax.php": [
+        "fcall:php/wordpress/functions.php",
+        "fcall:php/wordpress/plugin.php"
+      ],
       "php/wordpress/class-wp-query.php": [
         "fcall:php/wordpress/formatting.php",
         "fcall:php/wordpress/functions.php",
@@ -3760,6 +3772,11 @@
       ],
       "php/wordpress/wp-login.php": [
         "fcall:php/wordpress/formatting.php",
+        "fcall:php/wordpress/functions.php",
+        "fcall:php/wordpress/plugin.php"
+      ],
+      "php/wordpress/wp-settings.php": [
+        "fcall:php/wordpress/class-wp-query.php",
         "fcall:php/wordpress/functions.php",
         "fcall:php/wordpress/plugin.php"
       ]
@@ -5538,16 +5555,12 @@
     "swift/alamofire": {
       "swift/alamofire/ParameterEncoder.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift"
-      ],
-      "swift/alamofire/Request.swift": [
-        "fcall:swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift"
       ]
     },
     "swift/swift_argument_parser": {
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift",
-        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift",
-        "fcall:swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift"
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift"
       ],
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift"
@@ -5559,11 +5572,6 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": [
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift",
         "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift"
-      ]
-    },
-    "swift/swift_nio_core": {
-      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": [
-        "fcall:swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift"
       ]
     },
     "tcl/macports_port_api": {
@@ -5635,6 +5643,9 @@
     },
     "tcl/sqlite": {
       "tcl/sqlite/malloc_common.tcl": [
+        "fcall:tcl/sqlite/tester.tcl"
+      ],
+      "tcl/sqlite/speedtest.tcl": [
         "fcall:tcl/sqlite/tester.tcl"
       ],
       "tcl/sqlite/tester.tcl": [
@@ -5742,13 +5753,10 @@
     },
     "yacc/freebsd_yacc_lex": {
       "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": [
-        "fcall:assembly/xv6_x86_kernel/initcode.S",
-        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m"
+        "fcall:assembly/xv6_x86_kernel/initcode.S"
       ],
       "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": [
-        "fcall:assembly/xv6_x86_kernel/initcode.S",
-        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
-        "fcall:objective-c/worldwideweb/Anchor.m"
+        "fcall:assembly/xv6_x86_kernel/initcode.S"
       ],
       "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": [
         "fcall:assembly/xv6_x86_kernel/initcode.S"

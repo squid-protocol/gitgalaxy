@@ -33,7 +33,7 @@
 /.gitattributes	tests/tools/test_language_costs_union_merge.py
 /.gitignore	tests/cobol_mainframe,tests/core_engine,tests/tools/test_evidence_report_single_source.py,tests/tools/test_generated_branch.py
 /.gitlab-ci.yml	tests/core_engine
-/.mainframe_corpora	tests/cobol_mainframe,tests/tools/box,tests/tools/cics_census.py,tests/tools/cics_taint.py,tests/tools/era_distribution.py,tests/tools/feature_inventory.py,tests/tools/jcl_reach.py,tests/tools/mainframe_corpus.py,tests/tools/pr_gates.py,tests/tools/preflight.py,tests/tools/s2_job_proofs.py
+/.mainframe_corpora	tests/cobol_mainframe,tests/core_engine,tests/tools/box,tests/tools/cics_census.py,tests/tools/cics_taint.py,tests/tools/equivalence_forged_spring.py,tests/tools/equivalence_forged_utility.py,tests/tools/era_distribution.py,tests/tools/feature_inventory.py,tests/tools/jcl_reach.py,tests/tools/mainframe_corpus.py,tests/tools/pr_gates.py,tests/tools/preflight.py,tests/tools/s2_job_proofs.py,tests/tools/test_mvs38j_hlasm.py
 /.test_durations	tests/tools/affected_tests.py,tests/tools/test_ci_critical_path_split.py,tests/tools/time_ratchet.py
 /.tools	tests/tools/preflight.py
 /.venv	tests/tools/box
@@ -115,7 +115,7 @@
 /action.yml	tests/core_engine
 /api_v1	tests/security_auditing
 /api_v2	tests/security_auditing
-/app.py	tests/security_auditing,tests/tools/test_cli_contract.py
+/app.py	tests/core_engine,tests/security_auditing,tests/tools/test_cli_contract.py
 /approved	tests/security_auditing
 /approved_keys	tests/security_auditing
 /apps	tests/cobol_mainframe,tests/tools/test_cics_preflight_copy_real_8111.py,tests/tools/test_copy_resolution_census.py
@@ -199,6 +199,7 @@
 /other	tests/cobol_mainframe
 /other.py	tests/core_engine
 /package.json	gitgalaxy,tests/security_auditing
+/page.html	tests/core_engine
 /pairs.json	tests/tools/port_invariance.py
 /payr	tests/cobol_mainframe
 /pgm.cbl	tests/tools/test_cics_census_listing_8112.py,tests/tools/test_cics_preflight.py
@@ -230,7 +231,7 @@
 /swagger2.json	tests/security_auditing
 /templates	tests/core_engine,tests/tools/stamp_template_pins.py
 /testing	tests/cobol_mainframe
-/tests	tests/cobol_mainframe,tests/core_engine,tests/security_auditing,tests/test_golden_store.py,tests/test_signal_contract_sheet.py,tests/test_source_reads.py,tests/tools/audit_check.py,tests/tools/cics_crucible.py,tests/tools/coverage_map.py,tests/tools/crucible_path_check.py,tests/tools/crucible_port_provenance.py,tests/tools/equivalence_env.py,tests/tools/estate_crucible.py,tests/tools/evidence.py,tests/tools/evidence_report.py,tests/tools/family_oracle_sweep.py,tests/tools/family_string_mask_diff.py,tests/tools/graph_coverage_chart.py,tests/tools/ladder_refresh.py,tests/tools/language_sheets.py,tests/tools/literal_shield_oracle.py,tests/tools/mainframe_corpus.py,tests/tools/test_env_gated_tests_run_in_ci_5954.py,tests/tools/test_no_raw_wall_clock_timing_8423.py,tests/tools/test_posix_only_imports_4934.py,tests/tools/test_timeouts_4904.py,tests/tools/tree_sitter_accuracy_audit.py
+/tests	tests/cobol_mainframe,tests/core_engine,tests/security_auditing,tests/test_golden_store.py,tests/test_signal_contract_sheet.py,tests/test_source_reads.py,tests/tools/audit_check.py,tests/tools/cics_crucible.py,tests/tools/coverage_map.py,tests/tools/crucible_path_check.py,tests/tools/crucible_port_provenance.py,tests/tools/equivalence_env.py,tests/tools/estate_crucible.py,tests/tools/evidence.py,tests/tools/evidence_report.py,tests/tools/family_oracle_sweep.py,tests/tools/family_string_mask_diff.py,tests/tools/graph_coverage_chart.py,tests/tools/ladder_refresh.py,tests/tools/language_sheets.py,tests/tools/literal_shield_oracle.py,tests/tools/mainframe_corpus.py,tests/tools/s_ladder_runs.py,tests/tools/test_env_gated_tests_run_in_ci_5954.py,tests/tools/test_no_raw_wall_clock_timing_8423.py,tests/tools/test_posix_only_imports_4934.py,tests/tools/test_timeouts_4904.py,tests/tools/tree_sitter_accuracy_audit.py
 /unreadable.dat	tests/security_auditing
 /untracked.py	tests/tools/test_graph_shapes.py
 /zlib	tests/tools/test_callgraph_oracle.py
@@ -245,6 +246,7 @@
 08-03-transforming-regex-counts.md	tests/tools/fidelity_table.py
 08-07-structural-fortification.md	tests/core_engine
 08-14-api-exposure.md	tests/core_engine
+08-30-call-neighbourhood.md	tests/tools/test_neighbourhood.py
 AGENTS.md	tests/tools/crucible_case.py
 ANTIGRAVITY.md	tests/tools/test_claude_rules_frontmatter.py
 ARCHITECTURE.md	gitgalaxy
@@ -275,6 +277,9 @@ SPEC.md	gitgalaxy,tests/tools/cics_crucible.py,tests/tools/crucible_case.py,test
 THIRD_PARTY_NOTICES.md	tests/tools/publish_examples.py
 TestProject_galaxy_llm.md	tests/tools_recorders
 USAGE.md	gitgalaxy
+W17.md	tests/cobol_mainframe
+W18.md	tests/cobol_mainframe
+W19.md	tests/cobol_mainframe
 X18.md	tests/cobol_mainframe
 X47.md	tests/cobol_mainframe
 X55.md	tests/core_engine
@@ -299,6 +304,7 @@ ai_agent_jobs/port_order.md	tests/cobol_mainframe
 ai_agent_jobs/ports/POSTIT/attempts/002_work/prompt.md	tests/cobol_mainframe
 alphafold_teardown.html	tests/core_engine
 answer.md	gitgalaxy
+assess.md	tests/cobol_mainframe
 b.md	tests/extraction,tests/security_auditing,tests/tools/test_doc_drift_issues.py,tests/tools/test_rebless_batch.py
 backlog.md	tests/cobol_mainframe
 blind1_run_b_causes.md	tests/cobol_mainframe
@@ -332,8 +338,9 @@ construct_correspondence.md	tests/tools/test_progress_report.py
 core/README.md	gitgalaxy
 correspondence.md	tests/tools/construct_map.py
 coverage.md	tests/tools/cobol_coverage.py,tests/tools/graph_shape_coverage.py,tests/tools/test_graph_shape_coverage.py
+csd.md	tests/tools/test_language_sheets.py
 d.md	tests/cobol_mainframe,tests/core_engine
-definition_of_done.md	tests/cobol_mainframe,tests/tools/progress_report.py,tests/tools/readiness_report.py,tests/tools/support_matrix.py
+definition_of_done.md	tests/cobol_mainframe,tests/tools/evidence_report.py,tests/tools/ladder_exclusions.py,tests/tools/progress_report.py,tests/tools/readiness_report.py,tests/tools/support_matrix.py
 det_port_design.md	tests/tools/test_progress_report.py,tests/tools/test_status_page_snapshots.py
 det_survey.md	tests/tools/test_progress_report.py,tests/tools/test_status_page_snapshots.py
 distribution.md	tests/tools/doom_speedrun,tests/tools/test_doom_distribution.py
@@ -384,10 +391,11 @@ docs/ex.py	tests/tools/test_doom_speedrun.py
 docs/examples/demo.c/	tests/core_engine
 docs/examples/demo.py	tests/tools/test_doom_speedrun.py
 docs/family_levels.md	tests/tools/test_structural_boundaries_brief_11122.py
-docs/family_oracle_readings.md	tests/tools/test_family_oracle.py,tests/tools/test_family_oracle_readings.py
+docs/family_oracle_readings.md	tests/tools/test_family_declaration_coverage_11125.py,tests/tools/test_family_oracle.py,tests/tools/test_family_oracle_readings.py
 docs/family_rosetta_consistency.md	tests/tools/test_family_rosetta_consistency.py
 docs/flaky.md	tests/tools/test_gate_controls_docs.py
 docs/func_start_rule_contract.md	gitgalaxy
+docs/function_call_graph.md	tests/tools/test_neighbourhood.py
 docs/function_signal_columns.md	tests/tools/test_function_signal_audit.py
 docs/gitgalaxy_architecture_brief.md	tests/tools/test_generated_branch.py
 docs/globals_rule_contract.md	gitgalaxy
@@ -443,6 +451,7 @@ docs/language_status/estate4_burned_basenames.json	tests/tools/estate4_draw.py
 docs/language_status/estate4_candidates.json	tests/cobol_mainframe,tests/tools/equivalence_env.py,tests/tools/estate4_draw.py,tests/tools/estate_journey.py,tests/tools/progress_report.py
 docs/language_status/estate4_candidates.md	tests/tools/estate4_draw.py
 docs/language_status/estate4_candidates_requests.json	tests/cobol_mainframe,tests/tools/estate4_draw.py
+docs/language_status/estate4_dbb_mortgage.md	tests/cobol_mainframe
 docs/language_status/estate4_devdata_repos.json	tests/tools/estate4_draw.py
 docs/language_status/estate_*_candidates_counts_partial.json	tests/tools/estate4_draw.py
 docs/language_status/estate_batch_candidates.json	tests/tools/estate4_draw.py
@@ -463,6 +472,7 @@ docs/language_status/evidence_report/	tests/tools/estate_intake.py,tests/tools/e
 docs/language_status/evidence_report/README.md	tests/tools/test_generated_branch.py
 docs/language_status/evidence_report/est/report.json	tests/tools/test_generated_readers.py
 docs/language_status/evidence_report/estate	tests/tools/test_generated_branch.py
+docs/language_status/evidence_report/estate-crucible/report.json	tests/tools/progress_report.py
 docs/language_status/evidence_report/new/report.json	tests/tools/test_generated_readers.py
 docs/language_status/fact_ownership.md	tests/tools/test_progress_report.py
 docs/language_status/forged_utility_refusals.md	tests/tools/forged_utility_refusals.py
@@ -495,8 +505,12 @@ docs/language_status/register/L3.md	tests/cobol_mainframe
 docs/language_status/register/L8.md	tests/cobol_mainframe
 docs/language_status/register/Q4.md	tests/cobol_mainframe
 docs/language_status/register/Q5.md	tests/cobol_mainframe
+docs/language_status/register/W17.md	tests/cobol_mainframe
+docs/language_status/register/W18.md	tests/cobol_mainframe
+docs/language_status/register/W19.md	tests/cobol_mainframe
 docs/language_status/register/X17.md	tests/cobol_mainframe
 docs/language_status/register/X18.md	tests/cobol_mainframe
+docs/language_status/register/X47.md	tests/cobol_mainframe
 docs/language_status/register/X54.md	tests/cobol_mainframe
 docs/language_status/register/X55.md	tests/core_engine
 docs/language_status/register/X56.md	gitgalaxy
@@ -511,7 +525,7 @@ docs/language_status/trials/	tests/tools/trial.py
 docs/language_status/trials/*.md	tests/tools/trial.py
 docs/language_status/zos_calibration.json	tests/tools/register.py
 docs/language_status/zos_probes.json	tests/tools/zos_probes.py
-docs/mainframe_ingestion_checklist.md	gitgalaxy
+docs/mainframe_ingestion_checklist.md	gitgalaxy,tests/cobol_mainframe
 docs/new.md	tests/tools/test_generated_docs.py
 docs/node_modules/x.c/	tests/core_engine
 docs/nope.csv	tests/tools/test_generated_branch.py
@@ -551,13 +565,13 @@ docs/self_scan/manual_verification.json	tests/tools/tri_comparison_chart.py
 docs/self_scan/tree_sitter_accuracy_chart.svg	tests/tools/tree_sitter_accuracy_audit.py
 docs/self_scan/tree_sitter_accuracy_history.csv	tests/tools/test_generated_branch.py,tests/tools/tree_sitter_accuracy_audit.py
 docs/self_scan/tri_comparison_chart.svg	tests/tools/tri_comparison_chart.py
-docs/self_scan/tri_comparison_ledger.json	tests/tools/test_generated_branch.py,tests/tools/tri_comparison_chart.py,tests/tools/tri_comparison_ledger.py
+docs/self_scan/tri_comparison_ledger.json	tests/tools/test_generated_branch.py,tests/tools/tri_comparison_ledger.py
 docs/setup.md	tests/extraction
 docs/short_circuit_rule_contract.md	gitgalaxy
 docs/signal_contracts.md	tests/signal_contract_audit.py,tests/test_signal_contract_sheet.py
 docs/signals.md	tests/core_engine
 docs/state_mutation_rule_contract.md	gitgalaxy
-docs/structural_boundaries_decision.md	tests/tools/test_structural_boundaries_brief_11122.py
+docs/structural_boundaries_decision.md	tests/tools/test_structural_boundaries_brief_11122.py,tests/tools/test_structural_families_validity_11122.py
 docs/test_rule_contract.md	gitgalaxy
 docs/unplanted_family_contracts.md	gitgalaxy,tests/test_signal_contract_sheet.py,tests/tools/test_family_oracle_readings.py
 docs/unreferenced_by_name_contract.md	gitgalaxy,tests/core_engine
@@ -572,6 +586,7 @@ docs/wiki/05-19-proven-cobol-to-java-ports.md	tests/cobol_mainframe
 docs/wiki/05-20-equivalence-harness.md	tests/cobol_mainframe,tests/tools/test_generated_branch.py
 docs/wiki/08-03-transforming-regex-counts.md	tests/tools/fidelity_table.py
 docs/wiki/08-28	gitgalaxy
+docs/wiki/08-30-call-neighbourhood.md	tests/tools/test_neighbourhood.py
 docs/wiki/assets/x.png	tests/core_engine
 docs/wiki/cookbook/A	tests/core_engine
 docs/wiki/cookbook/index.md	tests/core_engine
@@ -592,7 +607,7 @@ estate4_burned_basenames.json	tests/tools/estate4_draw.py
 estate4_candidates.json	tests/cobol_mainframe,tests/tools/equivalence_env.py,tests/tools/estate4_draw.py,tests/tools/estate_journey.py,tests/tools/progress_report.py
 estate4_candidates.md	tests/tools/estate4_draw.py
 estate4_candidates_requests.json	tests/cobol_mainframe,tests/tools/estate4_draw.py
-estate4_dbb_mortgage.md	tests/tools/test_status_page_snapshots.py
+estate4_dbb_mortgage.md	tests/cobol_mainframe,tests/tools/test_status_page_snapshots.py
 estate4_devdata_repos.json	tests/tools/estate4_draw.py
 estate_batch_candidates.json	tests/tools/estate4_draw.py
 estate_batch_candidates_requests.json	tests/tools/estate4_draw.py
@@ -600,7 +615,7 @@ estate_intake.md	tests/cobol_mainframe
 estate_journey.md	tests/tools/estate_journey.py,tests/tools/test_estate_journey.py
 evidence.md	tests/tools/bugfix_kit.py,tests/tools/det_mutation.py,tests/tools/test_det_mutation.py
 family_levels.md	tests/tools/test_structural_boundaries_brief_11122.py
-family_oracle_readings.md	tests/tools/test_family_oracle.py,tests/tools/test_family_oracle_readings.py
+family_oracle_readings.md	tests/tools/test_family_declaration_coverage_11125.py,tests/tools/test_family_oracle.py,tests/tools/test_family_oracle_readings.py
 family_rosetta_consistency.md	tests/tools/test_family_rosetta_consistency.py
 feed.md	tests/tools/blocker_estate_feed.py
 file.md	tests/extraction
@@ -609,6 +624,7 @@ forged_utility_refusals.md	tests/tools/forged_utility_refusals.py
 fresh-1.md	tests/cobol_mainframe
 fresh_estate_trials.md	tests/tools/trial.py
 fresh_estate_trials.svg	tests/tools/trial.py
+function_call_graph.md	tests/tools/test_neighbourhood.py
 function_signal_columns.md	tests/tools/test_function_signal_audit.py
 gap_prevalence.md	tests/tools/gap_prevalence.py
 generated/docs/graph_shapes/priority.md	tests/tools/graph_shape_priority.py
@@ -638,10 +654,13 @@ holes.md	tests/tools/test_det_hole_groups.py
 how_to_add_a_fact_channel.md	tests/core_engine
 how_to_add_a_language.md	tests/core_engine,tests/signal_contract_audit.py,tests/tools/language_addition_audit.py
 indented4.md	tests/core_engine
+index.json	tests/tools/box
 intro.md	tests/core_engine
 issue.md	tests/tools/test_context_pack.py
+jcl.md	tests/tools/test_language_sheets.py
 jcl_oracle_mvs38j.md	tests/tools/capability_ledger.py
 journey.json	tests/tools/estate_journey.py,tests/tools/progress_report.py
+landing.md	tests/core_engine
 language_status/register/probe_a.md	tests/tools/test_pr_runner_cost.py
 ledger.md	tests/tools/bugfix_kit.py
 libraries/ZVulkan/LICENSE.md	tests/core_engine
@@ -650,6 +669,7 @@ list.md	tests/core_engine
 llm.md	tests/tools/test_cli_contract.py
 loop.md	tests/cobol_mainframe,tests/tools/porting_loop.py
 mainframe-evidence-policy.md	tests/tools/infeasible_outcomes.py,tests/tools/ladder_refresh.py
+mainframe_ingestion_checklist.md	tests/cobol_mainframe
 manual_verification.json	tests/tools/tri_comparison_chart.py
 migration_worklist.md	gitgalaxy,tests/cobol_mainframe,tests/tools/publish_examples.py
 mutation.md	tests/tools/mutation.py,tests/tools/mutation_crucible.py
@@ -706,7 +726,7 @@ space.md	tests/extraction
 src/harness_report.md	tests/tools/test_harness_report.py
 stray.md	tests/tools/test_evidence_report.py
 strengthen.md	tests/tools/strengthen.py
-structural_boundaries_decision.md	tests/tools/test_structural_boundaries_brief_11122.py
+structural_boundaries_decision.md	tests/tools/test_structural_boundaries_brief_11122.py,tests/tools/test_structural_families_validity_11122.py
 subsystem_distribution.md	tests/tools/doom_speedrun,tests/tools/test_doom_subsystem_distribution.py
 sum.md	tests/tools/test_assess_summary_md.py
 summary.md	tests/tools/test_assess_summary_md.py,tests/tools/test_audit_runners_refuse_empty.py,tests/tools/test_ci_critical_path_split.py,tests/tools/test_ci_job_summary.py,tests/tools/test_codeql_new_alerts.py,tests/tools/test_gate_controls_release.py,tests/tools/test_redos_recheck.py,tests/tools/test_release_evidence_gate.py,tests/tools/test_time_ratchet.py
@@ -733,5 +753,6 @@ vectors.md	tests/tools/test_readme_hand_counts.py
 x.md	tests/tools/test_generated_docs.py
 x_galaxy_llm.md	tests/test_golden_outputs_snapshot.py
 y.md	tests/extraction
+zlib/README.md	tests/core_engine
 zos_calibration.json	tests/tools/register.py,tests/tools/test_zos_probes.py
 zos_probes.json	tests/tools/zos_probes.py

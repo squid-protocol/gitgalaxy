@@ -1,0 +1,100 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAFOP",
+ "program_source": "estate/apps/AIXA/cobol/AIXAFOP.cbl",
+ "copy_dirs": [],
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "CTLKSD": {
+   "organization": "indexed",
+   "reclen": 40,
+   "keys": [
+    {
+     "offset": 0,
+     "length": 8
+    }
+   ],
+   "compare": false,
+   "input": "@case/seed.txt"
+  },
+  "CHKKSD": {
+   "organization": "indexed",
+   "reclen": 40,
+   "keys": [
+    {
+     "offset": 0,
+     "length": 8
+    }
+   ],
+   "compare": false,
+   "input": "@case/seed.txt"
+  },
+  "ORDKSD": {
+   "input": "@case/seed.txt",
+   "organization": "indexed",
+   "reclen": 40,
+   "keys": [
+    {
+     "offset": 8,
+     "length": 8
+    }
+   ],
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAFOP.cbl",
+   "record": "ORD-REC",
+   "entity": "OrdRec"
+  }
+ },
+ "faults": [
+  {
+   "name": "open-05-35-39",
+   "plan": [
+    {
+     "dd": "CTLKSD",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "05"
+    },
+    {
+     "dd": "CHKKSD",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "35"
+    },
+    {
+     "dd": "ORDKSD",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "39"
+    }
+   ],
+   "why": "the OPEN answers 05 (optional file absent), 35 (not available) and 39 (attribute conflict): the three true arms"
+  },
+  {
+   "name": "open-30",
+   "plan": [
+    {
+     "dd": "CTLKSD",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "30"
+    },
+    {
+     "dd": "CHKKSD",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "30"
+    },
+    {
+     "dd": "ORDKSD",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "30"
+    }
+   ],
+   "why": "a permanent error (30) on each OPEN: the NOT = '00' arms"
+  }
+ ],
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAFOP opens three KSDS INPUT and tests each OPEN's file status: 05 on the OPTIONAL control file, 35 and 39 on the others, any other non-00 counted bad (IBM Enterprise COBOL for z/OS 6.4 Language Reference, file status key values 0x, 3x). No JCL step in the AIXA estate runs it, so the case names no job. The control and check files are seeded and the port only opens them (their Java stores come from the program's SELECT and FD, #11410), so the 05, 35 and 39 are planned OPEN statuses, not dataset states: an absent OPTIONAL file answering 05 by itself is not modelled. Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS."
+}

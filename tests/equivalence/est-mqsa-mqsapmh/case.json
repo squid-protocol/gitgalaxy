@@ -1,0 +1,52 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSAPMH",
+ "program_source": "estate/apps/MQSA/cobol/MQSAPMH.cbl",
+ "copy_dirs": [
+  "estate/apps/MQSA/copybook",
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "PMH180",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.IN": {
+    "messages": []
+   }
+  }
+ },
+ "notes": "estate-crucible MQSA (#11407): MQSAPMH as MQSARUN step PMH180 runs it (no PARM). The oracle is GnuCOBOL plus the MQ model, not z/OS. Batch mode (register W11). The program passes a bare fullword 0 (WS-CMHO) as the MQCMHO, so MQCRTMH's options StrucId is not 'CMHO' and the model fails the call with MQCC_FAILED / MQRC_CMHO_ERROR 2461: INFERRED (register W6). The program displays CREATE HANDLE FAILED and ends with RETURN-CODE 12, so no message-handle or property code after it runs.",
+ "faults": [
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.IN": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers 2058 (W11), RETURN-CODE 12 at once"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: RETURN-CODE 12 before the message handle is asked for"
+  }
+ ]
+}

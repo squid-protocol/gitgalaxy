@@ -9,37 +9,21 @@ callers a change to it can break -- with the depth each is found at:
     python tests/tools/function_blast_radius.py out_master.db save --downstream   # what it reaches
 
 Reads fcall_data only (the rows core/call_resolver.py writes); ambiguous links
-(unseen / nearest / receiver / tie) are never followed, the same rule func_pagerank and
-func_upstream use. The query is a recursive CTE, so it also works from sqlite3:
-see docs/function_call_graph.md.
+(unseen / nearest / receiver / overload / tie) are never followed, the same rule func_pagerank and
+func_fan_in use. The traversal is `reachable` in gitgalaxy/tools/sensors/neighbourhood.py, shared with
+`gitgalaxy neighbourhood`; the same query for sqlite3 is in docs/function_call_graph.md.
 """
 
 from __future__ import annotations
 
 import argparse
 import sqlite3
+import sys
+from pathlib import Path
 
-CONFIDENT = "('class', 'qualified', 'file', 'import', 'unique')"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-# S608: interpolates only the CONFIDENT constant; the target ids are int()-ed before use.
-UPSTREAM_SQL = f"""
-WITH RECURSIVE reach(func_id, depth) AS (
-    SELECT id, 0 FROM function_data WHERE id IN ({{targets}})
-    UNION
-    SELECT c.src_func_id, r.depth + 1
-    FROM fcall_data c JOIN reach r ON c.dst_func_id = r.func_id
-    WHERE c.step IN {CONFIDENT} AND c.src_func_id IS NOT NULL AND r.depth < ?
-)
-SELECT fd.file_path, fn.func_name, fn.start_line, MIN(r.depth)
-FROM reach r JOIN function_data fn ON fn.id = r.func_id JOIN file_data fd ON fd.id = fn.file_id
-WHERE r.depth > 0
-GROUP BY r.func_id ORDER BY MIN(r.depth), fd.file_path, fn.start_line
-"""  # noqa: S608
-
-DOWNSTREAM_SQL = UPSTREAM_SQL.replace(
-    "SELECT c.src_func_id, r.depth + 1\n    FROM fcall_data c JOIN reach r ON c.dst_func_id = r.func_id",
-    "SELECT c.dst_func_id, r.depth + 1\n    FROM fcall_data c JOIN reach r ON c.src_func_id = r.func_id",
-).replace("c.src_func_id IS NOT NULL", "c.dst_func_id IS NOT NULL")
+from gitgalaxy.tools.sensors.neighbourhood import definitions, reachable
 
 
 def blast_radius(
@@ -47,18 +31,8 @@ def blast_radius(
 ) -> list[tuple[str, str, int, int]]:
     conn = sqlite3.connect(db)
     try:
-        sql = "SELECT fn.id FROM function_data fn JOIN file_data fd ON fd.id = fn.file_id WHERE fn.func_name = ?"
-        args: list = [name]
-        if file:
-            sql += " AND fd.file_path = ?"
-            args.append(file)
-        targets = [r[0] for r in conn.execute(sql, args)]
-        if not targets:
-            return []
-        query = (DOWNSTREAM_SQL if downstream else UPSTREAM_SQL).replace(
-            "{targets}", ",".join(str(int(t)) for t in targets)
-        )
-        return [tuple(r) for r in conn.execute(query, (depth,))]
+        targets = [d["id"] for d in definitions(conn, name, file)]
+        return [r[1:] for r in reachable(conn, targets, depth, downstream)]
     finally:
         conn.close()
 

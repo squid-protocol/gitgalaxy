@@ -3,8 +3,10 @@ registry calls `dispatch`. The translator's shared helpers come from det/cics_co
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING, Any
 
+from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     CicsError,
     _arg,
@@ -27,6 +29,44 @@ class ProgramControlCommands:
         def __getattr__(self, name: str) -> Any:
             """The members `Cics` defines, for the type checker."""
 
+    def _callee_writes(self, opts: dict) -> tuple[list[tuple[int, int]] | None, str | None]:
+        """#10822: the COMMAREA byte ranges the LINKed program may write (link_readonly; [] when it only reads it) and
+        that program's name, when the name is certain (a literal, or a VALUE item nothing can change); (None, None)
+        when that is not proven."""
+        g = self.g
+        if getattr(g, "link_writes", None) is None:
+            return None, None
+        name = _literal(opts.get("PROGRAM"))
+        if not name:
+            name = self._value_name(opts.get("PROGRAM"))
+            if not name:
+                return None, None
+            operand = _arg(opts["PROGRAM"])
+            item = g.resolve(self.ref(operand))
+            if item.children or item.redefines or not g.never_written(item) or self._named_beyond_reading(item):
+                return None, None
+        return g.link_writes(name), name
+
+    def _named_beyond_reading(self, item: Any) -> bool:
+        """Whether a statement other than a MOVE from it, a test, a DISPLAY or an EXEC (whose options never_written
+        judges) names the item or a group holding it: an UNSTRING INTO list, an INSPECT, a REDEFINES view's writer."""
+        names = set()
+        a = item
+        while a is not None:
+            names.add(a.name.upper())
+            a = a.parent
+        g = self.g
+        if any(r.redefines and r.redefines.upper() in names for root in g.p.records for r in root.walk()):
+            return True
+        for p in g.p.proc.paragraphs:
+            for s in S.walk(p.body):
+                words = re.findall(r"[A-Z0-9_-]+", s.text.upper())
+                if not names & set(words) or s.kind in ("IF", "EVALUATE", "DISPLAY", "EXEC"):
+                    continue
+                if not (s.kind == "MOVE" and words[1:2] and words[1] in names and names.isdisjoint(words[2:])):
+                    return True
+        return False
+
     def dispatch_program(self, words: list[str], verb: str, key: str, opts: dict, ind: str) -> list[str] | None:  # noqa: ARG002
         """The program control commands, or None for a command of another family."""
         g = self.g
@@ -42,6 +82,7 @@ class ProgramControlCommands:
             r, ca = g.tmpname("lr"), g.tmpname("ca")
             out: list[str] = []
             cls: str | None = None
+            writes: list[tuple[int, int]] | None = None
             f = length = ""  # (set by the COMMAREA arm, the only one that reads them)
             if "CHANNEL" in opts:  # #4270: the callee's current channel (CicsTask.linkChannel)
                 if "COMMAREA" in opts or "LENGTH" in opts:
@@ -55,7 +96,9 @@ class ProgramControlCommands:
                     if "no generated DTO" not in str(e):
                         raise
                     cls = None
-                f = g.field_expr(area)
+                # #10822: the linked program may write it, unless its source proves it only reads its COMMAREA
+                writes, callee = self._callee_writes(opts)
+                f = self.read_field(_arg(opts["COMMAREA"])) if writes == [] else self.into_field(_arg(opts["COMMAREA"]))
                 length = (
                     self.int_(_arg(opts["LENGTH"])) if opts.get("LENGTH") else str(self.size(_arg(opts["COMMAREA"])))
                 )
@@ -92,7 +135,14 @@ class ProgramControlCommands:
                         f"{ind}    if (!task.linkAreaBack()) {{ in_{cls}({ca}, {w}, 0); }}",
                         f"{ind}    Cobol.commareaBack({w}, {f});",
                         f"{ind}}}"]  # fmt: skip
-            out += self.abend_exit(ind)  # #4534: an abend below went to the exit, or unwound
+            exits = self.abend_exit(ind)
+            if "COMMAREA" in opts and writes:  # #10822: the typed numbers outside what it writes are kept
+                sets = {w for o in ("RESP", "RESP2") for w in re.findall(r"[A-Z0-9_-]+", (opts.get(o) or "").upper())}
+                if not (area.subscripts or area.refmod is not None):  # (else the area is at no fixed offset)
+                    g.link_written = (g.resolve(area), writes, sets, g.link_numbers(callee))
+            if exits:  # #10822: a typed COMMAREA read back before an abend's jump too
+                out += [f"{ind}{u}" for u in self._unpacks]
+            out += exits  # #4534: an abend below went to the exit, or unwound
             return out + self.outcome(opts, f"DetCics.resp({r})", "task.transferResp2()", ind)  # #4679
         if verb == "RETURN":
             if "CHANNEL" in opts:  # #5005 (X17): the next task's current channel (CicsTask.returnChannel)

@@ -966,6 +966,57 @@
    "reason": "condition() runs only for a CICS condition a command raises without RESP; UPDCUST commands carry RESP, so condition() and paragraph() never run"
   },
   {
+   "id": "11daa9fec4",
+   "op": "CON",
+   "line": 204,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f38_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), f38_WS_ORIG_DATE, CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 204 inside pack_f38, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
+  },
+  {
+   "id": "42ee9658e9",
+   "op": "DEL",
+   "line": 204,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f38_WS_ORIG_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f38_WS_ORIG_DATE, CS); */",
+   "verdict": "unreachable",
+   "reason": "This mutant drops line 204 inside pack_f38, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
+  },
+  {
+   "id": "521307aa87",
+   "op": "CON",
+   "line": 204,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f38_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false), f38_WS_ORIG_DATE, CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 204 inside pack_f38, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
+  },
+  {
    "id": "87a17cda5a",
    "op": "LIT",
    "line": 204,
@@ -993,6 +1044,23 @@
    "reason": "condition() runs only for a CICS condition a command raises without RESP; UPDCUST commands carry RESP, so condition() and paragraph() never run"
   },
   {
+   "id": "a755e64d6c",
+   "op": "CON",
+   "line": 205,
+   "before": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
+   "after": "return Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 205 inside pack_f38, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
+  },
+  {
    "id": "c790905c90",
    "op": "CON",
    "line": 205,
@@ -1000,6 +1068,23 @@
    "after": "java.util.Map.entry(\"GET-ME-OUT-OF-HERE\", 7),",
    "verdict": "unreachable",
    "reason": "condition() runs only for a CICS condition a command raises without RESP; UPDCUST commands carry RESP, so condition() and paragraph() never run"
+  },
+  {
+   "id": "f4e63a3b30",
+   "op": "CON",
+   "line": 205,
+   "before": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
+   "after": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 205 inside pack_f38, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
   },
   {
    "id": "2cae779392",
@@ -1072,6 +1157,57 @@
    "after": "java.util.Map.entry(\"A010\", 2),",
    "verdict": "unreachable",
    "reason": "condition() runs only for a CICS condition a command raises without RESP; UPDCUST commands carry RESP, so condition() and paragraph() never run"
+  },
+  {
+   "id": "bf2cd92566",
+   "op": "DEL",
+   "line": 210,
+   "before": "f38_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "/* f38_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "This mutant drops line 210 inside unpack_f38, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
+  },
+  {
+   "id": "f36b9e605e",
+   "op": "CON",
+   "line": 210,
+   "before": "f38_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "f38_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false), CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 210 inside unpack_f38, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
+  },
+  {
+   "id": "fbd6c35f6a",
+   "op": "CON",
+   "line": 210,
+   "before": "f38_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "f38_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 210 inside unpack_f38, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
   },
   {
    "id": "ff1754ec36",
@@ -1911,6 +2047,23 @@
    ]
   },
   {
+   "id": "6c6f71f0aa",
+   "op": "LIT",
+   "line": 343,
+   "before": "f38_WS_ORIG_DATE = \"          \";",
+   "after": "f38_WS_ORIG_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "The blank initial WS-ORIG-DATE (line 343) is only read by pack_f38, which is called from the never-performed POPULATE-TIME-DATE section, so its first character is never observed.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
+  },
+  {
    "id": "724010d315",
    "op": "LIT",
    "line": 343,
@@ -2381,24 +2534,6 @@
    "after": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \"Xbytes): not modelled\");",
    "verdict": "unreachable",
    "reason": "task.exactCommarea() && calen < 261 is never true: all scenarios pass the full 261-byte COMMAREA"
-  },
-  {
-   "id": "913a850a4e",
-   "op": "DEL",
-   "line": 423,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "UPDCUST references only EIBCALEN (and EIBRESP/RESP2 the commands set); unreferenced EIB fields or task setups cannot show"
-  },
-  {
-   "id": "8c99a3120f",
-   "op": "DEL",
-   "line": 424,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "UPDCUST references only EIBCALEN (and EIBRESP/RESP2 the commands set); unreferenced EIB fields or task setups cannot show"
   },
   {
    "id": "95d73f5331",
@@ -3378,6 +3513,125 @@
    "after": "return 7;",
    "verdict": "equivalent",
    "reason": "paragraph sequential fall-through returns identical next paragraph index"
+  },
+  {
+   "id": "2317f7d279",
+   "op": "CON",
+   "line": 742,
+   "before": "f37_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f37_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 1, true, false, CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a constant in the ASKTIME store into WS-U-TIME (port line 742) changes a statement that cannot execute: UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
+  },
+  {
+   "id": "ba2b464c5f",
+   "op": "CON",
+   "line": 742,
+   "before": "f37_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f37_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 16, 0, true, false, CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a constant in the ASKTIME store into WS-U-TIME (port line 742) changes a statement that cannot execute: UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
+  },
+  {
+   "id": "f6001da731",
+   "op": "DEL",
+   "line": 742,
+   "before": "f37_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "/* f37_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS); */",
+   "verdict": "unreachable",
+   "reason": "Removing the ASKTIME store into WS-U-TIME (port line 742) changes a statement that cannot execute: UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
+  },
+  {
+   "id": "98408b65ac",
+   "op": "DEL",
+   "line": 744,
+   "before": "pack_f38_WS_ORIG_DATE();",
+   "after": "/* pack_f38_WS_ORIG_DATE(); */",
+   "verdict": "unreachable",
+   "reason": "Removing the pack of WS-ORIG-DATE before FORMATTIME (port line 744) changes a statement that cannot execute: UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
+  },
+  {
+   "id": "46f21b83b2",
+   "op": "LIT",
+   "line": 745,
+   "before": "Cobol.move(CicsTask.formatDate(f37_WS_U_TIME.longValue(), \"DDMMYYYY\", \"/\"), pack_f38_WS_ORIG_DATE(), CS);",
+   "after": "Cobol.move(CicsTask.formatDate(f37_WS_U_TIME.longValue(), \"DDMMYYYY\", \"X\"), pack_f38_WS_ORIG_DATE(), CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a literal in the FORMATTIME DDMMYYYY move into WS-ORIG-DATE (port line 745) changes a statement that cannot execute: UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
+  },
+  {
+   "id": "f3510443bd",
+   "op": "LIT",
+   "line": 745,
+   "before": "Cobol.move(CicsTask.formatDate(f37_WS_U_TIME.longValue(), \"DDMMYYYY\", \"/\"), pack_f38_WS_ORIG_DATE(), CS);",
+   "after": "Cobol.move(CicsTask.formatDate(f37_WS_U_TIME.longValue(), \"XDMMYYYY\", \"/\"), pack_f38_WS_ORIG_DATE(), CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a literal in the FORMATTIME DDMMYYYY move into WS-ORIG-DATE (port line 745) changes a statement that cannot execute: UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
+  },
+  {
+   "id": "089c94ac15",
+   "op": "DEL",
+   "line": 747,
+   "before": "unpack_f38_WS_ORIG_DATE();",
+   "after": "/* unpack_f38_WS_ORIG_DATE(); */",
+   "verdict": "unreachable",
+   "reason": "Removing the unpack of WS-ORIG-DATE after FORMATTIME (port line 747) changes a statement that cannot execute: UPDCUST's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-name-and-address",
+    "attack-1-update-address-only",
+    "attack-2-update-name-only",
+    "attack-3-name-and-address-blank",
+    "attack-4-read-io-error",
+    "attack-5-rewrite-fails"
+   ]
   },
   {
    "id": "77cd87caaa",

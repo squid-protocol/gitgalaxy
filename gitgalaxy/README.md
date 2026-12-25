@@ -24,7 +24,7 @@ Top-level modules:
 | Module | What it does |
 |---|---|
 | `galaxyscope.py` | The `galaxyscope` command. It runs a scan from the first file read to the last report written. |
-| `cli.py` | The `gitgalaxy` command and its five read-only subcommands: `assess`, `reach`, `libsurface`, `change` and `activity`. |
+| `cli.py` | The `gitgalaxy` command and its subcommands: `assess`, `aggregate`, `reach`, `neighbourhood`, `libsurface`, `change`, `activity` and `blast`. |
 | `licensing.py` | The license-key check that `galaxyscope` runs. |
 | `cobol_refractor_controller.py` | The `cobol-refractor` command, the entry point for the tools in [`tools/cobol_to_cobol/`](tools/cobol_to_cobol/README.md). |
 | `cobol_to_java_controller.py` | The `cobol-to-java` command, the entry point for [`tools/cobol_to_java/`](tools/cobol_to_java/README.md). |

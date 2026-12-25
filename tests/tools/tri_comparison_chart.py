@@ -137,6 +137,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import textwrap
 from collections import Counter
 from pathlib import Path
 
@@ -630,6 +631,10 @@ _CHART_STYLE = """<style>
 </style>"""
 
 
+# Characters of 10 px note text that fit the chart's width; a longer line runs off the right edge.
+NOTE_WRAP_CHARS = 145
+
+
 def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
     from datetime import datetime, timezone
 
@@ -711,6 +716,25 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
                 tally[result] += 1
     total_votes = sum(tally.values())
 
+    # The caveats are wrapped to the chart's width: one <text> per line, and everything below moves down with them.
+    markers = "; ".join(f"{_ARGS_GRANULARITY_MARKER[k]} = {v}" for k, v in _ARGS_GRANULARITY_LEGEND.items())
+    notes = [
+        "No tool is ground truth. Found-count panels are unranked raw counts (no badge) -- a shared "
+        + '"how many are real" denominator turned out as corruptible as any one tool\'s own noise. '
+        + "Precision is each tool's own claims vs. what another tool corroborated.",
+        "Bar groups vary 1-3 by language's tool coverage -- order is always GitGalaxy, tree-sitter, ctags. "
+        + "css/html class panels are out of scope by design (selectors, not OOP classes).",
+        "`*` marks EVERY tool's label in a cell with any unvalidated disagreement, not just GitGalaxy's -- not a "
+        + "verdict either way. Badge = the tool that scored strictly highest on a RANKED, UN-disputed panel (blank on "
+        + "a tie, a disputed cell, or a found-count panel).",
+        "See docs/self_scan/how_to_investigate_a_discrepancy.md for what `*` is asking for. Every number describes "
+        + "these tool versions on this pinned corpus only, not the tools in general.",
+        f"Args Found markers -- {markers}",
+    ]
+    note_lines = [line for note in notes for line in textwrap.wrap(note, NOTE_WRAP_CHARS)]
+    note_shift = 12 * (len(note_lines) - 4)  # the layout below was set for four lines
+    top_margin += note_shift
+
     summary_h = 76
     height = top_margin + header_h + n * row_h + bottom_margin + summary_h
     rows_top = top_margin + header_h
@@ -723,25 +747,14 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
         f'<text class="title" x="{left_margin}" y="20">GitGalaxy Structural Extraction: Tri-Comparison '
         + f"vs. Tree-sitter and ctags</text>",
         f'<text class="subtitle" x="{left_margin}" y="36">{datetime.now(timezone.utc).strftime("%Y-%m-%d")} '
-        + f"&#183; {_tool_versions()} &#183; source: tests/tools/tri_comparison_chart.py &#183; "
-        + f"ledger: docs/self_scan/tri_comparison_ledger.json</text>",
-        f'<text class="scope-note" x="{left_margin}" y="52">No tool is ground truth. Found-count panels '
-        + f'are unranked raw counts (no badge) -- a shared "how many are real" denominator turned out '
-        + f"as corruptible as any one tool's own noise. Precision is each tool's own claims vs. what "
-        + f"another tool corroborated.</text>",
-        f'<text class="scope-note" x="{left_margin}" y="64">Bar groups vary 1-3 by language\'s tool coverage '
-        + f"-- order is always GitGalaxy, tree-sitter, ctags. css/html class panels are out of "
-        + f"scope by design (selectors, not OOP classes).</text>",
-        f'<text class="scope-note" x="{left_margin}" y="76">`*` marks EVERY tool\'s label in a cell with '
-        + f"any unvalidated disagreement, not just GitGalaxy's -- not a verdict either way. Badge = "
-        + f"the tool that scored strictly highest on a RANKED, UN-disputed panel (blank on a tie, a "
-        + f"disputed cell, or a found-count panel).</text>",
-        f'<text class="scope-note" x="{left_margin}" y="88">See docs/self_scan/how_to_investigate_a_discrepancy.md '
-        + f"for what `*` is asking for. Every number describes these tool versions on this pinned corpus only, "
-        + f"not the tools in general.</text>",
+        + f"&#183; {_tool_versions()} &#183; source: tests/tools/tri_comparison_chart.py</text>",
+        *(
+            f'<text class="scope-note" x="{left_margin}" y="{52 + 12 * i}">{line}</text>'
+            for i, line in enumerate(note_lines)
+        ),
     ]
 
-    legend_y = 108
+    legend_y = 108 + note_shift
     lx = left_margin
     for tool in ALL_TOOLS:
         parts.append(f'<rect x="{lx}" y="{legend_y - 8}" width="14" height="8" rx="2" fill="{_COLOR_TOOL[tool]}"/>')
@@ -751,11 +764,6 @@ def render_chart(data_by_lang: dict[str, LanguageChartData]) -> str:
     parts.append(
         f'<text class="legend-label" x="{left_margin}" y="{legend_y + 14}">** = validated by human/LLM '
         + "inspection in lieu of another function-finding tool</text>"
-    )
-    parts.append(
-        f'<text class="legend-label" x="{left_margin}" y="{legend_y + 28}">Args Found markers -- '
-        + " &#183; ".join(f"{_ARGS_GRANULARITY_MARKER[k]} = {v}" for k, v in _ARGS_GRANULARITY_LEGEND.items())
-        + "</text>"
     )
 
     for i, (_, _, _, title, _, _) in enumerate(panels):

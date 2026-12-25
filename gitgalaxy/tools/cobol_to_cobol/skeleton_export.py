@@ -88,6 +88,7 @@ ESTATE_JOINS = {
     "job_dataset_flow": "JCL job flow",
     "job_dds": "JCL job flow",  # #3622: each job step's DD statements (PROC steps expanded)
     "job_sysin": "JCL job flow",  # #4268: each job step's in-stream SYSIN / SYMNAMES / SORTCNTL / DFSPARM deck
+    "job_submissions": "job submissions",  # #11323: the DDs routed to the internal reader, and the job each submits
     "csd_resources": "CSD resources",
     "job_macro_tables": "CSD resources",  # #5218: each assembler step's SYSIN member -> its CICS macro-table rows
     "cics_file_datasets": "CSD resources",

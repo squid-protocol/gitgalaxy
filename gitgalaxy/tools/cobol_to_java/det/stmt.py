@@ -510,7 +510,8 @@ def _parser_cache():
 
 # the statements each phrase can follow (#4676); EXCEPTION is also DISPLAY's and the JSON / XML statements'
 _PHRASE_TAKERS = {"AT-END": {"READ", "RETURN"}, "NOT-AT-END": {"READ", "RETURN"},
-                  "INVALID-KEY": {"READ", "WRITE", "REWRITE", "START"}, "NOT-INVALID-KEY": {"READ", "WRITE", "REWRITE", "START"},
+                  "INVALID-KEY": {"READ", "WRITE", "REWRITE", "START", "DELETE"},
+                  "NOT-INVALID-KEY": {"READ", "WRITE", "REWRITE", "START", "DELETE"},
                   "SIZE-ERROR": {"COMPUTE", "ARITH"}, "NOT-SIZE-ERROR": {"COMPUTE", "ARITH"},
                   "OVERFLOW": {"CALL", "STRING", "UNSTRING"}, "NOT-OVERFLOW": {"CALL", "STRING", "UNSTRING"},
                   "EXCEPTION": None, "NOT-EXCEPTION": None, "AT-EOP": {"WRITE"}, "NOT-AT-EOP": {"WRITE"}}  # fmt: skip
@@ -1033,10 +1034,16 @@ def _open(p: E.Parser, text: str, line: int) -> Stmt:
 
 
 def _close(p: E.Parser, text: str, line: int) -> Stmt:
-    files = []
+    files: list[str] = []
+    locks: list[str] = []
     while not p.done():
+        if files and p.up() == "WITH" and p.up(1) == "LOCK":  # #11410: CLOSE file WITH LOCK (a later OPEN is status 38)
+            p.take()
+            p.take()
+            locks.append(files[-1])
+            continue
         files.append(p.take().upper())
-    return Stmt("CLOSE", line, text, {"files": files})
+    return Stmt("CLOSE", line, text, {"files": files, "locks": locks})
 
 
 def _read(p: E.Parser, text: str, line: int) -> Stmt:
@@ -1085,10 +1092,18 @@ def _start(p: E.Parser, text: str, line: int) -> Stmt:
     if p.accept("KEY"):
         p.accept("IS")
         op, neg = p._rel_op()
-        if neg:
-            raise E.ExprError("START KEY NOT")
+        if neg:  # #11410: NOT LESS THAN is >= (IBM, START statement: the key condition's relational operators)
+            op = {"<": ">=", ">": "<=", ">=": "<", "<=": ">"}.get(op, "<>")
+        if op not in ("=", ">", ">="):  # IBM 6.4 has EQUAL, GREATER, NOT LESS and their ORs: the rest is a hole
+            return Stmt("HOLE", line, text, {"why": f"START KEY {op}: only =, > and >= (NOT LESS) are modelled"})
         key = p.ref()
     return Stmt("START", line, text, {"file": f, "op": op, "key": key})
+
+
+def _delete(p: E.Parser, text: str, line: int) -> Stmt:
+    f = p.take().upper()  # DELETE file-name [RECORD]: a record of an indexed or relative file (#11410)
+    p.accept("RECORD")
+    return Stmt("DELETE", line, text, {"file": f})
 
 
 def _accept(p: E.Parser, text: str, line: int) -> Stmt:
@@ -2020,7 +2035,7 @@ _PARSERS = {
     "MULTIPLY": _multiply, "DIVIDE": _divide, "INITIALIZE": _initialize, "SET": _set, "PERFORM": _perform,
     "GO": _goto, "ALTER": _alter, "CALL": _call, "EXIT": _simple("EXIT"), "GOBACK": _simple("GOBACK"), "STOP": _simple("STOP"),
     "CONTINUE": _simple("CONTINUE"), "NEXT": _simple("NEXT-SENTENCE"), "OPEN": _open, "CLOSE": _close,
-    "READ": _read, "WRITE": _write, "REWRITE": _rewrite, "START": _start, "ACCEPT": _accept, "STRING": _string, "UNSTRING": _unstring,
+    "READ": _read, "WRITE": _write, "REWRITE": _rewrite, "START": _start, "DELETE": _delete, "ACCEPT": _accept, "STRING": _string, "UNSTRING": _unstring,
     "INSPECT": _inspect,
 }  # fmt: skip
 

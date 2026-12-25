@@ -16,7 +16,7 @@
     <meta name="twitter:card" content="summary">
     <link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
     <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"WebApplication","name":"GitGalaxy","url":"https://gitgalaxy.io/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (WebGPU or WebGL browser)","description":"Interactive 3D visualizer that maps a code repository as a galaxy of files, dependencies and risk. Runs entirely in the browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"author":{"@type":"Person","@id":"https://gitgalaxy.io/about/#joe","name":"Joe Esquibel","url":"https://gitgalaxy.io/about/"}}
+    {"@context":"https://schema.org","@type":"WebApplication","name":"GitGalaxy","url":"https://gitgalaxy.io/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (WebGPU or WebGL browser)","description":"Interactive 3D visualizer that maps a code repository as a galaxy of files, dependencies and structural exposure. Runs entirely in the browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"author":{"@type":"Person","@id":"https://gitgalaxy.io/about/#joe","name":"Joe Esquibel","url":"https://gitgalaxy.io/about/"}}
     </script>
 
     
@@ -53,8 +53,9 @@
     </div>
 
     <button onclick="window.toggleMainUI()" id="zen-btn" class="zen-master-btn" style="top: 20px; left: 20px; right: auto; width: 35px; height: 35px; z-index: 1000;" title="Toggle HUD"><span style="font-size: 9px; font-weight: bold; letter-spacing: 1px;">HUD</span></button>
-    <button onclick="window.toggleStoryUI()" id="story-btn" class="zen-master-btn" style="top: 63px; left: 20px; right: auto; width: 35px; height: 35px; z-index: 1000; display: none;" title="Toggle Exhibit"><span style="font-size: 9px; font-weight: bold; letter-spacing: 1px;">INFO</span></button>
+    <button onclick="window.toggleStoryUI()" id="story-btn" class="zen-master-btn" style="top: 63px; left: 20px; right: auto; width: 35px; height: 35px; z-index: 1000; display: none;" title="Toggle Exhibit"><span style="font-size: 9px; font-weight: bold; letter-spacing: 1px;">STORY</span></button>
 
+    <a href="/blog/" id="blog-btn">BLOG</a>
     <button onclick="window.toggleAboutHUD()" id="about-btn">
         GITGALAXY.IO
     </button>
@@ -62,7 +63,6 @@
     <nav id="ui-layer" style="transition: transform 0.4s ease; padding-top: 20px;">
         <div style="position: absolute; top: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 110;">
             <button onclick="window.toggleMainUI()" class="zen-master-btn" style="position: relative; top: auto; left: auto; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; padding: 0; z-index: 10; background: rgba(2, 2, 5, 0.9);">✕</button>
-            <button onclick="window.toggleStoryUI()" id="inner-story-btn" class="zen-master-btn" style="position: relative; top: auto; left: auto; width: 35px; height: 35px; align-items: center; justify-content: center; padding: 0; z-index: 10; display: none; background: rgba(2, 2, 5, 0.9);"><span style="font-size: 9px; font-weight: bold; letter-spacing: 1px;">INFO</span></button>
         </div>
         
         <header>
@@ -70,9 +70,15 @@
             <h2>Any code repository, as a galaxy</h2>
         </header>
 
+        <div class="mode-tabs" role="group" aria-label="Sidebar mode">
+            <button type="button" class="mode-tab" data-mode="story" onclick="window.setSidebarMode('story')">Story</button>
+            <button type="button" class="mode-tab" data-mode="management" onclick="window.setSidebarMode('management')">Management</button>
+        </div>
+
         <div class="panel-section" id="site-intro">
             <p>Explore famous codebases as interactive 3D galaxies, or map your own: scan it with the free <a href="https://pypi.org/project/gitgalaxy/" target="_blank" rel="noopener">gitgalaxy</a> engine (<code>pip install gitgalaxy</code>) and drop the result here. Your scan is processed in your browser and never uploaded.</p>
             <nav aria-label="Site">
+                <a href="/stories/">Stories</a>
                 <a href="/blog/">Blog</a>
                 <a href="/about/">About</a>
                 <a href="https://squid-protocol.github.io/gitgalaxy/" target="_blank" rel="noopener">Docs</a>
@@ -99,25 +105,9 @@
         </div>
 
         <div class="panel-section">
-            <label>Structural Surface Profile (formerly Risk Exposure)</label>
+            <label>Structural Exposure</label>
             <select id="metric-select" onchange="App.setMetric(parseInt(this.value))">
                 <option value="0">Standard (Basal State)</option>
-                <option value="14">Language Identity</option>
-                <option value="1">Complexity Load (formerly Cognitive Load Exposure)</option>
-                <option value="2">Guard Balance (formerly Error & Exception Exposure)</option>
-                <option value="3">Debt Markers (formerly Tech Debt Exposure)</option>
-                <option value="4">Test Surface (formerly Testing Exposure)</option>
-                <option value="5">Connectivity (formerly API Exposure)</option>
-                <option value="6">Concurrency Surface (formerly Concurrency Exposure)</option>
-                <option value="7">Mutation Surface (formerly State Flux Exposure)</option>
-                <option value="8">Dead Code Surface (formerly Graveyard)</option>
-                <option value="9">Spec Alignment</option>
-                <option value="10">Historical Stability (formerly Stability; predictive layer, pending #2987)</option>
-                <option value="11">Historical Churn (formerly Deep Churn; predictive layer, pending #2987)</option>
-                <option value="12">Documentation Surface (formerly Documentation Risk)</option>
-                <option value="13">Civil War</option>
-                <option value="16">Exploit Generation Surface</option>
-                <option value="19">Credential Material (formerly Hardcoded Payload Artifacts)</option>
             </select>
         </div>
 
@@ -187,7 +177,6 @@
         
     <div style="position: absolute; top: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 110;">
             <button onclick="window.toggleStoryUI()" class="zen-master-btn" style="position: relative; top: auto; left: auto; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; padding: 0; background: rgba(2, 2, 5, 0.9);">✕</button>
-            <button onclick="window.toggleMainUI()" class="zen-master-btn" style="position: relative; top: auto; left: auto; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; padding: 0; background: rgba(2, 2, 5, 0.9);"><span style="font-size: 9px; font-weight: bold; letter-spacing: 1px;">HUD</span></button>
         </div>
 
         <header style="margin-bottom: 0; flex-shrink: 0;">
@@ -195,17 +184,22 @@
             <h2 id="story-status" style="color: #fff; font-family: 'Space Grotesk', sans-serif; font-size: 14px; margin: 5px 0 0 0;"></h2>
         </header>
 
-        <div class="panel-section" style="flex-shrink: 0;">
+        <div class="mode-tabs" role="group" aria-label="Sidebar mode">
+            <button type="button" class="mode-tab" data-mode="story" onclick="window.setSidebarMode('story')">Story</button>
+            <button type="button" class="mode-tab" data-mode="management" onclick="window.setSidebarMode('management')">Management</button>
+        </div>
+
+        <div class="panel-section" id="story-why-section" style="flex-shrink: 0;">
             <label style="color: #bfff00;">WHY IT MATTERS</label>
             <div id="story-why" style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: #fff; line-height: 1.7;"></div>
         </div>
 
-        <div class="panel-section" style="flex-shrink: 0;">
+        <div class="panel-section" id="story-who-section" style="flex-shrink: 0;">
             <label style="color: #ffaa00;">THE ARCHITECTS</label>
             <div id="story-who" style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: #fff; line-height: 1.7;"></div>
         </div>
 
-        <div class="panel-section" style="flex-shrink: 0;">
+        <div class="panel-section" id="story-significance-section" style="flex-shrink: 0;">
             <label style="color: var(--accent);">HISTORICAL SIGNIFICANCE</label>
             <div id="story-significance" style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: #fff; line-height: 1.7;"></div>
         </div>
@@ -219,6 +213,12 @@
             <div id="story-artifacts-list" style="display: flex; flex-direction: column; gap: 20px;"></div>
         </div>
         
+        <details class="panel-section" id="story-notes-section" style="display: none; flex-shrink: 0;">
+            <summary>Code notes from an earlier scan</summary>
+            <p class="story-notes-caveat">Written from an older scan and engine. Its numbers and metric names differ from what the viewer shows today.</p>
+            <div id="story-notes"></div>
+        </details>
+
         <button onclick="window.copyStoryData()" class="copy-btn" id="story-copy-btn" style="margin-top: auto; flex-shrink: 0;">⎘ COPY EXHIBIT</button>
     </nav>
 
@@ -371,30 +371,21 @@
                     } 
                     // --- BRANCH 2: FILE ARCHITECTURE (ARCHETYPES) ---
                     else {
-                        let activeIndices = [];
+                        // The groups in this galaxy, largest first
                         const raw = window.currentRawGalaxyData;
-                        if (raw && raw.galaxy && raw.galaxy.a_ids) {
-                            const archetypesList = raw.meta?.schemas?.lookups?.archetypes || [];
-                            const clusters = raw.galaxy.a_ids.map(arr => {
-                                const cId = Array.isArray(arr) ? arr[0] : arr;
-                                const archStr = archetypesList[cId] || "";
-                                
-                                const match = archStr.match(/Cluster (\d+)/);
-                                if (match) return parseInt(match[1], 10);
-                                if (typeof cId === 'number' && cId >= 0 && cId <= 15) return cId; 
-                                return 15; 
-                            });
-                            activeIndices = Array.from(new Set(clusters)).sort((a, b) => a - b);
-                        } else {
-                            activeIndices = [0]; 
-                        }
+                        const lookup = raw?.meta?.schemas?.lookups?.archetypes || [];
+                        const sizes = new Map();
+                        (raw?.galaxy?.a_ids || []).forEach(id => {
+                            const name = lookup[Array.isArray(id) ? id[0] : id] || 'Unclassified';
+                            sizes.set(name, (sizes.get(name) || 0) + 1);
+                        });
+                        const groups = [...sizes].sort((a, b) => b[1] - a[1]).map(([name]) => name);
 
                         htmlContent = `<div style="display:grid; grid-template-columns: repeat(2, 1fr); gap: 12px 15px; padding-top: 5px;">` +
-                            activeIndices.map(i => {
-                                const c = leg.colors[i];
-                                const rawLabel = leg.labels[i] || 'Type ' + i;
-                                const cleanLabel = rawLabel.replace(/^\d+:\s*/, '');
-                                
+                            groups.map(name => {
+                                const c = leg.colors[window.Colors.getArchitectureIndex(name)];
+                                const cleanLabel = name.replace(/^Static: /, '');
+
                                 return `<div style="display:flex; align-items:flex-start; gap:10px;">
                                             <div style="width:10px; height:10px; background:${c}; border-radius:50%; box-shadow: 0 0 8px ${c}; flex-shrink:0; margin-top:2px;"></div>
                                             <span style="font-family:'Space Mono', monospace; font-size:11px; font-weight:bold; color:#fff; text-transform:uppercase; letter-spacing:0.5px; line-height:1.3;" title="${cleanLabel}">${cleanLabel}</span>
@@ -512,7 +503,7 @@
                         "Total LOC": (data.loc || 0).toLocaleString(),
                         "Coding LOC": (data.m_loc || 0).toLocaleString(),
                         "Comment LOC": (data.d_loc || 0).toLocaleString(),
-                        "Control Flow Ratio": (data.logicRatio * 100).toFixed(1) + "%",
+                        "Control Flow Ratio": ((data.controlFlow ?? data.logicRatio) * 100).toFixed(1) + "%",
                         "Imported By": window.currentRawGalaxyData?.galaxy?.edges ? inCount : (data.popRank || 0),
                         "Outbound Imports": window.currentRawGalaxyData?.galaxy?.outbound_edges ? outCount : (data.importCount || 0),
                         "Functions": data.sats_count || 0
@@ -841,7 +832,7 @@
                 txt += `Total LOC: ${(d.loc || 0).toLocaleString()}\n`;
                 txt += `Coding LOC: ${(d.m_loc || 0).toLocaleString()}\n`;
                 txt += `Comment LOC: ${(d.d_loc || 0).toLocaleString()}\n`;
-                txt += `Control Flow Ratio: ${(d.logicRatio * 100).toFixed(1)}%\n`;
+                txt += `Control Flow Ratio: ${((d.controlFlow ?? d.logicRatio) * 100).toFixed(1)}%\n`;
                 txt += `Dependents (Imported By): ${d.inCount || 0}\n`;
                 txt += `Dependencies (Imports): ${d.outCount || 0}\n\n`;
 
@@ -867,30 +858,12 @@
                     txt += `\n`;
                 }
 
-                txt += `--- FORENSIC STRUCTURAL SURFACE PROFILE (formerly Risk Exposures) ---\n`;
+                txt += `--- STRUCTURAL EXPOSURE PROFILE ---\n`;
                 if (d.risks && window.RISK_SCHEMA) {
-                    const exposureLabels = {
-                        "cognitive_load": "Complexity Load (formerly Cognitive Load Exposure)",
-                        "safety_score": "Guard Balance (formerly Safety Exposure)",
-                        "tech_debt": "Debt Markers (formerly Tech Debt Exposure)",
-                        "verification": "Test Surface (formerly Testing Exposure)",
-                        "api_exposure": "Connectivity (formerly API Exposure)",
-                        "concurrency": "Concurrency Surface (formerly Concurrency Exposure)",
-                        "state_flux": "Mutation Surface (formerly State Flux Exposure)",
-                        "graveyard": "Dead Code Surface (formerly Graveyard Exposure)",
-                        "spec_match": "Spec Alignment (formerly Specification Exposure)",
-                        "stability": "Historical Stability (formerly Instability Exposure; predictive layer, pending #2987)",
-                        "churn": "Historical Churn (formerly Volatility Exposure; predictive layer, pending #2987)",
-                        "documentation": "Documentation Surface (formerly Documentation Exposure)",
-                        "civil_war": "Tabs Vs. Spaces",
-                        "logic_bomb": "Logic Bomb Exposure",
-                        "secrets_risk": "Credential Material (formerly Hardcoded Secrets Exposure)"
-                    };
-
                     window.RISK_SCHEMA.forEach((schemaKey, idx) => {
                         const score = (d.risks[idx] || 0) / 10;
                         
-                        let profName = exposureLabels[schemaKey];
+                        let profName = window.Colors?.LEGENDS?.[schemaKey]?.title;
                         if (!profName) profName = schemaKey.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
                         
                         const leg = (window.Colors && window.Colors.LEGENDS && window.Colors.LEGENDS[schemaKey]) || {
@@ -970,7 +943,7 @@
                 }
                 txt += `\n`;
 
-                txt += `--- AVERAGE RISK EXPOSURES ---\n`;
+                txt += `--- AVERAGE EXPOSURES ---\n`;
                 if (d.stats.avg_exposures) {
                     Object.keys(d.stats.avg_exposures).forEach(schemaKey => {
                         const score = Math.round(d.stats.avg_exposures[schemaKey] || 0);
@@ -1036,6 +1009,7 @@
             if (story.why) txt += `WHY IT MATTERS:\n${story.why}\n\n`;
             if (story.who) txt += `THE ARCHITECTS:\n${story.who}\n\n`;
             if (story.significance) txt += `HISTORICAL SIGNIFICANCE:\n${story.significance}\n\n`;
+            if (story.code_notes) txt += `CODE NOTES (FROM AN EARLIER SCAN):\n${story.code_notes}\n\n`;
             if (story.link) txt += `REPOSITORY LINK:\n${story.link}\n\n`;
             
             if (story.artifacts && story.artifacts.length > 0) {
@@ -1099,6 +1073,15 @@
             window.updateNavStates();
         };
 
+        // --- STORY / MANAGEMENT SWITCH (the tabs at the top of both sidebars) ---
+        window.hasStory = false;
+        window.setSidebarMode = (mode) => {
+            if (mode === 'story' && !window.hasStory) return;
+            window.isStoryOpen = mode === 'story';
+            window.isMainUIOpen = !window.isStoryOpen;
+            window.updateNavStates();
+        };
+
         // --- MASTER BUTTON VISIBILITY CONTROLLER ---
         window.updateAboutButtonVisibility = () => {
             const aboutBtn = document.getElementById('about-btn');
@@ -1108,13 +1091,11 @@
             const isFileHudOpen = fileHud && fileHud.classList.contains('active');
             const isNavOpen = window.isMainUIOpen || window.isStoryOpen;
             
-            // Force hide the button on mobile if ANY menu is taking up the screen
-            if (window.innerWidth <= 768 && (isNavOpen || isFileHudOpen)) {
-                aboutBtn.style.setProperty('display', 'none', 'important');
-            } else {
-                // Restore visibility
-                aboutBtn.style.setProperty('display', 'block', 'important');
-            }
+            // Force hide the corner links on mobile if ANY menu is taking up the screen
+            const show = !(window.innerWidth <= 768 && (isNavOpen || isFileHudOpen));
+            [aboutBtn, document.getElementById('blog-btn')].forEach(el => {
+                if (el) el.style.setProperty('display', show ? 'block' : 'none', 'important');
+            });
         };
 
         // Attach a listener to instantly catch phone rotations or window resizing
@@ -1125,7 +1106,6 @@
             const storyLayer = document.getElementById('story-layer');
             const zenBtn = document.getElementById('zen-btn');
             const storyBtn = document.getElementById('story-btn');
-            const storyTitle = document.getElementById('story-title');
 
             const isAnyOpen = window.isMainUIOpen || window.isStoryOpen;
 
@@ -1140,10 +1120,10 @@
                     zenBtn.style.display = 'flex';
                     zenBtn.innerHTML = '<span style="font-size: 11px; font-weight: bold; letter-spacing: 1px;">HUD</span>';
                 }
-                // Only restore external INFO button if a story exists
-                if (storyBtn && storyTitle && storyTitle.innerText !== 'EXHIBIT') {
+                // Only restore the external STORY button if a story exists
+                if (storyBtn && window.hasStory) {
                     storyBtn.style.display = 'flex';
-                    storyBtn.innerHTML = '<span style="font-size: 10px; font-weight: bold; letter-spacing: 1px;">INFO</span>';
+                    storyBtn.innerHTML = '<span style="font-size: 10px; font-weight: bold; letter-spacing: 1px;">STORY</span>';
                 }
             }
 
@@ -1161,7 +1141,15 @@
                 if(storyLayer) storyLayer.style.transform = 'translateX(-100%)';
             }
             
-            // Sync the GITGALAXY.IO button
+            // 4. TABS: mark the open mode; Story is unavailable for galaxies without one
+            document.querySelectorAll('.mode-tab').forEach(tab => {
+                const isStoryTab = tab.dataset.mode === 'story';
+                tab.setAttribute('aria-pressed', String(isStoryTab === window.isStoryOpen));
+                tab.disabled = isStoryTab && !window.hasStory;
+                tab.title = tab.disabled ? 'No story written for this galaxy yet' : '';
+            });
+
+            // Sync the GITGALAXY.IO and BLOG links
             if (window.updateAboutButtonVisibility) window.updateAboutButtonVisibility();
         };
         // --- INITIAL STATE SYNC ---
@@ -1177,36 +1165,31 @@
 
         // --- POPULATE THE STORY HUD ---
         window.populateStoryHUD = (story, key) => {
-            const storyBtn = document.getElementById('story-btn');
-            const innerStoryBtn = document.getElementById('inner-story-btn');
-            
-            // If there's no story for this galaxy, hide the INFO button completely
-            if (!story || !story.significance || story.significance.trim() === "") {
-                if(storyBtn) storyBtn.style.display = 'none';
-                if(innerStoryBtn) innerStoryBtn.style.display = 'none';
-                if(window.isStoryOpen) window.toggleStoryUI(); // Auto-close if open
-                return;
+            window.hasStory = Boolean(story && (story.significance || story.code_notes));
+            if (!window.hasStory && window.isStoryOpen) {
+                // Nothing to read here: fall back to management mode instead of an empty panel
+                window.isStoryOpen = false;
+                window.isMainUIOpen = true;
             }
-
-            // Show the INFO buttons if story exists (external only shows if both sidebars are closed)
-            if(storyBtn && !window.isMainUIOpen && !window.isStoryOpen) storyBtn.style.display = 'flex';
-            if(innerStoryBtn) innerStoryBtn.style.display = 'flex';
-            
-            // --- NEW: Force the buttons to sync with the current HUD state! ---
             window.updateNavStates();
-            
+            if (!window.hasStory) return;
+
             // Format the title nicely
             const cleanTitle = key.replace(/_galaxy/g, '').replace(/-/g, ' ').toUpperCase();
             document.getElementById('story-title').innerText = cleanTitle;
             
             // Preserve the Order
             document.getElementById('story-status').innerText = story.status || "";
-            document.getElementById('story-why').innerText = story.why || "";
-            document.getElementById('story-who').innerText = story.who || "";
-            
-            // Allow basic line breaks in significance
-            const sigText = story.significance || "";
-            document.getElementById('story-significance').innerHTML = sigText.replace(/\n/g, '<br><br>');
+            // Text only (no HTML); an empty part hides its whole section
+            const fill = (id, text) => {
+                document.getElementById(id).innerText = text || "";
+                document.getElementById(`${id}-section`).style.display = text ? 'block' : 'none';
+            };
+            fill('story-why', story.why);
+            fill('story-who', story.who);
+            fill('story-significance', (story.significance || "").replace(/\n+/g, '\n\n'));
+            fill('story-notes', story.code_notes);
+            document.getElementById('story-notes-section').open = !story.significance;
 
             const linkContainer = document.getElementById('story-link-container');
             if (story.link && story.link.length > 0) {
@@ -1226,7 +1209,7 @@
                     if (!art.title) return;
                     artifactsList.insertAdjacentHTML('beforeend', `
                         <div style="border-left: 2px solid #ff007f; padding-left: 10px;">
-                            <a href="${art.url}" target="_blank" style="color: #ff007f; text-decoration: none; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: bold; display: block; margin-bottom: 5px; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ff007f'">▶ ${art.title}</a>
+                            <a ${art.url ? `href="${art.url}"` : ''} target="_blank" rel="noopener" style="color: #ff007f; text-decoration: none; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: bold; display: block; margin-bottom: 5px; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#ff007f'">${art.url ? '▶ ' : ''}${art.title}</a>
                             <div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: #fff; line-height: 1.7;">${art.description}</div>
                         </div>
                     `);
@@ -1483,24 +1466,27 @@
             <button onclick="document.getElementById('about-hud').style.display='none'" class="close-btn" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; color: #8899aa; font-size: 20px; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='#8899aa'">✕</button>
 
             <div class="about-header-section">
-                <h2 style="font-family: 'Space Grotesk', sans-serif; color: var(--accent); margin: 0 0 5px 0; letter-spacing: 3px; font-size: 24px; text-transform: uppercase;">GitGalaxy Command</h2>
-                <p style="font-family: 'Space Mono', monospace; color: #8899aa; font-size: 11px; margin: 0 0 20px 0; letter-spacing: 1px;">v17.5 // ASTROMETRIC CODE VISUALIZER</p>
+                <h2 style="font-family: 'Space Grotesk', sans-serif; color: var(--accent); margin: 0 0 5px 0; letter-spacing: 3px; font-size: 24px; text-transform: uppercase;">GitGalaxy</h2>
+                <p style="font-family: 'Space Mono', monospace; color: #8899aa; font-size: 11px; margin: 0 0 20px 0; letter-spacing: 1px;">ANY CODE REPOSITORY, AS A GALAXY</p>
             </div>
 
             <div class="cyber-scroll about-scroll-area">
                 
                 <div style="font-family: 'Space Grotesk', sans-serif; color: #ccc; font-size: 14px; line-height: 1.6; margin-bottom: 25px;">
                     <p style="margin: 0 0 15px 0;">
-                        GitGalaxy maps the hidden architecture of massive software repositories, translating codebases into non-numeric star-based dashboards (for humans), low-token markdown summaries (for AI agents), and full internal scanned audit results (for lawyers). 
+                        GitGalaxy scans a code repository without building it. It reads 66 languages down to the function, at about 20,000 lines per second, and it runs on your own machine.
                     </p>
                     <p style="margin: 0 0 15px 0;">
-                        Accomplished by scanning codebases with the same tech used to scan strings of DNA when I was a scientist. By employing a BLAST-like algorithm, a taxonomic language feature map, and DNA fingerprinting algorithms, GitGalaxy brings 50-ish years of bioinformatics to code analysis. We parse our resulting DNA/code fingerprint into a series of Structural Surface Profile metrics (formerly called risk exposure metrics; genotype to phenotype assocations).
+                        One scan writes an architecture brief for you or your AI agents, a call and import graph in SQLite, SARIF findings, an SBOM, and the file this viewer draws. Each star is a source file, and its functions orbit it.
                     </p>
                     <p style="margin: 0 0 15px 0;">
-                        GitGalaxy does not measure "Code Quality", which feels like a judgment, but instead measures the Structural Surface Profile — what activity and content is present in a file, not a defect-probability verdict (this system was previously called Risk Exposure; a project validation program found the per-file "risk" framing didn't hold up and drove the rename — see docs/vectors.md). Our measurements do not judge; they highlight. We do not assess "Bad Code"; we measure Complexity Load (formerly Cognitive Load Exposure)—how hard it is for a human to work through the logic—because teams should be aware which files are the hardest to work on.
+                        The method comes from biology. As a scientist I used BLAST to find a gene's relatives by matching short words of DNA. GitGalaxy does the same with code: it breaks every function, in every language, into the same structural words, so code can be compared across languages, repositories and decades.
                     </p>
-                    <p style="margin: 0;">
-                        Structural Surface Profile vectors identify general trends (this file has high connectivity, formerly "API exposure") instead of providing an absolute ranking over tiny differences (this file is better than that one because it scored 6% higher in the debt-markers equation). These are general guides to give engineers, managers and CTOs a visual estimate on code status. It allows a team to agree on standards and instantly see—without reading a single line of text—where their architecture might be drifting into dangerous territory.
+                    <p style="margin: 0 0 15px 0;">
+                        The colors show what is in a file, such as how connected it is, how much state it changes, or how complex its logic is. They are not a quality score or a prediction of bugs. They show where to look first.
+                    </p>
+                    <p style="margin: 0 0 15px 0;">
+                        <strong>Story</strong> in the sidebar tells why a program matters, who wrote it, and what to listen to next. <strong>Management</strong> has the search, color and data controls. Longer studies are on the <a href="/blog/" style="color: var(--accent);">blog</a>.
                     </p>
                 </div>
 

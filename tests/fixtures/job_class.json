@@ -2,18 +2,19 @@
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "counts": {
-        "build": 14,
+        "build": 17,
         "jcl_elsewhere": 1,
         "jcl_ext_without_jcl": 0,
         "jcl_fragments": 0,
         "jobs": 55,
         "mixed": 6,
-        "operating": 37,
-        "unclassified": 4
+        "operating": 38,
+        "unclassified": 0
       },
       "jcl_elsewhere": [
         "scripts/compile_batch.jcl.template"
       ],
+      "jcl_ext_settled": {},
       "jcl_ext_without_jcl": [],
       "operating_jobs": [
         "ACCTFILE",
@@ -50,6 +51,7 @@
         "TRANFILE",
         "TRANREPT",
         "TRANTYPE",
+        "TXT2PDF1",
         "UNLDGSAM",
         "UNLDPADB",
         "XREFFILE"
@@ -89,32 +91,12 @@
         "app/jcl/TRANFILE.jcl#0": "TRANFILE",
         "app/jcl/TRANREPT.jcl#0": "TRANREPT",
         "app/jcl/TRANTYPE.jcl#0": "TRANTYPE",
+        "app/jcl/TXT2PDF1.JCL#0": "TXT2PDF1",
         "app/jcl/XREFFILE.jcl#0": "XREFFILE",
         "samples/jcl/REPRTEST.jcl#0": "REPRTEST",
         "samples/jcl/SORTTEST.jcl#0": "SORTTEST"
       },
-      "unclassified": [
-        {
-          "file": "app/jcl/CLOSEFIL.jcl",
-          "job": "CLOSEFIL",
-          "reason": "only neutral steps: operator display"
-        },
-        {
-          "file": "app/jcl/OPENFIL.jcl",
-          "job": "OPENFIL",
-          "reason": "only neutral steps: operator display"
-        },
-        {
-          "file": "app/jcl/TXT2PDF1.JCL",
-          "job": "TXT2PDF1",
-          "reason": "IKJEFT1B runs a REXX / CLIST; what it does is not read"
-        },
-        {
-          "file": "app/jcl/WAITSTEP.jcl",
-          "job": "WAITSTEP",
-          "reason": "only neutral steps: wait"
-        }
-      ]
+      "unclassified": []
     },
     "cics-async-api-credit-card-application-example": {
       "counts": {
@@ -128,6 +110,7 @@
         "unclassified": 0
       },
       "jcl_elsewhere": [],
+      "jcl_ext_settled": {},
       "jcl_ext_without_jcl": [],
       "operating_jobs": [],
       "operating_keys": {},
@@ -145,6 +128,9 @@
         "unclassified": 0
       },
       "jcl_elsewhere": [],
+      "jcl_ext_settled": {
+        "etc/install/base/installjcl/DFH$SIP1.jcl": "CICS system initialization table overrides (SIT parameters such as APPLID=, GRPLIST=, START=): keyword=value lines with sequence numbers, read by a CICS region's SYSIN, not a job stream"
+      },
       "jcl_ext_without_jcl": [
         "etc/install/base/installjcl/DFH$SIP1.jcl"
       ],
@@ -170,6 +156,7 @@
         "unclassified": 0
       },
       "jcl_elsewhere": [],
+      "jcl_ext_settled": {},
       "jcl_ext_without_jcl": [],
       "operating_jobs": [
         "GENADB2",
@@ -196,10 +183,72 @@
         "WaziDeploy/zDeploy/deployment-configuration/templates/cics_csd_dfhcsdup.jcl.j2",
         "WaziDeploy/zDeploy/deployment-configuration/templates/jcl_expert_validation.jcl.j2"
       ],
+      "jcl_ext_settled": {},
       "jcl_ext_without_jcl": [],
       "operating_jobs": [],
       "operating_keys": {},
       "unclassified": []
+    },
+    "estate-crucible": {
+      "counts": {
+        "build": 0,
+        "jcl_elsewhere": 0,
+        "jcl_ext_without_jcl": 0,
+        "jcl_fragments": 1,
+        "jobs": 17,
+        "mixed": 2,
+        "operating": 15,
+        "unclassified": 2
+      },
+      "jcl_elsewhere": [],
+      "jcl_ext_settled": {},
+      "jcl_ext_without_jcl": [],
+      "operating_jobs": [
+        "BDLDADD",
+        "BDLDCHK",
+        "BDLDCKJ",
+        "BDLDGDG",
+        "BDLDINC",
+        "BDLDNITE",
+        "BDLDOUT",
+        "BDLDOVR",
+        "BDLDPRCJ",
+        "BDLDRST",
+        "BDLDSET",
+        "BDLDSYS",
+        "BDLDUT2",
+        "BDLDUT3",
+        "BDLDUTIL"
+      ],
+      "operating_keys": {
+        "estate/apps/BDLD/jcl/BDLDADD.jcl#0": "BDLDADD",
+        "estate/apps/BDLD/jcl/BDLDCHK.jcl#0": "BDLDCHK",
+        "estate/apps/BDLD/jcl/BDLDCKJ.jcl#0": "BDLDCKJ",
+        "estate/apps/BDLD/jcl/BDLDGDG.jcl#0": "BDLDGDG",
+        "estate/apps/BDLD/jcl/BDLDINC.jcl#0": "BDLDINC",
+        "estate/apps/BDLD/jcl/BDLDNITE.jcl#0": "BDLDNITE",
+        "estate/apps/BDLD/jcl/BDLDOUT.jcl#0": "BDLDOUT",
+        "estate/apps/BDLD/jcl/BDLDOVR.jcl#0": "BDLDOVR",
+        "estate/apps/BDLD/jcl/BDLDPRCJ.jcl#0": "BDLDPRCJ",
+        "estate/apps/BDLD/jcl/BDLDRST.jcl#0": "BDLDRST",
+        "estate/apps/BDLD/jcl/BDLDSET.jcl#0": "BDLDSET",
+        "estate/apps/BDLD/jcl/BDLDSYS.jcl#0": "BDLDSYS",
+        "estate/apps/BDLD/jcl/BDLDUT2.jcl#0": "BDLDUT2",
+        "estate/apps/BDLD/jcl/BDLDUT3.jcl#0": "BDLDUT3",
+        "estate/apps/BDLD/jcl/BDLDUTIL.jcl#0": "BDLDUTIL"
+      },
+      "unclassified": [
+        {
+          "file": "estate/apps/BDLD/jcl/BDLDUT4.jcl",
+          "job": "BDLDUT4",
+          "reason": "program ADRDSSU is neither named here nor in the estate"
+        },
+        {
+          "file": "estate/apps/BDLD/jcl/BDLDUT5.jcl",
+          "job": "BDLDUT5",
+          "reason": "program BPXBATCH is neither named here nor in the estate"
+        }
+      ]
     },
     "example-health-apis": {
       "counts": {
@@ -213,6 +262,9 @@
         "unclassified": 0
       },
       "jcl_elsewhere": [],
+      "jcl_ext_settled": {
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/LINKPARM.jcl": "one linkage-editor control statement (INCLUDE SYSLIB(DSNCLI)), 24 bytes: input to a link step that another member runs, so it is neither a job nor a step fragment"
+      },
       "jcl_ext_without_jcl": [
         "HCAZ_Source/IBMUSER.ZMOBILE.JCL/LINKPARM.jcl"
       ],
@@ -238,6 +290,7 @@
         "unclassified": 0
       },
       "jcl_elsewhere": [],
+      "jcl_ext_settled": {},
       "jcl_ext_without_jcl": [],
       "operating_jobs": [],
       "operating_keys": {},

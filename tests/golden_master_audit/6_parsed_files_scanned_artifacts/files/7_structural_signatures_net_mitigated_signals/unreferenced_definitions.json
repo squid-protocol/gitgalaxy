@@ -1663,9 +1663,9 @@
       "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": 1,
       "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": 1,
       "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": 1,
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": 1,
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": 0,
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": 1,
-      "fortran/fpm_fortran/src_fpm_environment.f90": 2,
+      "fortran/fpm_fortran/src_fpm_environment.f90": 0,
       "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": 0
     },
     "fortran/stdlib_fortran": {
@@ -2850,7 +2850,7 @@
       "lua/cosmopolitan/fetch.lua": 0,
       "lua/cosmopolitan/files.lua": 0,
       "lua/cosmopolitan/finger.lua": 0,
-      "lua/cosmopolitan/gc.lua": 0,
+      "lua/cosmopolitan/gc.lua": 2,
       "lua/cosmopolitan/gengc.lua": 0,
       "lua/cosmopolitan/gensvg.lua": 0,
       "lua/cosmopolitan/goto.lua": 0,
@@ -2873,12 +2873,12 @@
       "lua/cosmopolitan/tracegc.lua": 0
     },
     "lua/darwin-xnu": {
-      "lua/darwin-xnu/benchmark.lua": 0,
+      "lua/darwin-xnu/benchmark.lua": 1,
       "lua/darwin-xnu/bridgetime.lua": 0,
-      "lua/darwin-xnu/fault_throughput.lua": 0,
+      "lua/darwin-xnu/fault_throughput.lua": 1,
       "lua/darwin-xnu/kqtrace.lua": 0,
       "lua/darwin-xnu/ktruss.lua": 0,
-      "lua/darwin-xnu/perf_madvise.lua": 0,
+      "lua/darwin-xnu/perf_madvise.lua": 1,
       "lua/darwin-xnu/wqtrace.lua": 0
     },
     "lua/freebsd-src": {
@@ -2908,17 +2908,17 @@
       "lua/pandoc/blocks-filter.lua": 1,
       "lua/pandoc/bytestring-reader.lua": 1,
       "lua/pandoc/bytestring.lua": 1,
-      "lua/pandoc/count_words.lua": 1,
+      "lua/pandoc/count_words.lua": 5,
       "lua/pandoc/creole.lua": 1,
       "lua/pandoc/extensions.lua": 1,
       "lua/pandoc/extract-changes.lua": 1,
       "lua/pandoc/globals.lua": 0,
-      "lua/pandoc/hello-world-doc.lua": 0,
+      "lua/pandoc/hello-world-doc.lua": 1,
       "lua/pandoc/implicit-doc-filter.lua": 1,
       "lua/pandoc/init.lua": 0,
       "lua/pandoc/inlines-filter.lua": 1,
       "lua/pandoc/manfilter.lua": 4,
-      "lua/pandoc/markdown-reader.lua": 0,
+      "lua/pandoc/markdown-reader.lua": 1,
       "lua/pandoc/math.lua": 0,
       "lua/pandoc/pandoc-format.lua": 0,
       "lua/pandoc/pandoc-image.lua": 0,
@@ -3200,7 +3200,7 @@
     },
     "ocaml/janestreet_base": {
       "ocaml/janestreet_base/LICENSE.md": 0,
-      "ocaml/janestreet_base/applicative.ml": 0,
+      "ocaml/janestreet_base/applicative.ml": 6,
       "ocaml/janestreet_base/applicative.mli": 0,
       "ocaml/janestreet_base/applicative_intf.ml": 0,
       "ocaml/janestreet_base/array.ml": 0,
@@ -3212,22 +3212,22 @@
       "ocaml/janestreet_base/array_permute.mli": 0,
       "ocaml/janestreet_base/avltree.ml": 10,
       "ocaml/janestreet_base/avltree.mli": 0,
-      "ocaml/janestreet_base/backtrace.ml": 2,
+      "ocaml/janestreet_base/backtrace.ml": 4,
       "ocaml/janestreet_base/backtrace.mli": 0,
       "ocaml/janestreet_base/base.ml": 0,
-      "ocaml/janestreet_base/binary_search.ml": 1,
+      "ocaml/janestreet_base/binary_search.ml": 2,
       "ocaml/janestreet_base/binary_search.mli": 0,
-      "ocaml/janestreet_base/binary_searchable.ml": 0,
+      "ocaml/janestreet_base/binary_searchable.ml": 2,
       "ocaml/janestreet_base/binary_searchable.mli": 0,
       "ocaml/janestreet_base/binary_searchable_intf.ml": 0,
       "ocaml/janestreet_base/blit.ml": 0,
       "ocaml/janestreet_base/blit.mli": 0,
       "ocaml/janestreet_base/blit_intf.ml": 0,
-      "ocaml/janestreet_base/bool.ml": 4,
+      "ocaml/janestreet_base/bool.ml": 7,
       "ocaml/janestreet_base/bool.mli": 0,
       "ocaml/janestreet_base/bool0.ml": 0,
       "ocaml/janestreet_base/bool0.mli": 0,
-      "ocaml/janestreet_base/buffer.ml": 6,
+      "ocaml/janestreet_base/buffer.ml": 7,
       "ocaml/janestreet_base/buffer.mli": 0,
       "ocaml/janestreet_base/buffer_intf.ml": 0
     },
@@ -5061,7 +5061,7 @@
       "zig/bun/MimallocArena.zig": 6,
       "zig/bun/Parser.zig": 5,
       "zig/bun/comptime_string_map.zig": 8,
-      "zig/bun/napi.zig": 479
+      "zig/bun/napi.zig": 9
     },
     "zig/mach": {
       "zig/mach/Core.zig": 12,
@@ -5071,7 +5071,7 @@
       "zig/mach/main.zig": 0,
       "zig/mach/module.zig": 21,
       "zig/mach/testing.zig": 0,
-      "zig/mach/win32.zig": 72
+      "zig/mach/win32.zig": 24
     },
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": 0,

@@ -553,3 +553,20 @@ def test_rust_structural_boundaries_deep_cases():
     assert not sb.search("r#let")
     assert not sb.search("r#type")
     assert not sb.search("'yield")
+
+
+def test_rust_class_start_counts_macro_body_types_11125():
+    """A type declared inside a macro invocation's token tree counts (#11125).
+
+    tree-sitter reads a macro body as opaque tokens, so the family oracle misses these (tokio ``cfg_*!``,
+    syn ``ast_struct!``, serde ``macro_rules!`` visitors: the whole Rust class_start surplus on the crucible).
+    The rule counts them on purpose; a ruling that changes this must change this test.
+    """
+    class_start = RUST_RULES["class_start"]
+    for src in (
+        "cfg_net! {\n    pub struct UdpSocket {\n        io: u8,\n    }\n}",
+        "ast_struct! {\n    pub struct DeriveInput {\n    }\n}",
+        "macro_rules! m {\n    () => {\n        struct FieldVisitor;\n    };\n}",
+        "cfg_rt! {\n    pub(crate) enum Kind {\n        A,\n    }\n}",
+    ):
+        assert class_start.search(src), src

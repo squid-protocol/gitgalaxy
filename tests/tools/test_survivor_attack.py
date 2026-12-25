@@ -165,10 +165,10 @@ def test_attempts_accumulate(tmp_path):
 def _state_setup(monkeypatch, tmp_path):
     entry = {"survived": [S1], "counts": {"killed": 1, "survived": 1}, "inputs": {}, "program": "X", "chosen": 2,
              "mutants": 2, "seed": 0}  # fmt: skip
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {"cbsa-abndproc": entry})
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {"cbsa-abndproc": entry})
     written = {}
     monkeypatch.setattr(dm, "write_survivors", lambda case, entries, path=dm.SURVIVORS: written.update({case: entries}))
-    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS: {})
+    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS, **_: {})
     monkeypatch.setattr(dm, "write", lambda *a, **k: None)
     monkeypatch.setattr(dm, "stated", lambda case, survivors=None: {})
     return written
@@ -189,6 +189,16 @@ def test_state_keeps_what_was_tried(monkeypatch, tmp_path):
     assert written["cbsa-abndproc"][0]["tried"] == ["empty", "long-body"]
 
 
+def test_state_by_machine_writes_beside_the_runs_and_not_into_the_notes(monkeypatch, tmp_path):
+    written = _state_setup(monkeypatch, tmp_path)
+    paths = []
+    monkeypatch.setattr(dm, "load_auto", lambda *a: {})
+    monkeypatch.setattr(dm, "write_survivors", lambda case, entries, path=dm.SURVIVORS: paths.append(path))
+    triage = {S1["id"]: {"verdict": "equivalent", "reason": "x is overwritten by the next MOVE before any read of it"}}
+    dm.state("cbsa-abndproc", triage, {S1["id"]: [{"result": "survived", "inputs": ["long-body"]}]}, machine=True)
+    assert paths == [dm.AUTO] and not written
+
+
 def test_state_takes_a_gap_without_an_attack(monkeypatch, tmp_path):
     written = _state_setup(monkeypatch, tmp_path)
     dm.state("cbsa-abndproc", {S1["id"]: {"verdict": "case-gap", "reason": "a longer COMMAREA would kill it"}})
@@ -196,20 +206,13 @@ def test_state_takes_a_gap_without_an_attack(monkeypatch, tmp_path):
     assert "tried" not in written["cbsa-abndproc"][0]
 
 
-def test_a_change_cannot_narrow_a_run():
-    full, sample = {"chosen": 455}, {"chosen": 149}
-    assert "replaces one that judged 455" in dm.regressions("c", sample, [], full, [])[0]
-    assert dm.regressions("c", full, [], sample, []) == []
-    assert dm.regressions("c", full, [], None, []) == []
-
-
 def test_a_new_verdict_needs_its_attack_but_a_carried_one_does_not():
     old = {"id": "a", "before": "x", "after": "y", "verdict": "equivalent"}
-    assert dm.regressions("c", None, [{**old, "id": "b"}], None, [old]) == []  # the same mutant, a new id
+    assert dm.regressions("c", None, [{**old, "id": "b"}], [old]) == []  # the same mutant, a new id
     new = {"id": "n", "before": "p", "after": "q", "verdict": "unreachable"}
-    assert "1 new verdicts" in dm.regressions("c", None, [old, new], None, [old])[0]
-    assert dm.regressions("c", None, [old, {**new, "tried": ["long-body"]}], None, [old]) == []
-    assert dm.regressions("c", None, [old, {**new, "verdict": "case-gap"}], None, [old]) == []
+    assert "1 new verdicts" in dm.regressions("c", None, [old, new], [old])[0]
+    assert dm.regressions("c", None, [old, {**new, "tried": ["long-body"]}], [old]) == []
+    assert dm.regressions("c", None, [old, {**new, "verdict": "case-gap"}], [old]) == []
 
 
 # ---- what the COBOL settles (branch_solver.py, #4175): the verdicts are data here, no z3 ----------------------------
@@ -371,6 +374,29 @@ def test_a_malformed_batch_input_is_refused_by_name(tmp_path, monkeypatch, input
         sa.batch_trial(_batch_case(tmp_path, monkeypatch), tmp_path, inputs, tmp_path / "work")
 
 
+@pytest.mark.parametrize("fault, want", [
+    ({"plan": [{"dd": "DLI", "op": "GN", "nth": 1, "status": "AM"}]}, {}),
+    ({"plan": [], "ims_seed": {"DBD1": {"insert": []}}}, {"ims_seed": {"DBD1": {"insert": []}}}),
+    ({"sysin": "00 1"}, {"sysin": "00 1"}),
+    ({"sysin": "00 1", "ims_seed": {"D": {}}}, {"sysin": "00 1", "ims_seed": {"D": {}}}),
+])  # fmt: skip
+def test_a_batch_fault_run_states_its_own_sysin_and_ims_records(tmp_path, monkeypatch, fault, want):
+    case = _batch_case(tmp_path, monkeypatch)
+    out = sa.batch_trial(case, tmp_path, [{"name": "a", "fault": fault}], tmp_path / "w")
+    (run,) = out["faults"]
+    assert run == {"name": "a", "plan": fault.get("plan", []), "why": "survivor_attack.py try", **want}
+
+
+@pytest.mark.parametrize("fault", [
+    {"plan": []}, {"plan": [], "ims_seed": {}}, {"plan": [], "sysin": 3}, {"plan": [], "ims_seed": []},
+    {"plan": [{"op": "GN"}], "sysin": "x"}, {"sysin": "x", "parm": "y"}, "DLI",
+])  # fmt: skip
+def test_a_batch_fault_run_with_nothing_to_run_or_a_wrong_type_is_refused(tmp_path, monkeypatch, fault):
+    case = _batch_case(tmp_path, monkeypatch)
+    with pytest.raises(SystemExit, match="`fault` is"):
+        sa.batch_trial(case, tmp_path, [{"name": "a", "fault": fault}], tmp_path / "w")
+
+
 def test_try_runs_a_batch_case_with_its_fault_runs_only_when_proposed(tmp_path, monkeypatch):
     import equivalence as eq
     import mainframe_corpus as mc
@@ -440,22 +466,22 @@ def test_a_gap_that_says_covered_code_does_not_run_is_refused():
 def test_a_change_that_writes_bulk_reasons_is_refused_and_a_carried_one_is_not():
     entry = {"chosen": 9, "coverage": FULL}
     old = [_gap(f"m{n}", n, f"Execution path at line {n}: condition 'q' is unexercised") for n in range(12)]
-    out = dm.regressions("c", entry, old, entry, [])
+    out = dm.regressions("c", entry, old, [])
     assert any("12 survivors on 12 lines" in p for p in out)
     assert any("12 new reasons say the code does not run" in p for p in out)
-    assert dm.regressions("c", entry, old, entry, old) == []  # the same words carried: main's, not this change's
+    assert dm.regressions("c", entry, old, old) == []  # the same words carried: main's, not this change's
     names = "ACCT CUST ADDR CITY ZIP PHONE LIMIT BAL DATE TYPE CODE NOTE".split()
     ok = [
         _gap(f"m{n}", n, f"WS-{x} reaches the report line, which the proof does not compare")
         for n, x in enumerate(names)
     ]
-    assert dm.regressions("c", entry, ok, entry, []) == []
+    assert dm.regressions("c", entry, ok, []) == []
 
 
 def test_state_refuses_a_bulk_reason_and_keeps_the_attack_a_gap_stays_open_after(monkeypatch, tmp_path):
     written = _state_setup(monkeypatch, tmp_path)
     many = [{**S1, "id": f"m{n}", "line": n} for n in range(11)]
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {"cbsa-abndproc": {
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {"cbsa-abndproc": {
         "survived": many, "counts": {"killed": 1, "survived": 11}, "inputs": {}, "program": "X", "chosen": 12,
         "mutants": 12, "seed": 0}})  # fmt: skip
     triage = {e["id"]: {"verdict": "case-gap", "reason": f"line {e['line']}: an input the case lacks"} for e in many}
@@ -694,7 +720,6 @@ def test_dispatch_plumbing_is_not_settled_when_a_label_or_a_return_can_exist():
     for bad in (
         _FLOW.replace("handlers.get(cond)", "handlers.get(cond); handlers.put(cond, 1)"),  # a label can be put
         _FLOW.replace("    private int run", "    void h(CicsTask task) { task.handleAbend(1); }\n    private int run"),
-        _FLOW.replace("perform(1, 1);", "perform(1, 2);"),  # p1 returns and is not a == b
         _FLOW.replace("return 2;", "return 2; /* x */").replace("int to = condition", "int to = 0; int u = condition"),
     ):
         assert _flow(bad, guard, guard.replace(">= 0", "> 0")) is None
@@ -702,6 +727,10 @@ def test_dispatch_plumbing_is_not_settled_when_a_label_or_a_return_can_exist():
     assert _flow(_FLOW, guard, guard.replace(">= 0", "< 0")) is None
     live = "            if (i == thru) {"
     assert _flow(_FLOW, live, live.replace("==", "!=")) is None
+    # an open PERFORM flow (p1 returns, a != b) keeps the loop's plumbing open, though not the label-free guard
+    open_flow = _FLOW.replace("perform(1, 1);", "perform(1, 2);")
+    assert _flow(open_flow, live, live.replace("==", "!=")) is None
+    assert _flow(open_flow, guard, guard.replace(">= 0", "> 0"))["result"] == "flow-plumbing"
 
 
 def _planned(cmd):
@@ -709,16 +738,17 @@ def _planned(cmd):
     return _FLOW.replace(
         "        int to = condition",
         f'        int[] planned1 = task.planned("{cmd}", "M");\n        int to = condition',
-    )
+    ).replace('int to = condition("X");', "int to = condition(DetCics.condition(planned1[0]));")
 
 
 def test_an_inverted_dispatch_guard_is_settled_only_for_a_command_that_is_never_planned_ignorable():
     guard = "        if (to >= 0) return GOTO | to;"
     flips = (guard.replace(">= 0", "< 0"), guard.replace("(to >= 0)", "(!(to >= 0))"), guard.replace(">= 0", "== 0"))
-    for cmd in ("SEND-MAP", "RECEIVE-MAP", "SEND-TEXT"):  # every planned condition throws by default
+    for cmd in ("SEND-MAP", "SEND-TEXT"):  # every planned condition throws by default
         for after in flips:
             assert _flow(_planned(cmd), guard, after)["result"] == "flow-plumbing"
-    for cmd in ("DELAY", "NO-SUCH-CMD"):  # EXPIRED returns -1; an unlisted command is not argued
+    # EXPIRED and the EOC of an unplanned RECEIVE MAP return -1; an unlisted command is not argued
+    for cmd in ("DELAY", "RECEIVE-MAP", "NO-SUCH-CMD"):
         for after in flips:
             assert _flow(_planned(cmd), guard, after) is None
     assert _flow(_FLOW, guard, flips[0]) is None  # no planned fault before the guard
@@ -987,6 +1017,181 @@ def test_eib_resp_is_not_settled_when_anything_reads_it_or_the_edit_leaves_the_c
     assert not _eib_settled(readlocal, _ER_LOCAL, _ER_LOCAL.replace("? 0 : 36", "? 1 : 36"))
 
 
+# ---- the EIB facade stores: pure accessors into items nothing reads, the moves of the task's own ids (#11612)
+_F11612_EIB = _EIBTXT.replace(
+    "    private long f111_WS_RESP;",
+    "    private final Field f150_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);\n"
+    "    private final Field f151_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);\n"
+    "    private long f111_WS_RESP;",
+).replace(
+    "        Cobol.store(f142_EIBRESP, BigDecimal.valueOf(planned4[0]), false, CS);\n    }",
+    "        Cobol.store(f142_EIBRESP, BigDecimal.valueOf(planned4[0]), false, CS);\n"
+    "        Cobol.move(task.transid(), f150_EIBTRNID, CS);\n"
+    "        Cobol.store(f151_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);\n"
+    "        Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(DetCics.resp(ts3.resp())), false, CS);\n"
+    "        Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS);\n"
+    "        Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(counter2[1]), false, CS);\n"
+    "    }",
+)
+_F11612_TR = "        Cobol.move(task.transid(), f150_EIBTRNID, CS);"
+_F11612_TN = "        Cobol.store(f151_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);"
+_F11612_TS = "        Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(DetCics.resp(ts3.resp())), false, CS);"
+_F11612_RESP = "        Cobol.store(f142_EIBRESP, BigDecimal.valueOf(planned4[0]), false, CS);"
+
+
+def _f11612_gone(line):
+    return "        /* " + line.strip() + " */"
+
+
+def test_eib_facade_store_and_move_deleted_are_settled_while_the_item_is_only_written_11612():
+    for line in (
+        _F11612_TR,
+        _F11612_TN,
+        _F11612_TS,
+        _F11612_TS.replace("DetCics.resp(ts3.resp())", "task.transferResp2()"),
+        _F11612_RESP,
+    ):
+        assert _eib_settled(_F11612_EIB, line, _f11612_gone(line)), line
+    counter = "        Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(counter2[1]), false, CS);"
+    assert _eib_settled(_F11612_EIB, counter, _f11612_gone(counter))
+    assert _eib_settled(
+        _F11612_EIB, _F11612_TR, _F11612_TR.replace("task.transid()", 'task.termid() == null ? "" : task.termid()')
+    )
+    # the unalias plumbing of SET ADDRESS OF does not make the EIB storage "touched"
+    aliased = _F11612_EIB.replace("    void init() {", "    void init() {\n        s_DFHEIBLK.unalias();")
+    assert _eib_settled(aliased, _F11612_TN, _f11612_gone(_F11612_TN))
+    # the declaration of a written-only item moves onto free bytes
+    decl = "    private final Field f151_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);"
+    assert _eib_settled(_F11612_EIB, decl, decl.replace(" 12, 7,", " 13, 7,"))
+
+
+def test_eib_facade_store_is_not_settled_when_the_item_is_read_or_the_value_is_not_a_pure_accessor_11612():
+    readsrc = _F11612_EIB.replace("void run() {", "void run() { Cobol.move(f150_EIBTRNID, f111_X, CS);")
+    assert not _eib_settled(readsrc, _F11612_TR, _f11612_gone(_F11612_TR))  # a move SOURCE is a read
+    readnum = _F11612_EIB.replace("void run() {", "void run() { use(Cobol.num(f151_EIBTASKN, CS));")
+    assert not _eib_settled(readnum, _F11612_TN, _f11612_gone(_F11612_TN))
+    effect = _F11612_TN.replace("task.taskNumber()", "task.returnedBytes()")  # sets bytesTaken
+    assert not _eib_settled(_F11612_EIB.replace(_F11612_TN, effect), effect, _f11612_gone(effect))
+    call = _F11612_TS.replace("ts3.resp()", "ts3.send()")
+    assert not _eib_settled(_F11612_EIB.replace(_F11612_TS, call), call, _f11612_gone(call))
+    assert not _eib_settled(
+        _F11612_EIB, _F11612_TR, _F11612_TR.replace("task.transid()", "task.xctlTransid()")
+    )  # a changed source
+    assert not _eib_settled(
+        _F11612_EIB, _F11612_TR, _F11612_TR.replace("f150_EIBTRNID", "f151_EIBTASKN")
+    )  # another target
+    other = "        Cobol.move(task.somethingElse(), f150_EIBTRNID, CS);"
+    assert not _eib_settled(_F11612_EIB.replace(_F11612_TR, other), other, _f11612_gone(other))
+    raw = _F11612_EIB.replace("void run() {", "void run() { s_DFHEIBLK.bytes[0] = 1;")
+    assert not _eib_settled(raw, _F11612_TN, _f11612_gone(_F11612_TN))
+    inplace = _F11612_EIB.replace("    void init() {", "    void init() { s_DFHEIBLK.reset();")
+    assert not _eib_settled(inplace, _F11612_TN, _f11612_gone(_F11612_TN))  # any other storage use is still a touch
+
+
+def test_caback_reset_deleted_is_settled_only_while_caback_is_always_the_noop_11612():
+    reset = "        caBack = () -> { };"
+    assert _caback(_CABACK_TXT, reset, _f11612_gone(reset))
+    bound = _CABACK_TXT.replace("        caBack.run();", "        caBack = ca::toCaller;\n        caBack.run();")
+    assert not _caback(bound, reset, _f11612_gone(reset))  # the previous task's binding would survive
+    assert not _caback(_CABACK_TXT, reset, "        caBack = () -> { }; caBack = () -> { };")  # not a deletion
+    assert not _caback(_CABACK_TXT, reset, "        caBack = () -> { run(); };")
+
+
+def _f11612_return_tail(text, before="            task.returnTransid(null, null);", after=None):
+    got = _plumb(text, before, after or "            /* task.returnTransid(null, null); */")
+    return bool(got) and got["result"] == "return-tail-deleted"
+
+
+def test_return_tail_deleted_is_settled_while_the_tail_guard_is_never_true_11612():
+    assert _f11612_return_tail(_TAIL)
+    assert not _f11612_return_tail(
+        _TAIL.replace('        task.returnTransid("X", null);\n', "")
+    )  # a Goback that ends nothing
+    assert not _f11612_return_tail(_TAIL.replace("    int rc()", "    Goback g() { throw abended(); }\n    int rc()"))
+    assert not _f11612_return_tail(_TAIL, after="            task.returnTransid(null, null); x();")  # not a deletion
+    assert not _f11612_return_tail(_TAIL.replace("if (!task.ended()) {", "if (task.ended()) {"))
+
+
+_F11612_PARA = (
+    "class P {\n"
+    "    private Runnable caBack = () -> { };\n"
+    "    public int runProgram() {\n"
+    "        try {\n"
+    "            perform(0, 1);\n"
+    "        } catch (Goback g) {\n"
+    "        }\n"
+    "        return 0;\n"
+    "    }\n"
+    "    public void runTask(CicsTask task) {\n"
+    "        try {\n"
+    "            try {\n"
+    "                perform(0, 1);\n"
+    "            } catch (Goback g) {\n"
+    "            }\n"
+    "            if (!task.ended()) {\n"
+    "                caBack.run();\n"
+    "                task.returnTransid(null, null);  // a GOBACK is a RETURN\n"
+    "            }\n"
+    "        } finally {\n"
+    "            Cobol.swapTruncBinary(true);\n"
+    "        }\n"
+    "    }\n"
+    "    public int runBatch(List<Dd> dds, String parm) {\n"
+    "        try {\n"
+    "            perform(0, 1);\n"
+    "        } catch (Goback g) {\n"
+    "        } finally {\n"
+    "            Cobol.swapNumprocPfd(true);\n"
+    "        }\n"
+    "        return 0;\n"
+    "    }\n"
+    "    public void go() {\n"
+    "        p0();\n"
+    "    }\n"
+    "    private int p0() {\n"
+    "        caBack.run();\n"
+    "        task.returnTransid(null, null);\n"
+    "        if (true) throw new Goback();\n"
+    "        return 1;\n"
+    "    }\n"
+    "}\n"
+)
+_F11612_PARA_RET = "        task.returnTransid(null, null);"
+
+
+def _f11612_para(text, after="        /* task.returnTransid(null, null); */"):
+    return _f11612_return_tail(text, _F11612_PARA_RET, after)
+
+
+def test_return_tail_deleted_in_the_paragraph_is_settled_while_the_tail_repeats_it_11612():
+    assert _f11612_para(_F11612_PARA)
+    bound = _F11612_PARA.replace(
+        "    private Runnable caBack = () -> { };",
+        "    private Runnable caBack = () -> { };\n    void b() {\n        caBack = ca::toCaller;\n    }",
+    )
+    assert _f11612_para(bound)  # the hand-back writes the same bytes again
+    assert not _f11612_para(_F11612_PARA, after="        task.returnTransid(null, null); x();")  # not a deletion
+    other = _F11612_PARA.replace(
+        "    private Runnable caBack = () -> { };",
+        "    private Runnable caBack = () -> { };\n    void b() { caBack = this::copy; }",
+    )
+    assert not _f11612_para(other)  # a hand-back that is not idempotent
+    second = _F11612_PARA.replace("    public int runBatch(", "    public void again(CicsTask task) {\n        try { perform(0, 1); } catch (Goback g) { }\n    }\n    public int runBatch(")  # fmt: skip
+    assert not _f11612_para(second)  # a second catch outside the stand-alone entries
+    nocatch = _F11612_PARA.replace("            } catch (Goback g) {\n            }\n            if (!task", "            } finally {\n            }\n            if (!task")  # fmt: skip
+    assert not _f11612_para(nocatch)
+    nofinal = _F11612_PARA.replace("                task.returnTransid(null, null);  // a GOBACK is a RETURN\n", "                task.returnTransid(\"X\", null);\n")  # fmt: skip
+    assert not _f11612_para(nofinal)  # the tail differs from the paragraph
+    abend = _F11612_PARA.replace("        return 1;\n    }\n}", "        throw abended();\n    }\n}")
+    assert not _f11612_para(abend)
+    swapin = _F11612_PARA.replace(
+        "    private int p0() {", "    private int p0() {\n        try { x(); } finally { y(); }"
+    )
+    assert not _f11612_para(swapin)  # a finally block between the throw and the catch
+    notpara = _F11612_PARA.replace("        if (true) throw new Goback();", "        x();")
+    assert not _f11612_para(notpara)
+
+
 _DOM_TXT = """\
 class P {
     private static final byte[] IMAGE_s_STAT = Base64.getDecoder().decode(String.join("",
@@ -1166,8 +1371,8 @@ def test_auto_state_and_apply_inputs(tmp_path, monkeypatch):
     recorded: dict[str, dict[str, object]] = {}
     monkeypatch.setattr(sa, "cmd_facts", lambda c, w: 0)
     monkeypatch.setattr(sa.dm, "stated", lambda c: {})
-    monkeypatch.setattr(sa.dm, "load", lambda: {"c1": {"survived": [{"id": "m1"}, {"id": "m2"}]}})
-    monkeypatch.setattr(sa.dm, "state", lambda c, t, a: recorded.update(t) or 0)
+    monkeypatch.setattr(sa.dm, "load", lambda **_: {"c1": {"survived": [{"id": "m1"}, {"id": "m2"}]}})
+    monkeypatch.setattr(sa.dm, "state", lambda c, t, a, **_: recorded.update(t) or 0)
     assert sa.cmd_auto_state("c1", work) == 0
     assert recorded["m1"]["verdict"] == "equivalent"
     assert recorded["m2"]["verdict"] == "unreachable"
@@ -1318,6 +1523,45 @@ def test_eib_calen_is_not_settled_when_anything_reads_it_or_the_edit_leaves_the_
     assert not _calen(_CALEN_TXT, _CL, _CL.replace("(task, 20)", "(task, 20 + 1)"))
     assert not _calen(_CALEN_TXT, _CT, _CT.replace("&&", "||"))  # the guard that keeps linkArea() non-null
     assert not _calen(_CALEN_TXT, _CL, _CL.replace("calen =", "calen +="))
+
+
+_CH1 = "        if (ca instanceof AWs) {"
+_CH2 = "        } else if (ca instanceof BWs) {"
+_CA_DECL = "        Object ca = task.hasCommarea() ? task.commarea(Object.class) : null;"
+
+
+def _neg(line):
+    return line.replace("if (ca instanceof", "if (!(ca instanceof").replace(") {", ")) {")
+
+
+def test_a_negated_instanceof_arm_of_the_calen_chain_is_settled_while_eibcalen_is_unread_11612():
+    for text in (_CALEN_TXT, _CALEN_TXT.replace("        int calen = 0;\n", _CA_DECL + "\n        int calen = 0;\n")):
+        for head in (_CH1, _CH2):  # the first `if` arm and an `else if` arm
+            assert _calen(text, head, _neg(head))
+        assert not _calen(text, _CH2, _CH2.replace("BWs", "CWs"))  # not a negation
+        assert not _calen(text, _CH1, _CH1.replace("ca instanceof", "ca == null || ca instanceof"))
+
+
+def test_the_calen_chain_negation_is_withheld_when_ca_or_calen_escape_the_chain_11612():
+    read = _CALEN_TXT.replace("f142_EIBRESP.get(); }", "f142_EIBRESP.get(); f121_EIBCALEN.get(); }")
+    assert not _calen(read, _CH2, _neg(_CH2))  # EIBCALEN is read
+    uses_ca = _CALEN_TXT.replace("        int calen = 0;\n", "        use(ca);\n        int calen = 0;\n")
+    assert not _calen(uses_ca, _CH2, _neg(_CH2))  # ca is read outside the chain
+    extra = _CALEN_TXT.replace(
+        "calen = DetCics.eibCalen(task, 4);\n", "calen = DetCics.eibCalen(task, 4);\n            sideEffect();\n"
+    )
+    assert not _calen(extra, _CH2, _neg(_CH2))  # an arm does more than set calen
+    open_chain = _CALEN_TXT.replace("        if (calen == 0 && task.linkArea() != null) {", "        if (calen > 0) {")
+    assert not _calen(open_chain, _CH1, _neg(_CH1))  # the chain is not followed by the link-area test
+
+
+def test_the_link_area_test_flipped_is_settled_while_eibcalen_is_unread_11612():
+    for op in ("!=", "<", ">", "<=", ">="):
+        assert _calen(_CALEN_TXT, _CT, _CT.replace("==", op))
+    assert not _calen(_CALEN_TXT, _CT, _CT.replace("== 0", "!= 1"))  # a constant moved as well
+    assert not _calen(_CALEN_TXT, _CT, _CT.replace("!= null", "== null"))  # the null guard flipped
+    read = _CALEN_TXT.replace("f142_EIBRESP.get(); }", "f142_EIBRESP.get(); f121_EIBCALEN.get(); }")
+    assert not _calen(read, _CT, _CT.replace("==", "!="))
 
 
 _LINK = "            calen = DetCics.eibCalen(task, task.linkArea().length);"
@@ -2124,14 +2368,14 @@ def test_a_cics_attack_builds_its_records_and_apply_refuses_them(monkeypatch, tm
 def test_packet_shows_the_verdict_a_re_keyed_survivor_had(monkeypatch):
     """#11193: a re-run after a translator change gives a survivor a new id; the old entry naming the same item, the
     closest line first, is the reasoning to check against the new shape."""
-    monkeypatch.setattr(sa.dm, "load", lambda: {"c": {"survived": [{"id": "new"}]}})
+    monkeypatch.setattr(sa.dm, "load", lambda **_: {"c": {"survived": [{"id": "new"}]}})
     old = [
         {"id": "decl", "before": "private final Field f4_WS_MESSAGE = Field.alphanumeric(s_WS, 0, 80, false);"},
         {"id": "move", "before": 'Cobol.move("User ID NOT found...", f4_WS_MESSAGE, CS);', "verdict": "equivalent"},
         {"id": "other", "before": 'Cobol.move("x", f9_OTHER, CS);'},
         {"id": "new", "before": 'f4_WS_MESSAGE = "User ID NOT found...";'},
     ]
-    monkeypatch.setattr(sa.dm, "load_survivors", lambda: {"c": old})
+    monkeypatch.setattr(sa.dm, "load_survivors", lambda **_: {"c": old})
     got = [e["id"] for e in sa.earlier_verdicts("c", '        f4_WS_MESSAGE = "User ID NOT found...    ";')]
     assert got == ["move", "decl"]  # the live survivor itself and an entry on another item are not shown
     assert sa.earlier_verdicts("c", "return 0;") == []
@@ -2163,3 +2407,292 @@ def test_runtime_identical_put_binary_layout_and_subscript_one_stride():
         is None
     )
     assert sa.subscript_one_stride("", {}, {"line": 1, "before": un, "after": un.replace("f1_A", "f2_B")}) is None
+
+
+def _clusters_ledger(monkeypatch):
+    surv = [
+        {
+            "id": f"m{i}",
+            "op": "ROR",
+            "before": "if (to >= 0) return GOTO | to;",
+            "after": "if (to > 0) return GOTO | to;",
+        }
+        for i in range(3)
+    ]
+    monkeypatch.setattr(sa.dm, "load", lambda **_: {"c1": {"survived": surv[:2]}, "c2": {"survived": surv[2:]}})
+    monkeypatch.setattr(sa.dm, "load_survivors", lambda **_: {"c1": [{"id": "m1"}]})
+
+
+def test_clusters_json_counts_only_open_survivors(monkeypatch, capsys):
+    _clusters_ledger(monkeypatch)
+    assert sa.cmd_clusters([], 10, as_json=True) == 0
+    got = json.loads(capsys.readouterr().out)
+    assert got["total_open"] == 2
+    (row,) = got["clusters"]
+    assert row["survivors"] == 2 and row["cases"] == ["c1", "c2"] and row["op"] == "ROR"
+
+
+def test_clusters_text_output_is_unchanged_without_json(monkeypatch, capsys):
+    _clusters_ledger(monkeypatch)
+    assert sa.cmd_clusters([], 10) == 0
+    out = capsys.readouterr().out
+    assert out.lstrip().startswith("2 (  2 cases) ROR") and not out.lstrip().startswith("{")
+
+
+def test_facts_counts_already_stated_apart_from_new(tmp_path, monkeypatch, capsys):
+    port = tmp_path / "det" / "c1" / "port"
+    port.mkdir(parents=True)
+    (port / "A.java").write_text("x\n", encoding="utf-8")
+    (tmp_path / "c1").mkdir()
+    (tmp_path / "c1" / "case.json").write_text('{"kind": "cics"}', encoding="utf-8")
+    monkeypatch.setattr(sa.dm, "CASES", tmp_path)
+    monkeypatch.setattr(sa, "det_port", lambda c, w: port)
+    monkeypatch.setattr(
+        sa.dm,
+        "load",
+        lambda **_: {"c1": {"survived": [{"id": "m1", "file": "A.java"}, {"id": "m2", "file": "A.java"}]}},
+    )
+    monkeypatch.setattr(sa.dm, "stated", lambda c: {"m1": {}})
+    monkeypatch.setattr(sa, "port_fact", lambda t, s, k=None: {"result": "inert-image", "fact": "f"})
+    assert sa.cmd_facts("c1", tmp_path) == 0
+    assert "settle 2 of 2 survivors (1 not yet stated, 1 already stated;" in capsys.readouterr().out
+
+
+def test_facts_blames_the_solver_only_when_it_was_asked(tmp_path, monkeypatch, capsys):
+    port = tmp_path / "det" / "c1" / "port"
+    port.mkdir(parents=True)
+    (port / "A.java").write_text("x\n", encoding="utf-8")
+    (tmp_path / "c1").mkdir()
+    (tmp_path / "c1" / "case.json").write_text('{"kind": "cics"}', encoding="utf-8")
+    monkeypatch.setattr(sa.dm, "CASES", tmp_path)
+    monkeypatch.setattr(sa, "det_port", lambda c, w: port)
+    monkeypatch.setattr(sa.dm, "load", lambda **_: {"c1": {"survived": [{"id": "m1", "file": "A.java"}]}})
+    monkeypatch.setattr(sa, "port_fact", lambda t, s, k=None: None)
+    monkeypatch.setattr(sa, "solver_paragraphs", lambda c, w: None)
+    monkeypatch.setattr(sa.dm, "stated", lambda c: {})
+    sa.cmd_facts("c1", tmp_path)
+    assert "no branch_solver" not in capsys.readouterr().out  # nothing stated, so the solver was never asked
+    monkeypatch.setattr(sa.dm, "stated", lambda c: {"m1": {}})
+    sa.cmd_facts("c1", tmp_path)
+    assert "no branch_solver" in capsys.readouterr().out
+
+
+def test_the_goto_guard_needs_no_label_but_not_the_perform_flow(monkeypatch):
+    # a program whose PERFORM flow is open (a PERFORM target returns) still has `to >= 0` never hold with no label:
+    # a mutant that only narrows or drops the guard is inert, and one that needs the flow facts stays open
+    monkeypatch.setattr(sa, "_no_label_flow", lambda *a, **k: None)
+    spans = sa.methods(FLOW_PORT)
+    for after in ("if (to >= 1) return GOTO | to;", "if (to > 0) return GOTO | to;", "/* dead */"):
+        fact = sa.flow_plumbing(FLOW_PORT, spans, _flow_mutant("if (to >= 0) return", after))
+        assert fact and fact["result"] == "flow-plumbing", after
+    assert (
+        sa.flow_plumbing(FLOW_PORT, spans, _flow_mutant("if (performThru[d] == i) {", "if (performThru[d] != i) {"))
+        is None
+    )
+    put = FLOW_PORT.replace("int to = ", 'handlers.put("A", 0); int to = ')  # paragraph 0 is a label: `>= 1` drops it
+    assert (
+        sa.flow_plumbing(put, sa.methods(put), _flow_mutant("if (to >= 0) return", "if (to >= 1) return GOTO | to;"))
+        is None
+    )
+
+
+_WRITEQ = 'CicsTask.TsResult ts1 = task.writeqTs("PCLOG".strip(),'
+
+
+def _guard_fact(port, after):
+    line = next(k for k, ln in enumerate(port.splitlines(), 1) if "if (to >= 0) return" in ln)
+    mutant = {**_flow_mutant("if (to >= 0) return", after), "line": line}
+    return sa.flow_plumbing(port, sa.methods(port), mutant)
+
+
+@pytest.mark.parametrize(
+    "rhs",
+    [
+        'CicsTask.TsResult ts1 = task.writeqTs("Q".strip(),',
+        'CicsTask.LinkResult ts1 = task.link("P".strip(),',
+        'int[] ts1 = task.planned("SEND-TEXT", "-"); x(',
+    ],
+)
+def test_a_guard_whose_command_raises_no_ignorable_condition_never_runs(rhs):
+    port = FLOW_PORT.replace(_WRITEQ, rhs)
+    assert port != FLOW_PORT
+    for after in ("if (to < 0) return GOTO | to;", "if (!(to >= 0)) return GOTO | to;"):
+        fact = _guard_fact(port, after)
+        assert fact and "never assigned" in fact["fact"], after
+
+
+@pytest.mark.parametrize(
+    "rhs",
+    [
+        "CicsTask.Received ts1 = task.receive(",  # EOC, ignored by default
+        "CicsTask.Received ts1 = task.converse(",
+        "int ts1 = task.delayOrInvreq(",  # EXPIRED
+        "int ts1 = task.post(",
+        'int[] ts1 = task.planned("DELAY", "-"); x(',
+        'int[] ts1 = task.planned("RECEIVE-MAP", "-"); x(',
+        'int[] ts1 = task.planned("NO-SUCH-COMMAND", "-"); x(',
+        "CicsTask.TsResult ts1 = other(",
+    ],
+)
+def test_a_guard_on_a_command_that_may_raise_an_ignorable_condition_stays_open(rhs):
+    port = FLOW_PORT.replace(_WRITEQ, rhs)
+    assert port != FLOW_PORT
+    assert _guard_fact(port, "if (to < 0) return GOTO | to;") is None
+
+
+def test_a_label_or_a_moved_line_keeps_the_guard_open():
+    after = "if (to < 0) return GOTO | to;"
+    for label in ('handlers.put("A", 1); ', 'task.handleAbend("LOG-B"); ', 'task.ignoreCondition(handlers, "EOC"); '):
+        assert _guard_fact(FLOW_PORT.replace("int to = ", label + "int to = "), after) is None, label
+    received = FLOW_PORT.replace(_WRITEQ, _WRITEQ + " x);\n        ts1 = task.receive(")
+    assert _guard_fact(received, after) is None  # any assignment of the RESP counts
+    spans = sa.methods(FLOW_PORT)
+    moved = {**_flow_mutant("if (to >= 0) return", after)}
+    moved["line"] += 1  # the ledger's line is not the guard in this port
+    assert sa.flow_plumbing(FLOW_PORT, spans, moved) is None
+
+
+def test_a_guard_above_every_label_index_takes_the_same_jumps():
+    at_one = FLOW_PORT.replace("int to = ", 'handlers.put("A", 1); int to = ')
+    abend = FLOW_PORT.replace("int to = ", 'task.handleAbend("LOG-B"); int to = ')
+    for port in (at_one, abend):
+        for after in ("if (to > 0) return GOTO | to;", "if (to >= 1) return GOTO | to;"):
+            fact = _guard_fact(port, after)
+            assert fact and "1 at the lowest" in fact["fact"], after
+        for after in (
+            "if (to >= 2) return GOTO | to;",
+            "if (to > 1) return GOTO | to;",
+            "if (to < 0) return GOTO | to;",
+        ):
+            assert _guard_fact(port, after) is None, after
+    for label in ('handlers.put("A", NEXT); ', "task.handleAbend(name); ", 'task.handleAbend("ELSEWHERE"); '):
+        port = at_one.replace("int to = ", label + "int to = ")
+        assert _guard_fact(port, "if (to >= 1) return GOTO | to;") is None, label
+
+
+def test_no_harness_fault_plans_an_ignorable_condition_on_a_command_the_guard_fact_settles():
+    import equivalence_cics_faults as ecf
+
+    for command, conds in ecf.UI_FAULT_CONDITIONS.items():
+        if set(conds) & set(sa._IGNORED_BY_DEFAULT):
+            assert "RECEIVE" in command or command in {"DELAY", "POST", "CONVERSE"}, command
+    assert not sa._NEVER_IGNORABLE & {"receive", "mapInputResp", "converse", "delay", "delayOrInvreq", "post"}
+
+
+def test_a_raw_field_gives_a_numeric_display_item_non_digit_data():
+    import strengthen as st
+
+    fields = [
+        {"name": "ACCT-ID", "pic": "9(3)", "usage": "DISPLAY", "offset": 0, "bytes": 3},
+        {"name": "NAME", "pic": "X(4)", "usage": "DISPLAY", "offset": 3, "bytes": 4},
+    ]
+    inputs = {"F": {"fields": fields, "records": [b"123ABCD"], "spec": {}}}
+    case = {"datasets": {"F": {}}}
+    base = {"dataset": "F", "based_on": 1}
+    rec, bad = st.build_record(case, inputs, {**base, "set": {"NAME": "ZZ"}, "raw": {"ACCT-ID": "9X"}})
+    assert bad is None and rec == b"9X ZZ  "
+    rec, bad = st.build_record(case, inputs, {**base, "set": {"ACCT-ID": "9X"}})
+    assert rec is None and "not a number" in bad
+    rec, bad = st.build_record(case, inputs, {**base, "set": {"ACCT-ID": 5}, "raw": {"ACCT-ID": "9X"}})
+    assert rec is None and "both set and raw" in bad
+    rec, bad = st.build_record(case, inputs, {**base, "raw": {"NOPE": "1"}})
+    assert rec is None and "no field" in bad
+
+
+# ---- GG_RETURN_CODE by case kind (#11612) ----
+_RC_DECL_LINE = "    private final Field f70_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);"
+_RC_COPY_LINE = (
+    "        System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);"
+)
+_RC_TXT = f"""public class P {{
+    private static final byte[] IMAGE_s_GG_RETURN_CODE = Base64.getDecoder().decode(String.join("",
+            "AAE="));
+    private final Storage s_GG_RETURN_CODE = new Storage(IMAGE_s_GG_RETURN_CODE.length);
+{_RC_DECL_LINE}
+    private void initialState() {{
+        s_GG_RETURN_CODE.unalias();
+{_RC_COPY_LINE}
+    }}
+    public int runProgram() {{
+        initialState();
+        return Cobol.num(f70_GG_RETURN_CODE, CS).intValue();
+    }}
+    public void runTask(CicsTask task) {{
+        initialState();
+    }}
+    public int runBatch(List<Dd> dds, String parm) {{
+        initialState();
+        return Cobol.num(f70_GG_RETURN_CODE, CS).intValue();
+    }}
+}}
+"""
+
+
+def _rc(text, before, after, kind="cics"):
+    line = next(i for i, ln in enumerate(text.splitlines(), 1) if ln == before)
+    got = sa.port_fact(text, {"line": line, "before": before, "after": after}, kind)
+    return got["result"] if got else None
+
+
+def test_return_code_shadow_edits_are_settled_for_a_cics_case_11612():
+    for a, b in [
+        ("0, 4", "0, 3"),
+        ("0, 4", "0, 5"),
+        ("0, 4", "1, 4"),
+        ("4, 0, true", "4, 1, true"),
+        ("true, false", "false, true"),
+    ]:
+        assert _rc(_RC_TXT, _RC_DECL_LINE, _RC_DECL_LINE.replace(a, b)) == "return-code-unread", (a, b)
+    assert _rc(_RC_TXT, _RC_COPY_LINE, "        /* " + _RC_COPY_LINE.strip() + " */") == "return-code-unread"
+    assert (
+        _rc(_RC_TXT, _RC_COPY_LINE, _RC_COPY_LINE.replace("IMAGE_s_GG_RETURN_CODE.length);", "2);"))
+        == "return-code-unread"
+    )
+
+
+def test_return_code_shadow_is_withheld_outside_a_cics_case_or_out_of_bounds_11612():
+    edit = _RC_DECL_LINE.replace("0, 4", "0, 3")
+    assert _rc(_RC_TXT, _RC_DECL_LINE, edit, kind="batch") is None
+    assert _rc(_RC_TXT, _RC_DECL_LINE, edit, kind="call") is None
+    assert _rc(_RC_TXT, _RC_DECL_LINE, edit, kind=None) is None
+    assert (
+        _rc(
+            _RC_TXT,
+            _RC_DECL_LINE,
+            "    private final Field f70_GG_RETURN_CODE = Field.binary(other, 0, 4, 0, true, false);",
+        )
+        is None
+    )
+    assert _rc(_RC_TXT, _RC_COPY_LINE, _RC_COPY_LINE.replace("bytes, 0,", "bytes, 1,")) is None  # throws
+    assert (
+        _rc(_RC_TXT, _RC_COPY_LINE, _RC_COPY_LINE.replace("IMAGE_s_GG_RETURN_CODE.length);", "3);")) is None
+    )  # longer than the image
+    assert _rc(_RC_TXT, _RC_COPY_LINE, _RC_COPY_LINE.replace("0, s_GG", "9, s_GG")) is None
+
+
+def test_return_code_shadow_is_withheld_when_a_task_path_reads_or_calls_it_11612():
+    edit = _RC_DECL_LINE.replace("0, 4", "0, 3")
+    read = _RC_TXT.replace(
+        "        initialState();\n    }\n    public int runBatch",
+        "        initialState();\n        Cobol.num(f70_GG_RETURN_CODE, CS);\n    }\n    public int runBatch",
+    )
+    assert read != _RC_TXT and _rc(read, _RC_DECL_LINE, edit) is None  # read in runTask
+    called = _RC_TXT.replace(
+        "    public void runTask(CicsTask task) {\n",
+        "    public void runTask(CicsTask task) {\n        runProgram();\n",
+    )
+    assert called != _RC_TXT and _rc(called, _RC_DECL_LINE, edit) is None
+
+
+def test_commarea_names_takes_a_table_field_and_each_occurrence_11193(monkeypatch, tmp_path):
+    import types
+
+    import strengthen as st
+
+    def fields(corpus, case, occurrences=False):
+        names = ["ID", "KEY(1)", "KEY(2)"] if occurrences else ["ID", "KEY"]
+        return [{"name": n} for n in names]
+
+    monkeypatch.setattr(st, "eq_cics", lambda: types.SimpleNamespace(commarea_fields=fields))
+    names = st.commarea_names({"kind": "cics", "commarea": {"segments": []}}, tmp_path)
+    assert names == {"ID", "KEY", "KEY(1)", "KEY(2)"}

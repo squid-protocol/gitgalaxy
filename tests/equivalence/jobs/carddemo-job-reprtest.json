@@ -5,7 +5,7 @@
   "notes": "samples/jcl/REPRTEST.jcl (#10497): its one step runs the cataloged procedure REPROC (app/proc/REPROC.prc, IDCAMS, SYSIN CNTL member REPROCT, copied to carddemo-reproct.idc), which unloads AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS to TRANSACT.BKUP(+1), LRECL=350. The procedure's expansion and its DD overrides are this case file (register F4). The first step is NOT part of the JCL: it loads the cluster, which the job expects to exist, from the shipped DALYTRAN.PS (300 records, 300 distinct keys) with the TRANFILE load statement. The IDCAMS oracle is det/idcams_model.py. GDG limit from app/jcl/DEFGDGB.jcl.",
   "gdgs": {
     "AWS.M2.CARDDEMO.TRANSACT.BKUP": {
-      "limit": 5,
+      "limit": "@corpus/app/jcl/DEFGDGB.jcl",
       "reclen": 350
     }
   },
@@ -61,8 +61,9 @@
           "dd": "TRANVSAM"
         }
       },
-      "gdg_out": {
-        "FILEOUT": "AWS.M2.CARDDEMO.TRANSACT.BKUP"
+      "gdg_jcl": {
+        "deck": "@corpus/samples/jcl/REPRTEST.jcl",
+        "step": "STEP05"
       }
     }
   ]

@@ -274,10 +274,10 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 8.33,
+        "cognitive_load": 8.3,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 32.21,
+        "documentation": 32.33,
         "safety_score": 31.14,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -287,7 +287,7 @@
         "verification": 28.24
       },
       "file_count": 12,
-      "total_mass": 854.34
+      "total_mass": 840.34
     },
     "assembly": {
       "avg_exposures": {
@@ -354,7 +354,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 76.28,
-        "safety_score": 42.82,
+        "safety_score": 42.88,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -363,7 +363,7 @@
         "verification": 33.39
       },
       "file_count": 5,
-      "total_mass": 1540.52
+      "total_mass": 1549.52
     },
     "assembly/cosmopolitan_runtime": {
       "avg_exposures": {
@@ -844,20 +844,20 @@
       "avg_exposures": {
         "api_exposure": 15.51,
         "churn": 0.0,
-        "cognitive_load": 50.49,
+        "cognitive_load": 50.92,
         "concurrency": 0.0,
         "dead_code": 2.48,
         "documentation": 100.0,
-        "safety_score": 60.84,
+        "safety_score": 60.93,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 87.23,
+        "state_flux": 87.28,
         "tech_debt": 37.02,
         "verification": 80.0
       },
       "file_count": 8,
-      "total_mass": 22536.14
+      "total_mass": 22591.14
     },
     "c/doom": {
       "avg_exposures": {
@@ -867,7 +867,7 @@
         "concurrency": 0.0,
         "dead_code": 1.44,
         "documentation": 53.85,
-        "safety_score": 48.02,
+        "safety_score": 48.03,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.31,
@@ -876,7 +876,7 @@
         "verification": 31.86
       },
       "file_count": 13,
-      "total_mass": 2813.3
+      "total_mass": 2816.3
     },
     "c/freebsd_openpam": {
       "avg_exposures": {
@@ -901,20 +901,20 @@
       "avg_exposures": {
         "api_exposure": 6.31,
         "churn": 0.0,
-        "cognitive_load": 29.8,
+        "cognitive_load": 30.19,
         "concurrency": 0.0,
         "dead_code": 0.41,
         "documentation": 58.33,
-        "safety_score": 35.86,
+        "safety_score": 36.11,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 49.62,
+        "state_flux": 49.63,
         "tech_debt": 18.56,
         "verification": 34.68
       },
       "file_count": 12,
-      "total_mass": 6539.54
+      "total_mass": 6604.54
     },
     "c/sqlite": {
       "avg_exposures": {
@@ -924,7 +924,7 @@
         "concurrency": 0.0,
         "dead_code": 1.33,
         "documentation": 25.0,
-        "safety_score": 40.74,
+        "safety_score": 40.79,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 25.0,
@@ -933,7 +933,7 @@
         "verification": 40.0
       },
       "file_count": 4,
-      "total_mass": 9261.08
+      "total_mass": 9309.08
     },
     "cobol": {
       "avg_exposures": {
@@ -1228,7 +1228,7 @@
         "concurrency": 0.0,
         "dead_code": 0.69,
         "documentation": 70.8,
-        "safety_score": 52.42,
+        "safety_score": 52.5,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
@@ -1237,7 +1237,7 @@
         "verification": 57.47
       },
       "file_count": 7,
-      "total_mass": 37032.9
+      "total_mass": 37065.9
     },
     "cobol/zECS": {
       "avg_exposures": {
@@ -1300,77 +1300,77 @@
       "avg_exposures": {
         "api_exposure": 15.63,
         "churn": 0.0,
-        "cognitive_load": 35.34,
-        "concurrency": 5.36,
+        "cognitive_load": 33.88,
+        "concurrency": 2.72,
         "dead_code": 0.0,
         "documentation": 29.19,
-        "safety_score": 40.89,
+        "safety_score": 37.75,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 33.33,
-        "state_flux": 58.32,
+        "state_flux": 57.01,
         "tech_debt": 27.86,
         "verification": 40.41
       },
       "file_count": 12,
-      "total_mass": 9019.84
+      "total_mass": 7416.84
     },
     "cpp/godot": {
       "avg_exposures": {
         "api_exposure": 14.03,
         "churn": 0.0,
-        "cognitive_load": 38.82,
+        "cognitive_load": 40.54,
         "concurrency": 0.0,
         "dead_code": 1.49,
         "documentation": 37.11,
-        "safety_score": 44.38,
+        "safety_score": 44.99,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 40.62,
-        "state_flux": 43.67,
+        "state_flux": 43.72,
         "tech_debt": 32.04,
         "verification": 55.29
       },
       "file_count": 16,
-      "total_mass": 21059.72
+      "total_mass": 21466.72
     },
     "cpp/mlir": {
       "avg_exposures": {
         "api_exposure": 0.39,
         "churn": 0.0,
-        "cognitive_load": 22.54,
+        "cognitive_load": 19.46,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 91.43,
-        "safety_score": 36.03,
+        "safety_score": 36.14,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 55.49,
+        "state_flux": 52.12,
         "tech_debt": 48.79,
         "verification": 35.3
       },
       "file_count": 7,
-      "total_mass": 2756.62
+      "total_mass": 2728.62
     },
     "cpp/powertoys": {
       "avg_exposures": {
         "api_exposure": 12.54,
         "churn": 0.0,
-        "cognitive_load": 21.49,
+        "cognitive_load": 22.13,
         "concurrency": 5.64,
         "dead_code": 1.35,
         "documentation": 85.71,
-        "safety_score": 38.5,
+        "safety_score": 46.03,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 58.18,
+        "state_flux": 70.2,
         "tech_debt": 25.8,
         "verification": 35.66
       },
       "file_count": 7,
-      "total_mass": 1135.0
+      "total_mass": 1146.0
     },
     "cpp/serenity_ak_siphash_cpu": {
       "avg_exposures": {
@@ -1551,7 +1551,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 16.57,
-        "safety_score": 43.58,
+        "safety_score": 43.54,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
@@ -1585,39 +1585,39 @@
       "avg_exposures": {
         "api_exposure": 3.95,
         "churn": 0.0,
-        "cognitive_load": 21.9,
-        "concurrency": 18.73,
+        "cognitive_load": 21.96,
+        "concurrency": 19.41,
         "dead_code": 1.45,
         "documentation": 50.52,
-        "safety_score": 37.74,
+        "safety_score": 36.31,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
-        "state_flux": 61.86,
+        "state_flux": 62.16,
         "tech_debt": 51.34,
         "verification": 57.48
       },
       "file_count": 7,
-      "total_mass": 16124.7
+      "total_mass": 16122.7
     },
     "csharp/runtime_linq": {
       "avg_exposures": {
         "api_exposure": 5.58,
         "churn": 0.0,
-        "cognitive_load": 22.39,
+        "cognitive_load": 22.36,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 74.11,
-        "safety_score": 44.69,
+        "safety_score": 43.46,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
-        "state_flux": 72.51,
+        "state_flux": 69.24,
         "tech_debt": 49.01,
         "verification": 26.12
       },
       "file_count": 13,
-      "total_mass": 1940.3
+      "total_mass": 1949.3
     },
     "css": {
       "avg_exposures": {
@@ -1965,20 +1965,20 @@
       "avg_exposures": {
         "api_exposure": 2.89,
         "churn": 0.0,
-        "cognitive_load": 15.98,
-        "concurrency": 4.71,
+        "cognitive_load": 15.1,
+        "concurrency": 3.92,
         "dead_code": 0.0,
         "documentation": 69.94,
-        "safety_score": 33.6,
+        "safety_score": 32.78,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 53.81,
+        "state_flux": 53.53,
         "tech_debt": 64.23,
-        "verification": 16.98
+        "verification": 14.39
       },
       "file_count": 30,
-      "total_mass": 2630.6
+      "total_mass": 2604.6
     },
     "dockerfile/moby/builder/remotecontext": {
       "avg_exposures": {
@@ -1988,13 +1988,13 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 51.93,
-        "safety_score": 34.09,
+        "safety_score": 33.74,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 40.96,
         "tech_debt": 63.18,
-        "verification": 7.87
+        "verification": 1.41
       },
       "file_count": 12,
       "total_mass": 485.5
@@ -2007,13 +2007,13 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 73.08,
-        "safety_score": 53.19,
+        "safety_score": 52.45,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 67.2,
         "tech_debt": 31.34,
-        "verification": 40.0
+        "verification": 1.24
       },
       "file_count": 2,
       "total_mass": 217.02
@@ -2026,13 +2026,13 @@
         "concurrency": 1.34,
         "dead_code": 0.0,
         "documentation": 29.05,
-        "safety_score": 41.92,
+        "safety_score": 41.38,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 45.0,
         "state_flux": 72.61,
         "tech_debt": 52.66,
-        "verification": 8.96
+        "verification": 1.2
       },
       "file_count": 10,
       "total_mass": 728.54
@@ -2149,7 +2149,7 @@
         "verification": 35.5
       },
       "file_count": 14,
-      "total_mass": 1324.9
+      "total_mass": 1315.76
     },
     "embedded_python": {
       "avg_exposures": {
@@ -2174,20 +2174,20 @@
       "avg_exposures": {
         "api_exposure": 29.68,
         "churn": 0.0,
-        "cognitive_load": 39.2,
-        "concurrency": 21.99,
+        "cognitive_load": 33.12,
+        "concurrency": 19.58,
         "dead_code": 0.0,
         "documentation": 3.58,
-        "safety_score": 70.88,
+        "safety_score": 60.46,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 92.86,
+        "state_flux": 92.61,
         "tech_debt": 23.46,
         "verification": 30.23
       },
       "file_count": 14,
-      "total_mass": 3669.22
+      "total_mass": 2699.22
     },
     "erlang": {
       "avg_exposures": {
@@ -2272,17 +2272,17 @@
         "cognitive_load": 8.78,
         "concurrency": 0.0,
         "dead_code": 0.54,
-        "documentation": 85.58,
+        "documentation": 76.66,
         "safety_score": 24.29,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 32.62,
-        "tech_debt": 30.9,
+        "tech_debt": 26.69,
         "verification": 2.15
       },
       "file_count": 12,
-      "total_mass": 572.98
+      "total_mass": 582.88
     },
     "fortran/stdlib_fortran": {
       "avg_exposures": {
@@ -2291,7 +2291,7 @@
         "cognitive_load": 4.18,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 93.33,
+        "documentation": 91.67,
         "safety_score": 41.61,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -2301,17 +2301,17 @@
         "verification": 2.32
       },
       "file_count": 12,
-      "total_mass": 391.46
+      "total_mass": 380.86
     },
     "fortran/wrf": {
       "avg_exposures": {
         "api_exposure": 13.82,
         "churn": 0.0,
-        "cognitive_load": 43.13,
+        "cognitive_load": 42.99,
         "concurrency": 0.0,
         "dead_code": 7.98,
         "documentation": 76.91,
-        "safety_score": 71.73,
+        "safety_score": 70.07,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.67,
@@ -2320,7 +2320,7 @@
         "verification": 59.15
       },
       "file_count": 15,
-      "total_mass": 49929.4
+      "total_mass": 49676.4
     },
     "fortran/wrf_physics": {
       "avg_exposures": {
@@ -2402,20 +2402,20 @@
       "avg_exposures": {
         "api_exposure": 3.69,
         "churn": 0.0,
-        "cognitive_load": 41.1,
+        "cognitive_load": 41.39,
         "concurrency": 0.0,
         "dead_code": 1.82,
         "documentation": 29.66,
-        "safety_score": 51.09,
+        "safety_score": 51.14,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 74.91,
+        "state_flux": 74.99,
         "tech_debt": 41.14,
         "verification": 60.29
       },
       "file_count": 8,
-      "total_mass": 9715.12
+      "total_mass": 9904.12
     },
     "go/go_runtime_rand": {
       "avg_exposures": {
@@ -2440,20 +2440,20 @@
       "avg_exposures": {
         "api_exposure": 4.92,
         "churn": 0.0,
-        "cognitive_load": 22.69,
+        "cognitive_load": 22.65,
         "concurrency": 29.31,
         "dead_code": 0.0,
         "documentation": 27.11,
-        "safety_score": 47.04,
+        "safety_score": 46.02,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 82.14,
         "tech_debt": 45.24,
-        "verification": 68.9
+        "verification": 57.82
       },
       "file_count": 7,
-      "total_mass": 2429.76
+      "total_mass": 2428.76
     },
     "go/kubernetes_kubectl_tls": {
       "avg_exposures": {
@@ -2463,7 +2463,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 47.42,
+        "safety_score": 46.91,
         "secrets_risk": 100.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -2558,11 +2558,11 @@
         "concurrency": 16.71,
         "dead_code": 1.76,
         "documentation": 98.74,
-        "safety_score": 57.63,
+        "safety_score": 55.79,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 58.62,
+        "state_flux": 58.88,
         "tech_debt": 82.0,
         "verification": 80.0
       },
@@ -2710,7 +2710,7 @@
         "concurrency": 0.0,
         "dead_code": 1.3,
         "documentation": 92.86,
-        "safety_score": 62.08,
+        "safety_score": 60.26,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -3181,15 +3181,15 @@
       "avg_exposures": {
         "api_exposure": 4.82,
         "churn": 0.0,
-        "cognitive_load": 6.57,
+        "cognitive_load": 8.04,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 14.29,
-        "safety_score": 15.98,
+        "safety_score": 16.22,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
-        "state_flux": 14.28,
+        "state_flux": 14.29,
         "tech_debt": 0.0,
         "verification": 1.98
       },
@@ -3219,11 +3219,11 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 6.86,
+        "cognitive_load": 7.45,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 16.67,
-        "safety_score": 26.89,
+        "safety_score": 27.0,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -3314,11 +3314,11 @@
       "avg_exposures": {
         "api_exposure": 7.09,
         "churn": 0.0,
-        "cognitive_load": 43.16,
+        "cognitive_load": 44.0,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 66.6,
+        "safety_score": 66.96,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -3327,26 +3327,26 @@
         "verification": 2.34
       },
       "file_count": 5,
-      "total_mass": 0.32
+      "total_mass": 0.33
     },
     "html/vscode_webviews": {
       "avg_exposures": {
         "api_exposure": 4.35,
         "churn": 0.0,
-        "cognitive_load": 22.78,
+        "cognitive_load": 27.19,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 16.67,
-        "safety_score": 27.05,
+        "safety_score": 28.45,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 41.67,
-        "state_flux": 36.0,
+        "state_flux": 36.11,
         "tech_debt": 0.0,
         "verification": 14.87
       },
       "file_count": 6,
-      "total_mass": 1.48
+      "total_mass": 1.49
     },
     "html/wordpress_blocks": {
       "avg_exposures": {
@@ -3394,7 +3394,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 47.55,
+        "safety_score": 47.42,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -3413,7 +3413,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 50.0,
-        "safety_score": 28.2,
+        "safety_score": 27.14,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 25.0,
@@ -3432,7 +3432,7 @@
         "concurrency": 49.83,
         "dead_code": 0.0,
         "documentation": 50.0,
-        "safety_score": 26.78,
+        "safety_score": 26.37,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 25.0,
@@ -3451,11 +3451,11 @@
         "concurrency": 13.53,
         "dead_code": 0.0,
         "documentation": 59.72,
-        "safety_score": 48.81,
+        "safety_score": 43.24,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 55.97,
+        "state_flux": 57.12,
         "tech_debt": 55.1,
         "verification": 50.59
       },
@@ -3527,7 +3527,7 @@
         "concurrency": 15.18,
         "dead_code": 0.0,
         "documentation": 87.5,
-        "safety_score": 65.58,
+        "safety_score": 67.07,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -3536,7 +3536,7 @@
         "verification": 60.32
       },
       "file_count": 8,
-      "total_mass": 2910.02
+      "total_mass": 3011.02
     },
     "javascript/node_tls_security_tests": {
       "avg_exposures": {
@@ -3561,11 +3561,11 @@
       "avg_exposures": {
         "api_exposure": 18.04,
         "churn": 0.0,
-        "cognitive_load": 33.62,
+        "cognitive_load": 34.04,
         "concurrency": 17.88,
         "dead_code": 0.0,
         "documentation": 91.41,
-        "safety_score": 48.24,
+        "safety_score": 48.35,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -3574,7 +3574,7 @@
         "verification": 67.07
       },
       "file_count": 6,
-      "total_mass": 10416.32
+      "total_mass": 10475.32
     },
     "javascript/react_error_codes": {
       "avg_exposures": {
@@ -3603,7 +3603,7 @@
         "concurrency": 21.68,
         "dead_code": 1.9,
         "documentation": 42.58,
-        "safety_score": 60.64,
+        "safety_score": 60.85,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -3612,7 +3612,7 @@
         "verification": 68.9
       },
       "file_count": 7,
-      "total_mass": 8490.7
+      "total_mass": 8516.7
     },
     "jcl": {
       "avg_exposures": {
@@ -3869,7 +3869,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 8.13,
-        "safety_score": 23.9,
+        "safety_score": 23.78,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
@@ -3888,7 +3888,7 @@
         "concurrency": 21.65,
         "dead_code": 0.0,
         "documentation": 89.31,
-        "safety_score": 27.5,
+        "safety_score": 27.16,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 47.06,
@@ -3907,7 +3907,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 80.0,
-        "safety_score": 25.26,
+        "safety_score": 25.07,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.67,
@@ -3977,9 +3977,9 @@
     },
     "lua/cosmopolitan": {
       "avg_exposures": {
-        "api_exposure": 10.53,
+        "api_exposure": 12.4,
         "churn": 0.0,
-        "cognitive_load": 41.97,
+        "cognitive_load": 42.24,
         "concurrency": 20.9,
         "dead_code": 0.88,
         "documentation": 86.05,
@@ -3988,26 +3988,26 @@
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 73.48,
-        "tech_debt": 14.35,
+        "tech_debt": 14.53,
         "verification": 38.49
       },
       "file_count": 43,
-      "total_mass": 9384.1
+      "total_mass": 9401.1
     },
     "lua/darwin-xnu": {
       "avg_exposures": {
         "api_exposure": 2.02,
         "churn": 0.0,
-        "cognitive_load": 38.12,
+        "cognitive_load": 41.69,
         "concurrency": 0.0,
         "dead_code": 1.22,
-        "documentation": 42.86,
+        "documentation": 85.71,
         "safety_score": 59.55,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 85.53,
-        "tech_debt": 0.0,
+        "tech_debt": 9.76,
         "verification": 35.67
       },
       "file_count": 7,
@@ -4017,7 +4017,7 @@
       "avg_exposures": {
         "api_exposure": 26.12,
         "churn": 0.0,
-        "cognitive_load": 24.14,
+        "cognitive_load": 25.74,
         "concurrency": 0.0,
         "dead_code": 0.31,
         "documentation": 52.94,
@@ -4034,31 +4034,31 @@
     },
     "lua/pandoc": {
       "avg_exposures": {
-        "api_exposure": 2.53,
+        "api_exposure": 3.32,
         "churn": 0.0,
-        "cognitive_load": 8.71,
+        "cognitive_load": 9.7,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 25.93,
+        "documentation": 31.48,
         "safety_score": 30.3,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.3,
         "state_flux": 31.14,
-        "tech_debt": 26.5,
+        "tech_debt": 31.6,
         "verification": 5.05
       },
       "file_count": 27,
-      "total_mass": 742.56
+      "total_mass": 743.56
     },
     "lua/redis": {
       "avg_exposures": {
-        "api_exposure": 3.66,
+        "api_exposure": 5.34,
         "churn": 0.0,
         "cognitive_load": 20.73,
         "concurrency": 6.54,
         "dead_code": 0.45,
-        "documentation": 45.45,
+        "documentation": 50.0,
         "safety_score": 37.36,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -4068,7 +4068,7 @@
         "verification": 2.2
       },
       "file_count": 22,
-      "total_mass": 404.6
+      "total_mass": 406.6
     },
     "m4": {
       "avg_exposures": {
@@ -4492,10 +4492,10 @@
       "avg_exposures": {
         "api_exposure": 0.14,
         "churn": 0.0,
-        "cognitive_load": 20.16,
+        "cognitive_load": 20.11,
         "concurrency": 21.72,
         "dead_code": 2.96,
-        "documentation": 71.65,
+        "documentation": 72.11,
         "safety_score": 35.34,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -4505,7 +4505,7 @@
         "verification": 37.41
       },
       "file_count": 31,
-      "total_mass": 5772.94
+      "total_mass": 5641.04
     },
     "nix": {
       "avg_exposures": {
@@ -4667,7 +4667,7 @@
         "concurrency": 0.0,
         "dead_code": 1.99,
         "documentation": 100.0,
-        "safety_score": 58.77,
+        "safety_score": 58.8,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -4676,7 +4676,7 @@
         "verification": 67.09
       },
       "file_count": 6,
-      "total_mass": 2561.4
+      "total_mass": 2564.4
     },
     "ocaml": {
       "avg_exposures": {
@@ -4699,22 +4699,22 @@
     },
     "ocaml/janestreet_base": {
       "avg_exposures": {
-        "api_exposure": 3.38,
+        "api_exposure": 3.72,
         "churn": 0.0,
-        "cognitive_load": 5.98,
+        "cognitive_load": 6.02,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 23.59,
+        "documentation": 31.45,
         "safety_score": 24.53,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.39,
         "state_flux": 25.74,
-        "tech_debt": 16.11,
-        "verification": 12.27
+        "tech_debt": 27.68,
+        "verification": 14.79
       },
       "file_count": 31,
-      "total_mass": 1428.28
+      "total_mass": 1883.78
     },
     "perl": {
       "avg_exposures": {
@@ -4853,87 +4853,87 @@
       "avg_exposures": {
         "api_exposure": 3.68,
         "churn": 0.0,
-        "cognitive_load": 37.53,
+        "cognitive_load": 36.54,
         "concurrency": 6.42,
         "dead_code": 0.0,
         "documentation": 21.0,
-        "safety_score": 65.84,
+        "safety_score": 63.02,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 99.97,
+        "state_flux": 98.32,
         "tech_debt": 65.42,
         "verification": 35.35
       },
       "file_count": 7,
-      "total_mass": 1907.32
+      "total_mass": 1832.32
     },
     "php/laravel_core": {
       "avg_exposures": {
         "api_exposure": 6.8,
         "churn": 0.0,
-        "cognitive_load": 29.92,
+        "cognitive_load": 25.75,
         "concurrency": 1.62,
         "dead_code": 0.0,
         "documentation": 0.46,
-        "safety_score": 54.37,
+        "safety_score": 50.84,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 87.48,
+        "state_flux": 87.13,
         "tech_debt": 82.12,
         "verification": 60.3
       },
       "file_count": 8,
-      "total_mass": 4945.0
+      "total_mass": 4441.0
     },
     "php/laravel_validation_rules": {
       "avg_exposures": {
         "api_exposure": 2.05,
         "churn": 0.0,
-        "cognitive_load": 8.35,
+        "cognitive_load": 7.17,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 28.06,
+        "safety_score": 27.7,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 25.0,
-        "state_flux": 49.82,
+        "state_flux": 49.59,
         "tech_debt": 49.8,
         "verification": 1.19
       },
       "file_count": 2,
-      "total_mass": 23.88
+      "total_mass": 22.88
     },
     "php/magento2": {
       "avg_exposures": {
         "api_exposure": 3.74,
         "churn": 0.0,
-        "cognitive_load": 28.11,
+        "cognitive_load": 25.99,
         "concurrency": 5.49,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 57.37,
+        "safety_score": 55.3,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 87.5,
+        "state_flux": 87.49,
         "tech_debt": 76.38,
         "verification": 31.21
       },
       "file_count": 8,
-      "total_mass": 4348.1
+      "total_mass": 4062.1
     },
     "php/symfony": {
       "avg_exposures": {
         "api_exposure": 5.38,
         "churn": 0.0,
-        "cognitive_load": 51.35,
+        "cognitive_load": 50.87,
         "concurrency": 2.43,
         "dead_code": 0.0,
         "documentation": 42.75,
-        "safety_score": 66.9,
+        "safety_score": 63.46,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -4942,7 +4942,7 @@
         "verification": 57.88
       },
       "file_count": 7,
-      "total_mass": 5514.82
+      "total_mass": 5160.82
     },
     "php/symfony_emoji_data": {
       "avg_exposures": {
@@ -4971,16 +4971,16 @@
         "concurrency": 2.42,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 60.58,
+        "safety_score": 59.36,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 80.31,
+        "state_flux": 79.37,
         "tech_debt": 33.93,
         "verification": 50.57
       },
       "file_count": 8,
-      "total_mass": 14050.32
+      "total_mass": 13578.32
     },
     "plaintext": {
       "avg_exposures": {
@@ -5442,39 +5442,39 @@
       "avg_exposures": {
         "api_exposure": 4.3,
         "churn": 0.0,
-        "cognitive_load": 38.04,
-        "concurrency": 29.38,
+        "cognitive_load": 19.82,
+        "concurrency": 27.42,
         "dead_code": 0.0,
         "documentation": 48.43,
-        "safety_score": 51.85,
+        "safety_score": 44.85,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 37.5,
-        "state_flux": 75.0,
+        "state_flux": 72.38,
         "tech_debt": 36.05,
         "verification": 60.0
       },
       "file_count": 4,
-      "total_mass": 3656.52
+      "total_mass": 2722.52
     },
     "python/airflow_ai_providers": {
       "avg_exposures": {
         "api_exposure": 6.98,
         "churn": 0.0,
-        "cognitive_load": 23.35,
+        "cognitive_load": 7.45,
         "concurrency": 3.14,
         "dead_code": 0.0,
         "documentation": 48.58,
-        "safety_score": 53.81,
+        "safety_score": 51.37,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 40.0,
-        "state_flux": 79.91,
+        "state_flux": 36.3,
         "tech_debt": 39.86,
         "verification": 32.95
       },
       "file_count": 5,
-      "total_mass": 497.6
+      "total_mass": 383.6
     },
     "python/airflow_opsgenie_tests": {
       "avg_exposures": {
@@ -5484,26 +5484,26 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 50.0,
-        "safety_score": 24.82,
+        "safety_score": 20.99,
         "secrets_risk": 49.99,
         "spec_match": 0.0,
         "stability": 25.0,
-        "state_flux": 49.71,
+        "state_flux": 5.59,
         "tech_debt": 49.62,
         "verification": 1.16
       },
       "file_count": 2,
-      "total_mass": 55.44
+      "total_mass": 33.44
     },
     "python/cython": {
       "avg_exposures": {
         "api_exposure": 31.41,
         "churn": 0.0,
-        "cognitive_load": 25.65,
+        "cognitive_load": 25.36,
         "concurrency": 0.0,
         "dead_code": 0.88,
         "documentation": 64.94,
-        "safety_score": 42.57,
+        "safety_score": 39.59,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 33.33,
@@ -5512,26 +5512,26 @@
         "verification": 27.48
       },
       "file_count": 6,
-      "total_mass": 13003.42
+      "total_mass": 10526.42
     },
     "python/django_db_tests": {
       "avg_exposures": {
         "api_exposure": 9.35,
         "churn": 0.0,
-        "cognitive_load": 16.73,
+        "cognitive_load": 4.39,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 90.0,
-        "safety_score": 44.56,
+        "safety_score": 21.24,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 59.71,
+        "state_flux": 0.0,
         "tech_debt": 99.21,
         "verification": 2.33
       },
       "file_count": 2,
-      "total_mass": 66.5
+      "total_mass": 53.5
     },
     "python/fastapi": {
       "avg_exposures": {
@@ -5556,30 +5556,30 @@
       "avg_exposures": {
         "api_exposure": 24.64,
         "churn": 0.0,
-        "cognitive_load": 13.51,
-        "concurrency": 18.7,
+        "cognitive_load": 6.28,
+        "concurrency": 16.97,
         "dead_code": 0.0,
         "documentation": 58.68,
-        "safety_score": 58.85,
+        "safety_score": 51.91,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 42.75,
+        "state_flux": 27.76,
         "tech_debt": 6.42,
         "verification": 15.79
       },
       "file_count": 23,
-      "total_mass": 3599.3
+      "total_mass": 3227.3
     },
     "python/fastapi/tests": {
       "avg_exposures": {
         "api_exposure": 10.22,
         "churn": 0.0,
-        "cognitive_load": 3.29,
-        "concurrency": 22.07,
+        "cognitive_load": 1.48,
+        "concurrency": 21.75,
         "dead_code": 0.03,
         "documentation": 96.78,
-        "safety_score": 45.42,
+        "safety_score": 14.63,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -5588,140 +5588,140 @@
         "verification": 0.0
       },
       "file_count": 205,
-      "total_mass": 9372.56
+      "total_mass": 7294.56
     },
     "python/homeassistant_anthropic": {
       "avg_exposures": {
         "api_exposure": 23.28,
         "churn": 0.0,
-        "cognitive_load": 20.11,
+        "cognitive_load": 18.93,
         "concurrency": 50.0,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 25.9,
+        "safety_score": 25.26,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 25.0,
-        "state_flux": 49.86,
+        "state_flux": 49.45,
         "tech_debt": 0.0,
         "verification": 1.2
       },
       "file_count": 2,
-      "total_mass": 48.7
+      "total_mass": 46.7
     },
     "python/homeassistant_ble_integrations": {
       "avg_exposures": {
         "api_exposure": 11.42,
         "churn": 0.0,
-        "cognitive_load": 17.81,
-        "concurrency": 50.0,
+        "cognitive_load": 15.97,
+        "concurrency": 49.99,
         "dead_code": 0.0,
         "documentation": 18.12,
-        "safety_score": 40.26,
+        "safety_score": 36.86,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 37.5,
-        "state_flux": 67.0,
+        "state_flux": 27.24,
         "tech_debt": 29.88,
         "verification": 1.17
       },
       "file_count": 4,
-      "total_mass": 198.88
+      "total_mass": 116.88
     },
     "python/langchain_agents": {
       "avg_exposures": {
         "api_exposure": 7.19,
         "churn": 0.0,
-        "cognitive_load": 56.34,
-        "concurrency": 99.97,
+        "cognitive_load": 15.84,
+        "concurrency": 68.79,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 68.02,
+        "safety_score": 60.39,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 99.98,
+        "state_flux": 63.11,
         "tech_debt": 87.55,
         "verification": 2.44
       },
       "file_count": 3,
-      "total_mass": 201.64
+      "total_mass": 122.64
     },
     "python/micropython_usb_tls": {
       "avg_exposures": {
         "api_exposure": 6.12,
         "churn": 0.0,
-        "cognitive_load": 51.59,
+        "cognitive_load": 11.63,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 60.16,
+        "safety_score": 51.18,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 99.88,
+        "state_flux": 58.29,
         "tech_debt": 32.36,
         "verification": 2.36
       },
       "file_count": 3,
-      "total_mass": 79.54
+      "total_mass": 40.54
     },
     "python/numpy": {
       "avg_exposures": {
         "api_exposure": 14.04,
         "churn": 0.0,
-        "cognitive_load": 38.97,
+        "cognitive_load": 32.9,
         "concurrency": 0.0,
         "dead_code": 0.81,
         "documentation": 31.55,
-        "safety_score": 61.98,
+        "safety_score": 51.8,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 44.74,
-        "state_flux": 73.64,
+        "state_flux": 64.98,
         "tech_debt": 13.06,
         "verification": 42.97
       },
       "file_count": 19,
-      "total_mass": 17241.98
+      "total_mass": 13530.98
     },
     "python/opencv_dnn_conversion": {
       "avg_exposures": {
         "api_exposure": 5.56,
         "churn": 0.0,
-        "cognitive_load": 12.35,
+        "cognitive_load": 5.12,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 54.28,
+        "safety_score": 0.0,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 91.68,
+        "state_flux": 0.0,
         "tech_debt": 0.0,
         "verification": 2.34
       },
       "file_count": 1,
-      "total_mass": 12.88
+      "total_mass": 6.88
     },
     "python/pip_vendored_requests": {
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 36.94,
+        "cognitive_load": 16.81,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 31.95,
+        "safety_score": 27.84,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 25.0,
-        "state_flux": 50.0,
+        "state_flux": 49.1,
         "tech_debt": 0.0,
         "verification": 1.15
       },
       "file_count": 2,
-      "total_mass": 36.34
+      "total_mass": 24.34
     },
     "python/scikit-learn_examples": {
       "avg_exposures": {
@@ -5731,35 +5731,35 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 39.05,
+        "safety_score": 17.1,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 33.33,
-        "state_flux": 65.36,
+        "state_flux": 10.33,
         "tech_debt": 20.75,
         "verification": 1.54
       },
       "file_count": 3,
-      "total_mass": 45.34
+      "total_mass": 22.34
     },
     "python/tensorflow_ml_ops": {
       "avg_exposures": {
         "api_exposure": 6.83,
         "churn": 0.0,
-        "cognitive_load": 7.85,
+        "cognitive_load": 3.27,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 50.0,
-        "safety_score": 54.26,
+        "safety_score": 25.21,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 74.76,
+        "state_flux": 8.4,
         "tech_debt": 40.88,
         "verification": 2.4
       },
       "file_count": 2,
-      "total_mass": 47.52
+      "total_mass": 33.52
     },
     "python/tensorflow_model_fixtures": {
       "avg_exposures": {
@@ -5784,58 +5784,58 @@
       "avg_exposures": {
         "api_exposure": 2.35,
         "churn": 0.0,
-        "cognitive_load": 25.69,
+        "cognitive_load": 13.94,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 16.28,
-        "safety_score": 53.54,
+        "safety_score": 39.87,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 33.33,
-        "state_flux": 66.67,
+        "state_flux": 66.39,
         "tech_debt": 12.58,
         "verification": 1.59
       },
       "file_count": 3,
-      "total_mass": 135.52
+      "total_mass": 63.52
     },
     "python/twisted": {
       "avg_exposures": {
         "api_exposure": 15.62,
         "churn": 0.0,
-        "cognitive_load": 42.21,
+        "cognitive_load": 36.14,
         "concurrency": 0.0,
         "dead_code": 1.23,
         "documentation": 29.63,
-        "safety_score": 73.69,
+        "safety_score": 64.2,
         "secrets_risk": 6.14,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 100.0,
+        "state_flux": 99.9,
         "tech_debt": 43.57,
         "verification": 80.0
       },
       "file_count": 4,
-      "total_mass": 4602.28
+      "total_mass": 3683.28
     },
     "python/wtfpython": {
       "avg_exposures": {
         "api_exposure": 5.74,
         "churn": 0.0,
-        "cognitive_load": 17.29,
+        "cognitive_load": 13.86,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 27.08,
-        "safety_score": 51.8,
+        "safety_score": 40.85,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 41.67,
-        "state_flux": 76.12,
+        "state_flux": 55.4,
         "tech_debt": 8.48,
         "verification": 14.88
       },
       "file_count": 6,
-      "total_mass": 530.92
+      "total_mass": 428.92
     },
     "r": {
       "avg_exposures": {
@@ -6031,77 +6031,77 @@
       "avg_exposures": {
         "api_exposure": 0.18,
         "churn": 0.0,
-        "cognitive_load": 11.7,
+        "cognitive_load": 14.37,
         "concurrency": 7.28,
         "dead_code": 0.0,
         "documentation": 29.36,
-        "safety_score": 31.38,
+        "safety_score": 31.86,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
-        "state_flux": 30.77,
+        "state_flux": 30.82,
         "tech_debt": 35.56,
         "verification": 7.44
       },
       "file_count": 13,
-      "total_mass": 276.38
+      "total_mass": 297.38
     },
     "ruby/rails": {
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 35.56,
+        "cognitive_load": 37.54,
         "concurrency": 0.0,
         "dead_code": 6.49,
         "documentation": 39.52,
-        "safety_score": 47.96,
+        "safety_score": 48.97,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 66.59,
+        "state_flux": 68.99,
         "tech_debt": 42.74,
         "verification": 40.9
       },
       "file_count": 8,
-      "total_mass": 730.16
+      "total_mass": 766.16
     },
     "ruby/rails_http_token_auth": {
       "avg_exposures": {
         "api_exposure": 3.61,
         "churn": 0.0,
-        "cognitive_load": 18.96,
+        "cognitive_load": 25.25,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 50.0,
-        "safety_score": 25.57,
+        "safety_score": 26.58,
         "secrets_risk": 50.0,
         "spec_match": 0.0,
         "stability": 25.0,
-        "state_flux": 49.87,
+        "state_flux": 49.98,
         "tech_debt": 0.0,
         "verification": 0.0
       },
       "file_count": 2,
-      "total_mass": 77.42
+      "total_mass": 86.42
     },
     "ruby/selenium_ruby": {
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 14.67,
+        "cognitive_load": 15.76,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 88.06,
-        "safety_score": 36.1,
+        "safety_score": 41.02,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 47.67,
+        "state_flux": 49.08,
         "tech_debt": 60.3,
         "verification": 8.84
       },
       "file_count": 12,
-      "total_mass": 300.4
+      "total_mass": 321.4
     },
     "rust": {
       "avg_exposures": {
@@ -6126,20 +6126,20 @@
       "avg_exposures": {
         "api_exposure": 5.13,
         "churn": 0.0,
-        "cognitive_load": 8.72,
+        "cognitive_load": 9.18,
         "concurrency": 13.08,
         "dead_code": 0.0,
         "documentation": 35.44,
-        "safety_score": 37.72,
+        "safety_score": 37.88,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 38.89,
-        "state_flux": 28.27,
+        "state_flux": 31.3,
         "tech_debt": 48.43,
         "verification": 27.72
       },
       "file_count": 9,
-      "total_mass": 1650.3
+      "total_mass": 1678.3
     },
     "rust/bevy_asset_examples": {
       "avg_exposures": {
@@ -6183,58 +6183,58 @@
       "avg_exposures": {
         "api_exposure": 4.44,
         "churn": 0.0,
-        "cognitive_load": 4.57,
+        "cognitive_load": 4.58,
         "concurrency": 0.0,
         "dead_code": 1.25,
         "documentation": 51.47,
-        "safety_score": 30.44,
+        "safety_score": 30.37,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 38.89,
-        "state_flux": 13.4,
+        "state_flux": 13.48,
         "tech_debt": 36.79,
         "verification": 36.34
       },
       "file_count": 9,
-      "total_mass": 2874.42
+      "total_mass": 2878.42
     },
     "rust/syn": {
       "avg_exposures": {
         "api_exposure": 5.55,
         "churn": 0.0,
-        "cognitive_load": 15.62,
+        "cognitive_load": 19.65,
         "concurrency": 1.86,
         "dead_code": 0.0,
         "documentation": 62.21,
-        "safety_score": 33.55,
+        "safety_score": 35.15,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 31.28,
+        "state_flux": 43.78,
         "tech_debt": 52.76,
         "verification": 40.89
       },
       "file_count": 8,
-      "total_mass": 649.8
+      "total_mass": 730.8
     },
     "rust/tokio": {
       "avg_exposures": {
         "api_exposure": 12.26,
         "churn": 0.0,
-        "cognitive_load": 12.8,
+        "cognitive_load": 12.93,
         "concurrency": 53.46,
         "dead_code": 0.0,
         "documentation": 38.26,
-        "safety_score": 28.72,
+        "safety_score": 28.78,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 14.86,
+        "state_flux": 16.12,
         "tech_debt": 48.74,
         "verification": 26.06
       },
       "file_count": 13,
-      "total_mass": 1602.32
+      "total_mass": 1609.32
     },
     "rust/tokio_util_rand": {
       "avg_exposures": {
@@ -6259,20 +6259,20 @@
       "avg_exposures": {
         "api_exposure": 7.89,
         "churn": 0.0,
-        "cognitive_load": 9.09,
+        "cognitive_load": 9.28,
         "concurrency": 6.48,
         "dead_code": 0.0,
         "documentation": 71.42,
-        "safety_score": 42.61,
+        "safety_score": 42.64,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 37.89,
+        "state_flux": 39.64,
         "tech_debt": 70.98,
         "verification": 64.47
       },
       "file_count": 5,
-      "total_mass": 4239.16
+      "total_mass": 4291.16
     },
     "scala": {
       "avg_exposures": {
@@ -6377,7 +6377,7 @@
         "concurrency": 1.95,
         "dead_code": 2.08,
         "documentation": 85.48,
-        "safety_score": 53.81,
+        "safety_score": 53.94,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
@@ -6386,7 +6386,7 @@
         "verification": 68.57
       },
       "file_count": 7,
-      "total_mass": 22371.86
+      "total_mass": 22610.86
     },
     "scheme/racket_scheme": {
       "avg_exposures": {
@@ -6430,49 +6430,49 @@
       "avg_exposures": {
         "api_exposure": 1.3,
         "churn": 0.0,
-        "cognitive_load": 9.0,
+        "cognitive_load": 8.0,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 9.52,
-        "safety_score": 26.49,
+        "safety_score": 26.24,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 47.62,
-        "state_flux": 30.71,
+        "state_flux": 25.0,
         "tech_debt": 7.37,
         "verification": 9.62
       },
       "file_count": 21,
-      "total_mass": 386.86
+      "total_mass": 375.86
     },
     "shell/brew": {
       "avg_exposures": {
         "api_exposure": 4.57,
         "churn": 0.0,
-        "cognitive_load": 34.8,
+        "cognitive_load": 38.15,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 75.51,
-        "safety_score": 34.69,
+        "safety_score": 36.16,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 44.44,
-        "state_flux": 55.53,
+        "state_flux": 55.55,
         "tech_debt": 21.05,
         "verification": 28.02
       },
       "file_count": 9,
-      "total_mass": 1906.72
+      "total_mass": 2041.72
     },
     "shell/curl": {
       "avg_exposures": {
         "api_exposure": 1.32,
         "churn": 0.0,
-        "cognitive_load": 35.6,
-        "concurrency": 2.46,
+        "cognitive_load": 36.13,
+        "concurrency": 4.27,
         "dead_code": 0.24,
         "documentation": 26.09,
-        "safety_score": 46.52,
+        "safety_score": 48.28,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 47.83,
@@ -6481,17 +6481,17 @@
         "verification": 9.06
       },
       "file_count": 23,
-      "total_mass": 1488.24
+      "total_mass": 1641.24
     },
     "shell/darwin-xnu": {
       "avg_exposures": {
         "api_exposure": 0.14,
         "churn": 0.0,
-        "cognitive_load": 38.55,
+        "cognitive_load": 39.1,
         "concurrency": 0.0,
         "dead_code": 0.69,
         "documentation": 36.84,
-        "safety_score": 69.93,
+        "safety_score": 70.02,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -6500,26 +6500,26 @@
         "verification": 22.82
       },
       "file_count": 19,
-      "total_mass": 1825.76
+      "total_mass": 1839.76
     },
     "shell/freebsd-src": {
       "avg_exposures": {
         "api_exposure": 1.02,
         "churn": 0.0,
-        "cognitive_load": 21.08,
+        "cognitive_load": 21.21,
         "concurrency": 13.72,
         "dead_code": 0.18,
         "documentation": 82.76,
-        "safety_score": 53.57,
+        "safety_score": 53.65,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.28,
-        "state_flux": 47.67,
+        "state_flux": 48.27,
         "tech_debt": 67.38,
         "verification": 3.26
       },
       "file_count": 29,
-      "total_mass": 1802.96
+      "total_mass": 1804.96
     },
     "shell/freebsd_sysbuild": {
       "avg_exposures": {
@@ -6544,7 +6544,7 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 25.68,
+        "cognitive_load": 25.62,
         "concurrency": 4.99,
         "dead_code": 1.61,
         "documentation": 15.79,
@@ -6552,7 +6552,7 @@
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 47.83,
-        "state_flux": 72.76,
+        "state_flux": 70.94,
         "tech_debt": 3.5,
         "verification": 2.27
       },
@@ -6563,39 +6563,39 @@
       "avg_exposures": {
         "api_exposure": 0.4,
         "churn": 0.0,
-        "cognitive_load": 28.02,
+        "cognitive_load": 31.27,
         "concurrency": 0.69,
         "dead_code": 0.92,
         "documentation": 24.0,
-        "safety_score": 65.66,
+        "safety_score": 66.14,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 65.15,
+        "state_flux": 65.19,
         "tech_debt": 0.0,
         "verification": 8.62
       },
       "file_count": 25,
-      "total_mass": 937.68
+      "total_mass": 1018.68
     },
     "shell/kubernetes": {
       "avg_exposures": {
         "api_exposure": 1.55,
         "churn": 0.0,
-        "cognitive_load": 28.07,
-        "concurrency": 16.44,
+        "cognitive_load": 26.79,
+        "concurrency": 14.35,
         "dead_code": 0.0,
         "documentation": 47.75,
-        "safety_score": 49.65,
+        "safety_score": 49.56,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 71.73,
+        "state_flux": 72.87,
         "tech_debt": 28.96,
         "verification": 11.0
       },
       "file_count": 27,
-      "total_mass": 3396.84
+      "total_mass": 3348.84
     },
     "shell/linux": {
       "avg_exposures": {
@@ -6605,54 +6605,54 @@
         "concurrency": 0.95,
         "dead_code": 0.0,
         "documentation": 13.04,
-        "safety_score": 63.03,
+        "safety_score": 60.82,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 47.83,
-        "state_flux": 51.08,
+        "state_flux": 50.35,
         "tech_debt": 0.0,
         "verification": 5.66
       },
       "file_count": 23,
-      "total_mass": 586.0
+      "total_mass": 585.0
     },
     "shell/moby": {
       "avg_exposures": {
         "api_exposure": 0.9,
         "churn": 0.0,
-        "cognitive_load": 43.51,
+        "cognitive_load": 42.98,
         "concurrency": 10.79,
         "dead_code": 0.34,
         "documentation": 50.0,
-        "safety_score": 58.25,
+        "safety_score": 61.75,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 69.45,
+        "state_flux": 67.11,
         "tech_debt": 11.8,
         "verification": 21.79
       },
       "file_count": 16,
-      "total_mass": 1278.18
+      "total_mass": 1331.18
     },
     "shell/reactos": {
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 24.75,
+        "cognitive_load": 26.83,
         "concurrency": 0.0,
         "dead_code": 1.27,
         "documentation": 26.67,
-        "safety_score": 48.29,
+        "safety_score": 49.12,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.67,
-        "state_flux": 58.78,
+        "state_flux": 58.83,
         "tech_debt": 3.73,
         "verification": 2.07
       },
       "file_count": 15,
-      "total_mass": 393.14
+      "total_mass": 420.14
     },
     "shell/serenity": {
       "avg_exposures": {
@@ -6662,26 +6662,26 @@
         "concurrency": 5.34,
         "dead_code": 0.0,
         "documentation": 66.67,
-        "safety_score": 59.43,
+        "safety_score": 59.3,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 89.48,
+        "state_flux": 88.24,
         "tech_debt": 42.73,
         "verification": 2.36
       },
       "file_count": 24,
-      "total_mass": 514.46
+      "total_mass": 515.46
     },
     "shell/sqlite": {
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 23.16,
+        "cognitive_load": 23.94,
         "concurrency": 0.0,
         "dead_code": 2.45,
         "documentation": 3.57,
-        "safety_score": 47.58,
+        "safety_score": 47.66,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.43,
@@ -6690,7 +6690,7 @@
         "verification": 7.75
       },
       "file_count": 14,
-      "total_mass": 340.42
+      "total_mass": 356.42
     },
     "solidity": {
       "avg_exposures": {
@@ -6791,11 +6791,11 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 41.12,
+        "cognitive_load": 38.22,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 64.17,
+        "safety_score": 63.3,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -6804,7 +6804,7 @@
         "verification": 80.0
       },
       "file_count": 1,
-      "total_mass": 603.7
+      "total_mass": 584.7
     },
     "sql/mediawiki_mysql": {
       "avg_exposures": {
@@ -7608,7 +7608,7 @@
       "avg_exposures": {
         "api_exposure": 2.63,
         "churn": 0.0,
-        "cognitive_load": 90.4,
+        "cognitive_load": 91.47,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
@@ -7616,31 +7616,31 @@
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 99.93,
+        "state_flux": 99.99,
         "tech_debt": 85.64,
         "verification": 80.0
       },
       "file_count": 1,
-      "total_mass": 110.2
+      "total_mass": 117.2
     },
     "typescript/assemblyscript": {
       "avg_exposures": {
         "api_exposure": 30.22,
         "churn": 0.0,
-        "cognitive_load": 30.07,
+        "cognitive_load": 30.52,
         "concurrency": 0.0,
         "dead_code": 0.87,
         "documentation": 44.87,
-        "safety_score": 40.06,
+        "safety_score": 40.26,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 41.67,
-        "state_flux": 56.98,
+        "state_flux": 58.39,
         "tech_debt": 10.22,
         "verification": 53.72
       },
       "file_count": 6,
-      "total_mass": 19512.48
+      "total_mass": 19666.48
     },
     "typescript/effect_ai_anthropic": {
       "avg_exposures": {
@@ -7656,7 +7656,7 @@
         "stability": 50.0,
         "state_flux": 0.0,
         "tech_debt": 81.76,
-        "verification": 2.42
+        "verification": 2.47
       },
       "file_count": 1,
       "total_mass": 19.72
@@ -7688,7 +7688,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 6.25,
-        "safety_score": 60.29,
+        "safety_score": 60.08,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -7741,11 +7741,11 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 89.66,
-        "concurrency": 99.85,
+        "cognitive_load": 98.96,
+        "concurrency": 100.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 67.13,
+        "safety_score": 67.76,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -7754,64 +7754,64 @@
         "verification": 2.4
       },
       "file_count": 1,
-      "total_mass": 41.18
+      "total_mass": 52.18
     },
     "typescript/playwright": {
       "avg_exposures": {
         "api_exposure": 5.82,
         "churn": 0.0,
-        "cognitive_load": 43.12,
+        "cognitive_load": 43.15,
         "concurrency": 46.26,
         "dead_code": 0.0,
         "documentation": 22.73,
-        "safety_score": 36.31,
+        "safety_score": 36.39,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 31.82,
-        "state_flux": 45.41,
+        "state_flux": 45.42,
         "tech_debt": 39.63,
         "verification": 36.78
       },
       "file_count": 11,
-      "total_mass": 3228.68
+      "total_mass": 3251.68
     },
     "typescript/typescript_compiler": {
       "avg_exposures": {
         "api_exposure": 18.14,
         "churn": 0.0,
-        "cognitive_load": 32.48,
+        "cognitive_load": 33.75,
         "concurrency": 3.42,
         "dead_code": 3.73,
         "documentation": 60.23,
-        "safety_score": 40.31,
+        "safety_score": 40.65,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 35.71,
-        "state_flux": 54.01,
+        "state_flux": 54.55,
         "tech_debt": 25.72,
         "verification": 57.14
       },
       "file_count": 7,
-      "total_mass": 78174.33
+      "total_mass": 79040.33
     },
     "typescript/vscode": {
       "avg_exposures": {
         "api_exposure": 7.25,
         "churn": 0.0,
-        "cognitive_load": 29.46,
-        "concurrency": 33.01,
+        "cognitive_load": 30.33,
+        "concurrency": 33.27,
         "dead_code": 0.48,
         "documentation": 54.25,
-        "safety_score": 47.01,
+        "safety_score": 47.22,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 40.91,
-        "state_flux": 58.91,
+        "state_flux": 59.55,
         "tech_debt": 49.75,
         "verification": 58.39
       },
       "file_count": 11,
-      "total_mass": 8180.02
+      "total_mass": 8279.02
     },
     "typescript/zod": {
       "avg_exposures": {
@@ -8387,20 +8387,20 @@
       "avg_exposures": {
         "api_exposure": 9.06,
         "churn": 0.0,
-        "cognitive_load": 21.29,
+        "cognitive_load": 20.5,
         "concurrency": 0.0,
         "dead_code": 2.69,
-        "documentation": 33.59,
+        "documentation": 32.55,
         "safety_score": 39.69,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 40.0,
         "state_flux": 39.76,
-        "tech_debt": 53.32,
+        "tech_debt": 37.02,
         "verification": 48.5
       },
       "file_count": 5,
-      "total_mass": 3749.46
+      "total_mass": 3025.86
     },
     "zig/mach": {
       "avg_exposures": {
@@ -8415,11 +8415,11 @@
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 41.04,
-        "tech_debt": 44.92,
+        "tech_debt": 39.71,
         "verification": 41.23
       },
       "file_count": 8,
-      "total_mass": 3058.78
+      "total_mass": 2964.18
     },
     "zig/tigerbeetle": {
       "avg_exposures": {
@@ -8428,7 +8428,7 @@
         "cognitive_load": 22.33,
         "concurrency": 0.0,
         "dead_code": 0.4,
-        "documentation": 73.39,
+        "documentation": 73.38,
         "safety_score": 49.03,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -8438,16 +8438,16 @@
         "verification": 21.8
       },
       "file_count": 12,
-      "total_mass": 4927.1
+      "total_mass": 4925.6
     },
     "zig/zig": {
       "avg_exposures": {
-        "api_exposure": 72.18,
+        "api_exposure": 72.06,
         "churn": 0.0,
-        "cognitive_load": 22.92,
+        "cognitive_load": 22.9,
         "concurrency": 6.3,
         "dead_code": 3.23,
-        "documentation": 73.19,
+        "documentation": 73.08,
         "safety_score": 45.72,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -8457,7 +8457,7 @@
         "verification": 15.45
       },
       "file_count": 6,
-      "total_mass": 39447.56
+      "total_mass": 39441.86
     },
     "zig/zig_std_linux_mips": {
       "avg_exposures": {

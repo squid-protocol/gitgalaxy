@@ -1,0 +1,24 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAFSQ",
+ "program_source": "estate/apps/AIXA/cobol/AIXAFSQ.cbl",
+ "copy_dirs": [],
+ "job": null,
+ "step": null,
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "ORDSEQ": {
+   "organization": "indexed",
+   "reclen": 40,
+   "keys": [
+    {"offset": 0, "length": 8}
+   ],
+   "entity": "SeqRec",
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAFSQ.cbl",
+   "record": "SEQ-REC"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAFSQ loads and updates a KSDS in sequential access (no JCL in the estate runs it, so no job or step is stated; the DD is ORDSEQ and the program creates the cluster with OPEN OUTPUT). WRITE ORD00002 then WRITE ORD00001 is out of key order: file status 21, nothing stored (IBM Enterprise COBOL for z/OS 6.4 Language Reference, File status key values, 21). Under OPEN I-O, a REWRITE with no READ before it is 43 and a READ NEXT after AT END is 46 (same source). All three arise from the program's own statements: no fault is planned. Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS."
+}

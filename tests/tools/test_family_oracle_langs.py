@@ -16,8 +16,13 @@ import pytest
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS.parents[1]))
 sys.path.insert(0, str(TOOLS))
+sys.path.insert(0, str(TOOLS.parents[0] / "extraction" / "languages"))
 import family_oracle as fo  # noqa: E402
 import family_oracle_ts as ts  # noqa: E402
+from _strict_harness import assert_redos_immune  # noqa: E402
+
+from gitgalaxy.core.detector import StructuralExtractor  # noqa: E402
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
 
 try:
     import tree_sitter_language_pack  # noqa: F401
@@ -699,3 +704,525 @@ def test_c_test_declarations(src: str, name: str, want: int) -> None:
 def test_c_block_macros_do_not_hide_the_next_call() -> None:
     src = "void kit(void)\n{\n    EXPECT_ABORT_BEGIN\n    TEST_ASSERT_TRUE(0);\n    VERIFY_FAILS_END\n}\n"
     assert _count("c", src, "kit", "test") == 1
+
+
+# #11123: the `generics` oracle counts type-parameter and type-argument lists, never `<` as an operator or a cast's `<..>`.
+_GENERIC_COUNTS = [
+    ("cpp", "template <typename T> void f(std::vector<T> v) { auto p = make_unique<Foo>(); }", "f", 3),
+    ("cpp", "void f(int a, int b) { bool c = a < b; auto d = static_cast<long>(a); }", "f", 0),
+    ("csharp", "class C { T F<T>(List<byte> a) { return default; } }", "F", 2),
+    ("csharp", "class C { bool F(int a, int b) { return a < b && b > 0; } }", "F", 0),
+    ("java", "class C { <T> List<T> f(T a) { return new ArrayList<>(); } }", "f", 2),
+    ("typescript", "function f(a: Promise<string>) { return a; }", "f", 1),
+    ("typescript", "function f(a: unknown, b: number) { const c = <string>a; return b < 1; }", "f", 0),
+    ("rust", "fn f(a: Option<usize>) -> Vec<u8> { a.iter().collect::<Vec<_>>() }", "f", 4),
+    ("kotlin", "fun f(a: List<String>): Int { return a.size }", "f", 1),
+    ("go", "func f[T any](a T) {}", "f", 1),
+    ("go", "func f(m map[string]int) int { return m[`a`] }", "f", 0),
+    ("go", "func f() { a := sets.New[string](); _ = m.byName[key]; _ = a }", "f", 1),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("lang", "src", "name", "want"), _GENERIC_COUNTS)
+def test_oracle_counts_generic_lists(lang, src, name, want):
+    assert _count(lang, src, name, "generics") == want
+
+
+# #11123: the engine rules read the lists the oracle counts: instantiations, and built-in or lower-case type arguments.
+_GENERIC_RULE_HITS = [
+    ("cpp", "Ref<Texture2D> t;"),
+    ("cpp", "auto p = std::make_unique<Foo>();"),
+    ("cpp", "isa<mlir::ConstantOp, const char *>(op);"),
+    ("cpp", "std::function<void(int)> f;"),
+    ("csharp", "ImmutableArray<byte> a;"),
+    ("csharp", "IEnumerable<long?> a;"),
+    ("csharp", "Func<(int, string)> a;"),
+    ("typescript", "Promise<string>"),
+    ("typescript", "new Map<string, boolean>()"),
+    ("typescript", "Event<any>"),
+    ("typescript", "Array<string | undefined>"),
+    ("typescript", "Thenable<vscode.Task[]>"),
+    ("rust", "-> io::Result<()> {"),
+    ("rust", "x: Option<usize>,"),
+    ("rust", "Vec<&str>"),
+    ("rust", "collect::<_>()"),
+    ("rust", "Box<dyn Fn()>"),
+]
+_GENERIC_RULE_MISSES = [
+    ("cpp", "#include<vector>"),
+    ("cpp", "x = static_cast<int>(y);"),
+    ("cpp", "if (a < b && c > d) {}"),
+    ("cpp", "for (i = 0; i<n; ++i) x >>= 1;"),
+    ("cpp", "if (i<count || j>0) {}"),
+    ("csharp", "if (a<int.MaxValue) {}"),
+    ("csharp", "if (a < bytes && b > 0) {}"),
+    ("typescript", "const c = <string>a;"),
+    ("typescript", "if (a<nullable && b > 0) {}"),
+    ("typescript", "if (a<b.length) {}"),
+    ("rust", "if a < u8::MAX && b > 0 {}"),
+    ("rust", "let c = a<<(2);"),
+]
+
+
+@pytest.mark.parametrize(("lang", "src"), _GENERIC_RULE_HITS)
+def test_generics_rule_reads_the_list(lang, src):
+    assert LANGUAGE_DEFINITIONS[lang]["rules"]["generics"].search(src)
+
+
+@pytest.mark.parametrize(("lang", "src"), _GENERIC_RULE_MISSES)
+def test_generics_rule_leaves_operators_and_casts(lang, src):
+    assert not LANGUAGE_DEFINITIONS[lang]["rules"]["generics"].search(src)
+
+
+@pytest.mark.parametrize(
+    ("lang", "payload"),
+    [
+        ("cpp", "a<" * 20000),
+        ("cpp", "a<b " * 20000),
+        ("cpp", "a<" + "const " * 20000),
+        ("cpp", "a<" + "b," * 40000),
+        ("cpp", "a" * 100000),
+        ("csharp", "a<(" * 20000),
+        ("typescript", "a<string " * 20000),
+        ("typescript", "a<" + "b" * 100000),
+        ("rust", "a<(" * 20000),
+        ("rust", "a<" + "b" * 100000),
+    ],
+)
+def test_generics_rule_is_redos_immune(lang, payload):
+    assert_redos_immune(LANGUAGE_DEFINITIONS[lang]["rules"]["generics"], payload, timeout_sec=3.0)
+
+
+# #11123: the `safety` oracle counts guarded regions, assertions, fallback forms and installed handlers (never a plain null or
+# type test, a raise, a string or a comment).
+_SAFETY_COUNTS = [
+    ("cpp", "void f() noexcept { try { assert(x); o.value_or(2); } catch (const E& e) {} }", "f", 5),
+    ("cpp", 'void f(F* p) { if (p == nullptr) { return; } /* try */ log("assert(x)"); }', "f", 0),
+    (
+        "csharp",
+        "class C { void F(S c) { var a = x ?? y; c?.D(); var e = c as G; Debug.Assert(a); tok.ThrowIfCancellationRequested(); } }",
+        "F",
+        5,
+    ),
+    (
+        "csharp",
+        "class C { void F(object x) { if (x == null) throw new ArgumentNullException(); Assert.Equal(1, x); } }",
+        "F",
+        0,
+    ),
+    (
+        "java",
+        "class C { void f(Object s) { try { assert s != null; Objects.requireNonNull(s); o.orElse(1); } catch (E e) {} } }",
+        "f",
+        5,
+    ),
+    ("java", "class C { void f(Object x) { try (R r = open()) {} finally {} if (x == null) throw new E(); } }", "f", 0),
+    ("typescript", "function f(x: unknown) { a?.b; c ?? d; assert(x); Array.isArray(x); p.catch(h); }", "f", 5),
+    (
+        "typescript",
+        "function f(x: unknown) { if (x === null || typeof x === 'string') { Object.freeze(x); assert.ok(x); } }",
+        "f",
+        0,
+    ),
+    ("kotlin", "fun f(a: Any?) { try { a?.toString() ?: require(true) } catch (e: E) {} finally {} }", "f", 6),
+    ("kotlin", 'fun f(a: Any?) { if (a == null) error("x"); assert(a != null) }', "f", 0),
+    (
+        "rust",
+        "fn f() { if let Some(a) = b {} let Some(x) = y else { return }; z.unwrap_or(0); assert!(a.map_or(0, g) > 0); }",
+        "f",
+        4,
+    ),
+    ("rust", "fn f() -> R { assert_eq!(a, b); let v = g()?; match q { Some(x) => x, _ => 2 } }", "f", 0),
+    ("go", "func f() { if err != nil {}; errors.Is(err, E); recover(); v, ok := x.(T) }", "f", 4),
+    ("go", "func f() { if p == nil {}; a, b := g(); errors.New(`x`) }", "f", 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("lang", "src", "name", "want"), _SAFETY_COUNTS)
+def test_oracle_counts_safety_sites(lang, src, name, want):
+    assert _count(lang, src, name, "safety") == want
+
+
+_SAFETY_RULE_HITS = [
+    ("csharp", "Debug.Assert(x > 0);"),
+    ("csharp", "Contract.Requires(x != null);"),
+    ("csharp", "token.ThrowIfCancellationRequested();"),
+    ("kotlin", "val n = a?.length"),
+    ("kotlin", "try {"),
+    ("kotlin", "} catch (e: IOException) {"),
+    ("kotlin", "} finally {"),
+    ("rust", "let Some(x) = y else { return };"),
+    ("rust", "let Point { x, .. } = p.get()\n    else {\n        return;\n    };"),
+    ("rust", "std::panic::catch_unwind(f)"),
+    ("rust", "panic::set_hook(h);"),
+]
+_SAFETY_RULE_MISSES = [
+    ("csharp", "Assert.Equal(1, x);"),
+    ("kotlin", "val entry = retry(catchAll)"),
+    ("kotlin", "a.try_ = b"),
+    ("kotlin", "override fun onFailure(call: Call<T>, t: Throwable) {"),
+    ("rust", "let v = if a { b } else { c };"),
+    ("rust", "let v = a; if b { c } else { d }"),
+    ("rust", "// let else"),
+    ("rust", "assert!(a);"),
+]
+
+
+@pytest.mark.parametrize(("lang", "src"), _SAFETY_RULE_HITS)
+def test_safety_rule_reads_the_guard(lang, src):
+    assert LANGUAGE_DEFINITIONS[lang]["rules"]["safety"].search(src)
+
+
+@pytest.mark.parametrize(("lang", "src"), _SAFETY_RULE_MISSES)
+def test_safety_rule_leaves_non_guards(lang, src):
+    assert not LANGUAGE_DEFINITIONS[lang]["rules"]["safety"].search(src)
+
+
+# #10796: a null comparison is the guard, not the bypass; an assigned, passed or returned null still counts.
+@pytest.mark.parametrize(
+    ("src", "want"),
+    [
+        ("if (x == null) {}", 0),
+        ("if (x != null) {}", 0),
+        ("if (null == x) {}", 0),
+        ("if (x==null || null!=y) {}", 0),
+        ("return x == null;", 0),
+        ("x = null;", 1),
+        ("return null;", 1),
+        ("f(a, null);", 1),
+    ],
+)
+def test_java_bypasses_skip_null_comparisons(src, want):
+    assert len(LANGUAGE_DEFINITIONS["java"]["rules"]["safety_bypasses"].findall(src)) == want
+
+
+@pytest.mark.parametrize(
+    ("lang", "key", "payload"),
+    [
+        ("rust", "safety", "let " * 20000),
+        ("rust", "safety", "let a=" * 20000),
+        ("rust", "safety", "let a = " + "b " * 60000),
+        ("kotlin", "safety", "try" + " \n" * 40000),
+        ("kotlin", "safety", "catch " * 20000),
+        ("csharp", "safety", "ThrowIf" * 20000),
+        ("java", "safety_bypasses", "== null" * 20000),
+        ("java", "safety_bypasses", "null " * 20000),
+    ],
+)
+def test_safety_rules_are_redos_immune(lang, key, payload):
+    assert_redos_immune(LANGUAGE_DEFINITIONS[lang]["rules"][key], payload, timeout_sec=3.0)
+
+
+# #11123: a C# conversion call is a cast (owner Q1), and so are the tuple, function-pointer and pointer cast expressions.
+_CSHARP_CASTS = [
+    ("var a = Convert.ToInt32(s); var b = System.Convert.FromBase64String(s);", 2),
+    ("var a = int.Parse(s); var ok = Enum.TryParse<Color>(s, out var c);", 2),
+    ("var a = BitConverter.GetBytes(1); var t = TimeSpan.FromSeconds(5);", 2),
+    ("var a = xs.Cast<string>().ToList(); var c = char.ConvertFromUtf32(65);", 2),
+    ("var a = (int)Convert.ToDouble(s);", 2),
+    ("var a = ((int, int))o; var f = (delegate*<int, void>)p;", 2),
+    ("var a = (void*)p; var b = (int*)&v; var c = (int)*p;", 3),
+    ("var a = x.ToString(); var b = doc.Parse(s); var c = my.Convert.ToInt32(s);", 0),
+    ('var a = "int.Parse(s)"; var b = xs.Select(int.Parse); var c = xs.OfType<string>();', 0),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("body", "want"), _CSHARP_CASTS)
+def test_oracle_counts_csharp_casts(body, want):
+    assert _count("csharp", f"class C\n{{\nunsafe void M()\n{{\n{body}\n}}\n}}\n", "M", "cast") == want
+
+
+# #11125: the lock sites of `immutability_locks`; a lock on a class or a function, and a mutable binding, are not.
+_FREEZE = [
+    ("c", "void M(const char *p) { constexpr int x = 1; int y; alignas(16) char b[4]; int *restrict r; }", 2),
+    ("cpp", "struct S { void M() const final { const int a = 1; auto f = [] () constexpr { return 1; }; } };", 2),
+    ("go", "func M() {\n  const a = 1\n  const (\n    b = 2\n    c = 3\n  )\n  var d = a\n}", 2),
+    (
+        "java",
+        (
+            "class C { final void M(final int a) { final int b = a; final class L {} var u = Collections.unmodifiableList(x);"
+            " var i = ImmutableList.of(1); var l = List.of(1); } }"
+        ),
+        4,
+    ),
+    (
+        "rust",
+        "fn M() { const A: u8 = 1; static B: u8 = 2; static mut C: u8 = 3; let d = 4; const fn e() {} let p: *const u8; }",
+        2,
+    ),
+    (
+        "typescript",
+        "function M(a: readonly string[]) { const b = [1] as const; const c = Object.freeze({}); type T = { -readonly [K in X]: 1 }; }",
+        3,
+    ),
+    (
+        "csharp",
+        'class C { void M() { const int a = 1; int b = 2; ImmutableList<int> c = ImmutableList.Create(1); var s = "readonly"; } }',
+        3,
+    ),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("lang", "src", "want"), _FREEZE, ids=[c[0] for c in _FREEZE])
+def test_oracle_counts_immutability_locks(lang, src, want):
+    assert _count(lang, src, "M", "freeze") == want
+
+
+# #11125: the raw-address sites of `pointers`; a safe reference, a size type and a return-type arrow are not.
+_POINTERS = [
+    (
+        "c",
+        "void M(int *p) { uintptr_t u; size_t n; int x = *p; int *y = &x; p->a = 1; (char *)q; int z = x * 2 & x; }",
+        7,
+    ),
+    (
+        "cpp",
+        "auto M(T* p) -> int { int& r = x; auto l = [](int a) -> int { return a; }; auto z = &x; p->y(); ptrdiff_t d; }",
+        3,
+    ),
+    (
+        "rust",
+        (
+            "fn M(p: *const u8, q: *mut u8) -> u8 { let a = &raw const x; let b = &x; let n: NonNull<u8>; "
+            "std::ptr::null(); let c = *r; let f = || -> u8 { 0 }; assert!(p as *const u8 == q); }"
+        ),
+        6,
+    ),
+    (
+        "go",
+        "func M(p *int, q pkg.T) { x := &y; z := *p; var u uintptr; var v unsafe.Pointer; a := []*foo{}; _ = x * z & z }",
+        6,
+    ),
+    (
+        "csharp",
+        (
+            "class C { unsafe void M(int* p) { int x = *p; int* y = &x; p->a = 1; fixed (char* c = s) {} "
+            'var s2 = stackalloc int[3]; IntPtr h; nint n; var t = "->"; var v = x => x * 2 & x; } }'
+        ),
+        10,
+    ),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("lang", "src", "want"), _POINTERS, ids=[c[0] for c in _POINTERS])
+def test_oracle_counts_pointers(lang, src, want):
+    assert _count(lang, src, "M", "pointer") == want
+
+
+# #11125: `state_mutation` is a write into state that exists; a declarator, default or field initializer is not one.
+_MUTATIONS = [
+    (
+        "javascript",
+        "function M({ d = 1 }, e = 2) { let a = 1; const b = []; a = 2; a += 1; a++; delete o.k; b.push(a); o.x = 1; f(a); }",
+        6,
+    ),
+    (
+        "typescript",
+        "function M(p: number = 0) { let n: number = 0; class C { f = 1 } n = p; --n; this.m.set(n, 1); }",
+        3,
+    ),
+    (
+        "java",
+        (
+            'class C { @A(name = "x") void M(int p) { int i = 0; i = p; i += 1; i++; this.f = i; list.add(i); '
+            'o.setName(s); s.replace("a", "b"); add(i); } }'
+        ),
+        6,
+    ),
+    (
+        "go",
+        (
+            "package p\nfunc M(p *T) { var a = 1; b := 2; _ = b; a = b; a += 1; a++; p.x().y = 1; *(*int)(q) = 1; ch <- a; "
+            "<-ch; delete(m, a); atomic.AddInt32(&n, 1); atomic.LoadInt32(&n) }"
+        ),
+        8,
+    ),
+    (
+        "rust",
+        (
+            "fn M(s: &mut S) { let mut a = 1; const B: u8 = 1; a = 2; a += 1; s.0.x = a; *s.v.get_mut(0) = a; "
+            "v.push(a); v.push::<u8>(a); c.borrow_mut(); std::mem::swap(a, b); v.len(); "
+            "match a { 1 => a = 2, _ => {} } }"
+        ),
+        9,
+    ),
+    # #11125: every write shape next to every declaration shape
+    (
+        "php",
+        (
+            "<?php function M($d = 1, ?string $e = null) { static $s = 0; global $g; $a = 1; $a += 1; $a ??= 2; "
+            "$r = &$a; $a++; --$a; $this->x = 1; self::$y = 1; $a[$b['k']] = 1; [$p, $q] = $a; list($p) = $a; "
+            "unset($a, $b); sort($a); \\array_push($a, 1); $this->sort($a); count($a); $a == $b; }"
+        ),
+        13,
+    ),
+    (
+        "ruby",
+        (
+            "def M(d = 1)\n  CONST_A = d\n  x = 1\n  x ||= 2\n  x += 1\n  @h[d] = 1\n  self[:k] ||= 1\n  A::B.c = 1\n"
+            "  a, b = d\n  a.push(1)\n  a << 1\n  a.map!(&:to_s)\n  a.map(&:to_s)\n  a.save!\n  x == 1\nend\n"
+        ),
+        10,
+    ),
+    (
+        "bash",
+        (
+            "M() {\n  x=1; y+=2\n  a[0]=1\n  (( i++, j = 1 ))\n  : $((k += 2))\n  let n=1\n  : ${d:=v}\n"
+            '  printf -v out %s a\n  local l=1\n  declare -a arr=()\n  export E=1\n  FOO=bar cmd\n  [ "$x" = 1 ]\n'
+            "  (( x == 1 ))\n  cmd --opt=v\n}\n"
+        ),
+        9,
+    ),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("lang", "src", "want"), _MUTATIONS, ids=[c[0] for c in _MUTATIONS])
+def test_oracle_counts_state_mutation(lang, src, want):
+    assert _count(lang, src, "M", "mutation") == want
+
+
+@pytest.mark.parametrize(
+    ("src", "want"),
+    [
+        ("def f(p):\n    x = 1\n    y: int = 2\n    a, b = p\n    c = d = 0\n", 0),
+        ("def f(p):\n    p = 1\n    x = 1\n    x = x + 1\n    x += 1\n", 3),
+        ("def f(o):\n    o.a = 1\n    o['k'] = 1\n    o.items.append(1)\n    setattr(o, 'a', 1)\n", 4),
+        ("def f():\n    global g\n    g = 1\n", 1),
+        ("def f():\n    for i in r:\n        pass\n    with o() as h:\n        pass\n    i = 0\n    h = 0\n", 2),
+        ("def f():\n    x = 0\n    def g():\n        x = 1\n    class C:\n        x = 2\n", 0),
+        ("def f(o):\n    a, o.b = 1, 2\n    os.remove(o)\n    if (n := o):\n        n = 1\n", 2),
+    ],
+)
+def test_python_oracle_counts_state_mutation(src, want):
+    assert fo.python_oracle(fo.ast.parse(src).body[0]).n["mutation"] == want
+
+
+# #11125: the rule forms behind the C, C++ and C# state_mutation parser cells.
+# #11125: the write forms the C / C++ / C# parser cells showed the rules missing, and their neighbours.
+PARSER_CELL_WRITES = {
+    "c-cast": ("c", "*(int *)p = v;", 1),
+    "c-paren-member": ("c", "((T *)t)->f |= v;", 1),
+    "c-paren-index": ("c", "(p)[0] = v;", 1),
+    "c-pointer-sum": ("c", "*(f->data + f->size - 1) = 0x0F;", 1),
+    "c-call-result": ("c", "MP_STATE_THREAD(x) -= v;", 1),
+    "c-call-member": ("c", "f()->x = v;", 1),
+    "c-after-paren": ("c", "if (a) x = 1;", 1),
+    "c-after-else": ("c", "else x = 2;", 1),
+    "c-after-case": ("c", "case 1: x = 2;", 1),
+    "c-after-label": ("c", "retry: x = 1;", 1),
+    "c-after-do": ("c", "do x = 1; while (0);", 1),
+    "c-variable-named-override": ("c", "override = 1;", 1),
+    "c-function-pointer-declaration": ("c", "void (*handler)(int) = NULL;", 0),
+    "c-array-declaration": ("c", "int a[3] = {0};", 0),
+    "c-designated-initializer": ("c", "struct s v = { .a = 1 };", 0),
+    "c-declaring-macro": ("c", "DEFINE_THING(name) = { 0 };", 0),
+    "cpp-qualified": ("cpp", "Logger::logger = init;", 1),
+    "cpp-global-scope": ("cpp", "::g = 2;", 1),
+    "cpp-qualified-definition": ("cpp", "int Foo::bar = 1;", 0),
+    "cpp-arrow-mutator": ("cpp", "p->push_back(1);", 1),
+    "cpp-stack-mutators": ("cpp", "s.push(1); s.pop();", 2),
+    "cpp-pure-virtual": ("cpp", "virtual void f() const = 0;", 0),
+    "cpp-defaulted-member": ("cpp", "Foo(Foo &&) noexcept = default;", 0),
+    "cpp-deleted-constructor": ("cpp", "Foo() = delete;", 0),
+    "csharp-expression-body": ("csharp", "set => _value = value;", 1),
+    "csharp-return-coalesce": ("csharp", "return _cache ??= Build();", 1),
+    "csharp-lambda-body": ("csharp", "Run(x => result = x);", 1),
+    "csharp-after-paren": ("csharp", "if (a) x = 1;", 1),
+    "csharp-after-case": ("csharp", "case 1: x = 2;", 1),
+    "csharp-cast-target": ("csharp", "((Foo)o).A = 1;", 1),
+    "csharp-call-result": ("csharp", "Foo().Bar = 1;", 1),
+    "csharp-deconstruction": ("csharp", "(x, y) = (1, 2);", 1),
+    "csharp-deconstruction-declaration": ("csharp", "(int x, int y) = Pair();", 0),
+    "csharp-null-forgiving": ("csharp", "a!.b = 1;", 1),
+    "csharp-sort": ("csharp", "span.Sort();", 1),
+    "csharp-generic-mutator": ("csharp", "d.Add<int>(2);", 1),
+    "csharp-object-initializer": ("csharp", "var o = new Foo { A = 1, B = 2 };", 0),
+    "csharp-with-expression": ("csharp", "var p = q with { A = 1 };", 0),
+    "csharp-block-statement": ("csharp", "{ x = 1; }", 1),
+    "csharp-discard": ("csharp", "TryGet(out _);", 0),
+    "sh-plain": ("shell", "x=1", 1),
+    "sh-after-and": ("shell", "true && x=1", 1),
+    "sh-after-or": ("shell", "false || x=1", 1),
+    "sh-after-semicolon": ("shell", "a; x=1", 1),
+    "sh-after-brace": ("shell", "{ x=1; }", 1),
+    "sh-after-paren": ("shell", "(x=1)", 1),
+    "sh-after-then": ("shell", "if [ 1 ]; then y=1; fi", 1),
+    "sh-after-do": ("shell", "for a in b; do y=1; done", 1),
+    "sh-condition": ("shell", "if ! x=$(f); then :; fi", 1),
+    "sh-case-arms": ("shell", "case $1 in a) v=1 ;; *) v=2 ;; esac", 2),
+    "sh-two-on-a-line": ("shell", "x=1 y=2", 1),
+    "sh-arithmetic": ("shell", "(( (n = f) > 0 ))", 1),
+    "sh-arithmetic-expansion": ("shell", "echo $((x += 2))", 1),
+    "sh-c-style-for": ("shell", "for ((i=0;i<3;i++)); do :; done", 1),
+    "sh-let-increment": ("shell", "let i++", 1),
+    "sh-default-assignment": ("shell", ': "${x:=d}"', 1),
+    "sh-printf-v": ("shell", "printf -v out %s a", 1),
+    "sh-local": ("shell", "local a=1 b=2", 0),
+    "sh-export": ("shell", "export X=1", 0),
+    "sh-env-prefix": ("shell", "FOO=bar cmd", 0),
+    "sh-ifs-read": ("shell", "while IFS= read -r l; do :; done", 0),
+    "sh-quoted-env-prefix": ("shell", 'LC_ALL="C" sort f', 0),
+    "sh-test-equals": ("shell", "[[ $a = b ]]", 0),
+    "sh-comparison": ("shell", "(( a <= 1 && b != 3 ))", 0),
+    "sh-option-value": ("shell", "cmd --x=1", 0),
+    "sh-continued-argument": ("shell", "./configure \\\n  CC=gcc", 0),
+    "sh-default-value": ("shell", "echo ${x:-d}", 0),
+    "sh-read-is-io": ("shell", "read -r a", 0),
+}
+
+
+@pytest.mark.parametrize(("lang", "source", "expected"), PARSER_CELL_WRITES.values(), ids=PARSER_CELL_WRITES.keys())
+def test_state_mutation_parser_cell_forms(lang, source, expected):
+    found = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(source, "")["equations"]
+    assert found.get("state_mutation", 0) == expected
+
+
+@pytest.mark.parametrize(
+    ("lang", "payload"),
+    [
+        ("c", "(" * 4000),
+        ("c", "a((b) " * 1000),
+        ("c", "x::" * 4000),
+        ("c", ": a " * 4000),
+        ("cpp", "->push " * 3000),
+        ("csharp", "{ a.b " * 3000),
+        ("csharp", "{ a = b " * 3000),
+        ("csharp", "=> x(" * 3000),
+        ("csharp", "(a," * 4000),
+        ("shell", "(( (a) " * 2000),
+        ("shell", "(( a=" * 2000),
+        ("shell", "a) " * 4000),
+        ("shell", ";x=a " * 4000),
+        ("shell", 'x="' * 4000),
+        ("shell", "in (" * 3000),
+    ],
+)
+def test_state_mutation_parser_cell_rules_are_redos_immune(lang, payload):
+    assert_redos_immune(LANGUAGE_DEFINITIONS[lang]["rules"]["state_mutation"], payload)
+
+
+# The parser oracle counts the same sentence: a declaration, an initializer member and a discard are not writes.
+ORACLE_WRITES = {
+    "c": ("void M(int *p) { int x = 1; struct s v = { .a = 1 }; x = 2; *(p + 1) = 3; x++; (p)[0] += 1; }", 4),
+    "cpp": ("void M(T* p) { auto x = 1; x = 2; p->push_back(1); s.pop(); std::swap(a, b); v.size(); }", 4),
+    "csharp": (
+        (
+            "class C { void M() { var o = new Foo { A = 1 }; var p = q with { A = 2 }; x = 1; x++; l.Add(1); "
+            "F(ref a, out b); F(out var c); F(out _); d?.Sort(); } }"
+        ),
+        6,
+    ),
+}
+
+
+@needs_ts
+@pytest.mark.parametrize("lang", ORACLE_WRITES)
+def test_parser_oracle_counts_c_family_writes(lang):
+    source, expected = ORACLE_WRITES[lang]
+    assert _count(lang, source, "M", "mutation") == expected

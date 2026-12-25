@@ -1,0 +1,51 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAVRW",
+ "program_source": "estate/apps/AIXA/cobol/AIXAVRW.cbl",
+ "copy_dirs": [],
+ "job": "AIXARU2",
+ "step": "VW7070",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "LOGUPD": {
+   "input": "@case/seed.txt",
+   "organization": "sequential",
+   "record_format": "V",
+   "reclen": 60,
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAVRW.cbl",
+   "record": "LOG-REC",
+   "layouts": {
+    "60": "LOG-REC"
+   }
+  }
+ },
+ "faults": [
+  {
+   "name": "rewrite-fails",
+   "plan": [
+    {
+     "dd": "LOGUPD",
+     "op": "REWRITE",
+     "nth": 1,
+     "status": "30"
+    }
+   ],
+   "why": "a REWRITE that fails for a reason other than a length change takes the ELSE arm (ADD 1 TO WS-BAD)"
+  },
+  {
+   "name": "read-at-end",
+   "plan": [
+    {
+     "dd": "LOGUPD",
+     "op": "READ",
+     "nth": 1,
+     "status": "10"
+    }
+   ],
+   "why": "the first READ finds the file at its end: AT END is taken and the REWRITE has no record to replace"
+  }
+ ],
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAVRW as AIXARU2 step VW7070 runs it (EXEC PGM=AIXAVRW, LOGUPD is PROD.AIXA.LOG, DISP=OLD). A variable-length log of three 60-byte records: OPEN I-O, READ the first, then REWRITE it at 50 bytes, a length change (IBM Enterprise COBOL for z/OS 6.4 Language Reference, file status 44: a sequential REWRITE cannot change the record length). Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS."
+}

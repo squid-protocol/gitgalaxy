@@ -14,7 +14,7 @@ Chapter: *Intrinsic functions*, *ACCEPT statement*.
 | :--- | :--- | :--- | :--- | :--- |
 | `RT-FUNC-ACCEPT-DATE` | `MATCHED` | ACCEPT FROM DATE / DATE YYYYMMDD / DAY / DAY YYYYDDD / TIME: the run's clock as the unsigned integer item IBM describes, moved as that item | cobol-lr: ACCEPT statement: DATE/DAY/TIME | - |
 | `RT-FUNC-ACCEPT-SYSIN` | `MATCHED` | ACCEPT identifier FROM SYSIN: the next line of standard input moved to the target as an alphanumeric MOVE; no record left stops the run by name | cobol-lr: ACCEPT statement: SYSIN | - |
-| `RT-FUNC-CASE` | `MATCHED` | FUNCTION UPPER-CASE / LOWER-CASE of single-byte letters | cobol-lr: UPPER-CASE and LOWER-CASE functions | - |
+| `RT-FUNC-CASE` | `MATCHED` | FUNCTION UPPER-CASE / LOWER-CASE: a-z and A-Z only, the argument's length | cobol-lr: UPPER-CASE and LOWER-CASE functions | - |
 | `RT-FUNC-CURRENT-DATE` | `MATCHED` | FUNCTION CURRENT-DATE where the project has no clock bean: YYYYMMDDHHMMSShh and the UTC offset of the run's clock | cobol-lr: CURRENT-DATE function | - |
 | `RT-FUNC-DATE-INTEGER` | `MATCHED` | FUNCTION INTEGER-OF-DATE / DATE-OF-INTEGER: day 1 is 1 January 1601 (INTDATE(ANSI)) or 15 October 1582 (INTDATE(LILIAN)) | cobol-lr: Date intrinsic functions | - |
 | `RT-FUNC-INTEGER-ABS-MIN-MAX` | `MATCHED` | FUNCTION INTEGER (floor), INTEGER-PART (toward zero), ABS, MIN, MAX | cobol-lr: Mathematical intrinsic functions | - |

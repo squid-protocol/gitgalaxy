@@ -273,6 +273,9 @@ class _RbaCics(C.Cics):
             def record_bytes(self, ref):
                 return None  # (no typed item in the record)
 
+            def digit_receiver(self, ref):
+                return False  # (no numeric item a text is written into)
+
         super().__init__(G(), None, "p")
 
     def field(self, text):
@@ -323,7 +326,6 @@ def test_an_esds_browse_by_rba_is_translated_and_the_rest_refused():
         "STARTBR FILE(F) RIDFLD(RID) RRN",
         "READNEXT FILE(F) INTO(REC) RIDFLD(RID) XRBA",
         "READPREV FILE(F) INTO(REC) RIDFLD(RID) RRN",
-        "READ FILE(F) INTO(REC) RIDFLD(RID) RBA",
         "WRITE FILE(F) FROM(REC) RIDFLD(RID) RBA",
         "DELETE FILE(F) RIDFLD(RID) RBA",
     ):
@@ -3676,6 +3678,7 @@ class _OverCics(_ChanCics):
         self.codec = lambda cls: cls
         self.g.reading = lambda: __import__("contextlib").nullcontext()
         self.g.field_expr = lambda ref: f"f_{ref.name}"
+        self.g.operand = self.g.field_expr  # an area only read
         self.constant_int = lambda t: {"WS-BIGLEN": 32767, "80": 80, "10": 10}.get(t.strip())
 
 

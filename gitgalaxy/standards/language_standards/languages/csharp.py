@@ -33,6 +33,52 @@ def _blank_csharp_attributes(text: str) -> str:
     return _CSHARP_ATTRIBUTE_LINE.sub(lambda m: " " * len(m.group(0)), text)
 
 
+# #11123: the parts of a cast type. Generic argument runs stop at `( ) ; { } =`, so each `<` has one reading (ReDoS-safe).
+_CSHARP_BUILTIN = (
+    "sbyte|byte|short|ushort|int|uint|long|ulong|nint|nuint|char|float|double|decimal|bool|string|object|dynamic"
+)
+_CSHARP_ARGS = r"[^<>();{}=]{0,80}"
+_CSHARP_GENERIC = rf"<{_CSHARP_ARGS}(?:<{_CSHARP_ARGS}(?:<{_CSHARP_ARGS}>{_CSHARP_ARGS}){{0,4}}>{_CSHARP_ARGS}){{0,4}}>"
+_CSHARP_NAME = rf"[{CAPITAL}][{ID_CONTINUE}]*"
+_CSHARP_NAMED_TYPE = (
+    rf"(?:global::)?{_CSHARP_NAME}(?:\.{_CSHARP_NAME}){{0,8}}(?:{_CSHARP_GENERIC}(?:\.{_CSHARP_NAME})?)?"
+)
+_CSHARP_TYPE_SUFFIX = r"\??(?:\[,{0,4}\]\??){0,3}\*{0,2}"
+# what may follow a cast's `)`: a primary or a prefix operator, never an operator keyword (`(x) is T`, `(x) switch`)
+_CSHARP_OPERAND = (
+    r"(?!(?:is|as|and|or|when|switch|with|in|equals|on|where|select|orderby|group|join|let|into|ascending|descending)\b)"
+    r"""(?:[\w$@("'~]|!(?!=))"""
+)
+# a tuple type, `(int, Foo b)`, and a function-pointer type, `delegate* unmanaged[Cdecl]<int, void>`
+_CSHARP_ELEMENT = (
+    rf"(?:(?:{_CSHARP_BUILTIN})\b|{_CSHARP_NAMED_TYPE}){_CSHARP_TYPE_SUFFIX}(?:[ \t]+[{ID_CONTINUE}]{{1,80}})?"
+)
+_CSHARP_TUPLE_TYPE = rf"\(\s*{_CSHARP_ELEMENT}(?:\s*,\s*{_CSHARP_ELEMENT}){{1,7}}\s*\)"
+_CSHARP_ARGUMENTS = r"<[^<>;{}=]{0,80}(?:<[^<>;{}=]{0,80}>[^<>;{}=]{0,80}){0,4}>"
+_CSHARP_FUNCTION_POINTER = (
+    rf"delegate[ \t]*\*[ \t]*(?:(?:un)?managed(?:[ \t]*\[[^\[\]\n]{{0,80}}\])?[ \t]*)?{_CSHARP_ARGUMENTS}"
+)
+
+# #11123: a conversion call is an explicit cast (owner Q1, 2026-12-02, first ruled on Java). The BCL's static conversion
+# API: `Convert`, `BitConverter`, `Parse` / `TryParse` of the value types, the `From*` factories of the date and time
+# types, `Enum.ToObject`, the `char` code-point conversions, and LINQ `Cast<T>()`. An instance `x.ToString()` is not one.
+_CSHARP_PARSED_TYPES = (
+    "sbyte|byte|short|ushort|int|uint|long|ulong|nint|nuint|char|float|double|decimal|bool|"
+    "SByte|Byte|Int16|UInt16|Int32|UInt32|Int64|UInt64|Int128|UInt128|IntPtr|UIntPtr|Half|Single|Double|Decimal|Boolean|Char|"
+    "DateTimeOffset|DateTime|DateOnly|TimeOnly|TimeSpan|Guid|Enum|Version|IPAddress|IPEndPoint|BigInteger"
+)
+_CSHARP_CONVERSION_CALL = (
+    r"(?<![\w.])(?:(?:global::)?System\.(?:Numerics\.|Net\.)?)?(?:"
+    r"Convert\.(?:To\w+|From\w+|TryTo\w+|TryFrom\w+|ChangeType)"
+    r"|BitConverter\.(?:To\w+|GetBytes|TryWriteBytes|\w+BitsTo\w+|\w+To\w*Int\d+Bits)"
+    rf"|(?:{_CSHARP_PARSED_TYPES})\.(?:Try)?Parse(?:Exact)?(?:[ \t]*{_CSHARP_ARGUMENTS})?"
+    r"|(?:DateTimeOffset|DateTime|DateOnly|TimeOnly|TimeSpan)\.From\w+"
+    r"|Enum\.ToObject"
+    r"|(?:char|Char)\.(?:ConvertToUtf32|ConvertFromUtf32|GetNumericValue)"
+    rf")[ \t]*\(|\.Cast[ \t]*{_CSHARP_ARGUMENTS}[ \t]*\("
+)
+
+
 def _not_after_keywords(*keywords: str) -> str:
     """#9424: negative lookbehinds so a `(` right after a control keyword (0-2 blanks) opens a condition, never a cast."""
     return "".join(rf"(?<!\b{k})(?<!\b{k}[ \t])(?<!\b{k}[ \t][ \t])" for k in keywords)
@@ -402,8 +448,9 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # 6. safety (Defensive Checks: assert/try/guards)
+        # #11123: runtime assertion calls and the whole `ThrowIf*` guard family
         "safety": re.compile(
-            r"\b(try|catch|finally|checked|is|as|nameof|required|ArgumentNullException|ThrowIfNull|ThrowIfNullOrWhiteSpace)\b|\[(?:Required|NotNull|Authorize)\]|\?\?|\?\."
+            r"\b(try|catch|finally|checked|is|as|nameof|required|ArgumentNullException|ThrowIfNull|ThrowIfNullOrWhiteSpace)\b|\b(?:Debug|Trace|Contract)\.(?:Assert|Requires|Ensures)\b|\bThrowIf\w{1,40}\b|\[(?:Required|NotNull|Authorize)\]|\?\?|\?\."
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Null-forgiving operator, dynamic, and unsafe bypasses.
@@ -476,19 +523,22 @@ DEFINITION: dict[str, Any] = {
             # `ref x` / `out x` count at a CALL site, where the callee writes the caller's
             # variable: one identifier then `,`/`)`. A parameter declaration (`ref int x`)
             # carries a type and is not matched; `out var x` declares.
-            r"(?:^|[;{}])[ \t]*["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*(?:\.["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*"
+            # #11125: a statement also starts after `)`, `:`, `=>`, `else`, `return` and `do`. A `{`
+            # that opens an object or `with` initializer (`{ A = 1 }`, `{ A = 1, B = 2 }`) does not.
+            r"(?:^|[;}):]|=>|\b(?:else|return|do)\b"
+            r"|\{(?![ \t]*[" + ID_CONTINUE + r".]+[ \t]*=(?![=>])[^;,\n(){}]{0,200}[,}]))"
+            r"[ \t]*\**(?:"
+            # `x`, `a.b`, `a!.b`, `p->x`, `a[i]`, `((Foo)o).A`, `Foo().Bar`; then `(x, y) = t`.
+            r"(?:[" + ID_START + r"][" + ID_CONTINUE + r"]*+(?:\((?:[^()\n]|\([^()\n]{0,80}\)){0,120}\)(?=[.\[]))?"
+            r"|\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,40}\)){0,40}\)){0,120}\)(?=[.\[]))"
+            r"(?:(?:!?\.|->)[" + ID_START + r"][" + ID_CONTINUE + r"]*+|\[[^\]\n]{0,80}\]){0,16}"
+            r"|\([" + ID_CONTINUE + r".]+(?:,[ \t]*[" + ID_CONTINUE + r".]+){1,8}\))"
             r"[ \t]*(?:[-+*/%&|^]|<<|>>|\?\?)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]"
-            r"|(?<=[(,])[ \t]*(?:ref|out)[ \t]+[" + ID_START + r"][" + ID_CONTINUE + r".]*[ \t]*(?=[,)])"
-            r"|\.(?:Add|AddRange|Remove|RemoveAt|Clear|Insert|Push|Pop|Enqueue|Dequeue|TryAdd|Set|Update)[ \t]*\(",
+            r"|(?<=[(,])[ \t]*(?:ref|out)[ \t]+(?!_\b)[" + ID_START + r"][" + ID_CONTINUE + r".]*[ \t]*(?=[,)])"
+            r"|\.(?:Add|AddRange|AddFirst|AddLast|TryAdd|Remove|RemoveAll|RemoveAt|RemoveFirst|RemoveLast|TryRemove"
+            r"|Clear|Insert|InsertRange|Push|Pop|TryPop|Enqueue|Dequeue|TryDequeue|Set|Update|Sort|UnionWith"
+            r"|ExceptWith|IntersectWith)(?:<[^<>()\n]{0,80}>)?[ \t]*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
@@ -576,7 +626,11 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 20. generics (Generics / Type Parameters)
-        "generics": re.compile(r"<\s*[A-Z][^>]*>|\bwhere\s+[" + ID_CONTINUE + r"]+\s*:"),
+        # #11123: a list opening on a built-in type (`ImmutableArray<byte>`) or a tuple is glued to its name
+        "generics": re.compile(
+            r"<\s*[A-Z][^>]*>|\bwhere\s+[" + ID_CONTINUE + r"]+\s*:"
+            r"|(?<=\w)<(?:(?:" + _CSHARP_BUILTIN + r")\b[ \t]*+[>,?\[]|\((?=[^<>;\n]{0,80}\)\??>))"
+        ),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\.(?:Select|Where|OrderBy|GroupBy|Aggregate|Any|All|ToList|ToArray|SelectMany)\(|(?:^|[=(,]|\breturn\b)[ \t]*from\s+["
@@ -668,7 +722,15 @@ DEFINITION: dict[str, Any] = {
         ),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Native pointers and modern memory structures (Span/Memory).
-        "pointers": re.compile(r"\b(?:fixed|stackalloc|Unsafe\.AsPointer|IntPtr|UIntPtr|nint|nuint)\b|->"),
+        "pointers": re.compile(
+            r"(?<!@)\b(?:fixed|stackalloc)\b|\b(?:Unsafe\.AsPointer|IntPtr|UIntPtr|nint|nuint)\b|->"
+            # Pointer types, one hit per level (#11125): a cast `(byte*)`, or a declarator `int* p`.
+            r"|(?<=[\w?*\]])\*(?=\*{0,8}(?:[)>\[]|[ \t]{1,8}@?[A-Za-z_]\w{0,128}[ \t]{0,8}[=;,)]))"
+            r"|(?:(?<=\bint )|(?<=\bbyte )|(?<=\bchar )|(?<=\bvoid ))\*(?=\*{0,8}[ \t]{0,8}[\w)])"
+            # Unary address-of and dereference, where an expression starts: `= &x`, `(*p)`, `*p++ = 0`.
+            r"|(?:(?<=[=(,{;])|(?<=[=(,{;] )|(?<=return ))[&*](?=[A-Za-z_(])"
+            r"|(?m:^[ \t]{0,64}\*(?=[A-Za-z_]\w{0,128}(?:\+\+|--)?[ \t]{0,8}[-+*/|&^]?=(?!=)))"
+        ),
         # 36. memory_alloc (Manual Memory Management)
         "memory_alloc": re.compile(
             r"\b(Marshal\.AllocHGlobal|GC\.AllocateArray|MemoryPool|ArrayPool<[^>]*>\.Shared\.Rent|ref\s+struct|scoped\s+ref)\b"
@@ -683,12 +745,11 @@ DEFINITION: dict[str, Any] = {
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
         "debug_prints": re.compile(r"\b(Console\.(?:Write|WriteLine|Error)|Debug\.(?:Write|WriteLine|Print))\b"),
         # # 40. explicit_casts (Explicit Type Casting)
+        # #11123: `as T`, or `(T)` with an operand after it. The operand is a lookahead, so `(A)(object)x` counts both casts.
+        # A `(` glued to a name (`typeof(T)`, `M(A)(b)`) or after a control keyword is no cast. `-` follows a built-in type only:
+        # `(Count) - 1` is a subtraction. A conversion call is a cast too (`_CSHARP_CONVERSION_CALL`).
         "explicit_casts": re.compile(
-            r"\bas\s+["
-            + CAPITAL
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|"
+            rf"\bas\s+(?:(?:{_CSHARP_BUILTIN})\b|{_CSHARP_NAMED_TYPE})|"
             + _not_after_keywords(
                 "if",
                 "while",
@@ -702,12 +763,16 @@ DEFINITION: dict[str, Any] = {
                 "when",
                 "checked",
                 "unchecked",
+                "typeof",
+                "sizeof",
+                "default",
+                "nameof",
             )
-            + r"\(\s*(?:int|long|short|byte|char|float|double|decimal|bool|string|["
-            + CAPITAL
-            + r"]["
-            + ID_CONTINUE
-            + r"]*)\s*\)\s*[a-zA-Z_$]"
+            + r"(?:(?<![\w\]])|(?<=\breturn))(?<![\w>\]]>)\(\s*"
+            + rf"(?:(?:(?:{_CSHARP_BUILTIN}){_CSHARP_TYPE_SUFFIX}|void\*{{1,2}})\s*\)(?=\s*(?:[-+&*]|{_CSHARP_OPERAND}))"
+            + rf"|(?:{_CSHARP_NAMED_TYPE}|{_CSHARP_TUPLE_TYPE}){_CSHARP_TYPE_SUFFIX}\s*\)(?=\s*(?:{_CSHARP_OPERAND}))"
+            + rf"|{_CSHARP_FUNCTION_POINTER}\s*\)(?=\s*(?:&|{_CSHARP_OPERAND})))|"
+            + _CSHARP_CONVERSION_CALL
         ),
         # 41. panics_and_aborts (Error Exits: throw/abort/FailFast/Environment.Exit)
         "panics_and_aborts": re.compile(r"\b(throw|abort|FailFast|Environment\.Exit)\b"),

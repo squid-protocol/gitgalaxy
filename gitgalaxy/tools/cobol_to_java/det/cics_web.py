@@ -247,7 +247,7 @@ class WebCommands:
             else:
                 call = "task.documentCreateEmpty()"
             return [f"{ind}CicsTask.DocumentCreated {r} = {call};",
-                    f"{ind}if ({r}.resp() == 0) DetCics.putText({self.field(_arg(opts['DOCTOKEN']))}, {r}.doctoken(), CS);",
+                    f"{ind}if ({r}.resp() == 0) DetCics.putText({self.into_field(_arg(opts['DOCTOKEN']))}, {r}.doctoken(), CS);",
                     *self.outcome(opts, f"{r}.resp()", f"{r}.resp2()", ind)]  # fmt: skip
         for o in ("INTO", "MAXLENGTH"):
             if o not in opts:
@@ -255,7 +255,7 @@ class WebCommands:
         token = self.read_field(_arg(opts["DOCTOKEN"]))
         maxlength = self.int_(_arg(opts["MAXLENGTH"]))
         out = [f"{ind}CicsTask.DocumentData {r} = task.documentRetrieve(Cobol.text({token}, CS), {maxlength});",
-               f"{ind}if ({r}.data() != null) DetCics.putDocument({self.field(_arg(opts['INTO']))}, {r}.data());"]  # fmt: skip
+               f"{ind}if ({r}.data() != null) DetCics.putDocument({self.into_field(_arg(opts['INTO']))}, {r}.data());"]  # fmt: skip
         if "LENGTH" in opts:  # (written after MAXLENGTH was read: ZECS gives both the same area)
             out.append(
                 f"{ind}if ({r}.length() >= 0) "
@@ -297,7 +297,7 @@ class WebCommands:
                 call = (f"task.webOpenHost({host}, {self.int_(_arg(opts['HOSTLENGTH']))}, {port}, "
                         f"{'true' if 'PORTNUMBER' in opts else 'false'}, {self.int_(_arg(opts['SCHEME']))})")  # fmt: skip
             return [f"{ind}CicsTask.WebOpened {r} = {call};",
-                    f"{ind}if ({r}.resp() == 0) DetCics.putText({self.field(_arg(opts['SESSTOKEN']))}, {r}.sesstoken(), CS);",
+                    f"{ind}if ({r}.resp() == 0) DetCics.putText({self.into_field(_arg(opts['SESSTOKEN']))}, {r}.sesstoken(), CS);",
                     *self.outcome(opts, f"{r}.resp()", f"{r}.resp2()", ind)]  # fmt: skip
         bare = [f for f in METHOD_WORDS if f in opts]  # #7525: IBM's bare form of METHOD(cvda)
         if len(bare) + ("METHOD" in opts) != 1 or ("METHOD" in opts and not opts["METHOD"]):
@@ -337,7 +337,7 @@ class WebCommands:
         def received(area: str, data: str, what: str) -> str:
             """What a WEB CONVERSE received, at the area's start (the rest left alone); more bytes than the area holds
             refused (PastFrom): CICS writes the storage that follows it, which GnuCOBOL lays out unlike IBM's (X6)."""
-            f = self.field(area)
+            f = self.into_field(area)
             return (f'{ind}    if ({data}.length > {f}.length()) throw new DetCics.PastFrom("{what} beyond its area: '
                     f'not modelled"); DetCics.put({f}, {data});')  # fmt: skip
 
@@ -356,7 +356,7 @@ class WebCommands:
         if "STATUSTEXT" in opts:
             out.append(received(_arg(opts["STATUSTEXT"]), f"{r}.statusText().getBytes(CS)", "WEB CONVERSE STATUSTEXT"))
         if opts.get("MEDIATYPE"):
-            out.append(f"{ind}    DetCics.putText({self.field(_arg(opts['MEDIATYPE']))}, {r}.mediaType(), CS);")
+            out.append(f"{ind}    DetCics.putText({self.into_field(_arg(opts['MEDIATYPE']))}, {r}.mediaType(), CS);")
         out.append(f"{ind}}}")
         return out + self.outcome(opts, f"{r}.resp()", f"{r}.resp2()", ind)
 
@@ -437,11 +437,11 @@ class WebCommands:
                 f"{length('QUERYSTRLEN')}, {cap('QUERYSTRING')})")  # fmt: skip
         out = [f"{ind}CicsTask.WebParsed {r} = {call};", f"{ind}if ({r}.resp() == 0) {{"]
         if "SCHEMENAME" in opts:
-            out.append(f"{ind}    DetCics.putText({self.field(_arg(opts['SCHEMENAME']))}, {r}.scheme(), CS);")
+            out.append(f"{ind}    DetCics.putText({self.into_field(_arg(opts['SCHEMENAME']))}, {r}.scheme(), CS);")
         for area, ln, piece in (("HOST", "HOSTLENGTH", "host"), ("PATH", "PATHLENGTH", "path"),
                                 ("QUERYSTRING", "QUERYSTRLEN", "query")):  # fmt: skip
             if area in opts:
-                out.append(f"{ind}    DetCics.putText({self.field(_arg(opts[area]))}, {r}.{piece}(), CS);")
+                out.append(f"{ind}    DetCics.putText({self.into_field(_arg(opts[area]))}, {r}.{piece}(), CS);")
                 out.append(
                     f"{ind}    "
                     + g.store_into(self.ref(_arg(opts[ln])), f"BigDecimal.valueOf({r}.{piece}().length())", False)
@@ -477,14 +477,14 @@ class WebCommands:
 
         def put(area: str, data: str, what: str) -> str:
             """A piece at the area's start (the rest left alone); more bytes than the area holds refused (PastFrom)."""
-            f = self.field(area)
+            f = self.into_field(area)
             return (f'{ind}    if ({data}.length > {f}.length()) throw new DetCics.PastFrom("{what} beyond its area: '
                     f'not modelled"); DetCics.put({f}, {data});')  # fmt: skip
 
         if (
             key == "WEB RETRIEVE"
         ):  # #4941 (X41): the DOCTOKEN of the last EVENTUAL document send, written on NORMAL only
-            area = self.field(req("DOCTOKEN"))
+            area = self.into_field(req("DOCTOKEN"))
             return [f"{ind}CicsTask.DocumentCreated {r} = task.webRetrieve();",
                     f"{ind}if ({r}.resp() == 0) DetCics.putText({area}, {r}.doctoken(), CS);",
                     *self.outcome(opts, f"{r}.resp()", f"{r}.resp2()", ind)]  # fmt: skip
@@ -545,7 +545,7 @@ class WebCommands:
             if "LENGTH" in opts:
                 out.append(store("LENGTH", f"{r}.body().length()"))
             if "MEDIATYPE" in opts:
-                out.append(f"{ind}    DetCics.putText({self.field(req('MEDIATYPE'))}, "
+                out.append(f"{ind}    DetCics.putText({self.into_field(req('MEDIATYPE'))}, "
                            f'String.format("%-56s", {r}.mediaType()), CS);')  # fmt: skip
             out.append(f"{ind}}}")
             return out + self.outcome(opts, f"{r}.resp()", f"{r}.resp2()", ind)
@@ -611,7 +611,7 @@ class WebCommands:
         ]
         for a, n, piece in pieces:
             if a in opts:
-                f = self.field(_arg(opts[a]))
+                f = self.into_field(_arg(opts[a]))
                 data = f"{r}.{piece}().getBytes(CS)"
                 out.append(f'{ind}    if ({data}.length > {f}.length()) throw new DetCics.PastFrom("EXTRACT TCPIP {a} beyond '
                            f'its area: not modelled"); DetCics.put({f}, {data});')  # fmt: skip

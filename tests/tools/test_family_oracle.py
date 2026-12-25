@@ -570,8 +570,8 @@ def test_only_the_covered_languages_have_a_tree_sitter_test_family():
 def test_every_spec_lists_families_the_tool_can_score():
     for lang in ts_oracle.languages():
         columns = {f.column for f in ts_oracle.get_oracle(lang).families}
-        if lang == "dart":  # test-only (#11125): no other dart reading has been reviewed
-            assert columns == {"def_test"}
+        if lang == "dart":  # only these dart readings have been reviewed (#11125)
+            assert columns == {"def_test", "def_freeze_hits"}
             continue
         assert {"struct_branch", "args", "bitwise_ops", "state_print_hits"} <= columns, lang
 
@@ -751,3 +751,64 @@ def test_cobol_the_dispatch_and_families():
     oracle = fo.get_oracle("cobol")
     assert oracle is _cobol().get_oracle()
     assert [f.rule for f in oracle.families] == ["branch", "debug_prints", "io"]
+
+
+# #11125: the lock sites of `immutability_locks` in javascript, dart, php and python (the other languages' cases are in
+# test_family_oracle_langs.py); a lock on a class or a function, and the ordinary binding, are not.
+_FREEZE_MORE = [
+    (
+        "javascript",
+        (
+            "function M(o) { const a = 1; const b = Object.freeze({}); Object.seal(o); Object.preventExtensions(o);"
+            " o.freeze(); var s = 'Object.freeze(x)'; /* Object.seal(o) */ }"
+        ),
+        2,
+    ),
+    (
+        "dart",
+        (
+            "void M(a) {\n  const x = 1;\n  var y = const [1];\n  final z = const Foo();\n  final w = 2;\n"
+            "  var s = 'const';  // const\n}"
+        ),
+        3,
+    ),
+    (
+        "php",
+        (
+            "<?php function M() { $a = 1; define('X', 1); $s = 'const'; // readonly\n"
+            " $o = new class { const A = 1; public readonly int $b; final public const C = 2; final public function f() {}"
+            " public function __construct(private readonly int $p = 0) {} }; final class Z {} }"
+        ),
+        6,
+    ),
+]
+
+
+@needs_ts
+@pytest.mark.parametrize(("lang", "src", "want"), _FREEZE_MORE, ids=[c[0] for c in _FREEZE_MORE])
+def test_oracle_counts_immutability_locks_in_more_languages(lang, src, want):
+    oracle = ts_oracle.get_oracle(lang)
+    node = next(node for (name, _line), node in oracle.index(src).items() if name == "M")
+    assert oracle.count(node)[0]["freeze"] == want
+
+
+def test_python_oracle_counts_immutability_locks():
+    src = textwrap.dedent(
+        """
+        def M(a: Final[int], b: frozenset[str]):
+            x: typing.Final = 1
+            y = frozenset((1,))
+            z = types.MappingProxyType({})
+            s = "Final frozenset(x)"  # frozenset()
+            isinstance(y, frozenset)
+
+            @dataclass(frozen=True)
+            class C:
+                @final
+                def f(self): pass
+
+            @dataclass(frozen=False)
+            class D: pass
+        """
+    )
+    assert fo.python_oracle(ast.parse(src).body[0]).n["freeze"] == 5

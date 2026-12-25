@@ -96,12 +96,13 @@ KEY = "         FIELD   NAME=(K,SEQ,U),START=1,BYTES=2,TYPE=C\n"
 @pytest.mark.parametrize(
     "text, why",
     [
-        (DBD_HEAD.replace("HIDAM", "HDAM") + SEGM + KEY, "ACCESS=HDAM"),
+        (DBD_HEAD.replace("HIDAM", "DEDB") + SEGM + KEY, "ACCESS=DEDB"),
         (DBD_HEAD.replace("HIDAM,VSAM", "GSAM,BSAM") + SEGM + KEY, "a GSAM database needs one DATASET"),
         (GSAM_DBD.replace("RECFM=F", "RECFM=V"), "a GSAM database needs one DATASET"),
         (DBD_HEAD + SEGM.replace("BYTES=10", "BYTES=(10,4)") + KEY, "variable-length"),
         (DBD_HEAD + SEGM + KEY.replace("SEQ,U", "SEQ,M"), "non-unique sequence field"),
         (DBD_HEAD + SEGM, "no sequence field"),
+        (DBD_HEAD.replace("HIDAM", "HDAM") + SEGM + KEY.replace("SEQ,U", "SEQ,M"), "non-unique sequence field"),
         (DBD_HEAD + SEGM + KEY + "         SEGM    NAME=C,PARENT=((R,),(L,PHYSICAL,LDB)),BYTES=4\n" + KEY,
          "logical relationship"),
     ],

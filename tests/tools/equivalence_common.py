@@ -148,9 +148,9 @@ def ascii_compatible(enc: str) -> bool:
 
 
 LE_CONDITION_MODELS = CASES / "le_conditions"  # #11114 (register L8): ceecond.c + ggframes.c, linked only where used
-_LE_CONDITION_CALL = re.compile(r"(?i)\bCALL\s+['\"]CEE(?:HDLR|HDLU|SGL)['\"]")
+_LE_CONDITION_CALL = re.compile(r"(?i)\bCALL\s+['\"]CEE(?:HDLR|HDLU|SGL|MGET|MRCE|MSG|CMI|3SRP)['\"]")
 # A dynamic `CALL id` the translator lowers as the literal CALL (#11114): the name reaches the id by a VALUE or a MOVE.
-_LE_CONDITION_DYNAMIC = re.compile(r"(?i)\b(?:VALUE(?:\s+IS)?|MOVE)\s+['\"]CEE(?:HDLU|MGET|MRCE)['\"]")
+_LE_CONDITION_DYNAMIC = re.compile(r"(?i)\b(?:VALUE(?:\s+IS)?|MOVE)\s+['\"]CEE(?:HDLU|MGET|MRCE|MSG)['\"]")
 # An alias item of CEEHDLR / CEESGL (#11114, register L8 item 35): `det/bll.alias_calls` lowers `CALL id` as the literal CALL
 # only for an item whose one VALUE holds the name, so a MOVE of either name stays dynamic (refused) and is not matched.
 _LE_CONDITION_ALIAS = re.compile(r"(?i)\bVALUE(?:\s+IS)?\s+['\"]CEE(?:HDLR|SGL)['\"]")
@@ -158,7 +158,8 @@ _LE_CONDITION_ALIAS = re.compile(r"(?i)\bVALUE(?:\s+IS)?\s+['\"]CEE(?:HDLR|SGL)[
 
 def le_condition_models(*sources: str) -> list[Path]:
     """#11114 (register L8): the LE condition model's C files (ceecond.c, then ggframes.c: the frame source it needs),
-    when any source of the case statically CALLs CEEHDLR / CEEHDLU / CEESGL, or names CEEHDLU / CEEMGET / CEEMRCE in a
+    when any source of the case statically CALLs CEEHDLR / CEEHDLU / CEESGL / CEEMGET / CEEMRCE / CEEMSG / CEECMI / CEE3SRP
+    (each has a twin in ceecond.c), or names CEEHDLU / CEEMGET / CEEMRCE / CEEMSG in a
     VALUE or MOVE, or CEEHDLR / CEESGL in a VALUE (the alias item: the dynamic `CALL id` the translator lowers as the
     literal CALL); empty otherwise. ggframes.c interposes
     libcob's module enter / leave, so it is never linked into a program that registers no handler. A MOVE of
@@ -347,6 +348,12 @@ def bms_dir(corpus: Path) -> Path:
     return out
 
 
+def copy_dir(corpus: Path, rel: str) -> Path:
+    """A copy_dirs / include_dirs entry of a case (#11412): relative to the corpus, or `@repo/<path>` -- a directory of
+    this repository (the MQSA overlays), which no path relative to a corpus clone reaches."""
+    return REPO_ROOT / rel[len("@repo/") :] if rel.startswith("@repo/") else corpus / rel
+
+
 def case_path(corpus: Path, rel: str) -> Path:
     """A path a case names: relative to the corpus, or `@bms/<MAPSET>.cpy` -- a generated symbolic map (bms_dir)."""
     return bms_dir(corpus) / rel[len("@bms/") :] if rel.startswith("@bms/") else corpus / rel
@@ -377,7 +384,7 @@ def stage_copybooks(case: dict[str, Any], corpus: Path, src: Path) -> None:
     A BMS map source (`.bms`, assembler macros) is no COPY member: GenApp keeps ssmap.bms beside its programs, and
     staged as SSMAP.cpy it would shadow the generated symbolic map that `COPY SSMAP` means (#4270)."""
     for cpy in case.get("copy_dirs", []):
-        for p in (corpus / cpy).iterdir():
+        for p in copy_dir(corpus, cpy).iterdir():
             if p.is_file() and p.suffix.lower() != ".bms":
                 data = _tab_stops(p.read_bytes(), p.name)
                 (src / p.name).write_bytes(data)
@@ -889,9 +896,12 @@ def layout_fields(
     a record is BUILT from (a scenario's COMMAREA, generated inputs), as the DTO lists them; a record COMPARED is
     read with every occurrence."""
     import cobol_answer_key as ak
+    import hlasm_dsect
 
     path = corpus / copybook
     dirs = copy_dirs if copy_dirs is not None else [path.parent, corpus]
+    if hlasm_dsect.is_hlasm_file(path):
+        return hlasm_dsect.layout_fields(corpus, copybook, record, dirs, occurrences)
     unresolved: list[tuple[int, str]] = []
     text = _expanded_lines(path, dirs, unresolved)
     items = [it for it in ak._data_items(ak.Source(path, list(enumerate(text, 1)))) if it["level"] not in (66, 88)]
@@ -1009,6 +1019,19 @@ def _as_text(raw: bytes, enc: str) -> Any:
         return raw.decode(enc)
     except UnicodeDecodeError:
         return raw
+
+
+def _varseq_input(src: Path, enc: str = DEFAULT_DATA_ENCODING) -> bytes:
+    """#11410: a text corpus file as a variable-length sequential INPUT dataset, framed as `split_varseq` reads it:
+    each non-empty line (CR dropped) is one record of exactly its own length, behind its 4-byte header. A record
+    is never padded: its length is what a READ reports and a REWRITE must match."""
+    nl, cr = "\n".encode(enc), "\r".encode(enc)
+    out = bytearray()
+    for line in src.read_bytes().split(nl):
+        line = line.rstrip(cr)
+        if line:
+            out += len(line).to_bytes(2, "big") + b"\0\0" + line
+    return bytes(out)
 
 
 def split_varseq(data: bytes) -> list[bytes]:

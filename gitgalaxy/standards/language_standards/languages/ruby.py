@@ -307,21 +307,37 @@ DEFINITION: dict[str, Any] = {
             # `<<~EOS` a heredoc: neither writes).
             # #2817: a plain local re-assignment (`x = v`, `obj.attr = v`, `x[i] = v`)
             # now counts too. Anchored like lua/js (statement start + lvalue with
-            # `.attr`/`[idx]` tails) with `[ \t]+=` requiring a space before `=`; the
-            # lvalue is lowercase-initial so a `CONST = 1` constant assignment stays
-            # excluded (that is Immutability, not flux), and `(?![=~>])` drops `==`,
-            # `=~` and the `=>` hash rocket. Needs re.M for the `^` anchor.
-            r"(?:^|;)[ \t]*[a-z_]["
+            # `.attr`/`[idx]` tails) with `[ \t]+=` requiring a space before `=`; a
+            # `CONST = 1` constant assignment stays excluded (that is Immutability, not
+            # flux), and `(?![=~>])` drops `==`, `=~` and the `=>` hash rocket. Needs re.M.
+            # #11125: a statement also starts in a condition (`if x = v`) or a one-line block
+            # (`{ n += 1 }`); the lvalue may be `@x[k]`, `$g`, or a constant with a `.` / `[`
+            # tail (`ENV["K"] = v`); compound operators count; `a, b = v` is one hit.
+            r"(?:(?:^|;|\{(?:[ \t]*\|[^|\n]{0,80}\|)?)[ \t]*"
+            r"|(?<![\w.:])(?:if|elsif|unless|while|until)[ \t]+\(?[ \t]*)"
+            r"\*?(?:(?:@@?|\$)?[a-z_]["
             + ID_CONTINUE
-            + r"]*(?:\.["
-            + ID_START
-            + r"]["
+            + r"]*|[A-Z]["
             + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*[ \t]+=(?![=~>])(?![^\n(]{0,300},[ \t]*$)"
+            + r"]*(?:::[A-Z]["
+            + ID_CONTINUE
+            + r"]*){0,10}(?=[.\[]))"
+            r"(?:&?\.[" + ID_START + r"][" + ID_CONTINUE + r"]*|\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,80}\])*"
+            # the further targets of a multiple assignment
+            r"(?:[ \t]*,(?:[ \t]*\*?(?:@@?|\$)?[a-z_]["
+            + ID_CONTINUE
+            + r"]{0,80}(?:\.[a-z_]["
+            + ID_CONTINUE
+            + r"]{0,80}|\[[^\[\]\n]{0,80}\]){0,4})?){0,12}"
+            r"[ \t]+(?:\|\||&&|\*\*|<<|>>|[-+*/%|&^])?=(?![=~>])(?![^\n(]{0,300},[ \t]*$)"
             r"|@@?[" + ID_START + r"][" + ID_CONTINUE + r"]*\s*(?:\+|-|\*|/|\|\||&&)?=(?![=~>])"
-            r"|\.(?:push|pop|shift|unshift|delete|delete_at|delete_if|clear|concat|insert|store|replace|prepend|append)\b(?![?!])"
+            r"|\.(?:push|pop|shift|unshift|delete|delete_at|delete_if|keep_if|fill|clear|concat|insert|store|replace"
+            r"|prepend|append)\b(?![?!])"
             r"|(?<!class)(?<!class )[ \t]<<(?![~\-]?[A-Z_\"'])"
-            r"|\b(?:merge!|update!|gsub!|sub!|map!|select!|reject!|sort!|sort_by!|uniq!|compact!|flatten!|reverse!|strip!|chomp!|squeeze!|slice!|shuffle!)",
+            r"|\b(?<!def )(?:(?:merge|update|gsub|sub|map|collect|select|filter|reject|sort|sort_by|uniq|compact|flatten"
+            r"|reverse|rotate|shuffle|slice|transform_keys|transform_values|strip|lstrip|rstrip|chomp|chop|squeeze"
+            r"|upcase|downcase|capitalize|swapcase|tr|tr_s|delete|delete_prefix|delete_suffix|succ|next|encode|scrub"
+            r"|unicode_normalize)!)",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)

@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -87,48 +87,6 @@
    ]
   },
   {
-   "id": "272264e349",
-   "op": "CON",
-   "line": 101,
-   "before": "private final Field f15_WS_F6 = Field.alphanumeric(s_WS_F6, 0, 9, false);",
-   "after": "private final Field f15_WS_F6 = Field.alphanumeric(s_WS_F6, 0, 10, false);",
-   "verdict": "equivalent",
-   "reason": "WS-F6 one byte longer: its only use is BIF DEEDIT with LENGTH(WS-ZERO), 0 bytes, which raises LENGERR before touching the field, and nothing else reads it",
-   "tried": [
-    "bare-transid",
-    "deedit-last-log-ioerr",
-    "deedit-log-ioerr",
-    "entered-with-commarea",
-    "lengerr-log-ioerr",
-    "send-text-invreq",
-    "terminal-faults-early",
-    "terminal-nouctran",
-    "uctranst-fail-log-ioerr",
-    "uctranst-log-ioerr"
-   ]
-  },
-  {
-   "id": "b096ea7019",
-   "op": "CON",
-   "line": 112,
-   "before": "private final Field f29_WS_LLOG = Field.alphanumeric(s_WS_LLOG, 0, 9, false);",
-   "after": "private final Field f29_WS_LLOG = Field.alphanumeric(s_WS_LLOG, 0, 10, false);",
-   "verdict": "equivalent",
-   "reason": "WS-LLOG one byte longer: both WRITEQ TS calls take 9 bytes of it, so the tenth byte is never read",
-   "tried": [
-    "bare-transid",
-    "deedit-last-log-ioerr",
-    "deedit-log-ioerr",
-    "entered-with-commarea",
-    "lengerr-log-ioerr",
-    "send-text-invreq",
-    "terminal-faults-early",
-    "terminal-nouctran",
-    "uctranst-fail-log-ioerr",
-    "uctranst-log-ioerr"
-   ]
-  },
-  {
    "id": "121477f98d",
    "op": "CON",
    "line": 114,
@@ -165,25 +123,13 @@
    ]
   },
   {
-   "id": "2cd0288f46",
-   "op": "LIT",
-   "line": 132,
-   "before": "@SuppressWarnings(\"unchecked\")",
-   "after": "@SuppressWarnings(\"Xnchecked\")",
-   "verdict": "equivalent",
-   "reason": "a @SuppressWarnings value only silences javac lint warnings: it has no runtime effect (annotation-text)",
-   "tried": [
-    "annotation-text"
-   ]
-  },
-  {
-   "id": "64db67c455",
+   "id": "2c8f5bcd63",
    "op": "CON",
    "line": 142,
-   "before": "java.util.Map.entry(\"LOG-U-FAIL\", 5),",
-   "after": "java.util.Map.entry(\"LOG-U-FAIL\", 6),",
+   "before": "f16_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS);",
+   "after": "f16_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 9, false), CS);",
    "verdict": "unreachable",
-   "reason": "paragraph() is reached from no entry point of the program (no-entry-path)",
+   "reason": "unpack_f16_WS_DONE() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
    ]
@@ -198,6 +144,32 @@
    "reason": "paragraph() is reached from no entry point of the program (no-entry-path)",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "0b75e7bcd1",
+   "op": "CON",
+   "line": 148,
+   "before": "return Field.alphanumeric(s_WS_F1, 0, 9, false);",
+   "after": "return Field.alphanumeric(s_WS_F1, 0, 10, false);",
+   "verdict": "equivalent",
+   "reason": "pack_f10_WS_F1's returned view is one byte wider than WS-F1; its only caller is DetCics.deedit with LENGTH 9, which edits the first n bytes and uses the width solely for the n > length refusal, so the extra byte is never read or written.",
+   "tried": [
+    "deedit-lengerr-text",
+    "deedit-long-input"
+   ]
+  },
+  {
+   "id": "16bdf60e08",
+   "op": "CON",
+   "line": 158,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_F2, 0, 9, false), f11_WS_F2, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_F2, 0, 10, false), f11_WS_F2, CS);",
+   "verdict": "equivalent",
+   "reason": "The pack of WS-F2 pads one byte past the item into storage that no field view covers: DEEDIT takes LENGTH 9 and unpack_f11_WS_F2 reads 9 bytes, so the tenth byte is never observed.",
+   "tried": [
+    "deedit-lengerr-text",
+    "deedit-long-input"
    ]
   },
   {
@@ -219,6 +191,19 @@
     "terminal-nouctran",
     "uctranst-fail-log-ioerr",
     "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "29799ebbab",
+   "op": "CON",
+   "line": 180,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_F4, 0, 1, false), f13_WS_F4, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_F4, 0, 2, false), f13_WS_F4, CS);",
+   "verdict": "equivalent",
+   "reason": "The pack of WS-F4 writes a second, padding byte past the one-byte item; the returned view and unpack_f13_WS_F4 are still one byte wide, so nothing reads the extra byte.",
+   "tried": [
+    "deedit-lengerr-text",
+    "deedit-long-input"
    ]
   },
   {
@@ -425,18 +410,6 @@
    "line": 244,
    "before": "Cobol.store(f31_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "after": "Cobol.store(f31_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f31_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "32cacd4cac",
-   "op": "DEL",
-   "line": 244,
-   "before": "Cobol.store(f31_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "/* Cobol.store(f31_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */",
    "verdict": "equivalent",
    "reason": "f31_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
@@ -744,18 +717,6 @@
    ]
   },
   {
-   "id": "8d4e852d69",
-   "op": "AOR",
-   "line": 369,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
-   "verdict": "equivalent",
-   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 8 (flow-plumbing)",
-   "tried": [
-    "flow-plumbing"
-   ]
-  },
-  {
    "id": "a351f682ad",
    "op": "ROR",
    "line": 385,
@@ -847,60 +808,6 @@
    "after": "if (!(to >= 0)) return GOTO | to;",
    "verdict": "equivalent",
    "reason": "after BIF DEEDIT LENGTH(4) of WS-F3: condition() returns -1 only for the conditions ignored by default (EOC, EXPIRED), which this command cannot raise, and otherwise abends because HCDEED has no HANDLE; it never returns here, so the `to >= 0` test is never evaluated",
-   "tried": [
-    "bare-transid",
-    "deedit-last-log-ioerr",
-    "deedit-log-ioerr",
-    "entered-with-commarea",
-    "lengerr-log-ioerr",
-    "send-text-invreq",
-    "terminal-faults-early",
-    "terminal-nouctran",
-    "uctranst-fail-log-ioerr",
-    "uctranst-log-ioerr"
-   ]
-  },
-  {
-   "id": "73772b6971",
-   "op": "ROR",
-   "line": 425,
-   "before": "if (to >= 0) return GOTO | to;",
-   "after": "if (to > 0) return GOTO | to;",
-   "verdict": "equivalent",
-   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
-   "tried": [
-    "flow-plumbing"
-   ]
-  },
-  {
-   "id": "bf52f2ea20",
-   "op": "ROR",
-   "line": 425,
-   "before": "if (resp7 == 0) DetCics.deedit(f13_WS_F4, 1, CS, REGION);",
-   "after": "if (resp7 != 0) DetCics.deedit(f13_WS_F4, 1, CS, REGION);",
-   "verdict": "equivalent",
-   "reason": "the guarded call is DEEDIT of the one-byte field WS-F4 'A': the only byte is the rightmost one, whose zone and digit BIF DEEDIT keeps, so skipping the call leaves the same byte (IBM, BIF DEEDIT)",
-   "tried": [
-    "bare-transid",
-    "deedit-last-log-ioerr",
-    "deedit-log-ioerr",
-    "entered-with-commarea",
-    "lengerr-log-ioerr",
-    "send-text-invreq",
-    "terminal-faults-early",
-    "terminal-nouctran",
-    "uctranst-fail-log-ioerr",
-    "uctranst-log-ioerr"
-   ]
-  },
-  {
-   "id": "e5383a0269",
-   "op": "NEG",
-   "line": 425,
-   "before": "if (resp7 == 0) DetCics.deedit(f13_WS_F4, 1, CS, REGION);",
-   "after": "if (!(resp7 == 0)) DetCics.deedit(f13_WS_F4, 1, CS, REGION);",
-   "verdict": "equivalent",
-   "reason": "the guarded call is DEEDIT of the one-byte field WS-F4 'A': the only byte is the rightmost one, whose zone and digit BIF DEEDIT keeps, so skipping the call leaves the same byte (IBM, BIF DEEDIT)",
    "tried": [
     "bare-transid",
     "deedit-last-log-ioerr",
@@ -1074,18 +981,6 @@
    ]
   },
   {
-   "id": "5370237b96",
-   "op": "DEL",
-   "line": 507,
-   "before": "Cobol.store(f59_EIBRESP, BigDecimal.valueOf(resp7), false, CS);",
-   "after": "/* Cobol.store(f59_EIBRESP, BigDecimal.valueOf(resp7), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f59_EIBRESP at line 507 is unconditionally overwritten by f59_EIBRESP at line 515 before any read (store-dominates-read)",
-   "tried": [
-    "store-dominates-read"
-   ]
-  },
-  {
    "id": "f52183e8df",
    "op": "CON",
    "line": 519,
@@ -1115,18 +1010,6 @@
    "line": 521,
    "before": "Cobol.store(f59_EIBRESP, BigDecimal.valueOf(term14[0]), false, CS);",
    "after": "/* Cobol.store(f59_EIBRESP, BigDecimal.valueOf(term14[0]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f59_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "a39564be95",
-   "op": "DEL",
-   "line": 522,
-   "before": "Cobol.store(f59_EIBRESP, BigDecimal.valueOf(resp8), false, CS);",
-   "after": "/* Cobol.store(f59_EIBRESP, BigDecimal.valueOf(resp8), false, CS); */",
    "verdict": "equivalent",
    "reason": "f59_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
@@ -1167,6 +1050,32 @@
     "terminal-nouctran",
     "uctranst-fail-log-ioerr",
     "uctranst-log-ioerr"
+   ]
+  },
+  {
+   "id": "14c5ae47d8",
+   "op": "CON",
+   "line": 561,
+   "before": "if (resp7 == 0) DetCics.deedit(pack_f13_WS_F4(), 1, CS, REGION);",
+   "after": "if (resp7 == 1) DetCics.deedit(pack_f13_WS_F4(), 1, CS, REGION);",
+   "verdict": "equivalent",
+   "reason": "DEEDIT of WS-F4 has the constant LENGTH 1, and a one-byte DEEDIT returns the byte unchanged (deeditEbcdic clones it); WS-F4 is the constant 'A', so running the call or not leaves the item the same. The RESP stored comes from deeditResp, not from the guarded call.",
+   "tried": [
+    "deedit-lengerr-text",
+    "deedit-long-input"
+   ]
+  },
+  {
+   "id": "15323e43fd",
+   "op": "NEG",
+   "line": 561,
+   "before": "if (resp7 == 0) DetCics.deedit(pack_f13_WS_F4(), 1, CS, REGION);",
+   "after": "if (!(resp7 == 0)) DetCics.deedit(pack_f13_WS_F4(), 1, CS, REGION);",
+   "verdict": "equivalent",
+   "reason": "Negating the guard only skips the one-byte DEEDIT of WS-F4, which is the identity on its byte; resp7 is still 0 from deeditResp(1) and is what EIBRESP receives, so WS-F4, the log line and the branch after it are unchanged.",
+   "tried": [
+    "deedit-lengerr-text",
+    "deedit-long-input"
    ]
   },
   {
@@ -1308,18 +1217,6 @@
     "terminal-nouctran",
     "uctranst-fail-log-ioerr",
     "uctranst-log-ioerr"
-   ]
-  },
-  {
-   "id": "b9b040ac87",
-   "op": "DEL",
-   "line": 625,
-   "before": "Cobol.store(f59_EIBRESP, BigDecimal.valueOf(term16[0]), false, CS);",
-   "after": "/* Cobol.store(f59_EIBRESP, BigDecimal.valueOf(term16[0]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f59_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
    ]
   },
   {
@@ -1473,15 +1370,28 @@
    ]
   },
   {
-   "id": "06ce98da83",
-   "op": "ROR",
-   "line": 717,
-   "before": "if (to >= 0) return GOTO | to;",
-   "after": "if (to > 0) return GOTO | to;",
-   "verdict": "equivalent",
-   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "id": "0d63659320",
+   "op": "LIT",
+   "line": 705,
+   "before": "CicsTask.TsResult ts24 = task.writeqTs(\"HCLOG\".strip(), DetCics.toRegion(DetCics.padded(pack_f29_WS_LLOG(), 9, \"WRITEQ TS\", CS), CS, REGION));",
+   "after": "CicsTask.TsResult ts24 = task.writeqTs(\"XCLOG\".strip(), DetCics.toRegion(DetCics.padded(pack_f29_WS_LLOG(), 9, \"WRITEQ TS\", CS), CS, REGION));",
+   "verdict": "unreachable",
+   "reason": "The line follows BIF DEEDIT LENGTH(WS-ZERO), WS-ZERO VALUE 0 and never written, with no RESP and no HANDLE CONDITION or IGNORE in the program: LENGERR takes its default action and abends the task first.",
    "tried": [
-    "flow-plumbing"
+    "probe-0"
+   ]
+  },
+  {
+   "id": "316a4140c5",
+   "op": "CON",
+   "line": 782,
+   "before": "if (resp23 == 0) DetCics.deedit(pack_f15_WS_F6(), BigDecimal.valueOf(f6_WS_ZERO).intValue(), CS, REGION);",
+   "after": "if (resp23 == 1) DetCics.deedit(pack_f15_WS_F6(), BigDecimal.valueOf(f6_WS_ZERO).intValue(), CS, REGION);",
+   "verdict": "equivalent",
+   "reason": "The second LENGTH(WS-ZERO) DEEDIT: WS-ZERO is never assigned, so deeditResp(0) is LENGERR (22) and the guard is false whether it compares with 0 or with 1; the call never runs in either.",
+   "tried": [
+    "deedit-lengerr-text",
+    "deedit-long-input"
    ]
   }
  ]

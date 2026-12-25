@@ -24,10 +24,12 @@
      "length": 32
     }
    ],
-   "entity": "FdTrnxfileRec"
+   "entity": "FdTrnxfileRec",
+   "copybook": "app/cpy/COSTM01.CPY",
+   "record": "TRNX-RECORD"
   },
   "XREFFILE": {
-   "input": "app/data/ASCII/cardxref.txt",
+   "input": "@case/xref.txt",
    "organization": "indexed",
    "reclen": 50,
    "keys": [
@@ -36,10 +38,12 @@
      "length": 16
     }
    ],
-   "entity": "CardXrefRecord"
+   "entity": "CardXrefRecord",
+   "copybook": "app/cpy/CVACT03Y.cpy",
+   "record": "CARD-XREF-RECORD"
   },
   "CUSTFILE": {
-   "input": "app/data/ASCII/custdata.txt",
+   "input": "@case/cust.txt",
    "organization": "indexed",
    "reclen": 500,
    "keys": [
@@ -48,10 +52,12 @@
      "length": 9
     }
    ],
-   "entity": "CustomerRecord"
+   "entity": "CustomerRecord",
+   "copybook": "app/cpy/CUSTREC.cpy",
+   "record": "CUSTOMER-RECORD"
   },
   "ACCTFILE": {
-   "input": "app/data/ASCII/acctdata.txt",
+   "input": "@case/acct.txt",
    "organization": "indexed",
    "reclen": 300,
    "keys": [
@@ -60,7 +66,9 @@
      "length": 11
     }
    ],
-   "entity": "AccountRecord"
+   "entity": "AccountRecord",
+   "copybook": "app/cpy/CVACT01Y.cpy",
+   "record": "ACCOUNT-RECORD"
   },
   "STMTFILE": {
    "organization": "sequential",
@@ -233,6 +241,120 @@
     }
    ],
    "why": "#6072: 30, a permanent error (IBM Enterprise COBOL for z/OS Language Reference, File status key values): CBSTM03B's CLOSE of ACCTFILE fails and answers RC 30, so 9400-ACCTFILE-CLOSE DISPLAYs 'ERROR CLOSING ACCTFILE' and PERFORMs 9999-ABEND-PROGRAM (CALL 'CEE3ABD'): both sides end on the same abend"
+  },
+  {
+   "name": "trnxfile-close-status-04",
+   "plan": [
+    {
+     "dd": "TRNXFILE",
+     "op": "CLOSE",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "CLOSE of TRNXFILE answers status 04, which the program accepts as success."
+  },
+  {
+   "name": "xreffile-close-status-04",
+   "plan": [
+    {
+     "dd": "XREFFILE",
+     "op": "CLOSE",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "CLOSE of XREFFILE answers status 04, which the program accepts as success."
+  },
+  {
+   "name": "custfile-close-status-04",
+   "plan": [
+    {
+     "dd": "CUSTFILE",
+     "op": "CLOSE",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "CLOSE of CUSTFILE answers status 04, which the program accepts as success."
+  },
+  {
+   "name": "acctfile-close-status-04",
+   "plan": [
+    {
+     "dd": "ACCTFILE",
+     "op": "CLOSE",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "CLOSE of ACCTFILE answers status 04, which the program accepts as success."
+  },
+  {
+   "name": "trnxfile-open-status-04",
+   "plan": [
+    {
+     "dd": "TRNXFILE",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "#11193: OPEN of TRNXFILE answers status 04, which the program accepts as success. ASSUMED (register F1): IBM documents 04 for a READ, not an OPEN; its first digit 0 means successful, so the file is opened."
+  },
+  {
+   "name": "xreffile-open-status-04",
+   "plan": [
+    {
+     "dd": "XREFFILE",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "#11193: OPEN of XREFFILE answers status 04, which the program accepts as success. ASSUMED (register F1): IBM documents 04 for a READ, not an OPEN; its first digit 0 means successful, so the file is opened."
+  },
+  {
+   "name": "custfile-open-status-04",
+   "plan": [
+    {
+     "dd": "CUSTFILE",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "#11193: OPEN of CUSTFILE answers status 04, which the program accepts as success. ASSUMED (register F1): IBM documents 04 for a READ, not an OPEN; its first digit 0 means successful, so the file is opened."
+  },
+  {
+   "name": "acctfile-open-status-04",
+   "plan": [
+    {
+     "dd": "ACCTFILE",
+     "op": "OPEN",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "#11193: OPEN of ACCTFILE answers status 04, which the program accepts as success. ASSUMED (register F1): IBM documents 04 for a READ, not an OPEN; its first digit 0 means successful, so the file is opened."
+  },
+  {
+   "name": "trnxfile-first-read-status-04",
+   "plan": [
+    {
+     "dd": "TRNXFILE",
+     "op": "READ",
+     "nth": 1,
+     "status": "04"
+    }
+   ],
+   "why": "#11193: the first READ of TRNXFILE answers status 04, which 8100-TRNXFILE-OPEN accepts as success."
+  },
+  {
+   "name": "under-a-proc-with-dump-dd",
+   "plan": [],
+   "mvs_step": "CREASTMT;STEP040;PSTEP01;STEPLIB:UCB,SYSPRINT:NOUCB,SYSOUT:NOUCB,TRNXFILE:UCB,XREFFILE:UCB,ACCTFILE:UCB,CUSTFILE:UCB,STMTFILE:UCB,HTMLFILE:UCB,SYSUDUMP:NOUCB",
+   "why": "#11193 (register A2): the same program run from a procedure whose last DD has no UCB (a SYSOUT DD): the step's proc-step name sits right after the job step name in the TIOT, and the DISPLAY after the TIOT loop takes its null-UCB arm"
   }
  ],
  "notes": "CardDemo CBSTM03A (job CREASTMT, STEP040), the statement writer: it walks PSA -> TCB -> TIOT to DISPLAY its job, step and DD names (register A2; `mvs_step` states the step, the DDs in CREASTMT.JCL order, on both sides), then drives CBSTM03B (CALLed, compiled and translated as a subprogram) through TRNXFILE, XREFFILE, CUSTFILE and ACCTFILE and writes the plain-text (STMTFILE) and HTML (HTMLFILE) statements, both compared with SYSOUT. TRNXFILE is the first three records of the corpus's dailytran.txt (trnx.txt here); the other three files are the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."

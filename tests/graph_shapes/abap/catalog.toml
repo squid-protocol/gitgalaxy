@@ -204,7 +204,7 @@ shape = "call:call-method+static"
 status = "gap"
 issue = 10127
 expect = ["main.abap:run -> main.abap:help"]
-observed = ["main.abap:run -> main.abap:zcl_main"]
+observed = []
 [case.files]
 "main.abap" = '''
 CLASS zcl_main IMPLEMENTATION.

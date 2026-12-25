@@ -324,9 +324,7 @@ id = "IMP-PS-018"
 kind = "import"
 title = "using namespace names a .NET namespace, no file"
 shape = "import:using-namespace+name"
-status = "gap"
-issue = 10718
-observed = ["main.ps1 -> Text.psm1"]
+status = "supported"
 expect = []
 [case.files]
 "main.ps1" = """
@@ -1139,5 +1137,177 @@ function Run($g) {
     process {
         $g
     }
+}
+"""
+
+[[case]]
+id = "IMP-PS-023"
+kind = "import"
+title = "using assembly names a .NET assembly, no file"
+shape = "import:using-assembly+name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+using assembly System.Windows.Forms
+"""
+"Forms.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-024"
+kind = "import"
+title = "A dotted module name is one name, not a path"
+shape = "import:import-module+name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+Import-Module Az.Accounts
+"""
+"Accounts.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-025"
+kind = "import"
+title = "Import-Module of a dotted module name in the repository"
+shape = "import:import-module+name"
+status = "supported"
+expect = ["main.ps1 -> My.Tools.psm1"]
+[case.files]
+"main.ps1" = """
+Import-Module My.Tools
+"""
+"My.Tools.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-026"
+kind = "import"
+title = "using module of a dotted module name"
+shape = "import:using-module+name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+using module Vendor.Logging
+"""
+"Logging.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-027"
+kind = "import"
+title = "using namespace beside using module draws the module only"
+shape = "import:using-namespace+name"
+status = "supported"
+expect = ["main.ps1 -> Text.psm1"]
+[case.files]
+"main.ps1" = '''
+using module ./Text.psm1
+using namespace System.Text
+'''
+"Text.psm1" = '''
+function Get-Thing {
+    1
+}
+'''
+
+[[case]]
+id = "IMP-PS-028"
+kind = "import"
+title = "A one-segment using namespace names no file"
+shape = "import:using-namespace+name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+using namespace System
+"""
+"System.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-029"
+kind = "import"
+title = "A quoted, capitalised using namespace names no file"
+shape = "import:using-namespace+name+quoted"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+USING NAMESPACE 'System'
+"""
+"System.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-030"
+kind = "import"
+title = "A one-segment using assembly names no file"
+shape = "import:using-assembly+name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+using assembly mscorlib
+"""
+"mscorlib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-031"
+kind = "import"
+title = "using module of a one-segment name keeps its edge"
+shape = "import:using-module+name"
+status = "supported"
+expect = ["main.ps1 -> System.psm1"]
+[case.files]
+"main.ps1" = """
+using module System
+using namespace System
+"""
+"System.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-032"
+kind = "import"
+title = "A dotted using namespace does not load the same-named module"
+shape = "import:using-namespace+name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+using namespace My.Tools
+"""
+"My.Tools.psm1" = """
+function Get-Thing {
+    1
 }
 """

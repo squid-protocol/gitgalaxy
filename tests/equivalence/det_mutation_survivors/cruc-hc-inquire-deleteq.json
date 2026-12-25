@@ -5,12 +5,24 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
  "case": "cruc-hc-inquire-deleteq",
  "survivors": [
+  {
+   "id": "e97eb928cd",
+   "op": "CON",
+   "line": 138,
+   "before": "private final Field f54_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f54_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "f54_EIBTASKN is only stored into: bytes 13..16 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
   {
    "id": "db9d775e8f",
    "op": "LIT",
@@ -24,6 +36,78 @@
    ]
   },
   {
+   "id": "079030eb98",
+   "op": "DEL",
+   "line": 158,
+   "before": "f27_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS);",
+   "after": "/* f27_WS_DONE = Cobol.text(Field.alphanumeric(s_WS_DONE, 0, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f27_WS_DONE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bd41b02da4",
+   "op": "LIT",
+   "line": 168,
+   "before": "java.util.Map.entry(\"DELETEQ-PARA\", 3),",
+   "after": "java.util.Map.entry(\"XELETEQ-PARA\", 3),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "94156c13a9",
+   "op": "LIT",
+   "line": 169,
+   "before": "java.util.Map.entry(\"LOG-I\", 2),",
+   "after": "java.util.Map.entry(\"XOG-I\", 2),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "ed1fd2d2da",
+   "op": "LIT",
+   "line": 170,
+   "before": "java.util.Map.entry(\"ASSOC-PARA\", 1),",
+   "after": "java.util.Map.entry(\"XSSOC-PARA\", 1),",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "2c366bf01a",
+   "op": "DEL",
+   "line": 213,
+   "before": "f23_WS_Q1 = Cobol.text(Field.alphanumeric(s_WS_Q1, 0, 3, false), CS);",
+   "after": "/* f23_WS_Q1 = Cobol.text(Field.alphanumeric(s_WS_Q1, 0, 3, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f23_WS_Q1() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "2b2986f068",
+   "op": "CON",
+   "line": 224,
+   "before": "f24_WS_Q2 = Cobol.text(Field.alphanumeric(s_WS_Q2, 0, 3, false), CS);",
+   "after": "f24_WS_Q2 = Cobol.text(Field.alphanumeric(s_WS_Q2, 1, 3, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f24_WS_Q2() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "35a489d626",
    "op": "DEL",
    "line": 227,
@@ -33,6 +117,54 @@
    "reason": "every read of f16_WS_RESP2 follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "1264a0ade8",
+   "op": "CON",
+   "line": 246,
+   "before": "f25_WS_Q3 = Cobol.text(Field.alphanumeric(s_WS_Q3, 0, 5, false), CS);",
+   "after": "f25_WS_Q3 = Cobol.text(Field.alphanumeric(s_WS_Q3, 0, 6, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f25_WS_Q3() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "54d514b70b",
+   "op": "NEG",
+   "line": 254,
+   "before": "if (ca instanceof CaaddrWsArea) {",
+   "after": "if (!(ca instanceof CaaddrWsArea)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "08b6c759ac",
+   "op": "DEL",
+   "line": 255,
+   "before": "calen = DetCics.eibCalen(task, 20);",
+   "after": "/* calen = DetCics.eibCalen(task, 20); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "7a4fab7522",
+   "op": "NEG",
+   "line": 258,
+   "before": "} else if (ca instanceof CaboffWsOut) {",
+   "after": "} else if (!(ca instanceof CaboffWsOut)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
    ]
   },
   {
@@ -120,6 +252,126 @@
    ]
   },
   {
+   "id": "1dcd58b831",
+   "op": "CON",
+   "line": 261,
+   "before": "calen = DetCics.eibCalen(task, 2);",
+   "after": "calen = DetCics.eibCalen(task, 3);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "1ff10bc542",
+   "op": "DEL",
+   "line": 267,
+   "before": "calen = DetCics.eibCalen(task, 6);",
+   "after": "/* calen = DetCics.eibCalen(task, 6); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "06cd0d0d77",
+   "op": "CON",
+   "line": 269,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "32d06d5d00",
+   "op": "DEL",
+   "line": 277,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "592692a391",
+   "op": "NEG",
+   "line": 278,
+   "before": "} else if (ca instanceof CachxbWsOwn) {",
+   "after": "} else if (!(ca instanceof CachxbWsOwn)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "3584ba5f08",
+   "op": "DEL",
+   "line": 279,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "/* calen = DetCics.eibCalen(task, 10); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "159cea5c7d",
+   "op": "CON",
+   "line": 281,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "23789fa871",
+   "op": "DEL",
+   "line": 281,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "f7a7a27fa3",
+   "op": "NEG",
+   "line": 282,
+   "before": "} else if (ca instanceof CagcstWsSrc2) {",
+   "after": "} else if (!(ca instanceof CagcstWsSrc2)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "94d6eb4e33",
+   "op": "NEG",
+   "line": 284,
+   "before": "} else if (ca instanceof GtasgnWsCa) {",
+   "after": "} else if (!(ca instanceof GtasgnWsCa)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "db4086ef0c",
    "op": "CON",
    "line": 285,
@@ -129,6 +381,18 @@
    "reason": "local calen assigned at line 285 is never read in the rest of its method (local-unread)",
    "tried": [
     "local-unread"
+   ]
+  },
+  {
+   "id": "1ec8e08b9f",
+   "op": "CON",
+   "line": 289,
+   "before": "calen = DetCics.eibCalen(task, 10);",
+   "after": "calen = DetCics.eibCalen(task, 11);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
    ]
   },
   {
@@ -144,6 +408,66 @@
    ]
   },
   {
+   "id": "22bca7a60e",
+   "op": "DEL",
+   "line": 293,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "337648ab80",
+   "op": "DEL",
+   "line": 295,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "28be279f0e",
+   "op": "NEG",
+   "line": 296,
+   "before": "} else if (ca instanceof PcrcbWsExtra) {",
+   "after": "} else if (!(ca instanceof PcrcbWsExtra)) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads, and `ca` is read only by the chain's own instanceof tests: a negated test only changes which constant calen gets, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "112a0854d7",
+   "op": "CON",
+   "line": 301,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "96b1fee33a",
+   "op": "ROR",
+   "line": 305,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen != 0 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the link-area fallback (guarded by linkArea() != null) runs on another test, and it only sets calen, never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
    "id": "5de14b56f9",
    "op": "CON",
    "line": 313,
@@ -156,6 +480,18 @@
    ]
   },
   {
+   "id": "2c230aca21",
+   "op": "DEL",
+   "line": 315,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
    "id": "2bb8fb9f08",
    "op": "AOR",
    "line": 385,
@@ -163,6 +499,18 @@
    "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
    "verdict": "equivalent",
    "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 8 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "cc35553a4a",
+   "op": "ROR",
+   "line": 423,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
    "tried": [
     "flow-plumbing"
    ]
@@ -204,6 +552,18 @@
    ]
   },
   {
+   "id": "5f7ec3ffb9",
+   "op": "DEL",
+   "line": 504,
+   "before": "Cobol.store(f79_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts7.resp())), false, CS);",
+   "after": "/* Cobol.store(f79_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts7.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f79_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "8eedc2717c",
    "op": "DEL",
    "line": 507,
@@ -240,6 +600,30 @@
    ]
   },
   {
+   "id": "1582ee2ff7",
+   "op": "ROR",
+   "line": 565,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d2c83430f8",
+   "op": "NEG",
+   "line": 565,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "06d5f51d1b",
    "op": "DEL",
    "line": 569,
@@ -261,6 +645,54 @@
    "reason": "f80_EIBRESP2 at line 574 is unconditionally overwritten by f80_EIBRESP2 at line 578 before any read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "c984481577",
+   "op": "NEG",
+   "line": 578,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "ef734a1e8c",
+   "op": "ROR",
+   "line": 578,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "57513a5f53",
+   "op": "ROR",
+   "line": 586,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "0dd2eb0da4",
+   "op": "DEL",
+   "line": 598,
+   "before": "Cobol.store(f79_EIBRESP, BigDecimal.valueOf(ts11), false, CS);",
+   "after": "/* Cobol.store(f79_EIBRESP, BigDecimal.valueOf(ts11), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f79_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
    ]
   },
   {
@@ -288,6 +720,30 @@
    ]
   },
   {
+   "id": "04d1fd1293",
+   "op": "DEL",
+   "line": 610,
+   "before": "Cobol.store(f79_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts12.resp())), false, CS);",
+   "after": "/* Cobol.store(f79_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts12.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f79_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b178b62aac",
+   "op": "NEG",
+   "line": 613,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "362a6fcc32",
    "op": "CON",
    "line": 620,
@@ -312,6 +768,18 @@
    ]
   },
   {
+   "id": "0da3e57adb",
+   "op": "DEL",
+   "line": 628,
+   "before": "Cobol.store(f79_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts15.resp())), false, CS);",
+   "after": "/* Cobol.store(f79_EIBRESP, BigDecimal.valueOf(DetCics.resp(ts15.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f79_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "3d87176fb9",
    "op": "ROR",
    "line": 639,
@@ -319,6 +787,66 @@
    "after": "if (to > 0) return GOTO | to;",
    "verdict": "equivalent",
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "044cba53a4",
+   "op": "NEG",
+   "line": 668,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "4c876f2881",
+   "op": "ROR",
+   "line": 668,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "29549ad8f7",
+   "op": "DEL",
+   "line": 686,
+   "before": "Cobol.store(f80_EIBRESP2, BigDecimal.valueOf(planned23[1]), false, CS);",
+   "after": "/* Cobol.store(f80_EIBRESP2, BigDecimal.valueOf(planned23[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f80_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "735fa88341",
+   "op": "ROR",
+   "line": 727,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "7e5e250b16",
+   "op": "NEG",
+   "line": 727,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
    "tried": [
     "flow-plumbing"
    ]

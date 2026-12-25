@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GitGalaxy blog | GitGalaxy</title>
-<meta name="description" content="Studies and write-ups from the GitGalaxy project: what code looks like when you measure its structure.">
+<title>GitGalaxy blog</title>
+<meta name="description" content="Studies of real software, from the Apollo 11 flight programs to mainframe COBOL and AI-written code.">
 <link rel="canonical" href="https://gitgalaxy.io/blog/">
 <meta name="theme-color" content="#010103">
 <meta property="og:site_name" content="GitGalaxy">
-<meta property="og:title" content="GitGalaxy blog | GitGalaxy">
-<meta property="og:description" content="Studies and write-ups from the GitGalaxy project: what code looks like when you measure its structure.">
+<meta property="og:title" content="GitGalaxy blog">
+<meta property="og:description" content="Studies of real software, from the Apollo 11 flight programs to mainframe COBOL and AI-written code.">
 <meta property="og:url" content="https://gitgalaxy.io/blog/">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
@@ -29,34 +29,37 @@
 </header>
 <main id="main">
 <h1>GitGalaxy blog</h1>
-<p class="lede">Studies and write-ups from the GitGalaxy project: what code looks like when you measure its structure.</p>
-<h2 class="series"><a href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples</a></h2>
-<ul class="entries">
-<li><span class="date">2026-12-16</span><br><a class="title" href="/blog/cics-structural-analysis/">Structural Analysis of CICS Samples: how we looked for missing error handling in five public estates</a><span class="desc">We took the comparison method from CardDemo Post 8 to five more public CICS samples. 165 leads read, 21 distinct defects confirmed, 2 issues filed. The process, which steps found what, and the mistake we corrected.</span></li>
-<li><span class="date">2026-12-16</span><br><a class="title" href="/blog/structural-analysis-cics-banking-sample-application-cbsa/">Structural Analysis of cics-banking-sample-application-cbsa</a><span class="desc">IBM&#x27;s CICS banking sample deletes a customer and reports success even when deleting their accounts failed, leaving orphan accounts in Db2. The same code is in its successor, Bank-of-Z; filed as IBM/Bank-of-Z#381.</span></li>
-<li><span class="date">2026-12-16</span><br><a class="title" href="/blog/structural-analysis-cics-genapp/">Structural Analysis of cics-genapp</a><span class="desc">IBM&#x27;s CICS general insurance sample has seven new error-handling defects: unchecked updates, a VSAM copy that drifts from Db2, a request that runs after being rejected, a loop that never ends. Filed as cicsdev/cics-genapp#24.</span></li>
-<li><span class="date">2026-12-16</span><br><a class="title" href="/blog/structural-analysis-zecs/">Structural Analysis of zECS</a><span class="desc">The README of zECS, a key/value cache from walmartlabs that runs in CICS, promises keys never live more than 24 hours. In a stand-alone install the background expiry deletes nothing. Eight defects, recorded but not filed: the repo takes no issues.</span></li>
-<li><span class="date">2026-12-16</span><br><a class="title" href="/blog/structural-analysis-dbb-mortgageapplication/">Structural Analysis of dbb MortgageApplication</a><span class="desc">The CICS sample app in IBM&#x27;s Dependency Based Build repo is small and mostly fine. One display bug: the loan-amount check is ignored, so typing 1 500 is quoted as $500.</span></li>
-<li><span class="date">2026-12-16</span><br><a class="title" href="/blog/structural-analysis-cics-async-api-credit-card-application-example/">Structural Analysis of cics-async-api-credit-card-application-example</a><span class="desc">IBM&#x27;s CICS async API demo writes one credit check twice, in parallel and in sequence, with error handling removed on purpose. A typo in the README&#x27;s setup makes the sequential version report SUCCESS with a blank field on every run.</span></li>
+<p class="lede">Studies of real software, from the Apollo 11 flight programs to mainframe COBOL and AI-written code.</p>
+<section class="category">
+<h2><a href="/blog/mainframe/">Mainframe systems</a></h2>
+<p>Public COBOL and CICS applications, mapped without a compiler, checked for defects, and in one case translated to Java and tested against the original.</p>
+<ul class="systems">
+<li><a href="/blog/carddemo/"><strong>AWS CardDemo</strong><span>AWS&#x27;s credit-card sample app, taken apart in eight parts: what is in it, how it fits together, its bugs, and its translation to Java.</span><small>8 posts</small></a></li>
+<li><a href="/blog/cics-structural-analysis/"><strong>Five CICS samples</strong><span>Four sample applications from IBM and one from Walmart Labs, read for missing error handling. 21 distinct defects confirmed.</span><small>5 posts</small></a></li>
 </ul>
-<h2 class="series"><a href="/blog/carddemo/">Taking Apart AWS CardDemo</a></h2>
-<ul class="entries">
-<li><span class="date">2026-12-16</span><br><a class="title" href="/blog/carddemo/">Taking Apart AWS CardDemo: start here</a><span class="desc">A guide to the eight-part CardDemo series: what is in AWS&#x27;s mainframe sample, how GitGalaxy maps it without a compiler, how it was translated to Java and proved equivalent, and what the comparisons turned up.</span></li>
-<li><span class="date">2026-12-14</span><br><a class="title" href="/blog/carddemo-01-teardown/">01. CardDemo Teardown: Inside AWS&#x27;s Mainframe Sample App</a><span class="desc">Putting AWS CardDemo on the workbench: 329 artifacts across 9 languages, online CICS screens, nightly batch, shared-data interdependencies, and what GitGalaxy recovers in 2.4 seconds without a compiler.</span></li>
-<li><span class="date">2026-12-14</span><br><a class="title" href="/blog/carddemo-02-day1-assessment/">02. Day 1 on a Mainframe Source: What a Modernization Team Wants to Know First</a><span class="desc">The six scoping questions a modernization lead asks in Week 1—and how a single 2.4-second zero-compile GitGalaxy scan of CardDemo answers them.</span></li>
-<li><span class="date">2026-12-14</span><br><a class="title" href="/blog/carddemo-03-mapping-dependencies/">03. Mapping Mainframe Dependencies by Example: Calls, Copybooks, JCL, Orphans, and Dynamic Dispatch</a><span class="desc">Concrete CardDemo examples of program-to-program calls, shared copybooks, JCL-to-dataset-to-program wiring, indirect data coupling, orphaned paragraphs, and dynamic dispatch.</span></li>
-<li><span class="date">2026-12-14</span><br><a class="title" href="/blog/carddemo-04-quirks-and-bugs/">04. 12 Quirks and Edge-Case Bugs in AWS CardDemo (And Why a Translator Has to Preserve Them)</a><span class="desc">Twelve quirks and edge-case defects surfaced in CardDemo—grouped by COBOL semantics, record layout, application logic, and setup fixtures—and why migration has to preserve them first.</span></li>
-<li><span class="date">2026-12-14</span><br><a class="title" href="/blog/carddemo-05-translating-to-java/">05. Translating CardDemo to Java: Deterministic Translation and the L0–L5 Evidence Ladder</a><span class="desc">Separating behavior (deterministic byte-exact Java) from readability (method-by-method LLM refinement under proof), and where all 44 CardDemo programs land on the L0–L5 evidence ladder.</span></li>
-<li><span class="date">2026-12-14</span><br><a class="title" href="/blog/carddemo-06-proving-equivalence/">06. Proving Equivalence Without a Mainframe (GnuCOBOL, Fault Injection, and Mutation Testing)</a><span class="desc">How we prove COBOL-to-Java equivalence locally using pinned GnuCOBOL and Db2 containers, a CICS stub, fault injection, mutation testing, and a published oracle-assumptions register.</span></li>
-<li><span class="date">2026-12-14</span><br><a class="title" href="/blog/carddemo-07-the-hard-14/">07. The Hard 14: Assembler, Control Blocks, IMS, and MQ</a><span class="desc">A line-by-line look at the 14 CardDemo programs that stayed at L0: 6 IMS DB programs, 3 MQ services missing vendor copybooks, 3 z/OS control-block and Assembler programs, and 2 single-hole near-misses.</span></li>
-<li><span class="date">2026-12-15</span><br><a class="title" href="/blog/carddemo-08-architectural-comparisons/">08. Architectural Comparisons: 4 Novel Gaps in CardDemo Without Compiling COBOL</a><span class="desc">Projecting AWS CardDemo into a Universal Basal Configuration against 990,624 functions across five modern languages surfaced 4 undocumented IMS, Db2, and MQ defects in 18 seconds.</span></li>
+</section>
+<section class="category">
+<h2><a href="/blog/landmark-code/">Landmark software</a></h2>
+<p>Famous programs whose source is public, read closely: what the code does, where it came from, and what survived.</p>
+<ul class="systems">
+<li><a href="/blog/apollo-11/"><strong>Apollo 11</strong><span>The two programs that flew to the Moon in 1969, and how their authors worked around a computer with 72 KB of program memory.</span><small>6 posts</small></a></li>
+<li><a href="/blog/doom/"><strong>DOOM</strong><span>53 descendants of the 1993 shooter in 17 languages, compared to see what survives when code is copied, translated and rebuilt.</span><small>2 posts</small></a></li>
 </ul>
-<h2>Interactive studies</h2>
-<ul class="entries">
-<li><a class="title" href="https://squid-protocol.github.io/gitgalaxy/museum-of-code/teardown-of-doom/">DOOM&#x27;s DNA</a><span class="desc">53 descendants of the 1993 shooter in 17 languages: a function&#x27;s layers come off in stages, borrowed code shows up between cousins, and each port&#x27;s real parents show up part by part.</span></li>
-<li><a class="title" href="https://squid-protocol.github.io/gitgalaxy/museum-of-code/teardown-of-doom-ports-long-form/">Teardown of DOOM ports (long form)</a><span class="desc">The full story of 53 DOOM descendants in 17 languages: the claimed family tree, layer-by-layer survival, borrowing between cousins, and an interactive function finder.</span></li>
-<li><a class="title" href="https://squid-protocol.github.io/gitgalaxy/museum-of-code/agent-habits/">Every Model Has a Tell</a><span class="desc">Three AI coding models built programs for the same ten jobs; measured by structure alone, each kept its own handwriting.</span></li>
+</section>
+<section class="category">
+<h2><a href="/blog/ai-and-simulation/">AI and simulation</a></h2>
+<p>How AI coding models write, how machine learning learns, and what a home graphics card can work out about packing spheres.</p>
+<ul class="systems">
+<li><a href="/blog/ai-coding-agents/"><strong>AI coding agents</strong><span>Three AI coding models, the same ten jobs, and the habits that show in the code they wrote.</span><small>1 post</small></a></li>
+<li><a href="/blog/crystals/"><strong>Crystals on a GPU</strong><span>Random dots on a home graphics card settle into crystals. Along the way: how AI learns, and how tightly spheres can pack.</span><small>2 posts</small></a></li>
 </ul>
+</section>
+<section class="category">
+<h2><a href="/blog/software-in-the-news/">Software in the news</a></h2>
+<p>Software that made the headlines, read from its code.</p>
+<p class="pending">First post coming soon.</p>
+</section>
+<p class="all-posts"><a href="/blog/all/">All posts, newest first</a></p>
 </main>
 <footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
 </body>

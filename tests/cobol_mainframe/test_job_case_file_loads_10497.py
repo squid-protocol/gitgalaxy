@@ -6,6 +6,7 @@ The corpus and the JCL here are our own fixtures; the committed cases are checke
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import types
@@ -84,6 +85,14 @@ def _check(job):
     ej_job.check_job(job, ej_job.load_steps(job, lambda _: pytest.fail("no step case to load")))
 
 
+def _leaves_wiring_to_jcl(job):
+    return any(
+        "cluster" not in d and ("keys" in d or "organization" in d)
+        for step in job["steps"]
+        for d in step.get("idcams", {}).get("dds", {}).values()
+    )
+
+
 def _run(tmp_path, monkeypatch, job, jcl=JCL, data=ROWS, java=None, members=()):
     corpus = tmp_path / "corpus"
     (corpus / "jcl").mkdir(parents=True)
@@ -131,7 +140,7 @@ def test_a_java_difference_stops_the_case(tmp_path, monkeypatch):
     ("old", "new", "why"),
     [
         ("//S2      EXEC PGM=IDCAMS", "//S2      EXEC PGM=IEBGENER", "only an unconditional EXEC PGM=IDCAMS"),
-        ("//S2      EXEC PGM=IDCAMS", "//S2      EXEC PGM=IDCAMS,COND=(4,LT)", "only an unconditional"),
+        ("//S2      EXEC PGM=IDCAMS", "//S2      EXEC PGM=IDCAMS,COND=(4,GT)", "only an unconditional"),
         ("//S2      EXEC", "// IF (S1.RC = 0) THEN\n//S2      EXEC", "IF statement"),
         (
             "//SYSIN    DD *\n   DEFINE AIX",
@@ -270,9 +279,14 @@ def test_the_java_runtime_agrees_with_the_model_across_steps():
 def test_the_committed_file_loads_are_job_cases_both_readers_find():
     loads = {p.stem.removeprefix("carddemo-job-"): p for p in CASES}
     assert LOADS <= set(loads)
+    corpora = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", ""))
     for name in sorted(LOADS):
         job = json.loads(loads[name].read_text(encoding="utf-8"))
-        _check({**job, "name": loads[name].stem})
+        clone = corpora / job["corpus"]
+        # #11323: a case may leave the JCL's DD-to-dataset wiring to the runner; read it when the clone is here
+        wired = ej_job.read_gdg_wiring(ej_job.read_dd_wiring(job, clone), clone) if clone.is_dir() else job
+        if clone.is_dir() or not _leaves_wiring_to_jcl(job):
+            _check({**wired, "name": loads[name].stem})
         corpus = job["corpus"]
         assert any(c["job"] == name.upper() for c in s2_job_proofs.discover_job_cases() if c["corpus"] == corpus), name
         assert name.upper() in progress_report.job_cases()[corpus], name
@@ -626,7 +640,7 @@ def test_the_submitted_job_runs_next_on_what_the_submitting_job_left(tmp_path, m
     assert rc == 0 and report["proven"] is True, report["steps"]
     sent = first["submitted"]
     assert (sent["step"], sent["dd"], sent["member"], sent["job"]) == ("SUB", "SYSUT2", "APP.JCL(NEXT)", "NEXT")
-    assert sent["cards"] == 8 and "no Java side" in sent["java"] and "submitted" not in second
+    assert sent["cards"] == 8 and "S3" in sent["java"] and "submitted" not in second
     assert seen[1][2]["IN"].records == seen[0][2]["IN"].records and second["records"] == {"IN": 3, "OUT": 3}
 
 
@@ -728,3 +742,132 @@ def test_the_committed_intrdrj1_case_submits_the_job_its_next_step_runs():
     _check(job)
     assert job["steps"][0]["submits"] == {"AWS.M2.CARDDEMO.JCL(INTRDRJ2)": "@corpus/app/jcl/INTRDRJ2.JCL"}
     assert ej_job.gdg.job_names(job) == ["INTRDRJ1", "INTRDRJ2"]
+
+
+def _corpus(tmp_path, jcl=JCL, extra=()):
+    corpus = tmp_path / "corpus"
+    (corpus / "jcl").mkdir(parents=True)
+    (corpus / "data").mkdir()
+    (corpus / "jcl" / "LOAD.jcl").write_text(jcl, encoding="latin-1")
+    (corpus / "data" / "APP.IN.PS").write_bytes(ROWS)
+    for rel in extra:
+        (corpus / rel).parent.mkdir(parents=True, exist_ok=True)
+        (corpus / rel).write_bytes(ROWS)
+    return corpus
+
+
+def _bare():
+    """The case of `_job()` with the JCL's wiring left out: no cluster name, no input file."""
+    job = _job()
+    step = job["steps"][0]
+    del step["inputs"], step["idcams"]["dds"]["OUTDD"]["cluster"]
+    return job
+
+
+def test_the_dd_to_dataset_wiring_is_read_from_the_jcl_when_the_case_leaves_it_out(tmp_path):
+    read = ej_job.read_dd_wiring(_bare(), _corpus(tmp_path))
+    assert read == _job()
+    _check(read)
+
+
+def test_a_case_that_leaves_the_wiring_out_still_passes_the_run(tmp_path, monkeypatch):
+    rc, report, _ = _run(tmp_path, monkeypatch, _bare())
+    assert rc == 0 and report["proven"] is True and report["steps"][0]["records"] == {"INDD": 2, "OUTDD": 2}
+
+
+def test_a_dd_the_case_wires_itself_is_kept_and_still_checked_against_the_jcl(tmp_path, monkeypatch):
+    job = _bare()
+    job["steps"][0]["idcams"]["dds"]["OUTDD"]["cluster"] = "APP.J"
+    assert (
+        ej_job.read_dd_wiring(job, _corpus(tmp_path / "r"))["steps"][0]["idcams"]["dds"]["OUTDD"]["cluster"] == "APP.J"
+    )
+    rc, report, seen = _run(tmp_path, monkeypatch, job)
+    assert rc == 1 and not seen and "the case the cluster APP.J" in report["steps"][0]["stopped"]
+
+
+def test_two_corpus_files_of_one_data_set_name_are_refused_by_name(tmp_path):
+    corpus = _corpus(tmp_path, extra=["other/APP.IN.PS"])
+    with pytest.raises(ej_job.Unsupported, match="ships 2 files of that name"):
+        ej_job.read_dd_wiring(_bare(), corpus)
+
+
+def test_a_cluster_dd_the_jcl_does_not_allocate_is_refused_by_name(tmp_path):
+    job = _bare()
+    job["steps"][0]["idcams"]["dds"]["GONE"] = {"reclen": 8, "keys": [_KEY]}
+    with pytest.raises(ej_job.Unsupported, match="DD GONE names no data set in the JCL"):
+        ej_job.read_dd_wiring(job, _corpus(tmp_path))
+
+
+def test_a_jcl_form_the_reader_does_not_model_is_refused_by_name_when_reading_the_wiring(tmp_path):
+    jcl = JCL.replace("//S2      EXEC", "// IF (S1.RC = 0) THEN\n//S2      EXEC", 1)
+    with pytest.raises(ej_job.Unsupported, match="IF statement"):
+        ej_job.read_dd_wiring(_bare(), _corpus(tmp_path, jcl=jcl))
+
+
+def test_a_data_set_a_leading_utility_step_leaves_is_not_bound_to_the_shipped_file(tmp_path):
+    """DUSRSECJ: IEBGENER writes the sequential data set that REPRO reads, and the corpus also ships a file of that
+    name. The job's own step is the source, so the reader binds no `inputs` (a bound file would be a second input)."""
+    gen = (
+        "//GEN     EXEC PGM=IEBGENER\n//SYSUT1   DD *\n0001aaaa\n/*\n"
+        "//SYSUT2   DD DSN=APP.IN.PS,DISP=(NEW,CATLG,DELETE),\n"
+        "//            DCB=(LRECL=80,RECFM=FB,DSORG=PS,BLKSIZE=0)\n"
+        "//SYSPRINT DD SYSOUT=*\n//SYSIN    DD DUMMY\n"
+    )
+    jcl = JCL.replace("//S1      EXEC", gen + "//S1      EXEC", 1)
+    step = ej_job.read_dd_wiring(_bare(), _corpus(tmp_path, jcl=jcl))["steps"][0]
+    assert "inputs" not in step
+    assert step["idcams"]["dds"]["OUTDD"]["cluster"] == "APP.K"
+
+
+# ----- #11322: GenApp's GENAVSAM (install tokens, text-mode inputs, COND forms that bypass nothing on code 0) --------
+
+
+@pytest.mark.parametrize(
+    ("operands", "earlier", "runs"),
+    [
+        ("PGM=IDCAMS", [], True),
+        ("PGM=IDCAMS,COND=(0,NE)", [], True),
+        ("PGM=IDCAMS,COND=(4,LT)", ["A"], True),
+        ("PGM=IDCAMS,COND=(4,LT,A)", ["A"], True),
+        ("PGM=IDCAMS,COND=(4,LT,B)", ["A"], False),
+        ("PGM=IDCAMS,COND=(4,GT,A)", ["A"], False),
+        ("PGM=IDCAMS,COND=EVEN", [], False),
+    ],
+)
+def test_only_conditions_that_bypass_nothing_on_code_zero_are_taken(operands, earlier, runs):
+    assert ej_job._cond_ok(operands, earlier) is runs
+
+
+def test_tokens_are_replaced_and_an_absent_one_is_refused(tmp_path):
+    jcl = tmp_path / "deck.jcl"
+    jcl.write_text(" DELETE <HLQ>.A\n", encoding="utf-8")
+    spec = {"deck": "@corpus/deck.jcl", "tokens": {"<HLQ>": "USERID"}}
+    assert ej_job.deck_text(spec, jcl) == " DELETE USERID.A\n"
+    with pytest.raises(ej_job.Unsupported, match="no token <NOPE>"):
+        ej_job.deck_text({**spec, "tokens": {"<NOPE>": "X"}}, jcl)
+
+
+def test_a_text_input_is_one_cp037_record_per_line_never_padded_or_cut(tmp_path):
+    src = tmp_path / "data.txt"
+    src.write_bytes(b"AB\r\nCD\r\n")
+    assert ej_job._line_records("IN", src, 2) == "ABCD".encode("cp037")
+    for bad in (b"AB\nC\n", b"ABC\n", b"A\t\n", b""):
+        src.write_bytes(bad)
+        with pytest.raises(ej_job.Unsupported, match="printable ASCII"):
+            ej_job._line_records("IN", src, 2)
+
+
+def test_the_genavsam_case_reads_the_estate_jcl_and_data():
+    job = json.loads((TOOLS.parent / "equivalence" / "jobs" / "genapp-job-genavsam.json").read_text(encoding="utf-8"))
+    clone = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", "")) / job["corpus"]
+    if not clone.is_dir():
+        pytest.skip(f"no {job['corpus']} clone")
+    step = job["steps"][0]
+    spec = step["idcams"]
+    text = ej_job.deck_text(spec, clone / spec["deck"].removeprefix("@corpus/"))
+    assert "<" not in "".join(deck for deck, _ in ej_job.jcl_idcams_steps(text))
+    for dd, rel in step["inputs"].items():
+        assert ej_job._line_records(dd, clone / rel.removeprefix("@corpus/"), spec["dds"][dd]["reclen"])
+    wired = ej_job.read_dd_wiring(job, clone)
+    _check(wired)
+    assert wired["steps"][0]["idcams"]["dds"]["CUSTDATA.DDOUT"]["cluster"].startswith("USERID.")

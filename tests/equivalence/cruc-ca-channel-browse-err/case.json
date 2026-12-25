@@ -23,6 +23,18 @@
         "name": "CABRUNCHAN",
         "containers": {}
       }
+    },
+    {
+      "name": "no-terminal",
+      "commarea": null,
+      "terminal": "CA08",
+      "termid": "",
+      "no_aid": true,
+      "why": "LINKed from a task with no terminal and no AID",
+      "channel": {
+        "name": "CABRUNCHAN",
+        "containers": {}
+      }
     }
   ],
   "linked": true

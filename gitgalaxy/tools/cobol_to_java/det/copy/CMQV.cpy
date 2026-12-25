@@ -4,8 +4,9 @@
       * not compile -- refused, never guessed. Values: IBM MQ
       * documentation, "Constants" (MQCC_*, MQRC_*, MQOO_*, MQGMO_*,
       * MQPMO_*, MQCO_*, MQMI_*, MQCI_*, MQFMT_*, MQCCSI_*, MQMT_*,
-      * MQOT_*, MQPER_*). Shipped only with the MQ model GitGalaxy runs
-      * it against (det cobolrt.mq, tests/equivalence/mq/ggmq.c).
+      * MQOT_*, MQPER_*, MQOP_*). Shipped only
+      * with the MQ model GitGalaxy runs it against (det cobolrt.mq,
+      * tests/equivalence/mq/ggmq.c).
         10 MQCC-OK                      PIC S9(9) BINARY VALUE 0.
         10 MQCC-WARNING                 PIC S9(9) BINARY VALUE 1.
         10 MQCC-FAILED                  PIC S9(9) BINARY VALUE 2.
@@ -25,18 +26,25 @@
         10 MQRC-NOT-OPEN-FOR-INPUT      PIC S9(9) BINARY VALUE 2037.
         10 MQRC-NOT-OPEN-FOR-INQUIRE    PIC S9(9) BINARY VALUE 2038.
         10 MQRC-NOT-OPEN-FOR-OUTPUT     PIC S9(9) BINARY VALUE 2039.
+        10 MQRC-NOT-OPEN-FOR-SET        PIC S9(9) BINARY VALUE 2040.
         10 MQRC-OPTIONS-ERROR           PIC S9(9) BINARY VALUE 2046.
         10 MQRC-Q-MGR-NAME-ERROR        PIC S9(9) BINARY VALUE 2058.
         10 MQRC-SELECTOR-COUNT-ERROR    PIC S9(9) BINARY VALUE 2065.
+        10 MQRC-SELECTOR-ERROR          PIC S9(9) BINARY VALUE 2067.
         10 MQRC-TRUNCATED-MSG-ACCEPTED  PIC S9(9) BINARY VALUE 2079.
         10 MQRC-TRUNCATED-MSG-FAILED    PIC S9(9) BINARY VALUE 2080.
         10 MQRC-UNKNOWN-OBJECT-NAME     PIC S9(9) BINARY VALUE 2085.
+        10 MQRC-NO-MSG-LOCKED           PIC S9(9) BINARY VALUE 2209.
+        10 MQRC-CALLBACK-NOT-REGISTERED PIC S9(9) BINARY VALUE 2448.
+        10 MQRC-CALLBACK-ROUTINE-ERROR  PIC S9(9) BINARY VALUE 2486.
+        10 MQRC-OPERATION-ERROR         PIC S9(9) BINARY VALUE 2488.
         10 MQOO-INPUT-AS-Q-DEF          PIC S9(9) BINARY VALUE 1.
         10 MQOO-INPUT-SHARED            PIC S9(9) BINARY VALUE 2.
         10 MQOO-INPUT-EXCLUSIVE         PIC S9(9) BINARY VALUE 4.
         10 MQOO-BROWSE                  PIC S9(9) BINARY VALUE 8.
         10 MQOO-OUTPUT                  PIC S9(9) BINARY VALUE 16.
         10 MQOO-INQUIRE                 PIC S9(9) BINARY VALUE 32.
+        10 MQOO-SET                     PIC S9(9) BINARY VALUE 64.
         10 MQOO-SAVE-ALL-CONTEXT        PIC S9(9) BINARY VALUE 128.
         10 MQOO-PASS-IDENTITY-CONTEXT   PIC S9(9) BINARY VALUE 256.
         10 MQOO-PASS-ALL-CONTEXT        PIC S9(9) BINARY VALUE 512.
@@ -49,6 +57,9 @@
         10 MQGMO-BROWSE-NEXT            PIC S9(9) BINARY VALUE 32.
         10 MQGMO-ACCEPT-TRUNCATED-MSG   PIC S9(9) BINARY VALUE 64.
         10 MQGMO-MSG-UNDER-CURSOR       PIC S9(9) BINARY VALUE 256.
+        10 MQGMO-LOCK                   PIC S9(9) BINARY VALUE 512.
+        10 MQGMO-UNLOCK                 PIC S9(9) BINARY VALUE 1024.
+        10 MQGMO-BROWSE-MSG-UNDER-CURSOR PIC S9(9) BINARY VALUE 2048.
         10 MQGMO-FAIL-IF-QUIESCING      PIC S9(9) BINARY VALUE 8192.
         10 MQGMO-CONVERT                PIC S9(9) BINARY VALUE 16384.
         10 MQMO-NONE                    PIC S9(9) BINARY VALUE 0.
@@ -92,3 +103,10 @@
         10 MQCA-Q-MGR-NAME              PIC S9(9) BINARY VALUE 2015.
         10 MQCA-Q-NAME                  PIC S9(9) BINARY VALUE 2016.
         10 MQQT-LOCAL                   PIC S9(9) BINARY VALUE 1.
+        10 MQOP-START                   PIC S9(9) BINARY VALUE 1.
+        10 MQOP-START-WAIT              PIC S9(9) BINARY VALUE 2.
+        10 MQOP-STOP                    PIC S9(9) BINARY VALUE 4.
+        10 MQOP-REGISTER                PIC S9(9) BINARY VALUE 256.
+        10 MQOP-DEREGISTER              PIC S9(9) BINARY VALUE 512.
+        10 MQOP-SUSPEND                 PIC S9(9) BINARY VALUE 65536.
+        10 MQOP-RESUME                  PIC S9(9) BINARY VALUE 131072.

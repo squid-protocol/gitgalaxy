@@ -1,0 +1,21 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAESU",
+ "program_source": "estate/apps/AIXA/cobol/AIXAESU.cbl",
+ "copy_dirs": [],
+ "job": "AIXARU2",
+ "step": "ESU020",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "LOGUPD": {
+   "input": "@case/seed.txt",
+   "organization": "sequential",
+   "reclen": 60,
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAESU.cbl",
+   "record": "LOG-REC"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAESU as AIXARU2 step ESU020 runs it (EXEC PGM=AIXAESU, LOGUPD is PROD.AIXA.LOG, DISP=OLD). The log holds three 60-byte records, one reading ORDER ORD00001 ACCEPTED: OPEN I-O, READ each, REWRITE the matching one with the same length (IBM Enterprise COBOL for z/OS 6.4 Language Reference, REWRITE statement). Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS."
+}

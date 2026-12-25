@@ -29,8 +29,8 @@ id = "IMP-JV-003"
 kind = "import"
 title = "on-demand (wildcard) import of a package"
 shape = "import:decl+wildcard"
-status = "gap"
-issue = 10715
+status = "out-of-contract"
+why = "docs/import_rule_contract.md C7 (#3641): a whole-package wildcard is an edge to the package's own file or to nothing; a Java package has none, and the engine does not track which of its names the importer uses"
 expect = ["app/Main.java -> util/Util.java"]
 observed = []
 [case.files]
@@ -244,10 +244,8 @@ id = "CALL-JV-013"
 kind = "call"
 title = "call with explicit type arguments"
 shape = "call:selector+in-method+type-args"
-status = "gap"
-issue = 10710
+status = "supported"
 expect = ["Main.java:main -> Util.java:id"]
-observed = []
 [case.files]
 "Main.java" = "public class Main {\n    public static void main(String[] a) { Util.<String>id(\"x\"); }\n}\n"
 "Util.java" = "public class Util {\n    public static <T> T id(T x) { return x; }\n}\n"
@@ -287,10 +285,8 @@ id = "CALL-JV-017"
 kind = "call"
 title = "call of an imported static method by its bare name"
 shape = "call:name+in-method"
-status = "gap"
-issue = 10713
+status = "supported"
 expect = ["app/Main.java:main -> util/Util.java:run"]
-observed = []
 [case.files]
 "app/Main.java" = "package app;\n\nimport static util.Util.run;\n\npublic class Main {\n    public static void main(String[] a) { run(); }\n}\n"
 "util/Util.java" = "package util;\n\npublic class Util {\n    public static int run() { return 1; }\n    public int inst() { return 2; }\n}\n"
@@ -361,12 +357,10 @@ expect = []
 [[case]]
 id = "CALL-JV-024"
 kind = "call"
-title = "a method called on the result of a JDK call draws an edge to a same-named repo method (false edge today)"
+title = "a method called on the result of a JDK call draws no edge to a same-named repo method"
 shape = "call:chained+in-method"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = []
-observed = ["app/Main.java:main -> util/Util.java:clone"]
 [case.files]
 "app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static Object main(String[] a) { return java.util.TimeZone.getDefault().clone(); }\n}\n"
 "util/Util.java" = "package util;\n\npublic class Util {\n    public static Object clone(Object o) { return o; }\n}\n"
@@ -374,12 +368,10 @@ observed = ["app/Main.java:main -> util/Util.java:clone"]
 [[case]]
 id = "CALL-JV-025"
 kind = "call"
-title = "a method inherited from a JDK collection class draws an edge to a same-named repo method (false edge today)"
+title = "a method inherited from a JDK collection class draws no edge to a same-named repo method"
 shape = "call:selector+in-method"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = []
-observed = ["app/Names.java:count -> util/Walker.java:iterator"]
 [case.files]
 "app/Names.java" = "package app;\n\nimport util.Walker;\n\npublic class Names extends java.util.ArrayList<String> {\n    public int count() {\n        int n = 0;\n        for (java.util.Iterator<String> it = this.iterator(); it.hasNext(); it.next()) { n++; }\n        return n;\n    }\n}\n"
 "util/Walker.java" = "package util;\n\npublic class Walker {\n    public java.util.Iterator<String> iterator() { return null; }\n}\n"
@@ -398,12 +390,10 @@ expect = []
 [[case]]
 id = "CALL-JV-027"
 kind = "call"
-title = "a method declared on a repo interface draws an edge to a same-named static method of an imported class (false edge today)"
+title = "a method declared on a repo interface takes the call, not a same-named static method of an imported class"
 shape = "call:selector+in-method"
-status = "gap"
-issue = 10711
-expect = ["app/Main.java:main -> app/Fn.java:apply"]
-observed = ["app/Main.java:main -> util/Failable.java:apply"]
+status = "supported"
+expect = ["app/Main.java:main -> app/Fn.java:apply", "util/Failable.java:apply -> app/Fn.java:apply"]
 [case.files]
 "app/Main.java" = "package app;\n\nimport util.*;\n\npublic class Main {\n    public static int main(Fn f) { return f.apply(1); }\n}\n"
 "app/Fn.java" = "package app;\n\npublic interface Fn {\n    int apply(int x);\n}\n"
@@ -430,3 +420,279 @@ expect = []
 [case.files]
 "app/Main.java" = "package app;\n\nimport java.math.BigDecimal;\nimport util.*;\n\npublic class Main {\n    public static Object main(String[] a) { return BigDecimal.valueOf(1.5); }\n}\n"
 "util/Util.java" = "package util;\n\npublic class Util {\n    public static String valueOf(Object o) { return \"\" + o; }\n}\n"
+
+[[case]]
+id = "CALL-JV-030"
+kind = "call"
+title = "a method called on the result of an imported JDK class's static draws no edge to a same-named repo method"
+shape = "call:chained+in-method"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport java.util.TimeZone;\nimport util.Util;\n\npublic class Main {\n    public static Object main(String[] a) { return TimeZone.getDefault().clone(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static void run() {}\n    public static Object clone(Object o) { return o; }\n}\n"
+
+[[case]]
+id = "CALL-JV-031"
+kind = "call"
+title = "call of a method imported by a wildcard static import"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["app/Main.java:main -> util/Util.java:run"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport static util.Util.*;\n\npublic class Main {\n    public static void main(String[] a) { run(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static void run() {}\n    public static Object clone(Object o) { return o; }\n}\n"
+
+[[case]]
+id = "CALL-JV-032"
+kind = "call"
+title = "the class's own method shadows a static import of the same name"
+shape = "call:name+in-method"
+status = "supported"
+expect = ["app/Main.java:main -> app/Main.java:run"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport static util.Util.run;\n\npublic class Main {\n    static void run() {}\n    public static void main(String[] a) { run(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public static void run() {}\n    public static Object clone(Object o) { return o; }\n}\n"
+
+[[case]]
+id = "IMP-JV-011"
+kind = "import"
+title = "wildcard import beside a file named like the package (no edge, contract C7)"
+shape = "import:decl+wildcard"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.*;\n\npublic class Main {\n    Util u;\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {}\n"
+"other/util.java" = "package other;\n\npublic class util {}\n"
+
+[[case]]
+id = "CALL-JV-033"
+kind = "call"
+title = "call on a new instance"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["app/Main.java:main -> util/Util.java:Util", "app/Main.java:main -> util/Util.java:run"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static void main(String[] a) {\n        new Util().run();\n    }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-034"
+kind = "call"
+title = "call on a cast expression"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["app/Main.java:main -> util/Util.java:run"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static void main(String[] a) {\n        Object o = null; ((Util) o).run();\n    }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-035"
+kind = "call"
+title = "call on an array element"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["app/Main.java:main -> util/Util.java:run"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static void main(String[] a) {\n        Util[] us = null; us[0].run();\n    }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-036"
+kind = "call"
+title = "call on a parenthesised ternary"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["app/Main.java:main -> util/Util.java:run"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static void main(String[] a) {\n        Util x = null, y = null; (a.length > 0 ? x : y).run();\n    }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-037"
+kind = "call"
+title = "method on a string literal"
+shape = "call:other+in-method"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static void main(String[] a) {\n        int n = \"abc\".length();\n    }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-038"
+kind = "call"
+title = "method on a new JDK instance"
+shape = "call:other+in-method"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static void main(String[] a) {\n        int n = new String(\"a\").length();\n    }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-039"
+kind = "call"
+title = "static call with arguments over lines"
+shape = "call:selector+in-method+multiline"
+status = "supported"
+expect = ["app/Main.java:main -> util/Util.java:add"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static void main(String[] a) {\n        int n = Util.add(1,\n            2);\n    }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-040"
+kind = "call"
+title = "instance call, receiver and name on separate lines"
+shape = "call:selector+in-method+multiline"
+status = "supported"
+expect = ["app/Main.java:main -> util/Util.java:Util", "app/Main.java:main -> util/Util.java:run"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static void main(String[] a) {\n        Util u = new Util();\n        u\n            .run(\n            );\n    }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-041"
+kind = "call"
+title = "constructor call with arguments over lines"
+shape = "call:new+in-method+multiline"
+status = "supported"
+expect = ["app/Main.java:main -> util/Util.java:Util"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static void main(String[] a) {\n        new Util(\n        );\n    }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-042"
+kind = "call"
+title = "diamond constructor"
+shape = "call:new+in-method+type-args"
+status = "supported"
+expect = ["app/Main.java:main -> util/Box.java:Box"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Box;\n\npublic class Main {\n    public static void main(String[] a) {\n        Box<String> b = new Box<>();\n    }\n}\n"
+"util/Box.java" = "package util;\n\npublic class Box<T> {\n    public Box() {}\n}\n"
+
+[[case]]
+id = "CALL-JV-043"
+kind = "call"
+title = "constructor with written type argument"
+shape = "call:new+in-method+type-args"
+status = "supported"
+expect = ["app/Main.java:main -> util/Box.java:Box"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Box;\n\npublic class Main {\n    public static void main(String[] a) {\n        Object b = new Box<String>();\n    }\n}\n"
+"util/Box.java" = "package util;\n\npublic class Box<T> {\n    public Box() {}\n}\n"
+
+[[case]]
+id = "CALL-JV-044"
+kind = "call"
+title = "fully qualified generic constructor"
+shape = "call:new+in-method+type-args"
+status = "supported"
+expect = ["app/Main.java:main -> util/Box.java:Box"]
+[case.files]
+"app/Main.java" = "package app;\n\n\npublic class Main {\n    public static void main(String[] a) {\n        Object b = new util.Box<String>();\n    }\n}\n"
+"util/Box.java" = "package util;\n\npublic class Box<T> {\n    public Box() {}\n}\n"
+
+[[case]]
+id = "CALL-JV-045"
+kind = "call"
+title = "JDK generic constructor beside a same-named repo class"
+shape = "call:new+in-method+type-args"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport java.util.ArrayList;\n\npublic class Main {\n    public static void main(String[] a) {\n        Object b = new ArrayList<>();\n    }\n}\n"
+"util/ArrayList.java" = "package util;\n\npublic class ArrayList<T> {\n    public ArrayList() {}\n}\n"
+
+[[case]]
+id = "CALL-JV-046"
+kind = "call"
+title = "static call in a constructor"
+shape = "call:selector+in-ctor"
+status = "supported"
+expect = ["app/Main.java:Main -> util/Util.java:add"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    Main() { Util.add(1, 2); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-047"
+kind = "call"
+title = "call on an injected field in a constructor"
+shape = "call:selector+in-ctor"
+status = "supported"
+expect = ["app/Main.java:Main -> util/Util.java:run"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    private final Util dep;\n    Main(Util u) { this.dep = u; this.dep.run(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-048"
+kind = "call"
+title = "call on a parameter in a constructor"
+shape = "call:selector+in-ctor"
+status = "supported"
+expect = ["app/Main.java:Main -> util/Util.java:run"]
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    Main(Util u) { u.run(); }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-049"
+kind = "call"
+title = "a chain that starts at a string literal"
+shape = "call:chained+in-method"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static void main(String[] a) {\n        int n = \"abc\".trim().length();\n    }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-050"
+kind = "call"
+title = "a method on the result of a java.lang static"
+shape = "call:chained+in-method"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport util.Util;\n\npublic class Main {\n    public static void main(String[] a) {\n        int n = String.valueOf(1).length();\n    }\n}\n"
+"util/Util.java" = "package util;\n\npublic class Util {\n    public Util() {}\n    public void run() {}\n    public int length() { return 0; }\n    public static int add(int a, int b) { return a + b; }\n}\n"
+
+[[case]]
+id = "CALL-JV-051"
+kind = "call"
+title = "a JDK constructor without generics beside a same-named repo class"
+shape = "call:new+in-method"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.java" = "package app;\n\nimport java.util.ArrayList;\n\npublic class Main {\n    public static void main(String[] a) {\n        Object b = new ArrayList();\n    }\n}\n"
+"util/ArrayList.java" = "package util;\n\npublic class ArrayList {\n    public ArrayList() {}\n}\n"
+
+[[case]]
+id = "CALL-JV-052"
+kind = "call"
+title = "this call with explicit type arguments"
+shape = "call:this+in-method+type-args"
+status = "supported"
+expect = ["Main.java:main -> Main.java:id"]
+[case.files]
+"Main.java" = "public class Main {\n    <T> T id(T x) { return x; }\n    void main() { this.<String>id(\"x\"); }\n}\n"
+"Util.java" = "public class Util {\n    public static <T> T id(T x) { return x; }\n}\n"
+
+[[case]]
+id = "CALL-JV-053"
+kind = "call"
+title = "static call with nested explicit type arguments"
+shape = "call:selector+in-method+type-args"
+status = "supported"
+expect = ["Main.java:main -> Util.java:id"]
+[case.files]
+"Main.java" = "public class Main {\n    public static void main(String[] a) { Util.<java.util.List<String>>id(null); }\n}\n"
+"Util.java" = "public class Util {\n    public static <T> T id(T x) { return x; }\n}\n"

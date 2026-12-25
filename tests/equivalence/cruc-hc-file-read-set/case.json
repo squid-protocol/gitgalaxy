@@ -134,6 +134,9 @@
     "9c9ec30c94"
    ],
    "why": "LUTYPE2 RECEIVE raises EOC, ignored by default: the program goes on to the F branch"
-  }
+  },
+  {"aid": "DFHENTER", "commarea": null, "name": "back-readprev-ioerr-fifth", "terminal": "HC83 B", "faults": [{"cmd": "READPREV", "file": "HCRS", "nth": 5, "resp": "IOERR", "resp2": 120}], "why": "the last READPREV fails: the ENDBR log shows its own RESP, not the failed read's"},
+  {"aid": "DFHENTER", "commarea": null, "name": "nf-readnext-ioerr", "terminal": "HC83 N", "faults": [{"cmd": "READNEXT", "file": "HCRS", "nth": 1, "resp": "IOERR", "resp2": 120}], "why": "READNEXT fails with a RESP2: the log shows that RESP2"},
+  {"aid": "DFHENTER", "commarea": null, "name": "nf-key-past-k060", "terminal": "HC83 N", "datasets": {"CRUCIBLE.HC.RFILE": {"append": "@case/hcrs-k070.txt"}}, "why": "a key past K060 exists: the GTEQ STARTBR on K060 must find it"}
  ]
 }

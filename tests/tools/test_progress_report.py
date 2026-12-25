@@ -504,7 +504,14 @@ def test_job_cases_name_their_corpus_and_jcl_job():
 
 def test_the_s_ladder_counts_jobs_at_s0_s1_and_s2_without_double_counting():
     sy = pr.system_ladder(10, ["TRANREPT"])
-    assert sy["levels"] == {"S0": 10, "S1": None, "S2": 0, "S3": None, "S4": None}  # a written job case moves nothing
+    assert sy["levels"] == {
+        "S0": 10,
+        "S1": None,
+        "S2": 0,
+        "S3": None,
+        "S4": None,
+        "S5": None,
+    }  # a written job case moves nothing
     assert sy["measured"] == ["S0", "S2"] and sy["job_cases"] == ["TRANREPT"]
     assert pr.system_ladder(10, [], proven=["A", "B", "A"])["levels"]["S2"] == 2
     assert pr.system_ladder(1, [], proven=["A", "B"])["levels"] == {
@@ -513,12 +520,13 @@ def test_the_s_ladder_counts_jobs_at_s0_s1_and_s2_without_double_counting():
         "S2": 1,
         "S3": None,
         "S4": None,
+        "S5": None,
     }
     # S1 + S2, cumulative (owner 2026-12-07, #10208): B's case passes but B is not wired, so B stays at S0 and is
     # listed; A is wired and proven (S2), C and D wired only (S1); counts sum to total jobs
     sy_both = pr.system_ladder(10, ["A", "B"], proven=["A", "B"], wired=["A", "C", "D"])
     assert sy_both["measured"] == ["S0", "S1", "S2"]
-    assert sy_both["levels"] == {"S0": 7, "S1": 2, "S2": 1, "S3": None, "S4": None}
+    assert sy_both["levels"] == {"S0": 7, "S1": 2, "S2": 1, "S3": None, "S4": None, "S5": None}
     assert sy_both["wired_jobs"] == ["A", "C", "D"]
     assert sy_both["chain_proven"] == ["A", "B"]
     assert sy_both["s2_without_s1"] == ["B"]
@@ -535,7 +543,7 @@ def test_the_s_ladder_counts_operating_jobs_only_by_file_and_position():  # #102
     sy = pr.system_ladder(6, [], proven=["PROVEN", "AHEAD"], wired=["DUP", "PROVEN", "Z"], classes=classes,
                           wired_keys=wired_keys)  # fmt: skip
     assert sy["denominator"] == "operating" and sy["of"] == 3 and sy["jobs"] == 6
-    assert sy["levels"] == {"S0": 1, "S1": 1, "S2": 1, "S3": None, "S4": None}  # sums to the operating jobs
+    assert sy["levels"] == {"S0": 1, "S1": 1, "S2": 1, "S3": None, "S4": None, "S5": None}  # sums to the operating jobs
     assert sy["s2_without_s1"] == ["AHEAD"]  # its case passes, it is not wired: counted at S0, listed
     assert sy["classes"] == {"operating": 3, "build": 2, "unclassified": 1}
     lines = "\n".join(pr._system_ladder_lines({"est": {"system": sy}}, "src"))
@@ -557,6 +565,144 @@ def test_the_recorded_s_fixtures_share_their_job_keys():  # #10208: job_class an
         assert census >= 0  # names may repeat; the keys above are what the ladder counts
 
 
+def test_s3_moves_only_an_s2_job_up_and_is_not_measured_without_a_record():
+    classes = {"operating_keys": {"a#0": "A", "b#0": "B", "c#0": "C"}}
+    kw = {"classes": classes, "wired_keys": ["a#0", "b#0", "c#0"], "wired": ["A", "B", "C"]}
+    sy = pr.system_ladder(3, [], proven=["A", "B"], s3=["A", "C"], **kw)  # C is not at S2, so it stays at S1
+    assert sy["levels"] == {"S0": 0, "S1": 1, "S2": 1, "S3": 1, "S4": None, "S5": None} and sy["measured"][-1] == "S3"
+    assert pr.system_ladder(3, [], proven=["A", "B"], **kw)["levels"]["S3"] is None
+
+
+def test_a_job_credited_on_an_assumption_is_a_count_of_its_own():
+    classes = {"operating_keys": {"a#0": "A", "b#0": "B", "c#0": "C"}, "counts": {"operating": 3}}
+    kw = {"classes": classes, "wired_keys": ["a#0", "b#0"], "wired": ["A", "B"], "proven": ["A"]}
+    plain = pr.system_ladder(3, [], **kw)
+    sy = pr.system_ladder(3, [], assumed_credit={"A", "B", "C"}, **kw)  # A is proven and C is not wired: only B
+    assert sy["s2_assumed"] == 1 and sy["levels"] == plain["levels"] and "s2_assumed" not in plain
+    row = next(ln for ln in pr._system_ladder_lines({"e": {"system": sy}}, "x") if ln.startswith("| `e`"))
+    assert "| 0 |" in row and "| 1 + 1 assumed |" in row
+
+
+def test_assumed_jobs_count_once_at_their_highest_rung_and_move_no_proven_count():
+    names = {"p": "PROVEN", "a": "AT2", "b": "AT3", "c": "AT4", "d": "NOT_AT2"}
+    kw = {"classes": {"operating_keys": names, "counts": {"operating": 5}}, "wired_keys": list(names),
+          "wired": list(names.values()), "proven": ["PROVEN"], "s3": ["PROVEN"], "s4": []}  # fmt: skip
+    plain = pr.system_ladder(5, [], **kw)
+    sy = pr.system_ladder(5, [], assumed_credit={"AT2", "AT3", "AT4"}, s3_assumed={"AT3", "AT4", "NOT_AT2"},
+                          s4_assumed={"AT4", "AT2", "PROVEN"}, **kw)  # fmt: skip
+    assert sy["levels"] == plain["levels"]
+    # PROVEN keeps its proven S3 place and is at S4 on an assumption
+    assert (sy["s2_assumed"], sy["s3_assumed"], sy["s4_assumed"], sy["assumed_from_s1"]) == (1, 1, 2, 3)
+    row = next(ln for ln in pr._system_ladder_lines({"e": {"system": sy}}, "x") if ln.startswith("| `e`"))
+    assert "| 0 + 1 assumed | 1 + 1 assumed | 0 + 2 assumed | not measured |" in row
+
+
+def test_a_one_way_s4_credit_is_labelled():
+    classes = {"operating_keys": {"a#0": "A"}, "counts": {"operating": 1}}
+    sy = pr.system_ladder(1, [], classes=classes, wired_keys=["a#0"], wired=["A"], proven=["A"], s3=["A"], s4=["A"])
+    said = lambda s: [ln for ln in pr._system_ladder_lines({"e": {"system": s}}, "x") if "one-way" in ln]  # noqa: E731
+    assert not said(sy)
+    assert said({**sy, "s4_one_way": ["A"]})[0].endswith("and not back: `e` A.")
+
+
+def test_the_level_estate_has_its_own_system_row_and_is_in_no_estate_total(report):
+    import s1_wired
+
+    rep = report
+    level = s1_wired.LEVEL_ESTATE
+    assert level not in rep["ladder"]["estates"]
+    sy = rep["ladder"]["open_world_system"][level]["system"]
+    assert sum(v or 0 for v in sy["levels"].values()) == sy["of"] == sy["classes"]["operating"]
+    assert f"| `{level}` | {sy['jobs']} |" in pr.render(rep)
+
+
+def test_s4_moves_only_an_s3_job_up_and_is_not_measured_without_a_record():
+    classes = {"operating_keys": {"a#0": "A", "b#0": "B", "c#0": "C"}}
+    kw = {"classes": classes, "wired_keys": ["a#0", "b#0", "c#0"], "wired": ["A", "B", "C"], "proven": ["A", "B", "C"]}
+    sy = pr.system_ladder(3, [], s3=["A", "B"], s4=["A", "C"], **kw)  # C is not at S3, so it stays at S2
+    assert sy["levels"] == {"S0": 0, "S1": 0, "S2": 1, "S3": 1, "S4": 1, "S5": None} and sy["measured"][-1] == "S4"
+    assert pr.system_ladder(3, [], s4=["A"], **kw)["levels"]["S4"] is None  # no S3 record: nothing to stand on
+
+
+def test_s5_moves_only_an_s4_job_up_and_its_assumed_jobs_are_counted_once():
+    names = {"a": "A", "b": "B", "c": "C", "d": "D"}
+    kw = {"classes": {"operating_keys": names, "counts": {"operating": 4}}, "wired_keys": list(names),
+          "wired": list(names.values()), "proven": ["A", "B", "C"], "s3": ["A", "B", "C"], "s4": ["A", "B"],
+          "assumed_credit": {"D"}, "s3_assumed": {"D"}, "s4_assumed": {"D"}}  # fmt: skip
+    sy = pr.system_ladder(4, [], s5=["A", "C"], s5_assumed={"D", "B"}, **kw)  # C is not at S4, so it stays at S3
+    assert sy["levels"] == {"S0": 0, "S1": 1, "S2": 0, "S3": 1, "S4": 1, "S5": 1} and sy["measured"][-1] == "S5"
+    # D counts once, at S5 and no longer at S4; B keeps its proven S4 place
+    assert (sy["s5_assumed"], sy.get("s4_assumed"), sy["assumed_from_s1"], sy["assumed_from_s4"]) == (2, None, 1, 1)
+    assert "S5" not in pr.system_ladder(4, [], **kw)["measured"]
+
+
 def test_without_a_recorded_size_the_jobs_are_not_measured_never_zero():
     sy = pr.system_ladder(None, ["TRANREPT"])
     assert sy["jobs"] is None and set(sy["levels"].values()) == {None}
+
+
+def _ow_program(app, name, level, whole=True):
+    return {"program": f"estate/apps/{app}/cobol/{name}.cbl", "level": level, "translation": {"whole": whole}}
+
+
+OW_REPORT = {
+    "estate": "estate-crucible",
+    "burned": True,
+    "level_cap": {"level": "L4", "why": "L1-L4 only (#11407)"},
+    "programs": [
+        _ow_program("BDLD", "BDLDRPT", "L4"),
+        _ow_program("BDLD", "BDLDDB2", "L4"),
+        _ow_program("AIXA", "AIXAESD", "L4"),
+        _ow_program("AIXA", "AIXAKSD", "L0", whole=False),
+        _ow_program("MQSA", "MQSAPUT", "L1"),
+    ],
+}
+
+
+def test_the_open_world_report_is_split_per_level_app():
+    """#11407: one report covers four apps; the page and the slide draw one row each, so it is split by app."""
+    out = pr.open_world_ladders(OW_REPORT)
+    assert sorted(out) == ["AIXA", "BDLD", "MQSA"]  # HKEP has no program here, so it gets no row
+    assert out["BDLD"]["programs"] == 2 and out["BDLD"]["levels"]["L4"] == 2
+    assert out["AIXA"]["levels"] == {"L0": 1, "L1": 0, "L2": 0, "L3": 0, "L4": 1, "L5": 0}
+    assert out["AIXA"]["translated_whole"] == 1 and out["AIXA"]["l4_plus"] == 1
+    assert out["MQSA"]["levels"]["L1"] == 1
+    assert pr.open_world_ladders(None) == {} and pr.open_world_ladders({}) == {}
+
+
+def test_a_program_outside_the_ruled_apps_is_refused_not_silently_dropped():
+    """The ruling names four apps; anything else in the survey is a bug that must not vanish from the counts."""
+    bad = {"programs": [_ow_program("BDLD", "BDLDRPT", "L4"), _ow_program("OTHER", "X", "L1")]}
+    with pytest.raises(RuntimeError, match="OTHER"):
+        pr.open_world_ladders(bad)
+
+
+def test_a_level_row_carries_its_measured_ladder_and_the_cap():
+    plan = {"levels": [{"name": "Batch Badlands", "region": 1, "app": "BDLD", "about": "JCL", "issues": [1],
+                        "constructs": [{"name": "c", "horrors": ["H1"]}],
+                        "members_at_pin": {"cobol": 5, "jcl": 19}}]}  # fmt: skip
+    out = pr.crucibles_component(
+        {"crucible_ref": "v1", "programs": {}}, {"pinned_ref": "v2", "horrors": {"H1": "PASS"}}, plan, OW_REPORT
+    )
+    ec = out["estate_crucible"]
+    assert ec["level_cap"] == {"level": "L4", "why": "L1-L4 only (#11407)"}
+    row = ec["levels"][0]
+    assert row["ladder"]["programs"] == 2 and row["ladder"]["levels"]["L4"] == 2
+    # members_at_pin counts COBOL members, the ladder counts surveyed programs: they are not the same number
+    assert row["programs"] == 5
+    # with no report the row keeps its hand-kept fields and says nothing above L1
+    plain = pr.crucibles_component({"crucible_ref": "v1", "programs": {}}, {"pinned_ref": "v2", "horrors": {}}, plan)
+    assert plain["estate_crucible"]["levels"][0]["ladder"] is None
+    assert "level_cap" not in plain["estate_crucible"]
+
+
+def test_the_page_shows_the_level_apps_with_their_cap():
+    plan = {"levels": [{"name": "Batch Badlands", "region": 1, "app": "BDLD", "about": "JCL", "issues": [1],
+                        "constructs": [{"name": "c", "horrors": ["H1"]}],
+                        "members_at_pin": {"cobol": 5, "jcl": 19}}]}  # fmt: skip
+    cc = pr.crucibles_component(
+        {"crucible_ref": "v1", "programs": {}}, {"pinned_ref": "v2", "horrors": {"H1": "PASS"}}, plan, OW_REPORT
+    )["estate_crucible"]
+    lines = "\n".join(pr._open_world_lines(cc))
+    assert "#11407" in lines and "capped at L4" in lines
+    assert "| Batch Badlands | `BDLD` | 2 | 0 | 0 | 0 | 0 | 2 | n/a | 2 |" in lines

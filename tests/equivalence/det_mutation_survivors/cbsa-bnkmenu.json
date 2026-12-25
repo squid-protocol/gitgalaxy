@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -38,6 +38,18 @@
    ]
   },
   {
+   "id": "6a0e3a398d",
+   "op": "CON",
+   "line": 122,
+   "before": "private final Field f26_COMPANYA = Field.alphanumeric(s_BNK1MEI, 14, 1, false);",
+   "after": "private final Field f26_COMPANYA = Field.alphanumeric(s_BNK1MEI, 14, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute COMPANYA: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
    "id": "6c9d8d48ce",
    "op": "CON",
    "line": 122,
@@ -61,6 +73,42 @@
     "pf5-no-commarea",
     "pf5-return-invreq",
     "receive-map-invreq"
+   ]
+  },
+  {
+   "id": "47117b41eb",
+   "op": "CON",
+   "line": 138,
+   "before": "private final Field f59_ACTIONH = Field.alphanumeric(s_BNK1MEI, 65, 1, false);",
+   "after": "private final Field f59_ACTIONH = Field.alphanumeric(s_BNK1MEI, 66, 1, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute ACTIONH: bytes 65 and 66 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "18c2edabba",
+   "op": "CON",
+   "line": 146,
+   "before": "private final Field f78_DFHNULL = Field.alphanumeric(s_DFHAID, 0, 1, false);",
+   "after": "private final Field f78_DFHNULL = Field.alphanumeric(s_DFHAID, 0, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHNULL at (0, 2) as without (EIBAID is compared only with nothing) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0303c35fef",
+   "op": "CON",
+   "line": 178,
+   "before": "private final Field f110_DFHPF21 = Field.alphanumeric(s_DFHAID, 32, 1, false);",
+   "after": "private final Field f110_DFHPF21 = Field.alphanumeric(s_DFHAID, 32, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF21 at (32, 2) as without (EIBAID is compared only with nothing) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -164,6 +212,66 @@
     "pf5-return-invreq",
     "receive-map-invreq",
     "refusal-text"
+   ]
+  },
+  {
+   "id": "ebfef40c38",
+   "op": "NEG",
+   "line": 681,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "0622b4320e",
+   "op": "ROR",
+   "line": 845,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "82111d3e9c",
+   "op": "ROR",
+   "line": 1058,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "71e17cdc0c",
+   "op": "ROR",
+   "line": 1241,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "7839d2d04c",
+   "op": "NEG",
+   "line": 1502,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   }
  ]

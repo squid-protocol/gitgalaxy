@@ -27,7 +27,7 @@ def test_scoped_import_still_resolves_to_the_declaring_file():
 
 
 def test_other_languages_keep_the_bare_stem_edge():
-    assert _edges("dart", "util", "lib/util.dart", "dart") == {"lib/util.dart"}
+    assert _edges("python", "util", "lib/util.py", "python") == {"lib/util.py"}
 
 
 def _scoped(token, decls, importer="Sources/App/main.swift"):

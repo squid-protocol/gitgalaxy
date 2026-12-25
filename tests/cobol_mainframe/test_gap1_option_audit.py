@@ -75,6 +75,7 @@ def test_the_intake_checklist_asks_for_every_gap1_option(name, _kind, _key, term
 # ---- the table-coverage and per-estate halves (#4704 acceptance audit) -------------------------------------------
 # Table rows that are not a Gap-1 option: each is named so a NEW row fails until someone classifies it.
 NOT_GAP1 = {
+    "le.runtime_options.ERRCOUNT": "an LE condition-handling option (#11114, register L8), not a Gap 1 compile or CICS option",
     "NOZWB": "a ZONEDATA companion flag, covered by the ZONEDATA row",
     "le.source.CEEDOPT": "the installation LE defaults member; read with the IGYCDOPT-class installation inputs",
     "db2.bind.ACTION": "bind subcommand option beyond Gap 1",

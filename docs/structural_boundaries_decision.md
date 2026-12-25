@@ -3,10 +3,9 @@ description: "Evidence brief for the owner: keep, compute or retire the structur
 ---
 # `structural_boundaries`: keep, compute or retire? (#11122)
 
-Status: **waiting for an owner ruling.** The contract (`signal_contracts.py`, `docs/domain_sensor_contracts.md`) is
-`declared` and the family has no parser oracle and no cell on the validity chart. `class_start` (#11281) and `func_start`
-(#11284) now have both; this is the last family of #11122 without one. The family's display name is wrong too (the
-column `struct_linear`, #8009).
+Status: **ruled, C (retire)**, by the owner ruling of 2026-12-21 (#11125). Removal is in progress: the per-function
+`control_flow_ratio` no longer reads the signal; the family itself is still scanned and in `SIGNAL_SCHEMA`
+("Remaining removal" below). The evidence that led to the ruling is kept as it was written.
 
 ## What the rule counts (measured)
 
@@ -36,8 +35,8 @@ What it shows:
 2. **Overlap with leaves that now have oracles.** `def`, `class`, `fun`, `function` and `struct` are what `func_start`
    and `class_start` count; `return` is a leaf candidate of its own. Python `type` and TypeScript `type` also match
    identifiers and type aliases (the contract's own caveat: `module` as an identifier rides along, #2899).
-3. **One consumer**: `control_flow_ratio`'s denominator (#2770), plus the function archetype features (about 0.47 of
-   function pull, 0.56 of file pull, #11122).
+3. **One ratio consumer**: the per-function `control_flow_ratio` (the file-level one has divided by coding lines since
+   #2770), plus the archetype features (about 0.47 of function pull, 0.56 of file pull, #11122).
 
 ## Options
 
@@ -47,13 +46,41 @@ What it shows:
 | B. Compute from leaves | `structural_boundaries = func_start + class_start + return + import` (composite, `docs/family_levels.md` rule 2) | inherited from the leaves | needs a `return` leaf and an `import` leaf first; the engine stops scanning this regex; golden re-bless, retrain |
 | C. Retire | drop the signal; point `control_flow_ratio` at `branch + short_circuit` over `func_start` | none | schema change (`SIGNAL_SCHEMA`), golden re-bless with the drift attributed, retrain; rename issue #8009 closes as moot |
 
-Recommendation: **B**. A is the narrowest edit but leaves a one-token family that duplicates a future `return` leaf; C
-loses the straight-line vocabulary the archetypes lean on. B follows the level rule already decided on 2026-11-21 and
-every part gets an oracle by inheritance. Do #8009's rename together with B, since the composite gets a new name.
+The brief recommended B (compute from leaves). The owner ruled **C** on 2026-12-21.
 
-Whichever is ruled, the next PR is: the oracle (or the retirement), the cell on the chart, and the contract moved from
-`declared` to `stated` (or removed).
+One correction to row C: `control_flow_ratio` divides by **coding lines**, not by `func_start`, at both levels: the
+file level since #2770, the function level since #11125 (decision points / non-blank lines of the comment-stripped
+block). It can exceed 1 where one line holds several decisions; the logic angle clamps it to 1.
+
+## Remaining removal
+One change, because the archetype brains read the signal (`log_density_struct_linear`) and cannot keep a column the
+schema no longer has:
+- the `structural_boundaries` rule in every `languages/<lang>.py`, its `SIGNAL_SCHEMA` entry, column and labels;
+- the detector's `linear_hits` (function magnitude and keyword density), `statistical_auditor`, `llm_recorder`;
+- the contract in `signal_contracts.py`, the strict tests, `how_to_add_a_language.md`;
+- a retrain of the function and file brains, with the archetypes before and after compared before merge;
+- a golden re-bless with the drift attributed. #8009 (the rename) is moot.
+
+`tests/tools/test_structural_families_validity_11122.py` records the family as not scored while it still exists;
+removing it makes that entry stale and fails the test.
 
 ## Sibling gaps carried from #11122
-`class_start` C `struct X` used as a type (precision 0.18); `func_start` over-counts in C# (0.73), Kotlin (0.76) and
-TypeScript (0.74), tied to the unsettled reading of a bodiless signature.
+`class_start` and `func_start` now have a cell for every top-volume language
+(`tests/tools/test_family_declaration_coverage_11125.py` pins it); both contracts are `stated`. This decision was the
+last open item of #11122; its ruling settles it.
+
+Measured on the pinned crucible (`tests/family_validity_baseline.json`, refreshed from main 2026-12-21, #11125):
+- `class_start`: every top-volume language reads 0.92 to 1.0 precision and 0.99 to 1.0 recall (C 0.978, Rust 0.921, the
+  rest 1.0); the C# and Kotlin gaps recorded earlier are closed. Rust's surplus is declarations in macro token trees
+  (rule unchanged).
+- `func_start`, top-volume languages (precision / recall): Python 1.0 / 1.0, PHP 0.999 / 1.0, JavaScript 0.996 / 1.0,
+  C 0.993 / 0.957, C++ 0.991 / 0.998, C# 0.976 / 0.984, Go 0.97 / 1.0, Java 0.959 / 1.0, Rust 0.896 / 1.0,
+  Kotlin 0.764 / 1.0 (`over-counts`), TypeScript 0.743 / 1.0 (`over-counts`).
+- Other languages with the same surplus shape, all waiting on the bodiless-signature reading (owner ruling, open in
+  `docs/family_oracle_readings.md`): Dart 0.837, Haskell 0.819, Nim 0.82, Objective-C 0.901, Solidity 0.924, Elixir 0.955.
+  Recall is 1.0 in each, so the surplus is signatures with no body, not missed functions.
+
+## Ruling still needed from the owner
+1. Does a bodiless signature (abstract or interface method, trait method, overload or declaration-file signature,
+   extern prototype) count as a `func_start`? Counting it would raise the oracle in 10 languages; not counting it
+   narrows the engine rules there. Either way the cells move, so neither is a change to make unasked.

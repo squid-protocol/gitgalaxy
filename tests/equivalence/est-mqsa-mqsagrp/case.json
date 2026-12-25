@@ -1,0 +1,73 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSAGRP",
+ "program_source": "estate/apps/MQSA/cobol/MQSAGRP.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "GRP270",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.GRP": {
+    "messages": []
+   }
+  }
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11412, MQSA): MQSAGRP puts one order as a group of three lines under MQPMO_LOGICAL_ORDER and syncpoint, then commits, as MQSARUN step GRP270 runs it (register W16: the model numbers the group). COPY MQSMD / MQSOD / MQSPMO come from the MQSA overlays (register W9; MQSMD is version 2). Batch mode queue manager (register W11). The compare adds the queues' final contents ('MQ QUEUES') to RC and SYSOUT. The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: RETURN-CODE 12 before any put"
+  },
+  {
+   "name": "member-put-fails",
+   "mq_faults": [
+    {
+     "call": "MQPUT",
+     "nth": 1,
+     "reason": 2051
+    }
+   ],
+   "why": "the first member's MQPUT fails (1000-PUT-MEMBER)"
+  },
+  {
+   "name": "last-member-put-fails",
+   "mq_faults": [
+    {
+     "call": "MQPUT",
+     "nth": 3,
+     "reason": 2051
+    }
+   ],
+   "why": "the last member's MQPUT fails (2000-PUT-LAST)"
+  },
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.GRP": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers MQRC_Q_MGR_NAME_ERROR 2058 (W11), the program ends RETURN-CODE 12 at once"
+  }
+ ]
+}

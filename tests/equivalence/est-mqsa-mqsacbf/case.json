@@ -1,0 +1,55 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSACBF",
+ "program_source": "estate/apps/MQSA/cobol/MQSACBF.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "CBF190",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.IN": {
+    "messages": [
+     {
+      "data": "ORDER 0001"
+     }
+    ]
+   }
+  }
+ },
+ "notes": "estate-crucible MQSA (#11412): MQSACBF as MQSARUN runs it (no PARM): MQCONN, MQOPEN ORDERS.IN, SET TO ENTRY 'MQSACB3' (stand-in entry address, register W12), then MQCB with Operation 1. 1 is none of MQCB's operations (256, 512, 65536, 131072), so the model fails the call with MQCC_FAILED / MQRC_OPERATION_ERROR 2488: INFERRED (register W6). The program displays REGISTER FAILED and ends with RETURN-CODE 12, so it never reaches 2000-RUN (MQCTL), MQCLOSE or MQDISC. COPY MQSCBDF comes from the MQSA overlays, which declare PROCEDURE-POINTER for the estate member's FUNCTION-POINTER (GnuCOBOL does not compile it; register W9). Batch mode (register W11). The compare adds the queues' final contents ('MQ QUEUES'). The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.IN": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers 2058 (W11), RETURN-CODE 12 at once"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: RETURN-CODE 12 before the callback is registered"
+  }
+ ]
+}

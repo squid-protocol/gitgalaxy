@@ -40,10 +40,8 @@ id = "IMP-PHP-004"
 kind = "import"
 title = "use function"
 shape = "import:use+function"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["app/Main.php -> src/Util/funcs.php"]
-observed = []
 [case.files]
 "app/Main.php" = "<?php\nnamespace App;\n\nuse function Util\\helper;\n\nclass Main {}\n"
 "src/Util/funcs.php" = "<?php\nnamespace Util;\n\nfunction helper() { return 1; }\n"
@@ -64,10 +62,8 @@ id = "IMP-PHP-006"
 kind = "import"
 title = "require_once of __DIR__ . a relative path"
 shape = "import:require-once+concat"
-status = "gap"
-issue = 10716
+status = "supported"
 expect = ["app/Main.php -> app/part.php"]
-observed = []
 [case.files]
 "app/Main.php" = "<?php\nrequire_once __DIR__ . '/part.php';\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"
@@ -171,6 +167,39 @@ expect = []
 [case.files]
 "app/Main.php" = "<?php\nnamespace App;\n\n$x = 1;\n$f = function () use ($x) { return $x; };\n"
 "src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public static function run() { return 1; }\n    public function inst() { return 2; }\n}\n"
+
+[[case]]
+id = "IMP-PHP-016"
+kind = "import"
+title = "grouped use function"
+shape = "import:use+group"
+status = "supported"
+expect = ["app/Main.php -> src/Util/funcs.php"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse function Util\\{first, second};\n\nclass Main {}\n"
+"src/Util/funcs.php" = "<?php\nnamespace Util;\n\nfunction first() { return 1; }\nfunction second() { return 2; }\n"
+
+[[case]]
+id = "IMP-PHP-017"
+kind = "import"
+title = "a method of the namespace's class is not a function"
+shape = "import:use+function"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse function Util\\run;\n\nclass Main {}\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {\n    public function run() { return 1; }\n}\n"
+
+[[case]]
+id = "IMP-PHP-018"
+kind = "import"
+title = "use const"
+shape = "import:use+const"
+status = "supported"
+expect = ["app/Main.php -> src/Util/consts.php"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse const Util\\LIMIT;\n\nclass Main {}\n"
+"src/Util/consts.php" = "<?php\nnamespace Util;\n\nconst LIMIT = 3;\n"
 
 [[case]]
 id = "CALL-PHP-001"
@@ -286,7 +315,7 @@ kind = "call"
 title = "call in a closure"
 shape = "call:name+in-closure"
 status = "supported"
-expect = []
+expect = ["app/Main.php:<module> -> app/part.php:helper"]
 [case.files]
 "app/Main.php" = "<?php\nrequire_once 'part.php';\n$f = function () { helper(); };\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"
@@ -296,10 +325,8 @@ id = "CALL-PHP-012"
 kind = "call"
 title = "call at module level"
 shape = "call:name"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["app/Main.php:<module> -> app/part.php:helper"]
-observed = []
 [case.files]
 "app/Main.php" = "<?php\nrequire_once 'part.php';\nhelper();\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"
@@ -309,10 +336,8 @@ id = "CALL-PHP-013"
 kind = "call"
 title = "call with arguments on a later line"
 shape = "call:name+multiline"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["app/Main.php:<module> -> app/part.php:helper"]
-observed = []
 [case.files]
 "app/Main.php" = "<?php\nrequire_once 'part.php';\nhelper(\n    1\n);\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"
@@ -359,4 +384,186 @@ status = "supported"
 expect = []
 [case.files]
 "app/Main.php" = "<?php\nrequire_once 'part.php';\n$helper = 1;\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "CALL-PHP-032"
+kind = "call"
+title = "an interface method head and a use line are no module calls"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\Helper;\n\ninterface Sizer {\n    public function helper(): int;\n}\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "CALL-PHP-033"
+kind = "call"
+title = "call in inline HTML outside the php tags"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nrequire_once 'part.php';\n?>\n<p>helper()</p>\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-019"
+kind = "import"
+title = "require of dirname(__FILE__) . a path"
+shape = "import:require+concat"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\nrequire dirname(__FILE__) . '/part.php';\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-020"
+kind = "import"
+title = "include of a parent directory path"
+shape = "import:include+concat"
+status = "supported"
+expect = ["app/Main.php -> lib/part.php"]
+[case.files]
+"app/Main.php" = "<?php\ninclude dirname(__DIR__, 1) . '/lib/part.php';\n"
+"lib/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-021"
+kind = "import"
+title = "include_once with DIRECTORY_SEPARATOR"
+shape = "import:include-once+concat"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\ninclude_once __DIR__ . DIRECTORY_SEPARATOR . 'part.php';\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-022"
+kind = "import"
+title = "require of a path held in a variable"
+shape = "import:require+dynamic"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nrequire $part;\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-023"
+kind = "import"
+title = "a built path naming no scanned file"
+shape = "import:require-once+concat"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nrequire_once __DIR__ . '/vendor/part.php';\n"
+"lib/vendor/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-024"
+kind = "import"
+title = "include of a path held in a variable"
+shape = "import:include+dynamic"
+status = "supported"
+decoy = "name"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\ninclude $part;\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-025"
+kind = "import"
+title = "mixed group use with function and const items"
+shape = "import:use+const+function+group"
+status = "supported"
+expect = ["app/Main.php -> src/Util/Helper.php", "app/Main.php -> src/Util/funcs.php"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse Util\\{function first, const LIMIT, Helper};\n\nclass Main {}\n"
+"src/Util/funcs.php" = "<?php\nnamespace Util;\n\nfunction first() { return 1; }\n"
+"src/Util/Helper.php" = "<?php\nnamespace Util;\n\nclass Helper {}\n"
+
+[[case]]
+id = "IMP-PHP-026"
+kind = "import"
+title = "a method called on the value of a required file"
+shape = "import:require-once+concat"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\n(require_once __DIR__ . '/part.php')\n    ->run();\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-027"
+kind = "import"
+title = "include closed by the end of the PHP block"
+shape = "import:include+concat"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\ninclude __DIR__ . '/part.php' ?>\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-028"
+kind = "import"
+title = "require after a case label"
+shape = "import:require+concat"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\nswitch ($x) { case 'a': require __DIR__ . '/part.php'; break; }\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-029"
+kind = "import"
+title = "require of a variable directory and a literal"
+shape = "import:require+concat"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\nrequire $dir . '/part.php';\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-030"
+kind = "import"
+title = "include_once of a variable names no file"
+shape = "import:include-once+dynamic"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.php" = "<?php\ninclude_once $part;\n"
+"app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-031"
+kind = "import"
+title = "use function with an alias"
+shape = "import:use+alias+function"
+status = "supported"
+expect = ["app/Main.php -> src/Util/funcs.php"]
+[case.files]
+"app/Main.php" = "<?php\nnamespace App;\n\nuse function Util\\first as head;\n\nclass Main {}\n"
+"src/Util/funcs.php" = "<?php\nnamespace Util;\n\nfunction first() { return 1; }\n"
+
+[[case]]
+id = "IMP-PHP-032"
+kind = "import"
+title = "require_once of a relative string"
+shape = "import:require-once"
+status = "supported"
+expect = ["app/Main.php -> app/part.php"]
+[case.files]
+"app/Main.php" = "<?php\nrequire_once 'part.php';\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"

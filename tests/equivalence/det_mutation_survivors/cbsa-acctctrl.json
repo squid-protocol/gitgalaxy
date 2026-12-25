@@ -5,30 +5,12 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
  "case": "cbsa-acctctrl",
  "survivors": [
-  {
-   "id": "20b694be61",
-   "op": "CON",
-   "line": 41,
-   "before": "private static final int GOTO = 1 << 20;",
-   "after": "private static final int GOTO = 2 << 20;",
-   "verdict": "unreachable",
-   "reason": "GOTO is OR-ed into a paragraph's return only by a GO TO; ACCTCTRL has none (every paragraph returns the next index or throws Goback), so no GOTO bit is ever set or tested differently"
-  },
-  {
-   "id": "584758f6c2",
-   "op": "CON",
-   "line": 41,
-   "before": "private static final int GOTO = 1 << 20;",
-   "after": "private static final int GOTO = 1 << 21;",
-   "verdict": "unreachable",
-   "reason": "GOTO is OR-ed into a paragraph's return only by a GO TO; ACCTCTRL has none (every paragraph returns the next index or throws Goback), so no GOTO bit is ever set or tested differently"
-  },
   {
    "id": "e94b87d534",
    "op": "LIT",
@@ -37,27 +19,6 @@
    "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
    "verdict": "equivalent",
    "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
-   "tried": [
-    "constant-unused"
-   ]
-  },
-  {
-   "id": "5e4efad0d7",
-   "op": "LIT",
-   "line": 44,
-   "before": "\"IA==\"));",
-   "after": "\"XA==\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
-  },
-  {
-   "id": "ed30313b80",
-   "op": "LIT",
-   "line": 44,
-   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
-   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");",
-   "verdict": "equivalent",
-   "reason": "PROFILE is declared and never read (constant-unused)",
    "tried": [
     "constant-unused"
    ]
@@ -72,31 +33,16 @@
    "reason": "IMAGE of ACCOUNT-KY: only REQUIRED-SORT-CODE (bytes 0..5) is read, after MOVE SORTCODE TO REQUIRED-SORT-CODE writes all six; the changed byte is overwritten before anything reads it"
   },
   {
-   "id": "9d099a44b0",
+   "id": "dfd6818a88",
    "op": "LIT",
-   "line": 48,
-   "before": "\"Tg==\"));",
-   "after": "\"Xg==\"));",
+   "line": 47,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
    "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
-  },
-  {
-   "id": "728183a16a",
-   "op": "LIT",
-   "line": 50,
-   "before": "\"Tg==\"));",
-   "after": "\"Xg==\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
-  },
-  {
-   "id": "6531df47f6",
-   "op": "LIT",
-   "line": 52,
-   "before": "\"Tg==\"));",
-   "after": "\"Xg==\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
+   "reason": "the service's static PROFILE constant is declared and never read, so its value reaches no output",
+   "tried": [
+    "constant-unused"
+   ]
   },
   {
    "id": "13193e9289",
@@ -126,47 +72,11 @@
    "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
   },
   {
-   "id": "73e28c5821",
-   "op": "LIT",
-   "line": 60,
-   "before": "\"MDAwMDAwMDAwMDAwMDAwMDAw\"));",
-   "after": "\"XDAwMDAwMDAwMDAwMDAwMDAw\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
-  },
-  {
    "id": "df4d86c8d2",
    "op": "LIT",
    "line": 62,
    "before": "\"AAA=\"));",
    "after": "\"XAA=\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
-  },
-  {
-   "id": "9c73081066",
-   "op": "LIT",
-   "line": 64,
-   "before": "\"Tg==\"));",
-   "after": "\"Xg==\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
-  },
-  {
-   "id": "9857131bcf",
-   "op": "LIT",
-   "line": 66,
-   "before": "\"MDAwMDAwMDAwMDAw\"));",
-   "after": "\"XDAwMDAwMDAwMDAw\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
-  },
-  {
-   "id": "03ca560997",
-   "op": "LIT",
-   "line": 68,
-   "before": "\"MDAw\"));",
-   "after": "\"XDAw\"));",
    "verdict": "equivalent",
    "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
   },
@@ -180,27 +90,9 @@
    "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
   },
   {
-   "id": "1dc4312ad6",
-   "op": "LIT",
-   "line": 72,
-   "before": "\"MDAwMDAwMDAwMA==\"));",
-   "after": "\"XDAwMDAwMDAwMA==\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
-  },
-  {
    "id": "34b7dbfc88",
    "op": "LIT",
    "line": 74,
-   "before": "\"AAAAAA==\"));",
-   "after": "\"XAAAAA==\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
-  },
-  {
-   "id": "33d17af7f6",
-   "op": "LIT",
-   "line": 76,
    "before": "\"AAAAAA==\"));",
    "after": "\"XAAAAA==\"));",
    "verdict": "equivalent",
@@ -214,15 +106,6 @@
    "after": "\"XCAgICAgICAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgIA==\"));",
    "verdict": "equivalent",
    "reason": "IMAGE of SQLCA: the SELECT's SQLCODE is stored before SQLCODE is tested; the program reads no other SQLCA byte (SQLCODE at 12..15), and the SQLCODE image is overwritten by every SELECT"
-  },
-  {
-   "id": "0b720522fb",
-   "op": "LIT",
-   "line": 80,
-   "before": "\"AAAAAA==\"));",
-   "after": "\"XAAAAA==\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of HV-NUMBER-OF-ACCOUNTS: read only after the SELECT COUNT(*) has stored a count into it (and the failure branch never reads it), so the image byte is overwritten first"
   },
   {
    "id": "e98b295758",
@@ -266,15 +149,6 @@
    "line": 90,
    "before": "\"MDAwMDAw\"));",
    "after": "\"XDAwMDAw\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
-  },
-  {
-   "id": "b026c5e6ce",
-   "op": "LIT",
-   "line": 92,
-   "before": "\"QUJORFBST0M=\"));",
-   "after": "\"XUJORFBST0M=\"));",
    "verdict": "equivalent",
    "reason": "IMAGE of a working-storage item the PROCEDURE DIVISION never reads before writing (SQLCODE-DISPLAY is written, never read or compared; the retry, timestamp, abend and key items are not referenced on any path a scenario takes), so an image byte cannot show"
   },
@@ -378,15 +252,6 @@
    "reason": "ACCTCTRL's PROCEDURE DIVISION never reads the EIB (only EIBCALEN is stored by the generated scaffolding, never read) or RETURN-CODE; neither image is compared (DFHEIBLK and GG-RETURN-CODE are not outputs), so an image byte cannot show"
   },
   {
-   "id": "56ec8c3d50",
-   "op": "LIT",
-   "line": 110,
-   "before": "\"AAA=\"));",
-   "after": "\"XAA=\"));",
-   "verdict": "equivalent",
-   "reason": "ACCTCTRL's PROCEDURE DIVISION never reads the EIB (only EIBCALEN is stored by the generated scaffolding, never read) or RETURN-CODE; neither image is compared (DFHEIBLK and GG-RETURN-CODE are not outputs), so an image byte cannot show"
-  },
-  {
    "id": "49b51aefe6",
    "op": "CON",
    "line": 142,
@@ -421,24 +286,6 @@
    "after": "private final Field f36_SQLCODE = Field.binary(s_SQLCA, 12, 9, 1, true, true);",
    "verdict": "equivalent",
    "reason": "SQLCODE-DISPLAY is written on the failure path and never read or compared; SQLCODE is only compared with ZERO, and the stored SQLCODE keeps its value through a different width or scale of the same field read back by itself"
-  },
-  {
-   "id": "8277d3963d",
-   "op": "CON",
-   "line": 146,
-   "before": "private final Field f55_HV_NUMBER_OF_ACCOUNTS = Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 8, 0, true, false);",
-   "after": "private final Field f55_HV_NUMBER_OF_ACCOUNTS = Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 8, 1, true, false);",
-   "verdict": "equivalent",
-   "reason": "the SELECT stores the count into HV-NUMBER-OF-ACCOUNTS and the MOVE reads it through the same field, so a different scale cancels on the round trip"
-  },
-  {
-   "id": "8af1c2bf1e",
-   "op": "CON",
-   "line": 146,
-   "before": "private final Field f55_HV_NUMBER_OF_ACCOUNTS = Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 8, 0, true, false);",
-   "after": "private final Field f55_HV_NUMBER_OF_ACCOUNTS = Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 9, 0, true, false);",
-   "verdict": "equivalent",
-   "reason": "HV-NUMBER-OF-ACCOUNTS 8 -> 9 digits: the binary field stays four bytes; a count of 10^8 or more wraps at 10^8 into the 8-digit NUMBER-OF-ACCOUNTS on the MOVE either way (mod 10^8 both ways)"
   },
   {
    "id": "1ddfb21811",
@@ -693,100 +540,219 @@
    "reason": "field layout of an item that is either a record byte the program never addresses (EIB fields: ACCTCTRL references no EIB field; GG-RETURN-CODE is never referenced) or the flag byte whose extra length writes a space into byte 45, which INITIALIZE had already blanked and nothing reads before the COMMAREA returns"
   },
   {
-   "id": "222f031b79",
+   "id": "2cc5fefbec",
    "op": "CON",
-   "line": 173,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() > 2) {",
-   "verdict": "unreachable",
-   "reason": "abended() is called only from condition(); ACCTCTRL issues only EXEC CICS RETURN (and the SELECT, which reports through SQLCODE), so no CICS condition is raised and it never runs"
+   "line": 166,
+   "before": "Cobol.putBinary(Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 8, 0, true, false), f55_HV_NUMBER_OF_ACCOUNTS);",
+   "after": "Cobol.putBinary(Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 9, 0, true, false), f55_HV_NUMBER_OF_ACCOUNTS);",
+   "verdict": "equivalent",
+   "reason": "pack_f55_HV_NUMBER_OF_ACCOUNTS writes the field into its bytes just before DetSql.into overwrites those four bytes with the COUNT(*), and the field is read only after unpack; 8 or 9 digits is the same four bytes",
+   "tried": [
+    "runtime-identical"
+   ]
   },
   {
-   "id": "2b5233b634",
-   "op": "NEG",
-   "line": 173,
-   "before": "if (task.level() > 1) {",
-   "after": "if (!(task.level() > 1)) {",
-   "verdict": "unreachable",
-   "reason": "abended() is called only from condition(); ACCTCTRL issues only EXEC CICS RETURN (and the SELECT, which reports through SQLCODE), so no CICS condition is raised and it never runs"
+   "id": "3977479f66",
+   "op": "DEL",
+   "line": 166,
+   "before": "Cobol.putBinary(Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 8, 0, true, false), f55_HV_NUMBER_OF_ACCOUNTS);",
+   "after": "/* Cobol.putBinary(Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 8, 0, true, false), f55_HV_NUMBER_OF_ACCOUNTS); */",
+   "verdict": "equivalent",
+   "reason": "the packed bytes are already zero, the field's value (image X'00000000', field set to 0 by initialState), and DetSql.into overwrites them before unpack reads them; the field is read only when the SELECT returned a row",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
-   "id": "7b9380d49a",
-   "op": "ROR",
-   "line": 173,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() <= 1) {",
-   "verdict": "unreachable",
-   "reason": "abended() is called only from condition(); ACCTCTRL issues only EXEC CICS RETURN (and the SELECT, which reports through SQLCODE), so no CICS condition is raised and it never runs"
+   "id": "b69de6ce61",
+   "op": "CON",
+   "line": 166,
+   "before": "Cobol.putBinary(Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 8, 0, true, false), f55_HV_NUMBER_OF_ACCOUNTS);",
+   "after": "Cobol.putBinary(Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 8, 1, true, false), f55_HV_NUMBER_OF_ACCOUNTS);",
+   "verdict": "equivalent",
+   "reason": "pack_f55_HV_NUMBER_OF_ACCOUNTS writes the field into its bytes just before DetSql.into overwrites those four bytes with the COUNT(*), so the scale of that first write is never seen",
+   "tried": [
+    "runtime-identical"
+   ]
   },
   {
-   "id": "cba8cfaf3f",
-   "op": "ROR",
-   "line": 173,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() >= 1) {",
-   "verdict": "unreachable",
-   "reason": "abended() is called only from condition(); ACCTCTRL issues only EXEC CICS RETURN (and the SELECT, which reports through SQLCODE), so no CICS condition is raised and it never runs"
+   "id": "d6df23b054",
+   "op": "CON",
+   "line": 167,
+   "before": "return Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 8, 0, true, false);",
+   "after": "return Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "the SELECT stores into the four-byte binary with 9 digits instead of 8; a count of 10^8 or more wraps at 10^8 into the 8-digit NUMBER-OF-ACCOUNTS on the MOVE either way",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
-   "id": "6c5a5b7eef",
+   "id": "c2ed39621d",
+   "op": "CON",
+   "line": 172,
+   "before": "f55_HV_NUMBER_OF_ACCOUNTS = Cobol.num(Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 8, 0, true, false), CS).longValue();",
+   "after": "f55_HV_NUMBER_OF_ACCOUNTS = Cobol.num(Field.binary(s_HV_NUMBER_OF_ACCOUNTS, 0, 9, 0, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "unpack with 9 digits instead of 8 reads the same four bytes; a count of 10^8 or more wraps at 10^8 into the 8-digit NUMBER-OF-ACCOUNTS on the MOVE either way",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "a4ee863486",
    "op": "DEL",
    "line": 174,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f58_WS_ORIG_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f58_WS_ORIG_DATE, CS); */",
    "verdict": "unreachable",
-   "reason": "abended() is called only from condition(); no CICS condition is raised, so the caBack.run() in it never runs"
-  },
-  {
-   "id": "1fda7cedfe",
-   "op": "LIT",
-   "line": 179,
-   "before": "@SuppressWarnings(\"unchecked\")",
-   "after": "@SuppressWarnings(\"Xnchecked\")",
-   "verdict": "equivalent",
-   "reason": "An @SuppressWarnings annotation string has no run-time effect."
-  },
-  {
-   "id": "206091facf",
-   "op": "LIT",
-   "line": 181,
-   "before": "throw new Hole(\"CICS file \" + name + \": the program names no file the generated project stores\");",
-   "after": "throw new Hole(\"XICS file \" + name + \": the program names no file the generated project stores\");",
-   "verdict": "unreachable",
-   "reason": "The Hole / IllegalStateException is thrown by a file-store or paragraph lookup reached only by a file command or a HANDLE label; ACCTCTRL issues none."
-  },
-  {
-   "id": "2e75175722",
-   "op": "NEG",
-   "line": 181,
-   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
-   "after": "if (!(CicsTask.undefinableFile(name) || task.undefinedInRegion(name))) {",
-   "verdict": "unreachable",
-   "reason": "ACCTCTRL's store(name), the CicsTask.undefinableFile test negated: nothing in this port calls store() (every `store(` call is Cobol.store), and the program's only commands are its SQL SELECT and EXEC CICS RETURN, so no file command looks a store up.",
+   "reason": "This mutant drops line 174 inside pack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
    "tried": [
-    "plain-count-atk"
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
    ]
   },
   {
-   "id": "66ecffbdf5",
-   "op": "COR",
-   "line": 181,
-   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
-   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "id": "b7576cc0e0",
+   "op": "CON",
+   "line": 174,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f58_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), f58_WS_ORIG_DATE, CS);",
    "verdict": "unreachable",
-   "reason": "ACCTCTRL's store(name), the CicsTask.undefinableFile test with || turned into &&: nothing in this port calls store() (every `store(` call is Cobol.store), and the program's only commands are its SQL SELECT and EXEC CICS RETURN, so no file command looks a store up.",
+   "reason": "This mutant shifts a constant in line 174 inside pack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
    "tried": [
-    "plain-count-atk"
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
    ]
   },
   {
-   "id": "c4ffe4a466",
-   "op": "LIT",
-   "line": 181,
-   "before": "throw new Hole(\"CICS file \" + name + \": the program names no file the generated project stores\");",
-   "after": "throw new Hole(\"CICS file \" + name + \"X the program names no file the generated project stores\");",
+   "id": "f66872afe7",
+   "op": "CON",
+   "line": 174,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f58_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false), f58_WS_ORIG_DATE, CS);",
    "verdict": "unreachable",
-   "reason": "The Hole / IllegalStateException is thrown by a file-store or paragraph lookup reached only by a file command or a HANDLE label; ACCTCTRL issues none."
+   "reason": "This mutant shifts a constant in line 174 inside pack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "9d387114ec",
+   "op": "CON",
+   "line": 175,
+   "before": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
+   "after": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 175 inside pack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "fb0281ba80",
+   "op": "CON",
+   "line": 175,
+   "before": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
+   "after": "return Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 175 inside pack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "210ce3b833",
+   "op": "DEL",
+   "line": 180,
+   "before": "f58_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "/* f58_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "This mutant drops line 180 inside unpack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "3d719e12f3",
+   "op": "CON",
+   "line": 180,
+   "before": "f58_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "f58_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 180 inside unpack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "b00e9a7325",
+   "op": "CON",
+   "line": 180,
+   "before": "f58_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "f58_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false), CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 180 inside unpack_f58, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
   },
   {
    "id": "6d55de8e66",
@@ -1003,114 +969,6 @@
    "after": "java.util.Map.entry(\"PREMIERE\", 1)",
    "verdict": "unreachable",
    "reason": "PARAGRAPHS/paragraph() is reached only from condition() via a HANDLE label lookup; ACCTCTRL has no HANDLE and raises no condition"
-  },
-  {
-   "id": "18bc72a53c",
-   "op": "NEG",
-   "line": 201,
-   "before": "if (i == null) {",
-   "after": "if (!(i == null)) {",
-   "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ACCTCTRL issues only EXEC CICS RETURN, which raises none"
-  },
-  {
-   "id": "9f69be16f0",
-   "op": "ROR",
-   "line": 201,
-   "before": "if (i == null) {",
-   "after": "if (i != null) {",
-   "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ACCTCTRL issues only EXEC CICS RETURN, which raises none"
-  },
-  {
-   "id": "a779150b3e",
-   "op": "LIT",
-   "line": 202,
-   "before": "throw new IllegalStateException(\"no paragraph \" + name);",
-   "after": "throw new IllegalStateException(\"Xo paragraph \" + name);",
-   "verdict": "unreachable",
-   "reason": "The Hole / IllegalStateException is thrown by a file-store or paragraph lookup reached only by a file command or a HANDLE label; ACCTCTRL issues none."
-  },
-  {
-   "id": "0b968adae3",
-   "op": "ROR",
-   "line": 214,
-   "before": "if (h != null) {",
-   "after": "if (h == null) {",
-   "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ACCTCTRL issues only EXEC CICS RETURN, which raises none"
-  },
-  {
-   "id": "0f44a71f95",
-   "op": "NEG",
-   "line": 214,
-   "before": "if (h != null) {",
-   "after": "if (!(h != null)) {",
-   "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ACCTCTRL issues only EXEC CICS RETURN, which raises none"
-  },
-  {
-   "id": "ae2372df4a",
-   "op": "NEG",
-   "line": 217,
-   "before": "if (DetCics.ignoredByDefault(cond)) {",
-   "after": "if (!(DetCics.ignoredByDefault(cond))) {",
-   "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ACCTCTRL issues only EXEC CICS RETURN, which raises none"
-  },
-  {
-   "id": "c51fe91cab",
-   "op": "CON",
-   "line": 218,
-   "before": "return -1;",
-   "after": "return -2;",
-   "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ACCTCTRL issues only EXEC CICS RETURN, which raises none"
-  },
-  {
-   "id": "a3d3f6b9b5",
-   "op": "LIT",
-   "line": 220,
-   "before": "Integer error = handlers.get(\"ERROR\");",
-   "after": "Integer error = handlers.get(\"XRROR\");",
-   "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ACCTCTRL issues only EXEC CICS RETURN, which raises none"
-  },
-  {
-   "id": "8c834005d0",
-   "op": "ROR",
-   "line": 221,
-   "before": "if (error != null) {",
-   "after": "if (error == null) {",
-   "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ACCTCTRL issues only EXEC CICS RETURN, which raises none"
-  },
-  {
-   "id": "fc4949b7ff",
-   "op": "NEG",
-   "line": 221,
-   "before": "if (error != null) {",
-   "after": "if (!(error != null)) {",
-   "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ACCTCTRL issues only EXEC CICS RETURN, which raises none"
-  },
-  {
-   "id": "212294aa03",
-   "op": "ROR",
-   "line": 225,
-   "before": "if (label == null) {",
-   "after": "if (label != null) {",
-   "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ACCTCTRL issues only EXEC CICS RETURN, which raises none"
-  },
-  {
-   "id": "c53d906517",
-   "op": "NEG",
-   "line": 225,
-   "before": "if (label == null) {",
-   "after": "if (!(label == null)) {",
-   "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ACCTCTRL issues only EXEC CICS RETURN, which raises none"
   },
   {
    "id": "d40b45b571",
@@ -1482,13 +1340,172 @@
    "reason": "fill_ is called here by out_AcctctrlDfhcommarea, which nothing calls: the port returns the DTO through caBack (line 358), whose fill_ call the dto_entry scenarios kill"
   },
   {
-   "id": "5bc318026c",
+   "id": "eb62bf14f6",
+   "op": "LIT",
+   "line": 273,
+   "before": "f2_DATA_STORE_TYPE = \" \";",
+   "after": "f2_DATA_STORE_TYPE = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f2_DATA_STORE_TYPE is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "a71529e1f4",
+   "op": "LIT",
+   "line": 275,
+   "before": "f6_EXIT_DB2_READ = \"N\";",
+   "after": "f6_EXIT_DB2_READ = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f6_EXIT_DB2_READ is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "1276b15251",
+   "op": "LIT",
+   "line": 276,
+   "before": "f7_WS_V_RETRIED = \"N\";",
+   "after": "f7_WS_V_RETRIED = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f7_WS_V_RETRIED is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "58a91b7729",
+   "op": "LIT",
+   "line": 277,
+   "before": "f8_WS_D_RETRIED = \"N\";",
+   "after": "f8_WS_D_RETRIED = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f8_WS_D_RETRIED is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "0f1a7bf51b",
+   "op": "LIT",
+   "line": 278,
+   "before": "f11_WS_TEST_KEY = \"    \";",
+   "after": "f11_WS_TEST_KEY = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "f11_WS_TEST_KEY is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "e436f00c6c",
+   "op": "LIT",
+   "line": 280,
+   "before": "f14_WS_ACCOUNT_RANGE_TOP = \" \";",
+   "after": "f14_WS_ACCOUNT_RANGE_TOP = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f14_WS_ACCOUNT_RANGE_TOP is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "8a5b1fba5a",
+   "op": "LIT",
+   "line": 281,
+   "before": "f15_WS_ACCOUNT_RANGE_MIDDLE = \" \";",
+   "after": "f15_WS_ACCOUNT_RANGE_MIDDLE = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f15_WS_ACCOUNT_RANGE_MIDDLE is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "c3e62c733d",
+   "op": "LIT",
+   "line": 282,
+   "before": "f16_WS_ACCOUNT_RANGE_BOTTOM = \" \";",
+   "after": "f16_WS_ACCOUNT_RANGE_BOTTOM = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f16_WS_ACCOUNT_RANGE_BOTTOM is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "d705461ec3",
+   "op": "LIT",
+   "line": 283,
+   "before": "f18_WS_SORT_DIV1 = \"  \";",
+   "after": "f18_WS_SORT_DIV1 = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f18_WS_SORT_DIV1 is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "0f844dd085",
+   "op": "LIT",
+   "line": 284,
+   "before": "f19_WS_SORT_DIV2 = \"  \";",
+   "after": "f19_WS_SORT_DIV2 = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f19_WS_SORT_DIV2 is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "fb762b6ce6",
+   "op": "LIT",
+   "line": 285,
+   "before": "f20_WS_SORT_DIV3 = \"  \";",
+   "after": "f20_WS_SORT_DIV3 = \"X \";",
+   "verdict": "equivalent",
+   "reason": "f20_WS_SORT_DIV3 is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "444f5b79fb",
    "op": "DEL",
    "line": 287,
-   "before": "System.arraycopy(IMAGE_s_DATA_STORE_TYPE, 0, s_DATA_STORE_TYPE.bytes, 0, IMAGE_s_DATA_STORE_TYPE.length);",
-   "after": "/* System.arraycopy(IMAGE_s_DATA_STORE_TYPE, 0, s_DATA_STORE_TYPE.bytes, 0, IMAGE_s_DATA_STORE_TYPE.length); */",
+   "before": "f22_WS_ACCT_REC_LEN = 0L;",
+   "after": "/* f22_WS_ACCT_REC_LEN = 0L; */",
    "verdict": "equivalent",
-   "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
+   "reason": "every read of f22_WS_ACCT_REC_LEN follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "bd9efc1ee4",
+   "op": "LIT",
+   "line": 288,
+   "before": "f23_NCS_UPDATED = \"N\";",
+   "after": "f23_NCS_UPDATED = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f23_NCS_UPDATED is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
    "id": "f1093cc019",
@@ -1500,31 +1517,16 @@
    "reason": "initialState's copy of this image only supplies bytes the program overwrites before reading (ACCOUNT-KY's sort code by MOVE SORTCODE, HV-ACCOUNT-SORTCODE by the MOVE from it, SQLCA/HV-NUMBER-OF-ACCOUNTS by the SELECT); an unset (zero) storage gives the same results"
   },
   {
-   "id": "40b0910814",
+   "id": "181381eed8",
    "op": "DEL",
-   "line": 289,
-   "before": "System.arraycopy(IMAGE_s_EXIT_DB2_READ, 0, s_EXIT_DB2_READ.bytes, 0, IMAGE_s_EXIT_DB2_READ.length);",
-   "after": "/* System.arraycopy(IMAGE_s_EXIT_DB2_READ, 0, s_EXIT_DB2_READ.bytes, 0, IMAGE_s_EXIT_DB2_READ.length); */",
+   "line": 292,
+   "before": "f31_WS_CICS_RESP = 0L;",
+   "after": "/* f31_WS_CICS_RESP = 0L; */",
    "verdict": "equivalent",
-   "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
-  },
-  {
-   "id": "9b7e6b2fa5",
-   "op": "DEL",
-   "line": 290,
-   "before": "System.arraycopy(IMAGE_s_WS_V_RETRIED, 0, s_WS_V_RETRIED.bytes, 0, IMAGE_s_WS_V_RETRIED.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_V_RETRIED, 0, s_WS_V_RETRIED.bytes, 0, IMAGE_s_WS_V_RETRIED.length); */",
-   "verdict": "equivalent",
-   "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
-  },
-  {
-   "id": "6f095e06c9",
-   "op": "DEL",
-   "line": 291,
-   "before": "System.arraycopy(IMAGE_s_WS_D_RETRIED, 0, s_WS_D_RETRIED.bytes, 0, IMAGE_s_WS_D_RETRIED.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_D_RETRIED, 0, s_WS_D_RETRIED.bytes, 0, IMAGE_s_WS_D_RETRIED.length); */",
-   "verdict": "equivalent",
-   "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
+   "reason": "every read of f31_WS_CICS_RESP follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
   },
   {
    "id": "8971019f38",
@@ -1545,6 +1547,18 @@
    "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
   },
   {
+   "id": "dd6f4e42de",
+   "op": "DEL",
+   "line": 293,
+   "before": "f32_WS_CICS_RESP2 = 0L;",
+   "after": "/* f32_WS_CICS_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f32_WS_CICS_RESP2 follows a top-level store of it in its own method; the initial value is never read",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
    "id": "929945068c",
    "op": "DEL",
    "line": 294,
@@ -1554,49 +1568,69 @@
    "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
   },
   {
-   "id": "ccf1cac6b1",
+   "id": "f8964b80aa",
    "op": "DEL",
+   "line": 294,
+   "before": "f55_HV_NUMBER_OF_ACCOUNTS = 0L;",
+   "after": "/* f55_HV_NUMBER_OF_ACCOUNTS = 0L; */",
+   "verdict": "equivalent",
+   "reason": "HV-NUMBER-OF-ACCOUNTS is read only by the MOVE under SQLCODE = ZERO, after unpack_f55_HV_NUMBER_OF_ACCOUNTS has stored it from the SELECT's row, so the initial or stale value is never seen",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "4271f1d6df",
+   "op": "LIT",
    "line": 295,
-   "before": "System.arraycopy(IMAGE_s_WS_DISP_ACCT_NO_VAL, 0, s_WS_DISP_ACCT_NO_VAL.bytes, 0, IMAGE_s_WS_DISP_ACCT_NO_VAL.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_DISP_ACCT_NO_VAL, 0, s_WS_DISP_ACCT_NO_VAL.bytes, 0, IMAGE_s_WS_DISP_ACCT_NO_VAL.length); */",
+   "before": "f66_WS_ORIG_DATE_DD_X = \"  \";",
+   "after": "f66_WS_ORIG_DATE_DD_X = \"X \";",
    "verdict": "equivalent",
-   "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
+   "reason": "f66_WS_ORIG_DATE_DD_X is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
-   "id": "92c730020c",
-   "op": "DEL",
+   "id": "ab20bcdaf1",
+   "op": "LIT",
    "line": 296,
-   "before": "System.arraycopy(IMAGE_s_WS_ACCT_REC_LEN, 0, s_WS_ACCT_REC_LEN.bytes, 0, IMAGE_s_WS_ACCT_REC_LEN.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_ACCT_REC_LEN, 0, s_WS_ACCT_REC_LEN.bytes, 0, IMAGE_s_WS_ACCT_REC_LEN.length); */",
+   "before": "f68_WS_ORIG_DATE_MM_X = \"  \";",
+   "after": "f68_WS_ORIG_DATE_MM_X = \"X \";",
    "verdict": "equivalent",
-   "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
+   "reason": "f68_WS_ORIG_DATE_MM_X is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
-   "id": "a6497fc142",
-   "op": "DEL",
+   "id": "f74462d67c",
+   "op": "LIT",
    "line": 297,
-   "before": "System.arraycopy(IMAGE_s_NCS_UPDATED, 0, s_NCS_UPDATED.bytes, 0, IMAGE_s_NCS_UPDATED.length);",
-   "after": "/* System.arraycopy(IMAGE_s_NCS_UPDATED, 0, s_NCS_UPDATED.bytes, 0, IMAGE_s_NCS_UPDATED.length); */",
+   "before": "f70_WS_ORIG_DATE_YYYY_X = \"    \";",
+   "after": "f70_WS_ORIG_DATE_YYYY_X = \"X   \";",
    "verdict": "equivalent",
-   "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
+   "reason": "f70_WS_ORIG_DATE_YYYY_X is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
-   "id": "79dcebe921",
-   "op": "DEL",
+   "id": "460eb48da1",
+   "op": "LIT",
    "line": 298,
-   "before": "System.arraycopy(IMAGE_s_WS_EIBTASKN12, 0, s_WS_EIBTASKN12.bytes, 0, IMAGE_s_WS_EIBTASKN12.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_EIBTASKN12, 0, s_WS_EIBTASKN12.bytes, 0, IMAGE_s_WS_EIBTASKN12.length); */",
+   "before": "f77_WS_ABEND_PGM = \"ABNDPROC\";",
+   "after": "f77_WS_ABEND_PGM = \"XBNDPROC\";",
    "verdict": "equivalent",
-   "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
-  },
-  {
-   "id": "b850180902",
-   "op": "DEL",
-   "line": 299,
-   "before": "System.arraycopy(IMAGE_s_PROCTRAN_RETRY, 0, s_PROCTRAN_RETRY.bytes, 0, IMAGE_s_PROCTRAN_RETRY.length);",
-   "after": "/* System.arraycopy(IMAGE_s_PROCTRAN_RETRY, 0, s_PROCTRAN_RETRY.bytes, 0, IMAGE_s_PROCTRAN_RETRY.length); */",
-   "verdict": "equivalent",
-   "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
+   "reason": "f77_WS_ABEND_PGM is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
    "id": "855761225e",
@@ -1608,31 +1642,75 @@
    "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
   },
   {
-   "id": "e27f32bda5",
-   "op": "DEL",
+   "id": "e672907884",
+   "op": "LIT",
    "line": 301,
-   "before": "System.arraycopy(IMAGE_s_HIGHEST_ACCT_NUMBER, 0, s_HIGHEST_ACCT_NUMBER.bytes, 0, IMAGE_s_HIGHEST_ACCT_NUMBER.length);",
-   "after": "/* System.arraycopy(IMAGE_s_HIGHEST_ACCT_NUMBER, 0, s_HIGHEST_ACCT_NUMBER.bytes, 0, IMAGE_s_HIGHEST_ACCT_NUMBER.length); */",
+   "before": "f82_ABND_APPLID = \"        \";",
+   "after": "f82_ABND_APPLID = \"X       \";",
    "verdict": "equivalent",
-   "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
+   "reason": "f82_ABND_APPLID is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
-   "id": "7042f9b58b",
-   "op": "DEL",
+   "id": "229a289178",
+   "op": "LIT",
    "line": 302,
-   "before": "System.arraycopy(IMAGE_s_WS_CICS_RESP, 0, s_WS_CICS_RESP.bytes, 0, IMAGE_s_WS_CICS_RESP.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_CICS_RESP, 0, s_WS_CICS_RESP.bytes, 0, IMAGE_s_WS_CICS_RESP.length); */",
+   "before": "f83_ABND_TRANID = \"    \";",
+   "after": "f83_ABND_TRANID = \"X   \";",
    "verdict": "equivalent",
-   "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
+   "reason": "f83_ABND_TRANID is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
-   "id": "2f345f9adf",
-   "op": "DEL",
+   "id": "a00e8ce20d",
+   "op": "LIT",
    "line": 303,
-   "before": "System.arraycopy(IMAGE_s_WS_CICS_RESP2, 0, s_WS_CICS_RESP2.bytes, 0, IMAGE_s_WS_CICS_RESP2.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_CICS_RESP2, 0, s_WS_CICS_RESP2.bytes, 0, IMAGE_s_WS_CICS_RESP2.length); */",
+   "before": "f58_WS_ORIG_DATE = \"          \";",
+   "after": "f58_WS_ORIG_DATE = \"X         \";",
    "verdict": "equivalent",
-   "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
+   "reason": "The blank initial WS-ORIG-DATE (line 303) is only read by pack_f58, which is called from the never-performed POPULATE-TIME-DATE section, so its first character is never observed.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "de33d3ad8a",
+   "op": "LIT",
+   "line": 303,
+   "before": "f84_ABND_DATE = \"          \";",
+   "after": "f84_ABND_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "f84_ABND_DATE is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
+   "id": "3bf72fa2e2",
+   "op": "LIT",
+   "line": 304,
+   "before": "f85_ABND_TIME = \"        \";",
+   "after": "f85_ABND_TIME = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "f85_ABND_TIME is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
    "id": "ea4522f240",
@@ -1642,6 +1720,19 @@
    "after": "/* System.arraycopy(IMAGE_s_SQLCA, 0, s_SQLCA.bytes, 0, IMAGE_s_SQLCA.length); */",
    "verdict": "equivalent",
    "reason": "initialState's copy of this image only supplies bytes the program overwrites before reading (ACCOUNT-KY's sort code by MOVE SORTCODE, HV-ACCOUNT-SORTCODE by the MOVE from it, SQLCA/HV-NUMBER-OF-ACCOUNTS by the SELECT); an unset (zero) storage gives the same results"
+  },
+  {
+   "id": "1eeb5dbd4d",
+   "op": "LIT",
+   "line": 305,
+   "before": "f86_ABND_CODE = \"    \";",
+   "after": "f86_ABND_CODE = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "f86_ABND_CODE is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
    "id": "b8f7049859",
@@ -1660,6 +1751,19 @@
    "after": "/* System.arraycopy(IMAGE_s_HV_ACCOUNT_SORTCODE, 0, s_HV_ACCOUNT_SORTCODE.bytes, 0, IMAGE_s_HV_ACCOUNT_SORTCODE.length); */",
    "verdict": "equivalent",
    "reason": "initialState's copy of this image only supplies bytes the program overwrites before reading (ACCOUNT-KY's sort code by MOVE SORTCODE, HV-ACCOUNT-SORTCODE by the MOVE from it, SQLCA/HV-NUMBER-OF-ACCOUNTS by the SELECT); an unset (zero) storage gives the same results"
+  },
+  {
+   "id": "d38f82afe7",
+   "op": "LIT",
+   "line": 306,
+   "before": "f87_ABND_PROGRAM = \"        \";",
+   "after": "f87_ABND_PROGRAM = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "f87_ABND_PROGRAM is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
    "id": "1b969c8fc0",
@@ -1689,20 +1793,24 @@
    "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
   },
   {
+   "id": "a8935026a3",
+   "op": "LIT",
+   "line": 310,
+   "before": "f91_ABND_FREEFORM = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+   "after": "f91_ABND_FREEFORM = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";",
+   "verdict": "equivalent",
+   "reason": "f91_ABND_FREEFORM is never read: its only reference in the whole port is this initialState assignment, and it is in no record image, so its initial value reaches no output",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
+  },
+  {
    "id": "fbd526f647",
    "op": "DEL",
    "line": 310,
    "before": "System.arraycopy(IMAGE_s_WS_TIME_DATA, 0, s_WS_TIME_DATA.bytes, 0, IMAGE_s_WS_TIME_DATA.length);",
    "after": "/* System.arraycopy(IMAGE_s_WS_TIME_DATA, 0, s_WS_TIME_DATA.bytes, 0, IMAGE_s_WS_TIME_DATA.length); */",
-   "verdict": "equivalent",
-   "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
-  },
-  {
-   "id": "2bd6c7f700",
-   "op": "DEL",
-   "line": 311,
-   "before": "System.arraycopy(IMAGE_s_WS_ABEND_PGM, 0, s_WS_ABEND_PGM.bytes, 0, IMAGE_s_WS_ABEND_PGM.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_ABEND_PGM, 0, s_WS_ABEND_PGM.bytes, 0, IMAGE_s_WS_ABEND_PGM.length); */",
    "verdict": "equivalent",
    "reason": "the image of a working-storage item the program never reads before writing (see the IMAGE entries), so zeroed storage gives the same results"
   },
@@ -1741,19 +1849,6 @@
    "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
    "verdict": "equivalent",
    "reason": "ACCTCTRL never reads the EIB or RETURN-CODE and neither storage is compared"
-  },
-  {
-   "id": "c3eb2c6341",
-   "op": "CON",
-   "line": 334,
-   "before": "calen = DetCics.eibCalen(task, 98);",
-   "after": "calen = DetCics.eibCalen(task, 99);",
-   "verdict": "equivalent",
-   "reason": "calen = eibCalen(task, 98) is the default EIBCALEN of a typed COMMAREA (the layout is 98 bytes); ACCTCTRL.cbl never reads EIBCALEN, and 98 vs 99 both leave `calen < storage length` false (the exact-COMMAREA truncation and the PastFrom path need calen under 98), so no byte differs either way. An explicit commarea_length overrides the default. 2 typed-entry scenarios (filled COMMAREA, byte path and DTO path) tried on the oracle: none separates it; an explicit 97 or 99 is refused by the oracle (X23), and the main case's eibcalen-45/46/full scenarios cover the explicit lengths.",
-   "tried": [
-    "calen-default-dto-try",
-    "calen-default-filled-try"
-   ]
   },
   {
    "id": "202a212cf6",
@@ -1808,6 +1903,31 @@
    "after": "Cobol.store(f113_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
    "reason": "ACCTCTRL's PROCEDURE DIVISION never reads the EIB (no EIB field is referenced), so the value stored in EIBTRNID/EIBTASKN/EIBDATE/EIBTIME cannot show"
+  },
+  {
+   "id": "5b4e22162b",
+   "op": "CON",
+   "line": 349,
+   "before": ".typed(AcctctrlDfhcommarea.class, 98, (dto, area) -> in_AcctctrlDfhcommarea(dto, area, 0), (dto, area) -> fill_AcctctrlDfhcommarea(dto, area, 0))",
+   "after": ".typed(AcctctrlDfhcommarea.class, 99, (dto, area) -> in_AcctctrlDfhcommarea(dto, area, 0), (dto, area) -> fill_AcctctrlDfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the typed size only sets EIBCALEN when the task states none, EIBCALEN is never read and both sizes are positive: the other size is never seen",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "966d1f541a",
+   "op": "CON",
+   "line": 349,
+   "before": ".typed(AcctctrlDfhcommarea.class, 98, (dto, area) -> in_AcctctrlDfhcommarea(dto, area, 0), (dto, area) -> fill_AcctctrlDfhcommarea(dto, area, 0))",
+   "after": ".typed(AcctctrlDfhcommarea.class, 98, (dto, area) -> in_AcctctrlDfhcommarea(dto, area, 1), (dto, area) -> fill_AcctctrlDfhcommarea(dto, area, 0))",
+   "verdict": "equivalent",
+   "reason": "the DTO entry's bytes written at base 1 instead of 0 are cleared by WCD010's INITIALIZE DFHCOMMAREA (offsets 0-3 and 14-45) before any read, and the DTO is filled from those offsets only",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
    "id": "b4e137aecf",
@@ -1891,127 +2011,29 @@
    "reason": "the generated AID switch has only a default arm (no HANDLE AID, no DFHAID test), so either operand reaches the same arm"
   },
   {
-   "id": "27fb61fbea",
-   "op": "CON",
-   "line": 355,
-   "before": "int calen = 0;",
-   "after": "int calen = 1;",
-   "verdict": "equivalent",
-   "reason": "calen only reaches EIBCALEN (never read by the program) and the exactCommarea cut test; the scenarios with a stated length are answered by cx() before this default matters, and the default (the record's width, 98 or 99) makes the cut a no-op or a refused PastFrom the same on both sides"
-  },
-  {
-   "id": "3f8650c062",
-   "op": "CON",
-   "line": 357,
-   "before": "in_AcctctrlDfhcommarea(x, s_DFHCOMMAREA, 0);",
-   "after": "in_AcctctrlDfhcommarea(x, s_DFHCOMMAREA, 1);",
-   "verdict": "equivalent",
-   "reason": "in_AcctctrlDfhcommarea copies the DTO into the COMMAREA storage, and the program's first statement INITIALIZEs DFHCOMMAREA (every named item to zero or space; EIBCALEN is never tested) before anything reads it, so what in_ stores, or not, is overwritten (checked with the dto_entry scenarios, which hand the port the DTO alone and compare the DTO it gives back, over a COMMAREA full of the caller's values); the call's removal or a shifted base changes only bytes INITIALIZE then overwrites"
-  },
-  {
-   "id": "e552bf672a",
+   "id": "799060c89f",
    "op": "DEL",
-   "line": 357,
-   "before": "in_AcctctrlDfhcommarea(x, s_DFHCOMMAREA, 0);",
-   "after": "/* in_AcctctrlDfhcommarea(x, s_DFHCOMMAREA, 0); */",
+   "line": 352,
+   "before": "Cobol.store(f119_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);",
+   "after": "/* Cobol.store(f119_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS); */",
    "verdict": "equivalent",
-   "reason": "in_AcctctrlDfhcommarea copies the DTO into the COMMAREA storage, and the program's first statement INITIALIZEs DFHCOMMAREA (every named item to zero or space; EIBCALEN is never tested) before anything reads it, so what in_ stores, or not, is overwritten (checked with the dto_entry scenarios, which hand the port the DTO alone and compare the DTO it gives back, over a COMMAREA full of the caller's values); the call's removal or a shifted base changes only bytes INITIALIZE then overwrites"
-  },
-  {
-   "id": "a68c997289",
-   "op": "CON",
-   "line": 359,
-   "before": "calen = cx(task, 98);",
-   "after": "calen = cx(task, 99);",
-   "verdict": "equivalent",
-   "reason": "calen only reaches EIBCALEN (never read by the program) and the exactCommarea cut test; the scenarios with a stated length are answered by cx() before this default matters, and the default (the record's width, 98 or 99) makes the cut a no-op or a refused PastFrom the same on both sides"
-  },
-  {
-   "id": "5f0dd571ba",
-   "op": "DEL",
-   "line": 364,
-   "before": "s_DFHCOMMAREA.beyond = null;",
-   "after": "/* s_DFHCOMMAREA.beyond = null; */",
-   "verdict": "equivalent",
-   "reason": "ACCTCTRL's `beyond = null` reset deleted: `beyond` is read only by the raw-link copy-back, which sets `beyond` itself first, and by the end-area compare, which cuts the area to the entered length, so a stale tail is never inside the compared bytes (as GETCOMPY 02134c5f29, #8417). Ran the byte entry, the direct entry, the entry-only shape and the LINK bytes at 1985, 1986 and 2000 bytes (scenarios raw-entry-bytes-N, raw-entry-direct-N, entry-only-N, link-bytes-tail-past-storage-1/10/40: DFHCOMMAREA storage is 1985 bytes, so only an area over 1985 bytes reaches `beyond`; the earlier record-sized attempts never did) and all equal (slice 18).",
+   "reason": "f119_EIBCALEN is only stored into and no read EIB item shares its bytes: the stored value is never seen",
    "tried": [
-    "entry-only-1985",
-    "entry-only-1986",
-    "entry-only-2000",
-    "link-bytes-tail-past-storage-1",
-    "link-bytes-tail-past-storage-10",
-    "link-bytes-tail-past-storage-40",
-    "raw-entry-bytes-1985",
-    "raw-entry-bytes-1986",
-    "raw-entry-bytes-2000",
-    "raw-entry-direct-1985",
-    "raw-entry-direct-1986",
-    "raw-entry-direct-2000"
+    "eib-resp-unread"
    ]
   },
   {
-   "id": "8f8fcdc78e",
-   "op": "ROR",
-   "line": 368,
-   "before": "if (cb.length > s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (cb.length >= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "equivalent",
-   "reason": "ACCTCTRL's byte[] entry, `>` -> `>=` on the beyond test: at exactly the storage length `beyond` is an empty array instead of null, and the end-area compare appends zero bytes either way. Ran the byte entry, the direct entry, the entry-only shape and the LINK bytes at 1985, 1986 and 2000 bytes (scenarios raw-entry-bytes-N, raw-entry-direct-N, entry-only-N, link-bytes-tail-past-storage-1/10/40: DFHCOMMAREA storage is 1985 bytes, so only an area over 1985 bytes reaches `beyond`; the earlier record-sized attempts never did) and all equal (slice 18).",
-   "tried": [
-    "entry-only-1985",
-    "entry-only-1986",
-    "entry-only-2000",
-    "link-bytes-tail-past-storage-1",
-    "link-bytes-tail-past-storage-10",
-    "link-bytes-tail-past-storage-40",
-    "raw-entry-bytes-1985",
-    "raw-entry-bytes-1986",
-    "raw-entry-bytes-2000",
-    "raw-entry-direct-1985",
-    "raw-entry-direct-1986",
-    "raw-entry-direct-2000"
-   ]
-  },
-  {
-   "id": "e191f2a317",
-   "op": "ROR",
-   "line": 377,
-   "before": "s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "after": "s_DFHCOMMAREA.beyond = raw.length >= keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "verdict": "equivalent",
-   "reason": "ACCTCTRL's raw LINK area, `>` -> `>=` on the beyond copy: at exactly the storage length `beyond` is an empty array instead of null; the copy-back arraycopy moves zero bytes and nothing differs. Ran the byte entry, the direct entry, the entry-only shape and the LINK bytes at 1985, 1986 and 2000 bytes (scenarios raw-entry-bytes-N, raw-entry-direct-N, entry-only-N, link-bytes-tail-past-storage-1/10/40: DFHCOMMAREA storage is 1985 bytes, so only an area over 1985 bytes reaches `beyond`; the earlier record-sized attempts never did) and all equal (slice 18).",
-   "tried": [
-    "entry-only-1985",
-    "entry-only-1986",
-    "entry-only-2000",
-    "link-bytes-tail-past-storage-1",
-    "link-bytes-tail-past-storage-10",
-    "link-bytes-tail-past-storage-40",
-    "raw-entry-bytes-1985",
-    "raw-entry-bytes-1986",
-    "raw-entry-bytes-2000",
-    "raw-entry-direct-1985",
-    "raw-entry-direct-1986",
-    "raw-entry-direct-2000"
-   ]
-  },
-  {
-   "id": "48df5b2eb1",
-   "op": "ROR",
-   "line": 379,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (task.exactCommarea() && calen <= s_DFHCOMMAREA.bytes.length) {",
-   "verdict": "equivalent",
-   "reason": "calen == the 98-byte storage would only copy the full area to an array of its own length and restore it; the result is the same bytes either way"
-  },
-  {
-   "id": "c14f11a161",
+   "id": "d5b2efab15",
    "op": "DEL",
-   "line": 386,
-   "before": "Cobol.store(f119_EIBCALEN, BigDecimal.valueOf(calen), false, CS);",
-   "after": "/* Cobol.store(f119_EIBCALEN, BigDecimal.valueOf(calen), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "EIBCALEN is stored for the program to read; ACCTCTRL references no EIB field, so the stored value cannot show"
+   "line": 361,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "unreachable",
+   "reason": "the fallback runs only when !task.ended(); p1 performs GET-ME-OUT-OF-HERE, whose RETURN has already ended the task (and run caBack), so it never runs",
+   "tried": [
+    "atk-empty-fail",
+    "atk-full"
+   ]
   },
   {
    "id": "1a1ae936fa",
@@ -2032,33 +2054,6 @@
    "reason": "p0 (PREMIERE) is empty and returns 1, so starting at paragraph 1 (P010) or stopping at thru 12 runs the same P010 and its RETURN (p10 throws Goback before anything after it)"
   },
   {
-   "id": "3d132a59f2",
-   "op": "LIT",
-   "line": 397,
-   "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
-   "after": "throw new DetCics.PastFrom(\"XOMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
-   "verdict": "equivalent",
-   "reason": "the PastFrom text is diagnostic: a scenario whose run raises it is refused on both sides and no event is compared"
-  },
-  {
-   "id": "74693ae8e3",
-   "op": "LIT",
-   "line": 397,
-   "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
-   "after": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \"Xbytes): not modelled\");",
-   "verdict": "equivalent",
-   "reason": "the PastFrom text is diagnostic: a scenario whose run raises it is refused on both sides and no event is compared"
-  },
-  {
-   "id": "97f134e193",
-   "op": "DEL",
-   "line": 404,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "unreachable",
-   "reason": "The fallback runs only when !task.ended(); p10's RETURN has already ended the task (and run caBack), so it never runs"
-  },
-  {
    "id": "fa3c9cabba",
    "op": "DEL",
    "line": 408,
@@ -2068,184 +2063,149 @@
    "reason": "the restore of the compile mode in runTask's finally matters only to code that runs after the task in the same JVM; every entry point sets the mode itself before it runs a program"
   },
   {
-   "id": "6437fc0530",
-   "op": "DEL",
-   "line": 409,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "the restore of the compile mode in runTask's finally matters only to code that runs after the task in the same JVM; every entry point sets the mode itself before it runs a program"
-  },
-  {
-   "id": "0473421feb",
-   "op": "DEL",
-   "line": 410,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "the restore of the compile mode in runTask's finally matters only to code that runs after the task in the same JVM; every entry point sets the mode itself before it runs a program"
-  },
-  {
-   "id": "5ba9f085a7",
-   "op": "DEL",
-   "line": 445,
-   "before": "super(null, null, false, false);",
-   "after": "/* super(null, null, false, false); */",
-   "verdict": "equivalent",
-   "reason": "Only the exception's message and stack-trace suppression: nothing reads either (Goback / PerformExit are control flow)."
-  },
-  {
-   "id": "da53c57c90",
+   "id": "82e994b133",
    "op": "CON",
-   "line": 479,
-   "before": "private int[] performThru = new int[64];",
-   "after": "private int[] performThru = new int[65];",
-   "verdict": "unreachable",
-   "reason": "The stack grows only when 64 PERFORMs are active at once; this program nests at most two."
+   "line": 425,
+   "before": "protected int paragraphCount() { return 12; }",
+   "after": "protected int paragraphCount() { return 13; }",
+   "verdict": "equivalent",
+   "reason": "`next == 12` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 11 is reached only as a PERFORM's thru, which returns before the count is read",
+   "tried": [
+    "flow-plumbing"
+   ]
   },
   {
-   "id": "d19e667079",
+   "id": "67734b774a",
    "op": "DEL",
-   "line": 488,
-   "before": "super(null, null, false, false);",
-   "after": "/* super(null, null, false, false); */",
-   "verdict": "equivalent",
-   "reason": "Only the exception's message and stack-trace suppression: nothing reads either (Goback / PerformExit are control flow)."
-  },
-  {
-   "id": "2cd8c8e306",
-   "op": "AOR",
-   "line": 499,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
+   "line": 534,
+   "before": "f57_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "/* f57_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS); */",
    "verdict": "unreachable",
-   "reason": "performThru grows only when 64 PERFORMs are active at once; this program nests at most two"
+   "reason": "Removing the ASKTIME store into WS-U-TIME (port line 534) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
   },
   {
-   "id": "34c71e05ff",
+   "id": "81d037691e",
+   "op": "CON",
+   "line": 534,
+   "before": "f57_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f57_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 1, true, false, CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a constant in the ASKTIME store into WS-U-TIME (port line 534) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "d0c49885ae",
+   "op": "CON",
+   "line": 534,
+   "before": "f57_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f57_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 16, 0, true, false, CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a constant in the ASKTIME store into WS-U-TIME (port line 534) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "a240bd0726",
    "op": "DEL",
-   "line": 499,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */",
+   "line": 536,
+   "before": "pack_f58_WS_ORIG_DATE();",
+   "after": "/* pack_f58_WS_ORIG_DATE(); */",
    "verdict": "unreachable",
-   "reason": "performThru grows only when 64 PERFORMs are active at once; this program nests at most two"
+   "reason": "Removing the pack of WS-ORIG-DATE before FORMATTIME (port line 536) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
   },
   {
-   "id": "c8e52e960a",
-   "op": "CON",
-   "line": 499,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);",
+   "id": "a2442f818a",
+   "op": "LIT",
+   "line": 537,
+   "before": "Cobol.move(CicsTask.formatDate(f57_WS_U_TIME.longValue(), \"DDMMYYYY\", \"/\"), pack_f58_WS_ORIG_DATE(), CS);",
+   "after": "Cobol.move(CicsTask.formatDate(f57_WS_U_TIME.longValue(), \"DDMMYYYY\", \"X\"), pack_f58_WS_ORIG_DATE(), CS);",
    "verdict": "unreachable",
-   "reason": "performThru grows only when 64 PERFORMs are active at once; this program nests at most two"
+   "reason": "Altering a literal in the FORMATTIME DDMMYYYY move into WS-ORIG-DATE (port line 537) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
   },
   {
-   "id": "14a76970f2",
-   "op": "CON",
-   "line": 506,
-   "before": "boolean jumped = (next & GOTO) != 0;",
-   "after": "boolean jumped = (next & GOTO) != 1;",
-   "verdict": "equivalent",
-   "reason": "ACCTCTRL has no GO TO. With `jumped` forced or the range-end return skipped, PERFORM 3..5 does not return at paragraph 5 (WCD999) and falls through 6..10: POPULATE-TIME-DATE's ASKTIME/FORMATTIME write only items nothing reads, and GET-ME-OUT-OF-HERE's RETURN fires with the COMMAREA already filled by WCD010, the same RETURN the original reaches after the second PERFORM"
+   "id": "dd7cdeca86",
+   "op": "LIT",
+   "line": 537,
+   "before": "Cobol.move(CicsTask.formatDate(f57_WS_U_TIME.longValue(), \"DDMMYYYY\", \"/\"), pack_f58_WS_ORIG_DATE(), CS);",
+   "after": "Cobol.move(CicsTask.formatDate(f57_WS_U_TIME.longValue(), \"XDMMYYYY\", \"/\"), pack_f58_WS_ORIG_DATE(), CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a literal in the FORMATTIME DDMMYYYY move into WS-ORIG-DATE (port line 537) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
   },
   {
-   "id": "fe44547d96",
-   "op": "ROR",
-   "line": 506,
-   "before": "boolean jumped = (next & GOTO) != 0;",
-   "after": "boolean jumped = (next & GOTO) == 0;",
-   "verdict": "equivalent",
-   "reason": "ACCTCTRL has no GO TO. With `jumped` forced or the range-end return skipped, PERFORM 3..5 does not return at paragraph 5 (WCD999) and falls through 6..10: POPULATE-TIME-DATE's ASKTIME/FORMATTIME write only items nothing reads, and GET-ME-OUT-OF-HERE's RETURN fires with the COMMAREA already filled by WCD010, the same RETURN the original reaches after the second PERFORM"
-  },
-  {
-   "id": "bfdabea88f",
-   "op": "NEG",
-   "line": 508,
-   "before": "if (!jumped) {",
-   "after": "if (!(!jumped)) {",
-   "verdict": "equivalent",
-   "reason": "ACCTCTRL has no GO TO. With `jumped` forced or the range-end return skipped, PERFORM 3..5 does not return at paragraph 5 (WCD999) and falls through 6..10: POPULATE-TIME-DATE's ASKTIME/FORMATTIME write only items nothing reads, and GET-ME-OUT-OF-HERE's RETURN fires with the COMMAREA already filled by WCD010, the same RETURN the original reaches after the second PERFORM"
-  },
-  {
-   "id": "306ea99fb3",
+   "id": "bffba08a24",
    "op": "DEL",
-   "line": 510,
-   "before": "return;",
-   "after": "/* return; */",
-   "verdict": "equivalent",
-   "reason": "ACCTCTRL has no GO TO. With `jumped` forced or the range-end return skipped, PERFORM 3..5 does not return at paragraph 5 (WCD999) and falls through 6..10: POPULATE-TIME-DATE's ASKTIME/FORMATTIME write only items nothing reads, and GET-ME-OUT-OF-HERE's RETURN fires with the COMMAREA already filled by WCD010, the same RETURN the original reaches after the second PERFORM"
-  },
-  {
-   "id": "023f8908ed",
-   "op": "ROR",
-   "line": 512,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d > 0; d--) {",
-   "verdict": "equivalent",
-   "reason": "the scan looks for an outer active PERFORM whose range ends at the paragraph just run; the only outer range is perform(0, 11) from runTask, whose end (paragraph 11) is never run (p10 throws Goback), so the scan never finds a match whatever its bounds"
-  },
-  {
-   "id": "90676fa647",
-   "op": "CON",
-   "line": 512,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 2; d >= 0; d--) {",
-   "verdict": "equivalent",
-   "reason": "the scan looks for an outer active PERFORM whose range ends at the paragraph just run; the only outer range is perform(0, 11) from runTask, whose end (paragraph 11) is never run (p10 throws Goback), so the scan never finds a match whatever its bounds"
-  },
-  {
-   "id": "ed1f215e90",
-   "op": "CON",
-   "line": 512,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d >= 1; d--) {",
-   "verdict": "equivalent",
-   "reason": "the scan looks for an outer active PERFORM whose range ends at the paragraph just run; the only outer range is perform(0, 11) from runTask, whose end (paragraph 11) is never run (p10 throws Goback), so the scan never finds a match whatever its bounds"
-  },
-  {
-   "id": "a281713ccf",
-   "op": "ROR",
-   "line": 518,
-   "before": "if (next >= 12) {",
-   "after": "if (next > 12) {",
-   "verdict": "equivalent",
-   "reason": "next reaches 12 only if p11 returns it; p11 is never run (p10 throws Goback first), so the bound >= 12 vs > 12 / >= 13 is never decided"
-  },
-  {
-   "id": "ae9d91dfae",
-   "op": "CON",
-   "line": 518,
-   "before": "if (next >= 12) {",
-   "after": "if (next >= 13) {",
-   "verdict": "equivalent",
-   "reason": "next reaches 12 only if p11 returns it; p11 is never run (p10 throws Goback first), so the bound >= 12 vs > 12 / >= 13 is never decided"
-  },
-  {
-   "id": "43307d6028",
-   "op": "NEG",
-   "line": 524,
-   "before": "if (e.depth != mine) {",
-   "after": "if (!(e.depth != mine)) {",
+   "line": 539,
+   "before": "unpack_f58_WS_ORIG_DATE();",
+   "after": "/* unpack_f58_WS_ORIG_DATE(); */",
    "verdict": "unreachable",
-   "reason": "PerformExit is thrown only when control reaches the end of an outer active PERFORM range; there is no outer PERFORM, so the catch never runs"
-  },
-  {
-   "id": "f1800956c6",
-   "op": "ROR",
-   "line": 524,
-   "before": "if (e.depth != mine) {",
-   "after": "if (e.depth == mine) {",
-   "verdict": "unreachable",
-   "reason": "PerformExit is thrown only when control reaches the end of an outer active PERFORM range; there is no outer PERFORM, so the catch never runs"
-  },
-  {
-   "id": "2c6fc57cba",
-   "op": "DEL",
-   "line": 528,
-   "before": "performDepth = mine;",
-   "after": "/* performDepth = mine; */",
-   "verdict": "equivalent",
-   "reason": "performDepth is restored to `mine` by the finally; a stale depth only leaves one more entry for the next PERFORM to scan (an end of 5), which never equals the paragraph just run (9)"
+   "reason": "Removing the unpack of WS-ORIG-DATE after FORMATTIME (port line 539) changes a statement that cannot execute: ACCTCTRL's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
   },
   {
    "id": "92c226ebfc",

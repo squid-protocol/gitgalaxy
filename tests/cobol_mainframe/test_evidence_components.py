@@ -254,7 +254,7 @@ def test_a_det_module_change_stales_the_cases_that_import_it_or_translate_with_i
     harness imports no more of det than cics / cvda / source and what those import). gen.py: since #7153 no det.cics
     module imports it back, so it is the drivers' own, the same cases as program.py."""
     base = "gitgalaxy/tools/cobol_to_java/det/"
-    for mod in ("program", "sql", "refine"):
+    for mod in ("program", "sql", "refine", "batch_files", "sibling_calls"):  # #7444: program.py's families
         stale = stale_set(f"{base}{mod}.py")
         assert stale == keys(lambda t: t.programs or t.kind == "crucible"), (mod, sorted(stale))
     gen = stale_set(f"{base}gen.py")

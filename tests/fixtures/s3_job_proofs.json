@@ -1,0 +1,139 @@
+{
+  "format": "s3-job-proofs/1",
+  "commit": "08f1ba5ec",
+  "runs": [
+    "carddemo-job-acctfile (derived)",
+    "carddemo-job-cardfile (derived)",
+    "carddemo-job-cbpaup0j",
+    "carddemo-job-creastmt-forged",
+    "carddemo-job-custfile (derived)",
+    "carddemo-job-defgdgd (derived)",
+    "carddemo-job-discgrp (derived)",
+    "carddemo-job-dusrsecj (derived)",
+    "carddemo-job-esdsrrds (derived)",
+    "carddemo-job-ftpjcls",
+    "carddemo-job-intrdrj1 (derived)",
+    "carddemo-job-intrdrj2 (derived)",
+    "carddemo-job-loadpadb",
+    "carddemo-job-mnttrdb2",
+    "carddemo-job-posttran-intcalc-forged",
+    "carddemo-job-readacct",
+    "carddemo-job-readcard",
+    "carddemo-job-readcust",
+    "carddemo-job-readxref",
+    "carddemo-job-reprtest.forged",
+    "carddemo-job-s4-billpay",
+    "carddemo-job-s4-billpay.forged",
+    "carddemo-job-s4-first-day",
+    "carddemo-job-s4-first-day (derived)",
+    "carddemo-job-sorttest.forged",
+    "carddemo-job-tcatbalf (derived)",
+    "carddemo-job-trancatg (derived)",
+    "carddemo-job-tranextr",
+    "carddemo-job-tranfile (derived)",
+    "carddemo-job-tranrept",
+    "carddemo-job-trantype (derived)",
+    "carddemo-job-txt2pdf1",
+    "carddemo-job-unldgsam",
+    "carddemo-job-unldpadb",
+    "carddemo-job-xreffile (derived)",
+    "carddemo-nightly",
+    "carddemo-nightly.forged",
+    "cbsa-job-bankdata",
+    "cbsa-job-btchsql",
+    "estate-job-bdldset.forged",
+    "genapp-job-genadb2",
+    "genapp-job-genavsam (derived)",
+    "hcaz-job-hczmdb2",
+    "hcaz-job-hczmdb2-db1s"
+  ],
+  "estates": {
+    "aws-mainframe-modernization-carddemo": {
+      "proven_jobs": [
+        "ACCTFILE",
+        "CARDFILE",
+        "CBPAUP0J",
+        "COMBTRAN",
+        "CREASTMT",
+        "CUSTFILE",
+        "DEFGDGD",
+        "DISCGRP",
+        "DUSRSECJ",
+        "ESDSRRDS",
+        "INTCALC",
+        "INTRDRJ1",
+        "INTRDRJ2",
+        "LOADPADB",
+        "MNTTRDB2",
+        "POSTTRAN",
+        "READACCT",
+        "READCARD",
+        "READCUST",
+        "READXREF",
+        "REPRTEST",
+        "SORTTEST",
+        "TCATBALF",
+        "TRANBKP",
+        "TRANCATG",
+        "TRANFILE",
+        "TRANREPT",
+        "TRANTYPE",
+        "UNLDGSAM",
+        "UNLDPADB",
+        "XREFFILE"
+      ],
+      "not_proven": {},
+      "assumed_jobs": {
+        "FTPJCLS": {
+          "register": "X89"
+        },
+        "TRANEXTR": {
+          "register": "F7"
+        },
+        "TXT2PDF1": {
+          "register": "X88"
+        }
+      },
+      "assumed_not": {
+        "PRTCATBL": "no forged run of the job"
+      }
+    },
+    "cics-banking-sample-application-cbsa": {
+      "proven_jobs": [
+        "BANKDATA"
+      ],
+      "not_proven": {},
+      "assumed_jobs": {
+        "BTCHSQL": {
+          "register": "Q11"
+        }
+      }
+    },
+    "cics-genapp": {
+      "proven_jobs": [
+        "GENAVSAM"
+      ],
+      "not_proven": {},
+      "assumed_jobs": {
+        "GENADB2": {
+          "register": "Q12"
+        }
+      }
+    },
+    "estate-crucible": {
+      "proven_jobs": [
+        "BDLDSET"
+      ],
+      "not_proven": {}
+    },
+    "example-health-apis": {
+      "proven_jobs": [],
+      "not_proven": {},
+      "assumed_jobs": {
+        "HCZMDB2": {
+          "register": "Q12"
+        }
+      }
+    }
+  }
+}

@@ -259,7 +259,7 @@ public final class Idcams {
         for (String[] c : cmp) {
             COMPARE.put(c[0], c[1]);
         }
-        String[][] alloc = {{"VOLUMES", "VOLUMES"}, {"VOL", "VOLUMES"}, {"CYLINDERS", "CYLINDERS"},
+        String[][] alloc = {{"VOLUMES", "VOLUMES"}, {"VOL", "VOLUMES"}, {"VOLUME", "VOLUMES"}, {"CYLINDERS", "CYLINDERS"},
             {"CYL", "CYLINDERS"}, {"TRACKS", "TRACKS"}, {"TRK", "TRACKS"}, {"RECORDS", "RECORDS"}, {"REC", "RECORDS"},
             {"MEGABYTES", "MEGABYTES"}, {"MB", "MEGABYTES"}, {"KILOBYTES", "KILOBYTES"}, {"KB", "KILOBYTES"},
             {"SHAREOPTIONS", "SHAREOPTIONS"}, {"SHR", "SHAREOPTIONS"}, {"FREESPACE", "FREESPACE"},
@@ -314,7 +314,7 @@ public final class Idcams {
         FLAGS.put("CLUSTER", cluster);
         FLAGS.put("ALTERNATEINDEX", aix);
         FLAGS.put("PATH", path);
-        VALUED.put("CLUSTER", Set.of("NAME", "KEYS", "RECORDSIZE"));
+        VALUED.put("CLUSTER", Set.of("NAME", "KEYS", "RECORDSIZE", "LOG"));
         VALUED.put("ALTERNATEINDEX", Set.of("NAME", "RELATE", "KEYS", "RECORDSIZE"));
         VALUED.put("PATH", Set.of("NAME", "PATHENTRY"));
         VALUED.put("GENERATIONDATAGROUP", Set.of("NAME", "LIMIT"));
@@ -697,7 +697,8 @@ public final class Idcams {
                 && op.args.size() == 1 && op.args.get(0).args == null && op.args.get(0).name.matches("[0-9]+");
         }
 
-        private List<String> components(List<Op> ops, String kind) {
+        /** Component names; a cluster's KEYS / RECORDSIZE stated on its DATA component go into attrs. */
+        private List<String> components(List<Op> ops, String kind, Map<String, List<Op>> attrs) {
             List<String> names = new ArrayList<>();
             Set<String> seen = new HashSet<>();
             for (Op op : ops) {
@@ -710,7 +711,15 @@ public final class Idcams {
                 }
                 List<Op> inner = new ArrayList<>();
                 for (Op i : op.args == null ? List.<Op>of() : op.args) {
-                    if (!isCisz(i)) {
+                    String key = i.name.equals("RECSZ") ? "RECORDSIZE" : i.name;
+                    // KEYS / RECORDSIZE describe the data component: valid there as on CLUSTER (SC23-6846-60).
+                    if (kind.equals("CLUSTER") && op.name.equals("DATA")
+                            && (key.equals("KEYS") || key.equals("RECORDSIZE")) && i.args != null) {
+                        if (attrs.containsKey(key)) {
+                            throw new Refused("the IDCAMS DEFINE CLUSTER DATA " + key + " parameter twice");
+                        }
+                        attrs.put(key, i.args);
+                    } else if (!isCisz(i)) {
                         inner.add(i);
                     }
                 }
@@ -768,10 +777,18 @@ public final class Idcams {
                 throw new Refused("the IDCAMS DEFINE " + (ops.isEmpty() ? "(nothing)" : ops.get(0).name)
                     + " (only DEFINE CLUSTER, ALTERNATEINDEX and PATH, plus GENERATIONDATAGROUP, are modelled)");
             }
-            List<String> comps = components(ops.subList(1, ops.size()), kind);
+            Map<String, List<Op>> attrs = new LinkedHashMap<>();
+            List<String> comps = components(ops.subList(1, ops.size()), kind, attrs);
             Map<String, List<Op>> got = new HashMap<>();
             Map<String, String> flags = new HashMap<>();
             scan(kind, ops.get(0).args == null ? List.of() : ops.get(0).args, got, flags);
+            for (Map.Entry<String, List<Op>> a : attrs.entrySet()) {
+                if (got.containsKey(a.getKey())) {
+                    throw new Refused("the IDCAMS DEFINE CLUSTER " + a.getKey()
+                        + " on both CLUSTER and DATA (which wins is not modelled)");
+                }
+                got.put(a.getKey(), a.getValue());
+            }
             String name = entry(got.get("NAME").get(0).name, "DEFINE " + kind + " NAME");
             if (kind.equals("PATH")) {
                 definePath(name, got, flags);
@@ -780,6 +797,14 @@ public final class Idcams {
             if (kind.equals("GENERATIONDATAGROUP")) {
                 defineGdg(name, got, flags);
                 return;
+            }
+            // LOG(NONE | UNDO): recoverability under RLS / CICS, nothing a batch step reads (SC23-6846-60).
+            if (got.containsKey("LOG")) {
+                List<Op> log = got.get("LOG");
+                if (log.size() != 1 || log.get(0).args != null
+                        || !(log.get(0).name.equals("NONE") || log.get(0).name.equals("UNDO"))) {
+                    throw new Refused("the IDCAMS DEFINE " + kind + " LOG value (only NONE or UNDO is modelled)");
+                }
             }
             if (!got.containsKey("RECORDSIZE")) {
                 throw new Refused("the IDCAMS DEFINE " + kind + " without RECORDSIZE (the default is not modelled)");

@@ -39,7 +39,7 @@ REPO_ROOT = TOOLS.parent.parent
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(REPO_ROOT))
 
-from equivalence_common import declared_differences, engine_layouts, program_file  # noqa: E402 -- #5649: the engine's layouts, shared with equivalence_java
+from equivalence_common import copy_dir as common_copy_dir, declared_differences, engine_layouts, program_file  # noqa: E402 -- #5649: the engine's layouts, shared with equivalence_java
 from gitgalaxy.core.estate_options import effective_options  # noqa: E402 -- #4704: the one options resolver
 
 PKG = "com.gitgalaxy.modernized"
@@ -81,7 +81,9 @@ def contract_data() -> tuple[str, dict, dict]:
     return hashlib.sha256(b"\0".join(raw)).hexdigest(), json.loads(raw[0]), json.loads(raw[1])
 
 
-def write_contract(port: Path, res: Any, source: Path, corpus: str, rel_source: str, project: Path) -> None:
+def write_contract(
+    port: Path, res: Any, source: Path, corpus: str, rel_source: str, project: Path, copy_dirs: list | tuple = ()
+) -> None:
     """#10921: the must-not-change contract of one translated program, `port/contract/<Service>.json` and `.md`."""
     from gitgalaxy.core.source_text import read_source
     from gitgalaxy.tools.cobol_to_java.det import contract as K
@@ -92,7 +94,8 @@ def write_contract(port: Path, res: Any, source: Path, corpus: str, rel_source: 
     c = K.build_contract(res.service, res.java, text, source.name, res.record_layouts, found, applicable,
                          res.sql_hosts, K.dto_layouts(project, res.java), res.file_layouts,
                          K.entity_layouts(project, res.java), K.screen_layouts(project, res.java),
-                         res.source_lines, str(source))  # fmt: skip
+                         res.source_lines, str(source), (source.parent, *copy_dirs), res.program_id,
+                         res.outside_lines, res.dynamic_calls)  # fmt: skip
     (port / "contract").mkdir(parents=True, exist_ok=True)
     (port / "contract" / f"{res.service}.json").write_text(K.to_json(c), encoding="utf-8")
     (port / "contract" / f"{res.service}.md").write_text(K.render_markdown(c), encoding="utf-8")
@@ -147,6 +150,20 @@ def _borrowed_estate(corpus: Path, work: Path) -> Path:
 
     (entry,) = mc.select([corpus.name])
     return estate(mc.require_clone(entry), work / corpus.name)
+
+
+def _host_flavour(owner: Path, host: Path, scratch: Path) -> Path:
+    """#11321: a borrowed program names the runtime its own corpus's project has. When that project gained a generated
+    batch package (a utility job beside programs) and the host has none, the borrowed port would name adapters
+    (CobolFiles, Sysout) the host never builds: translate it against a view of the owner's project without them."""
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    if P.has_batch(owner) == P.has_batch(host):
+        return owner
+    view = scratch / f"{owner.parent.name}-host-flavour"
+    shutil.rmtree(view, ignore_errors=True)
+    shutil.copytree(owner / "src", view / "src", ignore=shutil.ignore_patterns("batch"))
+    return view
 
 
 def _lend_classes(project: Path, owner: Path, java: list[str], port: Path) -> None:
@@ -228,9 +245,9 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
     from gitgalaxy.tools.cobol_to_java.port_runner import write_paragraph_methods
 
     case = eq.load_case(name)
-    stub = _service_stub(project, case["program"], case["program_source"])
-    dirs = [corpus / d for d in case.get("copy_dirs", ["app/cpy"])]
-    dirs += [corpus / d for d in (case.get("db2") or {}).get("include_dirs", [])]  # DCLGEN members
+    stub = _service_stub(project, case["program"], case["program_source"], case)
+    dirs = [common_copy_dir(corpus, d) for d in case.get("copy_dirs", ["app/cpy"])]
+    dirs += [common_copy_dir(corpus, d) for d in (case.get("db2") or {}).get("include_dirs", [])]  # DCLGEN members
     # symbolic maps the estate does not check in, generated from its BMS sources (after its own copybooks)
     from gitgalaxy.tools.cobol_to_java.det.source import bms_copybooks
 
@@ -257,12 +274,14 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
     (port / "service" / f"{r.service}.java").write_text(r.java, encoding="utf-8")
     write_paragraph_methods(port / "service" / f"{r.service}.java", r.stats.get("paragraph_methods"))
     if PROFILE.get("emit_contract"):
-        write_contract(port, r, program_file(case, corpus), case["corpus"], case["program_source"], project)
+        write_contract(port, r, program_file(case, corpus), case["corpus"], case["program_source"], project, dirs)
     for x in r.extra:  # #5106: the sibling programs of the same source the program CALLs, each its own service
         (port / "service" / f"{x.service}.java").write_text(x.java, encoding="utf-8")
         if x.stats.get("companion"):  # an idiomatic pass's record DTOs: a file of the port, no program
             continue
         write_paragraph_methods(port / "service" / f"{x.service}.java", x.stats.get("paragraph_methods"))
+        if PROFILE.get("emit_contract"):
+            write_contract(port, x, program_file(case, corpus), case["corpus"], case["program_source"], project, dirs)
         r.stats["statements"] += x.stats["statements"]
         r.stats["translated"] += x.stats["translated"]
         r.stats["holes"] = [*r.stats["holes"], *x.stats["holes"]]
@@ -276,12 +295,15 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
         x_corpus, x_source = away or (corpus, extra["program_source"])
         try:
             x_project = _borrowed_estate(x_corpus, scratch) if away else project
+            x_layout_project = x_project  # the engine's scan sits beside the owner's own project
+            if away:
+                x_project = _host_flavour(x_project, project, scratch)
             x_stub = _service_stub(x_project, extra["program"], x_source)  # #6839: an HLASM LINK target too
             x = P.translate(program_file(case, corpus, extra["program_source"]), dirs, x_stub, PKG,
                             P.estate_files(x_project), x_project, style, typed, groups,
                             effective_options(case, program=extra["program"]).layers,
                             strict_copy=bool(case.get("strict_copy")),
-                            layouts=engine_layouts(x_project, x_corpus, x_source),
+                            layouts=engine_layouts(x_layout_project, x_corpus, x_source),
                             **profile_kwargs(extra["program"]))  # fmt: skip
             if away:
                 _lend_classes(project, x_project, [x.java, *(c.java for c in getattr(x, "extra", []))], port)
@@ -293,7 +315,7 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
         write_paragraph_methods(port / "service" / f"{x.service}.java", x.stats.get("paragraph_methods"))
         if PROFILE.get("emit_contract"):
             src = program_file(case, corpus, extra["program_source"])
-            write_contract(port, x, src, x_corpus.name if away else case["corpus"], x_source, x_project)
+            write_contract(port, x, src, x_corpus.name if away else case["corpus"], x_source, x_project, dirs)
         for c in getattr(x, "extra", []):
             if c.stats.get("companion"):
                 (port / "service" / f"{c.service}.java").write_text(c.java, encoding="utf-8")
@@ -351,7 +373,7 @@ def unlisted_callees(case: dict[str, Any], stats: list[dict[str, Any]]) -> list[
             for n in sorted(called - have - set(LIBRARY))]  # fmt: skip
 
 
-def _service_stub(project: Path, program: str, source: str) -> str:
+def _service_stub(project: Path, program: str, source: str, case: dict[str, Any] | None = None) -> str:
     """The forge's service class for `program`, the stub the translator fills. The forge makes none for an HLASM
     program (#5859), so that stub is the translator's own: for the case's program and for a LINK target (#6839)."""
     import equivalence_java as ej
@@ -361,6 +383,8 @@ def _service_stub(project: Path, program: str, source: str) -> str:
         return stub_file.read_text(encoding="utf-8")
     from gitgalaxy.tools.cobol_to_java.det import hlasm
 
+    if case and case.get("kind") == "call":
+        return hlasm.call_service_stub(program, PKG, [u["name"] for u in case.get("using", [])])
     return hlasm.service_stub(Path(source).stem, PKG)
 
 
@@ -553,6 +577,14 @@ def compare(base: Path, new: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def unbuilt_switches(style: str) -> list[str]:
+    """The GITGALAXY_DET_PROTO switches `style` never applies (det/program.STRUCTURED_ONLY): a proof of such a run would
+    report PROVED for code it did not build (#10911)."""
+    from gitgalaxy.tools.cobol_to_java.det import program as P
+
+    return [] if style == "structured" else sorted(n for n in P.STRUCTURED_ONLY if P.proto(n))
+
+
 def check(args: argparse.Namespace) -> int:
     """Translate every case with the current code and with the base, and list the ports that changed."""
     work: Path = args.work
@@ -657,6 +689,10 @@ def main() -> int:
     c.add_argument("--typed", action=argparse.BooleanOptionalAction, default=True)
     c.add_argument("--groups", action="store_true")
     args = ap.parse_args()
+    if unbuilt := unbuilt_switches(args.style):
+        ap.error(
+            f"GITGALAXY_DET_PROTO={','.join(unbuilt)} needs --style structured: --style {args.style} never applies it"
+        )
     if args.cmd == "check":
         return check(args)
     import equivalence as eq

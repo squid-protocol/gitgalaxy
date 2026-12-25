@@ -1120,6 +1120,12 @@ class OracleA(TreeSitterOracle):
             self.families += (fots.Family(*_KOTLIN_TEST_FAMILY),)
         if spec.lang == "csharp":
             self.families += (fots.Family(*_CSHARP_TEST_FAMILY),)
+        if spec.lang in ("kotlin", "csharp"):
+            shared = (fots._CAST_FAMILY, fots._GENERIC_FAMILY, fots._SAFETY_FAMILY)
+            self.families += tuple(fots.Family(*row) for row in shared)
+        if spec.lang == "csharp":
+            rows = (fots._FREEZE_FAMILY, fots._POINTER_FAMILY, fots._MUTATION_FAMILY)
+            self.families += tuple(fots.Family(*row) for row in rows)
         if spec.lang == "swift":
             self.families += (fots.Family(*_SWIFT_TEST_FAMILY),)
         self._sw_file: tuple[bytes, _SwTestFile] | None = None  # likewise for Swift
@@ -1341,6 +1347,22 @@ class OracleA(TreeSitterOracle):
             if not node.is_named:
                 continue
             t = node.type
+            if lang in ("kotlin", "csharp"):
+                cast = fots._cast_site(lang, node)
+                if cast:
+                    add("cast", cast)
+                listed = fots._generic_site(node)
+                if listed:
+                    add("generics", listed)
+                for token in fots._safety_sites(lang, node):
+                    add("safety", token)
+            if lang == "csharp":
+                for token in fots._freeze_sites(lang, node):
+                    add("freeze", token)
+                for token in fots._pointer_sites(lang, node):
+                    add("pointer", token)
+                for token in fots._mutation_sites(lang, node):
+                    add("mutation", token)
             if (
                 lang == "scala"
                 and t == "wildcard"

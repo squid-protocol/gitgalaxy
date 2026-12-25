@@ -30,7 +30,8 @@ Rules, all in decide() (pure: a snapshot in, actions out):
   * "Depends on #N" in the body blocks auto-merge until #N is merged;
   * an infra/flake failure is rerun up to INFRA_RERUNS times, RETRY_GAP seconds apart (the count is run_attempt
     of the run, kept by GitHub: no local state), never while another run of that workflow is live on the PR's
-    branch (the rerun would cancel it through the per-PR concurrency group);
+    branch (the rerun would cancel it through the per-PR concurrency group), and never for a cancelled run that a
+    newer run of its workflow on the same head has replaced (#11670);
   * a real failure, a merge conflict or a red matrix gets ONE digest comment per head (marker in the comment);
   * behind main is NOT acted on: the bot never updates a branch to keep it current (#5134, option A). The one exception
     (#5484, reconcile only): a PR labelled shepherd:waiting-on-main whose failing check is now green on main's newest
@@ -84,6 +85,10 @@ UNKNOWN = "?"  # #9887: _perm's value when the lookup failed or came back empty 
 WRITE = {"admin", "maintain", "write"}  # the collaborator permissions that may set a request label
 INFRA_RERUNS = 3  # an outage (Docker Hub 429/504, 2026-10-09) outlasts one rerun
 RETRY_GAP = 15 * 60  # seconds between reruns of the same run's failed jobs
+# #11619/#11606 (2026-12-20): how long GitHub must have refused to merge a head the shepherd reads as green and
+# settled before the stuck pass acts. Longer than one reconcile cron tick (20 min), so a head whose last check has
+# only just landed is never called stuck while GitHub is still catching up with it.
+STUCK_GRACE = 30 * 60
 MATRIX_WORKFLOW = "full-suite-gate.yml"
 # main's ruleset "main: required checks" (#4825). shepherd-reconcile.yml triggers on exactly the workflows behind these
 # plus the matrix (#4935; tests/tools/test_shepherd_gh.py keeps the two in step). Change both together.
@@ -301,6 +306,34 @@ def decide(s: dict[str, Any]) -> list[dict[str, Any]]:
     if s["matrix"] == "red":
         needs.append({"check": "full-suite matrix", "triage": "real"})
 
+    # #11619/#11606 (2026-12-20): GitHub will not merge this head and nothing above says why. The shepherd reads one
+    # verdict per check name, so a second copy of a workflow on the same head reads green the moment either copy
+    # passes, while branch protection still counts the red one (pr_check.superseded_failures). The PR then carries
+    # shepherd:merge, auto-merge and no status label at all, and sits unmerged with nobody looking at it. GitHub's
+    # verdict wins over ours: rerun the runs our own reckoning hid, and when there is nothing left to rerun, say so
+    # with the digest and needs-fix instead of leaving the PR looking healthy.
+    if (
+        MERGE in labels
+        and s["auto_merge"]
+        and not draft
+        and s["mergeable_state"] == "blocked"
+        and not (needs or waiting or retrying or s["pending"] or s.get("required_missing"))
+        and s.get("checks_done") is not None
+        and s["now"] - s["checks_done"] >= STUCK_GRACE
+    ):
+        for f in s.get("masked") or []:
+            rid = f.get("run_id")
+            if rid is not None and rid in reran_runs:
+                retrying.append(f)  # one run holds several check names (a gate job and its parts): one rerun does all
+            elif rid is not None and f.get("attempts", 0) < INFRA_RERUNS and not f.get("sibling_live"):
+                acts.append({"op": "rerun", "run_id": rid, "check": f["check"]})
+                reran_runs.add(rid)
+                retrying.append(f)
+            else:  # no run to rerun, its reruns are used up, or a sibling run is live: a human decides
+                needs.append({**f, "triage": "stuck"})
+        if not s.get("masked"):
+            needs.append({"check": "merge blocked by GitHub with every check green", "triage": "stuck"})
+
     blocked = []
     if HOLD in labels:
         blocked.append(f"{HOLD} is set")
@@ -402,7 +435,9 @@ def _attempts(api: Api, run_id: int) -> tuple[int, float | None, bool]:
     """(reruns used, last update, whether another run of the same workflow is queued or running on the same branch).
     2026-10-29 (#6971, #7026): a rerun joins the workflow's per-PR concurrency group, and `cancel-in-progress` then
     cancels the newer run already testing the head; its cancelled shards failed the gate jobs, which triaged infra and
-    were rerun in turn. While a sibling run is live the rerun waits: that run's own result decides the check."""
+    were rerun in turn. While a sibling run is live the rerun waits: that run's own result decides the check.
+    #11670: a newer run on the same head that finished within RETRY_GAP counts as live for a cancelled run. The pass read
+    the head's checks before it finished; the next pass sees it and drops the cancelled run (pr_check._replaced)."""
     r = api(f"repos/{REPO_SLUG}/actions/runs/{run_id}")
     used, updated = int(r.get("run_attempt") or 1) - 1, _to_epoch(r.get("updated_at"))
     wid, branch = r.get("workflow_id"), r.get("head_branch")
@@ -412,11 +447,16 @@ def _attempts(api: Api, run_id: int) -> tuple[int, float | None, bool]:
         page = api(f"repos/{REPO_SLUG}/actions/workflows/{wid}/runs?branch={quote(branch, safe='')}&per_page=20")
     except SystemExit:
         return used, updated, False  # unreadable: rerun as before rather than hold the PR
-    live = any(
-        x.get("id") != run_id and x.get("status") in ("queued", "in_progress", "waiting", "pending", "requested")
-        for x in (page or {}).get("workflow_runs") or []
+    siblings = [x for x in (page or {}).get("workflow_runs") or [] if x.get("id") != run_id]
+    live = any(x.get("status") in ("queued", "in_progress", "waiting", "pending", "requested") for x in siblings)
+    just_replaced = r.get("conclusion") == "cancelled" and any(
+        x["id"] > run_id
+        and (x.get("head_sha"), x.get("event")) == (r.get("head_sha"), r.get("event"))
+        and (x.get("conclusion") or "").upper() in pr_check.REPLACES
+        and time.time() - (_to_epoch(x.get("updated_at")) or 0) < RETRY_GAP
+        for x in siblings
     )
-    return used, updated, live
+    return used, updated, live or just_replaced
 
 
 def _files(api: Api, base: str, head: str) -> dict[str, tuple[str, str]] | None:
@@ -698,6 +738,32 @@ def gather(
                 if rid not in attempts_by_run:
                     attempts_by_run[rid] = _attempts(api, rid)
                 f["attempts"], f["updated_at"], f["sibling_live"] = attempts_by_run[rid]
+    # the stuck pass's inputs (#11619/#11606): read only when GitHub refuses a head every check we read says is done
+    # and green, so an ordinary pass costs no extra API call
+    masked: list[dict[str, Any]] = []
+    checks_done: float | None = None
+    if pr.get("mergeable_state") == "blocked" and not checks["failed"] and not checks["pending"]:
+        done = [_to_epoch(r.get("completed_at")) for r in runs if r.get("completed_at")]
+        checks_done = max([x for x in done if x is not None], default=None)
+        seen: dict[int, tuple[int, float | None, bool]] = {}
+        for r in pr_check.superseded_failures(runs):
+            ids = ci_digest.RUN_JOB.search(r.get("html_url") or r.get("details_url") or "")
+            rid = int(ids.group(1)) if ids else None
+            f: dict[str, Any] = {
+                "check": r["name"],
+                "triage": "masked",
+                "conclusion": r.get("conclusion"),
+                "url": r.get("html_url") or r.get("details_url"),
+                "run_id": rid,
+                "attempts": 0,
+                "updated_at": None,
+                "sibling_live": False,
+            }
+            if rid is not None:
+                if rid not in seen:
+                    seen[rid] = _attempts(api, rid)
+                f["attempts"], f["updated_at"], f["sibling_live"] = seen[rid]
+            masked.append(f)
     # who last added each request label (the timeline; no commit ids are used)
     events = (got["events"] if got else pr_check.paged(api, f"repos/{REPO_SLUG}/issues/{n}/events")) if labels else []
     actors: dict[str, dict[str, Any] | None] = {}
@@ -789,6 +855,20 @@ def gather(
             "\nThis PR conflicts with main, so no checks ran. Merge origin/main into it and regenerate "
             "generated files with their tools (never hand-merge them), then push."
         )
+    if masked:
+        digest_text += (
+            "\nGitHub still counts these failed runs on this head. A later run of the same check name replaced them "
+            "for the shepherd, but not for branch protection, so the required check stays unsatisfied and auto-merge "
+            "cannot fire:\n"
+            + "\n".join(f"* {f['check']} ({f['conclusion']}): {f['url']}" for f in masked)
+            + "\nRerun each of them, or push a new head so the check names report once."
+        )
+    elif checks_done is not None:
+        digest_text += (
+            "\nGitHub reports this PR as blocked while every check the shepherd reads is finished and green, and no "
+            "run of a required check name is failing. Read the merge box: a required check may never have reported "
+            "on this head, or a required review may be missing."
+        )
     main_facts: dict[str, Any] = {}
     if main and main[0] and WAITING in labels:
         try:
@@ -838,6 +918,8 @@ def gather(
         "pending": checks["pending"],
         "gate_pending": checks["pending"],
         "required_missing": [c for c in REQUIRED_CHECKS if c not in reported],
+        "masked": masked,
+        "checks_done": checks_done,
         "gate_now": gate_now,
         "digest_text": digest_text,
         "digest_posted": f"<!-- shepherd-digest {sha} -->" in marks_text,

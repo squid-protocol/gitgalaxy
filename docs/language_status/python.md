@@ -58,7 +58,7 @@ Description is what Python's *actual* regex matches, not the generic cross-langu
 | `high_risk_execution` | `eval exec subprocess.call/Popen/run os.system pickle.loads yaml.unsafe_load shell=True` |
 | `io` | `open requests httpx aiohttp boto3 os. sys. pathlib socket sqlalchemy psycopg2 asyncpg` |
 | `api` | Top-level `def`/`class` without a leading underscore, `__all__ =`, FastAPI/Flask-style `@app.get/post/put/delete` route decorators (implicit-public-by-default, per Rule 1 of the engine's generation rules) |
-| `state_mutation` | `global`/`nonlocal`, `self.`/`cls.` attribute assignment, walrus operator (`:=`), list/dict mutator calls (`.append/.extend/.update/.pop/.remove/.insert/.clear`) |
+| `state_mutation` | re-binding, augmented, attribute and item assignment (not a name's first binding, #11125), walrus operator (`:=`) on a bound name, list/dict mutator calls (`.append/.extend/.update/.pop/.remove/.insert/.clear`) |
 | `dead_code` | Commented-out `# def/class/import/if/for/while/try/return` |
 | `doc` | Triple-quoted docstrings, Sphinx-style `:param/:return/:raises/:type`, Google-style `Args:/Returns:/Yields:/Raises:/Attributes:` |
 | `test` | `unittest pytest TestCase fixture patch`, `def test_`, `Mock`, `self.assertX(` / `cls.assertX(` calls (not bare `assert`, which is `safety`) |

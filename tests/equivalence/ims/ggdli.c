@@ -175,6 +175,12 @@ static int key_cmp(const Node *a, const unsigned char *kb) {
     return memcmp(a->data + k->start - 1, kb, k->bytes);
 }
 
+/* #11427 (I9): a segment with no sequence field has twins in the order they were loaded (the seed's); nothing here can place
+ * a new one among them, replace or delete one, so every write path refuses. */
+static void need_key(int seg) {
+    if (segs[seg].key < 0) refuse("an ISRT, REPL or DLET of a segment with no sequence field (twin order is the load order: read-only)");
+}
+
 /* A child in its place: after the twins of earlier segment types (DBD order), among its own twins in key order. */
 static void link_child(Node *parent, Node *n) {
     Node **p = &parent->first;
@@ -211,7 +217,7 @@ static void load_db(int d) {
             prev = t;
             t = t->next;
         }
-        if (prev && (prev->seg > s || (prev->seg == s && key_cmp(prev, n->data + flds[segs[s].key].start - 1) >= 0)))
+        if (prev && (prev->seg > s || (prev->seg == s && segs[s].key >= 0 && key_cmp(prev, n->data + flds[segs[s].key].start - 1) >= 0)))
             refuse("a seed not in hierarchic sequence (twins in byte order of their keys)");
         n->parent = parent;
         if (prev)
@@ -271,8 +277,7 @@ static void load(void) {
         }
     }
     fclose(f);
-    for (int s = 0; s < nseg; s++)
-        if (segs[s].key < 0) refuse("a segment with no sequence field");
+    /* #11427 (I9): a segment with no sequence field is read-only here: every write path refuses it (need_key) */
     for (int d = 0; d < ndb; d++) load_db(d);
 }
 
@@ -1011,6 +1016,7 @@ static void feedback(Pcb *p, Node *n) {
     memcpy(p->mask + 20, segs[n->seg].name, strlen(segs[n->seg].name));
     for (Node *a = n; a && a->parent; a = a->parent) path[depth++] = a;
     for (int i = depth - 1; i >= 0; i--) {
+        if (segs[path[i]->seg].key < 0) continue; /* I9: no sequence field: nothing in the key feedback (ASSUMED) */
         const Fld *k = &flds[segs[path[i]->seg].key];
         if (len + k->bytes > p->keylen) refuse("a concatenated key longer than the PCB's KEYLEN");
         memcpy(p->mask + 36 + len, path[i]->data + k->start - 1, k->bytes);
@@ -1212,6 +1218,7 @@ static void path_isrt(Pcb *p, unsigned char *io, Ssa *s, int k) {
     Node *parent = &dbs[p->db].root;
     for (int i = 0; i < k; i++) {
         int t = s[i].seg, coded = i == k - 1 || s[i].path;
+        need_key(t);
         const Fld *key = &flds[segs[t].key];
         Node *found = NULL;
         int last_twin = s[i].last && !coded && i > 0; /* #4893: L on an uncoded parent SSA of a path insert (check_codes) takes the last twin that satisfies it; the root disregards L */
@@ -1277,6 +1284,7 @@ static void load_isrt(Pcb *p, unsigned char *io, Ssa *s, int k) {
         status(p, "LD");
         return;
     }
+    need_key(t);
     const Fld *key = &flds[segs[t].key];
     Node *last = parent->first;
     while (last && last->next) last = last->next;
@@ -1377,6 +1385,7 @@ static void isrt(Pcb *p, unsigned char *io, Ssa *s, int k) {
             return;
         }
     }
+    need_key(t);
     const Fld *key = &flds[segs[t].key];
     for (Node *c = parent->first; c; c = c->next)
         if (c->seg == t && key_cmp(c, io + key->start - 1) == 0) {
@@ -1415,6 +1424,7 @@ static void change(Pcb *p, int dlet, unsigned char *io, Node *held, int k, Node 
         if (dlet) refuse("a DLET after a path call (command code D)");
         unsigned char *at = io;
         for (int i = 0; i < npath; i++) {
+            need_key(path[i]->seg);
             const Fld *pk = &flds[segs[path[i]->seg].key];
             if (!skip[i] && key_cmp(path[i], at + pk->start - 1) != 0) {
                 status(p, "DA");
@@ -1430,6 +1440,7 @@ static void change(Pcb *p, int dlet, unsigned char *io, Node *held, int k, Node 
         }
         return;
     }
+    need_key(held->seg);
     const Fld *key = &flds[segs[held->seg].key];
     if (key_cmp(held, io + key->start - 1) != 0) {
         status(p, "DA");

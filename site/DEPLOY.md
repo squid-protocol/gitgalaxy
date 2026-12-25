@@ -64,6 +64,10 @@ has an empty `auditUrl`, so the viewer shows the button as unavailable instead o
 **Ship the viewer first (or together).** Data from the current engine needs the constellation fix (PR 8803); the old
 April viewer throws when you click a star in constellation mode on it.
 
+**Stories are not in the data.** The text and podcast links behind the viewer's Story tab live in `site/stories.json`,
+keyed by manifest id. They used to sit inside each scan file, and the November 2026 refresh erased them.
+After editing it, run `python site/tools/build_blog.py`: it also writes the plain story pages (`/stories/`) and `llms.txt`.
+
 **Merge into the data directory, do not swap it.** `/var/www/gitgalaxy_data` also holds galaxies that are not in the
 manifest (bun, cpython, AppFlowy, ...) which other pages may link to; replacing the directory would remove them.
 Upload everything except the manifest first, check the checksums, then upload the manifest last, so visitors never see a
@@ -85,7 +89,14 @@ for a while. One connection that does several things is better.
 ## 5. Blog
 
 `python site/tools/build_blog.py` regenerates `site/blog/`, `site/sitemap.xml` and `site/robots.txt` from
-`site/blog/posts/*.md`. Commit the output; the server needs no build step. See `site/blog/posts/README.md`.
+`site/blog/posts/*.md` and `site/blog/catalog.yml` (the categories and systems). Commit the output; the server needs no
+build step. See `site/blog/posts/README.md`.
+
+Two series are built by their own repositories and uploaded by hand: Apollo 11 (`/var/www/apollo11`) and Crystals on a GPU
+(`/var/www/crystals`). nginx serves them at `/blog/apollo-11/` and `/blog/crystals/`, with this checkout supplying the two
+landing pages, and redirects their old addresses `/apollo-11/` and `/crystals/`. **Order for the first deploy of this
+layout:** upload both rebuilt bundles and pull the site, then install the nginx config straight away. The pages link to
+the new addresses, which exist only once the config is in.
 
 After the first deploy: submit `https://gitgalaxy.io/sitemap.xml` in Search Console (a Domain or URL-prefix property for
 `https://gitgalaxy.io/`, verified by a DNS TXT record).

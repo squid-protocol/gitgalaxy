@@ -24,6 +24,13 @@ from gitgalaxy.metrics import archetype_classifier
 from gitgalaxy.standards import analysis_lens
 from gitgalaxy.standards import analysis_lens as config
 from gitgalaxy.standards.fidelity_table import FIDELITY_TABLE
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+# #3078: languages whose `globals` rule is None. Their encapsulation ratio was never measured: it is
+# None (NULL in the database), not the 1.0 that `1 - 0 / total` would report.
+_NO_GLOBALS_RULE = frozenset(
+    lang for lang, spec in LANGUAGE_DEFINITIONS.items() if spec.get("rules", {}).get("globals") is None
+)
 
 
 class DirectoryGroupData(TypedDict):
@@ -400,6 +407,7 @@ class SignalProcessor:
                         # temporal-crucible#29: Hassan change entropy (HCM1_LD_30), from the chronometer.
                         "change_entropy": float(meta.get("temporal_telemetry", {}).get("change_entropy", 0.0)),
                         **self._history_columns(meta),
+                        **self._unmeasured_encapsulation(lang_id),
                         "author_distribution": 0.0,
                         "ownership": dominant_author,
                         "domain_context": {
@@ -442,6 +450,7 @@ class SignalProcessor:
                         # temporal-crucible#29: Hassan change entropy (HCM1_LD_30), from the chronometer.
                         "change_entropy": float(meta.get("temporal_telemetry", {}).get("change_entropy", 0.0)),
                         **self._history_columns(meta),
+                        **self._unmeasured_encapsulation(lang_id),
                         "author_distribution": 0.0,
                         "ownership": ghost_meta.get("ownership", "Unknown Architect"),
                         "domain_context": {
@@ -510,6 +519,7 @@ class SignalProcessor:
                         # temporal-crucible#29: Hassan change entropy (HCM1_LD_30), from the chronometer.
                         "change_entropy": float(meta.get("temporal_telemetry", {}).get("change_entropy", 0.0)),
                         **self._history_columns(meta),
+                        **self._unmeasured_encapsulation(lang_id),
                         "author_distribution": 0.0,  # <-- FIX: Plaintext changelogs don't have Authorship Centralization risk
                         "ownership": dominant_author,
                         "indentation_style": self._calc_indentation_style(raw_signals),
@@ -569,7 +579,12 @@ class SignalProcessor:
             total_vars = signals.get("core_var_decl", 0)
             global_vars = signals.get("globals", 0)
 
-            if total_vars == 0 and global_vars == 0:
+            encapsulation_ratio: float | None
+            if global_vars == 0 and lang_id.lower() in _NO_GLOBALS_RULE:
+                # #3078: nothing could have counted a global. An embedded-language block that did
+                # count one keeps a number.
+                encapsulation_ratio = None
+            elif total_vars == 0 and global_vars == 0:
                 encapsulation_ratio = 1.0  # Safe by default if no state exists
             else:
                 # 1.0 = Perfect (0 globals). 0.0 = Terrible (All globals).
@@ -842,7 +857,7 @@ class SignalProcessor:
 
             telemetry_payload = {
                 "archetype": global_archetype,
-                "encapsulation_ratio": round(encapsulation_ratio, 3),
+                "encapsulation_ratio": None if encapsulation_ratio is None else round(encapsulation_ratio, 3),
                 "global_drift": global_drift,
                 "archetype_fingerprint": arch_fingerprint,
                 "function_archetype_mix": function_archetype_mix,
@@ -1422,6 +1437,12 @@ class SignalProcessor:
     # ==========================================================================
     # FORENSIC EQUATIONS (The Structural Models)
     # ==========================================================================
+
+    @staticmethod
+    def _unmeasured_encapsulation(lang_id: str) -> dict[str, None]:
+        """#3078: a bypassed file of a language with no `globals` rule reports no ratio. Without the key the
+        recorder defaults to 1.0."""
+        return {"encapsulation_ratio": None} if lang_id.lower() in _NO_GLOBALS_RULE else {}
 
     @staticmethod
     def _history_columns(meta: dict[str, Any]) -> dict[str, Any]:

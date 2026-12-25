@@ -3,6 +3,7 @@ for the pytest run that reaches it. cics-crucible.yml `runner-tests` sets EQUIVA
 and CICS_CRUCIBLE_PATH (for the four files that read the checkout). This guard lists every gated file, requires each to be covered by a workflow or be
 named in UNCOVERED below, and fails when a listed file becomes covered (or disappears), so the list only shrinks."""
 
+import ast
 import re
 import sys
 from pathlib import Path
@@ -201,6 +202,22 @@ def test_the_e2e_selector_keeps_the_gated_and_tool_skipped_files_and_drops_the_r
         not {"tests/cobol_mainframe/test_assess.py", "tests/cobol_mainframe/test_refraction_differential.py"} & picked
     )
     assert not set(DB2_FILES) & picked
+
+
+def test_every_mainframe_skip_reason_is_a_literal():
+    """The selector reads skip reasons as source text, so a computed one (`reason=D.available()`) hides the tool the
+    test needs: ground-truth skips it, no shard picks it up, and it runs nowhere (test_hlasm_diff_5859 did)."""
+    computed = []
+    for f in sorted((TESTS / "cobol_mainframe").rglob("test_*.py")):
+        for node in ast.walk(ast.parse(read_source(f).text)):
+            if not isinstance(node, ast.Call) or getattr(node.func, "attr", "") not in ("skip", "skipif"):
+                continue
+            reason = next((k.value for k in node.keywords if k.arg == "reason"), None)
+            if reason is None and node.func.attr == "skip" and node.args:
+                reason = node.args[0]
+            if reason is not None and not isinstance(reason, (ast.Constant, ast.JoinedStr)):
+                computed.append(f"{f.relative_to(REPO).as_posix()}:{node.lineno}")
+    assert not computed, f"write the skip reason as a string literal naming the tool: {computed}"
 
 
 def test_every_uncovered_file_states_what_it_needs():

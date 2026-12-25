@@ -90,6 +90,8 @@ class Cell:
     repos: int = 0
     files: int = 0
     functions: int = 0
+    note_mark: str = ""  # e.g. "†" for a reference-scope / artifact-adjusted recall
+    note_text: str = ""  # footnote explaining note_mark (shown in SVG footer & tooltip)
 
     @property
     def detail(self) -> str:
@@ -223,16 +225,39 @@ def resolution_cells(tests_dir: Path = REPO_ROOT / "tests") -> dict[str, Cell]:
         if not path.exists():
             continue
         b = json.loads(path.read_text())
+        recall = b.get("recall_pct")
+        n_recall = int(b.get("pyan_edges") or 0)  # the reference's edge count, whatever the tool
+        note_mark = ""
+        note_text = ""
+        pd = b.get("pyan_denominator")
+        if b.get("recall_adjusted_pct") is not None and isinstance(pd, dict):
+            artifacts = int(pd.get("artifact_init_self") or 0) + int(pd.get("artifact_line_mismatch") or 0)
+            adj_n = n_recall - artifacts
+            if adj_n > 0:
+                recall = b["recall_adjusted_pct"]
+                n_recall = adj_n
+                note_mark = "\u2020"
+                all_kinds = _pct(b.get("recall_all_kinds_pct"))
+                calls_only = _pct(b.get("recall_pct"))
+                note_text = (
+                    f"{lang} vs {ref.tool}: {ref.tool} emits uses_edges (calls + decorators + "
+                    f"function references), so all three engine link kinds are scored and "
+                    f"{artifacts:,} deterministic {ref.tool} self->__init__ / @property-line "
+                    f"artifacts are excluded from n={int(b.get('pyan_edges') or 0):,} "
+                    f"(unadjusted all-kinds: {all_kinds}; calls-only: {calls_only})."
+                )
         out[lang] = Cell(
             precision=b.get("confident_precision_pct"),
-            recall=b.get("recall_pct"),
+            recall=recall,
             n_precision=int(b.get("confident_judged") or 0),
-            n_recall=int(b.get("pyan_edges") or 0),  # the reference's edge count, whatever the tool
+            n_recall=n_recall,
             raw_precision=b.get("confident_precision_pct"),
             raw_recall=b.get("recall_pct"),
             reference=f"{ref.tool} {b.get('reference_version') or ref.version}",
             corpus=ref.corpus,
             unit="edges",
+            note_mark=note_mark,
+            note_text=note_text,
         )
     return out
 
@@ -275,6 +300,24 @@ def _star(c: Cell, side: str) -> str:
     return "*" if (c.open_precision if side == "P" else c.open_recall) else ""
 
 
+def _mark(c: Cell, side: str) -> str:
+    return _star(c, side) + (c.note_mark if side == "R" and c.note_mark else "")
+
+
+def _wrap_text(text: str, max_chars: int) -> list[str]:
+    words, out, line = text.split(), [], ""
+    for w in words:
+        cand = f"{line} {w}" if line else w
+        if len(cand) > max_chars and line:
+            out.append(line)
+            line = w
+        else:
+            line = cand
+    if line:
+        out.append(line)
+    return out
+
+
 def render_markdown(
     data: dict[str, dict[str, Cell]], languages: list[str], hubs: dict[str, HubCell] | None = None
 ) -> str:
@@ -292,7 +335,7 @@ def render_markdown(
                 continue
             small = ", small n" if c.small else ""
             row.append(
-                f"{_pct(c.precision)}{_star(c, 'P')} / {_pct(c.recall)}{_star(c, 'R')} "
+                f"{_pct(c.precision)}{_mark(c, 'P')} / {_pct(c.recall)}{_mark(c, 'R')} "
                 f"(n={c.n:,} {c.unit}; {c.detail}{small})"
             )
         if hubs:
@@ -300,6 +343,10 @@ def render_markdown(
         lines.append("| " + " | ".join(row) + " |")
     rest = [lang for lang in languages if lang not in measured]
     lines.append(f"\nNot measured in any panel ({len(rest)} of {len(languages)}): {', '.join(rest)}.")
+    notes = [f"{c.note_mark} {c.note_text}" for p in PANELS for c in data[p].values() if c.note_mark and c.note_text]
+    if notes:
+        lines.append("")
+        lines.extend(notes)
     lines.append(
         f"\n`*` = a disagreement shape behind this number has no verdict yet, so it is not a claim. "
         f"small n = fewer than {SMALL_N} items ({SMALL_HUB_REPOS} repos for hubs)."
@@ -341,7 +388,7 @@ def render_svg(
     label_w, panel_w, row_h = 104, 306, 34
     track_x, track_w = 46, 110  # inside a panel: "Precision"/"Recall", then the 0-100% track
     n_x = track_x + track_w + 48  # then the value, then n and where it was measured
-    hub_w = 190 if hubs else 0  # the hub panel: two bars and the repo count
+    hub_w = 250 if hubs else 0  # the hub panel: two bars and the repo count
     width = left + label_w + panel_w * len(PANELS) + hub_w + right
 
     # the unmeasured list, wrapped to the chart width
@@ -355,8 +402,15 @@ def render_svg(
             line = cand
     if line:
         wrapped.append(line)
+    note_lines: list[str] = []
+    max_note_chars = int((width - left - right) / 5.4)
+    for p_name in PANELS:
+        for _lang, cell in sorted(data[p_name].items()):
+            if cell.note_mark and cell.note_text:
+                note_lines.extend(_wrap_text(f"{cell.note_mark} {cell.note_text}", max_note_chars))
     body_h = row_h * len(measured)
-    height = top + body_h + 28 + 16 * len(wrapped) + 62
+    extra_note_h = 14 * len(note_lines) + (6 if note_lines else 0)
+    height = top + body_h + 28 + 16 * len(wrapped) + 76 + extra_note_h
 
     counts = {p: len(data[p]) for p in PANELS}
     p = [
@@ -409,6 +463,7 @@ def render_svg(
                     if c.open_shapes
                     else ""
                 )
+                + (f"; {c.note_mark} {c.note_text}" if c.note_mark and c.note_text else "")
                 + (f"; vs {c.reference}" if c.reference else "")
                 + (f"; corpus {c.corpus}" if c.corpus else "")
                 + ("; small n" if c.small else "")
@@ -425,7 +480,7 @@ def render_svg(
                         f'fill="{_COLOR[side]}"{fade}/>'
                     )
                 p.append(
-                    f'<text class="val" x="{x + track_x + track_w + 5}" y="{by + 8}">{_pct(val)}{_star(c, side)}</text>'
+                    f'<text class="val" x="{x + track_x + track_w + 5}" y="{by + 8}">{_pct(val)}{_mark(c, side)}</text>'
                 )
             n_line = f"n={c.n:,} {c.unit}"  # small n is the fade, the legend and the tooltip
             p.append(f'<text class="n" x="{x + n_x}" y="{y + 15}">{escape(n_line)}</text>')
@@ -466,14 +521,22 @@ def render_svg(
     for k, text in enumerate(wrapped):
         p.append(f'<text class="none" x="{left}" y="{y + 16 + 16 * k}">{escape(text)}</text>')
     y += 16 * len(wrapped) + 28
+    for text in note_lines:
+        p.append(f'<text class="note" x="{left}" y="{y}">{escape(text)}</text>')
+        y += 14
+    if note_lines:
+        y += 6
     p.append(
         f'<text class="note" x="{left}" y="{y}">* a disagreement shape behind the number has no verdict yet '
         "(docs/self_scan/graph_comparison_ledger.json): not a claim. n counts what recall is out of "
-        "(import statements, calls, reference edges). Hubs: overlap of the top-10 PageRank files, "
+        "(import statements, calls, reference edges).</text>"
+    )
+    p.append(
+        f'<text class="note" x="{left}" y="{y + 15}">Hubs: overlap of the top-10 PageRank files, '
         "and Spearman over their union (bar clamped at 0).</text>"
     )
     p.append(
-        f'<text class="note" x="{left}" y="{y + 15}">Call resolution is scored against the reference tool, '
+        f'<text class="note" x="{left}" y="{y + 30}">Call resolution is scored against the reference tool, '
         "not ground truth. Generated by tests/tools/graph_coverage_chart.py"
         + (f" at {escape(stamp)}" if stamp else "")
         + ".</text>"

@@ -26,6 +26,10 @@ def _tso(step: str, systsin: str, sysin: str | None = None) -> str:
 
 JOBS = {
     "RUNHELLO": "//S1 EXEC PGM=HELLO\n",
+    "OPENF": "//O EXEC PGM=SDSF\n//ISFIN DD *\n /F CICSA,'CEMT SET FIL(X ) OPE'\n /F CICSA,'CEMT SET FIL(Y ) CLO'\n/*\n",
+    "SDSFOTH": "//O EXEC PGM=SDSF\n//ISFIN DD *\n /F CICSA,'CEMT SET FIL(X ) OPE'\n /F CICSA,'CEMT PERFORM SHUT'\n/*\n",
+    "WAIT": "//W EXEC PGM=COBSWAIT\n",
+    "PDF": _tso("P", "%TXT2PDF BROWSE Y IN DD:INDD +\n OUT 'A.B.PDF'"),
     "COMPILE": "//C EXEC PGM=IGYCRCTL\n//G EXEC PGM=IEBGENER\n//L EXEC PGM=IEWL\n",
     "LOADVSAM": "//D EXEC PGM=IDCAMS\n//SYSIN DD *\n  DEFINE CLUSTER (NAME(A.B))\n/*\n"
     "//R EXEC PGM=IDCAMS\n//SYSIN DD *\n  REPRO INFILE(I) OUTFILE(O)\n/*\n",
@@ -64,6 +68,10 @@ EXPECT = {
     "BIND": ("build", False),  # an empty SYSIN beside a BIND does not make the job unreadable
     "RACF": ("build", False),
     "REXX": ("unclassified", False),
+    "OPENF": ("build", False),  # SDSF CEMT SET FIL open / close: region control (#11320)
+    "SDSFOTH": ("unclassified", False),  # any other console line stays a neutral display
+    "WAIT": ("build", False),  # a wait step only paces the stream (#11320)
+    "PDF": ("operating", False),  # %TXT2PDF converts a data set to PDF: a data step, not a business step
     "OPER": ("build", False),  # a console START: environment lifecycle, no business data
     "REXXREPL": (
         "build",
@@ -184,8 +192,31 @@ def test_fixture_payload_and_load_roundtrip(estate, tmp_path):
 
 def test_the_recorded_fixture_adds_up():
     recorded = jc.load()
-    assert set(recorded) == set(jc.ESTATES)
+    assert set(recorded) == set(s1_wired.RECORDED) == {*jc.ESTATES, s1_wired.LEVEL_ESTATE}
     for estate, row in recorded.items():
         c = row["counts"]
         assert c["operating"] + c["build"] + c["unclassified"] == c["jobs"], estate
         assert len(row["operating_jobs"]) == c["operating"] and len(row["unclassified"]) == c["unclassified"]
+
+
+def test_the_settled_carddemo_unclassified_jobs_are_named(estate):
+    _, res = estate
+    by = {j.job: j for j in res.jobs}
+    assert "CEMT SET FIL" in by["OPENF"].reason and "wait step" in by["WAIT"].reason
+    assert by["PDF"].reason.startswith("loads or moves data: TXT2PDF REXX")
+    assert "TXT2PDF" in by["PDF"].steps[0].runs
+
+
+def test_every_jcl_extension_file_without_jcl_in_the_record_is_settled_with_a_reason():
+    """#11321: a `.jcl` file with no `//` statement is named and explained, never left as a bare count."""
+    for estate, rec in jc.load().items():
+        listed = rec["jcl_ext_without_jcl"]
+        assert set(rec["jcl_ext_settled"]) == set(listed), estate
+        assert all(len(r) > 40 for r in rec["jcl_ext_settled"].values()), (estate, listed)
+    assert set(jc.JCL_EXT_NOT_JCL) <= set(jc.load())
+
+
+def test_settled_files_table_has_no_entry_the_record_does_not_list():
+    rec = jc.load()
+    for estate, files in jc.JCL_EXT_NOT_JCL.items():
+        assert set(files) <= set(rec[estate]["jcl_ext_without_jcl"]), estate

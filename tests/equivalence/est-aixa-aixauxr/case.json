@@ -1,0 +1,34 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAUXR",
+ "program_source": "estate/apps/AIXA/cobol/AIXAUXR.cbl",
+ "copy_dirs": [],
+ "job": "AIXARU2",
+ "step": "UR9191",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "UXRWR": {
+   "organization": "sequential",
+   "reclen": 40,
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAUXR.cbl",
+   "record": "UR-REC"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAUXR as AIXARU2 step UR9191 runs it (UXRWR is a z/OS UNIX file, PATH=, OWRONLY OCREAT OTRUNC). WRITE then REWRITE on a file opened OUTPUT: the program reports status 49 as a refusal (IBM Enterprise COBOL for z/OS 6.4 Language Reference, REWRITE statement). Expected output comes from the COBOL run; the oracle is GnuCOBOL, not z/OS.",
+ "faults": [
+  {
+   "name": "rewrite-permanent-error",
+   "plan": [
+    {
+     "dd": "UXRWR",
+     "op": "REWRITE",
+     "nth": 1,
+     "status": "30"
+    }
+   ],
+   "why": "30: a permanent I/O error on the REWRITE instead of the 49 a file not open I-O gets (IBM Enterprise COBOL for z/OS 6.4 Language Reference, File status key values): the program takes the not-49 arm, ADD 1 TO WS-BAD"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+  "case": "estate-job-bdldset",
+  "corpus": "estate-crucible",
+  "jcl_dir": "estate/apps/BDLD/jcl",
+  "proc_dir": "estate/apps/BDLD/proclib",
+  "jobs": {
+    "BDLDSET": "BDLDSET.jcl"
+  },
+  "forge_utility_jobs": [
+    "BDLDSET"
+  ],
+  "datasets": {
+    "PROD.BDLD.TRANS": {
+      "job": "BDLDSET",
+      "lrecl": 40,
+      "recfm": "FB",
+      "seed": "tests/equivalence/jobs/bdld-trans-g1.txt",
+      "source": "DCB=(RECFM=FB,LRECL=40) on SORTOUT in estate/apps/BDLD/jcl/BDLDSET.jcl, a sort with no reformatting; made-up records (the estate ships none)"
+    }
+  },
+  "steps": [
+    {
+      "case": "est-bdld-sort-bdldset",
+      "job": "BDLDSET",
+      "jcl_steps": [
+        "SET010"
+      ]
+    }
+  ],
+  "final_outputs": [
+    {
+      "case": "est-bdld-sort-bdldset",
+      "dd": "SORTOUT",
+      "job": "BDLDSET",
+      "dataset": "PROD.BDLD.SETOUT"
+    }
+  ]
+}

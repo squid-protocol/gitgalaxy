@@ -678,6 +678,143 @@
      "status": "TC"
     }
    ]
+  },
+  {
+   "name": "pf8-last-typed",
+   "aid": "DFHPF8",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CPVS",
+    "CDEMO-FROM-PROGRAM": "COPAUS0C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 17,
+    "CDEMO-CUST-ID": 17,
+    "CDEMO-CPVD-PAU-SELECTED": "vp\f\u0083WI\u0018\u009c"
+   },
+   "why": "PF8 on the last authorization with every screen field typed: the RECEIVE MAP fields the SEND keeps",
+   "receive": {
+    "COPAU1A": {
+     "TRNNAMEI": "ABCD",
+     "TITLE01I": "T1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "CURDATEI": "11/22/33",
+     "PGMNAMEI": "PGMABCDE",
+     "TITLE02I": "T2-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "CURTIMEI": "44:55:66",
+     "CARDNUMI": "9876543210123456",
+     "AUTHDTI": "01/02/03",
+     "AUTHTMI": "04:05:06",
+     "AUTHRSPI": "Z",
+     "AUTHRSNI": "rsn-abcdefghijklmnop",
+     "AUTHCDI": "778899",
+     "AUTHAMTI": "123456789.12",
+     "POSEMDI": "9912",
+     "AUTHSRCI": "SRCABCDEFG",
+     "MCCCDI": "5411",
+     "CRDEXPI": "12/29",
+     "AUTHTYPI": "PURCHASEABCDEF",
+     "TRNIDI": "TRN456789012345",
+     "AUTHMTCI": "M",
+     "AUTHFRDI": "F-12/12/22",
+     "MERNAMEI": "MERCHANT-NAME-ABCDEFGHIJK",
+     "MERIDI": "MERID1234567890",
+     "MERCITYI": "CITYABCDEFGHIJKLMNOPQRSTU",
+     "MERSTI": "TX",
+     "MERZIPI": "75001-1234",
+     "ERRMSGI": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+    }
+   }
+  },
+  {
+   "name": "pf3-full-commarea",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CPVS",
+    "CDEMO-FROM-PROGRAM": "COPAUS0C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 1,
+    "CDEMO-CUST-ID": 1,
+    "CDEMO-CPVD-PAU-SELECTED": "vi\u009c\u0099\u0087H8\u008c",
+    "CDEMO-CUST-FNAME": "FIRSTNAME",
+    "CDEMO-CUST-MNAME": "MID",
+    "CDEMO-CUST-LNAME": "LASTNAME",
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 4111111111111111,
+    "CDEMO-LAST-MAP": "MAPABCD",
+    "CDEMO-LAST-MAPSET": "SETABCD",
+    "CDEMO-CPVD-PAU-SEL-FLG": "S",
+    "CDEMO-CPVD-PAUKEY-LAST": "LASTKEY1",
+    "CDEMO-CPVD-PAGE-NUM": 3,
+    "CDEMO-CPVD-NEXT-PAGE-FLG": "Y"
+   },
+   "why": "PF3 with every CARDDEMO-COMMAREA field set: what the XCTL to COPAUS0C passes on"
+  },
+  {
+   "name": "pf3-xctl-fails",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CPVS",
+    "CDEMO-FROM-PROGRAM": "COPAUS0C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 1,
+    "CDEMO-CUST-ID": 1,
+    "CDEMO-CPVD-PAU-SELECTED": "vi\u009c\u0099\u0087H8\u008c"
+   },
+   "why": "PF3 whose XCTL fails with PGMIDERR: the transfer condition with no handler",
+   "faults": [
+    {
+     "cmd": "XCTL",
+     "program": "COPAUS0C",
+     "nth": 1,
+     "resp": "PGMIDERR"
+    }
+   ]
+  },
+  {
+   "name": "dto-only-reenter-enter",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CPVS",
+    "CDEMO-FROM-PROGRAM": "COPAUS0C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 1,
+    "CDEMO-CUST-ID": 1,
+    "CDEMO-CPVD-PAU-SELECTED": "vi\u009c\u0099\u0087H8\u008c",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(1)": "PREV01A1",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(2)": "PREV02B2",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(3)": "PREV03C3",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(4)": "PREV04D4",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(5)": "PREV05E5",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(6)": "PREV06F6",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(7)": "PREV07G7",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(8)": "PREV08H8",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(9)": "PREV09I9",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(10)": "PREV10J0",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(11)": "PREV11K1",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(12)": "PREV12L2",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(13)": "PREV13M3",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(14)": "PREV14N4",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(15)": "PREV15O5",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(16)": "PREV16P6",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(17)": "PREV17Q7",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(18)": "PREV18R8",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(19)": "PREV19S9",
+    "CDEMO-CPVD-PAUKEY-PREV-PG(20)": "PREV20T0",
+    "CDEMO-CPVD-AUTH-KEYS(1)": "AKEY01a1",
+    "CDEMO-CPVD-AUTH-KEYS(2)": "AKEY02b2",
+    "CDEMO-CPVD-AUTH-KEYS(3)": "AKEY03c3",
+    "CDEMO-CPVD-AUTH-KEYS(4)": "AKEY04d4",
+    "CDEMO-CPVD-AUTH-KEYS(5)": "AKEY05e5"
+   },
+   "why": "#11415: ENTER re-entered with only the typed request object, both key tables filled, each occurrence its own value; the program never names them, so RETURN must write the caller's lists back unchanged",
+   "dto_entry": true,
+   "plain_entry": true
   }
  ],
  "db2": {

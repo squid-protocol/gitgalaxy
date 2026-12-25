@@ -18,10 +18,8 @@ id = "IMP-KT-002"
 kind = "import"
 title = "import of a top-level function"
 shape = "import:import"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["App/Main.kt -> Util/Helper.kt"]
-observed = []
 [case.files]
 "App/Main.kt" = "package app\nimport util.topRun\nclass Main { fun go() { topRun() } }\n"
 "Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
@@ -91,6 +89,28 @@ expect = []
 [case.files]
 "App/Main.kt" = "package app\nclass Main { val importCount = 1\n val import_it = 2 }\n"
 "Util/Helper.kt" = "package util\n\nclass Helper {\n    fun inst(): Int { return 2 }\n    companion object {\n        fun run(): Int { return 1 }\n    }\n}\n\nfun topRun(): Int { return 3 }\n"
+
+[[case]]
+id = "IMP-KT-009"
+kind = "import"
+title = "import of a top-level property, directory unlike the package"
+shape = "import:import"
+status = "supported"
+expect = ["App/Main.kt -> Util/Values.kt"]
+[case.files]
+"App/Main.kt" = "package app\nimport util.limit\nclass Main { fun go() = limit }\n"
+"Util/Values.kt" = "package util\n\nval limit = 3\n"
+
+[[case]]
+id = "IMP-KT-010"
+kind = "import"
+title = "a method of the package's class is not a top-level function (decoy: name)"
+shape = "import:import"
+status = "supported"
+expect = []
+[case.files]
+"App/Main.kt" = "package app\nimport util.run\nclass Main\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun run(): Int { return 1 }\n}\n"
 
 [[case]]
 id = "CALL-KT-001"
@@ -170,10 +190,8 @@ id = "CALL-KT-008"
 kind = "call"
 title = "call with a trailing lambda"
 shape = "call:name+in-method+trailing-lambda"
-status = "gap"
-issue = 10709
+status = "supported"
 expect = ["Main.kt:go -> Main.kt:helper"]
-observed = []
 [case.files]
 "Main.kt" = "class Main {\n    fun helper(f: () -> Int) {}\n    fun go() { helper { 1 } }\n}\n"
 
@@ -246,3 +264,58 @@ status = "supported"
 expect = ["Main.kt:go -> Main.kt:Main", "Main.kt:go -> Main.kt:helper"]
 [case.files]
 "Main.kt" = "class Main {\n    fun helper() {}\n    fun go() {\n        val m = Main()\n        val f = { m.helper() }\n        f()\n    }\n}\n"
+
+[[case]]
+id = "IMP-KT-011"
+kind = "import"
+title = "backticked keyword segment in the package"
+shape = "import:import"
+status = "supported"
+expect = ["App/Main.kt -> Util/Helper.kt"]
+[case.files]
+"App/Main.kt" = "package app\nimport com.`in`.util.Helper\nclass Main { fun go() { Helper() } }\n"
+"Util/Helper.kt" = "package com.`in`.util\n\nclass Helper\n"
+
+[[case]]
+id = "IMP-KT-012"
+kind = "import"
+title = "backticked top-level function"
+shape = "import:import"
+status = "supported"
+expect = ["App/Main.kt -> Util/Helper.kt"]
+[case.files]
+"App/Main.kt" = "package app\nimport util.`object`\nclass Main { fun go() { `object`() } }\n"
+"Util/Helper.kt" = "package util\n\nfun `object`(): Int { return 3 }\n"
+
+[[case]]
+id = "IMP-KT-013"
+kind = "import"
+title = "backticked member of a class"
+shape = "import:import"
+status = "supported"
+expect = ["App/Main.kt -> Util/Helper.kt"]
+[case.files]
+"App/Main.kt" = "package app\nimport util.Helper.Companion.`when`\nclass Main { fun go() { `when`() } }\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    companion object {\n        fun `when`(): Int { return 1 }\n    }\n}\n"
+
+[[case]]
+id = "IMP-KT-014"
+kind = "import"
+title = "backticked top-level property"
+shape = "import:import"
+status = "supported"
+expect = ["App/Main.kt -> Util/Helper.kt"]
+[case.files]
+"App/Main.kt" = "package app\nimport util.`val`\nclass Main { fun go() { `val` } }\n"
+"Util/Helper.kt" = "package util\n\nval `val` = 3\n"
+
+[[case]]
+id = "IMP-KT-015"
+kind = "import"
+title = "a backticked method of a class is not a top-level function (decoy: name)"
+shape = "import:import"
+status = "supported"
+expect = []
+[case.files]
+"App/Main.kt" = "package app\nimport util.`object`\nclass Main\n"
+"Util/Helper.kt" = "package util\n\nclass Helper {\n    fun `object`(): Int { return 3 }\n}\n"

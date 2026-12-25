@@ -216,6 +216,28 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines += ["", "## Detected Construct Tells", "", "| Tell | Programs |", "|---|---:|"]
         for tell, cnt in sorted(tells.items(), key=lambda kv: (-int(kv[1]), kv[0])):
             lines.append(f"| `{tell}` | {cnt} |")
+    vendor_products = report.get("vendor_products")
+    if isinstance(vendor_products, dict) and vendor_products:
+        lines += ["", "## Vendor Products", ""]
+        for prod, info in sorted(
+            vendor_products.items(),
+            key=lambda kv: (-len(kv[1].get("programs") or []), -int(kv[1].get("count", 0)), kv[0]),
+        ):
+            n_progs = len(info.get("programs") or [])
+            n_jobs = int(info.get("jobs", 0))
+            n_total = int(info.get("count", 0))
+            parts: list[str] = []
+            if n_progs:
+                verb = "program calls" if n_progs == 1 else "programs call"
+                parts.append(f"{n_progs} {verb} {prod}")
+            if n_jobs:
+                jverb = "job runs" if n_jobs == 1 else "jobs run"
+                parts.append(f"{n_jobs} {jverb} {prod}")
+            summary = "; ".join(parts) if parts else f"{n_total} reference(s) to {prod}"
+            action = info.get("action_note") or info.get("action", "")
+            lines.append(f"- **{prod}**: {summary} — suggested action: {action}")
+            if info.get("generated_code") and info.get("model_note"):
+                lines.append(f"  - Note: {info['model_note']}")
     rules = report.get("rules", {})
     if isinstance(rules, dict) and rules:
         ranked = rules.get("ranked")

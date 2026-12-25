@@ -11,7 +11,22 @@
  * minimum the Java twin checks (Mvswait.call) cannot be checked on this side: a shorter item is a program defect
  * the COBOL compiler's own storage layout decides.
  */
+#include <stdio.h>
+#include <stdlib.h>
+
+/*
+ * Harness side channel (#11193): $GGC_MVSWAIT_OUT names a file the fullword is appended to as eight hexadecimal
+ * digits and a newline (Mvswait.java does the same), so the equivalence run compares the wait value. The routine
+ * still writes nothing to the caller's storage.
+ */
 int MVSWAIT(unsigned char *delay) {
-    (void)delay;
+    const char *out = getenv("GGC_MVSWAIT_OUT");
+    if (out && *out) {
+        FILE *f = fopen(out, "a");
+        if (f) {
+            fprintf(f, "%02X%02X%02X%02X\n", delay[0], delay[1], delay[2], delay[3]);
+            fclose(f);
+        }
+    }
     return 0;
 }

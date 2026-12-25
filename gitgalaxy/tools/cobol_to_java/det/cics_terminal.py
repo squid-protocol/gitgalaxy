@@ -99,7 +99,7 @@ class TerminalCommands:
         settable = length is not None and re.fullmatch(r"(?is)[+-]?\d+|LENGTH\s+OF\s+.+", length.strip()) is None
         g = self.g
         if opts.get("INTO") and "SET" not in opts:
-            target = self.field(opts["INTO"])
+            target = self.into_field(opts["INTO"])
             limit = self.int_(most) if most else self.int_(length) if length else str(self.size(opts["INTO"]))
             put = "received"
         elif opts.get("SET") and "INTO" not in opts:
@@ -137,19 +137,20 @@ class TerminalCommands:
         return found[1] if found else None
 
     def _symbolic_ref(
-        self, map_name: str, suffix: str, name: str, record: str | None, k: int | None = None
+        self, map_name: str, suffix: str, name: str, record: str | None, k: int | None = None, read: bool = False
     ) -> tuple[E.Ref, str] | None:
-        """(reference, field expression) of the symbolic map item :meth:`symbolic` names."""
+        """(reference, field expression) of the symbolic map item :meth:`symbolic` names. `read`: SEND MAP only reads it,
+        so a typed item stays typed (Gen.operand, #10822)."""
         for rec in [*([record] if record else []), map_name + "I", map_name + "O"]:
             ref = E.Ref(name + suffix, [rec], [] if k is None else [E.Lit(E.NumLit(str(k)))])
-            found = self._field_or_none(ref)
+            found = self._field_or_none(ref, read)
             if found is not None:
                 return ref, found
         return None
 
-    def _field_or_none(self, ref: E.Ref) -> str | None:
+    def _field_or_none(self, ref: E.Ref, read: bool = False) -> str | None:
         try:
-            return self.g.field_expr(ref)
+            return self.g.operand(ref) if read else self.g.field_expr(ref)
         except Exception:
             return None
 
@@ -174,7 +175,7 @@ class TerminalCommands:
         for name, k in slots:
             for s in ("O", "L", "A", "F", "C", "H"):
                 before = len(self.g.view_release.get(fk[0], []))
-                found = self._symbolic_ref(m, s, name, frm if s == "O" else None, k)
+                found = self._symbolic_ref(m, s, name, frm if s == "O" else None, k, read=True)
                 if found is None:
                     continue
                 del self.g.view_release.get(fk[0], [])[before:]  # (only looked at here; the emission reads it)
@@ -286,14 +287,14 @@ class TerminalCommands:
         flush, at = False, len(out)
         for name, k in slots:  # #5076: a repeated field's every occurrence, keyed NAME.k
             key = name if k is None else f"{name}.{k}"
-            o = self._symbolic_ref(m, "O", name, frm, k)
+            o = self._symbolic_ref(m, "O", name, frm, k, read=True)
             if o is None:
                 raise CicsError(f"map {m}: no {name}O" + ("" if k is None else f"({k})"))
             held = lifted(o[0])
             out.append(f"{ind}{v}.put({jstr(key)}, {held[1] if held else f'Cobol.text({o[1]}, CS)'});")
-            found = [self._symbolic_ref(m, s, name, None, k) for s in ("L", "A", "C", "H")]
+            found = [self._symbolic_ref(m, s, name, None, k, read=True) for s in ("L", "A", "C", "H")]
             if found[1] is None:
-                found[1] = self._symbolic_ref(m, "F", name, None, k)
+                found[1] = self._symbolic_ref(m, "F", name, None, k, read=True)
             # DetCics reads a subfield's bytes: a typed one is written into them first (the view stays current)
             flush = flush or any(lifted(f[0]) for f in found if f)
             parts = [p[1] if p else None for p in found]

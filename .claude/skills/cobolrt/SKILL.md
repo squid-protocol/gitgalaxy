@@ -52,6 +52,9 @@ Run these after any `cobolrt` or `det` emission change:
   tests/tools/test_no_duplicated_port_shims_8486.py \
   tests/tools/test_no_raw_wall_clock_timing_8423.py
 
-# 3. CPU-time microbenchmark (when touching hot paths)
+# 3. Estate inventory (when a member of det/copy/ changed, e.g. a new constant in CMQV.cpy; ~1 min)
+tests/tools/box/heavy-run.sh .venv/bin/python tests/tools/feature_inventory.py --all-burned --check
+
+# 4. CPU-time microbenchmark (when touching hot paths)
 .venv/bin/python tests/tools/cobolrt_bench.py --mode both --iters 200000 --fuzz 10000
 ```

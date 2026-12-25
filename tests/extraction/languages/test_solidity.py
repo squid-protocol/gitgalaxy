@@ -66,10 +66,11 @@ CLASS_CASES = {
         ("library TargetClass {", "TargetClass"),
         ("abstract contract TargetClass {", "TargetClass"),
         ("contract TargetClass is Ownable {", "TargetClass"),
+        ("struct TargetClass {", "TargetClass"),
+        ("enum TargetClass {", "TargetClass"),
     ],
     "invalid": [
-        "struct TargetClass {",
-        "enum TargetClass {",
+        "structLike = true;",
         "contractLike = true;",
     ],
     "pathological": [

@@ -1,0 +1,106 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "est-mqsa-mqsamhb",
+  "entries": [
+    {
+      "unit": "1000-SET",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 0000-MAIN reaches 1000-SET only after that IF."
+    },
+    {
+      "unit": "2000-TO-BUFFER",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 0000-MAIN reaches 2000-TO-BUFFER only after that IF."
+    },
+    {
+      "unit": "3000-DELETE",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 0000-MAIN reaches 3000-DELETE only after that IF."
+    },
+    {
+      "unit": "4000-FROM-BUFFER",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 0000-MAIN reaches 4000-FROM-BUFFER only after that IF."
+    },
+    {
+      "unit": "0000-MAIN",
+      "line": 44,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. The GOBACK under the IF at line 44 is always taken."
+    },
+    {
+      "unit": "1000-SET",
+      "line": 63,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 1000-SET never runs, so neither does its IF at line 63."
+    },
+    {
+      "unit": "1000-SET",
+      "line": 63,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 1000-SET never runs, so neither does its IF at line 63."
+    },
+    {
+      "unit": "2000-TO-BUFFER",
+      "line": 73,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 2000-TO-BUFFER never runs, so neither does its IF at line 73."
+    },
+    {
+      "unit": "2000-TO-BUFFER",
+      "line": 73,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 2000-TO-BUFFER never runs, so neither does its IF at line 73."
+    },
+    {
+      "unit": "3000-DELETE",
+      "line": 83,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 3000-DELETE never runs, so neither does its IF at line 83."
+    },
+    {
+      "unit": "3000-DELETE",
+      "line": 83,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 3000-DELETE never runs, so neither does its IF at line 83."
+    },
+    {
+      "unit": "4000-FROM-BUFFER",
+      "line": 91,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 4000-FROM-BUFFER never runs, so neither does its IF at line 91."
+    },
+    {
+      "unit": "4000-FROM-BUFFER",
+      "line": 91,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "The program's MQCMHO holds no StrucId (WS-CMHO is PIC S9(9) COMP VALUE 0, not 'CMHO'), so MQCRTMH never succeeds: the model answers MQCC_FAILED, MQRC_CMHO_ERROR 2461 (inferred from IBM's MQCRTMH reason list, register W6), and a failed connection ends the run earlier. 4000-FROM-BUFFER never runs, so neither does its IF at line 91."
+    }
+  ]
+}

@@ -47,6 +47,8 @@ static void read_event(const gg_cics *c, const char *want, const char *ridfld, i
     event(ev, into, moved);
 }
 
+static int direct_read(gg_cics *c, const char *want, char *ridfld, int keylen, char *into, int intolen);
+
 int GGCREAD(gg_cics *c, char *ridfld, int keylen, char *into, int intolen) {
     char want[9], line[4096], name[64], path[3000];
     int reclen, keyoff, klen, fresp, fresp2;
@@ -67,6 +69,7 @@ int GGCREAD(gg_cics *c, char *ridfld, int keylen, char *into, int intolen) {
         if (fresp != NORMAL) read_event(c, want, ridfld, keylen, into, 0);
         return 0;
     }
+    if (strstr(c->flags, "RBA") || strstr(c->flags, "RRN")) return direct_read(c, want, ridfld, keylen, into, intolen);
     keyed_on_esds("READ", want);
     snprintf(line, sizeof line, "%s/files.cfg", dir_in());
     FILE *cfg = fopen(line, "r");
@@ -236,6 +239,60 @@ static void rba_event(const char *verb, const char *file, unsigned long long rba
     char ev[120];
     snprintf(ev, sizeof ev, "%s file=%s rba=%llu resp=%d", verb, file, rba, resp);
     event(ev, NULL, 0);
+}
+
+/* #11410 (X87): EXEC CICS READ FILE INTO RIDFLD ... RBA (an ESDS) or ... RRN (an RRDS), one record, no browse.
+ * IBM: RBA "specifies that the record identification field contains a relative byte address"; RRN "that it contains a
+ * relative record number" (the first record of an RRDS is number 1). RIDFLD is a fullword, big-endian. Modelled: an
+ * ESDS in arrival order (X13), an RRDS with no empty slot, record n at slot n. An RRN past the last record is NOTFND
+ * (RESP2 80). Refused by name: an RBA addressing no record (X13), RRN 0, RBA on a file that is not an ESDS, RRN on a
+ * file that is not an RRDS, and UPDATE / TOKEN / GTEQ / GENERIC / KEYLENGTH with either (no record is held, no key is
+ * given). LENGTH shorter than the record is LENGERR (RESP2 11), as in the keyed READ. */
+static int direct_read(gg_cics *c, const char *want, char *ridfld, int keylen, char *into, int intolen) {
+    char path[3000], why[160];
+    int reclen, keyoff, klen, rrn = strstr(c->flags, "RRN") != NULL;
+    const char *how = rrn ? "RRN" : "RBA";
+    if (strstr(c->flags, "UPDATE") || strstr(c->flags, "TOKEN") || strstr(c->flags, "GTEQ") ||
+        strstr(c->flags, "GENERIC") || strstr(c->flags, "KEYLENGTH")) {
+        snprintf(why, sizeof why, "READ %s on %s with UPDATE / TOKEN / GTEQ / GENERIC / KEYLENGTH", how, want);
+        refuse(why);
+    }
+    if (rrn ? !is_rrds(want) : !is_esds(want)) {
+        snprintf(why, sizeof why, "READ %s on %s, not %s", how, want, rrn ? "an RRDS" : "an ESDS");
+        refuse(why);
+    }
+    if (keylen < 4) refuse("an RBA / RRN RIDFLD shorter than a fullword");
+    if (!file_cfg(want, path, &reclen, &keyoff, &klen)) refuse("READ RBA / RRN: file not in files.cfg");
+    unsigned long long id = rba_get(ridfld);
+    long long n, at;
+    char *all = load_records(path, reclen, &n);
+    if (rrn) {
+        if (id == 0) refuse("READ RRN 0: IBM numbers the records of an RRDS from 1");
+        at = (long long)id - 1;
+    } else {
+        at = rba_record("READ", want, id, reclen, n);
+    }
+    c->resp = NORMAL;
+    c->resp2 = 0;
+    if (at >= n) {
+        c->resp = NOTFND;
+        c->resp2 = 80;
+    } else {
+        int max = c->len, moved = reclen < max ? reclen : max;
+        if (max < 0) refuse("READ LENGTH (negative)");
+        if (moved > intolen) refuse("READ INTO LENGTH: a record moved past INTO");
+        memcpy(into, all + at * reclen, (size_t)moved);
+        c->resp = reclen > max ? LENGERR : NORMAL;
+        c->resp2 = reclen > max ? 11 : 0;
+        c->len = reclen;
+    }
+    free(all);
+    char ev[160];
+    int k = snprintf(ev, sizeof ev, "READ file=%s %s=%llu resp=%d", want, rrn ? "rrn" : "rba", id, c->resp);
+    if (c->resp == NORMAL || c->resp == LENGERR) k += snprintf(ev + k, sizeof ev - (size_t)k, " len=%d", c->len);
+    if (c->resp != NORMAL && c->resp2) snprintf(ev + k, sizeof ev - (size_t)k, " resp2=%d", c->resp2);
+    event(ev, into, c->resp == NORMAL ? (c->len < intolen ? c->len : intolen) : 0);
+    return 0;
 }
 
 /* STARTBR ... RBA: GG-FLAGS 'EQUAL RBA'. */

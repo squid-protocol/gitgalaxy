@@ -1,0 +1,31 @@
+{
+  "case": "carddemo-job-sorttest",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "jcl_dir": "samples/jcl",
+  "proc_dir": "app/proc",
+  "jobs": {
+    "SORTTEST": "SORTTEST.jcl"
+  },
+  "forge_utility_jobs": [
+    "SORTTEST"
+  ],
+  "datasets": {
+    "AWS.M2.CARDDEMO.TRANSACT.BKUP": {
+      "job": "SORTTEST",
+      "lrecl": 350,
+      "recfm": "FB",
+      "gdg": true,
+      "seed": "tests/equivalence/jobs/carddemo-sorttest-bkup-g1.txt",
+      "source": "DCB=(LRECL=350,RECFM=FB) on PRC001.FILEOUT BKUP(+1) in app/jcl/TRANBKP.jcl; the generation is the job case's own"
+    }
+  },
+  "steps": [
+    {
+      "case": "carddemo-sort-sorttest",
+      "job": "SORTTEST",
+      "jcl_steps": [
+        "STEP05R"
+      ]
+    }
+  ]
+}

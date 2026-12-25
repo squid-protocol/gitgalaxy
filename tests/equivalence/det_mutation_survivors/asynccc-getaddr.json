@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -496,6 +496,94 @@
    ]
   },
   {
+   "id": "1d92676d1f",
+   "op": "CON",
+   "line": 91,
+   "before": "Cobol.putText(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), f4_CUSTOMER_ADDRESS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_RETURN_DATA, 0, 81, false), f4_CUSTOMER_ADDRESS, CS);",
+   "verdict": "equivalent",
+   "reason": "The pack_ line states a length one past the 80-byte item: the text is space padded into the extra byte, and every reader (the returned 80-byte view, rewritten or cut to 80 by the command's FLENGTH) takes only the item's 80 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "7c4c6ee89e",
+   "op": "CON",
+   "line": 92,
+   "before": "return Field.alphanumeric(s_RETURN_DATA, 0, 80, false);",
+   "after": "return Field.alphanumeric(s_RETURN_DATA, 0, 81, false);",
+   "verdict": "equivalent",
+   "reason": "pack_ returns one byte past the 80-byte item, but its only consumer is DetCics.containerData with flen = 80, which takes exactly 80 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "14ea724e8b",
+   "op": "CON",
+   "line": 97,
+   "before": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 80, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_ADDRESS() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "34049290aa",
+   "op": "CON",
+   "line": 97,
+   "before": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 81, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_ADDRESS() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "a322c3b2ef",
+   "op": "DEL",
+   "line": 97,
+   "before": "f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "/* f4_CUSTOMER_ADDRESS = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_ADDRESS() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "42add25e93",
+   "op": "CON",
+   "line": 102,
+   "before": "Cobol.putText(Field.alphanumeric(s_RETURN_DATA, 80, 8, false), f5_CUSTOMER_POSTCODE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_RETURN_DATA, 80, 9, false), f5_CUSTOMER_POSTCODE, CS);",
+   "verdict": "equivalent",
+   "reason": "The pack_ line states a length one past the 8-byte item: the text is space padded into the extra byte, and every reader (the returned 8-byte view, rewritten or cut to 8 by the command's FLENGTH) takes only the item's 8 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "4273f41b89",
+   "op": "CON",
+   "line": 103,
+   "before": "return Field.alphanumeric(s_RETURN_DATA, 80, 8, false);",
+   "after": "return Field.alphanumeric(s_RETURN_DATA, 80, 9, false);",
+   "verdict": "equivalent",
+   "reason": "pack_ returns one byte past the 8-byte item, but its only consumer is DetCics.containerData with flen = 8, which takes exactly 8 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "fc8f404d35",
    "op": "DEL",
    "line": 107,
@@ -510,6 +598,42 @@
     "no-channel-after-put",
     "no-channel-pf1",
     "second-put-faulted"
+   ]
+  },
+  {
+   "id": "1db98717d9",
+   "op": "CON",
+   "line": 108,
+   "before": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 8, false), CS);",
+   "after": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_CUSTOMER_POSTCODE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "2cb2cd0629",
+   "op": "CON",
+   "line": 108,
+   "before": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 8, false), CS);",
+   "after": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 81, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_CUSTOMER_POSTCODE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "ecc591101c",
+   "op": "DEL",
+   "line": 108,
+   "before": "f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 8, false), CS);",
+   "after": "/* f5_CUSTOMER_POSTCODE = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 80, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f5_CUSTOMER_POSTCODE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -909,6 +1033,19 @@
    ]
   },
   {
+   "id": "395475f8d1",
+   "op": "LIT",
+   "line": 150,
+   "before": "f4_CUSTOMER_ADDRESS = \"                                                                                \";",
+   "after": "f4_CUSTOMER_ADDRESS = \"X                                                                               \";",
+   "verdict": "equivalent",
+   "reason": "The constructor-state blank is replaced in its first character only, and every path assigns the whole field (both IF branches) before the single pack_ that reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "3b919ec42d",
    "op": "ROR",
    "line": 150,
@@ -921,6 +1058,19 @@
     "get-container-faulted-0001",
     "no-channel-pf1",
     "second-put-faulted"
+   ]
+  },
+  {
+   "id": "a7cd452dd9",
+   "op": "LIT",
+   "line": 151,
+   "before": "f5_CUSTOMER_POSTCODE = \"        \";",
+   "after": "f5_CUSTOMER_POSTCODE = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "The constructor-state blank is replaced in its first character only, and every path assigns the whole field (both IF branches) before the single pack_ that reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {
@@ -1325,36 +1475,6 @@
     "link-commarea-9-nochan",
     "put1-fault-containererr",
     "put2-fault-length"
-   ]
-  },
-  {
-   "id": "b157016df7",
-   "op": "DEL",
-   "line": 184,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "the restore of the TRUNC setting returns the run-wide COBOL profile to its prior value after the task; GETADDR's own stores are RESP values 0-100 into S9(8) COMP, where TRUNC(STD) and the default give the same bytes, and every task sets TRUNC(STD) at entry; the profile after the task is read by no GETADDR statement or output",
-   "tried": [
-    "commarea-8-pf3",
-    "get-container-faulted-0001",
-    "no-channel-pf1",
-    "second-put-faulted"
-   ]
-  },
-  {
-   "id": "32148ac145",
-   "op": "DEL",
-   "line": 185,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "the restore of NUMPROC returns the run-wide profile to its prior value after the task; GETADDR has no signed-display numeric data (only X items and S9(8) COMP RESP stores), and each task sets NUMPROC(NOPFD) at entry; the profile after the task is read by no GETADDR statement or output",
-   "tried": [
-    "commarea-8-pf3",
-    "get-container-faulted-0001",
-    "no-channel-pf1",
-    "second-put-faulted"
    ]
   },
   {

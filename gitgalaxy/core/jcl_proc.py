@@ -15,7 +15,7 @@
 # "equivalent statements" do). Nested calls (15 levels), INCLUDE groups inside a procedure (and inside an INCLUDE group),
 # and DD kind overrides (DUMMY / DSN=NULLFILE nullify a DSN, a DSN other than NULLFILE nullifies a DUMMY) are resolved.
 # Refused by name (JclProcRefused): an unqualified PARM= / COND= together with the .procstep form on one call, a symbolic
-# assigned nowhere, a SYSOUT / * / DATA override of a DD that names a DSN,
+# assigned nowhere, a * / DATA override of a DD that names a DSN (a SYSOUT override replaces it, #10086),
 # a backward reference procstep.procstep.ddname or a modifying statement for a step that is absent or itself a call,
 # EXEC PARM= / COND= on a call of a procedure that calls procedures, nesting past 15 levels (invalid, pp. 32, 376), an INCLUDE
 # group holding JOB / PROC / PEND / JCLLIB (invalid, p. 376), a SET inside a procedure naming a symbol its EXEC / PROC assigns, or
@@ -338,8 +338,15 @@ def _expand_call(
             if "DUMMY" in dk:  # DUMMY / DSN=NULLFILE on an override nullifies everything but DCB, the DSN included
                 dds[ddn] = None
                 continue
+            if "SYSOUT" in dk and not (dk.get("DSN") or dk.get("DSNAME")) and "*" not in dk:
+                dds[ddn] = (
+                    None  # #10086: SYSOUT replaces the procedure DD's DSN (they are exclusive); a SYSOUT DD names none
+                )
+                continue
             if ("SYSOUT" in dk or "*" in dk) and (dds.get(ddn) or dk.get("DSN") or dk.get("DSNAME")):
-                raise JclProcRefused("a SYSOUT / * / DATA override of a DD that names a DSN is not answered")
+                raise JclProcRefused(
+                    "a * / DATA override of a DD that names a DSN (or a SYSOUT that names one) is not answered"
+                )
             dsn = dk.get("DSN") or dk.get("DSNAME")
             if dsn is not None or ddn not in dds:
                 dds[ddn] = _substitute(

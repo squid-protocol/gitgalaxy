@@ -24,6 +24,56 @@ from .._shared_patterns import (
 )
 
 # up to three GNU attributes between a `struct` / `union` / `enum` keyword and its tag (`struct __attribute__((packed)) hdr {`)
+_C_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
+
+# #11125 state_mutation: the places a statement can start, `else x = 1`, `do x = 1`, `if (a) x = 1`,
+# `case 1: x = 2` and `label: x = 1` included (a `::` is never one).
+_C_STMT_STARTS = r"^|[;{}]|(?<!:):(?!:)|\b(?:else|do)\b"
+_C_CHAIN = r"(?:(?:\.|->)" + _C_ID + r"|\[[^\]\n]{0,80}\])"
+_C_ASSIGN = r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+_C_PAREN = r"\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,40}\)){0,40}\)){0,120}\)"
+# Two heads share one `=` tail, so the line gate (#3072) keeps `=` as this arm's literal, not `(`.
+# A bare lvalue: `x`, `*p`, `a.b->c[i]`, `Foo::bar`, `::g`. A trailing function qualifier
+# (`) const = 0;`) is not one.
+_C_NAMED_HEAD = (
+    r"(?:" + _C_STMT_STARTS + r"|[(),])[ \t]*\**(?:::)?(?:" + _C_ID + r"::){0,8}"
+    r"(?!(?:const|noexcept|override|final)\b[ \t]*=[ \t]*(?:0|default|delete)\b)" + _C_ID + _C_CHAIN + r"*"
+)
+# A parenthesized, cast or call-result lvalue: `(*p).x`, `((T *)t)->f`, `*(p + 1)`, `REF(o) += n`.
+# Never after `,`/`(`/`)`, where `int (*fp)(int) = NULL` would read as one; a macro that declares
+# (`DEFINE_X(a) = {`) and `Foo() = default;` are excluded.
+_C_TARGET_HEAD = (
+    r"(?:"
+    + _C_STMT_STARTS
+    + r")[ \t]*\**(?:(?:::)?(?:"
+    + _C_ID
+    + r"::){0,8}"
+    + _C_ID
+    + _C_CHAIN
+    + r"{0,8})?"
+    + _C_PAREN
+    + _C_CHAIN
+    + r"{0,8}"
+    + r"(?![ \t]*(?:[-+*/%&|^]|<<|>>)?=[ \t]*(?:\{|default\b|delete\b))"
+)
+_C_STEP_WRITE = r"[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]"
+_C_STATE_MUTATION = r"(?:" + _C_NAMED_HEAD + r"|" + _C_TARGET_HEAD + r")" + _C_ASSIGN + r"|" + _C_STEP_WRITE
+# #11123: the type of a cast to a function or array pointer (`void *(*)(void)`, `int (WINAPI *)(int)`, `char (*)[10]`): a
+# parenthesised `*` with no name is an abstract declarator, never an expression or a declaration
+_C_FNPTR_TYPE = (
+    r"(?:" + _C_ID + r"[ \t\n]*+(?:\*[ \t\n]*+)*+){1,6}"
+    r"\([ \t\n]*+(?:" + _C_ID + r"[ \t\n]*+)?+(?:\*[ \t\n]*+)++(?:const[ \t\n]*+)?+\)[ \t\n]*+"
+    r"(?:\((?:[^()]|\([^()]{0,60}\)){0,200}\)|\[[^\[\]\n]{0,40}\])[ \t\n]*+"
+)
+# #11123: the standard library's conversion calls (string to number, multibyte to wide and back)
+_C_CONVERSIONS = (
+    r"ato(?:i|ll|l|f)|(?:str|wcs)to(?:imax|umax|ull|ul|ll|ld|l|f|d)|mbstowcs|wcstombs|mbsrtowcs|wcsrtombs"
+    r"|mbrtowc|wcrtomb|mbtowc|wctomb|btowc|wctob|mbrtoc(?:16|32)|c(?:16|32)rtomb"
+)
+# a call, not a prototype (`int atoi(const char *)`: the name follows a type) and not a member (`p->atoi(x)`)
+_C_CONVERSION_GUARD = (
+    r"(?:(?<![\w.])(?<!->)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
+)
 _C_ATTR = r"(?:[ \t\n]+__attribute__[ \t]*\((?:[^)(]|\([^)(]*\))*\)){0,3}"
 
 
@@ -77,6 +127,7 @@ DEFINITION: dict[str, Any] = {
     # The token does not keep the quote/angle distinction; an angle include only resolves this way
     # when a same-named file sits beside the includer, which a compiler with -I. would also pick.
     "imports_resolve_from_importer_dir": True,
+    "imports_follow_macro_includes": True,  # #10716: `#include HDR` through the file\'s `#define HDR "x.h"`
     # import-graph precision: an include names a file LITERALLY. An extensionless one
     # (`<chrono>`, `<ostream>`, `<QString>`) is a file with no extension, never a
     # same-stem `chrono.h` (fmt's own header), so the resolver matches it exactly.
@@ -352,16 +403,7 @@ DEFINITION: dict[str, Any] = {
             # operator set, a trailing-comma line (enum member / named argument) is not
             # a statement, and `++`/`--` must touch an operand (a run of dashes inside a
             # string literal is not an increment).
-            r"(?:^|[;{}(),])[ \t]*\**["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*(?:(?:\.|->)["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
-            r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]",
+            _C_STATE_MUTATION,
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
@@ -521,11 +563,24 @@ DEFINITION: dict[str, Any] = {
         ),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": re.compile(
-            r"->|\b(?:uintptr_t|intptr_t|ptrdiff_t|size_t)\b|(?<=[=\s,(])&["
+            r"->|\b(?:uintptr_t|intptr_t)\b|(?<=[=\s,(])&[" + ID_CONTINUE + r"]+"
+            # Address of a parenthesised lvalue: `&(a->b)`.
+            r"|(?:(?<=[=(,])|(?<=[=(,] )|(?<=return ))&(?=\()"
+            # Address-of behind a pointer cast: `(void **)&x`.
+            r"|(?:(?<=\*\))|(?<=\*\) ))&(?=[(" + ID_CONTINUE + r"])"
+            # A pointer star, one hit per level (#11125), in the positions text can decide. Before `)` `>` `,` it is
+            # a type (`(char *)`, `<T*>`, `T *&ref`): multiplication has a right operand.
+            r"|(?<=[" + ID_CONTINUE + r"> *\]])(?<!operator)\*(?=\*{0,8}(?:&|(?:[ \t]{0,8}const)?[ \t]{0,8}[)>,]))"
+            # Tight on the type and spaced from the name: `int* p`, `T** out`.
+            r"|(?<=[" + ID_CONTINUE + r">*])(?<!operator)\*(?=\*{0,8}[ \t]{1,8}[A-Za-z_])"
+            # Prefix on a name, stacked too: `*p`, `**argv`, `T *const p`.
+            r"|(?<=[=\s,(\[!{;*])\*(?=\*{0,8}(?:\+\+|--|[ \t]{0,8}const\b[ \t]{0,8})?[" + ID_CONTINUE + r"])"
+            # Dereference of a parenthesised expression: `*(p + 1)`, `return *(T *)x`.
+            r"|(?:(?<=[=(,!\[{;])|(?<=[=(,!\[{;] )|(?<=return )|(?m:^)[ \t]{0,64})\*(?=\*{0,8}\()"
+            # The return type on its own line: `PyObject *` / `static char **`.
+            r"|(?m:^[ \t]{0,32}(?:(?:static|extern|inline|const|struct|unsigned)[ \t]{1,8}){0,3}["
             + ID_CONTINUE
-            + r"]+|(?<=[=\s,(])\*(?:\s*const\s*)?["
-            + ID_CONTINUE
-            + r"]+"
+            + r"]{1,128}[ \t]{0,8}\*{1,8}$)"
         ),
         # 36. memory_alloc (Manual Memory Management)
         # #2899: anchored to the call form -- bare names matched `"malloc failed"`
@@ -558,20 +613,37 @@ DEFINITION: dict[str, Any] = {
         ),
         # # 40. explicit_casts (Explicit Type Casting)
         "explicit_casts": re.compile(
-            # =====================================================================
-            # [ROADMAP: NESTED OPTIONAL SPACES (ReDoS TRAP)]
-            # FIX 2: `\s*[*]*\s*` is highly vulnerable to ReDoS if the payload
-            # is spaced asterisks like `(int * * *)`. Flattened to strictly linear
-            # `[ \t\n]*(?:\*[ \t\n]*)*` to prevent any overlapping whitespace matching.
-            # =====================================================================
             # #9433: a parameter list `f(void) __THROW` / `f (int) __attribute__((x))` is a declarator, not a cast: the `(`
             # may not follow an identifier (none or one space), except after the keywords that take an expression.
             r"(?:(?<!\w)(?<!\w[ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t])|(?<=\bcase[ \t]))"
-            # #9469: a multi-word type (`unsigned char`, `long long`), a standard typedef (`size_t`, `uint8_t`) and an
-            # operand that starts with a digit or `(` (`(int)3`, `(int)(x)`) are casts too.
-            r"\(\s*(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"
+            # Every `(?:\*[ \t\n]*)*` stays linear (no overlapping whitespace), so `(int * * *)` cannot backtrack.
+            r"\(\s*(?:" + _C_FNPTR_TYPE + r"|"
+            # #11123: an elaborated type (`(enum color)x`)
+            r"(?:struct|union|enum)[ \t\n]+" + _C_ID + r"[ \t\n]*|"
+            # #9469: a multi-word type (`unsigned char`, `long long`) or a standard typedef (`size_t`, `uint8_t`)
+            r"(?:(?:const|volatile)[ \t\n]+)?"
+            r"(?:(?:int|float|double|char|bool|long|short|unsigned|signed|void)(?:[ \t\n]+(?:int|double|char|long|short))*"
             r"|(?:size|ssize|ptrdiff|intptr|uintptr|intmax|uintmax|wchar|u?int(?:8|16|32|64))_t)"
-            r"[ \t\n]*(?:\*[ \t\n]*)*\)\s*[(0-9" + ID_START + r"]"
+            r"[ \t\n]*(?:\*[ \t\n]*)*"
+            # #11123: a pointer to any named type (`(PyObject *)v`, `(struct s **)&p`): `*)` then an operand
+            r"|(?:(?:const|volatile|struct|union|enum)[ \t\n]+)*[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+            r"[ \t\n]*(?:\*[ \t\n]*)+(?:(?:const|volatile|restrict)[ \t\n]*(?:\*[ \t\n]*)*)?"
+            # #11123: a `_t` typedef (`(Py_ssize_t)n`); a built-in keyword plus `_t` (`(int_t)x`) stays uncounted, as the decoys pin
+            r"|(?:const[ \t\n]+)?(?!(?:int|float|double|char|bool|long|short|unsigned|signed|void)_t\b)"
+            r"[" + ID_START + r"][" + ID_CONTINUE + r"]*_t[ \t\n]*"
+            r")\)\s*"
+            # the operand: not a declarator qualifier; a unary `&` / `*` only right before what it applies to
+            r"(?!(?:const|volatile|noexcept|override|final|throw|restrict)\b)"
+            # a conversion call as the operand is left for its own match (`(int)atoi(s)` is two)
+            r"(?:(?=(?:"
+            + _C_CONVERSIONS
+            + r")[ \t]*\()|[(0-9\"'~"
+            + ID_START
+            + r"]|!(?!=)|-(?![-=>])|[&*](?=[ \t]*[(*"
+            + ID_START
+            + r"]))|"
+            # #11123: a conversion call is a cast too (`atoi(s)`, `strtoul(s, &end, 10)`)
+            r"(?=[abcmsw])" + _C_CONVERSION_GUARD + r"(?:" + _C_CONVERSIONS + r")[ \t]*\("
         ),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #8868: `return -1` is an error return, not an abort (contract: abort, fatal error, unreachable, process exit);

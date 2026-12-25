@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Drive Jay Moseley's MVS 3.8J sysgen through Hercules' console (JCL oracle tier 2, #8414).
 
-Internal use only until counsel answers Q16. Stdlib only; runs on the host and starts Hercules in the box image
+Stdlib only; runs on the host and starts Hercules in the box image
 (`docker run -i`), feeding it commands on stdin and reading its log (which carries the integrated 1052-C console) on
 stdout. Stages are small functions over `Hercules`; each one checks the messages and PSW the guide documents and raises
 `SysgenError` rather than carry on. Implemented: `starter` (the two stand-alone programs per volume) and `smp1` / `smp2` (starter-system

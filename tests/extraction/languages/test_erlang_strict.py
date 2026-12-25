@@ -81,9 +81,26 @@ def test_func_start_forms():
         "'odd-name'(X) ->\n    X.\n"
         "handle_call(Req, _From, State) when is_atom(Req) ->\n    {reply, ok, State}.\n"
         "f(g(X), {A, B}) ->\n    ok.\n"
-        "multi(\n    A) ->\n    A.\n"
     )
     assert _starts(src) == ["init", "'odd-name'", "handle_call", "f"]
+
+
+def test_func_start_clause_head_that_wraps_lines():
+    """#11125: parameters (and the guard) may wrap; the parser oracle counts each clause, and so does the rule."""
+    src = (
+        "multi(\n    A) ->\n    A.\n"
+        "parse1(State=#state{opts=Opts},\n       Stream=#stream{id=Id},\n       Data) ->\n    ok;\n"
+        "parse1(State, _Stream, <<>>)\n  when is_map(State) ->\n    ok;\n"
+        "pair({A,\n      B}, g(X,\n      Y)) ->\n    ok.\n"
+    )
+    assert _starts(src) == ["multi", "parse1", "parse1", "pair"]
+
+
+def test_wrapped_head_needs_a_closing_paren_and_an_arrow():
+    """A column-0 `name(` whose parentheses never close, or that is a call statement, is not a clause head."""
+    assert _starts("foo(\n    a,\n    b\n") == []
+    assert _starts("foo(a,\n    b).\nbar(x)\n") == ["bar"]
+    assert _starts("foo(\n" * 5000) == []
 
 
 def test_func_start_ignores_attributes_indented_calls_and_references():

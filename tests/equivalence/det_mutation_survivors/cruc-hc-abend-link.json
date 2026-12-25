@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -109,25 +109,6 @@
    ]
   },
   {
-   "id": "c6f2a27772",
-   "op": "CON",
-   "line": 67,
-   "before": "private final Field f1_WS_JUNK = Field.alphanumeric(s_WS_JUNK, 0, 8, false);",
-   "after": "private final Field f1_WS_JUNK = Field.alphanumeric(s_WS_JUNK, 0, 9, false);",
-   "verdict": "equivalent",
-   "reason": "WS-JUNK is only the INTO target of READQ TS and no statement reads it, so its width reaches no byte of the COMMAREA, an event or an abend (HCNONE items of 4, 8 and a longer one were run: no difference)",
-   "tried": [
-    "abend-queue-exists",
-    "link-pgmiderr",
-    "lu2-eoc",
-    "mode-item-empty",
-    "mode-other",
-    "none-item-empty",
-    "pushed-queue-exists",
-    "send-text-invreq"
-   ]
-  },
-  {
    "id": "0b5173b18c",
    "op": "CON",
    "line": 82,
@@ -197,15 +178,43 @@
    ]
   },
   {
-   "id": "f19e244c62",
-   "op": "LIT",
-   "line": 106,
-   "before": "@SuppressWarnings(\"unchecked\")",
-   "after": "@SuppressWarnings(\"Xnchecked\")",
+   "id": "02ba40c6e6",
+   "op": "DEL",
+   "line": 104,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_MODE, 0, 1, false), f3_WS_MODE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_MODE, 0, 1, false), f3_WS_MODE, CS); */",
    "verdict": "equivalent",
-   "reason": "a @SuppressWarnings value only silences javac lint warnings: it has no runtime effect (annotation-text)",
+   "reason": "f3_WS_MODE always equals the text of s_WS_MODE when it is packed: both start as one space and the field is otherwise set only by unpacking those same bytes, so the deleted write changes no byte",
    "tried": [
-    "annotation-text"
+    "atk-empty-mode-junk",
+    "atk-long-mode",
+    "atk-n-long-junk",
+    "atk-o-long-junk",
+    "atk-o-short-junk",
+    "atk-p-empty-junk",
+    "atk-p-full-junk",
+    "atk-p-long-junk",
+    "atk-p-short-junk"
+   ]
+  },
+  {
+   "id": "2bf88a3893",
+   "op": "CON",
+   "line": 105,
+   "before": "return Field.alphanumeric(s_WS_MODE, 0, 1, false);",
+   "after": "return Field.alphanumeric(s_WS_MODE, 0, 2, false);",
+   "verdict": "equivalent",
+   "reason": "the widened view is used only as the INTO target of DetCics.put, which copies data.length bytes at most; the single HCMODE read asks for WS-MLEN = 1, so READQ never returns a second byte",
+   "tried": [
+    "atk-empty-mode-junk",
+    "atk-long-mode",
+    "atk-n-long-junk",
+    "atk-o-long-junk",
+    "atk-o-short-junk",
+    "atk-p-empty-junk",
+    "atk-p-full-junk",
+    "atk-p-long-junk",
+    "atk-p-short-junk"
    ]
   },
   {
@@ -247,6 +256,19 @@
    ]
   },
   {
+   "id": "0a054758e8",
+   "op": "CON",
+   "line": 120,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_TRAIL, 0, 40, false), f1_WS_TRAIL, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_TRAIL, 0, 41, false), f1_WS_TRAIL, CS);",
+   "verdict": "equivalent",
+   "reason": "The 41st byte is past the 40-byte item: pack_ returns the 40-byte view and every user of WS-TRAIL reads only that.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "1da4da225c",
    "op": "CON",
    "line": 120,
@@ -285,6 +307,46 @@
    ]
   },
   {
+   "id": "24bc49355b",
+   "op": "CON",
+   "line": 126,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_JUNK, 0, 8, false), f5_WS_JUNK, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_JUNK, 0, 9, false), f5_WS_JUNK, CS);",
+   "verdict": "equivalent",
+   "reason": "putText copies no more bytes than the string has, and f5_WS_JUNK is always 8 characters (its initial value, or the 8 bytes unpacked), so a 9-byte field receives the same 8 bytes",
+   "tried": [
+    "atk-empty-mode-junk",
+    "atk-long-mode",
+    "atk-n-long-junk",
+    "atk-o-long-junk",
+    "atk-o-short-junk",
+    "atk-p-empty-junk",
+    "atk-p-full-junk",
+    "atk-p-long-junk",
+    "atk-p-short-junk"
+   ]
+  },
+  {
+   "id": "07286c323c",
+   "op": "CON",
+   "line": 127,
+   "before": "return Field.alphanumeric(s_WS_JUNK, 0, 8, false);",
+   "after": "return Field.alphanumeric(s_WS_JUNK, 0, 9, false);",
+   "verdict": "equivalent",
+   "reason": "the widened view is used only as the INTO target of DetCics.put, which copies data.length bytes at most; READQ cuts the data to WS-JLEN, which is 8 at the first HCNONE read and can exceed 8 before the second only after a LENGERR that abends under PUSH HANDLE",
+   "tried": [
+    "atk-empty-mode-junk",
+    "atk-long-mode",
+    "atk-n-long-junk",
+    "atk-o-long-junk",
+    "atk-o-short-junk",
+    "atk-p-empty-junk",
+    "atk-p-full-junk",
+    "atk-p-long-junk",
+    "atk-p-short-junk"
+   ]
+  },
+  {
    "id": "1f9c4bec34",
    "op": "ROR",
    "line": 130,
@@ -301,6 +363,26 @@
     "none-item-empty",
     "pushed-queue-exists",
     "send-text-invreq"
+   ]
+  },
+  {
+   "id": "04909782eb",
+   "op": "DEL",
+   "line": 132,
+   "before": "f5_WS_JUNK = Cobol.text(Field.alphanumeric(s_WS_JUNK, 0, 8, false), CS);",
+   "after": "/* f5_WS_JUNK = Cobol.text(Field.alphanumeric(s_WS_JUNK, 0, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "f5_WS_JUNK is read only by pack_f5_WS_JUNK, and s_WS_JUNK only by the unpack; WS-JUNK is never referenced by HCMAIN outside the two READQ INTO, so the value left in it cannot reach any output",
+   "tried": [
+    "atk-empty-mode-junk",
+    "atk-long-mode",
+    "atk-n-long-junk",
+    "atk-o-long-junk",
+    "atk-o-short-junk",
+    "atk-p-empty-junk",
+    "atk-p-full-junk",
+    "atk-p-long-junk",
+    "atk-p-short-junk"
    ]
   },
   {
@@ -960,18 +1042,6 @@
    ]
   },
   {
-   "id": "6070845848",
-   "op": "LIT",
-   "line": 263,
-   "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
-   "after": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \"Xbytes): not modelled\");",
-   "verdict": "equivalent",
-   "reason": "a PastFrom message is written to <scenario>.x6 and only classified by x6_judged (EIBCALEN kept, PERFORM_DEPTH absent): the refusal kind and the judged events are the same (refusal-text)",
-   "tried": [
-    "refusal-text"
-   ]
-  },
-  {
    "id": "19481c80c7",
    "op": "CON",
    "line": 266,
@@ -981,18 +1051,6 @@
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
-   ]
-  },
-  {
-   "id": "144641ce07",
-   "op": "DEL",
-   "line": 272,
-   "before": "calen = cx(task, 10);",
-   "after": "/* calen = cx(task, 10); */",
-   "verdict": "equivalent",
-   "reason": "local calen assigned at line 272 is never read in the rest of its method (local-unread)",
-   "tried": [
-    "local-unread"
    ]
   },
   {
@@ -1050,6 +1108,19 @@
     "none-item-empty",
     "pushed-queue-exists",
     "send-text-invreq"
+   ]
+  },
+  {
+   "id": "19b8095f16",
+   "op": "ROR",
+   "line": 310,
+   "before": "if (ts3.length() >= 0) f2_WS_JLEN = Cobol.binary(BigDecimal.valueOf(ts3.length()), 4, true, false, CS);",
+   "after": "if (ts3.length() > 0) f2_WS_JLEN = Cobol.binary(BigDecimal.valueOf(ts3.length()), 4, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "`>= 0` and `> 0` differ only for an empty string, where the only effect is WS-JLEN, read solely at lines 308 and 334 in other EVALUATE branches.",
+   "tried": [
+    "m81-empty-none-item",
+    "sub-empty-none-item"
    ]
   },
   {

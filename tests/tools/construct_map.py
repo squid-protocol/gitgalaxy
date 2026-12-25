@@ -39,6 +39,7 @@ from typing import Any
 TOOLS = Path(__file__).resolve().parent
 REPO_ROOT = TOOLS.parent.parent
 sys.path[:0] = [str(TOOLS), str(REPO_ROOT)]
+from equivalence_common import copy_dir  # noqa: E402
 
 ESTATES = {"aws-mainframe-modernization-carddemo": "carddemo", "cics-banking-sample-application-cbsa": "cbsa",
            "cics-genapp": "genapp"}  # fmt: skip
@@ -247,7 +248,7 @@ def paragraphs(c: dict[str, Any], work: Path) -> list[dict[str, Any]]:
     if not bms.is_dir():
         bms_copybooks([p for p in root.rglob("*") if p.is_file() and p.suffix.lower() == ".bms"
                        and ".git" not in p.parts], bms)  # fmt: skip
-    lines = program_lines(root / c["source"], [*(root / d for d in c["copy_dirs"]), bms, C.COPY])
+    lines = program_lines(root / c["source"], [*(copy_dir(root, d) for d in c["copy_dirs"]), bms, C.COPY])
     conds = {c88.name.upper() for rec in L.parse(lines) for item in rec.walk() for c88 in item.conditions}
     out = []
     for p in S.parse(lines).paragraphs:
@@ -290,10 +291,15 @@ def read_provenance(java_path: Path) -> dict[str, str]:
 
 
 def provenance_drift(provenance: dict[str, str], javadoc: dict[str, str]) -> list[str]:
-    """Paragraphs the stats and the javadoc place differently (or only one of them knows), sorted."""
+    """Paragraphs the stats and the javadoc place differently (or only one of them knows), sorted. A paragraph with no
+    javadoc that the stats put in another paragraph's method was inlined there (det/inline.py, #10911): no drift."""
     if not provenance:
         return []
-    return sorted(k for k in provenance.keys() | javadoc.keys() if provenance.get(k) != javadoc.get(k))
+    own = set(javadoc.values())
+    return sorted(
+        k for k in provenance.keys() | javadoc.keys()
+        if provenance.get(k) != javadoc.get(k) and (k in javadoc or provenance[k] not in own)
+    )  # fmt: skip
 
 
 def method_span(lines: list[str], start: int) -> tuple[int, int]:

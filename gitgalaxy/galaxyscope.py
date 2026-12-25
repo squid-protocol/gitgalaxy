@@ -48,7 +48,13 @@ from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
+    JS_EXPORT_FROM_PREFIX,
+    JS_EXPORT_LOCAL_PREFIX,
     JS_IMPORT_NAME_PREFIX,
+    JS_IMPORT_OBJECT_PREFIX,
+    MACRO_DEFINE_PREFIX,
+    MACRO_INCLUDE_PREFIX,
+    PACKAGE_HEADER_PREFIX,
     PY_FROM_PREFIX,
     PY_IMPORT_LANGS,
     STAR_EXPORT_PREFIX,
@@ -632,6 +638,99 @@ def _enclosing_elixir_module(content: str, pos: int) -> str:
     return ".".join(name for indent, name in stack if indent < here)
 
 
+_SCRIPT_DIR_PIECE = re.compile(r"""'([^'\n]*)'|"([^"\n]*)"|(DIRECTORY_SEPARATOR)""", re.I)
+
+
+def _script_dir_token(expression: "re.Pattern[str]", captured: str) -> str | None:
+    """#10716: `__DIR__/<path>` for a captured path expression built on the script's own directory, else None.
+
+    `expression` is the language's `import_script_dir_expression`. Each `dirname(` climbs one level (or its
+    `levels` argument); `__FILE__` needs one to reach the directory. The text after the constant must start
+    with a separator: `__DIR__ . 'x'` names a sibling of the directory, not a file in it.
+    """
+    match = expression.fullmatch(captured.strip())
+    if not match:
+        return None
+    openers, constant, closers, pieces = match.groups()
+    closed = closers.split(")")[:-1]
+    if len(closed) != openers.count("("):
+        return None
+    up = sum(int(level.strip(" \t,") or 1) for level in closed)
+    if constant.upper() == "__FILE__":
+        up -= 1
+    path = "".join("/" if sep else single or double for single, double, sep in _SCRIPT_DIR_PIECE.findall(pieces))
+    if up < 0 or not path.startswith("/") or not path.strip("/"):
+        return None
+    return "__DIR__" + "/.." * up + path
+
+
+# #10716: `#include HDR` / `#import HDR`, and the `#define HDR "x.h"` (or `<x.h>`) naming its file.
+_MACRO_INCLUDE = re.compile(r"^[ \t]*#[ \t]*(?:include_next|include|import|embed)[ \t]+([A-Za-z_]\w*)[ \t\r]*$", re.M)
+_HEADER_DEFINE = re.compile(
+    r"""^[ \t]*#[ \t]*define[ \t]+([A-Za-z_]\w*)[ \t]+(?:"([^"\n]+)"|<([^<>\n]+)>)[ \t\r]*$""", re.M
+)
+
+
+def _macro_include_tokens(content: str) -> set[str]:
+    """#10716: the files a macro-named include names, through the `#define`s of the same file.
+
+    Every definition counts, as every `#if` branch's literal include does. A macro this file does not define
+    as a literal (a build flag, a header's macro, another macro, a function-like one) names nothing.
+    """
+    used = {match.group(1) for match in _MACRO_INCLUDE.finditer(content)}
+    if not used:
+        return set()
+    return {m.group(2) or m.group(3) for m in _HEADER_DEFINE.finditer(content) if m.group(1) in used}
+
+
+def _is_header_path(value: str) -> bool:
+    """A quoted `#define` value that reads as a file: one word ending in a short extension (not "1.2")."""
+    _, dot, ext = value.rpartition(".")
+    return bool(dot) and not set(value) & set(" \t%") and 0 < len(ext) <= 5 and ext[0].isalpha() and ext.isalnum()
+
+
+def macro_include_facts(content: str) -> set[str]:
+    """#10716: what the graph needs to read `#include HDR` through another file's `#define`.
+
+    A `declared_names` entry per macro-named include of this file, and one per `#define` whose value looks like
+    a header: `<...>`, or a quoted path (not every quoted constant, such as a version string).
+    """
+    facts = {MACRO_INCLUDE_PREFIX + match.group(1) for match in _MACRO_INCLUDE.finditer(content)}
+    for match in _HEADER_DEFINE.finditer(content):
+        quoted = match.group(2)
+        if quoted is None or _is_header_path(quoted):
+            facts.add(f"{MACRO_DEFINE_PREFIX}{match.group(1)}:{quoted or match.group(3)}")
+    return facts
+
+
+def _listed_module_names(listed: str) -> list[str]:
+    """#10715: the module names of a Perl `qw(A B)` or `'A', 'B'` argument list; none under `-norequire`."""
+    if listed.startswith("qw"):
+        names = listed[2:].strip()[1:-1].split()
+    else:
+        names = [a or b for a, b in re.findall(r"'([^']*)'|\"([^\"]*)\"", listed)]
+    if "-norequire" in names:
+        return []
+    return [name for name in names if re.fullmatch(r"[^\W\d]\w*(?:::\w+)*", name)]
+
+
+# #10715: Fortran `submodule (ancestor[:parent]) name`. A submodule's name is unique only under its ancestor
+# module (Fortran 2008), so it is declared and imported as `ancestor:name`.
+_SUBMODULE_STATEMENT = re.compile(
+    r"^[ \t]*SUBMODULE[ \t]*\([ \t]*(\w+)[ \t]*(?::[ \t]*(\w+)[ \t]*)?\)[ \t]*(\w+)", re.I | re.M
+)
+
+
+def _submodule_parent_tokens(content: str) -> set[str]:
+    """#10715: the parent submodules the file's `submodule (ancestor:parent)` statements name."""
+    return {f"{m.group(1)}:{m.group(2)}" for m in _SUBMODULE_STATEMENT.finditer(content) if m.group(2)}
+
+
+def submodule_declarations(content: str) -> set[str]:
+    """#10715: the `ancestor:name` of every submodule the file declares."""
+    return {f"{m.group(1)}:{m.group(3)}" for m in _SUBMODULE_STATEMENT.finditer(content)}
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -647,6 +746,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     literal is text, not an import (IMP-PY-025). `imports_skip_literal_text` (Ruby, Crystal; the value is the
     language) does the same for a keyword in a string, heredoc, `%` literal or regex, on the RAW source (#10123).
     `module_path_segments_group` (Ruby `File.join`) holds a list of quoted segments of one local path.
+    `import_script_dir_expression` (PHP `__DIR__ . '/x.php'`, #10716) reads a concatenation as one token.
+    `imports_follow_macro_includes` (C family) reads `#include HDR` through this file's `#define HDR "x.h"`.
     """
     # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
     # so its forms are read whole instead of one capture per form.
@@ -687,6 +788,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     local_group = lang_def.get("local_module_capture_group")
     path_group = lang_def.get("module_path_capture_group")  # one group, or a tuple of them (#10126)
     path_groups = path_group if isinstance(path_group, tuple) else (path_group,) if path_group else ()
+    script_dir = lang_def.get("import_script_dir_expression")
+    list_group = lang_def.get("import_list_group")
     segments_group = lang_def.get("module_path_segments_group")
     # #4544: Rust `mod tests { use super::*; }` -- a `self::`/`super::` path inside an
     # inline module is rewritten relative to the file (core/rust_modules.py).
@@ -737,8 +840,16 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                 if name.isidentifier():
                     tokens.add(dots + name)
             continue
+        # #10715: `use parent qw(A B)` loads each listed module, beside the pragma itself.
+        if list_group and match.group(list_group) and match.group(1) in ("parent", "base"):
+            tokens.update(_listed_module_names(match.group(list_group)))
         extracted_path = next((g for g in match.groups() if g), None)
         if extracted_path:
+            # #10716: read before the comma split, which would cut `dirname(__DIR__, 2)` in two.
+            built = _script_dir_token(script_dir, extracted_path) if script_dir else None
+            if built:
+                tokens.add(built)
+                continue
             # Comma-separated lists (Python `a, b as c`) and brace selectors (Scala
             # `a.b.{C, D => E}`, Rust `a::{b, c::{d}}`, PHP `A\\{B, C}`), each
             # item with its `as` / `=>` alias dropped.
@@ -766,6 +877,10 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                     item = rescope_to_file(item, inline_path)
                 if item:
                     tokens.add(item)
+    if lang_def.get("imports_follow_macro_includes"):
+        tokens.update(_macro_include_tokens(content))
+    if lang_def.get("imports_follow_submodules"):
+        tokens.update(_submodule_parent_tokens(content))
     return tokens
 
 
@@ -815,19 +930,111 @@ _JS_NAMED_REQUIRE = re.compile(
     r"""\b(?:const|let|var)\s+(\{[^{}]{0,2000}\}|[A-Za-z_$][\w$]*)\s*=\s*require\s*\(\s*(['"])([^'"\n]{1,300})\2\s*\)"""
 )
 _JS_NAME = re.compile(r"[A-Za-z_$][\w$]*")
+# #11127: `export default builder;` -- the local name a default import of this file stands for
+_EXPORT_DEFAULT_NAME = re.compile(
+    r"^[ \t]{0,40}export[ \t]{1,40}default[ \t]{1,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40};?[ \t]{0,40}\r?$", re.M
+)
 
 
-def _js_imported_names(code: str) -> list[tuple[str, str]]:
-    """`(local name, specifier)` for each name a default or named import, or a `require`, binds."""
-    out: list[tuple[str, str]] = []
+# #11127: `export { a, b as c } [from "x"]`, `export * as ns from "x"`, and a declaration exported in place
+_JS_EXPORT_LIST = re.compile(
+    r"""\bexport\b[ \t]{0,40}(?:type\b[ \t]{0,40})?\{([^{}]{0,2000})\}(?:\s{0,40}from\s{0,40}(['"])([^'"\n]{1,300})\2)?"""
+)
+_JS_EXPORT_NAMESPACE = re.compile(
+    r"""\bexport\s{1,40}\*\s{0,40}as\s{1,40}([A-Za-z_$][\w$]{0,200})\s{1,40}from\s{0,40}(['"])([^'"\n]{1,300})\2"""
+)
+_JS_EXPORT_DECL = re.compile(
+    r"^[ \t]{0,40}export[ \t]{1,40}(?:async[ \t]{1,40})?(?:const|let|var|function|class)[ \t*]{1,40}([A-Za-z_$][\w$]{0,200})",
+    re.M,
+)
+_EXPORT_DEFAULT_DECL = re.compile(
+    r"^[ \t]{0,40}export[ \t]{1,40}default[ \t]{1,40}(?:async[ \t]{1,40})?(?:function|class)\b[ \t*]{0,40}"
+    r"(?!extends\b)([A-Za-z_$][\w$]{0,200})",
+    re.M,
+)
+# #11127: CommonJS -- `module.exports = { a, b: c }`, `exports.a = c`, `module.exports = c`, `= require("x")`
+_CJS_EXPORT_OBJECT = re.compile(r"^[ \t]{0,40}module\.exports[ \t]{0,40}=[ \t]{0,40}\{([^{}]{0,2000})\}", re.M)
+_CJS_EXPORT_MEMBER = re.compile(
+    r"^[ \t]{0,40}(?:module\.)?exports\.([A-Za-z_$][\w$]{0,200})[ \t]{0,40}=[ \t]{0,40}"
+    r"([A-Za-z_$][\w$]{0,200})[ \t]{0,40};?[ \t]{0,40}\r?$",
+    re.M,
+)
+_CJS_EXPORT_VALUE = re.compile(  # also TypeScript's `export = c`
+    r"^[ \t]{0,40}(?:module\.exports|export)[ \t]{0,40}=[ \t]{0,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40};?[ \t]{0,40}\r?$",
+    re.M,
+)
+_CJS_EXPORT_REQUIRE = re.compile(
+    r"""^[ \t]{0,40}module\.exports[ \t]{0,40}=[ \t]{0,40}require\([ \t]{0,40}(['"])([^'"\n]{1,300})\1[ \t]{0,40}\)"""
+    r"""[ \t]{0,40};?[ \t]{0,40}\r?$""",
+    re.M,
+)
+
+
+def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[str, str]:
+    """#11127: the export table entries of a JS/TS file: what an exported name stands for when it is not simply this
+    file's declaration of that name. `imported` maps a local name to its `(exported name, specifier)` bindings."""
+    out: dict[str, str] = {}
+
+    def add(exported: str, local: str) -> None:
+        bindings = imported.get(local, set())
+        if len(bindings) == 1:  # `import { a } from "x"; export { a }` re-exports x's
+            origin, spec = next(iter(bindings))
+            out[f"{JS_EXPORT_FROM_PREFIX}{exported} {origin or '*'}"] = spec
+        elif exported != local or _STAR_EXPORT.search(code):
+            out[JS_EXPORT_LOCAL_PREFIX + exported] = local
+
+    for m in _JS_EXPORT_LIST.finditer(code):
+        for words in (i.split() for i in m.group(1).split(",")):
+            if words[:1] == ["type"] and len(words) > 1:
+                words = words[1:]
+            if not words or not _JS_NAME.fullmatch(words[0]) or not _JS_NAME.fullmatch(words[-1]):
+                continue
+            if m.group(3):
+                out[f"{JS_EXPORT_FROM_PREFIX}{words[-1]} {words[0]}"] = m.group(3)
+            else:
+                add(words[-1], words[0])
+    for m in _JS_EXPORT_NAMESPACE.finditer(code):
+        out[f"{JS_EXPORT_FROM_PREFIX}{m.group(1)} *"] = m.group(3)
+    if found_default := _EXPORT_DEFAULT_NAME.search(code):
+        add("default", found_default.group(1))
+    if found_default := _EXPORT_DEFAULT_DECL.search(code):
+        add("default", found_default.group(1))
+    for m in _CJS_EXPORT_OBJECT.finditer(code):
+        for item in m.group(1).split(","):
+            key, colon, value = (part.strip() for part in item.partition(":"))
+            value = value if colon else key
+            if _JS_NAME.fullmatch(key) and _JS_NAME.fullmatch(value):
+                add(key, value)
+    for m in _CJS_EXPORT_MEMBER.finditer(code):
+        add(m.group(1), m.group(2))
+    for m in _CJS_EXPORT_VALUE.finditer(code):
+        add("=", m.group(1))  # the module itself is this value
+    if _STAR_EXPORT.search(code):  # an own export shadows the star's same name
+        for m in _JS_EXPORT_DECL.finditer(code):
+            out[JS_EXPORT_LOCAL_PREFIX + m.group(1)] = m.group(1)
+    return out
+
+
+def _js_imported_names(code: str) -> list[tuple[str, str, str]]:
+    """`(local name, exported name, specifier)` for each name a default or named import, or a `require`, binds.
+
+    The exported name is `default` for a default import and "" where the name is the whole module (#11127)."""
+    out: list[tuple[str, str, str]] = []
     for m in _JS_NAMED_IMPORT.finditer(code):
         default, _, braced = m.group(1).strip().removeprefix("type ").partition("{")
-        items = [default.split(",")[0], *braced.partition("}")[0].split(",")]
-        out.extend((words[-1], m.group(3)) for words in (i.split() for i in items) if words)
+        if words := default.split(",")[0].split():
+            out.append((words[-1], "" if words[0] == "*" else "default", m.group(3)))
+        for words in (i.split() for i in braced.partition("}")[0].split(",")):
+            if words:
+                exported = words[1] if words[0] == "type" and len(words) > 1 else words[0]
+                out.append((words[-1], exported, m.group(3)))
     for m in _JS_NAMED_REQUIRE.finditer(code):
-        items = m.group(1).strip("{}").split(",")
-        out.extend((item.partition("=")[0].rpartition(":")[2].strip(), m.group(3)) for item in items)
-    return [(name, spec) for name, spec in out if _JS_NAME.fullmatch(name)]
+        braced = m.group(1).startswith("{")
+        for item in m.group(1).strip("{}").split(","):
+            exported, _, local = item.partition("=")[0].rpartition(":")
+            exported = (exported.strip() or local.strip()) if braced else ""
+            out.append((local.strip(), exported, m.group(3)))
+    return [(name, exported, spec) for name, exported, spec in out if _JS_NAME.fullmatch(name)]
 
 
 # #8161 (G3): a Go dot import `. "example.com/m/pkg"` (alone or in an import block) puts that package's names in scope
@@ -1109,9 +1316,40 @@ def _groovy_loaded_scripts(code: str) -> dict[str, str]:
     return found
 
 
+# #10713: `import 'x.dart' [if (...) 'y.dart'] [deferred] as p`. Dart identifiers are ASCII.
+_DART_IMPORT_PREFIX = re.compile(
+    r"^[ \t]{0,40}import[ \t\n]{1,40}['\"]([^'\"\n]{1,300})['\"][^;]{0,300}?\bas[ \t\n]{1,40}([A-Za-z_$][A-Za-z0-9_$]{0,80})",
+    re.M,
+)
+
+
+def _dart_namespace_imports(code: str) -> dict[str, str]:
+    """#10713: `{prefix: import URI}` for a Dart file. A prefix shared by two libraries is dropped."""
+    bound: dict[str, set[str]] = {}
+    for m in _DART_IMPORT_PREFIX.finditer(code):
+        bound.setdefault(m.group(2), set()).add(m.group(1))
+    return {prefix: next(iter(specs)) for prefix, specs in bound.items() if len(specs) == 1}
+
+
+# #10711: a top-level `const x = @import("file.zig");`. Zig forbids any other declaration from shadowing a top-level
+# one, so every `x.f()` in the file names that module. A member import (`@import(..).T`) is not the module.
+_ZIG_IMPORT_CONST = re.compile(
+    r"^(?:pub[ \t]{1,40})?const[ \t]{1,40}([A-Za-z_][A-Za-z0-9_]{0,80})[ \t]{0,40}=[ \t]{0,40}"
+    r'@import\([ \t]{0,40}"([^"\n]{1,300}\.zig)"[ \t]{0,40}\)[ \t]{0,40};',
+    re.M,
+)
+
+
+def _zig_namespace_imports(code: str) -> dict[str, str]:
+    """#10711: `{const name: imported path}` for a Zig file's top-level `.zig` imports. A named package
+    (`@import("std")`) is not a path and binds nothing."""
+    return {m.group(1): m.group(2) for m in _ZIG_IMPORT_CONST.finditer(code)}
+
+
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names; #3641: and
-    a Python file's imported names; #10126: and the variables a Groovy script holds loaded scripts in).
+    a Python file's imported names; #10711: and a Zig
+    file's top-level import consts; #10126: and the variables a Groovy script holds loaded scripts in).
 
     An alias bound twice to different modules is dropped (the call site cannot say which one
     it means); the same module twice is kept. #4253: each `export * from "spec"` is carried in
@@ -1119,6 +1357,10 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """
     if lang_id == "go":
         return _go_namespace_imports(code) if "import" in code else {}
+    if lang_id == "zig":
+        return _zig_namespace_imports(code) if "@import" in code else {}
+    if lang_id == "dart":
+        return _dart_namespace_imports(code) if "import" in code else {}
     if lang_id == "groovy":
         return _groovy_loaded_scripts(code) if "load" in code else {}
     if lang_id in PY_IMPORT_LANGS:
@@ -1135,14 +1377,25 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
             clash.add(alias)
     out = {a: sp for a, sp in found.items() if a not in clash}
     # #10124: the names bound from a bare specifier; a name bound to two specifiers is dropped
-    names: dict[str, set[str]] = {}
-    for name, spec in _js_imported_names(code):
-        names.setdefault(name, set()).add(spec)
-    for name, specs in names.items():
+    names: dict[str, set[tuple[str, str]]] = {}
+    for name, exported, spec in _js_imported_names(code):
+        names.setdefault(name, set()).add((exported, spec))
+    for name, bindings in names.items():
+        specs = {spec for _, spec in bindings}
+        if len(specs) != 1:
+            continue
         spec = next(iter(specs))
-        if len(specs) == 1 and not spec.startswith((".", "/")):
+        if not spec.startswith((".", "/")):
             out[JS_IMPORT_NAME_PREFIX + name] = spec
+        # #11127: which export of which module the name is, so `name()` / `name.f()` reaches what that module exports
+        used = re.search(r"(?<![\w$.])" + re.escape(name) + r"(?:\??\.|[ \t]{0,20}[(<])", code)
+        for exported, _ in bindings if used else ():
+            if _JS_NAME.fullmatch(exported):
+                out[f"{JS_IMPORT_OBJECT_PREFIX}{name} {exported}"] = spec
+    out.update(_js_exports(code, names))
     for m in _STAR_EXPORT.finditer(code):
+        out[STAR_EXPORT_PREFIX + m.group(2)] = m.group(2)
+    for m in _CJS_EXPORT_REQUIRE.finditer(code):  # `module.exports = require("x")` passes x's names on
         out[STAR_EXPORT_PREFIX + m.group(2)] = m.group(2)
     return out
 
@@ -1167,6 +1420,9 @@ def _split_top_level(text: str) -> list[str]:
             start = i + 1
     parts.append(text[start:])
     return parts
+
+
+_PHP_GROUP_ITEM_KIND = re.compile(r"^(?:function|const)\s+", re.IGNORECASE)
 
 
 def _expand_import_selectors(text: str, depth: int = 0) -> list[str]:
@@ -1213,6 +1469,9 @@ def _expand_import_selectors(text: str, depth: int = 0) -> list[str]:
         close_idx = part.rfind(close_ch)
         inner = part[open_idx + 1 : close_idx if close_idx > open_idx else len(part)]
         for item in _expand_import_selectors(inner, depth + 1):
+            # #11127: PHP's mixed group (`use A\\{function f, const C, D}`) writes the kind on the item, not the name.
+            if prefix.endswith("\\"):
+                item = _PHP_GROUP_ITEM_KIND.sub("", item)
             if item == "self":
                 out.append(prefix.rstrip(":.\\/"))
             elif item:
@@ -1820,6 +2079,22 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                         )
                     except Exception:
                         logging.exception("Declaration extraction failed for language '%s'.", lang_id)
+
+                if lang_defs.get(lang_id, {}).get("imports_follow_macro_includes"):
+                    declared_names.update(macro_include_facts(refraction.get("code_stream", content_buffer)))
+
+                if lang_defs.get(lang_id, {}).get("imports_follow_submodules"):
+                    declared_names.update(submodule_declarations(refraction.get("code_stream", content_buffer)))
+
+                # #10715: the file's `package` / `namespace` header. A file with several (PHP namespace
+                # blocks) records none: nothing says which block holds which declaration.
+                header_regex = lang_defs.get(lang_id, {}).get("package_header_capture")
+                if header_regex:
+                    headers = header_regex.findall(refraction.get("code_stream", content_buffer))
+                    if len(headers) == 1 and headers[0]:
+                        quote = lang_defs.get(lang_id, {}).get("import_name_quote")
+                        header = headers[0].replace(quote, "") if quote else headers[0]
+                        declared_names.add(PACKAGE_HEADER_PREFIX + header)
 
                 # #10126: a Scheme library is named by its declaration, whatever the file is called.
                 if lang_defs.get(lang_id, {}).get("imports_follow_scheme_forms"):
@@ -3788,6 +4063,8 @@ class Orchestrator:
             # cross-language matches when the import token carries no extension
             # of its own (bare module imports: Python/JS `import base64`).
             importer_ext = Path(rel_path).suffix
+            importer_def = self.config.get("LANGUAGE_DEFINITIONS", {}).get(str(meta.get("lang_id", "")).lower(), {})
+            own_file = rel_path if importer_def.get("import_never_names_itself") else None
             for raw_import in raw_imports:
                 clean_path = import_cleaner.sub("", raw_import.strip())
                 if "from" in clean_path:
@@ -3813,6 +4090,8 @@ class Orchestrator:
                 matched_internal = False  # <--- NEW: Flag to verify if import is local
 
                 # --- FAST PATH 1: O(1) Suffix & Exact Match ---
+                # `own_file` is never credited (#11127, `import_never_names_itself`): Bugzilla's CGI.pm doing
+                # `use base qw(CGI)` names the CPAN module. Its stem still keeps the token off the external list.
                 # #2988: guard by the IMPORTING file's language, the same way the
                 # stem fallback below guards by token extension (#2684). Without it
                 # an extensionless bare import (`import base64` in a .py) matches the
@@ -3826,7 +4105,7 @@ class Orchestrator:
                     for target_path in suffix_map[clean_path]:
                         if not _extensions_can_name_the_same_file(importer_ext, Path(target_path).suffix):
                             continue
-                        self.popularity_scores[target_path] += 1
+                        self.popularity_scores[target_path] += target_path != own_file
                         matched_internal = True
 
                 # --- FAST PATH 2: O(1) Python Package Resolution ---
@@ -3835,7 +4114,7 @@ class Orchestrator:
                     if init_path in suffix_map:
                         matched_internal = True
                         for target_path in suffix_map[init_path]:
-                            self.popularity_scores[target_path] += 1
+                            self.popularity_scores[target_path] += target_path != own_file
 
                 # --- FAST PATH 1c (#2871 / #2540): case-folded retry ---
                 # Only after every exact-case form missed, only for a file
@@ -3848,7 +4127,7 @@ class Orchestrator:
                     lang_map = folded_suffix_map.get(fold_lang) if fold_lang in CASE_INSENSITIVE_IMPORT_LANGS else None
                     if lang_map:
                         for target_path in lang_map.get(clean_path.lower(), ()):
-                            self.popularity_scores[target_path] += 1
+                            self.popularity_scores[target_path] += target_path != own_file
                             matched_internal = True
 
                 # --- THE FALLBACK: Stem Matching ---
@@ -3871,7 +4150,7 @@ class Orchestrator:
                                     guard_ext, Path(target_path).suffix
                                 ):
                                     continue
-                                self.popularity_scores[target_path] += 1
+                                self.popularity_scores[target_path] += target_path != own_file
                                 matched_internal = True
 
                 # ---> NEW: LOG EXTERNAL IMPORTS <---

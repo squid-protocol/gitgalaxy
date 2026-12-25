@@ -11,13 +11,27 @@ public final class Funcs {
     private Funcs() {
     }
 
+    /** FUNCTION UPPER-CASE of an alphanumeric argument: a to z only, whatever the code page, and the argument's length
+     *  (IBM Language Reference, UPPER-CASE). Not String.toUpperCase, which changes accented letters and makes a sharp s
+     *  two characters. */
     // [rule RT-FUNC-CASE]
     public static String upperCase(String s) {
-        return s.toUpperCase(Locale.ROOT);
+        return shiftLetters(s, 'a', 'z', 'A' - 'a');
     }
 
+    /** FUNCTION LOWER-CASE of an alphanumeric argument: A to Z only. */
     public static String lowerCase(String s) {
-        return s.toLowerCase(Locale.ROOT);
+        return shiftLetters(s, 'A', 'Z', 'a' - 'A');
+    }
+
+    private static String shiftLetters(String s, char first, char last, int by) {
+        char[] chars = s.toCharArray();
+        for (int i = 0; i < chars.length; i++) {
+            if (chars[i] >= first && chars[i] <= last) {
+                chars[i] += by;
+            }
+        }
+        return new String(chars);
     }
 
     // [rule RT-FUNC-REVERSE]
@@ -156,7 +170,8 @@ public final class Funcs {
      *  random_r.c; seed 0 is seed 1) and rand() / RAND_MAX as a double, whose exact value the COMPUTE takes. So the
      *  port gives the oracle's numbers for a seed, NOT z/OS's: a proof shows what the program does with the numbers,
      *  not that z/OS draws them. A value can be 0 or 1 (IBM: exclusively between). A seed IBM does not allow
-     *  (negative, not an integer) or one past the oracle's int (GnuCOBOL's cob_get_int) is refused at run time. */
+     *  (negative, not an integer) is refused at run time. IBM allows one past 2,147,483,645 but gives it no distinct
+     *  sequence and does not say which: it takes the oracle's, the seed's low 32 bits as an int, a negative one 0. */
     public static final class Random {
         private static final int RAND_MAX = 2147483647;
         private final int[] r = new int[31];
@@ -176,12 +191,12 @@ public final class Funcs {
         // [rule RT-FUNC-RANDOM]
         public BigDecimal next(BigDecimal seed) {
             BigDecimal s = seed.stripTrailingZeros();
-            if (s.signum() < 0 || s.scale() > 0 || s.compareTo(BigDecimal.valueOf(RAND_MAX)) > 0) {
+            if (s.signum() < 0 || s.scale() > 0) {
                 throw new IllegalArgumentException("FUNCTION RANDOM seed " + seed.toPlainString()
-                        + " not modelled: IBM takes zero or a positive integer, the oracle an int"
+                        + " not modelled: IBM takes zero or a positive integer"
                         + " (oracle_assumptions.md C12)");
             }
-            seed(s.intValueExact());
+            seed(Math.max(s.toBigIntegerExact().intValue(), 0));
             return next();
         }
 

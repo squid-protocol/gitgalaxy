@@ -34,10 +34,13 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.metrics.statistical_auditor import StatisticalAuditor
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _strict_harness import assert_redos_immune  # type: ignore
+from _timing import assert_scales_linearly  # type: ignore
 
 
 def _rule(lang):
@@ -94,11 +97,44 @@ CASES = {
             "delete(m, k)",
             "atomic.AddInt32(&n, 1)",
             "x, _ = f()",
+            "*(*uint32)(ptr) = bits",
+            "*((*unsafe.Pointer)(s)) = regs.Ptrs[i]",
+            "(*abi.Face)(unsafe.Pointer(&out)).Data = x",
+            "getg().m.spinning = true",
+            "q.tail.ptr().next = l.head",
+            "b.docker.(*Mock).getImage = f",
         ],
-        ['note := "text"', "var x = 5", "_ = shape", "if x == 5 {", "v := <-ch"],
+        [
+            'note := "text"',
+            "var x = 5",
+            "_ = shape",
+            "if x == 5 {",
+            "v := <-ch",
+            "case <-ctx.Done():",
+            "return <-errCh",
+            "for range <-ch {",
+            "Done() <-chan struct{}",
+            "a, b := f(), g()",
+            "if f(a) == b {",
+        ],
     ),
     "rust": (
-        ["x = 2;", "*p = 5;", "count += 1;", "v.push(x);", "cell.borrow_mut();", "self.len = 0;"],
+        [
+            "x = 2;",
+            "*p = 5;",
+            "count += 1;",
+            "v.push(x);",
+            "cell.borrow_mut();",
+            "self.len = 0;",
+            "self.0.u64x2 = v;",
+            "a.0 += 10;",
+            "Some(end) => expr = end,",
+            "Type::Ptr(t) => ty = &t.elem,",
+            "*x.get_unchecked_mut(usize::from(i)) = b;",
+            "world.resource_mut::<T>().0 = 43;",
+            "(*node).next = None;",
+            "self.push::<Ret, _>(x);",
+        ],
         [
             "let mut x = 1;",
             "let x = 1;",
@@ -108,6 +144,9 @@ CASES = {
             "AtomicUsize::new(0)",
             '#[cfg(feature = "x")]',
             "match x { A => 1, }",
+            "Some(x) => x == 1,",
+            "if a.get(0) == b {",
+            "let (a, b) = pair;",
         ],
     ),
     "kotlin": (
@@ -255,8 +294,45 @@ CASES = {
         ],
     ),
     "php": (
-        ["$x = 5;", "$this->count = 1;", "$tax_query[] = array();", "$n++;", "array_push($a, 1);"],
-        ["global $wpdb;", "if ($a == $b)", "$a === $b", "foreach ($arr as $k => $v)", "function f(&$x) {"],
+        [
+            "$x = 5;",
+            "$this->count = 1;",
+            "$tax_query[] = array();",
+            "$n++;",
+            "array_push($a, 1);",
+            # #11125: in-place functions, destructuring, nested and dynamic targets
+            "sort($a);",
+            "\\ksort($a);",
+            "list($a, $b) = $p;",
+            "[$a, $b] = $p;",
+            "[$k, $c[X]] = $o;",
+            "$a[$b['k']] = 1;",
+            "$this->{$c} = 1;",
+            "return $x = f();",
+            "if ($a) $x = null;",
+            "$x = [];",
+            "$x ??= [];",
+        ],
+        [
+            "global $wpdb;",
+            "if ($a == $b)",
+            "$a === $b",
+            "foreach ($arr as $k => $v)",
+            "function f(&$x) {",
+            # #11125: parameter defaults and property / static declarations
+            "function f($a = 1, $b = null) {",
+            "function f(?string $x = null) {",
+            "    $priority = false,",
+            "function f($t = array('a'), $q = '\\'') {",
+            "private $x = [];",
+            "protected ?string $basePath = null;",
+            "static $a = null;",
+            "$this->sort($a);",
+            "Arr::sort($a);",
+            "function sort($a) {",
+            "unset($a['b']);",  # `cleanup`'s token (contract corollary 4)
+            "function sort($k)",
+        ],
     ),
     "ruby": (
         [
@@ -271,10 +347,40 @@ CASES = {
             # #2817: a plain local re-assignment now counts (was a negative before).
             "x = 1",
             "arr[0] = 1",
+            # #11125: ivar / global / constant-receiver targets, compound, multiple, condition, block
+            "@h[k] = v",
+            "x ||= v",
+            "x += 1",
+            "a &&= b",
+            "self[:k] ||= 1",
+            "@request.env[h] = 1",
+            "Const::X.attr = 1",
+            "ENV['A'] = 1",
+            "a, b = f",
+            "*a, b = f",
+            "$g = 1",
+            "if x = f",
+            "{ n += 1 }",
+            "foo.each { |a| total += a }",
+            "a.transform_values!(&:x)",
+            "a.fill(0)",
         ],
         # `CONST = 1` is a constant assignment (freeze_hits, not flux); `=~`/`=>`/`==`
         # are not writes; a bare `def delete` is a declaration; heredoc/singleton open.
-        ["class << self", "def delete", "<<~EOS", "arr.length", "CONST = 1", "x =~ /re/", "k => v"],
+        [
+            "class << self",
+            "def delete",
+            "<<~EOS",
+            "arr.length",
+            "CONST = 1",
+            "x =~ /re/",
+            "k => v",
+            "def sort!(a)",
+            "A::B = 1",
+            "A::B ||= 1",
+            "foo(a: 1)",
+            "if a == b",
+        ],
     ),
     "haskell": (
         ["modifyIORef ref (+1)", "writeIORef ref 0", "writeTVar tv x", "putMVar mv x", "modify (+1)"],
@@ -376,8 +482,8 @@ CASES = {
         ],
     ),
     "shell": (
-        ["x=5", "x+=1", "let x=1", "arr[0]=1"],
-        ["declare x=1", "echo x", "echo x+=1", '[ "$a" == "$b" ]'],
+        ["x=5", "x+=1", "let x=1", "arr[0]=1", "true && x=1", "(( x = 1 ))", ': "${x:=d}"', "printf -v x %s a"],
+        ["declare x=1", "echo x", "echo x+=1", '[ "$a" == "$b" ]', "FOO=bar cmd", "IFS= read -r a"],
     ),
     "yacc": (
         ["x = 5;", "$$ = $1;", "counter++;"],
@@ -404,6 +510,9 @@ COUNTS = [
     ("sqlite", "ALTER TABLE new_changes RENAME TO changes;", 1),
     ("go", "s = append(s, x)", 1),
     ("go", "for i = 0; i < n; i++ {", 1),  # go's paren-less for header is not a statement start; the `i++` is
+    ("go", "*(*uint32)(ptr) = uint32(bits)", 1),
+    ("rust", "Some(end) => expr = end,", 1),
+    ("rust", "*a.get_unchecked_mut(i) = b;", 1),
     ("c", "for (i = 0; i < n; i++) {", 2),
     ("csharp", "Reduce(ref a, ref b, ref c);", 3),
     ("perl", "my $self = shift;", 0),
@@ -445,6 +554,24 @@ PAYLOADS = [
     "a." * 50000,
     "$a" + "{x}" * 20000 + " =",
     "\t" * 50000 + "inc",
+    # #11125: the Go / Rust call-result and match-arm targets
+    "a(" * 30000,
+    "a()" * 30000,
+    "a::<" * 30000,
+    "=> " * 30000,
+    "=> a" + ".0" * 30000,
+    "a" + "((b)" * 20000,
+    # #11125: the PHP / Ruby nested-index, destructuring and target-list arms
+    "$a" + "[b[c]" * 20000,
+    "[$a" + "[b]" * 20000,
+    "list(" * 20000,
+    "for ($" * 20000,
+    "a, " * 30000,
+    "A::" * 30000,
+    "a[b[" * 30000,
+    "$a = " + " " * 100000,
+    "$a" + "\xa0" * 100000,
+    "if " * 30000,
 ]
 
 
@@ -469,3 +596,83 @@ def test_state_mutation_contract_rules_are_redos_immune(lang):
     rule = _rule(lang)
     for payload in PAYLOADS:
         assert_redos_immune(rule, payload, timeout_sec=3.0)
+
+
+# #11125: the rule matches a plain `x = v`; the detector drops it when it is the first binding of `x` in its scope
+# (corollary 1: a declaration is not a write). Each entry is (source, writes counted).
+FIRST_BINDING = {
+    "module first": ("x = 1\n", 0),
+    "module rebind": ("x = 1\nx = 2\n", 1),
+    "local first": ("def f():\n    x = 1\n", 0),
+    "local is not the module's": ("x = 1\ndef f():\n    x = 2\n", 0),
+    "parameter": ("def f(a, *b, c: int = 0, **d):\n    a = 1\n    b = 2\n    c = 3\n    d = 4\n", 4),
+    "multi-line signature": ("def f(\n    a,\n    b=1,\n):\n    b = 2\n", 1),
+    "async def": ("async def f(a):\n    a = 1\n", 1),
+    "class body": ("class C:\n    x = 1\n    def f(self):\n        x = 2\n", 0),
+    "after a nested def": ("def f():\n    x = 1\n    def g():\n        x = 2\n    x = 3\n", 1),
+    "sibling defs": ("def f():\n    x = 1\ndef g():\n    x = 1\n", 0),
+    "for target": ("for x, y in r:\n    pass\nx = 1\n", 1),
+    "with target": ("with open(p) as fh:\n    pass\nfh = None\n", 1),
+    "except target": ("try:\n    pass\nexcept E as e:\n    pass\ne = None\n", 1),
+    "import": ("import os.path\nfrom a import (b, c as d)\nos = 1\nb = 1\nd = 1\n", 3),
+    "def and class names": ("def f():\n    pass\nclass C:\n    pass\nf = w(f)\nC = w(C)\n", 2),
+    "annotated then plain": ("x: int = 0\nx = 1\n", 1),
+    "bare annotation binds nothing": ("x: int\nx = 1\n", 0),
+    "augmented": ("x = 0\nx += 1\n", 1),
+    "attribute and subscript": ("o.a = 1\nd[k] = 1\n", 2),
+    "unpack first": ("a, b = 1, 2\n", 0),
+    "unpack rebind": ("a = 0\na, b = b, 1\n", 1),
+    "unpack into an object": ("a, o.b = 1, 2\n", 1),
+    "chain first": ("a = b = 0\n", 0),
+    "semicolons": ("x = 1; x = 2\n", 1),
+    "one-line suite": ("if c: y = 0\ny = 1\n", 1),
+    "walrus first": ("if (n := 1):\n    pass\n", 0),
+    "walrus rebind": ("n = 0\nif (n := 1):\n    pass\n", 1),
+    "global": ("def f():\n    global g\n    g = 1\n", 1),
+    "nonlocal": ("def f():\n    n = 0\n    def g():\n        nonlocal n\n        n = 1\n", 1),
+    "keyword argument on its own line": ("foo(\n    a = 1\n)\n", 0),
+    "col-0 text in a docstring": ('def f(a):\n    """doc\nx = 1\n"""\n    a = 2\n', 1),
+}
+
+
+def _writes(lang: str, source: str) -> int:
+    return StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(source, "")["equations"].get("state_mutation", 0)
+
+
+@pytest.mark.parametrize("lang", ["python", "embedded_python"])
+@pytest.mark.parametrize("name", sorted(FIRST_BINDING))
+def test_state_mutation_python_first_binding_is_a_declaration(lang, name):
+    source, expected = FIRST_BINDING[name]
+    assert _writes(lang, source) == expected
+
+
+def test_state_mutation_python_constants_module_stays_in_the_scan():
+    """A module that only binds constants has no write, and is still code, not a data dump."""
+    source = "".join(f"SETTING_{i} = {i}\n" for i in range(60))
+    result = StructuralExtractor("python", LANGUAGE_DEFINITIONS).splice(source, "")
+    assert result["equations"].get("state_mutation", 0) == 0
+    assert result["first_bindings"] == 60
+    assert "first_bindings" not in result["mitigation_telemetry"]
+
+    artifact = {
+        "name": "settings.py",
+        "path": "settings.py",
+        "lang_id": "python",
+        "coding_loc": 60,
+        "total_loc": 60,
+        "equations": result["equations"],
+        "first_bindings": result["first_bindings"],
+        "telemetry": {"identity_lock_tier": 1},
+    }
+    auditor = StatisticalAuditor(lang_defs=LANGUAGE_DEFINITIONS)
+    kept, dropped = auditor.audit([dict(artifact)])
+    assert [a["name"] for a in kept] == ["settings.py"] and not dropped
+    del artifact["first_bindings"]
+    kept, dropped = auditor.audit([artifact])
+    assert not kept and "Zero-Density" in str(dropped)
+
+
+def test_state_mutation_python_first_binding_scan_is_linear():
+    assert_scales_linearly(
+        lambda n: _writes("python", "def f(a):\n    x = (a,\n         1)\n    x = 2\n" * n), 300, 1200
+    )

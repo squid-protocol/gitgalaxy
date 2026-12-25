@@ -34891,11 +34891,11 @@
         "fp:not-a-call-in-ts": 1
       },
       "kotlin": {
-        "fn:no-callee-field": 45,
-        "fn:no-callee-field+generic": 12,
+        "fn:no-callee-field": 21,
+        "fn:no-callee-field+generic": 8,
         "fp:nested-named-function": 1,
         "fp:not-a-call-in-ts": 3,
-        "fp:outside-ts-function": 5
+        "fp:outside-ts-function": 9
       },
       "lua": {
         "fn:bare-name-call": 2,
@@ -35088,9 +35088,11 @@
         "fn:bare-name-call": 216,
         "fn:caller-not-extracted": 24,
         "fn:chained-call": 42,
-        "fn:not-extracted": 48,
+        "fn:not-extracted": 35,
+        "fn:other-call-shape": 1,
         "fn:receiver-qualified-call": 286,
         "fn:self-receiver-call": 14,
+        "fn:template-call": 2,
         "fp:bare-name-call": 9,
         "fp:chained-call": 3,
         "fp:receiver-qualified-call": 5,
@@ -35111,16 +35113,16 @@
       "python": {
         "fn:bare-name-call": 7,
         "fn:caller-not-extracted": 3,
-        "fn:not-extracted": 1570,
-        "fn:receiver-qualified-call": 44,
-        "fn:self-receiver-call": 17,
+        "fn:not-extracted": 1563,
+        "fn:receiver-qualified-call": 30,
+        "fn:self-receiver-call": 13,
         "fp:wrong-overload": 2
       },
       "python (import_graph)": {
         "fn:bare-name-call": 31,
         "fn:caller-not-extracted": 1,
         "fn:chained-call": 1,
-        "fn:not-extracted": 384,
+        "fn:not-extracted": 378,
         "fn:receiver-qualified-call": 5,
         "fn:self-receiver-call": 1,
         "fp:bare-name-call": 1,

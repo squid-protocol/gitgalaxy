@@ -39,6 +39,7 @@
     {"name": "pf3-back-to-menu", "aid": "DFHPF3",
      "commarea": {"CDEMO-FROM-TRANID": "CM00", "CDEMO-FROM-PROGRAM": "COMEN01C", "CDEMO-USER-ID": "USER0001",
                   "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1}},
+    {"name": "pf3-carries-customer-names", "aid": "DFHPF3", "commarea": {"CDEMO-FROM-TRANID": "CM00", "CDEMO-FROM-PROGRAM": "COMEN01C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1, "CDEMO-CUST-MNAME": "QUINCY", "CDEMO-CUST-LNAME": "ZEPHYR"}, "why": "#11415 (mutation survivors dff58f1cc3): the XCTL's COMMAREA carries the customer's names on; non-blank, so the object's middle name is compared"},
     {"name": "xref-file-notopen", "aid": "DFHENTER",
      "commarea": {"CDEMO-FROM-TRANID": "CAVW", "CDEMO-FROM-PROGRAM": "COACTVWC", "CDEMO-USER-ID": "USER0001",
                   "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1},
@@ -104,7 +105,43 @@
      "commarea": {"CDEMO-FROM-TRANID": "CAVW", "CDEMO-FROM-PROGRAM": "COACTVWC", "CDEMO-USER-ID": "USER0001",
                   "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1},
      "receive": {"CACTVWA": {"ACCTSIDI": "00000000001"}},
-     "why": "#6072 (app/cbl/COACTVWC.cbl:307,312): PF5 is neither ENTER nor PF3, so `IF CCARD-AID-ENTER OR CCARD-AID-PFK03` is false (PFK-INVALID stays set) and `IF PFK-INVALID` is true: the key is treated as ENTER and account 1 is read and shown"}
+     "why": "#6072 (app/cbl/COACTVWC.cbl:307,312): PF5 is neither ENTER nor PF3, so `IF CCARD-AID-ENTER OR CCARD-AID-PFK03` is false (PFK-INVALID stays set) and `IF PFK-INVALID` is true: the key is treated as ENTER and account 1 is read and shown"},
+    {"name": "typed-credit-limit-field", "aid": "DFHENTER",
+     "commarea": {"CDEMO-FROM-TRANID": "CAVW", "CDEMO-FROM-PROGRAM": "COACTVWC", "CDEMO-USER-ID": "USER0001",
+                  "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1},
+     "receive": {"CACTVWA": {"ACCTSIDI": "00000000001", "ACSHLIMI": "999"}},
+     "why": "#11193: the terminal returns a value in the credit limit field (ACSHLIM) with the account id; the program reads the map and shows the account's own credit limit"},
+    {"name": "plain-entry-full-commarea", "aid": "DFHENTER", "plain_entry": true,
+     "commarea": {"CDEMO-FROM-TRANID": "CM00", "CDEMO-FROM-PROGRAM": "COMEN01C", "CDEMO-TO-TRANID": "CT01", "CDEMO-TO-PROGRAM": "COTRN01C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1, "CDEMO-CUST-ID": 123456789, "CDEMO-CUST-FNAME": "ADA", "CDEMO-CUST-MNAME": "KING", "CDEMO-CUST-LNAME": "LOVELACE", "CDEMO-ACCT-ID": 98765432109, "CDEMO-ACCT-STATUS": "Y", "CDEMO-CARD-NUM": 4111222233334444, "CDEMO-LAST-MAP": "CACTVWA", "CDEMO-LAST-MAPSET": "COACTVW", "CA-FROM-PROGRAM": "COCRDSLC", "CA-FROM-TRANID": "CCDL"},
+     "receive": {"CACTVWA": {"ACCTSIDI": "00000000001"}},
+     "why": "#11415: handleTransaction(transid, request), with every field of the COMMAREA given its own non-blank value, so the area the task leaves in the caller's request object is compared field by field"},
+    {
+      "name": "pf3-back-to-menu-linked-entry",
+      "aid": "DFHPF3",
+      "commarea": {
+        "CDEMO-FROM-TRANID": "CM00",
+        "CDEMO-FROM-PROGRAM": "COMEN01C",
+        "CDEMO-USER-ID": "USER0001",
+        "CDEMO-USER-TYPE": "U",
+        "CDEMO-PGM-CONTEXT": 1
+      },
+      "link_entry": true,
+      "why": "#11415: pf3-back-to-menu entered by handleLink(request, byte[]), as a LINK would: lastLinkBytes() must say the task left no bytes it did not take. PF3 ends in XCTL, legal at a LINKed level"
+    },
+    {
+      "name": "pf3-back-to-menu-linked-entry-no-area",
+      "aid": "DFHPF3",
+      "commarea": {
+        "CDEMO-FROM-TRANID": "CM00",
+        "CDEMO-FROM-PROGRAM": "COMEN01C",
+        "CDEMO-USER-ID": "USER0001",
+        "CDEMO-USER-TYPE": "U",
+        "CDEMO-PGM-CONTEXT": 1
+      },
+      "link_entry": true,
+      "dto_entry": true,
+      "why": "#11415: the same LINK with the typed request and no area: lastLinkBytes() must answer null."
+    }
   ],
   "notes": "CardDemo's account view (transaction CAVW), pseudo-conversational: entered from the menu it sends the empty screen; re-entered with an account id it reads the card cross-reference (through the CXACAIX alternate index), the account and the customer, and sends them; PF3 returns to the menu. Every file is the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own. #4049: *-4049.txt are records appended to CardDemo's own files (a copy of its first account, customer and card cross-reference with the key and a few fields changed: account 51, a group id, a balance of 1,234,567.89; #4443: accounts 52-62 are copies of account 51 whose card cross-reference holds an odd card number), derived from CardDemo's data under the same licence."
 }

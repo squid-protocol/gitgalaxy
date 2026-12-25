@@ -140,11 +140,8 @@ id = "IMP-OC-013"
 kind = "import"
 title = "macro-named #import"
 shape = "import:import+dynamic"
-status = "gap"
-issue = 10716
-why = "a macro-named #import is not followed"
+status = "supported"
 expect = ["app/main.m -> app/X.h"]
-observed = []
 [case.files]
 "app/main.m" = "#define HDR \"X.h\"\n#import HDR\n\nint main(void) { return 0; }\n"
 "app/X.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
@@ -165,11 +162,9 @@ id = "IMP-OC-015"
 kind = "import"
 title = "@import of a submodule"
 shape = "import:module+submodule"
-status = "gap"
-issue = 10718
+status = "supported"
 why = "@import names a module, never a header file"
 expect = []
-observed = ["app/main.m -> app/UIView.h"]
 [case.files]
 "app/main.m" = "@import UIKit.UIView;\n\nint main(void) { return 0; }\n"
 "app/UIView.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
@@ -639,3 +634,38 @@ expect = []
 "Helper.m" = "#import \"Helper.h\"\n@implementation Helper\n- (void)assist {\n    return;\n}\n@end\n"
 "Other.h" = "#import <Foundation/Foundation.h>\n@interface Other : NSObject\n- (void)assist;\n@end\n"
 "Other.m" = "#import \"Other.h\"\n@implementation Other\n- (void)assist {\n    return;\n}\n@end\n"
+
+[[case]]
+id = "IMP-OC-019"
+kind = "import"
+title = "a macro-named #import whose macro an imported header defines"
+shape = "import:import+dynamic"
+status = "supported"
+expect = ["app/main.m -> app/Cfg.h", "app/main.m -> app/X.h"]
+[case.files]
+"app/main.m" = "#import \"Cfg.h\"\n#import HDR\n\nint main(void) { return 0; }\n"
+"app/Cfg.h" = "#define HDR \"X.h\"\n"
+"app/X.h" = "@interface X\n@end\n"
+
+[[case]]
+id = "IMP-OC-020"
+kind = "import"
+title = "@import of a nested submodule beside a header named like its last part"
+shape = "import:module+submodule"
+status = "supported"
+why = "@import names a module, never a header file"
+expect = []
+[case.files]
+"app/main.m" = "@import CoreGraphics.CGGeometry.Rect;\n\nint main(void) { return 0; }\n"
+"app/Rect.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"
+
+[[case]]
+id = "IMP-OC-021"
+kind = "import"
+title = "a quoted #import of a header whose name holds a dot"
+shape = "import:import-local"
+status = "supported"
+expect = ["app/main.m -> app/X.generated.h"]
+[case.files]
+"app/main.m" = "#import \"X.generated.h\"\n\nint main(void) { return 0; }\n"
+"app/X.generated.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"

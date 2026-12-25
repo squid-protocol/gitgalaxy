@@ -38,7 +38,7 @@
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": "Mixed Snippets",
       "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": "Mixed Snippets",
       "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": "Branchy Pointer/Const-Heavy Files",
-      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": "Mixed Snippets",
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": "Guard/Test-Heavy Files",
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": "Pointer/Const-Heavy Modules",
       "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": "Guard/Test-Heavy Files",
       "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": "Spiky Guard/Const-Heavy Files",
@@ -533,7 +533,7 @@
       "c/cpython/compile.c": "Const/Pointer-Heavy Modules",
       "c/cpython/dictobject.c": "Const/Pointer-Heavy Modules",
       "c/cpython/frameobject.c": "Const/Pointer-Heavy Modules",
-      "c/cpython/gc.c": "Spiky Guard/Const-Heavy Files",
+      "c/cpython/gc.c": "Unreferenced-Heavy Files",
       "c/cpython/object.c": "Unreferenced-Heavy Files",
       "c/cpython/typeobject.c": "Const/Pointer-Heavy Modules"
     },
@@ -565,7 +565,7 @@
       "c/micropython/modmachine.h": "Const/Pointer-Heavy Files",
       "c/micropython/objtype.c": "Pointer/Const-Heavy Modules",
       "c/micropython/objtype.h": "Const/Pointer-Heavy Files",
-      "c/micropython/vfs.c": "Unreferenced-Heavy Files",
+      "c/micropython/vfs.c": "Const/Guard-Heavy Files",
       "c/micropython/vfs.h": "Const/Pointer-Heavy Files",
       "c/micropython/vm.c": "Closure-Heavy Files"
     },
@@ -1222,7 +1222,7 @@
       "cpp/godot/gdscript_vm.cpp": "Pointer/Const-Heavy Files",
       "cpp/godot/main.cpp": "Pointer/Const-Heavy Modules",
       "cpp/godot/main.h": "Const/Pointer-Heavy Files",
-      "cpp/godot/node.cpp": "Unreferenced-Heavy Files",
+      "cpp/godot/node.cpp": "Const/Pointer-Heavy Modules",
       "cpp/godot/node.h": "Const/Pointer-Heavy Files",
       "cpp/godot/object.cpp": "Const/Pointer-Heavy Modules",
       "cpp/godot/object.h": "Const/Pointer-Heavy Files",
@@ -1322,7 +1322,7 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": "Pointer/Const-Heavy Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": "Annotation/Test-Heavy Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": "Guard/Const-Heavy Files",
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": "Annotation/Test-Heavy Files",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": "Closure/Test-Heavy Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": "Spiky Guard/Const-Heavy Files",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": "Mixed Snippets",
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": "Annotation/Test-Heavy Files"
@@ -1361,7 +1361,7 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": "Const/Pointer-Heavy Modules",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": "Spiky Guard/Const-Heavy Files",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": "Generic/Annotation-Heavy Files",
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": "Spiky Guard/Const-Heavy Files",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": "Annotation/Test-Heavy Files",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": "Spiky Guard/Const-Heavy Files",
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": "Spiky Guard/Const-Heavy Files"
     },
@@ -1483,9 +1483,9 @@
       "dockerfile/SOURCES.md": "Static: Literature & Documentation"
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/buildargs.go": "Closure-Heavy Files",
+      "dockerfile/moby/builder/dockerfile/buildargs.go": "Annotation/Test-Heavy Files",
       "dockerfile/moby/builder/dockerfile/buildargs_test.go": "Guard/Test-Heavy Files",
-      "dockerfile/moby/builder/dockerfile/builder.go": "Spiky Guard/Const-Heavy Files",
+      "dockerfile/moby/builder/dockerfile/builder.go": "Const/Guard-Heavy Files",
       "dockerfile/moby/builder/dockerfile/builder_unix.go": "Mixed Snippets",
       "dockerfile/moby/builder/dockerfile/builder_windows.go": "Closure-Heavy Files",
       "dockerfile/moby/builder/dockerfile/containerbackend.go": "Spiky Guard/Const-Heavy Files",
@@ -1525,7 +1525,7 @@
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": "Guard/Test-Heavy Files",
       "dockerfile/moby/builder/remotecontext/remote.go": "Const/Guard-Heavy Files",
       "dockerfile/moby/builder/remotecontext/remote_test.go": "Guard/Test-Heavy Files",
-      "dockerfile/moby/builder/remotecontext/tarsum_test.go": "Spiky Guard/Const-Heavy Files",
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": "Const/Guard-Heavy Files",
       "dockerfile/moby/builder/remotecontext/utils_test.go": "Annotation/Test-Heavy Files"
     },
     "dockerfile/moby/builder/remotecontext/git": {
@@ -1540,7 +1540,7 @@
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": "Const/Pointer-Heavy Modules",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": "Static: Literature & Documentation",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "Const/Pointer-Heavy Modules",
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "Closure-Heavy Files",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "Spiky Guard/Const-Heavy Files",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": "Guard/Test-Heavy Files",
       "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": "Mixed Snippets"
     },
@@ -1592,7 +1592,7 @@
       "elixir/phoenix_framework/controller_pipeline.ex": "Spiky Guard/Const-Heavy Files",
       "elixir/phoenix_framework/debug.ex": "Spiky Guard/Const-Heavy Files",
       "elixir/phoenix_framework/digester.ex": "Spiky Guard/Const-Heavy Files",
-      "elixir/phoenix_framework/digester_compressor.ex": "Mixed Snippets",
+      "elixir/phoenix_framework/digester_compressor.ex": "Macro-Heavy Files",
       "elixir/phoenix_framework/digester_gzip.ex": "Annotation/Test-Heavy Files",
       "elixir/phoenix_framework/endpoint.ex": "Spiky Guard/Const-Heavy Files",
       "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "Spiky Guard/Const-Heavy Files"
@@ -1663,7 +1663,7 @@
       "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": "Annotation/Test-Heavy Files",
       "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": "Annotation/Test-Heavy Files",
       "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": "Mixed Snippets",
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": "Annotation/Test-Heavy Files",
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": "Mixed Snippets",
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": "Mixed Snippets",
       "fortran/fpm_fortran/src_fpm_environment.f90": "Const/Pointer-Heavy Modules",
       "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": "Const/Guard-Heavy Files"
@@ -1680,7 +1680,7 @@
       "fortran/stdlib_fortran/example_string_type_example_constructor_logical.f90": "Annotation/Test-Heavy Files",
       "fortran/stdlib_fortran/example_stringlist_type_example_stringlist_type_constructor.f90": "Mixed Snippets",
       "fortran/stdlib_fortran/example_system_example_make_directory.f90": "Annotation/Test-Heavy Files",
-      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": "Annotation/Test-Heavy Files"
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": "Spiky Guard/Const-Heavy Files"
     },
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": "Static: Literature & Documentation",
@@ -1777,7 +1777,7 @@
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": "Annotation/Test-Heavy Files",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": "Annotation/Test-Heavy Files",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": "Spiky Guard/Const-Heavy Files",
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": "Generic/Annotation-Heavy Files",
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": "Spiky Guard/Const-Heavy Files",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": "State Mutators-Led Files",
       "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": "Const/Guard-Heavy Files"
     },
@@ -1856,7 +1856,7 @@
       "groovy/gradle_dsl_snippets/base_basePlugin_groovy_build.gradle": "Macro-Heavy Files",
       "groovy/gradle_dsl_snippets/buildCache_cacheable-bundle_groovy_build.gradle": "Closure/Test-Heavy Files",
       "groovy/gradle_dsl_snippets/codeQuality_codeQuality_groovy_build.gradle": "State Mutators-Led Files",
-      "groovy/gradle_dsl_snippets/configurationCache_disallowedTypesFixed_groovy_build.gradle": "Mixed Snippets",
+      "groovy/gradle_dsl_snippets/configurationCache_disallowedTypesFixed_groovy_build.gradle": "State Mutators-Led Files",
       "groovy/gradle_dsl_snippets/cpp_basic_groovy_build.gradle": "Closure/Test-Heavy Files",
       "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": "State Mutators-Led Files",
       "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": "Const/Guard-Heavy Files",
@@ -1872,7 +1872,7 @@
       "groovy/gradle_dsl_snippets/modelRules_basicRuleSourcePlugin_groovy_build.gradle": "Generic/Annotation-Heavy Files",
       "groovy/gradle_dsl_snippets/native-binaries_assembler_groovy_build.gradle": "State Mutators-Led Files",
       "groovy/gradle_dsl_snippets/organizingGradleProjects_configureProjectUsingScript_groovy_build.gradle": "Macro-Heavy Files",
-      "groovy/gradle_dsl_snippets/plugins_buildscript_groovy_build.gradle": "Mixed Snippets",
+      "groovy/gradle_dsl_snippets/plugins_buildscript_groovy_build.gradle": "State Mutators-Led Files",
       "groovy/gradle_dsl_snippets/scala_compilerPlugin_groovy_build.gradle": "Macro-Heavy Files",
       "groovy/gradle_dsl_snippets/tasks_accessFromTaskContainer_groovy_build.gradle": "Macro-Heavy Files",
       "groovy/gradle_dsl_snippets/testing_filtering_groovy_build.gradle": "Macro-Heavy Files"
@@ -2018,9 +2018,9 @@
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": "Generic/Annotation-Heavy Files",
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": "Closure/Test-Heavy Files",
       "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": "Generic/Annotation-Heavy Files",
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": "Mixed Snippets",
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": "State Mutators-Led Files",
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": "Closure/Test-Heavy Files",
-      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": "Closure/Test-Heavy Files",
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": "State Mutators-Led Files",
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": "Annotation/Test-Heavy Files",
       "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": "Closure/Test-Heavy Files",
       "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": "Annotation/Test-Heavy Files",
@@ -2078,7 +2078,7 @@
       "groovy/spock_specs/org_spockframework_docs_extension_IssueDocSpec.groovy": "Guard/Test-Heavy Files",
       "groovy/spock_specs/org_spockframework_docs_extension_MockMakerConfigurationDocSpec.groovy": "Guard/Test-Heavy Files",
       "groovy/spock_specs/org_spockframework_docs_extension_ParameterInjectionSpec.groovy": "Annotation/Test-Heavy Files",
-      "groovy/spock_specs/org_spockframework_docs_extension_PendingFeatureIfDocSpec.groovy": "Mixed Snippets",
+      "groovy/spock_specs/org_spockframework_docs_extension_PendingFeatureIfDocSpec.groovy": "State Mutators-Led Files",
       "groovy/spock_specs/org_spockframework_docs_extension_RequiresDocSpec.groovy": "Mixed Snippets",
       "groovy/spock_specs/org_spockframework_docs_extension_RetryDocSpec.groovy": "Guard/Test-Heavy Files",
       "groovy/spock_specs/org_spockframework_docs_extension_SeeDocSpec.groovy": "Guard/Test-Heavy Files",
@@ -2697,7 +2697,7 @@
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": "Guard/Test-Heavy Files",
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": "Generic/Annotation-Heavy Files",
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": "Guard/Test-Heavy Files",
-      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": "Mixed Snippets",
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": "Annotation/Test-Heavy Files",
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": "Guard/Test-Heavy Files",
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": "Guard/Test-Heavy Files",
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": "Guard/Test-Heavy Files",
@@ -2833,7 +2833,7 @@
       "lua/cosmopolitan/attrib.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/big.lua": "Closure/Test-Heavy Files",
       "lua/cosmopolitan/binarytrees.lua": "Spiky Guard/Const-Heavy Files",
-      "lua/cosmopolitan/bitwise.lua": "Spiky Guard/Const-Heavy Files",
+      "lua/cosmopolitan/bitwise.lua": "Const/Pointer-Heavy Modules",
       "lua/cosmopolitan/bwcoercion.lua": "Closure/Test-Heavy Files",
       "lua/cosmopolitan/call-lua-module.lua": "Macro-Heavy Files",
       "lua/cosmopolitan/calls.lua": "Annotation/Test-Heavy Files",
@@ -2846,7 +2846,7 @@
       "lua/cosmopolitan/cstack.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/db.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/errors.lua": "Annotation/Test-Heavy Files",
-      "lua/cosmopolitan/events.lua": "Const/Pointer-Heavy Modules",
+      "lua/cosmopolitan/events.lua": "Spiky Guard/Const-Heavy Files",
       "lua/cosmopolitan/fetch.lua": "Const/Guard-Heavy Files",
       "lua/cosmopolitan/files.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/finger.lua": "Macro-Heavy Files",
@@ -2857,7 +2857,7 @@
       "lua/cosmopolitan/heavy.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/hitcounter.lua": "Macro-Heavy Files",
       "lua/cosmopolitan/literals.lua": "Annotation/Test-Heavy Files",
-      "lua/cosmopolitan/locals.lua": "Spiky Guard/Const-Heavy Files",
+      "lua/cosmopolitan/locals.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/main.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/math.lua": "Annotation/Test-Heavy Files",
       "lua/cosmopolitan/maxmind.lua": "Guard/Const-Heavy Files",
@@ -2878,8 +2878,8 @@
       "lua/darwin-xnu/fault_throughput.lua": "Annotation/Test-Heavy Files",
       "lua/darwin-xnu/kqtrace.lua": "Const/Pointer-Heavy Modules",
       "lua/darwin-xnu/ktruss.lua": "Closure/Test-Heavy Files",
-      "lua/darwin-xnu/perf_madvise.lua": "Mixed Snippets",
-      "lua/darwin-xnu/wqtrace.lua": "Closure/Test-Heavy Files"
+      "lua/darwin-xnu/perf_madvise.lua": "Closure-Heavy Files",
+      "lua/darwin-xnu/wqtrace.lua": "Const/Guard-Heavy Files"
     },
     "lua/freebsd-src": {
       "lua/freebsd-src/COPYRIGHT": "Static: Literature & Documentation",
@@ -2896,7 +2896,7 @@
       "lua/freebsd-src/gfx-orbbw.lua": "Macro-Heavy Files",
       "lua/freebsd-src/hook.lua": "Closure-Heavy Files",
       "lua/freebsd-src/loader.lua": "Mixed Snippets",
-      "lua/freebsd-src/menu.lua": "Const/Guard-Heavy Files",
+      "lua/freebsd-src/menu.lua": "Closure/Test-Heavy Files",
       "lua/freebsd-src/password.lua": "Const/Guard-Heavy Files",
       "lua/freebsd-src/screen.lua": "Closure-Heavy Files"
     },
@@ -3180,7 +3180,7 @@
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "Const/Pointer-Heavy Modules",
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": "Mixed Snippets",
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": "Pointer/Const-Heavy Files",
-      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "Unreferenced-Heavy Files",
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "Spiky Guard/Const-Heavy Files",
       "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": "Mixed Snippets",
       "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": "Const/Pointer-Heavy Files",
       "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": "Unreferenced-Heavy Files",
@@ -3210,24 +3210,24 @@
       "ocaml/janestreet_base/array_intf.ml": "Mixed Snippets",
       "ocaml/janestreet_base/array_permute.ml": "Annotation/Test-Heavy Files",
       "ocaml/janestreet_base/array_permute.mli": "Mixed Snippets",
-      "ocaml/janestreet_base/avltree.ml": "Const/Pointer-Heavy Modules",
+      "ocaml/janestreet_base/avltree.ml": "Spiky Guard/Const-Heavy Files",
       "ocaml/janestreet_base/avltree.mli": "Mixed Snippets",
-      "ocaml/janestreet_base/backtrace.ml": "Closure/Test-Heavy Files",
+      "ocaml/janestreet_base/backtrace.ml": "Annotation/Test-Heavy Files",
       "ocaml/janestreet_base/backtrace.mli": "Mixed Snippets",
       "ocaml/janestreet_base/base.ml": "Mixed Snippets",
       "ocaml/janestreet_base/binary_search.ml": "Const/Guard-Heavy Files",
       "ocaml/janestreet_base/binary_search.mli": "Macro-Heavy Files",
-      "ocaml/janestreet_base/binary_searchable.ml": "Mixed Snippets",
+      "ocaml/janestreet_base/binary_searchable.ml": "State Mutators-Led Files",
       "ocaml/janestreet_base/binary_searchable.mli": "Mixed Snippets",
       "ocaml/janestreet_base/binary_searchable_intf.ml": "Mixed Snippets",
-      "ocaml/janestreet_base/blit.ml": "Mixed Snippets",
+      "ocaml/janestreet_base/blit.ml": "Annotation/Test-Heavy Files",
       "ocaml/janestreet_base/blit.mli": "Mixed Snippets",
       "ocaml/janestreet_base/blit_intf.ml": "Mixed Snippets",
       "ocaml/janestreet_base/bool.ml": "Closure-Heavy Files",
       "ocaml/janestreet_base/bool.mli": "Mixed Snippets",
-      "ocaml/janestreet_base/bool0.ml": "Mixed Snippets",
+      "ocaml/janestreet_base/bool0.ml": "State Mutators-Led Files",
       "ocaml/janestreet_base/bool0.mli": "Annotation/Test-Heavy Files",
-      "ocaml/janestreet_base/buffer.ml": "State Mutators-Led Files",
+      "ocaml/janestreet_base/buffer.ml": "Mixed Snippets",
       "ocaml/janestreet_base/buffer.mli": "Mixed Snippets",
       "ocaml/janestreet_base/buffer_intf.ml": "Mixed Snippets"
     },
@@ -3254,7 +3254,7 @@
       "perl/exiftool/exiftool": "Pointer/Const-Heavy Modules"
     },
     "perl/mojo": {
-      "perl/mojo/IOLoop.pm": "Closure-Heavy Files",
+      "perl/mojo/IOLoop.pm": "Spiky Guard/Const-Heavy Files",
       "perl/mojo/Makefile.PL": "Mixed Snippets",
       "perl/mojo/Promise.pm": "Spiky Guard/Const-Heavy Files",
       "perl/mojo/Template.pm": "Pointer/Const-Heavy Modules",
@@ -3640,7 +3640,7 @@
       "python/fastapi/tests/test_annotated.py": "Generic/Annotation-Heavy Files",
       "python/fastapi/tests/test_application.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_arbitrary_types.py": "Annotation/Test-Heavy Files",
-      "python/fastapi/tests/test_callable_endpoint.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_callable_endpoint.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_compat.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_computed_fields.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_custom_middleware_exception.py": "Annotation/Test-Heavy Files",
@@ -3651,9 +3651,9 @@
       "python/fastapi/tests/test_datetime_custom_encoder.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_default_response_class.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_default_response_class_router.py": "Annotation/Test-Heavy Files",
-      "python/fastapi/tests/test_dependencies_utils.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_dependencies_utils.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_dependency_after_yield_raise.py": "Annotation/Test-Heavy Files",
-      "python/fastapi/tests/test_dependency_after_yield_streaming.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_dependency_after_yield_streaming.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_dependency_after_yield_websockets.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_dependency_cache.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_dependency_class.py": "Generic/Annotation-Heavy Files",
@@ -3688,12 +3688,12 @@
       "python/fastapi/tests/test_generate_unique_id_function.py": "Mixed Snippets",
       "python/fastapi/tests/test_generic_parameterless_depends.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_get_model_definitions_formfeed_escape.py": "Annotation/Test-Heavy Files",
-      "python/fastapi/tests/test_get_request_body.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_get_request_body.py": "State Mutators-Led Files",
       "python/fastapi/tests/test_http_connection_injection.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_include_route.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_include_router_defaults_overrides.py": "Spiky Guard/Const-Heavy Files",
       "python/fastapi/tests/test_infer_param_optionality.py": "Annotation/Test-Heavy Files",
-      "python/fastapi/tests/test_inherited_custom_class.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_inherited_custom_class.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_invalid_path_param.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_invalid_sequence_param.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_json_type.py": "Annotation/Test-Heavy Files",
@@ -3717,7 +3717,7 @@
       "python/fastapi/tests/test_optional_file_list.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_orjson_response_class.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_param_class.py": "Annotation/Test-Heavy Files",
-      "python/fastapi/tests/test_param_in_path_and_dependency.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_param_in_path_and_dependency.py": "State Mutators-Led Files",
       "python/fastapi/tests/test_param_include_in_schema.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_params_repr.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_path.py": "Annotation/Test-Heavy Files",
@@ -3729,7 +3729,7 @@
       "python/fastapi/tests/test_read_with_orm_mode.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_regex_deprecated_body.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_regex_deprecated_params.py": "Guard/Test-Heavy Files",
-      "python/fastapi/tests/test_repeated_cookie_headers.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_repeated_cookie_headers.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_repeated_dependency_schema.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_repeated_parameter_alias.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_reponse_set_reponse_code_empty.py": "Annotation/Test-Heavy Files",
@@ -3742,8 +3742,8 @@
       "python/fastapi/tests/test_response_code_no_body.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_response_dependency.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_response_model_as_return_annotation.py": "Annotation/Test-Heavy Files",
-      "python/fastapi/tests/test_response_model_data_filter.py": "Annotation/Test-Heavy Files",
-      "python/fastapi/tests/test_response_model_data_filter_no_inheritance.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_response_model_data_filter.py": "Guard/Test-Heavy Files",
+      "python/fastapi/tests/test_response_model_data_filter_no_inheritance.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_response_model_default_factory.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_response_model_include_exclude.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_response_model_invalid.py": "Guard/Test-Heavy Files",
@@ -3793,19 +3793,19 @@
       "python/fastapi/tests/test_security_scopes.py": "Generic/Annotation-Heavy Files",
       "python/fastapi/tests/test_security_scopes_dont_propagate.py": "Generic/Annotation-Heavy Files",
       "python/fastapi/tests/test_security_scopes_sub_dependency.py": "Generic/Annotation-Heavy Files",
-      "python/fastapi/tests/test_serialize_response.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_serialize_response.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_serialize_response_dataclass.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_serialize_response_model.py": "Guard/Test-Heavy Files",
-      "python/fastapi/tests/test_skip_defaults.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_skip_defaults.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_sse.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_starlette_exception.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_starlette_urlconvertors.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_stream_bare_type.py": "Annotation/Test-Heavy Files",
-      "python/fastapi/tests/test_stream_cancellation.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_stream_cancellation.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_stream_json_validation_error.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_strict_content_type_app_level.py": "Annotation/Test-Heavy Files",
-      "python/fastapi/tests/test_strict_content_type_nested.py": "Annotation/Test-Heavy Files",
-      "python/fastapi/tests/test_strict_content_type_router_level.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_strict_content_type_nested.py": "Guard/Test-Heavy Files",
+      "python/fastapi/tests/test_strict_content_type_router_level.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_stringified_annotation_dependency.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_stringified_annotation_dependency_py314.py": "Generic/Annotation-Heavy Files",
       "python/fastapi/tests/test_stringified_annotations_simple.py": "Generic/Annotation-Heavy Files",
@@ -3824,7 +3824,7 @@
       "python/fastapi/tests/test_validation_error_context.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_vibe.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_webhooks_security.py": "State Mutators-Led Files",
-      "python/fastapi/tests/test_wrapped_method_forward_reference.py": "Annotation/Test-Heavy Files",
+      "python/fastapi/tests/test_wrapped_method_forward_reference.py": "Guard/Test-Heavy Files",
       "python/fastapi/tests/test_ws_dependencies.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/test_ws_router.py": "Annotation/Test-Heavy Files",
       "python/fastapi/tests/utils.py": "Guard/Test-Heavy Files"
@@ -3842,12 +3842,12 @@
     "python/langchain_agents": {
       "python/langchain_agents/langchain_agents_middleware_model_fallback.py": "Annotation/Test-Heavy Files",
       "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": "Const/Guard-Heavy Files",
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": "Annotation/Test-Heavy Files"
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": "Generic/Annotation-Heavy Files"
     },
     "python/micropython_usb_tls": {
       "python/micropython_usb_tls/ssl_verify_callback.py": "Annotation/Test-Heavy Files",
       "python/micropython_usb_tls/tls_dtls.py": "Closure-Heavy Files",
-      "python/micropython_usb_tls/usb_simple_host_pyusb.py": "State Mutators-Led Files"
+      "python/micropython_usb_tls/usb_simple_host_pyusb.py": "Closure-Heavy Files"
     },
     "python/numpy": {
       "python/numpy/LICENSE.txt": "Static: Literature & Documentation",
@@ -4064,7 +4064,7 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": "Static: Literature & Documentation",
       "rust/bevy/LICENSE-MIT": "Static: Literature & Documentation",
-      "rust/bevy/bevy_ecs_macros.rs": "Generic/Annotation-Heavy Files",
+      "rust/bevy/bevy_ecs_macros.rs": "Spiky Guard/Const-Heavy Files",
       "rust/bevy/bevy_ecs_query.rs": "Guard/Test-Heavy Files",
       "rust/bevy/bevy_ecs_table.rs": "Generic/Annotation-Heavy Files",
       "rust/bevy/bevy_ecs_world.rs": "Generic/Annotation-Heavy Files",
@@ -4128,7 +4128,7 @@
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": "Mixed Snippets",
-      "rust/wasmtime/wasmtime_instance.rs": "Generic/Annotation-Heavy Files",
+      "rust/wasmtime/wasmtime_instance.rs": "Spiky Guard/Const-Heavy Files",
       "rust/wasmtime/wasmtime_ir_instructions.rs": "Generic/Annotation-Heavy Files",
       "rust/wasmtime/wasmtime_isle_parser.rs": "Const/Pointer-Heavy Modules",
       "rust/wasmtime/wasmtime_pulley_interp.rs": "Generic/Annotation-Heavy Files"
@@ -4539,7 +4539,7 @@
       "sql/SOURCES.md": "Static: Literature & Documentation"
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": "Pointer/Const-Heavy Files"
+      "sql/baseline/schema.php": "Pointer/Const-Heavy Modules"
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": "Static: Literature & Documentation",
@@ -4576,10 +4576,10 @@
     },
     "sqlite/mediawiki_sqlite_alterpatches": {
       "sqlite/mediawiki_sqlite_alterpatches/COPYING": "Static: Literature & Documentation",
-      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": "Mixed Snippets",
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": "Mixed Snippets",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": "Macro-Heavy Files",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": "Macro-Heavy Files",
       "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql": "Mixed Snippets",
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": "Mixed Snippets",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": "Macro-Heavy Files",
       "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql": "Mixed Snippets",
       "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql": "Mixed Snippets",
       "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql": "Mixed Snippets",
@@ -4776,8 +4776,8 @@
     },
     "tcl/macports_registry": {
       "tcl/macports_registry/common.tcl": "State Mutators-Led Files",
-      "tcl/macports_registry/depends.tcl": "Macro-Heavy Files",
-      "tcl/macports_registry/entry.tcl": "Macro-Heavy Files",
+      "tcl/macports_registry/depends.tcl": "State Mutators-Led Files",
+      "tcl/macports_registry/entry.tcl": "State Mutators-Led Files",
       "tcl/macports_registry/portimage.tcl": "Pointer/Const-Heavy Modules",
       "tcl/macports_registry/portuninstall.tcl": "Branchy Pointer/Const-Heavy Files",
       "tcl/macports_registry/receipt_flat.tcl": "Const/Pointer-Heavy Modules",
@@ -4843,7 +4843,7 @@
       "typescript/assemblyscript/parser.ts": "Pointer/Const-Heavy Files"
     },
     "typescript/effect_ai_anthropic": {
-      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": "Annotation/Test-Heavy Files"
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": "Closure/Test-Heavy Files"
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/LICENSE.md": "Static: Literature & Documentation",
@@ -5061,7 +5061,7 @@
       "zig/bun/MimallocArena.zig": "Closure-Heavy Files",
       "zig/bun/Parser.zig": "Pointer/Const-Heavy Modules",
       "zig/bun/comptime_string_map.zig": "Spiky Guard/Const-Heavy Files",
-      "zig/bun/napi.zig": "State Mutators-Led Files"
+      "zig/bun/napi.zig": "Spiky Guard/Const-Heavy Files"
     },
     "zig/mach": {
       "zig/mach/Core.zig": "Spiky Guard/Const-Heavy Files",
@@ -5071,7 +5071,7 @@
       "zig/mach/main.zig": "Macro-Heavy Files",
       "zig/mach/module.zig": "Const/Pointer-Heavy Modules",
       "zig/mach/testing.zig": "Spiky Guard/Const-Heavy Files",
-      "zig/mach/win32.zig": "State Mutators-Led Files"
+      "zig/mach/win32.zig": "Closure-Heavy Files"
     },
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": "Const/Pointer-Heavy Modules",

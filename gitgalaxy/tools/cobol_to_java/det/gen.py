@@ -25,6 +25,7 @@ from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     LIBRARY_CHARSET,
     LIBRARY_CLOCK,
     LIBRARY_FLOATS,
+    LIBRARY_INPUTS,
     LIBRARY_RC,
     Untranslatable,
     _extents,
@@ -101,6 +102,7 @@ class FileDef:
     varying: dict | None = None  # RECORD VARYING ... DEPENDING ON: {min, max, depending} (program.fd_entries)
     sort: bool = False  # an SD (sort-merge) file: SORT / MERGE / RELEASE / RETURN only
     sort_length: int | None = None  # its records' length: the longest record's, when they differ (sort_min_length)
+    relative_key: list | None = None  # ORGANIZATION RELATIVE: the RELATIVE KEY item [name, qualifiers...]
     sort_min_length: int | None = None  # the shortest record's length (the keys lie within it)
 
 
@@ -177,6 +179,10 @@ class Gen:
     def __init__(self, prog: Program, structured: bool = False):
         self.comments: Any = None  # #10815: comments.SourceComments of the main program (None: none carried)
         self.write_only_pointers: set[str] = set()  # program.write_only_pointers
+        self.link_writes: Callable[[str], list[tuple[int, int]] | None] | None = None  # #10822: link_readonly.reader
+        self.link_numbers: Callable[[str], list[tuple[int, int]]] | None = None  # #10822: its number-only extents
+        self.link_written: tuple | None = None  # this EXEC CICS LINK's
+        self.entry_address_pointers: set[str] = set()  # program.entry_address_pointers (#11509)
         self.overlaid_pointers: set[str] = set()  # program.overlaid_pointers (#4771)
         self.pointer_views: set[str] = set()  # program.pointer_views (#4771)
         self.pointer_byte_view_of: dict[
@@ -316,6 +322,10 @@ class Gen:
         # group's bytes, synced as one (program.redefines_aliases); alias Java name -> group id, and the aliases read
         # in a condition (their packed_<alias>() helper is emitted)
         self.alias_of: dict[int, L.Item] = {}
+        # #10822: what the statement's FORMATTIME writes, (operand, (length, digit offsets) or None): digit_written
+        self.digit_targets: list = []
+        self.screen_digits: set[int] = set()  # #10822: MOVEs into a PIC 9 item whose sender a class test proved digits
+        self.screened = False  # the statement being written is one of them
         self.alias_group: dict[str, int] = {}
         self.alias_helpers: dict[str, str] = {}
         self.initialized: set[int] = set()  # #10822: synced numbers to unpack (INITIALIZE, a counter)
@@ -1371,10 +1381,11 @@ class Gen:
           overwrite what it had just written (INITIALIZE's elements) -- and unpacked after it when it may write;
         - a condition (IF, EVALUATE, PERFORM UNTIL, SEARCH): packed where it is evaluated, every time (a loop body
           may change the typed fields between evaluations); a condition only reads.
-        A written group's typed numbers cannot be unpacked exactly (the bytes may be no number: MOVE SPACES), and a
-        statement with phrases of its own runs them before the unpack: both are violations -- those items stay byte
-        storage. A write that can transfer control (return, throw, jump, break, continue) is wrapped in try / finally
+        A written group's typed number is unpacked exactly only where the write provably leaves a number
+        (digit_written): elsewhere the bytes may be no number (MOVE SPACES), and a statement with phrases of its own
+        runs them before the unpack: both are violations -- those items stay byte storage. A write that can transfer control (return, throw, jump, break, continue) is wrapped in try / finally
         so every exit leaves the typed fields as the bytes are (#10822)."""
+        link, self.link_written = self.link_written, None
         if self.view_need or self.view_release:
             lines = self.view_switches(s, lines, ind)
         if not self.touched:
@@ -1414,15 +1425,13 @@ class Gen:
         # them before its end -- before the unpack: they would read stale typed fields, and the unpack would undo
         # their own typed writes. Its written groups keep byte storage.
         nested = bool(s.body or s.orelse or any(s.phrases.values()))
-        # #10822: INITIALIZE leaves every numeric item of the group a number -- its initial value, or the typed value
-        # packed into it just before (an item INITIALIZE skips) -- so its typed numbers read back exactly
-        numbers_ok = s.kind == "INITIALIZE"
         unpacks = []
         for grp in written:
-            if numbers_ok:
-                self.initialized.add(id(grp))
+            exact = set() if nested else self.digit_written(s, grp) | self.link_kept(grp, link)
+            if exact:
+                self.initialized.add(id(grp))  # (its numbers left lifted are exact: unpack_ reads them back)
             for x in grp.walk():
-                if id(x) in self.lifted and (nested or (self.lifted[id(x)] == "NUM" and not numbers_ok)):
+                if id(x) in self.lifted and (nested or (self.lifted[id(x)] == "NUM" and id(x) not in exact)):
                     self.violate(x)
             unpacks.append(f"unpack_{self.ids[id(grp)]}();")
         if not transfers or nested:
@@ -1436,6 +1445,179 @@ class Gen:
             *(f"{ind}    {u}" for u in unpacks),
             f"{ind}}}",
         ]
+
+    def link_kept(self, grp: L.Item, link: tuple | None) -> set[int]:
+        """#10822: the items of the synced group `grp` a LINK leaves as they were packed: those of the COMMAREA's
+        record lying wholly outside what the callee may write (link_readonly), or an unsigned integer whose own bytes
+        it only ever writes numbers to, and outside RESP / RESP2. An item under
+        OCCURS is not judged; in a record with an OCCURS DEPENDING ON table only the items ahead of it are (their
+        offsets are fixed), and only for an area that starts ahead of it."""
+        if link is None:
+            return set()
+        area, writes, sets, numbers = link
+        record = area.record or area
+        table = L.variable_from([record])
+        if table is not None and area.offset >= table:  # the area itself may move
+            return set()
+        written = [(area.offset + a, area.offset + b) for a, b in writes]
+        kept = [(area.offset + a, area.offset + b) for a, b in numbers]
+        answers = [(x.offset, x.offset + x.size * x.occurs) for x in record.walk() if x.name.upper() in sets]
+
+        def clear(x: L.Item, ranges: list[tuple[int, int]]) -> bool:
+            return all(x.offset + x.size <= a or b <= x.offset for a, b in ranges)
+
+        return {
+            id(x)
+            for x in grp.walk()
+            if (x.record or x) is record
+            and x.occurs == 1
+            and not _occurs_chain(x)
+            and (table is None or x.offset + x.size <= table)
+            and clear(x, answers)
+            and (clear(x, written) or (self.digit_item(x) and (x.offset, x.offset + x.size) in kept))
+        }
+
+    def digit_written(self, s: S.Stmt, grp: L.Item) -> set[int]:
+        """#10822: the items of the synced group `grp` that hold a number after this statement wrote the group, so a
+        typed number there reads back exactly. INITIALIZE: every one (its initial value, or the typed value packed
+        into it just before, for an item INITIALIZE skips). A group receiver of bytes that are digits at known
+        offsets (digit_offsets): the unsigned DISPLAY items lying wholly on them, inside the receiver. CEELOCT's
+        output_Gregorian is such a receiver. An INSPECT that can never replace a digit (inspect_keeps_digits) leaves
+        every unsigned DISPLAY item's digits, whichever part of the group it names. EXEC CICS FORMATTIME's texts
+        (format_spans): the digits of each, its separators aside."""
+        if s.kind == "INITIALIZE":
+            return {id(x) for x in grp.walk()}
+        if s.kind == "INSPECT":
+            if not self.inspect_keeps_digits(s):
+                return set()
+            return {id(x) for x in grp.walk() if x.category == "NUMERIC" and x.usage == "DISPLAY" and not x.signed}
+        refs = []
+        if s.kind == "EXEC":
+            spans = self.format_spans(grp)
+        elif s.kind == "MOVE":
+            refs = s.data["to"]
+        elif s.kind == "ACCEPT":
+            refs = [s.data["target"]]
+        elif s.kind == "CALL" and s.data.get("dynamic") is None and s.data["program"] == "CEELOCT":
+            # output_Gregorian, the third argument; the CALL's other outputs must be outside the group's record
+            refs = [s.data["args"][2][1]]
+            record = grp.record or grp
+            for k in (0, 1, 3):
+                other = self.resolve(s.data["args"][k][1])
+                if (other.record or other) is record:
+                    return set()
+        else:
+            return set()
+        if s.kind != "EXEC":
+            spans = []  # (size, digit offsets) of each receiver sharing the group's storage
+        for ref in refs:
+            rec = self.resolve(ref)
+            if rec is not grp and self.alias_of.get(id(rec)) is not grp:
+                continue
+            if ref.subscripts or ref.refmod is not None or rec.pic is not None:
+                return set()
+            spans.append((rec.size, self.digit_offsets(s, rec.size)))
+        out = set()
+        for x in grp.walk():
+            if x.category != "NUMERIC" or x.usage != "DISPLAY" or x.signed or x.occurs > 1 or _occurs_chain(x):
+                continue
+            own = set(range(x.offset - grp.offset, x.offset - grp.offset + x.size))
+            over = [(size, digits) for size, digits in spans if own & set(range(size))]
+            if over and all(own <= digits for _, digits in over):
+                out.add(id(x))
+        return out
+
+    @staticmethod
+    def digit_item(it: L.Item) -> bool:
+        """An unsigned DISPLAY integer: text of digits alone moved to it leaves every byte a digit. Not one with BLANK
+        WHEN ZERO, where a zero leaves spaces."""
+        plain = it.category == "NUMERIC" and it.usage == "DISPLAY" and not it.signed and it.scale == 0
+        return plain and not it.blank_when_zero
+
+    def digit_receiver(self, ref) -> bool:
+        """`ref` is such an item named itself, not a part of one by reference modification."""
+        return ref.refmod is None and self.digit_item(self.resolve(ref))
+
+    @staticmethod
+    def base_record(it: L.Item) -> L.Item:
+        """The 01 / 77 whose storage holds `it`: an item of a REDEFINES record names that record, not its target."""
+        top = it.record or it
+        return top.record or top
+
+    def format_spans(self, grp: L.Item) -> list[tuple[int, set[int]]]:
+        """#10822: (size, digit offsets) of each FORMATTIME text written to `grp` or a plain alias of it
+        (digit_targets). None at all when the command also writes storage inside the group by another name, or one
+        of these operands takes something else (a number, part of the area, a separator of unknown bytes)."""
+        spans: list[tuple[int, set[int]]] = []
+        for ref, text in self.digit_targets:
+            to = self.resolve(ref)
+            if to is not grp and self.alias_of.get(id(to)) is not grp:
+                end = to.offset + to.size * to.occurs
+                if (
+                    self.base_record(to) is self.base_record(grp)
+                    and to.offset < grp.offset + grp.size
+                    and grp.offset < end
+                ):
+                    return []
+                continue
+            if text is None or ref.subscripts or ref.refmod is not None:
+                return []
+            length, digits = text
+            if self.digit_item(to):  # a numeric move: digits alone fill the item (zeros to their left)
+                got = set(range(to.size)) if len(digits) == length else set()
+            elif to.pic is None or (to.category == "ALPHANUMERIC" and not to.justified):  # left-justified
+                got = {i for i in digits if i < to.size}
+            else:
+                got = set()
+            spans.append((to.size, got))
+        return spans
+
+    def inspect_keeps_digits(self, s: S.Stmt) -> bool:
+        """#10822: no REPLACING / CONVERTING clause of this INSPECT can replace a digit byte: every searched pattern,
+        and every CONVERTING "from" character, is a literal or figurative holding no digit. CHARACTERS replaces any
+        byte; a data item's content is unknown. BEFORE / AFTER only narrow the range, and what is written never lands
+        on a digit."""
+
+        def digit_free(e) -> bool:
+            if isinstance(e, E.Fig):  # (IBM refuses ALL literal here: it stays unproven)
+                text = None if e.kind == "ALL" else self.fig_char(e.kind)
+            else:
+                value = e.value if isinstance(e, E.Lit) else None
+                if isinstance(value, bytes):
+                    value = value.decode("latin-1")
+                text = value if isinstance(value, str) else None
+            # ("0"-"9" as ASCII, or as EBCDIC X'F0'-X'F9' in a hex literal)
+            return isinstance(text, str) and not any("0" <= c <= "9" or 0xF0 <= ord(c) <= 0xF9 for c in text)
+
+        for c in s.data["clauses"]:
+            if c[0] == "replace" and (c[2] is None or not digit_free(c[2])):
+                return False
+            if c[0] not in ("tally", "replace") and not digit_free(c[1]):
+                return False
+        return True
+
+    def digit_offsets(self, s: S.Stmt, size: int) -> set[int]:
+        """The offsets of a `size`-byte group receiver where this MOVE / ACCEPT / CEELOCT provably leaves a digit."""
+        if s.kind == "CALL":  # IBM: the 17 characters YYYYMMDDHHMISS999; a failed CALL leaves the bytes as packed
+            return set(range(min(size, 17)))
+        if s.kind == "ACCEPT":  # the unsigned integer item IBM names, moved left-justified (Accept.from)
+            widths = {"DATE": 6, "DATE YYYYMMDD": 8, "DAY": 5, "DAY YYYYDDD": 7, "TIME": 8}
+            return set(range(min(size, widths.get(s.data["from"], 0))))
+        src = s.data["from"]
+        if isinstance(src, E.Fig):
+            return set(range(size)) if src.kind == "ZEROS" else set()
+        if not isinstance(src, E.Func) or src.name != "CURRENT-DATE":
+            return set()
+        # IBM's 21 characters: 16 of date and time, the sign of the zone's difference from GMT, its hours and minutes
+        start, length = 1, None
+        refmod = next((a[1] for a in src.args if isinstance(a, tuple) and a[0] == "REFMOD"), None)
+        if refmod is not None:
+            if not all(e is None or (isinstance(e, E.Lit) and isinstance(e.value, Decimal)) for e in refmod):
+                return set()
+            first, length = (None if e is None else int(e.value) for e in refmod)
+            start = first or 1
+        chars = range(start - 1, 21 if length is None else min(21, start - 1 + length))
+        return {i for i, c in enumerate(chars[:size]) if c != 16}
 
     LOOPS = frozenset({"PERFORM", "SEARCH"})
 
@@ -1613,6 +1795,45 @@ class Gen:
             return self.store_into(E.Ref(it.name), f"BigDecimal.valueOf({ls[1]})", False)
         return None
 
+    @staticmethod
+    def digit_bytes(it: L.Item) -> bool:
+        """An unsigned USAGE DISPLAY number's bytes are exactly its digit characters."""
+        return it.usage == "DISPLAY" and not it.signed
+
+    def typed_text(self, e) -> tuple[str, L.Item, str] | None:
+        """#10822: (Java String, item, kind) of the characters a typed item sends where it is read as text, made from
+        its value, so it stays typed: a String item itself; an integer number as its PICTURE's digits, without the
+        sign (IBM, MOVE: a signed numeric sender to an alphanumeric receiver does not move the operational sign). None:
+        not such an item (a scale, a P, a separate sign, or a view's item) -- its bytes are read."""
+        lo = self.lift(e)
+        if not lo or self._family_of(lo[2]) is not None:
+            return None
+        kind, name, it = lo
+        if kind == "X":
+            return name, it, kind
+        if kind not in ("NUM", "BIN") or it.scale or it.p_scaled or it.sign_separate:
+            return None
+        value = name if kind == "NUM" else f"BigDecimal.valueOf({name})"
+        return f"Cobol.displayNumber({value}, {it.digits}, 0, false, CS)", it, kind
+
+    def typed_part(self, e: E.Ref) -> tuple[str, L.Item, str] | None:
+        """typed_text of a constant reference modification inside the item's characters. Any other reference
+        modification reads the item's bytes."""
+        if e.refmod is None or e.subscripts:
+            return None
+        text = self.typed_text(E.Ref(e.name, e.qualifiers))
+        if text is None:
+            return None
+        start, length = e.refmod
+        if not all(x is None or (isinstance(x, E.Lit) and isinstance(x.value, Decimal)) for x in (start, length)):
+            return None
+        it, size = text[1], (text[1].size if text[2] == "X" else text[1].digits)
+        first = int(start.value)
+        last = size if length is None else first - 1 + int(length.value)
+        if not 1 <= first <= last <= size:
+            return None
+        return f"{text[0]}.substring({first - 1}, {last})", it, text[2]
+
     def move_lifted(self, src, lt) -> str:
         kind, name, it = lt
         if kind == "X":
@@ -1622,6 +1843,9 @@ class Gen:
             ls = self.lift(src)
             if ls and ls[0] == "X":
                 return f"{name} = {ls[1]};" if ls[2].size == it.size else f"{name} = Cobol.fit({ls[1]}, {it.size});"
+            text = self.typed_text(src)
+            if text is not None:
+                return f"{name} = Cobol.fit({text[0]}, {it.size});"
             if isinstance(src, E.Ref):
                 with self.reading():
                     return f"{name} = Cobol.moveText({self.field_expr(src)}, {it.size}, CS);"
@@ -1637,6 +1861,12 @@ class Gen:
                 return self.violate(it)
             if self.is_numeric(src) and not (isinstance(src, E.Ref) and self.resolve(src).category != "NUMERIC"):
                 return self.store_into(E.Ref(it.name), self.num(src), False)
+            if self.screened and isinstance(src, E.Ref):  # #10822: proven digits (det/screen_digits.py)
+                text = self.lift(src)
+                if text and text[0] == "X":
+                    return f"{name} = new BigDecimal({text[1]});"
+                with self.reading():
+                    return f"{name} = Cobol.num({self.field_expr(src)}, CS);"
             return self.violate(it)
         stored = self.store_bin(lt, src)
         return stored if stored is not None else self.violate(it)
@@ -1668,12 +1898,24 @@ class Gen:
             kept = kept.quantize(Decimal(1).scaleb(-scale), rounding="ROUND_DOWN")  # so do low-order ones
             return not (v.is_signed() and kept == 0)
         ls = self.lift(src)
-        if ls is None:
-            return False  # an item's bytes may be negative zero, or truncate to it
+        if ls is None:  # an item's bytes may be negative zero, or truncate to it; CICS's EIB numbers are never negative
+            return isinstance(src, E.Ref) and self.eib_number(src)
         _kind, _name, s = ls
         if ls[0] == "BIN":  # a long holds what its bytes hold, past its PICTURE's digits
             return {2: 5, 4: 10, 8: 19}[s.size] <= whole and scale >= 0
         return s.digits - s.scale <= whole and s.scale <= scale
+
+    def eib_number(self, e: E.Ref) -> bool:
+        """A numeric DFHEIBLK field (EIBRESP, EIBRESP2, EIBCALEN, ...) no statement writes: CICS sets no negative
+        value in one, so a MOVE of it cannot leave negative zero."""
+        try:
+            it = self.resolve(e)
+        except Untranslatable:
+            return False
+        top = it
+        while top.parent is not None:
+            top = top.parent
+        return e.refmod is None and top.name == "DFHEIBLK" and it.category == "NUMERIC" and self.never_written(it)
 
     def rel_lifted(self, jop: str, a, b) -> str | None:
         """A relation with a lifted item on either side, or None (not one)."""
@@ -2489,15 +2731,32 @@ class Gen:
     _ENTRY_HOLE = "SET TO ENTRY: procedure / function pointers are modelled only as an LE handler;"
 
     def set_entry(self, s: S.Stmt, ind: str) -> list[str]:
-        """#11114: `SET p TO ENTRY 'NAME'`, NAME a handler-shaped sibling program (register L8, ASSUMED)."""
+        """#11114: `SET p TO ENTRY 'NAME'`, NAME a handler-shaped sibling program (register L8, ASSUMED); #11509: any
+        other program, where only MQCB takes the pointer (program.entry_address_pointers, register W12, ASSUMED)."""
         ptr, target = s.data["ptr"], s.data["target"]
+        if ptr in self.entry_address_pointers:
+            return [f"{ind}Cobol.moveFigurative(Figurative.HIGH_VALUES, {self.field_expr(E.Ref(ptr))}, CS);"]
         if target not in self.le_entries:
-            why = self.le_entry_why.get(target, "only a sibling handler program of this source is modelled")
+            why = self.le_entry_why.get(target) or self.entry_refusal_why(ptr, target)
             raise Untranslatable(f"{self._ENTRY_HOLE} {ptr} TO ENTRY '{target}': {why} (register L8)")
         if ptr in self.le_ptr_why:
             raise Untranslatable(f"{self._ENTRY_HOLE} {self.le_ptr_why[ptr]} (register L8)")
         self.le_handlers[id(s)] = (target, ptr)
         return [f"{ind}{self.le_slot(ptr)} = {self.le_handler_name(target)};"]
+
+    def entry_refusal_why(self, ptr: str, target: str) -> str:
+        """#11509: why `SET ptr TO ENTRY 'target'` is not an LE handler registration, by class (register L8): the target
+        is a program of its own file (link-edited, never a sibling of this source), and/or the pointer is an entry
+        address handed to a non-LE consumer (a callback descriptor member), whose bytes no model reads."""
+        parts = [
+            f"{target} is not a program of this source (an estate program in its own file has no entry address here)"
+        ]
+        if ptr not in self.le_proc_ptrs:
+            parts.append(
+                f"{ptr} is never given to CEEHDLR / CEEHDLU or CALLed through, so it is an entry address for a "
+                "non-LE consumer (its bytes are not modelled)"
+            )
+        return "; ".join(parts)
 
     def le_slot(self, ptr: str) -> str:
         return self.le_slots.setdefault(ptr, "lePtr" + re.sub(r"[^A-Za-z0-9]", "_", ptr.title().replace("-", "")))
@@ -2525,6 +2784,12 @@ class Gen:
             self.le_big_endian(prog, args)
             refs = ", ".join(self.field_expr(a) for _, a in args)
             return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.mget({refs}, CS);"]
+        if prog == "CEEMSG":  # #11114: dispatches the CEEMGET stand-in to the default message file (register L8)
+            if len(args) != 3 or any(m != "REFERENCE" or not isinstance(a, E.Ref) for m, a in args):
+                raise Untranslatable("CALL CEEMSG: 3 items BY REFERENCE expected")
+            self.le_big_endian(prog, args)
+            refs = ", ".join(self.field_expr(a) for _, a in args)
+            return [f"{ind}__PACKAGE__.cobolrt.le.Ceecond.msg({refs});"]
         want = {"CEEHDLR": 3, "CEEHDLU": 2, "CEESGL": 3, "CEE3SRP": 2, "CEEMRCE": 2}[prog]
         if len(args) != want or any(m != "REFERENCE" for m, _ in args):
             raise Untranslatable(f"CALL {prog}: {want} items BY REFERENCE expected (another form is not modelled)")
@@ -2799,6 +3064,13 @@ class Gen:
     def _move_from(self, src, ft: str, target: E.Ref) -> str:
         if isinstance(src, E.Ref):
             self.noninteger_to_text(src, target)
+            receiver = "ALPHANUMERIC" if target.refmod is not None else self.resolve(target).category
+            if receiver in ("ALPHANUMERIC", "GROUP"):  # #10822: a typed item's characters, from its value
+                chars = self.typed_text(src) or self.typed_part(src)
+                # a group receiver takes the sender's bytes: an unsigned DISPLAY number's are its digits; a sign, a
+                # packed or a binary one is not text
+                if chars is not None and (receiver == "ALPHANUMERIC" or chars[2] == "X" or self.digit_bytes(chars[1])):
+                    return f"Cobol.move({chars[0]}, {ft}, CS);"
             return f"Cobol.move({self.field_expr(src)}, {ft}, CS);"
         if isinstance(src, E.Lit):
             if isinstance(src.value, Decimal):
@@ -2979,6 +3251,7 @@ class Gen:
     def statement(self, s: S.Stmt, ind: str) -> list[str]:
         self.stats["statements"] += 1
         outer, self.touched = self.touched, {}
+        outer_digits, self.digit_targets = self.digit_targets, []
         outer_need, outer_rel = self.view_need, self.view_release
         self.view_need, self.view_release = {}, {}
         # #10815: the programmer's comments before this statement (and its `*>` comment), above its Java
@@ -2992,7 +3265,7 @@ class Gen:
             self.stats["holes"].append(why)
             return [*notes, f"{ind}// {_comment(s.text)}", f"{ind}if (true) throw new Hole({jstr(why)});"]
         finally:
-            self.touched = outer
+            self.touched, self.digit_targets = outer, outer_digits
             self.view_need, self.view_release = outer_need, outer_rel
 
     def _statement(self, s: S.Stmt, ind: str) -> list[str]:
@@ -3012,7 +3285,10 @@ class Gen:
             view = self.pointer_view_statement(s, ind)
             if view is not None:
                 return [c, *view]
-            return [c] + [ind + self.move(s.data["from"], t) for t in s.data["to"]]
+            self.screened = id(s) in self.screen_digits
+            moved = [ind + self.move(s.data["from"], t) for t in s.data["to"]]
+            self.screened = False
+            return [c, *moved]
         if k == "IF":
             out = [c, f"{ind}if ({self.cond_top(s.data['cond'])}) {{", *self.block(s.body, ind + "    ")]
             if s.orelse:
@@ -3074,7 +3350,8 @@ class Gen:
         if k == "DISPLAY":
             if s.data["upon"] not in (None, "SYSOUT", "CONSOLE", "SYSERR"):
                 raise Untranslatable(f"DISPLAY UPON {s.data['upon']}")
-            ops = [self.display_operand(o) for o in s.data["operands"]]
+            with self.reading():  # #10822: a group named here is only read: its typed numbers need no unpack
+                ops = [self.display_operand(o) for o in s.data["operands"]]
             fn = "displayNoAdvancing" if s.data["no_advancing"] else "display"
             return [c, f"{ind}Sysout.{fn}({', '.join(ops)});"]
         if k == "SEARCH":
@@ -3085,7 +3362,8 @@ class Gen:
                 if parts:
                     parts.append(jstr(" "))
                 if isinstance(o, E.Ref) and not o.qualifiers and not o.subscripts and o.refmod is None:
-                    parts += [jstr(f"{written} = "), self.display_operand(o)]
+                    with self.reading():
+                        parts += [jstr(f"{written} = "), self.display_operand(o)]
                 elif isinstance(o, E.Lit) and isinstance(o.value, str):
                     parts.append(self.display_operand(o))
                 else:  # a qualified / subscripted name: IBM shows it as written, GnuCOBOL respells it ("A in R")
@@ -3220,6 +3498,11 @@ class Gen:
             if frm not in ("DATE", "DATE YYYYMMDD", "TIME", "DAY", "DAY YYYYDDD"):
                 raise Untranslatable(f"ACCEPT FROM {frm}")
             src = f"Accept.from({self.current_date_expr()}, {jstr(frm)})"
+            lt = self.lift(s.data["target"])
+            if lt and lt[0] == "X":  # a typed receiver (#10822): the digits as the MOVE leaves them
+                return [c, f"{ind}{lt[1]} = Cobol.moveText({src}, {lt[2].size}, CS);"]
+            if lt:  # (an unsigned sender: no negative zero, so the number stored as the item stores it)
+                return [c, ind + self.store_into(s.data["target"], f"Cobol.num({src}, CS)", False)]
             return [c, f"{ind}Cobol.move({src}, {self.field_expr(s.data['target'])}, CS);"]
         if k == "STRING":
             return [c, *self.string(s, ind)]
@@ -3235,7 +3518,7 @@ class Gen:
             return [c, *self.unstring(s, ind)]
         if k == "INSPECT":
             return [c, *self.inspect(s, ind)]
-        if k in ("OPEN", "CLOSE", "READ", "WRITE", "REWRITE", "START"):
+        if k in ("OPEN", "CLOSE", "READ", "WRITE", "REWRITE", "START", "DELETE"):
             return [c, *self.io(s, ind)]
         if k == "EXEC":
             words = s.text.split()
@@ -3574,7 +3857,11 @@ class Gen:
 
                 def after(v, q=q):
                     rem = f"Cobol.remainder({self.num(ops[0])}, {v}, {self.num(ops[1])}, {q.scale})"
-                    return [f"{ind}Cobol.store({self.field_expr(d['remainder'])}, {rem}, false, CS);"]
+                    if not self.lift(d["remainder"]):
+                        return [ind + self.store_into(d["remainder"], rem, False)]
+                    r = self.tmpname("r")  # a typed receiver (#10822): no store of libcob's NaN
+                    return [f"{ind}BigDecimal {r} = {rem};",
+                            f"{ind}if (!Cobol.isNan({r})) {self.store_into(d['remainder'], r, False)}"]  # fmt: skip
 
             return self.store_all(s, d["giving"], val, ind, expr, after)
         if len(ops) > 1:
@@ -3825,13 +4112,21 @@ class Gen:
             return [f"{ind}while (!({cond})) {{", *body, f"{ind}}}"]
         if d["varying"] is not None:
             var, frm, by, until = d["varying"]
-            f = self.field_expr(var)
-            init = (
-                self.move(frm, var)
-                if not isinstance(frm, (E.Bin, E.Neg))
-                else f"Cobol.store({f}, {self.num(frm)}, false, CS);"
-            )
-            step = f"Cobol.store({f}, Cobol.receiverNum({f}, CS).add({self.num(by)}), false, CS);"  # #4692: read before stored
+            if self.lift(var) is not None:  # #10822: a typed variable is read and stored typed, never through its bytes
+                init = (
+                    self.move(frm, var)
+                    if not isinstance(frm, (E.Bin, E.Neg))
+                    else self.store_into(var, self.num(frm), False)
+                )
+                step = self.store_into(var, f"{self.num(var)}.add({self.num(by)})", False)  # read before stored
+            else:
+                f = self.field_expr(var)
+                init = (
+                    self.move(frm, var)
+                    if not isinstance(frm, (E.Bin, E.Neg))
+                    else f"Cobol.store({f}, {self.num(frm)}, false, CS);"
+                )
+                step = f"Cobol.store({f}, Cobol.receiverNum({f}, CS).add({self.num(by)}), false, CS);"  # #4692: read before stored
             self.leak = leak_before
             until_code = self.cond_top(until)
             self.leak = leak_after
@@ -3996,7 +4291,16 @@ class Gen:
             target = self.field_expr(ret_ref)
             out.append(f"{ind}Cobol.store({target}, BigDecimal.valueOf({rc}), false, CS);")
             return out
-        if prog in ("CEEHDLR", "CEEHDLU", "CEESGL", "CEE3SRP", "CEEMRCE", "CEECMI", "CEEMGET") or prog.startswith(
+        if prog in (
+            "CEEHDLR",
+            "CEEHDLU",
+            "CEESGL",
+            "CEE3SRP",
+            "CEEMRCE",
+            "CEECMI",
+            "CEEMGET",
+            "CEEMSG",
+        ) or prog.startswith(
             ("GGCLESRP", "GGCLERES", "GGCLENV")
         ):  # #11114: LE condition handling (register L8, ASSUMED)
             return self.le_call(prog, s, ind)
@@ -4012,8 +4316,13 @@ class Gen:
                 self.le_big_endian(prog, args)
             floats = LIBRARY_FLOATS.get(prog, ())
             lib_unpacks: dict[str, None] = {}  # #10822: a typed text / binary argument is packed in, read back after
-            refs = [self.value_field(a) if i in floats else self.receiver(a, lib_unpacks, kinds=("X", "BIN"))
-                    for i, (_, a) in enumerate(args)]  # fmt: skip
+            reads = LIBRARY_INPUTS.get(prog, ())
+            refs = []
+            for i, (_, a) in enumerate(args):
+                with self.reading() if i in reads else contextlib.nullcontext():
+                    refs.append(
+                        self.value_field(a) if i in floats else self.receiver(a, lib_unpacks, kinds=("X", "BIN"))
+                    )
             after = [f"{ind}{u}" for u in lib_unpacks]
             # a COMP-2 argument (CEELOCT's output_seconds, CEEDATM's input) is a float the runtime reads and stores by
             # value (Cobol.num / Cobol.store, as MOVE does), never by bytes: HFP on z/OS, IEEE on the oracle (C6)
@@ -4062,13 +4371,13 @@ class Gen:
             for src in (*sources, *([delim] if delim is not None else [])):
                 self.string_sender(src)
             for src in sources:
-                a = self.str_arg(src)
-                a_field = isinstance(src, E.Ref)  # a data item is a Field; a literal / function, its text
+                with self.reading():  # #10822: a sender or delimiter is only read: no unpack after the statement
+                    a, a_field = self.string_operand(src)
+                    b, b_field = self.string_operand(delim) if delim is not None else (None, False)
                 if delim is None:
                     parts.append(f"Cobol.StringPart.size({a})" if a_field else f"Cobol.StringPart.size({a}, CS)")
                 else:
-                    b = self.str_arg(delim)
-                    tail = "" if a_field and isinstance(delim, E.Ref) else ", CS"
+                    tail = "" if a_field and b_field else ", CS"
                     parts.append(f"Cobol.StringPart.delimited({a}, {b}{tail})")
         unpacks: dict[str, None] = {}
         pointer = self.receiver(d["pointer"], unpacks, counter=True) if d.get("pointer") is not None else "null"
@@ -4519,7 +4828,7 @@ class Gen:
             return self.field_expr(ref)
         name = self.ids[id(typed)]
         self.synced[id(typed)] = typed
-        if self.lifted[id(typed)] == "NUM":
+        if self.lifted[id(typed)] == "NUM" and not self._reading:
             self.initialized.add(id(typed))  # its bytes are a number after the call: sync_code unpacks it
         unpacks[f"unpack_{name}();"] = None
         if typed is it:
@@ -4532,6 +4841,12 @@ class Gen:
             start, length = ref.refmod
             out += f".ref({self.int_expr(start)}, {('Integer.valueOf(' + self.int_expr(length) + ')') if length is not None else 'null'})"
         return out
+
+    def operand(self, ref: E.Ref) -> str:
+        """The Field a runtime call only reads (#10822): a typed item stays typed, packed into its bytes as the
+        operand; nothing is read back."""
+        with self.reading():
+            return self.receiver(ref, {}, kinds=("X", "BIN", "NUM"))
 
     def overflow(self, s: S.Stmt, call: str, ind: str, unpacks: dict[str, None]) -> list[str]:
         """A STRING / UNSTRING call (true: OVERFLOW), its typed receivers read back, and its ON OVERFLOW / NOT ON
@@ -4551,8 +4866,20 @@ class Gen:
         d = s.data
         self.unstring_operands(d)
         delims = []
+        reads: dict[str, None] = {}  # #10822: a typed sender / delimiter is packed as the operand; read-only, no unpack
+        written = {id(self.resolve(t)) for t, _, _ in d["intos"]}
+        for x in (d.get("pointer"), d.get("tallying"), *(y for _, dl, cnt in d["intos"] for y in (dl, cnt))):
+            if isinstance(x, E.Ref):
+                written.add(id(self.resolve(x)))
+
+        def operand_text(e) -> str:
+            if isinstance(e, E.Ref) and id(self.resolve(e)) not in written:
+                with self.reading():
+                    return self.receiver(e, reads)
+            return self.str_arg(e)
+
         for operand, every in d["delims"]:
-            a = self.str_arg(operand)
+            a = operand_text(operand)
             delims.append(f"Cobol.Delim.of({a}, {_b(every)})" if isinstance(operand, E.Ref)
                           else f"Cobol.Delim.of({a}, {_b(every)}, CS)")  # fmt: skip
         intos = []
@@ -4566,7 +4893,7 @@ class Gen:
             intos.append(x)
         ptr = self.receiver(d["pointer"], unpacks, counter=True) if d.get("pointer") is not None else "null"
         tal = self.receiver(d["tallying"], unpacks, counter=True) if d.get("tallying") is not None else "null"
-        call = (f"Cobol.unstring({self.field_expr(d['src'])}, {ptr}, {tal}, java.util.List.of({', '.join(delims)}), "
+        call = (f"Cobol.unstring({operand_text(d['src'])}, {ptr}, {tal}, java.util.List.of({', '.join(delims)}), "
                 f"CS, {', '.join(intos)})")  # fmt: skip
         return self.overflow(s, call, ind, unpacks)
 
@@ -4617,6 +4944,34 @@ class Gen:
                     "the sending, DELIMITED BY and DELIMITER IN items are never category numeric; C11)"
                 )
 
+    def string_operand(self, e) -> tuple[str, bool]:
+        """A STRING sender or delimiter: (expression, is it a Field). A typed item (#10822) is its text -- a number
+        only when an unscaled USAGE DISPLAY one, as its stored bytes read (unsigned, or signed_text); a literal /
+        function, its text."""
+        text = self.typed_text(e) if isinstance(e, E.Ref) else None
+        if text is not None and (text[2] == "X" or self.digit_bytes(text[1])):
+            return text[0], False
+        signed = self.signed_text(e)
+        if signed is not None:
+            return signed, False
+        return self.str_arg(e), isinstance(e, E.Ref)
+
+    def signed_text(self, e) -> str | None:
+        """#10822: the stored characters of a typed signed USAGE DISPLAY integer, made from its value: the sign in
+        the last digit, or (SIGN SEPARATE) a '+' or '-' before or after the digits -- it is never negative zero
+        (fits_without_negative_zero). None: not such an item, or a leading overpunched sign (its bytes are read)."""
+        lo = self.lift(e)
+        if not lo or lo[0] != "NUM" or self._family_of(lo[2]) is not None:
+            return None
+        _kind, name, it = lo
+        if it.usage != "DISPLAY" or not it.signed or it.scale or it.p_scaled:
+            return None
+        if not it.sign_separate:
+            return None if it.sign_leading else f"Cobol.displayNumber({name}, {it.digits}, 0, true, CS)"
+        sign = f'({name}.signum() < 0 ? "-" : "+")'
+        digits = f"Cobol.displayNumber({name}, {it.digits}, 0, false, CS)"
+        return f"({sign} + {digits})" if it.sign_leading else f"({digits} + {sign})"
+
     def string_sender(self, e) -> None:
         """Refuse a numeric STRING sender that is not an integer without a P (#4996): Enterprise COBOL 6.4 Language
         Reference, STRING: "If identifier-1 or identifier-2 references a data item of category numeric, each numeric
@@ -4661,8 +5016,9 @@ class Gen:
         d = s.data
         unpacks: dict[str, None] = {}
         writes = any(c[0] != "tally" for c in d["clauses"])
-        f = self.receiver(d["target"], unpacks)
-        if not writes:  # TALLYING alone only reads the target
+        with contextlib.nullcontext() if writes else self.reading():  # TALLYING alone only reads the target
+            f = self.receiver(d["target"], unpacks)
+        if not writes:
             unpacks.clear()
         counters: dict[str, None] = {}  # (a TALLYING counter is read and written: it counts on from its value)
 
@@ -4674,7 +5030,8 @@ class Gen:
                 return jstr(ch * n)
             if isinstance(e, E.Fig):
                 return jstr(e.all_literal or "")
-            return self.text(e)
+            with self.reading():
+                return self.text(e)
 
         clauses = []
         for c in d["clauses"]:
@@ -4698,6 +5055,10 @@ class Gen:
     def io(self, s: S.Stmt, ind: str) -> list[str]:
         k = s.kind
         out = []
+        if k in ("DELETE", "START") and self.p.files.get(s.data["file"]) is not None:
+            rel = self.p.files[s.data["file"]]
+            if k == "DELETE" or rel.organization == "RELATIVE":
+                return self.relative_io(s, rel, ind)
         if k in ("OPEN", "CLOSE"):
             for entry in s.data["files"]:
                 mode, name = entry if k == "OPEN" else (None, entry)
@@ -4708,7 +5069,10 @@ class Gen:
                 st = self.tmpname("st")
                 if fd.handle is None:
                     raise Untranslatable(f"{name}: {fd.why}")
-                call = f"{v}.open({jstr(mode or 'INPUT')})" if k == "OPEN" else f"{v}.close()"
+                if k == "OPEN":
+                    call = f"{v}.open({jstr(mode or 'INPUT')})"
+                else:
+                    call = f"{v}.closeWithLock()" if name in s.data.get("locks", ()) else f"{v}.close()"
                 cmd = [f"{ind}String {st} = {call};", *self.status(fd, st, ind)]
                 out += self.file_port(k, fd, cmd, ind)
             return out
@@ -4719,9 +5083,32 @@ class Gen:
             self.check_record_bytes(fd.record, f"READ {fd.select}")
             if fd.handle is None:
                 raise Untranslatable(f"{fd.select}: {fd.why}")
-            if fd.varying is not None:
-                raise Untranslatable(f"READ of the variable-length file {fd.select}")
+            if fd.varying is not None and (
+                s.data["key"] is not None or not (s.data["next"] or fd.access == "SEQUENTIAL")
+            ):
+                raise Untranslatable(f"keyed READ of the variable-length file {fd.select}")
             v = jname(fd.select)
+            if fd.organization == "RELATIVE":
+                if s.data["key"] is not None:
+                    raise Untranslatable(f"READ {fd.select}: KEY on a relative file is not modelled")
+                st = self.tmpname("st")
+                rk = E.Ref(fd.relative_key[0], fd.relative_key[1:])
+                if (
+                    s.data["next"] or fd.access == "SEQUENTIAL"
+                ):  # #11410: the next occupied slot; the key item gets its number
+                    out.append(f"{ind}String {st} = {v}.readNext();")
+                    out += [f'{ind}if ({st}.startsWith("0")) {{',
+                            f"{ind}    {self.move_text(f'BigDecimal.valueOf({v}.lastSlot())', rk)}", f"{ind}}}"]  # fmt: skip
+                else:
+                    out.append(f"{ind}String {st} = {v}.readSlot({self.int_expr(rk)});")
+                out += self.status(fd, st, ind)
+                out += self.unhandled_io(fd, s, st, ind, ("10",), ("21", "22", "23", "24"))
+                if s.data["into"] is not None:
+                    rec = self.ids[id(fd.record)]
+                    out += [f'{ind}if ({st}.startsWith("0")) {{',
+                            f"{ind}    Cobol.move({rec}, {self.field_expr(s.data['into'])}, CS);", f"{ind}}}"]  # fmt: skip
+                out = self.file_port(k, fd, out, ind, st if s.phrases else "")
+                return out + self.io_phrases(s, st, ind, at_end="10", invalid=("21", "22", "23", "24"))
             seq = s.data["next"] or fd.access == "SEQUENTIAL" or fd.organization == "SEQUENTIAL"
             st = self.tmpname("st")
             if seq and s.data["key"] is None:
@@ -4733,6 +5120,12 @@ class Gen:
                 out.append(f"{ind}String {st} = {v}.readKey({key.offset}, {key.size});")
             out += self.status(fd, st, ind)
             out += self.unhandled_io(fd, s, st, ind, ("10",), ("21", "22", "23", "24"))
+            if fd.varying is not None and fd.varying["depending"] is not None:
+                # #11410: the DEPENDING ON item holds each record's length as it is read (as the sort's USING does)
+                target = self.field_expr(E.Ref(fd.varying["depending"]))
+                out.append(f'{ind}if ({st}.startsWith("0")) {{')
+                out.append(f"{ind}    Cobol.move(java.math.BigDecimal.valueOf({v}.lastLength()), {target}, CS);")
+                out.append(f"{ind}}}")
             if s.data["into"] is not None:
                 rec = self.ids[id(fd.record)]
                 out.append(f'{ind}if ({st}.startsWith("0")) {{')
@@ -4753,11 +5146,12 @@ class Gen:
             if s.data["from"] is not None:
                 out.append(ind + self.move(s.data["from"], s.data["record"]))
             st = self.tmpname("st")
-            if fd.varying is not None:  # the record's length is the DEPENDING ON item's value when it is written
-                if k == "REWRITE":
-                    raise Untranslatable(f"REWRITE of the variable-length file {fd.select}")
+            if fd.organization == "RELATIVE":
+                slot = self.int_expr(E.Ref(fd.relative_key[0], fd.relative_key[1:]))
+                out.append(f"{ind}String {st} = {v}.{k.lower()}Slot({slot}, {rec_item.size});")
+            elif fd.varying is not None:  # the record's length is the DEPENDING ON item's value when it is written
                 length = self.int_expr(E.Ref(fd.varying["depending"]))
-                out.append(f"{ind}String {st} = {v}.write({length});")
+                out.append(f"{ind}String {st} = {v}.{k.lower()}({length});")
             else:
                 out.append(f"{ind}String {st} = {v}.{k.lower()}({rec_item.size});")
             out += self.status(fd, st, ind)
@@ -4766,8 +5160,48 @@ class Gen:
             out += self.io_phrases(s, st, ind, at_end=None, invalid=("21", "22", "23", "24"))
             return out
         if k == "START":
-            raise Untranslatable("START")
+            # #11410 (AIXAKSD): START of an indexed file by its primary or an alternate key (IBM, START statement)
+            fd = self.p.files.get(s.data["file"])
+            if fd is None:
+                raise Untranslatable(f"START {s.data['file']}: no SELECT")
+            if fd.handle is None:
+                raise Untranslatable(f"{fd.select}: {fd.why}")
+            if fd.organization != "INDEXED" or fd.varying is not None:
+                raise Untranslatable(f"START of the {fd.organization.lower()} file {fd.select}")
+            key = self.resolve(s.data["key"]) if s.data["key"] is not None else fd.key_item
+            if key is None or key.record is not fd.record:
+                raise Untranslatable(f"START {fd.select}: its key is not in its record")
+            st = self.tmpname("st")
+            out.append(f"{ind}String {st} = {jname(fd.select)}.start({jstr(s.data['op'])}, {key.offset}, {key.size});")
+            out += self.status(fd, st, ind)
+            out += self.unhandled_io(fd, s, st, ind, (), ("21", "22", "23", "24"))
+            out = self.file_port(k, fd, out, ind, st if s.phrases else "")
+            out += self.io_phrases(s, st, ind, at_end=None, invalid=("21", "22", "23", "24"))
+            return out
         raise Untranslatable(k)
+
+    def relative_io(self, s: S.Stmt, fd: FileDef, ind: str) -> list[str]:
+        """#11410: DELETE and START of a RELATIVE file (IBM, DELETE / START statements; the RELATIVE KEY item names the
+        slot). Any other file's DELETE stays refused as it was."""
+        k = s.kind
+        if fd.organization != "RELATIVE" or fd.handle is None or fd.relative_key is None:
+            raise Untranslatable(
+                f"{k} not modelled" if k == "DELETE" else f"START of the {fd.organization.lower()} file"
+            )
+        v = jname(fd.select)
+        rk = E.Ref(fd.relative_key[0], fd.relative_key[1:])
+        if k == "START":
+            key = s.data["key"]
+            if key is not None and (key.name, list(key.qualifiers)) != (fd.relative_key[0], list(fd.relative_key[1:])):
+                raise Untranslatable(f"START {fd.select}: its key is not the RELATIVE KEY")
+            call = f"{v}.startSlot({jstr(s.data['op'])}, {self.int_expr(rk)})"
+        else:
+            call = f"{v}.deleteSlot({self.int_expr(rk)})"
+        st = self.tmpname("st")
+        out = [f"{ind}String {st} = {call};", *self.status(fd, st, ind)]
+        out += self.unhandled_io(fd, s, st, ind, (), ("21", "22", "23", "24"))
+        out = self.file_port(k, fd, out, ind, st if s.phrases else "")
+        return out + self.io_phrases(s, st, ind, at_end=None, invalid=("21", "22", "23", "24"))
 
     def file_port(self, verb: str, fd: FileDef, lines: list[str], ind: str, after: str = "") -> list[str]:
         """#10906 (proto `ports`): one file verb's lines as a port call (unchanged with the switch off)."""

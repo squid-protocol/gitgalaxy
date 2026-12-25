@@ -464,9 +464,12 @@ DEPENDENCY_CAPTURE_CASES = {
         ('import "package:double_quotes/double_quotes.dart";', "package:double_quotes/double_quotes.dart"),
         ("part 'foo.g.dart';", "foo.g.dart"),
         ("part of 'foo.dart';", "foo.dart"),
-        ("part of my_library_name;", "my_library_name"),
     ],
     "invalid": [
+        # #10718: the legacy form names a library, not a file.
+        "part of my_library_name;",
+        "part of my.dotted.library;",
+        "part of\n    my_library_name; // trailing",
         "var import_string = 'import';",
         "print('import \\'package:foo.dart\\';');",
         "String a = \"import 'dart:io';\";",

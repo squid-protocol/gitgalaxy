@@ -216,9 +216,11 @@ def test_carddemo_posttran_is_equivalent_end_to_end(tmp_path):
     report = json.loads((tmp_path / "report.json").read_text())
     assert report["return_code"] == {"cobol": "4", "java": "4"}
     # #4079 appended the #4049 loop's daily transactions to the case: TRANFILE 264 records, DALYREJS 41
+    # #11193 added one posted transaction (exactly at the credit limit): TRANFILE 265
     assert {dd: (o["equal"], o["records"]) for dd, o in report["outputs"].items()} == {
-        "ACCTFILE": (50, 50), "TCATBALF": (100, 100), "TRANFILE": (264, 264), "DALYREJS": (41, 41)}  # fmt: skip
-    assert len(report["faults"]) == 28 and all(f["ok"] for f in report["faults"]), report["faults"]
+        "ACCTFILE": (50, 50), "TCATBALF": (100, 100), "TRANFILE": (265, 265), "DALYREJS": (41, 41)}  # fmt: skip
+    # #11193 added six fault plans (READ status 21/24, a failed TCATBALF OPEN)
+    assert len(report["faults"]) == 34 and all(f["ok"] for f in report["faults"]), report["faults"]
 
 
 def test_the_two_sides_share_the_cases_directory():

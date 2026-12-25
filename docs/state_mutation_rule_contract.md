@@ -122,7 +122,7 @@ rule was already inside the contract and is untouched.
 | `css` | `None` | n/a | contract-level absence (ledgered) |
 | `dart` | 764 -> 2052 | 2 | too narrow: only *unspaced* `x=1` matched; `x = 1` was invisible |
 | `dockerfile` | 13 -> 3 | 4 -> 2 | too broad: `ENV` is `globals` (corollary 4) |
-| `embedded_python` | 191 -> 894 -> 892 | 2 | agrees (#2817); hardware arm tightened to the contract: `.value(` requires an argument (the no-arg getter is a read, corollary 3), and `.on/.off/.high/.low/.toggle` match the no-arg form only (a parameterised `.on(evt, cb)` is an event subscription `events`/`listeners` own, corollary 4) |
+| `embedded_python` | 191 -> 894 -> 892 | 2 | agrees (#2817; since #11125 a first binding is not counted); hardware arm tightened to the contract: `.value(` requires an argument (the no-arg getter is a read, corollary 3), and `.on/.off/.high/.low/.toggle` match the no-arg form only (a parameterised `.on(evt, cb)` is an event subscription `events`/`listeners` own, corollary 4) |
 | `fortran` | 6344 -> 5066 | 3 | too broad: `INTEGER :: X = 1`, `CALL f(UNIT = 10)` mid-line specifiers |
 | `go` | 3344 -> 1548 | 5 -> 2 | too broad: `:=` declarations, `_ = x` discards, `append(` double-counting its own `=` |
 | `groovy` | 730 -> 895 | 2 | too broad/narrow: `@Setter`/`@Data` counted; `+=`, `++`, `.add(` did not |
@@ -142,7 +142,7 @@ rule was already inside the contract and is untouched.
 | `perl` | 5838 -> 3932 | 4 -> 2 | too broad: `my $x = v` declarations, bare `shift` (98 of `my $self = shift;`), `delete` inside a string |
 | `php` | 6096 -> 6328 | 2 | too broad/narrow: `global $x` (globals), `&$x`, `$a == $b`; `$a[] = v` did not count |
 | `powershell` | 5206 | 3 | agrees; c.ps1's 1 is the corpus's `probe_debt` assignment (corpus re-plant) |
-| `python` | 1490 -> 11647 | 2 | agrees (#2817): a plain assignment statement (`x = v`, `obj.attr = v`, `d[k] = v`) is a write; the space before `=` excludes `foo(x=1)`/`def f(x=1)`, `==` and annotated `x: int = 1` are not writes |
+| `python` | 1490 -> 11647 | 2 | agrees (#11125, replaces #2817): a re-binding, `obj.attr = v` or `d[k] = v` is a write, a name's first binding is not; the space before `=` excludes `foo(x=1)`/`def f(x=1)`, `==` and annotated `x: int = 1` are not writes |
 | `ruby` | 64 -> 140 | 2 | agrees (#2817): local `x = v` now counts; `CONST = 1` (Immutability, `freeze_hits`), `class << self`, `def delete`, heredocs and `=~`/`=>` still excluded |
 | `rust` | 2331 -> 636 | 2 -> 0 | too broad: every `mut` (`&mut self` 71 hits), `Cell::`/`RefCell::`/`Atomic*` types |
 | `scala` | 274 -> 322 | 2 -> 0 | too broad/narrow: `var` declarations, `mutable`/`Atomic*` imports; `+=` did not count |
@@ -186,8 +186,9 @@ abapGit, more than half of them parameters.
 
 **What the contract cannot do with a regex, and does not pretend to:**
 
-- **python / embedded_python / ruby locals (landed in [#2817](https://github.com/squid-protocol/gitgalaxy/issues/2817)).**
-  Python has no declaration syntax, so corollary 1's fallback says every assignment statement is a
+- **python / embedded_python / ruby locals (landed in [#2817](https://github.com/squid-protocol/gitgalaxy/issues/2817);
+  replaced for python and embedded_python by #11125, see "First bindings in Python are declarations" below).**
+  Python has no declaration syntax, so #2817 read every assignment statement as a
   write. These rules used to count only `self.x =`/`@ivar =`, `global`/`nonlocal`, container mutators
   and (ruby) bang methods -- never a plain `x = v` -- so `x = x + 1` counted in lua/php/shell/go and
   not in python. #2817 adds the assignment arm, anchored on the black/PEP8 convention that a
@@ -204,10 +205,16 @@ abapGit, more than half of them parameters.
   line, a kotlin named argument without a trailing comma) is indistinguishable from a statement
   at the text level. The trailing-comma guard `(?![^\n(]{0,300},[ \t]*$)` removes the common
   case; the remainder is a bounded over-count in the same direction for every C-family language.
-- **Default parameter values** (`function f(x = 1)`, php `function f($x = 1)`) are matched where
+- **Default parameter values** (`function f(x = 1)`) are matched where
   the language's `(` is a statement start for the rule (c-family `for (i = 0; ...)`). javascript,
   typescript, java, kotlin, scala, swift, dart and csharp therefore do *not* treat `(` as a
   statement start, and their `for (i = 0` init is counted only through its `i++`.
+  php has no such anchor (#11125): a `$x` straight after a type or modifier word, and a plain `=` to a constant-shaped
+  value followed by `,` or `)`, are declarations. **Residue:** the second and later names of one `static` / property
+  list, a default spelled as an expression, and `$x = 1` as a call argument (not counted).
+- **PHP and Ruby forms still open** (#11125): php `array_walk`, `settype`, `preg_match` and other by-reference out
+  parameters; ruby an assignment opened by a bare `(`, a second target chained on one line (`a[x] = b[y] = v`), a
+  multiple assignment or `=` whose line ends in a comma, and a user's own bang method is not a write.
 
 ## Adding a language after this
 
@@ -236,3 +243,52 @@ When you write a new language's `state_mutation` rule, answer these in order:
 - Removing an entry from a live container is a write (owner ruling 2026-12-02, Q4: see `docs/cleanup_rule_contract.md`, C5b).
   The mutator vocabulary is the container methods (`push` ... `clear`, `delete`) and the four DOM Node child-list methods
   (`removeChild`, `replaceChild`, `appendChild`, `insertBefore`).
+
+## First bindings in Python are declarations (#11125, replaces #2817 for Python)
+
+Owner ruling 2026-12-23: for `python` and `embedded_python`, a first assignment is excluded. A plain `x = v`, `a, b = v`
+or `x := v` that is the first binding of every name it binds, in its function, class or module scope, brings state into
+existence (corollary 1) and is not a hit. #2817 counted it, on the grounds that Python has no declaration syntax.
+Re-binding a name (a parameter included), augmented assignment, an attribute or item write and a container mutator
+call still count. The `global` / `nonlocal` statement is not counted; the write it allows is. The rule's regex is
+unchanged: the detector drops these hits (`_python_declaration_offsets`, scope filter `python_first_binding`).
+The parser oracles (`family_oracle.py`, `family_oracle_ts.py`) read the same sentence. Ruby keeps #2817.
+
+A dropped binding is still evidence that the file is code. The detector reports the number per file (`first_bindings`,
+not a signal and in no report), and the statistical auditor adds it to its density counts, so a module that only binds
+constants is not excluded as a data dump.
+
+"First" is textual order within a function, class or module scope, a stated approximation: an assignment in an `else:`
+arm after one in the `if` arm reads as a re-binding, and an assignment inside a loop body reads as a first binding
+although later iterations re-bind it.
+
+Measured on language-crucible v1.9.0 (`family_oracle_sweep.py`, `state_flux` against the oracle's writes):
+
+| language | recall | precision | note |
+|---|---|---|---|
+| Java | 0.996 | 1.000 | |
+| JavaScript | 0.995 | 0.990 | writes in expression position counted (#11125) |
+| TypeScript | 0.986 | 0.997 | left: cast lvalues (`(x as T).y = v`), call-argument and `(`-only assignments, the second write of a chain |
+| Python, before the ruling | 0.995 | 0.521 | 2,494 hits, 1,306 oracle writes |
+| Python, first bindings not counted | 0.992 | 0.997 | 1,299 hits |
+| Go | 1.000 | 0.982 | writes through a cast or a call result counted, receives not (#11125). Left: for-header `x = v` (#2765), members of a grouped `var (` / `const (` block read as writes |
+| Rust | 1.000 | 0.989 | tuple fields, match arms, call-result targets and turbofish mutators counted (#11125). Left: multi-line attribute arguments read as writes |
+| PHP | 0.999 | 1.000 | 0.984 / 0.875 before: parameter defaults no longer count; in-place array functions and destructuring do; `unset` stays `cleanup`'s, corollary 4 (#11125) |
+| Ruby | 1.000 | 1.000 | 0.935 / 1.000 before: `@h[k] =`, compound, multiple and in-condition assignments counted (#11125) |
+| C | 1.000 | 0.999 | 0.992 / 0.999 before: cast, parenthesized and call-result targets and writes led by `else`, a label or `case` counted (#11125) |
+| C++ | 1.000 | 0.989 | 0.968 / 0.989 before: the C forms, `std::swap` / `exchange` and container mutators (#11125). The 6 "false" hits are real writes the parser reads as declarations after a macro with no `;` |
+| C# | 1.000 | 1.000 | 0.981 / 0.997 before: `??=`, deconstruction, `ref` / `out`, collection mutators; object initializers and `out _` not counted (#11125) |
+| Shell | 1.000 | 1.000 | 0.98 / 0.96 before: writes after `;`, `&&`, `then`, `do` or a `case` arm, `${x:=d}` and `printf -v` counted; environment prefixes (`IFS= read`) not (#11125) |
+
+C, C++ and C# neighbour forms (#11125). Covered: `x`, `*p`, `a.b->c[i]`, `ns::x`, `(*p).x`, `((T *)t)->f`, `f(o) += n`, compound
+and shift assignment, `++` / `--`, writes after `;`, `{`, `}`, `:`, `else`, `do`, and in `if` / `for` headers. Open:
+- C / C++: the second declarator of `int i = 0, j = 1;` counts (a false hit); writes inside a `#define` body count; a
+  parenthesized target straight after `)` (`if (a) (*p).x = 1;`) and a variable named `override` set to `0` are missed.
+- C++: a templated call target (`ref<int>() += 2;`) is missed.
+- C#: a member reached through a generic type (`A.B<int>.C = 1;`) is missed.
+
+Shell neighbour forms (#11125). Covered: `x=v`, `x+=v`, `a[i]=v` after a line start, `;`, `&&`, `||`, `&`, `|`, `{`, `(`,
+`then`, `else`, `do`, `if`, `while` or a `case` pattern; `(( ))`, `$(( ))`, C-style `for`, `let`; `${x:=d}`, `printf -v`.
+`declare` / `local` / `typeset` / `readonly` declare, `export` is `api`'s, and `FOO=bar cmd` sets one command's
+environment: none count. `read` / `mapfile` / `readarray` are `io`'s and `unset` is `cleanup`'s (corollary 4).
+Open: a `getopts` target and an assignment inside `eval "x=1"` are not counted.

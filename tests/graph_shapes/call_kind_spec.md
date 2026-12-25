@@ -2,7 +2,8 @@
 
 The contract for `tests/tools/call_kind.py`, written down so a reader (and the hand-labelled accuracy audit) can
 judge a classification against a rule, not against the code. Behaviour quoted below was observed on the classifier at
-the commit that added this page; the fixtures that pin it are `tests/tools/test_call_kind.py`. Where the spec and the
+the commit that added this page; the fixtures that pin it are `tests/tools/test_call_kind.py` (one whole-file fixture per language) and
+`tests/tools/test_call_kind_spec_rows.py` (one test per cell of the overlapping-case table below). Where the spec and the
 classifier disagree, the row is marked **gap** and the classifier is what ships until a fix lands.
 
 Out of scope: resolving the target (the engine's resolver does that) and any study outcome. This page says how a call
@@ -62,7 +63,9 @@ Observed answers; `f` is the call being classified.
 | `Base.m(self)` | qualifier is a same-file type: `static`; the `self` argument is ignored | static | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | `super().m()` | the `super()` call is its own site (`other`, `super-lookup`); `m` is `inherited` | inh | `super.m()` inh | `base.M()` inh | `parent::m()` inh | `super.m()` inh | `super.m()` inh | n/a | n/a | n/a |
 | `self::` / `static::` | inherited (row 2) | n/a | n/a | n/a | inh | n/a | n/a | n/a | n/a | n/a |
-| `Enum.CONST.m()` | root `Enum` is a type but the receiver is a member read: `static` when `Enum` is declared or imported (qualified-type), else `object` | `Color.RED.m()` object (`Color` unbound) | static (`qualified-type`) | static | n/a | object (unbound) | n/a | n/a | n/a | n/a |
+| `Enum.CONST.m()` | root `Enum` is a type but the receiver is a member read: `static` when `Enum` is declared or imported (qualified-type), else `object` | `Color.RED.m()` object (`Color` unbound) | static (`qualified-type`) | static | n/a | object (unbound) | static (`qualified-type`); object when unbound | n/a | n/a | written `Color::RED.m()`: see the next row |
+| C++ `Enum::CONST.m()` (also `->`) | the scope nearest the member is a same-file class, struct, enum, alias or `using ns::Name`: `static` (`qualified-type`); else `object` (`scoped-value`, e.g. `std::cout.flush()`) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | static / object |
+| Kotlin `x!!.m()` | `!!` is transparent on a receiver, like parentheses: `Color.RED!!.m()` is `static`, `a!!.m()` `object`, `f()!!.m()` `chained` | n/a | n/a | n/a | n/a | n/a | as the rule | n/a | n/a | n/a |
 | module singleton `mod.inst.f()` | `object`: the receiver is a field path off a module | object | object | object | object | object / `other` if `mod` is imported | object | n/a | n/a | n/a |
 | Kotlin trailing lambda `xs.map { }.filter { }` | the lambda is the call's argument; `filter` is `chained` | n/a | n/a | n/a | n/a | n/a | `map` object, `filter` chained | n/a | n/a | n/a |
 | Rust `Type::m(x)` vs `x.m()` | path form is `static`; method form is `object` | n/a | n/a | n/a | n/a | n/a | n/a | static (`path`) vs object | n/a | n/a |
@@ -75,6 +78,10 @@ Rule behind the table: **`inherited` is decided by the receiver token, never by 
 
 **gap** rows:
 - PHP `$this->x->f()` is `object` with reason `receiver-member_access_expression` (the right kind, a noisy reason).
+- PHP `Cls::$inst->f()` (a static property as receiver) is `other` / `receiver-scoped_property_access_expression`; the
+  table's rule says `object`.
+- Java and C# call an **unbound** `Color.RED.m()` / `Color.Red.M()` `static` (`qualified-type`): a capitalised segment is
+  taken for a type. The `Enum.CONST.m()` row says `object`; a wildcard import or same-package type makes `static` often right.
 - TypeScript `x.f()` on an imported name is `other` / `imported-binding-kind-unknown` (section 4); not a defect.
 
 ## 4. Decidability without type inference
@@ -89,7 +96,7 @@ Rule behind the table: **`inherited` is decided by the receiver token, never by 
 | Kotlin | `super` / `this`, `Foo(..)` | a call to a capitalised name is a constructor *by convention* (could be a factory function: reason `capitalised-convention`); a trailing-lambda call is read as an ordinary call |
 | Go | `pkg.F` (import), `v.M`, bare same-file func, `NewT(..)` | `NewT` is a constructor by convention only (reason `go-New-convention`); `v.M()` cannot tell a struct field func from a method |
 | Rust | `Type::f` path = `static`, `x.m()` = `object`, same-file `struct` | `T::new` and a capitalised tuple-struct call are constructors by convention only (`rust-new-convention`, `capitalised-convention`); struct literals `S { .. }` are not call nodes and are not classified |
-| C++ | `.` / `->` receiver is always `object`, `::` is `static`, `new T`, `this->` | a declaration `Bar b(1)` is not a call node (not classified); overloaded `operator()` and ADL are invisible |
+| C++ | `.` / `->` receiver is `object` unless it is a `::` path through a known type, `::` is `static`, `new T`, `this->` | a declaration `Bar b(1)` is not a call node (not classified); overloaded `operator()` and ADL are invisible |
 
 Beyond the nine seeded: Swift, Scala, Dart, C, Objective-C, Ruby, Lua, Solidity and PowerShell are covered with the
 same rules (see the `call_kind.py` docstring for their grammar quirks: Swift/Scala `a(0)` indexing reads as a call, Dart

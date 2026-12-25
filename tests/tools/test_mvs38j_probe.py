@@ -76,7 +76,7 @@ def test_the_committed_results_cover_every_cond_scenario_and_repeat_the_manual_a
     from gitgalaxy.core.jcl_flow import JclFlow
 
     got = json.loads((FIXTURE / "mvs38j_probe.json").read_text(encoding="utf-8"))
-    assert got["provenance"] == "mvs38j-run" and "Q16" in got["internal_only"]
+    assert got["provenance"] == "mvs38j-run" and "not z/OS" in got["publication"]
     flow = JclFlow(ROWS)
     want = [s for s in DOC["scenarios"] if s["job"] in probe.COND_JOBS]
     assert [r["id"] for r in got["results"]] == [s["id"] for s in want]
@@ -153,7 +153,7 @@ def test_the_proc_deck_drops_set_and_the_dd_whose_symbol_only_set_defines():
 
 def test_the_committed_proc_results_repeat_the_manual_answers_and_the_engine_and_name_what_is_unobserved():
     got = json.loads((probe.PROC_RESULTS).read_text(encoding="utf-8"))
-    assert got["provenance"] == "mvs38j-run" and "Q16" in got["internal_only"]
+    assert got["provenance"] == "mvs38j-run" and "not z/OS" in got["publication"]
     _, text, libs, scs = probe.proc_scenarios()
     assert [r["id"] for r in got["results"]] == [s["id"] for s in scs] and len(scs) == 15
     for r, sc in zip(got["results"], scs, strict=True):
@@ -225,7 +225,7 @@ def test_the_log_reader_gives_each_step_its_datasets_and_keeps_what_follows_the_
 
 def test_the_committed_flow_results_cover_every_flow_scenario_and_agree_three_ways():
     got = json.loads(probe.FLOW_RESULTS.read_text(encoding="utf-8"))
-    assert got["provenance"] == "mvs38j-run" and "Q16" in got["internal_only"]
+    assert got["provenance"] == "mvs38j-run" and "not z/OS" in got["publication"]
     _, scs = _flow()
     assert [r["id"] for r in got["results"]] == [s["id"] for s in scs] and len(scs) == 6
     for r in got["results"]:
@@ -263,7 +263,7 @@ def test_a_restart_step_with_no_record_is_skipped_an_executed_one_run_and_a_cond
 
 def test_the_committed_restart_results_cover_every_step_restart_scenario_and_agree_three_ways():
     got = json.loads((probe.RESTART_RESULTS).read_text(encoding="utf-8"))
-    assert got["provenance"] == "mvs38j-run" and "Q16" in got["internal_only"]
+    assert got["provenance"] == "mvs38j-run" and "not z/OS" in got["publication"]
     doc, scs = probe.restart_scenarios()
     assert [r["id"] for r in got["results"]] == [s["id"] for s in scs]
     assert (
@@ -342,7 +342,7 @@ def test_the_dsutil_events_collapse_kept_cataloged_and_deleted_uncataloged_and_m
 
 def test_the_committed_dsutil_results_cover_every_scenario_and_name_the_one_disagreement():
     got = json.loads(probe.DSUTIL_RESULTS.read_text(encoding="utf-8"))
-    assert got["provenance"] == "mvs38j-run" and "Q16" in got["internal_only"]
+    assert got["provenance"] == "mvs38j-run" and "not z/OS" in got["publication"]
     assert [r["id"] for r in got["results"]] == [s["id"] for s in _dsutil()["cases"]]
     assert all(r["engine"] is None and not r["jcl_error"] for r in got["results"])
     # IEF453I / IEF212I (a missing OLD dataset is "JOB FAILED - JCL ERROR" on the box) are the only lines the log reader does not know
@@ -378,7 +378,7 @@ CARDDEMO_DOC = json.loads((probe.CARDDEMO_CASE / "scenarios.json").read_text(enc
 
 def test_the_committed_carddemo_results_cover_every_scenario_and_agree_three_ways():
     got = json.loads(probe.CARDDEMO_RESULTS.read_text(encoding="utf-8"))
-    assert got["provenance"] == "mvs38j-run" and "Q16" in got["internal_only"]
+    assert got["provenance"] == "mvs38j-run" and "not z/OS" in got["publication"]
     assert got["corpus_commit"] == CARDDEMO_DOC["corpus_commit"]
     want = [(j["job"], s) for j in CARDDEMO_DOC["jobs"] for s in j["scenarios"]]
     assert [r["id"] for r in got["results"]] == [f"{job}:{s['id']}" for job, s in want]

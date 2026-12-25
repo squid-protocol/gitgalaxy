@@ -1,0 +1,137 @@
+# The blog's structure: categories, then the systems in each, then the posts on each system.
+# site/tools/build_blog.py builds the front page (/blog/), one page per category, a landing page for each
+# system with a `slug`, the full list (/blog/all/), the breadcrumbs, the feed and the sitemap from this file.
+#
+# A category may start empty (`systems: []`); it is shown with a "coming soon" line.
+#
+# A system is one of:
+#   series: "<name>"  posts in site/blog/posts/ with that `series:`; its landing page is the series_order 0 post
+#   slug + posts      posts built by another repo or living on the docs site; the landing page is generated
+#
+# Every post in site/blog/posts/ must belong to a system here (the build fails otherwise).
+# A listed post: title, url, description; `date` puts it in the feed and the dated list; `group` = the id of one of
+# the system's `groups` (a group's `pending` note is shown when it has unpublished posts).
+# Pages on the docs site are linked where they are (no copies, so search ranking is not split across two URLs).
+
+categories:
+  - slug: mainframe
+    title: Mainframe systems
+    description: "Public COBOL and CICS applications, mapped without a compiler, checked for defects, and in one case translated to Java and tested against the original."
+    systems:
+      - title: AWS CardDemo
+        series: "Taking Apart AWS CardDemo"
+        description: "AWS's credit-card sample app, taken apart in eight parts: what is in it, how it fits together, its bugs, and its translation to Java."
+      - title: Five CICS samples
+        series: "Structural Analysis of CICS Samples"
+        description: "Four sample applications from IBM and one from Walmart Labs, read for missing error handling. 21 distinct defects confirmed."
+        members:  # post slug -> the name of the system it covers
+          structural-analysis-cics-banking-sample-application-cbsa: "CBSA: IBM's banking sample"
+          structural-analysis-cics-genapp: "GenApp: IBM's insurance sample"
+          structural-analysis-zecs: "zECS: Walmart Labs' key/value cache"
+          structural-analysis-dbb-mortgageapplication: "MortgageApplication: IBM's mortgage calculator"
+          structural-analysis-cics-async-api-credit-card-application-example: "Async credit card: IBM's CICS async API demo"
+
+  - slug: landmark-code
+    title: Landmark software
+    description: "Famous programs whose source is public, read closely: what the code does, where it came from, and what survived."
+    systems:
+      - title: Apollo 11
+        slug: apollo-11
+        heading: "Apollo 11, read from its code"
+        description: "The two programs that flew to the Moon in 1969, and how their authors worked around a computer with 72 KB of program memory."
+        intro: |
+          Apollo 11 flew on two programs, one in each spacecraft's guidance computer: Comanche 055 in the command module and Luminary 099 in the lunar module. Their source code is public, transcribed line by line from printouts by [the Virtual AGC project](https://github.com/virtualagc/virtualagc). This series reads that code to see how the computer worked, what it decided, and what it left to the crew.
+
+          Not a programmer? Start with [Landing on the Moon during a Memory Flush](/blog/apollo-11/blog/04-program-alarm.html). It needs nothing from the other posts.
+        groups:  # the ids are linked from the Apollo pages' own series navigation; keep them
+          - {id: track-the-machine, title: The machine, description: "What was the hardware? What could it do? How did it do it?"}
+          - {id: track-the-flight, title: The flight, description: "What was the computer trusted to decide, and what did it hand back to people?", pending: "Three more posts on the flight are in draft."}
+          - {id: track-the-record, title: The record, description: "What does the code itself say about how it was made, reused, fixed and signed?", pending: "Four posts, in draft."}
+          - {id: track-judged-today, title: Judged today, description: "Which of their methods are still ours?", pending: "Two posts, in draft."}
+        outro: |
+          The [series introduction](/blog/apollo-11/blog/00-introduction.html) links to every post, drafts included. The code and data behind the series are in [apollo11-analysis](https://github.com/squid-protocol/apollo11-analysis).
+        posts:
+          - group: track-the-machine
+            title: The Fourth Astronaut
+            url: /blog/apollo-11/blog/06-the-fourth-astronaut.html
+            date: 2026-12-18
+            description: "What the computer was, and how the crew talked to it."
+          - group: track-the-machine
+            title: A Computer Inside the Computer
+            url: /blog/apollo-11/blog/09-computer-inside.html
+            date: 2026-12-18
+            description: "How they did vector math on a machine that couldn't."
+          - group: track-the-machine
+            title: "Travel tips! How to visit the Moon when your memory budget says no!"
+            url: /blog/apollo-11/blog/08-many-tenants.html
+            date: 2026-12-18
+            description: "How everything that changed in flight fit into 4 KB."
+          - group: track-the-machine
+            title: Every Bit Had a Price
+            url: /blog/apollo-11/blog/15-every-bit-had-a-price.html
+            date: 2026-12-18
+            description: "How they flew to the Moon without floating point."
+          - group: track-the-machine
+            title: "How Apollo 11's Computer Budgeted Its Time"
+            url: /blog/apollo-11/blog/16-math-against-the-clock.html
+            date: 2026-12-19
+            description: "How a four-second calculation fit a two-second beat."
+          - group: track-the-flight
+            title: Landing on the Moon during a Memory Flush
+            url: /blog/apollo-11/blog/04-program-alarm.html
+            date: 2026-12-22
+            description: "How the programmers planned for a computer that runs out of room, and how the plan held up when it happened five times during the landing."
+      - title: DOOM
+        slug: doom
+        heading: "DOOM's DNA"
+        description: "53 descendants of the 1993 shooter in 17 languages, compared to see what survives when code is copied, translated and rebuilt."
+        intro: |
+          DOOM's source code has been copied, ported and rewritten for decades. We compared 53 of its descendants, in 17 languages, function by function. Start with the short version; the long form has the full argument and an interactive function finder.
+        outro: |
+          The data and code are in [doom-dna](https://github.com/squid-protocol/doom-dna).
+        posts:
+          - title: "DOOM's DNA"
+            url: https://squid-protocol.github.io/gitgalaxy/museum-of-code/teardown-of-doom/
+            description: "53 descendants of the 1993 shooter in 17 languages: a function's layers come off in stages, borrowed code shows up between cousins, and each port's real parents show up part by part."
+          - title: "Teardown of DOOM ports (long form)"
+            url: https://squid-protocol.github.io/gitgalaxy/museum-of-code/teardown-of-doom-ports-long-form/
+            description: "The full story of 53 DOOM descendants in 17 languages: the claimed family tree, layer-by-layer survival, borrowing between cousins, and an interactive function finder."
+
+  - slug: ai-and-simulation
+    title: AI and simulation
+    description: "How AI coding models write, how machine learning learns, and what a home graphics card can work out about packing spheres."
+    systems:
+      - title: AI coding agents
+        slug: ai-coding-agents
+        heading: AI coding agents
+        description: "Three AI coding models, the same ten jobs, and the habits that show in the code they wrote."
+        intro: |
+          Give several AI models the same programming job and each will finish it differently. This study measures those differences from the structure of the code alone.
+        outro: |
+          The runs and the analysis are in [agent-habits](https://github.com/squid-protocol/agent-habits).
+        posts:
+          - title: Every Model Has a Tell
+            url: https://squid-protocol.github.io/gitgalaxy/museum-of-code/agent-habits/
+            description: "Three AI coding models built programs for the same ten jobs; measured by structure alone, each kept its own handwriting."
+      - title: Crystals on a GPU
+        slug: crystals
+        heading: Crystals on a GPU
+        description: "Random dots on a home graphics card settle into crystals. Along the way: how AI learns, and how tightly spheres can pack."
+        intro: |
+          Two posts from one simulation, in which thousands of dots push each other apart until they find an orderly arrangement. The first uses it to explain how AI learns. The second uses it to look for the tightest way to pack spheres, in up to eight dimensions.
+        outro: |
+          The simulation code is in [crystals-on-a-gpu](https://github.com/squid-protocol/crystals-on-a-gpu).
+        posts:
+          - title: How AI learns, explained with crystals
+            url: /blog/crystals/how-ai-learns/
+            date: 2026-12-22
+            description: "A chemist's guide to gradient descent, tested with simulated crystals on a home graphics card."
+          - title: "Growing the answer: a chemist's run at sphere packing"
+            url: /blog/crystals/sphere-packing/
+            date: 2026-12-22
+            description: "I asked the questions a chemist would ask, built each answer on a home graphics card, and only then checked what mathematicians already knew."
+
+  - slug: software-in-the-news
+    title: Software in the news
+    description: "Software that made the headlines, read from its code."
+    systems: []  # no posts yet: the page says so and stays out of the sitemap until the first one is listed

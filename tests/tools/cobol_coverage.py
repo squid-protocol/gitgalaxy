@@ -498,20 +498,21 @@ def program_id(text: str) -> str | None:
     return m.group(1).upper() if m else None
 
 
-_HLASM_ENTRY = re.compile(r"(?mi)^\S+\s+DFHEIENT\b")
+_HLASM_ENTRY = re.compile(r"(?mi)^\S+\s+(?:DFHEIENT|CSECT|START)\b")
+_COBOL_MARKER = re.compile(r"(?i)\b(?:PROGRAM-ID|PROCEDURE\s+DIVISION)\b")
 _ASM_REF = re.compile(r"^      \*\s+program\.asm:(\d+):")
 
 
-def lowered_original(text: str) -> str | None:
-    """#6839: a command-level CICS assembler program's lowered COBOL (det/hlasm.py, the text the harness compiles
-    before its own rewrites), None for any other program. An .asm member has no PROCEDURE DIVISION, so its units and
-    branches are those of the lowered program; a refused program has none (None)."""
-    if not _HLASM_ENTRY.search(text):
+def lowered_original(text: str, copy_dirs: list[Path] | None = None) -> str | None:
+    """#6839 / #4510: a CICS or batch CALLable assembler program's lowered COBOL (det/hlasm.py, the text the harness
+    compiles before its own rewrites), None for any other program. An .asm member has no PROCEDURE DIVISION, so its
+    units and branches are those of the lowered program; a refused program has none (None)."""
+    if _COBOL_MARKER.search(text) or not _HLASM_ENTRY.search(text):
         return None
     from gitgalaxy.tools.cobol_to_java.det import hlasm
 
     try:
-        return hlasm.lower_text(text, "program.asm")
+        return hlasm.lower_text(text, "program.asm", copy_dirs=copy_dirs)
     except hlasm.Refused:
         return None
 
@@ -535,7 +536,8 @@ def inventory(path: Path, copybook_root: Path | None = None, encoding: str | Non
     from gitgalaxy.core.source_text import read_source
 
     raw = text if text is not None else read_source(path, declared=encoding).text
-    raw = lowered_original(raw) or raw
+    dirs = [d for d in (path.parent if path.exists() else None, copybook_root) if d is not None]
+    raw = lowered_original(raw, copy_dirs=dirs or None) or raw
     upper = raw.upper()
     content = gy.resolve_copybooks(upper, path, copybook_root, None, encoding) if path.exists() else upper
     split = gy.split_procedure_division(content)

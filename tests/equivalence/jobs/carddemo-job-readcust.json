@@ -3,8 +3,14 @@
   "job": "READCUST",
   "steps": [
     {
-      "case": "carddemo-readcust"
+      "case": "carddemo-readcust",
+      "forged_job": {
+        "job": "READCUST",
+        "step": "STEP05",
+        "config": "ReadcustJobConfig",
+        "dds": "DDS_STEP05"
+      }
     }
   ],
-  "notes": "#10497: CardDemo job READCUST (app/jcl/READCUST.jcl), its one program step STEP05 (CBCUS01C) run as the step case carddemo-readcust. Assumption: the JCL wiring is this file, not a read job (register F4)."
+  "notes": "#10497: CardDemo job READCUST (app/jcl/READCUST.jcl), its one program step STEP05 (CBCUS01C) run as the step case carddemo-readcust. Assumption: the JCL wiring is this file, not a read job (register F4). #11323: the Java side enters the step through the forge's generated Spring Batch job, whose DD / DSN wiring is read from the JCL."
 }

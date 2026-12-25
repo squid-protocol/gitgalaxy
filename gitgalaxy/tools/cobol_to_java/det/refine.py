@@ -11,11 +11,14 @@ port_runner's `refine` (the operator's proof command) and tests/tools/det_refine
 
 from __future__ import annotations
 
+import dataclasses
 import re
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
-from collections.abc import Callable
+
+from gitgalaxy.tools.cobol_to_java.det.inline import inlined_names
 
 SYSTEM = """You refactor one Java method of a COBOL program's deterministic Java port, for a human reader. The port \
 is proven equivalent to the COBOL; your rewrite must keep it so -- every byte the program reads and writes, every \
@@ -144,6 +147,20 @@ _BRANCH_RE = re.compile(r"\b(?:if|else\s+if|switch|case|for|while|catch)\b|\?")
 _JAVADOC_PARA_RE = re.compile(r"/\*\*\s*([A-Z0-9][A-Z0-9-]*)\.?\s*\*/", re.IGNORECASE)
 
 
+def _with_inlined(para: Any, body: str, paras: dict[str, Any]) -> Any:
+    """`para`'s metrics plus those of the paragraphs inlined into its method, less the PERFORM of each."""
+    inner = [paras[n] for n in dict.fromkeys(inlined_names(body)) if n in paras and n != para.name]
+    if not inner:
+        return para
+    return dataclasses.replace(
+        para,
+        loc=para.loc + sum(p.loc for p in inner),
+        branches=para.branches + sum(p.branches for p in inner),
+        calls_out=max(0, para.calls_out + sum(p.calls_out for p in inner) - len(inner)),
+        data_refs=para.data_refs.union(*(p.data_refs for p in inner)),
+    )
+
+
 def structural_fidelity_guard(
     cobol_source: Path | None = None,
     *,
@@ -153,7 +170,8 @@ def structural_fidelity_guard(
 
     Checks that paragraph Javadoc provenance (``/** PARA. */``) is preserved and
     branch structure is not collapsed. When ``cobol_source`` is supplied, also
-    enforces ``fidelity >= min_fidelity`` against the traced COBOL paragraph.
+    enforces ``fidelity >= min_fidelity`` against the traced COBOL paragraph, together with the paragraphs
+    inlined into its method (`// NAME` markers, det/inline.py).
     """
     cobol_paras: dict[str, Any] = {}
     score_fn: Any = None
@@ -194,6 +212,7 @@ def structural_fidelity_guard(
             para_name = before_jdoc.group(1).upper()
             c_para = cobol_paras.get(para_name)
             if c_para is not None:
+                c_para = _with_inlined(c_para, before_body, cobol_paras)
                 a_lines = [
                     ln for ln in after_code.splitlines() if ln.strip() and not ln.strip().startswith(("//", "/*", "*"))
                 ]

@@ -208,6 +208,7 @@ jobs:
       actions: read  # the queued PR jobs (ci_layout.py --print-waiting)
     env:
       SUITE_MODE: ${{ needs.suite-plan.outputs.mode }}
+      SELECTED: ${{ needs.suite-plan.outputs.paths }}
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       splits: ${{ steps.plan.outputs.splits }}
@@ -251,14 +252,11 @@ jobs:
           # the merge queue runs a few guard files: one part (a select run's other parts would only report)
           if [ "$GITHUB_EVENT_NAME" = "merge_group" ]; then printf 'matrix={"group": [1]}\nsplits=1\ntimeout=20\n' | tee -a "$GITHUB_OUTPUT"; exit 0; fi
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then waiting=$(python3 tests/tools/ci_layout.py --print-waiting || true); fi
-          # a `select` run's paths are a few dozen test files: one part, not the full suite's N (the others only installed
-          # and reported); the timeout stays the full plan's, at least 20 min
-          if [ "$SUITE_MODE" = "select" ]; then
-            t=$(python3 tests/tools/suite_shard_plan.py --smoke ${waiting:+--waiting "$waiting"} | sed -n 's/^timeout=//p')
-            [ "${t:-0}" -ge 20 ] 2>/dev/null || t=20
-            printf 'matrix={"group": [1]}\nsplits=1\ntimeout=%s\n' "$t" | tee -a "$GITHUB_OUTPUT"; exit 0
-          fi
-          python3 tests/tools/suite_shard_plan.py --smoke ${waiting:+--waiting "$waiting"} | tee -a "$GITHUB_OUTPUT"
+          # #11754: a `select` run is sized from the selected tests' own seconds. It was one part whatever it held, and a
+          # translator change selects enough det-port tests to pass that part's 30-minute cap (#11690, #11731)
+          select=()
+          if [ "$SUITE_MODE" = "select" ]; then select=(--select "$SELECTED"); fi
+          python3 tests/tools/suite_shard_plan.py --smoke "${select[@]}" ${waiting:+--waiting "$waiting"} | tee -a "$GITHUB_OUTPUT"
 
   full-suite-part:
     name: full-suite part ${{ matrix.group }}/${{ needs.shard-plan.outputs.splits }}
@@ -380,9 +378,8 @@ jobs:
           # #6278: not for a `select` run, whose paths may be tests/cobol_mainframe itself (a register doc's reader)
           if { [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "$GITHUB_EVENT_NAME" = "push" ]; } && [ "$PLAN" != "select" ]; then echo "PYTEST_ADDOPTS=--ignore=tests/cobol_mainframe" >> "$GITHUB_ENV"; fi
 
-      # #6278: a `select` run is a few test files: part 1 runs them (no pytest-split), the other parts only report
+      # #6278, #11754: a `select` run splits its own paths across the planned parts, as a full run splits tests/
       - name: Golden Record Integration Test (Pytest), part ${{ matrix.group }}/${{ needs.shard-plan.outputs.splits }}
-        if: ${{ needs.suite-plan.outputs.mode != 'select' || matrix.group == 1 }}
         env:
           PLAN: ${{ needs.suite-plan.outputs.mode }}
           SELECTED: ${{ needs.suite-plan.outputs.paths }}
@@ -404,15 +401,15 @@ jobs:
           # landed in part 1, 11.9 min against 4.8 and 3.5)
           # #5133: this part's pytest wall seconds, for the nightly's wall-calibrated durations (a failed pytest fails the step first)
           started=$SECONDS
-          target=(tests/ --splits "$SPLITS" --splitting-algorithm least_duration --group "$GROUP")
-          if [ "$PLAN" = "select" ]; then read -ra target <<< "$SELECTED"; fi
+          paths=(tests/)
+          if [ "$PLAN" = "select" ]; then read -ra paths <<< "$SELECTED"; fi
+          target=("${paths[@]}" --splits "$SPLITS" --splitting-algorithm least_duration --group "$GROUP")
           pytest "${target[@]}" -n auto -q -ra --durations=25 --timeout=600 --ignore=tests/cobol_mainframe/test_evidence_components.py "${store[@]}" "${marks[@]}"
           echo $((SECONDS - started)) > "$RUNNER_TEMP/pytest-wall-part-$GROUP.txt"
 
       # #5166 part B: the per-test time gate (a test over 10 s needs a slow marker or a baseline entry; a baselined one
       # fails over 2x). Part of this required job, so it always reports; the suite total is the suite-time job's.
       - name: Per-test time ratchet (#5166)
-        if: ${{ needs.suite-plan.outputs.mode != 'select' || matrix.group == 1 }}
         run: python tests/tools/time_ratchet.py check --times "$RUNNER_TEMP/times-part-${{ matrix.group }}.json"
 
       - name: Upload this part's test times (#5166)
@@ -496,6 +493,10 @@ jobs:
           python tests/tools/generated_branch.py fetch tests/equivalence/det_sweep_receipts.json
           tests/equivalence/det_mutation_receipts.json tests/equivalence/evidence_receipts.json
 
+      - name: Fetch the published det mutation runs
+        continue-on-error: true  # advisory: without them every case reads "not measured"
+        run: python tests/tools/det_mutation.py fetch
+
       - name: Evidence report level deltas (advisory, #4703)
         run: python tests/tools/evidence_report.py --deltas --live >> "$GITHUB_STEP_SUMMARY"
 
@@ -544,7 +545,7 @@ jobs:
   suite-time:
     name: suite time budget (#5166)
     needs: [suite-plan, shard-plan, full-suite-part]
-    # #6278: a `select` run has only part 1's times, and a `skip` run none: no budget to total
+    # #6278: a `select` run times only its own paths, and a `skip` run nothing: no budget to total
     if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.full-suite-part.result == 'success' && (needs.suite-plan.outputs.mode == '' || needs.suite-plan.outputs.mode == 'full')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

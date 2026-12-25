@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 DET = Path(__file__).resolve().parents[2] / "gitgalaxy" / "tools" / "cobol_to_java" / "det"
-STRICT = {"ref", "field", "read_field"}
+STRICT = {"ref", "field", "read_field", "into_field"}  # into_field: #10822, `field` for an INTO receiver
 
 # (file, function, "area" | "value") -> call sites
 AUDITED = {
@@ -27,6 +27,7 @@ AUDITED = {
     ("cics.py", "in_dfhcommarea", "area"): 1,
     ("cics.py", "linkage_record", "area"): 1,
     ("cics.py", "outcome", "area"): 2,
+    ("cics.py", "overrun_bytes", "area"): 1,  # COMMAREA: data-area (#10822)
     ("cics.py", "pointer", "area"): 1,
     ("cics.py", "read_field", "area"): 1,
     ("cics.py", "size", "area"): 1,
@@ -41,20 +42,22 @@ AUDITED = {
     ("cics_filecontrol.py", "browse_length", "area"): 1,
     ("cics_filecontrol.py", "delete_generic", "area"): 1,
     ("cics_filecontrol.py", "file_update", "area"): 3,
-    ("cics_filecontrol.py", "rba_browse", "area"): 2,
-    ("cics_filecontrol.py", "read", "area"): 3,
+    ("cics_filecontrol.py", "rba_browse", "area"): 4,
+    ("cics_filecontrol.py", "read", "area"): 4,
     ("cics_filecontrol.py", "read_length", "area"): 1,
-    ("cics_filecontrol.py", "read_set", "area"): 2,
+    ("cics_filecontrol.py", "read_set", "area"): 3,
     ("cics_filecontrol.py", "record_from", "area"): 1,
     ("cics_filecontrol.py", "token_out", "area"): 1,
-    ("cics_program.py", "dispatch_program", "area"): 1,
+    ("cics_program.py", "_callee_writes", "area"): 1,  # #10822: the LINK's program-name item
+    ("cics_program.py", "dispatch_program", "area"): 3,  # #10822: the COMMAREA, read or written
     ("cics_queues.py", "dispatch_queues", "area"): 3,
     ("cics_queues.py", "readq_td", "area"): 2,
     ("cics_queues.py", "ts_queue", "area"): 6,
     ("cics_storage.py", "load_release", "area"): 1,
     ("cics_storage.py", "storage", "area"): 1,
-    ("cics_system.py", "dispatch_system", "area"): 8,
+    ("cics_system.py", "dispatch_system", "area"): 9,
     ("cics_system.py", "dispatch_system", "value"): 3,
+    ("cics_system.py", "text_kinds", "area"): 1,
     ("cics_system.py", "inquire_association", "area"): 2,
     ("cics_system.py", "inquire_urimap", "area"): 1,
     ("cics_taskcontrol.py", "converse", "area"): 4,

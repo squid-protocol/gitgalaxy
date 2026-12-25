@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -57,6 +57,68 @@
    "reason": "GetnameService.java line 92: the guard of the private store(String) helper, which has no caller in GetnameService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
   },
   {
+   "id": "305dc08555",
+   "op": "CON",
+   "line": 92,
+   "before": "Cobol.putText(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), f4_CUSTOMER_NAME, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_RETURN_DATA, 0, 81, false), f4_CUSTOMER_NAME, CS);",
+   "verdict": "equivalent",
+   "reason": "The pack_ line states a length one past the 80-byte item: the text is space padded into the extra byte, and every reader (the returned 80-byte view, rewritten or cut to 80 by the command's FLENGTH) takes only the item's 80 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "503c56b8e8",
+   "op": "CON",
+   "line": 93,
+   "before": "return Field.alphanumeric(s_RETURN_DATA, 0, 80, false);",
+   "after": "return Field.alphanumeric(s_RETURN_DATA, 0, 81, false);",
+   "verdict": "equivalent",
+   "reason": "pack_ returns one byte past the 80-byte item, but its only consumer is DetCics.containerData with flen = 80, which takes exactly 80 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "23fe385877",
+   "op": "DEL",
+   "line": 98,
+   "before": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "/* f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_NAME() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "abaff1ab74",
+   "op": "CON",
+   "line": 98,
+   "before": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 81, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_NAME() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "bc7c72fd9a",
+   "op": "CON",
+   "line": 98,
+   "before": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 0, 80, false), CS);",
+   "after": "f4_CUSTOMER_NAME = Cobol.text(Field.alphanumeric(s_RETURN_DATA, 1, 80, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f4_CUSTOMER_NAME() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "e0a9ab9422",
    "op": "LIT",
    "line": 113,
@@ -90,6 +152,19 @@
    "reason": "f11_COMMAND_RESP2 (COMMAND-RESP2) is initialized to 0L in initialState() and never read anywhere in GetnameService",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "cee524f1c2",
+   "op": "LIT",
+   "line": 140,
+   "before": "f4_CUSTOMER_NAME = \"                                                                                \";",
+   "after": "f4_CUSTOMER_NAME = \"X                                                                               \";",
+   "verdict": "equivalent",
+   "reason": "The constructor-state blank is replaced in its first character only, and every path assigns the whole field (both IF branches) before the single pack_ that reads it.",
+   "tried": [
+    "probe-0",
+    "probe-1"
    ]
   },
   {

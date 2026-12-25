@@ -63,6 +63,7 @@ def test_the_job_wiring_passes_check_job_over_the_real_posttran_case():
         "organization": "sequential",
         "reclen": 350,
         "compare": True,
+        "path": True,  # #11324: a task may read the base through it
     }
     assert json.loads((eq.CASES / "jobs" / f"{NAME}.json").read_text(encoding="utf-8"))["notes"]
 

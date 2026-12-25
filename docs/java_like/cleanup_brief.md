@@ -18,7 +18,8 @@ you make it read like Java a team would keep, and the equivalence harness re-pro
    the contract's quirk list is curated, not complete.
 4. **The shared domain classes and names** (#10923): `python3 tests/tools/java_cleanup.py brief CASE --work W
    [--shared DIR ...]` writes `W/CASE/cleanup/prompt.md`, this page plus the records the case's programs use, with their
-   class, field and enum names and the programs that share them. It also lists one adapter interface per external
+   class, field and enum names and the programs that share them. An I/O area shown with a class is read or written as
+   that record: pass the object, not its fields one by one. That holds for a group only the program declares, and for a wrapper of several copybooks, whose record holds theirs. A key shown with a class (`keyed by`) is passed the same way (#10907). It also lists one adapter interface per external
    resource they use (file, queue, Db2 table, LINKed program, BMS map) with its operations: write each once, and share it. They are a seed a person reviews: edit
    `W/shared_domain/<corpus>/glossary.json` to rename, and run `brief` again.
    An enum marked "no 88" was seeded from the literals the code moves into the field and tests it against (#10907).
@@ -35,6 +36,14 @@ you make it read like Java a team would keep, and the equivalence harness re-pro
   exact command the det port emits (a LINK stays a LINK: the cases compare LINK events).
 - **Keep the contract.** Same public entry as the det port's service (`runTask`, `handleLink`, `runBatch`, ...).
   Source defects stay, made explicit and documented; a deviation needs an owner ruling, never a quiet fix.
+- **A written record is a row value.** MOVEs into one FD (output) record followed by its WRITE become: build one row
+  record, write it. The rules class returns the row; the codec at the boundary turns it into bytes.
+- **A carried field is explicit state.** A field that some path to the WRITE does not set keeps what it last held. Hold
+  it in a named field of the rules class, document it (blank before the first, if the run shows that), and never give
+  it a default.
+- **A fixed `OCCURS n` table is a `List` of exactly n slot records,** with an `EMPTY` constant for a slot as INITIALIZE
+  leaves it (numbers zero, text spaces; INITIALIZE skips FILLER). Use `EMPTY` only where the program INITIALIZEs on
+  that path; a slot it neither sets nor initializes is carried, as above.
 - **Never edit the case, the harness or the det runtime to make a proof pass.** A failure means your Java differs
   from the COBOL: read the differing scenario first; a first failure is usually a byte-exact quirk the det port got
   for free (binary truncation into a small field, a carried FD value).
@@ -54,7 +63,7 @@ python3 tests/tools/java_cleanup.py prove CASE --clean DIR --work W [--first-dif
     [--note "what changed"]
 ```
 
-It copies the det port, drops the det files your files replace (same path; a det sibling whose name starts with yours,
+It also fails when the contract's entry points are not kept. It copies the det port, drops the det files your files replace (same path; a det sibling whose name starts with yours,
 such as `FooServiceParas` beside `FooService`), lays your files over it, proves the case and prints one verdict:
 
 ```

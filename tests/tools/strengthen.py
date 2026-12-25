@@ -261,7 +261,8 @@ def eq_cics() -> Any:
 def commarea_names(case: dict[str, Any], corpus: Path) -> set[str] | None:
     if case.get("kind") != "cics" or not case.get("commarea"):
         return None
-    return {f["name"] for f in eq_cics().commarea_fields(corpus, case)}
+    # a table's field once (as the DTO lists it) and each occurrence, NAME(3): the harness takes both
+    return {f["name"] for occ in (False, True) for f in eq_cics().commarea_fields(corpus, case, occurrences=occ)}
 
 
 def cics_inputs(case: dict[str, Any], corpus: Path) -> dict[str, dict[str, Any]]:
@@ -274,7 +275,7 @@ def cics_inputs(case: dict[str, Any], corpus: Path) -> dict[str, dict[str, Any]]
         if not spec.get("copybook") or not spec.get("input"):
             continue
         src = corpus / spec["copybook"]
-        dirs = [src.parent, *(corpus / d for d in case.get("copy_dirs", [])), corpus]
+        dirs = [src.parent, *(common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])), corpus]
         fields = common.layout_fields(corpus, spec["copybook"], spec.get("record"), dirs)
         reclen = max(f["offset"] + f["bytes"] for f in fields)
         data = eq_cics().case_file_records(case, corpus, spec, reclen, common.data_encoding(case))
@@ -647,7 +648,7 @@ def input_layout(case: dict[str, Any], corpus: Path, dd: str) -> list[dict[str, 
         return None
     level01 = re.compile(rf"^.{{6}}\s*01\s+{re.escape(record)}\s*\.", re.I | re.M)
     candidates = [own or case["program_source"]] + [
-        str(p.relative_to(corpus)) for d in case.get("copy_dirs", []) for p in sorted((corpus / d).glob("*"))
+        os.path.relpath(p, corpus) for d in case.get("copy_dirs", []) for p in sorted(common.copy_dir(corpus, d).glob("*"))
         if p.is_file()
     ]  # fmt: skip
     for rel in candidates:
@@ -711,6 +712,19 @@ def build_record(case: dict[str, Any], inputs: dict[str, Any], p: dict[str, Any]
             rec[f["offset"] : f["offset"] + f["bytes"]] = ec.encode_field(value, f["pic"], f["usage"], f["bytes"], enc)
         except (ValueError, ArithmeticError) as e:
             return None, f"{name} = {value!r}: {e}"
+    for name, text in (p.get("raw") or {}).items():
+        # Raw text for a DISPLAY field, as the file holds it: how a numeric item is given non-digit data (undefined by IBM).
+        f = by_name.get(str(name).upper())
+        if f is None:
+            return None, f"{dd} has no field {name}"
+        if (f.get("usage") or "").upper() not in _TEXT_USAGES:
+            return None, f"{name} is {f['usage']}: only DISPLAY fields keep a text input file text"
+        if str(name).upper() in {str(k).upper() for k in (p.get("set") or {})}:
+            return None, f"{name} is in both set and raw"
+        try:
+            rec[f["offset"] : f["offset"] + f["bytes"]] = str(text).encode(enc).ljust(f["bytes"])[: f["bytes"]]
+        except UnicodeEncodeError as e:
+            return None, f"{name} = {text!r}: {e}"
     keys = inputs[dd]["spec"].get("keys") or []
     for k in keys:
         key = bytes(rec[k["offset"] : k["offset"] + k["length"]])

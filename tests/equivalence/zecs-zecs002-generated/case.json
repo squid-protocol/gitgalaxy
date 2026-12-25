@@ -1,0 +1,259 @@
+{
+ "kind": "cics",
+ "corpus": "zecs",
+ "program": "ZECS002",
+ "program_source": "Source/ZECS002.asm",
+ "copy_dirs": [],
+ "transid": "ZSEC",
+ "clock": "2026/10/01 10:30:15.00",
+ "datasets": {},
+ "commarea": {
+  "segments": [
+   {
+    "copybook": "Source/ZECS002.asm",
+    "record": "DFHCA"
+   }
+  ],
+  "layout_only": true
+ },
+ "linked": true,
+ "screens": {},
+ "region": {
+  "applid": "ZECSAPPL",
+  "sysid": "ZECS"
+ },
+ "notes": "zECS Basic Authentication program (ZECS002, HLASM) driven through its 66-byte DFHCA DSECT (#4510, #3804). Generated scenarios populate DFHCA via @dsect and hex rules on CA_ENC; VERIFY scenarios state CA_ENC by DSECT field name rather than raw 66-byte hex blobs. Because linked=true with DFHCA, both sides decode and compare end-state CA_RC, CA_USER, CA_PASS, CA_ENC, CA_DEC, and alignment fillers field by field.",
+ "scenarios": [
+  {
+   "name": "verified",
+   "commarea": {
+    "CA_ENC": {
+     "hex": "D8E4A7D1D8F0E4F6E4F0E5C4E492E5E4C9C3C187C9C3C187"
+    }
+   },
+   "why": "UserID ALICE, password SECRET in CA_ENC; VERIFY NORMAL leaves CA_RC='00', CA_USER='ALICE', CA_PASS='SECRET'",
+   "faults": [
+    {
+     "cmd": "VERIFY",
+     "resp": "NORMAL",
+     "why": "stated verdict for ALICE (register X32)",
+     "userid_hex": "C1D3C9C3C5404040"
+    }
+   ]
+  },
+  {
+   "name": "userid-not-found",
+   "commarea": {
+    "CA_ENC": {
+     "hex": "D892F9C3D693C2E7D4E2C187C9C3C187C9C3C187C9C3C187"
+    }
+   },
+   "why": "VERIFY USERIDERR: CA_RC='08' and TD record written",
+   "faults": [
+    {
+     "cmd": "VERIFY",
+     "resp": "USERIDERR",
+     "why": "stated verdict for BOB (register X32)",
+     "userid_hex": "C2D6C24040404040"
+    }
+   ]
+  },
+  {
+   "name": "password-wrong",
+   "commarea": {
+    "CA_ENC": {
+     "hex": "D8F0C6E2E3F0A6F6D892C6C5E4C5C6E3E4A8C187C9C3C187"
+    }
+   },
+   "why": "VERIFY NOTAUTH: CA_RC='08'",
+   "faults": [
+    {
+     "cmd": "VERIFY",
+     "resp": "NOTAUTH",
+     "why": "stated verdict for CAROL (register X32)",
+     "userid_hex": "C3C1D9D6D3404040"
+    }
+   ]
+  },
+  {
+   "name": "verify-invreq",
+   "commarea": {
+    "CA_ENC": {
+     "hex": "D9C5C6E6D9E397E8E6E59687C9C3C187C9C3C187C9C3C187"
+    }
+   },
+   "why": "VERIFY INVREQ: CA_RC='08'",
+   "faults": [
+    {
+     "cmd": "VERIFY",
+     "resp": "INVREQ",
+     "why": "stated verdict for DAVE (register X32)",
+     "userid_hex": "C4C1E5C540404040"
+    }
+   ]
+  },
+  {
+   "name": "userid-eight-chars",
+   "commarea": {
+    "CA_ENC": {
+     "hex": "D8E4D1C4D9C5E5C7D9F087F6E4C5C6E3E4F184D7E492D887"
+    }
+   },
+   "why": "8-char UserID: move loop terminates on BCT count",
+   "faults": [
+    {
+     "cmd": "VERIFY",
+     "resp": "NORMAL",
+     "why": "stated verdict for ABCDEFGH (register X32)",
+     "userid_hex": "C1C2C3C4C5C6C7C8"
+    }
+   ]
+  },
+  {
+   "name": "userid-over-eight",
+   "commarea": {
+    "CA_ENC": {
+     "hex": "D8E4D1C4D9C5E5C7D9F088D1E29197D8E5A8C187C9C3C187"
+    }
+   },
+   "why": "10-char UserID truncated to 8 bytes in CA_USER",
+   "faults": [
+    {
+     "cmd": "VERIFY",
+     "resp": "NOTAUTH",
+     "why": "stated verdict for ABCDEFGH (register X32)",
+     "userid_hex": "C1C2C3C4C5C6C7C8"
+    }
+   ]
+  },
+  {
+   "name": "password-eight-chars",
+   "commarea": {
+    "CA_ENC": {
+     "hex": "D993D1C6D9C496A7D491D4F0D5E3E8F3D6C3C187C9C3C187"
+    }
+   },
+   "why": "8-char password ends on BCT count",
+   "faults": [
+    {
+     "cmd": "VERIFY",
+     "resp": "NORMAL",
+     "why": "stated verdict for FRED (register X32)",
+     "userid_hex": "C6D9C5C440404040"
+    }
+   ]
+  },
+  {
+   "name": "password-over-eight",
+   "commarea": {
+    "CA_ENC": {
+     "hex": "D993D1C6D9C496A7D491D4F0D5E3E8F3D6C6877E40404040"
+    }
+   },
+   "why": "9-char password keeps first 8 bytes in CA_PASS",
+   "faults": [
+    {
+     "cmd": "VERIFY",
+     "resp": "NORMAL",
+     "why": "stated verdict for FRED (register X32)",
+     "userid_hex": "C6D9C5C440404040"
+    }
+   ]
+  },
+  {
+   "name": "octet-single",
+   "commarea": {
+    "CA_ENC": {
+     "hex": "D8E4C9F6E4A67E7E40404040404040404040404040404040"
+    }
+   },
+   "why": "single final octet ('==' padding): AB:S",
+   "faults": [
+    {
+     "cmd": "VERIFY",
+     "resp": "NORMAL",
+     "why": "stated verdict for AB (register X32)",
+     "userid_hex": "C1C2404040404040"
+    }
+   ]
+  },
+  {
+   "name": "octet-double",
+   "commarea": {
+    "CA_ENC": {
+     "hex": "D8E4C9F6E4F0E47E40404040404040404040404040404040"
+    }
+   },
+   "why": "two final octets ('=' padding): AB:SE",
+   "faults": [
+    {
+     "cmd": "VERIFY",
+     "resp": "NORMAL",
+     "why": "stated verdict for AB (register X32)",
+     "userid_hex": "C1C2404040404040"
+    }
+   ]
+  },
+  {
+   "name": "octet-double-null",
+   "commarea": {
+    "CA_ENC": {
+     "hex": "D8E4C9F6E4A6C17E40404040404040404040404040404040"
+    }
+   },
+   "why": "two final octets ending in X'00': password loop stops on null",
+   "faults": [
+    {
+     "cmd": "VERIFY",
+     "resp": "NORMAL",
+     "why": "stated verdict for AB (register X32)",
+     "userid_hex": "C1C2404040404040"
+    }
+   ]
+  },
+  {
+   "name": "no-colon",
+   "commarea": {
+    "CA_ENC": {
+     "hex": "E293E5E3E5C5C6E5E4F0E5E2E392C6D5D9E488C6E492E487"
+    }
+   },
+   "why": "decoded text has no colon: 8 bytes copied to CA_USER, VERIFY called with empty password",
+   "faults": [
+    {
+     "cmd": "VERIFY",
+     "resp": "NOTAUTH",
+     "why": "stated verdict for JUSTAUSE (register X32)",
+     "userid_hex": "D1E4E2E3C1E4E2C5"
+    }
+   ]
+  },
+  {
+   "name": "commarea-short",
+   "commarea": null,
+   "commarea_hex": "4040404040404040",
+   "why": "EIBCALEN 8 != DFHCA length 66: ABEND Z001"
+  },
+  {
+   "name": "commarea-long",
+   "commarea": null,
+   "commarea_hex": "4040404040404040404040404040404040404040D8E397C3C9C3C187C9C3C187C9C3C187C9C3C187C9C3C1874040404040404040404040404040404040404040404040",
+   "why": "EIBCALEN 67 != DFHCA length 66: ABEND Z001"
+  }
+ ],
+ "scenario_generate": {
+  "seed": 4510,
+  "count": 6,
+  "prefix": "dsect",
+  "commarea": {
+   "@dsect": {},
+   "CA_ENC": {
+    "hex": [
+     "7E7E7E7E4040404040404040404040404040404040404040",
+     "D8E4A7D1D8F0E4F6E4F0E5C4E492E5E47E7E7E7E7E7E7E7E",
+     "D87E7E7E4040404040404040404040404040404040404040"
+    ]
+   }
+  }
+ }
+}

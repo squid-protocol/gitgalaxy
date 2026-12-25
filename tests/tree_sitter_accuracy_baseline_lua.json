@@ -3,7 +3,7 @@
   "args_exact_match": 577,
   "corpus_path": "language-crucible/data/lua",
   "extra_classes": 1,
-  "extra_functions": 0,
+  "extra_functions": 118,
   "files_scanned": 111,
   "found_classes": 0,
   "found_functions": 623,

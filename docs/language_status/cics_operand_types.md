@@ -46,7 +46,7 @@ done in #8066 (IBM topic names below are `summary-<command>` under CICS TS 6.x);
 | READ / READNEXT / READPREV / STARTBR / RESETBR / DELETE / WRITE | RIDFLD | data-area | `field` |
 | READ | INTO, LENGTH, TOKEN (receivers) | data-area | `field` / `ref` |
 | WRITE / REWRITE | FROM | data-area | `read_field` |
-| LINK / XCTL / RETURN | COMMAREA | data-area | `ref` |
+| LINK / XCTL / RETURN | COMMAREA | data-area | `ref` (LINK: written, unless `det/link_readonly.py` proves the callee only reads it, #10822) |
 | FORMATTIME / ASKTIME | ABSTIME, the date and time forms | data-area / receivers | `field` / `ref` |
 | BIF DEEDIT | FIELD (read and written) | data-area | `field` |
 | ASSIGN, INQUIRE ASSOCIATION / URIMAP / PROGRAM, RESP / RESP2, FETCH, RUN TRANSID, RETRIEVE, WAIT / POST, FREEMAIN | receivers | data-area | `field` / `ref` |
@@ -68,15 +68,15 @@ done in #8066 (IBM topic names below are `summary-<command>` under CICS TS 6.x);
 
 Each entry is `function` (kind, count): `area` is the strict path, `value` is `value_text`.
 
-- `cics.py`: `_value_name` (area 1), `commarea_bytes` (area 1), `commarea_out` (area 1), `constant` (area 1), `constant_int` (area 2), `field` (area 1), `in_dfhcommarea` (area 1), `linkage_record` (area 1), `outcome` (area 2), `pointer` (area 1), `read_field` (area 1), `size` (area 1), `value_text` (area 1)
+- `cics.py`: `_value_name` (area 1), `commarea_bytes` (area 1), `commarea_out` (area 1), `constant` (area 1), `constant_int` (area 2), `field` (area 1), `in_dfhcommarea` (area 1), `linkage_record` (area 1), `outcome` (area 2), `overrun_bytes` (area 1), `pointer` (area 1), `read_field` (area 1), `size` (area 1), `value_text` (area 1)
 - `cics_conditions.py`: `assign` (area 2)
 - `cics_containers.py`: `channel_command` (area 1), `container` (area 4), `container_browse` (area 2)
 - `cics_counters.py`: `_cint` (area 1), `_clong` (area 1), `_cstore` (area 2)
-- `cics_filecontrol.py`: `browse_length` (area 1), `delete_generic` (area 1), `file_update` (area 3), `rba_browse` (area 2), `read` (area 3), `read_length` (area 1), `read_set` (area 2), `record_from` (area 1), `token_out` (area 1)
-- `cics_program.py`: `dispatch_program` (area 1)
+- `cics_filecontrol.py`: `browse_length` (area 1), `delete_generic` (area 1), `file_update` (area 3), `rba_browse` (area 4), `read` (area 4), `read_length` (area 1), `read_set` (area 3), `record_from` (area 1), `token_out` (area 1)
+- `cics_program.py`: `_callee_writes` (area 1), `dispatch_program` (area 3)
 - `cics_queues.py`: `dispatch_queues` (area 3), `readq_td` (area 2), `ts_queue` (area 6)
 - `cics_storage.py`: `load_release` (area 1), `storage` (area 1)
-- `cics_system.py`: `dispatch_system` (area 8), `dispatch_system` (value 3), `inquire_association` (area 2), `inquire_urimap` (area 1)
+- `cics_system.py`: `dispatch_system` (area 9), `dispatch_system` (value 3), `text_kinds` (area 1), `inquire_association` (area 2), `inquire_urimap` (area 1)
 - `cics_taskcontrol.py`: `converse` (area 4), `fetch` (area 4), `post` (area 1), `retrieve` (area 4), `run_transid` (area 1), `start` (area 1)
 - `cics_terminal.py`: `dispatch_terminal` (area 3), `map_names` (area 1), `receive` (area 3), `receive_map` (area 1), `send_map` (area 1)
 - `cics_web.py`: `document` (area 5), `extract_tcpip` (area 1), `put` (area 1), `received` (area 1), `soapfault_create` (value 2), `store` (area 2), `text` (area 3), `text` (value 1), `value` (value 1), `web` (area 4), `web` (value 2), `web_forms` (value 1), `web_parse` (area 4), `web_parse` (value 1), `web_request` (area 2), `web_request` (value 1), `web_send` (area 1)

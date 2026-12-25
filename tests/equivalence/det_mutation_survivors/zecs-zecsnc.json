@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -521,6 +521,66 @@
    "reason": "Field definition for f87_GG_RETURN_CODE; batch return code field, never accessed by CICS task execution."
   },
   {
+   "id": "48c1b6a3ac",
+   "op": "CON",
+   "line": 147,
+   "before": "Cobol.putText(Field.alphanumeric(s_APPLID, 0, 8, false), f5_APPLID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_APPLID, 0, 9, false), f5_APPLID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f5 pads a ninth byte past APPLID PIC X(8) in its own storage, which nothing reads.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "6e450f2e13",
+   "op": "DEL",
+   "line": 147,
+   "before": "Cobol.putText(Field.alphanumeric(s_APPLID, 0, 8, false), f5_APPLID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_APPLID, 0, 8, false), f5_APPLID, CS); */",
+   "verdict": "equivalent",
+   "reason": "APPLID is assigned by ASSIGN and never read by any later statement, so pack_f5 need not copy f5 into storage.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "7df8599f86",
+   "op": "CON",
+   "line": 148,
+   "before": "return Field.alphanumeric(s_APPLID, 0, 8, false);",
+   "after": "return Field.alphanumeric(s_APPLID, 0, 9, false);",
+   "verdict": "equivalent",
+   "reason": "pack_f5 returns a 9-byte area; ASSIGN APPLID's extra blank falls past the item, which unpack does not read.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "0ae98c3015",
+   "op": "DEL",
+   "line": 153,
+   "before": "f5_APPLID = Cobol.text(Field.alphanumeric(s_APPLID, 0, 8, false), CS);",
+   "after": "/* f5_APPLID = Cobol.text(Field.alphanumeric(s_APPLID, 0, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "unpack_f5 copies the APPLID storage into f5, but f5 is only read by pack_f5 and no output takes APPLID.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
    "id": "1c128558b8",
    "op": "CON",
    "line": 155,
@@ -566,6 +626,51 @@
    "reason": "task.level() check or caBack in abended(); all commands use NOHANDLE and abended() is never reached."
   },
   {
+   "id": "091cb1bb18",
+   "op": "DEL",
+   "line": 158,
+   "before": "Cobol.putText(Field.alphanumeric(s_SYSID, 0, 4, false), f6_SYSID, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_SYSID, 0, 4, false), f6_SYSID, CS); */",
+   "verdict": "equivalent",
+   "reason": "SYSID is assigned by ASSIGN and never read by any later statement, so dropping pack_f6's copy of f6 into storage is not observable.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "983057eabf",
+   "op": "CON",
+   "line": 158,
+   "before": "Cobol.putText(Field.alphanumeric(s_SYSID, 0, 4, false), f6_SYSID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_SYSID, 0, 5, false), f6_SYSID, CS);",
+   "verdict": "equivalent",
+   "reason": "pack_f6 pads a fifth byte past SYSID PIC X(4) in its own storage, which nothing reads.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "9a8c0dd1a4",
+   "op": "CON",
+   "line": 159,
+   "before": "return Field.alphanumeric(s_SYSID, 0, 4, false);",
+   "after": "return Field.alphanumeric(s_SYSID, 0, 5, false);",
+   "verdict": "equivalent",
+   "reason": "pack_f6 returns a 5-byte area; the extra position lies past SYSID and is never unpacked.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
    "id": "98102e8f1d",
    "op": "LIT",
    "line": 161,
@@ -599,6 +704,21 @@
    ]
   },
   {
+   "id": "2efb6a3d88",
+   "op": "DEL",
+   "line": 164,
+   "before": "f6_SYSID = Cobol.text(Field.alphanumeric(s_SYSID, 0, 4, false), CS);",
+   "after": "/* f6_SYSID = Cobol.text(Field.alphanumeric(s_SYSID, 0, 4, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "unpack_f6 copies the SYSID storage into f6, whose only reader is pack_f6; SYSID reaches no output.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
    "id": "17017de259",
    "op": "LIT",
    "line": 166,
@@ -615,6 +735,32 @@
    "after": "throw new Hole(\"XICS file \" + name + \": the program names no file the generated project stores\");",
    "verdict": "unreachable",
    "reason": "store() method body; ZECSNC contains no file control commands and store() is never invoked."
+  },
+  {
+   "id": "01fa29e349",
+   "op": "CON",
+   "line": 169,
+   "before": "Cobol.putText(Field.alphanumeric(s_WTO_RC, 0, 2, false), f50_WTO_RC, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WTO_RC, 0, 3, false), f50_WTO_RC, CS);",
+   "verdict": "equivalent",
+   "reason": "The third byte is past the 2-byte item and pack_ returns only the 2-byte view.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "b620fcf04a",
+   "op": "DEL",
+   "line": 169,
+   "before": "Cobol.putText(Field.alphanumeric(s_WTO_RC, 0, 2, false), f50_WTO_RC, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WTO_RC, 0, 2, false), f50_WTO_RC, CS); */",
+   "verdict": "equivalent",
+   "reason": "Storage for WTO-RC is initialised from the program image with x'0111', the value the field is given, so dropping the sync leaves the same two bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "464c22824c",
@@ -705,6 +851,45 @@
    "after": "java.util.Map.entry(\"XY-0900\", 9),",
    "verdict": "unreachable",
    "reason": "PARAGRAPHS table entry on line 174; table is only queried for dynamic condition handling which is unused in ZECSNC."
+  },
+  {
+   "id": "1f4daa9a18",
+   "op": "DEL",
+   "line": 175,
+   "before": "f50_WTO_RC = Cobol.text(Field.alphanumeric(s_WTO_RC, 0, 2, false), CS);",
+   "after": "/* f50_WTO_RC = Cobol.text(Field.alphanumeric(s_WTO_RC, 0, 2, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "The typed field's unpack_ method is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "3d856079e2",
+   "op": "CON",
+   "line": 175,
+   "before": "f50_WTO_RC = Cobol.text(Field.alphanumeric(s_WTO_RC, 0, 2, false), CS);",
+   "after": "f50_WTO_RC = Cobol.text(Field.alphanumeric(s_WTO_RC, 1, 2, false), CS);",
+   "verdict": "unreachable",
+   "reason": "The typed field's unpack_ method is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "560f16d8b5",
+   "op": "CON",
+   "line": 175,
+   "before": "f50_WTO_RC = Cobol.text(Field.alphanumeric(s_WTO_RC, 0, 2, false), CS);",
+   "after": "f50_WTO_RC = Cobol.text(Field.alphanumeric(s_WTO_RC, 0, 3, false), CS);",
+   "verdict": "unreachable",
+   "reason": "The typed field's unpack_ method is defined by the port and called from nowhere, so this line never runs.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "6cefd79964",
@@ -869,6 +1054,21 @@
    "reason": "PARAGRAPHS table entry on line 183; table is only queried for dynamic condition handling which is unused in ZECSNC."
   },
   {
+   "id": "97e644e3c5",
+   "op": "LIT",
+   "line": 236,
+   "before": "f5_APPLID = \"        \";",
+   "after": "f5_APPLID = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "The initial APPLID value is replaced by ASSIGN APPLID and nothing reads APPLID.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
    "id": "14010c2ba8",
    "op": "DEL",
    "line": 237,
@@ -876,6 +1076,21 @@
    "after": "/* System.arraycopy(IMAGE_s_HL_REGISTERS, 0, s_HL_REGISTERS.bytes, 0, IMAGE_s_HL_REGISTERS.length); */",
    "verdict": "equivalent",
    "reason": "System.arraycopy in initialState() on line 237; storage bytes are overwritten dynamically before any read."
+  },
+  {
+   "id": "7c5bfa2539",
+   "op": "LIT",
+   "line": 237,
+   "before": "f6_SYSID = \"    \";",
+   "after": "f6_SYSID = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "The initial SYSID value is overwritten by ASSIGN SYSID and is never read before or after it.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
   },
   {
    "id": "b801314340",
@@ -1410,34 +1625,6 @@
    ]
   },
   {
-   "id": "eef761ada3",
-   "op": "DEL",
-   "line": 326,
-   "before": "Cobol.swapZosComp5(comp5Before);",
-   "after": "/* Cobol.swapZosComp5(comp5Before); */",
-   "verdict": "unreachable",
-   "reason": "The `finally` restore of COMP-5 byte order: same as 3073026cba, every `runTask` entry sets it again and nothing else reads it after the task.",
-   "tried": [
-    "entry-only-one",
-    "link-bytes-eight-tail",
-    "link-bytes-twelve"
-   ]
-  },
-  {
-   "id": "3073026cba",
-   "op": "DEL",
-   "line": 327,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "unreachable",
-   "reason": "The `finally` restore of TRUNC(BINARY) is seen only by code that runs on the thread after the task. Every `runTask` entry swaps TRUNC, COMP-5 and NUMPROC explicitly, and the case runs one program per scenario, so no later reader sees the leaked mode.",
-   "tried": [
-    "entry-only-one",
-    "link-bytes-eight-tail",
-    "link-bytes-twelve"
-   ]
-  },
-  {
    "id": "eeb3f0cc9c",
    "op": "ROR",
    "line": 331,
@@ -1524,6 +1711,66 @@
    ]
   },
   {
+   "id": "49ed848058",
+   "op": "DEL",
+   "line": 354,
+   "before": "pack_f5_APPLID();",
+   "after": "/* pack_f5_APPLID(); */",
+   "verdict": "equivalent",
+   "reason": "The standalone pack_f5 before ASSIGN is repeated as the put's target on the next lines, so removing it leaves the same storage.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "695e881e57",
+   "op": "DEL",
+   "line": 355,
+   "before": "pack_f6_SYSID();",
+   "after": "/* pack_f6_SYSID(); */",
+   "verdict": "equivalent",
+   "reason": "The standalone pack_f6 before ASSIGN is repeated as the SYSID put target, so removing it leaves the same storage.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "2dde73bd84",
+   "op": "DEL",
+   "line": 356,
+   "before": "DetCics.putText(pack_f5_APPLID(), task.assignApplid(), CS);",
+   "after": "/* DetCics.putText(pack_f5_APPLID(), task.assignApplid(), CS); */",
+   "verdict": "equivalent",
+   "reason": "Without the put, APPLID stays blank; no statement, file, queue or response uses APPLID after ASSIGN.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "810ad732ff",
+   "op": "DEL",
+   "line": 357,
+   "before": "DetCics.putText(pack_f6_SYSID(), task.assignSysid(), CS);",
+   "after": "/* DetCics.putText(pack_f6_SYSID(), task.assignSysid(), CS); */",
+   "verdict": "equivalent",
+   "reason": "Without the put, SYSID stays blank; no later statement uses SYSID, so no output differs.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
    "id": "88818b9290",
    "op": "DEL",
    "line": 359,
@@ -1538,13 +1785,34 @@
    ]
   },
   {
-   "id": "bb743c09b4",
+   "id": "dd2dd2412e",
    "op": "DEL",
-   "line": 361,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
+   "line": 359,
+   "before": "unpack_f5_APPLID();",
+   "after": "/* unpack_f5_APPLID(); */",
    "verdict": "equivalent",
-   "reason": "Mutant on line 361; does not alter observable program behavior."
+   "reason": "f5 is not refreshed from storage after ASSIGN APPLID, and no statement reads APPLID afterwards.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "d6aebe8167",
+   "op": "DEL",
+   "line": 360,
+   "before": "unpack_f6_SYSID();",
+   "after": "/* unpack_f6_SYSID(); */",
+   "verdict": "equivalent",
+   "reason": "f6 is not refreshed from storage after ASSIGN SYSID, and no statement reads SYSID afterwards.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
   },
   {
    "id": "eece816a77",
@@ -1923,6 +2191,36 @@
    "after": "if (!(true)) return GOTO | 5;",
    "verdict": "equivalent",
    "reason": "Unconditional GOTO | 5 branch in sy_0030; trailing return is dead code."
+  },
+  {
+   "id": "3cf4b4266d",
+   "op": "CON",
+   "line": 526,
+   "before": "f4_ABSTIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f4_ABSTIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 16, 0, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "ABSTIME precision 15 to 16: ASKTIME's 13-digit value fits both, and only its long value goes to FORMATTIME.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "5e493e8caa",
+   "op": "CON",
+   "line": 526,
+   "before": "f4_ABSTIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f4_ABSTIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 1, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "ABSTIME gets one decimal place; FORMATTIME is given longValue(), which drops the zero fraction.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
   },
   {
    "id": "d1fb6a58ba",

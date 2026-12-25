@@ -122,7 +122,12 @@ def cobol_events(res: dict[str, Any]) -> list[dict[str, Any]]:
                     ev["length"] = int(length.group(1))
                 out.append(ev)
         elif verb == "XCTL":
-            out.append({"event": "XCTL", "program": res["xctl"]["program"], "commarea": res["xctl"]["commarea"]})
+            ev = {"event": "XCTL", "program": res["xctl"]["program"], "commarea": res["xctl"]["commarea"]}
+            # #11193: the target's EIBCALEN, the stub's `len=` (0: no COMMAREA)
+            length = re.search(r"\blen=(\d+)", args)
+            if length:
+                ev["length"] = int(length.group(1))
+            out.append(ev)
         elif verb == "LINK":  # a LINK the case runs (its "programs"): compared by its target (what the target did is
             # compared through its own events, the files, tables and the COMMAREA it leaves)
             ev = {"event": "LINK", "program": re.search(r"\btarget=(\S*)", args).group(1)}
@@ -218,6 +223,15 @@ _STATE_EVENTS = frozenset(
     {"COMMAREA", "CONTAINERS", "DELAYED", "DLI-DBS", "MQ-QUEUES", "UCTRANST-LEFT"}
 )  # end-state snapshots, not commands
 
+# #11193: per event, what `cobol_events` and CicsTask both record beyond compare_events' common keys
+_ALSO_RECORDED = {
+    "VERIFY-PASSWORD": ("userid",),
+    "CANCEL": ("reqid",),
+    "ENQ": ("resp2",),
+    "RETURN": ("resp2",),
+    "RETRIEVE": ("length", "rtransid", "rtermid"),
+}
+
 
 def executed_commands(events: list[dict[str, Any]]) -> list[str]:
     """#5229: the distinct stub verbs the COBOL task executed (the oracle side, before any judging mask), sorted."""
@@ -291,11 +305,11 @@ def compare_events(
             if key in c and not _same(c[key], j.get(key)):
                 bad.append({"field": key, "cobol": c[key], "java": j.get(key)})
         if (
-            c["event"] == "RETURN"
+            c["event"] in ("RETURN", "XCTL")
             and c.get("length") is not None
             and j.get("length") is not None
             and int(c["length"]) != int(j["length"])
-        ):  # #7955: LENGTH of a RETURN COMMAREA (the next EIBCALEN)
+        ):  # #7955, #11193: LENGTH of a RETURN / XCTL COMMAREA (the next EIBCALEN)
             bad.append({"field": "length", "cobol": c["length"], "java": j["length"]})
         if (
             c["event"] == "WRITEQ-TS"
@@ -325,6 +339,14 @@ def compare_events(
                 bad.append({"field": "area", "cobol": c["area"], "java": j["area"]})
         if "mapset" in c and c["mapset"] != j.get("mapset"):  # #5862: the MAPSET of a SEND / RECEIVE MAP
             bad.append({"field": "mapset", "cobol": c["mapset"], "java": j.get("mapset")})
+        for key in _ALSO_RECORDED.get(c["event"], ()):  # #11193: fields both sides record that the loop above lacks
+            if (key in c or key in j) and not _same(c.get(key), j.get(key)):
+                bad.append({"field": key, "cobol": c.get(key), "java": j.get(key)})
+        if c["event"] == "DLI-DBS":  # #5278, #11193: every database the task leaves, byte for byte, both ways
+            cd, jd = c.get("dbs") or {}, j.get("dbs") or {}
+            for name in sorted(set(cd) | set(jd)):
+                if cd.get(name) != jd.get(name):
+                    bad.append({"field": f"dbs.{name}", "cobol": cd.get(name), "java": jd.get(name)})
         if c["event"] == "START":  # #4270: what CicsTask.start records besides the transid and RESP, both ways
             for key in ("termid", "interval", "time", "reqid", "protect", "resp2", "expires", "from",
                         "rtransid", "rtermid", "queue", "channel"):  # fmt: skip

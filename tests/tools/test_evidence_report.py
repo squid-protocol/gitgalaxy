@@ -54,6 +54,16 @@ def tree_fingerprints_computed_once():
             seen[case] = real(case)
         return dict(seen[case])  # (stale() only reads it)
 
+    import det_mutation as dm
+
+    real_det, det_seen = dm.fingerprints, {}
+
+    def det_once(case):
+        """#11750: the mutation ledger takes its own fingerprints of the same unchanged tree."""
+        if case not in det_seen:
+            det_seen[case] = real_det(case)
+        return dict(det_seen[case])
+
     import proof_blockers as pb
 
     real_ledger, ledgers = pb._ledger, {}
@@ -68,6 +78,7 @@ def tree_fingerprints_computed_once():
 
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(dcl, "fingerprints", once)
+        mp.setattr(dm, "fingerprints", det_once)
         mp.setattr(pb, "_ledger", ledger)
         yield
 
@@ -245,6 +256,36 @@ def test_an_estate_cap_holds_the_level_and_names_no_next_level():
     assert er.capped("zecs", "P.cbl", "L4", ["y"]) == ("L4", ["y"])  # every other estate: unchanged
 
 
+def test_a_program_at_its_own_cap_reports_the_ruling_not_the_next_rung():
+    """#11679: EPSCSMRD translates whole but no case can run it (its XML PARSE sibling has no oracle), so it sits at
+    L1 by an owner ruling. At the cap the report names the ruling; below it the ladder reads as usual."""
+    dbb, prog = "dbb-mortgage-application", "zBuilder/MortgageApplication/cobol/epscsmrd.cbl"
+    assert er.LEVEL_CAPS[(dbb, "epscsmrd.cbl")][0] == "L1"
+    lvl, nxt = er.capped(dbb, prog, "L1", ["an equivalence case that runs it"])
+    assert lvl == "L1" and len(nxt) == 1 and "#11679" in nxt[0] and "#6492" in nxt[0]
+    assert "an equivalence case that runs it" not in nxt[0]
+    assert er.capped(dbb, prog, "L0", ["z"]) == ("L0", ["z"])  # below the cap: the ladder as usual
+    assert er.capped(dbb, "zBuilder/x/epsmpmt.cbl", "L4", ["y"]) == ("L4", ["y"])  # no cap: unchanged
+
+
+def test_a_capped_program_above_its_cap_is_still_held_there():
+    """The HCMRESTW case (#11192): it earns L4 on coverage and the callee-holes ruling holds it at L3."""
+    hc, prog = "example-health-apis", "HCMRESTW.cbl"
+    assert er.capped(hc, prog, "L4", ["mutants"])[0] == "L3"
+    assert "#9631" in er.capped(hc, prog, "L4", ["mutants"])[1][0]
+
+
+def test_every_held_below_l4_program_names_an_issue_and_a_short_reason():
+    """#11679: the status slide reads these, so each needs a kind the slide knows, an issue and a one-line short."""
+    import ladder_exclusions as lx
+
+    for (estate, name), e in lx.HELD_BELOW_L4.items():
+        assert e["kind"] in lx.KINDS, (estate, name)
+        assert e["issue"].startswith("#") and e["short"] and e["reason"], (estate, name)
+    held = lx.held("dbb-mortgage-application", "zBuilder/MortgageApplication/cobol/epscsmrd.cbl")
+    assert held is not None and held["kind"] == "owner_held" and held["issue"] == "#11679"
+
+
 def _ec_measured(programs: dict[str, dict]) -> dict:
     rows = [{"program": p, "row": r, "source_read": False, "commands": [], "facts": {}, "cards": []}
             for p, r in programs.items()]  # fmt: skip
@@ -252,10 +293,21 @@ def _ec_measured(programs: dict[str, dict]) -> dict:
             "record_status": {}, "det_coverage": {"est-bdld-bdldrpt": [4, 4, 6, 6]}}  # fmt: skip
 
 
+@pytest.mark.slow(
+    reason="builds the evidence report over the estate-crucible apps and their equivalence cases (15-24 s on CI, #11440)"
+)
 def test_the_estate_crucible_report_is_burned_capped_at_l4_and_runs_no_mutation(monkeypatch):
     """#11407: the level apps' programs join their equivalence cases by (estate-crucible, program_source); full
     coverage stops at L4 with mutation not in scope (never measured, never asked for); the index shows L5 as n/a."""
     monkeypatch.setattr(er, "mutation_of", lambda *a: pytest.fail("det mutation is out of scope for the estate"))
+    # #11448: build() judges every equivalence case (371 fingerprint hashes, ~13 s, over the per-test limit on CI);
+    # this report joins one case (the AIXA program has none), so judge only that one.
+    real_runs = er.pb.equivalence_runs
+
+    def only_bdldrpt():
+        return {k: [r for r in v if r.case == "est-bdld-bdldrpt"] for k, v in real_runs().items()}
+
+    monkeypatch.setattr(er.pb, "equivalence_runs", only_bdldrpt)
     whole = {"statements": 8, "translated": 8, "holes": []}
     rep = er.build(_ec_measured({BDLDRPT: whole, "estate/apps/AIXA/cobol/AIXA1.cbl": whole}), EC, BARS)
     assert er.validate(rep, strict=True) == []
@@ -864,6 +916,7 @@ def levels(estate_dir):
     return rep, {p["program"]: p for p in rep["programs"]}
 
 
+@pytest.mark.slow(reason="builds the evidence report live twice (13.9 s on CI, near the 15 s limit, #11440)")
 def test_a_translator_merge_without_a_refresh_fails_the_release_gate_and_a_refresh_passes(
     tmp_path, monkeypatch, capsys
 ):
@@ -936,6 +989,11 @@ def test_a_survey_run_stores_the_translator_fingerprint(tmp_path, monkeypatch):
     # #11211: these two hash every committed evidence record (13 s here, over the 15 s limit on CI); not under test
     monkeypatch.setattr(er, "det_coverage", dict)
     monkeypatch.setattr(er, "record_status", dict)
+    # #11507: callee ledger links walk every case (786 and growing, ~18 s here); not under test either
+    monkeypatch.setattr(er.pb, "ledger_linked", lambda cases: {})
+    monkeypatch.setattr(
+        er.pb, "judge_equivalence", lambda *args, **kw: None
+    )  # its per-case ledger fingerprinting is the cost
     src = tmp_path / "src" / "zecs" / "Source"
     src.mkdir(parents=True)
     (src / "P1.cbl").write_text("000100 PROCEDURE DIVISION.\n")

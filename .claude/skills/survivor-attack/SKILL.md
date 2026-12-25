@@ -3,6 +3,9 @@ name: survivor-attack
 description: Work surviving det-port mutants by attacking them first -- rank the likeliest wrong verdicts, let the port settle what its text can, get one mutant's packet, try inputs on the real COBOL oracle, keep what kills, and state a verdict only for what held. Use for any L5, mutation survivor or `det_mutation.py state` work, and before writing `equivalent` or `unreachable`.
 ---
 
+The runs are not on main: `python tests/tools/det_mutation.py fetch` first. Nothing here is owed by a PR: L5 floats
+(evidence policy §13), so this is work you choose in order to raise a case, never a fix for red CI.
+
 A survivor means no test tells the mutant from the port. Start from "the tests are too weak", not "the mutant is harmless".
 The job is to make the tests harder. A verdict is what is left when the attack fails.
 
@@ -88,7 +91,10 @@ case re-judges its survivors. Match the ledger's sample: `--sample 0` (every mut
 is every in-scope mutant), no flag for one cut at the default 150. The wrong choice rewrites the ledger at another sample
 (#11141, #11162, #11182). A stated verdict the new input kills makes `check` fail: remove that entry, the claim was wrong.
 
-- Hand-pruning a `det_mutation_survivors` file stales the ledger: run `det_mutation.py refresh CASE --work <run dir>` after (#8043).
+- A new kill in the harness (not the case) never re-judges old survivors: `refresh` only renews the `harness` fingerprint.
+  Run `det_mutation.py rejudge CASE ... --match REGEX --work DIR`, matching the lines the new check sees (#11612);
+  `--drop-refuted` removes the stated claims those kills disprove.
+- Editing a `det_mutation_survivors` note does not stale the run: the report applies the notes when it is read.
 - An empty `commarea_hex` is refused by the harness (EIBCALEN 0 = no COMMAREA), and one refused input makes `survivor_attack.py try` report every mutant refused: read `baseline.log` in the attacks dir; delete `attempts.json` between `try` runs if batches should not merge (#8389).
 - `survivor_attack.py facts` re-settles only what main already states: check the ledger before counting it as yield (#8047).
 - Check main first (`git fetch`, `git log HEAD..origin/main`) before redoing a slice a handoff calls "never pushed": #7955's redo duplicated #8007.
@@ -148,6 +154,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   program: cite the runtime fact, or name the output the proof does not compare (#9093, #9485).
 - `facts` gets the solver without touching the venv: `pip install --target <scratch>/z3pkg z3-solver` and append it to
   `PYTHONPATH` (#9350).
+- `survivor_attack.py try` takes one `parm` input per invocation, `based_on` as an int and a fresh `--work` dir each time;
+  never print an entry of `det_mutation/*.json` (#11258, #11579).
 
 ## Batch cases
 
@@ -161,6 +169,7 @@ input in INPUTS.json has a `name`, a `why`, and exactly one of:
 | `"generate": {DD: {"fields": {FIELD: {"values": [...]}}, "records": N}}` | Replaces those fields' generator specs on a `@generate` dataset (binary records, as PAUDBLOD's) |
 | `"sysin": "..."` / `"parm": "..."` | Replaces SYSIN / PARM (one of each per `try`) |
 | `"fault": {"plan": [{"dd": DD, "op": "READ", "nth": 1, "status": "NN"}]}` | Runs a fault run beside the main run |
+| `"fault": {"plan": [], "sysin": "...", "ims_seed": {DBD: {"insert": [...]}}}` | The fault run states its own SYSIN and IMS records (`equivalence_ims.py`); `plan` may be empty then |
 
 All the inputs of one `try` go into the same run. A record that makes the step ABEND early hides everything after it:
 aim at paths the run continues through, and use a `fault` for an error path. The kill is kept by copying the record,
@@ -168,7 +177,8 @@ SYSIN or fault from the trial case `try` prints into `tests/equivalence/<case>/c
 
 ## What `check` refuses in a PR
 
-`det_mutation.py stale-check --vs origin/main` (a PR gate) refuses, for the survivor entries a PR writes:
+`det_mutation.py stale-check --vs origin/main` (a PR gate) refuses, for the survivor notes a PR writes (and nothing
+else: it never asks for a note or a level):
 
 - An `equivalent` / `unreachable` verdict with no attack on record.
 - **One reason on many lines.** The same wording (numbers, quoted code and method names aside) on more than 10 Java

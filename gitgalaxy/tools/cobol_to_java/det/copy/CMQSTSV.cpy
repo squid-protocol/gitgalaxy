@@ -1,7 +1,7 @@
       * CMQSTSV stand-in (GitGalaxy-written, NOT IBM's member). The
       * MQSTS status reporting structure, version 1 (MQSTS_LENGTH_1,
       * 224 bytes). Source: IBM MQ 9.4 documentation, "MQSTS - Status
-      * information". MQSTAT stays refused by name (register W6, W12).
+      * information". MQSTAT (async put status) is modelled (W6).
         10 MQSTS.
            15 MQSTS-STRUCID         PIC X(4) VALUE 'STAT'.
            15 MQSTS-VERSION         PIC S9(9) BINARY VALUE 1.

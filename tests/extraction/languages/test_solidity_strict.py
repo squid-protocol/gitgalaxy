@@ -98,8 +98,7 @@ _SOLIDITY_ADVERSARIAL_CASES = [
     # --- func_start ---
     ("func_start", "    function \n transfer \n(address to) public {", "transfer(to);"),
     ("func_start", "\tmodifier\nonlyOwner\n() {", "functionType = 5;"),
-    ("func_start", "event\nTransfer\n(", "eventually = true;"),
-    ("func_start", "error\nUnauthorized\n(", "    // function foo() {"),
+    ("func_start", "    receive\n(\n)\nexternal payable {", "receiveFn();"),
     ("func_start", "    fallback\n(\n)\nexternal", "fallbackFn();"),
     # --- class_start ---
     ("class_start", "contract Token\nis\nERC20 {", "// contract Token {"),
@@ -107,6 +106,8 @@ _SOLIDITY_ADVERSARIAL_CASES = [
     ("class_start", "interface\nIToken\n{", "contractingParty = 0x0;"),
     ("class_start", "library\nMath\n{", "libraryAddress = 0x123;"),
     ("class_start", "contract\nToken\n \nis\nERC20\n{", "abstracted = true;"),
+    ("class_start", "    struct Point {", "structure = 1;"),
+    ("class_start", "enum\nState\n{", "enumerate(x);"),
     # --- structural_boundaries ---
     ("structural_boundaries", "pragma\nsolidity\n^0.8.20;", 'pragmaVersion = "0.8";'),
     ("structural_boundaries", "uint256\npublic\nconstant", "uint256Amount = 5;"),
@@ -125,6 +126,26 @@ def test_solidity_signature_adversarial(signature, positive, negative):
         assert not pattern.search(negative), (
             f"solidity {signature!r} incorrectly matched negative adversarial case: {negative!r}"
         )
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "error Unauthorized(address caller);",
+        "    error InsufficientBalance(uint256 available, uint256 needed);",
+        "event Transfer(address indexed from, address indexed to, uint256 value);",
+        "    event\nApproval\n(address owner);",
+    ],
+)
+def test_solidity_func_start_ignores_error_and_event_declarations_11122(line):
+    """An error or event declaration opens no executable block (func_start contract), so it is no function start."""
+    assert not SOLIDITY_RULES["func_start"].search(line)
+
+
+def test_solidity_func_start_still_counts_the_block_openers_11122():
+    pattern = SOLIDITY_RULES["func_start"]
+    for line in ("function f() external;", "modifier m() {", "constructor(uint x) {", "fallback() external {"):
+        assert pattern.search(line), line
 
 
 def test_solidity_args_redos_immunity():
@@ -160,6 +181,14 @@ def test_solidity_class_start_captures_name_with_inheritance():
     m3 = pattern.search("interface IERC20 {")
     assert m3 is not None
     assert m3.group(1) == "IERC20"
+
+    m4 = pattern.search("    struct Point {\n        uint x;\n    }")
+    assert m4 is not None
+    assert m4.group(1) == "Point"
+
+    m5 = pattern.search("enum State { Open, Closed }")
+    assert m5 is not None
+    assert m5.group(1) == "State"
 
     poison = "contract" + " " * 60000
     assert_redos_immune(pattern, poison, timeout_sec=3.0)

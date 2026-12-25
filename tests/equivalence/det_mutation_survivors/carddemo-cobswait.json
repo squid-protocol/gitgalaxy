@@ -55,13 +55,10 @@
    "line": 57,
    "before": "\"ICAgICAgICA=\"));",
    "after": "\"XCAgICAgICA=\"));",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
+   "verdict": "equivalent",
+   "reason": "PARM-VALUE's initial image literal: Accept.sysin fills all 8 bytes of PARM-VALUE (a short card is space-padded) or refuses with no record left, so no run reaches the MOVE with the initial image still in the field; attacked with the cards 00000123, 99999999, all spaces and a non-digit one on the real COBOL oracle, with the MVSWAIT argument now a compared output: survived",
    "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
+    "wait-max"
    ]
   },
   {
@@ -70,28 +67,10 @@
    "line": 64,
    "before": "private final Field f1_MVSWAIT_TIME = Field.binary(s_MVSWAIT_TIME, 0, 8, 0, false, false);",
    "after": "private final Field f1_MVSWAIT_TIME = Field.binary(s_MVSWAIT_TIME, 0, 9, 0, false, false);",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
+   "verdict": "equivalent",
+   "reason": "MVSWAIT-TIME 9(8) COMP read as 9(9): both are 4 bytes and differ only in the TRUNC(STD) modulus (1e8 vs 1e9); the source is the X(8) card, at most 99999999 for digits, so the value never reaches 1e8 (a non-digit card is undefined by IBM); attacked with the cards 00000123, 99999999, all spaces and a non-digit one on the real COBOL oracle, with the MVSWAIT argument now a compared output: survived",
    "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
-   ]
-  },
-  {
-   "id": "afa94ef3cf",
-   "op": "CON",
-   "line": 64,
-   "before": "private final Field f1_MVSWAIT_TIME = Field.binary(s_MVSWAIT_TIME, 0, 8, 0, false, false);",
-   "after": "private final Field f1_MVSWAIT_TIME = Field.binary(s_MVSWAIT_TIME, 0, 8, 1, false, false);",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
-   "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
+    "wait-max"
    ]
   },
   {
@@ -128,13 +107,10 @@
    "line": 82,
    "before": "System.arraycopy(IMAGE_s_PARM_VALUE, 0, s_PARM_VALUE.bytes, 0, IMAGE_s_PARM_VALUE.length);",
    "after": "/* System.arraycopy(IMAGE_s_PARM_VALUE, 0, s_PARM_VALUE.bytes, 0, IMAGE_s_PARM_VALUE.length); */",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
+   "verdict": "equivalent",
+   "reason": "the PARM-VALUE image copy in initialState: Accept.sysin fills all 8 bytes of PARM-VALUE (a short card is space-padded) or refuses with no record left, so no run reaches the MOVE with the initial image still in the field; attacked with the cards 00000123, 99999999, all spaces and a non-digit one on the real COBOL oracle, with the MVSWAIT argument now a compared output: survived",
    "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
+    "wait-max"
    ]
   },
   {
@@ -157,13 +133,10 @@
    "line": 89,
    "before": "initialState();",
    "after": "/* initialState(); */",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
+   "verdict": "equivalent",
+   "reason": "initialState() deleted in runProgram, the entry for a program run on its own; runBatch, the entry every batch scenario uses, sets up its own state and never calls runProgram, so the mutant changes no run of this case (carddemo-cobtupdt's resetPerform survivor is stated the same way)",
    "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
+    "wait-max"
    ]
   },
   {
@@ -172,13 +145,10 @@
    "line": 90,
    "before": "resetPerform();",
    "after": "/* resetPerform(); */",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
+   "verdict": "equivalent",
+   "reason": "resetPerform() deleted in runProgram, the entry for a program run on its own; runBatch, the entry every batch scenario uses, sets up its own state and never calls runProgram, so the mutant changes no run of this case (carddemo-cobtupdt's resetPerform survivor is stated the same way)",
    "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
+    "wait-max"
    ]
   },
   {
@@ -187,13 +157,10 @@
    "line": 92,
    "before": "perform(0, 0);",
    "after": "perform(0, 1);",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
+   "verdict": "equivalent",
+   "reason": "perform(0, 0) -> perform(0, 1) in runProgram, the entry for a program run on its own; runBatch, the entry every batch scenario uses, sets up its own state and never calls runProgram, so the mutant changes no run of this case (carddemo-cobtupdt's resetPerform survivor is stated the same way)",
    "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
+    "wait-max"
    ]
   },
   {
@@ -202,13 +169,10 @@
    "line": 92,
    "before": "perform(0, 0);",
    "after": "/* perform(0, 0); */",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
+   "verdict": "equivalent",
+   "reason": "perform(0, 0) deleted in runProgram, the entry for a program run on its own; runBatch, the entry every batch scenario uses, sets up its own state and never calls runProgram, so the mutant changes no run of this case (carddemo-cobtupdt's resetPerform survivor is stated the same way)",
    "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
+    "wait-max"
    ]
   },
   {
@@ -217,13 +181,10 @@
    "line": 92,
    "before": "perform(0, 0);",
    "after": "perform(1, 0);",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
+   "verdict": "equivalent",
+   "reason": "perform(0, 0) -> perform(1, 0) in runProgram, the entry for a program run on its own; runBatch, the entry every batch scenario uses, sets up its own state and never calls runProgram, so the mutant changes no run of this case (carddemo-cobtupdt's resetPerform survivor is stated the same way)",
    "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
+    "wait-max"
    ]
   },
   {
@@ -232,13 +193,10 @@
    "line": 109,
    "before": "initialState();",
    "after": "/* initialState(); */",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
+   "verdict": "equivalent",
+   "reason": "runBatch's initialState() on a new service only copies the initial images over zeroed Storage; PARM-VALUE and MVSWAIT-TIME are written (ACCEPT, MOVE) before their only read, the MVSWAIT call, and RETURN-CODE is never altered; attacked with the cards 00000123, 99999999, all spaces and a non-digit one on the real COBOL oracle, with the MVSWAIT argument now a compared output: survived",
    "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
+    "wait-max"
    ]
   },
   {
@@ -247,58 +205,10 @@
    "line": 111,
    "before": "perform(0, 0);",
    "after": "perform(0, 1);",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
+   "verdict": "equivalent",
+   "reason": "perform(0, 1) in runBatch: p0 always ends in STOP RUN, which throws Goback, so control never falls off the end of paragraph 0 and the thru bound (0 or 1) is never tested; p0 is the only paragraph",
    "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
-   ]
-  },
-  {
-   "id": "dfbb030334",
-   "op": "DEL",
-   "line": 111,
-   "before": "perform(0, 0);",
-   "after": "/* perform(0, 0); */",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
-   "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
-   ]
-  },
-  {
-   "id": "2a57c7ded1",
-   "op": "DEL",
-   "line": 117,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
-   "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
-   ]
-  },
-  {
-   "id": "71ad6d91f9",
-   "op": "DEL",
-   "line": 118,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
-   "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
+    "wait-max"
    ]
   },
   {
@@ -319,58 +229,10 @@
    "line": 129,
    "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
    "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
+   "verdict": "unreachable",
+   "reason": "the default arm of run(i) names a paragraph number outside 0..paragraphCount()-1; perform only runs i = 0 (one paragraph, p0 ends in STOP RUN), so the message literal is never built",
    "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
-   ]
-  },
-  {
-   "id": "98cd089a4e",
-   "op": "DEL",
-   "line": 136,
-   "before": "Accept.sysin(f2_PARM_VALUE, CS);",
-   "after": "/* Accept.sysin(f2_PARM_VALUE, CS); */",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
-   "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
-   ]
-  },
-  {
-   "id": "f1af8da18b",
-   "op": "DEL",
-   "line": 138,
-   "before": "Cobol.move(f2_PARM_VALUE, f1_MVSWAIT_TIME, CS);",
-   "after": "/* Cobol.move(f2_PARM_VALUE, f1_MVSWAIT_TIME, CS); */",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
-   "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
-   ]
-  },
-  {
-   "id": "ace2dc572a",
-   "op": "DEL",
-   "line": 140,
-   "before": "com.gitgalaxy.modernized.cobolrt.le.Mvswait.call(f1_MVSWAIT_TIME);",
-   "after": "/* com.gitgalaxy.modernized.cobolrt.le.Mvswait.call(f1_MVSWAIT_TIME); */",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
-   "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
+    "wait-max"
    ]
   },
   {
@@ -379,13 +241,10 @@
    "line": 142,
    "before": "if (true) throw new Goback();",
    "after": "if (!(true)) throw new Goback();",
-   "verdict": "harness-gap",
-   "reason": "The wait value reaches only MVSWAIT, a site routine both sides model as returning at once with R15 = 0 and writing nothing to the caller (register A1); the compared outputs are RETURN-CODE and an empty SYSOUT, so the harness cannot see this change. Attacked with four SYSIN cards (zero, 99999999, blank, non-digit) on the real COBOL oracle: survived.",
+   "verdict": "equivalent",
+   "reason": "if (!(true)) throw Goback: p0 returns 1 instead of throwing; perform sees i == thru (0), no GO TO, and returns, so runBatch reaches the same return of RETURN-CODE as it does after catching Goback, and nothing follows STOP RUN in p0",
    "tried": [
-    "a-sysin-blank",
-    "a-sysin-max",
-    "a-sysin-nondigit",
-    "a-sysin-zero"
+    "wait-max"
    ]
   },
   {

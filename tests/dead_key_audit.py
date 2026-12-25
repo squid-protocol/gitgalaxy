@@ -114,6 +114,8 @@ ALLOWLIST = {
     # the crate author, never a literal in this repo.
     "build": "Cargo.toml [package] `build` script path, read from the scanned repo's manifest (#4544)",
     "workspace": "Cargo.toml dependency `workspace = true`, read from the scanned repo's manifest (#4544)",
+    # foundry.toml key read from a manifest on disk (core/solidity_imports.py, #10718).
+    "remappings": "foundry.toml [profile.default] `remappings`, read from the scanned repo's manifest (#10718)",
     "inheritance_parents": "class_data DB column, copied into the restored class dict by the rehydrator's generic column loop, then folded into `inheritance` (#3786)",
     # cobol_to_java_messaging_forge.py (#5168, X61) keys a TDQUEUE's attributes by the option words `_TD_ATTR.findall`
     # captures from the CSD operand text, so these are written by the CSD deck, never by a literal in this repo.
@@ -409,6 +411,8 @@ ALLOWLIST = {
     "sbcs": "EBCDIC DBCS table key (JSON-written by tests/tools/gen_ebcdic_dbcs.py)",
     "dbcs": "EBCDIC DBCS table key (JSON-written by tests/tools/gen_ebcdic_dbcs.py)",
     "encode_overrides": "EBCDIC DBCS table key (JSON-written by tests/tools/gen_ebcdic_dbcs.py)",
+    # Assembler DCB operand: written by the `{key: keys[key] for key in _ASM_DCB_KEYS}` comprehension (#11688).
+    "macrf": "DCB keyword copied from the source by det/contract.py _asm_dcbs, a comprehension the walker cannot see",
 }
 
 

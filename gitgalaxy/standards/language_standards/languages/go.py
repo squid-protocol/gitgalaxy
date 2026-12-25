@@ -20,6 +20,28 @@ _LVALUE = (
     r"\**[" + ID_START + r"][" + ID_CONTINUE + r"]*(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"]*|\[[^\]\n]{0,80}\])*"
 )
 
+# #11125: a write target holding a call, a cast or a type assertion (`getg().m.x`, `*(*T)(p)`, `v.(*T).f`): at least one
+# parenthesised group, nested at most three deep, then more field / index / call tails.
+_GROUP = r"\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,80}\)){0,80}\)){0,120}\)"
+_FIELD_OR_INDEX = r"(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"]*|\[[^\]\n]{0,80}\])"
+_CALL_TARGET = (
+    # the lookahead changes no match: it makes `=`, not `(`, the literal the line gate derives
+    r"(?=[^=\n]{0,300}=)"
+    r"\**(?:["
+    + ID_START
+    + r"]["
+    + ID_CONTINUE
+    + r"]*"
+    + _FIELD_OR_INDEX
+    + r"*\.?)?"
+    + _GROUP
+    + r"(?:"
+    + _FIELD_OR_INDEX
+    + r"|\.?"
+    + _GROUP
+    + r")*"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Go 1.22+ (Generics, Slog, Workspace paradigms)",
@@ -169,7 +191,24 @@ DEFINITION: dict[str, Any] = {
         # trailing \b could never fire -- the classic
         # `defer func() { recover() }()` idiom never matched.
         # C2: errors.New constructs. C3: sync.* is concurrency's. C1: context.Context is a type.
-        "safety": re.compile(r"err\s*!=\s*nil|\b(?:errors\.(?:Is|As|Join))\b|\brecover\(\)"),
+        # #11123: an error check is `!=` nil on either side of a name ending err / error, or `== nil` there when a condition
+        # goes on (`{`, `&&`, `||`, `case ...:`); a bare `err == nil` is pinned as no site by test_go_strict. Comma-ok is two names
+        # taking ONE index, type assertion or channel receive, which must end the statement (`a, b = x[0], y` is not one).
+        "safety": re.compile(
+            r"(?:err|Err|error|Error)\d{0,4}[ \t\n]{0,20}!=[ \t\n]{0,20}nil\b"
+            r"|\bnil[ \t]{0,20}!=[ \t]{0,20}(?:\w{1,60}\.){0,5}\w{0,60}(?:err|Err|error|Error)\d{0,4}(?![\w.(\[])"
+            r"|(?:err|Err|error|Error)\d{0,4}[ \t\n]{0,20}==[ \t\n]{0,20}nil\b(?=[ \t]{0,20}(?:\{|&&|\|\||:(?!=)))"
+            r"|\bnil[ \t]{0,20}==[ \t]{0,20}(?:\w{1,60}\.){0,5}\w{0,60}(?:err|Err|error|Error)\d{0,4}(?=[ \t]{0,20}(?:\{|&&|\|\||:(?!=)))"
+            r"|,[ \t]{0,20}[\w.]{1,80}[ \t]{0,20}:?=(?!=)[ \t]{0,20}"
+            r"(?:<-[ \t]{0,4}[\w.]{1,80}(?:\([^()\n]{0,80}\))?(?:\[[^\[\]\n]{0,80}\])?"
+            r"|[\w.]{1,80}(?:\([^()\n]{0,80}\))?"
+            r"(?:\[(?:[^\[\]:\n]|\[[^\[\]\n]{0,40}\]){1,80}\]|\.\w{1,60}(?:\([^()\n]{0,80}\))?){0,6}?"
+            r"(?:\[(?:[^\[\]:\n]|\[[^\[\]\n]{0,40}\]){1,80}\]"
+            r"|\.\((?!type\))(?:[^()\n]|\([^()\n]{0,60}\)){1,80}\)))"
+            r"(?=[ \t\r]{0,20}(?:$|;|\{|//))"
+            r"|\b(?:errors\.(?:Is|As|Join))\b|\brecover\(\)",
+            re.M,
+        ),
         # 7. safety_bypasses (Unsafe Constructs: the blank-identifier error discard and dot imports)
         # Explicitly ignoring errors via blank identifier.
         # BUG FIX (#2542): the import alternation made the dot OPTIONAL
@@ -292,8 +331,12 @@ DEFINITION: dict[str, Any] = {
             + r"(?:[ \t]*,[ \t]*"
             + _LVALUE
             + r")*[ \t]*,[ \t]*_[ \t]*=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            r"|(?:^|[;{}])[ \t]*(?:(?:else[ \t]+)?(?:if|switch)[ \t]+)?"
+            + _CALL_TARGET
+            + r"[ \t]*(?:[-+*/%&|^]|<<|>>|&\^)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)"
-            r"|[" + ID_CONTINUE + r")\]][ \t]*<-[ \t]*\S"
+            # #11125: a send, not a receive after a keyword (`case <-done:`) or a channel type (`c <-chan int`)
+            r"|[" + ID_CONTINUE + r")\]](?<!\bcase)(?<!\breturn)(?<!\brange)[ \t]*<-(?![ \t]*chan\b)[ \t]*\S"
             r"|\batomic\.(?:Add|Store|Swap|CompareAndSwap)[" + ID_CONTINUE + r"]*\(|\bdelete\(",
             re.M,
         ),
@@ -477,6 +520,13 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*)?)[ \t]*(?:,|(?=\])))+\]"
+            # #11123: a package-qualified instantiation. `pkg.x[i]` is an index, so it counts only where no index can read:
+            # builtin type elements (`sets.Set[string]`), two or more elements (`iter.Seq2[K, V]`), `atomic.Pointer[x]`.
+            r"|\.[" + ID_START + r"][" + ID_CONTINUE + r"]*+\[(?:"
+            r"[ \t]*+(?:\*|\[\])*+(?:u?int(?:8|16|32|64)?|uintptr|float(?:32|64)|complex(?:64|128)|string|bool|byte|rune|error|any)"
+            r"[ \t]*+\]"
+            r"|[ \t]*+[*\[\]]*+[\w.]++(?:[ \t]*+,[ \t]*+[*\[\]]*+[\w.]++)++[ \t]*+\])"
+            r"|\batomic\.Pointer\[[^\[\]\n]{1,100}\]"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         # Functional iteration helpers from the slices/maps packages.
@@ -597,14 +647,16 @@ DEFINITION: dict[str, Any] = {
         "macros": re.compile(r"^//go:[a-z]\w*", re.M),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Explicit pointer addressing and dereferencing.
+        # #11125: the construct, not a list of pointee names. A unary / type `*` or `&` has no operand
+        # before it and touches what follows (gofmt writes the binary ones `a * b`, `a*b`, `a&mask`).
         "pointers": re.compile(
-            r"\b(?:uintptr|unsafe\.Pointer)\b|&["
-            + ID_CONTINUE
-            + r"]+|\*(?:["
-            + CAPITAL
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|int\d*|uint\d*|float\d*|byte|rune|string|bool)\b"
+            r"\b(?:uintptr|unsafe\.Pointer)\b"
+            r"|(?<![" + ID_CONTINUE + r")\]}./\\%\"'`])\*(?=[" + ID_START + r"(\[*])"
+            r"|(?<![" + ID_CONTINUE + r")\]}&])&(?=[" + ID_START + r"(\[])"
+            # element types: `[]*T`, `[8]*T`, `map[K]*V` (never the product `a[i]*x`)
+            r"|(?<=\[\])\*(?=[" + ID_START + r"(\[*])"
+            r"|(?<![" + ID_CONTINUE + r")\]])\[[\w.]{1,60}\]\*(?=[" + ID_START + r"(\[*])"
+            r"|\bmap\[[\w.]{1,60}\]\*(?=[" + ID_START + r"(\[*])"
         ),
         # 36. memory_alloc (Manual Memory Management)
         "memory_alloc": re.compile(r"\b(make|new)\s*\(|sync\.Pool\b"),

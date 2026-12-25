@@ -114,10 +114,23 @@ def call(gen: Any, s: S.Stmt, ind: str) -> list[str]:
     valid_pcb = refs[1].name.upper() in pcbs or (isinstance(pcbs, BmpPcbs) and refs[1].name.upper() == pcbs.io)
     if not valid_pcb or refs[1].subscripts or refs[1].refmod is not None:
         raise Untranslatable(f"CALL {name}: the PCB {refs[1].name} is not one IMS passed at ENTRY '{ENTRY}'")
-    fields = ", ".join(gen.field_expr(r) for r in refs)
+    # #10822: a typed item stays typed. Only the I/O area (the third item) is read back: the function and the SSAs
+    # are only read, and the PCB is IMS's.
+    unpacks: dict[str, None] = {}
+    operands = []
+    for i, r in enumerate(refs):
+        if i == 1:
+            operands.append(gen.field_expr(r))
+        elif i == 2:
+            operands.append(gen.receiver(r, unpacks, kinds=("X", "BIN")))
+        else:
+            with gen.reading():
+                operands.append(gen.receiver(r, {}, kinds=("X", "BIN")))
+    fields = ", ".join(operands)
     rc = gen.field_expr(E.Ref("RETURN-CODE"))
     lines = [f"{ind}DetDli.call({fields});", f"{ind}Cobol.store({rc}, BigDecimal.ZERO, false, CS);"]
-    return lines if gen.ports is None else gen.ports.dli("CBLTDLI", refs[1].name, lines, ind)  # #10906
+    lines = lines if gen.ports is None else gen.ports.dli("CBLTDLI", refs[1].name, lines, ind)  # #10906
+    return [*lines, *(ind + u for u in unpacks)]
 
 
 # ---- EXEC DLI under CICS (#5278): SCHD PSB, TERM, the gets and the writes; the other commands stay holes by name ------------------
@@ -269,7 +282,7 @@ def _command(gen: Any, text: str, ind: str) -> list[str]:
             it = gen.resolve(E.Ref(s.group("area")))
             if it.usage not in (None, "", "DISPLAY") or it.size is None:
                 raise Untranslatable(f"EXEC DLI SCHD: the PSB name area {s.group('area')} is not a DISPLAY item")
-            name = gen.field_expr(E.Ref(s.group("area")))
+            name = str(gen.operand(E.Ref(s.group("area"))))
         else:
             name = jstr((s.group("lit") or s.group("name")).upper())
         call = f"{runtime}.schedule({name}, {'true' if s.group('nodh') else 'false'})"
@@ -316,8 +329,7 @@ class _Ops:
         return str(self.g.int_expr(e))
 
     def read_field(self, text: str) -> str:
-        with self.g.reading():
-            return str(self.g.field_expr(self.ref(text)))
+        return str(self.g.operand(self.ref(text)))
 
 
 def _ops(gen: Any) -> Any:
@@ -334,7 +346,7 @@ def _chkp(gen: Any, rest: str, ind: str) -> list[str]:
     if [k for k, _ in cl] != ["ID"]:
         raise Untranslatable("EXEC DLI CHKP: only ID(area) is modelled (register I5)")
     try:
-        ident = gen.field_expr(_ops(gen).ref(cl[0][1]))
+        ident = str(gen.operand(_ops(gen).ref(cl[0][1])))
     except CicsError as e:
         raise Untranslatable(f"EXEC DLI CHKP: {e}") from e
     dibstat = gen.field_expr(E.Ref("DIBSTAT"))
@@ -363,7 +375,7 @@ def _ssas(gen: Any, verb: str, cl: list[tuple[str, str]]) -> list[str]:
                 raise Untranslatable(f"EXEC DLI {verb}: WHERE must follow its SEGMENT, once (register I5)")
             if w is None or w.group("op").upper() not in _OPS:
                 raise Untranslatable(f"EXEC DLI {verb}: WHERE({v}): only field op value is modelled (register I5)")
-            val = gen.field_expr(cics.ref(w.group("v")))
+            val = str(gen.operand(cics.ref(w.group("v"))))
             ssas[-1] = f"({ssas[-1]}, {jstr(w.group('f').upper())}, {jstr(_OPS[w.group('op').upper()])}, {val})"
     runtime = "__PACKAGE__.cobolrt.dli.DetDli"
     return [f"{runtime}.ssa{a}" if a.startswith("(") else f"{runtime}.ssa({a})" for a in ssas]

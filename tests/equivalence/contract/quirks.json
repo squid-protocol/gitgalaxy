@@ -1529,6 +1529,150 @@
           "witness": "delay-invreq-children"
         }
       ]
+    },
+    {
+      "id": "put-drops-blank-body-lines",
+      "title": "A PUT from the terminal drops blank body lines",
+      "keep": "A screen line that is all blanks is not sent: ECS001 keeps only lines above SPACES, trims each one's trailing blanks and joins them with X'0D25', none after the last. A blank line inside the value is lost. Do not keep the screen's line count.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "zecs",
+          "source": "Source/ECS001.cbl",
+          "line": 159,
+          "text": "IF TERM-LINES(TERM-IDX) > SPACES",
+          "case": "zecs-ecs001",
+          "witness": "put-three-lines"
+        }
+      ]
+    },
+    {
+      "id": "web-service-result-always-success",
+      "title": "The sequential web service reports success whatever happened",
+      "keep": "SEQPNT moves APPLICATION-SUCCESS to APPLICATION-RESULT unconditionally: no RESP of any LINK or GET CONTAINER before it is tested, so a failed or refused check still answers success. Do not derive the result from the services' outcomes.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "cics-async-api-credit-card-application-example",
+          "source": "src/SEQPNT.cbl",
+          "line": 291,
+          "text": "MOVE APPLICATION-SUCCESS TO APPLICATION-RESULT",
+          "case": "asynccc-seqpnt",
+          "witness": "web-service-other-account"
+        }
+      ]
+    },
+    {
+      "id": "unhandled-key-on-calculator-ends-conversation",
+      "title": "An unhandled key on the calculator ends the conversation",
+      "keep": "On WHEN OTHER with PROCESS-INDICATOR '3', EPSCMORT calculates, sends no map and RETURNs with no TRANSID, so the conversation ends and the COMMAREA is dropped. The error message and alarm in the ELSE branch are commented out. Do not add a redisplay.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "dbb-mortgage-application",
+          "source": "zBuilder/MortgageApplication/cobol/epscmort.cbl",
+          "line": 134,
+          "text": "EXEC CICS RETURN END-EXEC",
+          "case": "mortgage-cmort",
+          "witness": "other-key-calc-principal-zero"
+        }
+      ]
+    },
+    {
+      "id": "security-scan-stops-at-twentieth-entry",
+      "title": "The security scan reads only the first 20 entries",
+      "keep": "SD-TABLE holds 63 entries, but 1600-USER-ACCESS stops when SD-INDEX equals 20: a user granted in a later entry is refused with the authorization error. Do not scan the whole table.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "zecs",
+          "source": "Source/ZECS001.cbl",
+          "line": 822,
+          "text": "UNTIL   SD-INDEX    EQUAL 20  OR",
+          "case": "zecs-zecs001",
+          "witness": "auth-scan-bound-21st-entry"
+        }
+      ]
+    },
+    {
+      "id": "one-digit-page-counter-wraps",
+      "title": "The page counter is one digit, so the tenth page is numbered 1",
+      "keep": "Hold the page number to one digit: PF8 from page 9 leaves 0, which the forward read raises to 1 on its first row, so the screen says page 1 and PF7 treats it as the first page. Do not widen the counter, and keep the raise from 0 to 1.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/COCRDLIC.cbl",
+          "line": 237,
+          "text": "10 WS-CA-SCREEN-NUM PIC 9(1).",
+          "case": "carddemo-cardlist",
+          "witness": "pf8-from-page-9-numbers-page-1"
+        },
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/app-transaction-type-db2/cbl/COTRTLIC.cbl",
+          "line": 403,
+          "text": "15 WS-CA-SCREEN-NUM PIC 9(1).",
+          "case": "carddemo-cotrtlic",
+          "witness": "pf8-from-page-9-numbers-page-1"
+        }
+      ]
+    },
+    {
+      "id": "query-parameter-name-ignored",
+      "title": "The query string's parameter name is never read, so any name sets the TTL and any 7-byte ?????=* clears the cache",
+      "keep": "Take the value after '=' whatever stands before it. Do not require the name ttl or clear.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "zecs",
+          "source": "Source/ZECS001.cbl",
+          "line": 702,
+          "text": "INTO QUERY-TEXT",
+          "case": "zecs-zecs001",
+          "witness": "post-other-name-ttl"
+        },
+        {
+          "corpus": "zecs",
+          "source": "Source/ZECS001.cbl",
+          "line": 746,
+          "text": "IF WEB-QUERYSTRING-LENGTH EQUAL SEVEN",
+          "case": "zecs-zecs001",
+          "witness": "delete-clear-other-name"
+        }
+      ]
+    },
+    {
+      "id": "expired-record-kept-without-dc-template",
+      "title": "With no data center template the expired record is neither deleted nor updated, because EIBRESP still holds the DOCUMENT CREATE failure",
+      "keep": "Test the response of the last command here, not the data center type. Do not delete the record when the template is missing.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "zecs",
+          "source": "Source/ZECS000.cbl",
+          "line": 461,
+          "text": "IF EIBRESP EQUAL DFHRESP(NORMAL)",
+          "case": "zecs-zecs000",
+          "witness": "expired-no-dc-template"
+        }
+      ]
+    },
+    {
+      "id": "wto-bypass-never-taken",
+      "title": "The branch commented 'Bypass WTO' has mask B'0000' and is never taken, so the operator message is always written",
+      "keep": "Always write the operator message. Do not skip it on the strength of the comment.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "zecs",
+          "source": "Source/ZECSNC.asm",
+          "line": 222,
+          "text": "BC B'0000',SY_9100 Bypass WTO",
+          "case": "zecs-zecsnc",
+          "witness": "terminal-new"
+        }
+      ]
     }
   ],
   "exempt": {

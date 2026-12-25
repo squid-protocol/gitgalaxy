@@ -518,7 +518,7 @@ def _cast_target(type_args: str) -> str | None:
 
 
 def extract_expr_chain(
-    text: str, pos: int, separators: tuple[str, ...], max_segments: int = 6, cpp: bool = False
+    text: str, pos: int, separators: tuple[str, ...], max_segments: int = 6, cpp: bool = False, java: bool = False
 ) -> str | None:
     """Extract a chained call/member receiver before `pos` when `_call_qualifier` sees `(...)`.
 
@@ -527,6 +527,7 @@ def extract_expr_chain(
     Returns None if any segment is an index/literal/complex expression or has no call segment.
     With `cpp` (#9328) a brace temporary (`T{a}.m(`) reads as `"T()"`, and a named cast
     (`static_cast<T&>(e).m(`) as `"T()"`: the type is written at the site.
+    With `java` (#11127) a chain rooted at a string literal (`"a".trim().m(`) reads as `"String.trim()"`.
     """
     segments: list[str] = []
     saw_call = False
@@ -582,6 +583,9 @@ def extract_expr_chain(
             start -= 1
         ident = text[start:k].lstrip("$")
         if not ident or ident[0].isdigit():
+            if java and saw_call and not ident and k > 0 and text[k - 1] == '"':
+                segments.append("String")
+                break
             return None
         if cpp and ident in _CPP_NAMED_CASTS:
             ident = _cast_target(type_args) or ident

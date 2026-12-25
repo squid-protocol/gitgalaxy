@@ -7,11 +7,12 @@ issues CALL 'CBLTDLI') runs against, and both sides run on the same stated conte
     "ims": {"dbd": ["<corpus path of a DBDGEN source>", ...], "psb": "<corpus path of the PSBGEN source>",
             "seed": {"<DBD>": {"unload": "<corpus path>"} | {"segments": [{"segment": S, "text" | "hex": ...}]}},
             "segments": {"<SEGM>": {"copybook": "<corpus path>", "record": "<01 name>"}},
+            "psb_source": "<PSBGEN text, instead of psb>",
             "compare": ["<DBD>", ...]}
 
 The DBD and PSB sources are read by the engine's own macro reader (gitgalaxy/core/ims_gen.py); what this model does
-not model is refused here by name (Unsupported): HDAM / PHDAM (the randomizer's root order), logical relationships,
-variable-length segments, a non-unique or missing sequence field, an I/O PCB (CMPAT=YES, TYPE=TP: IMS TM), PROCSEQ (a
+not model is refused here by name (Unsupported): logical relationships (an LCHILD to a DBD the case does not ship is
+tolerated, #11427), variable-length segments, a non-unique sequence field, a missing one outside HDAM / PHDAM, an I/O PCB (CMPAT=YES, TYPE=TP: IMS TM), PROCSEQ (a
 secondary index), a PROCOPT with L beside other options, segment-level PROCOPT and partial sensitivity. A DB PCB with PROCOPT L / LS
 (#5233) is load mode: ISRT only, into an empty database no other PCB shares. A GSAM database
 (#5233) is modelled as a load-mode output only: ACCESS=(GSAM,..) with fixed RECORD=(n), a TYPE=GSAM PCB with PROCOPT
@@ -19,6 +20,9 @@ LS, and ISRT; it takes `"gsam": {"<DBD>": {"copybook": ..., "record": ...}}` to 
 may state `"dsntype": "LARGE"` or `"BASIC"` (#10046; unstated: basic, register I4): the PCB mask's key feedback length
 is 16 for a large format data set, 12 otherwise. The case's `job` / `step` may settle it too: DSNTYPE on the DD that
 allocates the data set the load writes (`job_dsntype`); a case that says otherwise is refused.
+HDAM / PHDAM (#11427, register I9): the randomizer's root order is not modelled; roots read in key order where a
+sequence field is declared, else in load order, and a segment with no sequence field is read-only (ISRT / REPL / DLET
+refused by both sides, no key feedback bytes). A program whose result depends on that order is ASSUMED, never proven.
 `{"unload": ...}` reads an HD reorganization unload (DFSURGU0) of the corpus: its segments, EBCDIC, each laid out by
 its copybook (`segments`) into the case's data page (text through CCSID 037, COMP / COMP-3 bytes as they are), its
 trailer's segment counts checked.
@@ -58,6 +62,7 @@ STUB = Path(__file__).resolve().parents[1] / "equivalence" / "ims" / "ggdli.c"
 MASK = 36  # the DB PCB mask before its key feedback area (IMS Application Programming, "DB PCB mask")
 AREA = 4096  # the area the COBOL driver passes per PCB: at least the PCB, and every byte a LINKAGE mask may name
 ACCESS = ("HIDAM", "PHIDAM", "HISAM", "SHISAM")
+HASHED = ("HDAM", "PHDAM")  # #11427 (I9): root order is the randomizer's; modelled as the stated order, ASSUMED
 
 
 class Unsupported(ValueError):
@@ -84,15 +89,21 @@ def dbd(text: str, where: str) -> dict[str, Any]:
             raise Unsupported(f"{where}: a GSAM database needs one DATASET with RECORD=(n) and RECFM=F (variable and "
                               "blocked formats are not modelled)")  # fmt: skip
         return {"name": db["name"].upper(), "gsam": int(n), "segments": []}
-    if access not in ACCESS:
-        raise Unsupported(f"{where}: ACCESS={access or '?'} (only {', '.join(ACCESS)}: the root sequence of an HDAM "
-                          "database is its randomizer's, a GSAM / INDEX / LOGICAL database is no hierarchy here)")  # fmt: skip
+    if access not in ACCESS + HASHED:
+        raise Unsupported(f"{where}: ACCESS={access or '?'} (only {', '.join(ACCESS + HASHED)}: a GSAM / INDEX / "
+                          "LOGICAL / DEDB database is no hierarchy here)")  # fmt: skip
     if re.search(r"(?im)^(?!\*)[^\s]*\s+XDFLD\s", text):  # ims_gen_macros drops XDFLD: read it off the source
         raise Unsupported(f"{where}: XDFLD (a secondary index) is not modelled")
     segs: list[dict[str, Any]] = []
+    lchild: list[str] = []
     for r in rows:
         attrs = r["attributes"] or ""
         if r["kind"] == "LCHILD" and not re.search(r"POINTER\s*=\s*\(?\s*INDX?\b", attrs, re.I):
+            if r["dbd_name"] and not _keyed(
+                attrs, "POINTER"
+            ):  # #11427 (I9): the logical child's DBD, named, maybe absent
+                lchild.append(r["dbd_name"].upper())
+                continue
             raise Unsupported(
                 f"{where}: LCHILD {r['name']} is not a primary index (a logical relationship: not modelled)"
             )
@@ -113,10 +124,11 @@ def dbd(text: str, where: str) -> dict[str, Any]:
             segs[-1]["fields"].append({"name": r["name"].upper(), "start": r["start"], "bytes": r["bytes"],
                                        "type": (_keyed(attrs, "TYPE") or "C")[0], "seq": seq})  # fmt: skip
     for s in segs:
-        if not any(f["seq"] for f in s["fields"]):
+        # #11427 (I9): under HDAM / PHDAM a segment with no sequence field is read in load order and never written
+        if not any(f["seq"] for f in s["fields"]) and access not in HASHED:
             raise Unsupported(f"{where}: SEGM {s['name']} has no sequence field (twin order FIRST / LAST / HERE: "
                               "not modelled)")  # fmt: skip
-    return {"name": db["name"].upper(), "segments": segs}
+    return {"name": db["name"].upper(), "segments": segs, "lchild": lchild}
 
 
 def psb(
@@ -263,6 +275,11 @@ def dbd_definitions(case: dict[str, Any], corpus: Path) -> dict[str, dict[str, A
         dbds[d["name"]] = d
         if d.get("gsam") and (dd := gsam_out_dd(text)):
             out_dds[d["name"]] = dd
+    for d in dbds.values():  # #11427 (I9): an LCHILD to a DBD the case ships is a logical relationship in play
+        for target in d.get("lchild", []):
+            if target in dbds:
+                raise Unsupported(f"DBD {d['name']}: LCHILD to {target}, which the case ships (a logical relationship: "
+                                  "not modelled)")  # fmt: skip
     # #10046: neither the DBD nor the PSB states a GSAM data set's format, so the case or its job does
     for name, spec in case["ims"].get("gsam", {}).items():
         if "dsntype" not in spec:
@@ -289,6 +306,8 @@ def definitions(
 ) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
     ims = case["ims"]
     dbds = dbd_definitions(case, corpus)
+    if "psb_source" in ims:  # #11427 (I9): a PSBGEN the case states, for a database the app's own PSB leaves out
+        return dbds, psb(ims["psb_source"], "ims.psb_source", dbds, bmp, cics)
     return dbds, psb((corpus / ims["psb"]).read_text(encoding="latin-1"), ims["psb"], dbds, bmp, cics)
 
 
@@ -296,7 +315,7 @@ def _layout(case: dict[str, Any], corpus: Path, seg: str) -> list[dict[str, Any]
     spec = case["ims"].get("segments", {}).get(seg)
     if not spec:
         return None
-    dirs = [corpus / d for d in case.get("copy_dirs", [])]
+    dirs = [common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])]
     return common.layout_fields(corpus, spec["copybook"], spec.get("record"), copy_dirs=[*dirs, corpus],
                                 occurrences=True)  # fmt: skip
 
@@ -421,6 +440,17 @@ def seed(case: dict[str, Any], corpus: Path, name: str, db: dict[str, Any],
         return b""
     enc = common.data_encoding(case)
     sizes = {s["name"]: s["bytes"] for s in db["segments"]}
+    if "left" in spec:  # a job case's earlier step left it (equivalence_job_ims.py): already in this format
+        if over:
+            raise Unsupported(f"ims_seed: DBD {name} was left by an earlier step: nothing is inserted into it")
+        left = Path(spec["left"]).read_bytes()
+        try:
+            whole = sum(8 + sizes[seg] for seg, _ in split(left, sizes)) == len(left)
+        except ValueError as e:
+            raise Unsupported(f"DBD {name}: what the earlier step left is not its segments ({e})") from e
+        if not whole:
+            raise Unsupported(f"DBD {name}: what the earlier step left ends inside a segment")
+        return left
     out = bytearray()
     if "unload" in spec:
         layouts: dict[str, list[dict[str, Any]]] = {}
@@ -627,7 +657,7 @@ def diff_gsam(case: dict[str, Any], corpus: Path, name: str, reclen: int, cobol:
     spec = case["ims"].get("gsam", {}).get(name)
     layout = None
     if spec and "copybook" in spec:
-        dirs = [corpus / d for d in case.get("copy_dirs", [])]
+        dirs = [common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])]
         layout = common.layout_fields(corpus, spec["copybook"], spec.get("record"), copy_dirs=[*dirs, corpus],
                                       occurrences=True)  # fmt: skip
     diffs: list[dict[str, Any]] = []

@@ -1,0 +1,1206 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-cotrtupc",
+ "survivors": [
+  {
+   "id": "7e15f69764",
+   "op": "LIT",
+   "line": 119,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Only the byte at offset 900 of the DFHCOMMAREA linkage image changes. The program reads DFHCOMMAREA only as (1:160) and the 105 bytes from position 161, so nothing at that offset is read.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "a9dc541db8",
+   "op": "LIT",
+   "line": 175,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Only the byte at offset 17,700 of the DFHCOMMAREA linkage image changes. The program reads DFHCOMMAREA only as (1:160) and the 105 bytes from position 161, so nothing at that offset is read.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "ca95ab6202",
+   "op": "LIT",
+   "line": 179,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Only the byte at offset 18,900 of the DFHCOMMAREA linkage image changes. The program reads DFHCOMMAREA only as (1:160) and the 105 bytes from position 161, so nothing at that offset is read.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "5dfd84c64d",
+   "op": "LIT",
+   "line": 220,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Only the byte at offset 31,200 of the DFHCOMMAREA linkage image changes. The program reads DFHCOMMAREA only as (1:160) and the 105 bytes from position 161, so nothing at that offset is read.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "22908d6c53",
+   "op": "LIT",
+   "line": 221,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Only the byte at offset 31,500 of the DFHCOMMAREA linkage image changes. The program reads DFHCOMMAREA only as (1:160) and the 105 bytes from position 161, so nothing at that offset is read.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "fc1a35f651",
+   "op": "CON",
+   "line": 275,
+   "before": "private final Field f72_WS_EDIT_CURRENCY_9_2_F = Field.numericEdited(s_WS_MISC_STORAGE, 498, 15, \"+ZZZ,ZZZ,ZZZ.99\", false);",
+   "after": "private final Field f72_WS_EDIT_CURRENCY_9_2_F = Field.numericEdited(s_WS_MISC_STORAGE, 499, 15, \"+ZZZ,ZZZ,ZZZ.99\", false);",
+   "verdict": "equivalent",
+   "reason": "WS-EDIT-CURRENCY-9-2-F is never referenced by the PROCEDURE DIVISION. Declaring it one byte later only lets its initial fill write over the first byte of the next item, which INITIALIZE WS-MISC-STORAGE resets before anything reads it.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "c7ad4aca88",
+   "op": "CON",
+   "line": 293,
+   "before": "private final Field f107_CCARD_ERROR_MSG = Field.alphanumeric(s_CC_WORK_AREAS, 27, 75, false);",
+   "after": "private final Field f107_CCARD_ERROR_MSG = Field.alphanumeric(s_CC_WORK_AREAS, 28, 75, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads CCARD-ERROR-MSG or bytes 27-102 of CC-WORK-AREAS (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "fad07bafe3",
+   "op": "CON",
+   "line": 321,
+   "before": "private final Field f212_DFHPF11 = Field.alphanumeric(s_DFHAID, 22, 1, false);",
+   "after": "private final Field f212_DFHPF11 = Field.alphanumeric(s_DFHAID, 22, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF11 at (22, 2) as without (EIBAID is compared only with nothing) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "93ac5ddd8a",
+   "op": "CON",
+   "line": 363,
+   "before": "private final Field f286_ERRMSGL = Field.binary(s_CTRTUPAI, 280, 4, 0, true, false);",
+   "after": "private final Field f286_ERRMSGL = Field.binary(s_CTRTUPAI, 281, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "Only ERRMSGL is moved one byte. The program sets no cursor or length on ERRMSG and never tests it, so neither the two bytes written there on RECEIVE nor those read on SEND (never -1) affect the screen or a branch.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "0c6a6ed665",
+   "op": "CON",
+   "line": 368,
+   "before": "private final Field f297_FKEYSI = Field.alphanumeric(s_CTRTUPAI, 372, 21, false);",
+   "after": "private final Field f297_FKEYSI = Field.alphanumeric(s_CTRTUPAI, 373, 21, false);",
+   "verdict": "equivalent",
+   "reason": "FKEYSI is moved one byte. FKEYS is a protected output line and no statement reads FKEYSI, so where its received value is stored is never observed.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "0421dfb75b",
+   "op": "CON",
+   "line": 388,
+   "before": "private final Field f337_CURDATEC = Field.alphanumeric(s_CTRTUPAI, 73, 1, false);",
+   "after": "private final Field f337_CURDATEC = Field.alphanumeric(s_CTRTUPAI, 74, 1, false);",
+   "verdict": "equivalent",
+   "reason": "CURDATEC, the colour byte of CURDATE, is read one byte further on. The program sets neither that byte nor its neighbour after MOVE LOW-VALUES TO CTRTUPAO, so both send the same value.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "6713e7b5e3",
+   "op": "CON",
+   "line": 407,
+   "before": "private final Field f375_INFOMSGH = Field.alphanumeric(s_CTRTUPAI, 233, 1, false);",
+   "after": "private final Field f375_INFOMSGH = Field.alphanumeric(s_CTRTUPAI, 233, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: truncated: INFOMSGH is only ever moved whole into alphanumeric items of at most 1 bytes, so its 1 or 2 bytes give them the same leading bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "3ee4f4b9c7",
+   "op": "AOR",
+   "line": 695,
+   "before": "d.setCarddemoCommarea(out_CarddemoCommarea(s, base + 0));",
+   "after": "d.setCarddemoCommarea(out_CarddemoCommarea(s, base - 0));",
+   "verdict": "equivalent",
+   "reason": "base + 0 and base - 0 are the same offset for the CARDDEMO-COMMAREA sub-record.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "cca47101ca",
+   "op": "AOR",
+   "line": 709,
+   "before": "Cobol.move(d.getTtupChangeAction() == null ? \"\" : d.getTtupChangeAction(), Field.alphanumeric(s, base + 0, 1, false), CS);",
+   "after": "Cobol.move(d.getTtupChangeAction() == null ? \"\" : d.getTtupChangeAction(), Field.alphanumeric(s, base - 0, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Subtracting zero instead of adding it gives the same offset for TTUP-CHANGE-ACTION.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "a84e4bb442",
+   "op": "DEL",
+   "line": 733,
+   "before": "System.arraycopy(IMAGE_s_SEC_USER_DATA, 0, s_SEC_USER_DATA.bytes, 0, IMAGE_s_SEC_USER_DATA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_SEC_USER_DATA, 0, s_SEC_USER_DATA.bytes, 0, IMAGE_s_SEC_USER_DATA.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_SEC_USER_DATA's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "19bd00515d",
+   "op": "DEL",
+   "line": 763,
+   "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
+   "verdict": "equivalent",
+   "reason": "The DFHEIBLK image is not copied in, but every EIB field the program reads (EIBCALEN, EIBAID, EIBTRNID, EIBRESP, EIBRESP2) is set by task start or by the command before it is read.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "13cfdde0a8",
+   "op": "LIT",
+   "line": 771,
+   "before": "f90_LIT_ADMINMAPSET = \"COADM01\";",
+   "after": "f90_LIT_ADMINMAPSET = \"XOADM01\";",
+   "verdict": "equivalent",
+   "reason": "LIT-ADMINMAPSET is declared with a value and never referenced by the PROCEDURE DIVISION.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "7c7d965824",
+   "op": "LIT",
+   "line": 806,
+   "before": "f500_DCL_TRC_CAT_DATA_TEXT = \"                                                  \";",
+   "after": "f500_DCL_TRC_CAT_DATA_TEXT = \"X                                                 \";",
+   "verdict": "equivalent",
+   "reason": "DCL-TRC-CAT-DATA-TEXT is a DCLGEN host variable of a table this program never queries; nothing reads it.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "5569f7d261",
+   "op": "DEL",
+   "line": 808,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, f72_WS_EDIT_CURRENCY_9_2_F, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, f72_WS_EDIT_CURRENCY_9_2_F, CS); */",
+   "verdict": "equivalent",
+   "reason": "The ZEROS not moved go to WS-EDIT-CURRENCY-9-2-F, which no statement of the program reads.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "3608cda79c",
+   "op": "DEL",
+   "line": 838,
+   "before": "Cobol.move(task.transid(), f540_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f540_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBTRNID is filled at task start and the program never reads it.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "30920c31af",
+   "op": "LIT",
+   "line": 853,
+   "before": "case \"TRIG\" -> Cobol.move(f198_DFHTRIG, f546_EIBAID, CS);",
+   "after": "case \"XRIG\" -> Cobol.move(f198_DFHTRIG, f546_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "Without the TRIG arm EIBAID keeps its initial value. YYYY-STORE-PFKEY matches neither that nor DFHTRIG, so CCARD-AID is left the same and nothing else reads EIBAID.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "13e4d7d491",
+   "op": "LIT",
+   "line": 876,
+   "before": "case \"PF20\" -> Cobol.move(f221_DFHPF20, f546_EIBAID, CS);",
+   "after": "case \"XF20\" -> Cobol.move(f221_DFHPF20, f546_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "PF20 only selects CCARD-AID-PFK08 in YYYY-STORE-PFKEY. No condition in the program tests PFK08, so an unmatched PF20 is treated the same way: as a key with no function.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "a16cfe6f05",
+   "op": "CON",
+   "line": 1001,
+   "before": "protected int paragraphCount() { return 65; }",
+   "after": "protected int paragraphCount() { return 66; }",
+   "verdict": "unreachable",
+   "reason": "The count only matters when control runs past the last paragraph. The last paragraphs end in EXEC CICS ABEND, which does not return, and every other path leaves through RETURN or XCTL.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "28f4fcec51",
+   "op": "DEL",
+   "line": 1063,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f102_CC_WORK_AREA.storage(), f102_CC_WORK_AREA.offset() + 188, 16, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f102_CC_WORK_AREA.storage(), f102_CC_WORK_AREA.offset() + 188, 16, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "bytes 188..203 of s_CC_WORK_AREAS already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "d639578f19",
+   "op": "AOR",
+   "line": 1080,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f102_CC_WORK_AREA.storage(), f102_CC_WORK_AREA.offset() + 0, 5, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f102_CC_WORK_AREA.storage(), f102_CC_WORK_AREA.offset() - 0, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "offset() + 0 and offset() - 0 address the same five bytes of CC-WORK-AREA.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "2d494d47c9",
+   "op": "CON",
+   "line": 1085,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f102_CC_WORK_AREA.storage(), f102_CC_WORK_AREA.offset() + 102, 75, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f102_CC_WORK_AREA.storage(), f102_CC_WORK_AREA.offset() + 103, 75, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The 75-byte blank fill starts one byte later. The byte left out still holds its initial space at this first statement of the task, and the extra byte at the end is set by the INITIALIZE that follows.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "2041b512ca",
+   "op": "DEL",
+   "line": 1094,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 41, 256, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 41, 256, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE at task start would put spaces in WS-EDIT-ALPHANUM-ONLY, which already holds spaces from its initial state.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "db5d250ce7",
+   "op": "DEL",
+   "line": 1108,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 376, 1, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 376, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The deleted blank is for a one-byte date flag of CSUTLDWY that this program never references.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "745a79d81d",
+   "op": "DEL",
+   "line": 1111,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 379, 8, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 379, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-DATE-FORMAT keeps its VALUE YYYYMMDD instead of blanks. The program copies CSUTLDWY but performs none of the date paragraphs, so the item is never read.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "bfe9344e0e",
+   "op": "DEL",
+   "line": 1146,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f501_CARDDEMO_COMMAREA.storage(), f501_CARDDEMO_COMMAREA.offset() + 12, 4, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f501_CARDDEMO_COMMAREA.storage(), f501_CARDDEMO_COMMAREA.offset() + 12, 4, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "On the fresh-entry path CDEMO-TO-TRANID has not been written since the task began, so it already holds the spaces INITIALIZE would move.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "ea0790c396",
+   "op": "DEL",
+   "line": 1149,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f501_CARDDEMO_COMMAREA.storage(), f501_CARDDEMO_COMMAREA.offset() + 32, 1, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f501_CARDDEMO_COMMAREA.storage(), f501_CARDDEMO_COMMAREA.offset() + 32, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "CDEMO-USER-TYPE still holds its initial space when INITIALIZE CARDDEMO-COMMAREA runs, so skipping that move changes no byte.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "8dd23d4a2c",
+   "op": "ROR",
+   "line": 1215,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is -1 or a HANDLE label's paragraph, 63 at the lowest, so `to > 0` takes the same jumps as `to >= 0` (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "0b1e58d787",
+   "op": "DEL",
+   "line": 1220,
+   "before": "Cobol.store(f566_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr2)), false, CS);",
+   "after": "/* Cobol.store(f566_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr2)), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f566_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7aafb16009",
+   "op": "DEL",
+   "line": 1245,
+   "before": "Cobol.store(f567_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS);",
+   "after": "/* Cobol.store(f567_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBRESP2 is stored after a failed XCTL and no statement of the program reads EIBRESP2.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "7509f4a7ff",
+   "op": "CON",
+   "line": 1248,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to >= 1) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "condition() returns the number of the handler paragraph, or -1. The only handler is ABEND-ROUTINE, far from paragraph 0, so the changed comparison on the XCTL response selects the same branch for every value it can return.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "18a7637f91",
+   "op": "AOR",
+   "line": 1252,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f523_WS_THIS_PROGCOMMAREA.storage(), f523_WS_THIS_PROGCOMMAREA.offset() + 0, 1, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f523_WS_THIS_PROGCOMMAREA.storage(), f523_WS_THIS_PROGCOMMAREA.offset() - 0, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Zero added or subtracted: the same first byte of WS-THIS-PROGCOMMAREA is blanked.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "e5de64cb39",
+   "op": "AOR",
+   "line": 1257,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 0, 9, 0, true, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() - 0, 9, 0, true, false), CS);",
+   "verdict": "equivalent",
+   "reason": "offset() - 0 is offset() + 0, so INITIALIZE zeroes the same binary item.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "b4dc7d59c9",
+   "op": "DEL",
+   "line": 1263,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 297, 4, 0, true), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 297, 4, 0, true), CS); */",
+   "verdict": "equivalent",
+   "reason": "This second INITIALIZE WS-MISC-STORAGE follows the one at task start with no write to WS-EDIT-ALPHANUM-LENGTH between, so the item is already zero.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "333ba3d2c8",
+   "op": "DEL",
+   "line": 1264,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 300, 1, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 300, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-EDIT-ALPHANUM-ONLY-FLAGS was blanked at task start and no edit paragraph has run before this INITIALIZE, so the skipped move would rewrite a space with a space.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "ff43d32670",
+   "op": "CON",
+   "line": 1268,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 312, 40, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 313, 40, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The 40-byte blank of WS-STRING-OUT starts one byte late. The byte skipped is still blank from the task-start INITIALIZE, and the extra byte belongs to the next item, blanked by the following move.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "ccfe052afb",
+   "op": "DEL",
+   "line": 1274,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 364, 8, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 364, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The 8-byte item at offset 364 has not been written since the task-start INITIALIZE, so it is still blank on reaching this one.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "6720f2eecf",
+   "op": "DEL",
+   "line": 1285,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 467, 1, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 467, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-DATACHANGED-FLAG is only set by the input edits, which run after this INITIALIZE; it still holds the space from task start.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "e85a17076e",
+   "op": "LIT",
+   "line": 1293,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 498, 15, \"+ZZZ,ZZZ,ZZZ.99\", false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.numericEdited(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 498, 15, \"XZZZ,ZZZ,ZZZ.99\", false), CS);",
+   "verdict": "equivalent",
+   "reason": "The changed picture fills WS-EDIT-CURRENCY-9-2-F during INITIALIZE; no statement of the program reads that item.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "7a87d3ac57",
+   "op": "NEG",
+   "line": 1368,
+   "before": "if (true) return GOTO | 1;",
+   "after": "if (!(true)) return GOTO | 1;",
+   "verdict": "equivalent",
+   "reason": "The negated test skips GOTO 1 and reaches the end of the first paragraph, which itself returns 1: control continues at the same paragraph.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "67d3288d3a",
+   "op": "COR",
+   "line": 1399,
+   "before": "if (((((isCcardAidPfk03() || (isCcardAidEnter() && !(isTtupConfirmDelete()))) || (isCcardAidPfk04() && (isTtupShowDetails() || isTtupConfirmDelete()))) || (isCcardAidPfk05() && ((isTtupChangesOkNotConfirmed() || isTtupDetailsNotFound()) || isTtupDeleteInProgress()))) || (isCcardAidPfk12() && ((((isTtupChangesOkNotConfirmed() || isTtupShowDetails()) || isTtupDetailsNotFound()) || isTtupConfirmDelete()) || isTtupCreateNewRecord())))) {",
+   "after": "if (((((isCcardAidPfk03() || (isCcardAidEnter() && !(isTtupConfirmDelete()))) || (isCcardAidPfk04() && (isTtupShowDetails() || isTtupConfirmDelete()))) || (isCcardAidPfk05() && ((isTtupChangesOkNotConfirmed() || isTtupDetailsNotFound()) || isTtupDeleteInProgress()))) || (isCcardAidPfk12() && ((((isTtupChangesOkNotConfirmed() && isTtupShowDetails()) || isTtupDetailsNotFound()) || isTtupConfirmDelete()) || isTtupCreateNewRecord())))) {",
+   "verdict": "equivalent",
+   "reason": "PF12 with SHOW-DETAILS or OK-NOT-CONFIRMED can now flag an invalid key and set that message. With SHOW-DETAILS the state is reset and WS-MISC-STORAGE initialized before the send; otherwise 2000-DECIDE-ACTION clears or overwrites the message. PFK-INVALID itself is never tested.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "6bda760011",
+   "op": "LIT",
+   "line": 1711,
+   "before": "Cobol.inspect(f74_WS_EDIT_ALPHANUMERIC_2, CS, Cobol.Clause.replace(Cobol.Mode.ALL, \" \", \"0\", CS));",
+   "after": "Cobol.inspect(f74_WS_EDIT_ALPHANUMERIC_2, CS, Cobol.Clause.replace(Cobol.Mode.ALL, \" \", \"X\", CS));",
+   "verdict": "equivalent",
+   "reason": "WS-EDIT-ALPHANUMERIC-2 has just received the two digits of numeric WS-EDIT-NUMERIC-2, so it holds no space for INSPECT to replace.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "e03a129dd5",
+   "op": "LIT",
+   "line": 1927,
+   "before": "Cobol.move(\"0001\", f457_ABEND_CODE, CS);",
+   "after": "Cobol.move(\"X001\", f457_ABEND_CODE, CS);",
+   "verdict": "equivalent",
+   "reason": "ABEND-ROUTINE moves 9999 to ABEND-CODE before anything sends or reports it, so the value set here is never seen.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "f95771f04f",
+   "op": "COR",
+   "line": 2021,
+   "before": "} else if ((isTtupShowDetails()) || (isTtupConfirmDelete()) || (isTtupDeleteFailed()) || (isTtupDeleteDone()) || (isTtupChangesBackedOut())) {",
+   "after": "} else if ((isTtupShowDetails()) && (isTtupConfirmDelete()) || (isTtupDeleteFailed()) || (isTtupDeleteDone()) || (isTtupChangesBackedOut())) {",
+   "verdict": "equivalent",
+   "reason": "With the OR turned into AND, SHOW-DETAILS and CONFIRM-DELETE fall to WHEN OTHER, which performs the same 3202-SHOW-ORIGINAL-VALUES.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "3b451f5fea",
+   "op": "COR",
+   "line": 2185,
+   "before": "if ((isTtupDetailsNotFetched()) || (isTtupDetailsNotFound()) || (isTtupInvalidSearchKeys()) || (isFlgTranfilterNotOk()) || (isFlgTranfilterBlank()) || (isTtupChangesOkayedAndDone()) || ((isTtupChangesBackedOut() && (Cobol.compareFigurative(f528_TTUP_OLD_TTYP_TYPE, Figurative.LOW_VALUES, CS) == 0 || Cobol.compareFigurative(f528_TTUP_OLD_TTYP_TYPE, Figurative.SPACES, CS) == 0)))) {",
+   "after": "if ((isTtupDetailsNotFetched()) && (isTtupDetailsNotFound()) || (isTtupInvalidSearchKeys()) || (isFlgTranfilterNotOk()) || (isFlgTranfilterBlank()) || (isTtupChangesOkayedAndDone()) || ((isTtupChangesBackedOut() && (Cobol.compareFigurative(f528_TTUP_OLD_TTYP_TYPE, Figurative.LOW_VALUES, CS) == 0 || Cobol.compareFigurative(f528_TTUP_OLD_TTYP_TYPE, Figurative.SPACES, CS) == 0)))) {",
+   "verdict": "equivalent",
+   "reason": "A state the first cursor arm no longer matches also matches none of the later arms, so WHEN OTHER places the cursor on TRTYPCD, the field the first arm chose.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "3f9ed4e025",
+   "op": "COR",
+   "line": 2185,
+   "before": "if ((isTtupDetailsNotFetched()) || (isTtupDetailsNotFound()) || (isTtupInvalidSearchKeys()) || (isFlgTranfilterNotOk()) || (isFlgTranfilterBlank()) || (isTtupChangesOkayedAndDone()) || ((isTtupChangesBackedOut() && (Cobol.compareFigurative(f528_TTUP_OLD_TTYP_TYPE, Figurative.LOW_VALUES, CS) == 0 || Cobol.compareFigurative(f528_TTUP_OLD_TTYP_TYPE, Figurative.SPACES, CS) == 0)))) {",
+   "after": "if ((isTtupDetailsNotFetched()) || (isTtupDetailsNotFound()) && (isTtupInvalidSearchKeys()) || (isFlgTranfilterNotOk()) || (isFlgTranfilterBlank()) || (isTtupChangesOkayedAndDone()) || ((isTtupChangesBackedOut() && (Cobol.compareFigurative(f528_TTUP_OLD_TTYP_TYPE, Figurative.LOW_VALUES, CS) == 0 || Cobol.compareFigurative(f528_TTUP_OLD_TTYP_TYPE, Figurative.SPACES, CS) == 0)))) {",
+   "verdict": "equivalent",
+   "reason": "Dropping TTUP-DETAILS-NOT-FOUND from the first cursor arm sends it past the description arms, whose flags are not set there, to WHEN OTHER, which moves -1 to the same TRTYPCDL.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "e7f15df216",
+   "op": "COR",
+   "line": 2211,
+   "before": "if (((((isTtupDetailsNotFetched() || isTtupDetailsNotFound()) || isTtupInvalidSearchKeys()) || isFlgTranfilterBlank()) || isFlgTranfilterNotOk())) {",
+   "after": "if (((((isTtupDetailsNotFetched() && isTtupDetailsNotFound()) || isTtupInvalidSearchKeys()) || isFlgTranfilterBlank()) || isFlgTranfilterNotOk())) {",
+   "verdict": "equivalent",
+   "reason": "In the not-fetched and not-found states no description flag is set (1230 sets them only when the state becomes CHANGES-NOT-OK), so not skipping the attribute settings changes no attribute.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "8fa0d1f076",
+   "op": "LIT",
+   "line": 2331,
+   "before": "if (!Cobol.text(f106_CCARD_NEXT_MAP, CS).strip().equals(\"CTRTUPA\")) throw new Hole(\"MAP \" + Cobol.text(f106_CCARD_NEXT_MAP, CS).strip() + \": not the map of CTRTUPAO\");",
+   "after": "if (!Cobol.text(f106_CCARD_NEXT_MAP, CS).strip().equals(\"CTRTUPA\")) throw new Hole(\"MAP \" + Cobol.text(f106_CCARD_NEXT_MAP, CS).strip() + \"X not the map of CTRTUPAO\");",
+   "verdict": "unreachable",
+   "reason": "The text is that of the guard for a map name other than CTRTUPA. 3400-SEND-SCREEN is only reached after CTRTUPA was moved to CCARD-NEXT-MAP, so the guard never fires.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "4c787b2d14",
+   "op": "CON",
+   "line": 2383,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f526_TTUP_OLD_DETAILS.storage(), f526_TTUP_OLD_DETAILS.offset() + 0, 2, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f526_TTUP_OLD_DETAILS.storage(), f526_TTUP_OLD_DETAILS.offset() + 0, 3, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The extra third byte blanked is the first byte of the old description, which the same INITIALIZE TTUP-OLD-DETAILS blanks next.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "e26a990420",
+   "op": "ROR",
+   "line": 2511,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "condition() returns the number of the handler paragraph, or -1. The only handler is ABEND-ROUTINE, far from paragraph 0, so the changed comparison on the command in 3400-SEND-SCREEN selects the same branch for every value it can return.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "1f6171b2d0",
+   "op": "ROR",
+   "line": 2574,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "condition() returns the number of the handler paragraph, or -1. The only handler is ABEND-ROUTINE, far from paragraph 0, so the changed comparison on the command in this paragraph selects the same branch for every value it can return.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "ff6b0e51ab",
+   "op": "NEG",
+   "line": 2582,
+   "before": "if (true) return GOTO | 58;",
+   "after": "if (!(true)) return GOTO | 58;",
+   "verdict": "equivalent",
+   "reason": "The negated test skips GOTO 58 and reaches the statement after it, which returns 58, so the same paragraph runs next.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "7db9a6958a",
+   "op": "LIT",
+   "line": 2633,
+   "before": "Cobol.move(\"PFK01\", f103_CCARD_AID, CS);",
+   "after": "Cobol.move(\"XFK01\", f103_CCARD_AID, CS);",
+   "verdict": "equivalent",
+   "reason": "f103_CCARD_AID at line 2633 is unconditionally overwritten by f103_CCARD_AID at line 2636 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "37d9839315",
+   "op": "LIT",
+   "line": 2654,
+   "before": "Cobol.move(\"PFK08\", f103_CCARD_AID, CS);",
+   "after": "Cobol.move(\"XFK08\", f103_CCARD_AID, CS);",
+   "verdict": "equivalent",
+   "reason": "f103_CCARD_AID at line 2654 is unconditionally overwritten by f103_CCARD_AID at line 2657 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "7a6dc738aa",
+   "op": "LIT",
+   "line": 2656,
+   "before": "Cobol.move(\"PA2  \", f103_CCARD_AID, CS);",
+   "after": "Cobol.move(\"XA2  \", f103_CCARD_AID, CS);",
+   "verdict": "equivalent",
+   "reason": "The changed literal is the CCARD-AID value for PA2. No condition tests CCARD-AID-PA2, and neither spelling equals a value the program does test.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "42eb93b035",
+   "op": "LIT",
+   "line": 2677,
+   "before": "Cobol.move(\"PFK07\", f103_CCARD_AID, CS);",
+   "after": "Cobol.move(\"XFK07\", f103_CCARD_AID, CS);",
+   "verdict": "equivalent",
+   "reason": "The changed literal is the CCARD-AID value for PF7. The program has no condition on PFK07, so both spellings match none of the tested keys.",
+   "tried": [
+    "add-description-only-keeps-key",
+    "edit-description-same-length",
+    "enter-from-admin-dirty-commarea",
+    "enter-short-key-searches",
+    "enter-unknown-state-unchanged",
+    "pf12-cancels-update-unchanged-key",
+    "pf18-on-details",
+    "pf24-cancels-update",
+    "pf5-on-not-found-dirty",
+    "trigger-aid-on-details"
+   ]
+  },
+  {
+   "id": "fd00e43585",
+   "op": "DEL",
+   "line": 2728,
+   "before": "Cobol.store(f566_EIBRESP, BigDecimal.valueOf(planned28[0]), false, CS);",
+   "after": "/* Cobol.store(f566_EIBRESP, BigDecimal.valueOf(planned28[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f566_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  }
+ ]
+}

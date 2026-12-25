@@ -20,7 +20,8 @@ The model (IBM z/OS DFSMS Access Method Services Commands, SC23-6846-60: "REPRO"
   (the default) is a KSDS, NONINDEXED an ESDS, NUMBERED a fixed-length relative record data set (RRDS; no KEYS, and
   average = maximum), which the log line says (`DEFINE CLUSTER n NUMBERED`). A name already in the catalog is code 12 (duplicate data set name) and the
   catalog is unchanged. Allocation (VOLUMES, CYLINDERS, TRACKS, RECORDS, MEGABYTES, KILOBYTES, SHAREOPTIONS, FREESPACE,
-  SPEED, RECOVERY, UNIQUE, SUBALLOCATION) always succeeds and has no effect the model reads.
+  SPEED, RECOVERY, UNIQUE, SUBALLOCATION) always succeeds and has no effect the model reads. A cluster's LOG(NONE) or
+  LOG(UNDO) (its recoverability under RLS / CICS) is likewise read by nothing here; LOG(ALL) is refused.
 * DEFINE ALTERNATEINDEX (NAME(n) RELATE(base) KEYS(length offset) [UNIQUEKEY | NONUNIQUEKEY] [UPGRADE] RECORDSIZE(avg
   max) ...), DEFINE PATH (NAME(n) PATHENTRY(aix) [UPDATE | NOUPDATE]) and BLDINDEX INDATASET(base) OUTDATASET(aix)
   ("DEFINE ALTERNATEINDEX", "DEFINE PATH", "BLDINDEX"; SC23-6846-60). An alternate index is related to a cataloged
@@ -28,7 +29,8 @@ The model (IBM z/OS DFSMS Access Method Services Commands, SC23-6846-60: "REPRO"
   builds it (code 0): reading the base through the path (`path_records`, or REPRO INDATASET(path) as input) gives the
   base's records in alternate-key order, records sharing a key in the order the base holds them, which is how BLDINDEX
   sorts the pointers. DATA(NAME(n)) / INDEX(NAME(n)) components on a DEFINE are names only, and ERASE / NOERASE and
-  a comma between operands are accepted.
+  a comma between operands are accepted. A cluster's KEYS and RECORDSIZE may be stated on its DATA component instead
+  (refused when stated on both).
 * REPRO INFILE(dd) | INDATASET(cluster)  OUTFILE(dd) | OUTDATASET(cluster): copies every record, fixed length. A KSDS
   is read, and a sequential or ESDS source is loaded into an EMPTY KSDS, in ascending key order (a source out of order
   or holding a duplicate key is refused: IBM reports an error the model does not state); an ESDS is read in arrival
@@ -93,7 +95,7 @@ _MAX_SET = 16
 _HANDLED = ("REPRO", "DELETE", "DEFINE", "SET", "IF", "BLDINDEX")
 _KIND = {"AIX": "ALTERNATEINDEX", "GDG": "GENERATIONDATAGROUP"}
 # DEFINE operands by entry kind: the ones that carry a value, and the flag groups (flag -> (group, canonical flag))
-_VALUED = {"CLUSTER": ("NAME", "KEYS", "RECORDSIZE"), "ALTERNATEINDEX": ("NAME", "RELATE", "KEYS", "RECORDSIZE"),
+_VALUED = {"CLUSTER": ("NAME", "KEYS", "RECORDSIZE", "LOG"), "ALTERNATEINDEX": ("NAME", "RELATE", "KEYS", "RECORDSIZE"),
            "PATH": ("NAME", "PATHENTRY"), "GENERATIONDATAGROUP": ("NAME", "LIMIT")}  # fmt: skip
 _ORG = "organisation"
 _UNIQ = "key uniqueness"
@@ -120,8 +122,9 @@ _MAX_LIMIT = 255  # LIMIT without EXTENDED
 _LIMIT = "LIMIT"
 _AIX_HEADER = 5  # bytes ahead of the alternate key in an alternate index record (ASSUMED, register F6)
 ASSUMABLE = frozenset({"IDC1646I", "SYSOUT-REPRO"})  # refusals `run(assume=...)` may replace with an ASSUMED outcome
-# DEFINE CLUSTER / ALTERNATEINDEX allocation: accepted, no effect the model reads (abbreviation -> keyword)
-_ALLOC = {"VOLUMES": "VOLUMES", "VOL": "VOLUMES", "CYLINDERS": "CYLINDERS", "CYL": "CYLINDERS", "TRACKS": "TRACKS",
+# DEFINE CLUSTER / ALTERNATEINDEX allocation: accepted, no effect the model reads (abbreviation -> keyword; IBM's
+# "Positional and keyword parameters" page writes VOLUME as the keyword)
+_ALLOC = {"VOLUMES": "VOLUMES", "VOL": "VOLUMES", "VOLUME": "VOLUMES", "CYLINDERS": "CYLINDERS", "CYL": "CYLINDERS", "TRACKS": "TRACKS",
           "TRK": "TRACKS", "RECORDS": "RECORDS", "REC": "RECORDS", "MEGABYTES": "MEGABYTES", "MB": "MEGABYTES",
           "KILOBYTES": "KILOBYTES", "KB": "KILOBYTES", "SHAREOPTIONS": "SHAREOPTIONS", "SHR": "SHAREOPTIONS",
           "FREESPACE": "FREESPACE", "FSPC": "FREESPACE", "SPEED": "SPEED", "RECOVERY": "RECOVERY", "UNIQUE": "UNIQUE",
@@ -439,8 +442,10 @@ class _Step:
             self.end(0, f"DELETE {name}")
 
     # -- DEFINE CLUSTER / ALTERNATEINDEX / PATH ----------------------------------------------------------------
-    def _components(self, ops: list[_Op], kind: str) -> list[str]:
-        """The DATA / INDEX component names after the entry's own parenthesised group (naming only)."""
+    def _components(self, ops: list[_Op], kind: str) -> tuple[list[str], dict[str, list[_Op]]]:
+        """The DATA / INDEX component names after the entry's own parenthesised group, and the KEYS / RECORDSIZE a
+        cluster states on its DATA component."""
+        attrs: dict[str, list[_Op]] = {}
         names: list[str] = []
         seen: set[str] = set()
         for op in ops:
@@ -454,11 +459,21 @@ class _Step:
             seen.add(op.name)
             # CONTROLINTERVALSIZE(n) / CISZ(n) sizes the component's control interval: an allocation detail with no effect
             # on the records or the catalog (SC23-6846-60, "DEFINE CLUSTER", DATA / INDEX parameters).
-            inner = [i for i in op.args or [] if not _is_cisz(i)]
+            inner = []
+            for i in op.args or []:
+                key = "RECORDSIZE" if i.name == "RECSZ" else i.name
+                # KEYS and RECORDSIZE describe the data component: IBM accepts them there as well as on CLUSTER
+                # (SC23-6846-60, "DEFINE CLUSTER", DATA parameters).
+                if kind == "CLUSTER" and op.name == "DATA" and key in ("KEYS", "RECORDSIZE") and i.args is not None:
+                    if key in attrs:
+                        raise Refused(f"the IDCAMS DEFINE CLUSTER DATA {key} parameter twice")
+                    attrs[key] = i.args
+                elif not _is_cisz(i):
+                    inner.append(i)
             if len(inner) != 1 or inner[0].name != "NAME" or inner[0].args is None or len(inner[0].args) != 1:
                 raise Refused(f"the IDCAMS DEFINE {kind} {op.name} component operand (only NAME(one name) is modelled)")
             names.append(_entry(inner[0].args[0].name, f"DEFINE {kind} {op.name} NAME"))
-        return names
+        return names, attrs
 
     def _scan(self, kind: str, args: list[_Op]) -> tuple[dict[str, list[_Op]], dict[str, str]]:
         got: dict[str, list[_Op]] = {}
@@ -492,8 +507,12 @@ class _Step:
                 f"the IDCAMS DEFINE {ops[0].name if ops else '(nothing)'} (only DEFINE CLUSTER, ALTERNATEINDEX and PATH"
                 ", plus GENERATIONDATAGROUP, are modelled)"
             )
-        comps = self._components(ops[1:], kind)
+        comps, attrs = self._components(ops[1:], kind)
         got, flags = self._scan(kind, ops[0].args or [])
+        for key, value in attrs.items():
+            if key in got:
+                raise Refused(f"the IDCAMS DEFINE CLUSTER {key} on both CLUSTER and DATA (which wins is not modelled)")
+            got[key] = value
         name = _entry(got["NAME"][0].name, f"DEFINE {kind} NAME")
         if kind == "PATH":
             self._define_path(name, got, flags)
@@ -501,6 +520,10 @@ class _Step:
         if kind == "GENERATIONDATAGROUP":
             self._define_gdg(name, got, flags)
             return
+        # LOG(NONE | UNDO) sets whether RLS / CICS may back out changes (SC23-6846-60, "DEFINE CLUSTER", LOG): no
+        # effect on the records a batch step reads or writes. LOG(ALL) also needs a LOGSTREAMID, and stays refused.
+        if "LOG" in got and [(o.name, o.args) for o in got["LOG"]] not in ([("NONE", None)], [("UNDO", None)]):
+            raise Refused(f"the IDCAMS DEFINE {kind} LOG value (only NONE or UNDO is modelled)")
         if "RECORDSIZE" not in got:
             raise Refused(f"the IDCAMS DEFINE {kind} without RECORDSIZE (the default is not modelled)")
         avg, mx = _pair(got["RECORDSIZE"], "RECORDSIZE")

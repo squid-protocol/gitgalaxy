@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -435,6 +435,51 @@
    "reason": "caBack is a no-op runnable for ZECSPLT because it has no COMMAREA; omitting caBack.run() has no effect."
   },
   {
+   "id": "8cf7ef4d22",
+   "op": "DEL",
+   "line": 104,
+   "before": "Cobol.putText(Field.alphanumeric(s_URI_PATH, 0, 256, false), f22_URI_PATH, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_URI_PATH, 0, 256, false), f22_URI_PATH, CS); */",
+   "verdict": "equivalent",
+   "reason": "pack_f22 need not copy f22 into storage: f22 was taken from that storage by the previous unpack, or both are still blank.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "987c527c2e",
+   "op": "CON",
+   "line": 104,
+   "before": "Cobol.putText(Field.alphanumeric(s_URI_PATH, 0, 256, false), f22_URI_PATH, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_URI_PATH, 0, 257, false), f22_URI_PATH, CS);",
+   "verdict": "equivalent",
+   "reason": "The pad written by pack_f22 extends one byte past URI-PATH; only 256 bytes are unpacked.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
+   "id": "4d68662af1",
+   "op": "CON",
+   "line": 105,
+   "before": "return Field.alphanumeric(s_URI_PATH, 0, 256, false);",
+   "after": "return Field.alphanumeric(s_URI_PATH, 0, 257, false);",
+   "verdict": "equivalent",
+   "reason": "pack_f22 returns 257 bytes for URI-PATH PIC X(256); the 255-byte urimap path is padded one byte further into nothing that unpack reads.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
    "id": "61c5dbd6c5",
    "op": "LIT",
    "line": 107,
@@ -495,6 +540,32 @@
    "reason": "store() is only invoked for CICS file control operations; ZECSPLT has no file operations."
   },
   {
+   "id": "61e8db5a6f",
+   "op": "CON",
+   "line": 115,
+   "before": "Cobol.putText(Field.alphanumeric(s_URI_TRAN, 0, 4, false), f7_URI_TRAN, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_URI_TRAN, 0, 5, false), f7_URI_TRAN, CS);",
+   "verdict": "equivalent",
+   "reason": "The fifth byte is past the 4-byte item; every user takes only the 4 bytes (START FROM LENGTH 4, unpack_).",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "e65c55210f",
+   "op": "DEL",
+   "line": 115,
+   "before": "Cobol.putText(Field.alphanumeric(s_URI_TRAN, 0, 4, false), f7_URI_TRAN, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_URI_TRAN, 0, 4, false), f7_URI_TRAN, CS); */",
+   "verdict": "equivalent",
+   "reason": "s_URI_TRAN and f7 always hold the same bytes (the image and the initial field are both blank, and f7 is only assigned by unpack_ from the storage), so dropping this sync leaves the same 4 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "cc9525a53a",
    "op": "CON",
    "line": 116,
@@ -511,6 +582,19 @@
    "after": "java.util.Map.entry(\"X000-EXIT\", 12),",
    "verdict": "unreachable",
    "reason": "PARAGRAPHS map is only looked up by paragraph(name) for dynamic condition handling; ZECSPLT uses NOHANDLE exclusively and uses constant integer indices for all PERFORMs."
+  },
+  {
+   "id": "fb74957943",
+   "op": "CON",
+   "line": 116,
+   "before": "return Field.alphanumeric(s_URI_TRAN, 0, 4, false);",
+   "after": "return Field.alphanumeric(s_URI_TRAN, 0, 5, false);",
+   "verdict": "equivalent",
+   "reason": "pack_ returns one byte more, but START FROM is cut to 4 by DetCics.startData, and the putText into it is read back by unpack_ as 4 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "8bcc235605",
@@ -909,6 +993,21 @@
    "reason": "Initial state arraycopy is overwritten or unused before being read in ZECSPLT."
   },
   {
+   "id": "bd554e8404",
+   "op": "LIT",
+   "line": 190,
+   "before": "f22_URI_PATH = \"                                                                                                                                                                                                                                                                \";",
+   "after": "f22_URI_PATH = \"X                                                                                                                                                                                                                                                               \";",
+   "verdict": "equivalent",
+   "reason": "URI-PATH is moved to TD-PATH only after a NORMAL INQUIRE URIMAP NEXT, which has just overwritten the whole field, so its initial value is never seen.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
+   ]
+  },
+  {
    "id": "a1f6271cfb",
    "op": "DEL",
    "line": 199,
@@ -916,6 +1015,19 @@
    "after": "/* System.arraycopy(IMAGE_s_URI_MAP, 0, s_URI_MAP.bytes, 0, IMAGE_s_URI_MAP.length); */",
    "verdict": "equivalent",
    "reason": "Initial working-storage base64 image constants for unused structures or overwritten initial states."
+  },
+  {
+   "id": "ad7624d0dd",
+   "op": "LIT",
+   "line": 199,
+   "before": "f7_URI_TRAN = \"    \";",
+   "after": "f7_URI_TRAN = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "The mutated initial first character reaches f7 only when INQUIRE URIMAP NEXT is not NORMAL, and 2200-START, the one reader of URI-TRAN, runs only for an entry an INQUIRE returned NORMAL, which overwrites all 4 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "41e9f6b423",
@@ -1524,24 +1636,6 @@
    "reason": "caBack is a no-op runnable for ZECSPLT because it has no COMMAREA; omitting caBack.run() has no effect."
   },
   {
-   "id": "19a783d651",
-   "op": "DEL",
-   "line": 301,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "Restoring thread-local compiler options in runTask finally block has no effect on subsequent tests in the isolated run."
-  },
-  {
-   "id": "a780ce186e",
-   "op": "DEL",
-   "line": 302,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "Restoring thread-local compiler options in runTask finally block has no effect on subsequent tests in the isolated run."
-  },
-  {
    "id": "60753a1b5c",
    "op": "DEL",
    "line": 317,
@@ -1552,6 +1646,21 @@
    "tried": [
     "att-facade-bytes",
     "att-facade-exact"
+   ]
+  },
+  {
+   "id": "2207c5e5c1",
+   "op": "DEL",
+   "line": 329,
+   "before": "pack_f22_URI_PATH();",
+   "after": "/* pack_f22_URI_PATH(); */",
+   "verdict": "equivalent",
+   "reason": "URI-PATH storage always equals f22 here (blank at start, and f22 is only reassigned by unpack_f22), so this pack copies identical bytes; the put on a NORMAL inquire packs again itself.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d"
    ]
   },
   {
@@ -1571,6 +1680,19 @@
    "after": "private int[] performThru = new int[65];",
    "verdict": "equivalent",
    "reason": "performDepth and performThru initial capacity are reset per run and exceed the maximum perform nesting depth (4)."
+  },
+  {
+   "id": "babcbd1644",
+   "op": "DEL",
+   "line": 342,
+   "before": "pack_f7_URI_TRAN();",
+   "after": "/* pack_f7_URI_TRAN(); */",
+   "verdict": "equivalent",
+   "reason": "s_URI_TRAN and f7 always hold the same bytes (the image and the initial field are both blank, and f7 is only assigned by unpack_ from the storage), so dropping this sync leaves the same 4 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
   },
   {
    "id": "d78f9be877",

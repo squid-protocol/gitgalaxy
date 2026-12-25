@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "8bacadcfb",
+  "commit": "851b50a29",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -61,6 +61,7 @@
         "carddemo-job-readcust",
         "carddemo-job-readxref",
         "carddemo-job-reprtest",
+        "carddemo-job-s4-first-day",
         "carddemo-job-sorttest",
         "carddemo-job-tcatbalf",
         "carddemo-job-trancatg",
@@ -86,14 +87,16 @@
           "program": "DFSURGU0",
           "kind": "unpublished_output",
           "issue": "#10497"
-        },
-        "FTPJCLS": {
-          "program": "FTP",
-          "kind": "no_oracle",
-          "issue": "#10493"
         }
       },
       "assumed_jobs": {
+        "FTPJCLS": {
+          "cases": [
+            "carddemo-job-ftpjcls"
+          ],
+          "register": "X89",
+          "issue": "#10493"
+        },
         "PRTCATBL": {
           "cases": [
             "carddemo-job-prtcatbl"
@@ -110,10 +113,74 @@
         },
         "TRANIDX": {
           "cases": [
+            "carddemo-job-s4-billpay",
             "carddemo-nightly"
           ],
           "register": "F4",
           "issue": "#10496"
+        },
+        "TXT2PDF1": {
+          "cases": [
+            "carddemo-job-txt2pdf1"
+          ],
+          "register": "X88",
+          "issue": "#11320"
+        }
+      }
+    },
+    "cics-banking-sample-application-cbsa": {
+      "proven_jobs": [
+        "BANKDATA"
+      ],
+      "passing_cases": [
+        "cbsa-job-bankdata"
+      ],
+      "assumed_jobs": {
+        "BTCHSQL": {
+          "cases": [
+            "cbsa-job-btchsql"
+          ],
+          "register": "Q11",
+          "issue": "#11322"
+        }
+      }
+    },
+    "cics-genapp": {
+      "proven_jobs": [
+        "GENAVSAM"
+      ],
+      "passing_cases": [
+        "genapp-job-genavsam"
+      ],
+      "assumed_jobs": {
+        "GENADB2": {
+          "cases": [
+            "genapp-job-genadb2"
+          ],
+          "register": "Q12",
+          "issue": "#11322"
+        }
+      }
+    },
+    "estate-crucible": {
+      "proven_jobs": [
+        "BDLDSET"
+      ],
+      "passing_cases": [
+        "estate-job-bdldset"
+      ]
+    },
+    "example-health-apis": {
+      "proven_jobs": [],
+      "passing_cases": [],
+      "assumed_jobs": {
+        "HCZMDB2": {
+          "cases": [
+            "hcaz-job-hczmdb2",
+            "hcaz-job-hczmdb2-db1s"
+          ],
+          "register": "Q12",
+          "issue": "#11322"
         }
       }
     }
@@ -194,14 +261,14 @@
       "case": "carddemo-job-creastmt-forged",
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [
-        "CREASTMT-FORGED"
+        "CREASTMT"
       ],
-      "steps": 3,
-      "steps_passed": 1,
+      "steps": 4,
+      "steps_passed": 2,
       "verdict": "PROVEN",
       "passed": true,
       "proven_jobs": [
-        "CREASTMT-FORGED"
+        "CREASTMT"
       ],
       "failed_jobs": [],
       "not_reached": [
@@ -308,6 +375,24 @@
       "proven_jobs": [
         "ESDSRRDS"
       ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-ftpjcls",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "FTPJCLS"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "FTPJCLS"
+      ],
+      "proven_jobs": [],
       "failed_jobs": [],
       "not_reached": [],
       "stopped": []
@@ -596,6 +681,81 @@
       "stopped": []
     },
     {
+      "case": "carddemo-job-s4-billpay",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "COMBTRAN",
+        "INTCALC",
+        "POSTTRAN",
+        "S4-BILLPAY",
+        "TRANBKP",
+        "TRANIDX"
+      ],
+      "steps": 8,
+      "steps_passed": 7,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "TRANIDX"
+      ],
+      "proven_jobs": [
+        "COMBTRAN",
+        "INTCALC",
+        "POSTTRAN",
+        "TRANBKP"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-s4-first-day",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "ACCTFILE",
+        "CARDFILE",
+        "COMBTRAN",
+        "CUSTFILE",
+        "DISCGRP",
+        "DUSRSECJ",
+        "INTCALC",
+        "POSTTRAN",
+        "READACCT",
+        "READCARD",
+        "READCUST",
+        "S4-FIRST-DAY",
+        "TCATBALF",
+        "TRANBKP",
+        "TRANREPT",
+        "XREFFILE"
+      ],
+      "steps": 23,
+      "steps_passed": 23,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "ACCTFILE",
+        "CARDFILE",
+        "COMBTRAN",
+        "CUSTFILE",
+        "DISCGRP",
+        "DUSRSECJ",
+        "INTCALC",
+        "POSTTRAN",
+        "READACCT",
+        "READCARD",
+        "READCUST",
+        "S4-FIRST-DAY",
+        "TCATBALF",
+        "TRANBKP",
+        "TRANREPT",
+        "XREFFILE"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
       "case": "carddemo-job-sorttest",
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [
@@ -687,8 +847,8 @@
       "declared_jobs": [
         "TRANREPT"
       ],
-      "steps": 2,
-      "steps_passed": 2,
+      "steps": 4,
+      "steps_passed": 4,
       "verdict": "PROVEN",
       "passed": true,
       "proven_jobs": [
@@ -711,6 +871,24 @@
       "proven_jobs": [
         "TRANTYPE"
       ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-txt2pdf1",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "TXT2PDF1"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "TXT2PDF1"
+      ],
+      "proven_jobs": [],
       "failed_jobs": [],
       "not_reached": [],
       "stopped": []
@@ -796,6 +974,129 @@
         "creastmt-step020",
         "carddemo-cbstm03a"
       ],
+      "stopped": []
+    },
+    {
+      "case": "cbsa-job-bankdata",
+      "corpus": "cics-banking-sample-application-cbsa",
+      "declared_jobs": [
+        "BANKDATA"
+      ],
+      "steps": 3,
+      "steps_passed": 3,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "BANKDATA"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "cbsa-job-btchsql",
+      "corpus": "cics-banking-sample-application-cbsa",
+      "declared_jobs": [
+        "BTCHSQL"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "BTCHSQL"
+      ],
+      "proven_jobs": [],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "estate-job-bdldset",
+      "corpus": "estate-crucible",
+      "declared_jobs": [
+        "BDLDSET"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "BDLDSET"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "genapp-job-genadb2",
+      "corpus": "cics-genapp",
+      "declared_jobs": [
+        "GENADB2"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "GENADB2"
+      ],
+      "proven_jobs": [],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "genapp-job-genavsam",
+      "corpus": "cics-genapp",
+      "declared_jobs": [
+        "GENAVSAM"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "GENAVSAM"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "hcaz-job-hczmdb2",
+      "corpus": "example-health-apis",
+      "declared_jobs": [
+        "HCZMDB2"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "HCZMDB2"
+      ],
+      "proven_jobs": [],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "hcaz-job-hczmdb2-db1s",
+      "corpus": "example-health-apis",
+      "declared_jobs": [
+        "HCZMDB2"
+      ],
+      "steps": 1,
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "HCZMDB2"
+      ],
+      "proven_jobs": [],
+      "failed_jobs": [],
+      "not_reached": [],
       "stopped": []
     }
   ]

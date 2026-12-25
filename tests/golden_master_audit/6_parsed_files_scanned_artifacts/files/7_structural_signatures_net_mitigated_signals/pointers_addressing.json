@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 0,
       "assembly/cosmopolitan/ape.S": 0,
-      "assembly/cosmopolitan/loader.c": 166,
+      "assembly/cosmopolitan/loader.c": 210,
       "assembly/cosmopolitan/notice.inc": 0,
       "assembly/cosmopolitan/start.S": 0
     },
@@ -525,54 +525,54 @@
       "c/SOURCES.md": 0
     },
     "c/cosmopolitan_intrin": {
-      "c/cosmopolitan_intrin/countbits.c": 13
+      "c/cosmopolitan_intrin/countbits.c": 10
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 0,
-      "c/cpython/ceval.c": 873,
-      "c/cpython/compile.c": 673,
-      "c/cpython/dictobject.c": 1995,
-      "c/cpython/frameobject.c": 503,
-      "c/cpython/gc.c": 878,
-      "c/cpython/object.c": 863,
-      "c/cpython/typeobject.c": 3287
+      "c/cpython/ceval.c": 1021,
+      "c/cpython/compile.c": 714,
+      "c/cpython/dictobject.c": 2351,
+      "c/cpython/frameobject.c": 596,
+      "c/cpython/gc.c": 915,
+      "c/cpython/object.c": 976,
+      "c/cpython/typeobject.c": 3856
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0,
       "c/doom/README.TXT": 0,
-      "c/doom/d_main.c": 15,
+      "c/doom/d_main.c": 36,
       "c/doom/doomdef.h": 0,
-      "c/doom/i_system.c": 6,
+      "c/doom/i_system.c": 13,
       "c/doom/m_fixed.c": 0,
       "c/doom/m_fixed.h": 0,
-      "c/doom/p_mobj.c": 364,
-      "c/doom/p_mobj.h": 0,
-      "c/doom/r_bsp.c": 74,
-      "c/doom/r_defs.h": 0,
-      "c/doom/w_wad.c": 38,
-      "c/doom/z_zone.c": 147
+      "c/doom/p_mobj.c": 400,
+      "c/doom/p_mobj.h": 10,
+      "c/doom/r_bsp.c": 92,
+      "c/doom/r_defs.h": 26,
+      "c/doom/w_wad.c": 72,
+      "c/doom/z_zone.c": 201
     },
     "c/freebsd_openpam": {
       "c/freebsd_openpam/pam_acct_mgmt.c": 1
     },
     "c/micropython": {
-      "c/micropython/compile.c": 1260,
+      "c/micropython/compile.c": 1310,
       "c/micropython/compile.h": 6,
-      "c/micropython/emitnative.c": 1177,
-      "c/micropython/gc.c": 270,
-      "c/micropython/gc.h": 27,
-      "c/micropython/modmachine.c": 50,
-      "c/micropython/modmachine.h": 60,
-      "c/micropython/objtype.c": 381,
+      "c/micropython/emitnative.c": 1166,
+      "c/micropython/gc.c": 268,
+      "c/micropython/gc.h": 16,
+      "c/micropython/modmachine.c": 44,
+      "c/micropython/modmachine.h": 46,
+      "c/micropython/objtype.c": 369,
       "c/micropython/objtype.h": 8,
-      "c/micropython/vfs.c": 201,
-      "c/micropython/vfs.h": 44,
-      "c/micropython/vm.c": 223
+      "c/micropython/vfs.c": 206,
+      "c/micropython/vfs.h": 31,
+      "c/micropython/vm.c": 225
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0,
       "c/sqlite/README.md": 0,
-      "c/sqlite/lemon.c": 2640,
+      "c/sqlite/lemon.c": 3033,
       "c/sqlite/parse.y": 417
     },
     "cobol": {
@@ -1171,9 +1171,9 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
-      "cobol/gnucobol_internals/codegen.c": 3479,
-      "cobol/gnucobol_internals/fileio.c": 3005,
-      "cobol/gnucobol_internals/numeric.c": 738,
+      "cobol/gnucobol_internals/codegen.c": 3536,
+      "cobol/gnucobol_internals/fileio.c": 3070,
+      "cobol/gnucobol_internals/numeric.c": 752,
       "cobol/gnucobol_internals/parser.y": 1386,
       "cobol/gnucobol_internals/scanner.l": 134,
       "cobol/gnucobol_internals/syn_misc.at": 0
@@ -1208,50 +1208,50 @@
       "cpp/NVDA/core.py": 0,
       "cpp/NVDA/ensureuv.ps1": 0,
       "cpp/NVDA/espeak.py": 0,
-      "cpp/NVDA/inProcess.cpp": 23,
-      "cpp/NVDA/nvdaControllerInternal.cpp": 16,
+      "cpp/NVDA/inProcess.cpp": 27,
+      "cpp/NVDA/nvdaControllerInternal.cpp": 35,
       "cpp/NVDA/readme.md": 0,
-      "cpp/NVDA/storage.cpp": 442
+      "cpp/NVDA/storage.cpp": 522
     },
     "cpp/godot": {
       "cpp/godot/AUTHORS.md": 0,
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
-      "cpp/godot/editor_node.cpp": 3015,
-      "cpp/godot/editor_node.h": 362,
-      "cpp/godot/gdscript_vm.cpp": 953,
-      "cpp/godot/main.cpp": 914,
-      "cpp/godot/main.h": 11,
-      "cpp/godot/node.cpp": 897,
-      "cpp/godot/node.h": 206,
-      "cpp/godot/object.cpp": 572,
-      "cpp/godot/object.h": 317,
-      "cpp/godot/rendering_server_default.cpp": 101,
-      "cpp/godot/rendering_server_default.h": 72,
-      "cpp/godot/variant.cpp": 559,
-      "cpp/godot/variant.h": 347
+      "cpp/godot/editor_node.cpp": 2824,
+      "cpp/godot/editor_node.h": 225,
+      "cpp/godot/gdscript_vm.cpp": 1062,
+      "cpp/godot/main.cpp": 895,
+      "cpp/godot/main.h": 9,
+      "cpp/godot/node.cpp": 859,
+      "cpp/godot/node.h": 152,
+      "cpp/godot/object.cpp": 518,
+      "cpp/godot/object.h": 358,
+      "cpp/godot/rendering_server_default.cpp": 94,
+      "cpp/godot/rendering_server_default.h": 70,
+      "cpp/godot/variant.cpp": 753,
+      "cpp/godot/variant.h": 203
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 289,
+      "cpp/mlir/flatbuffer_export.cc": 339,
       "cpp/mlir/glob_lit_test.bzl": 0,
-      "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
-      "cpp/mlir/mlir_graph_optimization_pass.cc": 94,
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": 2,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 122,
       "cpp/mlir/stablehlo.cc": 0,
-      "cpp/mlir/tf_mlir_opt_main.cc": 2,
-      "cpp/mlir/tf_tfl_translate.cc": 14
+      "cpp/mlir/tf_mlir_opt_main.cc": 4,
+      "cpp/mlir/tf_tfl_translate.cc": 17
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": 61,
-      "cpp/powertoys/FancyZones.h": 0,
-      "cpp/powertoys/ImageResizerExt.cpp": 0,
-      "cpp/powertoys/centralized_kb_hook.cpp": 8,
+      "cpp/powertoys/FancyZones.cpp": 66,
+      "cpp/powertoys/FancyZones.h": 1,
+      "cpp/powertoys/ImageResizerExt.cpp": 1,
+      "cpp/powertoys/centralized_kb_hook.cpp": 9,
       "cpp/powertoys/logger.cpp": 10,
-      "cpp/powertoys/main.cpp": 6,
-      "cpp/powertoys/powertoy_module.h": 3
+      "cpp/powertoys/main.cpp": 8,
+      "cpp/powertoys/powertoy_module.h": 5
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 0,
-      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 15
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 6
     },
     "crystal": {
       "crystal/SOURCES.md": 0
@@ -1345,7 +1345,7 @@
       "csharp/roslyn/CSharpCompilation.cs": 0,
       "csharp/roslyn/CSharpSyntaxTree.cs": 0,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
-      "csharp/roslyn/LanguageParser.cs": 4,
+      "csharp/roslyn/LanguageParser.cs": 0,
       "csharp/roslyn/License.txt": 0,
       "csharp/roslyn/MethodCompiler.cs": 0,
       "csharp/roslyn/Workspace.cs": 0
@@ -1483,70 +1483,70 @@
       "dockerfile/SOURCES.md": 0
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/buildargs.go": 28,
-      "dockerfile/moby/builder/dockerfile/buildargs_test.go": 6,
-      "dockerfile/moby/builder/dockerfile/builder.go": 16,
+      "dockerfile/moby/builder/dockerfile/buildargs.go": 31,
+      "dockerfile/moby/builder/dockerfile/buildargs_test.go": 10,
+      "dockerfile/moby/builder/dockerfile/builder.go": 30,
       "dockerfile/moby/builder/dockerfile/builder_unix.go": 0,
       "dockerfile/moby/builder/dockerfile/builder_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 4,
-      "dockerfile/moby/builder/dockerfile/copy.go": 2,
-      "dockerfile/moby/builder/dockerfile/copy_test.go": 1,
-      "dockerfile/moby/builder/dockerfile/copy_unix.go": 0,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 12,
+      "dockerfile/moby/builder/dockerfile/copy.go": 21,
+      "dockerfile/moby/builder/dockerfile/copy_test.go": 3,
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": 1,
       "dockerfile/moby/builder/dockerfile/copy_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers.go": 5,
-      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 86,
-      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 0,
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": 37,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 136,
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 1,
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 1,
       "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 0,
-      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 0,
-      "dockerfile/moby/builder/dockerfile/evaluator.go": 9,
-      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 8,
-      "dockerfile/moby/builder/dockerfile/imagecontext.go": 4,
-      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 4,
-      "dockerfile/moby/builder/dockerfile/imageprobe.go": 2,
-      "dockerfile/moby/builder/dockerfile/internals.go": 15,
-      "dockerfile/moby/builder/dockerfile/internals_linux.go": 1,
-      "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 32,
-      "dockerfile/moby/builder/dockerfile/internals_test.go": 20,
-      "dockerfile/moby/builder/dockerfile/internals_windows.go": 5,
-      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 0,
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 1,
+      "dockerfile/moby/builder/dockerfile/evaluator.go": 50,
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 11,
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": 22,
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 19,
+      "dockerfile/moby/builder/dockerfile/imageprobe.go": 9,
+      "dockerfile/moby/builder/dockerfile/internals.go": 43,
+      "dockerfile/moby/builder/dockerfile/internals_linux.go": 2,
+      "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 37,
+      "dockerfile/moby/builder/dockerfile/internals_test.go": 30,
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": 9,
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 1,
       "dockerfile/moby/builder/dockerfile/metrics.go": 0,
-      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 15,
-      "dockerfile/moby/builder/dockerfile/utils_test.go": 0
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 33,
+      "dockerfile/moby/builder/dockerfile/utils_test.go": 2
     },
     "dockerfile/moby/builder/remotecontext": {
-      "dockerfile/moby/builder/remotecontext/archive.go": 2,
-      "dockerfile/moby/builder/remotecontext/detect.go": 0,
-      "dockerfile/moby/builder/remotecontext/detect_test.go": 1,
-      "dockerfile/moby/builder/remotecontext/filehash.go": 2,
+      "dockerfile/moby/builder/remotecontext/archive.go": 7,
+      "dockerfile/moby/builder/remotecontext/detect.go": 6,
+      "dockerfile/moby/builder/remotecontext/detect_test.go": 10,
+      "dockerfile/moby/builder/remotecontext/filehash.go": 3,
       "dockerfile/moby/builder/remotecontext/git.go": 0,
-      "dockerfile/moby/builder/remotecontext/lazycontext.go": 1,
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": 5,
       "dockerfile/moby/builder/remotecontext/mimetype.go": 0,
-      "dockerfile/moby/builder/remotecontext/mimetype_test.go": 0,
-      "dockerfile/moby/builder/remotecontext/remote.go": 0,
-      "dockerfile/moby/builder/remotecontext/remote_test.go": 0,
-      "dockerfile/moby/builder/remotecontext/tarsum_test.go": 0,
-      "dockerfile/moby/builder/remotecontext/utils_test.go": 0
+      "dockerfile/moby/builder/remotecontext/mimetype_test.go": 1,
+      "dockerfile/moby/builder/remotecontext/remote.go": 3,
+      "dockerfile/moby/builder/remotecontext/remote_test.go": 10,
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": 6,
+      "dockerfile/moby/builder/remotecontext/utils_test.go": 1
     },
     "dockerfile/moby/builder/remotecontext/git": {
-      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 1,
-      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 3
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 3,
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 15
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": 0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": 0,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": 1,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": 2,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": 0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 2,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 1,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 12,
       "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 13,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 0,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 2,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 0
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 33,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 6,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 7,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 2
     },
     "dockerfile/moby/builder/remotecontext/urlutil": {
       "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": 0,
-      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": 0
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": 1
     },
     "dockerfile/moby/test_targets": {
       "dockerfile/moby/test_targets/daemon.Dockerfile": 0,
@@ -1744,28 +1744,28 @@
     },
     "go/core": {
       "go/core/PATENTS": 0,
-      "go/core/main.go": 5,
-      "go/core/mgc.go": 86,
+      "go/core/main.go": 8,
+      "go/core/mgc.go": 102,
       "go/core/mutex.go": 3,
-      "go/core/proc.go": 422,
-      "go/core/server.go": 100,
-      "go/core/syscall_linux.go": 246,
-      "go/core/value.go": 414
+      "go/core/proc.go": 625,
+      "go/core/server.go": 243,
+      "go/core/syscall_linux.go": 251,
+      "go/core/value.go": 635
     },
     "go/go_runtime_rand": {
-      "go/go_runtime_rand/rand.go": 10
+      "go/go_runtime_rand/rand.go": 13
     },
     "go/kubernetes": {
-      "go/kubernetes/csi_plugin.go": 25,
-      "go/kubernetes/generic.go": 32,
-      "go/kubernetes/kubelet.go": 10,
+      "go/kubernetes/csi_plugin.go": 85,
+      "go/kubernetes/generic.go": 54,
+      "go/kubernetes/kubelet.go": 21,
       "go/kubernetes/options.go": 0,
-      "go/kubernetes/proxier.go": 47,
-      "go/kubernetes/replica_set.go": 25,
-      "go/kubernetes/scheduler.go": 18
+      "go/kubernetes/proxier.go": 80,
+      "go/kubernetes/replica_set.go": 77,
+      "go/kubernetes/scheduler.go": 46
     },
     "go/kubernetes_kubectl_tls": {
-      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 2
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 7
     },
     "groovy": {
       "groovy/SOURCES.md": 0
@@ -3189,7 +3189,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 24,
-      "objective-c/worldwideweb/HText.c": 246,
+      "objective-c/worldwideweb/HText.c": 309,
       "objective-c/worldwideweb/HyperManager.m": 7,
       "objective-c/worldwideweb/HyperText.h": 0,
       "objective-c/worldwideweb/HyperText.m": 342,
@@ -3863,7 +3863,7 @@
       "python/numpy/generate_ufunc_api.py": 0,
       "python/numpy/generate_umath.py": 0,
       "python/numpy/generate_umath_doc.py": 0,
-      "python/numpy/lapack_litemodule.c": 191,
+      "python/numpy/lapack_litemodule.c": 215,
       "python/numpy/numpy_api.py": 0,
       "python/numpy/symbolic.py": 0,
       "python/numpy/testutils.py": 0,
@@ -4064,13 +4064,13 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
-      "rust/bevy/bevy_ecs_macros.rs": 29,
-      "rust/bevy/bevy_ecs_query.rs": 6,
-      "rust/bevy/bevy_ecs_table.rs": 12,
-      "rust/bevy/bevy_ecs_world.rs": 154,
-      "rust/bevy/bevy_reflect_path.rs": 11,
-      "rust/bevy/bevy_render_phase.rs": 2,
-      "rust/bevy/bevy_schedule_graph.rs": 6
+      "rust/bevy/bevy_ecs_macros.rs": 0,
+      "rust/bevy/bevy_ecs_query.rs": 0,
+      "rust/bevy/bevy_ecs_table.rs": 0,
+      "rust/bevy/bevy_ecs_world.rs": 0,
+      "rust/bevy/bevy_reflect_path.rs": 0,
+      "rust/bevy/bevy_render_phase.rs": 0,
+      "rust/bevy/bevy_schedule_graph.rs": 0
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0,
@@ -4080,58 +4080,58 @@
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 0,
-      "rust/holylang/compile.rs": 1,
-      "rust/holylang/error.rs": 1,
+      "rust/holylang/compile.rs": 0,
+      "rust/holylang/error.rs": 0,
       "rust/holylang/main.rs": 0,
-      "rust/holylang/parser.rs": 14,
-      "rust/holylang/semantic.rs": 6,
-      "rust/holylang/transpiler.rs": 7
+      "rust/holylang/parser.rs": 0,
+      "rust/holylang/semantic.rs": 0,
+      "rust/holylang/transpiler.rs": 0
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
-      "rust/serde/serde_core_de_impls.rs": 198,
-      "rust/serde/serde_core_de_mod.rs": 111,
-      "rust/serde/serde_core_macros.rs": 1,
-      "rust/serde/serde_derive_de.rs": 35,
-      "rust/serde/serde_internals_ast.rs": 6,
-      "rust/serde/serde_internals_attr.rs": 85,
-      "rust/serde/test_annotations.rs": 26
+      "rust/serde/serde_core_de_impls.rs": 0,
+      "rust/serde/serde_core_de_mod.rs": 0,
+      "rust/serde/serde_core_macros.rs": 0,
+      "rust/serde/serde_derive_de.rs": 1,
+      "rust/serde/serde_internals_ast.rs": 0,
+      "rust/serde/serde_internals_attr.rs": 0,
+      "rust/serde/test_annotations.rs": 0
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0,
-      "rust/syn/bigint.rs": 2,
-      "rust/syn/buffer.rs": 34,
-      "rust/syn/classify.rs": 11,
-      "rust/syn/custom_keyword.rs": 8,
-      "rust/syn/custom_punctuation.rs": 9,
-      "rust/syn/data.rs": 15,
-      "rust/syn/derive.rs": 4
+      "rust/syn/bigint.rs": 0,
+      "rust/syn/buffer.rs": 5,
+      "rust/syn/classify.rs": 0,
+      "rust/syn/custom_keyword.rs": 0,
+      "rust/syn/custom_punctuation.rs": 0,
+      "rust/syn/data.rs": 0,
+      "rust/syn/derive.rs": 0
     },
     "rust/tokio": {
-      "rust/tokio/addr_of.rs": 8,
-      "rust/tokio/block_on.rs": 2,
-      "rust/tokio/blocking.rs": 6,
-      "rust/tokio/builder.rs": 47,
+      "rust/tokio/addr_of.rs": 6,
+      "rust/tokio/block_on.rs": 0,
+      "rust/tokio/blocking.rs": 0,
+      "rust/tokio/builder.rs": 0,
       "rust/tokio/config.rs": 0,
       "rust/tokio/fuzz.rs": 0,
-      "rust/tokio/interval.rs": 9,
-      "rust/tokio/lib.rs": 1,
-      "rust/tokio/maybe_done.rs": 5,
+      "rust/tokio/interval.rs": 0,
+      "rust/tokio/lib.rs": 0,
+      "rust/tokio/maybe_done.rs": 0,
       "rust/tokio/tests.rs": 0,
-      "rust/tokio/tokio_mpsc_bounded.rs": 52,
-      "rust/tokio/tokio_named_pipe.rs": 84,
-      "rust/tokio/tokio_udp.rs": 94
+      "rust/tokio/tokio_mpsc_bounded.rs": 0,
+      "rust/tokio/tokio_named_pipe.rs": 12,
+      "rust/tokio/tokio_udp.rs": 20
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": 7
+      "rust/tokio_util_rand/rand.rs": 0
     },
     "rust/wasmtime": {
-      "rust/wasmtime/wasmtime_component_macro.rs": 5,
-      "rust/wasmtime/wasmtime_instance.rs": 47,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 97,
-      "rust/wasmtime/wasmtime_isle_parser.rs": 61,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 621
+      "rust/wasmtime/wasmtime_component_macro.rs": 0,
+      "rust/wasmtime/wasmtime_instance.rs": 4,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 0,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 0,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 36
     },
     "scala": {
       "scala/SOURCES.md": 0
@@ -4177,8 +4177,8 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0,
       "scheme/racket/cpnanopass.ss": 0,
-      "scheme/racket/eval.c": 1157,
-      "scheme/racket/fun.c": 3218,
+      "scheme/racket/eval.c": 1465,
+      "scheme/racket/fun.c": 3895,
       "scheme/racket/io.ss": 0,
       "scheme/racket/schemify.rkt": 0,
       "scheme/racket/thread.rkt": 0

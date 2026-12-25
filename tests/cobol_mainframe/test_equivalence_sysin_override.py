@@ -48,11 +48,18 @@ def test_the_cbpaup0c_scenarios_each_state_a_card_that_differs():
         "checkpoint-freq-compare",
         "expiry-not-numeric",
         "declined-expired",
+        # #11193: det-port survivor runs, on a seeded database or a checkpoint frequency
+        "recent-detail-default",
+        "negative-date-key",
+        "freq-blank-display-each",
+        "freq-inner-blank",
+        "freq-all-zero-digits",
     }
-    assert len({*cards.values(), case["sysin"]}) == 9
-    # the control-card runs inject no file status, bar the frequency card (its CHKP drops the position, so a GN
+    assert len({*cards.values(), case["sysin"]}) == 13  # negative-date-key repeats debug-on's card on other data
+    # the control-card runs inject no file status, bar the frequency cards (their CHKP drops the position, so a GN
     # answers AM to end the step); the rest fail one DL/I call each on the base card
-    assert all(faults[n]["plan"] == [] for n in cards if n != "checkpoint-freq-compare")
+    frequent = {n for n in cards if n == "checkpoint-freq-compare" or n.startswith("freq-")}
+    assert all(faults[n]["plan"] == [] for n in cards if n not in frequent)
     assert {n for n in faults if n not in cards} == {"gn-error", "gnp-error", "dlet-detail-error", "chkp-error"}
     assert all(eq.run_sysin(case, faults[n]) == case["sysin"] for n in faults if n not in cards)
     assert cards["debug-on"].endswith(" Y") and cards["expiry-abend"].startswith("05 ")

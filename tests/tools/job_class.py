@@ -16,12 +16,15 @@ sorts every job in the S1 census (`s1_wired.census_jobs`, the same count as `est
                 GRANT, RACF commands). A data utility in a job with a code-build step copies build output (a link
                 deck, a map), so that job is build.
   (build also holds environment lifecycle, #11321: a job whose only steps start or stop a region or server, a console
-  START / STOP, or drive test traffic. It brings the runtime up or down and touches no business data.)
+  START / STOP, or drive test traffic. It brings the runtime up or down and touches no business data. Since #11320 this
+  also holds SDSF `CEMT SET FIL` open / close lines and a wait step (COBSWAIT).)
   unclassified  a step this rule cannot read (a program that is neither named here nor in the estate, a proc not in
                 the estate, a TSO step whose SYSTSIN is not in-stream or runs a REXX / CLIST, a Db2 runner whose
                 SQL is not in-stream) and no business step to decide the job; or a job whose steps are all neutral
                 (display, wait). Unclassified is its
                 own number and is never folded into either side.
+
+A TSO step that runs `%TXT2PDF` (REXX not in the estate, `REXX_DATA`) is a data step: it converts a data set to PDF.
 
 Named by reading the source (#11321): REXXREPL (zECS's `Source/REXXREPL.exec`) replaces @tokens@ in an install template,
 so a TSO step that EXECs it, with the member in the estate, is a code-build step; OGETX / OPUTX (the DBB ISPF Git client)
@@ -53,6 +56,7 @@ import argparse
 import json
 import re
 import sys
+import tempfile
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -123,7 +127,19 @@ DATA_UTILS: dict[str, str] = {
 }
 NEUTRAL_UTILS: dict[str, str] = {
     "SDSF": "operator display",
-    "COBSWAIT": "wait",
+}
+# A wait step paces a batch stream and reads no data (#11320: CardDemo's WAITSTEP runs COBSWAIT, which only waits): a job
+# of nothing else brings nothing up or down, but it is not business work, so it is build like the other lifecycle steps.
+WAIT_PROGRAMS: dict[str, str] = {
+    "COBSWAIT": "wait step between jobs (reads no data)",
+}
+# SDSF `/F region,'CEMT SET FIL(x) OPE|CLO|ENA|DIS'` console lines (#11320: CardDemo OPENFIL / CLOSEFIL): they open or close
+# a region's file definitions so a batch job can use the data sets. Region control, not data processing.
+_CEMT_FILES = re.compile(r"^\s*/?F\s+\S+?,\s*'CEMT\s+SET\s+FIL\([^)]*\)\s+(?:OPE|CLO|ENA|DIS)[A-Z]*\s*'\s*$", re.I)
+# A REXX exec that is not in the estate but whose job is known, run by `%NAME` under the TSO monitor (#11320). It reads
+# the data set named on its INDD and writes a converted copy: data moved, never business rules.
+REXX_DATA: dict[str, str] = {
+    "TXT2PDF": "TXT2PDF REXX (not in the estate) converts a text data set to PDF",
 }
 # Environment lifecycle and test traffic (#11321): no business step and no business data, so a job of only these is
 # build (it brings the runtime up or down, or exercises it), never operating and never left unclassified.
@@ -155,6 +171,7 @@ _OCOPY = re.compile(r"^\s*(?:OGETX?|OPUTX?)\b", re.I | re.M)  # ISPF Git client:
 _EXEC_MEMBER = re.compile(r"^\s*EXEC\s+'[^']*\(([A-Z0-9#@$]+)\)'", re.I | re.M)
 _CONSOLE = re.compile(r"^\s*CONSOLE\b.*\bSYSCMD\b", re.I | re.S)
 _REXX = re.compile(r"^\s*(?:EXEC\s|%)", re.I | re.M)
+_PCT_EXEC = re.compile(r"^\s*%([A-Z0-9#@$]+)", re.I | re.M)
 _MEMBER = re.compile(r"\(([A-Z0-9#@$]{1,8})\)\s*$", re.I)
 _BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 _SQL_DML = re.compile(r"^\s*(?:INSERT|UPDATE|DELETE|SELECT|MERGE|TRUNCATE|LOAD)\b", re.I | re.M)
@@ -332,6 +349,9 @@ def _tso(d: _Def, program: str, programs: frozenset[str]) -> tuple[str, str]:
         for m in dict.fromkeys(x.upper() for x in _EXEC_MEMBER.findall(deck))
         if m in REXX_BUILD and m in programs
     )
+    verdicts.extend(
+        (DATA, REXX_DATA[m]) for m in dict.fromkeys(x.upper() for x in _PCT_EXEC.findall(deck)) if m in REXX_DATA
+    )
     if not verdicts and _CONSOLE.search(deck):
         verdicts.append((ENV, "operator command (start / stop a region or server)"))
     if not verdicts and _REXX.search(deck):
@@ -345,7 +365,9 @@ def _tso(d: _Def, program: str, programs: frozenset[str]) -> tuple[str, str]:
 def programs_run(d: _Def, program: str) -> tuple[str, ...]:
     """The program a PGM= step names and, behind the TSO monitor or an IMS region, every program it hands control to."""
     if program in TSO:
-        return (program, *(r.upper() for r in _RUN.findall(d.instream.get("SYSTSIN") or "")))
+        deck = d.instream.get("SYSTSIN") or ""
+        pct = (m.upper() for m in _PCT_EXEC.findall(deck) if m.upper() in REXX_DATA)
+        return (program, *(r.upper() for r in _RUN.findall(deck)), *pct)
     if program in IMS:
         return (program, *(x.strip().strip("'").upper() for x in d.parm.split(",")[1:2]))
     return (program,)
@@ -376,6 +398,12 @@ def classify_program(d: _Def, program: str, programs: frozenset[str]) -> tuple[s
         return DATA, DATA_UTILS[program] + ("" if deck is not None else "; SYSIN not in-stream")
     if program in DATA_UTILS:
         return DATA, DATA_UTILS[program]
+    if program == "SDSF":
+        lines = [x for x in (d.instream.get("ISFIN") or "").splitlines() if x.strip()]
+        if lines and all(_CEMT_FILES.match(x) for x in lines):
+            return ENV, "SDSF console commands open or close CICS files (CEMT SET FIL)"
+    if program in WAIT_PROGRAMS:
+        return ENV, WAIT_PROGRAMS[program]
     if program in NEUTRAL_UTILS:
         return NEUTRAL, NEUTRAL_UTILS[program]
     if program in ENV_UTILS:
@@ -424,6 +452,24 @@ def classify_job(steps: list[Step]) -> tuple[str, bool, str]:
     if v[ENV]:
         return "build", False, f"environment lifecycle or test traffic, no business data: {first(ENV)}"
     return "unclassified", False, f"only neutral steps: {first(NEUTRAL)}" if v[NEUTRAL] else "no steps"
+
+
+# JCL-extension files with no `//` statement, each settled by reading the file (#11321). Keyed by estate, then by the
+# estate-relative path. Not JCL at all, so no job: they stay out of the census and out of the S ladder's denominator.
+JCL_EXT_NOT_JCL: dict[str, dict[str, str]] = {
+    "cics-banking-sample-application-cbsa": {
+        "etc/install/base/installjcl/DFH$SIP1.jcl": (
+            "CICS system initialization table overrides (SIT parameters such as APPLID=, GRPLIST=, START=): "
+            "keyword=value lines with sequence numbers, read by a CICS region's SYSIN, not a job stream"
+        ),
+    },
+    "example-health-apis": {
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/LINKPARM.jcl": (
+            "one linkage-editor control statement (INCLUDE SYSLIB(DSNCLI)), 24 bytes: input to a link step "
+            "that another member runs, so it is neither a job nor a step fragment"
+        ),
+    },
+}
 
 
 @dataclass
@@ -502,6 +548,8 @@ def fixture_payload(results: list[Result]) -> dict[str, Any]:
                 ],
                 "jcl_elsewhere": r.jcl_elsewhere,
                 "jcl_ext_without_jcl": r.jcl_ext_without_jcl,
+                # the named reason each such file is not a job; "" would mean it is still unsettled
+                "jcl_ext_settled": {f: JCL_EXT_NOT_JCL.get(r.estate, {}).get(f, "") for f in r.jcl_ext_without_jcl},
             }
             for r in results
         },
@@ -530,11 +578,13 @@ def render(results: list[Result]) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("corpora", type=Path)
-    ap.add_argument("--estate", action="append", help="default: every training estate")
+    ap.add_argument("--estate", action="append", help="default: every training estate and the level estate")
     ap.add_argument("--json", type=Path, help="write the per-job records here")
     ap.add_argument("--write", action="store_true", help=f"rewrite {RECORD.relative_to(REPO)}")
     args = ap.parse_args(argv)
-    results = [measure_estate(args.corpora / e, e) for e in (args.estate or ESTATES) if (args.corpora / e).is_dir()]
+    with tempfile.TemporaryDirectory(prefix="job-class-") as tmp:
+        roots = {e: s1_wired.estate_dir(args.corpora, e, Path(tmp)) for e in args.estate or s1_wired.RECORDED}
+        results = [measure_estate(root, e) for e, root in roots.items() if root]
     print(render(results))
     if args.json:
         args.json.write_text(json.dumps([{"estate": r.estate, "jobs": [asdict(j) for j in r.jobs]} for r in results],

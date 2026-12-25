@@ -1,0 +1,138 @@
+{
+  "kind": "job",
+  "job": "S4-AUTHORIZATIONS",
+  "cycle": true,
+  "java_chain": true,
+  "steps": [
+    {
+      "case": "carddemo-copaua0c",
+      "cics": {
+        "scenario": "decline-insufficient-funds",
+        "files": {},
+        "replies": {
+          "CARD.DEMO.REPLY.AUTH": "TXN000000000002,120000,05,4100"
+        }
+      }
+    },
+    {
+      "case": "carddemo-copaus0c",
+      "cics": {
+        "scenario": "enter-account-one-page",
+        "files": {},
+        "shows": {
+          "TRNID03": "TXN000000000002",
+          "PAPRV03": "D",
+          "DECLCNT": "001"
+        }
+      },
+      "feeds": {
+        "IMS DBPAUTP0": {
+          "step": "carddemo-copaua0c",
+          "dd": "IMS DBPAUTP0"
+        }
+      }
+    },
+    {
+      "case": "carddemo-paudbunl",
+      "job": "UNLDPADB",
+      "feeds": {
+        "IMS DBPAUTP0": {
+          "step": "carddemo-copaus0c",
+          "dd": "IMS DBPAUTP0"
+        }
+      },
+      "forged_job": {
+        "job": "UNLDPADB",
+        "step": "STEP01",
+        "config": "UnldpadbJobConfig",
+        "dds": "DDS_STEP01",
+        "present": [
+          "AWS.M2.CARDDEMO.PAUTDB.ROOT.FILEO",
+          "AWS.M2.CARDDEMO.PAUTDB.CHILD.FILEO"
+        ]
+      }
+    },
+    {
+      "case": "carddemo-dbunldgs",
+      "job": "UNLDGSAM",
+      "feeds": {
+        "IMS DBPAUTP0": {
+          "step": "carddemo-paudbunl",
+          "dd": "IMS DBPAUTP0"
+        }
+      },
+      "forged_job": {
+        "job": "UNLDGSAM",
+        "step": "STEP01",
+        "config": "UnldgsamJobConfig",
+        "dds": "DDS_STEP01"
+      }
+    },
+    {
+      "case": "carddemo-paudblod",
+      "job": "LOADPADB",
+      "feeds": {
+        "INFILE1": {
+          "step": "carddemo-paudbunl",
+          "dd": "OUTFIL1"
+        },
+        "INFILE2": {
+          "step": "carddemo-paudbunl",
+          "dd": "OUTFIL2"
+        }
+      },
+      "forged_job": {
+        "job": "LOADPADB",
+        "step": "STEP01",
+        "config": "LoadpadbJobConfig",
+        "dds": "DDS_STEP01"
+      }
+    },
+    {
+      "case": "carddemo-copaus1c",
+      "cics": {
+        "scenario": {
+          "name": "report-the-declined-authorization",
+          "aid": "DFHPF5",
+          "commarea": {
+            "CDEMO-FROM-TRANID": "CPVS",
+            "CDEMO-FROM-PROGRAM": "COPAUS0C",
+            "CDEMO-USER-ID": "USER0001",
+            "CDEMO-USER-TYPE": "U",
+            "CDEMO-PGM-CONTEXT": 1,
+            "CDEMO-ACCT-ID": 17,
+            "CDEMO-CUST-ID": 17,
+            "CDEMO-CPVD-PAU-SELECTED": "w\u0080\f\u0089i\u0084\u0099\u009c"
+          }
+        },
+        "files": {},
+        "shows": {
+          "ERRMSG": "AUTH MARKED FRAUD"
+        }
+      },
+      "feeds": {
+        "IMS DBPAUTP0": {
+          "step": "carddemo-paudblod",
+          "dd": "IMS DBPAUTP0"
+        }
+      }
+    },
+    {
+      "case": "carddemo-cbpaup0c",
+      "job": "CBPAUP0J",
+      "feeds": {
+        "IMS DBPAUTP0": {
+          "step": "carddemo-copaus1c",
+          "dd": "IMS DBPAUTP0"
+        }
+      },
+      "forged_job": {
+        "job": "CBPAUP0J",
+        "step": "STEP01",
+        "config": "Cbpaup0jJobConfig",
+        "dds": "DDS_STEP01"
+      }
+    }
+  ],
+  "notes": "The third S4 cycle (#11324): CardDemo's pending authorizations (app/app-authorization-ims-db2-mq), over one IMS database handed from step to step (equivalence_job_ims.py). (1) Online: CP00 (COPAUA0C, started by a request message) declines a purchase on account 17 and stores it in DBPAUTP0; CPVS (COPAUS0C) lists it as the account's third authorization, declined. (2) Batch: UNLDPADB unloads the database to PAUTDB.ROOT.FILEO and PAUTDB.CHILD.FILEO, UNLDGSAM to two GSAM data sets, and LOADPADB loads an empty DBPAUTP0 from the two files UNLDPADB wrote: the JCL of both jobs names them. (3) Online: CPVD (COPAUS1C, PF5) marks that authorization as fraud. (4) Batch: CBPAUP0J purges what has expired, that authorization among it. The database starts as the estate's own unload, less its last root, whose key is blank (as COPAUA0C's case has it). The clocks are the cases' own and run forward: 2022-07-18, 2022-10-07, 2023-11-01. Assumed or stated here: the order of the jobs and tasks; that DBPAUTP0 is emptied before LOADPADB (no shipped job does it); CBPAUP0J's parameter card is its case's (13 days), not the JCL's (0 days). The selected key the CPVD screen carries is written here, from CP00's clock: were it wrong, the screen would not say 'AUTH MARKED FRAUD'. The Db2 table AUTHFRDS that CPVD also writes starts from its case's seed and is handed to nobody. DL/I is the harness stub (register family I), not IMS."
+}

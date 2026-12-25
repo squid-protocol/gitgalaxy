@@ -424,3 +424,84 @@ def test_a_transcript_that_cannot_be_read_does_not_stop_prove(tmp_path, monkeypa
     monkeypatch.setattr(jc.session_usage, "locate", lambda needles: (tmp_path / "gone.jsonl", ""))
     jc.append_log(tmp_path, {"case": "a", "transcript": "gone.jsonl", "usage_until": jc.session_usage.now()})
     assert jc.measure(tmp_path, "a")["usage_missing"].startswith("FileNotFoundError")
+
+
+def test_the_brief_states_the_record_shapes_and_the_worked_example_has_them():
+    """#10908: a written record is a row value, a carried field is explicit state, a fixed table is a List with EMPTY."""
+    brief = " ".join(jc.BRIEF.read_text(encoding="utf-8").split())
+    for rule in ("A written record is a row value", "A carried field is explicit state", "A fixed `OCCURS n` table"):
+        assert rule in brief
+    port = jc.TARGETS / "carddemo-readacct" / "port"
+    rules = (port / "account" / "AccountExtract.java").read_text(encoding="utf-8")
+    service = (port / "service" / "Cbact01cService.java").read_text(encoding="utf-8")
+    for row, write in (("snapshot", "writeSnapshot"), ("balances", "writeBalances")):
+        assert f"io.{write}(records.{row}(rows.{row}()))" in service
+    for row in ("statusRow", "balanceRow"):
+        assert f"records.{row}(rows.{row}())" in service
+    assert "private BigDecimal snapshotDebit;" in rules
+    assert "List<BalanceSlot> slots" in rules and "static final BalanceSlot EMPTY" in rules
+
+
+_DET_SERVICE = """public class AaaService {
+    public void runTask(CicsTask task) {
+    }
+    public int handleLink(Map<String, Object> area, CicsTask task) {
+    }
+}
+"""
+
+
+def _prove_with_contract(tmp_path: Path, monkeypatch, clean_java: str, quirk_case: str | None = None) -> int:
+    contract = {
+        "service": "AaaService",
+        "entry_points": ["void runTask(CicsTask task)", "int handleLink(Map<String, Object> area, CicsTask task)"],
+        "quirks": [{"id": "q-1", "line": 7, "case": quirk_case}] if quirk_case else [],
+    }
+    files = {"service/AaaService.java": _DET_SERVICE}
+    if quirk_case != "none":
+        files["contract/AaaService.json"] = json.dumps(contract)
+    monkeypatch.setattr(jc, "_det_port", lambda case, work: _tree(tmp_path / "det", files))
+    clean = _tree(tmp_path / "clean", {"service/AaaService.java": clean_java})
+
+    def harness(cmd, **kwargs):
+        _tree(Path(cmd[cmd.index("--keep") + 1]), {"report.json": json.dumps({"proven": True, "runs": 1})})
+        return jc.subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(jc.subprocess, "run", harness)
+    return jc.main(["prove", "aaa", "--clean", str(clean), "--work", str(tmp_path / "w")])
+
+
+def test_prove_passes_a_cleaned_port_that_keeps_every_entry(tmp_path: Path, monkeypatch, capsys):
+    clean = """public final class AaaService {
+    public void runTask(final CicsTask t) { }
+
+    public int handleLink(Map<String, Object> commarea,
+            CicsTask task) {
+    }
+}
+"""
+    assert _prove_with_contract(tmp_path, monkeypatch, clean) == 0
+    assert "contract:" not in capsys.readouterr().out
+    assert "missing_entry_points" not in jc.read_log(tmp_path / "w")[0]
+
+
+def test_prove_fails_and_names_a_lost_or_changed_entry(tmp_path: Path, monkeypatch, capsys):
+    clean = """public class AaaService {
+    public void runTask(Other task) { }
+}
+"""
+    assert _prove_with_contract(tmp_path, monkeypatch, clean) == 1
+    out = capsys.readouterr().out
+    assert "entry point missing from the cleaned service: `void runTask(CicsTask task)`" in out
+    assert "`int handleLink(Map<String, Object> area, CicsTask task)`" in out and "PROVED" in out
+    assert len(jc.read_log(tmp_path / "w")[0]["missing_entry_points"]) == 2
+
+
+@pytest.mark.parametrize(
+    "quirk_case, said",
+    [("aaa", ""), ("bbb", "quirk `q-1` (line 7) is compared by case `bbb`"), ("none", "the det port has none")],
+)
+def test_prove_names_what_the_contract_check_cannot_cover(tmp_path: Path, monkeypatch, capsys, quirk_case, said):
+    assert _prove_with_contract(tmp_path, monkeypatch, _DET_SERVICE, quirk_case) == 0
+    out = capsys.readouterr().out
+    assert said in out if said else "contract:" not in out

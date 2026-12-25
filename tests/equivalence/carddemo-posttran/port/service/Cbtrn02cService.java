@@ -96,6 +96,8 @@ public class Cbtrn02cService {
         AccountRecord account = new AccountRecord();
         int failReason;                               // WS-VALIDATION-FAIL-REASON 9(04)
         String failDesc = "";                         // WS-VALIDATION-FAIL-REASON-DESC X(76)
+        // TRAN-CAT-BAL-RECORD's FILLER X(22): the last good READ INTO's (spaces before one: no VALUE clause)
+        byte[] balanceFiller = CobolRecords.blank(22, TEXT);
         long transactions;                            // WS-TRANSACTION-COUNT
         long rejects;                                 // WS-REJECT-COUNT
 
@@ -173,7 +175,7 @@ public class Cbtrn02cService {
         String cardNum = CobolRecords.text(tran, 262, 16, TEXT);                     // DALYTRAN-CARD-NUM
         CobolFiles.Read<CardXrefRecord> x = files.read("XREFFILE",                    // 1500-A-LOOKUP-XREF
                 () -> cardXrefRecordRepository.findById(cardNum).map(this::copy));
-        if ("23".equals(x.status())) {                                               // INVALID KEY
+        if (invalidKey(x.status())) {                                                // INVALID KEY
             w.failReason = 100;
             w.failDesc = "INVALID CARD NUMBER FOUND";
         } else if (x.found()) {                                                      // READ ... INTO
@@ -185,7 +187,7 @@ public class Cbtrn02cService {
         long acctId = w.xref.getXrefAcctId();                                        // 1500-B-LOOKUP-ACCT
         CobolFiles.Read<AccountRecord> a = files.read("ACCTFILE",
                 () -> accountRecordRepository.findById(acctId).map(this::copy));
-        if ("23".equals(a.status())) {                                               // INVALID KEY
+        if (invalidKey(a.status())) {                                                // INVALID KEY
             w.failReason = 101;
             w.failDesc = "ACCOUNT RECORD NOT FOUND";
         } else if (a.found()) {                                                      // NOT INVALID KEY
@@ -232,13 +234,17 @@ public class Cbtrn02cService {
         key.setFdTrancatCd(CobolRecords.zoned(tran, 18, 4, 0, TEXT).intValue());    // DALYTRAN-CAT-CD
         CobolFiles.Read<FdTranCatBalRecord> r = files.read("TCATBALF",
                 () -> fdTranCatBalRecordRepository.findById(key).map(this::copy));
-        boolean create = "23".equals(r.status());                                    // INVALID KEY
+        if (r.found()) {                                                             // READ ... INTO
+            w.balanceFiller = Arrays.copyOfRange(r.record().toRecord(TEXT), 28, 50);
+        }
+        boolean create = invalidKey(r.status());                                     // INVALID KEY
         if (create) {
             Sysout.display("TCATBAL record not found for key : ",                    // FD-TRAN-CAT-KEY
                     String.format(Locale.ROOT, "%011d", key.getFdTrancatAcctId()), key.getFdTrancatTypeCd(),
                     String.format(Locale.ROOT, "%04d", key.getFdTrancatCd()), ".. Creating.");
-        } else {
-            check(r.status(), "ERROR READING TRANSACTION BALANCE FILE");            // '00' OR '23' is APPL-AOK
+        }
+        if (!"23".equals(r.status())) {                                              // '00' OR '23' is APPL-AOK
+            check(r.status(), "ERROR READING TRANSACTION BALANCE FILE");
         }
         if (create) {                                                                // 2700-A-CREATE-TCATBAL-REC
             byte[] rec = CobolRecords.blank(50, TEXT);                               // INITIALIZE, then the key
@@ -246,6 +252,7 @@ public class Cbtrn02cService {
             CobolRecords.putText(rec, 11, 2, key.getFdTrancatTypeCd(), TEXT);
             CobolRecords.putZoned(rec, 13, 4, 0, false, BigDecimal.valueOf(key.getFdTrancatCd()), TEXT);
             CobolRecords.putZoned(rec, 17, 11, 2, true, pic(amt, 9, 2), TEXT);     // ADD DALYTRAN-AMT TO 0
+            System.arraycopy(w.balanceFiller, 0, rec, 28, 22);                      // INITIALIZE skips a FILLER
             FdTranCatBalRecord bal = FdTranCatBalRecord.fromRecord(rec, TEXT);
             boolean duplicate = fdTranCatBalRecordRepository.existsById(key);  // a KSDS WRITE never replaces: 22
             String st = files.write("TCATBALF", () -> {
@@ -293,6 +300,11 @@ public class Cbtrn02cService {
     }
 
     // ---- helpers ----------------------------------------------------------------------------------------
+    /** INVALID KEY: status key 1 is 2 (IBM Enterprise COBOL Language Reference, "File status key"). */
+    private static boolean invalidKey(String status) {
+        return status.startsWith("2");
+    }
+
     private static Dd dd(List<Dd> dds, String name) {
         return dds.stream().filter(d -> name.equals(d.name())).findFirst().orElseThrow();
     }

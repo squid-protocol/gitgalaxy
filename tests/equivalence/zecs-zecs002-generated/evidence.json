@@ -1,0 +1,1278 @@
+{
+ "format": "gitgalaxy-evidence/1",
+ "case": "zecs-zecs002-generated",
+ "program": "ZECS002",
+ "kind": "cics",
+ "port": {
+  "paths": [],
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "entry_points": [],
+  "det_port": true
+ },
+ "inputs": {
+  "port": {
+   "paths": [
+    "tests/equivalence/zecs-zecs002-generated/port/**"
+   ],
+   "files": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "case": {
+   "paths": [
+    "tests/equivalence/zecs-zecs002-generated/**"
+   ],
+   "files": 1,
+   "sha256": "1c2df961ed1b94981ca9b4a785fac8b61b25eb86f30b61932a37d8506d7b84d3"
+  },
+  "harness": {
+   "paths": [
+    "tests/tools/equivalence.py",
+    "tests/tools/equivalence_common.py",
+    "tests/tools/equivalence_java.py",
+    "tests/tools/equivalence_inputs.py",
+    "tests/tools/equivalence_cics.py",
+    "tests/tools/equivalence_cics_compare.py",
+    "tests/tools/equivalence_cics_containers.py",
+    "tests/tools/equivalence_cics_filecontrol.py",
+    "tests/tools/equivalence_cics_conditions.py",
+    "tests/tools/equivalence_cics_faults.py",
+    "tests/tools/equivalence_cics_tempstorage.py",
+    "tests/tools/equivalence_cics_taskcontrol.py",
+    "tests/tools/equivalence_cics_counters.py",
+    "tests/tools/equivalence_cics_program.py",
+    "tests/tools/equivalence_cics_storage.py",
+    "tests/tools/equivalence_cics_system.py",
+    "tests/tools/equivalence_cics_tdqueue.py",
+    "tests/tools/equivalence_cics_terminal.py",
+    "tests/tools/equivalence_cics_web.py",
+    "tests/tools/equivalence_cics_pointer.py",
+    "tests/tools/equivalence_call.py",
+    "tests/tools/equivalence_cache.py",
+    "tests/tools/equivalence_db2.py",
+    "tests/tools/equivalence_oracle.py",
+    "tests/tools/cobol_coverage.py",
+    "tests/tools/java_target_matrix.py",
+    "tests/tools/equivalence_ims.py"
+   ],
+   "files": 27,
+   "sha256": "70538029af1e356ae54e056ebd8416918e7f70121b088d2e0d94cbf111c4a5c6",
+   "components": {
+    "harness:cics": "a409f3bab0c50b67b202edda32a7ef8c26d59bbae3c446dc752db7db50a0b170",
+    "harness:core": "75cb1e562619827034a5edb152e24bc0f13e16103564d13c3859836fd1a10cd9"
+   }
+  },
+  "oracle": {
+   "paths": [
+    "tests/equivalence/gnucobol.Dockerfile",
+    "tests/equivalence/gnucobol-db2.Dockerfile",
+    "tests/equivalence/odbc_cli.pin",
+    "tests/equivalence/cics/**",
+    "tests/equivalence/le/**",
+    "tests/equivalence/le_conditions/**",
+    "tests/equivalence/faults/**",
+    "tests/equivalence/db2/**",
+    "tests/tools/equivalence_sql.py",
+    "tests/equivalence/ims/ggdli.c"
+   ],
+   "files": 62,
+   "sha256": "44a924a23125105a0046ae388ae44deff9fb75b4e89a5cb4dfc9626930b00856",
+   "components": {
+    "oracle:cics-stub": "ae4f3d5f35c8b8464c7c5681bffea0c4e305378d22ebf955f790fdc1d0b4e14e",
+    "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
+    "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
+   }
+  },
+  "generator": {
+   "paths": [
+    "gitgalaxy/tools/cobol_to_java/**"
+   ],
+   "files": 201,
+   "sha256": "8dbb16495e7925a3b6f4cf2103e8e60f6654314073a905cbfca916bde96478a1",
+   "components": {
+    "generator:core": "e4020a6e10f4990afa00ef2a2fb19f94d5e8209f4737b56ae053f1d59bd774b4",
+    "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
+    "generator:det/cics": "9b58ee586ce9bd68550f7b85eee62877140849d0e490d056313259160cb03490",
+    "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
+    "generator:det/cics_conditions": "10429e8f5131ac3b094ebe0e93d00743b3790645570e60d03c1f312256a3d712",
+    "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
+    "generator:det/cics_counters": "d1bd4ea1023a3e6cfe2184ad2611b4a6da3ceddfb7f5e4366bb8f7f843cb4e43",
+    "generator:det/cics_faults": "863ce608ce8e183fe37350ba17f59b2176ce20452e1ebe86cb6b7ae6109fdb4e",
+    "generator:det/cics_filecontrol": "5f806d162849e4ecff182413e0c1867ebd83ee3a6259a9bce393a679cca3391d",
+    "generator:det/cics_program": "d674b680e2e1b561abf033f94185aa329f104f997165a318aece2ccbc1080feb",
+    "generator:det/cics_queues": "10b86e0e2cb07064da1d87a640d0bcc486f99b6978d60aab03446a1d6270f7ac",
+    "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
+    "generator:det/cics_system": "344f650a04a1cd4e037531aad0a5f5959b437c902de446bc1b4dd8e85baf81cf",
+    "generator:det/cics_taskcontrol": "4d2c89af78dff3a2aaa4ad21b263f72bf1289b83c1ad1dc3b8d06dbb81288ecb",
+    "generator:det/cics_terminal": "a1aa4a046e2f0ea4514695b7cd88caaae9c6a20c02a4621dd373c8834eb30d99",
+    "generator:det/cics_web": "7807fff0848dca7baeab06110bb463854174c348a980163db45940b45bfd1b41",
+    "generator:det/cvda": "894dce1a06a317be4fee0935fba219b066ef141e48f783953a5fe85c16338e26",
+    "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
+    "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
+    "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
+    "generator:det/layout": "d9acbf102e0097d7a76d1ddca8fd9f4b946f17471530a94747fc6171ea19e757",
+    "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
+    "generator:det/source": "cf0946cd70362969a6833e7d08eea7c4a77c9379f4a4c4ea617b80231a5f0c90",
+    "generator:det/stmt": "010061dfe5ee77aeeab83c43cab967ea77e15da58588c54406f4ffa41da2f0f5"
+   }
+  },
+  "corpus": {
+   "name": "zecs",
+   "ref": "6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02",
+   "sha256": "09feecf8028c77a136bbff56380f9babddf0b2e28fbb6a7ad7ba456273989ff6"
+  },
+  "differences": {
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "options": {
+   "sha256": "241dd745faedb5b6f3b98c2d4f6f1cebf1653a5b87cabaa8409132c1c313aa6a",
+   "semantic_sha256": "be1b93eb5a2f1d6cb3ab87223de8050850df4068c3674fe5e9d6377d01de0426",
+   "legacy_semantic_sha256": "be1b93eb5a2f1d6cb3ab87223de8050850df4068c3674fe5e9d6377d01de0426",
+   "estate": "zecs",
+   "effective": {
+    "estate": "zecs",
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": "4.2"
+    },
+    "parm": [
+     "ARITH(COMPAT)",
+     "INTDATE(ANSI)",
+     "NUMPROC(NOPFD)",
+     "TRUNC(STD)",
+     "OPTIMIZE(0)",
+     "NSYMBOL(NATIONAL)",
+     "DISPSIGN(COMPAT)",
+     "CODEPAGE(1140)",
+     "NOSSRANGE",
+     "CICS"
+    ],
+    "declared_parm": [
+     "ARITH(COMPAT)",
+     "INTDATE(ANSI)",
+     "NUMPROC(NOPFD)",
+     "TRUNC(STD)",
+     "OPTIMIZE(0)",
+     "NSYMBOL(NATIONAL)",
+     "DISPSIGN(COMPAT)",
+     "CODEPAGE(1140)",
+     "NOSSRANGE",
+     "CICS"
+    ],
+    "semantic": {
+     "ARITH": "COMPAT",
+     "INTDATE": "ANSI",
+     "NUMPROC": "NOPFD",
+     "TRUNC": "STD"
+    },
+    "runtime": {
+     "le": {
+      "runtime_options.ABTERMENC": "ABEND",
+      "runtime_options.STORAGE": "NONE,NONE,NONE,0K",
+      "runtime_options.TRAP": "ON,SPIE"
+     },
+     "db2": {
+      "bind.packages": "none"
+     },
+     "cics": {
+      "region.CICS_TS": "4.2",
+      "region.LOCALCCSID": "037",
+      "translator.options": "CICS"
+     }
+    }
+   },
+   "runtime_sha256": "2e95aa6a2e154fc7484ae5d8606234b3805b29adfb9904a541b19799806537c3"
+  },
+  "rules": {
+   "path": "docs/language_status/cobolrt_rules.json",
+   "sha256": "36ccb05577ddc69b334eaee8ef35b7ba8e801cd3cf1bd4ab2365bbd42b4b7992"
+  },
+  "digest": "e86ab0363411b6d9d6dc17b791f56c017b04288e550b3cc868f645426e0ab169"
+ },
+ "proof": {
+  "at": "2026-12-25T10:54:02Z",
+  "verdict": "proven",
+  "source": "det-sweep",
+  "runs": 20,
+  "fault_runs": null,
+  "environments": null,
+  "outputs": {},
+  "java_failed": false,
+  "det_sweep": {
+   "ledger": "tests/equivalence/det_sweep_coverage/zecs-zecs002-generated.json",
+   "ledger_sha256": "c2d1444008740438895012ed29ca060cf29ef3e18c0053b735fd25fb2e6223eb",
+   "measured_at": "3134b45078107da1c4b3648dc1fa3903c22a146c",
+   "stale_inputs": [
+    "harness"
+   ],
+   "scenarios": 20
+  },
+  "harness_commit": "6572751ef74d670cb24b57846f6bd712de162e88",
+  "inputs_digest": "e86ab0363411b6d9d6dc17b791f56c017b04288e550b3cc868f645426e0ab169"
+ },
+ "coverage": {
+  "paragraphs": {
+   "covered": 24,
+   "live": 24
+  },
+  "branches": {
+   "covered": 70,
+   "total": 242
+  },
+  "uncovered_branches": [
+   {
+    "line": 202,
+    "kind": null,
+    "outcome": "WHEN@209",
+    "unit": null
+   },
+   {
+    "line": 202,
+    "kind": null,
+    "outcome": "WHEN@215",
+    "unit": null
+   },
+   {
+    "line": 202,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 204,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 210,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 210,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 216,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 216,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 225,
+    "kind": null,
+    "outcome": "WHEN@226",
+    "unit": null
+   },
+   {
+    "line": 225,
+    "kind": null,
+    "outcome": "WHEN@240",
+    "unit": null
+   },
+   {
+    "line": 225,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 227,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 227,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 234,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 241,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 241,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 258,
+    "kind": null,
+    "outcome": "WHEN@265",
+    "unit": null
+   },
+   {
+    "line": 258,
+    "kind": null,
+    "outcome": "WHEN@271",
+    "unit": null
+   },
+   {
+    "line": 258,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 260,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 266,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 266,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 272,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 272,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 302,
+    "kind": null,
+    "outcome": "WHEN@309",
+    "unit": null
+   },
+   {
+    "line": 302,
+    "kind": null,
+    "outcome": "WHEN@315",
+    "unit": null
+   },
+   {
+    "line": 302,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 304,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 310,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 310,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 316,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 316,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 325,
+    "kind": null,
+    "outcome": "WHEN@326",
+    "unit": null
+   },
+   {
+    "line": 325,
+    "kind": null,
+    "outcome": "WHEN@333",
+    "unit": null
+   },
+   {
+    "line": 325,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 327,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 327,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 334,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 334,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 341,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 358,
+    "kind": null,
+    "outcome": "WHEN@365",
+    "unit": null
+   },
+   {
+    "line": 358,
+    "kind": null,
+    "outcome": "WHEN@371",
+    "unit": null
+   },
+   {
+    "line": 358,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 360,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 366,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 366,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 372,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 372,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 386,
+    "kind": null,
+    "outcome": "WHEN@393",
+    "unit": null
+   },
+   {
+    "line": 386,
+    "kind": null,
+    "outcome": "WHEN@399",
+    "unit": null
+   },
+   {
+    "line": 386,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 388,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 394,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 394,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 400,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 400,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 450,
+    "kind": null,
+    "outcome": "WHEN@457",
+    "unit": null
+   },
+   {
+    "line": 450,
+    "kind": null,
+    "outcome": "WHEN@463",
+    "unit": null
+   },
+   {
+    "line": 450,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 452,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 458,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 458,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 464,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 464,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 480,
+    "kind": null,
+    "outcome": "WHEN@487",
+    "unit": null
+   },
+   {
+    "line": 480,
+    "kind": null,
+    "outcome": "WHEN@493",
+    "unit": null
+   },
+   {
+    "line": 480,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 482,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 488,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 488,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 494,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 494,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 509,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 536,
+    "kind": null,
+    "outcome": "WHEN@543",
+    "unit": null
+   },
+   {
+    "line": 536,
+    "kind": null,
+    "outcome": "WHEN@549",
+    "unit": null
+   },
+   {
+    "line": 536,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 538,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 544,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 544,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 550,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 550,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 566,
+    "kind": null,
+    "outcome": "WHEN@573",
+    "unit": null
+   },
+   {
+    "line": 566,
+    "kind": null,
+    "outcome": "WHEN@579",
+    "unit": null
+   },
+   {
+    "line": 566,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 568,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 574,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 574,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 580,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 580,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 595,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 622,
+    "kind": null,
+    "outcome": "WHEN@629",
+    "unit": null
+   },
+   {
+    "line": 622,
+    "kind": null,
+    "outcome": "WHEN@635",
+    "unit": null
+   },
+   {
+    "line": 622,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 624,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 630,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 630,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 636,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 636,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 652,
+    "kind": null,
+    "outcome": "WHEN@659",
+    "unit": null
+   },
+   {
+    "line": 652,
+    "kind": null,
+    "outcome": "WHEN@665",
+    "unit": null
+   },
+   {
+    "line": 652,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 654,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 660,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 660,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 666,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 666,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 681,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 708,
+    "kind": null,
+    "outcome": "WHEN@715",
+    "unit": null
+   },
+   {
+    "line": 708,
+    "kind": null,
+    "outcome": "WHEN@721",
+    "unit": null
+   },
+   {
+    "line": 708,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 710,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 716,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 716,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 722,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 722,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 738,
+    "kind": null,
+    "outcome": "WHEN@745",
+    "unit": null
+   },
+   {
+    "line": 738,
+    "kind": null,
+    "outcome": "WHEN@751",
+    "unit": null
+   },
+   {
+    "line": 738,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 740,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 746,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 746,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 752,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 752,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 767,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 809,
+    "kind": null,
+    "outcome": "WHEN@817",
+    "unit": null
+   },
+   {
+    "line": 809,
+    "kind": null,
+    "outcome": "WHEN@824",
+    "unit": null
+   },
+   {
+    "line": 809,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 811,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 818,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 818,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 825,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 825,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 836,
+    "kind": null,
+    "outcome": "WHEN@851",
+    "unit": null
+   },
+   {
+    "line": 836,
+    "kind": null,
+    "outcome": "WHEN@865",
+    "unit": null
+   },
+   {
+    "line": 836,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 838,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 852,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 852,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 866,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 866,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 914,
+    "kind": null,
+    "outcome": "WHEN@922",
+    "unit": null
+   },
+   {
+    "line": 914,
+    "kind": null,
+    "outcome": "WHEN@929",
+    "unit": null
+   },
+   {
+    "line": 914,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 916,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 923,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 923,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 930,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 930,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 941,
+    "kind": null,
+    "outcome": "WHEN@956",
+    "unit": null
+   },
+   {
+    "line": 941,
+    "kind": null,
+    "outcome": "WHEN@970",
+    "unit": null
+   },
+   {
+    "line": 941,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 943,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 957,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 957,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 971,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 971,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 1019,
+    "kind": null,
+    "outcome": "WHEN@1027",
+    "unit": null
+   },
+   {
+    "line": 1019,
+    "kind": null,
+    "outcome": "WHEN@1034",
+    "unit": null
+   },
+   {
+    "line": 1019,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 1021,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 1028,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 1028,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 1035,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 1035,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 1046,
+    "kind": null,
+    "outcome": "WHEN@1061",
+    "unit": null
+   },
+   {
+    "line": 1046,
+    "kind": null,
+    "outcome": "WHEN@1075",
+    "unit": null
+   },
+   {
+    "line": 1046,
+    "kind": null,
+    "outcome": "OTHER",
+    "unit": null
+   },
+   {
+    "line": 1048,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 1062,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 1062,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   },
+   {
+    "line": 1076,
+    "kind": null,
+    "outcome": "true",
+    "unit": null
+   },
+   {
+    "line": 1076,
+    "kind": null,
+    "outcome": "false",
+    "unit": null
+   }
+  ],
+  "handler_labels": {
+   "covered": null,
+   "total": null
+  },
+  "source": "det sweep at 3134b45078107da1c4b3648dc1fa3903c22a146c (det_coverage_ledger.py)",
+  "inputs_digest": "e86ab0363411b6d9d6dc17b791f56c017b04288e550b3cc868f645426e0ab169"
+ },
+ "reach": null,
+ "mutation": null,
+ "differences": [],
+ "oracle": {
+  "kind": "gnucobol-models",
+  "compiler": null,
+  "source": "the det sweep's GnuCOBOL runs",
+  "image": null
+ },
+ "provenance": {
+  "written_by": "det",
+  "model": null,
+  "author": null,
+  "note": "the det port: generated by the translator on every run, no committed port"
+ },
+ "approvals": []
+}

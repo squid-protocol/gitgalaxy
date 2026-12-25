@@ -85,8 +85,6 @@ def test_the_primary_index_dbd_pair_is_read_but_the_index_database_is_no_hierarc
 @pytest.mark.parametrize(
     "text, why",
     [
-        (HEAD.replace("HIDAM", "HDAM") + SEGM + KEY, "ACCESS=HDAM"),
-        (HEAD.replace("HIDAM", "PHDAM") + SEGM + KEY, "ACCESS=PHDAM"),
         (HEAD.replace("HIDAM", "DEDB") + SEGM + KEY, "ACCESS=DEDB"),
         (HEAD.replace("HIDAM", "INDEX") + SEGM + KEY, "ACCESS=INDEX"),
         (HEAD + SEGM + KEY + "         LCHILD  NAME=(I,XD),POINTER=INDX\n         XDFLD   NAME=XF,SRCH=K\n",

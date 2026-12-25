@@ -38,6 +38,46 @@ def test_first_match_wins_narrow_before_broad():
     assert hgr.classify(reason) == "faulted-syncpoint-oracle-differs"
 
 
+def test_dto_mapping_not_asserted_is_distinct_from_dto_call_entry():
+    # #11415 sibling (mortgage-mpmt/nbrvl, 2026-12-21): a mapping method's result is simply never checked -- a
+    # different mechanism from dto-call-entry's "the DTO path never runs", and must not collide with it.
+    reason = "Test harness does not assert or compare typed DTO mapping results in method in_Epspdata() at line 81."
+    assert hgr.classify(reason) == "dto-mapping-not-asserted"
+    assert hgr.classify(DTO) == "dto-call-entry"
+
+
+def test_dto_call_entry_catches_the_cics_crucible_wording_too():
+    # Same mechanism as the DTO-getter/setter reasons above, a different ledger's phrasing (cruc-pc-immediate-l).
+    for reason in (
+        "DTO entry only; not compared.",
+        "CON at line 105: ... DTO return value only; the harness does not compare it.",
+        "the end-of-task refresh of the DTO reads from base 1. Returned DTO only; not compared.",
+        "DTO-only path (handleLink with a PcimmlDfhcommarea); the harness feeds bytes.",
+        "Only the DTO entry runs this; the harness never passes a DTO, so the shifted copy is not observed.",
+        "same entry (handleLink with a DTO) no harness input calls.",
+        "The equivalence harness enters runTask with COMMAREA bytes only, so the guard is never evaluated.",
+        "fill_ runs from caBack; the harness compares bytes, never the returned DTO.",
+        "the DTO is not refreshed from COMMAREA storage at the end of the task. The returned DTO is never compared.",
+        "Reached only via handleLink(PcimmlDfhcommarea); not by harness bytes.",
+    ):
+        assert hgr.classify(reason) == "dto-call-entry", reason
+
+
+def test_java_commarea_object():
+    for reason in (
+        "CDEMO-TO-TRANID is left unset on the COMMAREA object a Java caller or XCTL target receives",
+        "CA-FROM-TRANID of the program's own commarea part is read from base - 8.",
+    ):
+        assert hgr.classify(reason) == "java-commarea-object"
+
+
+def test_web_close_fault_unplannable():
+    # #11415 sibling (zecs-ecs001, 2026-12-21): 11 survivors, one root cause -- a failed WEB CLOSE can't be
+    # stated as a fault at all, so nothing downstream of it is ever observed.
+    reason = "A failed WEB CLOSE cannot be stated: no fault is plannable on it and a session the task opened always answers NORMAL."
+    assert hgr.classify(reason) == "web-close-fault-unplannable"
+
+
 def test_collect_reads_only_harness_gaps_of_the_prefix(tmp_path):
     _ledger(tmp_path, "carddemo-a", [_s("1", "harness-gap", DTO), _s("2", "equivalent", DTO)])
     _ledger(tmp_path, "carddemo-b", [_s("3", "harness-gap", WAIT), _s("4", "case-gap", WAIT)])
@@ -84,3 +124,8 @@ def test_committed_ledgers_parse(capsys):
     assert hgr.main(["--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert data["prefix"] == "carddemo-"
+
+
+def test_a_mapping_note_left_open_after_dto_calls_keeps_its_cause():
+    reason = "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the Number mapping."
+    assert [c.key for c in hgr.CAUSES if c.matches(reason)][0] == "dto-mapping-not-asserted"

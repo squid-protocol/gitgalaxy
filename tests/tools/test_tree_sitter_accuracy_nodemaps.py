@@ -140,3 +140,17 @@ def test_python_function_names_are_not_disturbed_by_the_other_languages_branches
 
     walk(tree.root_node)
     assert names == ["foo", "bar"]
+
+
+def test_fortran_interface_body_drop_is_accepted_once_and_only_to_its_floor():
+    """#11125: found_functions 246 -> 239 and args_exact_match 244 -> 238 are the intended interface-body skip."""
+    base = {"found_functions": 246, "args_exact_match": 244, "real_functions": 300}
+    cur = {"found_functions": 239, "args_exact_match": 238, "real_functions": 300}
+    assert audit._regressions(cur, base, "fortran") == []
+    # other languages and a deeper drop still fail
+    assert audit._regressions(cur, base, "python")
+    deeper = {**cur, "found_functions": 238}
+    assert audit._regressions(deeper, base, "fortran")
+    # once the baseline holds the new number the allowance is inert: a further drop fails
+    new_base = {**base, "found_functions": 239, "args_exact_match": 238}
+    assert audit._regressions({**cur, "found_functions": 238}, new_base, "fortran")

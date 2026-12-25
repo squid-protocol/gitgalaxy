@@ -55,6 +55,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO))
+from equivalence_common import copy_dir  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det import expr as E  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det import layout as L  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det import stmt as S  # noqa: E402
@@ -2022,8 +2023,8 @@ def corpus_root(name: str) -> Path:
 def case_program(case: str, work: Path) -> Program:
     data = json.loads((REPO / "tests" / "equivalence" / case / "case.json").read_text(encoding="utf-8"))
     base = corpus_root(data["corpus"])
-    dirs = [base / d for d in data.get("copy_dirs", ["app/cpy"])]
-    dirs += [base / d for d in (data.get("db2") or {}).get("include_dirs", [])]
+    dirs = [copy_dir(base, d) for d in data.get("copy_dirs", ["app/cpy"])]
+    dirs += [copy_dir(base, d) for d in (data.get("db2") or {}).get("include_dirs", [])]
     bms = work / f"bms-{data['corpus']}"
     if not bms.is_dir():
         from gitgalaxy.tools.cobol_to_java.det.source import bms_copybooks  # noqa: PLC0415
@@ -2072,9 +2073,12 @@ def estate_entry(case: str, work: Path, rounds: int = 20) -> dict[str, set[Any] 
         if d.get("program_source"):
             own_dirs.setdefault(
                 str((base / d["program_source"]).resolve()),
-                [base / x for x in [*d.get("copy_dirs", ["app/cpy"]), *(d.get("db2") or {}).get("include_dirs", [])]],
+                [
+                    copy_dir(base, x)
+                    for x in [*d.get("copy_dirs", ["app/cpy"]), *(d.get("db2") or {}).get("include_dirs", [])]
+                ],
             )
-    dirs = [base / d for d in spec.get("copy_dirs", ["app/cpy"])]
+    dirs = [copy_dir(base, d) for d in spec.get("copy_dirs", ["app/cpy"])]
     bms = work / f"bms-{spec['corpus']}"
     progs: dict[str, Program] = {}
     for src in sorted(p for p in base.rglob("*") if p.suffix.lower() in (".cbl", ".cob") and ".git" not in p.parts):

@@ -20,7 +20,10 @@ from pathlib import Path
 import pytest
 
 from gitgalaxy.core.call_resolver import resolve_calls
+from gitgalaxy.core.decl_module_text import module_text
 from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.prism import Prism
+from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 _EXTRACTION_DIR = str(Path(__file__).resolve().parent.parent)
@@ -28,6 +31,12 @@ if _EXTRACTION_DIR not in sys.path:
     sys.path.insert(0, _EXTRACTION_DIR)
 
 from _extraction_harness import assert_redos_immune  # noqa: E402 # type: ignore
+
+_TESTS_DIR = str(Path(__file__).resolve().parents[2])
+if _TESTS_DIR not in sys.path:
+    sys.path.insert(0, _TESTS_DIR)
+
+from _timing import assert_scales_linearly  # noqa: E402
 
 
 def _functions(lang: str, code: str) -> dict[str, dict]:
@@ -229,7 +238,8 @@ def test_scheme_lambda_formals_do_not_hide_the_name():
     ],
 )
 def test_scheme_define_of_a_value_is_not_a_unit(code):
-    assert _functions("scheme", code + "(define (helper a) a)\n").keys() == {"helper"}
+    units = _functions("scheme", code + "(define (helper a) a)\n").keys()
+    assert units - {"__global_context__"} == {"helper"}  # the file's own calls are the module unit's (#10708)
 
 
 @pytest.mark.parametrize(
@@ -303,15 +313,49 @@ def test_lua_anonymous_function_calls_belong_to_the_enclosing_unit():
     assert set(_calls("lua", code, "f")) == {"foo", "g", "bar"}
 
 
-def test_lua_top_level_function_expression_is_not_a_named_unit():
-    """`repl = function(r) ... end` at file level has no enclosing named unit (anonymous is never func_start, #5685):
-    its calls sit in a synthetic bucket the DB does not store, so the #5630 oracle, which hands them to the previous
-    unit, reports them as `run_command` misses (edge-classic debugger.lua:456)."""
+def test_lua_top_level_function_expression_is_a_unit_named_for_its_variable():
+    """`repl = function(r) ... end` at file level (edge-classic debugger.lua:456) was an anonymous bucket the DB does
+    not store (#5685), so its calls had no owner. #10709 (CALL-LUA-010): the binding names the unit `repl`."""
     code = "local function a()\n  x()\nend\nrepl = function(r)\n  while not frame_has_line(1) do y() end\nend\n"
     functions = _functions("lua", code)
     assert functions["a"]["calls_out_to"] == ["x"]
-    assert "repl" not in functions
-    assert {"frame_has_line", "y"} <= set(functions["Anonymous_Block"]["calls_out_to"])
+    assert {"frame_has_line", "y"} <= set(functions["repl"]["calls_out_to"])
+
+
+_LUA_PRISM = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+
+
+def _lua_units(code: str) -> dict:
+    stream = _LUA_PRISM.split_streams(code, "lua")["code_stream"]
+    res = StructuralExtractor("lua", LANGUAGE_DEFINITIONS).splice(stream, "", raw_content=code)
+    return {f["name"]: f for f in res["functions"]}
+
+
+@pytest.mark.parametrize(
+    "head, name",
+    [
+        ("local go = function()", "go"),
+        ("go = function()", "go"),
+        ("M.go = function(a, b)", "M.go"),
+        ("local go = function (a)", "go"),
+    ],
+)
+def test_lua_assigned_anonymous_function_owns_its_calls_10709(head, name):
+    fns = _lua_units("local function helper()\n  return 1\nend\n\n" + head + "\n  return helper()\nend\n")
+    assert name in fns
+    assert "helper" in fns[name]["calls_out_to"]
+
+
+def test_lua_a_string_holding_the_binding_is_not_a_unit_10709():
+    fns = _lua_units('local function helper()\n  return 1\nend\n\nlocal s = "go = function()"\nreturn s\n')
+    assert "go" not in fns
+
+
+@pytest.mark.parametrize("head", ["noop = function() end", "local cb = function() return 1 end"])
+def test_lua_a_one_line_assigned_function_does_not_name_the_block_below_10709(head):
+    name = head.split(" = ")[0].split()[-1]
+    fns = _lua_units("local function helper()\n  return 1\nend\n\n" + head + "\nif ready then\n  helper()\nend\n")
+    assert "helper" not in fns.get(name, {}).get("calls_out_to", [])
 
 
 def test_tcl_command_after_a_closing_brace():
@@ -321,15 +365,16 @@ def test_tcl_command_after_a_closing_brace():
 
 def test_tcl_top_level_script_after_a_proc_is_not_the_procs_call():
     """odamex `tests/bugs/*.tcl`: `startClient` / `start` follow `proc main {...}`'s closing brace at file level, so
-    they are script, not part of `main`. The tcl rule has no top-level unit (its calls are not stored); the #5630
-    oracle hands everything after the last `proc` to it and reports them as `main` misses."""
+    they are script, not part of `main`: the module unit owns them (#10708). The #5630 oracle hands everything after
+    the last `proc` to it and reports them as `main` misses."""
     code = (
         "proc main {} {\n    wait\n    if {$a} {\n        foo\n    }\n}\n"
         "startClient\nset error [catch { main }]\nif { $error } {\n puts bad\n}\nstart\nend\n"
     )
     functions = _functions("tcl", code)
-    assert set(functions) == {"main"}
+    assert set(functions) == {"main", "__global_context__"}
     assert set(functions["main"]["calls_out_to"]) == {"wait", "foo"}
+    assert {"startClient", "start"} <= set(functions["__global_context__"]["calls_out_to"])
 
 
 def test_tcl_foreach_switch_namespace_bodies():
@@ -372,3 +417,116 @@ def test_tcl_pattern_is_redos_immune():
     assert_redos_immune(pattern, "[ " * 20000 + "x:")
     assert_redos_immune(pattern, "} " * 20000 + "{ " * 20000)
     assert_redos_immune(pattern, "catch " * 20000 + "{")
+
+
+# --- #10708: load-time calls in Zig, Tcl and Scheme files (`decl_module_text.module_text`) ---
+
+
+def _kept(text: str, lang: str) -> str:
+    out = module_text(text, text, lang)
+    assert len(out) == len(text) and out.count("\n") == text.count("\n")
+    return " ".join(out.split())
+
+
+@pytest.mark.parametrize(
+    ("text", "kept"),
+    [
+        ('const std = @import("std");\n', '@import("std")'),
+        ("pub var n: usize = size();\n", "size()"),
+        ("const S = struct {\n    a: u8 = dflt(),\n};\n", "dflt()"),
+        ("const S = struct {\n    const n = size();\n};\n", "size()"),
+        ('test "name" {\n    helper();\n}\n', "helper();"),
+        ("comptime {\n    helper();\n}\n", "helper();"),
+    ],
+)
+def test_zig_top_level_code_is_kept(text, kept):
+    assert _kept(text, "zig") == kept
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "extern fn size(n: c_int) c_int;\n",
+        "const S = struct { fn f() void { helper(); } };\n",
+        "const S = struct {\n    a: u8,\n    b: List(u8),\n};\n",
+    ],
+)
+def test_zig_text_without_top_level_code_is_blanked(text):
+    assert "helper" not in _kept(text, "zig") and "List" not in _kept(text, "zig")
+
+
+@pytest.mark.parametrize(
+    ("text", "kept"),
+    [
+        ("helper 1\n", "helper 1"),
+        ("set a [helper 1]\n", "set a [helper 1]"),
+        ('puts "n: [helper 1] [two]"\n', "puts [helper 1] [two]"),
+        ("if {[ready]} { go } else { stop }\n", "if [ready] ; go else ; stop"),
+        ("namespace eval n { helper }\n", "namespace eval n ; helper"),
+        ("catch {helper} e\n", "catch ;helper e"),
+        ("switch -- $x { a { f } default g }\n", "switch -- $x ; f"),
+        ("expr {[q] + 1}\n", "expr [q]"),
+    ],
+)
+def test_tcl_evaluated_text_is_kept(text, kept):
+    assert _kept(text, "tcl") == kept
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "set d {helper x}\n",
+        "proc p {} $body; bind . <1> {helper}\n",
+        'set x "\nhelper 1\n"\n',
+        "test n-1 d { helper } {}\n",
+        "oo::class create C { method m {} { helper } }\n",
+    ],
+)
+def test_tcl_braced_data_is_blanked(text):
+    assert "helper" not in _kept(text, "tcl")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "(helper)\n",
+        "(define x (helper))\n",
+        "(let loop ((i (helper))) (loop i))\n",
+        "(define-library (a b) (begin (helper)))\n",
+        "(f #\\( (helper))\n",
+    ],
+)
+def test_scheme_evaluated_forms_are_kept(text):
+    assert "(helper)" in _kept(text, "scheme")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '(define banner "\n(helper)\n")\n',
+        "'(helper 1)\n",
+        "`(a (helper))\n",
+        "(quote (helper))\n",
+        "#;(helper)\n",
+        "(define (f) (helper))\n",
+        "(define f (lambda () (helper)))\n",
+        "(define-record-type point (helper x) p? (x px))\n",
+        "(define-syntax s (syntax-rules () ((_) (helper))))\n",
+        "(import (helper))\n",
+    ],
+)
+def test_scheme_data_and_definitions_are_blanked(text):
+    assert "helper" not in _kept(text, "scheme")
+
+
+@pytest.mark.parametrize(
+    ("lang", "piece"),
+    [("tcl", "set a [helper {x}]\n"), ("scheme", "(define x (helper 'y))\n"), ("zig", "const a = helper();\n")],
+)
+def test_load_time_module_text_scales_linearly(lang, piece):
+    assert_scales_linearly(
+        lambda n: module_text(piece * n, piece * n, lang),
+        small=3000,
+        large=12000,
+        what=f"{lang} module text",
+    )

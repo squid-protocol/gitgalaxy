@@ -5,6 +5,7 @@ condition codes -- and every command or keyword the model does not cover refused
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -197,8 +198,9 @@ CAT = {"APP.TRAN.VSAM": ksds(rec("0001")), "V": M.Cluster("V", True, 4, 0, 4, 12
         (" DEFINE GDG(NAME(A) LIMIT(3) EXTENDED)\n", "EXTENDED"),
         (
             " DEFINE CLUSTER(NAME(A) KEYS(4 0) RECORDSIZE(8 8)) -\n DATA(NAME(A.D) KEYS(1 0))\n",
-            "DATA component operand",
+            "on both CLUSTER and DATA",
         ),
+        (" DEFINE CLUSTER(NAME(A) KEYS(4 0) RECORDSIZE(8 8)) -\n DATA(NAME(A.D) REUSE)\n", "DATA component operand"),
         (" DEFINE CLUSTER(NAME(A) KEYS(4 0) RECORDSIZE(8 8)) CATALOG(X)\n", "outside CLUSTER"),
         (" DEFINE CLUSTER(NAME(A) LINEAR)\n", "LINEAR parameter"),
         (" DEFINE CLUSTER(NAME(A) KEYS(4 0) SPANNED RECORDSIZE(8 8))\n", "SPANNED parameter"),
@@ -354,6 +356,11 @@ def test_a_utility_step_after_an_idcams_step_is_still_refused():
 
 def test_the_dusrsecj_case_is_a_job_of_idcams_steps_the_readers_accept():
     job = json.loads((TOOLS.parent / "equivalence" / "jobs" / "carddemo-job-dusrsecj.json").read_text("utf-8"))
+    # #11323: the case leaves its cluster to the JCL, which the runner reads from the corpus clone
+    clone = Path(os.environ.get("GITGALAXY_MAINFRAME_CORPORA", "")) / job["corpus"]
+    if not clone.is_dir():
+        pytest.skip("needs the CardDemo clone to read the DD wiring from its JCL")
+    job = ej_job.read_dd_wiring(job, clone)
     ej_job.check_job(job, ej_job.load_steps(job, None))
 
 
@@ -442,6 +449,45 @@ def test_what_a_gdg_does_not_cover_is_refused_by_name(deck, why):
 
 @pytest.mark.parametrize("deck", [GDG + GDG, " DEFINE GDG(NAME(APP.BKUP) LIM(255) EMPTY)\n"])
 def test_the_java_step_catalogs_a_base_as_the_model_does(deck):
+    got = ej_java.compare(deck, {}, {})
+    if got is None:
+        pytest.skip("no JDK")
+    assert got["equal"], got["differs"]
+
+
+# ----- #11322: GENAVSAM's deck states KEYS / RECORDSIZE on the DATA component and writes VOLUME -----------------------
+
+
+def _data_define(cluster: str = "", data: str = "") -> str:
+    return f" DEFINE CLUSTER (NAME(A.K) {cluster}) -\n  DATA (NAME(A.K.D) {data})\n"
+
+
+DATA_ACCEPTED = [
+    _data_define(data="KEYS(4 0) RECORDSIZE(8 8)"),
+    _data_define("KEYS(4 0)", "RECSZ(8 8)"),
+    _data_define("VOLUME(AAAAAA)", "KEYS(4 0) RECORDSIZE(8 8)"),
+]
+DATA_REFUSED = [
+    (_data_define("KEYS(4 0)", "KEYS(4 0) RECORDSIZE(8 8)"), "which wins"),
+    (_data_define("RECORDSIZE(8 8)", "KEYS(4 0) RECORDSIZE(8 8)"), "which wins"),
+    (_data_define(data="KEYS(4 0) KEYS(4 0) RECORDSIZE(8 8)"), "twice"),
+]
+
+
+@pytest.mark.parametrize("deck", DATA_ACCEPTED)
+def test_keys_and_record_size_are_taken_from_the_data_component(deck):
+    made = M.run(deck, {}, {}).catalog["A.K"]
+    assert (made.key_len, made.key_off, made.avg, made.max) == (4, 0, 8, 8)
+
+
+@pytest.mark.parametrize(("deck", "why"), DATA_REFUSED)
+def test_a_data_component_attribute_stated_twice_is_refused(deck, why):
+    with pytest.raises(Refused, match=why):
+        M.run(deck, {}, {})
+
+
+@pytest.mark.parametrize("deck", [*DATA_ACCEPTED, *(d for d, _ in DATA_REFUSED)])
+def test_the_java_runtime_reads_the_data_component_as_the_model_does(deck):
     got = ej_java.compare(deck, {}, {})
     if got is None:
         pytest.skip("no JDK")

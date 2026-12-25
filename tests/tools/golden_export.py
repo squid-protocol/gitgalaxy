@@ -43,8 +43,8 @@ case's inputs (the same Java run the equivalence proof makes, faults included) w
 `prove-mutant` is #4052's "done when": the golden files are exported once, then the det port `DIR` and each mutant of it
 (an id from `tests/tools/mutation.py`) are RUN on the case's inputs and checked against them, by `check` and by the
 generated `GoldenCheck.java` (the class `GoldenRegressionTest` calls), compiled and run here. It exits 0 only when the
-unmutated port passes and every mutant fails. Only a mutant the committed det-mutation ledger
-(`tests/equivalence/det_mutation/CASE.json`) records as KILLED by the equivalence proof is accepted: the claim is that
+unmutated port passes and every mutant fails. Only a mutant the latest det-mutation run
+(`tests/equivalence/det_mutation/CASE.json`, `det_mutation.py fetch`) records as KILLED by the equivalence proof is accepted: the claim is that
 the regression suite keeps what the proof kills, not that it kills something the proof would let live.
 
 `project` also writes `PROJECT_DIR/pom.xml` (the forge's Spring Boot pom; JUnit 5 comes with its test starter) when the
@@ -709,11 +709,11 @@ def _project_case(
 
 
 def killed_ids(case_name: str) -> set[str]:
-    """The mutant ids the committed det-mutation ledger records as killed by the equivalence proof."""
-    ledger = Path(__file__).resolve().parents[1] / "equivalence" / "det_mutation" / f"{case_name}.json"
-    if not ledger.is_file():
-        return set()
-    return set(json.loads(ledger.read_text(encoding="utf-8")).get("entry", {}).get("killed", []))
+    """The mutant ids the latest det-mutation run records as killed by the equivalence proof (`det_mutation.py fetch`:
+    the runs are not on main)."""
+    import det_mutation
+
+    return set(det_mutation.load(case=case_name).get(case_name, {}).get("killed", []))
 
 
 def find_mutants(port: Path, ids: list[str]) -> dict[str, Any]:
@@ -779,7 +779,9 @@ def _prove_mutants(
 ) -> int:
     unproven = sorted(set(ids) - killed_ids(case_name))
     if unproven:
-        raise SystemExit(f"{case_name}: {', '.join(unproven)} not recorded as killed in tests/equivalence/det_mutation")
+        raise SystemExit(
+            f"{case_name}: {', '.join(unproven)} not recorded as killed in tests/equivalence/det_mutation (`det_mutation.py fetch`)"
+        )
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import mutation
 

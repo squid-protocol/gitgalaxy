@@ -147,6 +147,7 @@ static const char *condition_abcode(int resp) {
     case DFHRESP_NOTOPEN: return "AEIS";
     case DFHRESP_QZERO: return "AEIW";
     case DFHRESP_USERIDERR: return "AEYX";
+    case DFHRESP_ROLLEDBACK: return "AEXJ";
     default: return "????";
     }
 }

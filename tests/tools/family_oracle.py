@@ -263,6 +263,19 @@ FAMILIES: tuple[Family, ...] = (
         "test",
     ),
     Family("is_documented", "doc", "has a docstring (structured documentation)", "doc"),
+    Family(
+        "def_freeze_hits",
+        "freeze",
+        "a marker or call that keeps a binding or value from changing: a `Final` annotation, a `frozenset(..)` or "
+        "`MappingProxyType(..)` call, `@dataclass(frozen=True)` (not `@final`, which locks a class or a method)",
+        "immutability_locks",
+    ),
+    Family(
+        "state_flux",
+        "mutation",
+        "a write into state that already exists: rebinding a name its scope already bound, an augmented assignment, an attribute or item assignment, a write to a `global` / `nonlocal` name, an in-place container mutator call (not the first binding of a name, not an annotated declaration, not the `global` statement itself)",
+        "state_mutation",
+    ),
 )
 
 
@@ -392,6 +405,109 @@ def _test_sites(fn: ast.FunctionDef | ast.AsyncFunctionDef, c: _Counts) -> None:
             c.add("test", node.id)
 
 
+_MUTATOR_METHODS = frozenset(
+    {
+        "append",
+        "appendleft",
+        "extend",
+        "insert",
+        "pop",
+        "popleft",
+        "popitem",
+        "remove",
+        "discard",
+        "clear",
+        "add",
+        "update",
+        "setdefault",
+        "sort",
+        "reverse",
+    }
+)
+_FILE_MODULES = frozenset({"os", "shutil"})  # `os.remove(path)` mutates no container
+
+
+def _write_sites(fn: ast.FunctionDef | ast.AsyncFunctionDef, c: _Counts) -> None:
+    """`state_mutation` (#11125): first binding or write, scope by scope, in source order.
+
+    "First" is textual, so an assignment in an `else:` arm after one in the `if:` arm reads as a write.
+    One assignment statement is one site, however many targets it has.
+    """
+
+    def scope(owner: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef) -> None:
+        bound: set[str] = set()
+        outer: set[str] = set()  # names this scope declares `global` / `nonlocal`: they exist already
+        if not isinstance(owner, ast.ClassDef):
+            a = owner.args
+            params = (*a.posonlyargs, *a.args, *a.kwonlyargs, a.vararg, a.kwarg)
+            bound.update(p.arg for p in params if p is not None)
+
+        def writes(target: ast.expr) -> bool:
+            if isinstance(target, ast.Name):
+                return target.id in bound or target.id in outer
+            if isinstance(target, (ast.Tuple, ast.List)):
+                return any(writes(e) for e in target.elts)
+            if isinstance(target, ast.Starred):
+                return writes(target.value)
+            return isinstance(target, (ast.Attribute, ast.Subscript))
+
+        def visit(node: ast.AST) -> None:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                bound.add(node.name)
+                scope(node)
+                return
+            if isinstance(node, (ast.Global, ast.Nonlocal)):
+                outer.update(node.names)
+            elif isinstance(node, ast.Assign) and any(writes(t) for t in node.targets):
+                c.add("mutation", "=")
+            elif isinstance(node, ast.AugAssign):
+                c.add("mutation", "augmented")
+            elif isinstance(node, ast.NamedExpr) and writes(node.target):
+                c.add("mutation", ":=")
+            elif isinstance(node, ast.Call):
+                name, base = _call_names(node)
+                method = isinstance(node.func, ast.Attribute) and base not in _FILE_MODULES
+                if (name == "setattr" and base is None) or (method and name in _MUTATOR_METHODS):
+                    c.add("mutation", name)
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+                bound.add(node.id)
+            elif isinstance(node, ast.alias):
+                bound.add(node.asname or node.name.split(".")[0])
+            elif isinstance(node, ast.ExceptHandler) and node.name:
+                bound.add(node.name)
+            # an assignment's value runs before its targets bind
+            children = list(ast.iter_child_nodes(node))
+            if isinstance(node, (ast.Assign, ast.AnnAssign, ast.NamedExpr)) and node.value is not None:
+                children.sort(key=lambda child: child is not node.value)
+            for child in children:
+                visit(child)
+
+        for statement in owner.body:
+            visit(statement)
+
+    scope(fn)
+
+
+_FREEZE_CALLS = frozenset({"frozenset", "MappingProxyType", "mappingproxy"})
+
+
+def _freeze_sites(fn: ast.FunctionDef | ast.AsyncFunctionDef, c: _Counts) -> None:
+    """`immutability_locks` (#11125). An annotation that only names an immutable type (`x: frozenset[str]`) locks nothing."""
+    for node in ast.walk(fn):
+        if isinstance(node, (ast.arg, ast.AnnAssign)) and node.annotation is not None:
+            for part in ast.walk(node.annotation):
+                if getattr(part, "id", getattr(part, "attr", None)) == "Final":
+                    c.add("freeze", "Final")
+        elif isinstance(node, ast.Call):
+            name, _base = _call_names(node)
+            if name in _FREEZE_CALLS:
+                c.add("freeze", name)
+            elif name == "dataclass" and any(
+                k.arg == "frozen" and isinstance(k.value, ast.Constant) and k.value.value is True for k in node.keywords
+            ):
+                c.add("freeze", "frozen=True")
+
+
 def python_oracle(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> _Counts:
     """What `fn` (its whole span, nested definitions included) does, counted from its syntax tree."""
     c = _Counts()
@@ -466,6 +582,8 @@ def python_oracle(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> _Counts:
             if ident in _LAZY_ANNOTATIONS:
                 c.add("lazy", ident)
     _test_sites(fn, c)
+    _write_sites(fn, c)
+    _freeze_sites(fn, c)
     c.n["doc"] = 1 if ast.get_docstring(fn) else 0
     return c
 

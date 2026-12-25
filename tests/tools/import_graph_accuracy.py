@@ -107,6 +107,7 @@ RESOLUTION RULES (the language's, never the engine's)
               root like src/main.rs (ripgrep's crates/core/main.rs).
   perl        `use A::B` / `require A::B` -> a file ending in A/B.pm; below a lib/ (or perl5/) directory a
               file's path is its module name, so the exact one wins and `use B` names no lib/A/B.pm.
+              `use parent` / `use base` also load the modules they list, unless `-norequire` (#10715).
   objective-c the C rule (`#import` is `#include` once); `@import Module;` is a
               framework module, external. `<Fw/X.h>` with no such path in the repo, where Fw is a
               framework the repo builds (a `Fw.xcodeproj`, a `Fw.podspec`, a podspec's
@@ -1617,6 +1618,18 @@ def _perl_module(group: Group, module: str) -> set[str]:
     return hits if "/" in module else {h for h in hits if "/" not in below[h]}
 
 
+def _perl_bases(node: Any, src: bytes) -> list[str]:
+    """#10715: the modules a `use parent` / `use base` statement lists (none under `-norequire`)."""
+    words: list[str] = []
+    for n in _walk(node):
+        if n.type in ("quoted_word_list", "string_literal", "interpolated_string_literal"):
+            text = _text(n, src)
+            words += text[2:].strip()[1:-1].split() if text.startswith("qw") else [text[1:-1]]
+    if b"-norequire" in src[node.start_byte : node.end_byte]:
+        return []
+    return [w for w in words if re.fullmatch(r"[A-Za-z_]\w*(?:::\w+)*", w)]
+
+
 def perl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     for n in _walk(_ts_tree("perl", src)):
@@ -1625,6 +1638,8 @@ def perl_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
             name = _text(pkg, src) if pkg is not None else ""
             if name[:1].isupper():  # lower-case names are pragmas (strict, warnings, lib)
                 out.append(_perl_module(group, name.replace("::", "/") + ".pm"))
+            elif name in ("parent", "base"):
+                out += [_perl_module(group, base.replace("::", "/") + ".pm") for base in _perl_bases(n, src)]
         elif n.type == "require_expression":
             bare = next((c for c in n.children if c.type == "bareword"), None)
             lit = next((c for c in n.children if c.type == "string_literal"), None)

@@ -47,8 +47,8 @@ In COBOL, `NEXT SENTENCE` jumps to the statement after the next period (`.`)—w
 ### 2. Out-of-range menu options still subscript the menu table (`COMEN01C.cbl`)
 In [`app/cbl/COMEN01C.cbl#L127-L138`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COMEN01C.cbl#L127-L138), invalid option numbers (`0` or `> 11`) set `WS-ERR-FLG = 'Y'`, and then the next `IF` immediately indexes `CDEMO-MENU-OPT-USRTYPE(WS-OPTION)` without checking `IF NOT ERR-FLG-ON`. Under default `NOSSRANGE`, COBOL reads adjacent working storage rather than throwing an exception.
 
-### 3. Single-digit page counter wraps after page 9 (`COCRDLIC.cbl`)
-In [`app/cbl/COCRDLIC.cbl#L237`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDLIC.cbl#L237), `WS-CA-SCREEN-NUM` is `PIC 9(1)`. CardDemo's sample data has 50 cards (8 pages), so it stays latent until page 10 wraps to `0`.
+### 3. Page 10 is numbered 1 (`COCRDLIC.cbl`, `COTRTLIC.cbl`)
+In [`app/cbl/COCRDLIC.cbl#L237`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/cbl/COCRDLIC.cbl#L237), `WS-CA-SCREEN-NUM` is `PIC 9(1)`. PF8 from page 9 adds 1 and leaves `0`, and the forward read raises a `0` to `1` on its first row. So the tenth page says page 1, and PF7 there answers `NO PREVIOUS PAGES TO DISPLAY`. [`COTRTLIC.cbl#L403`](https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e/app/app-transaction-type-db2/cbl/COTRTLIC.cbl#L403) declares the same one-digit counter. CardDemo's 50 sample cards stop at page 8; the proof adds 14 synthetic cards to reach page 10.
 
 ## 2. Data & Record Layout
 

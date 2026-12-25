@@ -1,0 +1,734 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-acctview",
+ "survivors": [
+  {
+   "id": "e8a9162f61",
+   "op": "LIT",
+   "line": 120,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 120 of the DFHCOMMAREA initial image holds bytes 1201 to 1500 (300 per data line). The program reads DFHCOMMAREA only at bytes 1 to 172 (COACTVWC.cbl:288-292), and never returns or copies out the rest of this storage.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "ee1fbbfbe4",
+   "op": "LIT",
+   "line": 154,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 154 of the DFHCOMMAREA initial image holds bytes 11401 to 11700 (300 per data line). The program reads DFHCOMMAREA only at bytes 1 to 172 (COACTVWC.cbl:288-292), and never returns or copies out the rest of this storage.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "7b3c07f496",
+   "op": "LIT",
+   "line": 176,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 176 of the DFHCOMMAREA initial image holds bytes 18001 to 18300 (300 per data line). The program reads DFHCOMMAREA only at bytes 1 to 172 (COACTVWC.cbl:288-292), and never returns or copies out the rest of this storage.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "0585b7aee0",
+   "op": "LIT",
+   "line": 180,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 180 of the DFHCOMMAREA initial image holds bytes 19201 to 19500 (300 per data line). The program reads DFHCOMMAREA only at bytes 1 to 172 (COACTVWC.cbl:288-292), and never returns or copies out the rest of this storage.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "d51807fbcb",
+   "op": "LIT",
+   "line": 221,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 221 of the DFHCOMMAREA initial image holds bytes 31501 to 31800 (300 per data line). The program reads DFHCOMMAREA only at bytes 1 to 172 (COACTVWC.cbl:288-292), and never returns or copies out the rest of this storage.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "0345b296aa",
+   "op": "LIT",
+   "line": 222,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Line 222 of the DFHCOMMAREA initial image holds bytes 31801 to 32100 (300 per data line). The program reads DFHCOMMAREA only at bytes 1 to 172 (COACTVWC.cbl:288-292), and never returns or copies out the rest of this storage.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "f0f1ac95e5",
+   "op": "CON",
+   "line": 275,
+   "before": "private final Field f27_ERROR_RESP2 = Field.alphanumeric(s_WS_MISC_STORAGE, 119, 10, false);",
+   "after": "private final Field f27_ERROR_RESP2 = Field.alphanumeric(s_WS_MISC_STORAGE, 119, 11, false);",
+   "verdict": "equivalent",
+   "reason": "ERROR-RESP2 is only a MOVE target. An eleventh byte pads a space into the FILLER X(5) VALUE SPACES that follows it in WS-FILE-ERROR-MESSAGE, which nothing else writes, so the message bytes are the same.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "c18531378d",
+   "op": "CON",
+   "line": 356,
+   "before": "private final Field f238_TITLE02L = Field.binary(s_CACTVWAI, 100, 4, 0, true, false);",
+   "after": "private final Field f238_TITLE02L = Field.binary(s_CACTVWAI, 100, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "TITLE02L read as four bytes overlaps only TITLE02's own attribute area. The typed length is wiped by MOVE LOW-VALUES TO CACTVWAO before any SEND, the program never moves -1 to TITLE02L, and a leading zero byte keeps the wider value from being -1, so no cursor or field changes.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  },
+  {
+   "id": "6167929a18",
+   "op": "CON",
+   "line": 359,
+   "before": "private final Field f244_CURTIMEL = Field.binary(s_CACTVWAI, 147, 4, 0, true, false);",
+   "after": "private final Field f244_CURTIMEL = Field.binary(s_CACTVWAI, 147, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f244_CURTIMEL is only stored as a text length and read as == -1, which no scale makes true (map-length-scale)",
+   "tried": [
+    "map-length-scale"
+   ]
+  },
+  {
+   "id": "2963349461",
+   "op": "CON",
+   "line": 383,
+   "before": "private final Field f292_ACURBALL = Field.binary(s_CACTVWAI, 283, 4, 0, true, false);",
+   "after": "private final Field f292_ACURBALL = Field.binary(s_CACTVWAI, 283, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "ACURBALL as four bytes: a typed length is cleared by the LOW-VALUES move in 1100-SCREEN-INIT, and at SEND the field cannot equal -1 (its first bytes stay zero), so the cursor stays on ACCTSID.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  },
+  {
+   "id": "7af95e632e",
+   "op": "CON",
+   "line": 400,
+   "before": "private final Field f327_ACSTSSNI = Field.alphanumeric(s_CACTVWAI, 389, 12, false);",
+   "after": "private final Field f327_ACSTSSNI = Field.alphanumeric(s_CACTVWAI, 390, 12, false);",
+   "verdict": "equivalent",
+   "reason": "ACSTSSNI is an input field that is only written from what the terminal returns and never read; the SSN is sent through ACSTSSNO, and the input map is cleared by MOVE LOW-VALUES TO CACTVWAO first.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  },
+  {
+   "id": "52e917a7e9",
+   "op": "CON",
+   "line": 438,
+   "before": "private final Field f403_ACSGOVTA = Field.alphanumeric(s_CACTVWAI, 748, 1, false);",
+   "after": "private final Field f403_ACSGOVTA = Field.alphanumeric(s_CACTVWAI, 749, 1, false);",
+   "verdict": "equivalent",
+   "reason": "The ACSGOVT attribute is read one byte on, at the colour byte. The program sets neither ACSGOVTA nor ACSGOVTC, and both are LOW-VALUES after 1100-SCREEN-INIT clears the map, so the value sent is the same.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  },
+  {
+   "id": "40e4348621",
+   "op": "CON",
+   "line": 567,
+   "before": "private final Field f661_WS_CURDATE_DATA = Field.group(s_WS_DATE_TIME, 0, 16);",
+   "after": "private final Field f661_WS_CURDATE_DATA = Field.group(s_WS_DATE_TIME, 0, 17);",
+   "verdict": "equivalent",
+   "reason": "A 17th byte of WS-CURDATE-DATA receives a space, at offset 16, the first byte of WS-CURDATE-MM. MOVE WS-CURDATE-MONTH TO WS-CURDATE-MM (COACTVWC.cbl:443) overwrites it before MM-DD-YY is read at :447.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "4e51f8643c",
+   "op": "CON",
+   "line": 584,
+   "before": "private final Field f704_ABEND_CULPRIT = Field.alphanumeric(s_ABEND_DATA, 4, 8, false);",
+   "after": "private final Field f704_ABEND_CULPRIT = Field.alphanumeric(s_ABEND_DATA, 4, 9, false);",
+   "verdict": "equivalent",
+   "reason": "A nine byte ABEND-CULPRIT pads a space into the first byte of ABEND-REASON. ABEND-REASON starts as spaces and its only other write is MOVE SPACES, so that byte is already a space.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "0886fde7f1",
+   "op": "CON",
+   "line": 618,
+   "before": "private final Field f758_CUST_PRI_CARD_HOLDER_IND = Field.alphanumeric(s_CUSTOMER_RECORD, 328, 1, false);",
+   "after": "private final Field f758_CUST_PRI_CARD_HOLDER_IND = Field.alphanumeric(s_CUSTOMER_RECORD, 328, 2, false);",
+   "verdict": "equivalent",
+   "reason": "The one source use moves CUST-PRI-CARD-HOLDER-IND to the one byte ACSPFLGO: an alphanumeric MOVE truncates on the right, so a two byte source delivers the same first byte.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "5dc0cff34a",
+   "op": "CON",
+   "line": 621,
+   "before": "private final Field f764_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
+   "after": "private final Field f764_EIBTIME = Field.packed(s_DFHEIBLK, 1, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "f764_EIBTIME is only stored into: bytes 1..4 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "aca15fcd29",
+   "op": "COR",
+   "line": 707,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "For a file CICS can define and the region defines, both operands are false under || and &&. For any other, the file fault answers RESP 12 before the store supplier runs, so the branch is never decided by these operands.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  },
+  {
+   "id": "1c0bed3e21",
+   "op": "AOR",
+   "line": 841,
+   "before": "d.setCaFromProgram(Cobol.text(Field.alphanumeric(s, base + 0, 8, false), CS));",
+   "after": "d.setCaFromProgram(Cobol.text(Field.alphanumeric(s, base - 0, 8, false), CS));",
+   "verdict": "equivalent",
+   "reason": "base + 0 and base - 0 are the same offset.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "cd982ee1de",
+   "op": "DEL",
+   "line": 874,
+   "before": "System.arraycopy(IMAGE_s_WS_THIS_PROGCOMMAREA, 0, s_WS_THIS_PROGCOMMAREA.bytes, 0, IMAGE_s_WS_THIS_PROGCOMMAREA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_THIS_PROGCOMMAREA, 0, s_WS_THIS_PROGCOMMAREA.bytes, 0, IMAGE_s_WS_THIS_PROGCOMMAREA.length); */",
+   "verdict": "equivalent",
+   "reason": "WS-THIS-PROGCOMMAREA is written in full before any read: INITIALIZE on a fresh or from-menu entry (COACTVWC.cbl:285-286), otherwise MOVE DFHCOMMAREA(161:12) (:290-292).",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "98b15fb103",
+   "op": "DEL",
+   "line": 888,
+   "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
+   "verdict": "equivalent",
+   "reason": "without initialState's copy of DFHCOMMAREA's image the area keeps what was there before; COACTVWC reads DFHCOMMAREA only at lines 288-292, when EIBCALEN is not 0, and declares it OCCURS DEPENDING ON EIBCALEN, so every byte IBM defines there is one in_ writes from the caller's COMMAREA; a reference past EIBCALEN is undefined, and EIBCALEN 0 never references the area",
+   "tried": [
+    "carried-exact-length",
+    "carried-nothing-set",
+    "carried-pf3-exact-length",
+    "longer-commarea",
+    "low-values-commarea",
+    "no-commarea-typed-account",
+    "short-commarea-1",
+    "short-commarea-160",
+    "short-commarea-171"
+   ]
+  },
+  {
+   "id": "a1eac6f139",
+   "op": "LIT",
+   "line": 909,
+   "before": "f51_LIT_CARDDTLMAPSET = \"COCRDSL\";",
+   "after": "f51_LIT_CARDDTLMAPSET = \"XOCRDSL\";",
+   "verdict": "equivalent",
+   "reason": "LIT-CARDDTLMAPSET is given its VALUE and never read by any statement of the program.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "c7a4023298",
+   "op": "LIT",
+   "line": 942,
+   "before": "f733_CARD_EXPIRAION_DATE = \"          \";",
+   "after": "f733_CARD_EXPIRAION_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "CARD-EXPIRAION-DATE is only initialised; no statement reads it (COACTVWC never reads a card record).",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "f558ea0856",
+   "op": "LIT",
+   "line": 983,
+   "before": "case \"STRF\" -> Cobol.move(f179_DFHSTRF, f772_EIBAID, CS);",
+   "after": "case \"XTRF\" -> Cobol.move(f179_DFHSTRF, f772_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "A STRF AID matches neither ENTER nor PF3, so with or without this case CCARD-AID fails the ENTER/PFK03 test and the program sets CCARD-AID-ENTER (COACTVWC.cbl:306-312).",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "380c1b9a8d",
+   "op": "LIT",
+   "line": 1006,
+   "before": "case \"PF19\" -> Cobol.move(f202_DFHPF19, f772_EIBAID, CS);",
+   "after": "case \"XF19\" -> Cobol.move(f202_DFHPF19, f772_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "PF19 is not a valid key: unmapped, EIBAID keeps a value that is neither ENTER nor PF3, and the invalid-key path treats it as ENTER, as mapping it to PFK07 does.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  },
+  {
+   "id": "acb717edc5",
+   "op": "AOR",
+   "line": 1179,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f63_CC_WORK_AREA.storage(), f63_CC_WORK_AREA.offset() + 0, 5, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f63_CC_WORK_AREA.storage(), f63_CC_WORK_AREA.offset() - 0, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 0..4 of s_CC_WORK_AREAS already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "a9309d5853",
+   "op": "DEL",
+   "line": 1180,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f63_CC_WORK_AREA.storage(), f63_CC_WORK_AREA.offset() + 5, 8, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f63_CC_WORK_AREA.storage(), f63_CC_WORK_AREA.offset() + 5, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "bytes 5..12 of s_CC_WORK_AREAS already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "b5a7233452",
+   "op": "DEL",
+   "line": 1206,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 674, 75, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 674, 75, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-RETURN-MSG is cleared again by SET WS-RETURN-MSG-OFF, which moves SPACES to the same 75 bytes, before anything reads it.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "c6881899a3",
+   "op": "DEL",
+   "line": 1222,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f76_CARDDEMO_COMMAREA.storage(), f76_CARDDEMO_COMMAREA.offset() + 24, 8, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f76_CARDDEMO_COMMAREA.storage(), f76_CARDDEMO_COMMAREA.offset() + 24, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "CDEMO-USER-ID is blanked in the INITIALIZE of a fresh or from-menu entry, over storage whose initial image already holds spaces there; nothing writes it earlier in the task.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "7a54cb52ed",
+   "op": "CON",
+   "line": 1227,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f76_CARDDEMO_COMMAREA.storage(), f76_CARDDEMO_COMMAREA.offset() + 68, 25, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f76_CARDDEMO_COMMAREA.storage(), f76_CARDDEMO_COMMAREA.offset() + 68, 26, false), CS);",
+   "verdict": "equivalent",
+   "reason": "A 26 byte clear of CDEMO-CUST-MNAME puts a space in the first byte of CDEMO-CUST-LNAME, which the same INITIALIZE clears to spaces straight after.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "a7476ff28b",
+   "op": "DEL",
+   "line": 1232,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f76_CARDDEMO_COMMAREA.storage(), f76_CARDDEMO_COMMAREA.offset() + 146, 7, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f76_CARDDEMO_COMMAREA.storage(), f76_CARDDEMO_COMMAREA.offset() + 146, 7, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "CDEMO-LAST-MAP is blanked over storage whose initial image already holds spaces at those seven bytes, and no earlier statement of the task writes them.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "167bc32b2a",
+   "op": "COR",
+   "line": 1546,
+   "before": "if ((isFlgAcctfilterNotOk()) || (isFlgAcctfilterBlank())) {",
+   "after": "if ((isFlgAcctfilterNotOk()) && (isFlgAcctfilterBlank())) {",
+   "verdict": "equivalent",
+   "reason": "All arms of this EVALUATE move -1 to ACCTSIDL (COACTVWC.cbl:546-552), so which arm runs changes nothing.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "7e2243c052",
+   "op": "LIT",
+   "line": 1594,
+   "before": "if (!Cobol.text(f67_CCARD_NEXT_MAP, CS).strip().equals(\"CACTVWA\")) throw new Hole(\"MAP \" + Cobol.text(f67_CCARD_NEXT_MAP, CS).strip() + \": not the map of CACTVWAO\");",
+   "after": "if (!Cobol.text(f67_CCARD_NEXT_MAP, CS).strip().equals(\"CACTVWA\")) throw new Hole(\"MAP \" + Cobol.text(f67_CCARD_NEXT_MAP, CS).strip() + \"X not the map of CACTVWAO\");",
+   "verdict": "unreachable",
+   "reason": "Only the text of the guard's Hole changes, and the guard cannot fail: CCARD-NEXT-MAP is moved from LIT-THISMAP (CACTVWA) on the line above it in 1400-SEND-SCREEN.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "2c63645955",
+   "op": "CON",
+   "line": 1715,
+   "before": "int resp8 = planned9[0] != 0 ? planned9[0] : received6.isPresent() ? 0 : 36;",
+   "after": "int resp8 = planned9[0] != 0 ? planned9[1] : received6.isPresent() ? 0 : 36;",
+   "verdict": "equivalent",
+   "reason": "A faulted RECEIVE MAP stores RESP2 (0) instead of RESP in WS-RESP-CD. No statement tests WS-RESP-CD or EIBRESP after 2100 before the next command overwrites them.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  },
+  {
+   "id": "57c736d55d",
+   "op": "LIT",
+   "line": 1732,
+   "before": "if (typed7.get(\"TITLE02\") != null) {",
+   "after": "if (typed7.get(\"XITLE02\") != null) {",
+   "verdict": "equivalent",
+   "reason": "The typed TITLE02 value lands in the input map, which 1100-SCREEN-INIT clears with MOVE LOW-VALUES TO CACTVWAO before the title is moved in; no statement reads TITLE02I.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  },
+  {
+   "id": "06e4f18ff6",
+   "op": "DEL",
+   "line": 1833,
+   "before": "Cobol.store(f793_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f793_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f793_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "44e4c381ad",
+   "op": "LIT",
+   "line": 1920,
+   "before": "Cobol.move(\"1\", f8_WS_EDIT_ACCT_FLAG, CS);",
+   "after": "Cobol.move(\"X\", f8_WS_EDIT_ACCT_FLAG, CS);",
+   "verdict": "equivalent",
+   "reason": "FLG-ACCTFILTER-ISVALID ('1') is set and never tested: the program only tests NOT-OK ('0') and BLANK (space), and 'X' is neither.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "8dbb3ce09d",
+   "op": "CON",
+   "line": 2087,
+   "before": "return 28;",
+   "after": "return 29;",
+   "verdict": "equivalent",
+   "reason": "Paragraph 9300-EXIT is the end of its PERFORM THRU range, so the paragraph index it returns is not used: control goes back to the caller.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  },
+  {
+   "id": "205ae8ff6e",
+   "op": "ROR",
+   "line": 2160,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is -1 or a HANDLE label's paragraph, 36 at the lowest, so `to > 0` takes the same jumps as `to >= 0` (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d8f588aeea",
+   "op": "CON",
+   "line": 2186,
+   "before": "if (planned22[0] != 0) {",
+   "after": "if (planned22[0] != 1) {",
+   "verdict": "unreachable",
+   "reason": "SEND-LONG-TEXT is never entered: all three PERFORMs of it are commented out (COACTVWC.cbl:768, 818, 867), and the range before it ends at SEND-PLAIN-TEXT-EXIT, so nothing falls through.",
+   "tried": [
+    "clear-acts-as-enter",
+    "from-menu-missing-account",
+    "pa1-acts-as-enter",
+    "pf13-acts-as-enter",
+    "view-from-menu-account",
+    "zero-account-id"
+   ]
+  },
+  {
+   "id": "823837eb8b",
+   "op": "LIT",
+   "line": 2238,
+   "before": "Cobol.move(\"PFK07\", f64_CCARD_AID, CS);",
+   "after": "Cobol.move(\"XFK07\", f64_CCARD_AID, CS);",
+   "verdict": "equivalent",
+   "reason": "f64_CCARD_AID at line 2238 is unconditionally overwritten by f64_CCARD_AID at line 2241 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9a22af2cc7",
+   "op": "NEG",
+   "line": 2269,
+   "before": "} else if ((Cobol.compare(f772_EIBAID, f201_DFHPF18, CS) == 0)) {",
+   "after": "} else if (!((Cobol.compare(f772_EIBAID, f201_DFHPF18, CS) == 0))) {",
+   "verdict": "equivalent",
+   "reason": "By this arm ENTER and PF3 are already taken. Any other AID, PF18 or not, leaves CCARD-AID at a value that is not ENTER or PFK03, so the program resets it to ENTER.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  },
+  {
+   "id": "9d3b01d602",
+   "op": "ROR",
+   "line": 2272,
+   "before": "} else if ((Cobol.compare(f772_EIBAID, f202_DFHPF19, CS) == 0)) {",
+   "after": "} else if ((Cobol.compare(f772_EIBAID, f202_DFHPF19, CS) != 0)) {",
+   "verdict": "equivalent",
+   "reason": "The PF19 comparison is reached only for an AID that is not ENTER or PF3. Whether it sets PFK07 or falls to a later arm, the invalid-key test turns it into ENTER, and CCARD-AID is not output.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  },
+  {
+   "id": "d209128063",
+   "op": "NEG",
+   "line": 2275,
+   "before": "} else if ((Cobol.compare(f772_EIBAID, f203_DFHPF20, CS) == 0)) {",
+   "after": "} else if (!((Cobol.compare(f772_EIBAID, f203_DFHPF20, CS) == 0))) {",
+   "verdict": "equivalent",
+   "reason": "Negating the PF20 test changes which PF key flag an already invalid AID gets; none of them is ENTER or PFK03, so every such AID is still handled as ENTER.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  },
+  {
+   "id": "e140a205c2",
+   "op": "ROR",
+   "line": 2287,
+   "before": "} else if ((Cobol.compare(f772_EIBAID, f207_DFHPF24, CS) == 0)) {",
+   "after": "} else if ((Cobol.compare(f772_EIBAID, f207_DFHPF24, CS) != 0)) {",
+   "verdict": "equivalent",
+   "reason": "Inverting the PF24 test only changes CCARD-AID for keys that are invalid either way, and the invalid-key path overwrites it with ENTER before it is used.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  },
+  {
+   "id": "2d916e6166",
+   "op": "CON",
+   "line": 2312,
+   "before": "if (planned24[0] == 0) task.sendText(text23.substring(0, Math.min(text23.length(), BigDecimal.valueOf(134).intValue())), BigDecimal.valueOf(134).intValue());",
+   "after": "if (planned24[0] == 0) task.sendText(text23.substring(0, Math.min(text23.length(), BigDecimal.valueOf(135).intValue())), BigDecimal.valueOf(134).intValue());",
+   "verdict": "equivalent",
+   "reason": "ABEND-DATA is 134 bytes, so min(length, 135) and min(length, 134) both give 134 and the same text is sent.",
+   "tried": [
+    "acctdat-not-installed",
+    "pf19-acts-as-enter",
+    "pf24-acts-as-enter",
+    "receive-map-fails",
+    "typed-header-fields"
+   ]
+  }
+ ]
+}

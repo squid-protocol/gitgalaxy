@@ -2,6 +2,7 @@
 value, GitHub-fed parts read "not measured" offline (never a number), both colour schemes are present, and the
 READMEs show it as a picture linking to the full page."""
 
+import copy
 import json
 import re
 import sys
@@ -289,17 +290,24 @@ def test_external_and_internal_estates_are_apart_and_the_levels_show_their_build
     for lv in report["components"]["crucibles"]["estate_crucible"]["levels"]:
         assert lv["name"] in texts
         assert f"built {lv['built']} of {lv['constructs']} planned constructs ({lv['built_pct'] or 0:.0f}%)" in texts
-        fr, now = lv["first_run"], lv.get("latest_translate")
-        if now:  # a re-measure sits beside the first-time number, which stays
-            assert f"translated {now['whole']} of {now['programs']} whole" in texts
-            assert f"first run {fr['date']}: {fr['translate']['whole']} of {fr['translate']['programs']}" in texts
-        elif fr:
-            assert f"translated {fr['translate']['whole']} of {fr['translate']['programs']} whole" in texts
-            assert f"first run {fr['date']}" in texts
+        fr, now, lad = lv["first_run"], lv.get("latest_translate"), lv.get("ladder")
+        if fr:  # the first-time number is measured once (rule 5) and stays on the right, whatever follows
+            assert f"first run {fr['date']}: {fr['translate']['whole']} of {fr['translate']['programs']} whole" in texts
         else:
             assert "first run pending" in texts
-    # a level that has no translate run says so instead of drawing a zero
-    unrun = [lv for lv in report["components"]["crucibles"]["estate_crucible"]["levels"] if not lv["first_run"]]
+        if lad:  # #11407: a published ladder is the measurement; the hand-kept numbers do not draw the row
+            left = f"{lad['translated_whole']} of {lad['programs']} translate whole"
+            assert (left + (f", {lad['l4_plus']} at L4" if lad["l4_plus"] else "")) in texts
+        elif now:  # a re-measure sits beside the first-time number, which stays
+            assert f"translated {now['whole']} of {now['programs']} whole" in texts
+        elif fr:
+            assert f"translated {fr['translate']['whole']} of {fr['translate']['programs']} whole" in texts
+    # a level that has no translate run and no ladder says so instead of drawing a zero
+    unrun = [
+        lv
+        for lv in report["components"]["crucibles"]["estate_crucible"]["levels"]
+        if not lv["first_run"] and not lv.get("ladder")
+    ]
     assert texts.count("Translate not yet run") >= len(unrun)
     assert "not translated yet by design" not in " ".join(texts)
 
@@ -310,9 +318,10 @@ def test_every_program_below_l4_is_named_with_its_reason(report):
     if not below:
         pytest.skip("the fixture estates have no program below L4")
     assert f"The {len(below)} not at every branch yet, each named: none dropped" in texts
+    joined = " ".join(" ".join(texts).split())  # a long reason is wrapped over several lines, and stays whole
     for b in below:
         assert any(b["program"] in t for t in texts), b["program"]
-        assert b["why"] in texts
+        assert " ".join(b["why"].split()) in joined, b["why"]
 
 
 def test_a_test_estate_is_shown_and_never_counted():
@@ -401,7 +410,15 @@ def test_the_code_page_rows_are_counted_from_the_codecs_the_gauntlet_and_the_cru
     ) or not n
 
 
-# ---- #8888: an S0-S4 bar beside each training codebase (50/50 split with L0-L5) --------------------------------------
+# ---- #8888: an S0-S5 bar beside each training codebase (50/50 split with L0-L5) --------------------------------------
+def _s_caption(sy):
+    held = [sy["levels"][lv] or 0 for lv in ("S2", "S3", "S4", "S5")]  # exclusive; the caption is cumulative
+    a2, a5 = sy.get("assumed_from_s1", 0), sy.get("s5_assumed", 0)
+    apart = [a2, a2 - sy.get("s2_assumed", 0), sy.get("s4_assumed", 0) + a5 - sy.get("assumed_from_s4", 0), a5]
+    rungs = [(f"S{i + 2}", sum(held[i:]), a) for i, a in enumerate(apart)]
+    return " · ".join(f"{lv} {n + a}{'*' * bool(a)}" for lv, n, a in rungs if n or a or lv == "S2")
+
+
 def test_each_training_codebase_has_an_s_bar_from_the_report(report):
     estates = report["ladder"]["estates"]
     svg = ps.render(report)
@@ -416,11 +433,11 @@ def test_each_training_codebase_has_an_s_bar_from_the_report(report):
             if n0:  # a segment with no job is not drawn, so an estate with every job past S0 has no S0 title (#11320)
                 assert f"{nm}: {n0} job{'s' * (n0 != 1)} at S0 (jobs inventoried)" in titles
             what = "operating" if sy["denominator"] == "operating" else "jobs"
-            assert any(f"S2: {sy['levels']['S2']} / {sy['of']} {what}" in t for t in texts)
+            assert any(f"{_s_caption(sy)} / {sy['of']} {what}" in t for t in texts)
             drawn += 1
     assert drawn  # the committed estate sizes (tests/fixtures/estate_size.json) give the fixture estates their jobs
-    assert "(S3, S4 not measured yet)" in texts  # said once, in the S key; never a 0 for them
-    # verify 50/50 equal width for the L0-L5 and S0-S4 legend cards
+    assert not any("S5" in t and "not measured" in t for t in texts if t.startswith("(S"))  # its record is committed
+    # verify 50/50 equal width for the L0-L5 and S0-S5 legend cards
     root = ET.fromstring(svg)
     leg_cards = [
         float(e.get("width", 0))
@@ -471,3 +488,188 @@ def test_a_test_estates_l5_work_is_shown_apart_and_never_totalled():
     lines = pr._det_mutation_lines(dm)
     assert lines[-1].startswith("| `t` (test estate, not in the total) | 2 | 2 | 1 |")
     assert lines[-2].startswith("| **Total** | 1 | 1 | 1 |")
+
+
+def _with_ladder(report):
+    """The fixture reports hold no estate-crucible report, so give one level a measured ladder (#11407)."""
+    rep = copy.deepcopy(report)
+    ec = rep["components"]["crucibles"]["estate_crucible"]
+    ec["level_cap"] = {"level": "L4", "why": "L1-L4 only (#11407)"}
+    row = ec["levels"][0]
+    row["ladder"] = {
+        "programs": 9,
+        "levels": {"L0": 4, "L1": 2, "L2": 0, "L3": 0, "L4": 3, "L5": 0},
+        "translated_whole": 5,
+        "l4_plus": 3,
+        "l2_plus": 3,
+    }
+    return rep, row
+
+
+def test_a_level_app_with_a_ladder_is_drawn_from_it_not_from_the_hand_kept_numbers(report):
+    """#11407: BDLD/AIXA/HKEP/MQSA climb to L4. Before this, the row could only ever draw L0 and L1, from
+    levels.json's hand-kept latest_translate -- so merged L2-L4 work never reached the slide."""
+    rep, row = _with_ladder(report)
+    titles = _titles(ps.render(rep))
+    name = row["name"]
+    assert f"{name}: 3 at L4 Every branch" in titles
+    assert f"{name}: 4 at L0 Read" in titles and f"{name}: 2 at L1 Translates whole" in titles
+    # the superseded caption, drawn from levels.json, is gone; the measured one replaces it
+    texts = _texts(ps.render(rep))
+    assert "5 of 9 translate whole, 3 at L4" in texts
+    now = row.get("latest_translate")
+    if now:
+        assert f"translated {now['whole']} of {now['programs']} whole" not in texts
+
+
+def test_a_level_app_with_measured_jobs_is_drawn_from_the_record_never_as_not_measured(report):
+    """#7065: Batch Badlands' jobs were recorded at S0-S3 and the row still said "S1–S5 not measured yet", fixed text."""
+    import s1_wired
+
+    levels = report["components"]["crucibles"]["estate_crucible"]["levels"]
+    svg = ps.render(report)
+    titles, texts = _titles(svg), _texts(svg)
+    measured = [lv for lv in levels if lv["system"]]
+    assert {lv["app"] for lv in measured} == set(s1_wired.LEVEL_APPS)  # every measured app reaches its row
+    for lv in measured:
+        sy = lv["system"]
+        assert sy == report["ladder"]["open_world_system"][s1_wired.LEVEL_ESTATE]["system"]
+        for rung, n in sy["levels"].items():
+            if n:
+                assert any(t.startswith(f"{lv['name']}: {n} job{'s' * (n != 1)} at {rung} (") for t in titles)
+        assert any(f"{_s_caption(sy)} / {sy['of']} operating" in t for t in texts)
+    assert texts.count("S1–S5 not measured yet") == sum(1 for lv in levels if lv["jobs"] and not lv["system"])
+
+
+def test_an_estate_with_no_job_record_is_not_measured_never_no_jobs(report):
+    rep = copy.deepcopy(report)
+    rep["ladder"]["test_estates"] = {
+        "cics-crucible": {k: v for k, v in rep["ladder"]["total"].items() if k != "system"}
+    }
+    titles = _titles(ps.render(rep))
+    assert "CICS test suite: JCL jobs not measured" in titles
+    assert not any(t.startswith("CICS test suite: no JCL job") for t in titles)
+
+
+def test_an_assumed_job_is_counted_at_the_rung_it_reaches_with_a_footnote(report):
+    """Owner 2026-12-24: a job at S4 on an assumption is in the S4 count, not back at S1; a `*` leads to the footnote with the split."""
+    rep = copy.deepcopy(report)
+    key, e = next((k, e) for k, e in rep["ladder"]["estates"].items() if e["system"].get("of"))
+    for k in [k for k in e["system"] if "assumed" in k]:
+        del e["system"][k]
+    e["system"].update(levels={"S0": 0, "S1": 6, "S2": 1, "S3": 2, "S4": 1}, of=10, assumed={"X": {}},
+                       s2_assumed=1, s3_assumed=2, s4_assumed=1, assumed_from_s1=4)  # fmt: skip
+    svg = ps.render(rep)
+    assert any("S1 10 · S2 8* · S3 6* · S4 2* / 10 operating" in t and "assumed" not in t for t in _texts(svg))
+    nm = ps.ESTATE_NAMES.get(key, key)
+    mine = [t for t in _titles(svg) if t.startswith(f"{nm}: ") and re.search(r" jobs? at S\d", t)]
+    assert [t.removeprefix(f"{nm}: ") for t in mine][1:] == [
+        "2 jobs at S2 (1 proven + 1 assumed)", "4 jobs at S3 (2 proven + 2 assumed)", "2 jobs at S4 (1 proven + 1 assumed)"]  # fmt: skip
+    assert mine[0].startswith(f"{nm}: 2 jobs at S1 (") and "Striped" not in svg and "<pattern" not in svg
+    # one proven at S3 that is at S4 on an assumption leaves the S3 part: no job is drawn twice
+    e["system"].update(s4_assumed=2)
+    titles = _titles(ps.render(rep))
+    assert f"{nm}: 3 jobs at S4 (1 proven + 2 assumed)" in titles
+    assert f"{nm}: 3 jobs at S3 (1 proven + 2 assumed)" in titles
+    sums = [x["system"] for x in rep["ladder"]["estates"].values() if x["system"].get("jobs") is not None]
+    proven = sum((x["levels"].get("S4") or 0) + (x["levels"].get("S5") or 0) for x in sums)
+    assumed = sum(ps._assumed_from(x)[2] for x in sums)
+    notes = " ".join(_texts(ps.render(rep)))
+    assert "* Includes jobs that match only on a named assumption" in notes
+    assert f"S4: {proven} proven + {assumed} assumed" in notes
+
+
+def test_an_s5_job_counts_at_s4_too_and_is_drawn_once():
+    sy = {"levels": {"S0": 0, "S1": 1, "S2": 0, "S3": 0, "S4": 2, "S5": 3}, "s5_assumed": 2, "assumed_from_s1": 1,
+          "assumed_from_s4": 1}  # fmt: skip
+    # at S5 on an assumption: one job proven only at S1, and one proven at S4 (already in S4's proven count)
+    assert ps._assumed_from(sy) == (1, 1, 1, 2)
+    assert "S5: 3 proven + 2 assumed; S4: 5 proven + 1 assumed" in ps.assumed_footnote(sy)
+
+
+def test_a_chart_with_no_assumed_job_has_no_star_and_no_footnote():
+    assert ps.assumed_footnote(None) == ps.assumed_footnote({"levels": {"S2": 3, "S3": 1, "S4": None}}) == ""
+
+
+def test_an_estate_whose_jobs_all_reach_s5_shows_a_full_s5_bar(report):
+    """CBSA and GenApp (the fixture holds no Example Health): every operating job at S5, one of the two on an assumption."""
+    svg = ps.render(report)
+    for key in ("cics-banking-sample-application-cbsa", "cics-genapp"):
+        mine = [t for t in _titles(svg) if re.match(re.escape(ps.ESTATE_NAMES[key]) + r": \d+ jobs? at S", t)]
+        assert mine and all(" at S5" in t for t in mine)
+
+
+def test_a_level_app_never_draws_a_segment_above_its_cap(report):
+    """The cap is a ruling (no L5 for these apps), so the bar stops there -- and no program is dropped to do it."""
+    rep, row = _with_ladder(report)
+    titles = [t for t in _titles(ps.render(rep)) if t.startswith(row["name"] + ":")]
+    assert not any("at L5" in t for t in titles)
+    assert sum(int(re.search(r": (\d+) at L", t).group(1)) for t in titles if " at L" in t) == 9
+
+
+def test_a_level_app_above_its_cap_keeps_its_programs_on_the_bar(report):
+    """A report above the cap is a bug upstream, but the slide must still show every program, not swallow it."""
+    rep, row = _with_ladder(report)
+    row["ladder"]["levels"]["L5"] = 1
+    row["ladder"]["programs"] = 10
+    titles = [t for t in _titles(ps.render(rep)) if t.startswith(row["name"] + ":")]
+    assert f"{row['name']}: 1 at L5 Catches planted bugs" in titles
+    assert sum(int(re.search(r": (\d+) at L", t).group(1)) for t in titles if " at L" in t) == 10
+
+
+def test_the_first_run_number_stays_beside_the_ladder(report):
+    """Open World rule 5: the first-time run is measured once and never replaced by a later measurement."""
+    rep, row = _with_ladder(report)
+    texts = _texts(ps.render(rep))
+    fr = row["first_run"]
+    assert f"first run {fr['date']}: {fr['translate']['whole']} of {fr['translate']['programs']} whole" in texts
+
+
+def _overflowing(svg, char_em=0.52):
+    """Text whose estimated right edge falls outside the canvas. `char_em` is an average advance per character for the
+    slide's sans; it only has to be close, because the generator wraps with a slightly wider estimate than this."""
+    out = []
+    for e in ET.fromstring(svg).iter("{http://www.w3.org/2000/svg}text"):
+        txt = (e.text or "").strip()
+        if not txt:
+            continue
+        w = len(txt) * char_em * float(e.get("font-size") or 13)
+        x, anchor = float(e.get("x", 0)), e.get("text-anchor")
+        left = x - w / 2 if anchor == "middle" else (x - w if anchor == "end" else x)
+        if left < 0 or left + w > ps.W:
+            out.append((round(left + w - ps.W), len(txt), txt[:60]))
+    return out
+
+
+def test_no_text_runs_off_the_canvas(report):
+    """Prose on the slide is wrapped, wherever it is drawn from. Four runs of text used to overflow the 1280px
+    canvas -- band 2's subtitle by 838px -- because each was hand-split, or not split at all."""
+    assert _overflowing(ps.render(report)) == []
+
+
+def test_a_long_below_l4_reason_is_wrapped_and_kept_whole(report):
+    """A ruling's reason is data: one in the fixtures runs 577 characters. It must wrap onto the card, not run off
+    the edge and not be cut short -- the section's whole point is that no program is dropped."""
+    rep = copy.deepcopy(report)
+    below = rep["ladder"]["below_l4"]
+    if not below:
+        pytest.skip("the fixture estates have no program below L4")
+    words = [f"word{i}" for i in range(90)]
+    below[0]["why"] = " ".join(words)
+    svg = ps.render(rep)
+    assert _overflowing(svg) == []
+    joined = " ".join(_texts(svg))
+    for w in words:
+        assert w in joined, w
+
+
+def test_the_card_grows_with_a_wrapped_reason(report):
+    """The below-L4 card's height is computed from its rows, so a wrapped reason must not spill out of it."""
+    if not report["ladder"]["below_l4"]:
+        pytest.skip("the fixture estates have no program below L4")
+    short = copy.deepcopy(report)
+    short["ladder"]["below_l4"][0]["why"] = "short"
+    tall = copy.deepcopy(report)
+    tall["ladder"]["below_l4"][0]["why"] = " ".join(f"word{i}" for i in range(90))
+    height = lambda svg: int(re.search(r'viewBox="0 0 \d+ (\d+)"', svg).group(1))  # noqa: E731
+    assert height(ps.render(tall)) > height(ps.render(short))

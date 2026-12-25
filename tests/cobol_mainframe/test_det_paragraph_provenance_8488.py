@@ -1,7 +1,8 @@
-"""det keeps one Java method per COBOL paragraph and records the mapping, in every style (#8488).
+"""det maps every COBOL paragraph to the Java method that holds it, in every style (#8488).
 
-The class: paragraph -> method provenance (`stats["paragraph_methods"]` plus a `/** NAME. */` Javadoc) is complete and
-one-to-one for every input shape det accepts: dispatch / structured style, GO TO programs, PERFORM THRU, sections,
+The class: paragraph -> method provenance (`stats["paragraph_methods"]`) is complete for every input shape det accepts.
+A paragraph has its own method and `/** NAME. */` Javadoc, or (structured style, PERFORMed once, #10911) a `// NAME`
+marker inside the method it maps to. The shapes: dispatch / structured style, GO TO programs, PERFORM THRU, sections,
 `*-EXIT` stubs, reserved-word names and a real CardDemo program.
 """
 
@@ -15,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from gitgalaxy.tools.cobol_to_java.det import program as P
+from gitgalaxy.tools.cobol_to_java.det.inline import inlined_names
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from translation_fidelity import pair_program, parse_cobol_paragraphs, parse_java_methods
@@ -78,20 +80,36 @@ def _translate(tmp_path: Path, body: str, style: str):
     return cbl, res
 
 
+def _method_body(java: str, method: str) -> str:
+    m = re.search(rf"private (?:void|int) {re.escape(method)}\(\) \{{\n(.*?)\n    \}}\n", java, re.S)
+    assert m, method
+    return m.group(1)
+
+
+def _inlined(java: str, pmap: dict[str, str]) -> set[str]:
+    """The paragraphs with no method of their own, after checking each one's marker in the method it maps to."""
+    own = {p for p in pmap if f"/** {p}. */" in java}
+    for para in set(pmap) - own:
+        assert para in inlined_names(_method_body(java, pmap[para])), para
+    methods = [pmap[p] for p in own]
+    assert len(methods) == len(set(methods)), "two paragraphs share a method"
+    assert set(pmap.values()) == set(methods), "a method belongs to no paragraph"
+    return set(pmap) - own
+
+
 @pytest.mark.parametrize("style", ["structured", "dispatch"])
 @pytest.mark.parametrize("shape", sorted(SHAPES))
-def test_every_paragraph_has_one_method_and_a_javadoc(tmp_path: Path, shape: str, style: str) -> None:
+def test_every_paragraph_has_a_method_or_a_marker_in_one(tmp_path: Path, shape: str, style: str) -> None:
     body, expected = SHAPES[shape]
     _, res = _translate(tmp_path, body, style)
     pmap = res.stats["paragraph_methods"]
-    methods = list(pmap.values())
-    assert len(methods) == len(set(methods)), "two paragraphs share a method"
     # the map holds the real paragraphs; a section header may or may not be one, but no real paragraph is lost
     real = [n for n in expected if not n.endswith("-SEC")]
     assert set(real) <= set(pmap)
-    for para, meth in pmap.items():
-        assert f"/** {para}. */" in res.java
-        assert re.search(rf"private (?:void|int) {re.escape(meth)}\(\)", res.java), (para, meth)
+    inlined = _inlined(res.java, pmap)
+    assert style == "structured" or not inlined
+    for meth in pmap.values():
+        assert re.search(rf"private (?:void|int) {re.escape(meth)}\(\)", res.java), meth
 
 
 @pytest.mark.parametrize("shape", sorted(SHAPES))
@@ -102,7 +120,8 @@ def test_the_map_names_the_same_paragraphs_in_both_styles(tmp_path: Path, shape:
     assert list(s.stats["paragraph_methods"]) == list(d.stats["paragraph_methods"])
 
 
-def test_structured_javadoc_pairs_back_to_cobol(tmp_path: Path) -> None:
+def test_structured_javadoc_pairs_back_to_cobol(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GITGALAXY_DET_PROTO", "-inline")  # an inlined paragraph has no method to pair with
     body, _ = SHAPES["plain"]
     cbl, res = _translate(tmp_path, body, "structured")
     java_file = tmp_path / "Demo01Service.java"
@@ -131,5 +150,5 @@ def test_carddemo_program_keeps_every_paragraph(name: str) -> None:
     pmap = res.stats["paragraph_methods"]
     declared = [p.name for p in parse_cobol_paragraphs(cbl)]
     assert declared
-    assert set(declared) <= set(pmap), "a COBOL paragraph has no method (inlined or dropped)"
-    assert len(set(pmap.values())) == len(pmap)
+    assert set(declared) <= set(pmap), "a COBOL paragraph has no method (dropped)"
+    _inlined(res.java, pmap)

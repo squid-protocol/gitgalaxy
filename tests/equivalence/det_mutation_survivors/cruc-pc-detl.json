@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -754,6 +754,32 @@
    ]
   },
   {
+   "id": "41708c583d",
+   "op": "DEL",
+   "line": 103,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_NOCTX, 0, 28, false), f62_WS_NOCTX, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_NOCTX, 0, 28, false), f62_WS_NOCTX, CS); */",
+   "verdict": "equivalent",
+   "reason": "Storage for WS-NOCTX is initialised from the program image, which already holds the VALUE 'NO CONTEXT - START FROM PC11' that the constant field carries, so dropping the sync leaves the same 28 bytes.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
+   "id": "5ebb071564",
+   "op": "CON",
+   "line": 103,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_NOCTX, 0, 28, false), f62_WS_NOCTX, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_NOCTX, 0, 29, false), f62_WS_NOCTX, CS);",
+   "verdict": "equivalent",
+   "reason": "The 29th byte is past the 28-byte item: pack_ returns 28 bytes and SEND TEXT sends LENGTH 28.",
+   "tried": [
+    "probe-0",
+    "probe-1"
+   ]
+  },
+  {
    "id": "ce9988a914",
    "op": "CON",
    "line": 103,
@@ -767,6 +793,42 @@
     "calen-2-hex-digits",
     "calen-5-hex-pf3",
     "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "90c7bd986e",
+   "op": "CON",
+   "line": 109,
+   "before": "f62_WS_NOCTX = Cobol.text(Field.alphanumeric(s_WS_NOCTX, 0, 28, false), CS);",
+   "after": "f62_WS_NOCTX = Cobol.text(Field.alphanumeric(s_WS_NOCTX, 1, 28, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f62_WS_NOCTX() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "9a4af47abe",
+   "op": "DEL",
+   "line": 109,
+   "before": "f62_WS_NOCTX = Cobol.text(Field.alphanumeric(s_WS_NOCTX, 0, 28, false), CS);",
+   "after": "/* f62_WS_NOCTX = Cobol.text(Field.alphanumeric(s_WS_NOCTX, 0, 28, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f62_WS_NOCTX() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "ab40e2c6d3",
+   "op": "CON",
+   "line": 109,
+   "before": "f62_WS_NOCTX = Cobol.text(Field.alphanumeric(s_WS_NOCTX, 0, 28, false), CS);",
+   "after": "f62_WS_NOCTX = Cobol.text(Field.alphanumeric(s_WS_NOCTX, 0, 29, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f62_WS_NOCTX() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -1099,36 +1161,6 @@
     "hex-nul-10",
     "pa1-hex-4",
     "pf3-ctx"
-   ]
-  },
-  {
-   "id": "a72f8b8c3d",
-   "op": "DEL",
-   "line": 219,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "The statement puts the thread's TRUNC setting back after the last statement of the task; each det runTask of this estate sets TRUNC(STD) again on entry, so the value left behind is the one the next reader sets anyway.",
-   "tried": [
-    "attack-hex-high",
-    "attack-no-terminal-typed",
-    "attack-pa1-visits-9999",
-    "attack-pf24-no-context"
-   ]
-  },
-  {
-   "id": "3874a73f86",
-   "op": "DEL",
-   "line": 220,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "Same place, other option: NUMPROC is restored after the task's final statement, and each det runTask of this estate sets NOPFD on entry, so no later numeric move sees a different setting.",
-   "tried": [
-    "attack-hex-high",
-    "attack-no-terminal-typed",
-    "attack-pa1-visits-9999",
-    "attack-pf24-no-context"
    ]
   },
   {

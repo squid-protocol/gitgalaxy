@@ -402,6 +402,22 @@ static int is_esds(const char *want) {
     return esds;
 }
 
+/* Whether files.cfg defines the file `want` as an RRDS (#11410, X87). */
+static int is_rrds(const char *want) {
+    char line[4096], name[64], p[3000], flags[64];
+    int a, b, c, rrds = 0;
+    snprintf(line, sizeof line, "%s/files.cfg", dir_in());
+    FILE *cfg = fopen(line, "r");
+    while (cfg && fgets(line, sizeof line, cfg)) {
+        if (sscanf(line, "%63s %2999s %d %d %d %63s", name, p, &a, &b, &c, flags) == 6 && strcmp(name, want) == 0) {
+            rrds = flag_in(flags, "RRDS");
+            break;
+        }
+    }
+    if (cfg) fclose(cfg);
+    return rrds;
+}
+
 /* #6839 row D: a variable-length file (files.cfg flag VAR: a RECORDFORMAT(V) KSDS the case states "variable"). IBM,
  * EXEC CICS WRITE / REWRITE: LENGTH is "the length of the data area where the record is written from" -- the
  * record's length for a variable-length file; READ INTO returns that length in LENGTH, LENGERR (RESP2 11) when it
@@ -479,8 +495,8 @@ static void refuse(const char *what) {
 /* A keyed command on an ESDS (#4213): an ESDS has no key; only its browse by RBA is modelled. */
 static void keyed_on_esds(const char *verb, const char *want) {
     char why[120];
-    if (!is_esds(want)) return;
-    snprintf(why, sizeof why, "%s by key on %s, an ESDS", verb, want);
+    if (!is_esds(want) && !is_rrds(want)) return;
+    snprintf(why, sizeof why, "%s by key on %s, an ESDS / RRDS", verb, want);
     refuse(why);
 }
 

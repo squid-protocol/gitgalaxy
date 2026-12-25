@@ -332,10 +332,18 @@ DEFINITION: dict[str, Any] = {
         # word "tagged" is NOT repeated on a derived type, so both forms
         # need their own alternative or the (more common, in an
         # OOP-heavy codebase) derived form is entirely invisible).
+        # A discriminant part -- `type Root (<>) is tagged private;`, `type State (N : Natural) is new Dep (N) with
+        # record` -- may follow the type name and the parent name (#11125: 7 of the 13 oracle declarations on the
+        # crucible). It is one bounded parenthesis group (`[^()]*`, no nesting), so the match stays linear. An
+        # `interface` type (`is [limited|task|protected|synchronized] interface`, or `new A and B with`) is a tagged
+        # type with no components and counts too.
         "class_start": re.compile(
-            r"\btype[ \t]+([" + ID_START + r"][" + ID_CONTINUE + r"]*)[ \t\n]+is[ \t\n]+"
+            r"\btype[ \t]+([" + ID_START + r"][" + ID_CONTINUE + r"]*)(?:[ \t\n]*\([^()]*\))?[ \t\n]+is[ \t\n]+"
             r"(?:(?:abstract[ \t\n]+)?(?:limited[ \t\n]+)?tagged\b"
-            r"|(?:abstract[ \t\n]+)?new[ \t\n]+[" + ID_START + r"][" + ID_CONTINUE + r".]*[ \t\n]+with\b)",
+            r"|(?:limited[ \t\n]+|task[ \t\n]+|protected[ \t\n]+|synchronized[ \t\n]+)?interface\b"
+            r"|(?:abstract[ \t\n]+)?(?:limited[ \t\n]+)?new[ \t\n]+[" + ID_START + r"][" + ID_CONTINUE + r".]*"
+            r"(?:[ \t\n]*\([^()]*\))?(?:[ \t\n]+and[ \t\n]+[" + ID_START + r"][" + ID_CONTINUE + r".]*)*"
+            r"[ \t\n]+with\b)",
             re.I,
         ),
         # --- PHASE 2: SAFETY & EXECUTION RISK ---

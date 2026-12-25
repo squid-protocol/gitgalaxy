@@ -12,7 +12,6 @@
             "reclen": 50
           },
           "DISCVSAM": {
-            "cluster": "AWS.M2.CARDDEMO.DISCGRP.VSAM.KSDS",
             "reclen": 50,
             "keys": [
               {
@@ -22,11 +21,8 @@
             ]
           }
         }
-      },
-      "inputs": {
-        "DISCGRP": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.DISCGRP.PS"
       }
     }
   ],
-  "notes": "#10497: DISCGRP as the JCL ships it, every step IDCAMS, fed the shipped EBCDIC file. No COBOL runs: the oracle is det/idcams_model.py and cobolrt/job/Idcams.java must agree with it. The cluster DD starts as an existing empty cluster (a re-run), so the first-run DELETE of an absent KSDS is not covered."
+  "notes": "#10497: DISCGRP as the JCL ships it, every step IDCAMS, fed the shipped EBCDIC file. No COBOL runs: the oracle is det/idcams_model.py and cobolrt/job/Idcams.java must agree with it. The cluster DD starts as an existing empty cluster (a re-run), so the first-run DELETE of an absent KSDS is not covered. S3 batch 1 (#11323): the DD-to-dataset wiring (each cluster DD's data set, the shipped file each input DD reads) is read from the JCL by the job runner; this case states only record lengths and keys."
 }

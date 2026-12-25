@@ -31,6 +31,10 @@ class _Gen:
     def field_expr(self, ref):
         return "ca"
 
+    def operand(self, ref):
+        """A read-only input operand (#10822): this fake lifts nothing, so it is the field."""
+        return self.field_expr(ref)
+
 
 def _run(sql, line=7, gen=None):
     from gitgalaxy.tools.cobol_to_java.det.sql import Sql

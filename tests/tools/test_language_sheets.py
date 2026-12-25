@@ -175,7 +175,8 @@ def test_ground_truth_sums_corpora_and_reports_the_weakest_tier(tmp_path):
     fn = out["functions"]["cobol"]
     assert dict(fn.metrics) == {"precision": 100.0, "recall": 100.0}
     assert fn.n == 15 and fn.method == "answer-key"
-    assert "2 corpora, 5 programs" in fn.reference and "weakest tier cross_verified" in fn.reference
+    assert "over 2 corpora" in fn.reference and "weakest tier cross_verified" in fn.reference
+    assert dict(fn.extra["detail"])["Keyed corpora"] == "2 corpora, 5 programs"
     calls = out["calls"]["cobol"]
     assert dict(calls.metrics) == {"precision": 100.0, "recall": 80.0}  # 12 of 15 edges
     assert "weakest tier draft" in calls.reference
@@ -674,3 +675,149 @@ def test_the_committed_agc_baseline_reaches_the_answer_key_column():
     assert ak.method == "llm-read"
     assert ak.extra["weakest"] == "llm_verified"
     assert ak.source == "tests/llm_read_baseline_agc_assembly.json"
+
+
+# ----------------------------------------------------------------------------- n/a, key subsets and the LLM star
+
+
+def _keys_dir(tmp_path, keys):
+    d = tmp_path / "answer_keys"
+    d.mkdir()
+    for name, body in keys.items():
+        (d / f"{name}.json").write_text(json.dumps(body))
+    return d
+
+
+JOB_FLOW_KEY = {
+    "job_flow": {
+        "jcl/NIGHTLY.jcl": {
+            "rows": [
+                {"kind": "JOB", "name": "NIGHTLY"},
+                {"kind": "STEP", "step": "STEP01", "pgm": "CBACT01C", "proc": None},
+                {"kind": "STEP", "step": "STEP02", "pgm": None, "proc": "TRANREPT"},
+                {"kind": "STEP", "step": "STEP03", "pgm": None, "proc": None},  # a step that runs nothing nameable
+                {"kind": "DD", "step": "STEP01", "dd": "SYSOUT"},
+            ]
+        }
+    }
+}
+
+
+def test_a_key_subset_counts_only_the_rows_its_stat_is_about(tmp_path):
+    keys = _keys_dir(tmp_path, {"k": JOB_FLOW_KEY})
+    steps = next(s for s in ls.LEDGER_STATS if (s.lang, s.stat) == ("jcl", "functions")).subset
+    edges = next(s for s in ls.LEDGER_STATS if (s.lang, s.stat) == ("jcl", "calls")).subset
+    assert ls.key_subset_count(steps, keys) == 3  # the JOB card and the DD are not units
+    assert ls.key_subset_count(edges, keys) == 2  # STEP03 names neither a program nor a procedure
+
+
+def test_the_steps_inside_an_exactly_matched_field_are_what_the_functions_cell_quotes(tmp_path):
+    """#2806: JCL's unit is the EXEC step. The ledger scores JOB, STEP and DD rows as one field, so the cell may
+    quote the steps alone only because every row of that field matched."""
+    ledger = _ledger(tmp_path, {"carddemo": {"JCL job flow": (5, 5, 5, "cross_verified")}})
+    fn = ls.ground_truth_stats(ledger, _keys_dir(tmp_path, {"k": JOB_FLOW_KEY}))["functions"]["jcl"]
+    assert fn.n == 3 and fn.unit == "steps"
+    assert dict(fn.metrics) == {"precision": 100.0, "recall": 100.0}
+    assert "3 EXEC steps of the field's 5 JCL job flow rows" in dict(fn.extra["detail"])["Counted"]
+
+
+def test_a_subset_is_dropped_the_moment_its_field_disagrees(tmp_path):
+    """One mismatch anywhere in the field and the subset's 100% is no longer implied: report the whole field."""
+    ledger = _ledger(tmp_path, {"carddemo": {"JCL job flow": (5, 4, 5, "cross_verified")}})
+    fn = ls.ground_truth_stats(ledger, _keys_dir(tmp_path, {"k": JOB_FLOW_KEY}))["functions"]["jcl"]
+    assert fn.n == 5 and fn.unit == "JCL job flow rows"
+    assert dict(fn.metrics) == {"precision": 80.0, "recall": 80.0}
+    assert "Counted" not in dict(fn.extra["detail"])
+    assert "has a disagreement" in fn.reference
+
+
+def test_the_answer_key_fills_the_legacy_cells_a_parser_cannot_check():
+    """The real ledger: JCL, BMS, CSD and PL/I cells the matrix used to leave blank."""
+    out = ls.ground_truth_stats()
+    assert {lang for by_lang in out.values() for lang in by_lang} == {"cobol", "jcl", "bms", "csd", "pli"}
+    assert out["functions"]["jcl"].unit == "steps" and out["calls"]["jcl"].unit == "edges"
+    assert out["imports"]["jcl"].unit == "DD bindings"
+    assert out["functions"]["bms"].unit == "maps" and out["functions"]["csd"].unit == "transactions"
+    assert out["calls"]["pli"].unit == "call sites"
+    assert all(s.method == "answer-key" for by_lang in out.values() for s in by_lang.values())
+
+
+def test_a_rule_the_engine_does_not_define_makes_the_stat_not_applicable():
+    """BMS and CSD call nothing; CLIST and Easytrieve import nothing. The standard says so, so the sheet does."""
+    derived = ls.standard_not_applicable()
+    assert "calls" in derived["bms"] and "calls" in derived["csd"]
+    assert "imports" in derived["clist"] and "imports" in derived["easytrieve"]
+    assert "calls" not in derived.get("cobol", {}) and "functions" not in derived.get("jcl", {})
+    assert "calls_out" in derived["bms"]["calls"]
+
+
+def test_notes_merge_the_derived_table_and_a_hand_written_reason_wins(tmp_path):
+    (tmp_path / "zz.toml").write_text('[not_applicable]\ncalls = "hand-written reason"\n')
+    notes = ls.load_notes(tmp_path, {"zz": {"calls": "derived", "imports": "derived too"}, "yy": {"calls": "derived"}})
+    assert notes["zz"]["not_applicable"] == {"calls": "hand-written reason", "imports": "derived too"}
+    assert notes["yy"]["not_applicable"] == {"calls": "derived"}  # a language with no toml still gets the table
+
+
+def test_validate_rejects_a_stat_that_is_both_measured_and_not_applicable():
+    stats = {"calls": {"zz": ls.Stat(method="tree-sitter", source="tests/x.json")}}
+    problems = ls.validate(stats, {"zz": {"not_applicable": {"calls": "nothing calls anything here"}}})
+    assert any("declared not applicable, but it is measured" in p for p in problems)
+
+
+def test_validate_rejects_an_unknown_stat_under_not_applicable():
+    problems = ls.validate({}, {"zz": {"not_applicable": {"speed": "no"}}})
+    assert problems == ["notes/zz.toml: unknown stat 'speed' under [not_applicable]"]
+
+
+def test_a_stat_a_language_cannot_have_reads_n_a_and_leaves_the_count():
+    stats = {name: {} for name in ls.STATS}
+    stats["detection"]["zz"] = ls.Stat(metrics=[("recall", 100.0)], method="corpus-label")
+    note = {"not_applicable": {"calls": "nothing in zz calls anything"}}
+    assert ls.cell_text("calls", None, note) == "n/a"
+    assert ls.cell_text("imports", None, note) == "not measured"
+    assert ls.coverage_text("zz", stats, note) == "1 of 6 stats that apply (1 n/a)"
+    assert ls.coverage_text("zz", stats, {}) == "1 of 7 stats"
+    rows = dict(ls.stat_card("calls", "zz", None, note).rows)
+    assert rows["Result"] == "not applicable" and rows["Why"] == "Nothing in zz calls anything"
+    assert "not applicable" in ls.cell_title("calls", "zz", None, note)
+    svg = ls.render_matrix_svg(["zz"], stats, {"zz": note})
+    assert ">n/a</text>" in svg and "1 of 6 stats, 1 n/a" in svg
+
+
+def test_only_an_llm_oracle_is_starred():
+    key = ls.Stat(metrics=[("recall", 99.0)], method="answer-key", extra={"weakest": "cross_verified"})
+    signed = ls.Stat(metrics=[("recall", 99.0)], method="answer-key", extra={"weakest": "human_signed"})
+    parser = ls.Stat(metrics=[("recall", 99.0)], method="tree-sitter")
+    assert ls.llm_only(key) and ls.llm_only(ls.Stat(method="llm-read"))
+    assert not ls.llm_only(signed) and not ls.llm_only(parser) and not ls.llm_only(None)
+    assert ls.cell_text("functions", key).endswith("*") and not ls.cell_text("functions", parser).endswith("*")
+    stats = {name: {} for name in ls.STATS}
+    stats["functions"]["zz"] = key
+    svg = ls.render_matrix_svg(["zz"], stats)
+    assert f'font-weight="700">{ls.STAR}</text>' in svg and ls.LEGEND_MARKS in svg
+
+
+def test_the_built_legacy_matrix_shows_the_keys_numbers_and_its_n_a_cells(built):
+    sheet = built["jcl.md"]
+    assert "| Functions | 100% precision / 100% recall* | 658 steps | answer-key" in sheet
+    assert "| Call links | 100% precision / 100% recall* | 744 edges | answer-key" in sheet
+    assert "not measured" not in sheet and ls.STAR_NOTE in sheet
+    assert ">n/a</text>" in built["matrix_legacy.svg"]  # bms and csd call links
+    assert "## Not applicable" in built["csd.md"] and "no `calls_out` rule" in built["csd.md"]
+
+
+def test_the_readme_quotes_the_keys_live_counts():
+    """The README's legacy block names what the answer key checks for each language. The key grows, so pin the
+    figures to the ledger: this fails the moment the prose goes stale."""
+    out = ls.ground_truth_stats()
+    readme = (ls.REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    for stat, lang, what in (
+        ("functions", "jcl", "EXEC steps"),
+        ("calls", "jcl", "edges"),
+        ("imports", "jcl", "resolved DD bindings"),
+        ("functions", "bms", "maps"),
+        ("functions", "csd", "transactions"),
+        ("calls", "pli", "call sites"),
+    ):
+        phrase = f"{out[stat][lang].n:,} {what}"
+        assert phrase in readme, f"README no longer says {phrase!r} for {lang}/{stat}"

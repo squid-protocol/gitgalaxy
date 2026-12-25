@@ -152,6 +152,7 @@
         }
       },
       "why": "RECEIVE MAP on an LUTYPE2 terminal raises EOC, ignored by default: the input is mapped and NAME stored"
-    }
+    },
+    {"name": "readq-ioerr-second", "why": "READQ TS of item 2 fails IOERR: nothing is read, so Q2 logs the blanks moved just before it, not item 1's bytes", "commarea": null, "terminal": "HC51 Q", "faults": [{"cmd": "READQ-TS", "queue": "HCQ", "nth": 2, "resp": "IOERR"}]}
   ]
 }

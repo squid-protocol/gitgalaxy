@@ -492,7 +492,172 @@
     }
    },
    "why": "11193: every COMMAREA field filled, user sign-on"
-  }
+  },
+  {
+   "name": "recv-map-invreq",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "USER0003",
+     "PASSWDI": "PASSWORD"
+    }
+   },
+   "faults": [
+    {
+     "cmd": "RECEIVE-MAP",
+     "map": "COSGN0A",
+     "resp": "INVREQ"
+    }
+   ],
+   "why": "11193: RECEIVE MAP answers INVREQ (no RESP2 is stated for it, register X71): the RESP-CD stored by the command is not 0, so the sign-on logic reads the fault, not the typed fields"
+  },
+  {
+   "name": "send-map-invreq",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "",
+     "PASSWDI": ""
+    }
+   },
+   "faults": [
+    {
+     "cmd": "SEND-MAP",
+     "map": "COSGN0A",
+     "resp": "INVREQ"
+    }
+   ],
+   "why": "11193: SEND MAP has no RESP, so INVREQ abends the task (IBM CICS TS SEND MAP conditions)"
+  },
+  {
+   "name": "send-text-invreq",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "receive": {
+    "COSGN0A": {}
+   },
+   "faults": [
+    {
+     "cmd": "SEND-TEXT",
+     "resp": "INVREQ"
+    }
+   ],
+   "why": "11193: SEND TEXT has no RESP, so INVREQ abends the task (IBM CICS TS SEND TEXT conditions)"
+  },
+  {
+   "name": "send-map-invmpsz",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "",
+     "PASSWDI": ""
+    }
+   },
+   "faults": [
+    {
+     "cmd": "SEND-MAP",
+     "map": "COSGN0A",
+     "resp": "INVMPSZ"
+    }
+   ],
+   "why": "11193: SEND MAP INVMPSZ (RESP 38, IBM states no RESP2) abends the task, so the map's planned constants show"
+  },
+  {
+   "name": "send-text-tsioerr",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "receive": {
+    "COSGN0A": {}
+   },
+   "faults": [
+    {
+     "cmd": "SEND-TEXT",
+     "resp": "TSIOERR"
+    }
+   ],
+   "why": "11193: SEND TEXT TSIOERR (RESP 35, IBM states no RESP2) abends the task, so the text's planned constants show"
+  },
+  {
+   "name": "pf24-key",
+   "aid": "DFHPF24",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "USER0001",
+     "PASSWDI": "PASSWORD"
+    }
+   },
+   "why": "11193: PF24, the last DFHAID constant, with credentials takes the invalid-key path, so a shifted DFHPF24 window shows"
+  },
+  {
+   "name": "all-screen-fields-empty-password",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "receive": {
+    "COSGN0A": {
+     "TRNNAMEI": "TRNX",
+     "TITLE01I": "T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1",
+     "CURDATEI": "01/02/03",
+     "PGMNAMEI": "PGMNAMEX",
+     "TITLE02I": "T2T2T2T2T2T2T2T2T2T2T2T2T2T2T2T2T2T2T2T2",
+     "CURTIMEI": "01:02:03.4",
+     "APPLIDI": "APPLIDXX",
+     "SYSIDI": "SYSX",
+     "ERRMSGI": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+     "USERIDI": "USER0001",
+     "PASSWDI": ""
+    }
+   },
+   "why": "11193: every typed screen field keyed, PASSWD empty (PASSWDI length 8->9 mutant)"
+  },
+  {
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CC00",
+    "CDEMO-FROM-PROGRAM": "COSGN00C",
+    "CDEMO-PGM-CONTEXT": 0
+   },
+   "receive": {
+    "COSGN0A": {
+     "USERIDI": "USER0001",
+     "PASSWDI": "PASSWORD"
+    }
+   },
+   "name": "aid-null",
+   "aid": "DFHNULL",
+   "why": "11193 attack: null AID reads DFHNULL"
+  },
+  {"name": "plain-entry-full-commarea-user", "aid": "DFHENTER", "commarea": {"CDEMO-FROM-TRANID": "AB12", "CDEMO-FROM-PROGRAM": "PROGFROM", "CDEMO-TO-TRANID": "CD34", "CDEMO-TO-PROGRAM": "PROGTO01", "CDEMO-USER-ID": "USERIDXX", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 1, "CDEMO-CUST-ID": 123456789, "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN", "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL", "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL", "CDEMO-ACCT-ID": 12345678901, "CDEMO-ACCT-STATUS": "Y", "CDEMO-CARD-NUM": 1234567890123456, "CDEMO-LAST-MAP": "LASTMAP", "CDEMO-LAST-MAPSET": "LASTSET"}, "receive": {"COSGN0A": {"USERIDI": "USER0003", "PASSWDI": "PASSWORD"}}, "plain_entry": true, "why": "#11193: the facade is entered by handleTransaction(transid, request), the overload with no COMMAREA bytes, which only a typed Java caller takes; it runs the program by name"}
  ],
  "notes": "CardDemo's sign-on (transaction CC00, program COSGN00C): the screen shows the region's APPLID and SYSID (EXEC CICS ASSIGN); ENTER upper-cases the user id and password, reads the user security record and XCTLs an administrator to COADM01C and a user to COMEN01C; a wrong password, an unknown id or an empty field shows the screen again; PF3 says goodbye in plain text. The region's identity is a deployment fact CardDemo does not fix: CARDDEMO / CICA here are illustrative values the case states, given alike to both sides. usrsec.txt is CardDemo's own DUSRSECJ in-stream data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."
 }

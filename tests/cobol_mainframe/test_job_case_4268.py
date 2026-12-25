@@ -29,11 +29,15 @@ def test_the_job_case_loads_by_name_and_is_not_a_program_case():
 
 def test_the_job_wiring_passes_check_job_over_the_real_step_cases():
     job = eq.load_case(NAME)
-    cases = {n: eq.load_case(n) for n in ej.step_names(job)}
+    for spec in job["gdgs"].values():
+        assert spec["limit"] == "@corpus/app/jcl/DEFGDGB.jcl"
+        spec["limit"] = 5  # what that JCL states: this test has no corpus clone
+    cases = ej.load_steps(job, eq.load_case)
     ej.check_job(job, cases)
-    assert ej.step_names(job) == ["carddemo-sort-tranrept", "carddemo-trnrpt"]
-    feed = job["steps"][1]["feeds"]["TRANFILE"]
-    assert feed == {"step": "carddemo-sort-tranrept", "dd": "SORTOUT"}
+    names = ["carddemo-tranrept-load", "carddemo-tranrept-unload", "carddemo-sort-tranrept", "carddemo-trnrpt"]
+    assert ej.step_names(job) == names
+    assert job["steps"][2]["gdg_in"]["SORTIN"] == {"base": "AWS.M2.CARDDEMO.TRANSACT.BKUP", "gen": "+1"}
+    assert job["steps"][3]["gdg_in"]["TRANFILE"] == {"base": "AWS.M2.CARDDEMO.TRANSACT.DALY", "gen": "+1"}
     assert cases["carddemo-trnrpt"]["datasets"]["TRANFILE"]["reclen"] == 350
 
 
@@ -51,7 +55,7 @@ def _step(**ds):
 
 def test_the_shared_parameter_card_is_the_sort_window_not_the_step_cases_own():
     job = eq.load_case(NAME)
-    card = (eq.CASES / "jobs" / job["steps"][1]["inputs"]["DATEPARM"]).read_text(encoding="utf-8")
+    card = (eq.CASES / "jobs" / job["steps"][3]["inputs"]["DATEPARM"]).read_text(encoding="utf-8")
     assert card.split() == ["2022-01-01", "2022-07-06"]  # STEP05R's SYMNAMES window (its sort case notes)
 
 
@@ -120,7 +124,8 @@ def test_creastmt_declares_the_ice043a_stop_at_step010_and_is_refused_by_name_wi
     job, cases = _creastmt()
     assert cases["carddemo-sort-creastmt"]["datasets"]["SORTOUT"]["reclen"] == 328
     all_cases = ej.load_steps(job, eq.load_case)
-    assert job["ibm_stops"] == {"step": "carddemo-sort-creastmt", "reason": "ICE043A"}
+    stated = {k: v for k, v in job["ibm_stops"].items() if k != "cond_jcl"}  # #11323: the COND is read from the JCL
+    assert stated == {"step": "carddemo-sort-creastmt", "reason": "ICE043A"}
     assert ej.ibm_stop(job) == 0
     ej.check_job(job, all_cases)
     del job["ibm_stops"]
@@ -150,7 +155,9 @@ def test_creastmt_sort_case_is_the_dfsort_lowering_of_the_jcl_sysin():
     sortin = (eq.CASES / "carddemo-sort-creastmt" / "sortin.txt").read_bytes().split(b"\n")
     recs = [r for r in sortin if r]
     assert len(recs) == 100 and {len(r) for r in recs} == {350}
-    assert len({(r[262:278], r[:16]) for r in recs}) == 100  # every sort key distinct: DFSORT's equal-key order never matters
+    assert (
+        len({(r[262:278], r[:16]) for r in recs}) == 100
+    )  # every sort key distinct: DFSORT's equal-key order never matters
 
 
 def _sort_job(writer_reclen, writer_program, reader_reclen):

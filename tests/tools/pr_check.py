@@ -98,16 +98,45 @@ def whole(conn: dict[str, Any], count: str = "totalCount") -> list[dict[str, Any
 
 
 # the check suites of a commit with their runs, as one GraphQL selection (shared by the PR and main reads, #6534)
-SUITES_SELECTION = """checkSuites(first: 100) { totalCount nodes { createdAt app { slug }
+SUITES_SELECTION = """checkSuites(first: 100) { totalCount nodes { createdAt status conclusion app { slug }
+          workflowRun { databaseId event workflow { databaseId } }
           checkRuns(first: 100) { totalCount nodes { databaseId name status conclusion detailsUrl url } } } }"""
 
 
+REPLACES = {"SUCCESS", "FAILURE"}  # a run that ended this way did its work; a skipped or cancelled one did not
+
+
+def _replaced(suites: list[dict[str, Any]]) -> set[int]:
+    """The indexes of the suites whose workflow has a newer finished run, of the same event, on this commit.
+
+    #11670: the drop to draft cancels a head's runs, and `ready_for_review` starts a fresh copy of each. A matrix job
+    cancelled before it expanded leaves a check named `shard ${{ matrix.shard }}`, a name the fresh copy never reports,
+    so no same-name success ever hid it: once the fresh copy finished, the shepherd reran the whole old one (138-355
+    runner minutes per PR). A copy still running replaces nothing yet, so ci-gate cannot go green ahead of it.
+    A run started on a draft ends `skipped` as a whole (test_workflow_draft_gate.py), so it never counts as one."""
+    newest: dict[tuple[int, str], int] = {}
+    keyed: dict[int, tuple[tuple[int, str], int]] = {}
+    for i, suite in enumerate(suites):
+        run = suite.get("workflowRun")
+        if not run or not run.get("workflow"):
+            continue  # not a GitHub Actions run
+        key, rid = (run["workflow"]["databaseId"], run["event"]), run["databaseId"]
+        keyed[i] = (key, rid)
+        if suite.get("status") == "COMPLETED" and suite.get("conclusion") in REPLACES:
+            newest[key] = max(rid, newest.get(key, 0))
+    return {i for i, (key, rid) in keyed.items() if newest.get(key, 0) > rid}
+
+
 def runs_from_suites(suites: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """REST's check-run dicts from a SUITES_SELECTION's suites (Truncated when a suite's runs are cut short)."""
+    """REST's check-run dicts from a SUITES_SELECTION's suites (Truncated when a suite's runs are cut short), without
+    the cancelled checks of a run that a newer run of its workflow replaced (_replaced)."""
     runs = []
-    for suite in suites:
+    replaced = _replaced(suites)
+    for i, suite in enumerate(suites):
         slug = (suite.get("app") or {}).get("slug")
         for r in whole(suite["checkRuns"]):
+            if i in replaced and r["conclusion"] == "CANCELLED":
+                continue
             runs.append({
                 "id": r["databaseId"], "name": r["name"], "status": r["status"].lower(),
                 "conclusion": r["conclusion"].lower() if r["conclusion"] else None, "app": {"slug": slug},
@@ -324,6 +353,42 @@ def classify(runs: list[dict[str, Any]], statuses: list[dict[str, Any]]) -> dict
         ctx, state = st["context"], st["state"]
         bucket = {"success": "passed", "pending": "pending"}.get(state, "failed")
         out[bucket].append(ctx if bucket == "passed" else f"{ctx} ({state})")
+    return out
+
+
+FAILING = {"failure", "timed_out", "action_required", "startup_failure"}
+
+
+def superseded_failures(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The failed check runs classify() hides behind a later same-name success, which GitHub's merge gate still counts.
+
+    classify() reads one verdict per check name -- the newest run that says something -- so when a workflow ran twice
+    on one head the name reads green as soon as either copy passes. Branch protection does not read it that way: the
+    red run stays on the commit and its required check stays unsatisfied, so auto-merge never fires. Nothing is failing
+    by the shepherd's own reckoning, so there is no digest, no needs-fix label and no rerun, and the pull request sits
+    green-looking and unmerged with nobody looking at it (#11619 and #11606 sat that way for a day, 2026-12-20).
+
+    Two copies of a workflow land on one head when the shepherd drops a new head to draft (which cancels the head's
+    runs) and `ready_for_review` then starts a fresh copy of the whole set. The shepherd used to rerun the cancelled
+    copy once the fresh one finished, and its green hid the fresh copy's red; it no longer does (_replaced, #11670).
+
+    A cancelled run is left out: classify() has ignored those behind a same-name success since #4790 and no stuck
+    pull request has been traced to one. The shepherd's stuck pass does not rely on this list being complete -- when
+    it finds nothing to rerun it says so and asks for a human -- so a miss here costs a label, not another silent day.
+    """
+    by: dict[str, list[dict[str, Any]]] = {}
+    for r in sorted(runs, key=lambda r: r.get("id", 0)):
+        by.setdefault(r["name"], []).append(r)
+    out: list[dict[str, Any]] = []
+    for _name, rs in sorted(by.items()):
+        succeeded = any(r.get("conclusion") == "success" for r in rs)
+        if not succeeded:
+            continue
+        live = [r for r in rs if not r.get("conclusion") == "cancelled"]  # as classify() reads them
+        deciding = [r for r in live if r.get("conclusion") not in NEUTRAL] or live
+        if deciding[-1].get("conclusion") != "success":
+            continue  # classify() already reports this name as failed: the stuck pass must not double up
+        out += [r for r in rs if r.get("conclusion") in FAILING]
     return out
 
 

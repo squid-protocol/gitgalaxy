@@ -193,6 +193,30 @@ def test_cli_prints_the_outputs_and_fails_loudly(tmp_path, capsys):
     assert "::error::" in capsys.readouterr().err
 
 
+def test_a_select_run_is_sized_by_what_it_selects(tmp_path, capsys):
+    """#11754: a translator change selected ~33 min of det-port tests and got one part with a 30-minute cap."""
+    d = {f"tests/det/test_{i}.py::t": 100.0 for i in range(60)} | {f"tests/other/test_{i}.py::t": 1.0 for i in range(5)}
+    one = plan.select_durations(d, ["tests/other/test_0.py", "tests/det/test_1.py"])
+    assert plan.smoke_plan(one)["splits"] == 1
+    many = plan.select_durations(d, ["tests/det"])  # a directory selects what is under it
+    assert len(many) == 60 and plan.smoke_plan(many)["splits"] > 1
+    path = tmp_path / "d.json"
+    path.write_text(json.dumps(d), encoding="utf-8")
+    assert plan.main(["--smoke", "--durations", str(path), "--select", "tests/det"]) == 0
+    assert f"splits={plan.smoke_plan(many)['splits']}" in capsys.readouterr().out
+
+
+def test_a_selected_file_the_durations_do_not_list_weighs_the_average_file():
+    d = {"tests/a.py::x": 30.0, "tests/a.py::y": 30.0, "tests/b.py::x": 20.0}
+    assert plan.select_durations(d, ["tests/a.py", "tests/new.py"]) == {
+        "tests/a.py::x": 30.0,
+        "tests/a.py::y": 30.0,
+        "tests/new.py": 40.0,
+    }
+    new = plan.select_durations(d, [f"tests/new_{i}.py" for i in range(60)])
+    assert plan.smoke_plan(new)["splits"] > 1  # never one part just because the files are new
+
+
 def test_a_leg_cap_never_drops_below_its_slowest_seen_time(durations):
     # 2026-10-26: the first stored nightly cache was wall-calibrated (~1/4 of the committed seconds) and planned every leg
     # as 1 part at the 20-22 min floor, under the 25 min a Windows part has taken (#5764 headroom)

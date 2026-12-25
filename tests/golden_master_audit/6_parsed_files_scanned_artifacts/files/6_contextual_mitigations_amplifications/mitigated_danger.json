@@ -40,8 +40,9 @@
     },
     "go/core": {
       "go/core/main.go": "4 instances",
-      "go/core/server.go": "5 instances",
-      "go/core/syscall_linux.go": "1 instances"
+      "go/core/server.go": "7 instances",
+      "go/core/syscall_linux.go": "1 instances",
+      "go/core/value.go": "2 instances"
     },
     "haskell/pandoc": {
       "haskell/pandoc/App.hs": "1 instances"
@@ -209,6 +210,7 @@
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_instance.rs": "3 instances",
+      "rust/wasmtime/wasmtime_ir_instructions.rs": "1 instances",
       "rust/wasmtime/wasmtime_pulley_interp.rs": "7 instances"
     },
     "shell/kubernetes": {
@@ -248,7 +250,7 @@
       "tcl/sqlite/testrunner.tcl": "12 instances"
     },
     "typescript/playwright": {
-      "typescript/playwright/frames.ts": "2 instances"
+      "typescript/playwright/frames.ts": "1 instances"
     },
     "zig/bun": {
       "zig/bun/MimallocArena.zig": "1 instances",

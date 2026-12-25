@@ -36,6 +36,30 @@ Each of these misled someone on 2026-11-01.
 
 ## Entries, newest first
 
+### The det port's file and sibling-CALL families out of program.py (2026-12-21): open PR (Part of #7444)
+
+- **Hypothesis:** `det/program.py` was still the top code hold in the week to 12-21: 6 of 17 held runs, 34 commits,
+  3,524 lines. Two families account for most of its commits, and each family's edits also land in its own region of
+  `_translate`. FILE-CONTROL (`file_control`, `fd_entries`, the FD loop, `_record_io`) and sibling CALLs / LE handlers
+  (`_sibling_service`, `_fits`, `_le_pointers` and the callee wiring) would each stop holding the other's slices, and
+  every other slice's, if each moved out together with its `_translate` region.
+- **Change:** both families moved byte for byte, each with its region of `_translate` as one keyword-only function.
+  The file family went to `det/batch_files.py` (`file_handles`) and the call family to `det/sibling_calls.py`
+  (`wire_callees`). `program.py` imports every name back. `_sibling_service` reads `translate` from the host when it
+  runs, so a test that patches `program.translate` still works. No registry was needed: no if/elif chain is edited by
+  both families. `program.py` is now 2,897 lines.
+- **Measurement:** we sorted the 30 commits to `program.py` from 12-14 to 12-21 by the hunks they touched. 7 were
+  file-family commits and 10 were sibling/LE commits. 16 of the 30 edited only text that now sits in a family file. The
+  one exception, 6fd5c55589, also edited the host's `with_trunc` frame. The remaining 13 belong to families that stay
+  in the host: typed and REDEFINES lifting, idiomatic one-liners, MQ raw LINKAGE, `_image_decl` and the docsize
+  pruning. Jumps re-measure, from the 12-14 entry: no commit has touched `det/jumps.py` since #11044, so that week
+  gives no evidence either way. This split is not yet replayed against holds.
+- **Verdict:** open PR.
+- **Follow-up:** re-measure `program.py`, `det/batch_files.py` and `det/sibling_calls.py` holds in the 12-28 conflict job.
+  The idiomatic one-liners (5 commits, spread across `_translate`'s emission) are the next candidate.
+  `docs/java_like/README.md` was the top hold of the week (7). Splitting it would not help, because every finding
+  appends to one table. Per-finding files with a generated index would end those holds.
+
 ### The det port's jumps out of program.py (2026-12-14): open PR (Part of #7444)
 
 - **Hypothesis:** `det/program.py` held 7 of 63 plan-held runs in the week to 12-14. Its GO TO structuring family

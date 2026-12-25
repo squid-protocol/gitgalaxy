@@ -122,10 +122,11 @@ _SQLITE_SIMPLE_CASES = [
     ("structural_boundaries", "SELECT a FROM t ORDER BY a", "UPDATE t SET order_by_val = 1"),
     # func_start
     ("func_start", "CREATE TRIGGER IF NOT EXISTS main.my_trig AFTER INSERT", "CREATE TABLE main_my_trig (id INT)"),
-    ("func_start", "CREATE TEMP VIEW [my view] AS SELECT 1", "CREATE TABLE temp_view (id INT)"),
-    ("func_start", "CREATE UNIQUE INDEX `my idx` ON t(a)", "CREATE TABLE unique_index (id INT)"),
+    ("func_start", "CREATE TEMP TRIGGER [my trig] AFTER INSERT ON t", "CREATE TABLE temp_trigger (id INT)"),
+    ("func_start", "CREATE TRIGGER `my trig` AFTER INSERT ON t", "CREATE TABLE unique_index (id INT)"),
     ("func_start", 'CREATE TRIGGER "my trig" BEFORE UPDATE', "CREATE TABLE my_trig (id INT)"),
-    ("func_start", "CREATE VIEW IF NOT EXISTS v AS SELECT 1", "CREATE TABLE view_if_not_exists (id INT)"),
+    ("func_start", "CREATE TRIGGER IF NOT EXISTS v AFTER INSERT ON t", "CREATE VIEW v AS SELECT 1"),
+    ("func_start", "CREATE TRIGGER i AFTER INSERT ON t", "CREATE UNIQUE INDEX i ON t(a)"),
     ("func_start", "CREATE \n TRIGGER \n trg \n AFTER", "CREATE TABLE trg (id INT)"),
     # class_start
     ("class_start", "CREATE TABLE IF NOT EXISTS main.[my table] (id INT)", "CREATE VIEW main.[my table] AS SELECT 1"),
@@ -433,8 +434,8 @@ def test_sqlite_ambiguity_sweep_shared_literals_are_not_bugs():
     - `structural_boundaries` owns `SELECT` alone since #2841 (C3): a
       .sql script executes inside the engine, so DML is computation; io
       is what leaves the engine (readfile/writefile, output dot-commands).
-    - `func_start` <-> `api` on `CREATE VIEW`: a view is simultaneously
-      executable query logic and explicitly public surface area.
+    - `api` on `CREATE VIEW`: a view is public surface area; it is no
+      `func_start` (a structure, not executable logic; #11122).
     - `func_start` <-> `events` on `CREATE TRIGGER`: a trigger is
       simultaneously executable logic and an event-driven construct.
     - `events` <-> `listeners` on `AFTER`/`BEFORE`: a trigger's timing
@@ -472,7 +473,7 @@ def test_sqlite_ambiguity_sweep_shared_literals_are_not_bugs():
     assert not io.search(select_stmt)
 
     view = "CREATE VIEW active_users AS SELECT * FROM users;"
-    assert func_start.search(view)
+    assert not func_start.search(view)
     assert api.search(view)
 
     trigger = "CREATE TRIGGER trg AFTER UPDATE ON t BEGIN SELECT 1; END;"
@@ -498,7 +499,7 @@ def test_sqlite_func_start_and_macros_no_collision():
     `sqlite_compileoption_used` (introspecting how the SQLite library
     itself was compiled) and the `.parameter set/init` CLI bind-parameter
     commands, none of which share any token with func_start's
-    `CREATE TRIGGER/VIEW/INDEX` anchors. Empirically confirmed neither
+    `CREATE TRIGGER` anchor. Empirically confirmed neither
     rule ever fires on the other's construct.
     """
     func_start = SQLITE_RULES["func_start"]

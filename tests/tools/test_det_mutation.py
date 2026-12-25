@@ -51,6 +51,45 @@ def test_gap_verdicts_are_triaged_not_accounted():
     assert not problems and "killed now" in warnings[0]
 
 
+def test_gaps_is_exactly_the_complement_of_accounted():
+    """Both lists come from VERDICTS, so a new verdict must join one of them and neither can drift (#11662)."""
+    assert set(dm.GAPS) == set(dm.VERDICTS) - set(dm.ACCOUNTED)
+    assert set(dm.GAPS) == {"harness-gap", "case-gap"}
+
+
+def test_an_orphaned_gap_entry_keeps_the_case_out_of_l5():
+    """#11662 (owner, 2026-12-21): a ledger keeps a gap entry after its mutant leaves the sample, and `account`
+    walks only the entry's `survived`, so nothing read it and the case reached L5 with the gap still open."""
+    accounted = [claim(S1), claim(S2, "unreachable")]
+    assert dm.summary(CASE, entry(), {CASE: accounted})["l5"] is True
+    # the same ledger, plus a gap entry whose mutant this run neither carries nor killed
+    gone = {**claim(S1, "case-gap"), "id": "zzzz000009"}
+    s = dm.summary(CASE, entry(), {CASE: [*accounted, gone]})
+    assert s["orphaned_gaps"] == ["zzzz000009"]
+    assert s["l5"] is False
+    assert s["unaccounted"] == 0  # it is not an unaccounted survivor: the old check could not see it at all
+
+
+def test_a_gap_entry_the_run_killed_is_not_orphaned():
+    """The kill is the evidence the gap closed: stale bookkeeping to delete, not a reason to hold the program."""
+    accounted = [claim(S1), claim(S2, "unreachable")]
+    closed = {**claim(S1, "harness-gap"), "id": "k2"}  # k2 is in the entry's `killed`
+    s = dm.summary(CASE, entry(), {CASE: [*accounted, closed]})
+    assert s["orphaned_gaps"] == [] and s["l5"] is True
+
+
+def test_a_live_gap_survivor_is_unaccounted_not_orphaned():
+    s = dm.summary(CASE, entry(), {CASE: [claim(S1), claim(S2, "harness-gap")]})
+    assert s["orphaned_gaps"] == [] and (s["unaccounted"], s["l5"]) == (1, False)
+
+
+def test_only_gap_verdicts_orphan_an_accounted_one_that_left_the_sample_does_not():
+    accounted = [claim(S1), claim(S2, "unreachable")]
+    stale_equiv = {**claim(S1, "equivalent"), "id": "zzzz000009"}
+    s = dm.summary(CASE, entry(), {CASE: [*accounted, stale_equiv]})
+    assert s["orphaned_gaps"] == [] and s["l5"] is True
+
+
 UND = {"item": "COMM-X PIC 9(4)", "input": "spaces-in-comm-x"}
 
 
@@ -103,20 +142,25 @@ def test_an_over_long_input_is_undefined_by_ibm_like_non_digit_data():
 def test_a_ruled_mutant_wants_its_port_differs_attack_and_no_other_is_excused():
     # owner ruling 2026-12-17 (o545, #11193): no kill can be recorded where the unmutated port differs too
     differs = [{"result": "port-differs", "inputs": ["empty-parm"]}]
-    assert dm.attempt_problems(dm.UNDEFINED, differs, ruled=True) == []
-    for result in ("refused", "survived", "stillborn"):
-        assert dm.attempt_problems(dm.UNDEFINED, [{"result": result}], ruled=True), result
-    assert dm.attempt_problems(dm.UNDEFINED, [], ruled=True)
+    # each ruled result accepts itself and nothing else (o571: the oracle's refusal, for CBSTM03B's KEY-LN 26)
+    for ruled in ("port-differs", "refused"):
+        assert dm.attempt_problems(dm.UNDEFINED, [{"result": ruled}], ruled=ruled) == []
+        for result in {"port-differs", "refused", "survived", "stillborn", "killed"} - {ruled}:
+            assert dm.attempt_problems(dm.UNDEFINED, [{"result": result}], ruled=ruled), (ruled, result)
+        assert dm.attempt_problems(dm.UNDEFINED, [], ruled=ruled), ruled
+    assert dm.attempt_problems(dm.UNDEFINED, [{"result": "refused"}])  # unruled: a refusal is no information
     assert dm.attempt_problems(dm.UNDEFINED, differs)  # unruled: a port difference is a finding, not a verdict
-    assert dm.attempt_problems("equivalent", differs, ruled=True)
-    assert dm.attempt_problems("unreachable", differs, ruled=True)
-    assert set(dm.RULED_UNDEFINED) == {("carddemo-intcalc", "8b0eeee56a")}
+    assert dm.attempt_problems("equivalent", differs, ruled="port-differs")
+    assert dm.attempt_problems("unreachable", differs, ruled="port-differs")
+    # owner ruling 2026-12-22 (#11193): CBSTM03A's non-numeric ACCT-ID, which the unmutated port cannot load
+    assert set(dm.RULED_UNDEFINED) == {("carddemo-intcalc", "8b0eeee56a"), ("carddemo-cbstm03b", "b0a0dbd3bf"),
+                                       ("carddemo-cbstm03a", "f6287a0ed1")}  # fmt: skip
 
 
 def test_state_excuses_the_kill_for_the_ruled_case_and_id_only(monkeypatch):
     def run(case, mutant):
-        monkeypatch.setattr(dm, "load", lambda: {case: {"survived": [{**S1, "id": mutant}]}})
-        monkeypatch.setattr(dm, "load_survivors", lambda: {})
+        monkeypatch.setattr(dm, "load", lambda **_: {case: {"survived": [{**S1, "id": mutant}]}})
+        monkeypatch.setattr(dm, "load_survivors", lambda **_: {})
         written = []
         monkeypatch.setattr(dm, "write_survivors", lambda c, entries: written.extend(entries))
         monkeypatch.setattr(
@@ -154,6 +198,26 @@ def test_cbact04c_empty_parm_mutant_is_stated_undefined_citing_the_ruling():
     assert dm.refuted("carddemo-intcalc", {"killed": ["8b0eeee56a"]}) == ["8b0eeee56a"]
 
 
+def test_cbstm03b_key_length_26_mutant_is_stated_undefined_citing_the_ruling():
+    import json
+
+    def ledger(case):
+        path = dm.CASES / "det_mutation_survivors" / f"{case}.json"
+        return {s["id"]: s for s in json.loads(path.read_text(encoding="utf-8"))["survivors"]}
+
+    mine = ledger("carddemo-cbstm03b")
+    e = mine["b0a0dbd3bf"]
+    assert e["verdict"] == dm.UNDEFINED and e["tried"] == ["cust-key-len26"]
+    assert "o571" in e["reason"] and "26" in e["undefined"]["input"] and "LK-M03B-KEY" in e["undefined"]["item"]
+    # this mutant only: its neighbour, and the same ids in the caller's case, keep their own verdicts
+    assert mine["9f2227302c"]["verdict"] == "equivalent"
+    assert {ledger("carddemo-cbstm03a")[i]["verdict"] for i in ("b0a0dbd3bf", "9f2227302c")} == {"equivalent"}
+    case = json.loads((dm.CASES / "carddemo-cbstm03b" / "case.json").read_text(encoding="utf-8"))
+    assert all("002F" not in a for c in case["calls"] for a in c["args"])  # the input stays out of the case
+    # reported by name, and a kill recorded later still refutes the entry
+    assert dm.refuted("carddemo-cbstm03b", {"killed": ["b0a0dbd3bf"]}) == ["b0a0dbd3bf"]
+
+
 def test_hceoc_over_long_length_mutant_is_stated_undefined_and_none_is_open():
     """#9630: e6421ebb5a (WS-INLEN keeps 5 digits) shows only for a RECEIVE of 10000 bytes or more."""
     import json
@@ -167,13 +231,13 @@ def test_hceoc_over_long_length_mutant_is_stated_undefined_and_none_is_open():
     assert all(len(s.get("terminal") or "") < 10000 for s in case["scenarios"])  # the input stays out of the case
 
 
-def test_a_killed_stated_mutant_fails():
+def test_a_killed_stated_mutant_warns_and_holds_nothing_down():
     killed = {**claim(S1), "id": "k2"}
     survivors = {CASE: [killed, claim(S2)]}
     assert dm.refuted(CASE, entry(), survivors) == ["k2"]
-    assert dm.summary(CASE, entry(), survivors)["l5"] is False
-    problems, _ = dm.check({CASE: entry()}, survivors, tracked=False)
-    assert any("the run killed it" in p for p in problems)
+    assert dm.summary(CASE, entry(), survivors)["refuted"] == ["k2"]
+    problems, warnings = dm.check({CASE: entry()}, survivors, tracked=False)
+    assert problems == [] and any("the run killed it" in w for w in warnings)
 
 
 def test_check_form_and_claims():
@@ -184,15 +248,15 @@ def test_check_form_and_claims():
     assert "lacks reason" in problems[0]
     problems, _ = dm.check({}, {CASE: [claim(S1), claim(S1)]}, tracked=False)
     assert "listed twice" in problems[0]
-    problems, _ = dm.check({"no-such-case": entry()}, {}, tracked=False)
-    assert "no such case" in problems[0]
+    problems, warnings = dm.check({"no-such-case": entry()}, {}, tracked=False)
+    assert problems == [] and "no such case" in warnings[0]  # a published run is not the commit's problem
     problems, warnings = dm.check({CASE: entry()}, {CASE: [{**claim(S1), "id": "zz"}]}, tracked=False)
     assert not problems and "not judged" in warnings[0]
 
 
 def test_status_is_none_when_stale(monkeypatch):
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {CASE: entry()})
-    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS: {CASE: [claim(S1), claim(S2)]})
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {CASE: entry()})
+    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS, **_: {CASE: [claim(S1), claim(S2)]})
     monkeypatch.setattr(dm, "fingerprints", lambda case: dict(FP))
     s = dm.status(CASE, "ABNDPROC")
     assert s is not None and s["l5"] and s["killed"] == 3 and s["accounted"] == 2
@@ -204,19 +268,21 @@ def test_status_is_none_when_stale(monkeypatch):
             assert dm.status(CASE) is None, n
     monkeypatch.setattr(dm, "fingerprints", lambda case: {**FP, "survivors": "moved"})
     assert dm.status(CASE) is not None  # (the entry predates the survivors fingerprint)
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {CASE: entry(inputs={"port": "p", **FP, "survivors": "s"})})
+    monkeypatch.setattr(
+        dm, "load", lambda path=dm.LEDGER, **_: {CASE: entry(inputs={"port": "p", **FP, "survivors": "s"})}
+    )
     monkeypatch.setattr(dm, "fingerprints", lambda case: {**FP, "survivors": "s2"})
-    assert dm.status(CASE) is None  # the reviewed list was edited since the entry was cut
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {CASE: entry(port_moved=True)})
+    assert dm.status(CASE)["l5"]  # a note written since the run is applied at once: writing one can raise a case
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {CASE: entry(port_moved=True)})
     monkeypatch.setattr(dm, "fingerprints", lambda case: dict(FP))
     assert dm.measured(CASE)["stale_inputs"] == ["port"]  # `refresh` found the det port's bytes moved
 
 
 def test_generator_harness_oracle_drift_alone_does_not_stale(monkeypatch):
     """#5862 (owner 2026-10-23): the whole-tree generator / harness / oracle hashes are information, not staleness."""
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {CASE: entry()})
-    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS: {CASE: [claim(S1), claim(S2)]})
-    for n in dm.INFO:
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {CASE: entry()})
+    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS, **_: {CASE: [claim(S1), claim(S2)]})
+    for n in (i for i in dm.INFO if i in FP):
         monkeypatch.setattr(dm, "fingerprints", lambda case, n=n: {**FP, n: "moved"})
         s = dm.status(CASE)
         assert s is not None and s["l5"] and s["drifted"] == [n], n
@@ -310,11 +376,11 @@ def refresh_env(monkeypatch, tmp_path, ported, fresh, verdicts):
     (port / "A.java").write_text("class A {}", encoding="utf-8")
     e = entry(inputs={"port": dm.port_sha(port) if ported else "other", "runtime": dm.runtime_sha(port), **FP})
     written, calls = {}, []
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {CASE: e})
-    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS: {CASE: [claim(S1), claim(S2)]})
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {CASE: e})
+    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS, **_: {CASE: [claim(S1), claim(S2)]})
     monkeypatch.setattr(dm, "fingerprints", lambda case: {k: {"sha256": v} for k, v in fresh.items()})
     monkeypatch.setattr(dm, "translate", lambda cases, work: tmp_path / "det")
-    monkeypatch.setattr(dm, "scope_filter", lambda kind, p: lambda ms: ms)
+    monkeypatch.setattr(dm, "scope_filter", lambda kind, p, case=None: lambda ms: ms)
     monkeypatch.setattr(dm, "write", lambda case, ent, path=None: written.update({case: ent}))
     monkeypatch.setattr(evidence, "harness_commit", lambda: "abc")
 
@@ -336,9 +402,10 @@ def test_refresh_carries_verdicts_across_case_drift(monkeypatch, tmp_path):
     assert dm.summary(CASE, e)["l5"] is True  # both survivors keep their stated verdicts
 
 
-def test_refresh_flags_a_killed_stated_claim(monkeypatch, tmp_path):
+def test_refresh_warns_of_a_killed_stated_claim(monkeypatch, tmp_path, capsys):
     written, _ = refresh_env(monkeypatch, tmp_path, True, {**FP, "case": "a2"}, ("survived", "killed"))
-    assert dm.refresh([CASE], tmp_path) == 1
+    assert dm.refresh([CASE], tmp_path) == 0
+    assert "warning" in capsys.readouterr().out
     assert written[CASE]["survived"] == [S1]
 
 
@@ -403,7 +470,7 @@ def moved_ledger(monkeypatch, cases, fail=()):
         ledger[cs[0]] = {k: v for k, v in ledger[cs[0]].items() if k != "port_moved"}
         return 0
 
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: ledger)
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: ledger)
     monkeypatch.setattr(dm, "run", fake_run)
     return ledger, calls
 
@@ -491,29 +558,15 @@ def test_refresh_without_run_moved_never_runs(monkeypatch, tmp_path):
     assert dm.refresh([CASE], tmp_path) == 2
 
 
-def test_stale_check_reports_info_drift_without_failing(monkeypatch, capsys):
-    monkeypatch.setattr(dm, "load", lambda: {CASE: entry()})
-    monkeypatch.setattr(dm, "fingerprints", lambda c: {**{k: {"sha256": v} for k, v in FP.items()},
-                                                       "oracle": {"sha256": "d2"}})  # fmt: skip
-    assert dm.stale_check() == 0
-    out = capsys.readouterr().out
-    assert "1 current ledger(s) with generator / harness / oracle drift" in out and "no stale ledger" in out
-
-
-def test_stale_check_flags_a_moved_case_and_scopes_to_the_branch(monkeypatch, capsys):
+def test_stale_check_reports_a_stale_run_and_never_fails_on_it(monkeypatch, capsys):
+    """L5 floats (owner 2026-12-22): a stale run reads below L5 until re-measured; no PR is asked to re-run it."""
     now = {k: {"sha256": v} for k, v in FP.items()}
-    moved = {**now, "case": {"sha256": "changed"}}
-    monkeypatch.setattr(dm, "load", lambda: {CASE: entry()})
-    monkeypatch.setattr(dm, "fingerprints", lambda c: moved)
-    monkeypatch.setattr(dm, "changed_ledgers", lambda ref: set())  # the real ledger on a branch is not under test
-    assert dm.stale_check() == 1
-    assert f"{CASE}: stale (case)" in capsys.readouterr().out
-    monkeypatch.setattr(dm, "changed_cases", lambda ref: {"other-case"})  # this PR does not touch the case
-    assert dm.stale_check("origin/main") == 0
-    monkeypatch.setattr(dm, "changed_cases", lambda ref: {CASE})
-    assert dm.stale_check("origin/main") == 1
+    monkeypatch.setattr(dm, "load", lambda **_: {CASE: entry()})
+    monkeypatch.setattr(dm, "fingerprints", lambda c: {**now, "case": {"sha256": "changed"}})
+    assert dm.stale_check() == 0
+    assert f"1 stale run(s), read below L5 until re-measured: {CASE}" in capsys.readouterr().out
     monkeypatch.setattr(dm, "fingerprints", lambda c: now)
-    assert dm.stale_check("origin/main") == 0
+    assert dm.stale_check() == 0 and "stale" not in capsys.readouterr().out
 
 
 def _git(root, *args):
@@ -542,36 +595,110 @@ def test_changed_cases_reads_real_git_and_cases_to_rerun_keeps_the_ledgered(monk
         "a",
         "b",
     }  # the ledger directory and refreshed evidence.json/md are not case inputs
-    monkeypatch.setattr(dm, "load", lambda: {"a": entry()})
-    assert dm.cases_to_rerun("main") == ["a"]
-    assert dm.cases_to_rerun("no-such-ref") == []
 
 
-def test_a_case_touch_in_a_real_branch_fails_the_ratchet_and_an_untouched_one_does_not(monkeypatch, tmp_path, capsys):
-    """#5862 box 3 end to end: real git, real `changed_cases` / `stale_check` / `main`; only the fingerprints are stubbed
-    (the tree's case hash moves exactly when the case file was changed)."""
+def test_stale_check_fails_a_branch_only_for_its_own_bad_note(monkeypatch, tmp_path, capsys):
+    """Real git: a new `equivalent` note with no attack on record fails; a changed case with no note does not."""
     eq = tmp_path / "tests" / "equivalence"
-    for d in ("a", "b"):
-        (eq / d).mkdir(parents=True)
-        (eq / d / "case.json").write_text("{}", encoding="utf-8")
+    (eq / "a").mkdir(parents=True)
+    (eq / "a" / "case.json").write_text("{}", encoding="utf-8")
     _git(tmp_path, "init", "-q", "-b", "main")
     _git(tmp_path, "add", ".")
     _git(tmp_path, "commit", "-q", "-m", "base")
     _git(tmp_path, "checkout", "-q", "-b", "pr")
+    notes = eq / "det_mutation_survivors"
     monkeypatch.setattr(dm, "REPO", tmp_path)
     monkeypatch.setattr(dm, "CASES", eq)
-    monkeypatch.setattr(dm, "load", lambda: {"a": entry(), "b": entry()})
-    monkeypatch.setattr(dm, "fingerprints",
-                        lambda c: {**{k: {"sha256": v} for k, v in FP.items()},
-                                   "case": {"sha256": "changed" if (eq / c / "case.json").read_text() != "{}" else "a"}})  # fmt: skip
-    assert dm.stale_check("main") == 0 and dm.cases_to_rerun("main") == []
+    monkeypatch.setattr(dm, "SURVIVORS", notes)
+    monkeypatch.setattr(dm, "AUTO", eq / "det_mutation_auto")
+    monkeypatch.setattr(dm, "load", lambda **_: {})
     (eq / "a" / "case.json").write_text('{"strengthened": 1}', encoding="utf-8")
-    assert dm.cases_to_rerun("main") == ["a"]  # the working tree counts: pr_gates runs before the commit
-    capsys.readouterr()
+    assert dm.stale_check("main") == 0
+    dm.write_survivors("a", [claim(S1)], notes)
+    _git(tmp_path, "add", ".")
+    _git(tmp_path, "commit", "-qm", "note")
     assert dm.stale_check("main") == 1
-    out = capsys.readouterr().out
-    assert "a: stale (case)" in out and "b: stale" not in out and "refresh a --work DIR" in out
-    assert dm.stale_check() == 1  # no ref: every ledger; "b" is in step, "a" is not
+    assert "no attack on record" in capsys.readouterr().out
+    dm.write_survivors("a", [{**claim(S1), "tried": ["long-body"]}], notes)
+    assert dm.stale_check("main") == 0
+
+
+# ---- L5 floats (owner 2026-12-22) ------------------------------------------------------------------------------------
+def floating_env(monkeypatch, tmp_path):
+    for name, d in (("LEDGER", "det_mutation"), ("SURVIVORS", "det_mutation_survivors"), ("AUTO", "det_mutation_auto")):
+        monkeypatch.setattr(dm, name, tmp_path / d)
+
+
+def test_machine_verdicts_are_read_with_the_notes_and_never_written_into_them(monkeypatch, tmp_path):
+    floating_env(monkeypatch, tmp_path)
+    machine, note = claim(S1, reason="the port's text settles it"), claim(S2)
+    dm.write_survivors(CASE, [machine], dm.AUTO)
+    dm.write_survivors(CASE, [note], dm.SURVIVORS)
+    both = dm.load_survivors(dm.SURVIVORS)[CASE]
+    assert both == [note, machine] and dm.summary(CASE, entry(), {CASE: both})["l5"] is True
+    dm.write_survivors(CASE, both, dm.SURVIVORS)  # what `state` / `rejudge` do with a loaded list
+    assert json.loads((dm.SURVIVORS / f"{CASE}.json").read_text(encoding="utf-8"))["survivors"] == [note]
+    mine = claim(S1, reason="a person's own words about the same mutant")
+    dm.write_survivors(CASE, [note, mine], dm.SURVIVORS)
+    assert dm.load_survivors(dm.SURVIVORS)[CASE] == [note, mine]  # the note wins
+
+
+def test_a_missing_or_unreadable_run_is_not_measured_never_an_error(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(dm, "LEDGER", tmp_path / "det_mutation")
+    monkeypatch.setattr(dm, "RECEIPTS", tmp_path / "receipts.json")
+    assert dm.load(dm.LEDGER) == {}
+    dm.LEDGER.mkdir()
+    (dm.LEDGER / f"{CASE}.json").write_text("{half", encoding="utf-8")
+    assert dm.committed(dm.LEDGER) == {} and "is not measured" in capsys.readouterr().err
+
+
+def test_fetch_takes_the_published_runs_and_seeds_from_history_before_the_first_publish(monkeypatch, tmp_path):
+    origin, work = tmp_path / "origin.git", tmp_path / "work"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(origin)], check=True)
+    subprocess.run(["git", "clone", "-q", str(origin), str(work)], check=True, capture_output=True)
+    rel = f"tests/equivalence/det_mutation/{CASE}.json"
+    (work / rel).parent.mkdir(parents=True)
+    (work / rel).write_text("tracked once\n", encoding="utf-8")
+    _git(work, "add", ".")
+    _git(work, "commit", "-qm", "tracked")
+    _git(work, "rm", "-q", rel)
+    _git(work, "commit", "-qm", "L5 floats")
+    _git(work, "push", "-q", "origin", "HEAD:main")
+    assert dm.fetch(work) == [rel] and (work / rel).read_text(encoding="utf-8") == "tracked once\n"
+    import generated_branch as gb
+
+    (work / rel).write_text("measured later\n", encoding="utf-8")
+    gb.publish([rel], "a run", root=work)
+    (work / rel).unlink()
+    assert dm.fetch(work) == [rel] and (work / rel).read_text(encoding="utf-8") == "measured later\n"
+
+
+def test_fetch_seeds_what_was_merged_in_not_what_the_branch_deleted(tmp_path):
+    """#11765 restated ledgers on main after the deletion was committed: the seed is main's restated copy."""
+    origin, work = tmp_path / "origin.git", tmp_path / "work"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(origin)], check=True)
+    subprocess.run(["git", "clone", "-q", str(origin), str(work)], check=True, capture_output=True)
+    rel = f"tests/equivalence/det_mutation/{CASE}.json"
+    (work / rel).parent.mkdir(parents=True)
+    (work / rel).write_text("old\n", encoding="utf-8")
+    _git(work, "add", ".")
+    _git(work, "commit", "-qm", "tracked")
+    _git(work, "checkout", "-q", "-b", "floats")
+    _git(work, "rm", "-q", rel)
+    _git(work, "commit", "-qm", "L5 floats")
+    _git(work, "checkout", "-q", "-")
+    (work / rel).write_text("restated\n", encoding="utf-8")
+    _git(work, "commit", "-qam", "restate")
+    _git(work, "push", "-q", "origin", "HEAD:main")
+    restated = subprocess.run(["git", "rev-parse", "HEAD"], cwd=work, capture_output=True, text=True).stdout.strip()
+    _git(work, "checkout", "-q", "floats")
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", restated], cwd=work, capture_output=True
+    )  # fmt: skip  (modify/delete: resolved by keeping the deletion)
+    _git(work, "rm", "-q", "--cached", "--ignore-unmatch", rel)
+    (work / rel).unlink(missing_ok=True)
+    _git(work, "commit", "-qm", "merge")
+    assert dm.fetch(work) == [rel] and (work / rel).read_text(encoding="utf-8") == "restated\n"
 
 
 def test_updacc_typed_dto_entry_scenarios_and_no_open_case_gap():
@@ -610,83 +737,6 @@ def test_updcust_non_digit_mutants_are_undefined_by_ibm():
     assert set(undefined) == {"ab6f13f763"}
     assert all(s["undefined"]["item"].strip() and s["undefined"]["input"].strip() for s in undefined.values())
     assert not [s for s in ledger if s["verdict"] == "case-gap"]
-
-
-@pytest.mark.parametrize(("case", "at_least"), [("carddemo-tranadd", 36), ("carddemo-billpay", 53)])
-def test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
-    """#5862, #11193: COTRN02C's and COBIL00C's committed survivors are all stated `equivalent` / `unreachable` with a
-    reason, so the cases are L5."""
-    import json
-
-    survivors = json.loads((dm.CASES / "det_mutation_survivors" / f"{case}.json").read_text())["survivors"]
-    assert len(survivors) >= at_least
-    assert {s["verdict"] for s in survivors} <= set(dm.ACCOUNTED)
-    assert all(s["reason"].strip() for s in survivors)
-    # #11193: a re-run can bring in a survivor nothing states; the file alone does not show that
-    survived = dm.load()[case]["survived"]
-    assert {m["id"] for m in survived} <= {s["id"] for s in survivors}
-
-
-@pytest.mark.parametrize(
-    ("case", "at_least"),
-    [
-        ("carddemo-readacct", 34),
-        ("carddemo-readxref", 46),
-        ("carddemo-readcard", 46),
-        ("carddemo-readcust", 47),
-        ("carddemo-dailyval", 38),
-        ("carddemo-dateutil", 59),
-        ("carddemo-intcalc", 26),
-        ("carddemo-trnrpt", 23),
-    ],
-)
-def test_batch_survivors_are_all_stated_and_none_is_a_gap(case, at_least):
-    """#11193: CBACT01C-04C, CBCUS01C, CBTRN01C, CBTRN03C and CSUTLDTC have 0 unaccounted survivors, so none is left to kill or state."""
-    test_cics_survivors_are_all_stated_and_none_is_a_gap(case, at_least)
-
-
-def test_cobtupdt_survivors_are_stated_and_only_the_close_mutants_stay_open():
-    """#11193: COBTUPDT's committed survivors are accounted except the three extra-CLOSE mutants, which no input can
-    kill while the runtime's file model keeps no open/closed state (`harness-gap`, a cobolrt change)."""
-    import json
-
-    survivors = json.loads((dm.CASES / "det_mutation_survivors" / "carddemo-cobtupdt.json").read_text())["survivors"]
-    open_ids = {s["id"] for s in survivors if s["verdict"] not in dm.ACCOUNTED}
-    assert open_ids == {"289ac20044", "6630bb9fa8", "6d6a9c45ba"}
-    assert {s["verdict"] for s in survivors if s["id"] in open_ids} == {"harness-gap"}
-    assert all(s["reason"].strip() for s in survivors)
-    survived = dm.load()["carddemo-cobtupdt"]["survived"]
-    assert {m["id"] for m in survived} <= {s["id"] for s in survivors}
-
-
-@pytest.mark.parametrize(
-    ("case", "program"),
-    [
-        ("carddemo-acctupdate", "COACTUPC"),
-        ("carddemo-acctview", "COACTVWC"),
-        ("carddemo-cardlist", "COCRDLIC"),
-        ("carddemo-cardupdate", "COCRDUPC"),
-        ("carddemo-menu", "COMEN01C"),
-        ("carddemo-report", "CORPT00C"),
-        ("carddemo-posttran", "CBTRN02C"),
-        ("carddemo-trnrpt", "CBTRN03C"),
-        ("carddemo-cbpaup0c", "CBPAUP0C"),
-        ("carddemo-copaua0c", "COPAUA0C"),
-        ("carddemo-copaus0c", "COPAUS0C"),
-        ("carddemo-copaus1c", "COPAUS1C"),
-        ("carddemo-copaus2c", "COPAUS2C"),
-        ("carddemo-dbunldgs", "DBUNLDGS"),
-        ("carddemo-cotrtlic", "COTRTLIC"),
-        ("carddemo-cotrtupc", "COTRTUPC"),
-        ("carddemo-cobtupdt", "COBTUPDT"),
-    ],
-)
-def test_first_measured_carddemo_ports_keep_a_whole_entry(case, program):
-    """#11193: the CardDemo ports measured for the first time keep an entry with every chosen mutant judged."""
-    entry = dm.load()[case]
-    assert entry["program"] == program
-    assert entry["counts"].get("error", 0) == 0
-    assert entry["counts"].get("pending", 0) == 0
 
 
 DRIFT = {**FP, "generator": "g2"}  # a translated port or runtime only moves with the generator
@@ -775,7 +825,7 @@ def test_a_case_move_still_reruns_the_survivors_of_a_moved_program(monkeypatch, 
         monkeypatch, tmp_path, ["k1", S1["id"], S2["id"]], [rr(S1, "survived"), rr(S2, "killed")]
     )
     dm.load()[CASE]["inputs"]["case"] = "an older case"
-    assert dm.refresh([CASE], tmp_path) == 1  # S2 is stated equivalent and the re-run killed it: a wrong claim
+    assert dm.refresh([CASE], tmp_path) == 0  # S2 is stated equivalent and the re-run killed it: warned, not failed
     assert sorted(r["id"] for r in calls[0]) == sorted([S1["id"], S2["id"]])
 
 
@@ -822,37 +872,6 @@ def test_identical_lines_keep_apart_ids():
     assert len({m.id for m in ms}) == len(ms)
 
 
-def test_regressions_allows_a_count_that_fell_by_mutants_the_moved_port_lost():
-    """#7292 vs #5862: `refresh` carries a moved port's verdicts and `rebase_entry` drops the mutants the new port no
-    longer has, so `chosen` falls (CardDemo COADM01C: 156 -> 154). That is not a narrower run and must not block the
-    evidence refresh; a sample that leaves out mutants the port still has still is."""
-    old = entry()  # judged k1-k3, s1, S1, S2: chosen 6
-    rebased = entry(chosen=5, survived=[S1], counts={**old["counts"], "survived": 1},
-                    every="k1 k2 k3 s1 " + S1["id"])  # S2's line is gone from the port  # fmt: skip
-    assert dm.regressions(CASE, rebased, [], old, []) == []
-    narrower = {**rebased, "every": rebased["every"] + " " + S2["id"]}  # S2 still in the port, just not judged
-    assert "judged 5 mutants and replaces one that judged 6" in dm.regressions(CASE, narrower, [], old, [])[0]
-    no_every = {k: v for k, v in rebased.items() if k != "every"}  # an entry that cannot say: the count decides
-    assert dm.regressions(CASE, no_every, [], old, [])
-    assert dm.regressions(CASE, rebased, [], {**old, "killed": [], "stillborn": [], "survived": []}, [])  # nor can old
-
-
-def test_regressions_refuses_a_change_that_takes_a_case_out_of_l5():
-    """#11193: 2026-12-18 an evidence refresh re-ran four L5 CardDemo programs whose survivors came back with new ids (the
-    translator's WS-MESSAGE changed shape) and merged green; the four were found out of L5 only by hand."""
-    stated = [claim(S1), claim(S2, "unreachable")]
-    rekeyed = {**S2, "id": "new0000001", "before": "f4 = x;", "after": "/* f4 = x; */"}
-    rerun = entry(survived=[S1, rekeyed])
-    lost = dm.regressions(CASE, rerun, stated, entry(), stated)
-    assert any("was L5 and this change leaves 1 survivor(s) unaccounted, e.g. new0000001" in p for p in lost)
-    assert "survivor_attack.py auto-state" in " ".join(lost)
-    # restated in the same change: L5 holds, nothing to say
-    assert not dm.l5_lost(CASE, rerun, [*stated, claim(rekeyed, tried=["survived"])], entry(), stated)
-    # a case that was not L5 may stay open: the ratchet is on losing L5, not on reaching it
-    assert not dm.l5_lost(CASE, rerun, stated, entry(), [claim(S1)])
-    assert not dm.l5_lost(CASE, rerun, stated, None, [])  # a new ledger
-
-
 def test_resync_lines_moves_a_carried_survivor_to_the_moved_ports_line(tmp_path):
     """#7955: an id hashes the change, not its line, so a survivor `refresh` carried across a moved port kept the old
     line and `survivor_attack facts` read the wrong text (or past the file's end). `resync_lines` renews it."""
@@ -877,8 +896,8 @@ def sibling_env(monkeypatch, verdicts, sib_sha="s1"):
     written, stated = {}, {}
     survivors = [claim(S1, "case-gap"), claim(S2, "case-gap")]
     fresh = entry(inputs={"port": "p", **FP})
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: {CASE: written.get(CASE) or fresh})
-    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS: {CASE: stated.get(CASE, survivors)})
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: {CASE: written.get(CASE) or fresh})
+    monkeypatch.setattr(dm, "load_survivors", lambda path=dm.SURVIVORS, **_: {CASE: stated.get(CASE, survivors)})
     monkeypatch.setattr(dm, "fingerprints", lambda case: {"case": {"sha256": sib_sha}})
     monkeypatch.setattr(dm, "write", lambda case, ent, path=None: written.update({case: ent}))
     monkeypatch.setattr(dm, "write_survivors", lambda case, ents, path=None: stated.update({case: ents}))
@@ -909,6 +928,15 @@ def test_a_sibling_run_that_missed_a_survivor_is_refused(monkeypatch):
     written, _, results = sibling_env(monkeypatch, ("killed", "killed"))
     assert dm.apply_sibling(CASE, "other-case", results[:1]) == 1
     assert CASE not in written
+
+
+def test_a_survivor_the_sibling_kind_never_runs_stays_a_survivor(monkeypatch):
+    """#11193: a call-kind sibling leaves `dd` / `runBatch` out of scope, so those survivors are not judged."""
+    written, _, results = sibling_env(monkeypatch, ("killed", "survived"))
+    padded, n = dm.pad_unreached(CASE, results[:1])
+    assert n == 1 and [r["verdict"] for r in padded] == ["killed", "survived"]
+    assert dm.apply_sibling(CASE, "other-case", padded) == 0
+    assert [s["id"] for s in written[CASE]["survived"]] == [S2["id"]]
 
 
 def test_a_moved_sibling_case_stales_the_entry(monkeypatch):
@@ -955,12 +983,6 @@ def test_a_rebased_entry_only_loses_the_sibling_kills_that_exist_and_survive(mon
     out = dm.rebase_entry(e, {"k1", "k2"})
     got = {"other-case": [{"id": "k1", "verdict": "killed"}, {"id": "k2", "verdict": "survived"}]}
     assert dm.renew_siblings(out, got) == ["other-case:k2"]
-
-
-def test_the_committed_sibling_kills_are_all_kills_of_their_entry():
-    for case, e in dm.load().items():
-        for name, rec in (e.get("siblings") or {}).items():
-            assert set(rec["killed"]) <= set(e["killed"]), f"{case}: sibling {name}"
 
 
 # 2026-11-07: COSGN00C's 718 recorded survivors re-ran for ~100 min, past the job's limit; the night was cancelled.
@@ -1070,14 +1092,6 @@ def test_record_writes_no_ledger_for_an_all_killed_run(tmp_path, monkeypatch, ca
     assert f"{CASE}: not recorded: all 40 judged mutants were killed" in capsys.readouterr().out
 
 
-def test_no_committed_ledger_looks_like_an_all_killed_run():
-    """The tripwire's threshold is read off the committed ledgers: none judged ALL_KILLED_MIN mutants and lost none."""
-    for case, e in dm.load().items():
-        c = e["counts"]
-        judged = c["killed"] + c["survived"]
-        assert judged < dm.ALL_KILLED_MIN or c["survived"] > 0, case
-
-
 def test_refresh_skip_db2_leaves_a_db2_ledger_alone(monkeypatch, tmp_path, capsys):  # #9209
     written, calls = refresh_env(monkeypatch, tmp_path, False, {**FP, "case": "a2"}, ("survived", "survived"))
     monkeypatch.setattr(dm, "is_db2", lambda case: True)
@@ -1130,7 +1144,7 @@ def receipt_env(monkeypatch, tmp_path, ported=True, drift=None, verdicts=("survi
     live.update({"every": " ".join(sorted(every)), "mutants": len(every), **over})
     committed = json.loads(json.dumps(live))
     monkeypatch.setattr(dm, "mutant_ids", lambda case, port: set(every))
-    monkeypatch.setattr(dm, "committed", lambda path=None: {CASE: json.loads(json.dumps(committed))})
+    monkeypatch.setattr(dm, "committed", lambda path=None, case=None: {CASE: json.loads(json.dumps(committed))})
     monkeypatch.setattr(dm, "RECEIPTS", tmp_path / "receipts.json")
     return written, calls, committed
 
@@ -1176,7 +1190,7 @@ def test_a_receipt_applied_keeps_refresh_from_translating_again(monkeypatch, tmp
     _, _, committed = receipt_env(monkeypatch, tmp_path)
     assert dm.refresh([CASE], tmp_path, receipts=True) == 0
     applied = dm.apply_receipts({CASE: committed}, dm.load_receipts())
-    monkeypatch.setattr(dm, "load", lambda path=None: applied)
+    monkeypatch.setattr(dm, "load", lambda path=None, **_: applied)
     monkeypatch.setattr(dm, "_run_translate", lambda *a, **k: pytest.fail("translated again"))
     capsys.readouterr()
     assert dm.refresh([CASE], tmp_path, receipts=True) == 0
@@ -1209,7 +1223,9 @@ def test_a_receipt_for_another_claim_or_blocking_input_is_ignored(monkeypatch, t
 
 def test_merging_shard_receipts_keeps_the_newest_and_prunes(monkeypatch, tmp_path):
     e = entry()
-    monkeypatch.setattr(dm, "committed", lambda path=None: {CASE: e, "same": e, "moved": entry(date="2027-01-01")})
+    monkeypatch.setattr(
+        dm, "committed", lambda path=None, case=None: {CASE: e, "same": e, "moved": entry(date="2027-01-01")}
+    )
     monkeypatch.setattr(dm, "RECEIPTS", tmp_path / "receipts.json")
     dm.write_receipts({CASE: receipt(e, "2026-12-01", generator="old"), "moved": receipt(e, "x", generator="g2")})
     shard = tmp_path / "shard-1.json"
@@ -1285,3 +1301,154 @@ def test_a_port_not_proven_on_the_sibling_fails_the_case_only(monkeypatch, tmp_p
     monkeypatch.setattr(mu, "run", unproven)
     assert dm.refresh([CASE], tmp_path) == 1
     assert "not proven" in capsys.readouterr().out and CASE not in written
+
+
+def test_rejudge_runs_only_the_matching_survivors(monkeypatch, tmp_path):
+    written, calls = refresh_env(monkeypatch, tmp_path, True, FP, ("survived", "killed"))
+    assert dm.rejudge([CASE], r"^f\(\);", tmp_path) == 0  # S2's stated `equivalent` claim is refuted: warned
+    only = json.loads((calls[0][1] / "mutation.json").read_text(encoding="utf-8"))
+    assert [r["id"] for r in only["results"]] == [S2["id"]]
+    e = written[CASE]
+    assert e["survived"] == [S1] and S2["id"] in e["killed"] and e["refreshed"]["survivors_rerun"] == 1
+
+
+def test_rejudge_writes_nothing_without_a_kill_or_a_match(monkeypatch, tmp_path):
+    written, calls = refresh_env(monkeypatch, tmp_path, True, FP, ("survived", "survived"))
+    assert dm.rejudge([CASE], r"f\(\)", tmp_path) == 0 and written == {} and len(calls) == 1
+    assert dm.rejudge([CASE], "nothing", tmp_path) == 0 and len(calls) == 1
+
+
+@pytest.mark.parametrize("ported, fresh", [(False, FP), (True, {**FP, "case": "a2"})])
+def test_rejudge_refuses_a_moved_port_or_a_stale_entry(monkeypatch, tmp_path, ported, fresh):
+    written, calls = refresh_env(monkeypatch, tmp_path, ported, fresh, ("killed", "killed"))
+    assert dm.rejudge([CASE], r"f\(\)", tmp_path) == 1
+    assert written == {} and calls == []
+
+
+def test_rejudge_drop_refuted_removes_the_wrong_claim(monkeypatch, tmp_path):
+    written, _ = refresh_env(monkeypatch, tmp_path, True, FP, ("survived", "killed"))
+    kept = {}
+    monkeypatch.setattr(dm, "write_survivors", lambda case, entries, path=None: kept.update({case: entries}))
+    monkeypatch.setattr(dm, "survivors_sha", lambda case: "new")
+    assert dm.rejudge([CASE], r"f\(\)", tmp_path, drop_refuted=True) == 0
+    assert kept[CASE] == [claim(S1)] and written[CASE]["inputs"]["survivors"] == "new"
+
+
+# ---- a verdict follows a re-keyed mutant only when nothing is in doubt ------------------------------------------------
+def _sv(i, method="p10", twins=1, before="x = 1;", after="x = 2;", line=5):
+    return {"id": i, "op": "CON", "file": "service/X.java", "line": line, "before": before, "after": after,
+            "method": method, "twins": twins}  # fmt: skip
+
+
+def _entry(*survivors, every=""):
+    return {"survived": list(survivors), "killed": [], "stillborn": [], "every": every}
+
+
+def _verdict(i="old", **over):
+    return {"id": i, "op": "CON", "line": 5, "before": "x = 1;", "after": "x = 2;", "verdict": "equivalent",
+            "reason": "x is overwritten by the next MOVE before any read of it", **over}  # fmt: skip
+
+
+def test_a_verdict_is_carried_to_the_same_line_of_the_same_method_under_a_new_id():
+    old, new = _entry(_sv("old"), every="old k"), _entry(_sv("new", line=9), every="new k")
+    (got,) = dm.carried(old, new, {"old": _verdict()}, {"old"})
+    assert (got["id"], got["line"], got["verdict"], got["carried_from"], got["carried_note"]) == (
+        "new", 9, "equivalent", "old", True)  # fmt: skip
+    (again,) = dm.carried(new, _entry(_sv("third"), every="third"), {"new": got}, set())
+    assert again["carried_from"] == "old" and again["carried_note"] is True  # still tied to the note
+
+
+@pytest.mark.parametrize(
+    ("was", "now", "verdict", "every"),
+    [
+        (_sv("old"), _sv("new", method="p20"), _verdict(), "new"),  # another paragraph
+        (_sv("old"), _sv("new", before="x = 3;"), _verdict(), "new"),  # another line
+        (_sv("old"), _sv("new", after="x = 0;"), _verdict(), "new"),  # another mutation
+        (_sv("old", twins=2), _sv("new"), _verdict(), "new"),  # two such sites before: which one was it?
+        (_sv("old"), _sv("new", twins=2), _verdict(), "new"),  # two such sites now
+        ({k: v for k, v in _sv("old").items() if k != "twins"}, _sv("new"), _verdict(), "new"),  # not stamped
+        (_sv("old"), _sv("new"), _verdict(), "new old"),  # the old site is still there
+        (_sv("old"), _sv("new"), _verdict(verdict="case-gap"), "new"),
+        (_sv("old"), _sv("new"), _verdict(verdict=dm.UNDEFINED), "new"),
+        (_sv("old"), _sv("new"), _verdict(before="y = 1;"), "new"),  # the verdict was about another line
+    ],
+)
+def test_any_doubt_leaves_the_new_mutant_unstated(was, now, verdict, every):
+    assert dm.carried(_entry(was, every="old"), _entry(now, every=every), {"old": verdict}, {"old"}) == []
+
+
+def test_a_mutant_judged_before_or_already_stated_takes_nothing():
+    old = _entry(_sv("old"), every="old new")
+    assert dm.carried(old, _entry(_sv("new"), every="new"), {"old": _verdict()}, {"old"}) == []
+    old = _entry(_sv("old"), every="old")
+    stated = {"old": _verdict(), "new": _verdict("new", verdict="case-gap")}
+    assert dm.carried(old, _entry(_sv("new"), every="new"), stated, {"old"}) == []
+
+
+def test_carry_writes_beside_the_runs_and_goes_when_its_note_goes(monkeypatch, tmp_path):
+    floating_env(monkeypatch, tmp_path)
+    dm.write_survivors("a", [_verdict()], dm.SURVIVORS)
+    assert dm.carry("a", _entry(_sv("old"), every="old"), _entry(_sv("new"), every="new")) == 1
+    assert [e["id"] for e in dm.load_survivors(dm.SURVIVORS)["a"]] == ["old", "new"]
+    assert [e["id"] for e in dm._entries(dm.SURVIVORS)["a"]] == ["old"]  # the notes are not written
+    dm.write_survivors("a", [_verdict(verdict="case-gap")], dm.SURVIVORS)
+    assert [e["id"] for e in dm.load_survivors(dm.SURVIVORS)["a"]] == ["old"]  # the note changed: not carried
+    dm.write_survivors("a", [], dm.SURVIVORS)
+    assert dm.load_survivors(dm.SURVIVORS)["a"] == []
+    assert dm.carry("a", None, _entry(_sv("new"))) == 0
+
+
+def test_stamp_sites_names_the_method_and_counts_identical_changes_in_it(tmp_path):
+    import mutation as mu
+
+    (tmp_path / "service").mkdir()
+    (tmp_path / "service" / "X.java").write_text(
+        "class X {\n    void p10() {\n        a = 7;\n        a = 7;\n    }\n    void p20() {\n        a = 7;\n    }\n}\n",
+        encoding="utf-8",
+    )
+    every = mu.all_mutants(tmp_path, {"CON"}, "service/*.java")
+    entry = dm.stamp_sites({"survived": [{"id": m.id} for m in every]}, every, tmp_path)
+    assert [(s["method"], s["twins"]) for s in entry["survived"]] == [("p10", 2), ("p10", 2), ("p20", 1)]
+
+
+def test_a_question_about_one_case_reads_only_its_files(tmp_path):
+    """#11750: every per-case lookup read and decoded every case's ledger. A sibling's file that cannot be decoded
+    shows one that still does."""
+    led, sur = tmp_path / "det_mutation", tmp_path / "det_mutation_survivors"
+    dm.write(CASE, entry(), led)
+    dm.write_survivors(CASE, [claim(S1)], sur)
+    every, every_sur = dm.load(led), dm.load_survivors(sur)
+    for d in (led, sur):
+        (d / "other-case.json").write_text("not JSON", encoding="utf-8")
+    with pytest.raises(json.JSONDecodeError):
+        dm.load_survivors(sur)  # a note on main that cannot be read is an error; a run is only not measured
+    for read in (dm.load, dm.committed):
+        assert list(read(led)) == [CASE]
+    assert dm.load(led, CASE) == every and dm.committed(led, CASE) == every
+    assert dm.load_survivors(sur, CASE) == every_sur
+    assert dm.load(led, "no-such-case") == {} == dm.load_survivors(sur, "no-such-case")
+    assert dm.load(tmp_path / "nothing", CASE) == {}
+
+
+def test_the_per_case_readers_ask_for_their_case_only(monkeypatch, tmp_path):
+    """`stated`, `survivors_sha` and `measured` over the repo's own ledger and notes agree with the all-cases read, and
+    never make it."""
+    floating_env(monkeypatch, tmp_path)
+    monkeypatch.setattr(dm, "RECEIPTS", tmp_path / "receipts.json")
+    dm.write(CASE, entry(), dm.LEDGER)
+    dm.write_survivors(CASE, [claim(S1)], dm.SURVIVORS)
+    every, every_sur = dm.load(), dm.load_survivors()
+    case = CASE
+    files = dm._case_files
+
+    def one_case(path, asked):
+        assert asked is not None, f"{path.name}: read every case's file"
+        return files(path, asked)
+
+    monkeypatch.setattr(dm, "_case_files", one_case)
+    assert dm.load(case=case) == {case: every[case]}
+    assert dm.stated(case) == {e["id"]: e for e in every_sur[case]}
+    body = json.dumps(every_sur[case], sort_keys=True, ensure_ascii=False).encode("utf-8")
+    assert dm.survivors_sha(case) == hashlib.sha256(body).hexdigest()
+    assert dm.measured(case) is not None
+    assert dm.measured("no-such-case") is None and dm.stated("no-such-case") == {}

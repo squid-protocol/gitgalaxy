@@ -342,6 +342,26 @@
       "why": "#6072: the task is started with start data (RETRIEVE INTO ZC-PARM), so ZF-FCT / ZK-FCT resolve to ZC01FILE / ZC01KEY (#4771, #5089). The document template ZC01DC holds only 'type: A1' (DC-LENGTH under TEN): DOCUMENT CREATE and RETRIEVE are NORMAL, so 7000-GET-URL leaves EIBRESP NORMAL and sets DC-TYPE to A1 (single data center). In 3000-DEPLICATE the three IFs on EIBRESP NORMAL are therefore true while DC-TYPE is neither AA nor AS (lines 446, 451, 457 false arm): no WEB OPEN / CONVERSE / CLOSE is issued, WEB-STATUS-CODE is not 201, and 3200-DELETE removes the expired record's segments and its key record"
     },
     {
+      "name": "expired-no-dc-template",
+      "commarea": null,
+      "startcode": "S",
+      "start_data": [
+        {
+          "text": "ZC01AAAAAAAA\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+        }
+      ],
+      "datasets": {
+        "ZECS.ZC01FILE.TEST": {
+          "input": "@case/zcfile-expired.bin"
+        },
+        "ZECS.ZC01KEY.TEST": {
+          "input": "@case/zckey.bin"
+        }
+      },
+      "doctemplates": {},
+      "why": "#11688 quirk: no ZC01DC template, so DOCUMENT CREATE fails and 7000-GET-URL sets single data center, but EIBRESP keeps the failure: every IF EIBRESP in 3000-DEPLICATE is false and the expired record is neither deleted nor updated"
+    },
+    {
       "name": "expired-12-delete",
       "commarea": null,
       "startcode": "S",

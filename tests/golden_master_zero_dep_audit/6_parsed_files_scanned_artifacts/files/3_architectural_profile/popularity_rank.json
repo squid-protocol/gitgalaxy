@@ -746,7 +746,7 @@
       "cobol/che-che4z_lsp_project_fixtures/SNIPPET.cbl": 0,
       "cobol/che-che4z_lsp_project_fixtures/SNIPPET2.cbl": 0,
       "cobol/che-che4z_lsp_project_fixtures/SNIPPET_IDMS.cbl": 0,
-      "cobol/che-che4z_lsp_project_fixtures/TEST.CBL": 1,
+      "cobol/che-che4z_lsp_project_fixtures/TEST.CBL": 0,
       "cobol/che-che4z_lsp_project_fixtures/TEST1.CBL": 0,
       "cobol/che-che4z_lsp_project_fixtures/TEST10.CBL": 0,
       "cobol/che-che4z_lsp_project_fixtures/TEST14.CBL": 0,
@@ -1273,7 +1273,7 @@
       "crystal/crystal_stdlib_http/request.cr": 3,
       "crystal/crystal_stdlib_http/server.cr": 1,
       "crystal/crystal_stdlib_http/server_context.cr": 1,
-      "crystal/crystal_stdlib_http/server_handler.cr": 3,
+      "crystal/crystal_stdlib_http/server_handler.cr": 5,
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 0
     },
     "crystal/kemal_framework": {
@@ -1566,7 +1566,7 @@
       "elixir/elixir_stdlib/base.ex": 1,
       "elixir/elixir_stdlib/behaviour.ex": 0,
       "elixir/elixir_stdlib/bitwise.ex": 1,
-      "elixir/elixir_stdlib/calendar.ex": 3,
+      "elixir/elixir_stdlib/calendar.ex": 4,
       "elixir/elixir_stdlib/calendar_date.ex": 1,
       "elixir/elixir_stdlib/calendar_date_range.ex": 8,
       "elixir/elixir_stdlib/calendar_duration.ex": 0,
@@ -1822,7 +1822,7 @@
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 0,
       "groovy/gradle/DefaultProject.java": 0,
-      "groovy/gradle/DefaultTask.java": 9
+      "groovy/gradle/DefaultTask.java": 0
     },
     "groovy/gradle_buildlogic_groovy": {
       "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": 0,
@@ -2093,8 +2093,8 @@
     "groovy/spring_boot_gradle": {
       "groovy/spring_boot_gradle/LICENSE.txt": 0,
       "groovy/spring_boot_gradle/build-plugin_spring-boot-antlib_build.gradle": 0,
-      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": 0,
-      "groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle": 0,
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": 1,
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle": 7,
       "groovy/spring_boot_gradle/build.gradle": 0,
       "groovy/spring_boot_gradle/buildSrc_build.gradle": 0,
       "groovy/spring_boot_gradle/buildpack_spring-boot-buildpack-platform_build.gradle": 0,
@@ -2144,11 +2144,11 @@
       "haskell/pandoc/COPYING.md": 0,
       "haskell/pandoc/COPYRIGHT": 0,
       "haskell/pandoc/Class.hs": 4,
-      "haskell/pandoc/Filter.hs": 2,
+      "haskell/pandoc/Filter.hs": 1,
       "haskell/pandoc/Options.hs": 11,
       "haskell/pandoc/Pandoc.hs": 2,
       "haskell/pandoc/Parsing.hs": 0,
-      "haskell/pandoc/Shared.hs": 13
+      "haskell/pandoc/Shared.hs": 9
     },
     "haskell/pandoc_writers": {
       "haskell/pandoc_writers/COPYING.md": 0,
@@ -2677,7 +2677,7 @@
       "kotlin/SOURCES.md": 0
     },
     "kotlin/okhttp": {
-      "kotlin/okhttp/Call.kt": 6,
+      "kotlin/okhttp/Call.kt": 4,
       "kotlin/okhttp/Dispatcher.kt": 1,
       "kotlin/okhttp/LICENSE.txt": 0,
       "kotlin/okhttp/OkHttp.android.kt": 0,
@@ -2701,7 +2701,7 @@
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 1,
-      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 1,
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 2,
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 0
     },
     "kotlin/spring_boot_kotlin": {
@@ -2716,7 +2716,7 @@
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 0,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": 0,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": 1,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": 1,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": 0,
       "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": 0
@@ -2828,7 +2828,7 @@
       "lua/SOURCES.md": 0
     },
     "lua/cosmopolitan": {
-      "lua/cosmopolitan/all.lua": 1,
+      "lua/cosmopolitan/all.lua": 2,
       "lua/cosmopolitan/api.lua": 9,
       "lua/cosmopolitan/attrib.lua": 1,
       "lua/cosmopolitan/big.lua": 0,
@@ -2896,7 +2896,7 @@
       "lua/freebsd-src/gfx-orbbw.lua": 0,
       "lua/freebsd-src/hook.lua": 3,
       "lua/freebsd-src/loader.lua": 0,
-      "lua/freebsd-src/menu.lua": 0,
+      "lua/freebsd-src/menu.lua": 3,
       "lua/freebsd-src/password.lua": 1,
       "lua/freebsd-src/screen.lua": 3
     },
@@ -2936,7 +2936,7 @@
       "lua/redis/cf.lua": 0,
       "lua/redis/echo.lua": 0,
       "lua/redis/env.lua": 0,
-      "lua/redis/factorial.lua": 0,
+      "lua/redis/factorial.lua": 1,
       "lua/redis/fib.lua": 0,
       "lua/redis/fibfor.lua": 0,
       "lua/redis/globals.lua": 0,
@@ -2950,7 +2950,7 @@
       "lua/redis/strict.lua": 3,
       "lua/redis/table.lua": 0,
       "lua/redis/trace-calls.lua": 0,
-      "lua/redis/trace-globals.lua": 0,
+      "lua/redis/trace-globals.lua": 14,
       "lua/redis/xd.lua": 0
     },
     "m4": {
@@ -3150,10 +3150,10 @@
       "objective-c/SOURCES.md": 0
     },
     "objective-c/afnetworking": {
-      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 1,
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 0,
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 0,
       "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 1,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 8,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 4,
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 1,
       "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 6,
       "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 3,
@@ -3188,11 +3188,11 @@
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 0
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": 7,
+      "objective-c/worldwideweb/Anchor.m": 4,
       "objective-c/worldwideweb/HText.c": 0,
       "objective-c/worldwideweb/HyperManager.m": 1,
       "objective-c/worldwideweb/HyperText.h": 4,
-      "objective-c/worldwideweb/HyperText.m": 4,
+      "objective-c/worldwideweb/HyperText.m": 3,
       "objective-c/worldwideweb/TcpAccess.m": 0
     },
     "ocaml": {
@@ -3227,7 +3227,7 @@
       "ocaml/janestreet_base/bool.mli": 0,
       "ocaml/janestreet_base/bool0.ml": 1,
       "ocaml/janestreet_base/bool0.mli": 0,
-      "ocaml/janestreet_base/buffer.ml": 3,
+      "ocaml/janestreet_base/buffer.ml": 7,
       "ocaml/janestreet_base/buffer.mli": 0,
       "ocaml/janestreet_base/buffer_intf.ml": 1
     },
@@ -3257,7 +3257,7 @@
       "perl/mojo/IOLoop.pm": 0,
       "perl/mojo/Makefile.PL": 0,
       "perl/mojo/Promise.pm": 6,
-      "perl/mojo/Template.pm": 1,
+      "perl/mojo/Template.pm": 0,
       "perl/mojo/WebSocket.pm": 0
     },
     "perl/spamassassin": {
@@ -3301,7 +3301,7 @@
       "php/magento2/AbstractModel.php": 0,
       "php/magento2/Application.php": 0,
       "php/magento2/Http.php": 0,
-      "php/magento2/Interceptor.php": 2,
+      "php/magento2/Interceptor.php": 1,
       "php/magento2/LICENSE.txt": 0,
       "php/magento2/Mysql.php": 0,
       "php/magento2/ObjectManager.php": 4
@@ -3312,7 +3312,7 @@
       "php/symfony/EventDispatcher.php": 0,
       "php/symfony/HttpKernel.php": 0,
       "php/symfony/Parser.php": 0,
-      "php/symfony/Request.php": 1,
+      "php/symfony/Request.php": 4,
       "php/symfony/Router.php": 0
     },
     "php/symfony_emoji_data": {
@@ -3320,11 +3320,11 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 0,
-      "php/wordpress/class-wp-query.php": 0,
+      "php/wordpress/class-wp-query.php": 1,
       "php/wordpress/formatting.php": 5,
-      "php/wordpress/functions.php": 5,
+      "php/wordpress/functions.php": 7,
       "php/wordpress/license.txt": 0,
-      "php/wordpress/plugin.php": 5,
+      "php/wordpress/plugin.php": 7,
       "php/wordpress/wp-login.php": 0,
       "php/wordpress/wp-settings.php": 0
     },
@@ -3500,7 +3500,7 @@
       "powershell/roslyn/PowerShell__install.ps1": 0,
       "powershell/roslyn/PowerShell__uninstall.ps1": 0,
       "powershell/roslyn/SetupNugetSources.ps1": 0,
-      "powershell/roslyn/Test.ps1": 18,
+      "powershell/roslyn/Test.ps1": 17,
       "powershell/roslyn/UploadPerfProject.ps1": 0,
       "powershell/roslyn/build-utils-win.ps1": 1,
       "powershell/roslyn/build-utils.ps1": 1,
@@ -4671,7 +4671,7 @@
       "swift/alamofire/Package.swift": 0,
       "swift/alamofire/ParameterEncoder.swift": 0,
       "swift/alamofire/Request.swift": 0,
-      "swift/alamofire/Response.swift": 6,
+      "swift/alamofire/Response.swift": 5,
       "swift/alamofire/Session.swift": 0
     },
     "swift/ghostty_macos": {
@@ -4705,7 +4705,7 @@
     },
     "swift/swift_nio_core": {
       "swift/swift_nio_core/LICENSE.txt": 0,
-      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 1,
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 0,
       "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": 0,
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 0,
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 0,
@@ -4716,13 +4716,13 @@
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 0,
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 0,
       "swift/swift_nio_core/Sources_NIO_Exports.swift": 0,
-      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 1
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 0
     },
     "swift/vapor_sources": {
       "swift/vapor_sources/Sources_Vapor_Application.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": 0,
-      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 1,
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 0,
       "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": 0,
@@ -4790,7 +4790,7 @@
       "tcl/sqlite/README.md": 0,
       "tcl/sqlite/malloc_common.tcl": 1,
       "tcl/sqlite/speedtest.tcl": 0,
-      "tcl/sqlite/tester.tcl": 8,
+      "tcl/sqlite/tester.tcl": 9,
       "tcl/sqlite/testrunner.tcl": 0
     },
     "tcl/sqlite_core_dml": {

@@ -1,0 +1,807 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-copaus0c",
+ "survivors": [
+  {
+   "id": "4f3fc25066",
+   "op": "LIT",
+   "line": 116,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "A byte of DFHCOMMAREA's initial image at offset 2700. The program reads DFHCOMMAREA only as (1:EIBCALEN), and the region writes those bytes on entry. Its COMMAREA is 380 bytes.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "b05fc7c579",
+   "op": "LIT",
+   "line": 120,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Offset 3900 of DFHCOMMAREA's initial image, far beyond the 380-byte COMMAREA. The program takes DFHCOMMAREA only as (1:EIBCALEN), so that byte is never read.",
+   "tried": [
+    "dto-invalid-key-all-page-keys",
+    "invalid-key-typed-date-balance",
+    "pf16-invalid-key"
+   ]
+  },
+  {
+   "id": "c4eb706dfa",
+   "op": "LIT",
+   "line": 172,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "A byte of DFHCOMMAREA's initial image at offset 19500, far past the 380-byte COMMAREA. The one read, MOVE DFHCOMMAREA(1:EIBCALEN), never reaches it.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "b01e6e60ef",
+   "op": "LIT",
+   "line": 176,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "Changes DFHCOMMAREA's starting content at byte 20700. Only the first EIBCALEN bytes are ever moved out of the area, and the region overwrites those on entry.",
+   "tried": [
+    "dto-invalid-key-all-page-keys",
+    "invalid-key-typed-date-balance",
+    "pf16-invalid-key"
+   ]
+  },
+  {
+   "id": "caa6347630",
+   "op": "LIT",
+   "line": 218,
+   "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_DFHEIBLK follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "3142c98e59",
+   "op": "LIT",
+   "line": 220,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "The initial image of GG-RETURN-CODE (the RETURN-CODE register). The port declares the field and no statement reads it.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "96720f1ab9",
+   "op": "CON",
+   "line": 246,
+   "before": "private final Field f23_WS_DISPLAY_AMT12 = Field.numericEdited(s_WS_VARIABLES, 212, 12, \"-ZZZZZZZ9.99\", false);",
+   "after": "private final Field f23_WS_DISPLAY_AMT12 = Field.numericEdited(s_WS_VARIABLES, 212, 13, \"-ZZZZZZZ9.99\", false);",
+   "verdict": "equivalent",
+   "reason": "WS-DISPLAY-AMT12 one byte longer spills into the first byte of WS-DISPLAY-AMT9. Every read of AMT9 follows a fresh MOVE into it, and AMT12 is moved on to 12-byte screen fields that take its first 12 bytes.",
+   "tried": [
+    "dto-invalid-key-all-page-keys",
+    "invalid-key-typed-date-balance",
+    "pf16-invalid-key"
+   ]
+  },
+  {
+   "id": "d6a25601d8",
+   "op": "CON",
+   "line": 319,
+   "before": "private final Field f167_DECLCNTA = Field.alphanumeric(s_COPAU0AI, 332, 1, false);",
+   "after": "private final Field f167_DECLCNTA = Field.alphanumeric(s_COPAU0AI, 332, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute DECLCNTA: SEND MAP reads its first byte only, and the mutant keeps it (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "13347d33cd",
+   "op": "CON",
+   "line": 322,
+   "before": "private final Field f185_APPRAMTA = Field.alphanumeric(s_COPAU0AI, 377, 1, false);",
+   "after": "private final Field f185_APPRAMTA = Field.alphanumeric(s_COPAU0AI, 378, 1, false);",
+   "verdict": "equivalent",
+   "reason": "An attribute byte of APPRAMT. The field is protected and never keyed, so the byte holds X'00' or a space and SEND MAP treats both as not set.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "90cfb9acee",
+   "op": "CON",
+   "line": 346,
+   "before": "private final Field f233_PTYPE01A = Field.alphanumeric(s_COPAU0AI, 507, 1, false);",
+   "after": "private final Field f233_PTYPE01A = Field.alphanumeric(s_COPAU0AI, 507, 2, false);",
+   "verdict": "equivalent",
+   "reason": "The send reads one attribute byte at the start of PTYPE01A, and the change leaves that first byte where it was.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "68c016db9f",
+   "op": "CON",
+   "line": 363,
+   "before": "private final Field f265_TRNID02I = Field.alphanumeric(s_COPAU0AI, 566, 16, false);",
+   "after": "private final Field f265_TRNID02I = Field.alphanumeric(s_COPAU0AI, 566, 17, false);",
+   "verdict": "equivalent",
+   "reason": "TRNID02I one byte longer writes a space into the high byte of PDATE02L, the next field of the symbolic map. A length field matters only when it is -1 (cursor); a space there never makes -1.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "04ffe47c43",
+   "op": "CON",
+   "line": 396,
+   "before": "private final Field f320_PTIME03L = Field.binary(s_COPAU0AI, 704, 4, 0, true, false);",
+   "after": "private final Field f320_PTIME03L = Field.binary(s_COPAU0AI, 704, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f320_PTIME03L is only stored as a text length and read as == -1, which no scale makes true (map-length-scale)",
+   "tried": [
+    "map-length-scale"
+   ]
+  },
+  {
+   "id": "97e43ff7e8",
+   "op": "CON",
+   "line": 406,
+   "before": "private final Field f341_PSTAT03A = Field.alphanumeric(s_COPAU0AI, 740, 1, false);",
+   "after": "private final Field f341_PSTAT03A = Field.alphanumeric(s_COPAU0AI, 741, 1, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute PSTAT03A: bytes 740 and 741 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "43b31b92d5",
+   "op": "CON",
+   "line": 438,
+   "before": "private final Field f416_PTYPE05L = Field.binary(s_COPAU0AI, 925, 4, 0, true, false);",
+   "after": "private final Field f416_PTYPE05L = Field.binary(s_COPAU0AI, 926, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "The length halfword of PTYPE05L is compared by the send only with the cursor marker -1, and nothing moves -1 into that field.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d1a191d416",
+   "op": "CON",
+   "line": 517,
+   "before": "private final Field f575_DECLAMTC = Field.alphanumeric(s_COPAU0AI, 430, 1, false);",
+   "after": "private final Field f575_DECLAMTC = Field.alphanumeric(s_COPAU0AI, 431, 1, false);",
+   "verdict": "equivalent",
+   "reason": "DECLAMT's attribute byte only ever carries X'00' or a space, which the map send reads the same way: no attribute override.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d0dd55b45d",
+   "op": "CON",
+   "line": 556,
+   "before": "private final Field f641_PDATE02C = Field.alphanumeric(s_COPAU0AI, 585, 1, false);",
+   "after": "private final Field f641_PDATE02C = Field.alphanumeric(s_COPAU0AI, 586, 1, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute PDATE02C: bytes 585 and 586 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "74fce25946",
+   "op": "CON",
+   "line": 571,
+   "before": "private final Field f671_PAMT002C = Field.alphanumeric(s_COPAU0AI, 642, 1, false);",
+   "after": "private final Field f671_PAMT002C = Field.alphanumeric(s_COPAU0AI, 643, 1, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: map attribute PAMT002C: bytes 642 and 643 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7df32a8767",
+   "op": "CON",
+   "line": 644,
+   "before": "private final Field f831_WS_CURDATE_DATA = Field.group(s_WS_DATE_TIME, 0, 16);",
+   "after": "private final Field f831_WS_CURDATE_DATA = Field.group(s_WS_DATE_TIME, 0, 17);",
+   "verdict": "equivalent",
+   "reason": "WS-CURDATE-DATA one byte longer writes into the first byte of WS-CURDATE-MM, which MOVE WS-CURDATE-MONTH TO WS-CURDATE-MM overwrites in the same paragraph before anything reads it.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "165bd95eed",
+   "op": "CON",
+   "line": 667,
+   "before": "private final Field f905_CUST_ID = Field.zoned(s_CUSTOMER_RECORD, 0, 9, 0, false, false, false);",
+   "after": "private final Field f905_CUST_ID = Field.zoned(s_CUSTOMER_RECORD, 0, 9, 1, false, false, false);",
+   "verdict": "equivalent",
+   "reason": "CUST-ID read with one decimal place keeps the same nine digits. Its only reader is MOVE CUST-ID TO CUSTIDO, an alphanumeric receiver that takes those digits.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "cb86821dd4",
+   "op": "CON",
+   "line": 696,
+   "before": "private final Field f969_DFHNULL = Field.alphanumeric(s_DFHAID, 0, 1, false);",
+   "after": "private final Field f969_DFHNULL = Field.alphanumeric(s_DFHAID, 0, 2, false);",
+   "verdict": "equivalent",
+   "reason": "DFHNULL's width. EIBAID is compared only with DFHENTER, DFHPF3, DFHPF7 and DFHPF8, and each of those comparisons answers the same.",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "8fc7f132eb",
+   "op": "CON",
+   "line": 733,
+   "before": "private final Field f1000_DFHPF20 = Field.alphanumeric(s_DFHAID, 31, 1, false);",
+   "after": "private final Field f1000_DFHPF20 = Field.alphanumeric(s_DFHAID, 31, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF20 at (31, 2) as without (EIBAID is compared only with DFHENTER, DFHPF3, DFHPF7, DFHPF8) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0324bdbd15",
+   "op": "CON",
+   "line": 805,
+   "before": "return Field.alphanumeric(s_WS_VARIABLES, 28, 80, false);",
+   "after": "return Field.alphanumeric(s_WS_VARIABLES, 28, 81, false);",
+   "verdict": "equivalent",
+   "reason": "bytes 108-108 of s_WS_VARIABLES that the changed pack of f6_WS_MESSAGE reaches are in no item the program reads (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d65aef3723",
+   "op": "COR",
+   "line": 836,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "store() is reached only when CicsTask.fileFault returned no condition, so the name is definable and defined in the region. Both operands are then false, under OR and under AND.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "4dd0ab5cfa",
+   "op": "AOR",
+   "line": 883,
+   "before": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base + 0, 4, false), CS);",
+   "after": "Cobol.move(d.getCdemoFromTranid() == null ? \"\" : d.getCdemoFromTranid(), Field.alphanumeric(s, base - 0, 4, false), CS);",
+   "verdict": "equivalent",
+   "reason": "base + 0 and base - 0 are the same offset.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "cd6c3a384d",
+   "op": "DEL",
+   "line": 964,
+   "before": "System.arraycopy(IMAGE_s_CCDA_SCREEN_TITLE, 0, s_CCDA_SCREEN_TITLE.bytes, 0, IMAGE_s_CCDA_SCREEN_TITLE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_CCDA_SCREEN_TITLE, 0, s_CCDA_SCREEN_TITLE.bytes, 0, IMAGE_s_CCDA_SCREEN_TITLE.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_CCDA_SCREEN_TITLE's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "395bdc9108",
+   "op": "DEL",
+   "line": 971,
+   "before": "System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_IMS_VARIABLES, 0, s_WS_IMS_VARIABLES.bytes, 0, IMAGE_s_WS_IMS_VARIABLES.length); */",
+   "verdict": "equivalent",
+   "reason": "WS-IMS-VARIABLES' storage holds one thing that is used, the 8 bytes of PSB-NAME, and they are written from the typed field immediately before each SCHD reads them.",
+   "tried": [
+    "dto-invalid-key-all-page-keys",
+    "invalid-key-typed-date-balance",
+    "pf16-invalid-key"
+   ]
+  },
+  {
+   "id": "f8fa6349ad",
+   "op": "LIT",
+   "line": 1032,
+   "before": "f895_CARD_EMBOSSED_NAME = \"                                                  \";",
+   "after": "f895_CARD_EMBOSSED_NAME = \"X                                                 \";",
+   "verdict": "equivalent",
+   "reason": "The initial value of CARD-EMBOSSED-NAME, which no statement of COPAUS0C reads.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "c9cedbae77",
+   "op": "LIT",
+   "line": 1041,
+   "before": "f892_CARD_NUM = \"                \";",
+   "after": "f892_CARD_NUM = \"X               \";",
+   "verdict": "equivalent",
+   "reason": "The starting value of CARD-NUM from the copied card record. COPAUS0C declares it and never reads it.",
+   "tried": [
+    "dto-invalid-key-all-page-keys",
+    "invalid-key-typed-date-balance",
+    "pf16-invalid-key"
+   ]
+  },
+  {
+   "id": "c7a1e91b52",
+   "op": "AOR",
+   "line": 1063,
+   "before": "Cobol.store(f1077_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f1077_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f1077_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ed281ba14b",
+   "op": "AOR",
+   "line": 1064,
+   "before": "Cobol.store(f1076_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f1076_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f1076_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "fdfeb5d70e",
+   "op": "AOR",
+   "line": 1064,
+   "before": "Cobol.store(f1076_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f1076_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f1076_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "06017e90f3",
+   "op": "DEL",
+   "line": 1073,
+   "before": "handlers.clear();",
+   "after": "/* handlers.clear(); */",
+   "verdict": "equivalent",
+   "reason": "Clearing the HANDLE table at task start. The table is filled only by HANDLE commands, and COPAUS0C has none, so it is empty with or without the clear.",
+   "tried": [
+    "dto-invalid-key-all-page-keys",
+    "invalid-key-typed-date-balance",
+    "pf16-invalid-key"
+   ]
+  },
+  {
+   "id": "c58ab4af31",
+   "op": "LIT",
+   "line": 1101,
+   "before": "case \"PF19\" -> Cobol.move(f999_DFHPF19, f1084_EIBAID, CS);",
+   "after": "case \"XF19\" -> Cobol.move(f999_DFHPF19, f1084_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "Without the PF19 case EIBAID keeps its initial value instead of DFHPF19. Neither is ENTER, PF3, PF7 or PF8, the only keys EVALUATE EIBAID names, so both take WHEN OTHER.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "1060e16b2e",
+   "op": "LIT",
+   "line": 1110,
+   "before": "case \"PF16\" -> Cobol.move(f996_DFHPF16, f1084_EIBAID, CS);",
+   "after": "case \"XF16\" -> Cobol.move(f996_DFHPF16, f1084_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "PF16 no longer sets EIBAID. The program asks only whether the key is ENTER, PF3, PF7 or PF8; PF16 is none of them and takes the invalid-key branch either way.",
+   "tried": [
+    "dto-invalid-key-all-page-keys",
+    "invalid-key-typed-date-balance",
+    "pf16-invalid-key"
+   ]
+  },
+  {
+   "id": "062a72b2b7",
+   "op": "LIT",
+   "line": 1149,
+   "before": "region.run(task, \"COPAUS0C\", this::runTask);",
+   "after": "region.run(task, \"XOPAUS0C\", this::runTask);",
+   "verdict": "unreachable",
+   "reason": "The program name handed to handleLink, the facade's LINK entry. CardDemo reaches COPAUS0C by transaction CPVS and by XCTL from the menu; no program LINKs to it.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "858fd8237c",
+   "op": "COR",
+   "line": 1158,
+   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
+   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
+   "verdict": "unreachable",
+   "reason": "lastLinkBytes is set only by the byte-carrying handleLink facade. No CardDemo program LINKs to COPAUS0C, so no run of the program reaches the statement.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "b61c2bd0b8",
+   "op": "ROR",
+   "line": 1170,
+   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
+   "after": "lastLinkBytes = task.linkAreaTaken() && left == null ? java.util.Arrays.copyOf(left, left.length) : null;",
+   "verdict": "unreachable",
+   "reason": "Keeps the LINK area's bytes, a field only the byte-carrying handleLink fills. No CardDemo program LINKs to COPAUS0C (the menu transfers with XCTL), so the statement does not run.",
+   "tried": [
+    "dto-invalid-key-all-page-keys",
+    "invalid-key-typed-date-balance",
+    "pf16-invalid-key"
+   ]
+  },
+  {
+   "id": "bc82404f10",
+   "op": "DEL",
+   "line": 1280,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f48_CARDDEMO_COMMAREA.storage(), f48_CARDDEMO_COMMAREA.offset() + 289, 8, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f48_CARDDEMO_COMMAREA.storage(), f48_CARDDEMO_COMMAREA.offset() + 289, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE of one PIC X(8) COMMAREA item at offset 289 on the EIBCALEN = 0 path. CARDDEMO-COMMAREA's initial image already holds spaces there and nothing writes it first.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "8994228d78",
+   "op": "DEL",
+   "line": 1289,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f48_CARDDEMO_COMMAREA.storage(), f48_CARDDEMO_COMMAREA.offset() + 348, 8, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f48_CARDDEMO_COMMAREA.storage(), f48_CARDDEMO_COMMAREA.offset() + 348, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "INITIALIZE of one PIC X(8) COMMAREA item at offset 348. The COMMAREA image is loaded for each task with spaces there, and the EIBCALEN = 0 path writes nothing to it before this MOVE.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "e8a1a6bad1",
+   "op": "DEL",
+   "line": 1297,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f48_CARDDEMO_COMMAREA.storage(), f48_CARDDEMO_COMMAREA.offset() + 329, 8, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f48_CARDDEMO_COMMAREA.storage(), f48_CARDDEMO_COMMAREA.offset() + 329, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "MOVE SPACES to CDEMO-CPVS-PAUKEY-LAST on the EIBCALEN 0 path. The initial image restored at entry already holds spaces at offset 329 of the COMMAREA, and no statement runs on it in between.",
+   "tried": [
+    "dto-invalid-key-all-page-keys",
+    "invalid-key-typed-date-balance",
+    "pf16-invalid-key"
+   ]
+  },
+  {
+   "id": "5196bf10ce",
+   "op": "DEL",
+   "line": 1302,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f48_CARDDEMO_COMMAREA.storage(), f48_CARDDEMO_COMMAREA.offset() + 356, 8, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f48_CARDDEMO_COMMAREA.storage(), f48_CARDDEMO_COMMAREA.offset() + 356, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "MOVE SPACES to the third row key inside INITIALIZE CARDDEMO-COMMAREA. Each entry first restores working storage from its initial image, where those 8 bytes are already spaces, and nothing writes them before this point.",
+   "tried": [
+    "dto-invalid-key-all-page-keys",
+    "invalid-key-typed-date-balance",
+    "pf16-invalid-key"
+   ]
+  },
+  {
+   "id": "63f8a3686c",
+   "op": "COR",
+   "line": 1442,
+   "before": "if (((!(Cobol.compareFigurative(f71_CDEMO_CPVS_PAU_SEL_FLG, Figurative.SPACES, CS) == 0) && !(Cobol.compareFigurative(f71_CDEMO_CPVS_PAU_SEL_FLG, Figurative.LOW_VALUES, CS) == 0)) && (!(Cobol.compareFigurative(f72_CDEMO_CPVS_PAU_SELECTED, Figurative.SPACES, CS) == 0) && !(Cobol.compareFigurative(f72_CDEMO_CPVS_PAU_SELECTED, Figurative.LOW_VALUES, CS) == 0)))) {",
+   "after": "if (((!(Cobol.compareFigurative(f71_CDEMO_CPVS_PAU_SEL_FLG, Figurative.SPACES, CS) == 0) || !(Cobol.compareFigurative(f71_CDEMO_CPVS_PAU_SEL_FLG, Figurative.LOW_VALUES, CS) == 0)) && (!(Cobol.compareFigurative(f72_CDEMO_CPVS_PAU_SELECTED, Figurative.SPACES, CS) == 0) && !(Cobol.compareFigurative(f72_CDEMO_CPVS_PAU_SELECTED, Figurative.LOW_VALUES, CS) == 0)))) {",
+   "verdict": "equivalent",
+   "reason": "The mutant makes 'FLG not SPACES OR not LOW-VALUES', which is always true. EVALUATE just above sets SEL-FLG and SELECTED together: a blank flag comes with a blank selected key, so the second half of the condition decides the same way.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "46ed0a4853",
+   "op": "DEL",
+   "line": 1468,
+   "before": "Cobol.move(DM1, f116_ACCTIDL, CS);",
+   "after": "/* Cobol.move(DM1, f116_ACCTIDL, CS); */",
+   "verdict": "equivalent",
+   "reason": "MOVE -1 TO ACCTIDL after an invalid selection is followed by PERFORM GATHER-DETAILS, whose first statement is the same MOVE, with no send in between.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "eb86214d06",
+   "op": "LIT",
+   "line": 1546,
+   "before": "f47_WS_SEND_ERASE_FLG = \"N\";",
+   "after": "f47_WS_SEND_ERASE_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-SEND-ERASE-FLG is read only by SEND-ERASE-YES (equals 'Y'). 'N' and 'X' both take the other branch.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "0842abf136",
+   "op": "NEG",
+   "line": 1792,
+   "before": "} else if (true) {",
+   "after": "} else if (!(true)) {",
+   "verdict": "equivalent",
+   "reason": "The branch is WHEN OTHER CONTINUE: it holds no statement, so negating its condition changes nothing.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "2f344106da",
+   "op": "COR",
+   "line": 1900,
+   "before": "if ((Cobol.compareFigurative(f53_CDEMO_TO_PROGRAM, Figurative.LOW_VALUES, CS) == 0 || Cobol.compareFigurative(f53_CDEMO_TO_PROGRAM, Figurative.SPACES, CS) == 0)) {",
+   "after": "if ((Cobol.compareFigurative(f53_CDEMO_TO_PROGRAM, Figurative.LOW_VALUES, CS) == 0 && Cobol.compareFigurative(f53_CDEMO_TO_PROGRAM, Figurative.SPACES, CS) == 0)) {",
+   "verdict": "equivalent",
+   "reason": "RETURN-TO-PREV-SCREEN is performed only from the PF3 branch, which has just moved WS-PGM-MENU to CDEMO-TO-PROGRAM. It is never LOW-VALUES or SPACES, so OR and AND are both false.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "9491518cd7",
+   "op": "NEG",
+   "line": 1929,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "The jump target this line guards is never set, because the program registers no handler for any condition.",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "8b754bcc3f",
+   "op": "DEL",
+   "line": 1943,
+   "before": "Cobol.store(f1104_EIBRESP, BigDecimal.valueOf(planned6[0]), false, CS);",
+   "after": "/* Cobol.store(f1104_EIBRESP, BigDecimal.valueOf(planned6[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "The EIBRESP copy dropped or changed here has no reader. COPAUS0C branches on WS-RESP-CD, never on the EIB response field.",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "a019eecb2b",
+   "op": "NEG",
+   "line": 2073,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "7cc992ad76",
+   "op": "ROR",
+   "line": 2090,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "Condition plumbing for a HANDLE label. COPAUS0C issues no HANDLE CONDITION, so no label is ever assigned as the target.",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "275ade22b0",
+   "op": "ROR",
+   "line": 2226,
+   "before": "int resp17 = planned18[0] != 0 ? planned18[0] : received15.isPresent() ? 0 : 36;",
+   "after": "int resp17 = planned18[0] == 0 ? planned18[0] : received15.isPresent() ? 0 : 36;",
+   "verdict": "equivalent",
+   "reason": "The mutant changes resp17 only when RECEIVE fails (MAPFAIL or an injected condition). COPAUS0C never tests WS-RESP-CD after RECEIVE, and every later message writes it from its own command first.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "a5101647d3",
+   "op": "DEL",
+   "line": 2432,
+   "before": "f15_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp17), 9, true, false, CS);",
+   "after": "/* f15_WS_RESP_CD = Cobol.binary(BigDecimal.valueOf(resp17), 9, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-RESP-CD after the RECEIVE MAP is never looked at: every later test of it follows a READ that stores a new value first.",
+   "tried": [
+    "dto-invalid-key-all-page-keys",
+    "invalid-key-typed-date-balance",
+    "pf16-invalid-key"
+   ]
+  },
+  {
+   "id": "8ab2bac08b",
+   "op": "DEL",
+   "line": 2528,
+   "before": "Cobol.store(f1104_EIBRESP, BigDecimal.valueOf(read19.resp()), false, CS);",
+   "after": "/* Cobol.store(f1104_EIBRESP, BigDecimal.valueOf(read19.resp()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f1104_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "599c41e71f",
+   "op": "DEL",
+   "line": 2579,
+   "before": "Cobol.store(f1105_EIBRESP2, BigDecimal.valueOf(read21.resp2()), false, CS);",
+   "after": "/* Cobol.store(f1105_EIBRESP2, BigDecimal.valueOf(read21.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f1105_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "08d03892dd",
+   "op": "DEL",
+   "line": 2595,
+   "before": "Cobol.store(f1104_EIBRESP, BigDecimal.valueOf(read21.resp()), false, CS);",
+   "after": "/* Cobol.store(f1104_EIBRESP, BigDecimal.valueOf(read21.resp()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBRESP is stored after this command and the program never reads EIBRESP: it tests the RESP value it keeps in WS-RESP-CD.",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "07a6340495",
+   "op": "CON",
+   "line": 2606,
+   "before": "f17_WS_RESP_CD_DIS = Cobol.zoned(BigDecimal.valueOf(f15_WS_RESP_CD), 9, 0, false, false, CS);",
+   "after": "f17_WS_RESP_CD_DIS = Cobol.zoned(BigDecimal.valueOf(f15_WS_RESP_CD), 10, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "RESP is moved through a 10-digit work value into WS-RESP-CD-DIS PIC 9(09). A CICS RESP has at most three digits, so the value STRINGed into the message is the same.",
+   "tried": [
+    "custdat-not-installed",
+    "dto-invalid-key",
+    "invalid-key-typed-outputs",
+    "select-row-without-key",
+    "unmapped-pf19"
+   ]
+  },
+  {
+   "id": "15b8002e3f",
+   "op": "CON",
+   "line": 2665,
+   "before": "f17_WS_RESP_CD_DIS = Cobol.zoned(BigDecimal.valueOf(f15_WS_RESP_CD), 9, 0, false, false, CS);",
+   "after": "f17_WS_RESP_CD_DIS = Cobol.zoned(BigDecimal.valueOf(f15_WS_RESP_CD), 10, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-RESP-CD-DIS is a number in the port and reaches the message only through a 9-digit display. A CICS response code fits in 9 digits, so a wider store holds the same value.",
+   "tried": [
+    "dto-invalid-key-all-page-keys",
+    "invalid-key-typed-date-balance",
+    "pf16-invalid-key"
+   ]
+  }
+ ]
+}

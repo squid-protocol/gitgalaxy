@@ -1,8 +1,10 @@
-# HLASM + EXEC CICS: the assembler path (#5859)
+# HLASM + EXEC CICS & Batch S/370: the assembler path (#5859, #4510, #11938)
 
-zECS (burned estate `zecs`) holds two command-level CICS assembler programs, `Source/ZECSNC.asm` and
-`Source/ZECS002.asm`. Before this path both were refused whole ("CICS Assembler not supported", #5121) and sat at L0
-of the ladder. This page records how the det translator reads them, what it assumes, and what is left.
+`gitgalaxy/tools/cobol_to_java/det/hlasm.py` lowers command-level CICS assembler (`DFHEIENT` / `EXEC CICS`,
+originally built for zECS `ZECSNC.asm` and `ZECS002.asm`, #5859) and batch `CALL`able S/370 `CSECT`/`START`
+subprograms (#4510, #11938) to fixed-format COBOL, which `det` translates and the GnuCOBOL harness verifies like any
+other COBOL program. This page records the lowering architecture, the supported subset, what is refused by name, and
+the verification status.
 
 ## Decision: a front end, not a per-program port
 
@@ -26,32 +28,33 @@ construct and its line. `source.py` turns that into the #5121 refusal shape:
 - CICS Application Programming Reference. It covers DFHEIENT, DFHEISTG, DFHEICAP, the DFHEIBLK fields, and the
   command options.
 
-## Subset (slice 1: every construct ZECSNC uses)
+## Subset (command-level CICS #5859 + batch S/370 expansion #4510 / #11938)
+
+Statement reading and column-72 continuation joining go through the shared HLASM statement reader
+`gitgalaxy/core/hlasm_statements.py` (#11944), with `COPY` expansion (`copy_dirs`, up to 16 levels).
 
 | Area | Accepted | Lowered as |
 |---|---|---|
-| Entry | `DFHEIENT CODEREG= DATAREG= EIBREG=` | `PROGRAM-ID`; the named registers are reserved |
-| Storage | `DSECT`, `DS` / `DC` of C, X, H, F (D as `DS` only); `0CLn` groups; `DS 0F/0H/0D`; `nCLm` / `nXLm` copies (one field of n elements) | see Storage below |
-| Symbols | `EQU n`, `EQU *-sym` (a length) | a constant |
-| Load / store | `L`, `ST`, `STH`, `LA` of a constant or of a symbol (below) | `MOVE`; `STH` is `MOD(r + 32768, 65536) - 32768`, the low halfword, signed |
-| Move | `MVC` with a static symbol, `+disp` and `(len)`, or a `=C'..'` literal exactly the destination's length | `MOVE` with reference modification; an overlapping move is refused |
-| Clear / count | `SR Rn,Rn`, `XC X,X` (also `XC X(n),X`), `BCT Rn,label` | `MOVE 0`; `MOVE LOW-VALUES`; a wrapping 32-bit decrement and `IF NOT = 0 GO TO`. None sets a CC a `BC` may read |
-| Address model (3b) | `LA Rn,sym[+d]`, `LA Rn,d(,Rm)`; `d(Rm)` / `d(,Rm)` / `d(1,Rm)` and `SYM(Rx)` operands on `CLI`, one-byte `MVC`, `IC`, `STCM`, `TR`; `SLL Rn,k`, `SLDL Re,k` | an address is `region * 65536 + offset`; a dereference is `EVALUATE` on the region and reference modification (Address model below) |
-| Compare | `CLC`, `CLI` (also through a register), `CH`, `OC X,X` | a condition on the next `BC` |
-| Branch | `B`, `BC mask`, `BAS`, `BCR 15` | `GO TO`; `BAS`/`BCR` use return ids (below) |
+| Entry & linkage | CICS `DFHEIENT CODEREG= DATAREG= EIBREG=`; batch `CSECT` / `START` with OS/360 save-area linkage (`STM`/`LM 14,12,12(13)`, `SAVE DS 18F`; `LM 14,12` reloads R15, so the return code is set after it with `SR`/`XR 15,15` or `LA 15,n`, or kept with `L 14,12(,13)` + `LM 0,12,20(13)`; any other return is refused), `BALR`/`BASR Rn,0` + `USING *,Rn` base setup, and `R1` DSECT parameter loading (`L Rn,4*k(R1)`) | `PROGRAM-ID`; `PROCEDURE DIVISION USING ...` + `MOVE HL-R15 TO RETURN-CODE` / `GOBACK` in batch mode; entry/base registers and `R13` are reserved |
+| Storage & overlays | `DSECT`, `DS`/`DC` of `C`, `X`, `H`, `F`, `D`, `P` (`COMP-3`, 1..16B), `Z` (`DISPLAY`, 1..16B); `0CLn`/`0PLn`/`0ZLn` groups; `DS 0F/0H/0D`; `nCLm`/`nXLm` copies; aligned `DS nF`/`nH`, `DC nF/nH'v'`, `DC F/H'v1,...'` arrays (`OCCURS`); `ORG SYM[+d]` / bare `ORG` (`REDEFINES`); multi-DSECT `USING`/`DROP` rebinding (slot reuse, same-slot/COMMAREA overlays, `LA`+`USING`+`DROP` buffer views) | see Storage below; incompatible binary/byte overlays and unclosed groups are refused by name |
+| Symbols | `EQU n`, `EQU *`, `EQU *-sym` (a length) | a constant, code label, or DSECT alias |
+| Load / store | `L`, `LH`, `LR`, `LTR`, `ST`, `STH`, `LA` (constant `0..4095`, `d(,Rm)`, or symbol), `IC`, `ICM`, `STCM`; constant-offset (`ARR+4`) and indexed (`ARR(Rx)`) access on `F`/`H` arrays | `MOVE` / 32-bit wrap; `STH` is `MOD(r + 32768, 65536) - 32768`; array indexing emits runtime bounds and alignment guards |
+| Binary arithmetic & bitwise | `A`/`AR`/`AH`, `S`/`SR`/`SH`, `M`/`MR`/`MH`, `D`/`DR` (even/odd register pairs with S0C6 odd-reg refusal & S0C9 divide-by-zero / 32-bit quotient-overflow guards), `N`/`NR`, `O`/`OR`, `X`/`XR` (including `XR Rn,Rn`), `TM`, `OI`/`NI`/`XI` | exact 32-bit wrap (`A`/`S`/`MH`), exact 64-bit signed arithmetic via `HL-PT`/`HL-PQ`/`HL-PR` (`M`/`D`), 32-bit bitwise loop (`N`/`O`/`X`), and byte bit tests (`TM`/`OI`/`NI`/`XI`) |
+| Shifts | `SLL`, `SRL`, `SLA`, `SRA`, `SLDL`, `SRDL`, `SLDA`, `SRDA` (immediate `k` and dynamic `d(Rb)` `& 63` shift counts) | logical and arithmetic 32/64-bit shifts; `SRA`/`SRDA` floor-division sign extension (CC 0/1/2); `SLA`/`SLDA` sign-bit preservation and bit-1 overflow (CC 0/1/2/3 via `HL-CC`) |
+| Packed & zoned decimal | `PACK`, `UNPK` (`Z`, and fused `UNPK` + `OI dst+(L1-1),X'F0'` to `C`), `ZAP`, `AP`, `SP`, `CP`, `MP` (leading-zero S0C7 guard), `DP` (`REDEFINES` quotient/remainder overlays + S0C9/S0CB guards), `CVB` (S0C9 guard), `CVD`, `=P'...'` literals | `COMP-3` / `DISPLAY` arithmetic with exact POPS CC 0/1/2/3 (`HL-OV`, all 16 `BC` masks) |
+| Move, scan & variable-length | `MVC`, `MVI`, `XC X,X`, `TR`, `TRT` (256-byte table + `R1`/`R2` + CC 0/1/2), `MVCL` (pad byte + destructive-overlap CC 3), `CLCL` (unsigned compare + register advance), `EX` for standard SS idioms (`MVC`, `CLC`, `TRT`, `TR`, `OC`, `XC`, `PACK`), exact-length `=C`/`=X` literals | `MOVE` / byte loops; overlapping static `MVC` and literal-pool over-reads (e.g. CardDemo `COBDATFT.asm`) are refused |
+| Address model (3b) | `LA Rn,sym[+d]`, `LA Rn,d(,Rm)`; `d(Rm)` / `d(,Rm)` / `d(l,Rm)` and `SYM(Rx)` on `CLI`, one-byte `MVC`, `IC`, `ICM`, `CLM`, `STCM`, `TR`, `TRT`, `EX` | `region * 65536 + offset`; dereference via `EVALUATE` with bounds/writability guards (`ASRA` in CICS, `RETURN-CODE 16 GOBACK` in batch) |
+| Compare | `CLC`, `CLI`, `CLM`, `C`, `CR`, `CH`, `CP`, `OC X,X` | condition on the next conditional branch(es); EBCDIC/ASCII high-low collation on `C` fields is refused |
+| Branch, loops & calls | `B`, `BC`, extended branches (`BE`..`BNO`, `NOP`, `BR`, `NOPR`), chained unlabeled conditional branches, `BAS`, `BAL`, `BALR`, `BASR`, `BCR 15`, `BCT`, `BCTR` (including `BCTR Rn,0`), `BXH`, `BXLE`, `CALL sub,(p1,...)[,VL]`, `L R15,=V(sub)` / `DC V(sub)` + `LA R1,PLIST` (`DC A(...)`) + `BALR`/`BASR 14,15` | `GO TO`, two-pass `GO TO ... DEPENDING ON` return dispatch, `CALL 'SUB' [USING ...]` + `MOVE RETURN-CODE TO HL-R15` |
 | CICS | `EXEC CICS ...` with operands that are symbols, EIB fields, literals or numbers | `EXEC CICS ... END-EXEC` |
-| Ignored | `AMODE`, `RMODE`, `PRINT`, `LTORG`, `END`, an unnamed branch-around `DC` | nothing |
+| Ignored | `AMODE`, `RMODE`, `PRINT`, `LTORG`, `END`, `EJECT`, `SPACE`, `TITLE`, unnamed branch-around `DC` | nothing |
 
-Anything else is refused by name. That includes:
+Anything outside this subset is refused by name (`hlasm.Refused`), including:
 
-- any other instruction (`ICM`, `A`, `S`, ...);
-- a base-displacement operand on any instruction other than the ones in the Address model row, a displacement past 4095,
-  an index register on a non-SS operand, a shift count that is not an immediate;
-- a duplication factor other than 0 on H, F or D (they need alignment and an array);
-- arithmetic on an address (`A`, `S`, ... on a register that holds one), `LA` of a binary field, a store into a CSECT region;
-- a store into a program constant or the EIB;
-- a DSECT that no `USING` addresses;
-- a constant reached by fall-through.
+- macro-level CICS (`DFHPC`/`DFHFC`/`DFHTC`), general user macro expansion (`MACRO`/`MEND`), and `EXEC SQL`/`EXEC DLI` in HLASM;
+- EBCDIC/ASCII high-low collation on character fields (`CLC`, `CLI`, `CLM`, `EX CLC`), unnormalized `UNPK` into `C` without sign-normalizing `OI X'F0'`, and literal-pool over-reads;
+- binary arithmetic overflow CC 3 (`BO`/`BNO` after `A`/`AR`/`AH`/`S`/`SR`/`SH`), dynamic `CALL (15)` / untracked `R1` external calls, and odd registers on even/odd pair instructions (`M`/`MR`/`D`/`DR`/`SLDL`/`SRDL`/`SLDA`/`SRDA`/`MVCL`/`CLCL`);
+- arithmetic/bitwise/shift/loop/branch operations on `addr_regs` or V-con registers, `ORG` or `USING` overlays mixing binary/decimal and character/hex bytes, stores into constants or the EIB, and references to a DSECT after `DROP`.
 
 ## Storage model
 
@@ -170,11 +173,31 @@ operand.
   stored fullword are not compared: the lowering keeps `F` as a native binary item (other byte order), and it refuses every
   byte access to one (`MVC`, `STCM`, `IC`, `CLC` before a `BC`); a test pins those refusals. No defect surfaced.
 - Slice 9: the estate census (`tests/cobol_mainframe/test_hlasm_estate_census_5859.py`). Every `.asm` in a burned estate is
-  either lowered (ZECS002, ZECSNC: opcodes inside `hlasm.SUBSET`, no `MVI`, so the high / low refusal is never reached) or a
-  named library model (CardDemo's `COBDATFT.asm` and `MVSWAIT.asm`: batch routines COBOL CALLs, modelled by runtime code,
-  oracle A1 and `Mvswait.java`, not lowered). A new burned assembler file fails the test until it is placed. This closes the
-  assembler path for the burned estates. Lowering COBDATFT / MVSWAIT would need `MVI`, `STM` / `LM` linkage and a batch
-  entry convention: frontier, and only if the library models are ever to be replaced by the source.
+  either lowered (ZECS002, ZECSNC: opcodes inside `hlasm.SUBSET`) or a named library model (CardDemo's `COBDATFT.asm` and
+  `MVSWAIT.asm`: batch routines COBOL CALLs, modelled by runtime code, oracle A1 and `Mvswait.java`; CardDemo's
+  `COBDATFT.asm` has literal-pool over-reads that `det/hlasm.py` faithfully refuses by name).
+- **HLASM expansion (#4510, #11938, #11944):**
+  - Shared statement reader (`gitgalaxy/core/hlasm_statements.py`, #11944) wired into all five product callers.
+  - HLASM DSECT layout engine (`tests/tools/hlasm_dsect.py`, SC26-4940), `@dsect` input generation, field-by-field
+    diffing, and committed DSECT-driven CICS cases `zecs-zecsnc-generated` and `zecs-zecs002-generated` (#11924).
+  - MVS 3.8J `IFOX00`/`IEWL` batch HLASM runner (`tests/tools/box/mvs38j/hlasm.py`, #11925), run live for the
+    batch case; the record is `tests/equivalence/hlasm/datfmt/mvs38j_probe.json` (MVS 3.8J under Hercules, not z/OS; no IBM
+    endorsement). z/OS capture
+    remains #4050.
+  - The differential's snippets also run on that box (`tests/tools/box/mvs38j/snippets.py`, record
+    `tests/equivalence/hlasm/snippets/mvs38j_probe.json`; the four using `BAS` / `BASR` cannot). Every one agrees with
+    the interpreter except `SLA` by 32 or more, where the emulator behaves as if the count were taken modulo 32;
+    IBM's manual takes the count from six bits (0 to 63), and the lowering follows the manual.
+  - Batch `CSECT` lowering & core S/370 ops (#11931), packed & zoned decimal + `CVB`/`CVD` (#11939), variable-length
+    moves, scans & byte-mask ops (`EX`/`TRT`/`MVCL`/`CLCL`/`ICM`/`CLM`, #11945), fullword multiply/divide, register
+    bitwise, remaining shifts & loops (`M`/`MR`/`MH`/`D`/`DR`/`N`/`O`/`X`/`SLA`/`SRA`/`SRL`/`SLDA`/`SRDA`/`SRDL`/
+    `BCTR`/`BXH`/`BXLE`/`BALR`/`BASR`, #11958), and subprogram `CALL`, aligned `DS nF`/`nH` arrays (`OCCURS`), `ORG`
+    overlays (`REDEFINES`) & multi-DSECT `USING`/`DROP` rebinding (#11963).
+  - Independent POPS differential (`tests/tools/hlasm_diff.py` vs `tests/tools/hlasm_interp.py`): **341/341**
+    boundary snippets agree against GnuCOBOL (0 differences).
+  - Committed batch HLASM equivalence case `tests/equivalence/carddemo-datfmt-hlasm/` (`DATFMT.asm` + CardDemo's
+    `app/maclib/COCDATFT.mac`): lowered whole, translated with 0 holes (`det_port.py`), and executed equivalent on
+    9/9 calls with 4/4 paragraphs and 10/10 branches covered (`det_sweep_coverage/carddemo-datfmt-hlasm.json`).
 - The ladder report keeps both programs in the fixed 129-program denominator. ZECS002 is listed apart in the "refused
   whole: not COBOL" row of the progress page (`tests/tools/ladder_exclusions.py`, #5280), so it is not read as COBOL
   translator work; the page reports the entry as stale once it leaves L0. ZECSNC has no entry: it lowers and

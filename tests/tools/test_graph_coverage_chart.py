@@ -98,6 +98,43 @@ def test_resolution_cells_name_their_reference(tmp_path):
     assert list(cells) == ["typescript"]  # python has no baseline in tmp_path: not measured
     ts = cells["typescript"]
     assert (ts.reference, ts.n, ts.precision, ts.recall) == ("tsc 6.0.2", 2661, 99.9, 57.1)
+    assert ts.note_mark == ""
+
+
+def test_resolution_cells_use_adjusted_recall_and_footnote_for_pyan(tmp_path):
+    (tmp_path / "call_graph_resolution_baseline.json").write_text(
+        json.dumps(
+            {
+                "confident_precision_pct": 99.9,
+                "confident_judged": 1981,
+                "recall_pct": 55.6,
+                "recall_all_kinds_pct": 82.5,
+                "recall_adjusted_pct": 87.3,
+                "pyan_edges": 3562,
+                "pyan_denominator": {
+                    "linked_call": 1979,
+                    "linked_decorator": 580,
+                    "linked_reference": 379,
+                    "artifact_init_self": 185,
+                    "artifact_line_mismatch": 10,
+                },
+            }
+        )
+    )
+    cells = gcc.resolution_cells(tmp_path)
+    py = cells["python"]
+    assert (py.precision, py.recall, py.raw_recall, py.n) == (99.9, 87.3, 55.6, 3367)
+    assert py.note_mark == "†"
+    assert "195 deterministic pyan3" in py.note_text
+    assert "unadjusted all-kinds: 82.5%; calls-only: 55.6%" in py.note_text
+    data = {"imports": {}, "calls": {}, "resolution": cells}
+    svg = gcc.render_svg(data, ["python"])
+    assert "87.3%†" in svg
+    assert "n=3,367 edges" in svg
+    assert "† python vs pyan3:" in svg
+    md = gcc.render_markdown(data, ["python"])
+    assert "99.9% / 87.3%† (n=3,367 edges; vs pyan3 2.9.0)" in md
+    assert "† python vs pyan3:" in md
 
 
 def _data(tmp_path):

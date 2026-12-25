@@ -178,6 +178,13 @@ from gitgalaxy.core.jcl_runners import _IMS_RUNNERS, _TSO_RUNNERS, systsin_progr
 from gitgalaxy.core.job_flow import ASSEMBLER_PROCS, ASSEMBLER_PROGRAMS, _statements
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.core.unicode_paths import nfc
+from gitgalaxy.standards.vendor_catalog import (
+    VENDOR_PRODUCT_META,
+    lookup_vendor,
+    system_copybook_regex,
+    system_program_regex,
+    verb_to_context,
+)
 from gitgalaxy.tools.cobol_to_cobol import pli_mapping
 
 # Subsystem hit columns carried per file. They are rule-hit counts, not block
@@ -983,7 +990,6 @@ class EngineFile:
 _PLAIN_VALUE = re.compile("[A-Z0-9@#$." + "-]*|" + r"\+[0-9]{1,3}")  # `+n`: a GDG generation
 _PARM_VALUE = re.compile("[^&'(), ]*")
 _QUALIFIER = "[A-Z@#$]" + "[A-Z0-9@#$-]{0,7}"
-_DSNAME = re.compile(rf"(?=[^(]{{1,44}}(?:\(|$)){_QUALIFIER}(?:\.{_QUALIFIER})*(?:\([A-Z0-9@#$+-]{{1,8}}\))?")
 # a name a symbol formed: IBM's own nested-symbols example (JCL Reference, Table 13) binds `X&A..&B..&C` to X.456.789, so
 # a qualifier AFTER the first may start with a digit when its symbol gave it; the first still starts with a letter
 _BOUND_QUALIFIER = "[A-Z0-9@#$-]{1,8}"
@@ -1716,9 +1722,15 @@ class GalaxyIR:
         hlasm = [f for f in self.files.values() if f.language == "hlasm" and f.is_program]
         channels: dict = {}
         examples: dict = {}
+        vendor_hits: dict[str, list[dict[str, Any]]] = {}
 
         def note(inp: str, example: str) -> None:
             examples.setdefault(inp, []).append(example)
+
+        def note_vendor(product: str, target: str, file_path: str, line: int | None, verb: str) -> None:
+            vendor_hits.setdefault(product, []).append(
+                {"target": target, "file": file_path, "line": line, "verb": verb}
+            )
 
         # Program calls (JCL EXEC PGM included).
         # #5736: a SQL `CALL` names a database routine, never a program: it is no program-call gap.
@@ -1732,12 +1744,16 @@ class GalaxyIR:
         # A callee in a language calls are not resolved to (not a copybook or JCL
         # of the same name -- CBSA ships NEWACCNO.cpy and NEWACCNO.jcl, not the program).
         any_stem = {Path(p).stem.upper() for p, f in self.files.items() if f.language in _CALLEE_LANGUAGES}
+        # #11992 estate-first rule: any program present in the estate wins over the vendor catalog.
+        estate_members = any_stem | {
+            pid.upper() for f in self.files.values() if _declares_programs(f) for pid in f.program_ids
+        }
         dynamic = self.dynamic_call_targets()
         # A data-item target resolves when some candidate it can hold is a program here (#3493).
         dyn_ok = {
             (d["copybook"] or d["file"], d["line"]) for d in dynamic if any(c["resolves_to"] for c in d["candidates"])
         }
-        ch: dict = {"resolved": 0, "total": 0, "system": 0,
+        ch: dict = {"resolved": 0, "total": 0, "system": 0, "vendor": 0,
               "gaps": {"missing program": 0, "dynamic target": 0, "non-COBOL program not linked": 0}}  # fmt: skip
         for f, c in calls:
             if c.resolves_to:
@@ -1749,6 +1765,14 @@ class GalaxyIR:
                 # The program IS in the repository, in a language calls are not
                 # resolved to (assembler, PL/I): an engine gap, not a missing input.
                 ch["gaps"]["non-COBOL program not linked"] += 1
+            elif (
+                c.target
+                and c.target.upper() not in estate_members
+                and (entry := lookup_vendor(c.target, verb_to_context(c.verb))) is not None
+            ):
+                ch["vendor"] += 1
+                note_vendor(entry.product, c.target.upper(), f.file_path, c.line, c.verb)
+                continue
             elif c.target:
                 ch["gaps"]["missing program"] += 1
                 note("application programs (source or load-module list)", f"{c.target} ({f.file_path}:{c.line})")
@@ -1761,7 +1785,7 @@ class GalaxyIR:
 
         # Copybooks.
         stems = {Path(p).stem.upper() for p, f in self.files.items() if f.language == "cobol"}
-        ch = {"resolved": 0, "total": 0, "system": 0, "gaps": {"missing copybook": 0}}
+        ch = {"resolved": 0, "total": 0, "system": 0, "vendor": 0, "gaps": {"missing copybook": 0}}
         for f in cobol:
             members = {m for it in f.data_items for m in (it.copy_members or "").split(",") if m}
             members |= {m for m, _ in f.section_copies}  # #4330
@@ -1771,6 +1795,10 @@ class GalaxyIR:
                     ch["resolved"] += 1
                 elif _SYSTEM_COPYBOOK.match(m):
                     ch["system"] += 1
+                    continue
+                elif (entry := lookup_vendor(m, "copybook")) is not None:
+                    ch["vendor"] += 1
+                    note_vendor(entry.product, m.upper(), f.file_path, None, "COPY")
                     continue
                 else:
                     ch["gaps"]["missing copybook"] += 1
@@ -1905,9 +1933,30 @@ class GalaxyIR:
         if len(self.job_steps()) > 1:
             missing.append({"input": "scheduler export (CA-7 / Control-M / TWS)", "count": len(self.job_steps()),
                             "examples": ["cross-job order is not in the repository"]})  # fmt: skip
+        vendor_products: list[dict[str, Any]] = []
+        for product, sites in sorted(vendor_hits.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+            meta = VENDOR_PRODUCT_META[product]
+            ordered_sites = sorted(
+                sites, key=lambda s: (s["file"], s["line"] if s["line"] is not None else -1, s["target"])
+            )
+            vp: dict[str, Any] = {
+                "product": product,
+                "count": len(ordered_sites),
+                "purpose": meta["purpose"],
+                "action": meta["action"],
+                "sources": list(meta["sources"]),
+                "call_sites": ordered_sites,
+            }
+            if meta["action_note"]:
+                vp["action_note"] = meta["action_note"]
+            if meta["generated_code"]:
+                vp["generated_code"] = True
+                vp["model_note"] = meta["model_note"]
+            vendor_products.append(vp)
         return {
             "score": round(sum(ratios) / len(ratios), 4) if ratios else None,
             "channels": channels,
+            "vendor_products": vendor_products,
             "missing_inputs": missing,
         }
 
@@ -4291,7 +4340,11 @@ class GalaxyIR:
             `key_offset` / `key_length`, `alternate_keys`, and the FD record
             (`records`, as above).
         A CICS file with no CSD DSNAME in the repository is its own store,
-        `dataset` None and `name` the CICS file. `defined_by` says how the store's
+        `dataset` None and `name` the CICS file.
+        An INDEXED SELECT whose DD name no JCL in the repository binds (#11410, P148)
+        is its own store, listed last: `dataset` None, `name` the DD name,
+        `organization` INDEXED and the key the program's RECORD KEY (`_unbound_ksds`).
+        `defined_by` says how the store's
         DEFINE was found: `{"match": "exact"}`, None (no DEFINE), or -- #3656 -- a
         CANDIDATE join `{"match": "symbolic", "pattern", "evidence"}`: an IDCAMS name
         written with installation symbols (`@BANK_PREFIX@.CUSTOMER`, `<USRHLQ>.X`,
@@ -4450,6 +4503,7 @@ class GalaxyIR:
                     )
 
         # batch: every keyed SELECT, through the datasets the JCL binds its DD to
+        unbound: list[tuple[dict, dict]] = []
         modes: dict[tuple[str, str], set] = {}
         for e in self.dataset_lineage():
             modes.setdefault((e["program"], (e["dd_name"] or "").upper()), set()).update(e["modes"] or [])
@@ -4459,24 +4513,25 @@ class GalaxyIR:
             rec = None
             if fd is not None:
                 rec = {"record": fd.name, "file": f.file_path, "layout": self.record_layout(f, fd)}
+            user = {
+                "kind": "batch",
+                "program": v["program"],
+                "name": v["select"],
+                "via": None,
+                "dd": v["dd"],
+                "access_mode": v["access_mode"],
+                "modes": sorted(modes.get((v["program"], (v["dd"] or "").upper()), set())),
+                "record_key": v["record_key"],
+                "key_offset": v["key_offset"],
+                "key_length": v["key_length"],
+                "alternate_keys": v["alternate_keys"],
+                "records": [rec] if rec else [],
+            }
             for ds in v["datasets"] or []:
                 base, via = base_of(ds)
-                store(base, base)["users"].append(
-                    {
-                        "kind": "batch",
-                        "program": v["program"],
-                        "name": v["select"],
-                        "via": via,
-                        "dd": v["dd"],
-                        "access_mode": v["access_mode"],
-                        "modes": sorted(modes.get((v["program"], (v["dd"] or "").upper()), set())),
-                        "record_key": v["record_key"],
-                        "key_offset": v["key_offset"],
-                        "key_length": v["key_length"],
-                        "alternate_keys": v["alternate_keys"],
-                        "records": [rec] if rec else [],
-                    }
-                )
+                store(base, base)["users"].append({**user, "via": via})
+            if not v["datasets"]:
+                unbound.append((v, user))
 
         for s in stores.values():
             if s.get("defined"):
@@ -4558,7 +4613,59 @@ class GalaxyIR:
                 cand["cics_files"].extend(c for c in sym["cics_files"] if c not in cand["cics_files"])
                 to_drop.add(sym_key)
 
-        return [stores[k] for k in sorted(stores) if k not in to_drop]
+        # Last, so that a consumer naming the stores in order keeps the names of the others.
+        return [stores[k] for k in sorted(stores) if k not in to_drop] + self._unbound_ksds(unbound)
+
+    def _unbound_ksds(self, unbound: list) -> list:
+        """The stores of the INDEXED SELECTs that no JCL gives a data set (#11410, P148).
+
+        IBM: SELECT, RECORD KEY and FD describe the file completely; the data set is the one the DD
+        name is given at run time. So the program's own entry is enough for a store when the ASSIGN
+        is a DD name (not a data item: a dynamic assignment) and the key is a field of the FD's
+        record. A DD name that any JCL in the repository gives, even to an unknown data set or DUMMY,
+        is left alone. Programs share a store when DD name, key and record length agree (one DD of a
+        step is one data set); other shapes are stores of their own."""
+        given = {
+            d.dd_name.upper().split(".")[-1]
+            for f in self.files.values()
+            for d in [*(x for x in f.datasets if x.is_binding), *f.job_flow]
+            if d.dd_name
+        }
+        found: dict[tuple, dict] = {}
+        for v, user in unbound:
+            # assignment-name is [label-][S-|AS-]ddname
+            dd = (v["dd"] or "").upper().split("-")[-1]
+            records = user["records"]
+            if (
+                v["organization"] != "INDEXED"
+                or not records
+                or v["key_offset"] is None
+                or not re.fullmatch(r"[A-Z@#$][A-Z0-9@#$]{0,7}", dd)
+                or dd in ("DYNAMIC", "EXTERNAL")
+                or self._find_item(self.files[v["program"]], v["dd"], None)
+                or dd in given
+            ):
+                continue
+            shape = (dd, v["key_offset"], v["key_length"], records[0]["layout"].get("bytes"))
+            found.setdefault(
+                shape,
+                {
+                    "dataset": None,
+                    "name": dd,
+                    "defined": False,
+                    "organization": "INDEXED",
+                    "key_offset": None,
+                    "key_length": None,
+                    "record_max": None,
+                    "defined_in": None,
+                    "line": None,
+                    "alternate_indexes": [],
+                    "cics_files": [],
+                    "users": [],
+                    "defined_by": None,
+                },
+            )["users"].append(user)
+        return [found[k] for k in sorted(found, key=str)]
 
     @staticmethod
     def _length_value(ef: EngineFile, attributes: str | None) -> int | None:
@@ -6812,14 +6919,12 @@ def _declares_programs(f: "EngineFile") -> bool:
 # #3498: languages a CALL / LINK can reach that the call resolver does not link to.
 _CALLEE_LANGUAGES = frozenset({"hlasm", "assembly", "pli", "rexx", "c", "cpp", "java", "easytrieve"})
 
-# #3498: programs and copybooks IBM or the runtime supply -- never a gap.
-_SYSTEM_PROGRAM = re.compile(
-    r"\A(?:IDCAMS|IEB|IEF|IEH|IKJ|ICE|SORT|DFSORT|SYNCSORT|IEW|IGY|ASMA|IBMZ|CEE|DFH|DSN|DFS|ADR|IDC|IRX|EZA|IGZ|ILBO"
-    r"|CSQ|IOEAGFMT|BPXBATCH|AMASPZAP|IMS|DLI|CBLTDLI|AIBTDLI|PLITDLI|MQ)[A-Z0-9@#$]*$"
-)
+# #3498 / #11992: programs and copybooks IBM or the runtime supply -- never a gap
+# (sourced from gitgalaxy.standards.vendor_catalog).
+_SYSTEM_PROGRAM = system_program_regex()
 # #4468: a symbolic map generated from BMS source (`map.bms#MAPSET`), not a file in the estate
 _SYMBOLIC_MAP = re.compile(r"\.bms#[^/]*$", re.I)
-_SYSTEM_COPYBOOK = re.compile(r"\A(?:DFH|CMQ|SQLCA|SQLDA|DSN|CEE|IGZ|DLI|DFS)[A-Z0-9@#$]*$")
+_SYSTEM_COPYBOOK = system_copybook_regex()
 
 # #3492: file I/O that moves a whole record between the FD buffer and an area.
 _RECORD_IO_VERBS = frozenset({"READ", "RETURN", "WRITE", "REWRITE", "RELEASE"})

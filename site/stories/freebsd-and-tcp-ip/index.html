@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreeBSD and TCP/IP | GitGalaxy stories</title>
+<meta name="description" content="The Nervous System of Earth. It unified the &quot;Tower of Babel&quot; of early networks into one Internet.">
+<link rel="canonical" href="https://gitgalaxy.io/stories/freebsd-and-tcp-ip/">
+<meta name="theme-color" content="#010103">
+<meta property="og:site_name" content="GitGalaxy">
+<meta property="og:title" content="FreeBSD and TCP/IP | GitGalaxy stories">
+<meta property="og:description" content="The Nervous System of Earth. It unified the &quot;Tower of Babel&quot; of early networks into one Internet.">
+<meta property="og:url" content="https://gitgalaxy.io/stories/freebsd-and-tcp-ip/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="application/rss+xml" title="GitGalaxy blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="/blog/blog.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"FreeBSD and TCP/IP","description":"The Nervous System of Earth. It unified the \"Tower of Babel\" of early networks into one Internet.","mainEntityOfPage":"https://gitgalaxy.io/stories/freebsd-and-tcp-ip/","author":{"@type":"Person","@id":"https://gitgalaxy.io/about/#joe","name":"Joe Esquibel"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="brand" href="/">GitGalaxy</a>
+<nav aria-label="Site">
+<a href="/">Viewer</a>
+<a href="/blog/">Blog</a>
+<a href="/about/">About</a>
+<a href="https://squid-protocol.github.io/gitgalaxy/">Docs</a>
+<a href="https://github.com/squid-protocol/gitgalaxy">GitHub</a>
+</nav>
+</header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/stories/">Stories</a></nav>
+<article>
+<h1>FreeBSD and TCP/IP</h1>
+<p class="lede">The Nervous System of Earth.</p>
+<h2>Why it matters</h2>
+<p>It unified the &quot;Tower of Babel&quot; of early networks into one Internet.</p>
+<h2>Who wrote it</h2>
+<p>Vint Cerf &amp; Bob Kahn (Architecture), Bill Joy (BSD Implementation).</p>
+<h2>The story</h2>
+<p>Before 1983, computer networks were like warring nation-states. A Pentagon computer couldn&#x27;t talk to a University computer; they spoke different languages. The digital world was fragmented. Vint Cerf and Bob Kahn didn&#x27;t just write code; they wrote a peace treaty. TCP (Transmission Control Protocol) is the &quot;Diplomat&quot;—it guarantees that a message sent is a message received, meticulously checking every packet like a registered letter. IP (Internet Protocol) is the &quot;Navigator&quot;—it ensures that data can find its way from point A to point B, even if the direct path is destroyed. Legend says this code, designed during the Cold War, was built to survive a nuclear attack. That legend is disputed, but the resilience is real: when part of the network goes down, traffic can be rerouted around the damage. It is the most resilient system humanity has ever built.</p>
+<p>While Cerf and Kahn wrote the rules, the programmers at UC Berkeley&#x27;s Computer Systems Research Group (CSRG) wrote the code. Their 1983 C implementation in 4.2BSD introduced &quot;sockets,&quot; a piece of software engineering so fundamental and robust that it remains the standard API for networking today. Whether you are sending an email, streaming a movie, or executing a high-frequency stock trade, your data is traveling through the direct descendants of this exact C code. It is the invisible, indestructible dial tone of the modern world.</p>
+<h2>Listen, watch and read</h2>
+<ul class="entries">
+<li><a class="title" href="https://www.youtube.com/watch?v=HW95aTTVUqQ">Internet Law &amp; Policy Foundry - The Internet: Past, Present, and Future with Vint Cerf and Steve Crocker</a><span class="desc">In this conversation, Internet pioneers Vint Cerf (co-designer of TCP/IP) and Steve Crocker (originator of the RFC series) discuss the evolution of the Internet from its fragmented early stages to the unified global infrastructure of today. They recount their decades-long friendship—starting with a &quot;high school math club&quot; and a 1961 &quot;break-in&quot; to use a computer at UCLA—which eventually paved the way for their work on the ARPANET and the subsequent &quot;inter-networking&quot; problem. Cerf details the core challenge that TCP/IP solved: the need for a &quot;Peace Treaty&quot; between diverse, isolated networks (mobile radio, satellite, and wired) so they could communicate without a central authority. He highlights how the protocol’s architecture has scaled by seven orders of magnitude in speed and capacity since 1983, effectively becoming the world’s &quot;nervous system.&quot; The discussion also addresses modern stresses, including the digital divide, the rise of misinformation, and the debate over decentralized systems like blockchain.</span></li>
+<li><a class="title" href="https://podcasts.apple.com/np/podcast/the-history-of-servers-the-cloud-and-whats-next-with-oxide/id1769051199?i=1000741712849">The history of servers, the cloud, and what’s next, The Pragmatic Engineer</a><span class="desc">Gergely Orosz and legendary systems engineer Bryan Cantrill explore the moment TCP/IP stopped being an academic experiment and became a global commodity. Cantrill brings the &quot;Bill Joy&quot; energy to the conversation, detailing how Sun Microsystems took the raw, &quot;research-grade&quot; BSD code and hardened it into the high-performance engine that powered the Dotcom Boom. This episode captures the brutal &quot;Protocol Wars&quot; of the 1980s and 90s. It explains why TCP/IP—an open, somewhat &quot;messy&quot; protocol—eventually defeated polished, corporate-owned competitors like IBM’s SNA and Novell’s IPX. It’s the definitive story of how the &quot;Hacker Ethic&quot; out-engineered the &quot;Corporate Boardroom,&quot; ensuring the internet remained an open frontier rather than a series of proprietary toll roads. Cantrill’s storytelling highlights the sheer technical audacity required to scale a protocol designed for a few dozen nodes to a system handling millions. He reframes the TCP/IP stack not just as &quot;code,&quot; but as an industrial-strength achievement that required the same level of engineering rigor as building a jet engine.</span></li>
+<li><a class="title" href="https://99percentinvisible.org/episode/episode-61-a-series-of-tubes/">99% Invisible: A Series of Tubes</a><span class="desc">TCP/IP feels like magic, but this episode reminds us it is physical. It explores the &quot;Hotel Carrier&quot; buildings where the fiber optic cables of the world physically meet and shake hands via the TCP/IP protocol. It provides the physical grounding for this code base.</span></li>
+</ul>
+<h2>See the code</h2>
+<ul>
+<li><a href="/?galaxy=freebsd-src">Open the 3D galaxy</a></li>
+<li><a href="https://github.com/freebsd/freebsd-src">Source repository</a></li>
+</ul>
+</article>
+</main>
+<footer class="site-footer">GitGalaxy &middot; <a href="https://github.com/squid-protocol/gitgalaxy">source</a> &middot; <a href="/blog/feed.xml">RSS</a></footer>
+</body>
+</html>

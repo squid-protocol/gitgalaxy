@@ -29,11 +29,13 @@ def test_baseline_classpath_reads_surefire_without_mvn(tmp_path: Path, monkeypat
     reports = project / "target" / "surefire-reports"
     reports.mkdir(parents=True)
     old_root = project
-    cp = os.pathsep.join([
-        str(old_root / "target" / "test-classes"),
-        str(old_root / "target" / "classes"),
-        str(jar),
-    ])
+    cp = os.pathsep.join(
+        [
+            str(old_root / "target" / "test-classes"),
+            str(old_root / "target" / "classes"),
+            str(jar),
+        ]
+    )
     (reports / "TEST-Run.xml").write_text(
         f'<testsuite><properties><property name="surefire.test.class.path" value="{cp}"/></properties></testsuite>',
         encoding="utf-8",
@@ -58,11 +60,13 @@ def test_baseline_classpath_reads_recorded_file_without_mvn(tmp_path: Path, monk
     jar = tmp_path / "lib.jar"
     jar.write_bytes(b"")
     (project / ej.TEST_CLASSPATH).write_text(
-        os.pathsep.join([
-            str(project / "target" / "test-classes"),
-            str(project / "target" / "classes"),
-            str(jar),
-        ]),
+        os.pathsep.join(
+            [
+                str(project / "target" / "test-classes"),
+                str(project / "target" / "classes"),
+                str(jar),
+            ]
+        ),
         encoding="utf-8",
     )
     monkeypatch.setattr(mu, "run_decoded", lambda *a, **k: pytest.fail("mvn should not run"))
@@ -127,10 +131,12 @@ def test_adopt_precompiled_overlay_copies_classes_and_cleans_stale_inners(tmp_pa
     (pre / ej.PKG_DIR / "service").mkdir(parents=True)
     (pre / ej.PKG_DIR / "service" / "Svc.class").write_bytes(b"NEW_MUTANT")
     (pre / ej.PRECOMPILED_MANIFEST).write_text(
-        json.dumps({
-            "javac_options": ej.JAVAC_OPTIONS,
-            "sources": {"service/Svc.java": hashlib.sha256(mut_bytes).hexdigest()},
-        }),
+        json.dumps(
+            {
+                "javac_options": ej.JAVAC_OPTIONS,
+                "sources": {"service/Svc.java": hashlib.sha256(mut_bytes).hexdigest()},
+            }
+        ),
         encoding="utf-8",
     )
     monkeypatch.setenv(ej.PRECOMPILED_OVERLAY_ENV, str(pre))
@@ -211,8 +217,13 @@ def test_survivor_attack_defaults_to_one_jvm(tmp_path: Path, monkeypatch):
     import survivor_attack as sa
 
     case = {
-        "name": "b", "program": "P", "corpus": "x",
-        "datasets": {"IN": {"input": "in.txt", "reclen": 10}, "OUT": {"organization": "sequential", "reclen": 10, "compare": True}},
+        "name": "b",
+        "program": "P",
+        "corpus": "x",
+        "datasets": {
+            "IN": {"input": "in.txt", "reclen": 10},
+            "OUT": {"organization": "sequential", "reclen": 10, "compare": True},
+        },
         "faults": [],
     }
     (tmp_path / "in.txt").write_text("00001ALICE\n", encoding="latin-1")
@@ -221,9 +232,11 @@ def test_survivor_attack_defaults_to_one_jvm(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(mc, "select", lambda names: [object()])
     monkeypatch.setattr(mc, "require_clone", lambda entry: tmp_path)
     monkeypatch.setattr(sa, "det_port", lambda c, w: tmp_path / "port")
-    monkeypatch.setattr(sa, "find_mutants", lambda c, p, ids: {
-        "m1": SimpleNamespace(id="m1", op="ROR", file="S.java", line=1, before="a", after="b")
-    })
+    monkeypatch.setattr(
+        sa,
+        "find_mutants",
+        lambda c, p, ids: {"m1": SimpleNamespace(id="m1", op="ROR", file="S.java", line=1, before="a", after="b")},
+    )
     monkeypatch.setattr(mu, "baseline_classpath", lambda *a: "")
     monkeypatch.setattr(mu, "write_mutant", lambda p, m, d: d)
     monkeypatch.setattr(mu, "compiles", lambda *a, **kw: (True, ""))
@@ -257,17 +270,27 @@ def test_det_mutation_refresh_case_jobs_and_jobs(tmp_path: Path, monkeypatch):
     fp = {"case": "a1", "corpus": "b1", "survivors": "c1", "generator": "d1", "harness": "e1", "oracle": "f1"}
     entries = {
         c: {
-            "format": dm.FORMAT, "case": c, "date": "2026-11-01", "commit": "abc", "mode": "fast+one-jvm",
-            "seed": 0, "mutants": 2, "chosen": 2,
+            "format": dm.FORMAT,
+            "case": c,
+            "date": "2026-11-01",
+            "commit": "abc",
+            "mode": "fast+one-jvm",
+            "seed": 0,
+            "mutants": 2,
+            "chosen": 2,
             "counts": {"killed": 1, "timeout": 0, "survived": 1, "stillborn": 0, "error": 0, "pending": 0},
-            "killed": ["m0"], "stillborn": [], "survived": [{"id": "m1", "op": "ROR", "line": 1, "before": "a", "after": "b"}],
+            "killed": ["m0"],
+            "stillborn": [],
+            "survived": [{"id": "m1", "op": "ROR", "line": 1, "before": "a", "after": "b"}],
             "every": "m0 m1",
             "inputs": {**{k: v for k, v in fp.items()}, "port": dm.port_sha(ports / c / "port"), "runtime": ""},
         }
         for c in ("c1", "c2")
     }
-    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER: entries)
-    monkeypatch.setattr(dm, "fingerprints", lambda c: {k: {"sha256": ("a2" if k == "case" else v)} for k, v in fp.items()})
+    monkeypatch.setattr(dm, "load", lambda path=dm.LEDGER, **_: entries)
+    monkeypatch.setattr(
+        dm, "fingerprints", lambda c: {k: {"sha256": ("a2" if k == "case" else v)} for k, v in fp.items()}
+    )
     monkeypatch.setattr(dm, "_run_translate", lambda cases, work, jobs: ports)
     monkeypatch.setattr(dm, "case_kind", lambda c: "batch")
     monkeypatch.setattr(dm, "stated", lambda c, s=None: {})
@@ -322,7 +345,11 @@ def test_equivalence_main_mutant_session_isolates_epochs(tmp_path: Path):
     runner_dir = tmp_path / "runner"
     runner_dir.mkdir()
     (runner_dir / "EquivalenceMain.java").write_text(ej.RUNNER, encoding="utf-8")
-    subprocess.run([javac, "-encoding", "UTF-8", "-d", str(runner_dir), "-cp", fw_cp, str(runner_dir / "EquivalenceMain.java")], check=True, env=shell)
+    subprocess.run(
+        [javac, "-encoding", "UTF-8", "-d", str(runner_dir), "-cp", fw_cp, str(runner_dir / "EquivalenceMain.java")],
+        check=True,
+        env=shell,
+    )
 
     ep1 = tmp_path / "ep1"
     ep2 = tmp_path / "ep2"
@@ -334,7 +361,11 @@ def test_equivalence_main_mutant_session_isolates_epochs(tmp_path: Path):
             f"public class EquivalenceRunTest {{ @Test void run() {{ {body} }} }}\n",
             encoding="utf-8",
         )
-        subprocess.run([javac, "-encoding", "UTF-8", "-d", str(ep), "-cp", fw_cp, str(pkg / "EquivalenceRunTest.java")], check=True, env=shell)
+        subprocess.run(
+            [javac, "-encoding", "UTF-8", "-d", str(ep), "-cp", fw_cp, str(pkg / "EquivalenceRunTest.java")],
+            check=True,
+            env=shell,
+        )
 
     sess = ej.JvmSession(
         [java, "-cp", f"{fw_cp}{os.pathsep}{runner_dir}", "EquivalenceMain", "--mutant-session"],
@@ -356,12 +387,14 @@ def _port_with_runtime(root: Path) -> Path:
     (port / "cobolrt").mkdir(parents=True)
     (port / "service").mkdir(parents=True)
     (port / "cobolrt" / "Rt.java").write_text(
-        "package cobolrt; public class Rt { public static int twice(int x) { return 2 * x; } }\n", encoding="utf-8")
+        "package cobolrt; public class Rt { public static int twice(int x) { return 2 * x; } }\n", encoding="utf-8"
+    )
     (port / "service" / "Svc.java").write_text(
-        "package service; public class Svc { public int f() { return cobolrt.Rt.twice(Konst.K); } }\n",
-        encoding="utf-8")
+        "package service; public class Svc { public int f() { return cobolrt.Rt.twice(Konst.K); } }\n", encoding="utf-8"
+    )
     (port / "service" / "Konst.java").write_text(
-        "package service; public class Konst { public static final int K = 3; }\n", encoding="utf-8")
+        "package service; public class Konst { public static final int K = 3; }\n", encoding="utf-8"
+    )
     return port
 
 
@@ -422,7 +455,8 @@ def test_program_only_compile_against_baseline_runtime(tmp_path: Path, path: str
 
     # a live mutant of the constant: the program files are compiled, Svc with it; the runtime is not
     (port / "service" / "Konst.java").write_text(
-        "package service; public class Konst { public static final int K = 4; }\n", encoding="utf-8")
+        "package service; public class Konst { public static final int K = 4; }\n", encoding="utf-8"
+    )
     out = tmp_path / "live"
     ok, why = build(port, "service/Konst.java", out)
     assert ok, why
@@ -435,7 +469,8 @@ def test_program_only_compile_against_baseline_runtime(tmp_path: Path, path: str
     # a mutant that calls the runtime wrongly is still stillborn: the runtime's classes are on the classpath
     (port / "service" / "Svc.java").write_text(
         "package service; public class Svc { public int f() { return cobolrt.Rt.thrice(Konst.K); } }\n",
-        encoding="utf-8")
+        encoding="utf-8",
+    )
     ok, why = build(port, "service/Svc.java", tmp_path / "stillborn")
     assert not ok and "symbol" in why
 
@@ -450,7 +485,9 @@ def test_direct_limit_scales_the_slowest_calibration_within_bounds():
     assert mu.direct_limit(300.0, [100.0]) == 300.0  # never above the separate-run limit
 
 
-@pytest.mark.parametrize(("verdict", "want"), [("survived", True), ("killed", False), ("timeout", False), (None, False)])
+@pytest.mark.parametrize(
+    ("verdict", "want"), [("survived", True), ("killed", False), ("timeout", False), (None, False)]
+)
 def test_calibrate_trusts_the_worker_only_when_the_unmutated_port_survives(tmp_path: Path, verdict, want):
     import mutation as mu
 
@@ -465,7 +502,6 @@ def test_calibrate_trusts_the_worker_only_when_the_unmutated_port_survives(tmp_p
     assert (got is not None) is want
     assert seen == [(mu.CALIBRATE_ID, [])]  # an empty overlay: the baseline's classes, unmutated
     assert not (tmp_path / "cal").exists()
-
 
 
 # ---- #8599: the in-process batch runner reads the baseline's COBOL outputs, it does not run the COBOL again -------
@@ -529,20 +565,30 @@ def test_coverage_map_skips_unreached_and_routes_runs_and_scenarios(tmp_path: Pa
     import mutation as mu
 
     task_cov = tmp_path / "task.json"
-    task_cov.write_text(json.dumps({
-        "instrumented": {"UpdcustService.java": [10, 20, 30, 40]},
-        "hit": {"UpdcustService.java": [10, 20]},
-        "scenarios": {
-            "sc1": {"UpdcustService.java": [10]},
-            "sc2": {"UpdcustService.java": [10, 20]},
-        },
-    }), encoding="utf-8")
+    task_cov.write_text(
+        json.dumps(
+            {
+                "instrumented": {"UpdcustService.java": [10, 20, 30, 40]},
+                "hit": {"UpdcustService.java": [10, 20]},
+                "scenarios": {
+                    "sc1": {"UpdcustService.java": [10]},
+                    "sc2": {"UpdcustService.java": [10, 20]},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
     facade_cov = tmp_path / "facade.json"
-    facade_cov.write_text(json.dumps({
-        "instrumented": {"UpdcustService.java": [10, 20, 30, 40]},
-        "hit": {"UpdcustService.java": [30]},
-        "scenarios": {},
-    }), encoding="utf-8")
+    facade_cov.write_text(
+        json.dumps(
+            {
+                "instrumented": {"UpdcustService.java": [10, 20, 30, 40]},
+                "hit": {"UpdcustService.java": [30]},
+                "scenarios": {},
+            }
+        ),
+        encoding="utf-8",
+    )
     cm = mu.CoverageMap.from_reports({"task": task_cov, "facade": facade_cov})
     assert cm is not None
 
@@ -598,10 +644,11 @@ def test_line_cov_instruments_service_and_records_hit_vs_unhit_lines(tmp_path: P
         "    EquivalenceLineCov.resetAll();\n"
         "    URL[] urls = new URL[] { Path.of(args[0]).toUri().toURL() };\n"
         "    try (URLClassLoader cl = EquivalenceLineCov.newClassLoader(urls, Driver.class.getClassLoader())) {\n"
-        "      Class<?> svc = Class.forName(\"com.gitgalaxy.modernized.service.DemoSvc\", true, cl);\n"
+        '      Class<?> svc = Class.forName("com.gitgalaxy.modernized.service.DemoSvc", true, cl);\n'
         "      Object inst = svc.getDeclaredConstructor().newInstance();\n"
-        "      EquivalenceLineCov.markScenario(\"sc_pos\");\n"
-        "      svc.getMethod(\"calc\", int.class).invoke(inst, 5);\n"
+        '      EquivalenceLineCov.markScenario("sc_pos");\n'
+        '      svc.getMethod("calc", int.class).invoke(inst, 5);\n'
+        '      svc.getMethod("pick", int.class).invoke(inst, -1);\n'
         "      EquivalenceLineCov.markScenario(null);\n"
         "    }\n"
         "    EquivalenceLineCov.writeReport(args[1]);\n"
@@ -610,33 +657,73 @@ def test_line_cov_instruments_service_and_records_hit_vs_unhit_lines(tmp_path: P
         encoding="utf-8",
     )
     cp_runner = f"{spring_jar}{os.pathsep}{runner_dir}"
-    subprocess.run([javac, "-encoding", "UTF-8", "-g", "-cp", str(spring_jar), "-d", str(runner_dir),
-                    str(runner_dir / "EquivalenceLineCov.java"), str(runner_dir / "Driver.java")],
-                   env=env, check=True)
+    subprocess.run(
+        [
+            javac,
+            "-encoding",
+            "UTF-8",
+            "-g",
+            "-cp",
+            str(spring_jar),
+            "-d",
+            str(runner_dir),
+            str(runner_dir / "EquivalenceLineCov.java"),
+            str(runner_dir / "Driver.java"),
+        ],
+        env=env,
+        check=True,
+    )
 
     svc_src = tmp_path / "svc_src" / "com" / "gitgalaxy" / "modernized" / "service"
     svc_src.mkdir(parents=True)
     (svc_src / "DemoSvc.java").write_text(
         "package com.gitgalaxy.modernized.service;\n"  # line 1
-        "public class DemoSvc {\n"                     # line 2
-        "  public static final int CONST = 42;\n"      # line 3 (not instrumented)
-        "  public int calc(int x) {\n"                 # line 4
-        "    if (x > 0) {\n"                           # line 5 (hit)
-        "      return x + 1;\n"                        # line 6 (hit)
-        "    }\n"                                      # line 7
-        "    return x - 1;\n"                          # line 8 (unhit!)
-        "  }\n"                                        # line 9
+        "public class DemoSvc {\n"  # line 2
+        "  public static final int CONST = 42;\n"  # line 3 (not instrumented)
+        "  public int calc(int x) {\n"  # line 4
+        "    if (x > 0) {\n"  # line 5 (hit)
+        "      return x + 1;\n"  # line 6 (hit)
+        "    }\n"  # line 7
+        "    return x - 1;\n"  # line 8 (unhit!)
+        "  }\n"  # line 9
+        "  public String pick(int x) {\n"  # line 10
+        "    if (x > 0) {\n"  # line 11
+        "      if (x > 100) {\n"  # line 12
+        '        return "big";\n'  # line 13 (unhit)
+        "      }\n"  # line 14
+        "    } else if (x == 0) {\n"  # line 15 (#11780: evaluated, though javac maps it to a goto)
+        "      x = 9;\n"  # line 16 (unhit)
+        "    } else if (x == -1) {\n"  # line 17 (#11780: evaluated)
+        "      x = 8;\n"  # line 18 (hit)
+        "    }\n"  # line 19
+        '    StringBuilder b = x > 0 ? new StringBuilder(x > 1 ? "a" : "b")\n'  # line 20: `new` after a goto
+        '        : new StringBuilder(x < 0 ? "c" : "d");\n'
+        "    return b.toString();\n"
+        "  }\n"
         "}\n",
         encoding="utf-8",
     )
     svc_classes = tmp_path / "svc_classes"
     svc_classes.mkdir()
-    subprocess.run([javac, "-encoding", "UTF-8", "-g", "-d", str(svc_classes), str(svc_src / "DemoSvc.java")],
-                   env=env, check=True)
+    subprocess.run(
+        [javac, "-encoding", "UTF-8", "-g", "-d", str(svc_classes), str(svc_src / "DemoSvc.java")], env=env, check=True
+    )
 
     report_path = tmp_path / "cov.json"
-    subprocess.run([java, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", cp_runner,
-                    "Driver", str(svc_classes), str(report_path)], env=env, check=True)
+    subprocess.run(
+        [
+            java,
+            "-Dfile.encoding=UTF-8",
+            "-Dstdout.encoding=UTF-8",
+            "-cp",
+            cp_runner,
+            "Driver",
+            str(svc_classes),
+            str(report_path),
+        ],
+        env=env,
+        check=True,
+    )
     data = json.loads(report_path.read_text(encoding="utf-8"))
     assert 5 in data["instrumented"]["DemoSvc.java"]
     assert 6 in data["instrumented"]["DemoSvc.java"]
@@ -647,3 +734,7 @@ def test_line_cov_instruments_service_and_records_hit_vs_unhit_lines(tmp_path: P
     assert 8 not in data["hit"]["DemoSvc.java"]
     assert 6 in data["scenarios"]["sc_pos"]["DemoSvc.java"]
     assert 8 not in data["scenarios"]["sc_pos"]["DemoSvc.java"]
+    hit = set(data["hit"]["DemoSvc.java"])
+    assert {15, 17, 18} <= hit, "an `else if` condition that ran must not read as unreached (#11780)"
+    assert not {13, 16} & hit
+    assert {15, 17} <= set(data["scenarios"]["sc_pos"]["DemoSvc.java"])

@@ -25,7 +25,7 @@ first 20 lines.
 | folder | what | written by |
 |---|---|---|
 | `det_sweep_coverage/` | per-case coverage ledger: scenarios, paragraphs, branches, `uncovered`, input fingerprints | `det_coverage_ledger.py update SWEEP` (or `ladder_refresh.py`) |
-| `det_mutation/` | L5 mutation run: counts, every verdict, survivors, fingerprints | `det_mutation.py run` / `record` / `refresh` only |
+| `det_mutation/` | L5 mutation run: counts, every verdict, survivors, fingerprints. Not on main: `det_mutation.py fetch` | `det_mutation.py run` / `record` / `refresh` only |
 | `det_mutation_survivors/` | each survivor's verdict (`equivalent`, `unreachable`, `undefined-by-ibm`) with reason and `tried` | a person, after `survivor_attack.py`; owner reviews |
 | `infeasible_outcomes/` | branch outcomes / paragraphs no input reaches, with `family` (G C R U P) and reason | a person (`infeasible_outcomes.py add`); owner reviews |
 
@@ -51,6 +51,8 @@ is a harness/oracle change, see the det-port skill), `estate_options/` (per-esta
    `infeasible_outcomes/` gets `solver-check.yml` (`branch_solver.py check`: confirmed / witness / inconclusive;
    informational only, the det sweep is the gate: a proof that reaches a stated outcome refutes it).
 5. **Mutants (L5):** the survivor-attack skill. Attack first; `det_mutation.py state` refuses a verdict with no attempt.
+
+JCL jobs (`jobs/*.json`) climb a second ladder, S0-S5: the system-ladder-slice skill, `tests/tools/s_ladder.py next`.
 
 ## Words to use (`.claude/rules/mainframe-evidence-policy.md`, `docs/language_status/definition_of_done.md`)
 

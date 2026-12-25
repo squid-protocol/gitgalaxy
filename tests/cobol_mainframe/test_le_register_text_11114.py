@@ -39,7 +39,10 @@ def test_soap_refusal_note_knows_the_model():
     assert "no model (WEB" not in soap["note"]
 
 
-@pytest.mark.parametrize("service", ["CEEHDLR", "CEEHDLU", "CEESGL", "ceehdlr"])
+@pytest.mark.parametrize(
+    "service",
+    ["CEEHDLR", "CEEHDLU", "CEESGL", "ceehdlr", "CEEMGET", "CEEMRCE", "CEEMSG", "CEECMI", "CEE3SRP", "ceemsg"],
+)
 @pytest.mark.parametrize("quote", ["'", '"'])
 def test_a_static_call_of_each_service_links_the_condition_model(service, quote):
     src = f"       CALL {quote}{service}{quote} USING ROUTINE TOKEN FC."
@@ -47,7 +50,7 @@ def test_a_static_call_of_each_service_links_the_condition_model(service, quote)
     assert all(m.is_file() for m in common.le_condition_models(src))
 
 
-@pytest.mark.parametrize("service", ["CEEHDLU", "CEEMGET", "CEEMRCE", "ceemget"])
+@pytest.mark.parametrize("service", ["CEEHDLU", "CEEMGET", "CEEMRCE", "ceemget", "CEEMSG"])
 @pytest.mark.parametrize("verb", ["VALUE", "VALUE IS", "MOVE"])
 def test_a_dynamic_call_of_a_lowered_service_links_the_condition_model(service, verb):
     src = f"       01 PGM PIC X(8) {verb} '{service}'."
@@ -71,6 +74,7 @@ def test_an_alias_item_of_ceehdlr_or_ceesgl_links_the_condition_model(service, v
         "       01 PGM PIC X(8) VALUE 'CEE3SRP'.",
         "       MOVE 'CEE3SRP' TO PGM.",
         "       CALL 'CEEHDLRX' USING A.",
+        "       CALL 'CEEMSGX' USING A.",
         "",
     ],
 )

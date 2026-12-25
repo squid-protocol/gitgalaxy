@@ -1,0 +1,11 @@
+{
+  "kind": "job",
+  "job": "BDLDSET",
+  "corpus": "estate-crucible",
+  "notes": "estate/apps/BDLD/jcl/BDLDSET.jcl (#7065): one DFSORT step; the input data set name holds a symbol the JCL's own SET gives (&HLQ), and SORTWK01 is DSN=NULLFILE. The estate ships no data: PROD.BDLD.TRANS is the case's made-up records.",
+  "steps": [
+    {
+      "case": "est-bdld-sort-bdldset"
+    }
+  ]
+}

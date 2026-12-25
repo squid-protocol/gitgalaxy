@@ -302,6 +302,7 @@
    "about": "The intrinsic functions the translator calls.",
    "plumbing": [
     "setIntdateLilian",
+    "shiftLetters",
     "categoryName",
     "functionCategory",
     "ruleId"
@@ -397,6 +398,7 @@
    "about": "A batch DL/I program's CALL 'CBLTDLI' through a DB PCB on a stated database: the twin of the harness's ggdli.c (register family I).",
    "plumbing": [
     "reset",
+    "mirror",
     "refuse",
     "dir",
     "name8",
@@ -404,6 +406,7 @@
     "findFld",
     "keyCmp",
     "keyAt",
+    "needKey",
     "fullword",
     "text",
     "dbFirst",
@@ -453,7 +456,9 @@
     "planned",
     "clear",
     "connectQmgr",
-    "checkMd"
+    "checkMd",
+    "dumpAtExit",
+    "copy"
    ]
   },
   {
@@ -573,7 +578,21 @@
    "about": "Each SELECT over its FD record, through CobolFiles.",
    "plumbing": [
     "frames",
-    "lastLength"
+    "lastLength",
+    "withAlternates",
+    "withSequentialRewrite",
+    "alternateClash",
+    "keyed",
+    "ksdsLengths",
+    "ksdsKey",
+    "seedKsdsLength",
+    "ksdsLength",
+    "forgetKsdsLengths",
+    "withVarying",
+    "lengthOf",
+    "afterRead",
+    "start",
+    "ebcdic"
    ]
   },
   {
@@ -639,13 +658,41 @@
   {
    "id": "DSNT",
    "prefix": "DSNT",
-   "title": "DSNTIAUL unload step (job harness)",
+   "title": "DSNTIAUL unload, DSNTEP2 and DSNTIAD SQL steps (job harness)",
    "files": [
-    "job/Dsntiaul.java"
+    "job/Dsntiaul.java",
+    "job/Dsntep2.java",
+    "job/Dsntiad.java"
    ],
    "done": true,
    "about": "IBM's DSNTIAUL with PARMS('SQL') (each SELECT of SYSIN unloaded to SYSREC00, SYSREC01, ...) as a second implementation of det/dsntiaul.py, checked against the model by tests/cobol_mainframe/test_dsntiaul_java_10497.py. Not wired into the job harness or the batch forge yet (#10497).",
    "plumbing": []
+  },
+  {
+   "id": "PDF",
+   "prefix": "PDF",
+   "title": "TXT2PDF step (job harness)",
+   "files": [
+    "job/Txt2pdf.java"
+   ],
+   "done": true,
+   "about": "The TXT2PDF exec's IN / OUT / BROWSE command as our own PDF writer, from the exec's user manual and ISO 32000-1 only (its source was not read), checked by tests/cobol_mainframe/test_txt2pdf_java.py. The batch forge runs it (JclSteps.txt2pdf, register X88); the job case is carddemo-job-txt2pdf1.",
+   "plumbing": []
+  },
+  {
+   "id": "FTP",
+   "prefix": "FTP",
+   "title": "Batch FTP step (job harness)",
+   "files": [
+    "job/FtpSend.java"
+   ],
+   "done": true,
+   "about": "A PGM=FTP session that only sends, run on a real FTP server with the z/OS client's documented defaults, checked by tests/cobol_mainframe/test_batch_ftp_step_10493.py. The batch forge runs it (JclSteps.ftp, register X89).",
+   "plumbing": [
+    "close",
+    "records",
+    "toString"
+   ]
   }
  ],
  "rules": [
@@ -1320,6 +1367,7 @@
    "methods": [
     "text",
     "putText",
+    "fixedBytes",
     "fit",
     "moveText"
    ],
@@ -2471,7 +2519,7 @@
   {
    "id": "RT-FUNC-CASE",
    "family": "FUNC",
-   "title": "FUNCTION UPPER-CASE / LOWER-CASE of single-byte letters",
+   "title": "FUNCTION UPPER-CASE / LOWER-CASE: a-z and A-Z only, the argument's length",
    "methods": [
     "upperCase",
     "lowerCase"
@@ -3819,12 +3867,33 @@
    "title": "CEEMGET: a case-1 condition token's message is written as a stand-in (facility, number, severity letter, our words; IBM's text is not shipped), blank-padded to 80, msg_ptr 0, CEE000; other tokens, a later segment, numbers above 9999 and widths refused by name",
    "methods": [
     "le/Ceecond.java:mget",
+    "le/Ceecond.java:standIn",
     "le/Ceecond.java:facility"
    ],
    "site": "le/Ceecond.java:mget",
    "ibm": {
     "doc": "le-pr",
     "section": "CEEMGET--Get a message"
+   },
+   "options": [],
+   "register": [
+    "L8"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-LE-MESSAGE-DISPATCH",
+   "family": "LE",
+   "title": "CEEMSG: a case-1 condition token's message (the CEEMGET stand-in text; IBM's text is not shipped) is written as one line to message file 2 (the default message file, standard output), CEE000; other tokens, a message file other than 2, numbers above 9999 and widths refused by name",
+   "methods": [
+    "le/Ceecond.java:msg",
+    "le/Ceecond.java:standIn"
+   ],
+   "site": "le/Ceecond.java:msg",
+   "ibm": {
+    "doc": "le-pr",
+    "section": "CEEMSG--Get, format, and dispatch a message"
    },
    "options": [],
    "register": [
@@ -4864,7 +4933,10 @@
     "close",
     "readNext",
     "write",
-    "rewrite"
+    "rewrite",
+    "readSlot",
+    "writeSlot",
+    "rewriteSlot"
    ],
    "site": "open@1",
    "ibm": {
@@ -4913,6 +4985,51 @@
    "register": [
     "F1",
     "F5"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-FILE-RELATIVE",
+   "family": "FILE",
+   "title": "A relative file (ORGANIZATION RELATIVE, RELATIVE KEY): a slot outside 1 to 9999 is a hole, never a guessed status",
+   "methods": [
+    "checked",
+    "readNext",
+    "startSlot",
+    "deleteSlot",
+    "lastSlot",
+    "withKeyDigits"
+   ],
+   "site": "checked",
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "File status key"
+   },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference, File status key): a WRITE to an occupied slot is 22, a READ or REWRITE of an empty slot 23. IBM does not give the slot range the port holds; 1 to 9999 is the width of the oracle's slot-prefixed dataset format, so a slot outside it stops the port by name. READ NEXT walks the occupied slots in slot order (10 past the last); START (=, >, >=) positions on one (23 when none); DELETE removes a slot (23 when empty); a START with another operator stays a hole; a sequential READ of a slot with more digits than the RELATIVE KEY item holds is 14 (AIXAFLK). Declared in F1",
+   "options": [],
+   "register": [
+    "F1"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-FILE-CLOSE-LOCK",
+   "family": "FILE",
+   "title": "CLOSE file WITH LOCK: a later OPEN of that file is status 38",
+   "methods": [
+    "closeWithLock"
+   ],
+   "site": "closeWithLock",
+   "ibm": {
+    "doc": "cobol-lr",
+    "section": "CLOSE statement"
+   },
+   "ibm_note": "IBM (Enterprise COBOL 6.4 Language Reference, CLOSE statement, WITH LOCK; File status key 38): a file closed WITH LOCK cannot be opened again in the run, and the OPEN is answered 38. GnuCOBOL answers 38 too. Modelled for sequential, relative and indexed files (AIXAFLK, #11410). Declared in F1",
+   "options": [],
+   "register": [
+    "F1"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"
@@ -4984,6 +5101,80 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-MQ-CALLBACK",
+   "family": "MQ",
+   "title": "MQCB / MQCTL: a callback is registered, suspended and deregistered per handle and the control calls answer 0, 2448 or 2488; START / START_WAIT give its messages to a consumer routine",
+   "methods": [
+    "mqcb",
+    "mqctl",
+    "callbackNamedOnce",
+    "consumer",
+    "registration",
+    "anyActive",
+    "deliver",
+    "serve",
+    "take"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQCB - Manage callback; MQCTL - Control callbacks"
+   },
+   "ibm_note": "IBM MQ 10.0 MQCTL lists MQRC_OPERATION_ERROR as 2488; the MQCB page prints 2206, which IBM's cmqc constants give to MQRC_MSG_ID_ERROR, so 2488 is used for both (inferred). Judging the Operation after the connection and before the other parameters is assumed",
+   "options": [],
+   "register": [
+    "W6",
+    "W17"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-STAT",
+   "family": "MQ",
+   "title": "MQSTAT of MQSTAT_TYPE_ASYNC_ERROR zeroes CompCode, Reason and the three put counts of a version 1 MQSTS; another Type, StrucId or version is refused by name",
+   "methods": [
+    "mqstat"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQSTAT - Retrieve status information"
+   },
+   "ibm_note": "IBM MQ 9.4: MQSTAT_TYPE_ASYNC_ERROR reports previous asynchronous MQPUT / MQPUT1 calls; asynchronous puts are refused, so the counts are zero. That a queue's DEFPRESP is synchronous, that the other MQSTS fields are left alone and that a failing call leaves the MQSTS unchanged are assumed",
+   "options": [],
+   "register": [
+    "W6"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-HANDLE",
+   "family": "MQ",
+   "title": "MQCRTMH with an MQCMHO whose StrucId is not 'CMHO' fails with 2461 and creates no handle; a valid MQCMHO, and every other message-handle call reached, is refused by name",
+   "methods": [
+    "mqcrtmh",
+    "mqdltmh",
+    "mqsetmp",
+    "mqinqmp",
+    "mqdltmp",
+    "mqmhbuf",
+    "mqbufmh",
+    "messageHandle"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQCRTMH - Create message handle"
+   },
+   "ibm_note": "IBM MQ 9.4 MQCRTMH lists MQRC_CMHO_ERROR (2461), create message handle options structure not valid; its MQCMHO text says StrucId \"must be\" 'CMHO'; that another value is what makes it not valid is inferred",
+   "options": [],
+   "register": [
+    "W6",
+    "W19"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-MQ-QUEUE-MANAGER",
    "family": "MQ",
    "title": "The task's queue manager: local queues, CCSID and messages from the case's mq.cfg; a name it does not hold is MQRC_UNKNOWN_OBJECT_NAME",
@@ -5026,6 +5217,28 @@
     "W12"
    ],
    "status": "REFUSED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-DYNAMIC-QUEUE",
+   "family": "MQ",
+   "title": "A model queue: MQOPEN makes a temporary dynamic queue from a 'prefix*' DynamicQName and returns its name in ObjectName; its creator's MQCLOSE, or MQDISC, deletes it",
+   "methods": [
+    "kind",
+    "findQ",
+    "createDynamic",
+    "deleteDynamic"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQCLOSE - Close object; MQOD - Object descriptor: DynamicQName"
+   },
+   "ibm_note": "IBM: the '*' is replaced by a string that makes the name unique and a temporary dynamic queue is deleted when its creating handle closes it; the suffix IBM makes is not stated, so the runtime's 16 hex digits of a counter are ours",
+   "options": [],
+   "register": [
+    "W3"
+   ],
+   "status": "ASSUMED",
    "calibration": "uncalibrated"
   },
   {
@@ -5118,6 +5331,85 @@
    "calibration": "uncalibrated"
   },
   {
+   "id": "RT-MQ-LOGICAL-ORDER",
+   "family": "MQ",
+   "title": "MQPUT with MQPMO_LOGICAL_ORDER: the handle's open group or segmented message is judged before the put (2241 / 2242 for a put that leaves it incomplete); shapes no burned program needs are refused by name",
+   "methods": [
+    "orderCheck"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQPMO: MQPMO_LOGICAL_ORDER; Logical and physical ordering"
+   },
+   "ibm_note": "IBM MQ 9.2: an inconsistent put under logical order fails and keeps the state; the effect of MQBACK / MQCMIT on that state is not stated and is assumed (W16)",
+   "options": [],
+   "register": [
+    "W16"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-GET-LOGICAL-ORDER",
+   "family": "MQ",
+   "title": "MQGET with MQGMO_LOGICAL_ORDER: only the next member or segment of the handle's open group or message is eligible, else only MsgSeqNumber 1 at Offset 0; a segmented message inside a group is refused by name",
+   "methods": [
+    "nextInOrder",
+    "flagsOf"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQGMO: MQGMO_LOGICAL_ORDER; Logical and physical ordering"
+   },
+   "ibm_note": "IBM states which message is eligible; the effect of MQBACK on the get position is not stated and is assumed (W16)",
+   "options": [],
+   "register": [
+    "W16"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-GET-COMPLETE-MSG",
+   "family": "MQ",
+   "title": "MQGET with MQGMO_COMPLETE_MSG: a logical message is eligible only with all its segments on the queue and is returned as one",
+   "methods": [
+    "segments"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQGMO: MQGMO_COMPLETE_MSG"
+   },
+   "ibm_note": "IBM returns only a whole logical message; the reassembled MQMD fields are the runtime's reading (W16)",
+   "options": [],
+   "register": [
+    "W16"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-GET-AVAILABILITY",
+   "family": "MQ",
+   "title": "MQGET with MQGMO_ALL_MSGS_AVAILABLE / ALL_SEGMENTS_AVAILABLE and MQMO_MATCH_GROUP_ID / MSG_SEQ_NUMBER: only a message of a complete group or logical message that matches is eligible; MATCH_OFFSET and MATCH_MSG_TOKEN are refused by name",
+   "methods": [
+    "groupComplete",
+    "messageComplete",
+    "matches"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQGMO: MQGMO_ALL_MSGS_AVAILABLE, MQGMO_ALL_SEGMENTS_AVAILABLE, MatchOptions"
+   },
+   "ibm_note": "IBM states which message is eligible and that a get outside logical order inside a group warns 2241 / 2242 and saves the returned message's group information; that the warned get returns its message is assumed (W16)",
+   "options": [],
+   "register": [
+    "W16"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
    "id": "RT-MQ-UNIT-OF-WORK",
    "family": "MQ",
    "title": "The MQ unit of work: under CICS (W5) SYNCPOINT commits, SYNCPOINT ROLLBACK and abend back out, task end commits; under MODE BATCH (W11) MQCMIT / MQDISC / normal end commit, MQBACK / abend back out, and CICS MQCMIT / MQBACK answer MQRC_ENVIRONMENT_ERROR (2012)",
@@ -5125,7 +5417,9 @@
     "uowEnd",
     "end",
     "mqcmit",
-    "mqback"
+    "mqback",
+    "srrcmit",
+    "srrback"
    ],
    "ibm": {
     "doc": "mq-dev",
@@ -5155,6 +5449,49 @@
    "options": [],
    "register": [
     "W13"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-SET",
+   "family": "MQ",
+   "title": "MQSET of selector 6 (MQIA_DEF_PRIORITY), which IBM does not list as settable: the call fails with 2067 and sets nothing; an open without MQOO_SET is 2040; any other selector or count is refused by name",
+   "methods": [
+    "mqset"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQSET - Set object attributes"
+   },
+   "ibm_note": "IBM MQ 9.4 MQSET, Table 1 omits selector 6 and an invalid selector fails the call; applying 2067 to selector 6 is an inference (owner ruling 2026-12-21)",
+   "options": [],
+   "register": [
+    "W6"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-MQ-SUBSCRIBE",
+   "family": "MQ",
+   "title": "MQSUB and MQSUBRQ: a non-durable managed subscription; the topic's retained publication is put on its queue",
+   "methods": [
+    "mqsub",
+    "mqsubrq",
+    "topicString",
+    "topicLabel",
+    "noCharv",
+    "sendRetained"
+   ],
+   "ibm": {
+    "doc": "mq-refdev",
+    "section": "MQSUB and MQSUBRQ; MQSD: Options"
+   },
+   "ibm_note": "IBM: without MQSO_PUBLICATIONS_ON_REQUEST a retained publication is sent at MQSUB, with it one is sent at each MQSUBRQ, and none retained is MQRC_NO_RETAINED_MSG. Handle numbers, the managed queue's name and exact-byte topic matching, trailing blanks included, are assumed",
+   "options": [],
+   "register": [
+    "W18"
    ],
    "status": "ASSUMED",
    "calibration": "uncalibrated"
@@ -5367,6 +5704,159 @@
    "register": [
     "F7"
    ],
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-TEP2-SYSIN",
+   "title": "DSNTEP2 SYSIN read as SELECT and SET CURRENT SQLID statements ending in a semicolon, columns 1-72; any other statement, a comment or a * record is refused by name",
+   "methods": [
+    "statements",
+    "trimBlanks"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTEP2 and DSNTEP4 sample programs"
+   },
+   "status": "MATCHED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "Q11"
+   ],
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-TEP2-RUN",
+   "title": "DSNTEP2 step: PARMS none or ALIGN, SYSPRINT SYSOUT or DUMMY; SET CURRENT SQLID sets the schema for the run, each SELECT run and its rows printed, RC 0 or 8, stop after MAXERRORS 10 (the report and the RC after a failed statement are assumed)",
+   "methods": [
+    "run",
+    "execute",
+    "select"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTEP2 and DSNTEP4 sample programs"
+   },
+   "status": "ASSUMED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "Q11"
+   ],
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-TIAD-SYSIN",
+   "title": "DSNTIAD SYSIN read as statements ending in a semicolon, columns 1-72; a statement the generator did not accept is refused by name",
+   "methods": [
+    "statements"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTIAD sample program"
+   },
+   "status": "MATCHED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "Q12"
+   ],
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-TIAD-RUN",
+   "title": "DSNTIAD step: CREATE TABLE / INDEX, INSERT and table GRANTs run on the application's database, RC 0, 4 for a warning, 8 for an error; Db2 for z/OS storage statements and clauses left out and logged (these, and the step going on after a failed statement, are assumed)",
+   "methods": [
+    "run",
+    "one",
+    "portable",
+    "words"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTIAD sample program"
+   },
+   "status": "ASSUMED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "Q12"
+   ],
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-PDF-COMMAND",
+   "family": "PDF",
+   "title": "The TXT2PDF command read as keyword and argument pairs: IN and OUT required, BROWSE checked and without effect in a batch job; every other keyword is refused by name",
+   "methods": [
+    "parse",
+    "words"
+   ],
+   "ibm": null,
+   "ibm_note": "TXT2PDF is not an IBM program, so no IBM manual applies. The reference is its own user manual (USAGE), which also gives the defaults; the program was not run for comparison.",
+   "options": [],
+   "register": [
+    "X88"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-PDF-WRITE",
+   "family": "PDF",
+   "title": "One line of Courier 9 per text record, 80 lines to a letter page, as an uncompressed PDF 1.4 file; an empty input, text past column 100 and a character outside WinAnsiEncoding are refused by name",
+   "methods": [
+    "pdf",
+    "object",
+    "page",
+    "line"
+   ],
+   "ibm": null,
+   "ibm_note": "TXT2PDF is not an IBM program, so no IBM manual applies. The reference is its own user manual (USAGE), which also gives the defaults; the file format is ISO 32000-1. ASSUMED, the manual being silent: the refusal of long lines and of control characters, the font encoding, the first baseline and the undrawn trailing blanks. The bytes are not the program's own.",
+   "options": [],
+   "register": [
+    "X88"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-FTP-SESSION",
+   "family": "FTP",
+   "title": "ASCII, PWD, DIR, CD, PUT and QUIT run in order on the server; an error of the session is kept for the log and the session goes on; every other subcommand is refused by name before anything is sent",
+   "methods": [
+    "run",
+    "check",
+    "one",
+    "transfer",
+    "dataPort",
+    "send",
+    "reply",
+    "expect"
+   ],
+   "ibm": null,
+   "ibm_note": "z/OS 3.1 Communications Server IP User's Guide and Commands (SC27-3662-60), FTP return codes: by default the client ignores any error of the session and ends with return code zero. ASSUMED: the subcommands are coded under SYSIN, where IBM documents the INPUT DD; data connections are opened by this client, not by the server.",
+   "options": [],
+   "register": [
+    "X89"
+   ],
+   "status": "ASSUMED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-FTP-ASCII",
+   "family": "FTP",
+   "title": "A fixed-length data set sent in ASCII type: trailing blanks not sent, each record ended by CR LF; a character that is not printable ASCII is refused by name",
+   "methods": [
+    "ascii"
+   ],
+   "ibm": null,
+   "ibm_note": "z/OS 3.1 Communications Server IP Configuration Reference, TRAILINGBLANKS: FALSE, not sent, is the default. ASSUMED: the translation of printable characters, IBM's own table not being modelled.",
+   "options": [],
+   "register": [
+    "X89"
+   ],
+   "status": "ASSUMED",
    "calibration": "uncalibrated"
   }
  ]

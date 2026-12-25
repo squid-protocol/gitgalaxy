@@ -1,0 +1,168 @@
+{
+  "kind": "job",
+  "job": "S4-TRANSACTION-TYPES",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "cycle": true,
+  "java_chain": true,
+  "steps": [
+    {
+      "case": "carddemo-cobtupdt",
+      "job": "MNTTRDB2",
+      "inputs": {
+        "INPFILE": "carddemo-job-s4-transaction-types.inpfile.txt"
+      },
+      "forged_job": {
+        "job": "MNTTRDB2",
+        "step": "STEP1",
+        "config": "Mnttrdb2JobConfig",
+        "dds": "DDS_STEP1"
+      }
+    },
+    {
+      "case": "carddemo-cotrtlic",
+      "cics": {
+        "scenario": {
+          "name": "list-the-type-the-batch-job-added",
+          "aid": "DFHENTER",
+          "commarea": {
+            "CDEMO-FROM-TRANID": "CTLI",
+            "CDEMO-FROM-PROGRAM": "COTRTLIC",
+            "CDEMO-USER-ID": "ADMIN001",
+            "CDEMO-USER-TYPE": "A",
+            "CDEMO-PGM-CONTEXT": 0,
+            "CDEMO-LAST-MAP": "CTRTLIA",
+            "CDEMO-LAST-MAPSET": "COTRTLI",
+            "WS-CA-ALL-ROWS-OUT": "01PURCHASE                                          02PAYMENT                                           03CREDIT                                            04AUTHORIZATION                                     05REFUND                                            06REVERSAL                                          07ADJUSTMENT                                        ",
+            "WS-CA-LAST-TR-CODE": "08",
+            "WS-CA-FIRST-TR-CODE": "01",
+            "WS-CA-SCREEN-NUM": 1,
+            "WS-CA-LAST-PAGE-DISPLAYED": 9,
+            "WS-CA-NEXT-PAGE-IND": "Y"
+          },
+          "receive": {
+            "CTRTLIA": {
+              "TRTYPEI": "08",
+              "TRTTYP1I": "01",
+              "TRTYPD1I": "PURCHASE",
+              "TRTTYP2I": "02",
+              "TRTYPD2I": "PAYMENT",
+              "TRTTYP3I": "03",
+              "TRTYPD3I": "CREDIT",
+              "TRTTYP4I": "04",
+              "TRTYPD4I": "AUTHORIZATION",
+              "TRTTYP5I": "05",
+              "TRTYPD5I": "REFUND",
+              "TRTTYP6I": "06",
+              "TRTYPD6I": "REVERSAL",
+              "TRTTYP7I": "07",
+              "TRTYPD7I": "ADJUSTMENT"
+            }
+          }
+        },
+        "files": {},
+        "shows": {
+          "TRTTYP1": "08",
+          "TRTYPD1": "INTEREST CHARGE"
+        }
+      },
+      "feeds": {
+        "DB2 CARDDEMO.TRANSACTION_TYPE": {
+          "step": "carddemo-cobtupdt",
+          "dd": "DB2 CARDDEMO.TRANSACTION_TYPE"
+        }
+      }
+    },
+    {
+      "case": "carddemo-cotrtupc",
+      "cics": {
+        "scenario": "pf5-inserts-new-type",
+        "files": {},
+        "shows": {
+          "INFOMSG": "Changes committed to database"
+        }
+      },
+      "feeds": {
+        "DB2 CARDDEMO.TRANSACTION_TYPE": {
+          "step": "carddemo-cotrtlic",
+          "dd": "DB2 CARDDEMO.TRANSACTION_TYPE"
+        },
+        "DB2 CARDDEMO.TRANSACTION_TYPE_CATEGORY": {
+          "step": "carddemo-cotrtlic",
+          "dd": "DB2 CARDDEMO.TRANSACTION_TYPE_CATEGORY"
+        }
+      }
+    },
+    {
+      "case": "tranextr",
+      "job": "TRANEXTR",
+      "dsntiaul": {
+        "jcl": "@corpus/app/app-transaction-type-db2/jcl/TRANEXTR.jcl",
+        "db2": {
+          "ddl": [
+            "app/app-transaction-type-db2/ddl/TRNTYPE.ddl",
+            "app/app-transaction-type-db2/ddl/TRNTYCAT.ddl"
+          ],
+          "seed": [
+            "app/app-transaction-type-db2/ctl/DB2LTTYP.ctl",
+            "app/app-transaction-type-db2/ctl/DB2LTCAT.ctl"
+          ],
+          "tables": [
+            "CARDDEMO.TRANSACTION_TYPE",
+            "CARDDEMO.TRANSACTION_TYPE_CATEGORY"
+          ]
+        },
+        "sources": {
+          "AWS.M2.CARDDEMO.TRANTYPE.PS": {
+            "file": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.TRANTYPE.PS",
+            "reclen": 60
+          },
+          "AWS.M2.CARDDEMO.TRANCATG.PS": {
+            "file": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.TRANCATG.PS",
+            "reclen": 60
+          }
+        },
+        "leaves": {
+          "AWS.M2.CARDDEMO.TRANTYPE.PS": 60
+        }
+      },
+      "feeds": {
+        "DB2 CARDDEMO.TRANSACTION_TYPE": {
+          "step": "carddemo-cotrtupc",
+          "dd": "DB2 CARDDEMO.TRANSACTION_TYPE"
+        },
+        "DB2 CARDDEMO.TRANSACTION_TYPE_CATEGORY": {
+          "step": "carddemo-cotrtupc",
+          "dd": "DB2 CARDDEMO.TRANSACTION_TYPE_CATEGORY"
+        }
+      }
+    },
+    {
+      "case": "carddemo-trantype-idcams",
+      "job": "TRANTYPE",
+      "idcams": {
+        "deck": "@corpus/app/jcl/TRANTYPE.jcl",
+        "dds": {
+          "TRANTYPE": {
+            "reclen": 60
+          },
+          "TTYPVSAM": {
+            "reclen": 60,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 2
+              }
+            ]
+          }
+        }
+      },
+      "feeds": {
+        "TRANTYPE": {
+          "step": "tranextr",
+          "dd": "AWS.M2.CARDDEMO.TRANTYPE.PS"
+        }
+      }
+    }
+  ],
+  "notes": "The fourth S4 cycle (#11324): CardDemo's transaction types (app/app-transaction-type-db2), one Db2 table handed from step to step (equivalence_job_db2.py). (1) Batch: MNTTRDB2 adds types 08 and 09 and corrects the description of 06, which the estate ships as REVERAL. (2) Online: CTLI (COTRTLIC), filtered on 08, lists the type the job added. (3) Online: CTTU (COTRTUPC, PF5) adds type 20, GIFT CARD. (4) Batch: TRANEXTR backs up and deletes both .PS files and unloads both tables; TRANTYPE loads its cluster from the TRANTYPE.PS that TRANEXTR wrote: the JCL of both jobs names it. Assumed or stated here: the order of the jobs and tasks; MNTTRDB2's input file, which CardDemo does not ship (its step case deletes type 07, which has categories in every other case, so it cannot be the input here); the screens' typed values. The bytes TRANEXTR unloads are ASSUMED (register F7), so TRANEXTR and TRANTYPE, which reads them, are never proven here. TRANCATG is left out: it loads the category table's unload, and no online task writes that table, so nothing of a task's would reach it. MNTTRDB2's own case has no category table. Db2 is Db2 LUW, not Db2 for z/OS."
+}

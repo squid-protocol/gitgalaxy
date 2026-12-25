@@ -37,6 +37,7 @@ TOOLS = Path(__file__).resolve().parent
 REPO_ROOT = TOOLS.parent.parent
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(REPO_ROOT))
+import job_cores  # noqa: E402
 from maven_exe import DEPENDENCY_CLASSPATH_GOAL, maven_utf8_env, mvn_executable  # noqa: E402
 
 PKG = "com.gitgalaxy.modernized"
@@ -467,7 +468,7 @@ def main() -> int:
     ap.add_argument("--work", type=Path, required=True)
     ap.add_argument("--corpus", action="append", help="a corpus name (default: every fetched one)")
     ap.add_argument("--no-compile", action="store_true")
-    ap.add_argument("--jobs", type=int, default=min(os.cpu_count() or 4, 8))
+    ap.add_argument("--jobs", type=job_cores.jobs, default=job_cores.default_jobs(8))
     ap.add_argument("--program", action="append", help="only this program (its path in the corpus; repeatable)")
     ap.add_argument("--unmask", help="WHAT-IF: translate with this refusal check off (det.source.UNMASKABLE)")
     ap.add_argument("--layouts", choices=["engine", "off"], default="engine",

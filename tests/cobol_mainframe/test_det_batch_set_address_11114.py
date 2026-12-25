@@ -70,6 +70,9 @@ def test_set_address_of_an_item_translates_and_each_entry_undoes_it():
         (["SET ADDRESS OF L-VIEW TO ADDRESS OF DUP OF NOWHERE"], "", "DUP"),
         (["SET ADDRESS OF L-VIEW TO ADDRESS OF ELEM(2)"], "", "a table element"),
         (["SET ADDRESS OF L-VIEW TO ADDRESS OF SRC-REC"], " USING L-VIEW", "a USING or RETURNING item"),
+        # #11114 (address-of-record): the target must be a LINKAGE 01 record, no burned program names another
+        (["SET ADDRESS OF V-TXT TO ADDRESS OF SRC-REC"], "", "a subordinate item is an offset into its record"),
+        (["SET ADDRESS OF SRC-REC TO ADDRESS OF L-BUF"], "", "not a LINKAGE 01 record"),
     ],
 )
 def test_the_forms_left_out_are_refused_by_name(body, using, why):

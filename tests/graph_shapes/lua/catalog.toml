@@ -205,10 +205,8 @@ id = "CALL-LUA-010"
 kind = "call"
 title = "call inside an anonymous function"
 shape = "call:name+in-closure"
-status = "gap"
-issue = 10709
+status = "supported"
 expect = ["main.lua:go -> main.lua:helper"]
-observed = ["main.lua:<module> -> main.lua:helper"]
 [case.files]
 "main.lua" = "local function helper()\n  return 1\nend\n\nlocal go = function()\n  return helper()\nend\n\nreturn go\n"
 

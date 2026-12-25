@@ -4,11 +4,12 @@ imports nothing from det/cics.py or det/gen.py: a mixin that imported them back 
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 from gitgalaxy.standards.cics.commands import COMMANDS as SPEC
 from gitgalaxy.standards.cics.commands.shared import BOTH_FORMS, NEEDS_ARGUMENT
-from gitgalaxy.standards.cics.commands.terminal import SEND_CONTROL_OPTIONS
+from gitgalaxy.standards.cics.commands.terminal import MAP_OPTIONS, SEND_CONTROL_OPTIONS
 from gitgalaxy.standards.cics.model import GroupKind
 
 if TYPE_CHECKING:
@@ -144,6 +145,19 @@ LIBRARY = {
     # #8062 (register L8): builds a case-1 condition token (pure; no frame is read), the twin of le/ceencod.c
     "CEENCOD": ("__PACKAGE__.cobolrt.le.Ceencod.call", 9),
 }
+# The arguments (by position) IBM documents as input only: the routine never stores into them, so a CALL leaves a group
+# named there as it was and its typed fields need no read back (#10822)
+LIBRARY_INPUTS = {
+    "CEEDAYS": {0, 1},
+    "CEEDATM": {0, 1},
+    "CEESECS": {0, 1},
+    "CEEDATE": {0, 1},
+    "CEEISEC": set(range(7)),
+    "CEESECI": {0},
+    "CEEDYWK": {0},
+    "CEESCEN": {0},
+    "CEENCOD": set(range(7)),
+}
 LIBRARY_RC = {"DSNTIAC"}  # the routines whose int result is the CALL's RETURN-CODE
 LIBRARY_CLOCK = {
     "CEELOCT",
@@ -196,3 +210,65 @@ def _literal(text: str | None) -> str | None:
     if text and text.strip()[:1] in "'\"":
         return text.strip()[1:-1].upper()
     return None
+
+
+# ---- the EXEC text ----------------------------------------------------------------------------------------------
+# an option with no argument that can come first, so is never a verb word (#4413: RECEIVE NOTRUNCATE INTO(...))
+_BARE_OPTIONS = ("NOTRUNCATE", "NOHANDLE")  # (#4737: ASKTIME NOHANDLE)
+# a second word that is an option of the verb before it, never a verb word (#5119: IBM's own `READ UPDATE DATASET(...)`)
+_SECOND_OPTIONS = {
+    "READ": ("UPDATE",),
+    "READNEXT": ("UPDATE",),
+    "READPREV": ("UPDATE",),
+    "POST": ("AFTER", "AT"),  # #5079 (X63): POST AFTER SECONDS(n)
+}
+
+
+def parse_exec(text: str) -> tuple[list[str], dict[str, str | None]]:
+    """EXEC CICS VERB [VERB2] OPT(arg) OPT ... END-EXEC -> ([verb words], {option: arg text or None})."""
+    # END-EXEC from the start of its blank run (or right after the EXEC CICS), possessive: linear (#3641)
+    body = re.sub(r"(?is)^\s*EXEC\s+CICS\s+|(?:(?<!\s)\s*+|(?<=\s))END-EXEC\s*+\.?\s*+$", "", text).strip()
+    words: list[str] = []
+    opts: dict[str, str | None] = {}
+    i = 0
+    while i < len(body):
+        if body[i].isspace():
+            i += 1
+            continue
+        m = re.match(r"[A-Za-z0-9-]+", body[i:])
+        if not m:
+            raise CicsError(f"cannot read {body[i : i + 20]!r}")
+        name = m.group(0).upper()
+        i += m.end()
+        j = i
+        while j < len(body) and body[j].isspace():
+            j += 1
+        if j < len(body) and body[j] == "(":
+            depth, k, quote = 0, j, None
+            while k < len(body):
+                ch = body[k]
+                if quote:
+                    if ch == quote:
+                        quote = None
+                elif ch in "'\"":
+                    quote = ch
+                elif ch == "(":
+                    depth += 1
+                elif ch == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                k += 1
+            opts[name] = body[j + 1 : k].strip()
+            i = k + 1
+        elif (
+            not opts
+            and len(words) < 2
+            and name not in MAP_OPTIONS
+            and name not in _BARE_OPTIONS
+            and not (words and name in _SECOND_OPTIONS.get(words[0], ()))
+        ):
+            words.append(name)
+        else:
+            opts[name] = None
+    return words, opts

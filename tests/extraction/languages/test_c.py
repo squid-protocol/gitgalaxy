@@ -192,6 +192,37 @@ OPCODE(m_op) {
     assert len(satellites) == 0, "The macro invocation should be excluded"
 
 
+@pytest.mark.parametrize("lang_id", ["c", "cpp"])
+@pytest.mark.parametrize(
+    ("define", "header", "kept"),
+    [
+        # #11839: the function and its empty stub, in two branches of one feature switch
+        ("#define f(x)", "static void f(int *data)", True),
+        ("#define f(x)  (x)", "static CURLcode\nf(struct Curl_easy *data, int n)", True),
+        ("#define f()", "int f(void)", True),
+        ("#define f()", "const char *f()", True),
+        ("#define f(x)\n#undef f", "unsigned int f(unsigned int x)", True),
+        # a macro use shaped like a definition
+        ("#define f(x) case x:", "f(OP_ADD)", False),
+        ("#define f(x) static int x(void)", "f(name)", False),
+        ("#define f(x) x##_impl(void)", "static int f(name)", False),
+        ("#define f(x) int x(void)", "static f(name)", False),
+        ("#define f() if(1)", "else f()", False),
+    ],
+)
+def test_c_macro_shield_keeps_a_function_written_as_a_definition(lang_id, define, header, kept):
+    from gitgalaxy.core.detector import StructuralExtractor
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    detector = StructuralExtractor(lang_id=lang_id, language_definitions=LANGUAGE_DEFINITIONS)
+    code = f"{define}\n\nint first(int *d)\n{{\n  f(d);\n  return 0;\n}}\n\n{header}\n{{\n  first(0);\n}}\n"
+    satellites, _ = detector._slice_by_braces(
+        code=code, lang_id=lang_id, rules=LANGUAGE_DEFINITIONS[lang_id]["rules"], offset=0, spatial_map={}
+    )
+    assert ("f" in [s["name"] for s in satellites]) is kept
+    assert "first" in [s["name"] for s in satellites]
+
+
 def test_c_macro_shield_excludes_macro_only():
     """
     Ensures that a macro definition without any prior function definition is excluded,

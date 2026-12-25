@@ -139,6 +139,8 @@ FIX_LAYOUT = {
     "redefines": "State a hand rule for the field that selects the REDEFINES alternative (the generator fills the first)",
     "renames": "Extend the layout model to RENAMES (#4266)",
     "sync": "Extend the layout model to SYNC (#4266)",
+    "org overlay": "State a hand rule or split the HLASM DSECT ORG overlay (redefining storage is not generated)",
+    "hlasm layout": "Extend the HLASM DSECT layout model to the refused DS/DC construct (#4510)",
     "unresolved copy": "Connect the unresolved COPY member (or the COPY ... REPLACING)",
     "no layout": "Name a record the copybook holds",
     "not read": "Provide the corpus checkout so the layout can be read",
@@ -206,7 +208,9 @@ def redefines_choices(items: list[dict[str, Any]], record: str = "") -> list[str
 def copy_dirs(base: Path, case: dict[str, Any], cpy: str) -> list[Path]:
     """Where a COPY inside the record resolves, as the generator reads it (#5233): the file's own directory, the case's
     `copy_dirs`, then the corpus."""
-    return [(base / cpy).parent, *(base / d for d in case.get("copy_dirs", [])), base]
+    import equivalence_common as common
+
+    return [(base / cpy).parent, *(common.copy_dir(base, d) for d in case.get("copy_dirs", [])), base]
 
 
 def record_limit(roots: list[Path], case: dict[str, Any], dataset: str) -> tuple[str, str]:
@@ -218,8 +222,11 @@ def record_limit(roots: list[Path], case: dict[str, Any], dataset: str) -> tuple
     if base is None or not (base / cpy).is_file():
         return "not read", ""
     import equivalence_common as common
+    import hlasm_dsect
 
     record = gen.get("record") or case["datasets"][dataset].get("record") or None
+    if hlasm_dsect.is_hlasm_file(base / cpy):
+        return hlasm_dsect.dsect_limit(base, cpy, record, copy_dirs=copy_dirs(base, case, cpy))
     try:
         common.layout_fields(base, cpy, record, copy_dirs=copy_dirs(base, case, cpy))
     except common.LayoutError as e:
@@ -394,8 +401,10 @@ def job_stream_report(
     jobs_dir = cases_dir / "jobs"
     if not corpora or not jobs_dir.is_dir():
         return None
-    record_path = s2_record if s2_record is not None else (
-        REPO / "tests" / "fixtures" / "s2_job_proofs.json" if cases_dir == CASES else None
+    record_path = (
+        s2_record
+        if s2_record is not None
+        else (REPO / "tests" / "fixtures" / "s2_job_proofs.json" if cases_dir == CASES else None)
     )
     verdicts: dict[str, dict[str, Any]] = {}
     if record_path is not None and record_path.is_file():

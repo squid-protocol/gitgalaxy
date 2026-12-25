@@ -365,7 +365,7 @@ def test_the_advance_step_carries_only_what_the_run_changed(tmp_path):
     origin, work = tmp_path / "origin", tmp_path / "ws" / "gitgalaxy"
     init(origin)
     names = ["untouched", "ours", "both", "dropped"]
-    files = {n: f"tests/equivalence/det_mutation/{n}.json" for n in names}
+    files = {n: f"tests/equivalence/det_sweep_coverage/{n}.json" for n in names}
     for n, rel in files.items():
         (origin / rel).parent.mkdir(parents=True, exist_ok=True)
         (origin / rel).write_text(f"{n} pinned\n", encoding="utf-8")

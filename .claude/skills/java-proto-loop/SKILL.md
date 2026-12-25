@@ -41,7 +41,9 @@ design for the biggest group.
 - Unit tests in `tests/cobol_mainframe/test_det_proto_<stage>.py`: the accepted shape, each refused shape, and the
   emitted Java (regex on the `// <COBOL>` comment plus the line under it).
 - Full proof at milestones: `python3 tests/tools/det_port.py run --all-cases --work W --style structured --typed
-  --groups --idiomatic` with the switch set (~1-2 h); 313/313 before promoting.
+  --groups --idiomatic` with the switch set (~1-2 h), or `proof_sweep.py --det-only --java-like --no-ratchet --work W`;
+  every case before promoting. A sweep without the structured style never builds a structured-only switch (`inline`,
+  `idioms`): det_port refuses it (#10911).
 - A MIXED verdict is information, not failure: record it in the README table and pivot (the `variants` stage).
 - Promote: drop the gate for the Java-like profile, re-run the full proof on all cases before you merge the
   promotion (unit tests missed a name collision, #11208), update `docs/java_like/README.md` and

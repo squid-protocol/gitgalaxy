@@ -20,7 +20,10 @@ scenarios through runTask and through the facade), or `NOT PROVED` with the firs
 run, an entry run, another database environment, or a CICS scenario through runTask and then through the facade), its
 first differing part (COBOL value against the Java value) and the compile error when the Java does not build. Under a `NOT PROVED` it prints the COBOL
 lines behind that field (cobol_source_line.py): a static lookup of the statements that set it, so candidates, not a
-trace of the one that ran. The whole report stays in W/CASE/cleanup/proof/report.json. Never edit the case or the harness to make a proof pass.
+trace of the one that ran. `prove` also checks the cleaned port against the case's contract: a public entry of the det
+service that the laid-over service no longer declares (same name, return and parameter types) is named and makes it
+exit 1 even when PROVED, and each quirk the contract says another case compares is named, since this proof does not
+cover it. The whole report stays in W/CASE/cleanup/proof/report.json. Never edit the case or the harness to make a proof pass.
 
 Every `prove` appends one row to W/cleanup_log.jsonl: the case, the iteration number, the seconds, the verdict, the
 first difference and the spend. The spend is read from the Claude Code transcript of the agent running the command
@@ -423,7 +426,7 @@ def cobol_lines(name: str, difference: dict[str, Any]) -> list[str]:
     """The COBOL lines behind a difference (cobol_source_line.locate), or one line that says why there are none."""
     try:
         import cobol_source_line
-        from equivalence_common import bms_dir
+        from equivalence_common import bms_dir, copy_dir
 
         case = load_case(name)
         root = _corpus_dir(case["corpus"])
@@ -431,7 +434,7 @@ def cobol_lines(name: str, difference: dict[str, Any]) -> list[str]:
         sources = []
         for program, owner, dirs in case_sources(name, case):
             path = CASES / owner / program[len("@case/") :] if program.startswith("@case/") else root / program
-            sources.append((path, [*(root / d for d in dirs), maps]))
+            sources.append((path, [*(copy_dir(root, d) for d in dirs), maps]))
         return cobol_source_line.locate(sources, difference)
     except (Exception, SystemExit) as e:  # a missing corpus exits: the verdict must still be printed
         return [f"COBOL line: not located ({type(e).__name__}: {e})"]
@@ -474,6 +477,63 @@ def contract_section(case: str, work: Path, make: bool) -> str:
     if not found:
         return f"\n## Must-not-change contract\n\nNot included: {why}.\n"
     return "".join("\n" + f.read_text(encoding="utf-8") for f in found)
+
+
+def _entry_shape(header: str) -> str:
+    """A method header `R name(A a, B<C, D> b)` as `R name(A, B<C,D>)`: parameter names, `final` and annotations apart."""
+    head, _, params = header.partition("(")
+    types: list[str] = []
+    depth, part = 0, ""
+    for ch in params.rpartition(")")[0] + ",":
+        depth += (ch == "<") - (ch == ">")
+        if ch == "," and not depth:
+            words = [w for w in part.split() if w != "final" and not w.startswith("@")]
+            if words:
+                types.append("".join(words[:-1]))
+            part = ""
+        else:
+            part += ch
+    return f"{' '.join(head.split())}({', '.join(types)})"
+
+
+def _public_headers(java: str) -> set[str]:
+    """The shape of every public method of a hand-written class, whose header may wrap over several lines."""
+    out: set[str] = set()
+    header = ""
+    for line in java.splitlines():
+        text = line.split("//")[0].strip()
+        if not header and not text.startswith("public "):
+            continue
+        header = f"{header} {text}".strip()
+        if "{" in text or ";" in text:
+            sig = header[len("public ") :].split("{")[0]
+            if "(" in sig and " class " not in f" {sig.split('(')[0]} ":
+                out.add(_entry_shape(sig[: sig.rfind(")") + 1]))
+            header = ""
+    return out
+
+
+def check_contract(case: str, det: Path, port: Path) -> tuple[list[str], list[str]]:
+    """What `port` (the laid-over copy) loses of the det port's contract: (missing entry points, the lines to print).
+    A det port with no contract is said, not failed: nothing was checked."""
+    found = sorted((det / "contract").glob("*.json"))
+    if not found:
+        return [], ["contract: the det port has none, so it was not checked"]
+    missing: list[str] = []
+    lines: list[str] = []
+    for f in found:
+        contract = json.loads(f.read_text(encoding="utf-8"))
+        have: set[str] = set()
+        for java in port.rglob(f"{contract['service']}.java"):
+            have |= _public_headers(java.read_text(encoding="utf-8"))
+        missing += [e for e in contract["entry_points"] if _entry_shape(e) not in have]
+        lines += [
+            f"contract: quirk `{q['id']}` (line {q['line']}) is compared by case `{q['case']}`, not by this proof"
+            for q in contract["quirks"]
+            if q["case"] != case
+        ]
+    lines = [f"contract: entry point missing from the cleaned service: `{e}`" for e in missing] + lines
+    return missing, lines
 
 
 def brief(args: argparse.Namespace) -> int:
@@ -551,13 +611,18 @@ def prove(args: argparse.Namespace) -> int:
     row = {"case": args.case, "iteration": iteration, "seconds": seconds, "proved": proved,
            "first_difference": diff, "note": args.note, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            **spend(measure(work, args.case), stated)}  # fmt: skip
+    missing, contract_lines = check_contract(args.case, det, run_dir / "port")
+    if missing:
+        row["missing_entry_points"] = missing
     append_log(work, row)
     print(f"{args.case} iteration {iteration} ({seconds}s; replaced {len(dropped)} det file(s)): {text}")
     for ln in lines:
         print(f"  {ln}")
+    for ln in contract_lines:
+        print(f"  {ln}")
     print(spend_line(row))
     print(f"report: {rf}")
-    return 0 if proved else 1
+    return 0 if proved and not missing else 1
 
 
 def summary(args: argparse.Namespace) -> int:

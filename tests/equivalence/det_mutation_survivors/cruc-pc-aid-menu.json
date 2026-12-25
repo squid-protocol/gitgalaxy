@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -117,6 +117,30 @@
    "reason": "every read of image byte(s) [0] of s_WS_CA follows a top-level Cobol.store in its own method (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "7c00e9f546",
+   "op": "LIT",
+   "line": 49,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "96560a454c",
+   "op": "LIT",
+   "line": 50,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
    ]
   },
   {
@@ -708,6 +732,54 @@
    ]
   },
   {
+   "id": "994ce83708",
+   "op": "CON",
+   "line": 100,
+   "before": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (f96_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
+   "tried": [
+    "return-code-unread"
+   ]
+  },
+  {
+   "id": "fac30f8c23",
+   "op": "CON",
+   "line": 100,
+   "before": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f96_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (f96_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
+   "tried": [
+    "return-code-unread"
+   ]
+  },
+  {
+   "id": "2dda22e406",
+   "op": "LIT",
+   "line": 115,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"XAIN-PARA\", 0)",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "ce9988a914",
+   "op": "CON",
+   "line": 115,
+   "before": "java.util.Map.entry(\"MAIN-PARA\", 0)",
+   "after": "java.util.Map.entry(\"MAIN-PARA\", 1)",
+   "verdict": "equivalent",
+   "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
    "id": "3660883b73",
    "op": "CON",
    "line": 124,
@@ -924,171 +996,123 @@
    ]
   },
   {
-   "id": "aaf7f7f8aa",
-   "op": "DEL",
-   "line": 137,
-   "before": "System.arraycopy(IMAGE_s_PCMNI, 0, s_PCMNI.bytes, 0, IMAGE_s_PCMNI.length);",
-   "after": "/* System.arraycopy(IMAGE_s_PCMNI, 0, s_PCMNI.bytes, 0, IMAGE_s_PCMNI.length); */",
+   "id": "1925304319",
+   "op": "CON",
+   "line": 141,
+   "before": "private final Field f107_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
+   "after": "private final Field f107_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 5, false);",
    "verdict": "equivalent",
-   "reason": "every read of s_PCMNI's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRMID or bytes 16-20 of DFHEIBLK (solver-unobservable)",
    "tried": [
-    "inert-image"
+    "solver-unobservable"
    ]
   },
   {
-   "id": "f8bdf01b37",
-   "op": "DEL",
-   "line": 139,
-   "before": "System.arraycopy(IMAGE_s_WS_CA, 0, s_WS_CA.bytes, 0, IMAGE_s_WS_CA.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_CA, 0, s_WS_CA.bytes, 0, IMAGE_s_WS_CA.length); */",
+   "id": "4d2ab26872",
+   "op": "CON",
+   "line": 141,
+   "before": "private final Field f107_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
+   "after": "private final Field f107_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 17, 4, false);",
    "verdict": "equivalent",
-   "reason": "every read of s_WS_CA's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRMID or bytes 16-20 of DFHEIBLK (solver-unobservable)",
    "tried": [
-    "inert-image"
+    "solver-unobservable"
    ]
   },
   {
-   "id": "af02ebe55c",
-   "op": "DEL",
-   "line": 143,
-   "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
-   "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
+   "id": "b7b4bce653",
+   "op": "CON",
+   "line": 146,
+   "before": "private final Field f134_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f134_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "s_GG_RETURN_CODE is all X'00' and its items are only read: restoring it changes nothing (inert-image)",
+   "reason": "GG_RETURN_CODE (f134_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
    "tried": [
-    "inert-image"
+    "return-code-unread"
    ]
   },
   {
-   "id": "caa4ce2c2a",
+   "id": "cd674602b0",
+   "op": "CON",
+   "line": 146,
+   "before": "private final Field f134_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f134_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (f134_GG_RETURN_CODE) is read only in runProgram / runBatch, which a CICS task never enters (return-code-unread)",
+   "tried": [
+    "return-code-unread"
+   ]
+  },
+  {
+   "id": "0324e5e6d4",
+   "op": "DEL",
+   "line": 156,
+   "before": "f100_WS_NEXT = Cobol.text(Field.alphanumeric(s_WS_NEXT, 0, 20, false), CS);",
+   "after": "/* f100_WS_NEXT = Cobol.text(Field.alphanumeric(s_WS_NEXT, 0, 20, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f100_WS_NEXT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "52616b6dad",
+   "op": "CON",
+   "line": 156,
+   "before": "f100_WS_NEXT = Cobol.text(Field.alphanumeric(s_WS_NEXT, 0, 20, false), CS);",
+   "after": "f100_WS_NEXT = Cobol.text(Field.alphanumeric(s_WS_NEXT, 0, 21, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f100_WS_NEXT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "53ee82196c",
+   "op": "CON",
+   "line": 156,
+   "before": "f100_WS_NEXT = Cobol.text(Field.alphanumeric(s_WS_NEXT, 0, 20, false), CS);",
+   "after": "f100_WS_NEXT = Cobol.text(Field.alphanumeric(s_WS_NEXT, 1, 20, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f100_WS_NEXT() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "01acf607da",
+   "op": "CON",
+   "line": 167,
+   "before": "f99_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 10, false), CS);",
+   "after": "f99_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 1, 10, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f99_WS_BYE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "72a19a6b7f",
    "op": "DEL",
    "line": 167,
-   "before": "heldKey.clear();",
-   "after": "/* heldKey.clear(); */",
-   "verdict": "equivalent",
-   "reason": "heldKey is a map nothing puts into: clear() and get() see it empty (never-populated)",
+   "before": "f99_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 10, false), CS);",
+   "after": "/* f99_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 10, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f99_WS_BYE() is reached from no entry point of the program (no-entry-path)",
    "tried": [
-    "never-populated"
+    "no-entry-path"
    ]
   },
   {
-   "id": "79dd7fe87b",
-   "op": "DEL",
-   "line": 173,
-   "before": "Cobol.store(f66_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "/* Cobol.store(f66_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f66_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "8a37f9971e",
-   "op": "AOR",
-   "line": 173,
-   "before": "Cobol.store(f66_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f66_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f66_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "9f071884db",
-   "op": "AOR",
-   "line": 173,
-   "before": "Cobol.store(f66_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f66_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f66_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "a6d1621b4c",
-   "op": "AOR",
-   "line": 173,
-   "before": "Cobol.store(f66_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f66_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f66_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "b7db936f7b",
+   "id": "7d90827aef",
    "op": "CON",
-   "line": 173,
-   "before": "Cobol.store(f66_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
-   "after": "Cobol.store(f66_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f66_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "line": 167,
+   "before": "f99_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 10, false), CS);",
+   "after": "f99_WS_BYE = Cobol.text(Field.alphanumeric(s_WS_BYE, 0, 11, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f99_WS_BYE() is reached from no entry point of the program (no-entry-path)",
    "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "2c99db56e7",
-   "op": "AOR",
-   "line": 174,
-   "before": "Cobol.store(f65_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f65_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f65_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "668b8aeb29",
-   "op": "DEL",
-   "line": 174,
-   "before": "Cobol.store(f65_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "/* Cobol.store(f65_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f65_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "6f0d9f5330",
-   "op": "AOR",
-   "line": 174,
-   "before": "Cobol.store(f65_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f65_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f65_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "8d327c4465",
-   "op": "AOR",
-   "line": 174,
-   "before": "Cobol.store(f65_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f65_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f65_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "c762fb3f28",
-   "op": "AOR",
-   "line": 174,
-   "before": "Cobol.store(f65_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "after": "Cobol.store(f65_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f65_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
+    "no-entry-path"
    ]
   },
   {
@@ -1344,6 +1368,18 @@
    ]
   },
   {
+   "id": "da4c5c91e5",
+   "op": "DEL",
+   "line": 255,
+   "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
+   "verdict": "equivalent",
+   "reason": "s_GG_RETURN_CODE is all X'00' and its items are only read: restoring it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
    "id": "0300802658",
    "op": "DEL",
    "line": 277,
@@ -1363,6 +1399,18 @@
    "after": "Cobol.store(f104_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
    "reason": "f104_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "50c043a99b",
+   "op": "DEL",
+   "line": 283,
+   "before": "Cobol.move(task.transid(), f105_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f105_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "f105_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
    ]
@@ -1476,6 +1524,18 @@
    ]
   },
   {
+   "id": "9bfe4c9d93",
+   "op": "DEL",
+   "line": 285,
+   "before": "Cobol.store(f106_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f106_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f106_EIBTASKN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "948756a830",
    "op": "DEL",
    "line": 291,
@@ -1572,15 +1632,27 @@
    ]
   },
   {
-   "id": "05bc25ec8b",
-   "op": "LIT",
-   "line": 352,
-   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
-   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "id": "0fb5f30fd2",
+   "op": "DEL",
+   "line": 330,
+   "before": "caBack = ca::toCaller;",
+   "after": "/* caBack = ca::toCaller; */",
    "verdict": "equivalent",
-   "reason": "run()'s default arm is entered by no index: every paragraph and PERFORM target is one of its case labels (flow-plumbing)",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
    "tried": [
-    "flow-plumbing"
+    "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "8c6cace79d",
+   "op": "DEL",
+   "line": 340,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
    ]
   },
   {
@@ -1608,45 +1680,9 @@
    ]
   },
   {
-   "id": "bcb27a94d6",
-   "op": "DEL",
-   "line": 364,
-   "before": "Cobol.store(f93_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS);",
-   "after": "/* Cobol.store(f93_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f93_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "bdfa3383e8",
-   "op": "CON",
-   "line": 364,
-   "before": "Cobol.store(f93_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS);",
-   "after": "Cobol.store(f93_EIBRESP, BigDecimal.valueOf(planned2[1]), false, CS);",
-   "verdict": "equivalent",
-   "reason": "f93_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "2d77208678",
-   "op": "DEL",
-   "line": 365,
-   "before": "Cobol.store(f94_EIBRESP2, BigDecimal.valueOf(planned2[1]), false, CS);",
-   "after": "/* Cobol.store(f94_EIBRESP2, BigDecimal.valueOf(planned2[1]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "f94_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
-   "tried": [
-    "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "a70500adff",
+   "id": "108a7c66fb",
    "op": "ROR",
-   "line": 368,
+   "line": 463,
    "before": "if (to >= 0) return GOTO | to;",
    "after": "if (to > 0) return GOTO | to;",
    "verdict": "equivalent",
@@ -1656,9 +1692,9 @@
    ]
   },
   {
-   "id": "be7374e505",
+   "id": "f026ab49b1",
    "op": "CON",
-   "line": 368,
+   "line": 463,
    "before": "if (to >= 0) return GOTO | to;",
    "after": "if (to >= 1) return GOTO | to;",
    "verdict": "equivalent",
@@ -1668,9 +1704,69 @@
    ]
   },
   {
-   "id": "622b8f45e0",
+   "id": "76adcdab8f",
+   "op": "DEL",
+   "line": 481,
+   "before": "Cobol.store(f131_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr8)), false, CS);",
+   "after": "/* Cobol.store(f131_EIBRESP, BigDecimal.valueOf(DetCics.resp(xr8)), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f131_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "cb38b8a726",
+   "op": "DEL",
+   "line": 482,
+   "before": "Cobol.store(f132_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS);",
+   "after": "/* Cobol.store(f132_EIBRESP2, BigDecimal.valueOf(task.transferResp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f132_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "42667195a4",
    "op": "ROR",
-   "line": 405,
+   "line": 485,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "47f5baac48",
+   "op": "CON",
+   "line": 485,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to >= 1) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "c002547cba",
+   "op": "NEG",
+   "line": 485,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "e180cf6567",
+   "op": "ROR",
+   "line": 485,
    "before": "if (to >= 0) return GOTO | to;",
    "after": "if (to > 0) return GOTO | to;",
    "verdict": "equivalent",
@@ -1680,9 +1776,21 @@
    ]
   },
   {
-   "id": "f6ec175c65",
+   "id": "54e05b7d8e",
+   "op": "ROR",
+   "line": 498,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "6a42d6f964",
    "op": "CON",
-   "line": 405,
+   "line": 498,
    "before": "if (to >= 0) return GOTO | to;",
    "after": "if (to >= 1) return GOTO | to;",
    "verdict": "equivalent",
@@ -1692,15 +1800,87 @@
    ]
   },
   {
-   "id": "24b3c71406",
-   "op": "CON",
-   "line": 411,
-   "before": "return 1;",
-   "after": "return 2;",
+   "id": "81745cc3a8",
+   "op": "ROR",
+   "line": 498,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
    "verdict": "equivalent",
-   "reason": "line 411 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
-    "dead-after-throw"
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "eea3b17837",
+   "op": "NEG",
+   "line": 498,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "9e3f8ab97b",
+   "op": "DEL",
+   "line": 501,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "7af4ee04c2",
+   "op": "CON",
+   "line": 523,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to >= 1) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a8d9e08bb1",
+   "op": "ROR",
+   "line": 523,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "b07b9a17b0",
+   "op": "ROR",
+   "line": 523,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "ce2a5db53e",
+   "op": "NEG",
+   "line": 523,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
    ]
   },
   {
@@ -1713,6 +1893,30 @@
    "reason": "f131_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "e5f3f2e46c",
+   "op": "DEL",
+   "line": 526,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "2d2a01ad8a",
+   "op": "DEL",
+   "line": 527,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the paragraph's Goback is caught by the port's one catch and the runTask tail (task not ended) then runs the same caBack.run() and RETURN: the event is emitted once either way, and the repeated caBack.run() (the no-op or the COMMAREA hand-back) rewrites the same bytes (return-tail-deleted)",
+   "tried": [
+    "return-tail-deleted"
    ]
   },
   {
@@ -1773,6 +1977,66 @@
    "reason": "f132_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "0fe7cdbbd5",
+   "op": "CON",
+   "line": 563,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to >= 1) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "1c9d32087f",
+   "op": "ROR",
+   "line": 563,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "4ffc647fb9",
+   "op": "ROR",
+   "line": 563,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "8ade9e7553",
+   "op": "NEG",
+   "line": 563,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), and the harness plans no such condition on this command (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "c73a331cf7",
+   "op": "DEL",
+   "line": 566,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
    ]
   },
   {

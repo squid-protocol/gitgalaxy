@@ -16,6 +16,8 @@ Records of different copybooks become one class (`merged` lists the other declar
 the same bytes and types (nested records included), at least two named items, the same names once each record's
 own prefix and the hyphens are gone (a day / month / year triple also matches DD to DAY and so on), and the same 88
 values. Two different reviewed class names keep them apart. What is close but fails is listed in `near_matches`.
+When several classes compute one name, each one only programs declare is prefixed with the program declaring it
+(`Lgicvs01CaArea`); copybook classes and any that still clash are numbered.
 A merged date triple is `Date` plus its order (`DateDmy`) whatever an earlier seeded name said.
 
 A group a program declares itself (no COPY inside, not FILLER) is in the plan only when it is, by the same rule, the
@@ -79,9 +81,16 @@ def _literal(v: tuple) -> str:
 _STATUS_WIDTH = 8  # a literal longer than this (or with a blank in it) is message text, not a status
 
 
+def _table(it: L.Item) -> bool:
+    """The item has an OCCURS (the parser gives every other item 1)."""
+    return (it.occurs or 1) > 1 or it.occurs_min is not None
+
+
 class _Reader:
     """One program's records, added to `found`: (copybook, declaring line, level) -> program -> instances; the groups
-    it declares itself go to `own_groups`, keyed the same way by the program."""
+    it declares itself go to `own_groups`, keyed the same way by the program. `units`: (program, group name) -> the
+    keys a group of that name stands for (None: it is no member's record). `keyed`: the keys of the groups some
+    program of the estate names as a record key; a member's is a record of its own even when nested."""
 
     def __init__(
         self,
@@ -92,11 +101,16 @@ class _Reader:
         found: dict,
         own_groups: dict,
         uses: dict[int, dict] | str = "",
+        units: dict[tuple[str, str], set[str | None]] | None = None,
+        keyed: set[str] | None = None,
     ) -> None:
         self.uses = uses  # shared_literals.literal_uses of the program, or why it could not be read
         self.root, self.program, self.own = root, program, str(program_file)
         self.excluded, self.found, self.own_groups = excluded, found, own_groups
+        self.units = {} if units is None else units
+        self.keyed = set() if keyed is None else keyed
         self.loose: dict[str, dict[tuple[int, int], L.Item]] = {}
+        self.tops: dict[str, dict[tuple[int, int], L.Item]] = {}  # a member's groups directly under the program's
 
     def rel(self, path: str) -> str:
         return Path(os.path.relpath(Path(path).resolve(), self.root.resolve())).as_posix()
@@ -111,24 +125,107 @@ class _Reader:
     def key(self, it: L.Item) -> str:
         return f"{self.rel(it.src_file)}#{it.src_line}#{it.level}"
 
+    def key_of(self, it: L.Item) -> str | None:
+        """The plan key of a group used as a record key: a member's, or one the program's own text declares whole."""
+        if it.name == "FILLER":
+            return None
+        if it.src_file == self.own:
+            return (
+                None if any(x.src_file != self.own for x in it.walk()) else f"{self.program}#{it.src_line}#{it.level}"
+            )
+        return self.key(it) if self.member(it) else None
+
+    def key_units(self, groups: dict[str, L.Item]) -> None:
+        """A key group is read as a unit: its name stands for its record (a wrapper's copybook record stays)."""
+        for name, it in groups.items():
+            key = self.key_of(it)
+            if key and self.units.get((self.program, name), {None}) == {None}:
+                self.units[(self.program, name)] = {key}
+
+    def area_units(self, groups: dict[str, L.Item]) -> set[str]:
+        """The keys of the program's own groups that an I/O verb takes as one area and that stand for no member's
+        record: each is a record. One declared whole is already noted; a wrapper of several members is noted here,
+        referencing their records. Refused: items of its own beside a COPY, an OCCURS member, no named item."""
+        out: set[str] = set()
+        for name, it in groups.items():
+            place = (self.program, name)
+            if it.src_file != self.own or it.name == "FILLER" or self.units.get(place, {None}) != {None}:
+                continue
+            if all(x is it or x.name == "FILLER" for x in it.walk()):  # a line of literals
+                continue
+            key = self.key_of(it)
+            if key is None:
+                if not all(c.src_file != self.own and self.member(c) and not _table(c) for c in it.children):
+                    continue
+                key = f"{self.program}#{it.src_line}#{it.level}"
+                fields = self.fields(it, it.children)
+                for f in fields:  # a member with no group of its own is named for the member
+                    if f.get("record", "").endswith("#0#0"):
+                        f["cobol"] = Path(f["record"].rsplit("#", 2)[0]).stem.upper()
+                self.own_group(key, it, fields)
+            self.units[place] = {key}
+            out.add(key)
+        return out
+
     def read(self, records: list[L.Item]) -> None:
         for record in records:
             for it in record.walk():
                 if not self.member(it):
                     self.declared(it)
+                    self.unit(it)
                     continue
                 root = it.parent is None or it.parent.src_file != it.src_file
-                if it.children and (root or it.redefines):
+                if it.children and it.parent is not None and it.parent.src_file == self.own:
+                    self.tops.setdefault(it.src_file, {}).setdefault((it.src_line, it.level), it)
+                if it.children and (root or it.redefines or self.key(it) in self.keyed):
                     self.add(
                         self.key(it), it.src_file, it.name, self.fields(it, it.children), self.extent(it), it.redefines
                     )
                 elif root and not it.children:
                     self.loose.setdefault(it.src_file, {}).setdefault((it.src_line, it.level), it)
-        for src, items in sorted(self.loose.items()):
-            ordered = [items[k] for k in sorted(items)]
-            first = ordered[0]
-            fields = [self.field(it, first.offset if it.record is first.record else None) for it in ordered]
-            self.add(f"{self.rel(src)}#0#0", src, Path(src).stem.upper(), fields, None, None)
+        for src in sorted({*self.loose, *self.tops}):
+            self.headerless(src)
+
+    def headerless(self, src: str) -> None:
+        """A member with no one group of its own, as one record: its loose items and, under a program's group, its
+        groups too (each a reference to that group's record)."""
+        loose, tops = self.loose.get(src, {}), self.tops.get(src, {})
+        if not loose and len(tops) < 2:
+            return
+        items = {**tops, **loose}
+        ordered = [items[k] for k in sorted(items)]
+        first = ordered[0]
+        fields = []
+        for it in ordered:
+            base = first.offset if it.record is first.record else None
+            if not it.children:
+                fields.append(self.field(it, base))
+                continue
+            ref = {"cobol": it.name, "record": self.key(it), "offset": None if base is None else it.offset - base}
+            if _table(it):
+                ref["occurs"] = it.occurs
+            if it.redefines:
+                ref["redefines"] = it.redefines
+            fields.append(ref)
+        self.add(f"{self.rel(src)}#0#0", src, Path(src).stem.upper(), fields, None, None)
+
+    def unit(self, it: L.Item) -> None:
+        """A program's group holding one member's items and nothing else is that member's record, so the group read
+        or written is that record. Items of its own, several members or an OCCURS: it is not."""
+        if it.src_file != self.own or it.name == "FILLER":
+            return
+        key = None
+        if it.children and not _table(it):
+            src = it.children[0].src_file
+            whole = all(c.src_file == src and self.member(c) for c in it.children) and not any(
+                x.src_file == self.own for c in it.children for x in c.walk()
+            )
+            only = it.children[0]
+            if whole and len(it.children) == 1 and only.children:
+                key = None if _table(only) else self.key(only)
+            elif whole:
+                key = f"{self.rel(src)}#0#0"
+        self.units.setdefault((self.program, it.name.upper()), set()).add(key)
 
     def declared(self, it: L.Item) -> None:
         """A named group the program's own text declares whole (one holding a COPY is left to its member)."""
@@ -136,12 +233,14 @@ class _Reader:
             return
         if any(x.src_file != self.own for x in it.walk()):
             return
+        self.own_group(f"{self.program}#{it.src_line}#{it.level}", it, self.fields(it, it.children))
+
+    def own_group(self, key: str, it: L.Item, fields: list[dict]) -> None:
         within, up = "", it.parent
         while up is not None:
             within, up = f"{up.name}/{within}", up.parent
-        entry = {"copybook": self.program, "cobol": it.name, "fields": self.fields(it, it.children),
+        entry = {"copybook": self.program, "cobol": it.name, "fields": fields,
                  "size": self.extent(it), "redefines": it.redefines, "program": True, "within": within}  # fmt: skip
-        key = f"{self.program}#{it.src_line}#{it.level}"
         self.own_groups.setdefault(key, {}).setdefault(self.program, []).append(entry)
 
     def extent(self, group: L.Item) -> int:
@@ -167,9 +266,11 @@ class _Reader:
                     ref = self.key(c) if c.children else f"{self.rel(c.src_file)}#0#0"
                     if not any(f.get("record") == ref for f in out):
                         out.append({"cobol": c.name, "record": ref, "offset": c.offset - group.offset})
-            elif c.children and c.redefines and c.src_file != self.own:  # a variant: a record of its own
-                out.append({"cobol": c.name, "record": self.key(c), "offset": c.offset - group.offset,
-                            "redefines": c.redefines})  # fmt: skip
+            elif c.children and c.src_file != self.own and (c.redefines or self.key(c) in self.keyed):
+                nested = {"cobol": c.name, "record": self.key(c), "offset": c.offset - group.offset}
+                if c.redefines:  # a variant: a record of its own
+                    nested["redefines"] = c.redefines
+                out.append(nested)
             else:
                 out.append(self.field(c, group.offset))
         return out
@@ -267,12 +368,17 @@ def _field_name(cobol: str, prefix: str) -> str:
     return name + "Value" if name in _JAVA_WORDS else name
 
 
+# words that say what kind of thing a group is, not which one
+_GENERIC_WORDS = frozenset({"AREA", "DATA", "KEY", "MSG", "REC", "RECORD"})
+
+
 def _class_name(cobol: str, prefix: str) -> str:
     words = cobol.split("-")
     if len(words) > 1 and words[-1] in ("RECORD", "REC", "RECD"):
         words = words[:-1]
     rest = _strip("-".join(words), prefix).split("-")
-    if len(prefix) > 3 and len(rest) == 1:  # ACCOUNT-DATA stays AccountData, not Data
+    # ACCOUNT-DATA stays AccountData, not Data; CA-AREA stays CaArea, not Area
+    if len(rest) == 1 and (len(prefix) > 3 or rest[0] in _GENERIC_WORDS):
         rest = words
     return java_class_base("_".join(rest), prefix="Record")
 
@@ -282,6 +388,11 @@ def _package(copybook: str) -> str:
     if seg[:1].isdigit():
         seg = "m" + seg
     return "domain." + (seg + "_" if seg in _JAVA_WORDS else seg)
+
+
+# java.lang names a record of this class would hide
+_JDK_NAMES = frozenset({"Character", "Error", "Exception", "Integer", "Module", "Object", "Process", "Record",
+                        "String", "System", "Thread"})  # fmt: skip
 
 
 def _unique(name: str, taken: set[str]) -> str:
@@ -334,13 +445,24 @@ class _Likeness:
         self.values = json.dumps(_value_sets(fields))
 
 
-def _merge_sets(pending: list[tuple], likeness: list[_Likeness], keys: dict, gloss: _Glossary) -> list[list[int]]:
-    """The indexes of `pending` that are one class each, in the order their first member appears."""
+def _merge_sets(
+    pending: list[tuple], likeness: list[_Likeness], keys: dict, gloss: _Glossary, areas: set[str]
+) -> list[list[int]]:
+    """The indexes of `pending` that are one class each, in the order their first member appears. One named item is
+    too little to tell records apart, except for the programs' I/O `areas` of one name (and at most one copybook's)."""
     buckets: dict[tuple, list[int]] = {}
-    for i, (_, _, conflict, _, _) in enumerate(pending):
+    thin: dict[tuple, list[int]] = {}
+    for i, (rid, _, conflict, _, v) in enumerate(pending):
         x = likeness[i]
         if not conflict and len(x.tails) > 1:
             buckets.setdefault((x.layout, tuple(x.tails), x.values), []).append(i)
+        elif not conflict and x.tails and (rid in areas or not v.get("program")):
+            thin.setdefault((x.layout, tuple(x.tails), x.values, v["cobol"]), []).append(i)
+    for key, members in thin.items():
+        if sum(not pending[i][4].get("program") for i in members) > 1:  # two copybooks' records stay two
+            members = [i for i in members if pending[i][4].get("program")]
+        if any(pending[i][0] in areas for i in members):
+            buckets[key] = members
     sets: list[list[int]] = []
     for members in buckets.values():
         reviewed = {i: gloss.reviewed(keys[pending[i][0]]) for i in members}
@@ -353,12 +475,16 @@ def _merge_sets(pending: list[tuple], likeness: list[_Likeness], keys: dict, glo
     return sorted(sets, key=min)
 
 
-def _planned(sets: list[list[int]], pending: list) -> list[list[int]]:
+def _planned(sets: list[list[int]], pending: list, keyed: set[str]) -> list[list[int]]:
     """`sets` without program-private storage: a class only programs declare holds their level 01 groups, two
-    programs' at least."""
+    programs' at least, or a record key or I/O area (`keyed`)."""
     out: list[list[int]] = []
     for members in sets:
-        if all(pending[i][4].get("program") for i in members):
+        # a variant's id is its key and "/n"
+        used = [i for i in members if keyed & {pending[i][0], pending[i][0].rpartition("/")[0]}]
+        if all(pending[i][4].get("program") for i in members) and used:
+            members = [i for i in members if i in used or not pending[i][4]["within"]]
+        elif all(pending[i][4].get("program") for i in members):
             members = [i for i in members if not pending[i][4]["within"]]
             if len({pending[i][4]["copybook"] for i in members}) < 2:
                 continue
@@ -431,7 +557,9 @@ def _name_fields(
     others = [[_field_keys(p, fs[i]) for p, fs in mirrors] for i in range(len(fields))]
     keys = [own + [k for ks in other for k in ks] for own, other in zip(mine, others, strict=True)]
     wanted = [fixed.get(f["cobol"]) for f in fields]
-    taken = {java for java in (gloss.kept(k, w) for k, w in zip(keys, wanted, strict=True)) if java}
+    # a group's class can be filed under the same path as the field holding it: its name is no field's
+    named = [[k for k in ks if gloss.previous.get(k, {}).get("kind") != "class"] for ks in keys]
+    taken = {java for java in (gloss.kept(k, w) for k, w in zip(named, wanted, strict=True)) if java}
     for i, (f, ks) in enumerate(zip(fields, keys, strict=True)):
         aliases = sorted(f.pop("aliases", set()) - {f["cobol"]})
         if aliases:
@@ -442,7 +570,7 @@ def _name_fields(
         filed = [mine[i][0], *(other[0] for other in others[i])]
         java = ""
         if f["cobol"] != "FILLER":
-            java = gloss.kept(ks, wanted[i]) or _unique(wanted[i] or _field_name(f["cobol"], prefix), taken)
+            java = gloss.kept(named[i], wanted[i]) or _unique(wanted[i] or _field_name(f["cobol"], prefix), taken)
             f["java"] = java
             for k in filed:
                 gloss.put(k, java, "field")
@@ -491,7 +619,49 @@ def _name_fields(
             _name_fields(f["fields"], mine[i][0], prefix, owner, gloss, below, fixed)
 
 
-def _plan_records(found: dict, own_groups: dict, previous: dict | None) -> tuple[list[dict], list[dict], dict]:
+def _unit_classes(
+    units: dict[tuple[str, str], set[str | None]], by_key: dict[str, list[dict]], records: list[dict]
+) -> dict[tuple[str, str], str]:
+    """(program, group name) -> the class of the one record every group of that name in the program is."""
+    java = {i: r["java"] for r in records for i in (r["id"], *(m["id"] for m in r.get("merged", [])))}
+    out: dict[tuple[str, str], str] = {}
+    for (program, area), keys in units.items():
+        key = next(iter(keys)) if len(keys) == 1 else None
+        rids = [
+            key if n == 1 else f"{key}/{n}"
+            for n, v in enumerate(by_key.get(key or "", []), 1)
+            if program in v["programs"]
+        ]
+        if len(rids) == 1 and rids[0] in java:  # a program with two layouts of the member names neither
+            out[(program, area)] = java[rids[0]]
+    return out
+
+
+def _computed_name(members: list[int], pending: list, likeness: list[_Likeness]) -> tuple[int, str, bool, str]:
+    """(lead, prefix, is a date, name) of one class, from its records alone."""
+    # a copybook's declaration stands for the class, the one most programs copy
+    lead = max(members, key=lambda i: (not pending[i][4].get("program"), len(pending[i][4]["programs"]), -i))
+    rid, v = pending[lead][0], pending[lead][4]
+    date = likeness[lead].date if len(members) > 1 else []
+    # a REDEFINES prefix, or the date's qualifier, is dropped from the names
+    own = v["fields"]
+    if rid.endswith("#0#0"):  # the groups a whole member also references do not rename its own items
+        own = [f for f in own if "record" not in f] or own
+    prefix = _prefix(own)
+    if date:
+        return lead, prefix, True, "Date" + "".join(part[0] for part in date).title()
+    java = _class_name(v["cobol"].removeprefix("WS-") if v.get("program") else v["cobol"], prefix)
+    return lead, prefix, False, java + "Record" if java in _JDK_NAMES else java
+
+
+def _plan_records(
+    found: dict,
+    own_groups: dict,
+    previous: dict | None,
+    units: dict[tuple[str, str], set[str | None]],
+    keyed: set[str],
+    areas: set[str],
+) -> tuple[list[dict], list[dict], dict, dict[tuple[str, str], str]]:
     gloss = _Glossary(previous)
     records: list[dict] = []
     ids: dict[str, str] = {}  # the record key -> the id of its first variant
@@ -512,20 +682,32 @@ def _plan_records(found: dict, own_groups: dict, previous: dict | None) -> tuple
             rid = key if n == 1 else f"{key}/{n}"
             ids.setdefault(key, rid)
             pending.append((rid, n, len(variants) > 1, aliases, v))
-    keys = {
-        rid: [f"{v['copybook']}/{v.get('within', '')}{name}" for name in (v["cobol"], *aliases)]
-        for rid, _, _, aliases, v in pending
-    }
+    keys = {}
+    # the paths of the programs' groups that are I/O areas or keys: what they nest is their field too
+    units_of = tuple(
+        f"{v['copybook']}/{v['within']}{v['cobol']}/"
+        for rid, *_, v in pending
+        if v.get("program") and (keyed | areas) & {rid, rid.rpartition("/")[0]}
+    )
+    for rid, _, _, aliases, v in pending:
+        # a nested program group's path is also its parent's field: its class is filed apart
+        own_ids = {rid, rid.rpartition("/")[0]}
+        apart = ""
+        if v.get("within"):
+            if keyed & own_ids:
+                apart = "#key"
+            elif areas & own_ids or f"{v['copybook']}/{v['within']}".startswith(units_of):
+                apart = "#io"
+        keys[rid] = [f"{v['copybook']}/{v.get('within', '')}{name}{apart}" for name in (v["cobol"], *aliases)]
     likeness = [_Likeness(v, by_key) for *_, v in pending]  # before any merge changes the fields
-    sets = _planned(_merge_sets(pending, likeness, keys, gloss), pending)
-    for members in sets:
-        # a copybook's declaration stands for the class, the one most programs copy
-        lead = max(members, key=lambda i: (not pending[i][4].get("program"), len(pending[i][4]["programs"]), -i))
+    sets = _planned(_merge_sets(pending, likeness, keys, gloss, areas), pending, keyed | areas)
+    computed_names = [_computed_name(members, pending, likeness) for members in sets]
+    taken_by = Counter(name for *_, name in computed_names)
+    for members, (lead, prefix, is_date, name) in zip(sets, computed_names, strict=True):
         rid, n, conflict, aliases, v = pending[lead]
         rest = [pending[i] for i in members if i != lead]
         every = [k for i in members for k in keys[pending[i][0]]]  # copybook order: the first earlier name wins
-        date = likeness[lead].date if rest else []
-        computed = "Date" + "".join(part[0] for part in date).title() if date else None
+        date = likeness[lead].date if is_date else []
         mirrors, fixed = [], {}
         for other_rid, _, _, _, other in rest:
             ids[other_rid] = rid
@@ -535,14 +717,14 @@ def _plan_records(found: dict, own_groups: dict, previous: dict | None) -> tuple
                 part = _DATE_PARTS.get(f["cobol"].rpartition("-")[2])  # a FILLER separator is no part
                 if part:
                     fixed[f["cobol"]] = part.lower()
-        # a REDEFINES prefix, or the date's qualifier, is dropped from the names
-        prefix = _prefix(v["fields"])
         for _, fields in mirrors:
             _merge(v["fields"], fields)
-        base = gloss.kept(every, computed)
+        base = gloss.kept(every, name if is_date else None)
         if base is None:
-            named = v["cobol"].removeprefix("WS-") if v.get("program") else v["cobol"]
-            java = _unique(computed or _class_name(named, prefix), gloss.classes)
+            # programs' own records of one name: a number says nothing, the declaring program says which
+            if v.get("program") and not is_date and taken_by[name] > 1:
+                name = java_class_base(Path(v["copybook"]).stem.lower()) + name
+            java = _unique(name, gloss.classes)
         else:  # the reviewed name is the first variant's; a conflicting layout is told apart by its number
             java = base if n == 1 else _unique(f"{base}{n}", gloss.classes)
         if n == 1:
@@ -567,7 +749,7 @@ def _plan_records(found: dict, own_groups: dict, previous: dict | None) -> tuple
         records.append(record)
     _resolve_references(records, ids)
     near = _near_matches(sets, pending, likeness, [r["java"] for r in records])
-    return records, near, {"names": dict(sorted(gloss.names.items()))}
+    return records, near, {"names": dict(sorted(gloss.names.items()))}, _unit_classes(units, by_key, records)
 
 
 def _resolve_references(records: list[dict], ids: dict[str, str]) -> None:
@@ -587,7 +769,9 @@ def _resolve_references(records: list[dict], ids: dict[str, str]) -> None:
         walk(r["fields"], set(r["programs"]))
 
 
-def _plan_adapters(scans: dict, records: list[dict], glossary: dict) -> tuple[list[dict], dict]:
+def _plan_adapters(
+    scans: dict, records: list[dict], glossary: dict, units: dict[tuple[str, str], str]
+) -> tuple[list[dict], dict]:
     """The adapters, named after the records so no record's name moves."""
     gloss = _Glossary(glossary)
     gloss.classes.update(r["java"] for r in records)
@@ -598,7 +782,7 @@ def _plan_adapters(scans: dict, records: list[dict], glossary: dict) -> tuple[li
         keys = [f"adapter:{key}"]
         return gloss.put(keys[0], gloss.kept(keys, computed) or _unique(computed, gloss.classes), "class")
 
-    adapters = A.plan_adapters(scans, records, name_class)
+    adapters = A.plan_adapters(scans, records, name_class, units)
     return adapters, {"names": dict(sorted(gloss.names.items()))}
 
 
@@ -616,6 +800,10 @@ def seed(
     unreadable: list[dict] = []
     scans: dict[str, dict] = {}
     unscanned: list[dict] = []
+    units: dict[tuple[str, str], set[str | None]] = {}
+    keyed: set[str] = set()
+    areas: set[str] = set()
+    parsed: list[tuple[_Reader, list[L.Item], dict, dict]] = []
     with tempfile.TemporaryDirectory(prefix="shared-domain-") as tmp:
         bms = Path(tmp).resolve()
         screens = set(S.bms_copybooks(_files(root, (".bms",)), bms))
@@ -638,13 +826,22 @@ def seed(
                 uses: dict[int, dict] | str = SL.literal_uses(lines, records)
             except Exception as e:  # its fields are not candidates; the plan says why
                 uses = f"{name} not read ({type(e).__name__})"
-            _Reader(root, name, path, screens, found, own_groups, uses).read(records)
+            reader = _Reader(root, name, path, screens, found, own_groups, uses, units, keyed)
+            groups: dict[str, L.Item] = {}
+            io_groups: dict[str, L.Item] = {}
             try:
                 scans[name] = A.scan(lines, records)
+                groups, io_groups = scans[name]["key_groups"], scans[name]["area_groups"]
+                keyed.update(k for k in map(reader.key_of, groups.values()) if k)
             except Exception as e:  # its records stay in the plan; its resources are listed as not read
                 unscanned.append({"program": name, "reason": f"{type(e).__name__}: {e}".replace(str(bms), "<bms>")})
-    planned, near, glossary = _plan_records(found, own_groups, previous)
-    adapters, glossary = _plan_adapters(scans, planned, glossary)
+            parsed.append((reader, records, groups, io_groups))
+        for reader, records, groups, io_groups in parsed:  # every program's keys are known before any record is read
+            reader.read(records)
+            reader.key_units(groups)
+            areas |= reader.area_units(io_groups)
+    planned, near, glossary, classes = _plan_records(found, own_groups, previous, units, keyed, areas)
+    adapters, glossary = _plan_adapters(scans, planned, glossary, classes)
     packages: dict[str, list[str]] = {}
     for r in (*planned, *adapters):
         packages.setdefault(r["package"], []).append(r["java"])
@@ -708,6 +905,11 @@ def _field_lines(fields: list[dict], depth: int) -> list[str]:
     return out
 
 
+def _areas(found: list[dict]) -> str:
+    named = [f"`{x['cobol']}`" + (f" (`{x['record']}`)" if x.get("record") else "") for x in found[:_SHOWN]]
+    return ", ".join(named)
+
+
 def _adapter_lines(plan: dict, wanted: set[str], written: dict[str, list[str]]) -> list[str]:
     """The adapters the case's programs use, and what could not be given one."""
     out: list[str] = []
@@ -722,8 +924,8 @@ def _adapter_lines(plan: dict, wanted: set[str], written: dict[str, list[str]]) 
             out.append(f"**Already written:** `{path}`. Reuse or extend it; its name and package win.")
         out.append("")
         for op in a["operations"]:
-            areas = [f"`{x['cobol']}`" + (f" (`{x['record']}`)" if x.get("record") else "") for x in op["areas"]]
-            more = f" with {', '.join(areas[:_SHOWN])}" if areas else ""
+            more = f" with {_areas(op['areas'])}" if op["areas"] else ""
+            more += f", keyed by {_areas(op['keys'])}" if op.get("keys") else ""
             here = "" if wanted & set(op["programs"]) else " (other programs only)"
             out.append(f"- `{op['java']}`: `{op['verb']}`{more}{here}")
     if out:

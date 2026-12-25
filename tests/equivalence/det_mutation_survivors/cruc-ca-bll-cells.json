@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -460,6 +460,18 @@
    ]
   },
   {
+   "id": "4288629602",
+   "op": "CON",
+   "line": 147,
+   "before": "f9_WS_ITEM = Cobol.text(Field.alphanumeric(s_WS_ITEM, 0, 12, false), CS);",
+   "after": "f9_WS_ITEM = Cobol.text(Field.alphanumeric(s_WS_ITEM, 0, 13, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f9_WS_ITEM() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "058764d140",
    "op": "NEG",
    "line": 153,
@@ -493,6 +505,18 @@
    "reason": "paragraph() is called only for a HANDLE ABEND label, and the program has none (survivor_attack.py facts: flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "33c3ae05a9",
+   "op": "DEL",
+   "line": 158,
+   "before": "f8_WS_IMG = Cobol.text(Field.alphanumeric(s_WS_IMG, 0, 1, false), CS);",
+   "after": "/* f8_WS_IMG = Cobol.text(Field.alphanumeric(s_WS_IMG, 0, 1, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f8_WS_IMG() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {

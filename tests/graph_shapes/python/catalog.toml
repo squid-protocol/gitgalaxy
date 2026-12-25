@@ -1546,12 +1546,10 @@ expect = ["app.py:main -> helpers.py:fetch_rows"]
 [[case]]
 id = "CALL-PY-099"
 kind = "call"
-title = "a stdlib module function (sys.exit) draws an edge to a same-named method of an imported repo class (false edge today)"
+title = "a stdlib module function (sys.exit) draws no edge to a same-named method of an imported repo class"
 shape = "call:attribute"
-status = "gap"
-issue = 10712
+status = "supported"
 expect = ["app.py:main -> util.py:go"]
-observed = ["app.py:main -> util.py:exit", "app.py:main -> util.py:go"]
 [case.files]
 "app.py" = "import sys\n\nimport util\n\n\ndef main():\n    util.go()\n    sys.exit(1)\n"
 "util.py" = "def go():\n    return 1\n\n\nclass Ctx:\n    def exit(self, code=0):\n        return code\n"
@@ -1559,12 +1557,10 @@ observed = ["app.py:main -> util.py:exit", "app.py:main -> util.py:go"]
 [[case]]
 id = "CALL-PY-100"
 kind = "call"
-title = "a method on a stdlib object built locally (threading.Event) draws an edge to a same-named repo method (false edge today)"
+title = "a method on a stdlib object built locally (threading.Event) draws no edge to a same-named repo method"
 shape = "call:attribute"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = ["app.py:main -> util.py:Jar"]
-observed = ["app.py:main -> util.py:Jar", "app.py:main -> util.py:set"]
 [case.files]
 "app.py" = "import threading\n\nfrom util import Jar\n\n\ndef main():\n    done = threading.Event()\n    Jar()\n    done.set()\n"
 "util.py" = "class Jar:\n    def set(self, key, value):\n        return key\n"
@@ -1572,12 +1568,10 @@ observed = ["app.py:main -> util.py:Jar", "app.py:main -> util.py:set"]
 [[case]]
 id = "CALL-PY-101"
 kind = "call"
-title = "a method on a logging.Logger draws an edge to a same-named repo method (false edge today)"
+title = "a method on a logging.Logger draws no edge to a same-named repo method"
 shape = "call:attribute"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = ["app.py:main -> util.py:Headers"]
-observed = ["app.py:main -> util.py:Headers", "app.py:main -> util.py:info"]
 [case.files]
 "app.py" = "import logging\n\nfrom util import Headers\n\nlogger = logging.getLogger(__name__)\n\n\ndef main():\n    Headers()\n    logger.info(\"sent\")\n"
 "util.py" = "class Headers:\n    def info(self):\n        return 1\n"
@@ -1585,12 +1579,10 @@ observed = ["app.py:main -> util.py:Headers", "app.py:main -> util.py:info"]
 [[case]]
 id = "CALL-PY-102"
 kind = "call"
-title = "a method on a pathlib.Path draws an edge to a same-named repo function (false edge today)"
+title = "a method on a pathlib.Path draws no edge to a same-named repo function"
 shape = "call:attribute"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = ["app.py:main -> util.py:open_file", "util.py:open_file -> util.py:LazyFile"]
-observed = ["app.py:main -> util.py:open", "app.py:main -> util.py:open_file", "util.py:open_file -> util.py:LazyFile"]
 [case.files]
 "app.py" = "import pathlib\n\nfrom util import open_file\n\n\ndef main(name):\n    open_file(name)\n    p = pathlib.Path(name)\n    return p.open()\n"
 "util.py" = "class LazyFile:\n    def open(self):\n        return 1\n\n\ndef open_file(name):\n    return LazyFile()\n"
@@ -1598,12 +1590,252 @@ observed = ["app.py:main -> util.py:open", "app.py:main -> util.py:open_file", "
 [[case]]
 id = "CALL-PY-103"
 kind = "call"
-title = "a third-party module function (PIL Image.open) draws an edge to a same-named repo function (false edge today)"
+title = "a third-party module function (PIL Image.open) draws no edge to a same-named repo function"
 shape = "call:attribute"
-status = "gap"
-issue = 10712
+status = "supported"
 expect = ["app.py:main -> util.py:go"]
-observed = ["app.py:main -> util.py:go", "app.py:main -> util.py:open"]
 [case.files]
 "app.py" = "from PIL import Image\n\nimport util\n\n\ndef main(name):\n    util.go()\n    return Image.open(name)\n"
 "util.py" = "def go():\n    return 1\n\n\nclass LazyFile:\n    def open(self):\n        return 1\n"
+
+[[case]]
+id = "CALL-PY-104"
+kind = "call"
+title = "a recursive function written inside a method draws no edge to a same-named function of another file"
+shape = "call:name"
+status = "supported"
+expect = ["app.py:sort -> app.py:visit"]
+[case.files]
+"app.py" = "class Tree:\n    def sort(self, root):\n        def visit(node):\n            for child in node:\n                visit(child)\n\n        visit(root)\n"
+"util.py" = "def visit(tokens):\n    return tokens\n"
+
+[[case]]
+id = "CALL-PY-105"
+kind = "call"
+title = "a third-party module under an import alias (np.array) draws no edge to a same-named repo function"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> util.py:go"]
+[case.files]
+"app.py" = "import numpy as np\n\nimport util\n\n\ndef main(rows):\n    util.go()\n    return np.array(rows)\n"
+"util.py" = "def go():\n    return 1\n\n\ndef array(rows):\n    return rows\n"
+
+[[case]]
+id = "CALL-PY-106"
+kind = "call"
+title = "a method on a stdlib object bound by with (tempfile) draws no edge to a same-named repo method"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> util.py:Jar"]
+[case.files]
+"app.py" = "import tempfile\n\nfrom util import Jar\n\n\ndef main(data):\n    Jar()\n    with tempfile.NamedTemporaryFile() as out:\n        out.write(data)\n"
+"util.py" = "class Jar:\n    def write(self, data):\n        return data\n"
+
+[[case]]
+id = "CALL-PY-107"
+kind = "call"
+title = "a repo object returned by a lower-case stdlib function (copy.copy) keeps its method call edge"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> util.py:Jar", "app.py:main -> util.py:store"]
+[case.files]
+"app.py" = "import copy\n\nfrom util import Jar\n\n\ndef main(value):\n    jar = copy.copy(Jar())\n    jar.store(value)\n"
+"util.py" = "class Jar:\n    def store(self, value):\n        return value\n"
+
+[[case]]
+id = "CALL-PY-108"
+kind = "call"
+title = "a stdlib object held in self.x by one method (threading.Event) draws no edge from another to a same-named repo method"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:run -> util.py:go"]
+[case.files]
+"app.py" = "import threading\n\nimport util\n\n\nclass Job:\n    def __init__(self):\n        self.done = None\n\n    def start(self):\n        self.done = threading.Event()\n\n    def run(self):\n        util.go()\n        self.done.set()\n"
+"util.py" = "def go():\n    return 1\n\n\nclass Jar:\n    def set(self, key=None):\n        return key\n"
+
+[[case]]
+id = "CALL-PY-109"
+kind = "call"
+title = "a lower-case stdlib factory's object (collections.deque) draws no edge to a same-named repo method"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> util.py:go"]
+[case.files]
+"app.py" = "from collections import deque\n\nimport util\n\n\ndef main():\n    util.go()\n    pending = deque()\n    pending.append(1)\n"
+"util.py" = "def go():\n    return 1\n\n\nclass Log:\n    def append(self, row):\n        return row\n"
+
+[[case]]
+id = "CALL-PY-110"
+kind = "call"
+title = "a stdlib class method's object (datetime.datetime.now) draws no edge to a same-named repo method"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:main -> util.py:go"]
+[case.files]
+"app.py" = "import datetime\n\nimport util\n\n\ndef main():\n    util.go()\n    started = datetime.datetime.now()\n    return started.replace(microsecond=0)\n"
+"util.py" = "def go():\n    return 1\n\n\nclass Text:\n    def replace(self, old, new):\n        return new\n"
+
+[[case]]
+id = "CALL-PY-111"
+kind = "call"
+title = "a lock held in a class-body attribute is not the repo's class"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    lock = threading.Lock()\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-112"
+kind = "call"
+title = "a class-body attribute read through cls is not the repo's class"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    lock = threading.Lock()\n\n    @classmethod\n    def run(cls):\n        cls.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-113"
+kind = "call"
+title = "an inherited outside class-body attribute"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Base:\n    lock = threading.Lock()\n\nclass Guard(Base):\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-114"
+kind = "call"
+title = "a class-body attribute built by a repo class still calls it"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.py:<module> -> util.py:Token", "app.py:run -> util.py:acquire"]
+[case.files]
+"app.py" = "from util import Token\n\nclass Guard:\n    lock = Token()\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-115"
+kind = "call"
+title = "a method rebinding a class-body attribute to a repo object keeps the call"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.py:run -> util.py:acquire"]
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    lock = threading.Lock()\n\n    def use(self, token):\n        self.lock = token\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-116"
+kind = "call"
+title = "an annotated None placeholder does not hide the outside origin"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    def __init__(self):\n        self.lock: threading.Lock = None\n\n    def start(self):\n        self.lock = threading.Lock()\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-117"
+kind = "call"
+title = "a tuple assignment of self attributes from outside constructors"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\nimport queue\n\nclass Guard:\n    def __init__(self):\n        self.lock, self.jobs = threading.Lock(), queue.Queue()\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-118"
+kind = "call"
+title = "a tuple assignment of self attributes from repo constructors"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.py:__init__ -> util.py:Token", "app.py:run -> util.py:acquire"]
+[case.files]
+"app.py" = "from util import Token\n\nclass Guard:\n    def __init__(self):\n        self.lock, self.other = Token(), Token()\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-119"
+kind = "call"
+title = "a class-body attribute read by the class name is the library's object"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    lock = threading.Lock()\n\ndef run():\n    Guard.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-120"
+kind = "call"
+title = "a class-body attribute read by the class name still calls a repo object"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.py:<module> -> util.py:Token", "app.py:run -> util.py:acquire"]
+[case.files]
+"app.py" = "from util import Token\n\nclass Guard:\n    lock = Token()\n\ndef run():\n    Guard.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-121"
+kind = "call"
+title = "a dataclass field built by an outside default_factory"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\nfrom dataclasses import dataclass, field\n\n@dataclass\nclass Guard:\n    lock: object = field(default_factory=threading.Lock)\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-122"
+kind = "call"
+title = "a dataclass field built by a repo default_factory keeps the call"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.py:run -> util.py:acquire"]
+[case.files]
+"app.py" = "from dataclasses import dataclass, field\nfrom util import Token\n\n@dataclass\nclass Guard:\n    lock: Token = field(default_factory=Token)\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-123"
+kind = "call"
+title = "the later names of a class-body chain hold the library's object"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    first = lock = threading.Lock()\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-124"
+kind = "call"
+title = "a tuple assignment split over lines pairs its outside values"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import threading\n\nclass Guard:\n    def __init__(self):\n        self.lock, self.done = (\n            threading.Lock(),\n            threading.Event(),\n        )\n\n    def run(self):\n        self.lock.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"
+
+[[case]]
+id = "CALL-PY-125"
+kind = "call"
+title = "a lower-case standard-library factory hands back the library's object"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.py" = "import asyncio\n\nclass Guard:\n    def __init__(self):\n        self.loop = asyncio.new_event_loop()\n\n    def run(self):\n        self.loop.acquire()\n"
+"util.py" = "class Token:\n    def acquire(self):\n        pass\n"

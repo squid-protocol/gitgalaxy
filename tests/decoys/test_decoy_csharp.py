@@ -150,6 +150,19 @@ NEGATIVES: list = [
     ("explicit_casts", "if (DEBUG) Log();\n"),
     ("explicit_casts", "lock (Gate) Run();\n"),
     ("explicit_casts", "} else if (IsReady) Run();\n"),
+    # #11123: a `(` glued to a name, an operator keyword or a binary operator after `)` is no cast
+    ("explicit_casts", "var t = typeof(Customer);\n"),
+    ("explicit_casts", "var t = typeof (Customer) ?? x;\n"),
+    ("explicit_casts", "var n = sizeof (int) - 1;\n"),
+    ("explicit_casts", "var v = default(int) - 1;\n"),
+    ("explicit_casts", "M(Name)(x);\n"),
+    ("explicit_casts", "Create<Foo>(Value)(x);\n"),
+    ("explicit_casts", "var n = (Count) - 1;\n"),
+    ("explicit_casts", "var b = (Value) is Customer;\n"),
+    ("explicit_casts", "var r = (Kind) switch { _ => 1 };\n"),
+    ("explicit_casts", "var b = (Value) != null;\n"),
+    ("explicit_casts", "var v = (Value) ?? other;\n"),
+    ("explicit_casts", "public void M(Customer)\nwhere T : new()\n"),
 ]
 
 
@@ -164,6 +177,64 @@ NEGATIVES: list = [
 )
 def test_csharp_import_directive_forms_fire(src: str):
     assert _hits("import", src + "\n") >= 1
+
+
+# #11123: a conversion call is a cast (owner Q1, 2026-12-02)
+CONVERSION_CALLS = [
+    "var n = Convert.ToInt32(s);",
+    "var b = Convert.FromBase64String(s);",
+    "var o = Convert.ChangeType(v, type);",
+    "var ok = Convert.TryFromBase64String(s, span, out n);",
+    "var n = System.Convert.ToDouble(s);",
+    "var n = global::System.Convert.ToByte(s);",
+    "var n = BitConverter.ToInt32(bytes, 0);",
+    "var b = BitConverter.GetBytes(n);",
+    "var l = BitConverter.DoubleToInt64Bits(d);",
+    "var n = int.Parse(s);",
+    "var ok = Int64.TryParse(s, out var n);",
+    "var d = DateTime.ParseExact(s, fmt, null);",
+    "var ok = TimeSpan.TryParseExact(s, fmt, null, out t);",
+    "var g = Guid.Parse(s);",
+    "var e = Enum.Parse<Color>(s);",
+    "var ok = Enum.TryParse(s, out Color c);",
+    "var a = System.Net.IPAddress.Parse(s);",
+    "var t = TimeSpan.FromSeconds(5);",
+    "var d = DateTimeOffset.FromUnixTimeMilliseconds(ms);",
+    "var e = Enum.ToObject(type, 1);",
+    "var c = char.ConvertFromUtf32(n);",
+    "var xs = nodes.Cast<SyntaxNode>();",
+    "var xs = nodes?.Cast<(int, int)>().ToList();",
+]
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "public static int Parse(string s) => 0;",
+        "var t = x.ToString();",
+        "var d = doc.Parse(s);",
+        "var t = CSharpSyntaxTree.ParseText(s);",
+        "var n = my.Convert.ToInt32(s);",
+        "var n = MyConvert.ToInt32(s);",
+        "var f = xs.Select(int.Parse);",
+        "var n = nameof(Convert.ToInt32);",
+        "var xs = nodes.OfType<SyntaxNode>();",
+        "var m = buffer.AsMemory(0);",
+        "Foo((a, b));",
+        "M(x, (A, B));",
+        "var f = xs.Select(((a, b)) => a);",
+        "var n = sizeof(void*) + 1;",
+        "var f = (delegate*<int, void>)) ;",
+        'var s = "int.Parse(x) and Convert.ToInt32(y)";',
+        "// var n = Convert.ToInt32(s);",
+    ],
+)
+def test_csharp_non_conversions_do_not_count(src: str):
+    assert _hits("explicit_casts", src + "\n") == 0
+
+
+def test_csharp_cast_of_a_conversion_call_counts_both():
+    assert _hits("explicit_casts", "var n = (int)Convert.ToDouble(s);\n") == 2
 
 
 @pytest.mark.parametrize(
@@ -187,10 +258,41 @@ def test_csharp_import_directive_forms_fire(src: str):
         ("explicit_casts", "return (Customer) obj;"),
         ("explicit_casts", "foreach (var x in xs) total += (long) x;"),
         ("explicit_casts", "var n = (Customer) obj;"),
-    ],
+        ("explicit_casts", "var n = (uint)i;"),
+        ("explicit_casts", "var o = (object)x;"),
+        ("explicit_casts", "var l = (List<object>)v;"),
+        ("explicit_casts", "var d = (Dictionary<string, List<int>>)v;"),
+        ("explicit_casts", "var s = (Foo?)null;"),
+        ("explicit_casts", "var a = (TKey[])v;"),
+        ("explicit_casts", "var q = (Symbols.PE.Module)m;"),
+        ("explicit_casts", "var g = (global::System.Int32)v;"),
+        ("explicit_casts", "var p = (byte*)ptr;"),
+        ("explicit_casts", "var n = (int)(y);"),
+        ("explicit_casts", "var n = (int)-y;"),
+        ("explicit_casts", 'var t = (string)@"a";'),
+        ("explicit_casts", "var b = (bool)!flag;"),
+        ("explicit_casts", "return(int)x;"),
+        ("explicit_casts", "var v = o as string;"),
+        ("explicit_casts", "var v = o as int?;"),
+        ("explicit_casts", "var v = o as global::System.String;"),
+        # #11123: tuple, function-pointer and pointer casts
+        ("explicit_casts", "var t = ((int, int))o;"),
+        ("explicit_casts", "var t = ((int Id, string Name)) o;"),
+        ("explicit_casts", "var f = (delegate*<int, void>)p;"),
+        ("explicit_casts", "var f = (delegate* unmanaged[Cdecl]<int, void>)p;"),
+        ("explicit_casts", "var p = (void*)ptr;"),
+        ("explicit_casts", "var p = (int*)&value;"),
+        ("explicit_casts", "var n = (int)*p;"),
+    ]
+    + [("explicit_casts", src) for src in CONVERSION_CALLS],
 )
 def test_csharp_every_branch_fires(family: str, src: str):
     assert _hits(family, src + "\n") >= 1
+
+
+@pytest.mark.parametrize("src", ["var x = (TSource)(object)value;", "_keys = (TKey[])(object)elements;"])
+def test_csharp_chained_casts_count_both(src: str):
+    assert _hits("explicit_casts", src + "\n") == 2
 
 
 def test_csharp_nested_block_comment_does_not_nest():

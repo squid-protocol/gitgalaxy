@@ -30,6 +30,7 @@ import re
 import subprocess
 import sys
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -429,6 +430,33 @@ def first_attempt(api: pr_check.Api, job_id: int) -> bool:
         return False
 
 
+# #11754: GitHub ends a job at its time limit as `cancelled`, the same word as a cancel by a newer push; only the
+# job's annotation says which. A rerun of the failed jobs replays the same plan, so a second cap-out is not the runner.
+CAPPED = re.compile(r"has exceeded the maximum execution time of (\S+?)\.?$")
+CAPPED_REPRO = ("cut at its {limit} time limit again: a rerun replays the same plan and cannot pass. Fix the job's size "
+                "(its plan step / timeout); to unblock a full-suite PR, add `shepherd:full` and rerun the WHOLE run")  # fmt: skip
+
+
+def too_short_to_cap(r: dict[str, Any]) -> bool:
+    """A check run that ended within 4.5 min never reached a job's limit (the shortest is 5): its annotations are not
+    read. A newer push cancels dozens of jobs, and each read is an API call. Unknown times are read."""
+    try:
+        start, end = (datetime.fromisoformat(r[k].replace("Z", "+00:00")) for k in ("started_at", "completed_at"))
+    except (KeyError, AttributeError, ValueError):
+        return False
+    return (end - start).total_seconds() < 270
+
+
+def capped_again(api: pr_check.Api, job_id: int) -> str | None:
+    """The time limit a job was cut at on a rerun; None on a first attempt, a plain cancel, or when unreadable."""
+    try:
+        notes = api(f"repos/{REPO_SLUG}/check-runs/{job_id}/annotations")
+        hit = next((m for a in notes if (m := CAPPED.search(a.get("message") or ""))), None)
+    except (SystemExit, KeyError, TypeError, AttributeError):
+        return None
+    return hit.group(1) if hit and not first_attempt(api, job_id) else None
+
+
 def digest(
     n: int,
     api: pr_check.Api = pr_check.gh_api,
@@ -465,11 +493,19 @@ def digest(
         return lazy["pr"]
 
     first = []
+    capped: dict[str, str] = {}
     for name, r in sorted(newest.items()):
         actions = (r.get("app") or {}).get("slug") == "github-actions"
         log = logs(r["id"]) if actions else ""
         ex = extract(log)
         kind = triage(r.get("conclusion") or "", log, ex["tests"], pr.get("mergeable_state"), ex, diff_files)
+        if (
+            actions
+            and r.get("conclusion") == "cancelled"
+            and not too_short_to_cap(r)
+            and (limit := capped_again(api, r["id"]))
+        ):
+            kind, capped[name] = "real", CAPPED_REPRO.format(limit=limit)
         first.append((name, r, ex, kind))
     kinds = {name: kind for name, _, _, kind in first}
     out = []
@@ -495,7 +531,7 @@ def digest(
             kind = "real" if own else "flake"
         out.append({"check": name, "conclusion": r.get("conclusion"), "url": r.get("html_url") or r.get("details_url"),
                     "run_id": int(ids.group(1)) if ids else None, "job_id": int(ids.group(2)) if ids else None,
-                    "triage": kind, "repro": repro(name, ex, kind, stale), **ex})  # fmt: skip
+                    "triage": kind, "repro": capped.get(name) or repro(name, ex, kind, stale), **ex})  # fmt: skip
     return {"number": n, "head_sha": sha, "mergeable_state": pr.get("mergeable_state"), "failed": out}
 
 

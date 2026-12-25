@@ -1418,7 +1418,7 @@ def test_the_stub_browses_an_esds_by_rba_as_cics_does(tmp_path):
             "STARTBR RBA 3000000000 on F: no record starts there",
         ),  # #5055: RBA above 2^31 (32-bit signed wrap)
         (["S:0", "N", "N:6"], "READNEXT RBA 6 on F: no record starts there"),
-        (["s:0"], "STARTBR by key on F, an ESDS"),  # an ESDS browse is by RBA (or through a path)
+        (["s:0"], "STARTBR by key on F, an ESDS / RRDS"),  # an ESDS browse is by RBA (or through a path)
         (["K:0"], "STARTBR RBA on K, not an ESDS"),  # a KSDS by RBA: not modelled
         (["S:0", "n"], "READNEXT by key in an RBA browse of F"),
     ],

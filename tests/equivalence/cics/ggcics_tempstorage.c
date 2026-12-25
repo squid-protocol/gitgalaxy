@@ -55,7 +55,13 @@ int GGCREADQ(gg_cics *c, char *into) {
     int want = next ? (count < 0 ? 0 : ts_next(dir)) + 1 : c->item;
     c->resp2 = 0;
     c->num = 0;
-    if (count < 0) {
+    char qname[20];
+    int fresp, fresp2;
+    trim(c->qname, 16, qname);
+    if (injected("READQ-TS", qname, &fresp, &fresp2)) {  /* #11717: a planned condition; nothing is read */
+        c->resp = fresp;
+        c->resp2 = fresp2;
+    } else if (count < 0) {
         c->resp = QIDERR;
     } else if (want < 1 || want > count) {
         c->resp = ITEMERR;

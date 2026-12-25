@@ -83,6 +83,19 @@ def test_func_start_forms():
     assert _starts(src) == ["a", "b", "`+`", "m", "t", "mm", "toS", "forward", "nested", "`[]=`"]
 
 
+def test_pragma_prototypes_without_a_body_are_not_units():
+    """#11125: an importc / magic prototype is implemented elsewhere and opens no body; a pragma before `=` still does."""
+    src = (
+        'func bitnot*[T: SomeInteger](x: T): T {.magic: "BitnotI".}\n'
+        'proc c_puts(s: cstring): cint {.importc: "puts", header: "<stdio.h>".}  # libc\n'
+        'proc lib(x: int) {.importc, dynlib: "libx.so".}\n'
+        "proc real*(x: int): int {.inline, since: (1, 3).} =\n  x\n"
+        'proc withBody(x: int) {.importc: "y".} = discard\n'
+        "proc plain(x: int) {.inline.}\n"
+    )
+    assert _starts(src) == ["real", "withBody", "plain"]
+
+
 def test_proc_types_and_non_definitions_are_not_units():
     src = (
         "type Cb = proc (x: int): int\n"

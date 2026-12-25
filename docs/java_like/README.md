@@ -104,7 +104,10 @@ one method per field shape ([stage map](../../tests/java_targets/carddemo-acctup
 | ending jumps (GO TO into a path that ends the task) | `jumps` (promoted, default of `structured`, #10901) | 30/30 of the still-dispatching cases proved; 27 → 26 |
 | GO TO out of a nested PERFORM (`Leave` caught at the outer PERFORM, #10902) | `jumps` + `det/leaves.py` | a GO TO to the last paragraph (exit) or first (restart, a Db2 deadlock retry) of an outer active PERFORM range, proved static; also a GO TO a SECTION whose first paragraph ends the program is a tail call. COACTUPC, COCRDUPC, XFRFUN leave the dispatcher; the three proved |
 | ports scaffold: every EXEC CICS command but flow control (`CicsPorts`), DL/I (`DliPorts`), MQI (`MqPorts`), EXEC SQL (`SqlPorts`), native OPEN / CLOSE / READ / WRITE / REWRITE (`FilePorts`) (#10906) | `ports` (promoted, default of `structured`, #10913) | each command is one call on a nested interface; the adapter (inner class) holds the exact command Java, a LINK stays a real `task.link`; a synced typed group is packed before the call and unpacked after it, and the tests of the outcome (WHENEVER, AT END) stay at the call site; where a condition leaves the method (`return`, or a HANDLE label's jump) the adapter takes the command and the dispatch stays at the call site; a command with nothing before that point stays inline (counted as skipped). Moving rules onto the ports is the cleanup pass (#10920) |
+| status enums from 88-levels (#10907, slice 1) | `enums` (opt-in, companion only) | an elementary item with two or more plain-literal 88s (no range, figurative, hex, WHEN SET TO FALSE, overlap, OCCURS or REDEFINES) gets a nested `enum` in `<Service>Statuses.java`: one constant per 88 (the words every 88 shares are dropped), each with its literals, `matches` and `of`. The port is byte-identical with the switch on or off (test); the enums are not wired into the port yet, which is the cleanup pass's job under the proof (#10920, #10923). Domain records of 01 groups already come from `--idiomatic` (`build_record_dtos`). Not measured on the spot sample: a companion moves no likeness number. |
 | file stores as Spring beans (#10913, slice 1) | `beans` + `det/beans.py` (promoted, default of `structured`, #10913) | a CICS service's VSAM stores move into a constructor-injected `<Name>FileStores` `@Component`; a text pass over the port. A store that reads program state stays in the service |
+| inline single-use paragraphs (#10911) | `inline` (promoted, default of `structured`, #10911) | a paragraph covered by exactly one PERFORM (no THRU, not a SECTION, no GO TO / ALTER / ENTRY target) whose generated body never leaves its method (no `return`; a `break` / `continue` only for a loop or switch of its own), and that `runAll` cannot fall into (an earlier paragraph ends the task), is emitted at its call site under a `// NAME` comment (a block only when it declares a local); programs with HANDLE / Leave / skip / ALTER / loop-head plans are left alone. Proof: "Full proof with `inline` on" below. An inlined paragraph has no method and no `/** NAME. */` header; `paragraph_methods` maps it to the method that holds its `// NAME` marker. CardDemo READACCT (CBACT01C): methods 57 → 43, median 6 → 4, p90 23 → 8 lines, 809 → 755 code lines (`java_likeness_score.code_markers`); CardDemo signon: 35 → 31 methods, median 8 → 8. |
+| house idioms (#10909, slice 1): CardDemo `9910-DISPLAY-IO-STATUS` | `idioms` (opt-in) + `det/house_idioms.py` | the paragraph that shows a file status as `NNNN` through a `TWO-BYTES-BINARY` / `TWO-BYTES-ALPHA` REDEFINES becomes one call to a private `fileStatusNnnn(byte[])` method, and the helper items (`TWO-BYTES-*`, `IO-STATUS-04*`: fields, storage, pack / unpack) go with it. A text pass over the finished port that matches the whole paragraph statement by statement (one differing statement or literal, or any other use of a helper item, leaves the program as translated). Numbers and proof: PR for #10909. Slice 2: the file-status check through `APPL-RESULT` (`MOVE 8`, the I/O, `IF status = '00'` 0 / `'10'` 16 / else 12, then `IF APPL-AOK` / `APPL-EOF`) becomes a test of the status itself and the flag goes, all checks of a program or none; the read loop's `IF END-OF-FILE = 'N'` guard goes where every assignment to the flag is a literal; `Z-DISPLAY-IO-STATUS` is taken like `9910-`. Over the 8 CardDemo batch programs, switch on before and after: 6001 → 5298 code lines, p90 method 22 → 18 lines (`java_likeness_score.code_markers`), 278 → 182 `if`. Slice 3: the file-error tail (`MOVE status TO IO-STATUS`, the display paragraph, the abend paragraph) becomes one call, `abendWithFileStatus(status)`, and the site's own `DISPLAY` stays; 85 sites in the 8 programs, 5354 → 5026 code lines. The pass reads the Java before `--idiomatic`, so it matches `Cobol.move(..)`, not `putRaw`. Slice 4: the incident report (`WRITE-ERROR-MESSAGE`), whose three `LINK`s to the error-queue program each expand to the same block, calls one helper, `linkErrorQueue(link, writeBack)`, three times; the paragraph's own `MOVE`s stay, and so does each arm's port. It takes the no-`HANDLE` form only, one paragraph a program. 20 `GenApp` programs and 21 of the health programs built on it, 23 code lines each (counted as non-blank, non-comment, non-import lines): 33075 → 32132. Slice 5, the known routine: CardDemo's assembler date routine, called with the literal type `'2'` for input and output, is `outDate = compactDate(inDate, outDate)` on the typed fields; the record's pack / unpack around the call goes. Any other type, layout or use of the record leaves the call to the runtime's `Cobdatft`. One burned program calls it (`CBACT01C`). Slice 6, the checked `LINK`: what follows every `LINK` of a program without `HANDLE` (abended or ended, `EIBRESP` and `EIBRESP2`, a condition no handler takes) is one method, `linkReturned(reply)`, where a program has two or more; a site's `try` / `finally` write-back stays around the call, and `linkErrorQueue` calls it too. 66 of 414 cases move (36 distinct services, 130 calls): 38223 → 37449 code lines. The LE `CEE*` calls in burned programs need no substitution: each is already one runtime call, a throw (`CEE3ABD`), or a condition service modelled as assumed (#11114). Not yet: typed forms for the LE results |
 
 What still holds the dispatcher: no program for HANDLE AID / PUSH-POP HANDLE any more (#10960, #10903; the last HANDLE
 residue, a label whose path is a PERFORM of a paragraph that RETURNs, is taken too). Measured 2026-12-16 with
@@ -122,14 +125,15 @@ ALTER (a `switch` on the altered target), a GO TO to its own paragraph and a GO 
 
 ## The Spring wiring is the default (#10913)
 
-`beans` and `ports` are on wherever `--style structured` is asked for. `GITGALAXY_DET_PROTO=-beans` leaves the
+`beans` and `ports` are on wherever `--style structured` is asked for, as is `inline` (#10911; `-inline` keeps
+every paragraph a method). `GITGALAXY_DET_PROTO=-beans` leaves the
 services unwired; `-ports` also drops the port interfaces (`-beans,-ports` is the shape before the promotion). The
 dispatch style is translated as before, forged DFSORT sort steps included, since they are translated in that style.
 `DatasetResolver` and `application.yml` belong to the project, not to one style, so they read the configured
 datasets unless `-beans` is set.
 
-The likeness scores and the full proof below were measured before this promotion. To repeat them on current main, set
-`GITGALAXY_DET_PROTO=-beans,-ports`.
+The likeness scores above and the full proof of the pre-wiring shape were measured before these promotions. To repeat
+them on current main, set `GITGALAXY_DET_PROTO=-beans,-ports,-inline`.
 
 ## CICS task factory (`beans`, #10913 slice 2)
 
@@ -217,6 +221,44 @@ tests/tools/box/heavy-run.sh python tests/tools/det_port.py run $BATCH --work W 
 cp W/summary.json results/$N.json   # checkpoint; a case is proved when its row has "proved": true
 ```
 
+## Full proof with `inline` on (2026-12-22, #10911)
+
+**The earlier `inline` proofs never built the stage.** It applies only in the `structured` style, and `proof_sweep.py`
+translated in the default `dispatch` style: the "128 moved cases proved" and "59 Db2 cases proved" results were proofs
+of ports without it. `det_port.py` now refuses a structured-only switch (`inline`, `idioms`) in another style, and
+`proof_sweep.py --det-only --java-like --no-ratchet` proves the Java-like profile.
+
+Measured on the Java-like profile (`--style structured --typed --groups --idiomatic`), every equivalence case:
+
+| | |
+|---|---|
+| cases | 411 (114 with Db2) |
+| ports the switch moves | **193, all proved** (59 of them Db2, on a real Db2) |
+| ports it leaves identical | 218 |
+| unproved cases | 13, all `cruc-gt-*` / `cruc-hc-*`, all among the 218; the same 13 fail with the switch off |
+| moved port services, switch off → on | `void` / `boolean` methods 9,491 → 8,771; code lines 314,215 → 311,759 |
+
+On the moved Db2 ports the typed share is unchanged (0.502). The one drop in typed fields (`mortgage-cmort`, 50 → 46)
+is four fields that became locals of the merged method. The oracle is GnuCOBOL plus our stubs, not z/OS.
+
+The 13 failures are a fault of the profile, not of this stage: values arrive blank in the Java (ASSIGN, web and channel
+fields). `cruc-gt-read` proves under `dispatch`, `structured`, `--typed` and `--groups`, and differs under
+`--idiomatic` alone; the other 12 are not isolated.
+
+**`inline` is now a default of the `structured` style** (`_PROMOTED`, #10911; `-inline` turns it off). No CI sweep
+proves the `structured` style, so a later regression shows only when someone runs `--java-like`.
+
+Fresh proof with the default on (2026-12-22, `GITGALAXY_DET_PROTO` unset): 416 cases (114 with Db2), 399 proved, 17
+unproved, all `cruc-gt-*` / `cruc-hc-*`. All 17 also fail with `-inline`, so the stage causes none of them. Four of
+them were not among the 13 above: `cruc-gt-web-converse-status`, `cruc-gt-web-send-doctoken`,
+`cruc-gt-web-send-notfnd` and `cruc-gt-web-write-header`; their cause is not isolated.
+
+### Plain `break` in the body's own loop (2026-12-22, #10911)
+
+A paragraph is a whole Java method, so a `break` or `continue` that compiles there binds inside it and keeps that binding
+at the call site, even inside the caller's loop. Before and after translations of all 415 cases with `inline` on: **44
+ports change, all proved** (Java-like profile, Db2 included); the other 371 are identical.
+
 ## The model, and the plan (owner, 2026-12-11)
 
 **Ugly but right is the valuable part.** The det port is proven, deterministic and auditable: the comparator and the
@@ -254,6 +296,10 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   indicator items, and the written arguments of a library (`CEE...`) or sibling `CALL`: packed as the operand, unpacked
   right after the call. Measured, translate only: 67 of 370 case ports move. A typed number passed to a library
   `CALL` stays bytes (the library may write non-numeric bytes); CICS `INTO` is a later slice.
+  The `UNSTRING` sending item and `DELIMITED BY` items stay typed too (packed as the operand, never unpacked: they
+  are only read; an item that is also a receiver of the same statement stays bytes), and so does a `PERFORM VARYING`
+  variable (initialised, stepped and tested typed). Not typed yet: a `MOVE` of a typed DISPLAY number to a typed
+  binary item (so `VARYING bin FROM disp` stays bytes).
   A write that can transfer control (a HANDLE exit, RETURN, XCTL, a jump, `break`, `continue`) no longer keeps a
   group's typed text items bytes: the statement is in `try { } finally { unpack_X(); }`. A statement with phrases of
   its own and a typed number in a written group still do.
@@ -269,9 +315,15 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   `Cobol.text(operand, CS).matches(...)`; an ordering keeps the runtime. Literal equality on those operands is the
   same `equals` where the width is fixed (a subscript, a reference modification of constant length, a `--groups`
   helper); a numeric comparison, a longer literal and a collating sequence keep the runtime.
-  A MOVE between alphanumeric, alphabetic or group operands of one fixed width is `b.putRaw(a.raw())`, and a MOVE of
-  SPACES, ZEROS or LOW-VALUES into one fills it with `putRaw` too. Unequal widths, a literal sender, a numeric or
-  edited item on either side, HIGH-VALUES and QUOTES keep the runtime.
+  A MOVE between alphanumeric, alphabetic or group operands (declared or inline `Field` views) of equal fixed width, or
+  from a wider sender into a left-aligned receiver, is `b.putRaw(a.raw())`; from a shorter sender into one,
+  `b.putRaw(spacePadded(a.raw(), W))`; a MOVE of a printable ASCII literal or SPACES, ZEROS, LOW-VALUES, QUOTES or
+  HIGH-VALUES into such a receiver fills it with `putRaw` too (#10912). Unequal widths into a JUSTIFIED RIGHT receiver,
+  a numeric or edited item on either side, non-ASCII / escaped literals and HIGH-VALUES under a PROGRAM COLLATING
+  SEQUENCE keep the runtime.
+  A MOVE of a typed `String` item (or a null-safe String getter) into a plain alphanumeric item or view is
+  `b.putRaw(Cobol.fixedBytes(text, W, CS))`: the one runtime helper this pass adds, which encodes, cuts and
+  space-pads as `Cobol.move(String, ...)` does (#10912).
 - **C. Cleanup-pass work** (det only if it falls out cheaply): #10907 domain records and enums, #10908
   constructors and lists, #10909 house idioms, #10911 inlining, #10915 naming and class boundaries.
 - **D. Det control-flow tail (low):** #10902, #10903, #10904 — the cleanup pass can restructure these under the proof.
@@ -297,12 +349,13 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **records**: the LINKAGE records the idiomatic passes made, with their COBOL offsets and lengths;
 - **effects**, each with its COBOL line: EXEC CICS commands with every option (and which options the cases compare),
   EXEC SQL statements with their host variables, EXEC DLI commands, CALL statements (literal or identifier target, USING
-  arguments with their BY modes, RETURNING, the condition phrase), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the
+  arguments with their BY modes, RETURNING, its condition phrases), FILE-CONTROL files, DISPLAY (SYSOUT), ACCEPT (the
   item and its FROM source, such as SYSIN, DATE, DAY or TIME), CANCEL (one per program named) and FUNCTION CURRENT-DATE
-  (a clock read), the file verbs (OPEN and CLOSE one per file, with the open mode; READ, WRITE, REWRITE, DELETE, START),
+  (a clock read), the file verbs (OPEN and CLOSE one per file, with the open mode; READ, WRITE, REWRITE, DELETE, START,
+  each with the condition phrases it writes: AT END, NOT AT END, INVALID KEY, NOT INVALID KEY, AT END-OF-PAGE),
   SORT / MERGE with their keys, files and procedures and their RELEASE / RETURN (not an in-memory table SORT), how the
   program ends (STOP RUN, GOBACK, EXIT PROGRAM; STOP literal as an operator message) and every statement that names
-  RETURN-CODE; none of these COBOL statements is read from Assembler sources. Effects are read from the program as the translator expands it, so those inside COPY and SQL INCLUDE members are listed, with the member's file
+  RETURN-CODE; no COBOL statement is read from an Assembler source. Effects are read from the program as the translator expands it, so those inside COPY and SQL INCLUDE members are listed, with the member's file
   and line (an Assembler source is read as written);
 - **quirks**: byte-exact behaviour to reproduce on purpose, each with its COBOL line and a case that compares it,
   curated in `tests/equivalence/contract/quirks.json`. A quoted line that no longer matches the source stops the run;
@@ -312,14 +365,61 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **facade and COMMAREA DTOs**: every `dto/contract` class the service names, with nested parts: per property the
   COBOL name, PIC, IBM offset and bytes. A DTO or host variable that cannot be laid out is listed with the reason.
 
-- **file records**: each FILE-CONTROL file's organization and keys, and every 01 of its FD / SD with each field's
+- **file records**: each FILE-CONTROL file's organization and keys (the FILE-CONTROL effect lists its FILE STATUS items), and every 01 of its FD / SD with each field's
   offset, bytes, PIC, usage, OCCURS and REDEFINES (FILLER included); a file with no FD record is listed with the reason;
 - **VSAM entities**: each `entity/vsam` class (and key class) the service names, with its record length and per field the
   COBOL name, PIC, offset, bytes and Java property;
 - **BMS screens**: each `dto/screen` view model the service names: mapset, map, and each named field's position, length,
   attributes, OCCURS, JUSTIFY, INITIAL and Java property.
 
-Not yet in it: a file verb's condition phrases (AT END, INVALID KEY, END-OF-PAGE) and FILE STATUS items, the implicit
-end at the last line of a PROCEDURE DIVISION, IMS segment, MQ message and TS / TD queue or container record layouts, and contracts for sibling
-programs of one source file.
+- **Implicit program end** (schema 10): an `end` effect marked `implicit` at the last statement of the PROCEDURE DIVISION
+  when control can fall off it (the last statement is not GOBACK, STOP RUN, EXIT PROGRAM or an EXEC CICS RETURN, XCTL or ABEND).
+
+- **Assembler file macros** (schema 11): OPEN and CLOSE (one effect per DCB, OPEN with its mode), GET and PUT (with the record
+  operand) of an Assembler source, each with the DDNAME, EODAD and SYNAD of a DCB written in the same source. A macro the
+  reader cannot split (execute form `MF=`) is listed whole as `unparsed`.
+- **Assembler calls, service macros and expansion** (schema 12): CALL and the program macros (LINK, XCTL, LOAD, DELETE,
+  ATTACH; the program named, or the register it is taken from), WTO / WTOR / WTL, STIMER / STIMERM / TIME, ABEND,
+  ENQ / DEQ and READ / WRITE, each with its operands as written. EXEC CICS / SQL / DLI are read with no END-EXEC, as
+  Assembler writes them (before schema 12 none of them was listed). `COPY` members and user macros found in the source's
+  directory and the case's copy directories are expanded, and their effects carry the invocation line and the member's
+  file. What cannot be expanded (a missing COPY member, conditional assembly that holds an effect, the execute form
+  `MF=`) is listed as unparsed.
+- **Assembler file attributes and program end** (schema 13): each file effect carries the DDNAME, DSORG, RECFM, LRECL,
+  BLKSIZE, MACRF, EODAD, SYNAD and EXLST its DCB states; BLKSIZE, EODAD and SYNAD of the DCBE it names take precedence
+  (IBM, DFSMS Macro Instructions for Data Sets, SC23-6852). An attribute left to JCL or the data set label is not listed.
+  An `end` effect is a branch to register 14 (`BR`, `BCR`, the conditional forms, `BSM 0,14`), `RETURN` or `DFHEIRET`.
+  A source that calls its own labels with `BAS 14` (zECS) returns from them the same way, so each such branch says it may
+  be an internal subroutine's return. Where a program has an end, every instruction that sets register 15 (the return
+  code) is listed as written; the list is textual, not by flow.
+
+- **Nothing is dropped in silence** (schema 16): an operation that is no macro in the searched directories and no
+  instruction, directive or storage macro the reader knows is listed as not recognised (IBM system macros with an
+  effect the reader does not model, such as `ESTAE`, are among them). `AIF` / `AGO` outside a macro definition is listed
+  as conditional assembly that is not evaluated: statements around it may not be assembled. An OPEN, CLOSE, GET or PUT
+  that takes its DCB from a register carries `dcb` and that DCB's attributes (schema 20) when the `LA` / `LAY` reaching
+  it loads a DCB. The walk back goes over unlabelled statements and operations known to leave the register alone only,
+  and is not taken when a COPY member or macro is unread or an address is written as an offset (`*+8`). Failing that, a
+  GET or PUT carries `candidates` when `LA` of a DCB is all that sets that register. A register loaded above a label (a
+  read loop's top) is not resolved. A locate-mode GET or PUT says register 1 holds the record's address.
+
+- **CALL phrases, dynamic names, the clock** (schema 14): `conditions` lists every phrase the CALL writes at its own
+  level (ON and NOT ON, EXCEPTION or OVERFLOW). A dynamic CALL or CANCEL target that is a plain data name carries
+  `candidates`, the names its VALUE and the MOVEd literals give it; others are possible (tables, group moves). A bare
+  `CURRENT-DATE` is a clock read only when REPOSITORY declares it `INTRINSIC`.
+
+`java_cleanup.py prove` checks a cleaned port against the contract: a public entry point the cleaned service no longer
+declares fails the run, and quirks compared by another case are named.
+
+- **One contract per program** (schema 15): a source that holds several programs (nested or batch-compiled) gets a
+  contract for each service translated from it, named by `program`, with only that program's effects, files, CALL
+  candidates and curated quirks. A sibling that no program CALLs has no service and so no contract.
+
+- **Dynamic CALL targets** (schema 17): where the translator can tell every name the identifier holds when the CALL runs
+  (`det/dyncall.py`: the MOVE that reaches it, else the VALUE and every MOVEd literal, a VALUE table under REDEFINES
+  included), the CALL carries `targets`, the whole list, instead of `candidates`. Any other write (STRING, a group or
+  unknown MOVE, the item passed to a CALL, a computed subscript) keeps `candidates`. CANCEL and CICS LINK / XCTL
+  `PROGRAM(data-name)` have no `targets`.
+
+Not yet in it: IMS segment, MQ message and TS / TD queue or container record layouts.
 - The archetype mix in `tests/tools/java_likeness_score.py` reads an interface-only file (a companion Port) as "Interface Declarations Files" and reports the count as `interface_remapped`; the engine labels such a file "State Mutators" (#10916).

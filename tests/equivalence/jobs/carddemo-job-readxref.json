@@ -3,8 +3,14 @@
   "job": "READXREF",
   "steps": [
     {
-      "case": "carddemo-readxref"
+      "case": "carddemo-readxref",
+      "forged_job": {
+        "job": "READXREF",
+        "step": "STEP05",
+        "config": "ReadxrefJobConfig",
+        "dds": "DDS_STEP05"
+      }
     }
   ],
-  "notes": "#10497: CardDemo job READXREF (app/jcl/READXREF.jcl), its one program step STEP05 (CBACT03C) run as the step case carddemo-readxref. Assumption: the JCL wiring is this file, not a read job (register F4)."
+  "notes": "#10497: CardDemo job READXREF (app/jcl/READXREF.jcl), its one program step STEP05 (CBACT03C) run as the step case carddemo-readxref. Assumption: the JCL wiring is this file, not a read job (register F4). #11323: the Java side enters the step through the forge's generated Spring Batch job, whose DD / DSN wiring is read from the JCL."
 }

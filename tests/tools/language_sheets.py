@@ -19,6 +19,16 @@ THE SIX STATS (each a pure function of a committed file; nothing is measured her
     keywords    tests/family_validity_baseline.json               families by score, plus decoy-only
     rosetta     docs/language_sheets/rosetta_snapshot.json        probe cells passed / failed
 
+    A legacy language with no parser also draws its functions, calls and imports from the mainframe answer key
+    (LEDGER_STATS): the key's own rows answer the same question, so the cell carries the engine's score against them
+    instead of a blank. Where the key counts more than the stat asks (JCL's job flow holds JOB, STEP and DD rows), the
+    stat quotes the subset it is about, and only when the whole field matched exactly -- see KeySubset.
+
+    A cell can also be `n/a`: not a gap but a question this language does not have. The engine's own language standard
+    says so (a `func_start`, `calls_out` or `import` rule it does not define -- BMS and CSD call nothing, CLIST and
+    Easytrieve import nothing), and notes/<lang>.toml can declare more by hand. An `n/a` cell leaves the coverage
+    denominator, so "4 of 6 that apply" never counts a stat the language cannot have.
+
     A language no parser or analyser can check (AGC) may instead carry tests/llm_read_baseline_<lang>.json: its
     functions and calls graded against blind LLM readers' keys (method `llm-read`, which needs a note). Like the
     answer-key ledger, it never replaces an independent measurement. The same keys fill its answer-key column
@@ -34,9 +44,17 @@ HOVER CARDS
     failed Rosetta cells, answer-key fields). It is inline CSS, no script, so it works in a raw SVG on GitHub;
     in an <img> or a blob page nothing hovers and the matrix reads from the drawing and each cell's <title>.
 
+LLM-ONLY ORACLES
+    Every number whose reference is an answer key or a blind LLM read carries a `*`: no parser, compiler or person
+    confirmed it. The mainframe keys were drafted by a separately written reader and re-read by blind LLM reviewers,
+    which is the strongest check these languages have and still not an independent tool. `human_signed` facts, if any
+    ever land, drop the star.
+
 HAND-WRITTEN PART
-    docs/language_sheets/notes/<lang>.toml : context group, the "what was possible" block, per-stat notes.
-    The generator refuses a method outside METHODS, and an `ensemble` or `llm-read` stat with no note.
+    docs/language_sheets/notes/<lang>.toml : context group, the "what was possible" block, per-stat notes, and a
+    `[not_applicable]` table (stat = why this language cannot have it).
+    The generator refuses a method outside METHODS, an `ensemble` or `llm-read` stat with no note, and a stat that is
+    both measured and declared not applicable.
 
 USAGE
     python tests/tools/language_sheets.py --write                 # sheets, index and matrix under docs/language_sheets/
@@ -50,6 +68,7 @@ import argparse
 import json
 import sys
 import tomllib
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
 from html import escape
@@ -104,6 +123,25 @@ METHODS = frozenset(
     }
 )
 NEEDS_NOTE = frozenset({"ensemble", "llm-read"})
+# Methods whose reference is an LLM reading the source, not a parser, a compiler or a person: every number they
+# produce is starred. `answer-key` is the mainframe keys (a separately written reader, re-read by blind LLM
+# reviewers); `llm-read` is a blind reader's key standing in for a missing parser (AGC).
+LLM_ORACLE_METHODS = frozenset({"answer-key", "llm-read"})
+STAR = "*"
+STAR_NOTE = (
+    "* no parser, compiler or person checked this number: the reference is an answer key drafted by a separately "
+    "written reader and re-read by blind LLM reviewers (method answer-key), or a blind LLM reader's own key (llm-read)."
+)
+
+
+def llm_only(s: Stat | None) -> bool:
+    """Is this number's only oracle an LLM? A `human_signed` key would not be, so the star drops when one appears."""
+    return s is not None and s.method in LLM_ORACLE_METHODS and s.extra.get("weakest") != "human_signed"
+
+
+def star(s: Stat | None) -> str:
+    return STAR if llm_only(s) else ""
+
 
 # The keyword-quality chart's own colours (tests/tools/family_validity_chart.py): one blue, dark to bright; red is failure.
 CHIP_EDGES = (50.0, 80.0, 90.0, 98.0)
@@ -330,6 +368,18 @@ def _resolution_detail(b: dict, c) -> list[tuple[str, str]]:
                 f"recall {_pct(b['recall_with_decorators_pct'])} with decorator edges, {_pct(b.get('recall_all_kinds_pct'))} "
                 + f"with function-as-value edges too; {_n(b, 'decorator_judged'):,} decorator links judged "
                 + f"({_pct(b.get('decorator_precision_pct'))})",
+            )
+        )
+    if b.get("recall_adjusted_pct") is not None and isinstance(b.get("pyan_denominator"), dict):
+        pd = b["pyan_denominator"]
+        artifacts = int(pd.get("artifact_init_self") or 0) + int(pd.get("artifact_line_mismatch") or 0)
+        adj_n = _n(b, "pyan_edges") - artifacts
+        rows.append(
+            (
+                "Adjusted recall",
+                f"{_pct(b['recall_adjusted_pct'])} over {adj_n:,} edges after excluding {artifacts:,} "
+                + f"deterministic {c.reference} artifacts ({int(pd.get('artifact_init_self') or 0):,} self->__init__, "
+                + f"{int(pd.get('artifact_line_mismatch') or 0):,} line mismatch)",
             )
         )
     return rows
@@ -578,19 +628,125 @@ def refresh_rosetta(bias_data: Path, out: Path = ROSETTA_SNAPSHOT) -> None:
 
 
 GROUND_TRUTH = TESTS / "cobol_mainframe" / "ground_truth_ledger.json"
-# (stat, ledger field, what the field is, unit). One answer-key field stands in for each of three stats, for the
-# languages whose corpora are keyed (COBOL and CICS). A real tree-sitter or analyser measurement is never overridden.
-GROUND_TRUTH_FIELDS = (
-    ("functions", "units", "paragraphs and sections", "units"),
-    ("calls", "intra-program edges", "PERFORM and GO TO edges inside a program", "edges"),
-    ("imports", "copybook paths", "COPY members resolved to a file", "copybook paths"),
-)
 TIER_ORDER = ("draft", "sample_verified", "llm_verified", "cross_verified", "human_signed")
 
 
-def ground_truth_stats(ledger: Path = GROUND_TRUTH) -> dict[str, dict[str, Stat]]:
-    """{stat: {"cobol": Stat}} from the mainframe ground-truth ledger: the engine against hand-built answer keys that a
-    separately written reader drafted and blind LLM reviewers re-read. Summed over the keyed corpora."""
+@dataclass(frozen=True)
+class KeySubset:
+    """The rows of one ledger field that a stat is actually about, counted in the answer keys themselves.
+
+    WHY. A ledger field can answer more than one question at once: `JCL job flow` holds a row per JOB card, per EXEC
+    step and per DD statement, but the functions stat asks only about the steps. Quoting 1,784 job-flow rows in the
+    functions column would overstate what was checked about JCL's units.
+
+    WHEN IT IS SAFE. Only when the whole field matched exactly in the ledger (tp == truth == got, no mismatch listed):
+    if every row matched, so did every subset of them, and 100% / 100% over the smaller count is the same claim, told
+    straight. The moment a field has one disagreement the subset is dropped and the whole field is reported with its
+    real numbers, so a subset can never hide a miss."""
+
+    field: str  # the ledger field this replaces the count of
+    section: str  # the answer key's own section, e.g. job_flow
+    rows: str  # the list inside each of that section's entries
+    pick: Callable[[dict], bool]  # which of those rows this stat is about
+    what: str  # how the cell names them
+
+
+@dataclass(frozen=True)
+class LedgerStat:
+    """One (language, stat) cell served by the mainframe answer key: which ledger fields answer that stat's question."""
+
+    lang: str
+    stat: str
+    fields: tuple[str, ...]
+    what: str
+    unit: str
+    subset: KeySubset | None = None
+
+
+# Which answer-key evidence stands in for a stat a parser cannot check. A real tree-sitter or analyser measurement is
+# never overridden (load_all uses setdefault): this only fills cells that would otherwise read "not measured" while
+# the key has been checking them all along. Every field named here is in tests/cobol_mainframe/ground_truth_ledger.json.
+LEDGER_STATS = (
+    LedgerStat("cobol", "functions", ("units",), "paragraphs and sections", "units"),
+    LedgerStat("cobol", "calls", ("intra-program edges",), "PERFORM and GO TO edges inside a program", "edges"),
+    LedgerStat("cobol", "imports", ("copybook paths",), "COPY members resolved to a file", "copybook paths"),
+    LedgerStat(
+        "jcl",
+        "functions",
+        ("JCL job flow",),
+        "EXEC steps -- the unit JCL's func_start rule extracts",
+        "steps",
+        KeySubset("JCL job flow", "job_flow", "rows", lambda r: r.get("kind") == "STEP", "EXEC steps"),
+    ),
+    LedgerStat(
+        "jcl",
+        "calls",
+        ("JCL job flow", "JCL runner programs"),
+        "each step's EXEC PGM= / PROC edge, plus the program a runner step runs -- IKJEFT01 SYSTSIN, DFSRRC00 PARM",
+        "edges",
+        KeySubset(
+            "JCL job flow",
+            "job_flow",
+            "rows",
+            lambda r: r.get("kind") == "STEP" and bool(r.get("pgm") or r.get("proc")),
+            "steps naming a program or a procedure",
+        ),
+    ),
+    LedgerStat(
+        "jcl",
+        "imports",
+        ("JCL resolved DSNs",),
+        "DD bindings with their symbolic-parameter-resolved DSN: what a job pulls in, JCL's dependency edge",
+        "DD bindings",
+    ),
+    LedgerStat(
+        "bms",
+        "functions",
+        ("BMS screen fields",),
+        "DFHMDI maps -- the unit BMS's func_start rule extracts",
+        "maps",
+        KeySubset("BMS screen fields", "bms_maps", "fields", lambda r: r.get("kind") == "map", "maps"),
+    ),
+    LedgerStat(
+        "csd",
+        "functions",
+        ("CSD resources",),
+        "DEFINE TRANSACTION resources -- the unit CSD's func_start rule extracts",
+        "transactions",
+        KeySubset(
+            "CSD resources",
+            "csd_decks",
+            "resources",
+            lambda r: r.get("resource_type") == "TRANSACTION",
+            "DEFINE TRANSACTION resources",
+        ),
+    ),
+    LedgerStat(
+        "pli",
+        "calls",
+        ("PL/I call sites",),
+        "CALLs leaving the program, and EXEC CICS LINK / XCTL / RETURN, START and RUN TRANSID",
+        "call sites",
+    ),
+)
+
+
+def key_subset_count(sub: KeySubset, keys_dir: Path | None = None) -> int:
+    """How many of the answer keys' own rows a subset is about. Truth side only: the engine's score for them comes
+    from the ledger, which is why a subset is read only when its field matched exactly."""
+    keys_dir = ANSWER_KEY_DIR if keys_dir is None else keys_dir
+    total = 0
+    for path in sorted(keys_dir.glob("*.json")) if keys_dir.exists() else []:
+        key = json.loads(path.read_text(encoding="utf-8"))
+        for entry in (key.get(sub.section) or {}).values():
+            total += sum(1 for row in (entry.get(sub.rows) or []) if isinstance(row, dict) and sub.pick(row))
+    return total
+
+
+def ground_truth_stats(ledger: Path = GROUND_TRUTH, keys_dir: Path | None = None) -> dict[str, dict[str, Stat]]:
+    """{stat: {language: Stat}} from the mainframe ground-truth ledger: the engine against hand-built answer keys that
+    a separately written reader drafted and blind LLM reviewers re-read. Summed over the keyed corpora."""
+    keys_dir = ANSWER_KEY_DIR if keys_dir is None else keys_dir
     data = _read(ledger)
     if not data:
         return {}
@@ -601,31 +757,54 @@ def ground_truth_stats(ledger: Path = GROUND_TRUTH) -> dict[str, dict[str, Stat]
         if (rec.get("scoreboard", {}).get("program_id") or {}).get("engine")
     )
     out: dict[str, dict[str, Stat]] = {}
-    for stat, fld, what, unit in GROUND_TRUTH_FIELDS:
-        got = tp = truth = n_corpora = 0
+    for spec in LEDGER_STATS:
+        got = tp = truth = 0
+        seen: set[str] = set()
         tiers: set[str] = set()
-        for rec in corpora.values():
-            row = rec.get("scoreboard", {}).get(fld)
-            if not row or not row.get("engine"):
-                continue
-            e = row["engine"]
-            got, tp, truth, n_corpora = got + e["got"], tp + e["tp"], truth + e["truth"], n_corpora + 1
-            tiers.add(row["truth"])
+        by_field: dict[str, int] = {}
+        for name, rec in corpora.items():
+            for fld in spec.fields:
+                row = rec.get("scoreboard", {}).get(fld)
+                if not row or not row.get("engine"):
+                    continue
+                e = row["engine"]
+                got, tp, truth = got + e["got"], tp + e["tp"], truth + e["truth"]
+                by_field[fld] = by_field.get(fld, 0) + e["truth"]
+                seen.add(name)
+                tiers.add(row["truth"])
         if not truth:
             continue
         weakest = min(tiers, key=TIER_ORDER.index)
-        metrics = [(k, v) for k, v in (("precision", _ratio(tp, got)), ("recall", _ratio(tp, truth))) if v is not None]
-        out[stat] = {
-            "cobol": Stat(
-                metrics=metrics,
-                n=truth,
-                unit=unit,
-                method="answer-key",
-                reference=f"answer key over {n_corpora} corpora, {programs} programs ({what}); weakest tier {weakest}",
-                source="tests/cobol_mainframe/ground_truth_ledger.json",
-                extra={"detail": [("Answer key", f"{tp:,} of {truth:,} {unit} matched; {got:,} reported ({what})")]},
+        exact = tp == truth == got  # every listed fact matched, nothing extra reported
+        n, unit, what = truth, spec.unit, spec.what
+        detail = [
+            ("Answer key", f"{tp:,} of {truth:,} matched; {got:,} reported ({', '.join(sorted(by_field))})"),
+        ]
+        if spec.lang == "cobol":
+            detail.append(("Keyed corpora", f"{len(seen)} corpora, {programs} programs"))
+        if spec.subset and exact and spec.subset.field in by_field:
+            counted = key_subset_count(spec.subset, keys_dir)
+            n = counted + sum(v for f, v in by_field.items() if f != spec.subset.field)
+            detail.append(
+                (
+                    "Counted",
+                    f"{counted:,} {spec.subset.what} of the field's {by_field[spec.subset.field]:,} "
+                    f"{spec.subset.field} rows; the whole field matched exactly, so these did too",
+                )
             )
-        }
+        elif spec.subset:
+            unit = f"{spec.subset.field} rows"
+            what += f" -- counted as whole {spec.subset.field} rows, because that field has a disagreement"
+        metrics = [(k, v) for k, v in (("precision", _ratio(tp, got)), ("recall", _ratio(tp, truth))) if v is not None]
+        out.setdefault(spec.stat, {})[spec.lang] = Stat(
+            metrics=metrics,
+            n=n,
+            unit=unit,
+            method="answer-key",
+            reference=f"answer key over {len(seen)} corpora ({what}); weakest tier {weakest}",
+            source="tests/cobol_mainframe/ground_truth_ledger.json",
+            extra={"detail": detail, "weakest": weakest},
+        )
     return out
 
 
@@ -946,7 +1125,7 @@ def answer_key_stats(ledger: Path = GROUND_TRUTH, keys_dir: Path = ANSWER_KEY_DI
             n=truth,
             unit="facts",
             method="answer-key",
-            reference=f"answer key over {len(corpora_by_lang[lang])} corpora, {len(counted)} fields; weakest tier {weakest}",
+            reference=f"answer key over {len(corpora_by_lang[lang])} corpora, {len(counted)} field{'' if len(counted) == 1 else 's'}; weakest tier {weakest}",
             source="tests/cobol_mainframe/ground_truth_ledger.json",
             extra={
                 "tiers": tiers,
@@ -989,16 +1168,58 @@ def load_all() -> tuple[list[str], dict[str, dict[str, Stat]]]:
 # ----------------------------------------------------------------------------- notes
 
 
-def load_notes(notes_dir: Path = NOTES_DIR) -> dict[str, dict]:
-    out = {}
-    if notes_dir.exists():
-        for p in sorted(notes_dir.glob("*.toml")):
-            out[p.stem] = tomllib.loads(p.read_text(encoding="utf-8"))
+# Which rule in the engine's own language standard decides that a stat is a question this language does not have.
+# A standard states what it does not track (each language status page's "What GitGalaxy explicitly does not track"):
+# BMS and CSD define no `calls_out`, CLIST and Easytrieve no `import`, a pure data format no `func_start`. The engine
+# therefore reports none of those facts for that language, so there is nothing a reference could disagree with.
+STANDARD_RULE = {"functions": "func_start", "calls": "calls_out", "imports": "import"}
+STANDARD_WHY = {
+    "functions": "it extracts no functions from this language, so there is nothing to find or to miss",
+    "calls": "nothing in this language calls anything, so there is no call link to draw",
+    "imports": "nothing in this language names another file to pull in, so there is no import edge to draw",
+}
+
+
+@cache
+def standard_not_applicable() -> dict[str, dict[str, str]]:
+    """{language: {stat: why}} read from the engine's language standards: the stats a language cannot have."""
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    out: dict[str, dict[str, str]] = {}
+    for lang, definition in LANGUAGE_DEFINITIONS.items():
+        rules = definition.get("rules", {})
+        for stat, rule in STANDARD_RULE.items():
+            if rules.get(rule) is None:
+                out.setdefault(lang, {})[stat] = (
+                    f"the engine's language standard for {lang} defines no `{rule}` rule, so {STANDARD_WHY[stat]} "
+                    "(gitgalaxy/standards/language_standards/languages/, and the 'What GitGalaxy explicitly does not "
+                    "track' block on the language's status page where it has one)."
+                )
     return out
 
 
+def load_notes(notes_dir: Path = NOTES_DIR, derived: dict[str, dict[str, str]] | None = None) -> dict[str, dict]:
+    """The hand-written notes, with each language's machine-read `not_applicable` table merged in. A hand-written
+    reason wins: the standard can say a stat is absent, the note says why that is the right answer for this language."""
+    out: dict[str, dict] = {}
+    if notes_dir.exists():
+        for p in sorted(notes_dir.glob("*.toml")):
+            out[p.stem] = tomllib.loads(p.read_text(encoding="utf-8"))
+    for lang, na in (standard_not_applicable() if derived is None else derived).items():
+        table = out.setdefault(lang, {}).setdefault("not_applicable", {})
+        for stat, why in na.items():
+            table.setdefault(stat, why)
+    return out
+
+
+def not_applicable(name: str, note: dict) -> str:
+    """Why this stat is not a question for this language, or "" when it is one."""
+    return (note.get("not_applicable") or {}).get(name, "")
+
+
 def validate(stats: dict[str, dict[str, Stat]], notes: dict[str, dict]) -> list[str]:
-    """Problems that fail the build: a method outside the vocabulary, or an ensemble / llm-read stat with no note."""
+    """Problems that fail the build: a method outside the vocabulary, an ensemble / llm-read stat with no note, an
+    unknown stat in a note, or a stat that is both measured and declared not applicable."""
     bad = []
     for name, by_lang in stats.items():
         for lang, s in by_lang.items():
@@ -1006,8 +1227,15 @@ def validate(stats: dict[str, dict[str, Stat]], notes: dict[str, dict]) -> list[
                 bad.append(f"{lang}/{name}: method {s.method!r} is not in the vocabulary")
             if s.method in NEEDS_NOTE and not notes.get(lang, {}).get("stat_notes", {}).get(name):
                 bad.append(f"{lang}/{name}: method {s.method} needs a note naming its components and rule")
+            if not_applicable(name, notes.get(lang, {})):
+                bad.append(f"{lang}/{name}: declared not applicable, but it is measured ({s.method}, {s.source})")
     for lang, note in notes.items():
         bad.extend(f"notes/{lang}.toml: unknown stat {key!r}" for key in note.get("stat_notes", {}) if key not in STATS)
+        bad.extend(
+            f"notes/{lang}.toml: unknown stat {key!r} under [not_applicable]"
+            for key in note.get("not_applicable", {})
+            if key not in STATS
+        )
     return bad
 
 
@@ -1018,9 +1246,16 @@ def fmt_n(s: Stat) -> str:
     return f"{s.n:,} {s.unit}" if s.n else ""
 
 
-def cell_text(name: str, s: Stat | None) -> str:
+def cell_text(name: str, s: Stat | None, note: dict | None = None) -> str:
+    """One cell in words. A stat this language cannot have reads `n/a`; a number no parser or person checked
+    carries a star."""
     if s is None:
-        return "not measured"
+        return "n/a" if note and not_applicable(name, note) else "not measured"
+    text = _cell_value(name, s)
+    return text if text == "not measured" else text + star(s)
+
+
+def _cell_value(name: str, s: Stat) -> str:
     if name == "keywords":
         e = s.extra
         if not e["scored"]:
@@ -1070,11 +1305,24 @@ def render_sheet(lang: str, stats: dict[str, dict[str, Stat]], note: dict) -> st
     for name in STATS:
         s = stats[name].get(lang)
         if s is None:
-            lines.append(f"| {STAT_TITLE[name]} | not measured | | | | |")
+            lines.append(f"| {STAT_TITLE[name]} | {'n/a' if not_applicable(name, note) else 'not measured'} | | | | |")
             continue
         lines.append(
-            f"| {STAT_TITLE[name]} | {cell_text(name, s)} | {fmt_n(s)} | {s.method} | {s.reference} | `{s.source}` |"
+            f"| {STAT_TITLE[name]} | {cell_text(name, s, note)} | {fmt_n(s)} | {s.method} | {s.reference} | `{s.source}` |"
         )
+    if any(llm_only(stats[name].get(lang)) for name in STATS):
+        lines += ["", STAR_NOTE]
+    na = [(STAT_TITLE[name], not_applicable(name, note)) for name in STATS if not_applicable(name, note)]
+    if na:
+        lines += [
+            "",
+            "## Not applicable",
+            "",
+            "Not a gap in the evidence: these are questions this language does not have, so they are left out of the",
+            f"count of stats ({coverage(lang, stats)} of {applicable(lang, note)} that apply are measured).",
+            "",
+        ]
+        lines += [f"- **{title}:** {why}" for title, why in na]
     ak = stats["answer_key"].get(lang)
     if ak is not None:
         how = (
@@ -1152,6 +1400,23 @@ def coverage(lang: str, stats: dict[str, dict[str, Stat]]) -> int:
     return n
 
 
+def applicable(lang: str, note: dict) -> int:
+    """How many of the stats are questions this language has at all."""
+    return sum(1 for name in STATS if not not_applicable(name, note))
+
+
+def coverage_text(lang: str, stats: dict[str, dict[str, Stat]], note: dict, short: bool = False) -> str:
+    """ "4 of 7 stats", or "4 of 5 stats that apply (2 n/a)" when the language cannot have some of them.
+    `short` is the matrix's own label, which has one 122px column to say the same thing."""
+    app = applicable(lang, note)
+    measured = coverage(lang, stats)
+    if app == len(STATS):
+        return f"{measured} of {len(STATS)} stats"
+    if short:
+        return f"{measured} of {app} stats, {len(STATS) - app} n/a"
+    return f"{measured} of {app} stats that apply ({len(STATS) - app} n/a)"
+
+
 def split_by_coverage(langs: list[str], stats: dict[str, dict[str, Stat]]) -> tuple[list[str], list[str]]:
     """(well measured, sparsely measured), each A to Z. This describes how much is measured, not how good it is."""
     well = sorted(lang for lang in langs if coverage(lang, stats) >= COVERAGE_MIN)
@@ -1180,8 +1445,8 @@ def _table(rows: list[str], stats: dict[str, dict[str, Stat]], notes: dict[str, 
         "|---|---|---|" + "---|" * len(STATS),
     ]
     lines.extend(
-        f"| [{lang}]({lang}.md) | {coverage(lang, stats)} of {len(STATS)} | {notes.get(lang, {}).get('context', 'unclassified')} | "
-        + " | ".join(cell_text(n, stats[n].get(lang)) for n in STATS)
+        f"| [{lang}]({lang}.md) | {coverage_text(lang, stats, notes.get(lang, {}))} | {notes.get(lang, {}).get('context', 'unclassified')} | "
+        + " | ".join(cell_text(n, stats[n].get(lang), notes.get(lang, {})) for n in STATS)
         + " |"
         for lang in rows
     )
@@ -1205,6 +1470,14 @@ def render_index(langs: list[str], stats: dict[str, dict[str, Stat]], notes: dic
         "for its card: what it measures, every number with its sample, the method, the reference and the source.",
         "Generated by `tests/tools/language_sheets.py` from the committed baselines.",
         "",
+        "Three things a cell can say. A number is a measurement, and a `*` after it means an LLM oracle was the only",
+        "thing that checked it. `n/a` is a question this language does not have -- the engine's own standard draws no",
+        "call link in BMS or CSD and no import edge in CLIST or Easytrieve -- and those stats leave the count, so a",
+        "language is never marked down for a construct it lacks. `not measured` is the only one that means owed work:",
+        "the engine reports these facts and nothing has checked them yet.",
+        "",
+        STAR_NOTE,
+        "",
         f"## Measured on {COVERAGE_MIN} or more of the {len(STATS)} stats ({len(well)} languages)",
         "",
         "![Well-measured languages](matrix.svg)",
@@ -1217,9 +1490,12 @@ def render_index(langs: list[str], stats: dict[str, dict[str, Stat]], notes: dic
         "",
         f"## Legacy and mainframe ({len(legacy)} languages)",
         "",
-        "Few of these have a parser or compiler to compare against, so most of their evidence is the answer-key column:",
-        "a key a separately written reader drafted and blind LLM reviewers re-read. The bar shows how much of that is",
-        "cross-verified and how much is still a draft. The reviewers are LLMs, not people, and no field has a human sign-off.",
+        "Few of these have a parser or compiler to compare against, so most of their evidence is the answer key: a key",
+        "a separately written reader drafted and blind LLM reviewers re-read. The bar in the answer-key column shows how",
+        "much of that is cross-verified and how much is still a draft, and the same key fills the functions, call-link and",
+        "import cells where it answers that question (JCL's EXEC steps and their PGM / PROC edges, BMS's maps, CSD's",
+        "transactions, PL/I's call sites, COBOL's paragraphs, edges and COPY members). Every one of those numbers carries",
+        "a star: the reviewers are LLMs, not people, and no field has a human sign-off.",
         "AGC (Apollo 11) has no reader to draft a key, so its answer key is the keys blind Claude and Gemini readers wrote",
         "from the source (method `llm-read`, tier llm_verified).",
         "",
@@ -1382,14 +1658,17 @@ def stat_card(name: str, lang: str, s: Stat | None, note: dict) -> Card:
     title = f"{STAT_TITLE[name]} for {lang}"
     rows = [("Measures", MEASURES[name])]
     note_text = note.get("stat_notes", {}).get(name)
+    na = not_applicable(name, note)
     if s is None:
-        why = NOT_MEASURED_WHY[name]
-        rows += [("Result", "not measured"), ("Why", note_text or why[0].upper() + why[1:])]
+        why = na or NOT_MEASURED_WHY[name]
+        rows += [("Result", "not applicable" if na else "not measured"), ("Why", note_text or why[0].upper() + why[1:])]
         best = note.get("ceiling", {}).get("best_method")
-        if best:
+        if best and not na:
             rows.append(("Best method", best))
         return Card(title, rows)
     rows += _result_rows(name, s) + _EXTRA_ROWS.get(name, _detail_rows)(s)
+    if llm_only(s):
+        rows.append(("Oracle", STAR_NOTE.removeprefix("* ")[0].upper() + STAR_NOTE.removeprefix("* ")[1:]))
     if note_text:
         rows.append(("Note", note_text))
     return Card(title, rows)
@@ -1408,7 +1687,7 @@ CEILING_LABELS = (
 def language_card(lang: str, stats: dict[str, dict[str, Stat]], note: dict) -> Card:
     rows = [
         ("Context", note.get("context", "unclassified")),
-        ("Measured", f"{coverage(lang, stats)} of {len(STATS)} stats (a count of what exists, not a grade)"),
+        ("Measured", f"{coverage_text(lang, stats, note)} (a count of what exists, not a grade)"),
     ]
     ceil = note.get("ceiling")
     if ceil:
@@ -1423,9 +1702,10 @@ def language_card(lang: str, stats: dict[str, dict[str, Stat]], note: dict) -> C
 def cell_title(name: str, lang: str, s: Stat | None, note: dict) -> str:
     """The plain-text fallback: one line, no markup."""
     if s is None:
-        why = note.get("stat_notes", {}).get(name) or NOT_MEASURED_WHY[name]
-        return f"{STAT_TITLE[name]}, {lang}: not measured. {why}"
-    bits = [f"{STAT_TITLE[name]}, {lang}: {cell_text(name, s)}", fmt_n(s), f"method {s.method}"]
+        na = not_applicable(name, note)
+        why = note.get("stat_notes", {}).get(name) or na or NOT_MEASURED_WHY[name]
+        return f"{STAT_TITLE[name]}, {lang}: {'not applicable' if na else 'not measured'}. {why}"
+    bits = [f"{STAT_TITLE[name]}, {lang}: {cell_text(name, s, note)}", fmt_n(s), f"method {s.method}"]
     if s.reference:
         bits.append(f"against {s.reference}")
     return "; ".join(b for b in bits if b) + f". Source {s.source}"
@@ -1446,7 +1726,7 @@ COLS = {
 WIDTH = 1290
 COL_W = 150
 ROW_PLAIN, ROW_KW, ROW_AK = 38, 52, 64  # a row grows only when it carries a keyword bar or an answer-key bar
-TOP = 72  # two legend rows (chips + Answer key bar at y=40, the explanatory line at y=56) sit above the first row
+TOP = 86  # three legend rows (chips + Answer key bar at y=40, the explanatory line at y=56, the marks at y=70)
 
 
 def _chips(x: int, y: int, s: Stat) -> list[str]:
@@ -1461,6 +1741,8 @@ def _chips(x: int, y: int, s: Stat) -> list[str]:
             f'<text x="{cx + 6:.0f}" y="{y + 13}" font-size="11" fill="{CHIP_TEXT[b]}">{escape(text)}</text>'
         )
         cx += w + 4
+    if llm_only(s) and s.metrics:  # the number stands on an LLM oracle alone; the legend says what that means
+        out.append(f'<text x="{cx:.0f}" y="{y + 14}" font-size="13" fill="{GREY}" font-weight="700">{STAR}</text>')
     return out
 
 
@@ -1486,15 +1768,18 @@ def _row_height(lang: str, stats: dict[str, dict[str, Stat]]) -> int:
 HIT_COLS = ("lang", *STATS)
 
 
-def _not_measured(x: int, y: int) -> list[str]:
-    return [f'<text x="{x}" y="{y + 14}" font-size="11" fill="{GREY}">not measured</text>']
+def _blank(x: int, y: int, na: str = "") -> list[str]:
+    """An empty cell: `n/a` when the language cannot have this stat, `not measured` when it is owed."""
+    text, fill = ("n/a", "#5c6470") if na else ("not measured", GREY)
+    style = ' font-style="italic"' if na else ""
+    return [f'<text x="{x}" y="{y + 14}" font-size="11" fill="{fill}"{style}>{text}</text>']
 
 
-def _cell_art(name: str, y: int, s: Stat | None) -> list[str]:
+def _cell_art(name: str, y: int, s: Stat | None, note: dict | None = None) -> list[str]:
     """The drawing of one stat cell: what the matrix shows with no hover at all."""
     x = COLS[name]
     if s is None or (name == "keywords" and not (s.extra["scored"] or s.extra["decoy_only"])):
-        return _not_measured(x, y)
+        return _blank(x, y, not_applicable(name, note or {}) if s is None else "")
     if name in ("detection", "functions", "calls", "imports"):
         return [*_chips(x, y, s), f'<text x="{x}" y="{y + 31}" font-size="10" fill="{GREY}">{escape(fmt_n(s))}</text>']
     e = s.extra
@@ -1550,6 +1835,11 @@ LEGEND_NOTE = (
     "p = precision, r = recall. Keywords: every family the language has a rule for; blue = measured against a parser, "
     "high to low; grey = only a decoy test; empty = not tested yet."
 )
+# The star and n/a line, short enough to sit on one row inside WIDTH (the drawn twin of STAR_NOTE).
+LEGEND_MARKS = (
+    "* an LLM oracle only: an answer key a separately written reader drafted and blind LLM reviewers re-read -- no "
+    "parser, compiler or person confirmed it. n/a = a question this language does not have, not a gap."
+)
 
 
 def render_matrix_svg(rows: list[str], stats: dict[str, dict[str, Stat]], notes: dict[str, dict] | None = None) -> str:
@@ -1569,13 +1859,14 @@ def render_matrix_svg(rows: list[str], stats: dict[str, dict[str, Stat]], notes:
             if col == "lang":
                 art = [
                     f'<text x="{COLS["lang"]}" y="{y + 14}" font-size="13" fill="#f0efec" font-weight="600">{escape(lang)}</text>',
-                    f'<text x="{COLS["lang"]}" y="{y + 28}" font-size="10" fill="{GREY}">{coverage(lang, stats)} of {len(STATS)} stats</text>',
+                    f'<text x="{COLS["lang"]}" y="{y + 28}" font-size="10" fill="{GREY}">{coverage_text(lang, stats, note, short=True)}</text>',
                 ]
                 card = language_card(lang, stats, note)
-                title = f"{lang}: {note.get('context', 'unclassified')}, {coverage(lang, stats)} of {len(STATS)} stats measured"
+                title = f"{lang}: {note.get('context', 'unclassified')}, {coverage_text(lang, stats, note)} measured"
             else:
                 s = stats[col].get(lang)
-                art, card, title = _cell_art(col, y, s), stat_card(col, lang, s, note), cell_title(col, lang, s, note)
+                art = _cell_art(col, y, s, note)
+                card, title = stat_card(col, lang, s, note), cell_title(col, lang, s, note)
             cells.append(layer.cell(cid, title, hit, art, card))
         y += rh
     height, css, card_layer = layer.finish(
@@ -1601,6 +1892,7 @@ def render_matrix_svg(rows: list[str], stats: dict[str, dict[str, Stat]], notes:
     out.append(
         f'<text x="8" y="56" font-size="10.5" fill="{GREY}">{LEGEND_NOTE}</text>'
     )  # own row: too long to share y=40
+    out.append(f'<text x="8" y="70" font-size="10.5" fill="{GREY}">{LEGEND_MARKS}</text>')
     tx = 975
     out.append(f'<text x="{tx}" y="40" font-size="10.5" fill="{GREY}">Answer key bar:</text>')
     tx += 92

@@ -1,0 +1,69 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSASUB",
+ "program_source": "estate/apps/MQSA/cobol/MQSASUB.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "SUB120",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {},
+  "topics": {
+   "ORDERS/NEW                                                      ": {
+    "retained": {
+     "data": "ORDER 1001 RECEIVED",
+     "format": "MQSTR"
+    }
+   }
+  }
+ },
+ "notes": "The retained publication is stated on the exact 64-byte topic string the program passes ('ORDERS/NEW' and trailing blanks: the MQSSD overlay gives VSLength 64); that trailing blanks are part of the topic is assumed (register W18). The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "no-retained-publication",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM01",
+    "ccsid": 37,
+    "queues": {}
+   },
+   "why": "the topic holds no retained publication: MQGET waits and answers 2033"
+  },
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {},
+    "topics": {
+     "ORDERS/NEW                                                      ": {
+      "retained": {
+       "data": "ORDER 1001 RECEIVED",
+       "format": "MQSTR"
+      }
+     }
+    }
+   },
+   "why": "the queue manager the program names (QM01) is not the one here: MQCONN fails (2058) and the run ends with return code 12"
+  },
+  {
+   "name": "subscribe-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQSUB",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQSUB is refused (2035): the run ends with return code 12"
+  }
+ ]
+}

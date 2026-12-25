@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -4449,6 +4449,58 @@
    ]
   },
   {
+   "id": "236e4e0f41",
+   "op": "DEL",
+   "line": 384,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), f4_WS_MESSAGE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), f4_WS_MESSAGE, CS); */",
+   "verdict": "equivalent",
+   "reason": "the pack at line 384 only copies WS-MESSAGE (just set to spaces) into WS-VARIABLES' bytes before the STRING; those bytes are already spaces, from the VALUE image that runTask's initialState restores each task, and the STRING is the only writer of them in a task",
+   "tried": [
+    "attack-upd-pf9-invalid",
+    "attack-upd-user2"
+   ]
+  },
+  {
+   "id": "6ae67f2fd9",
+   "op": "CON",
+   "line": 384,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), f4_WS_MESSAGE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 12, 81, false), f4_WS_MESSAGE, CS);",
+   "verdict": "equivalent",
+   "reason": "the pack at line 384 writes the all-space WS-MESSAGE 81 bytes long; the extra space lands on byte 92, the first byte of WS-USRSEC-FILE, which COUSR02C reads only from its cached String ('USRSEC  '), never from WS-VARIABLES' bytes",
+   "tried": [
+    "attack-upd-pf9-invalid",
+    "attack-upd-user2"
+   ]
+  },
+  {
+   "id": "f5f8234dfb",
+   "op": "CON",
+   "line": 384,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), f4_WS_MESSAGE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 13, 80, false), f4_WS_MESSAGE, CS);",
+   "verdict": "equivalent",
+   "reason": "the pack at line 384 writes the all-space WS-MESSAGE starting one byte late: byte 12 keeps its VALUE-image space and the STRING overwrites it with 'U'; the spilled space on byte 92 hits WS-USRSEC-FILE, read only from its cached String",
+   "tried": [
+    "attack-upd-pf9-invalid",
+    "attack-upd-user2"
+   ]
+  },
+  {
+   "id": "585ee5881f",
+   "op": "CON",
+   "line": 385,
+   "before": "return Field.alphanumeric(s_WS_VARIABLES, 12, 80, false);",
+   "after": "return Field.alphanumeric(s_WS_VARIABLES, 12, 81, false);",
+   "verdict": "equivalent",
+   "reason": "the Field the STRING writes into (line 385) is 81 bytes, but 'User ' + an 8-byte id + the suffix never reaches byte 81 and STRING does not pad, so WS-MESSAGE's bytes are the same and unpack reads the first 80",
+   "tried": [
+    "attack-upd-pf9-invalid",
+    "attack-upd-user2"
+   ]
+  },
+  {
    "id": "6a7b85460d",
    "op": "LIT",
    "line": 385,
@@ -4459,6 +4511,19 @@
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
+   ]
+  },
+  {
+   "id": "ac96555362",
+   "op": "CON",
+   "line": 390,
+   "before": "f4_WS_MESSAGE = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 12, 80, false), CS);",
+   "after": "f4_WS_MESSAGE = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 12, 81, false), CS);",
+   "verdict": "equivalent",
+   "reason": "unpack at line 390 reads 81 bytes, so WS-MESSAGE gains the 'U' of WS-USRSEC-FILE as an 81st character; WS-MESSAGE reaches the screen only by MOVE WS-MESSAGE TO ERRMSGO, a 78-byte field, so the extra character is truncated away",
+   "tried": [
+    "attack-upd-pf9-invalid",
+    "attack-upd-user2"
    ]
   },
   {
@@ -5240,6 +5305,19 @@
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
+   ]
+  },
+  {
+   "id": "ffb03cc018",
+   "op": "LIT",
+   "line": 531,
+   "before": "f4_WS_MESSAGE = \"                                                                                \";",
+   "after": "f4_WS_MESSAGE = \"X                                                                               \";",
+   "verdict": "equivalent",
+   "reason": "the per-task initial value of WS-MESSAGE (VALUE SPACES, set in initialState at line 531) is overwritten by MAIN-PARA's MOVE SPACES TO WS-MESSAGE (line 737) before COUSR02C reads WS-MESSAGE, so its first byte is never seen",
+   "tried": [
+    "attack-upd-pf9-invalid",
+    "attack-upd-user2"
    ]
   },
   {
@@ -6466,32 +6544,6 @@
    ]
   },
   {
-   "id": "6f1b7eaf3a",
-   "op": "DEL",
-   "line": 681,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "runTask terminal task bookkeeping: CICS task initialization and exception handling for terminal transaction",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "2eba130437",
-   "op": "DEL",
-   "line": 682,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "runTask terminal task bookkeeping: CICS task initialization and exception handling for terminal transaction",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
    "id": "d27f3e795d",
    "op": "CON",
    "line": 697,
@@ -6708,6 +6760,19 @@
    "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: deleting the call, or the binding it runs, is never seen (caback-commarea-unwritten)",
    "tried": [
     "caback-commarea-unwritten"
+   ]
+  },
+  {
+   "id": "d487f89c69",
+   "op": "CON",
+   "line": 800,
+   "before": "f4_WS_MESSAGE = Cobol.fit(f232_CCDA_MSG_INVALID_KEY, 80);",
+   "after": "f4_WS_MESSAGE = Cobol.fit(f232_CCDA_MSG_INVALID_KEY, 81);",
+   "verdict": "equivalent",
+   "reason": "MOVE CCDA-MSG-INVALID-KEY TO WS-MESSAGE (line 800, an invalid AID key) fits the 50-byte message to 81 instead of 80; the extra byte is a padding space, and WS-MESSAGE reaches the screen only through the 78-byte ERRMSGO",
+   "tried": [
+    "attack-upd-pf9-invalid",
+    "attack-upd-user2"
    ]
   },
   {
@@ -7251,19 +7316,6 @@
     "resp-code-receive-invreq-bad-key",
     "resp-code-receive-invreq-then-enter-ioerr",
     "resp-code-receive-invreq-then-pf4"
-   ]
-  },
-  {
-   "id": "938194b082",
-   "op": "CON",
-   "line": 1083,
-   "before": "String xr1 = task.xctl(Cobol.text(f15_CDEMO_TO_PROGRAM, CS).strip(), out_Cousr02cCarddemoCommarea(f10_CARDDEMO_COMMAREA.storage(), f10_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f10_CARDDEMO_COMMAREA, 194).bytes);",
-   "after": "String xr1 = task.xctl(Cobol.text(f15_CDEMO_TO_PROGRAM, CS).strip(), out_Cousr02cCarddemoCommarea(f10_CARDDEMO_COMMAREA.storage(), f10_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f10_CARDDEMO_COMMAREA, 195).bytes);",
-   "verdict": "equivalent",
-   "reason": "commarea return slice: terminal task return commarea is not passed to a caller; CICS terminal returns discard the commarea",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
    ]
   },
   {
@@ -7881,6 +7933,19 @@
    ]
   },
   {
+   "id": "a907c43e9e",
+   "op": "LIT",
+   "line": 1181,
+   "before": "f4_WS_MESSAGE = \"                                                                                \";",
+   "after": "f4_WS_MESSAGE = \"X                                                                               \";",
+   "verdict": "equivalent",
+   "reason": "MOVE SPACES TO WS-MESSAGE at line 1181 is followed at once by STRING 'User ' ... INTO WS-MESSAGE, which writes from the first byte; the changed first byte is overwritten by the 'U' of 'User ' on every path",
+   "tried": [
+    "attack-upd-pf9-invalid",
+    "attack-upd-user2"
+   ]
+  },
+  {
    "id": "d9bbd9fa3f",
    "op": "DEL",
    "line": 1185,
@@ -7969,6 +8034,19 @@
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
+   ]
+  },
+  {
+   "id": "80635f8400",
+   "op": "LIT",
+   "line": 1193,
+   "before": "f4_WS_MESSAGE = \"User ID NOT found...                                                            \";",
+   "after": "f4_WS_MESSAGE = \"Xser ID NOT found...                                                            \";",
+   "verdict": "unreachable",
+   "reason": "'User ID NOT found...' at line 1193 is the WHEN DFHRESP(NOTFND) arm after EXEC CICS REWRITE; IBM documents NOTFND for READ / READNEXT / READPREV / STARTBR / DELETE, not REWRITE, so no input of COUSR02C reaches this arm",
+   "tried": [
+    "attack-upd-pf9-invalid",
+    "attack-upd-user2"
    ]
   },
   {
@@ -8083,19 +8161,6 @@
    "after": "f6_WS_ERR_FLG = \"X\";",
    "verdict": "equivalent",
    "reason": "WS-ERR-FLG assignment: in paragraph logic, WS-ERR-FLG is evaluated only after key handlers; setting error flag in this path produces identical branch outcomes",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "5802b1f2c7",
-   "op": "LIT",
-   "line": 1291,
-   "before": "Cobol.move(\"User ID NOT found...\", f4_WS_MESSAGE, CS);",
-   "after": "Cobol.move(\"Xser ID NOT found...\", f4_WS_MESSAGE, CS);",
-   "verdict": "equivalent",
-   "reason": "WS-MESSAGE / ERRMSGO clearing: moving SPACES to WS-MESSAGE or ERRMSGO is redundant because the field already holds spaces or is immediately overwritten before display",
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"

@@ -188,7 +188,7 @@ def _members(case: dict[str, Any], corpus: Path) -> dict[str, Path]:
     """{MEMBER: file} of the case's copy_dirs, the member name upper-case and without its suffix."""
     found: dict[str, Path] = {}
     for d in case.get("copy_dirs", []):
-        for p in sorted((corpus / d).iterdir()):
+        for p in sorted(common.copy_dir(corpus, d).iterdir()):
             if p.is_file() and p.suffix.lower() != ".bms":
                 found.setdefault(p.stem.upper(), p)
     return found
@@ -404,7 +404,7 @@ def generate_all(case: dict[str, Any], corpus: Path) -> tuple[dict[str, bytes], 
         # #5233: a COPY inside the record (PAUDBLOD's CIPAUSMY) resolves in the case's copy_dirs, after the file's own directory
         dirs = [
             (corpus / spec["generate"]["copybook"]).parent,
-            *(corpus / d for d in case.get("copy_dirs", [])),
+            *(common.copy_dir(corpus, d) for d in case.get("copy_dirs", [])),
             corpus,
         ]
         fields = common.layout_fields(
@@ -596,7 +596,8 @@ def prepare_cics_case(case: dict[str, Any], corpus: Path, files: list[dict[str, 
     import equivalence_db2
 
     pools = {**pools, **equivalence_db2.generated_pools(case, corpus)}  # #4507: a generated table's columns too
-    ca_layout = {f["name"]: f for f in cx.commarea_fields(corpus, case)} if gen.get("commarea") else {}
+    ca_fields_list = cx.commarea_fields(corpus, case) if gen.get("commarea") is not None else []
+    ca_layout = {f["name"]: f for f in ca_fields_list}
     scenarios = []
     for i in range(gen.get("count", 12)):
         name = f"{gen.get('prefix', 'generated')}-{i + 1:02d}"
@@ -607,14 +608,46 @@ def prepare_cics_case(case: dict[str, Any], corpus: Path, files: list[dict[str, 
             "aid": aid[i % len(aid)] if isinstance(aid, list) else aid,
             "generated": True,
         }
+        if "startcode" in gen:
+            code = gen["startcode"]
+            sc["startcode"] = code[i % len(code)] if isinstance(code, list) else code
+        if gen.get("link_bytes"):
+            sc["link_bytes"] = True
+        if gen.get("entry_only"):
+            sc["entry_only"] = True
         if gen.get("commarea") is not None:
+            ca_spec = gen["commarea"]
+            dsect_mode = ca_spec == "@dsect" or (isinstance(ca_spec, dict) and "@dsect" in ca_spec)
+            if dsect_mode:
+                dsect_opts = (
+                    ca_spec["@dsect"] if isinstance(ca_spec, dict) and isinstance(ca_spec["@dsect"], dict) else {}
+                )
+                dsect_alpha = {"upper": _TEXT, "mixed": _MIXED}[dsect_opts.get("alphabet", "upper")]
+                overrides = {k: v for k, v in ca_spec.items() if k != "@dsect"} if isinstance(ca_spec, dict) else {}
+                ca_rules: dict[str, Any] = {
+                    f["name"]: overrides.get(f["name"], {"edge": True, "_alphabet": dsect_alpha})
+                    for f in ca_fields_list
+                    if f["name"] != "FILLER"
+                }
+                for k, v in overrides.items():
+                    if k not in ca_rules:
+                        ca_rules[k] = v
+            else:
+                ca_rules = ca_spec
             commarea: dict[str, Any] = {}
-            for fname, v in gen["commarea"].items():
+            for fname, v in ca_rules.items():
                 if isinstance(v, dict):
                     if "values" in v:
                         v = v["values"][i % len(v["values"])]
+                    elif "hex" in v:
+                        raw_hex = v["hex"][i % len(v["hex"])] if isinstance(v["hex"], list) else v["hex"]
+                        v = {"hex": raw_hex}
+                    elif v.get("digits"):
+                        v = "".join(rng.choice("0123456789") for _ in range(ca_layout[fname]["bytes"]))
+                    elif "date" in v:
+                        v = date_value(rng, v["date"])
                     elif v.get("edge"):  # the field's own edge values by its PICTURE, in turn (field_value)
-                        v = field_value(rng, ca_layout[fname], i)
+                        v = field_value(rng, ca_layout[fname], i, v.get("_alphabet", _TEXT))
                     elif "from" in v:
                         pool = pools.get(v["from"])
                         if not pool:
@@ -629,7 +662,7 @@ def prepare_cics_case(case: dict[str, Any], corpus: Path, files: list[dict[str, 
                             v = pool[i % len(pool)] if v.get("turn") else rng.choice(pool)
                     else:
                         raise ValueError(
-                            f"{name}.{fname}: a COMMAREA rule is `values`, `edge` or `from`, not {sorted(v)}"
+                            f"{name}.{fname}: a COMMAREA rule is `values`, `edge`, `from`, `hex`, `digits` or `date`, not {sorted(v)}"
                         )
                 commarea[fname] = str(v) if isinstance(v, Decimal) else v  # JSON: the report writes the scenario
             sc["commarea"] = commarea

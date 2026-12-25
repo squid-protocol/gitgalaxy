@@ -1,0 +1,19 @@
+{
+  "kind": "job",
+  "job": "TXT2PDF1",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "notes": "#11320: CardDemo TXT2PDF1 (app/jcl/TXT2PDF1.JCL), one IKJEFT1B step running the TXT2PDF exec on AWS.M2.CARDDEMO.STATEMNT.PS. The exec is a third-party REXX the estate does not ship and is not run (owner ruling 2026-12-23): the generated job runs our own writer (cobolrt/job/Txt2pdf.java), and its PDF is read back and compared, line by line and in place, with the page the exec's user manual gives the same records. Input: the estate ships no STATEMNT.PS, and its only writer, CREASTMT, is ended by DFSORT before it writes it (ICE043A, register F4), so the records are what the proven CBSTM03A case writes to STMTFILE, the DD CREASTMT gives that data set. ASSUMED (register X88): the exec's own bytes, messages and return code, so the job is never proven on this alone.",
+  "steps": [
+    {
+      "case": "txt2pdf1",
+      "txt2pdf": {
+        "jcl": "@corpus/app/jcl/TXT2PDF1.JCL",
+        "input": {
+          "case": "carddemo-cbstm03a",
+          "dd": "STMTFILE",
+          "written_by": "@corpus/app/jcl/CREASTMT.JCL"
+        }
+      }
+    }
+  ]
+}

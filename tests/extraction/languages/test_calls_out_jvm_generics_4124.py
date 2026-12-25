@@ -18,11 +18,14 @@ from pathlib import Path
 import pytest
 
 from gitgalaxy.core.detector import StructuralExtractor
+from gitgalaxy.core.prism import Prism
+from gitgalaxy.standards.gitgalaxy_config import LEXICAL_FAMILY_HEURISTICS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 from gitgalaxy.standards.language_standards._shared_patterns import (
     CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION,
     CALLS_OUT_KOTLIN,
     QUALIFIED_CALLS_OUT_PATTERNS,
+    kotlin_calls_out_rewrite,
 )
 
 _EXTRACTION_DIR = str(Path(__file__).resolve().parent.parent)
@@ -139,6 +142,7 @@ def test_redos_immunity(payload):
         ("tasks.register<Copy> { it.from(x) }", "register"),  # a type argument before the lambda
         ("ArrayDeque<AsyncCall>()", "ArrayDeque"),  # the #4124 shapes still hold
         ('tasks.register<Copy>("copy")', "register"),
+        ("foo { x }", "foo"),  # #10709: a receiver-less trailing lambda is a call too (reverses #6266's exclusion)
     ],
 )
 def test_kotlin_trailing_lambda_call_is_captured(text, callee):
@@ -151,7 +155,6 @@ def test_kotlin_trailing_lambda_call_is_captured(text, callee):
         ("else {", "else"),  # a keyword block
         ("init { x() }", "init"),
         ("class Foo {", "Foo"),
-        ("foo { x }", "foo"),  # a bare name: a local, a keyword form or a declaration, never read as a call
         ("xs.map { it }", "map"),  # stdlib scope and iteration functions are not resolvable by name
         ("x.let { it }", "let"),
         ("x.apply { y = 1 }", "apply"),
@@ -160,7 +163,8 @@ def test_kotlin_trailing_lambda_call_is_captured(text, callee):
     ],
 )
 def test_kotlin_trailing_lambda_shapes_that_are_not_calls(text, absent):
-    assert absent not in _callees(text, CALLS_OUT_KOTLIN)
+    # #10709: the scan blanks declared types (`class Foo {`) with `_calls_out_rewrite` before CALLS_OUT_KOTLIN runs
+    assert absent not in _callees(kotlin_calls_out_rewrite(text), CALLS_OUT_KOTLIN)
 
 
 def test_kotlin_stdlib_name_with_parentheses_is_still_a_call():
@@ -197,3 +201,56 @@ def test_kotlin_trailing_lambda_reaches_calls_out_with_its_receiver():
 )
 def test_kotlin_pattern_redos_immunity(payload):
     assert_redos_immune(CALLS_OUT_KOTLIN, payload, timeout_sec=3.0)
+
+
+# --- #10709: a receiver-less trailing-lambda call (`helper { 1 }`) is a call; block openers and types are not ---
+
+_PRISM = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS)
+
+
+def _bare_lambda_calls(body: str) -> list[str]:
+    code = "fun run(a: Int) {\n  " + body + "\n}\n"
+    stream = _PRISM.split_streams(code, "kotlin")["code_stream"]
+    res = StructuralExtractor("kotlin", LANGUAGE_DEFINITIONS).splice(stream, "", raw_content=code)
+    return {f["name"]: f for f in res["functions"]}["run"]["calls_out_to"]
+
+
+@pytest.mark.parametrize(
+    "body, callee",
+    [
+        ("helper { 1 }", "helper"),
+        ("val x = helper { 1 }", "helper"),
+        ("val x by lazy { 1 }", "lazy"),
+        ("launch { work() }", "launch"),
+        ("helper<Int> { 1 }", "helper"),
+    ],
+)
+def test_kotlin_bare_trailing_lambda_is_a_call_10709(body, callee):
+    assert callee in _bare_lambda_calls(body)
+
+
+@pytest.mark.parametrize(
+    "body, word",
+    [
+        ("if (a > 1) { x() } else { y() }", "else"),
+        ("try { x() } finally { y() }", "finally"),
+        ("when { a > 1 -> x() }", "when"),
+        ("val o = object : Base { }", "Base"),
+        ("val o = object : A(), Iface { }", "Iface"),
+        ("class Local : Base { }", "Base"),
+        ("class Local<T> { }", "Local"),
+        ("fun inner(): Int { return 1 }", "Int"),
+        ("run { x() }", "run"),
+    ],
+)
+def test_kotlin_block_openers_and_declared_types_are_not_calls_10709(body, word):
+    assert word not in _bare_lambda_calls(body)
+
+
+def test_kotlin_return_type_survives_the_declaration_blank_10709():
+    """`kotlin_calls_out_rewrite` blanks `Builder` in `fun b(): Builder {` for calls_out only; the typed resolver
+    still reads it as the return type (a chain `X.b().build()` resolves through it)."""
+    code = "class C {\n  fun b(): Builder { return Builder() }\n}\n"
+    func = _functions("kotlin", code)["b"]
+    assert func["return_type"] == "Builder"
+    assert func["calls_out_to"] == ["Builder"]

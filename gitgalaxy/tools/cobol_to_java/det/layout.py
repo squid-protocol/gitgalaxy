@@ -298,6 +298,12 @@ def _data_only(lines: list[Line]) -> list[Line]:
     return out
 
 
+def variable_from(records: list[Item]) -> int | None:
+    """Where the first OCCURS DEPENDING ON table of `records` starts, or None without one. An item ending there or
+    before has a fixed offset; one past it may move with the table's length."""
+    return min((x.offset for r in records for x in r.walk() if x.depending), default=None)
+
+
 def parse(lines: list[Line]) -> list[Item]:
     """The 01 / 77 records of the DATA DIVISION, each a tree of Items."""
     # #4462: national / DBCS text, IDMS, several programs (each read on its own): refused by name

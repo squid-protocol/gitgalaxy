@@ -1,0 +1,262 @@
+{
+  "kind": "job",
+  "job": "S4-BILLPAY",
+  "cycle": true,
+  "java_chain": true,
+  "gdgs": {
+    "AWS.M2.CARDDEMO.TRANSACT.BKUP": {
+      "limit": 5,
+      "reclen": 350
+    },
+    "AWS.M2.CARDDEMO.SYSTRAN": {
+      "limit": 5,
+      "reclen": 350
+    },
+    "AWS.M2.CARDDEMO.TRANSACT.COMBINED": {
+      "limit": 5,
+      "reclen": 350
+    }
+  },
+  "steps": [
+    {
+      "case": "carddemo-posttran",
+      "job": "POSTTRAN",
+      "forged_job": {
+        "job": "POSTTRAN",
+        "step": "STEP15",
+        "config": "PosttranJobConfig",
+        "dds": "DDS_STEP15"
+      }
+    },
+    {
+      "case": "carddemo-billpay",
+      "cics": {
+        "scenario": "pay-the-balance",
+        "files": {
+          "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS": {
+            "reclen": 300,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 11
+              }
+            ],
+            "compare": true
+          },
+          "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ],
+            "compare": true
+          }
+        },
+        "shows": {
+          "ERRMSG": "Payment successful.  Your Transaction ID is 9999000000000002."
+        }
+      },
+      "inputs": {
+        "AWS.M2.CARDDEMO.CARDXREF.VSAM.KSDS": "@corpus/app/data/ASCII/cardxref.txt"
+      },
+      "feeds": {
+        "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS": {
+          "step": "carddemo-posttran",
+          "dd": "ACCTFILE"
+        },
+        "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+          "step": "carddemo-posttran",
+          "dd": "TRANFILE"
+        }
+      }
+    },
+    {
+      "case": "carddemo-tranview",
+      "cics": {
+        "scenario": {
+          "name": "view-the-payment",
+          "aid": "DFHENTER",
+          "commarea": {
+            "CDEMO-FROM-TRANID": "CT00",
+            "CDEMO-FROM-PROGRAM": "COTRN00C",
+            "CDEMO-USER-ID": "USER0001",
+            "CDEMO-USER-TYPE": "U",
+            "CDEMO-PGM-CONTEXT": 1
+          },
+          "receive": {
+            "COTRN1A": {
+              "TRNIDINI": "9999000000000002"
+            }
+          }
+        },
+        "files": {
+          "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ],
+            "compare": true
+          }
+        },
+        "shows": {
+          "TRNID": "9999000000000002",
+          "TDESC": "BILL PAYMENT - ONLINE",
+          "TRNAMT": "+00002072.46"
+        }
+      },
+      "feeds": {
+        "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+          "step": "carddemo-billpay",
+          "dd": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
+        }
+      }
+    },
+    {
+      "case": "carddemo-intcalc",
+      "job": "INTCALC",
+      "feeds": {
+        "ACCTFILE": {
+          "step": "carddemo-billpay",
+          "dd": "AWS.M2.CARDDEMO.ACCTDATA.VSAM.KSDS"
+        },
+        "TCATBALF": {
+          "step": "carddemo-posttran",
+          "dd": "TCATBALF"
+        }
+      },
+      "inputs": {
+        "XREFFILE": "@corpus/app/data/ASCII/cardxref.txt",
+        "DISCGRP": "@corpus/app/data/ASCII/discgrp.txt"
+      },
+      "gdg_out": {
+        "TRANSACT": "AWS.M2.CARDDEMO.SYSTRAN"
+      },
+      "forged_job": {
+        "job": "INTCALC",
+        "step": "STEP15",
+        "config": "IntcalcJobConfig",
+        "dds": "DDS_STEP15"
+      }
+    },
+    {
+      "case": "tranbkp-idcams",
+      "job": "TRANBKP",
+      "idcams": {
+        "deck": "carddemo-tranbkp.idc",
+        "dds": {
+          "FILEIN": {
+            "cluster": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          },
+          "FILEOUT": {
+            "reclen": 350,
+            "compare": true
+          }
+        }
+      },
+      "feeds": {
+        "FILEIN": {
+          "step": "carddemo-tranview",
+          "dd": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
+        }
+      },
+      "gdg_out": {
+        "FILEOUT": "AWS.M2.CARDDEMO.TRANSACT.BKUP"
+      }
+    },
+    {
+      "case": "carddemo-sort-combtran",
+      "job": "COMBTRAN",
+      "gdg_in": {
+        "SORTIN1": {
+          "base": "AWS.M2.CARDDEMO.TRANSACT.BKUP",
+          "gen": "0"
+        },
+        "SORTIN2": {
+          "base": "AWS.M2.CARDDEMO.SYSTRAN",
+          "gen": "0"
+        }
+      },
+      "gdg_out": {
+        "SORTOUT": "AWS.M2.CARDDEMO.TRANSACT.COMBINED"
+      }
+    },
+    {
+      "case": "combtran-step10-idcams",
+      "idcams": {
+        "deck": "carddemo-combtran-step10.idc",
+        "dds": {
+          "TRANSACT": {
+            "reclen": 350
+          },
+          "TRANVSAM": {
+            "cluster": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          }
+        }
+      },
+      "feeds": {
+        "TRANVSAM": {
+          "step": "tranbkp-idcams",
+          "dd": "FILEIN"
+        }
+      },
+      "gdg_in": {
+        "TRANSACT": {
+          "base": "AWS.M2.CARDDEMO.TRANSACT.COMBINED",
+          "gen": "+1"
+        }
+      }
+    },
+    {
+      "case": "carddemo-tranidx",
+      "job": "TRANIDX",
+      "idcams": {
+        "deck": "carddemo-tranidx.idc",
+        "assume": [
+          "IDC1646I"
+        ],
+        "dds": {
+          "TRANKSDS": {
+            "cluster": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS",
+            "reclen": 350,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 16
+              }
+            ]
+          },
+          "TRANPATH": {
+            "path": "AWS.M2.CARDDEMO.TRANSACT.VSAM.AIX.PATH",
+            "reclen": 350
+          }
+        }
+      },
+      "feeds": {
+        "TRANKSDS": {
+          "step": "combtran-step10-idcams",
+          "dd": "TRANVSAM"
+        }
+      }
+    }
+  ],
+  "notes": "The S4 cycle (#11324): POSTTRAN, one COBIL00C bill payment as a CICS task, one COTRN01C task that looks the payment up by the id that payment got, then INTCALC, TRANBKP, COMBTRAN and TRANIDX. The payment reads POSTTRAN's TRANSACT and ACCTDATA; the view reads the TRANSACT the payment left, its screen stated here because the id is not in the case's seed; INTCALC reads the paid ACCTDATA and TRANBKP the TRANSACT the view left. Each step is judged on both sides on what the step before left on the COBOL side. When the task runs between the jobs is the case's statement, not read from a schedule. CREASTMT is left out (IBM ends it, as in carddemo-nightly). TRANIDX runs on the nightly's ASSUMED outcome (#10496), so the job is never proven over its last step. S4 (`cycle`, s4_cycle_proofs.py): POSTTRAN and INTCALC run through their generated jobs (`forged_job`), TRANBKP and COMBTRAN in carddemo-job-s4-billpay.forged.json, where TRANBKP starts from the TRANSACT the view task left. `shows` states what each task's last screen must hold, so a view that finds nothing on both sides fails."
+}

@@ -32,8 +32,15 @@ caveats of docs/language_status/oracle_assumptions.md. Each program gets the hig
                                case's fresh tests/equivalence/det_mutation/<case>.json entry (det_mutation.py, #4628;
                                fresh = the case, corpus and survivors list unchanged and the det port's bytes not
                                found moved; generator / harness / oracle drift is recorded, not staling, #5862),
-                               each survivor stated equivalent / unreachable in det_mutation_survivors/<case>.json
-                               (owner-reviewed), none refuted; the raw score is a column whatever the level
+                               each live survivor stated, in det_mutation_survivors/<case>.json and owner-reviewed,
+                               one of the three ACCOUNTED verdicts: equivalent, unreachable or undefined-by-ibm.
+                               The ledger's other two verdicts, harness-gap and case-gap, say in their own text
+                               that the work is open: a live survivor holding one is unaccounted and keeps the
+                               program at L4. A gap entry whose mutant the current sample neither carries nor
+                               killed is *orphaned* -- no run still measures it -- and also keeps the program at
+                               L4 until it is deleted (the gap really closed) or re-triaged against today's port
+                               (owner, 2026-12-21, #11662; tests/tools/l5_gap_report.py lists them). None
+                               refuted; the raw score is a column whatever the level
 
 #11407 (owner, 2026-12-18): an estate in ESTATE_LEVEL_CAPS has a shorter ladder. The estate-crucible Open World level
 apps (cics_census.ESTATE_CRUCIBLE_APPS, surveyed by `cics_census.py survey --baseline --estate-crucible DIR`) end at L4:
@@ -237,6 +244,8 @@ TRANSLATOR_INPUTS = (
     "gitgalaxy/core/bms_screen_fields.py",
     "gitgalaxy/core/bms_symbolic.py",
     "gitgalaxy/core/cics_macro_level.py",
+    "gitgalaxy/core/cics_resources.py",  # det/contract names a dynamic CALL target with it (#11688)
+    "gitgalaxy/core/mainframe_boundary.py",  # likewise: the VALUE map
     "gitgalaxy/core/cobol_preprocessor.py",
     "gitgalaxy/core/cobol_conditional.py",
     "gitgalaxy/core/cobol_source_format.py",
@@ -244,6 +253,7 @@ TRANSLATOR_INPUTS = (
     "gitgalaxy/core/copy_libraries.py",  # the system-member text det/engine_layout lays out (#5649)
     "gitgalaxy/core/ebcdic_codecs.py",
     "gitgalaxy/core/estate_options.py",
+    "gitgalaxy/core/hlasm_statements.py",  # shared HLASM statement reader (#11944)
     "gitgalaxy/core/source_text.py",
     "tests/tools/det_survey.py",
 )  # fmt: skip
@@ -356,6 +366,7 @@ def det_coverage() -> dict[str, Any]:
     return out
 
 
+@ev.tree_snapshot()
 def record_status() -> dict[str, dict[str, Any]]:
     """case -> the evidence record's computed status (evidence.status, live: the tree now)."""
     out = {}
@@ -658,6 +669,14 @@ LEVEL_CAPS: dict[tuple[str, str], tuple[str, str]] = {
         "held below L4 (evidence policy section 4, callee holes, #4803; #9631): it LINKs HCM1BA01 and HCM1BU01, which "
         "the estate does not hold, reached or not",
     ),
+    ("dbb-mortgage-application", "epscsmrd.cbl"): (
+        "L1",
+        "held at L1 (owner, 2026-12-21, #11679): it translates whole with no hole, but the oracle cannot compile the "
+        "source for any scenario -- it statically CALLs its sibling EPSCSMRI, whose IBM XML PARSE GnuCOBOL 3.1.2 does "
+        "not implement -- so no equivalence case can run it. An oracle model of XML PARSE would be assumption-only "
+        "and carries no L2+ claim without a per-program ruling (definition_of_done.md section 4; registers X82-X86): "
+        "the rung waits on the z/OS calibration of #6492",
+    ),
 }
 
 
@@ -676,13 +695,16 @@ MUTATION_NOT_IN_SCOPE = "not in scope: this estate's ladder ends at L4, det muta
 
 
 def capped(estate: str, program: str, level: str, needs: list[str]) -> tuple[str, list[str]]:
-    """`level_of`'s answer, held at the program's owner-ruled cap (LEVEL_CAPS) when it is above it; for an estate cap
-    (ESTATE_LEVEL_CAPS) the answer at the cap names no next level either, only the cap's reason."""
+    """`level_of`'s answer, held at the program's owner-ruled cap (LEVEL_CAPS) when it has reached it; for an estate
+    cap (ESTATE_LEVEL_CAPS) the answer at the cap names no next level either, only the cap's reason.
+
+    A program sitting exactly at its cap reports the cap's reason, not the next rung it would otherwise be asked for:
+    the ruling is why it stops, and naming the rung would read as unfinished work (#11679, DBB EPSCSMRD at L1)."""
     ecap = ESTATE_LEVEL_CAPS.get(estate)
     if ecap is not None and LEVELS.index(level) >= LEVELS.index(ecap[0]):
         return ecap[0], [f"none in scope: {ecap[1]}"]
     cap = LEVEL_CAPS.get((estate, Path(program).name.lower()))
-    if cap is None or LEVELS.index(level) <= LEVELS.index(cap[0]):
+    if cap is None or LEVELS.index(level) < LEVELS.index(cap[0]):
         return level, needs
     return cap[0], [cap[1]]
 
@@ -704,7 +726,16 @@ def mutation_of(case: dict[str, Any] | None, program: str, cache: dict[str, Any]
             **(
                 {
                     k: s[k]
-                    for k in ("killed", "survived", "accounted", "unaccounted", "chosen", "mutants", "stale_inputs")
+                    for k in (
+                        "killed",
+                        "survived",
+                        "accounted",
+                        "unaccounted",
+                        "chosen",
+                        "mutants",
+                        "stale_inputs",
+                        "orphaned_gaps",
+                    )
                 }
                 if s
                 else {}
@@ -1163,9 +1194,12 @@ def level_table(bars: dict[str, float]) -> list[dict[str, str]]:
             "level": "L5",
             "name": "mutants accounted for",
             "condition": "L4, and every surviving mutant of the det port's seeded mutation sample accounted for "
-            "(stated equivalent / unreachable, owner-reviewed; a fresh det_mutation/ entry, #4628: the case, corpus and "
-            "survivors list unchanged and the det port's bytes not found moved; generator, harness and oracle drift is "
-            "recorded, not staling, #5862)",
+            "(each stated equivalent, unreachable or undefined-by-ibm, owner-reviewed; a survivor stated harness-gap "
+            "or case-gap is open work, not accounted, and keeps the program at L4), and no harness-gap / case-gap "
+            "entry left that no run still measures -- one whose mutant the current sample neither carries nor "
+            "killed is deleted or re-triaged first (owner, 2026-12-21, #11662); a fresh det_mutation/ entry, "
+            "#4628: the case, corpus and survivors list unchanged and the det port's bytes not found moved; "
+            "generator, harness and oracle drift is recorded, not staling, #5862)",
         },
     ]
 
@@ -1912,6 +1946,7 @@ def expected(live: bool = False, built: Any = None) -> dict[Path, str]:
     return out
 
 
+@ev.tree_snapshot()  # #11762: every estate reads the same tree, and nothing here writes it
 def rebuilt(live: bool = False) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
     """(estate, committed report, report as the repo makes it now) -- built once, a live build is slow."""
     now = (record_status(), det_coverage(), translator_now()) if live else None  # once for every estate

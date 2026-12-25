@@ -1,0 +1,918 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-copaua0c",
+ "survivors": [
+  {
+   "id": "9b9c937f3e",
+   "op": "LIT",
+   "line": 93,
+   "before": "\"IE5NQ0MgICAgICA=\"));",
+   "after": "\"XE5NQ0MgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_WS_SWITCHES lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "e39d2af151",
+   "op": "LIT",
+   "line": 138,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "No COBOL statement reads DFHCOMMAREA or EIBCALEN, and any area a caller passes is copied over it from offset 0, so the initial first byte of the area is never observed.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "57b7cabd52",
+   "op": "CON",
+   "line": 231,
+   "before": "private final Field f194_MQCO_NONE = Field.binary(s_MQM_CONSTANTS, 220, 9, 0, true, false);",
+   "after": "private final Field f194_MQCO_NONE = Field.binary(s_MQM_CONSTANTS, 221, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: relocated: every access to MQCO-NONE goes through its own Field, nothing else touches bytes 220-229 of MQM-CONSTANTS, and the initial image holds the same bytes at both addresses (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0870f76635",
+   "op": "CON",
+   "line": 485,
+   "before": "f273_PA_RQ_AUTH_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 0, 6, false), CS);",
+   "after": "f273_PA_RQ_AUTH_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 0, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f273_PA_RQ_AUTH_DATE is read only through MOVEs into items of at most 6 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "e3cb57361d",
+   "op": "DEL",
+   "line": 487,
+   "before": "f47_W01_HCONN_REQUEST = Cobol.num(Field.binary(s_W01_HCONN_REQUEST, 0, 9, 0, true, false), CS).longValue();",
+   "after": "/* f47_W01_HCONN_REQUEST = Cobol.num(Field.binary(s_W01_HCONN_REQUEST, 0, 9, 0, true, false), CS).longValue(); */",
+   "verdict": "equivalent",
+   "reason": "MQOPEN, MQGET, MQPUT1 and MQCLOSE only read the connection handle, so reading W01-HCONN-REQUEST back after the call yields the 0 the field already holds.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "03fe27d563",
+   "op": "CON",
+   "line": 525,
+   "before": "f263_PA_RQ_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 36, 6, false), CS);",
+   "after": "f263_PA_RQ_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 36, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f263_PA_RQ_MESSAGE_TYPE is read only through MOVEs into items of at most 6 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "662274a714",
+   "op": "CON",
+   "line": 537,
+   "before": "return Field.alphanumeric(s_WS_IMS_VARIABLES, 0, 8, false);",
+   "after": "return Field.alphanumeric(s_WS_IMS_VARIABLES, 0, 9, false);",
+   "verdict": "equivalent",
+   "reason": "The ninth byte of the widened PSB name is the high byte X'00' of the constant PCB number that follows PSB-NAME, and the schedule call trims it off the name.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "11842c2e4d",
+   "op": "CON",
+   "line": 558,
+   "before": "f267_PA_RQ_MERCHANT_CATAGORY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 68, 4, false), CS);",
+   "after": "f267_PA_RQ_MERCHANT_CATAGORY_CODE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 68, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f267_PA_RQ_MERCHANT_CATAGORY_CODE is read only through MOVEs into items of at most 4 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9121557826",
+   "op": "DEL",
+   "line": 790,
+   "before": "System.arraycopy(IMAGE_s_WS_SWITCHES, 0, s_WS_SWITCHES.bytes, 0, IMAGE_s_WS_SWITCHES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_WS_SWITCHES, 0, s_WS_SWITCHES.bytes, 0, IMAGE_s_WS_SWITCHES.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_WS_SWITCHES's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "bcf901d4be",
+   "op": "CON",
+   "line": 790,
+   "before": "return Field.binary(s_MQM_CONSTANTS, 260, 9, 0, true, false);",
+   "after": "return Field.binary(s_MQM_CONSTANTS, 261, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "MQCLOSE options read one byte to the right cover bytes 261-264 of the MQ constants record, all X'00' because the field at 260 is zero and the next constant's high byte is zero, so the option value is still MQCO-NONE.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "686dfe6c82",
+   "op": "COR",
+   "line": 827,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "The store's guard only protects eagerly evaluated arguments: for a file that is not installed the READ answers FILENOTFOUND from the task's own file check before the store is used, and the program's file names are never blank.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "22ef20d12e",
+   "op": "LIT",
+   "line": 832,
+   "before": "case \"CCXREF\" -> new DetCics.Store<CardXrefRecord>(cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), e -> task.write(\"CCXREF\", () -> cardXrefRecordRepository.save(e)), e -> task.write(\"CCXREF\", () -> cardXrefRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withLengths(CicsTask.recordLengths(\"CardXrefRecord\"));",
+   "after": "case \"CCXREF\" -> new DetCics.Store<CardXrefRecord>(cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), e -> task.write(\"CCXREF\", () -> cardXrefRecordRepository.save(e)), e -> task.write(\"XCXREF\", () -> cardXrefRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withLengths(CicsTask.recordLengths(\"CardXrefRecord\"));",
+   "verdict": "unreachable",
+   "reason": "The changed name is passed to task.write inside the CCXREF store's save lambda; COPAUA0C only reads the card cross-reference file and never writes or deletes a record.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "933e7f82e7",
+   "op": "LIT",
+   "line": 833,
+   "before": "case \"CUSTDAT\" -> new DetCics.Store<CustomerRecord>(customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), e -> task.write(\"CUSTDAT\", () -> customerRecordRepository.save(e)), e -> task.write(\"CUSTDAT\", () -> customerRecordRepository.delete(e)), 0, 9, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec))).withLengths(CicsTask.recordLengths(\"CustomerRecord\"));",
+   "after": "case \"CUSTDAT\" -> new DetCics.Store<CustomerRecord>(customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), e -> task.write(\"CUSTDAT\", () -> customerRecordRepository.save(e)), e -> task.write(\"XUSTDAT\", () -> customerRecordRepository.delete(e)), 0, 9, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec))).withLengths(CicsTask.recordLengths(\"CustomerRecord\"));",
+   "verdict": "unreachable",
+   "reason": "The changed name is passed to task.write inside the CUSTDAT store's save lambda; COPAUA0C only reads the customer file and never writes or deletes a record.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "471f47c7ba",
+   "op": "CON",
+   "line": 856,
+   "before": "java.util.Map.entry(\"6000-MAKE-DECISION\", 25),",
+   "after": "java.util.Map.entry(\"6000-MAKE-DECISION\", 26),",
+   "verdict": "equivalent",
+   "reason": "PARAGRAPHS is consulted only to turn a HANDLE CONDITION or HANDLE ABEND label into a paragraph number; COPAUA0C issues neither, so the number stored for 6000-MAKE-DECISION is never looked up.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "e43b93b3e0",
+   "op": "DEL",
+   "line": 870,
+   "before": "f161_MQRC_TRUNCATED_MSG_ACCEPTED = 2079L;",
+   "after": "/* f161_MQRC_TRUNCATED_MSG_ACCEPTED = 2079L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f161_MQRC_TRUNCATED_MSG_ACCEPTED follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "c769660884",
+   "op": "LIT",
+   "line": 871,
+   "before": "java.util.Map.entry(\"2100-EXIT\", 10),",
+   "after": "java.util.Map.entry(\"X100-EXIT\", 10),",
+   "verdict": "equivalent",
+   "reason": "The renamed map key belongs to 2100-EXIT, and a key is only searched when a HANDLE label is resolved, which a program with no HANDLE command never does.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "59f0762950",
+   "op": "ROR",
+   "line": 894,
+   "before": "if (d == null) {",
+   "after": "if (d != null) {",
+   "verdict": "harness-gap",
+   "reason": "Negating the null-record test skips copy-in for a real typed record and the write-back then blanks it; comparing that needs a typed COMMAREA entry, which a case with commarea null cannot drive.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "c28ad6bb8b",
+   "op": "NEG",
+   "line": 894,
+   "before": "if (d == null) {",
+   "after": "if (!(d == null)) {",
+   "verdict": "harness-gap",
+   "reason": "A typed DFHCOMMAREA caller would get blanks written back over its own area, but the case names no COMMAREA field, so no scenario can pass a typed record into the entry's copy-in.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "3d1e95266c",
+   "op": "ROR",
+   "line": 897,
+   "before": "Cobol.move(d.getLkCommarea() == null ? \"\" : d.getLkCommarea(), Field.alphanumeric(s, base + 0, 4096, false), CS);",
+   "after": "Cobol.move(d.getLkCommarea() != null ? \"\" : d.getLkCommarea(), Field.alphanumeric(s, base + 0, 4096, false), CS);",
+   "verdict": "harness-gap",
+   "reason": "Flipping the null test on LK-COMMAREA moves an empty string in place of the caller's value; only the typed entry's write-back shows it, and the proof has no typed DFHCOMMAREA to compare.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "41f0f05981",
+   "op": "AOR",
+   "line": 897,
+   "before": "Cobol.move(d.getLkCommarea() == null ? \"\" : d.getLkCommarea(), Field.alphanumeric(s, base + 0, 4096, false), CS);",
+   "after": "Cobol.move(d.getLkCommarea() == null ? \"\" : d.getLkCommarea(), Field.alphanumeric(s, base - 0, 4096, false), CS);",
+   "verdict": "equivalent",
+   "reason": "This is the offset of the MOVE from the DTO into the area: adding zero and subtracting zero give the same offset for every base.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "1e63ff6c4f",
+   "op": "AOR",
+   "line": 901,
+   "before": "d.setLkCommarea(Cobol.text(Field.alphanumeric(s, base + 0, 4096, false), CS));",
+   "after": "d.setLkCommarea(Cobol.text(Field.alphanumeric(s, base - 0, 4096, false), CS));",
+   "verdict": "equivalent",
+   "reason": "The offset of the field copied back into the DTO is base minus 0 instead of base plus 0, which is the same integer whatever base is.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "7e2f419557",
+   "op": "DEL",
+   "line": 904,
+   "before": "f167_MQRC_OPERATION_ERROR = 2488L;",
+   "after": "/* f167_MQRC_OPERATION_ERROR = 2488L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f167_MQRC_OPERATION_ERROR follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "f0d5a02a9d",
+   "op": "DEL",
+   "line": 906,
+   "before": "f198_MQMD_VERSION_1 = 1L;",
+   "after": "/* f198_MQMD_VERSION_1 = 1L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f198_MQMD_VERSION_1 follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "9f80dde30a",
+   "op": "DEL",
+   "line": 911,
+   "before": "f174_MQOO_SET = 64L;",
+   "after": "/* f174_MQOO_SET = 64L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f174_MQOO_SET follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "d153c01a64",
+   "op": "DEL",
+   "line": 912,
+   "before": "f175_MQOO_SAVE_ALL_CONTEXT = 128L;",
+   "after": "/* f175_MQOO_SAVE_ALL_CONTEXT = 128L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f175_MQOO_SAVE_ALL_CONTEXT follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "140027ee55",
+   "op": "DEL",
+   "line": 919,
+   "before": "f211_MQHO_UNUSABLE_HOBJ = -1L;",
+   "after": "/* f211_MQHO_UNUSABLE_HOBJ = -1L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f211_MQHO_UNUSABLE_HOBJ follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "ec2ca3fbe6",
+   "op": "DEL",
+   "line": 931,
+   "before": "f223_MQCA_Q_NAME = 2016L;",
+   "after": "/* f223_MQCA_Q_NAME = 2016L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f223_MQCA_Q_NAME follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "6c347bf4b2",
+   "op": "DEL",
+   "line": 932,
+   "before": "System.arraycopy(IMAGE_s_W01_HOBJ_REQUEST, 0, s_W01_HOBJ_REQUEST.bytes, 0, IMAGE_s_W01_HOBJ_REQUEST.length);",
+   "after": "/* System.arraycopy(IMAGE_s_W01_HOBJ_REQUEST, 0, s_W01_HOBJ_REQUEST.bytes, 0, IMAGE_s_W01_HOBJ_REQUEST.length); */",
+   "verdict": "equivalent",
+   "reason": "W01-HOBJ-REQUEST's bytes are read only through pack_f48, which first stores the field's value into them, so skipping the initial re-image of the four zero bytes shows nowhere.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "f6739baf8c",
+   "op": "DEL",
+   "line": 949,
+   "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_RESPONSE, 0, s_PENDING_AUTH_RESPONSE.bytes, 0, IMAGE_s_PENDING_AUTH_RESPONSE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_RESPONSE, 0, s_PENDING_AUTH_RESPONSE.bytes, 0, IMAGE_s_PENDING_AUTH_RESPONSE.length); */",
+   "verdict": "equivalent",
+   "reason": "6000-MAKE-DECISION moves all six PA-RL fields, which make up the whole response record, on every path before the STRING reads them, and the record is never read as a group.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "735760e4f9",
+   "op": "DEL",
+   "line": 954,
+   "before": "f218_MQHC_UNUSABLE_HCONN = -1L;",
+   "after": "/* f218_MQHC_UNUSABLE_HCONN = -1L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f218_MQHC_UNUSABLE_HCONN follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "03ae050344",
+   "op": "AOR",
+   "line": 981,
+   "before": "Cobol.store(f382_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f382_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f382_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "9b5f07b12c",
+   "op": "AOR",
+   "line": 981,
+   "before": "Cobol.store(f382_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f382_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f382_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "e6654f586c",
+   "op": "AOR",
+   "line": 981,
+   "before": "Cobol.store(f382_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f382_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f382_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7476efec53",
+   "op": "AOR",
+   "line": 982,
+   "before": "Cobol.store(f381_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f381_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f381_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7fd047df8b",
+   "op": "AOR",
+   "line": 982,
+   "before": "Cobol.store(f381_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f381_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f381_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "beadb68ce8",
+   "op": "AOR",
+   "line": 982,
+   "before": "Cobol.store(f381_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f381_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f381_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b264682880",
+   "op": "LIT",
+   "line": 995,
+   "before": "f51_W01_GET_BUFFER = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    \";",
+   "after": "f51_W01_GET_BUFFER = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "MQGET overwrites the start of W01-GET-BUFFER and the only reader is the UNSTRING of bytes 1 to W01-DATALEN, so the initial fill beyond the message is never read.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "one-byte-message",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "6282be6db3",
+   "op": "LIT",
+   "line": 1008,
+   "before": "f66_WS_DECLINE_FLG = \" \";",
+   "after": "f66_WS_DECLINE_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-DECLINE-FLG is SET to APPROVE-AUTH before its only test, DECLINE-AUTH, so its initial value is never read.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "47dcf39982",
+   "op": "AOR",
+   "line": 1024,
+   "before": "Cobol.store(f397_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f397_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f397_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "896eaeea1f",
+   "op": "AOR",
+   "line": 1024,
+   "before": "Cobol.store(f397_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f397_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f397_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "d57bca3021",
+   "op": "AOR",
+   "line": 1024,
+   "before": "Cobol.store(f397_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f397_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f397_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "271524b7ac",
+   "op": "AOR",
+   "line": 1025,
+   "before": "Cobol.store(f396_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f396_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f396_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "323b805219",
+   "op": "AOR",
+   "line": 1025,
+   "before": "Cobol.store(f396_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f396_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f396_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b3446fbab8",
+   "op": "AOR",
+   "line": 1025,
+   "before": "Cobol.store(f396_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f396_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f396_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "c7f7937dbe",
+   "op": "DEL",
+   "line": 1032,
+   "before": "f161_MQRC_SELECTOR_COUNT_ERROR = 2065L;",
+   "after": "/* f161_MQRC_SELECTOR_COUNT_ERROR = 2065L; */",
+   "verdict": "equivalent",
+   "reason": "MQRC-SELECTOR-COUNT-ERROR is a reason-code constant that no statement of the program compares or moves, so leaving it unassigned changes nothing.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "60f1d74d43",
+   "op": "DEL",
+   "line": 1100,
+   "before": "f229_MQIA_DEF_PERSISTENCE = 5L;",
+   "after": "/* f229_MQIA_DEF_PERSISTENCE = 5L; */",
+   "verdict": "equivalent",
+   "reason": "MQIA-DEF-PERSISTENCE is an inquiry selector for MQINQ, which the program never calls, and no statement reads the field.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "f90d93204a",
+   "op": "DEL",
+   "line": 1110,
+   "before": "f239_MQOP_DEREGISTER = 512L;",
+   "after": "/* f239_MQOP_DEREGISTER = 512L; */",
+   "verdict": "equivalent",
+   "reason": "MQOP-DEREGISTER belongs to the callback operations (MQCB / MQCTL) the program does not use; the field is assigned once and never read.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "9786b3345b",
+   "op": "LIT",
+   "line": 1291,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "unreachable",
+   "reason": "The default arm of the paragraph dispatcher runs only for a paragraph number that does not exist; every perform passes a declared number, so its message text is never built.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "e6acb6711c",
+   "op": "DEL",
+   "line": 1300,
+   "before": "Cobol.store(f425_EIBRESP2, BigDecimal.valueOf(planned5[1]), false, CS);",
+   "after": "/* Cobol.store(f425_EIBRESP2, BigDecimal.valueOf(planned5[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f425_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "891c47a08b",
+   "op": "NEG",
+   "line": 1303,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "8e48d6cec5",
+   "op": "ROR",
+   "line": 1303,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to` is never assigned: with no HANDLE label condition() throws unless the condition is ignored by default (EOC, EXPIRED), which the command this RESP is from never raises (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d0e711664c",
+   "op": "ROR",
+   "line": 1303,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d30e1d6af6",
+   "op": "DEL",
+   "line": 1304,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "The program stores nothing into DFHCOMMAREA, so copying it back to the caller before RETURN gives the caller the bytes it already had.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "fc1ef49c7f",
+   "op": "CON",
+   "line": 1307,
+   "before": "return 1;",
+   "after": "return 2;",
+   "verdict": "unreachable",
+   "reason": "The return value follows an unconditional throw of Goback in the same block, so no execution gets to it.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "c76544d8d3",
+   "op": "CON",
+   "line": 1320,
+   "before": "f11_WS_REQUEST_QNAME = Cobol.moveText(f246_MQTM_QNAME, 48, CS);",
+   "after": "f11_WS_REQUEST_QNAME = Cobol.moveText(f246_MQTM_QNAME, 49, CS);",
+   "verdict": "equivalent",
+   "reason": "One extra byte on MOVE MQTM-QNAME appends a trailing space to WS-REQUEST-QNAME, whose only reader moves it into MQOD-OBJECTNAME PIC X(48) and truncates that byte away.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "clock-with-hundredths",
+    "decline-unknown-then-over-limit",
+    "two-new-summaries"
+   ]
+  },
+  {
+   "id": "3145fcc3c0",
+   "op": "DEL",
+   "line": 1754,
+   "before": "Cobol.store(f427_EIBRESP2, BigDecimal.valueOf(read12.resp2()), false, CS);",
+   "after": "/* Cobol.store(f427_EIBRESP2, BigDecimal.valueOf(read12.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "The RESP2 of the customer READ is stored into EIBRESP2 and no statement in the program reads that field.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "b43732fb03",
+   "op": "LIT",
+   "line": 1932,
+   "before": "f298_PA_RL_AUTH_RESP_REASON = \"4300\";",
+   "after": "f298_PA_RL_AUTH_RESP_REASON = \"X300\";",
+   "verdict": "unreachable",
+   "reason": "MOVE '4300' runs only for ACCOUNT-CLOSED, value 'C' of WS-DECLINE-REASON-FLG, and the program only ever puts a space or 'I' into that flag.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "0200f59055",
+   "op": "NEG",
+   "line": 1933,
+   "before": "} else if ((isCardFraud())) {",
+   "after": "} else if (!((isCardFraud()))) {",
+   "verdict": "unreachable",
+   "reason": "Every decline is either a card, account or customer not found (3100) or insufficient funds (4100), so EVALUATE never gets as far as the CARD-FRAUD condition.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "8f19bc2b7d",
+   "op": "NEG",
+   "line": 1939,
+   "before": "} else if (true) {",
+   "after": "} else if (!(true)) {",
+   "verdict": "unreachable",
+   "reason": "WHEN OTHER (9000) needs a decline that is neither a not-found read nor insufficient funds, and the program declines for no third cause.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "3ddbbf8690",
+   "op": "AOR",
+   "line": 2044,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 0, 11, 0, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() - 0, 11, 0, true), CS);",
+   "verdict": "equivalent",
+   "reason": "Subtracting a zero displacement gives the same offset as adding it, so the packed field built over PENDING-AUTH-SUMMARY is the same field.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "clock-with-hundredths",
+    "decline-unknown-then-over-limit",
+    "two-new-summaries"
+   ]
+  },
+  {
+   "id": "a3b79320df",
+   "op": "LIT",
+   "line": 2270,
+   "before": "f60_WS_REQUEST_MQ_FLG = \"C\";",
+   "after": "f60_WS_REQUEST_MQ_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-REQUEST-MQ-FLG is read only by the test for the value 'O' (isWsRequestMqOpen), so the closed marker 'C' and any other letter read alike.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "clock-with-hundredths",
+    "decline-unknown-then-over-limit",
+    "two-new-summaries"
+   ]
+  },
+  {
+   "id": "9b64024524",
+   "op": "LIT",
+   "line": 2357,
+   "before": "private boolean isStatusOk() { return (f45_IMS_RETURN_CODE.equals(\"  \") || f45_IMS_RETURN_CODE.equals(\"FW\")); }",
+   "after": "private boolean isStatusOk() { return (f45_IMS_RETURN_CODE.equals(\"  \") || f45_IMS_RETURN_CODE.equals(\"XW\")); }",
+   "verdict": "harness-gap",
+   "reason": "Only the DL/I status FW tells 'FW' from 'XW' in the status-OK condition, and the DL/I fault injector refuses FW as a status to plant.",
+   "tried": [
+    "clock-with-hundredths",
+    "two-new-summaries"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+  "case": "carddemo-job-s4-first-day",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "jcl_dir": "samples/jcl",
+  "proc_dir": "app/proc",
+  "jobs": {
+    "REPRTEST": "REPRTEST.jcl"
+  },
+  "forge_utility_jobs": [
+    "REPRTEST"
+  ],
+  "control_members": {
+    "AWS.M2.CARDDEMO.CNTL(REPROCT)": "app/ctl/REPROCT.ctl"
+  },
+  "datasets": {
+    "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+      "job": "REPRTEST",
+      "lrecl": 350,
+      "recfm": "FB",
+      "chain_feed": {
+        "case": "carddemo-tranadd",
+        "dd": "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS"
+      },
+      "source": "RECORDSIZE(350 350) in app/jcl/TRANFILE.jcl; the bytes are the TRANSACT the cycle's COTRN02C task left"
+    }
+  },
+  "steps": [
+    {
+      "case": "carddemo-reprtest-idcams",
+      "job": "REPRTEST",
+      "jcl_steps": [
+        "STEP05.PRC001"
+      ]
+    }
+  ]
+}

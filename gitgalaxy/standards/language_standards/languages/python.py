@@ -628,6 +628,8 @@ DEFINITION: dict[str, Any] = {
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         "panics_and_aborts": re.compile(
             r"\b(?:raise|sys\.exit|os\._exit)\b|(?<!def )\b(?:quit|exit|abort)(?=\s*\()"
+            # #10894 (2026-12-11 ruling): `pytest.fail(...)` stops the running test unconditionally
+            r"|\bpytest\.fail\b"
         ),  # #9594: `def exit(` declares
         # 42. thread_sleeps (Sleeps & Timed Waits: a call that blocks the thread or forces a delay)
         # #9592: timed waits (`ev.wait(timeout=2)`, `ev.wait(2.0)`, `t.join(timeout=1)`, `wait_for(.., timeout=)`),
@@ -667,7 +669,11 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:Lock|RLock|Semaphore|BoundedSemaphore|Condition)[ \t]*\(|\.acquire[ \t]*\(|\.release[ \t]*\([ \t]*\)"
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
-        "immutability_locks": re.compile(r"\b(Final|frozenset|mappingproxy|immutable)\b"),
+        # #11125: the frozen types count at their call, not as a type name (`x: frozenset[str]`, `isinstance(x, frozenset)`).
+        "immutability_locks": re.compile(
+            r"\b(?:Final|immutable)\b|\b(?:frozenset|mappingproxy|MappingProxyType)(?=[ \t]*\()"
+            r"|\bdataclass[ \t]*\([^()]{0,300}?\bfrozen[ \t]*=[ \t]*True\b"
+        ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
             r"\b(?<!def )(close|__exit__|shutdown|cleanup|rmtree|unlink|rmdir|removedirs|remove)\b\s*\("

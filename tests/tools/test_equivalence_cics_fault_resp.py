@@ -44,6 +44,7 @@ ACCEPTED = [
     ({"cmd": "RETURN", "resp": "LENGERR", "resp2": 26}, "RETURN - 1 22 26"),
     ({"cmd": "SYNCPOINT", "resp": "INVREQ"}, "SYNCPOINT - 1 16 200"),
     ({"cmd": "ROLLBACK", "resp": "INVREQ", "resp2": 200}, "ROLLBACK - 1 16 200"),
+    ({"cmd": "SYNCPOINT", "resp": "ROLLEDBACK"}, "SYNCPOINT - 1 82 0"),  # #11193
     # #6271 (X72): DELAY -- EXPIRED (no RESP2) and INVREQ RESP2 4 / 5 / 6 / 22
     ({"cmd": "DELAY", "resp": "EXPIRED"}, "DELAY - 1 31 0"),
     ({"cmd": "DELAY", "resp": "INVREQ", "resp2": 4}, "DELAY - 1 16 4"),
@@ -79,7 +80,9 @@ REFUSED = [
     {"cmd": "RETURN", "resp": "INVREQ", "resp2": 8},
     {"cmd": "RETURN", "resp": "LENGERR", "resp2": 12},
     {"cmd": "RETURN", "resp": "CHANNELERR", "resp2": 1},
-    {"cmd": "SYNCPOINT", "resp": "ROLLEDBACK"},
+    {"cmd": "SYNCPOINT", "resp": "ROLLEDBACK", "resp2": 1},  # IBM states no RESP2
+    {"cmd": "ROLLBACK", "resp": "ROLLEDBACK"},  # IBM lists it for SYNCPOINT, not SYNCPOINT ROLLBACK
+    {"cmd": "RETURN", "resp": "ROLLEDBACK"},
     {"cmd": "SYNCPOINT", "resp": "INVREQ", "resp2": 1},
     {"cmd": "ROLLBACK", "resp": "LENGERR"},
     {"cmd": "DELAY", "resp": "INVREQ"},  # four RESP2 values: the plan names one
@@ -351,6 +354,31 @@ def test_no_burned_cbsa_send_control_codes_resp():
             found += 1
             assert "RESP" not in m.group(1).upper(), f.name
     assert found
+
+
+def test_an_unhandled_rolledback_abends_aexj():
+    for runtime in ("tests/equivalence/cics/ggcics_spec.h", "gitgalaxy/tools/cobol_to_java/CicsSpec.java"):
+        assert '"AEXJ"' in (REPO / runtime).read_text(encoding="utf-8"), runtime
+
+
+def test_a_case_plans_rolledback_only_where_the_default_abend_backs_out():
+    # #11193 (X71): the stubs do not back out on an injected fault, so no program that could go on after it may plan it
+    planned = [
+        case
+        for case in sorted((REPO / "tests/equivalence").glob("*/case.json"))
+        for sc in json.loads(case.read_text(encoding="utf-8")).get("scenarios") or []
+        for f in sc.get("faults") or []
+        if (f.get("cmd"), f.get("resp")) == ("SYNCPOINT", "ROLLEDBACK")
+    ]
+    assert [c.parent.name for c in planned] == ["carddemo-coacct01"]
+    src = os.environ.get("GITGALAXY_MAINFRAME_CORPORA")
+    cbl = Path(src) / "aws-mainframe-modernization-carddemo/app/app-vsam-mq/cbl/COACCT01.cbl" if src else None
+    if cbl is None or not cbl.is_file():
+        pytest.skip("CardDemo corpus not available")
+    code = "\n".join(ln[6:72] for ln in read_source(cbl).text.splitlines() if ln[6:7] != "*")
+    commands = [" ".join(m.split()) for m in re.findall(r"EXEC\s+CICS\s+(.*?)END-EXEC", code, re.S | re.I)]
+    assert [c for c in commands if c.upper().startswith("SYNCPOINT")] == ["SYNCPOINT"]
+    assert not [c for c in commands if c.upper().startswith("HANDLE")]
 
 
 def test_the_terminal_stub_and_translator_read_the_same_plan():

@@ -1197,8 +1197,8 @@
       "why": "the manual states each form alone (pp. 345, 353) and is silent on their combination"
     },
     {
-      "construct": "a SYSOUT, * or DATA override of a DD that names a DSN",
-      "why": "the manual lets DSNAME be coded with SYSOUT (to name the sysout data set) and does not say the overridden DSN is nullified, so the DD may or may not still name it (read again 2026-11-19: 'Modifying procedures' p. 27-28 makes only a mutually exclusive parameter nullify the overridden one, and DSNAME is coded with SYSOUT or DD * to name the data set, so the two are not mutually exclusive: no answer)"
+      "construct": "a * or DATA override of a DD that names a DSN, or a SYSOUT override that itself codes a DSN",
+      "why": "(#10086: a SYSOUT override that codes no DSN is now answered: SYSOUT is mutually exclusive with DSNAME, so it replaces the procedure DD's data set, ASSUMED from the DUMMY row of the same override table.) The manual lets DSNAME be coded with SYSOUT (to name the sysout data set) and does not say the overridden DSN is nullified, so the DD may or may not still name it (read again 2026-11-19: 'Modifying procedures' p. 27-28 makes only a mutually exclusive parameter nullify the overridden one, and DSNAME is coded with SYSOUT or DD * to name the data set, so the two are not mutually exclusive: no answer)"
     },
     {
       "construct": "a backward reference (procstepname.procstepname.ddname) or a modifying statement addressed to a step the procedure does not hold or to a step that itself calls a procedure",

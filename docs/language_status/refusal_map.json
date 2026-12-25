@@ -192,12 +192,12 @@
     },
     {
       "id": "le-condition-handling",
-      "match": "^CALL (?:CALL )?(?:CEEHDL[RU]|CEEMGET|CEESGL|CEENCOD|CEEMRCE|CEE3SRP)\\b",
+      "match": "^CALL (?:CALL )?(?:CEEHDL[RU]|CEEMGET|CEEMSG|CEESGL|CEENCOD|CEEMRCE|CEE3SRP)\\b",
       "api": {
-        "name": "LE condition handling (CEEHDLR / CEEHDLU, CEEMGET, CEESGL, CEENCOD, CEEMRCE, CEE3SRP)",
+        "name": "LE condition handling (CEEHDLR / CEEHDLU, CEEMGET, CEEMSG, CEESGL, CEENCOD, CEEMRCE, CEE3SRP)",
         "issue": 5106
       },
-      "note": "LE condition handling (CEEHDLR / CEEHDLU, CEESGL, CEENCOD, CEEMGET / CEECMI, CEE3SRP / CEEMRCE). A literal CALL of each is modelled on an ASSUMED model written from IBM's manuals (register L8, #11114): registration with SET TO ENTRY, LE's dispatch of a raised condition to the handler stack (last registered first), the handler's RESUME (10) / PERCOLATE (20, 21) result, the resume cursor, and a condition LE raises for an invalid NUMVAL argument. GnuCOBOL has no LE runtime, so the Java is compared with a C twin of the same text, never with z/OS. What still matches this entry is refused by name: a dynamic `CALL id` of CEEHDLR, CEESGL or CEE3SRP through an item written elsewhere (an item holding only that name is read as the literal CALL, det/bll.alias_calls; dyncall.REFUSED_BY_NAME; a dynamic CEEHDLU / CEEMGET / CEEMRCE is lowered as the literal CALL is, #11114), and a literal CALL whose items, handler or resume point the model does not cover (the refusal says which). Not modelled: the other conditions LE raises itself (IGZ 272 from a national conversion has no IBM text to follow), CEEMSG and ERRCOUNT (nested conditions are modelled, register L8) (#5106, #11114; DBB epscsmrd REGISTER-EXCEPTION-HANDLER, the only burned user). The old report text is `CALL CALL CEEHDLR`, the refusal reads `CALL CEEHDLR: ...`: both match.",
+      "note": "Every LE CALL in the burned DBB source is literal and modelled; the shapes left refused are reached by no burned program (register L8, \"Not reached by any burned program\", #11114). LE condition handling (CEEHDLR / CEEHDLU, CEESGL, CEENCOD, CEEMGET / CEECMI / CEEMSG, CEE3SRP / CEEMRCE). A literal CALL of each is modelled on an ASSUMED model written from IBM's manuals (register L8, #11114): registration with SET TO ENTRY, LE's dispatch of a raised condition to the handler stack (last registered first), the handler's RESUME (10) / PERCOLATE (20, 21) result, the resume cursor, a condition LE raises for an invalid NUMVAL argument, and CEEMSG's dispatch of a stand-in message to message file 2 (any other file is refused by name). GnuCOBOL has no LE runtime, so the Java is compared with a C twin of the same text, never with z/OS. What still matches this entry is refused by name: a dynamic `CALL id` of CEEHDLR, CEESGL or CEE3SRP through an item written elsewhere (an item holding only that name is read as the literal CALL, det/bll.alias_calls; dyncall.REFUSED_BY_NAME; a dynamic CEEHDLU / CEEMGET / CEEMRCE / CEEMSG is lowered as the literal CALL is, #11114), and a literal CALL whose items, handler or resume point the model does not cover (the refusal says which). Not modelled: the other conditions LE raises itself (IGZ 272 from a national conversion has no IBM text to follow) and a nonzero ERRCOUNT (the model assumes IBM's default 0, and an estate option file that records any other value is refused by name, register C18; nested conditions are modelled, register L8) (#5106, #11114; DBB epscsmrd REGISTER-EXCEPTION-HANDLER, the only burned user). The old report text is `CALL CALL CEEHDLR`, the refusal reads `CALL CEEHDLR: ...`: both match.",
       "issue": 5106
     },
     {
@@ -224,19 +224,19 @@
     {
       "id": "procedure-pointer",
       "match": "SET TO ENTRY: procedure / function pointers",
-      "note": "Procedure / function pointers: `SET ptr TO ENTRY 'NAME'` of a program in the same source is modelled only as an LE handler (a Ceecond.Handler over that program's CALL entry; ASSUMED, register L8, #11114). Any other use of a procedure pointer, SET TO ENTRY of an identifier or of a program outside the source, or a pointer named outside SET TO ENTRY / CEEHDLR / CEEHDLU, is refused by name and matches here (#5042 is the data-pointer lane). The only burned user is DBB epscsmrd `SET ROUTINE TO ENTRY 'EPSCSMRF'`.",
+      "note": "Every use in the burned source is modelled; the shapes left refused are reached by no burned program (register L8, \"Not reached by any burned program\", #11114). Procedure / function pointers: `SET ptr TO ENTRY 'NAME'` of a program in the same source is modelled only as an LE handler (a Ceecond.Handler over that program's CALL entry; ASSUMED, register L8, #11114). Any other use of a procedure pointer, SET TO ENTRY of an identifier or of a program outside the source, or a pointer named outside SET TO ENTRY / CEEHDLR / CEEHDLU, is refused by name and matches here (#5042 is the data-pointer lane). The only burned user is DBB epscsmrd `SET ROUTINE TO ENTRY 'EPSCSMRF'`.",
       "issue": 5106
     },
     {
       "id": "address-of-record",
       "match": "^SET-(?:POINTER|ADDRESS) ADDRESS OF \\S+: (?:not a LINKAGE 01 record|a subordinate item)",
-      "note": "SET ptr TO ADDRESS OF rec / SET ADDRESS OF rec TO ...: a LINKAGE 01 record has storage a pointer can address (det/gen.py address_record). Since #11114 a WORKING-STORAGE, LOCAL-STORAGE or LINKAGE record is also addressable as the LE handler token (`DetMvs.addressOf`, ASSUMED, register L8: the handle is no z/OS address), and a qualified or LINKAGE item is a SET ADDRESS OF target. What still matches here is refused by name: a subordinate item that is not one of those (an offset into its record), a table element, and a CICS-unit pointer named outside SET TO ADDRESS OF and CEEHDLR. DBB epscsmrd's ERROR-RESPONSE, handed to the LE handler as TOKEN, is the burned consumer (#5106).",
+      "note": "Every use in the burned source is modelled; the shapes left refused are reached by no burned program (register L8, \"Not reached by any burned program\", #11114). SET ptr TO ADDRESS OF rec / SET ADDRESS OF rec TO ...: a LINKAGE 01 record has storage a pointer can address (det/gen.py address_record). Since #11114 a WORKING-STORAGE, LOCAL-STORAGE or LINKAGE record is also addressable as the LE handler token (`DetMvs.addressOf`, ASSUMED, register L8: the handle is no z/OS address), and a qualified or LINKAGE item is a SET ADDRESS OF target. What still matches here is refused by name: a subordinate item that is not one of those (an offset into its record), a table element, and a CICS-unit pointer named outside SET TO ADDRESS OF and CEEHDLR. DBB epscsmrd's ERROR-RESPONSE, handed to the LE handler as TOKEN, is the burned consumer (#5106).",
       "issue": 5106
     },
     {
       "id": "getmain-initimg",
       "match": "GETMAIN without INITIMG",
-      "note": "EXEC CICS GETMAIN without INITIMG: IBM gives acquired storage no default contents. The det port runs it with a stand-in block of zero bytes, ASSUMED (register X47 assumption 5, #11114: `CicsTask.getmainUndefined`), so it is no longer a translation hole and earns no L2+ level; the oracle stub and `CicsTask.getmain(.., -1)` still refuse a valid length by name (storage.py, X47), and that refusal text still maps here. DBB epscsmrd's ALLOCATE-DFH-BODY-WORK-AREA / ALLOCATE-DFH-DATA-WORK-AREA are the only burned users (#5106).",
+      "note": "EXEC CICS GETMAIN without INITIMG: IBM gives acquired storage no default contents. The det port runs it with a stand-in block of zero bytes, ASSUMED (register X47 assumption 5, #11114: `CicsTask.getmainUndefined`), so it is no longer a translation hole and earns no L2+ level; the oracle stub and `CicsTask.getmain(.., -1)` still refuse a valid length by name (storage.py, X47), and that refusal text still maps here. The refused shapes (a valid length through `getmain(.., -1)` or the stub) are reached by no burned program: DBB epscsmrd's ALLOCATE-DFH-BODY-WORK-AREA / ALLOCATE-DFH-DATA-WORK-AREA are the only burned GETMAINs, both plain `SET FLENGTH` with no INITIMG, and both run on the stand-in (pinned by test_getmain_initimg_burned_reach_11114.py, #11114, #5106).",
       "issue": 4771
     },
     {
@@ -246,7 +246,7 @@
       "features": [
         "statements: SERVICE"
       ],
-      "note": "SERVICE LABEL after CALL 'CEE3SRP' (an LE recovery point: where control resumes after a condition is handled; DBB epscsmrd's EPSCSMRO, generated converter code in an Enterprise COBOL program with no BLL cells). Translated onto the ASSUMED model (#11114, register L8), at the top level or one level inside an IF / EVALUATE; other places are refused whole by name in det/bll.py. Until #5119 it was reported as an OS/VS COBOL BLL refusal."
+      "note": "Both burned recovery points are modelled (EPSCSMRI one level inside a WHEN arm, EPSCSMRO at the top level); the shapes left refused are reached by no burned program (register L8, \"Not reached by any burned program\", #11114). SERVICE LABEL after CALL 'CEE3SRP' (an LE recovery point: where control resumes after a condition is handled; DBB epscsmrd's EPSCSMRO, generated converter code in an Enterprise COBOL program with no BLL cells). Translated onto the ASSUMED model (#11114, register L8), at the top level or one level inside an IF / EVALUATE; other places are refused whole by name in det/bll.py. Until #5119 it was reported as an OS/VS COBOL BLL refusal."
     },
     {
       "id": "bll-cells",

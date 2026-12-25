@@ -1,0 +1,49 @@
+{
+ "corpus": "estate-crucible",
+ "program": "HKEPADD",
+ "program_source": "estate/apps/HKEP/cobol/HKEPADD.cbl",
+ "copy_dirs": [],
+ "job": null,
+ "step": null,
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "ims": {
+  "dbd": [
+   "estate/apps/HKEP/asm/HKEPDB2.asm"
+  ],
+  "psb_source": "         PCB    TYPE=DB,DBDNAME=HKEPDB2,PROCOPT=A,KEYLEN=16\n         SENSEG NAME=KEEP\n         SENSEG NAME=WALL,PARENT=KEEP\n         PSBGEN PSBNAME=HKEPPSB,LANG=COBOL,CMPAT=YES\n         END\n",
+  "seed": {
+   "HKEPDB2": {
+    "segments": [
+     {
+      "segment": "KEEP",
+      "text": "K0001234 THE KEEP"
+     },
+     {
+      "segment": "WALL",
+      "text": "W0000001 NORTH WALL"
+     }
+    ]
+   }
+  },
+  "compare": [
+   "HKEPDB2"
+  ]
+ },
+ "notes": "estate-crucible The Hierarchy Keep (#7065, HKEP; ladder #11411): HKEPADD, an unqualified ISRT of a KEEP then an ISRT of a WALL under KEEP K0001234, through the DB PCB of PSB HKEPPSB (stated in the case: the app's own PSBGEN with CMPAT=YES added and PROCOPT=A in place of the app's G, since the program inserts/replaces/deletes; an ASSUMED difference, register I9) over DBD HKEPDB2 (HDAM, keyed KEEP / WALL, an LCHILD to the absent HKEPDB3: register I9). The app ships no JCL; the program is entered with the I/O PCB then the DB PCB, as a BMP does. The oracle is GnuCOBOL plus our DL/I stub, not z/OS. The base run finds the parent, so no message is displayed. The fault run makes the child ISRT answer GE.",
+ "faults": [
+  {
+   "name": "child-parent-missing",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "ISRT",
+     "nth": 2,
+     "status": "GE"
+    }
+   ],
+   "why": "GE: the parent KEEP named by the qualified SSA is not found (IBM IMS Application Programming, status codes: segment not found), so DB-STATUS = 'GE' and 'PARENT KEEP MISSING' is displayed"
+  }
+ ]
+}

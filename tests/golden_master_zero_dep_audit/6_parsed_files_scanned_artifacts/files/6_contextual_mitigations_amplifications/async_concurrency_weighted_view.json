@@ -47,8 +47,7 @@
       "cobol/zECS/ZECSPLT.cbl": 6
     },
     "cpp/NVDA": {
-      "cpp/NVDA/braille.py": 13,
-      "cpp/NVDA/core.py": 22
+      "cpp/NVDA/braille.py": 8
     },
     "cpp/powertoys": {
       "cpp/powertoys/FancyZones.cpp": 6
@@ -59,7 +58,8 @@
     "csharp/roslyn": {
       "csharp/roslyn/CSharpCompilation.cs": 73,
       "csharp/roslyn/CSharpSyntaxTree.cs": 17,
-      "csharp/roslyn/MethodCompiler.cs": 35
+      "csharp/roslyn/MethodCompiler.cs": 35,
+      "csharp/roslyn/Workspace.cs": 21
     },
     "dart/dart_sdk_analyzer": {
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 47
@@ -71,17 +71,15 @@
       "dart/flutter/editable_text.dart": 85
     },
     "dockerfile/moby/builder/dockerfile": {
-      "dockerfile/moby/builder/dockerfile/builder.go": 7,
-      "dockerfile/moby/builder/dockerfile/containerbackend.go": 24
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 14
     },
     "elixir/elixir_tests": {
       "elixir/elixir_tests/agent_test.exs": 74
     },
     "embedded_python/meow_turtle": {
       "embedded_python/meow_turtle/actuators.py": 18,
-      "embedded_python/meow_turtle/app.py": 16,
-      "embedded_python/meow_turtle/logging.py": 18,
-      "embedded_python/meow_turtle/sensors.py": 18
+      "embedded_python/meow_turtle/logging.py": 13,
+      "embedded_python/meow_turtle/sensors.py": 13
     },
     "erlang/ranch_socket_pool": {
       "erlang/ranch_socket_pool/ranch_conns_sup.erl": 49,
@@ -96,7 +94,7 @@
     },
     "go/core": {
       "go/core/mgc.go": 18,
-      "go/core/server.go": 67
+      "go/core/server.go": 62
     },
     "go/kubernetes": {
       "go/kubernetes/csi_plugin.go": 15,
@@ -210,45 +208,34 @@
       "powershell/core/SSHRemoting.Basic.Tests.ps1": 6
     },
     "python/airflow": {
-      "python/airflow/s3.py": 114,
-      "python/airflow/scheduler_job_runner.py": 14
+      "python/airflow/s3.py": 74
     },
     "python/fastapi/fastapi": {
-      "python/fastapi/fastapi/applications.py": 31,
-      "python/fastapi/fastapi/concurrency.py": 19,
-      "python/fastapi/fastapi/exception_handlers.py": 9,
-      "python/fastapi/fastapi/routing.py": 193
+      "python/fastapi/fastapi/applications.py": 16,
+      "python/fastapi/fastapi/routing.py": 133
     },
     "python/fastapi/tests": {
-      "python/fastapi/tests/test_custom_middleware_exception.py": 25,
-      "python/fastapi/tests/test_datastructures.py": 22,
       "python/fastapi/tests/test_dependency_cache.py": 11,
       "python/fastapi/tests/test_dependency_contextmanager.py": 69,
-      "python/fastapi/tests/test_dependency_contextvars.py": 18,
-      "python/fastapi/tests/test_dependency_wrapped.py": 61,
+      "python/fastapi/tests/test_dependency_contextvars.py": 13,
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": 6,
       "python/fastapi/tests/test_dependency_yield_scope_websockets.py": 25,
       "python/fastapi/tests/test_include_router_defaults_overrides.py": 52,
       "python/fastapi/tests/test_reponse_set_reponse_code_empty.py": 6,
       "python/fastapi/tests/test_response_change_status_code.py": 8,
-      "python/fastapi/tests/test_response_model_data_filter.py": 13,
-      "python/fastapi/tests/test_response_model_data_filter_no_inheritance.py": 13,
       "python/fastapi/tests/test_router_events.py": 43,
-      "python/fastapi/tests/test_stream_cancellation.py": 46,
-      "python/fastapi/tests/test_stringified_annotation_dependency.py": 16,
-      "python/fastapi/tests/test_ws_router.py": 67
+      "python/fastapi/tests/test_stream_cancellation.py": 26,
+      "python/fastapi/tests/test_ws_router.py": 57
     },
     "python/homeassistant_anthropic": {
       "python/homeassistant_anthropic/coordinator.py": 12
     },
     "python/homeassistant_ble_integrations": {
-      "python/homeassistant_ble_integrations/aranet___init__.py": 14,
-      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 101
+      "python/homeassistant_ble_integrations/aranet___init__.py": 9,
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 51
     },
     "python/langchain_agents": {
-      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 13,
-      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 13,
-      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 12
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 8
     },
     "rust/bevy": {
       "rust/bevy/bevy_ecs_world.rs": 29
@@ -258,6 +245,9 @@
     },
     "scala/kafka": {
       "scala/kafka/ReplicaManager.scala": 9
+    },
+    "shell/curl": {
+      "shell/curl/appveyor.sh": 8
     },
     "shell/freebsd-src": {
       "shell/freebsd-src/dd2_test.sh": 24,
@@ -270,10 +260,9 @@
     },
     "shell/kubernetes": {
       "shell/kubernetes/_update-generated-proto-bindings-dockerized.sh": 6,
-      "shell/kubernetes/common.sh": 12,
       "shell/kubernetes/configure-helper.sh": 21,
       "shell/kubernetes/etcd.sh": 14,
-      "shell/kubernetes/log-dump.sh": 63
+      "shell/kubernetes/log-dump.sh": 73
     },
     "shell/moby": {
       "shell/moby/support.sh": 6,
@@ -302,20 +291,20 @@
       "tcl/sqlite/testrunner.tcl": 32
     },
     "typescript/pixijs_examples": {
-      "typescript/pixijs_examples/events_dragging.ts": 8
+      "typescript/pixijs_examples/events_dragging.ts": 18
     },
     "typescript/playwright": {
       "typescript/playwright/bidiConnection.ts": 10,
       "typescript/playwright/connection.ts": 27,
       "typescript/playwright/crConnection.ts": 31,
       "typescript/playwright/dispatcher.ts": 63,
-      "typescript/playwright/frames.ts": 547
+      "typescript/playwright/frames.ts": 557
     },
     "typescript/vscode": {
-      "typescript/vscode/async.ts": 667,
-      "typescript/vscode/codeEditorWidget.ts": 10,
+      "typescript/vscode/async.ts": 697,
+      "typescript/vscode/codeEditorWidget.ts": 15,
       "typescript/vscode/extHost.api.impl.ts": 49,
-      "typescript/vscode/ipc.ts": 105,
+      "typescript/vscode/ipc.ts": 110,
       "typescript/vscode/lifecycle.ts": 13
     },
     "yaml/vscode_workflows": {

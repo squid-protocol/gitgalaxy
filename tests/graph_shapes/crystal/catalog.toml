@@ -162,10 +162,8 @@ id = "IMP-CR-010"
 kind = "import"
 title = "include a scoped module"
 shape = "import:include+scoped"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["app.cr -> m.cr"]
-observed = []
 [case.files]
 "app.cr" = '''
 class K
@@ -200,10 +198,8 @@ id = "IMP-CR-012"
 kind = "import"
 title = "extend a scoped module"
 shape = "import:extend+scoped"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["app.cr -> m.cr"]
-observed = []
 [case.files]
 "app.cr" = '''
 class K
@@ -220,10 +216,8 @@ id = "IMP-CR-016"
 kind = "import"
 title = "include a scoped module declared by nesting"
 shape = "import:include+scoped"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["app.cr -> m.cr"]
-observed = []
 [case.files]
 "app.cr" = '''
 class K
@@ -805,3 +799,43 @@ class Gate
   end
 end
 """
+
+[[case]]
+id = "IMP-CR-017"
+kind = "import"
+title = "a scoped module several files reopen"
+shape = "import:include+scoped"
+status = "supported"
+expect = []
+[case.files]
+"app.cr" = '''
+class K
+  include N::M
+end
+'''
+"a.cr" = '''
+module N::M
+end
+'''
+"b.cr" = '''
+module N::M
+end
+'''
+
+[[case]]
+id = "IMP-CR-018"
+kind = "import"
+title = "a scoped name no file declares"
+shape = "import:include+scoped"
+status = "supported"
+expect = []
+[case.files]
+"app.cr" = '''
+class K
+  include N::M
+end
+'''
+"m.cr" = '''
+module M
+end
+'''

@@ -234,6 +234,8 @@ DEFINITION: dict[str, Any] = {
     # `Ensure-DotNetSdk` for `Ensure-DotnetSdk`, which the case-sensitive test read as uncalled.
     # TOP LEVEL, never inside `rules` (#2806).
     "identifier_case": "insensitive",
+    # #10718: a module or namespace name holds dots (`Az.Accounts`, `System.Text`); they never separate a path.
+    "dots_are_part_of_the_name": True,
     "rules": {
         # Epic #3264: PowerShell commands (statement/pipeline/RHS/subexpression) + .NET method/static calls
         "calls_out": _PS_CALLS_OUT,
@@ -573,8 +575,12 @@ DEFINITION: dict[str, Any] = {
         # a quoted capture now allows any character except its own quote (so spaces are fine),
         # while the bare (unquoted) form keeps the original space/semicolon exclusion, since an
         # unquoted PowerShell path genuinely cannot contain a space.
+        # #11127: `using namespace` is left out: it names a .NET namespace, never a file, so a one-segment
+        # one (`using namespace System`) must not bind a `System.ps1`. Likewise `using assembly <bare name>`;
+        # an assembly path or dotted name is still recorded.
         "_dependency_capture": re.compile(
-            r"^[ \t]*(?:Import-Module|using[ \t\n]+(?:module|namespace|assembly))[ \t\n]+"
+            r"^[ \t]*(?:Import-Module|using[ \t\n]+(?:module|assembly"
+            r"(?![ \t\n]+(?:'[\w-]+'|\"[\w-]+\"|[\w-]+(?=[\s;#]|$)))))[ \t\n]+"
             r"(?:'([^'\n]+)'|\"([^\"\n]+)\"|([^'\"\s;]+))"
             r"|^[ \t]*\.[ \t\n]+"
             r"(?:'([^'\n]+\.ps1)'|\"([^\"\n]+\.ps1)\"|([^'\"\s;]+\.ps1))",

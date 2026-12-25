@@ -1,0 +1,47 @@
+"""#7065: Batch Badlands (estate-crucible) job cases: the committed files are what the level's own JCL states."""
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests/tools"))
+sys.path.insert(0, str(ROOT))
+
+import equivalence_forged_utility  # noqa: E402
+import mainframe_corpus  # noqa: E402
+
+from gitgalaxy.tools.cobol_to_java.det import dfsort  # noqa: E402
+
+CASE = ROOT / "tests/equivalence/est-bdld-sort-bdldset"
+JOBS = ROOT / "tests/equivalence/jobs"
+
+
+def test_the_committed_program_is_the_lowering_of_bdldsets_sort():
+    lowered = dfsort.cobol_program(dfsort.parse(" SORT FIELDS=(1,10,CH,A)\n"), 40, ["SORTIN"])
+    assert (CASE / "DFSORTST.cbl").read_text(encoding="utf-8") == lowered
+
+
+def test_the_input_can_tell_a_right_sort_from_a_wrong_one():
+    rows = (CASE / "sortin.txt").read_text(encoding="utf-8").splitlines()
+    keys = [r[:10] for r in rows]
+    assert {len(r) for r in rows} == {40}
+    assert len(set(keys)) == len(keys), "no EQUALS: equal keys have no promised order (register F4)"
+    ebcdic = sorted(keys, key=lambda k: k.encode("cp037"))
+    assert keys != ebcdic and ebcdic != sorted(keys), "EBCDIC and ASCII order must differ on these keys"
+    assert (JOBS / "bdld-trans-g1.txt").read_bytes() == (CASE / "sortin.txt").read_bytes()
+
+
+def test_a_crucible_is_found_in_its_own_checkout_and_any_other_corpus_under_the_corpora(tmp_path, monkeypatch):
+    monkeypatch.setenv("ESTATE_CRUCIBLE_PATH", str(tmp_path / "crucible"))
+    monkeypatch.setenv("GITGALAXY_MAINFRAME_CORPORA", str(tmp_path / "corpora"))
+    assert mainframe_corpus.corpus_root("estate-crucible", tmp_path) == tmp_path / "crucible"
+    case = json.loads((JOBS / "estate-job-bdldset.json").read_text(encoding="utf-8"))
+    assert equivalence_forged_utility.corpus_of(case) == tmp_path / "crucible"
+    assert equivalence_forged_utility.corpus_of({"corpus": "zecs"}) == tmp_path / "corpora" / "zecs"
+
+
+def test_the_file_the_generated_job_writes_is_compared():
+    """A plain catalogued data set is compared only when the spec names it: without this the step's return code was all."""
+    spec = json.loads((JOBS / "estate-job-bdldset.forged.json").read_text(encoding="utf-8"))
+    assert [(f["dd"], f["dataset"]) for f in spec["final_outputs"]] == [("SORTOUT", "PROD.BDLD.SETOUT")]

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 import sys
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from javac_server import javac as javac_run  # noqa: E402 -- a javac that stays up: no JVM start a compile
 
@@ -70,6 +71,10 @@ def test_test_numval_is_gnucobols(tmp_path):
 RANDOM_SEQUENCES = {0: [1804289383, 846930886, 1681692777], 1: [1804289383, 846930886, 1681692777],
                     42: [71876166, 708592740, 1483128881], 1234567: [1595124304, 1356573642, 254066959],
                     2147483647: [1065668062, 2142264300, 1066566375]}  # fmt: skip
+# IBM allows a larger seed and does not say which sequence it gives. GnuCOBOL 3.1.2 (measured, DISPLAY / COMP / COMP-3 /
+# COMP-5 / an expression): the low 32 bits as an int, a negative one 0. 10^15 is CBSA BANKDATA's shipped seed.
+LARGE_SEEDS = {2147483648: 0, 1000000000000000: 0, 999999999999999999: 0, 4294967296 + 42: 42}
+RANDOM_SEQUENCES |= {large: RANDOM_SEQUENCES[small] for large, small in LARGE_SEEDS.items()}
 
 
 @pytest.mark.skipif(_java() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
@@ -87,7 +92,7 @@ def test_random_is_the_oracles_sequence_and_refuses_what_ibm_does_not_allow(tmp_
         f"  for (long s : new long[] {{{', '.join(f'{s}L' for s in seeds)}}}) {{\n"
         "    System.out.println(r.next(BigDecimal.valueOf(s)).toPlainString() + ' ' + r.next().toPlainString() + ' '"
         " + r.next().toPlainString()); }\n"
-        '  for (String bad : new String[] {"-1", "2147483648", "1.5"}) {\n'
+        '  for (String bad : new String[] {"-1", "1.5"}) {\n'
         '    try { r.next(new BigDecimal(bad)); System.out.println("taken " + bad); }\n'
         '    catch (IllegalArgumentException e) { System.out.println("refused " + bad); } } } }\n'
     )
@@ -107,5 +112,35 @@ def test_random_is_the_oracles_sequence_and_refuses_what_ibm_does_not_allow(tmp_
 
     want = [" ".join(exact(n) for n in RANDOM_SEQUENCES[0][:2])]
     want += [" ".join(exact(n) for n in RANDOM_SEQUENCES[s]) for s in seeds]
-    want += ["refused -1", "refused 2147483648", "refused 1.5"]
+    want += ["refused -1", "refused 1.5"]
     assert got == want
+
+
+@pytest.mark.skipif(_java() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_case_functions_change_a_to_z_only_and_keep_the_length(tmp_path):
+    """IBM Language Reference, UPPER-CASE / LOWER-CASE of an alphanumeric argument: a to z (A to Z) only, whatever the
+    code page, and the argument's length (#11689). Every character of the first 256, a sharp s among them."""
+    src = tmp_path / "p/cobolrt"
+    src.mkdir(parents=True)
+    (src / "Funcs.java").write_text(FUNCS.read_text(encoding="utf-8").replace("__PACKAGE__", "p"), encoding="utf-8")
+    (tmp_path / "Cases.java").write_text(
+        "public class Cases { public static void main(String[] a) {\n"
+        "  for (char c = 0; c < 256; c++) { String s = String.valueOf(c);\n"
+        "    String up = p.cobolrt.Funcs.upperCase(s), low = p.cobolrt.Funcs.lowerCase(s);\n"
+        "    String wantUp = c >= 'a' && c <= 'z' ? String.valueOf((char) (c - 32)) : s;\n"
+        "    String wantLow = c >= 'A' && c <= 'Z' ? String.valueOf((char) (c + 32)) : s;\n"
+        '    if (!up.equals(wantUp) || !low.equals(wantLow)) throw new AssertionError("char " + (int) c); }\n'
+        '  System.out.print("same"); } }\n',
+        encoding="utf-8",
+    )
+    java = _java()
+    javac_run(
+        [str(java / "javac"), "-encoding", "UTF-8", "-d", "out", "p/cobolrt/Funcs.java", "Cases.java"],
+        cwd=tmp_path,
+        check=True,
+    )
+    run = subprocess.run(
+        [str(java / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", "out", "Cases"],
+        cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", check=True,
+    )  # fmt: skip
+    assert run.stdout == "same"

@@ -1,0 +1,22 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "est-aixa-aixavar",
+  "entries": [
+    {
+      "unit": "1000-TOO-LONG",
+      "line": 42,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "WRITE NOT-REC (1000-TOO-LONG, 60 bytes) runs on NOT-FILE opened only by OPEN I-O NOT-FILE in 0000-MAIN, with ACCESS MODE SEQUENTIAL. IBM Enterprise COBOL for z/OS 6.4 Language Reference, WRITE statement: a sequential-access file takes WRITE only when open OUTPUT or EXTEND, so the request is answered file status 48 and the record length is never judged: 44 (boundary violation) is not reached by any input, because the program opens the file no other way. GnuCOBOL answers 48 too (the case's first scenario). The order of the 48 and 44 checks is IBM's text read, not z/OS-calibrated (register F1)."
+    },
+    {
+      "unit": "2000-TOO-SHORT",
+      "line": 51,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "R",
+      "reason": "WRITE NOT-REC (2000-TOO-SHORT, 10 bytes) runs on NOT-FILE opened only by OPEN I-O NOT-FILE in 0000-MAIN, with ACCESS MODE SEQUENTIAL. IBM Enterprise COBOL for z/OS 6.4 Language Reference, WRITE statement: a sequential-access file takes WRITE only when open OUTPUT or EXTEND, so the request is answered file status 48 and the record length is never judged: 44 (boundary violation) is not reached by any input, because the program opens the file no other way. GnuCOBOL answers 48 too (the case's first scenario). The order of the 48 and 44 checks is IBM's text read, not z/OS-calibrated (register F1)."
+    }
+  ]
+}

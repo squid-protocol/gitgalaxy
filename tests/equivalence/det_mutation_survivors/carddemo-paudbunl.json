@@ -12,24 +12,6 @@
  "case": "carddemo-paudbunl",
  "survivors": [
   {
-   "id": "5c0ab7ad75",
-   "op": "CON",
-   "line": 35,
-   "before": "private static final int GOTO = 1 << 20;",
-   "after": "private static final int GOTO = 2 << 20;",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 35: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
-   "id": "c57d386ae6",
-   "op": "CON",
-   "line": 35,
-   "before": "private static final int GOTO = 1 << 20;",
-   "after": "private static final int GOTO = 1 << 21;",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 35: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
    "id": "079cfc8015",
    "op": "LIT",
    "line": 48,
@@ -52,15 +34,6 @@
    "tried": [
     "constant-unused"
    ]
-  },
-  {
-   "id": "d6b3c69110",
-   "op": "LIT",
-   "line": 54,
-   "before": "\"R1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUBAAAAA==\"));",
-   "after": "\"X1UgIEdIVSBHTiAgR0hOIEdOUCBHSE5QUkVQTElTUlRETEVUBAAAAA==\"));",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 54: variation in initial buffer byte contents is unexercised by current test input scenarios."
   },
   {
    "id": "e2dd7715f3",
@@ -95,15 +68,6 @@
    ]
   },
   {
-   "id": "fdb60eb831",
-   "op": "LIT",
-   "line": 56,
-   "before": "\"AAAAAAAMMDAwMDAwMDAwICAgICAgICAgICAAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAAAAAAMAAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
-   "after": "\"XAAAAAAMMDAwMDAwMDAwICAgICAgICAgICAAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAAAAAAMAAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 56: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
    "id": "4549bce576",
    "op": "LIT",
    "line": 58,
@@ -116,24 +80,6 @@
    ]
   },
   {
-   "id": "c857308472",
-   "op": "LIT",
-   "line": 58,
-   "before": "\"AAAMAAAAAAwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAwMDAAAAAAAAAMAAAAAAAADCAgICAgICAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
-   "after": "\"XAAMAAAAAAwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAwMDAAAAAAAAAMAAAAAAAADCAgICAgICAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 58: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
-   "id": "6dd027e0b4",
-   "op": "LIT",
-   "line": 60,
-   "before": "\"ICAgICAgICAgICAgICAgIAAAAAAgICAgICAgIAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
-   "after": "\"XCAgICAgICAgICAgICAgIAAAAAAgICAgICAgIAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 60: variation in initial buffer byte contents is unexercised by current test input scenarios."
-  },
-  {
    "id": "9e7e0444b8",
    "op": "LIT",
    "line": 60,
@@ -144,15 +90,6 @@
    "tried": [
     "inert-image"
    ]
-  },
-  {
-   "id": "8586f87662",
-   "op": "LIT",
-   "line": 62,
-   "before": "\"AAA=\"));",
-   "after": "\"XAA=\"));",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 62: variation in initial buffer byte contents is unexercised by current test input scenarios."
   },
   {
    "id": "627fb962c1",
@@ -179,85 +116,136 @@
    ]
   },
   {
-   "id": "c96e594c96",
-   "op": "CON",
-   "line": 81,
-   "before": "private final Field f27_WS_OUTFL1_STATUS = Field.alphanumeric(s_WS_VARIABLES, 84, 2, false);",
-   "after": "private final Field f27_WS_OUTFL1_STATUS = Field.alphanumeric(s_WS_VARIABLES, 85, 2, false);",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 81: field variation is unexercised by current test input scenarios."
+   "id": "fdb60eb831",
+   "op": "LIT",
+   "line": 70,
+   "before": "\"AAAAAAAMMDAwMDAwMDAwICAgICAgICAgICAAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAAAAAAMAAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XAAAAAAMMDAwMDAwMDAwICAgICAgICAgICAAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAwAAAAAAAAAAAAMAAAAAAAMICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "the initial image of PENDING-AUTH-SUMMARY (first byte) is overwritten before any read: PAUDBUNL reads it only under PAUT-PCB-STATUS = SPACES, after the DL/I GN call has filled the I/O area; 'tried' a GN/GNP fault sweep (II, GB, GE nth 1 and 3) and the case's scenarios, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
   },
   {
-   "id": "d01d8c42e2",
-   "op": "CON",
-   "line": 81,
-   "before": "private final Field f27_WS_OUTFL1_STATUS = Field.alphanumeric(s_WS_VARIABLES, 84, 2, false);",
-   "after": "private final Field f27_WS_OUTFL1_STATUS = Field.alphanumeric(s_WS_VARIABLES, 84, 3, false);",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 81: field variation is unexercised by current test input scenarios."
+   "id": "c857308472",
+   "op": "LIT",
+   "line": 72,
+   "before": "\"AAAMAAAAAAwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAwMDAAAAAAAAAMAAAAAAAADCAgICAgICAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "after": "\"XAAMAAAAAAwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwMDAwMDAAAAAAAAAMAAAAAAAADCAgICAgICAwMCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=\"));",
+   "verdict": "equivalent",
+   "reason": "the initial image of PENDING-AUTH-SUMMARY (body) is overwritten before any read: PAUDBUNL reads it only under PAUT-PCB-STATUS = SPACES, after the DL/I GN call has filled the I/O area; 'tried' a GN/GNP fault sweep (II, GB, GE nth 1 and 3) and the case's scenarios, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
   },
   {
-   "id": "182ecb3875",
-   "op": "CON",
-   "line": 82,
-   "before": "private final Field f28_WS_OUTFL2_STATUS = Field.alphanumeric(s_WS_VARIABLES, 86, 2, false);",
-   "after": "private final Field f28_WS_OUTFL2_STATUS = Field.alphanumeric(s_WS_VARIABLES, 87, 2, false);",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 82: field variation is unexercised by current test input scenarios."
+   "id": "6dd027e0b4",
+   "op": "LIT",
+   "line": 74,
+   "before": "\"ICAgICAgICAgICAgICAgIAAAAAAgICAgICAgIAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "after": "\"XCAgICAgICAgICAgICAgIAAAAAAgICAgICAgIAAAAAAAAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "the initial image of PENDING-AUTH-DETAILS (body) is overwritten before any read: PAUDBUNL reads it only under PAUT-PCB-STATUS = SPACES, after the DL/I GNP call has filled the I/O area; 'tried' a GN/GNP fault sweep (II, GB, GE nth 1 and 3) and the case's scenarios, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
   },
   {
-   "id": "4e41dc13de",
-   "op": "CON",
-   "line": 82,
-   "before": "private final Field f28_WS_OUTFL2_STATUS = Field.alphanumeric(s_WS_VARIABLES, 86, 2, false);",
-   "after": "private final Field f28_WS_OUTFL2_STATUS = Field.alphanumeric(s_WS_VARIABLES, 86, 3, false);",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 82: field variation is unexercised by current test input scenarios."
-  },
-  {
-   "id": "b15d238388",
-   "op": "CON",
-   "line": 83,
-   "before": "private final Field f36_ROOT_UNQUAL_SSA = Field.group(s_ROOT_UNQUAL_SSA, 0, 9);",
-   "after": "private final Field f36_ROOT_UNQUAL_SSA = Field.group(s_ROOT_UNQUAL_SSA, 0, 10);",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 83: field variation is unexercised by current test input scenarios."
-  },
-  {
-   "id": "32f0a3b31c",
-   "op": "CON",
-   "line": 84,
-   "before": "private final Field f39_CHILD_UNQUAL_SSA = Field.group(s_CHILD_UNQUAL_SSA, 0, 9);",
-   "after": "private final Field f39_CHILD_UNQUAL_SSA = Field.group(s_CHILD_UNQUAL_SSA, 0, 10);",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 84: field variation is unexercised by current test input scenarios."
-  },
-  {
-   "id": "3bc74c110e",
-   "op": "CON",
-   "line": 85,
-   "before": "private final Field f54_FUNC_GN = Field.alphanumeric(s_FUNC_CODES, 8, 4, false);",
-   "after": "private final Field f54_FUNC_GN = Field.alphanumeric(s_FUNC_CODES, 8, 5, false);",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 85: field variation is unexercised by current test input scenarios."
-  },
-  {
-   "id": "9507bb6966",
-   "op": "CON",
-   "line": 86,
-   "before": "private final Field f56_FUNC_GNP = Field.alphanumeric(s_FUNC_CODES, 16, 4, false);",
-   "after": "private final Field f56_FUNC_GNP = Field.alphanumeric(s_FUNC_CODES, 16, 5, false);",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 86: field variation is unexercised by current test input scenarios."
-  },
-  {
-   "id": "60d573908f",
-   "op": "CON",
-   "line": 93,
-   "before": "private final Field f116_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
-   "after": "private final Field f116_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 93: field variation is unexercised by current test input scenarios."
+   "id": "8586f87662",
+   "op": "LIT",
+   "line": 76,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "the initial image of PENDING-AUTH-DETAILS (tail) is overwritten before any read: PAUDBUNL reads it only under PAUT-PCB-STATUS = SPACES, after the DL/I GNP call has filled the I/O area; 'tried' a GN/GNP fault sweep (II, GB, GE nth 1 and 3) and the case's scenarios, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
   },
   {
    "id": "4d9e9e3b45",
@@ -308,40 +296,413 @@
    ]
   },
   {
-   "id": "9242d4ffae",
-   "op": "DEL",
-   "line": 153,
-   "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length);",
-   "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length); */",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 153: variation in initial buffer byte contents is unexercised by current test input scenarios."
+   "id": "c96e594c96",
+   "op": "CON",
+   "line": 95,
+   "before": "private final Field f27_WS_OUTFL1_STATUS = Field.alphanumeric(s_WS_VARIABLES, 84, 2, false);",
+   "after": "private final Field f27_WS_OUTFL1_STATUS = Field.alphanumeric(s_WS_VARIABLES, 85, 2, false);",
+   "verdict": "equivalent",
+   "reason": "the status field is rewritten by Cobol.move(status, field) straight after each file verb, before every IF / DISPLAY that reads it; offset 85 only shifts the field over the first byte of WS-OUTFL2-STATUS, which is itself rewritten before its own read; 'tried' OPEN/CLOSE faults on OUTFIL1 and OUTFIL2 with statuses 05 41 90 and 00, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
   },
   {
-   "id": "c1b37b849d",
-   "op": "DEL",
-   "line": 154,
-   "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_DETAILS, 0, s_PENDING_AUTH_DETAILS.bytes, 0, IMAGE_s_PENDING_AUTH_DETAILS.length);",
-   "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_DETAILS, 0, s_PENDING_AUTH_DETAILS.bytes, 0, IMAGE_s_PENDING_AUTH_DETAILS.length); */",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 154: variation in initial buffer byte contents is unexercised by current test input scenarios."
+   "id": "d01d8c42e2",
+   "op": "CON",
+   "line": 95,
+   "before": "private final Field f27_WS_OUTFL1_STATUS = Field.alphanumeric(s_WS_VARIABLES, 84, 2, false);",
+   "after": "private final Field f27_WS_OUTFL1_STATUS = Field.alphanumeric(s_WS_VARIABLES, 84, 3, false);",
+   "verdict": "equivalent",
+   "reason": "the status field is rewritten by Cobol.move(status, field) straight after each file verb, before every IF / DISPLAY that reads it; length 3 only spills into the first byte of WS-OUTFL2-STATUS, rewritten before its own read; 'tried' OPEN/CLOSE faults on OUTFIL1 and OUTFIL2 with statuses 05 41 90 and 00, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
   },
   {
-   "id": "faa2212ba0",
-   "op": "DEL",
-   "line": 155,
-   "before": "System.arraycopy(IMAGE_s_PAUTBPCB, 0, s_PAUTBPCB.bytes, 0, IMAGE_s_PAUTBPCB.length);",
-   "after": "/* System.arraycopy(IMAGE_s_PAUTBPCB, 0, s_PAUTBPCB.bytes, 0, IMAGE_s_PAUTBPCB.length); */",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 155: variation in initial buffer byte contents is unexercised by current test input scenarios."
+   "id": "182ecb3875",
+   "op": "CON",
+   "line": 96,
+   "before": "private final Field f28_WS_OUTFL2_STATUS = Field.alphanumeric(s_WS_VARIABLES, 86, 2, false);",
+   "after": "private final Field f28_WS_OUTFL2_STATUS = Field.alphanumeric(s_WS_VARIABLES, 87, 2, false);",
+   "verdict": "equivalent",
+   "reason": "the status field is rewritten by Cobol.move(status, field) straight after each file verb, before every IF / DISPLAY that reads it; offset 87 only moves the field onto WS-CUSTID-STATUS, which the program never references; 'tried' OPEN/CLOSE faults on OUTFIL1 and OUTFIL2 with statuses 05 41 90 and 00, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
   },
   {
-   "id": "c422fae63a",
+   "id": "4e41dc13de",
+   "op": "CON",
+   "line": 96,
+   "before": "private final Field f28_WS_OUTFL2_STATUS = Field.alphanumeric(s_WS_VARIABLES, 86, 2, false);",
+   "after": "private final Field f28_WS_OUTFL2_STATUS = Field.alphanumeric(s_WS_VARIABLES, 86, 3, false);",
+   "verdict": "equivalent",
+   "reason": "the status field is rewritten by Cobol.move(status, field) straight after each file verb, before every IF / DISPLAY that reads it; length 3 only spills into WS-CUSTID-STATUS, which the program never references; 'tried' OPEN/CLOSE faults on OUTFIL1 and OUTFIL2 with statuses 05 41 90 and 00, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
+  },
+  {
+   "id": "b15d238388",
+   "op": "CON",
+   "line": 97,
+   "before": "private final Field f36_ROOT_UNQUAL_SSA = Field.group(s_ROOT_UNQUAL_SSA, 0, 9);",
+   "after": "private final Field f36_ROOT_UNQUAL_SSA = Field.group(s_ROOT_UNQUAL_SSA, 0, 10);",
+   "verdict": "equivalent",
+   "reason": "the Field length is never read: DetDli.parseSsas reads the SSA name (8 bytes) and qualifier byte at offset 8 from the Field's storage and offset, not its length, and the program never MOVEs to or from ROOT-UNQUAL-SSA; 'tried' GN/GNP faults and the case's scenarios, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
+  },
+  {
+   "id": "32f0a3b31c",
+   "op": "CON",
+   "line": 98,
+   "before": "private final Field f39_CHILD_UNQUAL_SSA = Field.group(s_CHILD_UNQUAL_SSA, 0, 9);",
+   "after": "private final Field f39_CHILD_UNQUAL_SSA = Field.group(s_CHILD_UNQUAL_SSA, 0, 10);",
+   "verdict": "equivalent",
+   "reason": "the Field length is never read: DetDli.parseSsas reads the SSA name (8 bytes) and qualifier byte at offset 8 from the Field's storage and offset, not its length, and the program never MOVEs to or from CHILD-UNQUAL-SSA; 'tried' GN/GNP faults and the case's scenarios, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
+  },
+  {
+   "id": "3bc74c110e",
+   "op": "CON",
+   "line": 99,
+   "before": "private final Field f54_FUNC_GN = Field.alphanumeric(s_FUNC_CODES, 8, 4, false);",
+   "after": "private final Field f54_FUNC_GN = Field.alphanumeric(s_FUNC_CODES, 8, 5, false);",
+   "verdict": "equivalent",
+   "reason": "DetDli.call reads exactly four bytes of the function code at the Field's offset, never its length, and the program never MOVEs to or from FUNC-GN; 'tried' GN/GNP faults and the case's scenarios, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
+  },
+  {
+   "id": "9507bb6966",
+   "op": "CON",
+   "line": 100,
+   "before": "private final Field f56_FUNC_GNP = Field.alphanumeric(s_FUNC_CODES, 16, 4, false);",
+   "after": "private final Field f56_FUNC_GNP = Field.alphanumeric(s_FUNC_CODES, 16, 5, false);",
+   "verdict": "equivalent",
+   "reason": "DetDli.call reads exactly four bytes of the function code at the Field's offset, never its length, and the program never MOVEs to or from FUNC-GNP; 'tried' GN/GNP faults and the case's scenarios, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
+  },
+  {
+   "id": "60d573908f",
+   "op": "CON",
+   "line": 110,
+   "before": "private final Field f116_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f116_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG-RETURN-CODE is written only by Cobol.store of 0 and Cobol.move of 16 and read only by Cobol.num(...).intValue(); a scale of 1 stores 0.0 and 16.0, which read back as the same ints 0 and 16; 'tried' normal and abend runs, same exit codes",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
+  },
+  {
+   "id": "2e769260f4",
+   "op": "CON",
+   "line": 151,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), f54_FUNC_GN, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 5, false), f54_FUNC_GN, CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 12-12 of s_FUNC_CODES that the changed pack of f54_FUNC_GN reaches are in no item the program reads (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f5bd5d87d4",
    "op": "DEL",
-   "line": 156,
-   "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
-   "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
-   "verdict": "case-gap",
-   "reason": "Initial storage image declaration at line 156: variation in initial buffer byte contents is unexercised by current test input scenarios."
+   "line": 151,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), f54_FUNC_GN, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), f54_FUNC_GN, CS); */",
+   "verdict": "equivalent",
+   "reason": "s_FUNC_CODES already holds 'GN  ' there from its initial image and the program never stores into FUNC-CODES, so packing the text again changes no byte",
+   "tried": [
+    "gn-fail-second",
+    "gnp-fail-third"
+   ]
+  },
+  {
+   "id": "6ae8666f95",
+   "op": "CON",
+   "line": 152,
+   "before": "return Field.alphanumeric(s_FUNC_CODES, 8, 4, false);",
+   "after": "return Field.alphanumeric(s_FUNC_CODES, 8, 5, false);",
+   "verdict": "equivalent",
+   "reason": "FUNC-GN is the only DL/I function code this statement passes, and the DL/I runtime takes the function as exactly the 4 bytes at the field's offset, so a returned view of length 5 is read the same as one of length 4",
+   "tried": [
+    "gn-fail-second",
+    "gnp-fail-third"
+   ]
+  },
+  {
+   "id": "0b556c1cb4",
+   "op": "CON",
+   "line": 157,
+   "before": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS);",
+   "after": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 5, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f54_FUNC_GN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "1068db7acf",
+   "op": "CON",
+   "line": 157,
+   "before": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS);",
+   "after": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 9, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f54_FUNC_GN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "f0d00ae85c",
+   "op": "DEL",
+   "line": 157,
+   "before": "f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS);",
+   "after": "/* f54_FUNC_GN = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 8, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f54_FUNC_GN() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "31e162b4ce",
+   "op": "DEL",
+   "line": 162,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), f56_FUNC_GNP, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), f56_FUNC_GNP, CS); */",
+   "verdict": "equivalent",
+   "reason": "s_FUNC_CODES already holds 'GNP ' there from its initial image and the program never stores into FUNC-CODES, so packing the text again changes no byte",
+   "tried": [
+    "gn-fail-second",
+    "gnp-fail-third"
+   ]
+  },
+  {
+   "id": "470f072bc5",
+   "op": "CON",
+   "line": 162,
+   "before": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), f56_FUNC_GNP, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_FUNC_CODES, 16, 5, false), f56_FUNC_GNP, CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 20-20 of s_FUNC_CODES that the changed pack of f56_FUNC_GNP reaches are in no item the program reads (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "078800d62e",
+   "op": "CON",
+   "line": 163,
+   "before": "return Field.alphanumeric(s_FUNC_CODES, 16, 4, false);",
+   "after": "return Field.alphanumeric(s_FUNC_CODES, 16, 5, false);",
+   "verdict": "equivalent",
+   "reason": "FUNC-GNP is the only DL/I function code this statement passes, and the DL/I runtime takes the function as exactly the 4 bytes at the field's offset, so the fifth byte of a longer returned view is never looked at",
+   "tried": [
+    "gn-fail-second",
+    "gnp-fail-third"
+   ]
   },
   {
    "id": "c3aaf021dc",
@@ -388,6 +749,30 @@
    ]
   },
   {
+   "id": "3f2e173a84",
+   "op": "CON",
+   "line": 168,
+   "before": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS);",
+   "after": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 5, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f56_FUNC_GNP() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "6a11b09e2f",
+   "op": "CON",
+   "line": 168,
+   "before": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS);",
+   "after": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 17, 4, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f56_FUNC_GNP() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "77dad6e0a3",
    "op": "DEL",
    "line": 168,
@@ -400,6 +785,18 @@
    ]
   },
   {
+   "id": "d4cbb1b253",
+   "op": "DEL",
+   "line": 168,
+   "before": "f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS);",
+   "after": "/* f56_FUNC_GNP = Cobol.text(Field.alphanumeric(s_FUNC_CODES, 16, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f56_FUNC_GNP() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "1009ee0957",
    "op": "DEL",
    "line": 171,
@@ -409,6 +806,138 @@
    "reason": "DEL at Java line 171: every read of s_PRM_INFO's items follows a top-level Cobol.store in its own method; initial image is never read",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "9242d4ffae",
+   "op": "DEL",
+   "line": 173,
+   "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_SUMMARY, 0, s_PENDING_AUTH_SUMMARY.bytes, 0, IMAGE_s_PENDING_AUTH_SUMMARY.length); */",
+   "verdict": "equivalent",
+   "reason": "the initial image of PENDING-AUTH-SUMMARY is overwritten before any read: PAUDBUNL reads it only under PAUT-PCB-STATUS = SPACES, after the DL/I GN call has filled the I/O area; 'tried' a GN/GNP fault sweep (II, GB, GE nth 1 and 3) and the case's scenarios, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
+  },
+  {
+   "id": "c1b37b849d",
+   "op": "DEL",
+   "line": 174,
+   "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_DETAILS, 0, s_PENDING_AUTH_DETAILS.bytes, 0, IMAGE_s_PENDING_AUTH_DETAILS.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_DETAILS, 0, s_PENDING_AUTH_DETAILS.bytes, 0, IMAGE_s_PENDING_AUTH_DETAILS.length); */",
+   "verdict": "equivalent",
+   "reason": "the initial image of PENDING-AUTH-DETAILS is overwritten before any read: PAUDBUNL reads it only under PAUT-PCB-STATUS = SPACES, after the DL/I GNP call has filled the I/O area; 'tried' a GN/GNP fault sweep (II, GB, GE nth 1 and 3) and the case's scenarios, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
+  },
+  {
+   "id": "faa2212ba0",
+   "op": "DEL",
+   "line": 175,
+   "before": "System.arraycopy(IMAGE_s_PAUTBPCB, 0, s_PAUTBPCB.bytes, 0, IMAGE_s_PAUTBPCB.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PAUTBPCB, 0, s_PAUTBPCB.bytes, 0, IMAGE_s_PAUTBPCB.length); */",
+   "verdict": "equivalent",
+   "reason": "the initial image of PAUTBPCB is replaced by DetDli.enter(PAUTBPCB) at the start of runBatch and then written by every DL/I call before the program reads PAUT-PCB-STATUS or PAUT-KEYFB; 'tried' GN/GNP faults II, GB, GE (nth 1 and 3) that reach the abend DISPLAY of the key feedback area, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
+   ]
+  },
+  {
+   "id": "c422fae63a",
+   "op": "DEL",
+   "line": 176,
+   "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
+   "verdict": "equivalent",
+   "reason": "the initial image of GG-RETURN-CODE is never read: the program stores 0 into it on the first GN and every later GNP/GN, and MOVEs 16 into it on the abend path, before runBatch reads it back; 'tried' OPEN and DL/I faults reaching the abend path and the normal path, none differ",
+   "tried": [
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
    ]
   },
   {
@@ -667,24 +1196,6 @@
    ]
   },
   {
-   "id": "2ca354f37e",
-   "op": "DEL",
-   "line": 198,
-   "before": "performDepth = 0;",
-   "after": "/* performDepth = 0; */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 198: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
-   "id": "a485f5eac4",
-   "op": "CON",
-   "line": 198,
-   "before": "performDepth = 0;",
-   "after": "performDepth = 1;",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runProgram() at line 198: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
    "id": "b1f455c0f4",
    "op": "LIT",
    "line": 198,
@@ -925,28 +1436,36 @@
    ]
   },
   {
-   "id": "02bffa4d37",
-   "op": "DEL",
-   "line": 213,
-   "before": "super(null, null, false, false);",
-   "after": "/* super(null, null, false, false); */",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 213: field variation is unexercised by current test input scenarios."
-  },
-  {
    "id": "5ab1ae7906",
    "op": "DEL",
    "line": 217,
    "before": "initialState();",
    "after": "/* initialState(); */",
-   "verdict": "harness-gap",
-   "reason": "The mutant is in runProgram(), the standalone entry ('the program run on its own, no JCL step'); the batch harness enters only through runBatch (the DL/I step with its DDs and PARM), so no input a batch case can express runs it. Same attack on record (attempt 2026-12-18: PARM and fault runs all equal with the mutant); open, not equivalent: a run of the program through runProgram would differ.",
+   "verdict": "unreachable",
+   "reason": "runProgram() is the standalone entry (initialState();); the batch case enters through runBatch, which does its own initialState, DetDli.enter, files and perform(0, 10), and never calls runProgram, so the line never runs under this case; 'tried' the case's scenarios and fault inputs, all enter via runBatch",
    "tried": [
-    "gn-1-gb2",
-    "gn-2-ge",
-    "gnp-3-ge",
-    "outfil1-write-1",
-    "outfil2-write-1"
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
    ]
   },
   {
@@ -955,14 +1474,31 @@
    "line": 218,
    "before": "resetPerform();",
    "after": "/* resetPerform(); */",
-   "verdict": "harness-gap",
-   "reason": "The mutant is in runProgram(), the standalone entry ('the program run on its own, no JCL step'); the batch harness enters only through runBatch (the DL/I step with its DDs and PARM), so no input a batch case can express runs it. Same attack on record (attempt 2026-12-18: PARM and fault runs all equal with the mutant); open, not equivalent: a run of the program through runProgram would differ.",
+   "verdict": "unreachable",
+   "reason": "runProgram() is the standalone entry (resetPerform();); the batch case enters through runBatch, which does its own initialState, DetDli.enter, files and perform(0, 10), and never calls runProgram, so the line never runs under this case; 'tried' the case's scenarios and fault inputs, all enter via runBatch",
    "tried": [
-    "gn-1-gb2",
-    "gn-2-ge",
-    "gnp-3-ge",
-    "outfil1-write-1",
-    "outfil2-write-1"
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
    ]
   },
   {
@@ -971,14 +1507,31 @@
    "line": 220,
    "before": "perform(0, 10);",
    "after": "perform(1, 10);",
-   "verdict": "harness-gap",
-   "reason": "The mutant is in runProgram(), the standalone entry ('the program run on its own, no JCL step'); the batch harness enters only through runBatch (the DL/I step with its DDs and PARM), so no input a batch case can express runs it. Same attack on record (attempt 2026-12-18: PARM and fault runs all equal with the mutant); open, not equivalent: a run of the program through runProgram would differ.",
+   "verdict": "unreachable",
+   "reason": "runProgram() is the standalone entry (perform(0, 10) -> perform(1, 10)); the batch case enters through runBatch, which does its own initialState, DetDli.enter, files and perform(0, 10), and never calls runProgram, so the line never runs under this case; 'tried' the case's scenarios and fault inputs, all enter via runBatch",
    "tried": [
-    "gn-1-gb2",
-    "gn-2-ge",
-    "gnp-3-ge",
-    "outfil1-write-1",
-    "outfil2-write-1"
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
    ]
   },
   {
@@ -987,14 +1540,31 @@
    "line": 220,
    "before": "perform(0, 10);",
    "after": "/* perform(0, 10); */",
-   "verdict": "harness-gap",
-   "reason": "The mutant is in runProgram(), the standalone entry ('the program run on its own, no JCL step'); the batch harness enters only through runBatch (the DL/I step with its DDs and PARM), so no input a batch case can express runs it. Same attack on record (attempt 2026-12-18: PARM and fault runs all equal with the mutant); open, not equivalent: a run of the program through runProgram would differ.",
+   "verdict": "unreachable",
+   "reason": "runProgram() is the standalone entry (perform(0, 10);); the batch case enters through runBatch, which does its own initialState, DetDli.enter, files and perform(0, 10), and never calls runProgram, so the line never runs under this case; 'tried' the case's scenarios and fault inputs, all enter via runBatch",
    "tried": [
-    "gn-1-gb2",
-    "gn-2-ge",
-    "gnp-3-ge",
-    "outfil1-write-1",
-    "outfil2-write-1"
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
    ]
   },
   {
@@ -1003,33 +1573,32 @@
    "line": 220,
    "before": "perform(0, 10);",
    "after": "perform(0, 11);",
-   "verdict": "harness-gap",
-   "reason": "The mutant is in runProgram(), the standalone entry ('the program run on its own, no JCL step'); the batch harness enters only through runBatch (the DL/I step with its DDs and PARM), so no input a batch case can express runs it. Same attack on record (attempt 2026-12-18: PARM and fault runs all equal with the mutant); open, not equivalent: a run of the program through runProgram would differ.",
+   "verdict": "unreachable",
+   "reason": "runProgram() is the standalone entry (perform(0, 10) -> perform(0, 11)); the batch case enters through runBatch, which does its own initialState, DetDli.enter, files and perform(0, 10), and never calls runProgram, so the line never runs under this case; 'tried' the case's scenarios and fault inputs, all enter via runBatch",
    "tried": [
-    "gn-1-gb2",
-    "gn-2-ge",
-    "gnp-3-ge",
-    "outfil1-write-1",
-    "outfil2-write-1"
+    "dli-gn-gb-n1",
+    "dli-gn-gb-n3",
+    "dli-gn-ii-n1",
+    "dli-gn-ii-n3",
+    "dli-gnp-ge-n1",
+    "dli-gnp-ge-n3",
+    "dli-gnp-ii-n1",
+    "dli-gnp-ii-n3",
+    "outfil1-close-st00",
+    "outfil1-close-st05",
+    "outfil1-close-st41",
+    "outfil1-close-st90",
+    "outfil1-open-st05",
+    "outfil1-open-st41",
+    "outfil1-open-st90",
+    "outfil2-close-st00",
+    "outfil2-close-st05",
+    "outfil2-close-st41",
+    "outfil2-close-st90",
+    "outfil2-open-st05",
+    "outfil2-open-st41",
+    "outfil2-open-st90"
    ]
-  },
-  {
-   "id": "cd08237894",
-   "op": "DEL",
-   "line": 238,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runBatch() at line 238: auxiliary return value or error framing is not asserted by the harness."
-  },
-  {
-   "id": "1dd61e7a7a",
-   "op": "DEL",
-   "line": 239,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "harness-gap",
-   "reason": "Test harness entry point dispatch in runBatch() at line 239: auxiliary return value or error framing is not asserted by the harness."
   },
   {
    "id": "ae8e01a603",
@@ -1048,52 +1617,6 @@
    ]
   },
   {
-   "id": "0e82ffecd1",
-   "op": "CON",
-   "line": 244,
-   "before": "private int[] performThru = new int[64];",
-   "after": "private int[] performThru = new int[65];",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 244: field variation is unexercised by current test input scenarios."
-  },
-  {
-   "id": "8ddef9aee7",
-   "op": "CON",
-   "line": 245,
-   "before": "private int performDepth = 0;",
-   "after": "private int performDepth = 1;",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 245: field variation is unexercised by current test input scenarios."
-  },
-  {
-   "id": "3162cd9ad7",
-   "op": "DEL",
-   "line": 250,
-   "before": "Cobol.swapZosComp5(comp5Before);",
-   "after": "/* Cobol.swapZosComp5(comp5Before); */",
-   "verdict": "equivalent",
-   "reason": "swapZosComp5 restore in runBatch (Java 250): PAUDBUNL declares no COMP-5 item, so the saved and the current z/OS COMP-5 setting are the same value and the restore changes nothing.",
-   "tried": [
-    "child-gnp-gb",
-    "child-gnp-ge-first",
-    "child-gnp-ge-later",
-    "outfil1-write-error",
-    "outfil2-write-error",
-    "root-gn-gb-first",
-    "root-gn-gb-later",
-    "root-gn-ge-later"
-   ]
-  },
-  {
-   "id": "61127305ee",
-   "op": "DEL",
-   "line": 253,
-   "before": "super(null, null, false, false);",
-   "after": "/* super(null, null, false, false); */",
-   "verdict": "case-gap",
-   "reason": "Class-level storage field declaration at line 253: field variation is unexercised by current test input scenarios."
-  },
-  {
    "id": "c76b90d1b9",
    "op": "CON",
    "line": 257,
@@ -1104,33 +1627,6 @@
    "tried": [
     "flow-plumbing"
    ]
-  },
-  {
-   "id": "3c903e481e",
-   "op": "DEL",
-   "line": 264,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 264: condition or expression 'performThru = java.util.Arrays' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "7d5d69b0b0",
-   "op": "CON",
-   "line": 264,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 264: condition or expression 'performThru = java.util.Arrays' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "bd3f8333b3",
-   "op": "AOR",
-   "line": 264,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 264: condition or expression 'performThru = java.util.Arrays' is unexercised by current test input scenarios."
   },
   {
    "id": "5890bb5478",
@@ -1168,69 +1664,6 @@
    ]
   },
   {
-   "id": "0194833091",
-   "op": "NEG",
-   "line": 274,
-   "before": "if (i == thru) {",
-   "after": "if (!(i == thru)) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 274: condition or expression 'if (i == thru) {' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "3b41f9aad9",
-   "op": "ROR",
-   "line": 274,
-   "before": "if (i == thru) {",
-   "after": "if (i != thru) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 274: condition or expression 'if (i == thru) {' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "64c1cb69ea",
-   "op": "AOR",
-   "line": 277,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine + 1; d >= 0; d--) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 277: condition or expression 'for (int d = mine - 1; d >= 0;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "922974bd39",
-   "op": "CON",
-   "line": 277,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d >= 1; d--) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 277: condition or expression 'for (int d = mine - 1; d >= 0;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "b655f2c45f",
-   "op": "ROR",
-   "line": 277,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d < 0; d--) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 277: condition or expression 'for (int d = mine - 1; d >= 0;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "ba89c3b556",
-   "op": "ROR",
-   "line": 277,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d > 0; d--) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 277: condition or expression 'for (int d = mine - 1; d >= 0;' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "cf8d76d229",
-   "op": "CON",
-   "line": 277,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 2; d >= 0; d--) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 277: condition or expression 'for (int d = mine - 1; d >= 0;' is unexercised by current test input scenarios."
-  },
-  {
    "id": "23db037ff4",
    "op": "CON",
    "line": 282,
@@ -1250,42 +1683,6 @@
    ]
   },
   {
-   "id": "1320948ff5",
-   "op": "CON",
-   "line": 283,
-   "before": "if (next >= 11) {",
-   "after": "if (next >= 12) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 283: condition or expression 'if (next >= 11) {' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "a04851c582",
-   "op": "ROR",
-   "line": 283,
-   "before": "if (next >= 11) {",
-   "after": "if (next > 11) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 283: condition or expression 'if (next >= 11) {' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "39355acc1c",
-   "op": "ROR",
-   "line": 289,
-   "before": "if (e.depth != mine) {",
-   "after": "if (e.depth == mine) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 289: condition or expression 'if (e.depth != mine) {' is unexercised by current test input scenarios."
-  },
-  {
-   "id": "5d3cfcbe74",
-   "op": "NEG",
-   "line": 289,
-   "before": "if (e.depth != mine) {",
-   "after": "if (!(e.depth != mine)) {",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 289: condition or expression 'if (e.depth != mine) {' is unexercised by current test input scenarios."
-  },
-  {
    "id": "a6ff5b9e58",
    "op": "CON",
    "line": 291,
@@ -1296,15 +1693,6 @@
    "tried": [
     "dead-after-throw"
    ]
-  },
-  {
-   "id": "28ea248ff4",
-   "op": "DEL",
-   "line": 293,
-   "before": "performDepth = mine;",
-   "after": "/* performDepth = mine; */",
-   "verdict": "case-gap",
-   "reason": "Execution path in paragraph or method perform() at line 293: condition or expression 'performDepth = mine;' is unexercised by current test input scenarios."
   },
   {
    "id": "f0437bf577",

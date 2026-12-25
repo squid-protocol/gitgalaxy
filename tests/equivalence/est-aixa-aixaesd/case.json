@@ -1,0 +1,21 @@
+{
+ "corpus": "estate-crucible",
+ "program": "AIXAESD",
+ "program_source": "estate/apps/AIXA/cobol/AIXAESD.cbl",
+ "copy_dirs": [],
+ "job": "AIXARUN",
+ "step": "ESD030",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "LOGESD": {
+   "input": "@case/seed.txt",
+   "organization": "sequential",
+   "reclen": 60,
+   "compare": true,
+   "copybook": "estate/apps/AIXA/cobol/AIXAESD.cbl",
+   "record": "LOG-REC"
+  }
+ },
+ "notes": "estate-crucible Alternate Index Archipelago (#7065, AIXA; ladder #11410): AIXAESD as AIXARUN step ESD030 runs it (EXEC PGM=AIXAESD, LOGESD is PROD.AIXA.LOG, DISP=OLD). The log holds two 60-byte records; OPEN EXTEND appends the third (IBM Enterprise COBOL for z/OS 6.4 Language Reference, OPEN statement, EXTEND), the program then reads all three back and DISPLAYs the count. The oracle is GnuCOBOL, not z/OS."
+}

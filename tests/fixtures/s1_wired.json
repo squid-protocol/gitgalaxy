@@ -6,10 +6,10 @@
         "jobs": 55,
         "not_measured": 0,
         "tested": 55,
-        "no_hole": 45,
+        "no_hole": 46,
         "holes_by_kind": {
           "build": 6,
-          "runner": 2,
+          "runner": 1,
           "utility": 2
         },
         "flow_matches": 55,
@@ -17,7 +17,7 @@
           "answered": 11,
           "modelled_no_tests": 44
         },
-        "wired_both": 45
+        "wired_both": 46
       },
       "census_jobs": [
         "ACCTFILE",
@@ -118,6 +118,7 @@
         "TRANIDX",
         "TRANREPT",
         "TRANTYPE",
+        "TXT2PDF1",
         "UNLDGSAM",
         "UNLDPADB",
         "WAITSTEP",
@@ -165,6 +166,7 @@
         "app/jcl/TRANIDX.jcl#0",
         "app/jcl/TRANREPT.jcl#0",
         "app/jcl/TRANTYPE.jcl#0",
+        "app/jcl/TXT2PDF1.JCL#0",
         "app/jcl/WAITSTEP.jcl#0",
         "app/jcl/XREFFILE.jcl#0",
         "samples/jcl/REPRTEST.jcl#0",
@@ -191,10 +193,10 @@
         "jobs": 46,
         "not_measured": 0,
         "tested": 46,
-        "no_hole": 1,
+        "no_hole": 2,
         "holes_by_kind": {
           "build": 9,
-          "db2-sql": 30,
+          "db2-sql": 29,
           "utility": 6
         },
         "flow_matches": 41,
@@ -204,7 +206,7 @@
           "refused": 4,
           "unacted": 1
         },
-        "wired_both": 1
+        "wired_both": 2
       },
       "census_jobs": [
         "ASMNCOPT",
@@ -255,9 +257,11 @@
         "ZOSCSEC"
       ],
       "wired_jobs": [
-        "BANKDATA"
+        "BANKDATA",
+        "BTCHSQL"
       ],
       "wired_keys": [
+        "etc/install/base/db2jcl/BTCHSQL.jcl#0",
         "etc/install/base/installjcl/BANKDATA.jcl#0"
       ]
     },
@@ -266,18 +270,18 @@
         "jobs": 29,
         "not_measured": 0,
         "tested": 29,
-        "no_hole": 0,
+        "no_hole": 4,
         "holes_by_kind": {
           "build": 21,
-          "db2-sql": 3,
-          "utility": 5
+          "db2-sql": 1,
+          "utility": 3
         },
         "flow_matches": 29,
         "flow": {
           "modelled_tests": 5,
           "modelled_no_tests": 24
         },
-        "wired_both": 0
+        "wired_both": 4
       },
       "census_jobs": [
         "<CMASAPPL>",
@@ -298,8 +302,17 @@
         "GENAVSAM",
         "GENAWSIM"
       ],
-      "wired_jobs": [],
-      "wired_keys": []
+      "wired_jobs": [
+        "EYUWREP",
+        "GENADB2",
+        "GENAVSAM"
+      ],
+      "wired_keys": [
+        "base/cntl/adef121.jcl#0",
+        "base/cntl/db2cre.jcl#0",
+        "base/cntl/db2del.jcl#0",
+        "base/cntl/defwrep.jcl#0"
+      ]
     },
     "dbb-mortgage-application": {
       "counts": {
@@ -326,22 +339,83 @@
       "wired_jobs": [],
       "wired_keys": []
     },
+    "estate-crucible": {
+      "counts": {
+        "jobs": 17,
+        "not_measured": 0,
+        "tested": 17,
+        "no_hole": 9,
+        "holes_by_kind": {
+          "application": 1,
+          "build": 3,
+          "utility": 4
+        },
+        "flow_matches": 14,
+        "flow": {
+          "modelled_tests": 2,
+          "modelled_no_tests": 12,
+          "refused": 3
+        },
+        "wired_both": 9
+      },
+      "census_jobs": [
+        "BDLDADD",
+        "BDLDCHK",
+        "BDLDCKJ",
+        "BDLDGDG",
+        "BDLDINC",
+        "BDLDNITE",
+        "BDLDOUT",
+        "BDLDOVR",
+        "BDLDPRCJ",
+        "BDLDRST",
+        "BDLDSET",
+        "BDLDSYS",
+        "BDLDUT2",
+        "BDLDUT3",
+        "BDLDUT4",
+        "BDLDUT5",
+        "BDLDUTIL"
+      ],
+      "wired_jobs": [
+        "BDLDADD",
+        "BDLDCKJ",
+        "BDLDGDG",
+        "BDLDNITE",
+        "BDLDOUT",
+        "BDLDOVR",
+        "BDLDPRCJ",
+        "BDLDSET",
+        "BDLDSYS"
+      ],
+      "wired_keys": [
+        "estate/apps/BDLD/jcl/BDLDADD.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDCKJ.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDGDG.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDNITE.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDOUT.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDOVR.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDPRCJ.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDSET.jcl#0",
+        "estate/apps/BDLD/jcl/BDLDSYS.jcl#0"
+      ]
+    },
     "example-health-apis": {
       "counts": {
         "jobs": 8,
         "not_measured": 0,
         "tested": 8,
-        "no_hole": 0,
+        "no_hole": 3,
         "holes_by_kind": {
           "build": 4,
-          "db2-sql": 4
+          "db2-sql": 1
         },
         "flow_matches": 8,
         "flow": {
           "modelled_tests": 2,
           "modelled_no_tests": 6
         },
-        "wired_both": 0
+        "wired_both": 3
       },
       "census_jobs": [
         "HCAZBIND",
@@ -350,8 +424,14 @@
         "HCZMDB2",
         "HCZMMAP"
       ],
-      "wired_jobs": [],
-      "wired_keys": []
+      "wired_jobs": [
+        "HCZMDB2"
+      ],
+      "wired_keys": [
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl#0",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2DEL.jcl#0",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl#0"
+      ]
     },
     "zecs": {
       "counts": {

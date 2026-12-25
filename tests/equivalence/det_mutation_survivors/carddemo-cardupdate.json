@@ -1,0 +1,675 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-cardupdate",
+ "survivors": [
+  {
+   "id": "015a630414",
+   "op": "LIT",
+   "line": 116,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The changed byte lies in the part of the DFHCOMMAREA linkage image covered by source line 116 of the constant, far past byte 329; the program only takes DFHCOMMAREA(1:160) and (161:169), so that byte is never read.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "43d1a0cf05",
+   "op": "LIT",
+   "line": 172,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The changed byte lies in the part of the DFHCOMMAREA linkage image covered by source line 172 of the constant, far past byte 329; the program only takes DFHCOMMAREA(1:160) and (161:169), so that byte is never read.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "5ec6428a81",
+   "op": "LIT",
+   "line": 176,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The changed byte lies in the part of the DFHCOMMAREA linkage image covered by source line 176 of the constant, far past byte 329; the program only takes DFHCOMMAREA(1:160) and (161:169), so that byte is never read.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "783b057e5b",
+   "op": "LIT",
+   "line": 217,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The changed byte lies in the part of the DFHCOMMAREA linkage image covered by source line 217 of the constant, far past byte 329; the program only takes DFHCOMMAREA(1:160) and (161:169), so that byte is never read.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "38a8bab563",
+   "op": "LIT",
+   "line": 218,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The changed byte lies in the part of the DFHCOMMAREA linkage image covered by source line 218 of the constant, far past byte 329; the program only takes DFHCOMMAREA(1:160) and (161:169), so that byte is never read.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "da9cbdcc73",
+   "op": "CON",
+   "line": 266,
+   "before": "private final Field f25_CARD_CVV_CD_X = Field.alphanumeric(s_WS_MISC_STORAGE, 93, 3, false);",
+   "after": "private final Field f25_CARD_CVV_CD_X = Field.alphanumeric(s_WS_MISC_STORAGE, 93, 4, false);",
+   "verdict": "equivalent",
+   "reason": "Widening CARD-CVV-CD-X by one byte only spills a space into the first byte of CARD-CARD-NUM-X, a working-storage item COCRDUPC never reads.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "e789c9d064",
+   "op": "CON",
+   "line": 295,
+   "before": "private final Field f97_CDEMO_TO_TRANID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 12, 4, false);",
+   "after": "private final Field f97_CDEMO_TO_TRANID = Field.alphanumeric(s_CARDDEMO_COMMAREA, 12, 5, false);",
+   "verdict": "equivalent",
+   "reason": "A 5-byte CDEMO-TO-TRANID spills into the first byte of CDEMO-TO-PROGRAM, which both branches of the PF3 exit assign right after; CDEMO-TO-TRANID itself is only moved into, never tested.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "dbdea4027c",
+   "op": "CON",
+   "line": 348,
+   "before": "private final Field f226_DFHTRIG = Field.alphanumeric(s_DFHAID, 8, 1, false);",
+   "after": "private final Field f226_DFHTRIG = Field.alphanumeric(s_DFHAID, 8, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHTRIG at (8, 2) as without (EIBAID is compared only with nothing) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "4e2efa9b34",
+   "op": "CON",
+   "line": 352,
+   "before": "private final Field f230_DFHPF1 = Field.alphanumeric(s_DFHAID, 12, 1, false);",
+   "after": "private final Field f230_DFHPF1 = Field.alphanumeric(s_DFHAID, 12, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHPF1 at (12, 2) as without (EIBAID is compared only with nothing) (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f25c14a225",
+   "op": "CON",
+   "line": 380,
+   "before": "private final Field f266_TITLE01L = Field.binary(s_CCRDUPAI, 23, 4, 0, true, false);",
+   "after": "private final Field f266_TITLE01L = Field.binary(s_CCRDUPAI, 24, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "TITLE01L matters only as -1 (cursor request). The output map is cleared to LOW-VALUES before it is built and nothing sets the title's length or attribute, so reading one byte further still gives zero.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "54bee1c1c6",
+   "op": "CON",
+   "line": 436,
+   "before": "private final Field f379_CURDATEH = Field.alphanumeric(s_CCRDUPAI, 75, 1, false);",
+   "after": "private final Field f379_CURDATEH = Field.alphanumeric(s_CCRDUPAI, 76, 1, false);",
+   "verdict": "equivalent",
+   "reason": "The offset moves CURDATEH from byte 75 to 76 of the BMS area, which is CURDATEV. COCRDUPC names neither item, and 3100-SCREEN-INIT moves LOW-VALUES to the whole of CCRDUPAO before every SEND MAP, so both bytes hold X'00' when sent, typed input in CURDATEI included.",
+   "tried": [
+    "search-card-date-typed"
+   ]
+  },
+  {
+   "id": "584e4f7e30",
+   "op": "CON",
+   "line": 678,
+   "before": "Cobol.move(d.getCdemoLastMap() == null ? \"\" : d.getCdemoLastMap(), Field.alphanumeric(s, base + 146, 7, false), CS);",
+   "after": "Cobol.move(d.getCdemoLastMap() == null ? \"\" : d.getCdemoLastMap(), Field.alphanumeric(s, base + 146, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea moves CDEMO-LAST-MAP into 8 bytes at +146 instead of 7; the next statement of the same method, unconditionally, moves CDEMO-LAST-MAPSET into the 7 bytes at +153, so the one extra byte is rewritten before anything reads the area.",
+   "tried": [
+    "attack-dto-only-full-widths"
+   ]
+  },
+  {
+   "id": "1f8884d1a0",
+   "op": "CON",
+   "line": 731,
+   "before": "Cobol.move(d.getCcupOldAcctid() == null ? \"\" : d.getCcupOldAcctid(), Field.alphanumeric(s, base + 1, 11, false), CS);",
+   "after": "Cobol.move(d.getCcupOldAcctid() == null ? \"\" : d.getCcupOldAcctid(), Field.alphanumeric(s, base + 1, 12, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in_CocrdupcWsThisProgcommarea moves CCUP-OLD-ACCTID into 12 bytes at +1 instead of 11; the next statement of the same method, unconditionally, moves CCUP-OLD-CARDID into the 16 bytes at +12, so the one extra byte is rewritten before anything reads the area.",
+   "tried": [
+    "attack-dto-only-full-widths"
+   ]
+  },
+  {
+   "id": "fc8db4d05f",
+   "op": "LIT",
+   "line": 875,
+   "before": "f543_CUST_DOB_YYYY_MM_DD = \"          \";",
+   "after": "f543_CUST_DOB_YYYY_MM_DD = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "CUST-DOB-YYYY-MM-DD gets an initial value here and COCRDUPC never references the item again.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "7e5aca3931",
+   "op": "LIT",
+   "line": 916,
+   "before": "case \"OPID\" -> Cobol.move(f223_DFHOPID, f559_EIBAID, CS);",
+   "after": "case \"XPID\" -> Cobol.move(f223_DFHOPID, f559_EIBAID, CS);",
+   "verdict": "equivalent",
+   "reason": "CSSTRPFY has no branch for the OPERID attention value, so whether EIBAID holds DFHOPID or is left unset CCARD-AID stays unset, the key is judged invalid and ENTER is assumed.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "0ab6514e1b",
+   "op": "CON",
+   "line": 1144,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 23, 1, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 24, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "bytes 23..24 of s_WS_MISC_STORAGE already hold the fill byte 0x20 when this fill runs: it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "9813f24889",
+   "op": "CON",
+   "line": 1156,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 173, 16, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 173, 17, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The one extra blanked byte is offset 189 of WS-MISC-STORAGE, which the very next statement fills with ZEROS.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "4e3a87bf95",
+   "op": "DEL",
+   "line": 1183,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f93_CARDDEMO_COMMAREA.storage(), f93_CARDDEMO_COMMAREA.offset() + 34, 9, 0, false, false, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f93_CARDDEMO_COMMAREA.storage(), f93_CARDDEMO_COMMAREA.offset() + 34, 9, 0, false, false, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "On first entry CDEMO-CUST-ID already holds zoned zeros from the COMMAREA's initial storage image and nothing has written it in this task, so skipping INITIALIZE leaves the same bytes.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "0b6adabcec",
+   "op": "DEL",
+   "line": 1185,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f93_CARDDEMO_COMMAREA.storage(), f93_CARDDEMO_COMMAREA.offset() + 68, 25, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f93_CARDDEMO_COMMAREA.storage(), f93_CARDDEMO_COMMAREA.offset() + 68, 25, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "On first entry the COMMAREA customer-name field at offset 68 already holds spaces from the initial storage image and nothing has written it in this task, so the deleted blanking changes no byte.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "ff148bd375",
+   "op": "DEL",
+   "line": 1391,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 20, 1, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 20, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The status edit flag was blanked by the INITIALIZE WS-MISC-STORAGE at the top of the task and no edit runs on the update-done or update-failed path before this re-initialisation.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "e3eecdb4e5",
+   "op": "CON",
+   "line": 1394,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 23, 1, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 24, 1, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Byte 23 (WS-RETURN-FLAG) is still the space the task's first INITIALIZE put there on this path, and byte 24, blanked instead, is cleared by the next statement anyway.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "8eae0ddfcf",
+   "op": "CON",
+   "line": 1413,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 780, 40, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 781, 40, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The first byte of WS-INFO-MSG is not written between the task's first INITIALIZE and this one (3250-SETUP-INFOMSG runs later), so it is already a space; the extra byte at 820 is blanked by the next statement.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "7ca5401020",
+   "op": "CON",
+   "line": 1456,
+   "before": "return 2;",
+   "after": "return 3;",
+   "verdict": "equivalent",
+   "reason": "line 1456 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "tried": [
+    "dead-after-throw"
+   ]
+  },
+  {
+   "id": "98ce5234e6",
+   "op": "DEL",
+   "line": 1474,
+   "before": "Cobol.move(f57_LIT_THISPGM, f82_CCARD_NEXT_PROG, CS);",
+   "after": "/* Cobol.move(f57_LIT_THISPGM, f82_CCARD_NEXT_PROG, CS); */",
+   "verdict": "equivalent",
+   "reason": "CCARD-NEXT-PROG is moved into and never read, and its storage is not part of anything COCRDUPC sends, writes or returns.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "9bb0d43ddc",
+   "op": "DEL",
+   "line": 1671,
+   "before": "Cobol.move(f125_CCUP_OLD_EXPYEAR, f33_CARD_EXPIRY_YEAR, CS);",
+   "after": "/* Cobol.move(f125_CCUP_OLD_EXPYEAR, f33_CARD_EXPIRY_YEAR, CS); */",
+   "verdict": "equivalent",
+   "reason": "CARD-EXPIRY-YEAR in WS-MISC-STORAGE is a write-only copy: neither it nor the group holding it is read.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "558ed6da12",
+   "op": "NEG",
+   "line": 1973,
+   "before": "if (true) return GOTO | 18;",
+   "after": "if (!(true)) return GOTO | 18;",
+   "verdict": "equivalent",
+   "reason": "The GO TO 1250-EDIT-EXPIRY-MON-EXIT is the last statement before that exit paragraph, so falling through reaches the same place with either sense of the condition.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "087cf4e53e",
+   "op": "LIT",
+   "line": 2088,
+   "before": "Cobol.move(\"S\", f117_CCUP_CHANGE_ACTION, CS);",
+   "after": "Cobol.move(\"X\", f117_CCUP_CHANGE_ACTION, CS);",
+   "verdict": "unreachable",
+   "reason": "This SET is under 2000-DECIDE-ACTION's WHEN CCUP-CHANGES-OKAYED-AND-DONE. The main EVALUATE sends state 'C' to the re-prompt branch without performing 2000-DECIDE-ACTION, and 'C' is otherwise set only later within the same EVALUATE.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "34c2ad1819",
+   "op": "ROR",
+   "line": 2090,
+   "before": "if ((Cobol.compareFigurative(f95_CDEMO_FROM_TRANID, Figurative.LOW_VALUES, CS) == 0 || Cobol.compareFigurative(f95_CDEMO_FROM_TRANID, Figurative.SPACES, CS) == 0)) {",
+   "after": "if ((Cobol.compareFigurative(f95_CDEMO_FROM_TRANID, Figurative.LOW_VALUES, CS) != 0 || Cobol.compareFigurative(f95_CDEMO_FROM_TRANID, Figurative.SPACES, CS) == 0)) {",
+   "verdict": "unreachable",
+   "reason": "Its comparison of CDEMO-FROM-TRANID is only evaluated once CCUP-CHANGE-ACTION is 'C' on entry to 2000-DECIDE-ACTION, a state the main EVALUATE always handles itself first.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "8a65dc749f",
+   "op": "NEG",
+   "line": 2090,
+   "before": "if ((Cobol.compareFigurative(f95_CDEMO_FROM_TRANID, Figurative.LOW_VALUES, CS) == 0 || Cobol.compareFigurative(f95_CDEMO_FROM_TRANID, Figurative.SPACES, CS) == 0)) {",
+   "after": "if (!((Cobol.compareFigurative(f95_CDEMO_FROM_TRANID, Figurative.LOW_VALUES, CS) == 0 || Cobol.compareFigurative(f95_CDEMO_FROM_TRANID, Figurative.SPACES, CS) == 0))) {",
+   "verdict": "unreachable",
+   "reason": "The IF on CDEMO-FROM-TRANID sits inside 2000-DECIDE-ACTION's update-done arm, which no task enters: the main EVALUATE takes a done-state COMMAREA before 2000-DECIDE-ACTION can be performed.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "e049b1471d",
+   "op": "DEL",
+   "line": 2207,
+   "before": "Cobol.moveFigurative(Figurative.LOW_VALUES, f417_CRDNAMEO, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.LOW_VALUES, f417_CRDNAMEO, CS); */",
+   "verdict": "equivalent",
+   "reason": "COCRDUPC moves LOW-VALUES to CRDNAMEO twice in succession; with this copy removed the identical next statement still sets the field.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "804c1c6efe",
+   "op": "AOR",
+   "line": 2687,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f140_CARD_UPDATE_RECORD.storage(), f140_CARD_UPDATE_RECORD.offset() + 0, 16, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f140_CARD_UPDATE_RECORD.storage(), f140_CARD_UPDATE_RECORD.offset() - 0, 16, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Offset plus zero and offset minus zero address the same bytes of CARD-UPDATE-RECORD.",
+   "tried": [
+    "done-state-blank-caller",
+    "opid-aid-acts-as-enter",
+    "pf14-acts-as-enter",
+    "pf15-leaves-to-caller",
+    "pf17-confirms-and-rewrites",
+    "pf23-acts-as-enter",
+    "pf24-rereads-like-pf12",
+    "receive-map-fails",
+    "rewrite-full-commarea",
+    "search-entry-dirty-commarea",
+    "send-map-fails",
+    "syncpoint-fails-on-exit"
+   ]
+  },
+  {
+   "id": "1df88d568b",
+   "op": "LIT",
+   "line": 2794,
+   "before": "Cobol.move(\"PFK04\", f81_CCARD_AID, CS);",
+   "after": "Cobol.move(\"XFK04\", f81_CCARD_AID, CS);",
+   "verdict": "equivalent",
+   "reason": "f81_CCARD_AID at line 2794 is unconditionally overwritten by f81_CCARD_AID at line 2797 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "6ef5dbab8f",
+   "op": "LIT",
+   "line": 2815,
+   "before": "Cobol.move(\"PFK11\", f81_CCARD_AID, CS);",
+   "after": "Cobol.move(\"XFK11\", f81_CCARD_AID, CS);",
+   "verdict": "equivalent",
+   "reason": "f81_CCARD_AID at line 2815 is unconditionally overwritten by f81_CCARD_AID at line 2818 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  }
+ ]
+}

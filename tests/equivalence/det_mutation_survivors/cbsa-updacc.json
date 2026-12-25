@@ -5,30 +5,12 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
  "case": "cbsa-updacc",
  "survivors": [
-  {
-   "id": "4b5885117c",
-   "op": "CON",
-   "line": 41,
-   "before": "private static final int GOTO = 1 << 20;",
-   "after": "private static final int GOTO = 2 << 20;",
-   "verdict": "equivalent",
-   "reason": "GOTO is only a marker bit OR-ed into a paragraph's return value and tested with `& GOTO` and cleared with `& ~GOTO`; 1<<20, 2<<20 and 1<<21 are all single bits above the paragraph numbers (0..11), so the paragraph the jump names and every test give the same results"
-  },
-  {
-   "id": "55fc0332d9",
-   "op": "CON",
-   "line": 41,
-   "before": "private static final int GOTO = 1 << 20;",
-   "after": "private static final int GOTO = 1 << 21;",
-   "verdict": "equivalent",
-   "reason": "GOTO is only a marker bit OR-ed into a paragraph's return value and tested with `& GOTO` and cleared with `& ~GOTO`; 1<<20, 2<<20 and 1<<21 are all single bits above the paragraph numbers (0..11), so the paragraph the jump names and every test give the same results"
-  },
   {
    "id": "4537eb02d0",
    "op": "LIT",
@@ -55,29 +37,6 @@
     "short-calen-4-try",
     "short-calen-50-try",
     "short-calen-98-try"
-   ]
-  },
-  {
-   "id": "5cc4071561",
-   "op": "LIT",
-   "line": 44,
-   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
-   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");",
-   "verdict": "equivalent",
-   "reason": "the profile's code page name (IBM037 changed to XBM037) is stored by CobolProfile and read by nothing: no .codepage() call exists in the runtime or the translator, so no output, event or storage byte depends on it. 12 past-storage scenarios tried on the oracle: none separates it.",
-   "tried": [
-    "entry-only-1985-try",
-    "entry-only-1986-try",
-    "entry-only-2000-try",
-    "link-bytes-tail-past-storage-1-try",
-    "link-bytes-tail-past-storage-10-try",
-    "link-bytes-tail-past-storage-40-try",
-    "raw-entry-bytes-1985-try",
-    "raw-entry-bytes-1986-try",
-    "raw-entry-bytes-2000-try",
-    "raw-entry-direct-1985-try",
-    "raw-entry-direct-1986-try",
-    "raw-entry-direct-2000-try"
    ]
   },
   {
@@ -135,24 +94,6 @@
    "reason": "IMAGE of a working-storage item UPDACC's PROCEDURE DIVISION never references (WS-CICS-WORK-AREA, WS-ACC-DATA, WS-EIBTASKN12, WS-SQLCODE-DISP, the NEW-ACCOUNT-*, WS-ACC-REC-LEN, REJ-REASON, CUSTOMER-KY, STORM-DRAIN-CONDITION, WS-ABEND-PGM), so an image byte cannot show"
   },
   {
-   "id": "a221dc92bb",
-   "op": "LIT",
-   "line": 59,
-   "before": "\"MDAwMDAwMDAwMDAw\"));",
-   "after": "\"XDAwMDAwMDAwMDAw\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item UPDACC's PROCEDURE DIVISION never references (WS-CICS-WORK-AREA, WS-ACC-DATA, WS-EIBTASKN12, WS-SQLCODE-DISP, the NEW-ACCOUNT-*, WS-ACC-REC-LEN, REJ-REASON, CUSTOMER-KY, STORM-DRAIN-CONDITION, WS-ABEND-PGM), so an image byte cannot show"
-  },
-  {
-   "id": "a6962ff752",
-   "op": "LIT",
-   "line": 61,
-   "before": "\"MDAwMDAwMDAw\"));",
-   "after": "\"XDAwMDAwMDAw\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item UPDACC's PROCEDURE DIVISION never references (WS-CICS-WORK-AREA, WS-ACC-DATA, WS-EIBTASKN12, WS-SQLCODE-DISP, the NEW-ACCOUNT-*, WS-ACC-REC-LEN, REJ-REASON, CUSTOMER-KY, STORM-DRAIN-CONDITION, WS-ABEND-PGM), so an image byte cannot show"
-  },
-  {
    "id": "baf9f5f558",
    "op": "LIT",
    "line": 63,
@@ -160,15 +101,6 @@
    "after": "\"XDAwMDAwMDAwMDAwMDA=\"));",
    "verdict": "equivalent",
    "reason": "IMAGE of DESIRED-ACC-KEY: MOVE SORTCODE and MOVE COMM-ACCNO write all fourteen bytes before the SELECT reads them"
-  },
-  {
-   "id": "0a3c4a46e2",
-   "op": "LIT",
-   "line": 65,
-   "before": "\"MDAwMDAwMDAwMDB7\"));",
-   "after": "\"XDAwMDAwMDAwMDB7\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item UPDACC's PROCEDURE DIVISION never references (WS-CICS-WORK-AREA, WS-ACC-DATA, WS-EIBTASKN12, WS-SQLCODE-DISP, the NEW-ACCOUNT-*, WS-ACC-REC-LEN, REJ-REASON, CUSTOMER-KY, STORM-DRAIN-CONDITION, WS-ABEND-PGM), so an image byte cannot show"
   },
   {
    "id": "9e67672ba2",
@@ -181,15 +113,6 @@
    "tried": [
     "constant-unused"
    ]
-  },
-  {
-   "id": "179bab7216",
-   "op": "LIT",
-   "line": 67,
-   "before": "\"MDAwMDAwMDAwMDB7\"));",
-   "after": "\"XDAwMDAwMDAwMDB7\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item UPDACC's PROCEDURE DIVISION never references (WS-CICS-WORK-AREA, WS-ACC-DATA, WS-EIBTASKN12, WS-SQLCODE-DISP, the NEW-ACCOUNT-*, WS-ACC-REC-LEN, REJ-REASON, CUSTOMER-KY, STORM-DRAIN-CONDITION, WS-ABEND-PGM), so an image byte cannot show"
   },
   {
    "id": "b9b673f67d",
@@ -228,29 +151,11 @@
    "reason": "IMAGE of a working-storage item UPDACC's PROCEDURE DIVISION never references (WS-CICS-WORK-AREA, WS-ACC-DATA, WS-EIBTASKN12, WS-SQLCODE-DISP, the NEW-ACCOUNT-*, WS-ACC-REC-LEN, REJ-REASON, CUSTOMER-KY, STORM-DRAIN-CONDITION, WS-ABEND-PGM), so an image byte cannot show"
   },
   {
-   "id": "b7e8fbbb30",
-   "op": "LIT",
-   "line": 77,
-   "before": "\"ICA=\"));",
-   "after": "\"XCA=\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item UPDACC's PROCEDURE DIVISION never references (WS-CICS-WORK-AREA, WS-ACC-DATA, WS-EIBTASKN12, WS-SQLCODE-DISP, the NEW-ACCOUNT-*, WS-ACC-REC-LEN, REJ-REASON, CUSTOMER-KY, STORM-DRAIN-CONDITION, WS-ABEND-PGM), so an image byte cannot show"
-  },
-  {
    "id": "b222406f35",
    "op": "LIT",
    "line": 79,
    "before": "\"MDAwMDAwMDAwMDAwMDA=\"));",
    "after": "\"XDAwMDAwMDAwMDAwMDA=\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item UPDACC's PROCEDURE DIVISION never references (WS-CICS-WORK-AREA, WS-ACC-DATA, WS-EIBTASKN12, WS-SQLCODE-DISP, the NEW-ACCOUNT-*, WS-ACC-REC-LEN, REJ-REASON, CUSTOMER-KY, STORM-DRAIN-CONDITION, WS-ABEND-PGM), so an image byte cannot show"
-  },
-  {
-   "id": "3673f2505c",
-   "op": "LIT",
-   "line": 81,
-   "before": "\"ICAgICAgICAgICAgICAgICAgICA=\"));",
-   "after": "\"XCAgICAgICAgICAgICAgICAgICA=\"));",
    "verdict": "equivalent",
    "reason": "IMAGE of a working-storage item UPDACC's PROCEDURE DIVISION never references (WS-CICS-WORK-AREA, WS-ACC-DATA, WS-EIBTASKN12, WS-SQLCODE-DISP, the NEW-ACCOUNT-*, WS-ACC-REC-LEN, REJ-REASON, CUSTOMER-KY, STORM-DRAIN-CONDITION, WS-ABEND-PGM), so an image byte cannot show"
   },
@@ -262,15 +167,6 @@
    "after": "\"XDAwMDAw\"));",
    "verdict": "unreachable",
    "reason": "POPULATE-TIME-DATE (p9..p11) is never PERFORMed: the program runs P010 -> UPDATE-ACCOUNT-DB2 -> GET-ME-OUT-OF-HERE and GOBACKs at the RETURN; these items are written and read only there"
-  },
-  {
-   "id": "a139ef32f8",
-   "op": "LIT",
-   "line": 85,
-   "before": "\"QUJORFBST0M=\"));",
-   "after": "\"XUJORFBST0M=\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of a working-storage item UPDACC's PROCEDURE DIVISION never references (WS-CICS-WORK-AREA, WS-ACC-DATA, WS-EIBTASKN12, WS-SQLCODE-DISP, the NEW-ACCOUNT-*, WS-ACC-REC-LEN, REJ-REASON, CUSTOMER-KY, STORM-DRAIN-CONDITION, WS-ABEND-PGM), so an image byte cannot show"
   },
   {
    "id": "633245ca83",
@@ -372,33 +268,6 @@
    "reason": "IMAGE of DFHEIBLK: UPDACC never reads an EIB field (EIBCALEN is stored only) and the block is not compared, so an image byte cannot show"
   },
   {
-   "id": "2376c15758",
-   "op": "LIT",
-   "line": 101,
-   "before": "\"AAA=\"));",
-   "after": "\"XAA=\"));",
-   "verdict": "equivalent",
-   "reason": "IMAGE of GG-RETURN-CODE: never referenced by the program and not compared"
-  },
-  {
-   "id": "cfb050aedc",
-   "op": "CON",
-   "line": 129,
-   "before": "private final Field f4_HV_ACCOUNT_EYECATCHER = Field.alphanumeric(s_HOST_ACCOUNT_ROW, 0, 4, false);",
-   "after": "private final Field f4_HV_ACCOUNT_EYECATCHER = Field.alphanumeric(s_HOST_ACCOUNT_ROW, 0, 5, false);",
-   "verdict": "equivalent",
-   "reason": "HV-ACCOUNT-ROW layout: one byte longer, so the item overlaps the first byte of the next one; the SELECT INTO writes the items in order (the later item overwrites the overlap) and every read of the longer item goes through a MOVE into a target of the original width, which keeps the left bytes"
-  },
-  {
-   "id": "c51d2c7414",
-   "op": "CON",
-   "line": 130,
-   "before": "private final Field f5_HV_ACCOUNT_CUST_NO = Field.alphanumeric(s_HOST_ACCOUNT_ROW, 4, 10, false);",
-   "after": "private final Field f5_HV_ACCOUNT_CUST_NO = Field.alphanumeric(s_HOST_ACCOUNT_ROW, 4, 11, false);",
-   "verdict": "equivalent",
-   "reason": "HV-ACCOUNT-ROW layout: one byte longer, so the item overlaps the first byte of the next one; the SELECT INTO writes the items in order (the later item overwrites the overlap) and every read of the longer item goes through a MOVE into a target of the original width, which keeps the left bytes"
-  },
-  {
    "id": "4dda146367",
    "op": "CON",
    "line": 134,
@@ -408,15 +277,6 @@
    "reason": "HV-ACCOUNT-ROW layout: the packed field gains a digit but stays the same number of bytes (4 for 6/7 digits, 7 for 12/13), so the stored bytes and the value read back are unchanged"
   },
   {
-   "id": "de94256cbd",
-   "op": "CON",
-   "line": 135,
-   "before": "private final Field f11_HV_ACCOUNT_OPENED = Field.alphanumeric(s_HOST_ACCOUNT_ROW, 40, 10, false);",
-   "after": "private final Field f11_HV_ACCOUNT_OPENED = Field.alphanumeric(s_HOST_ACCOUNT_ROW, 40, 11, false);",
-   "verdict": "equivalent",
-   "reason": "HV-ACCOUNT-ROW layout: one byte longer, so the item overlaps the first byte of the next one; the SELECT INTO writes the items in order (the later item overwrites the overlap) and every read of the longer item goes through a MOVE into a target of the original width, which keeps the left bytes"
-  },
-  {
    "id": "efad6053c8",
    "op": "CON",
    "line": 136,
@@ -424,42 +284,6 @@
    "after": "private final Field f12_HV_ACCOUNT_OVERDRAFT_LIM = Field.binary(s_HOST_ACCOUNT_ROW, 50, 9, 1, true, false);",
    "verdict": "equivalent",
    "reason": "HV-ACCOUNT-OVERDRAFT-LIM with scale 1: MOVE COMM-OVERDRAFT stores the value times ten, the UPDATE parameter and the SELECT INTO decode with the same scale and the MOVE back to COMM-OVERDRAFT divides again, so the round trip cancels (99999999 still fits nine digits at scale 1)"
-  },
-  {
-   "id": "e8bdad0e69",
-   "op": "CON",
-   "line": 137,
-   "before": "private final Field f13_HV_ACCOUNT_LAST_STMT = Field.alphanumeric(s_HOST_ACCOUNT_ROW, 54, 10, false);",
-   "after": "private final Field f13_HV_ACCOUNT_LAST_STMT = Field.alphanumeric(s_HOST_ACCOUNT_ROW, 54, 11, false);",
-   "verdict": "equivalent",
-   "reason": "HV-ACCOUNT-ROW layout: one byte longer, so the item overlaps the first byte of the next one; the SELECT INTO writes the items in order (the later item overwrites the overlap) and every read of the longer item goes through a MOVE into a target of the original width, which keeps the left bytes"
-  },
-  {
-   "id": "f8ae5e295a",
-   "op": "CON",
-   "line": 138,
-   "before": "private final Field f14_HV_ACCOUNT_NEXT_STMT = Field.alphanumeric(s_HOST_ACCOUNT_ROW, 64, 10, false);",
-   "after": "private final Field f14_HV_ACCOUNT_NEXT_STMT = Field.alphanumeric(s_HOST_ACCOUNT_ROW, 64, 11, false);",
-   "verdict": "equivalent",
-   "reason": "HV-ACCOUNT-ROW layout: one byte longer, so the item overlaps the first byte of the next one; the SELECT INTO writes the items in order (the later item overwrites the overlap) and every read of the longer item goes through a MOVE into a target of the original width, which keeps the left bytes"
-  },
-  {
-   "id": "36c88a9700",
-   "op": "CON",
-   "line": 139,
-   "before": "private final Field f15_HV_ACCOUNT_AVAIL_BAL = Field.packed(s_HOST_ACCOUNT_ROW, 74, 12, 2, true);",
-   "after": "private final Field f15_HV_ACCOUNT_AVAIL_BAL = Field.packed(s_HOST_ACCOUNT_ROW, 74, 13, 2, true);",
-   "verdict": "equivalent",
-   "reason": "HV-ACCOUNT-ROW layout: the packed field gains a digit but stays the same number of bytes (4 for 6/7 digits, 7 for 12/13), so the stored bytes and the value read back are unchanged"
-  },
-  {
-   "id": "feb229f995",
-   "op": "CON",
-   "line": 140,
-   "before": "private final Field f16_HV_ACCOUNT_ACTUAL_BAL = Field.packed(s_HOST_ACCOUNT_ROW, 81, 12, 2, true);",
-   "after": "private final Field f16_HV_ACCOUNT_ACTUAL_BAL = Field.packed(s_HOST_ACCOUNT_ROW, 81, 13, 2, true);",
-   "verdict": "equivalent",
-   "reason": "HV-ACCOUNT-ROW layout: the packed field gains a digit but stays the same number of bytes (4 for 6/7 digits, 7 for 12/13), so the stored bytes and the value read back are unchanged"
   },
   {
    "id": "084d3a8125",
@@ -741,102 +565,6 @@
    "reason": "EIB / RETURN-CODE field layout: UPDACC's PROCEDURE DIVISION references no EIB field and not RETURN-CODE, and neither block is compared, so the layout cannot show"
   },
   {
-   "id": "2f7b493661",
-   "op": "NEG",
-   "line": 192,
-   "before": "if (task.level() > 1) {",
-   "after": "if (!(task.level() > 1)) {",
-   "verdict": "unreachable",
-   "reason": "abended() is called only from condition(); UPDACC issues no CICS command that can raise a condition (its EXEC CICS RETURN, and ASKTIME/FORMATTIME in the never PERFORMed paragraph), so it never runs"
-  },
-  {
-   "id": "550231adc8",
-   "op": "ROR",
-   "line": 192,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() <= 1) {",
-   "verdict": "unreachable",
-   "reason": "abended() is called only from condition(); UPDACC issues no CICS command that can raise a condition (its EXEC CICS RETURN, and ASKTIME/FORMATTIME in the never PERFORMed paragraph), so it never runs"
-  },
-  {
-   "id": "6780201f17",
-   "op": "ROR",
-   "line": 192,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() >= 1) {",
-   "verdict": "unreachable",
-   "reason": "abended() is called only from condition(); UPDACC issues no CICS command that can raise a condition (its EXEC CICS RETURN, and ASKTIME/FORMATTIME in the never PERFORMed paragraph), so it never runs"
-  },
-  {
-   "id": "99aa0eabc3",
-   "op": "CON",
-   "line": 192,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() > 2) {",
-   "verdict": "unreachable",
-   "reason": "abended() is called only from condition(); UPDACC issues no CICS command that can raise a condition (its EXEC CICS RETURN, and ASKTIME/FORMATTIME in the never PERFORMed paragraph), so it never runs"
-  },
-  {
-   "id": "18e55bcad9",
-   "op": "DEL",
-   "line": 193,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "unreachable",
-   "reason": "abended() is called only from condition(); UPDACC issues no CICS command that can raise a condition (its EXEC CICS RETURN, and ASKTIME/FORMATTIME in the never PERFORMed paragraph), so it never runs"
-  },
-  {
-   "id": "e1742ad895",
-   "op": "LIT",
-   "line": 198,
-   "before": "@SuppressWarnings(\"unchecked\")",
-   "after": "@SuppressWarnings(\"Xnchecked\")",
-   "verdict": "equivalent",
-   "reason": "An @SuppressWarnings annotation string has no run-time effect."
-  },
-  {
-   "id": "25bb972c31",
-   "op": "NEG",
-   "line": 200,
-   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
-   "after": "if (!(CicsTask.undefinableFile(name) || task.undefinedInRegion(name))) {",
-   "verdict": "unreachable",
-   "reason": "UPDACC's store(name), the `CicsTask.undefinableFile(name) || task.undefinedInRegion(name)` test negated: nothing in this port calls store() (every `store(` call is Cobol.store), and the program uses Db2 and EXEC CICS RETURN only, so no file command looks a store up.",
-   "tried": [
-    "no-entry-path"
-   ]
-  },
-  {
-   "id": "502fa73e30",
-   "op": "COR",
-   "line": 200,
-   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
-   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
-   "verdict": "unreachable",
-   "reason": "UPDACC's store(name), the `||` of `CicsTask.undefinableFile(name) || task.undefinedInRegion(name)` turned `&&`: nothing in this port calls store() (every `store(` call is Cobol.store), and the program uses Db2 and EXEC CICS RETURN only, so no file command looks a store up.",
-   "tried": [
-    "no-entry-path"
-   ]
-  },
-  {
-   "id": "af7595aa64",
-   "op": "LIT",
-   "line": 200,
-   "before": "throw new Hole(\"CICS file \" + name + \": the program names no file the generated project stores\");",
-   "after": "throw new Hole(\"XICS file \" + name + \": the program names no file the generated project stores\");",
-   "verdict": "unreachable",
-   "reason": "The Hole / IllegalStateException is thrown by a file-store lookup reached only by a file command; UPDACC issues none."
-  },
-  {
-   "id": "ddd5ac8ac3",
-   "op": "LIT",
-   "line": 200,
-   "before": "throw new Hole(\"CICS file \" + name + \": the program names no file the generated project stores\");",
-   "after": "throw new Hole(\"CICS file \" + name + \"X the program names no file the generated project stores\");",
-   "verdict": "unreachable",
-   "reason": "The Hole / IllegalStateException is thrown by a file-store lookup reached only by a file command; UPDACC issues none."
-  },
-  {
    "id": "40f6dfddf1",
    "op": "CON",
    "line": 204,
@@ -1053,6 +781,268 @@
    "reason": "PARAGRAPHS/paragraph() is reached only from condition() via a HANDLE label lookup; UPDACC has no HANDLE and raises no condition"
   },
   {
+   "id": "4231e55141",
+   "op": "CON",
+   "line": 220,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 0, 4, false), f4_HV_ACCOUNT_EYECATCHER, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 1, 4, false), f4_HV_ACCOUNT_EYECATCHER, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "79774e8deb",
+   "op": "CON",
+   "line": 220,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 0, 4, false), f4_HV_ACCOUNT_EYECATCHER, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 0, 5, false), f4_HV_ACCOUNT_EYECATCHER, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "9d4a0c3516",
+   "op": "DEL",
+   "line": 220,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 0, 4, false), f4_HV_ACCOUNT_EYECATCHER, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 0, 4, false), f4_HV_ACCOUNT_EYECATCHER, CS); */",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "c5e8324504",
+   "op": "CON",
+   "line": 221,
+   "before": "return Field.alphanumeric(s_HOST_ACCOUNT_ROW, 0, 4, false);",
+   "after": "return Field.alphanumeric(s_HOST_ACCOUNT_ROW, 0, 5, false);",
+   "verdict": "equivalent",
+   "reason": "into() pads one byte past this column; that byte is unused or the first byte of a later host variable, which its own column (stored afterwards) rewrites. On a NULL or failed SELECT the row is never read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "62157cdbe4",
+   "op": "CON",
+   "line": 226,
+   "before": "f4_HV_ACCOUNT_EYECATCHER = Cobol.text(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 0, 4, false), CS);",
+   "after": "f4_HV_ACCOUNT_EYECATCHER = Cobol.text(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 0, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f4_HV_ACCOUNT_EYECATCHER is moved only into the 4-byte COMM-EYE (and packed into its own 4 bytes), so the extra byte read by unpack is truncated by that MOVE",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "00a1682341",
+   "op": "CON",
+   "line": 231,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 4, 10, false), f5_HV_ACCOUNT_CUST_NO, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 4, 11, false), f5_HV_ACCOUNT_CUST_NO, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "91772bff38",
+   "op": "DEL",
+   "line": 231,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 4, 10, false), f5_HV_ACCOUNT_CUST_NO, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 4, 10, false), f5_HV_ACCOUNT_CUST_NO, CS); */",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "9cd00fba38",
+   "op": "CON",
+   "line": 231,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 4, 10, false), f5_HV_ACCOUNT_CUST_NO, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 5, 10, false), f5_HV_ACCOUNT_CUST_NO, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "010c7ed49c",
+   "op": "CON",
+   "line": 232,
+   "before": "return Field.alphanumeric(s_HOST_ACCOUNT_ROW, 4, 10, false);",
+   "after": "return Field.alphanumeric(s_HOST_ACCOUNT_ROW, 4, 11, false);",
+   "verdict": "equivalent",
+   "reason": "into() pads one byte past this column; that byte is unused or the first byte of a later host variable, which its own column (stored afterwards) rewrites. On a NULL or failed SELECT the row is never read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "8641fe8548",
+   "op": "CON",
+   "line": 237,
+   "before": "f5_HV_ACCOUNT_CUST_NO = Cobol.text(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 4, 10, false), CS);",
+   "after": "f5_HV_ACCOUNT_CUST_NO = Cobol.text(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 4, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "f5_HV_ACCOUNT_CUST_NO is moved only into the 10-byte COMM-CUSTNO (and packed into its own 10 bytes), so the extra byte read by unpack is truncated by that MOVE",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7a1eca6641",
+   "op": "DEL",
+   "line": 242,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 40, 10, false), f11_HV_ACCOUNT_OPENED, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 40, 10, false), f11_HV_ACCOUNT_OPENED, CS); */",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "de368783c2",
+   "op": "CON",
+   "line": 242,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 40, 10, false), f11_HV_ACCOUNT_OPENED, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 41, 10, false), f11_HV_ACCOUNT_OPENED, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "e0a3e88478",
+   "op": "CON",
+   "line": 242,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 40, 10, false), f11_HV_ACCOUNT_OPENED, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 40, 11, false), f11_HV_ACCOUNT_OPENED, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "927bc5b94b",
+   "op": "CON",
+   "line": 243,
+   "before": "return Field.alphanumeric(s_HOST_ACCOUNT_ROW, 40, 10, false);",
+   "after": "return Field.alphanumeric(s_HOST_ACCOUNT_ROW, 40, 11, false);",
+   "verdict": "equivalent",
+   "reason": "into() pads one byte past this column; that byte is unused or the first byte of a later host variable, which its own column (stored afterwards) rewrites. On a NULL or failed SELECT the row is never read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "b22227ac7e",
+   "op": "CON",
+   "line": 248,
+   "before": "f11_HV_ACCOUNT_OPENED = Cobol.text(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 40, 10, false), CS);",
+   "after": "f11_HV_ACCOUNT_OPENED = Cobol.text(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 40, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the 11th byte read for HV-ACCOUNT-OPENED is cut off: the field is moved only into the 10-byte DB2-DATE-REFORMAT, so the returned COMMAREA never sees it",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "a008871a51",
+   "op": "CON",
+   "line": 253,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 54, 10, false), f13_HV_ACCOUNT_LAST_STMT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 55, 10, false), f13_HV_ACCOUNT_LAST_STMT, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "d948f33d16",
+   "op": "DEL",
+   "line": 253,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 54, 10, false), f13_HV_ACCOUNT_LAST_STMT, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 54, 10, false), f13_HV_ACCOUNT_LAST_STMT, CS); */",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "de158eabbe",
+   "op": "CON",
+   "line": 253,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 54, 10, false), f13_HV_ACCOUNT_LAST_STMT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 54, 11, false), f13_HV_ACCOUNT_LAST_STMT, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "713482abda",
+   "op": "CON",
+   "line": 254,
+   "before": "return Field.alphanumeric(s_HOST_ACCOUNT_ROW, 54, 10, false);",
+   "after": "return Field.alphanumeric(s_HOST_ACCOUNT_ROW, 54, 11, false);",
+   "verdict": "equivalent",
+   "reason": "into() pads one byte past this column; that byte is unused or the first byte of a later host variable, which its own column (stored afterwards) rewrites. On a NULL or failed SELECT the row is never read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
    "id": "1d3dfb1917",
    "op": "DEL",
    "line": 256,
@@ -1087,6 +1077,20 @@
    "after": "Cobol.move(d.getCommCustno() == null ? \"\" : d.getCommCustno(), Field.alphanumeric(s, base + 4, 11, false), CS);",
    "verdict": "equivalent",
    "reason": "the 11-wide COMM-CUSTNO write puts an eleventh byte on COMM-SCODE's first byte, which the program overwrites (line 161) and the next move rewrites"
+  },
+  {
+   "id": "ee0a4177f7",
+   "op": "CON",
+   "line": 259,
+   "before": "f13_HV_ACCOUNT_LAST_STMT = Cobol.text(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 54, 10, false), CS);",
+   "after": "f13_HV_ACCOUNT_LAST_STMT = Cobol.text(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 54, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the 11th byte read for HV-ACCOUNT-LAST-STMT is cut off: the field is moved only into the 10-byte DB2-DATE-REFORMAT, so the returned COMMAREA never sees it",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
   },
   {
    "id": "0bcb77380a",
@@ -1125,6 +1129,62 @@
    "reason": "the 9-wide COMM-ACC-TYPE write puts a ninth byte on COMM-INT-RATE's first byte, which the next move (line 263) overwrites"
   },
   {
+   "id": "1d37c58f4a",
+   "op": "CON",
+   "line": 264,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 64, 10, false), f14_HV_ACCOUNT_NEXT_STMT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 64, 11, false), f14_HV_ACCOUNT_NEXT_STMT, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "e4494784cd",
+   "op": "CON",
+   "line": 264,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 64, 10, false), f14_HV_ACCOUNT_NEXT_STMT, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 65, 10, false), f14_HV_ACCOUNT_NEXT_STMT, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "e4908bc23b",
+   "op": "DEL",
+   "line": 264,
+   "before": "Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 64, 10, false), f14_HV_ACCOUNT_NEXT_STMT, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 64, 10, false), f14_HV_ACCOUNT_NEXT_STMT, CS); */",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "755c1ec60e",
+   "op": "CON",
+   "line": 265,
+   "before": "return Field.alphanumeric(s_HOST_ACCOUNT_ROW, 64, 10, false);",
+   "after": "return Field.alphanumeric(s_HOST_ACCOUNT_ROW, 64, 11, false);",
+   "verdict": "equivalent",
+   "reason": "into() pads one byte past this column; that byte is unused or the first byte of a later host variable, which its own column (stored afterwards) rewrites. On a NULL or failed SELECT the row is never read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
    "id": "19f11a861a",
    "op": "ROR",
    "line": 270,
@@ -1132,6 +1192,20 @@
    "after": "Cobol.move(d.getCommSuccess() != null ? \"\" : d.getCommSuccess(), Field.alphanumeric(s, base + 98, 1, false), CS);",
    "verdict": "equivalent",
    "reason": "COMM-SUCCESS is set to 'N' or 'Y' on every path (lines 227, 268, 291, 327), so the value in_ maps into it never shows"
+  },
+  {
+   "id": "219729a6ac",
+   "op": "CON",
+   "line": 270,
+   "before": "f14_HV_ACCOUNT_NEXT_STMT = Cobol.text(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 64, 10, false), CS);",
+   "after": "f14_HV_ACCOUNT_NEXT_STMT = Cobol.text(Field.alphanumeric(s_HOST_ACCOUNT_ROW, 64, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "the 11th byte read for HV-ACCOUNT-NEXT-STMT is cut off: the field is moved only into the 10-byte DB2-DATE-REFORMAT, so the returned COMMAREA never sees it",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
   },
   {
    "id": "51feee23d5",
@@ -1159,6 +1233,76 @@
    "after": "d.setCommEye(Cobol.text(Field.alphanumeric(s, base - 0, 4, false), CS));",
    "verdict": "equivalent",
    "reason": "`base + 0` -> `base - 0`: the same offset"
+  },
+  {
+   "id": "970296463b",
+   "op": "CON",
+   "line": 275,
+   "before": "Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 74, 12, 2, true), f15_HV_ACCOUNT_AVAIL_BAL, false, CS);",
+   "after": "Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 74, 12, 3, true), f15_HV_ACCOUNT_AVAIL_BAL, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "ca8a3efcbc",
+   "op": "DEL",
+   "line": 275,
+   "before": "Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 74, 12, 2, true), f15_HV_ACCOUNT_AVAIL_BAL, false, CS);",
+   "after": "/* Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 74, 12, 2, true), f15_HV_ACCOUNT_AVAIL_BAL, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "d1029591f5",
+   "op": "CON",
+   "line": 275,
+   "before": "Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 74, 12, 2, true), f15_HV_ACCOUNT_AVAIL_BAL, false, CS);",
+   "after": "Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 74, 13, 2, true), f15_HV_ACCOUNT_AVAIL_BAL, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "ee8334805d",
+   "op": "CON",
+   "line": 275,
+   "before": "Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 74, 12, 2, true), f15_HV_ACCOUNT_AVAIL_BAL, false, CS);",
+   "after": "Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 75, 12, 2, true), f15_HV_ACCOUNT_AVAIL_BAL, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "96731add16",
+   "op": "CON",
+   "line": 276,
+   "before": "return Field.packed(s_HOST_ACCOUNT_ROW, 74, 12, 2, true);",
+   "after": "return Field.packed(s_HOST_ACCOUNT_ROW, 74, 13, 2, true);",
+   "verdict": "equivalent",
+   "reason": "12 and 13 packed digits occupy the same 7 bytes, and a DECIMAL(12,2) value has at most 10 integer digits, so the extra high-order digit is always zero",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
   },
   {
    "id": "6b3e8b754d",
@@ -1197,6 +1341,76 @@
    "reason": "d.commOverdraft is populated on input and rewritten on success to the same input value; omitting this setter leaves d with its input value unchanged"
   },
   {
+   "id": "78b2b61ac2",
+   "op": "CON",
+   "line": 281,
+   "before": "f15_HV_ACCOUNT_AVAIL_BAL = Cobol.num(Field.packed(s_HOST_ACCOUNT_ROW, 74, 12, 2, true), CS);",
+   "after": "f15_HV_ACCOUNT_AVAIL_BAL = Cobol.num(Field.packed(s_HOST_ACCOUNT_ROW, 74, 13, 2, true), CS);",
+   "verdict": "equivalent",
+   "reason": "12 and 13 packed digits occupy the same 7 bytes, and a DECIMAL(12,2) value has at most 10 integer digits, so the extra high-order digit is always zero",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "42947013b0",
+   "op": "CON",
+   "line": 286,
+   "before": "Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 81, 12, 2, true), f16_HV_ACCOUNT_ACTUAL_BAL, false, CS);",
+   "after": "Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 81, 12, 3, true), f16_HV_ACCOUNT_ACTUAL_BAL, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "c8bb60d54e",
+   "op": "DEL",
+   "line": 286,
+   "before": "Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 81, 12, 2, true), f16_HV_ACCOUNT_ACTUAL_BAL, false, CS);",
+   "after": "/* Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 81, 12, 2, true), f16_HV_ACCOUNT_ACTUAL_BAL, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "e37b14a914",
+   "op": "CON",
+   "line": 286,
+   "before": "Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 81, 12, 2, true), f16_HV_ACCOUNT_ACTUAL_BAL, false, CS);",
+   "after": "Cobol.store(Field.packed(s_HOST_ACCOUNT_ROW, 81, 13, 2, true), f16_HV_ACCOUNT_ACTUAL_BAL, false, CS);",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. So the pack method's first write of this field is overwritten by the column, and a byte it spills into a neighbour is rewritten by that neighbour's own pack or column before any read.",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "119a9a4c2c",
+   "op": "CON",
+   "line": 287,
+   "before": "return Field.packed(s_HOST_ACCOUNT_ROW, 81, 12, 2, true);",
+   "after": "return Field.packed(s_HOST_ACCOUNT_ROW, 81, 13, 2, true);",
+   "verdict": "equivalent",
+   "reason": "12 and 13 packed digits occupy the same 7 bytes, and a DECIMAL(12,2) value has at most 10 integer digits, so the extra high-order digit is always zero",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
    "id": "2ccec74dd6",
    "op": "DEL",
    "line": 291,
@@ -1204,6 +1418,140 @@
    "after": "/* fill_UpdaccDfhcommarea(d, s, base); */",
    "verdict": "unreachable",
    "reason": "out_UpdaccDfhcommarea is an unused private helper in UpdaccService; its call to fill_UpdaccDfhcommarea is dead code"
+  },
+  {
+   "id": "f86dea21ce",
+   "op": "CON",
+   "line": 292,
+   "before": "f16_HV_ACCOUNT_ACTUAL_BAL = Cobol.num(Field.packed(s_HOST_ACCOUNT_ROW, 81, 12, 2, true), CS);",
+   "after": "f16_HV_ACCOUNT_ACTUAL_BAL = Cobol.num(Field.packed(s_HOST_ACCOUNT_ROW, 81, 13, 2, true), CS);",
+   "verdict": "equivalent",
+   "reason": "12 and 13 packed digits occupy the same 7 bytes, and a DECIMAL(12,2) value has at most 10 integer digits, so the extra high-order digit is always zero",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "40232fa6a1",
+   "op": "CON",
+   "line": 294,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f85_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false), f85_WS_ORIG_DATE, CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 294 inside pack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "4aa9d3d6f0",
+   "op": "DEL",
+   "line": 294,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f85_WS_ORIG_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f85_WS_ORIG_DATE, CS); */",
+   "verdict": "unreachable",
+   "reason": "This mutant drops line 294 inside pack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "5215d16e78",
+   "op": "CON",
+   "line": 294,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f85_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), f85_WS_ORIG_DATE, CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 294 inside pack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "0477d5534c",
+   "op": "CON",
+   "line": 295,
+   "before": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
+   "after": "return Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 295 inside pack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "ffebbc088e",
+   "op": "CON",
+   "line": 295,
+   "before": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
+   "after": "return Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 295 inside pack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "66fb94b256",
+   "op": "CON",
+   "line": 300,
+   "before": "f85_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "f85_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 300 inside unpack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "b551ee1fc7",
+   "op": "CON",
+   "line": 300,
+   "before": "f85_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "f85_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false), CS);",
+   "verdict": "unreachable",
+   "reason": "This mutant shifts a constant in line 300 inside unpack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "d983b4cab4",
+   "op": "DEL",
+   "line": 300,
+   "before": "f85_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS);",
+   "after": "/* f85_WS_ORIG_DATE = Cobol.text(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "This mutant drops line 300 inside unpack_f85, the WS-ORIG-DATE sync helper whose only callers are PTD010 statements; UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
   },
   {
    "id": "bebc900bd4",
@@ -1260,47 +1608,11 @@
    "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
   },
   {
-   "id": "4b14de3918",
-   "op": "DEL",
-   "line": 325,
-   "before": "System.arraycopy(IMAGE_s_WS_EIBTASKN12, 0, s_WS_EIBTASKN12.bytes, 0, IMAGE_s_WS_EIBTASKN12.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_EIBTASKN12, 0, s_WS_EIBTASKN12.bytes, 0, IMAGE_s_WS_EIBTASKN12.length); */",
-   "verdict": "equivalent",
-   "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
-  },
-  {
-   "id": "a731ced4d1",
-   "op": "DEL",
-   "line": 326,
-   "before": "System.arraycopy(IMAGE_s_WS_SQLCODE_DISP, 0, s_WS_SQLCODE_DISP.bytes, 0, IMAGE_s_WS_SQLCODE_DISP.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_SQLCODE_DISP, 0, s_WS_SQLCODE_DISP.bytes, 0, IMAGE_s_WS_SQLCODE_DISP.length); */",
-   "verdict": "equivalent",
-   "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
-  },
-  {
    "id": "3f7c5c460c",
    "op": "DEL",
    "line": 327,
    "before": "System.arraycopy(IMAGE_s_DESIRED_ACC_KEY, 0, s_DESIRED_ACC_KEY.bytes, 0, IMAGE_s_DESIRED_ACC_KEY.length);",
    "after": "/* System.arraycopy(IMAGE_s_DESIRED_ACC_KEY, 0, s_DESIRED_ACC_KEY.bytes, 0, IMAGE_s_DESIRED_ACC_KEY.length); */",
-   "verdict": "equivalent",
-   "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
-  },
-  {
-   "id": "76866fabd8",
-   "op": "DEL",
-   "line": 328,
-   "before": "System.arraycopy(IMAGE_s_NEW_ACCOUNT_AVAILABLE_BALANCE, 0, s_NEW_ACCOUNT_AVAILABLE_BALANCE.bytes, 0, IMAGE_s_NEW_ACCOUNT_AVAILABLE_BALANCE.length);",
-   "after": "/* System.arraycopy(IMAGE_s_NEW_ACCOUNT_AVAILABLE_BALANCE, 0, s_NEW_ACCOUNT_AVAILABLE_BALANCE.bytes, 0, IMAGE_s_NEW_ACCOUNT_AVAILABLE_BALANCE.length); */",
-   "verdict": "equivalent",
-   "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
-  },
-  {
-   "id": "c1569f1666",
-   "op": "DEL",
-   "line": 329,
-   "before": "System.arraycopy(IMAGE_s_NEW_ACCOUNT_ACTUAL_BALANCE, 0, s_NEW_ACCOUNT_ACTUAL_BALANCE.bytes, 0, IMAGE_s_NEW_ACCOUNT_ACTUAL_BALANCE.length);",
-   "after": "/* System.arraycopy(IMAGE_s_NEW_ACCOUNT_ACTUAL_BALANCE, 0, s_NEW_ACCOUNT_ACTUAL_BALANCE.bytes, 0, IMAGE_s_NEW_ACCOUNT_ACTUAL_BALANCE.length); */",
    "verdict": "equivalent",
    "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
   },
@@ -1347,15 +1659,6 @@
    "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
   },
   {
-   "id": "4ad7c17e87",
-   "op": "DEL",
-   "line": 334,
-   "before": "System.arraycopy(IMAGE_s_REJ_REASON, 0, s_REJ_REASON.bytes, 0, IMAGE_s_REJ_REASON.length);",
-   "after": "/* System.arraycopy(IMAGE_s_REJ_REASON, 0, s_REJ_REASON.bytes, 0, IMAGE_s_REJ_REASON.length); */",
-   "verdict": "equivalent",
-   "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
-  },
-  {
    "id": "21070128c8",
    "op": "LIT",
    "line": 335,
@@ -1380,29 +1683,11 @@
    "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
   },
   {
-   "id": "5398d720f6",
-   "op": "DEL",
-   "line": 336,
-   "before": "System.arraycopy(IMAGE_s_STORM_DRAIN_CONDITION, 0, s_STORM_DRAIN_CONDITION.bytes, 0, IMAGE_s_STORM_DRAIN_CONDITION.length);",
-   "after": "/* System.arraycopy(IMAGE_s_STORM_DRAIN_CONDITION, 0, s_STORM_DRAIN_CONDITION.bytes, 0, IMAGE_s_STORM_DRAIN_CONDITION.length); */",
-   "verdict": "equivalent",
-   "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
-  },
-  {
    "id": "3f90f60c8d",
    "op": "DEL",
    "line": 337,
    "before": "System.arraycopy(IMAGE_s_WS_TIME_DATA, 0, s_WS_TIME_DATA.bytes, 0, IMAGE_s_WS_TIME_DATA.length);",
    "after": "/* System.arraycopy(IMAGE_s_WS_TIME_DATA, 0, s_WS_TIME_DATA.bytes, 0, IMAGE_s_WS_TIME_DATA.length); */",
-   "verdict": "equivalent",
-   "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
-  },
-  {
-   "id": "4687cf55e1",
-   "op": "DEL",
-   "line": 338,
-   "before": "System.arraycopy(IMAGE_s_WS_ABEND_PGM, 0, s_WS_ABEND_PGM.bytes, 0, IMAGE_s_WS_ABEND_PGM.length);",
-   "after": "/* System.arraycopy(IMAGE_s_WS_ABEND_PGM, 0, s_WS_ABEND_PGM.bytes, 0, IMAGE_s_WS_ABEND_PGM.length); */",
    "verdict": "equivalent",
    "reason": "initialState's reset of a working-storage item to its VALUE image (or of WS-CICS-RESP/RESP2 to 0): the item is written before UPDACC reads it, or the program never references it (the DFHCOMMAREA reset at 340 is killed), so the initial bytes cannot show"
   },
@@ -1653,34 +1938,6 @@
    ]
   },
   {
-   "id": "a932c73683",
-   "op": "CON",
-   "line": 361,
-   "before": "calen = DetCics.eibCalen(task, 99);",
-   "after": "calen = DetCics.eibCalen(task, 100);",
-   "verdict": "equivalent",
-   "reason": "calen = eibCalen(task, 99) is the default EIBCALEN of a typed COMMAREA; UPDACC.cbl never reads EIBCALEN, and 99 vs 100 both leave `calen < storage length` false (the layout is 99 bytes), so no truncation either way. An explicit commarea_length overrides the default. 17 scenarios tried: none separates it.",
-   "tried": [
-    "after-short-full-try",
-    "entry-only-1985-try",
-    "entry-only-1986-try",
-    "entry-only-2000-try",
-    "link-bytes-tail-past-storage-1-try",
-    "link-bytes-tail-past-storage-10-try",
-    "link-bytes-tail-past-storage-40-try",
-    "raw-entry-bytes-1985-try",
-    "raw-entry-bytes-1986-try",
-    "raw-entry-bytes-2000-try",
-    "raw-entry-direct-1985-try",
-    "raw-entry-direct-1986-try",
-    "raw-entry-direct-2000-try",
-    "short-calen-20-try",
-    "short-calen-4-try",
-    "short-calen-50-try",
-    "short-calen-98-try"
-   ]
-  },
-  {
    "id": "6f50be32ec",
    "op": "LIT",
    "line": 364,
@@ -1831,43 +2088,6 @@
    "reason": "the generated AID switch has only a default arm (no HANDLE AID, no DFHAID test), so either operand reaches the same arm"
   },
   {
-   "id": "34dffaa2b0",
-   "op": "DEL",
-   "line": 382,
-   "before": "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };",
-   "after": "/* caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); }; */",
-   "verdict": "equivalent",
-   "reason": "the caBack wrapper restores the storage truncated for a short EIBCALEN, but the finally block at the run's end already restores it (DetCics.restoreCommarea is a no-op once st.bytes == whole), and the wrapper only chains the earlier copy-back, which reads the already-restored bytes. 17 scenarios tried, incl. short EIBCALEN 98/50/20/4 and a full area after them: none separates it.",
-   "tried": [
-    "after-short-full-try",
-    "entry-only-1985-try",
-    "entry-only-1986-try",
-    "entry-only-2000-try",
-    "link-bytes-tail-past-storage-1-try",
-    "link-bytes-tail-past-storage-10-try",
-    "link-bytes-tail-past-storage-40-try",
-    "raw-entry-bytes-1985-try",
-    "raw-entry-bytes-1986-try",
-    "raw-entry-bytes-2000-try",
-    "raw-entry-direct-1985-try",
-    "raw-entry-direct-1986-try",
-    "raw-entry-direct-2000-try",
-    "short-calen-20-try",
-    "short-calen-4-try",
-    "short-calen-50-try",
-    "short-calen-98-try"
-   ]
-  },
-  {
-   "id": "9e1f7d9779",
-   "op": "CON",
-   "line": 382,
-   "before": "int calen = 0;",
-   "after": "int calen = 1;",
-   "verdict": "equivalent",
-   "reason": "calen starts at 0 and only a scenario with no COMMAREA keeps it: EIBCALEN is never read, and a cut at 0 or at 1 byte (when exactCommarea holds) raises the same PastFrom refusal on the first COMMAREA access at byte 14 or later"
-  },
-  {
    "id": "3d3e1d8517",
    "op": "DEL",
    "line": 387,
@@ -1880,34 +2100,6 @@
     "again-update-max-values",
     "again-update-negative-balance-account",
     "again-update-type-overdraft-rate"
-   ]
-  },
-  {
-   "id": "b7197a0ba1",
-   "op": "DEL",
-   "line": 391,
-   "before": "s_DFHCOMMAREA.beyond = null;",
-   "after": "/* s_DFHCOMMAREA.beyond = null; */",
-   "verdict": "equivalent",
-   "reason": "UPDACC's `beyond = null` reset deleted: `beyond` is read only by the raw-link copy-back, which sets `beyond` itself first, and by the end-area compare, which cuts the area to the entered length, so a stale tail is never inside the compared bytes (as UPDCUST 53e201dfa1, GETCOMPY 02134c5f29, #8417). Ran the byte entry, the direct entry, the entry-only shape and the LINK bytes at 1985, 1986 and 2000 bytes (scenarios raw-entry-bytes-N, raw-entry-direct-N, entry-only-N, link-bytes-tail-past-storage-1/10/40: DFHCOMMAREA storage is 1985 bytes, so only an area over 1985 bytes reaches `beyond`; the earlier 100-byte attempts never did) and all equal (slice 19).",
-   "tried": [
-    "after-short-full-try",
-    "entry-only-1985-try",
-    "entry-only-1986-try",
-    "entry-only-2000-try",
-    "link-bytes-tail-past-storage-1-try",
-    "link-bytes-tail-past-storage-10-try",
-    "link-bytes-tail-past-storage-40-try",
-    "raw-entry-bytes-1985-try",
-    "raw-entry-bytes-1986-try",
-    "raw-entry-bytes-2000-try",
-    "raw-entry-direct-1985-try",
-    "raw-entry-direct-1986-try",
-    "raw-entry-direct-2000-try",
-    "short-calen-20-try",
-    "short-calen-4-try",
-    "short-calen-50-try",
-    "short-calen-98-try"
    ]
   },
   {
@@ -1935,13 +2127,74 @@
    ]
   },
   {
-   "id": "8aa227952a",
-   "op": "ROR",
+   "id": "ba999a058a",
+   "op": "LIT",
    "line": 406,
-   "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (task.exactCommarea() && calen <= s_DFHCOMMAREA.bytes.length) {",
+   "before": "f4_HV_ACCOUNT_EYECATCHER = \"    \";",
+   "after": "f4_HV_ACCOUNT_EYECATCHER = \"X   \";",
    "verdict": "equivalent",
-   "reason": "`calen <= length` enters the cut path when calen equals the record (99): the copy is the whole record, so storage, write-back and refusal are unchanged"
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. This initialState value is replaced by the row's column before any read (pack writes it to the row, into overwrites it).",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "cbb873227b",
+   "op": "LIT",
+   "line": 407,
+   "before": "f5_HV_ACCOUNT_CUST_NO = \"          \";",
+   "after": "f5_HV_ACCOUNT_CUST_NO = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. This initialState value is replaced by the row's column before any read (pack writes it to the row, into overwrites it).",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "bd7a13acaa",
+   "op": "LIT",
+   "line": 408,
+   "before": "f11_HV_ACCOUNT_OPENED = \"          \";",
+   "after": "f11_HV_ACCOUNT_OPENED = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. This initialState value is replaced by the row's column before any read (pack writes it to the row, into overwrites it).",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "fe3c6eb529",
+   "op": "LIT",
+   "line": 409,
+   "before": "f13_HV_ACCOUNT_LAST_STMT = \"          \";",
+   "after": "f13_HV_ACCOUNT_LAST_STMT = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. This initialState value is replaced by the row's column before any read (pack writes it to the row, into overwrites it).",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
+  },
+  {
+   "id": "62c2191ef0",
+   "op": "LIT",
+   "line": 410,
+   "before": "f14_HV_ACCOUNT_NEXT_STMT = \"          \";",
+   "after": "f14_HV_ACCOUNT_NEXT_STMT = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "The row's HV fields are read only after a successful SELECT and UPDATE, when DetSql.into has stored all 12 columns; every failing path goes to UAD999 without reading them. This initialState value is replaced by the row's column before any read (pack writes it to the row, into overwrites it).",
+   "tried": [
+    "t-select-deadlock",
+    "t-select-fault-100",
+    "t-update-deadlock"
+   ]
   },
   {
    "id": "2f3c754097",
@@ -1957,15 +2210,6 @@
     "again-update-negative-balance-account",
     "again-update-type-overdraft-rate"
    ]
-  },
-  {
-   "id": "ff008f74f8",
-   "op": "DEL",
-   "line": 413,
-   "before": "Cobol.store(f158_EIBCALEN, BigDecimal.valueOf(calen), false, CS);",
-   "after": "/* Cobol.store(f158_EIBCALEN, BigDecimal.valueOf(calen), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "EIBCALEN is stored for the program to read; UPDACC references no EIB field, so the stored value cannot show"
   },
   {
    "id": "918726eae1",
@@ -1986,49 +2230,19 @@
    "reason": "p0 (PREMIERE) is empty and returns 1, so starting at paragraph 1 or stopping at thru 12 runs the same paragraphs: p7's RETURN throws Goback before anything after it"
   },
   {
-   "id": "32dbcab3ad",
+   "id": "459314f1bb",
    "op": "LIT",
-   "line": 424,
-   "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
-   "after": "throw new DetCics.PastFrom(\"XOMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
+   "line": 437,
+   "before": "f85_WS_ORIG_DATE = \"          \";",
+   "after": "f85_WS_ORIG_DATE = \"X         \";",
    "verdict": "equivalent",
-   "reason": "the PastFrom text is diagnostic: a scenario whose run raises it is refused on both sides and no event is compared"
-  },
-  {
-   "id": "945e2ed933",
-   "op": "LIT",
-   "line": 424,
-   "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
-   "after": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \"Xbytes): not modelled\");",
-   "verdict": "equivalent",
-   "reason": "the PastFrom text is diagnostic: a scenario whose run raises it is refused on both sides and no event is compared"
-  },
-  {
-   "id": "2ba797870e",
-   "op": "DEL",
-   "line": 431,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "unreachable",
-   "reason": "The fallback runs only when !task.ended(); p7's RETURN has already ended the task (and run caBack), so it never runs"
-  },
-  {
-   "id": "688f2515c6",
-   "op": "DEL",
-   "line": 435,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "the restore of the compile mode in runTask's finally matters only to code that runs after the task in the same JVM; every entry point sets the mode itself before it runs a program"
-  },
-  {
-   "id": "3c3fde015d",
-   "op": "DEL",
-   "line": 436,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "the restore of the compile mode in runTask's finally matters only to code that runs after the task in the same JVM; every entry point sets the mode itself before it runs a program"
+   "reason": "The blank initial WS-ORIG-DATE (line 437) is only read by pack_f85, which is called from the never-performed POPULATE-TIME-DATE section, so its first character is never observed.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
   },
   {
    "id": "5d7799109b",
@@ -2044,168 +2258,6 @@
     "again-update-negative-balance-account",
     "again-update-type-overdraft-rate"
    ]
-  },
-  {
-   "id": "2b0d6aa9ad",
-   "op": "DEL",
-   "line": 471,
-   "before": "super(null, null, false, false);",
-   "after": "/* super(null, null, false, false); */",
-   "verdict": "equivalent",
-   "reason": "Only the exception's message and stack-trace suppression: nothing reads either (Goback / PerformExit are control flow)."
-  },
-  {
-   "id": "915a7afd14",
-   "op": "CON",
-   "line": 499,
-   "before": "private int[] performThru = new int[64];",
-   "after": "private int[] performThru = new int[65];",
-   "verdict": "unreachable",
-   "reason": "performThru grows only when 64 PERFORMs are active at once; this program nests at most two"
-  },
-  {
-   "id": "4f510e595b",
-   "op": "DEL",
-   "line": 508,
-   "before": "super(null, null, false, false);",
-   "after": "/* super(null, null, false, false); */",
-   "verdict": "equivalent",
-   "reason": "Only the exception's message and stack-trace suppression: nothing reads either (Goback / PerformExit are control flow)."
-  },
-  {
-   "id": "5c7a9ec10d",
-   "op": "CON",
-   "line": 519,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);",
-   "verdict": "unreachable",
-   "reason": "performThru grows only when 64 PERFORMs are active at once; this program nests at most two"
-  },
-  {
-   "id": "91772a6871",
-   "op": "DEL",
-   "line": 519,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */",
-   "verdict": "unreachable",
-   "reason": "performThru grows only when 64 PERFORMs are active at once; this program nests at most two"
-  },
-  {
-   "id": "e558baa6bd",
-   "op": "AOR",
-   "line": 519,
-   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-   "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
-   "verdict": "unreachable",
-   "reason": "performThru grows only when 64 PERFORMs are active at once; this program nests at most two"
-  },
-  {
-   "id": "0a8e25a1d1",
-   "op": "ROR",
-   "line": 526,
-   "before": "boolean jumped = (next & GOTO) != 0;",
-   "after": "boolean jumped = (next & GOTO) == 0;",
-   "verdict": "equivalent",
-   "reason": "`jumped` only decides whether a paragraph that falls off the end of the PERFORM range returns there. A wrong value lets control run on past UAD999 (a no-op EXIT) into GET-ME-OUT-OF-HERE, whose RETURN (p7) is the same RETURN the second PERFORM reaches, with the COMMAREA already filled by UAD010"
-  },
-  {
-   "id": "94a1b28f8d",
-   "op": "CON",
-   "line": 526,
-   "before": "boolean jumped = (next & GOTO) != 0;",
-   "after": "boolean jumped = (next & GOTO) != 1;",
-   "verdict": "equivalent",
-   "reason": "`jumped` only decides whether a paragraph that falls off the end of the PERFORM range returns there. A wrong value lets control run on past UAD999 (a no-op EXIT) into GET-ME-OUT-OF-HERE, whose RETURN (p7) is the same RETURN the second PERFORM reaches, with the COMMAREA already filled by UAD010"
-  },
-  {
-   "id": "73dd8cc4e9",
-   "op": "NEG",
-   "line": 528,
-   "before": "if (!jumped) {",
-   "after": "if (!(!jumped)) {",
-   "verdict": "equivalent",
-   "reason": "`jumped` only decides whether a paragraph that falls off the end of the PERFORM range returns there. A wrong value lets control run on past UAD999 (a no-op EXIT) into GET-ME-OUT-OF-HERE, whose RETURN (p7) is the same RETURN the second PERFORM reaches, with the COMMAREA already filled by UAD010"
-  },
-  {
-   "id": "90fb6eb016",
-   "op": "DEL",
-   "line": 530,
-   "before": "return;",
-   "after": "/* return; */",
-   "verdict": "equivalent",
-   "reason": "`jumped` only decides whether a paragraph that falls off the end of the PERFORM range returns there. A wrong value lets control run on past UAD999 (a no-op EXIT) into GET-ME-OUT-OF-HERE, whose RETURN (p7) is the same RETURN the second PERFORM reaches, with the COMMAREA already filled by UAD010"
-  },
-  {
-   "id": "41e197038a",
-   "op": "CON",
-   "line": 532,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 2; d >= 0; d--) {",
-   "verdict": "equivalent",
-   "reason": "the scan looks for an outer active PERFORM whose range ends at the paragraph just run; the only outer range is perform(0, 11) whose end (paragraph 11) is never run, so the scan never finds a match whatever its bounds"
-  },
-  {
-   "id": "91e48282d2",
-   "op": "ROR",
-   "line": 532,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d > 0; d--) {",
-   "verdict": "equivalent",
-   "reason": "the scan looks for an outer active PERFORM whose range ends at the paragraph just run; the only outer range is perform(0, 11) whose end (paragraph 11) is never run, so the scan never finds a match whatever its bounds"
-  },
-  {
-   "id": "da4ee4355f",
-   "op": "CON",
-   "line": 532,
-   "before": "for (int d = mine - 1; d >= 0; d--) {",
-   "after": "for (int d = mine - 1; d >= 1; d--) {",
-   "verdict": "equivalent",
-   "reason": "the scan looks for an outer active PERFORM whose range ends at the paragraph just run; the only outer range is perform(0, 11) whose end (paragraph 11) is never run, so the scan never finds a match whatever its bounds"
-  },
-  {
-   "id": "0dbe33e3a3",
-   "op": "ROR",
-   "line": 538,
-   "before": "if (next >= 12) {",
-   "after": "if (next > 12) {",
-   "verdict": "equivalent",
-   "reason": "next reaches 12 only if p11 returns it; p11 is never run (p7 throws Goback first), so the bound >= 12 vs > 12 / >= 13 is never decided"
-  },
-  {
-   "id": "38a811783b",
-   "op": "CON",
-   "line": 538,
-   "before": "if (next >= 12) {",
-   "after": "if (next >= 13) {",
-   "verdict": "equivalent",
-   "reason": "next reaches 12 only if p11 returns it; p11 is never run (p7 throws Goback first), so the bound >= 12 vs > 12 / >= 13 is never decided"
-  },
-  {
-   "id": "2161f7d0ca",
-   "op": "ROR",
-   "line": 544,
-   "before": "if (e.depth != mine) {",
-   "after": "if (e.depth == mine) {",
-   "verdict": "unreachable",
-   "reason": "PerformExit is thrown only when control reaches the end of an outer active PERFORM range; there is no outer match, so the catch never runs"
-  },
-  {
-   "id": "f354ba8753",
-   "op": "NEG",
-   "line": 544,
-   "before": "if (e.depth != mine) {",
-   "after": "if (!(e.depth != mine)) {",
-   "verdict": "unreachable",
-   "reason": "PerformExit is thrown only when control reaches the end of an outer active PERFORM range; there is no outer match, so the catch never runs"
-  },
-  {
-   "id": "6965edeb05",
-   "op": "DEL",
-   "line": 548,
-   "before": "performDepth = mine;",
-   "after": "/* performDepth = mine; */",
-   "verdict": "equivalent",
-   "reason": "performDepth is restored to `mine` by the finally; a leaked depth only adds stale entries (5, 8, 11) to the next task's scan, and the scan can match an entry only for a paragraph that is neither jumped nor the PERFORM's end, which none of the stale values (5, 8, 11) is"
   },
   {
    "id": "5c36446fc4",
@@ -2753,6 +2805,111 @@
    "after": "return 13;",
    "verdict": "unreachable",
    "reason": "POPULATE-TIME-DATE (p9..p11) is never PERFORMed: the program runs P010 -> UPDATE-ACCOUNT-DB2 -> GET-ME-OUT-OF-HERE and GOBACKs at the RETURN"
+  },
+  {
+   "id": "ab5e4acf57",
+   "op": "CON",
+   "line": 840,
+   "before": "f84_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f84_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 1, true, false, CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a constant in the ASKTIME store into WS-U-TIME (port line 840) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "b55eddc4be",
+   "op": "CON",
+   "line": 840,
+   "before": "f84_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f84_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 16, 0, true, false, CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a constant in the ASKTIME store into WS-U-TIME (port line 840) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "ed1edef9f6",
+   "op": "DEL",
+   "line": 840,
+   "before": "f84_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "/* f84_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS); */",
+   "verdict": "unreachable",
+   "reason": "Removing the ASKTIME store into WS-U-TIME (port line 840) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "44608b7f8e",
+   "op": "DEL",
+   "line": 842,
+   "before": "pack_f85_WS_ORIG_DATE();",
+   "after": "/* pack_f85_WS_ORIG_DATE(); */",
+   "verdict": "unreachable",
+   "reason": "Removing the pack of WS-ORIG-DATE before FORMATTIME (port line 842) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "4103079cb6",
+   "op": "LIT",
+   "line": 843,
+   "before": "Cobol.move(CicsTask.formatDate(f84_WS_U_TIME.longValue(), \"DDMMYYYY\", \"/\"), pack_f85_WS_ORIG_DATE(), CS);",
+   "after": "Cobol.move(CicsTask.formatDate(f84_WS_U_TIME.longValue(), \"DDMMYYYY\", \"X\"), pack_f85_WS_ORIG_DATE(), CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a literal in the FORMATTIME DDMMYYYY move into WS-ORIG-DATE (port line 843) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "8b110e35fe",
+   "op": "LIT",
+   "line": 843,
+   "before": "Cobol.move(CicsTask.formatDate(f84_WS_U_TIME.longValue(), \"DDMMYYYY\", \"/\"), pack_f85_WS_ORIG_DATE(), CS);",
+   "after": "Cobol.move(CicsTask.formatDate(f84_WS_U_TIME.longValue(), \"XDMMYYYY\", \"/\"), pack_f85_WS_ORIG_DATE(), CS);",
+   "verdict": "unreachable",
+   "reason": "Altering a literal in the FORMATTIME DDMMYYYY move into WS-ORIG-DATE (port line 843) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
+  },
+  {
+   "id": "4b946280a6",
+   "op": "DEL",
+   "line": 845,
+   "before": "unpack_f85_WS_ORIG_DATE();",
+   "after": "/* unpack_f85_WS_ORIG_DATE(); */",
+   "verdict": "unreachable",
+   "reason": "Removing the unpack of WS-ORIG-DATE after FORMATTIME (port line 845) changes a statement that cannot execute: UPDACC's POPULATE-TIME-DATE section is never PERFORMed and no path falls into it, because control leaves through GET-ME-OUT-OF-HERE, which RETURNs.",
+   "tried": [
+    "attack-0-update-type-overdraft-rate",
+    "attack-1-update-negative-balance-account",
+    "attack-2-update-max-values",
+    "attack-3-leap-day-opened"
+   ]
   }
  ]
 }

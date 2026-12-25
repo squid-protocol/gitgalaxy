@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 0,
       "assembly/cosmopolitan/ape.S": 0,
-      "assembly/cosmopolitan/loader.c": 47,
+      "assembly/cosmopolitan/loader.c": 51,
       "assembly/cosmopolitan/notice.inc": 0,
       "assembly/cosmopolitan/start.S": 0
     },
@@ -529,50 +529,50 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 0,
-      "c/cpython/ceval.c": 26,
-      "c/cpython/compile.c": 4,
-      "c/cpython/dictobject.c": 23,
-      "c/cpython/frameobject.c": 8,
-      "c/cpython/gc.c": 28,
-      "c/cpython/object.c": 22,
-      "c/cpython/typeobject.c": 62
+      "c/cpython/ceval.c": 75,
+      "c/cpython/compile.c": 13,
+      "c/cpython/dictobject.c": 203,
+      "c/cpython/frameobject.c": 35,
+      "c/cpython/gc.c": 57,
+      "c/cpython/object.c": 62,
+      "c/cpython/typeobject.c": 267
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0,
       "c/doom/README.TXT": 0,
-      "c/doom/d_main.c": 1,
+      "c/doom/d_main.c": 6,
       "c/doom/doomdef.h": 0,
-      "c/doom/i_system.c": 0,
-      "c/doom/m_fixed.c": 4,
+      "c/doom/i_system.c": 2,
+      "c/doom/m_fixed.c": 5,
       "c/doom/m_fixed.h": 0,
-      "c/doom/p_mobj.c": 1,
+      "c/doom/p_mobj.c": 3,
       "c/doom/p_mobj.h": 0,
       "c/doom/r_bsp.c": 0,
       "c/doom/r_defs.h": 0,
-      "c/doom/w_wad.c": 2,
-      "c/doom/z_zone.c": 8
+      "c/doom/w_wad.c": 6,
+      "c/doom/z_zone.c": 29
     },
     "c/freebsd_openpam": {
       "c/freebsd_openpam/pam_acct_mgmt.c": 0
     },
     "c/micropython": {
-      "c/micropython/compile.c": 7,
+      "c/micropython/compile.c": 128,
       "c/micropython/compile.h": 0,
-      "c/micropython/emitnative.c": 14,
-      "c/micropython/gc.c": 24,
+      "c/micropython/emitnative.c": 24,
+      "c/micropython/gc.c": 42,
       "c/micropython/gc.h": 0,
-      "c/micropython/modmachine.c": 0,
+      "c/micropython/modmachine.c": 1,
       "c/micropython/modmachine.h": 0,
-      "c/micropython/objtype.c": 5,
+      "c/micropython/objtype.c": 19,
       "c/micropython/objtype.h": 0,
-      "c/micropython/vfs.c": 0,
-      "c/micropython/vfs.h": 0,
-      "c/micropython/vm.c": 2
+      "c/micropython/vfs.c": 5,
+      "c/micropython/vfs.h": 2,
+      "c/micropython/vm.c": 19
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0,
       "c/sqlite/README.md": 0,
-      "c/sqlite/lemon.c": 65,
+      "c/sqlite/lemon.c": 149,
       "c/sqlite/parse.y": 369
     },
     "cobol": {
@@ -1171,9 +1171,9 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0,
-      "cobol/gnucobol_internals/codegen.c": 85,
-      "cobol/gnucobol_internals/fileio.c": 284,
-      "cobol/gnucobol_internals/numeric.c": 31,
+      "cobol/gnucobol_internals/codegen.c": 124,
+      "cobol/gnucobol_internals/fileio.c": 392,
+      "cobol/gnucobol_internals/numeric.c": 117,
       "cobol/gnucobol_internals/parser.y": 24,
       "cobol/gnucobol_internals/scanner.l": 25,
       "cobol/gnucobol_internals/syn_misc.at": 0
@@ -1208,7 +1208,7 @@
       "cpp/NVDA/core.py": 2,
       "cpp/NVDA/ensureuv.ps1": 2,
       "cpp/NVDA/espeak.py": 4,
-      "cpp/NVDA/inProcess.cpp": 0,
+      "cpp/NVDA/inProcess.cpp": 2,
       "cpp/NVDA/nvdaControllerInternal.cpp": 0,
       "cpp/NVDA/readme.md": 0,
       "cpp/NVDA/storage.cpp": 1
@@ -1217,22 +1217,22 @@
       "cpp/godot/AUTHORS.md": 0,
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
-      "cpp/godot/editor_node.cpp": 76,
-      "cpp/godot/editor_node.h": 1,
-      "cpp/godot/gdscript_vm.cpp": 36,
-      "cpp/godot/main.cpp": 8,
+      "cpp/godot/editor_node.cpp": 100,
+      "cpp/godot/editor_node.h": 0,
+      "cpp/godot/gdscript_vm.cpp": 93,
+      "cpp/godot/main.cpp": 27,
       "cpp/godot/main.h": 0,
-      "cpp/godot/node.cpp": 38,
-      "cpp/godot/node.h": 0,
-      "cpp/godot/object.cpp": 22,
-      "cpp/godot/object.h": 2,
-      "cpp/godot/rendering_server_default.cpp": 0,
+      "cpp/godot/node.cpp": 30,
+      "cpp/godot/node.h": 3,
+      "cpp/godot/object.cpp": 36,
+      "cpp/godot/object.h": 5,
+      "cpp/godot/rendering_server_default.cpp": 4,
       "cpp/godot/rendering_server_default.h": 0,
-      "cpp/godot/variant.cpp": 311,
-      "cpp/godot/variant.h": 20
+      "cpp/godot/variant.cpp": 289,
+      "cpp/godot/variant.h": 16
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 105,
+      "cpp/mlir/flatbuffer_export.cc": 237,
       "cpp/mlir/glob_lit_test.bzl": 0,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 1,
@@ -1241,17 +1241,17 @@
       "cpp/mlir/tf_tfl_translate.cc": 0
     },
     "cpp/powertoys": {
-      "cpp/powertoys/FancyZones.cpp": 28,
+      "cpp/powertoys/FancyZones.cpp": 27,
       "cpp/powertoys/FancyZones.h": 0,
       "cpp/powertoys/ImageResizerExt.cpp": 0,
       "cpp/powertoys/centralized_kb_hook.cpp": 5,
-      "cpp/powertoys/logger.cpp": 2,
+      "cpp/powertoys/logger.cpp": 0,
       "cpp/powertoys/main.cpp": 2,
       "cpp/powertoys/powertoy_module.h": 0
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 0,
-      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 12
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 10
     },
     "crystal": {
       "crystal/SOURCES.md": 0
@@ -1314,7 +1314,7 @@
     },
     "csharp/powershell_commands_utility": {
       "csharp/powershell_commands_utility/LICENSE.txt": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": 9,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": 11,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Disable-PSBreakpoint.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs": 2,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": 2,
@@ -1322,14 +1322,14 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": 0,
-      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 3,
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": 10,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": 0,
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": 1
     },
     "csharp/powertoys_common": {
       "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": 0,
-      "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": 4,
+      "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": 5,
       "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": 5,
       "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": 0,
       "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": 0,
@@ -1342,13 +1342,13 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 0
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 43,
+      "csharp/roslyn/CSharpCompilation.cs": 69,
       "csharp/roslyn/CSharpSyntaxTree.cs": 8,
-      "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
-      "csharp/roslyn/LanguageParser.cs": 63,
+      "csharp/roslyn/DiagnosticAnalyzer.cs": 1,
+      "csharp/roslyn/LanguageParser.cs": 76,
       "csharp/roslyn/License.txt": 0,
-      "csharp/roslyn/MethodCompiler.cs": 33,
-      "csharp/roslyn/Workspace.cs": 0
+      "csharp/roslyn/MethodCompiler.cs": 57,
+      "csharp/roslyn/Workspace.cs": 1
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0,
@@ -1358,12 +1358,12 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 0,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 2,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 0,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 0,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 43,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 7,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 4,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 0,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 0,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 2
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 2,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": 21
     },
     "css": {
       "css/SOURCES.md": 0
@@ -2391,7 +2391,7 @@
       "javascript/jquery/ajax.js": 0,
       "javascript/jquery/buildFragment.js": 0,
       "javascript/jquery/core.js": 0,
-      "javascript/jquery/css.js": 0,
+      "javascript/jquery/css.js": 2,
       "javascript/jquery/deferred.js": 0,
       "javascript/jquery/event.js": 0,
       "javascript/jquery/tokenize.js": 0
@@ -2409,20 +2409,20 @@
       "javascript/react/BabelPlugin.ts": 1,
       "javascript/react/ReactFiberBeginWork.js": 1,
       "javascript/react/ReactFiberWorkLoop.js": 0,
-      "javascript/react/ReactFlightServer.js": 16,
+      "javascript/react/ReactFlightServer.js": 17,
       "javascript/react/ReactSymbols.js": 0,
-      "javascript/react/build.js": 0
+      "javascript/react/build.js": 2
     },
     "javascript/react_error_codes": {
-      "javascript/react_error_codes/extract-errors.js": 0
+      "javascript/react_error_codes/extract-errors.js": 1
     },
     "javascript/threejs": {
       "javascript/threejs/BufferGeometry.js": 0,
       "javascript/threejs/Editor.js": 0,
-      "javascript/threejs/GLTFLoader.js": 0,
+      "javascript/threejs/GLTFLoader.js": 1,
       "javascript/threejs/Matrix4.js": 0,
       "javascript/threejs/Nodes.js": 0,
-      "javascript/threejs/WebGLProgram.js": 0,
+      "javascript/threejs/WebGLProgram.js": 3,
       "javascript/threejs/WebGLRenderer.js": 0
     },
     "jcl": {
@@ -3189,7 +3189,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 23,
-      "objective-c/worldwideweb/HText.c": 1,
+      "objective-c/worldwideweb/HText.c": 11,
       "objective-c/worldwideweb/HyperManager.m": 17,
       "objective-c/worldwideweb/HyperText.h": 29,
       "objective-c/worldwideweb/HyperText.m": 91,
@@ -3863,7 +3863,7 @@
       "python/numpy/generate_ufunc_api.py": 0,
       "python/numpy/generate_umath.py": 2,
       "python/numpy/generate_umath_doc.py": 0,
-      "python/numpy/lapack_litemodule.c": 4,
+      "python/numpy/lapack_litemodule.c": 17,
       "python/numpy/numpy_api.py": 1,
       "python/numpy/symbolic.py": 36,
       "python/numpy/testutils.py": 0,
@@ -4064,74 +4064,74 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
-      "rust/bevy/bevy_ecs_macros.rs": 0,
-      "rust/bevy/bevy_ecs_query.rs": 0,
+      "rust/bevy/bevy_ecs_macros.rs": 18,
+      "rust/bevy/bevy_ecs_query.rs": 7,
       "rust/bevy/bevy_ecs_table.rs": 0,
-      "rust/bevy/bevy_ecs_world.rs": 0,
-      "rust/bevy/bevy_reflect_path.rs": 0,
-      "rust/bevy/bevy_render_phase.rs": 0,
+      "rust/bevy/bevy_ecs_world.rs": 4,
+      "rust/bevy/bevy_reflect_path.rs": 4,
+      "rust/bevy/bevy_render_phase.rs": 1,
       "rust/bevy/bevy_schedule_graph.rs": 0
     },
     "rust/bevy_asset_examples": {
       "rust/bevy_asset_examples/LICENSE-APACHE": 0,
       "rust/bevy_asset_examples/LICENSE-MIT": 0,
       "rust/bevy_asset_examples/image_node.rs": 0,
-      "rust/bevy_asset_examples/rotation.rs": 0
+      "rust/bevy_asset_examples/rotation.rs": 1
     },
     "rust/holylang": {
       "rust/holylang/ast.rs": 0,
-      "rust/holylang/compile.rs": 0,
+      "rust/holylang/compile.rs": 1,
       "rust/holylang/error.rs": 0,
       "rust/holylang/main.rs": 0,
-      "rust/holylang/parser.rs": 0,
+      "rust/holylang/parser.rs": 1,
       "rust/holylang/semantic.rs": 0,
       "rust/holylang/transpiler.rs": 0
     },
     "rust/serde": {
       "rust/serde/LICENSE-APACHE": 0,
       "rust/serde/LICENSE-MIT": 0,
-      "rust/serde/serde_core_de_impls.rs": 33,
+      "rust/serde/serde_core_de_impls.rs": 59,
       "rust/serde/serde_core_de_mod.rs": 7,
       "rust/serde/serde_core_macros.rs": 0,
-      "rust/serde/serde_derive_de.rs": 1,
-      "rust/serde/serde_internals_ast.rs": 0,
-      "rust/serde/serde_internals_attr.rs": 0,
-      "rust/serde/test_annotations.rs": 1
+      "rust/serde/serde_derive_de.rs": 2,
+      "rust/serde/serde_internals_ast.rs": 1,
+      "rust/serde/serde_internals_attr.rs": 38,
+      "rust/serde/test_annotations.rs": 32
     },
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0,
       "rust/syn/bigint.rs": 3,
-      "rust/syn/buffer.rs": 3,
+      "rust/syn/buffer.rs": 8,
       "rust/syn/classify.rs": 0,
       "rust/syn/custom_keyword.rs": 0,
       "rust/syn/custom_punctuation.rs": 0,
-      "rust/syn/data.rs": 0,
-      "rust/syn/derive.rs": 0
+      "rust/syn/data.rs": 14,
+      "rust/syn/derive.rs": 19
     },
     "rust/tokio": {
       "rust/tokio/addr_of.rs": 0,
       "rust/tokio/block_on.rs": 0,
       "rust/tokio/blocking.rs": 0,
-      "rust/tokio/builder.rs": 1,
+      "rust/tokio/builder.rs": 4,
       "rust/tokio/config.rs": 0,
       "rust/tokio/fuzz.rs": 0,
-      "rust/tokio/interval.rs": 0,
+      "rust/tokio/interval.rs": 1,
       "rust/tokio/lib.rs": 0,
-      "rust/tokio/maybe_done.rs": 0,
-      "rust/tokio/tests.rs": 5,
+      "rust/tokio/maybe_done.rs": 1,
+      "rust/tokio/tests.rs": 16,
       "rust/tokio/tokio_mpsc_bounded.rs": 0,
       "rust/tokio/tokio_named_pipe.rs": 9,
-      "rust/tokio/tokio_udp.rs": 20
+      "rust/tokio/tokio_udp.rs": 21
     },
     "rust/tokio_util_rand": {
       "rust/tokio_util_rand/rand.rs": 5
     },
     "rust/wasmtime": {
-      "rust/wasmtime/wasmtime_component_macro.rs": 0,
-      "rust/wasmtime/wasmtime_instance.rs": 0,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": 10,
-      "rust/wasmtime/wasmtime_isle_parser.rs": 2,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 93
+      "rust/wasmtime/wasmtime_component_macro.rs": 5,
+      "rust/wasmtime/wasmtime_instance.rs": 5,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 77,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 10,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 298
     },
     "scala": {
       "scala/SOURCES.md": 0
@@ -4177,8 +4177,8 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0,
       "scheme/racket/cpnanopass.ss": 10,
-      "scheme/racket/eval.c": 48,
-      "scheme/racket/fun.c": 59,
+      "scheme/racket/eval.c": 175,
+      "scheme/racket/fun.c": 310,
       "scheme/racket/io.ss": 16,
       "scheme/racket/schemify.rkt": 0,
       "scheme/racket/thread.rkt": 0
@@ -4843,7 +4843,7 @@
       "typescript/assemblyscript/parser.ts": 23
     },
     "typescript/effect_ai_anthropic": {
-      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 1
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 2
     },
     "typescript/excalibur_math": {
       "typescript/excalibur_math/LICENSE.md": 0,
@@ -4851,10 +4851,10 @@
       "typescript/excalibur_math/math_ray.ts": 0
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 10
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 12
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 2,
+      "typescript/fp-ts/Either.ts": 3,
       "typescript/fp-ts/HKT.ts": 0,
       "typescript/fp-ts/TaskEither.ts": 0,
       "typescript/fp-ts/package.json": 0,
@@ -4875,15 +4875,15 @@
       "typescript/playwright/api.ts": 0,
       "typescript/playwright/bidiConnection.ts": 0,
       "typescript/playwright/connection.ts": 1,
-      "typescript/playwright/crConnection.ts": 0,
-      "typescript/playwright/dispatcher.ts": 2,
-      "typescript/playwright/frames.ts": 9,
+      "typescript/playwright/crConnection.ts": 1,
+      "typescript/playwright/dispatcher.ts": 4,
+      "typescript/playwright/frames.ts": 13,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 184,
-      "typescript/typescript_compiler/checker.ts": 1925,
+      "typescript/typescript_compiler/checker.ts": 1927,
       "typescript/typescript_compiler/emitter.ts": 253,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 121,
@@ -4891,13 +4891,13 @@
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 10,
-      "typescript/vscode/codeEditorWidget.ts": 1,
+      "typescript/vscode/async.ts": 11,
+      "typescript/vscode/codeEditorWidget.ts": 4,
       "typescript/vscode/eslint.config.js": 0,
-      "typescript/vscode/extHost.api.impl.ts": 1,
-      "typescript/vscode/gulpfile.vscode.ts": 0,
-      "typescript/vscode/instantiationService.ts": 2,
-      "typescript/vscode/ipc.ts": 14,
+      "typescript/vscode/extHost.api.impl.ts": 4,
+      "typescript/vscode/gulpfile.vscode.ts": 3,
+      "typescript/vscode/instantiationService.ts": 8,
+      "typescript/vscode/ipc.ts": 18,
       "typescript/vscode/lifecycle.ts": 3,
       "typescript/vscode/package.json": 0,
       "typescript/vscode/vscode.d.ts": 0
@@ -4934,7 +4934,7 @@
     },
     "xml/powertoys": {
       "xml/powertoys/App.xaml.cs": 0,
-      "xml/powertoys/MainWindow.xaml.cs": 2
+      "xml/powertoys/MainWindow.xaml.cs": 3
     },
     "xml/springboot": {
       "xml/springboot/LICENSE.txt": 0

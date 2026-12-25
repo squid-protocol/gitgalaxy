@@ -1,4 +1,4 @@
-"""#8624 slice 6: the four `gitgalaxy` sensor subcommands and the API network map take the shared `--offline` flag."""
+"""#8624 slice 6: the `gitgalaxy` sensor subcommands and the API network map take the shared `--offline` flag."""
 
 import os
 import sqlite3
@@ -69,13 +69,13 @@ def planted(tmp_path_factory):
         """
         CREATE TABLE file_data(id INTEGER PRIMARY KEY, file_path TEXT, language TEXT, function_count INTEGER,
             raw_imports TEXT, total_loc INTEGER, repo_name TEXT);
-        CREATE TABLE function_data(id INTEGER PRIMARY KEY, file_id INTEGER, func_name TEXT, is_public INTEGER DEFAULT 0, loc INTEGER);
+        CREATE TABLE function_data(id INTEGER PRIMARY KEY, file_id INTEGER, func_name TEXT, is_public INTEGER DEFAULT 0, loc INTEGER, start_line INTEGER);
         CREATE TABLE fcall_data(id INTEGER PRIMARY KEY, src_file_id INTEGER, src_func_id INTEGER, src_func_name TEXT, callee TEXT,
             step TEXT, kind TEXT DEFAULT 'call', candidates INTEGER, dst_file_id INTEGER, dst_func_id INTEGER, dst_class_id INTEGER);
         CREATE TABLE fcall_candidates(id INTEGER PRIMARY KEY, src_file_id INTEGER, src_func_id INTEGER, callee TEXT, dst_file_id INTEGER, dst_func_id INTEGER, platform TEXT);
         CREATE TABLE fcall_external(id INTEGER PRIMARY KEY, src_file_id INTEGER, callee TEXT, callers INTEGER);
         INSERT INTO file_data VALUES (1,'a.c','c',1,'[]',10,'r'),(2,'b.c','c',1,'["a.h"]',10,'r');
-        INSERT INTO function_data VALUES (10,1,'f',1,2),(11,2,'g',1,2);
+        INSERT INTO function_data VALUES (10,1,'f',1,2,1),(11,2,'g',1,2,1);
         INSERT INTO fcall_data(src_file_id,src_func_id,kind,candidates,dst_file_id,dst_func_id) VALUES (2,11,'call',1,1,10);
         """
     )
@@ -97,6 +97,7 @@ def planted(tmp_path_factory):
     (app / "svc.py").write_text("@app.route('/a')\ndef a():\n    return 1\n")
     return {
         "reach": (CLI, ["reach", db, "--src", d]),
+        "neighbourhood": (CLI, ["neighbourhood", db, "f"]),
         "libsurface": (CLI, ["libsurface", db]),
         "activity": (CLI, ["activity", repo]),
         "change": (CLI, ["change", repo]),
@@ -104,7 +105,7 @@ def planted(tmp_path_factory):
     }
 
 
-KEYS = ["reach", "libsurface", "activity", "change", "api_map"]
+KEYS = ["reach", "neighbourhood", "libsurface", "activity", "change", "api_map"]
 
 
 @pytest.mark.parametrize("key", KEYS)

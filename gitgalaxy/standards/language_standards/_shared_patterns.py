@@ -397,11 +397,28 @@ CALLS_OUT_TYPESCRIPT = re.compile(
 _KOTLIN_STDLIB_LAMBDA = "run|with|apply|let|also|takeIf|takeUnless|repeat|times|map|filter|forEach"
 # #3641: `f!!(x)` calls `f`; after these keywords `!!(` is a double negation (a property after a dot).
 _KOTLIN_NEGATION_PREFIXES = "else|in|return|throw"
+# #10709: a receiver-less trailing lambda (`helper { 1 }`, `launch { .. }`) is a call as well. These words open a
+# block and are never callees; the declaration positions that name a type before `{` (`class C {`, `: Base {`) are
+# blanked by `kotlin_calls_out_rewrite`.
+_KOTLIN_BLOCK_WORDS = "else|try|finally|do|when|init|catch|get|set|constructor|object|class|interface|if|for|while|by"
 CALLS_OUT_KOTLIN = re.compile(
-    rf"(?<!@)\b(?!(?<!\.)(?:{_KOTLIN_NEGATION_PREFIXES})!)((?P<lambda_ok>(?<=\.)(?!(?:{_KOTLIN_STDLIB_LAMBDA})\b))?[{ID_START}][{ID_CONTINUE}]*)"
+    rf"(?<!@)\b(?!(?<!\.)(?:{_KOTLIN_NEGATION_PREFIXES})!)((?P<lambda_ok>(?:(?<=\.)(?!(?:{_KOTLIN_STDLIB_LAMBDA})\b)|(?<![.\w])(?!(?:{_KOTLIN_STDLIB_LAMBDA}|{_KOTLIN_BLOCK_WORDS})\b)))?[{ID_START}][{ID_CONTINUE}]*)"
     r"(?:<(?:" + _GENERIC_ARG_CHAR + r"|<" + _GENERIC_ARG_CHAR + r"{0,200}>){0,200}>[ \t]*)?"
     r"(?:(?:!!)?\s*\(|(?(lambda_ok)[ \t]*\{|(?!)))"
 )
+
+# #10709: names in a declaration position (`class C {`, `object : Base {`, `fun f(): Int {`, `A, B {`) sit before a
+# `{` without calling anything; same-length blanking keeps CALLS_OUT_KOTLIN's bare trailing lambda off them.
+_KOTLIN_DECL_BEFORE_BRACE = re.compile(
+    r"(?:\b(?:class|object|interface)[ \t]+|(?<![?:]):[ \t]*|,[ \t]*(?:\n[ \t]*)?)"
+    r"((?:[\w]+\.)*[\w]+)(?=(?:<[^<>{}\n]{0,200}(?:<[^<>{}\n]{0,200}>[^<>{}\n]{0,200})*>)?\??[ \t]*\{)"
+)
+
+
+def kotlin_calls_out_rewrite(text: str) -> str:
+    """Kotlin's `_calls_out_rewrite` (#10709): blank a type name that sits before a `{` in a declaration position."""
+    return _KOTLIN_DECL_BEFORE_BRACE.sub(lambda m: m.group(0)[: m.start(1) - m.start()] + " " * len(m.group(1)), text)
+
 
 # #6454: Dart's form of the C3 generic pattern. A Dart type argument may be nullable
 # (`ValueNotifier<String?>(null)`, `Completer<T?>()`), so `?` is allowed inside the list; `:` is
@@ -845,8 +862,16 @@ CALLS_OUT_PYTHON = re.compile(rf"(?<!\bclass )(?<!\bclass\t)\b([{ID_START}][{ID_
 # ternary is not read. Before `?(` / `!(` a keyword is `try?(`, `as!(` or a negation, and `init?(` is a failable
 # initializer's declaration; after a dot the same word is a member.
 _SWIFT_POSTFIX_KEYWORDS = "as|await|case|else|guard|if|in|init|is|return|throw|try|where|while|yield"
+# #10709 (CALL-SW-007): a receiver-less trailing closure (`helper { }`, `withAnimation { }`, `Task { }`) is a call as
+# well. These words open a block and are never callees; control-flow and declaration headers (`if x {`, `class C {`,
+# `var body: some View {`) have their `{` blanked by swift's `_calls_out_rewrite`, so a name before them is not read.
+_SWIFT_BLOCK_WORDS = (
+    "else|do|defer|repeat|get|set|willSet|didSet|catch|init|deinit|switch|if|while|guard|for|in|where|class|struct|"
+    "enum|extension|protocol|actor|some|any|try|await|return|throw|throws|rethrows|case|default|subscript|func|var|let|"
+    "is|as|lazy|unsafe"
+)
 CALLS_OUT_SWIFT = re.compile(
-    rf"(?<!@)\b(?!(?<!\.)(?:{_SWIFT_POSTFIX_KEYWORDS})[?!]\()((?P<closure_ok>(?<=\.))?[{ID_START}][{ID_CONTINUE}]*)"
+    rf"(?<!@)\b(?!(?<!\.)(?:{_SWIFT_POSTFIX_KEYWORDS})[?!]\()((?P<closure_ok>(?:(?<=\.)|(?<![.\w])(?!(?:{_SWIFT_BLOCK_WORDS})\b)))?[{ID_START}][{ID_CONTINUE}]*)"
     r"(?:<(?:" + _GENERIC_ARG_CHAR + r"|<" + _GENERIC_ARG_CHAR + r"{0,200}>){0,200}>[ \t]*)?"
     r"(?:(?:[?!]|\s*)\(|(?(closure_ok)[ \t]*\{|(?!)))"
 )
@@ -945,7 +970,8 @@ CALLS_OUT_FSHARP = re.compile(
 # #10702: OCaml applies a function by juxtaposition (`f x`, `M.f ~l:x`), through `|>` and through `@@`. A callee is a
 # lowercase value name behind an optional module path (a capitalised name is a constructor: `Some x`); group 1 is its
 # last segment, so detector.py treats it like CALLS_OUT_C_STYLE. A head is where an expression starts: the line, `=`,
-# `(`, `[`, `;`, `,`, `->`, `<-`, `@@`, or a keyword that opens one. Every repetition is bounded.
+# `(`, `[`, `;`, `,`, `->`, `<-`, `@@`, or a keyword that opens one. Every repetition is bounded. The first argument may
+# sit on the next line, indented (`Util.helper\n    1`).
 _ML_KEYWORDS = (
     "and|as|assert|begin|class|constraint|do|done|downto|else|end|exception|external|for|fun|function|functor|if"
     "|in|include|inherit|initializer|lazy|let|match|method|module|mutable|new|nonrec|object|of|open|or|private|rec"
@@ -971,7 +997,7 @@ CALLS_OUT_OCAML = re.compile(
     rf"(?=(?:{_ML_PIPE}|{_ML_HEAD})?{_ML_QUAL}({_ML_NAME}))"
     rf"(?:{_ML_PIPE}{_ML_QUAL}{_ML_NAME}{_ML_END}"
     rf"|{_ML_HEAD}{_ML_QUAL}{_ML_NOT_TYPE}{_ML_NAME}{_ML_END}[ \t]*@@(?![{_ML_OP}])"
-    rf"|{_ML_HEAD}{_ML_QUAL}{_ML_NOT_TYPE}{_ML_NAME}{_ML_END}[ \t]+(?={_ML_ARGUMENT}))",
+    rf"|{_ML_HEAD}{_ML_QUAL}{_ML_NOT_TYPE}{_ML_NAME}{_ML_END}(?:[ \t]+|[ \t]*\r?\n[ \t]{{1,80}})(?={_ML_ARGUMENT}))",
     re.M,
 )
 

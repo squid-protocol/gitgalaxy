@@ -1,0 +1,355 @@
+{
+  "format": "s4-cycle-proofs/1",
+  "commit": "b0fd76514",
+  "cycles": [
+    {
+      "case": "carddemo-job-s4-authorizations",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "steps": 7,
+      "tasks": [
+        "carddemo-copaua0c",
+        "carddemo-copaus0c",
+        "carddemo-copaus1c"
+      ],
+      "proven_jobs": [
+        "CBPAUP0J",
+        "LOADPADB",
+        "UNLDGSAM",
+        "UNLDPADB"
+      ],
+      "not_proven": {},
+      "all_java": true
+    },
+    {
+      "case": "carddemo-job-s4-billpay",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "steps": 8,
+      "tasks": [
+        "carddemo-billpay",
+        "carddemo-tranview"
+      ],
+      "proven_jobs": [
+        "COMBTRAN",
+        "INTCALC",
+        "POSTTRAN",
+        "TRANBKP"
+      ],
+      "not_proven": {
+        "TRANIDX": "rests on an assumed or uncompared step: carddemo-tranidx"
+      },
+      "all_java": true
+    },
+    {
+      "case": "carddemo-job-s4-first-day",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "steps": 25,
+      "tasks": [
+        "carddemo-userupd",
+        "carddemo-acctupdate",
+        "carddemo-cardupdate",
+        "carddemo-acctview",
+        "carddemo-tranadd"
+      ],
+      "proven_jobs": [
+        "ACCTFILE",
+        "CARDFILE",
+        "CUSTFILE",
+        "DISCGRP",
+        "DUSRSECJ",
+        "INTCALC",
+        "POSTTRAN",
+        "READACCT",
+        "READCARD",
+        "READCUST",
+        "REPRTEST",
+        "SORTTEST",
+        "TCATBALF",
+        "TRANREPT",
+        "XREFFILE"
+      ],
+      "not_proven": {
+        "TRANBKP": "no forged run of the job",
+        "COMBTRAN": "no forged run of the job"
+      },
+      "all_java": true
+    },
+    {
+      "case": "carddemo-job-s4-transaction-types",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "steps": 5,
+      "tasks": [
+        "carddemo-cotrtlic",
+        "carddemo-cotrtupc"
+      ],
+      "proven_jobs": [
+        "MNTTRDB2"
+      ],
+      "not_proven": {},
+      "assumed_jobs": {
+        "TRANEXTR": [
+          "F7"
+        ],
+        "TRANTYPE": [
+          "F7"
+        ]
+      },
+      "all_java": true
+    },
+    {
+      "case": "cbsa-job-s4-accounts",
+      "corpus": "cics-banking-sample-application-cbsa",
+      "steps": 5,
+      "tasks": [
+        "cbsa-bnk1cra"
+      ],
+      "proven_jobs": [
+        "BANKDATA"
+      ],
+      "not_proven": {},
+      "assumed_jobs": {
+        "BTCHSQL": [
+          "Q11"
+        ]
+      },
+      "all_java": true
+    },
+    {
+      "case": "genapp-job-s4-db2",
+      "corpus": "cics-genapp",
+      "steps": 3,
+      "tasks": [
+        "genapp-lgtestc1",
+        "genapp-lgtestp1"
+      ],
+      "proven_jobs": [],
+      "not_proven": {},
+      "assumed_jobs": {
+        "GENADB2": [
+          "Q12"
+        ]
+      },
+      "one_way": true,
+      "all_java": true
+    },
+    {
+      "case": "genapp-job-s4-vsam",
+      "corpus": "cics-genapp",
+      "steps": 3,
+      "tasks": [
+        "genapp-lgtestc1",
+        "genapp-lgtestp1"
+      ],
+      "proven_jobs": [
+        "GENAVSAM"
+      ],
+      "not_proven": {},
+      "one_way": true,
+      "all_java": true
+    },
+    {
+      "case": "hcaz-job-s4-patient-db1s",
+      "corpus": "example-health-apis",
+      "steps": 3,
+      "tasks": [
+        "health-hcp1pl01",
+        "health-hct1pl01"
+      ],
+      "proven_jobs": [],
+      "not_proven": {},
+      "assumed_jobs": {
+        "HCZMDB2": [
+          "Q12"
+        ]
+      },
+      "one_way": true,
+      "all_java": true
+    },
+    {
+      "case": "hcaz-job-s4-patient",
+      "corpus": "example-health-apis",
+      "steps": 3,
+      "tasks": [
+        "health-hcp1pl01",
+        "health-hct1pl01"
+      ],
+      "proven_jobs": [],
+      "not_proven": {},
+      "assumed_jobs": {
+        "HCZMDB2": [
+          "Q12"
+        ]
+      },
+      "one_way": true,
+      "all_java": true
+    }
+  ],
+  "estates": {
+    "aws-mainframe-modernization-carddemo": {
+      "proven_jobs": [
+        "ACCTFILE",
+        "CARDFILE",
+        "CBPAUP0J",
+        "COMBTRAN",
+        "CUSTFILE",
+        "DISCGRP",
+        "DUSRSECJ",
+        "INTCALC",
+        "LOADPADB",
+        "MNTTRDB2",
+        "POSTTRAN",
+        "READACCT",
+        "READCARD",
+        "READCUST",
+        "REPRTEST",
+        "SORTTEST",
+        "TCATBALF",
+        "TRANBKP",
+        "TRANREPT",
+        "UNLDGSAM",
+        "UNLDPADB",
+        "XREFFILE"
+      ],
+      "not_proven": {
+        "CREASTMT": "in no cycle case",
+        "DEFGDGD": "in no cycle case",
+        "ESDSRRDS": "in no cycle case",
+        "INTRDRJ1": "in no cycle case",
+        "INTRDRJ2": "in no cycle case",
+        "READXREF": "in no cycle case",
+        "TRANCATG": "in no cycle case",
+        "TRANFILE": "in no cycle case"
+      },
+      "assumed_jobs": {
+        "TRANEXTR": {
+          "registers": [
+            "F7"
+          ]
+        },
+        "TRANTYPE": {
+          "registers": [
+            "F7"
+          ]
+        }
+      },
+      "s5": {
+        "proven_jobs": [
+          "ACCTFILE",
+          "CARDFILE",
+          "CBPAUP0J",
+          "COMBTRAN",
+          "CUSTFILE",
+          "DISCGRP",
+          "DUSRSECJ",
+          "INTCALC",
+          "LOADPADB",
+          "MNTTRDB2",
+          "POSTTRAN",
+          "READACCT",
+          "READCARD",
+          "READCUST",
+          "REPRTEST",
+          "SORTTEST",
+          "TCATBALF",
+          "TRANBKP",
+          "TRANREPT",
+          "UNLDGSAM",
+          "UNLDPADB",
+          "XREFFILE"
+        ],
+        "assumed_jobs": {
+          "TRANEXTR": {
+            "registers": [
+              "F7"
+            ]
+          },
+          "TRANTYPE": {
+            "registers": [
+              "F7"
+            ]
+          }
+        }
+      }
+    },
+    "cics-banking-sample-application-cbsa": {
+      "proven_jobs": [
+        "BANKDATA"
+      ],
+      "not_proven": {},
+      "assumed_jobs": {
+        "BTCHSQL": {
+          "registers": [
+            "Q11"
+          ]
+        }
+      },
+      "s5": {
+        "proven_jobs": [
+          "BANKDATA"
+        ],
+        "assumed_jobs": {
+          "BTCHSQL": {
+            "registers": [
+              "Q11"
+            ]
+          }
+        }
+      }
+    },
+    "cics-genapp": {
+      "proven_jobs": [
+        "GENAVSAM"
+      ],
+      "not_proven": {},
+      "assumed_jobs": {
+        "GENADB2": {
+          "registers": [
+            "Q12"
+          ]
+        }
+      },
+      "s5": {
+        "proven_jobs": [
+          "GENAVSAM"
+        ],
+        "assumed_jobs": {
+          "GENADB2": {
+            "registers": [
+              "Q12"
+            ]
+          }
+        }
+      }
+    },
+    "estate-crucible": {
+      "proven_jobs": [],
+      "not_proven": {
+        "BDLDSET": "in no cycle case"
+      },
+      "s5": {
+        "proven_jobs": [],
+        "assumed_jobs": {}
+      }
+    },
+    "example-health-apis": {
+      "proven_jobs": [],
+      "not_proven": {},
+      "assumed_jobs": {
+        "HCZMDB2": {
+          "registers": [
+            "Q12"
+          ]
+        }
+      },
+      "s5": {
+        "proven_jobs": [],
+        "assumed_jobs": {
+          "HCZMDB2": {
+            "registers": [
+              "Q12"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

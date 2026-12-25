@@ -28,6 +28,17 @@ def test_cics_crucible_case_is_accepted_for_the_ladder(tmp_path, monkeypatch):
     assert lr.case_problems(["gt-x"]) == []
 
 
+def test_estate_crucible_level_app_case_is_accepted_and_another_app_is_not(tmp_path, monkeypatch):
+    fake = tmp_path / "eq"
+    for name, app in (("est-a", "AIXA"), ("est-b", "OTHR")):
+        (fake / name).mkdir(parents=True)
+        src = f"estate/apps/{app}/cobol/X.cbl"
+        (fake / name / "case.json").write_text(json.dumps({"corpus": "estate-crucible", "program_source": src}))
+    monkeypatch.setattr(lr, "EQUIVALENCE", fake)
+    assert lr.case_problems(["est-a"]) == []
+    assert len(lr.case_problems(["est-b"])) == 1
+
+
 def test_real_burned_case_is_accepted():
     assert lr.case_problems(["cbsa-crdtagy1", "carddemo-cbpaup0c"]) == []
 

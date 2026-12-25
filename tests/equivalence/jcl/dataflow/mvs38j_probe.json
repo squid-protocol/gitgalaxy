@@ -1,6 +1,6 @@
 {
  "provenance": "mvs38j-run",
- "internal_only": "Q16: MVS 3.8J results are not published",
+ "publication": "MVS 3.8J (a 1981 IBM release run under Hercules), not z/OS; no IBM endorsement (owner 2026-11-23, #8414)",
  "fixture": "tests/equivalence/jcl/dataflow/scenarios.json (every job but SYSJOB)",
  "results": [
   {

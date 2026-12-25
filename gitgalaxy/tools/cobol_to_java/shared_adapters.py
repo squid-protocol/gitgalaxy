@@ -59,6 +59,12 @@ _CURSOR_WORD = re.compile(r"\bCURSOR\b", re.I)
 _FOR_WORD = re.compile(r"\bFOR\b", re.I)
 _EXEC_CICS = re.compile(r"\A\s*EXEC\s+CICS\b", re.I)
 _EXEC_SQL = re.compile(r"\A\s*EXEC\s+SQL\b", re.I)
+_EXEC_DLI = re.compile(r"\A\s*EXEC\s+DLI\b", re.I)
+_DLI_AREA = re.compile(r"\b(?:INTO|FROM)\s*\(([^()]*)\)", re.I)
+# the CICS options naming a block of data the command takes or gives
+_CICS_AREAS = ("INTO", "FROM", "COMMAREA")
+# IBM's DL/I calls: (function, PCB or AIB, I/O area, SSA ...)
+_DLI_CALLS = ("CBLTDLI", "AIBTDLI")
 _HOST = re.compile(r":\s*([A-Z0-9][A-Z0-9-]*)", re.I)
 
 
@@ -103,6 +109,27 @@ def _written(statements: list) -> set[str]:
     return out
 
 
+def _passed(statement: Any) -> list[str]:
+    """The data names a statement passes as one I/O area: any CICS command's INTO, FROM and COMMAREA, EXEC DLI's INTO
+    and FROM, and the I/O area of a DL/I call. A map command's area is its symbolic map, shipped with the map; a PCB
+    and an SSA are no areas."""
+    texts: list[str] = []
+    if statement.kind == "EXEC" and _EXEC_CICS.match(statement.text):
+        try:
+            words, opts = C.parse_exec(statement.text)
+        except C.CicsError:
+            return []
+        if not words or (words[0] in _MAP_AREAS and opts.get("MAP")):
+            return []
+        texts = [opts.get(option) or "" for option in _CICS_AREAS]
+    elif statement.kind == "EXEC" and _EXEC_DLI.match(statement.text):
+        texts = _DLI_AREA.findall(statement.text)
+    elif statement.kind == "CALL" and statement.data.get("program") in _DLI_CALLS:
+        area = [a for _, a in statement.data.get("args") or []][2:3]
+        return [a.name.upper() for a in area if isinstance(a, E.Ref)]
+    return [m.group(1).upper() for text in texts if (m := _DATA_NAME.match(text.strip()))]
+
+
 class _Program:
     """One program's data, to say what a resource name stands for and which record an area is."""
 
@@ -132,6 +159,14 @@ class _Program:
                     names.update(i.name.upper() for i in other.walk())
             node = node.parent
         return names
+
+    def group(self, name: str) -> Any:
+        """The one group item `name`, when it can be a record of its own: else None."""
+        found = self.items.get(name) or []
+        it = found[0] if len(found) == 1 else None
+        if it is None or not it.children or it.conditions or (it.occurs or 1) > 1 or it.occurs_min is not None:
+            return None
+        return it
 
     def constant(self, name: str) -> str | None:
         """The one value the item `name` always holds, else None."""
@@ -207,18 +242,27 @@ def _cursor_tables(lines: list) -> dict[str, str]:
 
 def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
     """What one program (its expanded `lines` and `records`) does to external resources: `uses` as
-    (kind, resource, verb, areas) and `unnamed` as (command, data name or argument)."""
+    (kind, resource, verb, areas), `unnamed` as (command, data name or argument), `keys` as (kind, resource or None,
+    verb, key name) from RIDFLD and RECORD KEY, `key_groups`: key name -> its item, where the key is a group, and
+    `area_groups`: the same for the areas, those of a command that is no adapter's operation too (`_passed`)."""
     statements = [s for p in T.parse(lines).paragraphs for s in T.walk(p.body)]
     program = _Program(records, statements)
-    selects = {f["select"]: f["assign"] for f in file_control(lines)}
+    files = {f["select"]: f for f in file_control(lines)}
+    selects = {name: f["assign"] for name, f in files.items()}
     cursors = _cursor_tables(lines)
     uses: list[tuple[str, str, str, tuple[str, ...]]] = []
     unnamed: list[tuple[str, str]] = []
+    keys: list[tuple[str, str | None, str, str]] = []
+
+    def keyed(kind: str, resource: str | None, verb: str, argument: str) -> None:
+        name = _DATA_NAME.match(argument.strip())
+        if name:
+            keys.append((kind, resource, verb, name.group(1).upper()))
 
     def fd_records(select: str) -> list[str]:
         return [r.name.upper() for r in records if r.section == "FILE" and (r.fd or "").upper() == select]
 
-    def native(select: str, verb: str, areas: tuple[str, ...] = ()) -> None:
+    def native(select: str, verb: str, areas: tuple[str, ...] = (), key: Any = None) -> None:
         if select not in selects:  # a sort file, or a name no SELECT declares
             return
         assign = selects[select]
@@ -227,6 +271,10 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
             uses.append(("file", resource, verb, areas))
         else:
             unnamed.append((f"{verb} {select}", assign))
+        if verb in ("READ", "START", "DELETE"):  # by key: the phrase's, else the RECORD KEY (RELATIVE KEY is no record)
+            named = [key.name] if key else [" ".join(files[select]["record_key"] or [])]
+            if files[select]["organization"] == "INDEXED":
+                keyed("file", resource, verb, named[0])
 
     def of_record(ref: Any) -> str | None:
         for item in program.items.get(ref.name.upper()) or []:
@@ -244,7 +292,7 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
                 native(name, "CLOSE")
         elif s.kind == "READ":
             into = (d["into"].name.upper(),) if d.get("into") else tuple(fd_records(d["file"]))
-            native(d["file"], "READ NEXT" if d.get("next") else "READ", into)
+            native(d["file"], "READ NEXT" if d.get("next") else "READ", into, d.get("key"))
         elif s.kind in ("WRITE", "REWRITE"):
             select = of_record(d["record"])
             source = d.get("from")
@@ -252,7 +300,9 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
             if select:
                 native(select, s.kind, (area.upper(),))
         elif s.kind == "START":
-            native(d["file"], "START")
+            native(d["file"], "START", key=d.get("key"))
+        elif s.kind == "DELETE":
+            native(d["file"], "DELETE")
         elif s.kind == "HOLE" and s.text.upper().startswith("DELETE "):
             native(s.text.split()[1].rstrip(".").upper(), "DELETE")
         elif s.kind == "EXEC" and _EXEC_CICS.match(s.text):
@@ -287,10 +337,10 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
             if not argument:
                 continue
             resource = program.resource(argument)
+            if kind == "cics-file":
+                keyed(kind, resource, verb, opts.get("RIDFLD") or "")
             areas = tuple(
-                m.group(1).upper()
-                for k in ("INTO", "FROM", "COMMAREA")
-                if (m := _DATA_NAME.match((opts.get(k) or "").strip()))
+                m.group(1).upper() for k in _CICS_AREAS if (m := _DATA_NAME.match((opts.get(k) or "").strip()))
             )
             if resource:
                 uses.append((kind, resource, verb, areas))
@@ -308,24 +358,44 @@ def scan(lines: list[S.Line], records: list[L.Item]) -> dict:
                 continue
             if table:
                 uses.append(("table", table, verb, tuple(h.upper() for h in _HOST.findall(s.text))))
-    return {"uses": uses, "unnamed": unnamed}
+    groups = {name: it for *_, name in keys if (it := program.group(name)) is not None}
+    # a map's areas are its symbolic map, shipped with it
+    named = {area for kind, _, _, areas in uses if kind != "bms-map" for area in areas}
+    named.update(name for s in statements for name in _passed(s))
+    whole = {name: it for name in sorted(named) if (it := program.group(name)) is not None}
+    return {"uses": uses, "unnamed": unnamed, "keys": keys, "key_groups": groups, "area_groups": whole}
+
+
+def _named(found: set[tuple[str, str]]) -> list[dict]:
+    return [{"cobol": c} | ({"record": r} if r else {}) for c, r in sorted(found)]
 
 
 def plan_adapters(
-    scans: dict[str, dict], records: list[dict], name_class: Callable[[str, str, str], str]
+    scans: dict[str, dict],
+    records: list[dict],
+    name_class: Callable[[str, str, str], str],
+    units: dict[tuple[str, str], str] | None = None,
 ) -> list[dict]:
     """The adapters of the programs' `scans`. An area that is a record of the plan carries its class.
-    `name_class(id, resource, suffix)` gives the adapter's Java name."""
+    `name_class(id, resource, suffix)` gives the adapter's Java name. `units`: (program, group name) -> the class of a
+    program's group that wraps one record, or of a key or area group."""
     classes: dict[tuple[str, str], str] = {}
     for r in records:
         for program in r["programs"]:
             for cobol in (r["cobol"], *r["aliases"]):
                 classes.setdefault((program, cobol), r["java"])
+    for place, java in (units or {}).items():
+        classes.setdefault(place, java)  # a record's own name wins
     found: dict[tuple[str, str], dict[str, dict]] = {}
     for program, result in scans.items():
         for kind, resource, verb, areas in result["uses"]:
-            op = found.setdefault((kind, resource), {}).setdefault(verb, {"programs": set(), "areas": set()})
+            op = found.setdefault((kind, resource), {}).setdefault(
+                verb, {"programs": set(), "areas": set(), "keys": set()}
+            )
             op["programs"].add(program)
+            for name in (k for *use, k in result["keys"] if use == [kind, resource, verb]):
+                record = classes.get((program, name)) if name in result["key_groups"] else None
+                op["keys"].add((name, record or ""))
             for area in areas:
                 record = classes.get((program, area))
                 if record or kind != "table":  # a column's host variable is no area
@@ -335,7 +405,7 @@ def plan_adapters(
         key = f"{kind}#{resource}"
         operations = [
             {"java": camel(verb.replace(" ", "-")), "verb": verb, "programs": sorted(op["programs"]),
-             "areas": [{"cobol": c} | ({"record": r} if r else {}) for c, r in sorted(op["areas"])]}
+             "areas": _named(op["areas"])} | ({"keys": _named(op["keys"])} if op["keys"] else {})
             for verb, op in sorted(ops.items())
         ]  # fmt: skip
         programs = sorted({p for op in operations for p in op["programs"]})

@@ -175,6 +175,11 @@ def clone_path(corpus: dict[str, Any]) -> Path:
     return cache_root() / corpus["name"]
 
 
+def corpus_root(name: str, corpora: Path) -> Path:
+    """Where a case's corpus is: a crucible (CRUCIBLE_CORPORA) in its own checkout, any other one under `corpora`."""
+    return clone_path(_crucible_entry(name)) if name in CRUCIBLE_CORPORA else corpora / name
+
+
 def at_pin(corpus: dict[str, Any], dest: Path) -> bool:
     """Whether the clone at `dest` is at the pin: the pinned commit, or its archive copy (ARCHIVES)."""
     if not (dest / ".git").exists():

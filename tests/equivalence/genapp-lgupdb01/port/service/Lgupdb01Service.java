@@ -1,17 +1,25 @@
 // gitgalaxy-det-port: COBOL LGUPDB01 (lgupdb01.cbl), translated by rule, statement for statement
 package com.gitgalaxy.modernized.service;
 
-import com.gitgalaxy.modernized.cobolrt.standalone.CobolAbend;
-import com.gitgalaxy.modernized.cobolrt.standalone.Sysout;
+import com.gitgalaxy.modernized.batch.CobolAbend;
+import com.gitgalaxy.modernized.batch.CobolFiles;
+import com.gitgalaxy.modernized.batch.DatasetResolver;
+import com.gitgalaxy.modernized.batch.Dd;
+import com.gitgalaxy.modernized.batch.MainframeClock;
+import com.gitgalaxy.modernized.batch.Sysout;
+import com.gitgalaxy.modernized.cobolrt.batch.DetFiles;
 import com.gitgalaxy.modernized.cobolrt.Cobol;
 import com.gitgalaxy.modernized.cobolrt.Field;
 import com.gitgalaxy.modernized.cobolrt.Figurative;
+import com.gitgalaxy.modernized.cobolrt.CobolProfile;
 import com.gitgalaxy.modernized.cobolrt.Funcs;
+import com.gitgalaxy.modernized.cobolrt.DetProgram;
 import com.gitgalaxy.modernized.cobolrt.Hole;
 import com.gitgalaxy.modernized.cobolrt.Storage;
 import com.gitgalaxy.modernized.entity.vsam.CobolRecords;
 import com.gitgalaxy.modernized.cics.CicsTask;
 import com.gitgalaxy.modernized.cobolrt.cics.DetCics;
+import com.gitgalaxy.modernized.cobolrt.cics.CommareaBinding;
 import com.gitgalaxy.modernized.dto.screen.*;
 import com.gitgalaxy.modernized.dto.contract.*;
 import com.gitgalaxy.modernized.entity.vsam.*;
@@ -27,16 +35,19 @@ import java.util.Base64;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
+// (C) Copyright IBM Corp. 2011, 2021                             *
+//                     UPDATE policy details                      *
 /**
  * LGUPDB01: a deterministic port (gitgalaxy/tools/cobol_to_java/det). Storage is the program's own bytes;
  * each statement is the runtime's (cobolrt) rule for it; untranslated statements throw Hole.
  * Statements: 116, translated 116, holes 0.
  */
 @Service
-public class Lgupdb01Service {
+public class Lgupdb01Service extends DetProgram {
 
     private static final Charset CS = Cobol.recordCharset(CobolRecords.charset());
-    private static final int GOTO = 1 << 20;
+    public static final String COBOLRT_VERSION = "0.1.0";
+    public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, "IBM037", CobolProfile.ZonedataMode.PFD);
     private static final BigDecimal D0 = new BigDecimal("0");
     private static final BigDecimal DM913 = new BigDecimal("-913");
     private static final BigDecimal D100 = new BigDecimal("100");
@@ -349,15 +360,19 @@ public class Lgupdb01Service {
     private final Storage s_DFHEIBLK = new Storage(IMAGE_s_DFHEIBLK.length);
     private final Storage s_GG_RETURN_CODE = new Storage(IMAGE_s_GG_RETURN_CODE.length);
 
+    // Common defintions                                              *
+    // Run time (debug) infomation for this invocation
     private final Field f1_WS_HEADER = Field.group(s_WS_HEADER, 0, 43);
     private final Field f3_WS_TRANSID = Field.alphanumeric(s_WS_HEADER, 16, 4, false);
     private final Field f4_WS_TERMID = Field.alphanumeric(s_WS_HEADER, 20, 4, false);
     private final Field f5_WS_TASKNUM = Field.zoned(s_WS_HEADER, 24, 7, 0, false, false, false);
     private final Field f8_WS_CALEN = Field.binary(s_WS_HEADER, 40, 4, 0, true, false);
     private final Field f9_WS_RETRY = Field.alphanumeric(s_WS_HEADER, 42, 1, false);
+    // Variables for time/date processing
     private final Field f10_WS_ABSTIME = Field.binary(s_WS_ABSTIME, 0, 8, 0, true, false);
     private final Field f11_WS_TIME = Field.alphanumeric(s_WS_TIME, 0, 8, false);
     private final Field f12_WS_DATE = Field.alphanumeric(s_WS_DATE, 0, 10, false);
+    // Error Message structure
     private final Field f13_ERROR_MSG = Field.group(s_ERROR_MSG, 0, 87);
     private final Field f14_EM_DATE = Field.alphanumeric(s_ERROR_MSG, 0, 8, false);
     private final Field f16_EM_TIME = Field.alphanumeric(s_ERROR_MSG, 9, 6, false);
@@ -368,6 +383,20 @@ public class Lgupdb01Service {
     private final Field f25_EM_SQLRC = Field.numericEdited(s_ERROR_MSG, 81, 6, "+99999", false);
     private final Field f26_CA_ERROR_MSG = Field.group(s_CA_ERROR_MSG, 0, 99);
     private final Field f28_CA_DATA = Field.alphanumeric(s_CA_ERROR_MSG, 9, 90, false);
+    // Definitions required for data manipulation                     *
+    // Fields to be used to calculate minimum commarea length required
+    // (for Endowment this does not allow for VARCHAR)
+    // Define a WS-VARYing length character string to contain actual
+    // amount of data that will be updated in Varchar field
+    // Definitions required by SQL statement                          *
+    //   DB2 datatypes to COBOL equivalents                           *
+    //     SMALLINT    :   PIC S9(4) COMP                             *
+    //     INTEGER     :   PIC S9(9) COMP                             *
+    //     DATE        :   PIC X(10)                                  *
+    //     TIMESTAMP   :   PIC X(26)                                  *
+    // Host variables for input to DB2 integer types
+    // Any values specified in SQL stmts must be defined here so
+    // available to SQL pre-compiler
     private final Field f35_DB2_IN_INTEGERS = Field.group(s_DB2_IN_INTEGERS, 0, 42);
     private final Field f36_DB2_CUSTOMERNUM_INT = Field.binary(s_DB2_IN_INTEGERS, 0, 9, 0, true, false);
     private final Field f37_DB2_POLICYNUM_INT = Field.binary(s_DB2_IN_INTEGERS, 4, 9, 0, true, false);
@@ -386,9 +415,6 @@ public class Lgupdb01Service {
     private final Field f77_DB2_EXPIRYDATE = Field.alphanumeric(s_DB2_POLICY, 21, 10, false);
     private final Field f78_DB2_LASTCHANGED = Field.alphanumeric(s_DB2_POLICY, 31, 26, false);
     private final Field f80_DB2_BROKERSREF = Field.alphanumeric(s_DB2_POLICY, 67, 10, false);
-    private final Field f133_IND_BROKERID = Field.binary(s_IND_BROKERID, 0, 4, 0, true, false);
-    private final Field f134_IND_BROKERSREF = Field.binary(s_IND_BROKERSREF, 0, 4, 0, true, false);
-    private final Field f135_IND_PAYMENT = Field.binary(s_IND_PAYMENT, 0, 4, 0, true, false);
     private final Field f137_SQLCA = Field.group(s_SQLCA, 0, 136);
     private final Field f140_SQLCODE = Field.binary(s_SQLCA, 12, 9, 0, true, true);
     private final Field f159_DFHCOMMAREA = Field.group(s_DFHCOMMAREA, 0, 32500);
@@ -504,7 +530,46 @@ public class Lgupdb01Service {
     private BigDecimal f130_DB2_C_VALUE;  // DB2-C-VALUE PIC 9(8) DISPLAY
     private String f131_DB2_C_CAUSE;  // DB2-C-CAUSE PIC X(255)
     private String f132_DB2_C_OBSERVATIONS;  // DB2-C-OBSERVATIONS PIC X(255)
+    // Indicator variables for columns which could return nulls
+    //   if these are not specified and SQL FETCH tries to return
+    //   null value for a listed column it will FAIL with SQLCODE=
+    private long f133_IND_BROKERID;  // IND-BROKERID PIC S9(4) BINARY
+    private long f134_IND_BROKERSREF;  // IND-BROKERSREF PIC S9(4) BINARY
+    private long f135_IND_PAYMENT;  // IND-PAYMENT PIC S9(4) BINARY
     private String f136_LGUPVS01;  // LGUPVS01 PIC X(8)
+    /** IND-BROKERID's bytes, its typed fields written into them first. */
+    private Field pack_f133_IND_BROKERID() {
+        Cobol.putBinary(Field.binary(s_IND_BROKERID, 0, 4, 0, true, false), f133_IND_BROKERID);
+        return Field.binary(s_IND_BROKERID, 0, 4, 0, true, false);
+    }
+
+    /** IND-BROKERID's typed fields, read back from its bytes (after a statement wrote them). */
+    private void unpack_f133_IND_BROKERID() {
+        f133_IND_BROKERID = Cobol.num(Field.binary(s_IND_BROKERID, 0, 4, 0, true, false), CS).longValue();
+    }
+
+    /** IND-BROKERSREF's bytes, its typed fields written into them first. */
+    private Field pack_f134_IND_BROKERSREF() {
+        Cobol.putBinary(Field.binary(s_IND_BROKERSREF, 0, 4, 0, true, false), f134_IND_BROKERSREF);
+        return Field.binary(s_IND_BROKERSREF, 0, 4, 0, true, false);
+    }
+
+    /** IND-BROKERSREF's typed fields, read back from its bytes (after a statement wrote them). */
+    private void unpack_f134_IND_BROKERSREF() {
+        f134_IND_BROKERSREF = Cobol.num(Field.binary(s_IND_BROKERSREF, 0, 4, 0, true, false), CS).longValue();
+    }
+
+    /** IND-PAYMENT's bytes, its typed fields written into them first. */
+    private Field pack_f135_IND_PAYMENT() {
+        Cobol.putBinary(Field.binary(s_IND_PAYMENT, 0, 4, 0, true, false), f135_IND_PAYMENT);
+        return Field.binary(s_IND_PAYMENT, 0, 4, 0, true, false);
+    }
+
+    /** IND-PAYMENT's typed fields, read back from its bytes (after a statement wrote them). */
+    private void unpack_f135_IND_PAYMENT() {
+        f135_IND_PAYMENT = Cobol.num(Field.binary(s_IND_PAYMENT, 0, 4, 0, true, false), CS).longValue();
+    }
+
 
     private CicsTask task;
     private final java.util.Map<String, Integer> handlers = new java.util.HashMap<>();
@@ -514,17 +579,9 @@ public class Lgupdb01Service {
     private Runnable caBack = () -> { };
 
     /** The program ends because of an abend: a LINKed program's COMMAREA writes stay its caller's. */
-    private Goback abended() {
-        if (task.level() > 1) {
-            caBack.run();
-        }
-        return new Goback();
-    }
+    private Goback abended() { return DetCics.abended(task, caBack, Goback::new); }
 
-    @SuppressWarnings("unchecked")
-    private <E> DetCics.Store<E> store(String name) {
-        throw new Hole("CICS file " + name + ": the program names no file the generated project stores");
-    }
+    private <E> DetCics.Store<E> store(String name) { return DetCics.noStore(task, name, CS); }
 
     private static final java.util.Map<String, Integer> PARAGRAPHS = java.util.Map.ofEntries(
             java.util.Map.entry("WRITE-ERROR-MESSAGE", 9),
@@ -539,41 +596,14 @@ public class Lgupdb01Service {
             java.util.Map.entry("MAINLINE", 0)
     );
 
-    private static int paragraph(String name) {
-        Integer i = PARAGRAPHS.get(name);
-        if (i == null) {
-            throw new IllegalStateException("no paragraph " + name);
-        }
-        return i;
-    }
+    private static int paragraph(String name) { return DetCics.paragraph(PARAGRAPHS, name); }
 
     /** A condition the command did not return in RESP: its HANDLE CONDITION label, or -1 (go on) when IGNOREd
      *  (#4414); else CICS's default action -- -1 for one whose default is to ignore it (#4413: EOC); else the
      *  ERROR label (#4502: IBM, HANDLE CONDITION: "if the default action for such a condition terminates the
      *  task abnormally, and the condition ERROR has been specified, the action for ERROR is taken"); else an
      *  abend, to this program's HANDLE ABEND exit or ending the task. */
-    private int condition(String cond) {
-        Integer h = handlers.get(cond);
-        if (h != null) {
-            return h;
-        }
-        if (DetCics.ignoredByDefault(cond)) {
-            return -1;
-        }
-        Integer error = handlers.get("ERROR");
-        if (error != null) {
-            return error;
-        }
-        String label = task.abendOnCondition(cond);
-        if (label == null) {
-            throw abended();
-        }
-        return paragraph(label);
-    }
-
-    private static int cx(CicsTask task, int whole) {
-        return task.eibcalen() == null ? whole : task.eibcalen();
-    }
+    private int condition(String cond) { return DetCics.resolveCondition(handlers, task, cond, PARAGRAPHS, this::abended); }
 
     private void in_Lgupvs01Dfhcommarea(Lgupvs01Dfhcommarea d, Storage s, int base) {
         if (d == null) {
@@ -638,25 +668,23 @@ public class Lgupdb01Service {
         return d;
     }
 
-    /** #4270 (X23): DFHCOMMAREA's whole record again, with what the task left in its EIBCALEN bytes. */
-    private void caWhole(byte[] whole) {
-        if (s_DFHCOMMAREA.bytes != whole) {
-            System.arraycopy(s_DFHCOMMAREA.bytes, 0, whole, 0, s_DFHCOMMAREA.bytes.length);
-            s_DFHCOMMAREA.bytes = whole;
-        }
-    }
-
 
     private final PolicyRepository policyRepository;
     private final EndowmentRepository endowmentRepository;
     private final HouseRepository houseRepository;
     private final MotorRepository motorRepository;
+    private final DatasetResolver datasets;
+    private final CobolFiles files;
+    private final MainframeClock clock;
 
-    public Lgupdb01Service(PolicyRepository policyRepository, EndowmentRepository endowmentRepository, HouseRepository houseRepository, MotorRepository motorRepository) {
+    public Lgupdb01Service(PolicyRepository policyRepository, EndowmentRepository endowmentRepository, HouseRepository houseRepository, MotorRepository motorRepository, DatasetResolver datasets, CobolFiles files, MainframeClock clock) {
         this.policyRepository = policyRepository;
         this.endowmentRepository = endowmentRepository;
         this.houseRepository = houseRepository;
         this.motorRepository = motorRepository;
+        this.datasets = datasets;
+        this.files = files;
+        this.clock = clock;
     }
 
     /** WORKING-STORAGE (and every storage) as its VALUE clauses set it: each entry point starts from here. */
@@ -756,6 +784,9 @@ public class Lgupdb01Service {
         f130_DB2_C_VALUE = new BigDecimal("0");
         f131_DB2_C_CAUSE = "                                                                                                                                                                                                                                                               ";
         f132_DB2_C_OBSERVATIONS = "                                                                                                                                                                                                                                                               ";
+        f133_IND_BROKERID = 0L;
+        f134_IND_BROKERSREF = 0L;
+        f135_IND_PAYMENT = 0L;
         f136_LGUPVS01 = "LGUPVS01";
         Cobol.moveFigurative(Figurative.ZEROS, f25_EM_SQLRC, CS);
     }
@@ -764,7 +795,7 @@ public class Lgupdb01Service {
      *  initial storage; RETURN-CODE. */
     public int runProgram() {
         initialState();
-        performDepth = 0;
+        resetPerform();
         try {
             perform(0, 9);
         } catch (Goback g) {
@@ -793,55 +824,18 @@ public class Lgupdb01Service {
             switch (task.aid() == null ? "" : task.aid()) {
                 default -> { }
             }
-            Object ca = task.hasCommarea() ? task.commarea(Object.class) : null;
-            int calen = 0;
-            if (ca instanceof Lgupdb01Dfhcommarea x) {
-                in_Lgupdb01Dfhcommarea(x, s_DFHCOMMAREA, 0);
-                caBack = () -> fill_Lgupdb01Dfhcommarea(x, s_DFHCOMMAREA, 0);
-                calen = cx(task, 32500);
-            }
-            s_DFHCOMMAREA.beyond = null;
-            if (ca instanceof byte[] cb0) {
-                byte[] cb = DetCics.commareaIn(cb0, CS);
-                System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));
-                if (cb.length > s_DFHCOMMAREA.bytes.length) {
-                    s_DFHCOMMAREA.beyond = java.util.Arrays.copyOfRange(cb, s_DFHCOMMAREA.bytes.length, cb.length);
-                }
-                calen = cx(task, cb.length);
-            }
-            byte[] raw = task.linkArea();
-            if (raw != null) {
-                System.arraycopy(raw, 0, s_DFHCOMMAREA.bytes, 0, Math.min(raw.length, s_DFHCOMMAREA.bytes.length));
-                int keep = s_DFHCOMMAREA.bytes.length;
-                s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;
-                Runnable typed = caBack;
-                caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };
-            }
-            byte[] caWhole = null;
-            if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {
-                caWhole = s_DFHCOMMAREA.bytes;
-                s_DFHCOMMAREA.bytes = java.util.Arrays.copyOf(caWhole, calen);
-                Runnable typed = caBack;
-                byte[] whole = caWhole;
-                caBack = () -> { caWhole(whole); typed.run(); };
-            }
-            Cobol.store(f253_EIBCALEN, BigDecimal.valueOf(calen), false, CS);
-            try {
+            CommareaBinding ca = CommareaBinding.of(task, s_DFHCOMMAREA, CS)
+                    .typed(Lgupdb01Dfhcommarea.class, 32500, (dto, area) -> in_Lgupdb01Dfhcommarea(dto, area, 0), (dto, area) -> fill_Lgupdb01Dfhcommarea(dto, area, 0))
+                    .bind();
+            caBack = ca::toCaller;
+            Cobol.store(f253_EIBCALEN, BigDecimal.valueOf(ca.calen()), false, CS);
+            ca.run(() -> {
                 try {
                     perform(0, 9);
                 } catch (Goback g) {
                     // RETURN / XCTL / an abend ended the program
                 }
-            } catch (IndexOutOfBoundsException e) {
-                if (caWhole == null) {
-                    throw e;
-                }
-                throw new DetCics.PastFrom("COMMAREA past EIBCALEN (" + calen + " bytes): not modelled");
-            } finally {
-                if (caWhole != null) {
-                    caWhole(caWhole);
-                }
-            }
+            });
             if (!task.ended()) {
                 caBack.run();
                 task.returnTransid(null, null);  // a GOBACK is a RETURN
@@ -873,75 +867,37 @@ public class Lgupdb01Service {
 
     /** The bytes the last byte-carrying handleLink's program left in the LINK COMMAREA (a copy; null: it
      *  took none -- its DTO is the COMMAREA). @facade-helper */
-    public byte[] lastLinkBytes() {
-        return lastLinkBytes == null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);
+    public byte[] lastLinkBytes() { return DetCics.copyBytes(lastLinkBytes); }
+
+
+    private static Dd dd(List<Dd> dds, String name) {
+        return dds.stream().filter(d -> name.equals(d.name())).findFirst().orElse(null);
     }
 
-
-    /** GOBACK / STOP RUN. */
-    private static final class Goback extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
-        Goback() {
-            super(null, null, false, false);
-        }
-    }
-
-    /** The active PERFORMs' last paragraphs, outermost first. */
-    private int[] performThru = new int[64];
-    private int performDepth = 0;
-
-    /** Control reached the end of an outer active PERFORM's range: that PERFORM returns (`depth`). */
-    private static final class PerformExit extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-        final int depth;
-
-        PerformExit(int depth) {
-            super(null, null, false, false);
-            this.depth = depth;
-        }
-    }
-
-    /** PERFORM from THRU thru. When control falls off the end of a paragraph, the innermost active PERFORM
-     *  whose range ends there returns -- this one, or an outer one a GO TO reached the end of, abandoning
-     *  the PERFORMs inside it (GnuCOBOL, as IBM: test_det_programs.py, GOTOOUT). */
-    private void perform(int from, int thru) {
-        int mine = performDepth;
-        if (mine == performThru.length) {
-            performThru = java.util.Arrays.copyOf(performThru, mine * 2);
-        }
-        performThru[performDepth++] = thru;
+    /** The batch entry. */
+    public int runBatch(List<Dd> dds, String parm) {
+        boolean truncBefore = Cobol.swapTruncBinary(true);  // TRUNC(STD)
+        boolean pfdBefore = Cobol.swapNumprocPfd(false);  // NUMPROC(NOPFD)
         try {
-            int i = from;
-            while (true) {
-                int next = run(i);
-                boolean jumped = (next & GOTO) != 0;
-                next &= ~GOTO;
-                if (!jumped) {
-                    if (i == thru) {
-                        return;
-                    }
-                    for (int d = mine - 1; d >= 0; d--) {
-                        if (performThru[d] == i) {
-                            throw new PerformExit(d);
-                        }
-                    }
-                }
-                if (next >= 10) {
-                    throw new Goback();
-                }
-                i = next;
+            DetSql.closeAll();  // a step's cursors are its own
+            initialState();
+            try {
+                perform(0, 9);
+            } catch (Goback g) {
+                // the program ended
             }
-        } catch (PerformExit e) {
-            if (e.depth != mine) {
-                throw e;
-            }
+            return Cobol.num(f277_GG_RETURN_CODE, CS).intValue();
         } finally {
-            performDepth = mine;
+            Cobol.swapTruncBinary(truncBefore);
+            Cobol.swapNumprocPfd(pfdBefore);
         }
     }
 
-    private int run(int i) {
+    @Override
+    protected int paragraphCount() { return 10; }
+
+    @Override
+    protected int run(int i) {
         switch (i) {
             case 0: return p0();
             case 1: return p1();
@@ -959,6 +915,8 @@ public class Lgupdb01Service {
 
     /** MAINLINE. */
     private int p0() {
+        // Common code                                                    *
+        // initialize working storage variables
         // INITIALIZE WS-HEADER
         Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_HEADER.storage(), f1_WS_HEADER.offset() + 0, 16, false), CS);
         Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_HEADER.storage(), f1_WS_HEADER.offset() + 16, 4, false), CS);
@@ -967,6 +925,7 @@ public class Lgupdb01Service {
         Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_HEADER.storage(), f1_WS_HEADER.offset() + 31, 1, false), CS);
         Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f1_WS_HEADER.storage(), f1_WS_HEADER.offset() + 40, 4, 0, true, false), CS);
         Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_HEADER.storage(), f1_WS_HEADER.offset() + 42, 1, false), CS);
+        // set up general variable
         // MOVE EIBTRNID TO WS-TRANSID
         Cobol.move(f248_EIBTRNID, f3_WS_TRANSID, CS);
         // MOVE EIBTRMID TO WS-TERMID
@@ -975,6 +934,7 @@ public class Lgupdb01Service {
         Cobol.move(f249_EIBTASKN, f5_WS_TASKNUM, CS);
         // MOVE SPACES TO WS-RETRY
         Cobol.moveFigurative(Figurative.SPACES, f9_WS_RETRY, CS);
+        // initialize DB2 host variables
         // INITIALIZE DB2-POLICY
         Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f72_DB2_POLICY.storage(), f72_DB2_POLICY.offset() + 0, 1, false), CS);
         Cobol.moveFigurative(Figurative.ZEROS, Field.zoned(f72_DB2_POLICY.storage(), f72_DB2_POLICY.offset() + 1, 10, 0, false, false, false), CS);
@@ -997,6 +957,8 @@ public class Lgupdb01Service {
         Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f35_DB2_IN_INTEGERS.storage(), f35_DB2_IN_INTEGERS.offset() + 32, 4, 0, true, false), CS);
         Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f35_DB2_IN_INTEGERS.storage(), f35_DB2_IN_INTEGERS.offset() + 34, 9, 0, true, false), CS);
         Cobol.moveFigurative(Figurative.ZEROS, Field.binary(f35_DB2_IN_INTEGERS.storage(), f35_DB2_IN_INTEGERS.offset() + 38, 9, 0, true, false), CS);
+        // Check commarea and obtain required details                     *
+        // If NO commarea received issue an ABEND
         // IF EIBCALEN IS EQUAL TO ZERO
         if (Cobol.num(f253_EIBCALEN, CS).compareTo(BigDecimal.ZERO) == 0) {
             // MOVE ' NO COMMAREA RECEIVED' TO EM-VARIABLE
@@ -1008,25 +970,31 @@ public class Lgupdb01Service {
             if (exit1 == null) throw abended();
             if (true) return GOTO | paragraph(exit1);
         }
+        // initialize commarea return code to zero
         // MOVE '00' TO CA-RETURN-CODE
         Cobol.move("00", f161_CA_RETURN_CODE, CS);
         // MOVE EIBCALEN TO WS-CALEN
         Cobol.move(f253_EIBCALEN, f8_WS_CALEN, CS);
         // SET WS-ADDR-DFHCOMMAREA TO ADDRESS OF DFHCOMMAREA
         // the pointer is never read (write_only_pointers): no effect any output can show
+        // Convert commarea customer & policy nums to DB2 integer format
         // MOVE CA-CUSTOMER-NUM TO DB2-CUSTOMERNUM-INT
         Cobol.move(f162_CA_CUSTOMER_NUM, f36_DB2_CUSTOMERNUM_INT, CS);
         // MOVE CA-POLICY-NUM TO DB2-POLICYNUM-INT
         Cobol.move(f182_CA_POLICY_NUM, f37_DB2_POLICYNUM_INT, CS);
+        // and save in error msg field incase required
         // MOVE CA-CUSTOMER-NUM TO EM-CUSNUM
         Cobol.move(f162_CA_CUSTOMER_NUM, f20_EM_CUSNUM, CS);
         // MOVE CA-POLICY-NUM TO EM-POLNUM
         Cobol.move(f182_CA_POLICY_NUM, f22_EM_POLNUM, CS);
+        // Check which policy type is being requested                     *
+        //   and check commarea length                                    *
+        //    Call procedure to update required tables
         // PERFORM UPDATE-POLICY-DB2-INFO
         perform(4, 4);
         // EXEC CICS LINK Program(LGUPVS01) Commarea(DFHCOMMAREA) LENGTH(225) END-EXEC
         Storage cw4 = Cobol.commarea(f159_DFHCOMMAREA, 32500);
-        Lgupvs01Dfhcommarea ca3 = out_Lgupvs01Dfhcommarea(cw4, 0);
+        Lgupvs01Dfhcommarea ca3 = out_Lgupvs01Dfhcommarea(Cobol.commarea(f159_DFHCOMMAREA, 32500), 0);
         String lr2 = task.link(f136_LGUPVS01.strip(), ca3, 225, cw4.bytes);
         if ("NORMAL".equals(lr2)) {
             if (!task.linkAreaBack()) { in_Lgupvs01Dfhcommarea(ca3, cw4, 0); }
@@ -1044,6 +1012,7 @@ public class Lgupdb01Service {
         return 1;
     }
 
+    // Return to caller
     /** END-PROGRAM. */
     private int p1() {
         // EXEC CICS RETURN END-EXEC
@@ -1059,6 +1028,10 @@ public class Lgupdb01Service {
         return 3;
     }
 
+    // Fetch a row from Policy tables using POLICY-CURSOR             *
+    //   Host variables specified on INTO statement must correspond   *
+    //   in order and size to columns specified on SELECT statement   *
+    //   in CURSOR defintion.                                         *
     /** FETCH-DB2-POLICY-ROW. */
     private int p3() {
         // MOVE ' FETCH ROW ' TO EM-SQLREQ
@@ -1066,14 +1039,26 @@ public class Lgupdb01Service {
         // EXEC SQL FETCH POLICY_CURSOR INTO :DB2-ISSUEDATE, :DB2-EXPIRYDATE, :DB2-LASTCHANGED, :DB2-BROKERID-INT INDICATOR :IND-BROKERID, :DB2-BROKERSREF INDICA
         java.util.Map<String, Object> sqlRow7 = DetSql.fetch(f137_SQLCA, "LGUPDB01:230", "POLICY_CURSOR", CS);
         if (sqlRow7 != null) {
-            DetSql.into(f137_SQLCA, sqlRow7, "XXXNXN", new Field[] {f76_DB2_ISSUEDATE, f77_DB2_EXPIRYDATE, f78_DB2_LASTCHANGED, f38_DB2_BROKERID_INT, f80_DB2_BROKERSREF, f39_DB2_PAYMENT_INT}, new Field[] {null, null, null, null, null, null}, new Field[] {null, null, null, f133_IND_BROKERID, f134_IND_BROKERSREF, f135_IND_PAYMENT}, CS);
+            DetSql.into(f137_SQLCA, sqlRow7, "XXXNXN", new Field[] {f76_DB2_ISSUEDATE, f77_DB2_EXPIRYDATE, f78_DB2_LASTCHANGED, f38_DB2_BROKERID_INT, f80_DB2_BROKERSREF, f39_DB2_PAYMENT_INT}, new Field[] {null, null, null, null, null, null}, new Field[] {null, null, null, pack_f133_IND_BROKERID(), pack_f134_IND_BROKERSREF(), pack_f135_IND_PAYMENT()}, CS);
+            unpack_f133_IND_BROKERID();
+            unpack_f134_IND_BROKERSREF();
+            unpack_f135_IND_PAYMENT();
         }
         // EXIT
         return 4;
     }
 
+    // 1) Use SELECT FOR UPDATE to obtain a lock on the row in the    *
+    //    policy table, check that Timestamp in database matches that *
+    //    received in commarea:                                       *
+    // 2a) if not: unlock DB2 record, abandon update & return to user *
+    // 2b) if match: update policy specific table with data from      *
+    //     commarea                                                   *
+    // 3) update policy table with data from commarea and new         *
+    //    timestamp (which releases row lock on policy table)         *
     /** UPDATE-POLICY-DB2-INFO. */
     private int p4() {
+        // Open the cursor.
         // MOVE ' OPEN PCURSOR ' TO EM-SQLREQ
         Cobol.move(" OPEN   PCURSOR ", f23_EM_SQLREQ, CS);
         // EXEC SQL OPEN POLICY_CURSOR END-EXEC
@@ -1104,25 +1089,37 @@ public class Lgupdb01Service {
             task.returnTransid(null, null);
             if (true) throw new Goback();
         }
+        // Fetch the first row (we only expect one matching row)
         // PERFORM FETCH-DB2-POLICY-ROW
         perform(3, 3);
         // IF SQLCODE = 0
         if (Cobol.num(f140_SQLCODE, CS).compareTo(D0) == 0) {
+            // Fetch was successful
+            // Compare timestamp in commarea with that in DB2
             // IF CA-LASTCHANGED EQUAL TO DB2-LASTCHANGED
             if (Cobol.compare(f186_CA_LASTCHANGED, f78_DB2_LASTCHANGED, CS) == 0) {
+                // Select for Update and Update specific policy type table   *
                 // EVALUATE CA-REQUEST-ID
                 if ((Cobol.compare(f160_CA_REQUEST_ID, "01UEND", CS) == 0)) {
+                    // ** Endowment ***
+                    // Call routine to update Endowment table
                     // PERFORM UPDATE-ENDOW-DB2-INFO
                     perform(6, 6);
                 } else if ((Cobol.compare(f160_CA_REQUEST_ID, "01UHOU", CS) == 0)) {
+                    // ** House ***
+                    // Call routine to update Housetable
                     // PERFORM UPDATE-HOUSE-DB2-INFO
                     perform(7, 7);
                 } else if ((Cobol.compare(f160_CA_REQUEST_ID, "01UMOT", CS) == 0)) {
+                    // ** Motor ***
+                    // Call routine to update Motor table
                     // PERFORM UPDATE-MOTOR-DB2-INFO
                     perform(8, 8);
                 }
                 // IF CA-RETURN-CODE NOT EQUAL '00'
                 if (!(Cobol.compare(f161_CA_RETURN_CODE, "00", CS) == 0)) {
+                    // Update policy type specific table has failed
+                    // So close cursor and return
                     // PERFORM CLOSE-PCURSOR
                     perform(5, 5);
                     // EXEC CICS RETURN END-EXEC
@@ -1130,10 +1127,13 @@ public class Lgupdb01Service {
                     task.returnTransid(null, null);
                     if (true) throw new Goback();
                 }
+                // Now update Policy table and set new timestamp           *
+                // Move numeric commarea fields to integer format
                 // MOVE CA-BROKERID TO DB2-BROKERID-INT
                 Cobol.move(f187_CA_BROKERID, f38_DB2_BROKERID_INT, CS);
                 // MOVE CA-PAYMENT TO DB2-PAYMENT-INT
                 Cobol.move(f189_CA_PAYMENT, f39_DB2_PAYMENT_INT, CS);
+                // Update policy table details
                 // MOVE ' UPDATE POLICY ' TO EM-SQLREQ
                 Cobol.move(" UPDATE POLICY  ", f23_EM_SQLREQ, CS);
                 // EXEC SQL UPDATE POLICY SET ISSUEDATE = :CA-ISSUE-DATE, EXPIRYDATE = :CA-EXPIRY-DATE, LASTCHANGED = CURRENT TIMESTAMP , BROKERID = :DB2-BROKERID-INT, B
@@ -1143,6 +1143,7 @@ public class Lgupdb01Service {
                 sqlParams9.put("db2BrokeridInt", DetSql.numIn(f38_DB2_BROKERID_INT, CS));
                 sqlParams9.put("caBrokersref", DetSql.charIn(f188_CA_BROKERSREF, CS));
                 DetSql.updateCurrent(f137_SQLCA, "LGUPDB01:318", "POLICY_CURSOR", rid -> { sqlParams9.put("ggRid", rid); return policyRepository.updateL318Lgupdb01(sqlParams9); }, CS);
+                // get value of assigned Timestamp for return in commarea
                 // EXEC SQL SELECT LASTCHANGED INTO :CA-LASTCHANGED FROM POLICY WHERE POLICYNUMBER = :DB2-POLICYNUM-INT END-EXEC
                 java.util.Map<String, Object> sqlParams10 = new java.util.HashMap<>();
                 sqlParams10.put("db2PolicynumInt", DetSql.numIn(f37_DB2_POLICYNUM_INT, CS));
@@ -1152,6 +1153,7 @@ public class Lgupdb01Service {
                 }
                 // IF SQLCODE NOT EQUAL 0
                 if (!(Cobol.num(f140_SQLCODE, CS).compareTo(D0) == 0)) {
+                    // Non-zero SQLCODE from Update of policy table
                     // EXEC CICS SYNCPOINT ROLLBACK END-EXEC
                     int[] planned12 = task.planned("ROLLBACK", "-");
                     if (planned12[0] == 0) task.rollback();
@@ -1163,10 +1165,12 @@ public class Lgupdb01Service {
                     }
                     // MOVE '90' TO CA-RETURN-CODE
                     Cobol.move("90", f161_CA_RETURN_CODE, CS);
+                    // Write error message to TD QUEUE(CSMT)
                     // PERFORM WRITE-ERROR-MESSAGE
                     perform(9, 9);
                 }
             } else {
+                // Timestamps do not match (policy table v commarea)
                 // MOVE '02' TO CA-RETURN-CODE
                 Cobol.move("02", f161_CA_RETURN_CODE, CS);
             }
@@ -1178,10 +1182,12 @@ public class Lgupdb01Service {
             } else {
                 // MOVE '90' TO CA-RETURN-CODE
                 Cobol.move("90", f161_CA_RETURN_CODE, CS);
+                // Write error message to TD QUEUE(CSMT)
                 // PERFORM WRITE-ERROR-MESSAGE
                 perform(9, 9);
             }
         }
+        // Now close the Cursor and we're done!
         // PERFORM CLOSE-PCURSOR
         perform(5, 5);
         return 5;
@@ -1189,6 +1195,7 @@ public class Lgupdb01Service {
 
     /** CLOSE-PCURSOR. */
     private int p5() {
+        // Now close the Cursor and we're done!
         // MOVE ' CLOSE PCURSOR' TO EM-SQLREQ
         Cobol.move(" CLOSE  PCURSOR", f23_EM_SQLREQ, CS);
         // EXEC SQL CLOSE POLICY_CURSOR END-EXEC
@@ -1220,8 +1227,11 @@ public class Lgupdb01Service {
         return 6;
     }
 
+    // Update row in Endowment table which matches customer and       *
+    // policy number requested.                                       *
     /** UPDATE-ENDOW-DB2-INFO. */
     private int p6() {
+        // Move numeric commarea fields to DB2 Integer formats
         // MOVE CA-E-TERM TO DB2-E-TERM-SINT
         Cobol.move(f196_CA_E_TERM, f40_DB2_E_TERM_SINT, CS);
         // MOVE CA-E-SUM-ASSURED TO DB2-E-SUMASSURED-INT
@@ -1241,6 +1251,7 @@ public class Lgupdb01Service {
         DetSql.update(f137_SQLCA, "LGUPDB01:394", () -> endowmentRepository.updateL394Lgupdb01(sqlParams14), true, CS);
         // IF SQLCODE NOT EQUAL 0
         if (!(Cobol.num(f140_SQLCODE, CS).compareTo(D0) == 0)) {
+            // Non-zero SQLCODE from UPDATE statement
             // IF SQLCODE EQUAL 100
             if (Cobol.num(f140_SQLCODE, CS).compareTo(D100) == 0) {
                 // MOVE '01' TO CA-RETURN-CODE
@@ -1248,6 +1259,7 @@ public class Lgupdb01Service {
             } else {
                 // MOVE '90' TO CA-RETURN-CODE
                 Cobol.move("90", f161_CA_RETURN_CODE, CS);
+                // Write error message to TD QUEUE(CSMT)
                 // PERFORM WRITE-ERROR-MESSAGE
                 perform(9, 9);
             }
@@ -1256,8 +1268,11 @@ public class Lgupdb01Service {
         return 7;
     }
 
+    // Update row in House table which matches customer and           *
+    // policy number requested.                                       *
     /** UPDATE-HOUSE-DB2-INFO. */
     private int p7() {
+        // Move numeric commarea fields to DB2 Integer formats
         // MOVE CA-H-BEDROOMS TO DB2-H-BEDROOMS-SINT
         Cobol.move(f202_CA_H_BEDROOMS, f42_DB2_H_BEDROOMS_SINT, CS);
         // MOVE CA-H-VALUE TO DB2-H-VALUE-INT
@@ -1276,6 +1291,7 @@ public class Lgupdb01Service {
         DetSql.update(f137_SQLCA, "LGUPDB01:431", () -> houseRepository.updateL431Lgupdb01(sqlParams15), true, CS);
         // IF SQLCODE NOT EQUAL 0
         if (!(Cobol.num(f140_SQLCODE, CS).compareTo(D0) == 0)) {
+            // Non-zero SQLCODE from UPDATE statement
             // IF SQLCODE = 100
             if (Cobol.num(f140_SQLCODE, CS).compareTo(D100) == 0) {
                 // MOVE '01' TO CA-RETURN-CODE
@@ -1283,6 +1299,7 @@ public class Lgupdb01Service {
             } else {
                 // MOVE '90' TO CA-RETURN-CODE
                 Cobol.move("90", f161_CA_RETURN_CODE, CS);
+                // Write error message to TD QUEUE(CSMT)
                 // PERFORM WRITE-ERROR-MESSAGE
                 perform(9, 9);
             }
@@ -1291,8 +1308,11 @@ public class Lgupdb01Service {
         return 8;
     }
 
+    // Update row in Motor table which matches customer and           *
+    // policy number requested.                                       *
     /** UPDATE-MOTOR-DB2-INFO. */
     private int p8() {
+        // Move numeric commarea fields to DB2 Integer formats
         // MOVE CA-M-CC TO DB2-M-CC-SINT
         Cobol.move(f214_CA_M_CC, f45_DB2_M_CC_SINT, CS);
         // MOVE CA-M-VALUE TO DB2-M-VALUE-INT
@@ -1318,6 +1338,7 @@ public class Lgupdb01Service {
         DetSql.update(f137_SQLCA, "LGUPDB01:469", () -> motorRepository.updateL469Lgupdb01(sqlParams16), true, CS);
         // IF SQLCODE NOT EQUAL 0
         if (!(Cobol.num(f140_SQLCODE, CS).compareTo(D0) == 0)) {
+            // Non-zero SQLCODE from UPDATE statement
             // IF SQLCODE EQUAL 100
             if (Cobol.num(f140_SQLCODE, CS).compareTo(D100) == 0) {
                 // MOVE '01' TO CA-RETURN-CODE
@@ -1325,6 +1346,7 @@ public class Lgupdb01Service {
             } else {
                 // MOVE '90' TO CA-RETURN-CODE
                 Cobol.move("90", f161_CA_RETURN_CODE, CS);
+                // Write error message to TD QUEUE(CSMT)
                 // PERFORM WRITE-ERROR-MESSAGE
                 perform(9, 9);
             }
@@ -1333,10 +1355,15 @@ public class Lgupdb01Service {
         return 9;
     }
 
+    // Procedure to write error message to Queues                     *
+    //   message will include Date, Time, Program Name, Customer      *
+    //   Number, Policy Number and SQLCODE.                           *
     /** WRITE-ERROR-MESSAGE. */
     private int p9() {
+        // Save SQLCODE in message
         // MOVE SQLCODE TO EM-SQLRC
         Cobol.move(f140_SQLCODE, f25_EM_SQLRC, CS);
+        // Obtain and format current time and date
         // EXEC CICS ASKTIME ABSTIME(WS-ABSTIME) END-EXEC
         Cobol.store(f10_WS_ABSTIME, BigDecimal.valueOf(task.asktime()), false, CS);
         // EXEC CICS FORMATTIME ABSTIME(WS-ABSTIME) MMDDYYYY(WS-DATE) TIME(WS-TIME) END-EXEC
@@ -1346,9 +1373,10 @@ public class Lgupdb01Service {
         Cobol.move(f12_WS_DATE, f14_EM_DATE, CS);
         // MOVE WS-TIME TO EM-TIME
         Cobol.move(f11_WS_TIME, f16_EM_TIME, CS);
+        // Write output message to TDQ
         // EXEC CICS LINK PROGRAM('LGSTSQ') COMMAREA(ERROR-MSG) LENGTH(LENGTH OF ERROR-MSG) END-EXEC
         Storage cw19 = Cobol.commarea(f13_ERROR_MSG, 90);
-        LgstsqDfhcommarea ca18 = out_LgstsqDfhcommarea(cw19, 0);
+        LgstsqDfhcommarea ca18 = out_LgstsqDfhcommarea(Cobol.commarea(f13_ERROR_MSG, 90), 0);
         String lr17 = task.link("LGSTSQ".strip(), ca18, BigDecimal.valueOf(87).intValue(), cw19.bytes);
         if ("NORMAL".equals(lr17)) {
             if (!task.linkAreaBack()) { in_LgstsqDfhcommarea(ca18, cw19, 0); }
@@ -1363,6 +1391,7 @@ public class Lgupdb01Service {
             int to = condition(DetCics.condition(DetCics.resp(lr17)));
             if (to >= 0) return GOTO | to;
         }
+        // Write 90 bytes or as much as we have of commarea to TDQ
         // IF EIBCALEN > 0 THEN
         if (Cobol.num(f253_EIBCALEN, CS).compareTo(D0) > 0) {
             // IF EIBCALEN < 91 THEN
@@ -1370,8 +1399,8 @@ public class Lgupdb01Service {
                 // MOVE DFHCOMMAREA(1:EIBCALEN) TO CA-DATA
                 Cobol.move(f159_DFHCOMMAREA.ref(1, Integer.valueOf(Cobol.num(f253_EIBCALEN, CS).intValue())), f28_CA_DATA, CS);
                 // EXEC CICS LINK PROGRAM('LGSTSQ') COMMAREA(CA-ERROR-MSG) LENGTH(LENGTH OF CA-ERROR-MSG) END-EXEC
-                Storage cw23 = Cobol.commarea(f26_CA_ERROR_MSG, 99);
-                LgstsqDfhcommarea ca22 = out_LgstsqDfhcommarea(cw23, 0);
+                Storage cw23 = Cobol.commarea(f26_CA_ERROR_MSG, Math.max(90, Math.min(BigDecimal.valueOf(99).intValue(), 32763)));
+                LgstsqDfhcommarea ca22 = out_LgstsqDfhcommarea(Cobol.commarea(f26_CA_ERROR_MSG, Math.max(90, Math.min(BigDecimal.valueOf(99).intValue(), 32763))), 0);
                 String lr21 = task.link("LGSTSQ".strip(), ca22, BigDecimal.valueOf(99).intValue(), cw23.bytes);
                 if ("NORMAL".equals(lr21)) {
                     if (!task.linkAreaBack()) { in_LgstsqDfhcommarea(ca22, cw23, 0); }
@@ -1390,8 +1419,8 @@ public class Lgupdb01Service {
                 // MOVE DFHCOMMAREA(1:90) TO CA-DATA
                 Cobol.move(f159_DFHCOMMAREA.ref(1, Integer.valueOf(90)), f28_CA_DATA, CS);
                 // EXEC CICS LINK PROGRAM('LGSTSQ') COMMAREA(CA-ERROR-MSG) LENGTH(LENGTH OF CA-ERROR-MSG) END-EXEC
-                Storage cw27 = Cobol.commarea(f26_CA_ERROR_MSG, 99);
-                LgstsqDfhcommarea ca26 = out_LgstsqDfhcommarea(cw27, 0);
+                Storage cw27 = Cobol.commarea(f26_CA_ERROR_MSG, Math.max(90, Math.min(BigDecimal.valueOf(99).intValue(), 32763)));
+                LgstsqDfhcommarea ca26 = out_LgstsqDfhcommarea(Cobol.commarea(f26_CA_ERROR_MSG, Math.max(90, Math.min(BigDecimal.valueOf(99).intValue(), 32763))), 0);
                 String lr25 = task.link("LGSTSQ".strip(), ca26, BigDecimal.valueOf(99).intValue(), cw27.bytes);
                 if ("NORMAL".equals(lr25)) {
                     if (!task.linkAreaBack()) { in_LgstsqDfhcommarea(ca26, cw27, 0); }

@@ -280,3 +280,40 @@ def test_c_explicit_casts_still_count_after_the_declarator_exclusion(src: str):
 )
 def test_c_cross_family_negative_controls(family: str, src: str):
     assert _hits(family, src) == 0
+
+
+# #11123: a cast whose type is a function or array pointer, or an elaborated name
+@pytest.mark.parametrize(
+    "src",
+    [
+        "x = (void (*)(int))p;\n",
+        "f = (void *(*)(void))do_eval;\n",
+        "qsort(a, n, s, (int(*)(const void*, const void*))cmp);\n",
+        "((void(*)(char *))(op[j].arg))(1);\n",
+        "x = (int (WINAPI *)(int))p;\n",
+        "h = (void (CALLBACK*)(int))&fn;\n",
+        "a = (char (*)[10])buf;\n",
+        "f((void (*)(void (*)(int)))g);\n",
+        "c = (enum color)x;\n",
+    ],
+)
+def test_c_function_pointer_and_elaborated_casts_count_once(src: str):
+    assert _hits("explicit_casts", src) == 1, src
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        "void (*signal(int sig, void (*func)(int)))(int);\n",
+        "typedef void (*fn)(int);\n",
+        "int (*handlers[4])(void);\n",
+        "void f(void (*)(int));\n",
+        "n = sizeof(void (*)(int));\n",
+        "x = (a * b)(c);\n",
+        "x = (*fp)(1);\n",
+        'log("(void (*)(int))p");\n',
+        "// x = (void (*)(int))p;\n",
+    ],
+)
+def test_c_function_pointer_declarations_are_not_casts(src: str):
+    assert _hits("explicit_casts", src) == 0, src

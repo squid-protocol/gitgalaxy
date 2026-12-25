@@ -156,6 +156,10 @@ TD_READ_FAULTS = ("IOERR", "QBUSY")
 TD_READ_COMMAND = (
     "READQ-TD"  # not in FAULT_COMMANDS: the strengthening loop plans from that list, with a NOTAUTH it cannot give here
 )
+# #11717: READQ TS's IOERR ("an input/output error"; no RESP2 is planned): nothing is read and the queue's NEXT position stays.
+# IBM's other READQ TS conditions this stub gives (QIDERR, ITEMERR, LENGERR) follow from the queue and the call.
+TS_READ_FAULTS = ("IOERR",)
+TS_READ_COMMAND = "READQ-TS"  # not in FAULT_COMMANDS, as TD_READ_COMMAND
 
 
 def _file_fault_resp2(sc: dict[str, Any], f: dict[str, Any], cmd: str, resp2: int) -> int:
@@ -230,7 +234,9 @@ UI_FAULT_CONDITIONS: dict[str, dict[str, tuple[int, ...]]] = {
     # lists TERMERR (a session error, RESP2 none) for that SEND, so TERMERR is planned only on a program that codes a plain SEND
     "SEND-TEXT": {"TSIOERR": (), "INVREQ": (200,), "LENGERR": (), "TERMERR": ()},
     "RETURN": {"INVREQ": (1, 2, 4, 200), "LENGERR": (11, 26, 27)},
-    "SYNCPOINT": {"INVREQ": (200,)},
+    # #11193: ROLLEDBACK (a remote system cannot commit; no RESP2; all changes backed out). The stubs do not back out on an
+    # injected fault, so plan it only on a SYNCPOINT whose default action (abend) does: no RESP and no HANDLE (X71)
+    "SYNCPOINT": {"INVREQ": (200,), "ROLLEDBACK": ()},
     "ROLLBACK": {"INVREQ": (200,)},
     # #6271 (X72): DELAY -- EXPIRED (a TIME already past; no RESP2) and INVREQ RESP2 4 / 5 / 6 / 22 (hours / minutes / seconds /
     # milliseconds out of range). IBM's NORMAL RESP2 23 (cancelled by another task) needs a second task: refused (X72)
@@ -444,19 +450,24 @@ def fault_lines(sc: dict[str, Any]) -> list[str]:
         refused_file = (
             cmd in FILE_FAULT_COMMANDS and f.get("resp") in FILE_FAULT_REFUSED
         )  # named in X49, not just unknown
-        if (cmd not in FAULT_COMMANDS and cmd != TD_READ_COMMAND) or (
+        if (cmd not in (*FAULT_COMMANDS, TD_READ_COMMAND, TS_READ_COMMAND)) or (
             f.get("resp") not in ec.CICS_RESP
             and not refused_file
             and f.get("resp") not in UI_FAULT_CONDITIONS.get(cmd, {})
         ):
             raise ec.Unsupported(
-                f"scenario {sc['name']}: fault {f} ({'/'.join((*FAULT_COMMANDS, TD_READ_COMMAND))} with a ec.CICS_RESP condition)"
+                f"scenario {sc['name']}: fault {f} ({'/'.join((*FAULT_COMMANDS, TD_READ_COMMAND, TS_READ_COMMAND))} with a ec.CICS_RESP condition)"
             )
         resp2 = int(f.get("resp2", 0))
         if cmd == TD_READ_COMMAND and (f["resp"] not in TD_READ_FAULTS or resp2):
             raise ec.Unsupported(
                 f"scenario {sc['name']}: fault {f}: READQ TD is planned with {'/'.join(TD_READ_FAULTS)} and no RESP2 only "
                 "(IBM states none; the other conditions follow from the queue, register X61, refused)"
+            )
+        if cmd == TS_READ_COMMAND and (f["resp"] not in TS_READ_FAULTS or resp2):
+            raise ec.Unsupported(
+                f"scenario {sc['name']}: fault {f}: READQ TS is planned with {'/'.join(TS_READ_FAULTS)} and no RESP2 only "
+                "(its other conditions follow from the queue and the call, refused)"
             )
         if cmd in UI_FAULT_CONDITIONS:
             resp2 = _ui_fault_resp2(sc, f, cmd, resp2)

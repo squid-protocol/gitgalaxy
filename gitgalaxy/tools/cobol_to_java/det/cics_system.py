@@ -7,6 +7,7 @@ import re
 from typing import TYPE_CHECKING, Any
 
 from gitgalaxy.standards.cics.commands.task import DATE_FORMS, NUMBER_FORMS
+from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     CicsError,
     _arg,
@@ -14,6 +15,19 @@ from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     _requires,
     jstr,
 )
+
+
+def _digit_text(form: str, sep: str) -> tuple[int, frozenset[int]] | None:
+    """#10822: (length, offsets of its digits) of the text FORMATTIME writes for `form` with the Java separator `sep`;
+    None when the separator is a data item's or a literal of the program's (its length and bytes are not proved)."""
+    if sep not in ('""', '"/"', '":"'):
+        return None
+    gap, at = len(sep) - 2, 0
+    digits: set[int] = set()
+    for part in re.finditer(r"(.)\1*", form):  # YYYYDDD: 4 digits, then 3
+        digits.update(range(at, at + len(part.group())))
+        at += len(part.group()) + gap
+    return at - gap, frozenset(digits)
 
 
 class SystemCommands:
@@ -30,25 +44,36 @@ class SystemCommands:
         def __getattr__(self, name: str) -> Any:
             """The members `Cics` defines, for the type checker."""
 
+    def text_kinds(self, text: str, sep: str) -> tuple[str, ...] | None:
+        """#10822: a typed number stays typed under a FORMATTIME text of digits alone (no separator) when it is an
+        unsigned DISPLAY integer named itself; None: `receiver`'s own rule (typed text only)."""
+        return ("X", "NUM") if sep == '""' and self.g.digit_receiver(self.ref(text)) else None
+
     def dispatch_system(self, words: list[str], verb: str, key: str, opts: dict, ind: str) -> list[str] | None:  # noqa: ARG002
         """The system service commands, or None for a command of another family."""
         g = self.g
         if verb == "ASKTIME":
             if "ABSTIME" not in opts:  # #4737: only EIBDATE / EIBTIME are updated, and the region keeps them (X4)
                 return [f"{ind}task.asktime();"]
-            return [
-                f"{ind}Cobol.store({self.field(_arg(opts['ABSTIME']))}, BigDecimal.valueOf(task.asktime()), false, CS);"
-            ]
+            # #10822: a typed number is assigned as it is; any other area is stored into its bytes
+            return [ind + g.store_into(self.ref(_arg(opts["ABSTIME"])), "BigDecimal.valueOf(task.asktime())", False)]
         if verb == "FORMATTIME":
-            t = f"Cobol.num({self.field(_arg(opts['ABSTIME']))}, CS).longValue()"
-            body = []
+            text = _arg(opts["ABSTIME"])
+            abstime, lift = self.operand(text), getattr(g, "lift", None)
+            # #10822: a typed ABSTIME is read as the number it is, not through its bytes
+            typed = lift is not None and isinstance(abstime, E.Ref) and lift(abstime)
+            read = g.num(abstime) if typed else f"Cobol.num({self.field(text)}, CS)"
+            t = f"{read}.longValue()"
+            body, written = [], []  # (each operand written, with the digits of its text: gen.digit_written)
             for form in DATE_FORMS:
                 if form in opts:
                     # DATESEP with no value is IBM's default separator, '/'; no DATESEP, none
                     sep = (self.text(_arg(opts["DATESEP"])) if opts.get("DATESEP")
                            else '"/"' if "DATESEP" in opts else '""')  # fmt: skip
+                    to = _arg(opts[form])
+                    written.append((to, _digit_text(form, sep)))
                     body.append(f"Cobol.move(CicsTask.formatDate({t}, {jstr(form)}, {sep}), "
-                                f"{self.field(_arg(opts[form]))}, CS);")  # fmt: skip
+                                f"{self.into_field(to, self.text_kinds(to, sep))}, CS);")  # fmt: skip
             # #4415 slice 3 (X46): a binary integer, stored by the area's declared usage
             body += [self.g.store_into(self.ref(_arg(opts[form])),
                                        f"BigDecimal.valueOf(CicsTask.formatNumber({t}, {jstr(form)}))", False)
@@ -56,9 +81,14 @@ class SystemCommands:
             if "TIME" in opts:
                 sep = (self.text(_arg(opts["TIMESEP"])) if opts.get("TIMESEP")
                        else '":"' if "TIMESEP" in opts else '""')  # TIMESEP alone: IBM's ':'  # fmt: skip
-                body.append(f"Cobol.move(CicsTask.formatTime({t}, {sep}), {self.field(_arg(opts['TIME']))}, CS);")
+                to = _arg(opts["TIME"])
+                written.append((to, _digit_text("HHMMSS", sep)))
+                into = self.into_field(to, self.text_kinds(to, sep))
+                body.append(f"Cobol.move(CicsTask.formatTime({t}, {sep}), {into}, CS);")
             if not body:
                 raise CicsError("FORMATTIME form")
+            written += [(_arg(opts[o]), None) for o in (*NUMBER_FORMS, "RESP", "RESP2") if opts.get(o)]
+            g.digit_targets = [(self.ref(to), digits) for to, digits in written]
             if "RESP" not in opts and "RESP2" not in opts:
                 # #4737 (X28): without RESP the INVREQ's handling (HANDLE CONDITION, the default abend) is not modelled:
                 # CicsTask.formatDate / formatTime refuse an ABSTIME below zero at run time
@@ -71,7 +101,7 @@ class SystemCommands:
                     f"{ind}}}",
                     *self.outcome(opts, f"{chk}[0]", f"{chk}[1]", ind)]  # fmt: skip
         if key == "BIF DEEDIT":  # #4415 slice 1: IBM, EXEC CICS BIF DEEDIT (register X26)
-            fld = self.field(_arg(opts.get("FIELD")))
+            fld = self.into_field(_arg(opts.get("FIELD")))
             n = self.int_(_arg(opts["LENGTH"])) if opts.get("LENGTH") else f"{fld}.length()"
             r = g.tmpname("resp")
             self.region_used = True
@@ -155,7 +185,7 @@ class SystemCommands:
         for k, acc in (("ODAPPLID", "applid"), ("ODUSERID", "userid"), ("ODFACILNAME", "facilname"),
                        ("ODNETWORKID", "networkid")):  # fmt: skip
             if k in opts:
-                out.append(f"{ind}DetCics.putText({self.field(_arg(opts[k]))}, {r}.{acc}(), CS);")
+                out.append(f"{ind}DetCics.putText({self.into_field(_arg(opts[k]))}, {r}.{acc}(), CS);")
         if "ODFACILTYPE" in opts:
             out.append(
                 ind
@@ -190,6 +220,6 @@ class SystemCommands:
             out.append(f"{ind}if ({r}[0] == 0) {{")
             for k, acc in (("URIMAP", "urimapName"), ("PATH", "urimapPath"), ("TRANSACTION", "urimapTransaction")):
                 if k in outs:
-                    out.append(f"{ind}    DetCics.putText({self.field(_arg(opts[k]))}, task.{acc}(), CS);")
+                    out.append(f"{ind}    DetCics.putText({self.into_field(_arg(opts[k]))}, task.{acc}(), CS);")
             out.append(f"{ind}}}")
         return out + self.outcome(opts, f"{r}[0]", f"{r}[1]", ind)

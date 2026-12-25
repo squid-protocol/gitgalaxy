@@ -1,0 +1,599 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "carddemo-acctupdate",
+ "survivors": [
+  {
+   "id": "fc6dbf2a76",
+   "op": "LIT",
+   "line": 56,
+   "before": "\"AAAAAA==\"));",
+   "after": "\"XAAAAA==\"));",
+   "verdict": "equivalent",
+   "reason": "The changed byte is the initial value of OUTPUT-LILLIAN, and CSUTLDTC moves zero to it before CALL CEEDAYS reads or returns it.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "ce29ffadde",
+   "op": "CON",
+   "line": 95,
+   "before": "private final Field f27_FEEDBACK_TOKEN_VALUE = Field.group(s_FEEDBACK_CODE, 0, 8);",
+   "after": "private final Field f27_FEEDBACK_TOKEN_VALUE = Field.group(s_FEEDBACK_CODE, 0, 9);",
+   "verdict": "equivalent",
+   "reason": "The longer FEEDBACK-TOKEN-VALUE only changes which 88-level selects the WS-RESULT text in CSUTLDTC. COACTUPC reads the severity and message number of the validation result and never WS-RESULT.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "3fd58991c2",
+   "op": "LIT",
+   "line": 166,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "The changed byte is the initial value of DFHCOMMAREA. With EIBCALEN above zero the passed COMMAREA overwrites it, and with EIBCALEN zero the program does not read DFHCOMMAREA.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "864ee61ca9",
+   "op": "NEG",
+   "line": 293,
+   "before": "} else if ((isFcBadDateValue())) {",
+   "after": "} else if (!((isFcBadDateValue()))) {",
+   "verdict": "equivalent",
+   "reason": "The negated test only changes which text CSUTLDTC moves to WS-RESULT. The caller, CSUTLDPY, reads WS-SEVERITY and WS-MSG-NO from the returned message and never WS-RESULT.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "521a428015",
+   "op": "CON",
+   "line": 406,
+   "before": "private final Field f161_WS_FILE_ERROR_MESSAGE = Field.group(s_WS_MISC_STORAGE, 626, 80);",
+   "after": "private final Field f161_WS_FILE_ERROR_MESSAGE = Field.group(s_WS_MISC_STORAGE, 626, 81);",
+   "verdict": "equivalent",
+   "reason": "field_observability: truncated: WS-FILE-ERROR-MESSAGE is only ever moved whole into alphanumeric items of at most 80 bytes, so its 80 or 81 bytes give them the same leading bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "09e6e31705",
+   "op": "CON",
+   "line": 413,
+   "before": "private final Field f173_ACUP_NEW_CASH_CREDIT_LIMIT_X = Field.alphanumeric(s_WS_MISC_STORAGE, 721, 15, false);",
+   "after": "private final Field f173_ACUP_NEW_CASH_CREDIT_LIMIT_X = Field.alphanumeric(s_WS_MISC_STORAGE, 721, 16, false);",
+   "verdict": "equivalent",
+   "reason": "The 16th byte the longer ACUP-NEW-CASH-CREDIT-LIMIT-X gains is the first byte of ACUP-NEW-CURR-BAL-X. Both arms of the cash-limit IF in 1100-RECEIVE-MAP write it (space padded or LOW-VALUES), and both arms of the current-balance IF that follows overwrite it. NUMVAL-C sees only a trailing space, and every MOVE from the field truncates to a 15-byte target.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "d7ae865aef",
+   "op": "CON",
+   "line": 709,
+   "before": "private final Field f781_EXPYEARH = Field.alphanumeric(s_CACTUPAI, 244, 1, false);",
+   "after": "private final Field f781_EXPYEARH = Field.alphanumeric(s_CACTUPAI, 244, 2, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: truncated: EXPYEARH is only ever moved whole into alphanumeric items of at most 1 bytes, so its 1 or 2 bytes give them the same leading bytes (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "4e348d9c15",
+   "op": "CON",
+   "line": 824,
+   "before": "private final Field f1011_ERRMSGO = Field.alphanumeric(s_CACTUPAI, 958, 78, false);",
+   "after": "private final Field f1011_ERRMSGO = Field.alphanumeric(s_CACTUPAI, 959, 78, false);",
+   "verdict": "equivalent",
+   "reason": "ERRMSGO shifted one byte is written and read back through the same field, so the screen receives the same 78 bytes. The extra byte it overwrites belongs to FKEYSL, which nothing reads, and the byte it no longer covers has no other reader.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "392f3beab7",
+   "op": "CON",
+   "line": 825,
+   "before": "private final Field f1013_FKEYSC = Field.alphanumeric(s_CACTUPAI, 1039, 1, false);",
+   "after": "private final Field f1013_FKEYSC = Field.alphanumeric(s_CACTUPAI, 1040, 1, false);",
+   "verdict": "equivalent",
+   "reason": "FKEYSC is a colour byte that COACTUPC never writes, and its neighbour FKEYSH is never written either. Both are LOW-VALUES after the map is cleared, so moving the field by one byte gives the same content.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "0957c0f21e",
+   "op": "CON",
+   "line": 1211,
+   "before": "java.util.Map.entry(\"1240-EDIT-ALPHANUM-OPT-EXIT\", 24),",
+   "after": "java.util.Map.entry(\"1240-EDIT-ALPHANUM-OPT-EXIT\", 25),",
+   "verdict": "unreachable",
+   "reason": "The paragraph-name table is read only to resolve an ABEND exit label, and the program's one HANDLE ABEND label is ABEND-ROUTINE, so the entry for 1240-EDIT-ALPHANUM-OPT-EXIT is never looked up.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "a0badaeea3",
+   "op": "CON",
+   "line": 1215,
+   "before": "java.util.Map.entry(\"1230-EDIT-ALPHANUM-REQD-EXIT\", 20),",
+   "after": "java.util.Map.entry(\"1230-EDIT-ALPHANUM-REQD-EXIT\", 21),",
+   "verdict": "equivalent",
+   "reason": "The PARAGRAPHS entry for 1230-EDIT-ALPHANUM-REQD-EXIT is looked up only for a label that HANDLE ABEND returns, and the only HANDLE ABEND names ABEND-ROUTINE.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "e4433fab99",
+   "op": "LIT",
+   "line": 1227,
+   "before": "java.util.Map.entry(\"1200-EDIT-MAP-INPUTS-EXIT\", 8),",
+   "after": "java.util.Map.entry(\"X200-EDIT-MAP-INPUTS-EXIT\", 8),",
+   "verdict": "unreachable",
+   "reason": "Only HANDLE ABEND LABEL(ABEND-ROUTINE) resolves a name through this table; no statement looks up 1200-EDIT-MAP-INPUTS-EXIT, so renaming its entry is never seen.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "01ae34e2f9",
+   "op": "LIT",
+   "line": 1519,
+   "before": "f261_US_STATE_AND_FIRST_ZIP2 = \"    \";",
+   "after": "f261_US_STATE_AND_FIRST_ZIP2 = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "The only reader of US-STATE-AND-FIRST-ZIP2 is the state and zip check, which first fills all four bytes with STRING, so its initial value is never seen.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "3cac332a21",
+   "op": "DEL",
+   "line": 1863,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 313, 4, 0, true), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 313, 4, 0, true), CS); */",
+   "verdict": "equivalent",
+   "reason": "WS-EDIT-ALPHANUM-LENGTH is read only by the edit paragraphs, and each PERFORM of one is preceded by a MOVE to it, so the value INITIALIZE gives is never read.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "9ab15c3110",
+   "op": "DEL",
+   "line": 1975,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 1265, 50, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 1265, 50, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "This MOVE SPACES is the task-start INITIALIZE of CUST-UPDATE-ADDR-LINE-3 (WS-MISC-STORAGE bytes 1265-1314). The storage image already holds spaces there and nothing writes them before this statement, and 9600 initializes CUST-UPDATE-RECORD again before it fills it.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "ccb0515f5a",
+   "op": "DEL",
+   "line": 2019,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 12, 1, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 12, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "In the branch without a carried program commarea (no commarea, or from the menu and not re-entered) nothing is moved into WS-THIS-PROGCOMMAREA, so the field at offset 12 still holds the spaces of the task's fresh storage and INITIALIZE changes nothing.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "118ef21dea",
+   "op": "DEL",
+   "line": 2024,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 57, 8, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 57, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The 8-byte field at offset 57 of WS-THIS-PROGCOMMAREA is still spaces when this first-entry INITIALIZE runs: the branch has moved no commarea into it, so skipping it leaves the same bytes.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "5f925c737b",
+   "op": "DEL",
+   "line": 2029,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 107, 9, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 107, 9, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "Offset 107 of WS-THIS-PROGCOMMAREA is untouched since task start in the first-entry branch, which copies no incoming commarea there; its 9 bytes are spaces with or without this INITIALIZE.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "dcc4d61b2f",
+   "op": "DEL",
+   "line": 2034,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 241, 50, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1145_WS_THIS_PROGCOMMAREA.storage(), f1145_WS_THIS_PROGCOMMAREA.offset() + 241, 50, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "On the no-COMMAREA / from-menu branch DFHCOMMAREA is not moved into WS-THIS-PROGCOMMAREA, so bytes 241-290 still hold the spaces of the storage image when this INITIALIZE writes spaces to them.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "ca086abd23",
+   "op": "DEL",
+   "line": 2147,
+   "before": "Cobol.store(f1330_EIBRESP2, BigDecimal.valueOf(planned1[1]), false, CS);",
+   "after": "/* Cobol.store(f1330_EIBRESP2, BigDecimal.valueOf(planned1[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f1330_EIBRESP2 is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "65bae311cf",
+   "op": "DEL",
+   "line": 2327,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 384, 2, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 384, 2, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "In the changes-done / changes-failed branch no input edit has run in the task, so WS-EDIT-DATE-MM still holds the spaces of the INITIALIZE WS-MISC-STORAGE at task start.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "27fcf4c1f7",
+   "op": "DEL",
+   "line": 2339,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 460, 10, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 460, 10, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The done / failed branch re-initializes WS-MISC-STORAGE, which the same task initialized on entry; between the two the program writes only WS-TRANID, WS-RETURN-MSG and the PF key flags, so bytes 460-469 already hold the spaces this MOVE writes.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "1523189a05",
+   "op": "DEL",
+   "line": 2353,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 507, 1, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 507, 1, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "The date-of-birth year flag is set only by the input edits, which the changes-done / changes-failed branch never performs. It still holds the space from task start, so the cursor EVALUATE and the screen attributes read the same value without this second INITIALIZE.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "b50d6859a0",
+   "op": "DEL",
+   "line": 2392,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 638, 8, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 638, 8, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "ERROR-OPNAME (bytes 638-645) is set only by the 9000 reads, which do not run before the done / failed INITIALIZE. It still holds the spaces of the task-start INITIALIZE, so writing them again changes nothing.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "e5b9cf99ed",
+   "op": "DEL",
+   "line": 2422,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 1330, 15, false), CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1_WS_MISC_STORAGE.storage(), f1_WS_MISC_STORAGE.offset() + 1330, 15, false), CS); */",
+   "verdict": "equivalent",
+   "reason": "CUST-UPDATE-PHONE-NUM-1 (bytes 1330-1344) is written only by 9600-WRITE-PROCESSING, which the done / failed branch of 0000-MAIN never performs. It still holds the spaces of the task-start INITIALIZE.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "17479271b9",
+   "op": "NEG",
+   "line": 2443,
+   "before": "if (true) return GOTO | 1;",
+   "after": "if (!(true)) return GOTO | 1;",
+   "verdict": "equivalent",
+   "reason": "The statement translates GO TO COMMON-RETURN from the last branch before it. With the test negated, control falls out of the paragraph to `return 1`, which is the same next paragraph, COMMON-RETURN, at the top level.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "00005af033",
+   "op": "LIT",
+   "line": 2675,
+   "before": "DetCics.typed(f703_FKEY12I, f698_FKEY12L, typed4.get(\"FKEY12\"), CS);",
+   "after": "DetCics.typed(f703_FKEY12I, f698_FKEY12L, typed4.get(\"XKEY12\"), CS);",
+   "verdict": "equivalent",
+   "reason": "The key only decides whether a received FKEY12 value is stored in FKEY12I / FKEY12L. COACTUPC never reads either, and 3100-SCREEN-INIT moves LOW-VALUES to the shared map before anything is sent.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "10ee40c349",
+   "op": "CON",
+   "line": 2683,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1221_ACUP_NEW_DETAILS.storage(), f1221_ACUP_NEW_DETAILS.offset() + 0, 11, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1221_ACUP_NEW_DETAILS.storage(), f1221_ACUP_NEW_DETAILS.offset() + 0, 12, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The twelfth byte the longer slice covers is set to SPACES by the next statement, before anything reads it.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "39867536f8",
+   "op": "AOR",
+   "line": 2683,
+   "before": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1221_ACUP_NEW_DETAILS.storage(), f1221_ACUP_NEW_DETAILS.offset() + 0, 11, false), CS);",
+   "after": "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(f1221_ACUP_NEW_DETAILS.storage(), f1221_ACUP_NEW_DETAILS.offset() - 0, 11, false), CS);",
+   "verdict": "equivalent",
+   "reason": "Adding zero and subtracting zero from the offset give the same offset.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "37b7c56b09",
+   "op": "CON",
+   "line": 3461,
+   "before": "return 11;",
+   "after": "return 12;",
+   "verdict": "equivalent",
+   "reason": "1205-COMPARE-OLD-NEW-EXIT runs only under PERFORM 1205-COMPARE-OLD-NEW THRU its exit, and that perform returns when the exit paragraph ends without a GO TO, whichever next paragraph it names.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "943a66994b",
+   "op": "NEG",
+   "line": 3476,
+   "before": "if (isWsReturnMsgOff()) {",
+   "after": "if (!(isWsReturnMsgOff())) {",
+   "verdict": "equivalent",
+   "reason": "Only the blank-account branch of 1210 reaches this message test, and 1200-EDIT-MAP-INPUTS then sees FLG-ACCTFILTER-BLANK and sets NO-SEARCH-CRITERIA-RECEIVED, which overwrites WS-RETURN-MSG whether or not 1210 set it.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "95a0f4e313",
+   "op": "DEL",
+   "line": 3781,
+   "before": "Cobol.moveFigurative(Figurative.LOW_VALUES, f14_WS_EDIT_ALPHANUM_ONLY_FLAGS, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.LOW_VALUES, f14_WS_EDIT_ALPHANUM_ONLY_FLAGS, CS); */",
+   "verdict": "unreachable",
+   "reason": "Paragraph 1230-EDIT-ALPHANUM-REQD is never performed in COACTUPC: its only references are its own GO TOs, so the statement cannot run.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "dcfcb6047d",
+   "op": "DEL",
+   "line": 4508,
+   "before": "Cobol.moveFigurative(Figurative.LOW_VALUES, f981_ACSPH2BO, CS);",
+   "after": "/* Cobol.moveFigurative(Figurative.LOW_VALUES, f981_ACSPH2BO, CS); */",
+   "verdict": "equivalent",
+   "reason": "3201-SHOW-INITIAL-VALUES moves LOW-VALUES to ACSPH2BO after 3100-SCREEN-INIT has moved LOW-VALUES to all of CACTUPAO, and nothing writes that field between the two.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "117ff015a0",
+   "op": "LIT",
+   "line": 4802,
+   "before": "Cobol.move(\"Enter or update id of account to update\", f211_WS_INFO_MSG, CS);",
+   "after": "Cobol.move(\"Xnter or update id of account to update\", f211_WS_INFO_MSG, CS);",
+   "verdict": "unreachable",
+   "reason": "The literal is under WHEN WS-NO-INFO-MESSAGE, after WHENs for every ACUP-CHANGE-ACTION value the program sets. Any other value in the COMMAREA abends in 2000-DECIDE-ACTION before 3250-SETUP-INFOMSG runs.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "26ab81c419",
+   "op": "COR",
+   "line": 5295,
+   "before": "if (((isFlgAddressLine2NotOk() || isFlgAddressLine2Blank()) && isCdemoPgmReenter())) {",
+   "after": "if (((isFlgAddressLine2NotOk() && isFlgAddressLine2Blank()) && isCdemoPgmReenter())) {",
+   "verdict": "equivalent",
+   "reason": "No edit moves anything to WS-EDIT-ADDRESS-LINE-2-FLGS; it is only reset to LOW-VALUES with WS-NON-KEY-FLAGS. So its NOT-OK and BLANK conditions are both false, and `or` and `and` of them give the same answer.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  },
+  {
+   "id": "fac28adbe5",
+   "op": "NEG",
+   "line": 6726,
+   "before": "if (true) return GOTO | 98;",
+   "after": "if (!(true)) return GOTO | 98;",
+   "verdict": "equivalent",
+   "reason": "Falling through instead of leaving EDIT-DATE-CCYYMMDD, the day tests that follow cannot match the day this block rejected, and the closing IF WS-EDIT-DATE-IS-VALID is false with the day flag set, so it takes the same exit with the same flags and message.",
+   "tried": [
+    "atk-dates-off-calendar",
+    "atk-done-starts-over",
+    "atk-no-commarea",
+    "atk-signed-amounts"
+   ]
+  },
+  {
+   "id": "a9ba920289",
+   "op": "LIT",
+   "line": 7184,
+   "before": "private boolean isFlgAddressLine1NotOk() { return Cobol.compare(f123_WS_EDIT_ADDRESS_LINE_1_FLGS, \"0\", CS) == 0; }",
+   "after": "private boolean isFlgAddressLine1NotOk() { return Cobol.compare(f123_WS_EDIT_ADDRESS_LINE_1_FLGS, \"X\", CS) == 0; }",
+   "verdict": "equivalent",
+   "reason": "WS-EDIT-ADDRESS-LINE-1-FLGS receives only WS-EDIT-MANDATORY-FLAGS after 1215-EDIT-MANDATORY, which leaves 'B' or LOW-VALUES (its initial NOT-OK is always replaced). The flag never holds '0' or 'X', so the condition is false with either literal.",
+   "tried": [
+    "dob-year-only-bad",
+    "fresh-entry-with-stale-details",
+    "phone-1-prefix-only",
+    "search-with-other-card-held",
+    "ssn2-only-zero",
+    "unknown-change-action"
+   ]
+  }
+ ]
+}

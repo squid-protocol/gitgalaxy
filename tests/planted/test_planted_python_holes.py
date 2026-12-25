@@ -33,8 +33,9 @@ ADDED: dict[str, list[tuple[str, str, int, str]]] = {}
 XFAIL: dict[tuple[str, str], str] = {}
 
 # ---------------------------------------------------------------------------------------------------------------------
-# state_mutation: an assignment statement (`x = v`, `obj.attr = v`, `d[k] = v`, augmented). Python contract (#2817):
-# not call keywords, not parameter defaults, not `==`, not annotated `x: int = 1`.
+# state_mutation: a write into state that already exists (re-binding, augmented, `obj.attr = v`, `d[k] = v`, mutators).
+# Python contract (#11125, replaces #2817): not a name's first binding in its scope, not call keywords, parameter
+# defaults, `==` or annotated `x: int = 1`. p2, p4, m1, m2, m3 counts changed to it (owner OK 2026-12-23).
 # ---------------------------------------------------------------------------------------------------------------------
 CASES["state_mutation"] = [
     C(
@@ -49,7 +50,7 @@ CASES["state_mutation"] = [
     C(
         "p2",
         "P2_idiomatic",
-        4,
+        3,
         r"""
         def reset(self, cfg):
             self.count = 0
@@ -72,7 +73,7 @@ CASES["state_mutation"] = [
     C(
         "p4",
         "P4_layout",
-        4,
+        1,
         r"""
         def layouts(a, b):
             a, b = b, a
@@ -169,7 +170,7 @@ CASES["state_mutation"] = [
     C(
         "m1",
         "M_mixed",
-        6,
+        4,
         r'''
         def update(self, row, opts=None):
             """Update state. The doc says self.n = 5 but this is prose."""
@@ -192,7 +193,7 @@ CASES["state_mutation"] = [
     C(
         "m2",
         "M_mixed",
-        5,
+        1,
         r"""
         def drain(queue, handler=None):
             # items = []   (removed)
@@ -215,7 +216,7 @@ CASES["state_mutation"] = [
     C(
         "m3",
         "M_mixed",
-        5,
+        4,
         r'''
         class Counter:
             def __init__(self, start=0):

@@ -56,6 +56,13 @@ _NOT_DECL_OPENED = r"(?![^()\n]*\)[ \t]*\{)"
 # A real call is never followed by `{`. TypeScript builds its own from the same body, adding the `:` return type.
 _JS_PARAMS = r"(?:[^()\n]|\([^()\n]{0,80}\)){0,200}\)[ \t]*"
 _JS_NOT_DECL = rf"(?!{_JS_PARAMS}\{{)"
+# #11123: the conversion calls, shared with TypeScript. Not a member (`x.String(`; a `...` spread is read), and not a
+# method or function declaration (`String(v: any): string`, `parseInt(s) {`). `new Symbol(` is a class of that name
+# (the built-in cannot be constructed).
+_JS_CONVERSION_CALL = (
+    r"(?:(?<![\w$.])|(?<=\.\.\.))(?<!\bfunction )(?!(?<=\bnew )Symbol\b)(?:Number|String|Boolean|BigInt|Symbol|Array\.from|(?:Number\.)?parse(?:Int|Float))"
+    r"[ \t]*\((?![ \t]*[\w$]+\??[ \t]*:)(?![^()\n]{0,80}\)[ \t]*\{)"
+)
 # A name behind a member modifier is a declaration whatever its parameters look like.
 _JS_NOT_MEMBER = "".join(rf"(?<!\b{m} )" for m in ("static", "async"))
 # #9838: a regex literal's closing `/` plus up to three flags: a `.replace(` / `.split(` / `.match(` after it is not a
@@ -96,6 +103,14 @@ def _js_calls_out_pre_shield(text: str) -> str:
     """`_calls_out_pre_shield`: the `of` of a `for ... of (` header, and a plain loop variable with its `const`/`let`/`var`, become spaces."""
     return _FOR_OF.sub(_blank_for_of, text)
 
+
+# #11125: a `state_mutation` write target (shared with typescript): a name, or a cast `(x as T)` with a member after it,
+# then members, subscripts, non-null `!` and calls whose result is written into (`m.get(k).y`).
+_NAME = r"[" + ID_START + r"$][" + ID_CONTINUE + r"$]*"
+_LVALUE = (
+    r"(?:\([^()\n]{1,120}\)(?=!?(?:\??\.|\[))|" + _NAME + r")"
+    r"(?:!?(?:\??\." + _NAME + r"|\[[^\]\n]{0,80}\])|\([^()\n]{0,120}\)(?=!?[.\[]))*"
+)
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -423,21 +438,28 @@ DEFINITION: dict[str, Any] = {
             # (`bar={x}`), not a statement.
             # #9935: a `{` that opens a destructuring PATTERN (after `const`/`let`/`var`, `(`, `,` or `=`; a `:` is left out because `case 1: {` opens a block) is not a block,
             # so a default inside it (`const { depth = 1 } = o`, `function f({ a = 1 })`) declares, it does not write.
-            r"(?:^|[;})]|(?<![=,(])(?<![=,(][ \t])(?<!\bconst)(?<!\bconst[ \t])(?<!\blet)(?<!\blet[ \t])(?<!\bvar)(?<!\bvar[ \t])\{)[ \t]*["
-            + ID_START
-            + r"$]["
-            + ID_CONTINUE
-            + r"$]*(?:\.["
-            + ID_START
-            + r"$]["
-            + ID_CONTINUE
-            + r"$]*|\?\.["
-            + ID_START
-            + r"$]["
-            + ID_CONTINUE
-            + r"$]*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*(?:[-+*/%&|^]|\*\*|<<|>>>?|&&|\|\||\?\?)?=(?![=>{\"'`])(?![^\n(]{0,300},[ \t]*$)"
+            # #11125: statement starts also cover `else x =`, `case A: x =`, `for (i =`, `!(x =` and the
+            # comma after `i++,`. The lvalue may be headed by a cast or a call: `(x as T).y =`, `get(k).y =`.
+            # Each keyword branch leads with its literal (`else(?<=\belse)`, not `\belse`) so the regex engine
+            # skips it on the first character: with `\b` first this rule pushed checker.ts past CI's 60 s fuse.
+            r"(?:(?:^|[;})]|(?<![=,(])(?<![=,(][ \t])(?<!\bconst)(?<!\bconst[ \t])(?<!\blet)(?<!\blet[ \t])(?<!\bvar)(?<!\bvar[ \t])\{)|else(?<=\belse)(?=[ \t])|default:(?<=\bdefault:)|case(?<=\bcase)[ \t][^\n:?]{1,80}:|for(?<=\bfor)[ \t]?\(|!\("
+            r"|,(?<=\+\+,)|,(?<=--,))[ \t]*"
+            + _LVALUE
+            + r"[ \t]*(?:[-+*/%&|^]|\*\*|<<|>>>?|&&|\|\||\?\?)?=(?![=>{\"'`])(?![^\n(]{0,300},[ \t]*$)"
             r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_$(]"
+            # #11125: writes in expression position. A spaced compound assignment is never a declaration
+            # or a default (the space keeps regex literals `/[^=]+=/` out); a plain `=` counts after
+            # `return`, `=>` (not a function type's default), `|| (` / `&& (` / `?? (` and `if (` / `while (`.
+            r"|(?<=[\w$)\]][ \t])(?:\*\*|<<|>>>?|&&|\|\||\?\?|[-+*/%&|^])=(?!=)"
+            r"|(?:\breturn[ \t]|=>(?![ \t]*(?:void|boolean|string|number|any|unknown|never|object)\b)(?=[ \t]*[a-z_$])"
+            r"|(?:\|\||&&|\?\?)[ \t]*\(|\b(?:if|while)[ \t]*\((?:[ \t]*\()?)"
+            r"[ \t]*[" + ID_START + r"$][" + ID_CONTINUE + r"$]*"
+            r"(?:\??\.[" + ID_START + r"$][" + ID_CONTINUE + r"$]*|\[[^\]\n]{0,80}\])*"
+            r"[ \t]*=(?![=>])"
+            # #11125: the second write of a chain (`a = b = c`): a target between two `=`.
+            r"|(?<==[ \t])(?<![=!<>]=[ \t])" + _LVALUE + r"[ \t]*=(?![=>])"
+            # `delete obj.k` / `delete obj[k]` / `delete (x as any).k`
+            r"|delete(?<=\bdelete)[ \t]+(?:\([^()\n]{1,120}\)|" + _NAME + r")(?=!?(?:\??\.|\[))"
             # #9843: a destructuring swap `[a, b] = [b, a]` writes both names
             r"|(?:^|[;{})])[ \t]*\[[^\]\n]{0,80}\][ \t]*=(?![=>])"
             r"|\bsetState[ \t]*\("
@@ -686,7 +708,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bprocess\.std(?:out|err)\.write[ \t]*\("
         ),
         # # 40. explicit_casts (Explicit Type Casting)
-        "explicit_casts": re.compile(r"\b(Number|String|Boolean|BigInt|Symbol|Array\.from)\b\s*\("),
+        "explicit_casts": re.compile(_JS_CONVERSION_CALL),
         # 41. panics_and_aborts (Error Exits: raise/throw/abort)
         # #9834: `abort() {` / `throw(e) {` is a method declaration (a real `throw` never takes `(...) {`).
         # #9930: `throw` is the statement keyword (an operand follows on its line), not a key (`{ throw: 1 }`) or property

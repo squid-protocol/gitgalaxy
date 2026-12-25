@@ -178,11 +178,23 @@
         }
       ]
     },
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/all.lua": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "report",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        }
+      ]
+    },
     "lua/redis": {
       "lua/redis/printf.lua": [
         {
-          "Call Sites": 139,
-          "Calling Files": 17,
+          "Call Sites": 142,
+          "Calling Files": 19,
           "Kind": "function",
           "Name": "printf",
           "Rule": "debug_prints",

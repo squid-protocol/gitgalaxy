@@ -81,9 +81,13 @@ def file_command(verb: str, opts: dict[str, str | None], labels: list[str] | Non
     file control command (a DELETE with no FILE, say), for the caller to go on."""
     if verb == "READ":
         ec._check_spec("READ", opts, (verb,), lambda bad: [f"{verb} {bad[0]}"])
-        for bad in ("RBA", "XRBA", "RRN"):
-            if bad in opts:
-                raise ec._stub_only(f"READ {bad}")
+        if "XRBA" in opts:
+            raise ec._stub_only("READ XRBA")
+        direct = [w for w in ("RBA", "RRN") if w in opts]  # #11410 (X87): one record by RBA (ESDS) / RRN (RRDS)
+        if len(direct) == 2:
+            raise ec.Unsupported("READ RBA with RRN", ["READ RBA"])
+        if direct and any(w in opts for w in ("UPDATE", "TOKEN", "GTEQ", "GENERIC", "KEYLENGTH", "SET")):
+            raise ec._stub_only(f"READ {direct[0]} with UPDATE / TOKEN / GTEQ / GENERIC / KEYLENGTH / SET")
         file, into, ridfld = opts.get("FILE") or opts.get("DATASET"), opts.get("INTO"), opts.get("RIDFLD")
         setp = opts.get("SET")  # #5042 (X58): SET(pointer) -> GGCRDST, the record as a new block
         if "SET" in opts and into:
@@ -104,6 +108,7 @@ def file_command(verb: str, opts: dict[str, str | None], labels: list[str] | Non
             words.append("KEYLENGTH")
         if "TOKEN" in opts and not opts["TOKEN"]:
             raise ec.Unsupported("READ TOKEN needs a data area", ["READ TOKEN"])
+        words += direct
         update = f"MOVE '{' '.join(words)}' TO GG-FLAGS" if words else "MOVE SPACES TO GG-FLAGS"
         # #4436: LENGTH is in-out (IBM, EXEC CICS READ): in, the most INTO takes (a longer record is truncated, with
         # LENGERR); out, the record's length, on NORMAL and LENGERR. Without it, LENGTH OF INTO (as the translator

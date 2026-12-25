@@ -139,19 +139,167 @@ def _entry_returns(case: dict[str, Any], svc: str) -> dict[str, str]:
 # #8886: a case's `forged_job` ({"job", "step", "config", "dds"}) runs the step as the forge's generated Spring Batch
 # job: the JCL job launched by name (JclJobLauncher), the step's DDs resolved to datasets by DSN as the generated job
 # names them. The step's RC is the one its tasklet records (`RC=n`); an abend the port raised is rethrown as itself.
+# `present` (optional) lists the data sets the job takes as existing: each is staged with bytes no step writes, so a delete
+# step that did nothing cannot pass for one that worked.
+# A Db2 step (#11323): Spring Batch launches no job inside a transaction, so the step's unit of work (`db2Step`) opens where
+# the job's own tasklet calls the program: the program's service is proxied, and `runBatch` runs in the unit of work.
+def forged_unit_of_work(svc: str) -> str:
+    return f"""
+    static java.util.function.Consumer<Runnable> unitOfWork;
+
+    @org.springframework.boot.test.context.TestConfiguration
+    static class StepUnitOfWork {{
+        @org.springframework.context.annotation.Bean
+        static org.springframework.beans.factory.config.BeanPostProcessor stepUnitOfWork() {{
+            return new org.springframework.beans.factory.config.BeanPostProcessor() {{
+                @Override
+                public Object postProcessAfterInitialization(Object bean, String name) {{
+                    if (!(bean instanceof {PKG}.service.{svc})) {{
+                        return bean;
+                    }}
+                    var proxy = new org.springframework.aop.framework.ProxyFactory(bean);
+                    proxy.setProxyTargetClass(true);
+                    proxy.addAdvice((org.aopalliance.intercept.MethodInterceptor) call -> {{
+                        if (!call.getMethod().getName().equals("runBatch")) {{
+                            return call.proceed();
+                        }}
+                        Object[] rc = new Object[1];
+                        unitOfWork.accept(() -> {{
+                            try {{
+                                rc[0] = call.proceed();
+                            }} catch (RuntimeException | Error e) {{
+                                throw e;
+                            }} catch (Throwable e) {{
+                                throw new IllegalStateException(e);
+                            }}
+                        }});
+                        return rc[0];
+                    }});
+                    return proxy.getProxy();
+                }}
+            }};
+        }}
+    }}
+"""
+
+
+# #11323: `whole_job` ({"starts": {DSN: {"step", "dd"}}, "writes": {JCL step: {"step", "dd", "dsn"}}}) holds the generated
+# job's EARLIER steps too. The launch always runs them all; without it only the program step's outputs are compared. `starts`
+# are the data sets the job finds, each the bytes an earlier step of the chain left; `writes` names, per earlier JCL step, the
+# chain step and DD that is its reference and the data set the job wrote. equivalence_job resolves both (`stage`) and compares.
+# `defines` (the same shape) are the IDCAMS steps that DELETE and DEFINE a cluster, so write no record: the job starts with an
+# old cluster of that name holding a record (`catalog_seed`, `stage`), and what the job's catalog and file hold is compared.
+def job_step_key(jcl_step: str) -> str:
+    return f"JOB {jcl_step}"
+
+
+JOB_STEP_CODES = "JOB STEPS"  # each step of the launch and its exit code, one "<name> RC=n" a line
+
+
+def whole_job_java(fj: dict[str, Any]) -> tuple[str, str]:
+    """(before the launch, after it): stage the `starts`, then keep what each earlier step wrote and every exit code."""
+    whole = fj.get("whole_job")
+    if not whole:
+        return "", ""
+    defines = whole.get("defines", {})
+    named = {**whole["writes"], **defines}
+    names = [*whole["starts"], *named, *(w["dsn"] for w in named.values())]
+    if bad := [n for n in names if not re.fullmatch(r"[A-Z0-9@#$.-]{1,44}", str(n))]:
+        raise SystemExit(f"forged_job whole_job: {bad} are not JCL step or data set names")
+    stage = "".join(f'        Files.copy(Path.of("{Path(p).as_posix()}"), datasets.resolve("{dsn}"), '
+                    "java.nio.file.StandardCopyOption.REPLACE_EXISTING);\n"
+                    for dsn, p in fj.get("stage", {}).items())  # fmt: skip
+    keep = "".join(f'        keepWritten("{w["dsn"]}", "{job_step_key(s)}");\n' for s, w in whole["writes"].items())
+    keep += "".join(
+        f'        keepDefined(ex.getId(), "{w["dsn"]}", "{job_step_key(s)}");\n' for s, w in defines.items()
+    )
+    codes = f"""        Files.writeString(out.resolve("{JOB_STEP_CODES}"), ex.getStepExecutions().stream()
+                .map(s -> s.getStepName() + " " + s.getExitStatus().getExitCode() + "\\n")
+                .collect(java.util.stream.Collectors.joining()));
+"""
+    return stage, codes + keep
+
+
+def defined_java(fj: dict[str, Any]) -> str:
+    """The helper that keeps one cluster of the job's catalog in `cluster_text`'s form; only for a job with `defines`."""
+    if not (fj.get("whole_job") or {}).get("defines"):
+        return ""
+    return f"""
+    @Autowired {PKG}.batch.JclSteps jclSteps;
+
+    void keepDefined(long job, String dsn, String key) throws IOException {{
+        Files.deleteIfExists(out.resolve(key));
+        try {{
+            java.lang.reflect.Field held = jclSteps.getClass().getDeclaredField("catalogs");
+            held.setAccessible(true);
+            Object catalog = ((java.util.Map<?, ?>) held.get(jclSteps)).get(job);
+            Object c = catalog == null ? null : ((java.util.Map<?, ?>) catalog).get(dsn);
+            Path file = datasets.resolve(dsn);
+            if (c == null || !c.getClass().getSimpleName().equals("Cluster") || !Files.isRegularFile(file)) {{
+                return;
+            }}
+            Files.writeString(out.resolve(key), "INDEXED=" + of(c, "indexed") + " NUMBERED=" + of(c, "numbered")
+                    + " KEYS(" + of(c, "keyLen") + " " + of(c, "keyOff") + ") RECORDSIZE(" + of(c, "avg") + " " + of(c, "max")
+                    + ") REUSE=" + of(c, "reusable") + " RECORDS=" + ((List<?>) of(c, "records")).size()
+                    + " BYTES=" + Files.size(file));
+        }} catch (ReflectiveOperationException e) {{
+            throw new IllegalStateException(e);
+        }}
+    }}
+
+    static Object of(Object c, String name) throws ReflectiveOperationException {{
+        java.lang.reflect.Field f = c.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(c);
+    }}
+"""
+
+
+def cluster_text(c: Any) -> str:
+    """One cluster of the IDCAMS model's catalog, as `keepDefined` writes the generated job's."""
+    yes = {True: "true", False: "false"}
+    return (f"INDEXED={yes[c.indexed]} NUMBERED={yes[c.numbered]} KEYS({c.key_len} {c.key_off}) "
+            f"RECORDSIZE({c.avg} {c.max}) REUSE={yes[c.reusable]} RECORDS={len(c.records)} "
+            f"BYTES={sum(map(len, c.records))}")  # fmt: skip
+
+
+def install_tokens(clean: Path, tokens: dict[str, str]) -> None:
+    """The estate's install placeholders (`@BANK_PREFIX@`) as its install gives them, before the job is generated. A token
+    the estate does not hold is refused."""
+    path = clean / "06_skeleton" / "estate.json"
+    text = path.read_text(encoding="utf-8")
+    for token, value in tokens.items():
+        if not re.fullmatch(r"@[A-Z0-9_]+@", token) or not re.fullmatch(r"[A-Z0-9#$.-]{1,44}", str(value)):
+            raise SystemExit(f"forged_job tokens: {token} -> {value} is not @NAME@ -> a data set name")
+        if token not in text:
+            raise SystemExit(f"forged_job tokens: the estate holds no {token}")
+        text = text.replace(token, value)
+    path.write_text(text, encoding="utf-8")
+
+
 FORGED_FIELD = f"\n    @Autowired {PKG}.batch.JclJobLauncher jobLauncher;"
 
 
-def state_dcb(clean: Path, forged_job: dict[str, Any]) -> None:
+def state_dcb(clean: Path, forged_job: dict[str, Any], corpus: Path | None = None) -> None:
     """#8886: a job case states a dataset's record format (`forged_job.dcb`: DSN -> {lrecl, recfm, source}) where the
     JCL job's own DDs do not, as the javac-forged harness does (`equivalence_forged_spring.dcb_facts`): the same
     `job_dds` rows, added to this work copy's estate facts before the forge reads them. `source` cites where the format
     is stated; a DSN no DD of the job names is refused."""
     from equivalence_forged_spring import dcb_facts
 
-    job, stated = forged_job["job"], forged_job["dcb"]
+    job, stated = forged_job["job"], forged_job.get("dcb") or {}
     path = clean / "06_skeleton" / "estate.json"
     estate = json.loads(path.read_text(encoding="utf-8"))
+    members = forged_job.get("control_members") or {}  # {`LIB(MEMBER)`: a corpus file}, as `.forged.json` states them
+    if members:
+        texts = {}
+        for key, rel in members.items():
+            if corpus is None or not (corpus / rel).is_file():
+                raise SystemExit(f"forged_job control member {key}: the corpus ships no {rel}")
+            texts[key] = (corpus / rel).read_text(encoding="utf-8")
+        estate["control_members"] = {**(estate.get("control_members") or {}), **texts}
+    if seed := forged_job.get("catalog_seed"):  # an IDCAMS deck: what the job's catalog holds when it starts
+        estate["catalog_seeds"] = {**(estate.get("catalog_seeds") or {}), job: seed}
     rows = estate["sections"]["job_dds"]["facts"]
     mine = [r for r in rows if r.get("job") == job]
     for dsn, d in stated.items():
@@ -173,8 +321,15 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
     ]
     if bad:
         raise SystemExit(f"{case['name']}: forged_job {bad} are not names")
-    if case.get("entries") or case.get("db2"):  # (the PARM is the JCL's own, the generated job passes it)
-        raise SystemExit(f"{case['name']}: a forged job runs the step through no entry method or Db2 unit of work")
+    if case.get("entries"):  # (the PARM is the JCL's own, the generated job passes it)
+        raise SystemExit(f"{case['name']}: a forged job runs the step through no entry method")
+    present = fj.get(
+        "present", []
+    )  # #11323: data sets the JCL takes as existing (a DISP=OLD delete step ahead of ours)
+    if bad := [d for d in present if not re.fullmatch(r"[A-Z0-9@#$.-]{1,44}", str(d))]:
+        raise SystemExit(f"{case['name']}: forged_job present {bad} are not data set names")
+    stale = "".join(f'        Files.writeString(datasets.resolve("{d}"), "left by an earlier run");\n' for d in present)
+    stage, kept = whole_job_java(fj)
     call = f'            rc = forgedJob("{fj["job"]}", "{fj["step"]}", "{fj["config"]}", "{fj["dds"]}");\n'
     members = f"""
     @SuppressWarnings("unchecked")
@@ -193,8 +348,8 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
                 Files.copy(named, datasets.resolve(dd.dsn()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }}
         }}
-        org.springframework.batch.core.JobExecution ex = jobLauncher.launch(job);
-        org.springframework.batch.core.StepExecution se = ex.getStepExecutions().stream()
+{stale}{stage}        org.springframework.batch.core.JobExecution ex = jobLauncher.launch(job);
+{kept}        org.springframework.batch.core.StepExecution se = ex.getStepExecutions().stream()
                 .filter(s -> s.getStepName().equals(step)).findFirst()
                 .orElseThrow(() -> new IllegalStateException("job " + job + " ran no step " + step + "; it ran "
                         + ex.getStepExecutions().stream().map(s -> s.getStepName() + " " + s.getExitStatus().getExitCode()
@@ -208,13 +363,7 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
             if (dd.dsn() == null) {{
                 continue;
             }}
-            Path p = datasets.resolve(dd.dsn());
-            if (Files.isDirectory(p)) {{
-                try (var gens = Files.list(p)) {{
-                    p = gens.filter(g -> g.getFileName().toString().matches("G\\\\d{{4}}V00")).max(java.util.Comparator.naturalOrder())
-                            .orElse(null);
-                }}
-            }}
+            Path p = written(dd.dsn());
             if (p != null && Files.isRegularFile(p)) {{
                 Files.copy(p, datasets.resolve(dd.name()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }}
@@ -225,12 +374,101 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
         }}
         return Integer.parseInt(code.substring(3));
     }}
+
+    Path written(String dsn) throws IOException {{  // the data set's file; a GDG's newest generation
+        Path p = datasets.resolve(dsn);
+        if (Files.isDirectory(p)) {{
+            try (var gens = Files.list(p)) {{
+                return gens.filter(g -> g.getFileName().toString().matches("G\\\\d{{4}}V00")).max(java.util.Comparator.naturalOrder())
+                        .orElse(null);
+            }}
+        }}
+        return p;
+    }}
+
+    void keepWritten(String dsn, String key) throws IOException {{
+        Path p = written(dsn);
+        Files.deleteIfExists(out.resolve(key));
+        if (p != null && Files.isRegularFile(p)) {{
+            Files.copy(p, out.resolve(key), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }}
+    }}
 """
-    return call, members
+    return call, members + defined_java(fj)
 
 
-def equivalence_test(case: dict[str, Any]) -> str:
-    """The generated JUnit test that loads, runs and dumps one case (see the module docstring)."""
+SECOND_CALL = """
+        if (System.getProperty("gitgalaxy.faults.plan") == null) {
+            secondRun();
+        }"""
+
+
+def second_run_members(case: dict[str, Any], loads: list[str], step: str) -> str:
+    """#11415: a `second_run` case's step once more on the same service instance: the data reseeded from the second
+    run's inputs (in/second, the bytes the COBOL side staged), its outputs, SYSOUT and MVSWAIT under out/second."""
+    import equivalence
+
+    equivalence.second_case(case)  # refuses what is not modelled
+    reset = []
+    for dd, spec in case["datasets"].items():
+        ent = spec.get("entity")
+        if ent:
+            reset.append(f"        {ent[0].lower()}{ent[1:]}Repository.deleteAll();")
+        reset.append(f'        Files.deleteIfExists(datasets.resolve("{dd}"));')
+        if "input" in spec and not ent:
+            reset.append(f'        Files.copy(in.resolve("{dd}.in"), datasets.resolve("{dd}"));')
+    newline = chr(10)
+    return f"""
+    void secondRun() throws IOException {{
+        in = in.resolve("second");
+        out = Files.createDirectories(out.resolve("second"));
+{newline.join(reset)}
+        String sysout = System.getProperty("gitgalaxy.sysout");
+        String mvswait = System.getProperty("gitgalaxy.mvswait.out");
+        System.setProperty("gitgalaxy.sysout", out.resolve("SYSOUT").toString());
+        System.setProperty("gitgalaxy.mvswait.out", out.resolve("MVSWAIT").toString());
+        try {{
+            secondStep();
+        }} finally {{  // a session JVM (--one-jvm) runs on: put the run's own back
+            restore("gitgalaxy.sysout", sysout);
+            restore("gitgalaxy.mvswait.out", mvswait);
+        }}
+    }}
+
+    void secondStep() throws IOException {{
+{newline.join(loads)}
+{step}
+    }}
+
+    static void restore(String name, String value) {{
+        if (value == null) {{
+            System.clearProperty(name);
+        }} else {{
+            System.setProperty(name, value);
+        }}
+    }}
+"""
+
+
+def read_second(case: dict[str, Any], out: Path) -> dict[str, bytes] | None:
+    """What the `second_run` wrote under out/second (#11415), None when the Java side did not run it."""
+    d = out / "second"
+    if not ((d / "RETURN-CODE").is_file() or (d / "ABEND").is_file()):
+        return None
+    files = {dd: d / f"{dd}.out" for dd, spec in case["datasets"].items() if spec.get("compare")}
+    files.update({k: d / k for k in ("RETURN-CODE", "ABEND", "SYSOUT", "MVSWAIT")})
+    read = {k: f.read_bytes() for k, f in files.items() if f.is_file()}
+    read.setdefault("SYSOUT", b"")
+    for k in ("RETURN-CODE", "ABEND"):
+        if k in read:
+            read[k] = read[k].strip()
+    return read
+
+
+def equivalence_test(case: dict[str, Any], svc_text: str = "") -> str:
+    """The generated JUnit test that loads, runs and dumps one case (see the module docstring).
+    #11612: given the port's service text, the step runs under the OPPOSITE of the profile the program swaps in
+    (equivalence_cics.jvm_profile_probe); a port that does not give it back ends ABEND JVM-PROFILE-LEAK."""
     svc = _service_class(case["program"])
     var = svc[0].lower() + svc[1:]
     fields, loads, dumps = [], [], []
@@ -238,11 +476,21 @@ def equivalence_test(case: dict[str, Any]) -> str:
         ent = spec.get("entity")
         if ent:
             fields.append(f"    @Autowired {PKG}.repository.vsam.{ent}Repository {ent[0].lower()}{ent[1:]}Repository;")
-        if ent and "input" in spec:
+        repo_var = f"{ent[0].lower()}{ent[1:]}Repository" if ent else ""
+        key0 = (spec.get("keys") or [{}])[0]
+        framed = bool(ent) and spec.get("record_format") == "V"  # #11410: a variable-length KSDS
+        if framed and "input" in spec:
+            loads.append(f'        loadVarying("{dd}", {spec["reclen"]}, {key0.get("offset", 0)}, '
+                         f"{key0.get('length', 1)}, {ent}::fromRecord, {repo_var});")  # fmt: skip
+        elif ent and "input" in spec:
             loads.append(
                 f'        load("{dd}", {spec["reclen"]}, {ent}::fromRecord, {ent[0].lower()}{ent[1:]}Repository);'
             )
-        if spec.get("compare") and ent:
+        if spec.get("compare") and framed:
+            dumps.append(f'        dumpVarying("{dd}", {spec["reclen"]}, {key0.get("offset", 0)}, '
+                         f"{key0.get('length', 1)}, {repo_var}.findAll().stream()"
+                         ".map(r -> r.toRecord(TEXT)).sorted(java.util.Arrays::compare).toList());")  # fmt: skip
+        elif spec.get("compare") and ent:
             dumps.append(f'        dump("{dd}", {ent[0].lower()}{ent[1:]}Repository.findAll().stream()'
                          f'.map(r -> r.toRecord(TEXT)).sorted(java.util.Arrays::compare).toList());')  # fmt: skip
         elif spec.get("compare"):
@@ -282,11 +530,45 @@ def equivalence_test(case: dict[str, Any]) -> str:
         forged
     ):  # #8886: the step runs as the forged Spring Batch job (JclJobLauncher), not through a direct runBatch call
         entry_call, db2_members = forged
-    if case.get("db2"):  # #4269: the step is one Db2 unit of work (db2Step), the det runtime's COMMIT / ROLLBACK in it
+    if forged and case.get("db2"):
+        entry_call = "            unitOfWork = this::db2Step;\n" + entry_call
+        db2_members += DB2_STEP + forged_unit_of_work(svc)
+    elif case.get(
+        "db2"
+    ):  # #4269: the step is one Db2 unit of work (db2Step), the det runtime's COMMIT / ROLLBACK in it
         entry_call = ("            int[] step = new int[1];\n            db2Step(() -> {\n"
                       + re.sub(r"\brc = ", "step[0] = ", "".join("    " + ln for ln in entry_call.splitlines(True)))
                       + "            });\n            rc = step[0];\n")  # fmt: skip
         db2_members = DB2_STEP
+    leak_decl, run_call, on_leak = "", entry_call, ""
+    abend_code = "abend.code()"
+    uncoded = '("UNCODED " + e).lines().findFirst().orElse("UNCODED")'
+    import equivalence_cics as ec  # lazy: it imports this module
+
+    before, after = ec.jvm_profile_probe(svc_text, PKG)
+    if before:  # around the step only: the loads and dumps run under the test's own profile
+        leak_decl = "        boolean jvmLeak = false;\n"
+        run_call = f"{before}            try {{\n{entry_call}            }} finally {{\n{after}jvmLeak = profLeak;\n            }}\n"
+        abend_code = f'jvmLeak ? "JVM-PROFILE-LEAK" : {abend_code}'
+        uncoded = f'jvmLeak ? "JVM-PROFILE-LEAK" : {uncoded}'
+        on_leak = ('\n        if (jvmLeak) {\n            Files.writeString(out.resolve("ABEND"), "JVM-PROFILE-LEAK");'
+                   "\n        }")  # fmt: skip
+    step = f"""        int rc;
+{leak_decl}        try {{
+{run_call}        }} catch (CobolAbend abend) {{  // the step ends ABEND Unnnn, with no return code
+            Files.writeString(out.resolve("ABEND"), {abend_code});
+            return;
+        }} catch (RuntimeException e) {{  // an abend the port did not code as one: never equal to the COBOL's
+            Files.writeString(out.resolve("ABEND"), {uncoded});
+            return;
+        }}
+        Files.writeString(out.resolve("RETURN-CODE"), Integer.toString(rc));{on_leak}
+{chr(10).join(dumps)}"""
+    again, second_members, final = "", "", "final "
+    import equivalence  # lazy: it imports this module
+
+    if equivalence.runs_second(case):
+        again, second_members, final = SECOND_CALL, second_run_members(case, loads, step), ""
     return f"""package {PKG};
 
 import {PKG}.batch.CobolAbend;
@@ -317,8 +599,8 @@ class EquivalenceRunTest {{
     }}
 
     static final Charset TEXT = {common.java_charset(common.data_encoding(case))};
-    final Path in = Path.of(System.getProperty("equivalence.in"));
-    final Path out = Path.of(System.getProperty("equivalence.out"));
+    {final}Path in = Path.of(System.getProperty("equivalence.in"));
+    {final}Path out = Path.of(System.getProperty("equivalence.out"));
     final Path datasets = Path.of(System.getProperty("equivalence.datasets"));
 
     @Autowired {PKG}.service.{svc} {var};
@@ -331,19 +613,9 @@ class EquivalenceRunTest {{
             System.setIn(new java.io.FileInputStream(sysin));
         }}
 {chr(10).join(loads)}
-        int rc;
-        try {{
-{entry_call}        }} catch (CobolAbend abend) {{  // the step ends ABEND Unnnn, with no return code
-            Files.writeString(out.resolve("ABEND"), abend.code());
-            return;
-        }} catch (RuntimeException e) {{  // an abend the port did not code as one: never equal to the COBOL's
-            Files.writeString(out.resolve("ABEND"), ("UNCODED " + e).lines().findFirst().orElse("UNCODED"));
-            return;
-        }}
-        Files.writeString(out.resolve("RETURN-CODE"), Integer.toString(rc));
-{chr(10).join(dumps)}
+{step}{again}
     }}
-
+{second_members}
     <E> void load(String dd, int reclen, BiFunction<byte[], Charset, E> fromRecord, JpaRepository<E, ?> repo)
             throws IOException {{
         byte[] data = Files.readAllBytes(in.resolve(dd + ".in"));
@@ -352,6 +624,37 @@ class EquivalenceRunTest {{
             rows.add(fromRecord.apply(java.util.Arrays.copyOfRange(data, i, i + reclen), TEXT));
         }}
         repo.saveAll(rows);
+    }}
+
+    /** #11410: a variable-length KSDS: each framed record (a halfword length and two zero bytes, then its data) is
+     *  one entity padded to `reclen`; its length is remembered by primary key (DetFiles.seedKsdsLength). */
+    <E> void loadVarying(String dd, int reclen, int keyOffset, int keyLength, BiFunction<byte[], Charset, E> fromRecord,
+            JpaRepository<E, ?> repo) throws IOException {{
+        byte[] data = Files.readAllBytes(in.resolve(dd + ".in"));
+        {PKG}.cobolrt.batch.DetFiles.forgetKsdsLengths(dd);
+        List<E> rows = new ArrayList<>();
+        for (int i = 0; i + 4 <= data.length; ) {{
+            int n = ((data[i] & 0xff) << 8) | (data[i + 1] & 0xff);
+            byte[] rec = new byte[reclen];
+            java.util.Arrays.fill(rec, (byte) ' ');
+            System.arraycopy(data, i + 4, rec, 0, n);
+            {PKG}.cobolrt.batch.DetFiles.seedKsdsLength(dd, java.util.Arrays.copyOfRange(rec, keyOffset, keyOffset + keyLength), n);
+            rows.add(fromRecord.apply(rec, TEXT));
+            i += 4 + n;
+        }}
+        repo.saveAll(rows);
+    }}
+
+    /** The dump of a variable-length KSDS: each record framed at the length it has. */
+    void dumpVarying(String dd, int reclen, int keyOffset, int keyLength, List<byte[]> records) throws IOException {{
+        try (var o = Files.newOutputStream(out.resolve(dd + ".out"))) {{
+            for (byte[] r : records) {{
+                int n = {PKG}.cobolrt.batch.DetFiles.ksdsLength(dd,
+                        java.util.Arrays.copyOfRange(r, keyOffset, keyOffset + keyLength), reclen);
+                o.write(new byte[] {{(byte) (n >> 8), (byte) n, 0, 0}});
+                o.write(r, 0, n);
+            }}
+        }}
     }}
 
     void dump(String dd, List<byte[]> records) throws IOException {{
@@ -467,8 +770,10 @@ def prepare_project(case: dict[str, Any], corpus: Path, work: Path, test_source:
             clean = equivalence_cache.refactor(corpus, work, scan=True)  # (once per corpus and engine: every case's)
             # #3828: a case's `culture` (e.g. {"db2_date_format": "eur"}) is the Java side's target config too
             config = {**jtm.MATRIX["h2"], "culture": case["culture"]} if case.get("culture") else jtm.MATRIX["h2"]
-            if (case.get("forged_job") or {}).get("dcb"):
-                state_dcb(clean, case["forged_job"])  # (edits the clean room: never the estate's kept project)
+            stated = case.get("forged_job") or {}
+            if any(stated.get(k) for k in ("dcb", "control_members", "tokens", "catalog_seed")):
+                install_tokens(clean, stated.get("tokens") or {})
+                state_dcb(clean, stated, corpus)  # (edits the clean room: never the estate's kept project)
                 project = jtm.generate(clean, "h2", config, work)
             else:
                 project = equivalence_cache.generate(corpus, clean, "h2", config, work, scan=True)  # (#8599)
@@ -543,8 +848,8 @@ def linked_programs(case: dict[str, Any], corpus: Path, project: Path, sources: 
                 files.setdefault(f.relative_to(other).as_posix(), f)
             origins[prog] = f"committed model port ({proving[0].name})"
             continue
-        dirs = [corpus / d for d in case.get("copy_dirs", ["app/cpy"])]
-        dirs += [corpus / d for d in (case.get("db2") or {}).get("include_dirs", [])]
+        dirs = [common.copy_dir(corpus, d) for d in case.get("copy_dirs", ["app/cpy"])]
+        dirs += [common.copy_dir(corpus, d) for d in (case.get("db2") or {}).get("include_dirs", [])]
         # #4047: on --reuse the project's file is the earlier run's translation, not the stub: translate the kept stub
         kept = project.parent / GENERATED_KEEP / rel
         stub = (kept if kept.is_file() else project / "src/main/java" / PKG_DIR / rel).read_text(encoding="utf-8")
@@ -1163,6 +1468,14 @@ public class EquivalenceLineCov {
                 final String sf = sourceFile;
                 return new MethodVisitor(Opcodes.ASM9, mv) {
                     private int pendingLine = -1;
+                    private int currentLine = -1;
+
+                    // #11780: javac can list a line at the `goto` closing the branch before it, with the line's own
+                    // code (an `else if` condition) after that goto. So the line is probed again after any
+                    // unconditional transfer: a line may read as hit when it was not, never the reverse.
+                    private void rearm() {
+                        pendingLine = currentLine;
+                    }
 
                     private void flushProbe() {
                         if (pendingLine >= 0) {
@@ -1174,21 +1487,34 @@ public class EquivalenceLineCov {
                     }
 
                     @Override public void visitLineNumber(int line, Label start) {
+                        currentLine = line;
                         pendingLine = line;
                         super.visitLineNumber(line, start);
                     }
-                    @Override public void visitInsn(int op) { flushProbe(); super.visitInsn(op); }
+                    @Override public void visitInsn(int op) {
+                        flushProbe();
+                        super.visitInsn(op);
+                        if (op == Opcodes.ATHROW || op >= Opcodes.IRETURN && op <= Opcodes.RETURN) rearm();
+                    }
                     @Override public void visitIntInsn(int op, int operand) { flushProbe(); super.visitIntInsn(op, operand); }
                     @Override public void visitVarInsn(int op, int var) { flushProbe(); super.visitVarInsn(op, var); }
-                    @Override public void visitTypeInsn(int op, String t) { flushProbe(); super.visitTypeInsn(op, t); }
+                    @Override public void visitTypeInsn(int op, String t) {
+                        // a frame names an uninitialized object by NEW's offset: the probe goes after the NEW
+                        if (op != Opcodes.NEW) flushProbe();
+                        super.visitTypeInsn(op, t);
+                    }
                     @Override public void visitFieldInsn(int op, String o, String n, String d) { flushProbe(); super.visitFieldInsn(op, o, n, d); }
                     @Override public void visitMethodInsn(int op, String o, String n, String d, boolean itf) { flushProbe(); super.visitMethodInsn(op, o, n, d, itf); }
                     @Override public void visitInvokeDynamicInsn(String n, String d, Handle h, Object... a) { flushProbe(); super.visitInvokeDynamicInsn(n, d, h, a); }
-                    @Override public void visitJumpInsn(int op, Label l) { flushProbe(); super.visitJumpInsn(op, l); }
+                    @Override public void visitJumpInsn(int op, Label l) {
+                        flushProbe();
+                        super.visitJumpInsn(op, l);
+                        if (op == Opcodes.GOTO) rearm();
+                    }
                     @Override public void visitLdcInsn(Object v) { flushProbe(); super.visitLdcInsn(v); }
                     @Override public void visitIincInsn(int v, int inc) { flushProbe(); super.visitIincInsn(v, inc); }
-                    @Override public void visitTableSwitchInsn(int min, int max, Label d, Label... l) { flushProbe(); super.visitTableSwitchInsn(min, max, d, l); }
-                    @Override public void visitLookupSwitchInsn(Label d, int[] k, Label[] l) { flushProbe(); super.visitLookupSwitchInsn(d, k, l); }
+                    @Override public void visitTableSwitchInsn(int min, int max, Label d, Label... l) { flushProbe(); super.visitTableSwitchInsn(min, max, d, l); rearm(); }
+                    @Override public void visitLookupSwitchInsn(Label d, int[] k, Label[] l) { flushProbe(); super.visitLookupSwitchInsn(d, k, l); rearm(); }
                     @Override public void visitMultiANewArrayInsn(String d, int n) { flushProbe(); super.visitMultiANewArrayInsn(d, n); }
                 };
             }
@@ -1389,16 +1715,20 @@ def _runner(launcher: Path, java_bin: Path, classpath: str, shell: dict[str, str
 
     has_spring_asm = "spring-core" in classpath
     has_spring_boot = has_spring_asm and "spring-boot-test" in classpath and "spring-data-jpa" in classpath
-    key = hashlib.sha256((
-        str(launcher)
-        + RUNNER
-        + (LINE_COV_SRC if has_spring_asm else "")
-        + (WARM_RUNNER_SRC if has_spring_boot else "")
-    ).encode()).hexdigest()[:12]
+    key = hashlib.sha256(
+        (
+            str(launcher)
+            + RUNNER
+            + (LINE_COV_SRC if has_spring_asm else "")
+            + (WARM_RUNNER_SRC if has_spring_boot else "")
+        ).encode()
+    ).hexdigest()[:12]
     runner = Path(tempfile.gettempdir()) / f"gitgalaxy-equivalence-runner-{key}"
-    if ((runner / "EquivalenceMain.class").is_file()
-            and (not has_spring_asm or (runner / "EquivalenceLineCov.class").is_file())
-            and (not has_spring_boot or (runner / "EquivalenceWarmRunner.class").is_file())):
+    if (
+        (runner / "EquivalenceMain.class").is_file()
+        and (not has_spring_asm or (runner / "EquivalenceLineCov.class").is_file())
+        and (not has_spring_boot or (runner / "EquivalenceWarmRunner.class").is_file())
+    ):
         return runner
     build = Path(tempfile.mkdtemp(prefix="equivalence-runner-"))
     (build / "EquivalenceMain.java").write_text(RUNNER, encoding="utf-8")
@@ -1912,12 +2242,26 @@ def run_java_environments(
     `one_jvm`: the first environment's runs (it, the faults, the entries) go through one JVM (JvmSession) instead
     of one each; a Db2 / IMS case, and a project that cannot run directly, keep a JVM per run."""
     project = prepare_project(case, corpus, work, equivalence_test(case), port, port_dir)
+    probe_test(case, project)
     sessions = _Sessions(project, envs[0]) if one_jvm and not (case.get("db2") or case.get("ims")) else None
     try:
         return _run_all(case, project, work, inputs, envs, faults, stop, entries, sessions)
     finally:
         if sessions:
             sessions.close()
+
+
+def probe_test(case: dict[str, Any], project: Path) -> None:
+    """#11612: rewrite the generated test with the JVM-profile probe, read off the project's own service."""
+    java_root = project / "src/main/java"
+    if not java_root.is_dir():
+        return
+    svc = next(java_root.rglob(f"{_service_class(case['program'])}.java"), None)
+    if svc is None:
+        return
+    text = equivalence_test(case, svc.read_text(encoding="utf-8"))
+    if text != equivalence_test(case):
+        next(project.rglob("EquivalenceRunTest.java")).write_text(text, encoding="utf-8")
 
 
 class _Sessions:
@@ -1963,6 +2307,9 @@ def _run_all(case: dict[str, Any], project: Path, work: Path, inputs: Path, envs
         props = f"-Dgitgalaxy.faults.plan={area / 'fault.plan'} -Dgitgalaxy.faults.log={area / 'out' / 'FAULTS'}"
         if len(rest) > 1 and rest[1]:  # #5561: this run's own PARM (rest[1]), not the case's
             props += f" -Dequivalence.parm={run_parm(rest[1])}"
+        step = next((f["mvs_step"] for f in case.get("faults", []) if f["name"] == name and f.get("mvs_step")), None)
+        if step is not None:  # this run's own job step, as the COBOL side read it
+            props += f" -Dgitgalaxy.mvs.step={step}"
         if len(rest) > 2 and rest[2]:  # #5857: this run's own SYSIN (rest[2]), staged as the COBOL side read it
             sysin = rest[2]
             staged = (sysin if sysin.endswith("\n") else sysin + "\n").encode(common.data_encoding(case))
@@ -1975,6 +2322,8 @@ def _run_all(case: dict[str, Any], project: Path, work: Path, inputs: Path, envs
                 f" -Dgitgalaxy.sqlfaults.log={area / 'out' / 'FAULTS'}"
             )
         own = {"dli_dir": Path(rest[3])} if len(rest) > 3 and rest[3] else {}  # #6967: this run's own IMS seed
+        if len(rest) > 4 and rest[4]:  # #11412: this run's own queue manager (mq.cfg), as the COBOL side read it
+            own["mq_cfg"] = rest[4]
         read = _run_area(case, project, area, inputs, envs[0], props, sessions.get() if sessions else None, **own)
         read.setdefault("FAULTS", b"")
         runs[f"fault:{name}"] = read
@@ -1993,7 +2342,7 @@ def _run_all(case: dict[str, Any], project: Path, work: Path, inputs: Path, envs
 
 def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env: dict[str, str],
               props: str = "", session: JvmSession | None = None,
-              dli_dir: Path | None = None) -> dict[str, bytes]:  # fmt: skip
+              dli_dir: Path | None = None, mq_cfg: str | None = None) -> dict[str, bytes]:  # fmt: skip
     """One run of the step from a fresh datasets area: {dd: bytes}, RETURN-CODE or ABEND, and FAULTS."""
     datasets = area / "datasets"
     datasets.mkdir(parents=True, exist_ok=True)
@@ -2003,6 +2352,7 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
     sysout = area / "out" / "SYSOUT"  # #4056: what the port DISPLAYs (the generated Sysout appends to it)
     sysout.parent.mkdir(parents=True, exist_ok=True)
     sysout.unlink(missing_ok=True)
+    shutil.rmtree(area / "out" / "second", ignore_errors=True)  # #11415: never an earlier run's
     if case.get("db2"):  # the tables as the seed has them, the Db2 repositories on the harness's Db2
         import equivalence_db2
 
@@ -2017,7 +2367,26 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
         shutil.rmtree(dliout, ignore_errors=True)
         dliout.mkdir(parents=True)
         props = f"{props} -Dgitgalaxy.dli.dir={dli_dir or inputs / 'dli'} -Dgitgalaxy.dli.out={dliout}"
-    if case.get("mvs_step") is not None:  # #5856 (A2): the job step whose control blocks DetMvs lays
+    if (case.get("mq") or {}).get("mode") == "batch":  # #11412 (W11): the step's queue manager, as the oracle's mq.cfg
+        import equivalence_mq
+
+        mqdir = area / "out" / "mq"
+        shutil.rmtree(mqdir, ignore_errors=True)
+        mqdir.mkdir(parents=True)
+        (mqdir / "mq.cfg").write_text(mq_cfg or equivalence_mq.cfg(case["mq"], "ascii"), encoding="ascii")
+        clock = re.match(r"(\d{4})/(\d\d)/(\d\d) (\d\d):(\d\d):(\d\d)\.(\d\d)", case.get("clock") or "")
+        stamp = (
+            f" -Dgitgalaxy.mq.date={''.join(clock.group(1, 2, 3))} -Dgitgalaxy.mq.time={''.join(clock.group(4, 5, 6, 7))}"
+            if clock
+            else ""
+        )
+        props = f"{props} -Dgitgalaxy.mq.cfg={mqdir / 'mq.cfg'} -Dgitgalaxy.mq.out={mqdir / 'mq.out'}{stamp}"
+    mvswait = area / "out" / "mvswait.out"  # #11193: the wait value a CALL 'MVSWAIT' passed (Mvswait.java)
+    mvswait.unlink(missing_ok=True)
+    props = f"{props} -Dgitgalaxy.mvswait.out={mvswait}"
+    if (
+        case.get("mvs_step") is not None and "-Dgitgalaxy.mvs.step=" not in props
+    ):  # #5856 (A2): the job step whose control blocks DetMvs lays
         props = f"{props} -Dgitgalaxy.mvs.step={case['mvs_step']}"
     if case.get("sysin") is not None and "-Dequivalence.sysin=" not in props:  # #5106: what the COBOL side read
         props = f"{props} -Dequivalence.sysin={inputs / 'SYSIN.in'}"
@@ -2025,7 +2394,13 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
         project, area, inputs, env, f"{props} -Dgitgalaxy.sysout={sysout} {data_charset_arg(case)}".strip(), session
     )
     outs = {dd: out / f"{dd}.out" for dd, spec in case["datasets"].items() if spec.get("compare")}
-    for extra in ("RETURN-CODE", "ABEND", "FAULTS"):
+    whole = (case.get("forged_job") or {}).get("whole_job") or {}
+    kept = (
+        [JOB_STEP_CODES, *(job_step_key(s) for s in {**whole.get("writes", {}), **whole.get("defines", {})})]
+        if whole
+        else []
+    )
+    for extra in ("RETURN-CODE", "ABEND", "FAULTS", *kept):
         outs[extra] = out / extra
     read = {dd: f.read_bytes() for dd, f in outs.items() if f.is_file()}  # a stub may write nothing
     read["SYSOUT"] = sysout.read_bytes() if sysout.is_file() else b""
@@ -2037,7 +2412,17 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
     for name in (case.get("ims") or {}).get("compare", []):  # #4893: DetDli.leave's databases
         f = area / "out" / "dli" / f"{name}.out"
         read[f"IMS {name}"] = f.read_bytes() if f.is_file() else b""
+    if (case.get("mq") or {}).get("mode") == "batch":  # #11412 (W11): BatchMq's exit dump
+        f = area / "out" / "mq" / "mq.out"
+        read["MQ QUEUES"] = f.read_bytes() if f.is_file() else b""
+    if mvswait.is_file():
+        read["MVSWAIT"] = mvswait.read_bytes()
     for extra in ("RETURN-CODE", "ABEND"):  # a code, not a record: whitespace is not data
         if extra in read:
             read[extra] = read[extra].strip()
+    import equivalence  # lazy: it imports this module
+
+    if equivalence.runs_second(case):
+        read = equivalence.Outputs(read)
+        read.second = read_second(case, out)
     return read

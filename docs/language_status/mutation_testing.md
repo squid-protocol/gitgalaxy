@@ -1009,29 +1009,27 @@ python tests/tools/det_mutation.py refresh --work DIR        # an input moved: s
   condition handling, the paragraphs. The same operators, fast mode and seeded sample (`--sample 150`, seed 0) as
   above; `mutation.py run --port DIR --files GLOB` is the hook.
 - **The ledger**, `tests/equivalence/det_mutation/<CASE>.json`, is written only by the tool: per case the counts, every
-  judged mutant's verdict, the survivors in full, and the fingerprints of the det port's files, the case, the
-  corpus pin, the reviewed survivor list, and the Java generator, harness and oracle. **Fresh (#5862, owner
-  2026-10-23)** means the case, the corpus pin and the survivor list match the tree and `refresh` has not found the
-  det port's bytes (the generated `.java` files) moved. The generator, harness and
-  oracle fingerprints are whole-tree hashes: their drift alone does not stale an entry, it is recorded (`drifted`,
-  shown by `describe` and `stale-check`). Because `status` cannot translate, a port that a translator change moved is
-  only found when `refresh` runs (the nightly Evidence Refresh lane): it then marks the entry stale (`port_moved`)
-  until `run` records the new port. `refresh` re-translates any entry that is stale or drifted and, when the port
-  bytes did not change, renews it: info drift only needs no re-run; a case / corpus / survivor-list move re-runs
-  only the recorded survivors (same seed, mode and scope) and carries the rest. A survivor that now dies drops out
-  (a stated `equivalent` / `unreachable` one is a wrong claim: exit 1); one still surviving with the same Java line
-  keeps its stated verdict. Mutants killed before are not re-proven, so a case weakened since would not show. The
-  entry records `refreshed` (the earlier date, the survivors re-run, the inputs that moved).
+  judged mutant's verdict, the survivors in full, and the fingerprints of the det port's files, the case, the corpus
+  pin, the notes, and the Java generator, harness and oracle. **It is not on main (owner 2026-12-22):** Evidence Refresh
+  publishes it to the `generated` branch and `det_mutation.py fetch` reads it back. **Fresh** means the case and the
+  corpus pin match the tree and `refresh` has not found the det port's bytes (the generated `.java` files) moved; the
+  other fingerprints are recorded (`drifted`) and do not stale it (#5862). Because `status` cannot translate, a port a
+  translator change moved is found when `refresh` runs (the nightly lane), which runs it again within its budget. A
+  survivor that now dies drops out; one still surviving with the same Java line keeps its stated verdict. Mutants killed
+  before are not re-proven, so a case weakened since would not show. The nightly refreshes cases that already have a
+  run; a new case's first run is `run`, then `generated_branch.py publish`.
 - **The reviewed survivor list**, `tests/equivalence/det_mutation_survivors/<CASE>.json` (the #4602 pattern): each survivor
   stated `equivalent` (the change cannot alter what the program shows) or `unreachable` (no input gets there), with
   the Java change and the reason, proposed in a PR and reviewed by the owner. Two more verdicts record a triaged
   survivor that is NOT accounted for: `case-gap` (an input the case lacks would kill it: strengthen the case) and
   `harness-gap` (the proof runs the difference but does not compare it). A run that kills a stated `equivalent` /
-  `unreachable` mutant fails (`record` exits 1, `check` fails): the claim was wrong.
+  `unreachable` mutant warns: the claim was wrong, remove the note. Verdicts the nightly settles from the port's text
+  are published with the runs (`det_mutation_auto/`), not committed.
   Open `harness-gap` survivors are grouped by cause, one harness change per group, by
   `tests/tools/harness_gap_rollup.py` (CardDemo by default; `--checklist` gives the standing issue's lines).
-- **L5** for a program: its entry is fresh, nothing is pending or in error, no claim is refuted and every survivor
-  of the sample has an accounted-for verdict. The raw score is always printed beside the level.
+- **L5** for a program, read at report time and held nowhere (it floats; evidence policy §13): the latest run is
+  fresh, nothing is pending or in error, no gap note is orphaned and every survivor of the sample has an accounted-for
+  verdict. The raw score is always printed beside the level.
   `det_mutation.status(case, program)` is the evidence report's hook (#4603); `describe(status)` its one line.
 - A sample is a sample: L5 says every survivor **of the 150 judged** is accounted for, at that seed.
 
@@ -1348,3 +1346,13 @@ About 80 L4 programs of the burned estates still have no det-port mutation entry
 | PAUDBUNL (carddemo-paudbunl) | 150/368 | 87 | 56 | 7 | 56 | 87/143 (61%) |
 | EPSMPMT (mortgage-mpmt) | 150/307 | 64 | 83 | 3 | 83 | 64/147 (44%) |
 | EPSNBRVL (mortgage-nbrvl) | 150/337 | 91 | 56 | 3 | 56 | 91/147 (62%) |
+
+**COSGN00C: 33 survivors stated equivalent, 91 stay open (2026-12-19, #11193).** Of the 124 unaccounted survivors of `carddemo-signon` (1061 judged, seed 0), 33 are stated `equivalent`, each with its own dataflow reason and 19 aimed scenarios tried on the oracle with none killing (the typed-header `typed2.get` fields the later SEND MAP rewrites, `WS-ERR-FLG` values nothing but the one `IF NOT ERR-FLG-ON` reads, paragraph return numbers `perform` ignores at the THRU paragraph, the unread `resp3`, and moves of values the image already holds). The other 91 stay open: the base64 image literals and field geometry, the LINK / DTO entry case gaps and the harness gaps. COSGN00C is not L5. The other tails (COACCT01, CODATE01, COBSWAIT, CBSTM03B) are already stated harness gaps that need a harness or oracle change, and CBSTM03A has its own PR.
+
+**COSGN00C: the 16 LINK/DTO-entry case gaps stated, one more killed (2026-12-19, #11193).** The 16 `in_CarddemoCommarea` and commarea-size survivors were aimed at the existing `carddemo-signon-linked` sibling (#11441) with full-commarea DTO scenarios and tried on the oracle: none killed. 15 are stated `equivalent` (13 `in_CarddemoCommarea` mutants: the COBOL declares `DFHCOMMAREA` and tests `EIBCALEN` only against zero, so the bytes written are never read and the caller gets them back unchanged; the commarea 160 to 161 size mutant, where only `EIBCALEN` changes; and the deleted `caBack.run()`) and 1 `unreachable` (`typed()` calls `in_` only for an instance, so the null guard's `return` cannot run). A new scenario, `all-screen-fields-empty-password` (every typed field keyed, `PASSWDI` empty), kills `eae722a630` (`PASSWDI` length 8 to 9). Re-run: 522 killed, 526 survived, 13 sibling-killed, 452 stated, 74 unaccounted; COSGN00C is still not L5. The 74 left (image literals, `*I`/`*O` field geometry, the commarea fields at lines 214-218, image-reset copies) have had 19 aimed inputs tried with no kill and no verdict yet.
+
+**SYNCPOINT without RESP: the harness now abends where the port does (2026-12-19, #11193).** The harness translated a bare `EXEC CICS SYNCPOINT` (no RESP, no NOHANDLE) with `can_fail=False`, so a planned INVREQ (X71) let the COBOL run on while the det port abended: every mutant behind that fault read `port-differs` and COACCT01 and CODATE01 stated four of them `harness-gap`. It now takes the default action (HANDLE CONDITION label or abend), as the port does. A `syncpoint-invreq` scenario (SYNCPOINT, INVREQ, RESP2 200) in each case kills COACCT01 `cc9e3c711e` and CODATE01 `cba797ece3`, both ports agreeing with the oracle on it; CODATE01 `91b3ab1887` (the `to >= 0` test after that SYNCPOINT) is `equivalent` on two inputs (the first and the second request refused). COACCT01 `25dc7f7bbf` and CODATE01 `236c24c3f7` drop `MQGMO_WAIT`, not the SYNCPOINT option their old reason named: the MQ stub ends an empty wait at once, so they stay `harness-gap` with that reason. After it COACCT01 has 3 unaccounted survivors and CODATE01 3 (were 4 and 5).
+
+**COSGN00C and CBSTM03A: 24 more stated equivalent (2026-12-19, #11193).** COSGN00C `480f39874e` (`CicsTask.recordLengths("SecUserData")` lookup: this case declares no variable-length file, so the registry returns null either way) and `059f0c67f3` (the `swapNumprocPfd` restore: the program sets NOPFD on entry, the thread default is NOPFD and COSGN00C is this case's entry program, so the restore rewrites the value in place) are `equivalent`; 15 stay unaccounted (the initial-image copies, `swapTruncBinary` restore `ed876b1740`, the `"XOSGN00C"` program name, the commarea 160 to 161 lengths, `sendText` 80 to 81, `returnTransid(null, null)`, COR 387). CBSTM03A's 22 `unalias()` deletions in `initialState` (lines 892-913) are `equivalent` per storage: `Storage.unalias()` does nothing unless `Storage.alias()` set `home`, and this port never calls `alias()` (its only SET forms are `DetMvs.setAddress` on the OS control blocks, which assigns `bytes`/`base` directly, and `advancePointer`), so `home` stays null. A PARM variant was tried on all 22, 0 kills. CBSTM03A has 375 unaccounted (was 397); the `arraycopy` image deletions at lines 914-935 stay open. Neither program is L5.
+
+**CBSTM03A: 8 initial-state deletions stated equivalent (2026-12-20, #11193).** In `initialState`, the `arraycopy` of the six all-zero images (`COMP_VARIABLES`, `WS_TRN_TBL_CNTR`, `PSAPTR`, `BUMP_TIOT`, `ALIGN_PSA`, `GG_RETURN_CODE`, lines 920 and 927-930, 935) and the `CR-CNT` / `TR-CNT` stores (936, 937) write what a fresh instance already holds: `new Storage(n)` is a zeroed `byte[]`, a `long` field starts 0, the constructor only stores four collaborators, and each equivalence run has its own Spring context (`@DirtiesContext`), so `initialState` runs once on a fresh instance. A PARM variant was tried, 0 kills. CBSTM03A has 367 unaccounted (was 375). The 12 non-zero images (space/ASCII/packed-sign initial values: lines 914-919, 921-923, 926, 931-934) stay open: deleting one leaves NULs where COBOL has spaces, which only a read-before-write would show. Not L5.

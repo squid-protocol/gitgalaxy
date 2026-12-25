@@ -121,6 +121,21 @@ def test_map_subfields_that_only_hold_blanks_read_not_set_either_way(tmp_path):
     )  # onto TITLEI / TITLEO, which the MOVE writes
 
 
+def test_a_qualifier_in_an_exec_output_option_is_not_a_write_of_its_group(tmp_path):
+    """ASSIGN APPLID(NOTEO OF XMAPO) writes NOTEO only: XMAPO is where it lives. TITLEA moved one byte on reads TITLEI,
+    which nothing writes, so it is settled; when the option names TITLEO that byte is written, and it is not."""
+    tpl = """
+           MOVE LOW-VALUES TO XMAPO
+           EXEC CICS ASSIGN APPLID({recv} OF XMAPO) END-EXEC
+           EXEC CICS SEND MAP('XMAP') MAPSET('XSET') END-EXEC
+           EXEC CICS RETURN END-EXEC."""
+    other = _obs(tmp_path, MAP, tpl.format(recv="NOTEO"))
+    a = next(x for x in other.items.all if x.name.upper() == "TITLEA")
+    assert other.judge(_decl(other, "TITLEA"), _decl(other, "TITLEA", a.offset + 1)).startswith("map attribute")
+    same = _obs(tmp_path, MAP, tpl.format(recv="TITLEO"))
+    assert same.judge(_decl(same, "TITLEA"), _decl(same, "TITLEA", a.offset + 1)) is None
+
+
 def test_a_named_map_subfield_is_left_to_an_attack(tmp_path):
     proc = """
            MOVE LOW-VALUES TO XMAPO

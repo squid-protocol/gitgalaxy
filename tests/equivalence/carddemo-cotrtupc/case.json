@@ -735,6 +735,141 @@
      "sqlstate": "01504"
     }
    ]
+  },
+  {
+   "name": "pf24-cancels-update",
+   "aid": "DFHPF24",
+   "commarea": {
+    "CDEMO-PGM-CONTEXT": 1,
+    "TTUP-CHANGE-ACTION": "N",
+    "TTUP-OLD-TTYP-TYPE": "01",
+    "TTUP-OLD-TTYP-TYPE-DESC": "PURCHASE",
+    "TTUP-NEW-TTYP-TYPE": "01",
+    "TTUP-NEW-TTYP-TYPE-DESC": "PURCHASES"
+   },
+   "why": "PF24 is stored as PF12: cancels the pending update like PF12"
+  },
+  {
+   "name": "add-description-only-keeps-key",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-PGM-CONTEXT": 1,
+    "TTUP-CHANGE-ACTION": "R",
+    "TTUP-NEW-TTYP-TYPE": "20",
+    "TTUP-NEW-TTYP-TYPE-DESC": ""
+   },
+   "why": "creating a record: the protected key is not sent back, so it is not edited",
+   "receive": {
+    "CTRTUPA": {
+     "TRTYDSCI": "GIFT CARD"
+    }
+   }
+  },
+  {
+   "name": "edit-description-same-length",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-PGM-CONTEXT": 1,
+    "TTUP-CHANGE-ACTION": "S",
+    "TTUP-OLD-TTYP-TYPE": "01",
+    "TTUP-OLD-TTYP-TYPE-DESC": "PURCHASE"
+   },
+   "why": "a new description of the same length is a change",
+   "receive": {
+    "CTRTUPA": {
+     "TRTYPCDI": "01",
+     "TRTYDSCI": "RETURNED"
+    }
+   }
+  },
+  {
+   "name": "update-commit-fails",
+   "aid": "DFHPF5",
+   "commarea": {
+    "CDEMO-PGM-CONTEXT": 1,
+    "TTUP-CHANGE-ACTION": "N",
+    "TTUP-OLD-TTYP-TYPE": "01",
+    "TTUP-OLD-TTYP-TYPE-DESC": "PURCHASE",
+    "TTUP-NEW-TTYP-TYPE": "01",
+    "TTUP-NEW-TTYP-TYPE-DESC": "PURCHASES"
+   },
+   "why": "the commit after the statement is refused: the unhandled condition reaches the HANDLE ABEND routine",
+   "faults": [
+    {
+     "cmd": "SYNCPOINT",
+     "nth": 1,
+     "resp": "INVREQ",
+     "resp2": 0
+    }
+   ]
+  },
+  {
+   "name": "delete-commit-fails",
+   "aid": "DFHPF4",
+   "commarea": {
+    "CDEMO-PGM-CONTEXT": 1,
+    "TTUP-CHANGE-ACTION": "9",
+    "TTUP-OLD-TTYP-TYPE": "08",
+    "TTUP-OLD-TTYP-TYPE-DESC": "FEE"
+   },
+   "why": "the commit after the statement is refused: the unhandled condition reaches the HANDLE ABEND routine",
+   "faults": [
+    {
+     "cmd": "SYNCPOINT",
+     "nth": 1,
+     "resp": "INVREQ",
+     "resp2": 0
+    }
+   ]
+  },
+  {
+   "name": "pf5-delete-started-state-abends",
+   "aid": "DFHPF5",
+   "commarea": {
+    "CDEMO-PGM-CONTEXT": 1,
+    "TTUP-CHANGE-ACTION": "8",
+    "TTUP-OLD-TTYP-TYPE": "01",
+    "TTUP-OLD-TTYP-TYPE-DESC": "PURCHASE"
+   },
+   "receive": {
+    "CTRTUPA": {
+     "TRTYPCDI": "01",
+     "TRTYDSCI": "PURCHASE"
+    }
+   },
+   "why": "PF5 is valid while a delete is in progress, and no arm of 2000-DECIDE-ACTION takes it: WHEN OTHER abends"
+  },
+  {
+   "name": "not-found-enter-same-nonnumeric-key",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-PGM-CONTEXT": 1,
+    "TTUP-CHANGE-ACTION": "X",
+    "TTUP-NEW-TTYP-TYPE": "AB",
+    "TTUP-NEW-TTYP-TYPE-DESC": ""
+   },
+   "receive": {
+    "CTRTUPA": {
+     "TRTYPCDI": "AB"
+    }
+   },
+   "why": "a not-found state holding the key AB, sent again unchanged: 1200 leaves at once, so the key is not edited and not flagged invalid"
+  },
+  {
+   "name": "not-found-enter-same-one-digit-key",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-PGM-CONTEXT": 1,
+    "TTUP-CHANGE-ACTION": "X",
+    "TTUP-NEW-TTYP-TYPE": "7",
+    "TTUP-NEW-TTYP-TYPE-DESC": ""
+   },
+   "receive": {
+    "CTRTUPA": {
+     "TRTYPCDI": "7"
+    }
+   },
+   "why": "a not-found state holding the key 7, sent again unchanged: 1200 leaves at once, so the key is not rewritten zero filled"
   }
  ],
  "notes": "CardDemo's Db2 transaction-type maintenance screen (transaction CTTU, program COTRTUPC, admin menu option 6 or PF2 on COTRTLIC): a type code is validated and looked up in CARDDEMO.TRANSACTION_TYPE; a found type's description can be changed (ENTER validates, PF5 saves, PF12 cancels) or the type deleted (PF4, PF4 again to confirm); a type not found can be added (PF5, the description, ENTER, PF5: the UPDATE finds no row and the program INSERTs). The state between screens is TTUP-CHANGE-ACTION and the old / new details in the program's own COMMAREA area after CARDDEMO-COMMAREA; on entry the program INITIALIZEs CARDDEMO-COMMAREA, so every later screen carries an empty CardDemo area with context 1 -- the scenarios give that state. Both sides run their SQL on one real Db2 (tests/tools/equivalence_db2.py): TRANSACTION_TYPE and TRANSACTION_TYPE_CATEGORY (whose ON DELETE RESTRICT foreign key makes deleting type 01 return -532) are created from the corpus DDL, seeded before each scenario and both compared after it. The seed is the corpus's DB2LTTYP.ctl and DB2LTCAT.ctl INSERTs unchanged, plus five types (08-12) without category rows in a separate INSERT, written for this case and its sibling carddemo-cotrtlic (08 is the type a delete can remove). The SELECT and UPDATE failure branches (-911, -913, a positive +304) run as injected sql_faults scenarios (search-select-*, pf5-update-*); the INSERT failure is a derived fault. Not covered: the 'UNEXPECTED DATA SCENARIO' ABEND-ROUTINE body, whose stated-infeasible outcomes are in tests/equivalence/infeasible_outcomes/carddemo-cotrtupc.json. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own.",

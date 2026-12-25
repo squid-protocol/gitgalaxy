@@ -76,6 +76,22 @@ def environment(e2e: bool) -> dict[str, str]:
     return env
 
 
+def with_jdk17(env: dict[str, str]) -> tuple[dict[str, str], str | None]:
+    """(env with a JDK 17 as JAVA_HOME, JDK_17 and first on PATH, None), or (env unchanged, why there is none).
+
+    A box whose default Java is another version, or a JRE, fails the `ports` ratchet falsely ("release version 17 not
+    supported"), on main too. The search is equivalence_env's, so the two tools never pick different JDKs."""
+    sys.path.insert(0, str(REPO / "tests" / "tools"))
+    import equivalence_env  # noqa: PLC0415 -- it imports this module
+
+    try:
+        home, _ = equivalence_env.find_jdk17(env)
+    except equivalence_env.JdkError as e:
+        return env, str(e)
+    path = str(home / "bin") + os.pathsep + env.get("PATH", "")
+    return {**env, "JAVA_HOME": str(home), "JDK_17": str(home), "PATH": path}, None
+
+
 def ci_pins(repo: Path = REPO) -> dict[str, str | None]:
     """What CI installs, read from the workflows: {'python','ruff','mypy'} -> version, or None if unpinned."""
     wf = repo / ".github" / "workflows"
@@ -175,6 +191,8 @@ def _need_crucible(var: str, name: str, marker: str) -> Callable[[dict[str, str]
 def _need_ports(env: dict[str, str]) -> str | None:
     if not shutil.which("mvn", path=env.get("PATH")):
         return "mvn (Maven + JDK 17) is not on PATH"
+    if why := with_jdk17(env)[1]:
+        return why
     return _need_crucible("CICS_CRUCIBLE_PATH", "cics-crucible", ".git")(env)
 
 
@@ -244,8 +262,8 @@ def ratchets() -> list[Ratchet]:
         Ratchet(
             "det-mutation",
             [PY, t + "det_mutation.py", "stale-check", "--vs", "origin/main"],
-            "python tests/tools/det_mutation.py refresh CASE --work DIR   (commit tests/equivalence/det_mutation/CASE.json; a moved det port needs `run`; #5862)",
-            _need_corpora,
+            "a new survivor note with no attack on record, or one template on many: `survivor_attack.py`, then `det_mutation.py state`",
+            lambda env: None,  # a git diff of the notes: no corpora needed
         ),  # fmt: skip
         Ratchet(
             "time",
@@ -490,25 +508,6 @@ def gates_at(root: Path, args: argparse.Namespace, env: dict[str, str]) -> dict[
     return gates(args, env)
 
 
-def det_mutation_hint() -> None:
-    """A non-failing hint when this branch changes a case that has a det_mutation ledger: strengthening a case stales
-    its ledger and drops the program from L5, so the PR re-runs it (the `det-mutation` ratchet; #5862)."""
-    try:
-        sys.path.insert(0, str(REPO / "tests" / "tools"))
-        import det_mutation
-
-        cases = det_mutation.cases_to_rerun("origin/main")
-    except Exception:  # a hint must never fail the gates (no origin/main, no git, no ledger)
-        return
-    if cases:
-        print(
-            f"HINT  det-mutation: this branch changes case(s) with a det_mutation ledger ({', '.join(cases)}): "
-            "python tests/tools/pr_gates.py --only-ratchets det-mutation, then "
-            "python tests/tools/det_mutation.py refresh CASE --work DIR and commit the ledger (#5862)",
-            flush=True,
-        )
-
-
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", nargs="+", help="run only these gates")
@@ -523,10 +522,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--only-ratchets", nargs="+", metavar="NAME", help="with --ratchets: only these")
     ap.add_argument("--e2e", action="store_true", help="the full suite also runs the equivalence proofs")
     args = ap.parse_args(argv)
-    env = environment(args.e2e)
+    env, _ = with_jdk17(environment(args.e2e))
     if args.ratchets or args.only_ratchets:
         return run_ratchets(args.only_ratchets, env)
-    det_mutation_hint()
     plan = gates(args, env)
     chosen = args.only or [g for g in plan if not (args.fast and g in ("golden", "suite"))]
     unknown = sorted(set(chosen) - set(plan))

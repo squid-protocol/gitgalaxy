@@ -273,9 +273,7 @@ id = "CALL-SH-008"
 kind = "call"
 title = "call in backticks"
 shape = "call:name+in-backtick"
-status = "gap"
-issue = 10709
-observed = []
+status = "supported"
 expect = ["main.sh:run -> lib.sh:help"]
 [case.files]
 "main.sh" = "source lib.sh\nrun() {\n  out=`help`\n}\n"
@@ -463,9 +461,7 @@ id = "CALL-SH-024"
 kind = "call"
 title = "substitution in an unquoted here-document"
 shape = "call:name+in-heredoc"
-status = "gap"
-issue = 10709
-observed = []
+status = "supported"
 expect = ["main.sh:run -> lib.sh:help"]
 [case.files]
 "main.sh" = "source lib.sh\nrun() {\n  cat <<END\n$(help)\nEND\n}\n"
@@ -514,3 +510,77 @@ expect = []
 [case.files]
 "main.sh" = "source lib.sh\nrun() {\n  echo help\n}\n"
 "lib.sh" = "help() { echo ok; }\n"
+
+[[case]]
+id = "CALL-SH-029"
+kind = "call"
+title = "call in backticks inside a double-quoted string"
+shape = "call:name+in-string-substitution"
+status = "supported"
+expect = ["main.sh:run -> lib.sh:help"]
+[case.files]
+"main.sh" = '''
+source lib.sh
+run() {
+  out="got `help`"
+}
+'''
+"lib.sh" = '''
+help() { echo ok; }
+'''
+
+[[case]]
+id = "CALL-SH-030"
+kind = "call"
+title = "function name in a quoted here-document substitution (decoy: string)"
+shape = "call:name+in-function"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = '''
+source lib.sh
+run() {
+  cat <<'END'
+$(help) `help`
+END
+}
+'''
+"lib.sh" = '''
+help() { echo ok; }
+'''
+
+[[case]]
+id = "CALL-SH-031"
+kind = "call"
+title = "command held in a variable, substituted in a string"
+shape = "call:dynamic+in-string-substitution"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = '''
+source lib.sh
+run() {
+  out="got $($cmd help)"
+}
+'''
+"lib.sh" = '''
+help() { echo ok; }
+'''
+
+[[case]]
+id = "CALL-SH-032"
+kind = "call"
+title = "command held in a variable, substituted"
+shape = "call:dynamic+in-substitution"
+status = "supported"
+expect = []
+[case.files]
+"main.sh" = '''
+source lib.sh
+run() {
+  out=$("$cmd" help)
+}
+'''
+"lib.sh" = '''
+help() { echo ok; }
+'''

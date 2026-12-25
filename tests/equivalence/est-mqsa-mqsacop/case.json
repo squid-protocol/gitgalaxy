@@ -1,0 +1,73 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSACOP",
+ "program_source": "estate/apps/MQSA/cobol/MQSACOP.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "COP260",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.IN": {
+    "messages": [
+     {
+      "data": "ORDER 0001"
+     }
+    ]
+   }
+  }
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11412, MQSA): MQSACOP opens ORDERS.IN as one of a cooperating set (MQOO_CO_OP), marks the first order for the set and unmarks it (register W15), as MQSARUN step COP260 runs it. COPY MQSMD / MQSOD / MQSGMO come from the MQSA overlays (register W9). Batch mode queue manager (register W11). The compare adds the queues' final contents ('MQ QUEUES') to RC and SYSOUT. The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "empty-queue",
+   "mq_messages": {
+    "ORDERS.IN": []
+   },
+   "why": "nothing to mark: the first browse answers 2033 and the program ends RETURN-CODE 4"
+  },
+  {
+   "name": "unmark-quiescing",
+   "mq_faults": [
+    {
+     "call": "MQGET",
+     "nth": 2,
+     "reason": 2161
+    }
+   ],
+   "why": "the MQGET that unmarks fails: UNMARK FAILED (the MQCLOSE and MQDISC that follow replace the RETURN-CODE 4)"
+  },
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: the program ends with RETURN-CODE 12 before any browse"
+  },
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.IN": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers MQRC_Q_MGR_NAME_ERROR 2058 (W11), the program ends RETURN-CODE 12 at once"
+  }
+ ]
+}

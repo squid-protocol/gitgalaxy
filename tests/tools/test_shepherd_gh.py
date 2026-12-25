@@ -5,6 +5,7 @@ import re
 import os
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -288,6 +289,28 @@ def test_attempts_reports_a_live_sibling_run_of_the_same_workflow_on_the_branch(
     api, seen = _rerun_api(siblings)
     assert sg._attempts(api, 500) == (0, sg._to_epoch("2026-10-10T19:00:00Z"), live)
     assert "branch=churn%2F1-x" in seen[1]
+
+
+@pytest.mark.parametrize(
+    ("change", "held"),
+    [
+        ({}, True),
+        ({"conclusion": "failure"}, True),
+        ({"conclusion": "skipped"}, False),
+        ({"head_sha": "other"}, False),
+        ({"event": "workflow_dispatch"}, False),
+        ({"id": 499}, False),  # older than the cancelled run
+        ({"updated_at": "2026-10-10T19:00:00Z"}, False),  # long finished: the next pass's read has already judged it
+    ],
+)
+def test_attempts_holds_a_cancelled_run_whose_replacement_has_just_finished(monkeypatch, change, held):
+    # #11670: the pass read the checks while the fresh copy ran; rerunning the old copy now would repeat all its work
+    monkeypatch.setattr(sg.time, "time", lambda: sg._to_epoch("2026-10-10T20:01:00Z"))
+    fresh = {"id": 501, "status": "completed", "conclusion": "success", "head_sha": "h", "event": "pull_request",
+             "updated_at": "2026-10-10T20:00:00Z", **change}  # fmt: skip
+    old = {"conclusion": "cancelled", "head_sha": "h", "event": "pull_request"}
+    assert sg._attempts(_rerun_api([fresh], run=old)[0], 500)[2] is held
+    assert sg._attempts(_rerun_api([fresh], run={**old, "conclusion": "failure"})[0], 500)[2] is False
 
 
 def test_attempts_without_a_workflow_id_asks_nothing_more():
@@ -2089,3 +2112,119 @@ def test_removing_a_label_the_pr_does_not_carry_is_logged_as_skipped():
         run=lambda argv: subprocess.CompletedProcess(argv, 1, "", "HTTP 502"),
     )
     assert other == ["#9 unlabel shepherd:merge: FAILED: HTTP 502"]  # any other failure is still reported
+
+
+# --- stuck: GitHub refuses a head the shepherd reads as green (#11619/#11606) ----------------------------------------
+
+
+def _masked(run_id=99, attempts=0, sibling_live=False):
+    return [{"check": "full-suite", "triage": "masked", "conclusion": "failure", "url": "u",
+             "run_id": run_id, "attempts": attempts, "updated_at": None, "sibling_live": sibling_live}]  # fmt: skip
+
+
+def stuck_snap(**kw):
+    """The exact shape PRs #11619 and #11606 sat in: merge label, auto-merge on, every check the shepherd reads green,
+    and GitHub still refusing to merge because a same-name run of a required check failed on the head."""
+    s = snap(auto_merge=True, mergeable_state="blocked", masked=_masked(), checks_done=NOW - sg.STUCK_GRACE - 1)
+    s.update(kw)
+    return s
+
+
+def test_a_head_github_will_not_merge_reruns_the_run_the_shepherd_hid():
+    acts = sg.decide(stuck_snap())
+    assert by_op(acts, "rerun") == [{"op": "rerun", "run_id": 99, "check": "full-suite"}]
+    # it is a retry, not a failure: the merge label and auto-merge stay as they are, and the PR says so
+    assert by_op(acts, "automerge") == []
+    assert by_op(acts, "labels")[0]["add"] == [sg.RETRYING]
+    assert sg.NEEDS not in by_op(acts, "labels")[0]["add"]
+
+
+def test_a_stuck_head_with_nothing_left_to_rerun_asks_for_a_human():
+    acts = sg.decide(stuck_snap(masked=_masked(attempts=sg.INFRA_RERUNS), digest_text="why"))
+    assert by_op(acts, "rerun") == []
+    assert by_op(acts, "labels")[0]["add"] == [sg.NEEDS]  # no longer silently green
+    assert by_op(acts, "comment")  # the digest naming the runs GitHub counts
+    assert by_op(acts, "gate")[0]["state"] == "failure"
+    assert by_op(acts, "automerge") == [{"op": "automerge", "on": False}]
+
+
+def test_a_stuck_head_with_no_run_to_name_still_asks_for_a_human():
+    acts = sg.decide(stuck_snap(masked=[], digest_text="why"))
+    assert by_op(acts, "labels")[0]["add"] == [sg.NEEDS]
+    assert by_op(acts, "gate")[0]["state"] == "failure"
+
+
+def test_a_head_blocked_only_moments_ago_is_left_alone():
+    # GitHub lags its own merge box; one reconcile tick (20 min) must not be enough to call a head stuck
+    acts = sg.decide(stuck_snap(checks_done=NOW - 60))
+    assert by_op(acts, "rerun") == [] and by_op(acts, "labels") == []
+
+
+def test_a_blocked_head_with_checks_still_running_is_not_stuck():
+    assert by_op(sg.decide(stuck_snap(pending=["det (in_progress)"])), "rerun") == []
+    assert by_op(sg.decide(stuck_snap(required_missing=["ruff-audit"])), "rerun") == []
+
+
+def test_a_clean_or_unlabelled_or_draft_head_is_never_stuck():
+    for kw in ({"mergeable_state": "clean"}, {"labels": []}, {"draft": True}, {"auto_merge": False}):
+        assert by_op(sg.decide(stuck_snap(**kw)), "rerun") == [], kw
+
+
+def test_a_stuck_head_whose_sibling_run_is_live_waits_for_it_instead_of_racing_it():
+    # #6971/#7026: a rerun joins the workflow's concurrency group and would cancel the run already testing the head
+    acts = sg.decide(stuck_snap(masked=_masked(sibling_live=True), digest_text="why"))
+    assert by_op(acts, "rerun") == []
+    assert by_op(acts, "labels")[0]["add"] == [sg.NEEDS]
+
+
+def test_gather_reads_the_runs_github_counts_and_the_shepherd_hid():
+    """The wiring behind the stuck pass: gather finds the superseded run, its id and its rerun count, and says so in
+    the digest -- only for a head GitHub refuses while every check the shepherd reads is finished and green."""
+    gh = Gh()
+    gh.pr["mergeable_state"] = "blocked"
+    gh.pr["auto_merge"] = {"enabled_by": {"login": BOT}}
+    red = f"https://github.com/{sg.REPO_SLUG}/actions/runs/500/job/600"
+    # every check landed an hour ago: longer than the stuck pass's grace, so GitHub has had its chance
+    done = datetime.fromtimestamp(NOW - 3600, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    gh.runs = [
+        {"id": 1, "name": "full-suite", "status": "completed", "conclusion": "failure", "html_url": red,
+         "details_url": red, "completed_at": done, "app": {"slug": "github-actions"}},
+        {"id": 2, "name": "full-suite", "status": "completed", "conclusion": "success", "html_url": red,
+         "details_url": red, "completed_at": done, "app": {"slug": "github-actions"}},
+        *[{"id": 10 + i, "name": name, "status": "completed", "conclusion": "success", "html_url": red,
+           "details_url": red, "completed_at": done, "app": {"slug": "github-actions"}}
+          for i, name in enumerate(x for x in sg.REQUIRED_CHECKS if x != "full-suite")],
+    ]  # fmt: skip
+
+    def api(path):
+        if bare_is(path, "/actions/runs/500"):
+            return {"run_attempt": 1, "updated_at": done, "workflow_id": 3, "head_branch": "fix/x"}
+        if "/actions/workflows/3/runs" in path:
+            return {"workflow_runs": []}  # no sibling run live
+        return gh.api(path)
+
+    s = sg.gather(7, api, None, now=NOW)
+    assert not s["failed"] and not s["pending"]  # the shepherd's own reading: nothing wrong here
+    assert [(f["check"], f["run_id"], f["attempts"], f["sibling_live"]) for f in s["masked"]] == [
+        ("full-suite", 500, 0, False)
+    ]
+    assert s["checks_done"] == sg._to_epoch(done)
+    assert "full-suite" in s["digest_text"] and "branch protection" in s["digest_text"]
+    assert by_op(sg.decide(s), "rerun") == [{"op": "rerun", "run_id": 500, "check": "full-suite"}]
+
+
+def test_gather_does_not_pay_for_the_stuck_read_on_an_ordinary_pull_request():
+    gh = Gh()  # mergeable_state clean: no superseded-failure read, no extra API call
+    s = sg.gather(7, gh.api, None, now=NOW)
+    assert s["masked"] == [] and s["checks_done"] is None
+    assert not any("/actions/runs/" in c for c in gh.calls)
+
+
+def test_several_masked_check_names_from_one_run_are_rerun_once_and_none_is_called_a_failure():
+    """#11619's real shape: the same run holds `full-suite` and `full-suite part 4/6`, both hidden behind a later
+    same-name success. One rerun covers both, and neither may land the PR in needs-fix while that rerun is pending."""
+    masked = _masked() + [{**_masked()[0], "check": "full-suite part 4/6"}]
+    acts = sg.decide(stuck_snap(masked=masked))
+    assert by_op(acts, "rerun") == [{"op": "rerun", "run_id": 99, "check": "full-suite"}]
+    assert by_op(acts, "labels")[0]["add"] == [sg.RETRYING]
+    assert by_op(acts, "automerge") == []

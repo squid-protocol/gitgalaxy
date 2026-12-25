@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -1939,6 +1939,44 @@
     "atk-wr-duprec",
     "atk-wr-nospace",
     "atk-wr-notopen"
+   ]
+  },
+  {
+   "id": "0c48032248",
+   "op": "DEL",
+   "line": 134,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f28_WS_ORIG_DATE, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f28_WS_ORIG_DATE, CS); */",
+   "verdict": "equivalent",
+   "reason": "CRDTAGY1: pack_f28 drops the copy of WS-ORIG-DATE (line 134); the FORMATTIME date move that follows overwrites all 10 bytes and only those are unpacked.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "2371706482",
+   "op": "CON",
+   "line": 134,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false), f28_WS_ORIG_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false), f28_WS_ORIG_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "CRDTAGY1: pack_f28 pads one byte past WS-ORIG-DATE (line 134); the FORMATTIME date move that follows overwrites all 10 bytes and only those are unpacked.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
    ]
   },
   {
@@ -7342,6 +7380,25 @@
    ]
   },
   {
+   "id": "983133be1a",
+   "op": "LIT",
+   "line": 248,
+   "before": "f28_WS_ORIG_DATE = \"          \";",
+   "after": "f28_WS_ORIG_DATE = \"X         \";",
+   "verdict": "equivalent",
+   "reason": "CRDTAGY1: WS-ORIG-DATE's initial value is read only at line 446, after the unpack at line 577 has replaced it with the formatted date.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
    "id": "e879dc224e",
    "op": "DEL",
    "line": 249,
@@ -9422,106 +9479,6 @@
    ]
   },
   {
-   "id": "e64ddeda40",
-   "op": "DEL",
-   "line": 314,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "line 314 (DEL) is the finally-block restore of a runtime option (TRUNC/NUMPROC/optimisation switch) to the value saved on entry; the process runs one task and the restored values equal the defaults the next read would see, so skipping the restore is invisible (#7954)",
-   "tried": [
-    "atk-d-r4",
-    "atk-d-r5",
-    "atk-d-t100",
-    "atk-d-t2",
-    "atk-d-t3",
-    "atk-d-t5",
-    "atk-d-t9",
-    "atk-d-t999",
-    "atk-delay-expired",
-    "atk-delay-i22",
-    "atk-delay-i4",
-    "atk-delay-i5",
-    "atk-delay-link-notauth",
-    "atk-delay-link-pgmiderr",
-    "atk-delay-task-1",
-    "atk-delay-task-12345",
-    "atk-delay-task-99999",
-    "atk-delay-wr-nospace",
-    "atk-delay-wr-notopen",
-    "atk-e-t100",
-    "atk-e-t2",
-    "atk-e-t3",
-    "atk-e-t5",
-    "atk-e-t9",
-    "atk-e-t999",
-    "atk-get-invreq",
-    "atk-link-pgmiderr",
-    "atk-put-invreq",
-    "atk-task-1",
-    "atk-task-1-abend",
-    "atk-task-77",
-    "atk-task-99999",
-    "atk-task-99999-abend",
-    "atk-w-duprec",
-    "atk-w-ioerr",
-    "atk-w-nospace",
-    "atk-w-notopen",
-    "atk-wr-nospace",
-    "atk-wr-notopen"
-   ]
-  },
-  {
-   "id": "638af9b2d5",
-   "op": "DEL",
-   "line": 315,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "line 315 (DEL) is the finally-block restore of a runtime option (TRUNC/NUMPROC/optimisation switch) to the value saved on entry; the process runs one task and the restored values equal the defaults the next read would see, so skipping the restore is invisible (#7954)",
-   "tried": [
-    "atk-d-r4",
-    "atk-d-r5",
-    "atk-d-t100",
-    "atk-d-t2",
-    "atk-d-t3",
-    "atk-d-t5",
-    "atk-d-t9",
-    "atk-d-t999",
-    "atk-delay-expired",
-    "atk-delay-i22",
-    "atk-delay-i4",
-    "atk-delay-i5",
-    "atk-delay-link-notauth",
-    "atk-delay-link-pgmiderr",
-    "atk-delay-task-1",
-    "atk-delay-task-12345",
-    "atk-delay-task-99999",
-    "atk-delay-wr-nospace",
-    "atk-delay-wr-notopen",
-    "atk-e-t100",
-    "atk-e-t2",
-    "atk-e-t3",
-    "atk-e-t5",
-    "atk-e-t9",
-    "atk-e-t999",
-    "atk-get-invreq",
-    "atk-link-pgmiderr",
-    "atk-put-invreq",
-    "atk-task-1",
-    "atk-task-1-abend",
-    "atk-task-77",
-    "atk-task-99999",
-    "atk-task-99999-abend",
-    "atk-w-duprec",
-    "atk-w-ioerr",
-    "atk-w-nospace",
-    "atk-w-notopen",
-    "atk-wr-nospace",
-    "atk-wr-notopen"
-   ]
-  },
-  {
    "id": "8f8bb53807",
    "op": "DEL",
    "line": 315,
@@ -9707,48 +9664,6 @@
    "reason": "f70_EIBCALEN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "e93be08ed1",
-   "op": "DEL",
-   "line": 338,
-   "before": "Cobol.swapTruncBinary(truncBefore);",
-   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
-   "verdict": "equivalent",
-   "reason": "Cobol runtime swap restoration: TRUNC and NUMPROC flags are default",
-   "tried": [
-    "atk-get-invreq",
-    "atk-link-pgmiderr",
-    "atk-put-invreq",
-    "atk-task-1",
-    "atk-task-77",
-    "atk-task-99999",
-    "atk-wr-disabled",
-    "atk-wr-duprec",
-    "atk-wr-nospace",
-    "atk-wr-notopen"
-   ]
-  },
-  {
-   "id": "462c9d7655",
-   "op": "DEL",
-   "line": 339,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "Cobol runtime swap restoration: TRUNC and NUMPROC flags are default",
-   "tried": [
-    "atk-get-invreq",
-    "atk-link-pgmiderr",
-    "atk-put-invreq",
-    "atk-task-1",
-    "atk-task-77",
-    "atk-task-99999",
-    "atk-wr-disabled",
-    "atk-wr-duprec",
-    "atk-wr-nospace",
-    "atk-wr-notopen"
    ]
   },
   {
@@ -12858,6 +12773,63 @@
     "atk-w-notopen",
     "atk-wr-nospace",
     "atk-wr-notopen"
+   ]
+  },
+  {
+   "id": "1e747afe32",
+   "op": "CON",
+   "line": 572,
+   "before": "f27_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f27_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 16, 0, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CRDTAGY1: WS-U-TIME precision 15 to 16; ASKTIME's 13-digit value fits both pictures unchanged.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "7ac407465a",
+   "op": "CON",
+   "line": 572,
+   "before": "f27_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 0, true, false, CS);",
+   "after": "f27_WS_U_TIME = Cobol.packed(BigDecimal.valueOf(task.asktime()), 15, 1, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CRDTAGY1: WS-U-TIME gains a decimal place; only longValue() goes to FORMATTIME and ABND-UTIME-KEY receives the same number.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
+   ]
+  },
+  {
+   "id": "77f98b0262",
+   "op": "DEL",
+   "line": 574,
+   "before": "pack_f28_WS_ORIG_DATE();",
+   "after": "/* pack_f28_WS_ORIG_DATE(); */",
+   "verdict": "equivalent",
+   "reason": "CRDTAGY1: this standalone pack before FORMATTIME is repeated by the pack_f28 call in line 575's move target, so removing it leaves the same storage.",
+   "tried": [
+    "atk-a",
+    "atk-b",
+    "atk-c",
+    "atk-d",
+    "atk-e",
+    "atk-f",
+    "atk-g",
+    "atk-h"
    ]
   },
   {

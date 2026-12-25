@@ -386,6 +386,509 @@ class _RustTestFile(NamedTuple):
     declared: frozenset[str]  # the functions and macros the file declares
 
 
+# #11123: the `explicit_casts` contract names a cast expression, a conversion call or a cast keyword. The conversion calls
+# are standard-library ones: what Java and C# count (owner Q1, 2026-12-02), Kotlin's `.toX()`, C's and C++'s string-to-number
+# and multibyte calls, Rust's conversion traits and `parse`, and the JavaScript set TypeScript shares.
+_CAST_FAMILY = (
+    "state_cast_hits",
+    "cast",
+    (
+        "explicit type conversion: a cast expression or cast keyword (C-style and named casts, `as`; not `as const`, `satisfies` or "
+        "an import rename) or a standard-library conversion call"
+    ),
+    "explicit_casts",
+)
+_CAST_LANGS = ("c", "cpp", "java", "rust", "typescript")  # C# and Kotlin add the row in `OracleA`
+_CPP_NAMED_CASTS = ("static_cast", "dynamic_cast", "reinterpret_cast", "const_cast", "bit_cast")
+_CSHARP_CONVERSION = re.compile(
+    r"^(?:(?:global::)?System\.(?:Numerics\.|Net\.)?)?(?:"
+    r"Convert\.(?:(?:Try)?(?:To|From)\w+|ChangeType)"
+    r"|BitConverter\.(?:To\w+|GetBytes|TryWriteBytes|\w+BitsTo\w+|\w+To\w*Int\d+Bits)"
+    r"|(?:sbyte|byte|short|ushort|int|uint|long|ulong|nint|nuint|char|float|double|decimal|bool|SByte|Byte|U?Int(?:16|32|64|128|Ptr)"
+    r"|Half|Single|Double|Decimal|Boolean|Char|DateTimeOffset|DateTime|DateOnly|TimeOnly|TimeSpan|Guid|Enum|Version|IPAddress"
+    r"|IPEndPoint|BigInteger)\.(?:Try)?Parse(?:Exact)?(?:<.+>)?"
+    r"|(?:DateTimeOffset|DateTime|DateOnly|TimeOnly|TimeSpan)\.From\w+"
+    r"|Enum\.ToObject"
+    r"|(?:char|Char)\.(?:ConvertToUtf32|ConvertFromUtf32|GetNumericValue))$"
+    r"|\.Cast<.+>$"
+)
+_C_CONVERSION = re.compile(
+    r"^(?:ato(?:i|l|ll|f)|(?:str|wcs)to(?:l|ll|ul|ull|f|d|ld|imax|umax)|mbstowcs|wcstombs|mbsrtowcs|wcsrtombs|mbrtowc|wcrtomb"
+    r"|mbtowc|wctomb|btowc|wctob|mbrtoc(?:16|32)|c(?:16|32)rtomb)$"
+)
+# C++: C's calls, plain or `std::`, and the ones that are only the library's when written `std::`
+_CPP_STD_CONVERSION = re.compile(
+    r"^(?:::)?std::(?:sto(?:i|l|ll|ul|ull|f|d|ld)|to_w?string|(?:from|to)_chars|to_integer)$"
+)
+_JS_CONVERSION = re.compile(r"^(?:Number|String|Boolean|BigInt|Symbol|Array\.from|(?:Number\.)?parse(?:Int|Float))$")
+# Rust: `x.into()` / `s.parse()` (no argument), the digit and bit/byte methods, and the `T::from..(` constructors
+_RUST_NO_ARGUMENT_CONVERSIONS = frozenset({"into", "try_into", "parse"})
+_RUST_METHOD_CONVERSION = re.compile(r"^(?:to_digit|to_bits|to_(?:be|le|ne)_bytes)$")
+_RUST_PATH_CONVERSION = re.compile(
+    r"^(?:from|try_from|from_str|from_str_radix|from_utf8(?:_lossy)?(?:_unchecked)?(?:_mut)?|from_utf16(?:_lossy)?"
+    r"|from_u32(?:_unchecked)?|from_digit|from_(?:be|le|ne)_bytes|from_bits)$"
+)
+# a macro's arguments are an opaque token tree, so the calls in one are read from its text
+_RUST_CONVERSION_IN_MACRO = re.compile(
+    r"\.\s*(?:into|try_into|parse)(?:::<[^()\n]{0,80}>)?\s*\(\s*\)|\.\s*(?:to_digit|to_bits|to_(?:be|le|ne)_bytes)\s*\("
+    r"|::\s*(?:from|try_from|from_str|from_str_radix|from_utf8\w{0,20}|from_utf16\w{0,8}|from_u32\w{0,10}|from_digit"
+    r"|from_(?:be|le|ne)_bytes|from_bits)(?:::<[^()\n]{0,80}>)?\s*\("
+)
+_KOTLIN_CONVERSION = re.compile(r"\.to(?:Int|Long|Short|Byte|Double|Float|String|Boolean|UInt|ULong|UShort|UByte)$")
+_JAVA_CONVERSION = re.compile(
+    r"^(?:(?:java\.\w+\.)?(?:[A-Z]\w*\.valueOf|(?:Byte|Short|Integer|Long|Float|Double|Boolean)\.(?:parse\w*|decode)"
+    r"|Character\.(?:forDigit|digit|getNumericValue|toChars)"
+    r"|(?:Instant|Duration|Period|LocalDate(?:Time)?|LocalTime|ZonedDateTime|OffsetDateTime|OffsetTime|ZoneId|ZoneOffset|Year"
+    r"|YearMonth|MonthDay|DayOfWeek|Month)\.(?:parse|of\w*|from)))$"
+)
+# the value-to-text forms convert their ARGUMENT; the no-argument `Integer.toString()` is an instance call on a variable
+_JAVA_TO_TEXT = re.compile(
+    r"^(?:Byte|Short|Integer|Long|Float|Double)\.to(?:String|HexString|OctalString|BinaryString|UnsignedString)$"
+)
+
+
+# #11123: the `generics` contract names a type-parameter list on a declaration or an instantiation, in the language's
+# bracket syntax. The grammar settles what the text cannot: `<` as an operator, Go's `a[i]` and a built-in `map[K]V` are
+# no list. Not read: an empty `<>` (the Java diamond is an open owner question; C++ `template<>` declares no parameter),
+# the `<..>` of a cast (`static_cast<T>`, TypeScript `<Foo>y`: explicit_casts' construct), and a bare `where` / `impl
+# Trait` / `keyof`, which constrain or derive a type without a bracketed list. One list the grammar files elsewhere: Go's
+# `pkg.New[string]()` parses as an index, but a predeclared type name is no index value.
+_GENERIC_FAMILY = (
+    "struct_generics",
+    "generics",
+    "a non-empty type-parameter or type-argument list on a declaration or an instantiation (not a cast's `<..>`)",
+    "generics",
+)
+_GENERIC_LANGS = ("cpp", "go", "java", "rust", "typescript")  # C# and Kotlin add the row in `OracleA`
+_GENERIC_LISTS = frozenset(
+    {
+        "type_parameters",
+        "type_parameter_list",
+        "type_arguments",
+        "type_argument_list",
+        "template_parameter_list",
+        "template_argument_list",
+    }
+)
+
+
+_GO_PREDECLARED = frozenset(
+    "any bool byte complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 "
+    "uint32 uint64 uintptr".split()
+)
+
+
+def _go_instantiation_as_index(node) -> bool:
+    """A Go `index_expression` (the only grammar here with an `operand` field on one) whose index is a predeclared type."""
+    index = node.child_by_field_name("index")
+    return (
+        node.type == "index_expression"
+        and node.child_by_field_name("operand") is not None
+        and index is not None
+        and _text(index) in _GO_PREDECLARED
+    )
+
+
+def _generic_site(node) -> str | None:
+    """The token of the type-parameter / type-argument list `node` is, else None."""
+    if _go_instantiation_as_index(node):
+        return node.type
+    if node.type not in _GENERIC_LISTS or not node.named_child_count:
+        return None
+    parent = node.parent
+    if parent.type == "type_assertion":
+        return None
+    if parent.type == "template_function" and _text(parent.child_by_field_name("name")) in _CPP_NAMED_CASTS:
+        return None
+    return node.type
+
+
+# #11123: the `safety` contract (docs/safety_rule_contract.md): a site that handles or forestalls a runtime failure at the
+# value level. Read from the contract and its recorded rulings, not from the language rules. A plain test (`x == null`,
+# `typeof`) is no site; Go's error check is. Java leaves out `finally` and try-with-resources (cleanup's, #9783), and raising
+# is not handling (C2). Rust `assert!` and Kotlin `assert(` are the `test` signal's (C3, one owner). The C++ guard types and the C# `required` / `nameof` stay: #2870 closed leaving them in place.
+_SAFETY_FAMILY = (
+    "def_safety",
+    "safety",
+    (
+        "a guarded region's opener or handler, a runtime assertion or validation call, a fallback or handled-absence form, or an "
+        "installed failure handler (not a plain null or type comparison, not a raise)"
+    ),
+    "safety",
+)
+_SAFETY_LANGS = ("cpp", "go", "java", "rust", "typescript")  # C# and Kotlin add the row in `OracleA`
+_GUARD_REGIONS = {
+    "cpp": ("try_statement", "catch_clause"),
+    "csharp": ("try_statement", "catch_clause", "finally_clause"),
+    "java": ("try_statement", "catch_clause"),
+    "kotlin": ("try_expression", "catch_block", "finally_block"),
+    "typescript": ("try_statement", "catch_clause", "finally_clause"),
+}
+_CPP_GUARD_TYPES = re.compile(
+    r"^(?:::)?std::(?:unique_ptr|shared_ptr|weak_ptr|optional|expected|span|variant|lock_guard|atomic)\b"
+)
+_CPP_SAFETY_CALL = re.compile(r"(?:^|\.|->)(?:assert|static_assert|value_or)$")
+_JAVA_SAFETY_CALL = re.compile(
+    r"^(?:(?:java\.util\.)?Objects\.(?:requireNonNull\w*|check(?:Index|FromToIndex|FromIndexSize))|requireNonNull(?:Else(?:Get)?)?"
+    r"|(?:[\w.]+\.)?(?:Preconditions\.check\w+|Validate\.\w+)"
+    r"|(?:[\w.]+\.)?Assert\.(?:notNull|isTrue|isNull|hasText|hasLength|notEmpty|state|noNullElements))$"
+)
+_JAVA_SAFETY_METHODS = frozenset(
+    {"orElse", "orElseGet", "getOrDefault", "setDefaultUncaughtExceptionHandler", "setUncaughtExceptionHandler"}
+)
+_JAVA_VALIDATION = frozenset({"Valid", "Validated", "NotNull", "NonNull", "NotBlank"})
+_CSHARP_SAFETY_CALL = re.compile(
+    r"^(?:nameof|(?:[\w.]+\.)?(?:ThrowIf\w*|(?:Debug|Trace|Contract)\.(?:Assert|Requires|Ensures)(?:<[\w.]+>)?))$"
+)
+_CSHARP_VALIDATION = frozenset({"Required", "NotNull", "Authorize"})
+_TS_SAFETY_CALL = re.compile(
+    r"^(?:assert|(?:console|Debug)\.assert|z\.(?:string|object|parse)|v\.(?:string|parse)|Array\.isArray|Object\.hasOwn|Number\.is\w+)$"
+    r"|(?:\.|\?\.)catch$"
+)
+_KOTLIN_SAFETY_CALL = frozenset(
+    {"require", "requireNotNull", "check", "checkNotNull", "runCatching", "onSuccess", "onFailure"}
+)
+_RUST_FALLBACKS = ("unwrap_or", "unwrap_or_else", "unwrap_or_default", "ok_or", "ok_or_else", "map_or", "map_or_else")
+_RUST_FALLBACK_IN_MACRO = re.compile(r"\.\s*(" + "|".join(_RUST_FALLBACKS) + r")\b")
+_GO_ERROR_NAME = re.compile(r"(?:^|\.)\w*(?:err|Err|error|Error)\d*$")
+
+
+# #11125: the `immutability_locks` contract (docs/immutability_locks_rule_contract.md): an added marker or lock call that
+# keeps a binding or value from changing. Read from the contract (C1-C4), not from the language rules. A lock on a class
+# hierarchy or on a function's behaviour is no site (C2): Java `final class` / method, C++ `final` / `consteval`, Rust `const fn`.
+_FREEZE_FAMILY = (
+    "def_freeze_hits",
+    "freeze",
+    (
+        "a modifier, qualifier, restricted constant declaration or runtime lock call that keeps a binding or value from "
+        "changing (not the ordinary binding keyword, not a lock on a class or a function)"
+    ),
+    "immutability_locks",
+)
+_FREEZE_LANGS = ("c", "cpp", "go", "java", "javascript", "rust", "typescript")  # C#, Dart and PHP add their own row
+_JAVA_LOCK_CALL = re.compile(
+    r"(?:^|\.)(?:unmodifiable[A-Z]\w*|toImmutable\w*)$|^Object\.freeze$|(?:^|\.)Immutable[A-Z]\w*\.(?:of|copyOf)$"
+)
+_JAVA_FINAL_NOT_DATA = ("class_declaration", "record_declaration", "method_declaration")
+
+
+def _freeze_sites(lang: str, node) -> list[str]:
+    """The tokens of the immutability locks `node` itself is."""
+    t = node.type
+    if lang in ("c", "cpp"):
+        if t != "type_qualifier":
+            return []
+        word = _text(node)
+        # a `constexpr` function is a promise about behaviour, not a lock on data (C2)
+        if word == "constexpr" and node.parent.type == "function_definition":
+            return []
+        return [word] if word in ("const", "constexpr") else []
+    if lang == "go":
+        return ["const"] if t == "const_declaration" else []
+    if lang == "rust":
+        if t == "const_item":
+            return ["const"]
+        if t == "static_item" and not any(c.type == "mutable_specifier" for c in node.children):
+            return ["static"]
+    elif lang == "java":
+        if t == "modifiers" and node.parent.type not in _JAVA_FINAL_NOT_DATA:
+            # the pinned grammar wraps the keyword in a `modifier` node, older ones do not: match the text
+            return ["final" for c in node.children if _text(c) == "final"]
+        if t == "method_invocation":
+            full = _callee(node)
+            return [_text(node.child_by_field_name("name"))] if _JAVA_LOCK_CALL.search(full) else []
+    elif lang == "typescript":
+        found = []
+        previous = None
+        for child in node.children:
+            if child.type == "readonly" and not child.is_named and previous != "-":  # `-readonly` removes the lock
+                found.append("readonly")
+            previous = child.type
+        if t == "as_expression" and any(c.type == "const" for c in node.children):
+            found.append("as const")
+        if t == "call_expression" and _callee(node) in ("Object.freeze", "Object.seal"):
+            found.append(_callee(node))
+        return found
+    elif lang == "csharp":
+        if t == "modifier" and _text(node) in ("const", "readonly"):
+            return [_text(node)]
+        if t == "accessor_declaration" and any(c.type == "init" for c in node.children):
+            return ["init"]
+        if t in ("identifier", "generic_name") and re.match(r"Immutable[A-Z]", _text(node)):
+            # `generic_name` holds its identifier: count the name once
+            return [] if node.parent.type == "generic_name" else [_text(node).split("<")[0]]
+    elif lang == "javascript":  # `const` is the ordinary binding (C1): the lock calls are the sites
+        if t == "call_expression" and _callee(node) in ("Object.freeze", "Object.seal"):
+            return [_callee(node)]
+    elif lang == "dart":  # `final` is the ordinary binding (C1): `const` and `@immutable` are the added forms
+        if t == "const_builtin":
+            return ["const"]
+        if t in ("annotation", "marker_annotation") and _text(node) == "@immutable":
+            return ["@immutable"]
+    elif lang == "php":  # all three are opt-in; `final class` / `final function` lock a hierarchy (C2)
+        if t == "const_declaration":
+            return ["const"]
+        if t == "readonly_modifier":
+            return ["readonly"]
+        if t == "final_modifier" and node.parent.type in (
+            "const_declaration",
+            "property_declaration",
+            "property_promotion_parameter",
+        ):
+            return ["final"]
+        if t == "function_call_expression" and _text(node.child_by_field_name("function")).lstrip("\\") == "define":
+            return ["define"]
+    return []
+
+
+# #11125: the `pointers` contract (signal_contracts.py): a site that takes, holds or dereferences a raw memory address -- an
+# address-of, a pointer declaration or dereference, an unsafe pointer or raw-handle type -- in the language's pointer syntax.
+# Read from the contract, not from the language rules. No site: a reference (C++ `&r`, Rust `&x` and `*x` on one), an
+# integer size type (`size_t`, `ptrdiff_t`), and `->` where it is an arrow of a return type and not a member access.
+_POINTER_FAMILY = (
+    "state_pointers",
+    "pointer",
+    (
+        "an address-of, a pointer declaration or dereference, a member access through a pointer, or an unsafe pointer or "
+        "raw-handle type (not a safe reference, not a size type, not a return-type arrow)"
+    ),
+    "pointers",
+)
+_POINTER_LANGS = ("c", "cpp", "go", "rust")  # C# adds the row in `OracleA`
+_C_ADDRESS_TYPES = frozenset({"uintptr_t", "intptr_t"})
+_CSHARP_ADDRESS_TYPES = frozenset({"IntPtr", "UIntPtr", "nint", "nuint"})
+# a Rust macro's arguments are an opaque token tree, so the raw pointer types in one are read from its text
+_RUST_POINTER_IN_MACRO = re.compile(r"\*(?:const|mut)\b|\bNonNull\b")
+
+
+def _pointer_sites(lang: str, node) -> list[str]:
+    """The tokens of the raw-address sites `node` itself is."""
+    t = node.type
+    operator = node.children[0].type if node.children else ""
+    if lang in ("c", "cpp"):
+        if t in ("pointer_declarator", "abstract_pointer_declarator"):
+            return ["*"]
+        if t == "pointer_expression":
+            return [operator]
+        if t == "field_expression":
+            return ["->" for c in node.children if c.type == "->"]
+        if t in ("primitive_type", "type_identifier") and _text(node) in _C_ADDRESS_TYPES:
+            return [_text(node)]
+    elif lang == "go":
+        if t == "pointer_type" or (t == "unary_expression" and operator in ("&", "*")):
+            return ["*" if t == "pointer_type" else operator]
+        if t == "type_identifier" and _text(node) == "uintptr":
+            return ["uintptr"]
+        if t in ("qualified_type", "selector_expression") and _text(node) == "unsafe.Pointer":
+            return ["unsafe.Pointer"]
+    elif lang == "rust":
+        if t == "pointer_type":
+            return ["*"]
+        if t == "reference_expression" and any(c.type == "raw" for c in node.children):
+            return ["&raw"]
+        if t in ("identifier", "type_identifier") and _text(node) == "NonNull":
+            return ["NonNull"]
+        if t in ("scoped_identifier", "scoped_type_identifier") and _text(node) in ("std::ptr", "core::ptr"):
+            return [_text(node)]
+        if t == "macro_invocation":
+            body = next((c for c in node.children if c.type == "token_tree"), None)
+            return _RUST_POINTER_IN_MACRO.findall(_text(body)) if body is not None else []
+    elif lang == "csharp":
+        if t in ("pointer_type", "function_pointer_type"):
+            return ["*"]
+        if t == "prefix_unary_expression" and operator in ("&", "*"):
+            return [operator]
+        if t == "member_access_expression":
+            if _text(node) == "Unsafe.AsPointer":
+                return ["Unsafe.AsPointer"]
+            return ["->" for c in node.children if c.type == "->"]
+        if t in ("fixed_statement", "stackalloc_expression"):
+            return [t.split("_")[0]]
+        if t in ("identifier", "predefined_type") and _text(node) in _CSHARP_ADDRESS_TYPES:
+            return [_text(node)]
+    return []
+
+
+def _safety_call(node) -> list[str]:
+    """The TypeScript validation call `node` is, if any."""
+    name = _callee(node).split("<")[0]
+    return [name] if _TS_SAFETY_CALL.search(name) else []
+
+
+def _safety_sites(lang: str, node) -> list[str]:
+    """The tokens of the `safety` sites `node` itself is (a Rust macro's opaque arguments can hold several)."""
+    t = node.type
+    if t in _GUARD_REGIONS.get(lang, ()):
+        return [t]
+    if lang == "cpp":
+        if t in ("static_assert_declaration", "noexcept", "virtual_specifier"):
+            return [t]
+        if t == "qualified_identifier" and node.parent.type != t and _CPP_GUARD_TYPES.match(_text(node)):
+            return ["guard-type"]
+        if t == "call_expression" and _CPP_SAFETY_CALL.search(_callee(node).split("<")[0]):
+            return [_callee(node).split("<")[0]]
+    elif lang == "java":
+        if t in ("assert_statement", "instanceof_expression"):
+            return [t]
+        if t == "method_invocation":
+            full = _callee(node)
+            method = _text(node.child_by_field_name("name"))
+            if _JAVA_SAFETY_CALL.match(full) or (method in _JAVA_SAFETY_METHODS and "." in full):
+                return [method]
+        if t in ("marker_annotation", "annotation"):
+            name = _text(node.child_by_field_name("name")).rsplit(".", 1)[-1]
+            return [f"@{name}"] if name in _JAVA_VALIDATION else []
+    elif lang == "csharp":
+        if t in ("conditional_access_expression", "is_expression", "is_pattern_expression", "as_expression"):
+            return [t]
+        if t in ("checked_expression", "checked_statement"):
+            return [t] if node.children[0].type == "checked" else []
+        if t in ("binary_expression", "assignment_expression"):
+            op = next((c.type for c in node.children if c.type in ("??", "??=")), None)
+            if op:
+                return [op]
+            left = node.child_by_field_name("left")
+            if any(c.type == "+=" or _text(c) == "+=" for c in node.children) and re.search(
+                r"(?:UnhandledException|UnobservedTaskException)$", _text(left)
+            ):
+                return ["failure-handler"]
+        if t == "invocation_expression" and _CSHARP_SAFETY_CALL.match(_callee(node)):
+            return [_callee(node)]
+        if t == "attribute":
+            name = _text(node.child_by_field_name("name")).rsplit(".", 1)[-1]
+            return [f"[{name}]"] if name in _CSHARP_VALIDATION else []
+        if t == "modifier" and _text(node) == "required":
+            return ["required"]
+    elif lang == "typescript":
+        if t in ("optional_chain", "type_predicate", "asserts"):
+            # `asserts x is T` is one predicate
+            return [] if t == "type_predicate" and node.parent.type == "asserts" else [t]
+        if t == "call_expression" and any(c.type == "?." for c in node.children):  # `f?.()`: no `optional_chain` node
+            return ["optional-call", *_safety_call(node)]
+        if t in ("binary_expression", "augmented_assignment_expression"):
+            op = _text(node.child_by_field_name("operator"))
+            return [op] if op in ("??", "??=") else []
+        if t == "call_expression":
+            return _safety_call(node)
+    elif lang == "kotlin":
+        if t == "elvis_expression":
+            return ["?:"]
+        if t == "navigation_suffix" and _text(node).startswith("?."):
+            return ["?."]
+        if t == "as_expression" and any(_text(c) == "as?" for c in node.children):
+            return ["as?"]
+        if t in ("check_expression", "type_test") and any(_text(c) in ("is", "!is") for c in node.children):
+            return ["is"]
+        if t == "call_expression" and node.children:
+            name = "".join(_text(node.children[0]).split()).rsplit(".", 1)[-1]
+            return [name] if name in _KOTLIN_SAFETY_CALL else []
+    elif lang == "rust":
+        if t == "let_condition":
+            return ["if-let"]
+        if t == "let_declaration" and node.child_by_field_name("alternative") is not None:
+            return ["let-else"]
+        if t == "match_arm":
+            pattern = node.child_by_field_name("pattern")
+            return ["None=>"] if pattern is not None and _text(pattern).split(" if ")[0].strip() == "None" else []
+        if t == "call_expression":
+            name = _callee(node).split("::<")[0].replace("::", ".").rsplit(".", 1)[-1]
+            return [name] if name in _RUST_FALLBACKS or name in ("catch_unwind", "set_hook") else []
+        if t == "macro_invocation":
+            body = next((c for c in node.children if c.type == "token_tree"), None)
+            return _RUST_FALLBACK_IN_MACRO.findall(_text(body)) if body is not None else []
+    elif lang == "go":
+        if t == "binary_expression" and _text(node.child_by_field_name("operator")) in ("==", "!="):
+            sides = [node.child_by_field_name("left"), node.child_by_field_name("right")]
+            if any(x.type == "nil" for x in sides) and any(_GO_ERROR_NAME.search(_text(x)) for x in sides):
+                return ["err-check"]
+        if t == "call_expression" and _callee(node) in ("errors.Is", "errors.As", "errors.Join", "recover"):
+            return [_callee(node)]
+        if t in ("short_var_declaration", "assignment_statement"):
+            left, right = node.child_by_field_name("left"), node.child_by_field_name("right")
+            if left is None or right is None or left.named_child_count != 2 or right.named_child_count != 1:
+                return []
+            value = right.named_children[0]
+            receive = value.type == "unary_expression" and _text(value.child_by_field_name("operator")) == "<-"
+            return ["comma-ok"] if receive or value.type in ("type_assertion_expression", "index_expression") else []
+    return []
+
+
+def _rust_conversion(node) -> str | None:
+    """The name of the conversion call a Rust `call_expression` is, else None."""
+    fn = node.child_by_field_name("function")
+    if fn is not None and fn.type == "generic_function":  # `parse::<u32>`
+        fn = fn.child_by_field_name("function")
+    if fn is None:
+        return None
+    if fn.type == "field_expression":
+        name = _text(fn.child_by_field_name("field"))
+        if name in _RUST_NO_ARGUMENT_CONVERSIONS:
+            args = node.child_by_field_name("arguments")
+            return name if args is not None and not args.named_child_count else None
+        return name if _RUST_METHOD_CONVERSION.match(name) else None
+    if fn.type == "scoped_identifier":
+        name = _text(fn.child_by_field_name("name"))
+        return name if _RUST_PATH_CONVERSION.match(name) else None
+    return None
+
+
+def _cast_sites(lang: str, node) -> list[str]:
+    """The tokens of the explicit conversions `node` itself is (a Rust macro's opaque arguments can hold several)."""
+    if lang == "rust" and node.type == "macro_invocation":
+        body = next((c for c in node.children if c.type == "token_tree"), None)
+        return _RUST_CONVERSION_IN_MACRO.findall(_text(body)) if body is not None else []
+    site = _cast_site(lang, node)
+    return [site] if site else []
+
+
+def _cast_site(lang: str, node) -> str | None:
+    """The token of the explicit conversion `node` is, else None."""
+    t = node.type
+    if t in ("cast_expression", "type_cast_expression", "type_assertion"):
+        return t
+    if lang in ("csharp", "kotlin") and t == "as_expression":
+        return "as"
+    if lang == "csharp" and t == "invocation_expression":
+        name = _callee(node)
+        return name if _CSHARP_CONVERSION.search(name) else None
+    if lang == "typescript" and t == "as_expression":
+        return None if any(c.type == "const" for c in node.children) else "as"
+    if lang == "rust" and t == "call_expression":
+        return _rust_conversion(node)
+    if lang == "typescript" and t in ("call_expression", "new_expression"):
+        name = _callee(node)
+        # the built-in `Symbol` cannot be constructed: `new Symbol(..)` is a class of that name
+        return name if _JS_CONVERSION.match(name) and not (t == "new_expression" and name == "Symbol") else None
+    if lang == "c" and t == "call_expression":
+        name = _callee(node)
+        return name if _C_CONVERSION.match(name) else None
+    if lang == "cpp" and t == "call_expression":
+        fn = node.child_by_field_name("function")
+        if fn is None:
+            return None
+        if fn.type == "primitive_type" or fn.type == "sized_type_specifier":
+            return "functional-cast"
+        full = "".join(_text(fn).split()).split("<")[0]
+        if _C_CONVERSION.match(full.removeprefix("::").removeprefix("std::")) or _CPP_STD_CONVERSION.match(full):
+            return full
+        name = _text(fn).split("<")[0].split("::")[-1].strip()
+        # a template call that names itself a cast (`narrow_cast<T>(x)`, `Object::cast_to<T>(p)`) is a conversion call
+        return name if "<" in _text(fn) and (name in _CPP_NAMED_CASTS or "cast" in name.lower()) else None
+    if lang == "java" and t == "method_invocation":
+        obj, name = node.child_by_field_name("object"), node.child_by_field_name("name")
+        full = f"{_text(obj)}.{_text(name)}" if obj is not None else _text(name)
+        if _JAVA_CONVERSION.match(full):
+            return full
+        args = node.child_by_field_name("arguments")
+        return full if _JAVA_TO_TEXT.match(full) and args is not None and args.named_child_count else None
+    if lang == "kotlin" and t == "call_expression":
+        callee = node.children[0] if node.children else None
+        args = next((c for c in node.children if c.type == "call_suffix"), None)
+        hit = _KOTLIN_CONVERSION.search("".join(_text(callee).split()))
+        return hit.group(0) if hit and args is not None and "".join(_text(args).split()) == "()" else None
+    return None
+
+
 @dataclass(frozen=True)
 class Spec:
     ts_name: str
@@ -1488,6 +1991,171 @@ def _rust_test_declarations(fn, file: _RustTestFile) -> list[str]:
     return sites
 
 
+# #11125: the `state_mutation` contract: a statement that writes a new value into state that already exists. A declarator, a
+# parameter or destructuring default and a field initializer are declarations, not writes.
+_MUTATION_FAMILY = (
+    "state_flux",
+    "mutation",
+    (
+        "a re-assignment (plain, compound, `++` / `--`), a `delete`, or an in-place container or structure mutator call "
+        "(not a declaration with an initializer, a default value or a field initializer)"
+    ),
+    "state_mutation",
+)
+_MUTATION_LANGS = ("c", "cpp", "go", "java", "javascript", "rust", "typescript")
+_GO_ATOMIC_WRITE = re.compile(r"atomic\.(?:Add|Store|Swap|CompareAndSwap)\w*\Z")
+_RUST_MUTATORS = frozenset(
+    "push push_str push_back push_front pop pop_back pop_front insert remove clear extend truncate retain drain append "
+    "swap sort sort_by sort_unstable reverse resize fill borrow_mut store fetch_add fetch_sub compare_exchange".split()
+)
+_JS_MUTATORS = frozenset(
+    {
+        "push",
+        "pop",
+        "shift",
+        "unshift",
+        "splice",
+        "sort",
+        "reverse",
+        "fill",
+        "copyWithin",
+        "set",
+        "add",
+        "delete",
+        "clear",
+        "removeChild",
+        "replaceChild",
+        "appendChild",
+        "insertBefore",
+    }
+)
+_JAVA_MUTATORS = re.compile(
+    "(?:set([A-Z]\\w*)?|lazySet|add(All|First|Last|AndGet)?|put(All|IfAbsent)?|remove(First|Last)?|poll(First|Last)?|"
+    "offer(First|Last)?|clear|replace|computeIfAbsent|merge|push|pop|compareAndSet|getAnd(Set|Increment|Decrement)|"
+    "(increment|decrement)AndGet)\\Z"
+)
+
+
+_CPP_MUTATORS = frozenset(
+    "push_back push_front emplace_back emplace_front emplace insert erase clear pop_back pop_front resize assign swap "
+    "push pop append".split()
+)
+_CPP_SWAPS = re.compile(r"(?:^|::)std::(?:mem::)?(?:swap|exchange|replace)(?:<.*>)?\Z")
+_CSHARP_MUTATORS = frozenset(
+    "Add AddRange AddFirst AddLast TryAdd Remove RemoveAll RemoveAt RemoveFirst RemoveLast TryRemove Clear Insert "
+    "InsertRange Push Pop TryPop Enqueue Dequeue TryDequeue Set Update Sort UnionWith ExceptWith IntersectWith".split()
+)
+
+
+def _cpp_call_sites(node) -> list[str]:
+    """A container mutator called on a receiver (`.` or `->`), or a `std::` swap / exchange / `mem::replace`."""
+    called = node.child_by_field_name("function")
+    if called is None:
+        return []
+    if called.type == "field_expression":
+        name = _text(called.child_by_field_name("field"))
+        return [name] if name in _CPP_MUTATORS else []
+    return ["std"] if _CPP_SWAPS.search(_text(called)) else []
+
+
+def _csharp_mutation_sites(node) -> list[str]:
+    """An assignment (not an object or `with` initializer member), `++` / `--`, a `ref` / `out` argument or a mutator call."""
+    t = node.type
+    if t == "assignment_expression":
+        parent = node.parent
+        if parent is not None and parent.type in ("initializer_expression", "with_initializer"):
+            return []
+        operator = node.child_by_field_name("operator")
+        return [_text(operator) or "="]
+    if t in ("postfix_unary_expression", "prefix_unary_expression"):
+        return ["++"] if any(c.type in ("++", "--") for c in node.children) else []
+    if t == "argument":
+        by_reference = any(_text(c) in ("ref", "out") for c in node.children)
+        # `out var x` declares and `out _` discards: neither writes existing state.
+        declares = any(c.type == "declaration_expression" or _text(c) == "_" for c in node.children)
+        return ["ref"] if by_reference and not declares else []
+    if t == "invocation_expression":
+        called = node.child_by_field_name("function")
+        if called is not None and called.type == "conditional_access_expression":
+            called = next((c for c in called.children if c.type == "member_binding_expression"), None)
+        if called is not None and called.type in ("member_access_expression", "member_binding_expression"):
+            name = _text(called.child_by_field_name("name")).split("<")[0]
+            if name in _CSHARP_MUTATORS:
+                return [name]
+    return []
+
+
+def _go_mutation_sites(node) -> list[str]:
+    """An assignment (not `:=`, not to blanks alone), `++` / `--`, a channel send, `delete(` or a writing `atomic.` call."""
+    t = node.type
+    if t == "assignment_statement":
+        left = node.child_by_field_name("left")
+        if left is not None and all(_text(c) == "_" for c in left.named_children):
+            return []
+        return [_text(node.child_by_field_name("operator")) or "="]
+    if t in ("inc_statement", "dec_statement"):
+        return ["++"]
+    if t == "send_statement":
+        return ["<-"]
+    if t == "call_expression":
+        name = _text(node.child_by_field_name("function"))
+        if name == "delete" or _GO_ATOMIC_WRITE.match(name):
+            return [name]
+    return []
+
+
+def _rust_mutation_sites(node) -> list[str]:
+    """An assignment, a compound assignment, a container mutator or atomic call, or a `mem::` swap / replace / take."""
+    t = node.type
+    if t in ("assignment_expression", "compound_assignment_expr"):
+        return [_text(node.child_by_field_name("operator")) or "="]
+    if t == "call_expression":
+        called = node.child_by_field_name("function")
+        if called is not None and called.type == "generic_function":
+            called = called.child_by_field_name("function")
+        if called is not None and called.type == "field_expression":
+            name = _text(called.child_by_field_name("field"))
+            if name in _RUST_MUTATORS:
+                return [name]
+        elif re.search(r"(?:^|::)mem::(?:swap|replace|take)\Z", _text(called)):
+            return ["mem"]
+    return []
+
+
+def _mutation_sites(lang: str, node) -> list[str]:
+    """The token of the write `node` itself is."""
+    t = node.type
+    if lang == "go":
+        return _go_mutation_sites(node)
+    if lang == "rust":
+        return _rust_mutation_sites(node)
+    if lang == "csharp":
+        return _csharp_mutation_sites(node)
+    if lang == "cpp" and t == "call_expression":
+        return _cpp_call_sites(node)
+    if t in ("assignment_expression", "augmented_assignment_expression"):
+        return [_text(node.child_by_field_name("operator")) or "="]
+    if t == "update_expression":
+        return ["++"]
+    if lang == "java":
+        if t == "method_invocation" and node.child_by_field_name("object") is not None:
+            name = _text(node.child_by_field_name("name"))
+            args = node.child_by_field_name("arguments")
+            first = next((a for a in args.children if a.is_named), None) if args is not None else None
+            string_replace = name == "replace" and first is not None and first.type.endswith("literal")
+            if _JAVA_MUTATORS.match(name) and not string_replace:
+                return [name]
+    elif t == "unary_expression" and _text(node.child_by_field_name("operator")) == "delete":
+        return ["delete"]
+    elif t == "call_expression":
+        called = node.child_by_field_name("function")
+        if called is not None and called.type == "member_expression":
+            name = _text(called.child_by_field_name("property"))
+            if name in _JS_MUTATORS:
+                return [name]
+    return []
+
+
 class TreeSitterOracle:
     def __init__(self, spec: Spec) -> None:
         self.spec = spec
@@ -1496,6 +2164,12 @@ class TreeSitterOracle:
         rows += (_GO_TEST_FAMILY,) if spec.ts_name == "go" else ()
         rows += (_JAVA_TEST_FAMILY,) if spec.ts_name == "java" else ()
         rows += (_RUST_TEST_FAMILY,) if spec.ts_name == "rust" else ()
+        rows += (_CAST_FAMILY,) if spec.ts_name in _CAST_LANGS else ()
+        rows += (_GENERIC_FAMILY,) if spec.ts_name in _GENERIC_LANGS else ()
+        rows += (_SAFETY_FAMILY,) if spec.ts_name in _SAFETY_LANGS else ()
+        rows += (_FREEZE_FAMILY,) if spec.ts_name in _FREEZE_LANGS else ()
+        rows += (_POINTER_FAMILY,) if spec.ts_name in _POINTER_LANGS else ()
+        rows += (_MUTATION_FAMILY,) if spec.ts_name in _MUTATION_LANGS else ()
         self.families = tuple(Family(*f) for f in rows if f[0] not in spec.skip_families)
         self._parser: Any = None
         self._file: tuple[bytes, Any] | None = None  # the last file's test context, by its bytes
@@ -1573,6 +2247,11 @@ class TreeSitterOracle:
                 add("test", declared)
 
         stack = list(fn.children)
+        if spec.ts_name == "cpp" and fn.parent is not None and fn.parent.type == "template_declaration":
+            # the function's own parameter list sits on the declaration around the node (its decorator position)
+            listed = fn.parent.child_by_field_name("parameters")
+            if listed is not None and _generic_site(listed):
+                add("generics", listed.type)
         while stack:
             node = stack.pop()
             stack.extend(node.children)
@@ -1590,6 +2269,25 @@ class TreeSitterOracle:
                 site = _rust_test_site(node, rust_file)
             if site:
                 add("test", site)
+            if spec.ts_name in _CAST_LANGS:
+                for token in _cast_sites(spec.ts_name, node):
+                    add("cast", token)
+            if spec.ts_name in _SAFETY_LANGS:
+                for token in _safety_sites(spec.ts_name, node):
+                    add("safety", token)
+            if spec.ts_name in _FREEZE_LANGS:
+                for token in _freeze_sites(spec.ts_name, node):
+                    add("freeze", token)
+            if spec.ts_name in _MUTATION_LANGS:
+                for token in _mutation_sites(spec.ts_name, node):
+                    add("mutation", token)
+            if spec.ts_name in _POINTER_LANGS:
+                for token in _pointer_sites(spec.ts_name, node):
+                    add("pointer", token)
+            if spec.ts_name in _GENERIC_LANGS:
+                listed = _generic_site(node)
+                if listed:
+                    add("generics", listed)
             if t in spec.branch_types:
                 add("branch", t)
             elif t in ("binary_expression", "boolean_operator"):

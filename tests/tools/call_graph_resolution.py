@@ -786,6 +786,9 @@ def gated_metrics(py: dict[str, Any]) -> dict[str, Any]:
             out.pop(k)
     if "families" in py:
         out.update({k: py[k] for k in ("families", "family_fp", "family_fn")})
+    if "pyan_denominator" in py:
+        out["pyan_denominator"] = py["pyan_denominator"]
+        out["recall_adjusted_pct"] = py.get("recall_adjusted_pct")
     for lane, scored in (py.get("lanes") or {}).items():
         out[lane] = gated_metrics(scored)
     if py.get("lang") in OVERLOADED_LANGS:

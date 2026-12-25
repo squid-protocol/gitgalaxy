@@ -138,11 +138,11 @@
                 <div id="col-physical" class="space-y-8 bg-slate-900/60 p-6 rounded-3xl border border-slate-800 shadow-2xl backdrop-blur-md"></div>
             </section>
 
-            <!-- Pillar 2: Structural Surface Profile (formerly Risk Exposure) -->
+            <!-- Pillar 2: Structural Exposure -->
             <section class="space-y-6">
                 <div class="flex items-center gap-3">
                     <div class="w-2 h-6 bg-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.6)] rounded-full"></div>
-                    <h3 class="text-sm font-black uppercase tracking-[0.2em] text-rose-400">Structural Surface Profile (formerly Risk Exposures)</h3>
+                    <h3 class="text-sm font-black uppercase tracking-[0.2em] text-rose-400">Structural Exposure</h3>
                 </div>
                 <div id="col-risk" class="space-y-8 bg-slate-900/60 p-6 rounded-3xl border border-slate-800 shadow-2xl backdrop-blur-md"></div>
             </section>
@@ -186,22 +186,24 @@
                 { id: 'popularity', label: 'Imported by # (Popularity)', keys: ['popularity', 'Popularity', 'pop'] },
                 ],
             risk: [
-                { slug: 'cognitive_load', keys: ['cognitive_load'], label: 'Complexity Load (formerly Cognitive Load Exposure)', isRisk: true },
-                { slug: 'safety_score', keys: ['safety_score'], label: 'Guard Balance (formerly Safety Risk Exposure)', isRisk: true },
-                { slug: 'tech_debt', keys: ['tech_debt'], label: 'Debt Markers (formerly Tech Debt Exposure)', isRisk: true },
-                { slug: 'verification', keys: ['verification'], label: 'Test Surface (formerly Testing Exposure)', isRisk: true },
-                { slug: 'api_exposure', keys: ['api_exposure'], label: 'Connectivity (formerly API Exposure)', isRisk: true },
-                { slug: 'concurrency', keys: ['concurrency'], label: 'Concurrency Surface (formerly Concurrency Exposure)', isRisk: true },
-                { slug: 'state_flux', keys: ['state_flux'], label: 'Mutation Surface (formerly State Flux Exposure)', isRisk: true },
-                { slug: 'dead_code', keys: ['dead_code', 'graveyard'], label: 'Dead Code Surface (formerly Dead Code Exposure)', isRisk: true },
-                { slug: 'spec_match', keys: ['spec_match'], label: 'Spec Alignment (formerly Specification Exposure)', isRisk: true },
-                { slug: 'stability', keys: ['stability'], label: 'Historical Stability (formerly Stability; predictive layer, pending #2987)', isRisk: true },
-                { slug: 'churn', keys: ['churn'], label: 'Historical Churn (formerly Churn; predictive layer, pending #2987)', isRisk: true },
-                { slug: 'documentation', keys: ['documentation'], label: 'Documentation Surface (formerly Documentation Risk Exposure)', isRisk: true },
-                { slug: 'tabs_vs_spaces', keys: ['tabs_vs_spaces', 'civil_war'], label: 'Layout Unity (Civil War)', isRisk: true, isCivilWar: true },
-                { slug: 'algorithmic_dos', keys: ['algorithmic_dos'], label: 'Algorithmic DoS Exposure', isRisk: true },
+                { slug: 'cognitive_load', keys: ['cognitive_load'], label: 'Cognitive Load Exposure', isRisk: true },
+                { slug: 'safety_score', keys: ['safety_score'], label: 'Error & Exception Exposure', isRisk: true },
+                { slug: 'tech_debt', keys: ['tech_debt'], label: 'Tech Debt Exposure', isRisk: true },
+                { slug: 'verification', keys: ['verification'], label: 'Testing Exposure', isRisk: true },
+                { slug: 'api_exposure', keys: ['api_exposure'], label: 'API Exposure', isRisk: true },
+                { slug: 'concurrency', keys: ['concurrency'], label: 'Concurrency Exposure', isRisk: true },
+                { slug: 'state_flux', keys: ['state_flux'], label: 'State Flux Exposure', isRisk: true },
+                { slug: 'dead_code', keys: ['dead_code', 'graveyard'], label: 'Dead Code Exposure', isRisk: true },
+                { slug: 'spec_match', keys: ['spec_match'], label: 'Specification Exposure', isRisk: true },
+                { slug: 'stability', keys: ['stability'], label: 'Instability Exposure', isRisk: true },
+                { slug: 'churn', keys: ['churn'], label: 'Volatility Exposure', isRisk: true },
+                { slug: 'documentation', keys: ['documentation'], label: 'Documentation Exposure', isRisk: true },
+                { slug: 'tabs_vs_spaces', keys: ['tabs_vs_spaces', 'civil_war'], label: 'Tabs vs Spaces', isRisk: true, isCivilWar: true },
+                { slug: 'obscured_payload', keys: ['obscured_payload'], label: 'Obscured Payload Exposure', isRisk: true },
                 { slug: 'logic_bomb', keys: ['logic_bomb'], label: 'Logic Bomb Exposure', isRisk: true },
-                { slug: 'secrets_risk', keys: ['secrets_risk'], label: 'Credential Material (formerly Hardcoded Secrets Exposure)', isRisk: true }
+                { slug: 'injection_surface', keys: ['injection_surface'], label: 'Injection Surface Exposure', isRisk: true },
+                { slug: 'memory_corruption', keys: ['memory_corruption'], label: 'Memory Corruption Exposure', isRisk: true },
+                { slug: 'secrets_risk', keys: ['secrets_risk'], label: 'Hardcoded Secrets Exposure', isRisk: true }
             ],
             satellite: [
                 { id: 'impact', label: 'Function Impact #', keys: ['mag_x10', 'magnitude', 'impact'] },
@@ -445,8 +447,10 @@
                     } else if (m.id === 'functions') {
                     // --- THE FIX: Use offsets for flattened arrays, fallback to old nested arrays ---
                     if (source.satellite_offsets) {
+                        // Current files start the offsets with a 0 that belongs to no file
+                        const lead = source.satellite_offsets.length > (source.names || []).length ? 1 : 0;
                         let prevOffset = 0;
-                        values = source.satellite_offsets.map(offset => {
+                        values = source.satellite_offsets.slice(lead).map(offset => {
                             const count = offset - prevOffset;
                             prevOffset = offset;
                             return count;
@@ -458,7 +462,9 @@
                 // FIX 3: Updated to check for control_flow_ratio
                 } else if (m.isLogicRatio || m.id === 'control_flow_ratio') {
                     // Read directly from the new telemetry data if it exists
-                    if (source.telemetry) {
+                    if (source.tel_cfr) {
+                        values = source.tel_cfr.map(cfr => cfr / 10);
+                    } else if (source.telemetry) {
                         values = source.telemetry.map(t => (t.cfr || 0) / 10);
                     } else {
                         // Fallback to calculating it manually if telemetry isn't present
@@ -470,6 +476,7 @@
                     if (key) values = source[key];
                     
                     // --- THE FIX: Add t.pop to the telemetry fallback ---
+                    if (!values && m.id === 'popularity' && source.tel_pop) values = source.tel_pop;
                     if (!values && m.id === 'popularity' && source.telemetry) {
                         values = source.telemetry.map(t => t.popularity || t.pop || 0);
                     }
@@ -581,7 +588,7 @@
                         `⚠️ WARNING: MASSIVE PAYLOAD DETECTED (${mbSize}MB) ⚠️\n\n` +
                         `Files over 50MB require significant RAM to parse into 3D geometry. ` +
                         `Depending on your hardware, this may cause your browser tab to crash (OOM).\n\n` +
-                        `This is a hardware limitation. Our data is compressed, but 3D arrays are heavy. Proceed at your own risk?`
+                        `This is a hardware limitation. Our data is compressed, but 3D arrays are heavy. Load it anyway?`
                     );
                     if (!proceed) return; // Abort if they get scared
                 }

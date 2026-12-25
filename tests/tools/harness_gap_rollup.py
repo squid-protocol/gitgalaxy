@@ -85,7 +85,43 @@ CAUSES: tuple[Cause, ...] = (
             r"callAreas is reset",
             r"without a caller area",
             r"no caller area",
+            # 2026-12-21 (#11415 sibling, cics-crucible): same mechanism, a different ledger's reason wording --
+            # a REST/LINK entry's DTO is never exercised because the harness only drives scenarios with raw
+            # COMMAREA bytes, so neither the DTO-only guard nor its return value is ever compared.
+            r"DTO entry only",
+            r"DTO return value only",
+            r"Returned DTO only",
+            r"DTO-only path",
+            r"the harness never passes a DTO",
+            r"no harness input calls",
+            r"harness enters runTask with COMMAREA bytes only",
+            r"never the returned DTO",
+            r"DTO is never compared",
+            r"not by harness bytes",
         ),
+    ),
+    Cause(
+        "dto-mapping-not-asserted",
+        "A DTO mapping method's (in_X()/fill_X()) result is computed but the harness never asserts or compares it",
+        "harness: compare the DTO fields the mapping method writes, the same way #9172/#11017 added a request-object compare",
+        (
+            r"does not assert or compare typed DTO mapping results",
+            # 2026-12-24 (#11664): compared by via:dto calls, but no call yet shows this particular change
+            r"via:dto calls run this (?:DTO-to-record|record-to-DTO) copy",
+        ),
+    ),
+    Cause(
+        "web-close-fault-unplannable",
+        "A failed WEB CLOSE cannot be stated as a fault, so nothing downstream of it is ever observed on that path",
+        "harness/oracle stub: make a failed WEB CLOSE plannable as a fault (as other CICS commands' faults already are)",
+        (r"WEB CLOSE cannot be stated",),
+    ),
+    Cause(
+        "java-commarea-object",
+        "A typed COMMAREA object a Java caller can read (XCTL target, or the input DTO written back) is not compared",
+        "harness: compare the object's fields with the COMMAREA bytes (the XCTL target's is always compared; for the "
+        "written-back input DTO add a `plain_entry` scenario, #9630)",
+        (r"COMMAREA object", r"(?-i:WS-THIS-PROGCOMMAREA) part", r"program's own commarea part"),
     ),
     Cause(
         "raw-commarea-entry",

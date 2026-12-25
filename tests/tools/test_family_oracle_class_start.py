@@ -19,6 +19,8 @@ import family_validity_chart as fvc  # noqa: E402
 
 # (language, source, declarations). Each zero row is an exclusion the reading states.
 CASES = [
+    *[(d, "CREATE TABLE a (x int);\nCREATE VIEW v AS SELECT 1;\n", 2) for d in fod.SQL_DIALECTS],
+    *[(d, "CREATE INDEX i ON a(x);\nALTER TABLE a ADD y int;\n", 0) for d in fod.SQL_DIALECTS],
     (
         "ada",
         (
@@ -44,6 +46,8 @@ CASES = [
         4,
     ),
     ("nim", "type\n  Alias = int\n  Seq = seq[int]\nproc f() = discard\n", 0),
+    # a distinct type is a new nominal type, not an alias (class_start contract: a named type) (#11125)
+    ("nim", "type\n  Id* = distinct int\n  FutureVar*[T] = distinct Future[T]\n  Plain = int\n", 2),
     ("c", "struct A { int x; };", 1),
     ("c", "union U { int a; }; enum E { X };", 2),
     ("c", "typedef struct { int a; } Name; typedef enum { Y } Kind;", 2),
@@ -92,6 +96,7 @@ CASES = [
         "@interface A (Cat)\n@end\n@class B;\n@protocol Q;\n@implementation C\n@end\nstruct F;\nenum G x;",
         0,
     ),
+    ("objective-c", "@interface A ()\n@end\n@interface B : NSObject\n@end", 1),
     ("solidity", "contract C {}\ninterface I {}\nlibrary L {}\nstruct S { uint a; }\nenum E { A }", 5),
     ("solidity", "contract D { function f() public {} }\nusing L for uint;\nerror Bad();", 1),
     ("powershell", "class A { [int] $x }\nenum E { X }", 2),
@@ -124,6 +129,16 @@ CASES = [
     ("fortran", "program p\nend program\ninterface\n subroutine s()\n end subroutine\nend interface", 0),
     ("r", 'setClass("A", representation(x = "numeric"))\nB <- R6Class("B")\nC <- R6::R6Class("C")', 3),
     ("r", 'setClass(nm)\nx <- function() 1\n# setClass("Z")', 0),
+    (
+        "scheme",
+        "(define (f x) x)\n(define g (lambda (y) (define (h) 1) y))\n(define v 3)\n; (define (c) 1)\n#| (define (d) 1) |#\n(define-record-type point (mk x) p? (x px))\n(define-record-type (pt) (mk) p?)\n(define k (let loop () 1))\n",
+        2,
+    ),  # a record type, named plain or as a `(name ...)` list; a define, a comment and a block comment are not
+    (
+        "tcl",
+        "oo::class create Foo {\n method bar {} {}\n}\nsnit::type Bar {}\nitcl::class Baz {}\noo::class destroy Foo\n# oo::class create X\nproc p {} {}\n",
+        3,
+    ),  # oo::class create, snit::type and itcl::class; `oo::class destroy`, a comment and a proc are not
     ("python", "class A:\n    class B: pass\ndef f():\n    class C: pass\n", 3),
     ("python", "x = 'class Z:'\n# class Y:\nT = type('T', (), {})\n", 0),
 ]
@@ -245,23 +260,40 @@ def test_the_cell_card_names_what_was_counted(extra, noun):
     assert rows["Caution"].startswith(f"under {fvc.SMALL_N} parser {noun}")
 
 
-def test_the_traced_swift_and_ruby_surpluses_are_the_engines_deliberate_forms():
-    """The Swift 0.49 and Ruby 0.933 cells (docs/family_oracle_readings.md): the engine counts `extension X` and
-    `class << self`, the oracle does not. If either side changes, update that page."""
+def test_swift_extension_is_no_declaration_for_rule_or_oracle_and_ruby_singleton_is_still_open():
+    """Swift `extension X` reopens a type (contract C5, #11122): neither the rule nor the oracle counts it.
+    Ruby's `class << self` is still an open reading (rule counts it, oracle does not): update
+    docs/family_oracle_readings.md if either side changes."""
     from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
     swift = LANGUAGE_DEFINITIONS["swift"]["rules"]["class_start"]
     ruby = LANGUAGE_DEFINITIONS["ruby"]["rules"]["class_start"]
-    assert swift.search("extension Array {\n}")
+    assert not swift.search("extension Array {\n}")
+    assert swift.search("struct Array {\n}")
     assert ruby.search("  class << self\n")
     assert fod.count_declarations("extension Array { func h() {} }", "swift") == 0
     assert fod.count_declarations("class << self\nend\n", "ruby") == 0
 
 
-def test_groovy_and_tcl_have_no_class_oracle():
-    """Groovy's pack grammar parses only generic commands (a class is a `command`), Tcl has no type declaration."""
+_SQL_TYPES = (
+    "CREATE TABLE a (x int);\nCREATE VIEW v AS SELECT 1;\nCREATE MATERIALIZED VIEW mv AS SELECT 1;\n"
+    "CREATE TYPE mood AS ENUM ('a');\nCREATE TABLE b AS SELECT 1;\n"
+)
+_SQL_NOT_TYPES = "CREATE INDEX i ON a(x);\nALTER TABLE a ADD COLUMN y int;\nINSERT INTO a VALUES (1);\nSELECT 1;\n"
+
+
+@pytest.mark.parametrize("lang", fod.SQL_DIALECTS)
+def test_sql_dialects_read_tables_views_and_types(lang):
+    """The three dialects share one reading (#11125): a table, a view and a `CREATE TYPE`; not an index or an ALTER."""
+    assert fod.count_declarations(_SQL_TYPES, lang) == 5
+    assert fod.count_declarations(_SQL_NOT_TYPES, lang) == 0
+    assert fod.exts(lang)[0] == ".sql"
+
+
+def test_groovy_has_no_class_oracle():
+    """Groovy's pack grammar parses only generic commands (a class is a `command`): no reading is possible (#11125)."""
     assert "groovy" not in fod.LANGUAGES
-    assert "tcl" not in fod.LANGUAGES
+    assert {"scheme", "tcl"} <= set(fod.LANGUAGES)
 
 
 def test_stated_absences_have_no_class_oracle():

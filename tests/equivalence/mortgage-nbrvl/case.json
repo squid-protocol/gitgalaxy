@@ -129,6 +129,59 @@
     "123456789.01 13"
    ],
    "why": "decimal point at position 10 exercises two-digit decimal position"
+  },
+  {
+   "name": "dto-comma-and-decimal",
+   "args": [
+    {
+     "EPSPARM-VALIDATE-DATA": "1,234.56",
+     "EPSPARM-MAX-LENGTH": 13,
+     "EPSPARM-NUMBER": "0",
+     "EPSPARM-DECIMAL": "0",
+     "EPSPARM-BINARY-NUMBER": "0",
+     "EPSPARM-RETURN-ERROR": ""
+    }
+   ],
+   "via": "dto",
+   "why": "#11664: a parsed number comes back in the DTO -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-dirty-outputs",
+   "args": [
+    {
+     "EPSPARM-VALIDATE-DATA": "12A4",
+     "EPSPARM-MAX-LENGTH": 13,
+     "EPSPARM-NUMBER": "987654321",
+     "EPSPARM-DECIMAL": "0.1234567890123",
+     "EPSPARM-BINARY-NUMBER": "54321.67",
+     "EPSPARM-RETURN-ERROR": "OLD ERROR"
+    }
+   ],
+   "via": "dto",
+   "why": "#11664: not numeric, over dirty outputs: what the program leaves alone comes back as it went in -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-dirty-too-long",
+   "args": [
+    {
+     "EPSPARM-VALIDATE-DATA": "42",
+     "EPSPARM-MAX-LENGTH": 99,
+     "EPSPARM-NUMBER": "987654321",
+     "EPSPARM-DECIMAL": "0.1234567890123",
+     "EPSPARM-BINARY-NUMBER": "54321.67",
+     "EPSPARM-RETURN-ERROR": "OLD ERROR"
+    }
+   ],
+   "via": "dto",
+   "why": "#11664: MAX-LENGTH too big, over dirty outputs -- made with the argument as a DTO and no caller area, so the port's in_/fill_ DTO path runs and its DTO fields are compared"
+  },
+  {
+   "name": "dto-nothing-stated",
+   "args": [
+    {}
+   ],
+   "via": "dto",
+   "why": "#11664: a DTO with no property set: each null goes in as spaces or zero, and each property comes back set"
   }
  ],
  "notes": "IBM DBB MortgageApplication's number validator, CALLed by EPSCMORT. Its one USING item is the 129-byte EPS-NUMBER-VALIDATION group (copybook EPSNBRPM): EPSPARM-VALIDATE-DATA X(13) and EPSPARM-MAX-LENGTH 99 in; EPSPARM-NUMBER 9(13), EPSPARM-DECIMAL V9(13), EPSPARM-BINARY-NUMBER 9(9)V99 COMP and EPSPARM-RETURN-ERROR X(80) out. Each call passes the 15 input characters; the rest of the group starts as spaces and is set by the program."

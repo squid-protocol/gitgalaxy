@@ -166,24 +166,24 @@
       "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": 4,
       "apex/apex-recipes/LICENSE.md": 0,
       "apex/apex-recipes/QueueableRecipes.cls": 1,
-      "apex/apex-recipes/SOQLRecipes.cls": 16,
+      "apex/apex-recipes/SOQLRecipes.cls": 15,
       "apex/apex-recipes/SOQLRecipes.cls-meta.xml": 0,
       "apex/apex-recipes/SOQLRecipes_Tests.cls": 20,
       "apex/apex-recipes/project-scratch-def.json": 0,
       "apex/apex-recipes/sfdx-project.json": 0
     },
     "apex/fflib_apex_common": {
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 38,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 29,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": 1,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": 9,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": 1,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": 1,
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": 1,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": 18,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": 39,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 53,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 41,
-      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": 18,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": 13,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": 33,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 40,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 34,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": 16,
       "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": 13
     },
     "assembly": {
@@ -1559,9 +1559,9 @@
     },
     "elixir/elixir_stdlib": {
       "elixir/elixir_stdlib/access.ex": 77,
-      "elixir/elixir_stdlib/agent.ex": 22,
+      "elixir/elixir_stdlib/agent.ex": 16,
       "elixir/elixir_stdlib/agent_server.ex": 11,
-      "elixir/elixir_stdlib/application.ex": 66,
+      "elixir/elixir_stdlib/application.ex": 57,
       "elixir/elixir_stdlib/atom.ex": 3,
       "elixir/elixir_stdlib/base.ex": 82,
       "elixir/elixir_stdlib/behaviour.ex": 16,
@@ -1583,18 +1583,18 @@
     },
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": 0,
-      "elixir/phoenix_framework/channel.ex": 44,
+      "elixir/phoenix_framework/channel.ex": 20,
       "elixir/phoenix_framework/channel_server.ex": 49,
       "elixir/phoenix_framework/code_reloader_mix_listener.ex": 8,
       "elixir/phoenix_framework/code_reloader_proxy.ex": 14,
-      "elixir/phoenix_framework/code_reloader_server.ex": 48,
+      "elixir/phoenix_framework/code_reloader_server.ex": 47,
       "elixir/phoenix_framework/config.ex": 14,
       "elixir/phoenix_framework/controller_pipeline.ex": 28,
       "elixir/phoenix_framework/debug.ex": 7,
       "elixir/phoenix_framework/digester.ex": 42,
-      "elixir/phoenix_framework/digester_compressor.ex": 2,
+      "elixir/phoenix_framework/digester_compressor.ex": 0,
       "elixir/phoenix_framework/digester_gzip.ex": 2,
-      "elixir/phoenix_framework/endpoint.ex": 46,
+      "elixir/phoenix_framework/endpoint.ex": 45,
       "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 10
     },
     "embedded_python": {
@@ -1624,32 +1624,32 @@
       "erlang/cowboy_http_server/cowboy_app.erl": 2,
       "erlang/cowboy_http_server/cowboy_children.erl": 19,
       "erlang/cowboy_http_server/cowboy_clear.erl": 6,
-      "erlang/cowboy_http_server/cowboy_clock.erl": 36,
-      "erlang/cowboy_http_server/cowboy_compress_h.erl": 33,
+      "erlang/cowboy_http_server/cowboy_clock.erl": 40,
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": 36,
       "erlang/cowboy_http_server/cowboy_constraints.erl": 30,
-      "erlang/cowboy_http_server/cowboy_decompress_h.erl": 27,
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": 29,
       "erlang/cowboy_http_server/cowboy_handler.erl": 2,
-      "erlang/cowboy_http_server/cowboy_http3.erl": 78,
+      "erlang/cowboy_http_server/cowboy_http3.erl": 109,
       "erlang/cowboy_http_server/cowboy_loop.erl": 10,
-      "erlang/cowboy_http_server/cowboy_metrics_h.erl": 18,
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": 23,
       "erlang/cowboy_http_server/cowboy_middleware.erl": 0,
       "erlang/cowboy_http_server/cowboy_quicer.erl": 29,
-      "erlang/cowboy_http_server/cowboy_req.erl": 188,
-      "erlang/cowboy_http_server/cowboy_router.erl": 72
+      "erlang/cowboy_http_server/cowboy_req.erl": 189,
+      "erlang/cowboy_http_server/cowboy_router.erl": 74
     },
     "erlang/ranch_socket_pool": {
-      "erlang/ranch_socket_pool/ranch.erl": 142,
+      "erlang/ranch_socket_pool/ranch.erl": 147,
       "erlang/ranch_socket_pool/ranch_acceptor.erl": 4,
       "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": 22,
       "erlang/ranch_socket_pool/ranch_app.erl": 4,
-      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 39,
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 43,
       "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": 2,
       "erlang/ranch_socket_pool/ranch_crc32c.erl": 5,
       "erlang/ranch_socket_pool/ranch_embedded_sup.erl": 2,
       "erlang/ranch_socket_pool/ranch_listener_sup.erl": 3,
       "erlang/ranch_socket_pool/ranch_protocol.erl": 0,
-      "erlang/ranch_socket_pool/ranch_proxy_header.erl": 142,
-      "erlang/ranch_socket_pool/ranch_server.erl": 49
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": 152,
+      "erlang/ranch_socket_pool/ranch_server.erl": 50
     },
     "fortran": {
       "fortran/SOURCES.md": 0
@@ -1663,9 +1663,9 @@
       "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": 1,
       "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": 1,
       "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": 1,
-      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": 1,
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": 0,
       "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": 1,
-      "fortran/fpm_fortran/src_fpm_environment.f90": 16,
+      "fortran/fpm_fortran/src_fpm_environment.f90": 14,
       "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": 6
     },
     "fortran/stdlib_fortran": {
@@ -1680,7 +1680,7 @@
       "fortran/stdlib_fortran/example_string_type_example_constructor_logical.f90": 1,
       "fortran/stdlib_fortran/example_stringlist_type_example_stringlist_type_constructor.f90": 1,
       "fortran/stdlib_fortran/example_system_example_make_directory.f90": 1,
-      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": 20
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": 16
     },
     "fortran/wrf": {
       "fortran/wrf/LICENSE.txt": 0,
@@ -3100,7 +3100,7 @@
       "nim/nim_stdlib/asyncnet.nim": 50,
       "nim/nim_stdlib/asyncstreams.nim": 11,
       "nim/nim_stdlib/base64.nim": 16,
-      "nim/nim_stdlib/bitops.nim": 104,
+      "nim/nim_stdlib/bitops.nim": 84,
       "nim/nim_stdlib/browsers.nim": 4,
       "nim/nim_stdlib/cgi.nim": 49,
       "nim/nim_stdlib/collections_chains.nim": 3,
@@ -3119,8 +3119,8 @@
       "nim/nim_stdlib/collections_tableimpl.nim": 22,
       "nim/nim_stdlib/colors.nim": 18,
       "nim/nim_stdlib/complex.nim": 69,
-      "nim/nim_stdlib/concurrency_atomics.nim": 92,
-      "nim/nim_stdlib/concurrency_cpuinfo.nim": 7,
+      "nim/nim_stdlib/concurrency_atomics.nim": 40,
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": 5,
       "nim/nim_stdlib/copying.txt": 0
     },
     "nix": {
@@ -3200,34 +3200,34 @@
     },
     "ocaml/janestreet_base": {
       "ocaml/janestreet_base/LICENSE.md": 0,
-      "ocaml/janestreet_base/applicative.ml": 0,
+      "ocaml/janestreet_base/applicative.ml": 35,
       "ocaml/janestreet_base/applicative.mli": 0,
       "ocaml/janestreet_base/applicative_intf.ml": 0,
-      "ocaml/janestreet_base/array.ml": 90,
+      "ocaml/janestreet_base/array.ml": 124,
       "ocaml/janestreet_base/array.mli": 0,
-      "ocaml/janestreet_base/array0.ml": 12,
+      "ocaml/janestreet_base/array0.ml": 21,
       "ocaml/janestreet_base/array0.mli": 0,
       "ocaml/janestreet_base/array_intf.ml": 0,
       "ocaml/janestreet_base/array_permute.ml": 1,
       "ocaml/janestreet_base/array_permute.mli": 0,
-      "ocaml/janestreet_base/avltree.ml": 15,
+      "ocaml/janestreet_base/avltree.ml": 39,
       "ocaml/janestreet_base/avltree.mli": 0,
-      "ocaml/janestreet_base/backtrace.ml": 5,
+      "ocaml/janestreet_base/backtrace.ml": 12,
       "ocaml/janestreet_base/backtrace.mli": 0,
       "ocaml/janestreet_base/base.ml": 0,
-      "ocaml/janestreet_base/binary_search.ml": 5,
+      "ocaml/janestreet_base/binary_search.ml": 8,
       "ocaml/janestreet_base/binary_search.mli": 0,
-      "ocaml/janestreet_base/binary_searchable.ml": 0,
+      "ocaml/janestreet_base/binary_searchable.ml": 2,
       "ocaml/janestreet_base/binary_searchable.mli": 0,
       "ocaml/janestreet_base/binary_searchable_intf.ml": 0,
-      "ocaml/janestreet_base/blit.ml": 1,
+      "ocaml/janestreet_base/blit.ml": 14,
       "ocaml/janestreet_base/blit.mli": 0,
       "ocaml/janestreet_base/blit_intf.ml": 0,
-      "ocaml/janestreet_base/bool.ml": 6,
+      "ocaml/janestreet_base/bool.ml": 9,
       "ocaml/janestreet_base/bool.mli": 0,
-      "ocaml/janestreet_base/bool0.ml": 0,
+      "ocaml/janestreet_base/bool0.ml": 2,
       "ocaml/janestreet_base/bool0.mli": 0,
-      "ocaml/janestreet_base/buffer.ml": 10,
+      "ocaml/janestreet_base/buffer.ml": 16,
       "ocaml/janestreet_base/buffer.mli": 0,
       "ocaml/janestreet_base/buffer_intf.ml": 0
     },
@@ -4502,38 +4502,38 @@
     },
     "solidity/openzeppelin": {
       "solidity/openzeppelin/AccessControl.sol": 12,
-      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 9,
-      "solidity/openzeppelin/ERC2771Forwarder.sol": 15,
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 7,
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 9,
       "solidity/openzeppelin/Governor.sol": 56,
       "solidity/openzeppelin/Proxy.sol": 4,
-      "solidity/openzeppelin/ReentrancyGuard.sol": 9,
+      "solidity/openzeppelin/ReentrancyGuard.sol": 8,
       "solidity/openzeppelin/StorageSlot.sol": 9
     },
     "solidity/openzeppelin_tokens": {
       "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 4,
       "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": 3,
-      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": 10,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": 7,
       "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": 1,
       "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": 3,
-      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": 21,
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": 15,
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": 1,
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": 1,
       "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": 3,
-      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 11
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 7
     },
     "solidity/solady_utils": {
       "solidity/solady_utils/LICENSE.txt": 0,
       "solidity/solady_utils/src_Milady.sol": 0,
-      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 16,
-      "solidity/solady_utils/src_auth_OwnableRoles.sol": 19,
-      "solidity/solady_utils/src_utils_Base58.sol": 5,
-      "solidity/solady_utils/src_utils_ECDSA.sol": 16,
-      "solidity/solady_utils/src_utils_Initializable.sol": 12,
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 12,
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": 18,
+      "solidity/solady_utils/src_utils_Base58.sol": 4,
+      "solidity/solady_utils/src_utils_ECDSA.sol": 15,
+      "solidity/solady_utils/src_utils_Initializable.sol": 9,
       "solidity/solady_utils/src_utils_LibRLP.sol": 22,
       "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 18,
-      "solidity/solady_utils/src_utils_SafeCastLib.sol": 97,
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": 96,
       "solidity/solady_utils/src_utils_clz_LibRLP.sol": 22,
-      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": 3
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": 2
     },
     "sql": {
       "sql/SOURCES.md": 0
@@ -4557,7 +4557,7 @@
       "sql/sqlite/000-mandelbrot.sql": 0,
       "sql/sqlite/001-sudoku.sql": 0,
       "sql/sqlite/LICENSE.md": 0,
-      "sql/sqlite/dotcmd01.sql": 6
+      "sql/sqlite/dotcmd01.sql": 0
     },
     "sql/sqlmap_postgresql": {
       "sql/sqlmap_postgresql/dns_request.sql": 0
@@ -4576,37 +4576,37 @@
     },
     "sqlite/mediawiki_sqlite_alterpatches": {
       "sqlite/mediawiki_sqlite_alterpatches/COPYING": 0,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": 3,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": 4,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql": 2,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": 4,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql": 3,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql": 4,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql": 2,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-drop-el_to.sql": 2,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_default.sql": 6,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_path.sql": 6,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-filearchive-fa_size_to_bigint.sql": 5,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-image-img_size_to_bigint.sql": 5,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-add-il_target_id.sql": 4,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-pk.sql": 4,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-iwlinks-drop-iwl_prefix_from_title.sql": 1,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-objectcache-drop-modtoken.sql": 1,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-oldimage-oi_size_to_bigint.sql": 5,
-      "sqlite/mediawiki_sqlite_alterpatches/patch-pagelinks-drop-pl_title.sql": 2
+      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-drop-el_to.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_default.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_path.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-filearchive-fa_size_to_bigint.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-image-img_size_to_bigint.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-add-il_target_id.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-pk.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-iwlinks-drop-iwl_prefix_from_title.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-objectcache-drop-modtoken.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-oldimage-oi_size_to_bigint.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-pagelinks-drop-pl_title.sql": 0
     },
     "sqlite/mediawiki_sqlite_tables": {
       "sqlite/mediawiki_sqlite_tables/COPYING": 0,
-      "sqlite/mediawiki_sqlite_tables/patch-block_target.sql": 8,
-      "sqlite/mediawiki_sqlite_tables/patch-collation.sql": 1,
-      "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql": 1,
-      "sqlite/mediawiki_sqlite_tables/patch-file.sql": 8,
+      "sqlite/mediawiki_sqlite_tables/patch-block_target.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/patch-collation.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/patch-file.sql": 0,
       "sqlite/mediawiki_sqlite_tables/patch-user-user_is_temp.sql": 0,
       "sqlite/mediawiki_sqlite_tables/patch-user_autocreate_serial-uas_year.sql": 0,
-      "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql": 2,
+      "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql": 0,
       "sqlite/mediawiki_sqlite_tables/searchindex-fts3.sql": 0,
-      "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql": 2,
-      "sqlite/mediawiki_sqlite_tables/tables-generated.sql": 134
+      "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/tables-generated.sql": 0
     },
     "sqlite/prisma_sqlite_migrations": {
       "sqlite/prisma_sqlite_migrations/provider-switch-postgresql-to-sqlite__20210215145936_hello.sql": 0,
@@ -4642,10 +4642,10 @@
     "sqlite/sqlite_cli_scripts": {
       "sqlite/sqlite_cli_scripts/LICENSE.md": 0,
       "sqlite/sqlite_cli_scripts/dblwidth-a.sql": 0,
-      "sqlite/sqlite_cli_scripts/dotcmd01.sql": 6,
+      "sqlite/sqlite_cli_scripts/dotcmd01.sql": 0,
       "sqlite/sqlite_cli_scripts/fptest01.sql": 0,
       "sqlite/sqlite_cli_scripts/import01.sql": 0,
-      "sqlite/sqlite_cli_scripts/imposter1.sql": 1,
+      "sqlite/sqlite_cli_scripts/imposter1.sql": 0,
       "sqlite/sqlite_cli_scripts/intck01.sql": 0,
       "sqlite/sqlite_cli_scripts/modeA.sql": 0,
       "sqlite/sqlite_cli_scripts/regexp1.sql": 0,
@@ -4656,11 +4656,11 @@
     "sqlite/yii2_sqlite_schema": {
       "sqlite/yii2_sqlite_schema/LICENSE.md": 0,
       "sqlite/yii2_sqlite_schema/framework_caching_schema-sqlite.sql": 0,
-      "sqlite/yii2_sqlite_schema/framework_i18n_schema-sqlite.sql": 2,
-      "sqlite/yii2_sqlite_schema/framework_log_schema-sqlite.sql": 2,
-      "sqlite/yii2_sqlite_schema/framework_rbac_schema-sqlite.sql": 2,
+      "sqlite/yii2_sqlite_schema/framework_i18n_schema-sqlite.sql": 0,
+      "sqlite/yii2_sqlite_schema/framework_log_schema-sqlite.sql": 0,
+      "sqlite/yii2_sqlite_schema/framework_rbac_schema-sqlite.sql": 0,
       "sqlite/yii2_sqlite_schema/framework_web_schema-sqlite.sql": 0,
-      "sqlite/yii2_sqlite_schema/tests_data_sqlite.sql": 2
+      "sqlite/yii2_sqlite_schema/tests_data_sqlite.sql": 0
     },
     "swift": {
       "swift/SOURCES.md": 0
@@ -5061,7 +5061,7 @@
       "zig/bun/MimallocArena.zig": 31,
       "zig/bun/Parser.zig": 14,
       "zig/bun/comptime_string_map.zig": 23,
-      "zig/bun/napi.zig": 681
+      "zig/bun/napi.zig": 112
     },
     "zig/mach": {
       "zig/mach/Core.zig": 27,
@@ -5071,11 +5071,11 @@
       "zig/mach/main.zig": 0,
       "zig/mach/module.zig": 55,
       "zig/mach/testing.zig": 20,
-      "zig/mach/win32.zig": 181
+      "zig/mach/win32.zig": 131
     },
     "zig/tigerbeetle": {
       "zig/tigerbeetle/aof.zig": 27,
-      "zig/tigerbeetle/build.zig": 54,
+      "zig/tigerbeetle/build.zig": 53,
       "zig/tigerbeetle/build_multiversion.zig": 12,
       "zig/tigerbeetle/cluster.zig": 30,
       "zig/tigerbeetle/config.zig": 4,
@@ -5093,7 +5093,7 @@
       "zig/zig/Sema.zig": 699,
       "zig/zig/Type.zig": 189,
       "zig/zig/Zcu.zig": 128,
-      "zig/zig/main.zig": 68
+      "zig/zig/main.zig": 65
     },
     "zig/zig_std_linux_mips": {
       "zig/zig_std_linux_mips/mips.zig": 13

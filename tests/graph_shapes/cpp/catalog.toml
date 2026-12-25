@@ -82,10 +82,8 @@ id = "IMP-CPP-008"
 kind = "import"
 title = "include computed by a macro"
 shape = "import:include+dynamic"
-status = "gap"
-issue = 10716
+status = "supported"
 expect = ["app/main.cpp -> app/x.hpp"]
-observed = []
 [case.files]
 "app/main.cpp" = "#define HDR \"x.hpp\"\n#include HDR\n\nint main() { return 0; }\n"
 "app/x.hpp" = "int x();\n"
@@ -273,3 +271,38 @@ expect = ["app/main.cpp:main -> app/box.hpp:get", "app/main.cpp:main -> app/box.
 [case.files]
 "app/box.hpp" = "struct Box {\n    Box *self() { return this; }\n    int get() { return 1; }\n};\nBox *make();\n"
 "app/main.cpp" = "#include \"box.hpp\"\n\nint main() {\n    return make()->self()->get();\n}\n"
+
+[[case]]
+id = "IMP-CPP-012"
+kind = "import"
+title = "a macro-named include whose macro an included header defines"
+shape = "import:include+dynamic"
+status = "supported"
+expect = ["app/main.cpp -> app/cfg.hpp", "app/main.cpp -> app/x.hpp"]
+[case.files]
+"app/main.cpp" = "#include \"cfg.hpp\"\n#include HDR\n\nint main() { return 0; }\n"
+"app/cfg.hpp" = "#ifndef HDR\n#define HDR \"x.hpp\"\n#endif\n"
+"app/x.hpp" = "int x();\n"
+
+[[case]]
+id = "IMP-CPP-013"
+kind = "import"
+title = "a macro-named include whose macro only an unrelated header defines"
+shape = "import:include+dynamic"
+status = "supported"
+expect = []
+[case.files]
+"app/main.cpp" = "#include HDR\n\nint main() { return 0; }\n"
+"app/cfg.hpp" = "#define HDR \"x.hpp\"\n"
+"app/x.hpp" = "int x();\n"
+
+[[case]]
+id = "IMP-CPP-014"
+kind = "import"
+title = "a macro-named include of a header the project does not hold"
+shape = "import:include+dynamic"
+status = "supported"
+expect = []
+[case.files]
+"app/main.cpp" = "#define HDR <vector>\n#include HDR\n\nint main() { return 0; }\n"
+"app/vector.hpp" = "int x();\n"

@@ -1,0 +1,79 @@
+{
+  "kind": "job",
+  "job": "BANKDATA",
+  "corpus": "cics-banking-sample-application-cbsa",
+  "steps": [
+    {
+      "case": "cbsa-bankdata-bankdat0-idcams",
+      "idcams": {
+        "deck": "cbsa-bankdata-bankdat0.idc",
+        "dds": {
+          "ABNDFILE": {
+            "cluster": "CBSA.CICSBSA.ABNDFILE",
+            "reclen": 681,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 12
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "cbsa-bankdata-bankdat1-idcams",
+      "idcams": {
+        "deck": "cbsa-bankdata-bankdat1.idc",
+        "dds": {
+          "CUSTOMER": {
+            "cluster": "CBSA.CICSBSA.CUSTOMER",
+            "reclen": 259,
+            "keys": [
+              {
+                "offset": 4,
+                "length": 16
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "cbsa-bankdata",
+      "feeds": {
+        "VSAM": {
+          "step": "cbsa-bankdata-bankdat1-idcams",
+          "dd": "CUSTOMER"
+        }
+      },
+      "parm": "1,10000,1,1000000000000000",
+      "forged_job": {
+        "job": "BANKDATA",
+        "step": "BANKDAT5",
+        "config": "BankdataJobConfig",
+        "dds": "DDS_BANKDAT5",
+        "tokens": {
+          "@BANK_PREFIX@": "CBSA.CICSBSA"
+        },
+        "whole_job": {
+          "starts": {},
+          "writes": {},
+          "defines": {
+            "BANKDAT0": {
+              "step": "cbsa-bankdata-bankdat0-idcams",
+              "dd": "ABNDFILE",
+              "dsn": "CBSA.CICSBSA.ABNDFILE"
+            },
+            "BANKDAT1": {
+              "step": "cbsa-bankdata-bankdat1-idcams",
+              "dd": "CUSTOMER",
+              "dsn": "CBSA.CICSBSA.CUSTOMER"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "notes": "#11322: CBSA job BANKDATA (etc/install/base/installjcl/BANKDATA.jcl), all three steps. BANKDAT0 and BANKDAT1 are IDCAMS DELETE / SET MAXCC=0 / DEFINE CLUSTER steps, run on det/idcams_model.py and cobolrt/job/Idcams.java, which must agree. BANKDAT5 (IKJEFT01 running BANKDATA under DSN) is the step case cbsa-bankdata on GnuCOBOL and the det port, both on one real Db2, with IBMUSER.ACCOUNT, IBMUSER.CONTROL and the CUSTOMER KSDS compared. The hand-off is the empty CUSTOMER KSDS BANKDAT1 defines, staged as the VSAM DD BANKDAT5 opens OUTPUT (same key and record length, checked). The decks are the JCL's in-stream SYSIN with @BANK_PREFIX@ set to CBSA.CICSBSA as the JCL's own comment says (test_job_case_cbsa_11322.py holds them equal). The program step runs with the JCL's own PARM '1,10000,1,1000000000000000' (`parm`; the step case runs 3 customers) and the step case's seed rows. Its random seed is past what IBM gives a distinct sequence for, and the numbers are the oracle's for any seed (register C12). DELETE runs on an existing cluster (a re-run). S3 (#11323): the Java side of BANKDAT5 is one launch of the generated BankdataJobConfig, with @BANK_PREFIX@ filled in as above (`tokens`); it takes the PARM from the JCL. That job starts with both clusters catalogued and holding one old record; `whole_job` compares the cluster each IDCAMS step leaves (organization, keys, record size, REUSE, emptied) and its return code. The Java program writes the customers to its CUSTOMER repository, not into the data set BANKDAT1 defined, so that hand-off is by name only. The DSN command stream (SYSTSIN) is not interpreted. The oracle is GnuCOBOL plus our stub and Db2 for Linux, not z/OS. Assumption: the JCL wiring is this file, not a read job (register F6)."
+}

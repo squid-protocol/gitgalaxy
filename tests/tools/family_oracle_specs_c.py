@@ -582,7 +582,8 @@ class COracle(TreeSitterOracle):
         return n, tokens
 
 
-# Dart: the `test` family only (#11125). Every common family is skipped, so no unreviewed dart cell appears.
+# Dart: the `test` and `immutability_locks` families only (#11125). Every common family is skipped, so no unreviewed dart
+# cell appears.
 _DART = Spec(
     "dart",
     (".dart",),
@@ -757,7 +758,7 @@ class DartOracle(TreeSitterOracle):
 
     def __init__(self, spec: Spec) -> None:
         super().__init__(spec)
-        self.families = (fts.Family(*_DART_TEST_FAMILY),)
+        self.families = (fts.Family(*_DART_TEST_FAMILY), fts.Family(*fts._FREEZE_FAMILY))
 
     def index(self, text: str) -> dict:
         if self._parser is None:
@@ -793,6 +794,14 @@ class DartOracle(TreeSitterOracle):
             for site in _dart_test_sites(fn, file):
                 n["test"] += 1
                 tokens["test"][site] += 1
+        stack = [fn]
+        while stack:
+            node = stack.pop()
+            stack.extend(node.children)
+            if node.is_named:
+                for token in fts._freeze_sites("dart", node):
+                    n["freeze"] += 1
+                    tokens["freeze"][token] += 1
         return n, tokens
 
 

@@ -1,0 +1,15 @@
+{
+  "kind": "job",
+  "job": "GENADB2",
+  "corpus": "cics-genapp",
+  "notes": "#11322: GenApp GENADB2 (base/cntl/db2cre.jcl), installed with the values base/exec/cust1.rexx ships. DSNTIAD builds the application's Db2 schema and fills it. The generated Spring job runs the JCL's own SQL and what it leaves (tables, keys, indexes, privileges, rows) is compared with Db2 for Linux running the same SQL. ASSUMED (register Q12, owner ruling 2026-12-23): the z/OS-only statements and clauses (STOGROUP, DATABASE, TABLESPACE, CCSID EBCDIC, IN database.tablespace, COPY) are left out and listed in the report, so the job is never proven on this alone.",
+  "steps": [
+    {
+      "case": "genadb2",
+      "dsntiad": {
+        "jcl": "@corpus/base/cntl/db2cre.jcl",
+        "installer": "@corpus/base/exec/cust1.rexx"
+      }
+    }
+  ]
+}

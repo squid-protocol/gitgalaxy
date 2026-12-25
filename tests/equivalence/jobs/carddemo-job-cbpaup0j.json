@@ -3,8 +3,14 @@
   "job": "CBPAUP0J",
   "steps": [
     {
-      "case": "carddemo-cbpaup0c"
+      "case": "carddemo-cbpaup0c",
+      "forged_job": {
+        "job": "CBPAUP0J",
+        "step": "STEP01",
+        "config": "Cbpaup0jJobConfig",
+        "dds": "DDS_STEP01"
+      }
     }
   ],
-  "notes": "#10497: CardDemo job CBPAUP0J (app/app-authorization-ims-db2-mq/jcl/CBPAUP0J.jcl), its program step STEP01 (CBPAUP0C, a BMP with its SYSIN parameter card) run as the step case carddemo-cbpaup0c. The step case commits its port. DL/I is the harness stub (register family I), not IMS. Assumption: the JCL wiring is this file, not a read job (register F4)."
+  "notes": "#10497: CardDemo job CBPAUP0J (app/app-authorization-ims-db2-mq/jcl/CBPAUP0J.jcl), its program step STEP01 (CBPAUP0C, a BMP with its SYSIN parameter card) run as the step case carddemo-cbpaup0c. The step case commits its port. DL/I is the harness stub (register family I), not IMS. Assumption: the JCL wiring is this file, not a read job (register F4). #11323: the Java side enters the step through the forge's generated Spring Batch job, whose DD / DSN wiring is read from the JCL."
 }

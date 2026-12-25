@@ -30,7 +30,7 @@ EXPECTED = [
     ("cruc-ca-container-ccsid", 1, (3, 3), (0, 0)),
     ("cruc-ca-getmain-pointer-zero", 1, (3, 3), (4, 4)),
     ("cruc-ca-getmain-pointer", 1, (2, 2), (3, 6)),
-    ("cruc-hc-file-read-set", 10, (8, 8), (9, 9)),
+    ("cruc-hc-file-read-set", 13, (8, 8), (9, 9)),
 ]
 
 

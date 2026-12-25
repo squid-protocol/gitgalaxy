@@ -36,6 +36,8 @@ Not covered, said so in the PR: the forge's Java guard is not replayed here (`te
 for the CardDemo answers), `catalog_seeds` are not supplied (the hole check does not read them), and the DD / GDG half
 is the forge's own refusal, not an IBM answer key.
 
+It prints two tables: every job, then the OPERATING jobs alone (the S1 denominator, `job_class.py`'s committed record).
+
     python tests/tools/s1_wired.py CORPORA [--estate NAME ...] [--json OUT] [--write]
 """
 
@@ -43,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 import tempfile
 from collections import Counter
@@ -69,6 +72,11 @@ ESTATES = (
     "example-health-apis",
     "zecs",
 )
+# Open World level apps on the system ladder (#7065): development estates (owner 2026-12-18, #11407) that sit inside the
+# estate-crucible checkout, at its pin. Named by their corpus, as their job cases are; beside the training estates, never in them.
+LEVEL_ESTATE = "estate-crucible"
+LEVEL_APPS = ("BDLD",)
+RECORDED = (*ESTATES, LEVEL_ESTATE)
 ANSWER_CASES = {
     "aws-mainframe-modernization-carddemo": REPO / "tests" / "equivalence" / "jcl" / "carddemo" / "scenarios.json"
 }
@@ -126,6 +134,20 @@ class Result:
             "flow": {s: flow[s] for s in FLOW_STATES if flow[s]},
             "wired_both": sum(1 for j in tested if j.no_hole and j.flow in FLOW_MET),
         }
+
+
+def estate_dir(corpora: Path, estate: str, work: Path) -> Path | None:
+    """Where `estate` is read from, None when the corpora lack it. The level estate is a copy under `work` of its measured apps
+    alone, paths kept: the checkout also holds apps that are not development data. A checkout off its pin is an error."""
+    if estate != LEVEL_ESTATE:
+        return corpora / estate if (corpora / estate).is_dir() else None
+    import mainframe_corpus
+
+    checkout = mainframe_corpus.require_clone(mainframe_corpus.select([estate])[0])
+    for app in LEVEL_APPS:
+        rel = Path("estate") / "apps" / app
+        shutil.copytree(checkout / rel, work / "level" / estate / rel)
+    return work / "level" / estate
 
 
 def census_jobs(root: Path) -> list[tuple[str, str]]:
@@ -265,10 +287,9 @@ def measure_ir(estate: str, root: Path, ir, members: dict[str, str] | None = Non
     return Result(estate, census, records)
 
 
-def measure_estate(corpora: Path, estate: str, work: Path) -> Result:
+def measure_estate(root: Path, estate: str, work: Path) -> Result:
     from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
 
-    root = corpora / estate
     ir = load_galaxy_ir(scan_to_db(root, work / estate))
     return measure_ir(estate, root, ir)
 
@@ -283,6 +304,36 @@ def render(results: list[Result]) -> str:
         detail = ", ".join(f"{k} {v}" for k, v in c["flow"].items())
         lines.append(f"| {r.estate} | {c['jobs']} | {c['not_measured']} | {c['no_hole']}/{c['tested']} | "
                      f"{c['flow_matches']}/{c['tested']} | {c['wired_both']}/{c['tested']} | {detail} |")  # fmt: skip
+    return "\n".join(lines)
+
+
+def operating_counts(results: list[Result], classes: dict[str, Any]) -> list[dict[str, Any]]:
+    """Per estate, the OPERATING jobs (`job_class.py`'s record, `classes`) that are wired, and each one that is not with
+    its hole. S1 and up count only these. A job is matched by `file#ordinal`; one with no record here is unwired and
+    says so."""
+    out: list[dict[str, Any]] = []
+    for r in results:
+        if r.estate not in classes:
+            continue
+        by_key = {f"{j.file}#{j.ordinal}": j for j in r.jobs}
+        keys: dict[str, str] = classes[r.estate].get("operating_keys") or {}
+        unwired: list[str] = []
+        for key, name in sorted(keys.items()):
+            j = by_key.get(key)
+            if j is None:
+                unwired.append(f"{name} ({key}): no S1 record")
+            elif not (j.no_hole and j.flow in FLOW_MET):
+                why = j.not_measured or "; ".join(j.holes) or f"flow {j.flow}: {j.flow_note}"
+                unwired.append(f"{name} ({key}): {why}")
+        out.append({"estate": r.estate, "operating": len(keys), "wired": len(keys) - len(unwired), "unwired": unwired})
+    return out
+
+
+def render_operating(rows: list[dict[str, Any]]) -> str:
+    lines = ["| estate | operating jobs | operating wired | unwired operating job: hole |", "|---|---|---|---|"]
+    for c in rows:
+        holes = "<br>".join(c["unwired"]).replace("|", "\\|") or "none"
+        lines.append(f"| {c['estate']} | {c['operating']} | {c['wired']} | {holes} |")
     return "\n".join(lines)
 
 
@@ -311,18 +362,23 @@ def fixture_payload(results: list[Result]) -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("corpora", type=Path)
-    ap.add_argument("--estate", action="append", help="default: the training estates")
+    ap.add_argument("--estate", action="append", help="default: the training estates and the level estate")
     ap.add_argument("--json", type=Path, help="write per-job records and counts here")
     ap.add_argument("--write", action="store_true", help=f"rewrite {RECORD.relative_to(REPO)}")
     args = ap.parse_args(argv)
     results = []
     with tempfile.TemporaryDirectory(prefix="s1-wired-") as tmp:
-        for estate in args.estate or ESTATES:
-            if not (args.corpora / estate).is_dir():
+        for estate in args.estate or RECORDED:
+            root = estate_dir(args.corpora, estate, Path(tmp))
+            if root is None:
                 print(f"{estate}: not checked out", file=sys.stderr)
                 continue
-            results.append(measure_estate(args.corpora, estate, Path(tmp)))
+            results.append(measure_estate(root, estate, Path(tmp)))
     print(render(results))
+    import job_class  # here: job_class imports this module
+
+    print()
+    print(render_operating(operating_counts(results, job_class.load())))
     if args.json:
         args.json.write_text(
             json.dumps(

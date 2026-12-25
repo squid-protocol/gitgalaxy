@@ -1,6 +1,6 @@
 """#5233: the CardDemo COPAUS1C equivalence case (the pending-authorization detail screen, transid CPVD: EXEC DLI SCHD / GU /
 GNP / REPL on DBPAUTP0, SEARCH ALL over the decline-reason table, XCTL, and a LINK to the Db2 fraud service COPAUS2C). The
-unit tests need nothing but the case; the proof itself (33 scenarios and the two SQL fault runs, GnuCOBOL against the det
+unit tests need nothing but the case; the proof itself (36 scenarios and the two SQL fault runs, GnuCOBOL against the det
 port, the deployed entry point too) is the det sweep's, `det_port.py run carddemo-copaus1c`."""
 
 from __future__ import annotations
@@ -32,6 +32,8 @@ SCENARIOS = [
     "entry-gu-system-error", "entry-gu-end-of-db", "entry-gnp-system-error", "entry-gnp-end-of-db",
     "pf8-gnp-system-error", "pf8-gnp-end-of-db", "pf5-repl-fails",
     "entry-schd-tc-once", "entry-schd-fails", "pf8-schd-fails",
+    "pf8-last-typed", "pf3-full-commarea", "pf3-xctl-fails",
+    "dto-only-reenter-enter",  # #11415: only the typed request object is handed over, both tables filled
 ]  # fmt: skip
 
 

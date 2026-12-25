@@ -56,6 +56,10 @@ For any other account the field keeps the previous record's value, and is blank 
 account 51 exercises this. `AccountExtract` makes the carried value explicit (`snapshotDebit`, documented) instead
 of hiding it in a reused record buffer.
 
+The proof judges it, and the table (checked 2026-12-22 on edited copies of `port/`): without the carried value the run
+is NOT PROVED at OUTFILE record 51 (COBOL `2525.00`, Java blank), and with four balance slots instead of five at
+ARRYFILE record 1.
+
 ## What the translator would need to produce this
 
 Each piece of the target, mapped to the det stage that produces it, or could:
@@ -68,9 +72,9 @@ Each piece of the target, mapped to the det stage that produces it, or could:
 | no byte-backed fields at all (60.7% today) | #10822 part 2 + REDEFINES variants (the program's `TWO-BYTES-ALPHA` / `WS-REISSUE-DATE` overlays) | **in flight** |
 | record codecs per FD (`ReadacctRecords`) | the generated entity `fromRecord` / `toRecord`, extended to sequential FD records | **exists for VSAM; small design for sequential** |
 | file port over byte[] records (`ReadacctFiles`) instead of `DetFiles` over a storage area | follows once FD records are typed (write = encode a record) | **needs design (small)** |
-| populate-then-WRITE paragraphs (1300 + 1350, 1400 + 1450, 1500 + 1550/1575) as "build a row record, write it" | a new stage: a paragraph that only MOVEs into one FD record, followed by its WRITE, becomes a record constructor | **needs design, mechanical** |
-| the carried cycle debit as explicit state | data flow: an FD field not set on every path before WRITE keeps its last value | **needs design, mechanical** (falls out of the stage above) |
-| ARRYFILE's `OCCURS 5` table as `List<BalanceSlot>`, INITIALIZE as `EMPTY` | OCCURS groups as lists of records | **needs design, mechanical** |
+| populate-then-WRITE paragraphs (1300 + 1350, 1400 + 1450, 1500 + 1550/1575) as "build a row record, write it" | a new stage: a paragraph that only MOVEs into one FD record, followed by its WRITE, becomes a record constructor | **no det stage**; the cleanup pass does it ([brief](../../../docs/java_like/cleanup_brief.md), #10908) |
+| the carried cycle debit as explicit state | data flow: an FD field not set on every path before WRITE keeps its last value | **no det stage**; cleanup pass, same rule set |
+| ARRYFILE's `OCCURS 5` table as `List<BalanceSlot>`, INITIALIZE as `EMPTY` | OCCURS groups as lists of records | **no det stage**; cleanup pass, same rule set |
 | open / read / write / close paragraphs (`APPL-RESULT`, 88 `APPL-AOK` / `APPL-EOF`, `END-OF-FILE`, the `PERFORM UNTIL` loop) collapsed into status checks and a read loop | idiom recognition: the CardDemo file-status idiom. `APPL-AOK` is in 8 of 12 CardDemo batch programs | **needs design; pays off estate-wide** |
 | `9910-DISPLAY-IO-STATUS` (the `TWO-BYTES-BINARY` REDEFINES trick) as one formatting method | the same idiom library: the paragraph is copied into 6 CardDemo programs | **needs design once; then mechanical** |
 | COBDATFT (`CALL` to an assembler routine) as plain Java | a library of known routines: hand-port each routine once, then substitute every call site | **needs judgement once per routine** |

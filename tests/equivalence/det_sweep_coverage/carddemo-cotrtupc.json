@@ -1,6 +1,6 @@
 {
  "format": "det-sweep-coverage/2",
- "scenarios": 54,
+ "scenarios": 62,
  "paragraphs": {
   "covered": 63,
   "live": 63
@@ -40,24 +40,24 @@
   ]
  },
  "inputs": {
-  "case": "202dafaf0433cf53eb5a8d46be27bac06fcedfc7f1e3be7c3fdbc2d9330745f6",
+  "case": "258d9f8bed3848e8f114144a49df43ade3de0573b4854cc612980458c86f9dbb",
   "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-  "harness": "6b12ed753ff4b11c8cfce5fbe781a6aac0508537acc4199ab3279ac7cd3e60e7",
-  "oracle": "06f1d5ab29597b0e837a90806c10677f8e97c4210e810f4ee74ebd08a4818ddd",
+  "harness": "359a01b502222e113616e103127ea0d6c9b39dc44a5168e2ebb42bc17eb83d0d",
+  "oracle": "44a924a23125105a0046ae388ae44deff9fb75b4e89a5cb4dfc9626930b00856",
   "components": {
    "harness": {
-    "harness:cics": "6b566f41704a4207d6e40181c4d2c8211e6bd49ab31f9d63fd004649835b1dcb",
-    "harness:core": "24bbf4e9d3fc57d0fe88e088c2ddb136888cebd76588a364416e38f2aa360768",
-    "harness:db2": "389a27466f489f7499560289b5ceaeabaac2feaeb5b38eabc35b4227ffe604e1"
+    "harness:cics": "e244eb9719c3ab43d6b1409638ebec34428e59b6b6397e676a0d6072883063bd",
+    "harness:core": "8adab7ba3979da2ed9635b0e72203e784fd83ab482d0de24dea7896fe40e4ce4",
+    "harness:db2": "0ddd39da0462cd0ae2544acf265753262fd87107e2236e53950f63fce7487e84"
    },
    "oracle": {
-    "oracle:cics-stub": "20152de7435a3a7ba264c72d3af798d0f3111eda399bb63f76abe901167df068",
+    "oracle:cics-stub": "ae4f3d5f35c8b8464c7c5681bffea0c4e305378d22ebf955f790fdc1d0b4e14e",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:db2": "29ddb1c03f70d719795ec5b90fe42743545f6be4591ad6c8ba521b525d19ccd9",
     "oracle:image-db2": "f138cc0d724e5e2bb4ff947dcd4c1cfed39aa35bfd7dcb27ff18a4e20b2c6198",
-    "oracle:le": "670c92cc59b722e108b688267be1fd89ecda9b7be62bb485da2ad4839b4f7011"
+    "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
    }
   }
  },
- "measured_at": "2f2059fdd9e189df81bb56b147c49dda73477891"
+ "measured_at": "2d57b7906877f3e33eeee406d6fbc12d135ecc41"
 }

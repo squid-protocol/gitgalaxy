@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -269,6 +269,18 @@
    ]
   },
   {
+   "id": "662205bc7d",
+   "op": "CON",
+   "line": 155,
+   "before": "CARDFILE_FILE = new DetFiles.Indexed<CardRecord>(files, \"CARDFILE\", s_FD_CARDFILE_REC, 0, 150, 0, 16, cardRecordRepository::findAll, e -> e.toRecord(CS), b -> CardRecord.fromRecord(b, CS), cardRecordRepository::save, CS).withFindById(rec -> cardRecordRepository.findById(id_CardRecord(rec))).withSequentialRewrite();",
+   "after": "CARDFILE_FILE = new DetFiles.Indexed<CardRecord>(files, \"CARDFILE\", s_FD_CARDFILE_REC, 0, 150, 0, 17, cardRecordRepository::findAll, e -> e.toRecord(CS), b -> CardRecord.fromRecord(b, CS), cardRecordRepository::save, CS).withFindById(rec -> cardRecordRepository.findById(id_CardRecord(rec))).withSequentialRewrite();",
+   "verdict": "equivalent",
+   "reason": "CBACT02C's CARDFILE key length grows from 16 to 17 bytes; card numbers are already unique and ordered on the first 16, so the sequential read returns the same records in the same order",
+   "tried": [
+    "card-key-17th-byte"
+   ]
+  },
+  {
    "id": "ef708e1dfd",
    "op": "CON",
    "line": 155,
@@ -290,20 +302,6 @@
    "after": "perform(0, 6);",
    "verdict": "equivalent",
    "reason": "widening the THRU of the top-level PERFORM of CBACT02C: the main paragraph ends in GOBACK, so control never reaches the end of the range",
-   "tried": [
-    "close-9x",
-    "end-on-first-read",
-    "first-read-error"
-   ]
-  },
-  {
-   "id": "d429d92388",
-   "op": "DEL",
-   "line": 164,
-   "before": "Cobol.swapNumprocPfd(pfdBefore);",
-   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
-   "verdict": "equivalent",
-   "reason": "restores the caller's NUMPROC setting after CBACT02C has ended; every statement of the program has already run under NOPFD",
    "tried": [
     "close-9x",
     "end-on-first-read",

@@ -1,15 +1,39 @@
 {
  "cells": {
+  "abap": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 44,
+    "n_family": 45,
+    "n_oracle": 45,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 44,
+    "n_family": 455,
+    "n_oracle": 455,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
   "ada": {
    "class_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 49,
-    "n_family": 6,
+    "n_family": 13,
     "n_oracle": 13,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.462,
-    "status": "misses",
+    "recall": 1.0,
+    "status": "ok",
     "unit": "declarations"
    },
    "func_start": {
@@ -39,12 +63,12 @@
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 19,
-    "n_family": 296,
+    "n_family": 253,
     "n_oracle": 236,
     "pinned": true,
-    "precision": 0.797,
+    "precision": 0.933,
     "recall": 1.0,
-    "status": "over-counts",
+    "status": "ok",
     "unit": "declarations"
    }
   },
@@ -144,6 +168,16 @@
     "recall": 0.962,
     "status": "ok"
    },
+   "explicit_casts": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 2599,
+    "n_family": 832,
+    "n_oracle": 856,
+    "pinned": true,
+    "precision": 0.994,
+    "recall": 0.966,
+    "status": "ok"
+   },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 42,
@@ -154,6 +188,16 @@
     "recall": 0.957,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 2599,
+    "n_family": 440,
+    "n_oracle": 441,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.998,
+    "status": "ok"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",
@@ -175,6 +219,16 @@
     "recall": 0.966,
     "status": "ok"
    },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 2599,
+    "n_family": 2459,
+    "n_oracle": 2457,
+    "pinned": true,
+    "precision": 0.999,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "regex_execution": {
     "corpus": "redis",
     "functions": 6073,
@@ -193,6 +247,16 @@
     "pinned": true,
     "precision": 0.999,
     "recall": 0.989,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 2599,
+    "n_family": 1552,
+    "n_oracle": 1550,
+    "pinned": true,
+    "precision": 0.999,
+    "recall": 1.0,
     "status": "ok"
    },
    "test": {
@@ -352,6 +416,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "explicit_casts": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1075,
+    "n_family": 149,
+    "n_oracle": 150,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.993,
+    "status": "ok"
+   },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 23,
@@ -362,6 +436,26 @@
     "recall": 0.998,
     "status": "ok",
     "unit": "declarations"
+   },
+   "generics": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1075,
+    "n_family": 377,
+    "n_oracle": 379,
+    "pinned": true,
+    "precision": 0.997,
+    "recall": 0.992,
+    "status": "ok"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1075,
+    "n_family": 628,
+    "n_oracle": 626,
+    "pinned": true,
+    "precision": 0.997,
+    "recall": 1.0,
+    "status": "ok"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",
@@ -383,6 +477,16 @@
     "recall": null,
     "status": "no-instances"
    },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1075,
+    "n_family": 715,
+    "n_oracle": 715,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "regex_execution": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1075,
@@ -393,6 +497,16 @@
     "recall": null,
     "status": "no-instances"
    },
+   "safety": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1075,
+    "n_family": 100,
+    "n_oracle": 100,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "short_circuit": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1075,
@@ -401,6 +515,16 @@
     "pinned": true,
     "precision": 0.992,
     "recall": 0.984,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1075,
+    "n_family": 569,
+    "n_oracle": 563,
+    "pinned": true,
+    "precision": 0.989,
+    "recall": 1.0,
     "status": "ok"
    },
    "test": {
@@ -458,6 +582,30 @@
     "unit": "declarations"
    }
   },
+  "csd": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 6,
+    "n_family": 59,
+    "n_oracle": 59,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 6,
+    "n_family": 42,
+    "n_oracle": 42,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
   "csharp": {
    "args": {
     "corpus": "language-crucible v1.9.0",
@@ -491,11 +639,11 @@
    },
    "class_start": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 44,
-    "n_family": 99,
-    "n_oracle": 90,
+    "functions": 42,
+    "n_family": 78,
+    "n_oracle": 78,
     "pinned": true,
-    "precision": 0.909,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
@@ -540,16 +688,46 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "explicit_casts": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 907,
+    "n_family": 132,
+    "n_oracle": 132,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 44,
-    "n_family": 1227,
-    "n_oracle": 904,
+    "functions": 42,
+    "n_family": 698,
+    "n_oracle": 692,
     "pinned": true,
-    "precision": 0.728,
-    "recall": 0.988,
-    "status": "over-counts",
+    "precision": 0.976,
+    "recall": 0.984,
+    "status": "ok",
     "unit": "declarations"
+   },
+   "generics": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 907,
+    "n_family": 341,
+    "n_oracle": 341,
+    "pinned": true,
+    "precision": 0.997,
+    "recall": 0.997,
+    "status": "ok"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1227,
+    "n_family": 69,
+    "n_oracle": 68,
+    "pinned": true,
+    "precision": 0.986,
+    "recall": 1.0,
+    "status": "ok"
    },
    "io": {
     "corpus": "jellyfin",
@@ -571,6 +749,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1227,
+    "n_family": 1,
+    "n_oracle": 1,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "regex_execution": {
     "corpus": "jellyfin",
     "functions": 6535,
@@ -581,6 +769,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "safety": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 910,
+    "n_family": 326,
+    "n_oracle": 328,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.994,
+    "status": "ok"
+   },
    "short_circuit": {
     "corpus": "language-crucible v1.9.0",
     "functions": 910,
@@ -588,6 +786,16 @@
     "n_oracle": 198,
     "pinned": true,
     "precision": 0.943,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 910,
+    "n_family": 324,
+    "n_oracle": 324,
+    "pinned": true,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
    },
@@ -645,6 +853,16 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1640,
+    "n_family": 34,
+    "n_oracle": 33,
+    "pinned": true,
+    "precision": 0.971,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "test": {
     "corpus": "flutter/flutter@75910740753 packages/flutter/test/widgets",
     "functions": 3235,
@@ -656,14 +874,38 @@
     "status": "ok"
    }
   },
+  "db2_sql": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 14,
+    "n_family": 15,
+    "n_oracle": 14,
+    "pinned": true,
+    "precision": 0.933,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 14,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances",
+    "unit": "declarations"
+   }
+  },
   "elixir": {
    "class_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 33,
-    "n_family": 55,
+    "n_family": 46,
     "n_oracle": 46,
     "pinned": true,
-    "precision": 0.836,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
@@ -671,10 +913,10 @@
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 33,
-    "n_family": 1058,
+    "n_family": 1015,
     "n_oracle": 969,
     "pinned": true,
-    "precision": 0.916,
+    "precision": 0.955,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
@@ -695,11 +937,11 @@
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 28,
-    "n_family": 980,
+    "n_family": 1048,
     "n_oracle": 1048,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.935,
+    "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
    }
@@ -708,23 +950,23 @@
    "class_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 40,
-    "n_family": 32,
+    "n_family": 27,
     "n_oracle": 24,
     "pinned": true,
-    "precision": 0.75,
+    "precision": 0.889,
     "recall": 1.0,
-    "status": "over-counts",
+    "status": "ok",
     "unit": "declarations"
    },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 40,
-    "n_family": 246,
-    "n_oracle": 195,
+    "n_family": 239,
+    "n_oracle": 215,
     "pinned": true,
-    "precision": 0.793,
+    "precision": 0.9,
     "recall": 1.0,
-    "status": "over-counts",
+    "status": "ok",
     "unit": "declarations"
    }
   },
@@ -845,6 +1087,26 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "generics": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1314,
+    "n_family": 9,
+    "n_oracle": 9,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1314,
+    "n_family": 12,
+    "n_oracle": 12,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "io": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1314,
@@ -865,6 +1127,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1314,
+    "n_family": 990,
+    "n_oracle": 977,
+    "pinned": true,
+    "precision": 0.987,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "regex_execution": {
     "corpus": "prometheus",
     "functions": 7935,
@@ -875,6 +1147,16 @@
     "recall": 0.932,
     "status": "ok"
    },
+   "safety": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1314,
+    "n_family": 280,
+    "n_oracle": 280,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "short_circuit": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1314,
@@ -882,6 +1164,16 @@
     "n_oracle": 235,
     "pinned": true,
     "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1314,
+    "n_family": 564,
+    "n_oracle": 554,
+    "pinned": true,
+    "precision": 0.982,
     "recall": 1.0,
     "status": "ok"
    },
@@ -932,11 +1224,11 @@
     "corpus": "language-crucible v1.9.0",
     "functions": 41,
     "n_family": 829,
-    "n_oracle": 1253,
+    "n_oracle": 730,
     "pinned": true,
-    "precision": 0.934,
-    "recall": 0.618,
-    "status": "misses",
+    "precision": 0.819,
+    "recall": 0.93,
+    "status": "ok",
     "unit": "declarations"
    }
   },
@@ -1096,6 +1388,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "explicit_casts": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 802,
+    "n_family": 36,
+    "n_oracle": 36,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 17,
@@ -1106,6 +1408,26 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "generics": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 385,
+    "n_family": 131,
+    "n_oracle": 131,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 802,
+    "n_family": 13,
+    "n_oracle": 12,
+    "pinned": true,
+    "precision": 0.923,
+    "recall": 1.0,
+    "status": "ok"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",
@@ -1137,6 +1459,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "safety": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 802,
+    "n_family": 95,
+    "n_oracle": 95,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "short_circuit": {
     "corpus": "language-crucible v1.9.0",
     "functions": 802,
@@ -1145,6 +1477,16 @@
     "pinned": true,
     "precision": 1.0,
     "recall": 1.0,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 802,
+    "n_family": 246,
+    "n_oracle": 247,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.996,
     "status": "ok"
    },
    "test": {
@@ -1211,7 +1553,7 @@
    },
    "class_start": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 30,
+    "functions": 25,
     "n_family": 29,
     "n_oracle": 29,
     "pinned": true,
@@ -1262,14 +1604,24 @@
    },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 30,
-    "n_family": 846,
-    "n_oracle": 742,
+    "functions": 25,
+    "n_family": 485,
+    "n_oracle": 483,
     "pinned": true,
-    "precision": 0.877,
+    "precision": 0.996,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 628,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",
@@ -1309,6 +1661,16 @@
     "pinned": true,
     "precision": 1.0,
     "recall": 1.0,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 628,
+    "n_family": 397,
+    "n_oracle": 395,
+    "pinned": true,
+    "precision": 0.99,
+    "recall": 0.995,
     "status": "ok"
    },
    "test": {
@@ -1494,10 +1856,10 @@
    "class_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 36,
-    "n_family": 128,
+    "n_family": 113,
     "n_oracle": 113,
     "pinned": true,
-    "precision": 0.883,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
@@ -1542,6 +1904,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "explicit_casts": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 246,
+    "n_family": 7,
+    "n_oracle": 7,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 36,
@@ -1552,6 +1924,16 @@
     "recall": 1.0,
     "status": "over-counts",
     "unit": "declarations"
+   },
+   "generics": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 246,
+    "n_family": 81,
+    "n_oracle": 82,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.988,
+    "status": "ok"
    },
    "io": {
     "corpus": "okhttp",
@@ -1580,6 +1962,16 @@
     "n_oracle": 62,
     "pinned": false,
     "precision": 0.912,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "safety": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 246,
+    "n_family": 20,
+    "n_oracle": 20,
+    "pinned": true,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
    },
@@ -1786,9 +2178,9 @@
     "corpus": "language-crucible v1.9.0",
     "functions": 30,
     "n_family": 53,
-    "n_oracle": 50,
+    "n_oracle": 53,
     "pinned": true,
-    "precision": 0.943,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
@@ -1796,34 +2188,34 @@
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 30,
-    "n_family": 908,
+    "n_family": 834,
     "n_oracle": 684,
     "pinned": true,
-    "precision": 0.753,
+    "precision": 0.82,
     "recall": 1.0,
-    "status": "over-counts",
+    "status": "ok",
     "unit": "declarations"
    }
   },
   "objective-c": {
    "class_start": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 35,
-    "n_family": 88,
-    "n_oracle": 24,
+    "functions": 15,
+    "n_family": 9,
+    "n_oracle": 10,
     "pinned": true,
-    "precision": 0.273,
-    "recall": 1.0,
-    "status": "over-counts",
+    "precision": 1.0,
+    "recall": 0.9,
+    "status": "ok",
     "unit": "declarations"
    },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
-    "functions": 35,
-    "n_family": 657,
-    "n_oracle": 528,
+    "functions": 15,
+    "n_family": 312,
+    "n_oracle": 281,
     "pinned": true,
-    "precision": 0.804,
+    "precision": 0.901,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
@@ -1844,12 +2236,12 @@
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 18,
-    "n_family": 145,
+    "n_family": 283,
     "n_oracle": 283,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.512,
-    "status": "misses",
+    "recall": 1.0,
+    "status": "ok",
     "unit": "declarations"
    }
   },
@@ -1970,6 +2362,16 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1721,
+    "n_family": 1,
+    "n_oracle": 1,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "io": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1722,
@@ -2010,6 +2412,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1721,
+    "n_family": 1013,
+    "n_oracle": 1014,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.999,
+    "status": "ok"
+   },
    "test": {
     "corpus": "mediawiki",
     "functions": 14088,
@@ -2039,6 +2451,54 @@
     "precision": 0.923,
     "recall": 1.0,
     "status": "ok"
+   }
+  },
+  "pli": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 25,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 25,
+    "n_family": 63,
+    "n_oracle": 63,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
+  "postgresql": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 17,
+    "n_family": 28,
+    "n_oracle": 29,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.966,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 17,
+    "n_family": 8,
+    "n_oracle": 8,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
    }
   },
   "powershell": {
@@ -2218,6 +2678,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 4341,
+    "n_family": 1,
+    "n_oracle": 1,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "import": {
     "corpus": "language-crucible v1.9.0",
     "functions": 4341,
@@ -2286,6 +2756,16 @@
     "pinned": true,
     "precision": 1.0,
     "recall": 1.0,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 4341,
+    "n_family": 1299,
+    "n_oracle": 1306,
+    "pinned": true,
+    "precision": 0.997,
+    "recall": 0.992,
     "status": "ok"
    },
    "sync_locks": {
@@ -2358,6 +2838,30 @@
     "n_oracle": 449,
     "pinned": true,
     "precision": 0.964,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
+  "rexx": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 47,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 47,
+    "n_family": 136,
+    "n_oracle": 136,
+    "pinned": true,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
@@ -2486,6 +2990,16 @@
     "recall": 0.989,
     "status": "ok"
    },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 444,
+    "n_family": 185,
+    "n_oracle": 185,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "test": {
     "corpus": "rails",
     "functions": 37101,
@@ -2599,6 +3113,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "explicit_casts": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1905,
+    "n_family": 415,
+    "n_oracle": 414,
+    "pinned": true,
+    "precision": 0.99,
+    "recall": 0.993,
+    "status": "ok"
+   },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 49,
@@ -2609,6 +3133,26 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "generics": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1905,
+    "n_family": 1332,
+    "n_oracle": 1324,
+    "pinned": true,
+    "precision": 0.993,
+    "recall": 0.999,
+    "status": "ok"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1905,
+    "n_family": 11,
+    "n_oracle": 11,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",
@@ -2630,6 +3174,16 @@
     "recall": 0.97,
     "status": "ok"
    },
+   "pointers": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1905,
+    "n_family": 37,
+    "n_oracle": 37,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "regex_execution": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1905,
@@ -2640,6 +3194,16 @@
     "recall": null,
     "status": "no-instances"
    },
+   "safety": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1905,
+    "n_family": 181,
+    "n_oracle": 175,
+    "pinned": true,
+    "precision": 0.961,
+    "recall": 0.994,
+    "status": "ok"
+   },
    "short_circuit": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1905,
@@ -2648,6 +3212,16 @@
     "pinned": true,
     "precision": 0.917,
     "recall": 0.892,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1905,
+    "n_family": 370,
+    "n_oracle": 366,
+    "pinned": true,
+    "precision": 0.989,
+    "recall": 1.0,
     "status": "ok"
    },
    "test": {
@@ -2835,6 +3409,30 @@
     "status": "ok"
    }
   },
+  "scheme": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 12,
+    "n_family": 35,
+    "n_oracle": 35,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 12,
+    "n_family": 634,
+    "n_oracle": 602,
+    "pinned": true,
+    "precision": 0.95,
+    "recall": 1.0,
+    "status": "ok",
+    "unit": "declarations"
+   }
+  },
   "shell": {
    "args": {
     "corpus": "language-crucible v1.9.0",
@@ -2927,6 +3525,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 962,
+    "n_family": 219,
+    "n_oracle": 219,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "test": {
     "corpus": "kward/shunit2@f39734a + kward/shflags@96694d5",
     "functions": 188,
@@ -2962,23 +3570,47 @@
    "class_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 28,
-    "n_family": 28,
+    "n_family": 41,
     "n_oracle": 41,
     "pinned": true,
     "precision": 1.0,
-    "recall": 0.683,
-    "status": "misses",
+    "recall": 1.0,
+    "status": "ok",
     "unit": "declarations"
    },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 28,
-    "n_family": 402,
+    "n_family": 368,
     "n_oracle": 340,
     "pinned": true,
-    "precision": 0.846,
+    "precision": 0.924,
     "recall": 1.0,
     "status": "ok",
+    "unit": "declarations"
+   }
+  },
+  "sqlite": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 78,
+    "n_family": 195,
+    "n_oracle": 186,
+    "pinned": true,
+    "precision": 0.949,
+    "recall": 0.995,
+    "status": "ok",
+    "unit": "declarations"
+   },
+   "func_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 78,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances",
     "unit": "declarations"
    }
   },
@@ -3016,12 +3648,12 @@
    "class_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 54,
-    "n_family": 208,
+    "n_family": 102,
     "n_oracle": 102,
     "pinned": true,
-    "precision": 0.49,
+    "precision": 1.0,
     "recall": 1.0,
-    "status": "over-counts",
+    "status": "ok",
     "unit": "declarations"
    },
    "closures": {
@@ -3147,6 +3779,17 @@
    }
   },
   "tcl": {
+   "class_start": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 32,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances",
+    "unit": "declarations"
+   },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 32,
@@ -3241,6 +3884,16 @@
     "recall": 0.986,
     "status": "ok"
    },
+   "explicit_casts": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 6274,
+    "n_family": 958,
+    "n_oracle": 1147,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.835,
+    "status": "ok"
+   },
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 37,
@@ -3251,6 +3904,26 @@
     "recall": 1.0,
     "status": "over-counts",
     "unit": "declarations"
+   },
+   "generics": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 6274,
+    "n_family": 882,
+    "n_oracle": 824,
+    "pinned": true,
+    "precision": 0.931,
+    "recall": 0.996,
+    "status": "ok"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 6274,
+    "n_family": 246,
+    "n_oracle": 227,
+    "pinned": true,
+    "precision": 0.923,
+    "recall": 1.0,
+    "status": "ok"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",
@@ -3282,6 +3955,16 @@
     "recall": 0.971,
     "status": "ok"
    },
+   "safety": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 6274,
+    "n_family": 790,
+    "n_oracle": 790,
+    "pinned": true,
+    "precision": 0.999,
+    "recall": 0.999,
+    "status": "ok"
+   },
    "short_circuit": {
     "corpus": "language-crucible v1.9.0",
     "functions": 6263,
@@ -3290,6 +3973,16 @@
     "pinned": true,
     "precision": 0.996,
     "recall": 0.999,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 6274,
+    "n_family": 2455,
+    "n_oracle": 2461,
+    "pinned": true,
+    "precision": 0.997,
+    "recall": 0.994,
     "status": "ok"
    },
    "test": {
@@ -3338,10 +4031,10 @@
    "func_start": {
     "corpus": "language-crucible v1.9.0",
     "functions": 37,
-    "n_family": 3539,
+    "n_family": 2916,
     "n_oracle": 2909,
     "pinned": true,
-    "precision": 0.822,
+    "precision": 0.998,
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
@@ -9741,9 +10434,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "global",
+    "keyword": "x = x := 1(y)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -19029,9 +19722,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "array_push",
+    "keyword": "array_push()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -20711,7 +21404,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "x = A-Z_a-z(y)",
+    "keyword": "x = x := 1(y)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -25267,7 +25960,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "try",
+    "keyword": "satisfies",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -29681,7 +30374,7 @@
    },
    "state_mutation": {
     "added_after_run": 1,
-    "case_set_sha256": "33828f899f8b43290404d9d5a0f7e104876a4b8c7fa9c4e19c9e8679b8e371bb",
+    "case_set_sha256": "ba1b47e9a7c5e43865961f550f9a52af5617f57932fbe5e6abce274c66bccb64",
     "classes": {
      "F1_line_comment": "pass",
      "F3_string": "pass",
@@ -29698,19 +30391,19 @@
      "P5_repeated": "pass"
     },
     "extra": 0,
-    "hits": 30,
+    "hits": 19,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 5,
     "precision": 1.0,
     "precision_ci": [
-     0.886,
+     0.832,
      1.0
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
     "recall_ci": [
-     0.886,
+     0.832,
      1.0
     ],
     "score": 1.0,

@@ -1,0 +1,73 @@
+{
+ "corpus": "estate-crucible",
+ "program": "MQSASGB",
+ "program_source": "estate/apps/MQSA/cobol/MQSASGB.cbl",
+ "copy_dirs": [
+  "@repo/tests/equivalence/mq/mqsa_overlays"
+ ],
+ "job": "MQSARUN",
+ "step": "SGB350",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {},
+ "mq": {
+  "mode": "batch",
+  "qmgr": "QM01",
+  "ccsid": 37,
+  "queues": {
+   "ORDERS.SEG": {
+    "messages": []
+   }
+  }
+ },
+ "notes": "estate-crucible Warlords of the Message Seas (#11412, MQSA): MQSASGB puts the first segment of a long order under MQPMO_LOGICAL_ORDER and syncpoint, then a second put with no segment flag, which fails 2242 inside the open message, so the program backs out; MQSARUN step SGB350 runs it (register W16). The program's RETURN-CODE 8 is followed by MQCMIT, MQCLOSE and MQDISC, so the run ends 0 (register W11). COPY MQSMD / MQSOD / MQSPMO come from the MQSA overlays (register W9; MQSMD is version 2). Batch mode queue manager (register W11). The compare adds the queues' final contents ('MQ QUEUES') to RC and SYSOUT. The oracle is GnuCOBOL plus the MQ model, not z/OS.",
+ "faults": [
+  {
+   "name": "open-not-authorized",
+   "mq_faults": [
+    {
+     "call": "MQOPEN",
+     "nth": 1,
+     "reason": 2035
+    }
+   ],
+   "why": "MQOPEN answers MQRC_NOT_AUTHORIZED: RETURN-CODE 12 before any put"
+  },
+  {
+   "name": "first-segment-put-fails",
+   "mq_faults": [
+    {
+     "call": "MQPUT",
+     "nth": 1,
+     "reason": 2051
+    }
+   ],
+   "why": "the first segment's MQPUT fails: RETURN-CODE 12 before the second put"
+  },
+  {
+   "name": "second-segment-put-fails",
+   "mq_faults": [
+    {
+     "call": "MQPUT",
+     "nth": 2,
+     "reason": 2051
+    }
+   ],
+   "why": "the second MQPUT fails for another reason than 2242: the ELSE arm, then MQCMIT"
+  },
+  {
+   "name": "connect-unknown-qmgr",
+   "mq": {
+    "mode": "batch",
+    "qmgr": "QM02",
+    "ccsid": 37,
+    "queues": {
+     "ORDERS.SEG": {
+      "messages": []
+     }
+    }
+   },
+   "why": "the step's queue manager is not the one the program names ('QM01'): MQCONN answers MQRC_Q_MGR_NAME_ERROR 2058 (W11), the program ends RETURN-CODE 12 at once"
+  }
+ ]
+}

@@ -360,11 +360,9 @@ id = "IMP-FTN-015"
 kind = "import"
 title = "preprocessor include, quoted"
 shape = "import:#include"
-status = "gap"
-issue = 10715
-why = "`_dependency_capture` reads `include` but not the preprocessor's `#include`."
+status = "supported"
+why = "The `.F90` preprocessor's `#include` names a file, whatever language its extension reads as."
 expect = ["app.F90 -> params.h"]
-observed = []
 [case.files]
 "app.F90" = '''
 #include "params.h"
@@ -381,11 +379,9 @@ id = "IMP-FTN-016"
 kind = "import"
 title = "preprocessor include in angle brackets"
 shape = "import:#include+system"
-status = "gap"
-issue = 10715
-why = "`_dependency_capture` reads `include` but not the preprocessor's `#include`."
+status = "supported"
+why = "The angle-bracket form names a project header the same way."
 expect = ["app.F90 -> include/params.h"]
-observed = []
 [case.files]
 "app.F90" = '''
 #include <params.h>
@@ -420,11 +416,9 @@ id = "IMP-FTN-018"
 kind = "import"
 title = "submodule of a submodule"
 shape = "import:submodule+nested-parent"
-status = "gap"
-issue = 10715
-why = "The capture takes the ancestor of `submodule (ancestor:parent)` and drops the parent submodule."
+status = "supported"
+why = "`submodule (ancestor:parent)` uses both the ancestor module and the parent submodule."
 expect = ["impl.f90 -> base_mod.f90", "leaf.f90 -> base_mod.f90", "leaf.f90 -> impl.f90"]
-observed = ["impl.f90 -> base_mod.f90", "leaf.f90 -> base_mod.f90"]
 [case.files]
 "leaf.f90" = '''
 submodule (base_mod:base_impl) leaf_impl
@@ -1231,4 +1225,118 @@ subroutine run()
   type(point) :: v
   v = point(3)
 end subroutine run
+'''
+
+[[case]]
+id = "IMP-FTN-024"
+kind = "import"
+title = "preprocessor include written in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.F90" = '''
+! #include "params.h"
+module app_mod
+  integer :: shared_value
+end module app_mod
+'''
+"params.h" = '''
+#define LIMIT 10
+'''
+"main.c" = '''
+int main(void) { return 0; }
+'''
+
+[[case]]
+id = "IMP-FTN-025"
+kind = "import"
+title = "system header the project does not hold, beside a same-stemmed source"
+shape = "import:#include+system"
+status = "supported"
+expect = []
+[case.files]
+"app.F90" = '''
+#include <mpif.h>
+module app_mod
+  integer :: shared_value
+end module app_mod
+'''
+"mpif.f90" = '''
+module mpi_shim
+  integer :: shared_value
+end module mpi_shim
+'''
+
+[[case]]
+id = "IMP-FTN-026"
+kind = "import"
+title = "use of a module name beside a same-stemmed C header"
+shape = "import:use"
+status = "supported"
+expect = []
+[case.files]
+"app.F90" = '''
+module app_mod
+  use params
+end module app_mod
+'''
+"params.h" = '''
+#define LIMIT 10
+'''
+"main.c" = '''
+int main(void) { return 0; }
+'''
+
+[[case]]
+id = "IMP-FTN-027"
+kind = "import"
+title = "nested submodule under one of two same-named parents"
+shape = "import:submodule+nested-parent"
+status = "supported"
+expect = ["a_impl.f90 -> a_mod.f90", "b_impl.f90 -> b_mod.f90", "leaf.f90 -> b_impl.f90", "leaf.f90 -> b_mod.f90"]
+[case.files]
+"a_mod.f90" = '''
+module a_mod
+  integer :: shared_value
+end module a_mod
+'''
+"b_mod.f90" = '''
+module b_mod
+  integer :: shared_value
+end module b_mod
+'''
+"a_impl.f90" = '''
+submodule (a_mod) impl
+end submodule impl
+'''
+"b_impl.f90" = '''
+submodule (b_mod) impl
+end submodule impl
+'''
+"leaf.f90" = '''
+submodule (b_mod:impl) leaf_impl
+end submodule leaf_impl
+'''
+
+[[case]]
+id = "IMP-FTN-028"
+kind = "import"
+title = "nested submodule whose parent the project does not hold"
+shape = "import:submodule+nested-parent"
+status = "supported"
+expect = ["leaf.f90 -> base_mod.f90"]
+[case.files]
+"leaf.f90" = '''
+submodule (base_mod:absent_impl) leaf_impl
+end submodule leaf_impl
+'''
+"base_mod.f90" = '''
+module base_mod
+  integer :: shared_value
+end module base_mod
+'''
+"other.f90" = '''
+submodule (other_mod) absent_impl
+end submodule absent_impl
 '''

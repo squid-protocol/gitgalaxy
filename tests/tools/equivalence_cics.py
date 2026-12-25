@@ -3329,6 +3329,7 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
         final boolean linkedEntry;
         boolean rawArea;  // #6166: a scenario's "link_bytes": the LINK caller passes its COMMAREA as raw bytes (byte[], no DTO)
         boolean plainEntry;  // #9630
+        boolean linkEntry;  // #11415: a scenario's "link_entry": a LINK passing the typed request and the area's bytes
         final List<Map<String, Object>> entries = new ArrayList<>();
         CicsTask top;  // the scenario's task, until handleTransaction asks the region for it
         CicsTask linked;  // the level a LINK runs, until handleLink asks for it
@@ -3399,11 +3400,11 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
 
         /** The scenario's program, entered through its facade. */
         void start(Object service) {
-            if (linkedEntry) {
+            if (linkedEntry || linkEntry) {
                 Method mb = rawArea ? facade(service, "handleLink", 2, true) : null;
                 boolean rawBytes = commarea instanceof byte[] && scenario.linkAreaView() != null;
-                if (mb != null && (rawBytes || (commarea != null && scenario.linkAreaView() == null
-                        && mb.getParameterTypes()[0].isInstance(commarea)))) {
+                boolean typed = commarea != null && (linkEntry || scenario.linkAreaView() == null);
+                if (mb != null && (rawBytes || (typed && mb.getParameterTypes()[0].isInstance(commarea)))) {
                     // #6166: a caller that passes the COMMAREA's raw bytes (handleLink(request, byte[] area)); the
                     // bytes the program left there come back by lastLinkBytes(), which must be the area's own. A
                     // typed COMMAREA with no area (dto_entry) is the same overload given a null area: the caller
@@ -3426,6 +3427,9 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
                                 + " is not the bytes its task left in the LINK COMMAREA");
                     }
                     return;
+                }
+                if (linkEntry) {
+                    throw new FacadeRefused("\\"link_entry\\": " + program + " has no handleLink taking this COMMAREA and bytes");
                 }
                 Method m = method(service, "handleLink", 1);
                 if (m == null && commarea == null) {  // #4270: a program that takes no COMMAREA: handleLink()
@@ -4444,9 +4448,10 @@ class EquivalenceRunTest {{
                 task.withChannel(channel);
             }}
             FacadeRegion region = new FacadeRegion(task, commarea, "{case["program"]}", {"true" if case.get("linked") else "false"});
+            region.linkEntry = sc.path("link_entry").asBoolean(false);
 {program_id}            // #7954: a typed LINK given no area (dto_entry) enters the same byte overload with a null area, so
             // lastLinkBytes() must answer null (the one-argument handleLink never reaches it)
-            region.rawArea = sc.path("link_bytes").asBoolean(false) || sc.path("dto_entry").asBoolean(false);
+            region.rawArea = sc.path("link_bytes").asBoolean(false) || sc.path("dto_entry").asBoolean(false) || region.linkEntry;
             region.plainEntry = sc.path("plain_entry").asBoolean(false);
 {csd_java}
             if (sc.hasNonNull("undefined_files")) {{  // #7954 (X10): files this scenario's region does not install
@@ -4821,7 +4826,7 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
                 every = decode_record(commarea_record(ca_read, dto_ca, enc), ca_read, enc, keep_nulls=True)
             ca = to_java(values, shape, alphanumeric(ca_fields), every)
             ca = dto_raw_overlay(sc, ca, shape, ca_fields)  # #9630: DTO text the record would have cut
-            if (case.get("linked") or tabled or raw_names) and not sc.get(
+            if (case.get("linked") or tabled or raw_names or link_entry(case, sc)) and not sc.get(
                 "dto_entry"
             ):  # #4765: the very bytes the COBOL task was LINKed with (CicsTask.withLinkArea)
                 # #5863: a scenario with "dto_entry" gives the port the DTO alone -- the bytes would overwrite every
@@ -4833,7 +4838,7 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
             m: {f.removesuffix("I"): v for f, v in typed.items()} for m, typed in (sc.get("receive") or {}).items()
         }
         scenarios.append({"name": sc["name"], "aid": sc.get("aid", "DFHENTER").removeprefix("DFH"),
-                          "commarea": ca, "area": area, **({"raw_commarea": True} if raw_names_of(sc) or layout_only(case) else {}), **({"link_bytes": True} if sc.get("link_bytes") else {}), **({"dto_entry": True} if sc.get("dto_entry") else {}), **({"plain_entry": True} if plain_entry(case, sc) else {}), **({"no_aid": True} if no_aid(case, sc, corpus) else {}), **({"undefined_files": undefined_files(case, sc, files)} if sc.get("undefined_files") else {}), "receive": receive, "faults": cics_faults.fault_lines(sc), "sql_faults": sc.get("sql_plan", []),
+                          "commarea": ca, "area": area, **({"raw_commarea": True} if raw_names_of(sc) or layout_only(case) else {}), **({"link_bytes": True} if sc.get("link_bytes") else {}), **({"dto_entry": True} if sc.get("dto_entry") else {}), **({"plain_entry": True} if plain_entry(case, sc) else {}), **({"link_entry": True} if link_entry(case, sc) else {}), **({"no_aid": True} if no_aid(case, sc, corpus) else {}), **({"undefined_files": undefined_files(case, sc, files)} if sc.get("undefined_files") else {}), "receive": receive, "faults": cics_faults.fault_lines(sc), "sql_faults": sc.get("sql_plan", []),
                           "dli_faults": cics_faults.dli_fault_lines(case, sc),
                           "sql_unjudged": sql_unjudged(sc.get("sql_plan", []), seams),
                           "derived": bool(sc.get("derived")), "commarea_length": commarea_length(sc, ca_read),
@@ -4889,6 +4894,32 @@ def plain_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
             raise Unsupported(f'scenario {name}: "plain_entry" with "{other}": that overload takes no bytes',
                               ["COMMAREA"])  # fmt: skip
     return True
+
+
+def link_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
+    """#11415: `"link_entry": true` enters a case that is not `linked` by handleLink(request, byte[] area), as a LINK of
+    that program would: the typed request and the bytes of the same COMMAREA (with "dto_entry", a null area). Only the facade side differs; the COBOL
+    run is the same task, so a run whose RETURN names a TRANSID or a COMMAREA is refused (`link_entry_refusal`)."""
+    if sc.get("link_entry") is None:
+        return False
+    name = sc.get("name")
+    if sc["link_entry"] is not True or case.get("linked") or not sc.get("commarea"):
+        raise Unsupported(f'scenario {name}: "link_entry" is true, on a case that is not "linked" and a scenario with '
+                          'a "commarea"', ["COMMAREA"])  # fmt: skip
+    for other in ("commarea_hex", "link_bytes", "plain_entry"):
+        if sc.get(other) is not None:
+            raise Unsupported(f'scenario {name}: "link_entry" with "{other}": each is its own entry', ["COMMAREA"])
+    return True
+
+
+def link_entry_refusal(sc: dict[str, Any], cobol_events: list[dict[str, Any]]) -> str | None:
+    """#11415: a LINKed program may not name a TRANSID or a COMMAREA on RETURN (IBM raises INVREQ below the highest
+    level), and neither side of the harness models that level for this run: such a scenario proves nothing."""
+    if sc.get("link_entry") and any(
+        e.get("event") == "RETURN" and (e.get("transid") or e.get("commarea") or e.get("area")) for e in cobol_events
+    ):
+        return '"link_entry": the task RETURNs a TRANSID or COMMAREA, which is INVREQ at a LINKed level'
+    return None
 
 
 def no_aid(case: dict[str, Any], sc: dict[str, Any], corpus: Path) -> bool:
@@ -5660,8 +5691,10 @@ def judge_facade(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]]
             continue
         sc = next(x for x in case["scenarios"] if x["name"] == name)
         clock = [0]
-        cev = mask_clock_events(case, cics_compare.linked_result(case, cics_compare.cobol_events(res)), clock)
-        jev = mask_clock_events(case, cics_compare.linked_result(case, facade["events"].get(name, [])), clock)
+        # #11415: a LINK's caller sees the area the program leaves, so a "link_entry" run compares it too
+        seen = {**case, "linked": True} if sc.get("link_entry") else case
+        cev = mask_clock_events(case, cics_compare.linked_result(seen, cics_compare.cobol_events(res)), clock)
+        jev = mask_clock_events(case, cics_compare.linked_result(seen, facade["events"].get(name, [])), clock)
         if sc.get("prefix_link"):
             cev, jev = _to_link(cev, sc["prefix_link"]), _to_link(jev, sc["prefix_link"])
         cev, jev, x6 = x6_judged(sc, out, cev, jev)
@@ -5674,7 +5707,7 @@ def judge_facade(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]]
         if x6:
             o["judged_to"], o["x6"] = judged_to(x6), x6
             ok &= x6["ok"]
-        why = facade["refused"].get(name)
+        why = facade["refused"].get(name) or link_entry_refusal(sc, cics_compare.cobol_events(res))
         if why:
             o["refused"] = why
             ok = False

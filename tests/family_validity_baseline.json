@@ -1935,6 +1935,16 @@
     "recall": 0.988,
     "status": "ok"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 246,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
+   },
    "io": {
     "corpus": "okhttp",
     "functions": 7035,
@@ -2950,6 +2960,16 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 444,
+    "n_family": 2,
+    "n_oracle": 2,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "io": {
     "corpus": "language-crucible v1.9.0",
     "functions": 441,
@@ -3348,6 +3368,16 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 575,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
+   },
    "io": {
     "corpus": "kafka",
     "functions": 6442,
@@ -3484,6 +3514,16 @@
     "recall": 0.998,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 962,
+    "n_family": 53,
+    "n_oracle": 53,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",

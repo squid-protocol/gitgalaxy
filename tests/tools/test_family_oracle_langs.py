@@ -963,6 +963,32 @@ _FREEZE = [
         'class C { void M() { const int a = 1; int b = 2; ImmutableList<int> c = ImmutableList.Create(1); var s = "readonly"; } }',
         3,
     ),
+    (
+        "ruby",
+        "def M\n  a = [1].freeze\n  b&.freeze\n  freeze\n  c = x.immutable\n  frozen?\nend\n",
+        3,
+    ),
+    (
+        "shell",
+        (
+            "M() {\n  readonly a=1; local -r b=2; declare -i -r c=3; typeset -r d; readonly -a e=(); local -ir f=4\n"
+            "  local g; local -a h; local -n i=j; readonly -f k; readonly -p; declare -pr l; echo 'readonly m=1'\n}\n"
+        ),
+        6,
+    ),
+    (
+        "kotlin",
+        "fun M() { const val a = 1; val b = listOf(1); val c = Collections.unmodifiableList(b); final class X }",
+        2,
+    ),
+    (
+        "scala",
+        (
+            "def M() = {\n  final val a = 1\n  val b = immutable.Map(1 -> 2)\n"
+            "  val c = scala.collection.immutable.List(1)\n  val d = 4\n  final case class X()\n}\n"
+        ),
+        3,
+    ),
 ]
 
 

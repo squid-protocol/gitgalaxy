@@ -229,7 +229,8 @@ def rust_receiver(text: str, pos: int, typing_text: str) -> str | None:
     if before and (before[-1].isalnum() or before[-1] == "_") and not before.endswith("return"):
         return None  # a call's argument list, not a parenthesised receiver
     m = re.fullmatch(
-        r"[ \t]*+(?:(?:&[ \t]*+(?:mut[ \t]++)?|\*)[ \t]*+){1,4}+([a-z_]\w{0,63}+(?:\.[a-z_]\w{0,63}+){0,2})[ \t]*+", inner
+        r"[ \t]*+(?:(?:&[ \t]*+(?:mut[ \t]++)?|\*)[ \t]*+){1,4}+([a-z_]\w{0,63}+(?:\.[a-z_]\w{0,63}+){0,2})[ \t]*+",
+        inner,
     )
     return m.group(1) if m else None
 

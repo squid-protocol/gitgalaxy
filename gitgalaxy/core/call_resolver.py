@@ -4672,7 +4672,7 @@ def resolve_calls(
                         )
                     elif lang == "rust":
                         external_recv = bool(recv_t) and len(recv_t) > 1 and not _is_class(index, group, recv_t, lang)
-                        impls = bucket.by_owner.get(_key(recv_t, lang)) if external_recv else None
+                        impls = bucket.by_owner.get(_key(recv_t, lang)) if external_recv and bucket else None
                         if impls:  # #11127: `impl .. for str` in the repo: its method, not another type's
                             external_recv = False
                             step, dst = "typed", _nearest_of(impls, caller.parts) or min(impls, key=lambda d: d.path)

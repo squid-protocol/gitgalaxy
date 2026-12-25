@@ -2321,7 +2321,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 record_layouts = tuple(
                     lay
                     for v in IDIOM.record_views(records)
-                    if v.rec.section == "LINKAGE" and (lay := COMP.record_layout(v.type_name, v.rec, v.components))
+                    if v.rec.section == "LINKAGE"
+                    and L.variable_from([v.rec]) is None  # a typed entry over it would drop the table (#10822)
+                    and (lay := COMP.record_layout(v.type_name, v.rec, v.components))
                 )
             if proto("enums", structured):  # #10907: a companion only, the port is unchanged
                 enums = IDIOM.build_status_enums(service, package, records)

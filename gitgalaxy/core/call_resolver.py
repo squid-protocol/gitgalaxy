@@ -2247,6 +2247,7 @@ class _File:
     __slots__ = (
         "aliases",
         "class_files",
+        "default_exports",
         "depth",
         "dir",
         "imported",
@@ -2292,6 +2293,7 @@ class _File:
         # #8161 (X3): class name key -> the files defining a class of that name (shared, repo-wide)
         self.class_files: dict[str, set[str]] = {}
         # #3788: a namespace alias (`import * as ns from "x"`) -> the files `ns.f()` may reach
+        self.default_exports: dict[str, str] = {}  # #11127: path -> the name it exports as default (JS/TS)
         self.aliases = aliases or {}
         self.lang = lang
         self.dir = _dirname(path)
@@ -2518,6 +2520,26 @@ _GO_DOT_IMPORT_PREFIX = ". "
 # #10124: the alias-key prefix of a JS/TS name imported from a package outside the repo
 # (network_risk_sensor.JS_IMPORT_NAME_PREFIX)
 _JS_IMPORT_NAME_PREFIX = "import name "
+# (network_risk_sensor.JS_IMPORT_OBJECT_PREFIX / JS_DEFAULT_EXPORT_KEY)
+_JS_IMPORT_OBJECT_PREFIX = "import object "
+_JS_DEFAULT_EXPORT_KEY = "export default"
+
+
+def _js_imported_member(bucket: _Bucket, caller: _File, name: str) -> _Definition | None:
+    """#11127: the member of the object this file imports as `name`, when exactly one export holds it."""
+    prefix = f"{_JS_IMPORT_OBJECT_PREFIX}{name} "
+    held = [
+        d
+        for alias, paths in caller.aliases.items()
+        if alias.startswith(prefix)
+        for path in paths
+        for obj in {alias[len(prefix) :], caller.default_exports.get(path) if alias == prefix + "default" else None}
+        if obj
+        for d in bucket.members_of(path, obj)
+    ]
+    return held[0] if len(held) == 1 else None
+
+
 # #10711: Node core modules whose calls hand out, and pass to their callbacks, Node's own objects
 _NODE_IO_MODULES = frozenset(
     {
@@ -2577,6 +2599,20 @@ def _go_bare(cset: _Set, caller: _File, cache: _Cache) -> tuple[str, _Definition
             # several files of one package defining it: build-tag variants (`_linux.go`, `_windows.go`)
             return ("import", scope[0]) if len(paths) == 1 else ("tie", None)
     return "unseen", _nearest(cset, caller, cache) or cset.defs[0]
+
+
+def _matlab_package_call(bucket: _Bucket, caller: _File, qualifier: str) -> _Definition | None:
+    """#10711: `a.b.fn(` names the package function in `+a/+b/fn.m` (`a.b.C(` the constructor in `+a/+b/C.m`), with no
+    `import`. Only the file's own function answers, not a local one; without that package folder, nothing does."""
+    folder = "".join(f"/+{part}" for part in qualifier.split("."))
+    via = [
+        d
+        for d in bucket.defs
+        if d.owner_key in (None, _key(d.stem, caller.lang))
+        and _leaf(d.name)[0] == d.stem
+        and ("/" + d.path).rsplit(".", 1)[0].endswith(f"{folder}/{d.stem}")
+    ]
+    return (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path)) if via else None
 
 
 def _go_package_call(bucket: _Bucket, caller: _File, qualifier: str) -> tuple[str, _Definition | None] | None:
@@ -3018,6 +3054,10 @@ def _resolve_one(
                     return "typed", _nearest_of(declared, caller.parts) or min(declared, key=lambda s: s.path)
     head = qualifier.split(".", 1)[0]
     last = qualifier.rsplit(".", 1)[-1]
+    if caller.lang == "matlab":
+        packaged = _matlab_package_call(bucket, caller, qualifier)
+        if packaged is not None:
+            return "import", packaged
     d = owned(_key(last, caller.lang))
     if d is not None:
         return "qualified", d
@@ -3027,6 +3067,10 @@ def _resolve_one(
             if d is not None:
                 return "qualified", d
     local = head in caller.shadowed  # a variable of that name hides the module (CALL-PY-048)
+    if not local and caller.lang in ("javascript", "typescript") and caller.aliases:
+        imported_member = _js_imported_member(bucket, caller, qualifier)
+        if imported_member is not None:
+            return "import", imported_member
     if not local and caller.aliases and qualifier in caller.aliases:
         # #3788: `import * as processors from "./json-schema-processors.js"`: the alias names that
         # module, whatever the file is called. Only the module itself (and, for a barrel, what it
@@ -3862,6 +3906,12 @@ def resolve_calls(
             if (origin_class, attr) in class_body_attrs:
                 repo_class_self_types[origin_class][ORIGIN_PREFIX + "cls." + attr[5:]] = origin
 
+    default_exports = {
+        str(f.get("path", "")): str(name)
+        for f in parsed_files
+        if (name := (f.get("namespace_imports") or {}).get(_JS_DEFAULT_EXPORT_KEY))
+    }
+
     for f in parsed_files:
         src_path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
@@ -3899,6 +3949,7 @@ def resolve_calls(
         if lang == "rust":
             caller.rust = rust_tree
         caller.class_files = class_files
+        caller.default_exports = default_exports
         if lang == "java":
             caller.java_imports = tuple(str(i) for i in f.get("raw_imports") or ())
         lang_counts = by_lang.setdefault(lang, Counter())

@@ -1,0 +1,70 @@
+{
+  "kind": "job",
+  "corpus": "example-health-apis",
+  "cycle": true,
+  "java_chain": true,
+  "one_way": true,
+  "job": "S4-PATIENT",
+  "steps": [
+    {
+      "case": "hczmdb2",
+      "job": "HCZMDB2",
+      "dsntiad": {
+        "jcl": "@corpus/HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl",
+        "leaves": [
+          "HCZMSA1.PATIENT",
+          "HCZMSA1.USER",
+          "HCZMSA1.MEDICATION",
+          "HCZMSA1.MEDITATION",
+          "HCZMSA1.PRESCRIPTION",
+          "HCZMSA1.THRESHOLD",
+          "HCZMSA1.HEARTRATE",
+          "HCZMSA1.BLOODPRESSURE",
+          "HCZMSA1.SESSION"
+        ]
+      }
+    },
+    {
+      "case": "health-hcp1pl01",
+      "cics": {
+        "scenario": "inquire-patient",
+        "files": {},
+        "shows": {
+          "HCP1FNA": "John"
+        }
+      },
+      "feeds": {
+        "DB2 HCZMSA1.PATIENT": {
+          "step": "hczmdb2",
+          "dd": "DB2 HCZMSA1.PATIENT"
+        },
+        "DB2 HCZMSA1.USER": {
+          "step": "hczmdb2",
+          "dd": "DB2 HCZMSA1.USER"
+        }
+      }
+    },
+    {
+      "case": "health-hct1pl01",
+      "cics": {
+        "scenario": "inquire-threshold",
+        "files": {},
+        "shows": {
+          "HCT1HRTH": "90",
+          "HCT1BPTH": "130/88"
+        }
+      },
+      "feeds": {
+        "DB2 HCZMSA1.PATIENT": {
+          "step": "health-hcp1pl01",
+          "dd": "DB2 HCZMSA1.PATIENT"
+        },
+        "DB2 HCZMSA1.THRESHOLD": {
+          "step": "hczmdb2",
+          "dd": "DB2 HCZMSA1.THRESHOLD"
+        }
+      }
+    }
+  ],
+  "notes": "Example Health's application data (#11324), from HCZMDB2's member DB2CRE.jcl; two members have that JOB name and each has its own case, since the job is credited only when both are. ONE-WAY cycle (owner ruling 2026-12-24): the estate ships no batch job that reads what an online program wrote, so data crosses from batch to online only. (1) Batch: HCZMDB2 builds the schema and fills it. (2) Online: HCP1 (HCP1PL01) shows patient 2, John, and (3) HCT1 (HCT1PL01) that patient's thresholds, 90 and 130/88, from the rows the job left. Left out: HCM1 (medication list). The only patient the job gives medications has three, and HCIMDB01 stores the second while its table's count (OCCURS DEPENDING ON) is still 1. IBM leaves that undefined and the harness refuses it (health-hcimdb01, bounds_refused). ASSUMED (register Q12): the z/OS-only statements and clauses are left out, so HCZMDB2 is counted as assumed and never proven. Assumed here: which online task follows and what is typed. Db2 is Db2 for Linux, not Db2 for z/OS; the oracle is GnuCOBOL plus the CICS stub."
+}

@@ -2352,6 +2352,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1721,
+    "n_family": 1013,
+    "n_oracle": 1014,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.999,
+    "status": "ok"
+   },
    "test": {
     "corpus": "mediawiki",
     "functions": 14088,
@@ -2908,6 +2918,16 @@
     "pinned": true,
     "precision": 1.0,
     "recall": 0.989,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 444,
+    "n_family": 185,
+    "n_oracle": 185,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
     "status": "ok"
    },
    "test": {

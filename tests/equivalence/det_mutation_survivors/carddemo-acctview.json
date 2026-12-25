@@ -286,33 +286,6 @@
    ]
   },
   {
-   "id": "9d189fa1c3",
-   "op": "DEL",
-   "line": 791,
-   "before": "d.setCdemoToTranid(Cobol.text(Field.alphanumeric(s, base + 12, 4, false), CS));",
-   "after": "/* d.setCdemoToTranid(Cobol.text(Field.alphanumeric(s, base + 12, 4, false), CS)); */",
-   "verdict": "harness-gap",
-   "reason": "CDEMO-TO-TRANID is left unset on the COMMAREA object a Java caller or XCTL target receives; the proof compares the COMMAREA bytes, not that object."
-  },
-  {
-   "id": "dc5aa8f155",
-   "op": "DEL",
-   "line": 795,
-   "before": "d.setCdemoPgmContext(Cobol.num(Field.zoned(s, base + 33, 1, 0, false, false, false), CS).intValue());",
-   "after": "/* d.setCdemoPgmContext(Cobol.num(Field.zoned(s, base + 33, 1, 0, false, false, false), CS).intValue()); */",
-   "verdict": "harness-gap",
-   "reason": "CDEMO-PGM-CONTEXT is left unset on the outgoing COMMAREA object while the raw bytes still carry it; the object a Java caller gets is not compared."
-  },
-  {
-   "id": "dff58f1cc3",
-   "op": "DEL",
-   "line": 798,
-   "before": "d.setCdemoCustMname(Cobol.text(Field.alphanumeric(s, base + 68, 25, false), CS));",
-   "after": "/* d.setCdemoCustMname(Cobol.text(Field.alphanumeric(s, base + 68, 25, false), CS)); */",
-   "verdict": "harness-gap",
-   "reason": "CDEMO-CUST-MNAME is left unset on the outgoing COMMAREA object; only the raw COMMAREA bytes are compared, not its getters."
-  },
-  {
    "id": "1c0bed3e21",
    "op": "AOR",
    "line": 841,
@@ -330,15 +303,6 @@
    ]
   },
   {
-   "id": "2cab341754",
-   "op": "AOR",
-   "line": 842,
-   "before": "d.setCaFromTranid(Cobol.text(Field.alphanumeric(s, base + 8, 4, false), CS));",
-   "after": "d.setCaFromTranid(Cobol.text(Field.alphanumeric(s, base - 8, 4, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "CA-FROM-TRANID of the outgoing COACTVWC commarea object is read from base - 8, so its value differs; only the bytes are compared, not that object."
-  },
-  {
    "id": "cd982ee1de",
    "op": "DEL",
    "line": 874,
@@ -353,6 +317,26 @@
     "pf13-acts-as-enter",
     "view-from-menu-account",
     "zero-account-id"
+   ]
+  },
+  {
+   "id": "98b15fb103",
+   "op": "DEL",
+   "line": 888,
+   "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
+   "verdict": "equivalent",
+   "reason": "without initialState's copy of DFHCOMMAREA's image the area keeps what was there before; COACTVWC reads DFHCOMMAREA only at lines 288-292, when EIBCALEN is not 0, and declares it OCCURS DEPENDING ON EIBCALEN, so every byte IBM defines there is one in_ writes from the caller's COMMAREA; a reference past EIBCALEN is undefined, and EIBCALEN 0 never references the area",
+   "tried": [
+    "carried-exact-length",
+    "carried-nothing-set",
+    "carried-pf3-exact-length",
+    "longer-commarea",
+    "low-values-commarea",
+    "no-commarea-typed-account",
+    "short-commarea-1",
+    "short-commarea-160",
+    "short-commarea-171"
    ]
   },
   {

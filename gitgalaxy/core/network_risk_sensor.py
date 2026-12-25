@@ -73,6 +73,10 @@ PY_IMPORT_LANGS = frozenset({"python", "embedded_python"})
 # #10124: a JS/TS name bound by an import of a bare specifier rides there as `{JS_IMPORT_NAME_PREFIX + name: spec}`. It
 # stays in `namespace_aliases` (as `""`) only when the specifier is a package outside the repo.
 JS_IMPORT_NAME_PREFIX = "import name "
+# #11127: `{JS_IMPORT_OBJECT_PREFIX + "local exported": spec}` for each imported name; kept in `namespace_aliases` when the
+# specifier is a repo file. `JS_DEFAULT_EXPORT_KEY` maps to the name a file exports as default: no specifier.
+JS_IMPORT_OBJECT_PREFIX = "import object "
+JS_DEFAULT_EXPORT_KEY = "export default"
 _DEPENDENCY_FIELDS = ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies")
 _LOCAL_DEPENDENCY_PREFIXES = ("workspace:", "file:", "link:", "portal:", ".", "/")
 _MAX_MANIFEST_BYTES = 1_000_000
@@ -866,6 +870,7 @@ class NetworkRiskSensor:
                 and target_langs
                 and file_facts
                 and (file_facts.get(hit) or ("", False))[0] not in target_langs
+                and not (src_def.get("import_named_file_any_language") and self._spells_file(token, hit))
             ):
                 return None
             return hit
@@ -1933,6 +1938,11 @@ class NetworkRiskSensor:
         same = [c for c in dict.fromkeys(resolution_map.get(name, ())) if self._path_ends_with(c, token)]
         return same[0] if len(same) == 1 else None
 
+    def _spells_file(self, target_token: str, path: str) -> bool:
+        """#10715: the token carries `path`'s extension and `path` ends with it: an include, not a module name."""
+        token = LEADING_RELATIVE_MARKER.sub("", target_token.replace("\\", "/")).strip("/")
+        return bool(posixpath.splitext(token)[1]) and self._path_ends_with(path, token)
+
     def _resolve_header_forwarder(self, target_token: str, resolution_map: dict[str, list[str]]) -> str | None:
         """#6266: `<de/EmbeddedApp>` -> .../de/embeddedapp.h, or None.
 
@@ -2430,6 +2440,8 @@ class NetworkRiskSensor:
             for alias, spec in (f.get("namespace_imports") or {}).items():
                 if src_lang in PY_IMPORT_LANGS and alias.startswith(PY_FROM_PREFIX):
                     continue  # the names a `from M import` takes, not an alias (read by _python_from_targets)
+                if alias == JS_DEFAULT_EXPORT_KEY:
+                    continue  # #11127: a name of this file, not a specifier (read by the call resolver)
                 if alias.startswith(JS_IMPORT_NAME_PREFIX):
                     local = self._resolve_target(
                         spec, resolution_map, curr_path, src_lang=src_lang, file_facts=file_facts

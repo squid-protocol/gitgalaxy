@@ -95,6 +95,7 @@ def test_a_conditional_bcr_is_refused_by_name():
 
 
 @pytest.mark.slow(reason="one cobc container compiles and runs ~180 lowered snippets (about 12 s locally)")
-@pytest.mark.skipif(D.available() is not None, reason=D.available() or "")
+# A literal reason: the shards that build the image pick files by the tool a skip reason names.
+@pytest.mark.skipif(D.available() is not None, reason="Docker or the pinned GnuCOBOL oracle image not available")
 def test_interpreter_and_lowered_cobol_agree_per_instruction():
     assert D.differences() == []

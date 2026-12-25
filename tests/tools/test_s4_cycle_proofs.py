@@ -134,6 +134,84 @@ def test_a_chain_that_does_not_cross_both_ways_is_no_cycle():
             s4.check(case)
 
 
+def _one_way(**kw):
+    case = copy.deepcopy(CASE) | {"corpus": "cics-genapp", "one_way": True}
+    case["steps"] = case["steps"][:2]  # POST, then the task that reads it
+    return case | kw
+
+
+def test_one_way_is_for_the_named_estates_and_only_when_nothing_comes_back():
+    s4.check(_one_way())
+    for case, why in (
+        (_one_way(corpus="aws-mainframe-modernization-carddemo"), "no batch job that reads online data"),
+        (_one_way(steps=CASE["steps"]), "and not back"),
+        (_one_way(one_way=False), "not a cycle"),
+    ):
+        with pytest.raises(SystemExit, match=why):
+            s4.check(case)
+
+
+def test_the_one_way_estates_have_no_job_that_could_read_back():
+    """The exception holds only while it is true: a new operating job in one of these estates must be looked at."""
+    jobs = json.loads(s4.JOB_CLASS.read_text(encoding="utf-8"))["estates"]
+    assert {e: jobs[e]["operating_jobs"] for e in s4.ONE_WAY} == {
+        "cics-genapp": ["GENADB2", "GENAVSAM"],
+        "example-health-apis": ["HCZMDB2", "HCZMDB2"],
+    }
+
+
+def _shared_name(*members):
+    rows = []
+    for m in members:
+        case = {"steps": [{"case": m, "job": "HCZMDB2", "dsntiad": {"jcl": m}}], "one_way": True}
+        rows.append(({"case": m, "corpus": "example-health-apis", "spec_case": case},
+                     {"proven": [], "missing": {}, "assumed": {"HCZMDB2": ["Q12"]}}))  # fmt: skip
+    return s4.record(rows, {"example-health-apis": []})["estates"]["example-health-apis"]
+
+
+def test_a_job_name_two_members_share_needs_both():
+    assert "assumed_jobs" not in _shared_name("a.jcl")
+    assert "assumed_jobs" not in _shared_name("a.jcl", "a.jcl")
+    assert _shared_name("a.jcl", "b.jcl")["assumed_jobs"] == {"HCZMDB2": {"registers": ["Q12"]}}
+
+
+def test_the_record_says_which_credit_is_one_way(tmp_path):
+    rows = [({"case": c, "corpus": "e", "spec_case": {**CASE, "one_way": w}}, {"proven": p, "missing": {}})
+            for c, w, p in (("x", True, ["POST", "BKP"]), ("y", False, ["BKP"]))]  # fmt: skip
+    path = tmp_path / "r.json"
+    path.write_text(json.dumps(s4.record(rows, {"e": ["POST", "BKP"]})))
+    assert s4.load_one_way(path) == {"e": ["POST"]}  # BKP is in a both-ways cycle too
+
+
+def test_s5_is_the_credit_of_the_all_java_cycles_only(tmp_path):
+    rows = [({"case": c, "corpus": "e", "spec_case": CASE}, {"proven": p, "missing": {}, "assumed": a, "all_java": j})
+            for c, p, a, j in (("x", ["POST"], {"COMB": ["Z9"]}, True), ("y", ["BKP", "COMB"], {}, False))]  # fmt: skip
+    got = s4.record(rows, {"e": ["POST", "BKP", "COMB"]})
+    assert got["estates"]["e"]["proven_jobs"] == ["BKP", "COMB", "POST"]
+    path = tmp_path / "r.json"
+    path.write_text(json.dumps(got))
+    assert s4.load_s5(path) == {"e": ["POST"]}
+    assert s4.load_s5_assumed(path) == {"e": {"COMB": {"registers": ["Z9"]}}}  # proven at S4 in y, assumed at S5
+    assert [c.get("all_java") for c in got["cycles"]] == [True, None]
+
+
+def test_a_record_from_before_s5_is_not_measured_not_zero(tmp_path):
+    path = tmp_path / "r.json"
+    path.write_text(json.dumps({"estates": {"e": {"proven_jobs": ["POST"], "not_proven": {}}}}))
+    assert s4.load_s5(path) is None and s4.load_s5_assumed(path) == {}
+    assert s4.load_s5(tmp_path / "absent.json") is None
+
+
+def test_two_members_with_one_job_name_need_both_all_java():
+    rows = []
+    for m, java in (("a.jcl", True), ("b.jcl", False)):
+        case = {"steps": [{"case": m, "job": "HCZMDB2", "dsntiad": {"jcl": m}}], "one_way": True}
+        rows.append(({"case": m, "corpus": "example-health-apis", "spec_case": case},
+                     {"proven": [], "missing": {}, "assumed": {"HCZMDB2": ["Q12"]}, "all_java": java}))  # fmt: skip
+    row = s4.record(rows, {"example-health-apis": []})["estates"]["example-health-apis"]
+    assert "HCZMDB2" in row["assumed_jobs"] and row["s5"]["assumed_jobs"] == {}
+
+
 def test_a_task_that_does_not_say_what_it_shows_is_refused():
     case = copy.deepcopy(CASE)
     case["steps"][1]["cics"] = {}
@@ -153,7 +231,11 @@ def test_the_record_names_each_s3_job_no_cycle_credits():
     got = s4.record(
         [(row, {"proven": ["POST"], "missing": {"ALONE": "why"}})], {"e": ["POST", "ALONE", "OTHER"], "f": ["X"]}
     )
-    assert got["estates"]["e"] == {"proven_jobs": ["POST"], "not_proven": {"ALONE": "why", "OTHER": "in no cycle case"}}
+    assert got["estates"]["e"] == {
+        "proven_jobs": ["POST"],
+        "not_proven": {"ALONE": "why", "OTHER": "in no cycle case"},
+        "s5": {"proven_jobs": [], "assumed_jobs": {}},
+    }
     assert got["estates"]["f"]["proven_jobs"] == []
 
 

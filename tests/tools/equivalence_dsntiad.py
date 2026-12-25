@@ -10,6 +10,9 @@ reads it. The Java side is the forge's generated Spring Batch job of the same JC
 job's tables. Compared, from Db2's own catalog and tables: every table's columns (type, length, nulls, default, identity),
 every key and foreign key, every index's columns, every table privilege of PUBLIC, every row; and the job's return code.
 
+In an operating cycle (`"cycle": true`, #11324) it is one step of the chain: it names its JCL `job` and, in `"leaves"`, every
+table it makes; the steps after it are fed those tables (`equivalence_job_db2.py`) as the reference side left them.
+
 `installer`: the JCL is run as the estate's own customisation leaves it, each `<NAME>` replaced by the `NAME = 'value'` the
 REXX ships. A JCL that is not installed holds no SQL that can run, and the forge keeps its stub for it.
 
@@ -47,7 +50,14 @@ _TABLE = re.compile(r"CREATE\s+TABLE\s+([\w$#@]+\.[\w$#@]+)", re.I)
 def check(job: dict[str, Any], step: dict[str, Any]) -> None:
     """The case's shape; the JCL itself is read, and refused, when the case runs."""
     name, spec = step["case"], step["dsntiad"]
-    if len(job.get("steps", [])) != 1 or set(step) != {"case", "dsntiad"}:
+    leaves = spec.get("leaves") if isinstance(spec, dict) else None
+    if job.get("cycle") is True:
+        if not step.get("job") or set(step) != {"case", "job", "dsntiad"}:
+            raise Unsupported(f"step {name}: a dsntiad step of a cycle names its JCL job and is fed nothing")
+        if not leaves or not isinstance(leaves, list):
+            raise Unsupported(f"step {name}: a dsntiad step of a cycle names the tables it leaves")
+        spec = {k: v for k, v in spec.items() if k != "leaves"}
+    elif len(job.get("steps", [])) != 1 or set(step) != {"case", "dsntiad"}:
         raise Unsupported(f"step {name}: a dsntiad step is its job case's only step, with nothing wired to it")
     if not job.get("job") or not job.get("corpus"):
         raise Unsupported(f"step {name}: a dsntiad job case needs 'job' (the JCL's JOB) and 'corpus'")
@@ -137,13 +147,22 @@ def reference(steps: list[tuple[str, list[dsntiad.Action]]]) -> list[str]:
 
 
 def run(
-    job: dict[str, Any], step: dict[str, Any], report: dict[str, Any], corpus: Path, work: Path, cobol_only: bool
+    job: dict[str, Any],
+    step: dict[str, Any],
+    report: dict[str, Any],
+    corpus: Path,
+    work: Path,
+    cobol_only: bool,
+    outputs: dict[str, dict[str, bytes]] | None = None,
+    chain: Any = None,
 ) -> bool:
     """Run the job case's one DSNTIAD job on both sides. False when it differs or is refused."""
-    name, spec = step["case"], step["dsntiad"]
+    name, spec = step["case"], {k: v for k, v in step["dsntiad"].items() if k != "leaves"}
+    leaves = step["dsntiad"].get("leaves")
+    jcl_job = str(step.get("job", job["job"]))
     entry: dict[str, Any] = {"case": name, "program": "DSNTIAD", "ok": False, "assumed": [ASSUMED]}
     report["steps"].append(entry)
-    work = (work / f"step1-{name}").resolve()
+    work = (work / f"step{len(report['steps'])}-{name}").resolve()
     work.mkdir(parents=True, exist_ok=True)
     member = {k: corpus / v[len(harness.CORPUS_PREFIX) :] for k, v in spec.items()}
     tables: list[str] = []
@@ -153,24 +172,30 @@ def run(
             text = installed(text, read_source(member["installer"]).text)
         jcl = work / (member["jcl"].name.lstrip("@"))
         jcl.write_text(text, encoding="latin-1")
-        steps = decks(text, job["job"])
+        steps = decks(text, jcl_job)
         entry["left_out"] = sorted({x for _, actions in steps for a in actions for x in a.left_out})
         made = [m[1].upper() for _, actions in steps for a in actions if (m := _TABLE.match(a.sql))]
         if not made or len(set(made)) != len(made):
             raise Unsupported("the job makes no table, or one table twice")
+        if leaves is not None and sorted(leaves) != sorted(made):
+            raise Unsupported(
+                f"the job makes {', '.join(sorted(made))}, the case says it leaves {', '.join(sorted(leaves))}"
+            )
         db2.hold_lock()
-        case: dict[str, Any] = {"name": job["job"].lower(), "db2": {"ddl": [], "tables": []}}
+        case: dict[str, Any] = {"name": jcl_job.lower(), "db2": {"ddl": [], "tables": []}}
         db2.create(case, corpus)  # the table space of the long rows, once a database
         tables = made
         drop(tables)
         warned = reference(steps)
         want = snapshot(tables)
+        if leaves is not None and outputs is not None:
+            outputs[name] = {f"DB2 {t}": dump for t, dump in db2.dumps(case, tables).items()}
         entry.update(statements=sum(bool(a.sql) for _, acts in steps for a in acts), warnings=sorted(set(warned)))
         if cobol_only or not unload.can_run_java():
             entry.update(ok=True, **({"cobol_only": True} if cobol_only else {"model_only": True}))
             return True
         drop(tables)
-        got = unload.run_generated(work / "java", case, jcl, job["job"], {}, (), modes=("strict",))
+        got = unload.run_generated(work / "java", case, jcl, jcl_job, {}, (), modes=("strict",))
         entry["generated_job"] = got["generated_job"]
         ours = snapshot(tables)
         entry["return_code"] = {"expected": "RC=0", "java": got["exit"]}
@@ -179,6 +204,8 @@ def run(
             entry["first_difference"] = {"what": diff, "db2": [r for r in want[diff] if r not in ours[diff]][:3],
                                          "java": [r for r in ours[diff] if r not in want[diff]][:3]}  # fmt: skip
         entry["ok"] = ours == want and got["exit"] == "RC=0"
+        if chain and entry["ok"]:  # #8888 `java_chain`: the tables as the generated job left them
+            chain.left(step, {f"DB2 {t}": dump for t, dump in db2.dumps(case, tables).items()})
         return bool(entry["ok"])
     except (Refused, Unsupported) as refusal:
         entry["stopped"] = str(refusal)

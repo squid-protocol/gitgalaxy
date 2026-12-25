@@ -143,6 +143,7 @@ def run(
     work: Path,
     cobol_only: bool,
     outputs: dict[str, dict[str, bytes]] | None = None,
+    chain: Any = None,
 ) -> bool:
     """Run the job case's one DSNTEP2 job on both sides. False when it differs or is refused."""
     name, spec = step["case"], step["dsntep2"]
@@ -156,6 +157,7 @@ def run(
         jcl = corpus / spec["jcl"][len(harness.CORPUS_PREFIX) :]
         what, sysin, kinds = call(read_source(jcl).text, jcl_job)
         case = {"name": jcl_job.lower(), "db2": {**spec["db2"], "seed": str(CASES / spec["db2"]["seed"])}}
+        own = case
         case, fed = job_db2.hand_over(case, step, outputs or {}, corpus, feeds)
         db2.hold_lock()
         db2.create(case, corpus)
@@ -165,6 +167,10 @@ def run(
         if cobol_only or not unload.can_run_java():
             entry.update(ok=True, **({"cobol_only": True} if cobol_only else {"model_only": True}))
             return True
+        if chain and (seed := chain.tables(step, own, outputs or {}, corpus, feeds.with_name(f"{name}-java"))):
+            case = {**case, "db2": seed}  # #8888 `java_chain`: the generated job reads the tables Java left
+            db2.create(case, corpus)
+            db2.reset(case, corpus)
         sysout = work / "sysout.txt"
         sysout.unlink(missing_ok=True)
         got = unload.run_generated(work / "java", case, jcl, jcl_job, {}, (f"-Dgitgalaxy.sysout={sysout}",))

@@ -410,16 +410,13 @@ def test_the_code_page_rows_are_counted_from_the_codecs_the_gauntlet_and_the_cru
     ) or not n
 
 
-# ---- #8888: an S0-S4 bar beside each training codebase (50/50 split with L0-L5) --------------------------------------
+# ---- #8888: an S0-S5 bar beside each training codebase (50/50 split with L0-L5) --------------------------------------
 def _s_caption(sy):
-    s2, s3, s4 = (sy["levels"][lv] or 0 for lv in ("S2", "S3", "S4"))  # exclusive; the caption is cumulative
-    a2 = sy.get("assumed_from_s1", 0)
-    rungs = [
-        ("S2", s2 + s3 + s4, a2),
-        ("S3", s3 + s4, a2 - sy.get("s2_assumed", 0)),
-        ("S4", s4, sy.get("s4_assumed", 0)),
-    ]
-    return " · ".join(f"{lv}: {n}" + (f"+{a}" if a else "") for lv, n, a in rungs if n or a or lv == "S2")
+    held = [sy["levels"][lv] or 0 for lv in ("S2", "S3", "S4", "S5")]  # exclusive; the caption is cumulative
+    a2, a5 = sy.get("assumed_from_s1", 0), sy.get("s5_assumed", 0)
+    apart = [a2, a2 - sy.get("s2_assumed", 0), sy.get("s4_assumed", 0) + a5 - sy.get("assumed_from_s4", 0), a5]
+    rungs = [(f"S{i + 2}", sum(held[i:]), a) for i, a in enumerate(apart)]
+    return " · ".join(f"{lv} {n + a}{'*' * bool(a)}" for lv, n, a in rungs if n or a or lv == "S2")
 
 
 def test_each_training_codebase_has_an_s_bar_from_the_report(report):
@@ -439,8 +436,8 @@ def test_each_training_codebase_has_an_s_bar_from_the_report(report):
             assert any(f"{_s_caption(sy)} / {sy['of']} {what}" in t for t in texts)
             drawn += 1
     assert drawn  # the committed estate sizes (tests/fixtures/estate_size.json) give the fixture estates their jobs
-    assert not any("S4" in t and "not measured" in t for t in texts if t.startswith("(S"))  # its record is committed
-    # verify 50/50 equal width for the L0-L5 and S0-S4 legend cards
+    assert not any("S5" in t and "not measured" in t for t in texts if t.startswith("(S"))  # its record is committed
+    # verify 50/50 equal width for the L0-L5 and S0-S5 legend cards
     root = ET.fromstring(svg)
     leg_cards = [
         float(e.get("width", 0))
@@ -526,7 +523,7 @@ def test_a_level_app_with_a_ladder_is_drawn_from_it_not_from_the_hand_kept_numbe
 
 
 def test_a_level_app_with_measured_jobs_is_drawn_from_the_record_never_as_not_measured(report):
-    """#7065: Batch Badlands' jobs were recorded at S0-S3 and the row still said "S1–S4 not measured yet", fixed text."""
+    """#7065: Batch Badlands' jobs were recorded at S0-S3 and the row still said "S1–S5 not measured yet", fixed text."""
     import s1_wired
 
     levels = report["components"]["crucibles"]["estate_crucible"]["levels"]
@@ -541,7 +538,7 @@ def test_a_level_app_with_measured_jobs_is_drawn_from_the_record_never_as_not_me
             if n:
                 assert any(t.startswith(f"{lv['name']}: {n} job{'s' * (n != 1)} at {rung} (") for t in titles)
         assert any(f"{_s_caption(sy)} / {sy['of']} operating" in t for t in texts)
-    assert texts.count("S1–S4 not measured yet") == sum(1 for lv in levels if lv["jobs"] and not lv["system"])
+    assert texts.count("S1–S5 not measured yet") == sum(1 for lv in levels if lv["jobs"] and not lv["system"])
 
 
 def test_an_estate_with_no_job_record_is_not_measured_never_no_jobs(report):
@@ -554,15 +551,52 @@ def test_an_estate_with_no_job_record_is_not_measured_never_no_jobs(report):
     assert not any(t.startswith("CICS test suite: no JCL job") for t in titles)
 
 
-def test_an_assumed_job_is_beside_the_proven_count_at_its_rung_and_in_no_segment(report):
+def test_an_assumed_job_is_counted_at_the_rung_it_reaches_with_a_footnote(report):
+    """Owner 2026-12-24: a job at S4 on an assumption is in the S4 count, not back at S1; a `*` leads to the footnote with the split."""
     rep = copy.deepcopy(report)
     key, e = next((k, e) for k, e in rep["ladder"]["estates"].items() if e["system"].get("of"))
+    for k in [k for k in e["system"] if "assumed" in k]:
+        del e["system"][k]
     e["system"].update(levels={"S0": 0, "S1": 6, "S2": 1, "S3": 2, "S4": 1}, of=10, assumed={"X": {}},
                        s2_assumed=1, s3_assumed=2, s4_assumed=1, assumed_from_s1=4)  # fmt: skip
     svg = ps.render(rep)
-    assert any("S1: 10 · S2: 4+4 · S3: 3+3 · S4: 1+1 / 10 operating" in t for t in _texts(svg))
+    assert any("S1 10 · S2 8* · S3 6* · S4 2* / 10 operating" in t and "assumed" not in t for t in _texts(svg))
     nm = ps.ESTATE_NAMES.get(key, key)
-    assert any(t.startswith(f"{nm}: 2 jobs at S3 (") for t in _titles(svg)) and "+n Assumed" in _texts(svg)
+    mine = [t for t in _titles(svg) if t.startswith(f"{nm}: ") and re.search(r" jobs? at S\d", t)]
+    assert [t.removeprefix(f"{nm}: ") for t in mine][1:] == [
+        "2 jobs at S2 (1 proven + 1 assumed)", "4 jobs at S3 (2 proven + 2 assumed)", "2 jobs at S4 (1 proven + 1 assumed)"]  # fmt: skip
+    assert mine[0].startswith(f"{nm}: 2 jobs at S1 (") and "Striped" not in svg and "<pattern" not in svg
+    # one proven at S3 that is at S4 on an assumption leaves the S3 part: no job is drawn twice
+    e["system"].update(s4_assumed=2)
+    titles = _titles(ps.render(rep))
+    assert f"{nm}: 3 jobs at S4 (1 proven + 2 assumed)" in titles
+    assert f"{nm}: 3 jobs at S3 (1 proven + 2 assumed)" in titles
+    sums = [x["system"] for x in rep["ladder"]["estates"].values() if x["system"].get("jobs") is not None]
+    proven = sum((x["levels"].get("S4") or 0) + (x["levels"].get("S5") or 0) for x in sums)
+    assumed = sum(ps._assumed_from(x)[2] for x in sums)
+    notes = " ".join(_texts(ps.render(rep)))
+    assert "* Includes jobs that match only on a named assumption" in notes
+    assert f"S4: {proven} proven + {assumed} assumed" in notes
+
+
+def test_an_s5_job_counts_at_s4_too_and_is_drawn_once():
+    sy = {"levels": {"S0": 0, "S1": 1, "S2": 0, "S3": 0, "S4": 2, "S5": 3}, "s5_assumed": 2, "assumed_from_s1": 1,
+          "assumed_from_s4": 1}  # fmt: skip
+    # at S5 on an assumption: one job proven only at S1, and one proven at S4 (already in S4's proven count)
+    assert ps._assumed_from(sy) == (1, 1, 1, 2)
+    assert "S5: 3 proven + 2 assumed; S4: 5 proven + 1 assumed" in ps.assumed_footnote(sy)
+
+
+def test_a_chart_with_no_assumed_job_has_no_star_and_no_footnote():
+    assert ps.assumed_footnote(None) == ps.assumed_footnote({"levels": {"S2": 3, "S3": 1, "S4": None}}) == ""
+
+
+def test_an_estate_whose_jobs_all_reach_s5_shows_a_full_s5_bar(report):
+    """CBSA and GenApp (the fixture holds no Example Health): every operating job at S5, one of the two on an assumption."""
+    svg = ps.render(report)
+    for key in ("cics-banking-sample-application-cbsa", "cics-genapp"):
+        mine = [t for t in _titles(svg) if re.match(re.escape(ps.ESTATE_NAMES[key]) + r": \d+ jobs? at S", t)]
+        assert mine and all(" at S5" in t for t in mine)
 
 
 def test_a_level_app_never_draws_a_segment_above_its_cap(report):

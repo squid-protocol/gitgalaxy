@@ -294,8 +294,45 @@ CASES = {
         ],
     ),
     "php": (
-        ["$x = 5;", "$this->count = 1;", "$tax_query[] = array();", "$n++;", "array_push($a, 1);"],
-        ["global $wpdb;", "if ($a == $b)", "$a === $b", "foreach ($arr as $k => $v)", "function f(&$x) {"],
+        [
+            "$x = 5;",
+            "$this->count = 1;",
+            "$tax_query[] = array();",
+            "$n++;",
+            "array_push($a, 1);",
+            # #11125: in-place functions, destructuring, nested and dynamic targets
+            "sort($a);",
+            "\\ksort($a);",
+            "list($a, $b) = $p;",
+            "[$a, $b] = $p;",
+            "[$k, $c[X]] = $o;",
+            "$a[$b['k']] = 1;",
+            "$this->{$c} = 1;",
+            "return $x = f();",
+            "if ($a) $x = null;",
+            "$x = [];",
+            "$x ??= [];",
+        ],
+        [
+            "global $wpdb;",
+            "if ($a == $b)",
+            "$a === $b",
+            "foreach ($arr as $k => $v)",
+            "function f(&$x) {",
+            # #11125: parameter defaults and property / static declarations
+            "function f($a = 1, $b = null) {",
+            "function f(?string $x = null) {",
+            "    $priority = false,",
+            "function f($t = array('a'), $q = '\\'') {",
+            "private $x = [];",
+            "protected ?string $basePath = null;",
+            "static $a = null;",
+            "$this->sort($a);",
+            "Arr::sort($a);",
+            "function sort($a) {",
+            "unset($a['b']);",  # `cleanup`'s token (contract corollary 4)
+            "function sort($k)",
+        ],
     ),
     "ruby": (
         [
@@ -310,10 +347,40 @@ CASES = {
             # #2817: a plain local re-assignment now counts (was a negative before).
             "x = 1",
             "arr[0] = 1",
+            # #11125: ivar / global / constant-receiver targets, compound, multiple, condition, block
+            "@h[k] = v",
+            "x ||= v",
+            "x += 1",
+            "a &&= b",
+            "self[:k] ||= 1",
+            "@request.env[h] = 1",
+            "Const::X.attr = 1",
+            "ENV['A'] = 1",
+            "a, b = f",
+            "*a, b = f",
+            "$g = 1",
+            "if x = f",
+            "{ n += 1 }",
+            "foo.each { |a| total += a }",
+            "a.transform_values!(&:x)",
+            "a.fill(0)",
         ],
         # `CONST = 1` is a constant assignment (freeze_hits, not flux); `=~`/`=>`/`==`
         # are not writes; a bare `def delete` is a declaration; heredoc/singleton open.
-        ["class << self", "def delete", "<<~EOS", "arr.length", "CONST = 1", "x =~ /re/", "k => v"],
+        [
+            "class << self",
+            "def delete",
+            "<<~EOS",
+            "arr.length",
+            "CONST = 1",
+            "x =~ /re/",
+            "k => v",
+            "def sort!(a)",
+            "A::B = 1",
+            "A::B ||= 1",
+            "foo(a: 1)",
+            "if a == b",
+        ],
     ),
     "haskell": (
         ["modifyIORef ref (+1)", "writeIORef ref 0", "writeTVar tv x", "putMVar mv x", "modify (+1)"],
@@ -494,6 +561,17 @@ PAYLOADS = [
     "=> " * 30000,
     "=> a" + ".0" * 30000,
     "a" + "((b)" * 20000,
+    # #11125: the PHP / Ruby nested-index, destructuring and target-list arms
+    "$a" + "[b[c]" * 20000,
+    "[$a" + "[b]" * 20000,
+    "list(" * 20000,
+    "for ($" * 20000,
+    "a, " * 30000,
+    "A::" * 30000,
+    "a[b[" * 30000,
+    "$a = " + " " * 100000,
+    "$a" + "\xa0" * 100000,
+    "if " * 30000,
 ]
 
 

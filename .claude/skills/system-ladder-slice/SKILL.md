@@ -1,6 +1,6 @@
 ---
 name: system-ladder-slice
-description: Land one system-ladder slice (S0-S4, epic #8888) -- move JCL jobs of a burned estate up a rung, S1->S2 (chain proven, hand-wired, #11322) or S2->S3 (every step equal inside the generated Spring Batch job, wiring read from the JCL, #11323). Pick a blocker several jobs share with s_ladder.py, probe one job, fix the harness or model, show the new check can fail, re-measure the record, ship the PR. Holds the claim rules (what is never credit) and the traps found so far. Use for "S ladder", "S1-S4", "S2 / S3 work", "job case", "forged job", "chain proof", #8888, #11322, #11323, or a worker brief that names them. The per-program L0-L5 ladder is `ladder-slice`.
+description: Land one system-ladder slice (S0-S5, epic #8888) -- move JCL jobs of a burned estate up a rung, S1->S2 (chain proven, hand-wired, #11322) or S2->S3 (every step equal inside the generated Spring Batch job, wiring read from the JCL, #11323). Pick a blocker several jobs share with s_ladder.py, probe one job, fix the harness or model, show the new check can fail, re-measure the record, ship the PR. Holds the claim rules (what is never credit) and the traps found so far. Use for "S ladder", "S1-S4", "S2 / S3 work", "job case", "forged job", "chain proof", #8888, #11322, #11323, or a worker brief that names them. The per-program L0-L5 ladder is `ladder-slice`.
 ---
 
 The unit is an operating JCL job, not a program. Rungs and bars: `docs/language_status/definition_of_done.md`. Burned estates
@@ -110,4 +110,8 @@ A job case with `"cycle": true` mixes batch jobs and online tasks over the same 
 screen, `cics.replies`: what the queue message it left holds). An IMS database passes by `feeds` `"IMS <DBD>"`, a Db2 table by `"DB2 <SCHEMA.TABLE>"`; the batch
 steps run through their generated jobs (`forged_job`, or a `.forged.json` beside the case). Record it with
 `$PY tests/tools/s4_cycle_proofs.py --write` after S3: only an S3 job can be credited.
+A cycle crosses both ways. Only GenApp and Example Health may use `"one_way": true` (batch to online; owner ruling 2026-12-24): they
+ship no batch job that reads online data. A DSNTIAD step names its tables in `leaves`.
+**S5, the all-Java cycle** (owner ruling 2026-12-24): `"java_chain": true` on the cycle, so each Java step reads what the Java step
+before wrote. The same `--write` run records it. A new cycle sets the key; a step kind it cannot carry is refused by name.
 Nothing in CI runs a cycle: when a step case's inputs change, re-run the cycles that use it (#11884 left one stale).

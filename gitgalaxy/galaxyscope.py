@@ -48,7 +48,9 @@ from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
+    JS_DEFAULT_EXPORT_KEY,
     JS_IMPORT_NAME_PREFIX,
+    JS_IMPORT_OBJECT_PREFIX,
     MACRO_DEFINE_PREFIX,
     MACRO_INCLUDE_PREFIX,
     PACKAGE_HEADER_PREFIX,
@@ -711,6 +713,23 @@ def _listed_module_names(listed: str) -> list[str]:
     return [name for name in names if re.fullmatch(r"[^\W\d]\w*(?:::\w+)*", name)]
 
 
+# #10715: Fortran `submodule (ancestor[:parent]) name`. A submodule's name is unique only under its ancestor
+# module (Fortran 2008), so it is declared and imported as `ancestor:name`.
+_SUBMODULE_STATEMENT = re.compile(
+    r"^[ \t]*SUBMODULE[ \t]*\([ \t]*(\w+)[ \t]*(?::[ \t]*(\w+)[ \t]*)?\)[ \t]*(\w+)", re.I | re.M
+)
+
+
+def _submodule_parent_tokens(content: str) -> set[str]:
+    """#10715: the parent submodules the file's `submodule (ancestor:parent)` statements name."""
+    return {f"{m.group(1)}:{m.group(2)}" for m in _SUBMODULE_STATEMENT.finditer(content) if m.group(2)}
+
+
+def submodule_declarations(content: str) -> set[str]:
+    """#10715: the `ancestor:name` of every submodule the file declares."""
+    return {f"{m.group(1)}:{m.group(3)}" for m in _SUBMODULE_STATEMENT.finditer(content)}
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -859,6 +878,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                     tokens.add(item)
     if lang_def.get("imports_follow_macro_includes"):
         tokens.update(_macro_include_tokens(content))
+    if lang_def.get("imports_follow_submodules"):
+        tokens.update(_submodule_parent_tokens(content))
     return tokens
 
 
@@ -908,19 +929,32 @@ _JS_NAMED_REQUIRE = re.compile(
     r"""\b(?:const|let|var)\s+(\{[^{}]{0,2000}\}|[A-Za-z_$][\w$]*)\s*=\s*require\s*\(\s*(['"])([^'"\n]{1,300})\2\s*\)"""
 )
 _JS_NAME = re.compile(r"[A-Za-z_$][\w$]*")
+# #11127: `export default builder;` -- the local name a default import of this file stands for
+_EXPORT_DEFAULT_NAME = re.compile(
+    r"^[ \t]{0,40}export[ \t]{1,40}default[ \t]{1,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40};?[ \t]{0,40}\r?$", re.M
+)
 
 
-def _js_imported_names(code: str) -> list[tuple[str, str]]:
-    """`(local name, specifier)` for each name a default or named import, or a `require`, binds."""
-    out: list[tuple[str, str]] = []
+def _js_imported_names(code: str) -> list[tuple[str, str, str]]:
+    """`(local name, exported name, specifier)` for each name a default or named import, or a `require`, binds.
+
+    The exported name is `default` for a default import and "" where the name is the whole module (#11127)."""
+    out: list[tuple[str, str, str]] = []
     for m in _JS_NAMED_IMPORT.finditer(code):
         default, _, braced = m.group(1).strip().removeprefix("type ").partition("{")
-        items = [default.split(",")[0], *braced.partition("}")[0].split(",")]
-        out.extend((words[-1], m.group(3)) for words in (i.split() for i in items) if words)
+        if words := default.split(",")[0].split():
+            out.append((words[-1], "" if words[0] == "*" else "default", m.group(3)))
+        for words in (i.split() for i in braced.partition("}")[0].split(",")):
+            if words:
+                exported = words[1] if words[0] == "type" and len(words) > 1 else words[0]
+                out.append((words[-1], exported, m.group(3)))
     for m in _JS_NAMED_REQUIRE.finditer(code):
-        items = m.group(1).strip("{}").split(",")
-        out.extend((item.partition("=")[0].rpartition(":")[2].strip(), m.group(3)) for item in items)
-    return [(name, spec) for name, spec in out if _JS_NAME.fullmatch(name)]
+        braced = m.group(1).startswith("{")
+        for item in m.group(1).strip("{}").split(","):
+            exported, _, local = item.partition("=")[0].rpartition(":")
+            exported = (exported.strip() or local.strip()) if braced else ""
+            out.append((local.strip(), exported, m.group(3)))
+    return [(name, exported, spec) for name, exported, spec in out if _JS_NAME.fullmatch(name)]
 
 
 # #8161 (G3): a Go dot import `. "example.com/m/pkg"` (alone or in an import block) puts that package's names in scope
@@ -1245,13 +1279,23 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
             clash.add(alias)
     out = {a: sp for a, sp in found.items() if a not in clash}
     # #10124: the names bound from a bare specifier; a name bound to two specifiers is dropped
-    names: dict[str, set[str]] = {}
-    for name, spec in _js_imported_names(code):
-        names.setdefault(name, set()).add(spec)
-    for name, specs in names.items():
+    names: dict[str, set[tuple[str, str]]] = {}
+    for name, exported, spec in _js_imported_names(code):
+        names.setdefault(name, set()).add((exported, spec))
+    for name, bindings in names.items():
+        specs = {spec for _, spec in bindings}
+        if len(specs) != 1:
+            continue
         spec = next(iter(specs))
-        if len(specs) == 1 and not spec.startswith((".", "/")):
+        if not spec.startswith((".", "/")):
             out[JS_IMPORT_NAME_PREFIX + name] = spec
+        # #11127: which export of which module the name is, so `name.f()` reaches that object's own member
+        used = re.search(r"(?<![\w$.])" + re.escape(name) + r"\??\.", code)
+        for exported, _ in bindings if used else ():
+            if _JS_NAME.fullmatch(exported):
+                out[f"{JS_IMPORT_OBJECT_PREFIX}{name} {exported}"] = spec
+    if found_default := _EXPORT_DEFAULT_NAME.search(code):
+        out[JS_DEFAULT_EXPORT_KEY] = found_default.group(1)
     for m in _STAR_EXPORT.finditer(code):
         out[STAR_EXPORT_PREFIX + m.group(2)] = m.group(2)
     return out
@@ -1939,6 +1983,9 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
 
                 if lang_defs.get(lang_id, {}).get("imports_follow_macro_includes"):
                     declared_names.update(macro_include_facts(refraction.get("code_stream", content_buffer)))
+
+                if lang_defs.get(lang_id, {}).get("imports_follow_submodules"):
+                    declared_names.update(submodule_declarations(refraction.get("code_stream", content_buffer)))
 
                 # #10715: the file's `package` / `namespace` header. A file with several (PHP namespace
                 # blocks) records none: nothing says which block holds which declaration.

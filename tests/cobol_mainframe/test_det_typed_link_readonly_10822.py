@@ -187,6 +187,49 @@ def test_the_bytes_a_callee_may_write(tmp_path: Path, body: str, ranges: list[tu
 
 
 @pytest.mark.parametrize(
+    "statement",
+    [
+        "EXEC CICS PUT CONTAINER('C') FROM(DFHCOMMAREA)\n               CHANNEL('H') END-EXEC",
+        "EXEC CICS WRITE FILE('F') FROM(COMM-TEXT)\n               RIDFLD(WS-NUM) END-EXEC",
+        "EXEC CICS WRITEQ TS QUEUE('Q') FROM(COMM-CODE) END-EXEC",
+        "STRING COMM-TEXT COMM-CODE DELIMITED BY SIZE\n               INTO WS-COPY",
+        "UNSTRING COMM-TEXT DELIMITED BY ','\n               INTO WS-COPY",
+        "ADD COMM-CODE 1 GIVING WS-NUM",
+        "SUBTRACT COMM-CODE FROM WS-NUM GIVING WS-NUM",
+        "MULTIPLY COMM-CODE BY 2 GIVING WS-NUM",
+        "DIVIDE COMM-CODE BY 2 GIVING WS-NUM",
+        "ADD COMM-CODE TO WS-NUM",
+        "SUBTRACT COMM-CODE FROM WS-NUM",
+        "MULTIPLY COMM-CODE BY WS-NUM",
+        "DIVIDE COMM-CODE INTO WS-NUM",
+    ],
+)
+def test_a_sender_operand_is_a_read(tmp_path: Path, statement: str) -> None:
+    assert _writes(tmp_path, f"           {statement}.\n") == []
+
+
+@pytest.mark.parametrize(
+    ("statement", "ranges"),
+    [
+        ("EXEC CICS WRITE FILE('F') FROM(COMM-TEXT)\n               RIDFLD(COMM-CODE) END-EXEC",
+         [(8, link_readonly.END), (12, link_readonly.END)]),
+        ("EXEC CICS RECEIVE INTO(COMM-TEXT) END-EXEC", [(12, link_readonly.END)]),
+        ("EXEC CICS GET CONTAINER('C') INTO(COMM-CODE) END-EXEC", [(8, link_readonly.END)]),
+        ("STRING WS-COPY DELIMITED BY SIZE\n               INTO COMM-TEXT WITH POINTER COMM-CODE", [CODE, TEXT]),
+        ("UNSTRING WS-COPY INTO COMM-TEXT", [TEXT]),
+        ("ADD 1 WS-NUM GIVING COMM-CODE", [CODE]),
+        ("DIVIDE WS-NUM BY 2 GIVING WS-NUM REMAINDER COMM-CODE", [CODE]),
+        ("SUBTRACT 1 FROM COMM-CODE", [CODE]),
+        ("ADD WS-NUM TO COMM-CODE", [CODE]),
+        ("MULTIPLY WS-NUM BY COMM-CODE", [CODE]),
+        ("DIVIDE WS-NUM INTO COMM-CODE", [CODE]),
+    ],
+)  # fmt: skip
+def test_a_receiver_operand_is_a_write(tmp_path: Path, statement: str, ranges: list[tuple[int, int]]) -> None:
+    assert _writes(tmp_path, f"           {statement}.\n") == ranges
+
+
+@pytest.mark.parametrize(
     "when",
     ["TRUE\n             WHEN COMM-TEXT(1:2) = 'AB'", "COMM-TEXT\n             WHEN 'A' THRU 'B'"],
 )
@@ -347,6 +390,27 @@ def test_digits_moved_leave_a_number(tmp_path: Path, sender: str) -> None:
     assert _numbers(tmp_path, f"           MOVE {sender} TO COMM-NUM.\n", storage=CONSTANT) == [NUM]
 
 
+@pytest.mark.parametrize(
+    "body",
+    [
+        "           ADD 1 TO COMM-NUM.\n",
+        "           ADD 1 TO WS-CONST GIVING COMM-NUM.\n",
+        "           SUBTRACT 1 FROM COMM-NUM.\n",
+        "           MULTIPLY WS-CONST BY 2 GIVING COMM-NUM ROUNDED.\n",
+        "           DIVIDE WS-CONST BY 7 GIVING WS-CONST REMAINDER COMM-NUM.\n",
+        "           COMPUTE COMM-NUM = 1 - 2.\n",
+        "           ADD 1 TO COMM-NUM ON SIZE ERROR DISPLAY 'X' END-ADD.\n",
+    ],
+    ids=["add", "giving", "subtract", "multiply", "remainder", "compute", "size-error"],
+)
+def test_arithmetic_stores_a_number(tmp_path: Path, body: str) -> None:
+    assert NUM in _numbers(tmp_path, body, storage=CONSTANT)
+
+
+def test_every_receiver_of_a_giving(tmp_path: Path) -> None:
+    assert _numbers(tmp_path, "           ADD 1 TO 2 GIVING COMM-NUM COMM-ALT.\n") == [NUM, ALT]
+
+
 def test_every_target_of_several_writes(tmp_path: Path) -> None:
     body = "           MOVE '01' TO COMM-NUM COMM-ALT.\n           MOVE 2 TO COMM-NUM.\n"
     assert _numbers(tmp_path, body) == [NUM, ALT]
@@ -360,11 +424,7 @@ def test_every_target_of_several_writes(tmp_path: Path) -> None:
         "           MOVE 'AB' TO COMM-NUM.\n",
         "           MOVE -1 TO COMM-NUM.\n",
         "           MOVE 1.5 TO COMM-NUM.\n",
-        "           MOVE WS-NUM TO COMM-NUM.\n",
         "           MOVE COMM-ALT TO COMM-NUM.\n",
-        "           MOVE '1' TO COMM-NUM(1:1).\n",
-        "           ADD 1 TO COMM-NUM.\n",
-        "           COMPUTE COMM-NUM = 1.\n",
         "           INITIALIZE COMM-NUM.\n",
         "           EXEC SQL SELECT A INTO :COMM-NUM FROM T END-EXEC.\n",
         "           EXEC CICS ASKTIME ABSTIME(COMM-NUM) END-EXEC.\n",
@@ -378,25 +438,34 @@ def test_any_other_write_is_not_a_number(tmp_path: Path, body: str) -> None:
 
 @pytest.mark.parametrize(
     "picture",
-    ["PIC S9(2)", "PIC 9V9", "PIC 9(2) COMP", "PIC 9(2) COMP-3", "PIC X(2)", "PIC Z9", "PIC 9(2) OCCURS 2", "PIC 9(2) BLANK WHEN ZERO"],
+    [
+        "PIC S9(2)",
+        "PIC 9V9",
+        "PIC 9(2) COMP",
+        "PIC 9(2) COMP-3",
+        "PIC X(2)",
+        "PIC Z9",
+        "PIC 9(2) OCCURS 2",
+        "PIC 9(2) BLANK WHEN ZERO",
+    ],
 )
 def test_only_an_unsigned_integer_receiver(tmp_path: Path, picture: str) -> None:
     records = f"          05 COMM-NUM              {picture}.\n"
     body = "           MOVE 1 TO COMM-NUM(1).\n" if "OCCURS" in picture else "           MOVE 1 TO COMM-NUM.\n"
     assert _numbers(tmp_path, body, records) == []
+    assert _numbers(tmp_path, body.replace("MOVE 1 TO", "ADD 1 TO"), records) == []
 
 
 @pytest.mark.parametrize(
     "extra",
     [
         "           MOVE 'AB' TO WS-CONST.\n",
-        "           ADD 1 TO WS-CONST.\n",
         "           INITIALIZE WS-CONST.\n",
         "           CALL 'OTHER' USING WS-CONST.\n",
         "           EXEC CICS ASKTIME ABSTIME(WS-CONST) END-EXEC.\n",
         "           EXEC SQL SELECT A INTO :WS-CONST FROM T END-EXEC.\n",
     ],
-    ids=["moved", "added", "initialized", "called", "cics", "sql"],
+    ids=["moved", "initialized", "called", "cics", "sql"],
 )
 def test_a_constant_that_may_change_is_none(tmp_path: Path, extra: str) -> None:
     body = extra + "           MOVE WS-CONST TO COMM-NUM.\n"
@@ -410,13 +479,28 @@ def test_a_constant_that_may_change_is_none(tmp_path: Path, extra: str) -> None:
         "       01 WS-CONST               PIC X(4) VALUE '1234'.\n",
         "       01 WS-CONST               PIC 9(4) VALUE SPACES.\n",
         "       01 WS-CONST               PIC 9(4) BLANK WHEN ZERO VALUE 0.\n",
-        CONSTANT + "       01 WS-VIEW REDEFINES WS-CONST PIC X(4).\n",
-        "       01 WS-GROUP.\n          05 WS-CONST            PIC 9(4) VALUE 1.\n",
     ],
-    ids=["no-value", "text", "spaces", "blank-when-zero", "redefined", "grouped"],
+    ids=["no-value", "text", "spaces", "blank-when-zero"],
 )
 def test_an_item_that_is_no_constant(tmp_path: Path, storage: str) -> None:
     assert _numbers(tmp_path, "           MOVE WS-CONST TO COMM-NUM.\n", storage=storage) == []
+
+
+@pytest.mark.parametrize(
+    "storage",
+    [
+        CONSTANT + "       01 WS-VIEW REDEFINES WS-CONST PIC X(4).\n",
+        "       01 WS-GROUP.\n          05 WS-CONST            PIC 9(4) VALUE 1.\n",
+    ],
+    ids=["redefined", "grouped"],
+)
+def test_digit_flow_proves_an_unwritten_item(tmp_path: Path, storage: str) -> None:
+    assert _numbers(tmp_path, "           MOVE WS-CONST TO COMM-NUM.\n", storage=storage) == [NUM]
+
+
+def test_digit_flow_proves_a_counted_item(tmp_path: Path) -> None:
+    body = "           ADD 1 TO WS-CONST.\n           MOVE WS-CONST TO COMM-NUM.\n"
+    assert _numbers(tmp_path, body, storage=CONSTANT) == [NUM]
 
 
 @pytest.mark.parametrize(("inner", "numbers"), [("MOVE 1", [NUM]), ("MOVE SPACES", [])])

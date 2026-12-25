@@ -2,6 +2,7 @@
   "kind": "job",
   "job": "S4-AUTHORIZATIONS",
   "cycle": true,
+  "java_chain": true,
   "steps": [
     {
       "case": "carddemo-copaua0c",

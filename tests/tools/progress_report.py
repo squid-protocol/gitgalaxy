@@ -108,10 +108,12 @@ SOURCES = {
     "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, "
     "no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and "
     "every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected "
-    "with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are "
-    "cumulative (S2 needs S1, S3 needs S2, S4 needs S3); S3: s3_job_proofs.py (tests/fixtures/s3_job_proofs.json, every step run "
+    "with the JCL census); S1-S5 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are "
+    "cumulative (S2 needs S1, S3 needs S2, S4 needs S3, S5 needs S4); S3: s3_job_proofs.py (tests/fixtures/s3_job_proofs.json, every step run "
     "through the generated job); S4: s4_cycle_proofs.py (tests/fixtures/s4_cycle_proofs.json, equal through its generated "
-    "job in a cycle of batch jobs and online tasks that passed it data)",
+    "job in a cycle of batch jobs and online tasks that passed it data; one-way, batch to online only, for an estate with no "
+    "batch job that reads online data, and labelled so); S5: the same record, a job in a cycle whose every Java step read what "
+    "the Java step before it wrote",
 }
 
 
@@ -131,8 +133,8 @@ def pct_text(n: int, d: int) -> str:
 # ---- 1. the burned-estate ladder, and the eras ---------------------------------------------------------------------
 
 
-S_LEVELS = ("S0", "S1", "S2", "S3", "S4")  # the system ladder (#8888), per job; beside L0-L5, never nested in it
-S_MEASURED = ("S0", "S1", "S2")  # plus S3 and S4, each when its record exists, else "not measured"
+S_LEVELS = ("S0", "S1", "S2", "S3", "S4", "S5")  # the system ladder (#8888), per job; beside L0-L5, never nested in it
+S_MEASURED = ("S0", "S1", "S2")  # plus S3, S4 and S5, each when its record exists, else "not measured"
 
 
 def job_cases(jobs_dir: Path = JOB_CASES, cases_dir: Path = CASES_DIR) -> dict[str, list[str]]:
@@ -166,6 +168,8 @@ def system_ladder(
     assumed_credit: set[str] | None = None,
     s3_assumed: set[str] | None = None,
     s4_assumed: set[str] | None = None,
+    s5: list[str] | None = None,
+    s5_assumed: set[str] | None = None,
 ) -> dict[str, Any]:
     """An estate's S ladder (#8888), per JCL job. The rungs are CUMULATIVE like L0-L5 (owner ruling 2026-12-07, #10208):
     a job is at S2 only if it is also wired (S1), so a passing job case on a job that is not wired leaves it at S0/S1
@@ -182,9 +186,10 @@ def system_ladder(
     measured (then S2 is shown as measured: S1 unmeasured is not S1 failed). `jobs` None: not measured.
 
     `assumed_credit` holds the jobs the owner allowed S2 on an assumption (2026-12-23). `levels` counts proof only, so they
-    stay at S1 there. `s3_assumed` / `s4_assumed` hold the recorded jobs at those rungs on an assumption. Each is counted apart,
-    once, at the highest rung it reaches (`s2_assumed`, `s3_assumed`, `s4_assumed`). A job proven at S3 that is at S4 only on an
-    assumption keeps its proven S3 place and is counted in `s4_assumed` too."""
+    stay at S1 there. `s3_assumed` / `s4_assumed` / `s5_assumed` hold the recorded jobs at those rungs on an assumption. Each is counted apart,
+    once, at the highest rung it reaches (`s2_assumed` to `s5_assumed`). A job proven at S3 that is at S4 only on an
+    assumption keeps its proven S3 place and is counted in `s4_assumed` too; so does one proven at S4 that is at S5 only on an
+    assumption (`assumed_from_s4` says how many)."""
     proven_list = sorted(set(proven or []))
     proven_set = set(proven_list)
     n = jobs if jobs is not None else None
@@ -192,7 +197,8 @@ def system_ladder(
     measured = ["S0", "S2"]
     wired_list: list[str] = []
     ahead: list[str] = []
-    apart = {"S2": 0, "S3": 0, "S4": 0}
+    apart = {"S2": 0, "S3": 0, "S4": 0, "S5": 0}
+    from_s4 = 0
     of, denominator = n, "all jobs"
     if n is not None and classes is not None and wired_keys is not None and not isinstance(wired, int):
         op: dict[str, str] = classes.get("operating_keys") or {}
@@ -204,7 +210,10 @@ def system_ladder(
         on3 = {k for k in on2 if op[k] in (s3_assumed or set())}  # cumulative too: S3 (assumed) needs S2 (assumed)
         s3_held = {k for k in proven_op & wired_op if op[k] in set(s3 or [])}
         on4 = {k for k in on3 | s3_held if op[k] in (s4_assumed or set()) - set(s4 or [])}
-        apart = {"S2": len(on2 - on3), "S3": len(on3 - on4), "S4": len(on4)}
+        s4_held = {k for k in s3_held if op[k] in set(s4 or [])}
+        on5 = {k for k in on4 | s4_held if op[k] in (s5_assumed or set()) - set(s5 or [])}
+        apart = {"S2": len(on2 - on3), "S3": len(on3 - on4), "S4": len(on4 - on5), "S5": len(on5)}
+        from_s4 = len(on5 & s4_held)
         from_s1 = len(on2)
         of, denominator, measured = len(op), "operating", list(S_MEASURED)
         levels.update({"S0": of - s1_only - s2, "S1": s1_only, "S2": s2})
@@ -216,6 +225,10 @@ def system_ladder(
                 at_s4 = len({k for k in s3_keys if op[k] in set(s4)})
                 measured.append("S4")
                 levels.update({"S3": len(s3_keys) - at_s4, "S4": at_s4})
+                if s5 is not None:  # and only one already at S4
+                    at_s5 = len({k for k in s4_held if op[k] in set(s5)})
+                    measured.append("S5")
+                    levels.update({"S4": at_s4 - at_s5, "S5": at_s5})
         ahead = sorted({op[k] for k in proven_op - wired_op})
         wired_list = sorted(set(wired or []))
     elif n is not None:
@@ -259,6 +272,8 @@ def system_ladder(
             out[f"{rung.lower()}_assumed"] = count
     if any(apart.values()):
         out["assumed_from_s1"] = from_s1  # how many of them the proven levels hold at S1
+    if from_s4:
+        out["assumed_from_s4"] = from_s4  # and at S4
     return out
 
 
@@ -905,6 +920,9 @@ def build(
     s4: dict[str, list[str]] | None = None,
     s3_assumed: dict[str, dict[str, dict[str, Any]]] | None = None,
     s4_assumed: dict[str, dict[str, dict[str, Any]]] | None = None,
+    s4_one_way: dict[str, list[str]] | None = None,
+    s5: dict[str, list[str]] | None = None,
+    s5_assumed: dict[str, dict[str, dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     per, pairs, undated = {}, {}, {}
     for name in sorted(reports):
@@ -943,10 +961,14 @@ def build(
             s4_assumed=set((s4_assumed or {}).get(name) or {}),
             s3=None if s3 is None else s3.get(name, []),
             s4=None if s4 is None else s4.get(name, []),
+            s5_assumed=set((s5_assumed or {}).get(name) or {}),
+            s5=None if s5 is None else s5.get(name, []),
         )
 
     for name, e in per.items():  # #8888: the S ladder beside each estate's L ladder; no size recorded -> not measured
         e["system"] = system_of(name, (e.get("size") or {}).get("jcl_jobs"))
+        if one_way := (s4_one_way or {}).get(name):
+            e["system"]["s4_one_way"] = one_way
     level = s1_wired.LEVEL_ESTATE  # #7065: a development estate, shown in its own row and in no total
     level_row = (s1 or {}).get(level)
     open_world_system = {level: {"system": system_of(level, level_row["counts"]["jobs"])}} if level_row else {}
@@ -1061,6 +1083,9 @@ def gather() -> dict[str, Any]:
         s4=s4_cycle_proofs.load(),
         s3_assumed=s3_job_proofs.load_assumed(),
         s4_assumed=s4_cycle_proofs.load_assumed(),
+        s4_one_way=s4_cycle_proofs.load_one_way(),
+        s5=s4_cycle_proofs.load_s5(),
+        s5_assumed=s4_cycle_proofs.load_s5_assumed(),
     )
 
 
@@ -1074,12 +1099,12 @@ def _frac(c: dict[str, Any] | None, start: bool = False) -> str:
 
 
 def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> list[str]:
-    """System ladder (S0-S4, #8888) table beside the per-program L0-L5 ladder."""
+    """System ladder (S0-S5, #8888) table beside the per-program L0-L5 ladder."""
     rows = [(n, e["system"]) for n, e in estates.items() if e.get("system")]
     if not rows:
         return []
     out = [
-        "## System ladder (S0-S4)",
+        "## System ladder (S0-S5)",
         "",
         "Rated per JCL job (a second axis beside L0-L5). **S1 and up are counted over the operating jobs only**: a job",
         "that runs business work or loads data. Build / setup jobs (compile, link, bind, CSD, allocation) and the jobs",
@@ -1095,8 +1120,8 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
             else []
         ),
         "",
-        "| Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) | S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 |",  # fmt: skip
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) | S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 | S5 (all-Java cycle) |",  # fmt: skip
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     ahead: list[str] = []
     blocked: list[str] = []
@@ -1104,14 +1129,14 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
     for name, sy in rows:
         if sy.get("jobs") is None:
             out.append(f"| `{name}` | not measured | - | - | - | - | not measured | - | not measured "
-                       "| not measured | not measured |")  # fmt: skip
+                       "| not measured | not measured | not measured |")  # fmt: skip
             continue
         lv = sy["levels"]
         # an assumed job is shown apart from the proven count at its rung, and taken out of the S1 cell only here
         s1 = "not measured" if lv.get("S1") is None else str(lv["S1"] - (sy.get("assumed_from_s1") or 0))
-        s2, s3, s4 = (
+        s2, s3, s4, s5 = (
             "not measured" if lv.get(r) is None else str(lv[r]) + (f" + {n} assumed" if n else "")
-            for r, n in ((r, sy.get(f"{r.lower()}_assumed")) for r in ("S2", "S3", "S4"))
+            for r, n in ((r, sy.get(f"{r.lower()}_assumed")) for r in ("S2", "S3", "S4", "S5"))
         )
         sc = sy.get("s1_counts") or {}
         if sc:
@@ -1123,7 +1148,7 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
         uncl = cl.get("unclassified", "not measured") if cl else "not measured"
         op = sy["of"] if sy.get("denominator") == "operating" else f"not classified (all {sy['jobs']} jobs)"
         out.append(f"| `{name}` | {sy['jobs']} | {build} | {uncl} | {op} | {lv['S0']} | {s1} | {detail} | {s2} "
-                   f"| {s3} | {s4} |")  # fmt: skip
+                   f"| {s3} | {s4} | {s5} |")  # fmt: skip
         ahead += [f"`{name}` {job}" for job in sy.get("s2_without_s1") or []]
         blocked += [
             f"`{name}` {job} (`{why['program']}`: {s2_job_proofs.KIND_LABEL[why['kind']]}, {why['issue']})"
@@ -1140,6 +1165,10 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
     if blocked:
         out += ["", "Operating jobs no job case can prove, because a step runs an excluded program or one whose "
                 "output layout is unpublished (still counted in the bar): " + "; ".join(blocked) + "."]  # fmt: skip
+    if one_way := [f"`{name}` {', '.join(sy['s4_one_way'])}" for name, sy in rows if sy.get("s4_one_way")]:
+        out += ["", "S4 and S5 one-way (owner ruling 2026-12-24): the estate ships no batch job that reads what an online program "
+                "wrote, so these jobs' data was followed from batch to an online task and not back: "
+                + "; ".join(one_way) + "."]  # fmt: skip
     if assumed:
         out += ["", "Operating jobs with a job case that runs only on an assumption (never in the count of any S level itself, still "
                 "counted in the bar): " + "; ".join(assumed) + "."]  # fmt: skip

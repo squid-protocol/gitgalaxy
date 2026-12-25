@@ -52,7 +52,7 @@ is a harness/oracle change, see the det-port skill), `estate_options/` (per-esta
    informational only, the det sweep is the gate: a proof that reaches a stated outcome refutes it).
 5. **Mutants (L5):** the survivor-attack skill. Attack first; `det_mutation.py state` refuses a verdict with no attempt.
 
-JCL jobs (`jobs/*.json`) climb a second ladder, S0-S4: the system-ladder-slice skill, `tests/tools/s_ladder.py next`.
+JCL jobs (`jobs/*.json`) climb a second ladder, S0-S5: the system-ladder-slice skill, `tests/tools/s_ladder.py next`.
 
 ## Words to use (`.claude/rules/mainframe-evidence-policy.md`, `docs/language_status/definition_of_done.md`)
 

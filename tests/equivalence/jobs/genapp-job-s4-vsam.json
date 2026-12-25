@@ -1,0 +1,121 @@
+{
+  "kind": "job",
+  "corpus": "cics-genapp",
+  "cycle": true,
+  "java_chain": true,
+  "one_way": true,
+  "job": "S4-GENAPP-VSAM",
+  "steps": [
+    {
+      "case": "genapp-genavsam-idcams",
+      "inputs": {
+        "CUSTDATA.DDIN": "@corpus/base/data/ksdscust.txt",
+        "POLYDATA.DDIN": "@corpus/base/data/ksdspoly.txt"
+      },
+      "idcams": {
+        "deck": "@corpus/base/cntl/adef121.jcl",
+        "tokens": {
+          "<USRHLQ>": "USERID",
+          "<KSDSCUS>": "USERID.GENAPP.KSDSCUST.TXT",
+          "<KSDSPOL>": "USERID.GENAPP.KSDSPOLY.TXT"
+        },
+        "text": [
+          "CUSTDATA.DDIN",
+          "POLYDATA.DDIN"
+        ],
+        "dds": {
+          "CUSTDATA.DDIN": {
+            "reclen": 225
+          },
+          "CUSTDATA.DDOUT": {
+            "reclen": 225,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 10
+              }
+            ]
+          },
+          "POLYDATA.DDIN": {
+            "reclen": 64
+          },
+          "POLYDATA.DDOUT": {
+            "reclen": 64,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 21
+              }
+            ]
+          }
+        }
+      },
+      "job": "GENAVSAM"
+    },
+    {
+      "case": "genapp-lgtestc1",
+      "cics": {
+        "scenario": "update",
+        "files": {
+          "<USRHLQ>.GENAPP.KSDSCUST": {
+            "reclen": 225,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 10
+              }
+            ],
+            "compare": true
+          }
+        },
+        "shows": {
+          "ERRFLD": "Customer details updated"
+        }
+      },
+      "feeds": {
+        "<USRHLQ>.GENAPP.KSDSCUST": {
+          "step": "genapp-genavsam-idcams",
+          "dd": "CUSTDATA.DDOUT",
+          "recode": "cp037"
+        }
+      }
+    },
+    {
+      "case": "genapp-lgtestp1",
+      "cics": {
+        "scenario": "update",
+        "files": {
+          "<USRHLQ>.GENAPP.KSDSPOLY": {
+            "reclen": 64,
+            "keys": [
+              {
+                "offset": 0,
+                "length": 21
+              }
+            ],
+            "compare": true
+          }
+        },
+        "shows": {
+          "ERP1FLD": "Motor Policy Updated"
+        }
+      },
+      "feeds": {
+        "<USRHLQ>.GENAPP.KSDSPOLY": {
+          "step": "genapp-genavsam-idcams",
+          "dd": "POLYDATA.DDOUT",
+          "recode": "cp037"
+        },
+        "DB2 GENASA1.CUSTOMER": {
+          "step": "genapp-lgtestc1",
+          "dd": "DB2 GENASA1.CUSTOMER"
+        },
+        "DB2 GENASA1.CUSTOMER_SECURE": {
+          "step": "genapp-lgtestc1",
+          "dd": "DB2 GENASA1.CUSTOMER_SECURE"
+        }
+      }
+    }
+  ],
+  "notes": "GenApp's VSAM side (#11324). ONE-WAY cycle (owner ruling 2026-12-24): the estate ships no batch job that reads what an online program wrote, so data crosses from batch to online only. (1) Batch: GENAVSAM loads KSDSCUST and KSDSPOLY from the shipped text files (see genapp-job-genavsam). (2) Online: SSC1 (LGTESTC1, option 4) updates customer 5: LGUCVS01 reads that customer's record in the KSDS GENAVSAM loaded and rewrites it; without the record the screen shows an error. (3) Online: SSP1 (LGTESTP1, option 4) updates motor policy 3 of customer 5 the same way in KSDSPOLY. Every record of both files is compared after each task. `recode`: GENAVSAM's records are cp037 text and the online cases' data page is ASCII. The two tasks' Db2 tables start from their cases' own seed, the INSERTs of base/cntl/db2cre.jcl: this chain shows nothing about GENADB2, which is its own case (genapp-job-s4-db2). Assumed here: which online task follows and what is typed. Db2 is Db2 for Linux, not Db2 for z/OS; the oracle is GnuCOBOL plus the CICS stub."
+}

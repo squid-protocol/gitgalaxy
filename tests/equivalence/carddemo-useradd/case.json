@@ -205,6 +205,28 @@
    }
   },
   {
+   "name": "pf3-linked-with-commarea",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CU01",
+    "CDEMO-FROM-PROGRAM": "COUSR01C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COUSR1A": {
+     "FNAMEI": "GRACE",
+     "LNAMEI": "HOPPER",
+     "USERIDI": "USER0099",
+     "PASSWDI": "COBOL123",
+     "USRTYPEI": "U"
+    }
+   },
+   "link_entry": true,
+   "why": "#11193: the facade's byte-carrying LINK entry (PF3: XCTL), where the program name it registers is checked"
+  },
+  {
    "name": "pf4-clear",
    "aid": "DFHPF4",
    "commarea": {

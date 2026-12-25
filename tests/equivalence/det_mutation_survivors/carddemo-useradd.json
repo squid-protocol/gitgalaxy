@@ -6680,58 +6680,6 @@
    ]
   },
   {
-   "id": "e8b1a8cd59",
-   "op": "LIT",
-   "line": 685,
-   "before": "CicsTask task = region.linked(\"COUSR01C\", request);",
-   "after": "CicsTask task = region.linked(\"XOUSR01C\", request);",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 685: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "848a9bdd85",
-   "op": "LIT",
-   "line": 686,
-   "before": "region.run(task, \"COUSR01C\", this::runTask);",
-   "after": "region.run(task, \"XOUSR01C\", this::runTask);",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 686: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "8e373c3bd4",
-   "op": "LIT",
-   "line": 692,
-   "before": "CicsTask task = region.linked(\"COUSR01C\", request, area);",
-   "after": "CicsTask task = region.linked(\"XOUSR01C\", request, area);",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 692: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "f67f80e2f8",
-   "op": "LIT",
-   "line": 693,
-   "before": "region.run(task, \"COUSR01C\", this::runTask);",
-   "after": "region.run(task, \"XOUSR01C\", this::runTask);",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 693: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "2325849482",
    "op": "DEL",
    "line": 695,

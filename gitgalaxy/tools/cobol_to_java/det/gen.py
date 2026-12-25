@@ -2942,12 +2942,33 @@ class Gen:
         lt = self.lift(target)
         if lt:
             return self.move_lifted(src, lt)
+        spliced = self.move_into_lifted(src, target)
+        if spliced is not None:
+            return spliced
         ls = self.lift(src)
         if ls and ls[0] == "X":  # a String sender: as an alphanumeric item of its length
             return f"Cobol.move({ls[1]}, {self.field_expr(target)}, CS);"
         if ls and self.resolve(target).category in ("NUMERIC", "NUMERIC-EDITED"):  # a number into a numeric item
             return f"Cobol.move({self.num(src)}, {self.field_expr(target)}, CS);"
         return self._move(src, target)
+
+    def move_into_lifted(self, src, target: E.Ref) -> str | None:
+        """#10822: an item MOVEd into a reference modification of a typed String item: the MOVE into those characters
+        (Cobol.moveTextInto), so the item stays typed. None: not that shape. A String sender keeps the path that
+        reads it as typed (a number is read as bytes either way), and a family view (proto `variants`) keeps its
+        bytes."""
+        if target.refmod is None or target.subscripts or not isinstance(src, E.Ref):
+            return None
+        ls = self.lift(src)
+        if ls is not None and ls[0] == "X":
+            return None
+        lt = self.lift(E.Ref(target.name, target.qualifiers))
+        if lt is None or lt[0] != "X" or self._family_of(lt[2]) is not None:
+            return None
+        start, length = target.refmod
+        span = f"{self.int_expr(start)}, {'null' if length is None else self.int_expr(length)}"
+        with self.reading():
+            return f"{lt[1]} = Cobol.moveTextInto({lt[1]}, {self.field_expr(src)}, {span}, CS);"
 
     def move_float(self, src, target: E.Ref) -> str:
         """A MOVE with a COMP-1 / COMP-2 sender or receiver (#4271): numbers only -- into a float, a numeric

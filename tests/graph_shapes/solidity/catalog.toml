@@ -52,10 +52,8 @@ id = "IMP-SOL-005"
 kind = "import"
 title = "import of a package that is not in the repository"
 shape = "import:import+package"
-status = "gap"
-issue = 10718
+status = "supported"
 expect = []
-observed = ["contracts/Main.sol -> contracts/Helper.sol"]
 [case.files]
 "contracts/Main.sol" = "import \"@vendor/other/Helper.sol\";\n"
 "contracts/Helper.sol" = "library Helper {}\n"
@@ -161,6 +159,66 @@ expect = []
 [case.files]
 "contracts/Main.sol" = "contract Main {\n    function importFile(string memory path) internal {\n        \n    }\n    function go() public {\n        importFile(\"./Helper.sol\");\n    }\n}\n"
 "contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-019"
+kind = "import"
+title = "import of an unscoped package that is not in the repository"
+shape = "import:import+bare"
+status = "supported"
+expect = []
+[case.files]
+"contracts/Main.sol" = "import \"hardhat/Helper.sol\";\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-020"
+kind = "import"
+title = "import placed by remappings.txt"
+shape = "import:import+package"
+status = "supported"
+expect = ["contracts/Main.sol -> deps/oz/src/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import \"@oz/Helper.sol\";\n"
+"remappings.txt" = "@oz/=deps/oz/src/\n"
+"deps/oz/src/Helper.sol" = "library Helper {}\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-021"
+kind = "import"
+title = "import placed by the remappings of foundry.toml"
+shape = "import:import+bare"
+status = "supported"
+expect = ["contracts/Main.sol -> deps/oz/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import \"oz/Helper.sol\";\n"
+"foundry.toml" = "[profile.default]\nremappings = [\"oz/=deps/oz/\"]\n"
+"deps/oz/Helper.sol" = "library Helper {}\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-022"
+kind = "import"
+title = "import of a library by Foundry's lib/name/src layout"
+shape = "import:import+bare"
+status = "supported"
+expect = ["contracts/Main.sol -> lib/forge-std/src/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import \"forge-std/Helper.sol\";\n"
+"lib/forge-std/src/Helper.sol" = "library Helper {}\n"
+"contracts/Helper.sol" = "library Helper {}\n"
+
+[[case]]
+id = "IMP-SOL-023"
+kind = "import"
+title = "import from a source root that is not the project root"
+shape = "import:import+bare"
+status = "supported"
+expect = ["contracts/Main.sol -> contracts/interfaces/Helper.sol"]
+[case.files]
+"contracts/Main.sol" = "import \"interfaces/Helper.sol\";\n"
+"contracts/interfaces/Helper.sol" = "library Helper {}\n"
 
 [[case]]
 id = "CALL-SOL-001"

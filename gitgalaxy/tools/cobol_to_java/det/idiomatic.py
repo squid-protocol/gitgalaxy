@@ -1267,9 +1267,6 @@ _EDITED_FIXED = re.compile(r"^([+-]?)((?:Z[Z,]*)?)(9[9,]*(?:\.9+)?|\.9+)([+-]?)"
 
 
 # The PICTURE shapes ``String.format`` writes whole: a fixed plus before 9's, and a floating sign or Z's before one 9.
-_PLUS_NINES = re.compile(r"\+9+")
-_FLOATING_NINE = re.compile(r"(?:\+{2,}|-{2,})9")
-_SUPPRESSED_NINE = re.compile(r"Z+9")
 
 
 def _expanded_picture(picture: str) -> str:
@@ -1283,13 +1280,13 @@ def _edited_format(picture: str, width: int, blank_when_zero: bool) -> tuple[str
     pic = _expanded_picture(picture)
     if blank_when_zero or len(pic) != width or not 1 < width <= 18:
         return None
-    if _PLUS_NINES.fullmatch(pic):
-        high = 10 ** (width - 1) - 1
+    rest = width - 1
+    high = 10**rest - 1
+    if pic == "+" + "9" * rest:
         return f"%+0{width}d", -high, high
-    if _FLOATING_NINE.fullmatch(pic):
-        high = 10 ** (width - 1) - 1
+    if width > 2 and pic in ("+" * rest + "9", "-" * rest + "9"):
         return f"%{'+' if pic[0] == '+' else ''}{width}d", -high, high
-    if _SUPPRESSED_NINE.fullmatch(pic):
+    if pic == "Z" * rest + "9":
         return f"%{width}d", 0, 10**width - 1  # a negative value loses its sign: the runtime
     return None
 

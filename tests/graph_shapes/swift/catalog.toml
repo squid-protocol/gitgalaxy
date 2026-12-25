@@ -367,7 +367,7 @@ expect = ["Sources/main.swift:<module> -> Sources/Helper.swift:make"]
 id = "CALL-SW-027"
 kind = "call"
 title = "call in a static property initialiser"
-shape = "call:selector+in-field-init"
+shape = "call:selector"
 status = "supported"
 expect = ["Sources/Main.swift:<module> -> Sources/Helper.swift:make"]
 [case.files]
@@ -378,7 +378,7 @@ expect = ["Sources/Main.swift:<module> -> Sources/Helper.swift:make"]
 id = "CALL-SW-028"
 kind = "call"
 title = "a call in a computed property is not the module's (dropped, never a wrong caller)"
-shape = "call:selector+in-getter"
+shape = "call:selector+in-accessor"
 status = "supported"
 expect = []
 [case.files]

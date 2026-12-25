@@ -853,6 +853,16 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1640,
+    "n_family": 34,
+    "n_oracle": 33,
+    "pinned": true,
+    "precision": 0.971,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "test": {
     "corpus": "flutter/flutter@75910740753 packages/flutter/test/widgets",
     "functions": 3235,
@@ -1603,6 +1613,16 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 628,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
+   },
    "io": {
     "corpus": "language-crucible v1.9.0",
     "functions": 628,
@@ -2342,6 +2362,16 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1721,
+    "n_family": 1,
+    "n_oracle": 1,
+    "pinned": true,
+    "precision": 0.0,
+    "recall": 0.0,
+    "status": "both"
+   },
    "io": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1722,
@@ -2647,6 +2677,16 @@
     "precision": 0.812,
     "recall": 1.0,
     "status": "ok"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 4341,
+    "n_family": 4,
+    "n_oracle": 1,
+    "pinned": true,
+    "precision": 0.25,
+    "recall": 1.0,
+    "status": "over-counts"
    },
    "import": {
     "corpus": "language-crucible v1.9.0",

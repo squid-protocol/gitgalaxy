@@ -159,6 +159,17 @@ language.
 ## The parser cell (#11125)
 
 `tests/tools/family_oracle_ts.py` reads this contract from the parse tree
-(`def_freeze_hits`) for c, cpp, csharp, go, java, rust and typescript; the
-measured cells are in `tests/family_validity_baseline.json`. It scores function
-bodies only, so file-scope and class-level constants are not measured.
+(`def_freeze_hits`) for c, cpp, csharp, go, java, rust, typescript, javascript,
+dart and php, and `tests/tools/family_oracle.py` reads it from `ast` for python;
+the measured cells are in `tests/family_validity_baseline.json`. It scores
+function bodies only, so file-scope and class-level constants are not measured
+(nor is kotlin, whose `const val` cannot sit in a body).
+
+On language-crucible v1.9.0 (functions with a lock: parser / rule):
+
+| language | parser | rule | what the disagreement is |
+|---|---|---|---|
+| dart | 33 | 34 | one constructor whose `const` is in its initialiser list, outside the body |
+| python | 1 | 4 | the rule counts `frozenset` used as a type name (an annotation, `isinstance`) |
+| php | 1 | 1 | different functions: the rule misses `define(..)` and counts `final function` (C2) |
+| javascript | 0 | 0 | no instance: unmeasured, not agreement |

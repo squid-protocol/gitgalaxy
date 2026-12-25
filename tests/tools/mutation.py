@@ -728,6 +728,11 @@ def baseline_cobol_outputs(case: dict[str, Any], work: Path, fault: dict[str, An
     if fault is not None:
         fired = work / "FAULTS"
         outs["FAULTS"] = fired.read_bytes() if fired.is_file() else b""
+    import equivalence as eq
+
+    if fault is None and eq.runs_second(case):  # #11415: the second run's, as run_cobol carries them
+        outs = eq.Outputs(outs)
+        outs.second = baseline_cobol_outputs(eq.second_case(case), work / "second")
     return outs
 
 
@@ -1034,6 +1039,7 @@ class _DirectContext:
         sysout = out / "SYSOUT"
         sysout.unlink(missing_ok=True)
         (out / "FAULTS").unlink(missing_ok=True)
+        shutil.rmtree(out / "second", ignore_errors=True)  # #11415: never an earlier mutant's
         props = extra_props
         mvswait = out / "mvswait.out"  # #11193: the wait value a CALL 'MVSWAIT' passes (Mvswait.java)
         mvswait.unlink(missing_ok=True)
@@ -1071,6 +1077,13 @@ class _DirectContext:
         for extra in ("RETURN-CODE", "ABEND"):
             if extra in read:
                 read[extra] = read[extra].strip()
+        import equivalence as eq
+
+        if eq.runs_second(self.case):
+            import equivalence_java as ej
+
+            read = eq.Outputs(read)
+            read.second = ej.read_second(self.case, out)
         return 0, read
 
     def _run_facade(self, session: Any, worker: _MutantWorker, m_id: str, area: Path,

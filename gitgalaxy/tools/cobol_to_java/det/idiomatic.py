@@ -1217,8 +1217,10 @@ _EDITED_DECL = re.compile(
     r"^    private final Field (\w+) = (Field\.numericEdited\([\w.]+(?:\(\))?, \d+, .*\));$", re.MULTILINE
 )
 # The PICTURE shapes whose zero is written here: a floating sign, or a fixed sign either side of Z's and 9's.
-_EDITED_FLOATING = re.compile(r"(\+{2,}|-{2,})(9+(?:\.9+)?)")
-_EDITED_FIXED = re.compile(r"([+-]?)((?:Z[Z,]*)?)((?:9[9,]*)?(?:\.9+)?)([+-]?)")
+# Both anchored (an unanchored search would retry every start), and the digit part of the fixed one is required, so
+# its two signs are never adjacent. ``_edited_zero`` has refused a PICTURE with no ``9`` before either is tried.
+_EDITED_FLOATING = re.compile(r"^(\+{2,}|-{2,})(9+(?:\.9+)?)")
+_EDITED_FIXED = re.compile(r"^([+-]?)((?:Z[Z,]*)?)(9[9,]*(?:\.9+)?|\.9+)([+-]?)")
 
 
 def _edited_zero(picture: str, blank_when_zero: bool) -> str | None:

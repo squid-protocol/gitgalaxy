@@ -1,0 +1,3 @@
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+Derived from AWS CardDemo COBDATFT.asm and app/maclib/COCDATFT.mac (Apache License 2.0),
+with exact explicit lengths on CLC COINPDT+4(1),=C'-' and MVC COERMSG(13),=C'INVALID INPUT'.

@@ -1301,7 +1301,7 @@ def _dart_namespace_imports(code: str) -> dict[str, str]:
 # #10711: a top-level `const x = @import("file.zig");`. Zig forbids any other declaration from shadowing a top-level
 # one, so every `x.f()` in the file names that module. A member import (`@import(..).T`) is not the module.
 _ZIG_IMPORT_CONST = re.compile(
-    r'^(?:pub[ \t]{1,40})?const[ \t]{1,40}([A-Za-z_][A-Za-z0-9_]{0,80})[ \t]{0,40}=[ \t]{0,40}'
+    r"^(?:pub[ \t]{1,40})?const[ \t]{1,40}([A-Za-z_][A-Za-z0-9_]{0,80})[ \t]{0,40}=[ \t]{0,40}"
     r'@import\([ \t]{0,40}"([^"\n]{1,300}\.zig)"[ \t]{0,40}\)[ \t]{0,40};',
     re.M,
 )

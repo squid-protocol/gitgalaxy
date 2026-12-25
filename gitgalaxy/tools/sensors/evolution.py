@@ -62,7 +62,6 @@ ATTRIBUTES = "*.go diff=golang\n*.py diff=python\n*.rs diff=rust\n" + "".join(
 )
 
 HUNK = re.compile(r"^@@ -\S+ \+\S+ @@ ?(.*)$")
-IDENT = re.compile(r"([A-Za-z_]\w*)\s*$")
 FIX = re.compile(
     r"\b(fix|fixes|fixed|bug|regression|crash|leak|overflow|race|deadlock|uaf|null)\b",
     re.I,
@@ -200,12 +199,23 @@ def validate_link_base(url: str) -> str:
     return cleaned
 
 
+def _trailing_ident(text: str) -> str | None:
+    """Return the trailing C identifier in `text` (ignoring trailing whitespace) in linear time."""
+    s = text.rstrip()
+    end = len(s)
+    j = end
+    while j > 0 and (s[j - 1].isalnum() or s[j - 1] == "_"):
+        j -= 1
+    if j < end and (s[j].isalpha() or s[j] == "_"):
+        return s[j:end]
+    return None
+
+
 def func_name(ctx: str, lang: str) -> str | None:
     """Extract the function name from a git unified-diff hunk header context string."""
     if lang == "c":
         i = ctx.find("(")
-        m = IDENT.search(ctx[:i]) if i > 0 else None
-        return m.group(1) if m else None
+        return _trailing_ident(ctx[:i]) if i > 0 else None
     if lang == "go":
         m = re.match(r"^func\s*(?:\([^)]*\)\s*)?(\w+)", ctx)
     elif lang == "python":

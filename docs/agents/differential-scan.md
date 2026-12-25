@@ -85,7 +85,7 @@ audit and diff it yourself:
 # before you work out none of them are yours.
 GITGALAXY_DISABLE_GIT_HISTORY=1 \
 .crucible_venvs/zero_dependency/bin/galaxyscope <language-crucible>/data \
-    --output /tmp/gm/ --file-speed --splicing-speed          # same flags as tests/test_golden_crucible.py
+    --output /tmp/gm/ --file-speed --splicing-speed --emit-gpu  # same flags as tests/test_golden_crucible.py
 python -c "
 import sys; sys.path.insert(0,'tests'); import golden_diff as gd
 g=gd.load_and_sanitize('tests/golden_master_zero_dep_audit')   # split dir, #3384

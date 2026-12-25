@@ -3227,9 +3227,14 @@ class Orchestrator:
                     )
 
             # --- Phase 12.6: GPU Recorder (Destructive Columnar Pivot) ---
-            gpu_output = str(Path(output_file).with_name(f"{Path(output_file).stem}_gpu.json"))
+            # #11655: Opt-in via --emit-gpu (or --gpu-only) so scans that only
+            # consume SARIF / master.db / audit / LLM brief don't pay the
+            # serialization cost for a visualization payload they never open.
+            gpu_output = "Skipped"
+            run_gpu = bool(self.config.get("GPU_ONLY") or (not exclusive_mode and self.config.get("EMIT_GPU")))
 
-            if not exclusive_mode or self.config.get("GPU_ONLY"):
+            if run_gpu:
+                gpu_output = str(Path(output_file).with_name(f"{Path(output_file).stem}_gpu.json"))
                 logger.info(f"GPU: Generating minified payload -> {gpu_output}")
                 # record_mission destructively clears RAM as it pivots
                 payload = self.gpu_recorder.record_mission(
@@ -3266,20 +3271,21 @@ class Orchestrator:
                 self._render_splicing_chart()
 
             # --- THE FINAL CALL TO ACTION (CLI BILLBOARD) ---
-            print("\n" + "=" * 75)
+            if run_gpu:
+                print("\n" + "=" * 75)
 
-            # Windows command prompts crash on emojis, so we strip it for them
-            if sys.platform == "win32":
-                print(" READY FOR VISUALIZATION (100% LOCAL / ZERO UPLOAD)")
-            else:
-                print(" 🌌 READY FOR VISUALIZATION (100% LOCAL / ZERO UPLOAD)")
+                # Windows command prompts crash on emojis, so we strip it for them
+                if sys.platform == "win32":
+                    print(" READY FOR VISUALIZATION (100% LOCAL / ZERO UPLOAD)")
+                else:
+                    print(" 🌌 READY FOR VISUALIZATION (100% LOCAL / ZERO UPLOAD)")
 
-            print("=" * 75)
-            print(" 1. Open your browser to: \033[94m\033[4mhttps://gitgalaxy.io/\033[0m")
-            print(f" 2. Drag and drop '{gpu_output}'")
-            print("\n * PRIVACY SECURED: Your data never leaves your machine.")
-            print("   All architectural rendering executes locally in your browser.")
-            print("=" * 75 + "\n")
+                print("=" * 75)
+                print(" 1. Open your browser to: \033[94m\033[4mhttps://gitgalaxy.io/\033[0m")
+                print(f" 2. Drag and drop '{gpu_output}'")
+                print("\n * PRIVACY SECURED: Your data never leaves your machine.")
+                print("   All architectural rendering executes locally in your browser.")
+                print("=" * 75 + "\n")
 
         except Exception as e:
             logger.critical(f"FATAL_SYSTEM_COLLAPSE: {e!s}", exc_info=True)
@@ -5314,6 +5320,12 @@ def main():
     # --- EXCLUSIVE RECORDER FLAGS ---
     parser.add_argument("--llm-only", action="store_true", default=None, help="Run ONLY the LLM recorder")
     parser.add_argument("--gpu-only", action="store_true", default=None, help="Run ONLY the GPU recorder")
+    parser.add_argument(
+        "--emit-gpu",
+        action="store_true",
+        default=None,
+        help="Emit the <stem>_gpu.json visualization payload for GitGalaxy.io (off by default; #11655)",
+    )
     parser.add_argument("--audit-only", action="store_true", default=None, help="Run ONLY the Audit recorder")
     parser.add_argument("--db-only", action="store_true", default=None, help="Run ONLY the native SQLite recorder")
     parser.add_argument("--sarif-only", action="store_true", default=None, help="Run ONLY the SARIF exporter")
@@ -5454,6 +5466,7 @@ def main():
         "shadow_patch_base": None,
         "llm_only": False,
         "gpu_only": False,
+        "emit_gpu": False,
         "audit_only": False,
         "db_only": False,
         "sarif_only": False,
@@ -5663,6 +5676,7 @@ def main():
             "SHADOW_PATCH_BASE": args.shadow_patch_base,
             "LLM_ONLY": args.llm_only,
             "GPU_ONLY": args.gpu_only,
+            "EMIT_GPU": args.emit_gpu,
             "AUDIT_ONLY": args.audit_only,
             "DB_ONLY": args.db_only,
             "SARIF_ONLY": args.sarif_only,

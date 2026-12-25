@@ -34,17 +34,22 @@ galaxyscope <target> [options]
 | `--output PATH` | Sets where reports go. A path that is an existing directory, or that has no file extension, is treated as a directory and created if needed; the name stem is `<target-name>_galaxy`. Any other path sets the stem: `--output out/scan.json` writes `out/scan_sarif.json` and so on. Without the flag, reports go to the current working directory, not the scanned repository. |
 | `--debug` | Turns on debug-level logging on stderr. |
 
-A default run writes seven reports:
+A default run writes six reports:
 
 | File | Contents | Written alone by |
 | :--- | :--- | :--- |
-| `<stem>_gpu.json` | The payload you drop into the [GitGalaxy.io](https://gitgalaxy.io) viewer | `--gpu-only` |
 | `<stem>_master.db` | The SQLite database | `--db-only` |
 | `<stem>_audit.json` | The forensic audit report | `--audit-only` |
 | `<target-name>_galaxy_llm.md` | The architecture brief | `--llm-only` |
 | `<target-name>_galaxy_graph.sqlite` | The graph database behind the brief | `--llm-only` |
 | `<stem>_sarif.json` | SARIF results | `--sarif-only` |
 | `<stem>_sbom.json` | CycloneDX SBOM | `--sbom-only` |
+
+Opt-in visualization output (off by default):
+
+| File | Contents | Enabled by |
+| :--- | :--- | :--- |
+| `<stem>_gpu.json` | The payload you drop into the [GitGalaxy.io](https://gitgalaxy.io) viewer | `--emit-gpu` (with default reports) or `--gpu-only` (alone) |
 
 The two LLM files keep the target's name even when `--output` sets a stem. No file named plain `<stem>.json` is written.
 
@@ -54,6 +59,7 @@ The two LLM files keep the target's name even when `--output` sets a stem. No fi
 | :--- | :--- |
 | `--llm-only` | Runs only the LLM recorder. It writes a local brief and calls no model. |
 | `--gpu-only` | Runs only the GPU recorder. |
+| `--emit-gpu` | Opts into writing `<stem>_gpu.json` for the [GitGalaxy.io](https://gitgalaxy.io) viewer alongside the default reports. Off by default. Ignored when an exclusive `*-only` flag is set without `--gpu-only`. |
 | `--audit-only` | Runs only the audit recorder. |
 | `--db-only` | Runs only the SQLite recorder. |
 | `--sarif-only` | Runs only the SARIF exporter. |

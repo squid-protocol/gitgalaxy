@@ -1,5 +1,5 @@
 {
- "commit": "e2ded4a38",
+ "commit": "b1195fd7f",
  "components": {
   "capabilities": {
    "groups": [
@@ -1357,7 +1357,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-25T23:25:08Z",
+  "as_of": "2026-12-25T23:54:53Z",
   "core": {
    "closed": 305,
    "open": 14,
@@ -1396,8 +1396,8 @@
   },
   "infra": {
    "closed": 587,
-   "open": 41,
-   "total": 628
+   "open": 42,
+   "total": 629
   },
   "measured": true,
   "milestones": [
@@ -1640,11 +1640,11 @@
     "total": 25
    },
    {
-    "closed": 21,
+    "closed": 25,
     "number": 38,
-    "open": 10,
+    "open": 8,
     "title": "Charisma +10 \ud83d\udcac \u2014 Public Face & Product Presentation",
-    "total": 31
+    "total": 33
    },
    {
     "closed": 2,

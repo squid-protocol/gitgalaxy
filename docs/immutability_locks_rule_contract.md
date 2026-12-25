@@ -116,7 +116,7 @@ number means the rule was already inside the contract.
 | `rust` | 0 | 153 → 40 | C3: `&'static` lifetimes and `*const` pointers are not locks; `const`/`static` items stay; #11125 also drops `static mut`, `const unsafe`/`async`/`extern fn`, const generic parameters, inline `const { }` and `&raw const`. **The inversion's other half: rust's `let` immutability is ambient, and now swift's reads the same way** |
 | `scala` | 3 → 0 | 1151 → 2 | C1: `val` is the ordinary binding, `sealed` a hierarchy lock; `final val` and `immutable.*` stay |
 | `scheme` | 0 | 987 → 0 | C5: datum quotes are literal syntax; `string->immutable-string` stays |
-| `shell` | 0 | 88 → 65 | C3: command position — the 23 dropped were `readonly='readonly'` in echo'd HTML |
+| `shell` | 0 | 88 → 65 → 178 | C3: command position — the 23 dropped were `readonly='readonly'` in echo'd HTML. #11125: `local -r` (the in-function lock) now counts, 113 added; `-f` (a function lock, C2) and `-p` (prints) do not |
 | `solidity` | 0 | 63 → 8 | C2: `view`/`pure` are purity annotations; `constant`/`immutable` stay |
 | `sqlite` | 0 | 1 | unchanged (`STRICT`/`WITHOUT ROWID` are schema rigidity — questionable, recorded residue, no cell) |
 | `swift` | 11 → n/a | 366 → n/a | C1/C4: `let` is the ordinary binding — the issue's headline cell. **None + stated absence** |

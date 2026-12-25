@@ -307,3 +307,8 @@ were re-checked by the author with `kw_flagcheck.py` and they hold.
 - SOP-005 §3: `num_predict`, the plain retry and digest recording are not implemented in `binary_eval.ask` or `radar.cmd_judge`.
 - SOP-005 §4: 47/48 leaves out 2 "unclear" labels on the false-alarm side; signal-v1 used hand-written descriptions, not the
   contract sentences, in 5 languages.
+
+## SOP-005 v3 (2026-12-25)
+
+Owner rulings (chart tier; grey below 30 lines; keep older values still believed correct) and the reconciliation of two
+independent reviews are recorded in section 10 of `model-judged-hit-audit-protocol.md`. Data: suite runs `all1`, `all2`.

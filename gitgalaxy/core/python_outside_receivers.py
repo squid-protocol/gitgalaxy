@@ -118,8 +118,19 @@ def _statement_matches(pattern: re.Pattern[str], text: str) -> Iterator[re.Match
     """The matches that start a statement: a line inside an open bracket (`a, b=1,` of a call) is not one."""
     depth = last = 0
     for m in pattern.finditer(text):
-        depth = max(0, depth + _net_brackets(text[last : m.start()]))
-        last = m.start()
+        pos = m.start()
+        if pos > last:
+            depth = max(
+                0,
+                depth
+                + text.count("(", last, pos)
+                + text.count("[", last, pos)
+                + text.count("{", last, pos)
+                - text.count(")", last, pos)
+                - text.count("]", last, pos)
+                - text.count("}", last, pos),
+            )
+            last = pos
         if not depth:
             yield m
 

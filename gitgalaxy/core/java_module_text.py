@@ -57,14 +57,18 @@ _STATEMENT_WORDS = frozenset(
 _BOUNDARY = frozenset(";{}")
 
 
+_PAREN_RE = re.compile(r"[()]")
+
+
 def _pairs(safe: str) -> dict[int, int]:
     """Each `(` index -> its `)` index, one pass; unbalanced text leaves an opener unpaired."""
     pairs: dict[int, int] = {}
     stack: list[int] = []
-    for i, ch in enumerate(safe):
-        if ch == "(":
+    for m in _PAREN_RE.finditer(safe):
+        i = m.start()
+        if safe[i] == "(":
             stack.append(i)
-        elif ch == ")" and stack:
+        elif stack:
             pairs[stack.pop()] = i
     return pairs
 

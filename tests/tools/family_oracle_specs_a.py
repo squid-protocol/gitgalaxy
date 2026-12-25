@@ -1126,6 +1126,8 @@ class OracleA(TreeSitterOracle):
         if spec.lang == "csharp":
             rows = (fots._FREEZE_FAMILY, fots._POINTER_FAMILY, fots._MUTATION_FAMILY)
             self.families += tuple(fots.Family(*row) for row in rows)
+        if spec.lang in ("kotlin", "scala"):
+            self.families += (fots.Family(*fots._FREEZE_FAMILY),)
         if spec.lang == "swift":
             self.families += (fots.Family(*_SWIFT_TEST_FAMILY),)
         self._sw_file: tuple[bytes, _SwTestFile] | None = None  # likewise for Swift
@@ -1356,9 +1358,10 @@ class OracleA(TreeSitterOracle):
                     add("generics", listed)
                 for token in fots._safety_sites(lang, node):
                     add("safety", token)
-            if lang == "csharp":
+            if lang in ("csharp", "kotlin", "scala"):
                 for token in fots._freeze_sites(lang, node):
                     add("freeze", token)
+            if lang == "csharp":
                 for token in fots._pointer_sites(lang, node):
                     add("pointer", token)
                 for token in fots._mutation_sites(lang, node):

@@ -1540,6 +1540,36 @@ _MOVE_NUMERAL_TEXT_HELPER = """
         else Cobol.move(text, to, CS);
     }
 """
+_COPY_DIGITS_HELPER = """
+    /** Digits into an unsigned DISPLAY number of the same shape; other bytes take the MOVE's own rule. */
+    private static void copyDigits(Field from, Field to) {
+        byte[] bytes = from.raw();
+        if (new String(bytes, CS).matches("[0-9]+")) to.putRaw(bytes);
+        else Cobol.move(from, to, CS);
+    }
+"""
+_MOVE_UNSIGNED_HELPER = """
+    /** A number into an unsigned DISPLAY item, the extra decimals cut; a negative or larger one takes the MOVE's. */
+    private static void moveUnsigned(BigDecimal value, Field to, int decimals, long max) {
+        java.math.BigInteger cut = value.setScale(decimals, java.math.RoundingMode.DOWN).unscaledValue();
+        if (value.signum() < 0 || cut.bitLength() > 62 || cut.longValue() > max) Cobol.move(value, to, CS);
+        else to.putRaw(Long.toString(max + 1 + cut.longValue()).substring(1).getBytes(CS));
+    }
+"""
+_MOVE_OVERPUNCHED_HELPER = """
+    /** A number into a signed DISPLAY item (trailing overpunch), the extra decimals cut; a larger one takes the MOVE's. */
+    private static void moveOverpunched(BigDecimal value, Field to, int decimals, long max) {
+        java.math.BigInteger cut = value.setScale(decimals, java.math.RoundingMode.DOWN).unscaledValue().abs();
+        if (cut.bitLength() > 62 || cut.longValue() > max) {
+            Cobol.move(value, to, CS);
+            return;
+        }
+        String digits = Long.toString(max + 1 + cut.longValue()).substring(1);
+        int last = digits.length() - 1;
+        String overpunch = value.signum() < 0 ? "}JKLMNOPQR" : "{ABCDEFGHI";
+        to.putRaw((digits.substring(0, last) + overpunch.charAt(digits.charAt(last) - '0')).getBytes(CS));
+    }
+"""
 # A COBOL item lifted into a Java BigDecimal.
 _LIFTED_DECIMAL_DECL = re.compile(r"^    private BigDecimal (\w+)(?: = |;)")
 # A COBOL item lifted into a Java whole number, and a move that wraps one in a BigDecimal.
@@ -1633,6 +1663,12 @@ def plain_number_move(java: str) -> tuple[str, int]:
     a reference modification of any item), or a Java ``String``. Text of digits only is that whole number to the
     runtime, whatever the receiver's sign and scale; any other text calls ``Cobol.move``. Kept: binary receivers.
 
+    A lifted ``BigDecimal`` into a DISPLAY number of up to 18 digits writes its digits, the extra decimals cut:
+    ``moveUnsigned(a, b, decimals, max)`` into an unsigned one, ``moveOverpunched(a, b, decimals, max)`` into a signed
+    one with a trailing overpunched sign. A value the PICTURE does not hold, and a negative one into an unsigned item,
+    calls ``Cobol.move``. An unsigned DISPLAY number into one of the same shape that is not a plain byte copy (the two
+    may share storage) is ``copyDigits(a, b)``; non-digits call ``Cobol.move``. Kept: a separate or leading sign.
+
     A constant zero into a numeric-edited item becomes ``b.putRaw(...)`` of what the PICTURE makes of zero."""
     edited = _edited_items(java)
     views, strings = _ref_info(java), _string_names(java)
@@ -1672,6 +1708,24 @@ def plain_number_move(java: str) -> tuple[str, int]:
             return None
         whole.add(_MOVE_SIGNED_HELPER if signed else _MOVE_WHOLE_ITEM_HELPER)
         return f"{'moveSigned' if signed else 'moveWhole'}({sender}, {receiver}, {top})"
+
+    def zoned_digits(sender: str, receiver: str) -> str | None:
+        to = _zoned_receiver(receiver, numbers)
+        if to is None or to[1] > to[0] or not 0 < to[0] <= 18:
+            return None
+        size, scale, signed, leading, separate = to
+        if sender in amounts:
+            if signed and (leading or separate):
+                return None
+            call, helper = "moveUnsigned", _MOVE_UNSIGNED_HELPER
+            if signed:
+                call, helper = "moveOverpunched", _MOVE_OVERPUNCHED_HELPER
+            whole.add(helper)
+            return f"{call}({sender}, {receiver}, {scale}, {_long_literal(10**size - 1)})"
+        if signed or _zoned_receiver(sender, numbers) != to:
+            return None
+        whole.add(_COPY_DIGITS_HELPER)
+        return f"copyDigits({sender}, {receiver})"
 
     def picture(sender: str, receiver: str, name: str | None) -> str | None:
         spec = _edited_receiver(receiver, edited)
@@ -1727,7 +1781,8 @@ def plain_number_move(java: str) -> tuple[str, int]:
         name = wrapped[1] if wrapped and wrapped[1] in lifted else None
         to = _integer_binary_receiver(receiver, declared)
         if to is None:
-            written = display(sender, receiver, name) or picture(sender, receiver, name)
+            written = display(sender, receiver, name) or zoned_digits(sender, receiver)
+            written = written or picture(sender, receiver, name)
             return written or amount(sender, receiver, name) or numeral(sender, receiver)
         if to[0] > 18:
             return None
@@ -1788,6 +1843,9 @@ def plain_number_move(java: str) -> tuple[str, int]:
         _MOVE_WHOLE_ITEM_HELPER,
         _MOVE_SIGNED_HELPER,
         _MOVE_SIGNED_VALUE_HELPER,
+        _COPY_DIGITS_HELPER,
+        _MOVE_UNSIGNED_HELPER,
+        _MOVE_OVERPUNCHED_HELPER,
         _MOVE_BINARY_VALUE_HELPER,
         _MOVE_EDITED_VALUE_HELPER,
         _MOVE_EDITED_ITEM_HELPER,

@@ -485,3 +485,22 @@ def test_a_card_says_what_the_family_counts_and_every_measurement_on_the_cell():
 def test_the_readme_figure_does_not_carry_hover_css():
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, PLANTED)
     assert "hover" not in svg.lower() and 'class="card"' not in svg
+
+
+def test_model_judged_cells_rank_under_a_planted_test_and_stay_grey_until_quotable():
+    lang, fam = LANGUAGES[-1], FAMILIES[-1].key
+    thin = {"n": 12, "real": 3, "corrected_precision": 0.29, "range95": [0.09, 0.53], "audit": "run"}
+    full = thin | {"n": 30, "real": 27, "corrected_precision": 0.86, "audit": "language"}
+    assert not fvc.model_quotable(thin) and fvc.model_quotable(full)
+    assert not fvc.model_quotable(full | {"audit": "run"})  # 30 lines without that language's audit is still grey
+    assert (fvc.model_pct(thin), fvc.model_pct(full)) == (25, 86)  # raw share when thin, audit-corrected when quotable
+    model = {lang: {fam: thin}}
+    assert fvc.cell_state(lang, fam, DEFINED, {}, {}, {}, model)[0] == "model"
+    assert fvc.cell_state(lang, fam, DEFINED, {}, {}, {lang: {fam: {}}}, model)[0] == "planted"
+    svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, model=model)
+    assert ">3/12</text>" in svg and "indicative only" in svg
+    assert fvc.summary(FAMILIES, LANGUAGES, DEFINED, {}, model=model)["model_only"] == 0  # thin: shown, not counted as tested
+    dec = {lang: {fam: {}}}
+    assert fvc.cell_state(lang, fam, DEFINED, {}, dec, {}, model)[0] == "decoy"  # thin never replaces a decoy result
+    assert fvc.cell_state(lang, fam, DEFINED, {}, dec, {}, {lang: {fam: full}})[0] == "model"
+    assert "model-judged" in fvc.render_matrix_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, model=model)

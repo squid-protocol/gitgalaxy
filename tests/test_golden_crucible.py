@@ -73,6 +73,7 @@ def crucible_audit(tmp_path_factory):
             str(output_dir) + os.sep,
             "--file-speed",
             "--splicing-speed",
+            "--emit-gpu",
         ],
         check=True,
         timeout=GOLDEN_SCAN_TIMEOUT,

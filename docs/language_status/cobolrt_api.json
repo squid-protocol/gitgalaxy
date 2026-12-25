@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 177, "types_public": 136, "members": 1574, "members_public": 981, "members_internal": 593},
+  "summary": {"types": 177, "types_public": 136, "members": 1577, "members_public": 984, "members_internal": 593},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -837,8 +837,11 @@
       {"id": "cobolrt.Cobol.move(Field,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.move(String,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.moveAll(String,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.Cobol.moveBinary(Field,int,boolean,boolean,Charset)", "kind": "method", "static": true, "returns": "long", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Cobol.moveFigurative(Figurative,Field,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.moveText(Field,int,Charset)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness"]},
+      {"id": "cobolrt.Cobol.moveTextInto(String,Field,int,Integer,Charset)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.Cobol.moveTextInto(String,String,int,Integer,Charset)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Cobol.multiply(BigDecimal,BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.Cobol.multiply(BigDecimal,Dc)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.Cobol.negate(BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "harness"]},
@@ -848,7 +851,7 @@
       {"id": "cobolrt.Cobol.power(BigDecimal,Dc)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.putBinary(Field,long)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
       {"id": "cobolrt.Cobol.putRawUnsigned(Field,long)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
-      {"id": "cobolrt.Cobol.putText(Field,String,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.Cobol.putText(Field,String,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.rawUnsigned(Field)", "kind": "method", "static": true, "returns": "long", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Cobol.receiverNum(Field,Charset)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
       {"id": "cobolrt.Cobol.recordCharset(Charset)", "kind": "method", "static": true, "returns": "Charset", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"]},
@@ -1045,7 +1048,7 @@
       {"id": "cobolrt.Field.packed(Storage,int,int,int,boolean)", "kind": "method", "static": true, "returns": "cobolrt.Field", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Field.putRaw(byte[])", "kind": "method", "returns": "void", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "harness", "runtime"]},
       {"id": "cobolrt.Field.raw()", "kind": "method", "returns": "byte[]", "visibility": "public", "evidence": ["emitter-dynamic", "model-port", "harness", "runtime"]},
-      {"id": "cobolrt.Field.ref(int,Integer)", "kind": "method", "returns": "cobolrt.Field", "visibility": "public", "evidence": ["det-port", "model-port", "harness"]},
+      {"id": "cobolrt.Field.ref(int,Integer)", "kind": "method", "returns": "cobolrt.Field", "visibility": "public", "evidence": ["det-port", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Field.scale()", "kind": "method", "returns": "int", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "cobolrt.Field.storage()", "kind": "method", "returns": "cobolrt.Storage", "visibility": "public", "evidence": ["det-port", "emitter-dynamic", "model-port", "harness", "runtime"]},
       {"id": "cobolrt.Field.zoned(Storage,int,int,int,boolean,boolean,boolean)", "kind": "method", "static": true, "returns": "cobolrt.Field", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness", "runtime"]}

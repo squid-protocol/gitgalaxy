@@ -1045,7 +1045,8 @@
     "padCopy",
     "insertEdit",
     "fill",
-    "move"
+    "move",
+    "moveBinary"
    ],
    "site": "moveBytes",
    "ibm": {
@@ -1369,7 +1370,8 @@
     "putText",
     "fixedBytes",
     "fit",
-    "moveText"
+    "moveText",
+    "moveTextInto"
    ],
    "ibm": {
     "doc": "cobol-lr",

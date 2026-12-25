@@ -1,5 +1,5 @@
 {
- "commit": "4f7a84246",
+ "commit": "beb401aaf",
  "components": {
   "capabilities": {
    "groups": [
@@ -30,7 +30,7 @@
      "done": null,
      "found": "",
      "group": "COBOL language",
-     "have": "8 tables, 71 rules, 153 test vectors, 162 matrix cells",
+     "have": "8 tables, 71 rules, 167 test vectors, 162 matrix cells",
      "name": "Runtime spec tables",
      "note": "part of the rules above: depth, not extra rules",
      "of": null,
@@ -1357,21 +1357,21 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-25T17:49:08Z",
+  "as_of": "2026-12-25T18:51:59Z",
   "core": {
-   "closed": 303,
-   "open": 16,
+   "closed": 304,
+   "open": 15,
    "total": 319
   },
   "core_last_window": {
-   "closed": 13,
-   "net_closed": 3,
+   "closed": 14,
+   "net_closed": 4,
    "opened": 10
   },
   "core_milestone": {
-   "closed": 55,
+   "closed": 56,
    "number": 28,
-   "open": 2,
+   "open": 1,
    "total": 57
   },
   "epics": {
@@ -1381,7 +1381,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "37 days",
+  "eta": "26 days",
   "frontier": {
    "closed": 172,
    "found_last_window": 16,
@@ -1570,9 +1570,9 @@
     "total": 26
    },
    {
-    "closed": 153,
+    "closed": 154,
     "number": 28,
-    "open": 2,
+    "open": 1,
     "title": "Training Montage \ud83c\udfcb\ufe0f \u2014 Prepping to one-shot our 4th CICS to Java translation attempt",
     "total": 155
    },

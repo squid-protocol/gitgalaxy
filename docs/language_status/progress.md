@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `4f7a84246` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `beb401aaf` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -108,7 +108,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Group | Capability | State | Count | What exists |
 |---|---|---|---|---|
 | COBOL language | Statements and data | Partial | 62 of 117 rules match IBM | statements, numerics, editing, functions, files |
-| COBOL language | Runtime spec tables | Works | no denominator | 8 tables, 71 rules, 153 test vectors, 162 matrix cells (part of the rules above: depth, not extra rules) |
+| COBOL language | Runtime spec tables | Works | no denominator | 8 tables, 71 rules, 167 test vectors, 162 matrix cells (part of the rules above: depth, not extra rules) |
 | COBOL language | Copybook search | Works | no denominator | 17 member layouts the engine and translator both resolve (extensionless and program-extension members, lowercase, nested COPY, OF library, deep directories) |
 | COBOL language | JSON GENERATE / PARSE | Partial | no denominator | translated from IBM's text; GnuCOBOL has no JSON, so no oracle backs it (register X77: ASSUMED) |
 | COBOL language | OS/VS BLL & dynamic CALL | Works | no denominator | BLL cells & SERVICE RELOAD (Era 1) lowered to pointers; dynamic CALL identifier |
@@ -174,12 +174,12 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-25T17:49:08Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-25T18:51:59Z.
 
-- `scope:core`: 16 open, 303 closed.
-- Milestone 28: 2 open, 55 closed.
-- Last 7 days: 10 opened, 13 closed, net +3 closed.
-- ETA (open / net closure rate): **37 days**.
+- `scope:core`: 15 open, 304 closed.
+- Milestone 28: 1 open, 56 closed.
+- Last 7 days: 10 opened, 14 closed, net +4 closed.
+- ETA (open / net closure rate): **26 days**.
 
 ## 5. Gap Atlas
 

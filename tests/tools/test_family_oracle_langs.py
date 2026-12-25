@@ -10,6 +10,7 @@ import json
 import sys
 import textwrap
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -18,6 +19,7 @@ sys.path.insert(0, str(TOOLS.parents[1]))
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(TOOLS.parents[0] / "extraction" / "languages"))
 import family_oracle as fo  # noqa: E402
+import family_oracle_specs_c as fosc  # noqa: E402
 import family_oracle_ts as ts  # noqa: E402
 from _strict_harness import assert_redos_immune  # noqa: E402
 
@@ -1086,6 +1088,15 @@ _FREEZE = [
 @pytest.mark.parametrize(("lang", "src", "want"), _FREEZE, ids=[c[0] for c in _FREEZE])
 def test_oracle_counts_immutability_locks(lang, src, want):
     assert _count(lang, src, "M", "freeze") == want
+
+
+def test_nim_oracle_leaves_a_cut_off_routine_unmatched():
+    # The grammar ends some routines at the doc comment; an unread body is not a count of zero.
+    lines = ["func M(x: int): int =", "  ## Doc.", "  const mask = 8", "", "func N() = discard"]
+    header = SimpleNamespace(start_point=(0, 0), end_point=(0, 21))
+    whole = SimpleNamespace(start_point=(0, 0), end_point=(2, 16))
+    assert fosc._body_cut_off(header, lines)
+    assert not fosc._body_cut_off(whole, lines)
 
 
 # #11125: the raw-address sites of `pointers`; a safe reference, a size type and a return-type arrow are not.

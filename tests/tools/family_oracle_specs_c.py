@@ -851,9 +851,12 @@ def _powershell_freeze(node) -> str | None:
         if item.type == "command_parameter":
             flag = _text(item).rstrip(":").lower()
             in_option = len(flag) >= 3 and "-option".startswith(flag)  # PowerShell takes an unambiguous prefix
-        elif in_option and item.type != "command_argument_sep":
-            if {w.strip(" '\"").lower() for w in _text(item).split(",")} & {"constant", "readonly"}:
-                return f"{name} -Option"
+        elif (
+            in_option
+            and item.type != "command_argument_sep"
+            and {w.strip(" '\"").lower() for w in _text(item).split(",")} & {"constant", "readonly"}
+        ):
+            return f"{name} -Option"
     return None
 
 
@@ -952,6 +955,16 @@ _FREEZE_ONLY = {
 }
 
 
+def _body_cut_off(node, lines: list[str]) -> bool:
+    """True when the next code line is still indented under the routine: the nim grammar ends some routines at the
+    doc comment, so the parser never read the body and the function is left unmatched rather than counted as empty."""
+    indent = node.start_point[1]
+    for line in lines[node.end_point[0] + (node.end_point[1] > 0) :]:
+        if line.strip() and not line.lstrip().startswith("#"):
+            return len(line) - len(line.lstrip()) > indent
+    return False
+
+
 class FreezeOracle(TreeSitterOracle):
     """An oracle whose one family is `def_freeze_hits`."""
 
@@ -964,6 +977,7 @@ class FreezeOracle(TreeSitterOracle):
         if self._parser is None:
             self._parser = fts.get_parser(self.reading.ts_name)
         root = self._parser.parse(text.encode("utf-8", "surrogateescape")).root_node
+        lines = text.split("\n")
         index: dict = {}
         stack = [root]
         while stack:
@@ -972,7 +986,7 @@ class FreezeOracle(TreeSitterOracle):
             if not node.is_named or node.type not in self.reading.functions:
                 continue
             name = self.reading.name(node)
-            if name is None:
+            if name is None or (self.reading.ts_name == "nim" and _body_cut_off(node, lines)):
                 continue
             for line in (node.start_point[0] + 1, name.start_point[0] + 1):
                 index.setdefault((_text(name), line), node)

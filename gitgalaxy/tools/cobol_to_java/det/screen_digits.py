@@ -56,6 +56,8 @@ class _Guarded(F._Flow):
         super().__init__(proc, records)
         self.start = frozenset()
         self.senders = senders  # the bytes a conditional fact is worth holding for
+        self.item: Any
+        self.cond: Any  # its 88 name
         self.item, self.cond = flag if flag else (None, None)
         self.flag_bytes = set(self.bytes_of(self.item)) if flag else set()
 
@@ -164,7 +166,8 @@ class _Guarded(F._Flow):
             name, *qualifiers = [w.strip() for w in _arg(opts["RESP"]).upper().split(" OF ")]
             item = self.resolve(E.Ref(name, qualifiers))
             if item is not None:
-                out = out | {(("RESP", id(item)), 0)}
+                mark: Any = (("RESP", id(item)), 0)  # not a byte: only `never_normal` reads it
+                out = out | {mark}
         return out
 
     def handler(self, label: str) -> None:

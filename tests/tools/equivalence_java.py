@@ -397,6 +397,74 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
     return call, members + defined_java(fj)
 
 
+SECOND_CALL = """
+        if (System.getProperty("gitgalaxy.faults.plan") == null) {
+            secondRun();
+        }"""
+
+
+def second_run_members(case: dict[str, Any], loads: list[str], step: str) -> str:
+    """#11415: a `second_run` case's step once more on the same service instance: the data reseeded from the second
+    run's inputs (in/second, the bytes the COBOL side staged), its outputs, SYSOUT and MVSWAIT under out/second."""
+    import equivalence
+
+    equivalence.second_case(case)  # refuses what is not modelled
+    reset = []
+    for dd, spec in case["datasets"].items():
+        ent = spec.get("entity")
+        if ent:
+            reset.append(f"        {ent[0].lower()}{ent[1:]}Repository.deleteAll();")
+        reset.append(f'        Files.deleteIfExists(datasets.resolve("{dd}"));')
+        if "input" in spec and not ent:
+            reset.append(f'        Files.copy(in.resolve("{dd}.in"), datasets.resolve("{dd}"));')
+    newline = chr(10)
+    return f"""
+    void secondRun() throws IOException {{
+        in = in.resolve("second");
+        out = Files.createDirectories(out.resolve("second"));
+{newline.join(reset)}
+        String sysout = System.getProperty("gitgalaxy.sysout");
+        String mvswait = System.getProperty("gitgalaxy.mvswait.out");
+        System.setProperty("gitgalaxy.sysout", out.resolve("SYSOUT").toString());
+        System.setProperty("gitgalaxy.mvswait.out", out.resolve("MVSWAIT").toString());
+        try {{
+            secondStep();
+        }} finally {{  // a session JVM (--one-jvm) runs on: put the run's own back
+            restore("gitgalaxy.sysout", sysout);
+            restore("gitgalaxy.mvswait.out", mvswait);
+        }}
+    }}
+
+    void secondStep() throws IOException {{
+{newline.join(loads)}
+{step}
+    }}
+
+    static void restore(String name, String value) {{
+        if (value == null) {{
+            System.clearProperty(name);
+        }} else {{
+            System.setProperty(name, value);
+        }}
+    }}
+"""
+
+
+def read_second(case: dict[str, Any], out: Path) -> dict[str, bytes] | None:
+    """What the `second_run` wrote under out/second (#11415), None when the Java side did not run it."""
+    d = out / "second"
+    if not ((d / "RETURN-CODE").is_file() or (d / "ABEND").is_file()):
+        return None
+    files = {dd: d / f"{dd}.out" for dd, spec in case["datasets"].items() if spec.get("compare")}
+    files.update({k: d / k for k in ("RETURN-CODE", "ABEND", "SYSOUT", "MVSWAIT")})
+    read = {k: f.read_bytes() for k, f in files.items() if f.is_file()}
+    read.setdefault("SYSOUT", b"")
+    for k in ("RETURN-CODE", "ABEND"):
+        if k in read:
+            read[k] = read[k].strip()
+    return read
+
+
 def equivalence_test(case: dict[str, Any], svc_text: str = "") -> str:
     """The generated JUnit test that loads, runs and dumps one case (see the module docstring).
     #11612: given the port's service text, the step runs under the OPPOSITE of the profile the program swaps in
@@ -485,6 +553,22 @@ def equivalence_test(case: dict[str, Any], svc_text: str = "") -> str:
         uncoded = f'jvmLeak ? "JVM-PROFILE-LEAK" : {uncoded}'
         on_leak = ('\n        if (jvmLeak) {\n            Files.writeString(out.resolve("ABEND"), "JVM-PROFILE-LEAK");'
                    "\n        }")  # fmt: skip
+    step = f"""        int rc;
+{leak_decl}        try {{
+{run_call}        }} catch (CobolAbend abend) {{  // the step ends ABEND Unnnn, with no return code
+            Files.writeString(out.resolve("ABEND"), {abend_code});
+            return;
+        }} catch (RuntimeException e) {{  // an abend the port did not code as one: never equal to the COBOL's
+            Files.writeString(out.resolve("ABEND"), {uncoded});
+            return;
+        }}
+        Files.writeString(out.resolve("RETURN-CODE"), Integer.toString(rc));{on_leak}
+{chr(10).join(dumps)}"""
+    again, second_members, final = "", "", "final "
+    import equivalence  # lazy: it imports this module
+
+    if equivalence.runs_second(case):
+        again, second_members, final = SECOND_CALL, second_run_members(case, loads, step), ""
     return f"""package {PKG};
 
 import {PKG}.batch.CobolAbend;
@@ -515,8 +599,8 @@ class EquivalenceRunTest {{
     }}
 
     static final Charset TEXT = {common.java_charset(common.data_encoding(case))};
-    final Path in = Path.of(System.getProperty("equivalence.in"));
-    final Path out = Path.of(System.getProperty("equivalence.out"));
+    {final}Path in = Path.of(System.getProperty("equivalence.in"));
+    {final}Path out = Path.of(System.getProperty("equivalence.out"));
     final Path datasets = Path.of(System.getProperty("equivalence.datasets"));
 
     @Autowired {PKG}.service.{svc} {var};
@@ -529,19 +613,9 @@ class EquivalenceRunTest {{
             System.setIn(new java.io.FileInputStream(sysin));
         }}
 {chr(10).join(loads)}
-        int rc;
-{leak_decl}        try {{
-{run_call}        }} catch (CobolAbend abend) {{  // the step ends ABEND Unnnn, with no return code
-            Files.writeString(out.resolve("ABEND"), {abend_code});
-            return;
-        }} catch (RuntimeException e) {{  // an abend the port did not code as one: never equal to the COBOL's
-            Files.writeString(out.resolve("ABEND"), {uncoded});
-            return;
-        }}
-        Files.writeString(out.resolve("RETURN-CODE"), Integer.toString(rc));{on_leak}
-{chr(10).join(dumps)}
+{step}{again}
     }}
-
+{second_members}
     <E> void load(String dd, int reclen, BiFunction<byte[], Charset, E> fromRecord, JpaRepository<E, ?> repo)
             throws IOException {{
         byte[] data = Files.readAllBytes(in.resolve(dd + ".in"));
@@ -2278,6 +2352,7 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
     sysout = area / "out" / "SYSOUT"  # #4056: what the port DISPLAYs (the generated Sysout appends to it)
     sysout.parent.mkdir(parents=True, exist_ok=True)
     sysout.unlink(missing_ok=True)
+    shutil.rmtree(area / "out" / "second", ignore_errors=True)  # #11415: never an earlier run's
     if case.get("db2"):  # the tables as the seed has them, the Db2 repositories on the harness's Db2
         import equivalence_db2
 
@@ -2345,4 +2420,9 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
     for extra in ("RETURN-CODE", "ABEND"):  # a code, not a record: whitespace is not data
         if extra in read:
             read[extra] = read[extra].strip()
+    import equivalence  # lazy: it imports this module
+
+    if equivalence.runs_second(case):
+        read = equivalence.Outputs(read)
+        read.second = read_second(case, out)
     return read

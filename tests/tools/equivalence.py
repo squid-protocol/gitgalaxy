@@ -68,6 +68,15 @@ same COBOL run: the same abend, or the same RETURN-CODE -- the one an int method
 executeX returns runBatch's), 0 for a void method that returns normally -- and every output equal. The evidence
 record counts each as run by the proof (proof_reach).
 
+#11415 -- a batch case's `"second_run"` ({inputs: {DD: path}, why}) runs the step a second time on the SAME
+service instance, after the normal run: the COBOL side loads the program fresh with those inputs (each JCL step
+does), the Java side reseeds its data and calls runBatch again, and the two are compared like any run. It is what
+sees state a port does not restore on entry. A second input equal to the first would see less: state a first run
+that ends the other way (CBTRN02C rejects, then none). The first run must not abend. Not run with a fault plan;
+refused with db2, ims, mq, entries and every non-batch kind. It is part of that case's own proof, not of a job:
+a job step (forged_job, or any step `equivalence_job.load_steps` loads) does not run it, and a port run by another
+launcher (a plain dict of outputs, devin / thirdparty) is compared on the first run only.
+
 A case with `"kind": "cics"` is an online program (#3754, equivalence_cics.py): its
 EXEC CICS is translated to calls into a stub runtime, each scenario (COMMAREA, key
 pressed, screen input) runs as one task on both sides -- the Java as a CicsTask through
@@ -438,6 +447,35 @@ def _shared_program_matches(shared: Path | None, src: Path) -> bool:
     return True
 
 
+class Outputs(dict):
+    """A run's outputs, plus `second`: what the case's `second_run` left (#11415), None when it did not run. An
+    attribute, so a reader that walks the keys (a golden export) sees the normal run only."""
+
+    second: dict[str, bytes] | None = None
+
+
+def runs_second(case: dict[str, Any]) -> bool:
+    """Whether this run of the case has a `second_run`: a forged job step is the job's run, not the case's proof."""
+    return bool(case.get("second_run")) and not case.get("forged_job")
+
+
+def second_case(case: dict[str, Any]) -> dict[str, Any]:
+    """The case its `second_run` runs: the same one, on the second run's inputs."""
+    name, spec = case["name"], case["second_run"]
+    unmodelled = [k for k in ("db2", "ims", "mq", "entries") if case.get(k)]
+    if case.get("kind") not in (None, "batch") or unmodelled:
+        raise SystemExit(f"{name}: `second_run` is modelled for a plain batch case only, not "
+                         f"{', '.join(unmodelled) or case.get('kind')}")  # fmt: skip
+    datasets = dict(case["datasets"])
+    if not spec.get("inputs"):
+        raise SystemExit(f"{name}: `second_run` states no inputs")
+    for dd, path in spec["inputs"].items():
+        if "input" not in datasets.get(dd, {}):
+            raise SystemExit(f"{name}: `second_run` input {dd} is not an input dataset of the case")
+        datasets[dd] = {**datasets[dd], "input": path}
+    return {**{k: v for k, v in case.items() if k != "second_run"}, "datasets": datasets}
+
+
 def run_cobol(
     case: dict[str, Any],
     corpus: Path,
@@ -679,7 +717,12 @@ def run_cobol(
     if fault is not None:
         fired = work / "FAULTS"
         outs["FAULTS"] = fired.read_bytes() if fired.is_file() else b""
-    return outs
+    res = Outputs(outs)
+    if fault is None and runs_second(case):
+        if abend.is_file():
+            raise RuntimeError(f"not runnable faithfully: {case['name']} has a `second_run` and its first run abends")
+        res.second = run_cobol(second_case(case), corpus, work / "second", shared=work, cobol_session=cobol_session)
+    return res
 
 
 def cobol_coverage(case: dict[str, Any], corpus: Path, traces: list[Path], out: Path) -> dict[str, Any] | None:
@@ -816,6 +859,11 @@ def feedback_md(report: dict[str, Any]) -> str:
     if why:
         first["summary"] = "; ".join(why)
         out += _run_feedback("The normal run (the case's own inputs)", first)
+    second = report.get("second_run")
+    if second and not second["ok"]:  # #11415
+        out += ["The second run calls runBatch again on the same service instance, with the data reseeded: the "
+                "COBOL side loads the program fresh.", ""]  # fmt: skip
+        out += _run_feedback("The second run", second)
     for e in report.get("environments", [])[1:]:
         if not e.get("ok"):
             out += [f"### JVM environment {e['name']} ({e['locale']}, {e['tz']}): differs from the COBOL", ""]
@@ -904,6 +952,29 @@ def accept_unsigned_positive(a: bytes, b: bytes) -> tuple[bytes, bytes, int]:
 
 def compare_run(case: dict[str, Any], corpus: Path, cobol: dict[str, bytes], java: dict[str, bytes],
                 fault: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
+    """compare_one_run, and for a case's `second_run` (#11415) the same comparison of that run: never with a fault
+    plan, and only for the harness's own Java runner (`Outputs`); a side that did not run it fails."""
+    run = compare_one_run(case, corpus, cobol, java, fault)
+    own = fault is None and runs_second(case) and isinstance(java, Outputs)
+    if not own or cobol.get("ABEND") or java.get("ABEND"):
+        return run  # (a first run that abends on one side only has already failed; run_cobol refuses a COBOL abend)
+    left, right = getattr(cobol, "second", None), getattr(java, "second", None)
+    missing = [side for side, got in (("COBOL", left), ("Java", right)) if got is None]
+    if missing:
+        why = f"second run: the {' and '.join(missing)} side did not run it"
+        run["second_run"] = {"ok": False, "summary": why, "outputs": {}}
+    else:
+        again = run["second_run"] = compare_one_run(second_case(case), corpus, left, right)
+        if again["ok"]:
+            return run
+        why = f"second run: {again['summary']}"
+    run["summary"] = why if run["ok"] else f"{run['summary']}; {why}"
+    run["ok"] = False
+    return run
+
+
+def compare_one_run(case: dict[str, Any], corpus: Path, cobol: dict[str, bytes], java: dict[str, bytes],
+                    fault: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
     """One run of the step on both sides: equal when both abend with the same code, or neither does and their
     RETURN-CODE and every compared output are equal. A fault run also needs the same faults fired on both
     sides, and at least one: a planned fault the run never reaches tested nothing. After an abend the outputs
@@ -1244,6 +1315,8 @@ def main() -> int:
         if i == 0:  # the first environment's outputs are the report's, as before #3821
             report["return_code"], report["outputs"], report["abend"] = run["return_code"], run["outputs"], run["abend"]
             report["sysout"] = run.get("sysout")
+            if "second_run" in run:  # #11415
+                report["second_run"] = run["second_run"]
         report.setdefault("environments", []).append({**env, "ok": run["ok"], "return_code": run["return_code"],
                                                       "outputs": run["outputs"], "abend": run["abend"]})  # fmt: skip
         ok &= run["ok"]
@@ -1293,6 +1366,9 @@ def main() -> int:
         for e in report["environments"]:
             print(f"{case['program']} under {e['name']} ({e['locale']}, {e['tz']}): "
                   f"{'equal to COBOL' if e['ok'] else 'DIFFERS'}")  # fmt: skip
+    if report.get("second_run"):
+        second = report["second_run"]
+        print(f"{case['program']} second run: {'equal' if second['ok'] else 'DIFFERS'} -- {second['summary']}")
     for f in report.get("faults", []):
         print(f"{case['program']} fault {f['name']}: {'equal' if f['ok'] else 'DIFFERS'} -- {f['summary']}")
     for e in report.get("entries", []):

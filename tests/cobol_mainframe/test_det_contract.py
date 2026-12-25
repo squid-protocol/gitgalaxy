@@ -1708,14 +1708,18 @@ def _register_gets(src: str) -> list[str | None]:
         "         LA    2,IN1\nLOOP     GET   (2),REC\n         BCT   3,LOOP\n",
         "         LA    2,IN1\nLOOP     GET   (2),REC\n         JNE   LOOP\n         BR    14\n",
         # forward paths that load the same DCB
-        "         CLI   REC,0\n         BE    ELSE\n         LA    2,IN1\n         B     JOIN\n"
-        "ELSE     LA    2,IN1\nJOIN     GET   (2),REC\n",
+        (
+            "         CLI   REC,0\n         BE    ELSE\n         LA    2,IN1\n         B     JOIN\n"
+            "ELSE     LA    2,IN1\nJOIN     GET   (2),REC\n"
+        ),
         # a copy of the register that holds the DCB
         "         LA    3,IN1\n         LR    2,3\n         GET   (2),REC\n",
         "         LA    3,IN1\n         B     ON\nON       LTR   2,3\n         GET   (2),REC\n",
         # a subroutine whose callers agree
-        "         LA    2,IN1\n         BAS   14,SUB\n         LA    2,IN1\n         BAL   14,SUB\n"
-        "         BR    14\nSUB      GET   (2),REC\n         BR    14\n",
+        (
+            "         LA    2,IN1\n         BAS   14,SUB\n         LA    2,IN1\n         BAL   14,SUB\n"
+            "         BR    14\nSUB      GET   (2),REC\n         BR    14\n"
+        ),
         # dead code and data after a branch do not reach the label
         "         LA    2,IN1\n         B     ON\n         LA    2,IN2\nW        DS    F\nON       GET   (2),REC\n",
     ],
@@ -1728,8 +1732,10 @@ def test_a_register_value_is_followed_across_labels_and_branches(body: str) -> N
     "body",
     [
         # paths disagree, or one of them leaves the register unknown
-        "         CLI   REC,0\n         BE    ELSE\n         LA    2,IN1\n         B     JOIN\n"
-        "ELSE     LA    2,IN2\nJOIN     GET   (2),REC\n",
+        (
+            "         CLI   REC,0\n         BE    ELSE\n         LA    2,IN1\n         B     JOIN\n"
+            "ELSE     LA    2,IN2\nJOIN     GET   (2),REC\n"
+        ),
         "         CLI   REC,0\n         BE    JOIN\n         LA    2,IN1\nJOIN     GET   (2),REC\n",
         # the loop body clobbers the register, calls out, or counts in it
         "         LA    2,IN1\nLOOP     GET   (2),REC\n         L     2,SAVE\n         B     LOOP\n",
@@ -1748,8 +1754,10 @@ def test_a_register_value_is_followed_across_labels_and_branches(body: str) -> N
         "         LA    2,IN1\n         BAS   14,SUB\n         GET   (2),REC\nSUB      BR    14\n",
         # only dead code, or a caller that disagrees
         "         LA    2,IN1\n         B     ON\n         GET   (2),REC\nON       BR    14\n",
-        "         LA    2,IN1\n         BAS   14,SUB\n         LA    2,IN2\n         BAS   14,SUB\n"
-        "         BR    14\nSUB      GET   (2),REC\n         BR    14\n",
+        (
+            "         LA    2,IN1\n         BAS   14,SUB\n         LA    2,IN2\n         BAS   14,SUB\n"
+            "         BR    14\nSUB      GET   (2),REC\n         BR    14\n"
+        ),
     ],
 )
 def test_a_register_whose_paths_disagree_or_cannot_be_traced_is_left_unresolved(body: str) -> None:

@@ -1,5 +1,5 @@
 {
- "commit": "5d86a7749",
+ "commit": "58253b42d",
  "components": {
   "capabilities": {
    "groups": [
@@ -892,7 +892,7 @@
      "closed": 28,
      "closed_caught": 6349,
      "closed_survived": 4985,
-     "equivalent": 5815,
+     "equivalent": 5826,
      "l5": 28,
      "measured": 42,
      "mutants": 75064,
@@ -1031,7 +1031,7 @@
     "closed": 49,
     "closed_caught": 9974,
     "closed_survived": 9638,
-    "equivalent": 13420,
+    "equivalent": 13431,
     "l5": 49,
     "measured": 92,
     "mutants": 137858,
@@ -1357,7 +1357,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-25T21:30:25Z",
+  "as_of": "2026-12-25T22:41:05Z",
   "core": {
    "closed": 305,
    "open": 14,
@@ -1465,9 +1465,9 @@
     "total": 206
    },
    {
-    "closed": 88,
+    "closed": 89,
     "number": 12,
-    "open": 3,
+    "open": 2,
     "title": "Yes, but can it go faster...?",
     "total": 91
    },

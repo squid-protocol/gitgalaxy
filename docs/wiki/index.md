@@ -172,6 +172,8 @@ This is a curated subset for first-time visitors, not the complete page list -- 
 * [08-40: Evolution Report — Comments](08-40-evolution-comments.md)
 * [08-41: Evolution Report — Kinds of Functions](08-41-evolution-function-types.md)
 * [08-42: Evolution Report — Self-Check](08-42-evolution-self-check.md)
+* [08-43: Evolution Report — Where It Stands Now](08-43-evolution-stands-now.md)
+* [08-44: Evolution Report — Pace-of-Growth Stage Label](08-44-evolution-stage.md)
 
 ### 🗄️ The Cookbook (Applied Use Cases)
 * [Audit Local AI Models](cookbook/audit-local-ai-models.md)

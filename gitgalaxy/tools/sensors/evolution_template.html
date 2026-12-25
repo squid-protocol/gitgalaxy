@@ -89,6 +89,8 @@ section {
 .chart-svg text { fill: var(--fg2); font-family: var(--font-body); font-size: 11px; }
 .chart-svg .gridline { stroke: var(--grid); stroke-width: 1; }
 .chart-svg .axisline { stroke: var(--line); stroke-width: 1; }
+.chart-svg .tag-line { stroke: var(--fg3); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.65; }
+.chart-svg .tag-label { fill: var(--fg3); font-size: 9.5px; }
 .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .stat { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 2px solid var(--line); }
 .stat b { font-family: var(--font-head); font-size: 26px; line-height: 1.1; font-weight: 600; }
@@ -110,6 +112,10 @@ td.num, th.num { text-align: right; padding-right: 14px; }
 .tablewrap td:nth-child(2) { word-break: break-word; font-size: 12.5px; color: var(--fg2); }
 #checkTable td:nth-child(2) { word-break: normal; font-size: 13.5px; color: var(--fg); min-width: 160px; }
 .inbar { display: inline-block; height: 8px; border-radius: 2px; background: var(--s1); vertical-align: middle; }
+.hop { display: grid; grid-template-columns: 165px 1fr 84px; gap: 8px 12px; align-items: center; font-size: 13px; color: var(--fg2); }
+.hoptrack { position: relative; height: 14px; background: var(--grid); border-radius: 3px; }
+.hoptrack div { position: absolute; left: 0; top: 0; bottom: 0; background: var(--s1); border-radius: 3px; }
+.hoptrack u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--fg); text-decoration: none; }
 .example {
   background: var(--grid); border-radius: 8px; padding: 12px 14px;
   font-size: 14px; color: var(--fg2); display: grid; gap: 4px; max-width: 80ch;
@@ -138,6 +144,10 @@ details.how[open] summary { margin-bottom: 6px; }
 .pill.warn { border-color: var(--s2); }
 .pill.fail { background: var(--s2); color: #fff; border-color: var(--s2); }
 .warnbox { border: 1px solid var(--s2); border-left-width: 4px; border-radius: 8px; padding: 10px 14px; max-width: 82ch; font-size: 14px; }
+.stagebox { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; max-width: 82ch; }
+.stagebox > div { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.stagebox b { font-family: var(--font-head); font-size: 22px; }
+.facts { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; max-width: 82ch; }
 .spark { width: 96px; height: 24px; display: block; }
 .stack { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .spectrum-wrap { display: grid; grid-template-columns: 1fr 180px; gap: 14px; align-items: start; }
@@ -183,6 +193,21 @@ footer { color: var(--fg3); font-size: 12.5px; max-width: 80ch; }
   <a class="more" data-wiki="08-31-evolution-report" href="#">What this report measures and how →</a>
 </section>
 
+<section id="now" hidden>
+  <div class="sec-head"><h2>Where it stands now</h2><span class="chip strong"><i></i>Strong · facts read from the data, no prediction</span></div>
+  <div class="stagebox" id="stageBox" hidden>
+    <div><span class="kicker">Stage</span><b id="stageLabel"></b><span class="chip explor"><i></i>Exploratory</span></div>
+    <p id="stageText"></p>
+    <details class="how"><summary>How the stage is decided</summary><p id="stageRule"></p><a class="more" data-wiki="08-44-evolution-stage" href="#">Stage label methodology →</a></details>
+  </div>
+  <ul class="facts" id="factList"></ul>
+  <details class="how"><summary>Facts as data, for an assistant or a script</summary>
+    <p><button class="tog" id="copyFacts">Copy facts as JSON</button> <span id="copyNote" class="cap"></span></p>
+    <pre id="factsJson" style="max-height:260px;overflow:auto;font-size:12px;background:var(--grid);padding:10px;border-radius:8px;white-space:pre-wrap"></pre>
+  </details>
+  <a class="more" data-wiki="08-43-evolution-stands-now" href="#">What these facts are and how they are read →</a>
+</section>
+
 <section id="hubs" hidden>
   <div class="sec-head"><h2 data-base="Hubs">Hubs</h2><span class="chip moderate"><i></i>Moderate · call graph from scans (lower bound)</span></div>
   <div class="warnbox" id="cgWarn" hidden></div>
@@ -197,6 +222,7 @@ footer { color: var(--fg3); font-size: 12.5px; max-width: 80ch; }
 <section id="growth" hidden>
   <div class="sec-head"><h2 data-base="Growth">Growth</h2><span class="chip strong"><i></i>Strong · from the scans</span></div>
   <div class="fig"><h3>How big the code base is</h3><div class="box tall" id="cSize" role="img" aria-label="Functions in the code base per scan"></div><p class="cap">Functions found by the scan at each snapshot.</p></div>
+  <div class="fig" id="gifFig" hidden><h3>The call graph over time</h3><img id="gifImg" alt="Animation of the call graph growing over the scans" style="max-width:100%;border-radius:8px;border:1px solid var(--line)"><p class="cap">Call graph animation embedded offline from the provided GIF (capped at 9 MB).</p></div>
   <div class="stack">
     <div class="fig" id="birthsFig" hidden><h3>What the growth is made of</h3><div class="box" id="cBirths" role="img" aria-label="New and removed functions per scan"></div><div class="legend"><span><i style="background:var(--s1)"></i>New code</span><span><i style="background:var(--s4b)"></i>Moved in</span><span><i style="background:var(--s2)"></i>Removed</span><span><i style="background:var(--s4)"></i>Moved out</span></div><p class="cap">Above zero: new functions. Below: removed functions. "Moved" means the same name reappears in another file.</p></div>
     <div class="fig" id="langFig" hidden><h3>Language mix over time</h3><div class="spectrum-wrap"><div class="box tall" id="cLang" role="img" aria-label="Share of code lines by language over time"></div><div class="side-legend" id="langLegend"></div></div><p class="cap">Share of code lines by language at each scan (eight largest today; rest grouped).</p></div>
@@ -269,6 +295,7 @@ footer { color: var(--fg3); font-size: 12.5px; max-width: 80ch; }
   <div id="repairsEmpty" class="empty" hidden></div>
   <div class="grid2" id="repairsGrid">
     <div class="fig"><h3>How long fixes took</h3><div class="box" id="cLag" role="img" aria-label="Histogram of time from cause to fix"></div><p class="cap" id="lagCap"></p></div>
+    <div class="fig" id="hopFig" hidden><h3>How close fixes land to the change that caused them</h3><div class="hop" id="hops"></div><p class="cap">Compared with same-sized functions in the same file (95% bootstrap CI). The vertical line is 1.0 (chance); 2.0 means twice as likely as chance.</p></div>
   </div>
   <div class="fig" id="causeFig">
     <h3>What kind of change caused the fixes</h3>
@@ -504,9 +531,23 @@ if (!DATA.pairs || DATA.pairs < 30) {
       : `${pct(otherShare)} fit no verb.`);
 
   const sf = DATA.same_function_overall;
+  if (DATA.radius) {
+    const lab = { either1: "Within 1 call, any direction", either2: "Within 2 calls", callers1: "Callers (1 call)", callees1: "Callees (1 call)" };
+    const hs = ["either1", "either2", "callers1", "callees1"].map(k => [lab[k], DATA.radius[k]]).filter(h => h[1]);
+    if (hs.length) {
+      el("hopFig").hidden = false;
+      el("hops").innerHTML = hs
+        .map(
+          ([l, h]) =>
+            `<span>${esc(l)}</span><div class="hoptrack"><div style="width:${((100 * Math.min(h.ratio, 2.6)) / 2.6).toFixed(1)}%"></div><u style="left:${(100 / 2.6).toFixed(1)}%"></u></div><b style="color:var(--fg)">${h.ratio.toFixed(2)}x</b>`
+        )
+        .join("");
+    }
+  }
   el("example").innerHTML =
     `<div><code>Day 1</code> function B changes.</div>` +
-    `<div><code>Later</code> a bug appears (median ${Math.round(DATA.lag_median_days)} days here). The fix edits B itself in ${esc(pct(sf))} of the cases in this repository.</div>`;
+    `<div><code>Later</code> a bug appears (median ${Math.round(DATA.lag_median_days)} days here). The fix edits B itself in ${esc(pct(sf))} of the cases in this repository.</div>` +
+    (DATA.radius && DATA.radius.either2 ? `<div>When it does not, the fix is about ${DATA.radius.either2.ratio.toFixed(1)} times as likely as chance to land within two calls of B.</div>` : "");
 
   const rows = DATA.cause_types
     .filter(r => r.cause !== "other" && r.pairs >= 30 && r.same_function != null)
@@ -590,6 +631,41 @@ if (SCK && SCK.rows && SCK.rows.length) {
   }
 }
 
+// Where it stands now (facts first)
+const F = DATA.facts;
+if (F && F.sentences && F.sentences.length) {
+  el("now").hidden = false;
+  const ST = F.stage;
+  if (ST) {
+    el("stageBox").hidden = false;
+    el("stageLabel").textContent = ST.label.charAt(0).toUpperCase() + ST.label.slice(1);
+    const ind = ST.indicators;
+    el("stageText").textContent =
+      `${ST.summary}. The code base grew ${(100 * ind.growth_per_year).toFixed(1)}% a year over the last three years; ` +
+      `each function was edited ${ind.edits_per_function_per_year.toFixed(2)} times a year on average; ` +
+      `${pct(ind.fix_share_last_year)} of last year's edits were fixes and ${pct(ind.sweep_share_last_year)} were sweeps; ` +
+      (ind.untouched_share != null ? pct(ind.untouched_share) + " of older functions were untouched for four quarters. " : "") +
+      `The project is ${F.age_years} years old.`;
+    el("stageRule").textContent = ST.rule;
+  }
+  el("factList").innerHTML = F.sentences
+    .filter(t => !t.startsWith("Stage (exploratory)"))
+    .map(t => `<li>${esc(t)}</li>`)
+    .join("");
+  el("factsJson").textContent = JSON.stringify(F, null, 1);
+  el("copyFacts").onclick = () => {
+    const txt = JSON.stringify(F, null, 1);
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(
+        () => { el("copyNote").textContent = "Copied."; },
+        () => { el("copyNote").textContent = "Select and copy the text below."; }
+      );
+    } else {
+      el("copyNote").textContent = "Select and copy the text below.";
+    }
+  };
+}
+
 // Scan-mode sections: hubs, growth, lifetimes, function types, comments
 function sparkSvg(vals) {
   const w = 96, h = 24, mx = Math.max(...vals, 1);
@@ -638,6 +714,10 @@ if (HB && HB.now && HB.now.callers && HB.now.callers.length) {
 
 if (lastQ) {
   el("growth").hidden = false;
+  if (DATA.gif_data_uri) {
+    el("gifFig").hidden = false;
+    el("gifImg").src = DATA.gif_data_uri;
+  }
   if (Q.length >= 2) {
     el("birthsFig").hidden = false;
     const births = Q.slice(1).reduce((a, q) => a + (q.births_new_code || 0), 0);
@@ -801,7 +881,28 @@ function drawAxes(svg, W, H, pad, labels, yMax, yFmt) {
   }
 }
 
-function drawLineChart(containerId, labels, values, colorVar, yFmt, maxOverride) {
+function drawReleaseMarkers(svg, W, H, pad, labels, releases) {
+  if (!releases || !releases.length || !labels.length) return;
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+  const idxMap = new Map(labels.map((l, i) => [l, i]));
+  let lastX = -999;
+  releases.forEach(r => {
+    const idx = idxMap.get(r.quarter);
+    if (idx == null) return;
+    const x = labels.length === 1 ? pad.l + pw / 2 : pad.l + (pw * idx) / (labels.length - 1);
+    if (x - lastX < 28) return;
+    lastX = x;
+    const ln = svgEl("line", { x1: x.toFixed(1), x2: x.toFixed(1), y1: pad.t, y2: pad.t + ph, class: "tag-line" });
+    ln.appendChild(svgEl("title", {}, `${r.tag} (${r.date})`));
+    svg.appendChild(ln);
+    const tx = svgEl("text", { x: (x + 2).toFixed(1), y: pad.t + 10, class: "tag-label" }, r.tag.slice(0, 12));
+    tx.appendChild(svgEl("title", {}, `${r.tag} (${r.date})`));
+    svg.appendChild(tx);
+  });
+}
+
+function drawLineChart(containerId, labels, values, colorVar, yFmt, maxOverride, releases) {
   const box = el(containerId);
   if (!box) return;
   box.innerHTML = "";
@@ -832,10 +933,11 @@ function drawLineChart(containerId, labels, values, colorVar, yFmt, maxOverride)
       svg.appendChild(c);
     });
   }
+  drawReleaseMarkers(svg, W, H, pad, labels, releases);
   box.appendChild(svg);
 }
 
-function drawStackedArea(containerId, labels, seriesList, yFmt, maxOverride) {
+function drawStackedArea(containerId, labels, seriesList, yFmt, maxOverride, releases) {
   const box = el(containerId);
   if (!box) return;
   box.innerHTML = "";
@@ -881,6 +983,7 @@ function drawStackedArea(containerId, labels, seriesList, yFmt, maxOverride) {
       svg.appendChild(p);
     });
   }
+  drawReleaseMarkers(svg, W, H, pad, labels, releases);
   box.appendChild(svg);
 }
 
@@ -1001,7 +1104,7 @@ let workMode = "abs";
 function render() {
   if (lastQ) {
     const ql = Q.map(q => q.label);
-    drawLineChart("cSize", ql, Q.map(q => q.functions), "--s1", v => fmt(v), null);
+    drawLineChart("cSize", ql, Q.map(q => q.functions), "--s1", v => fmt(v), null, DATA.releases);
     if (Q.length >= 2) {
       const q1 = Q.slice(1);
       drawDivergingBarChart(
@@ -1107,7 +1210,8 @@ function render() {
       }),
     })),
     v => (workMode === "abs" ? fmt(v) : Math.round(v) + "%"),
-    workMode === "share" ? 100 : null
+    workMode === "share" ? 100 : null,
+    DATA.releases
   );
   drawLineChart("cAuthors", gl, gqUse.map(q => q.authors), "--s1", v => fmt(v), null);
   drawLineChart("cTop", gl, gqUse.map(q => 100 * q.top_author_share), "--s2", v => Math.round(v) + "%", 100);

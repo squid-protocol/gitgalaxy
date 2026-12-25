@@ -42,25 +42,52 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.core.source_text import decode_bytes
-from gitgalaxy.tools.sensors import evolution_scans, evolution_self_check
+from gitgalaxy.tools.sensors import evolution_extras, evolution_facts, evolution_scans, evolution_self_check
 
 SCHEMA_VERSION = 1
-PARSER_VERSION = "3"
+PARSER_VERSION = "4"
 
 FORTRAN_EXTS: tuple[str, ...] = (".f", ".F", ".f90", ".F90", ".f95", ".F95", ".for", ".FOR")
+JS_EXTS: tuple[str, ...] = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts")
+COBOL_EXTS: tuple[str, ...] = (".cbl", ".cob", ".cpy", ".CBL", ".COB", ".CPY")
 EXTS: dict[str, tuple[str, ...]] = {
     "c": (".c", ".h", ".cc", ".cpp", ".hpp"),
     "go": (".go",),
     "python": (".py",),
     "rust": (".rs",),
     "fortran": FORTRAN_EXTS,
+    "java": (".java",),
+    "csharp": (".cs",),
+    "javascript": JS_EXTS,
+    "php": (".php",),
+    "ruby": (".rb",),
+    "perl": (".pl", ".pm"),
+    "cobol": COBOL_EXTS,
 }
+_EXT_TO_LANG: dict[str, str] = {ext: lang for lang, exts in EXTS.items() for ext in exts}
 
 # git names a hunk's function only for lines at column 0 unless the language's diff driver is on:
 # without it a Python or Rust method edit gets the class name (or none) and is lost.
-ATTRIBUTES = "*.go diff=golang\n*.py diff=python\n*.rs diff=rust\n" + "".join(
-    f"*{e} diff=fortran\n" for e in FORTRAN_EXTS
+ATTRIBUTES = (
+    "*.go diff=golang\n"
+    "*.py diff=python\n"
+    "*.rs diff=rust\n"
+    "*.java diff=java\n"
+    "*.cs diff=csharp\n"
+    "*.php diff=php\n"
+    "*.rb diff=ruby\n"
+    "*.pl diff=perl\n"
+    "*.pm diff=perl\n"
+    + "".join(f"*{e} diff=fortran\n" for e in FORTRAN_EXTS)
+    + "".join(f"*{e} diff=js\n" for e in JS_EXTS)
+    + "".join(f"*{e} diff=cobol\n" for e in COBOL_EXTS)
 )
+_JS_XFUNCNAME = (
+    r"^[ \t]*((export[ \t]+)?(default[ \t]+)?(async[ \t]+)?function[ \t]+[A-Za-z_$][A-Za-z0-9_$]*|"
+    r"(const|let|var)[ \t]+[A-Za-z_$][A-Za-z0-9_$]*[ \t]*=|"
+    r"(public|private|protected|static|async)[ \t]+[A-Za-z_$][A-Za-z0-9_$]*[ \t]*\()"
+)
+_COBOL_XFUNCNAME = r"^[ ]{0,7}[A-Za-z0-9][A-Za-z0-9-]*([ \t]+SECTION)?\."
 
 HUNK = re.compile(r"^@@ -\S+ \+\S+ @@ ?(.*)$")
 FIX = re.compile(
@@ -80,7 +107,16 @@ COMMENT: dict[str, re.Pattern[str]] = {
     "python": re.compile(r"^\s*(#|\"\"\"|'''|$)"),
     "rust": re.compile(r"^\s*(//|/\*|\*|$)"),
     "fortran": re.compile(r"^(?:[cC*](?:\s|$)|\s*!|\s*$)"),
+    "java": re.compile(r"^\s*(/\*|\*(\s|/|$)|//|$)"),
+    "csharp": re.compile(r"^\s*(/\*|\*(\s|/|$)|//|$)"),
+    "javascript": re.compile(r"^\s*(/\*|\*(\s|/|$)|//|$)"),
+    "php": re.compile(r"^\s*(/\*|\*(\s|/|$)|//|#|$)"),
+    "ruby": re.compile(r"^\s*(#|$)"),
+    "perl": re.compile(r"^\s*(#|$)"),
+    "cobol": re.compile(r"^(?:.{6}[*/]|\s*\*|\s*$)"),
 }
+_VERSION_TAG_RE = re.compile(r"^(?:v|ver|rel(?:ease)?[-_]?)?\d+(?:\.\d+){0,3}$", re.I)
+_MAJOR_TAG_RE = re.compile(r"^(?:v|ver|rel(?:ease)?[-_]?)?\d+(?:\.0){0,2}$", re.I)
 
 VERBS: dict[str, frozenset[str]] = {
     "feature": frozenset(
@@ -212,17 +248,45 @@ def _trailing_ident(text: str) -> str | None:
     return None
 
 
+def ext_to_lang(path: str) -> str | None:
+    """Map a file path's extension to its supported evolution language key."""
+    idx = path.rfind(".")
+    if idx < 0:
+        return None
+    return _EXT_TO_LANG.get(path[idx:])
+
+
+def exts_for_lang(lang: str) -> tuple[str, ...]:
+    """Return tracked file extensions for `lang` (or all supported languages when `lang == 'all'`)."""
+    if lang == "all":
+        return tuple(ext for exts in EXTS.values() for ext in exts)
+    return EXTS[lang]
+
+
 def func_name(ctx: str, lang: str) -> str | None:
     """Extract the function name from a git unified-diff hunk header context string."""
-    if lang == "c":
+    if lang in ("c", "java", "csharp"):
         i = ctx.find("(")
         return _trailing_ident(ctx[:i]) if i > 0 else None
     if lang == "go":
         m = re.match(r"^func\s*(?:\([^)]*\)\s*)?(\w+)", ctx)
-    elif lang == "python":
+    elif lang in ("python", "ruby"):
         m = re.search(r"\bdef\s+(\w+)", ctx)
     elif lang == "fortran":
         m = re.search(r"\b(?:subroutine|function|program|module)\s+(\w+)", ctx, re.I)
+    elif lang == "php":
+        m = re.search(r"\bfunction\s+&?(\w+)", ctx)
+    elif lang == "perl":
+        m = re.search(r"\bsub\s+(\w+)", ctx)
+    elif lang == "javascript":
+        m = re.search(r"\bfunction\s+([A-Za-z_$]\w*)", ctx)
+        if not m:
+            m = re.search(r"\b(?:const|let|var)\s+([A-Za-z_$]\w*)\s*=", ctx)
+        if not m:
+            i = ctx.find("(")
+            return _trailing_ident(ctx[:i]) if i > 0 else None
+    elif lang == "cobol":
+        m = re.match(r"^\s*([A-Za-z0-9][A-Za-z0-9-]*)(?:\s+SECTION)?\.", ctx, re.I)
     else:
         m = re.search(r"\bfn\s+(\w+)", ctx)
     return m.group(1) if m else None
@@ -379,14 +443,51 @@ def _clean_diff_path(raw: str) -> str:
     return p
 
 
+def load_releases(repo: Path, min_ct: int, max_ct: int, max_tags: int = 16) -> list[dict[str, str]]:
+    """Read git tags within `[min_ct, max_ct]` for timeline markers, capped to at most `max_tags`."""
+    try:
+        raw = _git(repo, "tag", "-l", "--sort=creatordate", "--format=%(refname:short)\t%(creatordate:unix)")
+    except RuntimeError:
+        return []
+    all_tags: list[tuple[int, str]] = []
+    for line in raw.splitlines():
+        tag, sep, ts_s = line.partition("\t")
+        if not sep or not tag or not ts_s.strip().isdigit():
+            continue
+        ts = int(ts_s.strip())
+        if min_ct <= ts <= max_ct:
+            all_tags.append((ts, tag))
+    if not all_tags:
+        return []
+    ver_tags = [(ts, t) for ts, t in all_tags if _VERSION_TAG_RE.fullmatch(t)]
+    chosen = ver_tags if ver_tags else all_tags
+    if len(chosen) > max_tags:
+        majors = [(ts, t) for ts, t in chosen if _MAJOR_TAG_RE.fullmatch(t)]
+        if 2 <= len(majors) <= max_tags:
+            chosen = majors
+        else:
+            step = max(1, len(chosen) // max_tags)
+            chosen = chosen[::step][:max_tags]
+    return [
+        {
+            "tag": tag,
+            "date": datetime.fromtimestamp(ts, UTC).strftime("%Y-%m-%d"),
+            "quarter": qlabel(ts),
+        }
+        for ts, tag in chosen
+    ]
+
+
 def diff_pass(repo: Path, lang: str, cache_dir: Path, name: str) -> dict[str, dict[str, Any]]:
     """Stream one `git log -p -U0` pass over code paths; cached as gzip JSON with atomic writes.
 
     The cache key covers HEAD, language, parser version and rule tables so a stale cache is never reused.
     """
     head = _git(repo, "rev-parse", "HEAD").strip()
+    exts = exts_for_lang(lang)
+    comment_patterns = [COMMENT[k].pattern for k in sorted(COMMENT)] if lang == "all" else [COMMENT[lang].pattern]
     key_payload = json.dumps(
-        [head, lang, PARSER_VERSION, list(EXTS[lang]), COMMENT[lang].pattern, HUNK.pattern],
+        [head, lang, PARSER_VERSION, list(exts), comment_patterns, HUNK.pattern],
         separators=(",", ":"),
     ).encode("utf-8")
     key = hashlib.sha256(key_payload).hexdigest()[:16]
@@ -400,8 +501,6 @@ def diff_pass(repo: Path, lang: str, cache_dir: Path, name: str) -> dict[str, di
         except (OSError, ValueError):
             pass
 
-    exts = EXTS[lang]
-    cm = COMMENT[lang]
     pathspec = ["--", *(f"*{e}" for e in exts)]
     attrs = cache_dir / "diff_attributes"
     attrs_tmp = cache_dir / f"diff_attributes.{os.getpid()}.tmp"
@@ -414,6 +513,10 @@ def diff_pass(repo: Path, lang: str, cache_dir: Path, name: str) -> dict[str, di
         "core.quotepath=off",
         "-c",
         f"core.attributesFile={attrs}",
+        "-c",
+        f"diff.js.xfuncname={_JS_XFUNCNAME}",
+        "-c",
+        f"diff.cobol.xfuncname={_COBOL_XFUNCNAME}",
         "-C",
         str(repo),
         "log",
@@ -429,6 +532,7 @@ def diff_pass(repo: Path, lang: str, cache_dir: Path, name: str) -> dict[str, di
     data: dict[str, dict[str, Any]] = {}
     sha: str | None = None
     cur: str | None = None
+    cur_lang: str | None = None
     old: str | None = None
     new: str | None = None
     in_header = False
@@ -438,12 +542,12 @@ def diff_pass(repo: Path, lang: str, cache_dir: Path, name: str) -> dict[str, di
         for raw_line in proc.stdout:
             line = decode_bytes(raw_line)
             if line.startswith("\x1dC "):
-                sha, cur, in_header = line[3:].strip(), None, False
+                sha, cur, cur_lang, in_header = line[3:].strip(), None, None, False
                 data[sha] = {"funcs": set(), "add": 0, "rem": 0, "nc": 0, "files": set()}
             elif sha is None:
                 continue
             elif line.startswith("diff --git "):
-                cur, old, new, in_header = None, None, None, True
+                cur, cur_lang, old, new, in_header = None, None, None, None, True
             elif in_header and line.startswith("--- "):
                 old = _clean_diff_path(line[4:])
                 old = old[2:] if old.startswith("a/") else old
@@ -455,20 +559,21 @@ def diff_pass(repo: Path, lang: str, cache_dir: Path, name: str) -> dict[str, di
                     in_header = False
                     path = new if new and new != "/dev/null" else old
                     cur = path if path and path.endswith(exts) else None
+                    cur_lang = (ext_to_lang(cur) if lang == "all" else lang) if cur else None
                     if cur:
                         data[sha]["files"].add(cur)
-                if cur:
+                if cur and cur_lang:
                     m = HUNK.match(line.rstrip("\r\n"))
-                    n = func_name(m.group(1), lang) if m else None
+                    n = func_name(m.group(1), cur_lang) if m else None
                     if n:
                         data[sha]["funcs"].add((cur, n))
-            elif cur and not in_header and line[:1] in "+-":
+            elif cur and cur_lang and not in_header and line[:1] in "+-":
                 d = data[sha]
                 if line[0] == "+":
                     d["add"] += 1
                 else:
                     d["rem"] += 1
-                if not cm.match(line[1:]):
+                if not COMMENT[cur_lang].match(line[1:]):
                     d["nc"] += 1
     finally:
         proc.stdout.close()
@@ -569,12 +674,15 @@ def _build_git_core(
     lang: str,
     cache_dir: Path,
     link_base: str = DEFAULT_LINK_BASE,
+    *,
+    blame_n: int = 0,
+    blame_timeout: float = 120.0,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Compute the git-only evolution report dictionary and internal lookup structures for REPO."""
     validate_name(name)
     link_base = validate_link_base(link_base)
-    if lang not in EXTS:
-        raise ValueError(f"unsupported language {lang!r}; choose from {', '.join(EXTS)}")
+    if lang != "all" and lang not in EXTS:
+        raise ValueError(f"unsupported language {lang!r}; choose 'all' or from {', '.join(EXTS)}")
 
     commits = load_commits(repo)
     if not commits:
@@ -596,6 +704,20 @@ def _build_git_core(
         and s not in trailer_fix
         and FIX.search(c["subject"])
     ]
+    blame_info: dict[str, Any] | None = None
+    blamed: dict[str, str] = {}
+    sampled_set: set[str] = set()
+    if blame_n > 0:
+        bp, sampled_set, blame_info = evolution_extras.blame_sample(
+            repo,
+            exts_for_lang(lang),
+            unnamed,
+            commits,
+            blame_n,
+            timeout_seconds=blame_timeout,
+        )
+        blamed = dict(bp)
+        pairs = list(dict.fromkeys([*pairs, *bp]))
     cited = {i for _, i in pairs}
 
     cat: dict[str, str] = {}
@@ -614,7 +736,12 @@ def _build_git_core(
         elif FMT.search(subj):
             cat[s] = "formatting, docs, licence (subject)"
         elif FIX.search(subj):
-            cat[s] = "fix, cause not searched"
+            if s in blamed:
+                cat[s] = "fix, cause by blame"
+            elif s in sampled_set:
+                cat[s] = "fix, no cause found"
+            else:
+                cat[s] = "fix, cause not searched"
         elif c["all_test"]:
             cat[s] = "tests only"
         elif d["nc"] == 0 and (d["add"] + d["rem"]) > 0:
@@ -634,19 +761,19 @@ def _build_git_core(
     n_commits = len(commits)
     commits_with_functions = sum(1 for s in commits if nf[s] > 0)
 
+    min_ct = min(c["ct"] for c in commits.values())
+    max_ct = max(c["ct"] for c in commits.values())
     out: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "name": name,
         "lang": lang,
         "generated": datetime.now(UTC).strftime("%Y-%m-%d"),
         "mode": "git-only",
-        "span": [
-            qlabel(min(c["ct"] for c in commits.values())),
-            qlabel(max(c["ct"] for c in commits.values())),
-        ],
+        "span": [qlabel(min_ct), qlabel(max_ct)],
         "commits": n_commits,
         "commits_with_functions": commits_with_functions,
         "function_edits": total_edits,
+        "releases": load_releases(repo, min_ct, max_ct),
     }
 
     comp_e: collections.Counter[str] = collections.Counter()
@@ -673,7 +800,7 @@ def _build_git_core(
         "reported_by_share": _mean_bool([c["reported_by"] for c in commits.values()]),
         "named_pairs": len(named),
         "unnamed_fix_like": len(unnamed),
-        "blame": None,
+        "blame": blame_info,
         "fix_like_subject_share": _mean_bool([bool(FIX.search(c["subject"])) for c in commits.values()]),
     }
 
@@ -776,8 +903,12 @@ def _build_git_core(
         "subject_only_fixes": len(unnamed),
         "trailer_habit": len(trailer_fix) >= 0.02 * n_commits,
     }
-    out["blame_complete"] = len(unnamed) == 0 or len(named) > 0.5 * max(len(unnamed) + len(trailer_fix), 1)
-    out["size_bands_basis"] = "named"
+    out["blame_complete"] = (
+        (blame_n == 0 and len(unnamed) == 0)
+        or bool(blame_info and blame_info["coverage"] >= 0.999)
+        or (blame_n == 0 and len(named) > 0.5 * max(len(unnamed) + len(trailer_fix), 1))
+    )
+    out["size_bands_basis"] = "named" if blame_n == 0 else "named + blame sample (understates)"
 
     qs: collections.OrderedDict[str, dict[str, Any]] = collections.OrderedDict()
     for s, c in sorted(commits.items(), key=lambda kv: kv[1]["ct"]):
@@ -844,9 +975,21 @@ def build_report(
     db: Path | None = None,
     snapshots: str | None = None,
     validate: bool = True,
+    blame_n: int = 0,
+    blame_timeout: float = 120.0,
+    compute_radius: bool = False,
+    gif: Path | None = None,
 ) -> dict[str, Any]:
-    """Compute the full evolution report (git-only, or enriched with `--db` / `--snapshots`)."""
-    out, internal = _build_git_core(repo, name, lang, cache_dir, link_base=link_base)
+    """Compute the full evolution report (git-only, or enriched with `--db` / `--snapshots` / optional extras)."""
+    out, internal = _build_git_core(
+        repo,
+        name,
+        lang,
+        cache_dir,
+        link_base=link_base,
+        blame_n=blame_n,
+        blame_timeout=blame_timeout,
+    )
     db_path = db
     if snapshots:
         db_path = evolution_scans.build_snapshots(repo, snapshots, cache_dir, name)
@@ -854,6 +997,12 @@ def build_report(
         snaps = evolution_scans.load_snapshots(db_path, repo)
         out = evolution_scans.scan_series(out, snaps, internal, repo)
         last_snap = snaps[-1]
+        if compute_radius:
+            out["radius"] = evolution_extras.repair_radius(internal["pairs"], internal["diff"], last_snap["db"])
+            if out["radius"] is None:
+                out["radius_note"] = (
+                    "Not enough matched fix/cause pairs with call-graph coverage to compute repair radius."
+                )
         scan_rows, base = evolution_self_check.scan_checks(
             repo,
             last_snap["commit"],
@@ -869,6 +1018,19 @@ def build_report(
         }
         if base is not None:
             out["baseline_check"] = base
+    elif compute_radius:
+        out["radius"] = None
+        out["radius_note"] = "Repair radius requires --db or --snapshots (needs the call graph)."
+
+    if gif is not None:
+        uri, nbytes, note = evolution_extras.load_gif(gif)
+        if uri is not None:
+            out["gif_data_uri"] = uri
+            out["gif_bytes"] = nbytes
+        if note is not None:
+            out["gif_note"] = note
+
+    out["facts"] = evolution_facts.build_facts(out, internal)
     return out
 
 
@@ -889,21 +1051,29 @@ def render_html(data: dict[str, Any]) -> str:
     return tpl.replace("__TITLE__", safe_title).replace("__DATA__", payload)
 
 
-def write_outputs(data: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
-    """Atomically write `<name>_evolution.json` and `<name>_evolution.html`."""
+def write_outputs(data: dict[str, Any], out_dir: Path) -> tuple[Path, Path, Path | None]:
+    """Atomically write `<name>_evolution.json`, `<name>_evolution.html`, and `<name>_facts.json`."""
     out_dir.mkdir(parents=True, exist_ok=True)
     name = validate_name(data["name"])
     json_path = out_dir / f"{name}_evolution.json"
     html_path = out_dir / f"{name}_evolution.html"
 
     json_tmp = json_path.with_suffix(f".{os.getpid()}.tmp")
-    json_tmp.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+    json_data = {k: v for k, v in data.items() if k != "gif_data_uri"}
+    json_tmp.write_text(json.dumps(json_data, indent=1) + "\n", encoding="utf-8")
     os.replace(json_tmp, json_path)
 
     html_tmp = html_path.with_suffix(f".{os.getpid()}.tmp")
     html_tmp.write_text(render_html(data), encoding="utf-8")
     os.replace(html_tmp, html_path)
-    return json_path, html_path
+
+    facts_path: Path | None = None
+    if "facts" in data and data["facts"] is not None:
+        facts_path = out_dir / f"{name}_facts.json"
+        facts_tmp = facts_path.with_suffix(f".{os.getpid()}.tmp")
+        facts_tmp.write_text(json.dumps(data["facts"], indent=1) + "\n", encoding="utf-8")
+        os.replace(facts_tmp, facts_path)
+    return json_path, html_path, facts_path
 
 
 def _default_name(repo: Path) -> str:
@@ -921,8 +1091,8 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--lang",
         default="auto",
-        choices=("auto", *EXTS.keys()),
-        help="primary code language to track (default: auto-detect from tracked files)",
+        choices=("auto", "all", *EXTS.keys()),
+        help="primary code language to track, 'all' for multi-language, or 'auto' (default: auto-detect dominant language)",
     )
     p.add_argument(
         "--out",
@@ -949,6 +1119,40 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
         "--no-validate",
         action="store_true",
         help="skip the scan self-check against an independent tree-sitter parse",
+    )
+    p.add_argument(
+        "--blame",
+        type=int,
+        default=0,
+        metavar="N",
+        help=(
+            "optional: sample up to N unnamed fix-like commits with parallel `git blame -w -M` to find causes "
+            "(adds cause links when a project omits Fixes: trailers; cost: seconds to minutes, zero extra dependencies)"
+        ),
+    )
+    p.add_argument(
+        "--blame-timeout",
+        type=float,
+        default=120.0,
+        metavar="SECONDS",
+        help="time budget in seconds for --blame sampling (default: 120)",
+    )
+    p.add_argument(
+        "--radius",
+        action="store_true",
+        help=(
+            "optional (requires --db or --snapshots): compute 1-hop/2-hop/caller/callee repair radius with 95%% "
+            "bootstrap CIs against same-file similar-sized functions (cost: seconds, zero extra dependencies)"
+        ),
+    )
+    p.add_argument(
+        "--gif",
+        type=Path,
+        metavar="FILE",
+        help=(
+            "optional: embed a call-graph GIF (e.g. from historical-call-graph-gif) in Growth if <= 9 MB; "
+            "fails soft with a warning if missing or too large (cost: up to 9 MB added to HTML, zero extra dependencies)"
+        ),
     )
     p.add_argument(
         "--link-base",
@@ -986,8 +1190,12 @@ def run(args: argparse.Namespace) -> int:
             db=args.db,
             snapshots=args.snapshots,
             validate=not args.no_validate,
+            blame_n=args.blame,
+            blame_timeout=args.blame_timeout,
+            compute_radius=args.radius,
+            gif=args.gif,
         )
-        json_path, html_path = write_outputs(data, args.out)
+        json_path, html_path, facts_path = write_outputs(data, args.out)
     except (RuntimeError, OSError, ValueError) as exc:
         print(f"gitgalaxy evolution: {exc}", file=sys.stderr)
         return 2
@@ -1000,5 +1208,5 @@ def run(args: argparse.Namespace) -> int:
         + ", ".join(f"{g} {100 * c[g]:.1f}%" for g in GROUPS)
         + f"; named pairs {data['pairs']:,}; median lag {lag_str}"
     )
-    print(f"wrote {html_path} and {json_path}")
+    print(f"wrote {html_path}, {json_path}" + (f", and {facts_path}" if facts_path else ""))
     return 0

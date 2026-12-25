@@ -10,9 +10,9 @@ description: "Command: gitgalaxy evolution REPO. A one-page, plain-language hist
 > **Summary:** A one-page, offline, plain-language history of a repository: where the work went, sweeps, how quickly repairs arrived, which changes get repaired, and which functions keep needing fixes. It describes the past; it does not forecast bugs.
 
 ## What it shows
-- **Git history only:** activity by kind per quarter, contributors, fixes shipping with tests, sweeps, repairs and their timing, which changes get repaired by size, repeat spots, label quality, and an automated self-check table. Works offline on any C, Go, Python, Rust, or Fortran clone.
-- **With `--db` or `--snapshots`:** adds code-base growth, births and deaths, language mix, age layers, Kaplan-Meier function lifetimes, hubs by callers and centrality, function archetypes and stability, comments, and an independent tree-sitter self-check.
-- **Optional extras (planned):** deterministic facts sheet and stage label, call-graph GIF, repair radius, and blame sampling.
+- **Git history only:** activity by kind per quarter, contributors, fixes shipping with tests, release tag markers, sweeps, repairs and their timing, which changes get repaired by size, repeat spots, label quality, and an automated self-check table. Works offline across C/C++, Go, Python, Rust, Fortran, Java, C#, JavaScript/TypeScript, PHP, Ruby, Perl, and COBOL (or `--lang all` for polyglot repositories).
+- **With `--db` or `--snapshots`:** adds code-base growth, births and deaths, language mix, age layers, Kaplan-Meier function lifetimes, hubs by callers and centrality, function archetypes and stability, comments, an independent tree-sitter self-check, and the deterministic `<name>_facts.json` + exploratory stage label.
+- **Optional extras:** `--blame N` (parallel blame sampling), `--radius` (1-hop/2-hop/caller/callee repair radius with 95% bootstrap CIs), and `--gif FILE` (soft-failing call-graph GIF embedding under 9 MB).
 
 ## Terms and confidence labels
 Every figure carries a confidence label: **Strong** (a counting rule or replicated across projects), **Moderate** (rests on a label with known error, such as fix-like subjects), or **Exploratory** (measured on one or two projects, not yet replicated).

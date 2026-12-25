@@ -764,7 +764,8 @@
     }
    },
    "why": "pays balance 1,234,567,890.12 (ACCT-CURR-BAL S9(10)V99): MOVE to TRAN-AMT S9(9)V99 drops the high digit (234,567,890.12) and the REWRITE keeps 10 integer digits of bal - TRAN-AMT (#5401, port store() digit-count mutants at the TRAN-AMT and ACCT-CURR-BAL stores)"
-  }
+  },
+  {"name": "plain-entry-first-entry", "aid": "DFHENTER", "commarea": {"CDEMO-FROM-TRANID": "CM00", "CDEMO-FROM-PROGRAM": "COMEN01C", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 0}, "plain_entry": true, "why": "#11193: the facade is entered by handleTransaction(transid, request), the overload with no COMMAREA bytes, which only a typed Java caller takes; it runs the program by name"}
  ],
  "notes": "CardDemo's bill payment (transaction CB00, program COBIL00C): an account's balance is read FOR UPDATE and shown; on confirmation the whole balance is paid -- a new transaction (the last id + 1, found by a HIGH-VALUES STARTBR and a READPREV; its timestamps from ASKTIME / FORMATTIME at the task's clock) is WRITEn to TRANSACT and the account REWRITten. Each scenario's files are compared after the task. acctdata.txt is CardDemo's own accounts plus one synthetic account, 00000099999, with a zero balance (written for this case) for 'You have nothing to pay...'. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."
 }

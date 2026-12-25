@@ -636,30 +636,6 @@
    ]
   },
   {
-   "id": "83a7427aa2",
-   "op": "LIT",
-   "line": 701,
-   "before": "region.run(task, \"COMEN01C\", this::runTask);",
-   "after": "region.run(task, \"XOMEN01C\", this::runTask);",
-   "verdict": "equivalent",
-   "reason": "the name given to region.run labels the running program inside the harness; COMEN01C issues no ASSIGN PROGRAM and no statement or recorded event shows it (XCTL and RETURN name their targets themselves)",
-   "tried": [
-    "admin-user-option-1",
-    "invalid-key-receive-fails",
-    "no-commarea-pf3",
-    "option-10-everything-typed",
-    "option-11-xctl-fails",
-    "option-2-full-commarea",
-    "option-past-table-all-typed",
-    "pf1-is-invalid",
-    "pf15-is-invalid",
-    "pf3-full-commarea",
-    "pf3-receive-fails",
-    "pf3-xctl-fails",
-    "pf5-everything-typed"
-   ]
-  },
-  {
    "id": "e3e6a87951",
    "op": "COR",
    "line": 735,

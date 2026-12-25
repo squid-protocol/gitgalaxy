@@ -125,6 +125,12 @@ STANDING: dict[str, dict[str, Any]] = {
 
 _INC = re.compile(rb'^[ \t]*#[ \t]*include[ \t]*([<"])([^>"\n]+)[>"]', re.M)
 _PYIMP = re.compile(rb"^[ \t]*(?:from[ \t]+([.\w]+)[ \t]+import[ \t]+([\w, *]+)|import[ \t]+([\w., ]+))", re.M)
+_GO_MOD = re.compile(rb"^module[ \t]+(\S+)", re.M)
+_GO_BLOCK = re.compile(rb"import[ \t]*\(([^)]*)\)", re.S)
+_GO_LINE = re.compile(rb'^[ \t]*(?:[\w.]+[ \t]+)?"([^"\n]+)"', re.M)
+_GO_SINGLE = re.compile(rb'^[ \t]*import[ \t]+(?:[\w.]+[ \t]+)?"([^"\n]+)"', re.M)
+_RS_MOD = re.compile(rb"^[ \t]*(?:pub(?:\([^)]*\))?[ \t]+)?mod[ \t]+(\w+)[ \t]*;", re.M)
+_RS_USE = re.compile(rb"^[ \t]*(?:pub(?:\([^)]*\))?[ \t]+)?use[ \t]+(\w+)::([\w:]*)", re.M)
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -181,7 +187,7 @@ def read_items(repo: Path, commit: str, lang: str) -> list[tuple[str, bytes]]:
     items: list[tuple[str, bytes]] = []
     with tarfile.open(fileobj=io.BytesIO(raw)) as tf:
         for m in tf:
-            if m.isfile() and m.name.endswith(exts) and m.size < 2_000_000:
+            if m.isfile() and (m.name.endswith(exts) or (lang == "go" and m.name == "go.mod")) and m.size < 2_000_000:
                 fh = tf.extractfile(m)
                 if fh is not None:
                     items.append((m.name, fh.read()))
@@ -341,8 +347,141 @@ def tree_sitter_baseline(items: list[tuple[str, bytes]], db: str | Path) -> dict
     }
 
 
+def _gg_import_edges(db: str | Path) -> tuple[set[tuple[str, str]], set[str]]:
+    con = reach.open_scan_db(db)
+    try:
+        files = dict(con.execute("SELECT id, file_path FROM file_data"))
+        has_edges = con.execute("SELECT name FROM sqlite_master WHERE name='edge_data'").fetchone() is not None
+        gg = (
+            {
+                (files[a], files[b])
+                for a, b in con.execute("SELECT src_file_id, dst_file_id FROM edge_data WHERE edge_kind = 'import'")
+                if a in files and b in files and files[a] != files[b]
+            }
+            if has_edges
+            else set()
+        )
+    finally:
+        con.close()
+    return gg, set(files.values())
+
+
+def _go_imports(items: list[tuple[str, bytes]], db: str | Path) -> dict[str, Any] | None:
+    """Go imports are package-level: compare `(importing dir, imported dir)` inside the module prefix."""
+    paths = [p for p, _ in items if p.endswith(".go")]
+    gm = dict(items).get("go.mod")
+    mm = _GO_MOD.search(gm or b"")
+    if not paths or not mm:
+        return None
+    prefix = decode_bytes(mm.group(1)).strip()
+    dirs = {posixpath.dirname(p) for p in paths}
+    go_items = [(p, d) for p, d in items if p.endswith(".go")]
+    edges: set[tuple[str, str]] = set()
+    for path, data in go_items:
+        imps = [m for b in _GO_BLOCK.findall(data) for m in _GO_LINE.findall(b)] + _GO_SINGLE.findall(data)
+        src_dir = posixpath.dirname(path)
+        for imp_b in imps:
+            ip = decode_bytes(imp_b)
+            if prefix and (ip == prefix or ip.startswith(prefix + "/")):
+                dst_dir = ip[len(prefix) :].lstrip("/")
+                if dst_dir in dirs and dst_dir != src_dir:
+                    edges.add((src_dir, dst_dir))
+    gg, scanned = _gg_import_edges(db)
+    pset = {p for p, _ in go_items}
+    gg_d = {
+        (posixpath.dirname(a), posixpath.dirname(b))
+        for a, b in gg
+        if a in pset and b in pset and posixpath.dirname(a) != posixpath.dirname(b)
+    }
+    scanned_dirs = {posixpath.dirname(p) for p in scanned}
+    b_d = {e for e in edges if e[0] in scanned_dirs and e[1] in scanned_dirs}
+    both = gg_d & b_d
+    return {
+        "level": "package (directory) pairs",
+        "baseline": len(b_d),
+        "gitgalaxy": len(gg_d),
+        "both": len(both),
+        "recall": len(both) / max(len(b_d), 1),
+        "precision": len(both) / max(len(gg_d), 1),
+        "gitgalaxy_only_examples": [{"from": a, "to": b} for a, b in sorted(gg_d - b_d)[:3]],
+    }
+
+
+def _rust_imports(items: list[tuple[str, bytes]], db: str | Path) -> dict[str, Any] | None:
+    """Rust: `mod x;`, `use crate::...`, and workspace crate roots (`*/src/lib.rs`) against `edge_data`."""
+    rs_items = [(p, d) for p, d in items if p.endswith(".rs")]
+    if not rs_items:
+        return None
+    pset = {p for p, _ in rs_items}
+    edges: set[tuple[str, str]] = set()
+    for p, data in rs_items:
+        base = (
+            posixpath.dirname(p)
+            if posixpath.basename(p) in ("lib.rs", "main.rs", "mod.rs")
+            else posixpath.join(posixpath.dirname(p), posixpath.basename(p)[:-3])
+        )
+        for m in _RS_MOD.findall(data):
+            nm = decode_bytes(m)
+            for cand in (
+                posixpath.join(base, f"{nm}.rs").lstrip("/"),
+                posixpath.join(base, nm, "mod.rs").lstrip("/"),
+            ):
+                if cand in pset and cand != p:
+                    edges.add((p, cand))
+                    break
+
+    roots: dict[str, str] = {}
+    for p in pset:
+        if p.endswith("/src/lib.rs") or p == "src/lib.rs":
+            cdir = p[: -len("/src/lib.rs")] if p != "src/lib.rs" else ""
+            roots[(cdir.split("/")[-1] or "crate").replace("-", "_")] = p
+
+    for p, data in rs_items:
+        src_root = (
+            p.split("/src/")[0] + "/src" if "/src/" in p else ("src" if p.startswith("src/") else posixpath.dirname(p))
+        )
+        for first_b, rest_b in _RS_USE.findall(data):
+            first = decode_bytes(first_b)
+            segs = [x for x in decode_bytes(rest_b).split("::") if x]
+            if first == "crate":
+                cur = src_root
+                tgt = None
+                for sg in segs:
+                    c1 = posixpath.join(cur, f"{sg}.rs").lstrip("/")
+                    c2 = posixpath.join(cur, sg, "mod.rs").lstrip("/")
+                    if c1 in pset:
+                        tgt = c1
+                        break
+                    if c2 in pset:
+                        tgt = c2
+                        break
+                    cur = posixpath.join(cur, sg)
+                if tgt and tgt != p:
+                    edges.add((p, tgt))
+            elif first in roots and roots[first] != p:
+                edges.add((p, roots[first]))
+
+    gg, scanned = _gg_import_edges(db)
+    gg_c = {e for e in gg if e[0] in pset and e[1] in pset}
+    b_c = {e for e in edges if e[0] in scanned and e[1] in scanned}
+    both = gg_c & b_c
+    return {
+        "level": "files",
+        "baseline": len(b_c),
+        "gitgalaxy": len(gg_c),
+        "both": len(both),
+        "recall": len(both) / max(len(b_c), 1),
+        "precision": len(both) / max(len(gg_c), 1),
+        "gitgalaxy_only_examples": [{"from": a, "to": b} for a, b in sorted(gg_c - b_c)[:3]],
+    }
+
+
 def import_baseline(items: list[tuple[str, bytes]], db: str | Path, lang: str) -> dict[str, Any] | None:
-    """Compare `#include` (C family) or `import` (Python) naming a unique file against `edge_data` imports."""
+    """Compare `#include` (C), `import` (Python/Go), or `mod`/`use` (Rust) against `edge_data` imports."""
+    if lang == "go":
+        return _go_imports(items, db)
+    if lang == "rust":
+        return _rust_imports(items, db)
     if lang not in ("c", "python") or not items:
         return None
     allp = [p for p, _ in items]
@@ -503,8 +642,8 @@ def scan_checks(
                 ),
                 "status": "ok" if imp["recall"] >= 0.9 else ("warn" if imp["recall"] >= 0.75 else "fail"),
                 "detail": (
-                    "Baseline: each #include (C/C++) or import (Python) naming exactly one file in the repository. "
-                    "Go and Rust imports are not checked yet."
+                    f"Baseline at the level of {imp.get('level', 'files')}: "
+                    "unique #include (C/C++), import (Python), module-local package import (Go), or mod/use (Rust)."
                 ),
                 "data": imp,
             }

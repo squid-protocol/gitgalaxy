@@ -1752,6 +1752,45 @@
    ]
   },
   {
+   "id": "0c1a6c1492",
+   "op": "CON",
+   "line": 323,
+   "before": "f7_CURRENT_DATE = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DATE\"), CS), 6, 0, false, false, CS);",
+   "after": "f7_CURRENT_DATE = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DATE\"), CS), 7, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-DATE (f7) is read only by DISPLAY 'TODAYS DATE', which edits it back to 6 digits, and a YYMMDD value never has more than 6; PAUDBUNL's extra high-order digit position stays zero and is cut off before printing",
+   "tried": [
+    "other-sysin",
+    "second-write-fails"
+   ]
+  },
+  {
+   "id": "21fff5250d",
+   "op": "CON",
+   "line": 325,
+   "before": "f8_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 5, 0, false, false, CS);",
+   "after": "f8_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 6, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-YYDDD (f8) is only assigned from ACCEPT ... FROM DAY: no statement reads it, so the wider day field never reaches PAUDBUNL's unload files or SYSOUT",
+   "tried": [
+    "other-sysin",
+    "second-write-fails"
+   ]
+  },
+  {
+   "id": "3148a8cbe3",
+   "op": "CON",
+   "line": 325,
+   "before": "f8_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 5, 0, false, false, CS);",
+   "after": "f8_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 5, 1, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-YYDDD (f8) is only assigned from ACCEPT ... FROM DAY: no statement reads it, so the added scale is never formatted, compared or written by the unload",
+   "tried": [
+    "other-sysin",
+    "second-write-fails"
+   ]
+  },
+  {
    "id": "5f019ae4be",
    "op": "CON",
    "line": 331,

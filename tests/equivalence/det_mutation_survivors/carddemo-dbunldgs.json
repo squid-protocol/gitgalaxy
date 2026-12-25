@@ -732,6 +732,32 @@
    ]
   },
   {
+   "id": "2868fbd85d",
+   "op": "CON",
+   "line": 355,
+   "before": "f7_CURRENT_DATE = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DATE\"), CS), 6, 0, false, false, CS);",
+   "after": "f7_CURRENT_DATE = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DATE\"), CS), 7, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-DATE (f7) is read only by DISPLAY 'TODAYS DATE', which edits it back to 6 digits, and a YYMMDD value never has more than 6; DBUNLDGS writes it nowhere else, so the wider store is invisible",
+   "tried": [
+    "first-gn-fails",
+    "other-sysin"
+   ]
+  },
+  {
+   "id": "17074ce580",
+   "op": "CON",
+   "line": 357,
+   "before": "f8_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 5, 0, false, false, CS);",
+   "after": "f8_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 6, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-YYDDD (f8) is only assigned from ACCEPT ... FROM DAY: no statement reads it, so DBUNLDGS behaves the same whatever width the day is stored at",
+   "tried": [
+    "first-gn-fails",
+    "other-sysin"
+   ]
+  },
+  {
    "id": "96e9152238",
    "op": "DEL",
    "line": 372,

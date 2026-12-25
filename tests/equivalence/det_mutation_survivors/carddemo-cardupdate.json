@@ -232,6 +232,19 @@
    ]
   },
   {
+   "id": "a20d01156b",
+   "op": "LIT",
+   "line": 596,
+   "before": "case \"CARDDAT\" -> new DetCics.Store<CardRecord>(cardRecordRepository::findAll, e -> e.toRecord(CS), b -> CardRecord.fromRecord(b, CS), e -> task.write(\"CARDDAT\", () -> cardRecordRepository.save(e)), e -> task.write(\"CARDDAT\", () -> cardRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> cardRecordRepository.findById(id_CardRecord(rec))).withLengths(CicsTask.recordLengths(\"CardRecord\"));",
+   "after": "case \"CARDDAT\" -> new DetCics.Store<CardRecord>(cardRecordRepository::findAll, e -> e.toRecord(CS), b -> CardRecord.fromRecord(b, CS), e -> task.write(\"XARDDAT\", () -> cardRecordRepository.save(e)), e -> task.write(\"CARDDAT\", () -> cardRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> cardRecordRepository.findById(id_CardRecord(rec))).withLengths(CicsTask.recordLengths(\"CardRecord\"));",
+   "verdict": "equivalent",
+   "reason": "CicsTask.write reads the file name only to keep a RECOVERY(NONE) file's change out of a backout, and COCRDUPC has no backout after its REWRITE: it issues no ROLLBACK, and the rewriting task goes on only to SEND MAP (with RESP) and RETURN",
+   "tried": [
+    "trial-rewrite-then-send-fails",
+    "trial-rewrite-then-send-tsioerr"
+   ]
+  },
+  {
    "id": "584e4f7e30",
    "op": "CON",
    "line": 678,

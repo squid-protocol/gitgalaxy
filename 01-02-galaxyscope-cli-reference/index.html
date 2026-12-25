@@ -13244,7 +13244,7 @@
 </tr>
 </tbody>
 </table>
-<p>A default run writes seven reports:</p>
+<p>A default run writes six reports:</p>
 <table>
 <thead>
 <tr>
@@ -13254,11 +13254,6 @@
 </tr>
 </thead>
 <tbody>
-<tr>
-<td style="text-align: left;"><code>&lt;stem&gt;_gpu.json</code></td>
-<td style="text-align: left;">The payload you drop into the <a href="https://gitgalaxy.io">GitGalaxy.io</a> viewer</td>
-<td style="text-align: left;"><code>--gpu-only</code></td>
-</tr>
 <tr>
 <td style="text-align: left;"><code>&lt;stem&gt;_master.db</code></td>
 <td style="text-align: left;">The SQLite database</td>
@@ -13291,6 +13286,23 @@
 </tr>
 </tbody>
 </table>
+<p>Opt-in visualization output (off by default):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">File</th>
+<th style="text-align: left;">Contents</th>
+<th style="text-align: left;">Enabled by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>&lt;stem&gt;_gpu.json</code></td>
+<td style="text-align: left;">The payload you drop into the <a href="https://gitgalaxy.io">GitGalaxy.io</a> viewer</td>
+<td style="text-align: left;"><code>--emit-gpu</code> (with default reports) or <code>--gpu-only</code> (alone)</td>
+</tr>
+</tbody>
+</table>
 <p>The two LLM files keep the target's name even when <code>--output</code> sets a stem. No file named plain <code>&lt;stem&gt;.json</code> is written.</p>
 <h3 id="recorder-selection">Recorder selection</h3>
 <table>
@@ -13308,6 +13320,10 @@
 <tr>
 <td style="text-align: left;"><code>--gpu-only</code></td>
 <td style="text-align: left;">Runs only the GPU recorder.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--emit-gpu</code></td>
+<td style="text-align: left;">Opts into writing <code>&lt;stem&gt;_gpu.json</code> for the <a href="https://gitgalaxy.io">GitGalaxy.io</a> viewer alongside the default reports. Off by default. Ignored when an exclusive <code>*-only</code> flag is set without <code>--gpu-only</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--audit-only</code></td>

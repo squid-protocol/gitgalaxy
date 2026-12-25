@@ -167,6 +167,11 @@ This is a curated subset for first-time visitors, not the complete page list -- 
 * [08-35: Evolution Report — Repeat Spots](08-35-evolution-repeat-spots.md)
 * [08-36: Evolution Report — Which Changes Get Repaired](08-36-evolution-which-changes.md)
 * [08-37: Evolution Report — How Far to Trust It](08-37-evolution-label-quality.md)
+* [08-38: Evolution Report — Growth](08-38-evolution-growth.md)
+* [08-39: Evolution Report — Function Lifetimes](08-39-evolution-lifetimes.md)
+* [08-40: Evolution Report — Comments](08-40-evolution-comments.md)
+* [08-41: Evolution Report — Kinds of Functions](08-41-evolution-function-types.md)
+* [08-42: Evolution Report — Self-Check](08-42-evolution-self-check.md)
 
 ### 🗄️ The Cookbook (Applied Use Cases)
 * [Audit Local AI Models](cookbook/audit-local-ai-models.md)

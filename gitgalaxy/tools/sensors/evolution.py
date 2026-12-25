@@ -42,6 +42,7 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.core.source_text import decode_bytes
+from gitgalaxy.tools.sensors import evolution_scans, evolution_self_check
 
 SCHEMA_VERSION = 1
 PARSER_VERSION = "3"
@@ -562,14 +563,14 @@ def git_self_check(out: dict[str, Any], repo: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def build_git_report(
+def _build_git_core(
     repo: Path,
     name: str,
     lang: str,
     cache_dir: Path,
     link_base: str = DEFAULT_LINK_BASE,
-) -> dict[str, Any]:
-    """Compute the git-only evolution report dictionary for REPO."""
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Compute the git-only evolution report dictionary and internal lookup structures for REPO."""
     validate_name(name)
     link_base = validate_link_base(link_base)
     if lang not in EXTS:
@@ -817,6 +818,57 @@ def build_git_report(
 
     out["self_check"] = {"rows": git_self_check(out, repo), "rating": None, "standing": None}
     out["link_base"] = link_base
+    internal = {"cat": cat, "nf": nf, "commits": commits, "diff": diff, "pairs": pairs, "cited": cited}
+    return out, internal
+
+
+def build_git_report(
+    repo: Path,
+    name: str,
+    lang: str,
+    cache_dir: Path,
+    link_base: str = DEFAULT_LINK_BASE,
+) -> dict[str, Any]:
+    """Compute the git-only evolution report dictionary for REPO."""
+    out, _ = _build_git_core(repo, name, lang, cache_dir, link_base=link_base)
+    return out
+
+
+def build_report(
+    repo: Path,
+    name: str,
+    lang: str,
+    cache_dir: Path,
+    *,
+    link_base: str = DEFAULT_LINK_BASE,
+    db: Path | None = None,
+    snapshots: str | None = None,
+    validate: bool = True,
+) -> dict[str, Any]:
+    """Compute the full evolution report (git-only, or enriched with `--db` / `--snapshots`)."""
+    out, internal = _build_git_core(repo, name, lang, cache_dir, link_base=link_base)
+    db_path = db
+    if snapshots:
+        db_path = evolution_scans.build_snapshots(repo, snapshots, cache_dir, name)
+    if db_path is not None:
+        snaps = evolution_scans.load_snapshots(db_path, repo)
+        out = evolution_scans.scan_series(out, snaps, internal, repo)
+        last_snap = snaps[-1]
+        scan_rows, base = evolution_self_check.scan_checks(
+            repo,
+            last_snap["commit"],
+            last_snap["db"],
+            lang,
+            validate=validate,
+        )
+        all_rows = [*out["self_check"]["rows"], *scan_rows]
+        out["self_check"] = {
+            "rows": all_rows,
+            "rating": evolution_self_check.rating(all_rows, lang) if validate else None,
+            "standing": evolution_self_check.STANDING.get(lang),
+        }
+        if base is not None:
+            out["baseline_check"] = base
     return out
 
 
@@ -884,6 +936,21 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
         help="directory for caching the streaming git diff pass (default: system temp cache)",
     )
     p.add_argument(
+        "--db",
+        type=Path,
+        help="path to a finished scan SQLite DB or multi-snapshot snapshots.json manifest (adds growth, lifetimes, hubs, types, comments)",
+    )
+    p.add_argument(
+        "--snapshots",
+        metavar="INTERVAL",
+        help="build multi-snapshot scans spaced by INTERVAL (e.g. 3m, 6m, 90d) into --cache, then report",
+    )
+    p.add_argument(
+        "--no-validate",
+        action="store_true",
+        help="skip the scan self-check against an independent tree-sitter parse",
+    )
+    p.add_argument(
         "--link-base",
         default=DEFAULT_LINK_BASE,
         help=f"HTTPS base URL for section wiki links (default: {DEFAULT_LINK_BASE})",
@@ -894,6 +961,9 @@ def run(args: argparse.Namespace) -> int:
     repo: Path = args.repo
     if not repo.exists():
         print(f"gitgalaxy evolution: no such path: {repo}", file=sys.stderr)
+        return 2
+    if args.db is not None and args.snapshots:
+        print("gitgalaxy evolution: pass either --db or --snapshots, not both", file=sys.stderr)
         return 2
     name = args.name if args.name is not None else _default_name(repo)
     try:
@@ -907,7 +977,16 @@ def run(args: argparse.Namespace) -> int:
     cache_dir = args.cache if args.cache is not None else Path(tempfile.gettempdir()) / "gitgalaxy-evolution-cache"
 
     try:
-        data = build_git_report(repo, name, lang, cache_dir, link_base=link_base)
+        data = build_report(
+            repo,
+            name,
+            lang,
+            cache_dir,
+            link_base=link_base,
+            db=args.db,
+            snapshots=args.snapshots,
+            validate=not args.no_validate,
+        )
         json_path, html_path = write_outputs(data, args.out)
     except (RuntimeError, OSError, ValueError) as exc:
         print(f"gitgalaxy evolution: {exc}", file=sys.stderr)

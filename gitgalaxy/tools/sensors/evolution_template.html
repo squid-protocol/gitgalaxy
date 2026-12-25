@@ -137,7 +137,15 @@ details.how[open] summary { margin-bottom: 6px; }
 .pill.ok { color: var(--fg); }
 .pill.warn { border-color: var(--s2); }
 .pill.fail { background: var(--s2); color: #fff; border-color: var(--s2); }
+.warnbox { border: 1px solid var(--s2); border-left-width: 4px; border-radius: 8px; padding: 10px 14px; max-width: 82ch; font-size: 14px; }
+.spark { width: 96px; height: 24px; display: block; }
+.stack { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.spectrum-wrap { display: grid; grid-template-columns: 1fr 180px; gap: 14px; align-items: start; }
+.side-legend { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--fg2); }
+.side-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.side-legend i { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; display: inline-block; }
 footer { color: var(--fg3); font-size: 12.5px; max-width: 80ch; }
+@media (max-width: 640px) { .spectrum-wrap { grid-template-columns: 1fr; } .side-legend { flex-direction: row; flex-wrap: wrap; gap: 6px 14px; } }
 @media (max-width: 520px) { .chart-svg { height: 210px; } .box.tall .chart-svg { height: 250px; } }
 </style>
 </head>
@@ -175,6 +183,53 @@ footer { color: var(--fg3); font-size: 12.5px; max-width: 80ch; }
   <a class="more" data-wiki="08-31-evolution-report" href="#">What this report measures and how →</a>
 </section>
 
+<section id="hubs" hidden>
+  <div class="sec-head"><h2 data-base="Hubs">Hubs</h2><span class="chip moderate"><i></i>Moderate · call graph from scans (lower bound)</span></div>
+  <div class="warnbox" id="cgWarn" hidden></div>
+  <div class="grid2">
+    <div class="fig"><h3>Most-called functions</h3><div class="tablewrap"><table id="hubCallers"><thead><tr><th>Function</th><th>File</th><th class="num">Callers</th><th>Over time</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="fig"><h3>Most central functions</h3><div class="tablewrap"><table id="hubCentral"><thead><tr><th>Function</th><th>File</th><th class="num">Age (y)</th><th>Callers over time</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+  <p class="cap" id="hubCap"></p>
+  <div class="fig" id="formerFig" hidden><h3>Former hubs</h3><div class="tablewrap"><table id="formerTable"><thead><tr><th>Function</th><th>File</th><th class="num">Peak callers</th><th>Peak</th><th class="num">Callers now</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<section id="growth" hidden>
+  <div class="sec-head"><h2 data-base="Growth">Growth</h2><span class="chip strong"><i></i>Strong · from the scans</span></div>
+  <div class="fig"><h3>How big the code base is</h3><div class="box tall" id="cSize" role="img" aria-label="Functions in the code base per scan"></div><p class="cap">Functions found by the scan at each snapshot.</p></div>
+  <div class="stack">
+    <div class="fig" id="birthsFig" hidden><h3>What the growth is made of</h3><div class="box" id="cBirths" role="img" aria-label="New and removed functions per scan"></div><div class="legend"><span><i style="background:var(--s1)"></i>New code</span><span><i style="background:var(--s4b)"></i>Moved in</span><span><i style="background:var(--s2)"></i>Removed</span><span><i style="background:var(--s4)"></i>Moved out</span></div><p class="cap">Above zero: new functions. Below: removed functions. "Moved" means the same name reappears in another file.</p></div>
+    <div class="fig" id="langFig" hidden><h3>Language mix over time</h3><div class="spectrum-wrap"><div class="box tall" id="cLang" role="img" aria-label="Share of code lines by language over time"></div><div class="side-legend" id="langLegend"></div></div><p class="cap">Share of code lines by language at each scan (eight largest today; rest grouped).</p></div>
+    <div class="fig" id="cohortsFig" hidden><h3>Age layers</h3><div class="spectrum-wrap"><div class="box tall" id="cCohorts" role="img" aria-label="Functions by the year they first appeared"></div><div class="side-legend" id="cohortLegend"></div></div><p class="cap">Functions present at each scan, grouped by the year they first appeared. Top of the key is the top layer.</p></div>
+  </div>
+  <div class="sowhat" id="sw_growth"><span>So what</span><b></b></div>
+  <a class="more" data-wiki="08-38-evolution-growth" href="#">How growth is measured →</a>
+</section>
+
+<section id="lifetimes" hidden>
+  <div class="sec-head"><h2 data-base="Function lifetimes">Function lifetimes</h2><span class="chip moderate"><i></i>Moderate · scans; a moved function counts as a death and a birth</span></div>
+  <div class="glance" id="lifeStats"></div>
+  <div class="fig"><h3>How long functions last</h3><div class="box" id="cSurv" role="img" aria-label="Kaplan-Meier survival of functions over years"></div><p class="cap" id="survCap"></p></div>
+  <div class="grid2">
+    <div class="fig"><h3>Longest-lived functions that have since gone</h3><div class="tablewrap"><table id="diedTable"><thead><tr><th>Function</th><th>File</th><th class="num">Years</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="fig"><h3>Largest functions present since the first scan</h3><div class="tablewrap"><table id="oldTable"><thead><tr><th>Function</th><th>File</th><th class="num">Lines</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+  <div class="sowhat" id="sw_life"><span>So what</span><b></b></div>
+  <a class="more" data-wiki="08-39-evolution-lifetimes" href="#">How lifetimes are measured →</a>
+</section>
+
+<section id="types" hidden>
+  <div class="sec-head"><h2 data-base="Kinds of functions">Kinds of functions</h2><span class="chip moderate"><i></i>Moderate · engine function archetypes; exploratory over time</span></div>
+  <div class="glance" id="typeStats"></div>
+  <div class="stack">
+    <div class="fig"><h3>What the code is made of today</h3><div class="tablewrap"><table id="typeTable"><thead><tr><th>Function type</th><th class="num">Share</th><th>What it means</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="fig"><h3>The mix over time</h3><div class="spectrum-wrap"><div class="box tall" id="cTypes" role="img" aria-label="Function types over time"></div><div class="side-legend" id="typeLegend"></div></div><p class="cap">The eight most common types today; the rest are grouped. Top of the key is the top layer.</p></div>
+  </div>
+  <div class="fig"><h3>Do functions keep their type?</h3><div class="tablewrap"><table id="retTable"><thead><tr><th></th><th class="num">Kept the same type a year later</th><th class="num">Compared</th></tr></thead><tbody></tbody></table></div><p class="cap" id="retCap"></p></div>
+  <div class="sowhat" id="sw_types"><span>So what</span><b></b></div>
+  <a class="more" data-wiki="08-41-evolution-function-types" href="#">What the function types are →</a>
+</section>
+
 <section id="activity">
   <div class="sec-head"><h2 data-base="Where the work goes">Where the work goes</h2><span class="chip strong"><i></i>Strong · from git history</span></div>
   <div class="fig">
@@ -193,6 +248,7 @@ footer { color: var(--fg3); font-size: 12.5px; max-width: 80ch; }
   <div class="grid2">
     <div class="fig"><h3>Active authors per quarter</h3><div class="box" id="cAuthors" role="img" aria-label="Distinct authors per quarter"></div><p class="cap">Distinct author e-mail addresses (one person with two addresses counts twice; bots count).</p></div>
     <div class="fig"><h3>Share of commits by the busiest author</h3><div class="box" id="cTop" role="img" aria-label="Share of commits by the most active author"></div><p class="cap">A high and steady share means one person carries the project.</p></div>
+    <div class="fig" id="heatFig" hidden><h3>How much of the code is alive</h3><div class="box" id="cHeat" role="img" aria-label="Share of functions edited and untouched"></div><p class="cap">Edited this quarter, and untouched for four quarters (among functions that already existed four quarters earlier).</p></div>
     <div class="fig" id="fixFig"><h3>Fixes that ship with a test</h3><div class="box" id="cFixTest" role="img" aria-label="Share of fix commits touching a test file"></div><p class="cap">Share of fix commits that touch a file under a test directory (quarters with 5+ fix commits).</p></div>
   </div>
   <div class="sowhat" id="sw_work"><span>So what</span><b></b></div>
@@ -241,12 +297,25 @@ footer { color: var(--fg3); font-size: 12.5px; max-width: 80ch; }
   <a class="more" data-wiki="08-35-evolution-repeat-spots" href="#">How repeat spots are counted →</a>
 </section>
 
+<section id="comments" hidden>
+  <div class="sec-head"><h2 data-base="Comments">Comments</h2><span class="chip moderate"><i></i>Moderate · counts from the scanner</span></div>
+  <div class="grid2">
+    <div class="fig"><h3>Comment lines per line of code</h3><div class="box" id="cDens" role="img" aria-label="Comment lines per line of code over time"></div><p class="cap">Includes licence banners and commented-out code.</p></div>
+    <div class="fig"><h3>Functions with a comment above them</h3><div class="box" id="cHdr" role="img" aria-label="Share of functions with a header comment"></div><p class="cap">Comment block directly above the function, and doc-style comment.</p></div>
+    <div class="fig"><h3>Debt and fragility markers per 1,000 lines of code</h3><div class="box" id="cMark" role="img" aria-label="Debt and fragility markers per thousand lines of code"></div><p class="cap">Planned: TODO-type notes. Fragile: HACK, FIXME and similar warnings.</p></div>
+  </div>
+  <div class="sowhat" id="sw_comments"><span>So what</span><b></b></div>
+  <a class="more" data-wiki="08-40-evolution-comments" href="#">How comments are measured →</a>
+</section>
+
 <section id="quality">
   <div class="sec-head"><h2>How far to trust this report</h2><span class="chip strong"><i></i>Strong · counts</span></div>
   <div id="selfCheck" hidden>
     <h3>Self-check</h3>
+    <p id="ratingText"></p>
     <div class="tablewrap"><table id="checkTable"><thead><tr><th>Check</th><th>Result</th><th>Status</th></tr></thead><tbody></tbody></table></div>
-    <p class="cap">Each check compares the report with git and internal accounting. They never change a figure; they say how far to trust it.</p>
+    <p class="cap">Each check compares the report with git or with an independent tree-sitter parse of the same snapshot. They never change a figure; they say how far to trust it.</p>
+    <a class="more" data-wiki="08-42-evolution-self-check" href="#">How the self-check works →</a>
   </div>
   <div class="cards" id="qualityCards"></div>
   <div class="empty">Whether a particular change will need a fix is not something this report can say; size predicts it, little else does. How well this repository's "look first" and triage lists work is measured separately by <code>gitgalaxy backtest</code>.</div>
@@ -280,10 +349,13 @@ document.querySelectorAll("a.more[data-wiki]").forEach(a => {
 });
 
 el("title").textContent = "Evolution of " + DATA.name;
+const lastQ = Q && Q.length ? Q[Q.length - 1] : null;
 el("meta").innerHTML =
   `<span><b>Span</b> ${esc(DATA.span[0])} to ${esc(DATA.span[1])}</span>` +
   `<span><b>Commits</b> ${fmt(DATA.commits)}</span>` +
-  `<span><b>Mode</b> git history only</span>` +
+  (lastQ
+    ? `<span><b>Functions now</b> ${fmt(lastQ.functions)}</span><span><b>Scans</b> ${fmt(Q.length)}</span>`
+    : `<span><b>Mode</b> git history only</span>`) +
   `<span><b>Language</b> ${esc(DATA.lang)}</span>` +
   `<span><b>Generated</b> ${esc(DATA.generated)}</span>`;
 
@@ -291,9 +363,13 @@ let verdict = `${pct(C.organic)} of ${DATA.name}'s function edits were ordinary 
 if (DATA.lag_median_days != null && DATA.pairs >= 30) {
   verdict += ` A fix arrived a median ${Math.round(DATA.lag_median_days)} days after the change that caused it.`;
 }
+if (lastQ && Q.length >= 2) {
+  verdict += ` The code base moved from ${fmt(Q[0].functions)} to ${fmt(lastQ.functions)} functions across ${Q.length} scans.`;
+}
 el("verdict").textContent = verdict;
-el("modeNote").textContent =
-  "Built from git history only (offline, no external assets). Not available without scans: growth, age layers, function lifetimes, hubs, and how close fixes land to the change that caused them.";
+el("modeNote").textContent = lastQ
+  ? "Built from git history and " + Q.length + " scan snapshot(s) (offline, no external assets)." + (DATA.scan_notes && DATA.scan_notes.length ? " Notes: " + DATA.scan_notes.join("; ") + "." : "")
+  : "Built from git history only (offline, no external assets). Pass --db or --snapshots to add growth, age layers, function lifetimes, hubs, function types, and comments.";
 
 const stats = [
   [fmt(DATA.function_edits), "function edits in total"],
@@ -502,6 +578,147 @@ if (SCK && SCK.rows && SCK.rows.length) {
         `<tr><td><b>${esc(r.what)}</b><br><span class="cap">${esc(r.detail)}</span></td><td>${esc(r.value)}</td><td><span class="pill ${esc(r.status)}">${esc(lab[r.status] || r.status)}</span></td></tr>`
     )
     .join("");
+  if (SCK.rating && el("ratingText")) {
+    el("ratingText").textContent = SCK.rating.text || "";
+    const bad = SCK.rating.label !== "Good" || (SCK.rating.standing_label && SCK.rating.standing_label !== "Good");
+    if (bad && el("cgWarn")) {
+      el("cgWarn").hidden = false;
+      el("cgWarn").textContent =
+        (SCK.rating.label !== "Good" ? "Warning: " : "Note: ") +
+        (SCK.rating.text || "Call-graph counts are lower bounds.");
+    }
+  }
+}
+
+// Scan-mode sections: hubs, growth, lifetimes, function types, comments
+function sparkSvg(vals) {
+  const w = 96, h = 24, mx = Math.max(...vals, 1);
+  const pts = vals
+    .map((v, i) => `${((i * (w - 2)) / Math.max(vals.length - 1, 1) + 1).toFixed(1)},${(h - 2 - ((h - 4) * v) / mx).toFixed(1)}`)
+    .join(" ");
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" role="img" aria-label="Callers over time, peak ${fmt(mx)}"><polyline points="${pts}" fill="none" stroke="var(--s1)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+
+const HB = DATA.hubs;
+if (HB && HB.now && HB.now.callers && HB.now.callers.length) {
+  el("hubs").hidden = false;
+  el("hubCallers").querySelector("tbody").innerHTML = HB.now.callers
+    .map(r => `<tr><td><code>${esc(r.function)}</code></td><td>${esc(r.file)}</td><td class="num">${fmt(r.callers)}</td><td>${sparkSvg(r.spark)}</td></tr>`)
+    .join("");
+  el("hubCentral").querySelector("tbody").innerHTML = HB.now.centrality
+    .map(
+      r =>
+        `<tr><td><code>${esc(r.function)}</code></td><td>${esc(r.file)}</td><td class="num">${r.since_first_scan ? "&ge; " : ""}${esc(r.age_years)}</td><td>${sparkSvg(r.spark_callers || r.spark)}</td></tr>`
+    )
+    .join("");
+  const p1 = HB.persistence && HB.persistence["callers_1 year"];
+  const p5 = HB.persistence && HB.persistence["callers_5 years"];
+  el("hubCap").textContent =
+    "Callers: functions calling it. Central: PageRank in the call graph. " +
+    (p1
+      ? `Of the top 1% most-called functions, ${pct(p1.including_removed)} stayed in the top 5% a year later` +
+        (p5 ? `, ${pct(p5.including_removed)} five years later` : "") +
+        " (tracked by function name across moves). "
+      : "") +
+    "Call-graph reliability for this language: " +
+    (HB.reliability || DATA.call_graph_reliability || "not evaluated") +
+    ".";
+  if (HB.former && HB.former.length) {
+    el("formerFig").hidden = false;
+    el("formerTable").querySelector("tbody").innerHTML = HB.former
+      .map(
+        r =>
+          `<tr><td><code>${esc(r.function)}</code></td><td>${esc(r.file)}</td><td class="num">${fmt(r.peak_callers)}</td><td>${esc(r.peak_quarter)}</td><td class="num">${
+            r.still_defined_in ? "defined in " + esc(r.still_defined_in) + ", not in latest scan" : r.gone ? "gone" : fmt(r.callers_now)
+          }</td></tr>`
+      )
+      .join("");
+  }
+}
+
+if (lastQ) {
+  el("growth").hidden = false;
+  if (Q.length >= 2) {
+    el("birthsFig").hidden = false;
+    const births = Q.slice(1).reduce((a, q) => a + (q.births_new_code || 0), 0);
+    const moved = Q.slice(1).reduce((a, q) => a + (q.births_moved || 0), 0);
+    const ratio = Q[0].functions ? lastQ.functions / Q[0].functions : 1;
+    sw(
+      "sw_growth",
+      `The code base went from ${fmt(Q[0].functions)} to ${fmt(lastQ.functions)} functions (${ratio.toFixed(1)}x). ` +
+        (births + moved > 0
+          ? `Of appearing functions, ${pct(births / (births + moved))} were new code and ${pct(moved / (births + moved))} were existing names moving files.`
+          : "")
+    );
+  } else {
+    sw("sw_growth", `Single scan snapshot: ${fmt(lastQ.functions)} functions recorded.`);
+  }
+  if (DATA.languages) el("langFig").hidden = false;
+  if (DATA.cohort_years && DATA.cohort_years.length) el("cohortsFig").hidden = false;
+}
+
+const L = DATA.lifetimes;
+if (L && L.counts && (L.counts.born || L.counts.initial || (L.oldest_alive && L.oldest_alive.length))) {
+  el("lifetimes").hidden = false;
+  const b = L.counts.born, ini = L.counts.initial;
+  const sb_ = (L.survive && L.survive.born) || {};
+  const lstats = [];
+  if (L.median_age_alive_years != null) lstats.push([L.median_age_alive_years.toFixed(1) + " years", "median age of today's functions"]);
+  lstats.push([pct(L.alive_now_older_than_observed), `present since first scan (${L.since})`]);
+  if (b && sb_["1"] != null) lstats.push([pct(sb_["1"]), "of functions born during scans lasted 1 year"]);
+  if (b && b.median_years != null) lstats.push([b.median_years.toFixed(1) + " years", "half-life of a new function"]);
+  el("lifeStats").innerHTML = lstats.map(([x, y]) => `<div class="stat"><b>${esc(x)}</b><span>${esc(y)}</span></div>`).join("");
+  el("survCap").textContent =
+    (b ? `${fmt(b.functions)} functions born during scans (${fmt(b.died)} gone); ` : "") +
+    (ini ? `${fmt(ini.functions)} already present at first scan (${fmt(ini.died)} gone). ` : "") +
+    "A moved or renamed function counts as gone and new, so lifetimes are lower bounds.";
+  el("diedTable").querySelector("tbody").innerHTML = (L.longest_died || [])
+    .map(r => `<tr><td><code>${esc(r.function)}</code></td><td>${esc(r.file)}</td><td class="num">${r.at_least ? "at least " : ""}${esc(r.years)}</td></tr>`)
+    .join("");
+  el("oldTable").querySelector("tbody").innerHTML = (L.oldest_alive || [])
+    .map(r => `<tr><td><code>${esc(r.function)}</code></td><td>${esc(r.file)}</td><td class="num">${fmt(r.lines)}</td></tr>`)
+    .join("");
+  sw("sw_life", L.median_age_alive_years != null ? `Median function age is ${L.median_age_alive_years.toFixed(1)} years across ${L.years_observed.toFixed(1)} years observed.` : "");
+}
+
+const AR = DATA.archetypes;
+if (AR && AR.now && AR.now.length) {
+  el("types").hidden = false;
+  const rf = AR.retention_function || {}, rc = AR.retention_file || {};
+  const tstats = [[AR.now[0].label, pct(AR.now[0].share) + " of functions (most common type)"]];
+  if (rf.unedited_kept != null) tstats.push([pct(rf.unedited_kept, 1), "of untouched functions kept their type after a year"]);
+  if (rf.edited_kept != null) tstats.push([pct(rf.edited_kept), "of edited functions kept their type"]);
+  el("typeStats").innerHTML = tstats.map(([b_, s_]) => `<div class="stat"><b>${esc(b_)}</b><span>${esc(s_)}</span></div>`).join("");
+  el("typeTable").querySelector("tbody").innerHTML = AR.now
+    .slice(0, 14)
+    .map(r => `<tr><td>${esc(r.label)}</td><td class="num">${pct(r.share, 1)}</td><td>${esc(r.meaning)}</td></tr>`)
+    .join("");
+  const rrows = [
+    ["Functions that were edited", rf.edited_kept, rf.edited_n],
+    ["Functions nobody edited", rf.unedited_kept, rf.unedited_n],
+    ["Files (by composition) that were edited", rc.edited_kept, rc.edited_n],
+    ["Files nobody edited", rc.unedited_kept, rc.unedited_n],
+  ].filter(r => r[1] != null);
+  el("retTable").querySelector("tbody").innerHTML = rrows
+    .map(([l_, v_, n_]) => `<tr><td>${esc(l_)}</td><td class="num">${pct(v_, 1)}</td><td class="num">${fmt(n_)}</td></tr>`)
+    .join("");
+  el("retCap").textContent = AR.label_note || "";
+  sw(
+    "sw_types",
+    rf.unedited_kept != null && rf.edited_kept != null
+      ? `Untouched functions kept their type ${pct(rf.unedited_kept, 1)} of the time; ${pct(rf.edited_kept)} of edited functions kept theirs.`
+      : ""
+  );
+}
+
+const CM = Q ? Q.map(q => q.comments) : null;
+if (CM && CM.some(c => c && (c.density > 0 || c.planned_per_kloc > 0 || c.fragile_per_kloc > 0))) {
+  el("comments").hidden = false;
+  const f0 = CM[0], fl = CM[CM.length - 1];
+  const cparts = [`Comment lines per line of code: ${f0.density.toFixed(2)} to ${fl.density.toFixed(2)}`];
+  if (fl.header_share != null) cparts.push(`${pct(fl.header_share)} of functions have a comment block above them`);
+  cparts.push(`${fl.planned_per_kloc.toFixed(2)} TODO-type and ${fl.fragile_per_kloc.toFixed(2)} fragility markers per 1,000 lines`);
+  sw("sw_comments", cparts.join("; ") + ".");
 }
 
 const qc = [
@@ -524,6 +741,10 @@ const qc = [
     "Functions come from git diff headers; roughly one in eight names a neighbour of the function actually edited. Counts are indicators, not exact.",
   ],
   [
+    "What the scan skips",
+    "The scanner ignores directories named log, logs, tmp, temp, classes, docs and licences, and build outputs, by default (#8708). Code in such directories is not in the scan or call-graph figures.",
+  ],
+  [
     "Shipped bugs",
     `${pct(LQ.cc_stable_share, 1)} of commits carry Cc: stable and ${pct(LQ.reported_by_share, 1)} Reported-by. Where used, Cc: stable marks bugs that reached a release.`,
   ],
@@ -536,7 +757,7 @@ el("qualityCards").innerHTML = qc.map(([t, d]) => `<div class="card"><h3>${esc(t
 
 // Number visible sections
 let secN = 1;
-["activity", "sweeps", "repairs", "sizes", "repeat"].forEach(id => {
+["hubs", "growth", "lifetimes", "types", "activity", "sweeps", "repairs", "sizes", "repeat", "comments"].forEach(id => {
   const sec = el(id);
   const h = sec ? sec.querySelector("h2[data-base]") : null;
   if (sec && !sec.hidden && h) h.textContent = secN++ + " · " + h.dataset.base;
@@ -642,18 +863,20 @@ function drawStackedArea(containerId, labels, seriesList, yFmt, maxOverride) {
     const bw = Math.min(80, pw * 0.4);
     const x = pad.l + (pw - bw) / 2;
     layers.forEach(ly => {
+      const fill = ly.color.startsWith("--") ? `var(${ly.color})` : ly.color;
       const y1 = yOf(ly.top[0]), y2 = yOf(ly.bot[0]);
-      const r = svgEl("rect", { x, y: y1, width: bw, height: Math.max(0, y2 - y1), fill: `var(${ly.color})` });
+      const r = svgEl("rect", { x, y: y1, width: bw, height: Math.max(0, y2 - y1), fill });
       r.appendChild(svgEl("title", {}, `${labels[0]} · ${ly.label}: ${yFmt(ly.top[0] - ly.bot[0])}`));
       svg.appendChild(r);
     });
   } else {
     layers.forEach(ly => {
+      const fill = ly.color.startsWith("--") ? `var(${ly.color})` : ly.color;
       let d = `M${xOf(0).toFixed(1)},${yOf(ly.top[0]).toFixed(1)}`;
       for (let i = 1; i < n; i++) d += ` L${xOf(i).toFixed(1)},${yOf(ly.top[i]).toFixed(1)}`;
       for (let i = n - 1; i >= 0; i--) d += ` L${xOf(i).toFixed(1)},${yOf(ly.bot[i]).toFixed(1)}`;
       d += " Z";
-      const p = svgEl("path", { d, fill: `var(${ly.color})`, opacity: "0.88" });
+      const p = svgEl("path", { d, fill, opacity: "0.88" });
       p.appendChild(svgEl("title", {}, ly.label));
       svg.appendChild(p);
     });
@@ -689,8 +912,185 @@ function drawBarChart(containerId, labels, values, colorVar, yFmt) {
   box.appendChild(svg);
 }
 
+function rainbow(n, i) {
+  const h = n <= 1 ? 0 : 270 - (270 * i) / (n - 1);
+  return `hsl(${h.toFixed(0)} 70% 48%)`;
+}
+
+function drawMultiLineChart(containerId, labels, seriesList, yFmt, maxOverride) {
+  const box = el(containerId);
+  if (!box) return;
+  box.innerHTML = "";
+  if (!labels.length || !seriesList.length) {
+    box.innerHTML = '<div class="empty">Not enough data points to plot.</div>';
+    return;
+  }
+  const W = 520, H = 220, pad = { l: 48, r: 16, t: 14, b: 28 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const allVals = seriesList.flatMap(s => s.data.filter(v => v != null));
+  const yMax = maxOverride != null ? maxOverride : niceMax(Math.max(...allVals, 0));
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart-svg" });
+  drawAxes(svg, W, H, pad, labels, yMax, yFmt);
+  seriesList.forEach(s => {
+    const stroke = s.color.startsWith("--") ? `var(${s.color})` : s.color;
+    const pts = s.data
+      .map((v, i) => (v == null ? null : [labels.length === 1 ? pad.l + pw / 2 : pad.l + (pw * i) / (labels.length - 1), pad.t + ph - (ph * Math.max(0, v)) / yMax, i, v]))
+      .filter(Boolean);
+    if (!pts.length) return;
+    if (pts.length === 1) {
+      const c = svgEl("circle", { cx: pts[0][0], cy: pts[0][1], r: 4, fill: stroke });
+      c.appendChild(svgEl("title", {}, `${s.label} (${labels[pts[0][2]]}): ${yFmt(pts[0][3])}`));
+      svg.appendChild(c);
+    } else {
+      let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+      for (let i = 1; i < pts.length; i++) {
+        if (s.stepped) d += ` H${pts[i][0].toFixed(1)} V${pts[i][1].toFixed(1)}`;
+        else d += ` L${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)}`;
+      }
+      svg.appendChild(svgEl("path", { d, fill: "none", stroke, "stroke-width": 2, "stroke-linejoin": "round" }));
+    }
+  });
+  box.appendChild(svg);
+}
+
+function drawDivergingBarChart(containerId, labels, posA, posB, negA, negB) {
+  const box = el(containerId);
+  if (!box) return;
+  box.innerHTML = "";
+  if (!labels.length) {
+    box.innerHTML = '<div class="empty">Not enough snapshots to plot births and deaths.</div>';
+    return;
+  }
+  const W = 960, H = 240, pad = { l: 56, r: 16, t: 14, b: 28 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const maxPos = Math.max(...labels.map((_, i) => (posA[i] || 0) + (posB[i] || 0)), 1);
+  const maxNeg = Math.max(...labels.map((_, i) => (negA[i] || 0) + (negB[i] || 0)), 1);
+  const span = niceMax(Math.max(maxPos, maxNeg));
+  const midY = pad.t + ph / 2;
+  const scale = (ph / 2) / span;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart-svg" });
+  svg.appendChild(svgEl("line", { x1: pad.l, x2: W - pad.r, y1: midY, y2: midY, class: "axisline" }));
+  svg.appendChild(svgEl("text", { x: pad.l - 8, y: pad.t + 8, "text-anchor": "end" }, "+" + fmt(span)));
+  svg.appendChild(svgEl("text", { x: pad.l - 8, y: midY + 4, "text-anchor": "end" }, "0"));
+  svg.appendChild(svgEl("text", { x: pad.l - 8, y: pad.t + ph, "text-anchor": "end" }, "-" + fmt(span)));
+  const slot = pw / labels.length;
+  const bw = Math.max(4, slot * 0.65);
+  labels.forEach((lab, i) => {
+    const x = pad.l + i * slot + (slot - bw) / 2;
+    const h1 = (posA[i] || 0) * scale, h2 = (posB[i] || 0) * scale;
+    const d1 = (negA[i] || 0) * scale, d2 = (negB[i] || 0) * scale;
+    if (h1 > 0) svg.appendChild(svgEl("rect", { x: x.toFixed(1), y: (midY - h1).toFixed(1), width: bw.toFixed(1), height: h1.toFixed(1), fill: "var(--s1)" }));
+    if (h2 > 0) svg.appendChild(svgEl("rect", { x: x.toFixed(1), y: (midY - h1 - h2).toFixed(1), width: bw.toFixed(1), height: h2.toFixed(1), fill: "var(--s4b)" }));
+    if (d1 > 0) svg.appendChild(svgEl("rect", { x: x.toFixed(1), y: midY.toFixed(1), width: bw.toFixed(1), height: d1.toFixed(1), fill: "var(--s2)" }));
+    if (d2 > 0) svg.appendChild(svgEl("rect", { x: x.toFixed(1), y: (midY + d1).toFixed(1), width: bw.toFixed(1), height: d2.toFixed(1), fill: "var(--s4)" }));
+  });
+  box.appendChild(svg);
+}
+
+function renderSideLegend(legendId, items) {
+  const lg = el(legendId);
+  if (!lg) return;
+  lg.innerHTML = items
+    .slice()
+    .reverse()
+    .map(([label, color]) => `<span><i style="background:${color.startsWith("--") ? "var(" + color + ")" : color}"></i>${esc(label)}</span>`)
+    .join("");
+}
+
 let workMode = "abs";
 function render() {
+  if (lastQ) {
+    const ql = Q.map(q => q.label);
+    drawLineChart("cSize", ql, Q.map(q => q.functions), "--s1", v => fmt(v), null);
+    if (Q.length >= 2) {
+      const q1 = Q.slice(1);
+      drawDivergingBarChart(
+        "cBirths",
+        q1.map(q => q.label),
+        q1.map(q => q.births_new_code || 0),
+        q1.map(q => q.births_moved || 0),
+        q1.map(q => q.deaths_removed || 0),
+        q1.map(q => q.deaths_moved || 0)
+      );
+    }
+    if (DATA.languages) {
+      const LG = DATA.languages;
+      const tot = Q.map((_, i) => LG.labels.reduce((a, k) => a + LG.lines[k][i], 0) || 1);
+      const named = LG.labels.filter(k => k !== "other").length;
+      const lSeries = LG.labels.map((k, i) => ({
+        label: k,
+        color: k === "other" ? "--s4b" : rainbow(named, named - 1 - i),
+        data: LG.lines[k].map((v, j) => (100 * v) / tot[j]),
+      }));
+      drawStackedArea("cLang", ql, lSeries, v => Math.round(v) + "%", 100);
+      renderSideLegend("langLegend", lSeries.map(s => [s.label, s.color]));
+    }
+    if (DATA.cohort_years && DATA.cohort_years.length) {
+      const yrs = DATA.cohort_years;
+      const cSeries = yrs.map((y, i) => ({
+        label: i === 0 ? y + " or earlier" : y,
+        color: rainbow(yrs.length, i),
+        data: Q.map(q => (q.cohorts && q.cohorts[y]) || 0),
+      }));
+      drawStackedArea("cCohorts", ql, cSeries, v => fmt(v), null);
+      renderSideLegend("cohortLegend", cSeries.map(s => [s.label, s.color]));
+    }
+    const q4 = Q.filter(q => q.untouched_4q_share != null && !q.partial);
+    if (q4.length) {
+      el("heatFig").hidden = false;
+      drawMultiLineChart(
+        "cHeat",
+        q4.map(q => q.label),
+        [
+          { label: "Untouched 4 quarters", color: "--s4", data: q4.map(q => 100 * q.untouched_4q_share) },
+          { label: "Edited this quarter", color: "--s1", data: q4.map(q => (100 * (q.edited_functions || 0)) / Math.max(q.functions, 1)) },
+        ],
+        v => Math.round(v) + "%",
+        100
+      );
+    }
+  }
+  if (L && L.curves && Object.keys(L.curves).length) {
+    const ds = [];
+    if (L.curves.born) ds.push({ label: "Born during scans", color: "--s1", stepped: true, data: L.curves.born.map(v => 100 * v) });
+    if (L.curves.initial) ds.push({ label: "Present at first scan", color: "--s4", stepped: true, data: L.curves.initial.map(v => 100 * v) });
+    drawMultiLineChart("cSurv", L.grid.map(v => v + "y"), ds, v => Math.round(v) + "%", 100);
+  }
+  if (AR && AR.mix && lastQ) {
+    const labs = AR.mix.labels;
+    const named = labs.filter(k => k !== "Other types").length;
+    const tSeries = labs.map((k, i) => ({
+      label: k,
+      color: k === "Other types" ? "--s4b" : rainbow(named, named - 1 - i),
+      data: AR.mix.series[k],
+    }));
+    drawStackedArea("cTypes", Q.map(q => q.label), tSeries, v => fmt(v), null);
+    renderSideLegend("typeLegend", tSeries.map(s => [s.label, s.color]));
+  }
+  if (CM && !el("comments").hidden) {
+    const ql = Q.map(q => q.label);
+    drawLineChart("cDens", ql, CM.map(c => c.density), "--s1", v => v.toFixed(2), null);
+    drawMultiLineChart(
+      "cHdr",
+      ql,
+      [
+        { label: "Header comment", color: "--s1", data: CM.map(c => (c.header_share == null ? null : 100 * c.header_share)) },
+        { label: "Doc-style comment", color: "--s3", data: CM.map(c => (c.documented_share == null ? null : 100 * c.documented_share)) },
+      ],
+      v => Math.round(v) + "%",
+      100
+    );
+    drawMultiLineChart(
+      "cMark",
+      ql,
+      [
+        { label: "Planned (TODO)", color: "--s4", data: CM.map(c => c.planned_per_kloc) },
+        { label: "Fragile (HACK/FIXME)", color: "--s2", data: CM.map(c => c.fragile_per_kloc) },
+      ],
+      v => v.toFixed(1),
+      null
+    );
+  }
   const gl = gqUse.map(q => q.label);
   const keys = ["organic", "sweeps", "fixes", "mechanical"];
   const cols = ["--s1", "--s2", "--s3", "--s4"];

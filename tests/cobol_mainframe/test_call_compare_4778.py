@@ -357,3 +357,32 @@ def test_every_case_map_resolves_and_bnk1cca_has_occurs():
         or not (eq.CASES / "cbsa-bnk1cca").is_dir()
         or not (root / "cics-banking-sample-application-cbsa").is_dir()
     )
+
+
+# ---- #11664: a via:"dto" call, the DTO being all the caller gets back ---------------------------------------------
+def _dto_cmp(corpus, dto, cobol, dto_call):
+    u = _case()["using"][0]
+    bad, _ = call.compare_item(_case(), corpus, u, cobol, dto, None, PROPS, "latin-1", dto_call=dto_call)
+    return [d["field"] for d in bad if not d["field"].endswith(("(2)", "(3)"))]  # a DTO holds occurrence 1 only
+
+
+def test_a_property_left_null_is_not_the_blank_the_field_holds(corpus):
+    cobol = b"  3" + b"AA01" * 3 + b"    "
+    dto = {"parmN": 3, "parmKey": "AA", "parmAmt": 1}
+    assert _dto_cmp(corpus, dto, cobol, dto_call=False) == []
+    assert _dto_cmp(corpus, dto, cobol, dto_call=True) == ["PARM-REC.PARM-ID"]
+
+
+def test_a_trailing_low_value_is_not_a_blank(corpus):
+    cobol = b"Y 3" + b"AA01" * 3 + b"    "
+    dto = {"parmId": "Y\x00", "parmN": 3, "parmKey": "AA", "parmAmt": 1}
+    assert _dto_cmp(corpus, dto, cobol, dto_call=False) == []
+    assert _dto_cmp(corpus, dto, cobol, dto_call=True) == ["PARM-REC.PARM-ID"]
+
+
+@pytest.mark.parametrize("via,expected", [("dto", {"parmId": "AB"}), (None, {"parmId", "parmN", "parmKey", "parmAmt"})])
+def test_a_via_dto_argument_sets_only_the_properties_it_names(corpus, monkeypatch, via, expected):
+    monkeypatch.setattr(call, "dto_properties", lambda root, cls: PROPS)
+    one = {"name": "c", "args": [{"PARM-ID": "AB"}], **({"via": via} if via else {})}
+    got = call.dto_args(dict(_case(), calls=[one]), corpus, corpus, ["ParmRec"])[0][0]
+    assert (got if via else set(got)) == expected

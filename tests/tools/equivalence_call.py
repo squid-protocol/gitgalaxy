@@ -524,8 +524,11 @@ def dto_args(case: dict[str, Any], corpus: Path, java_root: Path, types: list[st
             raw = arg_bytes(case, corpus, u, arg)
             props = dto_properties(java_root, typ)
             obj = {}
+            # #11664: a via:"dto" argument given as fields sets only the properties it names, so the port's in_ path
+            # meets a null one; the COBOL side's item holds that field INITIALIZEd (arg_bytes).
+            stated = arg if call.get("via") == "dto" and isinstance(arg, dict) else None
             for f in item_layout(case, corpus, u):
-                if f["name"] in props:
+                if f["name"] in props and (stated is None or f["name"] in stated):
                     v = common.decode_field(raw[f["offset"] : f["offset"] + f["bytes"]], f["pic"], f["usage"],
                                             common.sign_page(enc), f.get("sign_separate", False), enc)  # fmt: skip
                     obj[props[f["name"]][0]] = _value(v)
@@ -716,9 +719,8 @@ def compare_dto(case: dict[str, Any], corpus: Path, cobol: bytes, java_json: byt
                     fields.append({"field": u["name"], "cobol": cv.rstrip(), "java": str(jv or "").rstrip()})
             else:
                 area = base64.b64decode(areas[k]) if areas is not None and k < len(areas) else None
-                bad, skipped = compare_item(
-                    case, corpus, u, item, jv, area, dto_properties(java_root, types[k]), enc, zos5
-                )
+                bad, skipped = compare_item(case, corpus, u, item, jv, area, dto_properties(java_root, types[k]), enc,
+                                            zos5, dto_call=case["calls"][i].get("via") == "dto")  # fmt: skip
                 fields += bad
                 for name in skipped:
                     not_compared.setdefault(f"{u['name']}.{name}", UNNAMED_IN_A_DTO)
@@ -751,7 +753,7 @@ def _unnamed(fields: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def compare_item(case: dict[str, Any], corpus: Path, u: dict[str, Any], item: bytes, dto: Any, area: bytes | None,
                  props: dict[str, tuple[str, str]], enc: str,
-                 oracle_comp5_reversed: bool = False) -> tuple[list[dict[str, Any]], list[str]]:  # fmt: skip
+                 oracle_comp5_reversed: bool = False, dto_call: bool = False) -> tuple[list[dict[str, Any]], list[str]]:  # fmt: skip
     """#4778: one group USING item as a call left it, whole -- (differences, the unnamed bytes not compared).
 
     `area`, the bytes the port left in the item (withCallAreas): every field of the layout, every occurrence by its
@@ -761,7 +763,9 @@ def compare_item(case: dict[str, Any], corpus: Path, u: dict[str, Any], item: by
     first occurrence's (the DTO lists them once); a field the DTO does not map is absent, compared as such.
 
     #7646 `oracle_comp5_reversed` (the case declares comp5_byte_order): the oracle's COMP-5 fields are read as z/OS
-    holds them (reversed) on both paths: against the port's bytes, and before the DTO path decodes (and reads ODO counts)."""
+    holds them (reversed) on both paths: against the port's bytes, and before the DTO path decodes (and reads ODO counts).
+    #11664 `dto_call` (a via:"dto" call, the DTO being all the caller gets back): a property left null is no value,
+    not the zero or blank the field holds, and LOW-VALUES at the end of a text are not blanks."""
     import equivalence_cics as ec
 
     layout = item_layout(case, corpus, u, occurrences=True)
@@ -785,7 +789,9 @@ def compare_item(case: dict[str, Any], corpus: Path, u: dict[str, Any], item: by
         cv = _value(common.decode_field(item[f["offset"] : f["offset"] + f["bytes"]], f["pic"], f["usage"],
                                         common.sign_page(enc), f.get("sign_separate", False), enc))  # fmt: skip
         jval = (dto or {}).get(by_name[f["name"]]) if f["name"] in by_name else None
-        if (cv is None and jval is not None) or not ec._same(cv, jval):
+        same = ec._same_commarea if dto_call else ec._same
+        unset = dto_call and f["name"] in by_name and cv is not None and jval is None
+        if unset or (cv is None and jval is not None) or not same(cv, jval):
             bad.append({"field": f"{u['name']}.{f['name']}", "cobol": cv, "java": jval})
     return bad, skipped  # (item_layout refuses a layout that does not fill the item: no byte lies outside it)
 

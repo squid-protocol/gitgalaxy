@@ -138,6 +138,10 @@ details.how[open] summary { margin-bottom: 6px; }
 .pill.warn { border-color: var(--s2); }
 .pill.fail { background: var(--s2); color: #fff; border-color: var(--s2); }
 .warnbox { border: 1px solid var(--s2); border-left-width: 4px; border-radius: 8px; padding: 10px 14px; max-width: 82ch; font-size: 14px; }
+.stagebox { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; max-width: 82ch; }
+.stagebox > div { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.stagebox b { font-family: var(--font-head); font-size: 22px; }
+.facts { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; max-width: 82ch; }
 .spark { width: 96px; height: 24px; display: block; }
 .stack { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .spectrum-wrap { display: grid; grid-template-columns: 1fr 180px; gap: 14px; align-items: start; }
@@ -181,6 +185,21 @@ footer { color: var(--fg3); font-size: 12.5px; max-width: 80ch; }
     </div>
   </details>
   <a class="more" data-wiki="08-31-evolution-report" href="#">What this report measures and how →</a>
+</section>
+
+<section id="now" hidden>
+  <div class="sec-head"><h2>Where it stands now</h2><span class="chip strong"><i></i>Strong · facts read from the data, no prediction</span></div>
+  <div class="stagebox" id="stageBox" hidden>
+    <div><span class="kicker">Stage</span><b id="stageLabel"></b><span class="chip explor"><i></i>Exploratory</span></div>
+    <p id="stageText"></p>
+    <details class="how"><summary>How the stage is decided</summary><p id="stageRule"></p><a class="more" data-wiki="08-44-evolution-stage" href="#">Stage label methodology →</a></details>
+  </div>
+  <ul class="facts" id="factList"></ul>
+  <details class="how"><summary>Facts as data, for an assistant or a script</summary>
+    <p><button class="tog" id="copyFacts">Copy facts as JSON</button> <span id="copyNote" class="cap"></span></p>
+    <pre id="factsJson" style="max-height:260px;overflow:auto;font-size:12px;background:var(--grid);padding:10px;border-radius:8px;white-space:pre-wrap"></pre>
+  </details>
+  <a class="more" data-wiki="08-43-evolution-stands-now" href="#">What these facts are and how they are read →</a>
 </section>
 
 <section id="hubs" hidden>
@@ -588,6 +607,41 @@ if (SCK && SCK.rows && SCK.rows.length) {
         (SCK.rating.text || "Call-graph counts are lower bounds.");
     }
   }
+}
+
+// Where it stands now (facts first)
+const F = DATA.facts;
+if (F && F.sentences && F.sentences.length) {
+  el("now").hidden = false;
+  const ST = F.stage;
+  if (ST) {
+    el("stageBox").hidden = false;
+    el("stageLabel").textContent = ST.label.charAt(0).toUpperCase() + ST.label.slice(1);
+    const ind = ST.indicators;
+    el("stageText").textContent =
+      `${ST.summary}. The code base grew ${(100 * ind.growth_per_year).toFixed(1)}% a year over the last three years; ` +
+      `each function was edited ${ind.edits_per_function_per_year.toFixed(2)} times a year on average; ` +
+      `${pct(ind.fix_share_last_year)} of last year's edits were fixes and ${pct(ind.sweep_share_last_year)} were sweeps; ` +
+      (ind.untouched_share != null ? pct(ind.untouched_share) + " of older functions were untouched for four quarters. " : "") +
+      `The project is ${F.age_years} years old.`;
+    el("stageRule").textContent = ST.rule;
+  }
+  el("factList").innerHTML = F.sentences
+    .filter(t => !t.startsWith("Stage (exploratory)"))
+    .map(t => `<li>${esc(t)}</li>`)
+    .join("");
+  el("factsJson").textContent = JSON.stringify(F, null, 1);
+  el("copyFacts").onclick = () => {
+    const txt = JSON.stringify(F, null, 1);
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(
+        () => { el("copyNote").textContent = "Copied."; },
+        () => { el("copyNote").textContent = "Select and copy the text below."; }
+      );
+    } else {
+      el("copyNote").textContent = "Select and copy the text below.";
+    }
+  };
 }
 
 // Scan-mode sections: hubs, growth, lifetimes, function types, comments

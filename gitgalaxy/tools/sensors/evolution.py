@@ -42,7 +42,7 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.core.source_text import decode_bytes
-from gitgalaxy.tools.sensors import evolution_scans, evolution_self_check
+from gitgalaxy.tools.sensors import evolution_facts, evolution_scans, evolution_self_check
 
 SCHEMA_VERSION = 1
 PARSER_VERSION = "3"
@@ -869,6 +869,7 @@ def build_report(
         }
         if base is not None:
             out["baseline_check"] = base
+    out["facts"] = evolution_facts.build_facts(out, internal)
     return out
 
 
@@ -889,8 +890,8 @@ def render_html(data: dict[str, Any]) -> str:
     return tpl.replace("__TITLE__", safe_title).replace("__DATA__", payload)
 
 
-def write_outputs(data: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
-    """Atomically write `<name>_evolution.json` and `<name>_evolution.html`."""
+def write_outputs(data: dict[str, Any], out_dir: Path) -> tuple[Path, Path, Path | None]:
+    """Atomically write `<name>_evolution.json`, `<name>_evolution.html`, and `<name>_facts.json`."""
     out_dir.mkdir(parents=True, exist_ok=True)
     name = validate_name(data["name"])
     json_path = out_dir / f"{name}_evolution.json"
@@ -903,7 +904,14 @@ def write_outputs(data: dict[str, Any], out_dir: Path) -> tuple[Path, Path]:
     html_tmp = html_path.with_suffix(f".{os.getpid()}.tmp")
     html_tmp.write_text(render_html(data), encoding="utf-8")
     os.replace(html_tmp, html_path)
-    return json_path, html_path
+
+    facts_path: Path | None = None
+    if "facts" in data and data["facts"] is not None:
+        facts_path = out_dir / f"{name}_facts.json"
+        facts_tmp = facts_path.with_suffix(f".{os.getpid()}.tmp")
+        facts_tmp.write_text(json.dumps(data["facts"], indent=1) + "\n", encoding="utf-8")
+        os.replace(facts_tmp, facts_path)
+    return json_path, html_path, facts_path
 
 
 def _default_name(repo: Path) -> str:
@@ -987,7 +995,7 @@ def run(args: argparse.Namespace) -> int:
             snapshots=args.snapshots,
             validate=not args.no_validate,
         )
-        json_path, html_path = write_outputs(data, args.out)
+        json_path, html_path, facts_path = write_outputs(data, args.out)
     except (RuntimeError, OSError, ValueError) as exc:
         print(f"gitgalaxy evolution: {exc}", file=sys.stderr)
         return 2
@@ -1000,5 +1008,5 @@ def run(args: argparse.Namespace) -> int:
         + ", ".join(f"{g} {100 * c[g]:.1f}%" for g in GROUPS)
         + f"; named pairs {data['pairs']:,}; median lag {lag_str}"
     )
-    print(f"wrote {html_path} and {json_path}")
+    print(f"wrote {html_path}, {json_path}" + (f", and {facts_path}" if facts_path else ""))
     return 0

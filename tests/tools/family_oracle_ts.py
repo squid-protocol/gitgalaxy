@@ -565,7 +565,15 @@ _FREEZE_FAMILY = (
     ),
     "immutability_locks",
 )
-_FREEZE_LANGS = ("c", "cpp", "go", "java", "javascript", "rust", "typescript")  # C#, Dart and PHP add their own row
+_FREEZE_LANGS = (
+    "c",
+    "cpp",
+    "go",
+    "java",
+    "javascript",
+    "rust",
+    "typescript",
+)  # C#, Dart, PHP, Ruby, shell, Kotlin and Scala add their own row
 _JAVA_LOCK_CALL = re.compile(
     r"(?:^|\.)(?:unmodifiable[A-Z]\w*|toImmutable\w*)$|^Object\.freeze$|(?:^|\.)Immutable[A-Z]\w*\.(?:of|copyOf)$"
 )
@@ -638,7 +646,41 @@ def _freeze_sites(lang: str, node) -> list[str]:
             return ["final"]
         if t == "function_call_expression" and _text(node.child_by_field_name("function")).lstrip("\\") == "define":
             return ["define"]
+    elif (
+        lang == "ruby"
+    ):  # `.freeze` is the runtime lock call; a local or a method that is merely named so is not one (C3)
+        if t == "call" and _text(node.child_by_field_name("method")) == "freeze":
+            return ["freeze"]
+        parent = node.parent.type if node.parent is not None else ""
+        if t == "identifier" and _text(node) == "freeze" and parent in ("body_statement", "block_body"):
+            return ["freeze"]
+    elif lang == "bash":
+        return _sh_freeze_sites(node) if t == "declaration_command" else []
+    elif lang == "kotlin":  # `val` is the ordinary binding (C1): `const` and the lock calls are the sites
+        if t == "property_modifier" and _text(node) == "const":
+            return ["const"]
+        if t == "call_expression":
+            full = _text(node.named_children[0]) if node.named_children else ""
+            return [full] if _JAVA_LOCK_CALL.search(full) else []
+    elif lang == "scala":  # `val` is the ordinary binding (C1): `final val` and an `immutable.X` choice are the sites
+        if t == "val_definition":
+            modifiers = next((c for c in node.children if c.type == "modifiers"), None)
+            return ["final"] if modifiers is not None and "final" in _text(modifiers).split() else []
+        if t in ("field_expression", "stable_type_identifier"):
+            head, _, member = _text(node).rpartition(".")
+            return ["immutable."] if head.split(".")[-1] == "immutable" and member[:1].isupper() else []
     return []
+
+
+def _sh_freeze_sites(node) -> list[str]:
+    """`readonly x`, or `local` / `declare` / `typeset` with an `r` flag: one site per command. Not a site: `-f` locks a
+    function (C2), `-p` prints, and a command that names nothing only lists."""
+    keyword = node.children[0].type
+    flags = "".join(_text(c)[1:] for c in node.named_children if c.type == "word" and _text(c).startswith("-"))
+    named = any(c.type in ("variable_assignment", "variable_name") for c in node.named_children)
+    if not named or set(flags) & {"f", "F", "p"}:
+        return []
+    return [keyword] if keyword == "readonly" or "r" in flags else []
 
 
 # #11125: the `pointers` contract (signal_contracts.py): a site that takes, holds or dereferences a raw memory address -- an

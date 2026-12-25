@@ -702,6 +702,8 @@ prompt.md	gitgalaxy,tests/tools/java_cleanup.py,tests/tools/strengthen.py,tests/
 python.md	tests/tools/test_graph_shape_coverage.py
 quote.md	tests/core_engine
 r.md	tests/cobol_mainframe,tests/tools/test_family_missing_keywords.py,tests/tools/test_graph_shapes.py
+r1.md	tests/cobol_mainframe
+r2.md	tests/cobol_mainframe
 readiness.md	tests/cobol_mainframe
 readme.md	tests/tools/test_readme_network.py
 recorders/README.md	tests/core_engine

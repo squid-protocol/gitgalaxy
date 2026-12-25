@@ -203,24 +203,6 @@
    ]
   },
   {
-   "id": "bc1fedf00d",
-   "op": "LIT",
-   "line": 1144,
-   "before": "region.run(task, \"COTRTLIC\", this::runTask);",
-   "after": "region.run(task, \"XOTRTLIC\", this::runTask);",
-   "verdict": "unreachable",
-   "reason": "This is the program name given to the entry used when another program LINKs to COTRTLIC. CardDemo reaches COTRTLIC only by XCTL (admin menu, COTRTUPC) or its transaction; no program LINKs to it.",
-   "tried": [
-    "delete-confirmed-on-page-3",
-    "enter-selected-row-stale",
-    "menu-entry-stale-paging",
-    "no-commarea-pf3",
-    "pf7-from-page-1-number",
-    "pf8-from-screen-zero",
-    "reentry-other-stale-paging"
-   ]
-  },
-  {
    "id": "423a1ca431",
    "op": "DEL",
    "line": 1311,

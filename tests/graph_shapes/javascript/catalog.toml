@@ -2880,3 +2880,143 @@ expect = ["app.js:main -> mid.js:sum"]
 "app.js" = "import add from './mid';\nexport function main() {\n  add();\n}\n"
 "mid.js" = "function sum() {\n  return 1;\n}\nmodule.exports = sum;\n"
 "other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-171"
+kind = "call"
+title = "an export whose value is an inline require"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> b.js:sum"]
+[case.files]
+"app.js" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.js" = "exports.add = require('./b');\n"
+"b.js" = "function sum() {\n  return 1;\n}\nmodule.exports = sum;\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-172"
+kind = "call"
+title = "an export whose value is an inline require's member"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> b.js:sum"]
+[case.files]
+"app.js" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.js" = "exports.add = require('./b').sum;\n"
+"b.js" = "function sum() {\n  return 1;\n}\nmodule.exports = { sum };\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-173"
+kind = "call"
+title = "an inline require member in a module.exports object"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> b.js:sum"]
+[case.files]
+"app.js" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.js" = "module.exports = { add: require('./b').sum };\n"
+"b.js" = "function sum() {\n  return 1;\n}\nmodule.exports = { sum };\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-174"
+kind = "call"
+title = "an object item required inline, called as a member"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js:main -> b.js:add"]
+[case.files]
+"app.js" = "const m = require('./mid');\nexport function main() {\n  m.add();\n}\n"
+"mid.js" = "module.exports = { add: require('./b').add };\n"
+"b.js" = "function add() {\n  return 1;\n}\nmodule.exports = { add };\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-175"
+kind = "call"
+title = "the module is a required module's member"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> b.js:sum"]
+[case.files]
+"app.js" = "const add = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.js" = "module.exports = require('./b').sum;\n"
+"b.js" = "function sum() {\n  return 1;\n}\nmodule.exports = { sum };\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-176"
+kind = "call"
+title = "a required module spread into module.exports"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> b.js:add"]
+[case.files]
+"app.js" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.js" = "module.exports = { ...require('./b') };\n"
+"b.js" = "function add() {\n  return 1;\n}\nmodule.exports = { add };\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-177"
+kind = "call"
+title = "a caller's own inline require member"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> b.js:sum"]
+[case.files]
+"app.js" = "const add = require('./mid').sum;\nexport function main() {\n  add();\n}\n"
+"mid.js" = "exports.sum = require('./b').sum;\n"
+"b.js" = "function sum() {\n  return 1;\n}\nmodule.exports = { sum };\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-178"
+kind = "call"
+title = "chained exports"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> mid.js:sum"]
+[case.files]
+"app.js" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.js" = "function sum() {\n  return 1;\n}\nexports.plus = exports.add = sum;\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-179"
+kind = "call"
+title = "module.exports chained with exports"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> mid.js:sum"]
+[case.files]
+"app.js" = "const add = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.js" = "function sum() {\n  return 1;\n}\nvar api = module.exports = exports = sum;\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-180"
+kind = "call"
+title = "chained exports of an inline require"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> b.js:sum"]
+[case.files]
+"app.js" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.js" = "exports.plus = exports.add = require('./b');\n"
+"b.js" = "function sum() {\n  return 1;\n}\nmodule.exports = sum;\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-181"
+kind = "call"
+title = "an export object holding a method and a nested object"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> mid.js:sum"]
+[case.files]
+"app.js" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.js" = "function sum() {\n  return 1;\n}\nmodule.exports = {\n  opts: { depth: 1, list: [1, 2] },\n  run(a, b) {\n    return a + b;\n  },\n  add: sum,\n};\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"

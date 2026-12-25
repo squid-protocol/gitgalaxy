@@ -54118,7 +54118,7 @@
         "run_test_integration@13": "State Mutators",
         "run_test_integration_legacy_suites@29": "Interface Declarations",
         "run_test_integration_suites@18": "Interface Declarations",
-        "test_env@39": "Defensive Guards"
+        "test_env@39": "Many-Argument Workhorses"
       },
       "shell/moby/generate-swagger-api.sh": {
         "generate_model@8": "Parameter Forwarders"
@@ -54160,7 +54160,7 @@
       },
       "shell/serenity/OpenJDK__package.sh": {
         "build@51": "State Mutators",
-        "configure@16": "Interface Declarations",
+        "configure@16": "Many-Argument Workhorses",
         "install@55": "Interface Declarations"
       },
       "shell/serenity/RISCVEmu__package.sh": {

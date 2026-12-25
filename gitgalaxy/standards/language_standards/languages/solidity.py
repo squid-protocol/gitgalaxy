@@ -100,6 +100,9 @@ DEFINITION: dict[str, Any] = {
     # directory only (solc's own rule); one naming no scanned file draws no import
     # edge. TOP LEVEL, never inside `rules` (#2806).
     "relative_imports_are_exact": True,
+    # #10718: any other path with a directory is read as written (remappings, a project
+    # root, a package in the repository), never searched for by file name.
+    "imports_follow_solidity_paths": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a

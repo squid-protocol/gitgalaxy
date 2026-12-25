@@ -14369,8 +14369,8 @@
         "Parameter Forwarders": 2
       },
       "shell/moby/e2e-run.sh": {
-        "Defensive Guards": 1,
         "Interface Declarations": 2,
+        "Many-Argument Workhorses": 1,
         "State Mutators": 1
       },
       "shell/moby/generate-swagger-api.sh": {
@@ -14428,7 +14428,8 @@
       },
       "shell/serenity/ObjFW__package.sh": {},
       "shell/serenity/OpenJDK__package.sh": {
-        "Interface Declarations": 2,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
         "State Mutators": 1
       },
       "shell/serenity/RISCVEmu__package.sh": {

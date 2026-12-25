@@ -52,6 +52,7 @@ from gitgalaxy.core.package_self_reference import (
 from gitgalaxy.core.path_proximity import proximity_rank
 from gitgalaxy.core.r_packages import RPackages
 from gitgalaxy.core.rust_modules import RustModules
+from gitgalaxy.core.solidity_imports import Remapping, ancestors, declared_remappings, remapped_path
 from gitgalaxy.core.source_text import read_source
 from gitgalaxy.core.tsconfig_paths import TsConfigPaths
 from gitgalaxy.core.unicode_paths import nfc
@@ -401,6 +402,8 @@ class NetworkRiskSensor:
         self._tsconfig: TsConfigPaths | None = None
         # #10124: scan-relative directory -> the dependencies its package.json declares
         self._dependencies: dict[str, frozenset[str]] = {}
+        # #10718: scan-relative directory -> the Solidity remappings declared there
+        self._remappings: dict[str, list[Remapping]] = {}
         # #4265: the estate's declared COPY libraries (galaxyscope --copy-libraries), or None: the
         # default resolver. `copy_collisions` lists the members a program's search order finds in
         # more than one library (the first wins, as on z/OS) from the latest _resolve_edges pass.
@@ -436,6 +439,7 @@ class NetworkRiskSensor:
         self._packages = {}
         self._workspace_pkgs = None
         self._dependencies = {}
+        self._remappings = {}
         self._tsconfig = None
         self._declared_in = defaultdict(list)
         self._package_decls = defaultdict(list)
@@ -822,6 +826,10 @@ class NetworkRiskSensor:
             # #10124: nor does a JS/TS directory import with no entry name some other file.
             if src_def.get("bare_import_names_package") and _JS_DIRECTORY_SPEC.search(target_token):
                 return None
+
+        # #10718: a Solidity path with a directory in it is a path or a package, never a file name to search for.
+        if src_def.get("imports_follow_solidity_paths") and not is_relative and "/" in target_token:
+            return self._resolve_solidity_import(target_token, curr_path, resolution_map)
 
         # #8161: a system header's name (`<errno.h>`) is the toolchain's unless the repo's include path holds it:
         # libuv's `include/uv/errno.h` is reached as `uv/errno.h`, never as `errno.h`
@@ -1533,6 +1541,52 @@ class NetworkRiskSensor:
         owner = directory if owns_directory else posixpath.join(directory, posixpath.splitext(name)[0])
         for rel in (posixpath.join(owner, module + ".rs"), posixpath.join(owner, module, "mod.rs")):
             hit = self._by_norm_path.get(posixpath.normpath(rel) if owner else rel)
+            if hit is not None:
+                return hit
+        return None
+
+    def _resolve_solidity_import(
+        self, specifier: str, curr_path: str, resolution_map: dict[str, list[str]]
+    ) -> str | None:
+        """#10718: a non-relative Solidity import: a remapping, a path from a project root, a
+        package in the repository, or a library's `src/` / `contracts/`; else no edge."""
+        directories = ancestors(curr_path)
+        if self.root is not None:
+            importer = curr_path.replace("\\", "/")
+            for directory in directories:
+                if directory not in self._remappings:
+                    self._remappings[directory] = declared_remappings(self.root, directory)
+                within = importer[len(directory) + 1 :] if directory else importer
+                mapped = remapped_path(self._remappings[directory], specifier, within)
+                if mapped is not None:
+                    # The project's own word: a target outside the scan draws no edge.
+                    return self._by_norm_path.get(posixpath.normpath(posixpath.join(directory, mapped)))
+        for directory in directories:
+            hit = self._by_norm_path.get(posixpath.normpath(posixpath.join(directory, specifier)))
+            if hit is not None:
+                return hit
+        hit = self._resolve_path_tail(specifier, resolution_map, curr_path)
+        if hit is not None:
+            return hit
+        name, subpath = split_specifier(specifier)
+        rest = subpath.removeprefix("./")
+        if rest == ".":
+            return None
+        if self.root is not None:
+            packaged = []
+            for path in dict.fromkeys(resolution_map.get(rest.rsplit("/", 1)[-1], ())):
+                norm = path.replace("\\", "/")
+                if norm != rest and not norm.endswith("/" + rest):
+                    continue
+                directory = norm[: -len(rest)].rstrip("/")
+                pkg = owning_package(self.root, directory, self._packages)
+                if pkg is not None and pkg.dir == directory and pkg.name == name:
+                    packaged.append(path)
+            if len(packaged) == 1:
+                return packaged[0]
+        # Foundry's own default for a library: `forge-std/Test.sol` is lib/forge-std/src/Test.sol.
+        for source_dir in ("src", "contracts"):
+            hit = self._resolve_path_tail(f"{name}/{source_dir}/{rest}", resolution_map, curr_path)
             if hit is not None:
                 return hit
         return None

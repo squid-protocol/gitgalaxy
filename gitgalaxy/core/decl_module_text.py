@@ -1,4 +1,4 @@
-"""The code a Go, Rust or Zig file runs outside every function (#10708).
+"""The code a Go, Rust, Swift or Zig file runs outside every function (#10708).
 
 All three allow only declarations outside a function (plus zig's blocks), and only one part of a declaration runs: the
 initialiser. So `module_text` keeps those expressions and blanks everything else (a whitelist: an interface method, a `#[derive(..)]`
@@ -14,6 +14,10 @@ than one given a wrong caller.
   field's default (`n: u8 = size(),`). A container initialiser (`= struct { .. }`) is not kept whole: its own
   declarations and defaults are found inside it. A `fn` no slicer took (one written mid-line) is skipped, body and all.
 
+* Swift: the initialiser of a `let` / `var` at file level or in a type body, and a file-level statement (`run()`,
+  `main.swift`'s top-level code). Not read: anything inside a protocol, a computed property, an observer or any other
+  block that is not a type's body, and an initialiser or statement that declares a `func` or a type.
+
 A call inside a type (`[u8; size()]`) is not read. `safe` is the literal-shielded copy of `text`, index for index;
 newlines are kept. Tcl and Scheme are read by
 `command_module_text.py`. Each file is walked once per declaration, and every pattern is a bounded class run.
@@ -21,12 +25,13 @@ newlines are kept. Tcl and Scheme are read by
 
 from __future__ import annotations
 
+import heapq
 import re
 
 from gitgalaxy.core import command_module_text
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
-DECL_MODULE_LANGS = ("go", "rust", "zig", *command_module_text.COMMAND_MODULE_LANGS)
+DECL_MODULE_LANGS = ("go", "rust", "swift", "zig", *command_module_text.COMMAND_MODULE_LANGS)
 
 _NON_NEWLINE = re.compile(r"[^\n]")
 _OPENERS = "([{"
@@ -309,6 +314,149 @@ def _zig_spans(safe: str) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]
     return kept, skipped
 
 
+# a `{` opens a type body when its header names a type kind (a `class func` is a unit, blanked before this)
+# `class` needs no name here: the module text reaches this pass with a line-leading `class Name` already blanked.
+_SWIFT_TYPE_HEADER = re.compile(
+    r"(?<![.\w`])(?:(?:struct|enum|actor|extension)[ \t\r\n]{1,16}[" + ID_START + r"`]"
+    r"|class(?![\w`:])(?![ \t]*[(,)=?!])(?![ \t]+(?:func|var|let|subscript|override|final)\b))"
+)
+_SWIFT_BINDING = re.compile(r"(?<![.\w`])(?:let|var)[ \t]{1,16}(?=[\w`(])")
+# a line that starts with one of these, or ends with one, belongs to the statement around it
+_SWIFT_LEADING = (".", "?", ":", "&&", "||", "+", "-", "*", "/", "==", "!=", "=")
+_SWIFT_TRAILING = (".", ",", "=", "+", "-", "*", "/", "&&", "||", "?", ":")
+_SWIFT_OBSERVER = re.compile(r"\{[ \t\r\n]{0,80}(?:willSet|didSet)\b")
+_SWIFT_DECLARES = re.compile(
+    r"(?<![.\w`])(?:func|class|struct|enum|actor|extension|protocol|init|deinit|subscript)\b(?![ \t]{0,8}[:(.])"
+)
+# file-level words that open a declaration or a directive, never a call statement
+_SWIFT_NOT_STATEMENT = re.compile(
+    r"(?:(?:public|private|internal|fileprivate|open|package|final|static|indirect|nonisolated|lazy|weak|unowned"
+    r"|let|var|func|class|struct|enum|actor|extension|protocol|import|typealias|associatedtype|init|deinit|subscript"
+    r"|operator|prefix|postfix|infix|precedencegroup|macro|case|default)\b|[@#{})\]])"
+)
+
+
+# `#Preview {`: the brace-safe stream blanks a `#` line, its opening brace too, which would leave the closure's
+# calls looking like file-level statements. The brace goes back.
+_SWIFT_MACRO_OPEN = re.compile(r"(?m)^[ \t]{0,64}#[A-Za-z_][^\n]{0,200}\{[ \t]{0,16}$")
+
+
+def _swift_safe(text: str, safe: str) -> str:
+    chars = list(safe)
+    for m in _SWIFT_MACRO_OPEN.finditer(text):
+        chars[m.start() + m.group().rindex("{")] = "{"
+    return "".join(chars)
+
+
+def _swift_line_continues(safe: str, newline: int) -> bool:
+    before = safe[max(0, newline - 80) : newline].rstrip()
+    after = safe[newline + 1 : newline + 81].lstrip()
+    return before.endswith(_SWIFT_TRAILING) or after.startswith(_SWIFT_LEADING)
+
+
+def _swift_end(safe: str, start: int) -> int:
+    """Index where the expression or statement starting at `start` ends: a depth-0 newline, `;`, closer, or the `{`
+    of a property observer."""
+    depth = 0
+    for i in range(start, len(safe)):
+        ch = safe[i]
+        if ch in _OPENERS:
+            if not depth and ch == "{" and _SWIFT_OBSERVER.match(safe, i):
+                return i
+            depth += 1
+        elif ch in _CLOSERS:
+            if not depth:
+                return i
+            depth -= 1
+        elif not depth and (ch == ";" or (ch == "\n" and not _swift_line_continues(safe, i))):
+            return i
+    return len(safe)
+
+
+def _swift_assignments(safe: str, starts: list[int]) -> dict[int, int]:
+    """For each binding pattern starting at a `starts` index (ascending) that has an initialiser, the index of its `=`.
+    A binding with none is computed. One pass answers all of them: a scan per binding is quadratic on unbalanced input."""
+    found: dict[int, int] = {}
+    pending: list[tuple[int, int]] = []  # (-depth at its start, start): the deepest is answered first
+    depth = waiting = 0
+    for i, ch in enumerate(safe):
+        while waiting < len(starts) and starts[waiting] == i:
+            heapq.heappush(pending, (-depth, i))
+            waiting += 1
+        if ch in "([<":
+            depth += 1
+        elif ch in ")]" or (ch == ">" and safe[i - 1] != "-"):
+            depth -= 1
+        elif ch in "{};":
+            pending.clear()
+        elif pending and (ch == "=" or (ch == "\n" and not _swift_line_continues(safe, i))):
+            # it ends every binding that opened at least as deep as here
+            while pending and -pending[0][0] >= depth:
+                start = heapq.heappop(pending)[1]
+                if ch == "=":
+                    found[start] = i
+    return found
+
+
+def _swift_type_scopes(safe: str) -> list[tuple[int, int]]:
+    """Each stretch of `safe` that sits at file level or directly in type bodies only, as (start, end)."""
+    scopes: list[tuple[int, int]] = []
+    stack: list[bool] = []
+    others = 0  # open braces that are no type body
+    header = start = 0
+    for i, ch in enumerate(safe):
+        if ch == "{":
+            is_type = bool(_SWIFT_TYPE_HEADER.search(safe, max(header, i - 400), i))
+            if not others and not is_type:
+                scopes.append((start, i))
+            stack.append(is_type)
+            others += not is_type
+            header = i + 1
+        elif ch == "}":
+            if stack and not stack.pop():
+                others -= 1
+                if not others:
+                    start = i + 1
+            header = i + 1
+        elif ch == ";":
+            header = i + 1
+    if not others:
+        scopes.append((start, len(safe)))
+    return scopes
+
+
+def _swift_spans(safe: str) -> list[tuple[int, int]]:
+    spans: list[tuple[int, int]] = []
+    bindings = [m for a, b in _swift_type_scopes(safe) for m in _SWIFT_BINDING.finditer(safe, a, b)]
+    assignments = _swift_assignments(safe, [m.end() for m in bindings])
+    reach = 0
+    for m in bindings:
+        if m.start() < reach or m.end() not in assignments:
+            continue
+        value = assignments[m.end()] + 1
+        while value < len(safe) and safe[value].isspace():
+            value += 1
+        reach = _swift_end(safe, value)
+        spans.append((value, reach))
+    # file-level statements: walk the depth-0 statements one by one, jumping over each
+    pos = 0
+    while pos < len(safe):
+        if safe[pos].isspace() or safe[pos] == ";":
+            pos += 1
+            continue
+        end = max(_swift_end(safe, pos), pos + 1)
+        if not _SWIFT_NOT_STATEMENT.match(safe, pos):
+            spans.append((pos, end))
+        pos = end
+    merged: list[tuple[int, int]] = []
+    for a, b in sorted(spans):
+        if merged and a < merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(b, merged[-1][1]))
+        else:
+            merged.append((a, b))
+    return [(a, b) for a, b in merged if not _SWIFT_DECLARES.search(safe, a, b)]
+
+
 def module_text(text: str, safe: str, lang_id: str) -> str:
     """`text` with everything but the code it runs outside a function blanked (newlines kept)."""
     if lang_id in command_module_text.COMMAND_MODULE_LANGS:
@@ -317,7 +465,10 @@ def module_text(text: str, safe: str, lang_id: str) -> str:
     if lang_id == "zig":
         spans, skipped = _zig_spans(safe)
     else:
-        spans = _go_spans(safe, text) if lang_id == "go" else _rust_spans(safe)
+        if lang_id == "swift":
+            spans = _swift_spans(_swift_safe(text, safe))
+        else:
+            spans = _go_spans(safe, text) if lang_id == "go" else _rust_spans(safe)
     for a, b in skipped:
         text = text[:a] + _NON_NEWLINE.sub(" ", text[a:b]) + text[b:]
     parts: list[str] = []

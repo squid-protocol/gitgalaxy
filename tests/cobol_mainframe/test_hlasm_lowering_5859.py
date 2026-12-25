@@ -113,8 +113,8 @@ def test_mvc_displacement_and_explicit_length_are_reference_modification():
         ("         MVC   W_G1,W_G", "overlapping MVC"),
         ("         MVC   W_A,W_C", "past its source symbol"),
         ("         MVC   W_A(2),W_H", "binary fields"),
-        ("         ICM   R2,1,W_C", "instruction ICM"),
-        ("         SR    R2,R14", "only SR Rn,Rn"),
+        ("         IPM   R2", "instruction IPM"),
+        ("         MLR   R2,R4", "instruction MLR"),
         ("         XC    W_A,W_B", "only XC X,X"),
         ("         XC    W_H,W_H", "XC on binary fields"),
         ("         MVC   W_A,=C'AB'", "MVC W_A"),
@@ -198,7 +198,7 @@ def test_duplicated_c_and_x_storage_is_one_field_of_n_elements():
     assert "PIC X(6)" in out and "VALUE 'AB AB '." in out
 
 
-@pytest.mark.parametrize("data", ["W_H2     DS    2H", "W_F2     DS    2F", "W_D8     DS    2D"])
+@pytest.mark.parametrize("data", ["W_D8     DS    2D", "W_P2     DS    2PL4", "W_Z2     DS    2ZL4"])
 def test_duplicated_binary_storage_is_refused(data):
     with pytest.raises(hlasm.Refused, match="DS 2"):
         lower("         EXEC CICS RETURN", data=(data,))
@@ -223,7 +223,7 @@ def test_sr_xc_bct_and_the_literal_pool_move():
 
 
 def test_a_conditional_branch_after_sr_xc_or_bct_is_refused():
-    for setter in ("SR    R2,R2", "XC    W_A,W_A", "BCT   R2,DONE"):
+    for setter in ("XC    W_A,W_A", "BCT   R2,DONE"):
         with pytest.raises(hlasm.Refused):
             _branch(f"         {setter}", "B'1000'")
 
@@ -372,7 +372,7 @@ def test_sldl_shifts_the_even_odd_pair_as_one_64_bit_value():
 @pytest.mark.parametrize(
     ("code", "why"),
     [
-        (("         LA    R3,W_BUF", "         A     R3,W_F"), "instruction A"),
+        (("         LA    R3,W_BUF", "         A     R3,W_F"), "address register"),
         (("         LA    R3,W_BUF", "         LA    R2,4096(,R3)"), "displacement"),
         (("         LA    R3,W_BUF", "         MVC   0(R3),W_H"), "byte of W_H"),
         (("         LA    R3,W_F", "         CLI   0(R3),C'A'"), "binary field"),

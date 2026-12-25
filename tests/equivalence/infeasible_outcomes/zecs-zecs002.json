@@ -1124,7 +1124,7 @@
     },
     {
       "unit": "SY-1100",
-      "line": 913,
+      "line": 914,
       "kind": "EVALUATE",
       "outcome": "OTHER",
       "family": "G",
@@ -1132,23 +1132,23 @@
     },
     {
       "unit": "SY-1100",
-      "line": 913,
+      "line": 914,
       "kind": "EVALUATE",
-      "outcome": "WHEN@921",
+      "outcome": "WHEN@922",
       "family": "G",
       "reason": "R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; the other WHEN arms cannot be selected"
     },
     {
       "unit": "SY-1100",
-      "line": 913,
+      "line": 914,
       "kind": "EVALUATE",
-      "outcome": "WHEN@928",
+      "outcome": "WHEN@929",
       "family": "G",
       "reason": "R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; the other WHEN arms cannot be selected"
     },
     {
       "unit": "SY-1100",
-      "line": 915,
+      "line": 916,
       "kind": "IF",
       "outcome": "true",
       "family": "G",
@@ -1156,39 +1156,39 @@
     },
     {
       "unit": "SY-1100",
-      "line": 922,
+      "line": 923,
       "kind": "IF",
       "outcome": "false",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 913 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 914 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1100",
-      "line": 922,
+      "line": 923,
       "kind": "IF",
       "outcome": "true",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 913 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 914 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1100",
-      "line": 929,
+      "line": 930,
       "kind": "IF",
       "outcome": "false",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 913 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 914 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1100",
-      "line": 929,
+      "line": 930,
       "kind": "IF",
       "outcome": "true",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 913 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 914 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1100",
-      "line": 940,
+      "line": 941,
       "kind": "EVALUATE",
       "outcome": "OTHER",
       "family": "G",
@@ -1196,23 +1196,23 @@
     },
     {
       "unit": "SY-1100",
-      "line": 940,
+      "line": 941,
       "kind": "EVALUATE",
-      "outcome": "WHEN@955",
+      "outcome": "WHEN@956",
       "family": "G",
       "reason": "R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; the other WHEN arms cannot be selected"
     },
     {
       "unit": "SY-1100",
-      "line": 940,
+      "line": 941,
       "kind": "EVALUATE",
-      "outcome": "WHEN@969",
+      "outcome": "WHEN@970",
       "family": "G",
       "reason": "R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; the other WHEN arms cannot be selected"
     },
     {
       "unit": "SY-1100",
-      "line": 942,
+      "line": 943,
       "kind": "IF",
       "outcome": "true",
       "family": "G",
@@ -1220,39 +1220,39 @@
     },
     {
       "unit": "SY-1100",
-      "line": 956,
+      "line": 957,
       "kind": "IF",
       "outcome": "false",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 940 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 941 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1100",
-      "line": 956,
+      "line": 957,
       "kind": "IF",
       "outcome": "true",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 940 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 941 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1100",
-      "line": 970,
+      "line": 971,
       "kind": "IF",
       "outcome": "false",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 940 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 941 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1100",
-      "line": 970,
+      "line": 971,
       "kind": "IF",
       "outcome": "true",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 940 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 941 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1200",
-      "line": 1017,
+      "line": 1019,
       "kind": "EVALUATE",
       "outcome": "OTHER",
       "family": "G",
@@ -1260,23 +1260,23 @@
     },
     {
       "unit": "SY-1200",
-      "line": 1017,
+      "line": 1019,
       "kind": "EVALUATE",
-      "outcome": "WHEN@1025",
-      "family": "G",
-      "reason": "R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected"
-    },
-    {
-      "unit": "SY-1200",
-      "line": 1017,
-      "kind": "EVALUATE",
-      "outcome": "WHEN@1032",
+      "outcome": "WHEN@1027",
       "family": "G",
       "reason": "R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected"
     },
     {
       "unit": "SY-1200",
       "line": 1019,
+      "kind": "EVALUATE",
+      "outcome": "WHEN@1034",
+      "family": "G",
+      "reason": "R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected"
+    },
+    {
+      "unit": "SY-1200",
+      "line": 1021,
       "kind": "IF",
       "outcome": "true",
       "family": "G",
@@ -1284,39 +1284,39 @@
     },
     {
       "unit": "SY-1200",
-      "line": 1026,
+      "line": 1028,
       "kind": "IF",
       "outcome": "false",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1017 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1019 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1200",
-      "line": 1026,
+      "line": 1028,
       "kind": "IF",
       "outcome": "true",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1017 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1019 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1200",
-      "line": 1033,
+      "line": 1035,
       "kind": "IF",
       "outcome": "false",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1017 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1019 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1200",
-      "line": 1033,
+      "line": 1035,
       "kind": "IF",
       "outcome": "true",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1017 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1019 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1200",
-      "line": 1044,
+      "line": 1046,
       "kind": "EVALUATE",
       "outcome": "OTHER",
       "family": "G",
@@ -1324,23 +1324,23 @@
     },
     {
       "unit": "SY-1200",
-      "line": 1044,
+      "line": 1046,
       "kind": "EVALUATE",
-      "outcome": "WHEN@1059",
-      "family": "G",
-      "reason": "R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected"
-    },
-    {
-      "unit": "SY-1200",
-      "line": 1044,
-      "kind": "EVALUATE",
-      "outcome": "WHEN@1073",
+      "outcome": "WHEN@1061",
       "family": "G",
       "reason": "R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected"
     },
     {
       "unit": "SY-1200",
       "line": 1046,
+      "kind": "EVALUATE",
+      "outcome": "WHEN@1075",
+      "family": "G",
+      "reason": "R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected"
+    },
+    {
+      "unit": "SY-1200",
+      "line": 1048,
       "kind": "IF",
       "outcome": "true",
       "family": "G",
@@ -1348,35 +1348,35 @@
     },
     {
       "unit": "SY-1200",
-      "line": 1060,
+      "line": 1062,
       "kind": "IF",
       "outcome": "false",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1044 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1046 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1200",
-      "line": 1060,
+      "line": 1062,
       "kind": "IF",
       "outcome": "true",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1044 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1046 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1200",
-      "line": 1074,
+      "line": 1076,
       "kind": "IF",
       "outcome": "false",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1044 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1046 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     },
     {
       "unit": "SY-1200",
-      "line": 1074,
+      "line": 1076,
       "kind": "IF",
       "outcome": "true",
       "family": "G",
-      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1044 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
+      "reason": "inside a WHEN arm of the HL-RG EVALUATE at line 1046 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached"
     }
   ]
 }

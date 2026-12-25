@@ -589,6 +589,42 @@ def test_ubuntu_312_takes_the_sibling_walls_at_fewer_parts():
     assert plan.worst_wall("windows-latest", "3.12", 3, hist) == plan.SLOWEST_SEEN_MIN[("windows-latest", "3.12")]
 
 
+# #12045: the other direction. A part count the plan goes back to is sized from the walls measured at more parts
+@pytest.mark.parametrize("splits", [2, 3, 5])
+@pytest.mark.parametrize("os_name,py", LEG_NAMES)
+def test_every_leg_at_fewer_parts_covers_the_walls_measured_at_more_parts(os_name, py, splits):
+    hist = plan.leg_walls(_runs(os_name, py, splits + 1, [22.0, 26.0, 24.0], step_cap=30))
+    cut_once = plan.leg_walls(_runs(os_name, py, splits, [17.0], step_cap=17))  # one wall at `splits` decides nothing
+    for history in (hist, {**hist, **cut_once}):
+        worst = plan.worst_wall(os_name, py, splits, history)
+        assert worst == pytest.approx(26.0 * (splits + 1) / splits)
+        assert plan.step_floor(os_name, py, splits, history) >= worst + plan.GATE_MIN_MARGIN_MIN
+
+
+def test_ubuntu_back_from_six_parts_to_five_keeps_a_cap_the_six_part_walls_allow(durations, monkeypatch):
+    # 2026-12-25: 6-part walls of at most 18 min imply 21.6 at 5 (no split), and the plan wrote 20 / 17
+    monkeypatch.setattr(plan, "GATE_MAX_PARTS", 5)  # the committed durations move the model's count; pin the case
+    monkeypatch.setattr(plan, "GATE_TARGET_S", 10**6)  # model: one part, so the measured walls alone size the cap
+    hist = plan.leg_walls(_runs("ubuntu-latest", "3.11", 6, [14.0, 18.0, 17.0], step_cap=28))
+    for py in ("3.11", "3.12"):  # 3.12 has no runs of main: it takes the sibling's
+        assert plan.step_floor("ubuntu-latest", py, 5, hist) >= 26  # 18 x 6 / 5 = 21.6, + 4
+    got = _leg(plan.gate_plan(durations, history=hist), "ubuntu-latest", "3.11")
+    assert got["step_timeout"] >= plan.step_floor("ubuntu-latest", "3.11", got["splits"], hist) >= 26
+
+
+@pytest.mark.parametrize("os_name,py", LEG_NAMES)
+def test_walls_at_more_parts_yield_to_own_walls_thin_ones_are_ignored_and_the_slower_side_wins(os_name, py):
+    more = _runs(os_name, py, 4, [27.0, 27.0, 27.0])  # 36 at 3 parts
+    own = _runs(os_name, py, 3, [12.0, 13.0, 12.0])
+    assert plan.worst_wall(os_name, py, 3, plan.leg_walls([*more, *own])) == 13.0
+    thin = plan.leg_walls(_runs(os_name, py, 4, [34.0, 34.0]))  # under HISTORY_MIN_OBS
+    assert plan.worst_wall(os_name, py, 3, thin) == plan.SLOWEST_SEEN_MIN.get((os_name, py), 0)
+    both = plan.leg_walls([*more, *_runs(os_name, py, 2, [30.0, 30.0, 30.0])])
+    assert plan.worst_wall(os_name, py, 3, both) == 36.0
+    slower_fewer = plan.leg_walls([*more, *_runs(os_name, py, 2, [40.0, 40.0, 40.0])])
+    assert plan.worst_wall(os_name, py, 3, slower_fewer) == 40.0
+
+
 def test_every_sharded_pytest_run_in_every_workflow_balances_by_least_duration():
     # the default (duration_based_chunks) cuts contiguous slices: unknown tests pile into one part (#5133, #10552)
     seen = []

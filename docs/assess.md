@@ -73,7 +73,8 @@ gitgalaxy assess /path/to/estate --out report.json --summary-md summary.md      
 | `features` | per category (`statements`, `data_types`, `cics_commands`, `cics_options`, `sql_forms`, `intrinsic_functions`, `compile_options`, `refusal_families`): each feature name, how often it occurs, and which programs use it |
 | `other` | per category, how many features fell outside its vocabulary: their count, occurrences and programs, never their text |
 | `copybook_gaps` | each copybook a program COPYs that the estate does not hold, and the programs that need it |
-| `programs` | each program: name, `cobol` / `assembler`, status (`parsed`, `unparsed`, `refused by family`), a reason (`missing copybook`, a parser error's class name, or the refusal family), its era tags, and for a parsed program its translate-only result (below) |
+| `programs` | each program: name, `cobol` / `assembler`, status (`parsed`, `unparsed`, `refused by family`), a reason (`missing copybook`, a parser error's class name, or the refusal family), its era tags, an optional `generated_by` / `model_note` flag when it calls a code-generator runtime (such as CA Gen), and for a parsed program its translate-only result (below) |
+| `vendor_products` | when present: cataloged third-party vendor products called by COBOL programs or run by JCL steps, with closed product names, program lists (redacted under `--redact`), job counts, suggested action, and generated-code notes |
 | `totals.translation` | parsed programs per translate-only result: `whole`, `holes`, `refused` |
 | `rules` | with the dry run: the ranked rules to land (below) |
 

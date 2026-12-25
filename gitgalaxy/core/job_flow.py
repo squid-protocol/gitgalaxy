@@ -64,6 +64,7 @@ import re
 from typing import Any
 
 from gitgalaxy.standards.language_standards.identifiers import NATIONAL
+from gitgalaxy.standards.vendor_catalog import JCL_UTILITIES
 
 # `<NAME>`: a template JCL's installation placeholder (#3489 GENAPP), kept as written.
 _STMT = re.compile(
@@ -176,15 +177,10 @@ _DLM = re.compile(r"DLM=(?:'(..)'|(..))", re.I)
 # The control-statement DDs a utility reads in-stream (DFSORT: SYSIN / SYMNAMES, SORTCNTL, DFSPARM; ICETOOL: TOOLIN;
 # IKJEFT01: SYSTSIN, the DSN / BIND subcommands; BPXBATCH: STDPARM, STDIN, STDENV, #4890; SDSF: ISFIN, #10493).
 _CARD_COPY = frozenset({"IEBGENER", "ICEGENER"})  # #10492: their in-stream SYSUT1 is the data they copy
-# #10086: IBM and vendor utilities, whose non-control in-stream DDs (SORTIN, a SYSUT1 not copied) stay unkept; the data DD
-# of any other program (an estate program the forge binds) is kept as card images.
-_UTILITIES = frozenset(
-    {"SORT", "ICEMAN", "ICETOOL", "SYNCSORT", "IDCAMS", "IEFBR14", "IEBCOPY", "IEBUPDTE", "IEBPTPCH", "IEBCOMPR",
-     "IEBDG", "IEBEDIT", "IEHLIST", "IEHPROGM", "IEHMOVE", "IKJEFT01", "IKJEFT1A", "IKJEFT1B", "BPXBATCH", "ADRDSSU",
-     "DSNUTILB", "IEWL", "HEWL", "IEWBLINK", "IGYCRCTL", "ASMA90", "IFOX00", "IRXJCL", "FTP", "AMASPZAP", "IEFBR15",
-     "SDSF", "ISFAFD", "DFHCSDUP", "DFHAUPLE", "DFSRRC00", "DSNTEP2", "DSNTEP4", "DSNTIAD", "DSNTIAUL", "IKJEFT1",
-     "IEBIMAGE", "IEBISAM", "IEBTCRIN", "IFASMFDP", "IFASMFDL", "SORTD", "ICKDSF", "DFSMSDSS", "ARCCMD"}
-)  # fmt: skip
+# #10086 / #11992: IBM and vendor utilities (sourced from gitgalaxy.standards.vendor_catalog), whose non-control
+# in-stream DDs (SORTIN, a SYSUT1 not copied) stay unkept; the data DD of any other program (an estate program the
+# forge binds) is kept as card images.
+_UTILITIES = JCL_UTILITIES
 _PLAIN_INSTREAM = re.compile(r"(?:,DLM=(?:'..'|..))?", re.I)
 _CONTROL_DDS = frozenset(
     {"SYSIN", "SYMNAMES", "SORTCNTL", "DFSPARM", "TOOLIN", "SYSTSIN", "STDPARM", "STDIN", "STDENV", "ISFIN"}

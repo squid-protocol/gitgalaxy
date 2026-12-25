@@ -32,6 +32,8 @@ final class Editing {
         final boolean allFloating;
         final boolean hasZOrStar;
         final boolean hasStar;
+        final boolean allSuppressed;  // every digit position is Z, or every one is *
+        final int suppressFrom;  // the first Z or *; the PICTURE's length when it has none
 
         ParsedPic(String rawPic, boolean decimalComma) {
             String expanded = expand(rawPic);
@@ -99,6 +101,10 @@ final class Editing {
             this.allFloating = af;
             this.hasZOrStar = hz || hs;
             this.hasStar = hs;
+            this.allSuppressed = this.hasZOrStar && fl == 0 && this.pic.indexOf('9') == -1;
+            int from = 0;
+            while (from < this.pic.length() && this.pic.charAt(from) != 'Z' && this.pic.charAt(from) != '*') from++;
+            this.suppressFrom = from;
         }
     }
 
@@ -221,20 +227,31 @@ final class Editing {
             } else if (c == '$') {
                 cells[i] = cur;
             } else if (c == 'B') {
-                cells[i] = " ";
+                // IBM: under cheque protection a suppressed insertion character is an asterisk too
+                cells[i] = zeroSuppression && pp.hasStar && i > pp.suppressFrom ? "*" : " ";
             } else if (c == '0' || c == '/') {
-                if (zeroSuppression) cells[i] = pic.indexOf('*') != -1 ? "*" : " ";
+                // #12001: suppressed only after a Z or *; `0999`, `/999` and `0ZZ` keep the leading character
+                if (zeroSuppression && i > pp.suppressFrom) cells[i] = pp.hasStar ? "*" : " ";
                 else cells[i] = String.valueOf(c);
             } else if (c == 'V') {
-                cells[i] = ""; // Implicit, do nothing
+                cells[i] = ""; // Implicit, no position
+                // #12001: the assumed point ends suppression as an actual one does
+                if (i == decIdx) zeroSuppression = false;
             } else {
                 cells[i] = String.valueOf(c);
             }
         }
         if (floatSuppression) cells[floatAt] = floatText;
         String out = String.join("", cells);
-        // IBM: when every digit position is in the floating string, a zero value edits to all spaces
-        if (allFloating && raw.chars().allMatch(ch -> ch == '0')) return " ".repeat(out.length());
+        // IBM: when every digit position is in the floating string, or is Z, a zero value edits to all spaces;
+        // when every one is *, to all asterisks but the actual decimal point (#12001)
+        if ((allFloating || pp.allSuppressed) && raw.chars().allMatch(ch -> ch == '0')) {
+            if (!pp.hasStar) return " ".repeat(out.length());
+            for (int i = 0; i < cells.length; i++) {
+                if (!(i == decIdx && pic.charAt(i) == decChar)) cells[i] = "*".repeat(cells[i].length());
+            }
+            return String.join("", cells);
+        }
         return out;
     }
 

@@ -1450,12 +1450,14 @@ class Gen:
         """#10822: the items of the synced group `grp` a LINK leaves as they were packed: those of the COMMAREA's
         record lying wholly outside what the callee may write (link_readonly), or an unsigned integer whose own bytes
         it only ever writes numbers to, and outside RESP / RESP2. An item under
-        OCCURS, or a record whose length varies, is not judged."""
+        OCCURS is not judged; in a record with an OCCURS DEPENDING ON table only the items ahead of it are (their
+        offsets are fixed), and only for an area that starts ahead of it."""
         if link is None:
             return set()
         area, writes, sets, numbers = link
         record = area.record or area
-        if any(x.depending for x in record.walk()):
+        table = L.variable_from([record])
+        if table is not None and area.offset >= table:  # the area itself may move
             return set()
         written = [(area.offset + a, area.offset + b) for a, b in writes]
         kept = [(area.offset + a, area.offset + b) for a, b in numbers]
@@ -1470,6 +1472,7 @@ class Gen:
             if (x.record or x) is record
             and x.occurs == 1
             and not _occurs_chain(x)
+            and (table is None or x.offset + x.size <= table)
             and clear(x, answers)
             and (clear(x, written) or (self.digit_item(x) and (x.offset, x.offset + x.size) in kept))
         }

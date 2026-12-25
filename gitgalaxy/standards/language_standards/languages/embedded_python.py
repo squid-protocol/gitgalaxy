@@ -403,7 +403,11 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:Lock|RLock|Semaphore|Event|Condition|allocate_lock)[ \t]*\("
         ),  # #8863: the constructor call, not the word in a log line
         # 45. immutability_locks (Immutability (const/readonly/final))
-        "immutability_locks": re.compile(r"\b(Final|frozenset|mappingproxy|immutable)\b"),
+        # #11125: the frozen types count at their call, not as a type name (python twin: `x: frozenset[str]`, `isinstance(x, frozenset)`).
+        "immutability_locks": re.compile(
+            r"\b(?:Final|immutable)\b|\b(?:frozenset|mappingproxy|MappingProxyType)(?=[ \t]*\()"
+            r"|\bdataclass[ \t]*\([^()]{0,300}?\bfrozen[ \t]*=[ \t]*True\b"
+        ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
             r"\b(?<!def )(close|__exit__|del|gc\.collect|cleanup)\b\s*\(|\bfinally\s*:"  # #9625 python twin

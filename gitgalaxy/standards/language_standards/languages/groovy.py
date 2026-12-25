@@ -642,7 +642,13 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(r"\b(synchronized|ReentrantLock|ReadWriteLock|Semaphore|Lock|Mutex)\b"),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # BUG FIX: `@Immutable` is `@`-prefixed -- same leading-\b bug.
-        "immutability_locks": re.compile(r"\bfinal\b|@Immutable"),
+        # #11125: `final` on a class or method locks a hierarchy, not data (C2). `def (a, b) =` is still a binding.
+        "immutability_locks": re.compile(
+            r"\bfinal\b(?![ \t]+(?:(?:static|synchronized|native|strictfp|abstract|public|protected|private)[ \t]+){0,4}"
+            r"(?:(?:class|interface|trait|record)\b|(?:<[^;(){}=\n]{0,120}>[ \t]*)?"
+            r"(?:[\w.$]+(?:<[^;(){}=\n]{0,120}>)?(?:\[\])*[ \t]+)?(?!def\b)[\w$]+[ \t]*\())"
+            r"|@Immutable"
+        ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(close|dispose|shutdown)\b\s*\("),
         # 47. encapsulation (Private Scope: private/static/_name)

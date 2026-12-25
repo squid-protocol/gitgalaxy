@@ -2623,6 +2623,59 @@ def _js_imported_member(bucket: _Bucket, caller: _File, qualifier: str) -> _Defi
     return held[0] if len(held) == 1 else None
 
 
+def _js_exported_functions(
+    named: Callable[[str], list[_Definition]], caller: _File, path: str, name: str, seen: set[tuple[str, str]]
+) -> list[_Definition] | None:
+    """#11127: the functions `path`'s export `name` stands for, `named` giving a name's definitions. `[]`: the export
+    was followed and leads to none. None: nothing says what `name` is."""
+    if (path, name) in seen:
+        return []
+    seen.add((path, name))
+
+    def own(local: str) -> list[_Definition]:
+        return [d for d in named(local) if d.path == path and d.owner_key is None and not _object_of(d.shape)]
+
+    entry = caller.js_exports.get(path, {}).get(name)
+    if entry is not None:
+        origin, module = entry
+        if module is None:
+            return []  # re-exported from outside the repo
+        if module:  # `*`: the value is the other module itself
+            return _js_exported_functions(named, caller, module, "=" if origin == "*" else origin, seen) or []
+        return own(origin)
+    if held := own(name):
+        return held
+    if name in ("default", "="):  # `export *` passes on neither
+        return None
+    found = [_js_exported_functions(named, caller, star, name, seen) for star in sorted(caller.js_stars.get(path, ()))]
+    if held := list(dict.fromkeys(d for defs in found for d in defs or ())):
+        return held
+    return [] if [] in found else None
+
+
+def _js_imported_bare(
+    named: Callable[[str], list[_Definition]], caller: _File, callee: str
+) -> tuple[str, _Definition | None] | None:
+    """#11127: a bare `name()` of an imported name, read through the module's exports (`export { sum as add } from`,
+    `module.exports = { add: sum }`). None where the imports and exports do not say."""
+    if callee in caller.shadowed or any(d.path == caller.path for d in named(callee)):
+        return None
+    held: list[_Definition] = []
+    dead_end = unknown = False
+    for exported, path in caller.js_imports.get(callee, ()):
+        entries = caller.js_exports.get(path, {})
+        if exported == "*" or (exported == "default" and "default" not in entries):
+            exported = "=" if "=" in entries else exported  # `const f = require("./x")`
+        defs = None if exported == "*" else _js_exported_functions(named, caller, path, exported, set())
+        unknown = unknown or defs is None
+        dead_end = dead_end or defs == []
+        held.extend(defs or ())
+    held = list(dict.fromkeys(held))
+    if len(held) == 1:
+        return "import", held[0]
+    return ("none", None) if dead_end and not unknown and not held else None
+
+
 # #10711: Node core modules whose calls hand out, and pass to their callbacks, Node's own objects
 _NODE_IO_MODULES = frozenset(
     {
@@ -4573,6 +4626,14 @@ def resolve_calls(
                         and q == "this"
                         and any(not _is_class(index, _group, k, _lang) for k in _lineage[1:])
                     )
+                    if _kind == "call" and not q and _callee in _caller.js_imports:
+
+                        def _named(wanted: str, g: str = _group, lg: str = _lang) -> list[_Definition]:
+                            held = index.get((g, _key(wanted, lg)))
+                            return held.all.defs if held else []
+
+                        if (imported_bare := _js_imported_bare(_named, _caller, _callee)) is not None:
+                            return imported_bare[0], imported_bare[1], q
                     st, d = _resolve_one(
                         _bucket, _caller, _lineage, q, cache, _typed, _typed_scope, _qual_lineage, external_base
                     )

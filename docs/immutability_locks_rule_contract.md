@@ -87,15 +87,15 @@ number means the rule was already inside the contract.
 | `assembly` | 0 | 36 | in contract (`equ`, `.rodata`) |
 | `c` | 1 | 461 | in contract (`const`/`constexpr` qualifiers — opt-in against a mutable default) |
 | `cobol` | 0 | 15 → 10 | C3: hyphen/quote guards; the 10 left are mid-string prose (recorded residue) |
-| `cpp` | 1 | 3149 | in contract (qualifier family) |
+| `cpp` | 1 | 3149 | in contract (qualifier family: `const`/`constexpr`/`readonly`/`Immutable`); C2 (#11125): `final`, `consteval` and `constinit` keep no value from changing and no longer count |
 | `csharp` | 0 | 216 | in contract (`readonly`/`init`/`Immutable*`) |
 | `css` | 0 | 7302 | in contract — `!important` locks a declaration against cascade override, css's own lock form |
 | `dart` | 2 → 0 | 1768 → 235 | C1: `final` is the ordinary binding choice; `const` (compile-time) and `@immutable` stay |
 | `dockerfile` | 0 | 7 | in contract (digest pins, `--read-only`, `:ro`) |
-| `embedded_python` | 0 | 0 | in contract (`Final`/`frozenset`, python twin) |
+| `embedded_python` | 0 | 0 | in contract (`Final`/`frozenset(`/frozen dataclass, python twin) |
 | `fortran` | 1 | 710 | in contract (`PARAMETER`, `INTENT(IN)`) |
 | `go` | 0 | 53 | in contract (`const` is go's restricted constant form, not its binding form) |
-| `groovy` | 0 | 90 | in contract (`final` modifier) |
+| `groovy` | 0 | 90 | in contract (`final` modifier, `@Immutable`); C2 (#11125): `final class` / `interface` / `trait` / `record` / method do not count |
 | `haskell` | 0 → n/a | 84 → n/a | C4: immutable by default; the rule counted monadic `return`. **None + stated absence** |
 | `html` | 1 | 76 → 8 | C2: `disabled`/`inert`/`aria-disabled` gate interactivity; `readonly` stays |
 | `java` | 0 | 102 | C2 (#11125): `final` fields, locals and parameters count; `final class` / `record` / method do not |
@@ -109,9 +109,9 @@ number means the rule was already inside the contract.
 | `matlab` | 0 | 0 | in contract (`Constant` properties) |
 | `objective-c` | 0 | 26 | in contract (`const` qualifier) |
 | `perl` | 0 | 0 | in contract (`Readonly`/`Const::Fast`) |
-| `php` | 1 | 54 | in contract (`const`/`readonly`/`final` — all opt-in in php) |
+| `php` | 1 | 54 | in contract (`const`/`readonly`/`final` constant/`define(` call); C2 (#11125): `final class` / `final function` do not count |
 | `powershell` | 0 | 6 → 0 | C3: bare `readonly` matched pattern strings; the `-Option Constant/ReadOnly` act stays |
-| `python` | 0 | 8 | in contract (`Final`/`frozenset`/`mappingproxy`) |
+| `python` | 0 | 8 | in contract (`Final`; `frozenset(`/`mappingproxy(` calls; `dataclass(frozen=True)`); C3 (#11125): the type name `frozenset` alone does not count |
 | `ruby` | 1 | 1 | in contract (`.freeze`) |
 | `rust` | 0 | 153 → 40 | C3: `&'static` lifetimes and `*const` pointers are not locks; `const`/`static` items stay; #11125 also drops `static mut`, `const unsafe`/`async`/`extern fn`, const generic parameters, inline `const { }` and `&raw const`. **The inversion's other half: rust's `let` immutability is ambient, and now swift's reads the same way** |
 | `scala` | 3 → 0 | 1151 → 2 | C1: `val` is the ordinary binding, `sealed` a hierarchy lock; `final val` and `immutable.*` stay |
@@ -146,19 +146,30 @@ language.
   (2 hits).
 - sqlite `STRICT`/`WITHOUT ROWID` are schema rigidity, not data locks; left
   in place with 1 crucible hit and no cell.
-- groovy/apex/php `final class` (and php / groovy `final` methods) still count
-  under the `final` alternative (a hierarchy lock, C2): no cell evidence yet.
-  java's was fixed by #11125 once its cell read 0.545.
+- apex's `final` alternative is unscoped: a `final` on a class or method would count. java (#11125, when its cell
+  read 0.545), groovy and php are fixed.
+- python `frozenset` / `mappingproxy` passed as a factory (`default_factory=frozenset`), attrs `frozen`, pydantic
+  `frozen=True` and `NamedTuple` are not counted. php `enum` cases are not counted; a `$final` or `->const` name is.
 - java `final @Ann Type name(` (an annotation between `final` and the return
   type) and the word `final` in a string still count.
-- c `alignas` / `restrict` and cpp `consteval` / `constinit` / `final` count,
-  though none keeps a value from changing; `test_c_strict.py` pins the c pair.
+- c `alignas` / `restrict` count, though neither keeps a value from changing; `test_c_strict.py` pins the pair.
 - a rust const generic parameter on its own line (no `<` or `,` before it on
   that line) still counts.
 
 ## The parser cell (#11125)
 
 `tests/tools/family_oracle_ts.py` reads this contract from the parse tree
-(`def_freeze_hits`) for c, cpp, csharp, go, java, rust and typescript; the
-measured cells are in `tests/family_validity_baseline.json`. It scores function
-bodies only, so file-scope and class-level constants are not measured.
+(`def_freeze_hits`) for c, cpp, csharp, go, java, rust, typescript, javascript,
+dart and php, and `tests/tools/family_oracle.py` reads it from `ast` for python;
+the measured cells are in `tests/family_validity_baseline.json`. It scores
+function bodies only, so file-scope and class-level constants are not measured
+(nor is kotlin, whose `const val` cannot sit in a body).
+
+On language-crucible v1.9.0 (functions with a lock: parser / rule):
+
+| language | parser | rule | what the disagreement is |
+|---|---|---|---|
+| dart | 33 | 34 | one constructor whose `const` is in its initialiser list, outside the body |
+| python | 1 | 1 | none (was 4: the rule counted `frozenset` used as a type name) |
+| php | 1 | 1 | none (was two different functions: the rule missed `define(..)` and counted `final function`) |
+| javascript | 0 | 0 | no instance: unmeasured, not agreement |

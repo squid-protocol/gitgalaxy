@@ -565,7 +565,7 @@ _FREEZE_FAMILY = (
     ),
     "immutability_locks",
 )
-_FREEZE_LANGS = ("c", "cpp", "go", "java", "rust", "typescript")  # C# adds the row in `OracleA`
+_FREEZE_LANGS = ("c", "cpp", "go", "java", "javascript", "rust", "typescript")  # C#, Dart and PHP add their own row
 _JAVA_LOCK_CALL = re.compile(
     r"(?:^|\.)(?:unmodifiable[A-Z]\w*|toImmutable\w*)$|^Object\.freeze$|(?:^|\.)Immutable[A-Z]\w*\.(?:of|copyOf)$"
 )
@@ -617,6 +617,27 @@ def _freeze_sites(lang: str, node) -> list[str]:
         if t in ("identifier", "generic_name") and re.match(r"Immutable[A-Z]", _text(node)):
             # `generic_name` holds its identifier: count the name once
             return [] if node.parent.type == "generic_name" else [_text(node).split("<")[0]]
+    elif lang == "javascript":  # `const` is the ordinary binding (C1): the lock calls are the sites
+        if t == "call_expression" and _callee(node) in ("Object.freeze", "Object.seal"):
+            return [_callee(node)]
+    elif lang == "dart":  # `final` is the ordinary binding (C1): `const` and `@immutable` are the added forms
+        if t == "const_builtin":
+            return ["const"]
+        if t in ("annotation", "marker_annotation") and _text(node) == "@immutable":
+            return ["@immutable"]
+    elif lang == "php":  # all three are opt-in; `final class` / `final function` lock a hierarchy (C2)
+        if t == "const_declaration":
+            return ["const"]
+        if t == "readonly_modifier":
+            return ["readonly"]
+        if t == "final_modifier" and node.parent.type in (
+            "const_declaration",
+            "property_declaration",
+            "property_promotion_parameter",
+        ):
+            return ["final"]
+        if t == "function_call_expression" and _text(node.child_by_field_name("function")).lstrip("\\") == "define":
+            return ["define"]
     return []
 
 

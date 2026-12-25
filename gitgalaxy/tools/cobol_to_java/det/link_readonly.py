@@ -4,7 +4,9 @@ them, when it only reads it) stay typed.
 `commarea_writes` is a proof that refuses whenever in doubt and over-states what is written. The callee's source is
 found beside the caller and read by the translator's own parser. Every place its PROCEDURE DIVISION names DFHCOMMAREA
 (or an item, a condition-name or a REDEFINES view of it) is either a read or a write of the item's bytes (all its
-occurrences under OCCURS); a name another record also has counts as the area's unless OF / IN names that record:
+occurrences under OCCURS); a name another record also has counts as the area's unless OF / IN names that record.
+Under OCCURS DEPENDING ON only the bytes ahead of the first such table have a fixed offset: a write reaching the table
+or past it counts as writing from there (or from its own earlier start) to the end of the area and past it:
 
 - reads: a MOVE's sender, a DISPLAY operand, an IF / EVALUATE / WHEN / PERFORM UNTIL condition, a COMPUTE's operand right of
   `=`, a qualifier after IN / OF, a host variable an SQL INSERT / UPDATE / DELETE / DECLARE takes, or a SELECT outside
@@ -327,9 +329,14 @@ class _Callee:
         names, elsewhere = found_names
         inner = _Callee(self.program, self.copy_dirs, self.path | {name})
         ranges = inner.statements(proc, body, records, names, elsewhere)
-        if ranges and any(it.depending for items in names.values() for it in items):
-            return None  # (offsets past a variable table move)
-        return ranges
+        if ranges is None:
+            return None
+        roots = {id(r): r for items in names.values() for it in items for r in (it.record or it,)}
+        table = L.variable_from(list(roots.values()))
+        if table is None:
+            return ranges
+        # offsets past a variable table move: a write reaching it may change any byte from there on
+        return sorted({(a, b, n) if b <= table else (min(a, table), END, False) for a, b, n in ranges})
 
     def statements(
         self, proc: Any, body: str, records: list, names: dict[str, list[Any]], elsewhere: set[str]

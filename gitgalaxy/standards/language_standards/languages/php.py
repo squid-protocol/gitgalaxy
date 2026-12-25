@@ -563,7 +563,12 @@ DEFINITION: dict[str, Any] = {
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(mutex|lock|synchronized|Semaphore|flock|sem_acquire)\b", re.I),
         # 45. immutability_locks (Immutability (const/readonly/final))
-        "immutability_locks": re.compile(r"\b(const|readonly|final)\b"),
+        # #11125: `final` on a class or method locks a hierarchy, not data (C2); `define(..)` is the runtime constant call.
+        "immutability_locks": re.compile(
+            r"\b(?:const|readonly)\b"
+            r"|\bfinal\b(?![ \t]+(?:(?:public|protected|private|static|abstract|readonly)[ \t]+){0,4}(?:class|function)\b)"
+            r"|(?<![\w$])(?<!->)(?<!::)(?<!function )define[ \t]*\("
+        ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(unset|fclose|mysql_close|mysqli_close|PDO::null|dispose|cleanup)\b\s*\("),
         # 47. encapsulation (Private Scope: private/static/_name)

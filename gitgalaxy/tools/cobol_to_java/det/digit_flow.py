@@ -33,6 +33,9 @@ _LOCAL = ("WORKING-STORAGE", "LOCAL-STORAGE")
 # statements that write only what they name (bounded by the item)
 _WRITES_NAMED = frozenset({"SET", "SET-BY", "SET-NULL", "INITIALIZE", "STRING", "UNSTRING", "INSPECT", "ACCEPT"})
 _ENDS_TASK = frozenset({"RETURN", "XCTL", "ABEND"})
+# Language Environment callable services: each sets only its own parameters
+_LE_DATE_SERVICES = frozenset({"CEEDAYS", "CEELOCT"})
+_RBA = frozenset({"RBA", "XRBA"})  # a WRITE that returns the record's address in RIDFLD
 
 
 def receivers(s: Any) -> list[E.Ref]:
@@ -162,6 +165,11 @@ class _Flow:
                 gone |= self.extent(it)
         return state - gone
 
+    def forget_records(self, state: frozenset[Byte], words: list[str]) -> frozenset[Byte]:
+        """Nothing is known of any record `words` names."""
+        named = {id(self.base(it)) for word in words for it in self.items.get(word, [])}
+        return frozenset(b for b in state if b[0] not in named)
+
     # ---- statements --------------------------------------------------------------------------------------------
     @staticmethod
     def written(kind: str, words: list[str]) -> list[str]:
@@ -184,7 +192,8 @@ class _Flow:
             it, own = target
             digits = self.moved(sender, it, ref, len(own), state)
             out = (out - set(own)) | {b for b, d in zip(own, digits, strict=True) if d}
-            written += own
+            if it.usage == "DISPLAY":  # a binary or packed receiver has no digit bytes to prove
+                written += own
         self.proven[id(s)] = self.proven.get(id(s), True) and bool(written) and all(b in out for b in written)
         return out
 
@@ -241,6 +250,7 @@ class _Flow:
     def cics(self, s: Any, words: list[str], state: frozenset[Byte]) -> State:
         from gitgalaxy.tools.cobol_to_java.det.cics import DATE_FORMS, CicsError, _arg, parse_exec
         from gitgalaxy.tools.cobol_to_java.det.cics_system import _digit_text
+        from gitgalaxy.tools.cobol_to_java.det.link_readonly import _words
 
         try:
             verb, opts = parse_exec(s.text)
@@ -253,8 +263,10 @@ class _Flow:
         if first in _ENDS_TASK and not handled:
             return None
         if first != "FORMATTIME":  # it writes its operands' storage alone: forget each named record, overruns included
-            named = {id(self.base(it)) for word in words for it in self.items.get(word, [])}
-            return frozenset(b for b in state if b[0] not in named)
+            # a file WRITE / REWRITE reads FROM and RIDFLD (an RBA's RIDFLD is returned): it sets only its answers
+            if first in ("WRITE", "REWRITE") and opts.keys() & {"FILE", "DATASET"} and not opts.keys() & _RBA:
+                words = [w for k in ("RESP", "RESP2") for w in _words(opts.get(k) or "")]
+            return self.forget_records(state, words)
         out = self.forget(state, words)
         for form in (*DATE_FORMS, "TIME"):
             if form not in opts:
@@ -336,6 +348,8 @@ class _Flow:
             out = self.string(s, state, words)
         elif kind in _WRITES_NAMED:
             out = self.forget(state, self.written(kind, words))
+        elif kind == "CALL" and s.data.get("dynamic") is None and s.data["program"] in _LE_DATE_SERVICES:
+            out = self.forget_records(state, words)
         elif words[:2] == ["EXEC", "CICS"]:
             after = self.cics(s, words, state)
             if after is None:
@@ -439,7 +453,7 @@ class _Flow:
 
 def digit_moves(proc: Any, records: list) -> set[int]:
     """The id() of each MOVE or STRING statement of `proc` that, on every path reaching it, leaves digits in every
-    byte it writes. Empty when anything makes the program's paths uncertain."""
+    byte of its DISPLAY receivers. Empty when anything makes the program's paths uncertain."""
     try:
         flow = _Flow(proc, records)
         flow.walk(0, len(proc.paragraphs), flow.start)

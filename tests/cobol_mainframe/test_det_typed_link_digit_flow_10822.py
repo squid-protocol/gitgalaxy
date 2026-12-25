@@ -227,3 +227,38 @@ def test_any_other_string_keeps_the_bytes(tmp_path: Path, body: str) -> None:
 
 def test_one_unproven_string_loses_the_number(tmp_path: Path) -> None:
     assert NUM not in _numbers(tmp_path, _string("'1234'" + SIZE) + _string("WS-TEXT" + SIZE))
+
+
+def _write(verb: str, options: str) -> str:
+    return f"           EXEC CICS {verb} FILE('CUST')\n                {options}\n           END-EXEC\n"
+
+
+@pytest.mark.parametrize(
+    "between",
+    [
+        _write("WRITE", "FROM(WS-NUM) RIDFLD(WS-NUM) RESP(WS-RESP)"),  # reads them, answers in RESP
+        _write("REWRITE", "FROM(WS-NUM)"),
+        "           CALL 'CEEDAYS' USING WS-DATE WS-TEXT WS-BIN WS-RESP\n",  # sets only its parameters
+    ],
+)  # fmt: skip
+def test_a_statement_that_leaves_the_sender_keeps_its_digits(tmp_path: Path, between: str) -> None:
+    assert NUM in _numbers(tmp_path, _move("1", "WS-NUM") + between + _move("WS-NUM"))
+
+
+@pytest.mark.parametrize(
+    "between",
+    [
+        _write("WRITE", "FROM(WS-TEXT) RIDFLD(WS-NUM) RBA"),  # the address comes back in RIDFLD
+        _write("WRITE", "FROM(WS-TEXT) RIDFLD(WS-SHORT) RESP(WS-NUM)"),
+        _write("READ", "INTO(WS-NUM) RIDFLD(WS-SHORT)"),
+        "           EXEC CICS WRITEQ TS QUEUE('Q') FROM(WS-NUM) END-EXEC\n",  # not a file write: as before
+        "           CALL 'CEEDAYS' USING WS-DATE WS-TEXT WS-NUM WS-RESP\n",
+    ],
+)  # fmt: skip
+def test_a_statement_that_may_set_the_sender_loses_its_digits(tmp_path: Path, between: str) -> None:
+    assert NUM not in _numbers(tmp_path, _move("1", "WS-NUM") + between + _move("WS-NUM"))
+
+
+def test_a_binary_receiver_does_not_unprove_the_display_one(tmp_path: Path) -> None:
+    assert NUM in _numbers(tmp_path, _move("WS-SEEDED", "COMM-NUM WS-BIN"))
+    assert NUM not in _numbers(tmp_path, _move("WS-TEXT", "COMM-NUM WS-BIN"))

@@ -116,3 +116,55 @@ def test_an_unreached_move_proves_nothing(tmp_path: Path) -> None:
         "           CONTINUE.\n",
         "       NEVER-RUN.\n" + _move("1", "WS-NUM") + _move("WS-NUM") + "           .\n",
     )
+
+
+def _range(first: str, mid: str = "", thru: str = "CHECK-EXIT") -> tuple[str, str]:
+    """(the main paragraph, the performed paragraphs): PERFORM a range, then MOVE the number it left to the COMMAREA."""
+    body = f"           PERFORM CHECK-IT THRU {thru}\n" + _move("WS-NUM")
+    paragraphs = f"       CHECK-IT.\n{first}           CONTINUE.\n       CHECK-MID.\n{mid}           CONTINUE.\n"
+    return body, paragraphs + "       CHECK-EXIT.\n           EXIT.\n"
+
+
+SET = _move("1", "WS-NUM")
+LEAVE = "           IF WS-AT = 1\n              GO TO CHECK-EXIT\n           END-IF\n"
+
+
+@pytest.mark.parametrize(
+    "program",
+    [
+        _range(SET + LEAVE, _move("2", "WS-NUM")),
+        _range(SET + "           GO TO CHECK-EXIT.\n", _move("WS-TEXT", "WS-NUM")),  # the skipped write never runs
+        _range(SET + "           IF WS-AT = 1\n              GO TO CHECK-MID\n           END-IF\n"),
+        _range(SET + "           EVALUATE WS-AT\n           WHEN 1 GO TO CHECK-EXIT\n           END-EVALUATE\n"),
+        _range(SET + "           PERFORM UNTIL WS-AT = 1\n" + LEAVE + "           END-PERFORM\n"),
+        _range(SET + "           ADD 1 TO WS-AT ON SIZE ERROR GO TO CHECK-EXIT\n           END-ADD\n"),
+        (
+            "           PERFORM CHECK-IT\n" + _move("WS-NUM"),
+            "       CHECK-IT SECTION.\n       CHECK-010.\n" + SET + LEAVE + "           CONTINUE.\n"
+            "       CHECK-EXIT.\n           EXIT.\n",
+        ),
+        (  # the program's own fall-through, past a GOBACK
+            SET + "           GO TO LAST-PARA.\n",
+            "       LAST-PARA.\n" + _move("WS-NUM") + "           .\n",
+        ),
+    ],
+)
+def test_a_forward_go_to_carries_the_digits(tmp_path: Path, program: tuple[str, str]) -> None:
+    assert NUM in _numbers(tmp_path, *program)
+
+
+@pytest.mark.parametrize(
+    "program",
+    [
+        _range(LEAVE + SET, SET),  # one path reaches the target without the digits
+        _range("           GO TO CHECK-EXIT.\n", SET),  # the only write is skipped
+        _range(SET, LEAVE.replace("CHECK-EXIT", "CHECK-IT")),  # backward
+        _range(SET + LEAVE.replace("CHECK-EXIT", "CHECK-IT")),  # the same paragraph
+        _range(SET + LEAVE, thru="CHECK-MID"),  # out of the performed range
+        _range(SET + "           PERFORM CHECK-MID\n", LEAVE),  # out of the inner range, into the outer
+        _range(SET + "           GO TO CHECK-MID CHECK-EXIT DEPENDING ON WS-AT\n"),
+        _range(SET + "           ALTER CHECK-MID TO PROCEED TO CHECK-EXIT\n"),
+    ],
+)
+def test_any_other_go_to_keeps_the_bytes(tmp_path: Path, program: tuple[str, str]) -> None:
+    assert NUM not in _numbers(tmp_path, *program)

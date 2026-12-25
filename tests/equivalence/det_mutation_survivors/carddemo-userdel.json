@@ -6634,58 +6634,6 @@
    ]
   },
   {
-   "id": "a78d3caa1b",
-   "op": "LIT",
-   "line": 695,
-   "before": "CicsTask task = region.linked(\"COUSR03C\", request);",
-   "after": "CicsTask task = region.linked(\"XOUSR03C\", request);",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 695: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "d6dc54b82a",
-   "op": "LIT",
-   "line": 696,
-   "before": "region.run(task, \"COUSR03C\", this::runTask);",
-   "after": "region.run(task, \"XOUSR03C\", this::runTask);",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 696: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "3d05a9587f",
-   "op": "LIT",
-   "line": 702,
-   "before": "CicsTask task = region.linked(\"COUSR03C\", request, area);",
-   "after": "CicsTask task = region.linked(\"XOUSR03C\", request, area);",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 702: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "9e8f0594b4",
-   "op": "LIT",
-   "line": 703,
-   "before": "region.run(task, \"COUSR03C\", this::runTask);",
-   "after": "region.run(task, \"XOUSR03C\", this::runTask);",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 703: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "07ab6b5b93",
    "op": "COR",
    "line": 705,

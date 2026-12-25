@@ -173,7 +173,12 @@ def _zod(extra=()):
 
 def test_star_export_specifiers_are_captured():
     code = 'export * from "./a";\nexport type * from \'./b\';\nexport * as ns from "./c";\nexport { x } from "./d";\n'
-    assert extract_namespace_imports(code, "typescript") == {"export * from ./a": "./a", "export * from ./b": "./b"}
+    assert extract_namespace_imports(code, "typescript") == {
+        "export * from ./a": "./a",
+        "export * from ./b": "./b",
+        "export from ns *": "./c",  # a named re-export (#11127): followed by name, not a star
+        "export from x x": "./d",
+    }
 
 
 def test_ns_call_resolves_through_a_star_export_chain():

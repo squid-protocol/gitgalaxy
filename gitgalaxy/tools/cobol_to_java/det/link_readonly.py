@@ -257,12 +257,15 @@ def _constant(name: str, proc: Any, body: str, records: list) -> bool:
 
 def _number_write(s: Any, name: str, targets: list[Any], proc: Any, body: str, records: list, flowed: set[int]) -> bool:
     """Whether the statement `s`, writing the area's `name` (the items `targets`), certainly leaves a number there.
-    `flowed` holds the MOVEs digit_flow proves write digits alone, on part of an item or all of it."""
+    `flowed` holds the MOVEs and STRINGs digit_flow proves write digits alone, on part of an item or all of it."""
     if len(targets) != 1 or not _digit_item(targets[0]):
         return False
     if s.kind in ("COMPUTE", "ARITH"):
         stored = [r for r in digit_flow.receivers(s) if r.name.upper() == name]
         return bool(stored) and not any(r.subscripts or r.refmod is not None for r in stored)
+    if s.kind == "STRING":  # flowed: no POINTER, so only the INTO item is written
+        ref = s.data["into"]
+        return id(s) in flowed and ref.name.upper() == name and not ref.subscripts
     if s.kind != "MOVE":
         return False
     refs = [r for r in s.data["to"] if r.name.upper() == name]

@@ -24,6 +24,25 @@
    ]
   },
   {
+   "id": "e39d2af151",
+   "op": "LIT",
+   "line": 138,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
+   "verdict": "equivalent",
+   "reason": "No COBOL statement reads DFHCOMMAREA or EIBCALEN, and any area a caller passes is copied over it from offset 0, so the initial first byte of the area is never observed.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
    "id": "57b7cabd52",
    "op": "CON",
    "line": 231,
@@ -48,6 +67,25 @@
    ]
   },
   {
+   "id": "e3cb57361d",
+   "op": "DEL",
+   "line": 487,
+   "before": "f47_W01_HCONN_REQUEST = Cobol.num(Field.binary(s_W01_HCONN_REQUEST, 0, 9, 0, true, false), CS).longValue();",
+   "after": "/* f47_W01_HCONN_REQUEST = Cobol.num(Field.binary(s_W01_HCONN_REQUEST, 0, 9, 0, true, false), CS).longValue(); */",
+   "verdict": "equivalent",
+   "reason": "MQOPEN, MQGET, MQPUT1 and MQCLOSE only read the connection handle, so reading W01-HCONN-REQUEST back after the call yields the 0 the field already holds.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
    "id": "03fe27d563",
    "op": "CON",
    "line": 525,
@@ -57,6 +95,25 @@
    "reason": "f263_PA_RQ_MESSAGE_TYPE is read only through MOVEs into items of at most 6 bytes or its own pack, so characters past its length never reach anything (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "662274a714",
+   "op": "CON",
+   "line": 537,
+   "before": "return Field.alphanumeric(s_WS_IMS_VARIABLES, 0, 8, false);",
+   "after": "return Field.alphanumeric(s_WS_IMS_VARIABLES, 0, 9, false);",
+   "verdict": "equivalent",
+   "reason": "The ninth byte of the widened PSB name is the high byte X'00' of the constant PCB number that follows PSB-NAME, and the schedule call trims it off the name.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
    ]
   },
   {
@@ -81,6 +138,44 @@
    "reason": "every read of s_WS_SWITCHES's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "bcf901d4be",
+   "op": "CON",
+   "line": 790,
+   "before": "return Field.binary(s_MQM_CONSTANTS, 260, 9, 0, true, false);",
+   "after": "return Field.binary(s_MQM_CONSTANTS, 261, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "MQCLOSE options read one byte to the right cover bytes 261-264 of the MQ constants record, all X'00' because the field at 260 is zero and the next constant's high byte is zero, so the option value is still MQCO-NONE.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "686dfe6c82",
+   "op": "COR",
+   "line": 827,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "The store's guard only protects eagerly evaluated arguments: for a file that is not installed the READ answers FILENOTFOUND from the task's own file check before the store is used, and the program's file names are never blank.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
    ]
   },
   {
@@ -110,6 +205,25 @@
    ]
   },
   {
+   "id": "471f47c7ba",
+   "op": "CON",
+   "line": 856,
+   "before": "java.util.Map.entry(\"6000-MAKE-DECISION\", 25),",
+   "after": "java.util.Map.entry(\"6000-MAKE-DECISION\", 26),",
+   "verdict": "equivalent",
+   "reason": "PARAGRAPHS is consulted only to turn a HANDLE CONDITION or HANDLE ABEND label into a paragraph number; COPAUA0C issues neither, so the number stored for 6000-MAKE-DECISION is never looked up.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
    "id": "e43b93b3e0",
    "op": "DEL",
    "line": 870,
@@ -119,6 +233,120 @@
    "reason": "every read of f161_MQRC_TRUNCATED_MSG_ACCEPTED follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "c769660884",
+   "op": "LIT",
+   "line": 871,
+   "before": "java.util.Map.entry(\"2100-EXIT\", 10),",
+   "after": "java.util.Map.entry(\"X100-EXIT\", 10),",
+   "verdict": "equivalent",
+   "reason": "The renamed map key belongs to 2100-EXIT, and a key is only searched when a HANDLE label is resolved, which a program with no HANDLE command never does.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "59f0762950",
+   "op": "ROR",
+   "line": 894,
+   "before": "if (d == null) {",
+   "after": "if (d != null) {",
+   "verdict": "harness-gap",
+   "reason": "Negating the null-record test skips copy-in for a real typed record and the write-back then blanks it; comparing that needs a typed COMMAREA entry, which a case with commarea null cannot drive.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "c28ad6bb8b",
+   "op": "NEG",
+   "line": 894,
+   "before": "if (d == null) {",
+   "after": "if (!(d == null)) {",
+   "verdict": "harness-gap",
+   "reason": "A typed DFHCOMMAREA caller would get blanks written back over its own area, but the case names no COMMAREA field, so no scenario can pass a typed record into the entry's copy-in.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "3d1e95266c",
+   "op": "ROR",
+   "line": 897,
+   "before": "Cobol.move(d.getLkCommarea() == null ? \"\" : d.getLkCommarea(), Field.alphanumeric(s, base + 0, 4096, false), CS);",
+   "after": "Cobol.move(d.getLkCommarea() != null ? \"\" : d.getLkCommarea(), Field.alphanumeric(s, base + 0, 4096, false), CS);",
+   "verdict": "harness-gap",
+   "reason": "Flipping the null test on LK-COMMAREA moves an empty string in place of the caller's value; only the typed entry's write-back shows it, and the proof has no typed DFHCOMMAREA to compare.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "41f0f05981",
+   "op": "AOR",
+   "line": 897,
+   "before": "Cobol.move(d.getLkCommarea() == null ? \"\" : d.getLkCommarea(), Field.alphanumeric(s, base + 0, 4096, false), CS);",
+   "after": "Cobol.move(d.getLkCommarea() == null ? \"\" : d.getLkCommarea(), Field.alphanumeric(s, base - 0, 4096, false), CS);",
+   "verdict": "equivalent",
+   "reason": "This is the offset of the MOVE from the DTO into the area: adding zero and subtracting zero give the same offset for every base.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "1e63ff6c4f",
+   "op": "AOR",
+   "line": 901,
+   "before": "d.setLkCommarea(Cobol.text(Field.alphanumeric(s, base + 0, 4096, false), CS));",
+   "after": "d.setLkCommarea(Cobol.text(Field.alphanumeric(s, base - 0, 4096, false), CS));",
+   "verdict": "equivalent",
+   "reason": "The offset of the field copied back into the DTO is base minus 0 instead of base plus 0, which is the same integer whatever base is.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
    ]
   },
   {
@@ -191,6 +419,44 @@
    "reason": "every read of f223_MQCA_Q_NAME follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "6c347bf4b2",
+   "op": "DEL",
+   "line": 932,
+   "before": "System.arraycopy(IMAGE_s_W01_HOBJ_REQUEST, 0, s_W01_HOBJ_REQUEST.bytes, 0, IMAGE_s_W01_HOBJ_REQUEST.length);",
+   "after": "/* System.arraycopy(IMAGE_s_W01_HOBJ_REQUEST, 0, s_W01_HOBJ_REQUEST.bytes, 0, IMAGE_s_W01_HOBJ_REQUEST.length); */",
+   "verdict": "equivalent",
+   "reason": "W01-HOBJ-REQUEST's bytes are read only through pack_f48, which first stores the field's value into them, so skipping the initial re-image of the four zero bytes shows nowhere.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "f6739baf8c",
+   "op": "DEL",
+   "line": 949,
+   "before": "System.arraycopy(IMAGE_s_PENDING_AUTH_RESPONSE, 0, s_PENDING_AUTH_RESPONSE.bytes, 0, IMAGE_s_PENDING_AUTH_RESPONSE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PENDING_AUTH_RESPONSE, 0, s_PENDING_AUTH_RESPONSE.bytes, 0, IMAGE_s_PENDING_AUTH_RESPONSE.length); */",
+   "verdict": "equivalent",
+   "reason": "6000-MAKE-DECISION moves all six PA-RL fields, which make up the whole response record, on every path before the STRING reads them, and the record is never read as a group.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
    ]
   },
   {
@@ -278,6 +544,45 @@
    ]
   },
   {
+   "id": "b264682880",
+   "op": "LIT",
+   "line": 995,
+   "before": "f51_W01_GET_BUFFER = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    \";",
+   "after": "f51_W01_GET_BUFFER = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   \";",
+   "verdict": "equivalent",
+   "reason": "MQGET overwrites the start of W01-GET-BUFFER and the only reader is the UNSTRING of bytes 1 to W01-DATALEN, so the initial fill beyond the message is never read.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "one-byte-message",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "6282be6db3",
+   "op": "LIT",
+   "line": 1008,
+   "before": "f66_WS_DECLINE_FLG = \" \";",
+   "after": "f66_WS_DECLINE_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-DECLINE-FLG is SET to APPROVE-AUTH before its only test, DECLINE-AUTH, so its initial value is never read.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
    "id": "47dcf39982",
    "op": "AOR",
    "line": 1024,
@@ -347,6 +652,63 @@
    "reason": "f396_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "c7f7937dbe",
+   "op": "DEL",
+   "line": 1032,
+   "before": "f161_MQRC_SELECTOR_COUNT_ERROR = 2065L;",
+   "after": "/* f161_MQRC_SELECTOR_COUNT_ERROR = 2065L; */",
+   "verdict": "equivalent",
+   "reason": "MQRC-SELECTOR-COUNT-ERROR is a reason-code constant that no statement of the program compares or moves, so leaving it unassigned changes nothing.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "60f1d74d43",
+   "op": "DEL",
+   "line": 1100,
+   "before": "f229_MQIA_DEF_PERSISTENCE = 5L;",
+   "after": "/* f229_MQIA_DEF_PERSISTENCE = 5L; */",
+   "verdict": "equivalent",
+   "reason": "MQIA-DEF-PERSISTENCE is an inquiry selector for MQINQ, which the program never calls, and no statement reads the field.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "f90d93204a",
+   "op": "DEL",
+   "line": 1110,
+   "before": "f239_MQOP_DEREGISTER = 512L;",
+   "after": "/* f239_MQOP_DEREGISTER = 512L; */",
+   "verdict": "equivalent",
+   "reason": "MQOP-DEREGISTER belongs to the callback operations (MQCB / MQCTL) the program does not use; the field is assigned once and never read.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
    ]
   },
   {
@@ -421,6 +783,25 @@
    "tried": [
     "approve-then-decline-same-new-account",
     "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "fc1ef49c7f",
+   "op": "CON",
+   "line": 1307,
+   "before": "return 1;",
+   "after": "return 2;",
+   "verdict": "unreachable",
+   "reason": "The return value follows an unconditional throw of Goback in the same block, so no execution gets to it.",
+   "tried": [
+    "acctdat-not-installed",
+    "caller-passes-long-commarea",
+    "caller-passes-short-commarea",
+    "ccxref-not-installed",
+    "custdat-not-installed",
+    "get-fails-after-caller-area",
+    "large-amount-declined",
+    "request-stops-after-amount"
    ]
   },
   {

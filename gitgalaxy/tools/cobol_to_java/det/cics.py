@@ -781,8 +781,7 @@ class Cics(
         r = self.ref(opts["COMMAREA"])
         size = self.size(opts["COMMAREA"])
         cls = self.dto_for(r, size, program)
-        with self.g.reading():  # RETURN / XCTL only read it (a LINK's write-back is the caller's own code)
-            f = self.g.field_expr(r)
+        f = self.g.operand(r)  # RETURN / XCTL only read it: #10822: a typed item stays typed, packed where it lives
         dto = f"out_{cls}({f}.storage(), {f}.offset())"
         length = self.int_(opts["LENGTH"]) if opts.get("LENGTH") else "null"
         d = self.gp.dto(cls)
@@ -817,8 +816,7 @@ class Cics(
         the target's DFHCOMMAREA as they are -- a numeric field holding spaces too, which the DTO reads as a number."""
         r = self.ref(opts["COMMAREA"])
         cls = self.dto_for(r, self.size(opts["COMMAREA"]), program)
-        with self.g.reading():
-            f = self.g.field_expr(r)
+        f = self.g.operand(r)
         return f"Cobol.commarea({f}, {self.gp.dto(cls).size}).bytes"
 
     # -- files

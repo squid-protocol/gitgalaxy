@@ -1,7 +1,6 @@
 """#11689: under --idiomatic a DTO's numeric load is moveNumber, and an integer constant into a binary item is
-Cobol.putBinary. A DISPLAY or binary
-integer into a binary item is moveDigits / moveBinary, which keep Cobol.move for a value the receiver does not
-hold as it is."""
+Cobol.putBinary. A DISPLAY or binary integer into a binary item is moveDigits / moveBinary, and a whole number into a
+DISPLAY integer is moveWhole / moveSigned: each keeps Cobol.move for a value the receiver does not hold as it is."""
 
 from __future__ import annotations
 
@@ -36,6 +35,13 @@ DECLS = """\
     private Field pack_g() {
         return f_H;
     }
+    private long f_long;  // LIFTED PIC S9(9) BINARY
+    private int f_int = 0;
+    private final Field f_L = Field.zoned(s, 50, 4, 0, true, true, true);
+    private final Field f_T = Field.zoned(s, 56, 4, 0, true, false, true);
+    private final Field f_F = Field.zoned(s, 62, 4, 2, false, false, false);
+    private final Field f_X = Field.zoned(s, 66, 19, 0, false, false, false);
+    private final Field f_R = Field.packed(s, 86, 4, 2, true);
 """
 IN_H = "Field.binary(s, base + 33, 4, 0, true, false)"
 
@@ -124,6 +130,19 @@ def test_an_integer_constant_into_binary(sender: str, receiver: str, plain: str)
         "Cobol.move(f_P, f_H, CS);",
         "Cobol.move(f_Z, f_P, CS);",
         "Cobol.move(pack_g(), f_H, CS);",
+        "Cobol.move(BigDecimal.valueOf(f_long), f_S, CS);",  # an overpunched sign
+        "Cobol.move(BigDecimal.valueOf(f_long), f_L, CS);",  # a lifted item into a signed one
+        "Cobol.move(BigDecimal.valueOf(f_long), f_F, CS);",  # decimal places
+        "Cobol.move(BigDecimal.valueOf(f_long), f_X, CS);",  # past a long
+        "Cobol.move(BigDecimal.valueOf(f_long), f_P, CS);",
+        "Cobol.move(BigDecimal.valueOf(other), f_Z, CS);",  # not a lifted item
+        "Cobol.move(BigDecimal.valueOf(FILE.lastSlot()), f_Z, CS);",
+        "Cobol.move(f_H, f_T, CS);",  # a trailing sign
+        "Cobol.move(f_P, f_L, CS);",  # a packed negative zero keeps its sign
+        "Cobol.move(f_V, f_Z, CS);",
+        "Cobol.move(f_R, f_Z, CS);",
+        "Cobol.move(Field.packed(s, 0, 4, 2, true), f_Z, CS);",
+        "Cobol.move(f_Q, f_Z, CS);",
         "Cobol.move(other, f_H, CS);",
         f"// Cobol.move({_load('d.getX()')}, f_Z, CS);",
     ],
@@ -157,6 +176,31 @@ def test_an_integer_item_into_binary(sender: str, receiver: str, plain: str) -> 
     assert f"        {plain}\n        {plain}\n" in out
     helpers = [I._MOVE_DIGITS_HELPER, I._MOVE_NARROW_HELPER, I._MOVE_BINARY_HELPER]
     assert sorted(out.count(h) for h in helpers) == [0, 0, 1]
+
+
+IN_P = "Field.packed(s, base + 9, 7, 0, true)"
+
+
+@pytest.mark.parametrize(
+    "sender, receiver, plain, helper",
+    [
+        ("BigDecimal.valueOf(f_long)", "f_Z", "moveWhole(f_long, f_Z, 9999);", I._MOVE_WHOLE_VALUE_HELPER),
+        ("BigDecimal.valueOf(f_int)", IN_Z, f"moveWhole(f_int, {IN_Z}, 9999);", I._MOVE_WHOLE_VALUE_HELPER),
+        ("f_H", "f_W.at(2)", "moveWhole(f_H, f_W.at(2), 999999999);", I._MOVE_WHOLE_ITEM_HELPER),
+        ("f_P", "f_Z", "moveWhole(f_P, f_Z, 9999);", I._MOVE_WHOLE_ITEM_HELPER),
+        (IN_P, IN_Z, f"moveWhole({IN_P}, {IN_Z}, 9999);", I._MOVE_WHOLE_ITEM_HELPER),
+        (IN_H, "f_L", f"moveSigned({IN_H}, f_L, 9999);", I._MOVE_SIGNED_HELPER),
+        ("BigDecimal.valueOf(f_long)", "f_H", "moveBinary(f_long, f_H, -9999, 9999);", I._MOVE_BINARY_VALUE_HELPER),
+        ("BigDecimal.valueOf(f_int)", "f_U", "moveBinary(f_int, f_U, 0, 9999);", I._MOVE_BINARY_VALUE_HELPER),
+    ],
+)
+def test_a_whole_number_is_written_by_a_helper(sender: str, receiver: str, plain: str, helper: str) -> None:
+    line = f"Cobol.move({sender}, {receiver}, CS);"
+    out, count = I.plain_number_move(_java(f"{line}\n        {line}"))
+    assert count == 2
+    assert f"        {plain}\n        {plain}\n" in out
+    assert out.count(helper) == 1
+    assert I.plain_number_move(out) == (out, 0)
 
 
 def test_a_table_property_of_strings_is_a_string_sender() -> None:
@@ -365,6 +409,125 @@ def _run_java(tmp_path, name: str, source: str) -> str:
 def test_the_move_helpers_write_what_the_runtime_writes(tmp_path) -> None:
     helpers = I._MOVE_DIGITS_HELPER + I._MOVE_NARROW_HELPER + I._MOVE_BINARY_HELPER
     assert _run_java(tmp_path, "Moves", PROOF.replace("__HELPERS__", helpers)) == "same true"
+
+
+WHOLE = """\
+import com.example.cobolrt.*;
+import java.math.BigDecimal;
+import java.nio.charset.Charset;
+import java.util.Arrays;
+
+public class Whole {
+    static Charset CS;
+    static int compared;
+__HELPERS__
+    interface Make {
+        Field of(Storage s, int at);
+    }
+
+    interface Move {
+        void run(Field from, Field to);
+    }
+
+    static String outcome(byte[] sender, Make from, Make to, Move move) {
+        Storage s = new Storage(48);
+        Arrays.fill(s.bytes, (byte) 0x5A);
+        System.arraycopy(sender, 0, s.bytes, 0, sender.length);
+        String thrown = "";
+        try {
+            move.run(from.of(s, 0), to.of(s, 24));
+        } catch (RuntimeException e) {
+            thrown = e.getClass().getName() + " " + e.getMessage();
+        }
+        return thrown + Arrays.toString(s.bytes);
+    }
+
+    static void same(byte[] sender, Make from, Make to, Move helper, String what) {
+        String runtime = outcome(sender, from, to, (a, b) -> Cobol.move(a, b, CS));
+        String plain = outcome(sender, from, to, helper);
+        compared++;
+        if (!runtime.equals(plain)) throw new AssertionError(what + " " + runtime + " != " + plain);
+    }
+
+    static void from(Make from, Make unsigned, Make leading, long top, String what) {
+        Storage probe = new Storage(24);
+        int width = from.of(probe, 0).length();
+        long[] values = {0, 1, -1, 9, 10, top, top + 1, -top, -top - 1, 32767, -32768, 2147483647L, Long.MIN_VALUE};
+        for (long v : values) {
+            Storage s = new Storage(24);
+            Cobol.move(BigDecimal.valueOf(v), from.of(s, 0), CS);
+            byte[] bytes = Arrays.copyOf(s.bytes, width);
+            same(bytes, from, unsigned, (a, b) -> moveWhole(a, b, top), what + " " + v);
+            if (leading != null) same(bytes, from, leading, (a, b) -> moveSigned(a, b, top), what + " signed " + v);
+        }
+        for (int fill : new int[] {0x00, 0x0A, 0x5A, 0xA0, 0xFF, 0x99}) {
+            byte[] bytes = new byte[width];
+            Arrays.fill(bytes, (byte) fill);
+            same(bytes, from, unsigned, (a, b) -> moveWhole(a, b, top), what + " fill " + fill);
+            if (leading != null) same(bytes, from, leading, (a, b) -> moveSigned(a, b, top), what + " sfill " + fill);
+        }
+    }
+
+    static void values(Make to, Make binary, long min, long max, String what) {
+        long[] values = {0, 1, -1, max, max + 1, -max, -max - 1, Long.MAX_VALUE, Long.MIN_VALUE};
+        for (long v : values) {
+            String runtime = outcome(new byte[0], to, to, (a, b) -> Cobol.move(BigDecimal.valueOf(v), b, CS));
+            String plain = outcome(new byte[0], to, to, (a, b) -> moveWhole(v, b, max));
+            if (!runtime.equals(plain)) throw new AssertionError(what + " value " + v);
+            runtime = outcome(new byte[0], binary, binary, (a, b) -> Cobol.move(BigDecimal.valueOf(v), b, CS));
+            plain = outcome(new byte[0], binary, binary, (a, b) -> moveBinary(v, b, min, max));
+            if (!runtime.equals(plain)) throw new AssertionError(what + " binary " + v);
+        }
+    }
+
+    public static void main(String[] args) {
+        for (String name : new String[] {"ISO-8859-1", "IBM037"}) {
+            CS = Charset.forName(name);
+            for (boolean std : new boolean[] {false, true}) {
+                for (boolean pfd : new boolean[] {false, true}) {
+                    Cobol.swapTruncBinary(std);
+                    Cobol.swapNumprocPfd(pfd);
+                    each(name + " " + std + " " + pfd);
+                }
+            }
+        }
+        System.out.println("same " + (compared > 100000));
+    }
+
+    static void each(String mode) {
+        for (int m = 1; m <= 18; m++) {
+            int held = m;
+            long most = 1;
+            for (int i = 0; i < m; i++) most *= 10;
+            long top = most - 1;
+            Make unsigned = (s, at) -> Field.zoned(s, at, held, 0, false, false, false);
+            Make leading = (s, at) -> Field.zoned(s, at, held, 0, true, true, true);
+            for (boolean signed : new boolean[] {false, true}) {
+                Make binary = (s, at) -> Field.binary(s, at, held, 0, signed, false);
+                values(unsigned, binary, signed ? -top : 0, top, mode + " values " + m + " " + signed);
+            }
+            for (int n : new int[] {1, 4, 5, 9, 10, 15, 18}) {
+                for (boolean signed : new boolean[] {false, true}) {
+                    String what = mode + " " + n + " " + m + " " + signed;
+                    Make packed = (s, at) -> Field.packed(s, at, n, 0, signed);
+                    from(packed, unsigned, null, top, "packed " + what);
+                    if (!signed && n > 9) continue;
+                    for (boolean nat : new boolean[] {false, true}) {
+                        Make binary = (s, at) -> Field.binary(s, at, n, 0, signed, nat);
+                        from(binary, unsigned, leading, top, "binary " + what + " " + nat);
+                    }
+                }
+            }
+        }
+    }
+}
+"""
+
+
+def test_the_whole_number_helpers_write_what_the_runtime_writes(tmp_path) -> None:
+    helpers = I._MOVE_WHOLE_VALUE_HELPER + I._MOVE_WHOLE_ITEM_HELPER
+    helpers += I._MOVE_SIGNED_HELPER + I._MOVE_BINARY_VALUE_HELPER
+    assert _run_java(tmp_path, "Whole", WHOLE.replace("__HELPERS__", helpers)) == "same true"
 
 
 # ZEROS / a constant zero into a numeric-edited item: the PICTURE and what GnuCOBOL (-std=ibm) writes for zero.

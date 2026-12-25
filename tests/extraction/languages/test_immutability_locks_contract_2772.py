@@ -113,8 +113,38 @@ CASES = {
     ),
     # --- C3: a name is not a lock --------------------------------------------------
     "shell": (
-        ["readonly STDERR=$(mktemp)", "declare -r X=1", "x=1; readonly x"],
-        ["echo \"<input value='a' readonly='readonly'/>\""],
+        [
+            "readonly STDERR=$(mktemp)",
+            "readonly x",
+            "readonly -a LIST=()",
+            "declare -r X=1",
+            "typeset -r X=1",
+            'declare -r "X=$y"',
+            "local -r x=$1",
+            "local -ir n=1",
+            "local -i -r n=1",
+            "declare -r -x X=1",
+            "declare -rn ref=x",
+            "x=1; readonly x",
+            "true && local -r y=2",
+            "false || declare -r y=2",
+            "v=$(local -r z=1; echo $z)",
+            "    local -r indented=1",
+        ],
+        [
+            "echo \"<input value='a' readonly='readonly'/>\"",
+            "local x=1",
+            "local -a list",
+            "local -n ref=x",
+            "declare -i n=1",
+            "readonly -p",
+            "readonly -f my_func",
+            "declare -fr my_func",
+            "declare -pr",
+            "echo local -r x",
+            "echo $local_r",
+            "mylocal -r x",
+        ],
     ),
     "cobol": (
         ["01 C CONSTANT AS 5."],
@@ -269,6 +299,9 @@ def test_immutability_locks_redos_sweep():
         "dataclass(" * 10000,
         "dataclass(" + "frozen=" * 20000,
         "define" + " " * 50000,
+        "local " + "-i " * 20000,
+        "declare -" + "r" * 50000,
+        "readonly " + "-a " * 20000,
     ]
     # #5166: one child process for the whole sweep, not one per (language, payload)
     assert_redos_immune_all(((_rule(lang), payload) for lang in sorted(CASES) for payload in payloads), timeout_sec=3.0)

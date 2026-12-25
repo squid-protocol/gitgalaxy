@@ -762,7 +762,12 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(r"\b(flock|mkdir|mkfifo|lockfile|sem)\b"),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
-            r"(?:^|[;&|]|\$\()[ \t]*(?:readonly[ \t]+[A-Za-z_]|declare[ \t]+-[a-zA-Z]*r|typeset[ \t]+-[a-zA-Z]*r)", re.M
+            # `readonly X`, or `local` / `declare` / `typeset` with an `r` flag. Not `-f` (locks a function, C2) or
+            # `-p` (prints). Flag words are bounded, and the letters before the `r` exclude it, so no run backtracks.
+            r"(?:^|[;&|]|\$\()[ \t]*(?:readonly[ \t]+(?:-[aA]{1,2}[ \t]+){0,3}[A-Za-z_]"
+            r"|(?:local|declare|typeset)[ \t]+(?:-[a-eg-oqr-zA-EG-Z]+[ \t]+){0,3}"
+            r"-[a-eg-oqs-zA-EG-Z]*r[a-eg-oqr-zA-EG-Z]*[ \t]+(?:-[a-eg-oqr-zA-EG-Z]+[ \t]+){0,3}[^ \t\n;&|#<>()-])",
+            re.M,
         ),  # #2772 C3: command position only -- readonly='readonly' inside echo'd HTML strings is prose
         # 46. cleanup (Resource Cleanup / Teardown)
         # QUADRATIC BLOWUP FIX: same class of bug as `safety`'s trap clause

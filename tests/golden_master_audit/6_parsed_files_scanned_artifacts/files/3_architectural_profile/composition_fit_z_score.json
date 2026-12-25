@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": -0.75,
+      "c/sqlite/lemon.c": -0.756,
       "c/sqlite/parse.y": 1.699
     },
     "cobol": {
@@ -1345,7 +1345,7 @@
       "csharp/roslyn/CSharpCompilation.cs": 0.239,
       "csharp/roslyn/CSharpSyntaxTree.cs": -0.7,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 1.902,
-      "csharp/roslyn/LanguageParser.cs": -0.636,
+      "csharp/roslyn/LanguageParser.cs": -0.652,
       "csharp/roslyn/License.txt": 0.0,
       "csharp/roslyn/MethodCompiler.cs": -1.448,
       "csharp/roslyn/Workspace.cs": 0.628

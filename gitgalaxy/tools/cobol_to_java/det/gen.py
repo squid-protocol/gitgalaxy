@@ -1793,7 +1793,26 @@ class Gen:
             if (it.signed or not s.signed) and most <= self.bin_limit(it):
                 return f"{name} = {ls[1]};"
             return self.store_into(E.Ref(it.name), f"BigDecimal.valueOf({ls[1]})", False)
-        return None
+        return None if it.p_scaled else self.move_into_bin(name, it, src, ls)
+
+    def move_into_bin(self, name: str, it: L.Item, src, ls) -> str | None:
+        """#10822: a MOVE of any other elementary sender into a typed binary item. A typed number's value, or a LENGTH
+        OF, is stored as that value (binary has no negative zero). An item that is bytes is read by the runtime's own
+        MOVE (Cobol.moveBinary), so a sign, a non-digit (#4652) and TRUNC are what the byte item would get. None: a
+        typed String or a group sender, which stays as it was."""
+        if (ls and ls[0] == "NUM") or isinstance(src, E.LengthOf):
+            return self.store_into(E.Ref(it.name), self.num(src), False)
+        if ls or not isinstance(src, E.Ref):
+            return None
+        try:
+            s = self.resolve(src)
+        except Untranslatable:
+            return None
+        if s.children or not s.pic or id(s) in self.lifted:  # (reading a typed sender's bytes would demote it)
+            return None
+        with self.reading():
+            comp5 = _b(it.usage == "COMP-5")
+            return f"{name} = Cobol.moveBinary({self.field_expr(src)}, {it.digits}, {_b(it.signed)}, {comp5}, CS);"
 
     @staticmethod
     def digit_bytes(it: L.Item) -> bool:
@@ -1817,8 +1836,8 @@ class Gen:
         return f"Cobol.displayNumber({value}, {it.digits}, 0, false, CS)", it, kind
 
     def typed_part(self, e: E.Ref) -> tuple[str, L.Item, str] | None:
-        """typed_text of a constant reference modification inside the item's characters. Any other reference
-        modification reads the item's bytes."""
+        """typed_text of a constant reference modification inside the item's characters, short of a signed number's
+        sign byte (an overpunch, not the digit). Any other reference modification reads the item's bytes."""
         if e.refmod is None or e.subscripts:
             return None
         text = self.typed_text(E.Ref(e.name, e.qualifiers))
@@ -1832,10 +1851,16 @@ class Gen:
         last = size if length is None else first - 1 + int(length.value)
         if not 1 <= first <= last <= size:
             return None
+        if text[2] != "X" and it.signed and (first == 1 if it.sign_leading else last == size):
+            return None
         return f"{text[0]}.substring({first - 1}, {last})", it, text[2]
 
     def move_lifted(self, src, lt) -> str:
         kind, name, it = lt
+        part = self.typed_part(src) if isinstance(src, E.Ref) and src.refmod is not None else None
+        # #10822: part of an unsigned integer is proven digits, so a number takes it from the sender's value
+        if kind != "X" and part and part[2] != "X" and not part[1].signed and not it.p_scaled:
+            return self.store_into(E.Ref(it.name), f"new BigDecimal({part[0]})", False)
         if kind == "X":
             t = self.lift_text(src, it.size)
             if t is not None:
@@ -1843,9 +1868,12 @@ class Gen:
             ls = self.lift(src)
             if ls and ls[0] == "X":
                 return f"{name} = {ls[1]};" if ls[2].size == it.size else f"{name} = Cobol.fit({ls[1]}, {it.size});"
-            text = self.typed_text(src)
+            text = self.typed_text(src) or part
             if text is not None:
                 return f"{name} = Cobol.fit({text[0]}, {it.size});"
+            if isinstance(src, E.Func) and not self.is_numeric(src):
+                with self.reading():
+                    return f"{name} = Cobol.fit({self.text(src)}, {it.size});"
             if isinstance(src, E.Ref):
                 with self.reading():
                     return f"{name} = Cobol.moveText({self.field_expr(src)}, {it.size}, CS);"

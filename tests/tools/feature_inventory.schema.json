@@ -39,6 +39,19 @@
         "additionalProperties": false
       }
     },
+    "vendor_products": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "count": { "type": "integer", "minimum": 1 },
+          "programs": { "type": "array", "items": { "type": "string" } },
+          "jobs": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["count", "programs", "jobs"],
+        "additionalProperties": false
+      }
+    },
     "eras": { "$ref": "#/$defs/eras" },
     "excluded_listings": {
       "type": "object",

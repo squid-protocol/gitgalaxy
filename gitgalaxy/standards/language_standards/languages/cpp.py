@@ -23,7 +23,7 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
-from .c import _C_CONVERSION_GUARD, _C_CONVERSIONS
+from .c import _C_CONVERSION_GUARD, _C_CONVERSIONS, _C_STATE_MUTATION
 
 # #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
 _CPP_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
@@ -637,18 +637,9 @@ DEFINITION: dict[str, Any] = {
             # (zero occurrences corpus-wide when narrowed) and makes every arm
             # provably newline-free, which is what lets this rule opt into
             # `_line_gates` below.
-            r"(?:^|[;{}(),])[ \t]*\**["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*(?:(?:\.|->)["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
-            r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]"
-            r"|\bstd::(?:swap|exchange)[ \t]*\(|\bstd::mem::(?:swap|replace)[ \t]*\("
-            r"|\.(?:push_back|emplace_back|emplace|insert|erase|clear|pop_back|pop_front|push_front|resize|assign|swap)[ \t]*\(",
+            _C_STATE_MUTATION + r"|\bstd::(?:swap|exchange)[ \t]*\(|\bstd::mem::(?:swap|replace)[ \t]*\("
+            r"|(?:\.|->)(?:push_back|push_front|emplace_back|emplace_front|emplace|insert|erase|clear"
+            r"|pop_back|pop_front|push|pop|append|resize|assign|swap)[ \t]*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
@@ -980,7 +971,8 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
-        "immutability_locks": re.compile(r"\b(const|constexpr|consteval|constinit|final|readonly|Immutable)\b"),
+        # #11125: not `final` (class / method), `consteval` (function) or `constinit` (start-up order): no value is locked.
+        "immutability_locks": re.compile(r"\b(const|constexpr|readonly|Immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(delete|free|close|fclose|dispose|shutdown|std::destroy|reset)\b\s*\("),
         # 47. encapsulation (Private Scope: private/static/_name)

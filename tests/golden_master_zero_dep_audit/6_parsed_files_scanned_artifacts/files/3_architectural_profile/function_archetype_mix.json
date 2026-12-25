@@ -1820,9 +1820,9 @@
         "Defensive Guards": 5,
         "Encapsulated Accessors": 11,
         "Interface Declarations": 1,
-        "Many-Argument Workhorses": 40,
+        "Many-Argument Workhorses": 41,
         "Parameter Forwarders": 13,
-        "Type Conversions": 32
+        "Type Conversions": 31
       },
       "c/sqlite/parse.y": {
         "Branch-Dense Kernels": 3,
@@ -4501,11 +4501,11 @@
       "csharp/roslyn/LanguageParser.cs": {
         "Branch-Dense Kernels": 29,
         "Callbacks & Closures": 35,
-        "Compute Cores": 11,
-        "Defensive Guards": 94,
+        "Compute Cores": 12,
+        "Defensive Guards": 95,
         "Encapsulated Accessors": 121,
         "Generic / Templated Code": 28,
-        "Many-Argument Workhorses": 132,
+        "Many-Argument Workhorses": 130,
         "Parameter Forwarders": 4,
         "State Mutators": 8,
         "Type Conversions": 12
@@ -14369,8 +14369,8 @@
         "Parameter Forwarders": 2
       },
       "shell/moby/e2e-run.sh": {
+        "Defensive Guards": 1,
         "Interface Declarations": 2,
-        "Many-Argument Workhorses": 1,
         "State Mutators": 1
       },
       "shell/moby/generate-swagger-api.sh": {
@@ -14428,8 +14428,7 @@
       },
       "shell/serenity/ObjFW__package.sh": {},
       "shell/serenity/OpenJDK__package.sh": {
-        "Interface Declarations": 1,
-        "Many-Argument Workhorses": 1,
+        "Interface Declarations": 2,
         "State Mutators": 1
       },
       "shell/serenity/RISCVEmu__package.sh": {

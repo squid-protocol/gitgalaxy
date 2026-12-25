@@ -7,13 +7,17 @@ fresh copy of that storage, so an unsigned DISPLAY integer with a digit VALUE st
 - a MOVE copies the sender's digits byte for byte (an unsigned DISPLAY integer receiver of an all-digit sender is all
   digits); a digit literal or ZERO writes digits; COMPUTE, ADD, SUBTRACT, MULTIPLY and DIVIDE leave their unsigned
   DISPLAY integer receivers digits (with SIZE ERROR: only one that already was);
+- STRING DELIMITED BY SIZE, with no POINTER and no ON OVERFLOW, writes digit senders from the receiver's first byte on
+  and leaves the rest as it was;
 - EXEC CICS FORMATTIME writes digits at the offsets of each date and time text (IBM's formats);
 - paths meet by intersection, loops run to a fixed point, RETURN / GOBACK / STOP RUN / ABEND end a path;
+- a GO TO one later paragraph of the range being performed (or of the program's own fall-through) takes its state
+  there;
 - every other write forgets the items it names; any other EXEC CICS forgets each record it names; a CALL, a file verb
   and any other statement forget everything.
 
-GO TO, ALTER, HANDLE, NEXT SENTENCE, SQL WHENEVER, a recursive PERFORM or a statement the parser left as a hole prove
-nothing at all. A record holding a variable table is never known."""
+Any other GO TO (backward, out of the range, DEPENDING ON), ALTER, HANDLE, NEXT SENTENCE, SQL WHENEVER, a recursive
+PERFORM or a statement the parser left as a hole prove nothing at all. A record holding a variable table is never known."""
 
 from __future__ import annotations
 
@@ -29,6 +33,9 @@ _LOCAL = ("WORKING-STORAGE", "LOCAL-STORAGE")
 # statements that write only what they name (bounded by the item)
 _WRITES_NAMED = frozenset({"SET", "SET-BY", "SET-NULL", "INITIALIZE", "STRING", "UNSTRING", "INSPECT", "ACCEPT"})
 _ENDS_TASK = frozenset({"RETURN", "XCTL", "ABEND"})
+# Language Environment callable services: each sets only its own parameters
+_LE_DATE_SERVICES = frozenset({"CEEDAYS", "CEELOCT"})
+_RBA = frozenset({"RBA", "XRBA"})  # a WRITE that returns the record's address in RIDFLD
 
 
 def receivers(s: Any) -> list[E.Ref]:
@@ -57,6 +64,8 @@ class _Flow:
         self.roots = {r.name.upper(): r for r in records}
         self.proven: dict[int, bool] = {}
         self.stack: set[tuple[int, int]] = set()
+        # the walk in progress: its paragraph, the end of its range, and the state each GO TO carries to a paragraph
+        self.frame: tuple[int, int, dict[int, State]] = (0, 0, {})
         self.variable: set[int] = set()  # records holding a variable table: their offsets move, so nothing is known
         start: set[Byte] = set()
         for root in records:
@@ -156,6 +165,11 @@ class _Flow:
                 gone |= self.extent(it)
         return state - gone
 
+    def forget_records(self, state: frozenset[Byte], words: list[str]) -> frozenset[Byte]:
+        """Nothing is known of any record `words` names."""
+        named = {id(self.base(it)) for word in words for it in self.items.get(word, [])}
+        return frozenset(b for b in state if b[0] not in named)
+
     # ---- statements --------------------------------------------------------------------------------------------
     @staticmethod
     def written(kind: str, words: list[str]) -> list[str]:
@@ -178,7 +192,8 @@ class _Flow:
             it, own = target
             digits = self.moved(sender, it, ref, len(own), state)
             out = (out - set(own)) | {b for b, d in zip(own, digits, strict=True) if d}
-            written += own
+            if it.usage == "DISPLAY":  # a binary or packed receiver has no digit bytes to prove
+                written += own
         self.proven[id(s)] = self.proven.get(id(s), True) and bool(written) and all(b in out for b in written)
         return out
 
@@ -235,6 +250,7 @@ class _Flow:
     def cics(self, s: Any, words: list[str], state: frozenset[Byte]) -> State:
         from gitgalaxy.tools.cobol_to_java.det.cics import DATE_FORMS, CicsError, _arg, parse_exec
         from gitgalaxy.tools.cobol_to_java.det.cics_system import _digit_text
+        from gitgalaxy.tools.cobol_to_java.det.link_readonly import _words
 
         try:
             verb, opts = parse_exec(s.text)
@@ -247,8 +263,10 @@ class _Flow:
         if first in _ENDS_TASK and not handled:
             return None
         if first != "FORMATTIME":  # it writes its operands' storage alone: forget each named record, overruns included
-            named = {id(self.base(it)) for word in words for it in self.items.get(word, [])}
-            return frozenset(b for b in state if b[0] not in named)
+            # a file WRITE / REWRITE reads FROM and RIDFLD (an RBA's RIDFLD is returned): it sets only its answers
+            if first in ("WRITE", "REWRITE") and opts.keys() & {"FILE", "DATASET"} and not opts.keys() & _RBA:
+                words = [w for k in ("RESP", "RESP2") for w in _words(opts.get(k) or "")]
+            return self.forget_records(state, words)
         out = self.forget(state, words)
         for form in (*DATE_FORMS, "TIME"):
             if form not in opts:
@@ -264,6 +282,41 @@ class _Flow:
                 continue
             out = out | {b for i, b in enumerate(target[1]) if i in text[1]}
         return state & out if handled else out  # INVREQ writes nothing
+
+    def string(self, s: Any, state: frozenset[Byte], words: list[str]) -> frozenset[Byte]:
+        """STRING from the first byte of a plain item, all of it digits: those bytes are digits, the rest unmoved."""
+        d, own, total = s.data, None, 0
+        ref = d["into"]
+        if d["pointer"] is None and ref.refmod is None:
+            target = self.span(ref)
+            if target is not None and target[0].usage == "DISPLAY" and not target[0].justified:
+                own = target[1]
+        for sources, delim in d["parts"]:
+            for sender in sources:
+                size = self.digits_sent(sender, state) if delim is None else None
+                if size is None:
+                    own = None
+                else:
+                    total += size
+        self.proven[id(s)] = self.proven.get(id(s), True) and own is not None
+        if own is None:
+            return self.forget(state, self.written(s.kind, words))
+        return state | set(own[:total])
+
+    def digits_sent(self, sender: Any, state: frozenset[Byte]) -> int | None:
+        """How many bytes STRING takes from `sender` by SIZE, when every one is a digit; else None."""
+        if isinstance(sender, E.Lit):
+            text = getattr(sender.value, "spelling", sender.value)
+            return len(text) if isinstance(text, str) and text.isdigit() else None
+        if not isinstance(sender, E.Ref):
+            return None
+        source = self.span(sender)
+        if source is None:
+            return None
+        it, own = source
+        if it.section not in _LOCAL or it.usage != "DISPLAY" or it.signed or not all(b in state for b in own):
+            return None
+        return len(own)
 
     def statement(self, s: Any, state: frozenset[Byte], words: list[str]) -> State:
         kind = s.kind
@@ -291,8 +344,12 @@ class _Flow:
         out = state
         if kind in ("COMPUTE", "ARITH"):
             out = self.arithmetic(s, state, words)
+        elif kind == "STRING" and not s.phrases:
+            out = self.string(s, state, words)
         elif kind in _WRITES_NAMED:
             out = self.forget(state, self.written(kind, words))
+        elif kind == "CALL" and s.data.get("dynamic") is None and s.data["program"] in _LE_DATE_SERVICES:
+            out = self.forget_records(state, words)
         elif words[:2] == ["EXEC", "CICS"]:
             after = self.cics(s, words, state)
             if after is None:
@@ -307,7 +364,10 @@ class _Flow:
             out = (
                 _NOTHING if written is None else self.forget(state, [words[i] for i in written] + ["SQLCA", "SQLCODE"])
             )
-        elif kind in ("GOTO", "ALTER", "HOLE", "NEXT-SENTENCE"):
+        elif kind == "GOTO":
+            self.goto(s, state)
+            return None
+        elif kind in ("ALTER", "HOLE", "NEXT-SENTENCE"):
             raise _Refuse
         else:
             out = _NOTHING
@@ -353,11 +413,33 @@ class _Flow:
         if span in self.stack or span[1] < span[0]:
             raise _Refuse
         self.stack.add(span)
-        out: State = state
-        for p in self.paragraphs[span[0] : span[1] + 1]:
-            out = self.run(p.body, out)
+        out = self.walk(span[0], span[1] + 1, state)
         self.stack.discard(span)
         return out
+
+    def walk(self, start: int, stop: int, state: State) -> State:
+        """The state after the paragraphs [start, stop), fallen through in order and joined by their forward GO TOs."""
+        outer = self.frame
+        jumps: dict[int, State] = {}
+        for at in range(start, stop):
+            state = _meet(state, jumps.pop(at, None))
+            self.frame = (at, stop, jumps)
+            state = self.run(self.paragraphs[at].body, state)
+        self.frame = outer
+        return state
+
+    def goto(self, s: Any, state: frozenset[Byte]) -> None:
+        """Carry `state` to the target of a plain GO TO to a later paragraph of this walk; anything else is refused."""
+        targets = s.data["targets"]
+        if s.data.get("depending") is not None or len(targets) != 1:
+            raise _Refuse
+        found = self.indexes(targets[0])
+        if len(found) > 1 and (self.paragraphs[found[0]].section or "").upper() != targets[0]:
+            raise _Refuse  # a paragraph name two sections share
+        at, stop, jumps = self.frame
+        if not at < found[0] < stop:
+            raise _Refuse
+        jumps[found[0]] = _meet(jumps.get(found[0]), state)
 
     def run(self, stmts: list, state: State) -> State:
         from gitgalaxy.tools.cobol_to_java.det.link_readonly import _words
@@ -370,13 +452,11 @@ class _Flow:
 
 
 def digit_moves(proc: Any, records: list) -> set[int]:
-    """The id() of each MOVE statement of `proc` that, on every path reaching it, leaves digits in every byte it
-    writes. Empty when anything makes the program's paths uncertain."""
+    """The id() of each MOVE or STRING statement of `proc` that, on every path reaching it, leaves digits in every
+    byte of its DISPLAY receivers. Empty when anything makes the program's paths uncertain."""
     try:
         flow = _Flow(proc, records)
-        state: State = flow.start
-        for p in proc.paragraphs:
-            state = flow.run(p.body, state)
+        flow.walk(0, len(proc.paragraphs), flow.start)
     except (_Refuse, RecursionError):
         return set()
     return {key for key, ok in flow.proven.items() if ok}

@@ -335,10 +335,8 @@ id = "CALL-SW-024"
 kind = "call"
 title = "implicit-member call outside any function"
 shape = "call:implicit-member"
-status = "gap"
-issue = 10708
+status = "supported"
 expect = ["Sources/Main.swift:<module> -> Sources/Helper.swift:make"]
-observed = []
 [case.files]
 "Sources/Main.swift" = "let h: Helper = .make()\n"
 "Sources/Helper.swift" = "public struct Helper {\n    public static func make() -> Helper { fatalError() }\n}\n"
@@ -353,3 +351,36 @@ expect = ["Sources/Main.swift:init -> Sources/Helper.swift:inst"]
 [case.files]
 "Sources/Main.swift" = "class Main {\n    init(_ h: Helper) {\n        h.inst()\n    }\n}\n"
 "Sources/Helper.swift" = "public class Helper {\n    public init() {}\n    public func inst() -> Int { return 2 }\n}\n"
+
+[[case]]
+id = "CALL-SW-026"
+kind = "call"
+title = "statement at file level (main.swift)"
+shape = "call:selector"
+status = "supported"
+expect = ["Sources/main.swift:<module> -> Sources/Helper.swift:make"]
+[case.files]
+"Sources/main.swift" = "Helper.make()\n"
+"Sources/Helper.swift" = "public struct Helper {\n    public static func make() {}\n}\n"
+
+[[case]]
+id = "CALL-SW-027"
+kind = "call"
+title = "call in a static property initialiser"
+shape = "call:selector"
+status = "supported"
+expect = ["Sources/Main.swift:<module> -> Sources/Helper.swift:make"]
+[case.files]
+"Sources/Main.swift" = "class Main {\n    static let shared = Helper.make()\n}\n"
+"Sources/Helper.swift" = "public struct Helper {\n    public static func make() -> Int { return 1 }\n}\n"
+
+[[case]]
+id = "CALL-SW-028"
+kind = "call"
+title = "a call in a computed property is not the module's (dropped, never a wrong caller)"
+shape = "call:selector+in-accessor"
+status = "supported"
+expect = []
+[case.files]
+"Sources/Main.swift" = "class Main {\n    var size: Int {\n        Helper.make()\n    }\n}\n"
+"Sources/Helper.swift" = "public struct Helper {\n    public static func make() -> Int { return 1 }\n}\n"

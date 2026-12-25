@@ -67,6 +67,7 @@ def translate_program(
     project: Path,
     timeout: int = TIMEOUT_S,
     layouts: Any = None,
+    estate_programs: frozenset[str] = frozenset(),
     engine_copies: Any = None,
     declared_encoding: str | None = None,
 ) -> dict[str, Any]:
@@ -113,8 +114,24 @@ def translate_program(
         "statements": sum(int(st["statements"]) for st in stats),
         "translated_statements": sum(int(st["translated"]) for st in stats),
         "holes": holes,
-        "gap_classes": sorted({gap_class(h) for st in stats for h in st["holes"]}),  # closed names, never the text
+        "gap_classes": sorted(
+            {gap_class(h, estate_programs=estate_programs) for st in stats for h in st["holes"]}
+        ),  # closed names, never the text
     }
+
+
+def _estate_program_names(programs: list[Path], ir: Any) -> frozenset[str]:
+    """#11992 estate-first rule: every program name present in the estate wins over the vendor catalog."""
+    names = {p.stem.upper() for p in programs}
+    if ir is not None:
+        from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import _CALLEE_LANGUAGES, _declares_programs
+
+        for p, f in ir.files.items():
+            if f.language in _CALLEE_LANGUAGES or f.language == "cobol":
+                names.add(Path(p).stem.upper())
+            if _declares_programs(f):
+                names.update(pid.upper() for pid in f.program_ids)
+    return frozenset(names)
 
 
 def dry_run(
@@ -138,6 +155,7 @@ def dry_run(
         from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir
 
         ir = load_galaxy_ir(scan_db)
+    estate_programs = _estate_program_names(programs, ir)
     out: dict[str, dict[str, Any]] = {}
     with tempfile.TemporaryDirectory(prefix="gitgalaxy-dryrun-") as tmp:
         project = Path(tmp) / "project"
@@ -156,6 +174,7 @@ def dry_run(
                 project,
                 timeout,
                 lay,
+                estate_programs,
                 engine_copies=eng,
                 declared_encoding=decl,
             )

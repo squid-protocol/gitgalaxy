@@ -2247,7 +2247,6 @@ class _File:
     __slots__ = (
         "aliases",
         "class_files",
-        "default_exports",
         "depth",
         "dir",
         "imported",
@@ -2255,6 +2254,9 @@ class _File:
         "imported_stems",
         "includes",
         "java_imports",
+        "js_exports",
+        "js_imports",
+        "js_stars",
         "lang",
         "parts",
         "path",
@@ -2293,7 +2295,11 @@ class _File:
         # #8161 (X3): class name key -> the files defining a class of that name (shared, repo-wide)
         self.class_files: dict[str, set[str]] = {}
         # #3788: a namespace alias (`import * as ns from "x"`) -> the files `ns.f()` may reach
-        self.default_exports: dict[str, str] = {}  # #11127: path -> the name it exports as default (JS/TS)
+        # #11127 (JS/TS): a name this file imports -> its `(exported name, module)`, `*` the whole module; and the
+        # repo's export tables (`path -> exported -> (name, module)`, "" this file, None outside) and `export *`
+        self.js_imports: dict[str, list[tuple[str, str]]] = {}
+        self.js_exports: _JsExports = {}
+        self.js_stars: dict[str, set[str]] = {}
         self.aliases = aliases or {}
         self.lang = lang
         self.dir = _dirname(path)
@@ -2520,24 +2526,154 @@ _GO_DOT_IMPORT_PREFIX = ". "
 # #10124: the alias-key prefix of a JS/TS name imported from a package outside the repo
 # (network_risk_sensor.JS_IMPORT_NAME_PREFIX)
 _JS_IMPORT_NAME_PREFIX = "import name "
-# (network_risk_sensor.JS_IMPORT_OBJECT_PREFIX / JS_DEFAULT_EXPORT_KEY)
+# (network_risk_sensor.JS_IMPORT_OBJECT_PREFIX / JS_EXPORT_FROM_PREFIX / JS_EXPORT_LOCAL_PREFIX)
 _JS_IMPORT_OBJECT_PREFIX = "import object "
-_JS_DEFAULT_EXPORT_KEY = "export default"
+_JS_EXPORT_FROM_PREFIX = "export from "
+_JS_EXPORT_LOCAL_PREFIX = "export local "
+_JsExports = dict[str, dict[str, tuple[str, str | None]]]
 
 
-def _js_imported_member(bucket: _Bucket, caller: _File, name: str) -> _Definition | None:
-    """#11127: the member of the object this file imports as `name`, when exactly one export holds it."""
-    prefix = f"{_JS_IMPORT_OBJECT_PREFIX}{name} "
-    held = [
-        d
-        for alias, paths in caller.aliases.items()
-        if alias.startswith(prefix)
-        for path in paths
-        for obj in {alias[len(prefix) :], caller.default_exports.get(path) if alias == prefix + "default" else None}
-        if obj
-        for d in bucket.members_of(path, obj)
-    ]
+def _js_export_tables(parsed_files: list[dict[str, Any]], aliases: dict[str, dict[str, str]]) -> _JsExports:
+    """#11127: each file's export table, a re-export's specifier read back as the repo file it resolved to."""
+    tables: _JsExports = {}
+    for f in parsed_files:
+        path = str(f.get("path", ""))
+        for key, value in (f.get("namespace_imports") or {}).items():
+            if key.startswith(_JS_EXPORT_FROM_PREFIX):
+                exported, _, origin = key[len(_JS_EXPORT_FROM_PREFIX) :].partition(" ")
+                tables.setdefault(path, {})[exported] = (origin, aliases.get(path, {}).get(key))
+            elif key.startswith(_JS_EXPORT_LOCAL_PREFIX):
+                tables.setdefault(path, {})[key[len(_JS_EXPORT_LOCAL_PREFIX) :]] = (str(value), "")
+    return tables
+
+
+def _js_import_bindings(aliases: dict[str, str]) -> dict[str, list[tuple[str, str]]]:
+    """#11127: a file's imported names -> `(exported name, module file)`; `*` for a namespace alias."""
+    out: dict[str, list[tuple[str, str]]] = {}
+    for alias, target in aliases.items():
+        if alias.startswith(_JS_IMPORT_OBJECT_PREFIX):
+            name, _, exported = alias[len(_JS_IMPORT_OBJECT_PREFIX) :].partition(" ")
+            out.setdefault(name, []).append((exported, target))
+        elif target and " " not in alias:
+            out.setdefault(alias, []).append(("*", target))
+    return out
+
+
+def _js_follow(
+    bucket: _Bucket, caller: _File, path: str, name: str, chain: list[str], seen: set[tuple[str, str, int]]
+) -> list[_Definition]:
+    """#11127: the definitions `<path's export `name`>.<chain>.f` reaches, `f` the bucket's name. `name` `*` is the
+    module itself. `seen` ends a cycle of re-exports and walks each module once."""
+    if (path, name, len(chain)) in seen:
+        return []
+    seen.add((path, name, len(chain)))
+    if name == "*":
+        if chain:
+            return _js_follow(bucket, caller, path, chain[0], chain[1:], seen)
+        # ns.f is the module's function, or the one it re-exports under the same name
+        own = [d for d in bucket.all.defs if d.path == path and d.owner_key is None and not _object_of(d.shape)]
+        if own or not bucket.defs:
+            return own
+        f = bucket.defs[0].name
+        entry = caller.js_exports.get(path, {}).get(f)
+        if entry is not None:
+            origin, module = entry
+            return _js_follow(bucket, caller, module, "*", chain, seen) if module and origin == f else []
+        return [
+            d
+            for star in sorted(caller.js_stars.get(path, ()))
+            for d in _js_follow(bucket, caller, star, "*", chain, seen)
+        ]
+    entry = caller.js_exports.get(path, {}).get(name)
+    if entry is not None:
+        origin, module = entry
+        if module is None:
+            return []  # re-exported from outside the repo
+        if module:
+            return _js_follow(bucket, caller, module, origin, chain, seen)
+        return [] if chain else bucket.members_of(path, origin)
+    held = [] if chain else bucket.members_of(path, name)
+    if held or name == "default":  # `export *` passes on no default
+        return held
+    return list(
+        dict.fromkeys(
+            d
+            for star in sorted(caller.js_stars.get(path, ()))
+            for d in _js_follow(bucket, caller, star, name, chain, seen)
+        )
+    )
+
+
+def _js_imported_member(bucket: _Bucket, caller: _File, qualifier: str) -> _Definition | None:
+    """#11127: the member `qualifier.f` names through this file's imports (`builder.f`, `m.builder.f`), when exactly
+    one export holds it."""
+    head, *chain = qualifier.split(".")
+    if head in caller.shadowed:
+        return None
+    name = bucket.defs[0].name if bucket.defs else ""
+    held = list(
+        dict.fromkeys(
+            d
+            for exported, path in caller.js_imports.get(head, ())
+            # `m.f()` is the namespace alias rung's, unless the module says it re-exports `f`
+            if chain or exported != "*" or name in caller.js_exports.get(path, {})
+            for d in _js_follow(bucket, caller, path, exported, chain, set())
+        )
+    )
     return held[0] if len(held) == 1 else None
+
+
+def _js_exported_functions(
+    named: Callable[[str], list[_Definition]], caller: _File, path: str, name: str, seen: set[tuple[str, str]]
+) -> list[_Definition] | None:
+    """#11127: the functions `path`'s export `name` stands for, `named` giving a name's definitions. `[]`: the export
+    was followed and leads to none. None: nothing says what `name` is."""
+    if (path, name) in seen:
+        return []
+    seen.add((path, name))
+
+    def own(local: str) -> list[_Definition]:
+        return [d for d in named(local) if d.path == path and d.owner_key is None and not _object_of(d.shape)]
+
+    entry = caller.js_exports.get(path, {}).get(name)
+    if entry is not None:
+        origin, module = entry
+        if module is None:
+            return []  # re-exported from outside the repo
+        if module:  # `*`: the value is the other module itself
+            return _js_exported_functions(named, caller, module, "=" if origin == "*" else origin, seen) or []
+        return own(origin)
+    if held := own(name):
+        return held
+    if name in ("default", "="):  # `export *` passes on neither
+        return None
+    found = [_js_exported_functions(named, caller, star, name, seen) for star in sorted(caller.js_stars.get(path, ()))]
+    if held := list(dict.fromkeys(d for defs in found for d in defs or ())):
+        return held
+    return [] if [] in found else None
+
+
+def _js_imported_bare(
+    named: Callable[[str], list[_Definition]], caller: _File, callee: str
+) -> tuple[str, _Definition | None] | None:
+    """#11127: a bare `name()` of an imported name, read through the module's exports (`export { sum as add } from`,
+    `module.exports = { add: sum }`). None where the imports and exports do not say."""
+    if callee in caller.shadowed or any(d.path == caller.path for d in named(callee)):
+        return None
+    held: list[_Definition] = []
+    dead_end = unknown = False
+    for exported, path in caller.js_imports.get(callee, ()):
+        entries = caller.js_exports.get(path, {})
+        if exported == "*" or (exported == "default" and "default" not in entries):
+            exported = "=" if "=" in entries else exported  # `const f = require("./x")`
+        defs = None if exported == "*" else _js_exported_functions(named, caller, path, exported, set())
+        unknown = unknown or defs is None
+        dead_end = dead_end or defs == []
+        held.extend(defs or ())
+    held = list(dict.fromkeys(held))
+    if len(held) == 1:
+        return "import", held[0]
+    return ("none", None) if dead_end and not unknown and not held else None
 
 
 # #10711: Node core modules whose calls hand out, and pass to their callbacks, Node's own objects
@@ -3002,6 +3138,9 @@ def _resolve_one(
         held = bucket.members_of(caller.path, obj) if obj else []
         if len(held) == 1:
             return "file", held[0]
+        # before any repo-wide owner of the same name: the import says which object this is
+        if caller.js_imports and (imported_member := _js_imported_member(bucket, caller, qualifier)) is not None:
+            return "import", imported_member
     if qualifier in _SELF_RECEIVERS and not ns:
         hit = walk(lineage)
         if hit is not None:
@@ -3067,10 +3206,6 @@ def _resolve_one(
             if d is not None:
                 return "qualified", d
     local = head in caller.shadowed  # a variable of that name hides the module (CALL-PY-048)
-    if not local and caller.lang in ("javascript", "typescript") and caller.aliases:
-        imported_member = _js_imported_member(bucket, caller, qualifier)
-        if imported_member is not None:
-            return "import", imported_member
     if not local and caller.aliases and qualifier in caller.aliases:
         # #3788: `import * as processors from "./json-schema-processors.js"`: the alias names that
         # module, whatever the file is called. Only the module itself (and, for a barrel, what it
@@ -3774,13 +3909,50 @@ def _unit_returns(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, int], l
 
 
 def _unit_ends(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, int], int]:
-    """(path, first line) -> last line of every JS/TS function unit."""
+    """(path, first line) -> last line of every JS/TS and Zig function unit."""
     return {
         (f.get("path", ""), int(u.get("start_line", 0) or 0)): int(u.get("end_line", 0) or 0)
         for f in parsed_files
-        if str(f.get("lang_id", "")).lower() in ("javascript", "typescript")
+        if str(f.get("lang_id", "")).lower() in ("javascript", "typescript", "zig")
         for u in f.get("functions", []) or []
     }
+
+
+def _zig_type_member(
+    expr: str,
+    member: _Bucket | None,
+    index: dict[tuple[str, str], _Bucket],
+    group: str,
+    caller: _File,
+    lineage: list[str],
+    cache: _Cache,
+    typed: dict[str, list[str]],
+    typed_scope: dict[str, set[str]],
+    static_memo: dict[tuple[int, str], _Bucket],
+    unit_ends: dict[tuple[str, int], int],
+) -> tuple[str, _Definition | None] | None:
+    """#10710: the method called on a Zig type function's result (`Box(i32).make()`, `lib.Box(i32).make()`).
+
+    Such a function (PascalCase by convention) builds its type inside its own body, so the method is a unit
+    between its first and last line: never a same-named one elsewhere. Returns (the type function's step, the
+    method or None), or None when `expr` is not one call of a repo type function.
+    """
+    qualifier, _, name = expr.removesuffix("()").rpartition(".")
+    if not expr.endswith("()") or "(" in qualifier or not name[:1].isupper():
+        return None
+    found = _visible_statics(index.get((group, _key(name, "zig"))), caller, static_memo)
+    step, factory = _resolve_one(found, caller, lineage, qualifier or None, cache, typed, typed_scope)
+    if step not in _FACTORY_STEPS or factory is None or factory.kind != "function":
+        return None
+    end = unit_ends.get((factory.path, factory.line), 0)
+    inside = [
+        d
+        for d in (member.all.defs if member else [])
+        if d.path == factory.path and d.kind == "function" and factory.line < d.line <= end
+    ]
+    # the returned `struct { ... }` has no name of its own; a method of a named one is taken only when alone
+    direct = [d for d in inside if not d.owner_key] or inside
+    return step, direct[0] if len(direct) == 1 else None
 
 
 def resolve_calls(
@@ -3906,11 +4078,7 @@ def resolve_calls(
             if (origin_class, attr) in class_body_attrs:
                 repo_class_self_types[origin_class][ORIGIN_PREFIX + "cls." + attr[5:]] = origin
 
-    default_exports = {
-        str(f.get("path", "")): str(name)
-        for f in parsed_files
-        if (name := (f.get("namespace_imports") or {}).get(_JS_DEFAULT_EXPORT_KEY))
-    }
+    js_exports = _js_export_tables(parsed_files, namespace_aliases or {})
 
     for f in parsed_files:
         src_path = f.get("path", "")
@@ -3949,7 +4117,9 @@ def resolve_calls(
         if lang == "rust":
             caller.rust = rust_tree
         caller.class_files = class_files
-        caller.default_exports = default_exports
+        if lang in ("javascript", "typescript"):
+            caller.js_imports = _js_import_bindings(file_aliases)
+            caller.js_exports, caller.js_stars = js_exports, star_exports or {}
         if lang == "java":
             caller.java_imports = tuple(str(i) for i in f.get("raw_imports") or ())
         lang_counts = by_lang.setdefault(lang, Counter())
@@ -4361,6 +4531,28 @@ def resolve_calls(
                         return "none", None, q  # #11127: chained on a Node call (`net.connect(80).once(`)
                     if q == "<expr>" and _kind == "call" and _expr_chains.get(_callee):
                         best: tuple[str, _Definition | None, str | None] = ("none", None, q)
+                        if _lang == "zig":
+                            results = [
+                                _zig_type_member(
+                                    ch,
+                                    _bucket,
+                                    index,
+                                    _group,
+                                    _caller,
+                                    _lineage,
+                                    cache,
+                                    _typed,
+                                    _typed_scope,
+                                    static_memo,
+                                    unit_ends,
+                                )
+                                for ch in _expr_chains[_callee]
+                            ]
+                            for hit in results:
+                                if hit is not None and hit[1] is not None:
+                                    return hit[0], hit[1], "<expr>"
+                            if all(hit is not None for hit in results):
+                                return "none", None, q  # the type is known and declares no such method
                         for ch in _expr_chains[_callee]:
                             ch_hit = _resolve_call_return_type(
                                 ch,
@@ -4434,6 +4626,14 @@ def resolve_calls(
                         and q == "this"
                         and any(not _is_class(index, _group, k, _lang) for k in _lineage[1:])
                     )
+                    if _kind == "call" and not q and _callee in _caller.js_imports:
+
+                        def _named(wanted: str, g: str = _group, lg: str = _lang) -> list[_Definition]:
+                            held = index.get((g, _key(wanted, lg)))
+                            return held.all.defs if held else []
+
+                        if (imported_bare := _js_imported_bare(_named, _caller, _callee)) is not None:
+                            return imported_bare[0], imported_bare[1], q
                     st, d = _resolve_one(
                         _bucket, _caller, _lineage, q, cache, _typed, _typed_scope, _qual_lineage, external_base
                     )

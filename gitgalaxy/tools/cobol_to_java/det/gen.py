@@ -324,6 +324,8 @@ class Gen:
         self.alias_of: dict[int, L.Item] = {}
         # #10822: what the statement's FORMATTIME writes, (operand, (length, digit offsets) or None): digit_written
         self.digit_targets: list = []
+        self.screen_digits: set[int] = set()  # #10822: MOVEs into a PIC 9 item whose sender a class test proved digits
+        self.screened = False  # the statement being written is one of them
         self.alias_group: dict[str, int] = {}
         self.alias_helpers: dict[str, str] = {}
         self.initialized: set[int] = set()  # #10822: synced numbers to unpack (INITIALIZE, a counter)
@@ -1448,12 +1450,14 @@ class Gen:
         """#10822: the items of the synced group `grp` a LINK leaves as they were packed: those of the COMMAREA's
         record lying wholly outside what the callee may write (link_readonly), or an unsigned integer whose own bytes
         it only ever writes numbers to, and outside RESP / RESP2. An item under
-        OCCURS, or a record whose length varies, is not judged."""
+        OCCURS is not judged; in a record with an OCCURS DEPENDING ON table only the items ahead of it are (their
+        offsets are fixed), and only for an area that starts ahead of it."""
         if link is None:
             return set()
         area, writes, sets, numbers = link
         record = area.record or area
-        if any(x.depending for x in record.walk()):
+        table = L.variable_from([record])
+        if table is not None and area.offset >= table:  # the area itself may move
             return set()
         written = [(area.offset + a, area.offset + b) for a, b in writes]
         kept = [(area.offset + a, area.offset + b) for a, b in numbers]
@@ -1468,6 +1472,7 @@ class Gen:
             if (x.record or x) is record
             and x.occurs == 1
             and not _occurs_chain(x)
+            and (table is None or x.offset + x.size <= table)
             and clear(x, answers)
             and (clear(x, written) or (self.digit_item(x) and (x.offset, x.offset + x.size) in kept))
         }
@@ -1856,6 +1861,12 @@ class Gen:
                 return self.violate(it)
             if self.is_numeric(src) and not (isinstance(src, E.Ref) and self.resolve(src).category != "NUMERIC"):
                 return self.store_into(E.Ref(it.name), self.num(src), False)
+            if self.screened and isinstance(src, E.Ref):  # #10822: proven digits (det/screen_digits.py)
+                text = self.lift(src)
+                if text and text[0] == "X":
+                    return f"{name} = new BigDecimal({text[1]});"
+                with self.reading():
+                    return f"{name} = Cobol.num({self.field_expr(src)}, CS);"
             return self.violate(it)
         stored = self.store_bin(lt, src)
         return stored if stored is not None else self.violate(it)
@@ -3274,7 +3285,10 @@ class Gen:
             view = self.pointer_view_statement(s, ind)
             if view is not None:
                 return [c, *view]
-            return [c] + [ind + self.move(s.data["from"], t) for t in s.data["to"]]
+            self.screened = id(s) in self.screen_digits
+            moved = [ind + self.move(s.data["from"], t) for t in s.data["to"]]
+            self.screened = False
+            return [c, *moved]
         if k == "IF":
             out = [c, f"{ind}if ({self.cond_top(s.data['cond'])}) {{", *self.block(s.body, ind + "    ")]
             if s.orelse:

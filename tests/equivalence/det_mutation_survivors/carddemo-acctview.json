@@ -407,23 +407,6 @@
    ]
   },
   {
-   "id": "77081243c4",
-   "op": "COR",
-   "line": 1074,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "harness-gap",
-   "reason": "With || a LINK entry keeps the COMMAREA bytes even when the area was not taken, which a linked Java caller can see; the proof enters the program as a task.",
-   "tried": [
-    "clear-acts-as-enter",
-    "from-menu-missing-account",
-    "pa1-acts-as-enter",
-    "pf13-acts-as-enter",
-    "view-from-menu-account",
-    "zero-account-id"
-   ]
-  },
-  {
    "id": "acb717edc5",
    "op": "AOR",
    "line": 1179,

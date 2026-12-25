@@ -48,7 +48,8 @@ from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
     CASE_INSENSITIVE_IMPORT_LANGS,
     GO_DOT_IMPORT_PREFIX,
-    JS_DEFAULT_EXPORT_KEY,
+    JS_EXPORT_FROM_PREFIX,
+    JS_EXPORT_LOCAL_PREFIX,
     JS_IMPORT_NAME_PREFIX,
     JS_IMPORT_OBJECT_PREFIX,
     MACRO_DEFINE_PREFIX,
@@ -935,6 +936,85 @@ _EXPORT_DEFAULT_NAME = re.compile(
 )
 
 
+# #11127: `export { a, b as c } [from "x"]`, `export * as ns from "x"`, and a declaration exported in place
+_JS_EXPORT_LIST = re.compile(
+    r"""\bexport\b[ \t]{0,40}(?:type\b[ \t]{0,40})?\{([^{}]{0,2000})\}(?:\s{0,40}from\s{0,40}(['"])([^'"\n]{1,300})\2)?"""
+)
+_JS_EXPORT_NAMESPACE = re.compile(
+    r"""\bexport\s{1,40}\*\s{0,40}as\s{1,40}([A-Za-z_$][\w$]{0,200})\s{1,40}from\s{0,40}(['"])([^'"\n]{1,300})\2"""
+)
+_JS_EXPORT_DECL = re.compile(
+    r"^[ \t]{0,40}export[ \t]{1,40}(?:async[ \t]{1,40})?(?:const|let|var|function|class)[ \t*]{1,40}([A-Za-z_$][\w$]{0,200})",
+    re.M,
+)
+_EXPORT_DEFAULT_DECL = re.compile(
+    r"^[ \t]{0,40}export[ \t]{1,40}default[ \t]{1,40}(?:async[ \t]{1,40})?(?:function|class)\b[ \t*]{0,40}"
+    r"(?!extends\b)([A-Za-z_$][\w$]{0,200})",
+    re.M,
+)
+# #11127: CommonJS -- `module.exports = { a, b: c }`, `exports.a = c`, `module.exports = c`, `= require("x")`
+_CJS_EXPORT_OBJECT = re.compile(r"^[ \t]{0,40}module\.exports[ \t]{0,40}=[ \t]{0,40}\{([^{}]{0,2000})\}", re.M)
+_CJS_EXPORT_MEMBER = re.compile(
+    r"^[ \t]{0,40}(?:module\.)?exports\.([A-Za-z_$][\w$]{0,200})[ \t]{0,40}=[ \t]{0,40}"
+    r"([A-Za-z_$][\w$]{0,200})[ \t]{0,40};?[ \t]{0,40}\r?$",
+    re.M,
+)
+_CJS_EXPORT_VALUE = re.compile(  # also TypeScript's `export = c`
+    r"^[ \t]{0,40}(?:module\.exports|export)[ \t]{0,40}=[ \t]{0,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40};?[ \t]{0,40}\r?$",
+    re.M,
+)
+_CJS_EXPORT_REQUIRE = re.compile(
+    r"""^[ \t]{0,40}module\.exports[ \t]{0,40}=[ \t]{0,40}require\([ \t]{0,40}(['"])([^'"\n]{1,300})\1[ \t]{0,40}\)"""
+    r"""[ \t]{0,40};?[ \t]{0,40}\r?$""",
+    re.M,
+)
+
+
+def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[str, str]:
+    """#11127: the export table entries of a JS/TS file: what an exported name stands for when it is not simply this
+    file's declaration of that name. `imported` maps a local name to its `(exported name, specifier)` bindings."""
+    out: dict[str, str] = {}
+
+    def add(exported: str, local: str) -> None:
+        bindings = imported.get(local, set())
+        if len(bindings) == 1:  # `import { a } from "x"; export { a }` re-exports x's
+            origin, spec = next(iter(bindings))
+            out[f"{JS_EXPORT_FROM_PREFIX}{exported} {origin or '*'}"] = spec
+        elif exported != local or _STAR_EXPORT.search(code):
+            out[JS_EXPORT_LOCAL_PREFIX + exported] = local
+
+    for m in _JS_EXPORT_LIST.finditer(code):
+        for words in (i.split() for i in m.group(1).split(",")):
+            if words[:1] == ["type"] and len(words) > 1:
+                words = words[1:]
+            if not words or not _JS_NAME.fullmatch(words[0]) or not _JS_NAME.fullmatch(words[-1]):
+                continue
+            if m.group(3):
+                out[f"{JS_EXPORT_FROM_PREFIX}{words[-1]} {words[0]}"] = m.group(3)
+            else:
+                add(words[-1], words[0])
+    for m in _JS_EXPORT_NAMESPACE.finditer(code):
+        out[f"{JS_EXPORT_FROM_PREFIX}{m.group(1)} *"] = m.group(3)
+    if found_default := _EXPORT_DEFAULT_NAME.search(code):
+        add("default", found_default.group(1))
+    if found_default := _EXPORT_DEFAULT_DECL.search(code):
+        add("default", found_default.group(1))
+    for m in _CJS_EXPORT_OBJECT.finditer(code):
+        for item in m.group(1).split(","):
+            key, colon, value = (part.strip() for part in item.partition(":"))
+            value = value if colon else key
+            if _JS_NAME.fullmatch(key) and _JS_NAME.fullmatch(value):
+                add(key, value)
+    for m in _CJS_EXPORT_MEMBER.finditer(code):
+        add(m.group(1), m.group(2))
+    for m in _CJS_EXPORT_VALUE.finditer(code):
+        add("=", m.group(1))  # the module itself is this value
+    if _STAR_EXPORT.search(code):  # an own export shadows the star's same name
+        for m in _JS_EXPORT_DECL.finditer(code):
+            out[JS_EXPORT_LOCAL_PREFIX + m.group(1)] = m.group(1)
+    return out
+
+
 def _js_imported_names(code: str) -> list[tuple[str, str, str]]:
     """`(local name, exported name, specifier)` for each name a default or named import, or a `require`, binds.
 
@@ -1289,14 +1369,15 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         spec = next(iter(specs))
         if not spec.startswith((".", "/")):
             out[JS_IMPORT_NAME_PREFIX + name] = spec
-        # #11127: which export of which module the name is, so `name.f()` reaches that object's own member
-        used = re.search(r"(?<![\w$.])" + re.escape(name) + r"\??\.", code)
+        # #11127: which export of which module the name is, so `name()` / `name.f()` reaches what that module exports
+        used = re.search(r"(?<![\w$.])" + re.escape(name) + r"(?:\??\.|[ \t]{0,20}[(<])", code)
         for exported, _ in bindings if used else ():
             if _JS_NAME.fullmatch(exported):
                 out[f"{JS_IMPORT_OBJECT_PREFIX}{name} {exported}"] = spec
-    if found_default := _EXPORT_DEFAULT_NAME.search(code):
-        out[JS_DEFAULT_EXPORT_KEY] = found_default.group(1)
+    out.update(_js_exports(code, names))
     for m in _STAR_EXPORT.finditer(code):
+        out[STAR_EXPORT_PREFIX + m.group(2)] = m.group(2)
+    for m in _CJS_EXPORT_REQUIRE.finditer(code):  # `module.exports = require("x")` passes x's names on
         out[STAR_EXPORT_PREFIX + m.group(2)] = m.group(2)
     return out
 

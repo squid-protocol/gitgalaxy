@@ -21,6 +21,7 @@ import family_oracle as fo  # noqa: E402
 import family_oracle_ts as ts  # noqa: E402
 from _strict_harness import assert_redos_immune  # noqa: E402
 
+from gitgalaxy.core.detector import StructuralExtractor  # noqa: E402
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
 
 try:
@@ -1068,6 +1069,15 @@ _MUTATIONS = [
         ),
         10,
     ),
+    (
+        "bash",
+        (
+            "M() {\n  x=1; y+=2\n  a[0]=1\n  (( i++, j = 1 ))\n  : $((k += 2))\n  let n=1\n  : ${d:=v}\n"
+            '  printf -v out %s a\n  local l=1\n  declare -a arr=()\n  export E=1\n  FOO=bar cmd\n  [ "$x" = 1 ]\n'
+            "  (( x == 1 ))\n  cmd --opt=v\n}\n"
+        ),
+        9,
+    ),
 ]
 
 
@@ -1091,3 +1101,128 @@ def test_oracle_counts_state_mutation(lang, src, want):
 )
 def test_python_oracle_counts_state_mutation(src, want):
     assert fo.python_oracle(fo.ast.parse(src).body[0]).n["mutation"] == want
+
+
+# #11125: the rule forms behind the C, C++ and C# state_mutation parser cells.
+# #11125: the write forms the C / C++ / C# parser cells showed the rules missing, and their neighbours.
+PARSER_CELL_WRITES = {
+    "c-cast": ("c", "*(int *)p = v;", 1),
+    "c-paren-member": ("c", "((T *)t)->f |= v;", 1),
+    "c-paren-index": ("c", "(p)[0] = v;", 1),
+    "c-pointer-sum": ("c", "*(f->data + f->size - 1) = 0x0F;", 1),
+    "c-call-result": ("c", "MP_STATE_THREAD(x) -= v;", 1),
+    "c-call-member": ("c", "f()->x = v;", 1),
+    "c-after-paren": ("c", "if (a) x = 1;", 1),
+    "c-after-else": ("c", "else x = 2;", 1),
+    "c-after-case": ("c", "case 1: x = 2;", 1),
+    "c-after-label": ("c", "retry: x = 1;", 1),
+    "c-after-do": ("c", "do x = 1; while (0);", 1),
+    "c-variable-named-override": ("c", "override = 1;", 1),
+    "c-function-pointer-declaration": ("c", "void (*handler)(int) = NULL;", 0),
+    "c-array-declaration": ("c", "int a[3] = {0};", 0),
+    "c-designated-initializer": ("c", "struct s v = { .a = 1 };", 0),
+    "c-declaring-macro": ("c", "DEFINE_THING(name) = { 0 };", 0),
+    "cpp-qualified": ("cpp", "Logger::logger = init;", 1),
+    "cpp-global-scope": ("cpp", "::g = 2;", 1),
+    "cpp-qualified-definition": ("cpp", "int Foo::bar = 1;", 0),
+    "cpp-arrow-mutator": ("cpp", "p->push_back(1);", 1),
+    "cpp-stack-mutators": ("cpp", "s.push(1); s.pop();", 2),
+    "cpp-pure-virtual": ("cpp", "virtual void f() const = 0;", 0),
+    "cpp-defaulted-member": ("cpp", "Foo(Foo &&) noexcept = default;", 0),
+    "cpp-deleted-constructor": ("cpp", "Foo() = delete;", 0),
+    "csharp-expression-body": ("csharp", "set => _value = value;", 1),
+    "csharp-return-coalesce": ("csharp", "return _cache ??= Build();", 1),
+    "csharp-lambda-body": ("csharp", "Run(x => result = x);", 1),
+    "csharp-after-paren": ("csharp", "if (a) x = 1;", 1),
+    "csharp-after-case": ("csharp", "case 1: x = 2;", 1),
+    "csharp-cast-target": ("csharp", "((Foo)o).A = 1;", 1),
+    "csharp-call-result": ("csharp", "Foo().Bar = 1;", 1),
+    "csharp-deconstruction": ("csharp", "(x, y) = (1, 2);", 1),
+    "csharp-deconstruction-declaration": ("csharp", "(int x, int y) = Pair();", 0),
+    "csharp-null-forgiving": ("csharp", "a!.b = 1;", 1),
+    "csharp-sort": ("csharp", "span.Sort();", 1),
+    "csharp-generic-mutator": ("csharp", "d.Add<int>(2);", 1),
+    "csharp-object-initializer": ("csharp", "var o = new Foo { A = 1, B = 2 };", 0),
+    "csharp-with-expression": ("csharp", "var p = q with { A = 1 };", 0),
+    "csharp-block-statement": ("csharp", "{ x = 1; }", 1),
+    "csharp-discard": ("csharp", "TryGet(out _);", 0),
+    "sh-plain": ("shell", "x=1", 1),
+    "sh-after-and": ("shell", "true && x=1", 1),
+    "sh-after-or": ("shell", "false || x=1", 1),
+    "sh-after-semicolon": ("shell", "a; x=1", 1),
+    "sh-after-brace": ("shell", "{ x=1; }", 1),
+    "sh-after-paren": ("shell", "(x=1)", 1),
+    "sh-after-then": ("shell", "if [ 1 ]; then y=1; fi", 1),
+    "sh-after-do": ("shell", "for a in b; do y=1; done", 1),
+    "sh-condition": ("shell", "if ! x=$(f); then :; fi", 1),
+    "sh-case-arms": ("shell", "case $1 in a) v=1 ;; *) v=2 ;; esac", 2),
+    "sh-two-on-a-line": ("shell", "x=1 y=2", 1),
+    "sh-arithmetic": ("shell", "(( (n = f) > 0 ))", 1),
+    "sh-arithmetic-expansion": ("shell", "echo $((x += 2))", 1),
+    "sh-c-style-for": ("shell", "for ((i=0;i<3;i++)); do :; done", 1),
+    "sh-let-increment": ("shell", "let i++", 1),
+    "sh-default-assignment": ("shell", ': "${x:=d}"', 1),
+    "sh-printf-v": ("shell", "printf -v out %s a", 1),
+    "sh-local": ("shell", "local a=1 b=2", 0),
+    "sh-export": ("shell", "export X=1", 0),
+    "sh-env-prefix": ("shell", "FOO=bar cmd", 0),
+    "sh-ifs-read": ("shell", "while IFS= read -r l; do :; done", 0),
+    "sh-quoted-env-prefix": ("shell", 'LC_ALL="C" sort f', 0),
+    "sh-test-equals": ("shell", "[[ $a = b ]]", 0),
+    "sh-comparison": ("shell", "(( a <= 1 && b != 3 ))", 0),
+    "sh-option-value": ("shell", "cmd --x=1", 0),
+    "sh-continued-argument": ("shell", "./configure \\\n  CC=gcc", 0),
+    "sh-default-value": ("shell", "echo ${x:-d}", 0),
+    "sh-read-is-io": ("shell", "read -r a", 0),
+}
+
+
+@pytest.mark.parametrize(("lang", "source", "expected"), PARSER_CELL_WRITES.values(), ids=PARSER_CELL_WRITES.keys())
+def test_state_mutation_parser_cell_forms(lang, source, expected):
+    found = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(source, "")["equations"]
+    assert found.get("state_mutation", 0) == expected
+
+
+@pytest.mark.parametrize(
+    ("lang", "payload"),
+    [
+        ("c", "(" * 4000),
+        ("c", "a((b) " * 1000),
+        ("c", "x::" * 4000),
+        ("c", ": a " * 4000),
+        ("cpp", "->push " * 3000),
+        ("csharp", "{ a.b " * 3000),
+        ("csharp", "{ a = b " * 3000),
+        ("csharp", "=> x(" * 3000),
+        ("csharp", "(a," * 4000),
+        ("shell", "(( (a) " * 2000),
+        ("shell", "(( a=" * 2000),
+        ("shell", "a) " * 4000),
+        ("shell", ";x=a " * 4000),
+        ("shell", 'x="' * 4000),
+        ("shell", "in (" * 3000),
+    ],
+)
+def test_state_mutation_parser_cell_rules_are_redos_immune(lang, payload):
+    assert_redos_immune(LANGUAGE_DEFINITIONS[lang]["rules"]["state_mutation"], payload)
+
+
+# The parser oracle counts the same sentence: a declaration, an initializer member and a discard are not writes.
+ORACLE_WRITES = {
+    "c": ("void M(int *p) { int x = 1; struct s v = { .a = 1 }; x = 2; *(p + 1) = 3; x++; (p)[0] += 1; }", 4),
+    "cpp": ("void M(T* p) { auto x = 1; x = 2; p->push_back(1); s.pop(); std::swap(a, b); v.size(); }", 4),
+    "csharp": (
+        (
+            "class C { void M() { var o = new Foo { A = 1 }; var p = q with { A = 2 }; x = 1; x++; l.Add(1); "
+            "F(ref a, out b); F(out var c); F(out _); d?.Sort(); } }"
+        ),
+        6,
+    ),
+}
+
+
+@needs_ts
+@pytest.mark.parametrize("lang", ORACLE_WRITES)
+def test_parser_oracle_counts_c_family_writes(lang):
+    source, expected = ORACLE_WRITES[lang]
+    assert _count(lang, source, "M", "mutation") == expected

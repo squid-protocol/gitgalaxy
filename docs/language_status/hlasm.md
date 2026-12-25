@@ -219,11 +219,19 @@ The cross-language page is [cics_mainframe_facts.md](cics_mainframe_facts.md). W
   `name DFHEIENT` opens a program unit that other programs' LINKs resolve to.
 - **Verification:** zECS's assembler programs are inside zECS's cross-verified counts: 61 CICS
   resource operations, 7 task-control rows and 134 unit-of-work rows, blind-reviewed in full.
-- **Translation** (#5859, added 2026-10-29). Command-level CICS assembler inside the subset in
-  [hlasm_cics_design.md](hlasm_cics_design.md) is lowered to a COBOL program (`det/hlasm.py`), then
-  det-ported and proven like COBOL. ZECSNC and ZECS002 translate whole, and ZECS001 LINKs the
-  lowered ZECS002. A POPS interpreter and a per-instruction differential cross-check the lowering.
-  Outside the subset (for example arithmetic, packed decimal, `MVI`) a program is refused whole, by name.
+- **Translation** (#5859, #4510, #11938, #11944; updated 2026-12-24). Command-level CICS assembler (`DFHEIENT` /
+  `EXEC CICS`) and batch `CALL`able S/370 `CSECT`/`START` subprograms inside the subset in
+  [hlasm_cics_design.md](hlasm_cics_design.md) are lowered to fixed-format COBOL (`det/hlasm.py` over the shared
+  statement reader `core/hlasm_statements.py`), then det-ported and verified like COBOL. This covers core S/370
+  binary arithmetic/multiply/divide/bitwise/shifts/loops, packed and zoned decimal (`PACK`/`UNPK`/`ZAP`/`AP`/`SP`/
+  `CP`/`MP`/`DP`/`CVB`/`CVD`), variable-length moves/scans/byte-mask ops (`EX`/`TRT`/`MVCL`/`CLCL`/`ICM`/`CLM`),
+  subprogram `CALL` (`CALL` macro and `=V(sub)` + `BALR`/`BASR 14,15`), aligned `DS nF`/`nH` arrays (`OCCURS`), `ORG`
+  overlays (`REDEFINES`), and multi-DSECT `USING`/`DROP` rebinding. An independent POPS interpreter
+  (`tests/tools/hlasm_interp.py`) and per-instruction differential (`tests/tools/hlasm_diff.py`, 341/341 snippets)
+  cross-check the lowering against GnuCOBOL; committed cases cover CICS (`zecs-zecsnc`, `zecs-zecs002`,
+  `zecs-zecsnc-generated`, `zecs-zecs002-generated`) and batch `CALL` (`carddemo-datfmt-hlasm`). Anything outside
+  the subset — including EBCDIC/ASCII high-low collation, unnormalized `UNPK` into `C`, literal-pool over-reads (such
+  as CardDemo `COBDATFT.asm`), and unsupported macros — is refused whole, by name.
 - **IMS PSB / DBD macros** (`core/ims_gen.py`, #3477): cross-verified on CardDemo (39 facts,
   together with the JCL region steps).
 - **Not supported:**

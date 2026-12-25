@@ -249,6 +249,16 @@
     "recall": 0.989,
     "status": "ok"
    },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 2599,
+    "n_family": 1552,
+    "n_oracle": 1550,
+    "pinned": true,
+    "precision": 0.999,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "test": {
     "corpus": "Unity@fe4baa3 + cmocka@bf836d1",
     "functions": 2119,
@@ -505,6 +515,16 @@
     "pinned": true,
     "precision": 0.992,
     "recall": 0.984,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1075,
+    "n_family": 569,
+    "n_oracle": 563,
+    "pinned": true,
+    "precision": 0.989,
+    "recall": 1.0,
     "status": "ok"
    },
    "test": {
@@ -769,6 +789,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 910,
+    "n_family": 324,
+    "n_oracle": 324,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "test": {
     "corpus": "jellyfin",
     "functions": 6535,
@@ -822,6 +852,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1640,
+    "n_family": 34,
+    "n_oracle": 33,
+    "pinned": true,
+    "precision": 0.971,
+    "recall": 1.0,
+    "status": "ok"
    },
    "test": {
     "corpus": "flutter/flutter@75910740753 packages/flutter/test/widgets",
@@ -1573,6 +1613,16 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 628,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
+   },
    "io": {
     "corpus": "language-crucible v1.9.0",
     "functions": 628,
@@ -2312,6 +2362,16 @@
     "status": "ok",
     "unit": "declarations"
    },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1721,
+    "n_family": 1,
+    "n_oracle": 1,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "io": {
     "corpus": "language-crucible v1.9.0",
     "functions": 1722,
@@ -2615,6 +2675,16 @@
     "n_oracle": 13,
     "pinned": true,
     "precision": 0.812,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 4341,
+    "n_family": 1,
+    "n_oracle": 1,
+    "pinned": true,
+    "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
    },
@@ -3450,6 +3520,16 @@
     "functions": 816,
     "n_family": 97,
     "n_oracle": 97,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 962,
+    "n_family": 219,
+    "n_oracle": 219,
     "pinned": true,
     "precision": 1.0,
     "recall": 1.0,
@@ -19642,9 +19722,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "array_push",
+    "keyword": "array_push()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

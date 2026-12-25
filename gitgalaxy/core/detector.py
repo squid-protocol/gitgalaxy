@@ -5271,8 +5271,36 @@ def _is_for_of_operator(text: str, pos: int) -> bool:
     return False
 
 
+# #10710: Java, Apex and Groovy write a method's type arguments before its name (`Util.<String>id(x)`)
+_TYPE_ARG_PUNCTUATION = frozenset(" \t\r\n,.?[]&_$")
+
+
+def _leading_type_args_start(text: str, pos: int) -> int:
+    """Index of the `<` of a `.<..>` / `::<..>` type-argument list ending just before `pos`, else `pos`."""
+    j = pos
+    while j > 0 and text[j - 1] in " \t\r\n" and pos - j < 80:
+        j -= 1
+    if not j or text[j - 1] != ">":
+        return pos
+    depth = 0
+    for i in range(j - 1, max(-1, j - 201), -1):
+        ch = text[i]
+        if ch == ">":
+            depth += 1
+        elif ch == "<":
+            depth -= 1
+            if not depth:
+                return i if text[max(0, i - 80) : i].rstrip().endswith((".", "::")) else pos
+        elif not (ch.isalnum() or ch in _TYPE_ARG_PUNCTUATION):
+            break
+    return pos
+
+
 def _member_start(text: str, pos: int, lang: str) -> int:
-    """Where the member access to the name at `pos` starts: before the `#` of a private name."""
+    """Where the member access to the name at `pos` starts: before the `#` of a private name, or before the type
+    arguments written between the receiver's dot and a Java method name."""
+    if lang in JAVA_MODULE_LANGS:
+        return _leading_type_args_start(text, pos)
     if lang in _OPERATOR_WORD_LANGS and pos > 0 and text[pos - 1] == "#" and _is_member_name(text, pos - 1, lang):
         return pos - 1
     return pos
@@ -10533,8 +10561,8 @@ class StructuralExtractor:
                         # #10124 (CALL-JS-008): the code outside every unit calls too. JS/TS only: the module
                         # text filter reads their syntax.
                         # #10707: Solidity too: `contract C is Base(1)` runs Base's constructor outside any function.
-                        # #10708: Java / Apex field and static initialisers and Apex accessors; Perl file-level code; Go and
-                        # Rust declaration initialisers.
+                        # #10708: Java / Apex field and static initialisers and Apex accessors; Perl file-level code; Go,
+                        # Rust and Swift declaration initialisers (and Swift's file-level statements).
                         if (
                             lang_id in _JS_MODULE_LANGS
                             or lang_id == "solidity"

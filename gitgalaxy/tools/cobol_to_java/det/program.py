@@ -35,6 +35,7 @@ from gitgalaxy.tools.cobol_to_java.det import inline as INLINE
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import link_readonly as LINKS
 from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
+from gitgalaxy.tools.cobol_to_java.det import screen_digits as SCREEN
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.batch_files import (  # noqa: F401 -- re-exported: tests read the family as program.<name>
     _alternate_keys,
@@ -1498,6 +1499,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     view_members: dict[int, list[str]] = {}  # proto `variants`: the typed items a view's class declares
     if typed:
         gen.sync_groups = groups
+        gen.screen_digits = SCREEN.screen_moves(proc, records) if groups else set()  # #10822
         used = used_words(lines, records)
         entered = "public int handleCall(" in stub
         gen.lifted, lift_reasons_by_id = liftable_with_reasons(
@@ -2327,7 +2329,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 record_layouts = tuple(
                     lay
                     for v in IDIOM.record_views(records)
-                    if v.rec.section == "LINKAGE" and (lay := COMP.record_layout(v.type_name, v.rec, v.components))
+                    if v.rec.section == "LINKAGE"
+                    and L.variable_from([v.rec]) is None  # a typed entry over it would drop the table (#10822)
+                    and (lay := COMP.record_layout(v.type_name, v.rec, v.components))
                 )
             if proto("enums", structured):  # #10907: a companion only, the port is unchanged
                 enums = IDIOM.build_status_enums(service, package, records)

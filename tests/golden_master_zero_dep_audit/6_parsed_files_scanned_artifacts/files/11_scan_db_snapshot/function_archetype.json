@@ -6562,7 +6562,7 @@
         "handle_T_option@1662": "Type Conversions",
         "handle_U_option@1635": "Encapsulated Accessors",
         "handle_d_option@1652": "Type Conversions",
-        "handleflags@2094": "Type Conversions",
+        "handleflags@2094": "Many-Argument Workhorses",
         "handleswitch@2130": "Type Conversions",
         "has_destructor@3903": "Compute Cores",
         "lemon_addtext@155": "Encapsulated Accessors",
@@ -21756,7 +21756,7 @@
         "GetResetPoint@14551": "Encapsulated Accessors",
         "IsAccessibilityModifier@10898": "Branch-Dense Kernels",
         "IsAdditionalLocalFunctionModifier@10877": "Branch-Dense Kernels",
-        "IsAnonymousDelegateExpression@8872": "Many-Argument Workhorses",
+        "IsAnonymousDelegateExpression@8872": "Defensive Guards",
         "IsAnonymousFunctionAsyncModifier@13786": "Defensive Guards",
         "IsAnonymousType@13293": "Encapsulated Accessors",
         "IsAtDotDotToken@11848": "Compute Cores",
@@ -21803,7 +21803,7 @@
         "IsFunctionPointerStart@8177": "Encapsulated Accessors",
         "IsGlobalAttributeTarget@1035": "Encapsulated Accessors",
         "IsGobalAttributesTerminator@906": "Parameter Forwarders",
-        "IsImplicitObjectCreation@13405": "Many-Argument Workhorses",
+        "IsImplicitObjectCreation@13405": "Compute Cores",
         "IsImplicitlyTypedArray@13588": "Defensive Guards",
         "IsInitializerMember@13330": "Encapsulated Accessors",
         "IsInvalidSubExpression@11135": "Branch-Dense Kernels",
@@ -54118,7 +54118,7 @@
         "run_test_integration@13": "State Mutators",
         "run_test_integration_legacy_suites@29": "Interface Declarations",
         "run_test_integration_suites@18": "Interface Declarations",
-        "test_env@39": "Many-Argument Workhorses"
+        "test_env@39": "Defensive Guards"
       },
       "shell/moby/generate-swagger-api.sh": {
         "generate_model@8": "Parameter Forwarders"
@@ -54160,7 +54160,7 @@
       },
       "shell/serenity/OpenJDK__package.sh": {
         "build@51": "State Mutators",
-        "configure@16": "Many-Argument Workhorses",
+        "configure@16": "Interface Declarations",
         "install@55": "Interface Declarations"
       },
       "shell/serenity/RISCVEmu__package.sh": {

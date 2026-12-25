@@ -1225,3 +1225,89 @@ function Get-Thing {
     1
 }
 '''
+
+[[case]]
+id = "IMP-PS-028"
+kind = "import"
+title = "A one-segment using namespace names no file"
+shape = "import:using-namespace+name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+using namespace System
+"""
+"System.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-029"
+kind = "import"
+title = "A quoted, capitalised using namespace names no file"
+shape = "import:using-namespace+name+quoted"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+USING NAMESPACE 'System'
+"""
+"System.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-030"
+kind = "import"
+title = "A one-segment using assembly names no file"
+shape = "import:using-assembly+name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+using assembly mscorlib
+"""
+"mscorlib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-031"
+kind = "import"
+title = "using module of a one-segment name keeps its edge"
+shape = "import:using-module+name"
+status = "supported"
+expect = ["main.ps1 -> System.psm1"]
+[case.files]
+"main.ps1" = """
+using module System
+using namespace System
+"""
+"System.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-032"
+kind = "import"
+title = "A dotted using namespace does not load the same-named module"
+shape = "import:using-namespace+name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+using namespace My.Tools
+"""
+"My.Tools.psm1" = """
+function Get-Thing {
+    1
+}
+"""

@@ -118,6 +118,8 @@ def test_carddemo_cobdatft_deck_parse_and_field_by_field_compare():
     assert "./ ADD NAME=COCDATFT" in cards
     assert "//ASM      EXEC PGM=IFOX00,PARM='OBJECT,NODECK'" in cards
     assert "//DRV      EXEC PGM=IFOX00,PARM='OBJECT,NODECK'" in cards
+    # IFOX00 writes its object deck to SYSGO: with SYSLIN the assembly ends RC 16 (IFO256, no SYSGO DD)
+    assert sum(c.startswith("//SYSGO ") for c in cards) == 2
     assert "//LKED     EXEC PGM=IEWL,PARM='LIST,XREF,LET',COND=(4,LT)" in cards
     assert "         L     15,=V(COBDATFT)" in cards
     assert any(c.startswith("GGOUT    DCB") and len(c) == 72 and c[71] == "X" for c in cards)

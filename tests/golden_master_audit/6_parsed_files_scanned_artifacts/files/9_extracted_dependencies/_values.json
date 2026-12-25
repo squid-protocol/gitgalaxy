@@ -13958,9 +13958,7 @@
         "PKI"
       ],
       "powershell/PowerToys/Capture-MonitorLayout.ps1": [],
-      "powershell/PowerToys/Check preview handler registration.ps1": [
-        "System.Management.Automation"
-      ],
+      "powershell/PowerToys/Check preview handler registration.ps1": [],
       "powershell/PowerToys/Check-ProcessIdentity.ps1": [],
       "powershell/PowerToys/CheckCmdNotFoundRequirements.ps1": [],
       "powershell/PowerToys/CleanUp_tool.ps1": [],

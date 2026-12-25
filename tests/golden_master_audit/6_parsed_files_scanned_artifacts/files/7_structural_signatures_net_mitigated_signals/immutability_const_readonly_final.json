@@ -3277,7 +3277,7 @@
       "php/guzzle/Client.php": 0,
       "php/guzzle/CurlFactory.php": 2,
       "php/guzzle/CurlMultiHandler.php": 0,
-      "php/guzzle/Middleware.php": 1,
+      "php/guzzle/Middleware.php": 0,
       "php/guzzle/Pool.php": 0,
       "php/guzzle/RequestException.php": 0,
       "php/guzzle/StreamHandler.php": 0
@@ -3308,7 +3308,7 @@
     },
     "php/symfony": {
       "php/symfony/Application.php": 0,
-      "php/symfony/ContainerBuilder.php": 2,
+      "php/symfony/ContainerBuilder.php": 1,
       "php/symfony/EventDispatcher.php": 0,
       "php/symfony/HttpKernel.php": 0,
       "php/symfony/Parser.php": 4,
@@ -3319,14 +3319,14 @@
       "php/symfony_emoji_data/emoji-ccp.php": 0
     },
     "php/wordpress": {
-      "php/wordpress/admin-ajax.php": 0,
+      "php/wordpress/admin-ajax.php": 2,
       "php/wordpress/class-wp-query.php": 0,
       "php/wordpress/formatting.php": 0,
       "php/wordpress/functions.php": 0,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 0,
       "php/wordpress/wp-login.php": 0,
-      "php/wordpress/wp-settings.php": 0
+      "php/wordpress/wp-settings.php": 2
     },
     "plaintext": {
       "plaintext/SOURCES.md": 0
@@ -3586,7 +3586,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
       "python/cython/MemoryView.pyx": 0,
-      "python/cython/Nodes.py": 2
+      "python/cython/Nodes.py": 1
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,
@@ -3605,12 +3605,12 @@
       "python/fastapi/fastapi/cli.py": 0,
       "python/fastapi/fastapi/concurrency.py": 0,
       "python/fastapi/fastapi/datastructures.py": 0,
-      "python/fastapi/fastapi/encoders.py": 2,
+      "python/fastapi/fastapi/encoders.py": 0,
       "python/fastapi/fastapi/exception_handlers.py": 0,
       "python/fastapi/fastapi/exceptions.py": 0,
       "python/fastapi/fastapi/logger.py": 0,
       "python/fastapi/fastapi/param_functions.py": 0,
-      "python/fastapi/fastapi/params.py": 0,
+      "python/fastapi/fastapi/params.py": 2,
       "python/fastapi/fastapi/requests.py": 0,
       "python/fastapi/fastapi/responses.py": 0,
       "python/fastapi/fastapi/routing.py": 0,
@@ -3624,7 +3624,7 @@
     },
     "python/fastapi/tests": {
       "python/fastapi/tests/__init__.py": 0,
-      "python/fastapi/tests/main.py": 1,
+      "python/fastapi/tests/main.py": 0,
       "python/fastapi/tests/test_additional_properties.py": 0,
       "python/fastapi/tests/test_additional_properties_bool.py": 0,
       "python/fastapi/tests/test_additional_response_extra.py": 0,
@@ -3896,7 +3896,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0
     },
     "python/twisted": {
-      "python/twisted/defer.py": 0,
+      "python/twisted/defer.py": 1,
       "python/twisted/http.py": 0,
       "python/twisted/reflect.py": 0,
       "python/twisted/transport.py": 0
@@ -4539,7 +4539,7 @@
       "sql/SOURCES.md": 0
     },
     "sql/baseline": {
-      "sql/baseline/schema.php": 0
+      "sql/baseline/schema.php": 1
     },
     "sql/mediawiki_mysql": {
       "sql/mediawiki_mysql/COPYING": 0,

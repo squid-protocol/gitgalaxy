@@ -523,19 +523,22 @@ DEFINITION: dict[str, Any] = {
             # `ref x` / `out x` count at a CALL site, where the callee writes the caller's
             # variable: one identifier then `,`/`)`. A parameter declaration (`ref int x`)
             # carries a type and is not matched; `out var x` declares.
-            r"(?:^|[;{}])[ \t]*["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*(?:\.["
-            + ID_START
-            + r"]["
-            + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*"
+            # #11125: a statement also starts after `)`, `:`, `=>`, `else`, `return` and `do`. A `{`
+            # that opens an object or `with` initializer (`{ A = 1 }`, `{ A = 1, B = 2 }`) does not.
+            r"(?:^|[;}):]|=>|\b(?:else|return|do)\b"
+            r"|\{(?![ \t]*[" + ID_CONTINUE + r".]+[ \t]*=(?![=>])[^;,\n(){}]{0,200}[,}]))"
+            r"[ \t]*\**(?:"
+            # `x`, `a.b`, `a!.b`, `p->x`, `a[i]`, `((Foo)o).A`, `Foo().Bar`; then `(x, y) = t`.
+            r"(?:[" + ID_START + r"][" + ID_CONTINUE + r"]*+(?:\((?:[^()\n]|\([^()\n]{0,80}\)){0,120}\)(?=[.\[]))?"
+            r"|\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,40}\)){0,40}\)){0,120}\)(?=[.\[]))"
+            r"(?:(?:!?\.|->)[" + ID_START + r"][" + ID_CONTINUE + r"]*+|\[[^\]\n]{0,80}\]){0,16}"
+            r"|\([" + ID_CONTINUE + r".]+(?:,[ \t]*[" + ID_CONTINUE + r".]+){1,8}\))"
             r"[ \t]*(?:[-+*/%&|^]|<<|>>|\?\?)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]"
-            r"|(?<=[(,])[ \t]*(?:ref|out)[ \t]+[" + ID_START + r"][" + ID_CONTINUE + r".]*[ \t]*(?=[,)])"
-            r"|\.(?:Add|AddRange|Remove|RemoveAt|Clear|Insert|Push|Pop|Enqueue|Dequeue|TryAdd|Set|Update)[ \t]*\(",
+            r"|(?<=[(,])[ \t]*(?:ref|out)[ \t]+(?!_\b)[" + ID_START + r"][" + ID_CONTINUE + r".]*[ \t]*(?=[,)])"
+            r"|\.(?:Add|AddRange|AddFirst|AddLast|TryAdd|Remove|RemoveAll|RemoveAt|RemoveFirst|RemoveLast|TryRemove"
+            r"|Clear|Insert|InsertRange|Push|Pop|TryPop|Enqueue|Dequeue|TryDequeue|Set|Update|Sort|UnionWith"
+            r"|ExceptWith|IntersectWith)(?:<[^<>()\n]{0,80}>)?[ \t]*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)

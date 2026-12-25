@@ -565,7 +565,7 @@ _FREEZE_FAMILY = (
     ),
     "immutability_locks",
 )
-_FREEZE_LANGS = ("c", "cpp", "go", "java", "rust", "typescript")  # C# adds the row in `OracleA`
+_FREEZE_LANGS = ("c", "cpp", "go", "java", "javascript", "rust", "typescript")  # C#, Dart and PHP add their own row
 _JAVA_LOCK_CALL = re.compile(
     r"(?:^|\.)(?:unmodifiable[A-Z]\w*|toImmutable\w*)$|^Object\.freeze$|(?:^|\.)Immutable[A-Z]\w*\.(?:of|copyOf)$"
 )
@@ -617,6 +617,27 @@ def _freeze_sites(lang: str, node) -> list[str]:
         if t in ("identifier", "generic_name") and re.match(r"Immutable[A-Z]", _text(node)):
             # `generic_name` holds its identifier: count the name once
             return [] if node.parent.type == "generic_name" else [_text(node).split("<")[0]]
+    elif lang == "javascript":  # `const` is the ordinary binding (C1): the lock calls are the sites
+        if t == "call_expression" and _callee(node) in ("Object.freeze", "Object.seal"):
+            return [_callee(node)]
+    elif lang == "dart":  # `final` is the ordinary binding (C1): `const` and `@immutable` are the added forms
+        if t == "const_builtin":
+            return ["const"]
+        if t in ("annotation", "marker_annotation") and _text(node) == "@immutable":
+            return ["@immutable"]
+    elif lang == "php":  # all three are opt-in; `final class` / `final function` lock a hierarchy (C2)
+        if t == "const_declaration":
+            return ["const"]
+        if t == "readonly_modifier":
+            return ["readonly"]
+        if t == "final_modifier" and node.parent.type in (
+            "const_declaration",
+            "property_declaration",
+            "property_promotion_parameter",
+        ):
+            return ["final"]
+        if t == "function_call_expression" and _text(node.child_by_field_name("function")).lstrip("\\") == "define":
+            return ["define"]
     return []
 
 
@@ -1981,7 +2002,7 @@ _MUTATION_FAMILY = (
     ),
     "state_mutation",
 )
-_MUTATION_LANGS = ("go", "java", "javascript", "rust", "typescript")
+_MUTATION_LANGS = ("c", "cpp", "go", "java", "javascript", "rust", "typescript")
 _GO_ATOMIC_WRITE = re.compile(r"atomic\.(?:Add|Store|Swap|CompareAndSwap)\w*\Z")
 _RUST_MUTATORS = frozenset(
     "push push_str push_back push_front pop pop_back pop_front insert remove clear extend truncate retain drain append "
@@ -2013,6 +2034,55 @@ _JAVA_MUTATORS = re.compile(
     "offer(First|Last)?|clear|replace|computeIfAbsent|merge|push|pop|compareAndSet|getAnd(Set|Increment|Decrement)|"
     "(increment|decrement)AndGet)\\Z"
 )
+
+
+_CPP_MUTATORS = frozenset(
+    "push_back push_front emplace_back emplace_front emplace insert erase clear pop_back pop_front resize assign swap "
+    "push pop append".split()
+)
+_CPP_SWAPS = re.compile(r"(?:^|::)std::(?:mem::)?(?:swap|exchange|replace)(?:<.*>)?\Z")
+_CSHARP_MUTATORS = frozenset(
+    "Add AddRange AddFirst AddLast TryAdd Remove RemoveAll RemoveAt RemoveFirst RemoveLast TryRemove Clear Insert "
+    "InsertRange Push Pop TryPop Enqueue Dequeue TryDequeue Set Update Sort UnionWith ExceptWith IntersectWith".split()
+)
+
+
+def _cpp_call_sites(node) -> list[str]:
+    """A container mutator called on a receiver (`.` or `->`), or a `std::` swap / exchange / `mem::replace`."""
+    called = node.child_by_field_name("function")
+    if called is None:
+        return []
+    if called.type == "field_expression":
+        name = _text(called.child_by_field_name("field"))
+        return [name] if name in _CPP_MUTATORS else []
+    return ["std"] if _CPP_SWAPS.search(_text(called)) else []
+
+
+def _csharp_mutation_sites(node) -> list[str]:
+    """An assignment (not an object or `with` initializer member), `++` / `--`, a `ref` / `out` argument or a mutator call."""
+    t = node.type
+    if t == "assignment_expression":
+        parent = node.parent
+        if parent is not None and parent.type in ("initializer_expression", "with_initializer"):
+            return []
+        operator = node.child_by_field_name("operator")
+        return [_text(operator) or "="]
+    if t in ("postfix_unary_expression", "prefix_unary_expression"):
+        return ["++"] if any(c.type in ("++", "--") for c in node.children) else []
+    if t == "argument":
+        by_reference = any(_text(c) in ("ref", "out") for c in node.children)
+        # `out var x` declares and `out _` discards: neither writes existing state.
+        declares = any(c.type == "declaration_expression" or _text(c) == "_" for c in node.children)
+        return ["ref"] if by_reference and not declares else []
+    if t == "invocation_expression":
+        called = node.child_by_field_name("function")
+        if called is not None and called.type == "conditional_access_expression":
+            called = next((c for c in called.children if c.type == "member_binding_expression"), None)
+        if called is not None and called.type in ("member_access_expression", "member_binding_expression"):
+            name = _text(called.child_by_field_name("name")).split("<")[0]
+            if name in _CSHARP_MUTATORS:
+                return [name]
+    return []
 
 
 def _go_mutation_sites(node) -> list[str]:
@@ -2059,6 +2129,10 @@ def _mutation_sites(lang: str, node) -> list[str]:
         return _go_mutation_sites(node)
     if lang == "rust":
         return _rust_mutation_sites(node)
+    if lang == "csharp":
+        return _csharp_mutation_sites(node)
+    if lang == "cpp" and t == "call_expression":
+        return _cpp_call_sites(node)
     if t in ("assignment_expression", "augmented_assignment_expression"):
         return [_text(node.child_by_field_name("operator")) or "="]
     if t == "update_expression":

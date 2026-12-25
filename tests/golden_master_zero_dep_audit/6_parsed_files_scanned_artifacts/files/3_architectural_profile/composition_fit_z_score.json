@@ -572,7 +572,7 @@
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": -0.75,
+      "c/sqlite/lemon.c": -0.756,
       "c/sqlite/parse.y": 1.699
     },
     "cobol": {
@@ -1345,7 +1345,7 @@
       "csharp/roslyn/CSharpCompilation.cs": 0.239,
       "csharp/roslyn/CSharpSyntaxTree.cs": -0.7,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 1.902,
-      "csharp/roslyn/LanguageParser.cs": -0.636,
+      "csharp/roslyn/LanguageParser.cs": -0.652,
       "csharp/roslyn/License.txt": 0.0,
       "csharp/roslyn/MethodCompiler.cs": -1.448,
       "csharp/roslyn/Workspace.cs": 0.628
@@ -3415,7 +3415,7 @@
       "powershell/PowerToys/BuildSDKHelper.ps1": 1.241,
       "powershell/PowerToys/BuildSparsePackage.ps1": 0.904,
       "powershell/PowerToys/Capture-MonitorLayout.ps1": -0.127,
-      "powershell/PowerToys/Check preview handler registration.ps1": 1.465,
+      "powershell/PowerToys/Check preview handler registration.ps1": 1.656,
       "powershell/PowerToys/Check-ProcessIdentity.ps1": 0.0,
       "powershell/PowerToys/CheckCmdNotFoundRequirements.ps1": -0.007,
       "powershell/PowerToys/CleanUp_tool.ps1": 1.318,
@@ -4428,7 +4428,7 @@
       "shell/moby/dockerd-rootless.sh": -0.384,
       "shell/moby/dockerize-disk.sh": 2.806,
       "shell/moby/download-frozen-image-v2.sh": -0.046,
-      "shell/moby/e2e-run.sh": 0.972,
+      "shell/moby/e2e-run.sh": 0.971,
       "shell/moby/generate-swagger-api.sh": -0.794,
       "shell/moby/generate-test-certs.sh": -0.53,
       "shell/moby/generate-test-rogue-certs.sh": -0.532,
@@ -4460,7 +4460,7 @@
       "shell/serenity/ClassiCube__package.sh": -0.587,
       "shell/serenity/FAudio__package.sh": 0.866,
       "shell/serenity/ObjFW__package.sh": -0.384,
-      "shell/serenity/OpenJDK__package.sh": 1.313,
+      "shell/serenity/OpenJDK__package.sh": -0.583,
       "shell/serenity/RISCVEmu__package.sh": 1.378,
       "shell/serenity/RetroArch__package.sh": -0.447,
       "shell/serenity/SDL2-GNUBoy__package.sh": 0.0,

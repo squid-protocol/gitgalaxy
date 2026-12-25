@@ -540,7 +540,24 @@ DEFINITION: dict[str, Any] = {
             # #2765 contract: shell has no declaration syntax, so `x=v` is the write;
             # `declare x=v` / `local x=v` / `readonly x=v` declare (count contract
             # corollary 1) and `let x=v` evaluates arithmetic into an existing variable.
-            r"^[ \t]*[a-zA-Z_]\w*(?:\[[^\]]+\])?\+?=(?![=~])|\blet\s+[a-zA-Z_]\w*\+?=|\(\([^)]{0,200}(?:\+\+|--|[-+*/%]=)[^)]{0,200}\)\)",
+            # #11125: an assignment counts wherever a statement starts, not only at the start of a line.
+            r"(?:"
+            r"^(?<!\\\n)"  # a line start that does not continue the command above
+            r"|(?<=;)|(?<=&&)|(?<=\|\|)|(?<=[&|][ \t])|(?<=\{[ \t])|(?<=\()(?<!=\()"
+            r"|(?<![\w$./-])(?:(?:if|elif|while|until)[ \t]{1,20}(?:![ \t]{1,20})?|(?:then|else|do)(?=[ \t]))"
+            # a `case` arm: `-v) x=1`, `case $1 in a|b) x=1`, `;; *) x=1`
+            r"|(?:^|;;|(?<=[ \t])in(?=[ \t]))[ \t]{0,40}\(?[^()\n;=]{0,120}\)"
+            r")"
+            r"[ \t]*[a-zA-Z_]\w*(?:\[[^\]\n]{0,200}\])?\+?=(?![=~])"
+            # `IFS= read -r x` / `CC=gcc make` set one command's environment, not a variable of this script
+            r"(?!(?:[^ \t\n;&|()<>{\"'`]|\"[^\"\n]{0,200}\"|'[^'\n]{0,200}'){0,200}[ \t]{1,20}"
+            r"(?![a-zA-Z_]\w{0,100}\+?=)[a-zA-Z_./\"$\[])"
+            # arithmetic: `(( i++ ))`, `$((x = 5))`, `for ((i = 0; ...))`
+            r"|\(\((?:[^()]|\([^()]{0,80}\)){0,200}?(?:\([^()]{0,80}?)?"  # the write may sit in a group
+            r"(?:\+\+|--|(?<![=!<>])=(?!=)|<<=|>>=)(?:[^()]|\([^()]{0,80}\)|\)(?!\))){0,200}\)\)"
+            r"|\blet[ \t]+(?:(?:\+\+|--)[a-zA-Z_]|[a-zA-Z_]\w*(?:\+\+|--|(?:[-+*/%&|^]|<<|>>)?=(?!=)))"
+            r"|\$\{[a-zA-Z_]\w*(?:\[[^\]\n]{0,100}\])?:?="  # `${x:=default}` assigns it
+            r"|(?<![\w-])printf[ \t]+-v(?![\w-])",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)

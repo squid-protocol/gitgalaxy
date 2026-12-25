@@ -1096,6 +1096,118 @@
    },
    "dto_entry": true,
    "why": "A typed caller's PF8 (#11193): the page after the COMMAREA's last page key"
+  },
+  {
+   "name": "dto-plain-entry-tables",
+   "aid": "DFHPF5",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "AB12",
+    "CDEMO-FROM-PROGRAM": "PROGFROM",
+    "CDEMO-USER-ID": "USERIDXX",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-TO-TRANID": "CD34",
+    "CDEMO-TO-PROGRAM": "PROGTO01",
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN",
+    "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL",
+    "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL",
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 1234567890123456,
+    "CDEMO-LAST-MAP": "LASTMAP",
+    "CDEMO-LAST-MAPSET": "LASTSET",
+    "CDEMO-CPVS-PAUKEY-PREV-PG": "PREV0001",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(2)": "PREV0002",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(3)": "PREV0003",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(4)": "PREV0004",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(5)": "PREV0005",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(6)": "PREV0006",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(7)": "PREV0007",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(8)": "PREV0008",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(9)": "PREV0009",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(10)": "PREV0010",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(11)": "PREV0011",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(12)": "PREV0012",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(13)": "PREV0013",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(14)": "PREV0014",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(15)": "PREV0015",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(16)": "PREV0016",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(17)": "PREV0017",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(18)": "PREV0018",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(19)": "PREV0019",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(20)": "PREV0020",
+    "CDEMO-CPVS-AUTH-KEYS": "AUTH0001",
+    "CDEMO-CPVS-AUTH-KEYS(2)": "AUTH0002",
+    "CDEMO-CPVS-AUTH-KEYS(3)": "AUTH0003",
+    "CDEMO-CPVS-AUTH-KEYS(4)": "AUTH0004",
+    "CDEMO-CPVS-AUTH-KEYS(5)": "AUTH0005"
+   },
+   "dto_entry": true,
+   "plain_entry": true,
+   "receive": {
+    "COPAU0A": {
+     "ACCTIDI": "00000000001"
+    }
+   },
+   "why": "A typed caller of handleTransaction with no bytes (#11193): all 20 previous-page keys and 5 authorization keys come back in the caller's object, then 'Invalid key pressed'"
+  },
+  {
+   "name": "dto-short-prev-page",
+   "aid": "DFHPF5",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "AB12",
+    "CDEMO-FROM-PROGRAM": "PROGFROM",
+    "CDEMO-USER-ID": "USERIDXX",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 12345678901,
+    "CDEMO-TO-TRANID": "CD34",
+    "CDEMO-TO-PROGRAM": "PROGTO01",
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "FIRSTNAMEFIRSTNAMEFIRSTN",
+    "CDEMO-CUST-MNAME": "MIDDLENAMEMIDDLENAMEMIDDL",
+    "CDEMO-CUST-LNAME": "LASTNAMELASTNAMELASTNAMEL",
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 1234567890123456,
+    "CDEMO-LAST-MAP": "LASTMAP",
+    "CDEMO-LAST-MAPSET": "LASTSET",
+    "CDEMO-CPVS-PAUKEY-PREV-PG": "PREV0001",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(2)": "PREV0002",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(3)": "PREV0003",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(4)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(5)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(6)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(7)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(8)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(9)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(10)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(11)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(12)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(13)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(14)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(15)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(16)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(17)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(18)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(19)": " ",
+    "CDEMO-CPVS-PAUKEY-PREV-PG(20)": " ",
+    "CDEMO-CPVS-AUTH-KEYS": "AUTH0001",
+    "CDEMO-CPVS-AUTH-KEYS(2)": "AUTH0002",
+    "CDEMO-CPVS-AUTH-KEYS(3)": "AUTH0003",
+    "CDEMO-CPVS-AUTH-KEYS(4)": "AUTH0004",
+    "CDEMO-CPVS-AUTH-KEYS(5)": "AUTH0005"
+   },
+   "dto_entry": true,
+   "dto_short": {
+    "CDEMO-CPVS-PAUKEY-PREV-PG": 3
+   },
+   "receive": {
+    "COPAU0A": {
+     "ACCTIDI": "00000000001"
+    }
+   },
+   "why": "A typed caller that lists only 3 previous-page keys (#11193): the 17 it leaves out are spaces in the record, then 'Invalid key pressed'"
   }
  ]
 }

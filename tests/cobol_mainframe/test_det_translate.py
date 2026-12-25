@@ -3678,6 +3678,7 @@ class _OverCics(_ChanCics):
         self.codec = lambda cls: cls
         self.g.reading = lambda: __import__("contextlib").nullcontext()
         self.g.field_expr = lambda ref: f"f_{ref.name}"
+        self.g.operand = self.g.field_expr  # an area only read
         self.constant_int = lambda t: {"WS-BIGLEN": 32767, "80": 80, "10": 10}.get(t.strip())
 
 

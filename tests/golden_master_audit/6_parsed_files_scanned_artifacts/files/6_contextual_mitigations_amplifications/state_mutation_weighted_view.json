@@ -118,7 +118,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 3,
       "assembly/cosmopolitan/ape.S": 43,
-      "assembly/cosmopolitan/loader.c": 682
+      "assembly/cosmopolitan/loader.c": 691
     },
     "assembly/cosmopolitan_runtime": {
       "assembly/cosmopolitan_runtime/kcpuids.S": 9,
@@ -163,16 +163,16 @@
       "c/cosmopolitan_intrin/countbits.c": 59
     },
     "c/cpython": {
-      "c/cpython/ceval.c": 832,
+      "c/cpython/ceval.c": 833,
       "c/cpython/compile.c": 478,
-      "c/cpython/dictobject.c": 1782,
-      "c/cpython/frameobject.c": 438,
-      "c/cpython/gc.c": 455,
-      "c/cpython/object.c": 460,
-      "c/cpython/typeobject.c": 2381
+      "c/cpython/dictobject.c": 1794,
+      "c/cpython/frameobject.c": 441,
+      "c/cpython/gc.c": 461,
+      "c/cpython/object.c": 478,
+      "c/cpython/typeobject.c": 2396
     },
     "c/doom": {
-      "c/doom/d_main.c": 450,
+      "c/doom/d_main.c": 453,
       "c/doom/i_system.c": 10,
       "c/doom/m_fixed.c": 4,
       "c/doom/p_mobj.c": 521,
@@ -183,13 +183,13 @@
     "c/micropython": {
       "c/micropython/compile.c": 764,
       "c/micropython/emitnative.c": 335,
-      "c/micropython/gc.c": 379,
-      "c/micropython/objtype.c": 275,
-      "c/micropython/vfs.c": 135,
-      "c/micropython/vm.c": 361
+      "c/micropython/gc.c": 424,
+      "c/micropython/objtype.c": 278,
+      "c/micropython/vfs.c": 141,
+      "c/micropython/vm.c": 372
     },
     "c/sqlite": {
-      "c/sqlite/lemon.c": 4967,
+      "c/sqlite/lemon.c": 5015,
       "c/sqlite/parse.y": 850
     },
     "cobol/CICS-Cobol": {
@@ -463,9 +463,9 @@
       "cobol/gnucobol/tutorial.cob": 89
     },
     "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/codegen.c": 4476,
+      "cobol/gnucobol_internals/codegen.c": 4479,
       "cobol/gnucobol_internals/fileio.c": 4676,
-      "cobol/gnucobol_internals/numeric.c": 982,
+      "cobol/gnucobol_internals/numeric.c": 1012,
       "cobol/gnucobol_internals/parser.y": 5818,
       "cobol/gnucobol_internals/scanner.l": 1092
     },
@@ -485,35 +485,35 @@
       "cpp/NVDA/core.py": 84,
       "cpp/NVDA/ensureuv.ps1": 27,
       "cpp/NVDA/espeak.py": 118,
-      "cpp/NVDA/inProcess.cpp": 38,
-      "cpp/NVDA/storage.cpp": 625
+      "cpp/NVDA/inProcess.cpp": 44,
+      "cpp/NVDA/storage.cpp": 628
     },
     "cpp/godot": {
-      "cpp/godot/editor_node.cpp": 1877,
+      "cpp/godot/editor_node.cpp": 1946,
       "cpp/godot/editor_node.h": 7,
-      "cpp/godot/gdscript_vm.cpp": 1218,
-      "cpp/godot/main.cpp": 1706,
-      "cpp/godot/node.cpp": 1199,
+      "cpp/godot/gdscript_vm.cpp": 1300,
+      "cpp/godot/main.cpp": 1807,
+      "cpp/godot/node.cpp": 1229,
       "cpp/godot/node.h": 33,
-      "cpp/godot/object.cpp": 796,
+      "cpp/godot/object.cpp": 844,
       "cpp/godot/object.h": 49,
-      "cpp/godot/rendering_server_default.cpp": 71,
-      "cpp/godot/rendering_server_default.h": 9,
-      "cpp/godot/variant.cpp": 860,
-      "cpp/godot/variant.h": 49
+      "cpp/godot/rendering_server_default.cpp": 98,
+      "cpp/godot/rendering_server_default.h": 50,
+      "cpp/godot/variant.cpp": 870,
+      "cpp/godot/variant.h": 48
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 674,
+      "cpp/mlir/flatbuffer_export.cc": 666,
       "cpp/mlir/glob_lit_test.bzl": 8,
-      "cpp/mlir/mlir_graph_optimization_pass.cc": 55,
-      "cpp/mlir/tf_tfl_translate.cc": 62
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 61,
+      "cpp/mlir/tf_tfl_translate.cc": 63
     },
     "cpp/powertoys": {
       "cpp/powertoys/FancyZones.cpp": 92,
       "cpp/powertoys/ImageResizerExt.cpp": 6,
       "cpp/powertoys/centralized_kb_hook.cpp": 55,
-      "cpp/powertoys/logger.cpp": 15,
-      "cpp/powertoys/main.cpp": 52
+      "cpp/powertoys/logger.cpp": 18,
+      "cpp/powertoys/main.cpp": 55
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 9,
@@ -564,19 +564,19 @@
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": 4
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 521,
+      "csharp/roslyn/CSharpCompilation.cs": 524,
       "csharp/roslyn/CSharpSyntaxTree.cs": 76,
-      "csharp/roslyn/LanguageParser.cs": 2555,
-      "csharp/roslyn/MethodCompiler.cs": 391,
-      "csharp/roslyn/Workspace.cs": 102
+      "csharp/roslyn/LanguageParser.cs": 2543,
+      "csharp/roslyn/MethodCompiler.cs": 390,
+      "csharp/roslyn/Workspace.cs": 105
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": 6,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 12,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 6,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 3,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 8,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 183,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 175,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 187,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 13,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 35,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 14,
@@ -1164,7 +1164,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 54,
-      "objective-c/worldwideweb/HText.c": 319,
+      "objective-c/worldwideweb/HText.c": 322,
       "objective-c/worldwideweb/HyperManager.m": 91,
       "objective-c/worldwideweb/HyperText.m": 862,
       "objective-c/worldwideweb/TcpAccess.m": 13
@@ -1611,8 +1611,8 @@
     },
     "scheme/racket": {
       "scheme/racket/cpnanopass.ss": 1218,
-      "scheme/racket/eval.c": 2447,
-      "scheme/racket/fun.c": 6117,
+      "scheme/racket/eval.c": 2483,
+      "scheme/racket/fun.c": 6320,
       "scheme/racket/io.ss": 309,
       "scheme/racket/schemify.rkt": 9,
       "scheme/racket/thread.rkt": 13
@@ -1623,34 +1623,33 @@
     },
     "shell/ansible": {
       "shell/ansible/aggregate-coverage.sh": 5,
-      "shell/ansible/ansible-doc__runme.sh": 73,
-      "shell/ansible/ansible-galaxy__runme.sh": 31,
-      "shell/ansible/ansible-playbook-callbacks__runme.sh": 4,
-      "shell/ansible/ansible-pull__runme.sh": 22
+      "shell/ansible/ansible-doc__runme.sh": 81,
+      "shell/ansible/ansible-galaxy__runme.sh": 30,
+      "shell/ansible/ansible-pull__runme.sh": 11
     },
     "shell/brew": {
-      "shell/brew/brew": 90,
+      "shell/brew/brew": 89,
       "shell/brew/brew.rb": 282,
       "shell/brew/cask.rb": 49,
       "shell/brew/download_strategy.rb": 416,
       "shell/brew/formula.rb": 39
     },
     "shell/curl": {
-      "shell/curl/appveyor.sh": 34,
+      "shell/curl/appveyor.sh": 56,
       "shell/curl/cmp-pkg-config.sh": 35,
       "shell/curl/contributors.sh": 9,
-      "shell/curl/contrithanks.sh": 24,
-      "shell/curl/ech_tests.sh": 253,
+      "shell/curl/contrithanks.sh": 21,
+      "shell/curl/ech_tests.sh": 277,
       "shell/curl/firefox-db2pem.sh": 15,
-      "shell/curl/initscript.sh": 57,
-      "shell/curl/make-include.sh": 26,
-      "shell/curl/make-lib.sh": 46,
-      "shell/curl/make-src.sh": 48,
-      "shell/curl/make-tests.sh": 40,
+      "shell/curl/initscript.sh": 96,
+      "shell/curl/make-include.sh": 29,
+      "shell/curl/make-lib.sh": 76,
+      "shell/curl/make-src.sh": 60,
+      "shell/curl/make-tests.sh": 61,
       "shell/curl/test.sh": 37
     },
     "shell/darwin-xnu": {
-      "shell/darwin-xnu/MPMMtest_run.sh": 15,
+      "shell/darwin-xnu/MPMMtest_run.sh": 25,
       "shell/darwin-xnu/generate_combined_symbolsets_plist.sh": 3,
       "shell/darwin-xnu/generate_linker_aliases.sh": 3,
       "shell/darwin-xnu/generate_linker_exports.sh": 3,
@@ -1658,11 +1657,11 @@
       "shell/darwin-xnu/ios_trace_ipc.sh": 15,
       "shell/darwin-xnu/iosspeedtracer.sh": 10,
       "shell/darwin-xnu/list_supported.sh": 10,
-      "shell/darwin-xnu/mach_install_mig.sh": 70,
+      "shell/darwin-xnu/mach_install_mig.sh": 71,
       "shell/darwin-xnu/make_posix_availability.sh": 6,
       "shell/darwin-xnu/make_symbol_aliasing.sh": 51,
       "shell/darwin-xnu/makesyscalls.sh": 74,
-      "shell/darwin-xnu/persona_test_run_src.sh": 201,
+      "shell/darwin-xnu/persona_test_run_src.sh": 204,
       "shell/darwin-xnu/remote_build.sh": 130,
       "shell/darwin-xnu/test.sh": 30,
       "shell/darwin-xnu/validate_blacklist.sh": 12,
@@ -1673,12 +1672,12 @@
       "shell/freebsd-src/ckscripts.sh": 9,
       "shell/freebsd-src/dd2_test.sh": 18,
       "shell/freebsd-src/dtest.sh": 77,
-      "shell/freebsd-src/functional_test.sh": 7,
-      "shell/freebsd-src/legacy_test.sh": 12,
-      "shell/freebsd-src/ls_tests.sh": 187,
+      "shell/freebsd-src/functional_test.sh": 9,
+      "shell/freebsd-src/legacy_test.sh": 15,
+      "shell/freebsd-src/ls_tests.sh": 175,
       "shell/freebsd-src/pgrep-_f_test.sh": 12,
       "shell/freebsd-src/pkg_config_test.sh": 18,
-      "shell/freebsd-src/runulp.sh": 39,
+      "shell/freebsd-src/runulp.sh": 47,
       "shell/freebsd-src/ztest.sh": 15
     },
     "shell/freebsd_sysbuild": {
@@ -1687,8 +1686,8 @@
     "shell/haiku": {
       "shell/haiku/HardwareChecker.sh": 64,
       "shell/haiku/ValidatePeopleEmails.sh": 15,
-      "shell/haiku/bootstrap.sh": 6,
-      "shell/haiku/build-toolchain.sh": 26,
+      "shell/haiku/bootstrap.sh": 3,
+      "shell/haiku/build-toolchain.sh": 29,
       "shell/haiku/catmerge.sh": 12,
       "shell/haiku/generate_CountryFlags.sh": 13,
       "shell/haiku/install-wifi-firmwares.sh": 29,
@@ -1705,35 +1704,35 @@
       "shell/illumos-gate/acct.sh": 3,
       "shell/illumos-gate/adbgen.sh": 39,
       "shell/illumos-gate/amt.sh": 9,
-      "shell/illumos-gate/arch.sh": 12,
+      "shell/illumos-gate/arch.sh": 27,
       "shell/illumos-gate/audio_clean.sh": 76,
       "shell/illumos-gate/audit_warn.sh": 81,
       "shell/illumos-gate/batch.sh": 3,
       "shell/illumos-gate/diff3.sh": 32,
       "shell/illumos-gate/diffmk.sh": 3,
-      "shell/illumos-gate/dircmp.sh": 39,
-      "shell/illumos-gate/exportfs.sh": 33,
+      "shell/illumos-gate/dircmp.sh": 57,
+      "shell/illumos-gate/exportfs.sh": 69,
       "shell/illumos-gate/illumos_13434_chunked_heredoc.sh": 8,
       "shell/illumos-gate/inetd-upgrade.sh": 56,
       "shell/illumos-gate/nfsfind.sh": 3,
       "shell/illumos-gate/process_msg_template.sh": 6,
-      "shell/illumos-gate/shareall.sh": 15,
-      "shell/illumos-gate/unshareall.sh": 9
+      "shell/illumos-gate/shareall.sh": 24,
+      "shell/illumos-gate/unshareall.sh": 12
     },
     "shell/kubernetes": {
       "shell/kubernetes/_update-generated-proto-bindings-dockerized.sh": 7,
-      "shell/kubernetes/benchmark-dockerized.sh": 12,
-      "shell/kubernetes/cluster__common.sh": 123,
-      "shell/kubernetes/common.sh": 74,
+      "shell/kubernetes/benchmark-dockerized.sh": 9,
+      "shell/kubernetes/cluster__common.sh": 114,
+      "shell/kubernetes/common.sh": 59,
       "shell/kubernetes/config-common.sh": 46,
       "shell/kubernetes/config-default.sh": 18,
-      "shell/kubernetes/configure-helper.sh": 772,
-      "shell/kubernetes/etcd.sh": 62,
+      "shell/kubernetes/configure-helper.sh": 760,
+      "shell/kubernetes/etcd.sh": 55,
       "shell/kubernetes/gen-swagger-docs.sh": 12,
       "shell/kubernetes/gencerts.sh": 4,
       "shell/kubernetes/iks__config-default.sh": 22,
       "shell/kubernetes/kube-addons-main.sh": 12,
-      "shell/kubernetes/log-dump.sh": 175,
+      "shell/kubernetes/log-dump.sh": 171,
       "shell/kubernetes/pre-existing__util.sh": 7,
       "shell/kubernetes/release.sh": 64,
       "shell/kubernetes/testcerts__gencerts.sh": 5
@@ -1753,43 +1752,43 @@
       "shell/linux/syscalls__syscallnr.sh": 11
     },
     "shell/moby": {
-      "shell/moby/check-config.sh": 97,
+      "shell/moby/check-config.sh": 132,
       "shell/moby/cli.sh": 13,
-      "shell/moby/dev.sh": 3,
-      "shell/moby/dockerd-rootless-setuptool.sh": 139,
-      "shell/moby/dockerd-rootless.sh": 60,
-      "shell/moby/dockerize-disk.sh": 39,
+      "shell/moby/dockerd-rootless-setuptool.sh": 160,
+      "shell/moby/dockerd-rootless.sh": 70,
+      "shell/moby/dockerize-disk.sh": 38,
       "shell/moby/download-frozen-image-v2.sh": 152,
-      "shell/moby/install.sh": 15,
+      "shell/moby/install.sh": 18,
       "shell/moby/support.sh": 59,
-      "shell/moby/validate-swagger-gen.sh": 16
+      "shell/moby/validate-swagger-gen.sh": 16,
+      "shell/moby/validate-swagger.sh": 3
     },
     "shell/reactos": {
       "shell/reactos/CreateCabFile.sh": 12,
       "shell/reactos/check_code_format.sh": 9,
-      "shell/reactos/codespell_changed_files.sh": 9,
-      "shell/reactos/codespell_check.sh": 31,
+      "shell/reactos/codespell_changed_files.sh": 18,
+      "shell/reactos/codespell_check.sh": 40,
       "shell/reactos/configure.sh": 24,
       "shell/reactos/dos2unix.sh": 6,
       "shell/reactos/mksrctar.sh": 42,
       "shell/reactos/output_to_pcap.sh": 6,
-      "shell/reactos/remaster.sh": 58
+      "shell/reactos/remaster.sh": 67
     },
     "shell/serenity": {
       "shell/serenity/BuildFuzzers.sh": 22,
-      "shell/serenity/OpenJDK__package.sh": 29,
-      "shell/serenity/analyze-qemu-coverage.sh": 35,
-      "shell/serenity/builtin.sh": 71,
+      "shell/serenity/OpenJDK__package.sh": 22,
+      "shell/serenity/analyze-qemu-coverage.sh": 36,
+      "shell/serenity/builtin.sh": 79,
       "shell/serenity/generate_manpages.sh": 4,
-      "shell/serenity/install.sh": 21,
+      "shell/serenity/install.sh": 24,
       "shell/serenity/run-tests-and-shutdown.sh": 4
     },
     "shell/sqlite": {
       "shell/sqlite/fts3cov.sh": 6,
       "shell/sqlite/json-speed-check.sh": 63,
       "shell/sqlite/mkautoconfamal.sh": 24,
-      "shell/sqlite/mkdist.sh": 57,
-      "shell/sqlite/split-speedtest1-script.sh": 12,
+      "shell/sqlite/mkdist.sh": 70,
+      "shell/sqlite/split-speedtest1-script.sh": 15,
       "shell/sqlite/tclConfigShToMake.sh": 15
     },
     "solidity/openzeppelin": {

@@ -245,7 +245,7 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
     from gitgalaxy.tools.cobol_to_java.port_runner import write_paragraph_methods
 
     case = eq.load_case(name)
-    stub = _service_stub(project, case["program"], case["program_source"])
+    stub = _service_stub(project, case["program"], case["program_source"], case)
     dirs = [common_copy_dir(corpus, d) for d in case.get("copy_dirs", ["app/cpy"])]
     dirs += [common_copy_dir(corpus, d) for d in (case.get("db2") or {}).get("include_dirs", [])]  # DCLGEN members
     # symbolic maps the estate does not check in, generated from its BMS sources (after its own copybooks)
@@ -373,7 +373,7 @@ def unlisted_callees(case: dict[str, Any], stats: list[dict[str, Any]]) -> list[
             for n in sorted(called - have - set(LIBRARY))]  # fmt: skip
 
 
-def _service_stub(project: Path, program: str, source: str) -> str:
+def _service_stub(project: Path, program: str, source: str, case: dict[str, Any] | None = None) -> str:
     """The forge's service class for `program`, the stub the translator fills. The forge makes none for an HLASM
     program (#5859), so that stub is the translator's own: for the case's program and for a LINK target (#6839)."""
     import equivalence_java as ej
@@ -383,6 +383,8 @@ def _service_stub(project: Path, program: str, source: str) -> str:
         return stub_file.read_text(encoding="utf-8")
     from gitgalaxy.tools.cobol_to_java.det import hlasm
 
+    if case and case.get("kind") == "call":
+        return hlasm.call_service_stub(program, PKG, [u["name"] for u in case.get("using", [])])
     return hlasm.service_stub(Path(source).stem, PKG)
 
 

@@ -260,10 +260,8 @@ id = "CALL-ZIG-008"
 kind = "call"
 title = "call of a generic type function and a method on its result"
 shape = "call:chained+in-function"
-status = "gap"
-issue = 10710
+status = "supported"
 expect = ["src/main.zig:go -> src/main.zig:Box", "src/main.zig:go -> src/main.zig:make"]
-observed = ["src/main.zig:go -> src/main.zig:Box"]
 [case.files]
 "src/main.zig" = "fn Box(comptime T: type) type {\n    return struct {\n        pub fn make() T {\n            return 1;\n        }\n    };\n}\n\npub fn go() i32 {\n    return Box(i32).make();\n}\n"
 
@@ -604,3 +602,83 @@ status = "supported"
 expect = []
 [case.files]
 "src/main.zig" = "fn Type(a: u8) u8 {\n    return a;\n}\n\npub fn go() type {\n    return @Type(.{\n        .int = .{ .signedness = .unsigned, .bits = 8 },\n    });\n}\n"
+
+[[case]]
+id = "CALL-ZIG-042"
+kind = "call"
+title = "method on the result of an imported file's type function"
+shape = "call:chained+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/box.zig:Box", "src/main.zig:go -> src/box.zig:make"]
+[case.files]
+"src/main.zig" = "const box = @import(\"box.zig\");\n\npub fn go() i32 {\n    return box.Box(i32).make();\n}\n"
+"src/box.zig" = "pub fn Box(comptime T: type) type {\n    return struct {\n        pub fn make() T {\n            return 1;\n        }\n    };\n}\n"
+
+[[case]]
+id = "CALL-ZIG-043"
+kind = "call"
+title = "method on the result of a type function imported by name"
+shape = "call:chained+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/box.zig:Box", "src/main.zig:go -> src/box.zig:make"]
+[case.files]
+"src/main.zig" = "const Box = @import(\"box.zig\").Box;\n\npub fn go() i32 {\n    return Box(i32).make();\n}\n"
+"src/box.zig" = "pub fn Box(comptime T: type) type {\n    return struct {\n        pub fn make() T {\n            return 1;\n        }\n    };\n}\n"
+
+[[case]]
+id = "CALL-ZIG-044"
+kind = "call"
+title = "a type function's method is not a nested helper's of the same name"
+shape = "call:chained+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/box.zig:Box", "src/main.zig:go -> src/box.zig:make@8"]
+[case.files]
+"src/main.zig" = "const box = @import(\"box.zig\");\n\npub fn go() i32 {\n    return box.Box(i32).make();\n}\n"
+"src/box.zig" = "pub fn Box(comptime T: type) type {\n    return struct {\n        const Inner = struct {\n            pub fn make() T {\n                return 9;\n            }\n        };\n        pub fn make() T {\n            return 1;\n        }\n    };\n}\n"
+
+[[case]]
+id = "CALL-ZIG-045"
+kind = "call"
+title = "method on the named struct a type function returns"
+shape = "call:chained+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/box.zig:Box", "src/main.zig:go -> src/box.zig:make"]
+[case.files]
+"src/main.zig" = "const box = @import(\"box.zig\");\n\npub fn go() i32 {\n    return box.Box(i32).make();\n}\n"
+"src/box.zig" = "pub fn Box(comptime T: type) type {\n    const R = struct {\n        pub fn make() T {\n            return 1;\n        }\n    };\n    return R;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-046"
+kind = "call"
+title = "a method the returned type lacks is not another struct's"
+shape = "call:chained+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/box.zig:Box"]
+[case.files]
+"src/main.zig" = "const box = @import(\"box.zig\");\n\npub fn go() i32 {\n    return box.Box(i32).other();\n}\n"
+"src/box.zig" = "pub fn Box(comptime T: type) type {\n    return struct {\n        pub fn make() T {\n            return 1;\n        }\n    };\n}\n\nconst P = struct {\n    pub fn other() i32 {\n        return 2;\n    }\n};\n"
+
+[[case]]
+id = "CALL-ZIG-047"
+kind = "call"
+title = "method on a const bound to a type function's result"
+shape = "call:selector+in-function"
+status = "gap"
+issue = 10710
+expect = ["src/main.zig:<module> -> src/main.zig:Box", "src/main.zig:go -> src/main.zig:make"]
+observed = ["src/main.zig:<module> -> src/main.zig:Box"]
+[case.files]
+"src/main.zig" = "fn Box(comptime T: type) type {\n    return struct {\n        pub fn make() T {\n            return 1;\n        }\n    };\n}\n\nconst IntBox = Box(i32);\n\npub fn go() i32 {\n    return IntBox.make();\n}\n"
+
+[[case]]
+id = "CALL-ZIG-048"
+kind = "call"
+title = "call through an import const not named like its file"
+shape = "call:selector+in-function"
+status = "gap"
+issue = 10711
+expect = ["src/main.zig:go -> src/helper.zig:run"]
+observed = []
+[case.files]
+"src/main.zig" = "const lib = @import(\"helper.zig\");\n\npub fn go() i32 {\n    return lib.run();\n}\n"
+"src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"

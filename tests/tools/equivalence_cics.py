@@ -3108,24 +3108,38 @@ def _dto_file_shape(src: Path, path: Path) -> dict[str, Any]:
     return shape
 
 
-def to_java(values: dict[str, Any], shape: dict[str, Any], text: frozenset[str] = frozenset()) -> dict[str, Any]:
+def to_java(values: dict[str, Any], shape: dict[str, Any], text: frozenset[str] = frozenset(),
+            tables: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
     """{COBOL name: value} -> the DTO's JSON (numbers as numbers, text as the program holds it). A field in `text`
     (an alphanumeric PICTURE) stays text even when it reads as a number: CardDemo's selected transaction id
-    '0000000000683580' (PIC X(16)) reached the port as 683580."""
+    '0000000000683580' (PIC X(16)) reached the port as 683580.
+
+    A table's list property is left out (the area's bytes set it) unless `tables` holds the record read by every
+    occurrence (#11415: a `dto_entry` scenario has no bytes, so the list is all the port gets)."""
+
+    def value(name: str, v: Any) -> Any:
+        if name in text:
+            return v
+        try:
+            d = Decimal(v)
+            return int(d) if d == d.to_integral_value() else float(d)
+        except (ArithmeticError, ValueError, TypeError):
+            return v
+
     out: dict[str, Any] = {}
     for var, spec in shape.items():
         if isinstance(spec, tuple):
-            out[var] = to_java(values, spec[1], text)
-        elif spec in values and not isinstance(spec, TableField):
-            v = values[spec]
-            if spec in text:
-                out[var] = v
-                continue
-            try:
-                d = Decimal(v)
-                out[var] = int(d) if d == d.to_integral_value() else float(d)
-            except (ArithmeticError, ValueError, TypeError):
-                out[var] = v
+            out[var] = to_java(values, spec[1], text, tables)
+        elif isinstance(spec, TableField):
+            at = 1
+            items = []
+            while tables is not None and f"{spec}({at})" in tables:
+                items.append(value(spec, tables[f"{spec}({at})"]))  # `text` names the field, not an occurrence
+                at += 1
+            if items:
+                out[var] = items
+        elif spec in values:
+            out[var] = value(spec, values[spec])
     return out
 
 
@@ -3148,6 +3162,48 @@ def dto_raw_overlay(
     if bad:
         raise Unsupported(f'scenario {name}: "dto_raw" names {bad}: only alphanumeric fields, with text', ["COMMAREA"])
     return {**ca, **to_java(raw, shape, text)}
+
+
+def dto_short_overlay(sc: dict[str, Any], ca: dict[str, Any], shape: dict[str, Any], ca_fields: list[dict[str, Any]],
+                      every: dict[str, Any] | None) -> dict[str, Any]:  # fmt: skip
+    """#11193: `"dto_short": {"CA-KEY": 3}` on a `dto_entry` scenario: the typed caller's list holds only the first 3
+    occurrences of that text table (0 is an empty list). The COBOL side runs the whole record, so every occurrence
+    left out must be spaces in it: the same value the port reads for an item the list does not have."""
+    short = sc.get("dto_short")
+    if short is None:
+        return ca
+    name = sc.get("name")
+    if not sc.get("dto_entry") or not isinstance(short, dict) or not short:
+        raise Unsupported(f'scenario {name}: "dto_short" is a non-empty object on a "dto_entry" scenario', ["COMMAREA"])
+    tables = {n for n in _leaves(shape).values() if isinstance(n, TableField)}
+    text = alphanumeric(ca_fields)
+    for table, keep in short.items():
+        if table not in tables or table not in text:
+            raise Unsupported(f'scenario {name}: "dto_short" names {table}: not a text table of the COMMAREA',
+                              ["COMMAREA"])  # fmt: skip
+        items: list[str] = []
+        while f"{table}({len(items) + 1})" in (every or {}):
+            items.append((every or {})[f"{table}({len(items) + 1})"])
+        if type(keep) is not int or not 0 <= keep < len(items):
+            raise Unsupported(f'scenario {name}: "dto_short" {table} keeps 0 to {len(items) - 1} occurrences, not '
+                              f"{keep!r}", ["COMMAREA"])  # fmt: skip
+        if any(str(v).strip(" ") for v in items[keep:]):
+            raise Unsupported(f'scenario {name}: "dto_short" {table} leaves out an occurrence that is not spaces in '
+                              "the record", ["COMMAREA"])  # fmt: skip
+        ca = _cut_list(ca, shape, table, items[:keep])
+    return ca
+
+
+def _cut_list(ca: dict[str, Any], shape: dict[str, Any], table: str, items: list[str]) -> dict[str, Any]:
+    """`ca` with the list property of `table`, in whichever part of the shape holds it, set to `items`."""
+    out = dict(ca)
+    for var, spec in shape.items():
+        if isinstance(spec, tuple):
+            if var in out:
+                out[var] = _cut_list(out[var], spec[1], table, items)
+        elif isinstance(spec, TableField) and spec == table:
+            out[var] = items
+    return out
 
 
 def shape_names(shape: dict[str, Any]) -> set[str]:
@@ -3315,6 +3371,7 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
         final boolean linkedEntry;
         boolean rawArea;  // #6166: a scenario's "link_bytes": the LINK caller passes its COMMAREA as raw bytes (byte[], no DTO)
         boolean plainEntry;  // #9630
+        boolean linkEntry;  // #11415: a scenario's "link_entry": a LINK passing the typed request and the area's bytes
         final List<Map<String, Object>> entries = new ArrayList<>();
         CicsTask top;  // the scenario's task, until handleTransaction asks the region for it
         CicsTask linked;  // the level a LINK runs, until handleLink asks for it
@@ -3385,11 +3442,11 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
 
         /** The scenario's program, entered through its facade. */
         void start(Object service) {
-            if (linkedEntry) {
-                Method mb = rawArea ? facade(service, "handleLink", 2, true) : null;
+            if (linkedEntry || linkEntry) {
+                Method mb = rawArea || linkEntry ? facade(service, "handleLink", 2, true) : null;
                 boolean rawBytes = commarea instanceof byte[] && scenario.linkAreaView() != null;
-                if (mb != null && (rawBytes || (commarea != null && scenario.linkAreaView() == null
-                        && mb.getParameterTypes()[0].isInstance(commarea)))) {
+                boolean typed = commarea != null && (linkEntry || scenario.linkAreaView() == null);
+                if (mb != null && (rawBytes || (typed && mb.getParameterTypes()[0].isInstance(commarea)))) {
                     // #6166: a caller that passes the COMMAREA's raw bytes (handleLink(request, byte[] area)); the
                     // bytes the program left there come back by lastLinkBytes(), which must be the area's own. A
                     // typed COMMAREA with no area (dto_entry) is the same overload given a null area: the caller
@@ -3412,6 +3469,9 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
                                 + " is not the bytes its task left in the LINK COMMAREA");
                     }
                     return;
+                }
+                if (linkEntry) {
+                    throw new FacadeRefused("\\"link_entry\\": " + program + " has no handleLink taking this COMMAREA and bytes");
                 }
                 Method m = method(service, "handleLink", 1);
                 if (m == null && commarea == null) {  // #4270: a program that takes no COMMAREA: handleLink()
@@ -4430,6 +4490,7 @@ class EquivalenceRunTest {{
                 task.withChannel(channel);
             }}
             FacadeRegion region = new FacadeRegion(task, commarea, "{case["program"]}", {"true" if case.get("linked") else "false"});
+            region.linkEntry = sc.path("link_entry").asBoolean(false);
 {program_id}            // #7954: a typed LINK given no area (dto_entry) enters the same byte overload with a null area, so
             // lastLinkBytes() must answer null (the one-argument handleLink never reaches it)
             region.rawArea = sc.path("link_bytes").asBoolean(false) || sc.path("dto_entry").asBoolean(false);
@@ -4802,9 +4863,15 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
             if lost:
                 raise Unsupported(f"scenario {sc['name']}: the COMMAREA DTO {ca_cls} has no field for {lost} -- "
                                   f"describe the COMMAREA with the record the DTO is generated from")  # fmt: skip
-            ca = to_java(values, shape, alphanumeric(ca_fields))
+            every = None
+            if (tabled or sc.get("dto_short")) and sc.get(
+                "dto_entry"
+            ):  # #11415: every occurrence, read from the very record the COBOL gets
+                every = decode_record(commarea_record(ca_read, dto_ca, enc), ca_read, enc, keep_nulls=True)
+            ca = to_java(values, shape, alphanumeric(ca_fields), every)
             ca = dto_raw_overlay(sc, ca, shape, ca_fields)  # #9630: DTO text the record would have cut
-            if (case.get("linked") or tabled or raw_names) and not sc.get(
+            ca = dto_short_overlay(sc, ca, shape, ca_fields, every)  # #11193: a shorter list than the table
+            if (case.get("linked") or tabled or raw_names or link_entry(case, sc)) and not sc.get(
                 "dto_entry"
             ):  # #4765: the very bytes the COBOL task was LINKed with (CicsTask.withLinkArea)
                 # #5863: a scenario with "dto_entry" gives the port the DTO alone -- the bytes would overwrite every
@@ -4816,7 +4883,7 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
             m: {f.removesuffix("I"): v for f, v in typed.items()} for m, typed in (sc.get("receive") or {}).items()
         }
         scenarios.append({"name": sc["name"], "aid": sc.get("aid", "DFHENTER").removeprefix("DFH"),
-                          "commarea": ca, "area": area, **({"raw_commarea": True} if raw_names_of(sc) or layout_only(case) else {}), **({"link_bytes": True} if sc.get("link_bytes") else {}), **({"dto_entry": True} if sc.get("dto_entry") else {}), **({"plain_entry": True} if plain_entry(case, sc) else {}), **({"no_aid": True} if no_aid(case, sc, corpus) else {}), **({"undefined_files": undefined_files(case, sc, files)} if sc.get("undefined_files") else {}), "receive": receive, "faults": cics_faults.fault_lines(sc), "sql_faults": sc.get("sql_plan", []),
+                          "commarea": ca, "area": area, **({"raw_commarea": True} if raw_names_of(sc) or layout_only(case) else {}), **({"link_bytes": True} if sc.get("link_bytes") else {}), **({"dto_entry": True} if sc.get("dto_entry") else {}), **({"plain_entry": True} if plain_entry(case, sc) else {}), **({"link_entry": True} if link_entry(case, sc) else {}), **({"no_aid": True} if no_aid(case, sc, corpus) else {}), **({"undefined_files": undefined_files(case, sc, files)} if sc.get("undefined_files") else {}), "receive": receive, "faults": cics_faults.fault_lines(sc), "sql_faults": sc.get("sql_plan", []),
                           "dli_faults": cics_faults.dli_fault_lines(case, sc),
                           "sql_unjudged": sql_unjudged(sc.get("sql_plan", []), seams),
                           "derived": bool(sc.get("derived")), "commarea_length": commarea_length(sc, ca_read),
@@ -4872,6 +4939,32 @@ def plain_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
             raise Unsupported(f'scenario {name}: "plain_entry" with "{other}": that overload takes no bytes',
                               ["COMMAREA"])  # fmt: skip
     return True
+
+
+def link_entry(case: dict[str, Any], sc: dict[str, Any]) -> bool:
+    """#11415: `"link_entry": true` enters a case that is not `linked` by handleLink(request, byte[] area), as a LINK of
+    that program would: the typed request and the bytes of the same COMMAREA (with "dto_entry", a null area). Only the facade side differs; the COBOL
+    run is the same task, so a run whose RETURN names a TRANSID or a COMMAREA is refused (`link_entry_refusal`)."""
+    if sc.get("link_entry") is None:
+        return False
+    name = sc.get("name")
+    if sc["link_entry"] is not True or case.get("linked") or not sc.get("commarea"):
+        raise Unsupported(f'scenario {name}: "link_entry" is true, on a case that is not "linked" and a scenario with '
+                          'a "commarea"', ["COMMAREA"])  # fmt: skip
+    for other in ("commarea_hex", "link_bytes", "plain_entry"):
+        if sc.get(other) is not None:
+            raise Unsupported(f'scenario {name}: "link_entry" with "{other}": each is its own entry', ["COMMAREA"])
+    return True
+
+
+def link_entry_refusal(sc: dict[str, Any], cobol_events: list[dict[str, Any]]) -> str | None:
+    """#11415: a LINKed program may not name a TRANSID or a COMMAREA on RETURN (IBM raises INVREQ below the highest
+    level), and neither side of the harness models that level for this run: such a scenario proves nothing."""
+    if sc.get("link_entry") and any(
+        e.get("event") == "RETURN" and (e.get("transid") or e.get("commarea") or e.get("area")) for e in cobol_events
+    ):
+        return '"link_entry": the task RETURNs a TRANSID or COMMAREA, which is INVREQ at a LINKed level'
+    return None
 
 
 def no_aid(case: dict[str, Any], sc: dict[str, Any], corpus: Path) -> bool:
@@ -4996,12 +5089,18 @@ def java_commarea(value: Any, shape: dict[str, Any], ca_fields: list[dict[str, A
 def first_occurrences(values: dict[str, Any], fields: list[dict[str, Any]]) -> dict[str, Any]:
     """#4765: a DTO's values by the layout's names. A generated DTO lists an OCCURS group's fields once ("Fields
     inside an OCCURS group appear once"), at the first occurrence: COMM-ACC-TYPE is COMM-ACC-TYPE(1) of a layout with
-    every occurrence. The others it does not carry, so they are absent -- compared, never assumed equal."""
+    every occurrence. The others it does not carry, so they are absent -- compared, never assumed equal.
+
+    #11193: a list with more entries than the layout's table has no COBOL name for the extra ones, and the comparison
+    walks the COBOL names: it raises UnreadableCommarea instead of passing."""
     first = {f["base"]: f["name"] for f in fields if f.get("subscripts") and all(k == 1 for k in f["subscripts"])}
     out: dict[str, Any] = {}
     for k, v in values.items():
         name = first.get(k, k)
         if isinstance(v, list) and all(not isinstance(x, (dict, list)) for x in v):  # #5233: a table of scalars
+            occurs = sum(1 for f in fields if f.get("base") == k and len(f.get("subscripts") or ()) == 1)
+            if occurs and len(v) > occurs:
+                raise UnreadableCommarea(f"java commarea table {k} has {len(v)} entries, the layout has {occurs}")
             out.update({re.sub(r"\(1\)$", f"({i})", name): x for i, x in enumerate(v, 1)})
         else:
             out[name] = v
@@ -5082,7 +5181,10 @@ def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
                 if (
                     e.get("event") == "COMMAREA" and sc.get("dto_entry") and isinstance(e.get("commarea"), dict)
                 ):  # #5863: the DTO too (cics_compare.compare_events)
-                    e["dto"] = java_commarea(e["commarea"], shape, ca_fields or [], enc)
+                    try:
+                        e["dto"] = java_commarea(e["commarea"], shape, ca_fields or [], enc)
+                    except UnreadableCommarea as bad:
+                        e["commarea_error"] = str(bad)
                 # #11415: an XCTL's object too, when every property is one of this program's (a composite COMMAREA's part
                 # is flat, so `shape`'s own keys are the parts); another program's DTO stays its bytes only
                 if xctl_bytes and set(e["commarea"]) <= set(_leaves(shape)):
@@ -5643,8 +5745,10 @@ def judge_facade(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]]
             continue
         sc = next(x for x in case["scenarios"] if x["name"] == name)
         clock = [0]
-        cev = mask_clock_events(case, cics_compare.linked_result(case, cics_compare.cobol_events(res)), clock)
-        jev = mask_clock_events(case, cics_compare.linked_result(case, facade["events"].get(name, [])), clock)
+        # #11415: a LINK's caller sees the area the program leaves, so a "link_entry" run compares it too
+        seen = {**case, "linked": True} if sc.get("link_entry") else case
+        cev = mask_clock_events(case, cics_compare.linked_result(seen, cics_compare.cobol_events(res)), clock)
+        jev = mask_clock_events(case, cics_compare.linked_result(seen, facade["events"].get(name, [])), clock)
         if sc.get("prefix_link"):
             cev, jev = _to_link(cev, sc["prefix_link"]), _to_link(jev, sc["prefix_link"])
         cev, jev, x6 = x6_judged(sc, out, cev, jev)
@@ -5657,7 +5761,7 @@ def judge_facade(case: dict[str, Any], corpus: Path, files: list[dict[str, Any]]
         if x6:
             o["judged_to"], o["x6"] = judged_to(x6), x6
             ok &= x6["ok"]
-        why = facade["refused"].get(name)
+        why = facade["refused"].get(name) or link_entry_refusal(sc, cics_compare.cobol_events(res))
         if why:
             o["refused"] = why
             ok = False

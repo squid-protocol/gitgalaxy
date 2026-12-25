@@ -1099,7 +1099,7 @@ def program_lines(program: Path, dirs: list[Path], engine: EngineCopies | None =
     names: set[str] = set()
     raw = _raw_lines(program, engine)
     if not unmasked("cics-macro-level"):
-        raw = assembler_lowered(raw, str(program))
+        raw = assembler_lowered(raw, str(program), [program.parent, *dirs])
     check_cobol(raw, str(program))
     own = logical_lines(raw, str(program), keep_replace=True)
     # #5121: named before COPY expansion, so a macro-level program's missing DFHCSADS / DFHTCADS is not `missing copybook`
@@ -1124,22 +1124,36 @@ def assembler_refusal(raw: list[str], file: str) -> str | None:
     return refusal_text(hits[0], Path(file).name) if hits else None
 
 
-def assembler_lowered(raw: list[str], file: str) -> list[str]:
-    """#5859: a command-level CICS assembler program read as the COBOL program the HLASM front end lowers it to
-    (det/hlasm.py, docs/language_status/hlasm_cics_design.md); refused by name (MacroLevelCics) outside its subset.
-    Any other file is returned as it is."""
-    if Path(file).suffix.lower() not in ASSEMBLER_SUFFIXES or assembler_refusal(raw, file) is None:
+_BATCH_CSECT = re.compile(r"(?mi)^\S+\s+(?:CSECT|START)\b")
+
+
+def assembler_lowered(raw: list[str], file: str, copy_dirs: list[Path] | None = None) -> list[str]:
+    """#5859 / #4510: a command-level CICS assembler program (DFHEIENT) or batch CALLable CSECT program read as the
+    COBOL program the HLASM front end lowers it to (det/hlasm.py). CICS assembler outside the subset raises
+    MacroLevelCics (refusal_map.json shape); non-CICS assembler outside the subset is returned as-is."""
+    if Path(file).suffix.lower() not in ASSEMBLER_SUFFIXES:
         return raw
-    hits = assembler_hits(raw)
-    if any(h.family != FAMILY_ASSEMBLER for h in hits):  # (macro-level calls: era 0, no front end)
+    if any(re.search(r"\bPROGRAM-ID\b|\bDIVISION\b", t, re.I) for t in raw):
+        return raw
+    cics_refusal = assembler_refusal(raw, file)
+    if cics_refusal is not None:
+        hits = assembler_hits(raw)
+        if any(h.family != FAMILY_ASSEMBLER for h in hits):  # (macro-level calls: era 0, no front end)
+            return raw
+        try:
+            return hlasm.lower_text("\n".join(raw), file, copy_dirs=copy_dirs).splitlines()
+        except hlasm.Refused as e:  # (refusal_text's shape: refusal_map.json and cics_census.error_key match it)
+            raise MacroLevelCics(
+                f"{Path(file).name}:{hits[0].line}: {FAMILY_ASSEMBLER} not supported ({hits[0].what}): outside the HLASM "
+                f"lowering's subset (#5859): {e}; named and refused, never translated"
+            ) from None
+    text = "\n".join(raw)
+    if not _BATCH_CSECT.search(text):
         return raw
     try:
-        return hlasm.lower_text("\n".join(raw), file).splitlines()
-    except hlasm.Refused as e:  # (refusal_text's shape: refusal_map.json and cics_census.error_key match it)
-        raise MacroLevelCics(
-            f"{Path(file).name}:{hits[0].line}: {FAMILY_ASSEMBLER} not supported ({hits[0].what}): outside the HLASM "
-            f"lowering's subset (#5859): {e}; named and refused, never translated"
-        ) from None
+        return hlasm.lower_text(text, file, copy_dirs=copy_dirs).splitlines()
+    except hlasm.Refused:
+        return raw
 
 
 class UnitRefused(ValueError):

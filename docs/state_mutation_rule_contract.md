@@ -275,3 +275,20 @@ Measured on language-crucible v1.9.0 (`family_oracle_sweep.py`, `state_flux` aga
 | Rust | 1.000 | 0.989 | tuple fields, match arms, call-result targets and turbofish mutators counted (#11125). Left: multi-line attribute arguments read as writes |
 | PHP | 0.999 | 1.000 | 0.984 / 0.875 before: parameter defaults no longer count; in-place array functions and destructuring do; `unset` stays `cleanup`'s, corollary 4 (#11125) |
 | Ruby | 1.000 | 1.000 | 0.935 / 1.000 before: `@h[k] =`, compound, multiple and in-condition assignments counted (#11125) |
+| C | 1.000 | 0.999 | 0.992 / 0.999 before: cast, parenthesized and call-result targets and writes led by `else`, a label or `case` counted (#11125) |
+| C++ | 1.000 | 0.989 | 0.968 / 0.989 before: the C forms, `std::swap` / `exchange` and container mutators (#11125). The 6 "false" hits are real writes the parser reads as declarations after a macro with no `;` |
+| C# | 1.000 | 1.000 | 0.981 / 0.997 before: `??=`, deconstruction, `ref` / `out`, collection mutators; object initializers and `out _` not counted (#11125) |
+| Shell | 1.000 | 1.000 | 0.98 / 0.96 before: writes after `;`, `&&`, `then`, `do` or a `case` arm, `${x:=d}` and `printf -v` counted; environment prefixes (`IFS= read`) not (#11125) |
+
+C, C++ and C# neighbour forms (#11125). Covered: `x`, `*p`, `a.b->c[i]`, `ns::x`, `(*p).x`, `((T *)t)->f`, `f(o) += n`, compound
+and shift assignment, `++` / `--`, writes after `;`, `{`, `}`, `:`, `else`, `do`, and in `if` / `for` headers. Open:
+- C / C++: the second declarator of `int i = 0, j = 1;` counts (a false hit); writes inside a `#define` body count; a
+  parenthesized target straight after `)` (`if (a) (*p).x = 1;`) and a variable named `override` set to `0` are missed.
+- C++: a templated call target (`ref<int>() += 2;`) is missed.
+- C#: a member reached through a generic type (`A.B<int>.C = 1;`) is missed.
+
+Shell neighbour forms (#11125). Covered: `x=v`, `x+=v`, `a[i]=v` after a line start, `;`, `&&`, `||`, `&`, `|`, `{`, `(`,
+`then`, `else`, `do`, `if`, `while` or a `case` pattern; `(( ))`, `$(( ))`, C-style `for`, `let`; `${x:=d}`, `printf -v`.
+`declare` / `local` / `typeset` / `readonly` declare, `export` is `api`'s, and `FOO=bar cmd` sets one command's
+environment: none count. `read` / `mapfile` / `readarray` are `io`'s and `unset` is `cleanup`'s (corollary 4).
+Open: a `getopts` target and an assignment inside `eval "x=1"` are not counted.

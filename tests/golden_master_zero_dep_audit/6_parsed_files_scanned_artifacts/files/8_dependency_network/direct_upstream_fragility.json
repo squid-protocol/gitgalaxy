@@ -3415,7 +3415,7 @@
       "powershell/PowerToys/BuildSDKHelper.ps1": 0,
       "powershell/PowerToys/BuildSparsePackage.ps1": 2,
       "powershell/PowerToys/Capture-MonitorLayout.ps1": 0,
-      "powershell/PowerToys/Check preview handler registration.ps1": 1,
+      "powershell/PowerToys/Check preview handler registration.ps1": 0,
       "powershell/PowerToys/Check-ProcessIdentity.ps1": 0,
       "powershell/PowerToys/CheckCmdNotFoundRequirements.ps1": 0,
       "powershell/PowerToys/CleanUp_tool.ps1": 0,

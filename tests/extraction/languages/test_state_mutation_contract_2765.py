@@ -482,8 +482,8 @@ CASES = {
         ],
     ),
     "shell": (
-        ["x=5", "x+=1", "let x=1", "arr[0]=1"],
-        ["declare x=1", "echo x", "echo x+=1", '[ "$a" == "$b" ]'],
+        ["x=5", "x+=1", "let x=1", "arr[0]=1", "true && x=1", "(( x = 1 ))", ': "${x:=d}"', "printf -v x %s a"],
+        ["declare x=1", "echo x", "echo x+=1", '[ "$a" == "$b" ]', "FOO=bar cmd", "IFS= read -r a"],
     ),
     "yacc": (
         ["x = 5;", "$$ = $1;", "counter++;"],

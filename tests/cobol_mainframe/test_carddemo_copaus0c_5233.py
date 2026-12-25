@@ -42,6 +42,8 @@ SCENARIOS = [
     "invalid-key-typed-date-balance",
     # #11193: the typed caller's page after its last page key
     "dto-pf8-last-page-key",
+    # #11193: the typed tables through handleTransaction with no bytes, and a caller's list shorter than the table
+    "dto-plain-entry-tables", "dto-short-prev-page",
 ]  # fmt: skip
 
 
@@ -80,7 +82,7 @@ def test_the_case_notice_names_the_sources_own_license():
 
 def test_a_table_scalar_list_is_the_numbered_occurrences_of_the_layout():
     """A DTO's `List<String>` for `OCCURS 5` is read as NAME(1) ... NAME(5), the names the COBOL side's area uses."""
-    fields = [{"base": "KEYS", "name": "KEYS(1)", "subscripts": [1]}]
+    fields = [{"base": "KEYS", "name": f"KEYS({i})", "subscripts": [i]} for i in range(1, 6)]
     assert ec.first_occurrences({"KEYS": ["a", "b", "c"], "PAGE": 2}, fields) == {
         "KEYS(1)": "a", "KEYS(2)": "b", "KEYS(3)": "c", "PAGE": 2,
     }  # fmt: skip

@@ -47,13 +47,13 @@ class CounterCommands:
     def _clong(self, text: str) -> str:
         """A counter option's doubleword: the bytes of a raw area as an unsigned big-endian number, else `long_`."""
         if self._raw_area(text):
-            return f"Cobol.rawUnsigned({self.g.field_expr(self.ref(text))})"
+            return f"Cobol.rawUnsigned({self.g.operand(self.ref(text))})"
         return self.long_(text)
 
     def _cint(self, text: str) -> str:
         """A counter option's fullword: a raw area's bytes (big-endian), else `int_`."""
         if self._raw_area(text):
-            return f"(int) Cobol.rawUnsigned({self.g.field_expr(self.ref(text))})"
+            return f"(int) Cobol.rawUnsigned({self.g.operand(self.ref(text))})"
         return self.int_(text)
 
     def _cstore(self, text: str, value: str, raw: str, unsigned: bool) -> str:

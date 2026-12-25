@@ -100,3 +100,48 @@ def test_rust_call_rewrite_is_fast_on_the_blanked_module_text():
     assert text.split() == ["S", "{", "a:", "one()", "}"]
     rewrite = DEFINITION["rules"]["_calls_out_rewrite"]
     assert_cpu_below(lambda: rewrite(text), REDOS_LIMIT_S, what="rust call rewrite over blank text")
+
+
+@pytest.mark.parametrize(
+    ("text", "kept"),
+    [
+        ("let h: Helper = .make()\n", ".make()"),
+        ("Helper.make()\n", "Helper.make()"),
+        ("class     {\n    static let shared = Helper.make()\n}\n", "Helper.make()"),
+        ("final class A: Base {\n    private(set) var h = Helper.make()\n}\n", "Helper.make()"),
+        ("enum E {\n    static let all = one() ??\n        two()\n}\n", "one() ?? two()"),
+    ],
+)
+def test_swift_initialisers_and_file_statements_are_kept(text, kept):
+    assert _kept(text, "swift") == kept
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "class     {\n    var size: Int {\n        Helper.make()\n    }\n}\n",
+        "struct S {\n    var v = 0 {\n        didSet { Helper.make() }\n    }\n}\n",
+        "extension S {\n    class var v: Int {\n        Helper.make()\n    }\n}\n",
+        "protocol P {\n    var v: Int { get }\n}\n",
+        "enum E {\n    case one(Int)\n}\n",
+    ],
+)
+def test_swift_bodies_that_run_later_are_blanked(text):
+    assert "Helper" not in _kept(text, "swift") and "one(" not in _kept(text, "swift")
+
+
+def test_swift_preview_closure_is_not_the_modules_when_the_safe_stream_blanked_its_opener():
+    text = "#Preview {\n    ContentView()\n}\n"
+    safe = "          \n    ContentView()\n}\n"
+    assert not module_text(text, safe, "swift").strip()
+
+
+@pytest.mark.parametrize(
+    "unit",
+    ["let (\n", "var a[\n", "var a<\n", "let a = (\n", "let a +\n", "let a\n+ "],
+    ids=["paren", "square", "angle", "value-paren", "trailing-operator", "leading-operator"],
+)
+def test_swift_module_text_is_linear_on_unbalanced_input(unit):
+    # a few hundredths of a second when linear; a scan to the end from every binding takes seconds
+    text = unit * 8000
+    assert_cpu_below(lambda: module_text(text, text, "swift"), REDOS_LIMIT_S, what="swift module text")

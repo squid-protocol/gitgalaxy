@@ -54,6 +54,7 @@ def main():
                     "call_targets",
                     "copybook_ambiguities",
                     "copybook_guesses",
+                    "vendor_products",
                 ):
                     raise ValueError
                 for k in data[cat]:

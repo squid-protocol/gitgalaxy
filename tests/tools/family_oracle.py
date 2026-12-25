@@ -264,6 +264,13 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family("is_documented", "doc", "has a docstring (structured documentation)", "doc"),
     Family(
+        "def_freeze_hits",
+        "freeze",
+        "a marker or call that keeps a binding or value from changing: a `Final` annotation, a `frozenset(..)` or "
+        "`MappingProxyType(..)` call, `@dataclass(frozen=True)` (not `@final`, which locks a class or a method)",
+        "immutability_locks",
+    ),
+    Family(
         "state_flux",
         "mutation",
         "a write into state that already exists: rebinding a name its scope already bound, an augmented assignment, an attribute or item assignment, a write to a `global` / `nonlocal` name, an in-place container mutator call (not the first binding of a name, not an annotated declaration, not the `global` statement itself)",
@@ -481,6 +488,26 @@ def _write_sites(fn: ast.FunctionDef | ast.AsyncFunctionDef, c: _Counts) -> None
     scope(fn)
 
 
+_FREEZE_CALLS = frozenset({"frozenset", "MappingProxyType", "mappingproxy"})
+
+
+def _freeze_sites(fn: ast.FunctionDef | ast.AsyncFunctionDef, c: _Counts) -> None:
+    """`immutability_locks` (#11125). An annotation that only names an immutable type (`x: frozenset[str]`) locks nothing."""
+    for node in ast.walk(fn):
+        if isinstance(node, (ast.arg, ast.AnnAssign)) and node.annotation is not None:
+            for part in ast.walk(node.annotation):
+                if getattr(part, "id", getattr(part, "attr", None)) == "Final":
+                    c.add("freeze", "Final")
+        elif isinstance(node, ast.Call):
+            name, _base = _call_names(node)
+            if name in _FREEZE_CALLS:
+                c.add("freeze", name)
+            elif name == "dataclass" and any(
+                k.arg == "frozen" and isinstance(k.value, ast.Constant) and k.value.value is True for k in node.keywords
+            ):
+                c.add("freeze", "frozen=True")
+
+
 def python_oracle(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> _Counts:
     """What `fn` (its whole span, nested definitions included) does, counted from its syntax tree."""
     c = _Counts()
@@ -556,6 +583,7 @@ def python_oracle(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> _Counts:
                 c.add("lazy", ident)
     _test_sites(fn, c)
     _write_sites(fn, c)
+    _freeze_sites(fn, c)
     c.n["doc"] = 1 if ast.get_docstring(fn) else 0
     return c
 

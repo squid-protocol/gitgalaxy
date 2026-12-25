@@ -4460,7 +4460,7 @@
       "shell/serenity/ClassiCube__package.sh": "Interface Declarations Files",
       "shell/serenity/FAudio__package.sh": "State Mutators Files",
       "shell/serenity/ObjFW__package.sh": "Declarative / Non-Code",
-      "shell/serenity/OpenJDK__package.sh": "Large Core Modules",
+      "shell/serenity/OpenJDK__package.sh": "Interface Declarations Files",
       "shell/serenity/RISCVEmu__package.sh": "Interface Declarations Files",
       "shell/serenity/RetroArch__package.sh": "State Mutators Files",
       "shell/serenity/SDL2-GNUBoy__package.sh": "Data / Markup / Trivial",

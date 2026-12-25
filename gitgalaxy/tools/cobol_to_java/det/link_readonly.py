@@ -4,7 +4,9 @@ them, when it only reads it) stay typed.
 `commarea_writes` is a proof that refuses whenever in doubt and over-states what is written. The callee's source is
 found beside the caller and read by the translator's own parser. Every place its PROCEDURE DIVISION names DFHCOMMAREA
 (or an item, a condition-name or a REDEFINES view of it) is either a read or a write of the item's bytes (all its
-occurrences under OCCURS); a name another record also has counts as the area's unless OF / IN names that record:
+occurrences under OCCURS); a name another record also has counts as the area's unless OF / IN names that record.
+Under OCCURS DEPENDING ON only the bytes ahead of the first such table have a fixed offset: a write reaching the table
+or past it counts as writing from there (or from its own earlier start) to the end of the area and past it:
 
 - reads: a MOVE's sender, a DISPLAY operand, an IF / EVALUATE / WHEN / PERFORM UNTIL condition, a COMPUTE's operand right of
   `=`, a qualifier after IN / OF, a host variable an SQL INSERT / UPDATE / DELETE / DECLARE takes, or a SELECT outside
@@ -257,12 +259,15 @@ def _constant(name: str, proc: Any, body: str, records: list) -> bool:
 
 def _number_write(s: Any, name: str, targets: list[Any], proc: Any, body: str, records: list, flowed: set[int]) -> bool:
     """Whether the statement `s`, writing the area's `name` (the items `targets`), certainly leaves a number there.
-    `flowed` holds the MOVEs digit_flow proves write digits alone, on part of an item or all of it."""
+    `flowed` holds the MOVEs and STRINGs digit_flow proves write digits alone, on part of an item or all of it."""
     if len(targets) != 1 or not _digit_item(targets[0]):
         return False
     if s.kind in ("COMPUTE", "ARITH"):
         stored = [r for r in digit_flow.receivers(s) if r.name.upper() == name]
         return bool(stored) and not any(r.subscripts or r.refmod is not None for r in stored)
+    if s.kind == "STRING":  # flowed: no POINTER, so only the INTO item is written
+        ref = s.data["into"]
+        return id(s) in flowed and ref.name.upper() == name and not ref.subscripts
     if s.kind != "MOVE":
         return False
     refs = [r for r in s.data["to"] if r.name.upper() == name]
@@ -324,9 +329,14 @@ class _Callee:
         names, elsewhere = found_names
         inner = _Callee(self.program, self.copy_dirs, self.path | {name})
         ranges = inner.statements(proc, body, records, names, elsewhere)
-        if ranges and any(it.depending for items in names.values() for it in items):
-            return None  # (offsets past a variable table move)
-        return ranges
+        if ranges is None:
+            return None
+        roots = {id(r): r for items in names.values() for it in items for r in (it.record or it,)}
+        table = L.variable_from(list(roots.values()))
+        if table is None:
+            return ranges
+        # offsets past a variable table move: a write reaching it may change any byte from there on
+        return sorted({(a, b, n) if b <= table else (min(a, table), END, False) for a, b, n in ranges})
 
     def statements(
         self, proc: Any, body: str, records: list, names: dict[str, list[Any]], elsewhere: set[str]

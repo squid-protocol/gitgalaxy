@@ -481,6 +481,49 @@ def process_program(
             count_unknown(inv, "intrinsic_functions", rel_prog)
 
 
+def _collect_vendor_products(ir: Any, kept_programs: set[str], excluded_paths: set[str]) -> dict[str, dict[str, Any]]:
+    """#11992: vendor products invoked by COBOL CALL or JCL EXEC PGM=, respecting the estate-first rule."""
+    from gitgalaxy.standards.vendor_catalog import lookup_vendor, verb_to_context
+    from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import (
+        _CALLEE_LANGUAGES,
+        SQL_ROUTINE_LANGUAGES,
+        TRANSACTION_ROUTING_VERBS,
+        _declares_programs,
+    )
+
+    any_stem = {Path(p).stem.upper() for p, f in ir.files.items() if f.language in _CALLEE_LANGUAGES}
+    estate_members = any_stem | {
+        pid.upper() for f in ir.files.values() if _declares_programs(f) for pid in f.program_ids
+    }
+    hits: dict[str, dict[str, Any]] = {}
+    for rel_path, f in sorted(ir.files.items()):
+        norm = rel_path.replace("\\", "/")
+        if norm in excluded_paths or f.language in SQL_ROUTINE_LANGUAGES:
+            continue
+        for c in f.calls:
+            if c.verb in TRANSACTION_ROUTING_VERBS or c.resolves_to or not c.target:
+                continue
+            if c.target.upper() in estate_members:
+                continue
+            entry = lookup_vendor(c.target, verb_to_context(c.verb))
+            if entry is None:
+                continue
+            slot = hits.setdefault(entry.product, {"count": 0, "programs": set(), "jobs": set()})
+            slot["count"] += 1
+            if f.language == "cobol" and norm in kept_programs:
+                slot["programs"].add(norm)
+            elif f.language == "jcl":
+                slot["jobs"].add(norm)
+    return {
+        prod: {
+            "count": slot["count"],
+            "programs": sorted(slot["programs"]),
+            "jobs": len(slot["jobs"]),
+        }
+        for prod, slot in sorted(hits.items())
+    }
+
+
 def _portable(msg: str, estate_dir: Path) -> str:
     """A reason with no machine-specific path in it (#4825): the fixtures are compared byte for byte on any checkout."""
     for root in (str(estate_dir), str(REPO)):
@@ -604,6 +647,9 @@ def scan_estate(
     out["eras"] = {"programs": tags, "summary": summarise(tags)}
     if inv["asm_eras"]:  # present only when the estate has assembler members (#5195)
         out["eras"]["assembler"] = {p: inv["asm_eras"][p] for p in sorted(inv["asm_eras"])}
+    vendor_products = _collect_vendor_products(ir, set(tags), set(excluded))
+    if vendor_products:  # present only when the estate calls a cataloged vendor product (#11992)
+        out["vendor_products"] = vendor_products
     if excluded:  # present only when the estate has listings (an always-empty key would move every older fixture)
         by_reason: dict[str, int] = defaultdict(int)
         for r in excluded.values():

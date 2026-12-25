@@ -926,8 +926,8 @@ def _ruby_test_call(node, declared: frozenset[str], in_test: bool) -> str | None
     return site
 
 
-# #11125: `state_mutation` (`fts._MUTATION_FAMILY`). Neither language declares a local, so every assignment is a write
-# (Ruby's first binding too, #2817); a parameter default, a property, `static`, `global` and a constant are not.
+# #11125: `state_mutation` (`fts._MUTATION_FAMILY`). PHP, Ruby and shell declare no local by assigning, so every assignment
+# is a write (Ruby's first binding too, #2817); a parameter default, a property, `static`, `global` and a constant are not.
 _PHP_ARRAY_MUTATORS = frozenset(
     [
         "array_push",
@@ -1047,7 +1047,50 @@ def _ruby_mutation_site(node) -> str | None:
     return None
 
 
-_MUTATION_SITES = {"php": _php_mutation_site, "ruby": _ruby_mutation_site}
+_SH_ASSIGN_OPS = _fs("=", "+=", "-=", "*=", "/=", "%=", "**=", "<<=", ">>=", "&=", "^=", "|=")
+_SH_LET_WRITE = re.compile(r"(?<![=!<>])=(?!=)|<<=|>>=|\+\+|--")
+
+
+def _sh_in_arithmetic(node) -> bool:
+    """Whether `node` sits in `(( ))`, `$(( ))` or a C-style `for` header, not in a `[ ]` / `[[ ]]` test."""
+    parent = node.parent
+    while parent is not None:
+        if parent.type in ("arithmetic_expansion", "c_style_for_statement"):
+            return True
+        if parent.type == "compound_statement":
+            return _text(parent).startswith("((")
+        if parent.type in ("test_command", "command", "program", "do_group", "function_definition"):
+            return False
+        parent = parent.parent
+    return False
+
+
+def _sh_mutation_site(node) -> str | None:
+    """A shell assignment (not a `declare` / `local` declaration, not one command's environment), an arithmetic write,
+    `let`, `${x:=v}` or `printf -v`. `read` / `mapfile` are `io`'s and `unset` is `cleanup`'s (corollary 4)."""
+    t = node.type
+    parent = node.parent.type if node.parent is not None else ""
+    if t == "variable_assignments":
+        return None if parent == "declaration_command" else t
+    if t == "variable_assignment":
+        return None if parent in ("declaration_command", "variable_assignments", "command") else t
+    if t == "binary_expression":
+        return t if _op(node) in _SH_ASSIGN_OPS and _sh_in_arithmetic(node) else None
+    if t in ("postfix_expression", "unary_expression"):
+        return t if any(c.type in ("++", "--") for c in node.children) and _sh_in_arithmetic(node) else None
+    if t == "expansion":
+        return ":=" if any(c.type in ("=", ":=") and not c.is_named for c in node.children) else None
+    if t == "command":
+        name = _text(node.child_by_field_name("name"))
+        args = [_text(a) for a in node.children_by_field_name("argument")]
+        if name == "let":
+            return "let" if any(_SH_LET_WRITE.search(a) for a in args) else None
+        if name == "printf" and args and args[0].startswith("-v"):
+            return "printf -v"
+    return None
+
+
+_MUTATION_SITES = {"php": _php_mutation_site, "ruby": _ruby_mutation_site, "bash": _sh_mutation_site}
 
 
 class BOracle(TreeSitterOracle):
@@ -1059,7 +1102,7 @@ class BOracle(TreeSitterOracle):
         if self.lang == "bash":
             self.families += (fts.Family(*_SH_TEST_FAMILY),)
         if self.lang == "php":
-            self.families += (fts.Family(*_PHP_TEST_FAMILY),)
+            self.families += (fts.Family(*_PHP_TEST_FAMILY), fts.Family(*fts._FREEZE_FAMILY))
         if self.lang == "ruby":
             self.families += (fts.Family(*_RUBY_TEST_FAMILY),)
         if self.lang in _MUTATION_SITES:
@@ -1363,6 +1406,9 @@ class BOracle(TreeSitterOracle):
             written = _MUTATION_SITES[lang](node) if lang in _MUTATION_SITES else None
             if written:
                 add("mutation", written)
+            if lang == "php":
+                for token in fts._freeze_sites(lang, node):
+                    add("freeze", token)
             if php_file is not None and t in _PHP_CHAIN_LINKS:
                 site = _php_test_call(node, php_file, in_test)
                 if site:

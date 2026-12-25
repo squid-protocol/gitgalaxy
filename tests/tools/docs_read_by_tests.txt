@@ -304,6 +304,7 @@ ai_agent_jobs/port_order.md	tests/cobol_mainframe
 ai_agent_jobs/ports/POSTIT/attempts/002_work/prompt.md	tests/cobol_mainframe
 alphafold_teardown.html	tests/core_engine
 answer.md	gitgalaxy
+assess.md	tests/cobol_mainframe
 b.md	tests/extraction,tests/security_auditing,tests/tools/test_doc_drift_issues.py,tests/tools/test_rebless_batch.py
 backlog.md	tests/cobol_mainframe
 blind1_run_b_causes.md	tests/cobol_mainframe
@@ -524,7 +525,7 @@ docs/language_status/trials/	tests/tools/trial.py
 docs/language_status/trials/*.md	tests/tools/trial.py
 docs/language_status/zos_calibration.json	tests/tools/register.py
 docs/language_status/zos_probes.json	tests/tools/zos_probes.py
-docs/mainframe_ingestion_checklist.md	gitgalaxy
+docs/mainframe_ingestion_checklist.md	gitgalaxy,tests/cobol_mainframe
 docs/new.md	tests/tools/test_generated_docs.py
 docs/node_modules/x.c/	tests/core_engine
 docs/nope.csv	tests/tools/test_generated_branch.py
@@ -654,6 +655,7 @@ holes.md	tests/tools/test_det_hole_groups.py
 how_to_add_a_fact_channel.md	tests/core_engine
 how_to_add_a_language.md	tests/core_engine,tests/signal_contract_audit.py,tests/tools/language_addition_audit.py
 indented4.md	tests/core_engine
+index.json	tests/tools/box
 intro.md	tests/core_engine
 issue.md	tests/tools/test_context_pack.py
 jcl.md	tests/tools/test_language_sheets.py
@@ -668,6 +670,7 @@ list.md	tests/core_engine
 llm.md	tests/tools/test_cli_contract.py
 loop.md	tests/cobol_mainframe,tests/tools/porting_loop.py
 mainframe-evidence-policy.md	tests/tools/infeasible_outcomes.py,tests/tools/ladder_refresh.py
+mainframe_ingestion_checklist.md	tests/cobol_mainframe
 manual_verification.json	tests/tools/tri_comparison_chart.py
 migration_worklist.md	gitgalaxy,tests/cobol_mainframe,tests/tools/publish_examples.py
 mutation.md	tests/tools/mutation.py,tests/tools/mutation_crucible.py

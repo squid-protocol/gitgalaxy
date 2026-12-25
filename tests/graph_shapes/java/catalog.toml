@@ -244,10 +244,8 @@ id = "CALL-JV-013"
 kind = "call"
 title = "call with explicit type arguments"
 shape = "call:selector+in-method+type-args"
-status = "gap"
-issue = 10710
+status = "supported"
 expect = ["Main.java:main -> Util.java:id"]
-observed = []
 [case.files]
 "Main.java" = "public class Main {\n    public static void main(String[] a) { Util.<String>id(\"x\"); }\n}\n"
 "Util.java" = "public class Util {\n    public static <T> T id(T x) { return x; }\n}\n"
@@ -676,3 +674,25 @@ expect = []
 [case.files]
 "app/Main.java" = "package app;\n\nimport java.util.ArrayList;\n\npublic class Main {\n    public static void main(String[] a) {\n        Object b = new ArrayList();\n    }\n}\n"
 "util/ArrayList.java" = "package util;\n\npublic class ArrayList {\n    public ArrayList() {}\n}\n"
+
+[[case]]
+id = "CALL-JV-052"
+kind = "call"
+title = "this call with explicit type arguments"
+shape = "call:this+in-method+type-args"
+status = "supported"
+expect = ["Main.java:main -> Main.java:id"]
+[case.files]
+"Main.java" = "public class Main {\n    <T> T id(T x) { return x; }\n    void main() { this.<String>id(\"x\"); }\n}\n"
+"Util.java" = "public class Util {\n    public static <T> T id(T x) { return x; }\n}\n"
+
+[[case]]
+id = "CALL-JV-053"
+kind = "call"
+title = "static call with nested explicit type arguments"
+shape = "call:selector+in-method+type-args"
+status = "supported"
+expect = ["Main.java:main -> Util.java:id"]
+[case.files]
+"Main.java" = "public class Main {\n    public static void main(String[] a) { Util.<java.util.List<String>>id(null); }\n}\n"
+"Util.java" = "public class Util {\n    public static <T> T id(T x) { return x; }\n}\n"

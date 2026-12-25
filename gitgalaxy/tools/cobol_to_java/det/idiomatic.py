@@ -1256,6 +1256,132 @@ def _packed_binary_receiver(receiver: str, declared: dict[str, tuple[str, int, b
     return spec
 
 
+_EDITED_DECL = re.compile(
+    r"^    private final Field (\w+) = (Field\.numericEdited\([\w.]+(?:\(\))?, \d+, .*\));$", re.MULTILINE
+)
+# The PICTURE shapes whose zero is written here: a floating sign, or a fixed sign either side of Z's and 9's.
+# Both anchored (an unanchored search would retry every start), and the digit part of the fixed one is required, so
+# its two signs are never adjacent. ``_edited_zero`` has refused a PICTURE with no ``9`` before either is tried.
+_EDITED_FLOATING = re.compile(r"^(\+{2,}|-{2,})(9+(?:\.9+)?)")
+_EDITED_FIXED = re.compile(r"^([+-]?)((?:Z[Z,]*)?)(9[9,]*(?:\.9+)?|\.9+)([+-]?)")
+
+
+# The PICTURE shapes ``String.format`` writes whole: a fixed plus before 9's, and a floating sign or Z's before one 9.
+
+
+def _expanded_picture(picture: str) -> str:
+    """``picture`` in capitals with each ``X(n)`` written out."""
+    return re.sub(r"(.)\((\d+)\)", lambda m: m[1] * int(m[2]), picture.upper())
+
+
+def _edited_format(picture: str, width: int, blank_when_zero: bool) -> tuple[str, int, int] | None:
+    """``(format, min, max)``: ``String.format(format, v)`` is what a MOVE of a whole ``v`` in ``min``..``max`` writes
+    into the numeric-edited ``picture``; None to keep the runtime."""
+    pic = _expanded_picture(picture)
+    if blank_when_zero or len(pic) != width or not 1 < width <= 18:
+        return None
+    rest = width - 1
+    high = 10**rest - 1
+    if pic == "+" + "9" * rest:
+        return f"%+0{width}d", -high, high
+    if width > 2 and pic in ("+" * rest + "9", "-" * rest + "9"):
+        return f"%{'+' if pic[0] == '+' else ''}{width}d", -high, high
+    if pic == "Z" * rest + "9":
+        return f"%{width}d", 0, 10**width - 1  # a negative value loses its sign: the runtime
+    return None
+
+
+def _amount_pattern(picture: str, width: int, blank_when_zero: bool) -> str | None:
+    """The DecimalFormat pattern that writes what a MOVE puts into the numeric-edited ``picture``: 9's and Z's, with
+    insertion commas every three places, optionally a point and 9's, and a fixed leading plus or minus or a trailing
+    minus. None to keep the runtime: Z's after the point, a floating sign, BLANK WHEN ZERO, other symbols, or no point
+    and no 9 (zero blanks the whole item)."""
+    pic = _expanded_picture(picture)
+    if blank_when_zero or len(pic) != width or not 2 < width <= 24:
+        return None
+    lead = pic[0] if pic[0] in "+-" and pic[1] != pic[0] else ""
+    trail = "-" if not lead and pic[-1] == "-" else ""
+    whole, point, cents = pic[len(lead) : len(pic) - len(trail)].partition(".")
+    if (point and (not cents or cents != "9" * len(cents))) or (not point and "9" not in whole):
+        return None
+    grouped = "," in whole
+    if (
+        not whole
+        or whole[0] == ","
+        or any((char == ",") != (grouped and place % 4 == 3) for place, char in enumerate(whole[::-1]))
+    ):
+        return None
+    places = whole.replace(",", "")
+    if places != "Z" * places.count("Z") + "9" * places.count("9"):
+        return None
+    return lead + whole.replace("Z", "#").replace("9", "0") + (point and "." + "0" * len(cents)) + trail
+
+
+def _edited_zero(picture: str, blank_when_zero: bool) -> str | None:
+    """What a MOVE of zero writes into a numeric-edited item of ``picture`` (only ``9 Z + - , .``), or None to keep the
+    runtime. A PICTURE with no ``9`` is kept: IBM blanks it whole, the runtime does not."""
+    pic = _expanded_picture(picture)
+    if not re.fullmatch(r"[9Z+\-,.]+", pic):
+        return None
+    if blank_when_zero:
+        return " " * len(pic)
+    if "9" not in pic:
+        return None
+    if m := _EDITED_FLOATING.fullmatch(pic):
+        symbol = "+" if m[1][0] == "+" else " "
+        return " " * (len(m[1]) - 1) + symbol + m[2].replace("9", "0")
+    m = _EDITED_FIXED.fullmatch(pic)
+    if m is None or (m[1] and m[4]):
+        return None
+    before, after = ("+" if sign == "+" else " " * len(sign) for sign in (m[1], m[4]))
+    return before + " " * len(m[2]) + m[3].replace("9", "0") + after
+
+
+def _edited_receiver(receiver: str, declared: dict[str, str]) -> tuple[int, str, bool] | None:
+    """``(width, picture, blank_when_zero)`` of a numeric-edited item, declared, inline or a ``pack_x()`` helper's, with
+    optional ``.at(...)``; None for anything else, a DECIMAL-POINT IS COMMA item included."""
+    if receiver.startswith("Field.numericEdited("):
+        expr, pos = receiver, _past_closing_paren(receiver, len("Field.numericEdited("))
+    else:
+        base = _OPERAND_BASE.match(receiver)
+        if base is None or base[0] not in declared:
+            return None
+        expr, pos = declared[base[0]], base.end()
+    end = _past_closing_paren(expr, len("Field.numericEdited("))
+    args = None if end is None else _split_top_level_args(expr[len("Field.numericEdited(") : end - 1])
+    if pos is None or args is None or len(args) != 5 or (expr is not receiver and end != len(expr)):
+        return None
+    if not args[2].isdigit() or args[4] not in ("true", "false") or not re.fullmatch(r'"[^"\\]*"', args[3]):
+        return None
+    while pos < len(receiver):
+        end = _past_closing_paren(receiver, pos + len(".at(")) if receiver.startswith(".at(", pos) else None
+        if end is None:
+            return None
+        pos = end
+    return int(args[2]), args[3][1:-1], args[4] == "true"
+
+
+def _edited_items(java: str) -> dict[str, str]:
+    """The ``Field.numericEdited(...)`` expression behind each declared item and ``pack_x()`` helper."""
+    items = {m[1]: m[2] for m in _EDITED_DECL.finditer(java)}
+    for m in _PACK_HELPER.finditer(java):
+        if m[2] in items:
+            items[f"{m[1]}()"] = items[m[2]]
+    for m in _PACK_VIEW_HELPER.finditer(java):
+        if m[2].startswith("Field.numericEdited("):
+            items[f"{m[1]}()"] = m[2]
+    return items
+
+
+def _edited_zero_put(receiver: str, declared: dict[str, str]) -> str | None:
+    """The plain write of a MOVE of zero into a numeric-edited ``receiver``, or None."""
+    spec = _edited_receiver(receiver, declared)
+    image = None if spec is None else _edited_zero(spec[1], spec[2])
+    if spec is None or image is None or len(image) != spec[0]:
+        return None
+    return f'{receiver}.putRaw("{image}".getBytes(CS))'
+
+
 # `g == null ? BigDecimal.ZERO : new BigDecimal(g.toString())`: how a DTO's numeric property is loaded.
 _NULL_ZERO_JOIN = " == null ? BigDecimal.ZERO : new BigDecimal("
 _LIST_ZERO_JOIN = " ? BigDecimal.ZERO : new BigDecimal("
@@ -1295,6 +1421,134 @@ _MOVE_BINARY_HELPER = """
         else Cobol.move(from, to, CS);
     }
 """
+_MOVE_WHOLE_VALUE_HELPER = """
+    /** A whole number into an unsigned DISPLAY integer that holds 0..`max`; another value takes the MOVE's rule. */
+    private static void moveWhole(long value, Field to, long max) {
+        if (value >= 0 && value <= max) to.putRaw(Long.toString(max + 1 + value).substring(1).getBytes(CS));
+        else Cobol.move(BigDecimal.valueOf(value), to, CS);
+    }
+"""
+_MOVE_WHOLE_ITEM_HELPER = """
+    /** A binary or packed integer into an unsigned DISPLAY integer that holds 0..`max`; else the MOVE's rule. */
+    private static void moveWhole(Field from, Field to, long max) {
+        long value = Cobol.num(from, CS).longValue();
+        if (value >= 0 && value <= max) to.putRaw(Long.toString(max + 1 + value).substring(1).getBytes(CS));
+        else Cobol.move(from, to, CS);
+    }
+"""
+_MOVE_SIGNED_HELPER = """
+    /** A binary integer into a DISPLAY integer with a leading separate sign that holds -`max`..`max`. */
+    private static void moveSigned(Field from, Field to, long max) {
+        long value = Cobol.num(from, CS).longValue();
+        if (value >= -max && value <= max) {
+            String sign = value < 0 ? "-" : "+";
+            to.putRaw((sign + Long.toString(max + 1 + Math.abs(value)).substring(1)).getBytes(CS));
+        } else Cobol.move(from, to, CS);
+    }
+"""
+_MOVE_SIGNED_VALUE_HELPER = """
+    /** A whole number into a DISPLAY integer with a leading separate sign that holds -`max`..`max`. */
+    private static void moveSigned(long value, Field to, long max) {
+        if (value >= -max && value <= max) {
+            String sign = value < 0 ? "-" : "+";
+            to.putRaw((sign + Long.toString(max + 1 + Math.abs(value)).substring(1)).getBytes(CS));
+        } else Cobol.move(BigDecimal.valueOf(value), to, CS);
+    }
+"""
+_MOVE_BINARY_VALUE_HELPER = """
+    /** A whole number into a binary item; a value outside `min`..`max`, its PICTURE, takes the MOVE's rule. */
+    private static void moveBinary(long value, Field to, long min, long max) {
+        if (value >= min && value <= max) Cobol.putBinary(to, value);
+        else Cobol.move(BigDecimal.valueOf(value), to, CS);
+    }
+"""
+_MOVE_EDITED_VALUE_HELPER = """
+    /** A whole number into an edited item: `format` writes its PICTURE for `min`..`max`; else the MOVE's rule. */
+    private static void moveEdited(long value, Field to, String format, long min, long max) {
+        if (value >= min && value <= max) to.putRaw(String.format(java.util.Locale.ROOT, format, value).getBytes(CS));
+        else Cobol.move(BigDecimal.valueOf(value), to, CS);
+    }
+"""
+_MOVE_EDITED_ITEM_HELPER = """
+    /** A binary integer into an edited item: `format` writes its PICTURE for `min`..`max`; else the MOVE's rule. */
+    private static void moveEdited(Field from, Field to, String format, long min, long max) {
+        long value = Cobol.num(from, CS).longValue();
+        if (value >= min && value <= max) to.putRaw(String.format(java.util.Locale.ROOT, format, value).getBytes(CS));
+        else Cobol.move(from, to, CS);
+    }
+"""
+_MOVE_AMOUNT_HELPER = """
+    /** A number into an edited item; `picture` is its PICTURE as a DecimalFormat pattern (`+#,###.00`, `0.00-`). A
+     *  number too wide for it takes the MOVE's rule. */
+    private static void moveAmount(BigDecimal value, Field to, String picture) {
+        if (!putAmount(value, to, picture)) Cobol.move(value, to, CS);
+    }
+"""
+_MOVE_AMOUNT_ITEM_HELPER = """
+    /** A packed or binary number into an edited item, as `moveAmount` of its value. */
+    private static void moveAmount(Field from, Field to, String picture) {
+        if (!putAmount(Cobol.num(from, CS), to, picture)) Cobol.move(from, to, CS);
+    }
+"""
+_MOVE_ZONED_AMOUNT_HELPER = """
+    /** A signed DISPLAY number, its sign over the last digit, into an edited item; other bytes take the MOVE's rule
+     *  (non-digits, and a plain last digit, which the MOVE rewrites in the sender). */
+    private static void moveZonedAmount(Field from, Field to, String picture) {
+        boolean signed = new String(from.raw(), CS).matches("[0-9]*[{}A-R]");
+        if (!signed || !putAmount(Cobol.num(from, CS), to, picture)) Cobol.move(from, to, CS);
+    }
+"""
+_MOVE_UNSIGNED_AMOUNT_HELPER = """
+    /** An unsigned DISPLAY number into an edited item; other bytes take the MOVE's own rule. */
+    private static void moveUnsignedAmount(Field from, Field to, String picture) {
+        boolean digits = new String(from.raw(), CS).matches("[0-9]+");
+        if (!digits || !putAmount(Cobol.num(from, CS), to, picture)) Cobol.move(from, to, CS);
+    }
+"""
+_PUT_AMOUNT_HELPER = """
+    /** Writes `value` as `picture` edits it, the decimals past the picture's cut off; false when it does not fit. */
+    private static boolean putAmount(BigDecimal value, Field to, String picture) {
+        boolean leading = picture.charAt(0) == '+' || picture.charAt(0) == '-';
+        boolean trailing = picture.endsWith("-");
+        java.text.DecimalFormat format = new java.text.DecimalFormat(
+                picture.substring(leading ? 1 : 0, picture.length() - (trailing ? 1 : 0)),
+                java.text.DecimalFormatSymbols.getInstance(java.util.Locale.ROOT));
+        BigDecimal cut = value.setScale(format.getMaximumFractionDigits(), java.math.RoundingMode.DOWN);
+        String digits = format.format(cut.abs());
+        int width = to.length() - (leading || trailing ? 1 : 0);
+        if (digits.length() > width) return false;
+        String text = " ".repeat(width - digits.length()) + digits;
+        String sign = cut.signum() < 0 ? "-" : picture.charAt(0) == '+' ? "+" : " ";
+        if (leading) text = sign + text;
+        if (trailing) text = text + sign;
+        to.putRaw(text.getBytes(CS));
+        return true;
+    }
+"""
+_MOVE_NUMERAL_HELPER = """
+    /** Text of digits only is that whole number to a numeric or edited item; other bytes take the MOVE's own rule. */
+    private static void moveNumeral(Field from, Field to) {
+        String text = new String(from.raw(), CS);
+        if (text.matches("[0-9]+")) Cobol.move(new BigDecimal(text), to, CS);
+        else Cobol.move(from, to, CS);
+    }
+"""
+_MOVE_NUMERAL_TEXT_HELPER = """
+    /** As `moveNumeral` of an item, for text already read into a String. */
+    private static void moveNumeral(String text, Field to) {
+        if (text.matches("[0-9]+")) Cobol.move(new BigDecimal(text), to, CS);
+        else Cobol.move(text, to, CS);
+    }
+"""
+# A COBOL item lifted into a Java BigDecimal.
+_LIFTED_DECIMAL_DECL = re.compile(r"^    private BigDecimal (\w+)(?: = |;)")
+# A COBOL item lifted into a Java whole number, and a move that wraps one in a BigDecimal.
+_LIFTED_WHOLE_DECL = re.compile(r"^    private (?:long|int) (\w+)(?: = -?\d+L?)?;")
+_VALUE_OF_NAME = re.compile(r"BigDecimal\.valueOf\(([A-Za-z_]\w*)\)")
+# A declared packed item with no decimal places: its digits and whether it is signed.
+_INTEGER_PACKED_DECL = re.compile(
+    r"^    private final Field (\w+) = Field\.packed\([\w.]+(?:\(\))?, \d+, (\d+), 0, (true|false)\);"
+)
 _INTEGER_CONSTANT = re.compile(r'^    private static final BigDecimal (\w+) = new BigDecimal\("(-?\d+)"\);')
 _INTEGER_VALUE_OF = re.compile(r"BigDecimal\.valueOf\((0|-?[1-9]\d*)L?\)")
 # A declared binary item with no decimal places: its digits and whether it is signed.
@@ -1326,6 +1580,17 @@ def _integer_binary_receiver(receiver: str, declared: dict[str, tuple[str, int, 
     return None if spec is None or spec[0] != "binary" else (spec[1], spec[2])
 
 
+def _integer_packed_item(operand: str, declared: dict[str, tuple[str, int, bool]]) -> int | None:
+    """The digits of a packed item with no decimal places, declared or inline, with optional ``.at(...)``."""
+    if operand.startswith("Field.packed("):
+        end = _past_closing_paren(operand, len("Field.packed("))
+        args = None if end is None else _split_top_level_args(operand[len("Field.packed(") : end - 1])
+        if args is None or len(args) != 5 or args[3] != "0":
+            return None
+    spec = _packed_binary_receiver(operand, declared)
+    return None if spec is None or spec[0] != "packed" else spec[1]
+
+
 def _long_literal(value: int) -> str:
     return f"{value}" if -(2**31) <= value < 2**31 else f"{value}L"
 
@@ -1345,19 +1610,132 @@ def plain_number_move(java: str) -> tuple[str, int]:
     holds it and calls ``Cobol.move`` otherwise: ``moveDigits(a, b)`` for an unsigned DISPLAY integer (non-digits take
     the runtime's rule; ``moveDigits(a, b, max)`` when ``a`` has more digits than ``b``), ``moveBinary(a, b, min, max)`` for a binary integer (TRUNC decides
     past the PICTURE; an unsigned item drops the sign). An unsigned doubleword sender is kept: it does not fit a
-    long."""
+    long.
+
+    A whole number into a DISPLAY integer of up to 18 digits writes its digits when the PICTURE holds the value:
+    ``moveWhole(a, b, max)`` into an unsigned one, and ``moveSigned(a, b, max)`` into a signed one with a leading
+    separate sign. ``a`` is a lifted ``long`` / ``int`` item (the ``BigDecimal.valueOf`` goes) or a binary integer
+    (unsigned receivers also take a packed one). A lifted item into a binary one is ``moveBinary(a, b, min, max)``.
+    Other values call ``Cobol.move``. Kept: receivers with decimal places, scaling, an overpunched or trailing sign,
+    and a packed sender into a signed item (its negative zero keeps the sign).
+
+    A lifted item or a binary integer into a numeric-edited item of a fixed plus and 9's (``+99999``), a floating sign
+    and one 9 (``----9``) or Z's and one 9 (``Z9``) is ``moveEdited(a, b, "%+06d", min, max)``; other values call
+    ``Cobol.move``. Other PICTUREs, BLANK WHEN ZERO and a packed or DISPLAY sender are kept.
+
+    Into an edited item of 9's and Z's with a fixed sign (``+9999999999.99``, ``+ZZZ,ZZZ,ZZZ.99``, ``-ZZZZ9.99``,
+    ``ZZ9.99-``, ``ZZ,ZZ9``) a number is ``moveAmount(a, b, "+#,###.00")``: a lifted ``BigDecimal`` or ``long``, or a packed or binary item. A
+    signed DISPLAY item with a trailing overpunched sign is ``moveZonedAmount(a, b, ...)``, an unsigned one
+    ``moveUnsignedAmount``. A number the PICTURE does not hold calls ``Cobol.move``. Kept: Z's after the point, floating
+    signs, BLANK WHEN ZERO, a separate or leading sign on a DISPLAY sender.
+
+    Text into a DISPLAY, packed or edited item is ``moveNumeral(a, b)``: ``a`` is alphanumeric, alphabetic or group (or
+    a reference modification of any item), or a Java ``String``. Text of digits only is that whole number to the
+    runtime, whatever the receiver's sign and scale; any other text calls ``Cobol.move``. Kept: binary receivers.
+
+    A constant zero into a numeric-edited item becomes ``b.putRaw(...)`` of what the PICTURE makes of zero."""
+    edited = _edited_items(java)
+    views, strings = _ref_info(java), _string_names(java)
     constants = {m[1]: int(m[2]) for m in map(_INTEGER_CONSTANT.match, java.splitlines()) if m}
     declared = {
         m[1]: ("binary", int(m[2]), m[3] == "true") for m in map(_INTEGER_BINARY_DECL.match, java.splitlines()) if m
     }
     numbers = _zoned_items(java)
+    packed = {
+        m[1]: ("packed", int(m[2]), m[3] == "true") for m in map(_INTEGER_PACKED_DECL.match, java.splitlines()) if m
+    }
+    lifted = {m[1] for m in map(_LIFTED_WHOLE_DECL.match, java.splitlines()) if m}
+    amounts = {m[1] for m in map(_LIFTED_DECIMAL_DECL.match, java.splitlines()) if m}
+    numeric = {  # the packed and binary items, any scale
+        m[1]: (m[2], int(m[3]), m[4] == "true") for m in map(_PACKED_BINARY_DECL.match, java.splitlines()) if m
+    }
+    whole: set[str] = set()  # the number helpers the rewrites call
     scalar = table = digits = narrow = binary = False
+
+    def display(sender: str, receiver: str, name: str | None) -> str | None:
+        to = _zoned_receiver(receiver, numbers)
+        if to is None or to[1] != 0 or not 0 < to[0] <= 18:
+            return None
+        _, _, signed, leading, separate = to
+        if signed and not (leading and separate):
+            return None
+        top = _long_literal(10 ** to[0] - 1)
+        if name is not None:
+            whole.add(_MOVE_SIGNED_VALUE_HELPER if signed else _MOVE_WHOLE_VALUE_HELPER)
+            return f"{'moveSigned' if signed else 'moveWhole'}({name}, {receiver}, {top})"
+        source = _integer_binary_receiver(sender, declared)
+        if source is None:
+            size = None if signed else _integer_packed_item(sender, packed)
+            if size is None or size > 18:
+                return None
+        elif source[0] > 18 or (not source[1] and source[0] > 9):
+            return None
+        whole.add(_MOVE_SIGNED_HELPER if signed else _MOVE_WHOLE_ITEM_HELPER)
+        return f"{'moveSigned' if signed else 'moveWhole'}({sender}, {receiver}, {top})"
+
+    def picture(sender: str, receiver: str, name: str | None) -> str | None:
+        spec = _edited_receiver(receiver, edited)
+        written = None if spec is None else _edited_format(spec[1], spec[0], spec[2])
+        if written is None:
+            return None
+        if name is None:
+            source = _integer_binary_receiver(sender, declared)
+            if source is None or source[0] > 18 or (not source[1] and source[0] > 9):
+                return None
+        form, low, high = written
+        whole.add(_MOVE_EDITED_VALUE_HELPER if name is not None else _MOVE_EDITED_ITEM_HELPER)
+        return f'moveEdited({name or sender}, {receiver}, "{form}", {_long_literal(low)}, {_long_literal(high)})'
+
+    def amount(sender: str, receiver: str, name: str | None) -> str | None:
+        spec = _edited_receiver(receiver, edited)
+        pattern = None if spec is None else _amount_pattern(spec[1], spec[0], spec[2])
+        if pattern is None:
+            return None
+        zoned = _zoned_receiver(sender, numbers)
+        if name is not None or sender in amounts:
+            call, helper = "moveAmount", _MOVE_AMOUNT_HELPER
+        elif zoned is not None:
+            if zoned[3] or zoned[4]:
+                return None
+            call, helper = "moveUnsignedAmount", _MOVE_UNSIGNED_AMOUNT_HELPER
+            if zoned[2]:
+                call, helper = "moveZonedAmount", _MOVE_ZONED_AMOUNT_HELPER
+        elif _packed_binary_receiver(sender, numeric) is not None:
+            call, helper = "moveAmount", _MOVE_AMOUNT_ITEM_HELPER
+        else:
+            return None
+        whole.update((helper, _PUT_AMOUNT_HELPER))
+        return f'{call}({sender}, {receiver}, "{pattern}")'
+
+    def numeral(sender: str, receiver: str) -> str | None:
+        spec = _packed_binary_receiver(receiver, numeric)
+        packed_to = spec is not None and spec[0] == "packed"
+        if not packed_to and _zoned_receiver(receiver, numbers) is None and _edited_receiver(receiver, edited) is None:
+            return None
+        view = _byte_operand(sender, views, runtime=True)
+        if view is not None and view[0] != 0:  # width 0: a number read as it is, not as text
+            whole.add(_MOVE_NUMERAL_HELPER)
+        elif _is_string(sender, strings):
+            whole.add(_MOVE_NUMERAL_TEXT_HELPER)
+        else:
+            return None
+        return f"moveNumeral({sender}, {receiver})"
 
     def item(sender: str, receiver: str) -> str | None:
         nonlocal digits, narrow, binary
+        wrapped = _VALUE_OF_NAME.fullmatch(sender)
+        name = wrapped[1] if wrapped and wrapped[1] in lifted else None
         to = _integer_binary_receiver(receiver, declared)
-        if to is None or to[0] > 18:
+        if to is None:
+            written = display(sender, receiver, name) or picture(sender, receiver, name)
+            return written or amount(sender, receiver, name) or numeral(sender, receiver)
+        if to[0] > 18:
             return None
+        high = 10 ** to[0] - 1
+        low = -high if to[1] else 0
+        if name is not None:
+            whole.add(_MOVE_BINARY_VALUE_HELPER)
+            return f"moveBinary({name}, {receiver}, {_long_literal(low)}, {_long_literal(high)})"
         zoned = _zoned_receiver(sender, numbers)
         if zoned is not None:
             if zoned[1] != 0 or zoned[2] or zoned[0] > 18:
@@ -1371,8 +1749,6 @@ def plain_number_move(java: str) -> tuple[str, int]:
         if source is None or (not source[1] and source[0] > 9):
             return None
         binary = True
-        high = 10 ** to[0] - 1
-        low = -high if to[1] else 0
         return f"moveBinary({sender}, {receiver}, {_long_literal(low)}, {_long_literal(high)})"
 
     def plain(args: list[str]) -> str | None:
@@ -1389,6 +1765,8 @@ def plain_number_move(java: str) -> tuple[str, int]:
         value = int(literal[1]) if literal else constants.get(sender)
         if value is None:
             return item(sender, receiver)
+        if value == 0 and (put := _edited_zero_put(receiver, edited)) is not None:
+            return put
         spec = _integer_binary_receiver(receiver, declared)
         if spec is None or not (-(10 ** spec[0]) if spec[1] else -1) < value < 10 ** spec[0]:
             return None
@@ -1405,6 +1783,25 @@ def plain_number_move(java: str) -> tuple[str, int]:
         java = _add_helper(java, _MOVE_NARROW_HELPER)
     if binary and "static void moveBinary(Field " not in java:
         java = _add_helper(java, _MOVE_BINARY_HELPER)
+    for helper in (
+        _MOVE_WHOLE_VALUE_HELPER,
+        _MOVE_WHOLE_ITEM_HELPER,
+        _MOVE_SIGNED_HELPER,
+        _MOVE_SIGNED_VALUE_HELPER,
+        _MOVE_BINARY_VALUE_HELPER,
+        _MOVE_EDITED_VALUE_HELPER,
+        _MOVE_EDITED_ITEM_HELPER,
+        _MOVE_AMOUNT_HELPER,
+        _MOVE_AMOUNT_ITEM_HELPER,
+        _MOVE_ZONED_AMOUNT_HELPER,
+        _MOVE_UNSIGNED_AMOUNT_HELPER,
+        _PUT_AMOUNT_HELPER,
+        _MOVE_NUMERAL_HELPER,
+        _MOVE_NUMERAL_TEXT_HELPER,
+    ):
+        signature = helper.partition("private ")[2].partition(" to, ")[0]
+        if helper in whole and signature not in java:
+            java = _add_helper(java, helper)
     return java, count
 
 
@@ -1421,12 +1818,17 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
 
     A packed or binary item (#11689), declared or inline, takes any figurative over its bytes (``digits / 2 + 1`` packed;
     2, 4 or 8 binary). ZEROS into binary is all zero bytes; into packed, ``packedZero`` writes the zero digits and the
-    sign nibble. An edited or COMP-1 / COMP-2 receiver (the runtime converts) and every other receiver are kept."""
+    sign nibble.
+
+    A numeric-edited item (#11689) is filled with the byte too, except that ZEROS is edited: ``_edited_zero`` gives the
+    text for the PICTUREs it reads (``+99999`` is ``+00000``). Another PICTURE, a COMP-1 / COMP-2 receiver (the runtime
+    converts) and every other receiver are kept."""
     info = _byte_info(java)
     zoned = _zoned_items(java)
     converted = {
         m[1]: (m[2], int(m[3]), m[4] == "true") for m in map(_PACKED_BINARY_DECL.match, java.splitlines()) if m
     }
+    edited = _edited_items(java)
     filled_high = packed = False
 
     def plain(args: list[str]) -> str | None:
@@ -1454,6 +1856,10 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
                     return f"{args[1]}.putRaw(new byte[{width}])"
                 packed = True
                 return f"{args[1]}.putRaw(packedZero({width}, {'0x0C' if signed else '0x0F'}))"
+        elif shown := _edited_receiver(args[1], edited):
+            width = shown[0]
+            if name == "ZEROS":
+                return _edited_zero_put(args[1], edited)
         else:
             return None
         if char is None:
@@ -1681,7 +2087,9 @@ def _under_repeat_or_redefines(it: L.Item) -> bool:
 def record_views(records: list[L.Item]) -> list[RecordView]:
     """The `01` groups `build_record_dtos` makes Java records of: WORKING / LOCAL-STORAGE groups, and LINKAGE groups
     (a COMMAREA, a CALL's USING items). A LINKAGE record names only the fields with one place in its bytes -- none under
-    a REDEFINES or an OCCURS -- so it is a view a codec can write as well as read (companions.build_codec_class)."""
+    a REDEFINES or an OCCURS -- so it is a view a codec can write as well as read (companions.build_codec_class). One
+    with an OCCURS DEPENDING ON table names the fields ahead of the table alone (layout.variable_from): the bytes past
+    them may move, so the view is not the whole record and gets no codec (program.py)."""
     views: list[RecordView] = []
     seen_types: set[str] = set()
     for rec in records:
@@ -1692,8 +2100,9 @@ def record_views(records: list[L.Item]) -> list[RecordView]:
         if not rec.children:
             continue
         linkage = rec.section == "LINKAGE"
-        if linkage and (rec.occurs != 1 or any(it.depending for it in rec.walk())):
+        if linkage and rec.occurs != 1:
             continue
+        start = L.variable_from([rec]) if linkage else None
         elems = [
             it
             for it in rec.walk()
@@ -1703,6 +2112,7 @@ def record_views(records: list[L.Item]) -> list[RecordView]:
             and not it.redefines
             and it.occurs <= 1
             and not (linkage and _under_repeat_or_redefines(it))
+            and (start is None or it.offset + it.size <= start)
         ]
         if not elems or len(elems) > 30:
             continue

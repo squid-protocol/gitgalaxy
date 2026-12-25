@@ -86,6 +86,8 @@ GATE_MARGIN_SLACK_MIN = 1
 # own (a busy queue halves the parts; a leg just rebalanced) is judged from the walls measured at MORE parts, scaled up
 # (`split_wall`), and a split that measured walls ask for is bounded by GATE_MAX_PARTS, not the busy cap.
 # #10552: that leg's CAP is also never sized below the walls measured at fewer parts (`worst_wall`).
+# #12045: nor below the scaled walls measured at more parts: ubuntu went back from 6 parts to 5, the 6-part walls said
+# 21 min (under SPLIT_ABOVE_MIN, so no split) and sized nothing, and the 20/17 cap cut a part.
 HISTORY_RUNS = 20
 HISTORY_MIN_OBS = 3
 SPLIT_ABOVE_MIN = GATE_TARGET_S / 60 * 1.15
@@ -142,8 +144,9 @@ def worst_wall(os_name: str, py: str, splits: int, history: dict[tuple[str, str,
     """The worst wall (minutes) that sizes the cap of a leg at `splits` parts; 0 when there is nothing to go on.
 
     HISTORY_MIN_OBS or more walls at `splits` (or a sibling Python on the same OS) speak for themselves. Otherwise it
-    is the slower of SLOWEST_SEEN_MIN and the walls measured at FEWER parts (the sibling's when the leg has none): a
-    part count the plan has only just chosen must not get a shorter cap than the plan it replaces (#10552)."""
+    is the slowest of SLOWEST_SEEN_MIN, the walls measured at FEWER parts (the sibling's when the leg has none) and the
+    walls measured at MORE parts scaled to `splits` (`split_wall`): a part count with no walls of its own, newly chosen
+    or gone back to, must not get a cap the other counts' walls say is too short (#10552, #12045)."""
     seen = _seen_walls(os_name, py, splits, history)
     if len(seen) >= HISTORY_MIN_OBS:
         return max(seen)
@@ -159,7 +162,8 @@ def worst_wall(os_name: str, py: str, splits: int, history: dict[tuple[str, str,
         )
         if fewer:
             break
-    return max(fewer, SLOWEST_SEEN_MIN.get((os_name, py), 0))
+    more = split_wall(os_name, py, splits, history)  # here: what the walls at more parts imply (#12045)
+    return max(fewer, more, SLOWEST_SEEN_MIN.get((os_name, py), 0))
 
 
 def step_floor(os_name: str, py: str, splits: int, history: dict[tuple[str, str, int], list[float]] | None) -> int:

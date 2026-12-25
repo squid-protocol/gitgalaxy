@@ -247,8 +247,8 @@ EDITING_VECTORS: list[EditingVector] = [
         rule_id="RT-EDIT-NUMERIC-EDITING",
         picture="ZZ,ZZZ.ZZ",
         value=Decimal("0.00"),
-        expected="      .00",
-        title="All-Z suppression with zero value; decimal point cancels suppression",
+        expected="         ",
+        title="Zero into an all-Z item is all spaces, decimal point included (#12001)",
     ),
     EditingVector(
         id="VEC-EDIT-STAR-CHECK-PROTECT",
@@ -263,8 +263,8 @@ EDITING_VECTORS: list[EditingVector] = [
         rule_id="RT-EDIT-NUMERIC-EDITING",
         picture="**,***.**",
         value=Decimal("0.00"),
-        expected="******.00",
-        title="All-* check protect with zero value; decimal point cancels suppression",
+        expected="******.**",
+        title="Zero into an all-asterisk item keeps only the decimal point (#12001)",
     ),
     EditingVector(
         id="VEC-EDIT-FIXED-PLUS-POS",
@@ -468,6 +468,118 @@ EDITING_VECTORS: list[EditingVector] = [
         expected="  525",
         title="Assumed decimal point V occupies no character position",
     ),
+    EditingVector(
+        id="VEC-EDIT-BLANK-ALL-Z",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="ZZZ.ZZ",
+        value=Decimal("0"),
+        expected="      ",
+        title="Zero into an all-Z item is all spaces, decimal point included (#12001)",
+    ),
+    EditingVector(
+        id="VEC-EDIT-BLANK-ALL-Z-PLUS",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="+ZZZ,ZZZ,ZZZ.ZZ",
+        value=Decimal("0"),
+        expected="               ",
+        title="Zero blanks the fixed sign of an all-Z item too",
+    ),
+    EditingVector(
+        id="VEC-EDIT-BLANK-ALL-Z-MINUS",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="-ZZZ,ZZZ,ZZZ.ZZ",
+        value=Decimal("0"),
+        expected="               ",
+        title="Zero blanks an all-Z item with a leading minus",
+    ),
+    EditingVector(
+        id="VEC-EDIT-BLANK-ALL-Z-TRAILING",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="ZZZ.ZZ-",
+        value=Decimal("0"),
+        expected="       ",
+        title="Zero blanks an all-Z item with a trailing sign",
+    ),
+    EditingVector(
+        id="VEC-EDIT-BLANK-ALL-Z-CR",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="ZZZ.ZZCR",
+        value=Decimal("0"),
+        expected="        ",
+        title="Zero blanks an all-Z item with CR",
+    ),
+    EditingVector(
+        id="VEC-EDIT-BLANK-ALL-Z-CURRENCY",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="$ZZ,ZZZ.ZZ",
+        value=Decimal("0"),
+        expected="          ",
+        title="Zero blanks an all-Z item with a fixed currency sign",
+    ),
+    EditingVector(
+        id="VEC-EDIT-BLANK-ALL-Z-TRUNCATED",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="ZZ.ZZ",
+        value=Decimal("0.00"),
+        expected="     ",
+        title="The zero test is on the digits the item receives",
+    ),
+    EditingVector(
+        id="VEC-EDIT-ALL-STAR-ZERO-SIGN",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="+***,***.**",
+        value=Decimal("0"),
+        expected="********.**",
+        title="Asterisks replace the fixed sign on zero",
+    ),
+    EditingVector(
+        id="VEC-EDIT-ALL-STAR-ZERO-CR",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="***.**CR",
+        value=Decimal("0"),
+        expected="***.****",
+        title="Asterisks replace CR on zero",
+    ),
+    EditingVector(
+        id="VEC-EDIT-STAR-B",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="$B*,***,***.**BBDB",
+        value=Decimal("-12345.67"),
+        expected="$ ***12,345.67  DB",
+        title="LRM example: B before the first * stays a space",
+    ),
+    EditingVector(
+        id="VEC-EDIT-STAR-B-EMBEDDED",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="**B99",
+        value=Decimal("5"),
+        expected="***05",
+        title="A B inside the asterisk string is an asterisk",
+    ),
+    EditingVector(
+        id="VEC-EDIT-LEADING-ZERO-INSERT",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="0999",
+        value=Decimal("5"),
+        expected="0005",
+        title="A 0 insertion with no Z or * is not suppressed",
+    ),
+    EditingVector(
+        id="VEC-EDIT-LEADING-SLASH-INSERT",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="/ZZ",
+        value=Decimal("5"),
+        expected="/ 5",
+        title="An insertion left of the first Z is not suppressed",
+    ),
+    EditingVector(
+        id="VEC-EDIT-V-ENDS-SUPPRESSION",
+        rule_id="RT-EDIT-NUMERIC-EDITING",
+        picture="ZZZVZZ",
+        value=Decimal("0.05"),
+        expected="   05",
+        title="The assumed point ends zero suppression",
+    ),
 ]
 
 
@@ -621,6 +733,10 @@ def execute_editing(
     if len(raw) > digits:
         raw = raw[-digits:]
 
+    has_star = "*" in p
+    all_suppressed = floating is None and ("Z" in p or has_star) and "9" not in p
+    suppress_from = next((idx for idx, c in enumerate(p) if c in ("Z", "*")), len(p))
+
     cells: list[str] = [""] * len(p)
     float_text = cur if floating == "$" else ("-" if neg else "+") if floating == "+" else ("-" if neg else " ")
     float_suppression = floating is not None
@@ -707,14 +823,16 @@ def execute_editing(
         elif c == "$":
             cells[i] = cur
         elif c == "B":
-            cells[i] = " "
+            cells[i] = "*" if zero_suppression and has_star and i > suppress_from else " "
         elif c in ("0", "/"):
-            if zero_suppression:
-                cells[i] = "*" if "*" in p else " "
+            if zero_suppression and i > suppress_from:
+                cells[i] = "*" if has_star else " "
             else:
                 cells[i] = c
         elif c == "V":
             cells[i] = ""
+            if i == dec_idx:
+                zero_suppression = False
         else:
             cells[i] = c
         i += 1
@@ -722,6 +840,8 @@ def execute_editing(
     if float_suppression and float_at >= 0:
         cells[float_at] = float_text
     out = "".join(cells)
-    if all_floating and all(ch == "0" for ch in raw):
-        return " " * len(out)
+    if (all_floating or all_suppressed) and all(ch == "0" for ch in raw):
+        if not has_star:
+            return " " * len(out)
+        return "".join(c if i == dec_idx and p[i] == dec_char else "*" * len(c) for i, c in enumerate(cells))
     return out

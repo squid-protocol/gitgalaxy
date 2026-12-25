@@ -19,7 +19,7 @@ The knobs are in tests/graph_shapes/priority.toml. Scores are in percentage poin
 
     python tests/tools/graph_shape_priority.py rank --top 40       # the ranked slices and per-language totals
     python tests/tools/graph_shape_priority.py issue-body --top 40 # the anchor issue's checklist
-    python tests/tools/graph_shape_priority.py issue-body --keep old_body.md   # regenerate, keep ticked lines
+    python tests/tools/graph_shape_priority.py issue-body --keep old_body.md   # regenerate, keep ticks on unchanged work
 
 `graph_shape_coverage.build()` renders the same ranking into the generated page docs/graph_shapes/priority.md.
 """
@@ -27,6 +27,7 @@ The knobs are in tests/graph_shapes/priority.toml. Scores are in percentage poin
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -45,7 +46,9 @@ import graph_shapes  # noqa: E402
 
 CONFIG = REPO_ROOT / "tests" / "graph_shapes" / "priority.toml"
 BRAIN = REPO_ROOT / "gitgalaxy" / "standards" / "archetype_brains" / "file_archetype_brain.json"
-TICK = re.compile(r"^- \[x\] .*<!--gp:([^ ]+?)-->", re.I | re.M)
+# a ticked line: its visible work text, and its marker (`<slice id>@<work digest>`; bodies written before the digest
+# carry the slice id alone)
+TICK = re.compile(r"^- \[x\] .*?\): (.*?) <!--gp:([^ @]+)(?:@([0-9a-f]+))?-->", re.I | re.M)
 
 
 def config(path: Path = CONFIG) -> dict[str, Any]:
@@ -193,6 +196,20 @@ def what(s: dict[str, Any]) -> str:
     return f"#{s['issue']}: {shown or 'its gap cases'} ({_shape_list(s)})"
 
 
+def work_digest(s: dict[str, Any]) -> str:
+    """The work a slice asks for: its gap cases, or else its shapes. Counts and scores do not change it."""
+    work = sorted(s["ids"]) or sorted(k for k, _, _ in s["shapes"])
+    return hashlib.sha256("\n".join(work).encode()).hexdigest()[:8]
+
+
+def _is_done(s: dict[str, Any], ticks: list[tuple[str, str, str]]) -> bool:
+    """A slice id is only (issue or probe, language, graph) and is used again by later work, so the tick carries only
+    when the work matches too: the digest, or for a marker without one, the line's visible work text."""
+    return any(
+        sid == s["id"] and (digest == work_digest(s) if digest else text == what(s)) for text, sid, digest in ticks
+    )
+
+
 def language_table(r: dict[str, Any]) -> str:
     by_lang: dict[str, dict[str, float]] = defaultdict(lambda: {"fix": 0.0, "probe": 0.0})
     for s in r["slices"]:
@@ -279,14 +296,14 @@ def page(snapshot: Path = gsc.SNAPSHOT) -> str:
 
 
 def issue_body(r: dict[str, Any], top: int = 40, keep: str = "") -> str:
-    done = set(TICK.findall(keep)) if keep else set()
+    ticks = TICK.findall(keep)
     sl = r["slices"][:top]
     lines = []
     for s in sl:
-        mark = "x" if s["id"] in done else " "
+        mark = "x" if _is_done(s, ticks) else " "
         lines.append(
             f"- [{mark}] **{s['lang']} {s['graph']}** ({pct(s['share'])} of its {s['graph']}, score {pp(s['score'])}): "
-            f"{what(s)} <!--gp:{s['id']}-->"
+            f"{what(s)} <!--gp:{s['id']}@{work_digest(s)}-->"
         )
     return "\n".join(
         [
@@ -321,7 +338,10 @@ def issue_body(r: dict[str, Any], top: int = 40, keep: str = "") -> str:
             "python tests/tools/graph_shape_priority.py issue-body --top 40 --keep old.md > new.md",
             "gh issue edit <this> --body-file new.md",
             "```",
-            "Ticked lines stay ticked; slices whose cases all flipped drop out; new gaps slot in by score.",
+            (
+                "A tick stays while its line asks for the same cases or shapes; new work under an old line starts "
+                "unticked. Slices whose cases all flipped drop out; new gaps slot in by score."
+            ),
             "",
             "## Order of work",
             *lines,
@@ -345,7 +365,7 @@ def main(argv: list[str] | None = None) -> int:
     a_rank.add_argument("--top", type=int, default=40)
     a_body = sub.add_parser("issue-body", help="the anchor issue body, with the ranked checklist")
     a_body.add_argument("--top", type=int, default=40)
-    a_body.add_argument("--keep", type=Path, help="the issue's current body: its ticked lines stay ticked")
+    a_body.add_argument("--keep", type=Path, help="the issue's current body: ticks on unchanged work are kept")
     a = ap.parse_args(argv)
     r = ranked()
     if a.cmd == "rank":

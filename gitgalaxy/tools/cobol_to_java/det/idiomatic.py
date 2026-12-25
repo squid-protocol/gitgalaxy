@@ -1261,7 +1261,7 @@ _EDITED_DECL = re.compile(
 )
 # The PICTURE shapes whose zero is written here: a floating sign, or a fixed sign either side of Z's and 9's.
 # Both anchored (an unanchored search would retry every start), and the digit part of the fixed one is required, so
-# its two signs are never adjacent. ``_edited_zero`` has refused a PICTURE with no ``9`` before either is tried.
+# its two signs are never adjacent. ``_edited_zero`` has answered a PICTURE with no ``9`` before either is tried.
 _EDITED_FLOATING = re.compile(r"^(\+{2,}|-{2,})(9+(?:\.9+)?)")
 _EDITED_FIXED = re.compile(r"^([+-]?)((?:Z[Z,]*)?)(9[9,]*(?:\.9+)?|\.9+)([+-]?)")
 
@@ -1319,11 +1319,11 @@ def _amount_pattern(picture: str, width: int, blank_when_zero: bool) -> str | No
 
 def _edited_zero(picture: str, blank_when_zero: bool) -> str | None:
     """What a MOVE of zero writes into a numeric-edited item of ``picture`` (only ``9 Z + - , .``), or None to keep the
-    runtime. A PICTURE with no ``9`` is kept: IBM blanks it whole, the runtime does not."""
+    runtime. A PICTURE of Z's or a floating sign and no ``9`` is blanked whole (#12001)."""
     pic = _expanded_picture(picture)
     if not re.fullmatch(r"[9Z+\-,.]+", pic):
         return None
-    if blank_when_zero:
+    if blank_when_zero or ("9" not in pic and re.search(r"Z|\+\+|--", pic)):
         return " " * len(pic)
     if "9" not in pic:
         return None

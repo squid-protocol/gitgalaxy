@@ -20,13 +20,13 @@ Total on the table: 1.72 points of known gaps and 0.305 points of expected gaps 
 | 3 | 0.225 | 8.9% | 86% | rust | calls | #11127: CALL-RS-022, CALL-RS-023, CALL-RS-024, CALL-RS-027 and 5 more (`call:selector+in-closure`, `call:chained+in-closure`, `call:other+in-fn` and 2 more) |
 | 4 | 0.105 | 1.9% | 91% | typescript | calls | #11127: CALL-TS-180, CALL-TS-204, CALL-TS-205, CALL-TS-216 and 3 more (`call:dotted-attribute+in-callback`, `call:dotted-attribute+multiline`, `call:chained+multiline`) |
 | 5 | 0.037 | 11.4% | 93% | rust | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:scoped+in-closure+multiline`, `call:chained+in-fn+turbofish`, `call:macro+in-fn+scoped` and 2 more) |
-| 6 | 0.014 | 4.8% | 94% | zig | calls | #10711: CALL-ZIG-004, CALL-ZIG-031, CALL-ZIG-048 (`call:selector+in-function`, `call:selector+in-function+multiline`, `call:import-member+in-function`) |
-| 7 | 0.012 | 2.4% | 95% | perl | imports | #10716: IMP-PL-007, IMP-PL-008, IMP-PL-025 (`import:require+in-phaser+string`, `import:require+string`, `import:do-file+string`) |
-| 8 | 0.011 | 5.2% | 95% | typescript | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+in-callback+name-argument`, `call:name+await+in-callback+name-argument`, `call:name+await` and 2 more) |
-| 9 | 0.008 | 17.6% | 96% | powershell | imports | #10715: IMP-PS-010, IMP-PS-016 (`import:requires`, `import:import-module+in-if+name+named-parameter`) |
-| 10 | 0.007 | 1.4% | 96% | perl | calls | #10714: CALL-PL-003, CALL-PL-004, CALL-PL-006, CALL-PL-007 and 2 more (`call:amp+in-sub`, `call:bareword+in-sub`, `call:indirect-object+in-sub` and 2 more) |
-| 11 | 0.005 | 2.7% | 96% | fortran | calls | #10713: CALL-FTN-010 (`call:subroutine+in-subroutine`) |
-| 12 | 0.004 | 1.5% | 96% | zig | calls | #10710: CALL-ZIG-047 (`call:selector+in-function`) |
+| 6 | 0.012 | 2.4% | 94% | perl | imports | #10716: IMP-PL-007, IMP-PL-008, IMP-PL-025 (`import:require+in-phaser+string`, `import:require+string`, `import:do-file+string`) |
+| 7 | 0.011 | 5.2% | 94% | typescript | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+in-callback+name-argument`, `call:name+await+in-callback+name-argument`, `call:name+await` and 2 more) |
+| 8 | 0.010 | 3.3% | 95% | zig | calls | #10711: CALL-ZIG-004, CALL-ZIG-031 (`call:selector+in-function+multiline`, `call:import-member+in-function`) |
+| 9 | 0.009 | 3.0% | 95% | zig | calls | #10710: CALL-ZIG-047 (`call:selector+in-function`) |
+| 10 | 0.008 | 17.6% | 96% | powershell | imports | #10715: IMP-PS-010, IMP-PS-016 (`import:requires`, `import:import-module+in-if+name+named-parameter`) |
+| 11 | 0.007 | 1.4% | 96% | perl | calls | #10714: CALL-PL-003, CALL-PL-004, CALL-PL-006, CALL-PL-007 and 2 more (`call:amp+in-sub`, `call:bareword+in-sub`, `call:indirect-object+in-sub` and 2 more) |
+| 12 | 0.005 | 2.7% | 96% | fortran | calls | #10713: CALL-FTN-010 (`call:subroutine+in-subroutine`) |
 | 13 | 0.004 | 50.0% | 97% | apex | imports | #10715: IMP-APX-004 (`import:forname`) |
 | 14 | 0.004 | 15.4% | 97% | haskell | imports | #10715: IMP-HS-015 (`import:module`) |
 | 15 | 0.004 | 0.4% | 97% | ruby | calls | #10123: CALL-RB-098, CALL-RB-099, CALL-RB-101 (`call:new+no-parens`, `call:new+no-parens+safe-nav`) |

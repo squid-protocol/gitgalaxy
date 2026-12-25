@@ -3013,13 +3013,16 @@ def map_subfields(
     program clears its map with, which BMS reads as "the map's own" -- and a space, which is never a BMS value
     here but WORKING-STORAGE GnuCOBOL initialised to spaces where IBM leaves it undefined (a map the program never
     cleared: the mainframe's bytes are not known, so nothing is claimed about them). #5233: X'40' too -- DFHBMUNP, the
-    EBCDIC space, which the port's side (java_subfields) cannot tell from a cleared byte, so neither side claims it."""
+    EBCDIC space, which the port's side (java_subfields) cannot tell from a cleared byte, so neither side claims it.
+    #11415: <f>P (programmed symbols) is read only between <f>C and <f>H, where DetCics finds it; its X'00' is left
+    out on both sides, so a port that records none differs only where the COBOL side holds a byte."""
     out: dict[str, dict[str, int]] = {}
     scr = case["screens"][map_name]
     layouts = [screen_layout(corpus, str(common.case_path(corpus, scr["copybook"])), scr[side])
                for side in ("input", "output")]  # fmt: skip
     data_names = {screen_key(f)[0] for f in layouts[1] if screen_key(f)[1] == "O"}
     space = " ".encode(enc)
+    at = {(*screen_key(f), f["offset"]) for layout in layouts for f in layout}
     for f in (x for layout in layouts for x in layout):
         name, kind = screen_key(f)  # #5076: ACCOUNT.3 for ACCOUNTA(3)
         if name not in data_names or f["offset"] + f["bytes"] > len(data):
@@ -3027,6 +3030,10 @@ def map_subfields(
         raw = data[f["offset"] : f["offset"] + f["bytes"]]
         if kind == "L" and f["bytes"] == 2 and int.from_bytes(raw, "big", signed=True) == -1:
             out.setdefault(name, {})["length"] = -1
+        elif kind == "P" and f["bytes"] == 1:
+            between = (name, "C", f["offset"] - 1) in at and (name, "H", f["offset"] + 1) in at
+            if between and raw != b"\x00":
+                out.setdefault(name, {})["ps"] = 0x40 if raw == space else raw[0]
         elif kind in _SUBFIELDS and f["bytes"] == 1 and True:
             out.setdefault(name, {})[_SUBFIELDS[kind]] = (
                 0x40 if raw == space else raw[0]
@@ -3041,6 +3048,8 @@ def java_subfields(sub: Any) -> dict[str, dict[str, int]]:
     for name, vals in (sub or {}).items():
         for key, v in (vals or {}).items():
             if v is None or (key == "length" and v != -1):  # #7955: X'00' and X'40' are values, as on the COBOL side
+                continue
+            if key == "ps" and not int(v) & 0xFF:  # #11415: LOW-VALUES, left out as map_subfields does
                 continue
             out.setdefault(name, {})[key] = int(v) if key == "length" else int(v) & 0xFF
     return out

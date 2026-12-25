@@ -1033,7 +1033,7 @@ CICS_TASK_JAVA += """\
     }
 
     /** The symbolic map's subfields besides the data (#4001), as the program sets them: the attribute byte
-     *  (`<f>A`), extended colour and highlight (`<f>C`, `<f>H`) -- the EBCDIC byte values (DFHBMPRO = 0x60,
+     *  (`<f>A`), extended colour, programmed symbols and highlight (`<f>C`, `<f>P`, `<f>H`) -- the EBCDIC byte values (DFHBMPRO = 0x60,
      *  DFHRED = 0xF2), never characters -- and the length (`<f>L`: -1 asks for the cursor, with the CURSOR
      *  option). `cursorAt` is CURSOR(offset). */
     public static final class MapSubfields {
@@ -1050,6 +1050,10 @@ CICS_TASK_JAVA += """\
 
         public MapSubfields hilight(String field, int value) {
             return set(field, "hilight", value & 0xFF);
+        }
+
+        public MapSubfields ps(String field, int value) {
+            return set(field, "ps", value & 0xFF);
         }
 
         public MapSubfields length(String field, int value) {

@@ -65202,7 +65202,7 @@
         "get@771": 0,
         "getChildren@438": 0,
         "getFirstChildOfType@463": 0,
-        "getFunction@694": 0,
+        "getFunction@694": 1,
         "getParent@418": 0,
         "getTag@316": 0,
         "getValue@258": 0,

@@ -1069,6 +1069,15 @@ _MUTATIONS = [
         ),
         10,
     ),
+    (
+        "bash",
+        (
+            "M() {\n  x=1; y+=2\n  a[0]=1\n  (( i++, j = 1 ))\n  : $((k += 2))\n  let n=1\n  : ${d:=v}\n"
+            '  printf -v out %s a\n  local l=1\n  declare -a arr=()\n  export E=1\n  FOO=bar cmd\n  [ "$x" = 1 ]\n'
+            "  (( x == 1 ))\n  cmd --opt=v\n}\n"
+        ),
+        9,
+    ),
 ]
 
 
@@ -1137,6 +1146,34 @@ PARSER_CELL_WRITES = {
     "csharp-with-expression": ("csharp", "var p = q with { A = 1 };", 0),
     "csharp-block-statement": ("csharp", "{ x = 1; }", 1),
     "csharp-discard": ("csharp", "TryGet(out _);", 0),
+    "sh-plain": ("shell", "x=1", 1),
+    "sh-after-and": ("shell", "true && x=1", 1),
+    "sh-after-or": ("shell", "false || x=1", 1),
+    "sh-after-semicolon": ("shell", "a; x=1", 1),
+    "sh-after-brace": ("shell", "{ x=1; }", 1),
+    "sh-after-paren": ("shell", "(x=1)", 1),
+    "sh-after-then": ("shell", "if [ 1 ]; then y=1; fi", 1),
+    "sh-after-do": ("shell", "for a in b; do y=1; done", 1),
+    "sh-condition": ("shell", "if ! x=$(f); then :; fi", 1),
+    "sh-case-arms": ("shell", "case $1 in a) v=1 ;; *) v=2 ;; esac", 2),
+    "sh-two-on-a-line": ("shell", "x=1 y=2", 1),
+    "sh-arithmetic": ("shell", "(( (n = f) > 0 ))", 1),
+    "sh-arithmetic-expansion": ("shell", "echo $((x += 2))", 1),
+    "sh-c-style-for": ("shell", "for ((i=0;i<3;i++)); do :; done", 1),
+    "sh-let-increment": ("shell", "let i++", 1),
+    "sh-default-assignment": ("shell", ': "${x:=d}"', 1),
+    "sh-printf-v": ("shell", "printf -v out %s a", 1),
+    "sh-local": ("shell", "local a=1 b=2", 0),
+    "sh-export": ("shell", "export X=1", 0),
+    "sh-env-prefix": ("shell", "FOO=bar cmd", 0),
+    "sh-ifs-read": ("shell", "while IFS= read -r l; do :; done", 0),
+    "sh-quoted-env-prefix": ("shell", 'LC_ALL="C" sort f', 0),
+    "sh-test-equals": ("shell", "[[ $a = b ]]", 0),
+    "sh-comparison": ("shell", "(( a <= 1 && b != 3 ))", 0),
+    "sh-option-value": ("shell", "cmd --x=1", 0),
+    "sh-continued-argument": ("shell", "./configure \\\n  CC=gcc", 0),
+    "sh-default-value": ("shell", "echo ${x:-d}", 0),
+    "sh-read-is-io": ("shell", "read -r a", 0),
 }
 
 
@@ -1158,6 +1195,12 @@ def test_state_mutation_parser_cell_forms(lang, source, expected):
         ("csharp", "{ a = b " * 3000),
         ("csharp", "=> x(" * 3000),
         ("csharp", "(a," * 4000),
+        ("shell", "(( (a) " * 2000),
+        ("shell", "(( a=" * 2000),
+        ("shell", "a) " * 4000),
+        ("shell", ";x=a " * 4000),
+        ("shell", 'x="' * 4000),
+        ("shell", "in (" * 3000),
     ],
 )
 def test_state_mutation_parser_cell_rules_are_redos_immune(lang, payload):

@@ -246,6 +246,9 @@
     "scala/kafka": {
       "scala/kafka/ReplicaManager.scala": 9
     },
+    "shell/curl": {
+      "shell/curl/appveyor.sh": 8
+    },
     "shell/freebsd-src": {
       "shell/freebsd-src/dd2_test.sh": 24,
       "shell/freebsd-src/dtest.sh": 12,
@@ -257,10 +260,9 @@
     },
     "shell/kubernetes": {
       "shell/kubernetes/_update-generated-proto-bindings-dockerized.sh": 6,
-      "shell/kubernetes/common.sh": 12,
       "shell/kubernetes/configure-helper.sh": 21,
       "shell/kubernetes/etcd.sh": 14,
-      "shell/kubernetes/log-dump.sh": 63
+      "shell/kubernetes/log-dump.sh": 73
     },
     "shell/moby": {
       "shell/moby/support.sh": 6,

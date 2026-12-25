@@ -58,9 +58,9 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "ff6cdee1fda1dead682b39faf64786ec0cd98b1975c077d3d535b7c3c879a119",
+   "sha256": "bfb7ca9833950bac31e4dcbb733c9f6ccb356df966e224095af8d4433490b976",
    "components": {
-    "harness:core": "695437ca1ffdb987fdb53b9fb92e84d2ca30ca733aa908132a565437a543be91"
+    "harness:core": "5458a42f97a6eccbec74d38bf857349269721f23c58a91124542b4c5be9250ea"
    }
   },
   "oracle": {
@@ -89,7 +89,7 @@
     "gitgalaxy/tools/cobol_to_java/**"
    ],
    "files": 201,
-   "sha256": "aeaa791a1d481ab2d44f2253f1a69b6be53d8553fe2c9af016bf96301d9fa8e8",
+   "sha256": "8dbb16495e7925a3b6f4cf2103e8e60f6654314073a905cbfca916bde96478a1",
    "components": {
     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
@@ -187,10 +187,10 @@
    "path": "docs/language_status/cobolrt_rules.json",
    "sha256": "36ccb05577ddc69b334eaee8ef35b7ba8e801cd3cf1bd4ab2365bbd42b4b7992"
   },
-  "digest": "6600d63d5e960c164c580c4f8db93f8ba904be013b93a04492c95b9976ac1148"
+  "digest": "01f14cd4d34ebef8f866de0fd683de33d5ba8840160fbbe81cb64edf8743c3ce"
  },
  "proof": {
-  "at": "2026-12-25T10:27:09Z",
+  "at": "2026-12-25T11:31:20Z",
   "verdict": "proven",
   "runs": 35,
   "fault_runs": 34,
@@ -217,8 +217,8 @@
   "sysout_compared": true,
   "attributes_compared": null,
   "java_failed": false,
-  "harness_commit": "b47b720687e450dd1bcf09adcafd566eaec2f7ac+uncommitted",
-  "inputs_digest": "6600d63d5e960c164c580c4f8db93f8ba904be013b93a04492c95b9976ac1148"
+  "harness_commit": "656b56853a769d03111ca97741d9a4eeeda1c97c",
+  "inputs_digest": "01f14cd4d34ebef8f866de0fd683de33d5ba8840160fbbe81cb64edf8743c3ce"
  },
  "coverage": {
   "paragraphs": {
@@ -242,7 +242,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "6600d63d5e960c164c580c4f8db93f8ba904be013b93a04492c95b9976ac1148"
+  "inputs_digest": "01f14cd4d34ebef8f866de0fd683de33d5ba8840160fbbe81cb64edf8743c3ce"
  },
  "reach": {
   "entry_points": [

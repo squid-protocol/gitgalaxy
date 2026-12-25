@@ -29,11 +29,28 @@ def render_markdown(report: dict[str, Any], title: str) -> str:
     lines.append(
         f"**Score: {score:.0%}** (mean of the channel ratios below)" if score is not None else "No channel has facts."
     )
-    lines += ["", "| channel | resolved | of | ratio | system (not a gap) | gaps |", "|---|---|---|---|---|---|"]
+    lines += [
+        "",
+        "| channel | resolved | of | ratio | system (not a gap) | vendor | gaps |",
+        "|---|---|---|---|---|---|---|",
+    ]
     for name, ch in report["channels"].items():
         gaps = ", ".join(f"{k}: {v}" for k, v in ch["gaps"].items() if v) or "-"
         ratio = f"{ch['ratio']:.0%}" if ch["ratio"] is not None else "-"
-        lines.append(f"| {name} | {ch['resolved']} | {ch['total']} | {ratio} | {ch['system']} | {gaps} |")
+        lines.append(
+            f"| {name} | {ch['resolved']} | {ch['total']} | {ratio} | {ch['system']} | {ch.get('vendor', 0)} | {gaps} |"
+        )
+    vendor_products = report.get("vendor_products") or []
+    if vendor_products:
+        lines += ["", "## Vendor products", ""]
+        for vp in vendor_products:
+            action = vp.get("action_note") or vp["action"]
+            lines.append(f"- **{vp['product']}** ({vp['purpose']}): {vp['count']} — suggested action: {action}")
+            if vp.get("generated_code") and vp.get("model_note"):
+                lines.append(f"  - Note: {vp['model_note']}")
+            for site in vp["call_sites"]:
+                loc = f"{site['file']}:{site['line']}" if site.get("line") is not None else site["file"]
+                lines.append(f"  - `{site['target']} ({loc})`")
     lines += ["", "## Missing inputs", ""]
     if not report["missing_inputs"]:
         lines.append("None: every gap above is an engine limit, not a missing input.")

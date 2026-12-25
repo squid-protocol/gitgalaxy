@@ -219,15 +219,6 @@
    "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the ValidateData mapping."
   },
   {
-   "id": "1adc1625a6",
-   "op": "ROR",
-   "line": 75,
-   "before": "Cobol.move(d.getEpsparmNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmNumber().toString()), Field.zoned(s, base + 15, 13, 0, false, false, false), CS);",
-   "after": "Cobol.move(d.getEpsparmNumber() != null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmNumber().toString()), Field.zoned(s, base + 15, 13, 0, false, false, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the Number mapping."
-  },
-  {
    "id": "1b1e17ad22",
    "op": "CON",
    "line": 75,
@@ -262,15 +253,6 @@
    "after": "/* Cobol.move(d.getEpsparmNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmNumber().toString()), Field.zoned(s, base + 15, 13, 0, false, false, false), CS); */",
    "verdict": "harness-gap",
    "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the Number mapping."
-  },
-  {
-   "id": "3927731f44",
-   "op": "ROR",
-   "line": 76,
-   "before": "Cobol.move(d.getEpsparmDecimal() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmDecimal().toString()), Field.zoned(s, base + 28, 13, 13, false, false, false), CS);",
-   "after": "Cobol.move(d.getEpsparmDecimal() != null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmDecimal().toString()), Field.zoned(s, base + 28, 13, 13, false, false, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the Decimal mapping."
   },
   {
    "id": "967634d351",
@@ -336,15 +318,6 @@
    "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the BinaryNumber mapping."
   },
   {
-   "id": "219dd6f1fa",
-   "op": "ROR",
-   "line": 77,
-   "before": "Cobol.move(d.getEpsparmBinaryNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmBinaryNumber().toString()), Field.binary(s, base + 41, 11, 2, false, false), CS);",
-   "after": "Cobol.move(d.getEpsparmBinaryNumber() != null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmBinaryNumber().toString()), Field.binary(s, base + 41, 11, 2, false, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the BinaryNumber mapping."
-  },
-  {
    "id": "e70d54b5b3",
    "op": "CON",
    "line": 77,
@@ -354,24 +327,6 @@
    "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the BinaryNumber mapping."
   },
   {
-   "id": "c77d8997ed",
-   "op": "ROR",
-   "line": 78,
-   "before": "Cobol.move(d.getEpsparmReturnError() == null ? \"\" : d.getEpsparmReturnError(), Field.alphanumeric(s, base + 49, 80, false), CS);",
-   "after": "Cobol.move(d.getEpsparmReturnError() != null ? \"\" : d.getEpsparmReturnError(), Field.alphanumeric(s, base + 49, 80, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the ReturnError mapping."
-  },
-  {
-   "id": "6a39000a16",
-   "op": "DEL",
-   "line": 82,
-   "before": "d.setEpsparmValidateData(Cobol.text(Field.alphanumeric(s, base + 0, 13, false), CS));",
-   "after": "/* d.setEpsparmValidateData(Cobol.text(Field.alphanumeric(s, base + 0, 13, false), CS)); */",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the ValidateData mapping."
-  },
-  {
    "id": "d282bad986",
    "op": "AOR",
    "line": 82,
@@ -379,15 +334,6 @@
    "after": "d.setEpsparmValidateData(Cobol.text(Field.alphanumeric(s, base - 0, 13, false), CS));",
    "verdict": "harness-gap",
    "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the ValidateData mapping."
-  },
-  {
-   "id": "1af0cb1fc0",
-   "op": "DEL",
-   "line": 83,
-   "before": "d.setEpsparmMaxLength(Cobol.num(Field.zoned(s, base + 13, 2, 0, false, false, false), CS).intValue());",
-   "after": "/* d.setEpsparmMaxLength(Cobol.num(Field.zoned(s, base + 13, 2, 0, false, false, false), CS).intValue()); */",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the MaxLength mapping."
   },
   {
    "id": "d089bdc47c",

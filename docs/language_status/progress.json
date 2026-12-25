@@ -1,5 +1,5 @@
 {
- "commit": "6316e9a4d",
+ "commit": "6a9986bac",
  "components": {
   "capabilities": {
    "groups": [
@@ -892,7 +892,7 @@
      "closed": 28,
      "closed_caught": 6349,
      "closed_survived": 4985,
-     "equivalent": 5819,
+     "equivalent": 5815,
      "l5": 28,
      "measured": 42,
      "mutants": 75064,
@@ -902,7 +902,7 @@
      "sampled": 14334,
      "sampled_pct": 19.1,
      "survived": 5818,
-     "unreachable": 632
+     "unreachable": 622
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3323,
@@ -1031,7 +1031,7 @@
     "closed": 49,
     "closed_caught": 9974,
     "closed_survived": 9638,
-    "equivalent": 13424,
+    "equivalent": 13420,
     "l5": 49,
     "measured": 92,
     "mutants": 137858,
@@ -1041,7 +1041,7 @@
     "sampled": 39771,
     "sampled_pct": 28.8,
     "survived": 19916,
-    "unreachable": 1963
+    "unreachable": 1953
    }
   },
   "mutation": {
@@ -1357,15 +1357,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-25T19:54:26Z",
+  "as_of": "2026-12-25T20:48:16Z",
   "core": {
-   "closed": 304,
-   "open": 15,
+   "closed": 305,
+   "open": 14,
    "total": 319
   },
   "core_last_window": {
-   "closed": 14,
-   "net_closed": 4,
+   "closed": 15,
+   "net_closed": 5,
    "opened": 10
   },
   "core_milestone": {
@@ -1381,7 +1381,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "26 days",
+  "eta": "20 days",
   "frontier": {
    "closed": 172,
    "found_last_window": 15,
@@ -1605,9 +1605,9 @@
     "total": 21
    },
    {
-    "closed": 12,
+    "closed": 13,
     "number": 33,
-    "open": 6,
+    "open": 5,
     "title": "Training Montage 2 \ud83c\udfcb\ufe0f \u2014 Prepping for Blind Draw 2",
     "total": 18
    },

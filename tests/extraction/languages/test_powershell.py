@@ -322,7 +322,9 @@ def test_powershell_class_start_pathological(payload, expected_name):
 DEPENDENCY_CASES: dict[str, Any] = {
     "valid": [
         ("Import-Module ActiveDirectory", "ActiveDirectory"),
-        ("using namespace System.Net", "System.Net"),
+        ("using assembly System.Windows.Forms", "System.Windows.Forms"),
+        ("using assembly 'C:\\My Libs\\a.dll'", "C:\\My Libs\\a.dll"),
+        ("using module Pester", "Pester"),  # one segment: a module name is a real import
         (". .\\script.ps1", ".\\script.ps1"),  # dot-sourcing
         ("Import-Module MyModule -Force", "MyModule"),  # trailing flag must not get swallowed
         (
@@ -337,6 +339,13 @@ DEPENDENCY_CASES: dict[str, Any] = {
     "invalid": [
         "Write-Host 'Import-Module'",  # keyword appears only inside an unrelated cmdlet's string argument
         "important = 5",  # substring-of-keyword lookalike
+        # #11127: a .NET namespace or bare assembly name names no file
+        "using namespace System",
+        "using namespace System.Net",
+        "USING NAMESPACE 'System'",
+        'using namespace "System"  # comment',
+        "using assembly mscorlib",
+        'using assembly "mscorlib";',
     ],
     "pathological": [
         ("using \n module \n 'MyCustomModule.psm1'", "MyCustomModule.psm1"),  # carried-forward: vertical spacing

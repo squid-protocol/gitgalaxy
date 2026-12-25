@@ -3415,7 +3415,7 @@
       "powershell/PowerToys/BuildSDKHelper.ps1": 1.241,
       "powershell/PowerToys/BuildSparsePackage.ps1": 0.904,
       "powershell/PowerToys/Capture-MonitorLayout.ps1": -0.127,
-      "powershell/PowerToys/Check preview handler registration.ps1": 1.465,
+      "powershell/PowerToys/Check preview handler registration.ps1": 1.656,
       "powershell/PowerToys/Check-ProcessIdentity.ps1": 0.0,
       "powershell/PowerToys/CheckCmdNotFoundRequirements.ps1": -0.007,
       "powershell/PowerToys/CleanUp_tool.ps1": 1.318,

@@ -2866,7 +2866,7 @@
       "powershell/PowerToys/BuildSDKHelper.ps1": "029b5f481646",
       "powershell/PowerToys/BuildSparsePackage.ps1": "2e752511b975",
       "powershell/PowerToys/Capture-MonitorLayout.ps1": "af5a881d96a9",
-      "powershell/PowerToys/Check preview handler registration.ps1": "e277b7dcf9fa",
+      "powershell/PowerToys/Check preview handler registration.ps1": "13041554a48b",
       "powershell/PowerToys/Check-ProcessIdentity.ps1": "5d67e8ce10bd",
       "powershell/PowerToys/CheckCmdNotFoundRequirements.ps1": "c46cd73077a1",
       "powershell/PowerToys/CleanUp_tool.ps1": "e4e19de0b058",

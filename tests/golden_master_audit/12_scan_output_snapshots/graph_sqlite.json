@@ -13544,7 +13544,6 @@
       "pli/zopeneditor_sample/PSAM1LIB.pli": "ba3376938094",
       "pli/zopeneditor_sample/PSAM2.pli": "46516a33ff1d",
       "powershell/PowerToys/BuildSparsePackage.ps1": "149126cdad4b",
-      "powershell/PowerToys/Check preview handler registration.ps1": "407716259195",
       "powershell/PowerToys/Delete-Worktree.ps1": "029dfdb41e46",
       "powershell/core/PowerShell__build.psm1": "0d7e22a2e084",
       "powershell/core/build.psm1": "0d7e22a2e084",
@@ -14187,7 +14186,7 @@
       "Directory Groups": 447,
       "Functions": 66716,
       "Inbound Dependencies": 965,
-      "Outbound Dependencies": 13978
+      "Outbound Dependencies": 13977
     }
   }
 }

@@ -309,3 +309,23 @@ def test_dli_faults_need_an_ims_section():
     case = {k: v for k, v in _case().items() if k != "ims"}
     with pytest.raises(ec.Unsupported, match='no "ims" section'):
         ec.dli_fault_lines(case, {"name": "s", "dli_faults": [{"op": "GU", "status": "GE"}]})
+
+
+def test_the_databases_a_task_leaves_are_compared_byte_for_byte():
+    """#11193: a DLI-DBS event was paired by name and counted equal whatever the two databases held."""
+    cobol = [{"event": "DLI-DBS", "dbs": {"DBPAUTP0": "0001", "DBONLYC": "01"}}]
+    out = ec.compare_events(cobol, [{"event": "DLI-DBS", "dbs": {"DBPAUTP0": "0002", "DBONLYJ": "01"}}])
+    assert [f["field"] for f in out["diffs"][0]["fields"]] == ["dbs.DBONLYC", "dbs.DBONLYJ", "dbs.DBPAUTP0"]
+    assert ec.compare_events(cobol, [dict(cobol[0])])["equal"] == 1
+
+
+@pytest.mark.parametrize(
+    ("event", "field"),
+    [("VERIFY-PASSWORD", "userid"), ("CANCEL", "reqid"), ("ENQ", "resp2"), ("RETURN", "resp2"),
+     ("RETRIEVE", "length"), ("RETRIEVE", "rtransid"), ("RETRIEVE", "rtermid")],
+)  # fmt: skip
+def test_a_field_both_sides_record_is_compared(event, field):
+    """#11193: each of these was recorded by both runtimes and compared by neither."""
+    out = ec.compare_events([{"event": event, field: 1}], [{"event": event, field: 2}])
+    assert [f["field"] for f in out["diffs"][0]["fields"]] == [field]
+    assert ec.compare_events([{"event": event, field: 1}], [{"event": event, field: 1}])["equal"] == 1

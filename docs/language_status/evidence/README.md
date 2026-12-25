@@ -32,14 +32,14 @@ One record per ported program (#4048): docs/language_status/evidence_records.md 
 | [DFSORTST](carddemo-sort-prtcatbl.md) | carddemo-sort-prtcatbl | batch | proven, unapproved |  | 1 | 1/1 / 0/0 | - | 0 | - |
 | [DFSORTST](carddemo-sort-sorttest.md) | carddemo-sort-sorttest | batch | proven, unapproved |  | 2 | 1/1 / 0/0 | - | 0 | - |
 | [DFSORTST](carddemo-sort-tranrept.md) | carddemo-sort-tranrept | batch | proven, unapproved |  | 2 | 1/1 / 0/0 | - | 0 | - |
-| [COTRN02C](carddemo-tranadd.md) | carddemo-tranadd | cics | proven, unapproved |  | 78 | 18/18 / 72/75 | 70/91 / 70/73 | 0 | - |
+| [COTRN02C](carddemo-tranadd.md) | carddemo-tranadd | cics | proven, unapproved |  | 79 | 18/18 / 72/75 | 70/91 / 70/73 | 0 | - |
 | [COTRN00C](carddemo-tranlist.md) | carddemo-tranlist | cics | proven, unapproved |  | 38 | 16/16 / 96/101 | 66/91 / 66/79 | 0 | - |
 | [COTRN01C](carddemo-tranview.md) | carddemo-tranview | cics | proven, unapproved |  | 25 | 9/9 / 23/24 | 67/100 / 67/67 | 0 | - |
 | [CBTRN03C](carddemo-trnrpt.md) | carddemo-trnrpt | batch | proven, unapproved |  | 32 | 26/26 / 81/82 | 68/86 / 68/79 | 0 | - |
-| [COUSR01C](carddemo-useradd.md) | carddemo-useradd | cics | proven, unapproved |  | 26 | 9/9 / 20/21 | 63/98 / 63/64 | 0 | - |
-| [COUSR03C](carddemo-userdel.md) | carddemo-userdel | cics | proven, unapproved |  | 35 | 11/11 / 31/32 | 67/87 / 67/67 | 0 | - |
+| [COUSR01C](carddemo-useradd.md) | carddemo-useradd | cics | proven, unapproved |  | 27 | 9/9 / 20/21 | 63/98 / 63/64 | 0 | - |
+| [COUSR03C](carddemo-userdel.md) | carddemo-userdel | cics | proven, unapproved |  | 36 | 11/11 / 31/32 | 67/87 / 67/67 | 0 | - |
 | [COUSR00C](carddemo-userlist.md) | carddemo-userlist | cics | proven, unapproved |  | 74 | 16/16 / 95/100 | 381/507 / 381/381 | 0 | - |
-| [COUSR02C](carddemo-userupd.md) | carddemo-userupd | cics | proven, unapproved |  | 33 | 11/11 / 44/46 | 57/82 / 57/59 | 0 | - |
+| [COUSR02C](carddemo-userupd.md) | carddemo-userupd | cics | proven, unapproved |  | 34 | 11/11 / 44/46 | 57/82 / 57/59 | 0 | - |
 | [INQACC](cbsa-inqacc.md) | cbsa-inqacc | cics | proven, unapproved |  | 26 | 24/25 / 24/25 | 68/146 / 68/140 | 0 | - |
 | [UPDACC](cbsa-updacc.md) | cbsa-updacc | cics | proven, unapproved |  | 27 | 7/7 / 5/6 | 103/139 / 103/110 | 0 | - |
 | [LGAPDB01](genapp-lgapdb01.md) | genapp-lgapdb01 | cics | proven, unapproved |  | 16 | 7/7 / 29/31 | 58/137 / 58/129 | 0 | - |

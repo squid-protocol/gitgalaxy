@@ -50,13 +50,13 @@ def test_the_parts_partition_tests_cobol_mainframe():
     part = _jobs("mainframe-ground-truth.yml")["ground-truth-part"]
     assert "fromJSON(needs.plan.outputs.matrix" in part["strategy"]["matrix"]  # the plan job picks the layout (#5543)
     assert part["strategy"]["fail-fast"] is False
-    run = _steps(part)["Full-corpus differential and answer-key tests"]["run"]
+    step = _steps(part)["Full-corpus differential and answer-key tests"]
+    run = step["run"]
+    assert step["env"].items() >= {"MATRIX_PARTS": "${{ matrix.parts }}", "MATRIX_GROUP": "${{ matrix.group }}"}.items()
     pytest_line = " ".join(run[run.index("-m pytest") :].split("\\\n"))
     pytest_line = " ".join(pytest_line.split())
     assert "tests/cobol_mainframe/ " in pytest_line and "--ignore" not in pytest_line
-    assert (
-        "--splits ${{ matrix.parts }} --splitting-algorithm least_duration --group ${{ matrix.group }}" in pytest_line
-    )
+    assert '--splits "${MATRIX_PARTS}" --splitting-algorithm least_duration --group "${MATRIX_GROUP}"' in pytest_line
     assert part["name"] == "ground-truth part ${{ matrix.shard }}"  # ci_digest.PARTS matches "ground-truth part N/M"
 
 

@@ -29,6 +29,9 @@ on:
       - "!gitgalaxy/cobol_to_java_controller.py"
       - "!**/*.md"
 
+permissions:
+  contents: read
+
 concurrency:
   # One run per workflow per PR (or per ref outside a PR). Without this, a PR
   # that picks up several labels in one `gh pr create` starts a separate,
@@ -98,7 +101,9 @@ jobs:
       - name: Check the LANGUAGE_CRUCIBLE_REF repository variable against the manifest
         # No workflow reads the variable any more (tests/crucible_pins.toml is the only source); this
         # only warns when a leftover variable disagrees. Add --strict to make a mismatch fail.
-        run: python3 gitgalaxy/tests/tools/crucible_pins.py check-var "${{ vars.LANGUAGE_CRUCIBLE_REF }}"
+        run: python3 gitgalaxy/tests/tools/crucible_pins.py check-var "${VARS_LANGUAGE_CRUCIBLE_REF}"
+        env:
+          VARS_LANGUAGE_CRUCIBLE_REF: ${{ vars.LANGUAGE_CRUCIBLE_REF }}
 
       - name: Run Golden Crucible Test (${{ matrix.mode }})
         run: |

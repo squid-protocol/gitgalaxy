@@ -53,7 +53,7 @@ jobs:
       - name: Semantic diff of the ground truth
         run: |
           python tests/tools/ground_truth_diff.py \
-            --base "origin/${{ github.base_ref }}" --head HEAD \
+            --base "origin/${GITHUB_BASE_REF}" --head HEAD \
             --summary "$GITHUB_STEP_SUMMARY"
           {
             echo ""

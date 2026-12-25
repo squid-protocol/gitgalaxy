@@ -1,6 +1,40 @@
 # zizmor configuration (also read through Muninn).
+# Each entry is a finding someone read and accepted, for one file. A new workflow gets no exception by default, so the
+# same finding in a new file fails the PR.
 rules:
   cache-poisoning:
     ignore:
       # The tag-triggered PyPI publish workflow uses no dependency cache.
       - publish.yml
+      # Test grids that also run on release tags. They hold no write token and publish nothing.
+      - full-suite-gate.yml
+      - os-smoke-grid.yml
+  dangerous-triggers:
+    ignore:
+      # Each checks out main only and reads the pull request (or the finished run) as data, never as code.
+      - dependabot-relock.yml
+      - main-watch.yml
+      - publish-assess-check.yml
+      - shepherd-event.yml
+      - shepherd-reconcile.yml
+  bot-conditions:
+    ignore:
+      # Tests the pull request's author as well as github.actor; the actor test only stops it retriggering itself.
+      - dependabot-relock.yml
+  github-app:
+    ignore:
+      # The squid-shepherd App's token takes every permission the installation has. Narrowing each job's token needs a
+      # per-job audit of what it calls (a missing permission stops merges), so it is tracked, not done here.
+      - canary-control.yml
+      - dependabot-relock.yml
+      - evidence-refresh.yml
+      - family-validity-refresh.yml
+      - flake-history.yml
+      - post-merge.yml
+      - release-crucible-archive.yml
+      - shepherd-event.yml
+      - shepherd-reconcile.yml
+  self-repository:
+    ignore:
+      # `uses: ./` runs this repo's own action from the checked-out commit, which is what these gates test.
+      - gitgalaxy.yml

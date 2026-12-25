@@ -238,6 +238,19 @@
     }
    ],
    "why": "#11193: five zeros are not equal to the literal 0 as characters, so the frequency is kept and every summary takes a CHKP"
+  },
+  {
+   "name": "thousandth-checkpoint",
+   "sysin": "13 0000  00001 N",
+   "plan": [
+    {
+     "dd": "DLI",
+     "op": "GN",
+     "nth": 1010,
+     "status": "AM"
+    }
+   ],
+   "why": "#11193: a checkpoint after every summary (frequency 0000 and a blank) rereads the first one, so the 1000th CHKP reaches the display frequency 00001"
   }
  ]
 }

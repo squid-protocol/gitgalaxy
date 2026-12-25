@@ -222,9 +222,11 @@ def model_pct(row: dict) -> int:
 def _model_tip(lang: str, rule: str, row: dict) -> str:
     lo, hi = (round(100 * v) for v in row["range95"])
     thin = "" if model_quotable(row) else "; indicative only (under 30 lines or no audit of this language)"
+    checked = f"; checked on engine {row['checked_on']}" if row.get("checked_on") else ""
     return (
-        f"{lang} / {rule}: model-judged audit (SOP-005): {row['real']} of {row['n']} counted lines right (95% range {lo}-{hi}%), "
-        f"{round(100 * row['corrected_precision'])}% after the audit correction; false alarms only, misses not measured{thin}"
+        f"{lang} / {rule}: model-judged audit (SOP-005): {row['real']} of {row['n']} sampled lines (one per file) right "
+        f"(95% range on that share {lo}-{hi}%), "
+        f"{round(100 * row['corrected_precision'])}% after the audit correction; false alarms only, misses not measured{thin}{checked}"
     )
 
 
@@ -235,7 +237,8 @@ def _model_box(p: list[str], x: float, y: float, w: float, h: float, row: dict, 
     else:
         style, cls = f'fill="#0f1117" stroke="{NEUTRAL}" stroke-width="1"', "modelt"  # opaque: readable on a bright parser cell
     p.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {style}><title>{escape(tip)}</title></rect>')
-    p.append(f'<text class="{cls}" x="{x + w / 2}" y="{text_y}">{model_pct(row)}m</text>')
+    text = f"{model_pct(row)}m" if model_quotable(row) else f"{row['real']}/{row['n']}"
+    p.append(f'<text class="{cls}" x="{x + w / 2}" y="{text_y}">{text}</text>')
 
 
 def cell_state(
@@ -254,7 +257,8 @@ def cell_state(
         return ("empty" if cell_score(cell) is None else "scored"), cell
     if rule in (planted or {}).get(lang, {}):
         return "planted", None
-    if rule in (model or {}).get(lang, {}):
+    row = (model or {}).get(lang, {}).get(rule)
+    if row is not None and (model_quotable(row) or rule not in (decoys or {}).get(lang, {})):
         return "model", None
     if rule in (decoys or {}).get(lang, {}):
         return "decoy", None
@@ -287,11 +291,16 @@ def summary(
                 scored_fams.add(fam.key)
             elif state == "empty" and fam.key in planted.get(lang, {}):
                 empty_with_planted += 1  # parser saw nothing to score, but the planted-construct test ran there
-            elif state == "empty" and fam.key in model.get(lang, {}):
-                counts["model"] += 1
-                counts["empty"] -= 1
             elif state == "empty" and fam.key in decoys.get(lang, {}):
                 empty_with_decoy += 1  # parser saw nothing to score, but the decoy test did run there
+    indicative = 0
+    for lang, fams in model.items():
+        for key, row in fams.items():
+            if not model_quotable(row):
+                indicative += 1
+                if cell_state(lang, key, defined, cells, decoys, planted, model)[0] == "model":
+                    counts["model"] -= 1
+                    counts["untested"] += 1
     decoy_only = counts["decoy"] + empty_with_decoy
     planted_n = counts["planted"] + empty_with_planted
     defined_n = counts["scored"] + counts["empty"] + counts["untested"] + counts["decoy"] + counts["planted"] + counts["model"]
@@ -301,6 +310,7 @@ def summary(
         "decoy_only": decoy_only,
         "planted_only": planted_n,
         "model_only": counts["model"],
+        "indicative": indicative,
         "tested": counts["scored"] + decoy_only + planted_n + counts["model"],
         "untested_any": defined_n - counts["scored"] - decoy_only - planted_n - counts["model"],
         "languages": len(languages),
@@ -346,7 +356,7 @@ _STYLE = """<style>
   .side { font-size: 7px; font-weight: 700; fill: #c9d1d9; opacity: 0.85; }
   .plantd { font-size: 9px; font-weight: 700; fill: #0f1117; text-anchor: middle; }
   .sided { font-size: 7px; font-weight: 700; fill: #0f1117; opacity: 0.8; }
-  .modelt { font-size: 9px; font-weight: 700; font-style: italic; fill: #c9d1d9; text-anchor: middle; }
+  .modelt { font-size: 8px; font-weight: 700; font-style: italic; fill: #c9d1d9; text-anchor: middle; }
   .dim { font-size: 11px; fill: #56606f; text-anchor: middle; }
   .note { font-size: 10px; fill: #c3c2b7; }
   .big { font-size: 11px; font-weight: 600; fill: #f0efec; }
@@ -444,7 +454,8 @@ def render_summary_svg(
     left, label_w, cw, ch, cgap = 16, 188, 40, 18, 2
     # a parser cell that also has a planted-construct score (SOP-004) shows both: the parser number on top, a green strip along the bottom with the planted number
     both = any(
-        st == "scored" and (fam.key in planted.get(lang, {}) or fam.key in model.get(lang, {}))
+        (st == "scored" and fam.key in planted.get(lang, {}))
+        or (st in ("scored", "empty", "decoy", "planted") and fam.key in model.get(lang, {}))
         for _m, fam, got in rows
         for lang, (st, _c) in got.items()
     )
@@ -471,7 +482,7 @@ def render_summary_svg(
     parts = (
         (s["scored"], PARSER_BLUE, "measured against a parser"),
         (s["planted_only"], PLANTED_GREEN, "planted-construct test (SOP-004)"),
-        (s["model_only"], MODEL_AMBER, "model-judged (SOP-005; grey outline until 30 lines)"),
+        (s["model_only"], MODEL_AMBER, "model-judged (SOP-005)"),
         (s["decoy_only"], NEUTRAL, "spec-grade decoy test only (SOP-002)"),
         (s["untested_any"], TRACK, "not tested yet, or first-pass decoy only"),
     )
@@ -534,11 +545,12 @@ def render_summary_svg(
                 if cw >= 30:
                     p.append(f'<text class="sided" x="{x0 + 3}" y="{y + 8}">{row["side"]}</text>')
                 _strips(p, x0, y, cw, ch, lang, fam.key, {}, model)
-            elif state in ("model", "empty") and fam.key in model.get(lang, {}):
+            elif state == "model":
                 row = model[lang][fam.key]
                 _model_box(p, x0 + 0.5, y + 0.5, cw - 1, ch - 1, row, _model_tip(lang, fam.key, row), y + 13, cw < 30)
             elif state == "empty":
                 p.append(f'<text class="dim" x="{x0 + cw / 2}" y="{y + 13}">\N{EN DASH}</text>')
+                _strips(p, x0, y, cw, ch, lang, fam.key, {}, model)
             elif state == "decoy" and _quotable(decoys[lang][fam.key]):
                 dec = decoys[lang][fam.key]
                 p.append(
@@ -547,6 +559,7 @@ def render_summary_svg(
                 p.append(
                     f'<text class="{"numd" if cw >= 22 else "sided"}" x="{x0 + cw / 2}" y="{y + 13}">{decoy_gate_pct(dec)}</text>'
                 )
+                _strips(p, x0, y, cw, ch, lang, fam.key, {}, model)
             elif (
                 state in ("untested", "decoy", "planted", "model") and i < n_parser
             ):  # a tier-1 decoy cell is drawn like not tested: too light to quote
@@ -557,9 +570,9 @@ def render_summary_svg(
         "R = the family misses constructs the parser sees; P = it fires where the parser sees none. \u2020 corpus not pinned (exploratory).",
         f"Dashed grey italic: under {SMALL_N} functions. \N{MIDDLE DOT} not tested yet. \N{EN DASH} tested, construct never occurs. Rows best first.",
         "Light green cell = a planted-construct test (SOP-004), no parser: R / P = the weaker side, the number is its score. Grey cell = a spec-grade decoy test (SOP-002) only; the number is the % of its checks passed.",
-        "Green strip with * under a parser number = the SOP-004 planted-test score for the same cell. Narrow columns at the right: languages with only a SOP-004 or SOP-002 test.",
-        "A number with m = SOP-005: share of counted lines in real code a model judged right. False alarms only, misses not measured.",
-        "  Amber = 30 or more lines and that language audited. Grey outline = thinner: indicative, not to be quoted.",
+        "Green strip with * under a parser number = the SOP-004 planted-test score for the same cell. Narrow columns at the right: languages with no parser score.",
+        "SOP-005: sampled lines of real code (one per file) a model judged. False alarms only, misses not measured.",
+        f"  Grey outline, right/judged: indicative, not quoted, not counted as tested ({s['indicative']} cells). Amber % = 30+ lines and language audited.",
         "Dark = not tested, or only a first-pass decoy test (SOP-001), which is too light to quote.",
         "Draft = the family's contract is a draft.",
     )
@@ -595,7 +608,7 @@ LADDER_ITEMS = (
     ),
     (
         MODEL_AMBER,
-        "Amber, SOP-005 model-judged audit: real counted lines judged against the contract. False alarms only; grey outline when thin.",
+        "Amber, SOP-005 model-judged audit: real counted lines judged against the contract. False alarms only. Grey outline = thin, indicative.",
     ),
     (
         PLANTED_GREEN,
@@ -682,7 +695,7 @@ def render_matrix_svg(
     order = _order(languages, families, defined, cells)
     model = model or {}
     s = summary(families, languages, defined, cells, decoys, planted, model)
-    left, label_w, top = 16, 176, 292
+    left, label_w, top = 16, 176, 310
     grid_x = left + label_w
     rows: list[tuple[str, Family | str]] = []
     last = None
@@ -721,15 +734,15 @@ def render_matrix_svg(
             "planted-construct test (SOP-004), more rigorous: light green; a green corner on a parser cell = both",
             False,
         ),
-        (MODEL_AMBER, "model-judged (SOP-005): amber; grey outline or grey corner = under 30 lines or unaudited", False),
+        (MODEL_AMBER, "model-judged (SOP-005): amber; grey outline or corner = indicative", False),
         (MATRIX_COLOR["empty"], "parser: construct never seen", True),
         (MATRIX_COLOR["na"], "N/A: no rule", False),
     )
-    for row, items in ((ly + 20, legend2[:2]), (ly + 38, legend2[2:4]), (ly + 56, legend2[4:])):
+    for row, items in ((ly + 20, legend2[:2]), (ly + 38, legend2[2:3]), (ly + 56, legend2[3:4]), (ly + 74, legend2[4:])):
         _legend_row(p, lx, row, items)
-    _ladder_legend(p, lx, ly + 90)
+    _ladder_legend(p, lx, ly + 108)
     p.append(
-        f'<text class="legend" x="{lx}" y="{ly + 154}">Parser cells: colour = the lower of recall and precision. Faded: under {SMALL_N} functions. Hatched: corpus not pinned (exploratory).</text>'
+        f'<text class="legend" x="{lx}" y="{ly + 172}">Parser cells: colour = the lower of recall and precision. Faded: under {SMALL_N} functions. Hatched: corpus not pinned (exploratory).</text>'
     )
     for i, lang in enumerate(order):
         cx = grid_x + i * PITCH + CELL / 2

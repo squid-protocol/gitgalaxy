@@ -94,7 +94,9 @@ and the judge's catch rate for false alarms is `r · a_fa / r_corr`.
 **Per-language correction** (B3, replaces v2's per-cell audit). One run-wide audit is dominated by the common languages, so a
 quotable cell is corrected with `a_fa` and `m_real` from an audit of **its own language**: 50 `false_alarm` and 50 `real`
 verdicts drawn across that language's families (all of them where a language has fewer), with the same gates as section 5.
-A language that fails a gate has no quotable cell. Judge error also varies by family inside a language; that is not measured,
+A side with fewer than 50 verdicts is audited whole; under 20 on a side, the language has no quotable cell.
+A language that fails a gate has no quotable cell. **Required before any amber cell:** an interval that resamples the audit labels
+and the repositories together (the exporter's range today is Wilson on the raw share only). Judge error also varies by family inside a language; that is not measured,
 and is a stated limit.
 
 **What the judge does not know.** Where the contract is ambiguous (is Rust `const` a lock? is a first assignment a mutation?),
@@ -102,7 +104,7 @@ its verdict is a reading, not a ruling. Section 6 sends those questions to the o
 
 ## 5. Procedure
 
-1. **Collect:** `./engpy.sh radar.py collect-all --run <run> --per-cell 15 --max-files 600`.
+1. **Collect:** `./engpy.sh radar.py collect-all --run <run> --per-cell 30 --max-files 600`.
    - Hits go to `hits.jsonl`, with the contract sentence copied in from `signal_contracts.CONTRACTS`.
    - Families of phase `structure` are left out: their parser oracles already score them.
    - Write `manifest.json` (A2).
@@ -134,18 +136,22 @@ its verdict is a reading, not a ruling. Section 6 sends those questions to the o
   | Cell | Drawn as | Number shown |
   |---|---|---|
   | 30 or more judged lines **and** its language audited and passing | amber | audit-corrected share of counted lines that are right |
-  | anything thinner or unaudited | grey outline | plain share the judge found right; **indicative, never quoted** |
+  | anything thinner or unaudited | grey outline | right/judged, such as `9/12`; **indicative, never quoted, not counted as tested** |
 
-  Every number carries the suffix `m`, and its hover card gives the line count, the 95% range and the corrected figure.
-- **Rank.** Parser, then SOP-004, then SOP-005, then the decoy tests (SOP-002, SOP-001). SOP-005 never changes or replaces a
+  An amber number carries the suffix `m`. The hover card gives the counts, the 95% range **of the raw share**, the corrected figure and the
+  engine the cell was checked on. The share is of **sampled lines, one per file per family**, not of all counted lines.
+- **Rank.** Parser, then SOP-004, then SOP-005, then the decoy tests (SOP-002, SOP-001). A thin SOP-005 cell ranks **below** a decoy result and never replaces it. SOP-005 never changes or replaces a
   parser or SOP-004 score: beside one it is a small second mark. It measures false alarms only, so a rule that never fires
   would look perfect. Where it disagrees with a parser, that is a question to investigate, and either side can be wrong.
 - **Sample size** (B4): a run made for the chart uses `--per-cell 30`.
 - **Values from an older engine** (B5). A cell judged on an earlier engine is shown only if it is still believed correct:
-  every judged line is still counted by the current engine, **and** the rule patterns mapped to that family in that language
-  are identical. A cell failing either is dropped, not edited. Runs on disjoint files are pooled per cell (B6).
-  Known limits: a change outside the patterns (detector logic, the literal shield) that *adds* hits is not detected; and cells
+  every judged line is still counted by the engine **at the time of export** (not rechecked until the next export), **and** the rule patterns mapped to that family in that language
+  are identical. A cell failing either **in any run** is dropped whole, not edited. Runs on disjoint files are pooled per cell (B6),
+  with repeated lines removed and at most 6 lines per repository (B9).
+  Known limits: a change outside the patterns (detector logic, the literal shield) that *adds* hits is not detected, nor are hits the engine adds outside the rule patterns; contract sentences are not compared; and cells
   whose rules were fixed drop out, so what survives leans towards rules nobody has worked on.
+- **Contract disputes** count against a rule until the owner rules (for example constructor field initialisation as
+  `state_mutation` in Java), so such a cell is not evidence of an engine bug by itself.
 - **What leaves the suite** (B7): counts only. No repository names, paths or code.
 - **The goal** (#8863): every `(language, family)` cell with enough real hits carries an SOP-005 result. SOP-004 everywhere
   remains a goal beside it: it finds constructs that real code rarely uses, and it measures misses.
@@ -211,5 +217,18 @@ update the justification record in the same PR.
 | B6 | Runs on disjoint files pool per cell | all1 and all2 share no file |
 | B7 | Only counts are committed | The suite holds paths and code; the repository is public |
 
-The first chart data is all1 and all2 pooled: 365 cells in 12 languages, none with 30 lines, so all are grey outlines.
+**Reconciliation of the two independent reviews (2026-12-25).** A statistics review and a code and chart review, on two
+models. Both are Claude, so they are not independent of each other in the way two model families would be.
 
+| # | Finding | Resolution |
+|---|---|---|
+| B8 | The `>>>` hit marker read as a Python REPL prompt: 19 false "false alarm" verdicts in all1 and all2 | Marker is now `[HIT]` (prompt `signal-v2`; 18 of the 19 then judged real). **Python withheld** until re-judged and re-audited |
+| B9 | all1 predates the repeat-line and per-repo limits | Applied across the pooled lines |
+| B5 | A cell survived on one run after failing in another; the check is export-time only and misses added hits | Cell dropped whole; limits stated |
+| B2 | Figure replaced parser "never occurs" cells; amber bar with no amber cell; thin cells read as scores and outranked decoys | Fixed as the table above says |
+| - | Range belongs to the raw share; audit gate is weak for small languages | Labelled; minimum audit size set; bootstrap required before any amber cell |
+
+Survivors look better than what was dropped (raw false-alarm rate about 12% against 24% when first measured by the reviewer),
+so surviving cells are never averaged into a language or overall figure.
+
+The first chart data is all1 and all2 pooled, Python withheld, no cell with 30 lines, so all are grey outlines.

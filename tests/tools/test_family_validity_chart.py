@@ -498,5 +498,9 @@ def test_model_judged_cells_rank_under_a_planted_test_and_stay_grey_until_quotab
     assert fvc.cell_state(lang, fam, DEFINED, {}, {}, {}, model)[0] == "model"
     assert fvc.cell_state(lang, fam, DEFINED, {}, {}, {lang: {fam: {}}}, model)[0] == "planted"
     svg = fvc.render_summary_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, model=model)
-    assert ">25m</text>" in svg and "indicative only" in svg
+    assert ">3/12</text>" in svg and "indicative only" in svg
+    assert fvc.summary(FAMILIES, LANGUAGES, DEFINED, {}, model=model)["model_only"] == 0  # thin: shown, not counted as tested
+    dec = {lang: {fam: {}}}
+    assert fvc.cell_state(lang, fam, DEFINED, {}, dec, {}, model)[0] == "decoy"  # thin never replaces a decoy result
+    assert fvc.cell_state(lang, fam, DEFINED, {}, dec, {}, {lang: {fam: full}})[0] == "model"
     assert "model-judged" in fvc.render_matrix_svg(FAMILIES, LANGUAGES, DEFINED, CELLS, DECOYS, model=model)

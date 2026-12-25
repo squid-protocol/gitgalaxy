@@ -675,10 +675,42 @@ id = "CALL-ZIG-048"
 kind = "call"
 title = "call through an import const not named like its file"
 shape = "call:selector+in-function"
-status = "gap"
-issue = 10711
+status = "supported"
 expect = ["src/main.zig:go -> src/helper.zig:run"]
-observed = []
 [case.files]
 "src/main.zig" = "const lib = @import(\"helper.zig\");\n\npub fn go() i32 {\n    return lib.run();\n}\n"
 "src/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-049"
+kind = "call"
+title = "the import const picks its own file among two same-named functions"
+shape = "call:selector+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/sub/helper.zig:run"]
+[case.files]
+"src/main.zig" = "pub const lib = @import(\"sub/helper.zig\");\nconst other = @import(\"near.zig\");\n\npub fn go() i32 {\n    return lib.run();\n}\n"
+"src/sub/helper.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+"src/near.zig" = "pub fn run() i32 {\n    return 1;\n}\n"
+
+[[case]]
+id = "CALL-ZIG-050"
+kind = "call"
+title = "a type function's result method through an import const"
+shape = "call:chained+in-function"
+status = "supported"
+expect = ["src/main.zig:go -> src/generic.zig:Box", "src/main.zig:go -> src/generic.zig:make"]
+[case.files]
+"src/main.zig" = "const lib = @import(\"generic.zig\");\n\npub fn go() i32 {\n    return lib.Box(i32).make();\n}\n"
+"src/generic.zig" = "pub fn Box(comptime T: type) type {\n    return struct {\n        pub fn make() T {\n            return 1;\n        }\n    };\n}\n"
+
+[[case]]
+id = "CALL-ZIG-051"
+kind = "call"
+title = "a member import const is not its file's module"
+shape = "call:selector+in-function"
+status = "supported"
+expect = []
+[case.files]
+"src/main.zig" = "const Thing = @import(\"helper.zig\").Thing;\n\npub fn go() i32 {\n    return Thing.run();\n}\n"
+"src/helper.zig" = "pub const Thing = @TypeOf(1);\n\npub fn run() i32 {\n    return 1;\n}\n"

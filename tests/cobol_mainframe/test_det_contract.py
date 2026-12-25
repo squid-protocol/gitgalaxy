@@ -272,6 +272,17 @@ def test_class_sweep_every_carddemo_record_displayed_twice_is_curated() -> None:
     assert have and have == listed
 
 
+def test_class_sweep_every_carddemo_one_digit_page_counter_is_curated() -> None:
+    root = _corpus(CARDDEMO)
+    have = {
+        p.relative_to(root).as_posix()
+        for p in root.rglob("*.cbl")
+        if re.search(r"SCREEN-NUM\s+PIC\s+9\(1\)", K._code_text(read_source(p).text)[0], re.I)
+    }
+    listed = {s["source"] for i, s in SITES if i == "one-digit-page-counter-wraps"}
+    assert have and have == listed
+
+
 def test_every_abend_time_witness_runs_on_a_clock_that_shows_the_quirk() -> None:
     # HH:MM:MM and HH:MM:SS read the same when the pinned minutes equal the seconds
     for case in {s["case"] for i, s in SITES if i == "cbsa-abend-time-minutes-twice"}:

@@ -33,6 +33,8 @@ SCENARIOS = [
     "read-xref-io-error", "read-acct-io-error", "read-cust-io-error", "no-trigger-data", "no-reply-queue",
     "gu-summary-bad-status", "repl-summary-fails", "request-longer-than-buffer", "schd-held-after-term",
     "open-request-queue-fails", "get-request-fails", "close-request-queue-fails", "five-hundred-one-requests",
+    "amount-at-summary-available", "over-summary-available", "over-account-available", "two-new-summaries",
+    "clock-with-hundredths",
 ]  # fmt: skip
 
 

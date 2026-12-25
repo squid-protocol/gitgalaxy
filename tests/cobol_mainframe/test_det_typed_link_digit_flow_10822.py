@@ -1,5 +1,5 @@
-"""#10822: a LINKed callee leaves the caller's unsigned DISPLAY number typed where every MOVE it makes into it is
-proven to write digits: a constant part of the item, and a sender that holds digits on every path to the MOVE."""
+"""#10822: a LINKed callee leaves the caller's unsigned DISPLAY number typed where every MOVE or STRING it makes into it
+is proven to write digits: a constant part of the item, and a sender that holds digits on every path to the MOVE."""
 
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ RECORDS = (
     "       01 WS-ABS                 PIC S9(15) COMP-3.\n"
     "       01 WS-AT                  PIC 9.\n"
     "       01 WS-RESP                PIC S9(8) COMP.\n"
+    "       01 WS-RIGHT               PIC X(4) JUSTIFIED VALUE SPACES.\n"
 )
 AREA = "          05 COMM-NUM              PIC 9(4).\n          05 COMM-TEXT             PIC X(4).\n"
 NUM = (0, 4)
@@ -168,3 +169,61 @@ def test_a_forward_go_to_carries_the_digits(tmp_path: Path, program: tuple[str, 
 )
 def test_any_other_go_to_keeps_the_bytes(tmp_path: Path, program: tuple[str, str]) -> None:
     assert NUM not in _numbers(tmp_path, *program)
+
+
+def _string(senders: str, into: str = "COMM-NUM", tail: str = "") -> str:
+    return f"           STRING {senders}\n               INTO {into}{tail}\n"
+
+
+DATE_PARTS = "WS-DATE(1:2) WS-DATE(4:2)\n               DELIMITED BY SIZE"
+SIZE = " DELIMITED BY SIZE"
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        FORMAT + _string(DATE_PARTS),
+        FORMAT + _string("WS-DATE(7:4)" + SIZE),
+        _string("'12' '34'" + SIZE),
+        _string("WS-SEEDED" + SIZE),
+        _string("'123456'" + SIZE),  # cut at the receiver
+        _move("'1234'") + _string("'12'" + SIZE),  # the bytes past the senders are as they were
+        _move("'1234'", "WS-TEXT") + _string("'12'" + SIZE, "WS-TEXT") + _move("WS-TEXT"),
+        _move("'12'", "COMM-NUM(3:2)") + _string("'12'" + SIZE),
+    ],
+)  # fmt: skip
+def test_a_string_of_digits_keeps_the_number(tmp_path: Path, body: str) -> None:
+    assert NUM in _numbers(tmp_path, body)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        _string("'AB'" + SIZE),
+        _string("SPACES" + SIZE),
+        _string("'12' WS-TEXT" + SIZE),
+        _string("WS-BIN" + SIZE),
+        _string("WS-ABS" + SIZE),
+        _string("WS-NUM" + SIZE),  # holds no digits yet
+        _string("WS-DATE" + SIZE),
+        "           IF WS-AT = 1\n" + _move("1", "WS-NUM") + "           END-IF\n" + _string("WS-NUM" + SIZE),
+        _move("1", "WS-NUM")
+        + "           PERFORM UNTIL WS-AT = 1\n"
+        + _string("WS-NUM" + SIZE)
+        + _move("WS-TEXT", "WS-NUM")
+        + "           END-PERFORM\n",
+        _string("'1234' DELIMITED BY SPACE"),
+        _string("'1234' DELIMITED BY '3'"),
+        _string("'1234'" + SIZE, tail=" WITH POINTER WS-AT"),
+        _string("'1234'" + SIZE, tail="\n               ON OVERFLOW CONTINUE\n           END-STRING"),
+        _string("'12'" + SIZE, "COMM-NUM(3:2)"),
+        _string("'1234'" + SIZE, "WS-RIGHT") + _move("WS-RIGHT"),
+        _move("'1234'", "COMM-TEXT") + _string("COMM-TEXT" + SIZE),  # a LINKAGE sender
+    ],
+)  # fmt: skip
+def test_any_other_string_keeps_the_bytes(tmp_path: Path, body: str) -> None:
+    assert NUM not in _numbers(tmp_path, body)
+
+
+def test_one_unproven_string_loses_the_number(tmp_path: Path) -> None:
+    assert NUM not in _numbers(tmp_path, _string("'1234'" + SIZE) + _string("WS-TEXT" + SIZE))

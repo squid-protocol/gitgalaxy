@@ -32,16 +32,17 @@ _C_STMT_STARTS = r"^|[;{}]|(?<!:):(?!:)|\b(?:else|do)\b"
 _C_CHAIN = r"(?:(?:\.|->)" + _C_ID + r"|\[[^\]\n]{0,80}\])"
 _C_ASSIGN = r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
 _C_PAREN = r"\((?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,40}\)){0,40}\)){0,120}\)"
+# Two heads share one `=` tail, so the line gate (#3072) keeps `=` as this arm's literal, not `(`.
 # A bare lvalue: `x`, `*p`, `a.b->c[i]`, `Foo::bar`, `::g`. A trailing function qualifier
 # (`) const = 0;`) is not one.
-_C_NAMED_WRITE = (
+_C_NAMED_HEAD = (
     r"(?:" + _C_STMT_STARTS + r"|[(),])[ \t]*\**(?:::)?(?:" + _C_ID + r"::){0,8}"
-    r"(?!(?:const|noexcept|override|final)\b[ \t]*=[ \t]*(?:0|default|delete)\b)" + _C_ID + _C_CHAIN + r"*" + _C_ASSIGN
+    r"(?!(?:const|noexcept|override|final)\b[ \t]*=[ \t]*(?:0|default|delete)\b)" + _C_ID + _C_CHAIN + r"*"
 )
 # A parenthesized, cast or call-result lvalue: `(*p).x`, `((T *)t)->f`, `*(p + 1)`, `REF(o) += n`.
 # Never after `,`/`(`/`)`, where `int (*fp)(int) = NULL` would read as one; a macro that declares
 # (`DEFINE_X(a) = {`) and `Foo() = default;` are excluded.
-_C_TARGET_WRITE = (
+_C_TARGET_HEAD = (
     r"(?:"
     + _C_STMT_STARTS
     + r")[ \t]*\**(?:(?:::)?(?:"
@@ -53,11 +54,10 @@ _C_TARGET_WRITE = (
     + _C_PAREN
     + _C_CHAIN
     + r"{0,8}"
-    + _C_ASSIGN
-    + r"(?![ \t]*(?:\{|default\b|delete\b))"
+    + r"(?![ \t]*(?:[-+*/%&|^]|<<|>>)?=[ \t]*(?:\{|default\b|delete\b))"
 )
 _C_STEP_WRITE = r"[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]"
-_C_STATE_MUTATION = _C_NAMED_WRITE + r"|" + _C_TARGET_WRITE + r"|" + _C_STEP_WRITE
+_C_STATE_MUTATION = r"(?:" + _C_NAMED_HEAD + r"|" + _C_TARGET_HEAD + r")" + _C_ASSIGN + r"|" + _C_STEP_WRITE
 # #11123: the type of a cast to a function or array pointer (`void *(*)(void)`, `int (WINAPI *)(int)`, `char (*)[10]`): a
 # parenthesised `*` with no name is an abstract declarator, never an expression or a declaration
 _C_FNPTR_TYPE = (

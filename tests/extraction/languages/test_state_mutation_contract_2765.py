@@ -744,3 +744,29 @@ def test_state_mutation_parser_cell_forms(lang, source, expected):
 )
 def test_state_mutation_parser_cell_rules_are_redos_immune(lang, payload):
     assert_redos_immune(LANGUAGE_DEFINITIONS[lang]["rules"]["state_mutation"], payload)
+
+
+# The parser oracle counts the same sentence (#11125): a declaration, an initializer member and a discard are not writes.
+ORACLE_WRITES = {
+    "c": ("void M(int *p) { int x = 1; struct s v = { .a = 1 }; x = 2; *(p + 1) = 3; x++; (p)[0] += 1; }", 4),
+    "cpp": ("void M(T* p) { auto x = 1; x = 2; p->push_back(1); s.pop(); std::swap(a, b); v.size(); }", 4),
+    "csharp": (
+        "class C { void M() { var o = new Foo { A = 1 }; var p = q with { A = 2 }; x = 1; x++; l.Add(1); "
+        "F(ref a, out b); F(out var c); F(out _); d?.Sort(); } }",
+        6,
+    ),
+}
+
+
+@pytest.mark.parametrize("lang", ORACLE_WRITES)
+def test_parser_oracle_counts_the_same_writes(lang):
+    pytest.importorskip("tree_sitter_language_pack")  # the translator extra
+    tools = str(Path(__file__).resolve().parents[2] / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import family_oracle_ts
+
+    source, expected = ORACLE_WRITES[lang]
+    oracle = family_oracle_ts.get_oracle(lang)
+    node = next(n for (name, _line), n in oracle.index(source).items() if name == "M")
+    assert oracle.count(node)[0].get("mutation", 0) == expected

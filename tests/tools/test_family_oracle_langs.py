@@ -1068,17 +1068,6 @@ _MUTATIONS = [
         ),
         10,
     ),
-    # #11125: C, C++, C#. A declaration, an initializer member and a discard are not writes.
-    ("c", "void M(int *p) { int x = 1; struct s v = { .a = 1 }; x = 2; *(p + 1) = 3; x++; (p)[0] += 1; }", 4),
-    ("cpp", "void M(T* p) { auto x = 1; x = 2; p->push_back(1); s.pop(); std::swap(a, b); v.size(); }", 4),
-    (
-        "csharp",
-        (
-            "class C { void M() { var o = new Foo { A = 1 }; var p = q with { A = 2 }; x = 1; x++; l.Add(1); "
-            "F(ref a, out b); F(out var c); F(out _); d?.Sort(); } }"
-        ),
-        6,
-    ),
 ]
 
 

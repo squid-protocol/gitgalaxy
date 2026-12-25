@@ -27,6 +27,7 @@ class _Cics(_LenCics):
         cats = {"X8": "ALPHANUMERIC", "X4": "ALPHANUMERIC", "GRP": "GROUP", "N": "NUMERIC"}
         self.g.resolve = lambda ref: _Item(cats[ref.name])
         self.g.field_expr = lambda ref: f"f_{ref.name}"
+        self.g.operand = lambda ref: f"f_{ref.name}"  # #10822: a raw area only read
 
 
 def _cmd(text):

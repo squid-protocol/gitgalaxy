@@ -1033,7 +1033,7 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
 
     def require(exported: str, found: re.Match) -> None:
         """`exported` (`=`: the module itself) is the value of an inline `require`."""
-        spec, prop = found["spec"], found["prop"]
+        spec, prop = found.group("spec", "prop")
         if exported == "=" and not prop:  # `module.exports = require("x")` passes x's names on
             out[STAR_EXPORT_PREFIX + spec] = spec
         else:
@@ -1045,16 +1045,16 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
         names = [name or "=" for host, name in targets if name or host]
         if value := _CJS_VALUE.match(code, m.end()):
             for exported in names:
-                if value["spec"]:
+                if value.group("spec"):
                     require(exported, value)
                 else:
-                    add(exported, value["name"])
+                    add(exported, value.group("name"))
         elif "=" in names and code.startswith("{", m.end()):
             for item in _js_object_items(code, m.end() + 1):
                 key, colon, held = (part.strip() for part in item.partition(":"))
                 held = held if colon else key
                 if key.startswith("...") and (found := _CJS_ITEM_REQUIRE.fullmatch(item.strip()[3:])):
-                    if not found["prop"]:
+                    if not found.group("prop"):
                         require("=", found)
                 elif not _JS_NAME.fullmatch(key):
                     continue

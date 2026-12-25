@@ -9483,7 +9483,7 @@
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "98.12%",
+        "State Flux Exposure": "98.32%",
         "Tech Debt Exposure": "65.42%",
         "Testing Exposure": "35.35%",
         "Volatility Exposure": "0.0%"
@@ -9671,7 +9671,7 @@
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "43.75%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "80.31%",
+        "State Flux Exposure": "79.37%",
         "Tech Debt Exposure": "33.93%",
         "Testing Exposure": "50.57%",
         "Volatility Exposure": "0.0%"

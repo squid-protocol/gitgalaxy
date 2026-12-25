@@ -4861,7 +4861,7 @@
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 98.12,
+        "state_flux": 98.32,
         "tech_debt": 65.42,
         "verification": 35.35
       },
@@ -4975,7 +4975,7 @@
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 80.31,
+        "state_flux": 79.37,
         "tech_debt": 33.93,
         "verification": 50.57
       },

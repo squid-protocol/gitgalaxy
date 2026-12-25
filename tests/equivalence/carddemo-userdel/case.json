@@ -247,6 +247,24 @@
    }
   },
   {
+   "name": "pf3-linked-with-commarea",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "COADM01C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COUSR3A": {
+     "USRIDINI": "USER0004"
+    }
+   },
+   "link_entry": true,
+   "why": "#11193: the facade's byte-carrying LINK entry (PF3: XCTL), where the program name it registers is checked"
+  },
+  {
    "name": "pf3-back-to-admin-menu",
    "aid": "DFHPF3",
    "commarea": {

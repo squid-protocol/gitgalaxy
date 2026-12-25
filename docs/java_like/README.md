@@ -397,11 +397,15 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
   instruction, directive or storage macro the reader knows is listed as not recognised (IBM system macros with an
   effect the reader does not model, such as `ESTAE`, are among them). `AIF` / `AGO` outside a macro definition is listed
   as conditional assembly that is not evaluated: statements around it may not be assembled. An OPEN, CLOSE, GET or PUT
-  that takes its DCB from a register carries `dcb` and that DCB's attributes (schema 20) when the `LA` / `LAY` reaching
-  it loads a DCB. The walk back goes over unlabelled statements and operations known to leave the register alone only,
-  and is not taken when a COPY member or macro is unread or an address is written as an offset (`*+8`). Failing that, a
-  GET or PUT carries `candidates` when `LA` of a DCB is all that sets that register. A register loaded above a label (a
-  read loop's top) is not resolved. A locate-mode GET or PUT says register 1 holds the record's address.
+  that takes its DCB from a register carries `dcb` and that DCB's attributes (schema 21) when every path that reaches it
+  loads the same DCB with `LA` / `LAY`, or copies it from a register that does (`LR`, `LTR`, `LGR`). Values follow
+  fall-through and branches, and go into a subroutine called with `BAL` / `BAS` but not back from it. Nothing is known
+  at a label named other than as a branch target (an `EODAD` exit, `A(label)`, `LA`, `ENTRY`), after a call, or after
+  an operation not known to leave the register alone. `GET`, `PUT`, `OPEN`, `CLOSE`, `WTO` and `WTL` lose registers 0, 1,
+  14 and 15. A branch whose target is not one label (`B 4(14)`, a branch
+  table) makes every label unknown. No `dcb` is given when a COPY member or macro is unread or an address is written as
+  an offset (`*+8`). Failing that, a GET or PUT carries `candidates` when `LA` of a DCB is all that sets that register.
+  A locate-mode GET or PUT says register 1 holds the record's address.
 
 - **CALL phrases, dynamic names, the clock** (schema 14): `conditions` lists every phrase the CALL writes at its own
   level (ON and NOT ON, EXCEPTION or OVERFLOW). A dynamic CALL or CANCEL target that is a plain data name carries

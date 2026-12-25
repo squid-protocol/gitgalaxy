@@ -37,9 +37,7 @@ def _translate(tmp_path: Path, command: str, typed: bool = True) -> tuple[set[st
     dto = tmp_path / "proj/src/main/java/com/example/dto/contract"
     dto.mkdir(parents=True)
     (dto / "WsCa.java").write_text(_dto("WsCa", "WS-CA", "X(4)", "String", 4), encoding="utf-8")
-    (dto / "WsNum.java").write_text(
-        _dto("WsNum", "WS-NUM", "S9(7)", "Integer", 4, " COMP-3"), encoding="utf-8"
-    )
+    (dto / "WsNum.java").write_text(_dto("WsNum", "WS-NUM", "S9(7)", "Integer", 4, " COMP-3"), encoding="utf-8")
     (tmp_path / "DEMO.cbl").write_text(
         "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DEMO.\n       DATA DIVISION.\n"
         "       WORKING-STORAGE SECTION.\n"

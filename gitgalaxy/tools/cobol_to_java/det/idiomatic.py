@@ -1213,6 +1213,79 @@ def _packed_binary_receiver(receiver: str, declared: dict[str, tuple[str, int, b
     return spec
 
 
+_EDITED_DECL = re.compile(
+    r"^    private final Field (\w+) = (Field\.numericEdited\([\w.]+(?:\(\))?, \d+, .*\));$", re.MULTILINE
+)
+# The PICTURE shapes whose zero is written here: a floating sign, or a fixed sign either side of Z's and 9's.
+_EDITED_FLOATING = re.compile(r"(\+{2,}|-{2,})(9+(?:\.9+)?)")
+_EDITED_FIXED = re.compile(r"([+-]?)((?:Z[Z,]*)?)((?:9[9,]*)?(?:\.9+)?)([+-]?)")
+
+
+def _edited_zero(picture: str, blank_when_zero: bool) -> str | None:
+    """What a MOVE of zero writes into a numeric-edited item of ``picture`` (only ``9 Z + - , .``), or None to keep the
+    runtime. A PICTURE with no ``9`` is kept: IBM blanks it whole, the runtime does not."""
+    pic = re.sub(r"(.)\((\d+)\)", lambda m: m[1] * int(m[2]), picture.upper())
+    if not re.fullmatch(r"[9Z+\-,.]+", pic):
+        return None
+    if blank_when_zero:
+        return " " * len(pic)
+    if "9" not in pic:
+        return None
+    if m := _EDITED_FLOATING.fullmatch(pic):
+        symbol = "+" if m[1][0] == "+" else " "
+        return " " * (len(m[1]) - 1) + symbol + m[2].replace("9", "0")
+    m = _EDITED_FIXED.fullmatch(pic)
+    if m is None or (m[1] and m[4]):
+        return None
+    before, after = ("+" if sign == "+" else " " * len(sign) for sign in (m[1], m[4]))
+    return before + " " * len(m[2]) + m[3].replace("9", "0") + after
+
+
+def _edited_receiver(receiver: str, declared: dict[str, str]) -> tuple[int, str, bool] | None:
+    """``(width, picture, blank_when_zero)`` of a numeric-edited item, declared, inline or a ``pack_x()`` helper's, with
+    optional ``.at(...)``; None for anything else, a DECIMAL-POINT IS COMMA item included."""
+    if receiver.startswith("Field.numericEdited("):
+        expr, pos = receiver, _past_closing_paren(receiver, len("Field.numericEdited("))
+    else:
+        base = _OPERAND_BASE.match(receiver)
+        if base is None or base[0] not in declared:
+            return None
+        expr, pos = declared[base[0]], base.end()
+    end = _past_closing_paren(expr, len("Field.numericEdited("))
+    args = None if end is None else _split_top_level_args(expr[len("Field.numericEdited(") : end - 1])
+    if pos is None or args is None or len(args) != 5 or (expr is not receiver and end != len(expr)):
+        return None
+    if not args[2].isdigit() or args[4] not in ("true", "false") or not re.fullmatch(r'"[^"\\]*"', args[3]):
+        return None
+    while pos < len(receiver):
+        end = _past_closing_paren(receiver, pos + len(".at(")) if receiver.startswith(".at(", pos) else None
+        if end is None:
+            return None
+        pos = end
+    return int(args[2]), args[3][1:-1], args[4] == "true"
+
+
+def _edited_items(java: str) -> dict[str, str]:
+    """The ``Field.numericEdited(...)`` expression behind each declared item and ``pack_x()`` helper."""
+    items = {m[1]: m[2] for m in _EDITED_DECL.finditer(java)}
+    for m in _PACK_HELPER.finditer(java):
+        if m[2] in items:
+            items[f"{m[1]}()"] = items[m[2]]
+    for m in _PACK_VIEW_HELPER.finditer(java):
+        if m[2].startswith("Field.numericEdited("):
+            items[f"{m[1]}()"] = m[2]
+    return items
+
+
+def _edited_zero_put(receiver: str, declared: dict[str, str]) -> str | None:
+    """The plain write of a MOVE of zero into a numeric-edited ``receiver``, or None."""
+    spec = _edited_receiver(receiver, declared)
+    image = None if spec is None else _edited_zero(spec[1], spec[2])
+    if spec is None or image is None or len(image) != spec[0]:
+        return None
+    return f'{receiver}.putRaw("{image}".getBytes(CS))'
+
+
 # `g == null ? BigDecimal.ZERO : new BigDecimal(g.toString())`: how a DTO's numeric property is loaded.
 _NULL_ZERO_JOIN = " == null ? BigDecimal.ZERO : new BigDecimal("
 _LIST_ZERO_JOIN = " ? BigDecimal.ZERO : new BigDecimal("
@@ -1302,7 +1375,10 @@ def plain_number_move(java: str) -> tuple[str, int]:
     holds it and calls ``Cobol.move`` otherwise: ``moveDigits(a, b)`` for an unsigned DISPLAY integer (non-digits take
     the runtime's rule; ``moveDigits(a, b, max)`` when ``a`` has more digits than ``b``), ``moveBinary(a, b, min, max)`` for a binary integer (TRUNC decides
     past the PICTURE; an unsigned item drops the sign). An unsigned doubleword sender is kept: it does not fit a
-    long."""
+    long.
+
+    A constant zero into a numeric-edited item becomes ``b.putRaw(...)`` of what the PICTURE makes of zero."""
+    edited = _edited_items(java)
     constants = {m[1]: int(m[2]) for m in map(_INTEGER_CONSTANT.match, java.splitlines()) if m}
     declared = {
         m[1]: ("binary", int(m[2]), m[3] == "true") for m in map(_INTEGER_BINARY_DECL.match, java.splitlines()) if m
@@ -1346,6 +1422,8 @@ def plain_number_move(java: str) -> tuple[str, int]:
         value = int(literal[1]) if literal else constants.get(sender)
         if value is None:
             return item(sender, receiver)
+        if value == 0 and (put := _edited_zero_put(receiver, edited)) is not None:
+            return put
         spec = _integer_binary_receiver(receiver, declared)
         if spec is None or not (-(10 ** spec[0]) if spec[1] else -1) < value < 10 ** spec[0]:
             return None
@@ -1378,12 +1456,17 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
 
     A packed or binary item (#11689), declared or inline, takes any figurative over its bytes (``digits / 2 + 1`` packed;
     2, 4 or 8 binary). ZEROS into binary is all zero bytes; into packed, ``packedZero`` writes the zero digits and the
-    sign nibble. An edited or COMP-1 / COMP-2 receiver (the runtime converts) and every other receiver are kept."""
+    sign nibble.
+
+    A numeric-edited item (#11689) is filled with the byte too, except that ZEROS is edited: ``_edited_zero`` gives the
+    text for the PICTUREs it reads (``+99999`` is ``+00000``). Another PICTURE, a COMP-1 / COMP-2 receiver (the runtime
+    converts) and every other receiver are kept."""
     info = _byte_info(java)
     zoned = _zoned_items(java)
     converted = {
         m[1]: (m[2], int(m[3]), m[4] == "true") for m in map(_PACKED_BINARY_DECL.match, java.splitlines()) if m
     }
+    edited = _edited_items(java)
     filled_high = packed = False
 
     def plain(args: list[str]) -> str | None:
@@ -1411,6 +1494,10 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
                     return f"{args[1]}.putRaw(new byte[{width}])"
                 packed = True
                 return f"{args[1]}.putRaw(packedZero({width}, {'0x0C' if signed else '0x0F'}))"
+        elif shown := _edited_receiver(args[1], edited):
+            width = shown[0]
+            if name == "ZEROS":
+                return _edited_zero_put(args[1], edited)
         else:
             return None
         if char is None:

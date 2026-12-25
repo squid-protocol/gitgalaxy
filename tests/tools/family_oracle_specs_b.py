@@ -1105,6 +1105,8 @@ class BOracle(TreeSitterOracle):
             self.families += (fts.Family(*_PHP_TEST_FAMILY), fts.Family(*fts._FREEZE_FAMILY))
         if self.lang == "ruby":
             self.families += (fts.Family(*_RUBY_TEST_FAMILY),)
+        if self.lang in ("ruby", "bash"):
+            self.families += (fts.Family(*fts._FREEZE_FAMILY),)
         if self.lang in _MUTATION_SITES:
             self.families += (fts.Family(*fts._MUTATION_FAMILY),)
         self._php_file: tuple[bytes, _PhpTestFile] | None = None  # the last file read, by its bytes
@@ -1406,7 +1408,7 @@ class BOracle(TreeSitterOracle):
             written = _MUTATION_SITES[lang](node) if lang in _MUTATION_SITES else None
             if written:
                 add("mutation", written)
-            if lang == "php":
+            if lang in ("php", "ruby", "bash"):
                 for token in fts._freeze_sites(lang, node):
                     add("freeze", token)
             if php_file is not None and t in _PHP_CHAIN_LINKS:

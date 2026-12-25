@@ -402,6 +402,8 @@ class NetworkRiskSensor:
         self._tsconfig: TsConfigPaths | None = None
         # #10124: scan-relative directory -> the dependencies its package.json declares
         self._dependencies: dict[str, frozenset[str]] = {}
+        # #10718: scan-relative directory -> the Solidity remappings declared there
+        self._remappings: dict[str, list[Remapping]] = {}
         # #4265: the estate's declared COPY libraries (galaxyscope --copy-libraries), or None: the
         # default resolver. `copy_collisions` lists the members a program's search order finds in
         # more than one library (the first wins, as on z/OS) from the latest _resolve_edges pass.

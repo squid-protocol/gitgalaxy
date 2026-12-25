@@ -20,6 +20,7 @@ on:
       - "!gitgalaxy/tools/**"
       - ".galaxyscope.yaml"
       - ".github/workflows/galaxy-scan-pr.yml"
+      - "tests/tools/codeql_new_alerts.py"  # the report step runs it
 
 permissions:
   contents: read

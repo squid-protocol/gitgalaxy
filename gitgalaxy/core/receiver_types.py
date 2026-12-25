@@ -58,6 +58,15 @@ def _close(text: str, i: int, limit: int = 4000) -> int:
     return -1
 
 
+_BRACE_RE = re.compile(r"[{}]")
+_PAREN_RE = re.compile(r"[()]")
+_NON_NL_RE = re.compile(r"[^\n]+")
+
+
+def _blank_non_nl(m: re.Match[str]) -> str:
+    return " " * (m.end() - m.start())
+
+
 def _brace_closes(text: str) -> dict[int, int]:
     """Every `{` -> the index just past its matching `}` (an unmatched `{` is absent), in one pass.
 
@@ -66,10 +75,11 @@ def _brace_closes(text: str) -> dict[int, int]:
     """
     out: dict[int, int] = {}
     stack: list[int] = []
-    for k, ch in enumerate(text):
-        if ch == "{":
+    for m in _BRACE_RE.finditer(text):
+        k = m.start()
+        if text[k] == "{":
             stack.append(k)
-        elif ch == "}" and stack:
+        elif stack:
             out[stack.pop()] = k + 1
     return out
 
@@ -81,8 +91,11 @@ def _ends_statement(text: str, end: int, tails: re.Pattern[str]) -> bool:
 
 def _blank_bodies(text: str, opens: re.Pattern[str]) -> str:
     """`text` with the brace body after each `opens` match blanked (newlines kept): what is left declares fields."""
-    out = list(text)
+    if "{" not in text:
+        return text
     closes = _brace_closes(text)
+    chunks: list[str] = []
+    last = 0
     pos = 0
     while True:
         m = opens.search(text, pos)
@@ -92,11 +105,14 @@ def _blank_bodies(text: str, opens: re.Pattern[str]) -> str:
         end = closes.get(start, -1)
         if end < 0:
             break
-        for k in range(start + 1, end - 1):
-            if out[k] != "\n":
-                out[k] = " "
+        chunks.append(text[last : start + 1])
+        chunks.append(_NON_NL_RE.sub(_blank_non_nl, text[start + 1 : end - 1]))
+        last = end - 1
         pos = end
-    return "".join(out)
+    if not chunks:
+        return text
+    chunks.append(text[last:])
+    return "".join(chunks)
 
 
 # ------------------------------------------------------------------------------ Rust
@@ -477,6 +493,22 @@ def js_field_namespaces(code: str) -> dict[str, str]:
     return {n: next(iter(q)) for n, q in found.items() if len(q) == 1 and "" not in q}
 
 
+def ts_fields_and_namespaces(code: str) -> tuple[dict[str, str | None], dict[str, str]]:
+    """Both `file_field_types('typescript', code)` and `js_field_namespaces(code)` in one `_ts_field_matches` pass."""
+    fields: _Found = {}
+    ns_found: dict[str, set[str]] = {}
+    for f in _ts_field_matches(code):
+        name = f.group("n")
+        _note(fields, name, f.group("t"))
+        at = f.start("t")
+        m = _TS_PREFIX.search(f.string, max(0, at - 200), at)
+        ns_found.setdefault(name, set()).add(m.group(1) if m else "")
+    return (
+        fields,
+        {n: next(iter(q)) for n, q in ns_found.items() if len(q) == 1 and "" not in q},
+    )
+
+
 # ------------------------------------------------------------------------------ C++
 _CPP_IDENT = r"[A-Za-z_]\w{0,127}"
 # Blank runs are possessive (`*+`) and an optional part owns the blanks before it: two adjacent
@@ -617,16 +649,32 @@ def _cpp_declared(text: str) -> _Found:
 
 def _blank_parens(text: str) -> str:
     """`text` with every parenthesised list's contents blanked (newlines kept): a declaration's parameters."""
-    out = list(text)
+    if "(" not in text:
+        return text
+    chunks: list[str] = []
+    last = 0
     depth = 0
-    for k, ch in enumerate(text):
-        if ch == ")":
-            depth = max(0, depth - 1)
-        elif depth and ch != "\n":
-            out[k] = " "
-        if ch == "(":
+    span_start = 0
+    for m in _PAREN_RE.finditer(text):
+        k = m.start()
+        if text[k] == "(":
+            if depth == 0:
+                span_start = k + 1
             depth += 1
-    return "".join(out)
+        elif depth > 0:
+            depth -= 1
+            if depth == 0:
+                chunks.append(text[last:span_start])
+                chunks.append(_NON_NL_RE.sub(_blank_non_nl, text[span_start:k]))
+                last = k
+    if depth > 0:
+        chunks.append(text[last:span_start])
+        chunks.append(_NON_NL_RE.sub(_blank_non_nl, text[span_start:]))
+        last = len(text)
+    if not chunks:
+        return text
+    chunks.append(text[last:])
+    return "".join(chunks)
 
 
 def _cpp_fields(code: str) -> _Found:

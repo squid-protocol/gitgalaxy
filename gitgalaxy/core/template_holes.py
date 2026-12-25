@@ -607,14 +607,18 @@ _JS_FUNCTION_HEAD = re.compile(rf"\bfunction\b\s*\*?\s*(?:{_NAME})?\s*(?:<[^()]{
 _JS_CONTROL_HEAD = re.compile(r"\b(?:if|while|switch|for|with)\s*$")
 
 
+_JS_BRACKET_RE = re.compile(r"[()\[\]{}]")
+
+
 def _js_bracket_pairs(code: str) -> dict[int, int]:
     """Each opening bracket's index -> its closing bracket's, in one pass."""
     pairs: dict[int, int] = {}
     stack: list[int] = []
-    for i, ch in enumerate(code):
-        if ch in _OPEN:
+    for m in _JS_BRACKET_RE.finditer(code):
+        i = m.start()
+        if code[i] in _OPEN:
             stack.append(i)
-        elif ch in _CLOSE and stack:
+        elif stack:
             pairs[stack.pop()] = i
     return pairs
 
@@ -722,19 +726,34 @@ def _py_quote(text: str, q: int) -> str:
     return ch * 3 if text.startswith(ch * 3, q) else ch
 
 
+_PY_FSTRING_CANDIDATE_RE = re.compile(r"""[fF][rRbBuU]?['"]|[rRbBuU][fF]['"]""")
+_PY_NOTABLE_RE = re.compile(r"""[#'"]""")
+_PY_PLAIN_JUMP_RE = {
+    "'": re.compile(r"[\\'\n]"),
+    '"': re.compile(r'[\\"\n]'),
+    "'''": re.compile(r"\\|'''"),
+    '"""': re.compile(r'\\|"""'),
+}
+
+
 def _py_plain_end(text: str, q: int) -> int:
     """Index after the plain string whose opening quote is at `q`."""
     quote = _py_quote(text, q)
+    jump = _PY_PLAIN_JUMP_RE[quote]
     j = q + len(quote)
-    while j < len(text):
-        if text[j] == "\\":
-            j += 2
+    n = len(text)
+    while j < n:
+        m = jump.search(text, j)
+        if m is None:
+            return n
+        pos = m.start()
+        ch = text[pos]
+        if ch == "\\":
+            j = pos + 2
             continue
-        if text.startswith(quote, j):
-            return j + len(quote)
-        if text[j] == "\n" and len(quote) == 1:
-            return j
-        j += 1
+        if ch == "\n":
+            return pos
+        return m.end()
     return j
 
 
@@ -808,31 +827,39 @@ def _py_string_end(text: str, q: int, fstring: bool) -> int:
 
 def expose_python_holes(text: str) -> str:
     """`text` with every f-string replaced by `""` plus its hole expressions, as `+(expr)` terms."""
-    if "{" not in text:
+    if "{" not in text or _PY_FSTRING_CANDIDATE_RE.search(text) is None:
         return text
     out: list[str] = []
     i, n = 0, len(text)
     while i < n:
-        ch = text[i]
-        if ch == "#":
-            end = text.find("\n", i)
+        m = _PY_NOTABLE_RE.search(text, i)
+        if m is None:
+            out.append(text[i:])
+            break
+        pos = m.start()
+        if text[pos] == "#":
+            end = text.find("\n", pos)
             end = n if end < 0 else end
             out.append(text[i:end])
             i = end
             continue
-        pre = _py_prefix(text, i) if ch in "'\"rRbBfFuU" else None
-        if pre is None:
-            out.append(ch)
-            i += 1
+        # Quote at `pos`: walk back up to 2 valid string-prefix characters.
+        p = pos
+        while p > i and pos - p < 2 and text[p - 1] in "rRbBfFuU":
+            p -= 1
+        if p > 0 and (text[p - 1].isalnum() or text[p - 1] == "_"):
+            out.append(text[i : pos + 1])
+            i = pos + 1
             continue
-        q, fstring = pre
-        if fstring:
+        if p > i:
+            out.append(text[i:p])
+        if "f" in text[p:pos].lower():
             holes: list[str] = []
-            end, newlines = _py_fstring(text, q, holes)
+            end, newlines = _py_fstring(text, pos, holes)
             out.append(_holes_term(holes, newlines, expose_python_holes))
         else:
-            end = _py_plain_end(text, q)
-            out.append(text[i:end])
+            end = _py_plain_end(text, pos)
+            out.append(text[p:end])
         i = end
     return "".join(out)
 

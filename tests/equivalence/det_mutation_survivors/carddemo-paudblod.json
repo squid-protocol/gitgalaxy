@@ -2130,6 +2130,45 @@
    ]
   },
   {
+   "id": "4f80ba161a",
+   "op": "CON",
+   "line": 350,
+   "before": "f7_CURRENT_DATE = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DATE\"), CS), 6, 0, false, false, CS);",
+   "after": "f7_CURRENT_DATE = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DATE\"), CS), 7, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-DATE (f7) is read only by DISPLAY 'TODAYS DATE', which edits it back to 6 digits, and a YYMMDD value never has more than 6; a 7-digit store keeps the same value and prints the same line in PAUDBLOD",
+   "tried": [
+    "other-sysin",
+    "second-read-fails"
+   ]
+  },
+  {
+   "id": "bf6ea15b38",
+   "op": "CON",
+   "line": 352,
+   "before": "f8_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 5, 0, false, false, CS);",
+   "after": "f8_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 5, 1, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-YYDDD (f8) is only assigned from ACCEPT ... FROM DAY: no statement reads it, so one decimal place on a whole day number changes nothing PAUDBLOD shows",
+   "tried": [
+    "other-sysin",
+    "second-read-fails"
+   ]
+  },
+  {
+   "id": "e0527f0ae1",
+   "op": "CON",
+   "line": 352,
+   "before": "f8_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 5, 0, false, false, CS);",
+   "after": "f8_CURRENT_YYDDD = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DAY\"), CS), 6, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-YYDDD (f8) is only assigned from ACCEPT ... FROM DAY: no statement reads it, so holding 6 digits instead of 5 has no effect on the load",
+   "tried": [
+    "other-sysin",
+    "second-read-fails"
+   ]
+  },
+  {
    "id": "8df18b87d6",
    "op": "CON",
    "line": 355,

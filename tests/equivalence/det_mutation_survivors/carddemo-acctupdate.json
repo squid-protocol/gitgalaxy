@@ -198,6 +198,45 @@
    ]
   },
   {
+   "id": "b04353d97f",
+   "op": "CON",
+   "line": 1353,
+   "before": "Cobol.move(d.getAcupNewExpiraionDate() == null ? \"\" : d.getAcupNewExpiraionDate(), Field.alphanumeric(s, base + 493, 8, false), CS);",
+   "after": "Cobol.move(d.getAcupNewExpiraionDate() == null ? \"\" : d.getAcupNewExpiraionDate(), Field.alphanumeric(s, base + 493, 9, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The widened move of ACUP-NEW-EXPIRAION-DATE spills one byte into ACUP-NEW-REISSUE-DATE, which the next statement rewrites; COACTUPC also initialises ACUP-NEW-DETAILS in 1100-RECEIVE-MAP before reading any of it, and every other path initialises the area or leaves without passing it.",
+   "tried": [
+    "dto-only-confirm-rewrites-country-code",
+    "dto-only-search-returns-old-status"
+   ]
+  },
+  {
+   "id": "7e1260025e",
+   "op": "ROR",
+   "line": 1366,
+   "before": "Cobol.move(d.getAcupNewCustAddrCountryCd() == null ? \"\" : d.getAcupNewCustAddrCountryCd(), Field.alphanumeric(s, base + 779, 3, false), CS);",
+   "after": "Cobol.move(d.getAcupNewCustAddrCountryCd() != null ? \"\" : d.getAcupNewCustAddrCountryCd(), Field.alphanumeric(s, base + 779, 3, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The incoming ACUP-NEW-CUST-ADDR-COUNTRY-CD is never read: the only path that uses ACUP-NEW runs 1100-RECEIVE-MAP, which initialises ACUP-NEW-DETAILS and refills it from the screen, and every other path initialises the area or leaves without passing it.",
+   "tried": [
+    "dto-only-confirm-rewrites-country-code",
+    "dto-only-search-returns-old-status"
+   ]
+  },
+  {
+   "id": "a7d1b8760c",
+   "op": "DEL",
+   "line": 1383,
+   "before": "d.setAcupOldActiveStatus(Cobol.text(Field.alphanumeric(s, base + 12, 1, false), CS));",
+   "after": "/* d.setAcupOldActiveStatus(Cobol.text(Field.alphanumeric(s, base + 12, 1, false), CS)); */",
+   "verdict": "harness-gap",
+   "reason": "The port's returned COMMAREA object then lacks acupOldActiveStatus (null where the COBOL area holds Y), but a null object property is dropped before the comparison, so no input shows it.",
+   "tried": [
+    "dto-only-confirm-rewrites-country-code",
+    "dto-only-search-returns-old-status"
+   ]
+  },
+  {
    "id": "01ae34e2f9",
    "op": "LIT",
    "line": 1519,

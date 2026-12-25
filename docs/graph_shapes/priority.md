@@ -9,7 +9,7 @@ Every open gap and untested shape, ranked by language popularity first and then 
 - **fix** slices are one engine-fix issue's known gap cases in one language. **probe** slices write catalog cases for a language's most-written untested shapes, scored at the rate tested shapes turned out to be gaps (an untested shape may already work).
 - Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0; one repository counts for at most 200 uses of a shape.
 
-Total on the table: 1.73 points of known gaps and 0.307 points of expected gaps behind untested shapes.
+Total on the table: 1.72 points of known gaps and 0.305 points of expected gaps behind untested shapes.
 
 ## The next 60 slices
 
@@ -20,17 +20,17 @@ Total on the table: 1.73 points of known gaps and 0.307 points of expected gaps 
 | 3 | 0.225 | 8.9% | 86% | rust | calls | #11127: CALL-RS-022, CALL-RS-023, CALL-RS-024, CALL-RS-027 and 5 more (`call:selector+in-closure`, `call:chained+in-closure`, `call:other+in-fn` and 2 more) |
 | 4 | 0.105 | 1.9% | 91% | typescript | calls | #11127: CALL-TS-180, CALL-TS-204, CALL-TS-205, CALL-TS-216 and 3 more (`call:dotted-attribute+in-callback`, `call:dotted-attribute+multiline`, `call:chained+multiline`) |
 | 5 | 0.037 | 11.4% | 93% | rust | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:scoped+in-closure+multiline`, `call:chained+in-fn+turbofish`, `call:macro+in-fn+scoped` and 2 more) |
-| 6 | 0.016 | 5.3% | 94% | zig | calls | #10710: CALL-ZIG-008 (`call:chained+in-function`) |
-| 7 | 0.012 | 2.4% | 94% | perl | imports | #10716: IMP-PL-007, IMP-PL-008, IMP-PL-025 (`import:require+in-phaser+string`, `import:require+string`, `import:do-file+string`) |
+| 6 | 0.014 | 4.8% | 94% | zig | calls | #10711: CALL-ZIG-004, CALL-ZIG-031, CALL-ZIG-048 (`call:selector+in-function`, `call:selector+in-function+multiline`, `call:import-member+in-function`) |
+| 7 | 0.012 | 2.4% | 95% | perl | imports | #10716: IMP-PL-007, IMP-PL-008, IMP-PL-025 (`import:require+in-phaser+string`, `import:require+string`, `import:do-file+string`) |
 | 8 | 0.011 | 5.2% | 95% | typescript | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+in-callback+name-argument`, `call:name+await+in-callback+name-argument`, `call:name+await` and 2 more) |
-| 9 | 0.010 | 3.3% | 95% | zig | calls | #10711: CALL-ZIG-004, CALL-ZIG-031 (`call:selector+in-function+multiline`, `call:import-member+in-function`) |
-| 10 | 0.008 | 17.6% | 96% | powershell | imports | #10715: IMP-PS-010, IMP-PS-016 (`import:requires`, `import:import-module+in-if+name+named-parameter`) |
-| 11 | 0.007 | 1.4% | 96% | perl | calls | #10714: CALL-PL-003, CALL-PL-004, CALL-PL-006, CALL-PL-007 and 2 more (`call:amp+in-sub`, `call:bareword+in-sub`, `call:indirect-object+in-sub` and 2 more) |
-| 12 | 0.005 | 15.6% | 96% | zig | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-test`, `call:selector+in-test+multiline`, `call:import-member` and 2 more) |
-| 13 | 0.005 | 2.7% | 97% | fortran | calls | #10713: CALL-FTN-010 (`call:subroutine+in-subroutine`) |
-| 14 | 0.004 | 50.0% | 97% | apex | imports | #10715: IMP-APX-004 (`import:forname`) |
-| 15 | 0.004 | 15.4% | 97% | haskell | imports | #10715: IMP-HS-015 (`import:module`) |
-| 16 | 0.004 | 0.4% | 97% | ruby | calls | #10123: CALL-RB-098, CALL-RB-099, CALL-RB-101 (`call:new+no-parens`, `call:new+no-parens+safe-nav`) |
+| 9 | 0.008 | 17.6% | 96% | powershell | imports | #10715: IMP-PS-010, IMP-PS-016 (`import:requires`, `import:import-module+in-if+name+named-parameter`) |
+| 10 | 0.007 | 1.4% | 96% | perl | calls | #10714: CALL-PL-003, CALL-PL-004, CALL-PL-006, CALL-PL-007 and 2 more (`call:amp+in-sub`, `call:bareword+in-sub`, `call:indirect-object+in-sub` and 2 more) |
+| 11 | 0.005 | 2.7% | 96% | fortran | calls | #10713: CALL-FTN-010 (`call:subroutine+in-subroutine`) |
+| 12 | 0.004 | 1.5% | 96% | zig | calls | #10710: CALL-ZIG-047 (`call:selector+in-function`) |
+| 13 | 0.004 | 50.0% | 97% | apex | imports | #10715: IMP-APX-004 (`import:forname`) |
+| 14 | 0.004 | 15.4% | 97% | haskell | imports | #10715: IMP-HS-015 (`import:module`) |
+| 15 | 0.004 | 0.4% | 97% | ruby | calls | #10123: CALL-RB-098, CALL-RB-099, CALL-RB-101 (`call:new+no-parens`, `call:new+no-parens+safe-nav`) |
+| 16 | 0.004 | 15.6% | 97% | zig | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-test`, `call:selector+in-test+multiline`, `call:import-member` and 2 more) |
 | 17 | 0.003 | 14.4% | 97% | ada | calls | #10713: CALL-ADA-002, CALL-ADA-003 (`call:qualified`, `call:qualified+no-parens+statement`) |
 | 18 | 0.003 | 0.4% | 97% | swift | calls | #10707: CALL-SW-003 (`call:super+in-method`) |
 | 19 | 0.003 | 22.7% | 98% | cpp | calls | probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:selector+dot+in-fn+multiline`, `call:qualified+in-fn+multiline` and 2 more) |
@@ -83,8 +83,8 @@ Total on the table: 1.73 points of known gaps and 0.307 points of expected gaps 
 | c | 16.98% | 1.30 | 0.229 |
 | rust | 5.05% | 0.225 | 0.037 |
 | typescript | 11.36% | 0.105 | 0.011 |
-| zig | 0.59% | 0.025 | 0.005 |
 | perl | 0.99% | 0.021 | 0.002 |
+| zig | 0.59% | 0.019 | 0.004 |
 | powershell | 0.09% | 0.012 | 0.000 |
 | solidity | 0.07% | 0.009 | 0.000 |
 | haskell | 0.06% | 0.006 | 0.001 |

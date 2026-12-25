@@ -6,24 +6,24 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 81 | 915,319 | supported 89.9%, partly supported 2.7%, known gap 1.4%, untested 6.1% |
+| calls | 81 | 915,319 | supported 52.3%, partly supported 41.5%, known gap 0.0%, untested 6.1% |
 | imports | 27 | 98,157 | supported 39.0%, untested 61.0% |
 
 ![zig](zig.svg)
 
 ## Next in the priority order
 
-- calls: #10710: CALL-ZIG-008 (`call:chained+in-function`) (5.3% of its calls, score 0.016)
-- calls: #10711: CALL-ZIG-004, CALL-ZIG-031 (`call:selector+in-function+multiline`, `call:import-member+in-function`) (3.3% of its calls, score 0.010)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-test`, `call:selector+in-test+multiline`, `call:import-member` and 2 more) (15.6% of its calls, score 0.005)
+- calls: #10711: CALL-ZIG-004, CALL-ZIG-031, CALL-ZIG-048 (`call:selector+in-function`, `call:selector+in-function+multiline`, `call:import-member+in-function`) (4.8% of its calls, score 0.014)
+- calls: #10710: CALL-ZIG-047 (`call:selector+in-function`) (1.5% of its calls, score 0.004)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:builtin+in-test`, `call:selector+in-test+multiline`, `call:import-member` and 2 more) (15.6% of its calls, score 0.004)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:import+member+sdk`, `import:import+in-test+member+sdk`, `import:import+in-function+member+sdk` and 2 more) (20.7% of its imports, score 0.000)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
+| `call:selector+in-function` | 355,339 | 26 | Partly supported | CALL-ZIG-002, CALL-ZIG-006, CALL-ZIG-007, CALL-ZIG-022, CALL-ZIG-047, CALL-ZIG-048 |
 | `call:selector+in-function+multiline` | 24,506 | 25 | Partly supported | CALL-ZIG-029, CALL-ZIG-030, CALL-ZIG-031 |
-| `call:chained+in-function` | 12,027 | 23 | Known gap | CALL-ZIG-008 |
 | `call:import-member+in-function` | 379 | 13 | Known gap | CALL-ZIG-004 |
 
 ## Most-written untested shapes (most repositories first)

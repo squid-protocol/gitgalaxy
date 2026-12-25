@@ -127,7 +127,7 @@
 <rect x="287.0" y="413.7" width="42.6" height="44.3" rx="2" fill="#4f9be8"><title>import:import+bare+named: 30 uses in 1 repos (path-with-dirs); Supported; IMP-SOL-018</title></rect>
 <rect x="331.6" y="419.0" width="42.6" height="39.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+list+named+relative: 20 uses in 3 repos (relative-path); Untested</title></rect>
 <rect x="376.2" y="421.9" width="42.6" height="36.1" rx="2" fill="#4f9be8"><title>import:import+parent: 16 uses in 2 repos (relative-path); Supported; IMP-SOL-002</title></rect>
-<rect x="420.8" y="430.9" width="42.6" height="27.1" rx="2" fill="#4f9be8"><title>import:import+bare: 8 uses in 1 repos (path-with-dirs); Supported; IMP-SOL-003</title></rect>
+<rect x="420.8" y="430.9" width="42.6" height="27.1" rx="2" fill="#4f9be8"><title>import:import+bare: 8 uses in 1 repos (path-with-dirs); Supported; IMP-SOL-003, IMP-SOL-019, IMP-SOL-021, IMP-SOL-022, IMP-SOL-023</title></rect>
 <rect x="465.4" y="439.9" width="42.6" height="18.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+list+named+package: 4 uses in 1 repos (path-with-dirs); Untested</title></rect>
 <rect x="510.0" y="443.7" width="42.6" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+bare+list+named: 3 uses in 1 repos (path-with-dirs); Untested</title></rect>
 <rect x="554.6" y="449.0" width="42.6" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+list+multiline+named+package: 2 uses in 1 repos (path-with-dirs); Untested</title></rect>

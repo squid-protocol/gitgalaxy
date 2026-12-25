@@ -24,10 +24,9 @@
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
 <text class="head" x="20" y="96">Calls: 140 shapes, 5,045,876 uses. Supported 88.9%, partly 0.0%, known gap 0.0%, untested 11.1%</text>
-<rect x="64.0" y="104.0" width="791.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 4,486,670 of 5,045,876 uses (88.9%), 17 shapes</title></rect>
+<rect x="64.0" y="104.0" width="791.4" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 4,487,936 of 5,045,876 uses (88.9%), 19 shapes</title></rect>
 <text class="seg" x="68.0" y="116.0">88.9%</text>
-<rect x="857.1" y="104.0" width="0.5" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 1,259 of 5,045,876 uses (0.0%), 1 shapes</title></rect>
-<rect x="857.4" y="104.0" width="96.6" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 557,947 of 5,045,876 uses (11.1%), 122 shapes</title></rect>
+<rect x="857.4" y="104.0" width="96.6" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 557,940 of 5,045,876 uses (11.1%), 121 shapes</title></rect>
 <text class="small" x="861.4" y="116.0">11.1%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
@@ -97,7 +96,7 @@
 <rect x="610.4" y="215.2" width="9.2" height="66.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-ctor+multiline: 1,310 uses in 24 repos (constructor-call); Untested</title></rect>
 <rect x="621.5" y="215.2" width="9.2" height="66.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-static-init+multiline: 1,310 uses in 13 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="632.6" y="215.2" width="9.2" height="66.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-field-init+multiline+type-args: 1,308 uses in 14 repos (bare-name-call); Untested</title></rect>
-<rect x="643.8" y="215.6" width="9.2" height="66.4" rx="2" fill="#e5534b"><title>call:selector+in-method+type-args: 1,259 uses in 17 repos (bare-name-call); Known gap; CALL-JV-013</title></rect>
+<rect x="643.8" y="215.6" width="9.2" height="66.4" rx="2" fill="#4f9be8"><title>call:selector+in-method+type-args: 1,259 uses in 17 repos (bare-name-call); Supported; CALL-JV-013, CALL-JV-053</title></rect>
 <rect x="655.0" y="216.8" width="9.2" height="65.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-ctor: 1,105 uses in 23 repos (chained-call); Untested</title></rect>
 <rect x="666.1" y="217.6" width="9.2" height="64.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new: 1,014 uses in 12 repos (constructor-call); Untested</title></rect>
 <rect x="677.2" y="220.1" width="9.2" height="61.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:this-ctor+in-ctor+multiline: 773 uses in 12 repos (bare-name-call); Untested</title></rect>
@@ -126,7 +125,7 @@
 <rect x="933.7" y="232.6" width="9.2" height="49.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:this+in-ctor: 202 uses in 20 repos (self-receiver-call); Untested</title></rect>
 <rect x="944.9" y="233.4" width="9.2" height="48.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+anon-body: 185 uses in 10 repos (constructor-call); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
-<text class="small" x="64" y="298">Not drawn: 60 rarer shapes, 0.0% of uses (60 untested).</text>
+<text class="small" x="64" y="298">Not drawn: 60 rarer shapes, 0.0% of uses (1 supported, 59 untested).</text>
 <text class="head" x="20" y="332">Imports: 4 shapes, 870,808 uses. Supported 100%, partly 0.0%, known gap 0.0%, untested 0.0%</text>
 <rect x="64.0" y="340.0" width="890.0" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 870,808 of 870,808 uses (100%), 4 shapes</title></rect>
 <text class="seg" x="68.0" y="352.0">100%</text>

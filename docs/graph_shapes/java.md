@@ -6,21 +6,14 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 140 | 5,045,876 | supported 88.9%, known gap 0.0%, untested 11.1% |
+| calls | 140 | 5,045,876 | supported 88.9%, untested 11.1% |
 | imports | 4 | 870,808 | supported 100% |
 
 ![java](java.svg)
 
 ## Next in the priority order
 
-- calls: #10710: CALL-JV-013 (`call:selector+in-method+type-args`) (0.4% of its calls, score 0.011)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-field-init`, `call:new+in-field-init`, `call:name+in-ctor` and 2 more) (13.5% of its calls, score 0.003)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:selector+in-method+type-args` | 1,259 | 17 | Known gap | CALL-JV-013 |
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:selector+in-field-init`, `call:new+in-field-init`, `call:name+in-ctor` and 2 more) (13.5% of its calls, score 0.001)
 
 ## Most-written untested shapes (most repositories first)
 

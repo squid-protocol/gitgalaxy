@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NamedTuple
 
 from gitgalaxy.core.cics_macro_level import (
     ASSEMBLER_SUFFIXES,
@@ -864,15 +865,25 @@ def _search_member(name: str, dirs: list[Path], chain: frozenset, where: str, fi
 
 _FALLBACK_PRUNE = frozenset({".git", "node_modules", "__pycache__", ".venv", "venv"})
 _COPY_EXTS_LOWER = frozenset(e.lower() for e in COPY_EXTS)
-_COBOL_DATA_CLAUSE = re.compile(
-    r"^(?:.{6} |[ \t]*)[ \t]*(?:0?[1-9]|[1-4]\d|66|77|88)[ \t]+[A-Z0-9@#$-]+[ \t]+.*?"
+
+
+class _MemberKey(NamedTuple):
+    """Hashable key for `core_expand`: a resolved file path, plus `member` when sliced from an IEBUPDTE unload."""
+
+    path: Path
+    member: str = ""
+
+
+_COBOL_DATA_HEAD = re.compile(r"^(?:0?[1-9]|[1-4]\d|66|77|88)[ \t]++[A-Z0-9@#$-]{1,30}(?=[ \t.]|$)", re.I)
+_COBOL_DATA_KW = re.compile(
     r"\b(?:PIC|PICTURE|USAGE|COMP(?:-[1-5])?|COMPUTATIONAL(?:-[1-5])?|BINARY|PACKED-DECIMAL"
-    r"|VALUE|VALUES|REDEFINES|OCCURS|INDEXED|POINTER|SYNC|SYNCHRONIZED|JUSTIFIED|BLANK[ \t]+WHEN|SIGN[ \t]+IS)\b",
-    re.I | re.M,
+    r"|VALUE|VALUES|REDEFINES|OCCURS|INDEXED|POINTER|SYNC|SYNCHRONIZED|JUSTIFIED|BLANK[ \t]++WHEN|SIGN[ \t]++IS)\b",
+    re.I,
 )
-_COBOL_COPY_STMT = re.compile(r"^(?:.{6} |[ \t]*)[ \t]*COPY[ \t]+[A-Z0-9@#$_-]+[ \t]*\.", re.I | re.M)
-_NON_COBOL_BODY = re.compile(
-    r"^\s*(?:#include\b|import\s+\w|def\s+\w+\(|class\s+\w+[:({]|<!DOCTYPE|<html|\{\s*\")", re.I | re.M
+_COBOL_COPY_STMT = re.compile(r"^COPY[ \t]++[A-Z0-9@#$_-]{1,30}[ \t]*+\.", re.I)
+_NON_COBOL_LINE = re.compile(
+    r"^(?:#include\b|import[ \t]++\w|def[ \t]++\w+\(|class[ \t]++\w+[:({]|<!DOCTYPE|<html|\{[ \t]*+\")",
+    re.I,
 )
 
 
@@ -881,15 +892,22 @@ def _is_cobol_copybook_body(text: str) -> bool:
     Accepts COBOL data description / COPY bodies; rejects programs, prose, and other languages."""
     if not text or not text.strip():
         return False
-    if _NON_COBOL_BODY.search(text):
-        return False
-    code_lines = [
-        ln[7:72] if len(ln) > 7 and ln[6] not in "*/Dd" else ("" if len(ln) > 6 and ln[6] in "*/Dd" else ln)
-        for ln in text.splitlines()
-    ]
-    if any(_PROGRAM_MARK.match(ln) for ln in code_lines):
-        return False
-    return bool(_COBOL_DATA_CLAUSE.search(text) or _COBOL_COPY_STMT.search(text))
+    has_cobol = False
+    for raw_ln in text.splitlines():
+        raw_stripped = raw_ln.lstrip(" \t")
+        if raw_stripped and _NON_COBOL_LINE.match(raw_stripped):
+            return False
+        if len(raw_ln) > 6 and raw_ln[6] in "*/Dd":
+            continue
+        code = raw_ln[7:72] if len(raw_ln) > 7 else raw_ln
+        stripped = code.lstrip(" \t")
+        if not stripped:
+            continue
+        if _PROGRAM_MARK.match(code):
+            return False
+        if _COBOL_COPY_STMT.match(stripped) or (_COBOL_DATA_HEAD.match(stripped) and _COBOL_DATA_KW.search(stripped)):
+            has_cobol = True
+    return has_cobol
 
 
 def _iter_estate_files(root: Path) -> Iterator[Path]:
@@ -1004,58 +1022,59 @@ def expand(lines: list[Line], dirs: list[Path], depth: int = 0, chain: frozenset
     several); without it, and for a member outside the estate, the first of `dirs` holding it. `expanded_names`
     collects the program's own members."""
     own = str(engine.program) if engine is not None else None
-    preloaded: dict[tuple[Path, str], list[Line]] = {}
+    preloaded: dict[_MemberKey, list[Line]] = {}
 
-    def resolve(ln: Line, m, where: str, seen: frozenset) -> Path | tuple[Path, str] | None:
+    def resolve(ln: Line, m, where: str, seen: frozenset) -> _MemberKey | None:
         name = m.member
+        seen_paths = frozenset(k.path if isinstance(k, _MemberKey) else k for k in seen)
         member = engine.member(ln.file, name, m.library or None, where) if engine is not None else None
         if member is not None and engine is not None and engine.in_estate(member):
             # #11412: a member the repo's own overlays (`@repo/tests/equivalence/...` in a case's copy_dirs) lay over the
             # estate's is the one the oracle compiled: the compiler's first directory wins, not the scan's estate member
             lay = [d for d in dirs if d.resolve().is_relative_to(_OVERLAYS)]
-            over = _search_member(name, lay, seen, where, m.file_name) if lay else None
-            if over is not None and over.resolve() != member.resolve() and over.resolve() not in seen:
-                return over
-        if member is not None and member.resolve() in seen:
+            over = _search_member(name, lay, seen_paths, where, m.file_name) if lay else None
+            if over is not None and over.resolve() != member.resolve() and over.resolve() not in seen_paths:
+                return _MemberKey(over)
+        if member is not None and member.resolve() in seen_paths:
             raise CopyNotFound(f"{where}: COPY {name} resolves to {member}, which is being expanded already")
         if member is None:
-            member = _search_member(name, dirs, seen, where, m.file_name)
+            member = _search_member(name, dirs, seen_paths, where, m.file_name)
             if (
                 member is None
                 and engine is not None
                 and engine.allow_guess
                 and (engine.rel(Path(ln.file)), name) not in engine.gaps
             ):
-                guessed = _search_fallback_member(name, engine.root, seen, where, engine)
+                guessed = _search_fallback_member(name, engine.root, seen_paths, where, engine)
                 if guessed is not None:
                     gpath, glines, gmeta = guessed
                     if gmeta not in engine.guesses:
                         engine.guesses.append(gmeta)
                     if glines is not None:
-                        vkey = (gpath.resolve(), name)
+                        vkey = _MemberKey(gpath.resolve(), name)
                         if vkey in seen:
                             raise CopyNotFound(
                                 f"{where}: COPY {name} resolves to {gpath}#{name}, which is being expanded already"
                             )
                         preloaded[vkey] = glines
                         return vkey
-                    return gpath
+                    return _MemberKey(gpath)
             if member is None and not unmasked("missing-copybook"):  # (a survey's what-if only: survey_unmask)
                 raise CopyNotFound(f"{where}: COPY {name} found in none of {[str(d) for d in dirs]}")
             if member is not None and engine is not None and engine.in_estate(Path(ln.file)):
                 engine.unresolved(ln.file, name, member, where)
-        return member
+        return _MemberKey(member) if member is not None else None
 
-    def load(member: Path | tuple[Path, str], where: str, m) -> list[Line]:
-        if isinstance(member, tuple):
+    def load(key: _MemberKey, where: str, m) -> list[Line]:
+        if key.member:
             return [
                 Line(b.text, b.file, b.line, b.cut, b.lost, b.lost_after, b.lost_joined, b.member)
-                for b in preloaded[member]
+                for b in preloaded[key]
             ]
-        body = logical_lines(_raw_lines(member, engine), str(member), member=True)
+        body = logical_lines(_raw_lines(key.path, engine), str(key.path), member=True)
         if any(_PROGRAM_MARK.match(b.text) for b in body):
             # #4460: a program, not a copybook: splicing it in would give the includer another program's records
-            raise CopyNotFound(f"{where}: COPY {m.member} resolves to {member}, which is a program "
+            raise CopyNotFound(f"{where}: COPY {m.member} resolves to {key.path}, which is a program "
                                "(IDENTIFICATION DIVISION / PROGRAM-ID), not a copybook")  # fmt: skip
         return body
 
@@ -1063,8 +1082,8 @@ def expand(lines: list[Line], dirs: list[Path], depth: int = 0, chain: frozenset
         if ln.file == own and expanded_names is not None:
             expanded_names.add(name)
 
-    def _ident(key: Path | tuple[Path, str]) -> Path | tuple[Path, str]:
-        return key if isinstance(key, tuple) else key.resolve()
+    def _ident(key: _MemberKey) -> _MemberKey:
+        return key if key.member else _MemberKey(key.path.resolve())
 
     return core_expand(lines, resolve, load, depth=depth, chain=chain, make=Line,
                        on_copy=seen_top if engine is not None else None, nesting_error=CopyNotFound,

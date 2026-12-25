@@ -108,7 +108,7 @@ def load_copy_libraries(path: str | None) -> CopyLibraries | None:
 
 _PDS_PAREN = re.compile(r"^([A-Z@#$][A-Z0-9@#$.-]{0,43})\(([A-Z@#$][A-Z0-9@#$-]{0,7})\)$", re.I)
 _PDS_QUALIFIER = re.compile(r"^[A-Z@#$][A-Z0-9@#$-]{0,7}$", re.I)
-# Standard file extensions that must not be misread as the member qualifier of `A.B.ext` (e.g. `app.config.json`).
+# Standard file extensions / encoding tags that must not be misread as the member qualifier of `A.B.ext`.
 _NON_PDS_DOTTED_EXTS = frozenset(
     {
         "TXT", "MD", "JSON", "YAML", "YML", "XML", "HTML", "HTM", "CSS", "JS", "TS", "JSX", "TSX", "PY", "JAVA",
@@ -116,10 +116,12 @@ _NON_PDS_DOTTED_EXTS = frozenset(
         "BMS", "CSD", "CBL", "COB", "COBOL", "CPY", "COPY", "DCL", "INC", "LIB", "CPB", "COBCPY", "COBCOPY",
         "LOG", "CSV", "TSV", "INI", "CFG", "CONF", "TOML", "LOCK", "PDF", "ZIP", "TAR", "GZ", "PNG", "JPG",
         "JPEG", "GIF", "SVG", "EXE", "DLL", "SO", "O", "CLASS", "JAR", "WHL", "MIN", "MAP", "BAK", "TMP",
+        "ASCII", "EBCDIC", "UTF8", "BIN", "DAT", "DATA", "OUT", "IN", "LIST", "LST", "RPT", "PRT", "HEX", "DUMP",
     }
 )  # fmt: skip
-_IEBUPDTE_ADD = re.compile(r"^\./[ \t]+ADD[ \t]+.*\bNAME=([A-Z@#$][A-Z0-9@#$-]{0,7})(?:\b|$)", re.I)
-_IEBUPDTE_CTRL = re.compile(r"^\./[ \t]+(?:ADD|CHANGE|REPL|REPRO|DELETE|NUMBER|ALIAS|ENDUP)\b", re.I)
+_IEBUPDTE_ADD_HEAD = re.compile(r"^\./[ \t]++ADD(?=[ \t])", re.I)
+_IEBUPDTE_NAME = re.compile(r"(?:^|[ \t,])NAME=([A-Z@#$][A-Z0-9@#$-]{0,7})(?=[ \t,]|$)", re.I)
+_IEBUPDTE_CTRL = re.compile(r"^\./[ \t]++(?:ADD|CHANGE|REPL|REPRO|DELETE|NUMBER|ALIAS|ENDUP)\b", re.I)
 
 
 def pds_member_name(filename: str) -> tuple[str, str] | None:
@@ -161,8 +163,9 @@ def iebupdte_members(text: str) -> dict[str, tuple[int, list[str]]]:
     cur_start = 0
     cur_lines: list[str] = []
     for lineno, line in enumerate(text.splitlines(), 1):
-        m = _IEBUPDTE_ADD.match(line)
-        if m:
+        head = _IEBUPDTE_ADD_HEAD.match(line)
+        m = _IEBUPDTE_NAME.search(line, head.end()) if head is not None else None
+        if m is not None:
             if cur_name is not None:
                 out.setdefault(cur_name, (cur_start, cur_lines))
             cur_name = m.group(1).upper()

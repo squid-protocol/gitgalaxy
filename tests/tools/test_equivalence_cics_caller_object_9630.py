@@ -4,6 +4,7 @@ A det port writes DFHCOMMAREA back into the DTO its caller holds. The harness se
 linked_result dropped it for a program nothing LINKs to, so a shifted write-back (PCIMMB mutant 7b57a2fe80) passed.
 `caller_object_diff` compares it, for every `plain_entry` scenario, with the area the GnuCOBOL run left."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -104,3 +105,17 @@ def test_judge_facade_passes_the_same_object_and_adds_no_key():
 def test_a_scenario_judged_up_to_a_point_has_no_end_state_to_compare():
     o = _judge({**LEFT, "CA-STAGE": "1"}, {**PLAIN, "prefix_link": "BBB"})["outputs"]["s1"]
     assert "caller_object" not in o
+
+
+@pytest.mark.parametrize(
+    "name, own",
+    [
+        ("carddemo-acctview", ("CA-FROM-PROGRAM", "CA-FROM-TRANID")),
+        ("carddemo-cardlist", ("WS-CA-LAST-CARD-NUM", "WS-CA-FIRST-CARD-NUM", "WS-CA-SCREEN-NUM", "WS-ALL-ROWS")),
+    ],
+)
+def test_the_carddemo_cases_enter_by_request_with_their_own_commarea_part_set(name, own):
+    """#11415: without such a scenario no run compares the DTO a Java caller keeps (mutants 2cab341754, ba54ef4fe3)."""
+    scenarios = json.loads((TESTS / "equivalence" / name / "case.json").read_text(encoding="utf-8"))["scenarios"]
+    plain = [sc["commarea"] for sc in scenarios if sc.get("plain_entry")]
+    assert any(all(str(area.get(f, "")).strip() for f in own) for area in plain)

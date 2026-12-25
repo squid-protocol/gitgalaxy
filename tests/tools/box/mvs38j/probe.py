@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MVS 3.8J probe run (JCL oracle tier 2, #8414): the era-compatible IBM-written scenarios, run on the box.
 
-Internal use only until counsel answers Q16: the results file is never published and no MVS number leaves the repo.
+A published result says MVS 3.8J, not z/OS, with no IBM endorsement (owner 2026-11-23, #8414).
 
     probe.py cond [--printer FILE] [--out FILE] [--timeout S] [--dry]   # tests/equivalence/jcl/fixture CONDJOB / EVNJOB
     probe.py proc [--printer FILE] [--out FILE] [--timeout S] [--dry]   # tests/equivalence/jcl/proc SYMJOB / OVRJOB / PCJOB
@@ -133,6 +133,10 @@ CARDDEMO_UNOBSERVED = [
 ]
 ABEND_PGM = "NOPGM001"  # not in any library: step abend S806 (IEF450I, no IEF142I)
 
+
+PUBLICATION = (
+    "MVS 3.8J (a 1981 IBM release run under Hercules), not z/OS; no IBM endorsement (owner 2026-11-23, #8414)"
+)
 
 def build_deck(rows, job, given):
     """The probe deck for one scenario: the job's EXEC cards with COND as written, each step's program set from `given`."""
@@ -351,7 +355,7 @@ def main_proc(args):
         print(f"{sc['id']}: {results[-1]['verdict']}", flush=True)
     out = {
         "provenance": runner.PROVENANCE,
-        "internal_only": "Q16: MVS 3.8J results are not published",
+        "publication": PUBLICATION,
         "fixture": "tests/equivalence/jcl/proc/scenarios.json (SYMJOB / OVRJOB / PCJOB / KNDJOB / SSJOB / DUPJOB)",
         "results": results,
     }
@@ -609,7 +613,7 @@ def main_flow(args):
         print(f"{sc['id']}: {results[-1]['verdict']}", flush=True)
     out = {
         "provenance": runner.PROVENANCE,
-        "internal_only": "Q16: MVS 3.8J results are not published",
+        "publication": PUBLICATION,
         "fixture": "tests/equivalence/jcl/dataflow/scenarios.json (every job but SYSJOB)",
         "results": results,
     }
@@ -856,7 +860,7 @@ def main_gdg(args):
     send(gdg_setup_deck({}), "GSETUP")  # leave the volume clean
     out = {
         "provenance": runner.PROVENANCE,
-        "internal_only": "Q16: MVS 3.8J results are not published",
+        "publication": PUBLICATION,
         "fixture": "tests/equivalence/jcl/gdg/scenarios.json",
         "skipped": skipped,
         "results": results,
@@ -1016,7 +1020,7 @@ def main_restart(args):
     stop.set()
     out = {
         "provenance": runner.PROVENANCE,
-        "internal_only": "Q16: MVS 3.8J results are not published",
+        "publication": PUBLICATION,
         "fixture": "tests/equivalence/jcl/restart/scenarios.json",
         "skipped": {s["id"]: RESTART_SKIP[s["job"]] for s in doc["scenarios"] if s["job"] in RESTART_SKIP},
         "unobserved": RESTART_UNOBSERVED,
@@ -1291,7 +1295,7 @@ def main_dsutil(args):
     )
     out = {
         "provenance": runner.PROVENANCE,
-        "internal_only": "Q16: MVS 3.8J results are not published",
+        "publication": PUBLICATION,
         "fixture": "tests/equivalence/jcl/fixture/dsutil_scenarios.json",
         "unobserved": DSUTIL_UNOBSERVED,
         "results": results,
@@ -1364,7 +1368,7 @@ def main_carddemo(args):
             print(f"{results[-1]['id']}: {results[-1]['verdict']}", flush=True)
     out = {
         "provenance": runner.PROVENANCE,
-        "internal_only": "Q16: MVS 3.8J results are not published",
+        "publication": PUBLICATION,
         "fixture": "tests/equivalence/jcl/carddemo/scenarios.json",
         "corpus_commit": doc["corpus_commit"],
         "unobserved": CARDDEMO_UNOBSERVED,
@@ -1429,7 +1433,7 @@ def main(argv=None):
         print(f"{sc['id']}: {results[-1]['verdict']}", flush=True)
     out = {
         "provenance": runner.PROVENANCE,
-        "internal_only": "Q16: MVS 3.8J results are not published",
+        "publication": PUBLICATION,
         "fixture": "FLOW.jcl / scenarios.json",
         "results": results,
     }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MVS 3.8J job runner (JCL oracle tier 2, #8414): submit a deck, parse the JES2 job log to JSON.
 
-Internal use only until counsel answers Q16: no MVS 3.8J result is published. Stdlib only; runs on the host against a
+A result published from here says MVS 3.8J, not z/OS, with no IBM endorsement (owner 2026-11-23, #8414). Stdlib only; runs on the host against a
 started box (`mvs38j.sh start`, card reader socket on 127.0.0.1:3505, printer file under the work dir).
 
     runner.py submit DECK [--printer FILE] [--host H] [--port P] [--timeout S]   # submit, wait for the job, print JSON

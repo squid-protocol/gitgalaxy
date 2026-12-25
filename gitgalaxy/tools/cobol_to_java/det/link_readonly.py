@@ -8,7 +8,8 @@ occurrences under OCCURS); a name another record also has counts as the area's u
 
 - reads: a MOVE's sender, a DISPLAY operand, an IF / EVALUATE / WHEN / PERFORM UNTIL condition, a COMPUTE's operand right of
   `=`, a qualifier after IN / OF, a host variable an SQL INSERT / UPDATE / DELETE / DECLARE takes, or a SELECT outside
-  its INTO list;
+  its INTO list, a STRING / UNSTRING operand left of INTO, an ADD / SUBTRACT / MULTIPLY / DIVIDE operand left of
+  GIVING (without one, left of TO / FROM / BY / INTO), or an EXEC CICS `FROM` operand, in a statement naming the area nowhere else;
 - a LINK passing DFHCOMMAREA itself to a program whose name is certain writes what that program writes;
 - any other EXEC CICS mention writes from the item to the end of the area and past it (a LENGTH may overrun the item);
 - a CALL naming it refuses (a callee can overrun a BY REFERENCE argument); every other mention writes the item.
@@ -54,6 +55,10 @@ _VERBS = frozenset(
         "SEARCH SET SORT STRING SUBTRACT UNSTRING WRITE"
     )
 )
+
+
+# the word an arithmetic verb's receivers follow when it has no GIVING
+_ARITH_TARGETS = {"ADD": "TO", "SUBTRACT": "FROM", "MULTIPLY": "BY", "DIVIDE": "INTO"}
 
 
 def _words(text: str) -> list[str]:
@@ -120,6 +125,17 @@ def _named(node: Any, done: set[int]) -> Iterator[str]:
         yield from _named(part, done)
 
 
+def _only_sends(text: str, words: list[str], names: dict[str, list[Any]]) -> bool:
+    """Whether an EXEC CICS statement names the area only inside `FROM(...)`, which the command reads."""
+    from gitgalaxy.tools.cobol_to_java.det.cics import CicsError, parse_exec
+
+    try:
+        sent = parse_exec(text)[1].get("FROM") or ""
+    except CicsError:
+        return False
+    return sum(w in names for w in words) == sum(w in names for w in _words(sent))
+
+
 def _written_positions(kind: str, words: list[str], text: str) -> set[int] | None:
     """The positions in `words` a statement may write through, or None for one that cannot be judged."""
     every = {i for i in range(len(words)) if i == 0 or words[i - 1] not in ("IN", "OF")}  # a qualifier names no target
@@ -132,7 +148,10 @@ def _written_positions(kind: str, words: list[str], text: str) -> set[int] | Non
         return {i for i in every if i < len(_words(left[0]))} if len(left) == 2 else None
     if kind == "CALL":
         return None
-    return every
+    mark = {"STRING": "INTO", "UNSTRING": "INTO"}.get(kind)  # what stands left of it is sent
+    if kind == "ARITH":
+        mark = "GIVING" if "GIVING" in words else _ARITH_TARGETS.get(words[0])
+    return {i for i in every if i >= words.index(mark)} if mark in words else every
 
 
 def _sql_written(words: list[str]) -> set[int]:
@@ -337,7 +356,7 @@ class _Callee:
                     if linked is not None:
                         out.update(linked)
                         continue
-                    written: set[int] | None = set(at)
+                    written: set[int] | None = set() if _only_sends(s.text, words, names) else set(at)
                 elif words[:2] == ["EXEC", "SQL"]:
                     written = _sql_written(words)
                 else:

@@ -1870,6 +1870,42 @@
     "CCRDLIA": {}
    },
    "why": "first entry from the menu with a commarea whose page state is left over"
+  },
+  {
+   "name": "plain-entry-full-commarea",
+   "aid": "DFHPF8",
+   "plain_entry": true,
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CCLI",
+    "CDEMO-FROM-PROGRAM": "COCRDLIC",
+    "CDEMO-TO-TRANID": "CT01",
+    "CDEMO-TO-PROGRAM": "COTRN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 0,
+    "CDEMO-CUST-ID": 123456789,
+    "CDEMO-CUST-FNAME": "ADA",
+    "CDEMO-CUST-MNAME": "KING",
+    "CDEMO-CUST-LNAME": "LOVELACE",
+    "CDEMO-ACCT-ID": 0,
+    "CDEMO-ACCT-STATUS": "Y",
+    "CDEMO-CARD-NUM": 0,
+    "CDEMO-LAST-MAP": "CCRDLIA",
+    "CDEMO-LAST-MAPSET": "COCRDLI",
+    "WS-CA-LAST-CARD-NUM": "5407099850479866",
+    "WS-CA-LAST-CARD-ACCT-ID": 21,
+    "WS-CA-FIRST-CARD-NUM": "3766281984155154",
+    "WS-CA-FIRST-CARD-ACCT-ID": 41,
+    "WS-CA-SCREEN-NUM": 3,
+    "WS-CA-LAST-PAGE-DISPLAYED": 9,
+    "WS-CA-NEXT-PAGE-IND": "Y",
+    "WS-RETURN-FLAG": "1",
+    "WS-ALL-ROWS": "000000000413766281984155154Y000000000193940246016141489Y000000000033999169246375885Y000000000134011500891777367Y000000000344385271476627819Y000000000364534784102713951Y000000000074859452612877065Y"
+   },
+   "receive": {
+    "CCRDLIA": {}
+   },
+   "why": "#11415: handleTransaction(transid, request), with every field of the COMMAREA given its own non-blank value, so the area the task leaves in the caller's request object is compared field by field"
   }
  ],
  "bounds_refused": {

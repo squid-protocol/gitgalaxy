@@ -311,7 +311,11 @@ class StatisticalAuditor:
             is_real_lang = current_lang not in ("", "unknown", "undeterminable", "plaintext")
             decisive_collision = is_collision and confidence >= 0.85 and signal_hits >= 5
 
-            if is_real_lang and (named_structure > 0 or decisive_collision):
+            # #10715: a header another file resolves an include to is structure too (a `#define`-only
+            # header in a Fortran repo has no C file to vote for it, and dropping it dropped the edge).
+            included_header = ext in (".h", ".hpp", ".inc") and artifact.get("telemetry", {}).get("popularity", 0) > 0
+
+            if is_real_lang and (named_structure > 0 or decisive_collision or included_header):
                 artifact.setdefault("telemetry", {})
                 if decisive_collision:
                     artifact["telemetry"]["identity_source_proof"] = (

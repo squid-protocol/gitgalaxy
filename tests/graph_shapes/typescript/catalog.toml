@@ -3493,3 +3493,114 @@ expect = ["app.ts:main -> mid.ts:sum"]
 "app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
 "mid.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = {\n  opts: { depth: 1, list: [1, 2] },\n  run(a, b) {\n    return a + b;\n  },\n  add: sum,\n};\n"
 "other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-264"
+kind = "call"
+title = "a member call on a CommonJS export assigned under another name"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:sum"]
+[case.files]
+"app.ts" = "const m = require('./mid');\nexport function main() {\n  m.add();\n}\n"
+"mid.ts" = "function sum() {\n  return 1;\n}\nexports.add = sum;\n"
+"other.ts" = "export function add() {\n  return 1;\n}\nexport function sum() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-265"
+kind = "call"
+title = "a member call on a renamed export that is another module's member"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:sum"]
+[case.files]
+"app.ts" = "const m = require('./mid');\nexport function main() {\n  m.add();\n}\n"
+"mid.ts" = "exports.add = require('./b').sum;\n"
+"b.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = { sum };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\nexport function sum() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-266"
+kind = "call"
+title = "a namespace import's call on a renamed ESM export"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:sum"]
+[case.files]
+"app.ts" = "import * as m from './mid';\nexport function main() {\n  m.add();\n}\n"
+"mid.ts" = "function sum() {\n  return 1;\n}\nexport { sum as add };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\nexport function sum() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-267"
+kind = "call"
+title = "a namespace import's call on a renamed re-export"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:sum"]
+[case.files]
+"app.ts" = "import * as m from './mid';\nexport function main() {\n  m.add();\n}\n"
+"mid.ts" = "export { sum as add } from './b';\n"
+"b.ts" = "export function sum() {\n  return 1;\n}\n"
+"other.ts" = "export function add() {\n  return 1;\n}\nexport function sum() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-268"
+kind = "call"
+title = "a call on an inline require's member"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:sum"]
+[case.files]
+"app.ts" = "export function main() {\n  require('./b').sum();\n}\n"
+"b.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = { sum };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\nexport function sum() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-269"
+kind = "call"
+title = "a call on an inline require's renamed member"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:sum"]
+[case.files]
+"app.ts" = "export function main() {\n  require('./mid').add();\n}\n"
+"mid.ts" = "function sum() {\n  return 1;\n}\nexports.add = sum;\n"
+"other.ts" = "export function add() {\n  return 1;\n}\nexport function sum() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-270"
+kind = "call"
+title = "a call on a package's inline require draws nothing"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "export function main() {\n  require('lodash').sum();\n}\n"
+"b.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = { sum };\n"
+
+[[case]]
+id = "CALL-TS-271"
+kind = "call"
+title = "export default of an inline require"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> b.ts:sum"]
+[case.files]
+"app.ts" = "import f from './mid';\nexport function main() {\n  f();\n}\n"
+"mid.ts" = "export default require('./b');\n"
+"b.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = sum;\n"
+"other.ts" = "export function add() {\n  return 1;\n}\nexport function sum() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-272"
+kind = "call"
+title = "a member call through export default of an inline require"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:sum"]
+[case.files]
+"app.ts" = "import f from './mid';\nexport function main() {\n  f.sum();\n}\n"
+"mid.ts" = "export default require('./b');\n"
+"b.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = { sum };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\nexport function sum() {\n  return 2;\n}\n"

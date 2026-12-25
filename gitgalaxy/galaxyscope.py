@@ -973,7 +973,15 @@ _CJS_VALUE = re.compile(  # the value ends its statement: nothing on the next li
 _TS_EXPORT_ASSIGN = re.compile(
     r"^[ \t]{0,40}export[ \t]{0,40}=[ \t]{0,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40};?[ \t]{0,40}\r?$", re.M
 )
+_EXPORT_DEFAULT_REQUIRE = re.compile(
+    rf"^[ \t]{{0,40}}export[ \t]{{1,40}}default[ \t]{{1,40}}{_CJS_REQUIRE}[ \t]{{0,40}};?[ \t]{{0,40}}\r?$", re.M
+)
 _JS_OBJECT_LIMIT = 20000
+# #11127: a call on an inline require's member, `require("./x").f(`: it binds no name, so the pair is recorded
+_JS_INLINE_REQUIRE_MEMBER = re.compile(
+    r"""(?<![\w$.])require[ \t]{0,40}\([ \t]{0,40}(['"])([^'"\n]{1,300})\1[ \t]{0,40}\)"""
+    r"""\s{0,40}\??\.\s{0,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40}\("""
+)
 
 
 def _js_object_items(code: str, start: int) -> list[str]:
@@ -1039,6 +1047,8 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
         else:
             out[f"{JS_EXPORT_FROM_PREFIX}{exported} {prop or '*'}"] = spec
 
+    if found_default := _EXPORT_DEFAULT_REQUIRE.search(code):
+        require("default", found_default)
     for m in _CJS_ASSIGN.finditer(code):
         targets = _CJS_TARGET.findall(m.group(1))
         # `exports = x` alone rebinds a local; it exports only chained with `module.exports`
@@ -1447,6 +1457,12 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
         for exported, _ in bindings if used else ():
             if _JS_NAME.fullmatch(exported):
                 out[f"{JS_IMPORT_OBJECT_PREFIX}{name} {exported}"] = spec
+    inline: dict[str, set[str]] = {}
+    for m in _JS_INLINE_REQUIRE_MEMBER.finditer(code):
+        inline.setdefault(m.group(3), set()).add(m.group(2))
+    for member, specs in inline.items():
+        if len(specs) == 1:  # two modules called under one member name: the file cannot say which a caller means
+            out[f"{JS_IMPORT_OBJECT_PREFIX}require() {member}"] = next(iter(specs))
     out.update(_js_exports(code, names))
     for m in _STAR_EXPORT.finditer(code):
         out[STAR_EXPORT_PREFIX + m.group(2)] = m.group(2)

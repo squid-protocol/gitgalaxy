@@ -403,7 +403,7 @@ def plan_adapters(
     adapters = []
     for (kind, resource), ops in sorted(found.items()):
         key = f"{kind}#{resource}"
-        operations: list[dict] = [
+        operations: list[dict[str, Any]] = [
             {"java": camel(verb.replace(" ", "-")), "verb": verb, "programs": sorted(op["programs"]),
              "areas": _named(op["areas"])} | ({"keys": _named(op["keys"])} if op["keys"] else {})
             for verb, op in sorted(ops.items())

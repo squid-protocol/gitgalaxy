@@ -68,9 +68,9 @@ Chapters: *PICTURE clause* (Editing rules, Simple insertion, Special insertion, 
 | `VEC-EDIT-SIMPLE-SLASH` | Slash / simple insertion | `RT-EDIT-NUMERIC-EDITING` | `99/99/99` | `261030` | `26/10/30` | - |
 | `VEC-EDIT-Z-SUPPRESS-LEADING` | Z zero suppression with leading spaces | `RT-EDIT-NUMERIC-EDITING` | `ZZ,ZZ9.99` | `123.45` | `   123.45` | - |
 | `VEC-EDIT-Z-SUPPRESS-ZERO-DECIMAL` | Z zero suppression preserving digit 9 before decimal | `RT-EDIT-NUMERIC-EDITING` | `ZZ,ZZ9.99` | `0.00` | `     0.00` | - |
-| `VEC-EDIT-Z-SUPPRESS-ALL-ZERO` | All-Z suppression with zero value; decimal point cancels suppression | `RT-EDIT-NUMERIC-EDITING` | `ZZ,ZZZ.ZZ` | `0.00` | `      .00` | - |
+| `VEC-EDIT-Z-SUPPRESS-ALL-ZERO` | Zero into an all-Z item is all spaces, decimal point included (#12001) | `RT-EDIT-NUMERIC-EDITING` | `ZZ,ZZZ.ZZ` | `0.00` | `         ` | - |
 | `VEC-EDIT-STAR-CHECK-PROTECT` | Asterisk check protect zero suppression | `RT-EDIT-NUMERIC-EDITING` | `**,**9.99` | `123.45` | `***123.45` | - |
-| `VEC-EDIT-STAR-ALL-ZERO` | All-* check protect with zero value; decimal point cancels suppression | `RT-EDIT-NUMERIC-EDITING` | `**,***.**` | `0.00` | `******.00` | - |
+| `VEC-EDIT-STAR-ALL-ZERO` | Zero into an all-asterisk item keeps only the decimal point (#12001) | `RT-EDIT-NUMERIC-EDITING` | `**,***.**` | `0.00` | `******.**` | - |
 | `VEC-EDIT-FIXED-PLUS-POS` | Fixed plus sign with positive value | `RT-EDIT-NUMERIC-EDITING` | `+999.99` | `12.34` | `+012.34` | - |
 | `VEC-EDIT-FIXED-PLUS-NEG` | Fixed plus sign with negative value | `RT-EDIT-NUMERIC-EDITING` | `+999.99` | `-12.34` | `-012.34` | - |
 | `VEC-EDIT-FIXED-MINUS-POS` | Fixed minus sign with positive value displays space | `RT-EDIT-NUMERIC-EDITING` | `-999.99` | `12.34` | ` 012.34` | - |
@@ -95,3 +95,17 @@ Chapters: *PICTURE clause* (Editing rules, Simple insertion, Special insertion, 
 | `VEC-EDIT-SHAPE-EXPAND` | Expanded repeat count picture shape: 6 integer digits, 3 decimals | `RT-EDIT-PICTURE-SHAPE` | `Z(4)9(2).9(3)` | `12345.678` | ` 12345.678` | shape=(6, 3) |
 | `VEC-EDIT-DECIMAL-COMMA` | DECIMAL-POINT IS COMMA swaps comma and period | `RT-EDIT-NUMERIC-EDITING` | `ZZ.ZZ9,99` | `1234.56` | ` 1.234,56` | - |
 | `VEC-EDIT-IMPLICIT-V` | Assumed decimal point V occupies no character position | `RT-EDIT-NUMERIC-EDITING` | `ZZZV99` | `5.25` | `  525` | - |
+| `VEC-EDIT-BLANK-ALL-Z` | Zero into an all-Z item is all spaces, decimal point included (#12001) | `RT-EDIT-NUMERIC-EDITING` | `ZZZ.ZZ` | `0` | `      ` | - |
+| `VEC-EDIT-BLANK-ALL-Z-PLUS` | Zero blanks the fixed sign of an all-Z item too | `RT-EDIT-NUMERIC-EDITING` | `+ZZZ,ZZZ,ZZZ.ZZ` | `0` | `               ` | - |
+| `VEC-EDIT-BLANK-ALL-Z-MINUS` | Zero blanks an all-Z item with a leading minus | `RT-EDIT-NUMERIC-EDITING` | `-ZZZ,ZZZ,ZZZ.ZZ` | `0` | `               ` | - |
+| `VEC-EDIT-BLANK-ALL-Z-TRAILING` | Zero blanks an all-Z item with a trailing sign | `RT-EDIT-NUMERIC-EDITING` | `ZZZ.ZZ-` | `0` | `       ` | - |
+| `VEC-EDIT-BLANK-ALL-Z-CR` | Zero blanks an all-Z item with CR | `RT-EDIT-NUMERIC-EDITING` | `ZZZ.ZZCR` | `0` | `        ` | - |
+| `VEC-EDIT-BLANK-ALL-Z-CURRENCY` | Zero blanks an all-Z item with a fixed currency sign | `RT-EDIT-NUMERIC-EDITING` | `$ZZ,ZZZ.ZZ` | `0` | `          ` | - |
+| `VEC-EDIT-BLANK-ALL-Z-TRUNCATED` | The zero test is on the digits the item receives | `RT-EDIT-NUMERIC-EDITING` | `ZZ.ZZ` | `0.00` | `     ` | - |
+| `VEC-EDIT-ALL-STAR-ZERO-SIGN` | Asterisks replace the fixed sign on zero | `RT-EDIT-NUMERIC-EDITING` | `+***,***.**` | `0` | `********.**` | - |
+| `VEC-EDIT-ALL-STAR-ZERO-CR` | Asterisks replace CR on zero | `RT-EDIT-NUMERIC-EDITING` | `***.**CR` | `0` | `***.****` | - |
+| `VEC-EDIT-STAR-B` | LRM example: B before the first * stays a space | `RT-EDIT-NUMERIC-EDITING` | `$B*,***,***.**BBDB` | `-12345.67` | `$ ***12,345.67  DB` | - |
+| `VEC-EDIT-STAR-B-EMBEDDED` | A B inside the asterisk string is an asterisk | `RT-EDIT-NUMERIC-EDITING` | `**B99` | `5` | `***05` | - |
+| `VEC-EDIT-LEADING-ZERO-INSERT` | A 0 insertion with no Z or * is not suppressed | `RT-EDIT-NUMERIC-EDITING` | `0999` | `5` | `0005` | - |
+| `VEC-EDIT-LEADING-SLASH-INSERT` | An insertion left of the first Z is not suppressed | `RT-EDIT-NUMERIC-EDITING` | `/ZZ` | `5` | `/ 5` | - |
+| `VEC-EDIT-V-ENDS-SUPPRESSION` | The assumed point ends zero suppression | `RT-EDIT-NUMERIC-EDITING` | `ZZZVZZ` | `0.05` | `   05` | - |

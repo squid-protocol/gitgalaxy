@@ -642,9 +642,15 @@ EDITED = [
     ("9(3).99+", "000.00+"),
     ("9,999", "0,000"),
     ("ZZ99-", "  00 "),
+    # No 9: IBM blanks the whole item (#12001).
+    ("+ZZZ,ZZZ,ZZZ.ZZ", " " * 15),
+    ("-ZZZ,ZZZ,ZZZ.ZZ", " " * 15),
+    ("ZZZ", "   "),
+    ("ZZ.ZZ", "     "),
+    ("----", "    "),
 ]
-# No 9 (IBM blanks the whole item), or a PICTURE symbol the rewrite does not read.
-UNREAD = ["+ZZZ,ZZZ,ZZZ.ZZ", "-ZZZ,ZZZ,ZZZ.ZZ", "ZZZ", "ZZ.ZZ", "----", "$ZZ9", "$$$9", "**9", "99B99", "990",
+# A PICTURE symbol the rewrite does not read.
+UNREAD = ["+", "$ZZ9", "$$$9", "**9", "99B99", "990",
           "99/99", "9(3)CR", "9(3)DB", "9V99", "--,--9", "-ZZ9-", "-9(3).99+", "+,999", "9.9.9"]  # fmt: skip
 
 
@@ -750,9 +756,9 @@ public class Zeroes {
 
 def _zero_cases() -> list[tuple[str, str, str]]:
     """Every accepted PICTURE of a generated family, with the image the rewrite writes for it."""
-    whole = ["9", "99", "Z9", "ZZ99", "Z,ZZ9", "Z,ZZZ", "ZZZZ", "9,999", "", "----9", "++9", "--99"]
+    whole = ["9", "99", "Z9", "ZZ99", "Z,ZZ9", "Z,ZZZ", "ZZZZ", "9,999", "", "----9", "++9", "--99", "ZZZ", "ZZ,ZZZ"]
     cases = [(pic, image, "false") for pic, image in EDITED]
-    for body in (w + f for w in whole for f in ("", ".9", ".99")):
+    for body in (w + f for w in whole for f in ("", ".9", ".99", ".ZZ")):
         for before, after in (("", ""), ("+", ""), ("-", ""), ("", "+"), ("", "-")):
             pic = before + body + after
             for blank in (False, True):

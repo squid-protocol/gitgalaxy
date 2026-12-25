@@ -285,7 +285,10 @@ def test_every_blocker_carries_a_construct_in_both_reports():
     res = result({**GAPS, "P10": ["EXEC CICS READ FILE CUSTLEDG"]})
     anon = br.anon_report(res, SALT, "ACMEPAY")
     assert all(b["construct"] for b in anon["blockers"])
-    assert {b["construct"] for b in anon["blockers"]} >= {"missing copybook: clone defect (not in the clone)", "EXEC CICS READ FILE"}
+    assert {b["construct"] for b in anon["blockers"]} >= {
+        "missing copybook: clone defect (not in the clone)",
+        "EXEC CICS READ FILE",
+    }
     full = br.full_report(res, "ACMEPAY")
     assert {b["gap"]: b["construct"] for b in full["blockers"]}["fact: EIBTASKN"] == "other"
     assert "SECRETFLD" not in json.dumps([b["construct"] for b in anon["blockers"]])
@@ -302,3 +305,42 @@ def test_construct_keys_join_the_gap_prevalence_page():
         assert br.construct_key(key) == br.gp.scrub_key(key), key
         if re.fullmatch(r"EXEC CICS [A-Z ]+", key):
             assert br.construct_key(key) == key
+
+
+def test_readiness_and_translation_gaps_classify_without_leaking():
+    """#5054 rule catalogue 3: readiness proof classes and det translation gaps classify instead of falling to other,
+    while customer program/field names inside CALL, EXEC SQL and held-level messages stay hashed or dropped."""
+    import blocker_ingest as bi
+
+    gaps = {
+        "P1": [
+            "coverage: not measured",
+            "coverage: paragraphs below the bar",
+            "coverage: branch outcomes below the bar",
+        ],
+        "P2": ["callee has holes", "known unproven: det sweep baseline"],
+        "P3": ["EXEC DLI GU", "EXEC SQL: SELECT", "EXEC SQL: SELECT SECRETFLD FROM CUSTLEDG"],
+        "P4": ["CALL CBLTDLI", "CALL CEEDATM", "CALL ACMEPAY"],
+        "P5": ["CUSTLEDG: no program of that name with a CALL entry in the estate"],
+        "P6": ["<name> SET ADDRESS OF", "ALTER not modelled", "ACCEPT FROM SYSIN"],
+        "P7": ["<name>: <name> is not defined in a record of file <name>", "<name>: no such item"],
+        "P8": ["held below L2 (callee holes): it LINKs ACMEPAY and CUSTLEDG"],
+    }
+    anon = br.anon_report(result(gaps), SALT, "ACMEPAY")
+    assert bi.check_report(anon) == []
+    assert not any(b["category"] == "other" for b in anon["blockers"])
+    text = json.dumps(anon) + br.anon_markdown(anon)
+    for secret in ("ACMEPAY", "CUSTLEDG", "SECRETFLD"):
+        assert secret not in text, secret
+    sigs = {b["signature"] for b in anon["blockers"]}
+    assert {
+        "CALL CBLTDLI",
+        "CALL CEEDATM",
+        "EXEC DLI",
+        "EXEC SQL: SELECT",
+        "EXEC SQL",
+        "SET ADDRESS OF",
+        "held at level",
+    } <= sigs
+    assert f"CALL {br.hashed(SALT, 'PGM', 'ACMEPAY')}" in sigs
+    assert f"no CALL entry in estate: {br.hashed(SALT, 'PGM', 'CUSTLEDG')}" in sigs

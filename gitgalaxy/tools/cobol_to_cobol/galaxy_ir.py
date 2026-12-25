@@ -6655,7 +6655,7 @@ class GalaxyIR:
             return (file, span["record_file"], span["record"], span.get("program"), span["offset"], span["bytes"])
 
         start = {k: start[k] for k in ("record", "record_file", "program", "offset", "bytes", "item")}
-        hops: list[dict] = [
+        hops: list[dict[str, Any]] = [
             dict(start, file=file_path, depth=0, via=None, endpoints=tag(file_path, start), resolved=True)
         ]
         seen = {key(file_path, start)}

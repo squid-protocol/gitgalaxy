@@ -4739,7 +4739,7 @@ def _blank_nested_units(
 
 
 _NON_NEWLINE = re.compile(r"[^\n]")
-_BLANK_LINE_RUNS_RE = re.compile(r"\n(?:[ \t]*+\n)+")
+_BLANK_LINE_RUNS_RE = re.compile(r"\n(?:[ \t]*+\n){2,}")
 # `HANDSHAKE_LOOKAHEAD_LIMIT`: a scope with no close in reach is cut here.
 _BODY_CUT_SPAN = 50000
 
@@ -14074,7 +14074,11 @@ class StructuralExtractor:
         Python module's top-level calls are recorded nowhere, and a web app's
         route registration and wiring with them. None when nothing is left.
         """
-        text = self._module_text(code, satellites) if module_text is None else module_text
+        text = (
+            self._module_text(code, satellites, compact=self.primary_lang_id != "groovy")
+            if module_text is None
+            else module_text
+        )
         if self._call_lang() in _JS_MODULE_LANGS:
             text = self._js_module_text(text)
         elif self._call_lang() in JAVA_MODULE_LANGS:
@@ -14280,7 +14284,7 @@ class StructuralExtractor:
         return frozenset(entries)
 
     @staticmethod
-    def _module_text(code: str, satellites: list[FunctionNode]) -> str:
+    def _module_text(code: str, satellites: list[FunctionNode], *, compact: bool = True) -> str:
         """`code` with every sliced unit's span and each `class Name` header's name blanked."""
         spans = sorted(
             (int(s["start_idx"]), int(s["end_idx"]))
@@ -14296,11 +14300,20 @@ class StructuralExtractor:
                 continue
             a = max(a, prev)
             parts.append(code[prev:a])
-            parts.append("\n" if "\n" in code[a:b] else " ")
+            if compact:
+                nl_count = code.count("\n", a, b)
+                if nl_count >= 2:
+                    parts.append("\n\n")
+                elif nl_count == 1:
+                    parts.append("\n")
+                else:
+                    parts.append(" ")
+            else:
+                parts.append(_NON_NEWLINE.sub(" ", code[a:b]))
             prev = b
         parts.append(code[prev:])
         stripped = _MODULE_CLASS_HEADER.sub(lambda m: m.group(1) + " " * len(m.group(2)), "".join(parts))
-        return _BLANK_LINE_RUNS_RE.sub("\n", stripped)
+        return _BLANK_LINE_RUNS_RE.sub("\n\n", stripped) if compact else stripped
 
     def _js_module_text(self, text: str) -> str:
         """JS/TS module text without what no slicer took as a unit but is not module code either (#10124).

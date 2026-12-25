@@ -3485,6 +3485,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 962,
+    "n_family": 219,
+    "n_oracle": 219,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "test": {
     "corpus": "kward/shunit2@f39734a + kward/shflags@96694d5",
     "functions": 188,

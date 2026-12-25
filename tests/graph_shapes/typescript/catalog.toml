@@ -2845,3 +2845,142 @@ expect = ["app.ts:main -> app.ts:Builder", "app.ts:main -> app.ts:make"]
 [case.files]
 "app.ts" = "class Builder {\n  make() {\n    function add(x: number) {\n      return x;\n    }\n    return { add };\n  }\n}\nexport function main() {\n  const { add } = new Builder().make().other();\n  add(1);\n}\n"
 "util.ts" = "export function add(x: number) {\n  return x;\n}\n"
+
+[[case]]
+id = "CALL-TS-192"
+kind = "call"
+title = "an imported object re-exported by another module"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:make"]
+[case.files]
+"app.ts" = "import { builder } from './mid';\nexport function main() {\n  builder.make();\n}\n"
+"mid.ts" = "export { builder } from './b';\n"
+"b.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+"other.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+
+[[case]]
+id = "CALL-TS-193"
+kind = "call"
+title = "a re-export under another name reaches the original object"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:make"]
+[case.files]
+"app.ts" = "import { builder } from './mid';\nexport function main() {\n  builder.make();\n}\n"
+"mid.ts" = "export { maker as builder } from './b';\n"
+"b.ts" = "export const maker = {\n  make() {\n    return 1;\n  }\n};\n"
+"other.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+
+[[case]]
+id = "CALL-TS-194"
+kind = "call"
+title = "an export rename reaches the renamed local object"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:make"]
+[case.files]
+"app.ts" = "import { builder } from './b';\nexport function main() {\n  builder.make();\n}\n"
+"b.ts" = "const maker = {\n  make() {\n    return 1;\n  }\n};\nexport { maker as builder };\n"
+"other.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+
+[[case]]
+id = "CALL-TS-195"
+kind = "call"
+title = "an object imported and exported again"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:make"]
+[case.files]
+"app.ts" = "import { builder } from './mid';\nexport function main() {\n  builder.make();\n}\n"
+"mid.ts" = "import { builder } from './b';\nexport { builder };\n"
+"b.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+"other.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+
+[[case]]
+id = "CALL-TS-196"
+kind = "call"
+title = "an imported object passed on by export star"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:make"]
+[case.files]
+"app.ts" = "import { builder } from './mid';\nexport function main() {\n  builder.make();\n}\n"
+"mid.ts" = "export * from './b';\n"
+"b.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+"other.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+
+[[case]]
+id = "CALL-TS-197"
+kind = "call"
+title = "a default object re-exported under a name"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:make"]
+[case.files]
+"app.ts" = "import { builder } from './mid';\nexport function main() {\n  builder.make();\n}\n"
+"mid.ts" = "export { default as builder } from './b';\n"
+"b.ts" = "export default {\n  make() {\n    return 1;\n  }\n};\n"
+"other.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+
+[[case]]
+id = "CALL-TS-198"
+kind = "call"
+title = "a member of an object reached through a namespace import"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:make"]
+[case.files]
+"app.ts" = "import * as m from './b';\nexport function main() {\n  m.builder.make();\n}\n"
+"b.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+"other.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+
+[[case]]
+id = "CALL-TS-199"
+kind = "call"
+title = "a function of a namespace re-export"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:make"]
+[case.files]
+"app.ts" = "import { tools } from './mid';\nexport function main() {\n  tools.make();\n}\n"
+"mid.ts" = "export * as tools from './b';\n"
+"b.ts" = "export function make() {\n  return 1;\n}\n"
+"other.ts" = "export function make() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-200"
+kind = "call"
+title = "a namespace member that lacks the method draws no edge to another object's"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import * as m from './b';\nexport function main() {\n  m.builder.make();\n}\n"
+"b.ts" = "export const builder = {};\n"
+"other.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+
+[[case]]
+id = "CALL-TS-201"
+kind = "call"
+title = "a module's own export shadows the same name from export star"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { builder } from './mid';\nexport function main() {\n  builder.make();\n}\n"
+"mid.ts" = "export const builder = {};\nexport * from './b';\n"
+"b.ts" = "export const builder = {\n  make() {\n    return 1;\n  }\n};\n"
+
+[[case]]
+id = "CALL-TS-202"
+kind = "call"
+title = "a namespace import reaches a function its module re-exports"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:add"]
+[case.files]
+"app.ts" = "import * as m from './mid';\nexport function main() {\n  m.add();\n}\n"
+"mid.ts" = "export { add } from './b';\n"
+"b.ts" = "export function add() {\n  return 1;\n}\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"

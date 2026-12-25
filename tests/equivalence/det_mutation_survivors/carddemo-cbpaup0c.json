@@ -17,18 +17,12 @@
    "line": 65,
    "before": "\"MDAgICAgICAgICAgICAgICA=\"));",
    "after": "\"XDAgICAgICAgICAgICAgICA=\"));",
-   "verdict": "case-gap",
-   "reason": "initial image of an IMS segment I/O area; no run shows it overwritten before every read, and none reads it before a GN/GNP fills it",
+   "verdict": "harness-gap",
+   "reason": "the PRM-INFO initial image is read only when SYSIN is at end of file, and the harness cannot stage one: COBOL gets a blank line for an empty sysin and the Java runner drops it",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "blank-card",
+    "no-detail-summary-delete",
+    "thousandth-checkpoint"
    ]
   },
   {
@@ -87,21 +81,16 @@
   {
    "id": "6535a75bb4",
    "op": "CON",
-   "line": 112,
+   "line": 110,
    "before": "private final Field f71_PA_APPROVED_AMT = Field.packed(s_PENDING_AUTH_DETAILS, 81, 12, 2, true);",
    "after": "private final Field f71_PA_APPROVED_AMT = Field.packed(s_PENDING_AUTH_DETAILS, 82, 12, 2, true);",
-   "verdict": "case-gap",
-   "reason": "the declined-response-code / amount accounting of an expired detail: no input reaches an expired detail whose summary survives, so the summary segment these write back is never compared; needs a DBPAUTP0 record the case does not hold",
+   "verdict": "equivalent",
+   "reason": "the field is only subtracted from the summary's approved amount; the program never REPLaces or displays that amount (it only deletes the summary), and every branch tests the counts",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "blank-card",
+    "empty-summary-deleted",
+    "no-detail-summary-delete",
+    "thousandth-checkpoint"
    ]
   },
   {
@@ -130,18 +119,12 @@
    "line": 154,
    "before": "System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length);",
    "after": "/* System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length); */",
-   "verdict": "case-gap",
-   "reason": "initial image of an IMS segment I/O area; no run shows it overwritten before every read, and none reads it before a GN/GNP fills it",
+   "verdict": "harness-gap",
+   "reason": "the PRM-INFO initial image is read only when SYSIN is at end of file, and the harness cannot stage one: COBOL gets a blank line for an empty sysin and the Java runner drops it",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "blank-card",
+    "no-detail-summary-delete",
+    "thousandth-checkpoint"
    ]
   },
   {
@@ -373,23 +356,32 @@
    ]
   },
   {
+   "id": "161eb78867",
+   "op": "CON",
+   "line": 313,
+   "before": "f3_CURRENT_DATE = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DATE\"), CS), 6, 0, false, false, CS);",
+   "after": "f3_CURRENT_DATE = Cobol.zoned(Cobol.num(Accept.from(clock.currentDate(), \"DATE\"), CS), 7, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "CURRENT-DATE is ACCEPTed and never read (the displayed date is CURRENT-YYDDD), and the port's field is standalone, so its width reaches no output",
+   "tried": [
+    "blank-card",
+    "no-detail-summary-delete",
+    "thousandth-checkpoint"
+   ]
+  },
+  {
    "id": "b830f930c2",
    "op": "LIT",
-   "line": 337,
+   "line": 339,
    "before": "Cobol.move(\"5\", f35_P_CHKP_FREQ, CS);",
    "after": "Cobol.move(\"X\", f35_P_CHKP_FREQ, CS);",
    "verdict": "case-gap",
-   "reason": "the P-CHKP-FREQ / P-EXPIRY-DAYS default tests: sysin with zero, non-numeric, space and absent values tried (freq-zero-defaults, expiry-non-numeric, expiry-zero); no output or IMS-state difference, the defaulted value is read only by the cadence tests above",
+   "reason": "the default frequency X differs from 5 only once the eight-digit processed count reaches 50,000,000, which no committed IMS data can",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "blank-card",
+    "empty-summary-deleted",
+    "no-detail-summary-delete",
+    "thousandth-checkpoint"
    ]
   },
   {
@@ -415,41 +407,29 @@
   {
    "id": "10104f1f5f",
    "op": "DEL",
-   "line": 376,
+   "line": 378,
    "before": "Cobol.store(f11_WS_AUTH_SMRY_PROC_CNT, Cobol.receiverNum(f11_WS_AUTH_SMRY_PROC_CNT, CS).add(t3), false, CS);",
    "after": "/* Cobol.store(f11_WS_AUTH_SMRY_PROC_CNT, Cobol.receiverNum(f11_WS_AUTH_SMRY_PROC_CNT, CS).add(t3), false, CS); */",
    "verdict": "case-gap",
-   "reason": "the checkpoint cadence (WS-AUTH-SMRY-PROC-CNT against P-CHKP-FREQ, WS-NO-CHKP against P-CHKP-DIS-FREQ): the 13-day run reaches at most one CHKP, and frequencies 1/1, 3/3, 7/2, defaults and a CHKP fault at nth 1 all end with the same output and IMS state; a case needs more summaries read per run than CardDemo's DBPAUTP0 gives",
+   "reason": "the processed count is compared with a frequency only in thousands (zero digits default to 5 but sort as characters), so telling the mutant apart needs 1000 summaries between checkpoints; DBPAUTP0 has 22 roots and a CHKP rereads from the start",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "blank-card",
+    "no-detail-summary-delete",
+    "thousandth-checkpoint"
    ]
   },
   {
    "id": "f54455b0d3",
    "op": "BDM",
-   "line": 376,
+   "line": 378,
    "before": "Cobol.store(f11_WS_AUTH_SMRY_PROC_CNT, Cobol.receiverNum(f11_WS_AUTH_SMRY_PROC_CNT, CS).add(t3), false, CS);",
    "after": "Cobol.store(f11_WS_AUTH_SMRY_PROC_CNT, Cobol.receiverNum(f11_WS_AUTH_SMRY_PROC_CNT, CS).subtract(t3), false, CS);",
    "verdict": "case-gap",
-   "reason": "the checkpoint cadence (WS-AUTH-SMRY-PROC-CNT against P-CHKP-FREQ, WS-NO-CHKP against P-CHKP-DIS-FREQ): the 13-day run reaches at most one CHKP, and frequencies 1/1, 3/3, 7/2, defaults and a CHKP fault at nth 1 all end with the same output and IMS state; a case needs more summaries read per run than CardDemo's DBPAUTP0 gives",
+   "reason": "the processed count is compared with a frequency only in thousands (zero digits default to 5 but sort as characters), so telling the mutant apart needs 1000 summaries between checkpoints; DBPAUTP0 has 22 roots and a CHKP rereads from the start",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "blank-card",
+    "no-detail-summary-delete",
+    "thousandth-checkpoint"
    ]
   },
   {
@@ -547,21 +527,16 @@
   {
    "id": "61497b43b7",
    "op": "LIT",
-   "line": 517,
+   "line": 519,
    "before": "Cobol.move(com.gitgalaxy.modernized.cobolrt.dli.DetDli.execChange(\"DLET\", BigDecimal.valueOf(f29_PAUT_PCB_NUM).intValue(), f41_PENDING_AUTH_SUMMARY, \"PAUTSUM0\"), f90_DIBSTAT, CS);",
    "after": "Cobol.move(com.gitgalaxy.modernized.cobolrt.dli.DetDli.execChange(\"DLET\", BigDecimal.valueOf(f29_PAUT_PCB_NUM).intValue(), f41_PENDING_AUTH_SUMMARY, \"XAUTSUM0\"), f90_DIBSTAT, CS);",
-   "verdict": "case-gap",
-   "reason": "the successful summary DLET path: every run that reaches a summary delete (expiry 00 shown) answers DJ and abends, so the count after a successful delete is never displayed",
+   "verdict": "equivalent",
+   "reason": "the summary DLET is reached only after a GNP that ended GE or GB, which leaves no held segment, so DL/I answers DJ without reading the segment name",
    "tried": [
-    "debug-x",
-    "debug-y-freq1",
-    "expiry-30",
-    "expiry-60",
-    "expiry-non-numeric",
-    "expiry-zero",
-    "freq-one-one",
-    "freq-seven-two",
-    "freq-three-three"
+    "blank-card",
+    "empty-summary-deleted",
+    "no-detail-summary-delete",
+    "thousandth-checkpoint"
    ]
   },
   {

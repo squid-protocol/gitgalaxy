@@ -565,7 +565,9 @@ def equivalence_test(case: dict[str, Any], svc_text: str = "") -> str:
         Files.writeString(out.resolve("RETURN-CODE"), Integer.toString(rc));{on_leak}
 {chr(10).join(dumps)}"""
     again, second_members, final = "", "", "final "
-    if case.get("second_run"):
+    import equivalence  # lazy: it imports this module
+
+    if equivalence.runs_second(case):
         again, second_members, final = SECOND_CALL, second_run_members(case, loads, step), ""
     return f"""package {PKG};
 
@@ -2418,9 +2420,9 @@ def _run_area(case: dict[str, Any], project: Path, area: Path, inputs: Path, env
     for extra in ("RETURN-CODE", "ABEND"):  # a code, not a record: whitespace is not data
         if extra in read:
             read[extra] = read[extra].strip()
-    if case.get("second_run"):
-        import equivalence  # lazy: it imports this module
+    import equivalence  # lazy: it imports this module
 
+    if equivalence.runs_second(case):
         read = equivalence.Outputs(read)
         read.second = read_second(case, out)
     return read

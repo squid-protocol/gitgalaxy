@@ -312,7 +312,8 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
             continue
         spec = step.get("idcams")
         if spec is None:
-            out[name] = load_case(name)
+            # #11415: a case's `second_run` is its own proof's, never the job step's (a reused step has no second run)
+            out[name] = {k: v for k, v in load_case(name).items() if k != "second_run"}
             if "cics" in step:
                 out[name] = _cics_case(name, out[name], step["cics"])
             continue

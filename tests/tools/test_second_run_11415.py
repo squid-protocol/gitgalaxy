@@ -10,6 +10,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import equivalence as eq  # noqa: E402
 import equivalence_java as ej  # noqa: E402
+import equivalence_job as ejob  # noqa: E402
 import mutation  # noqa: E402
 
 
@@ -69,9 +70,21 @@ def test_a_differing_second_run_fails(java_second: Any, why: str) -> None:
     assert run["second_run"]["summary"] in feedback
 
 
-def test_a_plain_dict_side_did_not_run_it() -> None:
-    cobol = _side(second=_side())
-    assert not _compare(cobol, dict(cobol))["ok"]
+def test_the_cobol_side_must_have_run_it() -> None:
+    assert not _compare(_side(), _side(second=_side()))["ok"]
+
+
+def test_another_launchers_outputs_are_compared_on_the_first_run_only() -> None:
+    cobol = _side(second=_side())  # devin / thirdparty hand back a plain dict: their launcher runs a port once
+    run = _compare(cobol, dict(cobol))
+    assert run["ok"] and "second_run" not in run
+
+
+def test_a_job_step_does_not_run_it() -> None:
+    step = ejob.load_steps({"steps": [{"case": "toy"}]}, lambda name: _case(second_run=SECOND))["toy"]
+    assert not eq.runs_second(step) and "second_run" not in step
+    forged = eq.load_case("carddemo-posttran") | {"forged_job": {"job": "POSTTRAN"}}
+    assert not eq.runs_second(forged)
 
 
 def test_a_fault_run_and_a_case_without_the_key_compare_one_run_only() -> None:

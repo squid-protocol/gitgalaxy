@@ -728,9 +728,9 @@ def baseline_cobol_outputs(case: dict[str, Any], work: Path, fault: dict[str, An
     if fault is not None:
         fired = work / "FAULTS"
         outs["FAULTS"] = fired.read_bytes() if fired.is_file() else b""
-    if fault is None and case.get("second_run"):  # #11415: the second run's, as run_cobol carries them
-        import equivalence as eq
+    import equivalence as eq
 
+    if fault is None and eq.runs_second(case):  # #11415: the second run's, as run_cobol carries them
         outs = eq.Outputs(outs)
         outs.second = baseline_cobol_outputs(eq.second_case(case), work / "second")
     return outs
@@ -1077,8 +1077,9 @@ class _DirectContext:
         for extra in ("RETURN-CODE", "ABEND"):
             if extra in read:
                 read[extra] = read[extra].strip()
-        if self.case.get("second_run"):
-            import equivalence as eq
+        import equivalence as eq
+
+        if eq.runs_second(self.case):
             import equivalence_java as ej
 
             read = eq.Outputs(read)

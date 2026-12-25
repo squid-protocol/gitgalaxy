@@ -73,7 +73,9 @@ service instance, after the normal run: the COBOL side loads the program fresh w
 does), the Java side reseeds its data and calls runBatch again, and the two are compared like any run. It is what
 sees state a port does not restore on entry. A second input equal to the first would see less: state a first run
 that ends the other way (CBTRN02C rejects, then none). The first run must not abend. Not run with a fault plan;
-refused with db2, ims, mq, forged_job, entries and every non-batch kind.
+refused with db2, ims, mq, entries and every non-batch kind. It is part of that case's own proof, not of a job:
+a job step (forged_job, or any step `equivalence_job.load_steps` loads) does not run it, and a port run by another
+launcher (a plain dict of outputs, devin / thirdparty) is compared on the first run only.
 
 A case with `"kind": "cics"` is an online program (#3754, equivalence_cics.py): its
 EXEC CICS is translated to calls into a stub runtime, each scenario (COMMAREA, key
@@ -452,10 +454,15 @@ class Outputs(dict):
     second: dict[str, bytes] | None = None
 
 
+def runs_second(case: dict[str, Any]) -> bool:
+    """Whether this run of the case has a `second_run`: a forged job step is the job's run, not the case's proof."""
+    return bool(case.get("second_run")) and not case.get("forged_job")
+
+
 def second_case(case: dict[str, Any]) -> dict[str, Any]:
     """The case its `second_run` runs: the same one, on the second run's inputs."""
     name, spec = case["name"], case["second_run"]
-    unmodelled = [k for k in ("db2", "ims", "mq", "forged_job", "entries") if case.get(k)]
+    unmodelled = [k for k in ("db2", "ims", "mq", "entries") if case.get(k)]
     if case.get("kind") not in (None, "batch") or unmodelled:
         raise SystemExit(f"{name}: `second_run` is modelled for a plain batch case only, not "
                          f"{', '.join(unmodelled) or case.get('kind')}")  # fmt: skip
@@ -711,7 +718,7 @@ def run_cobol(
         fired = work / "FAULTS"
         outs["FAULTS"] = fired.read_bytes() if fired.is_file() else b""
     res = Outputs(outs)
-    if fault is None and case.get("second_run"):
+    if fault is None and runs_second(case):
         if abend.is_file():
             raise RuntimeError(f"not runnable faithfully: {case['name']} has a `second_run` and its first run abends")
         res.second = run_cobol(second_case(case), corpus, work / "second", shared=work, cobol_session=cobol_session)
@@ -946,9 +953,10 @@ def accept_unsigned_positive(a: bytes, b: bytes) -> tuple[bytes, bytes, int]:
 def compare_run(case: dict[str, Any], corpus: Path, cobol: dict[str, bytes], java: dict[str, bytes],
                 fault: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
     """compare_one_run, and for a case's `second_run` (#11415) the same comparison of that run: never with a fault
-    plan; a side that did not run it fails."""
+    plan, and only for the harness's own Java runner (`Outputs`); a side that did not run it fails."""
     run = compare_one_run(case, corpus, cobol, java, fault)
-    if fault is not None or not case.get("second_run") or cobol.get("ABEND") or java.get("ABEND"):
+    own = fault is None and runs_second(case) and isinstance(java, Outputs)
+    if not own or cobol.get("ABEND") or java.get("ABEND"):
         return run  # (a first run that abends on one side only has already failed; run_cobol refuses a COBOL abend)
     left, right = getattr(cobol, "second", None), getattr(java, "second", None)
     missing = [side for side, got in (("COBOL", left), ("Java", right)) if got is None]

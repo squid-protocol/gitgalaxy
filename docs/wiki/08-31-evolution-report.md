@@ -10,8 +10,9 @@ description: "Command: gitgalaxy evolution REPO. A one-page, plain-language hist
 > **Summary:** A one-page, offline, plain-language history of a repository: where the work went, sweeps, how quickly repairs arrived, which changes get repaired, and which functions keep needing fixes. It describes the past; it does not forecast bugs.
 
 ## What it shows
-- **Git history only (shipped):** activity by kind per quarter, contributors, fixes shipping with tests, sweeps, repairs and their timing, which changes get repaired by size, repeat spots, label quality, and an automated self-check table. Works offline on any C, Go, Python, Rust, or Fortran clone.
-- **Quarterly scans and optional extras (planned):** code-base growth, function lifetimes, hubs, function archetypes, comments, call-graph GIF, repair radius, and blame sampling.
+- **Git history only:** activity by kind per quarter, contributors, fixes shipping with tests, sweeps, repairs and their timing, which changes get repaired by size, repeat spots, label quality, and an automated self-check table. Works offline on any C, Go, Python, Rust, or Fortran clone.
+- **With `--db` or `--snapshots`:** adds code-base growth, births and deaths, language mix, age layers, Kaplan-Meier function lifetimes, hubs by callers and centrality, function archetypes and stability, comments, and an independent tree-sitter self-check.
+- **Optional extras (planned):** deterministic facts sheet and stage label, call-graph GIF, repair radius, and blame sampling.
 
 ## Terms and confidence labels
 Every figure carries a confidence label: **Strong** (a counting rule or replicated across projects), **Moderate** (rests on a label with known error, such as fix-like subjects), or **Exploratory** (measured on one or two projects, not yet replicated).

@@ -129,8 +129,8 @@ _GO_MOD = re.compile(rb"^module[ \t]+(\S+)", re.M)
 _GO_BLOCK = re.compile(rb"import[ \t]*\(([^()]*)\)", re.S)
 _GO_LINE = re.compile(rb'^[ \t]*(?:[\w.]+[ \t]+)?"([^"\r\n]+)"', re.M)
 _GO_SINGLE = re.compile(rb'^[ \t]*import[ \t]+(?:[\w.]+[ \t]+)?"([^"\r\n]+)"', re.M)
-_RS_MOD = re.compile(rb"^[ \t]*(?:pub(?:\([^)]*\))?[ \t]+)?mod[ \t]+(\w+)[ \t]*;", re.M)
-_RS_USE = re.compile(rb"^[ \t]*(?:pub(?:\([^)]*\))?[ \t]+)?use[ \t]+(\w+)::([\w:]*)", re.M)
+_RS_MOD = re.compile(rb"^[ \t]*(?:pub(?:\([^()\r\n]*\))?[ \t]+)?mod[ \t]+(\w+)[ \t]*;", re.M)
+_RS_USE = re.compile(rb"^[ \t]*(?:pub(?:\([^()\r\n]*\))?[ \t]+)?use[ \t]+(\w+)::([\w:]*)", re.M)
 
 
 def _git(repo: Path, *args: str) -> str:

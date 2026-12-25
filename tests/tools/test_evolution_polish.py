@@ -184,6 +184,13 @@ def test_go_import_baseline_matches_package_directory_pairs(tmp_path: Path) -> N
     assert res["precision"] == pytest.approx(1.0)
 
 
+def test_rust_import_patterns_read_every_visibility_form_within_one_line() -> None:
+    src = b"mod a;\npub mod b;\npub(crate) mod c;\npub(in crate::x) mod d;\npub(\n) mod e;\n"
+    assert ESC._RS_MOD.findall(src) == [b"a", b"b", b"c", b"d"]
+    use = b"use crate::a;\npub(super) use crate::b::C;\npub(\n) use crate::e;\n"
+    assert ESC._RS_USE.findall(use) == [(b"crate", b"a"), (b"crate", b"b::C")]
+
+
 def test_rust_import_baseline_matches_mod_and_crate_use(tmp_path: Path) -> None:
     db = tmp_path / "rs.db"
     con = sqlite3.connect(db)

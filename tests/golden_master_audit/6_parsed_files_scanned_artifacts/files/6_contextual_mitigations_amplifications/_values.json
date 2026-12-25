@@ -2879,6 +2879,7 @@
       "shell/ansible/alpine.sh": "None Detected",
       "shell/ansible/ansible-console__runme.sh": "None Detected",
       "shell/ansible/ansible-inventory__runme.sh": "None Detected",
+      "shell/ansible/ansible-playbook-callbacks__runme.sh": "None Detected",
       "shell/ansible/ansible-test-collection-script-dependencies__runme.sh": "None Detected",
       "shell/ansible/ansible-test-config-invalid__runme.sh": "None Detected",
       "shell/ansible/ansible-test-config__runme.sh": "None Detected",
@@ -2984,12 +2985,12 @@
       "shell/linux/vdso__gen_vdso_offsets.sh": "None Detected"
     },
     "shell/moby": {
+      "shell/moby/dev.sh": "None Detected",
       "shell/moby/e2e-run.sh": "None Detected",
       "shell/moby/generate-swagger-api.sh": "None Detected",
       "shell/moby/generate-test-certs.sh": "None Detected",
       "shell/moby/generate-test-rogue-certs.sh": "None Detected",
-      "shell/moby/run.sh": "None Detected",
-      "shell/moby/validate-swagger.sh": "None Detected"
+      "shell/moby/run.sh": "None Detected"
     },
     "shell/reactos": {
       "shell/reactos/COPYING": "None Detected",

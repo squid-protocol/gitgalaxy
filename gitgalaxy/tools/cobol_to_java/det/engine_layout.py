@@ -224,9 +224,19 @@ class EngineLayouts:
 
     def outside(self, rec: Item, lines: list, unexpanded: list) -> bool:
         """Did the translator expand every COPY member the engine left `unexpanded` in `rec` from a library outside
-        the estate (a case's `copy_dirs` into another corpus, #9631)? Then there is no engine layout to hold it to."""
-        used = (lines[x.line - 1].file for x in rec.walk() if 0 < x.line <= len(lines))
-        outside = {Path(f).stem.upper() for f in used if self.rel(f) is None}
+        the estate (a case's `copy_dirs` into another corpus, #9631) or from a body-judged fallback / IEBUPDTE unload
+        file not in the engine's scan (#11988)? Then there is no engine layout to hold it to."""
+        from gitgalaxy.core.copy_libraries import copy_member_stem
+
+        ir = getattr(self.records, "ir", None)
+        ir_files = getattr(ir, "files", None)
+        outside: set[str] = set()
+        for x in rec.walk():
+            if 0 < x.line <= len(lines):
+                ln = lines[x.line - 1]
+                rel = self.rel(ln.file)
+                if rel is None or (ir_files is not None and rel not in ir_files):
+                    outside.add((getattr(ln, "member", "") or copy_member_stem(ln.file)).upper())
         return bool(unexpanded) and all(str(m).upper() in outside for m in unexpanded)
 
     def replaced(self, rec: Item, lines: list) -> bool:

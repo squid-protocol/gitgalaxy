@@ -211,7 +211,7 @@
 /procs	tests/cobol_mainframe
 /production.pem	tests/security_auditing
 /provision.json	tests/tools/equivalence_env.py,tests/tools/test_equivalence_env.py
-/pyproject.toml	tests/core_engine
+/pyproject.toml	tests/cobol_mainframe,tests/core_engine
 /r.xml	tests/tools/test_review_controls.py
 /readme.txt	tests/cobol_mainframe
 /real.jpg	tests/security_auditing
@@ -601,6 +601,7 @@ docs/zero_dependency_mode.md.	gitgalaxy
 does_not_exist.md	tests/core_engine
 doom-port-study.md	tests/tools/doom_speedrun
 easytrieve.md	tests/tools/test_language_sheets.py
+ebcdic_no_flag.md	tests/cobol_mainframe
 est/report.md	tests/tools/test_generated_readers.py
 estate-crucible/report.md	tests/tools/test_evidence_report.py
 estate4_burned_basenames.json	tests/tools/estate4_draw.py
@@ -719,6 +720,7 @@ sandbox-permissions.md	tests/tools/test_claude_rules_frontmatter.py
 scan_comparison.md	tests/tools/publish_examples.py
 scorecard.md	tests/tools/referees
 settings.json	gitgalaxy
+shapes.md	tests/cobol_mainframe
 signal_contracts.md	tests/signal_contract_audit.py,tests/test_signal_contract_sheet.py
 signal_coverage_verdicts.md	tests/core_engine
 signals.md	tests/core_engine

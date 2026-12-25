@@ -1386,9 +1386,25 @@ def _dart_namespace_imports(code: str) -> dict[str, str]:
     return {prefix: next(iter(specs)) for prefix, specs in bound.items() if len(specs) == 1}
 
 
+# #10711: a top-level `const x = @import("file.zig");`. Zig forbids any other declaration from shadowing a top-level
+# one, so every `x.f()` in the file names that module. A member import (`@import(..).T`) is not the module.
+_ZIG_IMPORT_CONST = re.compile(
+    r"^(?:pub[ \t]{1,40})?const[ \t]{1,40}([A-Za-z_][A-Za-z0-9_]{0,80})[ \t]{0,40}=[ \t]{0,40}"
+    r'@import\([ \t]{0,40}"([^"\n]{1,300}\.zig)"[ \t]{0,40}\)[ \t]{0,40};',
+    re.M,
+)
+
+
+def _zig_namespace_imports(code: str) -> dict[str, str]:
+    """#10711: `{const name: imported path}` for a Zig file's top-level `.zig` imports. A named package
+    (`@import("std")`) is not a path and binds nothing."""
+    return {m.group(1): m.group(2) for m in _ZIG_IMPORT_CONST.finditer(code)}
+
+
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names; #3641: and
-    a Python file's imported names; #10126: and the variables a Groovy script holds loaded scripts in).
+    a Python file's imported names; #10711: and a Zig
+    file's top-level import consts; #10126: and the variables a Groovy script holds loaded scripts in).
 
     An alias bound twice to different modules is dropped (the call site cannot say which one
     it means); the same module twice is kept. #4253: each `export * from "spec"` is carried in
@@ -1396,6 +1412,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """
     if lang_id == "go":
         return _go_namespace_imports(code) if "import" in code else {}
+    if lang_id == "zig":
+        return _zig_namespace_imports(code) if "@import" in code else {}
     if lang_id == "dart":
         return _dart_namespace_imports(code) if "import" in code else {}
     if lang_id == "groovy":

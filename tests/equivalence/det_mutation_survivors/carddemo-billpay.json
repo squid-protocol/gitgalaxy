@@ -299,15 +299,6 @@
    "reason": "the catch of IndexOutOfBoundsException runs only if the program indexes DFHCOMMAREA past its storage; COBIL00C reads only DFHCOMMAREA(1:EIBCALEN) and EIBCALEN is the 218 bytes the storage holds, so none is thrown"
   },
   {
-   "id": "d157f0d39b",
-   "op": "LIT",
-   "line": 721,
-   "before": "region.run(task, \"COBIL00C\", this::runTask);",
-   "after": "region.run(task, \"XOBIL00C\", this::runTask);",
-   "verdict": "unreachable",
-   "reason": "the region name is used when a program LINKs to COBIL00C; no CardDemo program LINKs COBIL00C"
-  },
-  {
    "id": "001496f25c",
    "op": "COR",
    "line": 745,

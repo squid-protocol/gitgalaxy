@@ -570,6 +570,36 @@ def _head_is_text(path_obj: Path) -> bool:
         return False
 
 
+_PDS_COBOL_DATA = re.compile(r"^(?:0?[1-9]|[1-4]\d|66|77|88)[ \t]++[A-Z0-9@#$-]{1,30}(?=[ \t.]|$)", re.I)
+_PDS_COBOL_KW = re.compile(
+    r"\b(?:PIC|PICTURE|USAGE|COMP(?:-[1-5])?|COMPUTATIONAL(?:-[1-5])?|BINARY|PACKED-DECIMAL"
+    r"|VALUE|VALUES|REDEFINES|OCCURS|INDEXED|POINTER|SYNC|SYNCHRONIZED|JUSTIFIED)\b",
+    re.I,
+)
+_PDS_COBOL_COPY = re.compile(r"^COPY[ \t]++[A-Z0-9@#$_-]{1,30}[ \t]*+\.", re.I)
+
+
+def _head_is_cobol_member(path_obj: Path) -> bool:
+    """#11988: True when the first 4 KB of a dotted PDS-named file (`PAYR.COPYLIB.MEMBER`) looks like COBOL member
+    source (a data description with a COBOL clause, or a `COPY member.` statement). Keeps non-COBOL uppercase dotted
+    files (e.g. `DOOM.COMMANDS.ASCII`) on their original Unsupported Extension aperture verdict."""
+    from gitgalaxy.core.source_text import read_source
+
+    try:
+        text = read_source(path_obj, limit=4096).text
+    except OSError:
+        return False
+    for raw_ln in text.splitlines():
+        if len(raw_ln) > 6 and raw_ln[6] in "*/Dd":
+            continue
+        code = (raw_ln[7:72] if len(raw_ln) > 7 else raw_ln).lstrip(" \t")
+        if not code:
+            continue
+        if _PDS_COBOL_COPY.match(code) or (_PDS_COBOL_DATA.match(code) and _PDS_COBOL_KW.search(code)):
+            return True
+    return False
+
+
 def _is_ar_archive(path_obj: Path) -> bool:
     """True for a `.a` file that opens with the `ar` magic (#5624). One 8-byte read, `.a` only."""
     if path_obj.suffix != ".a":
@@ -928,6 +958,18 @@ class ApertureFilter:
 
         if ext.lower() in self._BODY_JUDGED_MEMBER_EXTENSIONS:
             return True, size_bytes, "Passed (COPY member extension -> body decides)"
+
+        # #11988: z/OS PDS dataset-qualified member filenames (`PAYR.COPYLIB(MEMBER)` / `PAYR.COPYLIB.MEMBER`).
+        # Dotted `A.B.C` names (no parens) are admitted only when their head already reads as COBOL member text,
+        # so non-COBOL uppercase dotted files (e.g. `DOOM.COMMANDS.ASCII`) keep their Unsupported Extension verdict.
+        from gitgalaxy.core.copy_libraries import pds_member_name
+
+        if (
+            pds_member_name(path_obj.name) is not None
+            and _head_is_text(path_obj)
+            and ("(" in path_obj.name or _head_is_cobol_member(path_obj))
+        ):
+            return True, size_bytes, "Passed (PDS member name -> body decides)"
 
         # #2555: defensive -- never emit a malformed extension into user-facing text.
         # The census is now dequoted upstream (git ls-files -z), but any path that

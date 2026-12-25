@@ -501,7 +501,7 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
               layouts: Any = None, zos_comp5: bool | None = None,
               estate_corpus: str | None = None,
               idiomatic: bool = False, telemetry_counts: dict[str, int] | None = None,
-              emit_companions: bool = False) -> Result:  # fmt: skip
+              emit_companions: bool = False, engine_copies: Any = None) -> Result:  # fmt: skip
     """`zos_comp5` (#7646, register C7; default None = True since slice 5, #7709, owner ruling B): hold COMP-5 items
     big-endian as z/OS does (the VALUE image, Cobol.swapZosComp5 in every entry) and lift the refusals of a COMP-5 item's bytes: the oracle's bytes are the reverse, a declared
     difference the proof must state. Left at the default, the switch acts only on a program that holds a COMP-5 item of
@@ -529,13 +529,14 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
     try:
         try:
             res = _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups, options,
-                                   unit, strict_copy, layouts, set(), idiomatic, telemetry_counts)  # fmt: skip
+                                   unit, strict_copy, layouts, set(), idiomatic, telemetry_counts, engine_copies)  # fmt: skip
             return _attach_companions(res, package) if emit_companions else res
         except SqlcaBytesRead:
             hold = SQLCA_HOLD.set(True)  # #7646: repeat held big-endian; a refusal below falls back as any program does
             try:
                 res = _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups,
-                                       options, unit, strict_copy, layouts, set(), idiomatic, telemetry_counts)  # fmt: skip
+                                       options, unit, strict_copy, layouts, set(), idiomatic, telemetry_counts,
+                                       engine_copies)  # fmt: skip
                 return _attach_companions(res, package) if emit_companions else res
             except ValueError as e:
                 if not str(e).startswith("COMP-5 held big-endian (zos_comp5):"):
@@ -550,7 +551,7 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
         COMP5_AUTO.set(False)
         L.COMP5_BIG.set(False)
         res = _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups, options, unit,
-                               strict_copy, layouts, set(), idiomatic, telemetry_counts)  # fmt: skip
+                               strict_copy, layouts, set(), idiomatic, telemetry_counts, engine_copies)  # fmt: skip
         return _attach_companions(res, package) if emit_companions else res
     finally:
         COMP5_AUTO.reset(auto_token)
@@ -559,7 +560,7 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
 
 def _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups, options, unit,
                      strict_copy, layouts, excluded, idiomatic: bool = False,
-                     telemetry_counts: dict[str, int] | None = None) -> Result:  # fmt: skip
+                     telemetry_counts: dict[str, int] | None = None, engine_copies: Any = None) -> Result:  # fmt: skip
     while True:
         out = _attempt(
             program,
@@ -578,6 +579,7 @@ def _translate_retry(program, copy_dirs, stub, package, estate, project, style, 
             layouts,
             idiomatic,
             telemetry_counts,
+            engine_copies,
         )
         if isinstance(out, Result):
             return out
@@ -1311,9 +1313,15 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                project: Path | None, style: str, typed: bool, excluded: set[str],
                groups: bool = False, options: list[str] | None = None, unit: str | None = None,
                strict_copy: bool = False, layouts: Any = None,
-               idiomatic: bool = False, telemetry_counts: dict[str, int] | None = None) -> Result:  # fmt: skip
-    # #4467: a COPY the translator resolves otherwise than the engine did refuses the program (CopyDisagrees)
-    engine = engine_copies_from_ticket(project, program, strict_copy) if project is not None else None
+               idiomatic: bool = False, telemetry_counts: dict[str, int] | None = None,
+               engine_copies: Any = None) -> Result:  # fmt: skip
+    # #4467 / #11988: take the caller's EngineCopies when supplied (e.g. readiness/dryrun from the estate's scan DB),
+    # else read the ticket's; a COPY the translator resolves otherwise than the engine did refuses the program.
+    engine = (
+        engine_copies
+        if engine_copies is not None
+        else (engine_copies_from_ticket(project, program, strict_copy) if project is not None else None)
+    )
     # #4462: one program of the source (the first, or `unit`): a nested or batch-compiled program is its own class
     source_lines = program_lines(program, [*copy_dirs, C.COPY], engine)
     lines = program_unit(source_lines, unit)

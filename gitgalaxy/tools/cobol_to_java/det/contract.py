@@ -703,8 +703,10 @@ _ASM_KNOWN = (
 _ASM_KEEPS_REGISTERS = _words(
     "ST STY STH STHY STC STCY STCM STCMY STM STMY STG STMG MVC MVI MVIY MVN MVZ MVO PACK UNPK AP SP MP DP ZAP SRP "
     "ED TR CVD CVDY CVDG C CY CR CH CHI CL CLR CLI CLIY CLC CLM TM TMY NI NIY OI OIY XI XIY NC OC XC "
-    "GET PUT OPEN CLOSE WTO WTL DC DS USING DROP EJECT SPACE PRINT"
+    "DC DS USING DROP EJECT SPACE PRINT"
 ) | {f"{prefix}{c}{suffix}" for c in _ASM_CONDITIONS for prefix, suffix in (("B", ""), ("B", "R"), ("J", ""))}
+# Macros that keep registers 2-13 only: the expansion and the routine it calls change 0, 1, 14 and 15.
+_ASM_CALLING_MACROS = _words("GET PUT OPEN CLOSE WTO WTL")
 # Branches to a label, the last operand. Those that count or index also set the register their first operand names.
 _ASM_JUMPS = {"B", "J", "BRU", "JLU"}  # always taken: nothing falls through
 _ASM_COUNTS = _words("BCT BCTG BXH BXLE BRCT BRCTG BRXH BRXLE JCT JCTG JXH JXLE")
@@ -886,6 +888,8 @@ def _asm_step(opcode: str, operands: str, held: dict[int, str], dcbs: dict, equa
     parts = _split_top(operands)
     if opcode == "EQU" or opcode in _ASM_KEEPS_REGISTERS:
         return held
+    if opcode in _ASM_CALLING_MACROS:
+        return {r: d for r, d in held.items() if r not in (0, 1, 14, 15)}
     if opcode in _ASM_LABEL_BRANCHES | {"BR", "NOP", "NOPR", "JNOP", "JLNOP", "BCR"} | _ASM_CONDITIONAL_BRANCHES:
         if opcode not in _ASM_COUNTS:
             return held

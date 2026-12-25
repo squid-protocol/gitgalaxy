@@ -401,7 +401,8 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
   loads the same DCB with `LA` / `LAY`, or copies it from a register that does (`LR`, `LTR`, `LGR`). Values follow
   fall-through and branches, and go into a subroutine called with `BAL` / `BAS` but not back from it. Nothing is known
   at a label named other than as a branch target (an `EODAD` exit, `A(label)`, `LA`, `ENTRY`), after a call, or after
-  an operation not known to leave the register alone. A branch whose target is not one label (`B 4(14)`, a branch
+  an operation not known to leave the register alone. `GET`, `PUT`, `OPEN`, `CLOSE`, `WTO` and `WTL` lose registers 0, 1,
+  14 and 15. A branch whose target is not one label (`B 4(14)`, a branch
   table) makes every label unknown. No `dcb` is given when a COPY member or macro is unread or an address is written as
   an offset (`*+8`). Failing that, a GET or PUT carries `candidates` when `LA` of a DCB is all that sets that register.
   A locate-mode GET or PUT says register 1 holds the record's address.

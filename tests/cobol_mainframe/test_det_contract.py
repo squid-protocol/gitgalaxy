@@ -1756,6 +1756,20 @@ def test_a_register_whose_paths_disagree_or_cannot_be_traced_is_left_unresolved(
     assert _register_gets(body) == [None]
 
 
+@pytest.mark.parametrize(
+    "macro", ["GET   IN1", "PUT   IN1,REC", "OPEN  (IN1)", "CLOSE (IN1)", "WTO   'X'", "WTL   'X'"]
+)
+@pytest.mark.parametrize("register", [0, 1, 14, 15])
+def test_a_file_or_message_macro_drops_the_registers_it_changes(macro: str, register: int) -> None:
+    # after GET, register 1 holds the record's address, not the DCB loaded before it
+    src = f"         LA    {register},IN1\n         {macro}\n         LR    3,{register}\n         PUT   (3),REC\n"
+    (got,) = [e for e in _asm(_DCBS + src) if e.get("file") == "(3)"]
+    assert "dcb" not in got
+    kept = src.replace(f"LA    {register},", "LA    2,").replace(f"LR    3,{register}", "LR    3,2")
+    (got,) = [e for e in _asm(_DCBS + kept) if e.get("file") == "(3)"]
+    assert got["dcb"] == "IN1"
+
+
 def test_the_location_counter_as_an_address_stops_the_register_walk() -> None:
     assert _register_gets("         LA    8,*\n         LA    2,IN1\n         GET   (2),REC\n") == [None]
 

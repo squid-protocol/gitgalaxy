@@ -1294,3 +1294,20 @@ function Get-Thing {
     1
 }
 """
+
+[[case]]
+id = "IMP-PS-032"
+kind = "import"
+title = "A dotted using namespace does not load the same-named module"
+shape = "import:using-namespace+name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+using namespace My.Tools
+"""
+"My.Tools.psm1" = """
+function Get-Thing {
+    1
+}
+"""

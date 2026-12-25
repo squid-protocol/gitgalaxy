@@ -129,10 +129,9 @@ id = "IMP-ZIG-012"
 kind = "import"
 title = "cInclude of a header in the repository"
 shape = "import:cinclude"
-status = "gap"
-issue = 10715
+status = "supported"
+why = "A header another file includes is kept though no C file in the repository votes for it."
 expect = ["src/main.zig -> src/helper.h"]
-observed = []
 [case.files]
 "src/main.zig" = "const c = @cImport({\n    @cInclude(\"helper.h\");\n});\n"
 "src/helper.h" = "int run(void);\n"

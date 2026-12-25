@@ -4739,7 +4739,7 @@ def _blank_nested_units(
 
 
 _NON_NEWLINE = re.compile(r"[^\n]")
-_BLANK_LINE_RUNS_RE = re.compile(r"(?:[ \t]*\n){2,}")
+_BLANK_LINE_RUNS_RE = re.compile(r"\n(?:[ \t]*+\n)+")
 # `HANDSHAKE_LOOKAHEAD_LIMIT`: a scope with no close in reach is cut here.
 _BODY_CUT_SPAN = 50000
 

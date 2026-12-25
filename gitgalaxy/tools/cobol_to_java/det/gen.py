@@ -324,6 +324,8 @@ class Gen:
         self.alias_of: dict[int, L.Item] = {}
         # #10822: what the statement's FORMATTIME writes, (operand, (length, digit offsets) or None): digit_written
         self.digit_targets: list = []
+        self.screen_digits: set[int] = set()  # #10822: MOVEs into a PIC 9 item whose sender a class test proved digits
+        self.screened = False  # the statement being written is one of them
         self.alias_group: dict[str, int] = {}
         self.alias_helpers: dict[str, str] = {}
         self.initialized: set[int] = set()  # #10822: synced numbers to unpack (INITIALIZE, a counter)
@@ -1856,6 +1858,12 @@ class Gen:
                 return self.violate(it)
             if self.is_numeric(src) and not (isinstance(src, E.Ref) and self.resolve(src).category != "NUMERIC"):
                 return self.store_into(E.Ref(it.name), self.num(src), False)
+            if self.screened and isinstance(src, E.Ref):  # #10822: proven digits (det/screen_digits.py)
+                text = self.lift(src)
+                if text and text[0] == "X":
+                    return f"{name} = new BigDecimal({text[1]});"
+                with self.reading():
+                    return f"{name} = Cobol.num({self.field_expr(src)}, CS);"
             return self.violate(it)
         stored = self.store_bin(lt, src)
         return stored if stored is not None else self.violate(it)
@@ -3274,7 +3282,10 @@ class Gen:
             view = self.pointer_view_statement(s, ind)
             if view is not None:
                 return [c, *view]
-            return [c] + [ind + self.move(s.data["from"], t) for t in s.data["to"]]
+            self.screened = id(s) in self.screen_digits
+            moved = [ind + self.move(s.data["from"], t) for t in s.data["to"]]
+            self.screened = False
+            return [c, *moved]
         if k == "IF":
             out = [c, f"{ind}if ({self.cond_top(s.data['cond'])}) {{", *self.block(s.body, ind + "    ")]
             if s.orelse:

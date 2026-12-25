@@ -30,7 +30,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 from gitgalaxy.core.hlasm_statements import ContinuationError, read_statements
@@ -233,7 +233,8 @@ def _cobol(name: str) -> str:
 
 class _Lowering:
     def __init__(self, text: str, file: str, copy_dirs: list[Path] | None = None):
-        self.file = file
+        # #12013: splits at `\` and `/` on every OS; a directory never reaches the generated program
+        self.basename = PureWindowsPath(file).name
         self.stmts = statements(text, copy_dirs=copy_dirs)
         self.items: dict[str, Item] = {}
         self.sections: dict[str, list[Item]] = {}
@@ -276,6 +277,10 @@ class _Lowering:
         self.ex_targets: dict[str, Stmt] = {}  # label -> target Stmt invoked by `EX Rn,label`
         self.unit: dict[int, Item] = {}  # id(item) -> the top-level item holding it
         self.item_parent_target: dict[int, tuple[Item, int]] = {}  # id(overlay item) -> (root base item, offset)
+
+    def _comment(self, text: str) -> str:
+        """A comment line cut at column 72: a long source name never refuses the program (#12013)."""
+        return f"      *{text}"[:72].rstrip()
 
     def refuse(self, s: Stmt | None, what: str) -> Refused:
         return Refused(f"{what} at line {s.line}" if s else what)
@@ -1119,7 +1124,7 @@ class _Lowering:
         self.zoned_cells.add(dl)
         zcell = f"HL-Z{dl}"
         return [
-            f"      *    {self.file.rsplit('/', 1)[-1]}:{nxt.line}: {nxt.op} {nxt.operands}"[:72].rstrip(),
+            self._comment(f"    {self.basename}:{nxt.line}: {nxt.op} {nxt.operands}"),
             f"           IF {src_cobol} < 0",
             f"               COMPUTE {zcell} = 0 - {src_cobol}",
             "           ELSE",
@@ -1324,7 +1329,7 @@ class _Lowering:
             if not s.op:
                 prev = None
                 continue
-            body.append(f"      *    {self.file.rsplit('/', 1)[-1]}:{s.line}: {s.op} {s.operands}"[:72].rstrip())
+            body.append(self._comment(f"    {self.basename}:{s.line}: {s.op} {s.operands}"))
             ops = _args(s.operands) if s.op != "EXEC" else []
             if r15_lost and self._sets_return_code(s, ops):
                 r15_lost = False
@@ -3891,7 +3896,7 @@ class _Lowering:
         out = [
             "       IDENTIFICATION DIVISION.",
             f"       PROGRAM-ID. {self.program}.",
-            f"      * Lowered from {self.file.rsplit('/', 1)[-1]} by det/hlasm.py (#5859).",
+            self._comment(f" Lowered from {self.basename} by det/hlasm.py (#5859)."),
             "       DATA DIVISION.",
             "       WORKING-STORAGE SECTION.",
         ]

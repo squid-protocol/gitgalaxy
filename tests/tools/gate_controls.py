@@ -162,6 +162,7 @@ GATES = (
         "tests/tools/test_codeql_new_alerts.py::test_report_only_never_fails_and_enforce_does",
         open_gap="path-filtered: a PR changing Python only under tests/ never runs it",
     ),
+    Gate("GitGalaxy Scanner", "galaxy-scan-pr.yml", "findings of GitGalaxy's own scanner that a PR adds", notice=True),
     Gate("Muninn", "muninn.yml", "static security findings", open_gap="an external action; a sparse checkout on PRs"),
     # Notices
     Gate("answer-key-guard", "answer-key-guard.yml", "answer key changes without a re-census", notice=True),

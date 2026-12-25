@@ -1,5 +1,5 @@
 {
- "commit": "af3e9623a",
+ "commit": "6316e9a4d",
  "components": {
   "capabilities": {
    "groups": [
@@ -74,7 +74,7 @@
      "done": null,
      "found": "",
      "group": "COBOL language",
-     "have": "structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v20",
+     "have": "structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v21",
      "name": "Idiomatic Java & Spring",
      "note": "",
      "of": null,
@@ -1357,7 +1357,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-25T19:51:22Z",
+  "as_of": "2026-12-25T19:54:26Z",
   "core": {
    "closed": 304,
    "open": 15,
@@ -1689,9 +1689,9 @@
     "total": 197
    },
    {
-    "closed": 21,
+    "closed": 22,
     "number": 47,
-    "open": 6,
+    "open": 5,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
     "total": 27
    },
@@ -1711,8 +1711,8 @@
    }
   ],
   "sweep": {
-   "closed": 138,
-   "open": 7,
+   "closed": 139,
+   "open": 6,
    "total": 145
   },
   "title_counts": {

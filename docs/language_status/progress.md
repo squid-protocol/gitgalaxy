@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `af3e9623a` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `6316e9a4d` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -112,7 +112,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | COBOL language | Copybook search | Works | no denominator | 17 member layouts the engine and translator both resolve (extensionless and program-extension members, lowercase, nested COPY, OF library, deep directories) |
 | COBOL language | JSON GENERATE / PARSE | Partial | no denominator | translated from IBM's text; GnuCOBOL has no JSON, so no oracle backs it (register X77: ASSUMED) |
 | COBOL language | OS/VS BLL & dynamic CALL | Works | no denominator | BLL cells & SERVICE RELOAD (Era 1) lowered to pointers; dynamic CALL identifier |
-| COBOL language | Idiomatic Java & Spring | Partial | no denominator | structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v20 |
+| COBOL language | Idiomatic Java & Spring | Partial | no denominator | structured control flow, typed REDEFINES views, Spring PortsFactory beans, contract schema v21 |
 | Code pages and national text | EBCDIC code pages | Works | 20 of 20 in the Java too | 15 single-byte national pages, 5 double-byte (US, European, Arabic, Hebrew, Greek, Turkish; Japanese, Chinese, Korean) |
 | Code pages and national text | Cultural dialects | Works | no denominator | 10 source dialects in 7 EBCDIC pages (comma decimal point, pound / euro / rupee signs, lakh grouping, rounding, Lilian dates; 0 failing cells (Cultural Gauntlet)) |
 | Code pages and national text | Multicultural test estate | Works | 15 of 15 traps read right | members as raw exported mainframe bytes (EBCDIC incl. Arabic and Japanese DBCS, Shift-JIS, UTF-8 with and without BOM) |
@@ -174,7 +174,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-25T19:51:22Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-25T19:54:26Z.
 
 - `scope:core`: 15 open, 304 closed.
 - Milestone 28: 1 open, 56 closed.
@@ -187,5 +187,5 @@ Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and
 
 - `scope:frontier`: 15 found in the last 7 days, 253 in total (81 open, 172 closed).
 - Milestone 30 (Gap Atlas): 39 issues.
-- `scope:sweep`: 7 open, 138 closed.
+- `scope:sweep`: 6 open, 139 closed.
 - `scope:infra`: 40 open, 587 closed.

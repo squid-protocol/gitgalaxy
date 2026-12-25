@@ -283,6 +283,24 @@ def test_class_sweep_every_carddemo_one_digit_page_counter_is_curated() -> None:
     assert have and have == listed
 
 
+@pytest.mark.parametrize(
+    "quirk, suffix, shape",
+    [
+        ("query-parameter-name-ignored", ".cbl", r"UNSTRING\s+WEB-QUERYSTRING"),
+        ("wto-bypass-never-taken", ".asm", r"\bBC\s+B'0000'"),
+    ],
+)
+def test_class_sweep_every_zecs_site_with_the_shape_is_curated(quirk: str, suffix: str, shape: str) -> None:
+    root = _corpus("zecs")
+    have = [
+        p.relative_to(root).as_posix()
+        for p in sorted((root / "Source").glob(f"*{suffix}"))
+        for _ in re.finditer(shape, K._code_text(read_source(p).text)[0], re.I)
+    ]
+    # one curated site per occurrence: a site quotes the statement's first distinct line, not the matched one
+    assert have and have == sorted(s["source"] for i, s in SITES if i == quirk)
+
+
 def test_every_abend_time_witness_runs_on_a_clock_that_shows_the_quirk() -> None:
     # HH:MM:MM and HH:MM:SS read the same when the pinned minutes equal the seconds
     for case in {s["case"] for i, s in SITES if i == "cbsa-abend-time-minutes-twice"}:

@@ -1247,7 +1247,7 @@ function Get-Thing {
 id = "IMP-PS-029"
 kind = "import"
 title = "A quoted, capitalised using namespace names no file"
-shape = "import:using-namespace+name"
+shape = "import:using-namespace+name+quoted"
 status = "supported"
 expect = []
 [case.files]

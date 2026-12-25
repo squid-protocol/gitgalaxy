@@ -1453,7 +1453,7 @@ def test_assembler_macro_continuation_and_locate_mode() -> None:
 
 def test_assembler_file_macros_render_and_are_deterministic() -> None:
     c = K.build_contract("Demo", JAVA, ASM_SAMPLE, "X.ASM")
-    assert c["schema_version"] == 20
+    assert c["schema_version"] == 21
     md = K.render_markdown(c)
     assert (
         "- line 2: Assembler OPEN `FILEOUT` OUTPUT (DCB: DDNAME `OUTDD`, DSORG `PS`, RECFM `FB`, MACRF `(PM)`, SYNAD `BADOUT`)"
@@ -1658,6 +1658,7 @@ _DCBS = "IN1      DCB   DDNAME=A,MACRF=GL\nIN2      DCB   DDNAME=B,MACRF=GM\n"
         "         LA    2,IN1\n",
         "R2       EQU   2\n         LAY   R2,IN1\n",
         "LOOP     LA    2,IN1\n",
+        "         LA    2,IN1\nLOOP     DS    0H\n",
         "         LA    2,IN2\n         LA    2,IN1\n",
         "         LA    2,IN1\n         L     3,SAVE\n         LM    4,6,SAVE\n         ST    2,SAVE\n",
         "         LA    2,IN1\n         GET   IN2,REC\n         CLI   REC,0\n         BE    DONE\n",
@@ -1671,7 +1672,7 @@ def test_a_register_dcb_operand_is_resolved_by_the_la_that_reaches_it(setup: str
 @pytest.mark.parametrize(
     ("setup", "candidates"),
     [
-        ("         LA    2,IN1\nLOOP     DS    0H\n", ["IN1"]),
+        ("         LA    2,IN1\nLOOP     DS    0H\nX        DC    A(LOOP)\n", ["IN1"]),
         ("         LA    2,IN1\n         B     ON\n", ["IN1"]),
         ("         LA    2,IN1\n         EXEC  CICS GETMAIN SET(2) LENGTH(8)\n", ["IN1"]),
         ("         LA    2,IN1\n         MVCL  2,4\n", ["IN1"]),
@@ -1690,9 +1691,101 @@ def test_a_register_the_walk_cannot_follow_is_left_unresolved(setup: str, candid
     assert got["file"] == "(2)" and got.get("candidates") == candidates and "dcb" not in got and "ddname" not in got
 
 
-def test_a_labelled_file_macro_is_not_resolved_from_the_line_above() -> None:
-    (got,) = [e for e in _asm(_DCBS + "         LA    2,IN1\nNEXT     GET   (2),REC\n") if e["kind"] == "get"]
-    assert "dcb" not in got and got["candidates"] == ["IN1"]
+def _register_gets(src: str) -> list[str | None]:
+    """The DCB of each GET / PUT through register 2, in source order."""
+    dcbs = _DCBS.replace("MACRF=GL", "MACRF=GL,EODAD=DONE")
+    return [e.get("dcb") for e in _asm(dcbs + src) if e.get("file") == "(2)" and e["kind"] in ("get", "put")]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        # a label nothing branches to, and a labelled file macro
+        "         LA    2,IN1\nNEXT     GET   (2),REC\n",
+        # a read loop: the back edge agrees with the way in
+        "         LA    2,IN1\nLOOP     GET   (2),REC\n         CLI   REC,0\n         BNE   LOOP\n",
+        "         LA    2,IN1\nLOOP     GET   (2),REC\n         B     LOOP\n",
+        "         LA    2,IN1\nLOOP     GET   (2),REC\n         BCT   3,LOOP\n",
+        "         LA    2,IN1\nLOOP     GET   (2),REC\n         JNE   LOOP\n         BR    14\n",
+        # forward paths that load the same DCB
+        (
+            "         CLI   REC,0\n         BE    ELSE\n         LA    2,IN1\n         B     JOIN\n"
+            "ELSE     LA    2,IN1\nJOIN     GET   (2),REC\n"
+        ),
+        # a copy of the register that holds the DCB
+        "         LA    3,IN1\n         LR    2,3\n         GET   (2),REC\n",
+        "         LA    3,IN1\n         B     ON\nON       LTR   2,3\n         GET   (2),REC\n",
+        # a subroutine whose callers agree
+        (
+            "         LA    2,IN1\n         BAS   14,SUB\n         LA    2,IN1\n         BAL   14,SUB\n"
+            "         BR    14\nSUB      GET   (2),REC\n         BR    14\n"
+        ),
+        # dead code and data after a branch do not reach the label
+        "         LA    2,IN1\n         B     ON\n         LA    2,IN2\nW        DS    F\nON       GET   (2),REC\n",
+    ],
+)
+def test_a_register_value_is_followed_across_labels_and_branches(body: str) -> None:
+    assert _register_gets(body) == ["IN1"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        # paths disagree, or one of them leaves the register unknown
+        (
+            "         CLI   REC,0\n         BE    ELSE\n         LA    2,IN1\n         B     JOIN\n"
+            "ELSE     LA    2,IN2\nJOIN     GET   (2),REC\n"
+        ),
+        "         CLI   REC,0\n         BE    JOIN\n         LA    2,IN1\nJOIN     GET   (2),REC\n",
+        # the loop body clobbers the register, calls out, or counts in it
+        "         LA    2,IN1\nLOOP     GET   (2),REC\n         L     2,SAVE\n         B     LOOP\n",
+        "         LA    2,IN1\nLOOP     GET   (2),REC\n         CALL  SUB\n         B     LOOP\n",
+        "         LA    2,IN1\nLOOP     GET   (2),REC\n         BCT   2,LOOP\n",
+        # a label control can reach by its address
+        "         LA    2,IN1\nDONE     GET   (2),REC\n",
+        "         LA    2,IN1\nLOOP     GET   (2),REC\n         LA    8,LOOP\n         BR    8\n",
+        "         ENTRY LOOP\n         LA    2,IN1\nLOOP     GET   (2),REC\n",
+        # a branch whose target is not one label
+        "         LA    2,IN1\nLOOP     GET   (2),REC\n         B     4(14)\n",
+        "         LA    2,IN1\nLOOP     GET   (2),REC\n         B     TABLE(15)\n",
+        "         LA    2,IN1\nLOOP     GET   (2),REC\nAGAIN    EQU   LOOP\n         B     AGAIN\n",
+        "         LA    2,IN1\nLOOP     GET   (2),REC\n         B     OUTSIDE\n",
+        # where a call returns, nothing is known
+        "         LA    2,IN1\n         BAS   14,SUB\n         GET   (2),REC\nSUB      BR    14\n",
+        # only dead code, or a caller that disagrees
+        "         LA    2,IN1\n         B     ON\n         GET   (2),REC\nON       BR    14\n",
+        (
+            "         LA    2,IN1\n         BAS   14,SUB\n         LA    2,IN2\n         BAS   14,SUB\n"
+            "         BR    14\nSUB      GET   (2),REC\n         BR    14\n"
+        ),
+    ],
+)
+def test_a_register_whose_paths_disagree_or_cannot_be_traced_is_left_unresolved(body: str) -> None:
+    assert _register_gets(body) == [None]
+
+
+@pytest.mark.parametrize(
+    "macro", ["GET   IN1", "PUT   IN1,REC", "OPEN  (IN1)", "CLOSE (IN1)", "WTO   'X'", "WTL   'X'"]
+)
+@pytest.mark.parametrize("register", [0, 1, 14, 15])
+def test_a_file_or_message_macro_drops_the_registers_it_changes(macro: str, register: int) -> None:
+    # after GET, register 1 holds the record's address, not the DCB loaded before it
+    src = f"         LA    {register},IN1\n         {macro}\n         LR    3,{register}\n         PUT   (3),REC\n"
+    (got,) = [e for e in _asm(_DCBS + src) if e.get("file") == "(3)"]
+    assert "dcb" not in got
+    kept = src.replace(f"LA    {register},", "LA    2,").replace(f"LR    3,{register}", "LR    3,2")
+    (got,) = [e for e in _asm(_DCBS + kept) if e.get("file") == "(3)"]
+    assert got["dcb"] == "IN1"
+
+
+def test_the_location_counter_as_an_address_stops_the_register_walk() -> None:
+    assert _register_gets("         LA    8,*\n         LA    2,IN1\n         GET   (2),REC\n") == [None]
+
+
+def test_open_and_close_follow_their_register_across_a_loop() -> None:
+    src = _DCBS + "         LA    2,IN1\n         OPEN  ((2))\nLOOP     GET   (2)\n         BNE   LOOP\n"
+    got = [(e["kind"], e.get("dcb")) for e in _asm(src + "         CLOSE ((2))\n") if e.get("file") == "(2)"]
+    assert got == [("open", "IN1"), ("get", "IN1"), ("close", "IN1")]
 
 
 def test_open_and_close_name_the_dcb_their_register_holds() -> None:
@@ -1709,7 +1802,9 @@ def test_locate_mode_says_where_the_record_is() -> None:
     )
     assert "(locate mode: register 1 has the record's address) (the register holds DCB `IN1`)" in md
     md = K.render_markdown(
-        K.build_contract("Demo", JAVA, _DCBS + "         LA    3,IN1\nX        GET   (3)\n", "a.asm")
+        K.build_contract(
+            "Demo", JAVA, _DCBS + "         LA    3,IN1\nX        GET   (3)\n         DC    A(X)\n", "a.asm"
+        )
     )
     assert "(the register is loaded with `IN1`; check other callers)" in md
 

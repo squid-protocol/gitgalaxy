@@ -22,7 +22,7 @@ module derives the part of that contract the translator and the COBOL source alr
   its EXEC CICS / SQL / DLI statements (written with no END-EXEC) are, and its file macros OPEN and CLOSE (one effect per DCB), GET and
   PUT are read from it, each with the attributes and exits of its DCB and of the DCBE it names (DDNAME, DSORG, RECFM,
   LRECL, BLKSIZE, MACRF, EODAD, SYNAD, EXLST; schema 13). A file macro that takes its DCB from a register names it
-  (``dcb``) when the ``LA`` reaching it over unlabelled statements loads one (schema 20). Its program ends are the branches to register 14, RETURN and
+  (``dcb``) when every path that reaches it loads the same one (schema 21). Its program ends are the branches to register 14, RETURN and
   DFHEIRET (one through register 14 is marked when the source also calls its own labels through it), and where it has
   one, every instruction that sets register 15 (the return code) is listed. The system-service macros (CALL, LINK, XCTL,
   LOAD, DELETE, ATTACH, WTO, WTOR, WTL, STIMER, STIMERM, TIME, ABEND, ENQ, DEQ, READ, WRITE) are listed with their
@@ -61,7 +61,7 @@ from gitgalaxy.tools.cobol_to_java.det import companions as COMP
 from gitgalaxy.tools.cobol_to_java.det.cics import Dto, Generated, parse_exec
 from gitgalaxy.tools.cobol_to_java.det.stmt import _STATEMENT_WORDS, _sort_merge, _sort_placeholders
 
-SCHEMA_VERSION = 20
+SCHEMA_VERSION = 21
 
 # CICS options whose value the equivalence cases compare (what is sent, where, and under which condition code)
 CICS_KEY_OPTIONS = ("PROGRAM", "TRANSID", "LENGTH", "COMMAREA", "FILE", "DATASET", "RIDFLD", "FROM", "INTO",
@@ -703,8 +703,22 @@ _ASM_KNOWN = (
 _ASM_KEEPS_REGISTERS = _words(
     "ST STY STH STHY STC STCY STCM STCMY STM STMY STG STMG MVC MVI MVIY MVN MVZ MVO PACK UNPK AP SP MP DP ZAP SRP "
     "ED TR CVD CVDY CVDG C CY CR CH CHI CL CLR CLI CLIY CLC CLM TM TMY NI NIY OI OIY XI XIY NC OC XC "
-    "GET PUT OPEN CLOSE WTO WTL DC DS USING DROP EJECT SPACE PRINT"
+    "DC DS USING DROP EJECT SPACE PRINT"
 ) | {f"{prefix}{c}{suffix}" for c in _ASM_CONDITIONS for prefix, suffix in (("B", ""), ("B", "R"), ("J", ""))}
+# Macros that keep registers 2-13 only: the expansion and the routine it calls change 0, 1, 14 and 15.
+_ASM_CALLING_MACROS = _words("GET PUT OPEN CLOSE WTO WTL")
+# Branches to a label, the last operand. Those that count or index also set the register their first operand names.
+_ASM_JUMPS = {"B", "J", "BRU", "JLU"}  # always taken: nothing falls through
+_ASM_COUNTS = _words("BCT BCTG BXH BXLE BRCT BRCTG BRXH BRXLE JCT JCTG JXH JXLE")
+_ASM_LABEL_BRANCHES = (
+    _ASM_JUMPS
+    | _ASM_COUNTS
+    | {"BC", "BRC", "BRCL", "BRUL"}
+    | {f"{prefix}{c}{suffix}" for c in _ASM_CONDITIONS for prefix, suffix in (("B", ""), ("J", ""), ("BR", ""))}
+    | {f"{prefix}{c}L" for c in _ASM_CONDITIONS for prefix in ("BR", "JL")}
+)
+_ASM_COPIES = {"LR", "LTR", "LGR"}  # a register copied from another register
+_ASM_SYMBOL = re.compile("[A-Z" + "@#$_&][A-Z0-9" + "@#$_&]*")
 _ASM_VARIABLE = re.compile(r"&([A-Za-z0-9_@#$]+)\.?")  # a macro parameter, with the dot that ends it
 _ASM_MEMBER_SUFFIXES = ("", ".MAC", ".ASM", ".CPY", ".COPY")
 
@@ -848,36 +862,105 @@ def _asm_register_dcbs(operand: str, statements: list, dcbs: dict, equates: dict
 
 def _asm_offset_targets(statements: list) -> bool:
     """Whether some address is written as an offset, so control can arrive where there is no label: location counter
-    arithmetic (``*+8``), or a branch to a label plus or minus a number."""
+    arithmetic (``*+8``) or the counter itself (``LA 8,*``), or a branch to a label plus or minus a number."""
     return any(
-        "*+" in operands or "*-" in operands or (opcode[:1] in ("B", "J") and ("+" in operands or "-" in operands))
+        "*+" in operands
+        or "*-" in operands
+        or "*" in _split_top(operands)[1:]
+        or (opcode[:1] in ("B", "J") and ("+" in operands or "-" in operands))
         for _, _, opcode, operands, _ in statements
     )
 
 
-def _asm_register_dcb(operand: str, at: int, statements: list, dcbs: dict, equates: dict[str, str]) -> str | None:
-    """The DCB a register operand ``(r)`` of the file macro ``statements[at]`` names: the one the ``LA r,dcb`` that
-    reaches it loads. The walk goes back over unlabelled statements only (a label is a place control can arrive from
-    elsewhere) and over operations known to leave the register alone; anything else gives None."""
-    if not (operand.startswith("(") and operand.endswith(")")) or statements[at][1]:
-        return None
+def _asm_register(operand: str, equates: dict[str, str]) -> int:
+    """The register a file macro's operand ``(r)`` names, where its value can be followed: a macro or a call changes
+    registers 0, 1, 14 and 15. -1 where there is no such register."""
+    if not (operand.startswith("(") and operand.endswith(")")):
+        return -1
     register = _asm_number(operand[1:-1], equates)
-    if register is None or register in (0, 1, 14, 15):
-        return None
-    for _, label, opcode, operands, _ in reversed(statements[:at]):
-        parts = _split_top(operands)
-        if opcode in _ASM_SETS_REGISTER | _ASM_SETS_PAIR | _ASM_LOADS_RANGE:
-            named = parts[:2] if opcode in _ASM_LOADS_RANGE else parts[:1]
-            if any(_asm_number(term, equates) is None for term in named):
-                return None  # which register it sets is not known
-            if _asm_sets(opcode, operands, equates, register):
-                name = parts[-1].strip().upper()
-                return name if opcode in ("LA", "LAY") and name in dcbs else None
-        elif opcode not in _ASM_KEEPS_REGISTERS and not (opcode == "EQU" and operands.strip() != "*"):
-            return None
-        if label and opcode != "EQU":
-            return None
-    return None
+    return -1 if register is None or register in (0, 1, 14, 15) else register
+
+
+def _asm_step(opcode: str, operands: str, held: dict[int, str], dcbs: dict, equates: dict[str, str]) -> dict[int, str]:
+    """The registers known to hold a DCB after one instruction, from those known before it: ``LA r,dcb`` sets one, a
+    register copy carries it, another listed setter drops it, and an operation not known to leave the registers alone
+    drops them all."""
+    parts = _split_top(operands)
+    if opcode == "EQU" or opcode in _ASM_KEEPS_REGISTERS:
+        return held
+    if opcode in _ASM_CALLING_MACROS:
+        return {r: d for r, d in held.items() if r not in (0, 1, 14, 15)}
+    if opcode in _ASM_LABEL_BRANCHES | {"BR", "NOP", "NOPR", "JNOP", "JLNOP", "BCR"} | _ASM_CONDITIONAL_BRANCHES:
+        if opcode not in _ASM_COUNTS:
+            return held
+        register = _asm_number(parts[0], equates)
+        return {} if register is None else {r: d for r, d in held.items() if r != register}
+    if opcode not in _ASM_SETS_REGISTER | _ASM_SETS_PAIR | _ASM_LOADS_RANGE:
+        return {}
+    named = parts[:2] if opcode in _ASM_LOADS_RANGE else parts[:1]
+    if any(_asm_number(term, equates) is None for term in named):
+        return {}  # which register it sets is not known
+    out = {r: d for r, d in held.items() if not _asm_sets(opcode, operands, equates, r)}
+    first = _asm_number(parts[0], equates)
+    if first is not None and _asm_sets(opcode, operands, equates, first):
+        name = parts[-1].strip().upper()
+        out.pop(first, None)
+        if opcode in ("LA", "LAY") and name in dcbs:
+            out[first] = name
+        elif opcode in _ASM_COPIES and (source := _asm_number(name, equates)) in held:
+            out[first] = held[source]
+    return out
+
+
+def _asm_flow(statements: list, equates: dict[str, str]) -> tuple[list[list[int]], set[int]]:
+    """Where control goes from each statement, and the statements it can reach with nothing known about the registers:
+    the first one and each label named other than as a branch's target (an EODAD exit, an address constant, ``LA``,
+    ``ENTRY``). A branch target that is not one label of one statement makes every label such a place."""
+    labels: dict[str, list[int]] = {}
+    for at, (_, label, opcode, operands, _) in enumerate(statements):
+        if label and not label.startswith(".") and not (opcode == "EQU" and operands.strip() != "*"):
+            labels.setdefault(label.upper(), []).append(at)
+    successors: list[list[int]] = []
+    named: set[str] = set()
+    traced = not any("&" in name or len(found) > 1 for name, found in labels.items())
+    for at, (_, _, opcode, operands, _) in enumerate(statements):
+        parts = [part.strip().upper() for part in _split_top(operands)]
+        target = None
+        if opcode in _ASM_LABEL_BRANCHES or (opcode in _ASM_LINKS and len(parts) == 2):
+            target = parts.pop()
+            traced = traced and target in labels
+        elif opcode in ("BR", "BCR") or opcode in _ASM_CONDITIONAL_BRANCHES:
+            traced = traced and _asm_number(parts[-1], equates) is not None
+        named.update(_ASM_SYMBOL.findall(",".join(parts).upper()))
+        ends = opcode in _ASM_JUMPS | {"BR"} or (opcode in ("BC", "BCR") and _asm_number(parts[0], equates) == 15)
+        after = [] if ends or at + 1 == len(statements) else [at + 1]
+        successors.append(after + labels.get(target or "", [])[:1])
+    entries = {at for name, found in labels.items() if name in named or not traced for at in found}
+    return successors, entries | ({0} if statements else set())
+
+
+def _asm_register_values(statements: list, dcbs: dict, equates: dict[str, str]) -> list[dict[int, str]]:
+    """For each statement, the registers that hold the same DCB on every path that reaches it. A call of a label carries
+    them into the subroutine, and nothing is known where it returns."""
+    successors, entries = _asm_flow(statements, equates)
+    before: list[dict[int, str] | None] = [{} if at in entries else None for at in range(len(statements))]
+    pending = sorted(entries, reverse=True)
+    while pending:
+        at = pending.pop()
+        _, _, opcode, operands, _ = statements[at]
+        held = before[at] or {}
+        link = _asm_number(_split_top(operands)[0], equates) if opcode in _ASM_LINKS else None
+        for to in successors[at]:
+            if opcode in _ASM_LINKS:
+                known = {} if to == at + 1 or link is None else {r: d for r, d in held.items() if r != link}
+            else:
+                known = _asm_step(opcode, operands, held, dcbs, equates)
+            old = before[to]
+            new = known if old is None else {r: d for r, d in old.items() if known.get(r) == d}
+            if new != old:
+                before[to] = new
+                pending.append(to)
+    return [held or {} for held in before]
 
 
 def _asm_ends(statements: list[tuple[int, str, str, str, str]]) -> list[tuple[dict[str, Any], str]]:
@@ -1123,6 +1206,7 @@ def _asm_effects(source: str, macro_dirs: list | tuple) -> list[dict[str, Any]]:
     # a register's DCB is stated only when the whole source was read and every branch target is a label
     unread = any(e["kind"] in ("copy", "macro", "conditional_assembly") for e in asm.effects)
     traceable = not unread and not _asm_offset_targets(asm.statements)
+    values = _asm_register_values(asm.statements, dcbs, equates) if traceable else []
     for at, (line, _, opcode, operands, member) in enumerate(asm.statements):
         if opcode == "EXEC":
             effects = _asm_exec_effect(line, operands)
@@ -1131,7 +1215,7 @@ def _asm_effects(source: str, macro_dirs: list | tuple) -> list[dict[str, Any]]:
             for e in effects:
                 if "file" not in e:
                     continue
-                if traceable and (dcb := _asm_register_dcb(e["file"], at, asm.statements, dcbs, equates)):
+                if traceable and (dcb := values[at].get(_asm_register(e["file"], equates))):
                     e.update({"dcb": dcb, **dcbs[dcb]})
                 if e["kind"] not in ("get", "put"):
                     continue

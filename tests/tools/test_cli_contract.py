@@ -296,8 +296,21 @@ def test_a_clean_scan_exits_0_and_writes_the_documented_reports(clean_repo):
     assert _galaxyscope(str(clean_repo), "--output", str(out), cwd=clean_repo.parent).returncode == 0
     assert {path.name for path in out.iterdir()} == {
         f"repo_galaxy_{suffix}"
+        for suffix in ("audit.json", "graph.sqlite", "llm.md", "master.db", "sarif.json", "sbom.json")
+    }
+
+
+def test_emit_gpu_and_gpu_only_write_gpu_json(clean_repo):
+    out_emit = clean_repo.parent / "out_emit"
+    assert _galaxyscope(str(clean_repo), "--emit-gpu", "--output", str(out_emit), cwd=clean_repo.parent).returncode == 0
+    assert {path.name for path in out_emit.iterdir()} == {
+        f"repo_galaxy_{suffix}"
         for suffix in ("audit.json", "gpu.json", "graph.sqlite", "llm.md", "master.db", "sarif.json", "sbom.json")
     }
+
+    out_only = clean_repo.parent / "out_only"
+    assert _galaxyscope(str(clean_repo), "--gpu-only", "--output", str(out_only), cwd=clean_repo.parent).returncode == 0
+    assert {path.name for path in out_only.iterdir()} == {"repo_galaxy_gpu.json"}
 
 
 def test_output_defaults_to_the_working_directory_not_the_target(clean_repo, tmp_path):
@@ -310,7 +323,12 @@ def test_output_defaults_to_the_working_directory_not_the_target(clean_repo, tmp
 
 def test_output_with_an_extension_sets_the_stem_except_for_the_llm_files(clean_repo):
     out = clean_repo.parent / "out"
-    assert _galaxyscope(str(clean_repo), "--output", str(out / "scan.json"), cwd=clean_repo.parent).returncode == 0
+    assert (
+        _galaxyscope(
+            str(clean_repo), "--emit-gpu", "--output", str(out / "scan.json"), cwd=clean_repo.parent
+        ).returncode
+        == 0
+    )
     names = {path.name for path in out.iterdir()}
     assert {"scan_sarif.json", "scan_gpu.json", "repo_galaxy_llm.md"} <= names
     assert "scan.json" not in names
@@ -332,7 +350,8 @@ def test_a_tripped_gate_exits_1_with_every_report_written(secret_repo, gate):
     assert result.returncode == 1
     assert "BUILD FAILED:" in result.stderr
     assert "Critical failure during execution" not in result.stderr
-    assert (out / "repo_galaxy_gpu.json").exists() and (out / "repo_galaxy_sarif.json").exists()
+    assert (out / "repo_galaxy_audit.json").exists() and (out / "repo_galaxy_sarif.json").exists()
+    assert not (out / "repo_galaxy_gpu.json").exists()
 
 
 @pytest.mark.parametrize(
@@ -432,7 +451,8 @@ def test_the_pages_github_actions_example_runs(secret_repo):
     result = _galaxyscope(*command[1:], cwd=secret_repo)
     assert result.returncode == 1 and "BUILD FAILED:" in result.stderr
     reports = secret_repo / upload
-    assert (reports / "repo_galaxy_gpu.json").exists()
+    assert (reports / "repo_galaxy_audit.json").exists() and (reports / "repo_galaxy_sarif.json").exists()
+    assert not (reports / "repo_galaxy_gpu.json").exists()
 
     (secret_repo / "settings.py").unlink()
     shutil.rmtree(reports)  # a CI checkout starts clean; these hold the finding

@@ -79,6 +79,7 @@ def _scan(py: Path, repo_root: Path, output_dir: Path) -> Path:
             str(output_dir) + "/",
             "--file-speed",
             "--splicing-speed",
+            "--emit-gpu",
         ],
         cwd=repo_root,
         env={**env, "GITGALAXY_LICENSE_KEY": "COMMUNITY_FREE_TIER"},

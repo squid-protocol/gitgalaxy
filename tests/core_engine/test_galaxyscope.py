@@ -2238,6 +2238,72 @@ class TestGalaxyScopeOrchestrator(unittest.TestCase):
         mock_sensor.return_value.hunt_threats.assert_called_once()
 
     # ==============================================================================
+    # TEST 20c: OPT-IN GPU RECORDER (#11655)
+    # ==============================================================================
+    def _run_pipeline_with_gpu_spy(self, config):
+        """Runs execute_pipeline with mocked recorders and returns the gpu_recorder mock."""
+        scope = Orchestrator(".", config)
+
+        scope.ram_cache = {}
+        scope.stem_map = {}
+        scope.network_sensor = MagicMock()
+        scope.network_sensor.build_dependency_graph.return_value = ([], {})
+        scope.processor = MagicMock()
+        scope.processor.summarize_galaxy_metrics.return_value = {}
+        scope.auditor = MagicMock()
+        scope.auditor.audit.return_value = ([], [])
+        scope.model_auditor = MagicMock()
+        scope.model_auditor.audit_repository.return_value = []
+        scope.db_recorder = MagicMock()
+        scope.audit_recorder = MagicMock()
+        scope.llm_recorder = MagicMock()
+        scope.sarif_recorder = MagicMock()
+        scope.sbom_recorder = MagicMock()
+        scope.gpu_recorder = MagicMock()
+        scope.gpu_recorder.record_mission.return_value = {"meta": {}}
+
+        with (
+            patch("gitgalaxy.galaxyscope.run_api_audit", return_value={}),
+            patch("gitgalaxy.galaxyscope.run_xray_audit", return_value={}),
+            patch("gitgalaxy.galaxyscope.run_import_gate_audit", return_value={}),
+        ):
+            scope.execute_pipeline("test_output.json")
+
+        return scope.gpu_recorder
+
+    def test_gpu_recorder_off_by_default(self):
+        """gitgalaxy#11655: GPU-visualization JSON is opt-in and must not run by default."""
+        config = self.mock_config.copy()
+        gpu_spy = self._run_pipeline_with_gpu_spy(config)
+        gpu_spy.record_mission.assert_not_called()
+        gpu_spy.save_minified.assert_not_called()
+
+    def test_gpu_recorder_runs_with_emit_gpu(self):
+        """gitgalaxy#11655: EMIT_GPU=True (--emit-gpu) enables GPU-JSON generation on a default run."""
+        config = self.mock_config.copy()
+        config["EMIT_GPU"] = True
+        gpu_spy = self._run_pipeline_with_gpu_spy(config)
+        gpu_spy.record_mission.assert_called_once()
+        gpu_spy.save_minified.assert_called_once()
+
+    def test_gpu_recorder_runs_with_gpu_only(self):
+        """gitgalaxy#11655: --gpu-only continues to run the GPU recorder without needing --emit-gpu."""
+        config = self.mock_config.copy()
+        config["GPU_ONLY"] = True
+        gpu_spy = self._run_pipeline_with_gpu_spy(config)
+        gpu_spy.record_mission.assert_called_once()
+        gpu_spy.save_minified.assert_called_once()
+
+    def test_gpu_recorder_skipped_in_exclusive_mode_even_with_emit_gpu(self):
+        """gitgalaxy#11655: an exclusive flag like --db-only still skips GPU even if EMIT_GPU is set (e.g. via YAML)."""
+        config = self.mock_config.copy()
+        config["DB_ONLY"] = True
+        config["EMIT_GPU"] = True
+        gpu_spy = self._run_pipeline_with_gpu_spy(config)
+        gpu_spy.record_mission.assert_not_called()
+        gpu_spy.save_minified.assert_not_called()
+
+    # ==============================================================================
     # TEST 21: GIT METADATA FALLBACKS
     # ==============================================================================
     @patch("subprocess.check_output")

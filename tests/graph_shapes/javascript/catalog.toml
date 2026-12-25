@@ -2836,7 +2836,7 @@ expect = ["app.js:main -> mid.js:sum"]
 id = "CALL-JS-167"
 kind = "call"
 title = "a member of a required module.exports object"
-shape = "call:attribute"
+shape = "call:dotted-attribute"
 status = "supported"
 expect = ["app.js:main -> mid.js:make"]
 [case.files]
@@ -2848,7 +2848,7 @@ expect = ["app.js:main -> mid.js:make"]
 id = "CALL-JS-168"
 kind = "call"
 title = "a member of a required object exported under another name"
-shape = "call:attribute"
+shape = "call:dotted-attribute"
 status = "supported"
 expect = ["app.js:main -> mid.js:make"]
 [case.files]

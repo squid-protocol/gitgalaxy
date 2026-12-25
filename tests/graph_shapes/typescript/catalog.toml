@@ -2948,7 +2948,7 @@ expect = ["app.ts:main -> mid.ts:sum"]
 id = "CALL-TS-248"
 kind = "call"
 title = "a member of a required module.exports object"
-shape = "call:attribute"
+shape = "call:dotted-attribute"
 status = "supported"
 expect = ["app.ts:main -> mid.ts:make"]
 [case.files]
@@ -2960,7 +2960,7 @@ expect = ["app.ts:main -> mid.ts:make"]
 id = "CALL-TS-249"
 kind = "call"
 title = "a member of a required object exported under another name"
-shape = "call:attribute"
+shape = "call:dotted-attribute"
 status = "supported"
 expect = ["app.ts:main -> mid.ts:make"]
 [case.files]

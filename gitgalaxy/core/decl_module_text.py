@@ -335,6 +335,18 @@ _SWIFT_NOT_STATEMENT = re.compile(
 )
 
 
+# `#Preview {`: the brace-safe stream blanks a `#` line, its opening brace too, which would leave the closure's
+# calls looking like file-level statements. The brace goes back.
+_SWIFT_MACRO_OPEN = re.compile(r"(?m)^[ \t]{0,64}#[A-Za-z_][^\n]{0,200}\{[ \t]{0,16}$")
+
+
+def _swift_safe(text: str, safe: str) -> str:
+    chars = list(safe)
+    for m in _SWIFT_MACRO_OPEN.finditer(text):
+        chars[m.start() + m.group().rindex("{")] = "{"
+    return "".join(chars)
+
+
 def _swift_line_continues(safe: str, newline: int) -> bool:
     before = safe[max(0, newline - 80) : newline].rstrip()
     after = safe[newline + 1 : newline + 81].lstrip()
@@ -445,7 +457,7 @@ def module_text(text: str, safe: str, lang_id: str) -> str:
         spans, skipped = _zig_spans(safe)
     else:
         if lang_id == "swift":
-            spans = _swift_spans(safe)
+            spans = _swift_spans(_swift_safe(text, safe))
         else:
             spans = _go_spans(safe, text) if lang_id == "go" else _rust_spans(safe)
     for a, b in skipped:

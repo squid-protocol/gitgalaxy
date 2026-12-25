@@ -130,5 +130,11 @@ def test_swift_bodies_that_run_later_are_blanked(text):
     assert "Helper" not in _kept(text, "swift") and "one(" not in _kept(text, "swift")
 
 
+def test_swift_preview_closure_is_not_the_modules_when_the_safe_stream_blanked_its_opener():
+    text = "#Preview {\n    ContentView()\n}\n"
+    safe = "          \n    ContentView()\n}\n"
+    assert not module_text(text, safe, "swift").strip()
+
+
 def test_swift_module_text_is_bounded_on_an_unclosed_run():
     assert_cpu_below(lambda: module_text("let a = (\n" * 20000, "let a = (\n" * 20000, "swift"), REDOS_LIMIT_S)

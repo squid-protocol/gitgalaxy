@@ -1,5 +1,6 @@
 """#10822: `MOVE item TO typed-item(start:length)` keeps the receiver typed: the MOVE runs through a scratch item that
-holds the receiver's text (`Cobol.moveTextInto`). Every other sender shape keeps the receiver as bytes, as before."""
+holds the receiver's text (`Cobol.moveTextInto`). A literal or figurative sender, a table receiver and an item moved into itself keep
+the receiver as bytes, as before."""
 
 from __future__ import annotations
 
@@ -61,8 +62,22 @@ def _translate(tmp_path: Path, statements: list[str], typed: bool = True) -> tup
         "MOVE WS-GRP TO WS-CA(WS-I + 1 : WS-I)",
         "MOVE WS-GRP TO WS-CA(WS-I:)",
         "MOVE WS-GRP TO WS-HELD(2:4)",
+        "MOVE WS-T TO WS-CA(3:5)",
+        "MOVE WS-T(2:2) TO WS-CA(3:5)",
     ],
-    ids=["group", "number", "signed", "packed", "part", "lengths", "variables", "to-end", "held"],
+    ids=[
+        "group",
+        "number",
+        "signed",
+        "packed",
+        "part",
+        "lengths",
+        "variables",
+        "to-end",
+        "held",
+        "typed-text",
+        "typed-part",
+    ],
 )
 def test_a_refmod_receiver_stays_typed(tmp_path: Path, move: str) -> None:
     lifted, java = _translate(tmp_path, [move])
@@ -76,11 +91,10 @@ def test_a_refmod_receiver_stays_typed(tmp_path: Path, move: str) -> None:
     [
         ("MOVE 'XY' TO WS-CA(3:5)", "WS-CA"),
         ("MOVE SPACES TO WS-CA(3:5)", "WS-CA"),
-        ("MOVE WS-T TO WS-CA(3:5)", "WS-CA"),
         ("MOVE WS-GRP TO WS-ROW(2)(1:3)", "WS-ROW"),
         ("MOVE WS-CA(1:4) TO WS-CA(3:4)", "WS-CA"),
     ],
-    ids=["literal", "figurative", "typed-sender", "subscripted", "overlapping"],
+    ids=["literal", "figurative", "subscripted", "overlapping"],
 )
 def test_other_shapes_translate_as_before(tmp_path: Path, move: str, target: str) -> None:
     lifted, java = _translate(tmp_path, [move])
@@ -138,6 +152,9 @@ def test_the_typed_port_holds_the_bytes_the_byte_port_holds(tmp_path: Path) -> N
         "MOVE WS-P TO WS-CA(WS-I:)",
         "DISPLAY WS-CA",
         "MOVE WS-GRP TO WS-HELD(2:4)",
+        "MOVE WS-T TO WS-CA(14:6)",
+        "MOVE WS-T(2:2) TO WS-CA(1:2)",
+        "DISPLAY WS-CA",
     ]
     typed = _output(tmp_path / "typed", statements, True)
     assert typed == _output(tmp_path / "bytes", statements, False)

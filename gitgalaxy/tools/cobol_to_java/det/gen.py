@@ -2954,21 +2954,20 @@ class Gen:
 
     def move_into_lifted(self, src, target: E.Ref) -> str | None:
         """#10822: an item MOVEd into a reference modification of a typed String item: the MOVE into those characters
-        (Cobol.moveTextInto), so the item stays typed. None: not that shape. A String sender keeps the path that
-        reads it as typed (a number is read as bytes either way), and a family view (proto `variants`) keeps its
-        bytes."""
+        (Cobol.moveTextInto), so the item stays typed. The sender is read as `_move_from` reads it. None: not that
+        shape, the item moved into itself (the bytes overlap), or a family view (proto `variants`)."""
         if target.refmod is None or target.subscripts or not isinstance(src, E.Ref):
             return None
-        ls = self.lift(src)
-        if ls is not None and ls[0] == "X":
-            return None
         lt = self.lift(E.Ref(target.name, target.qualifiers))
-        if lt is None or lt[0] != "X" or self._family_of(lt[2]) is not None:
+        if lt is None or lt[0] != "X" or self._family_of(lt[2]) is not None or self.resolve(src) is lt[2]:
             return None
+        self.noninteger_to_text(src, target)
         start, length = target.refmod
         span = f"{self.int_expr(start)}, {'null' if length is None else self.int_expr(length)}"
         with self.reading():
-            return f"{lt[1]} = Cobol.moveTextInto({lt[1]}, {self.field_expr(src)}, {span}, CS);"
+            chars = self.typed_text(src) or self.typed_part(src)
+            sender = chars[0] if chars else self.field_expr(src)
+            return f"{lt[1]} = Cobol.moveTextInto({lt[1]}, {sender}, {span}, CS);"
 
     def move_float(self, src, target: E.Ref) -> str:
         """A MOVE with a COMP-1 / COMP-2 sender or receiver (#4271): numbers only -- into a float, a numeric

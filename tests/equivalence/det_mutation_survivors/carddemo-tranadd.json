@@ -278,15 +278,6 @@
    "reason": "the finally block's caWhole(caWhole) only restores the full area after an abend or a refusal; on every RETURN / XCTL path caBack's own caWhole(whole) has already restored it, and after an abend the task ends with no COMMAREA, so the area is not observable"
   },
   {
-   "id": "c1840c6a5d",
-   "op": "LIT",
-   "line": 856,
-   "before": "region.run(task, \"COTRN02C\", this::runTask);",
-   "after": "region.run(task, \"XOTRN02C\", this::runTask);",
-   "verdict": "unreachable",
-   "reason": "the region name is used when a program LINKs to COTRN02C; no CardDemo program LINKs COTRN02C (it is reached by terminal transaction CT02 and XCTL only), so task.linkArea() is null and this is never taken"
-  },
-  {
    "id": "097218d9cd",
    "op": "COR",
    "line": 858,

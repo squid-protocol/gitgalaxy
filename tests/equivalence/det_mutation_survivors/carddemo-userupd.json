@@ -6556,58 +6556,6 @@
    ]
   },
   {
-   "id": "92874dbb5f",
-   "op": "LIT",
-   "line": 703,
-   "before": "CicsTask task = region.linked(\"COUSR02C\", request);",
-   "after": "CicsTask task = region.linked(\"XOUSR02C\", request);",
-   "verdict": "equivalent",
-   "reason": "runTask terminal task bookkeeping: CICS task initialization and exception handling for terminal transaction",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "10133c4d66",
-   "op": "LIT",
-   "line": 704,
-   "before": "region.run(task, \"COUSR02C\", this::runTask);",
-   "after": "region.run(task, \"XOUSR02C\", this::runTask);",
-   "verdict": "equivalent",
-   "reason": "runTask terminal task bookkeeping: CICS task initialization and exception handling for terminal transaction",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "6e842ba098",
-   "op": "LIT",
-   "line": 710,
-   "before": "CicsTask task = region.linked(\"COUSR02C\", request, area);",
-   "after": "CicsTask task = region.linked(\"XOUSR02C\", request, area);",
-   "verdict": "equivalent",
-   "reason": "runTask terminal task bookkeeping: CICS task initialization and exception handling for terminal transaction",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "5e3bc02ad6",
-   "op": "LIT",
-   "line": 711,
-   "before": "region.run(task, \"COUSR02C\", this::runTask);",
-   "after": "region.run(task, \"XOUSR02C\", this::runTask);",
-   "verdict": "equivalent",
-   "reason": "runTask terminal task bookkeeping: CICS task initialization and exception handling for terminal transaction",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
    "id": "498edf6c89",
    "op": "COR",
    "line": 713,

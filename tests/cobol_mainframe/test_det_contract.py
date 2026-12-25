@@ -294,7 +294,7 @@ def test_class_sweep_every_zecs_site_with_the_shape_is_curated(quirk: str, suffi
     root = _corpus("zecs")
     have = [
         p.relative_to(root).as_posix()
-        for p in sorted((root / "Source").glob(f"*{suffix}"))
+        for p in sorted(root.rglob(f"*{suffix}"))
         for _ in re.finditer(shape, K._code_text(read_source(p).text)[0], re.I)
     ]
     # one curated site per occurrence: a site quotes the statement's first distinct line, not the matched one

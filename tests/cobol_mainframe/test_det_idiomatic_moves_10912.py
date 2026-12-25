@@ -547,7 +547,6 @@ def test_other_string_moves_keep_the_runtime(call: str) -> None:
         "Cobol.move(pack_g(), f_T.at(Cobol.toInt(f_Z), 4), CS);",
         "Cobol.move(pack_g(), Field.alphanumeric(s, 0, 4, false), CS);",
         "// Cobol.move(f_A, f_B, CS);",
-        "Cobol.moveFigurative(Figurative.ZEROS, f_E, CS);",
         "Cobol.moveFigurative(Figurative.ZEROS, f_X, CS);",
         "Cobol.moveFigurative(Figurative.SPACES, pack_g(), CS);",
         "Cobol.moveFigurative(Figurative.SPACES, f_T.ref(n, null), CS);",

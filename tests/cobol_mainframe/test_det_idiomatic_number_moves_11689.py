@@ -365,3 +365,155 @@ def _run_java(tmp_path, name: str, source: str) -> str:
 def test_the_move_helpers_write_what_the_runtime_writes(tmp_path) -> None:
     helpers = I._MOVE_DIGITS_HELPER + I._MOVE_NARROW_HELPER + I._MOVE_BINARY_HELPER
     assert _run_java(tmp_path, "Moves", PROOF.replace("__HELPERS__", helpers)) == "same true"
+
+
+# ZEROS / a constant zero into a numeric-edited item: the PICTURE and what GnuCOBOL (-std=ibm) writes for zero.
+EDITED = [
+    ("+99999", "+00000"),
+    ("+9999999999.99", "+0000000000.00"),
+    ("ZZZZZZZZ9", "        0"),
+    ("Z9", " 0"),
+    ("----9", "    0"),
+    ("++++9.99", "   +0.00"),
+    ("+99999999", "+00000000"),
+    ("+999999", "+000000"),
+    ("+999999999", "+000000000"),
+    ("+ZZZ,ZZZ,ZZZ.99", "+           .00"),
+    ("+99999999.99", "+00000000.00"),
+    ("+9999999.99", "+0000000.00"),
+    ("9999.99", "0000.00"),
+    ("ZZZZZZZZZ.99-", "         .00 "),
+    ("Z,ZZZ,ZZ9.99", "        0.00"),
+    ("-ZZZZZZZ9.99", "        0.00"),
+    ("ZZZZZZZZZ9", "         0"),
+    ("ZZZ,ZZ9.99", "      0.00"),
+    ("999999999.99-", "000000000.00 "),
+    ("-ZZZZZZZZZ9.99", "          0.00"),
+    ("-ZZZZ9.99", "     0.00"),
+    ("9(3).99+", "000.00+"),
+    ("9,999", "0,000"),
+    ("ZZ99-", "  00 "),
+]
+# No 9 (IBM blanks the whole item), or a PICTURE symbol the rewrite does not read.
+UNREAD = ["+ZZZ,ZZZ,ZZZ.ZZ", "-ZZZ,ZZZ,ZZZ.ZZ", "ZZZ", "ZZ.ZZ", "----", "$ZZ9", "$$$9", "**9", "99B99", "990",
+          "99/99", "9(3)CR", "9(3)DB", "9V99", "--,--9", "-ZZ9-", "-9(3).99+", "+,999", "9.9.9"]  # fmt: skip
+
+
+def _edited(pic: str, width: int, blank: str = "false") -> str:
+    return f'Field.numericEdited(s, 0, {width}, "{pic}", {blank})'
+
+
+def _edited_java(decl: str, line: str) -> str:
+    helper = "    private Field pack_e() {\n        return f_E;\n    }\n"
+    return f"class C {{\n    private final Field f_E = {decl};\n{helper}        {line}\n}}\n"
+
+
+@pytest.mark.parametrize("pic,image", EDITED)
+def test_zeros_into_an_edited_item_is_put_raw(pic: str, image: str) -> None:
+    java = _edited_java(_edited(pic, len(image)), "Cobol.moveFigurative(Figurative.ZEROS, f_E, CS);")
+    out, count = I.plain_figurative_fill(java)
+    assert count == 1
+    assert f'        f_E.putRaw("{image}".getBytes(CS));\n' in out
+
+
+@pytest.mark.parametrize(
+    "receiver", ["f_E", "f_E.at(Cobol.toInt(f_Z))", "pack_e()", 'Field.numericEdited(s, base + 3, 4, "ZZZ9", false)']
+)
+@pytest.mark.parametrize(
+    "call,rewrite",
+    [
+        ("Cobol.moveFigurative(Figurative.ZEROS, {}, CS);", I.plain_figurative_fill),
+        ("Cobol.move(BigDecimal.valueOf(0), {}, CS);", I.plain_number_move),
+    ],
+)
+def test_each_edited_receiver_and_a_constant_zero(receiver: str, call: str, rewrite) -> None:
+    out, count = rewrite(_edited_java(_edited("ZZZ9", 4), call.format(receiver)))
+    assert count == 1
+    assert f'        {receiver}.putRaw("   0".getBytes(CS));\n' in out
+
+
+def test_the_other_figuratives_fill_an_edited_item() -> None:
+    out, count = I.plain_figurative_fill(
+        _edited_java(_edited("ZZ.ZZ", 5), "Cobol.moveFigurative(Figurative.SPACES, f_E, CS);")
+    )
+    assert count == 1
+    assert 'f_E.putRaw(" ".repeat(5).getBytes(CS));' in out
+
+
+def test_blank_when_zero_is_spaces() -> None:
+    java = _edited_java(_edited("9999", 4, "true"), "Cobol.moveFigurative(Figurative.ZEROS, f_E, CS);")
+    assert 'f_E.putRaw("    ".getBytes(CS));' in I.plain_figurative_fill(java)[0]
+
+
+@pytest.mark.parametrize(
+    "decl",
+    [_edited(pic, len(pic)) for pic in UNREAD]
+    + [_edited("ZZZ9", 5), _edited("ZZZ9", 4) + ".decimalComma()", 'Field.alphanumericEdited(s, 0, 4, "XXBX")'],
+)
+def test_an_unread_edited_item_keeps_the_runtime(decl: str) -> None:
+    for call, rewrite in (
+        ("Cobol.moveFigurative(Figurative.ZEROS, f_E, CS);", I.plain_figurative_fill),
+        ("Cobol.move(BigDecimal.valueOf(0), f_E, CS);", I.plain_number_move),
+    ):
+        java = _edited_java(decl, call)
+        assert rewrite(java) == (java, 0)
+
+
+def test_a_non_zero_constant_into_an_edited_item_keeps_the_runtime() -> None:
+    java = _edited_java(_edited("ZZZ9", 4), "Cobol.move(BigDecimal.valueOf(1), f_E, CS);")
+    assert I.plain_number_move(java) == (java, 0)
+
+
+ZEROES = """\
+import com.example.cobolrt.*;
+import java.math.BigDecimal;
+import java.nio.charset.Charset;
+import java.util.Arrays;
+
+public class Zeroes {
+    public static void main(String[] args) {
+        String[][] cases = {__CASES__};
+        int compared = 0;
+        for (String name : new String[] {"ISO-8859-1", "IBM037"}) {
+            Charset cs = Charset.forName(name);
+            for (String[] c : cases) {
+                int n = c[1].length();
+                boolean blank = c[2].equals("true");
+                for (int way = 0; way < 2; way++) {
+                    Storage a = new Storage(n + 4);
+                    Storage b = new Storage(n + 4);
+                    Arrays.fill(a.bytes, (byte) 0x5A);
+                    Arrays.fill(b.bytes, (byte) 0x5A);
+                    Field x = Field.numericEdited(a, 2, n, c[0], blank);
+                    if (way == 0) Cobol.moveFigurative(Figurative.ZEROS, x, cs);
+                    else Cobol.move(BigDecimal.valueOf(0), x, cs);
+                    Field.numericEdited(b, 2, n, c[0], blank).putRaw(c[1].getBytes(cs));
+                    if (!Arrays.equals(a.bytes, b.bytes)) throw new AssertionError(name + " " + c[0] + " " + blank);
+                    compared++;
+                }
+            }
+        }
+        System.out.println("same " + compared);
+    }
+}
+"""
+
+
+def _zero_cases() -> list[tuple[str, str, str]]:
+    """Every accepted PICTURE of a generated family, with the image the rewrite writes for it."""
+    whole = ["9", "99", "Z9", "ZZ99", "Z,ZZ9", "Z,ZZZ", "ZZZZ", "9,999", "", "----9", "++9", "--99"]
+    cases = [(pic, image, "false") for pic, image in EDITED]
+    for body in (w + f for w in whole for f in ("", ".9", ".99")):
+        for before, after in (("", ""), ("+", ""), ("-", ""), ("", "+"), ("", "-")):
+            pic = before + body + after
+            for blank in (False, True):
+                if (image := I._edited_zero(pic, blank)) is not None:
+                    cases.append((pic, image, str(blank).lower()))
+    return cases
+
+
+def test_the_edited_zero_is_what_the_runtime_writes(tmp_path) -> None:
+    cases = _zero_cases()
+    assert len(cases) > 150
+    rows = ", ".join(f'{{"{pic}", "{image}", "{blank}"}}' for pic, image, blank in cases)
+    assert _run_java(tmp_path, "Zeroes", ZEROES.replace("__CASES__", rows)) == f"same {len(cases) * 4}"

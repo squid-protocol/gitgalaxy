@@ -349,6 +349,7 @@ def run(
     corpus: Path,
     work: Path,
     cobol_only: bool,
+    chain: Any = None,
 ) -> bool:
     """Run the job case's one DSNTIAUL job on both sides. False when it differs or is refused."""
     name, spec = step["case"], step["dsntiaul"]
@@ -371,6 +372,7 @@ def run(
         seed = work / "seed.sql"  # the corpus's own members, joined at run time: no corpus text is committed
         seed.write_text("\n".join(read_source(corpus / m).text for m in spec["db2"]["seed"]), encoding="latin-1")
         case = {"name": jcl_job.lower(), "db2": {**spec["db2"], "seed": str(seed)}}
+        own = case
         case, fed = job_db2.hand_over(case, step, outputs, corpus, feeds)
         db2.hold_lock()
         db2.create(case, corpus)
@@ -386,7 +388,14 @@ def run(
         if java is None:
             entry.update(ok=True, **({"cobol_only": True} if cobol_only else {"model_only": True}))
             return True
-        ok, compared = compare(data, java())
+        if chain and (table_seed := chain.tables(step, own, outputs, corpus, feeds.with_name(f"{name}-java"))):
+            db2.reset(
+                {**case, "db2": table_seed}, corpus
+            )  # #8888 `java_chain`: the generated job unloads what Java left
+        left = java()
+        if chain:
+            chain.left(step, left)
+        ok, compared = compare(data, left)
         entry.update(ok=ok, outputs=compared)
         return ok
     except (Refused, Unsupported) as refusal:

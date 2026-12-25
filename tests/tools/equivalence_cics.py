@@ -4721,7 +4721,8 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
                   port: bool = True, port_dir: Path | None = None,
                   facade: dict[str, Any] | None = None,
                   one_jvm: bool = False,
-                  java_files: dict[str, bytes] | None = None) -> dict[str, list[dict[str, Any]]]:  # fmt: skip
+                  java_files: dict[str, bytes] | None = None,
+                  java_db2: dict[str, Any] | None = None, java_ims: dict[str, Any] | None = None) -> dict[str, list[dict[str, Any]]]:  # fmt: skip
     """The generated project runs every scenario as a CicsTask; {scenario: its events}, each
     COMMAREA mapped back to COBOL field names through the DTO's own comments.
 
@@ -4831,11 +4832,12 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
                           **({"td": td_seed(case, sc)} if td_seed(case, sc) else {}),
                           "doctemplates": doctemplates(case, sc), "http_peers": cics_web.http_peers(case, sc),
                           "http_request": cics_web.http_request(case, sc), "tcpip": cics_web.tcpip(case, sc),
-                          **_java_mq(case, sc, inputs, len(scenarios)), **_java_dli(case, corpus, inputs, sc)})  # fmt: skip
+                          **_java_mq(case, sc, inputs, len(scenarios)), **_java_dli({**case, "ims": java_ims} if java_ims else case, corpus, inputs, sc)})  # fmt: skip
     (inputs / "scenarios.json").write_text(json.dumps(scenarios, indent=1), encoding="utf-8")
     props = ej.data_charset_arg(case)
     if case.get("db2"):  # the seed and the dump queries, and the harness's Db2
-        (inputs / "db2reset.sql").write_text(equivalence_db2.reset_script(case, corpus), encoding="latin-1")
+        seeded = {**case, "db2": java_db2 or case["db2"]}  # #8888: a job's Java chain, its own rows
+        (inputs / "db2reset.sql").write_text(equivalence_db2.reset_script(seeded, corpus), encoding="latin-1")
         (inputs / "db2dumps.txt").write_text("".join(
             f"{t}\t{'|'.join(n)}\t{equivalence_db2.dump_query(t, n)}\n"
             for t, n in ((t, equivalence_db2.columns(t)) for t in case["db2"].get("compare", []))), encoding="latin-1")  # fmt: skip
@@ -5859,7 +5861,8 @@ def areas_as_bytes(case: dict[str, Any], corpus: Path) -> dict[str, Any]:
 
 def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, port_dir: Path | None = None,
              cobol_only: bool = False, sql_faults: str = "auto", facades: bool = False,
-             one_jvm: bool = False, java_files: dict[str, bytes] | None = None) -> int:  # fmt: skip
+             one_jvm: bool = False, java_files: dict[str, bytes] | None = None,
+             java_db2: dict[str, Any] | None = None, java_ims: dict[str, Any] | None = None) -> int:  # fmt: skip
     """A CICS case end to end: facts -> stub files, the COBOL tasks, the Java tasks, the report.
 
     #4449: `facades` (with a port) runs the java-facade side too -- every scenario again, entered through the
@@ -5905,7 +5908,18 @@ def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, 
         facade: dict[str, Any] | None = {} if facades and port else None
         with common.phase("java_cics"):  # #5882: holds java_generate and java_maven
             java = run_java_cics(
-                case, corpus, work / "java", work / "cobol", files, port, port_dir, facade, one_jvm, java_files
+                case,
+                corpus,
+                work / "java",
+                work / "cobol",
+                files,
+                port,
+                port_dir,
+                facade,
+                one_jvm,
+                java_files,
+                java_db2,
+                java_ims,
             )
     except RuntimeError as e:  # the port does not compile, or its run fails: the loop's feedback, not a crash
         common.write_java_failure(case, work, str(e))

@@ -42,7 +42,7 @@ from pathlib import Path
 from typing import Any
 
 from gitgalaxy.core.source_text import decode_bytes
-from gitgalaxy.tools.sensors import evolution_facts, evolution_scans, evolution_self_check
+from gitgalaxy.tools.sensors import evolution_extras, evolution_facts, evolution_scans, evolution_self_check
 
 SCHEMA_VERSION = 1
 PARSER_VERSION = "3"
@@ -569,6 +569,9 @@ def _build_git_core(
     lang: str,
     cache_dir: Path,
     link_base: str = DEFAULT_LINK_BASE,
+    *,
+    blame_n: int = 0,
+    blame_timeout: float = 120.0,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Compute the git-only evolution report dictionary and internal lookup structures for REPO."""
     validate_name(name)
@@ -596,6 +599,20 @@ def _build_git_core(
         and s not in trailer_fix
         and FIX.search(c["subject"])
     ]
+    blame_info: dict[str, Any] | None = None
+    blamed: dict[str, str] = {}
+    sampled_set: set[str] = set()
+    if blame_n > 0:
+        bp, sampled_set, blame_info = evolution_extras.blame_sample(
+            repo,
+            EXTS[lang],
+            unnamed,
+            commits,
+            blame_n,
+            timeout_seconds=blame_timeout,
+        )
+        blamed = dict(bp)
+        pairs = list(dict.fromkeys([*pairs, *bp]))
     cited = {i for _, i in pairs}
 
     cat: dict[str, str] = {}
@@ -614,7 +631,12 @@ def _build_git_core(
         elif FMT.search(subj):
             cat[s] = "formatting, docs, licence (subject)"
         elif FIX.search(subj):
-            cat[s] = "fix, cause not searched"
+            if s in blamed:
+                cat[s] = "fix, cause by blame"
+            elif s in sampled_set:
+                cat[s] = "fix, no cause found"
+            else:
+                cat[s] = "fix, cause not searched"
         elif c["all_test"]:
             cat[s] = "tests only"
         elif d["nc"] == 0 and (d["add"] + d["rem"]) > 0:
@@ -673,7 +695,7 @@ def _build_git_core(
         "reported_by_share": _mean_bool([c["reported_by"] for c in commits.values()]),
         "named_pairs": len(named),
         "unnamed_fix_like": len(unnamed),
-        "blame": None,
+        "blame": blame_info,
         "fix_like_subject_share": _mean_bool([bool(FIX.search(c["subject"])) for c in commits.values()]),
     }
 
@@ -776,8 +798,12 @@ def _build_git_core(
         "subject_only_fixes": len(unnamed),
         "trailer_habit": len(trailer_fix) >= 0.02 * n_commits,
     }
-    out["blame_complete"] = len(unnamed) == 0 or len(named) > 0.5 * max(len(unnamed) + len(trailer_fix), 1)
-    out["size_bands_basis"] = "named"
+    out["blame_complete"] = (
+        (blame_n == 0 and len(unnamed) == 0)
+        or bool(blame_info and blame_info["coverage"] >= 0.999)
+        or (blame_n == 0 and len(named) > 0.5 * max(len(unnamed) + len(trailer_fix), 1))
+    )
+    out["size_bands_basis"] = "named" if blame_n == 0 else "named + blame sample (understates)"
 
     qs: collections.OrderedDict[str, dict[str, Any]] = collections.OrderedDict()
     for s, c in sorted(commits.items(), key=lambda kv: kv[1]["ct"]):
@@ -844,9 +870,21 @@ def build_report(
     db: Path | None = None,
     snapshots: str | None = None,
     validate: bool = True,
+    blame_n: int = 0,
+    blame_timeout: float = 120.0,
+    compute_radius: bool = False,
+    gif: Path | None = None,
 ) -> dict[str, Any]:
-    """Compute the full evolution report (git-only, or enriched with `--db` / `--snapshots`)."""
-    out, internal = _build_git_core(repo, name, lang, cache_dir, link_base=link_base)
+    """Compute the full evolution report (git-only, or enriched with `--db` / `--snapshots` / optional extras)."""
+    out, internal = _build_git_core(
+        repo,
+        name,
+        lang,
+        cache_dir,
+        link_base=link_base,
+        blame_n=blame_n,
+        blame_timeout=blame_timeout,
+    )
     db_path = db
     if snapshots:
         db_path = evolution_scans.build_snapshots(repo, snapshots, cache_dir, name)
@@ -854,6 +892,12 @@ def build_report(
         snaps = evolution_scans.load_snapshots(db_path, repo)
         out = evolution_scans.scan_series(out, snaps, internal, repo)
         last_snap = snaps[-1]
+        if compute_radius:
+            out["radius"] = evolution_extras.repair_radius(internal["pairs"], internal["diff"], last_snap["db"])
+            if out["radius"] is None:
+                out["radius_note"] = (
+                    "Not enough matched fix/cause pairs with call-graph coverage to compute repair radius."
+                )
         scan_rows, base = evolution_self_check.scan_checks(
             repo,
             last_snap["commit"],
@@ -869,6 +913,18 @@ def build_report(
         }
         if base is not None:
             out["baseline_check"] = base
+    elif compute_radius:
+        out["radius"] = None
+        out["radius_note"] = "Repair radius requires --db or --snapshots (needs the call graph)."
+
+    if gif is not None:
+        uri, nbytes, note = evolution_extras.load_gif(gif)
+        if uri is not None:
+            out["gif_data_uri"] = uri
+            out["gif_bytes"] = nbytes
+        if note is not None:
+            out["gif_note"] = note
+
     out["facts"] = evolution_facts.build_facts(out, internal)
     return out
 
@@ -898,7 +954,8 @@ def write_outputs(data: dict[str, Any], out_dir: Path) -> tuple[Path, Path, Path
     html_path = out_dir / f"{name}_evolution.html"
 
     json_tmp = json_path.with_suffix(f".{os.getpid()}.tmp")
-    json_tmp.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+    json_data = {k: v for k, v in data.items() if k != "gif_data_uri"}
+    json_tmp.write_text(json.dumps(json_data, indent=1) + "\n", encoding="utf-8")
     os.replace(json_tmp, json_path)
 
     html_tmp = html_path.with_suffix(f".{os.getpid()}.tmp")
@@ -959,6 +1016,40 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
         help="skip the scan self-check against an independent tree-sitter parse",
     )
     p.add_argument(
+        "--blame",
+        type=int,
+        default=0,
+        metavar="N",
+        help=(
+            "optional: sample up to N unnamed fix-like commits with parallel `git blame -w -M` to find causes "
+            "(adds cause links when a project omits Fixes: trailers; cost: seconds to minutes, zero extra dependencies)"
+        ),
+    )
+    p.add_argument(
+        "--blame-timeout",
+        type=float,
+        default=120.0,
+        metavar="SECONDS",
+        help="time budget in seconds for --blame sampling (default: 120)",
+    )
+    p.add_argument(
+        "--radius",
+        action="store_true",
+        help=(
+            "optional (requires --db or --snapshots): compute 1-hop/2-hop/caller/callee repair radius with 95%% "
+            "bootstrap CIs against same-file similar-sized functions (cost: seconds, zero extra dependencies)"
+        ),
+    )
+    p.add_argument(
+        "--gif",
+        type=Path,
+        metavar="FILE",
+        help=(
+            "optional: embed a call-graph GIF (e.g. from historical-call-graph-gif) in Growth if <= 9 MB; "
+            "fails soft with a warning if missing or too large (cost: up to 9 MB added to HTML, zero extra dependencies)"
+        ),
+    )
+    p.add_argument(
         "--link-base",
         default=DEFAULT_LINK_BASE,
         help=f"HTTPS base URL for section wiki links (default: {DEFAULT_LINK_BASE})",
@@ -994,6 +1085,10 @@ def run(args: argparse.Namespace) -> int:
             db=args.db,
             snapshots=args.snapshots,
             validate=not args.no_validate,
+            blame_n=args.blame,
+            blame_timeout=args.blame_timeout,
+            compute_radius=args.radius,
+            gif=args.gif,
         )
         json_path, html_path, facts_path = write_outputs(data, args.out)
     except (RuntimeError, OSError, ValueError) as exc:

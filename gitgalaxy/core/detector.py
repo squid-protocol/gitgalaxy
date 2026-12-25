@@ -97,6 +97,7 @@ from gitgalaxy.core.receiver_types import (
     js_shadowed_heads,
     js_type_namespaces,
     objc_receiver_types,
+    ts_fields_and_namespaces,
 )
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
 from gitgalaxy.core.return_types import (
@@ -1760,13 +1761,34 @@ def _cpp_arity_range(params: str) -> tuple[int, int | None, int]:
     return fewest, (None if variadic else len(items)), len(items)
 
 
+_WORD_CHAR_RE = re.compile(r"\w")
+
+
 def _cpp_header_arity_range(text: str, leaf: str) -> tuple[int, int | None, int] | None:
     """The arity range of the unit whose header (`R Cls::leaf(..)`) opens `text` (shielded); None if unread."""
-    m = re.search(r"(?<![\w~])" + re.escape(leaf) + r"[ \t\r\n]*+\(", text[:4000])
-    if m is None:
+    if not leaf:
         return None
-    end = _match_paren_end(text, m.end() - 1)
-    return None if end < 0 else _cpp_arity_range(text[m.end() : end])
+    head = text[:4000]
+    head_len = len(head)
+    leaf_len = len(leaf)
+    pos = 0
+    open_paren = -1
+    while True:
+        idx = head.find(leaf, pos)
+        if idx < 0:
+            break
+        if idx == 0 or (head[idx - 1] != "~" and _WORD_CHAR_RE.match(head, idx - 1, idx) is None):
+            j = idx + leaf_len
+            while j < head_len and head[j] in " \t\r\n":
+                j += 1
+            if j < head_len and head[j] == "(":
+                open_paren = j
+                break
+        pos = idx + 1
+    if open_paren < 0:
+        return None
+    end = _match_paren_end(text, open_paren)
+    return None if end < 0 else _cpp_arity_range(text[open_paren + 1 : end])
 
 
 def _match_paren_end(text: str, open_at: int, limit: int = 4000) -> int:
@@ -4254,44 +4276,72 @@ _TS_ASI_CONT_WORDS = frozenset({"in", "of", "as", "instanceof", "satisfies"})
 
 # #8161: where a Java body opens: after a parameter list (`) {`, `) throws X {`), a lambda arrow, or `static {`
 _JAVA_BODY_OPEN = re.compile(r"(?:\)|->)\s*(?:throws\s+[\w.,\s<>]{1,300}?)?\{|\bstatic\s*\{")
+_JAVA_BRACE_RE = re.compile(r"[{}]")
+_JAVA_PAREN_RE = re.compile(r"[()]")
+_JAVA_NON_NL_RE = re.compile(r"[^\n]+")
+
+
+def _blank_non_nl_match(m: re.Match[str]) -> str:
+    return " " * (m.end() - m.start())
 
 
 def _java_field_text(text: str) -> str:
     """#8161: `text` (shielded) with every method, constructor, lambda and initializer body and every
     parenthesised list blanked, newlines kept: what is left declares fields. The file-wide field types read only
     this, so a lambda parameter `c` never takes the type of another method's local `Tool c`."""
-    out = list(text)
+    if "{" in text:
+        chunks: list[str] = []
+        last = 0
+        pos = 0
+        while True:
+            m = _JAVA_BODY_OPEN.search(text, pos)
+            if m is None:
+                break
+            depth = 0
+            k = len(text)
+            for bm in _JAVA_BRACE_RE.finditer(text, m.end() - 1):
+                bk = bm.start()
+                if text[bk] == "{":
+                    depth += 1
+                else:
+                    depth -= 1
+                    if depth == 0:
+                        k = bk
+                        break
+            chunks.append(text[last : m.end()])
+            chunks.append(_JAVA_NON_NL_RE.sub(_blank_non_nl_match, text[m.end() : k]))
+            last = k
+            pos = k + 1
+        if chunks:
+            chunks.append(text[last:])
+            text = "".join(chunks)
 
-    def blank(lo: int, hi: int) -> None:
-        for k in range(lo, hi):
-            if out[k] != "\n":
-                out[k] = " "
-
-    pos = 0
-    while True:
-        m = _JAVA_BODY_OPEN.search(text, pos)
-        if m is None:
-            break
-        depth, k = 0, m.end() - 1
-        while k < len(text):
-            if text[k] == "{":
-                depth += 1
-            elif text[k] == "}":
-                depth -= 1
-                if depth == 0:
-                    break
-            k += 1
-        blank(m.end(), k)
-        pos = k + 1
+    if "(" not in text:
+        return text
+    p_chunks: list[str] = []
+    last = 0
     depth = 0
-    for k, ch in enumerate(out):
-        if ch == ")":
-            depth = max(0, depth - 1)
-        elif depth and ch != "\n":
-            out[k] = " "
-        if ch == "(":
+    span_start = 0
+    for pm in _JAVA_PAREN_RE.finditer(text):
+        pk = pm.start()
+        if text[pk] == "(":
+            if depth == 0:
+                span_start = pk + 1
             depth += 1
-    return "".join(out)
+        elif depth > 0:
+            depth -= 1
+            if depth == 0:
+                p_chunks.append(text[last:span_start])
+                p_chunks.append(_JAVA_NON_NL_RE.sub(_blank_non_nl_match, text[span_start:pk]))
+                last = pk
+    if depth > 0:
+        p_chunks.append(text[last:span_start])
+        p_chunks.append(_JAVA_NON_NL_RE.sub(_blank_non_nl_match, text[span_start:]))
+        last = len(text)
+    if not p_chunks:
+        return text
+    p_chunks.append(text[last:])
+    return "".join(p_chunks)
 
 
 def _receiver_declared_as(code: str, recv: str, types: tuple[str, ...], cache: dict[str, Any]) -> bool:
@@ -4689,6 +4739,7 @@ def _blank_nested_units(
 
 
 _NON_NEWLINE = re.compile(r"[^\n]")
+_BLANK_LINE_RUNS_RE = re.compile(r"(?:[ \t]*\n){2,}")
 # `HANDSHAKE_LOOKAHEAD_LIMIT`: a scope with no close in reach is cut here.
 _BODY_CUT_SPAN = 50000
 
@@ -11819,17 +11870,20 @@ class StructuralExtractor:
             )
             if lang_id == "kotlin":
                 self._kt_file_index = overload_types.index_kotlin_file(masked_file)
-        if lang_id in TYPED_LANGS and self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
-            # #8161 (X3): the file's struct/class fields, for `self.x` / `this.x` receivers
-            self._file_declared_types = file_field_types(lang_id, self._apply_literal_shield(code, lang_id))
         self._js_field_namespaces, self._js_factories = {}, None
         self._js_field_heads, self._js_module_values = {}, {}
         if lang_id in ("javascript", "typescript"):
             whole_file = self._apply_literal_shield(code, lang_id)
-            self._js_field_namespaces = js_field_namespaces(whole_file)
+            if self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
+                self._file_declared_types, self._js_field_namespaces = ts_fields_and_namespaces(whole_file)
+            else:
+                self._js_field_namespaces = js_field_namespaces(whole_file)
             self._js_factories = js_factory_lookup(whole_file)
             self._js_field_heads = js_field_call_heads(whole_file)
             self._js_module_values = js_module_values(whole_file, self._js_factories)
+        elif lang_id in TYPED_LANGS and self.languages.get(lang_id, {}).get("calls_out_receiver_types"):
+            # #8161 (X3): the file's struct/class fields, for `self.x` / `this.x` receivers
+            self._file_declared_types = file_field_types(lang_id, self._apply_literal_shield(code, lang_id))
 
         # KNOWN-MACRO SHIELD (tri-comparison sweep, cpp): a function-like macro's own
         # INVOCATION (`OPCODE(OPCODE_OPERATOR) { ... }`, godot/gdscript_vm.cpp's bytecode
@@ -13312,6 +13366,7 @@ class StructuralExtractor:
                 args_search_text,
                 args_count_override,
                 name_is_macro_argument=macro_pasted or test_named,
+                has_nested_unit=next_match_start < end_idx,
             )
             if lang_id == "c" and branch_macro_name is not None and macro_body_funcs:
                 bf_spec = macro_body_funcs.get(branch_macro_name)
@@ -13629,7 +13684,7 @@ class StructuralExtractor:
         # whichever enclosing frame is still actually open, at any depth.
         haskell_group_stack: list[tuple[str, int]] = []
 
-        for match in matches:
+        for match_idx, match in enumerate(matches):
             start_idx = match.start()
 
             raw_name = match.group(match.lastindex) if match.lastindex else match.group(0)
@@ -13865,6 +13920,7 @@ class StructuralExtractor:
             loc = block.count("\n") + 1
             end_line = start_line + loc - 1
 
+            next_match_start = matches[match_idx + 1].start() if match_idx + 1 < len(matches) else len(code)
             sat, mag = self._calculate_block_metrics(
                 name,
                 block,
@@ -13875,6 +13931,7 @@ class StructuralExtractor:
                 start_idx,
                 end_idx,
                 spatial_map,
+                has_nested_unit=next_match_start < end_idx,
             )
 
             if lang_id and self.languages.get(lang_id, {}).get("decorator_edges"):
@@ -13908,11 +13965,13 @@ class StructuralExtractor:
         if lang_id in ("python", "embedded_python") and satellites:
             _mark_python_shadowed_receivers(code, satellites, self._call_scan_shield)
 
+        cached_module_text: str | None = None
         if lang_id and self.languages.get(lang_id, {}).get("reference_edges") and satellites:
             # A name the module binds as a variable (`app = FastAPI()`) is that
             # variable inside every function of the file, never a reference to a
             # same-named function elsewhere.
-            module_vars = _python_bindings(self._module_text(code, satellites))
+            cached_module_text = self._module_text(code, satellites)
+            module_vars = _python_bindings(cached_module_text)
             spans = [
                 (int(s["start_idx"]), int(s["end_idx"]))
                 for s in satellites
@@ -13938,7 +13997,7 @@ class StructuralExtractor:
                     s["references_to"] = [r for r in s.get("references_to", []) if r in refs]
 
         if lang_id and self.languages.get(lang_id, {}).get("module_level_unit"):
-            module_sat = self._module_level_unit(code, satellites, rules, offset)
+            module_sat = self._module_level_unit(code, satellites, rules, offset, module_text=cached_module_text)
             if module_sat is not None:
                 # Calls only: it is a synthetic bucket (#2691), so it adds no
                 # impact and stays out of the function population.
@@ -13999,7 +14058,12 @@ class StructuralExtractor:
             sat["references_qualifiers"] = ref_quals
 
     def _module_level_unit(
-        self, code: str, satellites: list[FunctionNode], rules: dict[str, Any], offset: int
+        self,
+        code: str,
+        satellites: list[FunctionNode],
+        rules: dict[str, Any],
+        offset: int,
+        module_text: str | None = None,
     ) -> FunctionNode | None:
         """The code a module runs at import, as the `__global_context__` calls-only bucket.
 
@@ -14010,7 +14074,7 @@ class StructuralExtractor:
         Python module's top-level calls are recorded nowhere, and a web app's
         route registration and wiring with them. None when nothing is left.
         """
-        text = self._module_text(code, satellites)
+        text = self._module_text(code, satellites) if module_text is None else module_text
         if self._call_lang() in _JS_MODULE_LANGS:
             text = self._js_module_text(text)
         elif self._call_lang() in JAVA_MODULE_LANGS:
@@ -14232,10 +14296,11 @@ class StructuralExtractor:
                 continue
             a = max(a, prev)
             parts.append(code[prev:a])
-            parts.append(_NON_NEWLINE.sub(" ", code[a:b]))
+            parts.append("\n" if "\n" in code[a:b] else " ")
             prev = b
         parts.append(code[prev:])
-        return _MODULE_CLASS_HEADER.sub(lambda m: m.group(1) + " " * len(m.group(2)), "".join(parts))
+        stripped = _MODULE_CLASS_HEADER.sub(lambda m: m.group(1) + " " * len(m.group(2)), "".join(parts))
+        return _BLANK_LINE_RUNS_RE.sub("\n", stripped)
 
     def _js_module_text(self, text: str) -> str:
         """JS/TS module text without what no slicer took as a unit but is not module code either (#10124).
@@ -16846,6 +16911,7 @@ class StructuralExtractor:
         exclude_spans: list[tuple[int, int]] | None = None,
         name_is_macro_argument: bool = False,
         calls_only: bool = False,
+        has_nested_unit: bool = True,
     ) -> tuple[FunctionNode, float]:
         """
         Calculates the structural weight, algorithmic complexity, and hit vector
@@ -17285,7 +17351,9 @@ class StructuralExtractor:
                 # once it knows the slicer really emitted that nested unit.
                 # #3359: the annotation-free variant (java/kotlin/swift/dart/
                 # groovy/scala) gets the same check, #3377: so does ruby's.
-                decl_headers = _declaration_headers(rules.get("func_start"), safe_block)
+                decl_headers = (
+                    _declaration_headers(rules.get("func_start"), safe_block) if has_nested_unit else ({}, {})
+                )
                 # #3644 (C3): `Type var(args)` constructs a Type, not a call to
                 # `var`. Only in the body, so the unit's own `Status run(` header
                 # never becomes a call to its return type.
@@ -18335,13 +18403,35 @@ class StructuralExtractor:
                 outside -= 1  # the declaration itself, which fell outside the span
             return outside <= 0
 
-        word = re.compile(_name_boundary_pattern_for(func_name, extra_name_chars), re.IGNORECASE if fold_case else 0)
         inside = outside = 0
-        for m in word.finditer(code_stream):
-            if start_idx <= m.start() < end_idx:
-                inside += 1
-            elif m.start() not in export_name_starts:
-                outside += 1
+        if func_name and not fold_case and not extra_name_chars:
+            pos = 0
+            name_len = len(func_name)
+            text_len = len(code_stream)
+            while True:
+                idx = code_stream.find(func_name, pos)
+                if idx < 0:
+                    break
+                end = idx + name_len
+                if (idx == 0 or _WORD_CHAR_RE.match(code_stream, idx - 1, idx) is None) and (
+                    end == text_len or _WORD_CHAR_RE.match(code_stream, end, end + 1) is None
+                ):
+                    if start_idx <= idx < end_idx:
+                        inside += 1
+                    elif idx not in export_name_starts:
+                        outside += 1
+                    pos = end
+                else:
+                    pos = idx + 1
+        else:
+            word = re.compile(
+                _name_boundary_pattern_for(func_name, extra_name_chars), re.IGNORECASE if fold_case else 0
+            )
+            for m in word.finditer(code_stream):
+                if start_idx <= m.start() < end_idx:
+                    inside += 1
+                elif m.start() not in export_name_starts:
+                    outside += 1
         if inside == 0:
             outside -= 1  # the declaration itself, which fell outside the span
         return outside <= 0

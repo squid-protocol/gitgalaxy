@@ -713,6 +713,23 @@ def _listed_module_names(listed: str) -> list[str]:
     return [name for name in names if re.fullmatch(r"[^\W\d]\w*(?:::\w+)*", name)]
 
 
+# #10715: Fortran `submodule (ancestor[:parent]) name`. A submodule's name is unique only under its ancestor
+# module (Fortran 2008), so it is declared and imported as `ancestor:name`.
+_SUBMODULE_STATEMENT = re.compile(
+    r"^[ \t]*SUBMODULE[ \t]*\([ \t]*(\w+)[ \t]*(?::[ \t]*(\w+)[ \t]*)?\)[ \t]*(\w+)", re.I | re.M
+)
+
+
+def _submodule_parent_tokens(content: str) -> set[str]:
+    """#10715: the parent submodules the file's `submodule (ancestor:parent)` statements name."""
+    return {f"{m.group(1)}:{m.group(2)}" for m in _SUBMODULE_STATEMENT.finditer(content) if m.group(2)}
+
+
+def submodule_declarations(content: str) -> set[str]:
+    """#10715: the `ancestor:name` of every submodule the file declares."""
+    return {f"{m.group(1)}:{m.group(3)}" for m in _SUBMODULE_STATEMENT.finditer(content)}
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -861,6 +878,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                     tokens.add(item)
     if lang_def.get("imports_follow_macro_includes"):
         tokens.update(_macro_include_tokens(content))
+    if lang_def.get("imports_follow_submodules"):
+        tokens.update(_submodule_parent_tokens(content))
     return tokens
 
 
@@ -1964,6 +1983,9 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
 
                 if lang_defs.get(lang_id, {}).get("imports_follow_macro_includes"):
                     declared_names.update(macro_include_facts(refraction.get("code_stream", content_buffer)))
+
+                if lang_defs.get(lang_id, {}).get("imports_follow_submodules"):
+                    declared_names.update(submodule_declarations(refraction.get("code_stream", content_buffer)))
 
                 # #10715: the file's `package` / `namespace` header. A file with several (PHP namespace
                 # blocks) records none: nothing says which block holds which declaration.

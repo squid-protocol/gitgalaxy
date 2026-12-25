@@ -396,9 +396,12 @@ cleanup (#10920) must keep. Built by `det/contract.py` from the service class an
 - **Nothing is dropped in silence** (schema 16): an operation that is no macro in the searched directories and no
   instruction, directive or storage macro the reader knows is listed as not recognised (IBM system macros with an
   effect the reader does not model, such as `ESTAE`, are among them). `AIF` / `AGO` outside a macro definition is listed
-  as conditional assembly that is not evaluated: statements around it may not be assembled. A GET or PUT that takes its
-  DCB from a register carries `candidates` when `LA` of a DCB is all that sets that register (never the file itself),
-  and a locate-mode GET or PUT says register 1 holds the record's address.
+  as conditional assembly that is not evaluated: statements around it may not be assembled. An OPEN, CLOSE, GET or PUT
+  that takes its DCB from a register carries `dcb` and that DCB's attributes (schema 20) when the `LA` / `LAY` reaching
+  it loads a DCB. The walk back goes over unlabelled statements and operations known to leave the register alone only,
+  and is not taken when a COPY member or macro is unread or an address is written as an offset (`*+8`). Failing that, a
+  GET or PUT carries `candidates` when `LA` of a DCB is all that sets that register. A register loaded above a label (a
+  read loop's top) is not resolved. A locate-mode GET or PUT says register 1 holds the record's address.
 
 - **CALL phrases, dynamic names, the clock** (schema 14): `conditions` lists every phrase the CALL writes at its own
   level (ON and NOT ON, EXCEPTION or OVERFLOW). A dynamic CALL or CANCEL target that is a plain data name carries

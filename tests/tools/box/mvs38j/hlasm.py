@@ -10,7 +10,7 @@
 # ==============================================================================
 """#4510: MVS 3.8J (`IFOX00` Assembler XF + `IEWL`) batch HLASM oracle runner on the #8414 Hercules box.
 
-Internal use only (owner ruling 2026-11-23 on #8414): runs era-compatible System/370 batch HLASM subroutines
+Results may be published as MVS 3.8J, not z/OS, with no IBM endorsement (owner 2026-11-23, #8414). Runs era-compatible System/370 batch HLASM subroutines
 (such as CardDemo `COBDATFT.asm` + `COCDATFT.mac`) natively on real IBM OS/VS Assembler XF (`IFOX00`) and
 Linkage Editor (`IEWL`) under MVS 3.8J, passing DSECT-generated EBCDIC (`cp037`) input records via standard OS
 `CALL` linkage (`R1 -> VL parm list`, `R13 -> 18F save area`, `R14 -> return`, `R15 -> entry / RC`) and capturing

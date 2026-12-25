@@ -303,15 +303,6 @@
    ]
   },
   {
-   "id": "2cab341754",
-   "op": "AOR",
-   "line": 842,
-   "before": "d.setCaFromTranid(Cobol.text(Field.alphanumeric(s, base + 8, 4, false), CS));",
-   "after": "d.setCaFromTranid(Cobol.text(Field.alphanumeric(s, base - 8, 4, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "CA-FROM-TRANID of the program's own commarea part is read from base - 8. #11415 compares the XCTL target's object now, but this setter fills the program's own WS-THIS-PROGCOMMAREA part, which reaches a Java caller only through the input DTO the port writes back (CommareaBinding.toCaller): the RETURN's DTO is discarded by DetCics.commareaOut, and CICS hands a program that is not LINKed no COMMAREA, so the COBOL run has no counterpart to compare."
-  },
-  {
    "id": "cd982ee1de",
    "op": "DEL",
    "line": 874,
@@ -326,6 +317,26 @@
     "pf13-acts-as-enter",
     "view-from-menu-account",
     "zero-account-id"
+   ]
+  },
+  {
+   "id": "98b15fb103",
+   "op": "DEL",
+   "line": 888,
+   "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
+   "verdict": "equivalent",
+   "reason": "without initialState's copy of DFHCOMMAREA's image the area keeps what was there before; COACTVWC reads DFHCOMMAREA only at lines 288-292, when EIBCALEN is not 0, and declares it OCCURS DEPENDING ON EIBCALEN, so every byte IBM defines there is one in_ writes from the caller's COMMAREA; a reference past EIBCALEN is undefined, and EIBCALEN 0 never references the area",
+   "tried": [
+    "carried-exact-length",
+    "carried-nothing-set",
+    "carried-pf3-exact-length",
+    "longer-commarea",
+    "low-values-commarea",
+    "no-commarea-typed-account",
+    "short-commarea-1",
+    "short-commarea-160",
+    "short-commarea-171"
    ]
   },
   {

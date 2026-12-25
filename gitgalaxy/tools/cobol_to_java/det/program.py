@@ -2337,6 +2337,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
                 java, high_values=gen.program_collating is None
             )
             java, idiom_stats["text_moves"] = IDIOM.plain_text_move(java)
+            java, idiom_stats["number_moves"] = IDIOM.plain_number_move(java)
         if telemetry_counts is not None:
             java, rewrites = IDIOM.apply_exit_route(java, telemetry_counts)
             idiom_stats["exit_route_rewrites"] = len(rewrites)

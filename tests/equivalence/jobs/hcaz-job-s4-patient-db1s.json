@@ -2,6 +2,7 @@
   "kind": "job",
   "corpus": "example-health-apis",
   "cycle": true,
+  "java_chain": true,
   "one_way": true,
   "job": "S4-PATIENT-DB1S",
   "steps": [

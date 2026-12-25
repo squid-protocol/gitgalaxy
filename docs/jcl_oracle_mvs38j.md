@@ -1,6 +1,7 @@
 # JCL oracle tier 2: the MVS 3.8J box (#8414)
 
-**Internal use only until counsel answers Q16.** No MVS 3.8J result is published. Never z/OS on Hercules (#6492); never
+**Results may be published** (owner ruling 2026-11-23 on #8414, MVS 3.8J only) as MVS 3.8J, a 1981 IBM release run
+under Hercules, **not z/OS**, with no implied IBM endorsement. Never redistribute the system image. Never z/OS on Hercules (#6492); never
 TK4- / TK5 (they bundle third-party CBT add-ons under mixed terms). The system is built from IBM's own distribution
 tapes, using IBM base components only (JES2, IEFBR14, IEBGENER, IEBCOPY, IEHPROGM, IDCAMS of that era).
 
@@ -183,7 +184,6 @@ with provenance `mvs38j-run`, per job: steps (`IEF142I` executed with its comple
 executed), dataset dispositions (`IEF285I`), abends (`IEF450I`), the JCL-error flag and the SYSOUT line count. A message
 it does not know is counted in `unparsed_ief`, never guessed. `runner.py parse PRINTER_FILE [JOB]` parses a captured
 printer file without a box. Exit 1 on a timeout or a deck without a JOB card; 2 on a missing deck or usage error.
-Results are internal only (Q16).
 
 Live `IEF285I` (2026-11-19, a NEW,CATLG then OLD,DELETE deck): a disposition line may end in a `*--------0` marker, which the first
 regex rejected (only the marker-less line parsed); `VOL SER NOS=` lines are not dispositions. Live findings (2026-11-19, four probe decks through `run`): the JCL-error line is `IEF452I NAME    JOB NOT RUN - JCL ERROR` with no
@@ -207,8 +207,7 @@ another worker's slot and the box ran on.
 `runner.parse_log` (step started = `IEF142I` or an `IEF450I` abend). `tests/equivalence/jcl/fixture/mvs38j_probe.json` holds, per scenario,
 three answers side by side: `expect` (IBM text, written before any evaluator), `engine` (`jcl_flow`) and `box` (MVS 3.8J), plus the
 box's step records. Run 2026-11-20: **8 of 8 agree on all three columns**, `unparsed_ief` 0. Any scenario where the columns differ is a
-register finding with its three answers and a cited rule, never an edit of `expect` or of the evaluator. Internal only (Q16): the file
-is not linked from any published page.
+register finding with its three answers and a cited rule, never an edit of `expect` or of the evaluator.
 
 Not covered by this deck shape (and so not claimed): a COND on a step that follows a step bypassed by an EVEN / ONLY chain deeper than
 the fixture's; an abend code other than S806 (a user abend would need a program 3.8J ships that issues one).
@@ -239,8 +238,7 @@ The forged job is checked against the 18 IF / THEN / ELSE answers (`tests/equiva
 `probe.py flow --printer FILE` runs the six `tests/equivalence/jcl/dataflow` scenarios (concatenation, `&&` temporaries with
 `DISP=(,PASS)`, default dispositions, a bypassed creator, DUMMY) as IEFBR14 / IDCAMS decks and reads the allocation messages
 (`IEF236I`, `IEF237I`, `IEF285I`) per step. `tests/equivalence/jcl/dataflow/mvs38j_probe.json` holds `expect`, `engine`
-(`jcl_dataflow.resolve_dataflow`) and `box` side by side. Run 2026-11-20: **6 of 6 agree three ways**. Internal only (Q16): not linked
-from a published page. `SYSJOB` is skipped (its `OUTPUT` statement is not in 3.8J).
+(`jcl_dataflow.resolve_dataflow`) and `box` side by side. Run 2026-11-20: **6 of 6 agree three ways**. `SYSJOB` is skipped (its `OUTPUT` statement is not in 3.8J).
 
 Substituted, not claimed: the GDG `(0)` reference of the concatenation scenario ran against a plain dataset (`PAY.GDG.GSTAND`),
 recorded as `substituted` in the results. A real generation (`(+1)` in a new GDG base) failed on the box with `IEF218I PATTERN DSCB
@@ -269,7 +267,7 @@ otherwise). Then the job runs with its `(+n)` / `(0)` / `(-n)` DDs re-rooted und
 the log is read (`IEF237I` ddname against `IEF285I` / `IEF287I` dataset, in order, the catalog entry and the `SYSnnnnn` DDs taken
 out), and `LISTCAT ENTRIES(base) ALL` gives the catalog afterwards. `tests/equivalence/jcl/gdg/mvs38j_probe.json` holds `expect`
 (IBM text), `engine` (`jcl_gdg.resolve_gdg`) and `box` per scenario, plus the box's dispositions, its catalog and the steps it did not
-execute. Internal only (Q16).
+execute.
 
 Run 2026-11-20: **18 of 20 agree three ways, 2 differ on the box** (below). Skipped, with the reason in the file: the six
 `step-bias-*` / `job-bias-*` / `proc-called-twice-under-step-bias` scenarios (GDGBIAS is a z/OS JOB keyword) and the five `restart-*`
@@ -303,7 +301,7 @@ and the call overrides each `procstep.SYSIN`. The JOB card keeps `RESTART=` and 
 `skipped` (no step record: the box did not start it and did not bypass it), `run` (`IEF142I`) or `bypass` (`IEF202I`).
 `tests/equivalence/jcl/restart/mvs38j_probe.json` holds `expect` (IBM text), `engine` (`jcl_restart.restart_flow`) and `box`.
 Run 2026-11-21: **11 of 11 agree three ways**; rerun 2026-11-22 with `RSTJOB13` to `16`: **17 of 17 agree three ways**, `unparsed_ief` 0, no JCL error; with the checkpoint restarts (same day, #8414): **21 of 21 agree three ways**. Notably the box ignores a `COND` stepname that names a skipped
-step (`RSTJOB6` Z3 runs) and a bare `COND=(0,NE)` reads only the steps that ran (assumption A1 on its outcome: S5 runs). Internal only (Q16).
+step (`RSTJOB6` Z3 runs) and a bare `COND=(0,NE)` reads only the steps that ran (assumption A1 on its outcome: S5 runs).
 
 **Checkpoint restarts** (`RSTJOB4` x2, `11`, `12`). Each scenario is two real jobs. `CHKPGM` (assembled and linked once into `PUB001.CHK.LOAD`, source in
 `probe.py`) opens a `RECFM=U` `CHKDD` and issues one `CHKPT` (SVC 63); it replaces the checkpointed step, returns its PARM digit, and every other step stays
@@ -329,7 +327,7 @@ re-rooted to `PUB001.UTIL.*` at run time (see the trap below) and mapped back wh
 is null (no gitgalaxy evaluator models what a utility does to a dataset: two columns, not three).
 (The list key is `cases`, not `scenarios`: the capability ledger reads every `scenarios` file in `tests/equivalence/jcl/*/` as an engine answer set and needs a `given` the utilities do not have.)
 Run 2026-11-21: **8 of 9 agree manual / box**. `unparsed_ief` is 0 except A1's scenario (2: `IEF453I JOB FAILED - JCL ERROR` and `IEF212I DATA SET NOT FOUND`: the box calls a missing `OLD` dataset a JCL error, a message `runner.parse_log` does not read, so `jcl_error` stays false; the step is `IEF272I` not executed). The two assumptions agree: A1 (an `OLD` dataset that is not cataloged fails
-allocation and flushes the later steps) and A2 (IEBGENER with no `SYSUT1` ends RC 12). Internal only (Q16).
+allocation and flushes the later steps) and A2 (IEBGENER with no `SYSUT1` ends RC 12).
 
 * **Register finding (manual vs box, not resolved): `iebgener-dummy-input-empty-output`.** The fixture's answer is RC 0 (a `DUMMY` `SYSUT1` reads end
   of data, the usual way to allocate an empty dataset, `SYSUT2` carrying its own DCB). On 3.8J IEBGENER ends **RC 12** with `IEB317I JOB TERMINATED,NO
@@ -349,7 +347,7 @@ back per step. Not in the fixture (`refused`): IEBGENER `GENERATE`, IEBCOPY unlo
 builds one deck per scenario of `tests/equivalence/jcl/carddemo/scenarios.json` from the real job's EXEC cards, COND as written, with the same IDCAMS `SET MAXCC`
 and S806 abend steps as the COND probe. Results: `tests/equivalence/jcl/carddemo/mvs38j_probe.json`.
 Run 2026-11-22: **34 of 34 agree three ways** (manual / engine / box), 8 jobs, `unparsed_ief` 0, no JCL error. Not observed: what a CardDemo step does,
-the one-row PROC call of `TRANBKP` (assumption A5) and `TYPRUN=SCAN` on `CREADB21` (dropped, as the answers assume). Internal only (Q16).
+the one-row PROC call of `TRANBKP` (assumption A5) and `TYPRUN=SCAN` on `CREADB21` (dropped, as the answers assume).
 
 ## Traps when driving the box
 

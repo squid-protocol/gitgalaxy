@@ -1,0 +1,34 @@
+{
+  "case": "carddemo-job-s4-first-day",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "jcl_dir": "samples/jcl",
+  "proc_dir": "app/proc",
+  "jobs": {
+    "SORTTEST": "SORTTEST.jcl"
+  },
+  "forge_utility_jobs": [
+    "SORTTEST"
+  ],
+  "datasets": {
+    "AWS.M2.CARDDEMO.TRANSACT.BKUP": {
+      "job": "SORTTEST",
+      "lrecl": 350,
+      "recfm": "FB",
+      "gdg": true,
+      "chain_feed": {
+        "case": "carddemo-reprtest-idcams",
+        "dd": "FILEOUT"
+      },
+      "source": "DCB=(LRECL=350,RECFM=FB) on PRC001.FILEOUT BKUP(+1) in app/jcl/TRANBKP.jcl; the bytes are the backup the cycle's REPRTEST left (a file of its own: with these generations staged, REPRTEST's generated job would need the group's LIMIT, which samples/jcl does not define)"
+    }
+  },
+  "steps": [
+    {
+      "case": "carddemo-sort-sorttest",
+      "job": "SORTTEST",
+      "jcl_steps": [
+        "STEP05R"
+      ]
+    }
+  ]
+}

@@ -60,6 +60,7 @@ are at L2, so neither ladder implies the other. An estate's S level is the share
 | S2 chain proven, hand-wired | its steps run as a chain on both sides with every hand-off carried (sequential, VSAM, GDG), every step's outputs and condition codes equal; the wiring is the job case's (`tests/equivalence/jobs`, #4268) |
 | S3 chain proven from the JCL | S2, with the wiring read from the JCL by the generated job |
 | S4 cycle proven | an operating cycle (the nightly batch and the online transactions over the same data) proven as one run |
+| S5 all-Java cycle proven | an S4 cycle in which every Java step reads what the Java step before it wrote |
 
 The oracle is the same as for L2+ (GnuCOBOL plus the stubs and models, Db2 for Linux), not z/OS. S1 is recorded by
 `tests/tools/s1_wired.py` (`tests/fixtures/s1_wired.json`, reporting `no_hole` and `flow_matches` apart) and S2 is
@@ -71,7 +72,7 @@ not take it away, and a job with an unequal step in any case is not proven. S3 i
 generated Spring Batch job. Where IBM itself ends a job (CardDemo `CREASTMT`, ICE043A at STEP010), the steps its
 `COND=(0,NE)` bypasses are credited when the generated job bypassed them too. An alternate-index path is no data set, so it is compared by what it reads in the catalog the
 generated job left. A step the harness stubbed earns nothing, and one that ran on an assumption proves nothing (see "assumed" below); the harness
-reading the JCL to wire a job case is not S3. S4 is recorded by `tests/tools/s4_cycle_proofs.py`
+reading the JCL to wire a job case is not S3. S4 and S5 are recorded by `tests/tools/s4_cycle_proofs.py`
 (`tests/fixtures/s4_cycle_proofs.json`): an S3 job that also ran equal through its generated job in a declared cycle (a job
 case with `"cycle": true`), where data passed between it and an online task, every step of the cycle was equal, every task's
 screen showed what the case says, and nothing it read rests on an assumed outcome. The order of jobs and tasks is the case's

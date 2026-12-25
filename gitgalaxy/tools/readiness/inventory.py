@@ -29,7 +29,7 @@ from typing import Any
 from gitgalaxy.core import cics_macro_level as ML
 from gitgalaxy.core.cobol_preprocessor import comment_at
 from gitgalaxy.core.estate_options import effective_options, load_estate
-from gitgalaxy.core.source_text import read_source
+from gitgalaxy.core.source_text import read_source, resolve_declared_encoding
 from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
 from gitgalaxy.tools.cobol_to_java.det import cics as C
 from gitgalaxy.tools.cobol_to_java.det import layout as L
@@ -39,7 +39,8 @@ from gitgalaxy.tools.readiness.era_tags import asm_members, mark_skipped, summar
 from gitgalaxy.tools.readiness.listings import duplicate_reasons, listing_reason
 
 REPO = Path(__file__).resolve().parents[3]  # a checkout's root: `_portable` strips it from a reason
-COPY_EXTS = {".cpy", ".copy", ".cbl", ".cob", ""}  # tests/tools/det_survey.py's
+# #11988: one shared extension list from det/source.py (includes .dcl, .lib, .cobcpy, .cobcopy, .cpb, ...)
+COPY_EXTS = frozenset(e.lower() for e in S.COPY_EXTS)
 _UNSET = object()
 
 
@@ -253,7 +254,9 @@ def census_lines(lines: list[S.Line]) -> tuple[list[S.Line], bool]:
     return out, seen
 
 
-def _tag_with_copybooks(prog: Path, estate_dir: Path, rel_prog: str, lines: list[S.Line], inv) -> None:
+def _tag_with_copybooks(
+    prog: Path, estate_dir: Path, rel_prog: str, lines: list[S.Line], inv, source_encoding: Any = None
+) -> None:
     """#5117: re-tag a program whose COPY expansion succeeded with the tells inside the copybooks it resolved (the
     member files of the expanded lines, nested ones too), keyed by estate-relative path (a member outside the estate, e.g. the engine's own copybook: by name)."""
     members = {Path(ln.file).resolve() for ln in lines} - {prog.resolve()}
@@ -263,11 +266,13 @@ def _tag_with_copybooks(prog: Path, estate_dir: Path, rel_prog: str, lines: list
     for m in sorted(members):
         name = m.relative_to(root).as_posix() if m.is_relative_to(root) else m.name  # (engine copies: by name)
         try:
-            books[name] = read_source(m).text
+            books[name] = read_source(m, declared=resolve_declared_encoding(name, source_encoding)).text
         except Exception:  # an unreadable member adds no tell; the program's own tag stands, marked (#5195)
             unreadable = True
     if books:
-        inv["eras"][rel_prog] = tag_program(read_source(prog).text, books)
+        inv["eras"][rel_prog] = tag_program(
+            read_source(prog, declared=resolve_declared_encoding(rel_prog, source_encoding)).text, books
+        )
     if unreadable:
         inv["eras"][rel_prog] = mark_skipped(inv["eras"][rel_prog], "UnreadableCopybook")
 
@@ -305,18 +310,38 @@ def _member_but(find, rel: str, name: str):
     return None if found is None or found[0] == rel else found
 
 
-def process_program(prog: Path, estate_dir: Path, ir, estate_opt, inv, estate_copy_dirs: list[Path]):
+def process_program(
+    prog: Path,
+    estate_dir: Path,
+    ir,
+    estate_opt,
+    inv,
+    estate_copy_dirs: list[Path],
+    source_encoding: Any = None,
+):
     rel_prog = str(prog.relative_to(estate_dir)).replace("\\", "/")
+    declared = resolve_declared_encoding(rel_prog, source_encoding)
 
     # 0. Era tag (#5117): from the raw text, so a program the parser refuses is tagged too
     try:
-        inv.setdefault("eras", {})[rel_prog] = tag_program(read_source(prog).text)
+        prog_src = read_source(prog, declared=declared)
+        if prog_src.ebcdic_undeclared:
+            inv.setdefault("eras", {})[rel_prog] = {"era": None, "earliest": None, "mixed": False, "tells": []}
+            _skipped(inv, rel_prog, "UndeclaredEbcdicRefused")
+            inv["unparsed_programs"].append(
+                {
+                    "program": rel_prog,
+                    "reason": "UndeclaredEbcdicRefused - raw EBCDIC bytes (pass --source-encoding)",
+                }
+            )
+            return
+        inv.setdefault("eras", {})[rel_prog] = tag_program(prog_src.text)
     except Exception:
         inv.setdefault("eras", {})[rel_prog] = {"era": None, "earliest": None, "mixed": False, "tells": []}
 
     # 1. Compile options
     try:
-        source_text = read_source(prog).text
+        source_text = read_source(prog, declared=declared).text
         opt = effective_options(case=None, estate=estate_opt, program=prog.stem)
         sem = opt.semantic(source_text)
         for k, v in sem.items():
@@ -324,12 +349,27 @@ def process_program(prog: Path, estate_dir: Path, ir, estate_opt, inv, estate_co
     except Exception:
         count_unknown(inv, "compile_options", rel_prog)
 
-    # 2. Engine copies
+    # 2. Engine copies (#11988: allow body-judged extension / IEBUPDTE unload fallback and report guesses)
     engine_copies = S.engine_copies_from_ir(ir, rel_prog, estate_dir)
+    if engine_copies is not None:
+        engine_copies = engine_copies.with_guess(True, declared_encoding=source_encoding)
 
     try:
         lines = S.program_lines(prog, estate_copy_dirs, engine_copies)
-        _tag_with_copybooks(prog, estate_dir, rel_prog, lines, inv)
+        if engine_copies is not None and engine_copies.guesses:
+            for g in engine_copies.guesses:
+                key = f"{g['member']}|{g['kind']}|{g.get('extension', '')}"
+                slot = inv.setdefault("copybook_guesses", {}).setdefault(
+                    key,
+                    {
+                        "member": g["member"],
+                        "kind": g["kind"],
+                        "extension": g.get("extension", ""),
+                        "programs": set(),
+                    },
+                )
+                slot["programs"].add(rel_prog)
+        _tag_with_copybooks(prog, estate_dir, rel_prog, lines, inv, source_encoding=source_encoding)
         count_stand_ins(inv, lines, rel_prog)
     except S.MacroLevelCics as e:  # #5121: refused by name, before COPY expansion; not parsed as COBOL with holes
         _skipped(inv, rel_prog, "MacroLevelCics")
@@ -338,6 +378,22 @@ def process_program(prog: Path, estate_dir: Path, ir, estate_opt, inv, estate_co
         inv["unparsed_programs"].append(
             {"program": rel_prog, "reason": type(e).__name__ + " - " + _portable(str(e), estate_dir)}
         )
+        return
+    except S.CopyAmbiguous as e:
+        _skipped(inv, rel_prog, "CopyAmbiguous")
+        member = (e.member or _copy_not_found(e).removeprefix("COPY ").strip()).upper()
+        root_abs = estate_dir.resolve()
+        cands: list[str] = []
+        for cand in e.candidates:
+            try:
+                cands.append(cand.resolve().relative_to(root_abs).as_posix())
+            except ValueError:
+                cands.append(cand.name)
+        amb = inv.setdefault("copybook_ambiguities", {}).setdefault(member, {"programs": set(), "candidates": set()})
+        amb["programs"].add(rel_prog)
+        amb["candidates"].update(cands)
+        inv["unparsed_programs"].append({"program": rel_prog, "reason": f"CopyAmbiguous: COPY {member}"})
+        fallback_parse(prog, rel_prog, inv)
         return
     except S.CopyNotFound as e:
         _skipped(inv, rel_prog, "CopyNotFound")
@@ -425,6 +481,49 @@ def process_program(prog: Path, estate_dir: Path, ir, estate_opt, inv, estate_co
             count_unknown(inv, "intrinsic_functions", rel_prog)
 
 
+def _collect_vendor_products(ir: Any, kept_programs: set[str], excluded_paths: set[str]) -> dict[str, dict[str, Any]]:
+    """#11992: vendor products invoked by COBOL CALL or JCL EXEC PGM=, respecting the estate-first rule."""
+    from gitgalaxy.standards.vendor_catalog import lookup_vendor, verb_to_context
+    from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import (
+        _CALLEE_LANGUAGES,
+        SQL_ROUTINE_LANGUAGES,
+        TRANSACTION_ROUTING_VERBS,
+        _declares_programs,
+    )
+
+    any_stem = {Path(p).stem.upper() for p, f in ir.files.items() if f.language in _CALLEE_LANGUAGES}
+    estate_members = any_stem | {
+        pid.upper() for f in ir.files.values() if _declares_programs(f) for pid in f.program_ids
+    }
+    hits: dict[str, dict[str, Any]] = {}
+    for rel_path, f in sorted(ir.files.items()):
+        norm = rel_path.replace("\\", "/")
+        if norm in excluded_paths or f.language in SQL_ROUTINE_LANGUAGES:
+            continue
+        for c in f.calls:
+            if c.verb in TRANSACTION_ROUTING_VERBS or c.resolves_to or not c.target:
+                continue
+            if c.target.upper() in estate_members:
+                continue
+            entry = lookup_vendor(c.target, verb_to_context(c.verb))
+            if entry is None:
+                continue
+            slot = hits.setdefault(entry.product, {"count": 0, "programs": set(), "jobs": set()})
+            slot["count"] += 1
+            if f.language == "cobol" and norm in kept_programs:
+                slot["programs"].add(norm)
+            elif f.language == "jcl":
+                slot["jobs"].add(norm)
+    return {
+        prod: {
+            "count": slot["count"],
+            "programs": sorted(slot["programs"]),
+            "jobs": len(slot["jobs"]),
+        }
+        for prod, slot in sorted(hits.items())
+    }
+
+
 def _portable(msg: str, estate_dir: Path) -> str:
     """A reason with no machine-specific path in it (#4825): the fixtures are compared byte for byte on any checkout."""
     for root in (str(estate_dir), str(REPO)):
@@ -433,7 +532,11 @@ def _portable(msg: str, estate_dir: Path) -> str:
 
 
 def scan_estate(
-    estate_dir: Path, db_dir: Path, scan: Callable[[Path, Path], Path] = scan_to_db, estate_opt: object = _UNSET
+    estate_dir: Path,
+    db_dir: Path,
+    scan: Callable[[Path, Path], Path] = scan_to_db,
+    estate_opt: object = _UNSET,
+    source_encoding: Any = None,
 ) -> dict:
     """The raw inventory of `estate_dir`; `db_dir` takes the scan's master DB and the BMS copybooks. `scan` runs the
     galaxyscope scan (the assess command passes its offline-guarded one); `estate_opt` is the estate options file's
@@ -468,7 +571,7 @@ def scan_estate(
         rel = prog.relative_to(estate_dir)
         key = str(rel).replace("\\", "/")
         try:
-            text: str | None = read_source(prog).text
+            text: str | None = read_source(prog, declared=resolve_declared_encoding(key, source_encoding)).text
             reason = listing_reason(text or "", rel.parts)
         except Exception:  # unreadable: keep it, process_program reports it
             text, reason = None, None
@@ -512,22 +615,41 @@ def scan_estate(
     )
     estate_copy_dirs = [*copy_dirs(estate_dir), bms, C.COPY]
     for prog in progs:
-        process_program(prog, estate_dir, ir, estate_opt, inv, estate_copy_dirs)
+        process_program(prog, estate_dir, ir, estate_opt, inv, estate_copy_dirs, source_encoding=source_encoding)
 
     # Convert sets to sorted lists, sort dict keys
     out: dict[str, Any] = {}
     for cat in sorted(inv.keys()):
-        if cat in ("unparsed_programs", "eras", "asm_eras"):
+        if cat in ("unparsed_programs", "eras", "asm_eras", "copybook_ambiguities", "copybook_guesses"):
             continue
         out[cat] = {}
         for k in sorted(inv[cat].keys()):
             # Always ensure "unknown" is present, already did via template
             out[cat][k] = {"count": inv[cat][k]["count"], "programs": sorted(inv[cat][k]["programs"])}
 
+    if inv.get("copybook_ambiguities"):
+        out["copybook_ambiguities"] = {
+            m: {"programs": sorted(v["programs"]), "candidates": sorted(v["candidates"])}
+            for m, v in sorted(inv["copybook_ambiguities"].items())
+        }
+    if inv.get("copybook_guesses"):
+        out["copybook_guesses"] = {
+            k: {
+                "member": v["member"],
+                "kind": v["kind"],
+                **({"extension": v["extension"]} if v.get("extension") else {}),
+                "programs": sorted(v["programs"]),
+            }
+            for k, v in sorted(inv["copybook_guesses"].items())
+        }
+
     tags = {p: inv["eras"][p] for p in sorted(inv["eras"])}
     out["eras"] = {"programs": tags, "summary": summarise(tags)}
     if inv["asm_eras"]:  # present only when the estate has assembler members (#5195)
         out["eras"]["assembler"] = {p: inv["asm_eras"][p] for p in sorted(inv["asm_eras"])}
+    vendor_products = _collect_vendor_products(ir, set(tags), set(excluded))
+    if vendor_products:  # present only when the estate calls a cataloged vendor product (#11992)
+        out["vendor_products"] = vendor_products
     if excluded:  # present only when the estate has listings (an always-empty key would move every older fixture)
         by_reason: dict[str, int] = defaultdict(int)
         for r in excluded.values():

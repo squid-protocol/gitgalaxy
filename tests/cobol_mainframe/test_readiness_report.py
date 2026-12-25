@@ -316,6 +316,46 @@ def test_blockers_needs_a_salt_file():
         rr.main(["--blockers", "somewhere"])
 
 
+def test_readiness_blockers_ingest_cleanly_for_every_burned_estate(tmp_path):
+    """#5054 done-when 4: every burned estate's readiness --blockers anon report ingests into a valid #5051 customer
+    ledger, links known signatures regardless of salt, and classifies its blockers without falling to unclassified."""
+    import blocker_ingest as bi
+    import blocker_report as br
+
+    salt1, salt2 = tmp_path / "salt1", tmp_path / "salt2"
+    out1, out2 = tmp_path / "out1", tmp_path / "out2"
+    assert rr.main(["--blockers", str(out1), "--salt-file", str(salt1), "--out", str(tmp_path / "r1.md")]) == 0
+    assert rr.main(["--blockers", str(out2), "--salt-file", str(salt2), "--out", str(tmp_path / "r2.md")]) == 0
+    catalogue = bi.load_catalogue()
+    ledger1: dict = {}
+    ledger2: dict = {}
+    total_rows = 0
+    for est in rr.estates():
+        full = json.loads((out1 / est / "blocker_report.full.json").read_text(encoding="utf-8"))
+        anon1 = json.loads((out1 / est / "blocker_report.anon.json").read_text(encoding="utf-8"))
+        anon2 = json.loads((out2 / est / "blocker_report.anon.json").read_text(encoding="utf-8"))
+        assert bi.check_report(anon1) == []
+        assert bi.check_report(anon2) == []
+        assert not any(b["category"] == "other" for b in anon1["blockers"]), est
+        bi.ingest(anon1, ledger1, catalogue)
+        bi.ingest(anon2, ledger2, catalogue)
+        total_rows += len(anon1["blockers"])
+        # every blocker in the full report is represented in the ingested ledger under the same category
+        est_rows = {r["signature"]: r for r in ledger1["rows"] if r["estate"] == f"customer:{anon1['estate']}"}
+        key1 = br.load_salt(salt1)
+        for g in full["blockers"]:
+            cat, _sub, sig = br.classify(g["gap"], key1)
+            assert sig in est_rows and est_rows[sig]["category"] == cat
+    assert bi.check_ledger(ledger1) == []
+    assert bi.check_ledger(ledger2) == []
+    assert len(ledger1["rows"]) == total_rows > 0
+    # known burned-estate signatures (e.g. zECS WEB RECEIVE) link to the same issue under both salts
+    issues1 = sorted(r["issue"] for r in ledger1["rows"] if r["issue"] is not None)
+    issues2 = sorted(r["issue"] for r in ledger2["rows"] if r["issue"] is not None)
+    assert issues1 and issues1 == issues2
+    assert not ({r["id"] for r in ledger1["rows"]} & {r["id"] for r in ledger2["rows"]})
+
+
 def test_blocker_result_is_proof_blockers_shaped():
     res = rr.blocker_result(
         "E",

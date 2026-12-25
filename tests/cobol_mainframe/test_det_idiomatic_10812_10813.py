@@ -3,6 +3,7 @@
 #10812: `promote_single_paragraph_locals` promoted a field that a one-line 88-level helper still read (CardDemo COBIL00C:
 `isConfPayYes()` on `wsConfPayFlg`); its sibling, `parameterize_leaf_methods`, missed call sites in one-line members.
 #10813: `build_record_dtos` named a record after a digit-leading 01 item (zECS ZECS001: `record 50702Message`).
+#10822: a LINKAGE record with an OCCURS DEPENDING ON table got no record at all; the fields ahead of it have one.
 """
 
 from __future__ import annotations
@@ -149,3 +150,40 @@ def test_parameterized_leaf_call_in_a_one_line_member_is_rewritten() -> None:
     assert changes == [{"method": "formatLeaf", "params": ["wsLabel"], "call_sites": 2}]
     assert "private void again() { formatLeaf(wsLabel); }" in out
     assert "formatLeaf();" not in out
+
+
+ODO_COBOL = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLAG02.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-OUT                PIC X(8) VALUE SPACES.
+       LINKAGE SECTION.
+       01 LS-LIST.
+          05 LS-COUNT           PIC S9(8) BINARY.
+          05 LS-FLAG            PIC X.
+          05 LS-ROW OCCURS 1 TO 5 TIMES DEPENDING ON LS-COUNT.
+             10 LS-ROW-ID       PIC 9(8).
+          05 LS-TAIL            PIC X(4).
+       01 LS-PLAIN.
+          05 LS-NAME            PIC X(8).
+       PROCEDURE DIVISION USING LS-LIST LS-PLAIN.
+       MAIN-PARA.
+           MOVE LS-FLAG TO WS-OUT
+           GOBACK.
+"""
+
+
+def test_the_fields_ahead_of_a_variable_table_are_a_record_with_no_codec(tmp_path: Path) -> None:
+    src = tmp_path / "FLAG02.cbl"
+    src.write_text(ODO_COBOL, encoding="utf-8")
+    res = P.translate(src, [], STUB, "com.example", project=tmp_path, style="structured", typed=True, idiomatic=True)
+    dto = next(ex for ex in res.extra if ex.service == res.stats["idiomatic"]["record_dtos"])
+    # the table's rows, and what follows them, have no fixed place
+    assert "public record LsList(long lsCount, String lsFlag) {}" in dto.java
+    # no codec for it: a typed entry would hand back a record without the table
+    assert [lay.cobol_name for lay in res.record_layouts] == ["LS-PLAIN"]
+
+    if shutil.which("javac") is None:
+        pytest.skip("javac not installed")
+    proc = _javac(tmp_path, res)
+    assert proc.returncode == 0, f"javac failed:\n{proc.stderr}"

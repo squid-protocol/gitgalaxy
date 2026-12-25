@@ -34,10 +34,17 @@ import hashlib
 import hmac
 import re
 from collections import defaultdict
+from collections.abc import Collection
 from typing import Any
 
 from gitgalaxy.core.cics_macro_level import FAMILIES
 from gitgalaxy.core.compiler_options import SEMANTIC_OPTIONS
+from gitgalaxy.standards.vendor_catalog import (
+    GENERATED_CODE_PRODUCTS,
+    VENDOR_PRODUCT_META,
+    VENDOR_PRODUCTS,
+    lookup_vendor,
+)
 from gitgalaxy.tools.readiness.era_tags import TELLS
 
 SCHEMA = "gitgalaxy-assess/1"
@@ -55,6 +62,7 @@ UNKNOWN = "unknown"  # the inventory's own word: a construct the parser could no
 PARSED, UNPARSED, REFUSED = "parsed", "unparsed", "refused by family"
 STATUSES = (PARSED, UNPARSED, REFUSED)
 MISSING_COPYBOOK = "missing copybook"
+AMBIGUOUS_COPYBOOK = "ambiguous copybook"
 KINDS = ("cobol", "assembler")
 
 # COBOL statements as the det parser and the census fallback name them: IBM Enterprise COBOL verbs, plus the parser's
@@ -110,6 +118,8 @@ ROW_KEYS = frozenset(
         "statements",
         "translated_statements",
         "holes",
+        "generated_by",
+        "model_note",
     }
 )
 TRANSLATIONS = ("whole", "holes", "refused")  # dryrun.TRANSLATIONS
@@ -133,9 +143,13 @@ GAP_REASONS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 GAP_REASON_NAMES = frozenset(n for n, _ in GAP_REASONS)
 _HOLE_LINE = re.compile(r"^line \d+:\s*")
+_CALL_TARGET = re.compile(r"^CALL\s+(?:CALL\s+)?([A-Z0-9@#$_-]+)\b", re.I)
+_VENDOR_RULE_PREFIX = "CALL: vendor product ("
 _OPTION_VALUE = re.compile(r"^-?[A-Z0-9]{1,10}$")
 _MEMBER = re.compile(r"^[A-Za-z0-9@#$_-]{1,30}$")
 _EXC_CLASS = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,60}$")
+_GUESS_EXT = re.compile(r"^\.[a-z0-9_-]{1,16}$")
+_GUESS_KINDS = ("extension", "iebupdte")
 _LABEL = re.compile(r"^[PC]-[0-9a-f]{12}$")
 _cics_words: frozenset[str] | None = None
 
@@ -204,7 +218,10 @@ class Namer:
 
 
 def _reason(text: str) -> tuple[str, str | None]:
-    """(reason, missing copybook member or None) of an inventory `unparsed_programs` reason -- never its message."""
+    """(reason, missing/ambiguous copybook member or None) of an inventory `unparsed_programs` reason -- never its message."""
+    if text.startswith("CopyAmbiguous:"):
+        m = re.match(r"CopyAmbiguous: COPY (\S+)$", text)
+        return AMBIGUOUS_COPYBOOK, (m.group(1) if m and _MEMBER.match(m.group(1)) else None)
     if text.startswith("CopyNotFound:"):
         m = re.match(r"CopyNotFound: COPY (\S+)$", text)
         return MISSING_COPYBOOK, (m.group(1) if m and _MEMBER.match(m.group(1)) else None)
@@ -233,9 +250,10 @@ def _tag(tag: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def gap_class(hole: str) -> str:
+def gap_class(hole: str, estate_programs: Collection[str] = ()) -> str:
     """One hole of the dry run -> its gap class (`EXEC CICS WRITE: key length not known`, `EXEC SQL: no generated Db2
-    repository method`, `CALL: no service of its own`) or `other`. Only vocabulary words and `GAP_REASONS` names leave."""
+    repository method`, `CALL: no service of its own`, `CALL: vendor product (Adabas)`) or `other`. Only vocabulary
+    words, closed vendor product names, and `GAP_REASONS` names leave."""
     text = _HOLE_LINE.sub("", hole.strip())
     if text.startswith("EXEC EXEC CICS:") or text.startswith("EXEC CICS"):
         head = "EXEC CICS"
@@ -253,6 +271,11 @@ def gap_class(hole: str) -> str:
     elif text.startswith("EXEC EXEC SQL"):
         head = "EXEC SQL"
     else:
+        if m := _CALL_TARGET.match(text):
+            target = m.group(1).upper()
+            estate_set = {p.upper() for p in estate_programs}
+            if target not in estate_set and (entry := lookup_vendor(target, "CALL")) is not None:
+                return f"{_VENDOR_RULE_PREFIX}{entry.product})"
         kind = text.split(" ", 1)[0].rstrip(":")
         if kind not in STATEMENTS:
             return OTHER_RULE
@@ -265,6 +288,8 @@ def _rule_known(rule: str) -> bool:
     """Whether `rule` is a class `gap_class` or a dry-run refusal can name."""
     if rule == OTHER_RULE:
         return True
+    if rule.startswith(_VENDOR_RULE_PREFIX) and rule.endswith(")"):
+        return rule[len(_VENDOR_RULE_PREFIX) : -1] in VENDOR_PRODUCTS
     head, _, reason = rule.partition(": ")
     if head == "refused":
         return bool(_EXC_CLASS.match(reason))
@@ -368,10 +393,39 @@ def project(
     unparsed = {u["program"]: u["reason"] for u in inv.get("unparsed_programs", [])}
     tags = inv.get("eras", {}).get("programs", {})
     asm_tags = inv.get("eras", {}).get("assembler", {})  # #5195: the era tags of assembler members
+    known_progs = set(tags) | set(families)
+
+    # #11992: vendor products from the closed catalog; flag programs that look generated.
+    vendor_products: dict[str, dict[str, Any]] = {}
+    generated_by: dict[str, str] = {}
+    for product, raw in sorted((inv.get("vendor_products") or {}).items()):
+        if product not in VENDOR_PRODUCTS or not isinstance(raw, dict):
+            continue
+        meta = VENDOR_PRODUCT_META[product]
+        raw_progs = sorted({p for p in (raw.get("programs") or []) if p in known_progs})
+        count = int(raw.get("count", 0))
+        jobs = int(raw.get("jobs", 0))
+        if count <= 0 and not raw_progs and jobs <= 0:
+            continue
+        vp: dict[str, Any] = {
+            "count": count,
+            "programs": sorted(names.program(p) for p in raw_progs),
+            "jobs": jobs,
+            "purpose": str(meta["purpose"]),
+            "action": str(meta["action"]),
+        }
+        if meta["action_note"]:
+            vp["action_note"] = str(meta["action_note"])
+        if meta["generated_code"]:
+            vp["generated_code"] = True
+            vp["model_note"] = str(meta["model_note"])
+            for p in raw_progs:
+                generated_by.setdefault(p, product)
+        vendor_products[product] = vp
 
     programs = []
     blocked: list[tuple[set[str], str]] = []
-    for p in sorted(set(tags) | set(families)):
+    for p in sorted(known_progs):
         row: dict[str, Any] = {"name": names.program(p), "kind": "cobol" if p in tags else "assembler"}
         if p in families:
             row["status"], row["reason"] = REFUSED, families[p]
@@ -388,6 +442,10 @@ def project(
                 if classes:
                     era = (tags.get(p) or {}).get("era")
                     blocked.append((classes, str(era) if era is not None else "none"))
+        if p in generated_by:
+            prod = generated_by[p]
+            row["generated_by"] = prod
+            row["model_note"] = str(VENDOR_PRODUCT_META[prod]["model_note"])
         if p in tags:
             row.update(_tag(tags[p]))
         elif p in asm_tags:
@@ -430,6 +488,42 @@ def project(
     }
     if translation is not None:
         report["rules"] = rules_to_land(blocked)
+    ambiguities = []
+    for member, entry in sorted((inv.get("copybook_ambiguities") or {}).items()):
+        if not isinstance(entry, dict):
+            continue
+        progs = sorted(names.program(p) for p in entry.get("programs") or [])
+        cands = sorted(names.member(c) for c in entry.get("candidates") or [])
+        ambiguities.append(
+            {
+                "name": names.member(member) if _MEMBER.match(member) else None,
+                "programs": progs,
+                "candidates": cands,
+            }
+        )
+    if ambiguities:
+        report["copybook_ambiguities"] = ambiguities
+    guesses = []
+    for _key, entry in sorted((inv.get("copybook_guesses") or {}).items()):
+        if not isinstance(entry, dict):
+            continue
+        member = str(entry.get("member") or "")
+        kind = str(entry.get("kind") or "")
+        if kind not in _GUESS_KINDS:
+            continue
+        row_g: dict[str, Any] = {
+            "name": names.member(member) if _MEMBER.match(member) else None,
+            "kind": kind,
+            "programs": sorted(names.program(p) for p in entry.get("programs") or []),
+        }
+        ext = str(entry.get("extension") or "").lower()
+        if kind == "extension" and _GUESS_EXT.match(ext):
+            row_g["extension"] = ext
+        guesses.append(row_g)
+    if guesses:
+        report["copybook_guesses"] = guesses
+    if vendor_products:
+        report["vendor_products"] = vendor_products
     return report
 
 
@@ -462,6 +556,46 @@ def _rules_problems(rules: Any) -> list[str]:
     return p
 
 
+def _vendor_products_problems(vp: Any, names: set[Any]) -> list[str]:
+    if not isinstance(vp, dict):
+        return ["vendor_products: shape"]
+    p: list[str] = []
+    for prod, entry in vp.items():
+        if prod not in VENDOR_PRODUCTS:
+            p.append(f"vendor_products: {prod!r} is not in the closed catalog")
+            continue
+        if not isinstance(entry, dict):
+            p.append(f"vendor_products.{prod}: shape")
+            continue
+        meta = VENDOR_PRODUCT_META[prod]
+        expected_keys = {"count", "programs", "jobs", "purpose", "action"}
+        if meta["action_note"]:
+            expected_keys.add("action_note")
+        if meta["generated_code"]:
+            expected_keys.update({"generated_code", "model_note"})
+        if set(entry) != expected_keys:
+            p.append(f"vendor_products.{prod}: keys {sorted(set(entry) ^ expected_keys)}")
+            continue
+        p.extend(
+            f"vendor_products.{prod}: {k}"
+            for k in ("count", "jobs")
+            if not (isinstance(entry[k], int) and not isinstance(entry[k], bool) and entry[k] >= 0)
+        )
+        if entry["purpose"] != meta["purpose"] or entry["action"] != meta["action"]:
+            p.append(f"vendor_products.{prod}: metadata does not match catalog")
+        if meta["action_note"] and entry["action_note"] != meta["action_note"]:
+            p.append(f"vendor_products.{prod}: action_note does not match catalog")
+        if meta["generated_code"] and (
+            entry["generated_code"] is not True or entry["model_note"] != meta["model_note"]
+        ):
+            p.append(f"vendor_products.{prod}: generated_code metadata does not match catalog")
+        if not isinstance(entry["programs"], list):
+            p.append(f"vendor_products.{prod}: programs")
+        else:
+            p.extend(f"vendor_products.{prod}: program {n!r}" for n in entry["programs"] if n not in names)
+    return p
+
+
 def validate(report: dict[str, Any]) -> list[str]:
     """Every rule `project` keeps, checked again on the finished report: [] when it holds."""
     p: list[str] = []
@@ -476,7 +610,7 @@ def validate(report: dict[str, Any]) -> list[str]:
         "copybook_gaps",
         "programs",
     }
-    if set(report) - {"rules"} != expected:
+    if set(report) - {"rules", "copybook_ambiguities", "copybook_guesses", "vendor_products"} != expected:
         p.append(f"top-level keys {sorted(set(report) ^ expected)}")
         return p
     if report["schema"] != SCHEMA or not re.match(r"^[A-Za-z0-9.+_-]{1,64}$", str(report["tool_version"])):
@@ -506,6 +640,8 @@ def validate(report: dict[str, Any]) -> list[str]:
             p.extend(f"features.{cat}.{key}: program {n!r}" for n in v.get("programs", []) if n not in names)
     if "rules" in report:
         p.extend(_rules_problems(report["rules"]))
+    if "vendor_products" in report:
+        p.extend(_vendor_products_problems(report["vendor_products"], names))
     for cat, v in report["other"].items():
         if cat not in CATEGORIES:
             p.append(f"other category {cat!r}")
@@ -514,6 +650,27 @@ def validate(report: dict[str, Any]) -> list[str]:
         if set(g) != {"name", "programs"} or not (g["name"] is None or name_ok(g["name"], "C-")):
             p.append(f"copybook_gaps entry {g.get('name')!r}")
         p.extend(f"copybook_gaps: program {n!r}" for n in g.get("programs", []) if n not in names)
+    for a in report.get("copybook_ambiguities", ()):
+        if set(a) != {"name", "programs", "candidates"} or not (a["name"] is None or name_ok(a["name"], "C-")):
+            p.append(f"copybook_ambiguities entry {a.get('name')!r}")
+            continue
+        p.extend(f"copybook_ambiguities: program {n!r}" for n in a.get("programs", []) if n not in names)
+        cands = a.get("candidates")
+        if not isinstance(cands, list) or not all(name_ok(c, "C-") for c in cands):
+            p.append(f"copybook_ambiguities: candidates for {a.get('name')!r}")
+    for g in report.get("copybook_guesses", ()):
+        if not isinstance(g, dict) or g.get("kind") not in _GUESS_KINDS:
+            p.append("copybook_guesses: kind")
+            continue
+        allowed = {"name", "kind", "programs"} | ({"extension"} if g["kind"] == "extension" else set())
+        if not set(g) <= allowed or not {"name", "kind", "programs"} <= set(g):
+            p.append(f"copybook_guesses: keys {sorted(g)}")
+            continue
+        if not (g["name"] is None or name_ok(g["name"], "C-")):
+            p.append(f"copybook_guesses: name {g.get('name')!r}")
+        if "extension" in g and not (isinstance(g["extension"], str) and _GUESS_EXT.match(g["extension"])):
+            p.append(f"copybook_guesses: extension {g.get('extension')!r}")
+        p.extend(f"copybook_guesses: program {n!r}" for n in g.get("programs", []) if n not in names)
     for r in report["programs"]:
         if not name_ok(r.get("name"), "P-") or r.get("kind") not in KINDS or r.get("status") not in STATUSES:
             p.append(f"program row {r.get('name')!r}")
@@ -521,7 +678,8 @@ def validate(report: dict[str, Any]) -> list[str]:
         if r.get("status") == REFUSED and reason not in FAMILIES:
             p.append(f"program {r.get('name')!r}: reason {reason!r}")
         if r.get("status") == UNPARSED and not (
-            reason in (MISSING_COPYBOOK, "unreadable") or (isinstance(reason, str) and _EXC_CLASS.match(reason))
+            reason in (MISSING_COPYBOOK, AMBIGUOUS_COPYBOOK, "unreadable")
+            or (isinstance(reason, str) and _EXC_CLASS.match(reason))
         ):
             p.append(f"program {r.get('name')!r}: reason {reason!r}")
         if r.get("status") == PARSED and reason is not None:
@@ -540,6 +698,14 @@ def validate(report: dict[str, Any]) -> list[str]:
             p.append(f"program {r.get('name')!r}: translation fields without a status")
         if "copybook" in r and not name_ok(r["copybook"], "C-"):
             p.append(f"program {r.get('name')!r}: copybook {r['copybook']!r}")
+        if "generated_by" in r:
+            gen_prod = r["generated_by"]
+            if gen_prod not in GENERATED_CODE_PRODUCTS:
+                p.append(f"program {r.get('name')!r}: generated_by {gen_prod!r}")
+            elif r.get("model_note") != VENDOR_PRODUCT_META[gen_prod]["model_note"]:
+                p.append(f"program {r.get('name')!r}: model_note")
+        elif "model_note" in r:
+            p.append(f"program {r.get('name')!r}: model_note without generated_by")
         extra = set(r) - ROW_KEYS
         if extra:
             p.append(f"program {r.get('name')!r}: keys {sorted(extra)}")

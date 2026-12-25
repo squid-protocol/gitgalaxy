@@ -3193,7 +3193,7 @@
   {
    "id": "RT-CICS-BMS-SUBFIELDS",
    "family": "CICS",
-   "title": "A symbolic map field's subfields: attribute, colour and highlight bytes (recorded as they are: X'00' and the space X'40' are values), length -1 the cursor; RECEIVE MAP's input text padded and its length without trailing blanks",
+   "title": "A symbolic map field's subfields: attribute, colour, highlight and programmed-symbol (<f>P, between colour and highlight) bytes (recorded as they are: X'00' and the space X'40' are values), length -1 the cursor; RECEIVE MAP's input text padded and its length without trailing blanks",
    "methods": [
     "subfields",
     "subfieldByte",

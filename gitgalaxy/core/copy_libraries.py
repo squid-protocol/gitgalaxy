@@ -106,6 +106,83 @@ def load_copy_libraries(path: str | None) -> CopyLibraries | None:
     return parse_copy_libraries(spec)
 
 
+_PDS_PAREN = re.compile(r"^([A-Z@#$][A-Z0-9@#$.-]{0,43})\(([A-Z@#$][A-Z0-9@#$-]{0,7})\)$", re.I)
+_PDS_QUALIFIER = re.compile(r"^[A-Z@#$][A-Z0-9@#$-]{0,7}$", re.I)
+# Standard file extensions / encoding tags that must not be misread as the member qualifier of `A.B.ext`.
+_NON_PDS_DOTTED_EXTS = frozenset(
+    {
+        "TXT", "MD", "JSON", "YAML", "YML", "XML", "HTML", "HTM", "CSS", "JS", "TS", "JSX", "TSX", "PY", "JAVA",
+        "C", "H", "CPP", "HPP", "CS", "GO", "RS", "RB", "PHP", "SH", "BAT", "PS1", "SQL", "JCL", "PROC", "PRC",
+        "BMS", "CSD", "CBL", "COB", "COBOL", "CPY", "COPY", "DCL", "INC", "LIB", "CPB", "COBCPY", "COBCOPY",
+        "LOG", "CSV", "TSV", "INI", "CFG", "CONF", "TOML", "LOCK", "PDF", "ZIP", "TAR", "GZ", "PNG", "JPG",
+        "JPEG", "GIF", "SVG", "EXE", "DLL", "SO", "O", "CLASS", "JAR", "WHL", "MIN", "MAP", "BAK", "TMP",
+        "ASCII", "EBCDIC", "UTF8", "BIN", "DAT", "DATA", "OUT", "IN", "LIST", "LST", "RPT", "PRT", "HEX", "DUMP",
+    }
+)  # fmt: skip
+_IEBUPDTE_ADD_HEAD = re.compile(r"^\./[ \t]++ADD(?=[ \t])", re.I)
+_IEBUPDTE_NAME = re.compile(r"(?:^|[ \t,])NAME=([A-Z@#$][A-Z0-9@#$-]{0,7})(?=[ \t,]|$)", re.I)
+_IEBUPDTE_CTRL = re.compile(r"^\./[ \t]++(?:ADD|CHANGE|REPL|REPRO|DELETE|NUMBER|ALIAS|ENDUP)\b", re.I)
+
+
+def pds_member_name(filename: str) -> tuple[str, str] | None:
+    """#11988: `(library_qualifier, member)` for z/OS PDS-style filenames:
+      - `PAYR.COPYLIB(MEMBER)` -> `("COPYLIB", "MEMBER")`
+      - `PAYR.COPYLIB.MEMBER` (3+ valid z/OS qualifiers, tail not a standard file extension) -> `("COPYLIB", "MEMBER")`
+    Returns None for ordinary filenames."""
+    m = _PDS_PAREN.match(filename)
+    if m:
+        dsn, member = m.group(1), m.group(2)
+        lib = dsn.rpartition(".")[2] or dsn
+        return lib.upper(), member.upper()
+    parts = filename.split(".")
+    if (
+        len(parts) >= 3
+        and filename == filename.upper()
+        and all(_PDS_QUALIFIER.match(p) for p in parts)
+        and parts[-1] not in _NON_PDS_DOTTED_EXTS
+    ):
+        return parts[-2], parts[-1]
+    return None
+
+
+def copy_member_stem(path: str | Path) -> str:
+    """#11988: upper-case member name of a copybook path, recognising `PAYR.COPYLIB(MEMBER)` and `PAYR.COPYLIB.MEMBER`."""
+    name = Path(path).name
+    pds = pds_member_name(name)
+    if pds is not None:
+        return pds[1]
+    return (name.rsplit(".", 1)[0] if "." in name.lstrip(".") else name).upper()
+
+
+def iebupdte_members(text: str) -> dict[str, tuple[int, list[str]]]:
+    """#11988: members in an IEBUPDTE `./ ADD NAME=` sequential unload file: `{MEMBER: (first_line_1based, lines)}`."""
+    if "./" not in text:
+        return {}
+    out: dict[str, tuple[int, list[str]]] = {}
+    cur_name: str | None = None
+    cur_start = 0
+    cur_lines: list[str] = []
+    for lineno, line in enumerate(text.splitlines(), 1):
+        head = _IEBUPDTE_ADD_HEAD.match(line)
+        m = _IEBUPDTE_NAME.search(line, head.end()) if head is not None else None
+        if m is not None:
+            if cur_name is not None:
+                out.setdefault(cur_name, (cur_start, cur_lines))
+            cur_name = m.group(1).upper()
+            cur_start = lineno + 1
+            cur_lines = []
+        elif _IEBUPDTE_CTRL.match(line):
+            if cur_name is not None:
+                out.setdefault(cur_name, (cur_start, cur_lines))
+                cur_name = None
+                cur_lines = []
+        elif cur_name is not None:
+            cur_lines.append(line)
+    if cur_name is not None:
+        out.setdefault(cur_name, (cur_start, cur_lines))
+    return out
+
+
 class MemberIndex:
     """(library directory, MEMBER) -> the scanned files that are that member."""
 
@@ -114,8 +191,8 @@ class MemberIndex:
         for p in paths:
             norm = p.replace("\\", "/")
             directory, _, name = norm.rpartition("/")
-            stem = name.rsplit(".", 1)[0] if "." in name.lstrip(".") else name
-            self._index.setdefault((directory.upper(), stem.upper()), []).append(p)
+            stem = copy_member_stem(name)
+            self._index.setdefault((directory.upper(), stem), []).append(p)
 
     def members(self, libs: CopyLibraries, library: str, member: str) -> list[str]:
         out: list[str] = []
@@ -186,8 +263,11 @@ class DirectoryIndex:
         self._by_dir: dict[tuple[str, str], list[str]] = {}
         for p in paths:
             directory, _, name = p.replace("\\", "/").rpartition("/")
-            stem = (name.rsplit(".", 1)[0] if "." in name.lstrip(".") else name).upper()
+            pds = pds_member_name(name)
+            stem = pds[1] if pds is not None else (name.rsplit(".", 1)[0] if "." in name.lstrip(".") else name).upper()
             self._by_name.setdefault((directory.rpartition("/")[2].upper(), stem), []).append(p)
+            if pds is not None:
+                self._by_name.setdefault((pds[0], stem), []).append(p)
             self._by_dir.setdefault((directory.upper(), stem), []).append(p)
 
     def named(self, library: str, member: str) -> list[str]:

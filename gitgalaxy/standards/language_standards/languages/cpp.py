@@ -971,7 +971,8 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
-        "immutability_locks": re.compile(r"\b(const|constexpr|consteval|constinit|final|readonly|Immutable)\b"),
+        # #11125: not `final` (class / method), `consteval` (function) or `constinit` (start-up order): no value is locked.
+        "immutability_locks": re.compile(r"\b(const|constexpr|readonly|Immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(delete|free|close|fclose|dispose|shutdown|std::destroy|reset)\b\s*\("),
         # 47. encapsulation (Private Scope: private/static/_name)

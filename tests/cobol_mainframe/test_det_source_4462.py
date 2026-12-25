@@ -60,9 +60,9 @@ def test_the_declared_code_page_decodes_the_program_and_its_members(tmp_path):
     assert recs["KUNDE-NR"].size == 8 and recs["NAVN"].values == [("lit", "ÆØÅ")]
     move = ST.parse(lines).paragraphs[0].body[0]
     assert move.kind == "MOVE" and move.data["from"].value == "Å"
-    # undeclared, the bytes are a guess (cp1252): no IDENTIFICATION DIVISION is read at all
+    # #11988: undeclared raw EBCDIC is refused by name instead of misread as cp1252 / missing copybook
     unaided = SRC.EngineCopies.of(prog, root, deps)
-    with pytest.raises(SRC.CopyNotFound):
+    with pytest.raises(SRC.UndeclaredEbcdicRefused):
         SRC.program_lines(prog, [], unaided)
 
 

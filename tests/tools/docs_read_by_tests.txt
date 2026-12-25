@@ -211,7 +211,7 @@
 /procs	tests/cobol_mainframe
 /production.pem	tests/security_auditing
 /provision.json	tests/tools/equivalence_env.py,tests/tools/test_equivalence_env.py
-/pyproject.toml	tests/core_engine
+/pyproject.toml	tests/cobol_mainframe,tests/core_engine
 /r.xml	tests/tools/test_review_controls.py
 /readme.txt	tests/cobol_mainframe
 /real.jpg	tests/security_auditing
@@ -304,6 +304,7 @@ ai_agent_jobs/port_order.md	tests/cobol_mainframe
 ai_agent_jobs/ports/POSTIT/attempts/002_work/prompt.md	tests/cobol_mainframe
 alphafold_teardown.html	tests/core_engine
 answer.md	gitgalaxy
+assess.md	tests/cobol_mainframe
 b.md	tests/extraction,tests/security_auditing,tests/tools/test_doc_drift_issues.py,tests/tools/test_rebless_batch.py
 backlog.md	tests/cobol_mainframe
 blind1_run_b_causes.md	tests/cobol_mainframe
@@ -524,7 +525,7 @@ docs/language_status/trials/	tests/tools/trial.py
 docs/language_status/trials/*.md	tests/tools/trial.py
 docs/language_status/zos_calibration.json	tests/tools/register.py
 docs/language_status/zos_probes.json	tests/tools/zos_probes.py
-docs/mainframe_ingestion_checklist.md	gitgalaxy
+docs/mainframe_ingestion_checklist.md	gitgalaxy,tests/cobol_mainframe
 docs/new.md	tests/tools/test_generated_docs.py
 docs/node_modules/x.c/	tests/core_engine
 docs/nope.csv	tests/tools/test_generated_branch.py
@@ -600,6 +601,7 @@ docs/zero_dependency_mode.md.	gitgalaxy
 does_not_exist.md	tests/core_engine
 doom-port-study.md	tests/tools/doom_speedrun
 easytrieve.md	tests/tools/test_language_sheets.py
+ebcdic_no_flag.md	tests/cobol_mainframe
 est/report.md	tests/tools/test_generated_readers.py
 estate-crucible/report.md	tests/tools/test_evidence_report.py
 estate4_burned_basenames.json	tests/tools/estate4_draw.py
@@ -668,6 +670,7 @@ list.md	tests/core_engine
 llm.md	tests/tools/test_cli_contract.py
 loop.md	tests/cobol_mainframe,tests/tools/porting_loop.py
 mainframe-evidence-policy.md	tests/tools/infeasible_outcomes.py,tests/tools/ladder_refresh.py
+mainframe_ingestion_checklist.md	tests/cobol_mainframe
 manual_verification.json	tests/tools/tri_comparison_chart.py
 migration_worklist.md	gitgalaxy,tests/cobol_mainframe,tests/tools/publish_examples.py
 mutation.md	tests/tools/mutation.py,tests/tools/mutation_crucible.py
@@ -717,6 +720,7 @@ sandbox-permissions.md	tests/tools/test_claude_rules_frontmatter.py
 scan_comparison.md	tests/tools/publish_examples.py
 scorecard.md	tests/tools/referees
 settings.json	gitgalaxy
+shapes.md	tests/cobol_mainframe
 signal_contracts.md	tests/signal_contract_audit.py,tests/test_signal_contract_sheet.py
 signal_coverage_verdicts.md	tests/core_engine
 signals.md	tests/core_engine

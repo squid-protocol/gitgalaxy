@@ -1292,16 +1292,17 @@ def _edited_format(picture: str, width: int, blank_when_zero: bool) -> tuple[str
 
 
 def _amount_pattern(picture: str, width: int, blank_when_zero: bool) -> str | None:
-    """The DecimalFormat pattern that writes what a MOVE puts into the numeric-edited ``picture`` with decimal places:
-    9's and Z's, with insertion commas every three places, a point, 9's, and a fixed leading plus or minus or a
-    trailing minus. None to keep the runtime: Z's after the point, a floating sign, BLANK WHEN ZERO, other symbols."""
+    """The DecimalFormat pattern that writes what a MOVE puts into the numeric-edited ``picture``: 9's and Z's, with
+    insertion commas every three places, optionally a point and 9's, and a fixed leading plus or minus or a trailing
+    minus. None to keep the runtime: Z's after the point, a floating sign, BLANK WHEN ZERO, other symbols, or no point
+    and no 9 (zero blanks the whole item)."""
     pic = _expanded_picture(picture)
     if blank_when_zero or len(pic) != width or not 2 < width <= 24:
         return None
     lead = pic[0] if pic[0] in "+-" and pic[1] != pic[0] else ""
     trail = "-" if not lead and pic[-1] == "-" else ""
     whole, point, cents = pic[len(lead) : len(pic) - len(trail)].partition(".")
-    if not point or not cents or cents != "9" * len(cents):
+    if (point and (not cents or cents != "9" * len(cents))) or (not point and "9" not in whole):
         return None
     grouped = "," in whole
     if (
@@ -1313,7 +1314,7 @@ def _amount_pattern(picture: str, width: int, blank_when_zero: bool) -> str | No
     places = whole.replace(",", "")
     if places != "Z" * places.count("Z") + "9" * places.count("9"):
         return None
-    return lead + whole.replace("Z", "#").replace("9", "0") + "." + "0" * len(cents) + trail
+    return lead + whole.replace("Z", "#").replace("9", "0") + (point and "." + "0" * len(cents)) + trail
 
 
 def _edited_zero(picture: str, blank_when_zero: bool) -> str | None:
@@ -1524,6 +1525,21 @@ _PUT_AMOUNT_HELPER = """
         return true;
     }
 """
+_MOVE_NUMERAL_HELPER = """
+    /** Text of digits only is that whole number to a numeric or edited item; other bytes take the MOVE's own rule. */
+    private static void moveNumeral(Field from, Field to) {
+        String text = new String(from.raw(), CS);
+        if (text.matches("[0-9]+")) Cobol.move(new BigDecimal(text), to, CS);
+        else Cobol.move(from, to, CS);
+    }
+"""
+_MOVE_NUMERAL_TEXT_HELPER = """
+    /** As `moveNumeral` of an item, for text already read into a String. */
+    private static void moveNumeral(String text, Field to) {
+        if (text.matches("[0-9]+")) Cobol.move(new BigDecimal(text), to, CS);
+        else Cobol.move(text, to, CS);
+    }
+"""
 # A COBOL item lifted into a Java BigDecimal.
 _LIFTED_DECIMAL_DECL = re.compile(r"^    private BigDecimal (\w+)(?: = |;)")
 # A COBOL item lifted into a Java whole number, and a move that wraps one in a BigDecimal.
@@ -1607,14 +1623,19 @@ def plain_number_move(java: str) -> tuple[str, int]:
     and one 9 (``----9``) or Z's and one 9 (``Z9``) is ``moveEdited(a, b, "%+06d", min, max)``; other values call
     ``Cobol.move``. Other PICTUREs, BLANK WHEN ZERO and a packed or DISPLAY sender are kept.
 
-    Into an edited item with decimal places (``+9999999999.99``, ``+ZZZ,ZZZ,ZZZ.99``, ``-ZZZZ9.99``, ``ZZ9.99-``) a
-    number is ``moveAmount(a, b, "+#,###.00")``: a lifted ``BigDecimal`` or ``long``, or a packed or binary item. A
+    Into an edited item of 9's and Z's with a fixed sign (``+9999999999.99``, ``+ZZZ,ZZZ,ZZZ.99``, ``-ZZZZ9.99``,
+    ``ZZ9.99-``, ``ZZ,ZZ9``) a number is ``moveAmount(a, b, "+#,###.00")``: a lifted ``BigDecimal`` or ``long``, or a packed or binary item. A
     signed DISPLAY item with a trailing overpunched sign is ``moveZonedAmount(a, b, ...)``, an unsigned one
     ``moveUnsignedAmount``. A number the PICTURE does not hold calls ``Cobol.move``. Kept: Z's after the point, floating
     signs, BLANK WHEN ZERO, a separate or leading sign on a DISPLAY sender.
 
+    Text into a DISPLAY, packed or edited item is ``moveNumeral(a, b)``: ``a`` is alphanumeric, alphabetic or group (or
+    a reference modification of any item), or a Java ``String``. Text of digits only is that whole number to the
+    runtime, whatever the receiver's sign and scale; any other text calls ``Cobol.move``. Kept: binary receivers.
+
     A constant zero into a numeric-edited item becomes ``b.putRaw(...)`` of what the PICTURE makes of zero."""
     edited = _edited_items(java)
+    views, strings = _ref_info(java), _string_names(java)
     constants = {m[1]: int(m[2]) for m in map(_INTEGER_CONSTANT.match, java.splitlines()) if m}
     declared = {
         m[1]: ("binary", int(m[2]), m[3] == "true") for m in map(_INTEGER_BINARY_DECL.match, java.splitlines()) if m
@@ -1686,13 +1707,28 @@ def plain_number_move(java: str) -> tuple[str, int]:
         whole.update((helper, _PUT_AMOUNT_HELPER))
         return f'{call}({sender}, {receiver}, "{pattern}")'
 
+    def numeral(sender: str, receiver: str) -> str | None:
+        spec = _packed_binary_receiver(receiver, numeric)
+        packed_to = spec is not None and spec[0] == "packed"
+        if not packed_to and _zoned_receiver(receiver, numbers) is None and _edited_receiver(receiver, edited) is None:
+            return None
+        view = _byte_operand(sender, views, runtime=True)
+        if view is not None and view[0] != 0:  # width 0: a number read as it is, not as text
+            whole.add(_MOVE_NUMERAL_HELPER)
+        elif _is_string(sender, strings):
+            whole.add(_MOVE_NUMERAL_TEXT_HELPER)
+        else:
+            return None
+        return f"moveNumeral({sender}, {receiver})"
+
     def item(sender: str, receiver: str) -> str | None:
         nonlocal digits, narrow, binary
         wrapped = _VALUE_OF_NAME.fullmatch(sender)
         name = wrapped[1] if wrapped and wrapped[1] in lifted else None
         to = _integer_binary_receiver(receiver, declared)
         if to is None:
-            return display(sender, receiver, name) or picture(sender, receiver, name) or amount(sender, receiver, name)
+            written = display(sender, receiver, name) or picture(sender, receiver, name)
+            return written or amount(sender, receiver, name) or numeral(sender, receiver)
         if to[0] > 18:
             return None
         high = 10 ** to[0] - 1
@@ -1760,6 +1796,8 @@ def plain_number_move(java: str) -> tuple[str, int]:
         _MOVE_ZONED_AMOUNT_HELPER,
         _MOVE_UNSIGNED_AMOUNT_HELPER,
         _PUT_AMOUNT_HELPER,
+        _MOVE_NUMERAL_HELPER,
+        _MOVE_NUMERAL_TEXT_HELPER,
     ):
         signature = helper.partition("private ")[2].partition(" to, ")[0]
         if helper in whole and signature not in java:
@@ -2049,7 +2087,9 @@ def _under_repeat_or_redefines(it: L.Item) -> bool:
 def record_views(records: list[L.Item]) -> list[RecordView]:
     """The `01` groups `build_record_dtos` makes Java records of: WORKING / LOCAL-STORAGE groups, and LINKAGE groups
     (a COMMAREA, a CALL's USING items). A LINKAGE record names only the fields with one place in its bytes -- none under
-    a REDEFINES or an OCCURS -- so it is a view a codec can write as well as read (companions.build_codec_class)."""
+    a REDEFINES or an OCCURS -- so it is a view a codec can write as well as read (companions.build_codec_class). One
+    with an OCCURS DEPENDING ON table names the fields ahead of the table alone (layout.variable_from): the bytes past
+    them may move, so the view is not the whole record and gets no codec (program.py)."""
     views: list[RecordView] = []
     seen_types: set[str] = set()
     for rec in records:
@@ -2060,8 +2100,9 @@ def record_views(records: list[L.Item]) -> list[RecordView]:
         if not rec.children:
             continue
         linkage = rec.section == "LINKAGE"
-        if linkage and (rec.occurs != 1 or any(it.depending for it in rec.walk())):
+        if linkage and rec.occurs != 1:
             continue
+        start = L.variable_from([rec]) if linkage else None
         elems = [
             it
             for it in rec.walk()
@@ -2071,6 +2112,7 @@ def record_views(records: list[L.Item]) -> list[RecordView]:
             and not it.redefines
             and it.occurs <= 1
             and not (linkage and _under_repeat_or_redefines(it))
+            and (start is None or it.offset + it.size <= start)
         ]
         if not elems or len(elems) > 30:
             continue

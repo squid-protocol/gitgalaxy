@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - calls: #10714: CALL-SH-016, CALL-SH-017, CALL-SH-018, CALL-SH-020 and 1 more (`call:namespaced+in-function`, `call:dotted+in-function`, `call:trap-string+in-function` and 2 more) (0.2% of its calls, score 0.002)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:dot+in-function+variable-prefix`, `import:dot+variable-prefix`, `import:dot+parent` and 2 more) (37.2% of its imports, score 0.001)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:dot+in-function+variable-prefix`, `import:dot+variable-prefix`, `import:dot+parent` and 2 more) (37.2% of its imports, score 0.000)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dynamic+in-pipeline`, `call:path`, `call:dynamic+in-list` and 2 more) (6.6% of its calls, score 0.000)
 
 ## Known gaps by uses

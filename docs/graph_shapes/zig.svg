@@ -126,10 +126,9 @@
 <rect x="944.9" y="280.5" width="9.2" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+deref+in-function+index+multiline: 1 uses in 1 repos (bare-name-call); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">Not drawn: 1 rarer shapes, 0.0% of uses (1 untested).</text>
-<text class="head" x="20" y="332">Imports: 27 shapes, 98,157 uses. Supported 38.8%, partly 0.0%, known gap 0.2%, untested 61.0%</text>
-<rect x="64.0" y="340.0" width="344.4" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 38,119 of 98,157 uses (38.8%), 8 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">38.8%</text>
-<rect x="410.4" y="340.0" width="0.5" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 189 of 98,157 uses (0.2%), 1 shapes</title></rect>
+<text class="head" x="20" y="332">Imports: 27 shapes, 98,157 uses. Supported 39.0%, partly 0.0%, known gap 0.0%, untested 61.0%</text>
+<rect x="64.0" y="340.0" width="346.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 38,308 of 98,157 uses (39.0%), 9 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">39.0%</text>
 <rect x="412.1" y="340.0" width="541.9" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 59,849 of 98,157 uses (61.0%), 18 shapes</title></rect>
 <text class="small" x="416.1" y="352.0">61.0%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
@@ -154,7 +153,7 @@
 <rect x="295.3" y="415.1" width="31.0" height="42.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+in-function+member+sdk: 242 uses in 12 repos (bare-name); Untested</title></rect>
 <rect x="328.3" y="415.9" width="31.0" height="42.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+in-function+member: 217 uses in 12 repos (relative-path); Untested</title></rect>
 <rect x="361.3" y="416.6" width="31.0" height="41.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+member+module: 200 uses in 14 repos (bare-name); Untested</title></rect>
-<rect x="394.4" y="417.0" width="31.0" height="41.0" rx="2" fill="#e5534b"><title>import:cinclude: 189 uses in 11 repos (path-with-dirs); Known gap; IMP-ZIG-012</title></rect>
+<rect x="394.4" y="417.0" width="31.0" height="41.0" rx="2" fill="#4f9be8"><title>import:cinclude: 189 uses in 11 repos (path-with-dirs); Supported; IMP-ZIG-012</title></rect>
 <rect x="427.4" y="422.7" width="31.0" height="35.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+in-test+member: 92 uses in 7 repos (relative-path); Untested</title></rect>
 <rect x="460.4" y="423.4" width="31.0" height="34.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+in-test+zon: 84 uses in 1 repos (path-with-dirs); Untested</title></rect>
 <rect x="493.5" y="423.8" width="31.0" height="34.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+in-function+zon: 79 uses in 1 repos (path-with-dirs); Untested</title></rect>

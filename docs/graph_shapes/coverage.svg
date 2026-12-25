@@ -148,9 +148,8 @@
 <rect x="492.1" y="372.0" width="8.8" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 24,506 of 915,319 uses (2.7%), 1 shapes</title></rect>
 <rect x="502.9" y="372.0" width="3.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 12,406 of 915,319 uses (1.4%), 2 shapes</title></rect>
 <rect x="508.4" y="372.0" width="22.6" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 55,935 of 915,319 uses (6.1%), 62 shapes</title></rect>
-<rect x="557.0" y="372.0" width="154.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 38,119 of 98,157 uses (38.8%), 8 shapes</title></rect>
-<text class="seg" x="561.0" y="382.0">38.8%</text>
-<rect x="713.5" y="372.0" width="0.5" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 189 of 98,157 uses (0.2%), 1 shapes</title></rect>
+<rect x="557.0" y="372.0" width="155.3" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 38,308 of 98,157 uses (39.0%), 9 shapes</title></rect>
+<text class="seg" x="561.0" y="382.0">39.0%</text>
 <rect x="714.3" y="372.0" width="243.7" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 59,849 of 98,157 uses (61.0%), 18 shapes</title></rect>
 <text class="small" x="718.3" y="382.0">61.0%</text>
 <text class="small" x="20" y="404">matlab</text>
@@ -253,9 +252,8 @@
 <rect x="408.4" y="592.0" width="3.1" height="14.0" rx="0" fill="#6b6f7b"><title>Out of contract: 1,858 of 146,916 uses (1.3%), 1 shapes</title></rect>
 <rect x="413.5" y="592.0" width="117.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 43,568 of 146,916 uses (29.7%), 99 shapes</title></rect>
 <text class="small" x="417.5" y="602.0">29.7%</text>
-<rect x="557.0" y="592.0" width="234.8" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 9,248 of 15,738 uses (58.8%), 11 shapes</title></rect>
-<text class="seg" x="561.0" y="602.0">58.8%</text>
-<rect x="793.8" y="592.0" width="34.7" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 1,434 of 15,738 uses (9.1%), 3 shapes</title></rect>
+<rect x="557.0" y="592.0" width="271.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 10,682 of 15,738 uses (67.9%), 14 shapes</title></rect>
+<text class="seg" x="561.0" y="602.0">67.9%</text>
 <rect x="830.5" y="592.0" width="127.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 5,056 of 15,738 uses (32.1%), 36 shapes</title></rect>
 <text class="small" x="834.5" y="602.0">32.1%</text>
 <text class="small" x="20" y="624">elixir</text>

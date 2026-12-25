@@ -35,7 +35,7 @@
 <text class="seg" x="209.0" y="124.0">100%</text>
 <text class="small" x="795" y="126">3,438 uses · 9 cases</text>
 <text class="small" x="20" y="148">fortran -&gt; c</text>
-<rect x="205.0" y="136.0" width="572.0" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 1,430 of 1,430 uses (100%), 2 shapes</title></rect>
+<rect x="205.0" y="136.0" width="572.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,430 of 1,430 uses (100%), 2 shapes</title></rect>
 <text class="seg" x="209.0" y="146.0">100%</text>
 <text class="small" x="795" y="148">1,430 uses · 2 cases</text>
 <text class="small" x="20" y="170">pli -&gt; pli (CICS)</text>
@@ -53,7 +53,7 @@
 <text class="seg" x="209.0" y="212.0">100%</text>
 <text class="small" x="795" y="214">335 uses · 5 cases</text>
 <text class="small" x="20" y="236">zig -&gt; c</text>
-<rect x="205.0" y="224.0" width="572.0" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 189 of 189 uses (100%), 1 shapes</title></rect>
+<rect x="205.0" y="224.0" width="572.0" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 189 of 189 uses (100%), 1 shapes</title></rect>
 <text class="seg" x="209.0" y="234.0">100%</text>
 <text class="small" x="795" y="236">189 uses · 1 cases</text>
 <text class="small" x="20" y="258">rexx -&gt; cobol</text>

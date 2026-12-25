@@ -7,27 +7,23 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 114 | 146,916 | supported 56.7%, partly supported 12.4%, known gap 0.0%, out of contract 1.3%, untested 29.7% |
-| imports | 50 | 15,738 | supported 58.8%, known gap 9.1%, untested 32.1% |
+| imports | 50 | 15,738 | supported 67.9%, untested 32.1% |
 
 ![fortran](fortran.svg)
 
 ## Next in the priority order
 
-- imports: #10715: IMP-FTN-015, IMP-FTN-016, IMP-FTN-018 (`import:#include`, `import:#include+system`, `import:submodule+nested-parent`) (6.0% of its imports, score 0.010)
 - calls: #10713: CALL-FTN-010 (`call:subroutine+in-subroutine`) (2.7% of its calls, score 0.005)
-- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+in-subroutine+only`, `import:use+in-program+only`, `import:#include+in-subroutine` and 2 more) (29.9% of its imports, score 0.002)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:function+in-if+in-program`, `call:function+in-function+in-if`, `call:subroutine+in-if+in-program` and 2 more) (18.1% of its calls, score 0.002)
 - calls: #10711: CALL-FTN-016, CALL-FTN-017, CALL-FTN-018 (`call:type-bound+in-subroutine+no-args`, `call:type-bound+chained+in-subroutine+no-args`, `call:type-bound+element-receiver+in-subroutine+no-args`) (0.1% of its calls, score 0.000)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+in-subroutine+only`, `import:use+in-program+only`, `import:#include+in-subroutine` and 2 more) (29.9% of its imports, score 0.000)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
 | `call:subroutine+in-subroutine` | 18,160 | 12 | Partly supported | CALL-FTN-002, CALL-FTN-007, CALL-FTN-009, CALL-FTN-010 |
-| `import:#include` | 1,417 | 3 | Known gap | IMP-FTN-015 |
 | `call:type-bound+in-subroutine+no-args` | 61 | 3 | Known gap | CALL-FTN-016 |
-| `import:#include+system` | 13 | 1 | Known gap | IMP-FTN-016 |
-| `import:submodule+nested-parent` | 4 | 2 | Known gap | IMP-FTN-018 |
 | `call:type-bound+chained+in-subroutine+no-args` | 3 | 2 | Known gap | CALL-FTN-017 |
 | `call:type-bound+element-receiver+in-subroutine+no-args` | 1 | 1 | Known gap | CALL-FTN-018 |
 

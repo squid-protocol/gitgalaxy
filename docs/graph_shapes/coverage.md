@@ -33,7 +33,7 @@ statuses are read from the catalogs at render time.
 | [dart](dart.md) | 32,692 | 7 | 144 | 73.9% | 0.0% | 0.0% | 26.1% | 38 | 99.3% | 0.0% | 0.0% | 0.7% |
 | [elixir](elixir.md) | 812 | 7 | 249 | 37.1% | 0.0% | 0.0% | 62.9% | 67 | 90.2% | 0.0% | 0.0% | 9.8% |
 | [erlang](erlang.md) | 320 | 6 | 70 | 88.0% | 0.0% | 0.0% | 9.6% | 6 | 100% | 0.0% | 0.0% | 0.0% |
-| [fortran](fortran.md) | 2,782 | 17 | 114 | 56.7% | 12.4% | 0.0% | 29.7% | 50 | 58.8% | 0.0% | 9.1% | 32.1% |
+| [fortran](fortran.md) | 2,782 | 17 | 114 | 56.7% | 12.4% | 0.0% | 29.7% | 50 | 67.9% | 0.0% | 0.0% | 32.1% |
 | [fsharp](fsharp.md) | 91 | 8 | 30 | 48.3% | 0.0% | 33.2% | 18.5% | 4 | 77.2% | 0.0% | 0.0% | 22.8% |
 | [go](go.md) | 47,826 | 24 | 117 | 99.7% | 0.0% | 0.0% | 0.3% | 19 | 96.3% | 0.0% | 0.0% | 3.7% |
 | [groovy](groovy.md) | 11,185 | 36 | 34 | 96.2% | 0.0% | 0.0% | 3.8% | 10 | 99.8% | 0.0% | 0.0% | 0.2% |
@@ -65,7 +65,7 @@ statuses are read from the catalogs at render time.
 | [swift](swift.md) | 23,998 | 27 | 184 | 73.2% | 0.0% | 0.6% | 26.2% | 4 | 99.7% | 0.0% | 0.0% | 0.3% |
 | [tcl](tcl.md) | 1,452 | 7 | 330 | 82.4% | 1.0% | 0.3% | 14.9% | 35 | 90.0% | 0.0% | 2.6% | 7.4% |
 | [typescript](typescript.md) | 157,693 | 168 | 1078 | 77.8% | 0.3% | 0.0% | 21.6% | 247 | 44.6% | 0.0% | 0.0% | 55.4% |
-| [zig](zig.md) | 7,035 | 27 | 81 | 89.9% | 2.7% | 1.4% | 6.1% | 27 | 38.8% | 0.0% | 0.2% | 61.0% |
+| [zig](zig.md) | 7,035 | 27 | 81 | 89.9% | 2.7% | 1.4% | 6.1% | 27 | 39.0% | 0.0% | 0.0% | 61.0% |
 
 ## Cross-language edges
 
@@ -79,11 +79,11 @@ by catalog cases.
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `groovy -> java` | 2 | 2 | 39,861 | 100% | 0.0% | 0.0% | 0.0% |
 | `jcl -> cobol` | 4 | 9 | 3,438 | 100% | 0.0% | 0.0% | 0.0% |
-| `fortran -> c` | 2 | 2 | 1,430 | 0.0% | 0.0% | 100% | 0.0% |
+| `fortran -> c` | 2 | 2 | 1,430 | 100% | 0.0% | 0.0% | 0.0% |
 | `pli -> pli (CICS)` | 3 | 3 | 1,402 | 100% | 0.0% | 0.0% | 0.0% |
 | `cobol -> cobol (CICS)` | 4 | 7 | 683 | 42.3% | 0.0% | 0.0% | 57.7% |
 | `csd -> cobol` | 4 | 5 | 335 | 100% | 0.0% | 0.0% | 0.0% |
-| `zig -> c` | 1 | 1 | 189 | 0.0% | 0.0% | 100% | 0.0% |
+| `zig -> c` | 1 | 1 | 189 | 100% | 0.0% | 0.0% | 0.0% |
 | `rexx -> cobol` | 4 | 4 | 9 | 100% | 0.0% | 0.0% | 0.0% |
 | `html -> javascript` | 13 | 16 | - | 87.5% | 0.0% | 12.5% | 0.0% |
 | `yacc -> c` | 5 | 7 | - | 57.1% | 0.0% | 42.9% | 0.0% |
@@ -94,7 +94,7 @@ by catalog cases.
 | `sqlite -> c` | 2 | 2 | - | 100% | 0.0% | 0.0% | 0.0% |
 | `dockerfile -> shell` | 1 | 1 | - | 0.0% | 0.0% | 0.0% | 100% |
 
-Known cross-language gaps: `fortran -> c`: IMP-FTN-015, IMP-FTN-016; `zig -> c`: IMP-ZIG-012; `html -> javascript`: IMP-HTML-024, IMP-HTML-025; `yacc -> c`: CALL-YACC-002, CALL-YACC-003, CALL-YACC-004; `assembly -> c`: IMP-ASM-007, IMP-ASM-008; `easytrieve -> cobol`: CALL-EZT-005, CALL-EZT-006.
+Known cross-language gaps: `html -> javascript`: IMP-HTML-024, IMP-HTML-025; `yacc -> c`: CALL-YACC-002, CALL-YACC-003, CALL-YACC-004; `assembly -> c`: IMP-ASM-007, IMP-ASM-008; `easytrieve -> cobol`: CALL-EZT-005, CALL-EZT-006.
 
 ## By language
 

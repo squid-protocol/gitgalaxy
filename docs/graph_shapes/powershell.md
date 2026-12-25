@@ -58,6 +58,6 @@
 | `call:name+condition` | 68 | 10 | other-call-shape |
 | `call:method+in-string` | 35 | 10 | receiver-qualified-call |
 
-Catalog shapes not seen in the mined sources: 9.
+Catalog shapes not seen in the mined sources: 10.
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

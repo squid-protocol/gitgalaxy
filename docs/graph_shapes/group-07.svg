@@ -139,7 +139,7 @@
 <text class="axis" x="60" y="401.0" text-anchor="end">100</text>
 <line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
 <text class="axis" x="60" y="371.0" text-anchor="end">1,000</text>
-<rect x="64.0" y="396.9" width="13.6" height="61.1" rx="2" fill="#4f9be8"><title>import:using-namespace+name: 109 uses in 4 repos (dotted-module); Supported; IMP-PS-018, IMP-PS-027</title></rect>
+<rect x="64.0" y="396.9" width="13.6" height="61.1" rx="2" fill="#4f9be8"><title>import:using-namespace+name: 109 uses in 4 repos (dotted-module); Supported; IMP-PS-018, IMP-PS-027, IMP-PS-028, IMP-PS-032</title></rect>
 <rect x="79.6" y="401.7" width="13.6" height="56.3" rx="2" fill="#e5534b"><title>import:requires: 75 uses in 1 repos (dotted-module); Known gap; IMP-PS-016</title></rect>
 <rect x="95.3" y="410.3" width="13.6" height="47.7" rx="2" fill="#4f9be8"><title>import:dot-source+script-dir: 39 uses in 4 repos (path-with-dirs); Supported; IMP-PS-002</title></rect>
 <rect x="110.9" y="414.6" width="13.6" height="43.4" rx="2" fill="#4f9be8"><title>import:import-module+name: 28 uses in 1 repos (bare-name); Supported; IMP-PS-024, IMP-PS-025</title></rect>

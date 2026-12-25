@@ -209,7 +209,7 @@ jobs:
         run: |
           cd gitgalaxy
           tests/tools/ci_retry.sh 4 10 -- pip wheel "./[translator]" -w "$RUNNER_TEMP/wheelhouse"
-          pip install --no-index --find-links "$RUNNER_TEMP/wheelhouse" tree-sitter-language-pack
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
           tests/tools/ci_retry.sh 4 10 -- python -c "from tree_sitter_language_pack import get_parser; get_parser('cobol')"
           python scripts/check_assess_install.py --wheelhouse "$RUNNER_TEMP/wheelhouse" --estates "$GITGALAXY_MAINFRAME_CORPORA"
         shell: bash

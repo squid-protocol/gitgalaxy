@@ -54,7 +54,6 @@ def _numeric_test(cond: Any) -> tuple[E.Ref, bool] | None:
 class _Guarded(F._Flow):
     def __init__(self, proc: Any, records: list, senders: set[F.Byte], flag: tuple[Any, Any] | None) -> None:
         super().__init__(proc, records)
-        self.start = frozenset()
         self.senders = senders  # the bytes a conditional fact is worth holding for
         self.item: Any
         self.cond: Any  # its 88 name
@@ -227,7 +226,7 @@ def screen_moves(proc: Any, records: list) -> set[int]:
         proven: set[int] = set()
         for flag in flags.values():
             flow = _Guarded(proc, records, senders, flag)
-            flow.walk(0, len(proc.paragraphs), flow.start)
+            flow.walk(0, len(proc.paragraphs), frozenset())  # nothing is digits at the start
             proven |= {key for key, ok in flow.proven.items() if ok}
     except (F._Refuse, RecursionError):
         return set()

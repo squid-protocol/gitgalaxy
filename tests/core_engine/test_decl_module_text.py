@@ -136,5 +136,12 @@ def test_swift_preview_closure_is_not_the_modules_when_the_safe_stream_blanked_i
     assert not module_text(text, safe, "swift").strip()
 
 
-def test_swift_module_text_is_bounded_on_an_unclosed_run():
-    assert_cpu_below(lambda: module_text("let a = (\n" * 20000, "let a = (\n" * 20000, "swift"), REDOS_LIMIT_S)
+@pytest.mark.parametrize(
+    "unit",
+    ["let (\n", "var a[\n", "var a<\n", "let a = (\n", "let a +\n", "let a\n+ "],
+    ids=["paren", "square", "angle", "value-paren", "trailing-operator", "leading-operator"],
+)
+def test_swift_module_text_is_linear_on_unbalanced_input(unit):
+    # a few hundredths of a second when linear; a scan to the end from every binding takes seconds
+    text = unit * 8000
+    assert_cpu_below(lambda: module_text(text, text, "swift"), REDOS_LIMIT_S, what="swift module text")

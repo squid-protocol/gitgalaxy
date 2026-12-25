@@ -25,6 +25,7 @@ newlines are kept. Tcl and Scheme are read by
 
 from __future__ import annotations
 
+import heapq
 import re
 
 from gitgalaxy.core import command_module_text
@@ -372,23 +373,29 @@ def _swift_end(safe: str, start: int) -> int:
     return len(safe)
 
 
-def _swift_value(safe: str, start: int) -> tuple[int, int] | None:
-    """The span of the initialiser of the binding whose pattern starts at `start`, or None (no `=`: computed)."""
-    depth = 0
-    for i in range(start, len(safe)):
-        ch = safe[i]
+def _swift_assignments(safe: str, starts: list[int]) -> dict[int, int]:
+    """For each binding pattern starting at a `starts` index (ascending) that has an initialiser, the index of its `=`.
+    A binding with none is computed. One pass answers all of them: a scan per binding is quadratic on unbalanced input."""
+    found: dict[int, int] = {}
+    pending: list[tuple[int, int]] = []  # (-depth at its start, start): the deepest is answered first
+    depth = waiting = 0
+    for i, ch in enumerate(safe):
+        while waiting < len(starts) and starts[waiting] == i:
+            heapq.heappush(pending, (-depth, i))
+            waiting += 1
         if ch in "([<":
             depth += 1
         elif ch in ")]" or (ch == ">" and safe[i - 1] != "-"):
             depth -= 1
-        elif ch in "{};" or (ch == "\n" and depth <= 0 and not _swift_line_continues(safe, i)):
-            return None
-        elif ch == "=" and depth <= 0:
-            value = i + 1
-            while value < len(safe) and safe[value].isspace():
-                value += 1
-            return value, _swift_end(safe, value)
-    return None
+        elif ch in "{};":
+            pending.clear()
+        elif pending and (ch == "=" or (ch == "\n" and not _swift_line_continues(safe, i))):
+            # it ends every binding that opened at least as deep as here
+            while pending and -pending[0][0] >= depth:
+                start = heapq.heappop(pending)[1]
+                if ch == "=":
+                    found[start] = i
+    return found
 
 
 def _swift_type_scopes(safe: str) -> list[tuple[int, int]]:
@@ -420,15 +427,17 @@ def _swift_type_scopes(safe: str) -> list[tuple[int, int]]:
 
 def _swift_spans(safe: str) -> list[tuple[int, int]]:
     spans: list[tuple[int, int]] = []
+    bindings = [m for a, b in _swift_type_scopes(safe) for m in _SWIFT_BINDING.finditer(safe, a, b)]
+    assignments = _swift_assignments(safe, [m.end() for m in bindings])
     reach = 0
-    for a, b in _swift_type_scopes(safe):
-        for m in _SWIFT_BINDING.finditer(safe, a, b):
-            if m.start() < reach:
-                continue
-            span = _swift_value(safe, m.end())
-            if span is not None:
-                reach = span[1]
-                spans.append(span)
+    for m in bindings:
+        if m.start() < reach or m.end() not in assignments:
+            continue
+        value = assignments[m.end()] + 1
+        while value < len(safe) and safe[value].isspace():
+            value += 1
+        reach = _swift_end(safe, value)
+        spans.append((value, reach))
     # file-level statements: walk the depth-0 statements one by one, jumping over each
     pos = 0
     while pos < len(safe):

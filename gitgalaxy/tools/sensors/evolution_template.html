@@ -110,6 +110,10 @@ td.num, th.num { text-align: right; padding-right: 14px; }
 .tablewrap td:nth-child(2) { word-break: break-word; font-size: 12.5px; color: var(--fg2); }
 #checkTable td:nth-child(2) { word-break: normal; font-size: 13.5px; color: var(--fg); min-width: 160px; }
 .inbar { display: inline-block; height: 8px; border-radius: 2px; background: var(--s1); vertical-align: middle; }
+.hop { display: grid; grid-template-columns: 165px 1fr 84px; gap: 8px 12px; align-items: center; font-size: 13px; color: var(--fg2); }
+.hoptrack { position: relative; height: 14px; background: var(--grid); border-radius: 3px; }
+.hoptrack div { position: absolute; left: 0; top: 0; bottom: 0; background: var(--s1); border-radius: 3px; }
+.hoptrack u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--fg); text-decoration: none; }
 .example {
   background: var(--grid); border-radius: 8px; padding: 12px 14px;
   font-size: 14px; color: var(--fg2); display: grid; gap: 4px; max-width: 80ch;
@@ -216,6 +220,7 @@ footer { color: var(--fg3); font-size: 12.5px; max-width: 80ch; }
 <section id="growth" hidden>
   <div class="sec-head"><h2 data-base="Growth">Growth</h2><span class="chip strong"><i></i>Strong · from the scans</span></div>
   <div class="fig"><h3>How big the code base is</h3><div class="box tall" id="cSize" role="img" aria-label="Functions in the code base per scan"></div><p class="cap">Functions found by the scan at each snapshot.</p></div>
+  <div class="fig" id="gifFig" hidden><h3>The call graph over time</h3><img id="gifImg" alt="Animation of the call graph growing over the scans" style="max-width:100%;border-radius:8px;border:1px solid var(--line)"><p class="cap">Call graph animation embedded offline from the provided GIF (capped at 9 MB).</p></div>
   <div class="stack">
     <div class="fig" id="birthsFig" hidden><h3>What the growth is made of</h3><div class="box" id="cBirths" role="img" aria-label="New and removed functions per scan"></div><div class="legend"><span><i style="background:var(--s1)"></i>New code</span><span><i style="background:var(--s4b)"></i>Moved in</span><span><i style="background:var(--s2)"></i>Removed</span><span><i style="background:var(--s4)"></i>Moved out</span></div><p class="cap">Above zero: new functions. Below: removed functions. "Moved" means the same name reappears in another file.</p></div>
     <div class="fig" id="langFig" hidden><h3>Language mix over time</h3><div class="spectrum-wrap"><div class="box tall" id="cLang" role="img" aria-label="Share of code lines by language over time"></div><div class="side-legend" id="langLegend"></div></div><p class="cap">Share of code lines by language at each scan (eight largest today; rest grouped).</p></div>
@@ -288,6 +293,7 @@ footer { color: var(--fg3); font-size: 12.5px; max-width: 80ch; }
   <div id="repairsEmpty" class="empty" hidden></div>
   <div class="grid2" id="repairsGrid">
     <div class="fig"><h3>How long fixes took</h3><div class="box" id="cLag" role="img" aria-label="Histogram of time from cause to fix"></div><p class="cap" id="lagCap"></p></div>
+    <div class="fig" id="hopFig" hidden><h3>How close fixes land to the change that caused them</h3><div class="hop" id="hops"></div><p class="cap">Compared with same-sized functions in the same file (95% bootstrap CI). The vertical line is 1.0 (chance); 2.0 means twice as likely as chance.</p></div>
   </div>
   <div class="fig" id="causeFig">
     <h3>What kind of change caused the fixes</h3>
@@ -523,9 +529,23 @@ if (!DATA.pairs || DATA.pairs < 30) {
       : `${pct(otherShare)} fit no verb.`);
 
   const sf = DATA.same_function_overall;
+  if (DATA.radius) {
+    const lab = { either1: "Within 1 call, any direction", either2: "Within 2 calls", callers1: "Callers (1 call)", callees1: "Callees (1 call)" };
+    const hs = ["either1", "either2", "callers1", "callees1"].map(k => [lab[k], DATA.radius[k]]).filter(h => h[1]);
+    if (hs.length) {
+      el("hopFig").hidden = false;
+      el("hops").innerHTML = hs
+        .map(
+          ([l, h]) =>
+            `<span>${esc(l)}</span><div class="hoptrack"><div style="width:${((100 * Math.min(h.ratio, 2.6)) / 2.6).toFixed(1)}%"></div><u style="left:${(100 / 2.6).toFixed(1)}%"></u></div><b style="color:var(--fg)">${h.ratio.toFixed(2)}x</b>`
+        )
+        .join("");
+    }
+  }
   el("example").innerHTML =
     `<div><code>Day 1</code> function B changes.</div>` +
-    `<div><code>Later</code> a bug appears (median ${Math.round(DATA.lag_median_days)} days here). The fix edits B itself in ${esc(pct(sf))} of the cases in this repository.</div>`;
+    `<div><code>Later</code> a bug appears (median ${Math.round(DATA.lag_median_days)} days here). The fix edits B itself in ${esc(pct(sf))} of the cases in this repository.</div>` +
+    (DATA.radius && DATA.radius.either2 ? `<div>When it does not, the fix is about ${DATA.radius.either2.ratio.toFixed(1)} times as likely as chance to land within two calls of B.</div>` : "");
 
   const rows = DATA.cause_types
     .filter(r => r.cause !== "other" && r.pairs >= 30 && r.same_function != null)
@@ -692,6 +712,10 @@ if (HB && HB.now && HB.now.callers && HB.now.callers.length) {
 
 if (lastQ) {
   el("growth").hidden = false;
+  if (DATA.gif_data_uri) {
+    el("gifFig").hidden = false;
+    el("gifImg").src = DATA.gif_data_uri;
+  }
   if (Q.length >= 2) {
     el("birthsFig").hidden = false;
     const births = Q.slice(1).reduce((a, q) => a + (q.births_new_code || 0), 0);

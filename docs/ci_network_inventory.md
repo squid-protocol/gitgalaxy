@@ -15,17 +15,17 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 | node-packages | 4 | 0 | 0 | 0 | 0 |
 | toolchain | 1 | 0 | 0 | 0 | 0 |
 | docker | 4 | 0 | 0 | 0 | 10 |
-| maven-gradle | 10 | 0 | 0 | 0 | 0 |
+| maven-gradle | 11 | 0 | 0 | 0 | 0 |
 | git-fetch | 26 | 0 | 0 | 0 | 1 |
 | gh-download | 1 | 0 | 0 | 0 | 0 |
 | gh-api | 20 | 0 | 0 | 0 | 9 |
 | grammar | 11 | 0 | 0 | 0 | 0 |
 | artifact-upload | 0 | 15 | 0 | 28 | 0 |
 | artifact-download | 0 | 12 | 0 | 9 | 0 |
-| cache | 0 | 61 | 0 | 93 | 0 |
+| cache | 0 | 62 | 0 | 98 | 0 |
 | setup-toolchain | 0 | 0 | 0 | 85 | 0 |
-| tool-entry | 0 | 0 | 59 | 0 | 0 |
-| **total** | 141 | 88 | 59 | 215 | 20 |
+| tool-entry | 0 | 0 | 64 | 0 | 0 |
+| **total** | 142 | 89 | 64 | 220 | 20 |
 
 ## Bare steps (the shrink-only backlog)
 

@@ -97,6 +97,7 @@ from gitgalaxy.core.receiver_types import (
     js_shadowed_heads,
     js_type_namespaces,
     objc_receiver_types,
+    rust_receiver,
 )
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
 from gitgalaxy.core.return_types import (
@@ -8091,6 +8092,8 @@ class StructuralExtractor:
                         func.setdefault("calls_out_arg_types", {})[func["name"]] = self_types
                 if impl_owner is not None:
                     func["parent_class_name"] = impl_owner
+                    if func.get("return_type") == "Self":
+                        func["return_type"] = impl_owner  # #11127: `fn new() -> Self` returns the impl's type
                 if main_mixins and func.get("calls_out_to") and (innermost_cls is None or func.get("calls_only")):
                     func.setdefault("calls_out_receiver_types", {})["@mixins"] = " ".join(main_mixins)
                 if self.primary_lang_id in _RUBYISH:
@@ -17483,6 +17486,9 @@ class StructuralExtractor:
                         and _on_string_literal(safe_block, callee_pos)
                     ):
                         marked = "String"  # #11127: `"abc".length()` is java.lang.String's, never a repo method
+                    if marked == "<expr>" and self.primary_lang_id == "rust":
+                        # #11127: `(*p).f()`, `xs[0].f()`, `"s".f()` are expressions with a known name or type
+                        marked = rust_receiver(safe_block, callee_pos, typing_text or safe_block) or marked
                     if marked not in seen:
                         seen.append(marked)
                     if not is_decl:

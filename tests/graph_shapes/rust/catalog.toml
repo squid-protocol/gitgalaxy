@@ -956,10 +956,8 @@ id = "CALL-RS-022"
 kind = "call"
 title = "method called on an indexed element"
 shape = "call:other+in-fn"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["src/lib.rs:go -> src/pump.rs:run"]
-observed = ["src/lib.rs:go -> src/motor.rs:run"]
 [case.files]
 "src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pumps: &[Pump]) {\n    pumps[0].run();\n}\n"
 "src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
@@ -970,10 +968,8 @@ id = "CALL-RS-023"
 kind = "call"
 title = "method called on a parenthesised dereference"
 shape = "call:other+in-fn"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["src/lib.rs:go -> src/pump.rs:run"]
-observed = ["src/lib.rs:go -> src/motor.rs:run"]
 [case.files]
 "src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pump: &Pump) {\n    (*pump).run();\n}\n"
 "src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
@@ -984,10 +980,8 @@ id = "CALL-RS-024"
 kind = "call"
 title = "trait method called on a string literal"
 shape = "call:other+in-fn"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["src/lib.rs:go -> src/wail.rs:shout"]
-observed = ["src/lib.rs:go -> src/shout.rs:shout"]
 [case.files]
 "src/lib.rs" = "mod shout;\nmod wail;\nuse crate::shout::Shout;\n\npub fn go() {\n    \"hi\".shout();\n}\n"
 "src/shout.rs" = "pub trait Shout {\n    fn shout(&self);\n}\n"
@@ -1020,10 +1014,8 @@ id = "CALL-RS-027"
 kind = "call"
 title = "method called on a typed closure parameter"
 shape = "call:selector+in-closure"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["src/lib.rs:go -> src/pump.rs:run"]
-observed = ["src/lib.rs:go -> src/motor.rs:run"]
 [case.files]
 "src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pumps: &[Pump]) {\n    pumps.iter().for_each(|m: &Pump| m.run());\n}\n"
 "src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
@@ -1034,10 +1026,8 @@ id = "CALL-RS-028"
 kind = "call"
 title = "method called on an element of a typed slice inside a closure"
 shape = "call:selector+in-closure"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["src/lib.rs:go -> src/pump.rs:run"]
-observed = ["src/lib.rs:go -> src/motor.rs:run"]
 [case.files]
 "src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pumps: &[Pump]) {\n    pumps.iter().for_each(|m| m.run());\n}\n"
 "src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
@@ -1091,10 +1081,8 @@ id = "CALL-RS-033"
 kind = "call"
 title = "method chained on an associated function inside a closure"
 shape = "call:chained+in-closure"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["src/lib.rs:go -> src/pump.rs:new", "src/lib.rs:go -> src/pump.rs:run"]
-observed = ["src/lib.rs:go -> src/motor.rs:run", "src/lib.rs:go -> src/pump.rs:new"]
 [case.files]
 "src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(xs: &[u8]) {\n    xs.iter().for_each(|_| Pump::new().run());\n}\n"
 "src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn new() -> Self {\n        Motor\n    }\n    pub fn run(&self) {}\n}\n"
@@ -1181,10 +1169,8 @@ id = "CALL-RS-041"
 kind = "call"
 title = "builder chain whose last call spans lines"
 shape = "call:chained+in-fn+multiline"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["src/lib.rs:go -> src/pump.rs:new", "src/lib.rs:go -> src/pump.rs:run"]
-observed = ["src/lib.rs:go -> src/motor.rs:run", "src/lib.rs:go -> src/pump.rs:new"]
 [case.files]
 "src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go() {\n    Pump::new().run(\n        1,\n        2,\n    );\n}\n"
 "src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn new() -> Self {\n        Motor\n    }\n    pub fn run(&self, _a: u8, _b: u8) {}\n}\n"
@@ -1195,10 +1181,8 @@ id = "CALL-RS-042"
 kind = "call"
 title = "method chained on a method result across lines"
 shape = "call:chained+in-fn+multiline"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["src/lib.rs:go -> src/pump.rs:gear", "src/lib.rs:go -> src/pump.rs:run"]
-observed = ["src/lib.rs:go -> src/motor.rs:run", "src/lib.rs:go -> src/pump.rs:gear"]
 [case.files]
 "src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(p: &Pump) {\n    p.gear().run(\n        1,\n        2,\n    );\n}\n"
 "src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn gear(&self) -> Self {\n        Motor\n    }\n    pub fn run(&self, _a: u8, _b: u8) {}\n}\n"
@@ -1221,10 +1205,54 @@ id = "CALL-RS-044"
 kind = "call"
 title = "a std turbofish method is not the repository method of the same name"
 shape = "call:selector+in-fn+turbofish"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = []
-observed = ["src/lib.rs:go -> src/pump.rs:parse"]
 [case.files]
 "src/lib.rs" = "mod pump;\n\npub fn go(s: &str) -> Option<u32> {\n    s.parse::<u32>().ok()\n}\n"
 "src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn parse<T: Default>(&self) -> T {\n        T::default()\n    }\n}\n"
+
+[[case]]
+id = "CALL-RS-045"
+kind = "call"
+title = "method called on a for loop variable over a borrowed vector"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pumps: Vec<Pump>) {\n    for p in &pumps {\n        p.run();\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-046"
+kind = "call"
+title = "method called on a parenthesised mutable reborrow"
+shape = "call:other+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pump: &mut Pump) {\n    (&mut *pump).run();\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-047"
+kind = "call"
+title = "extension trait method of str on a typed str parameter"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:shout@5"]
+[case.files]
+"src/lib.rs" = "mod pump;\nuse crate::pump::Loud;\n\npub fn go(s: &str) {\n    s.shout();\n}\n"
+"src/pump.rs" = "pub trait Loud {\n    fn shout(&self);\n}\nimpl Loud for str {\n    fn shout(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-048"
+kind = "call"
+title = "a primitive integer method is not the repository method of the same name"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "mod pump;\n\npub fn go(n: u32) -> u32 {\n    n.rotate()\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn rotate(&self) -> u32 {\n        0\n    }\n}\n"

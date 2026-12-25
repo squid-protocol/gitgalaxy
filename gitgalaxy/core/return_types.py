@@ -377,7 +377,8 @@ def _extract_rust(text: str, parent_class: str | None) -> str | None:
     rm = re.match(r"[ \t]*->[ \t]*([^\n{;]{1,200}?)(?:[ \t]+\bwhere\b|[ \t]*\{|[ \t]*;|\n)", tail)
     if not rm:
         return None
-    return _normalize_type(rm.group(1), parent_class)
+    # `Self` stays written when no owner is known yet: the detector names it from the `impl` block
+    return _normalize_type(rm.group(1), parent_class or "Self")
 
 
 def _extract_kotlin(text: str, parent_class: str | None) -> str | None:

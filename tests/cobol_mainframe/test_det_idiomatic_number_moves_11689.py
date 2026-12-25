@@ -131,7 +131,6 @@ def test_an_integer_constant_into_binary(sender: str, receiver: str, plain: str)
         "Cobol.move(f_Z, f_P, CS);",
         "Cobol.move(pack_g(), f_H, CS);",
         "Cobol.move(BigDecimal.valueOf(f_long), f_S, CS);",  # an overpunched sign
-        "Cobol.move(BigDecimal.valueOf(f_long), f_L, CS);",  # a lifted item into a signed one
         "Cobol.move(BigDecimal.valueOf(f_long), f_F, CS);",  # decimal places
         "Cobol.move(BigDecimal.valueOf(f_long), f_X, CS);",  # past a long
         "Cobol.move(BigDecimal.valueOf(f_long), f_P, CS);",
@@ -186,6 +185,7 @@ IN_P = "Field.packed(s, base + 9, 7, 0, true)"
     [
         ("BigDecimal.valueOf(f_long)", "f_Z", "moveWhole(f_long, f_Z, 9999);", I._MOVE_WHOLE_VALUE_HELPER),
         ("BigDecimal.valueOf(f_int)", IN_Z, f"moveWhole(f_int, {IN_Z}, 9999);", I._MOVE_WHOLE_VALUE_HELPER),
+        ("BigDecimal.valueOf(f_long)", "f_L", "moveSigned(f_long, f_L, 9999);", I._MOVE_SIGNED_VALUE_HELPER),
         ("f_H", "f_W.at(2)", "moveWhole(f_H, f_W.at(2), 999999999);", I._MOVE_WHOLE_ITEM_HELPER),
         ("f_P", "f_Z", "moveWhole(f_P, f_Z, 9999);", I._MOVE_WHOLE_ITEM_HELPER),
         (IN_P, IN_Z, f"moveWhole({IN_P}, {IN_Z}, 9999);", I._MOVE_WHOLE_ITEM_HELPER),
@@ -468,7 +468,7 @@ __HELPERS__
         }
     }
 
-    static void values(Make to, Make binary, long min, long max, String what) {
+    static void values(Make to, Make leading, Make binary, long min, long max, String what) {
         long[] values = {0, 1, -1, max, max + 1, -max, -max - 1, Long.MAX_VALUE, Long.MIN_VALUE};
         for (long v : values) {
             String runtime = outcome(new byte[0], to, to, (a, b) -> Cobol.move(BigDecimal.valueOf(v), b, CS));
@@ -477,6 +477,9 @@ __HELPERS__
             runtime = outcome(new byte[0], binary, binary, (a, b) -> Cobol.move(BigDecimal.valueOf(v), b, CS));
             plain = outcome(new byte[0], binary, binary, (a, b) -> moveBinary(v, b, min, max));
             if (!runtime.equals(plain)) throw new AssertionError(what + " binary " + v);
+            runtime = outcome(new byte[0], leading, leading, (a, b) -> Cobol.move(BigDecimal.valueOf(v), b, CS));
+            plain = outcome(new byte[0], leading, leading, (a, b) -> moveSigned(v, b, max));
+            if (!runtime.equals(plain)) throw new AssertionError(what + " signed value " + v);
         }
     }
 
@@ -504,7 +507,7 @@ __HELPERS__
             Make leading = (s, at) -> Field.zoned(s, at, held, 0, true, true, true);
             for (boolean signed : new boolean[] {false, true}) {
                 Make binary = (s, at) -> Field.binary(s, at, held, 0, signed, false);
-                values(unsigned, binary, signed ? -top : 0, top, mode + " values " + m + " " + signed);
+                values(unsigned, leading, binary, signed ? -top : 0, top, mode + " values " + m + " " + signed);
             }
             for (int n : new int[] {1, 4, 5, 9, 10, 15, 18}) {
                 for (boolean signed : new boolean[] {false, true}) {
@@ -526,7 +529,7 @@ __HELPERS__
 
 def test_the_whole_number_helpers_write_what_the_runtime_writes(tmp_path) -> None:
     helpers = I._MOVE_WHOLE_VALUE_HELPER + I._MOVE_WHOLE_ITEM_HELPER
-    helpers += I._MOVE_SIGNED_HELPER + I._MOVE_BINARY_VALUE_HELPER
+    helpers += I._MOVE_SIGNED_HELPER + I._MOVE_SIGNED_VALUE_HELPER + I._MOVE_BINARY_VALUE_HELPER
     assert _run_java(tmp_path, "Whole", WHOLE.replace("__HELPERS__", helpers)) == "same true"
 
 

@@ -1395,6 +1395,15 @@ _MOVE_SIGNED_HELPER = """
         } else Cobol.move(from, to, CS);
     }
 """
+_MOVE_SIGNED_VALUE_HELPER = """
+    /** A whole number into a DISPLAY integer with a leading separate sign that holds -`max`..`max`. */
+    private static void moveSigned(long value, Field to, long max) {
+        if (value >= -max && value <= max) {
+            String sign = value < 0 ? "-" : "+";
+            to.putRaw((sign + Long.toString(max + 1 + Math.abs(value)).substring(1)).getBytes(CS));
+        } else Cobol.move(BigDecimal.valueOf(value), to, CS);
+    }
+"""
 _MOVE_BINARY_VALUE_HELPER = """
     /** A whole number into a binary item; a value outside `min`..`max`, its PICTURE, takes the MOVE's rule. */
     private static void moveBinary(long value, Field to, long min, long max) {
@@ -1473,9 +1482,9 @@ def plain_number_move(java: str) -> tuple[str, int]:
     long.
 
     A whole number into a DISPLAY integer of up to 18 digits writes its digits when the PICTURE holds the value:
-    ``moveWhole(a, b, max)`` into an unsigned one, where ``a`` is a lifted ``long`` / ``int`` item (the
-    ``BigDecimal.valueOf`` goes) or a binary or packed integer, and ``moveSigned(a, b, max)`` for a binary integer into
-    a signed one with a leading separate sign. A lifted item into a binary one is ``moveBinary(a, b, min, max)``.
+    ``moveWhole(a, b, max)`` into an unsigned one, and ``moveSigned(a, b, max)`` into a signed one with a leading
+    separate sign. ``a`` is a lifted ``long`` / ``int`` item (the ``BigDecimal.valueOf`` goes) or a binary integer
+    (unsigned receivers also take a packed one). A lifted item into a binary one is ``moveBinary(a, b, min, max)``.
     Other values call ``Cobol.move``. Kept: receivers with decimal places, scaling, an overpunched or trailing sign or
     editing, and a packed sender into a signed item (its negative zero keeps the sign).
 
@@ -1502,10 +1511,8 @@ def plain_number_move(java: str) -> tuple[str, int]:
             return None
         top = _long_literal(10 ** to[0] - 1)
         if name is not None:
-            if signed:
-                return None
-            whole.add(_MOVE_WHOLE_VALUE_HELPER)
-            return f"moveWhole({name}, {receiver}, {top})"
+            whole.add(_MOVE_SIGNED_VALUE_HELPER if signed else _MOVE_WHOLE_VALUE_HELPER)
+            return f"{'moveSigned' if signed else 'moveWhole'}({name}, {receiver}, {top})"
         source = _integer_binary_receiver(sender, declared)
         if source is None:
             size = None if signed else _integer_packed_item(sender, packed)
@@ -1581,6 +1588,7 @@ def plain_number_move(java: str) -> tuple[str, int]:
         _MOVE_WHOLE_VALUE_HELPER,
         _MOVE_WHOLE_ITEM_HELPER,
         _MOVE_SIGNED_HELPER,
+        _MOVE_SIGNED_VALUE_HELPER,
         _MOVE_BINARY_VALUE_HELPER,
     ):
         signature = helper.partition("private ")[2].partition(" to, ")[0]

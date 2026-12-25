@@ -2927,7 +2927,7 @@ expect = ["app.ts:main -> b.ts:make"]
 id = "CALL-TS-198"
 kind = "call"
 title = "a member of an object reached through a namespace import"
-shape = "call:attribute"
+shape = "call:dotted-attribute"
 status = "supported"
 expect = ["app.ts:main -> b.ts:make"]
 [case.files]
@@ -2952,7 +2952,7 @@ expect = ["app.ts:main -> b.ts:make"]
 id = "CALL-TS-200"
 kind = "call"
 title = "a namespace member that lacks the method draws no edge to another object's"
-shape = "call:attribute"
+shape = "call:dotted-attribute"
 status = "supported"
 expect = []
 [case.files]

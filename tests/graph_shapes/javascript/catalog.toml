@@ -2676,7 +2676,7 @@ expect = ["app.js:main -> b.js:make"]
 id = "CALL-JS-154"
 kind = "call"
 title = "a member of an object reached through a namespace import"
-shape = "call:attribute"
+shape = "call:dotted-attribute"
 status = "supported"
 expect = ["app.js:main -> b.js:make"]
 [case.files]
@@ -2701,7 +2701,7 @@ expect = ["app.js:main -> b.js:make"]
 id = "CALL-JS-156"
 kind = "call"
 title = "a namespace member that lacks the method draws no edge to another object's"
-shape = "call:attribute"
+shape = "call:dotted-attribute"
 status = "supported"
 expect = []
 [case.files]

@@ -117,7 +117,7 @@ def _translate(d: Path, src: str) -> P.Result:
 def test_move_receivers_stay_typed(tmp_path: Path) -> None:
     res = _translate(tmp_path / "t", MOVES)
     typed = set(res.stats["lift_reasons"])
-    assert RECEIVERS <= typed, sorted(RECEIVERS - typed)
+    assert typed >= RECEIVERS, sorted(RECEIVERS - typed)
     assert "Cobol.moveBinary(" in res.java
     # a part that reaches the sign byte is not the item's digits: that move reads the bytes
     assert "WS-SNUM" not in typed

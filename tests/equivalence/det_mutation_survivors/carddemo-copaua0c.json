@@ -84,6 +84,32 @@
    ]
   },
   {
+   "id": "22ef20d12e",
+   "op": "LIT",
+   "line": 832,
+   "before": "case \"CCXREF\" -> new DetCics.Store<CardXrefRecord>(cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), e -> task.write(\"CCXREF\", () -> cardXrefRecordRepository.save(e)), e -> task.write(\"CCXREF\", () -> cardXrefRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withLengths(CicsTask.recordLengths(\"CardXrefRecord\"));",
+   "after": "case \"CCXREF\" -> new DetCics.Store<CardXrefRecord>(cardXrefRecordRepository::findAll, e -> e.toRecord(CS), b -> CardXrefRecord.fromRecord(b, CS), e -> task.write(\"CCXREF\", () -> cardXrefRecordRepository.save(e)), e -> task.write(\"XCXREF\", () -> cardXrefRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> cardXrefRecordRepository.findById(id_CardXrefRecord(rec))).withLengths(CicsTask.recordLengths(\"CardXrefRecord\"));",
+   "verdict": "unreachable",
+   "reason": "The changed name is passed to task.write inside the CCXREF store's save lambda; COPAUA0C only reads the card cross-reference file and never writes or deletes a record.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "933e7f82e7",
+   "op": "LIT",
+   "line": 833,
+   "before": "case \"CUSTDAT\" -> new DetCics.Store<CustomerRecord>(customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), e -> task.write(\"CUSTDAT\", () -> customerRecordRepository.save(e)), e -> task.write(\"CUSTDAT\", () -> customerRecordRepository.delete(e)), 0, 9, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec))).withLengths(CicsTask.recordLengths(\"CustomerRecord\"));",
+   "after": "case \"CUSTDAT\" -> new DetCics.Store<CustomerRecord>(customerRecordRepository::findAll, e -> e.toRecord(CS), b -> CustomerRecord.fromRecord(b, CS), e -> task.write(\"CUSTDAT\", () -> customerRecordRepository.save(e)), e -> task.write(\"XUSTDAT\", () -> customerRecordRepository.delete(e)), 0, 9, CS).withFindById(rec -> customerRecordRepository.findById(id_CustomerRecord(rec))).withLengths(CicsTask.recordLengths(\"CustomerRecord\"));",
+   "verdict": "unreachable",
+   "reason": "The changed name is passed to task.write inside the CUSTDAT store's save lambda; COPAUA0C only reads the customer file and never writes or deletes a record.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
    "id": "e43b93b3e0",
    "op": "DEL",
    "line": 870,
@@ -324,6 +350,19 @@
    ]
   },
   {
+   "id": "9786b3345b",
+   "op": "LIT",
+   "line": 1291,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "unreachable",
+   "reason": "The default arm of the paragraph dispatcher runs only for a paragraph number that does not exist; every perform passes a declared number, so its message text is never built.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
    "id": "e6acb6711c",
    "op": "DEL",
    "line": 1300,
@@ -369,6 +408,129 @@
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d30e1d6af6",
+   "op": "DEL",
+   "line": 1304,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "The program stores nothing into DFHCOMMAREA, so copying it back to the caller before RETURN gives the caller the bytes it already had.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "c76544d8d3",
+   "op": "CON",
+   "line": 1320,
+   "before": "f11_WS_REQUEST_QNAME = Cobol.moveText(f246_MQTM_QNAME, 48, CS);",
+   "after": "f11_WS_REQUEST_QNAME = Cobol.moveText(f246_MQTM_QNAME, 49, CS);",
+   "verdict": "equivalent",
+   "reason": "One extra byte on MOVE MQTM-QNAME appends a trailing space to WS-REQUEST-QNAME, whose only reader moves it into MQOD-OBJECTNAME PIC X(48) and truncates that byte away.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "clock-with-hundredths",
+    "decline-unknown-then-over-limit",
+    "two-new-summaries"
+   ]
+  },
+  {
+   "id": "3145fcc3c0",
+   "op": "DEL",
+   "line": 1754,
+   "before": "Cobol.store(f427_EIBRESP2, BigDecimal.valueOf(read12.resp2()), false, CS);",
+   "after": "/* Cobol.store(f427_EIBRESP2, BigDecimal.valueOf(read12.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "The RESP2 of the customer READ is stored into EIBRESP2 and no statement in the program reads that field.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "b43732fb03",
+   "op": "LIT",
+   "line": 1932,
+   "before": "f298_PA_RL_AUTH_RESP_REASON = \"4300\";",
+   "after": "f298_PA_RL_AUTH_RESP_REASON = \"X300\";",
+   "verdict": "unreachable",
+   "reason": "MOVE '4300' runs only for ACCOUNT-CLOSED, value 'C' of WS-DECLINE-REASON-FLG, and the program only ever puts a space or 'I' into that flag.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "0200f59055",
+   "op": "NEG",
+   "line": 1933,
+   "before": "} else if ((isCardFraud())) {",
+   "after": "} else if (!((isCardFraud()))) {",
+   "verdict": "unreachable",
+   "reason": "Every decline is either a card, account or customer not found (3100) or insufficient funds (4100), so EVALUATE never gets as far as the CARD-FRAUD condition.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "8f19bc2b7d",
+   "op": "NEG",
+   "line": 1939,
+   "before": "} else if (true) {",
+   "after": "} else if (!(true)) {",
+   "verdict": "unreachable",
+   "reason": "WHEN OTHER (9000) needs a decline that is neither a not-found read nor insufficient funds, and the program declines for no third cause.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "3ddbbf8690",
+   "op": "AOR",
+   "line": 2044,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 0, 11, 0, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() - 0, 11, 0, true), CS);",
+   "verdict": "equivalent",
+   "reason": "Subtracting a zero displacement gives the same offset as adding it, so the packed field built over PENDING-AUTH-SUMMARY is the same field.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "clock-with-hundredths",
+    "decline-unknown-then-over-limit",
+    "two-new-summaries"
+   ]
+  },
+  {
+   "id": "a3b79320df",
+   "op": "LIT",
+   "line": 2270,
+   "before": "f60_WS_REQUEST_MQ_FLG = \"C\";",
+   "after": "f60_WS_REQUEST_MQ_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "WS-REQUEST-MQ-FLG is read only by the test for the value 'O' (isWsRequestMqOpen), so the closed marker 'C' and any other letter read alike.",
+   "tried": [
+    "approve-then-decline-same-new-account",
+    "clock-with-hundredths",
+    "decline-unknown-then-over-limit",
+    "two-new-summaries"
+   ]
+  },
+  {
+   "id": "9b64024524",
+   "op": "LIT",
+   "line": 2357,
+   "before": "private boolean isStatusOk() { return (f45_IMS_RETURN_CODE.equals(\"  \") || f45_IMS_RETURN_CODE.equals(\"FW\")); }",
+   "after": "private boolean isStatusOk() { return (f45_IMS_RETURN_CODE.equals(\"  \") || f45_IMS_RETURN_CODE.equals(\"XW\")); }",
+   "verdict": "harness-gap",
+   "reason": "Only the DL/I status FW tells 'FW' from 'XW' in the status-OK condition, and the DL/I fault injector refuses FW as a status to plant.",
+   "tried": [
+    "clock-with-hundredths",
+    "two-new-summaries"
    ]
   }
  ]

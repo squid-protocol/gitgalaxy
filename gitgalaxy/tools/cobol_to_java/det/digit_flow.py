@@ -7,6 +7,8 @@ fresh copy of that storage, so an unsigned DISPLAY integer with a digit VALUE st
 - a MOVE copies the sender's digits byte for byte (an unsigned DISPLAY integer receiver of an all-digit sender is all
   digits); a digit literal or ZERO writes digits; COMPUTE, ADD, SUBTRACT, MULTIPLY and DIVIDE leave their unsigned
   DISPLAY integer receivers digits (with SIZE ERROR: only one that already was);
+- STRING DELIMITED BY SIZE, with no POINTER and no ON OVERFLOW, writes digit senders from the receiver's first byte on
+  and leaves the rest as it was;
 - EXEC CICS FORMATTIME writes digits at the offsets of each date and time text (IBM's formats);
 - paths meet by intersection, loops run to a fixed point, RETURN / GOBACK / STOP RUN / ABEND end a path;
 - a GO TO one later paragraph of the range being performed (or of the program's own fall-through) takes its state
@@ -269,6 +271,41 @@ class _Flow:
             out = out | {b for i, b in enumerate(target[1]) if i in text[1]}
         return state & out if handled else out  # INVREQ writes nothing
 
+    def string(self, s: Any, state: frozenset[Byte], words: list[str]) -> frozenset[Byte]:
+        """STRING from the first byte of a plain item, all of it digits: those bytes are digits, the rest unmoved."""
+        d, own, total = s.data, None, 0
+        ref = d["into"]
+        if d["pointer"] is None and ref.refmod is None:
+            target = self.span(ref)
+            if target is not None and target[0].usage == "DISPLAY" and not target[0].justified:
+                own = target[1]
+        for sources, delim in d["parts"]:
+            for sender in sources:
+                size = self.digits_sent(sender, state) if delim is None else None
+                if size is None:
+                    own = None
+                else:
+                    total += size
+        self.proven[id(s)] = self.proven.get(id(s), True) and own is not None
+        if own is None:
+            return self.forget(state, self.written(s.kind, words))
+        return state | set(own[:total])
+
+    def digits_sent(self, sender: Any, state: frozenset[Byte]) -> int | None:
+        """How many bytes STRING takes from `sender` by SIZE, when every one is a digit; else None."""
+        if isinstance(sender, E.Lit):
+            text = getattr(sender.value, "spelling", sender.value)
+            return len(text) if isinstance(text, str) and text.isdigit() else None
+        if not isinstance(sender, E.Ref):
+            return None
+        source = self.span(sender)
+        if source is None:
+            return None
+        it, own = source
+        if it.section not in _LOCAL or it.usage != "DISPLAY" or it.signed or not all(b in state for b in own):
+            return None
+        return len(own)
+
     def statement(self, s: Any, state: frozenset[Byte], words: list[str]) -> State:
         kind = s.kind
         if "ADDRESS" in words:  # a pointer to storage lets another program write it unnamed
@@ -295,6 +332,8 @@ class _Flow:
         out = state
         if kind in ("COMPUTE", "ARITH"):
             out = self.arithmetic(s, state, words)
+        elif kind == "STRING" and not s.phrases:
+            out = self.string(s, state, words)
         elif kind in _WRITES_NAMED:
             out = self.forget(state, self.written(kind, words))
         elif words[:2] == ["EXEC", "CICS"]:
@@ -399,8 +438,8 @@ class _Flow:
 
 
 def digit_moves(proc: Any, records: list) -> set[int]:
-    """The id() of each MOVE statement of `proc` that, on every path reaching it, leaves digits in every byte it
-    writes. Empty when anything makes the program's paths uncertain."""
+    """The id() of each MOVE or STRING statement of `proc` that, on every path reaching it, leaves digits in every
+    byte it writes. Empty when anything makes the program's paths uncertain."""
     try:
         flow = _Flow(proc, records)
         flow.walk(0, len(proc.paragraphs), flow.start)

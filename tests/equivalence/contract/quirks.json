@@ -1593,6 +1593,30 @@
           "witness": "auth-scan-bound-21st-entry"
         }
       ]
+    },
+    {
+      "id": "one-digit-page-counter-wraps",
+      "title": "The page counter is one digit, so the tenth page is numbered 1",
+      "keep": "Hold the page number to one digit: PF8 from page 9 leaves 0, which the forward read raises to 1 on its first row, so the screen says page 1 and PF7 treats it as the first page. Do not widen the counter, and keep the raise from 0 to 1.",
+      "rulings": [],
+      "sites": [
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/cbl/COCRDLIC.cbl",
+          "line": 237,
+          "text": "10 WS-CA-SCREEN-NUM PIC 9(1).",
+          "case": "carddemo-cardlist",
+          "witness": "pf8-from-page-9-numbers-page-1"
+        },
+        {
+          "corpus": "aws-mainframe-modernization-carddemo",
+          "source": "app/app-transaction-type-db2/cbl/COTRTLIC.cbl",
+          "line": 403,
+          "text": "15 WS-CA-SCREEN-NUM PIC 9(1).",
+          "case": "carddemo-cotrtlic",
+          "witness": "pf8-from-page-9-numbers-page-1"
+        }
+      ]
     }
   ],
   "exempt": {

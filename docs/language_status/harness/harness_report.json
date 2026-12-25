@@ -36,7 +36,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 26
+   "tests": 31
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -45,7 +45,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 39
+   "tests": 44
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -54,7 +54,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 36
+   "tests": 37
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -72,7 +72,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 62
+   "tests": 71
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -81,7 +81,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 56
+   "tests": 58
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -90,7 +90,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 22
+   "tests": 24
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -108,7 +108,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 249
+   "tests": 288
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -117,7 +117,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 38
+   "tests": 42
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -144,7 +144,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 66
+   "tests": 72
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -162,7 +162,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 53
+   "tests": 55
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -1642,7 +1642,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 249
+   "tests": 288
   },
   "carddemo-acctview": {
    "generated": [],
@@ -1653,7 +1653,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 38
+   "tests": 42
   },
   "carddemo-adminmenu": {
    "generated": [],
@@ -1680,7 +1680,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 66
+   "tests": 72
   },
   "carddemo-cardupdate": {
    "generated": [],
@@ -1689,7 +1689,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 53
+   "tests": 55
   },
   "carddemo-cardview": {
    "generated": [],
@@ -1707,7 +1707,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 22,
+   "tests": 24,
    "non_vsam": [
     "mq"
    ]
@@ -1731,7 +1731,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 26,
+   "tests": 31,
    "non_vsam": [
     "ims",
     "mq"
@@ -1746,7 +1746,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 39,
+   "tests": 44,
    "non_vsam": [
     "ims"
    ]
@@ -1756,7 +1756,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 36,
+   "tests": 37,
    "non_vsam": [
     "db2",
     "ims"
@@ -1777,7 +1777,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 62,
+   "tests": 71,
    "non_vsam": [
     "db2"
    ]
@@ -1787,7 +1787,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 56,
+   "tests": 58,
    "non_vsam": [
     "db2"
    ]
@@ -3459,7 +3459,7 @@
     "src/base/cobol_src/XFRFUN.cbl",
     "zBuilder/MortgageApplication/cobol/epscmort.cbl"
    ],
-   "tests_held": 1316
+   "tests_held": 1328
   },
   {
    "cause": "ims",
@@ -3479,7 +3479,7 @@
     "app/app-authorization-ims-db2-mq/cbl/COPAUS0C.cbl",
     "app/app-authorization-ims-db2-mq/cbl/COPAUS1C.cbl"
    ],
-   "tests_held": 101
+   "tests_held": 112
   },
   {
    "cause": "mq",
@@ -3499,16 +3499,16 @@
     "app/app-vsam-mq/cbl/COACCT01.cbl",
     "app/app-vsam-mq/cbl/CODATE01.cbl"
    ],
-   "tests_held": 67
+   "tests_held": 74
   }
  ],
  "jobs": {
-  "cases": 47,
+  "cases": 54,
   "status_counts": {
    "proven": 36,
    "assumed": 11,
    "failed": 0,
-   "not_measured": 0
+   "not_measured": 7
   },
   "jobs": [
    {
@@ -4018,6 +4018,31 @@
     }
    },
    {
+    "case": "carddemo-job-s4-authorizations",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "S4-AUTHORIZATIONS",
+    "steps": 7,
+    "status": "not_measured",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 7
+    },
+    "coverage": {
+     "steps_measured": 4,
+     "paragraphs": {
+      "covered": 91,
+      "live": 92,
+      "pct": 98.9
+     },
+     "branches": {
+      "covered": 245,
+      "total": 254,
+      "pct": 96.5
+     }
+    }
+   },
+   {
     "case": "carddemo-job-s4-billpay",
     "corpus": "aws-mainframe-modernization-carddemo",
     "job": "S4-BILLPAY",
@@ -4046,18 +4071,18 @@
     "case": "carddemo-job-s4-first-day",
     "corpus": "aws-mainframe-modernization-carddemo",
     "job": "S4-FIRST-DAY",
-    "steps": 23,
+    "steps": 25,
     "status": "proven",
     "inputs": {
      "generated": 0,
      "shipped": 1,
-     "fed": 29
+     "fed": 31
     },
     "coverage": {
-     "steps_measured": 11,
+     "steps_measured": 12,
      "paragraphs": {
-      "covered": 163,
-      "live": 163,
+      "covered": 164,
+      "live": 164,
       "pct": 100.0
      },
      "branches": {
@@ -4065,6 +4090,18 @@
       "total": 542,
       "pct": 96.5
      }
+    }
+   },
+   {
+    "case": "carddemo-job-s4-transaction-types",
+    "corpus": "aws-mainframe-modernization-carddemo",
+    "job": "S4-TRANSACTION-TYPES",
+    "steps": 5,
+    "status": "not_measured",
+    "inputs": {
+     "generated": 0,
+     "shipped": 1,
+     "fed": 6
     }
    },
    {
@@ -4275,6 +4312,18 @@
     }
    },
    {
+    "case": "cbsa-job-s4-accounts",
+    "corpus": "cics-banking-sample-application-cbsa",
+    "job": "S4-ACCOUNTS",
+    "steps": 5,
+    "status": "not_measured",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 3
+    }
+   },
+   {
     "case": "genapp-job-genadb2",
     "corpus": "cics-genapp",
     "job": "GENADB2",
@@ -4299,6 +4348,30 @@
     }
    },
    {
+    "case": "genapp-job-s4-db2",
+    "corpus": "cics-genapp",
+    "job": "S4-GENAPP-DB2",
+    "steps": 3,
+    "status": "not_measured",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 14
+    }
+   },
+   {
+    "case": "genapp-job-s4-vsam",
+    "corpus": "cics-genapp",
+    "job": "S4-GENAPP-VSAM",
+    "steps": 3,
+    "status": "not_measured",
+    "inputs": {
+     "generated": 0,
+     "shipped": 2,
+     "fed": 4
+    }
+   },
+   {
     "case": "hcaz-job-hczmdb2-db1s",
     "corpus": "example-health-apis",
     "job": "HCZMDB2",
@@ -4320,6 +4393,30 @@
      "generated": 0,
      "shipped": 0,
      "fed": 0
+    }
+   },
+   {
+    "case": "hcaz-job-s4-patient-db1s",
+    "corpus": "example-health-apis",
+    "job": "S4-PATIENT-DB1S",
+    "steps": 3,
+    "status": "not_measured",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 4
+    }
+   },
+   {
+    "case": "hcaz-job-s4-patient",
+    "corpus": "example-health-apis",
+    "job": "S4-PATIENT",
+    "steps": 3,
+    "status": "not_measured",
+    "inputs": {
+     "generated": 0,
+     "shipped": 0,
+     "fed": 4
     }
    }
   ]

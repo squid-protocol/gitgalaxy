@@ -328,7 +328,7 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 
 ### Input-generation blockers (highest value first)
 
-1. Provide DDL or sample rows for the Db2 tables (generated rows cover only some programs): 66 input(s) in carddemo-copaus1c, carddemo-copaus2c, carddemo-cotrtlic, carddemo-cotrtupc, cbsa-acctctrl, cbsa-bnk1cac, cbsa-bnk1cca, cbsa-bnk1ccs, cbsa-bnk1cra, cbsa-bnk1dac, cbsa-bnk1dcs, cbsa-bnk1tfn, cbsa-bnk1uac, cbsa-custctrl, cbsa-dbcrfun, cbsa-delacc, cbsa-inqacc, cbsa-inqacccu, cbsa-updacc, cbsa-xfrfun, genapp-lgacdb02, genapp-lgacus01, genapp-lgapdb01, genapp-lgdpdb01-generated, genapp-lgdpol01-generated, genapp-lgicdb01, genapp-lgicus01, genapp-lgipdb01, genapp-lgipol01, genapp-lgtestc1, genapp-lgtestp1, genapp-lgtestp2, genapp-lgtestp3, genapp-lgtestp4, genapp-lgucdb01-generated, genapp-lgucus01-generated, genapp-lgupdb01, genapp-lgupol01, health-hcapdb01, health-hcapdb02, health-hcatdb01, health-hcavdb01, health-hcimdb01, health-hcipdb01, health-hcitdb01, health-hcivdb01, health-hcm1bi01, health-hcm1pl01, health-hcmaba01, health-hcmadb01, health-hcmadb02, health-hcmapl01, health-hcmrestw, health-hcp1ba01, health-hcp1bi01, health-hcp1bu01, health-hcp1pl01, health-hcprestw, health-hct1ba01, health-hct1bi01, health-hct1pl01, health-hctrestw, health-hcv1ba01, health-hcv1bi01, health-hcv1pl01, mortgage-cmort. Holds back 1316 tests across 71 programs.
+1. Provide DDL or sample rows for the Db2 tables (generated rows cover only some programs): 66 input(s) in carddemo-copaus1c, carddemo-copaus2c, carddemo-cotrtlic, carddemo-cotrtupc, cbsa-acctctrl, cbsa-bnk1cac, cbsa-bnk1cca, cbsa-bnk1ccs, cbsa-bnk1cra, cbsa-bnk1dac, cbsa-bnk1dcs, cbsa-bnk1tfn, cbsa-bnk1uac, cbsa-custctrl, cbsa-dbcrfun, cbsa-delacc, cbsa-inqacc, cbsa-inqacccu, cbsa-updacc, cbsa-xfrfun, genapp-lgacdb02, genapp-lgacus01, genapp-lgapdb01, genapp-lgdpdb01-generated, genapp-lgdpol01-generated, genapp-lgicdb01, genapp-lgicus01, genapp-lgipdb01, genapp-lgipol01, genapp-lgtestc1, genapp-lgtestp1, genapp-lgtestp2, genapp-lgtestp3, genapp-lgtestp4, genapp-lgucdb01-generated, genapp-lgucus01-generated, genapp-lgupdb01, genapp-lgupol01, health-hcapdb01, health-hcapdb02, health-hcatdb01, health-hcavdb01, health-hcimdb01, health-hcipdb01, health-hcitdb01, health-hcivdb01, health-hcm1bi01, health-hcm1pl01, health-hcmaba01, health-hcmadb01, health-hcmadb02, health-hcmapl01, health-hcmrestw, health-hcp1ba01, health-hcp1bi01, health-hcp1bu01, health-hcp1pl01, health-hcprestw, health-hct1ba01, health-hct1bi01, health-hct1pl01, health-hctrestw, health-hcv1ba01, health-hcv1bi01, health-hcv1pl01, mortgage-cmort. Holds back 1328 tests across 71 programs.
    - carddemo-copaus1c: case input
    - carddemo-copaus2c: case input
    - carddemo-cotrtlic: case input
@@ -395,18 +395,18 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
    - health-hcv1bi01: case input
    - health-hcv1pl01: case input
    - mortgage-cmort: case input
-2. Add IMS segment inputs (not generated yet): 3 input(s) in carddemo-copaua0c, carddemo-copaus0c, carddemo-copaus1c. Holds back 101 tests across 3 programs.
+2. Add IMS segment inputs (not generated yet): 3 input(s) in carddemo-copaua0c, carddemo-copaus0c, carddemo-copaus1c. Holds back 112 tests across 3 programs.
    - carddemo-copaua0c: case input
    - carddemo-copaus0c: case input
    - carddemo-copaus1c: case input
-3. Add an MQ queue model for the input messages (no generated MQ inputs yet): 3 input(s) in carddemo-coacct01, carddemo-codate01, carddemo-copaua0c. Holds back 67 tests across 3 programs.
+3. Add an MQ queue model for the input messages (no generated MQ inputs yet): 3 input(s) in carddemo-coacct01, carddemo-codate01, carddemo-copaua0c. Holds back 74 tests across 3 programs.
    - carddemo-coacct01: case input
    - carddemo-codate01: case input
    - carddemo-copaua0c: case input
 
 ## JCL job streams
 
-- Job cases: 47 (proven 36, assumed 11, failed 0, not measured 0)
+- Job cases: 54 (proven 36, assumed 11, failed 0, not measured 7)
 
 | case | job | steps | status | inputs (gen/ship/fed) | restart |
 |---|---|---|---|---|---|
@@ -437,8 +437,10 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 | carddemo-job-readcust | `READCUST` | 1 | proven | 0/0/0 | - |
 | carddemo-job-readxref | `READXREF` | 1 | proven | 0/0/0 | - |
 | carddemo-job-reprtest | `REPRTEST` | 2 | proven | 0/1/1 | - |
+| carddemo-job-s4-authorizations | `S4-AUTHORIZATIONS` | 7 | not_measured | 0/0/7 | - |
 | carddemo-job-s4-billpay | `S4-BILLPAY` | 8 | assumed | 0/3/11 | - |
-| carddemo-job-s4-first-day | `S4-FIRST-DAY` | 23 | proven | 0/1/29 | - |
+| carddemo-job-s4-first-day | `S4-FIRST-DAY` | 25 | proven | 0/1/31 | - |
+| carddemo-job-s4-transaction-types | `S4-TRANSACTION-TYPES` | 5 | not_measured | 0/1/6 | - |
 | carddemo-job-sorttest | `SORTTEST` | 1 | proven | 0/0/0 | - |
 | carddemo-job-tcatbalf | `TCATBALF` | 1 | proven | 0/0/0 | - |
 | carddemo-job-trancatg | `TRANCATG` | 1 | proven | 0/0/0 | - |
@@ -453,9 +455,14 @@ Counts: proven 98, differs 0, ran, coverage open 34, couldn't run 0, not attempt
 | carddemo-nightly | `POSTTRAN` | 9 | assumed | 0/2/11 | - |
 | cbsa-job-bankdata | `BANKDATA` | 3 | proven | 0/0/1 | - |
 | cbsa-job-btchsql | `BTCHSQL` | 1 | assumed | 0/0/0 | - |
+| cbsa-job-s4-accounts | `S4-ACCOUNTS` | 5 | not_measured | 0/0/3 | - |
 | genapp-job-genadb2 | `GENADB2` | 1 | assumed | 0/0/0 | - |
 | genapp-job-genavsam | `GENAVSAM` | 1 | proven | 0/2/0 | - |
+| genapp-job-s4-db2 | `S4-GENAPP-DB2` | 3 | not_measured | 0/0/14 | - |
+| genapp-job-s4-vsam | `S4-GENAPP-VSAM` | 3 | not_measured | 0/2/4 | - |
 | hcaz-job-hczmdb2-db1s | `HCZMDB2` | 1 | assumed | 0/0/0 | - |
 | hcaz-job-hczmdb2 | `HCZMDB2` | 1 | assumed | 0/0/0 | - |
+| hcaz-job-s4-patient-db1s | `S4-PATIENT-DB1S` | 3 | not_measured | 0/0/4 | - |
+| hcaz-job-s4-patient | `S4-PATIENT` | 3 | not_measured | 0/0/4 | - |
 
 Not listed: 0 non-burned programs (non-burned census programs are counted, never named (mainframe evidence policy)).

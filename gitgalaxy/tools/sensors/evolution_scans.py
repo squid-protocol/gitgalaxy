@@ -74,6 +74,16 @@ def _git_stdout(repo: Path, *args: str) -> tuple[int, str]:
     return res.returncode, decode_bytes(res.stdout)
 
 
+def _name_call_ere(name: str) -> str:
+    """`name(` as a whole word, as a POSIX ERE for `git grep -E`.
+
+    git uses the platform's regex library, and `\\b` is a GNU extension: on macOS it is not a
+    word boundary, so the search finds nothing. Only POSIX syntax is portable here.
+    """
+    literal = re.sub(r"[][\\.^$*+?(){}|]", r"\\\g<0>", name)
+    return rf"(^|[^[:alnum:]_]){literal}\("
+
+
 def _qlabel(ts: int) -> str:
     d = datetime.fromtimestamp(ts, UTC)
     return f"{d.year} Q{(d.month - 1) // 3 + 1}"
@@ -517,7 +527,7 @@ def hubs(
     # (e.g., `log/`, `logs/` per #8708) are not falsely reported as gone.
     for fh in former:
         if repo and fh["gone"]:
-            pat = f"\\b{re.escape(fh['function'])}\\("
+            pat = _name_call_ere(fh["function"])
             rc, grep_out = _git_stdout(repo, "grep", "-n", "-E", "-m1", pat, "HEAD")
             if rc == 0 and grep_out.strip():
                 first_line = grep_out.splitlines()[0]

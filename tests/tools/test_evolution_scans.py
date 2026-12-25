@@ -165,6 +165,26 @@ def test_older_engine_db_missing_columns_degrades_gracefully(tmp_path: Path) -> 
     assert not (tmp_path / "legacy.db-wal").exists()
 
 
+def test_former_hub_pattern_is_portable_ere_and_matches_whole_names(tmp_path: Path) -> None:
+    # macOS git has no `\b` in -E patterns: a backslash may only escape an ERE metacharacter.
+    for name in ("log_emit", "operator+", "~Logger", "a.b$c", "operator[]"):
+        assert not re.search(r"\\[^][\\.^$*+?(){}|]", ES._name_call_ere(name)), name
+
+    _git(tmp_path, "init", "-q")
+    (tmp_path / "a.c").write_text(
+        "int my_log_emit(int x);\nint log_emit2(int x);\nlog_emit(1);\n\tx = log_emit(2);\nT operator+(T a);\n",
+        encoding="utf-8",
+    )
+    _commit(tmp_path, "init", "2020-01-01T00:00:00 +0000")
+
+    def lines(name: str) -> list[str]:
+        out = _git(tmp_path, "grep", "-n", "-E", ES._name_call_ere(name), "HEAD")
+        return [row.split(":")[2] for row in out.splitlines()]
+
+    assert lines("log_emit") == ["3", "4"]
+    assert lines("operator+") == ["5"]
+
+
 def test_multi_snapshot_growth_hubs_former_hub_grep_and_skips_tiny_first_scan(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     repo.mkdir()

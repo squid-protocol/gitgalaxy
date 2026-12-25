@@ -1256,3 +1256,14 @@ expect = []
 [case.files]
 "src/lib.rs" = "mod pump;\n\npub fn go(n: u32) -> u32 {\n    n.rotate()\n}\n"
 "src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn rotate(&self) -> u32 {\n        0\n    }\n}\n"
+
+[[case]]
+id = "CALL-RS-049"
+kind = "call"
+title = "an external type's default() does not type the value as a repository type"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = []
+[case.files]
+"src/lib.rs" = "mod pump;\n\npub fn go() {\n    let values = ValueList::default();\n    values.push(1);\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn push(&self, v: u32) {}\n}\nimpl Default for Pump {\n    fn default() -> Self {\n        Pump\n    }\n}\n"

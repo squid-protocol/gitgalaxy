@@ -4349,7 +4349,12 @@ def resolve_calls(
                         if ret_scope is not None:
                             typed_scope[q] = ret_scope
             for q, call_expr in (func.get("calls_out_call_assigns") or {}).items():
-                if q not in typed and call_expr:
+                # #11127: Rust's `X::default()` is an `X` even outside the repo, not what a repo `default` returns
+                if (
+                    q not in typed
+                    and call_expr
+                    and not (lang == "rust" and str(receiver_types.get(q, ""))[:1].isupper())
+                ):
                     ret_hit = _resolve_call_return_type(
                         str(call_expr),
                         index,

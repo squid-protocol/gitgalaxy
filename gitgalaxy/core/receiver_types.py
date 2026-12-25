@@ -232,7 +232,9 @@ def rust_receiver(text: str, pos: int, typing_text: str) -> str | None:
         r"[ \t]*+(?:(?:&[ \t]*+(?:mut[ \t]++)?|\*)[ \t]*+){1,4}+([a-z_]\w{0,63}+(?:\.[a-z_]\w{0,63}+){0,2})[ \t]*+",
         inner,
     )
-    return m.group(1) if m else None
+    if not m or (m.group(1) == "self" and inner.count("*") > 1):
+        return None  # `(**self)` in `impl .. for &mut T` is the `T` behind it, not the impl's own type
+    return m.group(1)
 
 
 def _rust_declared(text: str) -> _Found:

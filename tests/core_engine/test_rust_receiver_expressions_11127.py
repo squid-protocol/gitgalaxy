@@ -15,6 +15,8 @@ from gitgalaxy.core.return_types import extract_return_type
         ("let x = (*pump).run();", "pump"),
         ("return (*pump).run();", "pump"),
         ("f(*pump).run();", None),
+        ("(*self).run();", "self"),
+        ("(**self).run();", None),
         ('"a".run();', "str"),
         ('r"a"\n    .run();', "str"),
         ('b"a".run();', None),

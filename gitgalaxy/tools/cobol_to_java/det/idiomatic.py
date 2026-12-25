@@ -2087,7 +2087,9 @@ def _under_repeat_or_redefines(it: L.Item) -> bool:
 def record_views(records: list[L.Item]) -> list[RecordView]:
     """The `01` groups `build_record_dtos` makes Java records of: WORKING / LOCAL-STORAGE groups, and LINKAGE groups
     (a COMMAREA, a CALL's USING items). A LINKAGE record names only the fields with one place in its bytes -- none under
-    a REDEFINES or an OCCURS -- so it is a view a codec can write as well as read (companions.build_codec_class)."""
+    a REDEFINES or an OCCURS -- so it is a view a codec can write as well as read (companions.build_codec_class). One
+    with an OCCURS DEPENDING ON table names the fields ahead of the table alone (layout.variable_from): the bytes past
+    them may move, so the view is not the whole record and gets no codec (program.py)."""
     views: list[RecordView] = []
     seen_types: set[str] = set()
     for rec in records:
@@ -2098,8 +2100,9 @@ def record_views(records: list[L.Item]) -> list[RecordView]:
         if not rec.children:
             continue
         linkage = rec.section == "LINKAGE"
-        if linkage and (rec.occurs != 1 or any(it.depending for it in rec.walk())):
+        if linkage and rec.occurs != 1:
             continue
+        start = L.variable_from([rec]) if linkage else None
         elems = [
             it
             for it in rec.walk()
@@ -2109,6 +2112,7 @@ def record_views(records: list[L.Item]) -> list[RecordView]:
             and not it.redefines
             and it.occurs <= 1
             and not (linkage and _under_repeat_or_redefines(it))
+            and (start is None or it.offset + it.size <= start)
         ]
         if not elems or len(elems) > 30:
             continue

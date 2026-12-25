@@ -65,7 +65,7 @@ ANON_REPORT_FIELDS = {
     "manifest": "this list of fields",
     "redactions": "the --redact-more options applied",
 }
-RULE_CATALOGUE = "2"
+RULE_CATALOGUE = "3"
 
 CATEGORIES = (
     "unresolved-link", "refusal", "cics-command", "runtime-fact", "no-case", "known-unproven",
@@ -125,6 +125,37 @@ _FIXED = {
     "coverage: branch outcomes no scenario runs": ("coverage", "branches"),
     "coverage: unknown (no sweep, no evidence record)": ("coverage", "unknown"),
     "coverage: not measured for a LINKed program": ("coverage", "linked not measured"),
+    "coverage: not measured": ("coverage", "not measured"),
+    "coverage: paragraphs below the bar": ("coverage", "paragraphs"),
+    "coverage: branch outcomes below the bar": ("coverage", "branches"),
+    "callee has holes": ("unresolved-link", "callee has holes"),
+    "known unproven: det sweep baseline": ("known-unproven", "baseline"),
+    "EXEC DLI": ("environment", "IMS DL/I"),
+    "ACCEPT FROM SYSIN": ("environment", "batch input"),
+    "ALTER not modelled": ("refusal", "COBOL dialect"),
+    "SET ADDRESS OF": ("refusal", "pointer"),
+    "SET TO ENTRY: procedure / function pointers are not modelled": ("refusal", "pointer"),
+    "IF condition: NULL: pointers are not modelled": ("refusal", "pointer"),
+    "ENTRY DLITCBL: an alternate entry point is not modelled": ("environment", "IMS DL/I"),
+    "DSNTIAC: Db2's message text is not modelled": ("environment", "Db2"),
+    "COMPUTE FUNCTION ANNUITY": ("refusal", "intrinsic function"),
+    "COMPUTE exponentiation in a floating-point expression": ("refusal", "floating-point"),
+}
+
+_PHRASE_MAP: dict[str, tuple[str, str, str]] = {
+    "<name>: <name> is not defined in a record of file <name>": (
+        "refusal",
+        "file record layout",
+        "item not defined in file record",
+    ),
+    "<name>: no repository for this file in the generated project": (
+        "environment",
+        "file repository",
+        "no repository for file",
+    ),
+    "<name>: no such item": ("refusal", "undeclared item", "undeclared item"),
+    "<name>: undeclared item": ("refusal", "undeclared item", "undeclared item"),
+    "<name> SET ADDRESS OF": ("refusal", "pointer", "SET ADDRESS OF"),
 }
 
 
@@ -139,6 +170,8 @@ def classify(gap: str, salt: bytes) -> tuple[str, str, str]:
     if gap in _FIXED:
         cat, sub = _FIXED[gap]
         return cat, sub, gap
+    if gap in _PHRASE_MAP:
+        return _PHRASE_MAP[gap]
     m = re.fullmatch(r"missing copybook (\S+?)( \(ambiguous\))?", gap)
     if m:
         sub = "ambiguous copybook" if m.group(2) else "copybook"
@@ -159,6 +192,22 @@ def classify(gap: str, salt: bytes) -> tuple[str, str, str]:
         return "cics-command", verb, "EXEC CICS " + " ".join(kept)
     if gap.startswith("EXEC CICS"):
         return "cics-command", "unknown", "EXEC CICS (no reason given)" if "no reason given" in gap else "EXEC CICS"
+    if gap.startswith("EXEC DLI"):
+        return "environment", "IMS DL/I", "EXEC DLI"
+    if gap.startswith("EXEC SQL"):
+        m_sql = re.fullmatch(r"EXEC SQL: ([A-Z]+(?: [A-Z]+)*)", gap)
+        if m_sql and set(m_sql.group(1).split()) <= gp._SQL_WORDS:
+            return "environment", "Db2 SQL", gap
+        return "environment", "Db2 SQL", "EXEC SQL"
+    m = re.fullmatch(r"CALL ([A-Z0-9_-]+)", gap)
+    if m:
+        name = m.group(1)
+        if gp._ROUTINE.fullmatch(name):
+            return "environment", "IBM routine", f"CALL {name}"
+        return "unresolved-link", "CALL target", f"CALL {hashed(salt, 'PGM', name)}"
+    m = re.fullmatch(r"(\S+): no program of that name with a CALL entry in the estate", gap)
+    if m:
+        return "unresolved-link", "CALL target", f"no CALL entry in estate: {hashed(salt, 'PGM', m.group(1))}"
     m = re.fullmatch(r"fact: (\S+)", gap)
     if m:
         name = m.group(1)
@@ -166,6 +215,8 @@ def classify(gap: str, salt: bytes) -> tuple[str, str, str]:
     m = re.fullmatch(r"known unproven: (#\d+)", gap)
     if m:
         return "known-unproven", "baseline", f"known unproven: {m.group(1)}"
+    if re.match(r"held (?:at|below) L", gap):
+        return "known-unproven", "held", "held at level"
     m = re.fullmatch(r"scenario differs: (.*)", gap)
     if m:
         what = m.group(1).strip()

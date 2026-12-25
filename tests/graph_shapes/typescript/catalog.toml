@@ -3353,3 +3353,143 @@ observed = ["app.ts:main -> store.ts:get"]
 [case.files]
 "app.ts" = "export class Station {\n  cache = new Map<string, number>();\n  main(key: string) {\n    return this.cache.get(\n      'a',\n    );\n  }\n}\n"
 "store.ts" = "export class Store {\n  get(key: string) {\n    return key;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-253"
+kind = "call"
+title = "an export whose value is an inline require"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> b.ts:sum"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "exports.add = require('./b');\n"
+"b.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = sum;\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-254"
+kind = "call"
+title = "an export whose value is an inline require's member"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> b.ts:sum"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "exports.add = require('./b').sum;\n"
+"b.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = { sum };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-255"
+kind = "call"
+title = "an inline require member in a module.exports object"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> b.ts:sum"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "module.exports = { add: require('./b').sum };\n"
+"b.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = { sum };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-256"
+kind = "call"
+title = "an object item required inline, called as a member"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> b.ts:add"]
+[case.files]
+"app.ts" = "const m = require('./mid');\nexport function main() {\n  m.add();\n}\n"
+"mid.ts" = "module.exports = { add: require('./b').add };\n"
+"b.ts" = "function add() {\n  return 1;\n}\nmodule.exports = { add };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-257"
+kind = "call"
+title = "the module is a required module's member"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> b.ts:sum"]
+[case.files]
+"app.ts" = "const add = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "module.exports = require('./b').sum;\n"
+"b.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = { sum };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-258"
+kind = "call"
+title = "a required module spread into module.exports"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> b.ts:add"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "module.exports = { ...require('./b') };\n"
+"b.ts" = "function add() {\n  return 1;\n}\nmodule.exports = { add };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-259"
+kind = "call"
+title = "a caller's own inline require member"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> b.ts:sum"]
+[case.files]
+"app.ts" = "const add = require('./mid').sum;\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "exports.sum = require('./b').sum;\n"
+"b.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = { sum };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-260"
+kind = "call"
+title = "chained exports"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:sum"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "function sum() {\n  return 1;\n}\nexports.plus = exports.add = sum;\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-261"
+kind = "call"
+title = "module.exports chained with exports"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:sum"]
+[case.files]
+"app.ts" = "const add = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "function sum() {\n  return 1;\n}\nvar api = module.exports = exports = sum;\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-262"
+kind = "call"
+title = "chained exports of an inline require"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> b.ts:sum"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "exports.plus = exports.add = require('./b');\n"
+"b.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = sum;\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-263"
+kind = "call"
+title = "an export object holding a method and a nested object"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:sum"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = {\n  opts: { depth: 1, list: [1, 2] },\n  run(a, b) {\n    return a + b;\n  },\n  add: sum,\n};\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"

@@ -3856,13 +3856,50 @@ def _unit_returns(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, int], l
 
 
 def _unit_ends(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, int], int]:
-    """(path, first line) -> last line of every JS/TS function unit."""
+    """(path, first line) -> last line of every JS/TS and Zig function unit."""
     return {
         (f.get("path", ""), int(u.get("start_line", 0) or 0)): int(u.get("end_line", 0) or 0)
         for f in parsed_files
-        if str(f.get("lang_id", "")).lower() in ("javascript", "typescript")
+        if str(f.get("lang_id", "")).lower() in ("javascript", "typescript", "zig")
         for u in f.get("functions", []) or []
     }
+
+
+def _zig_type_member(
+    expr: str,
+    member: _Bucket | None,
+    index: dict[tuple[str, str], _Bucket],
+    group: str,
+    caller: _File,
+    lineage: list[str],
+    cache: _Cache,
+    typed: dict[str, list[str]],
+    typed_scope: dict[str, set[str]],
+    static_memo: dict[tuple[int, str], _Bucket],
+    unit_ends: dict[tuple[str, int], int],
+) -> tuple[str, _Definition | None] | None:
+    """#10710: the method called on a Zig type function's result (`Box(i32).make()`, `lib.Box(i32).make()`).
+
+    Such a function (PascalCase by convention) builds its type inside its own body, so the method is a unit
+    between its first and last line: never a same-named one elsewhere. Returns (the type function's step, the
+    method or None), or None when `expr` is not one call of a repo type function.
+    """
+    qualifier, _, name = expr.removesuffix("()").rpartition(".")
+    if not expr.endswith("()") or "(" in qualifier or not name[:1].isupper():
+        return None
+    found = _visible_statics(index.get((group, _key(name, "zig"))), caller, static_memo)
+    step, factory = _resolve_one(found, caller, lineage, qualifier or None, cache, typed, typed_scope)
+    if step not in _FACTORY_STEPS or factory is None or factory.kind != "function":
+        return None
+    end = unit_ends.get((factory.path, factory.line), 0)
+    inside = [
+        d
+        for d in (member.all.defs if member else [])
+        if d.path == factory.path and d.kind == "function" and factory.line < d.line <= end
+    ]
+    # the returned `struct { ... }` has no name of its own; a method of a named one is taken only when alone
+    direct = [d for d in inside if not d.owner_key] or inside
+    return step, direct[0] if len(direct) == 1 else None
 
 
 def resolve_calls(
@@ -4441,6 +4478,28 @@ def resolve_calls(
                         return "none", None, q  # #11127: chained on a Node call (`net.connect(80).once(`)
                     if q == "<expr>" and _kind == "call" and _expr_chains.get(_callee):
                         best: tuple[str, _Definition | None, str | None] = ("none", None, q)
+                        if _lang == "zig":
+                            results = [
+                                _zig_type_member(
+                                    ch,
+                                    _bucket,
+                                    index,
+                                    _group,
+                                    _caller,
+                                    _lineage,
+                                    cache,
+                                    _typed,
+                                    _typed_scope,
+                                    static_memo,
+                                    unit_ends,
+                                )
+                                for ch in _expr_chains[_callee]
+                            ]
+                            for hit in results:
+                                if hit is not None and hit[1] is not None:
+                                    return hit[0], hit[1], "<expr>"
+                            if all(hit is not None for hit in results):
+                                return "none", None, q  # the type is known and declares no such method
                         for ch in _expr_chains[_callee]:
                             ch_hit = _resolve_call_return_type(
                                 ch,

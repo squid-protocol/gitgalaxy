@@ -106,6 +106,7 @@ INVENTORY_INPUTS = (
     "gitgalaxy/tools/cobol_to_java/cobol_to_java_common.py",
     "gitgalaxy/tools/cobol_to_cobol/galaxy_ir.py",
     "gitgalaxy/standards/cics/*",
+    "gitgalaxy/standards/vendor_catalog.py",
     "gitgalaxy/core/cics_macro_level.py",
     "gitgalaxy/core/cobol_*.py",
     "gitgalaxy/core/compiler_options.py",

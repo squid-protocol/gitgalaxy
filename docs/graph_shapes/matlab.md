@@ -6,22 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 15 | 678,399 | supported 98.7%, known gap 1.2%, untested 0.0% |
+| calls | 15 | 678,399 | supported 100%, untested 0.0% |
 | imports | 4 | 889 | supported 94.0%, untested 6.0% |
 
 ![matlab](matlab.svg)
 
 ## Next in the priority order
 
-- calls: #10711: CALL-MAT-004 (`call:method+dotted`) (12.7% of its calls, score 0.036)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:method+multiline`, `call:name+in-lambda+multiline`, `call:method+in-lambda` and 2 more) (1.1% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 1 most-written untested shapes (`import:import+in-function+star`) (6.0% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:method+dotted` | 8,397 | 14 | Known gap | CALL-MAT-004 |
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:method+multiline`, `call:name+in-lambda+multiline`, `call:method+in-lambda` and 2 more) (1.1% of its calls, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 

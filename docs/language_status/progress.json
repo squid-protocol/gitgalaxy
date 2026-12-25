@@ -1,5 +1,5 @@
 {
- "commit": "96e0c17b1",
+ "commit": "af981d7d4",
  "components": {
   "capabilities": {
    "groups": [
@@ -890,7 +890,7 @@
      "closed": 26,
      "closed_caught": 4987,
      "closed_survived": 3206,
-     "equivalent": 5737,
+     "equivalent": 5738,
      "l5": 26,
      "measured": 42,
      "mutants": 74872,
@@ -1029,7 +1029,7 @@
     "closed": 47,
     "closed_caught": 8612,
     "closed_survived": 7859,
-    "equivalent": 13342,
+    "equivalent": 13343,
     "l5": 47,
     "measured": 92,
     "mutants": 137666,
@@ -1355,16 +1355,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-24T22:57:39Z",
+  "as_of": "2026-12-25T00:28:31Z",
   "core": {
    "closed": 302,
-   "open": 15,
-   "total": 317
+   "open": 16,
+   "total": 318
   },
   "core_last_window": {
    "closed": 14,
-   "net_closed": 5,
-   "opened": 9
+   "net_closed": 4,
+   "opened": 10
   },
   "core_milestone": {
    "closed": 55,
@@ -1379,12 +1379,12 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "21 days",
+  "eta": "28 days",
   "frontier": {
    "closed": 171,
-   "found_last_window": 14,
-   "open": 80,
-   "total": 251
+   "found_last_window": 15,
+   "open": 81,
+   "total": 252
   },
   "frontier_milestone": {
    "closed": 16,
@@ -1682,9 +1682,9 @@
    {
     "closed": 182,
     "number": 46,
-    "open": 13,
+    "open": 15,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Languages, Dialects & Eras",
-    "total": 195
+    "total": 197
    },
    {
     "closed": 21,

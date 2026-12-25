@@ -6,25 +6,22 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 335 | 305,693 | supported 84.0%, known gap 3.0%, out of contract 0.0%, untested 13.0% |
+| calls | 335 | 305,693 | supported 86.6%, known gap 0.7%, out of contract 0.0%, untested 12.7% |
 | imports | 97 | 7,035 | supported 21.0%, untested 79.0% |
 
 ![shell](shell.svg)
 
 ## Next in the priority order
 
-- calls: #10709: CALL-SH-008, CALL-SH-024 (`call:name+in-backtick`, `call:name+in-heredoc`) (2.9% of its calls, score 0.020)
 - calls: #10714: CALL-SH-016, CALL-SH-017, CALL-SH-018, CALL-SH-020 and 1 more (`call:namespaced+in-function`, `call:dotted+in-function`, `call:trap-string+in-function` and 2 more) (0.2% of its calls, score 0.002)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dynamic+in-pipeline`, `call:path`, `call:dynamic+in-list` and 2 more) (6.6% of its calls, score 0.002)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:dot+in-function+variable-prefix`, `import:dot+variable-prefix`, `import:dot+parent` and 2 more) (37.2% of its imports, score 0.001)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dynamic+in-pipeline`, `call:path`, `call:dynamic+in-list` and 2 more) (6.6% of its calls, score 0.000)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:name+in-backtick` | 6,991 | 80 | Known gap | CALL-SH-008 |
 | `call:namespaced+in-function` | 1,926 | 2 | Known gap | CALL-SH-016 |
-| `call:name+in-heredoc` | 160 | 17 | Known gap | CALL-SH-024 |
 | `call:dotted+in-function` | 146 | 3 | Known gap | CALL-SH-017 |
 | `call:trap-string+in-function` | 35 | 9 | Known gap | CALL-SH-020 |
 | `call:function-argument` | 29 | 10 | Known gap | CALL-SH-018 |
@@ -51,9 +48,9 @@
 | `call:trap-word` | 534 | 33 | other-call-shape |
 | `call:name+assignment-prefix` | 251 | 33 | other-call-shape |
 | `call:name+in-list+multiline` | 562 | 31 | other-call-shape |
-| `call:dynamic+in-string-substitution` | 253 | 30 | dynamic-call |
 | `call:hyphenated+in-if` | 430 | 28 | other-call-shape |
 | `call:path+variable` | 521 | 27 | dynamic-call |
+| `call:wrapped+sudo` | 245 | 27 | other-call-shape |
 
 Catalog shapes not seen in the mined sources: 2.
 

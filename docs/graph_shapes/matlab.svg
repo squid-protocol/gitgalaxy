@@ -23,10 +23,9 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 15 shapes, 678,399 uses. Supported 98.7%, partly 0.0%, known gap 1.2%, untested 0.0%</text>
-<rect x="64.0" y="104.0" width="878.6" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 669,742 of 678,399 uses (98.7%), 6 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">98.7%</text>
-<rect x="944.6" y="104.0" width="9.0" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 8,397 of 678,399 uses (1.2%), 1 shapes</title></rect>
+<text class="head" x="20" y="96">Calls: 15 shapes, 678,399 uses. Supported 100%, partly 0.0%, known gap 0.0%, untested 0.0%</text>
+<rect x="64.0" y="104.0" width="889.7" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 678,139 of 678,399 uses (100%), 7 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">100%</text>
 <rect x="955.7" y="104.0" width="0.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 260 of 678,399 uses (0.0%), 8 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
@@ -43,9 +42,9 @@
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">1,000,000</text>
 <rect x="64.0" y="137.1" width="42.6" height="144.9" rx="2" fill="#4f9be8"><title>call:name: 625,814 uses in 34 repos (bare-name-call); Supported; CALL-MAT-001, CALL-MAT-002, CALL-MAT-009</title></rect>
-<rect x="108.6" y="170.3" width="42.6" height="111.7" rx="2" fill="#4f9be8"><title>call:method: 29,260 uses in 14 repos (receiver-qualified-call); Supported; CALL-MAT-003</title></rect>
+<rect x="108.6" y="170.3" width="42.6" height="111.7" rx="2" fill="#4f9be8"><title>call:method: 29,260 uses in 14 repos (receiver-qualified-call); Supported; CALL-MAT-003, CALL-MAT-013</title></rect>
 <rect x="153.2" y="183.2" width="42.6" height="98.8" rx="2" fill="#4f9be8"><title>call:name+multiline: 8,936 uses in 27 repos (bare-name-call); Supported; CALL-MAT-007</title></rect>
-<rect x="197.8" y="183.9" width="42.6" height="98.1" rx="2" fill="#e5534b"><title>call:method+dotted: 8,397 uses in 14 repos (receiver-qualified-call); Known gap; CALL-MAT-004</title></rect>
+<rect x="197.8" y="183.9" width="42.6" height="98.1" rx="2" fill="#4f9be8"><title>call:method+dotted: 8,397 uses in 14 repos (receiver-qualified-call); Supported; CALL-MAT-004, CALL-MAT-014</title></rect>
 <rect x="242.4" y="192.2" width="42.6" height="89.8" rx="2" fill="#4f9be8"><title>call:method+chained: 3,917 uses in 11 repos (chained-call); Supported; CALL-MAT-005</title></rect>
 <rect x="287.0" y="201.0" width="42.6" height="81.0" rx="2" fill="#4f9be8"><title>call:name+in-lambda: 1,741 uses in 13 repos (bare-name-call); Supported; CALL-MAT-006</title></rect>
 <rect x="331.6" y="234.8" width="42.6" height="47.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+multiline: 77 uses in 5 repos (receiver-qualified-call); Untested</title></rect>

@@ -336,6 +336,12 @@
     4,
     10
    ],
+   "carddemo-datfmt-hlasm": [
+    4,
+    4,
+    10,
+    10
+   ],
    "carddemo-dbunldgs": [
     14,
     14,
@@ -2664,6 +2670,12 @@
     70,
     242
    ],
+   "zecs-zecs002-generated": [
+    24,
+    24,
+    70,
+    242
+   ],
    "zecs-zecs003": [
     21,
     21,
@@ -2671,6 +2683,12 @@
     30
    ],
    "zecs-zecsnc": [
+    13,
+    13,
+    10,
+    10
+   ],
+   "zecs-zecsnc-generated": [
     13,
     13,
     10,
@@ -3172,10 +3190,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
+   "sha": "6572751ef74d670cb24b57846f6bd712de162e88",
    "translator": {
-    "files": 239,
-    "sha256": "1780754dfb19d54689e71df1fb5c2ff18cc7c5f3ba69d780b9627590c9a2bf5b"
+    "files": 242,
+    "sha256": "d1f3f7f8790895e5d748f6ca925ec5526ecaf43a9a4fe6df7599141065368840"
    }
   },
   "sweeps": {}
@@ -4718,18 +4736,18 @@
     "accounted": 4,
     "chosen": 271,
     "current": true,
-    "det_port": "raw 47% (125/266 caught; 271 of 271 mutants, seed 0); 137 of 141 survivors unaccounted",
-    "killed": 125,
+    "det_port": "raw 68% (181/266 caught; 271 of 271 mutants, seed 0); 81 of 85 survivors unaccounted",
+    "killed": 181,
     "l5": false,
     "mutants": 271,
     "orphaned_gaps": [],
-    "score": 0.4699,
+    "score": 0.6805,
     "stale_inputs": [],
-    "survived": 141,
-    "unaccounted": 137
+    "survived": 85,
+    "unaccounted": 81
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 47% (125/266 caught; 271 of 271 mutants, seed 0); 137 of 141 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 68% (181/266 caught; 271 of 271 mutants, seed 0); 81 of 85 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -4965,18 +4983,18 @@
     "accounted": 5,
     "chosen": 303,
     "current": true,
-    "det_port": "raw 61% (182/300 caught; 303 of 303 mutants, seed 0); 113 of 118 survivors unaccounted",
-    "killed": 182,
+    "det_port": "raw 74% (221/300 caught; 303 of 303 mutants, seed 0); 74 of 79 survivors unaccounted",
+    "killed": 221,
     "l5": false,
     "mutants": 303,
     "orphaned_gaps": [],
-    "score": 0.6067,
+    "score": 0.7367,
     "stale_inputs": [],
-    "survived": 118,
-    "unaccounted": 113
+    "survived": 79,
+    "unaccounted": 74
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 61% (182/300 caught; 303 of 303 mutants, seed 0); 113 of 118 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 74% (221/300 caught; 303 of 303 mutants, seed 0); 74 of 79 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -5608,8 +5626,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
+   "python tests/tools/cics_census.py survey --baseline --sha 6572751ef74d670cb24b57846f6bd712de162e88",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 6572751ef74d670cb24b57846f6bd712de162e88",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -5630,13 +5648,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
+   "sha": "6572751ef74d670cb24b57846f6bd712de162e88",
    "translator": {
-    "files": 239,
-    "sha256": "1780754dfb19d54689e71df1fb5c2ff18cc7c5f3ba69d780b9627590c9a2bf5b"
+    "files": 242,
+    "sha256": "d1f3f7f8790895e5d748f6ca925ec5526ecaf43a9a4fe6df7599141065368840"
    }
   },
-  "translator_commit": "7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
+  "translator_commit": "6572751ef74d670cb24b57846f6bd712de162e88",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -5679,6 +5697,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "1780754dfb19d54689e71df1fb5c2ff18cc7c5f3ba69d780b9627590c9a2bf5b"
+  "fingerprint": "d1f3f7f8790895e5d748f6ca925ec5526ecaf43a9a4fe6df7599141065368840"
  }
 }

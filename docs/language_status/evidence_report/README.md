@@ -12,10 +12,10 @@ These files are derived output, published on the `generated` branch and not comm
 
 | estate | programs | L0 | L1 | L2 | L3 | L4 | L5 |
 |---|---|---|---|---|---|---|---|
-| [aws-mainframe-modernization-carddemo](aws-mainframe-modernization-carddemo/report.md) | 44 | 2 | 0 | 0 | 0 | 16 | 26 |
+| [aws-mainframe-modernization-carddemo](aws-mainframe-modernization-carddemo/report.md) | 44 | 2 | 0 | 0 | 0 | 14 | 28 |
 | [cics-async-api-credit-card-application-example](cics-async-api-credit-card-application-example/report.md) | 10 | 0 | 0 | 0 | 0 | 3 | 7 |
 | [cics-banking-sample-application-cbsa](cics-banking-sample-application-cbsa/report.md) | 31 | 0 | 0 | 0 | 0 | 20 | 11 |
-| [cics-crucible](cics-crucible/report.md) | 139 | 0 | 0 | 0 | 0 | 128 | 11 |
+| [cics-crucible](cics-crucible/report.md) | 139 | 0 | 0 | 0 | 0 | 130 | 9 |
 | [cics-genapp](cics-genapp/report.md) | 31 | 0 | 0 | 0 | 0 | 31 | 0 |
 | [dbb-mortgage-application](dbb-mortgage-application/report.md) | 6 | 0 | 1 | 0 | 0 | 5 | 0 |
 | [estate-crucible](estate-crucible/report.md) | 62 | 0 | 0 | 0 | 0 | 62 | n/a |

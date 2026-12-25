@@ -348,6 +348,12 @@
     4,
     10
    ],
+   "carddemo-datfmt-hlasm": [
+    4,
+    4,
+    10,
+    10
+   ],
    "carddemo-dbunldgs": [
     14,
     14,
@@ -2676,6 +2682,12 @@
     70,
     242
    ],
+   "zecs-zecs002-generated": [
+    24,
+    24,
+    70,
+    242
+   ],
    "zecs-zecs003": [
     21,
     21,
@@ -2683,6 +2695,12 @@
     30
    ],
    "zecs-zecsnc": [
+    13,
+    13,
+    10,
+    10
+   ],
+   "zecs-zecsnc-generated": [
     13,
     13,
     10,
@@ -3555,10 +3573,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
+   "sha": "6572751ef74d670cb24b57846f6bd712de162e88",
    "translator": {
-    "files": 239,
-    "sha256": "1780754dfb19d54689e71df1fb5c2ff18cc7c5f3ba69d780b9627590c9a2bf5b"
+    "files": 242,
+    "sha256": "d1f3f7f8790895e5d748f6ca925ec5526ecaf43a9a4fe6df7599141065368840"
    }
   },
   "sweeps": {}
@@ -16937,8 +16955,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
-   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
+   "python tests/tools/cics_census.py survey --baseline --sha 6572751ef74d670cb24b57846f6bd712de162e88",
+   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 6572751ef74d670cb24b57846f6bd712de162e88",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1bu01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (27) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -16959,13 +16977,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
+   "sha": "6572751ef74d670cb24b57846f6bd712de162e88",
    "translator": {
-    "files": 239,
-    "sha256": "1780754dfb19d54689e71df1fb5c2ff18cc7c5f3ba69d780b9627590c9a2bf5b"
+    "files": 242,
+    "sha256": "d1f3f7f8790895e5d748f6ca925ec5526ecaf43a9a4fe6df7599141065368840"
    }
   },
-  "translator_commit": "7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4",
+  "translator_commit": "6572751ef74d670cb24b57846f6bd712de162e88",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -17008,6 +17026,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "1780754dfb19d54689e71df1fb5c2ff18cc7c5f3ba69d780b9627590c9a2bf5b"
+  "fingerprint": "d1f3f7f8790895e5d748f6ca925ec5526ecaf43a9a4fe6df7599141065368840"
  }
 }

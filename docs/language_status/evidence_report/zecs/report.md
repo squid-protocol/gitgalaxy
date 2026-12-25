@@ -4,9 +4,9 @@
 
 > **Burned estate.** Its ports and the translator were developed against this estate, so its numbers describe a development estate, not a blind one.
 
-Translation measured by `cics_census.py survey` at translator commit `7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
+Translation measured by `cics_census.py survey` at translator commit `6572751ef74d670cb24b57846f6bd712de162e88` (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)); evidence record status: evidence.py status at build time; coverage: det-sweep coverage ledger, freshness at build time.
 
-The translation survey matches the translator in the tree (translator fingerprint `1780754dfb19`).
+The translation survey matches the translator in the tree (translator fingerprint `d1f3f7f87908`).
 
 ## How to read this report
 
@@ -132,6 +132,8 @@ From `tests/equivalence/estate_options/zecs.json`: 3 values found in the corpus,
   - **Runtime options (LE, Db2, CICS; judged by the runtime option table):** le.runtime_options.ABTERMENC=ABEND [honoured; assumed: IBM default]; le.runtime_options.STORAGE=NONE,NONE,NONE,0K [honoured; assumed: IBM default]; le.runtime_options.TRAP=ON,SPIE [honoured; assumed: IBM default]; db2.bind.packages=none [no effect; assumed: IBM default]; cics.region.CICS_TS=4.2 [no effect; found at System Requirements and Considerations.md:13]; cics.region.LOCALCCSID=037 [honoured; assumed: IBM default]; cics.translator.options=CICS [no effect; assumed: IBM default]
 - **Executed equivalence** (zecs-zecsnc, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
   - evidence record (the case's committed port): not measured; its proof: all equal, 0/0 scenarios equal, 0/0 records equal, 15 runs (— fault runs)
+- **Executed equivalence** (zecs-zecsnc-generated, program): det port equal (CI det-sweep ratchet on main)
+  - evidence record (the case's committed port): not measured; its proof: all equal, 0/0 scenarios equal, 0/0 records equal, 14 runs (— fault runs)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 13/13 (100.0%), branch outcomes 10/10 (100.0%) raw, 10/10 (100.0%) net of 0 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing:** no EXEC CICS command
 - **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
@@ -270,6 +272,8 @@ From `tests/equivalence/estate_options/zecs.json`: 3 values found in the corpus,
   - evidence record (the case's committed port): not measured; its proof: all equal, 0/0 scenarios equal, 0/0 records equal, 79 runs (— fault runs)
 - **Executed equivalence** (zecs-zecs002, program, the case this report judges): det port equal (CI det-sweep ratchet on main)
   - evidence record (the case's committed port): not measured; its proof: all equal, 0/0 scenarios equal, 0/0 records equal, 16 runs (— fault runs)
+- **Executed equivalence** (zecs-zecs002-generated, program): det port equal (CI det-sweep ratchet on main)
+  - evidence record (the case's committed port): not measured; its proof: all equal, 0/0 scenarios equal, 0/0 records equal, 20 runs (— fault runs)
 - **Coverage** (det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)): paragraphs 24/24 (100.0%), branch outcomes 70/242 (28.9%) raw, 70/70 (100.0%) net of 172 stated infeasible; unrun paragraphs by name: not recorded
 - **Oracle backing:** no EXEC CICS command
 - **Assumptions relied on:** named by its commands' spec entries: none; reach: not measured
@@ -414,38 +418,38 @@ From `tests/equivalence/estate_options/zecs.json`: 3 values found in the corpus,
   - stated infeasible branch outcome (reviewed claim, family G): SY-1050:852:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 836 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
   - stated infeasible branch outcome (reviewed claim, family G): SY-1050:866:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 836 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
   - stated infeasible branch outcome (reviewed claim, family G): SY-1050:866:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 836 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:913:OTHER (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; WHEN OTHER (an address in no region) cannot be selected
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:913:WHEN@921 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; the other WHEN arms cannot be selected
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:913:WHEN@928 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; the other WHEN arms cannot be selected
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:915:true (IF) -- R6 starts at CA-DEC (offset 48) and moves three bytes per decoded group over at most six groups, so it stays at offset 48..63; the check on HL-OF fires only past the end of the DFHCOMMAREA region, which this offset never reaches
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:922:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 913 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:922:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 913 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:929:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 913 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:929:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 913 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:940:OTHER (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; WHEN OTHER (an address in no region) cannot be selected
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:940:WHEN@955 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; the other WHEN arms cannot be selected
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:940:WHEN@969 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; the other WHEN arms cannot be selected
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:942:true (IF) -- R6 starts at CA-DEC (offset 48) and moves three bytes per decoded group over at most six groups, so it stays at offset 48..63; the check on HL-OF fires only past the end of the DFHCOMMAREA region, which this offset never reaches
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:956:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 940 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:956:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 940 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:970:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 940 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:970:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 940 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1017:OTHER (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; WHEN OTHER (an address in no region) cannot be selected
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1017:WHEN@1025 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1017:WHEN@1032 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1019:true (IF) -- R6 starts at CA-DEC (offset 48) and moves three bytes per decoded group over at most six groups, so it stays at offset 48..63; the check on HL-OF fires only past the end of the DFHCOMMAREA region, which this offset never reaches
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1026:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1017 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1026:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1017 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1033:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1017 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1033:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1017 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1044:OTHER (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; WHEN OTHER (an address in no region) cannot be selected
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1044:WHEN@1059 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1044:WHEN@1073 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1046:true (IF) -- R6 starts at CA-DEC (offset 48) and moves three bytes per decoded group over at most six groups, so it stays at offset 48..63; the check on HL-OF fires only past the end of the DFHCOMMAREA region, which this offset never reaches
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1060:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1044 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1060:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1044 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1074:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1044 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
-  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1074:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1044 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:914:OTHER (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; WHEN OTHER (an address in no region) cannot be selected
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:914:WHEN@922 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; the other WHEN arms cannot be selected
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:914:WHEN@929 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; the other WHEN arms cannot be selected
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:916:true (IF) -- R6 starts at CA-DEC (offset 48) and moves three bytes per decoded group over at most six groups, so it stays at offset 48..63; the check on HL-OF fires only past the end of the DFHCOMMAREA region, which this offset never reaches
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:923:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 914 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:923:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 914 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:930:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 914 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:930:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 914 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:941:OTHER (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; WHEN OTHER (an address in no region) cannot be selected
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:941:WHEN@956 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; the other WHEN arms cannot be selected
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:941:WHEN@970 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1100), so HL-RG is always 1; the other WHEN arms cannot be selected
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:943:true (IF) -- R6 starts at CA-DEC (offset 48) and moves three bytes per decoded group over at most six groups, so it stays at offset 48..63; the check on HL-OF fires only past the end of the DFHCOMMAREA region, which this offset never reaches
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:957:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 941 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:957:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 941 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:971:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 941 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1100:971:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 941 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1019:OTHER (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; WHEN OTHER (an address in no region) cannot be selected
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1019:WHEN@1027 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1019:WHEN@1034 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1021:true (IF) -- R6 starts at CA-DEC (offset 48) and moves three bytes per decoded group over at most six groups, so it stays at offset 48..63; the check on HL-OF fires only past the end of the DFHCOMMAREA region, which this offset never reaches
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1028:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1019 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1028:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1019 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1035:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1019 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1035:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1019 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1046:OTHER (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; WHEN OTHER (an address in no region) cannot be selected
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1046:WHEN@1061 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1046:WHEN@1075 (EVALUATE) -- R6, the target address, is set to a constant address in DFHCOMMAREA (region 1) on every path to this instruction (SY-1200), so HL-RG is always 1; the other WHEN arms cannot be selected
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1048:true (IF) -- R6 starts at CA-DEC (offset 48) and moves three bytes per decoded group over at most six groups, so it stays at offset 48..63; the check on HL-OF fires only past the end of the DFHCOMMAREA region, which this offset never reaches
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1062:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1046 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1062:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1046 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1076:false (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1046 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
+  - stated infeasible branch outcome (reviewed claim, family G): SY-1200:1076:true (IF) -- inside a WHEN arm of the HL-RG EVALUATE at line 1046 that cannot be selected: R6 always holds region 1 (DFHCOMMAREA), so neither outcome of this offset check is reached
 - **Det-port mutation:** not measured (no det_mutation/ entry)
 - **Residual risk:** 172 branch outcomes unrun; assumption reach (where not stated above) and the migration dimensions above: not measured
 
@@ -517,7 +521,7 @@ From the spec entries of the commands the programs use, with the register's stat
 
 ## Reproducibility
 
-- translator commit (the survey's): `7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4`
+- translator commit (the survey's): `6572751ef74d670cb24b57846f6bd712de162e88`
 - corpus pin: `zecs` at `6d6bcbbc89c9be086a58cb7ad2ff4d702e873d02`
 - crucible pins: cics `v0.19.0`, estate `v0.12.0`, language `v1.9.0`; cics crucible baseline measured at `v0.19.0 (d0e7ebe9)`; crucible cases per command measured at `v0.5.0`
 - crucible pin manifest: tests/crucible_pins.toml
@@ -527,10 +531,10 @@ From the spec entries of the commands the programs use, with the register's stat
 Regenerate this report and re-run its proofs:
 
 ```sh
-python tests/tools/cics_census.py survey --baseline --sha 7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4
-python tests/tools/evidence_report.py zecs --baseline --sha 7bf69de4f0a50125b45e8e21d0ee1bfc07fda7d4
+python tests/tools/cics_census.py survey --baseline --sha 6572751ef74d670cb24b57846f6bd712de162e88
+python tests/tools/evidence_report.py zecs --baseline --sha 6572751ef74d670cb24b57846f6bd712de162e88
 python tests/tools/evidence_report.py --refresh
-python tests/tools/proof_sweep.py --det-only --work DIR --cases zecs-ecs001,zecs-ecs001-linked,zecs-zecs000,zecs-zecs001,zecs-zecs002,zecs-zecs003,zecs-zecsnc,zecs-zecsplt
-python tests/tools/evidence.py prove zecs-ecs001 zecs-zecs000 zecs-zecs001 zecs-zecs002 zecs-zecs003 zecs-zecsnc zecs-zecsplt
+python tests/tools/proof_sweep.py --det-only --work DIR --cases zecs-ecs001,zecs-ecs001-linked,zecs-zecs000,zecs-zecs001,zecs-zecs002,zecs-zecs002-generated,zecs-zecs003,zecs-zecsnc,zecs-zecsnc-generated,zecs-zecsplt
+python tests/tools/evidence.py prove zecs-ecs001 zecs-zecs000 zecs-zecs001 zecs-zecs002 zecs-zecs002-generated zecs-zecs003 zecs-zecsnc zecs-zecsnc-generated zecs-zecsplt
 python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin
 ```

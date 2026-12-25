@@ -311,32 +311,6 @@
    ]
   },
   {
-   "id": "289ac20044",
-   "op": "CON",
-   "line": 310,
-   "before": "perform(7, 7);",
-   "after": "perform(7, 8);",
-   "verdict": "harness-gap",
-   "reason": "PERFORM 9999-ABEND THRU 2001-CLOSE-STOP also closes INPFILE, and the port's CobolFiles does not track open/closed state, so the READs that follow still succeed where z/OS and GnuCOBOL answer status 47; a CLOSE fault cannot show it: the statement count and statuses match",
-   "tried": [
-    "add-after-abend",
-    "delete-and-update-late"
-   ]
-  },
-  {
-   "id": "6630bb9fa8",
-   "op": "CON",
-   "line": 335,
-   "before": "perform(7, 7);",
-   "after": "perform(7, 8);",
-   "verdict": "harness-gap",
-   "reason": "PERFORM 9999-ABEND THRU 2001-CLOSE-STOP also closes INPFILE, and the port's CobolFiles does not track open/closed state, so the READs that follow still succeed where z/OS and GnuCOBOL answer status 47; a CLOSE fault cannot show it: the statement count and statuses match",
-   "tried": [
-    "add-after-abend",
-    "delete-and-update-late"
-   ]
-  },
-  {
    "id": "7f6ba549e6",
    "op": "ROR",
    "line": 336,
@@ -357,19 +331,6 @@
    "after": "} else if ((Cobol.num(f8_SQLCODE, CS).compareTo(D0) < 1)) {",
    "verdict": "equivalent",
    "reason": "the update paragraph's SQLCODE < 0 arm is entered only after SQLCODE = 0 has been refused, so SQLCODE is never 0 there and the test < 1 selects the same values as < 0 (SQLCODE is an integer)",
-   "tried": [
-    "add-after-abend",
-    "delete-and-update-late"
-   ]
-  },
-  {
-   "id": "6d6a9c45ba",
-   "op": "CON",
-   "line": 365,
-   "before": "perform(7, 7);",
-   "after": "perform(7, 8);",
-   "verdict": "harness-gap",
-   "reason": "PERFORM 9999-ABEND THRU 2001-CLOSE-STOP also closes INPFILE, and the port's CobolFiles does not track open/closed state, so the READs that follow still succeed where z/OS and GnuCOBOL answer status 47; a CLOSE fault cannot show it: the statement count and statuses match",
    "tried": [
     "add-after-abend",
     "delete-and-update-late"

@@ -1,6 +1,7 @@
 """#11689: under --idiomatic a DTO's numeric load is moveNumber, and an integer constant into a binary item is
 Cobol.putBinary. A DISPLAY or binary integer into a binary item is moveDigits / moveBinary, and a whole number into a
-DISPLAY integer is moveWhole / moveSigned: each keeps Cobol.move for a value the receiver does not hold as it is."""
+DISPLAY integer is moveWhole / moveSigned, and into an edited item moveEdited: each keeps Cobol.move for a value the
+receiver does not hold as it is."""
 
 from __future__ import annotations
 
@@ -42,6 +43,11 @@ DECLS = """\
     private final Field f_F = Field.zoned(s, 62, 4, 2, false, false, false);
     private final Field f_X = Field.zoned(s, 66, 19, 0, false, false, false);
     private final Field f_R = Field.packed(s, 86, 4, 2, true);
+    private final Field f_EP = Field.numericEdited(s, 90, 6, "+99999", false);
+    private final Field f_EM = Field.numericEdited(s, 96, 5, "----9", false);
+    private final Field f_EZ = Field.numericEdited(s, 101, 2, "Z9", false);
+    private final Field f_EB = Field.numericEdited(s, 103, 6, "+99999", true);
+    private final Field f_EC = Field.numericEdited(s, 109, 6, "Z,ZZ9", false);
 """
 IN_H = "Field.binary(s, base + 33, 4, 0, true, false)"
 
@@ -143,6 +149,13 @@ def test_an_integer_constant_into_binary(sender: str, receiver: str, plain: str)
         "Cobol.move(Field.packed(s, 0, 4, 2, true), f_Z, CS);",
         "Cobol.move(f_Q, f_Z, CS);",
         "Cobol.move(other, f_H, CS);",
+        "Cobol.move(BigDecimal.valueOf(f_long), f_EB, CS);",  # BLANK WHEN ZERO
+        "Cobol.move(BigDecimal.valueOf(f_long), f_EC, CS);",  # an insertion comma
+        "Cobol.move(BigDecimal.valueOf(other), f_EP, CS);",
+        "Cobol.move(f_P, f_EP, CS);",
+        "Cobol.move(f_Z, f_EP, CS);",
+        "Cobol.move(f_V, f_EP, CS);",  # decimal places
+        "Cobol.move(f_Q, f_EP, CS);",
         f"// Cobol.move({_load('d.getX()')}, f_Z, CS);",
     ],
 )
@@ -195,6 +208,35 @@ IN_P = "Field.packed(s, base + 9, 7, 0, true)"
     ],
 )
 def test_a_whole_number_is_written_by_a_helper(sender: str, receiver: str, plain: str, helper: str) -> None:
+    line = f"Cobol.move({sender}, {receiver}, CS);"
+    out, count = I.plain_number_move(_java(f"{line}\n        {line}"))
+    assert count == 2
+    assert f"        {plain}\n        {plain}\n" in out
+    assert out.count(helper) == 1
+    assert I.plain_number_move(out) == (out, 0)
+
+
+@pytest.mark.parametrize(
+    "sender, receiver, plain, helper",
+    [
+        (
+            "BigDecimal.valueOf(f_long)",
+            "f_EP",
+            'moveEdited(f_long, f_EP, "%+06d", -99999, 99999);',
+            I._MOVE_EDITED_VALUE_HELPER,
+        ),
+        (
+            "BigDecimal.valueOf(f_int)",
+            "f_EM.at(2)",
+            'moveEdited(f_int, f_EM.at(2), "%5d", -9999, 9999);',
+            I._MOVE_EDITED_VALUE_HELPER,
+        ),
+        ("BigDecimal.valueOf(f_long)", "f_EZ", 'moveEdited(f_long, f_EZ, "%2d", 0, 99);', I._MOVE_EDITED_VALUE_HELPER),
+        ("f_H", "f_EP", 'moveEdited(f_H, f_EP, "%+06d", -99999, 99999);', I._MOVE_EDITED_ITEM_HELPER),
+        (IN_H, "f_EM", f'moveEdited({IN_H}, f_EM, "%5d", -9999, 9999);', I._MOVE_EDITED_ITEM_HELPER),
+    ],
+)
+def test_a_whole_number_into_an_edited_item(sender: str, receiver: str, plain: str, helper: str) -> None:
     line = f"Cobol.move({sender}, {receiver}, CS);"
     out, count = I.plain_number_move(_java(f"{line}\n        {line}"))
     assert count == 2
@@ -683,3 +725,102 @@ def test_the_edited_zero_is_what_the_runtime_writes(tmp_path) -> None:
     assert len(cases) > 150
     rows = ", ".join(f'{{"{pic}", "{image}", "{blank}"}}' for pic, image, blank in cases)
     assert _run_java(tmp_path, "Zeroes", ZEROES.replace("__CASES__", rows)) == f"same {len(cases) * 4}"
+
+
+# Every PICTURE family ``moveEdited`` takes, at each width it can have: the helper against the runtime.
+EDITED_MOVES = """\
+import com.example.cobolrt.*;
+import java.math.BigDecimal;
+import java.nio.charset.Charset;
+import java.util.Arrays;
+
+public class Edited {
+    static Charset CS;
+    static int compared;
+__HELPERS__
+    interface Move {
+        void run(Field from, Field to);
+    }
+
+    static String outcome(byte[] sender, int digits, boolean signed, String pic, Move move) {
+        Storage s = new Storage(48);
+        Arrays.fill(s.bytes, (byte) 0x5A);
+        System.arraycopy(sender, 0, s.bytes, 0, sender.length);
+        String thrown = "";
+        try {
+            move.run(Field.binary(s, 0, digits, 0, signed, false),
+                    Field.numericEdited(s, 24, pic.length(), pic, false));
+        } catch (RuntimeException e) {
+            thrown = e.getClass().getName() + " " + e.getMessage();
+        }
+        return thrown + Arrays.toString(s.bytes);
+    }
+
+    static void same(byte[] sender, int digits, boolean signed, String pic, Move helper, String what) {
+        String runtime = outcome(sender, digits, signed, pic, (a, b) -> Cobol.move(a, b, CS));
+        String plain = outcome(sender, digits, signed, pic, helper);
+        compared++;
+        if (!runtime.equals(plain)) throw new AssertionError(what + " " + pic + " " + runtime + " != " + plain);
+    }
+
+    static void each(String mode, String pic, String format, long min, long max) {
+        long[] values = {0, 1, -1, 9, -9, 10, -10, max / 3, -(max / 3), max, max + 1, -max, -max - 1,
+                32767, -32768, 2147483647L, -2147483648L, Long.MAX_VALUE, Long.MIN_VALUE};
+        for (long v : values) {
+            String runtime = outcome(new byte[0], 1, true, pic, (a, b) -> Cobol.move(BigDecimal.valueOf(v), b, CS));
+            String plain = outcome(new byte[0], 1, true, pic, (a, b) -> moveEdited(v, b, format, min, max));
+            compared++;
+            if (!runtime.equals(plain)) throw new AssertionError(mode + " " + pic + " " + v + " " + plain);
+        }
+        for (int n : new int[] {1, 4, 5, 9, 10, 18}) {
+            for (boolean signed : new boolean[] {false, true}) {
+                if (!signed && n > 9) continue;
+                int width = Field.binary(new Storage(24), 0, n, 0, signed, false).length();
+                for (long v : values) {
+                    Storage s = new Storage(24);
+                    Cobol.putBinary(Field.binary(s, 0, n, 0, signed, false), v);
+                    same(Arrays.copyOf(s.bytes, width), n, signed, pic,
+                            (a, b) -> moveEdited(a, b, format, min, max), mode + " " + n + " " + v);
+                }
+                for (int fill : new int[] {0x00, 0x5A, 0x80, 0xFF}) {
+                    byte[] bytes = new byte[width];
+                    Arrays.fill(bytes, (byte) fill);
+                    same(bytes, n, signed, pic, (a, b) -> moveEdited(a, b, format, min, max), mode + " fill " + fill);
+                }
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        String[][] cases = {__CASES__};
+        for (String name : new String[] {"ISO-8859-1", "IBM037"}) {
+            CS = Charset.forName(name);
+            for (boolean std : new boolean[] {false, true}) {
+                Cobol.swapTruncBinary(std);
+                for (String[] c : cases) {
+                    each(name + " " + std, c[0], c[1], Long.parseLong(c[2]), Long.parseLong(c[3]));
+                }
+            }
+        }
+        System.out.println("same " + (compared > 50000));
+    }
+}
+"""
+
+
+def _edited_move_cases() -> list[tuple[str, str, int, int]]:
+    cases = []
+    for width in range(2, 19):
+        for pic in ("+" + "9" * (width - 1), "-" * (width - 1) + "9", "+" * (width - 1) + "9", "Z" * (width - 1) + "9"):
+            if (written := I._edited_format(pic, width, False)) is not None:
+                cases.append((pic, *written))
+    return cases
+
+
+def test_the_edited_move_helpers_write_what_the_runtime_writes(tmp_path) -> None:
+    cases = _edited_move_cases()
+    assert len(cases) == 17 * 4 - 1  # "-9" is a fixed sign, which is left to the runtime
+    rows = ", ".join(f'{{"{pic}", "{form}", "{low}", "{high}"}}' for pic, form, low, high in cases)
+    source = EDITED_MOVES.replace("__CASES__", rows)
+    source = source.replace("__HELPERS__", I._MOVE_EDITED_VALUE_HELPER + I._MOVE_EDITED_ITEM_HELPER)
+    assert _run_java(tmp_path, "Edited", source) == "same true"

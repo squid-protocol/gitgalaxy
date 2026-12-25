@@ -22,6 +22,7 @@ from gitgalaxy.core.copy_libraries import (
     declared_library_dirs,
     jcl_syslib_orders,
     named_library_dirs,
+    pds_member_name,
 )
 from gitgalaxy.core.csharp_namespaces import CSharpNamespaces
 from gitgalaxy.core.dart_packages import DartPackages
@@ -516,6 +517,10 @@ class NetworkRiskSensor:
                 resolution_map[name].append(path)
             if stem:
                 resolution_map[stem].append(path)
+            if lang_low == "cobol" and name:
+                pds = pds_member_name(name)
+                if pds is not None and path not in resolution_map[pds[1]]:
+                    resolution_map[pds[1]].append(path)
 
         # #4544: Rust paths resolve by the module tree and Cargo manifests (core/rust_modules.py).
         self._rust = (
@@ -587,6 +592,10 @@ class NetworkRiskSensor:
                 lang_map[name.lower()].append(path)
             if stem:
                 lang_map[stem.lower()].append(path)
+            if lang == "cobol" and name:
+                pds = pds_member_name(name)
+                if pds is not None and path not in lang_map[pds[1].lower()]:
+                    lang_map[pds[1].lower()].append(path)
         return folded_maps
 
     @staticmethod
@@ -2228,6 +2237,16 @@ class NetworkRiskSensor:
         hits = [c for c, parts in zip(candidates, split, strict=True) if parts[at] in importer_dirs]
         return hits[0] if len(hits) == 1 else None
 
+    def _all_identical_bytes(self, paths: list[str]) -> bool:
+        """#11988: True when every path in `paths` exists under `self.root` and holds identical bytes."""
+        if self.root is None or len(paths) < 2:
+            return False
+        try:
+            first = Path(self.root, paths[0]).read_bytes()
+            return all(Path(self.root, p).read_bytes() == first for p in paths[1:])
+        except OSError:
+            return False
+
     def _narrow_ambiguous(
         self,
         candidates: list[str],
@@ -2277,8 +2296,12 @@ class NetworkRiskSensor:
         if len(candidates) == 1:
             return candidates[0]
         ranked = sorted(candidates, key=lambda c: proximity_rank(c, curr_path))
-        if proximity_rank(ranked[0], curr_path) != proximity_rank(ranked[1], curr_path):
+        best_rank = proximity_rank(ranked[0], curr_path)
+        if best_rank != proximity_rank(ranked[1], curr_path):
             return ranked[0]
+        tied = sorted(c for c in ranked if proximity_rank(c, curr_path) == best_rank)
+        if self._all_identical_bytes(tied):
+            return tied[0]
         return None
 
     def _folder_targets(self, token: Any, curr_path: str, src_lang: str) -> list[str] | None:
@@ -2787,7 +2810,11 @@ class NetworkRiskSensor:
             # which could link the COPY to a PROGRAM source of the same name.
             self._note_copy_gap(importer, member, list(order))
             return None
-        chosen = found[0][1][0] if len(found[0][1]) == 1 else None
+        chosen = (
+            found[0][1][0]
+            if len(found[0][1]) == 1
+            else (sorted(found[0][1])[0] if self._all_identical_bytes(sorted(found[0][1])) else None)
+        )
         if len(found) > 1:
             self.copy_collisions.append(
                 {

@@ -58,6 +58,8 @@ gitgalaxy assess /path/to/estate --out report.json --summary-md summary.md      
   - No `IGYCRCTL` step: IBM's defaults apply.
   - Not read: `PARM.step` overrides on a cataloged compile procedure, and the LE, Db2 and CICS options (use
     `--options` for those).
+- `--source-encoding` declares the code page (e.g. `cp037`, `cp500`, `cp1047`) or `GLOB=CODEC` map for EBCDIC or
+  legacy-encoded files. Without it, raw EBCDIC members are refused by name (`UndeclaredEbcdicRefused`).
 - `--out` may not point inside the estate. Without `--out`, the report goes to standard output.
 - `--summary-md` also writes a customer-readable Markdown summary (totals, CICS eras, tells, and top blocker rules); like `--out`, it may not point inside the estate.
 - `--verbose` shows the engine's own scan log on your terminal. That log can name files, and it is never part of the
@@ -73,6 +75,8 @@ gitgalaxy assess /path/to/estate --out report.json --summary-md summary.md      
 | `features` | per category (`statements`, `data_types`, `cics_commands`, `cics_options`, `sql_forms`, `intrinsic_functions`, `compile_options`, `refusal_families`): each feature name, how often it occurs, and which programs use it |
 | `other` | per category, how many features fell outside its vocabulary: their count, occurrences and programs, never their text |
 | `copybook_gaps` | each copybook a program COPYs that the estate does not hold, and the programs that need it |
+| `copybook_ambiguities` | when present: copybooks with differing copies in multiple libraries and no declared SYSLIB order (candidate paths are redacted to `C-...` labels under `--redact`) |
+| `copybook_guesses` | when present: copybooks resolved by the body-judged extension fallback (e.g. `.txt`, `.cbk`) or an IEBUPDTE `./ ADD NAME=` unload file |
 | `programs` | each program: name, `cobol` / `assembler`, status (`parsed`, `unparsed`, `refused by family`), a reason (`missing copybook`, a parser error's class name, or the refusal family), its era tags, an optional `generated_by` / `model_note` flag when it calls a code-generator runtime (such as CA Gen), and for a parsed program its translate-only result (below) |
 | `vendor_products` | when present: cataloged third-party vendor products called by COBOL programs or run by JCL steps, with closed product names, program lists (redacted under `--redact`), job counts, suggested action, and generated-code notes |
 | `totals.translation` | parsed programs per translate-only result: `whole`, `holes`, `refused` |

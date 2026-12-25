@@ -82,10 +82,18 @@ def check_report(rep: dict[str, Any]) -> list[str]:
 def _public_word(word: str) -> bool:
     """Words the classifier itself emits from fixed phrases (not CICS vocabulary): gap phrases, refusal classes."""
     fixed = {w for g in br._FIXED for w in re.sub(r"[:(),]", " ", g).split()}
+    fixed |= {w for _, _, sig in br._PHRASE_MAP.values() for w in re.sub(r"[:(),]", " ", sig).split()}
     fixed |= {"missing", "copybook", "ambiguous", "refused", "fact", "known", "unproven", "scenario", "differs",
               "LINKed", "program", "paragraphs", "branches", "unclassified", "unknown", "macro-level", "Assembler",
-              "reason", "given", "output", "java", "side", "failed", "report", "kept", "diff", "recorded"}  # fmt: skip
-    return word.strip(":(),") in fixed or bool(re.fullmatch(r"[A-Z][A-Za-z]*(?:Error|Exception|Refusal)|#\d+", word))
+              "reason", "given", "output", "java", "side", "failed", "report", "kept", "diff", "recorded",
+              "CALL", "SQL", "DLI", "no", "entry", "in", "estate", "held", "at", "level"}  # fmt: skip
+    clean = word.strip(":(),")
+    return (
+        clean in fixed
+        or clean in br.gp._SQL_WORDS
+        or bool(br.gp._ROUTINE.fullmatch(clean))
+        or bool(re.fullmatch(r"[A-Z][A-Za-z]*(?:Error|Exception|Refusal)|#\d+", word))
+    )
 
 
 def normalise(sig: str) -> str:
@@ -114,7 +122,11 @@ def match_issue(
     for e in catalogue:
         if e["category"] == category and (norm == e["prefix"] or norm.startswith(e["prefix"] + " ")):
             return int(e["issue"])
-    return int(filed[signature_key(category, signature)]) if filed and signature_key(category, signature) in filed else None
+    return (
+        int(filed[signature_key(category, signature)])
+        if filed and signature_key(category, signature) in filed
+        else None
+    )
 
 
 def check_ledger(ledger: dict[str, Any], port_blockers: Path | None = None) -> list[str]:

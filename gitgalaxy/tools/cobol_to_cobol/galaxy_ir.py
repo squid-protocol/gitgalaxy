@@ -171,6 +171,7 @@ from typing import Any
 
 from gitgalaxy.core.cobol_preprocessor import replace_text as _replace_text  # #5648: shared with det/
 from gitgalaxy.core.compiler_options import effective as effective_options
+from gitgalaxy.core.copy_libraries import copy_member_stem
 from gitgalaxy.core.invocation_resolver import SQL_ROUTINE_LANGUAGES
 from gitgalaxy.core.jcl_proc import JclProcRefused, _jcllib_order
 from gitgalaxy.core.jcl_proc import _substitute as _jcl_symbols
@@ -1784,7 +1785,7 @@ class GalaxyIR:
         channels["program calls"] = ch
 
         # Copybooks.
-        stems = {Path(p).stem.upper() for p, f in self.files.items() if f.language == "cobol"}
+        stems = {copy_member_stem(p) for p, f in self.files.items() if f.language == "cobol"}
         ch = {"resolved": 0, "total": 0, "system": 0, "vendor": 0, "gaps": {"missing copybook": 0}}
         for f in cobol:
             members = {m for it in f.data_items for m in (it.copy_members or "").split(",") if m}
@@ -2332,7 +2333,7 @@ class GalaxyIR:
         COPY; this finds the entries after the closing COPY (see
         `_expanded_children`) so the copied record's layout can carry them.
         """
-        member = nfc(Path(cb.file_path).stem.upper())  # #3815: compared in NFC
+        member = nfc(copy_member_stem(cb.file_path))  # #3815 / #11988: compared in NFC
         roots = [r for r in cb.records if r.level not in (66, 88)]
         if not roots:
             return []
@@ -2374,7 +2375,7 @@ class GalaxyIR:
         if ef is None:
             return None
         want = nfc(member.upper())  # #3815: a member name and a file stem meet in NFC
-        paths = [p for p in ef.copy_deps if nfc(Path(p).stem.upper()) == want]
+        paths = [p for p in ef.copy_deps if nfc(copy_member_stem(p)) == want]
         paths += sorted(p for p, f in self.files.items() if f.language == "pli" and nfc(Path(p).stem.upper()) == want)
         for p in paths:
             f = self.files.get(p)
@@ -6654,7 +6655,9 @@ class GalaxyIR:
             return (file, span["record_file"], span["record"], span.get("program"), span["offset"], span["bytes"])
 
         start = {k: start[k] for k in ("record", "record_file", "program", "offset", "bytes", "item")}
-        hops = [dict(start, file=file_path, depth=0, via=None, endpoints=tag(file_path, start), resolved=True)]
+        hops: list[dict[str, Any]] = [
+            dict(start, file=file_path, depth=0, via=None, endpoints=tag(file_path, start), resolved=True)
+        ]
         seen = {key(file_path, start)}
         queue = [hops[0]]
         while queue and len(hops) < max_hops:

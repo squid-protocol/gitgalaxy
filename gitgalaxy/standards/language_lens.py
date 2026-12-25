@@ -968,6 +968,19 @@ class LanguageDetector:
                 member_lang, 0.9, 1.5, "COPY Member Anchor (member extension + COBOL body)", result, content_sample
             )
 
+        # #11988: z/OS PDS-named copybook members (`PAYR.COPYLIB(MEMBER)` / `PAYR.COPYLIB.MEMBER`), body-judged
+        from gitgalaxy.core.copy_libraries import pds_member_name
+
+        if (
+            not shebang_lang
+            and "cobol" in self.languages
+            and pds_member_name(name) is not None
+            and self._cobol_member_body(content_sample)
+        ):
+            return self._forge_result(
+                "cobol", 0.9, 1.5, "COPY Member Anchor (PDS member name + COBOL body)", result, content_sample
+            )
+
         # =========================================================================
         # DEFENSIVE GUARD: IDENTITY CONFLICT TRAP
         # =========================================================================

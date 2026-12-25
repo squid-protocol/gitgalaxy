@@ -183,6 +183,15 @@ def main() -> int:
                     break
                 print(f"install attempt {attempt + 1} failed; retrying in 30 s")
                 time.sleep(30)
+            if not done.returncode:
+                # #11988: tree-sitter-language-pack downloads the COBOL grammar on first use; warm it while networked
+                # so the offline `gitgalaxy assess` step below can actually translate.
+                warm = [py, "-I", "-c", "from tree_sitter_language_pack import get_parser; get_parser('cobol')"]
+                for attempt in range(4):
+                    if run(warm, work, install_env).returncode == 0:
+                        break
+                    print(f"grammar prefetch attempt {attempt + 1} failed; retrying in 10 s")
+                    time.sleep(10)
         else:
             spec = f"{wheels[-1]}[translator]" if args.wheelhouse else str(wheels[-1])
             find = ["--find-links", str(args.wheelhouse)] if args.wheelhouse else ["--no-deps"]
@@ -252,6 +261,14 @@ def main() -> int:
                 f"translate-only dry run {'ran' if translated else 'skipped'} as expected",
                 failures,
             )
+            if with_extra and translated:
+                tr = report["totals"]["translation"]
+                refusals = [p.get("refusal") for p in report.get("programs", []) if p.get("refusal")]
+                check(
+                    int(tr.get("whole", 0)) >= 1 and int(tr.get("refused", 0)) == 0,
+                    f"translator extra actually translated ONLINE1 whole (got {tr}, refusals={refusals})",
+                    failures,
+                )
             check(
                 (NOTICE in res.stderr) == (not with_extra),
                 "the skip notice appears exactly when the extra is absent",

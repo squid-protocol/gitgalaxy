@@ -124,6 +124,12 @@ CAUSES: tuple[Cause, ...] = (
         (r"COMMAREA object", r"(?-i:WS-THIS-PROGCOMMAREA) part", r"program's own commarea part"),
     ),
     Cause(
+        "bms-ps-attribute",
+        "A SEND MAP's programmed-symbol byte (<f>P) is not compared",
+        "harness: record <f>P on both sides of the SEND MAP compare",
+        (r"compares attribute, colour and highlight only",),
+    ),
+    Cause(
         "raw-commarea-entry",
         "Raw byte[] COMMAREA entry is not exercised: scenarios enter with the typed DTO",
         "harness: a scenario kind that enters with a raw COMMAREA (including one longer than the record)",

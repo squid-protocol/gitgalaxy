@@ -194,11 +194,23 @@ jobs:
           { echo "## Clean-install check plan"; echo '```json'; cat "$RUNNER_TEMP/assess_plan.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
         shell: bash
 
+      - name: Cache tree-sitter language pack
+        if: steps.assess_plan.outputs.run != 'false'
+        id: tree_sitter_language_pack
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/tree-sitter-language-pack
+          key: tree-sitter-${{ runner.os }}-${{ hashFiles('gitgalaxy/ci/requirements/treesitter.txt') }}
+          restore-keys: |
+            tree-sitter-${{ runner.os }}-
+
       - name: Assess clean-install check (burned estates, translator from a wheelhouse)
         if: steps.assess_plan.outputs.run != 'false'
         run: |
           cd gitgalaxy
           tests/tools/ci_retry.sh 4 10 -- pip wheel "./[translator]" -w "$RUNNER_TEMP/wheelhouse"
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
+          tests/tools/ci_retry.sh 4 10 -- python -c "from tree_sitter_language_pack import get_parser; get_parser('cobol')"
           python scripts/check_assess_install.py --wheelhouse "$RUNNER_TEMP/wheelhouse" --estates "$GITGALAXY_MAINFRAME_CORPORA"
         shell: bash
 

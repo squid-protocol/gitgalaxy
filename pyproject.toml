@@ -43,7 +43,7 @@ dependencies = []
 # See #1104: it was a hard install-time dependency by accident, never
 # revisited after being added, which broke the "0 dependencies" README claim.
 [project.optional-dependencies]
-yaml = ["PyYAML>=6.0.4"]
+yaml = ["PyYAML>=6.0.5"]
 
 # Full precision: every optional engine galaxyscope can use. Without any one of
 # them a scan runs in Zero-Dependency Mode -- see docs/zero_dependency_mode.md
@@ -52,7 +52,7 @@ yaml = ["PyYAML>=6.0.4"]
 # Engines" in .github/workflows/gitgalaxy.yml). Opt-in like every other extra:
 # a plain `pip install gitgalaxy` still installs nothing.
 # #8430: the XGBoost malware classifier is removed, so xgboost, scikit-learn, pandas and numpy are gone.
-full = ["PyYAML>=6.0.4", "tiktoken"]
+full = ["PyYAML>=6.0.5", "tiktoken"]
 
 # Unlike `yaml` above, this extra is never imported by anything under gitgalaxy/ and changes no
 # behavior of the shipped engine -- it exists purely so a contributor can
@@ -63,16 +63,17 @@ full = ["PyYAML>=6.0.4", "tiktoken"]
 # can't be listed here -- see tests/tools/ctags_reader.py's own module docstring for install
 # instructions. Still opt-in like every other extra: a plain `pip install gitgalaxy` installs
 # neither, so this doesn't touch the "0 dependencies" claim in README.md's proof strip.
-tri-comparison = ["tree-sitter-language-pack"]
+tri-comparison = ["tree-sitter-language-pack>=1.0,<2"]
 
 # The deterministic COBOL-to-Java translator (gitgalaxy/tools/cobol_to_java/det) parses COBOL with
 # tree-sitter's grammar. Imported lazily on first translation, never by a scan; deliberately not in
 # `full`, which is the scan engines only.
-translator = ["tree-sitter-language-pack"]
+# #11988: tree-sitter-language-pack 2.x removed `get_parser`, so bound to the 1.x line.
+translator = ["tree-sitter-language-pack>=1.0,<2"]
 
 # tests/tools/branch_solver.py (#4175): z3 over the det translator's reading of a COBOL program, to check stated
 # infeasible branch outcomes and find inputs that reach an outcome. A test tool only, never imported by a scan.
-solver = ["tree-sitter-language-pack", "z3-solver"]
+solver = ["tree-sitter-language-pack>=1.0,<2", "z3-solver"]
 
 [project.urls]
 "Homepage" = "https://gitgalaxy.io"

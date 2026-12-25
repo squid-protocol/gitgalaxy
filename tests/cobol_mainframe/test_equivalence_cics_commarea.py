@@ -423,6 +423,11 @@ def test_dto_raw_overlays_uncut_text_on_a_dto_entry_scenario_9630():
     sc = {"name": "s", "dto_entry": True, "dto_raw": {"CA-TYPE": "SDRXYZ"}}
     assert ec.dto_raw_overlay(sc, ca, shape, fields) == {"caType": "SDRXYZ", "caN": 7}
     assert ec.dto_raw_overlay({"name": "s"}, ca, shape, fields) is ca
+    # #11193: null is a field the caller never set, only where the record holds spaces there
+    blank = {**sc, "dto_raw": {"CA-TYPE": None}, "commarea": {"CA-N": 7}}
+    assert ec.dto_raw_overlay(blank, ca, shape, fields) == {"caType": None, "caN": 7}
+    with pytest.raises(ec.Unsupported, match="dto_raw"):
+        ec.dto_raw_overlay({**blank, "commarea": {"CA-TYPE": "SDR"}}, ca, shape, fields)
     for bad in (
         {**sc, "dto_entry": None},
         {**sc, "dto_raw": {}},

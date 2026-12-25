@@ -74,6 +74,7 @@ MUTATION_UNREVIEWED = {
     "carddemo-copaua0c",
     "carddemo-copaus0c",
     "carddemo-copaus1c",
+    "carddemo-copaus2c",  # #11193: det port record, no entry in mutation_scores.json (its det-mutation run: proof.det_mutation)
     "carddemo-sort-tranrept",  # #4268: no mutation run yet
     "carddemo-sort-combtran",  # #4268: no mutation run yet
     "carddemo-sort-creastmt",  # #8885: no mutation run yet

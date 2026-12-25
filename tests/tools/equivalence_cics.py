@@ -3159,6 +3159,7 @@ def dto_raw_overlay(
     record's PICTURE. The COBOL side still runs the cut record (`commarea`), so a port whose typed write-back does not
     put the DTO back to what the area holds (a program that never touches the area round-trips what it loaded, and
     the normalised input hides a deleted `fill_` setter) leaves the uncut text and differs from the COBOL area.
+    A null is a field the typed caller never set (#11193): the record must hold spaces there.
     Alphanumeric fields only: a number has no text to overrun."""
     raw = sc.get("dto_raw")
     if raw is None:
@@ -3167,9 +3168,11 @@ def dto_raw_overlay(
     if not sc.get("dto_entry") or not isinstance(raw, dict) or not raw:
         raise Unsupported(f'scenario {name}: "dto_raw" is a non-empty object on a "dto_entry" scenario', ["COMMAREA"])
     text = alphanumeric(ca_fields)
-    bad = sorted(k for k, v in raw.items() if k not in text or not isinstance(v, str))
+    unset = {k for k, v in raw.items() if v is None and not str((sc.get("commarea") or {}).get(k, "")).strip()}
+    bad = sorted(k for k, v in raw.items() if k not in text or not (isinstance(v, str) or k in unset))
     if bad:
-        raise Unsupported(f'scenario {name}: "dto_raw" names {bad}: only alphanumeric fields, with text', ["COMMAREA"])
+        raise Unsupported(f'scenario {name}: "dto_raw" names {bad}: only alphanumeric fields, with text, or null '
+                          "where the record holds spaces", ["COMMAREA"])  # fmt: skip
     return {**ca, **to_java(raw, shape, text)}
 
 

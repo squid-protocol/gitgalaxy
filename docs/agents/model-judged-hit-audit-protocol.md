@@ -1,9 +1,9 @@
 # SOP-005: Model-Judged Hit Audit on Real Code (#8863)
 
-**Protocol ID:** `SOP-005` (version `SOP-005-v2`; amended 2026-12-10, see section 10; justification in section 9)
+**Protocol ID:** `SOP-005` (version `SOP-005-v3`; amended 2026-12-10 and 2026-12-25, see section 10; justification in section 9)
 **Runner:** `radar.py` in the local-llm-eval suite (`collect-all` → `judge` → `report` → `audit`); wrapper `run_radar_all.sh`
 **Predecessors:** `SOP-001`/`SOP-002` (decoys: false hits on code written for the test), `SOP-004` (planted constructs)
-**Status:** draft, amended after independent review (the review in the appendix of `docs/agents/sop-005-006-justification.md`). The first run, `all1` (2026-12-10, filed
+**Status:** draft. Amendment 2 (v3) is awaiting its two independent reviews. v2 was amended after independent review (the review in the appendix of `docs/agents/sop-005-006-justification.md`). The first run, `all1` (2026-12-10, filed
 as #10796), predates v2. Its raw rates are kept; its corrected rate is given in section 4.
 
 > The runner lives in the owner's local-llm-eval suite (`~/Projects/local-llm-eval`, local only); the suite commit holding each run is recorded in `docs/agents/sop-005-006-justification.md`.
@@ -91,9 +91,11 @@ and the judge's catch rate for false alarms is `r · a_fa / r_corr`.
   Gates pass.
 - **On all1 the judge undercounted false alarms by about a quarter.** This is not a "slight" under-estimate, and v1's wording was wrong.
 
-**Per-cell correction.** One run-wide audit gives one `a_fa` and one `m_real`, which are applied to every cell. A cell that is
-published on its own (section 6) needs its own audit of at least 20 per side, because judge error varies by family and language
-(A4).
+**Per-language correction** (B3, replaces v2's per-cell audit). One run-wide audit is dominated by the common languages, so a
+quotable cell is corrected with `a_fa` and `m_real` from an audit of **its own language**: 50 `false_alarm` and 50 `real`
+verdicts drawn across that language's families (all of them where a language has fewer), with the same gates as section 5.
+A language that fails a gate has no quotable cell. Judge error also varies by family inside a language; that is not measured,
+and is a stated limit.
 
 **What the judge does not know.** Where the contract is ambiguous (is Rust `const` a lock? is a first assignment a mutation?),
 its verdict is a reading, not a ruling. Section 6 sends those questions to the owner.
@@ -127,10 +129,26 @@ its verdict is a reading, not a ruling. Section 6 sends those questions to the o
   - Do not file a cell with fewer than 5 judged hits, or with a raw-rate lower bound under 30%.
 - **Contract questions go to the owner,** worded as a question (for example "should Rust `const` count as
   `immutability_locks`?"), never settled by changing the rule.
-- **Publish a single cell's number** (validity chart, docs) only with that cell's own audit (section 4) and at least 30 judged
-  hits. Record `"protocol": "SOP-005-v2"`, the corrected rate with its interval, and the manifest hashes. The chart tier
-  (model-judged on real code) is a proposal for review. SOP-005 shows precision only, so the cell's recall stays as the other SOPs
-  left it.
+- **Show cells on the validity chart** (B1, B2), from the `model_judged` section of `tests/family_validity_baseline.json`:
+
+  | Cell | Drawn as | Number shown |
+  |---|---|---|
+  | 30 or more judged lines **and** its language audited and passing | amber | audit-corrected share of counted lines that are right |
+  | anything thinner or unaudited | grey outline | plain share the judge found right; **indicative, never quoted** |
+
+  Every number carries the suffix `m`, and its hover card gives the line count, the 95% range and the corrected figure.
+- **Rank.** Parser, then SOP-004, then SOP-005, then the decoy tests (SOP-002, SOP-001). SOP-005 never changes or replaces a
+  parser or SOP-004 score: beside one it is a small second mark. It measures false alarms only, so a rule that never fires
+  would look perfect. Where it disagrees with a parser, that is a question to investigate, and either side can be wrong.
+- **Sample size** (B4): a run made for the chart uses `--per-cell 30`.
+- **Values from an older engine** (B5). A cell judged on an earlier engine is shown only if it is still believed correct:
+  every judged line is still counted by the current engine, **and** the rule patterns mapped to that family in that language
+  are identical. A cell failing either is dropped, not edited. Runs on disjoint files are pooled per cell (B6).
+  Known limits: a change outside the patterns (detector logic, the literal shield) that *adds* hits is not detected; and cells
+  whose rules were fixed drop out, so what survives leans towards rules nobody has worked on.
+- **What leaves the suite** (B7): counts only. No repository names, paths or code.
+- **The goal** (#8863): every `(language, family)` cell with enough real hits carries an SOP-005 result. SOP-004 everywhere
+  remains a goal beside it: it finds constructs that real code rarely uses, and it measures misses.
 - **Spent samples** (A8): once someone fixing the engine has read a run's examples, that run's hits are *spent* for that cell. The
   next measurement of the cell uses a new seed and, where possible, files not in the spent run. This is the same rule as SOP-004's
   holdouts.
@@ -180,3 +198,18 @@ update the justification record in the same PR.
 | A6 | Unjudged count reported per cell | 27 items in all1 went unjudged without being reported |
 | A7 | signal-v1's scope stated correctly | v1 said it validated contract-sentence judging; it used hand-written descriptions in 5 languages |
 | A8 | Spent-sample rule | Re-measuring a cell on the sample a fixer has read overstates the fix |
+
+**Amendment 2 (2026-12-25), v2 → v3,** owner rulings; two independent reviews pending:
+
+| # | Change | Why |
+|---|---|---|
+| B1 | SOP-005 is a tier on the validity chart, ranked below a parser and SOP-004 and above the decoy tests; it never overrides them | It is real code but precision only |
+| B2 | Cells under 30 lines, or without their language's audit, are shown as grey outlines instead of being withheld | Owner: keep a sense of the data where n is low |
+| B3 | Audit per language (50 per side) instead of per cell (20 per side) | A per-cell audit needs tens of thousands of labels and would never be run |
+| B4 | 30 hits per cell for chart runs | v2 required 30 judged hits but collected at most 15 |
+| B5 | Older-engine values are kept only when the judged lines and the rule patterns are unchanged | Owner: show older values still believed correct |
+| B6 | Runs on disjoint files pool per cell | all1 and all2 share no file |
+| B7 | Only counts are committed | The suite holds paths and code; the repository is public |
+
+The first chart data is all1 and all2 pooled: 365 cells in 12 languages, none with 30 lines, so all are grey outlines.
+

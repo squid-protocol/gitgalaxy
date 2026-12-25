@@ -109,6 +109,25 @@ def test_the_ground_truth_job_reads_the_register_and_not_the_probe_record():
     assert not cc.read_by_ground_truth("README.md")
 
 
+@pytest.mark.parametrize(
+    "lister", ["equivalence_e2e_select", "equivalence_e2e_plan", "suite_select_plan", "det_sweep_plan"]
+)
+def test_naming_a_selector_or_planner_does_not_reach_the_tools_it_lists(tmp_path, lister):
+    """#11982: a comment in a mainframe test named a selector, and every path it lists became a ground-truth input. A
+    helper named the same way is still followed."""
+    tools, job = tmp_path / "tests" / "tools", tmp_path / "tests" / "cobol_mainframe"
+    tools.mkdir(parents=True)
+    job.mkdir()
+    (tools / f"{lister}.py").write_text('ALWAYS = ("listed_tool",)\n', encoding="utf-8")
+    (tools / "helper.py").write_text("import helper_dependency\n", encoding="utf-8")
+    for name in ("listed_tool", "helper_dependency"):
+        (tools / f"{name}.py").write_text("", encoding="utf-8")
+    (job / "test_job.py").write_text(f"# {lister} reads this file\nimport helper\n", encoding="utf-8")
+    scopes = cc.ground_truth_scopes(tmp_path)
+    assert {"tests/tools/helper.py", "tests/tools/helper_dependency.py"} <= scopes
+    assert "tests/tools/listed_tool.py" not in scopes
+
+
 def test_the_scopes_include_the_engine_and_the_job_tests():
     scopes = cc.ground_truth_scopes()
     assert {"gitgalaxy", "tests/cobol_mainframe", "tests/tools/ground_truth_ledger.py"} <= scopes

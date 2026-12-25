@@ -13,6 +13,32 @@
     "refusal_families": { "$ref": "#/$defs/family_category" },
     "stand_in_copybooks": { "$ref": "#/$defs/family_category" },
     "call_targets": { "$ref": "#/$defs/family_category" },
+    "copybook_ambiguities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "programs": { "type": "array", "items": { "type": "string" } },
+          "candidates": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["programs", "candidates"],
+        "additionalProperties": false
+      }
+    },
+    "copybook_guesses": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "member": { "type": "string" },
+          "kind": { "type": "string", "enum": ["extension", "iebupdte"] },
+          "extension": { "type": "string" },
+          "programs": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["member", "kind", "programs"],
+        "additionalProperties": false
+      }
+    },
     "vendor_products": {
       "type": "object",
       "additionalProperties": {

@@ -63,7 +63,7 @@ def test_real_resolver_agreeing_estate_is_clean(tmp_path, capsys, monkeypatch):
     ("copies", "members", "klass"),
     [
         ("       COPY GHOST6.\n", {}, "neither 1"),
-        ("       COPY TWIN8.\n", {"a/TWIN8.cpy": ITEM, "b/TWIN8.cpy": ITEM}, "ambiguous 1"),
+        ("       COPY TWIN8.\n", {"a/TWIN8.cpy": ITEM, "b/TWIN8.cpy": ITEM.replace("8", "12")}, "ambiguous 1"),
     ],
 )
 def test_neither_and_ambiguous_are_not_findings(tmp_path, capsys, monkeypatch, copies, members, klass):

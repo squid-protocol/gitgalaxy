@@ -52,6 +52,8 @@ def main():
                     "refusal_families",
                     "stand_in_copybooks",
                     "call_targets",
+                    "copybook_ambiguities",
+                    "copybook_guesses",
                     "vendor_products",
                 ):
                     raise ValueError

@@ -1225,6 +1225,23 @@ public final class Cobol {
         return text(t, cs);
     }
 
+    /** `into`, a typed alphanumeric item's text, after a MOVE of `from` into its reference modification
+     *  (`start`:`length`, a null length to the end): the same MOVE into the same bytes, through a scratch item. */
+    public static String moveTextInto(String into, Field from, int start, Integer length, Charset cs) {
+        Field t = Field.alphanumeric(new Storage(into.length()), 0, into.length(), false);
+        putText(t, into, cs);
+        move(from, t.ref(start, length), cs);
+        return text(t, cs);
+    }
+
+    /** The same for a sender that is itself a typed item's characters. */
+    public static String moveTextInto(String into, String from, int start, Integer length, Charset cs) {
+        Field t = Field.alphanumeric(new Storage(into.length()), 0, into.length(), false);
+        putText(t, into, cs);
+        move(from, t.ref(start, length), cs);
+        return text(t, cs);
+    }
+
     /** Two alphanumeric values compared as COBOL compares them: the shorter padded with spaces, byte by byte in the
      *  record charset (its collating sequence -- not Java's char order when the charset is EBCDIC). */
     public static int compareText(String a, String b, Charset cs) {

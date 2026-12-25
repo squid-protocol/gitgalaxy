@@ -989,6 +989,96 @@ _FREEZE = [
         ),
         3,
     ),
+    (
+        "ada",
+        """
+        procedure M is
+           X : constant Integer := 1;
+           Y : constant := 2;
+           Z : Integer := 3;
+        begin
+           null;
+        end M;
+        """,
+        2,
+    ),
+    (
+        "fortran",
+        """
+        subroutine M(a, b, c)
+          integer, intent(in) :: a
+          integer, intent(inout) :: b
+          integer, intent ( IN ) :: c
+          integer, parameter :: parameter_x = 1
+          integer, protected :: q
+        end subroutine
+        """,
+        4,
+    ),
+    (
+        "solidity",
+        """
+        contract C {
+          function M() public view {
+            uint constant_x = 1;
+          }
+        }
+        """,
+        0,
+    ),
+    (
+        "objective-c",
+        """
+        @implementation A
+        - (void)M {
+          const int x = 1;
+          int readonly = 2;
+          char * const p = 0;
+        }
+        @end
+        """,
+        2,
+    ),
+    (
+        "powershell",
+        """
+        function M {
+          nv x 1 -Option 'Constant'
+          Set-Variable y 2 -Opt ReadOnly
+          New-Variable z -Option:Constant
+          New-Variable -Option AllScope, ReadOnly -Name q
+          New-Variable r 1 -Option AllScope
+          Get-Item -Option ReadOnly
+        }
+        """,
+        4,
+    ),
+    (
+        "perl",
+        """
+        sub M {
+          use constant A => 1;
+          use Readonly;
+          Readonly my $x => 1;
+          Readonly::Scalar my $y => 2;
+          const my $z => 3;
+          $self->{Readonly} = 1;
+        }
+        """,
+        4,
+    ),
+    (
+        "nim",
+        """
+        proc M() =
+          const
+            a = 1
+            b = 2
+          let c = 3
+          var d = 4
+        """,
+        1,
+    ),
 ]
 
 

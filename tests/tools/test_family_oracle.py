@@ -573,6 +573,9 @@ def test_every_spec_lists_families_the_tool_can_score():
         if lang == "dart":  # only these dart readings have been reviewed (#11125)
             assert columns == {"def_test", "def_freeze_hits"}
             continue
+        if lang in ("ada", "fortran", "nim", "objective-c", "perl", "powershell", "solidity"):  # freeze only (#11125)
+            assert columns == {"def_freeze_hits"}, lang
+            continue
         assert {"struct_branch", "args", "bitwise_ops", "state_print_hits"} <= columns, lang
 
 

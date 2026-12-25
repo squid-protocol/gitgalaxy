@@ -666,7 +666,7 @@ shape = "call:selector+in-function"
 status = "gap"
 issue = 10710
 expect = ["src/main.zig:<module> -> src/main.zig:Box", "src/main.zig:go -> src/main.zig:make"]
-observed = ["src/main.zig:go -> src/main.zig:Box"]
+observed = ["src/main.zig:<module> -> src/main.zig:Box"]
 [case.files]
 "src/main.zig" = "fn Box(comptime T: type) type {\n    return struct {\n        pub fn make() T {\n            return 1;\n        }\n    };\n}\n\nconst IntBox = Box(i32);\n\npub fn go() i32 {\n    return IntBox.make();\n}\n"
 

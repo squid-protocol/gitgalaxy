@@ -529,13 +529,13 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 0.086,
-      "c/cpython/ceval.c": 1.101,
+      "c/cpython/ceval.c": 1.102,
       "c/cpython/compile.c": 0.883,
-      "c/cpython/dictobject.c": 1.09,
-      "c/cpython/frameobject.c": 0.655,
-      "c/cpython/gc.c": 0.671,
-      "c/cpython/object.c": 0.715,
-      "c/cpython/typeobject.c": 0.739
+      "c/cpython/dictobject.c": 1.095,
+      "c/cpython/frameobject.c": 0.659,
+      "c/cpython/gc.c": 0.678,
+      "c/cpython/object.c": 0.732,
+      "c/cpython/typeobject.c": 0.742
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
@@ -563,11 +563,11 @@
       "c/micropython/gc.h": 0.0,
       "c/micropython/modmachine.c": 0.016,
       "c/micropython/modmachine.h": 0.0,
-      "c/micropython/objtype.c": 0.689,
+      "c/micropython/objtype.c": 0.695,
       "c/micropython/objtype.h": 0.0,
-      "c/micropython/vfs.c": 0.775,
+      "c/micropython/vfs.c": 0.802,
       "c/micropython/vfs.h": 0.0,
-      "c/micropython/vm.c": 0.948
+      "c/micropython/vm.c": 0.967
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
@@ -1208,7 +1208,7 @@
       "cpp/NVDA/core.py": 0.369,
       "cpp/NVDA/ensureuv.ps1": 0.733,
       "cpp/NVDA/espeak.py": 1.31,
-      "cpp/NVDA/inProcess.cpp": 0.706,
+      "cpp/NVDA/inProcess.cpp": 0.784,
       "cpp/NVDA/nvdaControllerInternal.cpp": 0.0,
       "cpp/NVDA/readme.md": 0.0,
       "cpp/NVDA/storage.cpp": 1.417
@@ -1217,36 +1217,36 @@
       "cpp/godot/AUTHORS.md": 0.0,
       "cpp/godot/DONORS.md": 0.0,
       "cpp/godot/LICENSE.txt": 0.0,
-      "cpp/godot/editor_node.cpp": 1.022,
+      "cpp/godot/editor_node.cpp": 1.047,
       "cpp/godot/editor_node.h": 0.033,
-      "cpp/godot/gdscript_vm.cpp": 1.423,
+      "cpp/godot/gdscript_vm.cpp": 1.426,
       "cpp/godot/main.cpp": 1.477,
       "cpp/godot/main.h": 0.0,
-      "cpp/godot/node.cpp": 0.958,
+      "cpp/godot/node.cpp": 0.976,
       "cpp/godot/node.h": 0.517,
       "cpp/godot/object.cpp": 0.996,
       "cpp/godot/object.h": 0.341,
-      "cpp/godot/rendering_server_default.cpp": 0.813,
-      "cpp/godot/rendering_server_default.h": 0.33,
-      "cpp/godot/variant.cpp": 1.303,
-      "cpp/godot/variant.h": 0.405
+      "cpp/godot/rendering_server_default.cpp": 1.031,
+      "cpp/godot/rendering_server_default.h": 0.424,
+      "cpp/godot/variant.cpp": 1.312,
+      "cpp/godot/variant.h": 0.402
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 0.714,
+      "cpp/mlir/flatbuffer_export.cc": 0.709,
       "cpp/mlir/glob_lit_test.bzl": 0.223,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 0.08,
-      "cpp/mlir/mlir_graph_optimization_pass.cc": 0.54,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 0.579,
       "cpp/mlir/stablehlo.cc": 0.0,
       "cpp/mlir/tf_mlir_opt_main.cc": 0.0,
-      "cpp/mlir/tf_tfl_translate.cc": 0.683
+      "cpp/mlir/tf_tfl_translate.cc": 0.692
     },
     "cpp/powertoys": {
       "cpp/powertoys/FancyZones.cpp": 0.443,
       "cpp/powertoys/FancyZones.h": 0.0,
       "cpp/powertoys/ImageResizerExt.cpp": 0.476,
       "cpp/powertoys/centralized_kb_hook.cpp": 0.873,
-      "cpp/powertoys/logger.cpp": 0.373,
-      "cpp/powertoys/main.cpp": 0.373,
+      "cpp/powertoys/logger.cpp": 0.431,
+      "cpp/powertoys/main.cpp": 0.384,
       "cpp/powertoys/powertoy_module.h": 0.028
     },
     "cpp/serenity_ak_siphash_cpu": {
@@ -1342,24 +1342,24 @@
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 0.109
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 0.712,
+      "csharp/roslyn/CSharpCompilation.cs": 0.714,
       "csharp/roslyn/CSharpSyntaxTree.cs": 0.497,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0.0,
-      "csharp/roslyn/LanguageParser.cs": 0.763,
+      "csharp/roslyn/LanguageParser.cs": 0.76,
       "csharp/roslyn/License.txt": 0.0,
-      "csharp/roslyn/MethodCompiler.cs": 0.936,
-      "csharp/roslyn/Workspace.cs": 0.397
+      "csharp/roslyn/MethodCompiler.cs": 0.934,
+      "csharp/roslyn/Workspace.cs": 0.416
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": 0.312,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 0.522,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 0.404,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 0.288,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 0.08,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": 0.08,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 0.491,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 1.108,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 1.159,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 1.222,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 0.359,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 0.568,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 0.53,

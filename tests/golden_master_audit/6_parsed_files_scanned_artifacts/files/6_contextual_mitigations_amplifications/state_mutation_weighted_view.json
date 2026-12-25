@@ -118,7 +118,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 3,
       "assembly/cosmopolitan/ape.S": 43,
-      "assembly/cosmopolitan/loader.c": 682
+      "assembly/cosmopolitan/loader.c": 691
     },
     "assembly/cosmopolitan_runtime": {
       "assembly/cosmopolitan_runtime/kcpuids.S": 9,
@@ -163,16 +163,16 @@
       "c/cosmopolitan_intrin/countbits.c": 59
     },
     "c/cpython": {
-      "c/cpython/ceval.c": 832,
+      "c/cpython/ceval.c": 833,
       "c/cpython/compile.c": 478,
-      "c/cpython/dictobject.c": 1782,
-      "c/cpython/frameobject.c": 438,
-      "c/cpython/gc.c": 455,
-      "c/cpython/object.c": 460,
-      "c/cpython/typeobject.c": 2381
+      "c/cpython/dictobject.c": 1794,
+      "c/cpython/frameobject.c": 441,
+      "c/cpython/gc.c": 461,
+      "c/cpython/object.c": 478,
+      "c/cpython/typeobject.c": 2396
     },
     "c/doom": {
-      "c/doom/d_main.c": 450,
+      "c/doom/d_main.c": 453,
       "c/doom/i_system.c": 10,
       "c/doom/m_fixed.c": 4,
       "c/doom/p_mobj.c": 521,
@@ -183,13 +183,13 @@
     "c/micropython": {
       "c/micropython/compile.c": 764,
       "c/micropython/emitnative.c": 335,
-      "c/micropython/gc.c": 379,
-      "c/micropython/objtype.c": 275,
-      "c/micropython/vfs.c": 135,
-      "c/micropython/vm.c": 361
+      "c/micropython/gc.c": 424,
+      "c/micropython/objtype.c": 278,
+      "c/micropython/vfs.c": 141,
+      "c/micropython/vm.c": 372
     },
     "c/sqlite": {
-      "c/sqlite/lemon.c": 4967,
+      "c/sqlite/lemon.c": 5015,
       "c/sqlite/parse.y": 850
     },
     "cobol/CICS-Cobol": {
@@ -463,9 +463,9 @@
       "cobol/gnucobol/tutorial.cob": 89
     },
     "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/codegen.c": 4476,
+      "cobol/gnucobol_internals/codegen.c": 4479,
       "cobol/gnucobol_internals/fileio.c": 4676,
-      "cobol/gnucobol_internals/numeric.c": 982,
+      "cobol/gnucobol_internals/numeric.c": 1012,
       "cobol/gnucobol_internals/parser.y": 5818,
       "cobol/gnucobol_internals/scanner.l": 1092
     },
@@ -485,35 +485,35 @@
       "cpp/NVDA/core.py": 84,
       "cpp/NVDA/ensureuv.ps1": 27,
       "cpp/NVDA/espeak.py": 118,
-      "cpp/NVDA/inProcess.cpp": 38,
-      "cpp/NVDA/storage.cpp": 625
+      "cpp/NVDA/inProcess.cpp": 44,
+      "cpp/NVDA/storage.cpp": 628
     },
     "cpp/godot": {
-      "cpp/godot/editor_node.cpp": 1877,
+      "cpp/godot/editor_node.cpp": 1946,
       "cpp/godot/editor_node.h": 7,
-      "cpp/godot/gdscript_vm.cpp": 1218,
-      "cpp/godot/main.cpp": 1706,
-      "cpp/godot/node.cpp": 1199,
+      "cpp/godot/gdscript_vm.cpp": 1300,
+      "cpp/godot/main.cpp": 1807,
+      "cpp/godot/node.cpp": 1229,
       "cpp/godot/node.h": 33,
-      "cpp/godot/object.cpp": 796,
+      "cpp/godot/object.cpp": 844,
       "cpp/godot/object.h": 49,
-      "cpp/godot/rendering_server_default.cpp": 71,
-      "cpp/godot/rendering_server_default.h": 9,
-      "cpp/godot/variant.cpp": 860,
-      "cpp/godot/variant.h": 49
+      "cpp/godot/rendering_server_default.cpp": 98,
+      "cpp/godot/rendering_server_default.h": 50,
+      "cpp/godot/variant.cpp": 870,
+      "cpp/godot/variant.h": 48
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 674,
+      "cpp/mlir/flatbuffer_export.cc": 666,
       "cpp/mlir/glob_lit_test.bzl": 8,
-      "cpp/mlir/mlir_graph_optimization_pass.cc": 55,
-      "cpp/mlir/tf_tfl_translate.cc": 62
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 61,
+      "cpp/mlir/tf_tfl_translate.cc": 63
     },
     "cpp/powertoys": {
       "cpp/powertoys/FancyZones.cpp": 92,
       "cpp/powertoys/ImageResizerExt.cpp": 6,
       "cpp/powertoys/centralized_kb_hook.cpp": 55,
-      "cpp/powertoys/logger.cpp": 15,
-      "cpp/powertoys/main.cpp": 52
+      "cpp/powertoys/logger.cpp": 18,
+      "cpp/powertoys/main.cpp": 55
     },
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 9,
@@ -564,19 +564,19 @@
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": 4
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 521,
+      "csharp/roslyn/CSharpCompilation.cs": 524,
       "csharp/roslyn/CSharpSyntaxTree.cs": 76,
-      "csharp/roslyn/LanguageParser.cs": 2555,
-      "csharp/roslyn/MethodCompiler.cs": 391,
-      "csharp/roslyn/Workspace.cs": 102
+      "csharp/roslyn/LanguageParser.cs": 2543,
+      "csharp/roslyn/MethodCompiler.cs": 390,
+      "csharp/roslyn/Workspace.cs": 105
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": 6,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": 12,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 6,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": 3,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 8,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": 183,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 175,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 187,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": 13,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 35,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": 14,
@@ -1164,7 +1164,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 54,
-      "objective-c/worldwideweb/HText.c": 319,
+      "objective-c/worldwideweb/HText.c": 322,
       "objective-c/worldwideweb/HyperManager.m": 91,
       "objective-c/worldwideweb/HyperText.m": 862,
       "objective-c/worldwideweb/TcpAccess.m": 13
@@ -1611,8 +1611,8 @@
     },
     "scheme/racket": {
       "scheme/racket/cpnanopass.ss": 1218,
-      "scheme/racket/eval.c": 2447,
-      "scheme/racket/fun.c": 6117,
+      "scheme/racket/eval.c": 2483,
+      "scheme/racket/fun.c": 6320,
       "scheme/racket/io.ss": 309,
       "scheme/racket/schemify.rkt": 9,
       "scheme/racket/thread.rkt": 13

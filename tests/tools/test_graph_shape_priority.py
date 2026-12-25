@@ -2,6 +2,7 @@
 """The graph-shape priority ranking: language weight x share of the language's uses a slice unlocks."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -121,10 +122,37 @@ def test_the_issue_body_keeps_ticks_and_the_order():
     r = {"slices": gsp.slices({"languages": {"big": _lang(rows)}}, CFG, {"big": 1.0})}
     first = gsp.issue_body(r, top=5)
     lines = [ln for ln in first.splitlines() if ln.startswith("- [ ] **big calls**")]
-    assert len(lines) == 2 and "<!--gp:7/big/calls-->" in lines[0]  # the bigger slice first
+    assert len(lines) == 2 and "<!--gp:7/big/calls@" in lines[0]  # the bigger slice first
     kept = gsp.issue_body(r, top=5, keep=first.replace("- [ ] **big calls**", "- [x] **big calls**", 1))
     ticked = [ln for ln in kept.splitlines() if ln.startswith("- [x] **big calls**")]
-    assert len(ticked) == 1 and "<!--gp:7/big/calls-->" in ticked[0]
+    assert len(ticked) == 1 and "<!--gp:7/big/calls@" in ticked[0]
+
+
+def _probe_body(keys, keep="", count=100):
+    rows = [_row(k, count, 10, "untested") for k in keys] + [_row("call:d", 50, 10, "supported")]
+    r = {"slices": gsp.slices({"languages": {"big": _lang(rows)}}, CFG, {"big": 1.0})}
+    return gsp.issue_body(r, top=5, keep=keep)
+
+
+def _ticked(body):
+    return [ln for ln in body.splitlines() if ln.startswith("- [x] ")]
+
+
+@pytest.mark.usefixtures("catalog")
+@pytest.mark.parametrize("old_marker", [False, True], ids=["digest", "no-digest"])
+def test_a_tick_does_not_carry_to_new_work_under_the_same_slice_id(old_marker):
+    done = _probe_body(["call:x", "call:y"]).replace("- [ ] ", "- [x] ")
+    done = done.replace("-->", "--> (#123)")  # workers note the PR after the marker
+    if old_marker:
+        done = re.sub(r"@[0-9a-f]{8}-->", "-->", done)
+    assert len(_ticked(_probe_body(["call:x", "call:y"], keep=done))) == 1
+    assert not _ticked(_probe_body(["call:p", "call:q"], keep=done))
+
+
+@pytest.mark.usefixtures("catalog")
+def test_a_tick_survives_a_change_of_counts_only():
+    done = _probe_body(["call:x", "call:y"]).replace("- [ ] ", "- [x] ")
+    assert len(_ticked(_probe_body(["call:x", "call:y"], keep=done, count=900))) == 1
 
 
 def test_the_real_ranking_is_sorted_and_puts_c_ahead_of_erlang():

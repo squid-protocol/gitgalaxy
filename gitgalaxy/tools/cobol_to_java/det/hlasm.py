@@ -759,29 +759,7 @@ class _Lowering:
             d_nm = self.dsect_aliases.get(u_ops[0].strip().upper(), u_ops[0].strip().upper())
             return d_nm in self.sections and self._reg(code[pos], la_ops[0]) == self._reg(code[pos + 1], u_ops[1])
 
-        for i_s, s in enumerate(
-            code
-        ):  # the units an `LA Rn,SYM` or `TRT SYM,...` puts in a register, before any code dereferences one
-            if s.op == "LA" and not _is_using_la(i_s):
-                arg = _args(s.operands)[-1].strip()
-                m = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+\d+)?", arg, re.I)
-                if (
-                    m
-                    and self._number(arg) is None
-                    and m.group(1).upper() in self.items
-                    and self.items[m.group(1).upper()].section in ("DFHEISTG", "*CSECT")
-                ):
-                    self.region(s, self.items[m.group(1).upper()])
-            elif s.op == "TRT":
-                arg = _args(s.operands)[0].strip()
-                m = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+\d+)?(?:\(\d+\))?", arg, re.I)
-                if (
-                    m
-                    and m.group(1).upper() in self.items
-                    and self.items[m.group(1).upper()].section in ("DFHEISTG", "*CSECT")
-                ):
-                    self.region(s, self.items[m.group(1).upper()])
-        # Pre-register LINKAGE DSECTs (COMMAREA / batch param DSECTs) that are LA/TRT-addressed
+        # LINKAGE DSECTs (COMMAREA / batch parameter DSECTs), whose fields an LA or TRT can address
         linkage_dsects: set[str] = set()
         link_regs: set[int] = set()
         for s in code:
@@ -797,13 +775,15 @@ class _Lowering:
                     d_nm = self.dsect_aliases.get(ops_u[0].strip().upper(), ops_u[0].strip().upper())
                     if d_nm in self.sections and self._reg(s, ops_u[1]) in link_regs:
                         linkage_dsects.add(d_nm)
+        # The units an `LA Rn,SYM` or `TRT SYM,...` puts in a register, before any code dereferences one. One pass, in
+        # program order: a unit's number is in the lowered text, and tests/equivalence/infeasible_outcomes names its lines.
         for i_s, s in enumerate(code):
             if (s.op == "LA" and not _is_using_la(i_s)) or s.op == "TRT":
                 arg = (_args(s.operands)[-1] if s.op == "LA" else _args(s.operands)[0]).strip()
                 m = re.fullmatch(r"([A-Z][A-Z0-9_]*)(?:\+\d+)?(?:\(\d+\))?", arg, re.I)
                 if m and self._number(arg) is None and m.group(1).upper() in self.items:
                     it = self.items[m.group(1).upper()]
-                    if it.section in linkage_dsects:
+                    if it.section in ("DFHEISTG", "*CSECT") or it.section in linkage_dsects:
                         self.region(s, it)
         self._prescan_ex(code)
         self._prescan_decimal(code)

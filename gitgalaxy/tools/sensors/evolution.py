@@ -45,22 +45,49 @@ from gitgalaxy.core.source_text import decode_bytes
 from gitgalaxy.tools.sensors import evolution_extras, evolution_facts, evolution_scans, evolution_self_check
 
 SCHEMA_VERSION = 1
-PARSER_VERSION = "3"
+PARSER_VERSION = "4"
 
 FORTRAN_EXTS: tuple[str, ...] = (".f", ".F", ".f90", ".F90", ".f95", ".F95", ".for", ".FOR")
+JS_EXTS: tuple[str, ...] = (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts")
+COBOL_EXTS: tuple[str, ...] = (".cbl", ".cob", ".cpy", ".CBL", ".COB", ".CPY")
 EXTS: dict[str, tuple[str, ...]] = {
     "c": (".c", ".h", ".cc", ".cpp", ".hpp"),
     "go": (".go",),
     "python": (".py",),
     "rust": (".rs",),
     "fortran": FORTRAN_EXTS,
+    "java": (".java",),
+    "csharp": (".cs",),
+    "javascript": JS_EXTS,
+    "php": (".php",),
+    "ruby": (".rb",),
+    "perl": (".pl", ".pm"),
+    "cobol": COBOL_EXTS,
 }
+_EXT_TO_LANG: dict[str, str] = {ext: lang for lang, exts in EXTS.items() for ext in exts}
 
 # git names a hunk's function only for lines at column 0 unless the language's diff driver is on:
 # without it a Python or Rust method edit gets the class name (or none) and is lost.
-ATTRIBUTES = "*.go diff=golang\n*.py diff=python\n*.rs diff=rust\n" + "".join(
-    f"*{e} diff=fortran\n" for e in FORTRAN_EXTS
+ATTRIBUTES = (
+    "*.go diff=golang\n"
+    "*.py diff=python\n"
+    "*.rs diff=rust\n"
+    "*.java diff=java\n"
+    "*.cs diff=csharp\n"
+    "*.php diff=php\n"
+    "*.rb diff=ruby\n"
+    "*.pl diff=perl\n"
+    "*.pm diff=perl\n"
+    + "".join(f"*{e} diff=fortran\n" for e in FORTRAN_EXTS)
+    + "".join(f"*{e} diff=js\n" for e in JS_EXTS)
+    + "".join(f"*{e} diff=cobol\n" for e in COBOL_EXTS)
 )
+_JS_XFUNCNAME = (
+    r"^[ \t]*((export[ \t]+)?(default[ \t]+)?(async[ \t]+)?function[ \t]+[A-Za-z_$][A-Za-z0-9_$]*|"
+    r"(const|let|var)[ \t]+[A-Za-z_$][A-Za-z0-9_$]*[ \t]*=|"
+    r"(public|private|protected|static|async)[ \t]+[A-Za-z_$][A-Za-z0-9_$]*[ \t]*\()"
+)
+_COBOL_XFUNCNAME = r"^[ ]{0,7}[A-Za-z0-9][A-Za-z0-9-]*([ \t]+SECTION)?\."
 
 HUNK = re.compile(r"^@@ -\S+ \+\S+ @@ ?(.*)$")
 FIX = re.compile(
@@ -80,7 +107,16 @@ COMMENT: dict[str, re.Pattern[str]] = {
     "python": re.compile(r"^\s*(#|\"\"\"|'''|$)"),
     "rust": re.compile(r"^\s*(//|/\*|\*|$)"),
     "fortran": re.compile(r"^(?:[cC*](?:\s|$)|\s*!|\s*$)"),
+    "java": re.compile(r"^\s*(/\*|\*(\s|/|$)|//|$)"),
+    "csharp": re.compile(r"^\s*(/\*|\*(\s|/|$)|//|$)"),
+    "javascript": re.compile(r"^\s*(/\*|\*(\s|/|$)|//|$)"),
+    "php": re.compile(r"^\s*(/\*|\*(\s|/|$)|//|#|$)"),
+    "ruby": re.compile(r"^\s*(#|$)"),
+    "perl": re.compile(r"^\s*(#|$)"),
+    "cobol": re.compile(r"^(?:.{6}[*/]|\s*\*|\s*$)"),
 }
+_VERSION_TAG_RE = re.compile(r"^(?:v|ver|rel(?:ease)?[-_]?)?\d+(?:\.\d+){0,3}$", re.I)
+_MAJOR_TAG_RE = re.compile(r"^(?:v|ver|rel(?:ease)?[-_]?)?\d+(?:\.0){0,2}$", re.I)
 
 VERBS: dict[str, frozenset[str]] = {
     "feature": frozenset(
@@ -212,17 +248,45 @@ def _trailing_ident(text: str) -> str | None:
     return None
 
 
+def ext_to_lang(path: str) -> str | None:
+    """Map a file path's extension to its supported evolution language key."""
+    idx = path.rfind(".")
+    if idx < 0:
+        return None
+    return _EXT_TO_LANG.get(path[idx:])
+
+
+def exts_for_lang(lang: str) -> tuple[str, ...]:
+    """Return tracked file extensions for `lang` (or all supported languages when `lang == 'all'`)."""
+    if lang == "all":
+        return tuple(ext for exts in EXTS.values() for ext in exts)
+    return EXTS[lang]
+
+
 def func_name(ctx: str, lang: str) -> str | None:
     """Extract the function name from a git unified-diff hunk header context string."""
-    if lang == "c":
+    if lang in ("c", "java", "csharp"):
         i = ctx.find("(")
         return _trailing_ident(ctx[:i]) if i > 0 else None
     if lang == "go":
         m = re.match(r"^func\s*(?:\([^)]*\)\s*)?(\w+)", ctx)
-    elif lang == "python":
+    elif lang in ("python", "ruby"):
         m = re.search(r"\bdef\s+(\w+)", ctx)
     elif lang == "fortran":
         m = re.search(r"\b(?:subroutine|function|program|module)\s+(\w+)", ctx, re.I)
+    elif lang == "php":
+        m = re.search(r"\bfunction\s+&?(\w+)", ctx)
+    elif lang == "perl":
+        m = re.search(r"\bsub\s+(\w+)", ctx)
+    elif lang == "javascript":
+        m = re.search(r"\bfunction\s+([A-Za-z_$]\w*)", ctx)
+        if not m:
+            m = re.search(r"\b(?:const|let|var)\s+([A-Za-z_$]\w*)\s*=", ctx)
+        if not m:
+            i = ctx.find("(")
+            return _trailing_ident(ctx[:i]) if i > 0 else None
+    elif lang == "cobol":
+        m = re.match(r"^\s*([A-Za-z0-9][A-Za-z0-9-]*)(?:\s+SECTION)?\.", ctx, re.I)
     else:
         m = re.search(r"\bfn\s+(\w+)", ctx)
     return m.group(1) if m else None
@@ -379,14 +443,51 @@ def _clean_diff_path(raw: str) -> str:
     return p
 
 
+def load_releases(repo: Path, min_ct: int, max_ct: int, max_tags: int = 16) -> list[dict[str, str]]:
+    """Read git tags within `[min_ct, max_ct]` for timeline markers, capped to at most `max_tags`."""
+    try:
+        raw = _git(repo, "tag", "-l", "--sort=creatordate", "--format=%(refname:short)\t%(creatordate:unix)")
+    except RuntimeError:
+        return []
+    all_tags: list[tuple[int, str]] = []
+    for line in raw.splitlines():
+        tag, sep, ts_s = line.partition("\t")
+        if not sep or not tag or not ts_s.strip().isdigit():
+            continue
+        ts = int(ts_s.strip())
+        if min_ct <= ts <= max_ct:
+            all_tags.append((ts, tag))
+    if not all_tags:
+        return []
+    ver_tags = [(ts, t) for ts, t in all_tags if _VERSION_TAG_RE.fullmatch(t)]
+    chosen = ver_tags if ver_tags else all_tags
+    if len(chosen) > max_tags:
+        majors = [(ts, t) for ts, t in chosen if _MAJOR_TAG_RE.fullmatch(t)]
+        if 2 <= len(majors) <= max_tags:
+            chosen = majors
+        else:
+            step = max(1, len(chosen) // max_tags)
+            chosen = chosen[::step][:max_tags]
+    return [
+        {
+            "tag": tag,
+            "date": datetime.fromtimestamp(ts, UTC).strftime("%Y-%m-%d"),
+            "quarter": qlabel(ts),
+        }
+        for ts, tag in chosen
+    ]
+
+
 def diff_pass(repo: Path, lang: str, cache_dir: Path, name: str) -> dict[str, dict[str, Any]]:
     """Stream one `git log -p -U0` pass over code paths; cached as gzip JSON with atomic writes.
 
     The cache key covers HEAD, language, parser version and rule tables so a stale cache is never reused.
     """
     head = _git(repo, "rev-parse", "HEAD").strip()
+    exts = exts_for_lang(lang)
+    comment_patterns = [COMMENT[k].pattern for k in sorted(COMMENT)] if lang == "all" else [COMMENT[lang].pattern]
     key_payload = json.dumps(
-        [head, lang, PARSER_VERSION, list(EXTS[lang]), COMMENT[lang].pattern, HUNK.pattern],
+        [head, lang, PARSER_VERSION, list(exts), comment_patterns, HUNK.pattern],
         separators=(",", ":"),
     ).encode("utf-8")
     key = hashlib.sha256(key_payload).hexdigest()[:16]
@@ -400,8 +501,6 @@ def diff_pass(repo: Path, lang: str, cache_dir: Path, name: str) -> dict[str, di
         except (OSError, ValueError):
             pass
 
-    exts = EXTS[lang]
-    cm = COMMENT[lang]
     pathspec = ["--", *(f"*{e}" for e in exts)]
     attrs = cache_dir / "diff_attributes"
     attrs_tmp = cache_dir / f"diff_attributes.{os.getpid()}.tmp"
@@ -414,6 +513,10 @@ def diff_pass(repo: Path, lang: str, cache_dir: Path, name: str) -> dict[str, di
         "core.quotepath=off",
         "-c",
         f"core.attributesFile={attrs}",
+        "-c",
+        f"diff.js.xfuncname={_JS_XFUNCNAME}",
+        "-c",
+        f"diff.cobol.xfuncname={_COBOL_XFUNCNAME}",
         "-C",
         str(repo),
         "log",
@@ -429,6 +532,7 @@ def diff_pass(repo: Path, lang: str, cache_dir: Path, name: str) -> dict[str, di
     data: dict[str, dict[str, Any]] = {}
     sha: str | None = None
     cur: str | None = None
+    cur_lang: str | None = None
     old: str | None = None
     new: str | None = None
     in_header = False
@@ -438,12 +542,12 @@ def diff_pass(repo: Path, lang: str, cache_dir: Path, name: str) -> dict[str, di
         for raw_line in proc.stdout:
             line = decode_bytes(raw_line)
             if line.startswith("\x1dC "):
-                sha, cur, in_header = line[3:].strip(), None, False
+                sha, cur, cur_lang, in_header = line[3:].strip(), None, None, False
                 data[sha] = {"funcs": set(), "add": 0, "rem": 0, "nc": 0, "files": set()}
             elif sha is None:
                 continue
             elif line.startswith("diff --git "):
-                cur, old, new, in_header = None, None, None, True
+                cur, cur_lang, old, new, in_header = None, None, None, None, True
             elif in_header and line.startswith("--- "):
                 old = _clean_diff_path(line[4:])
                 old = old[2:] if old.startswith("a/") else old
@@ -455,20 +559,21 @@ def diff_pass(repo: Path, lang: str, cache_dir: Path, name: str) -> dict[str, di
                     in_header = False
                     path = new if new and new != "/dev/null" else old
                     cur = path if path and path.endswith(exts) else None
+                    cur_lang = (ext_to_lang(cur) if lang == "all" else lang) if cur else None
                     if cur:
                         data[sha]["files"].add(cur)
-                if cur:
+                if cur and cur_lang:
                     m = HUNK.match(line.rstrip("\r\n"))
-                    n = func_name(m.group(1), lang) if m else None
+                    n = func_name(m.group(1), cur_lang) if m else None
                     if n:
                         data[sha]["funcs"].add((cur, n))
-            elif cur and not in_header and line[:1] in "+-":
+            elif cur and cur_lang and not in_header and line[:1] in "+-":
                 d = data[sha]
                 if line[0] == "+":
                     d["add"] += 1
                 else:
                     d["rem"] += 1
-                if not cm.match(line[1:]):
+                if not COMMENT[cur_lang].match(line[1:]):
                     d["nc"] += 1
     finally:
         proc.stdout.close()
@@ -576,8 +681,8 @@ def _build_git_core(
     """Compute the git-only evolution report dictionary and internal lookup structures for REPO."""
     validate_name(name)
     link_base = validate_link_base(link_base)
-    if lang not in EXTS:
-        raise ValueError(f"unsupported language {lang!r}; choose from {', '.join(EXTS)}")
+    if lang != "all" and lang not in EXTS:
+        raise ValueError(f"unsupported language {lang!r}; choose 'all' or from {', '.join(EXTS)}")
 
     commits = load_commits(repo)
     if not commits:
@@ -605,7 +710,7 @@ def _build_git_core(
     if blame_n > 0:
         bp, sampled_set, blame_info = evolution_extras.blame_sample(
             repo,
-            EXTS[lang],
+            exts_for_lang(lang),
             unnamed,
             commits,
             blame_n,
@@ -656,19 +761,19 @@ def _build_git_core(
     n_commits = len(commits)
     commits_with_functions = sum(1 for s in commits if nf[s] > 0)
 
+    min_ct = min(c["ct"] for c in commits.values())
+    max_ct = max(c["ct"] for c in commits.values())
     out: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "name": name,
         "lang": lang,
         "generated": datetime.now(UTC).strftime("%Y-%m-%d"),
         "mode": "git-only",
-        "span": [
-            qlabel(min(c["ct"] for c in commits.values())),
-            qlabel(max(c["ct"] for c in commits.values())),
-        ],
+        "span": [qlabel(min_ct), qlabel(max_ct)],
         "commits": n_commits,
         "commits_with_functions": commits_with_functions,
         "function_edits": total_edits,
+        "releases": load_releases(repo, min_ct, max_ct),
     }
 
     comp_e: collections.Counter[str] = collections.Counter()
@@ -986,8 +1091,8 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--lang",
         default="auto",
-        choices=("auto", *EXTS.keys()),
-        help="primary code language to track (default: auto-detect from tracked files)",
+        choices=("auto", "all", *EXTS.keys()),
+        help="primary code language to track, 'all' for multi-language, or 'auto' (default: auto-detect dominant language)",
     )
     p.add_argument(
         "--out",

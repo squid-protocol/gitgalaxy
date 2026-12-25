@@ -8,7 +8,7 @@ description: "How gitgalaxy evolution --db validates scan coverage, function def
 ## What it shows
 In scan mode, the self-check table appends scan-integrity checks alongside the git-only accounting checks, assigning `Pass`, `Warning`, `Fail`, or `Info`:
 - **Code files the scan read:** compares tracked code files at the scanned commit against `file_data`, separating vendored directories (`third_party`, `vendor`, etc.) from unexplained skips and calling out directories on the scanner's default ignore list (`log`, `logs`, `classes`, `docs`).
-- **Import graph vs text-and-path baseline:** compares unique `#include` (C/C++) or `import` (Python) targets against `edge_data`.
+- **Import graph vs text-and-path baseline:** compares unique `#include` (C/C++), `import` (Python), module-local package imports (Go via `go.mod`), and `mod`/`use crate::` declarations (Rust) against `edge_data`.
 - **Tree-sitter parse (when `tree-sitter-language-pack` is installed):** compares function definitions, unambiguous call edges, and cross-file call pairs (what `gitgalaxy reach` counts) against an independent tree-sitter name matcher.
 - **Two ratings:** a live agreement rating on this repository (`Good`, `Fair`, or `Limited`) and a standing rating against compiler-grade references measured in research (`libclang` for C, `pyan3` for Python, VTA for Go, `rust-analyzer` for Rust).
 
@@ -19,7 +19,7 @@ In scan mode, the self-check table appends scan-integrity checks alongside the g
 ## Limits
 - Default pass/warning thresholds (85%/65% for calls, 90%/75% for functions and imports) are operational defaults, not validated cutoffs.
 - High agreement with a name-matching tree-sitter baseline does not guarantee high recall against a compiler-grade reference; because every standing recall is below 85%, every scan-mode report notes that hub lists and call counts are lower bounds.
-- Go and Rust import baselines are not checked yet, and tree-sitter checks are skipped with an `Info` row when `tree-sitter-language-pack` is not installed.
+- Tree-sitter checks are skipped with an `Info` row when `tree-sitter-language-pack` is not installed.
 
 ## Worked example
 If the coverage row warns that 14 files under `log/` were not read (`default_ignore_name`), any hub defined inside `log/` will be missing from the call graph—and the former-hubs table uses `git grep` to avoid falsely calling it deleted.

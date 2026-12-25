@@ -89,6 +89,8 @@ section {
 .chart-svg text { fill: var(--fg2); font-family: var(--font-body); font-size: 11px; }
 .chart-svg .gridline { stroke: var(--grid); stroke-width: 1; }
 .chart-svg .axisline { stroke: var(--line); stroke-width: 1; }
+.chart-svg .tag-line { stroke: var(--fg3); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.65; }
+.chart-svg .tag-label { fill: var(--fg3); font-size: 9.5px; }
 .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .stat { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 2px solid var(--line); }
 .stat b { font-family: var(--font-head); font-size: 26px; line-height: 1.1; font-weight: 600; }
@@ -879,7 +881,28 @@ function drawAxes(svg, W, H, pad, labels, yMax, yFmt) {
   }
 }
 
-function drawLineChart(containerId, labels, values, colorVar, yFmt, maxOverride) {
+function drawReleaseMarkers(svg, W, H, pad, labels, releases) {
+  if (!releases || !releases.length || !labels.length) return;
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+  const idxMap = new Map(labels.map((l, i) => [l, i]));
+  let lastX = -999;
+  releases.forEach(r => {
+    const idx = idxMap.get(r.quarter);
+    if (idx == null) return;
+    const x = labels.length === 1 ? pad.l + pw / 2 : pad.l + (pw * idx) / (labels.length - 1);
+    if (x - lastX < 28) return;
+    lastX = x;
+    const ln = svgEl("line", { x1: x.toFixed(1), x2: x.toFixed(1), y1: pad.t, y2: pad.t + ph, class: "tag-line" });
+    ln.appendChild(svgEl("title", {}, `${r.tag} (${r.date})`));
+    svg.appendChild(ln);
+    const tx = svgEl("text", { x: (x + 2).toFixed(1), y: pad.t + 10, class: "tag-label" }, r.tag.slice(0, 12));
+    tx.appendChild(svgEl("title", {}, `${r.tag} (${r.date})`));
+    svg.appendChild(tx);
+  });
+}
+
+function drawLineChart(containerId, labels, values, colorVar, yFmt, maxOverride, releases) {
   const box = el(containerId);
   if (!box) return;
   box.innerHTML = "";
@@ -910,10 +933,11 @@ function drawLineChart(containerId, labels, values, colorVar, yFmt, maxOverride)
       svg.appendChild(c);
     });
   }
+  drawReleaseMarkers(svg, W, H, pad, labels, releases);
   box.appendChild(svg);
 }
 
-function drawStackedArea(containerId, labels, seriesList, yFmt, maxOverride) {
+function drawStackedArea(containerId, labels, seriesList, yFmt, maxOverride, releases) {
   const box = el(containerId);
   if (!box) return;
   box.innerHTML = "";
@@ -959,6 +983,7 @@ function drawStackedArea(containerId, labels, seriesList, yFmt, maxOverride) {
       svg.appendChild(p);
     });
   }
+  drawReleaseMarkers(svg, W, H, pad, labels, releases);
   box.appendChild(svg);
 }
 
@@ -1079,7 +1104,7 @@ let workMode = "abs";
 function render() {
   if (lastQ) {
     const ql = Q.map(q => q.label);
-    drawLineChart("cSize", ql, Q.map(q => q.functions), "--s1", v => fmt(v), null);
+    drawLineChart("cSize", ql, Q.map(q => q.functions), "--s1", v => fmt(v), null, DATA.releases);
     if (Q.length >= 2) {
       const q1 = Q.slice(1);
       drawDivergingBarChart(
@@ -1185,7 +1210,8 @@ function render() {
       }),
     })),
     v => (workMode === "abs" ? fmt(v) : Math.round(v) + "%"),
-    workMode === "share" ? 100 : null
+    workMode === "share" ? 100 : null,
+    DATA.releases
   );
   drawLineChart("cAuthors", gl, gqUse.map(q => q.authors), "--s1", v => fmt(v), null);
   drawLineChart("cTop", gl, gqUse.map(q => 100 * q.top_author_share), "--s2", v => Math.round(v) + "%", 100);

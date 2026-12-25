@@ -1102,7 +1102,7 @@ class BOracle(TreeSitterOracle):
         if self.lang == "bash":
             self.families += (fts.Family(*_SH_TEST_FAMILY),)
         if self.lang == "php":
-            self.families += (fts.Family(*_PHP_TEST_FAMILY),)
+            self.families += (fts.Family(*_PHP_TEST_FAMILY), fts.Family(*fts._FREEZE_FAMILY))
         if self.lang == "ruby":
             self.families += (fts.Family(*_RUBY_TEST_FAMILY),)
         if self.lang in _MUTATION_SITES:
@@ -1406,6 +1406,9 @@ class BOracle(TreeSitterOracle):
             written = _MUTATION_SITES[lang](node) if lang in _MUTATION_SITES else None
             if written:
                 add("mutation", written)
+            if lang == "php":
+                for token in fts._freeze_sites(lang, node):
+                    add("freeze", token)
             if php_file is not None and t in _PHP_CHAIN_LINKS:
                 site = _php_test_call(node, php_file, in_test)
                 if site:

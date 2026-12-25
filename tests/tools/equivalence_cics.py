@@ -3173,6 +3173,48 @@ def dto_raw_overlay(
     return {**ca, **to_java(raw, shape, text)}
 
 
+def dto_short_overlay(sc: dict[str, Any], ca: dict[str, Any], shape: dict[str, Any], ca_fields: list[dict[str, Any]],
+                      every: dict[str, Any] | None) -> dict[str, Any]:  # fmt: skip
+    """#11193: `"dto_short": {"CA-KEY": 3}` on a `dto_entry` scenario: the typed caller's list holds only the first 3
+    occurrences of that text table (0 is an empty list). The COBOL side runs the whole record, so every occurrence
+    left out must be spaces in it: the same value the port reads for an item the list does not have."""
+    short = sc.get("dto_short")
+    if short is None:
+        return ca
+    name = sc.get("name")
+    if not sc.get("dto_entry") or not isinstance(short, dict) or not short:
+        raise Unsupported(f'scenario {name}: "dto_short" is a non-empty object on a "dto_entry" scenario', ["COMMAREA"])
+    tables = {n for n in _leaves(shape).values() if isinstance(n, TableField)}
+    text = alphanumeric(ca_fields)
+    for table, keep in short.items():
+        if table not in tables or table not in text:
+            raise Unsupported(f'scenario {name}: "dto_short" names {table}: not a text table of the COMMAREA',
+                              ["COMMAREA"])  # fmt: skip
+        items: list[str] = []
+        while f"{table}({len(items) + 1})" in (every or {}):
+            items.append((every or {})[f"{table}({len(items) + 1})"])
+        if type(keep) is not int or not 0 <= keep < len(items):
+            raise Unsupported(f'scenario {name}: "dto_short" {table} keeps 0 to {len(items) - 1} occurrences, not '
+                              f"{keep!r}", ["COMMAREA"])  # fmt: skip
+        if any(str(v).strip(" ") for v in items[keep:]):
+            raise Unsupported(f'scenario {name}: "dto_short" {table} leaves out an occurrence that is not spaces in '
+                              "the record", ["COMMAREA"])  # fmt: skip
+        ca = _cut_list(ca, shape, table, items[:keep])
+    return ca
+
+
+def _cut_list(ca: dict[str, Any], shape: dict[str, Any], table: str, items: list[str]) -> dict[str, Any]:
+    """`ca` with the list property of `table`, in whichever part of the shape holds it, set to `items`."""
+    out = dict(ca)
+    for var, spec in shape.items():
+        if isinstance(spec, tuple):
+            if var in out:
+                out[var] = _cut_list(out[var], spec[1], table, items)
+        elif isinstance(spec, TableField) and spec == table:
+            out[var] = items
+    return out
+
+
 def shape_names(shape: dict[str, Any]) -> set[str]:
     """The COBOL names a DTO shape carries (its nested groups' too)."""
     out: set[str] = set()
@@ -4831,10 +4873,13 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
                 raise Unsupported(f"scenario {sc['name']}: the COMMAREA DTO {ca_cls} has no field for {lost} -- "
                                   f"describe the COMMAREA with the record the DTO is generated from")  # fmt: skip
             every = None
-            if tabled and sc.get("dto_entry"):  # #11415: every occurrence, read from the very record the COBOL gets
+            if (tabled or sc.get("dto_short")) and sc.get(
+                "dto_entry"
+            ):  # #11415: every occurrence, read from the very record the COBOL gets
                 every = decode_record(commarea_record(ca_read, dto_ca, enc), ca_read, enc, keep_nulls=True)
             ca = to_java(values, shape, alphanumeric(ca_fields), every)
             ca = dto_raw_overlay(sc, ca, shape, ca_fields)  # #9630: DTO text the record would have cut
+            ca = dto_short_overlay(sc, ca, shape, ca_fields, every)  # #11193: a shorter list than the table
             if (case.get("linked") or tabled or raw_names or link_entry(case, sc)) and not sc.get(
                 "dto_entry"
             ):  # #4765: the very bytes the COBOL task was LINKed with (CicsTask.withLinkArea)
@@ -5053,12 +5098,18 @@ def java_commarea(value: Any, shape: dict[str, Any], ca_fields: list[dict[str, A
 def first_occurrences(values: dict[str, Any], fields: list[dict[str, Any]]) -> dict[str, Any]:
     """#4765: a DTO's values by the layout's names. A generated DTO lists an OCCURS group's fields once ("Fields
     inside an OCCURS group appear once"), at the first occurrence: COMM-ACC-TYPE is COMM-ACC-TYPE(1) of a layout with
-    every occurrence. The others it does not carry, so they are absent -- compared, never assumed equal."""
+    every occurrence. The others it does not carry, so they are absent -- compared, never assumed equal.
+
+    #11193: a list with more entries than the layout's table has no COBOL name for the extra ones, and the comparison
+    walks the COBOL names: it raises UnreadableCommarea instead of passing."""
     first = {f["base"]: f["name"] for f in fields if f.get("subscripts") and all(k == 1 for k in f["subscripts"])}
     out: dict[str, Any] = {}
     for k, v in values.items():
         name = first.get(k, k)
         if isinstance(v, list) and all(not isinstance(x, (dict, list)) for x in v):  # #5233: a table of scalars
+            occurs = sum(1 for f in fields if f.get("base") == k and len(f.get("subscripts") or ()) == 1)
+            if occurs and len(v) > occurs:
+                raise UnreadableCommarea(f"java commarea table {k} has {len(v)} entries, the layout has {occurs}")
             out.update({re.sub(r"\(1\)$", f"({i})", name): x for i, x in enumerate(v, 1)})
         else:
             out[name] = v
@@ -5139,7 +5190,10 @@ def _java_events(case: dict[str, Any], out: Path, shape: dict[str, Any],
                 if (
                     e.get("event") == "COMMAREA" and sc.get("dto_entry") and isinstance(e.get("commarea"), dict)
                 ):  # #5863: the DTO too (cics_compare.compare_events)
-                    e["dto"] = java_commarea(e["commarea"], shape, ca_fields or [], enc)
+                    try:
+                        e["dto"] = java_commarea(e["commarea"], shape, ca_fields or [], enc)
+                    except UnreadableCommarea as bad:
+                        e["commarea_error"] = str(bad)
                 # #11415: an XCTL's object too, when every property is one of this program's (a composite COMMAREA's part
                 # is flat, so `shape`'s own keys are the parts); another program's DTO stays its bytes only
                 if xctl_bytes and set(e["commarea"]) <= set(_leaves(shape)):

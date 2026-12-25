@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NamedTuple
 
 from gitgalaxy.core.cics_macro_level import (
     ASSEMBLER_SUFFIXES,
@@ -28,6 +29,7 @@ from gitgalaxy.core.cobol_preprocessor import (
     free_code,
     join_continuation,
     join_copy_alone,
+    library_include_as_copy,
     open_literal,
 )
 from gitgalaxy.core.cobol_preprocessor import (
@@ -44,7 +46,8 @@ from gitgalaxy.core.cobol_source_format import (
     wrap_fixed,
 )
 from gitgalaxy.core.compiler_options import cards, compiler_options
-from gitgalaxy.core.source_text import read_source
+from gitgalaxy.core.copy_libraries import copy_member_stem, iebupdte_members, pds_member_name
+from gitgalaxy.core.source_text import read_source, resolve_declared_encoding
 from gitgalaxy.tools.cobol_to_java.det import hlasm
 from gitgalaxy.tools.cobol_to_java.det import replace as REPLACE
 from gitgalaxy.tools.cobol_to_java.det.replace import ReplaceStatementRefused
@@ -77,6 +80,7 @@ class Line(MappedLine):
     lost: str = ""  # #4735: the program text past column 72 of any other fixed-form line (not a sequence / ID tag)
     lost_after: str = ""  # #4735: the last word of columns 8-72 on that line, which `lost` cuts or follows
     lost_joined: bool = False  # #4735: `lost` runs on from that word with no blank between (column 72 and 73 both text)
+    member: str = ""  # #11988: member name when sliced from an IEBUPDTE `./ ADD NAME=` unload file
 
 
 # ---- the survey-only what-if switch (#4270 `cics_census.py blockers --unmask`) -----------------------------------
@@ -156,14 +160,24 @@ def check_cobol(raw: list[str], file: str) -> None:
         raise NotCobol(f"{Path(file).name}: not a COBOL program: ISPF editor screen ({why})")
 
 
+class UndeclaredEbcdicRefused(ValueError):
+    """#11988: raw EBCDIC bytes decoded without a declared code page: refused by name rather than misparsed
+    as LayoutError or missing copybook. Pass `--source-encoding` (e.g. cp037, cp500, cp1047)."""
+
+
 class CopyNotFound(Exception):
     pass
 
 
 class CopyAmbiguous(CopyNotFound):
     """#4461: no engine answer decided a COPY (a run without an engine, or a member outside the estate) and the
-    directories searched hold the member in more than one: the translator does not pick the first, it refuses by
-    name and lists the candidates. A single match still resolves."""
+    directories searched hold the member in more than one differing copy: the translator does not pick the first, it
+    refuses by name and lists the candidates. A single match or byte-identical copies still resolve (#11988)."""
+
+    def __init__(self, msg: str, *, member: str = "", candidates: tuple[Path, ...] = ()) -> None:
+        super().__init__(msg)
+        self.member = member
+        self.candidates = candidates
 
 
 class CopyUnresolved(CopyNotFound):
@@ -202,6 +216,9 @@ class EngineCopies:
     collision_libraries: dict[tuple[str, str], tuple[str, tuple[str, ...]]] = field(default_factory=dict)
     strict: bool = False
     warnings: list[str] = field(default_factory=list, compare=False)
+    allow_guess: bool = False
+    guesses: list[dict[str, str]] = field(default_factory=list, compare=False)
+    declared_encoding: object = None
 
     @classmethod
     def of(cls, program: Path, root: Path, deps: dict[str, dict[str, list[str]] | list[str]],
@@ -215,7 +232,7 @@ class EngineCopies:
             for f in files:
                 if not re.search(r"\.bms#[^/]*$", f, re.I):
                     libs = files.get(f) if isinstance(files, dict) else None
-                    mine.setdefault(Path(f).stem.upper(), []).append((root / f, frozenset(libs or ())))
+                    mine.setdefault(copy_member_stem(f), []).append((root / f, frozenset(libs or ())))
         return cls(program, root, {i: {m: tuple(v) for m, v in e.items()} for i, e in edges.items()},
                    frozenset((i, m.upper()) for i, m in gaps), frozenset((c[0], c[1].upper()) for c in collisions),
                    {_nfc(f): p for f, p in (pages or {}).items() if p},
@@ -235,12 +252,24 @@ class EngineCopies:
             return str(p)
 
     def page(self, p: Path) -> str | None:
-        """#4462: the code page the engine decoded `p` with (the estate's declaration); None: read unaided."""
-        return self.pages.get(_nfc(self.rel(p))) if self.pages else None
+        """#4462 / #11988: the code page the engine decoded `p` with (or the estate's --source-encoding); None: unaided."""
+        rel = _nfc(self.rel(p))
+        if self.pages and rel in self.pages:
+            return self.pages[rel]
+        if self.declared_encoding is not None:
+            return resolve_declared_encoding(rel, self.declared_encoding)  # type: ignore[arg-type]
+        return None
 
     def with_program(self, program: Path) -> EngineCopies:
         return EngineCopies(program, self.root, self.edges, self.gaps, self.collisions, self.pages,
-                            self.collision_libraries, self.strict, self.warnings)  # fmt: skip
+                            self.collision_libraries, self.strict, self.warnings, self.allow_guess,
+                            self.guesses, self.declared_encoding)  # fmt: skip
+
+    def with_guess(self, allow: bool = True, declared_encoding: object = None) -> EngineCopies:
+        """#11988: allow body-judged extension / IEBUPDTE unload fallback when a COPY finds nothing."""
+        enc = declared_encoding if declared_encoding is not None else self.declared_encoding
+        return EngineCopies(self.program, self.root, self.edges, self.gaps, self.collisions, self.pages,
+                            self.collision_libraries, self.strict, self.warnings, allow, self.guesses, enc)  # fmt: skip
 
     def in_estate(self, p: Path) -> bool:
         return self.rel(p) != str(p)
@@ -279,6 +308,14 @@ class EngineCopies:
         estate file (#4460: a program source spliced in; a gap no declared library fills)."""
         if not self.in_estate(found):
             return
+        try:
+            if read_source(found, limit=4096, declared=self.page(found)).ebcdic_undeclared:
+                raise UndeclaredEbcdicRefused(
+                    f"{where}: COPY {name}: {self.rel(found)} holds raw EBCDIC bytes with no declared code page "
+                    "(pass --source-encoding, e.g. cp037 or cp500)"
+                )
+        except OSError:
+            pass
         why = ("records a gap (no declared library holds it)" if (self.rel(Path(importer)), name) in self.gaps
                else "resolved nothing")  # fmt: skip
         cause = self.census_cause(found)
@@ -330,9 +367,14 @@ def _nfc(path: str) -> str:
 
 
 def _raw_lines(path: Path, engine: EngineCopies | None = None) -> list[str]:
-    """#4462: decoded the way the engine decoded it: with the code page the estate declares for the file (cp273,
-    cp037, cp277 ...: EngineCopies.pages); without a declaration, read_source's ladder (UTF-8, else a guess)."""
-    return read_source(path, declared=engine.page(path) if engine is not None else None).text.splitlines()
+    """#4462 / #11988: decoded the way the engine decoded it: with the code page the estate declares for the file
+    (cp273, cp037, cp277 ...: EngineCopies.pages); raw EBCDIC with no declared code page is refused by name."""
+    src = read_source(path, declared=engine.page(path) if engine is not None else None)
+    if src.ebcdic_undeclared:
+        raise UndeclaredEbcdicRefused(
+            f"{path.name}: raw EBCDIC bytes with no declared code page (pass --source-encoding, e.g. cp037 or cp500)"
+        )
+    return src.text.splitlines()
 
 
 _ID_DIVISION = re.compile(r"^(\s*)ID\s+DIVISION(?=\s*\.)", re.I)
@@ -429,8 +471,17 @@ def logical_lines(raw: list[str], file: str, member: bool = False, keep_replace:
             continue
         if free:
             code = free_code(line).rstrip()
-            if code.strip() and not code.lstrip().startswith(">>D ") and not _LISTING.fullmatch(code):
+            lib_inc = library_include_as_copy(code)
+            if lib_inc is not None:
+                out.append(Line(lib_inc, file, n))
+            elif code.strip() and not code.lstrip().startswith(">>D ") and not _LISTING.fullmatch(code):
                 out.append(Line(_headers(code), file, n))
+            continue
+        # #11988: CA Panvalet (`++INCLUDE member`) and CA Librarian (`-INC member`) may start in column 1 or
+        # the code area (a `-` in column 7 stays a continuation line).
+        lib_inc = library_include_as_copy(line, fixed=True)
+        if lib_inc is not None:
+            out.append(Line(lib_inc, file, n))
             continue
         head = line[:7]
         if "\t" in head and head[head.rindex("\t") + 1 :].strip():
@@ -794,12 +845,172 @@ def _search_member(name: str, dirs: list[Path], chain: frozenset, where: str, fi
                 if hit is not None:
                     found.setdefault(hit.resolve(), hit)
             if len(found) > 1:
+                ordered = sorted(found.values(), key=str)
+                try:
+                    blobs = {p.read_bytes() for p in found}
+                except OSError:
+                    blobs = set()
+                if len(blobs) == 1:  # #11988: byte-identical copies in two folders resolve unambiguously
+                    return ordered[0]
                 raise CopyAmbiguous(
                     f"{where}: COPY {name} is ambiguous: no engine resolution decides it and "
-                    f"{len(found)} directories hold it: {', '.join(sorted(map(str, found.values())))}"
+                    f"{len(found)} directories hold differing copies: {', '.join(map(str, ordered))}",
+                    member=name.upper(),
+                    candidates=tuple(ordered),
                 )
             if found:
                 return next(iter(found.values()))
+    return None
+
+
+_FALLBACK_PRUNE = frozenset({".git", "node_modules", "__pycache__", ".venv", "venv"})
+_COPY_EXTS_LOWER = frozenset(e.lower() for e in COPY_EXTS)
+
+
+class _MemberKey(NamedTuple):
+    """Hashable key for `core_expand`: a resolved file path, plus `member` when sliced from an IEBUPDTE unload."""
+
+    path: Path
+    member: str = ""
+
+
+_COBOL_DATA_HEAD = re.compile(r"^(?:0?[1-9]|[1-4]\d|66|77|88)[ \t]++[A-Z0-9@#$-]{1,30}(?=[ \t.]|$)", re.I)
+_COBOL_DATA_KW = re.compile(
+    r"\b(?:PIC|PICTURE|USAGE|COMP(?:-[1-5])?|COMPUTATIONAL(?:-[1-5])?|BINARY|PACKED-DECIMAL"
+    r"|VALUE|VALUES|REDEFINES|OCCURS|INDEXED|POINTER|SYNC|SYNCHRONIZED|JUSTIFIED|BLANK[ \t]++WHEN|SIGN[ \t]++IS)\b",
+    re.I,
+)
+_COBOL_COPY_STMT = re.compile(r"^COPY[ \t]++[A-Z0-9@#$_-]{1,30}[ \t]*+\.", re.I)
+_NON_COBOL_LINE = re.compile(
+    r"^(?:#include\b|import[ \t]++\w|def[ \t]++\w+\(|class[ \t]++\w+[:({]|<!DOCTYPE|<html|\{[ \t]*+\")",
+    re.I,
+)
+
+
+def _is_cobol_copybook_body(text: str) -> bool:
+    """#11988: strict body check for fallback-guessed copybooks (`.txt`, `.cbk`, `./ ADD NAME=`, ...).
+    Accepts COBOL data description / COPY bodies; rejects programs, prose, and other languages."""
+    if not text or not text.strip():
+        return False
+    has_cobol = False
+    for raw_ln in text.splitlines():
+        raw_stripped = raw_ln.lstrip(" \t")
+        if raw_stripped and _NON_COBOL_LINE.match(raw_stripped):
+            return False
+        if len(raw_ln) > 6 and raw_ln[6] in "*/Dd":
+            continue
+        code = raw_ln[7:72] if len(raw_ln) > 7 else raw_ln
+        stripped = code.lstrip(" \t")
+        if not stripped:
+            continue
+        if _PROGRAM_MARK.match(code):
+            return False
+        if _COBOL_COPY_STMT.match(stripped) or (_COBOL_DATA_HEAD.match(stripped) and _COBOL_DATA_KW.search(stripped)):
+            has_cobol = True
+    return has_cobol
+
+
+def _iter_estate_files(root: Path) -> Iterator[Path]:
+    for base, dirs, files in root.walk() if hasattr(root, "walk") else _os_walk_paths(root):
+        dirs[:] = sorted(d for d in dirs if d not in _FALLBACK_PRUNE)
+        for fname in sorted(files):
+            yield base / fname
+
+
+def _os_walk_paths(root: Path) -> Iterator[tuple[Path, list[str], list[str]]]:
+    import os
+
+    for base, dirs, files in os.walk(root):
+        yield Path(base), dirs, files
+
+
+def _search_fallback_member(
+    name: str, root: Path, chain: frozenset, where: str, engine: EngineCopies
+) -> tuple[Path, list[Line] | None, dict[str, str]] | None:
+    """#11988: when a COPY finds nothing in normal resolution, search `root` for:
+      1. any text file with stem `name` (e.g. `.txt`, `.cbk`, `.cpybk`, `.copybook`, `.mbr`) whose body reads
+         as COBOL copybook data (never a program or prose);
+      2. a `./ ADD NAME=<name>` slice inside an IEBUPDTE unload file whose body reads as COBOL copybook data.
+    Returns `(path, preloaded_lines_or_None, guess_metadata)` or None; raises CopyAmbiguous on differing duplicates
+    or UndeclaredEbcdicRefused on raw undeclared EBCDIC bytes."""
+    want = name.upper()
+    # Phase 1: standalone file with any non-standard extension whose stem / PDS member name matches `want`.
+    file_hits: dict[Path, tuple[Path, bytes]] = {}
+    for cand in _iter_estate_files(root):
+        if cand.resolve() in chain:
+            continue
+        ext = cand.suffix.lower()
+        pds = pds_member_name(cand.name)
+        matches_name = (pds is not None and pds[1] == want) or (
+            ext not in _COPY_EXTS_LOWER and cand.stem.upper() == want
+        )
+        if not matches_name:
+            continue
+        try:
+            raw = cand.read_bytes()
+        except OSError:
+            continue
+        if b"\x00" in raw[:4096]:
+            continue
+        src = read_source(cand, declared=engine.page(cand))
+        if src.ebcdic_undeclared:
+            raise UndeclaredEbcdicRefused(
+                f"{where}: COPY {name}: {engine.rel(cand)} holds raw EBCDIC bytes with no declared code page "
+                "(pass --source-encoding, e.g. cp037 or cp500)"
+            )
+        if _is_cobol_copybook_body(src.text):
+            file_hits.setdefault(cand.resolve(), (cand, raw))
+    if len(file_hits) > 1:
+        ordered = sorted((p for p, _ in file_hits.values()), key=str)
+        if len({raw for _, raw in file_hits.values()}) > 1:
+            raise CopyAmbiguous(
+                f"{where}: COPY {name} is ambiguous across fallback candidates: {', '.join(map(str, ordered))}",
+                member=want,
+                candidates=tuple(ordered),
+            )
+        chosen = ordered[0]
+        return chosen, None, {"member": want, "kind": "extension", "extension": chosen.suffix.lower()}
+    if file_hits:
+        chosen = next(iter(file_hits.values()))[0]
+        return chosen, None, {"member": want, "kind": "extension", "extension": chosen.suffix.lower()}
+
+    # Phase 2: IEBUPDTE `./ ADD NAME=<want>` sequential unload file.
+    unload_hits: list[tuple[Path, int, list[str]]] = []
+    for cand in _iter_estate_files(root):
+        try:
+            raw = cand.read_bytes()
+        except OSError:
+            continue
+        if b"\x00" in raw[:4096]:
+            continue
+        if b"./" not in raw:
+            continue
+        src = read_source(cand, declared=engine.page(cand))
+        if src.ebcdic_undeclared:
+            continue
+        members = iebupdte_members(src.text)
+        if want not in members:
+            continue
+        start_line, mlines = members[want]
+        if _is_cobol_copybook_body("\n".join(mlines)):
+            unload_hits.append((cand, start_line, mlines))
+    if len(unload_hits) > 1:
+        distinct = {"\n".join(mlines) for _, _, mlines in unload_hits}
+        if len(distinct) > 1:
+            ordered = sorted({p for p, _, _ in unload_hits}, key=str)
+            raise CopyAmbiguous(
+                f"{where}: COPY {name} is ambiguous across IEBUPDTE unload files: {', '.join(map(str, ordered))}",
+                member=want,
+                candidates=tuple(ordered),
+            )
+    if unload_hits:
+        cand, start_line, mlines = sorted(unload_hits, key=lambda t: str(t[0]))[0]
+        parsed = logical_lines(mlines, str(cand), member=True)
+        shifted = [
+            Line(ln.text, str(cand), ln.line + start_line - 1, ln.cut, ln.lost, ln.lost_after, ln.lost_joined, want)
+            for ln in parsed
+        ]
+        return cand, shifted, {"member": want, "kind": "iebupdte", "extension": ""}
     return None
 
 
@@ -811,32 +1022,59 @@ def expand(lines: list[Line], dirs: list[Path], depth: int = 0, chain: frozenset
     several); without it, and for a member outside the estate, the first of `dirs` holding it. `expanded_names`
     collects the program's own members."""
     own = str(engine.program) if engine is not None else None
+    preloaded: dict[_MemberKey, list[Line]] = {}
 
-    def resolve(ln: Line, m, where: str, seen: frozenset) -> Path | None:
+    def resolve(ln: Line, m, where: str, seen: frozenset) -> _MemberKey | None:
         name = m.member
+        seen_paths = frozenset(k.path if isinstance(k, _MemberKey) else k for k in seen)
         member = engine.member(ln.file, name, m.library or None, where) if engine is not None else None
         if member is not None and engine is not None and engine.in_estate(member):
             # #11412: a member the repo's own overlays (`@repo/tests/equivalence/...` in a case's copy_dirs) lay over the
             # estate's is the one the oracle compiled: the compiler's first directory wins, not the scan's estate member
             lay = [d for d in dirs if d.resolve().is_relative_to(_OVERLAYS)]
-            over = _search_member(name, lay, seen, where, m.file_name) if lay else None
-            if over is not None and over.resolve() != member.resolve() and over.resolve() not in seen:
-                return over
-        if member is not None and member.resolve() in seen:
+            over = _search_member(name, lay, seen_paths, where, m.file_name) if lay else None
+            if over is not None and over.resolve() != member.resolve() and over.resolve() not in seen_paths:
+                return _MemberKey(over)
+        if member is not None and member.resolve() in seen_paths:
             raise CopyNotFound(f"{where}: COPY {name} resolves to {member}, which is being expanded already")
         if member is None:
-            member = _search_member(name, dirs, seen, where, m.file_name)
+            member = _search_member(name, dirs, seen_paths, where, m.file_name)
+            if (
+                member is None
+                and engine is not None
+                and engine.allow_guess
+                and (engine.rel(Path(ln.file)), name) not in engine.gaps
+            ):
+                guessed = _search_fallback_member(name, engine.root, seen_paths, where, engine)
+                if guessed is not None:
+                    gpath, glines, gmeta = guessed
+                    if gmeta not in engine.guesses:
+                        engine.guesses.append(gmeta)
+                    if glines is not None:
+                        vkey = _MemberKey(gpath.resolve(), name)
+                        if vkey in seen:
+                            raise CopyNotFound(
+                                f"{where}: COPY {name} resolves to {gpath}#{name}, which is being expanded already"
+                            )
+                        preloaded[vkey] = glines
+                        return vkey
+                    return _MemberKey(gpath)
             if member is None and not unmasked("missing-copybook"):  # (a survey's what-if only: survey_unmask)
                 raise CopyNotFound(f"{where}: COPY {name} found in none of {[str(d) for d in dirs]}")
             if member is not None and engine is not None and engine.in_estate(Path(ln.file)):
                 engine.unresolved(ln.file, name, member, where)
-        return member
+        return _MemberKey(member) if member is not None else None
 
-    def load(member: Path, where: str, m) -> list[Line]:
-        body = logical_lines(_raw_lines(member, engine), str(member), member=True)
+    def load(key: _MemberKey, where: str, m) -> list[Line]:
+        if key.member:
+            return [
+                Line(b.text, b.file, b.line, b.cut, b.lost, b.lost_after, b.lost_joined, b.member)
+                for b in preloaded[key]
+            ]
+        body = logical_lines(_raw_lines(key.path, engine), str(key.path), member=True)
         if any(_PROGRAM_MARK.match(b.text) for b in body):
             # #4460: a program, not a copybook: splicing it in would give the includer another program's records
-            raise CopyNotFound(f"{where}: COPY {m.member} resolves to {member}, which is a program "
+            raise CopyNotFound(f"{where}: COPY {m.member} resolves to {key.path}, which is a program "
                                "(IDENTIFICATION DIVISION / PROGRAM-ID), not a copybook")  # fmt: skip
         return body
 
@@ -844,9 +1082,12 @@ def expand(lines: list[Line], dirs: list[Path], depth: int = 0, chain: frozenset
         if ln.file == own and expanded_names is not None:
             expanded_names.add(name)
 
+    def _ident(key: _MemberKey) -> _MemberKey:
+        return key if key.member else _MemberKey(key.path.resolve())
+
     return core_expand(lines, resolve, load, depth=depth, chain=chain, make=Line,
                        on_copy=seen_top if engine is not None else None, nesting_error=CopyNotFound,
-                       identity=lambda p: p.resolve())  # fmt: skip
+                       identity=_ident)  # fmt: skip
 
 
 def program_lines(program: Path, dirs: list[Path], engine: EngineCopies | None = None) -> list[Line]:

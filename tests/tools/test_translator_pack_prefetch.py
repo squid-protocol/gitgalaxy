@@ -8,9 +8,7 @@ from pathlib import Path
 import pytest
 
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
-EXEMPT = {
-    "ports-compile.yml": "builds a wheelhouse from the extra; no pack cache or prefetch yet (sibling gap of #8100)",
-}
+EXEMPT: dict[str, str] = {}
 INSTALLS = re.compile(r"\[translator\]")
 CACHE = re.compile(r"path:\s*~/\.cache/tree-sitter-language-pack")
 PREFETCH = re.compile(r"ci_retry\.sh\s+\d+\s+\d+\s+--\s+python\s+-c\s+.*get_parser\(")

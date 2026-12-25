@@ -427,10 +427,10 @@ def process_program(prog: Path, estate_dir: Path, ir, estate_opt, inv, estate_co
 
 def _collect_vendor_products(ir: Any, kept_programs: set[str], excluded_paths: set[str]) -> dict[str, dict[str, Any]]:
     """#11992: vendor products invoked by COBOL CALL or JCL EXEC PGM=, respecting the estate-first rule."""
-    from gitgalaxy.core.invocation_resolver import SQL_ROUTINE_LANGUAGES
     from gitgalaxy.standards.vendor_catalog import lookup_vendor, verb_to_context
     from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import (
         _CALLEE_LANGUAGES,
+        SQL_ROUTINE_LANGUAGES,
         TRANSACTION_ROUTING_VERBS,
         _declares_programs,
     )

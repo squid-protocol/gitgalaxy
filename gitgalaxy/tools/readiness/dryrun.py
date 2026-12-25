@@ -68,23 +68,38 @@ def translate_program(
     timeout: int = TIMEOUT_S,
     layouts: Any = None,
     estate_programs: frozenset[str] = frozenset(),
+    engine_copies: Any = None,
+    declared_encoding: str | None = None,
 ) -> dict[str, Any]:
     """{"translation": whole | holes | refused, "statements", "translated_statements", "holes"} of one program, or
     {"translation": refused, "refusal": <exception class name>}. `layouts`: the program's engine record layouts
-    (det.engine_layout.EngineLayouts) or None."""
+    (det.engine_layout.EngineLayouts) or None. `engine_copies`: the engine's COPY resolution (det.source.EngineCopies)."""
     from gitgalaxy.core.estate_options import effective_options
     from gitgalaxy.core.source_text import read_source
     from gitgalaxy.tools.cobol_to_java.det import program as P
     from gitgalaxy.tools.readiness.schema import gap_class
 
     try:
-        text = read_source(prog).text
+        dec = engine_copies.page(prog) if engine_copies is not None and engine_copies.page(prog) else declared_encoding
+        src = read_source(prog, declared=dec)
+        text = src.text
         svc = re.sub(r"[^A-Za-z0-9]", "", prog.stem.title()) or "Program"
         stub = (CICS_STUB if re.search(r"(?i)\bEXEC\s+CICS\b", text) else BATCH_STUB).format(svc=svc)
         layers = effective_options(case=None, estate=estate_opt, program=prog.stem).layers
         r = _with_timeout(
             lambda: P.translate(
-                prog, copy_dirs, stub, PKG, None, project, "dispatch", False, False, layers, layouts=layouts
+                prog,
+                copy_dirs,
+                stub,
+                PKG,
+                None,
+                project,
+                "dispatch",
+                False,
+                False,
+                layers,
+                layouts=layouts,
+                engine_copies=engine_copies,
             ),
             timeout,
         )
@@ -127,13 +142,16 @@ def dry_run(
     timeout: int = TIMEOUT_S,
     scan_db: Path | None = None,
     layouts: str | None = "engine",
+    source_encoding: Any = None,
 ) -> dict[str, dict[str, Any]]:
     """{estate-relative program path: outcome} for `programs`; nothing is written into `estate`. `scan_db`: the
-    estate's scan (galaxy master DB), whose record layouts (#5649) each program takes in the `layouts` mode ("engine"); no scan or `layouts=None`: the translator's own."""
+    estate's scan (galaxy master DB), supplying both the engine's COPY resolution (#11988) and record layouts (#5649)."""
+    from gitgalaxy.core.source_text import resolve_declared_encoding
+    from gitgalaxy.tools.cobol_to_java.det import source as S
     from gitgalaxy.tools.cobol_to_java.det.engine_layout import EngineLayouts
 
     ir = None
-    if scan_db is not None and layouts:
+    if scan_db is not None:
         from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir
 
         ir = load_galaxy_ir(scan_db)
@@ -144,6 +162,20 @@ def dry_run(
         (project / "src" / "main" / "java").mkdir(parents=True)
         for prog in programs:
             rel = str(prog.relative_to(estate)).replace("\\", "/")
-            lay = EngineLayouts.from_ir(ir, rel, estate, layouts or "engine") if ir is not None else None
-            out[rel] = translate_program(prog, copy_dirs, estate_opt, project, timeout, lay, estate_programs)
+            lay = EngineLayouts.from_ir(ir, rel, estate, layouts) if (ir is not None and layouts) else None
+            eng = S.engine_copies_from_ir(ir, rel, estate) if ir is not None else None
+            if eng is not None:
+                eng = eng.with_guess(True, declared_encoding=source_encoding)
+            decl = resolve_declared_encoding(rel, source_encoding)
+            out[rel] = translate_program(
+                prog,
+                copy_dirs,
+                estate_opt,
+                project,
+                timeout,
+                lay,
+                estate_programs,
+                engine_copies=eng,
+                declared_encoding=decl,
+            )
     return out

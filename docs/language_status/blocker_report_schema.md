@@ -1,30 +1,38 @@
+---
+description: "Public schema (v1.2) for GitGalaxy's full and anonymized mainframe blocker reports: allow-listed fields, salted hashing, leak checks, and customer ingestion."
+---
+
 # Blocker report schema (#5054)
 
-`python tests/tools/blocker_report.py PROOF_BLOCKERS.json --out DIR --salt-file FILE` writes two reports from one run:
+Two entry points write the full and anonymized blocker reports from one run:
+
+- `python tests/tools/blocker_report.py PROOF_BLOCKERS.json --out DIR --salt-file FILE` (from `proof_blockers.py DIR --json`, #4270)
+- `python tests/tools/readiness_report.py [ESTATE ...] --blockers DIR --salt-file FILE [--redact-more ...]` (from the readiness scanner's evidence report, #4725; writes `DIR/<estate>/blocker_report.{full,anon}.{md,json}`)
 
 | File | Who keeps it | Content |
 |---|---|---|
 | `blocker_report.full.{md,json}` | the customer only | every blocker with the programs, corpora, cases and details it names |
 | `blocker_report.anon.{md,json}` | safe to send to us | the shape of each blocker, counts, no identifiers |
 
-The input is `proof_blockers.py DIR --json` (#4270). `blocker_report.py --manifest` prints the field list below.
+`blocker_report.py --manifest` prints the field list below.
 
-## Anonymized JSON, schema version 1.1 (1.1 adds the optional `repro`; rule catalogue 2)
+## Anonymized JSON, schema version 1.2 (rule catalogue 3)
 
 Report fields: `schema_version`, `kind` (`anonymized`), `engine_version`, `rule_catalogue`, `estate` (salted hash),
 `totals` (`whole`, `proven`), `blockers`, `redactions`, `manifest`.
 
-Blocker fields: `id` (salted hash of the signature), `category`, `subclass`, `signature`, `repro` (optional), `programs_blocked`,
-`programs_only_gap`, `programs_one_away`.
+Blocker fields: `id` (salted hash of the signature), `category`, `subclass`, `construct`, `signature`,
+`repro` (optional), `programs_blocked`, `programs_only_gap`, `programs_one_away`.
 
 Categories: `unresolved-link`, `refusal`, `cics-command`, `runtime-fact`, `no-case`, `known-unproven`,
 `scenario-differs`, `coverage`, `environment`, `other`.
 
 ## What is kept, removed and hashed
 
-- **Kept:** the category and sub-class, the construct signature, counts, engine version, rule-catalogue version,
-  refusal exception classes. A signature is assembled only from fixed vocabulary: CICS verbs and option names from
-  `gitgalaxy/standards/cics/commands`, EIB fact names, refusal class names, fixed gap phrases.
+- **Kept:** the category and sub-class, the construct signature, the `gap_prevalence` construct key, counts, engine
+  version, rule-catalogue version, refusal exception classes. A signature is assembled only from fixed vocabulary: CICS
+  verbs and option names from `gitgalaxy/standards/cics/commands`, EIB fact names, IBM/LE/IMS/MQ/Db2 system routine and
+  SQL keywords, refusal class names, fixed gap phrases.
 - **Removed:** refusal messages, details, case names, corpus names, paths, literals, comments, source lines, and any
   gap text the classifier does not know (category `other`, signature `unclassified`, no text).
 - **Hashed:** copybook, program, field, event and option names, and the estate name, as `KIND_xxxxxx`
@@ -52,9 +60,14 @@ other category. Fixed boilerplate (`PROGRAM-ID. REPRO1`, `WS-OUT`), CICS vocabul
 
 ## Checks
 
-`tests/tools/test_blocker_report.py` and `test_blocker_ingest.py`: parity of categories and counts with the full report; the leak test over every
-identifier of a synthetic estate and the real names in the burned estates (CardDemo, GenApp, CBSA, zECS, cics-crucible; `CICS_CRUCIBLE_PATH`, else `../cics-crucible`) when checked
-out, over the repro text too; the repro holds only vocabulary, boilerplate and hashes; hash stability per salt; the manifest equals the emitted fields.
+`tests/tools/test_blocker_report.py`, `tests/tools/test_blocker_ingest.py`, `tests/cobol_mainframe/test_readiness_report.py`,
+`tests/cobol_mainframe/test_blocker_leak.py`, and `tests/cobol_mainframe/test_blocker_leak_burned_5054.py`: parity of
+categories and counts with the full report; the leak test over every identifier, literal, comment, and path of a
+synthetic estate and the real burned estates (CardDemo, GenApp, CBSA, zECS, cics-crucible; `GITGALAXY_MAINFRAME_CORPORA`
+and `CICS_CRUCIBLE_PATH`, else `../cics-crucible`), over the repro text too; end-to-end readiness-to-ingest validation
+against the #5051 ledger schema; hash stability per salt; the manifest equals the emitted fields. The census feed and
+nightly CI ingest over each burned estate (`blocker_estate_feed.py`) run in `evidence-refresh.yml`, and the leak scans
+run on PRs in the ground-truth and `cics-crucible.yml` jobs.
 
 ## Construct key (schema 1.2, #5865)
 
@@ -86,13 +99,6 @@ customer-side ledger (`estate: customer:EST_xxxxxx`, `side`, `class` in the #505
   `closed` with that version in `absent_in`, and reopens if a later report lists it again. Reports are ingested in
   engine-version order; another estate's rows are never touched. `blocker_ingest.py X --ledger FILE --check` validates
   a ledger against the #5051 sides and classes.
-
-## Not yet (Part of #5054)
-
-A run with the readiness scanner (#4725). The census feed and the CI ingest over each burned estate's report
-(`blocker_estate_feed.py`, nightly in `evidence-refresh.yml`) are in place. The leak scan over the real names of
-CardDemo, GenApp, CBSA and zECS runs on every PR that reaches the ground-truth job
-(`tests/cobol_mainframe/test_blocker_leak_burned_5054.py`); the cics-crucible leg runs in `cics-crucible.yml`.
 
 ## The harness report (#4493)
 

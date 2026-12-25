@@ -55,13 +55,29 @@ COPY_STATEMENT = re.compile(
     + "(?:" + _SP + "(?:OF|IN)" + _SP + "(['\"]?)(" + _NAME + r")\5)?",
     re.I,
 )  # fmt: skip
-# #3355 / #4278: the scanner's head scan -- `COPY member` or `EXEC SQL INCLUDE member` (which expands in place the same
-# way); group 1 is the member (a quoted file literal's extension, closed by its quote, left off). The library and the
-# REPLACING phrase are read from where it ends (COPY_LIBRARY, copy_replacing), so a COPY whose closing quote is
-# missing still names its member.
+# #10726 / #11988: CA Panvalet (`++INCLUDE member`) and CA Librarian (`-INC member`) library directives.
+# `-INC` in column 7 is a fixed-form continuation line, never a directive.
+_LIBRARY_INCLUDE_FIXED = re.compile(
+    r"^(?:(?:[0-9a-zA-Z" + NATIONAL + r" \t]{6}[ \t])?[ \t]*\+\+INCLUDE"
+    r"|(?:[0-9a-zA-Z" + NATIONAL + r" \t]{6} [ \t]*|[0-9a-zA-Z" + NATIONAL + r" \t]{0,6}\t[ \t]*)?-INC)"
+    r"[ \t]+(['\"]?)(" + _NAME + r")\1(?:\s*\.?)(?:\s|$)",
+    re.I,
+)
+_LIBRARY_INCLUDE_FREE = re.compile(
+    r"^[ \t]*(?:\+\+INCLUDE|-INC)[ \t]+(['\"]?)(" + _NAME + r")\1(?:\s*\.?)(?:\s|$)",
+    re.I,
+)
+_LIBRARY_INCLUDE_IN_STREAM = (
+    r"(?:(?<=^)|(?<=\n))(?:"
+    r"(?:[0-9a-zA-Z" + NATIONAL + r" \t]{6}[ \t])?[ \t]*\+\+INCLUDE"
+    r"|(?:[0-9a-zA-Z" + NATIONAL + r" \t]{6} [ \t]*|[0-9a-zA-Z" + NATIONAL + r" \t]{0,6}\t[ \t]*)?-INC)"
+)
+# #3355 / #4278 / #11988: the scanner's head scan -- `COPY member`, `EXEC SQL INCLUDE member`, or
+# `++INCLUDE member` / `-INC member` (which expand in place the same way); group 1 is the member.
 COPY_OR_INCLUDE_HEAD = re.compile(
-    "(?<![" + _NAME_CHAR + "])(?:COPY|EXEC" + _SP + "SQL" + _SP + "INCLUDE)" + _SP
-    + "['\"]?(" + _NAME + r")(?:\.[\w-]+(?=['\"]))?",
+    "(?:(?<![" + _NAME_CHAR + "])(?:COPY|EXEC" + _SP + "SQL" + _SP + "INCLUDE)|"
+    + _LIBRARY_INCLUDE_IN_STREAM + ")"
+    + _SP + "['\"]?(" + _NAME + r")(?:\.[\w-]+(?=['\"]))?",
     re.I,
 )  # fmt: skip
 # #4265: the `IN|OF library-name` after a COPY's text-name (closing quote allowed), matched at the head's end.
@@ -211,6 +227,16 @@ def gather_copy(texts: list[str], i: int, start: int) -> tuple[str, int]:
 
 # (?<!\s) + possessives: one start per blank run, no backtracking between adjacent repeats; linear (#3641)
 _SQL_INCLUDE = re.compile(r"(?<!\s)\s*+EXEC\s++SQL\s++INCLUDE\s++([A-Z0-9#@$-]++)\s++END-EXEC(?>\s*\.?\s*)$", re.I)
+
+
+def library_include_as_copy(line: str, *, fixed: bool = False) -> str | None:
+    """#11988: CA Panvalet (`++INCLUDE member`) or CA Librarian (`-INC member`) -> `COPY member.`, or None.
+
+    When `fixed=True`, `line` is a raw fixed-form line (so column-1 directives are recognised and a `-` in
+    column 7 stays a continuation indicator, matching cobol.py #10726). When `fixed=False`, `line` is already
+    in the code area or free format."""
+    m = (_LIBRARY_INCLUDE_FIXED if fixed else _LIBRARY_INCLUDE_FREE).match(line)
+    return f"COPY {m.group(2).upper()}." if m else None
 
 
 def sql_include_as_copy(texts: list[str], i: int) -> tuple[str, int] | None:
@@ -381,6 +407,12 @@ def expand(
             ln = make(joined, ln.file, ln.line)
             lines = [*lines[:i], ln, *lines[i + 2 :]]
         m = next((c for c in copy_statements(ln.text) if not open_literal(ln.text[: c.start])), None)
+        if not m:
+            lib_inc = library_include_as_copy(ln.text)
+            if lib_inc is not None:  # #11988: ++INCLUDE / -INC expands in place as COPY
+                lines = [*lines[:i], make(lib_inc, ln.file, ln.line), *lines[i + 1 :]]
+                ln = lines[i]
+                m = next((c for c in copy_statements(ln.text) if not open_literal(ln.text[: c.start])), None)
         if not m:
             texts = [x.text for x in lines]
             inc = sql_include_as_copy(texts, i)

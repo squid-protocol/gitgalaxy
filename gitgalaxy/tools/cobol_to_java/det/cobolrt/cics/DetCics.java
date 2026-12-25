@@ -603,10 +603,19 @@ public final class DetCics {
         if (hilight != null) {
             sub.hilight(name, subfieldByte(hilight, space));
         }
+        // #11415: the symbolic map orders the extended attributes C, P, H: one byte between colour and highlight is
+        // <f>P, the programmed-symbol byte, which no statement passes by itself
+        if (color != null && hilight != null && color.storage() == hilight.storage()
+                && hilight.offset() - color.offset() == 2) {
+            sub.ps(name, subfieldByte(color.storage().bytes[color.offset() + 1], space));
+        }
     }
 
     private static int subfieldByte(Field f, byte space) {
-        byte b = f.storage().bytes[f.offset()];
+        return subfieldByte(f.storage().bytes[f.offset()], space);
+    }
+
+    private static int subfieldByte(byte b, byte space) {
         return b == space ? 0x40 : b & 0xFF;
     }
 

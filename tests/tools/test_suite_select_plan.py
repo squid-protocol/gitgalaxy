@@ -544,7 +544,7 @@ def test_det_runtime_file_selects_the_tests_that_name_its_class(name):
     assert p["mode"] == "select"
     assert set(sp.RUNTIME_TREE_READERS) <= set(p["paths"])
     assert "tests/test_source_reads.py" in p["paths"]  # the tree guards ride along
-    assert len(p["paths"]) < 62
+    assert len(p["paths"]) <= max_selected()  # the planner's own cap: each new DetCics test raises the count
 
 
 def test_det_runtime_class_readers_differ_per_file():

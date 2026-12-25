@@ -184,7 +184,7 @@ The intrinsic functions the translator calls.
 
 | id | rule | IBM | options | register (its status) | status | calibration |
 |---|---|---|---|---|---|---|
-| RT-FUNC-CASE | FUNCTION UPPER-CASE / LOWER-CASE of single-byte letters | `cobol-lr` Intrinsic functions: UPPER-CASE, LOWER-CASE | - | - | MATCHED | uncalibrated |
+| RT-FUNC-CASE | FUNCTION UPPER-CASE / LOWER-CASE: a-z and A-Z only, the argument's length | `cobol-lr` Intrinsic functions: UPPER-CASE, LOWER-CASE | - | - | MATCHED | uncalibrated |
 | RT-FUNC-REVERSE | FUNCTION REVERSE | `cobol-lr` Intrinsic functions: REVERSE | - | - | MATCHED | uncalibrated |
 | RT-FUNC-TRIM | FUNCTION TRIM [LEADING / TRAILING]: spaces only removed (low-values stay); an all-space argument gives a zero-length result, as the oracle | `cobol-lr` Intrinsic functions: TRIM | - | - | MATCHED | uncalibrated |
 | RT-FUNC-MOD-REM | FUNCTION MOD (a - b * FLOOR(a / b)) and REM (a - b * INTEGER-PART(a / b)); a zero b gives 0 with no size error, as the oracle | `cobol-lr` Intrinsic functions: MOD, REM | - | C14 (MATCHED (det runtime = oracle) / DIFFERS (oracle vs z/OS)) | DIFFERS | uncalibrated |

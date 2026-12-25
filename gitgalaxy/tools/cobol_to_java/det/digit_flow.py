@@ -9,11 +9,13 @@ fresh copy of that storage, so an unsigned DISPLAY integer with a digit VALUE st
   DISPLAY integer receivers digits (with SIZE ERROR: only one that already was);
 - EXEC CICS FORMATTIME writes digits at the offsets of each date and time text (IBM's formats);
 - paths meet by intersection, loops run to a fixed point, RETURN / GOBACK / STOP RUN / ABEND end a path;
+- a GO TO one later paragraph of the range being performed (or of the program's own fall-through) takes its state
+  there;
 - every other write forgets the items it names; any other EXEC CICS forgets each record it names; a CALL, a file verb
   and any other statement forget everything.
 
-GO TO, ALTER, HANDLE, NEXT SENTENCE, SQL WHENEVER, a recursive PERFORM or a statement the parser left as a hole prove
-nothing at all. A record holding a variable table is never known."""
+Any other GO TO (backward, out of the range, DEPENDING ON), ALTER, HANDLE, NEXT SENTENCE, SQL WHENEVER, a recursive
+PERFORM or a statement the parser left as a hole prove nothing at all. A record holding a variable table is never known."""
 
 from __future__ import annotations
 
@@ -57,6 +59,8 @@ class _Flow:
         self.roots = {r.name.upper(): r for r in records}
         self.proven: dict[int, bool] = {}
         self.stack: set[tuple[int, int]] = set()
+        # the walk in progress: its paragraph, the end of its range, and the state each GO TO carries to a paragraph
+        self.frame: tuple[int, int, dict[int, State]] = (0, 0, {})
         self.variable: set[int] = set()  # records holding a variable table: their offsets move, so nothing is known
         start: set[Byte] = set()
         for root in records:
@@ -307,7 +311,10 @@ class _Flow:
             out = (
                 _NOTHING if written is None else self.forget(state, [words[i] for i in written] + ["SQLCA", "SQLCODE"])
             )
-        elif kind in ("GOTO", "ALTER", "HOLE", "NEXT-SENTENCE"):
+        elif kind == "GOTO":
+            self.goto(s, state)
+            return None
+        elif kind in ("ALTER", "HOLE", "NEXT-SENTENCE"):
             raise _Refuse
         else:
             out = _NOTHING
@@ -353,11 +360,32 @@ class _Flow:
         if span in self.stack or span[1] < span[0]:
             raise _Refuse
         self.stack.add(span)
-        out: State = state
-        for p in self.paragraphs[span[0] : span[1] + 1]:
-            out = self.run(p.body, out)
+        out = self.walk(span[0], span[1] + 1, state)
         self.stack.discard(span)
         return out
+
+    def walk(self, start: int, stop: int, state: State) -> State:
+        """The state after the paragraphs [start, stop), fallen through in order and joined by their forward GO TOs."""
+        outer, jumps = self.frame, {}
+        for at in range(start, stop):
+            state = _meet(state, jumps.pop(at, None))
+            self.frame = (at, stop, jumps)
+            state = self.run(self.paragraphs[at].body, state)
+        self.frame = outer
+        return state
+
+    def goto(self, s: Any, state: frozenset[Byte]) -> None:
+        """Carry `state` to the target of a plain GO TO to a later paragraph of this walk; anything else is refused."""
+        targets = s.data["targets"]
+        if s.data.get("depending") is not None or len(targets) != 1:
+            raise _Refuse
+        found = self.indexes(targets[0])
+        if len(found) > 1 and (self.paragraphs[found[0]].section or "").upper() != targets[0]:
+            raise _Refuse  # a paragraph name two sections share
+        at, stop, jumps = self.frame
+        if not at < found[0] < stop:
+            raise _Refuse
+        jumps[found[0]] = _meet(jumps.get(found[0]), state)
 
     def run(self, stmts: list, state: State) -> State:
         from gitgalaxy.tools.cobol_to_java.det.link_readonly import _words
@@ -374,9 +402,7 @@ def digit_moves(proc: Any, records: list) -> set[int]:
     writes. Empty when anything makes the program's paths uncertain."""
     try:
         flow = _Flow(proc, records)
-        state: State = flow.start
-        for p in proc.paragraphs:
-            state = flow.run(p.body, state)
+        flow.walk(0, len(proc.paragraphs), flow.start)
     except (_Refuse, RecursionError):
         return set()
     return {key for key, ok in flow.proven.items() if ok}

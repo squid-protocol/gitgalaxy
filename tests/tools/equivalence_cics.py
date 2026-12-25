@@ -3401,7 +3401,7 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
         /** The scenario's program, entered through its facade. */
         void start(Object service) {
             if (linkedEntry || linkEntry) {
-                Method mb = rawArea ? facade(service, "handleLink", 2, true) : null;
+                Method mb = rawArea || linkEntry ? facade(service, "handleLink", 2, true) : null;
                 boolean rawBytes = commarea instanceof byte[] && scenario.linkAreaView() != null;
                 boolean typed = commarea != null && (linkEntry || scenario.linkAreaView() == null);
                 if (mb != null && (rawBytes || (typed && mb.getParameterTypes()[0].isInstance(commarea)))) {
@@ -4451,7 +4451,7 @@ class EquivalenceRunTest {{
             region.linkEntry = sc.path("link_entry").asBoolean(false);
 {program_id}            // #7954: a typed LINK given no area (dto_entry) enters the same byte overload with a null area, so
             // lastLinkBytes() must answer null (the one-argument handleLink never reaches it)
-            region.rawArea = sc.path("link_bytes").asBoolean(false) || sc.path("dto_entry").asBoolean(false) || region.linkEntry;
+            region.rawArea = sc.path("link_bytes").asBoolean(false) || sc.path("dto_entry").asBoolean(false);
             region.plainEntry = sc.path("plain_entry").asBoolean(false);
 {csd_java}
             if (sc.hasNonNull("undefined_files")) {{  // #7954 (X10): files this scenario's region does not install

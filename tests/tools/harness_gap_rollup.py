@@ -50,6 +50,12 @@ class Cause:
 # First match wins: put the narrower causes first.
 CAUSES: tuple[Cause, ...] = (
     Cause(
+        "second-run-same-instance",
+        "State the port does not restore on entry shows only on a second run of the same instance",
+        "harness: give the batch case a `second_run` (#11415) whose inputs see what the first run leaves behind",
+        (r"second run", r"One run per instance"),
+    ),
+    Cause(
         "file-open-state",
         "Runtime does not track a file's open/closed state",
         "runtime: CobolFiles answers status 47 (or 42/48) on a READ/WRITE of a closed file, as z/OS and GnuCOBOL do",

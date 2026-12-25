@@ -6655,12 +6655,14 @@ class GalaxyIR:
             return (file, span["record_file"], span["record"], span.get("program"), span["offset"], span["bytes"])
 
         start = {k: start[k] for k in ("record", "record_file", "program", "offset", "bytes", "item")}
-        hops = [dict(start, file=file_path, depth=0, via=None, endpoints=tag(file_path, start), resolved=True)]
+        hops: list[dict] = [
+            dict(start, file=file_path, depth=0, via=None, endpoints=tag(file_path, start), resolved=True)
+        ]
         seen = {key(file_path, start)}
         queue = [hops[0]]
         while queue and len(hops) < max_hops:
             node = queue.pop(0)
-            nxt = []
+            nxt: list[tuple[str, dict, dict]] = []
             for fl in flows.get(node["file"], []):
                 src, dst = (fl["source_span"], fl["target_span"]) if forward else (fl["target_span"], fl["source_span"])
                 if src is None or not overlap(src, node):

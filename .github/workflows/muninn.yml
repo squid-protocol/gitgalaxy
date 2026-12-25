@@ -82,7 +82,7 @@ jobs:
 
       # the ignore comment leads the trailing comment (zizmor's documented form); the version follows as its explanation
       - name: Run Muninn
-        uses: skaldlab/muninn@f794689f322478b3a8785a6fc576628281eebc1c # zizmor: ignore[github_action_from_unverified_creator_used] v0.5.1
+        uses: skaldlab/muninn@cc2e1a21933e0a7de9ad238571cb84a1744dc79b # zizmor: ignore[github_action_from_unverified_creator_used] v0.6.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           fail-on: info

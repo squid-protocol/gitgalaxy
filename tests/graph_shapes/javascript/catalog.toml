@@ -3025,7 +3025,7 @@ expect = ["app.js:main -> mid.js:sum"]
 id = "CALL-JS-182"
 kind = "call"
 title = "a member call on a CommonJS export assigned under another name"
-shape = "call:dotted-attribute"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.js:main -> mid.js:sum"]
 [case.files]
@@ -3037,7 +3037,7 @@ expect = ["app.js:main -> mid.js:sum"]
 id = "CALL-JS-183"
 kind = "call"
 title = "a member call on a renamed export that is another module's member"
-shape = "call:dotted-attribute"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.js:main -> b.js:sum"]
 [case.files]
@@ -3050,7 +3050,7 @@ expect = ["app.js:main -> b.js:sum"]
 id = "CALL-JS-184"
 kind = "call"
 title = "a namespace import's call on a renamed ESM export"
-shape = "call:dotted-attribute"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.js:main -> mid.js:sum"]
 [case.files]
@@ -3062,7 +3062,7 @@ expect = ["app.js:main -> mid.js:sum"]
 id = "CALL-JS-185"
 kind = "call"
 title = "a namespace import's call on a renamed re-export"
-shape = "call:dotted-attribute"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.js:main -> b.js:sum"]
 [case.files]
@@ -3075,7 +3075,7 @@ expect = ["app.js:main -> b.js:sum"]
 id = "CALL-JS-186"
 kind = "call"
 title = "a call on an inline require's member"
-shape = "call:dotted-attribute"
+shape = "call:chained"
 status = "supported"
 expect = ["app.js:main -> b.js:sum"]
 [case.files]
@@ -3087,7 +3087,7 @@ expect = ["app.js:main -> b.js:sum"]
 id = "CALL-JS-187"
 kind = "call"
 title = "a call on an inline require's renamed member"
-shape = "call:dotted-attribute"
+shape = "call:chained"
 status = "supported"
 expect = ["app.js:main -> mid.js:sum"]
 [case.files]
@@ -3099,7 +3099,7 @@ expect = ["app.js:main -> mid.js:sum"]
 id = "CALL-JS-188"
 kind = "call"
 title = "a call on a package's inline require draws nothing"
-shape = "call:dotted-attribute"
+shape = "call:chained"
 status = "supported"
 expect = []
 [case.files]
@@ -3123,7 +3123,7 @@ expect = ["app.js:main -> b.js:sum"]
 id = "CALL-JS-190"
 kind = "call"
 title = "a member call through export default of an inline require"
-shape = "call:dotted-attribute"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.js:main -> b.js:sum"]
 [case.files]

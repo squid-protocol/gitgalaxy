@@ -3498,7 +3498,7 @@ expect = ["app.ts:main -> mid.ts:sum"]
 id = "CALL-TS-264"
 kind = "call"
 title = "a member call on a CommonJS export assigned under another name"
-shape = "call:dotted-attribute"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.ts:main -> mid.ts:sum"]
 [case.files]
@@ -3510,7 +3510,7 @@ expect = ["app.ts:main -> mid.ts:sum"]
 id = "CALL-TS-265"
 kind = "call"
 title = "a member call on a renamed export that is another module's member"
-shape = "call:dotted-attribute"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.ts:main -> b.ts:sum"]
 [case.files]
@@ -3523,7 +3523,7 @@ expect = ["app.ts:main -> b.ts:sum"]
 id = "CALL-TS-266"
 kind = "call"
 title = "a namespace import's call on a renamed ESM export"
-shape = "call:dotted-attribute"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.ts:main -> mid.ts:sum"]
 [case.files]
@@ -3535,7 +3535,7 @@ expect = ["app.ts:main -> mid.ts:sum"]
 id = "CALL-TS-267"
 kind = "call"
 title = "a namespace import's call on a renamed re-export"
-shape = "call:dotted-attribute"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.ts:main -> b.ts:sum"]
 [case.files]
@@ -3548,7 +3548,7 @@ expect = ["app.ts:main -> b.ts:sum"]
 id = "CALL-TS-268"
 kind = "call"
 title = "a call on an inline require's member"
-shape = "call:dotted-attribute"
+shape = "call:chained"
 status = "supported"
 expect = ["app.ts:main -> b.ts:sum"]
 [case.files]
@@ -3560,7 +3560,7 @@ expect = ["app.ts:main -> b.ts:sum"]
 id = "CALL-TS-269"
 kind = "call"
 title = "a call on an inline require's renamed member"
-shape = "call:dotted-attribute"
+shape = "call:chained"
 status = "supported"
 expect = ["app.ts:main -> mid.ts:sum"]
 [case.files]
@@ -3572,7 +3572,7 @@ expect = ["app.ts:main -> mid.ts:sum"]
 id = "CALL-TS-270"
 kind = "call"
 title = "a call on a package's inline require draws nothing"
-shape = "call:dotted-attribute"
+shape = "call:chained"
 status = "supported"
 expect = []
 [case.files]
@@ -3596,7 +3596,7 @@ expect = ["app.ts:main -> b.ts:sum"]
 id = "CALL-TS-272"
 kind = "call"
 title = "a member call through export default of an inline require"
-shape = "call:dotted-attribute"
+shape = "call:attribute"
 status = "supported"
 expect = ["app.ts:main -> b.ts:sum"]
 [case.files]

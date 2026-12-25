@@ -802,9 +802,12 @@ def test_carddemo_account_view_is_equivalent_end_to_end(tmp_path):
     assert all(e == r for e, r in got.values()), got
     assert {"enter-from-menu": (2, 2), "view-account": (3, 3), "account-not-on-file": (3, 3),
             "account-not-numeric": (3, 3), "pf3-back-to-menu": (1, 1)}.items() <= got.items()  # fmt: skip
-    # #4449: and through its deployed entry point, every scenario entered by handleTransaction
+    # #4449: and through its deployed entry points: every scenario by handleTransaction, but the #11415 `link_entry`
+    # ones, which enter by the byte-carrying handleLink
     assert report["facade"]["proven"], report["facade"]
-    assert [e["method"] for e in report["facade"]["entry_points"]] == ["handleTransaction"]
+    entries = {e["method"]: set(e["scenarios"]) for e in report["facade"]["entry_points"]}
+    assert set(entries) == {"handleTransaction", "handleLink (bytes)"}
+    assert entries["handleLink (bytes)"] == {"pf3-back-to-menu-linked-entry", "pf3-back-to-menu-linked-entry-no-area"}
 
 
 @pytest.mark.skipif(__import__("os").environ.get("EQUIVALENCE_E2E") != "1",

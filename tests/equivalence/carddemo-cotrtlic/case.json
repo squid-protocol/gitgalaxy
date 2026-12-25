@@ -140,6 +140,44 @@
    "why": "WHEN CCARD-AID-PFK08 AND CA-NEXT-PAGE-EXISTS: page 2 from the stored last key 08: types 08-12, then +100 -> CA-NEXT-PAGE-NOT-EXISTS and 'No more pages for these search conditions'; the empty rows' action fields protected; CA-LAST-PAGE-SHOWN set"
   },
   {
+   "name": "pf8-from-page-9-numbers-page-1",
+   "aid": "DFHPF8",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CTLI",
+    "CDEMO-FROM-PROGRAM": "COTRTLIC",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 0,
+    "CDEMO-LAST-MAP": "CTRTLIA",
+    "CDEMO-LAST-MAPSET": "COTRTLI",
+    "WS-CA-ALL-ROWS-OUT": "01PURCHASE                                          02PAYMENT                                           03CREDIT                                            04AUTHORIZATION                                     05REFUND                                            06REVERAL                                           07ADJUSTMENT                                        ",
+    "WS-CA-LAST-TR-CODE": "08",
+    "WS-CA-FIRST-TR-CODE": "01",
+    "WS-CA-SCREEN-NUM": 9,
+    "WS-CA-LAST-PAGE-DISPLAYED": 9,
+    "WS-CA-NEXT-PAGE-IND": "Y"
+   },
+   "receive": {
+    "CTRTLIA": {
+     "TRTTYP1I": "01",
+     "TRTYPD1I": "PURCHASE",
+     "TRTTYP2I": "02",
+     "TRTYPD2I": "PAYMENT",
+     "TRTTYP3I": "03",
+     "TRTYPD3I": "CREDIT",
+     "TRTTYP4I": "04",
+     "TRTYPD4I": "AUTHORIZATION",
+     "TRTTYP5I": "05",
+     "TRTYPD5I": "REFUND",
+     "TRTTYP6I": "06",
+     "TRTYPD6I": "REVERAL",
+     "TRTTYP7I": "07",
+     "TRTYPD7I": "ADJUSTMENT"
+    }
+   },
+   "why": "PF8 from page 9: ADD +1 takes the PIC 9(1) WS-CA-SCREEN-NUM from 9 to 0, and 8000-READ-FORWARD's IF WS-CA-SCREEN-NUM = 0 bumps it to 1 on the first row, so the tenth page is numbered 1. The Db2 seed is case-wide, so this is the last key 08 of the twelve seeded types as it would stand on page 9 after rows were removed between tasks"
+  },
+  {
    "name": "pf8-on-last-page",
    "aid": "DFHPF8",
    "commarea": {

@@ -1981,7 +1981,7 @@ _MUTATION_FAMILY = (
     ),
     "state_mutation",
 )
-_MUTATION_LANGS = ("go", "java", "javascript", "rust", "typescript")
+_MUTATION_LANGS = ("c", "cpp", "go", "java", "javascript", "rust", "typescript")
 _GO_ATOMIC_WRITE = re.compile(r"atomic\.(?:Add|Store|Swap|CompareAndSwap)\w*\Z")
 _RUST_MUTATORS = frozenset(
     "push push_str push_back push_front pop pop_back pop_front insert remove clear extend truncate retain drain append "
@@ -2013,6 +2013,55 @@ _JAVA_MUTATORS = re.compile(
     "offer(First|Last)?|clear|replace|computeIfAbsent|merge|push|pop|compareAndSet|getAnd(Set|Increment|Decrement)|"
     "(increment|decrement)AndGet)\\Z"
 )
+
+
+_CPP_MUTATORS = frozenset(
+    "push_back push_front emplace_back emplace_front emplace insert erase clear pop_back pop_front resize assign swap "
+    "push pop append".split()
+)
+_CPP_SWAPS = re.compile(r"(?:^|::)std::(?:mem::)?(?:swap|exchange|replace)(?:<.*>)?\Z")
+_CSHARP_MUTATORS = frozenset(
+    "Add AddRange AddFirst AddLast TryAdd Remove RemoveAll RemoveAt RemoveFirst RemoveLast TryRemove Clear Insert "
+    "InsertRange Push Pop TryPop Enqueue Dequeue TryDequeue Set Update Sort UnionWith ExceptWith IntersectWith".split()
+)
+
+
+def _cpp_call_sites(node) -> list[str]:
+    """A container mutator called on a receiver (`.` or `->`), or a `std::` swap / exchange / `mem::replace`."""
+    called = node.child_by_field_name("function")
+    if called is None:
+        return []
+    if called.type == "field_expression":
+        name = _text(called.child_by_field_name("field"))
+        return [name] if name in _CPP_MUTATORS else []
+    return ["std"] if _CPP_SWAPS.search(_text(called)) else []
+
+
+def _csharp_mutation_sites(node) -> list[str]:
+    """An assignment (not an object or `with` initializer member), `++` / `--`, a `ref` / `out` argument or a mutator call."""
+    t = node.type
+    if t == "assignment_expression":
+        parent = node.parent
+        if parent is not None and parent.type in ("initializer_expression", "with_initializer"):
+            return []
+        operator = node.child_by_field_name("operator")
+        return [_text(operator) or "="]
+    if t in ("postfix_unary_expression", "prefix_unary_expression"):
+        return ["++"] if any(c.type in ("++", "--") for c in node.children) else []
+    if t == "argument":
+        by_reference = any(_text(c) in ("ref", "out") for c in node.children)
+        # `out var x` declares and `out _` discards: neither writes existing state.
+        declares = any(c.type == "declaration_expression" or _text(c) == "_" for c in node.children)
+        return ["ref"] if by_reference and not declares else []
+    if t == "invocation_expression":
+        called = node.child_by_field_name("function")
+        if called is not None and called.type == "conditional_access_expression":
+            called = next((c for c in called.children if c.type == "member_binding_expression"), None)
+        if called is not None and called.type in ("member_access_expression", "member_binding_expression"):
+            name = _text(called.child_by_field_name("name")).split("<")[0]
+            if name in _CSHARP_MUTATORS:
+                return [name]
+    return []
 
 
 def _go_mutation_sites(node) -> list[str]:
@@ -2059,6 +2108,10 @@ def _mutation_sites(lang: str, node) -> list[str]:
         return _go_mutation_sites(node)
     if lang == "rust":
         return _rust_mutation_sites(node)
+    if lang == "csharp":
+        return _csharp_mutation_sites(node)
+    if lang == "cpp" and t == "call_expression":
+        return _cpp_call_sites(node)
     if t in ("assignment_expression", "augmented_assignment_expression"):
         return [_text(node.child_by_field_name("operator")) or "="]
     if t == "update_expression":

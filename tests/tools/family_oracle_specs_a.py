@@ -1124,7 +1124,8 @@ class OracleA(TreeSitterOracle):
             shared = (fots._CAST_FAMILY, fots._GENERIC_FAMILY, fots._SAFETY_FAMILY)
             self.families += tuple(fots.Family(*row) for row in shared)
         if spec.lang == "csharp":
-            self.families += (fots.Family(*fots._FREEZE_FAMILY), fots.Family(*fots._POINTER_FAMILY))
+            rows = (fots._FREEZE_FAMILY, fots._POINTER_FAMILY, fots._MUTATION_FAMILY)
+            self.families += tuple(fots.Family(*row) for row in rows)
         if spec.lang == "swift":
             self.families += (fots.Family(*_SWIFT_TEST_FAMILY),)
         self._sw_file: tuple[bytes, _SwTestFile] | None = None  # likewise for Swift
@@ -1360,6 +1361,8 @@ class OracleA(TreeSitterOracle):
                     add("freeze", token)
                 for token in fots._pointer_sites(lang, node):
                     add("pointer", token)
+                for token in fots._mutation_sites(lang, node):
+                    add("mutation", token)
             if (
                 lang == "scala"
                 and t == "wildcard"

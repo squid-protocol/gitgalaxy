@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITLE__</title>
+<style>
+:root {
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --fg: #14171a;
+  --fg2: #4b5561;
+  --fg3: #737c88;
+  --line: #e0e3e8;
+  --grid: #eceef1;
+  --s1: #2a78d6;   /* organic / new code */
+  --s2: #eb6834;   /* sweeps / removed */
+  --s3: #1baf7a;   /* fixes */
+  --s4: #9aa3ad;   /* mechanical / moved */
+  --s4b: #c5cbd2;
+  --accent: #2a78d6;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-head: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1114; --card: #171a1e; --fg: #eceef1; --fg2: #b3bac3; --fg3: #848c97;
+    --line: #262b31; --grid: #1f2328;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #6b737d; --s4b: #424951;
+    --accent: #3987e5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1114; --card: #171a1e; --fg: #eceef1; --fg2: #b3bac3; --fg3: #848c97;
+  --line: #262b31; --grid: #1f2328;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #6b737d; --s4b: #424951;
+  --accent: #3987e5;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  font-size: 15px; line-height: 1.55; margin: 0;
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-variant-numeric: tabular-nums;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.1; }
+h2 { font-size: 22px; line-height: 1.2; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 68ch; }
+code { font-family: var(--font-mono); font-size: 0.92em; }
+.kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--fg3); font-weight: 600; }
+.verdict { font-size: 18px; color: var(--fg); max-width: 70ch; }
+header { display: flex; flex-direction: column; gap: 10px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--fg2); font-size: 13px; }
+.meta b { color: var(--fg); font-weight: 600; }
+.notice { border: 1px dashed var(--line); border-radius: 8px; padding: 10px 14px; color: var(--fg2); font-size: 13px; max-width: 90ch; }
+section {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: clamp(16px, 3vw, 28px); display: flex; flex-direction: column; gap: 18px; min-width: 0;
+}
+.sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+.chip {
+  font-size: 12px; color: var(--fg2); border: 1px solid var(--line); border-radius: 999px;
+  padding: 2px 10px; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center;
+}
+.chip i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--fg2); display: inline-block; }
+.chip.strong i { background: var(--fg2); }
+.chip.moderate i { background: linear-gradient(90deg, var(--fg2) 50%, transparent 50%); }
+.chip.explor i { background: transparent; }
+.sowhat { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; color: var(--fg); max-width: 72ch; }
+.sowhat span { color: var(--fg3); font-size: 12px; text-transform: uppercase; letter-spacing: .07em; font-weight: 600; display: block; }
+.sowhat b { font-weight: 400; display: block; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 22px; }
+.fig { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fig h3 { display: flex; justify-content: flex-start; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.fig .cap { color: var(--fg3); font-size: 12.5px; max-width: 70ch; }
+.box { position: relative; min-height: 240px; width: 100%; }
+.box.tall { min-height: 300px; }
+.chart-svg { width: 100%; height: 240px; display: block; overflow: visible; }
+.box.tall .chart-svg { height: 300px; }
+.chart-svg text { fill: var(--fg2); font-family: var(--font-body); font-size: 11px; }
+.chart-svg .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart-svg .axisline { stroke: var(--line); stroke-width: 1; }
+.glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 2px solid var(--line); }
+.stat b { font-family: var(--font-head); font-size: 26px; line-height: 1.1; font-weight: 600; }
+.stat span { color: var(--fg2); font-size: 12.5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--fg2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.bar { display: flex; height: 26px; border-radius: 4px; overflow: hidden; gap: 2px; }
+.bar div { min-width: 2px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th {
+  text-align: left; font-weight: 600; color: var(--fg2); font-size: 12px;
+  text-transform: uppercase; letter-spacing: .05em; padding: 6px 10px 6px 0;
+  border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+td.num, th.num { text-align: right; padding-right: 14px; }
+.tablewrap td:nth-child(2) { word-break: break-word; font-size: 12.5px; color: var(--fg2); }
+#checkTable td:nth-child(2) { word-break: normal; font-size: 13.5px; color: var(--fg); min-width: 160px; }
+.inbar { display: inline-block; height: 8px; border-radius: 2px; background: var(--s1); vertical-align: middle; }
+.example {
+  background: var(--grid); border-radius: 8px; padding: 12px 14px;
+  font-size: 14px; color: var(--fg2); display: grid; gap: 4px; max-width: 80ch;
+}
+.example code { font-family: var(--font-head); color: var(--fg); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.card h3 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card p { color: var(--fg2); font-size: 13px; }
+button.tog {
+  font: inherit; font-size: 12.5px; color: var(--fg2); background: transparent;
+  border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer;
+}
+button.tog[aria-pressed="true"] { color: var(--fg); border-color: var(--fg2); background: var(--grid); }
+button.tog:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.more { font-size: 13px; color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.more:hover { border-bottom-color: var(--accent); }
+.gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px 20px; font-size: 13.5px; color: var(--fg2); }
+.gloss b { color: var(--fg); display: block; font-weight: 600; }
+details.how { font-size: 13px; color: var(--fg2); }
+details.how summary { cursor: pointer; color: var(--fg3); }
+details.how[open] summary { margin-bottom: 6px; }
+.empty { color: var(--fg3); font-size: 13.5px; border: 1px dashed var(--line); border-radius: 8px; padding: 10px 14px; max-width: 80ch; }
+.pill { font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 1px 8px; border: 1px solid var(--line); white-space: nowrap; }
+.pill.ok { color: var(--fg); }
+.pill.warn { border-color: var(--s2); }
+.pill.fail { background: var(--s2); color: #fff; border-color: var(--s2); }
+footer { color: var(--fg3); font-size: 12.5px; max-width: 80ch; }
+@media (max-width: 520px) { .chart-svg { height: 210px; } .box.tall .chart-svg { height: 250px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">GitGalaxy · repository evolution</div>
+  <h1 id="title"></h1>
+  <p class="verdict" id="verdict"></p>
+  <div class="meta" id="meta"></div>
+  <div class="notice" id="modeNote"></div>
+</header>
+
+<section id="glance">
+  <div class="sec-head"><h2>At a glance</h2><span class="chip strong"><i></i>Strong · counting rules</span></div>
+  <div class="glance" id="glanceStats"></div>
+  <div class="fig">
+    <h3>Where the function edits went</h3>
+    <div class="bar" id="compBar" role="img" aria-label="Share of function edits by kind"></div>
+    <div class="legend" id="compLegend"></div>
+    <p class="cap">A function edit is one function named in one commit's diff headers; a function changed in two commits counts twice.</p>
+  </div>
+  <div class="sowhat" id="sw_glance"><span>So what</span><b></b></div>
+  <details class="how"><summary>Terms and confidence labels</summary>
+    <div class="gloss">
+      <div><b>Sweep</b>One commit that edits more than 60 functions: a rename, an API conversion, a reformat. Usually planned and mechanical.</div>
+      <div><b>Organic change</b>Ordinary work: new features, refactors, new code, removals.</div>
+      <div><b>Fix</b>A commit that says it fixes something: a Fixes: trailer, or a fix-like subject.</div>
+      <div><b>Cause</b>The earlier commit a fix repairs, named in the fix or found by git blame. "Later blamed for a fix" means a commit was the cause of at least one fix.</div>
+      <div><b>Strong</b>A counting rule, or a result that held on other projects.</div>
+      <div><b>Moderate</b>Rests on a label with known error, such as fix-like subjects.</div>
+      <div><b>Exploratory</b>One project, no replication yet.</div>
+    </div>
+  </details>
+  <a class="more" data-wiki="08-31-evolution-report" href="#">What this report measures and how →</a>
+</section>
+
+<section id="activity">
+  <div class="sec-head"><h2 data-base="Where the work goes">Where the work goes</h2><span class="chip strong"><i></i>Strong · from git history</span></div>
+  <div class="fig">
+    <h3>Function edits by kind, per quarter
+      <span style="margin-left:auto"><button class="tog" id="tAbs" aria-pressed="true">Edits</button> <button class="tog" id="tShare" aria-pressed="false">Share</button></span>
+    </h3>
+    <div class="box tall" id="cWork" role="img" aria-label="Function edits by kind per quarter"></div>
+    <div class="legend">
+      <span><i style="background:var(--s1)"></i>Organic change</span>
+      <span><i style="background:var(--s2)"></i>Sweeps</span>
+      <span><i style="background:var(--s3)"></i>Fixes</span>
+      <span><i style="background:var(--s4)"></i>Mechanical (tests-only, comments, formatting, reverts)</span>
+    </div>
+    <p class="cap" id="partialNote"></p>
+  </div>
+  <div class="grid2">
+    <div class="fig"><h3>Active authors per quarter</h3><div class="box" id="cAuthors" role="img" aria-label="Distinct authors per quarter"></div><p class="cap">Distinct author e-mail addresses (one person with two addresses counts twice; bots count).</p></div>
+    <div class="fig"><h3>Share of commits by the busiest author</h3><div class="box" id="cTop" role="img" aria-label="Share of commits by the most active author"></div><p class="cap">A high and steady share means one person carries the project.</p></div>
+    <div class="fig" id="fixFig"><h3>Fixes that ship with a test</h3><div class="box" id="cFixTest" role="img" aria-label="Share of fix commits touching a test file"></div><p class="cap">Share of fix commits that touch a file under a test directory (quarters with 5+ fix commits).</p></div>
+  </div>
+  <div class="sowhat" id="sw_work"><span>So what</span><b></b></div>
+  <a class="more" data-wiki="08-32-evolution-work" href="#">How edits are classified →</a>
+</section>
+
+<section id="sweeps">
+  <div class="sec-head"><h2 data-base="Sweeps">Sweeps</h2><span class="chip strong"><i></i>Strong · rule: over 60 functions in one commit</span></div>
+  <p id="sweepIntro"></p>
+  <div id="sweepEmpty" class="empty" hidden></div>
+  <div class="tablewrap" id="sweepWrap"><table id="sweepTable"><thead><tr><th>Date</th><th class="num">Functions</th><th>Subject</th><th class="num" id="sweepCol">Fixes that name it as their cause</th></tr></thead><tbody></tbody></table></div>
+  <div class="sowhat" id="sw_sweeps"><span>So what</span><b></b></div>
+  <a class="more" data-wiki="08-33-evolution-sweeps" href="#">How sweeps are found →</a>
+</section>
+
+<section id="repairs">
+  <div class="sec-head"><h2 data-base="Repairs: when, and how close">Repairs: when, and how close</h2><span class="chip moderate" id="repChip"><i></i>Moderate</span></div>
+  <div id="repairsEmpty" class="empty" hidden></div>
+  <div class="grid2" id="repairsGrid">
+    <div class="fig"><h3>How long fixes took</h3><div class="box" id="cLag" role="img" aria-label="Histogram of time from cause to fix"></div><p class="cap" id="lagCap"></p></div>
+  </div>
+  <div class="fig" id="causeFig">
+    <h3>What kind of change caused the fixes</h3>
+    <div class="tablewrap"><table id="causeTable"><thead><tr><th>Causing change</th><th class="num">Fixes</th><th>Fix lands in the same function</th><th class="num">Median days to fix</th></tr></thead><tbody></tbody></table></div>
+    <p class="cap" id="causeCap"></p>
+  </div>
+  <div class="example" id="example"></div>
+  <div class="sowhat" id="sw_repairs"><span>So what</span><b></b></div>
+  <a class="more" data-wiki="08-34-evolution-repairs" href="#">How repairs are matched to causes →</a>
+</section>
+
+<section id="sizes">
+  <div class="sec-head"><h2 data-base="Which changes get repaired">Which changes get repaired</h2><span class="chip strong" id="sizeChip"><i></i>Strong</span></div>
+  <div id="sizesEmpty" class="empty" hidden></div>
+  <div class="fig" id="sizesFig"><h3>Share of changes later blamed for a fix, by size</h3><div class="box" id="cSize2" role="img" aria-label="Share of changes later blamed for a fix by number of functions edited"></div><p class="cap" id="sizeCap"></p></div>
+  <div class="sowhat" id="sw_sizes"><span>So what</span><b></b></div>
+  <a class="more" data-wiki="08-36-evolution-which-changes" href="#">How this was measured →</a>
+</section>
+
+<section id="repeat">
+  <div class="sec-head"><h2 data-base="Repeat spots">Repeat spots</h2><span class="chip strong"><i></i>Strong · counts of fix edits</span></div>
+  <div class="glance" id="repeatStats"></div>
+  <div id="repeatEmpty" class="empty" hidden></div>
+  <div class="tablewrap" id="fixedWrap"><table id="fixedTable"><thead><tr><th>Most repaired functions</th><th>File</th><th class="num">Fixes</th></tr></thead><tbody></tbody></table></div>
+  <div class="sowhat" id="sw_repeat"><span>So what</span><b></b></div>
+  <a class="more" data-wiki="08-35-evolution-repeat-spots" href="#">How repeat spots are counted →</a>
+</section>
+
+<section id="quality">
+  <div class="sec-head"><h2>How far to trust this report</h2><span class="chip strong"><i></i>Strong · counts</span></div>
+  <div id="selfCheck" hidden>
+    <h3>Self-check</h3>
+    <div class="tablewrap"><table id="checkTable"><thead><tr><th>Check</th><th>Result</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <p class="cap">Each check compares the report with git and internal accounting. They never change a figure; they say how far to trust it.</p>
+  </div>
+  <div class="cards" id="qualityCards"></div>
+  <div class="empty">Whether a particular change will need a fix is not something this report can say; size predicts it, little else does. How well this repository's "look first" and triage lists work is measured separately by <code>gitgalaxy backtest</code>.</div>
+  <a class="more" data-wiki="08-37-evolution-label-quality" href="#">Label quality and limits →</a>
+</section>
+
+<footer>Built by GitGalaxy from the repository's git history. Definitions, measured behaviour and caveats are in the <a class="more" id="repoLink" href="https://github.com/squid-protocol/gitgalaxy">GitGalaxy repository</a> wiki. Figures describe the past; they are not forecasts.</footer>
+</div>
+
+<script>
+const DATA = __DATA__;
+const Q = DATA.quarters || null;
+const GQ = DATA.git_quarters || [];
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const pct = (x, d = 0) => x == null ? "n/a" : (100 * x).toFixed(d) + "%";
+const el = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sw = (id, text) => { const e = el(id); if (!e) return; if (!text) { e.hidden = true; } else { e.hidden = false; e.querySelector("b").textContent = text; } };
+
+const C = DATA.composition_edits;
+const CC = DATA.composition_commits;
+const complete = Boolean(DATA.blame_complete);
+const LQ = DATA.label_quality;
+const covPct = LQ.blame ? pct(LQ.blame.coverage) : null;
+const fd = DATA.fix_definition;
+
+document.querySelectorAll("a.more[data-wiki]").forEach(a => {
+  a.href = DATA.link_base + "/" + a.dataset.wiki + ".md";
+  a.target = "_blank";
+  a.rel = "noopener";
+});
+
+el("title").textContent = "Evolution of " + DATA.name;
+el("meta").innerHTML =
+  `<span><b>Span</b> ${esc(DATA.span[0])} to ${esc(DATA.span[1])}</span>` +
+  `<span><b>Commits</b> ${fmt(DATA.commits)}</span>` +
+  `<span><b>Mode</b> git history only</span>` +
+  `<span><b>Language</b> ${esc(DATA.lang)}</span>` +
+  `<span><b>Generated</b> ${esc(DATA.generated)}</span>`;
+
+let verdict = `${pct(C.organic)} of ${DATA.name}'s function edits were ordinary organic work, ${pct(C.sweeps)} were mechanical sweeps and ${pct(C.fixes)} were fixes.`;
+if (DATA.lag_median_days != null && DATA.pairs >= 30) {
+  verdict += ` A fix arrived a median ${Math.round(DATA.lag_median_days)} days after the change that caused it.`;
+}
+el("verdict").textContent = verdict;
+el("modeNote").textContent =
+  "Built from git history only (offline, no external assets). Not available without scans: growth, age layers, function lifetimes, hubs, and how close fixes land to the change that caused them.";
+
+const stats = [
+  [fmt(DATA.function_edits), "function edits in total"],
+  [pct(C.sweeps), "of edits are sweeps (" + pct(CC.sweeps, 1) + " of the commits that change functions)"],
+  [pct(C.fixes), "of edits are fixes"],
+  [pct(C.organic), "are organic change"],
+];
+if (DATA.lag_median_days != null && DATA.pairs >= 30) {
+  stats.push([Math.round(DATA.lag_median_days) + " days", "median time from a change to the fix it caused"]);
+}
+if (DATA.repeat_spots.share_in_fixed_2plus != null) {
+  stats.push([pct(DATA.repeat_spots.share_in_fixed_2plus), "of fix edits land in a function fixed more than once"]);
+}
+el("glanceStats").innerHTML = stats.map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+
+const comp = [
+  ["Organic change", "organic", "--s1"],
+  ["Sweeps", "sweeps", "--s2"],
+  ["Fixes", "fixes", "--s3"],
+  ["Mechanical", "mechanical", "--s4"],
+];
+el("compBar").innerHTML = comp
+  .map(([n, k, c]) => `<div title="${esc(n)} ${esc(pct(C[k], 1))}" style="flex:${Math.max(C[k], 0.0005)};background:var(${c})"></div>`)
+  .join("");
+el("compLegend").innerHTML = comp
+  .map(([n, k, c]) => `<span><i style="background:var(${c})"></i>${esc(n)} ${esc(pct(C[k], 1))}</span>`)
+  .join("");
+sw(
+  "sw_glance",
+  `Sweeps are ${pct(CC.sweeps, 1)} of the commits that change functions but ${pct(C.sweeps)} of the function edits. Setting them apart from ordinary work makes the other trends readable.` +
+    (fd.trailer_habit ? "" : " Fixes here are found from commit subjects only: this project does not use Fixes: trailers.")
+);
+
+// Work section
+const fullQ = GQ.filter(q => !q.partial);
+const gqUse = fullQ.length ? fullQ : GQ;
+if (gqUse.length) {
+  const totals = gqUse.map(q => q.edits_organic + q.edits_sweeps + q.edits_fixes + q.edits_mechanical);
+  const sorted = totals.slice().sort((a, b) => a - b);
+  const med = sorted[Math.floor(sorted.length / 2)];
+  const maxVal = Math.max(...totals);
+  const busiest = gqUse[totals.indexOf(maxVal)];
+  sw("sw_work", `The busiest quarter (${busiest.label}) had ${fmt(maxVal)} function edits; the median quarter had ${fmt(med)}.`);
+} else {
+  sw("sw_work", "");
+}
+if (GQ.length && GQ[GQ.length - 1].partial) {
+  el("partialNote").textContent =
+    fullQ.length
+      ? "The latest quarter (" + GQ[GQ.length - 1].label + ") is not finished and is left out of the charts' trends."
+      : "All commits fall in the current quarter (" + GQ[GQ.length - 1].label + "), which is still in progress.";
+}
+
+// Sweeps section
+el("sweepIntro").textContent = fmt(DATA.sweep_count) + " commits edit more than 60 functions at once.";
+if (!complete) el("sweepCol").textContent = "Fixes found that name it as their cause";
+if (DATA.largest_sweeps.length === 0) {
+  el("sweepWrap").hidden = true;
+  el("sweepEmpty").hidden = false;
+  el("sweepEmpty").textContent = "No commit in this history edited more than 60 functions at once.";
+  sw("sw_sweeps", "");
+} else {
+  el("sweepIntro").textContent += " The largest " + DATA.largest_sweeps.length + ":";
+  el("sweepTable").querySelector("tbody").innerHTML = DATA.largest_sweeps
+    .map(
+      s =>
+        `<tr><td>${esc(s.date)}</td><td class="num">${fmt(s.functions)}</td><td>${esc(s.subject)}</td><td class="num">${
+          s.fixes_citing > 0 ? fmt(s.fixes_citing) : complete ? "0" : "none found"
+        }</td></tr>`
+    )
+    .join("");
+  const big = DATA.largest_sweeps[0];
+  const blamedN = DATA.largest_sweeps.filter(s => s.fixes_citing > 0).length;
+  sw(
+    "sw_sweeps",
+    `The largest sweep (${big.date}, ${fmt(big.functions)} functions) is "${big.subject}". ${blamedN} of the ${DATA.largest_sweeps.length} largest were later named as the cause of at least one fix` +
+      (complete ? "." : `; without full cause links, this is a lower bound.`)
+  );
+}
+
+// Repairs section
+const causeNames = {
+  feature: "A feature",
+  restructure: "A restructure",
+  fix: "A fix (a fix of a fix)",
+  other: "Other, unclassified",
+  optimization: "An optimisation",
+};
+el("repChip").innerHTML =
+  "<i></i>" +
+  (complete
+    ? "Moderate · causes named by Fixes: trailers"
+    : LQ.blame
+    ? `Moderate · causes found by blame on a sample (${esc(covPct)} of unnamed fixes)`
+    : "Moderate · causes named by Fixes: trailers only");
+
+if (!DATA.pairs || DATA.pairs < 30) {
+  el("repairsGrid").hidden = true;
+  el("causeFig").hidden = true;
+  el("example").hidden = true;
+  el("repairsEmpty").hidden = false;
+  el("repairsEmpty").textContent =
+    "Too few fixes name their cause in this repository (" +
+    (DATA.pairs || 0) +
+    " pairs; at least 30 needed) to describe repair timing.";
+  sw("sw_repairs", "");
+} else {
+  const overYear = (DATA.lag_hist[5].pairs + DATA.lag_hist[6].pairs) / DATA.pairs;
+  let lagTxt = `${fmt(DATA.pairs)} fix and cause pairs. Median ${Math.round(DATA.lag_median_days)} days; ${pct(overYear)} of fixes arrive more than a year after the change that caused them.`;
+  if (DATA.stable_lag.with != null && DATA.stable_lag.without != null) {
+    lagTxt += ` Fixes tagged Cc: stable took ${Math.round(DATA.stable_lag.with)} days; untagged fixes ${Math.round(DATA.stable_lag.without)}.`;
+  }
+  lagTxt += ` ${pct(DATA.pairs_dropped_no_function_share)} of the pairs were left out because one commit names no function.`;
+  el("lagCap").textContent = lagTxt;
+
+  const other = DATA.cause_types.find(r => r.cause === "other");
+  const otherShare = other ? other.pairs / DATA.pairs : 0;
+  el("causeTable").querySelector("tbody").innerHTML = DATA.cause_types
+    .map(
+      r =>
+        `<tr><td>${esc(causeNames[r.cause] || r.cause)}</td><td class="num">${fmt(r.pairs)}</td><td>${
+          r.same_function == null
+            ? "n/a"
+            : `<span class="inbar" style="width:${Math.round(160 * r.same_function)}px"></span> ${esc(pct(r.same_function))}`
+        }</td><td class="num">${Math.round(r.median_lag)}</td></tr>`
+    )
+    .join("");
+  el("causeCap").textContent =
+    "Cause type is read from the first verb of the causing commit's subject (a fix-like subject counts as a fix). " +
+    (otherShare > 0.4
+      ? `${pct(otherShare)} of the causes fit no verb, so treat this table as indicative.`
+      : `${pct(otherShare)} fit no verb.`);
+
+  const sf = DATA.same_function_overall;
+  el("example").innerHTML =
+    `<div><code>Day 1</code> function B changes.</div>` +
+    `<div><code>Later</code> a bug appears (median ${Math.round(DATA.lag_median_days)} days here). The fix edits B itself in ${esc(pct(sf))} of the cases in this repository.</div>`;
+
+  const rows = DATA.cause_types
+    .filter(r => r.cause !== "other" && r.pairs >= 30 && r.same_function != null)
+    .sort((a, b) => b.same_function - a.same_function);
+  sw(
+    "sw_repairs",
+    rows.length >= 2
+      ? `In this repository, fixes of ${causeNames[rows[0].cause].toLowerCase()} land in the same function ${pct(rows[0].same_function)} of the time and fixes of ${causeNames[rows[rows.length - 1].cause].toLowerCase()} ${pct(rows[rows.length - 1].same_function)}.`
+      : `Fixes land in the same function ${pct(sf)} of the time.`
+  );
+}
+
+// Sizes section
+const sb = DATA.size_bands.filter(b => b.later_repaired != null && b.commits >= 20);
+el("sizeChip").innerHTML =
+  "<i></i>" + (complete ? "Strong · size is the one per-change signal that held up" : "Moderate · lower bounds when causes are incomplete");
+el("sizeCap").textContent =
+  "Organic changes at least three years old (so each had time to be repaired); size is the number of functions edited." +
+  (complete ? "" : " Not every fix names its cause, so shares are lower bounds.");
+if (sb.length === 0) {
+  el("sizesFig").hidden = true;
+  el("sizesEmpty").hidden = false;
+  el("sizesEmpty").textContent = "Not enough organic commits at least three years old (20+ per size band) to plot repair rates by size.";
+  sw("sw_sizes", "");
+} else if (sb.length >= 2) {
+  sw(
+    "sw_sizes",
+    `Changes that edit ${sb[sb.length - 1].band} functions were later blamed for a fix ${pct(sb[sb.length - 1].later_repaired)} of the time, against ${pct(sb[0].later_repaired)} for ${
+      sb[0].band === "1 function" ? "single-function changes" : sb[0].band + " functions"
+    }. Nothing else we measured (author experience, reviewer trailers, structure) added much beyond size.`
+  );
+} else {
+  sw("sw_sizes", "");
+}
+
+// Repeat spots section
+const RS = DATA.repeat_spots;
+el("repeatStats").innerHTML = [
+  [fmt(RS.fix_edits), "fix edits in total"],
+  [fmt(RS.functions_fixed), "distinct functions fixed"],
+  [pct(RS.share_in_fixed_2plus), "of fix edits in functions fixed 2+ times"],
+  [pct(RS.functions_fixed_2plus_share), "of the functions ever fixed were fixed 2+ times"],
+]
+  .map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`)
+  .join("");
+if (DATA.most_fixed.length === 0) {
+  el("fixedWrap").hidden = true;
+  el("repeatEmpty").hidden = false;
+  el("repeatEmpty").textContent = "No fix edits to functions were recorded in this history.";
+  sw("sw_repeat", "");
+} else {
+  el("fixedTable").querySelector("tbody").innerHTML = DATA.most_fixed
+    .map(f => `<tr><td><code>${esc(f.function)}</code></td><td>${esc(f.file)}</td><td class="num">${fmt(f.fixes)}</td></tr>`)
+    .join("");
+  sw(
+    "sw_repeat",
+    `${pct(RS.share_in_fixed_2plus)} of fix edits land in functions that were fixed before. The share is higher in older projects and in projects with fewer functions, so compare it only with similar ones.`
+  );
+}
+
+// Quality & self-check section
+const SCK = DATA.self_check;
+if (SCK && SCK.rows && SCK.rows.length) {
+  el("selfCheck").hidden = false;
+  const lab = { ok: "Pass", warn: "Warning", fail: "Fail", info: "Info" };
+  el("checkTable").querySelector("tbody").innerHTML = SCK.rows
+    .map(
+      r =>
+        `<tr><td><b>${esc(r.what)}</b><br><span class="cap">${esc(r.detail)}</span></td><td>${esc(r.value)}</td><td><span class="pill ${esc(r.status)}">${esc(lab[r.status] || r.status)}</span></td></tr>`
+    )
+    .join("");
+}
+
+const qc = [
+  [
+    "How fixes are found",
+    fd.trailer_habit
+      ? `${pct(LQ.fixes_trailer_share_of_function_commits)} of the commits that change functions carry a Fixes: trailer, which names the cause (${fmt(LQ.named_pairs)} usable pairs). Fix-like subjects add ${fmt(fd.subject_only_fixes)} more fixes.`
+      : `This project does not use Fixes: trailers (${pct(LQ.fixes_trailer_share_of_function_commits, 1)} of function-changing commits). Fixes are found from commit subjects (${fmt(fd.subject_only_fixes)} unnamed fix-like commits).`,
+  ],
+  [
+    "Fix labels",
+    `${pct(LQ.fix_like_subject_share)} of commit subjects look like fixes. In hand checks on DPDK and Mesa (a narrower rule than this one) the subject rule missed roughly 8 to 20% of fixes in the remainder, so the fix share is a floor.`,
+  ],
+  [
+    "Pairs left out",
+    `${pct(DATA.pairs_dropped_no_function_share)} of fix and cause pairs are left out because one of the commits names no function (header-only, macro and struct-level bugs disappear). Fixes are matched to a cause only if one can be found, so lag is measured on fixes that exist.`,
+  ],
+  [
+    "Function names",
+    "Functions come from git diff headers; roughly one in eight names a neighbour of the function actually edited. Counts are indicators, not exact.",
+  ],
+  [
+    "Shipped bugs",
+    `${pct(LQ.cc_stable_share, 1)} of commits carry Cc: stable and ${pct(LQ.reported_by_share, 1)} Reported-by. Where used, Cc: stable marks bugs that reached a release.`,
+  ],
+  [
+    "Cannot say",
+    "Fixes with no findable cause are shown as such, never as 'extrinsic'. Whether a given change will need a fix is not predicted.",
+  ],
+];
+el("qualityCards").innerHTML = qc.map(([t, d]) => `<div class="card"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("");
+
+// Number visible sections
+let secN = 1;
+["activity", "sweeps", "repairs", "sizes", "repeat"].forEach(id => {
+  const sec = el(id);
+  const h = sec ? sec.querySelector("h2[data-base]") : null;
+  if (sec && !sec.hidden && h) h.textContent = secN++ + " · " + h.dataset.base;
+});
+
+// Zero-dependency offline SVG chart helpers
+function svgEl(tag, attrs, text) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (text != null) n.textContent = String(text);
+  return n;
+}
+
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const r = v / p;
+  if (r <= 1) return p;
+  if (r <= 2) return 2 * p;
+  if (r <= 5) return 5 * p;
+  return 10 * p;
+}
+
+function drawAxes(svg, W, H, pad, labels, yMax, yFmt) {
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+  const ticks = 4;
+  for (let i = 0; i <= ticks; i++) {
+    const val = (yMax * i) / ticks;
+    const y = pad.t + ph - (ph * i) / ticks;
+    svg.appendChild(svgEl("line", { x1: pad.l, x2: W - pad.r, y1: y, y2: y, class: "gridline" }));
+    svg.appendChild(svgEl("text", { x: pad.l - 8, y: y + 4, "text-anchor": "end" }, yFmt(val)));
+  }
+  svg.appendChild(svgEl("line", { x1: pad.l, x2: W - pad.r, y1: pad.t + ph, y2: pad.t + ph, class: "axisline" }));
+  if (labels.length) {
+    const step = Math.max(1, Math.ceil(labels.length / 6));
+    for (let i = 0; i < labels.length; i += step) {
+      const x = labels.length === 1 ? pad.l + pw / 2 : pad.l + (pw * i) / (labels.length - 1);
+      svg.appendChild(svgEl("text", { x, y: H - 8, "text-anchor": "middle" }, labels[i]));
+    }
+  }
+}
+
+function drawLineChart(containerId, labels, values, colorVar, yFmt, maxOverride) {
+  const box = el(containerId);
+  if (!box) return;
+  box.innerHTML = "";
+  if (!labels.length) {
+    box.innerHTML = '<div class="empty">Not enough data points to plot.</div>';
+    return;
+  }
+  const W = 520, H = 220, pad = { l: 48, r: 16, t: 14, b: 28 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const yMax = maxOverride != null ? maxOverride : niceMax(Math.max(...values, 0));
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart-svg" });
+  drawAxes(svg, W, H, pad, labels, yMax, yFmt);
+  const pts = values.map((v, i) => {
+    const x = labels.length === 1 ? pad.l + pw / 2 : pad.l + (pw * i) / (labels.length - 1);
+    const y = pad.t + ph - (ph * Math.max(0, v)) / yMax;
+    return [x, y];
+  });
+  if (pts.length === 1) {
+    const c = svgEl("circle", { cx: pts[0][0], cy: pts[0][1], r: 4, fill: `var(${colorVar})` });
+    c.appendChild(svgEl("title", {}, `${labels[0]}: ${yFmt(values[0])}`));
+    svg.appendChild(c);
+  } else {
+    const d = pts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+    svg.appendChild(svgEl("path", { d, fill: "none", stroke: `var(${colorVar})`, "stroke-width": 2, "stroke-linejoin": "round" }));
+    pts.forEach((p, i) => {
+      const c = svgEl("circle", { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: 3, fill: `var(${colorVar})`, opacity: "0.01" });
+      c.appendChild(svgEl("title", {}, `${labels[i]}: ${yFmt(values[i])}`));
+      svg.appendChild(c);
+    });
+  }
+  box.appendChild(svg);
+}
+
+function drawStackedArea(containerId, labels, seriesList, yFmt, maxOverride) {
+  const box = el(containerId);
+  if (!box) return;
+  box.innerHTML = "";
+  if (!labels.length) {
+    box.innerHTML = '<div class="empty">Not enough data points to plot.</div>';
+    return;
+  }
+  const W = 960, H = 280, pad = { l: 56, r: 16, t: 14, b: 28 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const n = labels.length;
+  const cum = Array.from({ length: n }, () => 0);
+  const layers = seriesList.map(s => {
+    const bot = cum.slice();
+    const top = cum.map((v, i) => v + (s.data[i] || 0));
+    for (let i = 0; i < n; i++) cum[i] = top[i];
+    return { label: s.label, color: s.color, bot, top };
+  });
+  const yMax = maxOverride != null ? maxOverride : niceMax(Math.max(...cum, 0));
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart-svg" });
+  drawAxes(svg, W, H, pad, labels, yMax, yFmt);
+  const xOf = i => (n === 1 ? pad.l + pw / 2 : pad.l + (pw * i) / (n - 1));
+  const yOf = v => pad.t + ph - (ph * Math.max(0, v)) / yMax;
+
+  if (n === 1) {
+    const bw = Math.min(80, pw * 0.4);
+    const x = pad.l + (pw - bw) / 2;
+    layers.forEach(ly => {
+      const y1 = yOf(ly.top[0]), y2 = yOf(ly.bot[0]);
+      const r = svgEl("rect", { x, y: y1, width: bw, height: Math.max(0, y2 - y1), fill: `var(${ly.color})` });
+      r.appendChild(svgEl("title", {}, `${labels[0]} · ${ly.label}: ${yFmt(ly.top[0] - ly.bot[0])}`));
+      svg.appendChild(r);
+    });
+  } else {
+    layers.forEach(ly => {
+      let d = `M${xOf(0).toFixed(1)},${yOf(ly.top[0]).toFixed(1)}`;
+      for (let i = 1; i < n; i++) d += ` L${xOf(i).toFixed(1)},${yOf(ly.top[i]).toFixed(1)}`;
+      for (let i = n - 1; i >= 0; i--) d += ` L${xOf(i).toFixed(1)},${yOf(ly.bot[i]).toFixed(1)}`;
+      d += " Z";
+      const p = svgEl("path", { d, fill: `var(${ly.color})`, opacity: "0.88" });
+      p.appendChild(svgEl("title", {}, ly.label));
+      svg.appendChild(p);
+    });
+  }
+  box.appendChild(svg);
+}
+
+function drawBarChart(containerId, labels, values, colorVar, yFmt) {
+  const box = el(containerId);
+  if (!box) return;
+  box.innerHTML = "";
+  if (!labels.length) {
+    box.innerHTML = '<div class="empty">Not enough data points to plot.</div>';
+    return;
+  }
+  const W = 520, H = 220, pad = { l: 48, r: 16, t: 14, b: 36 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const yMax = niceMax(Math.max(...values, 0));
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart-svg" });
+  drawAxes(svg, W, H, pad, [], yMax, yFmt);
+  const slot = pw / labels.length;
+  const bw = Math.max(10, slot * 0.65);
+  labels.forEach((lab, i) => {
+    const x = pad.l + i * slot + (slot - bw) / 2;
+    const h = (ph * Math.max(0, values[i])) / yMax;
+    const y = pad.t + ph - h;
+    const rect = svgEl("rect", { x: x.toFixed(1), y: y.toFixed(1), width: bw.toFixed(1), height: Math.max(0, h).toFixed(1), rx: 3, fill: `var(${colorVar})` });
+    rect.appendChild(svgEl("title", {}, `${lab}: ${yFmt(values[i])}`));
+    svg.appendChild(rect);
+    const tx = pad.l + i * slot + slot / 2;
+    svg.appendChild(svgEl("text", { x: tx.toFixed(1), y: H - 10, "text-anchor": "middle" }, lab));
+  });
+  box.appendChild(svg);
+}
+
+let workMode = "abs";
+function render() {
+  const gl = gqUse.map(q => q.label);
+  const keys = ["organic", "sweeps", "fixes", "mechanical"];
+  const cols = ["--s1", "--s2", "--s3", "--s4"];
+  const names2 = ["Organic change", "Sweeps", "Fixes", "Mechanical"];
+  drawStackedArea(
+    "cWork",
+    gl,
+    keys.map((k, i) => ({
+      label: names2[i],
+      color: cols[i],
+      data: gqUse.map(q => {
+        const t = keys.reduce((a, kk) => a + q["edits_" + kk], 0) || 1;
+        return workMode === "abs" ? q["edits_" + k] : (100 * q["edits_" + k]) / t;
+      }),
+    })),
+    v => (workMode === "abs" ? fmt(v) : Math.round(v) + "%"),
+    workMode === "share" ? 100 : null
+  );
+  drawLineChart("cAuthors", gl, gqUse.map(q => q.authors), "--s1", v => fmt(v), null);
+  drawLineChart("cTop", gl, gqUse.map(q => 100 * q.top_author_share), "--s2", v => Math.round(v) + "%", 100);
+  const gf = gqUse.filter(q => q.fix_commits >= 5);
+  drawLineChart("cFixTest", gf.map(q => q.label), gf.map(q => (100 * q.fix_with_test) / q.fix_commits), "--s3", v => Math.round(v) + "%", 100);
+  if (DATA.pairs >= 30) {
+    drawBarChart("cLag", DATA.lag_hist.map(b => b.bin), DATA.lag_hist.map(b => b.pairs), "--s1", v => fmt(v));
+  }
+  if (sb.length) {
+    drawBarChart("cSize2", sb.map(b => b.band), sb.map(b => 100 * b.later_repaired), "--s1", v => Math.round(v) + "%");
+  }
+}
+
+function setMode(m) {
+  workMode = m;
+  el("tAbs").setAttribute("aria-pressed", String(m === "abs"));
+  el("tShare").setAttribute("aria-pressed", String(m === "share"));
+  render();
+}
+el("tAbs").onclick = () => setMode("abs");
+el("tShare").onclick = () => setMode("share");
+render();
+</script>
+</body>
+</html>

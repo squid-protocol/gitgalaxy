@@ -228,12 +228,14 @@ class EngineLayouts:
         file not in the engine's scan (#11988)? Then there is no engine layout to hold it to."""
         from gitgalaxy.core.copy_libraries import copy_member_stem
 
+        ir = getattr(self.records, "ir", None)
+        ir_files = getattr(ir, "files", None)
         outside: set[str] = set()
         for x in rec.walk():
             if 0 < x.line <= len(lines):
                 ln = lines[x.line - 1]
                 rel = self.rel(ln.file)
-                if rel is None or rel not in self.records.ir.files:
+                if rel is None or (ir_files is not None and rel not in ir_files):
                     outside.add((getattr(ln, "member", "") or copy_member_stem(ln.file)).upper())
         return bool(unexpanded) and all(str(m).upper() in outside for m in unexpanded)
 

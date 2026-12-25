@@ -284,3 +284,17 @@ def test_a_lasting_gh_failure_raises_at_once(monkeypatch, capsys, said):  # #989
         s._gh_text("repos/x")
     assert (len(calls), waits) == (1, [])
     assert f"gh api repos/x failed: {said}" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "logs, want",
+    [
+        ({"db2 1/6": _CENTRAL_429}, "maven_throttled"),
+        ({"db2 1/6": "BUILD FAILURE"}, "maven_fetch"),
+        (None, "maven_fetch"),
+    ],
+)
+def test_a_failed_jdbc_driver_download_is_not_a_db2_start(logs, want):
+    job = _job("db2 1/6", "failure", steps=[("Fetch the Db2 JDBC driver, retried (#10034)", "failure")])
+    assert s.classify([job], logs=logs) == want
+    assert s.has_failed_db2_step(job)  # so the log the 429 is read from is still fetched

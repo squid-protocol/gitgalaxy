@@ -261,6 +261,17 @@ jobs:
             cics-crucible-m2-
             java-compile-m2-
 
+      # The driver comes from the cache main's nightly saves (det-sweep.yml's plan job); a miss fetches it below.
+      - name: Name the JDBC driver cache entry
+        id: jcckey
+        run: echo "key=$(python3 tests/tools/db2_image_cache.py jcc-key)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the JDBC driver from the cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/com/ibm/db2/jcc
+          key: ${{ steps.jcckey.outputs.key }}
+
       # #8723: Central throttled the runner past the in-test -U retry (#8375) and a shard failed on the Spring Boot parent POM.
       # #10034: also IBM's jcc driver, which a shard's Db2-backed proofs (cbsa-updacc) add; a 429 on it turned main red.
       # Each artifact already in the local repository costs nothing; a missing one is fetched once, retried with backoff.
@@ -508,6 +519,17 @@ jobs:
             cics-crucible-m2-
             det-sweep-m2-
             java-compile-m2-
+
+      # The driver comes from the cache main's nightly saves (det-sweep.yml's plan job); a miss fetches it below.
+      - name: Name the JDBC driver cache entry
+        id: jcckey
+        run: echo "key=$(python3 tests/tools/db2_image_cache.py jcc-key)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the JDBC driver from the cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/com/ibm/db2/jcc
+          key: ${{ steps.jcckey.outputs.key }}
 
       # #8723: Central throttled the runner past the in-test -U retry (#8375) and a shard failed on the Spring Boot parent POM.
       # #9696: also IBM's jcc driver the Db2 ports add, and on every run (an exact hit of another job's key missed jcc):

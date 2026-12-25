@@ -2027,7 +2027,8 @@
     "link_entry": true,
     "dto_entry": true,
     "why": "#11415: the same LINK with the typed request and no area: lastLinkBytes() must answer null."
-  }
+  },
+  {"name": "info-line-attribute-after-invalid-select", "aid": "DFHENTER", "commarea": {"CDEMO-FROM-TRANID": "CCLI", "CDEMO-FROM-PROGRAM": "COCRDLIC", "CDEMO-USER-ID": "USER0001", "CDEMO-USER-TYPE": "U", "CDEMO-PGM-CONTEXT": 0, "CDEMO-ACCT-ID": 0, "CDEMO-CARD-NUM": 0, "CDEMO-LAST-MAP": "CCRDLIA", "CDEMO-LAST-MAPSET": "COCRDLI", "WS-CA-LAST-CARD-NUM": "1561409106491600", "WS-CA-LAST-CARD-ACCT-ID": 35, "WS-CA-FIRST-CARD-NUM": "0500024453765740", "WS-CA-FIRST-CARD-ACCT-ID": 50, "WS-CA-SCREEN-NUM": 1, "WS-CA-LAST-PAGE-DISPLAYED": 9, "WS-CA-NEXT-PAGE-IND": "Y", "WS-ALL-ROWS": "000000000500500024453765740Y000000000270683586198171516Y000000000020923877193247330Y000000000200927987108636232Y000000000120982496213629795Y000000000441014086565224350Y000000000371142167692878931Y"}, "receive": {"CCRDLIA": {"CRDSEL4I": "X"}}, "datasets": {"AWS.M2.CARDDEMO.CARDDATA.VSAM.KSDS": {"input": "@case/seed/carddata-7.txt"}}, "why": "93ebfea91c: the sent INFOMSG colour is the one byte INFOMSGC holds, not the programmed-symbol byte after it"}
  ],
  "bounds_refused": {
   "first-entry-from-menu": "COCRDLIC line 518 evaluates VIEW-REQUESTED-ON(I-SELECTED) with I-SELECTED = 0 before any row is selected: the subscript is one before the table, which IBM (no SSRANGE) reads from whatever storage precedes it",

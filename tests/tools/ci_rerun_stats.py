@@ -82,7 +82,7 @@ def db2_start_cause(log: str) -> str:
 def classify(
     jobs: list[dict], timeout_minutes: dict[str, int] | None = None, logs: dict[str, str] | None = None
 ) -> str:
-    """One cause for a failed attempt: timeout | superseded | registry_pull | db2_start (or a db2_start_* sub-cause) | ratchet | artifact_missing | maven_throttled | test_failure | other | none.
+    """One cause for a failed attempt: timeout | superseded | registry_pull | db2_start (or a db2_start_* sub-cause) | ratchet | artifact_missing | maven_throttled | maven_fetch | test_failure | other | none.
 
     `logs` maps a job name to its log text; a failed Db2 step consults it (registry_pull vs db2_start, see
     db2_start_cause), and so does a failed test step (maven_throttled vs test_failure, #9696)."""
@@ -106,6 +106,10 @@ def classify(
                 continue
             name = step.get("name", "").lower()
             is_test = "tests" in name or "pytest" in name
+            if "jdbc driver" in name:  # a Maven download ahead of any Db2 start
+                return (
+                    "maven_throttled" if MAVEN_THROTTLED_MARKER in logs.get(job.get("name", ""), "") else "maven_fetch"
+                )
             if "db2" in name and not is_test:  # #9696: "The Db2 e2e tests ..." is a test step, not a Db2 start
                 return db2_start_cause(logs.get(job.get("name", ""), ""))
             if "ratchet" in name:

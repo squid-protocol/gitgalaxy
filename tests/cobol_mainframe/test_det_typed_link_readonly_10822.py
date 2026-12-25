@@ -541,3 +541,88 @@ def test_the_caller_keeps_a_written_number_typed(tmp_path: Path, write: str, pic
     res = P.translate(src, [], STUB, "com.x", {}, tmp_path / "proj", typed=True, groups=True, style="structured")
     assert not res.stats.get("holes")
     assert ("WS-CODE" in res.stats.get("lift_reasons", {})) is typed
+
+
+# #10822: OCCURS DEPENDING ON. AREA ends at 23: COMM-CNT 23-25, the table from 25; only what is ahead of it is fixed.
+ODO = (
+    "          05 COMM-CNT              PIC 9(2).\n"
+    "          05 COMM-ROW OCCURS 0 TO 5 DEPENDING ON COMM-CNT.\n"
+    "             10 COMM-CELL          PIC X(2).\n"
+    "          05 COMM-AFTER            PIC 9(2).\n"
+)
+PAST = (25, link_readonly.END)
+
+
+@pytest.mark.parametrize(
+    ("body", "ranges"),
+    [
+        ("MOVE 'A' TO COMM-TEXT", [TEXT]),
+        ("MOVE 1 TO COMM-CNT", [(23, 25)]),
+        ("MOVE 'AB' TO COMM-CELL(2)", [PAST]),
+        ("MOVE 1 TO COMM-AFTER", [PAST]),
+        ("MOVE SPACES TO DFHCOMMAREA", [(0, link_readonly.END)]),
+    ],
+    ids=["ahead", "count", "in-table", "after-table", "whole"],
+)
+def test_writes_beside_a_variable_table(tmp_path: Path, body: str, ranges: list[tuple[int, int]]) -> None:
+    assert _writes(tmp_path, f"           {body}.\n", ODO) == ranges
+
+
+def test_a_table_without_a_name_still_moves_what_follows(tmp_path: Path) -> None:
+    records = ODO.replace("COMM-ROW OCCURS", "FILLER OCCURS")
+    assert _writes(tmp_path, "           MOVE 1 TO COMM-AFTER.\n", records) == [PAST]
+
+
+def test_only_a_number_ahead_of_the_table_is_a_number(tmp_path: Path) -> None:
+    body = "           MOVE 1 TO COMM-CNT.\n           MOVE 1 TO COMM-AFTER.\n"
+    assert _numbers(tmp_path, body, ODO) == [(23, 25)]
+
+
+def test_a_passed_on_write_past_the_table_stays_open_ended(tmp_path: Path) -> None:
+    body = "           EXEC CICS LINK PROGRAM('INNER') COMMAREA(DFHCOMMAREA)\n           END-EXEC.\n"
+    inner = _callee("           MOVE 'AB' TO COMM-CELL(1).\n           MOVE 1 TO COMM-CNT.\n", ODO, name="INNER")
+    (tmp_path / "INNER.cbl").write_text(inner, encoding="utf-8")
+    assert _writes(tmp_path, body, ODO) == [(23, 25), PAST]
+
+
+@pytest.mark.parametrize(
+    ("write", "ahead", "after"),
+    [("MOVE '01' TO COMM-CELL(1)", True, False), ("MOVE SPACES TO DFHCOMMAREA", False, False)],
+    ids=["table-written", "all-written"],
+)
+def test_the_caller_keeps_numbers_ahead_of_its_variable_table(
+    tmp_path: Path, write: str, ahead: bool, after: bool
+) -> None:
+    area = (
+        "       01 WS-AREA.\n"
+        "          05 WS-CODE             PIC 9(4).\n"
+        "          05 WS-CNT              PIC 9.\n"
+        "          05 WS-ROW OCCURS 0 TO 5 DEPENDING ON WS-CNT.\n"
+        "             10 WS-CELL          PIC X(2).\n"
+        "          05 WS-TAIL             PIC 9(4).\n"
+    )
+    src = tmp_path / "CALLER.cbl"
+    src.write_text(
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CALLER.\n       DATA DIVISION.\n"
+        f"       WORKING-STORAGE SECTION.\n{area}"
+        "       PROCEDURE DIVISION.\n       MAIN-PARA.\n"
+        "           MOVE 1 TO WS-CNT\n           MOVE 5 TO WS-CODE WS-TAIL\n"
+        "           EXEC CICS LINK PROGRAM('CALLEE') COMMAREA(WS-AREA)\n           END-EXEC\n"
+        "           ADD 1 TO WS-CODE WS-TAIL\n           DISPLAY WS-CODE WS-TAIL\n"
+        "           EXEC CICS RETURN END-EXEC.\n",
+        encoding="utf-8",
+    )
+    theirs = (
+        "          05 COMM-CODE             PIC 9(4).\n"
+        "          05 COMM-CNT              PIC 9.\n"
+        "          05 COMM-ROW OCCURS 0 TO 5 DEPENDING ON COMM-CNT.\n"
+        "             10 COMM-CELL          PIC X(2).\n"
+        "          05 COMM-TAIL             PIC 9(4).\n"
+    )
+    (tmp_path / "CALLEE.cbl").write_text(_callee(f"           {write}.\n").replace(AREA, theirs), encoding="utf-8")
+    (tmp_path / "proj/src/main/java/com/x").mkdir(parents=True)
+    res = P.translate(src, [], STUB, "com.x", {}, tmp_path / "proj", typed=True, groups=True, style="structured")
+    assert not res.stats.get("holes")
+    lifted = res.stats.get("lift_reasons", {})
+    assert ("WS-CODE" in lifted) is ahead
+    assert ("WS-TAIL" in lifted) is after

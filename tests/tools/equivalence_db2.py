@@ -70,6 +70,9 @@ POOL_ENV = "GITGALAXY_DB2_POOL"
 # up instead of waiting for the whole pool (a database still being created gave "no table" before, #4901). Unset
 # (a local run): every pool database, created on first use as before.
 READY_ENV = "GITGALAXY_DB2_READY_DIR"
+# #8888: a pool database is created with a smaller transaction log (13 + 12 files) than GGDB (16 + 22), and a reset is one
+# transaction: CBSA's 25,046 accounts, put back from a job's side tables, filled it (SQLCODE -964) on every database but GGDB.
+LOG_FILES = 25  # secondary log files of a pool database, so that it has GGDB's 38 in all
 USER, PASSWORD = "db2inst1", "ggdb2pass"  # a local, throwaway test database
 PORT = 50000
 DOCKERFILE = common.CASES / "gnucobol-db2.Dockerfile"
@@ -169,6 +172,8 @@ def activate(database: str) -> None:
     """The database held active, once a process (see the module's docstring)."""
     if database not in _ACTIVE:
         _instance(f"db2 activate database {database}")
+        if database != DATABASE0:
+            _instance(f"db2 update db cfg for {database} using LOGSECOND {LOG_FILES} immediate")
         _ACTIVE.add(database)
 
 

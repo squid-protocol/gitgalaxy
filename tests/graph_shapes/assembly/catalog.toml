@@ -110,10 +110,9 @@ id = 'IMP-ASM-006'
 kind = 'import'
 title = '%include of a .inc file in a pure assembly project'
 shape = 'import:percent-include'
-status = 'gap'
-issue = 10127
+status = 'supported'
+why = 'A header another file includes is kept though no file of its own language votes for it.'
 expect = ['main.asm -> b.inc']
-observed = []
 [case.files]
 "main.asm" = '''
 %include "b.inc"

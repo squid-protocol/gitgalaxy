@@ -82,19 +82,87 @@ def _sh_cmd_subst_end(text: str, i: int) -> int:
     return n
 
 
+# #11127: the opener of a heredoc, with its delimiter; a quote or `\\` before the tag makes the body literal text
+_SH_HEREDOC_WORD = re.compile(r"<<-?[ \t]{0,20}(?P<q>['\"\\]?)(?P<tag>[A-Za-z_]\w{0,63})['\"]?")
+
+
+def _sh_backtick_end(text: str, i: int) -> int:
+    """Index of the unescaped backtick closing the substitution whose body starts at `i`, or -1."""
+    n = len(text)
+    while i < n:
+        if text[i] == "\\":
+            i += 2
+            continue
+        if text[i] == "`":
+            return i
+        i += 1
+    return -1
+
+
+def _sh_exposed(holes: list[str]) -> str:
+    """The substitution bodies as `$( ... )` commands of their own (the space keeps `$((` arithmetic apart)."""
+    return "; ".join(f"$( {_sh_expose_subshells(h)} )" for h in holes)
+
+
+def _sh_text_holes(text: str) -> list[str]:
+    """The `$(...)` and backtick substitution bodies in text the shell expands: an unquoted here-document body."""
+    holes: list[str] = []
+    i, n = 0, len(text)
+    while i < n:
+        if text[i] == "\\":
+            i += 2
+        elif text.startswith("$((", i):
+            i += 3  # arithmetic is no command substitution
+        elif text.startswith("$(", i):
+            end = _sh_cmd_subst_end(text, i + 2)
+            holes.append(text[i + 2 : end])
+            i = end + 1
+        elif text[i] == "`" and (end := _sh_backtick_end(text, i + 1)) != -1:
+            holes.append(text[i + 1 : end])
+            i = end + 1
+        else:
+            i += 1
+    return holes
+
+
+def _sh_heredoc_body(text: str, i: int, tag: str) -> tuple[int, int] | None:
+    """(end of the body, end of the terminator line) of the here-document starting at `i`, or None."""
+    term = re.compile(rf"^[ \t]*{re.escape(tag)}[ \t\r]*$", re.M).search(text, i)
+    return None if term is None else (term.start(), term.end())
+
+
 def _sh_expose_subshells(text: str) -> str:
-    """`_calls_out_pre_shield`: expose `$(...)` command substitutions inside double-quoted
-    strings (`target="$(readlink "$1")"`) before the literal shield blanks `"..."`.
-    Single-pass linear scan; preserves newlines."""
-    if "$(" not in text:
+    """`_calls_out_pre_shield`: expose the command substitutions the literal shield would blank -- `$(...)`
+    and backticks, bare or inside double-quoted strings (`target="$(readlink "$1")"`), and in the body of an
+    unquoted here-document (#10709). Single-pass linear scan."""
+    if "$(" not in text and "`" not in text:
         return text
     out: list[str] = []
     n, i = len(text), 0
+    pending: list[tuple[int, str, bool]] = []  # (index of the opener in `out`, delimiter, body is literal)
     while i < n:
         ch = text[i]
         if ch == "\\":
             out.append(text[i : i + 2])
             i += 2
+            continue
+        if ch == "\n" and pending:
+            out.append(ch)
+            i += 1
+            for slot, tag, literal in pending:
+                span = _sh_heredoc_body(text, i, tag)
+                if span is None:
+                    continue
+                body = text[i : span[0]]
+                holes = [] if literal else _sh_text_holes(body)
+                if holes:
+                    # the opener and terminator go, or the shield would blank the exposed commands as body
+                    out[slot] = " "
+                    out.append("\n" * body.count("\n") + " ; " + _sh_exposed(holes) + " ")
+                else:
+                    out.append(text[i : span[1]])
+                i = span[1]
+            pending = []
             continue
         if ch == "#" and (i == 0 or text[i - 1] in " \t\n;|&({"):
             # Comment only at start of line or after whitespace
@@ -103,16 +171,30 @@ def _sh_expose_subshells(text: str) -> str:
             out.append(text[i:j])
             i = j
             continue
+        if ch == "<" and text.startswith("<<", i):
+            if text.startswith("<<<", i):
+                out.append("<<<")
+                i += 3
+                continue
+            if (m := _SH_HEREDOC_WORD.match(text, i)) is not None:
+                pending.append((len(out), m.group("tag"), bool(m.group("q"))))
+                out.append(m.group(0))
+                i = m.end()
+                continue
         if ch == "'":
             end = text.find("'", i + 1)
             j = n if end == -1 else end + 1
             out.append(text[i:j])
             i = j
             continue
+        if ch == "`" and (end := _sh_backtick_end(text, i + 1)) != -1:
+            out.append(_sh_exposed([text[i + 1 : end]]))
+            i = end + 1
+            continue
         if ch == '"':
             start = i
             j = i + 1
-            holes: list[str] = []
+            holes = []
             while j < n:
                 c = text[j]
                 if c == "\\":
@@ -130,11 +212,14 @@ def _sh_expose_subshells(text: str) -> str:
                     holes.append(text[j + 2 : end])
                     j = end + 1
                     continue
+                if c == "`" and (end := _sh_backtick_end(text, j + 1)) != -1:
+                    holes.append(text[j + 1 : end])
+                    j = end + 1
+                    continue
                 j += 1
             if holes:
                 newlines = text[start:j].count("\n")
-                exposed = "; ".join(f"$({_sh_expose_subshells(h)})" for h in holes)
-                out.append('""' + "\n" * newlines + " ; " + exposed + " ")
+                out.append('""' + "\n" * newlines + " ; " + _sh_exposed(holes) + " ")
             else:
                 out.append(text[start:j])
             i = j

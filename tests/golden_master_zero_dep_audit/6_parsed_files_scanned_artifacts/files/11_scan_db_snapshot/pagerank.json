@@ -6307,7 +6307,7 @@
         "emit_native_mov_reg_const@331": 3.5e-05,
         "emit_native_mov_reg_qstr@360": 2.4e-05,
         "emit_native_mov_reg_qstr_obj@371": 1.1e-05,
-        "emit_native_mov_reg_state@343": 7.7e-05,
+        "emit_native_mov_reg_state@343": 7.6e-05,
         "emit_native_mov_reg_state_addr@351": 1.6e-05,
         "emit_native_mov_state_reg@335": 0.00019,
         "emit_native_pop_exc_stack@1152": 1e-05,
@@ -53082,16 +53082,16 @@
         "usage@25": 1.7e-05
       },
       "shell/darwin-xnu/persona_test_run_src.sh": {
-        "bail@54": 9.7e-05,
+        "bail@54": 9.5e-05,
         "check_for_persona_support@36": 1e-05,
         "check_return@69": 2.6e-05,
         "create_persona@347": 1e-05,
         "destroy_persona@432": 1e-05,
         "expect_failure@90": 1.3e-05,
-        "get_created_id@334": 9e-06,
+        "get_created_id@334": 1.1e-05,
         "get_persona_info@140": 1.3e-05,
         "spawn_child@273": 1e-05,
-        "test_num@109": 2e-05,
+        "test_num@109": 1.9e-05,
         "validate_child_info@217": 1.1e-05
       },
       "shell/darwin-xnu/remote_build.sh": {
@@ -53748,7 +53748,7 @@
     },
     "shell/freebsd_sysbuild": {
       "shell/freebsd_sysbuild/sysbuild.sh": {
-        "ports_make@179": 2.4e-05,
+        "ports_make@179": 3.2e-05,
         "usage@134": 3.2e-05
       }
     },

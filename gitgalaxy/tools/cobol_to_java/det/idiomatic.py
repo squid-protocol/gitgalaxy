@@ -34,7 +34,8 @@ Four semantics-preserving passes that make generated Java read and classify like
 11. ``plain_ordering`` (#11689): an ordering of an item against a literal, SPACES, LOW-VALUES, ZEROS or another PIC X
     item of its width is ``java.util.Arrays.compareUnsigned`` of the bytes; a collating sequence keeps the runtime.
 12. ``plain_lifted_compare`` (#11689): a comparison with a lifted ``PIC X`` ``String`` item, both sides of one width:
-    ``equals`` for (in)equality, ``compareUnsigned`` of the bytes for an ordering.
+    ``equals`` for (in)equality, ``compareUnsigned`` of the bytes for an ordering. (In)equality of two ``UPPER-CASE`` /
+    ``LOWER-CASE`` / ``TRIM`` results is ``equals`` too, where both have one width or both are trimmed.
 13. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
     more plain-literal 88s name the states of.
 """
@@ -550,11 +551,16 @@ _ORDERS_ZERO = re.compile(r" ([<>]=?) 0\b")
 
 
 def _rewrite_zero_tests(
-    java: str, call: str, plain: Callable[[list[str]], str | None], zero_test: re.Pattern[str] = _EQUALS_ZERO
+    java: str,
+    call: str,
+    plain: Callable[[list[str]], str | None],
+    zero_test: re.Pattern[str] = _EQUALS_ZERO,
+    texts: bool = False,
 ) -> tuple[str, int]:
     """Replace each ``call(a, b, CS) == 0`` (or ``!= 0``) with ``plain([a, b, CS])``, negated for ``!=``, wherever
     ``plain`` returns a text. With ``zero_test=_ORDERS_ZERO`` the tests taken are the orderings instead, and each keeps
-    its operator and ``0``. Comment lines and other argument counts (a collating sequence) are kept."""
+    its operator and ``0``. Comment lines and other argument counts (a collating sequence) are kept. ``texts`` also
+    takes the two-argument ``call(a, b)``: ``compareText`` of two texts, which has no charset."""
     count = 0
     out: list[str] = []
     for line in java.splitlines():
@@ -567,7 +573,7 @@ def _rewrite_zero_tests(
                 break
             args = _split_top_level_args(line[start : end - 1])
             test = zero_test.match(line, end)
-            if args is None or len(args) != 3 or args[2] != "CS" or test is None:
+            if args is None or test is None or not ((len(args) == 3 and args[2] == "CS") or (texts and len(args) == 2)):
                 continue
             repl = plain(args)
             if repl is None:
@@ -748,13 +754,32 @@ def lifted_text_widths(java: str) -> dict[str, int]:
     }
 
 
+_CASE_CALLS = ("Funcs.upperCase(", "Funcs.lowerCase(")  # the argument's length (#11689)
+_TRIM_CALLS = ("Funcs.trim(",)  # never ends in a space
+
+
+def _whole_call(expr: str, calls: tuple[str, ...]) -> str | None:
+    """The arguments of ``expr`` where the whole of it is one of ``calls``, else None."""
+    for call in calls:
+        if expr.startswith(call) and _past_closing_paren(expr, len(call)) == len(expr):
+            return expr[len(call) : -1]
+    return None
+
+
 def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
     """Rewrite a comparison with a lifted ``String`` item: ``Cobol.compareText(a, b, CS)`` (``b`` another item or a
     literal) and ``Cobol.compare(field, b, CS)`` (``field`` a ``PIC X`` item), each with ``== 0``, ``!= 0`` or an
     ordering. A lifted item always holds exactly its width (``Cobol.putText``) and a record charset has one byte per
     character, so with both sides at one width nothing is padded: (in)equality is ``equals`` and an ordering is
-    ``compareUnsigned`` of the bytes. Unequal or unknown widths and a collating sequence are kept."""
+    ``compareUnsigned`` of the bytes. Unequal or unknown widths and a collating sequence are kept.
+
+    (In)equality also takes a side that is a function's result (the translator then calls ``compareText(a, b)``): ``UPPER-CASE`` / ``LOWER-CASE`` keep their argument's
+    length (of a lifted item, or ``Cobol.text`` of a ``PIC X`` item, a group or its ``pack_x()``), and two ``TRIM`` results (a case change around them or
+    not) end in no space, so padding the shorter one never makes them equal. A trimmed result against a fixed width is
+    kept."""
     texts = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, java.splitlines()) if m}
+
+    sized = {name: width for name, (width, _) in _byte_info(java).items()}
 
     def item(name: str, other: str) -> str | None:
         if (width := lifted.get(name)) is None:
@@ -768,9 +793,27 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
         width = _operand_width(operand, texts)
         return width is not None and width == lifted.get(name)
 
+    def length(expr: str) -> int | str | None:
+        """The characters ``expr`` always has, ``"trimmed"`` for a text ending in no space, or None (unknown)."""
+        if (inner := _whole_call(expr, _CASE_CALLS)) is not None:
+            return length(inner)
+        if _whole_call(expr, _TRIM_CALLS) is not None:
+            return "trimmed"
+        if (inner := _whole_call(expr, ("Cobol.text(",))) is not None:
+            args = _split_top_level_args(inner)
+            return _operand_width(args[0], sized) if args and args[1:] == ["CS"] else None
+        return lifted.get(expr)
+
     def item_equality(args: list[str]) -> str | None:
-        other = item(args[0], args[1])
-        return None if other is None else f"{args[0]}.equals({other})"
+        a, b = args[0], args[1]
+        if (width := length(a)) is None:
+            return None
+        if literal := _PLAIN_LITERAL.fullmatch(b):
+            if isinstance(width, str):
+                return None if literal[1].endswith(" ") else f"{a}.equals({b})"
+            fitted = _fitted_literal(literal[1], width)
+            return None if fitted is None else f'{a}.equals("{fitted}")'
+        return f"{a}.equals({b})" if length(b) == width else None
 
     def item_ordering(args: list[str]) -> str | None:
         other = item(args[0], args[1])
@@ -793,7 +836,7 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
         ("Cobol.compare(", field_equality, _EQUALS_ZERO),
         ("Cobol.compare(", field_ordering, _ORDERS_ZERO),
     ):
-        java, n = _rewrite_zero_tests(java, call, plain, zero_test)
+        java, n = _rewrite_zero_tests(java, call, plain, zero_test, texts=plain is item_equality)
         count += n
     return java, count
 
@@ -1228,6 +1271,30 @@ _MOVE_ENTRY_HELPER = """
         moveNumber(values == null || values.size() <= i ? null : values.get(i), to);
     }
 """
+_MOVE_DIGITS_HELPER = """
+    /** An unsigned DISPLAY integer into a binary item that holds its digits; other bytes take the MOVE's own rule. */
+    private static void moveDigits(Field from, Field to) {
+        String digits = new String(from.raw(), CS);
+        if (digits.matches("[0-9]+")) Cobol.putBinary(to, Long.parseLong(digits));
+        else Cobol.move(from, to, CS);
+    }
+"""
+_MOVE_NARROW_HELPER = """
+    /** An unsigned DISPLAY integer of more digits than the binary receiver; past `max` the MOVE's rule applies. */
+    private static void moveDigits(Field from, Field to, long max) {
+        String digits = new String(from.raw(), CS);
+        if (digits.matches("[0-9]+") && Long.parseLong(digits) <= max) Cobol.putBinary(to, Long.parseLong(digits));
+        else Cobol.move(from, to, CS);
+    }
+"""
+_MOVE_BINARY_HELPER = """
+    /** A binary integer into another; a value outside `min`..`max`, the receiver's PICTURE, takes the MOVE's rule. */
+    private static void moveBinary(Field from, Field to, long min, long max) {
+        long value = Cobol.num(from, CS).longValue();
+        if (value >= min && value <= max) Cobol.putBinary(to, value);
+        else Cobol.move(from, to, CS);
+    }
+"""
 _INTEGER_CONSTANT = re.compile(r'^    private static final BigDecimal (\w+) = new BigDecimal\("(-?\d+)"\);')
 _INTEGER_VALUE_OF = re.compile(r"BigDecimal\.valueOf\((0|-?[1-9]\d*)L?\)")
 # A declared binary item with no decimal places: its digits and whether it is signed.
@@ -1259,6 +1326,10 @@ def _integer_binary_receiver(receiver: str, declared: dict[str, tuple[str, int, 
     return None if spec is None or spec[0] != "binary" else (spec[1], spec[2])
 
 
+def _long_literal(value: int) -> str:
+    return f"{value}" if -(2**31) <= value < 2**31 else f"{value}L"
+
+
 def plain_number_move(java: str) -> tuple[str, int]:
     """Rewrite the numeric moves whose bytes the code alone fixes (#11689).
 
@@ -1268,12 +1339,41 @@ def plain_number_move(java: str) -> tuple[str, int]:
 
     An integer constant into a binary item with no decimal places, declared or inline, becomes
     ``Cobol.putBinary(b, n)``: the runtime writes the value's low bytes when it fits the PICTURE's digits. A value past
-    the digits (TRUNC decides) and a negative one into an unsigned item (the sign is dropped) are kept."""
+    the digits (TRUNC decides) and a negative one into an unsigned item (the sign is dropped) are kept.
+
+    A data item into such a binary item takes a helper that stores the value as it is when the receiver's PICTURE
+    holds it and calls ``Cobol.move`` otherwise: ``moveDigits(a, b)`` for an unsigned DISPLAY integer (non-digits take
+    the runtime's rule; ``moveDigits(a, b, max)`` when ``a`` has more digits than ``b``), ``moveBinary(a, b, min, max)`` for a binary integer (TRUNC decides
+    past the PICTURE; an unsigned item drops the sign). An unsigned doubleword sender is kept: it does not fit a
+    long."""
     constants = {m[1]: int(m[2]) for m in map(_INTEGER_CONSTANT.match, java.splitlines()) if m}
     declared = {
         m[1]: ("binary", int(m[2]), m[3] == "true") for m in map(_INTEGER_BINARY_DECL.match, java.splitlines()) if m
     }
-    scalar = table = False
+    numbers = _zoned_items(java)
+    scalar = table = digits = narrow = binary = False
+
+    def item(sender: str, receiver: str) -> str | None:
+        nonlocal digits, narrow, binary
+        to = _integer_binary_receiver(receiver, declared)
+        if to is None or to[0] > 18:
+            return None
+        zoned = _zoned_receiver(sender, numbers)
+        if zoned is not None:
+            if zoned[1] != 0 or zoned[2] or zoned[0] > 18:
+                return None
+            if zoned[0] > to[0]:
+                narrow = True
+                return f"moveDigits({sender}, {receiver}, {_long_literal(10 ** to[0] - 1)})"
+            digits = True
+            return f"moveDigits({sender}, {receiver})"
+        source = _integer_binary_receiver(sender, declared)
+        if source is None or (not source[1] and source[0] > 9):
+            return None
+        binary = True
+        high = 10 ** to[0] - 1
+        low = -high if to[1] else 0
+        return f"moveBinary({sender}, {receiver}, {_long_literal(low)}, {_long_literal(high)})"
 
     def plain(args: list[str]) -> str | None:
         nonlocal scalar, table
@@ -1287,17 +1387,24 @@ def plain_number_move(java: str) -> tuple[str, int]:
             return f"moveNumber({load[0]}, {load[1]}, {receiver})"
         literal = _INTEGER_VALUE_OF.fullmatch(sender)
         value = int(literal[1]) if literal else constants.get(sender)
-        spec = None if value is None else _integer_binary_receiver(receiver, declared)
-        if value is None or spec is None or not (-(10 ** spec[0]) if spec[1] else -1) < value < 10 ** spec[0]:
+        if value is None:
+            return item(sender, receiver)
+        spec = _integer_binary_receiver(receiver, declared)
+        if spec is None or not (-(10 ** spec[0]) if spec[1] else -1) < value < 10 ** spec[0]:
             return None
-        suffix = "" if -(2**31) <= value < 2**31 else "L"
-        return f"Cobol.putBinary({receiver}, {value}{suffix})"
+        return f"Cobol.putBinary({receiver}, {_long_literal(value)})"
 
     java, count = _rewrite_statements(java, "Cobol.move(", plain)
     if scalar and "static void moveNumber(Object " not in java:
         java = _add_helper(java, _MOVE_NUMBER_HELPER)
     if table and "static void moveNumber(java.util.List<?> " not in java:
         java = _add_helper(java, _MOVE_ENTRY_HELPER)
+    if digits and "static void moveDigits(Field from, Field to) " not in java:
+        java = _add_helper(java, _MOVE_DIGITS_HELPER)
+    if narrow and "static void moveDigits(Field from, Field to, long max)" not in java:
+        java = _add_helper(java, _MOVE_NARROW_HELPER)
+    if binary and "static void moveBinary(Field " not in java:
+        java = _add_helper(java, _MOVE_BINARY_HELPER)
     return java, count
 
 

@@ -195,11 +195,68 @@ leaves the record's FILLER as the last READ INTO left it; the committed port wro
 apart (`filler_differs`, 50 of 100 records), so POSTTRAN passed. CBACT04C DISPLAYs the whole record, and its SYSOUT differed. The
 port now carries the FILLER. What z/OS leaves there is on the calibration list (#6492).
 
-The key refuses by name what it does not carry: a database or queue step, a whole generated job, a restart, an IBM stop.
+The key refuses by name what it does not carry: a batch step's queue, an FTP or TXT2PDF step, a restart, an IBM stop.
+
+`carddemo-job-s4-first-day` runs all-Java too, with no change to the harness: 24 steps equal (its files are loaded from the
+shipped data, five online tasks, the daily jobs and the report), 31 hand-overs, no record's bytes differ, and the case is
+proven over all 24 steps.
+
+## CBSA, GenApp and Example Health all-Java (2026-12-24)
+
+Their five cycles hand on Db2 tables, so the Java side has a second hand-over: the Java run of a step starts from the rows the
+Java run before it left, held in side tables of its own (schema `GGHANDJ`). A DSNTIAD job hands on the tables its generated job
+built, BTCHSQL's generated job reads the tables Java left, and BANKDATA's whole generated job runs its own IDCAMS steps.
+
+| Case | Steps | Hand-overs | Rows or records that differ |
+|---|---|---|---|
+| `cbsa-job-s4-accounts` | 5 equal | 3 (25,046 accounts twice) | 0 |
+| `genapp-job-s4-vsam` | 3 equal | 4 | 0 |
+| `genapp-job-s4-db2` | 3 equal | 14 | 0 |
+| `hcaz-job-s4-patient` | 3 equal | 4 | 0 |
+| `hcaz-job-s4-patient-db1s` | 3 equal | 4 | 0 |
+
+No difference was found. That the check would show one: with a patient's first name changed in the table Java's first step left,
+HCP1's screen and COMMAREA differ on the Java side and the cycle fails. The assumed steps (Q11, Q12) stay assumed, and no job is
+added to the S4 count.
+
+## The authorizations and the transaction types all-Java (2026-12-24)
+
+CardDemo's last two cycles, and with them every cycle, run all-Java.
+
+| Case | Steps | Hand-overs | Rows or records that differ |
+|---|---|---|---|
+| `carddemo-job-s4-authorizations` | 7 equal | 7 (an IMS database of 224 segments, two unload files) | 0 |
+| `carddemo-job-s4-transaction-types` | 5 equal | 6 (two Db2 tables, one unloaded file) | 0 |
+
+The Java run of a step that reads DBPAUTP0 starts from the segments Java's earlier step left, in batch and online. TRANEXTR's
+generated job unloads the tables Java left, and TRANTYPE loads the file it wrote. A planted change shows in both: another
+transaction id in the database COPAUA0C's Java left makes COPAUS0C's screen differ, and another description in the table
+COTRTUPC's Java left makes TRANEXTR's unloaded file differ. A queue is never handed on: each task's messages are its case's own.
+
+**S5** (owner ruling 2026-12-24) records this: a job credited at S4 in a cycle whose whole Java chain was equal. The same
+record holds both rungs (`tests/fixtures/s4_cycle_proofs.json`, `s5` per estate). It says that each step's Java works on what
+the Java before it wrote. It does not say that one deployed Java system ran by itself: the harness still runs the steps one by one.
+
+## SORTTEST joins the first-day cycle (2026-12-24)
+
+SORTTEST (`samples/jcl`) keeps, from the newest TRANSACT backup, what was processed on the date in its own control card,
+2022-06-02. COTRN02C's transaction is now given that date, still inside TRANREPT's window, and REPRTEST's backup carries it: the
+job writes that one record of 316, on both sides. The cycle is 25 steps and 32 hand-overs, all equal, and SORTTEST is at S5.
+
+## Operating jobs of CardDemo that are in no cycle
+
+| Job | Why |
+|---|---|
+| CREASTMT | IBM ends it (ICE043A); where a cycle goes on from there is not settled |
+| TXT2PDF1 | prints CREASTMT's statement file, so it waits for it; S3 (assumed) |
+| READXREF, TRANCATG, DEFGDGD, ESDSRRDS | no online task writes what they read or reads what they write |
+| TRANFILE | its one record is binary zeros: a task would compute on invalid digits |
+| INTRDRJ1, INTRDRJ2, FTPJCLS | they move a test file CardDemo does not ship; no task touches it |
+| CBEXPORT, CBIMPORT, DBPAUTP0, PRTCATBL | not at S3: IBM's compiler rejects the source of the first two, IBM publishes no layout for the third's output, and the fourth has no generated run |
 
 ## Next slices
 
 - Take a typed field from an earlier step's records instead of a written id.
 - The job case states the order of jobs and tasks; no schedule is read.
 - CREASTMT over the combined TRANSACT, once its stop is settled.
-- Run the other cycles all-Java (the section above does it for the bill payment cycle only).
+- S5 is as wide as S4 now, so more jobs at S5 means more jobs in a cycle: `$PY tests/tools/s_ladder.py next` lists what is open.

@@ -154,6 +154,7 @@ def run(
     work: Path,
     cobol_only: bool,
     outputs: dict[str, dict[str, bytes]] | None = None,
+    chain: Any = None,
 ) -> bool:
     """Run the job case's one DSNTIAD job on both sides. False when it differs or is refused."""
     name, spec = step["case"], {k: v for k, v in step["dsntiad"].items() if k != "leaves"}
@@ -203,6 +204,8 @@ def run(
             entry["first_difference"] = {"what": diff, "db2": [r for r in want[diff] if r not in ours[diff]][:3],
                                          "java": [r for r in ours[diff] if r not in want[diff]][:3]}  # fmt: skip
         entry["ok"] = ours == want and got["exit"] == "RC=0"
+        if chain and entry["ok"]:  # #8888 `java_chain`: the tables as the generated job left them
+            chain.left(step, {f"DB2 {t}": dump for t, dump in db2.dumps(case, tables).items()})
         return bool(entry["ok"])
     except (Refused, Unsupported) as refusal:
         entry["stopped"] = str(refusal)

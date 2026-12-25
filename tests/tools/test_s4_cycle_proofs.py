@@ -183,6 +183,35 @@ def test_the_record_says_which_credit_is_one_way(tmp_path):
     assert s4.load_one_way(path) == {"e": ["POST"]}  # BKP is in a both-ways cycle too
 
 
+def test_s5_is_the_credit_of_the_all_java_cycles_only(tmp_path):
+    rows = [({"case": c, "corpus": "e", "spec_case": CASE}, {"proven": p, "missing": {}, "assumed": a, "all_java": j})
+            for c, p, a, j in (("x", ["POST"], {"COMB": ["Z9"]}, True), ("y", ["BKP", "COMB"], {}, False))]  # fmt: skip
+    got = s4.record(rows, {"e": ["POST", "BKP", "COMB"]})
+    assert got["estates"]["e"]["proven_jobs"] == ["BKP", "COMB", "POST"]
+    path = tmp_path / "r.json"
+    path.write_text(json.dumps(got))
+    assert s4.load_s5(path) == {"e": ["POST"]}
+    assert s4.load_s5_assumed(path) == {"e": {"COMB": {"registers": ["Z9"]}}}  # proven at S4 in y, assumed at S5
+    assert [c.get("all_java") for c in got["cycles"]] == [True, None]
+
+
+def test_a_record_from_before_s5_is_not_measured_not_zero(tmp_path):
+    path = tmp_path / "r.json"
+    path.write_text(json.dumps({"estates": {"e": {"proven_jobs": ["POST"], "not_proven": {}}}}))
+    assert s4.load_s5(path) is None and s4.load_s5_assumed(path) == {}
+    assert s4.load_s5(tmp_path / "absent.json") is None
+
+
+def test_two_members_with_one_job_name_need_both_all_java():
+    rows = []
+    for m, java in (("a.jcl", True), ("b.jcl", False)):
+        case = {"steps": [{"case": m, "job": "HCZMDB2", "dsntiad": {"jcl": m}}], "one_way": True}
+        rows.append(({"case": m, "corpus": "example-health-apis", "spec_case": case},
+                     {"proven": [], "missing": {}, "assumed": {"HCZMDB2": ["Q12"]}, "all_java": java}))  # fmt: skip
+    row = s4.record(rows, {"example-health-apis": []})["estates"]["example-health-apis"]
+    assert "HCZMDB2" in row["assumed_jobs"] and row["s5"]["assumed_jobs"] == {}
+
+
 def test_a_task_that_does_not_say_what_it_shows_is_refused():
     case = copy.deepcopy(CASE)
     case["steps"][1]["cics"] = {}
@@ -202,7 +231,11 @@ def test_the_record_names_each_s3_job_no_cycle_credits():
     got = s4.record(
         [(row, {"proven": ["POST"], "missing": {"ALONE": "why"}})], {"e": ["POST", "ALONE", "OTHER"], "f": ["X"]}
     )
-    assert got["estates"]["e"] == {"proven_jobs": ["POST"], "not_proven": {"ALONE": "why", "OTHER": "in no cycle case"}}
+    assert got["estates"]["e"] == {
+        "proven_jobs": ["POST"],
+        "not_proven": {"ALONE": "why", "OTHER": "in no cycle case"},
+        "s5": {"proven_jobs": [], "assumed_jobs": {}},
+    }
     assert got["estates"]["f"]["proven_jobs"] == []
 
 

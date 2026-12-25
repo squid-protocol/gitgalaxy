@@ -121,7 +121,12 @@ DEFINITION: dict[str, Any] = {
     # module name (e.g. `module fpm_cmd_export` inside `src/fpm/cmd/export.f90`).
     "imports_may_name_declaration": True,
     "imports_declaration_is_flat": True,
+    # #10715: `submodule (ancestor:parent) name` also imports the parent submodule, known as `ancestor:parent`.
+    "imports_follow_submodules": True,
     "import_target_langs": frozenset({"fortran"}),
+    # #10715: an include that spells the whole file name (`#include "params.h"`) names it whatever its
+    # language: a preprocessed header reads as C. `USE mod` still binds Fortran files only.
+    "import_named_file_any_language": True,
     # #5638: `x = F(a)` is a call to the function F unless the unit declares F an array
     # (core/fortran_calls.py). TOP LEVEL, never inside `rules` (#2806).
     "calls_out_function_refs": True,
@@ -448,7 +453,7 @@ DEFINITION: dict[str, Any] = {
             re.IGNORECASE | re.MULTILINE,
         ),
         "_dependency_capture": re.compile(
-            r"^[ \t]*(?:USE(?:\s+|\s*(?:,[^:]*)?::\s*)([a-zA-Z0-9_]+)|INCLUDE[ \t\n]*['\"]([^'\"]+)['\"]|SUBMODULE\s*\((?=[^)]*\))\s*([^):]+)[^)]*\))",
+            r"^[ \t]*(?:USE(?:\s+|\s*(?:,[^:]*)?::\s*)([a-zA-Z0-9_]+)|INCLUDE[ \t\n]*['\"]([^'\"]+)['\"]|SUBMODULE\s*\((?=[^)]*\))\s*([^):]+)[^)]*\)|#[ \t]*(?-i:include)[ \t]*(?:\"([^\"\n]+)\"|<([^<>\n]+)>))",
             re.IGNORECASE | re.MULTILINE,
         ),
         # 25. ownership (Authorship Metadata)

@@ -3108,24 +3108,38 @@ def _dto_file_shape(src: Path, path: Path) -> dict[str, Any]:
     return shape
 
 
-def to_java(values: dict[str, Any], shape: dict[str, Any], text: frozenset[str] = frozenset()) -> dict[str, Any]:
+def to_java(values: dict[str, Any], shape: dict[str, Any], text: frozenset[str] = frozenset(),
+            tables: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
     """{COBOL name: value} -> the DTO's JSON (numbers as numbers, text as the program holds it). A field in `text`
     (an alphanumeric PICTURE) stays text even when it reads as a number: CardDemo's selected transaction id
-    '0000000000683580' (PIC X(16)) reached the port as 683580."""
+    '0000000000683580' (PIC X(16)) reached the port as 683580.
+
+    A table's list property is left out (the area's bytes set it) unless `tables` holds the record read by every
+    occurrence (#11415: a `dto_entry` scenario has no bytes, so the list is all the port gets)."""
+
+    def value(name: str, v: Any) -> Any:
+        if name in text:
+            return v
+        try:
+            d = Decimal(v)
+            return int(d) if d == d.to_integral_value() else float(d)
+        except (ArithmeticError, ValueError, TypeError):
+            return v
+
     out: dict[str, Any] = {}
     for var, spec in shape.items():
         if isinstance(spec, tuple):
-            out[var] = to_java(values, spec[1], text)
-        elif spec in values and not isinstance(spec, TableField):
-            v = values[spec]
-            if spec in text:
-                out[var] = v
-                continue
-            try:
-                d = Decimal(v)
-                out[var] = int(d) if d == d.to_integral_value() else float(d)
-            except (ArithmeticError, ValueError, TypeError):
-                out[var] = v
+            out[var] = to_java(values, spec[1], text, tables)
+        elif isinstance(spec, TableField):
+            at = 1
+            items = []
+            while tables is not None and f"{spec}({at})" in tables:
+                items.append(value(spec, tables[f"{spec}({at})"]))  # `text` names the field, not an occurrence
+                at += 1
+            if items:
+                out[var] = items
+        elif spec in values:
+            out[var] = value(spec, values[spec])
     return out
 
 
@@ -4802,7 +4816,10 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
             if lost:
                 raise Unsupported(f"scenario {sc['name']}: the COMMAREA DTO {ca_cls} has no field for {lost} -- "
                                   f"describe the COMMAREA with the record the DTO is generated from")  # fmt: skip
-            ca = to_java(values, shape, alphanumeric(ca_fields))
+            every = None
+            if tabled and sc.get("dto_entry"):  # #11415: every occurrence, read from the very record the COBOL gets
+                every = decode_record(commarea_record(ca_read, dto_ca, enc), ca_read, enc, keep_nulls=True)
+            ca = to_java(values, shape, alphanumeric(ca_fields), every)
             ca = dto_raw_overlay(sc, ca, shape, ca_fields)  # #9630: DTO text the record would have cut
             if (case.get("linked") or tabled or raw_names) and not sc.get(
                 "dto_entry"

@@ -232,6 +232,30 @@
    ]
   },
   {
+   "id": "584e4f7e30",
+   "op": "CON",
+   "line": 678,
+   "before": "Cobol.move(d.getCdemoLastMap() == null ? \"\" : d.getCdemoLastMap(), Field.alphanumeric(s, base + 146, 7, false), CS);",
+   "after": "Cobol.move(d.getCdemoLastMap() == null ? \"\" : d.getCdemoLastMap(), Field.alphanumeric(s, base + 146, 8, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in_CarddemoCommarea moves CDEMO-LAST-MAP into 8 bytes at +146 instead of 7; the next statement of the same method, unconditionally, moves CDEMO-LAST-MAPSET into the 7 bytes at +153, so the one extra byte is rewritten before anything reads the area.",
+   "tried": [
+    "attack-dto-only-full-widths"
+   ]
+  },
+  {
+   "id": "1f8884d1a0",
+   "op": "CON",
+   "line": 731,
+   "before": "Cobol.move(d.getCcupOldAcctid() == null ? \"\" : d.getCcupOldAcctid(), Field.alphanumeric(s, base + 1, 11, false), CS);",
+   "after": "Cobol.move(d.getCcupOldAcctid() == null ? \"\" : d.getCcupOldAcctid(), Field.alphanumeric(s, base + 1, 12, false), CS);",
+   "verdict": "equivalent",
+   "reason": "in_CocrdupcWsThisProgcommarea moves CCUP-OLD-ACCTID into 12 bytes at +1 instead of 11; the next statement of the same method, unconditionally, moves CCUP-OLD-CARDID into the 16 bytes at +12, so the one extra byte is rewritten before anything reads the area.",
+   "tried": [
+    "attack-dto-only-full-widths"
+   ]
+  },
+  {
    "id": "fc8db4d05f",
    "op": "LIT",
    "line": 875,

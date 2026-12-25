@@ -67,6 +67,7 @@ def translate_program(
     project: Path,
     timeout: int = TIMEOUT_S,
     layouts: Any = None,
+    estate_programs: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """{"translation": whole | holes | refused, "statements", "translated_statements", "holes"} of one program, or
     {"translation": refused, "refusal": <exception class name>}. `layouts`: the program's engine record layouts
@@ -98,8 +99,24 @@ def translate_program(
         "statements": sum(int(st["statements"]) for st in stats),
         "translated_statements": sum(int(st["translated"]) for st in stats),
         "holes": holes,
-        "gap_classes": sorted({gap_class(h) for st in stats for h in st["holes"]}),  # closed names, never the text
+        "gap_classes": sorted(
+            {gap_class(h, estate_programs=estate_programs) for st in stats for h in st["holes"]}
+        ),  # closed names, never the text
     }
+
+
+def _estate_program_names(programs: list[Path], ir: Any) -> frozenset[str]:
+    """#11992 estate-first rule: every program name present in the estate wins over the vendor catalog."""
+    names = {p.stem.upper() for p in programs}
+    if ir is not None:
+        from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import _CALLEE_LANGUAGES, _declares_programs
+
+        for p, f in ir.files.items():
+            if f.language in _CALLEE_LANGUAGES or f.language == "cobol":
+                names.add(Path(p).stem.upper())
+            if _declares_programs(f):
+                names.update(pid.upper() for pid in f.program_ids)
+    return frozenset(names)
 
 
 def dry_run(
@@ -120,6 +137,7 @@ def dry_run(
         from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir
 
         ir = load_galaxy_ir(scan_db)
+    estate_programs = _estate_program_names(programs, ir)
     out: dict[str, dict[str, Any]] = {}
     with tempfile.TemporaryDirectory(prefix="gitgalaxy-dryrun-") as tmp:
         project = Path(tmp) / "project"
@@ -127,5 +145,5 @@ def dry_run(
         for prog in programs:
             rel = str(prog.relative_to(estate)).replace("\\", "/")
             lay = EngineLayouts.from_ir(ir, rel, estate, layouts or "engine") if ir is not None else None
-            out[rel] = translate_program(prog, copy_dirs, estate_opt, project, timeout, lay)
+            out[rel] = translate_program(prog, copy_dirs, estate_opt, project, timeout, lay, estate_programs)
     return out

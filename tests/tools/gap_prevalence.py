@@ -41,6 +41,7 @@ sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(REPO))
 
 import cics_census as cc  # noqa: E402
+from gitgalaxy.standards.vendor_catalog import COPYBOOK_FAMILIES as _CATALOG_COPYBOOK_FAMILIES  # noqa: E402
 
 INVENTORY = REPO / "tests" / "fixtures" / "feature_inventory"
 SUMMARY = REPO / "tests" / "fixtures" / "gap_prevalence" / "summary.json"
@@ -470,23 +471,10 @@ _REFUSALS: tuple[tuple[str, str], ...] = (
 )
 
 
-# #5865 slice 4: the copybook family. IBM-supplied member prefixes -> the system whose copybook it is; a closed vocabulary,
-# so the key is the table's string and never the member name. Anything else is a clone defect (#7846).
-_COPYBOOK_FAMILIES: tuple[tuple[tuple[str, ...], str], ...] = (
-    (("DFH",), "CICS system"),
-    (("SQLCA", "SQLDA", "DSN"), "Db2 system"),
-    (("CMQ",), "MQ system"),
-    (("DLI", "AIB"), "IMS system"),
-    (("CEE", "IGZ"), "LE system"),
-    (("CSQ",), "MQ system"),
-    (("DFS",), "IMS system"),
-    (("ISP", "ISR"), "ISPF product"),
-    (("EZA",), "Sockets product"),
-    (("ICE",), "DFSORT product"),
-    (("IGY",), "COBOL compiler product"),
-    (("BAQ",), "z/OS Connect product"),
-    (("HWT",), "z/OS client web toolkit product"),
-)
+# #5865 slice 4 / #11992: the copybook family (sourced from gitgalaxy.standards.vendor_catalog). IBM-supplied member
+# prefixes -> the system whose copybook it is; a closed vocabulary, so the key is the table's string and never the
+# member name. Anything else is a clone defect (#7846).
+_COPYBOOK_FAMILIES: tuple[tuple[tuple[str, ...], str], ...] = _CATALOG_COPYBOOK_FAMILIES
 
 
 def copybook_family(member: str) -> str:

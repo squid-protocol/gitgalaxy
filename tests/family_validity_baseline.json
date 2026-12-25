@@ -2368,9 +2368,9 @@
     "n_family": 1,
     "n_oracle": 1,
     "pinned": true,
-    "precision": 0.0,
-    "recall": 0.0,
-    "status": "both"
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",
@@ -2681,12 +2681,12 @@
    "immutability_locks": {
     "corpus": "language-crucible v1.9.0",
     "functions": 4341,
-    "n_family": 4,
+    "n_family": 1,
     "n_oracle": 1,
     "pinned": true,
-    "precision": 0.25,
+    "precision": 1.0,
     "recall": 1.0,
-    "status": "over-counts"
+    "status": "ok"
    },
    "import": {
     "corpus": "language-crucible v1.9.0",

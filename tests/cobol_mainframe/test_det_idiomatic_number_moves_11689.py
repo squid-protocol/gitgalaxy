@@ -161,10 +161,6 @@ def test_an_integer_constant_into_binary(sender: str, receiver: str, plain: str)
         "Cobol.move(BigDecimal.valueOf(f_long), f_EB, CS);",  # BLANK WHEN ZERO
         "Cobol.move(BigDecimal.valueOf(f_long), f_EC, CS);",  # an insertion comma
         "Cobol.move(BigDecimal.valueOf(other), f_EP, CS);",
-        "Cobol.move(f_P, f_EP, CS);",
-        "Cobol.move(f_Z, f_EP, CS);",
-        "Cobol.move(f_V, f_EP, CS);",  # decimal places
-        "Cobol.move(f_Q, f_EP, CS);",
         f"// Cobol.move({_load('d.getX()')}, f_Z, CS);",
         "Cobol.move(f_R, f_AZ, CS);",  # Z's after the point
         "Cobol.move(f_R, f_AF, CS);",  # a floating sign
@@ -994,7 +990,7 @@ def _amount_cases() -> list[tuple[str, str]]:
     for whole in ("9", "99", "Z9", "ZZ", "ZZZ", "ZZ9", "Z,ZZ9", "Z,ZZZ", "9,999", "Z,999", "99,999", "9999999999",
                   "ZZZ,ZZZ,ZZZ", "ZZ,ZZZ,ZZ9"):  # fmt: skip
         for lead, trail in (("", ""), ("+", ""), ("-", ""), ("", "-")):
-            for cents in (".9", ".99"):
+            for cents in ("", ".9", ".99"):
                 pic = lead + whole + cents + trail
                 if (pattern := I._amount_pattern(pic, len(pic), False)) is not None:
                     cases.append((pic, pattern))
@@ -1003,7 +999,7 @@ def _amount_cases() -> list[tuple[str, str]]:
 
 @pytest.mark.parametrize(
     "picture",
-    "ZZ.ZZ Z9.9Z 9V99 --9.99 ++9.99 $9.99 99,99.99 ,999.99 999 9.99CR +9.99- 9. Z9Z.99 9(25).99".split(),
+    "ZZ.ZZ Z9.9Z 9V99 --9.99 ++9.99 $9.99 99,99.99 ,999.99 ZZZ 9.99CR +9.99- 9. Z9Z.99 9(25).99".split(),
 )
 def test_an_amount_picture_outside_the_pattern_is_kept(picture: str) -> None:
     assert I._amount_pattern(picture, len(I._expanded_picture(picture)), False) is None
@@ -1011,7 +1007,8 @@ def test_an_amount_picture_outside_the_pattern_is_kept(picture: str) -> None:
 
 def test_the_amount_move_helpers_write_what_the_runtime_writes(tmp_path) -> None:
     cases = _amount_cases()
-    assert len(cases) == 14 * 4 * 2
+    assert len(cases) > 14 * 4 * 2
+    assert ("ZZ,ZZZ,ZZ9", "##,###,##0") in cases  # an integer edited item
     rows = ", ".join(f'{{"{pic}", "{pattern}"}}' for pic, pattern in cases)
     helpers = (
         I._MOVE_AMOUNT_HELPER

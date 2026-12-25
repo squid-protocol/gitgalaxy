@@ -128,6 +128,79 @@ CASES = {
         ["(string->immutable-string s)"],
         ["'()", "(quote (1 2 3))", "#'(if (string? x)"],
     ),
+    # --- C2 / C3 (#11125): hierarchy and function locks, and type names, are not sites ---
+    **{
+        lang: (
+            [
+                "x: Final[int] = 1",
+                "S = frozenset({1, 2})",
+                "cfg = mappingproxy({})",
+                "cfg = MappingProxyType(d)",
+                "@dataclass(frozen=True)",
+                "@dataclasses.dataclass(order=True, frozen = True)",
+                "@dataclass(\n    slots=True,\n    frozen=True,\n)",
+            ],
+            [
+                "def f(x: frozenset[str]) -> frozenset:",
+                "isinstance(x, frozenset)",
+                "seen: MappingProxyType = x",
+                "@dataclass",
+                "@dataclass(frozen=False)",
+            ],
+        )
+        for lang in ("python", "embedded_python")
+    },
+    "php": (
+        [
+            "const MAX = 3;",
+            "public readonly int $x;",
+            "final public const A = 1;",
+            "final protected string $name;",
+            "define('ROOT', __DIR__);",
+            "\\define ('X', 1);",
+            "final readonly class Money",
+        ],
+        [
+            "final class Foo {",
+            "abstract final class Foo {",
+            "final public function id(): int",
+            "public static final function make()",
+            "if (defined('ROOT')) {",
+            "$c->define('a', 1);",
+            "Gate::define('a', $fn);",
+            "function define($name)",
+            "$define('a');",
+        ],
+    ),
+    "groovy": (
+        [
+            "final String name = 'x'",
+            "final def total = sum()",
+            "final x = new Foo()",
+            "final def (a, b) = [1, 2]",
+            "private static final Map<String, List<Integer>> CACHE = [:]",
+            "def m(final int a)",
+            "@Immutable",
+        ],
+        [
+            "final class Foo {",
+            "public static final class Bar {",
+            "final def run() {",
+            "public final void stop(int code) {",
+            "final static <T> List<T> of(T t) {",
+            "final helper() {",
+        ],
+    ),
+    "cpp": (
+        ["const int n = 1;", "static constexpr auto k = 2;"],
+        [
+            "class A final : public B {",
+            "void f() override final;",
+            "consteval int sq(int n) {",
+            "constinit static int counter = 0;",
+            "int final = 1;",
+        ],
+    ),
     # --- unchanged opt-in forms stay ------------------------------------------------
     "java": (
         [
@@ -191,6 +264,11 @@ def test_immutability_locks_redos_sweep():
         ";" * 200 + "readonly " + "b" * 50000,
         "New-Variable " + "x" * 50000,
         "final " + "val" * 20000,
+        "final " + "static " * 20000,
+        "final " + "x<" * 20000,
+        "dataclass(" * 10000,
+        "dataclass(" + "frozen=" * 20000,
+        "define" + " " * 50000,
     ]
     # #5166: one child process for the whole sweep, not one per (language, payload)
     assert_redos_immune_all(((_rule(lang), payload) for lang in sorted(CASES) for payload in payloads), timeout_sec=3.0)

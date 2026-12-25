@@ -669,7 +669,11 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:Lock|RLock|Semaphore|BoundedSemaphore|Condition)[ \t]*\(|\.acquire[ \t]*\(|\.release[ \t]*\([ \t]*\)"
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
-        "immutability_locks": re.compile(r"\b(Final|frozenset|mappingproxy|immutable)\b"),
+        # #11125: the frozen types count at their call, not as a type name (`x: frozenset[str]`, `isinstance(x, frozenset)`).
+        "immutability_locks": re.compile(
+            r"\b(?:Final|immutable)\b|\b(?:frozenset|mappingproxy|MappingProxyType)(?=[ \t]*\()"
+            r"|\bdataclass[ \t]*\([^()]{0,300}?\bfrozen[ \t]*=[ \t]*True\b"
+        ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
             r"\b(?<!def )(close|__exit__|shutdown|cleanup|rmtree|unlink|rmdir|removedirs|remove)\b\s*\("

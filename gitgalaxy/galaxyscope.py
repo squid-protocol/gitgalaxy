@@ -966,7 +966,7 @@ _CJS_REQUIRE = (
 )
 _CJS_ITEM_REQUIRE = re.compile(_CJS_REQUIRE)
 _CJS_VALUE = re.compile(  # the value ends its statement: nothing on the next line continues it
-    rf"(?:{_CJS_REQUIRE}|(?P<name>[A-Za-z_$][\w$]{{0,200}}))"
+    rf"(?<![\w$])(?:{_CJS_REQUIRE}|(?P<name>[A-Za-z_$][\w$]{{0,200}}))"
     r"[ \t]{0,40}(?:;|(?=\r?$)(?!\s{0,40}[.(\[?|&+]))",
     re.M,
 )

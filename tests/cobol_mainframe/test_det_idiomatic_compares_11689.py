@@ -172,6 +172,61 @@ def test_other_lifted_comparisons_keep_the_runtime(expr: str) -> None:
     assert _lifted(expr) == (expr, 0)
 
 
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (
+            "Cobol.compareText(Funcs.upperCase(s4_A), Funcs.upperCase(s4_B)) == 0",
+            "Funcs.upperCase(s4_A).equals(Funcs.upperCase(s4_B))",
+        ),
+        (
+            "Cobol.compareText(Funcs.lowerCase(Cobol.text(f1_A, CS)), Funcs.lowerCase(s4_A)) != 0",
+            "!Funcs.lowerCase(Cobol.text(f1_A, CS)).equals(Funcs.lowerCase(s4_A))",
+        ),
+        (
+            "Cobol.compareText(Funcs.upperCase(Funcs.trim(s4_A)), Funcs.upperCase(Funcs.trim(s2_C))) == 0",
+            "Funcs.upperCase(Funcs.trim(s4_A)).equals(Funcs.upperCase(Funcs.trim(s2_C)))",
+        ),
+        ('Cobol.compareText(Funcs.trim(s4_A), "Y") == 0', 'Funcs.trim(s4_A).equals("Y")'),
+        ('Cobol.compareText(Funcs.upperCase(s4_A), "Y") == 0', 'Funcs.upperCase(s4_A).equals("Y   ")'),
+    ],
+)
+def test_equality_of_function_results_is_plain(before: str, after: str) -> None:
+    assert _lifted(before) == (after, 1)
+
+
+@pytest.mark.parametrize(
+    "expr",
+    [
+        "Cobol.compareText(Cobol.text(f1_A, CS), Funcs.trim(s4_A)) == 0",  # a fixed width against a trimmed one
+        "Cobol.compareText(Funcs.upperCase(s4_A), Funcs.upperCase(s2_C)) == 0",  # unequal widths
+        "Cobol.compareText(Funcs.trimLeading(s4_A), Funcs.trimLeading(s4_B)) == 0",  # may end in spaces
+        'Cobol.compareText(Funcs.trim(s4_A), "Y ") == 0',  # a literal ending in a space
+        "Cobol.compareText(Funcs.upperCase(pack_x()), Funcs.upperCase(pack_y())) == 0",  # unknown widths
+        "Cobol.compareText(Funcs.reverse(s4_A), Funcs.reverse(s4_B)) == 0",
+        "Cobol.compareText(Funcs.upperCase(s4_A), Funcs.upperCase(s4_B)) > 0",  # no ordering site
+    ],
+)
+def test_other_function_results_keep_the_runtime(expr: str) -> None:
+    assert _lifted(expr) == (expr, 0)
+
+
+def test_a_group_helper_has_its_group_width() -> None:
+    java = """    private final Field gNew = Field.group(s_WS, 0, 59);
+    private final Field gOld = Field.group(s_WS, 59, 59);
+    private Field pack_new() {
+        return gNew;
+    }
+    private Field pack_old() {
+        return gOld;
+    }
+        if (Cobol.compareText(Funcs.upperCase(Cobol.text(pack_new(), CS)), Cobol.text(pack_old(), CS)) == 0) {
+"""
+    out, count = IDIOM.plain_lifted_compare(java, {})
+    assert count == 1
+    assert "if (Funcs.upperCase(Cobol.text(pack_new(), CS)).equals(Cobol.text(pack_old(), CS))) {" in out
+
+
 def test_a_comment_keeps_its_lifted_comparison() -> None:
     java = f"{LIFTED}        // Cobol.compareText(s4_A, s4_B, CS) == 0\n"
     assert IDIOM.plain_lifted_compare(java, IDIOM.lifted_text_widths(java)) == (java, 0)
@@ -217,9 +272,12 @@ def test_translation_rewrites_only_in_the_idiomatic_profile(tmp_path: Path, idio
 HARNESS = """import com.example.cobolrt.Cobol;
 import com.example.cobolrt.Field;
 import com.example.cobolrt.Figurative;
+import com.example.cobolrt.Funcs;
 import com.example.cobolrt.Storage;
 import java.nio.charset.Charset;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class Diff {
     static void same(int old, int now, String what) {
@@ -292,6 +350,26 @@ public class Diff {
                     if ((Cobol.compare(a, item, cs) == 0) != Cobol.text(a, cs).equals(item)
                             || (Cobol.compareText(now, item, cs) == 0) != now.equals(item)) {
                         throw new AssertionError(name + " equals " + x);
+                    }
+                }
+            }
+            // #11689: function results, over every pair of short texts holding spaces and non-ASCII letters
+            List<String> texts = new ArrayList<>(List.of(""));
+            for (int i = 0; texts.get(i).length() < 3; i++) {
+                for (char c : " aA\u00df\u00b5\u00ff".toCharArray()) {
+                    texts.add(texts.get(i) + c);
+                }
+            }
+            for (String x : texts) {
+                for (String y : texts) {
+                    String tx = Funcs.upperCase(Funcs.trim(x));
+                    String ty = Funcs.upperCase(Funcs.trim(y));
+                    if ((Cobol.compareText(tx, ty) == 0) != tx.equals(ty)) {
+                        throw new AssertionError(name + " trimmed " + x + "|" + y);
+                    }
+                    if (x.length() == y.length() && (Cobol.compareText(Funcs.upperCase(x), Funcs.upperCase(y)) == 0)
+                            != Funcs.upperCase(x).equals(Funcs.upperCase(y))) {
+                        throw new AssertionError(name + " same width " + x + "|" + y);
                     }
                 }
             }

@@ -302,6 +302,7 @@
    "about": "The intrinsic functions the translator calls.",
    "plumbing": [
     "setIntdateLilian",
+    "shiftLetters",
     "categoryName",
     "functionCategory",
     "ruleId"
@@ -2518,7 +2519,7 @@
   {
    "id": "RT-FUNC-CASE",
    "family": "FUNC",
-   "title": "FUNCTION UPPER-CASE / LOWER-CASE of single-byte letters",
+   "title": "FUNCTION UPPER-CASE / LOWER-CASE: a-z and A-Z only, the argument's length",
    "methods": [
     "upperCase",
     "lowerCase"

@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import shutil
 import sqlite3
 import subprocess
@@ -123,8 +122,8 @@ def test_multilang_all_tracks_mixed_repo_and_release_tags(tmp_path: Path) -> Non
 
     html = (out_dir / "poly_evolution.html").read_text(encoding="utf-8")
     if shutil.which("node"):
-        m = re.search(r"<script>(.*)</script>", html, re.S)
-        assert m is not None
+        assert "<script>" in html and "</script>" in html
+        script = html.split("<script>", 1)[1].rsplit("</script>", 1)[0]
         harness = """
 const errors = [];
 console.error = (...a) => errors.push(a.join(" "));
@@ -149,7 +148,7 @@ global.document = {
         runner.write_text(
             harness
             + "\n"
-            + m.group(1)
+            + script
             + "\nif (errors.length) { process.stderr.write(errors.join('\\n')); process.exit(1); }\n",
             encoding="utf-8",
         )

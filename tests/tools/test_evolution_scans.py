@@ -308,8 +308,8 @@ def test_multi_snapshot_growth_hubs_former_hub_grep_and_skips_tiny_first_scan(tm
     html = (out_dir / "multi_evolution.html").read_text(encoding="utf-8")
     assert "cdnjs.cloudflare.com" not in html
     if shutil.which("node"):
-        m = re.search(r"<script>(.*)</script>", html, re.S)
-        assert m is not None
+        assert "<script>" in html and "</script>" in html
+        script = html.split("<script>", 1)[1].rsplit("</script>", 1)[0]
         harness = """
 const errors = [];
 console.error = (...a) => errors.push(a.join(" "));
@@ -334,7 +334,7 @@ global.document = {
         runner.write_text(
             harness
             + "\n"
-            + m.group(1)
+            + script
             + "\nif (errors.length) { process.stderr.write(errors.join('\\n')); process.exit(1); }\n",
             encoding="utf-8",
         )

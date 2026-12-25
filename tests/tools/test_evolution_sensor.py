@@ -419,9 +419,8 @@ def test_rendered_page_js_smoke_no_console_errors(tmp_path: Path) -> None:
     r = _run_cli(d, "smoke", out_dir)
     assert r.returncode == 0, r.stderr
     html = (out_dir / "smoke_evolution.html").read_text(encoding="utf-8")
-    m = re.search(r"<script>(.*)</script>", html, re.S)
-    assert m is not None
-    script = m.group(1)
+    assert "<script>" in html and "</script>" in html
+    script = html.split("<script>", 1)[1].rsplit("</script>", 1)[0]
 
     harness = """
 const errors = [];

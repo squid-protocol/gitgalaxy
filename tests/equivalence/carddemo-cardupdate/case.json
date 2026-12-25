@@ -1825,6 +1825,58 @@
      "resp": "TSIOERR"
     }
    ]
+  },
+  {
+   "name": "dto-only-edit-valid-changes",
+   "aid": "DFHENTER",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CM00",
+    "CDEMO-FROM-PROGRAM": "COMEN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 50,
+    "CDEMO-CARD-NUM": "0500024453765740",
+    "CCUP-CHANGE-ACTION": "S",
+    "CCUP-OLD-ACCTID": "00000000050",
+    "CCUP-OLD-CARDID": "0500024453765740",
+    "CCUP-OLD-CVV-CD": "747",
+    "CCUP-OLD-CRDNAME": "ANIYA VON",
+    "CCUP-OLD-EXPYEAR": "2023",
+    "CCUP-OLD-EXPMON": "03",
+    "CCUP-OLD-EXPDAY": "09",
+    "CCUP-OLD-CRDSTCD": "Y",
+    "CDEMO-LAST-MAPSET": "COCRDUP",
+    "CDEMO-LAST-MAP": "CCRDUPA",
+    "CCUP-NEW-ACCTID": "12345678901",
+    "CCUP-NEW-CARDID": "9876543210987654",
+    "CCUP-NEW-CVV-CD": "321",
+    "CCUP-NEW-CRDNAME": "OLD NEW NAME",
+    "CCUP-NEW-EXPYEAR": "2031",
+    "CCUP-NEW-EXPMON": "11",
+    "CCUP-NEW-EXPDAY": "27",
+    "CCUP-NEW-CRDSTCD": "Y",
+    "CARD-UPDATE-NUM": "1111222233334444",
+    "CARD-UPDATE-ACCT-ID": 12345678901,
+    "CARD-UPDATE-CVV-CD": 456,
+    "CARD-UPDATE-EMBOSSED-NAME": "STALE EMBOSSED NAME",
+    "CARD-UPDATE-EXPIRAION-DATE": "2029-08-17",
+    "CARD-UPDATE-ACTIVE-STATUS": "N"
+   },
+   "receive": {
+    "CCRDUPA": {
+     "ACCTSIDI": "00000000050",
+     "CARDSIDI": "0500024453765740",
+     "CRDNAMEI": "ANIYA VONN",
+     "CRDSTCDI": "N",
+     "EXPMONI": "04",
+     "EXPYEARI": "2024",
+     "EXPDAYI": "09"
+    }
+   },
+   "dto_entry": true,
+   "plain_entry": true,
+   "why": "#11415: changes entered with only the typed request object, every part of both COMMAREA records filled; what the program leaves alone must come back to the caller's object byte for byte"
   }
  ],
  "notes": "CardDemo's card update (transaction CCUP, program COCRDUPC), a conversation over several tasks whose state travels in the COMMAREA (CCUP-CHANGE-ACTION and the details last shown): a search reads the card; an edit validates the name (alphabetic), status (Y/N), expiry month (1-12) and year (1950-2099) and asks for PF5; PF5 reads the card FOR UPDATE, refuses if it changed since it was shown, and REWRITEs it; PF3 SYNCPOINTs and returns. Each scenario's card file is compared after the task. The scenarios that start mid-conversation set that state as the program itself leaves it. Every file is the corpus's own data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own. A defect of the original the proof shows: the REWRITE record takes its CVV from CCUP-NEW-CVV-CD, which no input sets, so a confirmed update replaces the card's CVV (747) with blanks -- in a PIC 9(3) field, invalid numeric data whose bytes are GnuCOBOL's (IBM's MOVE may repair the sign nibble)."

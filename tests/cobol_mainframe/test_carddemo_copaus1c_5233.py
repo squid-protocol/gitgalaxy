@@ -33,6 +33,7 @@ SCENARIOS = [
     "pf8-gnp-system-error", "pf8-gnp-end-of-db", "pf5-repl-fails",
     "entry-schd-tc-once", "entry-schd-fails", "pf8-schd-fails",
     "pf8-last-typed", "pf3-full-commarea", "pf3-xctl-fails",
+    "dto-only-reenter-enter",  # #11415: only the typed request object is handed over, both tables filled
 ]  # fmt: skip
 
 

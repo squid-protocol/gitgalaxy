@@ -3176,10 +3176,8 @@ id = "CALL-TS-205"
 kind = "call"
 title = "a built-in stream method inside a callback draws no edge to a repo method of its name"
 shape = "call:dotted-attribute+in-callback"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = []
-observed = ["app.ts:main -> disk.ts:write"]
 [case.files]
 "app.ts" = "export function main(lines: string[]) {\n  lines.forEach((line) => process.stdout.write('ok'));\n}\n"
 "disk.ts" = "export class Disk {\n  write(line: string) {\n    return line;\n  }\n}\n"
@@ -3320,10 +3318,8 @@ id = "CALL-TS-217"
 kind = "call"
 title = "a built-in stream method outside a callback draws no edge to a repo method of its name"
 shape = "call:dotted-attribute+multiline"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = []
-observed = ["app.ts:main -> disk.ts:write"]
 [case.files]
 "app.ts" = "export function main(line: string) {\n  process.stdout.write(\n    'ok',\n  );\n}\n"
 "disk.ts" = "export class Disk {\n  write(line: string) {\n    return line;\n  }\n}\n"
@@ -3333,10 +3329,8 @@ id = "CALL-TS-218"
 kind = "call"
 title = "push() on an array field draws no edge to a repo method of its name"
 shape = "call:dotted-attribute+multiline"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = []
-observed = ["app.ts:main -> stack.ts:push"]
 [case.files]
 "app.ts" = "export class Station {\n  items: number[] = [];\n  main(item: number) {\n    this.items.push(\n      1,\n    );\n  }\n}\n"
 "stack.ts" = "export class Stack {\n  push(item: number) {\n    return item;\n  }\n}\n"
@@ -3346,10 +3340,8 @@ id = "CALL-TS-219"
 kind = "call"
 title = "get() on a Map field draws no edge to a repo method of its name"
 shape = "call:dotted-attribute+multiline"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = []
-observed = ["app.ts:main -> store.ts:get"]
 [case.files]
 "app.ts" = "export class Station {\n  cache = new Map<string, number>();\n  main(key: string) {\n    return this.cache.get(\n      'a',\n    );\n  }\n}\n"
 "store.ts" = "export class Store {\n  get(key: string) {\n    return key;\n  }\n}\n"
@@ -3750,3 +3742,25 @@ expect = ["app.ts:main -> mid.ts:sum"]
 "app.ts" = "import m from './mid';\nexport function main() {\n  m.add();\n}\n"
 "mid.ts" = "function sum() {\n  return 1;\n}\nexport function add() {\n  return 2;\n}\nexport default { add: sum };\n"
 "other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-285"
+kind = "call"
+title = "add() on a Set field draws no edge to a repo method of its name"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "export class Station {\n  seen = new Set<string>();\n  main() {\n    this.seen.add(\"k\");\n  }\n}\n"
+"tally.ts" = "export class Tally {\n  add(key: string) {\n    return key;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-286"
+kind = "call"
+title = "the standard error stream draws no edge to a repo method named write"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "export function main() {\n  process.stderr.write('ok');\n}\n"
+"disk.ts" = "export class Disk {\n  write(line: string) {\n    return line;\n  }\n}\n"

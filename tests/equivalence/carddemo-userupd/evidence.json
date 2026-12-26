@@ -26,7 +26,7 @@
     "tests/equivalence/carddemo-userupd/**"
    ],
    "files": 2,
-   "sha256": "5165c3cd00c11034304b9e9b82d13bf8ae82807fbc0cdea22aeeb511902f66c5"
+   "sha256": "230c1fcbaded81ef3c44b44e34368c5c12691684e8c5c3db5c96e4927137460a"
   },
   "harness": {
    "paths": [
@@ -59,9 +59,9 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "7b2d14837df8a88a6178f37c8eea2779fef189871e7ce95e233c46b1d4709971",
+   "sha256": "3d04ce241000c49de3d9cfb5d5354d47807db721cf42e4a99925cbea528bc6c7",
    "components": {
-    "harness:cics": "249110ae3bf4e3d0dbc4e78f70cb233b986d1c99728564b6d6a8ee36702de222",
+    "harness:cics": "d4edfa7326d4817e8a67bcb6899289769048d55ddcaa9c2515269a9ac2000075",
     "harness:core": "3fa1ca44f95dbd58b49a983ad6ce27a74b696da1cd4b98496c95358b6ef4d500"
    }
   },
@@ -91,7 +91,7 @@
     "gitgalaxy/tools/cobol_to_java/**"
    ],
    "files": 202,
-   "sha256": "af1d0eef8504af6d5ccf6b6e8ebe00faebdd97c8c9cb3b4fdc389d6ba4691253",
+   "sha256": "1945ecc9325b7086beca42ec0007c5b6d1df4770fe6aee53bb328cc119cef042",
    "components": {
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
     "generator:core": "7fe473f2814a38919ab055456b4555aa44e12ff13fe1072cf0ed9431d5e76a8b",
@@ -203,14 +203,14 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "8e62c2aa323b0fe139781eb3d0f693bfbdc150692975bc5089e112eb7598edf6"
+   "sha256": "03603b2f8a82fa19eb0aef1239f4d3cace0dbfa3c4d0e985fe851c80c860d953"
   },
-  "digest": "9ccd75c887378989632c3d3d438b2e34964914ec26b3bdd0963b4b3e9394c0c8"
+  "digest": "411afa2d44614e466651e08c7b9e580e63000972a504416f4bfe2221d3fcf934"
  },
  "proof": {
-  "at": "2026-12-26T06:45:25Z",
+  "at": "2026-12-26T20:53:36Z",
   "verdict": "proven",
-  "runs": 35,
+  "runs": 36,
   "fault_runs": 4,
   "environments": null,
   "outputs": {
@@ -521,6 +521,16 @@
      "XCTL"
     ]
    },
+   "pf3-linked-entry-no-area": {
+    "equal": 4,
+    "records": 4,
+    "commands": [
+     "READ",
+     "RECEIVE-MAP",
+     "SEND-MAP",
+     "XCTL"
+    ]
+   },
    "pf5-updates-short-user-id": {
     "equal": 4,
     "records": 4,
@@ -558,8 +568,8 @@
   "java_failed": false,
   "facade": {
    "verdict": "proven",
-   "runs": 35,
-   "passed": 35,
+   "runs": 36,
+   "passed": 36,
    "entry_points": [
     "handleLink (bytes)",
     "handleTransaction"
@@ -567,8 +577,8 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "224a362aaf94f88e33d5e71c3206818f7ce88e1f+uncommitted",
-  "inputs_digest": "9ccd75c887378989632c3d3d438b2e34964914ec26b3bdd0963b4b3e9394c0c8"
+  "harness_commit": "2a5cf99d50e629db8d211c69351a928cc5b8a3c1+uncommitted",
+  "inputs_digest": "411afa2d44614e466651e08c7b9e580e63000972a504416f4bfe2221d3fcf934"
  },
  "coverage": {
   "paragraphs": {
@@ -598,7 +608,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "9ccd75c887378989632c3d3d438b2e34964914ec26b3bdd0963b4b3e9394c0c8"
+  "inputs_digest": "411afa2d44614e466651e08c7b9e580e63000972a504416f4bfe2221d3fcf934"
  },
  "reach": {
   "entry_points": [

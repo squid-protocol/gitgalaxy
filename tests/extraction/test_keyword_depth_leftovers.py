@@ -7,6 +7,7 @@ from tests.tools.family_planted_runner import run_snippet
 WRAP = {
     "php": "<?php\nfunction f() {\n  %s\n}\n",
     "python": "def f():\n    %s\n",
+    "embedded_python": "def f():\n    %s\n",
     "dart": "void f() async {\n  %s\n}\n",
     "scala": "object A {\n  def f(): Unit = {\n    %s\n  }\n}\n",
     "groovy": "def f() {\n  %s\n}\n",
@@ -20,6 +21,9 @@ CASES = [
     ("python", "del x", {"cleanup": 1, "state_mutation": 0}),
     ("python", "xs.remove(x)", {"cleanup": 0, "state_mutation": 1}),
     ("python", "os.remove(p)", {"cleanup": 1, "state_mutation": 0}),
+    ("embedded_python", "del d[k]", {"cleanup": 0, "state_mutation": 1}),
+    ("embedded_python", "del x", {"cleanup": 1, "state_mutation": 0}),
+    ("embedded_python", "os.remove(p)", {"cleanup": 1, "state_mutation": 0}),
     ("dart", "final m = Mutex();", {"sync_locks": 0}),
     ("dart", "final c = Completer<void>();", {"sync_locks": 0}),
     ("dart", "await _lock.synchronized(() => save());", {"sync_locks": 1}),

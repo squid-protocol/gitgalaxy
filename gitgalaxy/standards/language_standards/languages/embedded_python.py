@@ -215,7 +215,8 @@ DEFINITION: dict[str, Any] = {
             r"(?:^|;)[ \t]*(?:"
             + _UNPACK_LVALUE
             + r"[ \t]+=|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=))(?![=])(?![^\n(]{0,300},[ \t]*(?=\n|\Z))"
-            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?\.(?:append|extend|update|pop|remove|insert|clear)\s*\("
+            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?(?<!\bos)\.(?:append|extend|update|pop|remove|insert|clear)\s*\("
+            r"|\bdel[ \t]+[\w.]{1,100}[ \t]*\["  # #12170: python twin
             r"|\.value\s*\(\s*[^)\s]|\.(?:on|off|high|low|toggle)\s*\(\s*\)",
             re.M,
         ),
@@ -416,6 +417,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?<!def )(close|__exit__|del|gc\.collect|cleanup)\b\s*\(|\bfinally\s*:"  # #9625 python twin
             # #12170: the twin's `with` region and file removal, and MicroPython's own peripheral release `.deinit()`
             r"|\bwith\s+[\w.]+\s*(?:\(|:|\bas\b)|\bos\.(?:remove|unlink|rmdir)[ \t]*\(|\.deinit[ \t]*\("
+            r"|\bdel\s+(?![\w.]{1,100}[ \t]*\[)[\w.]"  # #12170: `del x`; `del d[k]` is a write (C5b)
         ),  # #2888 C1: `def close(self):` declares (python twin)
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: declaration-position only (python twin parity) -- the bare-word form

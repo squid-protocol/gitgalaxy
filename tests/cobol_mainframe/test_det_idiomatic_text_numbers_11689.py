@@ -1,5 +1,5 @@
 """#11689: under --idiomatic a MOVE of text into a numeric or numeric-edited item is moveNumeral: a text of digits only
-is that whole number, and every other byte keeps Cobol.move. Its item sender is alphanumeric, a group or a reference
+is that whole number, and every other byte keeps Cobol.move. A binary receiver is one too. Its item sender is alphanumeric, a group or a reference
 modification; its other sender is a Java String."""
 
 from __future__ import annotations
@@ -28,6 +28,8 @@ DECLS = """\
     private final Field f_E = Field.numericEdited(s, 50, 9, "ZZZZZZZZ9", false);
     private final Field f_A = Field.numericEdited(s, 60, 14, "+9999999999.99", false);
     private final Field f_Y = Field.alphanumeric(s, 80, 9, false);
+    private final Field f_W = Field.binary(s, 90, 8, 0, false, false);
+    private final Field f_D = Field.binary(s, 94, 9, 2, true, false);
     private String f_text = "";
 """
 
@@ -37,7 +39,22 @@ def _java(line: str) -> str:
 
 
 @pytest.mark.parametrize(
-    "receiver", ["f_Z", "f_S", "f_P", "f_E", "f_A", "f_Z.at(i)", "Field.packed(s, 0, 5, 0, false)"]
+    "receiver",
+    [
+        "f_Z",
+        "f_S",
+        "f_P",
+        "f_E",
+        "f_A",
+        "f_Z.at(i)",
+        "Field.packed(s, 0, 5, 0, false)",
+        "f_H",  # a signed binary integer
+        "f_W",  # unsigned, COBSWAIT's PIC 9(8) COMP
+        "f_D",  # scaled
+        "f_H.at(i)",
+        "Field.binary(s, 0, 18, 0, false, false)",
+        "Field.binary(s, 0, 9, 0, false, true)",
+    ],
 )
 @pytest.mark.parametrize(
     "sender",
@@ -58,7 +75,7 @@ def test_an_item_of_text_is_move_numeral(sender: str, receiver: str) -> None:
     assert I._MOVE_NUMERAL_TEXT_HELPER not in out
 
 
-@pytest.mark.parametrize("receiver", ["f_Z", "f_P", "f_E"])
+@pytest.mark.parametrize("receiver", ["f_Z", "f_P", "f_E", "f_H", "f_W", "f_D"])
 def test_a_string_is_move_numeral(receiver: str) -> None:
     out, count = I.plain_number_move(_java(f"Cobol.move(f_text, {receiver}, CS);"))
     assert count == 1
@@ -70,10 +87,10 @@ def test_a_string_is_move_numeral(receiver: str) -> None:
 @pytest.mark.parametrize(
     "call",
     [
-        "Cobol.move(f_X, f_H, CS);",  # a binary receiver
         "Cobol.move(f_X, f_Y, CS);",  # text into text
         "Cobol.move(f_A, f_Z, CS);",  # a numeric-edited sender is de-edited
-        "Cobol.move(f_text, f_H, CS);",
+        "Cobol.move(f_P, f_H, CS);",  # a packed sender is a number
+        "Cobol.move(f_A, f_H, CS);",
         "Cobol.move(other, f_Z, CS);",  # not a known item
         "Cobol.move(f_X, other, CS);",
         "Cobol.move(f_N, f_Z, CS);",  # a number is read as it is
@@ -126,6 +143,15 @@ __HELPERS__
             s -> Field.packed(s, 64, 7, 2, true),
             s -> Field.packed(s, 64, 8, 3, false),
             s -> Field.packed(s, 64, 18, 0, true),
+            s -> Field.binary(s, 64, 1, 0, false, false),
+            s -> Field.binary(s, 64, 4, 0, true, false),
+            s -> Field.binary(s, 64, 8, 0, false, false),
+            s -> Field.binary(s, 64, 9, 2, true, false),
+            s -> Field.binary(s, 64, 10, 0, true, false),
+            s -> Field.binary(s, 64, 18, 0, true, false),
+            s -> Field.binary(s, 64, 18, 0, false, false),
+            s -> Field.binary(s, 64, 4, 0, true, true),
+            s -> Field.binary(s, 64, 9, 0, false, true),
             s -> Field.numericEdited(s, 64, 9, "ZZZZZZZZ9", false),
             s -> Field.numericEdited(s, 64, 14, "+9999999999.99", false),
             s -> Field.numericEdited(s, 64, 10, "+999999999", false),
@@ -183,8 +209,11 @@ __HELPERS__
     }
 
     public static void main(String[] args) {
-        for (String name : new String[] {"ISO-8859-1", "IBM037"}) {
+        for (int mode = 0; mode < 6; mode++) {
+            String name = mode % 2 == 0 ? "ISO-8859-1" : "IBM037";
             CS = Charset.forName(name);
+            Cobol.swapTruncBinary(mode / 2 == 1);  // TRUNC(STD), TRUNC(BIN), TRUNC(OPT)
+            Cobol.swapTruncOpt(mode / 2 == 2);
             Random random = new Random(11689);
             for (int r = 0; r < RECEIVERS.size(); r++) {
                 for (int f = 0; f < SENDERS.size(); f++) {

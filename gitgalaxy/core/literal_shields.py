@@ -97,6 +97,7 @@ HOLES: dict[str, tuple[str, ...]] = {
     "hcl": ("${", "%{"),  # template interpolation and directive; `$${` / `%%{` are escapes (literal text)
     "nix": ("${",),  # `$${` is literal text
     "make": ("$(", "${"),  # a make reference: make expands it before the shell ever sees the quote
+    "m4sh": ("$(",),  # a shell command substitution in a configure script's `"..."` value
 }
 
 YAML_BLOCK_SCALAR_IS_LITERAL = False  # a `run: |` body is an embedded program: code, not a yaml literal
@@ -274,6 +275,9 @@ class _Scanner:
             return j < 0 or s[j] in "\n;{["
         if ctx == "nodollar":  # livecode: `$#` is the server's argument count, not a comment
             return i == 0 or s[i - 1] != "$"
+        if ctx == "m4dnl":  # m4: `dnl` is a macro name, so a whole word (`])dnl`, not `xdnl` or `dnl_x`)
+            nxt = s[i + 3] if i + 3 < self.n else "\n"
+            return not (p.isalnum() or p == "_" or nxt.isalnum() or nxt == "_")
         if ctx == "col1":  # abap `*` comment line: column 1 only
             return i == 0 or p == "\n"
         if ctx in (
@@ -2514,6 +2518,16 @@ SPECS: dict[str, LitSpec] = {
     # AGC assembly (#9640): yaYUL source has no string literal at all; a `'` is a label character (`COUNT'EM`) and a `"` only
     # appears inside remarks. The one literal-like form is the `#` remark, which runs to the end of the line from any column.
     "agc_assembly": LitSpec(line_comments=(("#", None),)),
+    # M4 / Autoconf (#9640): the one literal is a `"..."` value (the shell or C text a script emits), closed on its own line,
+    # with `$(...)` as code. `#` (not `$#`) and the word `dnl` comment to the end of the line. `[...]` and `` `...' `` are m4
+    # quotes that hold macro bodies, so they are code, and `'` is m4's close quote, so it opens nothing. Stated limits: a
+    # macro m4 would expand inside `"..."` is masked, `changequote` / `changecom` are not followed, `#` inside `[...]` reads
+    # as a comment (Prism strips it the same way), and a shell `'...'` stays code.
+    "m4": LitSpec(
+        quotes=(Q('"', multiline=False, hole="m4sh"),),
+        line_comments=(("#", "nodollar"), ("dnl", "m4dnl")),
+        code_backslash=True,
+    ),
     # HTML (#9640): markup has no free-standing strings: only a start tag's quoted attribute values and `<!-- -->`.
     "html": LitSpec(features=("html_tag",)),
 }

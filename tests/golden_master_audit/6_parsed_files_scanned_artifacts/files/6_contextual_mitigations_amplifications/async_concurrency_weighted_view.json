@@ -272,18 +272,18 @@
       "shell/serenity/builtin.sh": 12
     },
     "swift/alamofire": {
-      "swift/alamofire/Request.swift": 125,
+      "swift/alamofire/Request.swift": 140,
       "swift/alamofire/Session.swift": 74
     },
     "swift/ghostty_macos": {
-      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 20
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 25
     },
     "swift/swift_nio_core": {
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 12,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 41
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": 57,
+      "swift/vapor_sources/Sources_Vapor_Application.swift": 72,
       "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 8,
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 20
     },

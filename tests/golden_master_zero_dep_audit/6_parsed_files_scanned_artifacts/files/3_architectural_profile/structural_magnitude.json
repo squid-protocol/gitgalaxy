@@ -4163,13 +4163,13 @@
       "scala/gradle_scala/testing_performance_src_templates_project-with-source_Production.scala": 13.12
     },
     "scala/kafka": {
-      "scala/kafka/Kafka.scala": 27.4,
-      "scala/kafka/KafkaApis.scala": 2350.96,
+      "scala/kafka/Kafka.scala": 28.4,
+      "scala/kafka/KafkaApis.scala": 2377.96,
       "scala/kafka/KafkaRaftManager.scala": 32.54,
-      "scala/kafka/LogManager.scala": 684.24,
+      "scala/kafka/LogManager.scala": 686.24,
       "scala/kafka/Partition.scala": 867.8,
       "scala/kafka/ReplicaManager.scala": 1328.68,
-      "scala/kafka/SocketServer.scala": 633.92
+      "scala/kafka/SocketServer.scala": 639.92
     },
     "scheme": {
       "scheme/SOURCES.md": 1.0
@@ -4670,7 +4670,7 @@
       "swift/alamofire/Alamofire.podspec": 20.8,
       "swift/alamofire/Package.swift": 15.52,
       "swift/alamofire/ParameterEncoder.swift": 87.72,
-      "swift/alamofire/Request.swift": 543.72,
+      "swift/alamofire/Request.swift": 568.72,
       "swift/alamofire/Response.swift": 96.36,
       "swift/alamofire/Session.swift": 422.72
     },
@@ -4680,7 +4680,7 @@
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 65.82,
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": 14.26,
       "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": 15.42,
-      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 48.32,
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 56.32,
       "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": 17.26,
       "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": 8.6,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": 13.64,
@@ -4692,9 +4692,9 @@
       "swift/swift_argument_parser/LICENSE.txt": 4.24,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 50.48,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 50.96,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 363.0,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 29.8,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 44.98,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 425.0,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 30.8,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 53.98,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 162.98,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 150.48,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 17.3,
@@ -4711,7 +4711,7 @@
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 268.3,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 11.52,
       "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 18.36,
-      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 49.38,
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 48.38,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 15.64,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 46.06,
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 66.54,
@@ -4719,7 +4719,7 @@
       "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 35.4
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": 182.0,
+      "swift/vapor_sources/Sources_Vapor_Application.swift": 208.0,
       "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": 13.6,
       "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": 64.14,
       "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 179.34,

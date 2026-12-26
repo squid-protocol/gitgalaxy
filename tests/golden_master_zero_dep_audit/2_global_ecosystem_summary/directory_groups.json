@@ -3888,13 +3888,13 @@
         "concurrency": 21.65,
         "dead_code": 0.0,
         "documentation": 89.31,
-        "safety_score": 27.16,
+        "safety_score": 26.31,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 47.06,
         "state_flux": 7.51,
         "tech_debt": 47.05,
-        "verification": 2.22
+        "verification": 2.21
       },
       "file_count": 17,
       "total_mass": 332.2
@@ -3907,7 +3907,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 80.0,
-        "safety_score": 25.07,
+        "safety_score": 23.51,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.67,

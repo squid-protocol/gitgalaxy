@@ -747,6 +747,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     language) does the same for a keyword in a string, heredoc, `%` literal or regex, on the RAW source (#10123).
     `module_path_segments_group` (Ruby `File.join`) holds a list of quoted segments of one local path.
     `import_script_dir_expression` (PHP `__DIR__ . '/x.php'`, #10716) reads a concatenation as one token.
+    `import_script_dir_groups` (PowerShell `Join-Path $PSScriptRoot 'x.ps1'`, #10716) names the groups holding a
+    literal path under the script's own directory.
     `imports_follow_macro_includes` (C family) reads `#include HDR` through this file's `#define HDR "x.h"`.
     """
     # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
@@ -789,6 +791,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     path_group = lang_def.get("module_path_capture_group")  # one group, or a tuple of them (#10126)
     path_groups = path_group if isinstance(path_group, tuple) else (path_group,) if path_group else ()
     script_dir = lang_def.get("import_script_dir_expression")
+    script_dir_groups = lang_def.get("import_script_dir_groups", ())
     list_group = lang_def.get("import_list_group")
     segments_group = lang_def.get("module_path_segments_group")
     # #4544: Rust `mod tests { use super::*; }` -- a `self::`/`super::` path inside an
@@ -828,6 +831,10 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             joined = posixpath.normpath("/".join(p for p in parts if p) or ".")
             if joined not in (".", "..") and not joined.endswith("/.."):  # a directory, not a file
                 tokens.add(joined if joined.startswith("../") else "./" + joined)
+            continue
+        under = next((match.group(g) for g in script_dir_groups if match.group(g)), None)
+        if under:
+            tokens.add("__DIR__/" + under.replace("\\", "/").lstrip("/"))
             continue
         if local_group and match.group(local_group):
             tokens.add("./" + match.group(local_group).strip())

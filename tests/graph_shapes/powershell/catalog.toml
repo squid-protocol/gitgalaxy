@@ -136,9 +136,7 @@ id = "IMP-PS-008"
 kind = "import"
 title = "Dot-sourcing a Join-Path target"
 shape = "import:dot-source+in-try+join-path+quoted"
-status = "gap"
-issue = 10716
-observed = []
+status = "supported"
 expect = ["main.ps1 -> lib.ps1"]
 [case.files]
 "main.ps1" = """
@@ -159,9 +157,7 @@ id = "IMP-PS-009"
 kind = "import"
 title = "Import-Module of a Join-Path target"
 shape = "import:import-module+join-path+quoted"
-status = "gap"
-issue = 10716
-observed = []
+status = "supported"
 expect = ["main.ps1 -> lib.psm1"]
 [case.files]
 "main.ps1" = """
@@ -1307,6 +1303,40 @@ expect = []
 using namespace My.Tools
 """
 "My.Tools.psm1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-033"
+kind = "import"
+title = "a Join-Path under an unknown base names no file"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+. (Join-Path $Other 'lib.ps1')
+"""
+"lib.ps1" = """
+function Get-Thing {
+    1
+}
+"""
+
+[[case]]
+id = "IMP-PS-034"
+kind = "import"
+title = "a Join-Path with a computed child names no file"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.ps1" = """
+. (Join-Path $PSScriptRoot "$Name.ps1")
+"""
+"lib.ps1" = """
 function Get-Thing {
     1
 }

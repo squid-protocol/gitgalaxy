@@ -700,10 +700,19 @@ class NetworkRiskSensor:
         # decomposed (NFD) must name the same file, so the token is compared in NFC too.
         target_token = nfc(target_token)
         src_def = LANGUAGE_DEFINITIONS.get(src_lang or "", {})
-        # #10716: `__DIR__/x.php` is that one file from the importer's directory; a miss draws no edge.
-        if src_def.get("import_script_dir_expression") and target_token.startswith("__DIR__/"):
+        # #10716: `__DIR__/x.php` (PowerShell `Join-Path $PSScriptRoot x.ps1`) is that one file from the
+        # importer's directory; a miss draws no edge.
+        script_dir = src_def.get("import_script_dir_expression") or src_def.get("import_script_dir_groups")
+        if script_dir and target_token.startswith("__DIR__/"):
             here = posixpath.dirname(curr_path.replace("\\", "/"))
             return self._by_norm_path.get(posixpath.normpath(posixpath.join(here, target_token[8:])))
+        # #10716: perl `require "lib/x.pl"` names a file, never the `.pm` or `.t` sharing its stem.
+        if src_def.get("import_file_tokens_are_paths") and posixpath.splitext(target_token)[1]:
+            here = posixpath.dirname(curr_path.replace("\\", "/"))
+            hit = self._by_norm_path.get(posixpath.normpath(posixpath.join(here, target_token)))
+            if hit is not None or target_token.startswith(("/", "../")):
+                return hit
+            return self._resolve_path_tail(posixpath.normpath(target_token), resolution_map, curr_path)
         # #10126: a Sass load rule names a file by Sass's own lookup, never by the name search below.
         if src_def.get("imports_follow_sass_loading") and curr_path.lower().endswith(_SASS_SUFFIXES):
             return self._resolve_sass(target_token, curr_path, resolution_map)

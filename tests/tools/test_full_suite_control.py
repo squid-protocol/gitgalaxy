@@ -12,7 +12,7 @@ WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "smok
 JOBS = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
 
 # The summary step is bash for the ubuntu runners. On a Windows runner `bash` is the WSL launcher, which drops the env the
-# step reads (PARTS/SKIP/PLAN), so the shell tests fail or pass vacuously there (#7312); same skip as test_ci_retry.py.
+# step reads (PARTS/PLAN), so the shell tests fail or pass vacuously there (#7312); same skip as test_ci_retry.py.
 needs_linux_bash = pytest.mark.skipif(sys.platform != "linux", reason="the summary step is bash for the Linux runners")
 
 
@@ -24,29 +24,28 @@ def _pytest_step() -> dict:
     return next(s for s in JOBS["full-suite-part"]["steps"] if "Pytest" in str(s.get("name")))
 
 
-def _passes(parts: str, skip: str = "", plan: str = "full") -> bool:
+def _passes(parts: str, plan: str = "full") -> bool:
     """The summary step's shell under GitHub's default for `run:` (bash -e), with these job results."""
-    env = {**os.environ, "PARTS": parts, "SKIP": skip, "PLAN": plan}
+    env = {**os.environ, "PARTS": parts, "PLAN": plan}
     return subprocess.run(["bash", "-e", "-c", _summary_step()["run"]], env=env, capture_output=True).returncode == 0
 
 
 @needs_linux_bash
 @pytest.mark.parametrize("parts", ["failure", "cancelled", ""])
-@pytest.mark.parametrize("skip, plan", [("", "full"), ("true", "full"), ("", "skip"), ("true", "skip")])
-def test_a_part_that_did_not_pass_fails_the_check_whatever_the_skip_proofs_say(parts, skip, plan):
-    assert not _passes(parts, skip, plan)
+@pytest.mark.parametrize("plan", ["full", "skip"])
+def test_a_part_that_did_not_pass_fails_the_check_whatever_the_skip_proofs_say(parts, plan):
+    assert not _passes(parts, plan)
 
 
 @needs_linux_bash
 @pytest.mark.parametrize("plan", ["full", "select", ""])
 def test_skipped_parts_fail_without_a_proof_the_tree_is_green(plan):
-    assert not _passes("skipped", "", plan)  # a suite that never ran can't read as a pass
+    assert not _passes("skipped", plan)  # a suite that never ran can't read as a pass
 
 
 @needs_linux_bash
 def test_the_three_ways_to_pass():
     assert _passes("success")
-    assert _passes("skipped", skip="true")  # the gate proved this tree green on the PR (#4935)
     assert _passes("skipped", plan="skip")  # the plan proved only prose changed (#6278)
 
 

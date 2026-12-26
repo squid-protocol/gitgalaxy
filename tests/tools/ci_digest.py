@@ -108,10 +108,10 @@ RATCHET_SLACK = 1.5  # an overage within this multiple of its limit is runner no
 # failure: equivalence-e2e on #6951. Part names shared between workflows (`shard N/M`, `plan`) only keep a roll-up
 # `real` when any of them is: the safe side.
 PARTS: dict[str, str] = {
-    "full-suite": r"^(full-suite part \d+/\d+|tested-tree|suite-plan)$",
-    "ground-truth": r"^(ground-truth part \d+/\d+|tested-tree|plan|ground-truth-warm)$",
+    "full-suite": r"^(full-suite part \d+/\d+|suite-plan)$",
+    "ground-truth": r"^(ground-truth part \d+/\d+|plan|ground-truth-warm)$",
     "det": r"^(shard \d+/\d+|db2 \d+/\d+|plan|detmut)$",
-    "equivalence-e2e": r"^(shard \d+/\d+|db2|plan|tested-tree)$",
+    "equivalence-e2e": r"^(shard \d+/\d+|db2|plan)$",
     "crucible": r"^(measure \(shard [\d/]+\)|runner-tests|plan)$",
 }
 # A job -> the upstream jobs it `needs` (#5276): when one of those failed as infra, a dependent that shows no failing
@@ -347,8 +347,8 @@ def main_tip(
         return None
 
 
-# 2026-11-03: equivalence-e2e, mainframe-ground-truth and smoke-test run on main at most hourly (their tested-tree gate's
-# CADENCE_HOURS): the commits in between carry those checks cancelled, or not at all. A cancelled check on main says
+# 2026-11-03: equivalence-e2e, mainframe-ground-truth and smoke-test run on main at most hourly (post-merge.yml starts them):
+# the commits in between do not carry those checks (until 2026-12-26 they carried them cancelled). A cancelled check on main says
 # nothing, so it is undecided, never a failure (it would excuse a PR's real red as main's), and a check the PR failed
 # (`wanted`) is looked up as far as WANTED_LOOKBACK first-parent commits back, to the last commit main really ran it on.
 WANTED_LOOKBACK = 6

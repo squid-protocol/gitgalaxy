@@ -1462,10 +1462,8 @@ def test_the_per_case_readers_ask_for_their_case_only(monkeypatch, tmp_path):
 @pytest.mark.parametrize(
     "reason",
     [  # the first four were stated `equivalent` and died once the MQ stub recorded the interval
-        "MQGMO-WAITINTERVAL at scale 1 holds 50000 for 5000: the MQ stub acts on the interval only when it is -1 or "
-        "negative, and any positive wait on an empty queue ends at once",
-        "MQGMO-WAITINTERVAL is written once and the MQ stub reads it only as be32(gmo,12), to refuse -1. Bytes 16-19 of "
-        "the GMO are never read",
+        "at scale 1 it holds 50000 for 5000: the MQ stub acts on the interval only when it is -1 or negative",
+        "the MQ stub reads it only as be32(gmo,12), to refuse -1. Bytes 16-19 of the GMO are never read",
         "the MQ stub uses the interval only when it is -1 (refused) or negative (refused)",
         "the runtime reads WaitInterval only to refuse -1 or a smaller value on an empty queue",
         "the stub ignores this option, so the changed value shows nowhere",
@@ -1499,4 +1497,6 @@ def test_a_hand_edited_note_is_held_to_the_same_rule():
     old = {**claim(S1), "tried": ["x"]}
     new = {**old, "reason": "the stub ignores this option, so the changed value shows nowhere"}
     assert any("our model" in p for p in dm.regressions(CASE, entry(), [new], [old]))
-    assert not any("our model" in p for p in dm.regressions(CASE, entry(), [new], [new]))  # carried words are not re-read
+    assert not any(
+        "our model" in p for p in dm.regressions(CASE, entry(), [new], [new])
+    )  # carried words are not re-read

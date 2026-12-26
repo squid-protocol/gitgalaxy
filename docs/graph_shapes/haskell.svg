@@ -126,11 +126,9 @@
 <rect x="944.9" y="241.1" width="9.2" height="40.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:record+in-where+multiline: 23 uses in 3 repos (other-call-shape); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">Not drawn: 55 rarer shapes, 0.4% of uses (1 supported, 54 untested).</text>
-<text class="head" x="20" y="332">Imports: 24 shapes, 7,166 uses. Supported 72.7%, partly 24.6%, known gap 0.0%, untested 2.7%</text>
-<rect x="64.0" y="340.0" width="646.6" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 5,211 of 7,166 uses (72.7%), 8 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">72.7%</text>
-<rect x="712.6" y="340.0" width="217.6" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 1,764 of 7,166 uses (24.6%), 1 shapes</title></rect>
-<text class="seg" x="716.6" y="352.0">24.6%</text>
+<text class="head" x="20" y="332">Imports: 24 shapes, 7,166 uses. Supported 97.3%, partly 0.0%, known gap 0.0%, untested 2.7%</text>
+<rect x="64.0" y="340.0" width="866.2" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 6,975 of 7,166 uses (97.3%), 9 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">97.3%</text>
 <rect x="932.2" y="340.0" width="21.8" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 191 of 7,166 uses (2.7%), 15 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
@@ -143,7 +141,7 @@
 <line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
 <text class="axis" x="60" y="371.0" text-anchor="end">10,000</text>
 <rect x="64.0" y="378.5" width="35.2" height="79.5" rx="2" fill="#4f9be8"><title>import:module+list: 3,401 uses in 8 repos (dotted-module); Supported; IMP-HS-002</title></rect>
-<rect x="101.2" y="385.0" width="35.2" height="73.0" rx="2" fill="#2f6aa8"><title>import:module: 1,764 uses in 8 repos (dotted-module); Partly supported; IMP-HS-001, IMP-HS-014, IMP-HS-015, IMP-HS-016</title></rect>
+<rect x="101.2" y="385.0" width="35.2" height="73.0" rx="2" fill="#4f9be8"><title>import:module: 1,764 uses in 8 repos (dotted-module); Supported; IMP-HS-001, IMP-HS-014, IMP-HS-015, IMP-HS-016, IMP-HS-020</title></rect>
 <rect x="138.3" y="387.8" width="35.2" height="70.2" rx="2" fill="#4f9be8"><title>import:qualified+as: 1,325 uses in 7 repos (dotted-module); Supported; IMP-HS-005</title></rect>
 <rect x="175.5" y="404.3" width="35.2" height="53.7" rx="2" fill="#4f9be8"><title>import:module+list+multiline: 244 uses in 6 repos (dotted-module); Supported; IMP-HS-011</title></rect>
 <rect x="212.7" y="414.0" width="35.2" height="44.0" rx="2" fill="#4f9be8"><title>import:module+hiding: 90 uses in 6 repos (dotted-module); Supported; IMP-HS-003</title></rect>

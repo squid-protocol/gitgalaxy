@@ -219,13 +219,15 @@
   {
    "id": "404729433d",
    "op": "CON",
-   "line": 66,
+   "line": 82,
    "before": "private final Field f12_AMOUNTA = Field.alphanumeric(s_HXM2I, 25, 1, false);",
    "after": "private final Field f12_AMOUNTA = Field.alphanumeric(s_HXM2I, 26, 1, false);",
    "verdict": "equivalent",
-   "reason": "Field-declaration mutant of the generated symbolic map: field_observability: map attribute AMOUNTA: bytes 25 and 26 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (the line is `private final Field f12_AMOUNTA = Field.alphanumeric(s_HXM2I, 25, 1, false);`)",
+   "reason": "Map attribute AMOUNTA: the mutant reads byte 26 instead of byte 25. HXEXT writes neither this byte nor the next, and every SEND MAP follows MOVE LOW-VALUES TO HXM2O or a RECEIVE MAP into a LOW-VALUES area, so both are X'00' (IBM SEND MAP: absent). An ERASE EOF flag (X'80') after a RECEIVE is ignored on output, as X'00' is.",
    "tried": [
-    "solver-unobservable"
+    "plain-clear-nothing-sent",
+    "plain-enter-nothing-sent",
+    "plain-pa1-nothing-sent"
    ]
   },
   {
@@ -267,13 +269,15 @@
   {
    "id": "818588a0b5",
    "op": "CON",
-   "line": 75,
+   "line": 91,
    "before": "private final Field f28_AMOUNTC = Field.alphanumeric(s_HXM2I, 26, 1, false);",
    "after": "private final Field f28_AMOUNTC = Field.alphanumeric(s_HXM2I, 27, 1, false);",
    "verdict": "equivalent",
-   "reason": "Field-declaration mutant of the generated symbolic map: field_observability: map attribute AMOUNTC: bytes 26 and 27 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (the line is `private final Field f28_AMOUNTC = Field.alphanumeric(s_HXM2I, 26, 1, false);`)",
+   "reason": "Map attribute AMOUNTC: the mutant reads byte 27 instead of byte 26. HXEXT writes neither this byte nor the next, and every SEND MAP follows MOVE LOW-VALUES TO HXM2O or a RECEIVE MAP into a LOW-VALUES area, so both are X'00' (IBM SEND MAP: absent). An ERASE EOF flag (X'80') after a RECEIVE is ignored on output, as X'00' is.",
    "tried": [
-    "solver-unobservable"
+    "plain-clear-nothing-sent",
+    "plain-enter-nothing-sent",
+    "plain-pa1-nothing-sent"
    ]
   },
   {
@@ -324,13 +328,15 @@
   {
    "id": "97ce4de299",
    "op": "CON",
-   "line": 78,
+   "line": 94,
    "before": "private final Field f32_MSGC = Field.alphanumeric(s_HXM2I, 38, 1, false);",
    "after": "private final Field f32_MSGC = Field.alphanumeric(s_HXM2I, 39, 1, false);",
    "verdict": "equivalent",
-   "reason": "Field-declaration mutant of the generated symbolic map: field_observability: map attribute MSGC: bytes 38 and 39 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (the line is `private final Field f32_MSGC = Field.alphanumeric(s_HXM2I, 38, 1, false);`)",
+   "reason": "Map attribute MSGC: the mutant reads byte 39 instead of byte 38. HXEXT writes neither this byte nor the next, and every SEND MAP follows MOVE LOW-VALUES TO HXM2O or a RECEIVE MAP into a LOW-VALUES area, so both are X'00' (IBM SEND MAP: absent). An ERASE EOF flag (X'80') after a RECEIVE is ignored on output, as X'00' is.",
    "tried": [
-    "solver-unobservable"
+    "plain-clear-nothing-sent",
+    "plain-enter-nothing-sent",
+    "plain-pa1-nothing-sent"
    ]
   },
   {

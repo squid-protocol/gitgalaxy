@@ -1208,6 +1208,28 @@
     }
    },
    "why": "A typed caller that lists only 3 previous-page keys (#11193): the 17 it leaves out are spaces in the record, then 'Invalid key pressed'"
+  },
+  {
+   "name": "clear-key-sends-uncleared-map",
+   "aid": "DFHCLEAR",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CM00",
+    "CDEMO-FROM-PROGRAM": "COMEN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 1,
+    "CDEMO-CPVS-PAGE-NUM": 1,
+    "CDEMO-CPVS-PAUKEY-LAST": "vp\fv\u0090\u0091F\u009c",
+    "CDEMO-CPVS-NEXT-PAGE-FLG": "Y",
+    "CDEMO-CPVS-PAUKEY-PREV-PG": "vi\u009c\u0099\u0087GDL",
+    "CDEMO-CPVS-AUTH-KEYS": "vi\u009c\u0099\u0087GDL",
+    "CDEMO-CPVS-AUTH-KEYS(2)": "vi\u009c\u0099\u0087H8\u008c",
+    "CDEMO-CPVS-AUTH-KEYS(3)": "vp\fv\u0090\u0089\u0011\\",
+    "CDEMO-CPVS-AUTH-KEYS(4)": "vp\fv\u0090\u00904|",
+    "CDEMO-CPVS-AUTH-KEYS(5)": "vp\fv\u0090\u0091F\u009c"
+   },
+   "why": "#11193: CLEAR sends no data, so RECEIVE MAP is MAPFAIL and COPAU0AI is never cleared; the invalid-key SEND carries its colour and highlight bytes as WORKING-STORAGE started, no VALUE clause (register L3: X'40', a value, not X'00')"
   }
  ]
 }

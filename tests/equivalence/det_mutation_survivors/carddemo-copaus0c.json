@@ -132,9 +132,18 @@
    "before": "private final Field f185_APPRAMTA = Field.alphanumeric(s_COPAU0AI, 377, 1, false);",
    "after": "private final Field f185_APPRAMTA = Field.alphanumeric(s_COPAU0AI, 378, 1, false);",
    "verdict": "equivalent",
-   "reason": "An attribute byte of APPRAMT. The field is protected and never keyed, so the byte holds X'00' or a space and SEND MAP treats both as not set.",
+   "reason": "APPRAMTA (byte 377) is read one byte on, at APPRAMTC (byte 378). COPAUS0C stores in neither. After MOVE LOW-VALUES TO COPAU0AO and after a RECEIVE that returns data both are X'00' (absent to SEND MAP); after a MAPFAIL the area is never cleared and both hold the same fill (X'40' here, register L3; a value SEND MAP sends, equally from either byte). APPRAMT is protected, so no RECEIVE flags it.",
    "tried": [
-    "solver-unobservable"
+    "solver-unobservable",
+    {
+     "date": "2026-12-26",
+     "inputs": [
+      "clear-sends-uncleared-map",
+      "enter-nothing-sent"
+     ],
+     "killed_by": [],
+     "result": "survived"
+    }
    ]
   },
   {
@@ -180,13 +189,14 @@
   {
    "id": "97e43ff7e8",
    "op": "CON",
-   "line": 406,
+   "line": 400,
    "before": "private final Field f341_PSTAT03A = Field.alphanumeric(s_COPAU0AI, 740, 1, false);",
    "after": "private final Field f341_PSTAT03A = Field.alphanumeric(s_COPAU0AI, 741, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute PSTAT03A: bytes 740 and 741 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "reason": "PSTAT03A (byte 740) is read one byte on, at PSTAT03C (byte 741). COPAUS0C stores in neither. After MOVE LOW-VALUES TO COPAU0AO and after a RECEIVE that returns data both are X'00' (absent to SEND MAP); after a MAPFAIL the area is never cleared and both hold the same fill (X'40' here, register L3; a value SEND MAP sends, equally from either byte). PSTAT03 is protected, so no RECEIVE flags it.",
    "tried": [
-    "solver-unobservable"
+    "clear-sends-uncleared-map",
+    "enter-nothing-sent"
    ]
   },
   {
@@ -197,42 +207,6 @@
    "after": "private final Field f416_PTYPE05L = Field.binary(s_COPAU0AI, 926, 4, 0, true, false);",
    "verdict": "equivalent",
    "reason": "The length halfword of PTYPE05L is compared by the send only with the cursor marker -1, and nothing moves -1 into that field.",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "d1a191d416",
-   "op": "CON",
-   "line": 517,
-   "before": "private final Field f575_DECLAMTC = Field.alphanumeric(s_COPAU0AI, 430, 1, false);",
-   "after": "private final Field f575_DECLAMTC = Field.alphanumeric(s_COPAU0AI, 431, 1, false);",
-   "verdict": "equivalent",
-   "reason": "DECLAMT's attribute byte only ever carries X'00' or a space, which the map send reads the same way: no attribute override.",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "d0dd55b45d",
-   "op": "CON",
-   "line": 556,
-   "before": "private final Field f641_PDATE02C = Field.alphanumeric(s_COPAU0AI, 585, 1, false);",
-   "after": "private final Field f641_PDATE02C = Field.alphanumeric(s_COPAU0AI, 586, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute PDATE02C: bytes 585 and 586 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "74fce25946",
-   "op": "CON",
-   "line": 571,
-   "before": "private final Field f671_PAMT002C = Field.alphanumeric(s_COPAU0AI, 642, 1, false);",
-   "after": "private final Field f671_PAMT002C = Field.alphanumeric(s_COPAU0AI, 643, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute PAMT002C: bytes 642 and 643 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
    ]

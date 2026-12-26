@@ -69,6 +69,8 @@ default; no private keyword), agc_assembly (no visibility construct), m4
 (`m4_pattern_forbid` is error generation), css/html (DOM/style isolation is not name
 visibility), dockerfile (`FROM ... AS` is a stage alias), tcl (`namespace eval` is a
 structural boundary) — all `None`, the established contract-level-absence pattern.
+For zig and nim the score layer reads the unmarked functions instead (`hidden_by_default`, #12095): the
+absence of a mark is not a hit here, but it does hide the function.
 cobol's `LOCAL-STORAGE SECTION` (per-invocation memory, recursion support) left the rule
 for the same reason; OO COBOL's `PRIVATE` stays. makefile's `.SILENT:` (command-echo
 suppression) left; `unexport` and the target-specific `private` modifier stay (#2872

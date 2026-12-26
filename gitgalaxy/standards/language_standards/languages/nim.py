@@ -30,6 +30,8 @@ DEFINITION: dict[str, Any] = {
         "blueprint_version": "v5.0",
         "status": "production",
     },
+    # #12095: a routine without `*` is private to its module, so unmarked functions count as hidden in API exposure.
+    "hidden_by_default": True,
     # Source, script / config and package files. No other profile claims these.
     "extensions": [".nim", ".nims", ".nimble"],
     "exact_matches": [],
@@ -123,9 +125,18 @@ DEFINITION: dict[str, Any] = {
             r"|copyFile|moveFile|removeFile|createDir|walkDir|walkFiles|newSocket|newAsyncSocket|openAsync|stdin|stdout"
             r"|stderr)\b"
         ),
+        # api: a routine or type exported with `*` (#12095). A use of a library type, or a route, declares nothing.
+        # A type needs its keyword after `=`, because `x* = 4` in a `const` / `var` section is neither; a plain
+        # exported alias (`A* = int`) is therefore not counted.
         "api": re.compile(
-            r"\b(?:newHttpClient|newAsyncHttpClient|newAsyncHttpServer|AsyncHttpServer|HttpClient|AsyncHttpClient"
-            r"|Jester|Prologue)\b|^[ \t]*(?:get|post|put|delete|patch)[ \t]+\"/",
+            r"^[ \t]*"
+            + _ROUTINE
+            + r"[ \t]+"
+            + _ROUTINE_NAME
+            + r"\*|^[ \t]*(?:type[ \t]+)?"
+            + _NAME
+            + r"\*(?:[ \t]*\[[^\]\n]{0,200}\])?(?:[ \t]*\{\.[^}\n]{0,100}\.\})?[ \t]*=[ \t]*"
+            + r"(?:ref|ptr|object|enum|tuple|concept|distinct)\b",
             re.M,
         ),
         "state_mutation": re.compile(
@@ -229,7 +240,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:close|closeFile|closeSocket|defer|dealloc|deallocShared|deinitLock|deinitCond|finally|destroy)\b"
             r"|=destroy"
         ),
-        "encapsulation": None,  # #12095: hiding is the unmarked default (contract C5, as zig); `distinct` defines a type. Stated absence.
+        "encapsulation": None,  # #12095: hiding is the unmarked default (contract C5, as zig), read by `hidden_by_default`; `distinct` defines a type. Stated absence.
         "listeners": re.compile(
             r"\b(?:listen|accept|acceptAddr|bindAddr|bindUnix|serve|runForever)[ \t]*\(|\bnewAsyncHttpServer\b"
         ),

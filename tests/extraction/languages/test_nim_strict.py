@@ -331,3 +331,36 @@ def test_nim_encapsulation_is_a_stated_absence():
     rules = LANGUAGE_DEFINITIONS["nim"]["rules"]
     assert "encapsulation" in rules
     assert rules["encapsulation"] is None
+
+
+def test_nim_api_is_an_exported_routine_or_type():
+    """#12095: `*` publishes a declaration. A library type in use, a route and an exported value do not declare one."""
+    api = RULES["api"]
+    for src in (
+        "proc foo*(x: int) =",
+        "func `+`*(a, b: V): V =",
+        "  iterator items*[T](s: seq[T]): T =",
+        "template t*(x: untyped) =",
+        "  Request* = object",
+        "  Deque*[T] = object",
+        "  HashSet*[A] {.myShallow.} = object",
+        "type Node* = ref NodeObj",
+        "  Color* = distinct int",
+    ):
+        assert api.search(src), src
+    for src in (
+        "proc foo(x: int) =",
+        "  Request = object",
+        "  defaultInitialSize* = 4",
+        "let c = newHttpClient()",
+        "var s: AsyncHttpServer",
+        'get "/":',
+        "x = a * b",
+        "  objectCount* = 1",
+    ):
+        assert not api.search(src), src
+
+
+def test_nim_api_redos_immune():
+    payloads = ["proc " + "a" * 40000, "a" * 40000 + "*", "a*" + "[" * 40000, "a*" + " " * 40000, "a* {." + "x" * 40000]
+    assert_redos_immune_all([(RULES["api"], p) for p in payloads])

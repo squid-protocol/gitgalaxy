@@ -17753,9 +17753,9 @@
     "block_comment": "leak",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "newHttpClient",
+    "keyword": "proc run*(x: int): int =",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

@@ -4466,127 +4466,99 @@
   {
    "id": "a7ee0b8f66",
    "op": "LIT",
-   "line": 657,
+   "line": 599,
    "before": "DetCics.subfields(sub16, \"STAT\", f3_STATL, f6_STATA, null, null, CS);",
    "after": "DetCics.subfields(sub16, \"XTAT\", f3_STATL, f6_STATA, null, null, CS);",
    "verdict": "equivalent",
-   "reason": "DetCics.subfields records only a set attribute, colour or highlight byte (not X'00' or a space) and a length only of -1; ec.java_subfields (equivalence_cics.py:2956) drops the rest, and the compare keys the result by name. On this send every attribute byte of the field is X'00' or a space and its length is not -1 (no statement here sets it; RECEIVE only stores a length of 0 or more), so the subfield set is empty under either name: the rename cannot show. (RESET-SCREEN: no statement sets an attribute byte before the MAPONLY send; the map storage is its initial image, X'00' or spaces.)",
+   "reason": "Renames the STAT key in the subfields of RESET-SCREEN's SEND MAP('HXM1') MAPONLY, the only send that uses this list. IBM MAPONLY sends the map's constant defaults and no symbolic-map data, so no subfield of STAT reaches the screen; the compare drops subfields on MAPONLY.",
    "tried": [
-    "s2-attr-1byte-clear",
-    "s2-attr-1byte-entry",
-    "s2-attr-dto-first",
-    "s2-attr-dto-z",
-    "s2-attr-full-width",
-    "s2-attr-name-only-long",
-    "s2-attr-pf3"
+    "enter-nothing-sent",
+    "pa2-mapfail",
+    "pf5-nothing-sent"
    ]
   },
   {
    "id": "86c65a62ff",
    "op": "LIT",
-   "line": 659,
+   "line": 601,
    "before": "DetCics.subfields(sub16, \"BRITE\", f8_BRITEL, f11_BRITEA, null, null, CS);",
    "after": "DetCics.subfields(sub16, \"XRITE\", f8_BRITEL, f11_BRITEA, null, null, CS);",
    "verdict": "equivalent",
-   "reason": "DetCics.subfields records only a set attribute, colour or highlight byte (not X'00' or a space) and a length only of -1; ec.java_subfields (equivalence_cics.py:2956) drops the rest, and the compare keys the result by name. On this send every attribute byte of the field is X'00' or a space and its length is not -1 (no statement here sets it; RECEIVE only stores a length of 0 or more), so the subfield set is empty under either name: the rename cannot show. (RESET-SCREEN: no statement sets an attribute byte before the MAPONLY send; the map storage is its initial image, X'00' or spaces.)",
+   "reason": "Renames the BRITE key in the subfields of RESET-SCREEN's SEND MAP('HXM1') MAPONLY, the only send that uses this list. IBM MAPONLY sends the map's constant defaults and no symbolic-map data, so no subfield of BRITE reaches the screen; the compare drops subfields on MAPONLY.",
    "tried": [
-    "s2-attr-1byte-clear",
-    "s2-attr-1byte-entry",
-    "s2-attr-dto-first",
-    "s2-attr-dto-z",
-    "s2-attr-full-width",
-    "s2-attr-name-only-long",
-    "s2-attr-pf3"
+    "enter-nothing-sent",
+    "pa2-mapfail",
+    "pf5-nothing-sent"
    ]
   },
   {
    "id": "843a3f2aca",
    "op": "LIT",
-   "line": 663,
+   "line": 605,
    "before": "DetCics.subfields(sub16, \"SECRET\", f18_SECRETL, f21_SECRETA, null, null, CS);",
    "after": "DetCics.subfields(sub16, \"XECRET\", f18_SECRETL, f21_SECRETA, null, null, CS);",
    "verdict": "equivalent",
-   "reason": "DetCics.subfields records only a set attribute, colour or highlight byte (not X'00' or a space) and a length only of -1; ec.java_subfields (equivalence_cics.py:2956) drops the rest, and the compare keys the result by name. On this send every attribute byte of the field is X'00' or a space and its length is not -1 (no statement here sets it; RECEIVE only stores a length of 0 or more), so the subfield set is empty under either name: the rename cannot show. (RESET-SCREEN: no statement sets an attribute byte before the MAPONLY send; the map storage is its initial image, X'00' or spaces.)",
+   "reason": "Renames the SECRET key in the subfields of RESET-SCREEN's SEND MAP('HXM1') MAPONLY, the only send that uses this list. IBM MAPONLY sends the map's constant defaults and no symbolic-map data, so no subfield of SECRET reaches the screen; the compare drops subfields on MAPONLY.",
    "tried": [
-    "s2-attr-1byte-clear",
-    "s2-attr-1byte-entry",
-    "s2-attr-dto-first",
-    "s2-attr-dto-z",
-    "s2-attr-full-width",
-    "s2-attr-name-only-long",
-    "s2-attr-pf3"
+    "enter-nothing-sent",
+    "pa2-mapfail",
+    "pf5-nothing-sent"
    ]
   },
   {
    "id": "0553e2d072",
    "op": "LIT",
-   "line": 665,
+   "line": 607,
    "before": "DetCics.subfields(sub16, \"RAW\", f23_RAWL, f26_RAWA, null, null, CS);",
    "after": "DetCics.subfields(sub16, \"XAW\", f23_RAWL, f26_RAWA, null, null, CS);",
    "verdict": "equivalent",
-   "reason": "DetCics.subfields records only a set attribute, colour or highlight byte (not X'00' or a space) and a length only of -1; ec.java_subfields (equivalence_cics.py:2956) drops the rest, and the compare keys the result by name. On this send every attribute byte of the field is X'00' or a space and its length is not -1 (no statement here sets it; RECEIVE only stores a length of 0 or more), so the subfield set is empty under either name: the rename cannot show. (RESET-SCREEN: no statement sets an attribute byte before the MAPONLY send; the map storage is its initial image, X'00' or spaces.)",
+   "reason": "Renames the RAW key in the subfields of RESET-SCREEN's SEND MAP('HXM1') MAPONLY, the only send that uses this list. IBM MAPONLY sends the map's constant defaults and no symbolic-map data, so no subfield of RAW reaches the screen; the compare drops subfields on MAPONLY.",
    "tried": [
-    "s2-attr-1byte-clear",
-    "s2-attr-1byte-entry",
-    "s2-attr-dto-first",
-    "s2-attr-dto-z",
-    "s2-attr-full-width",
-    "s2-attr-name-only-long",
-    "s2-attr-pf3"
+    "enter-nothing-sent",
+    "pa2-mapfail",
+    "pf5-nothing-sent"
    ]
   },
   {
    "id": "863dcb7fc0",
    "op": "LIT",
-   "line": 667,
+   "line": 609,
    "before": "DetCics.subfields(sub16, \"BLINKY\", f28_BLINKYL, f31_BLINKYA, null, null, CS);",
    "after": "DetCics.subfields(sub16, \"XLINKY\", f28_BLINKYL, f31_BLINKYA, null, null, CS);",
    "verdict": "equivalent",
-   "reason": "DetCics.subfields records only a set attribute, colour or highlight byte (not X'00' or a space) and a length only of -1; ec.java_subfields (equivalence_cics.py:2956) drops the rest, and the compare keys the result by name. On this send every attribute byte of the field is X'00' or a space and its length is not -1 (no statement here sets it; RECEIVE only stores a length of 0 or more), so the subfield set is empty under either name: the rename cannot show. (RESET-SCREEN: no statement sets an attribute byte before the MAPONLY send; the map storage is its initial image, X'00' or spaces.)",
+   "reason": "Renames the BLINKY key in the subfields of RESET-SCREEN's SEND MAP('HXM1') MAPONLY, the only send that uses this list. IBM MAPONLY sends the map's constant defaults and no symbolic-map data, so no subfield of BLINKY reaches the screen; the compare drops subfields on MAPONLY.",
    "tried": [
-    "s2-attr-1byte-clear",
-    "s2-attr-1byte-entry",
-    "s2-attr-dto-first",
-    "s2-attr-dto-z",
-    "s2-attr-full-width",
-    "s2-attr-name-only-long",
-    "s2-attr-pf3"
+    "enter-nothing-sent",
+    "pa2-mapfail",
+    "pf5-nothing-sent"
    ]
   },
   {
    "id": "777669b767",
    "op": "LIT",
-   "line": 669,
+   "line": 611,
    "before": "DetCics.subfields(sub16, \"TWIDDLE\", f33_TWIDDLEL, f36_TWIDDLEA, null, null, CS);",
    "after": "DetCics.subfields(sub16, \"XWIDDLE\", f33_TWIDDLEL, f36_TWIDDLEA, null, null, CS);",
    "verdict": "equivalent",
-   "reason": "DetCics.subfields records only a set attribute, colour or highlight byte (not X'00' or a space) and a length only of -1; ec.java_subfields (equivalence_cics.py:2956) drops the rest, and the compare keys the result by name. On this send every attribute byte of the field is X'00' or a space and its length is not -1 (no statement here sets it; RECEIVE only stores a length of 0 or more), so the subfield set is empty under either name: the rename cannot show. (RESET-SCREEN: no statement sets an attribute byte before the MAPONLY send; the map storage is its initial image, X'00' or spaces.)",
+   "reason": "Renames the TWIDDLE key in the subfields of RESET-SCREEN's SEND MAP('HXM1') MAPONLY, the only send that uses this list. IBM MAPONLY sends the map's constant defaults and no symbolic-map data, so no subfield of TWIDDLE reaches the screen; the compare drops subfields on MAPONLY.",
    "tried": [
-    "s2-attr-1byte-clear",
-    "s2-attr-1byte-entry",
-    "s2-attr-dto-first",
-    "s2-attr-dto-z",
-    "s2-attr-full-width",
-    "s2-attr-name-only-long",
-    "s2-attr-pf3"
+    "enter-nothing-sent",
+    "pa2-mapfail",
+    "pf5-nothing-sent"
    ]
   },
   {
    "id": "46e640ed5d",
    "op": "LIT",
-   "line": 671,
+   "line": 613,
    "before": "DetCics.subfields(sub16, \"LEFTOVR\", f38_LEFTOVRL, f41_LEFTOVRA, null, null, CS);",
    "after": "DetCics.subfields(sub16, \"XEFTOVR\", f38_LEFTOVRL, f41_LEFTOVRA, null, null, CS);",
    "verdict": "equivalent",
-   "reason": "DetCics.subfields records only a set attribute, colour or highlight byte (not X'00' or a space) and a length only of -1; ec.java_subfields (equivalence_cics.py:2956) drops the rest, and the compare keys the result by name. On this send every attribute byte of the field is X'00' or a space and its length is not -1 (no statement here sets it; RECEIVE only stores a length of 0 or more), so the subfield set is empty under either name: the rename cannot show. (RESET-SCREEN: no statement sets an attribute byte before the MAPONLY send; the map storage is its initial image, X'00' or spaces.)",
+   "reason": "Renames the LEFTOVR key in the subfields of RESET-SCREEN's SEND MAP('HXM1') MAPONLY, the only send that uses this list. IBM MAPONLY sends the map's constant defaults and no symbolic-map data, so no subfield of LEFTOVR reaches the screen; the compare drops subfields on MAPONLY.",
    "tried": [
-    "s2-attr-1byte-clear",
-    "s2-attr-1byte-entry",
-    "s2-attr-dto-first",
-    "s2-attr-dto-z",
-    "s2-attr-full-width",
-    "s2-attr-name-only-long",
-    "s2-attr-pf3"
+    "enter-nothing-sent",
+    "pa2-mapfail",
+    "pf5-nothing-sent"
    ]
   },
   {

@@ -134,13 +134,14 @@
   {
    "id": "70021fa563",
    "op": "CON",
-   "line": 76,
+   "line": 85,
    "before": "private final Field f6_NAMEA = Field.alphanumeric(s_PCM1I, 14, 1, false);",
    "after": "private final Field f6_NAMEA = Field.alphanumeric(s_PCM1I, 15, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute NAMEA: bytes 14 and 15 only ever hold X'00' or a space, which SEND MAP reads as not set either way (solver-unobservable)",
+   "reason": "Map attribute NAMEA: the mutant reads byte 15 instead of byte 14. Byte 15 is the first data byte (NAMEO). PCWIZ sends this map only from SEND-STEP1, after MOVE LOW-VALUES TO PCM1O and a write to MSG1O only, so both bytes are X'00' (IBM SEND MAP: absent).",
    "tried": [
-    "solver-unobservable"
+    "enter-nothing-sent",
+    "pf7-nothing-sent"
    ]
   },
   {

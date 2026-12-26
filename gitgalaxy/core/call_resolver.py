@@ -2531,6 +2531,8 @@ _JS_IMPORT_OBJECT_PREFIX = "import object "
 _JS_EXPORT_FROM_PREFIX = "export from "
 _JS_EXPORT_LOCAL_PREFIX = "export local "
 _JsExports = dict[str, dict[str, tuple[str, str | None]]]
+# #11127: the receiver `require("./x").f()` is written on, as its expression chain spells it
+_JS_INLINE_REQUIRE = "require()"
 
 
 def _js_export_tables(parsed_files: list[dict[str, Any]], aliases: dict[str, dict[str, str]]) -> _JsExports:
@@ -2674,6 +2676,32 @@ def _js_imported_bare(
     if len(held) == 1:
         return "import", held[0]
     return ("none", None) if dead_end and not unknown and not held else None
+
+
+def _js_named_member(
+    named: Callable[[str], list[_Definition]], caller: _File, head: str, callee: str
+) -> tuple[str, _Definition | None] | None:
+    """#11127: `m.add()` / `require("./m").add()` read through the module's export table, so `add` may name another
+    function there (`exports.add = sum`). None where the imports and exports do not say."""
+    if head in caller.shadowed:
+        return None
+    held: list[_Definition] = []
+    outside = False
+    for exported, path in caller.js_imports.get(head, ()):
+        entries = caller.js_exports.get(path, {})
+        if head == _JS_INLINE_REQUIRE:
+            if exported != callee:
+                continue
+        elif exported != "*" and not (exported == "default" and "default" not in entries):
+            continue
+        elif callee not in entries:
+            continue  # a member under its own name is the namespace alias rung's
+        outside = outside or entries.get(callee, ("", ""))[1] is None
+        held.extend(_js_exported_functions(named, caller, path, callee, set()) or ())
+    held = list(dict.fromkeys(held))
+    if len(held) == 1:
+        return "import", held[0]
+    return ("none", None) if outside and not held else None
 
 
 # #10711: Node core modules whose calls hand out, and pass to their callbacks, Node's own objects
@@ -4522,6 +4550,16 @@ def resolve_calls(
                         if member is not None:
                             step_ = ("typed" if local else "qualified") if member[0] else "none"
                             return step_, member[1], q
+                    if _lang in ("javascript", "typescript") and _kind == "call" and q and _caller.js_imports:
+                        inline = q == "<expr>" and set(_expr_chains.get(_callee) or ()) == {_JS_INLINE_REQUIRE}
+
+                        def _exported(wanted: str, g: str = _group, lg: str = _lang) -> list[_Definition]:
+                            held = index.get((g, _key(wanted, lg)))
+                            return held.all.defs if held else []
+
+                        head = _JS_INLINE_REQUIRE if inline else q
+                        if (renamed := _js_named_member(_exported, _caller, head, _callee)) is not None:
+                            return renamed[0], renamed[1], q
                     if (
                         _lang in ("javascript", "typescript")
                         and q == "<expr>"

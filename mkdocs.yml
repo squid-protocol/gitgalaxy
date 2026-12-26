@@ -460,7 +460,7 @@ nav:
         - 'Test Coverage': "08-11-test-coverage.md"
         - 'Civil War (Tabs vs Spaces)': "08-12-civil-war.md"
         - 'Graveyard Detector': "08-13-graveyard-detector.md"
-        - 'API Exposure': "08-14-api-exposure.md"
+        - 'API Exposure': "08-14-api-exposure.md"  # gitleaks:allow (a menu label, not a key)
         - 'Concurrency Exposure': "08-15-concurrency-exposure.md"
         - 'State Flux Exposure': "08-16-state-flux-exposure.md"
         - 'Specification Alignment': "08-18-specification-alignment.md"

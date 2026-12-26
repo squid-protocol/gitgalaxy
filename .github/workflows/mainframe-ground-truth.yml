@@ -170,9 +170,11 @@ jobs:
         id: layout
         env:
           GH_TOKEN: ${{ github.token }}
+          STEPS_PLAN_OUTPUTS_MODE: ${{ steps.plan.outputs.mode }}
+          STEPS_SCANS_OUTPUTS_CACHE_HIT: ${{ steps.scans.outputs.cache-hit }}
         run: |
-          python3 tests/tools/ci_layout.py --event "$GITHUB_EVENT_NAME" --mode "${{ steps.plan.outputs.mode }}" \
-            --cache-hit "${{ steps.scans.outputs.cache-hit }}" --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
+          python3 tests/tools/ci_layout.py --event "$GITHUB_EVENT_NAME" --mode "${STEPS_PLAN_OUTPUTS_MODE}" \
+            --cache-hit "${STEPS_SCANS_OUTPUTS_CACHE_HIT}" --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
 
   ground-truth:
     needs: [tested-tree, plan, ground-truth-warm, ground-truth-part]
@@ -418,6 +420,8 @@ jobs:
         continue-on-error: true
         env:
           SELECT_TESTS: ${{ needs.plan.outputs.mode == 'select' && needs.plan.outputs.tests || '' }}  # #7963
+          MATRIX_PARTS: ${{ matrix.parts }}
+          MATRIX_GROUP: ${{ matrix.group }}
         run: |
           cd gitgalaxy
           if [ -n "$SELECT_TESTS" ]; then
@@ -425,7 +429,7 @@ jobs:
             PYTHONPATH="$PWD" python -m pytest --collect-only -q -p no:cacheprovider $SELECT_TESTS > "$RUNNER_TEMP/collected.txt"
           else
             PYTHONPATH="$PWD" python -m pytest --collect-only -q -p no:cacheprovider tests/cobol_mainframe/ \
-              --splits ${{ matrix.parts }} --splitting-algorithm least_duration --group ${{ matrix.group }} > "$RUNNER_TEMP/collected.txt"
+              --splits "${MATRIX_PARTS}" --splitting-algorithm least_duration --group "${MATRIX_GROUP}" > "$RUNNER_TEMP/collected.txt"
           fi
 
       - name: Scan the pinned corpora in parallel
@@ -461,7 +465,12 @@ jobs:
 
       - name: Record the layout (#5543)
         run: |
-          echo "ground-truth part ${{ matrix.shard }}: layout ${{ needs.plan.outputs.layout || 'calm' }}, warm job planned: ${{ needs.plan.outputs.warm || 'true' }}, scans cached: ${{ needs.plan.outputs.cache_hit || 'false' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "ground-truth part ${MATRIX_SHARD}: layout ${LAYOUT}, warm job planned: ${WARM}, scans cached: ${CACHE_HIT}" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
+          LAYOUT: ${{ needs.plan.outputs.layout || 'calm' }}
+          WARM: ${{ needs.plan.outputs.warm || 'true' }}
+          CACHE_HIT: ${{ needs.plan.outputs.cache_hit || 'false' }}
 
       - name: Full-corpus differential and answer-key tests
         env:
@@ -471,6 +480,8 @@ jobs:
           GITGALAXY_NIGHTLY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.plan.outputs.inventory == 'true') && '1' || '' }}
           OMP_NUM_THREADS: 1  # #4902: -n auto already uses every core; no BLAS threads on top
           GITGALAXY_TEST_TIMES: ${{ runner.temp }}/times-ground-truth-part-${{ matrix.group }}.json  # #5166: tests/conftest.py writes each test's seconds
+          MATRIX_PARTS: ${{ matrix.parts }}
+          MATRIX_GROUP: ${{ matrix.group }}
         run: |
           cd gitgalaxy
           # #4825: in parallel (~9 -> ~3 min); mainframe_corpus.scan locks
@@ -481,7 +492,7 @@ jobs:
             PYTHONPATH="$PWD" python -m pytest -q -n auto --durations=25 $SELECT_TESTS
           else
             PYTHONPATH="$PWD" python -m pytest -q -n auto --durations=25 tests/cobol_mainframe/ \
-              --splits ${{ matrix.parts }} --splitting-algorithm least_duration --group ${{ matrix.group }}
+              --splits "${MATRIX_PARTS}" --splitting-algorithm least_duration --group "${MATRIX_GROUP}"
           fi
 
       # #6730: main only (a PR's save is scoped to its ref, which nothing else reads); only on a miss
@@ -499,7 +510,9 @@ jobs:
       - name: Per-test time ratchet (#5166)
         run: |
           cd gitgalaxy
-          python tests/tools/time_ratchet.py check --times "$RUNNER_TEMP/times-ground-truth-part-${{ matrix.group }}.json"
+          python tests/tools/time_ratchet.py check --times "$RUNNER_TEMP/times-ground-truth-part-${MATRIX_GROUP}.json"
+        env:
+          MATRIX_GROUP: ${{ matrix.group }}
 
       - name: Upload this part's test times (#5166)
         if: always()

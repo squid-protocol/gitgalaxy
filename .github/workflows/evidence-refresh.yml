@@ -788,19 +788,23 @@ jobs:
         run: |
           cd gitgalaxy
           start=$(date +%s)
-          python tests/tools/proof_sweep.py --det-only --skip-db2 --jobs 4 --shard "${{ matrix.shard }}" \
+          python tests/tools/proof_sweep.py --det-only --skip-db2 --jobs 4 --shard "${MATRIX_SHARD}" \
             --no-ratchet --work "$RUNNER_TEMP/sweep" | tee "$RUNNER_TEMP/sweep.txt"
           echo "seconds: $(( $(date +%s) - start ))" >> "$RUNNER_TEMP/sweep.txt"
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
 
       - name: Summary
         if: always()
         run: |
           {
-            echo "## Det sweep, shard ${{ matrix.shard }} (#4744)"
+            echo "## Det sweep, shard ${MATRIX_SHARD} (#4744)"
             echo '```'
             grep -v '^ *$' "$RUNNER_TEMP/sweep.txt" 2>/dev/null | grep -v 'WARNING\|INFO' | tail -60 || echo "(no output)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
 
       - name: Keep this shard's results
         if: always()
@@ -964,13 +968,14 @@ jobs:
         shell: bash  # -eo pipefail: the refresh's exit status, not tee's
         env:
           KEYS: ${{ github.event.inputs.keys }}
+          MATRIX_SHARD: ${{ matrix.shard }}
         run: |
           cd gitgalaxy
           python tests/tools/generated_branch.py fetch tests/equivalence/evidence_receipts.json  # #8033, as the Db2 records
           start=$(date +%s)
           # the Db2 records are the db2 job's (#4733): no Db2 container here
           # shellcheck disable=SC2086 -- KEYS is a space-separated list on purpose
-          python tests/tools/evidence.py refresh --stale --receipts --skip-db2 --shard "${{ matrix.shard }}" --crucible ../cics-crucible \
+          python tests/tools/evidence.py refresh --stale --receipts --skip-db2 --shard "${MATRIX_SHARD}" --crucible ../cics-crucible \
             --work "$RUNNER_TEMP/evidence" $KEYS | tee "$RUNNER_TEMP/refresh.txt"
           echo "seconds: $(( $(date +%s) - start ))" >> "$RUNNER_TEMP/refresh.txt"
 
@@ -987,19 +992,23 @@ jobs:
             | while IFS= read -r -d '' f; do mkdir -p "$out/records/$(dirname "$f")"; cp "$f" "$out/records/$f"; done
           # #8033: this shard's receipts (git-ignored), outside records/, which takes evidence.json only
           if [ -f tests/equivalence/evidence_receipts.json ]; then
-            cp tests/equivalence/evidence_receipts.json "$out/receipts/shard-${{ strategy.job-index }}.json"
+            cp tests/equivalence/evidence_receipts.json "$out/receipts/shard-${STRATEGY_JOB_INDEX}.json"
           fi
           find "$out" -type f | sort
+        env:
+          STRATEGY_JOB_INDEX: ${{ strategy.job-index }}
 
       - name: Summary
         if: always()
         run: |
           {
-            echo "## Stale records, shard ${{ matrix.shard }} (#4744)"
+            echo "## Stale records, shard ${MATRIX_SHARD} (#4744)"
             echo '```'
             cat "$RUNNER_TEMP/refresh.txt" 2>/dev/null || echo "(no output)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
 
       - name: Keep this shard's records
         if: always()

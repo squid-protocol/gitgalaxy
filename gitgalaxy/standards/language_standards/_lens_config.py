@@ -135,6 +135,7 @@ LENS_CONFIG: LensConfig = {
         "MAINTAINERS",
         "POSTAMBLE",
         "README_BUFRLIB",
+        "PKG-INFO",
     },
     "DISQUALIFIERS": {
         "single_line_only": r"(?:^\s*using\s+namespace\b|^\s*public\s+(?:class|interface)\b|<\?php)",

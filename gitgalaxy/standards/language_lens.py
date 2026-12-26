@@ -537,7 +537,30 @@ _CLIST_MEMBER_SHAPES = (
     re.compile(r"&SYS[A-Z]{2,12}\b", re.I),
 )
 _CLIST_MEMBER_MIN_SHAPES = 2
-_PDS_MEMBER_EVIDENCE = {"cobol": _COBOL_MEMBER_BODY, "pli": _PLI_INCLUDE_BODY, "rexx": _REXX_EXEC_MARKER}
+# #11627: content evidence for an extensionless PDS member under a JCL library directory
+# (`PAYR.JCL/`, `PAYR.CNTL/`, `SYS1.PROCLIB/`, `PAYR.PROC/`). Matches a named JCL statement
+# card (`//PAYJOB JOB`, `//STEP1 EXEC`, `//SYSIN DD`, `//ASMLINK PROC`, `//STEP.DD DD`) or
+# an unnamed JCL card with unmistakable JCL operands (`// PEND`, `// EXEC PGM=...`,
+# `// DD DSN=...`, `// SET X=...`). Never matches C/JS `// comment` lines.
+_JCL_MEMBER_BODY = re.compile(
+    r"^//(?:"
+    r"[A-Z@#$][A-Z0-9@#$]{0,7}(?:\.[A-Z@#$][A-Z0-9@#$]{0,7})?[ \t]+"
+    r"(?:JOB|EXEC|DD|PROC|PEND|JCLLIB|INCLUDE|SET|OUTPUT|CNTL|ENDCNTL)\b"
+    r"|[ \t]+(?:PEND\b|EXEC[ \t]+(?:PGM|PROC)=|DD[ \t]+(?:DSN|DSNAME|DISP|SYSOUT|DUMMY|\*)"
+    r"|SET[ \t]+[A-Z@#$][A-Z0-9@#$]{0,7}=)"
+    r")",
+    re.M | re.I,
+)
+_PDS_MEMBER_EVIDENCE = {
+    "cobol": _COBOL_MEMBER_BODY,
+    "pli": _PLI_INCLUDE_BODY,
+    "rexx": _REXX_EXEC_MARKER,
+    "jcl": _JCL_MEMBER_BODY,
+}
+# #11627: cap the text scanned by extensionless multi-language lexical fallbacks,
+# matching `_capture_raw_signal`'s 50 KiB budget so large extensionless files do not
+# run 25-79 rulesets over megabytes of text.
+_LEXICAL_FALLBACK_SAMPLE_CHARS = 50 * 1024
 
 
 def _trampoline_interpreter(content: str) -> str:
@@ -1570,9 +1593,46 @@ class LanguageDetector:
                 return lid
             if lid == "clist" and self._clist_member_body(content):
                 return lid
-            if content and self._tier_3_lexical_scan(content, "", claimed_lang=lid)[0] == lid:
+            if content and self._pds_lexical_confirm(content, lid):
                 return lid
         return None
+
+    def _pds_lexical_confirm(self, content: str, lid: str) -> bool:
+        """#11627: True iff `lid` wins the extensionless Tier-3 lexical scan as `claimed_lang`.
+
+        Evaluates `lid` first: if `lid` is disqualified or fails `PROSE_BASELINE_SIGNAL`,
+        it cannot win, so we return False immediately without compiling or running the
+        other 70+ languages' rulesets. When `lid` does qualify, short-circuits as soon as
+        any competing language beats `lid` (matching `_tier_3_lexical_scan`'s stable tie-break).
+        """
+        scan_text = (
+            content[:_LEXICAL_FALLBACK_SAMPLE_CHARS] if len(content) > _LEXICAL_FALLBACK_SAMPLE_CHARS else content
+        )
+        loc = max(scan_text.count("\n") + 1, 1)
+        content_len = len(scan_text)
+        disqualified_families: dict[str, bool] = {}
+        rx_cache: dict[int, int] = {}
+
+        target_score = self._score_lexical_candidate(
+            lid, scan_text, loc, content_len, lid, None, disqualified_families, rx_cache
+        )
+        if target_score is None or target_score < self.thresholds.get("PROSE_BASELINE_SIGNAL", 3.0):
+            return False
+
+        seen_target = False
+        for other in self.languages:
+            if other == lid:
+                seen_target = True
+                continue
+            other_score = self._score_lexical_candidate(
+                other, scan_text, loc, content_len, lid, None, disqualified_families, rx_cache
+            )
+            if other_score is None:
+                continue
+            # Preserve sorted(..., reverse=True) stability: an earlier key wins ties.
+            if (not seen_target and other_score >= target_score) or other_score > target_score:
+                return False
+        return True
 
     def _ordinary_dir_member_lang(self, file_path: str | Path, content: str) -> str | None:
         """#8111: `cobol` for an extensionless COPY member in a directory with no library qualifier (`src/ASTRO`).
@@ -1751,6 +1811,79 @@ class LanguageDetector:
                 return lid
         return None
 
+    def _score_lexical_candidate(
+        self,
+        lid: str,
+        content: str,
+        loc: int,
+        content_len: int,
+        claimed_lang: str,
+        gravity_lang: str | None,
+        disqualified_families: dict[str, bool],
+        rx_cache: dict[int, int],
+    ) -> float | None:
+        """Scores a single candidate language for `_tier_3_lexical_scan`, or None if disqualified."""
+        data = self.languages.get(lid, {})
+        family = data.get("lexical_family")
+
+        # Syntax Disqualification Phase (memoized per lexical family)
+        if family in self.DISQUALIFIERS:
+            is_disq = disqualified_families.get(family)
+            if is_disq is None:
+                is_disq = bool(self.DISQUALIFIERS[family].search(content))
+                disqualified_families[family] = is_disq
+            if is_disq:
+                return None
+
+        raw_score = 0.0
+        rules = data.get("rules", {})
+
+        for rule_name, regex in rules.items():
+            # #1209: underscore-prefixed keys are metadata, not scannable
+            # rules (e.g. `_args_arrow_count_groups`, a plain set consumed
+            # directly by detector.py's args-counter) -- same convention
+            # `coding_analysis` already uses. Skipping them here avoids a
+            # caught-but-noisy AttributeError on `.findall()` every scan.
+            if rule_name.startswith("_") or not regex:
+                continue
+            rx_id = id(regex)
+            cached = rx_cache.get(rx_id)
+            if cached is not None:
+                c = cached
+            else:
+                try:
+                    c = len(regex.findall(content))
+                    if c > content_len:
+                        c = 0  # Prevents runaway overlaps
+                except Exception as e:
+                    self.logger.debug(f"Rule regex evaluation failed for '{lid}', skipping this rule: {e}")
+                    c = 0
+                rx_cache[rx_id] = c
+            raw_score += c * 10.0
+
+        # Apply Ecosystem Consensus Boost
+        if lid == gravity_lang:
+            raw_score *= 1.25
+
+        # Claimed Language Boost: reinforces the tentative ID already
+        # established by extension-tier classification, mirroring the
+        # gravity_lang consensus treatment above.
+        if lid == claimed_lang:
+            raw_score *= 1.25
+
+        # Comment Delimiter Bonus
+        family_key = data.get("lexical_family", "standard_block")
+        delims = self.lexical_heuristics.get("lexical_families", {}).get(family_key, {}).get("delimiters", [])
+        for d in delims:
+            if d in content:
+                raw_score += 15.0
+
+        # Historic Language Handicaps
+        if lid in ("abap", "fortran", "cobol"):
+            raw_score *= 0.4
+
+        return raw_score / math.log1p(loc)
+
     def _tier_3_lexical_scan(
         self,
         content: str,
@@ -1800,59 +1933,23 @@ class LanguageDetector:
         if not candidates:
             return "undeterminable", 0.0
 
-        loc = max(content.count("\n") + 1, 1)
-        content_len = len(content)
+        scan_text = (
+            content[:_LEXICAL_FALLBACK_SAMPLE_CHARS]
+            if (not ext and len(content) > _LEXICAL_FALLBACK_SAMPLE_CHARS)
+            else content
+        )
+        loc = max(scan_text.count("\n") + 1, 1)
+        content_len = len(scan_text)
+        disqualified_families: dict[str, bool] = {}
+        rx_cache: dict[int, int] = {}
         scores = {}
 
         for lid in candidates:
-            data = self.languages.get(lid, {})
-            family = data.get("lexical_family")
-
-            # Syntax Disqualification Phase
-            if family in self.DISQUALIFIERS and self.DISQUALIFIERS[family].search(content):
-                continue
-
-            raw_score = 0.0
-            rules = data.get("rules", {})
-
-            for rule_name, regex in rules.items():
-                # #1209: underscore-prefixed keys are metadata, not scannable
-                # rules (e.g. `_args_arrow_count_groups`, a plain set consumed
-                # directly by detector.py's args-counter) -- same convention
-                # `coding_analysis` already uses. Skipping them here avoids a
-                # caught-but-noisy AttributeError on `.findall()` every scan.
-                if rule_name.startswith("_") or not regex:
-                    continue
-                try:
-                    c = len(regex.findall(content))
-                    if c > content_len:
-                        c = 0  # Prevents runaway overlaps
-                    raw_score += c * 10.0
-                except Exception as e:
-                    self.logger.debug(f"Rule regex evaluation failed for '{lid}', skipping this rule: {e}")
-
-            # Apply Ecosystem Consensus Boost
-            if lid == gravity_lang:
-                raw_score *= 1.25
-
-            # Claimed Language Boost: reinforces the tentative ID already
-            # established by extension-tier classification, mirroring the
-            # gravity_lang consensus treatment above.
-            if lid == claimed_lang:
-                raw_score *= 1.25
-
-            # Comment Delimiter Bonus
-            family_key = data.get("lexical_family", "standard_block")
-            delims = self.lexical_heuristics.get("lexical_families", {}).get(family_key, {}).get("delimiters", [])
-            for d in delims:
-                if d in content:
-                    raw_score += 15.0
-
-            # Historic Language Handicaps
-            if lid in ("abap", "fortran", "cobol"):
-                raw_score *= 0.4
-
-            scores[lid] = raw_score / math.log1p(loc)
+            score = self._score_lexical_candidate(
+                lid, scan_text, loc, content_len, claimed_lang, gravity_lang, disqualified_families, rx_cache
+            )
+            if score is not None:
+                scores[lid] = score
 
         if not scores:
             return "undeterminable", 0.0
@@ -1909,8 +2006,16 @@ class LanguageDetector:
                 )
                 return "undeterminable", 0.0
 
-        loc = max(coding_loc, 1)
-        content_len = len(content)
+        # #11627: cap the text scanned by Tier 4 discovery to `_LEXICAL_FALLBACK_SAMPLE_CHARS`,
+        # matching `_capture_raw_signal`'s 50 KiB budget. Recompute `loc` on the capped slice so
+        # density (`regex_hits / loc`) remains normalized to the scanned window.
+        if len(content) > _LEXICAL_FALLBACK_SAMPLE_CHARS:
+            scan_text = content[:_LEXICAL_FALLBACK_SAMPLE_CHARS]
+            loc = max(scan_text.count("\n") + 1, 1)
+        else:
+            scan_text = content
+            loc = max(coding_loc, 1)
+        content_len = len(scan_text)
 
         # =========================================================================
         # PHASE 1: Comment Family Isolation
@@ -1921,16 +2026,16 @@ class LanguageDetector:
         if lexical_families:
             for fam_key, fam_data in lexical_families.items():
                 delims = fam_data.get("delimiters", [])
-                family_scores[fam_key] = sum(content.count(d) for d in delims)
+                family_scores[fam_key] = sum(scan_text.count(d) for d in delims)
         else:
             # Fallback for the 5 standardized lexical families if not externally defined
             xml_delim = "<" + "!--"
             family_scores = {
-                "standard_block": content.count("//") + content.count("/*") + content.count("--"),
-                "recursive_block": content.count("//") + content.count("/*"),
-                "line_exclusive": content.count("#") + content.count(";"),
-                "block_exclusive": content.count(xml_delim),
-                "positional_anchored": content.count("*>") + content.count("!"),
+                "standard_block": scan_text.count("//") + scan_text.count("/*") + scan_text.count("--"),
+                "recursive_block": scan_text.count("//") + scan_text.count("/*"),
+                "line_exclusive": scan_text.count("#") + scan_text.count(";"),
+                "block_exclusive": scan_text.count(xml_delim),
+                "positional_anchored": scan_text.count("*>") + scan_text.count("!"),
             }
 
         # lambda, not family_scores.get -- same overload-resolution issue as
@@ -1956,12 +2061,18 @@ class LanguageDetector:
         # =========================================================================
         # PHASE 2: Heuristic Disqualification (The Blacklist)
         # =========================================================================
+        disqualified_families: dict[str, bool] = {}
         surviving_candidates = []
         for lid in candidates:
             family_key = self.languages.get(lid, {}).get("lexical_family")
-            if family_key in self.DISQUALIFIERS and self.DISQUALIFIERS[family_key].search(content):
-                self.logger.debug(f"Tier 4 [Phase 2]: Pruning '{lid}' via Heuristic Blacklist.")
-                continue  # Pruned by specific anti-patterns
+            if family_key in self.DISQUALIFIERS:
+                is_disq = disqualified_families.get(family_key)
+                if is_disq is None:
+                    is_disq = bool(self.DISQUALIFIERS[family_key].search(scan_text))
+                    disqualified_families[family_key] = is_disq
+                if is_disq:
+                    self.logger.debug(f"Tier 4 [Phase 2]: Pruning '{lid}' via Heuristic Blacklist.")
+                    continue  # Pruned by specific anti-patterns
             surviving_candidates.append(lid)
 
         if not surviving_candidates:
@@ -1974,6 +2085,7 @@ class LanguageDetector:
         # PHASE 3: Structural Density Scan
         # =========================================================================
         density_scores = {}
+        rx_cache: dict[int, int] = {}
 
         for lid in surviving_candidates:
             regex_hits: float = 0  # float: the abap handicap below multiplies by 0.7
@@ -1984,27 +2096,36 @@ class LanguageDetector:
                 if rule_name.startswith("_") or not regex:
                     continue
 
+                rx_id = id(regex)
+                cached = rx_cache.get(rx_id)
+                if cached is not None:
+                    regex_hits += cached
+                    continue
+
                 # ---> DEFENSIVE GUARD: REGEX BACKTRACKING PREVENTION <---
                 # Aborts execution on extremely greedy, non-terminating patterns
                 # that would lock the CPU during multi-line heuristic scanning.
                 raw_pat = getattr(regex, "pattern", str(regex))
                 clean_pat = raw_pat.replace("(?i)", "").replace("(?m)", "").replace("(?s)", "").strip()
                 if clean_pat in ("", "()", "(?:)", "^", "$"):
+                    rx_cache[rx_id] = 0
                     continue
 
                 try:
                     if hasattr(regex, "findall"):
-                        hits = len(regex.findall(content))
+                        hits = len(regex.findall(scan_text))
                     else:
-                        hits = len(re.findall(str(regex), content))
+                        hits = len(re.findall(str(regex), scan_text))
 
                     # Safety clamp: Regex hits cannot exceed total string length
                     if hits > content_len and content_len > 0:
                         hits = 0
 
+                    rx_cache[rx_id] = hits
                     regex_hits += hits
                 except Exception as e:
                     self.logger.debug(f"Rule regex evaluation failed for '{lid}', skipping this rule: {e}")
+                    rx_cache[rx_id] = 0
 
             # ---> HEURISTIC BOOST: C/C++ Macro Execution <---
             family_key = self.languages.get(lid, {}).get("lexical_family")
@@ -2012,7 +2133,7 @@ class LanguageDetector:
                 macro_hits = len(
                     re.findall(
                         r"^\s*#(?:define|ifdef|ifndef|endif|include|pragma|if)\b",
-                        content,
+                        scan_text,
                         re.M,
                     )
                 )

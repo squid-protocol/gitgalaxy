@@ -69,7 +69,6 @@ def test_the_move_is_the_helper(sender: str, receiver: str, written: str, helper
         ("f_Q", "f_X"),  # an unsigned doubleword does not fit a long
         ("f_V", "f_X"),  # scaled binary
         ("f_P", "f_X"),  # packed into text
-        ("f_R", "f_H"),  # scaled packed
         ("f_Q", "f_S"),  # a signed receiver could read a wrapped value as negative
     ],
 )

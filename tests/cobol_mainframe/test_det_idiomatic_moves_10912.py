@@ -173,7 +173,6 @@ def test_a_number_from_a_literal_is_put_raw_as_its_digits(sender: str, receiver:
         "Cobol.move(f_P, f_A, CS);",
         "Cobol.move(f_P, f_G, CS);",
         "Cobol.move(f_Z, f_SZ, CS);",
-        "Cobol.move(f_Z, f_WJ, CS);",
     ],
 )
 def test_a_converting_move_keeps_the_runtime(call: str) -> None:
@@ -295,8 +294,6 @@ def test_a_copy_through_an_inline_view_is_put_raw(call: str, plain: str) -> None
 @pytest.mark.parametrize(
     "call",
     [
-        f"Cobol.move({V2}, {V4J}, CS);",
-        f"Cobol.move(f_T, {V4J}, CS);",
         "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(s, 0, len, false), CS);",
         f"Cobol.move(f_A, {V4}, CS, order);",
     ],
@@ -338,6 +335,26 @@ def test_a_runtime_length_sender_is_cut_or_padded(sender: str, receiver: str, wi
     java = f"class S {{\n{_java(f'Cobol.move({sender}, {receiver}, CS);')}}}\n"
     plain = f"{receiver}.putRaw(spacePadded({sender}.raw(), {width}));"
     assert I.plain_byte_copy(java) == (f"class S {{\n{_java(plain)}{I._SPACE_PADDED_HELPER}}}\n", 1)
+
+
+@pytest.mark.parametrize(
+    "sender, receiver, width",
+    [
+        ("f_T.ref(1, Integer.valueOf(n))", "f_J", 4),  # COADM01C / COMEN01C: OPTIONI(1:WS-IDX) into JUST RIGHT
+        ("f_T", "f_J", 4),
+        ("f_S", "f_J", 4),
+        ("f_Z.ref(2, null)", "f_J", 4),
+        ("f_T", "Field.alphanumeric(s, 0, 4, true)", 4),
+        ("f_S", "f_WJ", 40),
+        ("f_Z", "f_WJ", 40),
+        (V2, V4J, 4),
+        ("f_T", V4J, 4),
+    ],
+)
+def test_another_width_into_a_justified_receiver_is_put_raw_right(sender: str, receiver: str, width: int) -> None:
+    java = f"class S {{\n{_java(f'Cobol.move({sender}, {receiver}, CS);')}}}\n"
+    plain = f"{receiver}.putRaw(justifiedRight({sender}.raw(), {width}));"
+    assert I.plain_byte_copy(java) == (f"class S {{\n{_java(plain)}{I._JUSTIFIED_RIGHT_HELPER}}}\n", 1)
 
 
 @pytest.mark.parametrize(
@@ -527,8 +544,6 @@ def test_other_string_moves_keep_the_runtime(call: str) -> None:
 @pytest.mark.parametrize(
     "call",
     [
-        "Cobol.move(f_T, f_J, CS);",
-        "Cobol.move(f_T, Field.alphanumeric(s, 0, 4, true), CS);",
         'Cobol.move("A\\nB", f_A, CS);',
         'Cobol.move("AB", f_Z, CS);',
         'Cobol.move("AB", f_E, CS);',
@@ -542,7 +557,6 @@ def test_other_string_moves_keep_the_runtime(call: str) -> None:
         "Cobol.move(f_A, pack_g(), CS);",
         "Cobol.move(f_Z, f_T.ref(1, Integer.valueOf(n)), CS);",  # a number into a runtime length
         "Cobol.move(pack_g(), f_T.ref(1, Integer.valueOf(n)), CS);",
-        "Cobol.move(f_A.ref(1, Integer.valueOf(n)), f_J, CS);",  # JUSTIFIED
         "Cobol.move(f_A.ref(1, Integer.valueOf(n)), f_Z, CS);",
         "Cobol.move(pack_g(), f_T.at(Cobol.toInt(f_Z), 4), CS);",
         "Cobol.move(pack_g(), Field.alphanumeric(s, 0, 4, false), CS);",
@@ -669,6 +683,8 @@ __HELPERS__
         return Field.zoned(s, off, digits, scale, signed, false, false);
     }
 
+    static Field j(Storage s, int off, int len) { return Field.alphanumeric(s, off, len, true); }
+
     static Field v(Storage s, int off, int len) {
         Field g = Field.group(s, 8, 32);
         return Field.alphanumeric(g.storage(), g.offset() + off, len, false);
@@ -723,6 +739,23 @@ __HELPERS__
                                     (s, CS) -> putPadded(x(s, at, 14).ref(1, Integer.valueOf(n)), text.getBytes(CS), CS));
                         }
                     }
+                }
+                for (int n : new int[] {0, 1, 3, 4, 5, 12}) {
+                    for (int at : new int[] {0, 2, 8}) {
+                        same("justified runtime sender " + n + " " + at, start, cs,
+                                (s, CS) -> Cobol.move(x(s, 2, 14).ref(1, Integer.valueOf(n)), j(s, at, 4), CS),
+                                (s, CS) -> j(s, at, 4).putRaw(
+                                        justifiedRight(x(s, 2, 14).ref(1, Integer.valueOf(n)).raw(), 4, CS)));
+                    }
+                }
+                for (int at : new int[] {0, 4, 8}) {
+                    same("justified wider " + at, start, cs, (s, CS) -> Cobol.move(x(s, 2, 12), j(s, at, 4), CS),
+                            (s, CS) -> j(s, at, 4).putRaw(justifiedRight(x(s, 2, 12).raw(), 4, CS)));
+                    same("justified narrower " + at, start, cs, (s, CS) -> Cobol.move(x(s, 2, 2), j(s, at, 8), CS),
+                            (s, CS) -> j(s, at, 8).putRaw(justifiedRight(x(s, 2, 2).raw(), 8, CS)));
+                    same("justified number " + at, start, cs,
+                            (s, CS) -> Cobol.move(z(s, 2, 2, 0, false), j(s, at, 4), CS),
+                            (s, CS) -> j(s, at, 4).putRaw(justifiedRight(z(s, 2, 2, 0, false).raw(), 4, CS)));
                 }
                 same("views", start, cs,
                         (s, CS) -> Cobol.move(x(s, 0, 4).at(2, 4), x(s, 16, 12).ref(3, Integer.valueOf(4)), CS),
@@ -933,7 +966,8 @@ def test_the_runtime_writes_the_same_bytes(tmp_path) -> None:
     padded = I._SPACE_PADDED_HELPER.replace("int width)", "int width, Charset CS)")  # a service's CS is a field
     put = I._PUT_PADDED_HELPER.replace("byte[] sender)", "byte[] sender, Charset CS)")
     put = put.replace("to.length())", "to.length(), CS)")
-    harness = HARNESS.replace("__HELPERS__", padded + put + I._HIGH_VALUES_HELPER + I._PACKED_ZERO_HELPER)
+    justified = I._JUSTIFIED_RIGHT_HELPER.replace("int width)", "int width, Charset CS)")
+    harness = HARNESS.replace("__HELPERS__", padded + put + justified + I._HIGH_VALUES_HELPER + I._PACKED_ZERO_HELPER)
     (tmp_path / "Diff.java").write_text(harness, encoding="utf-8")
     out = tmp_path / "out"
     subprocess.run(

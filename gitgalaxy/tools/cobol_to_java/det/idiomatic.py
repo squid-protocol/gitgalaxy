@@ -17,7 +17,8 @@ Four semantics-preserving passes that make generated Java read and classify like
    left-aligned receiver, is ``putRaw`` of the sender's bytes (a shorter sender's space-padded by the ``spacePadded``
    helper the pass adds). A reference modification whose length is only known at run time is cut or padded by that
    helper as a sender, and by ``putPadded`` as a receiver. So is a MOVE between DISPLAY numbers of one shape held in
-   two storages.
+   two storages. A MOVE of another width into a ``JUSTIFIED RIGHT`` item is ``putRaw`` of the ``justifiedRight``
+   helper: the sender's last bytes, space-padded on the left.
 8. ``plain_literal_move`` (#10912, #11689): a MOVE of a printable ASCII literal into an alphanumeric, alphabetic or
    group item is ``putRaw`` of the padded/truncated literal's bytes; of digits or a non-negative number into a DISPLAY
    number, ``putRaw`` of its zero-filled digits with a positive sign (separate or overpunched).
@@ -976,6 +977,15 @@ _PUT_PADDED_HELPER = """
         to.putRaw(spacePadded(sender, to.length()));
     }
 """
+_JUSTIFIED_RIGHT_HELPER = """
+    /** A MOVE into a JUSTIFIED RIGHT item: the sender's last bytes, space-padded on the left to the receiver's width. */
+    private static byte[] justifiedRight(byte[] sender, int width) {
+        byte[] out = " ".repeat(width).getBytes(CS);
+        int kept = Math.min(sender.length, width);
+        System.arraycopy(sender, sender.length - kept, out, width - kept, kept);
+        return out;
+    }
+"""
 _HIGH_VALUES_HELPER = """
     /** HIGH-VALUES: X'FF' to the receiver's width, in every code page. */
     private static byte[] highValues(int width) {
@@ -1054,12 +1064,15 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
     Also two declared DISPLAY numbers of one shape (digits, scale, sign and its place) in two of the class's own
     storages: the runtime copies those bytes without reading them (RT-CBL-MOVE-SAME-ZONED-SHAPE).
 
+    Into a JUSTIFIED RIGHT ``b`` of another or a run-time width it is ``justifiedRight(a.raw(), width)``: the sender's
+    last bytes, space-padded on the left, as the runtime writes them.
+
     At equal widths (any JUSTIFIED) or into a non-JUSTIFIED receiver, ``putRaw`` of the (padded) sender writes those
     bytes. ``raw()`` copies first, so overlapping operands behave as before. A subscript outside the storage, which IBM
     leaves undefined, may throw without the runtime's part copy
     (as may a negative reference-modification length). Exact from the code alone, so it needs no rule
     telemetry. Anything else (a literal, a signed or scaled number into an alphanumeric item, a packed or binary item,
-    unequal or runtime widths into a JUSTIFIED receiver, a number into a runtime length, unknown widths) is kept."""
+    a number into a runtime length, unknown widths) is kept."""
     info = _ref_info(java)
     lines = java.splitlines()
     groups = {m[1] for m in map(_SIZED_DECL.match, lines) if m and " = Field.group(" in m[0]}
@@ -1067,10 +1080,10 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
     digit_text = sized | {name: digits for name, (digits, scale) in _digit_items(java).items() if scale == 0}
     any_bytes = sized | _byte_widths(java)
     zoned, zoned_copies = _zoned_items(java), _own_zoned_copy(java)
-    padded = put_padded = False
+    padded = put_padded = justified = False
 
     def plain(args: list[str]) -> str | None:
-        nonlocal padded, put_padded
+        nonlocal padded, put_padded, justified
         sender, receiver = args[0], args[1]
         s_base, r_base = _OPERAND_BASE.match(sender), _OPERAND_BASE.match(receiver)
         own_copy = s_base and r_base and (s_base[0], r_base[0]) in zoned_copies
@@ -1087,7 +1100,8 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
         r_width, r_just = r_spec
         if s_spec and s_spec[0] < 0:
             if r_just:
-                return None
+                justified = True
+                return f"{receiver}.putRaw(justifiedRight({sender}.raw(), {r_width}))"
             padded = True
             return f"{receiver}.putRaw(spacePadded({sender}.raw(), {r_width}))"
         s_width = s_spec[0] if s_spec else 0
@@ -1097,8 +1111,11 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
                 receiver.startswith("Field.group(") or (base is not None and base[0] in groups)
             )
             s_width = _operand_width(sender, any_bytes if to_group else digit_text) or 0
-        if s_width <= 0 or (s_width != r_width and r_just):
+        if s_width <= 0:
             return None
+        if s_width != r_width and r_just:
+            justified = True
+            return f"{receiver}.putRaw(justifiedRight({sender}.raw(), {r_width}))"
         if s_width < r_width:
             padded = True
             return f"{receiver}.putRaw(spacePadded({sender}.raw(), {r_width}))"
@@ -1109,6 +1126,8 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
         java = _add_space_padded(java)
     if put_padded:
         java = _add_put_padded(java)
+    if justified:
+        java = _add_helper(java, _JUSTIFIED_RIGHT_HELPER)
     return java, count
 
 

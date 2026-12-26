@@ -73,10 +73,8 @@ id = "IMP-PL-007"
 kind = "import"
 title = "require of a quoted file path"
 shape = "import:require+string"
-status = "gap"
-issue = 10716
+status = "supported"
 expect = ["main.pl -> lib/helper.pl"]
-observed = []
 [case.files]
 "main.pl" = "require \"lib/helper.pl\";\n"
 "lib/helper.pl" = "sub help { return 1; }\n1;\n"
@@ -86,10 +84,8 @@ id = "IMP-PL-008"
 kind = "import"
 title = "do runs a named file"
 shape = "import:do-file+string"
-status = "gap"
-issue = 10716
+status = "supported"
 expect = ["main.pl -> lib/helper.pl"]
-observed = []
 [case.files]
 "main.pl" = "do \"lib/helper.pl\";\n"
 "lib/helper.pl" = "sub help { return 1; }\n1;\n"
@@ -621,10 +617,8 @@ id = "IMP-PL-025"
 kind = "import"
 title = "require of a quoted path inside BEGIN"
 shape = "import:require+in-phaser+string"
-status = "gap"
-issue = 10716
+status = "supported"
 expect = ["main.pl -> lib/App/Helper.pm"]
-observed = []
 [case.files]
 "main.pl" = "BEGIN { require 'App/Helper.pm'; }\n"
 "lib/App/Helper.pm" = "package App::Helper;\nsub help { return 1; }\n1;\n"
@@ -861,3 +855,43 @@ observed = []
 [case.files]
 "main.pl" = "use base Helper;\n"
 "lib/Helper.pm" = "package Helper;\nsub help { return 1; }\n1;\n"
+
+[[case]]
+id = "IMP-PL-047"
+kind = "import"
+title = "a require of a file path that is absent names no module of the same stem"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.pl" = '''
+require "lib/helper.pl";
+'''
+"lib/helper.pm" = "1;\n"
+
+[[case]]
+id = "IMP-PL-048"
+kind = "import"
+title = "a do method call runs no file"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.pl" = '''
+my $dbh = shift;
+$dbh->do("lib/helper.pl");
+'''
+"lib/helper.pl" = "1;\n"
+
+[[case]]
+id = "IMP-PL-049"
+kind = "import"
+title = "a concatenated require path names no file"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"main.pl" = '''
+require "lib/helper.pl" . $suffix;
+'''
+"lib/helper.pl" = "1;\n"

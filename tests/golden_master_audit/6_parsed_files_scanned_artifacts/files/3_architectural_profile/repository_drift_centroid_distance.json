@@ -3506,7 +3506,7 @@
       "powershell/roslyn/build-utils.ps1": 6.468,
       "powershell/roslyn/build.ps1": 7.451,
       "powershell/roslyn/check-channel-consistency.ps1": 6.14,
-      "powershell/roslyn/check-for-loc-changes.ps1": 7.144,
+      "powershell/roslyn/check-for-loc-changes.ps1": 7.12,
       "powershell/roslyn/cleanup_perf.ps1": 5.406,
       "powershell/roslyn/common__build.ps1": 7.832,
       "powershell/roslyn/configure-sdl-tool.ps1": 5.08,

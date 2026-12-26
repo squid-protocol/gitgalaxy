@@ -1413,17 +1413,83 @@ def _edited_receiver(receiver: str, declared: dict[str, str]) -> tuple[int, str,
     return int(args[2]), args[3][1:-1], args[4] == "true"
 
 
+# A declared COMP-1 / COMP-2 item; the flag is true for the long (COMP-2) format.
+_HFP_DECL = re.compile(r"^    private final Field (\w+) = Field\.hfp\([\w.]+(?:\(\))?, \d+, (true|false)\);")
+
+
+def _hfp_items(java: str) -> dict[str, bool]:
+    """Whether each declared floating-point item is long."""
+    return {m[1]: m[2] == "true" for m in map(_HFP_DECL.match, java.splitlines()) if m}
+
+
+def _hfp_receiver(operand: str, declared: dict[str, bool]) -> bool | None:
+    """Whether a COMP-1 / COMP-2 item, declared or inline, with optional ``.at(...)``, is long; None for anything else."""
+    if operand.startswith("Field.hfp("):
+        start = len("Field.hfp(")
+        end = _past_closing_paren(operand, start)
+        args = None if end is None else _split_top_level_args(operand[start : end - 1])
+        if end is None or args is None or len(args) != 3 or args[2] not in ("true", "false"):
+            return None
+        long, pos = args[2] == "true", end
+    else:
+        base = _OPERAND_BASE.match(operand)
+        if base is None or base[0] not in declared:
+            return None
+        long, pos = declared[base[0]], base.end()
+    while pos < len(operand):
+        end = _past_closing_paren(operand, pos + len(".at(")) if operand.startswith(".at(", pos) else None
+        if end is None:
+            return None
+        pos = end
+    return long
+
+
+# A declared packed or binary item's decimal places.
+_PACKED_BINARY_SCALE = re.compile(
+    r"^    private final Field (\w+) = Field\.(?:packed|binary)\([\w.]+(?:\(\))?, \d+, \d+, (\d+), "
+)
+
+
+def _fixed_scale(
+    receiver: str,
+    zoned: dict[str, tuple[int, int, bool, bool, bool]],
+    numeric: dict[str, tuple[str, int, bool]],
+    scales: dict[str, int],
+) -> int | None:
+    """The decimal places of a DISPLAY, packed or binary number; None for anything else."""
+    if (display := _zoned_receiver(receiver, zoned)) is not None:
+        return display[1]
+    if _packed_binary_receiver(receiver, numeric) is None:
+        return None
+    if receiver.startswith(("Field.packed(", "Field.binary(")):
+        start = len("Field.packed(")
+        end = _past_closing_paren(receiver, start)
+        args = None if end is None else _split_top_level_args(receiver[start : end - 1])
+        return int(args[3]) if args is not None and args[3].isdigit() else None
+    base = _OPERAND_BASE.match(receiver)
+    return None if base is None else scales.get(base[0])
+
+
+def _add_hfp_import(java: str) -> str:
+    """``java`` importing the floating-point runtime, where a rewrite is its first use."""
+    if "cobolrt.Hfp;" in java:
+        return java
+    return re.sub(r"(?m)^import ([\w.]+)\.cobolrt\.Cobol;\n", r"\g<0>import \1.cobolrt.Hfp;\n", java, count=1)
+
+
 def _deedit_shape(sender: str, declared: dict[str, str]) -> str | None:
-    """The Java regex of the text a numeric-edited ``sender`` of 9's (a fixed leading plus and a point allowed) holds
-    when its bytes are the number it shows, or None for any other sender or PICTURE."""
+    """The Java regex of the text a numeric-edited ``sender`` of 9's (a point allowed, and either a fixed leading plus
+    or leading Z's) holds when its bytes are the number it shows, or None for any other sender or PICTURE."""
     spec = _edited_receiver(sender, declared)
     if spec is None:
         return None
     pic = _expanded_picture(spec[1])
-    m = re.fullmatch(r"(\+?)(9+)(?:\.(9+))?", pic)
+    m = re.fullmatch(r"(\+?|Z*)(9+)(?:\.(9+))?", pic)
     if m is None or len(pic) != spec[0]:
         return None
     point = f"\\\\.[0-9]{{{len(m[3])}}}" if m[3] else ""
+    if m[1].startswith("Z"):
+        return f" {{0,{len(m[1])}}}[0-9]+" + point
     return ("[+-]" if m[1] else "") + f"[0-9]{{{len(m[2])}}}" + point
 
 
@@ -1695,7 +1761,7 @@ _MOVE_DEEDITED_HELPER = """
     /** A numeric-edited item as the number it shows; other bytes, and minus zero, take the MOVE's own de-editing. */
     private static void moveDeedited(Field from, Field to, String shape) {
         String text = new String(from.raw(), CS);
-        if (text.matches(shape) && !text.matches("-[0.]+")) Cobol.move(new BigDecimal(text), to, CS);
+        if (text.matches(shape) && !text.matches("-[0.]+")) Cobol.move(new BigDecimal(text.trim()), to, CS);
         else Cobol.move(from, to, CS);
     }
 """
@@ -1880,9 +1946,16 @@ def plain_number_move(java: str) -> tuple[str, int]:
     ``moveSignedDigits(a, b)``; minus zero, a plain last digit (the MOVE rewrites the sender), non-digits and a value
     the receiver does not hold call ``Cobol.move``. Kept: a separate or leading sign.
 
-    A numeric-edited item of 9's (a fixed plus and a point allowed: ``+9999999999.99``) into a DISPLAY, packed, binary or
-    edited number is ``moveDeedited(a, b, shape)``: text of that shape is the number it shows. Other bytes and minus
-    zero call ``Cobol.move``. Kept: a minus, Z's, floating signs, CR / DB and insertion characters, ``.ref`` senders.
+    A numeric-edited item of 9's (a point allowed, and either a fixed plus or leading Z's: ``+9999999999.99``,
+    ``ZZZ9``) into a DISPLAY, packed, binary or edited number is ``moveDeedited(a, b, shape)``: text of that shape is
+    the number it shows. Other bytes and minus zero call ``Cobol.move``. Kept: a minus, Z's with a sign or after the
+    point, floating signs, CR / DB and insertion characters, ``.ref`` senders.
+
+    A COMP-1 / COMP-2 item into a DISPLAY, packed or binary number is
+    ``Cobol.store(b, Hfp.toFixed(Cobol.num(a, CS), scale, 9 or 18), false, CS)``: the MOVE rounds the value to the
+    receiver's decimal places within 9 (short) or 18 (long) significant digits, then writes it. An integer constant into
+    a COMP-1 / COMP-2 item is ``Cobol.store(b, c, false, CS)``. Kept: a floating-point item into an edited or
+    floating-point one, and a data item into a floating-point one.
 
     A number into a packed item writes its digits and sign nibble: ``movePacked(a, b)`` for a lifted ``BigDecimal``,
     ``long``, ``int``, an integer constant, or a packed or binary item (a zero from an item calls ``Cobol.move``: a
@@ -1919,6 +1992,8 @@ def plain_number_move(java: str) -> tuple[str, int]:
     numeric = {  # the packed and binary items, any scale
         m[1]: (m[2], int(m[3]), m[4] == "true") for m in map(_PACKED_BINARY_DECL.match, java.splitlines()) if m
     }
+    floats = _hfp_items(java)
+    scales = {m[1]: int(m[2]) for m in map(_PACKED_BINARY_SCALE.match, java.splitlines()) if m}
     whole: set[str] = set()  # the number helpers the rewrites call
     scalar = table = digits = narrow = binary = False
 
@@ -2063,6 +2138,12 @@ def plain_number_move(java: str) -> tuple[str, int]:
 
     def item(sender: str, receiver: str) -> str | None:
         nonlocal digits, narrow, binary
+        if (long := _hfp_receiver(sender, floats)) is not None:
+            scale = _fixed_scale(receiver, numbers, numeric, scales)
+            if scale is None:
+                return None
+            fixed = f"Hfp.toFixed(Cobol.num({sender}, CS), {scale}, {18 if long else 9})"
+            return f"Cobol.store({receiver}, {fixed}, false, CS)"
         if (written := deedited(sender, receiver)) is not None:
             return written
         wrapped = _VALUE_OF_NAME.fullmatch(sender)
@@ -2114,6 +2195,8 @@ def plain_number_move(java: str) -> tuple[str, int]:
         value = int(literal[1]) if literal else constants.get(sender)
         if value is None:
             return item(sender, receiver)
+        if _hfp_receiver(receiver, floats) is not None:
+            return f"Cobol.store({receiver}, {sender}, false, CS)"
         if value == 0 and (put := _edited_zero_put(receiver, edited)) is not None:
             return put
         spec = _integer_binary_receiver(receiver, declared)
@@ -2128,6 +2211,8 @@ def plain_number_move(java: str) -> tuple[str, int]:
         return f"Cobol.putBinary({receiver}, {_long_literal(value)})"
 
     java, count = _rewrite_statements(java, "Cobol.move(", plain)
+    if "Hfp.toFixed(" in java:
+        java = _add_hfp_import(java)
     if scalar and "static void moveNumber(Object " not in java:
         java = _add_helper(java, _MOVE_NUMBER_HELPER)
     if table and "static void moveNumber(java.util.List<?> " not in java:

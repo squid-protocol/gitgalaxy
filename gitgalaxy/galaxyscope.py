@@ -283,6 +283,7 @@ def _init_worker(
     c_unset_toggles: frozenset[str] | None = None,
     c_macro_calls: dict[str, frozenset[str]] | None = None,
     c_macro_body_funcs: tuple[dict[str, Any], dict[str, Any]] | None = None,
+    c_defines: tuple[frozenset[str], frozenset[str]] | None = None,
     agc_entries: dict[str, frozenset[str]] | None = None,
     agc_constants: dict[str, dict[str, str]] | None = None,
 ):
@@ -299,6 +300,7 @@ def _init_worker(
     from gitgalaxy.core.detector import StructuralExtractor as OpticalDetector
     from gitgalaxy.core.detector import (
         set_agc_program_entries,
+        set_c_repo_defines,
         set_c_repo_macro_args,
         set_c_repo_macro_body_funcs,
         set_c_repo_macro_calls,
@@ -314,6 +316,7 @@ def _init_worker(
     set_c_repo_macro_calls(c_macro_calls or {})  # #6770: the macro-body call table, reset the same way
     set_c_repo_macro_args(c_macro_args or {})  # #5563: always reset, so an in-process scan never inherits the last one
     set_c_repo_macro_body_funcs(*(c_macro_body_funcs or ({}, {})))
+    set_c_repo_defines(*(c_defines or (frozenset(), frozenset())))  # #11876: repo-wide `#define` names
 
     if offline:  # #5235: a spawn-start worker is a fresh interpreter; the assess guard does not reach it by inheritance
         from gitgalaxy.tools.readiness.offline import install as install_offline_guard
@@ -3662,6 +3665,24 @@ class Orchestrator:
 
         return c_repo_macro_body_calls(texts())
 
+    def _c_repo_defines(self) -> tuple[frozenset[str], frozenset[str]]:
+        """#11876: repo-wide C/C++ `#define` names (call-form + ALL_CAPS object-like) across all C-family sources."""
+        from gitgalaxy.core.c_macros import c_repo_defines
+
+        rels = sorted({*self.stem_map.values(), *self.ram_cache.keys()})
+        c_rels = [r for r in rels if Path(r).suffix.lower() in self._C_SOURCE_EXTS]
+        if not c_rels:
+            return frozenset(), frozenset()
+
+        def texts():
+            for rel in c_rels:
+                try:
+                    yield read_source(self.root / self.disk_paths.get(rel, rel), limit=2_000_000).text
+                except OSError:
+                    continue
+
+        return c_repo_defines(texts())
+
     def _extract_features_parallel(self):
         """
         Phase 1: Parallel Extraction & Asset Filtering via Multi-Core Map-Reduce.
@@ -3697,6 +3718,7 @@ class Orchestrator:
             self._c_repo_unset_toggles(),
             self._c_repo_macro_calls(),
             self._c_repo_macro_body_funcs(),
+            self._c_repo_defines(),
             *self._agc_program_tables(),
         )
         # #3913: never more workers than files, and none at all for a small scan (or a pinned

@@ -497,6 +497,9 @@ class StateRehydrator:
                         "loc": int(r["loc"] or 0) if "loc" in rk else 0,
                         # #3362: COBOL GO TO targets, re-resolved on a delta scan.
                         "transfers_to": _json_list(r["transfers_to"]) if "transfers_to" in rk else [],
+                        # #11876: C/C++ per-function macro uses and conditional guards
+                        "macros_used": _json_list(r["macros_used"]) if "macros_used" in rk else [],
+                        "macro_guards": _json_list(r["macro_guards"]) if "macro_guards" in rk else [],
                         # engine stores the complexity/branch metric under "branch"
                         # (signal_processor reads func["branch"] for z-scores + archetype).
                         "branch": r["complexity"] if "complexity" in rk and r["complexity"] is not None else 0,

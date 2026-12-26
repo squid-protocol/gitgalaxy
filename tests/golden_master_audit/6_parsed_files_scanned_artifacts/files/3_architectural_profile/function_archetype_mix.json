@@ -1660,18 +1660,18 @@
       },
       "c/cpython/compile.c": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 9,
-        "Defensive Guards": 11,
+        "Compute Cores": 8,
+        "Defensive Guards": 10,
         "Encapsulated Accessors": 7,
-        "Many-Argument Workhorses": 18,
+        "Many-Argument Workhorses": 20,
         "Parameter Forwarders": 13,
         "Type Conversions": 1
       },
       "c/cpython/dictobject.c": {
         "Compute Cores": 18,
-        "Defensive Guards": 52,
+        "Defensive Guards": 50,
         "Encapsulated Accessors": 53,
-        "Many-Argument Workhorses": 64,
+        "Many-Argument Workhorses": 66,
         "Parameter Forwarders": 24,
         "Test Methods": 1,
         "Type Conversions": 70
@@ -1686,28 +1686,28 @@
       },
       "c/cpython/gc.c": {
         "Compute Cores": 11,
-        "Defensive Guards": 18,
-        "Encapsulated Accessors": 29,
-        "Many-Argument Workhorses": 15,
+        "Defensive Guards": 17,
+        "Encapsulated Accessors": 28,
+        "Many-Argument Workhorses": 17,
         "Parameter Forwarders": 9,
         "State Mutators": 1,
         "Type Conversions": 21
       },
       "c/cpython/object.c": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 29,
+        "Compute Cores": 27,
         "Defensive Guards": 9,
         "Encapsulated Accessors": 16,
-        "Many-Argument Workhorses": 28,
+        "Many-Argument Workhorses": 30,
         "Parameter Forwarders": 50,
         "Type Conversions": 19
       },
       "c/cpython/typeobject.c": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 20,
-        "Defensive Guards": 46,
+        "Defensive Guards": 45,
         "Encapsulated Accessors": 130,
-        "Many-Argument Workhorses": 117,
+        "Many-Argument Workhorses": 118,
         "Parameter Forwarders": 32,
         "State Mutators": 1,
         "Type Conversions": 71
@@ -1761,9 +1761,9 @@
     },
     "c/micropython": {
       "c/micropython/compile.c": {
-        "Defensive Guards": 2,
+        "Defensive Guards": 1,
         "Encapsulated Accessors": 43,
-        "Many-Argument Workhorses": 34,
+        "Many-Argument Workhorses": 35,
         "Parameter Forwarders": 1,
         "Type Conversions": 20
       },
@@ -3988,10 +3988,10 @@
       "cpp/godot/node.cpp": {
         "Annotated / Decorated Methods": 1,
         "Branch-Dense Kernels": 8,
-        "Compute Cores": 51,
+        "Compute Cores": 49,
         "Generic / Templated Code": 46,
         "Interface Declarations": 51,
-        "Many-Argument Workhorses": 45,
+        "Many-Argument Workhorses": 47,
         "Parameter Forwarders": 25,
         "State Mutators": 2,
         "Type Conversions": 7

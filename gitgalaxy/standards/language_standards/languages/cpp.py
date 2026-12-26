@@ -804,7 +804,7 @@ DEFINITION: dict[str, Any] = {
         "dependency_injection": re.compile(r"\b(boost\.di|fruit::|[I]nject|IServiceCollection)\b"),
         # 34. macros (Preprocessor Directives / Macros)
         "macros": re.compile(
-            r"^[ \t]*#(?:define|undef|if|elif|else|endif|pragma|warning|error)\b",
+            r"^[ \t]*#[ \t]*(?:define|undef|ifdef|ifndef|if|elifdef|elifndef|elif|else|endif|pragma|warning|error)\b",
             re.M,
         ),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)

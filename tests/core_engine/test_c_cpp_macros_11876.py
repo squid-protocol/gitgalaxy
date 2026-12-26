@@ -1,0 +1,344 @@
+# ruff: noqa: S101
+"""Tests for #11876: C/C++ macro directives, macro-use tracking, local macro call labeling,
+object-like macros, and per-function conditional guards."""
+
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from gitgalaxy.core.c_macros import (
+    c_repo_defines,
+    extract_c_defines,
+    extract_c_preproc_guards,
+    find_c_macro_uses,
+)
+from gitgalaxy.core.call_resolver import resolve_calls
+from gitgalaxy.core.detector import StructuralExtractor, set_c_repo_defines
+from gitgalaxy.recorders.record_keeper import RecordKeeper
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _scan_dir(target: Path, out_dir: Path) -> sqlite3.Connection:
+    env = dict(os.environ, PYTHONPATH=str(_REPO_ROOT))
+    proc = subprocess.run(  # noqa: S603
+        [sys.executable, "-m", "gitgalaxy.galaxyscope", "--db-only", str(target)],
+        cwd=str(out_dir),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"galaxyscope failed:\n{proc.stderr}"
+    dbs = list(out_dir.rglob("*.db"))
+    assert dbs, "expected a SQLite database in output directory"
+    return sqlite3.connect(dbs[0])
+
+
+def _analyze(lang_id: str, code: str) -> dict:
+    set_c_repo_defines(frozenset(), frozenset())
+    det = StructuralExtractor(lang_id, LANGUAGE_DEFINITIONS)
+    return det.splice(code, "")
+
+
+# ---------------------------------------------------------------------------
+# 1. Issue #11876 exact reproduction
+# ---------------------------------------------------------------------------
+
+
+def test_reproduction_probe_c(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    out = tmp_path / "out"
+    repo.mkdir()
+    out.mkdir()
+    (repo / "probe.c").write_text(
+        "#define SQ(x) ((x)*(x))\n"
+        "#define RUN(f) f()\n"
+        "int a(int v) { return SQ(v); }\n"
+        "void b(void) {\n"
+        "#ifdef FOO\n"
+        "  RUN(a);\n"
+        "#endif\n"
+        "}\n",
+        encoding="utf-8",
+    )
+
+    con = _scan_dir(repo, out)
+    try:
+        funcs = {
+            row[0]: {
+                "struct_macros": row[1],
+                "macros_used": json.loads(row[2]) if row[2] else [],
+                "macro_guards": json.loads(row[3]) if row[3] else [],
+            }
+            for row in con.execute("SELECT func_name, struct_macros, macros_used, macro_guards FROM function_data")
+        }
+        assert funcs["a"]["struct_macros"] == 1
+        assert funcs["a"]["macros_used"] == ["SQ"]
+        assert funcs["a"]["macro_guards"] == []
+
+        assert funcs["b"]["struct_macros"] == 3  # #ifdef + RUN(a) + #endif
+        assert funcs["b"]["macros_used"] == ["RUN"]
+        assert funcs["b"]["macro_guards"] == ["FOO"]
+
+        fcalls = con.execute(
+            "SELECT fn.func_name, c.callee, c.kind, c.step, df.file_path "
+            "FROM fcall_data c "
+            "LEFT JOIN function_data fn ON fn.id = c.src_func_id "
+            "LEFT JOIN file_data df ON df.id = c.dst_file_id"
+        ).fetchall()
+        assert ("a", "SQ", "macro", "file", "probe.c") in fcalls
+
+        externals = con.execute("SELECT callee FROM fcall_external").fetchall()
+        assert ("SQ",) not in externals
+    finally:
+        con.close()
+
+
+# ---------------------------------------------------------------------------
+# 2. Directive spellings in C and C++
+# ---------------------------------------------------------------------------
+
+_DIRECTIVES = [
+    "#define A 1",
+    "#undef A",
+    "#ifdef A",
+    "#ifndef A",
+    "#if 1",
+    "#elifdef B",
+    "#elifndef C",
+    "#elif 0",
+    "#else",
+    "#endif",
+    "#pragma once",
+    "#warning msg",
+    "#error msg",
+    "# define SPACED 1",
+    "  #  ifdef SPACED",
+    "\t#\tifndef SPACED",
+    "# elifdef SPACED",
+    "# elifndef SPACED",
+    "# endif",
+]
+
+
+@pytest.mark.parametrize("lang_id", ["c", "cpp"])
+@pytest.mark.parametrize("line", _DIRECTIVES)
+def test_macros_pattern_matches_every_directive_spelling(lang_id: str, line: str) -> None:
+    pat = LANGUAGE_DEFINITIONS[lang_id]["rules"]["macros"]
+    assert pat.search(line) is not None, f"{lang_id} macros pattern missed: {line!r}"
+
+
+# ---------------------------------------------------------------------------
+# 3. Object-like macros, function-like macros, and false-positive resistance
+# ---------------------------------------------------------------------------
+
+
+def test_object_like_and_function_like_macros_distinction() -> None:
+    code = (
+        "#define MAX_SIZE 1024\n"
+        "#define WRAPPED (256)\n"
+        "#define SQ(x) ((x)*(x))\n"
+        "#define n 5\n"
+        "#define inline __inline\n"
+        "struct S { int MAX_SIZE; };\n"
+        "static inline int f(struct S *s, int n) {\n"
+        "  int SQ = 0;\n"
+        '  const char *msg = "MAX_SIZE";\n'
+        "  return MAX_SIZE + WRAPPED + s->MAX_SIZE + SQ(n);\n"
+        "}\n"
+    )
+    res = _analyze("c", code)
+    fn = next(f for f in res["functions"] if f["name"] == "f")
+    # MAX_SIZE (bare), WRAPPED (space before '(' -> object-like), SQ(n) (call-form)
+    # NOT: 'n' (lowercase short), 'inline' (C keyword), 's->MAX_SIZE' (field), '"MAX_SIZE"' (string), 'int SQ = 0' (non-call)
+    assert fn["macros_used"] == ["MAX_SIZE", "WRAPPED", "SQ"]
+    assert fn["hit_vector"]["macros"] == 3
+
+
+def test_same_name_function_and_macro_does_not_self_hit_signature() -> None:
+    code = "#define my_free(p) real_free(p)\nvoid my_free(void *p) {\n  (void)p;\n}\n"
+    res = _analyze("c", code)
+    fn = next(f for f in res["functions"] if f["name"] == "my_free")
+    assert not fn.get("macros_used")
+    assert fn["hit_vector"].get("macros", 0) == 0
+
+
+def test_macro_uses_inside_if_0_are_not_counted() -> None:
+    code = "#define MAX_SIZE 100\nint f(void) {\n#if 0\n  return MAX_SIZE;\n#endif\n  return 0;\n}\n"
+    res = _analyze("c", code)
+    fn = next(f for f in res["functions"] if f["name"] == "f")
+    assert not fn.get("macros_used")
+    assert not fn.get("macro_guards")
+
+
+# ---------------------------------------------------------------------------
+# 4. Conditional guards (enclosing, in-body, elif/else, compound, include guard)
+# ---------------------------------------------------------------------------
+
+
+def test_conditional_guards_enclosing_elif_else_and_compound() -> None:
+    code = (
+        "#ifndef MY_HDR_H\n"
+        "#define MY_HDR_H\n"
+        "static inline int unguarded(void) { return 1; }\n"
+        "#ifdef HAVE_SSL\n"
+        "int ssl_init(void) { return 0; }\n"
+        "#elifdef HAVE_TLS\n"
+        "int tls_init(void) { return 0; }\n"
+        "#else\n"
+        "int plain_init(void) { return 0; }\n"
+        "#endif\n"
+        "#if defined(ALPHA) && \\\n"
+        "    (BETA > 2 || !defined(GAMMA))\n"
+        "int multi_guard(void) { return 0; }\n"
+        "#endif\n"
+        "#endif\n"
+    )
+    idx = extract_c_preproc_guards(code)
+    assert idx.guards_for_span(3, 3) == []  # include guard MY_HDR_H is skipped
+    assert idx.guards_for_span(5, 5) == ["HAVE_SSL"]
+    assert idx.guards_for_span(7, 7) == ["HAVE_SSL", "HAVE_TLS"]
+    assert idx.guards_for_span(9, 9) == ["HAVE_SSL", "HAVE_TLS"]
+    assert idx.guards_for_span(13, 13) == ["ALPHA", "BETA", "GAMMA"]
+
+
+# ---------------------------------------------------------------------------
+# 5. Cross-file C++ repo scan (header defines + call_resolver + fcall_external)
+# ---------------------------------------------------------------------------
+
+
+def test_cpp_cross_file_macros_and_external_reconciliation(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    out = tmp_path / "out"
+    repo.mkdir()
+    out.mkdir()
+    (repo / "defs.hpp").write_text(
+        "#ifndef DEFS_HPP\n# define DEFS_HPP\n# define BUF_CAP 512\n# define LOG_CALL(x) (void)(x)\n#endif\n",
+        encoding="utf-8",
+    )
+    (repo / "main.cpp").write_text(
+        '#include "defs.hpp"\n'
+        "int compute(int v) {\n"
+        "# ifdef ENABLE_LOG\n"
+        "  LOG_CALL(v);\n"
+        "# endif\n"
+        "  external_api(v);\n"
+        "  return v + BUF_CAP;\n"
+        "}\n"
+        "int main() {\n"
+        "  LOG_CALL(1);\n"
+        "  return compute(1);\n"
+        "}\n",
+        encoding="utf-8",
+    )
+
+    con = _scan_dir(repo, out)
+    try:
+        funcs = {
+            row[0]: {
+                "struct_macros": row[1],
+                "macros_used": json.loads(row[2]) if row[2] else [],
+                "macro_guards": json.loads(row[3]) if row[3] else [],
+            }
+            for row in con.execute("SELECT func_name, struct_macros, macros_used, macro_guards FROM function_data")
+        }
+        assert funcs["compute"]["macros_used"] == ["LOG_CALL", "BUF_CAP"]
+        assert funcs["compute"]["macro_guards"] == ["ENABLE_LOG"]
+        assert funcs["main"]["macros_used"] == ["LOG_CALL"]
+
+        macro_calls = con.execute(
+            "SELECT fn.func_name, c.callee, c.kind, c.step, df.file_path "
+            "FROM fcall_data c "
+            "JOIN function_data fn ON fn.id = c.src_func_id "
+            "LEFT JOIN file_data df ON df.id = c.dst_file_id "
+            "WHERE c.kind = 'macro'"
+        ).fetchall()
+        assert ("main", "LOG_CALL", "macro", "import", "defs.hpp") in macro_calls
+
+        externals = con.execute("SELECT callee, callers FROM fcall_external").fetchall()
+        assert externals == [("external_api", 1)]
+        (rate_ext,) = con.execute("SELECT external FROM fcall_rate_data WHERE language = '*'").fetchone()
+        assert rate_ext == 1
+    finally:
+        con.close()
+
+
+# ---------------------------------------------------------------------------
+# 6. Unit tests for call_resolver macro labeling & RecordKeeper persistence
+# ---------------------------------------------------------------------------
+
+
+def test_call_resolver_labels_local_macro_and_keeps_function_priority(tmp_path: Path) -> None:
+    files = [
+        {
+            "path": "a.c",
+            "lang_id": "c",
+            "raw_imports": [],
+            "macro_defs": {"LOCAL_M": 1, "REAL_FN": 2},
+            "functions": [
+                {
+                    "name": "caller",
+                    "start_line": 5,
+                    "calls_out_to": ["LOCAL_M", "REAL_FN", "printf"],
+                    "calls_out_qualifiers": {"LOCAL_M": [""], "REAL_FN": [""], "printf": [""]},
+                    "macros_used": ["LOCAL_M", "MAX_N"],
+                    "macro_guards": ["USE_FAST"],
+                },
+                {
+                    "name": "REAL_FN",
+                    "start_line": 10,
+                    "calls_out_to": [],
+                    "calls_out_qualifiers": {},
+                },
+            ],
+        }
+    ]
+    sites, stats = resolve_calls(files)
+    by_callee = {s["callee"]: s for s in sites}
+    assert by_callee["LOCAL_M"]["kind"] == "macro"
+    assert by_callee["LOCAL_M"]["step"] == "file"
+    assert by_callee["REAL_FN"]["kind"] == "call"
+    assert by_callee["REAL_FN"]["step"] == "file"
+    assert by_callee["printf"]["kind"] == "call"
+    assert by_callee["printf"]["step"] == "none"
+    assert stats["macros_by_step"] == {"file": 1}
+
+    db = tmp_path / "m.db"
+    session = {"target": "M", "git_audit": {"commit_hash": "abc", "latest_commit_date": "2026-12-26T00:00:00Z"}}
+    RecordKeeper().record_mission(files, [], {}, session, str(db), fcall_sites=sites, call_resolution=stats)
+    con = sqlite3.connect(db)
+    try:
+        row = con.execute("SELECT macros_used, macro_guards FROM function_data WHERE func_name = 'caller'").fetchone()
+        assert json.loads(row[0]) == ["LOCAL_M", "MAX_N"]
+        assert json.loads(row[1]) == ["USE_FAST"]
+        assert con.execute("SELECT callee FROM fcall_external").fetchall() == [("printf",)]
+        assert con.execute("SELECT callee, kind, step FROM fcall_data WHERE kind = 'macro'").fetchall() == [
+            ("LOCAL_M", "macro", "file")
+        ]
+    finally:
+        con.close()
+
+
+def test_extract_c_defines_and_repo_defines() -> None:
+    c1 = "#define SQ(x) ((x)*(x))\n#define MAX_LEN 64\n#define x 1\n"
+    c2 = "# define FOO 2\n#define BAR(a, b) ((a)+(b))\n"
+    call1, obj1, lines1 = extract_c_defines(c1)
+    assert call1 == frozenset({"SQ", "MAX_LEN", "x"})
+    assert obj1 == frozenset({"MAX_LEN"})
+    assert lines1 == {"SQ": 1, "MAX_LEN": 2, "x": 3}
+
+    rcall, robj = c_repo_defines([c1, c2])
+    assert rcall == frozenset({"SQ", "MAX_LEN", "x", "FOO", "BAR"})
+    assert robj == frozenset({"MAX_LEN", "FOO"})
+
+    uses = find_c_macro_uses("  return SQ(a) + MAX_LEN + x + FOO;", rcall, robj)
+    assert [name for _, name in uses] == ["SQ", "MAX_LEN", "FOO"]

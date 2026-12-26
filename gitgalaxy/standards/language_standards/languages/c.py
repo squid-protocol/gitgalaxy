@@ -558,7 +558,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 34. macros (Preprocessor Directives / Macros)
         "macros": re.compile(
-            r"^[ \t]*#[ \t]*(?:define|undef|if|elif|else|endif|pragma|warning|error)\b",
+            r"^[ \t]*#[ \t]*(?:define|undef|ifdef|ifndef|if|elifdef|elifndef|elif|else|endif|pragma|warning|error)\b",
             re.M,
         ),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)

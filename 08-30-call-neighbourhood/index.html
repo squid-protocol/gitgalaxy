@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Command: gitgalaxy neighbourhood SCAN_DB FUNCTION. The functions that call a function and the functions it calls, two calls out, with files and hop distance.">
+        <meta name="description" content="Command: gitgalaxy calls SCAN_DB FUNCTION. The functions that call a function and the functions it calls, two calls out, with files and hop distance.">
       
       
         <meta name="author" content="Joseph Michael Esquibel">
@@ -68,7 +68,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "Call Neighbourhood",
-    "description": "Command: gitgalaxy neighbourhood SCAN_DB FUNCTION. The functions that call a function and the functions it calls, two calls out, with files and hop distance.",
+    "description": "Command: gitgalaxy calls SCAN_DB FUNCTION. The functions that call a function and the functions it calls, two calls out, with files and hop distance.",
     "url": "https://squid-protocol.github.io/gitgalaxy/08-30-call-neighbourhood/",
     "author": {"@type": "Person", "name": "Joe Esquibel", "url": "https://gitgalaxy.io/about/",
                "sameAs": ["https://github.com/squid-protocol"]},
@@ -13524,7 +13524,7 @@
 <h1 id="call-neighbourhood-callers-and-callees-of-one-function">Call Neighbourhood (Callers and Callees of One Function)</h1>
 <blockquote>
 <p><strong>File Reference:</strong> <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/sensors/neighbourhood.py"><code>gitgalaxy/tools/sensors/neighbourhood.py</code></a></p>
-<p><strong>Command:</strong> <code>gitgalaxy neighbourhood SCAN_DB FUNCTION [--file F] [--line N] [--depth 2] [--top N] [--json FILE]</code></p>
+<p><strong>Command:</strong> <code>gitgalaxy calls SCAN_DB FUNCTION [--file F] [--line N] [--depth 2] [--top N] [--json FILE]</code></p>
 <p><strong>Metric:</strong> neighbourhood (counts, confident links only): the functions within two calls of one function, in both directions.</p>
 <p><strong>Summary:</strong> A checklist for changing a function. It names each caller and callee, its file, how many calls away it is, and the link it was found by. Read the function's own file first; this list shows where else to look, and it misses most of the related changes (<a href="#how-much-of-a-fix-it-catches">measured below</a>). It is not a score and not a prediction. It reads a finished <code>*_galaxy_master.db</code> read-only and changes nothing a scan writes.</p>
 </blockquote>

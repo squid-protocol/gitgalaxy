@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Offline .npz sidecar atlas builder, 61-signal L1 twin/patch-drift radar, and extreme-outlier audit triage via gitgalaxy blast.">
+        <meta name="description" content="Offline .npz sidecar atlas builder, 61-signal L1 twin/patch-drift radar, and extreme-outlier audit triage via gitgalaxy similar.">
       
       
         <meta name="author" content="Joseph Michael Esquibel">
@@ -68,7 +68,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "BLAST Atlas \u0026 Twin Radar",
-    "description": "Offline .npz sidecar atlas builder, 61-signal L1 twin/patch-drift radar, and extreme-outlier audit triage via gitgalaxy blast.",
+    "description": "Offline .npz sidecar atlas builder, 61-signal L1 twin/patch-drift radar, and extreme-outlier audit triage via gitgalaxy similar.",
     "url": "https://squid-protocol.github.io/gitgalaxy/02-23-blast-atlas/",
     "author": {"@type": "Person", "name": "Joe Esquibel", "url": "https://gitgalaxy.io/about/",
                "sameAs": ["https://github.com/squid-protocol"]},
@@ -94,7 +94,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#blast-atlas-twin-radar-gitgalaxy-blast" class="md-skip">
+        <a href="#blast-atlas-twin-radar-gitgalaxy-similar" class="md-skip">
           Skip to content
         </a>
       
@@ -9950,15 +9950,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-building-a-curated-sidecar-atlas-gitgalaxy-blast-build" class="md-nav__link">
+  <a href="#1-building-a-curated-sidecar-atlas-gitgalaxy-similar-build" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Building a Curated Sidecar Atlas (gitgalaxy blast build)
+        1. Building a Curated Sidecar Atlas (gitgalaxy similar build)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="1. Building a Curated Sidecar Atlas (gitgalaxy blast build)">
+    <nav class="md-nav" aria-label="1. Building a Curated Sidecar Atlas (gitgalaxy similar build)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -9978,10 +9978,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-mode-a-shared-lineage-twin-patch-drift-radar-gitgalaxy-blast-twins" class="md-nav__link">
+  <a href="#2-mode-a-shared-lineage-twin-patch-drift-radar-gitgalaxy-similar-twins" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Mode A — Shared-Lineage Twin &amp; Patch-Drift Radar (gitgalaxy blast twins)
+        2. Mode A — Shared-Lineage Twin &amp; Patch-Drift Radar (gitgalaxy similar twins)
       
     </span>
   </a>
@@ -9989,10 +9989,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-mode-b-extreme-outlier-audit-triage-gitgalaxy-blast-outliers" class="md-nav__link">
+  <a href="#3-mode-b-extreme-outlier-audit-triage-gitgalaxy-similar-outliers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Mode B — Extreme-Outlier Audit Triage (gitgalaxy blast outliers)
+        3. Mode B — Extreme-Outlier Audit Triage (gitgalaxy similar outliers)
       
     </span>
   </a>
@@ -13494,19 +13494,19 @@
   
 
 
-<h1 id="blast-atlas-twin-radar-gitgalaxy-blast">BLAST Atlas &amp; Twin Radar (<code>gitgalaxy blast</code>)</h1>
-<p><code>gitgalaxy blast</code> turns any GitGalaxy SQLite scan database into a compact, pickle-free <code>.npz</code> sidecar atlas and runs two empirically validated structural-fingerprint queries—<strong>100% locally, read-only, with zero source code uploaded and zero required install dependencies</strong> (automatically accelerating with <code>numpy</code> when present).</p>
+<h1 id="blast-atlas-twin-radar-gitgalaxy-similar">BLAST Atlas &amp; Twin Radar (<code>gitgalaxy similar</code>)</h1>
+<p><code>gitgalaxy similar</code> turns any GitGalaxy SQLite scan database into a compact, pickle-free <code>.npz</code> sidecar atlas and runs two empirically validated structural-fingerprint queries—<strong>100% locally, read-only, with zero source code uploaded and zero required install dependencies</strong> (automatically accelerating with <code>numpy</code> when present).</p>
 <p>For the six-control empirical audit behind these two modes, see <a href="../03-14-blast-for-code-ubc-lattice-evolution/">Claim 14</a> and <a href="https://github.com/squid-protocol/temporal-crucible"><code>temporal-crucible</code></a> (<code>docs/blast_ubc_controls_exploratory.md</code>).</p>
 <hr />
-<h2 id="1-building-a-curated-sidecar-atlas-gitgalaxy-blast-build">1. Building a Curated Sidecar Atlas (<code>gitgalaxy blast build</code>)</h2>
+<h2 id="1-building-a-curated-sidecar-atlas-gitgalaxy-similar-build">1. Building a Curated Sidecar Atlas (<code>gitgalaxy similar build</code>)</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Build a curated outlier-triage atlas (excludes tests/vendor/generated, deduplicates clones, caps repos @3,000)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>gitgalaxy<span class="w"> </span>blast<span class="w"> </span>build<span class="w"> </span>corpus.db<span class="w"> </span>--out<span class="w"> </span>outliers_atlas.npz<span class="w"> </span>--preset<span class="w"> </span>outliers
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>gitgalaxy<span class="w"> </span>similar<span class="w"> </span>build<span class="w"> </span>corpus.db<span class="w"> </span>--out<span class="w"> </span>outliers_atlas.npz<span class="w"> </span>--preset<span class="w"> </span>outliers
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Build a vendored-code &amp; patch-drift twin radar atlas (keeps vendor paths, enforces nz &gt;= 8, loc &gt;= 20)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>gitgalaxy<span class="w"> </span>blast<span class="w"> </span>build<span class="w"> </span>corpus.db<span class="w"> </span>--out<span class="w"> </span>twins_atlas.npz<span class="w"> </span>--preset<span class="w"> </span>twins
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>gitgalaxy<span class="w"> </span>similar<span class="w"> </span>build<span class="w"> </span>corpus.db<span class="w"> </span>--out<span class="w"> </span>twins_atlas.npz<span class="w"> </span>--preset<span class="w"> </span>twins
 </code></pre></div>
 <h3 id="built-in-curation-presets">Built-In Curation Presets</h3>
-<p>Because shared-lineage twin hunting and cross-repo outlier triage have opposite dataset requirements, <code>gitgalaxy blast build</code> enforces two separate presets:</p>
+<p>Because shared-lineage twin hunting and cross-repo outlier triage have opposite dataset requirements, <code>gitgalaxy similar build</code> enforces two separate presets:</p>
 <table>
 <thead>
 <tr>
@@ -13549,13 +13549,13 @@
 </tbody>
 </table>
 <hr />
-<h2 id="2-mode-a-shared-lineage-twin-patch-drift-radar-gitgalaxy-blast-twins">2. Mode A — Shared-Lineage Twin &amp; Patch-Drift Radar (<code>gitgalaxy blast twins</code>)</h2>
+<h2 id="2-mode-a-shared-lineage-twin-patch-drift-radar-gitgalaxy-similar-twins">2. Mode A — Shared-Lineage Twin &amp; Patch-Drift Radar (<code>gitgalaxy similar twins</code>)</h2>
 <p>Finds vendored libraries, forks, and 1–2 patch port-drift differences using <strong><code>61-signal log1p L1</code></strong> distance (<code>L1 &lt;= 1.0</code>, <code>nz &gt;= 8</code>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Find all shared-lineage twins within L1 &lt;= 1.0</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>gitgalaxy<span class="w"> </span>blast<span class="w"> </span>twins<span class="w"> </span>target_scan.db<span class="w"> </span>--atlas<span class="w"> </span>twins_atlas.npz<span class="w"> </span>--max-l1<span class="w"> </span><span class="m">1</span>.0
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>gitgalaxy<span class="w"> </span>similar<span class="w"> </span>twins<span class="w"> </span>target_scan.db<span class="w"> </span>--atlas<span class="w"> </span>twins_atlas.npz<span class="w"> </span>--max-l1<span class="w"> </span><span class="m">1</span>.0
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Filter for specific multi-axis mutation operators</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>gitgalaxy<span class="w"> </span>blast<span class="w"> </span>twins<span class="w"> </span>target_scan.db<span class="w"> </span>--atlas<span class="w"> </span>twins_atlas.npz<span class="w"> </span>--op<span class="w"> </span>lock-gain<span class="w"> </span>--json
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>gitgalaxy<span class="w"> </span>similar<span class="w"> </span>twins<span class="w"> </span>target_scan.db<span class="w"> </span>--atlas<span class="w"> </span>twins_atlas.npz<span class="w"> </span>--op<span class="w"> </span>lock-gain<span class="w"> </span>--json
 </code></pre></div>
 <p>Supported <code>--op</code> mutation-operator filters:
 * <code>any</code> — all twins within <code>--max-l1</code>
@@ -13565,9 +13565,9 @@
 * <code>branch-bitwise</code> — inverse branch-vs-bitwise swap (<code>d_branch * d_bitwise &lt; 0</code>)
 * <code>warning-fossil</code> — <code>FIXME</code>/<code>BUG</code>/<code>HACK</code> comment divergence (<code>d_state_fragile_debt != 0</code>)</p>
 <hr />
-<h2 id="3-mode-b-extreme-outlier-audit-triage-gitgalaxy-blast-outliers">3. Mode B — Extreme-Outlier Audit Triage (<code>gitgalaxy blast outliers</code>)</h2>
+<h2 id="3-mode-b-extreme-outlier-audit-triage-gitgalaxy-similar-outliers">3. Mode B — Extreme-Outlier Audit Triage (<code>gitgalaxy similar outliers</code>)</h2>
 <p>Spotlights high-complexity, zero-defense functions (<code>loc &gt;= 50</code>, <code>branches &gt;= 8</code>) against curated same-language peers at matched LOC (<code>&lt;= 1.5×</code>), explicitly reporting the <strong><code>(Language + LOC)</code> background baseline</strong>, structural lift, and a concrete hardened peer blueprint for human or agent inspection:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>gitgalaxy<span class="w"> </span>blast<span class="w"> </span>outliers<span class="w"> </span>target_scan.db<span class="w"> </span>--atlas<span class="w"> </span>outliers_atlas.npz<span class="w"> </span>--min-loc<span class="w"> </span><span class="m">50</span><span class="w"> </span>--min-branches<span class="w"> </span><span class="m">8</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>gitgalaxy<span class="w"> </span>similar<span class="w"> </span>outliers<span class="w"> </span>target_scan.db<span class="w"> </span>--atlas<span class="w"> </span>outliers_atlas.npz<span class="w"> </span>--min-loc<span class="w"> </span><span class="m">50</span><span class="w"> </span>--min-branches<span class="w"> </span><span class="m">8</span>
 </code></pre></div>
 <blockquote>
 <p><strong>Scope note:</strong> <code>outliers</code> is a human-in-the-loop triage flashlight for reviewing extreme zero-defense routines—not an automated defect oracle. Always compare <code>peers %</code> against the reported <code>(lang + LOC)</code> baseline and inspect the linked blueprint.</p>

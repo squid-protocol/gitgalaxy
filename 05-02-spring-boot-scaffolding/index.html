@@ -13566,7 +13566,7 @@
 <p>Migrating from procedural execution to Object-Oriented and RESTful paradigms involves substantial boilerplate, such as configuring build systems, application properties, and standard utility classes for legacy data decoding.</p>
 <h2 id="design">Design</h2>
 <p>The controller scaffolds the foundational project:
-- <strong>Build file</strong>: a Maven <code>pom.xml</code> or a Gradle build (Spring Boot Starter Web, Spring Data JPA, Spring Batch, Lombok, the configured database driver) for Java 17 or 21, as the target config says (<code>cobol-to-java --config</code>, <code>gitgalaxy/tools/cobol_to_java/java_target.py</code>).
+- <strong>Build file</strong>: a Maven <code>pom.xml</code> or a Gradle build (Spring Boot Starter Web, Spring Data JPA, Spring Batch, Lombok, the configured database driver) for Java 17 or 21, as the target config says (<code>gitgalaxy cobol to-java --config</code>, <code>gitgalaxy/tools/cobol_to_java/java_target.py</code>).
 - <strong><code>application.yml</code></strong>: Configures the database connection and dialect for the configured engine (PostgreSQL by default; Db2, Oracle, MySQL or H2), Hibernate DDL properties, and logging.
 - <strong>Application Entry Point</strong>: Generates the <code>@SpringBootApplication</code> main class.
 - <strong>Header Injection</strong>: Scans for <code>header.txt</code> and wraps contents into Java block comments at the top of generated files.

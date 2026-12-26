@@ -13474,7 +13474,7 @@
 <p>Instead of relying on rigid ASTs, GitGalaxy uses a specialized <code>security_lens.py</code> to hunt for the structural DNA of an RCE funnel.</p>
 <h3 id="1-scan-the-repository">1. Scan the Repository</h3>
 <p>Run the GitGalaxy engine against your agent framework:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>galaxyscope<span class="w"> </span>/path/to/your/llm_agent_repo<span class="w"> </span>--ai-guardrails
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>gitgalaxy<span class="w"> </span>scan<span class="w"> </span>/path/to/your/llm_agent_repo<span class="w"> </span>--ai-guardrails
 </code></pre></div>
 <p>(The <code>--ai-guardrails</code> flag enables the AI Guardrails phase, which is off by default — an LLM agent repo is exactly the kind of target it exists for.)</p>
 <h3 id="2-identify-the-choke-points">2. Identify the Choke Points</h3>

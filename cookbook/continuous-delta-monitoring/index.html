@@ -13495,14 +13495,14 @@
 <p>The Delta Engine operates on a cycle of Freezing (SQLite) and Thawing (RAM Rehydration).</p>
 <h3 id="1-the-baseline-cold-scan-record-keeper">1. The Baseline "Cold" Scan (Record Keeper)</h3>
 <p>When GitGalaxy first encounters a repository, it performs a full extraction and routes the output to the <code>Record Keeper</code>. This module bypasses intermediate JSON files and dumps the multi-dimensional RAM state (the <code>cryolink</code> dictionary) directly into a highly relational SQLite database.</p>
-<p><div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>galaxyscope<span class="w"> </span>/path/to/repo<span class="w"> </span>--db-only
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>gitgalaxy<span class="w"> </span>scan<span class="w"> </span>/path/to/repo<span class="w"> </span>--db-only
 </code></pre></div>
 <em>Result: Generates <code>&lt;repo&gt;_galaxy_master.db</code> (<code>&lt;stem&gt;_master.db</code>, see the <a href="../../01-02-galaxyscope-cli-reference/">CLI reference</a>) containing the baseline topological physics.</em></p>
 <h3 id="2-the-cicd-webhook-trigger">2. The CI/CD Webhook Trigger</h3>
 <p>When a developer pushes a new commit, your CI/CD pipeline (e.g., GitHub Actions, Jenkins) runs a delta scan against the baseline database. GalaxyScope computes the file delta itself, with <code>git diff --name-status &lt;baseline-commit&gt;</code> (working tree against the baseline, so staged and unstaged edits count; untracked files do not):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>galaxyscope<span class="w"> </span>/path/to/repo<span class="w"> </span>--incremental<span class="w"> </span>/path/to/repo_galaxy_master.db
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>gitgalaxy<span class="w"> </span>scan<span class="w"> </span>/path/to/repo<span class="w"> </span>--incremental<span class="w"> </span>/path/to/repo_galaxy_master.db
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># optional: pick the baseline commit instead of the latest by date</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>galaxyscope<span class="w"> </span>/path/to/repo<span class="w"> </span>--incremental<span class="w"> </span>/path/to/repo_galaxy_master.db<span class="w"> </span>--baseline<span class="w"> </span>&lt;COMMIT_SHA&gt;
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>gitgalaxy<span class="w"> </span>scan<span class="w"> </span>/path/to/repo<span class="w"> </span>--incremental<span class="w"> </span>/path/to/repo_galaxy_master.db<span class="w"> </span>--baseline<span class="w"> </span>&lt;COMMIT_SHA&gt;
 </code></pre></div>
 <p>If rehydration or the diff fails, it logs a warning and falls back to a full scan.</p>
 <h3 id="3-the-warm-boot-state-rehydrator">3. The Warm Boot (State Rehydrator)</h3>

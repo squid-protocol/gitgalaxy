@@ -13624,7 +13624,7 @@
 <h2 id="evidence">Evidence</h2>
 <p>Each check is tested on planted inputs (<code>tests/security_auditing/test_xray_control.py</code>, <code>test_binary_anomaly_detector.py</code>, <code>test_disguised_executable_4126.py</code>). There is no measured detection or false-positive rate on real malware or real repositories.</p>
 <h2 id="pipeline-integration">Pipeline Integration</h2>
-<p>Inputs are file paths and the resolved config. Outputs are anomaly messages and exit code <code>1</code> when any non-allowlisted anomaly is found. Inside a <code>galaxyscope</code> scan the result is recorded in the scan summary (<code>ecosystem_audits.xray</code>).</p>
+<p>Inputs are file paths and the resolved config. Outputs are anomaly messages and exit code <code>1</code> when any non-allowlisted anomaly is found. Inside a <code>gitgalaxy scan</code> run the result is recorded in the scan summary (<code>ecosystem_audits.xray</code>).</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>graph LR
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    A[File path] --&gt; B[Read first 8 KB]
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    A --&gt; C[Text and &lt;= 5 MB: read whole file]

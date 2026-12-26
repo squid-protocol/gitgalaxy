@@ -13500,8 +13500,8 @@
 </code></pre></div>
 <p>Paragraph <code>9910-DISPLAY-IO-STATUS</code> uses it to print a VSAM file status whose second byte is binary: it zeroes the number, moves the status byte into the right-hand character, then reads the whole thing back as a number. The same program also splits a 26-byte Db2 timestamp into year, month, day and time parts with <code>01 FILLER REDEFINES DB2-FORMAT-TS</code> (line 160).</p>
 <h2 id="the-commands">The commands</h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cobol-refractor<span class="w"> </span>/path/to/carddemo<span class="w"> </span>--scan
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cobol-to-java<span class="w"> </span>carddemo_gitgalaxy_clean_&lt;TIMESTAMP&gt;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>gitgalaxy<span class="w"> </span>cobol<span class="w"> </span>refractor<span class="w"> </span>/path/to/carddemo<span class="w"> </span>--scan
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>gitgalaxy<span class="w"> </span>cobol<span class="w"> </span>to-java<span class="w"> </span>carddemo_gitgalaxy_clean_&lt;TIMESTAMP&gt;
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>python<span class="w"> </span>-m<span class="w"> </span>gitgalaxy.tools.cobol_to_java.port_runner<span class="w"> </span>run<span class="w"> </span>carddemo_gitgalaxy_java_spring_&lt;TIMESTAMP&gt;<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span>--ticket<span class="w"> </span>CBTRN02C<span class="w"> </span>--backend<span class="w"> </span>det<span class="w"> </span>--source-root<span class="w"> </span>/path/to/carddemo<span class="w"> </span>--style<span class="w"> </span>structured<span class="w"> </span>--typed
 </code></pre></div>

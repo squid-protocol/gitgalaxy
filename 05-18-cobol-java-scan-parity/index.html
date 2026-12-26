@@ -13593,7 +13593,7 @@
 <h2 id="method">Method</h2>
 <ol>
 <li>For each estate and each form, build a separate git repository: the COBOL programs with their copybooks; the det-port service classes from a full sweep (the <code>cobolrt</code> runtime excluded); the committed model ports from <code>tests/equivalence/&lt;case&gt;/port/service/</code>. Where a program appears in several equivalence cases, the first case is used.</li>
-<li>Commit each tree (the scanner reads committed files) and run <code>galaxyscope</code> on it.</li>
+<li>Commit each tree (the scanner reads committed files) and run <code>gitgalaxy scan</code> on it.</li>
 <li>Read per-file metrics from each scan's <code>&lt;repo&gt;_galaxy_master.db</code>, table <code>file_data</code>.</li>
 <li>Pair each COBOL program with its Java file(s). For each metric report:</li>
 <li><strong>Spearman ρ</strong> between the COBOL values and the Java values across the programs, with tied values given their average rank (1.0 means both forms rank the programs in the same order; "–" means one side is constant, so no ranking exists);</li>
@@ -14048,7 +14048,7 @@
 <ul>
 <li><strong>Merged, #4163:</strong> the Java scanner counts <code>cobolrt</code> calls as I/O (CICS file, queue and counter operations on the task, <code>DetSql</code> statements, batch file operations) and <code>task.link</code> / <code>xctl</code> / <code>returnTransid</code> as IPC, and counts an untranslated <code>throw new Hole</code> as planned debt.</li>
 <li><strong>Merged, #4162:</strong> <code>tests/tools/det_parity.py</code> adds a structural parity warning (never a failure) to <code>det_port.py run</code> and <code>check</code>. It fits a fixed overhead and a slope separately for batch and CICS programs; none of the 49 pairs warn.</li>
-<li><strong>Merged, #4164:</strong> det ports carry a provenance header (<code>// gitgalaxy-det-port: COBOL &lt;PROGRAM&gt; (&lt;source&gt;), translated by rule, statement for statement</code>), and the aperture admits a file that declares it past aperture gates 4.1 (saturation, now up to 5,000 characters a line), 4.3 and 5.1 (Lexical Monotony), for those files only. A plain <code>galaxyscope</code> now scans all 49 det ports, so the rewrap and the relaxed gate described in <a href="#method">Method</a> are no longer needed for new scans. The design is in <a href="../02-03-aperture-filter/">02-03</a> under "Declared ports".</li>
+<li><strong>Merged, #4164:</strong> det ports carry a provenance header (<code>// gitgalaxy-det-port: COBOL &lt;PROGRAM&gt; (&lt;source&gt;), translated by rule, statement for statement</code>), and the aperture admits a file that declares it past aperture gates 4.1 (saturation, now up to 5,000 characters a line), 4.3 and 5.1 (Lexical Monotony), for those files only. A plain <code>gitgalaxy scan</code> now scans all 49 det ports, so the rewrap and the relaxed gate described in <a href="#method">Method</a> are no longer needed for new scans. The design is in <a href="../02-03-aperture-filter/">02-03</a> under "Declared ports".</li>
 <li><strong>In progress:</strong> a scanner test over the 49 pairs checking that structural rankings stay invariant.</li>
 </ul>
 

@@ -13609,7 +13609,7 @@
 <p><strong>File Reference:</strong> <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/log_scanning/log_scanner.py">gitgalaxy/tools/log_scanning/log_scanner.py</a></p>
 </blockquote>
 <h2 id="engineering-summary">Engineering Summary</h2>
-<p>Static code analysis often flags legacy code as "dead" or unused, but removing it without runtime verification can cause production outages. Validating execution requires scanning large server or mainframe logs to find module invocation signatures. To accomplish this, the log scanner streams files line by line in binary mode in bounded memory, matching dynamic telemetry against statically generated program lists to check execution state. This subsystem is the GitGalaxy Log Scanner (<code>log-scanner</code>; deprecated alias: <code>terabyte-log-scanner</code>).</p>
+<p>Static code analysis often flags legacy code as "dead" or unused, but removing it without runtime verification can cause production outages. Validating execution requires scanning large server or mainframe logs to find module invocation signatures. To accomplish this, the log scanner streams files line by line in binary mode in bounded memory, matching dynamic telemetry against statically generated program lists to check execution state. This subsystem is the GitGalaxy Log Scanner (<code>gitgalaxy logs search</code>).</p>
 <h2 id="purpose">Purpose</h2>
 <p>To provide single-pass log processing that cross-references static code analysis hypotheses against live execution logs, helping teams check whether suspected dead code actually executes.</p>
 <h2 id="problem-being-solved">Problem Being Solved</h2>

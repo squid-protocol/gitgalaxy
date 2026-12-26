@@ -13530,7 +13530,7 @@
 <hr />
 <h2 id="1-execute-the-scan">1. Execute the Scan</h2>
 <p>To generate the LLM Architecture Brief, run the GalaxyScope orchestrator and pass the <code>--llm-only</code> flag. This instructs the chassis to bypass the heavy SQLite and WebGPU serialization steps, routing the data exclusively to the AI translation layer.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>galaxyscope<span class="w"> </span>/path/to/target_repository<span class="w"> </span>--llm-only
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>gitgalaxy<span class="w"> </span>scan<span class="w"> </span>/path/to/target_repository<span class="w"> </span>--llm-only
 </code></pre></div>
 <p><strong>Output:</strong> The engine will generate a timestamped <code>&lt;repo&gt;_galaxy_llm.md</code> file.</p>
 <h2 id="2-feed-the-brief-to-your-ai">2. Feed the Brief to your AI</h2>

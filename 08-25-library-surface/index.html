@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Command: gitgalaxy libsurface SCAN_DB [SCAN_DB_AFTER] [--lib NAME]. Which libraries a repository leans on, which files lean hardest, and how the surface…">
+        <meta name="description" content="Command: gitgalaxy libraries SCAN_DB [SCAN_DB_AFTER] [--lib NAME]. Which libraries a repository leans on, which files lean hardest, and how the surface…">
       
       
         <meta name="author" content="Joseph Michael Esquibel">
@@ -68,7 +68,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "Library Surface",
-    "description": "Command: gitgalaxy libsurface SCAN_DB [SCAN_DB_AFTER] [--lib NAME]. Which libraries a repository leans on, which files lean hardest, and how the surface\u2026",
+    "description": "Command: gitgalaxy libraries SCAN_DB [SCAN_DB_AFTER] [--lib NAME]. Which libraries a repository leans on, which files lean hardest, and how the surface\u2026",
     "url": "https://squid-protocol.github.io/gitgalaxy/08-25-library-surface/",
     "author": {"@type": "Person", "name": "Joe Esquibel", "url": "https://gitgalaxy.io/about/",
                "sameAs": ["https://github.com/squid-protocol"]},
@@ -13579,7 +13579,7 @@
 <h1 id="library-surface">Library Surface</h1>
 <blockquote>
 <p><strong>File Reference:</strong> <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/sensors/libsurface.py"><code>gitgalaxy/tools/sensors/libsurface.py</code></a></p>
-<p><strong>Command:</strong> <code>gitgalaxy libsurface SCAN_DB [SCAN_DB_AFTER] [--lib NAME] [--libs FILE] [--src ROOT] [--top N] [--json FILE]</code></p>
+<p><strong>Command:</strong> <code>gitgalaxy libraries SCAN_DB [SCAN_DB_AFTER] [--lib NAME] [--libs FILE] [--src ROOT] [--top N] [--json FILE]</code></p>
 <p><strong>Metric:</strong> For a library, the files that import or include it and call its API, counted as sites (matching imports or includes plus calls to the library's API names) and sites per line.</p>
 <p><strong>Summary:</strong> Answers "what does this repository depend on, where does work on a library land, and what changed in how we use it?" from a finished scan. A list and counts, no score, and no risk claim: coupling says where work on a library tends to land, not that the file is fragile.</p>
 </blockquote>
@@ -13591,7 +13591,7 @@
 <p>None of the existing gauges says anything about a dependency. A library's own work is spread across the repository by how it is used, not by where the library's name appears in a file name.</p>
 <h2 id="design">Design</h2>
 <ol>
-<li><strong>Libraries</strong> (<code>gitgalaxy libsurface DB</code>): every external import root is a library: the first dotted component in Python, host plus owner plus repository in Go (<code>github.com/o/r</code>), the package prefix in Java, the first <code>::</code> component in Rust, the package name in JS and TS, the include directory or header name in C and C++. Set aside first: the standard library and system headers (the engine's own lists, <code>standards/stdlib_modules.py</code> and <code>standards/system_headers.py</code>), relative imports, and the repository's own packages, modules and headers.</li>
+<li><strong>Libraries</strong> (<code>gitgalaxy libraries DB</code>): every external import root is a library: the first dotted component in Python, host plus owner plus repository in Go (<code>github.com/o/r</code>), the package prefix in Java, the first <code>::</code> component in Rust, the package name in JS and TS, the include directory or header name in C and C++. Set aside first: the standard library and system headers (the engine's own lists, <code>standards/stdlib_modules.py</code> and <code>standards/system_headers.py</code>), relative imports, and the repository's own packages, modules and headers.</li>
 <li><strong>Coupled files</strong> (<code>--lib NAME</code>): the files that use the library, ranked by sites per line (ties by smaller size, then path), with how many distinct API names each uses.</li>
 <li><strong>Surface change</strong> (two scans, <code>--lib NAME</code>): API names added and dropped, files newly and no longer coupled, and the totals before and after. A renamed or moved file shows as one file leaving and one joining.</li>
 <li><strong>API names</strong> come from the shipped table (<code>library_table.py</code>): glob patterns per C-family library (<code>SSL_*</code>, <code>inflate*</code>), because a library reached through a wrapper header is invisible to includes alone. Without a table entry a library is counted by its imports and includes only.</li>

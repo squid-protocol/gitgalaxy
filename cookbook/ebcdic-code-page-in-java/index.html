@@ -13500,12 +13500,12 @@
 <tbody>
 <tr>
 <td>What page is the COBOL <strong>source</strong> in?</td>
-<td><code>galaxyscope --source-encoding CODEC</code> (also <code>cobol-refractor --scan --source-encoding CODEC</code>)</td>
+<td><code>gitgalaxy scan --source-encoding CODEC</code> (also <code>gitgalaxy cobol refractor --scan --source-encoding CODEC</code>)</td>
 <td>detected: BOM, UTF-16, UTF-8, then cp1252 / Latin-1 guesses</td>
 </tr>
 <tr>
 <td>What page is the estate's EBCDIC (zoned signs, generated decoders, <code>CobolCompare</code>)?</td>
-<td><code>data.code_page</code> in the <code>cobol-to-java</code> config</td>
+<td><code>data.code_page</code> in the <code>gitgalaxy cobol to-java</code> config</td>
 <td><code>cp037</code></td>
 </tr>
 <tr>
@@ -13518,10 +13518,10 @@
 <p>Python ships only some EBCDIC pages. GitGalaxy registers the rest itself in <a href="https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/core/ebcdic_codecs.py"><code>gitgalaxy/core/ebcdic_codecs.py</code></a>: cp277, cp278, cp280, cp284, cp285, cp297, cp1047 and cp420, beside Python's own cp037, cp273, cp500 and cp1140. A page name it does not know is refused (<code>data.code_page 'klingon': not a known EBCDIC or ASCII code page</code>), not replaced with a default.</p>
 <h2 id="the-commands">The commands</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. Scan; name the source page if the source itself is EBCDIC-derived (here: Danish / Norwegian)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cobol-refractor<span class="w"> </span>/path/to/estate<span class="w"> </span>--scan<span class="w"> </span>--source-encoding<span class="w"> </span>cp277
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>gitgalaxy<span class="w"> </span>cobol<span class="w"> </span>refractor<span class="w"> </span>/path/to/estate<span class="w"> </span>--scan<span class="w"> </span>--source-encoding<span class="w"> </span>cp277
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># 2. Write an annotated default config, then set the data pages in it</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>cobol-to-java<span class="w"> </span>--init-config<span class="w"> </span>modernize.yaml
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>gitgalaxy<span class="w"> </span>cobol<span class="w"> </span>to-java<span class="w"> </span>--init-config<span class="w"> </span>modernize.yaml
 </code></pre></div>
 <p>The <code>data</code> block of <code>modernize.yaml</code>, as <code>--init-config</code> writes it:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">data</span><span class="p">:</span>
@@ -13530,7 +13530,7 @@
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">                                        </span><span class="c1">#   COMMAREAs): latin-1 after an ASCII transfer, cp037 if kept EBCDIC</span>
 </code></pre></div>
 <p>Change both to your estate's page if the files will stay in EBCDIC, then generate:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>cobol-to-java<span class="w"> </span>estate_gitgalaxy_clean_&lt;TIMESTAMP&gt;<span class="w"> </span>--config<span class="w"> </span>modernize.yaml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>gitgalaxy<span class="w"> </span>cobol<span class="w"> </span>to-java<span class="w"> </span>estate_gitgalaxy_clean_&lt;TIMESTAMP&gt;<span class="w"> </span>--config<span class="w"> </span>modernize.yaml
 </code></pre></div>
 <h2 id="what-the-output-looks-like">What the output looks like</h2>
 <p><strong>One place for the record charset.</strong> The generated <code>CobolRecords.charset()</code> returns the declared page by its Java name (<code>cp037</code> becomes <code>IBM037</code>). It can be overridden at deploy time with the <code>gitgalaxy.data.charset</code> system property. Every translated program reads it once:</p>
@@ -13542,7 +13542,7 @@
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Charset</span><span class="w"> </span><span class="n">EBCDIC_CHARSET</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Charset</span><span class="p">.</span><span class="na">forName</span><span class="p">(</span><span class="s">"IBM037"</span><span class="p">);</span>
 </code></pre></div>
 <p><code>decodeEbcdicString(byte[])</code> decodes text with that charset, and <code>unpackComp3(byte[], int)</code> reads packed decimals (see <a href="../cobol-comp-3-to-java-bigdecimal/">COBOL COMP-3 to Java BigDecimal</a>). The generated <code>CobolCompare</code> compares text in the same page, so <code>IF NAME &gt; 'M'</code> orders as EBCDIC does.</p>
-<p><strong>Without Java.</strong> To turn an EBCDIC file into CSV directly, <code>cobol-etl-unpacker &lt;binary_file&gt; &lt;schema_file&gt; --code-page cp273</code> uses the same page names (<a href="../unpacking-etl-from-cbl-files/">Unpacking ETL from CBL files</a>).</p>
+<p><strong>Without Java.</strong> To turn an EBCDIC file into CSV directly, <code>gitgalaxy cobol etl-unpacker &lt;binary_file&gt; &lt;schema_file&gt; --code-page cp273</code> uses the same page names (<a href="../unpacking-etl-from-cbl-files/">Unpacking ETL from CBL files</a>).</p>
 <h2 id="evidence-level">Evidence level</h2>
 <p>These settings are covered by unit tests, not by the program evidence ladder (L0 to L5). Be clear about the difference:</p>
 <ul>

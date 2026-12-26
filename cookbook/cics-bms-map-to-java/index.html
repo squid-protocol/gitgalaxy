@@ -13504,15 +13504,15 @@
 <p>The program <a href="https://github.com/aws-samples/aws-mainframe-modernization-carddemo/blob/59cc6c2/app/cbl/COSGN00C.cbl"><code>app/cbl/COSGN00C.cbl</code></a> receives the map at line 110 and sends it at line 151.</p>
 <h2 id="the-commands">The commands</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 1. Scan: joins each SEND MAP / RECEIVE MAP to the map's fields</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cobol-refractor<span class="w"> </span>/path/to/carddemo<span class="w"> </span>--scan
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>gitgalaxy<span class="w"> </span>cobol<span class="w"> </span>refractor<span class="w"> </span>/path/to/carddemo<span class="w"> </span>--scan
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># 2. Pick a UI flavour in the config: none | thymeleaf | openapi-only</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>cobol-to-java<span class="w"> </span>--init-config<span class="w"> </span>modernize.yaml
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>gitgalaxy<span class="w"> </span>cobol<span class="w"> </span>to-java<span class="w"> </span>--init-config<span class="w"> </span>modernize.yaml
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1">#    ui:</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1">#      flavour: thymeleaf</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># 3. Generate the Spring Boot project</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>cobol-to-java<span class="w"> </span>carddemo_gitgalaxy_clean_&lt;TIMESTAMP&gt;<span class="w"> </span>--config<span class="w"> </span>modernize.yaml
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>gitgalaxy<span class="w"> </span>cobol<span class="w"> </span>to-java<span class="w"> </span>carddemo_gitgalaxy_clean_&lt;TIMESTAMP&gt;<span class="w"> </span>--config<span class="w"> </span>modernize.yaml
 </code></pre></div>
 <p>The flavours:</p>
 <ul>

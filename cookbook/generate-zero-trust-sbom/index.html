@@ -13473,8 +13473,8 @@
 <h2 id="the-physical-verification-engine">The Physical Verification Engine</h2>
 <p>The GitGalaxy generator supports NPM, Packagist (PHP), PyPI, and Cargo ecosystems. It performs a multi-stage physical audit to map the delta between what is declared and what actually exists in memory.</p>
 <h3 id="1-execute-the-generation">1. Execute the Generation</h3>
-<p>Point the main <code>galaxyscope</code> command at the root folder of your project. SBOM generation is built into that command as an output mode, so there is no extra tool to install.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>galaxyscope<span class="w"> </span>/path/to/my-project<span class="w"> </span>--sbom-only
+<p>Point the main <code>gitgalaxy scan</code> command at the root folder of your project. SBOM generation is built into that command as an output mode, so there is no extra tool to install.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>gitgalaxy<span class="w"> </span>scan<span class="w"> </span>/path/to/my-project<span class="w"> </span>--sbom-only
 </code></pre></div>
 <h3 id="2-the-physical-integrity-audit">2. The Physical Integrity Audit</h3>
 <p>As the engine parses the manifest, it hunts down the physical location of the package on disk (e.g., scanning virtual environments or <code>vendor/</code> folders). It then subjects the core files to the GitGalaxy <code>SecurityLens</code>.</p>

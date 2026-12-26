@@ -13588,7 +13588,7 @@
 </blockquote>
 <h2 id="engineering-summary">Engineering Summary</h2>
 <p>Manifest-based security scanners (Dependabot, Snyk, Trivy, SBOM generators) read dependency manifests such as <code>package.json</code>, <code>pyproject.toml</code>, and <code>Cargo.toml</code>. When a project copies a library into <code>vendor/</code>, <code>third_party/</code>, <code>deps/</code>, or <code>src/</code>, or renames/modifies an upstream function in place, manifest scanners lose visibility.</p>
-<p>GitGalaxy addresses this blind spot with <strong>Structural Fingerprint Search (SFS) with variation</strong> — a zero-build, BLAST-style alignment workflow over the SQLite knowledge graph produced by <code>galaxyscope --db-only --include-vendor</code>. Rather than predicting defects from a single function's metrics in isolation, SFS retrieves <strong>homologous functions</strong> across repositories within a bounded structural deviation (<code>1–3</code> bit-flips on the 61-signal presence mask, small <code>L1</code> distance, and a guard/branch delta) so engineers can inspect <em>why</em> two structural twins diverged.</p>
+<p>GitGalaxy addresses this blind spot with <strong>Structural Fingerprint Search (SFS) with variation</strong> — a zero-build, BLAST-style alignment workflow over the SQLite knowledge graph produced by <code>gitgalaxy scan --db-only --include-vendor</code>. Rather than predicting defects from a single function's metrics in isolation, SFS retrieves <strong>homologous functions</strong> across repositories within a bounded structural deviation (<code>1–3</code> bit-flips on the 61-signal presence mask, small <code>L1</code> distance, and a guard/branch delta) so engineers can inspect <em>why</em> two structural twins diverged.</p>
 <blockquote>
 <p><strong>Non-Disclosure Policy:</strong> This page documents only methodology, benchmark measurements, and operational guardrails. Specific repositories, function names, and vulnerability details from active coordinated disclosures are intentionally omitted.</p>
 </blockquote>
@@ -13605,7 +13605,7 @@
 <h3 id="1-indexing-vendored-code-with-include-vendor">1. Indexing Vendored Code with <code>--include-vendor</code></h3>
 <p>By default, GitGalaxy's Aperture Filter excludes <code>vendor/</code>, <code>third_party/</code>, <code>thirdparty/</code>, <code>3rdparty/</code>, and directories flagged by <code>VendorDirectoryDetector</code> so third-party code does not skew first-party health metrics.</p>
 <p>Passing <code>--include-vendor</code> unlocks those vendored source directories for security auditing while continuing to exclude build outputs, VCS metadata, virtualenvs, and package-manager install trees (<code>.git</code>, <code>node_modules</code>, <code>venv</code>, <code>build</code>, <code>dist</code>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>galaxyscope<span class="w"> </span>path/to/repo<span class="w"> </span>--db-only<span class="w"> </span>--include-vendor
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>gitgalaxy<span class="w"> </span>scan<span class="w"> </span>path/to/repo<span class="w"> </span>--db-only<span class="w"> </span>--include-vendor
 </code></pre></div>
 <p>Across a 766-repository baseline corpus, enabling <code>--include-vendor</code> increased indexed vendored-path files by <strong>116×</strong> (<code>452</code> → <code>52,714</code> files, adding <code>+1.72M</code> functions).</p>
 <h3 id="2-two-operating-modes">2. Two Operating Modes</h3>
@@ -13650,7 +13650,7 @@
 <hr />
 <h2 id="pipeline-integration">Pipeline Integration</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>flowchart LR
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    A["Target Repositories"] --&gt; B["galaxyscope --db-only --include-vendor"]
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    A["Target Repositories"] --&gt; B["gitgalaxy scan --db-only --include-vendor"]
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    B --&gt; C["SQLite Knowledge Graph (61-Signal Vectors)"]
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    C --&gt; D["Mode A (Patch-First) or Mode B (Blind All-Pairs)"]
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    D --&gt; E["Bounded Variation Filter (Bit-Flips + L1 + Guard Delta)"]

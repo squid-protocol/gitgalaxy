@@ -13496,7 +13496,7 @@
 <p><strong>Summary:</strong> A reviewer's first look at a diff: which part is one rename repeated and can be skimmed, and which touched functions many others depend on. A list and counts, no score.</p>
 </blockquote>
 <h2 id="engineering-summary">Engineering Summary</h2>
-<p>The git diff alone gives the first three sections (no scan needed). With <code>--scan-db</code>, a scan of the tree at <code>REV</code>, the changed line ranges are matched to the functions the scan found, and each is shown with its caller functions, caller files and one hop out, read the way <a href="../08-24-reach-sensor/"><code>gitgalaxy reach</code></a> reads them. With <code>--base-db</code> as well, a scan of the base, libraries whose coupling moved are listed (as <a href="../08-25-library-surface/"><code>gitgalaxy libsurface</code></a> computes them).</p>
+<p>The git diff alone gives the first three sections (no scan needed). With <code>--scan-db</code>, a scan of the tree at <code>REV</code>, the changed line ranges are matched to the functions the scan found, and each is shown with its caller functions, caller files and one hop out, read the way <a href="../08-24-reach-sensor/"><code>gitgalaxy reach</code></a> reads them. With <code>--base-db</code> as well, a scan of the base, libraries whose coupling moved are listed (as <a href="../08-25-library-surface/"><code>gitgalaxy libraries</code></a> computes them).</p>
 <h2 id="design">Design</h2>
 <ol>
 <li><strong>Roles.</strong> Changed lines are grouped as source, tests/docs and CI/config (the same rule <code>reach</code> uses).</li>

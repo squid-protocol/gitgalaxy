@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="This page is the contract for the galaxyscope command. blast is the same program under a second name.">
+        <meta name="description" content="This page is the contract for the gitgalaxy scan command: its flags, environment variables, exit codes and reports.">
       
       
         <meta name="author" content="Joseph Michael Esquibel">
@@ -68,7 +68,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "GalaxyScope CLI Reference",
-    "description": "This page is the contract for the galaxyscope command. blast is the same program under a second name.",
+    "description": "This page is the contract for the gitgalaxy scan command: its flags, environment variables, exit codes and reports.",
     "url": "https://squid-protocol.github.io/gitgalaxy/01-02-galaxyscope-cli-reference/",
     "author": {"@type": "Person", "name": "Joe Esquibel", "url": "https://gitgalaxy.io/about/",
                "sameAs": ["https://github.com/squid-protocol"]},
@@ -94,7 +94,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#galaxyscope-cli-reference" class="md-skip">
+        <a href="#gitgalaxy-scan-cli-reference" class="md-skip">
           Skip to content
         </a>
       
@@ -13621,21 +13621,21 @@
   
 
 
-<h1 id="galaxyscope-cli-reference">GalaxyScope CLI Reference</h1>
+<h1 id="gitgalaxy-scan-cli-reference"><code>gitgalaxy scan</code> CLI Reference</h1>
 <blockquote>
 <p><strong>Architecture: Hyper-Scale Static Analysis Wrapper</strong></p>
-<p><strong>Summary:</strong> The <code>galaxyscope</code> Command Line Interface (CLI) is the primary entry point for the GitGalaxy blAST engine. It acts as the master orchestrator, initializing the physics engine, routing the target repository through the appropriate Language and Security Lenses, and dispatching the final JSON Intermediate Representation (IR) telemetry.</p>
+<p><strong>Summary:</strong> The <code>gitgalaxy scan</code> Command Line Interface (CLI) is the primary entry point for the GitGalaxy blAST engine. It acts as the master orchestrator, initializing the physics engine, routing the target repository through the appropriate Language and Security Lenses, and dispatching the final JSON Intermediate Representation (IR) telemetry.</p>
 </blockquote>
 <h2 id="the-contract">The Contract</h2>
-<p>This page is the contract for the <code>galaxyscope</code> command. <code>blast</code> is the same program under a second name.</p>
+<p>This page is the contract for the <code>gitgalaxy scan</code> command. Up to v2.14.0 it was installed as <code>galaxyscope</code>, with <code>blast</code> as a second name (#12084).</p>
 <ul>
 <li>Every flag, environment variable and exit code listed here does what its row says.</li>
-<li>The parser and this page must agree in both directions. <code>tests/tools/test_cli_contract.py</code> fails on a listed flag the parser lacks, a parser flag this page omits, an exit code the code cannot produce, and a <code>galaxyscope</code> command in the docs that uses a flag the parser lacks. It also runs the example at the bottom of this page.</li>
+<li>The parser and this page must agree in both directions. <code>tests/tools/test_cli_contract.py</code> fails on a listed flag the parser lacks, a parser flag this page omits, an exit code the code cannot produce, and a <code>gitgalaxy scan</code> command in the docs that uses a flag the parser lacks. It also runs the example at the bottom of this page.</li>
 <li>Anything not listed is not promised. That includes log text, except the <code>BUILD FAILED:</code> prefix described under Exit Codes.</li>
 <li>Only the full flag spellings below are promised. The parser also accepts unambiguous abbreviations, such as <code>--out</code> for <code>--output</code>, but any new flag could make an abbreviation ambiguous, so scripts should not rely on them.</li>
 </ul>
 <h2 id="base-syntax">Base Syntax</h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>galaxyscope<span class="w"> </span>&lt;target&gt;<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>gitgalaxy<span class="w"> </span>scan<span class="w"> </span>&lt;target&gt;<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
 </code></pre></div>
 <ul>
 <li><strong><code>target</code></strong> (required): the path to a local repository directory, a ZIP archive, or a single file.</li>
@@ -13829,7 +13829,7 @@
 </tbody>
 </table>
 <h3 id="mainframe-and-estate-inputs">Mainframe and estate inputs</h3>
-<p>There is no mainframe switch: COBOL, JCL and related languages are detected like any other. The legacy tools (<code>cobol-refractor</code>, <code>cobol-to-java</code> and the forges) are separate commands.</p>
+<p>There is no mainframe switch: COBOL, JCL and related languages are detected like any other. The legacy tools (<code>gitgalaxy cobol refractor</code>, <code>gitgalaxy cobol to-java</code> and the forges) are separate commands.</p>
 <table>
 <thead>
 <tr>
@@ -14029,7 +14029,7 @@
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pip install gitgalaxy</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Execute GalaxyScope (Paranoid Mode)</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">galaxyscope ./ --paranoid --fail-on-secrets --output ./gitgalaxy_reports/</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gitgalaxy scan ./ --paranoid --fail-on-secrets --output ./gitgalaxy_reports/</span>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
 <a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Upload Telemetry Artifacts</span>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/upload-artifact@v4</span>

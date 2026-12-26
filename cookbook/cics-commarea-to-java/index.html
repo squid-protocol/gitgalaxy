@@ -13509,10 +13509,10 @@
 <p>After a good sign-on it passes the same COMMAREA on with <code>EXEC CICS XCTL</code>, to <code>COADM01C</code> for an admin user or <code>COMEN01C</code> for anyone else.</p>
 <h2 id="the-commands">The commands</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># 1. Scan: records the COMMAREAs, the copybooks behind them, and every LINK / XCTL / RETURN</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>cobol-refractor<span class="w"> </span>/path/to/carddemo<span class="w"> </span>--scan
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>gitgalaxy<span class="w"> </span>cobol<span class="w"> </span>refractor<span class="w"> </span>/path/to/carddemo<span class="w"> </span>--scan
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># 2. Generate the Spring Boot project: one DTO per COMMAREA layout</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>cobol-to-java<span class="w"> </span>carddemo_gitgalaxy_clean_&lt;TIMESTAMP&gt;
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>gitgalaxy<span class="w"> </span>cobol<span class="w"> </span>to-java<span class="w"> </span>carddemo_gitgalaxy_clean_&lt;TIMESTAMP&gt;
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># 3. Translate a CICS program with the rule-based translator (no model)</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>python<span class="w"> </span>-m<span class="w"> </span>gitgalaxy.tools.cobol_to_java.port_runner<span class="w"> </span>run<span class="w"> </span>carddemo_gitgalaxy_java_spring_&lt;TIMESTAMP&gt;<span class="w"> </span><span class="se">\</span>

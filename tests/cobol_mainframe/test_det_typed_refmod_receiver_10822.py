@@ -1,6 +1,6 @@
 """#10822: `MOVE item TO typed-item(start:length)` keeps the receiver typed: the MOVE runs through a scratch item that
-holds the receiver's text (`Cobol.moveTextInto`). A literal or figurative sender, a table receiver and an item moved into itself keep
-the receiver as bytes, as before."""
+holds the receiver's text (`Cobol.moveTextInto`). A table receiver and an item moved into itself keep the receiver as bytes, as before
+(literal and figurative senders: test_det_typed_literal_senders_10822.py)."""
 
 from __future__ import annotations
 
@@ -89,12 +89,10 @@ def test_a_refmod_receiver_stays_typed(tmp_path: Path, move: str) -> None:
 @pytest.mark.parametrize(
     ("move", "target"),
     [
-        ("MOVE 'XY' TO WS-CA(3:5)", "WS-CA"),
-        ("MOVE SPACES TO WS-CA(3:5)", "WS-CA"),
         ("MOVE WS-GRP TO WS-ROW(2)(1:3)", "WS-ROW"),
         ("MOVE WS-CA(1:4) TO WS-CA(3:4)", "WS-CA"),
     ],
-    ids=["literal", "figurative", "subscripted", "overlapping"],
+    ids=["subscripted", "overlapping"],
 )
 def test_other_shapes_translate_as_before(tmp_path: Path, move: str, target: str) -> None:
     lifted, java = _translate(tmp_path, [move])

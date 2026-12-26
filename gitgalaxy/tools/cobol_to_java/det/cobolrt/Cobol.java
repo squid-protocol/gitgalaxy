@@ -1251,6 +1251,22 @@ public final class Cobol {
         return text(t, cs);
     }
 
+    /** The same for a figurative constant, which fills the characters named. */
+    public static String moveFigurativeInto(String into, Figurative fig, int start, Integer length, Charset cs) {
+        Field t = Field.alphanumeric(new Storage(into.length()), 0, into.length(), false);
+        putText(t, into, cs);
+        moveFigurative(fig, t.ref(start, length), cs);
+        return text(t, cs);
+    }
+
+    /** The same for ALL literal. */
+    public static String moveAllInto(String into, String allLiteral, int start, Integer length, Charset cs) {
+        Field t = Field.alphanumeric(new Storage(into.length()), 0, into.length(), false);
+        putText(t, into, cs);
+        moveAll(allLiteral, t.ref(start, length), cs);
+        return text(t, cs);
+    }
+
     /** Characters `start`:`length` (from 1, a null length to the end) of a typed item's text: a reference
      *  modification by a variable. One outside the item is undefined by IBM: it stops. A length of 0 is empty, as
      *  `Field.ref` reads it. */

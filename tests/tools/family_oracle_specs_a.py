@@ -1112,6 +1112,135 @@ def _sw_test_call(node, file: _SwTestFile) -> str | None:
     return name if label is None or _sw_first_label(node) == label else None
 
 
+# #11125 (state_mutation): the in-place mutator names of each standard library's containers and atomic cells.
+_KT_MUTATORS = frozenset(
+    (
+        "add",
+        "addAll",
+        "addFirst",
+        "addLast",
+        "remove",
+        "removeAt",
+        "removeAll",
+        "removeFirst",
+        "removeLast",
+        "retainAll",
+        "put",
+        "putAll",
+        "set",
+        "clear",
+        "sort",
+        "sortBy",
+        "sortByDescending",
+        "sortDescending",
+        "reverse",
+        "shuffle",
+        "push",
+        "pop",
+        "compareAndSet",
+        "getAndSet",
+        "incrementAndGet",
+        "decrementAndGet",
+        "getAndIncrement",
+        "getAndAdd",
+        "addAndGet",
+        "update",
+        "offer",
+        "poll",
+    )
+)
+_SW_MUTATORS = frozenset(
+    (
+        "append",
+        "insert",
+        "remove",
+        "removeAll",
+        "removeLast",
+        "removeFirst",
+        "removeSubrange",
+        "popLast",
+        "popFirst",
+        "toggle",
+        "updateValue",
+        "swapAt",
+        "sort",
+        "reverse",
+        "shuffle",
+        "formUnion",
+        "formIntersection",
+        "subtract",
+    )
+)
+_SC_MUTATORS = frozenset(
+    (
+        "update",
+        "append",
+        "addOne",
+        "addAll",
+        "prepend",
+        "remove",
+        "clear",
+        "put",
+        "getAndSet",
+        "compareAndSet",
+        "incrementAndGet",
+        "decrementAndGet",
+        "set",
+        "subtractOne",
+        "enqueue",
+        "dequeue",
+        "push",
+        "pop",
+        "sortInPlace",
+        "filterInPlace",
+        "mapInPlace",
+    )
+)
+_JVM_COMPARISONS = frozenset(("==", "!=", "<=", ">=", "===", "!==", "~="))
+
+
+def _jvm_mutation_sites(lang: str, node) -> list[str]:
+    """An assignment (not a declaration, a named argument or a `_` discard), `++` / `--`, or an in-place mutator call."""
+    t = node.type
+    if lang == "kotlin":
+        if t == "assignment":
+            return ["="]
+        if t in ("postfix_expression", "prefix_expression"):
+            return ["++"] if any(c.type in ("++", "--") for c in node.children) else []
+        if t == "call_expression" and node.children and node.children[0].type == "navigation_expression":
+            suffix = node.children[0].children[-1]
+            name = _text(suffix).lstrip("?.")
+            return [name] if name in _KT_MUTATORS else []
+        return []
+    if lang == "swift":
+        if t == "assignment":
+            return [] if _text(node.children[0]).strip() == "_" else ["="]
+        if t == "infix_expression":
+            op = next((c for c in node.children if c.type == "custom_operator"), None)
+            text = _text(op)
+            return [text] if text.endswith("=") and text[0] != "=" and text not in _JVM_COMPARISONS else []
+        if t == "call_expression" and node.children:
+            called = node.children[0]
+            if called.type == "navigation_expression":
+                name = _text(called.children[-1]).lstrip("?.!")
+                return [name] if name in _SW_MUTATORS else []
+            return ["swap"] if called.type == "simple_identifier" and _text(called) == "swap" else []
+        return []
+    if t == "assignment_expression":
+        parent = node.parent
+        # `f(name = 1)` names an argument.
+        return [] if parent is not None and parent.type == "arguments" else ["="]
+    if t == "infix_expression":
+        text = _text(node.child_by_field_name("operator"))
+        return [text] if text.endswith("=") and text[0] != "=" and text not in _JVM_COMPARISONS else []
+    if t == "call_expression":
+        called = node.child_by_field_name("function")
+        if called is not None and called.type == "field_expression":
+            name = _text(called.child_by_field_name("field"))
+            return [name] if name in _SC_MUTATORS else []
+    return []
+
+
 class OracleA(TreeSitterOracle):
     def __init__(self, spec: SpecA) -> None:
         super().__init__(spec)
@@ -1130,6 +1259,8 @@ class OracleA(TreeSitterOracle):
             self.families += (fots.Family(*fots._FREEZE_FAMILY),)
         if spec.lang == "swift":
             self.families += (fots.Family(*_SWIFT_TEST_FAMILY),)
+        if spec.lang in ("kotlin", "swift", "scala"):
+            self.families += (fots.Family(*fots._MUTATION_FAMILY),)
         self._sw_file: tuple[bytes, _SwTestFile] | None = None  # likewise for Swift
         self._cs_file: tuple[bytes, _CsTestFile] | None = None  # likewise for C#
         self._kt_file: tuple[bytes, _KtTestFile] | None = None  # the last file read, by its bytes
@@ -1365,6 +1496,9 @@ class OracleA(TreeSitterOracle):
                 for token in fots._pointer_sites(lang, node):
                     add("pointer", token)
                 for token in fots._mutation_sites(lang, node):
+                    add("mutation", token)
+            if lang in ("kotlin", "swift", "scala"):
+                for token in _jvm_mutation_sites(lang, node):
                     add("mutation", token)
             if (
                 lang == "scala"

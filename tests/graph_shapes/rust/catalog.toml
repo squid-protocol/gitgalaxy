@@ -1267,3 +1267,99 @@ expect = []
 [case.files]
 "src/lib.rs" = "mod pump;\n\npub fn go() {\n    let values = ValueList::default();\n    values.push(1);\n}\n"
 "src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn push(&self, v: u32) {}\n}\nimpl Default for Pump {\n    fn default() -> Self {\n        Pump\n    }\n}\n"
+
+[[case]]
+id = "CALL-RS-050"
+kind = "call"
+title = "method on an element of a field collection"
+shape = "call:other+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub struct Rig {\n    pumps: Vec<Pump>,\n}\n\nimpl Rig {\n    pub fn go(&self) {\n        self.pumps[0].run();\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-051"
+kind = "call"
+title = "method on a loop variable over a field collection"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub struct Rig {\n    pumps: Vec<Pump>,\n}\n\nimpl Rig {\n    pub fn go(&self) {\n        for p in self.pumps.iter() {\n            p.run();\n        }\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-052"
+kind = "call"
+title = "method on a loop variable over a vec! local"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go() {\n    let pumps = vec![Pump, Pump];\n    for p in &pumps {\n        p.run();\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-053"
+kind = "call"
+title = "method on the element an enumerate loop gives"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pumps: &[Pump]) {\n    for (_i, p) in pumps.iter().enumerate() {\n        p.run();\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-054"
+kind = "call"
+title = "method chained on an unwrapped first element"
+shape = "call:chained+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pumps: &[Pump]) {\n    pumps.first().unwrap().run();\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-055"
+kind = "call"
+title = "method on a closure parameter behind a reversing adapter"
+shape = "call:selector+in-closure"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pumps: &[Pump]) {\n    pumps.iter().rev().for_each(|p| p.run());\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-056"
+kind = "call"
+title = "method on a map value taken by key"
+shape = "call:chained+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\nuse std::collections::HashMap;\n\npub fn go(pumps: &HashMap<u32, Pump>) {\n    pumps.get(&1).unwrap().run();\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-057"
+kind = "call"
+title = "method on a loop variable over the values of a map"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\nuse std::collections::HashMap;\n\npub fn go(pumps: &HashMap<u32, Pump>) {\n    for p in pumps.values() {\n        p.run();\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"

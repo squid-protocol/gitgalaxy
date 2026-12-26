@@ -644,7 +644,10 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(r"\b(lock|Monitor|Mutex|Semaphore|atomic|WaitOne)\b", re.I),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
-            r"\b(?:New|Set)-Variable\b[^;\n]*?-Option\s+(?:Constant|ReadOnly)\b", re.I
+            r"(?<![\w$.:-])(?:New-Variable|Set-Variable|nv|sv)(?![\w-])[^;\n]{0,200}?"  # `nv` / `sv` are the aliases
+            r"-op(?:t(?:i(?:on?)?)?)?(?:[ \t]+|:)"  # an unambiguous prefix of `-Option`
+            r"(?:['\"]?[A-Za-z]{1,20}['\"]?[ \t]{0,4},[ \t]{0,4}){0,4}['\"]?(?:Constant|ReadOnly)\b",
+            re.I,
         ),  # #2772 C3: bare `readonly` matched string prose; the -Option Constant/ReadOnly act is the lock
         # 46. cleanup (Resource Cleanup / Teardown) Resource release.
         "cleanup": re.compile(

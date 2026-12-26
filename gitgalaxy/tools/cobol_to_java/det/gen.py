@@ -1836,17 +1836,22 @@ class Gen:
         return f"Cobol.displayNumber({value}, {it.digits}, 0, false, CS)", it, kind
 
     def typed_part(self, e: E.Ref) -> tuple[str, L.Item, str] | None:
-        """typed_text of a constant reference modification inside the item's characters, short of a signed number's
-        sign byte (an overpunch, not the digit). Any other reference modification reads the item's bytes."""
+        """typed_text of a reference modification: a constant one inside the item's characters, short of a signed
+        number's sign byte (an overpunch, not the digit), or a variable one of an item with no sign to reach
+        (Cobol.partText; one outside the item is undefined by IBM and stops). Any other reads the item's bytes."""
         if e.refmod is None or e.subscripts:
             return None
         text = self.typed_text(E.Ref(e.name, e.qualifiers))
         if text is None:
             return None
         start, length = e.refmod
-        if not all(x is None or (isinstance(x, E.Lit) and isinstance(x.value, Decimal)) for x in (start, length)):
-            return None
         it, size = text[1], (text[1].size if text[2] == "X" else text[1].digits)
+        if not all(x is None or (isinstance(x, E.Lit) and isinstance(x.value, Decimal)) for x in (start, length)):
+            if text[2] != "X" and it.signed:
+                return None
+            with self.reading():
+                span = f"{self.int_expr(start)}, {'null' if length is None else self.int_expr(length)}"
+            return f"Cobol.partText({text[0]}, {span})", it, text[2]
         first = int(start.value)
         last = size if length is None else first - 1 + int(length.value)
         if not 1 <= first <= last <= size:
@@ -1884,8 +1889,9 @@ class Gen:
             # A MOVE keeps the sending sign through truncation, so a signed item can receive negative zero --
             # -0.05 or -1000 into S9(3) is 00} -- which a BigDecimal cannot hold (an arithmetic store gives +0:
             # NEGZERO in test_det_programs). Typed only when no negative zero can arrive: a literal that does not
-            # truncate to one, a typed sender whose digits all fit (it is never -0 itself); never an item's bytes.
-            if it.signed and not self.fits_without_negative_zero(src, it):
+            # truncate to one, an unsigned number (the sign it leaves is positive, truncated or not), a typed sender
+            # whose digits all fit (it is never -0 itself); never a signed item's bytes.
+            if it.signed and not (self.unsigned_number(src) or self.fits_without_negative_zero(src, it)):
                 return self.violate(it)
             if self.is_numeric(src) and not (isinstance(src, E.Ref) and self.resolve(src).category != "NUMERIC"):
                 return self.store_into(E.Ref(it.name), self.num(src), False)
@@ -1932,6 +1938,19 @@ class Gen:
         if ls[0] == "BIN":  # a long holds what its bytes hold, past its PICTURE's digits
             return {2: 5, 4: 10, 8: 19}[s.size] <= whole and scale >= 0
         return s.digits - s.scale <= whole and s.scale <= scale
+
+    def unsigned_number(self, e) -> bool:
+        """An unsigned elementary number, whole: a MOVE of it into a signed item leaves a positive sign (IBM, MOVE:
+        "a positive operational sign is generated"), so never negative zero. A group is copied byte for byte."""
+        if not isinstance(e, E.Ref) or e.refmod is not None:
+            return False
+        try:
+            s = self.resolve(e)
+        except Untranslatable:
+            return False
+        if s.children or s.category != "NUMERIC" or s.signed:
+            return False
+        return not (s.usage in ("BINARY", "COMP-5") and s.size == 8)  # its long can read negative
 
     def eib_number(self, e: E.Ref) -> bool:
         """A numeric DFHEIBLK field (EIBRESP, EIBRESP2, EIBCALEN, ...) no statement writes: CICS sets no negative
@@ -3119,6 +3138,9 @@ class Gen:
                 # packed or a binary one is not text
                 if chars is not None and (receiver == "ALPHANUMERIC" or chars[2] == "X" or self.digit_bytes(chars[1])):
                     return f"Cobol.move({chars[0]}, {ft}, CS);"
+            # #10822: a reference modification is alphanumeric whatever the item, so its characters say it all
+            elif src.refmod is not None and (part := self.typed_part(src)) is not None:
+                return f"Cobol.move({part[0]}, {ft}, CS);"
             return f"Cobol.move({self.field_expr(src)}, {ft}, CS);"
         if isinstance(src, E.Lit):
             if isinstance(src.value, Decimal):

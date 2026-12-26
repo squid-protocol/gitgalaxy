@@ -223,7 +223,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:withLock|initLock|deinitLock|tryAcquire|initCond|deinitCond|AtomicFlag|Lock|Cond|MultiLock|RwLock)\b"
             r"|\.(?:acquire|release|wait|signal|broadcast)\("
         ),
-        "immutability_locks": re.compile(r"\b(?:let|const|func)\b|\{\.noSideEffect\.\}"),
+        # #11125: `let` is the ordinary binding (C1); `func` / `noSideEffect` lock behaviour, not data (C2)
+        "immutability_locks": re.compile(r"\bconst\b"),
         "cleanup": re.compile(
             r"\b(?:close|closeFile|closeSocket|defer|dealloc|deallocShared|deinitLock|deinitCond|finally|destroy)\b"
             r"|=destroy"

@@ -89,7 +89,7 @@ def _mark_variable_calls(code: str, sats: list[Any]) -> None:
 _C_RELEASE_CALLS = (
     r"(?:(?<![\w*][ \t])(?<![\w*][ \t]{2})|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t]))(?<!\*)\b(?:free|fclose|close|munmap|destroy|shutdown|remove|unlink|unlinkat|rmdir|closedir|pclose|dlclose"
     r"|freeaddrinfo|freeifaddrs|globfree|regfree|va_end|closesocket|CloseHandle|(?:sem|mq|shm)_unlink"
-    r"|kfree|vfree|iounmap|devm_kfree|kmem_cache_free|mutex_destroy|(?!^)(?<!\w::)\w{1,60}(?<!_is)(?<!_find)(?<!\bis)_(?:free|destroy|cleanup|close|unref|finalize|fini|deinit|teardown))\b\s*\("
+    r"|kfree|vfree|iounmap|devm_kfree|kmem_cache_free|mutex_destroy|(?<=[^\n])(?<!\w::)\w{1,60}(?<!_is)(?<!_find)(?<!\bis)_(?:free|destroy|cleanup|close|unref|finalize|fini|deinit|teardown))\b\s*\("
 )
 
 # #12170: lock / unlock / wait / signal / atomic calls, in call form. Creating or destroying a lock (`pthread_mutex_init`) and a lock

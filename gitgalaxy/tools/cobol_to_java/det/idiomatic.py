@@ -37,7 +37,8 @@ Four semantics-preserving passes that make generated Java read and classify like
     item of its width is ``java.util.Arrays.compareUnsigned`` of the bytes; a collating sequence keeps the runtime.
 12. ``plain_lifted_compare`` (#11689): a comparison with a lifted ``PIC X`` ``String`` item, both sides of one width:
     ``equals`` for (in)equality, ``compareUnsigned`` of the bytes for an ordering. (In)equality of two ``UPPER-CASE`` /
-    ``LOWER-CASE`` / ``TRIM`` results is ``equals`` too, where both have one width or both are trimmed.
+    ``LOWER-CASE`` / ``TRIM`` results is ``equals`` too, where both have one width or both are trimmed; one width against
+    a trimmed text is ``equals`` of ``String.format`` padding the trimmed one to that width.
 13. ``build_status_enums`` (#10907, proto ``enums``): a ``<Service>Statuses`` companion with an ``enum`` per item that two or
     more plain-literal 88s name the states of.
 """
@@ -777,8 +778,9 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
 
     (In)equality also takes a side that is a function's result (the translator then calls ``compareText(a, b)``): ``UPPER-CASE`` / ``LOWER-CASE`` keep their argument's
     length (of a lifted item, or ``Cobol.text`` of a ``PIC X`` item, a group or its ``pack_x()``), and two ``TRIM`` results (a case change around them or
-    not) end in no space, so padding the shorter one never makes them equal. A trimmed result against a fixed width is
-    kept."""
+    not) end in no space, so padding the shorter one never makes them equal. Against a fixed width, the trimmed result is
+    padded to it by ``String.format``, which keeps a longer one whole: it ends in no space, so it is unequal both
+    ways."""
     texts = {m[1]: int(m[2]) for m in map(_ALNUM_DECL.match, java.splitlines()) if m}
 
     sized = {name: width for name, (width, _) in _byte_info(java).items()}
@@ -815,7 +817,12 @@ def plain_lifted_compare(java: str, lifted: dict[str, int]) -> tuple[str, int]:
                 return None if literal[1].endswith(" ") else f"{a}.equals({b})"
             fitted = _fitted_literal(literal[1], width)
             return None if fitted is None else f'{a}.equals("{fitted}")'
-        return f"{a}.equals({b})" if length(b) == width else None
+        other = length(b)
+        if isinstance(width, int) and other == "trimmed":
+            return f'{a}.equals(String.format("%-{width}s", {b}))'
+        if width == "trimmed" and isinstance(other, int):
+            return f'String.format("%-{other}s", {a}).equals({b})'  # the order of evaluation is kept
+        return f"{a}.equals({b})" if other == width else None
 
     def item_ordering(args: list[str]) -> str | None:
         other = item(args[0], args[1])

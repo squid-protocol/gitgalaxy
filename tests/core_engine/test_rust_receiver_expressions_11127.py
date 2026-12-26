@@ -58,3 +58,53 @@ def test_self_return_type_names_the_impl():
     head = "pub fn new() -> Self {"
     assert extract_return_type("rust", head, "Pump") == "Pump"
     assert extract_return_type("rust", head) == "Self"
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ("self.pumps[0].run();", "self.pumps[]"),
+        ("self.others[0].run();", None),
+        ("pumps.first().unwrap().run();", "pumps[]"),
+        ('pumps.get(1).expect("one").run();', "pumps[]"),
+        ("pumps.iter().next()?.run();", "pumps[]"),
+        ("by_id.get(&1).unwrap().run();", "by_id{}"),
+        ("self.pumps.last().unwrap().run();", "self.pumps[]"),
+        ("pumps.get(1..).unwrap().run();", None),  # a slice, not an element
+        ("others.first().unwrap().run();", None),
+        ("pumps.first().run();", None),  # the method is the `Option`'s
+    ],
+)
+def test_element_of_a_collection(body, expected):
+    unit = "fn go(pumps: &[Pump], by_id: HashMap<u32, Pump>) {\n    " + body
+    fields = {"pumps[]": "Pump"}
+    assert rust_receiver(unit, unit.rindex("run"), unit, fields) == expected
+
+
+@pytest.mark.parametrize(
+    "unit",
+    [
+        "fn go() { let all = vec![Pump, Pump]; for m in &all { m.run(); } }",
+        "fn go() { let all = [Pump::new(); 3]; for m in all.iter().skip(1) { m.run(); } }",
+        "fn go(all: Vec<Pump>) { for (i, m) in all.iter().enumerate() { m.run(); } }",
+        "fn go(all: Vec<Pump>) { all.iter().rev().for_each(|m| m.run()); }",
+        "fn go(all: BTreeMap<u32, Pump>) { for m in all.values() { m.run(); } }",
+        "fn go(all: Vec<Pump>) { let m = all.first().unwrap(); m.run(); }",
+    ],
+)
+def test_more_bindings_take_the_element_type(unit):
+    assert receiver_types("rust", unit, ["m"], None).get("m") == "Pump"
+
+
+@pytest.mark.parametrize(
+    "unit",
+    [
+        # the index of an `enumerate()`, not the element
+        "fn go(all: Vec<Pump>) { for (m, p) in all.iter().enumerate() { m.run(); } }",
+        # `.iter()` of a map gives pairs
+        "fn go(all: HashMap<u32, Pump>) { for m in all.iter() { m.run(); } }",
+        "fn go() { let all = vec![Some(1)]; for m in &all { m.run(); } }",
+    ],
+)
+def test_bindings_that_are_not_an_element(unit):
+    assert not receiver_types("rust", unit, ["m"], None).get("m")

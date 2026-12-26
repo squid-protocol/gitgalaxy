@@ -223,7 +223,7 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": re.compile(r"\btimer:sleep\([ \t]*[0-9]"),
         "bitwise_ops": re.compile(r"\b(?:band|bor|bxor|bnot|bsl|bsr)\b"),
         "sync_locks": re.compile(r"\b(?:global:set_lock|global:trans|mnesia:(?:lock|transaction)|sys:suspend)\("),
-        "immutability_locks": re.compile(r"\bets:setopts\([^)\n]*protected|\b(?:protected|private)\b[ \t]*[,\]]"),
+        "immutability_locks": None,  # #11125 C4: erlang variables are single-assignment; `protected` is ETS's default access and `ets:setopts/2` changes `heir` only. Stated absence.
         "cleanup": re.compile(r"\b(?:after|terminate|ets:delete|file:close|gen_tcp:close|erlang:demonitor|unlink)\b"),
         "encapsulation": re.compile(r"^-export(?:_type)?[ \t]*\(", re.M),
         "listeners": re.compile(r"\b(?:gen_tcp:(?:listen|accept)|ranch:start_\w+|cowboy:start_\w+|gen_udp:open)\("),

@@ -561,8 +561,8 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             # #12170: the lock calls and regions, written without parens; `Mutex.new`, `require 'monitor'` and a variable named `lock` are not
             # sites (owner ruling 2026-12-26). `.signal` / `.wait` / `.broadcast` have other meanings, so they need a condition's name.
-            r"\.[ \t]*(?:synchronize|mon_synchronize|mon_enter|mon_try_enter|mon_exit|lock|unlock|try_lock|with_lock|with_(?:read|write)_lock|(?:acquire|release)_(?:read|write)_lock"
-            r"|try_acquire|acquire|flock|compare_and_set)(?![\w?!]|[ \t]*=[^=])|(?<![\w.:])synchronize[ \t]*(?:do\b|\{)"
+            r"\.[ \t]*(?:synchronize|mon_synchronize|mon_enter|mon_try_enter|mon_exit|lock!?|unlock|try_lock|with_lock|with_(?:read|write)_lock|(?:acquire|release)_(?:read|write)_lock"
+            r"|try_acquire|acquire|flock|compare_and_set)(?![\w?!]|[ \t]*=[^=])|(?<![\w.:])synchronize[ \t]*(?:do\b|\{)|(?<![\w.:@])lock!"
             r"|(?:cv|[cC]ond(?:ition)?|[cC]ondvar|[lL]atch|[bB]arrier|[eE]vent|[sS]em(?:aphore)?)\w{0,40}\.[ \t]*(?:wait|signal|broadcast|release|count_down)(?![\w?!])"
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))

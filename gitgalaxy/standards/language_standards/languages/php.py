@@ -577,7 +577,7 @@ DEFINITION: dict[str, Any] = {
             r"(?<!function )(?<!->)(?<!::)\b(?:fclose|pclose|proc_close|closedir|gzclose|bzclose|unlink|rmdir|imagedestroy|session_destroy|session_unset|gc_collect_cycles"
             r"|shm_detach|shm_remove|shmop_delete|sem_remove|dispose|cleanup|(?:mysql|mysqli|curl|curl_multi|curl_share|finfo|socket|stream_socket|ftp|pg|oci|odbc|sqlite|ldap|imap)_close"
             r"|\w{1,30}_free(?:_result)?|unset)\b\s*\("
-            r"|->[ \t]*(?:close|closeCursor|disconnect|free|free_result|dispose|cleanup)[ \t]*\(|\bfinally[ \t\r\n]*\{|\b(?:File|Storage)::delete(?:Directory)?[ \t]*\("
+            r"|(?:->|::)[ \t]*(?:close|closeCursor|disconnect|free|free_result|dispose|cleanup)[ \t]*\(|\bfinally[ \t\r\n]*\{|\b(?:File|Storage)::delete(?:Directory)?[ \t]*\("
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: `internal` removed -- not a php keyword (matched prose/identifiers).

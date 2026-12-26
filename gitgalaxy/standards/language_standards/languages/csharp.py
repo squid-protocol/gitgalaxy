@@ -795,9 +795,9 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             # #12170: the `lock` statement and the acquire / release / wait / signal calls; a lock type or a lock being created is not a site
             # (owner ruling 2026-12-26). `.Wait()` is also a Task's (`concurrency`), so it needs a lock or event's name.
-            r"\block[ \t\n]*\(|\b(?:Monitor|Interlocked)\.\w+[ \t]*\(|\bVolatile\.(?:Read|Write)[ \t]*\(|\bWaitHandle\.\w+[ \t]*\(|\bMethodImplOptions\.Synchronized\b"
-            r"|\.[ \t]*(?:WaitOne|WaitAsync|Release|ReleaseMutex|(?:Try)?Enter\w*Lock|Exit\w*Lock|EnterScope|AcquireReaderLock|AcquireWriterLock|SignalAndWait|Signal)[ \t]*\("
-            r"|(?i:gate|sem|semaphore|slim|lock|event|signal|latch|barrier|countdown|throttler?|mutex)\w{0,10}\.(?:Wait|Set|Reset|TryEnter)[ \t]*\("
+            r"\block[ \t\n]*\(|\b(?:Monitor|Interlocked)\.\w+(?:<[^<>;()]{0,80}(?:<[^<>;()]{0,80}>)?[^<>;()]{0,20}>)?[ \t]*\(|(?<!Marshal)\.Release[ \t]*\(|\bVolatile\.(?:Read|Write)[ \t]*\(|\bWaitHandle\.\w+[ \t]*\(|\bMethodImplOptions\.Synchronized\b"
+            r"|\.[ \t]*(?:WaitOne|ReleaseMutex|(?:Try)?Enter\w*Lock|Exit\w*Lock|EnterScope|AcquireReaderLock|AcquireWriterLock|SignalAndWait|Signal)[ \t]*\("
+            r"|(?i:gate|sem|semaphore|slim|lock|event|signal|latch|barrier|countdown|throttler?|mutex)\w{0,10}\.(?:Wait|WaitAsync|Set|Reset|Enter|TryEnter|Exit)[ \t]*\("
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
@@ -814,7 +814,7 @@ DEFINITION: dict[str, Any] = {
             # before the `=`). `void Dispose()` / `ValueTask DisposeAsync()` declare the routine (#2888 C1).
             r"(?i:(?<!void )(?<!task )\b(?:dispose|disposeasync|close|closeasync|free|delete|shutdown|GC\.Collect|GC\.SuppressFinalize)\b\s*\()"
             r"|\busing[ \t]*\(|\busing[ \t]+[\w.]{1,80}(?:<[^;=\n]{0,120}>)?\??[ \t]+\w+[ \t]*=|\bfinally[ \t\r\n]*\{"
-            r"|\bMarshal\.(?:Free\w+|ReleaseComObject)[ \t]*\(|\.Shared\.Return[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\.Unsubscribe[ \t]*\("
+            r"|\bMarshal\.(?:Free\w+|Release\w*)[ \t]*\(|\.Shared\.Return[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\.Unsubscribe[ \t]*\("
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected|internal|file)\b"),

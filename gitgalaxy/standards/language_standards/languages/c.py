@@ -87,18 +87,18 @@ def _mark_variable_calls(code: str, sats: list[Any]) -> None:
 # #12170: the POSIX / libc / Win32 release calls, and C's own naming for a release routine (`curl_easy_cleanup(h)`, `foo_free(p)`).
 # A definition or prototype (`void foo_free(` / `foo_free(` at column 0) declares it, contract C1. Shared with C++.
 _C_RELEASE_CALLS = (
-    r"(?<!void )(?<!int )(?<!bool )(?<!static )(?<!\*)\b(?:free|fclose|close|munmap|destroy|shutdown|remove|unlink|unlinkat|rmdir|closedir|pclose|dlclose"
+    r"(?:(?<![\w*][ \t])(?<![\w*][ \t]{2})|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t]))(?<!\*)\b(?:free|fclose|close|munmap|destroy|shutdown|remove|unlink|unlinkat|rmdir|closedir|pclose|dlclose"
     r"|freeaddrinfo|freeifaddrs|globfree|regfree|va_end|closesocket|CloseHandle|(?:sem|mq|shm)_unlink"
-    r"|kfree|vfree|iounmap|devm_kfree|kmem_cache_free|mutex_destroy|(?!^)(?<!\w::)\w{1,60}_(?:free|destroy|cleanup|close|unref|finalize|fini|deinit|teardown))\b\s*\("
+    r"|kfree|vfree|iounmap|devm_kfree|kmem_cache_free|mutex_destroy|(?!^)(?<!\w::)\w{1,60}(?<!_is)(?<!_find)(?<!\bis)_(?:free|destroy|cleanup|close|unref|finalize|fini|deinit|teardown))\b\s*\("
 )
 
 # #12170: lock / unlock / wait / signal / atomic calls, in call form. Creating or destroying a lock (`pthread_mutex_init`) and a lock
 # type are not sites (owner ruling 2026-12-26). Shared with C++ and Swift.
 _C_SYNC_CALLS = (
-    r"(?<!int )(?<!void )(?:(?<=std::)|(?<!\w::))\b(?:pthread_(?:mutex|rwlock|spin)_\w{0,8}lock|pthread_cond_(?:wait|timedwait|signal|broadcast)|pthread_barrier_wait|pthread_once|call_once"
+    r"(?:(?<![\w*][ \t])(?<![\w*][ \t]{2})|(?<=\breturn[ \t])|(?<=\belse[ \t])|(?<=\bdo[ \t]))(?:(?<=std::)|(?<!\w::))\b(?:pthread_(?:mutex|rwlock|spin)_\w{0,8}lock|pthread_cond_(?:wait|timedwait|signal|broadcast)|pthread_barrier_wait|pthread_once|call_once"
     r"|mtx_(?:un|try|timed)?lock|cnd_(?:wait|timedwait|signal|broadcast)|sem_(?:wait|trywait|timedwait|post)|flock|lockf"
     r"|atomic(?:64|_long)?_(?!init\b|is_lock_free\b)\w+|__sync_\w+|__atomic_\w+"
-    r"|(?:raw_)?spin_(?:un)?lock\w*|(?:\w{1,40}_)?mutex_(?:un|try)?lock\w*|rcu_read_(?:un)?lock\w*"
+    r"|(?:raw_)?spin_(?:un)?lock(?!_init)\w*|(?:\w{1,40}_)?mutex_(?:un|try)?lock\w*|rcu_read_(?:un)?lock\w*"
     r"|down_(?:read|write|interruptible|killable|trylock)\w*|up_(?:read|write)|sx_[xs]?(?:un)?lock|rw_(?:r|w)?(?:un)?lock"
     r"|EnterCriticalSection|LeaveCriticalSection|(?:Acquire|Release)SRWLock\w+|Interlocked\w+|ReleaseMutex|ReleaseSemaphore|SetEvent|WaitFor(?:Single|Multiple)Objects?)\s*\("
 )

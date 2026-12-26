@@ -970,10 +970,10 @@ DEFINITION: dict[str, Any] = {
             # #12170: a guard object being made, a lock / unlock / wait / notify call, an atomic operation. A mutex member, a guard or mutex TYPE and
             # a mutex being created are not sites (owner ruling 2026-12-26). `weak.lock()` returns a pointer, so `.lock()` counts as a statement only;
             # `.release()` is also unique_ptr's, so it needs a semaphore's name.
-            r"\bstd::lock[ \t]*\(|\b(?:lock_guard|scoped_lock|unique_lock|shared_lock)\b(?:[ \t]*<(?:[^<>;]|<[^<>;]{0,80}>){0,160}>)?[ \t]*\w*[ \t]*[({]"
-            + r"|\b(?:\w{0,40}(?:MutexLock|LockGuard|MutexGuard|LockHolder|Locker)|(?:Q?Auto|Scoped)\w{0,30}Lock)\b(?:[ \t]*<[^<>;]{0,80}>)?[ \t]+\w+[ \t]*[({]"
+            r"\bstd::lock[ \t]*\(|\bLOCK[ \t]*\(|(?<!class )(?<!struct )\b(?:lock_guard|scoped_lock|unique_lock|shared_lock)\b(?:[ \t]*<(?:[^<>;]|<[^<>;]{0,80}>){0,160}>)?[ \t]*\w*[ \t]*[({]"
+            + r"|(?<!class )(?<!struct )\b(?:mutex_lock|tf_shared_lock|\w{0,40}(?:MutexLock|LockGuard|MutexGuard|LockHolder|Locker)|(?:Q?Auto|Scoped)\w{0,30}Lock)\b(?:[ \t]*<[^<>;]{0,80}>)?[ \t]+\w+[ \t]*[({]"
             + r"|(?:^|(?<=[;{})]))[ \t]*[\w.:\[\]]{1,80}(?:->[\w.]{1,80}){0,4}(?:\.|->)[ \t]*lock[ \t]*\([ \t]*\)"
-            + r"|(?:\.|->)[ \t]*(?:unlock|try_lock\w*|lock_shared|unlock_shared|try_acquire\w*|notify_one|notify_all|count_down|arrive_and_wait|test_and_set"
+            + r"|(?:\.|->)[ \t]*(?:Lock|Unlock|unlock|try_lock\w*|lock_shared|unlock_shared|try_acquire\w*|notify_one|notify_all|count_down|arrive_and_wait|test_and_set"
             + r"|fetch_(?:add|sub|and|or|xor)|compare_exchange_(?:weak|strong))[ \t]*\("
             + r"|(?:\.|->)[ \t]*(?:load|store|exchange)[ \t]*\((?:[^();]|\([^();]{0,80}\)){0,160}\bmemory_order"
             + r"|(?:\.|->)[ \t]*wait(?:_for|_until)?[ \t]*\([ \t]*\w{0,40}(?:[lL]ock|lk|[gG]uard)\w{0,40}|(?:[lL]atch|[bB]arrier)\w{0,40}(?:\.|->)[ \t]*wait[ \t]*\(|[sS]em(?:aphore)?\w{0,40}(?:\.|->)[ \t]*(?:acquire|release)[ \t]*\("
@@ -992,7 +992,7 @@ DEFINITION: dict[str, Any] = {
             + r"|(?<!void )\b(?:dispose|reset|std::destroy(?:_at|_n)?)\b\s*\(|(?:->|\.)[ \t]*~\w[\w:]*[ \t]*\("
             + r"|\b(?:filesystem|fs)::remove(?:_all)?[ \t]*\(|\bstd::remove[ \t]*\((?=(?:[^(),;]|\([^()]{0,80}\)){1,200}\))"
             + r"|\b(?:SCOPE_EXIT|BOOST_SCOPE_EXIT|ON_SCOPE_EXIT|SCOPE_GUARD|absl::(?:Make)?Cleanup|gsl::finally|makeGuard|make_scope_exit|qScopeGuard)\b"
-            + r"|(?!(?:(?<=std::)|(?<=filesystem::)|(?<=fs::))remove\b)(?:"
+            + r"|(?!(?:(?<=std::)|(?<=filesystem::)|(?<=fs::)|(?<=\.)|(?<=->))remove\b)(?!(?<=\w::)\w+[ \t]*\((?:[^();{}]|\([^();{}]{0,80}\)){0,200}\)[^;{}()]{0,40}\{)(?:"
             + _C_RELEASE_CALLS
             + r")",
             re.M,

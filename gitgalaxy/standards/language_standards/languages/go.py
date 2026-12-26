@@ -733,8 +733,8 @@ DEFINITION: dict[str, Any] = {
             r"\.(?:Lock|Unlock|RLock|RUnlock|TryLock|TryRLock)[ \t]*\(|\batomic\.[A-Z]\w*[ \t]*\(|\bsync\.Map\b"
             # #12170 (owner ruling 2026-12-26): run-once, condition and semaphore calls. `Do` / `Wait` / `Release` have other
             # meanings (http.Client, WaitGroup), so they need the primitive's name.
-            r"|\b(?:syscall|unix)\.Flock[ \t]*\(|[oO]nce\w{0,40}\.Do[ 	]*\(|[cC]ond\w{0,40}\.Wait[ 	]*\(|\.(?:Broadcast|Signal)[ 	]*\([ 	]*\)"
-            r"|[sS]em(?:aphore)?\w{0,40}\.(?:Acquire|TryAcquire|Release)[ 	]*\("
+            r"|\b(?:syscall|unix)\.Flock[ \t]*\(|[oO]nce\w{0,40}\.Do[ \t]*\(|[cC]ond\w{0,40}\.Wait[ \t]*\(|\.(?:Broadcast|Signal)[ \t]*\([ \t]*\)(?![ \t]*(?:[=!]=|[,)]))"
+            r"|[sS]em(?:aphore)?\w{0,40}\.(?:Acquire|TryAcquire|Release)[ \t]*\("
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\bconst\b"),
@@ -751,8 +751,8 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\bdefer\b(?![ \t]+[\w.]*\.R?Unlock\b)"
             r"(?![ \t]+func[ \t]*\([^()\n]{0,100}\)[ \t]*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\}){0,3000}?"
-            r"(?<![\w])(?:Close|Stop|Cleanup)[ \t\n]*\()"
-            r"(?:[ \t]+[\w.]*\.(?:Close|Stop|Cleanup)[ \t]*\()?"
+            r"(?<![\w])(?:Close(?:Write|Read|Send|IdleConnections)?|Stop|Cleanup|Shutdown|Munmap)[ \t\n]*\()"
+            r"(?:[ \t]+[\w.]*\.(?:Close(?:Write|Read|Send|IdleConnections)?|Stop|Cleanup|Shutdown|Munmap)[ \t]*\()?"
             r"|(?<!func )(?<!\) )\b(?:Close|Stop|Cleanup)\b[ \t\n]*\("
             r"|(?<![\w.])(?<!func )(?:close|clear)[ \t]*\("
             r"|\bos\.Remove(?:All)?\b|\bsyscall\.(?:Unlink|Unlinkat|Rmdir)\b|\.(?:Shutdown|Close(?:Write|Read|Send|IdleConnections))[ \t]*\(|\b(?:syscall|unix)\.Munmap[ \t]*\("

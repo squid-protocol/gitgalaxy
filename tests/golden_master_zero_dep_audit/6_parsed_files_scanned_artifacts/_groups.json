@@ -8826,7 +8826,7 @@
     },
     "nim/nim_stdlib": {
       "Average Risk Exposures": {
-        "API Exposure": "0.27%",
+        "API Exposure": "0.14%",
         "Cognitive Load Exposure": "20.11%",
         "Commented Logic Exposure": "2.96%",
         "Concurrency Exposure": "21.72%",
@@ -8843,14 +8843,14 @@
       "Directory Group Magnitude": 5641.04,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "12.9%",
-        "Closure-Heavy Files": "9.7%",
+        "Closure-Heavy Files": "3.2%",
         "Const/Guard-Heavy Files": "3.2%",
         "Const/Pointer-Heavy Files": "3.2%",
         "Const/Pointer-Heavy Modules": "6.5%",
         "Generic/Annotation-Heavy Files": "16.1%",
         "Mixed Snippets": "6.5%",
         "Pointer/Const-Heavy Modules": "3.2%",
-        "Spiky Guard/Const-Heavy Files": "35.5%",
+        "Spiky Guard/Const-Heavy Files": "41.9%",
         "Static: Literature & Documentation": "3.2%"
       },
       "File Count": 31,

@@ -4490,7 +4490,7 @@
     },
     "nim/nim_stdlib": {
       "avg_exposures": {
-        "api_exposure": 0.27,
+        "api_exposure": 0.14,
         "churn": 0.0,
         "cognitive_load": 20.11,
         "concurrency": 21.72,

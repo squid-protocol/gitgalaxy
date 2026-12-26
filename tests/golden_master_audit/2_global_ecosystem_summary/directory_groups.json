@@ -4490,12 +4490,12 @@
     },
     "nim/nim_stdlib": {
       "avg_exposures": {
-        "api_exposure": 0.14,
+        "api_exposure": 5.87,
         "churn": 0.0,
         "cognitive_load": 20.11,
         "concurrency": 21.72,
         "dead_code": 2.96,
-        "documentation": 72.11,
+        "documentation": 72.85,
         "safety_score": 35.34,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -4505,7 +4505,7 @@
         "verification": 37.41
       },
       "file_count": 31,
-      "total_mass": 5641.04
+      "total_mass": 6264.04
     },
     "nix": {
       "avg_exposures": {
@@ -8385,7 +8385,7 @@
     },
     "zig/bun": {
       "avg_exposures": {
-        "api_exposure": 9.06,
+        "api_exposure": 7.7,
         "churn": 0.0,
         "cognitive_load": 20.5,
         "concurrency": 0.0,
@@ -8404,7 +8404,7 @@
     },
     "zig/mach": {
       "avg_exposures": {
-        "api_exposure": 33.66,
+        "api_exposure": 28.5,
         "churn": 0.0,
         "cognitive_load": 12.45,
         "concurrency": 1.67,
@@ -8423,7 +8423,7 @@
     },
     "zig/tigerbeetle": {
       "avg_exposures": {
-        "api_exposure": 24.44,
+        "api_exposure": 21.7,
         "churn": 0.0,
         "cognitive_load": 22.33,
         "concurrency": 0.0,
@@ -8442,7 +8442,7 @@
     },
     "zig/zig": {
       "avg_exposures": {
-        "api_exposure": 72.06,
+        "api_exposure": 51.01,
         "churn": 0.0,
         "cognitive_load": 22.9,
         "concurrency": 6.3,
@@ -8480,7 +8480,7 @@
     },
     "zig/zls": {
       "avg_exposures": {
-        "api_exposure": 35.52,
+        "api_exposure": 24.44,
         "churn": 0.0,
         "cognitive_load": 14.04,
         "concurrency": 10.69,

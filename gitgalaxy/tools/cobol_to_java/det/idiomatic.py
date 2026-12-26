@@ -1343,15 +1343,17 @@ def _edited_format(picture: str, width: int, blank_when_zero: bool) -> tuple[str
 def _amount_pattern(picture: str, width: int, blank_when_zero: bool) -> str | None:
     """The DecimalFormat pattern that writes what a MOVE puts into the numeric-edited ``picture``: 9's and Z's, with
     insertion commas every three places, optionally a point and 9's, and a fixed leading plus or minus or a trailing
-    minus. None to keep the runtime: Z's after the point, a floating sign, BLANK WHEN ZERO, other symbols, or no point
-    and no 9 (zero blanks the whole item)."""
+    minus. Z's after the point, with Z's in every other digit place, stay ``.ZZ`` in the pattern: ``putAmount`` reads
+    them as 9's and blanks the whole item for zero. None to keep the runtime: other Z's after the point, a floating
+    sign, BLANK WHEN ZERO, other symbols, or no point and no 9 (zero blanks the whole item)."""
     pic = _expanded_picture(picture)
     if blank_when_zero or len(pic) != width or not 2 < width <= 24:
         return None
     lead = pic[0] if pic[0] in "+-" and pic[1] != pic[0] else ""
     trail = "-" if not lead and pic[-1] == "-" else ""
     whole, point, cents = pic[len(lead) : len(pic) - len(trail)].partition(".")
-    if (point and (not cents or cents != "9" * len(cents))) or (not point and "9" not in whole):
+    blank = bool(cents) and cents == "Z" * len(cents) and set(whole) <= {"Z", ","}
+    if (point and (not cents or not (blank or cents == "9" * len(cents)))) or (not point and "9" not in whole):
         return None
     grouped = "," in whole
     if (
@@ -1363,7 +1365,8 @@ def _amount_pattern(picture: str, width: int, blank_when_zero: bool) -> str | No
     places = whole.replace(",", "")
     if places != "Z" * places.count("Z") + "9" * places.count("9"):
         return None
-    return lead + whole.replace("Z", "#").replace("9", "0") + (point and "." + "0" * len(cents)) + trail
+    fraction = point and "." + ("Z" if blank else "0") * len(cents)
+    return lead + whole.replace("Z", "#").replace("9", "0") + fraction + trail
 
 
 def _edited_zero(picture: str, blank_when_zero: bool) -> str | None:
@@ -1653,10 +1656,15 @@ _PUT_AMOUNT_HELPER = """
     private static boolean putAmount(BigDecimal value, Field to, String picture) {
         boolean leading = picture.charAt(0) == '+' || picture.charAt(0) == '-';
         boolean trailing = picture.endsWith("-");
+        boolean blankZero = picture.contains(".Z"); // Z's after the point: zero is all spaces
         java.text.DecimalFormat format = new java.text.DecimalFormat(
-                picture.substring(leading ? 1 : 0, picture.length() - (trailing ? 1 : 0)),
+                picture.substring(leading ? 1 : 0, picture.length() - (trailing ? 1 : 0)).replace('Z', '0'),
                 java.text.DecimalFormatSymbols.getInstance(java.util.Locale.ROOT));
         BigDecimal cut = value.setScale(format.getMaximumFractionDigits(), java.math.RoundingMode.DOWN);
+        if (blankZero && cut.signum() == 0) {
+            to.putRaw(" ".repeat(to.length()).getBytes(CS));
+            return true;
+        }
         String digits = format.format(cut.abs());
         int width = to.length() - (leading || trailing ? 1 : 0);
         if (digits.length() > width) return false;
@@ -1699,6 +1707,29 @@ _COPY_DIGITS_HELPER = """
         else Cobol.move(from, to, CS);
     }
 """
+_MOVE_SIGNED_DIGITS_HELPER = """
+    /** A signed DISPLAY number (trailing overpunch) into one of as many decimals; minus zero, a value the receiver
+     * does not hold and other bytes take the MOVE's own rule. */
+    private static void moveSignedDigits(Field from, Field to) {
+        String text = new String(from.raw(), CS);
+        if (text.matches("[0-9]*[{}A-R]") && !text.matches("0*}")) {
+            int last = "{ABCDEFGHI}JKLMNOPQR".indexOf(text.charAt(text.length() - 1));
+            String digits = text.substring(0, text.length() - 1) + last % 10;
+            int over = digits.length() - to.digits();
+            if (over <= 0 || digits.substring(0, over).matches("0+")) {
+                digits = over > 0 ? digits.substring(over) : "0".repeat(-over) + digits;
+                if (to.isSigned()) {
+                    int end = digits.length() - 1;
+                    String overpunch = last < 10 ? "{ABCDEFGHI" : "}JKLMNOPQR";
+                    digits = digits.substring(0, end) + overpunch.charAt(last % 10);
+                }
+                to.putRaw(digits.getBytes(CS));
+                return;
+            }
+        }
+        Cobol.move(from, to, CS);
+    }
+"""
 _MOVE_UNSIGNED_HELPER = """
     /** A number into an unsigned DISPLAY item, the extra decimals cut; a negative or larger one takes the MOVE's. */
     private static void moveUnsigned(BigDecimal value, Field to, int decimals, long max) {
@@ -1722,7 +1753,7 @@ _MOVE_OVERPUNCHED_HELPER = """
     }
 """
 # A move that wraps a Java whole number in a BigDecimal.
-_VALUE_OF_NAME = re.compile(r"BigDecimal\.valueOf\(([A-Za-z_]\w*)\)")
+_VALUE_OF_NAME = re.compile(r"(?:java\.math\.)?BigDecimal\.valueOf\(([A-Za-z_]\w*(?:\.(?:lastSlot|lastLength)\(\))?)\)")
 # A declared packed item with no decimal places: its digits and whether it is signed.
 _INTEGER_PACKED_DECL = re.compile(
     r"^    private final Field (\w+) = Field\.packed\([\w.]+(?:\(\))?, \d+, (\d+), 0, (true|false)\);"
@@ -1820,7 +1851,7 @@ def plain_number_move(java: str) -> tuple[str, int]:
     ``moveWhole(a, b, max)`` into an unsigned one, and ``moveSigned(a, b, max)`` into a signed one with a leading
     separate sign. ``a`` is a lifted ``long`` / ``int`` item (the ``BigDecimal.valueOf`` goes) or a binary integer
     (unsigned receivers also take a packed one, and an unsigned binary one of 10 to 18 digits, whose wrapped value
-    reads negative and falls back). A lifted item into a binary one is ``moveBinary(a, b, min, max)``.
+    reads negative and falls back). A file's ``lastSlot()`` / ``lastLength()`` is taken as a lifted ``int`` is. A lifted item into a binary one is ``moveBinary(a, b, min, max)``.
     Other values call ``Cobol.move``. Kept: receivers with decimal places, scaling, an overpunched or trailing sign,
     and a packed sender into a signed item (its negative zero keeps the sign).
 
@@ -1831,7 +1862,8 @@ def plain_number_move(java: str) -> tuple[str, int]:
     Into an edited item of 9's and Z's with a fixed sign (``+9999999999.99``, ``+ZZZ,ZZZ,ZZZ.99``, ``-ZZZZ9.99``,
     ``ZZ9.99-``, ``ZZ,ZZ9``) a number is ``moveAmount(a, b, "+#,###.00")``: a lifted ``BigDecimal`` or ``long``, or a packed or binary item. A
     signed DISPLAY item with a trailing overpunched sign is ``moveZonedAmount(a, b, ...)``, an unsigned one
-    ``moveUnsignedAmount``. A number the PICTURE does not hold calls ``Cobol.move``. Kept: Z's after the point, floating
+    ``moveUnsignedAmount``. A number the PICTURE does not hold calls ``Cobol.move``. Z's after the point are taken when
+    every digit place is a Z (zero blanks the item). Kept: other Z's after the point, floating
     signs, BLANK WHEN ZERO, a separate or leading sign on a DISPLAY sender.
 
     Text into a DISPLAY, packed, binary or edited item is ``moveNumeral(a, b)``: ``a`` is alphanumeric, alphabetic or
@@ -1843,7 +1875,10 @@ def plain_number_move(java: str) -> tuple[str, int]:
     ``moveUnsigned(a, b, decimals, max)`` into an unsigned one, ``moveOverpunched(a, b, decimals, max)`` into a signed
     one with a trailing overpunched sign. A value the PICTURE does not hold, and a negative one into an unsigned item,
     calls ``Cobol.move``. An unsigned DISPLAY number into one of the same shape that is not a plain byte copy (the two
-    may share storage) is ``copyDigits(a, b)``; non-digits call ``Cobol.move``. Kept: a separate or leading sign.
+    may share storage) is ``copyDigits(a, b)``; non-digits call ``Cobol.move``. A signed DISPLAY number with a trailing
+    overpunched sign into an unsigned one, or one signed the same way, of as many decimals is
+    ``moveSignedDigits(a, b)``; minus zero, a plain last digit (the MOVE rewrites the sender), non-digits and a value
+    the receiver does not hold call ``Cobol.move``. Kept: a separate or leading sign.
 
     A numeric-edited item of 9's (a fixed plus and a point allowed: ``+9999999999.99``) into a DISPLAY, packed, binary or
     edited number is ``moveDeedited(a, b, shape)``: text of that shape is the number it shows. Other bytes and minus
@@ -1921,10 +1956,14 @@ def plain_number_move(java: str) -> tuple[str, int]:
                 call, helper = "moveOverpunched", _MOVE_OVERPUNCHED_HELPER
             whole.add(helper)
             return f"{call}({sender}, {receiver}, {scale}, {_long_literal(10**size - 1)})"
-        if signed or _zoned_receiver(sender, numbers) != to:
+        source = _zoned_receiver(sender, numbers)
+        if not signed and source == to:
+            whole.add(_COPY_DIGITS_HELPER)
+            return f"copyDigits({sender}, {receiver})"
+        if source is None or not source[2] or any(source[3:]) or source[1] != scale or leading or separate:
             return None
-        whole.add(_COPY_DIGITS_HELPER)
-        return f"copyDigits({sender}, {receiver})"
+        whole.add(_MOVE_SIGNED_DIGITS_HELPER)
+        return f"moveSignedDigits({sender}, {receiver})"
 
     def picture(sender: str, receiver: str, name: str | None) -> str | None:
         spec = _edited_receiver(receiver, edited)
@@ -2027,7 +2066,8 @@ def plain_number_move(java: str) -> tuple[str, int]:
         if (written := deedited(sender, receiver)) is not None:
             return written
         wrapped = _VALUE_OF_NAME.fullmatch(sender)
-        name = wrapped[1] if wrapped and wrapped[1] in lifted else None
+        # A lifted item, or a file's int result (``lastSlot()`` / ``lastLength()``).
+        name = wrapped[1] if wrapped and (wrapped[1] in lifted or wrapped[1].endswith("()")) else None
         to = _integer_binary_receiver(receiver, declared)
         if to is None:
             written = display(sender, receiver, name) or zoned_digits(sender, receiver)
@@ -2104,6 +2144,7 @@ def plain_number_move(java: str) -> tuple[str, int]:
         _MOVE_SIGNED_HELPER,
         _MOVE_SIGNED_VALUE_HELPER,
         _COPY_DIGITS_HELPER,
+        _MOVE_SIGNED_DIGITS_HELPER,
         _MOVE_UNSIGNED_HELPER,
         _MOVE_OVERPUNCHED_HELPER,
         _MOVE_BINARY_VALUE_HELPER,

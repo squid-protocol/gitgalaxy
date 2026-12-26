@@ -2951,6 +2951,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 442,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    }
   },
   "rexx": {
@@ -3970,6 +3980,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 356,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    }
   },
   "typescript": {
@@ -17629,9 +17649,9 @@
     "block_comment": "leak",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "newHttpClient",
+    "keyword": "proc run*(x: int): int =",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -17731,17 +17751,6 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "concept",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "encapsulation": {
-    "block_comment": "leak",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "distinct",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

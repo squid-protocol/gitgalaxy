@@ -33,16 +33,16 @@
       "abap/abapGit/zcl_abapgit_xml_output.clas.abap": -6134.86
     },
     "abap/abapgit_objects_core": {
-      "abap/abapgit_objects_core/zabapgit_parallel.fugr.lzabapgit_paralleltop.abap": -8107.45,
-      "abap/abapgit_objects_core/zabapgit_parallel.fugr.saplzabapgit_parallel.abap": -8802.98,
-      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": -7922.49,
-      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": -7838.63,
-      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": -8334.05,
-      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": -8477.57,
-      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": -7977.11,
-      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": -8519.42,
-      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": -7922.43,
-      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": -8514.11
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.lzabapgit_paralleltop.abap": -8108.73,
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.saplzabapgit_parallel.abap": -8804.27,
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": -7923.78,
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": -7839.92,
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": -8335.33,
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": -8478.86,
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": -7978.4,
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": -8520.71,
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": -7923.72,
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": -8515.4
     },
     "abap/abapgit_ui_pages": {
       "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": -6716.3,
@@ -210,11 +210,11 @@
       "assembly/bootos/os.asm": 10103.2
     },
     "assembly/cosmopolitan": {
-      "assembly/cosmopolitan/BUILD.mk": -9571.1,
-      "assembly/cosmopolitan/ape.S": -9126.34,
-      "assembly/cosmopolitan/loader.c": -9319.55,
-      "assembly/cosmopolitan/notice.inc": -8825.77,
-      "assembly/cosmopolitan/start.S": -9388.9
+      "assembly/cosmopolitan/BUILD.mk": -9572.38,
+      "assembly/cosmopolitan/ape.S": -9127.62,
+      "assembly/cosmopolitan/loader.c": -9320.83,
+      "assembly/cosmopolitan/notice.inc": -8827.05,
+      "assembly/cosmopolitan/start.S": -9390.18
     },
     "assembly/cosmopolitan_runtime": {
       "assembly/cosmopolitan_runtime/argc.S": 5070.66,
@@ -250,26 +250,26 @@
       "assembly/cosmopolitan_syscalls/calls_sys_aio_mlock.S": -8212.1
     },
     "assembly/cpm65_6502": {
-      "assembly/cpm65_6502/apps_adm3adrv.S": -7089.52,
-      "assembly/cpm65_6502/apps_adm3atst.asm": -8244.6,
-      "assembly/cpm65_6502/apps_bedit.asm": -7328.77,
-      "assembly/cpm65_6502/apps_capsdrv.asm": -7572.82,
-      "assembly/cpm65_6502/apps_cls.asm": -7195.73,
-      "assembly/cpm65_6502/apps_cpuinfo.asm": -8345.73,
-      "assembly/cpm65_6502/apps_devices.asm": -6997.02,
-      "assembly/cpm65_6502/apps_dinfo.asm": -8001.94,
-      "assembly/cpm65_6502/apps_dump.asm": -7907.7,
-      "assembly/cpm65_6502/apps_kbdtest.asm": -7953.95,
-      "assembly/cpm65_6502/apps_ls.asm": -7815.95,
-      "assembly/cpm65_6502/apps_more.asm": -7418.8,
-      "assembly/cpm65_6502/apps_scrntest.asm": -7783.31,
-      "assembly/cpm65_6502/apps_scrvt100.S": -7452.41,
-      "assembly/cpm65_6502/apps_vt52drv.asm": -7986.89,
-      "assembly/cpm65_6502/apps_vt52test.asm": -7019.61,
-      "assembly/cpm65_6502/apps_xrecv.asm": -8063.07,
-      "assembly/cpm65_6502/apps_xsend.asm": -7319.03,
-      "assembly/cpm65_6502/cpmfs_hello.asm": -6765.27,
-      "assembly/cpm65_6502/lib_bdos.S": -8132.65
+      "assembly/cpm65_6502/apps_adm3adrv.S": -7091.38,
+      "assembly/cpm65_6502/apps_adm3atst.asm": -8246.46,
+      "assembly/cpm65_6502/apps_bedit.asm": -7330.63,
+      "assembly/cpm65_6502/apps_capsdrv.asm": -7574.69,
+      "assembly/cpm65_6502/apps_cls.asm": -7197.59,
+      "assembly/cpm65_6502/apps_cpuinfo.asm": -8347.59,
+      "assembly/cpm65_6502/apps_devices.asm": -6998.88,
+      "assembly/cpm65_6502/apps_dinfo.asm": -8003.8,
+      "assembly/cpm65_6502/apps_dump.asm": -7909.56,
+      "assembly/cpm65_6502/apps_kbdtest.asm": -7955.81,
+      "assembly/cpm65_6502/apps_ls.asm": -7817.81,
+      "assembly/cpm65_6502/apps_more.asm": -7420.66,
+      "assembly/cpm65_6502/apps_scrntest.asm": -7785.17,
+      "assembly/cpm65_6502/apps_scrvt100.S": -7454.27,
+      "assembly/cpm65_6502/apps_vt52drv.asm": -7988.75,
+      "assembly/cpm65_6502/apps_vt52test.asm": -7021.47,
+      "assembly/cpm65_6502/apps_xrecv.asm": -8064.93,
+      "assembly/cpm65_6502/apps_xsend.asm": -7320.89,
+      "assembly/cpm65_6502/cpmfs_hello.asm": -6767.13,
+      "assembly/cpm65_6502/lib_bdos.S": -8134.51
     },
     "assembly/freebsd_kernel_arch": {
       "assembly/freebsd_kernel_arch/COPYRIGHT": -2861.41,
@@ -553,21 +553,21 @@
       "c/doom/z_zone.c": 9901.1
     },
     "c/freebsd_openpam": {
-      "c/freebsd_openpam/pam_acct_mgmt.c": -8996.28
+      "c/freebsd_openpam/pam_acct_mgmt.c": -8997.47
     },
     "c/micropython": {
-      "c/micropython/compile.c": -8196.43,
-      "c/micropython/compile.h": -7485.3,
-      "c/micropython/emitnative.c": -7750.05,
-      "c/micropython/gc.c": -7913.52,
-      "c/micropython/gc.h": -7928.59,
-      "c/micropython/modmachine.c": -8021.0,
-      "c/micropython/modmachine.h": -7484.38,
-      "c/micropython/objtype.c": -8455.7,
-      "c/micropython/objtype.h": -8824.07,
-      "c/micropython/vfs.c": -8343.25,
-      "c/micropython/vfs.h": -8587.36,
-      "c/micropython/vm.c": -8371.69
+      "c/micropython/compile.c": -8198.07,
+      "c/micropython/compile.h": -7486.95,
+      "c/micropython/emitnative.c": -7751.69,
+      "c/micropython/gc.c": -7915.16,
+      "c/micropython/gc.h": -7930.23,
+      "c/micropython/modmachine.c": -8022.64,
+      "c/micropython/modmachine.h": -7486.03,
+      "c/micropython/objtype.c": -8457.35,
+      "c/micropython/objtype.h": -8825.72,
+      "c/micropython/vfs.c": -8344.9,
+      "c/micropython/vfs.h": -8589.0,
+      "c/micropython/vm.c": -8373.34
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": -6262.2,
@@ -631,10 +631,10 @@
       "cobol/CICS-Cobol/CBL1001v01ManejoCICS.cbl": -4928.41
     },
     "cobol/Z-SMS-Gateway": {
-      "cobol/Z-SMS-Gateway/BALANCE.cbl": -10768.34,
-      "cobol/Z-SMS-Gateway/HISTORY.cbl": -11420.63,
-      "cobol/Z-SMS-Gateway/MESSAGES.cbl": -11266.12,
-      "cobol/Z-SMS-Gateway/SENDSMS.cbl": -10913.9
+      "cobol/Z-SMS-Gateway/BALANCE.cbl": -10764.12,
+      "cobol/Z-SMS-Gateway/HISTORY.cbl": -11416.41,
+      "cobol/Z-SMS-Gateway/MESSAGES.cbl": -11261.9,
+      "cobol/Z-SMS-Gateway/SENDSMS.cbl": -10909.68
     },
     "cobol/aws-mainframe-modernization-carddemo": {
       "cobol/aws-mainframe-modernization-carddemo/CBACT01C.cbl": 1613.63,
@@ -1328,27 +1328,27 @@
       "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": -4986.1
     },
     "csharp/powertoys_common": {
-      "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": -9177.25,
-      "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": -9433.75,
-      "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": -9265.81,
-      "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": -9882.0,
-      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": -9187.23,
-      "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": -8998.29,
-      "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": -9848.93,
-      "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": -9570.06,
-      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": -9139.51,
-      "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": -8964.9,
-      "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": -8858.88,
-      "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": -9914.19
+      "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": -9179.12,
+      "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": -9435.63,
+      "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": -9267.69,
+      "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": -9883.87,
+      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": -9189.11,
+      "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": -9000.16,
+      "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": -9850.8,
+      "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": -9571.93,
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": -9141.38,
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": -8966.77,
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": -8860.75,
+      "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": -9916.06
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": -9917.39,
-      "csharp/roslyn/CSharpSyntaxTree.cs": -10468.16,
-      "csharp/roslyn/DiagnosticAnalyzer.cs": -10488.92,
-      "csharp/roslyn/LanguageParser.cs": -10197.63,
-      "csharp/roslyn/License.txt": -9748.98,
-      "csharp/roslyn/MethodCompiler.cs": -10675.32,
-      "csharp/roslyn/Workspace.cs": -9916.05
+      "csharp/roslyn/CSharpCompilation.cs": -9913.02,
+      "csharp/roslyn/CSharpSyntaxTree.cs": -10463.79,
+      "csharp/roslyn/DiagnosticAnalyzer.cs": -10484.55,
+      "csharp/roslyn/LanguageParser.cs": -10193.26,
+      "csharp/roslyn/License.txt": -9744.61,
+      "csharp/roslyn/MethodCompiler.cs": -10670.95,
+      "csharp/roslyn/Workspace.cs": -9911.68
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": -6101.93,
@@ -1414,7 +1414,7 @@
       "css/threejs_app_ui/threejs-lessons.css": 6334.91
     },
     "css/wordpress": {
-      "css/wordpress/LICENSE.txt": -10492.04
+      "css/wordpress/LICENSE.txt": -10493.15
     },
     "dart": {
       "dart/SOURCES.md": -4932.12
@@ -1529,24 +1529,24 @@
       "dockerfile/moby/builder/remotecontext/utils_test.go": 4487.97
     },
     "dockerfile/moby/builder/remotecontext/git": {
-      "dockerfile/moby/builder/remotecontext/git/gitutils.go": -11196.68,
-      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": -10736.67
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": -11198.06,
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": -10738.05
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": 6057.77,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": 7005.51,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": 6087.41,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 6480.36,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 7056.52,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 6845.21,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 6762.12,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 6861.89,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 6447.97,
-      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 6760.45
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": 6054.33,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": 7002.07,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": 6083.97,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": 6476.92,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 7053.08,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": 6841.77,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 6758.68,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": 6858.45,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": 6444.53,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": 6757.01
     },
     "dockerfile/moby/builder/remotecontext/urlutil": {
-      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": -11257.15,
-      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": -11329.83
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": -11253.72,
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": -11326.4
     },
     "dockerfile/moby/test_targets": {
       "dockerfile/moby/test_targets/daemon.Dockerfile": 2928.2,
@@ -1576,10 +1576,10 @@
       "elixir/elixir_stdlib/code_fragment.ex": 2741.99
     },
     "elixir/elixir_tests": {
-      "elixir/elixir_tests/access_test.exs": -11648.88,
-      "elixir/elixir_tests/agent_test.exs": -11213.53,
-      "elixir/elixir_tests/application_test.exs": -10848.05,
-      "elixir/elixir_tests/atom_test.exs": -10767.14
+      "elixir/elixir_tests/access_test.exs": -11651.06,
+      "elixir/elixir_tests/agent_test.exs": -11215.7,
+      "elixir/elixir_tests/application_test.exs": -10850.23,
+      "elixir/elixir_tests/atom_test.exs": -10769.32
     },
     "elixir/phoenix_framework": {
       "elixir/phoenix_framework/LICENSE.md": 3156.05,
@@ -1617,7 +1617,7 @@
       "embedded_python/meow_turtle/vibration_driver.py": 298.43
     },
     "erlang": {
-      "erlang/SOURCES.md": -11233.58
+      "erlang/SOURCES.md": -11234.9
     },
     "erlang/cowboy_http_server": {
       "erlang/cowboy_http_server/cowboy.erl": 8599.25,
@@ -1768,18 +1768,18 @@
       "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 11991.38
     },
     "groovy": {
-      "groovy/SOURCES.md": -9801.14
+      "groovy/SOURCES.md": -9802.43
     },
     "groovy/fineract_gradle_plugin": {
-      "groovy/fineract_gradle_plugin/LICENSE_RELEASE": -9933.39,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_FineractPluginExtension.groovy": -10636.25,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": -9700.24,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": -10731.56,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": -10441.8,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": -10469.93,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": -10072.53,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": -10703.28,
-      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": -9964.71
+      "groovy/fineract_gradle_plugin/LICENSE_RELEASE": -9935.66,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_FineractPluginExtension.groovy": -10638.51,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": -9702.5,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": -10733.82,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": -10444.06,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": -10472.19,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": -10074.79,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": -10705.55,
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": -9966.97
     },
     "groovy/flutter_android_gradle": {
       "groovy/flutter_android_gradle/dev_a11y_assessments_android_app_build.gradle": -1023.74,
@@ -2178,7 +2178,7 @@
       "haskell/xmonad_core/tests_Properties_Stack.hs": -938.57
     },
     "hcl": {
-      "hcl/SOURCES.md": 8472.25
+      "hcl/SOURCES.md": 8469.14
     },
     "hcl/terraform_aws_vpc": {
       "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": 4406.97,
@@ -2213,8 +2213,8 @@
       "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": 4838.5
     },
     "hlasm": {
-      "hlasm/PROVENANCE.md": -9392.63,
-      "hlasm/SOURCES.md": -9271.67
+      "hlasm/PROVENANCE.md": -9393.87,
+      "hlasm/SOURCES.md": -9272.91
     },
     "hlasm/carddemo_hlasm": {
       "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": -11607.07,
@@ -2244,8 +2244,8 @@
       "hlasm/zecs/ZECSNC.asm": -9003.41
     },
     "hlasm/zopeneditor_sample": {
-      "hlasm/zopeneditor_sample/ASAM1.asm": 11203.56,
-      "hlasm/zopeneditor_sample/REGISTRS.asm": 11392.35
+      "hlasm/zopeneditor_sample/ASAM1.asm": 11202.29,
+      "hlasm/zopeneditor_sample/REGISTRS.asm": 11391.08
     },
     "hlo": {
       "hlo/SOURCES.md": -9724.75
@@ -2277,10 +2277,10 @@
       "html/cesium_sandcastle/gallery_cylinders_and_cones.html": -1506.08
     },
     "html/cpython_jinja": {
-      "html/cpython_jinja/LICENSE.txt": 6998.34,
-      "html/cpython_jinja/download.html": 6764.47,
-      "html/cpython_jinja/layout.html": 7213.2,
-      "html/cpython_jinja/search.html": 7374.13
+      "html/cpython_jinja/LICENSE.txt": 6995.01,
+      "html/cpython_jinja/download.html": 6761.15,
+      "html/cpython_jinja/layout.html": 7209.87,
+      "html/cpython_jinja/search.html": 7370.8
     },
     "html/html5_boilerplate": {
       "html/html5_boilerplate/LICENSE.txt": -3743.72,
@@ -2321,8 +2321,8 @@
       "html/polyglot_odoo/database_manager.qweb.html": 301.65
     },
     "html/polyglot_vscode": {
-      "html/polyglot_vscode/LICENSE.txt": 7814.18,
-      "html/polyglot_vscode/vscode_builtin.html": 8095.68
+      "html/polyglot_vscode/LICENSE.txt": 7810.83,
+      "html/polyglot_vscode/vscode_builtin.html": 8092.33
     },
     "html/revealjs_decks": {
       "html/revealjs_decks/500-slides.html": 5479.99,
@@ -2363,8 +2363,8 @@
       "java/jenkins_cli/SetBuildDescriptionCommand.java": 1003.03
     },
     "java/selenium_grid_session_queue": {
-      "java/selenium_grid_session_queue/NOTICE": -9418.85,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": -9644.75
+      "java/selenium_grid_session_queue/NOTICE": -9420.14,
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": -9646.05
     },
     "java/springboot": {
       "java/springboot/AutoConfigurationImportSelector.java": 11703.86,
@@ -3031,11 +3031,11 @@
       "markdown/SOURCES.md": -11694.77
     },
     "markdown/airflow_job_lifecycle": {
-      "markdown/airflow_job_lifecycle/JOB_LIFECYCLE.md": -11002.8,
-      "markdown/airflow_job_lifecycle/NOTICE": -10613.69
+      "markdown/airflow_job_lifecycle/JOB_LIFECYCLE.md": -11004.6,
+      "markdown/airflow_job_lifecycle/NOTICE": -10615.49
     },
     "markdown/kubernetes_client_go": {
-      "markdown/kubernetes_client_go/ARCHITECTURE.md": 7108.76
+      "markdown/kubernetes_client_go/ARCHITECTURE.md": 7105.58
     },
     "matlab": {
       "matlab/SOURCES.md": -1635.79
@@ -3085,43 +3085,43 @@
       "mlir/tensorflow/compiler/mlir/tfrt/tests/xla_rewrite.mlir": 2431.18
     },
     "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt": {
-      "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": -11605.69
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": -11601.54
     },
     "nim": {
       "nim/SOURCES.md": 815.53
     },
     "nim/nim_stdlib": {
-      "nim/nim_stdlib/algorithm.nim": -6590.64,
-      "nim/nim_stdlib/async.nim": -5851.71,
-      "nim/nim_stdlib/asyncfile.nim": -6286.32,
-      "nim/nim_stdlib/asyncfutures.nim": -6871.9,
-      "nim/nim_stdlib/asynchttpserver.nim": -7249.93,
-      "nim/nim_stdlib/asyncmacro.nim": -6566.02,
-      "nim/nim_stdlib/asyncnet.nim": -6930.46,
-      "nim/nim_stdlib/asyncstreams.nim": -6642.86,
-      "nim/nim_stdlib/base64.nim": -7366.96,
-      "nim/nim_stdlib/bitops.nim": -6392.2,
-      "nim/nim_stdlib/browsers.nim": -7158.93,
-      "nim/nim_stdlib/cgi.nim": -6654.07,
-      "nim/nim_stdlib/collections_chains.nim": -5882.08,
-      "nim/nim_stdlib/collections_critbits.nim": -6431.61,
-      "nim/nim_stdlib/collections_deques.nim": -5906.26,
-      "nim/nim_stdlib/collections_hashcommon.nim": -7708.99,
-      "nim/nim_stdlib/collections_heapqueue.nim": -6246.94,
-      "nim/nim_stdlib/collections_intsets.nim": -6265.55,
-      "nim/nim_stdlib/collections_lists.nim": -6083.21,
-      "nim/nim_stdlib/collections_rtarrays.nim": -7402.51,
-      "nim/nim_stdlib/collections_sequtils.nim": -6562.13,
-      "nim/nim_stdlib/collections_setimpl.nim": -5929.6,
-      "nim/nim_stdlib/collections_sets.nim": -7249.44,
-      "nim/nim_stdlib/collections_sharedlist.nim": -6162.98,
-      "nim/nim_stdlib/collections_sharedtables.nim": -7328.32,
-      "nim/nim_stdlib/collections_tableimpl.nim": -6071.81,
-      "nim/nim_stdlib/colors.nim": -7288.08,
-      "nim/nim_stdlib/complex.nim": -7176.88,
-      "nim/nim_stdlib/concurrency_atomics.nim": -6801.14,
-      "nim/nim_stdlib/concurrency_cpuinfo.nim": -6857.59,
-      "nim/nim_stdlib/copying.txt": -6423.64
+      "nim/nim_stdlib/algorithm.nim": -5943.26,
+      "nim/nim_stdlib/async.nim": -5851.59,
+      "nim/nim_stdlib/asyncfile.nim": -6161.39,
+      "nim/nim_stdlib/asyncfutures.nim": -6873.94,
+      "nim/nim_stdlib/asynchttpserver.nim": -6500.27,
+      "nim/nim_stdlib/asyncmacro.nim": -7447.9,
+      "nim/nim_stdlib/asyncnet.nim": -6251.29,
+      "nim/nim_stdlib/asyncstreams.nim": -6643.41,
+      "nim/nim_stdlib/base64.nim": -6082.47,
+      "nim/nim_stdlib/bitops.nim": -7197.63,
+      "nim/nim_stdlib/browsers.nim": -7160.63,
+      "nim/nim_stdlib/cgi.nim": -7473.52,
+      "nim/nim_stdlib/collections_chains.nim": -7564.04,
+      "nim/nim_stdlib/collections_critbits.nim": -6385.91,
+      "nim/nim_stdlib/collections_deques.nim": -6937.5,
+      "nim/nim_stdlib/collections_hashcommon.nim": -6028.92,
+      "nim/nim_stdlib/collections_heapqueue.nim": -6714.98,
+      "nim/nim_stdlib/collections_intsets.nim": -6263.88,
+      "nim/nim_stdlib/collections_lists.nim": -6730.48,
+      "nim/nim_stdlib/collections_rtarrays.nim": -7406.64,
+      "nim/nim_stdlib/collections_sequtils.nim": -6562.99,
+      "nim/nim_stdlib/collections_setimpl.nim": -5929.4,
+      "nim/nim_stdlib/collections_sets.nim": -7166.79,
+      "nim/nim_stdlib/collections_sharedlist.nim": -6162.46,
+      "nim/nim_stdlib/collections_sharedtables.nim": -7331.18,
+      "nim/nim_stdlib/collections_tableimpl.nim": -6071.8,
+      "nim/nim_stdlib/colors.nim": -7290.46,
+      "nim/nim_stdlib/complex.nim": -6147.05,
+      "nim/nim_stdlib/concurrency_atomics.nim": -6802.98,
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": -6858.87,
+      "nim/nim_stdlib/copying.txt": -6424.22
     },
     "nix": {
       "nix/SOURCES.md": -11983.84
@@ -3271,7 +3271,7 @@
       "perl/spamassassin/SpamAssassin.pm": 10057.24
     },
     "php": {
-      "php/SOURCES.md": -11681.18
+      "php/SOURCES.md": -11677.0
     },
     "php/guzzle": {
       "php/guzzle/Client.php": 2429.68,
@@ -3910,7 +3910,7 @@
       "python/wtfpython/noxfile.py": 11125.74
     },
     "r": {
-      "r/SOURCES.md": -11757.53
+      "r/SOURCES.md": -11759.69
     },
     "r/dplyr_package": {
       "r/dplyr_package/LICENSE.md": -9087.24,
@@ -4127,11 +4127,11 @@
       "rust/tokio_util_rand/rand.rs": 146.98
     },
     "rust/wasmtime": {
-      "rust/wasmtime/wasmtime_component_macro.rs": -10425.39,
-      "rust/wasmtime/wasmtime_instance.rs": -10244.07,
-      "rust/wasmtime/wasmtime_ir_instructions.rs": -10978.65,
-      "rust/wasmtime/wasmtime_isle_parser.rs": -10044.85,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": -10359.39
+      "rust/wasmtime/wasmtime_component_macro.rs": -10427.24,
+      "rust/wasmtime/wasmtime_instance.rs": -10245.92,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": -10980.5,
+      "rust/wasmtime/wasmtime_isle_parser.rs": -10046.7,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": -10361.24
     },
     "scala": {
       "scala/SOURCES.md": -7875.19
@@ -4163,16 +4163,16 @@
       "scala/gradle_scala/testing_performance_src_templates_project-with-source_Production.scala": 10882.46
     },
     "scala/kafka": {
-      "scala/kafka/Kafka.scala": -8665.3,
-      "scala/kafka/KafkaApis.scala": -9343.33,
-      "scala/kafka/KafkaRaftManager.scala": -9415.29,
-      "scala/kafka/LogManager.scala": -8799.2,
-      "scala/kafka/Partition.scala": -9739.05,
-      "scala/kafka/ReplicaManager.scala": -9204.48,
-      "scala/kafka/SocketServer.scala": -9255.2
+      "scala/kafka/Kafka.scala": -8667.29,
+      "scala/kafka/KafkaApis.scala": -9344.84,
+      "scala/kafka/KafkaRaftManager.scala": -9416.71,
+      "scala/kafka/LogManager.scala": -8800.88,
+      "scala/kafka/Partition.scala": -9740.38,
+      "scala/kafka/ReplicaManager.scala": -9206.12,
+      "scala/kafka/SocketServer.scala": -9256.65
     },
     "scheme": {
-      "scheme/SOURCES.md": -10960.57
+      "scheme/SOURCES.md": -10962.27
     },
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 3739.75,
@@ -4200,27 +4200,27 @@
       "shell/SOURCES.md": -2495.44
     },
     "shell/ansible": {
-      "shell/ansible/COPYING": -8341.66,
-      "shell/ansible/aggregate-coverage.sh": -7884.66,
-      "shell/ansible/alpine.sh": -8782.98,
-      "shell/ansible/ansible-console__runme.sh": -8812.04,
-      "shell/ansible/ansible-doc__runme.sh": -8277.85,
-      "shell/ansible/ansible-galaxy__runme.sh": -7989.28,
-      "shell/ansible/ansible-inventory__runme.sh": -8324.72,
-      "shell/ansible/ansible-playbook-callbacks__runme.sh": -8874.85,
-      "shell/ansible/ansible-pull__runme.sh": -8883.2,
-      "shell/ansible/ansible-test-collection-script-dependencies__runme.sh": -7920.67,
-      "shell/ansible/ansible-test-config-invalid__runme.sh": -9110.48,
-      "shell/ansible/ansible-test-config__runme.sh": -7778.12,
-      "shell/ansible/ansible-test-container__runme.sh": -8219.96,
-      "shell/ansible/ansible-test-coverage-windows__runme.sh": -7699.67,
-      "shell/ansible/ansible-test-coverage__runme.sh": -8294.49,
-      "shell/ansible/ansible-test-debugging-env__runme.sh": -7396.91,
-      "shell/ansible/hello__runme.sh": -8852.12,
-      "shell/ansible/module_common_regex_regression.sh": -8842.31,
-      "shell/ansible/runme.sh": -7920.58,
-      "shell/ansible/test__runme.sh": -8458.6,
-      "shell/ansible/windows.sh": -8128.38
+      "shell/ansible/COPYING": -8344.18,
+      "shell/ansible/aggregate-coverage.sh": -7887.18,
+      "shell/ansible/alpine.sh": -8785.5,
+      "shell/ansible/ansible-console__runme.sh": -8814.56,
+      "shell/ansible/ansible-doc__runme.sh": -8280.36,
+      "shell/ansible/ansible-galaxy__runme.sh": -7991.8,
+      "shell/ansible/ansible-inventory__runme.sh": -8327.24,
+      "shell/ansible/ansible-playbook-callbacks__runme.sh": -8877.37,
+      "shell/ansible/ansible-pull__runme.sh": -8885.72,
+      "shell/ansible/ansible-test-collection-script-dependencies__runme.sh": -7923.18,
+      "shell/ansible/ansible-test-config-invalid__runme.sh": -9113.0,
+      "shell/ansible/ansible-test-config__runme.sh": -7780.64,
+      "shell/ansible/ansible-test-container__runme.sh": -8222.48,
+      "shell/ansible/ansible-test-coverage-windows__runme.sh": -7702.19,
+      "shell/ansible/ansible-test-coverage__runme.sh": -8297.01,
+      "shell/ansible/ansible-test-debugging-env__runme.sh": -7399.43,
+      "shell/ansible/hello__runme.sh": -8854.64,
+      "shell/ansible/module_common_regex_regression.sh": -8844.83,
+      "shell/ansible/runme.sh": -7923.1,
+      "shell/ansible/test__runme.sh": -8461.12,
+      "shell/ansible/windows.sh": -8130.89
     },
     "shell/brew": {
       "shell/brew/Dockerfile": 3012.33,
@@ -4482,20 +4482,20 @@
       "shell/serenity/run-tests-and-shutdown.sh": 180.35
     },
     "shell/sqlite": {
-      "shell/sqlite/LICENSE.md": -9582.42,
-      "shell/sqlite/build-shell.sh": -9208.63,
-      "shell/sqlite/cktclsh.sh": -8819.41,
-      "shell/sqlite/fts3cov.sh": -8408.3,
-      "shell/sqlite/json-speed-check.sh": -8913.12,
-      "shell/sqlite/mkautoconfamal.sh": -9392.58,
-      "shell/sqlite/mkdist.sh": -8990.67,
-      "shell/sqlite/run-wordcount.sh": -8905.07,
-      "shell/sqlite/split-speedtest1-script.sh": -9344.3,
-      "shell/sqlite/symbols-mingw.sh": -8936.22,
-      "shell/sqlite/symbols.sh": -9591.98,
-      "shell/sqlite/tclConfigShToMake.sh": -9531.64,
-      "shell/sqlite/time-wordcount.sh": -9452.78,
-      "shell/sqlite/warnings-clang.sh": -8375.14
+      "shell/sqlite/LICENSE.md": -9584.7,
+      "shell/sqlite/build-shell.sh": -9210.9,
+      "shell/sqlite/cktclsh.sh": -8821.69,
+      "shell/sqlite/fts3cov.sh": -8410.58,
+      "shell/sqlite/json-speed-check.sh": -8915.4,
+      "shell/sqlite/mkautoconfamal.sh": -9394.86,
+      "shell/sqlite/mkdist.sh": -8992.95,
+      "shell/sqlite/run-wordcount.sh": -8907.35,
+      "shell/sqlite/split-speedtest1-script.sh": -9346.58,
+      "shell/sqlite/symbols-mingw.sh": -8938.5,
+      "shell/sqlite/symbols.sh": -9594.26,
+      "shell/sqlite/tclConfigShToMake.sh": -9533.92,
+      "shell/sqlite/time-wordcount.sh": -9455.06,
+      "shell/sqlite/warnings-clang.sh": -8377.42
     },
     "solidity": {
       "solidity/SOURCES.md": 8455.91
@@ -4554,10 +4554,10 @@
       "sql/spamassassin_mysql/neural_mysql.sql": 7990.19
     },
     "sql/sqlite": {
-      "sql/sqlite/000-mandelbrot.sql": -10567.61,
-      "sql/sqlite/001-sudoku.sql": -9875.96,
-      "sql/sqlite/LICENSE.md": -9995.79,
-      "sql/sqlite/dotcmd01.sql": -10072.25
+      "sql/sqlite/000-mandelbrot.sql": -10568.76,
+      "sql/sqlite/001-sudoku.sql": -9877.11,
+      "sql/sqlite/LICENSE.md": -9996.94,
+      "sql/sqlite/dotcmd01.sql": -10073.4
     },
     "sql/sqlmap_postgresql": {
       "sql/sqlmap_postgresql/dns_request.sql": 8929.66
@@ -4654,25 +4654,25 @@
       "sqlite/sqlite_cli_scripts/wasm_001-sudoku.sql": -4999.77
     },
     "sqlite/yii2_sqlite_schema": {
-      "sqlite/yii2_sqlite_schema/LICENSE.md": -10184.28,
-      "sqlite/yii2_sqlite_schema/framework_caching_schema-sqlite.sql": -10453.12,
-      "sqlite/yii2_sqlite_schema/framework_i18n_schema-sqlite.sql": -10976.01,
-      "sqlite/yii2_sqlite_schema/framework_log_schema-sqlite.sql": -10036.48,
-      "sqlite/yii2_sqlite_schema/framework_rbac_schema-sqlite.sql": -10466.13,
-      "sqlite/yii2_sqlite_schema/framework_web_schema-sqlite.sql": -10821.88,
-      "sqlite/yii2_sqlite_schema/tests_data_sqlite.sql": -10648.15
+      "sqlite/yii2_sqlite_schema/LICENSE.md": -10180.81,
+      "sqlite/yii2_sqlite_schema/framework_caching_schema-sqlite.sql": -10449.65,
+      "sqlite/yii2_sqlite_schema/framework_i18n_schema-sqlite.sql": -10972.54,
+      "sqlite/yii2_sqlite_schema/framework_log_schema-sqlite.sql": -10033.01,
+      "sqlite/yii2_sqlite_schema/framework_rbac_schema-sqlite.sql": -10462.66,
+      "sqlite/yii2_sqlite_schema/framework_web_schema-sqlite.sql": -10818.41,
+      "sqlite/yii2_sqlite_schema/tests_data_sqlite.sql": -10644.68
     },
     "swift": {
-      "swift/SOURCES.md": -9464.2
+      "swift/SOURCES.md": -9465.35
     },
     "swift/alamofire": {
-      "swift/alamofire/AFError.swift": 10268.42,
-      "swift/alamofire/Alamofire.podspec": 9809.65,
-      "swift/alamofire/Package.swift": 10633.99,
-      "swift/alamofire/ParameterEncoder.swift": 10674.73,
-      "swift/alamofire/Request.swift": 10292.55,
-      "swift/alamofire/Response.swift": 9796.32,
-      "swift/alamofire/Session.swift": 10298.82
+      "swift/alamofire/AFError.swift": 10267.95,
+      "swift/alamofire/Alamofire.podspec": 9809.39,
+      "swift/alamofire/Package.swift": 10632.89,
+      "swift/alamofire/ParameterEncoder.swift": 10673.72,
+      "swift/alamofire/Request.swift": 10291.98,
+      "swift/alamofire/Response.swift": 9796.31,
+      "swift/alamofire/Session.swift": 10297.87
     },
     "swift/ghostty_macos": {
       "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 5689.2,
@@ -4680,7 +4680,7 @@
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 5207.34,
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": 5494.84,
       "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": 4850.25,
-      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 5273.92,
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 5272.92,
       "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": 4947.26,
       "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": 5398.36,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": 4629.0,
@@ -4689,19 +4689,19 @@
       "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": 4824.97
     },
     "swift/swift_argument_parser": {
-      "swift/swift_argument_parser/LICENSE.txt": 6083.63,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 6280.86,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 6352.62,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 6547.33,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 5957.07,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 6726.52,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 6881.63,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 6240.85,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 6639.7,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": 7140.66,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": 7061.32,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": 5883.66,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_UniqueNamesValidator.swift": 6873.53
+      "swift/swift_argument_parser/LICENSE.txt": 6083.31,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 6480.97,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 6793.05,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 6546.06,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 5957.75,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 6905.03,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 6879.06,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 6241.47,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 6637.77,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": 7137.57,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": 6235.1,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": 5884.11,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_UniqueNamesValidator.swift": 6871.53
     },
     "swift/swift_nio_core": {
       "swift/swift_nio_core/LICENSE.txt": -9177.47,
@@ -4711,7 +4711,7 @@
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": -8713.93,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": -8123.99,
       "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": -9162.43,
-      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": -8444.77,
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": -8444.61,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": -8582.84,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": -8866.62,
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": -9048.16,
@@ -4719,18 +4719,18 @@
       "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": -8988.95
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": -9315.3,
-      "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": -9325.76,
-      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": -9153.17,
-      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": -9274.53,
-      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": -9674.26,
-      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": -9867.96,
-      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": -9684.7,
-      "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": -10117.37,
-      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": -9368.28,
-      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": -8797.2,
-      "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": -9917.61,
-      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": -8700.95
+      "swift/vapor_sources/Sources_Vapor_Application.swift": -9313.83,
+      "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": -9324.81,
+      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": -9152.87,
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": -9274.03,
+      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": -9672.53,
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": -9865.06,
+      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": -9682.47,
+      "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": -10114.6,
+      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": -9367.36,
+      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": -8797.13,
+      "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": -9914.86,
+      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": -8700.87
     },
     "tabular": {
       "tabular/SOURCES.md": 10075.98
@@ -4751,7 +4751,7 @@
       "tabular/tsv_genomics/B.cell_eQTL.tsv": -4258.29
     },
     "tcl": {
-      "tcl/SOURCES.md": 7985.98
+      "tcl/SOURCES.md": 7982.82
     },
     "tcl/macports_port_api": {
       "tcl/macports_port_api/fetch_common.tcl": 7402.89,
@@ -4854,11 +4854,11 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 4081.13
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 7828.76,
-      "typescript/fp-ts/HKT.ts": 7974.25,
-      "typescript/fp-ts/TaskEither.ts": 7324.05,
-      "typescript/fp-ts/package.json": 7477.23,
-      "typescript/fp-ts/pipeable.ts": 7478.3
+      "typescript/fp-ts/Either.ts": 7825.28,
+      "typescript/fp-ts/HKT.ts": 7970.77,
+      "typescript/fp-ts/TaskEither.ts": 7320.57,
+      "typescript/fp-ts/package.json": 7473.76,
+      "typescript/fp-ts/pipeable.ts": 7474.82
     },
     "typescript/nx_util_ai": {
       "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": -3106.74,
@@ -4919,10 +4919,10 @@
       "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": -5027.34
     },
     "xml/jenkins": {
-      "xml/jenkins/LICENSE.txt": -8449.76,
-      "xml/jenkins/XStreamDOMTest.data1.xml": -8523.78,
-      "xml/jenkins/XStreamDOMTest.data2.xml": -8397.43,
-      "xml/jenkins/excludesFilter.xml": -8956.2
+      "xml/jenkins/LICENSE.txt": -8451.01,
+      "xml/jenkins/XStreamDOMTest.data1.xml": -8525.03,
+      "xml/jenkins/XStreamDOMTest.data2.xml": -8398.68,
+      "xml/jenkins/excludesFilter.xml": -8957.44
     },
     "xml/odoo": {
       "xml/odoo/__manifest__.py": 3109.2
@@ -4933,14 +4933,14 @@
       "xml/odoo/views/views.xml": -2678.88
     },
     "xml/powertoys": {
-      "xml/powertoys/App.xaml.cs": 8400.32,
-      "xml/powertoys/MainWindow.xaml.cs": 8392.69
+      "xml/powertoys/App.xaml.cs": 8397.07,
+      "xml/powertoys/MainWindow.xaml.cs": 8389.44
     },
     "xml/springboot": {
       "xml/springboot/LICENSE.txt": 9921.74
     },
     "xml/springboot/build-info": {
-      "xml/springboot/build-info/pom.xml": -11579.49
+      "xml/springboot/build-info/pom.xml": -11581.61
     },
     "xml/springboot/getting-started": {
       "xml/springboot/getting-started/pom.xml": 6740.68

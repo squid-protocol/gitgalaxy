@@ -582,7 +582,9 @@ def test_every_spec_lists_families_the_tool_can_score():
             "objective-c",
             "perl",
             "powershell",
+            "r",
             "solidity",
+            "tcl",
         ):  # freeze only (#11125)
             assert columns == {"def_freeze_hits"}, lang
             continue

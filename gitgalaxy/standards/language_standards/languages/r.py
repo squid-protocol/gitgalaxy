@@ -192,7 +192,9 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": re.compile(r"\bSys\.sleep\([ \t]*[0-9.]+"),
         "bitwise_ops": re.compile(r"\b(?:bitw(?:And|Or|Xor|Not|ShiftL|ShiftR)|xor)\(|\bbitops::\w+"),
         "sync_locks": re.compile(r"(?<![\w.$@])(?:lock|unlock|trylock|mutex)\(|\b(?:filelock|synchronicity|ipc)::\w+"),
-        "immutability_locks": re.compile(r"(?<![\w.$@])(?:lockBinding|lockEnvironment|makeActiveBinding)\("),
+        # The runtime lock calls, base and rlang. `makeActiveBinding` is not one (#11125): it binds a name to a function,
+        # which may or may not reject a write.
+        "immutability_locks": re.compile(r"(?<![\w.$@])(?:lockBinding|lockEnvironment|env_lock|env_binding_lock)\("),
         "cleanup": re.compile(
             r"\bon\.exit\(|(?<![\w.$@])(?:close|unlink|rm|gc|dbDisconnect|sink|stopCluster|closeAllConnections"
             r"|dev\.off|file\.remove)\("

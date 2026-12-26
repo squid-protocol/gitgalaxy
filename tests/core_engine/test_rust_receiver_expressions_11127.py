@@ -108,3 +108,35 @@ def test_more_bindings_take_the_element_type(unit):
 )
 def test_bindings_that_are_not_an_element(unit):
     assert not receiver_types("rust", unit, ["m"], None).get("m")
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ("if let Some(m) = pumps.first() { m.run(); }", "Pump"),
+        ("while let Some(mut m) = pumps.pop() { m.run(); }", "Pump"),
+        ("if let Some(m) = pumps.iter().find(|x| x.ok()) { m.run(); }", "Pump"),
+        ("match pumps.first() { Some(m) => m.run(), None => {} }", "Pump"),
+        ("match pumps.first() { None => {} Some(m) => m.run() }", "Pump"),
+        ("for (_k, m) in &by_id { m.run(); }", "Pump"),
+        ("let mut v = Vec::new(); v.push(Pump::new()); for m in v { m.run(); }", "Pump"),
+        ("let mut v = vec![]; v.push(Pump {}); for m in &v { m.run(); }", "Pump"),
+        ("let v = Vec::<Pump>::new(); for m in v { m.run(); }", "Pump"),
+        # the same name bound a second way has no one type
+        ("if let Some(m) = pumps.first() {} if let Some(m) = other() { m.run(); }", None),
+        ("if let Some(m) = pumps.first() {} match other() { Some(m) => m.run(), None => {} }", None),
+        # what the chain returns is not the element
+        ("if let Some(m) = pumps.first().map(wrap) { m.run(); }", None),
+        # an arm of an inner `match` is not an arm of the outer one
+        ("match pumps.first() { x => match x.get() { Some(m) => m.run(), None => {} } }", None),
+        # what goes in is not said
+        ("let mut v = Vec::new(); v.push(make()); for m in v { m.run(); }", None),
+        ("let mut v = Vec::new(); v.push(Pump::new().motor()); for m in v { m.run(); }", None),
+        ("let mut v = Vec::new(); v.push(Msg::Pump(1)); for m in v { m.run(); }", None),
+        ("let mut v = Vec::new(); v.push(Box::new(Pump)); for m in v { m.run(); }", None),
+        ("let mut v = Vec::new(); v.push(Pump); v.push(Motor); for m in v { m.run(); }", None),
+    ],
+)
+def test_names_bound_from_a_collection(body, expected):
+    unit = "fn go(pumps: &[Pump], by_id: HashMap<u32, Pump>) {\n    " + body
+    assert (receiver_types("rust", unit, ["m"], None).get("m") or None) == expected  # "" = bound, type unknown

@@ -300,6 +300,10 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   are only read; an item that is also a receiver of the same statement stays bytes), and so does a `PERFORM VARYING`
   variable (initialised, stepped and tested typed). Not typed yet: a `MOVE` of a typed DISPLAY number to a typed
   binary item (so `VARYING bin FROM disp` stays bytes).
+  A literal or figurative `MOVE` whose result is fixed at translation keeps the receiver typed: any literal or
+  figurative constant into `X(start:length)` of a typed `X` item, an integer literal into a typed `X` item (its
+  digits, as text), and an all-digit nonnumeric literal or `ALL '9'` into a typed unsigned integer (the low-order
+  digits). Spaces, `HIGH-VALUE`, non-digit text and signed or scaled receivers stay bytes.
   A write that can transfer control (a HANDLE exit, RETURN, XCTL, a jump, `break`, `continue`) no longer keeps a
   group's typed text items bytes: the statement is in `try { } finally { unpack_X(); }`. A statement with phrases of
   its own and a typed number in a written group still do.

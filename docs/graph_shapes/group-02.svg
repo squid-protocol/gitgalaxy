@@ -399,12 +399,12 @@
 <text class="axis" x="60" y="160.0" text-anchor="end">100,000</text>
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">1,000,000</text>
-<rect x="64.0" y="134.6" width="9.2" height="147.4" rx="2" fill="#4f9be8"><title>call:selector+in-fn: 787,833 uses in 58 repos (receiver-qualified-call); Supported; CALL-RS-008, CALL-RS-045, CALL-RS-047, CALL-RS-048, CALL-RS-049, CALL-RS-051, CALL-RS-052, CALL-RS-053, CALL-RS-057</title></rect>
+<rect x="64.0" y="134.6" width="9.2" height="147.4" rx="2" fill="#4f9be8"><title>call:selector+in-fn: 787,833 uses in 58 repos (receiver-qualified-call); Supported; CALL-RS-008, CALL-RS-045, CALL-RS-047, CALL-RS-048, CALL-RS-049, CALL-RS-051, CALL-RS-052, CALL-RS-053, CALL-RS-057, CALL-RS-058, CALL-RS-059, CALL-RS-060, CALL-RS-061, CALL-RS-062, CALL-RS-064, CALL-RS-066, CALL-RS-067</title></rect>
 <rect x="75.2" y="141.4" width="9.2" height="140.6" rx="2" fill="#4f9be8"><title>call:scoped+in-fn: 419,767 uses in 58 repos (scoped-call); Supported; CALL-RS-003, CALL-RS-004, CALL-RS-007</title></rect>
 <rect x="86.3" y="141.5" width="9.2" height="140.5" rx="2" fill="#4f9be8"><title>call:name+in-fn: 417,836 uses in 56 repos (bare-name-call); Supported; CALL-RS-001, CALL-RS-002</title></rect>
-<rect x="97.5" y="141.7" width="9.2" height="140.3" rx="2" fill="#4f9be8"><title>call:chained+in-fn: 408,437 uses in 57 repos (chained-call); Supported; CALL-RS-009, CALL-RS-054, CALL-RS-056</title></rect>
+<rect x="97.5" y="141.7" width="9.2" height="140.3" rx="2" fill="#4f9be8"><title>call:chained+in-fn: 408,437 uses in 57 repos (chained-call); Supported; CALL-RS-009, CALL-RS-054, CALL-RS-056, CALL-RS-065</title></rect>
 <rect x="108.6" y="142.0" width="9.2" height="140.0" rx="2" fill="#4f9be8"><title>call:macro+in-fn: 396,541 uses in 57 repos (other-call-shape); Supported; CALL-RS-014</title></rect>
-<rect x="119.8" y="154.3" width="9.2" height="127.7" rx="2" fill="#4f9be8"><title>call:selector+in-closure: 127,814 uses in 52 repos (receiver-qualified-call); Supported; CALL-RS-026, CALL-RS-027, CALL-RS-028, CALL-RS-055</title></rect>
+<rect x="119.8" y="154.3" width="9.2" height="127.7" rx="2" fill="#4f9be8"><title>call:selector+in-closure: 127,814 uses in 52 repos (receiver-qualified-call); Supported; CALL-RS-026, CALL-RS-027, CALL-RS-028, CALL-RS-055, CALL-RS-063</title></rect>
 <rect x="130.9" y="157.3" width="9.2" height="124.7" rx="2" fill="#4f9be8"><title>call:self+in-fn: 97,672 uses in 52 repos (self-receiver-call); Supported; CALL-RS-005</title></rect>
 <rect x="142.1" y="159.9" width="9.2" height="122.1" rx="2" fill="#4f9be8"><title>call:name+in-fn+multiline: 76,433 uses in 53 repos (bare-name-call); Supported; CALL-RS-012</title></rect>
 <rect x="153.2" y="163.1" width="9.2" height="118.9" rx="2" fill="#4f9be8"><title>call:scoped+in-fn+multiline: 56,758 uses in 51 repos (scoped-call); Supported; CALL-RS-031, CALL-RS-032</title></rect>

@@ -1252,11 +1252,9 @@ public final class Cobol {
     }
 
     /** Characters `start`:`length` (from 1, a null length to the end) of a typed item's text: a reference
-     *  modification by a variable. One outside the item is undefined by IBM: it stops. */
+     *  modification by a variable. One outside the item is undefined by IBM: it stops. A length of 0 is empty, as
+     *  `Field.ref` reads it. */
     public static String partText(String from, int start, Integer length) {
-        if (length != null && length < 1) {
-            throw new StringIndexOutOfBoundsException("reference modification of length " + length);
-        }
         return from.substring(start - 1, length == null ? from.length() : start - 1 + length);
     }
 

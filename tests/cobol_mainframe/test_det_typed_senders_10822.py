@@ -46,6 +46,7 @@ MOVES = """       IDENTIFICATION DIVISION.
        01 WS-SNUM                PIC S9(6) VALUE -123000.
        01 WS-I                   PIC 9(2) VALUE 3.
        01 WS-N                   PIC 9(2) VALUE 4.
+       01 WS-NONE                PIC 9(2) VALUE 0.
       * signed receivers of an unsigned number
        01 WS-Z3                  PIC S9(3).
        01 WS-Z32                 PIC S9(3)V99.
@@ -108,6 +109,11 @@ MOVES = """       IDENTIFICATION DIVISION.
            DISPLAY WS-T12 "|"
            MOVE WS-TEXT(1:WS-N) TO WS-T12
            DISPLAY WS-T12 "|"
+      * a length of zero reads as empty, as the byte port reads it
+           MOVE WS-TEXT(WS-I:WS-NONE) TO WS-T3
+           DISPLAY WS-T3 "|"
+           MOVE WS-TEXT(WS-I:WS-NONE) TO WS-BOX
+           DISPLAY WS-BOX "|"
            MOVE WS-TEXT(WS-I:2) TO WS-CELL(2)
            DISPLAY WS-CELL(2) "|"
            MOVE WS-NUM(WS-I:WS-N) TO WS-Y4

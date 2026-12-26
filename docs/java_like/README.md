@@ -287,6 +287,9 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   above, re-measured 2026-12-17 and still MIXED, so not promoted (13 spot cases, translate only, no proof: typed share
   0.304 → 0.603, lines +20%, runtime calls per 100 lines +11%). Under the switch, a program entered by CALL types no
   LOCAL-STORAGE view family.
+  `det_typed_report.py` splits the items left bytes in a record with `REDEFINES` by overlay (2026-12-26, 439 cases:
+  1,547 items, 1,197 of them in a view no statement names). No shape left is both large and safe: letting a named `X`
+  item of a two-group union through where the other view names nothing over its bytes typed 9 more, so it was not done.
   `STRING` / `UNSTRING` receivers stay typed: a typed `X` item (reference-modified too, or a plain alias of one) as
   `INTO` or `DELIMITER IN`, and a typed `X` or number as `POINTER`, `TALLYING IN` or `COUNT IN`, is packed as the call's
   operand and unpacked right after it, before `ON OVERFLOW`. A typed number that receives text stays bytes.
@@ -321,7 +324,13 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   group (`MOVE WS-CURRENT-DATE-DATA (1:8) TO WS-CURRENT-DATE-9`). A whole group moved to a number is a byte copy and
   is not read this way. Measured over 439 cases: CBSA BANKDATA and CRECUST each gain one typed item
   (`WS-CURRENT-DATE-9`), no other program changes. Still bytes: unguarded file, database or commarea data, the sign
-  byte of CURRENT-DATE, and programs the flow refuses (GO TO, HANDLE, a recursive PERFORM, as in CardDemo COPAUA0C).
+  byte of CURRENT-DATE, and programs the flow refuses.
+  Lifting the flow's refusals was measured (2026-12-26) before any was built, with a deliberately unsound flow: a
+  statement it cannot follow was passed over and every fact kept. Over 439 cases one program changes: CardDemo
+  COPAUA0C would gain `WS-CUR-TIME-N6` and `WS-YYDDD` (its refusal is a recursive PERFORM of `9500-LOG-ERROR`), and
+  the same run loses `WS-CUR-DATE-X6`. No program gains from following GO TO, so it was not built. CardDemo COCRDUPC
+  and COACTUPC refuse on a GO TO out of the performed range, COCRDLIC on a PERFORM VARYING that touches an 88 flag,
+  COADM01C on EXEC CICS HANDLE CONDITION and COPAUS1C on SEARCH ALL; none of them gains a typed item either way.
   #10912 progress: under `--idiomatic`, (in)equality of an elementary `PIC X` item with a literal, SPACES, ZEROS or
   LOW-VALUES is `Cobol.text(item, CS).equals(...)`, the value padded or repeated to the item's width; of two `PIC X` items of one width it is
   `java.util.Arrays.equals` on their bytes (a lifted `String` operand keeps the runtime). SPACES and LOW-VALUES

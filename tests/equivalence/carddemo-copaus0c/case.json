@@ -1230,6 +1230,27 @@
     "CDEMO-CPVS-AUTH-KEYS(5)": "vp\fv\u0090\u0091F\u009c"
    },
    "why": "#11193: CLEAR sends no data, so RECEIVE MAP is MAPFAIL and COPAU0AI is never cleared; the invalid-key SEND carries its colour and highlight bytes as WORKING-STORAGE started, no VALUE clause (register L3: X'40', a value, not X'00')"
+  },
+  {
+   "name": "pf3-linked-entry-no-area",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CM00",
+    "CDEMO-FROM-PROGRAM": "COMEN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 1,
+    "CDEMO-TO-PROGRAM": "COMEN01C"
+   },
+   "receive": {
+    "COPAU0A": {
+     "ACCTIDI": "00000000001"
+    }
+   },
+   "why": "#11193: entered by LINK (no linkage area of its own), PF3 XCTLs away: nothing is handed back to the linker",
+   "link_entry": true,
+   "dto_entry": true
   }
  ]
 }

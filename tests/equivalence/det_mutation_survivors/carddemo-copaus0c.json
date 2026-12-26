@@ -464,36 +464,6 @@
    ]
   },
   {
-   "id": "858fd8237c",
-   "op": "COR",
-   "line": 1158,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "lastLinkBytes is set only by the byte-carrying handleLink facade. No CardDemo program LINKs to COPAUS0C, so no run of the program reaches the statement.",
-   "tried": [
-    "custdat-not-installed",
-    "dto-invalid-key",
-    "invalid-key-typed-outputs",
-    "select-row-without-key",
-    "unmapped-pf19"
-   ]
-  },
-  {
-   "id": "b61c2bd0b8",
-   "op": "ROR",
-   "line": 1170,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() && left == null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "Keeps the LINK area's bytes, a field only the byte-carrying handleLink fills. No CardDemo program LINKs to COPAUS0C (the menu transfers with XCTL), so the statement does not run.",
-   "tried": [
-    "dto-invalid-key-all-page-keys",
-    "invalid-key-typed-date-balance",
-    "pf16-invalid-key"
-   ]
-  },
-  {
    "id": "bc82404f10",
    "op": "DEL",
    "line": 1280,

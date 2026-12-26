@@ -770,7 +770,7 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             # #12170: the lock, wait, notify and atomic calls; a `Mutex<T>` type, a `use` line and `Mutex::new(x)` are not sites (owner ruling
             # 2026-12-26). `.read()` / `.write()` with no argument are RwLock's (io's take a buffer), and load / store / swap need an Ordering.
-            r"\bunlock_fair[ \t]*\(|(?<![pP]ool)\.[ \t\n]*(?:lock|try_lock|blocking_lock|lock_owned|unlock|try_read|try_write|try_acquire\w*|acquire\w*|wait_while|wait_timeout\w*"
+            r"\bunlock_fair[ \t]*\(|[sS]emaphore\w{0,40}\.release[ \t]*\(|(?<![pP]ool)\.[ \t\n]*(?:lock|try_lock|blocking_lock|lock_owned|unlock|try_read|try_write|try_acquire\w*|acquire\w*|wait_while|wait_timeout\w*"
             r"|notify_one|notify_all|notify_waiters|call_once|fetch_(?:add|sub|and|or|xor|nand|max|min|update)|compare_exchange(?:_weak)?)[ \t]*\("
             r"|(?<!ptr)(?<!cast\(\))(?<!ptr\(\))\.[ \t\n]*(?:read|write)[ \t]*\([ \t]*\)(?![ \t]*\?)|(?:[cC]ond(?:var)?|[cC]var|[cC]v|CVAR|CONDVAR|[bB]arrier)\w{0,40}\.[ \t\n]*wait[ \t]*\("
             r"|\.[ \t\n]*(?:load|store|swap)[ \t\n]*\((?:[^();]|\([^();]{0,80}\)){0,160}\b(?:Relaxed|Acquire|Release|AcqRel|SeqCst)\b|\b(?<!fn )(?:compiler_)?fence[ \t]*\("

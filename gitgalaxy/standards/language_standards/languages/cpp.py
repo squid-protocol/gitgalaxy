@@ -971,7 +971,7 @@ DEFINITION: dict[str, Any] = {
             # a mutex being created are not sites (owner ruling 2026-12-26). `weak.lock()` returns a pointer, so `.lock()` counts as a statement only;
             # `.release()` is also unique_ptr's, so it needs a semaphore's name.
             r"\bstd::lock[ \t]*\(|\bLOCK[ \t]*\(|(?<!class )(?<!struct )\b(?:lock_guard|scoped_lock|unique_lock|shared_lock)\b(?:[ \t]*<(?:[^<>;]|<[^<>;]{0,80}>){0,160}>)?[ \t]*\w*[ \t]*[({]"
-            + r"|(?<!class )(?<!struct )\b(?:mutex_lock|tf_shared_lock|\w{0,40}(?:MutexLock|LockGuard|MutexGuard|LockHolder|Locker)|(?:Q?Auto|Scoped)\w{0,30}Lock)\b(?:[ \t]*<[^<>;]{0,80}>)?[ \t]+\w+[ \t]*[({]"
+            + r"|(?<!class )(?<!struct )\b(?:mutex_lock|tf_shared_lock|\w{0,40}(?:MutexLock|LockGuard|MutexGuard|LockHolder|Locker)|\w{0,40}Lock)\b(?:[ \t]*<[^<>;]{0,80}>)?[ \t]+\w+[ \t]*[({]"
             + r"|(?:^|(?<=[;{})]))[ \t]*[\w.:\[\]]{1,80}(?:->[\w.]{1,80}){0,4}(?:\.|->)[ \t]*lock[ \t]*\([ \t]*\)"
             + r"|(?:\.|->)[ \t]*(?:Lock|Unlock|unlock|try_lock\w*|lock_shared|unlock_shared|try_acquire\w*|notify_one|notify_all|count_down|arrive_and_wait|test_and_set"
             + r"|fetch_(?:add|sub|and|or|xor)|compare_exchange_(?:weak|strong))[ \t]*\("

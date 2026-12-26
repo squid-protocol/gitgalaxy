@@ -36,7 +36,8 @@ SCENARIOS = [
     "open-request-queue-fails", "get-request-fails", "close-request-queue-fails", "five-hundred-one-requests",
     "amount-at-summary-available", "over-summary-available", "over-account-available", "two-new-summaries",
     "clock-with-hundredths",
-    "typed-commarea-entry",
+    "typed-commarea-entry", "short-request", "full-then-short-request", "start-data-too-long",
+    "new-summaries-after-declined", "ends-after-merchant-id",
 ]  # fmt: skip
 
 

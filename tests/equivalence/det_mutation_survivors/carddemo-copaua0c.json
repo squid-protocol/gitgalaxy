@@ -1218,15 +1218,6 @@
    ]
   },
   {
-   "id": "e36dcc8bbf",
-   "op": "DEL",
-   "line": 1512,
-   "before": "Cobol.move(BigDecimal.valueOf(f27_WS_WAIT_INTERVAL), f270_MQGMO_WAITINTERVAL, CS);",
-   "after": "/* Cobol.move(BigDecimal.valueOf(f27_WS_WAIT_INTERVAL), f270_MQGMO_WAITINTERVAL, CS); */",
-   "verdict": "harness-gap",
-   "reason": "The deleted MOVE sets MQGMO-WAITINTERVAL, which the MQ stub does not record; a real queue manager would wait a different time."
-  },
-  {
    "id": "6050766100",
    "op": "CON",
    "line": 1585,

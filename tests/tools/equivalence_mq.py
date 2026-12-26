@@ -84,7 +84,7 @@ FAULT_REASONS = {
     2161: ("MQRC_Q_MGR_QUIESCING", FAULT_VERBS),
     2162: ("MQRC_Q_MGR_STOPPING", FAULT_VERBS),
 }
-COMPARED = ("cc", "rc", "len", "options", "hobj", "hconn", "msgid")
+COMPARED = ("cc", "rc", "len", "options", "wait", "hobj", "hconn", "msgid")
 
 
 def _l(v: int) -> bytes:
@@ -282,7 +282,7 @@ def start_opt_text(rec: dict[str, Any]) -> str | None:
 def cobol_event(verb: str, kv: dict[str, str], data: bytes) -> dict[str, Any]:
     """An MQI call ggmq.c logged, as QueueManager records it."""
     e: dict[str, Any] = {"event": verb, "queue": kv.get("queue", ""), "cc": int(kv["cc"]), "rc": int(kv["rc"])}
-    for key in ("len", "options", "hobj", "hconn"):
+    for key in ("len", "options", "wait", "hobj", "hconn"):
         if key in kv:
             e[key] = int(kv[key])
     if "msgid" in kv:

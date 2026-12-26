@@ -13109,17 +13109,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "sync_locks": {
-    "block_comment": "leak",
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "dynamodb_table = \"tf-locks\"",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "system_config_mutation": {
     "block_comment": "leak",
     "comment": "pass",
@@ -13636,7 +13625,7 @@
     "corpus": "decoy-spec",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "hidden",
+    "keyword": "<div hx-get=\"/items\"></div>",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
     "string_counts": null
@@ -17744,17 +17733,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "dependency_injection": {
-    "block_comment": "leak",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "concept",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "events": {
     "block_comment": "leak",
     "comment": "pass",
@@ -21656,17 +21634,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "inline_asm": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "cppFunction()",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "io": {
     "block_comment": null,
     "comment": "pass",
@@ -23802,17 +23769,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "dependency_injection": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "target=${1:-production}",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": true
-   },
    "events": {
     "block_comment": null,
     "comment": "pass",
@@ -24332,17 +24288,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "sync_locks": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "nonReentrant",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "telemetry": {
     "block_comment": "pass",
     "comment": "pass",
@@ -24517,17 +24462,6 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "DROP DATABASE",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "immutability_locks": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "STRICT",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

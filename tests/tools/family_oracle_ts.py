@@ -575,7 +575,7 @@ _FREEZE_LANGS = (
     "typescript",
 )  # C#, Dart, PHP, Ruby, shell, Kotlin and Scala add their own row
 _JAVA_LOCK_CALL = re.compile(
-    r"(?:^|\.)(?:unmodifiable[A-Z]\w*|toImmutable\w*)$|^Object\.freeze$|(?:^|\.)Immutable[A-Z]\w*\.(?:of|copyOf)$"
+    r"(?:^|\.)(?:unmodifiable[A-Z]\w*|toImmutable\w*)$|(?:^|\.)Immutable[A-Z]\w*\.(?:of|copyOf)$"
 )
 _JAVA_FINAL_NOT_DATA = ("class_declaration", "record_declaration", "method_declaration")
 

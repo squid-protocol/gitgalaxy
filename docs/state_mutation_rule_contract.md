@@ -68,7 +68,7 @@ construct that stands in for a write, and that substitution is deliberate:
 |---|---|
 | `assembly` | a read-modify-write mnemonic in instruction position: `xchg`, `cmpxchg`, `xadd`, `inc`, `dec`, `neg`, `not` |
 | `agc_assembly` | a store mnemonic: `TS`, `DXCH`, `XCH`, `INCR`, `AUG`, `DIM`, `STORE`... |
-| `cobol` | the verb that performs the write: `MOVE`, `COMPUTE`, `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`, `SET`, `INITIALIZE`, `STRING`, `UNSTRING`, `EXEC CICS PUT CONTAINER` |
+| `cobol` | the verb that performs the write: `MOVE`, `COMPUTE`, `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`, `SET`, `INITIALIZE`, `STRING`, `UNSTRING`, `INSPECT` (REPLACING and CONVERTING write the item, TALLYING a counter; #12131), `EXEC CICS PUT CONTAINER` |
 | `sqlite` | a data-modifying statement: `UPDATE`, `ALTER TABLE`, `REPLACE INTO`, `INSERT OR REPLACE`, `ON CONFLICT DO UPDATE`, `json_set()` and friends |
 | `jcl` | `// SET X=` (also `globals`, by design) |
 | `makefile` | `+=` and `!=` -- the forms that modify an existing variable; `=`/`:=`/`?=` define one |

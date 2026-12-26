@@ -612,7 +612,10 @@ DEFINITION: dict[str, Any] = {
             # #2765 contract: the verb that performs the write, once per statement. The
             # scope terminators (`END-STRING`, `END-ADD`, `END-COMPUTE`...) are excluded by
             # the hyphen guard; `REPLACE` is a compiler directive, not a write.
+            # #12131: `INSPECT` writes the item (REPLACING, CONVERTING) or a counter (TALLYING). The phrase must follow with no
+            # quote or period between, so the word in a literal is not a statement.
             r"(?<![-\w])(?:MOVE|COMPUTE|ADD|SUBTRACT|MULTIPLY|DIVIDE|SET|INITIALIZE|STRING|UNSTRING"
+            r"|INSPECT(?=\s++(?:[^.\"']|\.(?!\s)){1,200}?\b(?:TALLYING|REPLACING|CONVERTING)\b)"
             r"|EXEC\s+CICS\s+PUT\s+CONTAINER)\b",
             re.I,
         ),

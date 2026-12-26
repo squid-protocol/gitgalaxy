@@ -393,8 +393,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # 19. decorators (Decorators / Annotations)
         # OPTIMIZED: Bounded arguments.
+        # #12132: an `@` glued to a word is a label (`return@forEach`, `this@Outer`), not an annotation.
         "decorators": re.compile(
-            r"@["
+            r"(?<!["
+            + ID_CONTINUE
+            + r"])@["
             + ID_START
             + r"]["
             + ID_CONTINUE

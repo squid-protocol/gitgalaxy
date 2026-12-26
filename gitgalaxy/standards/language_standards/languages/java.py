@@ -576,7 +576,9 @@ DEFINITION: dict[str, Any] = {
         # text) or after `<` (a type-use annotation, an owner question) is not one.
         "decorators": re.compile(r"(?:^[ \t]*|(?<=[ \t(,]))@[\w.]+(?:\([^)]*\))?", re.M),
         # 20. generics (Generics / Type Parameters)
-        "generics": re.compile(r"<\s*[A-Z?][^>]*>"),
+        # #12132: not a comparison (`x < MAX && y > 0`): a `<` with a blank on both sides, or a list holding an operator or a
+        # statement mark. The diamond `new ArrayList<>()` is not counted: an open owner question (planted case p8_oq).
+        "generics": re.compile(r"(?:(?<![ \t])<|<(?![ \t]))\s*+[A-Z?](?:[^<>&|;=(){}\"]|<|&(?!&)){0,500}+>"),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\.(?:stream|parallelStream|map|filter|reduce|collect|flatMap|forEach|anyMatch|noneMatch|gather)\("
@@ -782,7 +784,8 @@ DEFINITION: dict[str, Any] = {
         "immutability_locks": re.compile(
             r"\b(final\b(?![ \t]+(?:(?:static|synchronized|native|strictfp|abstract|public|protected|private)[ \t]+){0,4}"
             r"(?:class\b|record\b|(?:<[^;(){}=\n]{0,120}>[ \t]*)?[\w.$]+(?:<[^;(){}=\n]{0,120}>)?(?:\[\])*[ \t]+[\w$]+[ \t]*\())"
-            r"|immutable|unmodifiable[A-Z]\w*|Object\.freeze)\b"
+            # #12132: a name `immutable` is not a lock (C3), and `Object.freeze` is JavaScript.
+            r"|unmodifiable[A-Z]\w*)\b"
         ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(

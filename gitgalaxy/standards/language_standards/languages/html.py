@@ -235,18 +235,10 @@ DEFINITION: dict[str, Any] = {
         "globals": None,
         # 19. decorators (Decorators / Annotations)
         # Directive-based logic mutation (HTMX, Vue, Alpine).
-        # BUG FIX: `hidden`/`inert` are true HTML boolean attributes,
-        # almost always written bare (`<div hidden>`) with no `=` at
-        # all -- the old pattern required `[ \t]*=` unconditionally
-        # after every alternative, so the dominant real-world form of
-        # these two never matched. Made the `=...` suffix optional only
-        # for hidden/inert; the rest (class/style/tabindex/etc.) always
-        # require an explicit value in real markup, so they keep the
-        # mandatory `=`.
+        # #12132: an ordinary attribute (`class=`, `style=`, `hidden`) is the element's own content, not an annotation on it;
+        # only a framework's directive counts. The lookbehind keeps `max-width=` from reading as `x-width=`.
         "decorators": re.compile(
-            r"\b(?:hidden|inert)\b(?:[ \t]*=)?"
-            r"|\b(?:class|style|tabindex|draggable|spellcheck|dir|lang|translate)[ \t]*="
-            r"|hx-[a-z-]+=(?:\"[^\"]*\"|'[^']*')|x-[a-z-]+=(?:\"[^\"]*\"|'[^']*')|v-[a-z-]+=(?:\"[^\"]*\"|'[^']*')",
+            r"(?<![\w-])(?:data-hx|hx|x|v)-[a-z-]+=(?:\"[^\"]*\"|'[^']*')",
             re.I,
         ),
         "generics": None,  # #12095: `<slot>` is a markup tag, which the contract excludes. Stated absence.

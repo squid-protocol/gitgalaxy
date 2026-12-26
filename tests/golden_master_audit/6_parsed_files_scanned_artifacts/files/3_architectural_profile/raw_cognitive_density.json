@@ -634,7 +634,7 @@
       "cobol/Z-SMS-Gateway/BALANCE.cbl": 0.847,
       "cobol/Z-SMS-Gateway/HISTORY.cbl": 0.775,
       "cobol/Z-SMS-Gateway/MESSAGES.cbl": 1.087,
-      "cobol/Z-SMS-Gateway/SENDSMS.cbl": 0.792
+      "cobol/Z-SMS-Gateway/SENDSMS.cbl": 0.722
     },
     "cobol/aws-mainframe-modernization-carddemo": {
       "cobol/aws-mainframe-modernization-carddemo/CBACT01C.cbl": 0.722,
@@ -1180,8 +1180,8 @@
     },
     "cobol/zECS": {
       "cobol/zECS/ECS001.cbl": 1.385,
-      "cobol/zECS/ZECS000.cbl": 1.171,
-      "cobol/zECS/ZECS003.cbl": 0.766,
+      "cobol/zECS/ZECS000.cbl": 1.161,
+      "cobol/zECS/ZECS003.cbl": 0.748,
       "cobol/zECS/ZECSPLT.cbl": 1.038,
       "cobol/zECS/ZECSZFC.cpy": 0.0,
       "cobol/zECS/ZECSZKC.cpy": 0.0
@@ -4033,11 +4033,11 @@
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": 0.0,
       "ruby/rails/Rakefile": 0.857,
-      "ruby/rails/base.rb": 0.738,
-      "ruby/rails/blob.rb": 0.612,
+      "ruby/rails/base.rb": 0.662,
+      "ruby/rails/blob.rb": 0.581,
       "ruby/rails/generator.rb": 0.904,
-      "ruby/rails/inbound_emails_controller.rb": 0.345,
-      "ruby/rails/metal.rb": 1.607,
+      "ruby/rails/inbound_emails_controller.rb": 0.255,
+      "ruby/rails/metal.rb": 1.241,
       "ruby/rails/routing.rb": 0.0
     },
     "ruby/rails_http_token_auth": {
@@ -4046,17 +4046,17 @@
     },
     "ruby/selenium_ruby": {
       "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 0.0,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": 0.667,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 1.388,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": 0.515,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 1.236,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": 0.0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": 0.0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": 0.26,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": 0.0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": 0.157,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 0.748,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 0.604,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": 0.0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": 0.0,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 1.161
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 1.021
     },
     "rust": {
       "rust/SOURCES.md": 0.0
@@ -4228,7 +4228,7 @@
       "shell/brew/brew": 1.104,
       "shell/brew/brew.rb": 1.056,
       "shell/brew/cask.rb": 0.856,
-      "shell/brew/download_strategy.rb": 1.202,
+      "shell/brew/download_strategy.rb": 1.157,
       "shell/brew/formula.rb": 0.689,
       "shell/brew/formula_installer.rb": 0.04,
       "shell/brew/sandbox.rb": 0.02

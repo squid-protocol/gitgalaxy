@@ -4645,7 +4645,7 @@
       "sqlite/sqlite_cli_scripts/dotcmd01.sql": 0,
       "sqlite/sqlite_cli_scripts/fptest01.sql": 0,
       "sqlite/sqlite_cli_scripts/import01.sql": 0,
-      "sqlite/sqlite_cli_scripts/imposter1.sql": 0,
+      "sqlite/sqlite_cli_scripts/imposter1.sql": 1,
       "sqlite/sqlite_cli_scripts/intck01.sql": 0,
       "sqlite/sqlite_cli_scripts/modeA.sql": 0,
       "sqlite/sqlite_cli_scripts/regexp1.sql": 0,

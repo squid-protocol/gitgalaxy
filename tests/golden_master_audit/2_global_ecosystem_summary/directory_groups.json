@@ -962,26 +962,26 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 57.88,
+        "safety_score": 57.84,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 45.68,
+        "state_flux": 44.73,
         "tech_debt": 2.39,
         "verification": 2.34
       },
       "file_count": 50,
-      "total_mass": 365.38
+      "total_mass": 362.38
     },
     "cobol/Z-SMS-Gateway": {
       "avg_exposures": {
         "api_exposure": 0.66,
         "churn": 0.0,
-        "cognitive_load": 61.42,
+        "cognitive_load": 59.69,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 60.4,
+        "safety_score": 60.01,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -990,7 +990,7 @@
         "verification": 2.36
       },
       "file_count": 4,
-      "total_mass": 495.5
+      "total_mass": 489.5
     },
     "cobol/aws-mainframe-modernization-carddemo": {
       "avg_exposures": {
@@ -1000,7 +1000,7 @@
         "concurrency": 0.0,
         "dead_code": 0.7,
         "documentation": 18.67,
-        "safety_score": 27.71,
+        "safety_score": 27.7,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.0,
@@ -1009,7 +1009,7 @@
         "verification": 19.84
       },
       "file_count": 75,
-      "total_mass": 10197.67
+      "total_mass": 10182.67
     },
     "cobol/cash-account-cobol": {
       "avg_exposures": {
@@ -1095,7 +1095,7 @@
         "concurrency": 6.55,
         "dead_code": 0.69,
         "documentation": 45.45,
-        "safety_score": 28.99,
+        "safety_score": 28.95,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -1104,7 +1104,7 @@
         "verification": 22.32
       },
       "file_count": 66,
-      "total_mass": 9671.97
+      "total_mass": 9606.97
     },
     "cobol/cics-genapp": {
       "avg_exposures": {
@@ -1114,7 +1114,7 @@
         "concurrency": 3.07,
         "dead_code": 0.15,
         "documentation": 34.44,
-        "safety_score": 45.23,
+        "safety_score": 45.22,
         "secrets_risk": 2.2,
         "spec_match": 0.0,
         "stability": 48.89,
@@ -1123,7 +1123,7 @@
         "verification": 5.47
       },
       "file_count": 45,
-      "total_mass": 3257.36
+      "total_mass": 3255.36
     },
     "cobol/cics-java-jcics-samples": {
       "avg_exposures": {
@@ -1152,7 +1152,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 35.56,
-        "safety_score": 19.3,
+        "safety_score": 19.29,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -1161,7 +1161,7 @@
         "verification": 2.21
       },
       "file_count": 45,
-      "total_mass": 925.68
+      "total_mass": 925.48
     },
     "cobol/cobol-programming-course": {
       "avg_exposures": {
@@ -1243,20 +1243,20 @@
       "avg_exposures": {
         "api_exposure": 1.17,
         "churn": 0.0,
-        "cognitive_load": 50.78,
+        "cognitive_load": 50.38,
         "concurrency": 27.49,
         "dead_code": 0.0,
         "documentation": 66.67,
-        "safety_score": 42.58,
+        "safety_score": 42.5,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 59.36,
+        "state_flux": 59.09,
         "tech_debt": 2.79,
         "verification": 28.23
       },
       "file_count": 6,
-      "total_mass": 524.58
+      "total_mass": 520.58
     },
     "cobol/zopeneditor-sample": {
       "avg_exposures": {
@@ -4490,12 +4490,12 @@
     },
     "nim/nim_stdlib": {
       "avg_exposures": {
-        "api_exposure": 0.14,
+        "api_exposure": 5.87,
         "churn": 0.0,
         "cognitive_load": 20.11,
         "concurrency": 21.72,
         "dead_code": 2.96,
-        "documentation": 72.11,
+        "documentation": 72.85,
         "safety_score": 35.34,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -4505,7 +4505,7 @@
         "verification": 37.41
       },
       "file_count": 31,
-      "total_mass": 5641.04
+      "total_mass": 6264.04
     },
     "nix": {
       "avg_exposures": {
@@ -6050,7 +6050,7 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 40.54,
+        "cognitive_load": 37.54,
         "concurrency": 0.0,
         "dead_code": 6.49,
         "documentation": 39.52,
@@ -6088,7 +6088,7 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 18.86,
+        "cognitive_load": 15.76,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 88.06,
@@ -6449,7 +6449,7 @@
       "avg_exposures": {
         "api_exposure": 4.57,
         "churn": 0.0,
-        "cognitive_load": 38.32,
+        "cognitive_load": 38.15,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 75.51,
@@ -8385,7 +8385,7 @@
     },
     "zig/bun": {
       "avg_exposures": {
-        "api_exposure": 9.06,
+        "api_exposure": 7.7,
         "churn": 0.0,
         "cognitive_load": 20.5,
         "concurrency": 0.0,
@@ -8404,7 +8404,7 @@
     },
     "zig/mach": {
       "avg_exposures": {
-        "api_exposure": 33.66,
+        "api_exposure": 28.5,
         "churn": 0.0,
         "cognitive_load": 12.45,
         "concurrency": 1.67,
@@ -8423,7 +8423,7 @@
     },
     "zig/tigerbeetle": {
       "avg_exposures": {
-        "api_exposure": 24.44,
+        "api_exposure": 21.7,
         "churn": 0.0,
         "cognitive_load": 22.33,
         "concurrency": 0.0,
@@ -8442,7 +8442,7 @@
     },
     "zig/zig": {
       "avg_exposures": {
-        "api_exposure": 72.06,
+        "api_exposure": 51.01,
         "churn": 0.0,
         "cognitive_load": 22.9,
         "concurrency": 6.3,
@@ -8480,7 +8480,7 @@
     },
     "zig/zls": {
       "avg_exposures": {
-        "api_exposure": 35.52,
+        "api_exposure": 24.44,
         "churn": 0.0,
         "cognitive_load": 14.04,
         "concurrency": 10.69,

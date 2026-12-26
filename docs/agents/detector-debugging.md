@@ -11,7 +11,7 @@ much cheaper than re-deriving it from the regex/slicing logic cold (#2547: confi
 root cause — a slicer-synthesized non-function bucket name being miscounted as an orphan — in a
 few minutes this way, instead of hours of pure static reading):
 
-- `galaxyscope <path> --db-only --debug --output <scratch-dir>` and grep the resulting log for
+- `gitgalaxy scan <path> --db-only --debug --output <scratch-dir>` and grep the resulting log for
   `[WORKER-TRACE] extracted functions for` — one line per file, listing the exact satellite/
   function names `_function_slice` produced for it (`detector.py`'s own debug trace, gated
   behind `logger.isEnabledFor(logging.DEBUG)`). This is the fastest way to see whether a
@@ -31,7 +31,7 @@ few minutes this way, instead of hours of pure static reading):
   becomes `re.compile("...")` with every test still green (#2806, which also blessed a wrong
   golden master before a one-file scan caught it).
 - For a control/golden corpus already checked out locally (e.g. `keyword-rosetta`,
-  `language-crucible`), point `galaxyscope` straight at it this way instead of writing a
+  `language-crucible`), point `gitgalaxy scan` straight at it this way instead of writing a
   standalone repro script — the census requires git-tracked files (see `census-requires-git-
   tracked` in a corpus's own deviation ledger if one exists), so scan the real corpus checkout,
   not an ad hoc copy.

@@ -23,9 +23,9 @@ below therefore lists those cases.
 
 ## Method
 
-1. **Scan.** Each form goes into its own git repo per estate, scanned by `galaxyscope`. Every measurement is the
+1. **Scan.** Each form goes into its own git repo per estate, scanned by `gitgalaxy scan`. Every measurement is the
    scanner's own per-function data (`function_data`: lines, branches, complexity, tokens).
-   - Plain `galaxyscope` scans the det ports. Each one declares itself with a `// gitgalaxy-det-port:` header, which
+   - Plain `gitgalaxy scan` reads the det ports. Each one declares itself with a `// gitgalaxy-det-port:` header, which
      the aperture admits past the generated-noise gates (#4164).
 2. **Paragraphs.** The COBOL comes from the det translator's own parse of the PROCEDURE DIVISION (`det/stmt.py`). It
    resolves copybooks the way `det_port.py` does: case copy dirs, DCLGEN include dirs, then the estate's BMS

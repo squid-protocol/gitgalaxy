@@ -426,12 +426,12 @@ def main():
     ir_source.add_argument(
         "--galaxy-db",
         type=Path,
-        help="Use an existing galaxyscope <repo>_galaxy_master.db of TARGET as the IR source",
+        help="Use an existing scan database (<repo>_galaxy_master.db) of TARGET as the IR source",
     )
     ir_source.add_argument(
         "--scan",
         action="store_true",
-        help="Run galaxyscope on TARGET first and use its master DB as the IR source",
+        help="Run `gitgalaxy scan` on TARGET first and use its master DB as the IR source",
     )
     parser.add_argument(
         "--source-encoding",

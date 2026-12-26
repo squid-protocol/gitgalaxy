@@ -1,25 +1,25 @@
 ---
-description: "This page is the contract for the galaxyscope command. blast is the same program under a second name."
+description: "This page is the contract for the gitgalaxy scan command: its flags, environment variables, exit codes and reports."
 ---
-# GalaxyScope CLI Reference
+# `gitgalaxy scan` CLI Reference
 
 > **Architecture: Hyper-Scale Static Analysis Wrapper**
 >
-> **Summary:** The `galaxyscope` Command Line Interface (CLI) is the primary entry point for the GitGalaxy blAST engine. It acts as the master orchestrator, initializing the physics engine, routing the target repository through the appropriate Language and Security Lenses, and dispatching the final JSON Intermediate Representation (IR) telemetry.
+> **Summary:** The `gitgalaxy scan` Command Line Interface (CLI) is the primary entry point for the GitGalaxy blAST engine. It acts as the master orchestrator, initializing the physics engine, routing the target repository through the appropriate Language and Security Lenses, and dispatching the final JSON Intermediate Representation (IR) telemetry.
 
 ## The Contract
 
-This page is the contract for the `galaxyscope` command. `blast` is the same program under a second name.
+This page is the contract for the `gitgalaxy scan` command. Up to v2.14.0 it was installed as `galaxyscope`, with `blast` as a second name (#12084).
 
 * Every flag, environment variable and exit code listed here does what its row says.
-* The parser and this page must agree in both directions. `tests/tools/test_cli_contract.py` fails on a listed flag the parser lacks, a parser flag this page omits, an exit code the code cannot produce, and a `galaxyscope` command in the docs that uses a flag the parser lacks. It also runs the example at the bottom of this page.
+* The parser and this page must agree in both directions. `tests/tools/test_cli_contract.py` fails on a listed flag the parser lacks, a parser flag this page omits, an exit code the code cannot produce, and a `gitgalaxy scan` command in the docs that uses a flag the parser lacks. It also runs the example at the bottom of this page.
 * Anything not listed is not promised. That includes log text, except the `BUILD FAILED:` prefix described under Exit Codes.
 * Only the full flag spellings below are promised. The parser also accepts unambiguous abbreviations, such as `--out` for `--output`, but any new flag could make an abbreviation ambiguous, so scripts should not rely on them.
 
 ## Base Syntax
 
 ```bash
-galaxyscope <target> [options]
+gitgalaxy scan <target> [options]
 ```
 
 * **`target`** (required): the path to a local repository directory, a ZIP archive, or a single file.
@@ -93,7 +93,7 @@ Gates are off by default. A gate that trips makes the scan exit `1` after every 
 
 ### Mainframe and estate inputs
 
-There is no mainframe switch: COBOL, JCL and related languages are detected like any other. The legacy tools (`cobol-refractor`, `cobol-to-java` and the forges) are separate commands.
+There is no mainframe switch: COBOL, JCL and related languages are detected like any other. The legacy tools (`gitgalaxy cobol refractor`, `gitgalaxy cobol to-java` and the forges) are separate commands.
 
 | Flag | Promise |
 | :--- | :--- |
@@ -182,7 +182,7 @@ jobs:
         run: pip install gitgalaxy
         
       - name: Execute GalaxyScope (Paranoid Mode)
-        run: galaxyscope ./ --paranoid --fail-on-secrets --output ./gitgalaxy_reports/
+        run: gitgalaxy scan ./ --paranoid --fail-on-secrets --output ./gitgalaxy_reports/
         
       - name: Upload Telemetry Artifacts
         uses: actions/upload-artifact@v4

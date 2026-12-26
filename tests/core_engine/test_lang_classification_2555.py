@@ -1,7 +1,7 @@
 """
 #2555 -- Language-classification consistency regression tests.
 
-Covers the three defects reported against a single `galaxyscope --llm-only` scan of
+Covers the three defects reported against a single `gitgalaxy scan --llm-only` scan of
 expressjs/express:
 
   1. Dominant-language inconsistency: the MACRO STATE "Dominant Lang" named a

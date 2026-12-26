@@ -84,7 +84,7 @@ When you modify GitGalaxy's core engine, several CI workflows will rigorously te
    "this PR moves the corpus" from "the corpus is behind main" (the latter is a notice, not a
    failure). Unlike the three baselines above, the expected values live in *another repository* —
    you cannot re-bless them here, and you do not have to before merging.
-   - Run it locally: `python tests/tools/rosetta_audit.py` (needs `../keyword-rosetta` and `galaxyscope` on PATH).
+   - Run it locally: `python tests/tools/rosetta_audit.py` (needs `../keyword-rosetta` and `gitgalaxy scan` on PATH).
    - If the drift is an unintentional regression: fix the engine change.
    - If the drift is an intentional, corpus-visible improvement: add the `rosetta:rebless-owed` label
      (the check goes green with the languages still listed), merge, then open the re-bless PR in

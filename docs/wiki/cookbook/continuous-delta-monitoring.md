@@ -15,7 +15,7 @@ The Delta Engine operates on a cycle of Freezing (SQLite) and Thawing (RAM Rehyd
 When GitGalaxy first encounters a repository, it performs a full extraction and routes the output to the `Record Keeper`. This module bypasses intermediate JSON files and dumps the multi-dimensional RAM state (the `cryolink` dictionary) directly into a highly relational SQLite database.
 
 ```bash
-galaxyscope /path/to/repo --db-only
+gitgalaxy scan /path/to/repo --db-only
 ```
 *Result: Generates `<repo>_galaxy_master.db` (`<stem>_master.db`, see the [CLI reference](../01-02-galaxyscope-cli-reference.md)) containing the baseline topological physics.*
 
@@ -23,9 +23,9 @@ galaxyscope /path/to/repo --db-only
 When a developer pushes a new commit, your CI/CD pipeline (e.g., GitHub Actions, Jenkins) runs a delta scan against the baseline database. GalaxyScope computes the file delta itself, with `git diff --name-status <baseline-commit>` (working tree against the baseline, so staged and unstaged edits count; untracked files do not):
 
 ```bash
-galaxyscope /path/to/repo --incremental /path/to/repo_galaxy_master.db
+gitgalaxy scan /path/to/repo --incremental /path/to/repo_galaxy_master.db
 # optional: pick the baseline commit instead of the latest by date
-galaxyscope /path/to/repo --incremental /path/to/repo_galaxy_master.db --baseline <COMMIT_SHA>
+gitgalaxy scan /path/to/repo --incremental /path/to/repo_galaxy_master.db --baseline <COMMIT_SHA>
 ```
 
 If rehydration or the diff fails, it logs a warning and falls back to a full scan.

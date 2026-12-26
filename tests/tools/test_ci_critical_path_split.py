@@ -298,7 +298,7 @@ def test_the_three_pre_gates_are_one_job():
     assert {"vault-sentinel", "xray-inspector", "import-policy-gate"}.isdisjoint(jobs)
     steps = jobs["pre-gate"]["steps"]
     gates = [s for s in steps if s.get("uses") == "./"]
-    assert [s["with"]["tool"] for s in gates] == ["vault-sentinel", "xray-inspector", "import-policy-gate"]
+    assert [s["with"]["tool"] for s in gates] == ["check secrets", "check binaries", "check imports"]
     # each gate runs even when an earlier one failed, and none may swallow its own failure
     assert all("!cancelled()" in str(s.get("if", "")) for s in gates[1:])
     assert not any(s.get("continue-on-error") for s in steps)

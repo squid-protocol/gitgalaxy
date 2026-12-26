@@ -6,7 +6,7 @@ This folder holds three command-line checks: an import policy gate, a secrets sc
 
 Software Composition Analysis (SCA) tools typically work from manifests: they read `package.json` or `requirements.txt` and look the declared versions up in CVE databases. The tools here instead read the repository's own source and files with GitGalaxy's structural signature engine. They do not replace an SCA tool, and no comparison against one has been run.
 
-> **Fixed in #8595 (#8428):** the standalone `import-policy-gate` CLI, and `tool: import-policy-gate` in the GitHub Action, now read the audit JSON's real keys (`9. Extracted Dependencies`, `4. Vulnerability & Risk Exposures`). Before the fix they read keys the audit JSON lacks, skipped every check and always exited 0. The CLI now exits 1 on a blacklisted import and, in strict mode, on an unapproved one (`test_real_audit_json_blacklisted_import_blocks`, `test_real_audit_json_strict_mode_unapproved_fails_approved_passes`: a real scan of a planted repo, then the CLI on the audit JSON). The engine-internal call (`galaxyscope.py`, `run_import_gate_audit(repository_graph, ...)`) records its result in the scan summary (`ecosystem_audits.import_policy_gate`) and does not fail the scan. The fix and the `import-policy-gate` name ship in v2.13.0; v2.12.0 and earlier name the tool `supply-chain-firewall`. Known remaining gaps are stated under each check below.
+> **Fixed in #8595 (#8428):** the standalone `gitgalaxy check imports` CLI, and `tool: import-policy-gate` in the GitHub Action, now read the audit JSON's real keys (`9. Extracted Dependencies`, `4. Vulnerability & Risk Exposures`). Before the fix they read keys the audit JSON lacks, skipped every check and always exited 0. The CLI now exits 1 on a blacklisted import and, in strict mode, on an unapproved one (`test_real_audit_json_blacklisted_import_blocks`, `test_real_audit_json_strict_mode_unapproved_fails_approved_passes`: a real scan of a planted repo, then the CLI on the audit JSON). The engine-internal call (`galaxyscope.py`, `run_import_gate_audit(repository_graph, ...)`) records its result in the scan summary (`ecosystem_audits.import_policy_gate`) and does not fail the scan. The fix and the `gitgalaxy check imports` name ship in v2.13.0; v2.12.0 and earlier name the tool `supply-chain-firewall`. Known remaining gaps are stated under each check below.
 
 ---
 
@@ -15,7 +15,7 @@ Software Composition Analysis (SCA) tools typically work from manifests: they re
 ### 1. Import Policy Gate (`import_policy_gate.py`)
 The gate gates the repository's **own** files. `node_modules`, `venv`, `.venv`, `vendor` and `third_party` are excluded by the default scan config (`gitgalaxy/standards/gitgalaxy_config.py`), so installed dependency code is not read. For each scanned file it checks two things:
 
-* **Imports.** Each import in the file is reduced to its root package and compared with the config lists. Audit mode (default) blocks packages in `BLACKLISTED_IMPORTS`; strict mode (`STRICT_IMPORT_MODE = True`) also blocks anything not in `APPROVED_IMPORTS`. `BLACKLISTED_IMPORTS` ships empty, so audit mode blocks nothing until you add entries. In a `galaxyscope` scan the gate also follows an `npm:` alias from the nearest manifest directory that renames the name: it is blocked if either the imported name or the package behind it is blacklisted, and approved only if the package behind it is approved. The standalone CLI reads no manifests, so it does not resolve aliases.
+* **Imports.** Each import in the file is reduced to its root package and compared with the config lists. Audit mode (default) blocks packages in `BLACKLISTED_IMPORTS`; strict mode (`STRICT_IMPORT_MODE = True`) also blocks anything not in `APPROVED_IMPORTS`. `BLACKLISTED_IMPORTS` ships empty, so audit mode blocks nothing until you add entries. In a `gitgalaxy scan` run the gate also follows an `npm:` alias from the nearest manifest directory that renames the name: it is blocked if either the imported name or the package behind it is blacklisted, and approved only if the package behind it is approved. The standalone CLI reads no manifests, so it does not resolve aliases.
 * **One behavioral score.** The gate reads a single risk vector, `secrets_risk`, from the scores the engine already computed (`_IMPORT_GATE_RISK_MAP`), and flags the file when the score reaches 50. The score is multiplied by 10 for files named setup.py, `build.rs`, `preinstall.js`, `postinstall.js` or `package.json`. A network-centrality multiplier exists but is off unless `IMPORT_GATE_NETWORK_WEIGHTING = True`.
 
 What it does **not** do: it does not detect network requests, typosquatting or I/O hooks. `package.json` is no longer skipped by the inert-file shield, so it gets the 10x build-time multiplier (on `secrets_risk` only). Files under a directory named `test` or `tests` are still skipped (an anchored path-component match; the filename no longer counts, so `src/helper_test.py` is gated, #8432); a payload placed in a `tests/` directory is not gated. The engine's typosquat check only logs and counts.
@@ -63,13 +63,13 @@ repos:
     hooks:
       - id: gitgalaxy-vault-sentinel
         name: GitGalaxy Vault Sentinel
-        entry: vault-sentinel .
+        entry: gitgalaxy check secrets .
         language: system
         pass_filenames: false
         always_run: true
 ~~~
 
-(`vault-sentinel` takes one target, a directory or a file, so the hook scans the repository root rather than receiving the staged file list.)
+(`gitgalaxy check secrets` takes one target, a directory or a file, so the hook scans the repository root rather than receiving the staged file list.)
 
 **GitHub Actions Integration:**
 The tools can run through the [GitGalaxy GitHub Action](https://github.com/marketplace/actions/gitgalaxy-scanner). By default the Action installs its hash-pinned release (`templates/requirements/`, v2.11.0 as of 2026-12-06). That release names the gate `supply-chain-firewall` and always passes (#8428). The example below sets `version` to v2.13.0, which the Action installs by exact pin without hash verification. The step fails the job when the gate counts a threat. `BLACKLISTED_IMPORTS` ships empty and `STRICT_IMPORT_MODE` is off, so configure them first or the step passes.

@@ -66,7 +66,8 @@ def crucible_data(env: dict[str, str] | None = None) -> Path:
 def scan_command(data: Path, out_dir: Path) -> list[str]:
     """The golden masters' scan (update_golden_master.py), writing only the SQLite database."""
     return [
-        "galaxyscope",
+        "gitgalaxy",
+        "scan",
         str(data),
         "--db-only",
         "--file-speed",

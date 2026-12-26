@@ -93,7 +93,8 @@ def main():
         print(f"Running galaxyscope against {CRUCIBLE_DATA_PATH}...")
         subprocess.run(
             [
-                "galaxyscope",
+                "gitgalaxy",
+                "scan",
                 str(CRUCIBLE_DATA_PATH),
                 "--output",
                 str(output_dir) + os.sep,

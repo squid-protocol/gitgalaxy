@@ -39,7 +39,7 @@ We parse the repository at the exact boundaries of its structural logic, extract
 To generate the LLM Architecture Brief, run the GalaxyScope orchestrator and pass the `--llm-only` flag. This instructs the chassis to bypass the heavy SQLite and WebGPU serialization steps, routing the data exclusively to the AI translation layer.
 
 ```bash
-galaxyscope /path/to/target_repository --llm-only
+gitgalaxy scan /path/to/target_repository --llm-only
 ```
 
 **Output:** The engine will generate a timestamped `<repo>_galaxy_llm.md` file.

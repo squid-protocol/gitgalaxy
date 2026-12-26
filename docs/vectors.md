@@ -364,7 +364,7 @@ top-10 entries, crowding out the vectors that actually differed between those fi
 therefore **not computed unless you ask for it**:
 
 ```
-galaxyscope <target> --spec-alignment
+gitgalaxy scan <target> --spec-alignment
 ```
 
 When disabled it is absent from every display surface rather than shown as `0.0`, which would

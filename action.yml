@@ -5,7 +5,8 @@ branding:
   color: 'purple'
 
 inputs:
-  # Note (#10431): `log-scanner` is unreleased (renamed from `terabyte-log-scanner` on main; the old name stays as a deprecated alias for one release).
+  # #12084: on main every tool is a subcommand of `gitgalaxy`, unreleased; there `tool` takes `scan`, `check secrets`, ... The names
+  # below are the pinned release's. When the pin moves to a release with the subcommands, change them and the default.
   tool:
     description: >
       The GitGalaxy command to execute. 
@@ -80,5 +81,10 @@ runs:
         # Split GALAXY_ACT_ARGS on whitespace into an array. `read -a` does word
         # splitting only: no eval, no command/variable substitution, no globbing.
         read -r -a galaxy_act_args <<< "$GALAXY_ACT_ARGS"
-        echo "Running: $GALAXY_ACT_TOOL $GALAXY_ACT_TARGET ${galaxy_act_args[*]}"
-        "$GALAXY_ACT_TOOL" "$GALAXY_ACT_TARGET" "${galaxy_act_args[@]}"
+        # Older releases install one program per tool; from #12084 on each tool is a `gitgalaxy` subcommand.
+        read -r -a galaxy_act_tool <<< "$GALAXY_ACT_TOOL"
+        if [ "${#galaxy_act_tool[@]}" -ne 1 ] || ! command -v "${galaxy_act_tool[0]}" > /dev/null; then
+          galaxy_act_tool=(gitgalaxy "${galaxy_act_tool[@]}")
+        fi
+        echo "Running: ${galaxy_act_tool[*]} $GALAXY_ACT_TARGET ${galaxy_act_args[*]}"
+        "${galaxy_act_tool[@]}" "$GALAXY_ACT_TARGET" "${galaxy_act_args[@]}"

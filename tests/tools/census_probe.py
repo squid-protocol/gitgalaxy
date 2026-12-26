@@ -42,7 +42,7 @@ WHAT IT MEASURES
     under test is a REGISTRY DECLARATION rather than a regex, confirm it end to end
     with a real scan before blessing anything:
 
-        galaxyscope <one-file-dir> --output /tmp/x --db-only
+        gitgalaxy scan <one-file-dir> --output /tmp/x --db-only
         sqlite3 /tmp/x/*_master.db "select file_path, state_unreferenced from file_data;"
 
 Run it from a worktree with PYTHONPATH pointing at that worktree, so the registry

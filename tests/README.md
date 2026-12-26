@@ -116,7 +116,7 @@ workflow clones against it. Two fixtures are checked in, `tests/golden_master_au
 `tests/golden_master_zero_dep_audit/`, one per dependency mode (full-precision and zero-dependency). Each is a
 deterministic snapshot of a full scan of the corpus, stored as per-section JSON parts.
 
-`tests/test_golden_crucible.py` re-runs `galaxyscope` against a fresh clone of the pinned corpus and diffs the output
+`tests/test_golden_crucible.py` re-runs `gitgalaxy scan` against a fresh clone of the pinned corpus and diffs the output
 against the snapshot, field by field, down to signature counts per file. The `crucible-audit` GitHub Actions job runs
 it in both modes on every non-draft pull request that touches the engine or the fixtures.
 

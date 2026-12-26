@@ -112,7 +112,7 @@ cross-check** instead, on the `../language-crucible/data/livecode` corpus (99 co
 
 For each signature: (1) run the raw `func_start` / `class_start` / `args` regex directly against
 every corpus file's text and record every match with its line and captured text; (2) run the real
-`galaxyscope --db-only` pipeline and compare the DB's raw structural signal (`struct_*`) and its
+`gitgalaxy scan --db-only` pipeline and compare the DB's raw structural signal (`struct_*`) and its
 NAMED list (`function_data` / `class_data`) against that; (3) establish ground truth by reading
 the actual declaration lines. Step 2 is where three real engine defects surfaced that step 1
 alone would have missed.

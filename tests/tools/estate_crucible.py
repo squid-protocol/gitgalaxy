@@ -206,7 +206,7 @@ _LIBRARY_DIRS = (("copybook", "CPY"), ("dclgen", "DCL"))
 
 
 def copy_library_declaration(manifest: dict[str, Any]) -> dict[str, Any]:
-    """The `galaxyscope --copy-libraries` declaration of the estate the manifest describes: the key's
+    """The `gitgalaxy scan --copy-libraries` declaration of the estate the manifest describes: the key's
     own (`copy_libraries`, v0.4.0+: per-program SYSLIB orders, retired OLD libraries), else derived
     from the naming rule."""
     if manifest.get("copy_libraries"):

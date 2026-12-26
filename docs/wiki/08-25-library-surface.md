@@ -1,11 +1,11 @@
 ---
-description: "Command: gitgalaxy libsurface SCAN_DB [SCAN_DB_AFTER] [--lib NAME]. Which libraries a repository leans on, which files lean hardest, and how the surface…"
+description: "Command: gitgalaxy libraries SCAN_DB [SCAN_DB_AFTER] [--lib NAME]. Which libraries a repository leans on, which files lean hardest, and how the surface…"
 ---
 # Library Surface
 
 > **File Reference:** [`gitgalaxy/tools/sensors/libsurface.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/sensors/libsurface.py)
 >
-> **Command:** `gitgalaxy libsurface SCAN_DB [SCAN_DB_AFTER] [--lib NAME] [--libs FILE] [--src ROOT] [--top N] [--json FILE]`
+> **Command:** `gitgalaxy libraries SCAN_DB [SCAN_DB_AFTER] [--lib NAME] [--libs FILE] [--src ROOT] [--top N] [--json FILE]`
 >
 > **Metric:** For a library, the files that import or include it and call its API, counted as sites (matching imports or includes plus calls to the library's API names) and sites per line.
 >
@@ -21,7 +21,7 @@ To scope an upgrade, a deprecation or a migration before starting it (which file
 None of the existing gauges says anything about a dependency. A library's own work is spread across the repository by how it is used, not by where the library's name appears in a file name.
 
 ## Design
-1. **Libraries** (`gitgalaxy libsurface DB`): every external import root is a library: the first dotted component in Python, host plus owner plus repository in Go (`github.com/o/r`), the package prefix in Java, the first `::` component in Rust, the package name in JS and TS, the include directory or header name in C and C++. Set aside first: the standard library and system headers (the engine's own lists, `standards/stdlib_modules.py` and `standards/system_headers.py`), relative imports, and the repository's own packages, modules and headers.
+1. **Libraries** (`gitgalaxy libraries DB`): every external import root is a library: the first dotted component in Python, host plus owner plus repository in Go (`github.com/o/r`), the package prefix in Java, the first `::` component in Rust, the package name in JS and TS, the include directory or header name in C and C++. Set aside first: the standard library and system headers (the engine's own lists, `standards/stdlib_modules.py` and `standards/system_headers.py`), relative imports, and the repository's own packages, modules and headers.
 2. **Coupled files** (`--lib NAME`): the files that use the library, ranked by sites per line (ties by smaller size, then path), with how many distinct API names each uses.
 3. **Surface change** (two scans, `--lib NAME`): API names added and dropped, files newly and no longer coupled, and the totals before and after. A renamed or moved file shows as one file leaving and one joining.
 4. **API names** come from the shipped table (`library_table.py`): glob patterns per C-family library (`SSL_*`, `inflate*`), because a library reached through a wrapper header is invisible to includes alone. Without a table entry a library is counted by its imports and includes only.

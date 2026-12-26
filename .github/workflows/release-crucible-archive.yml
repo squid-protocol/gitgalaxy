@@ -77,7 +77,7 @@ jobs:
           mkdir -p telemetry_out
           # 180s was enough once; the pinned corpus (3,600+ files) took ~3 min for v2.11.0 and was killed
           # (exit 124) while writing its last export. The job's own timeout still bounds a hang.
-          timeout 900s galaxyscope ./language-crucible/data --output ./telemetry_out/ --emit-gpu
+          timeout 900s gitgalaxy scan ./language-crucible/data --output ./telemetry_out/ --emit-gpu
 
       - name: Keep the heavy artifacts with this run
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

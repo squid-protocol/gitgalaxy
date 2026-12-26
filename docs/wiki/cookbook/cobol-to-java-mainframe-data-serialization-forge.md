@@ -44,10 +44,10 @@ Crucially, the Forge implements defensive guardrails for dirty data. In mainfram
 
 ## 4. Execution Interface
 
-The forge has no command of its own (the module has no `__main__`). The `cobol-to-java` pipeline (`gitgalaxy/cobol_to_java_controller.py`) calls `generate_decoder_util(pkg, target.data.code_page)` and writes `EbcdicDecoderUtil.java` into the generated project, alongside the other forges (see "The forges" in the [`cobol-to-java` README](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/README.md#the-forges)):
+The forge has no command of its own (the module has no `__main__`). The `gitgalaxy cobol to-java` pipeline (`gitgalaxy/cobol_to_java_controller.py`) calls `generate_decoder_util(pkg, target.data.code_page)` and writes `EbcdicDecoderUtil.java` into the generated project, alongside the other forges (see "The forges" in the [`gitgalaxy cobol to-java` README](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/cobol_to_java/README.md#the-forges)):
 
 ```bash
-cobol-to-java /path/to/legacy_repo_gitgalaxy_clean_20260419 --pkg "com.enterprise.modernized" [--config target.yaml]
+gitgalaxy cobol to-java /path/to/legacy_repo_gitgalaxy_clean_20260419 --pkg "com.enterprise.modernized" [--config target.yaml]
 ```
 
 To call it directly from Python:

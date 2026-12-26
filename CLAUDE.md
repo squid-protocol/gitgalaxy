@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 GitGalaxy (the "blAST engine") is an AST-free, LLM-free static analysis engine. It ingests a
 repository, extracts **Structural Signatures** via bounded, ReDoS-proof regexes (no compiler
 toolchain, no ASTs), and builds a mathematical knowledge graph used for risk scoring, SBOM
-generation, dependency mapping, and 3D visualization. CLI entry points: `galaxyscope` / `blast`.
+generation, dependency mapping, and 3D visualization. One command, `gitgalaxy`: `gitgalaxy scan` runs the engine (`gitgalaxy/cli.py` lists the rest).
 
 ## The repo constellation (read before cross-repo work)
 
@@ -26,7 +26,7 @@ this file) updated when the constellation changes.
 
 ```bash
 pip install -e ".[yaml]"                      # editable install (yaml extra needed for the full test suite -- see below)
-galaxyscope <path-to-repo>                     # run a scan
+gitgalaxy scan <path-to-repo>                     # run a scan
 python -m pytest tests/                        # full suite (golden_crucible tests excluded by default, see pyproject.toml addopts)
 python -m pytest tests/core_engine/test_foo.py::test_bar -q   # single test
 python -m pytest -m golden_crucible            # opt-in: needs a local language-crucible checkout (LANGUAGE_CRUCIBLE_PATH)
@@ -91,7 +91,7 @@ brain, or changing `SIGNAL_SCHEMA`, means a golden re-bless with the drift attri
 ## Orientation, debugging, signatures (pointers; details are on demand)
 
 - **Before editing a file, even when the task names exact lines**, check its risk standing (brief Sections 7, 8, 11: `python tests/tools/generated_branch.py show docs/gitgalaxy_architecture_brief.md`, published daily to the `generated` branch and not in the checkout, or the self-scan DB) rather than guess how conservative to be. Query recipes, DB regen, and dependency caveats: `docs/agents/self-scan-orientation.md`.
-- Signal looks wrong for a file: check the engine's actual extraction first (`galaxyscope <path> --db-only --debug --output <scratch>`, grep `[WORKER-TRACE]`). Details, including the registry-declaration trap (a string value in a language's `rules` is compiled to a regex; helper keys go at the TOP LEVEL) and scan non-determinism (`GALAXYSCOPE_MAX_WORKERS=1`): `docs/agents/detector-debugging.md`.
+- Signal looks wrong for a file: check the engine's actual extraction first (`gitgalaxy scan <path> --db-only --debug --output <scratch>`, grep `[WORKER-TRACE]`). Details, including the registry-declaration trap (a string value in a language's `rules` is compiled to a regex; helper keys go at the TOP LEVEL) and scan non-determinism (`GALAXYSCOPE_MAX_WORKERS=1`): `docs/agents/detector-debugging.md`.
 - Adding or hardening a language: read `gitgalaxy/standards/how_to_add_a_language.md` directly (never paraphrase it); use the `add-language` skill for a new language and `harden-language-extraction` for an existing one. Layout of strict/gauntlet tests: `docs/agents/language-signatures.md`.
 
 ## Baseline-gated audits (ruff / mypy / dead-key / doc-refs)

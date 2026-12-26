@@ -6,7 +6,7 @@
 
 This folder holds the CICS and COBOL to Java translator, its Java runtime, and the Spring Boot project generators.
 
-`cobol-to-java` reads a mainframe estate and generates a Spring Boot skeleton from facts the engine verified.
+`gitgalaxy cobol to-java` reads a mainframe estate and generates a Spring Boot skeleton from facts the engine verified.
 `port_runner run` takes a required `--backend` and has no default. `det` is the rule-based translator and uses
 no model. `openai`, `anthropic` and `command` are model backends, used only when named. The harness checks each
 ported program against the original COBOL and reports an evidence level (`L0` to `L5`). The comparison is byte
@@ -53,10 +53,10 @@ Targets: Java 17 and 21, Maven and Gradle, five databases
 gitgalaxy assess /path/to/estate --out readiness.json
 
 # 1. Extract verified facts and generate the clean-room staging directory
-cobol-refractor /path/to/estate --scan
+gitgalaxy cobol refractor /path/to/estate --scan
 
 # 2. Generate the Spring Boot project, migration worklist, and porting tickets
-cobol-to-java <staging-dir> [--config modernize.yaml]
+gitgalaxy cobol to-java <staging-dir> [--config modernize.yaml]
 
 # 3. Port a program (--backend is required: det uses fixed rules and no model; openai, anthropic and command are model backends)
 python -m gitgalaxy.tools.cobol_to_java.port_runner run <project> \
@@ -95,7 +95,7 @@ The `det` path runs locally and calls no model. `gitgalaxy assess` ([`gitgalaxy/
 
 ## What you ask, what you get
 
-| You ask | `cobol-to-java` gives you |
+| You ask | `gitgalaxy cobol to-java` gives you |
 |---|---|
 | *How much of our estate will translate today, and what blocks the rest?* | `gitgalaxy assess` tags every program by its [CICS era](#coverage-across-cics-eras), counts whole translations vs. holes, and ranks the exact gap rules to land first ([`readiness/`](../readiness/README.md)). |
 | *Can we share a blocker report without leaking proprietary names or literals?* | `gitgalaxy assess --redact` (and the blocker report tool, `#5054`) emits keyed-hash labels verified by a zero-leakage schema check. |
@@ -114,12 +114,12 @@ The `det` path runs locally and calls no model. `gitgalaxy assess` ([`gitgalaxy/
 
 ## The pipeline
 
-1. **Facts (`cobol-refractor --scan`).** Stages the estate and records what the engine verified per
+1. **Facts (`gitgalaxy cobol refractor --scan`).** Stages the estate and records what the engine verified per
    program: record layouts (copybooks, `REDEFINES`, `OCCURS`, `88`-level conditions), datasets and JCL
    steps, CICS commands and `COMMAREA`s, channels and containers, `CALL` / `LINK` / `XCTL` targets,
    Db2 tables, BMS maps, and CICS macro tables. The extraction tools live in
    [`../cobol_to_cobol/`](../cobol_to_cobol/README.md).
-2. **Skeleton (`cobol-to-java`).** Builds the Spring Boot project from those facts, one forge per
+2. **Skeleton (`gitgalaxy cobol to-java`).** Builds the Spring Boot project from those facts, one forge per
    kind of fact ([The forges ↓](#the-forges)), and writes a line-by-line provenance manifest
    (`traceability.json`). Where a fact is missing, or two facts disagree, it writes an item in
    the migration worklist (`migration_worklist.md`). It never guesses. Each program with business
@@ -344,7 +344,7 @@ The state of each part of an estate is counted from the code in the "Capability 
 | [`shared_domain.py`](shared_domain.py) | The estate's shared domain package plan and naming glossary, seeded from copybooks and from the groups programs declare themselves (#10923): which programs share which record groups, the fields and 88-level enums of each, one Java name per COBOL name. Groups of the same layout and names declared in different copybooks are one class; near-matches are reported, not merged. A program's own group is listed only when it is the same record as one in another file (a nested group only as a hand copy of a copybook's). A program's group that only wraps one copybook (`01 WS-CUST-DATA. COPY CUSTOMER.`) names a unit: an I/O area of that name takes the copybook's record, and a headerless member is one record holding its groups (#10907). So is every other group of a program's own that an I/O verb takes as one area (an adapter operation's, or any `EXEC CICS` `INTO` / `FROM` / `COMMAREA` outside the map commands, `EXEC DLI` `INTO` / `FROM` and the I/O area of a `CBLTDLI` / `AIBTDLI` call): one with no copybook, also when only one program declares it, or a wrapper of several members, referencing theirs. A line of literals, an elementary item and a group with items of its own beside a `COPY` or an `OCCURS` member stay untyped; a computed name that would shadow a `java.lang` class takes the suffix `Record`. A group a program names as a record key (RIDFLD, RECORD KEY) is a record of its own, also when nested in a copybook record, which then references it (`CustomerKey`). `python -m gitgalaxy.tools.cobol_to_java.shared_domain ESTATE --out DIR`; an earlier `--glossary` keeps its reviewed names. `prompt_section` renders one case's share of the plan for its cleanup prompt (`tests/tools/java_cleanup.py brief`). The plan also carries the adapter interfaces of `shared_adapters.py`. Changes no translation |
 | [`shared_adapters.py`](shared_adapters.py) | One adapter interface per external resource an estate's programs use (#10923): a native file by its ASSIGN name, a CICS file, a TS or TD queue, a Db2 table, a program reached by LINK or XCTL (with its COMMAREA), a BMS map by MAPSET and MAP (with its symbolic map area), each with its operations, data areas, record keys (RIDFLD, RECORD KEY) and the programs using it. A resource held in a data item resolves only through a VALUE nothing in the program writes; otherwise it is listed as unnamed. Part of the shared domain plan; changes no translation |
 | [`cobol_to_java_agent_forge.py`](cobol_to_java_agent_forge.py) | Packages isolated COBOL logic slices into JSON task tickets for an LLM porter |
-| [`batch_test_harness.py`](batch_test_harness.py) | `batch-test-harness`: runs extraction, scaffolding and Maven compilation across many repositories |
+| [`batch_test_harness.py`](batch_test_harness.py) | `gitgalaxy cobol test-batch`: runs extraction, scaffolding and Maven compilation across many repositories |
 
 The generated skeleton alone is not a port. On the
 [CICS crucible](../../../docs/language_status/cics_crucible.md) it compiles for all cases, but
@@ -356,13 +356,13 @@ its unported skeleton services pass no scenario. The ported ones pass them all.
 
 ## Choosing the Java you get: the target config
 
-`cobol-to-java` writes Java 17 / Spring Boot 3.2.4 / Maven / PostgreSQL / Lombok by default. A
+`gitgalaxy cobol to-java` writes Java 17 / Spring Boot 3.2.4 / Maven / PostgreSQL / Lombok by default. A
 YAML (or JSON) config picks something else. GitGalaxy reads it with its own YAML reader, so
 PyYAML is not needed:
 
 ```sh
-cobol-to-java --init-config modernize.yaml          # an annotated file with every option and its default
-cobol-to-java <staging dir> --config modernize.yaml
+gitgalaxy cobol to-java --init-config modernize.yaml          # an annotated file with every option and its default
+gitgalaxy cobol to-java <staging dir> --config modernize.yaml
 ```
 
 | Section | Options |
@@ -426,7 +426,7 @@ CardDemo under every supported config and runs the real Maven / Gradle build.
 | [Oracle assumptions register](https://github.com/squid-protocol/gitgalaxy/blob/generated/docs/language_status/oracle_assumptions.md) | Every `MATCHED`, `ASSUMED`, `DIFFERS`, and `REFUSED` rule between our oracle and IBM z/OS |
 | [CICS crucible](../../../docs/language_status/cics_crucible.md) · [Mutation testing](../../../docs/language_status/mutation_testing.md) · [Porting loop](../../../docs/language_status/porting_loop.md) | The CICS trap corpus, mutation testing methodology, and the feedback loop for model/human ports |
 | [Offline readiness scanner (`gitgalaxy/tools/readiness`)](../readiness/README.md) | `gitgalaxy assess`, CICS era tagging (`era_tags.py`), and zero-leakage schema validation |
-| [Mainframe structural extraction (`cobol_to_cobol`)](../cobol_to_cobol/README.md) | `cobol-refractor`, dead-code reaper, DAG architect, EBCDIC unpacker, and JCL/DDL forges |
+| [Mainframe structural extraction (`cobol_to_cobol`)](../cobol_to_cobol/README.md) | `gitgalaxy cobol refractor`, dead-code reaper, DAG architect, EBCDIC unpacker, and JCL/DDL forges |
 | [Mainframe test suite (`tests/cobol_mainframe`)](../../../tests/cobol_mainframe/README.md) | How the extraction, compilation matrix, equivalence, and ratchets are tested in CI |
 
 ## Further reading (wiki)
@@ -440,8 +440,8 @@ Longer write-ups of each step. Where a page and this README disagree, this READM
 | [The equivalence harness](../../../docs/wiki/05-20-equivalence-harness.md) | The proof pipeline, a worked COACTVWC example, and its honest limits | Its "no fresh-estate trial yet" predates the blind trial that began 2026-11-07 |
 | [Ported programs, det vs model](../../../docs/wiki/05-19-proven-cobol-to-java-ports.md) | What a proof compares, deterministic vs model ports, commands | Its counts are a 2026-10-02 snapshot, before evidence levels; containers and WEB are now modeled |
 | [Recipe: equivalence testing](../../../docs/wiki/cookbook/cobol-equivalence-testing.md) | Runnable recipes: generated inputs, an estate that ships no data | Recipe 2's draft-PR note is stale; the generated cases are on `main` |
-| [Recipe: estate to Spring Boot](../../../docs/wiki/cookbook/scaffold-spring-boot.md) | `cobol-to-java`, `port_runner` det, prove, review, end to end | Its "compilable" claims mean the project compiles, not that it is equivalent; its program counts are a 2026-10-02 snapshot |
-| [The facts step](../../../docs/wiki/05-01-legacy-refraction-controller.md) | `cobol-refractor --scan` and the facts each program gets | Current |
+| [Recipe: estate to Spring Boot](../../../docs/wiki/cookbook/scaffold-spring-boot.md) | `gitgalaxy cobol to-java`, `port_runner` det, prove, review, end to end | Its "compilable" claims mean the project compiles, not that it is equivalent; its program counts are a 2026-10-02 snapshot |
+| [The facts step](../../../docs/wiki/05-01-legacy-refraction-controller.md) | `gitgalaxy cobol refractor --scan` and the facts each program gets | Current |
 | [Spring Boot scaffolding](../../../docs/wiki/05-02-spring-boot-scaffolding.md) | The generated skeleton: build file, config, EBCDIC decoding | A skeleton that compiles is not a checked port |
 | [Entity and memory mapping](../../../docs/wiki/05-03-entity-and-memory-mapping.md) · [API and service contracts](../../../docs/wiki/05-04-api-and-service-contracts.md) | The entity, REST and service forges | "Compilable" mock services are not runtime correctness |
 | [Porting tickets](../../../docs/wiki/05-05-autonomous-agent-tickets.md) | Tickets for model or human porters | Describes the older JSON tickets; current tickets are `ai_agent_jobs/<P>_port_ticket.md` from `port_runner` |

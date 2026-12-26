@@ -244,7 +244,7 @@ were fixed before merge:
 4. A quoted `'INTERNAL'` read as encapsulation.
 5. Preprocessor-procedure parameters were counted as args.
 
-End to end, a real `galaxyscope` scan classifies every `.pli` in the Zowe samples (72 files, 215
+End to end, a real `gitgalaxy scan` run classifies every `.pli` in the Zowe samples (72 files, 215
 procedures) and in zopeneditor-sample (4 files, 8 procedures — every real procedure, none of the 3
 preprocessor ones), with PSAM2's two-line parameter list counted as `args = 2`.
 

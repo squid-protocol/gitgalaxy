@@ -29,7 +29,7 @@ WHAT THIS PREVIEWS
     BEFORE editing detector.py at all.
 
     File selection and language detection still go through a real
-    `galaxyscope` scan (`run_engine_scan`, borrowed from
+    `gitgalaxy scan` run (`run_engine_scan`, borrowed from
     tree_sitter_accuracy_audit.py) so you get GitGalaxy's actual ecosystem-
     aware file-to-language assignment, not a naive extension guess.
 

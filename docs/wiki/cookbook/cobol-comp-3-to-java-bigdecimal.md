@@ -36,10 +36,10 @@ The transaction report [`app/cbl/CBTRN03C.cbl`](https://github.com/aws-samples/a
 
 ```bash
 # 1. Scan the estate and stage the verified facts (copybooks, record layouts, PICTUREs)
-cobol-refractor /path/to/carddemo --scan
+gitgalaxy cobol refractor /path/to/carddemo --scan
 
 # 2. Generate the Spring Boot project and one porting ticket per program
-cobol-to-java carddemo_gitgalaxy_clean_<TIMESTAMP>
+gitgalaxy cobol to-java carddemo_gitgalaxy_clean_<TIMESTAMP>
 
 # 3. Translate one program with the rule-based translator (no model)
 python -m gitgalaxy.tools.cobol_to_java.port_runner run carddemo_gitgalaxy_java_spring_<TIMESTAMP> \

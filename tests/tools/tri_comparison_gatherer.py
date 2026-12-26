@@ -32,7 +32,7 @@ REUSE, NOT DUPLICATION
     copied, since they're already correct and tested:
       - NODE_MAPS: which tree-sitter node types are "a function" / "a class" per language.
       - ensure_corpus / run_engine_scan: clones-are-not-this-module's-job corpus path resolution,
-        and running the CURRENT checkout's own `galaxyscope` against it via subprocess.
+        and running the CURRENT checkout's own `gitgalaxy scan` against it via subprocess.
       - _get_node_name / _get_param_count: tree-sitter node -> (name, param count), including all
         the per-language special-casing (C-style declarator unwrapping, Zig container names,
         Haskell arrow-counting, ...) that took multiple real issues to get right the first time.

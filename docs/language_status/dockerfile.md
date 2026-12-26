@@ -118,7 +118,7 @@ tree-sitter grammar nor `ctags` support, so it can never get a `tri_comparison_l
 — there's no second tool to disagree with GitGalaxy in the first place. Verified instead via the
 `tri-comparison-ledger-sweep` skill's dedicated manual-verification procedure: raw regex applied
 directly to source text, cross-checked against an independent hand-written grep, AND against the
-real pipeline's own DB output (`galaxyscope --db-only`) — the second check is what actually
+real pipeline's own DB output (`gitgalaxy scan --db-only`) — the second check is what actually
 caught a real bug the first one couldn't see.
 
 **Corpus:** the 4 real Dockerfiles in `language-crucible/data/dockerfile/moby/test_targets/`

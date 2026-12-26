@@ -197,7 +197,7 @@ def build_example(slug: str, corpus_name: str, what: str, out: Path, work: Path,
   python tests/tools/publish_examples.py <this repository> --only {slug}
   ```
 
-  which runs `cobol-refractor <corpus> --scan`, then `cobol-to-java <clean room>` with the default
+  which runs `gitgalaxy cobol refractor <corpus> --scan`, then `gitgalaxy cobol to-java <clean room>` with the default
   target config (Spring Boot 3.2, Java 17, Lombok, Maven), and blanks the run's timestamps.
 - **Porting tickets:** `java/ai_agent_jobs/*_port_ticket.{{json,md}}`, one per program with business logic to
   write. Their numbered source listings (`ai_agent_jobs/sources/`) are left out here -- they are the source

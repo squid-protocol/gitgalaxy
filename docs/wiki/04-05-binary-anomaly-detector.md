@@ -35,7 +35,7 @@ Binary files, and text files over 5 MB, are examined only in their first 8 KB.
 Each check is tested on planted inputs (`tests/security_auditing/test_xray_control.py`, `test_binary_anomaly_detector.py`, `test_disguised_executable_4126.py`). There is no measured detection or false-positive rate on real malware or real repositories.
 
 ## Pipeline Integration
-Inputs are file paths and the resolved config. Outputs are anomaly messages and exit code `1` when any non-allowlisted anomaly is found. Inside a `galaxyscope` scan the result is recorded in the scan summary (`ecosystem_audits.xray`).
+Inputs are file paths and the resolved config. Outputs are anomaly messages and exit code `1` when any non-allowlisted anomaly is found. Inside a `gitgalaxy scan` run the result is recorded in the scan summary (`ecosystem_audits.xray`).
 
 ```mermaid
 graph LR

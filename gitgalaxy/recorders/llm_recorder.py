@@ -650,7 +650,7 @@ class LLMRecorder:
         return lines
 
     def _library_lines(self, scan_db: str | None) -> list[str]:
-        """What the repository leans on: the external libraries `gitgalaxy libsurface` (wiki 08-25) finds in the finished scan database.
+        """What the repository leans on: the external libraries `gitgalaxy libraries` (wiki 08-25) finds in the finished scan database.
 
         Discovery from the stored imports and includes plus the shipped table's API names; the user's own library files are not read, so the
         brief does not depend on the machine it was written on. Absent when there is no database or no external library."""
@@ -683,7 +683,7 @@ class LLMRecorder:
             "repository's own code are set aside; a C or C++ library is listed only if it is in the shipped table). "
             "A *site* is a matching import or include plus a call to one of the library's API names; API names "
             "are counted only for the libraries in the shipped table (C and C++), so other languages show imports only. Where work on a library "
-            "tends to land, not a risk rating. `gitgalaxy libsurface <scan>_galaxy_master.db --lib NAME` lists the coupled files.\n"
+            "tends to land, not a risk rating. `gitgalaxy libraries <scan>_galaxy_master.db --lib NAME` lists the coupled files.\n"
         )
         lines.append("| Library | Files | Sites | API names |")
         lines.append("|---|---|---|---|")

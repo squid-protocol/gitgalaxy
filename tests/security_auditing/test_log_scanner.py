@@ -250,19 +250,3 @@ def test_custom_output_directory(tmp_path):
     assert results_file.exists(), "Results log not found in custom output directory."
     assert sidecar_file.exists(), "Telemetry JSON not found in custom output directory."
     assert "ERROR 500" in results_file.read_text(encoding="utf-8")
-
-
-def test_deprecated_alias_prints_warning_and_runs(tmp_path, capsys):
-    """Verifies that terabyte-log-scanner's deprecated entry point warns on stderr and still runs."""
-    target_log = tmp_path / "app.log"
-    target_log.write_text("2026-05-11T10:00 [INFO] PGM1 ok\n", encoding="utf-8")
-    out_dir = tmp_path / "out"
-    test_args = ["terabyte-log-scanner", str(target_log), "-k", "PGM1", "--out", str(out_dir)]
-
-    with patch.object(sys, "argv", test_args):
-        scanner_module.main_deprecated()
-
-    captured = capsys.readouterr()
-    assert "deprecated" in captured.err.lower()
-    assert "log-scanner" in captured.err
-    assert (out_dir / "app_results.txt").exists()

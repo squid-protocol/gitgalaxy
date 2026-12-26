@@ -142,7 +142,9 @@ jobs:
           baseline=""
           recheck="--recheck-moved-corpus"
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            baseline="--baseline-bin ${{ github.workspace }}/baseline-venv/bin/galaxyscope"
+            bin="${{ github.workspace }}/baseline-venv/bin"
+            # a base from before #12084 has the scan as its own program
+            if [ -x "$bin/galaxyscope" ]; then baseline="--baseline-bin $bin/galaxyscope"; else baseline="--baseline-bin $bin/gitgalaxy"; fi
             recheck=""
           fi
           python gitgalaxy/tests/tools/rosetta_audit.py \

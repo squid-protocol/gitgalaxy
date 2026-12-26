@@ -35,7 +35,7 @@ state change, or any agreement shifting by >= RECORD_EPSILON), so a push that
 relabels nothing opens no PR. Agreement is stability with respect to the
 trained state, not accuracy.
 
-The audit is a ``galaxyscope`` run over language-crucible/data with the
+The audit is a ``gitgalaxy scan`` run over language-crucible/data with the
 golden-master flags (``GITGALAXY_DISABLE_GIT_HISTORY=1``, ``--file-speed
 --splicing-speed``); a golden-master fixture directory works too.
 """

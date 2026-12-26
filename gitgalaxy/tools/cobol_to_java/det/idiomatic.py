@@ -2396,7 +2396,9 @@ def _reads_other_storage(sender: str, helper: str, java: str) -> bool:
     written = set(_VIEW_STORAGE.findall(body[1]))
     homes = dict(re.findall(r"^    private final Field (\w+) = Field\.\w+\((\w+),", java, re.MULTILINE))
     home = homes.get(read[1])
-    return bool(written) and written <= own and home in own - written and not _contains_ident(body[1], home)
+    if home is None or home not in own - written or _contains_ident(body[1], home):
+        return False
+    return bool(written) and written <= own
 
 
 def plain_text_move(java: str) -> tuple[str, int]:

@@ -3866,8 +3866,11 @@
     },
     "powershell/roslyn": {
       "powershell/roslyn/build.ps1": [
-        "fcall:powershell/roslyn/build-utils-win.ps1",
-        "fcall:powershell/roslyn/build-utils.ps1"
+        "import:powershell/roslyn/build-utils-win.ps1",
+        "import:powershell/roslyn/build-utils.ps1"
+      ],
+      "powershell/roslyn/check-for-loc-changes.ps1": [
+        "import:powershell/roslyn/build-utils.ps1"
       ]
     },
     "python": {

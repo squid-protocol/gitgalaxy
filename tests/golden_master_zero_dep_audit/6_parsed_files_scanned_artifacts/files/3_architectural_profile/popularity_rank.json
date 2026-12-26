@@ -3503,7 +3503,7 @@
       "powershell/roslyn/Test.ps1": 17,
       "powershell/roslyn/UploadPerfProject.ps1": 0,
       "powershell/roslyn/build-utils-win.ps1": 1,
-      "powershell/roslyn/build-utils.ps1": 1,
+      "powershell/roslyn/build-utils.ps1": 2,
       "powershell/roslyn/build.ps1": 0,
       "powershell/roslyn/check-channel-consistency.ps1": 0,
       "powershell/roslyn/check-for-loc-changes.ps1": 0,

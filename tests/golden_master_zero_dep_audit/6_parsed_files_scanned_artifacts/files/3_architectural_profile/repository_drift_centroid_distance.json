@@ -212,7 +212,7 @@
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 6.148,
       "assembly/cosmopolitan/ape.S": 5.163,
-      "assembly/cosmopolitan/loader.c": 5.764,
+      "assembly/cosmopolitan/loader.c": 6.09,
       "assembly/cosmopolitan/notice.inc": 0.0,
       "assembly/cosmopolitan/start.S": 4.885
     },
@@ -525,54 +525,54 @@
       "c/SOURCES.md": 0.0
     },
     "c/cosmopolitan_intrin": {
-      "c/cosmopolitan_intrin/countbits.c": 5.423
+      "c/cosmopolitan_intrin/countbits.c": 5.574
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 7.342,
-      "c/cpython/ceval.c": 6.034,
-      "c/cpython/compile.c": 4.203,
-      "c/cpython/dictobject.c": 9.804,
-      "c/cpython/frameobject.c": 6.507,
-      "c/cpython/gc.c": 6.118,
-      "c/cpython/object.c": 6.604,
-      "c/cpython/typeobject.c": 8.276
+      "c/cpython/ceval.c": 6.072,
+      "c/cpython/compile.c": 4.455,
+      "c/cpython/dictobject.c": 9.891,
+      "c/cpython/frameobject.c": 6.585,
+      "c/cpython/gc.c": 6.307,
+      "c/cpython/object.c": 6.639,
+      "c/cpython/typeobject.c": 8.385
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
       "c/doom/README.TXT": 0.0,
-      "c/doom/d_main.c": 5.811,
-      "c/doom/doomdef.h": 3.709,
-      "c/doom/i_system.c": 5.819,
-      "c/doom/m_fixed.c": 6.196,
-      "c/doom/m_fixed.h": 4.378,
-      "c/doom/p_mobj.c": 7.468,
-      "c/doom/p_mobj.h": 3.221,
-      "c/doom/r_bsp.c": 8.15,
-      "c/doom/r_defs.h": 3.664,
-      "c/doom/w_wad.c": 6.124,
-      "c/doom/z_zone.c": 6.297
+      "c/doom/d_main.c": 5.861,
+      "c/doom/doomdef.h": 3.786,
+      "c/doom/i_system.c": 5.996,
+      "c/doom/m_fixed.c": 6.396,
+      "c/doom/m_fixed.h": 4.579,
+      "c/doom/p_mobj.c": 7.581,
+      "c/doom/p_mobj.h": 3.336,
+      "c/doom/r_bsp.c": 8.165,
+      "c/doom/r_defs.h": 3.795,
+      "c/doom/w_wad.c": 6.174,
+      "c/doom/z_zone.c": 6.356
     },
     "c/freebsd_openpam": {
-      "c/freebsd_openpam/pam_acct_mgmt.c": 4.675
+      "c/freebsd_openpam/pam_acct_mgmt.c": 4.962
     },
     "c/micropython": {
-      "c/micropython/compile.c": 5.983,
-      "c/micropython/compile.h": 5.586,
-      "c/micropython/emitnative.c": 7.156,
-      "c/micropython/gc.c": 6.798,
-      "c/micropython/gc.h": 4.735,
-      "c/micropython/modmachine.c": 6.543,
-      "c/micropython/modmachine.h": 5.058,
-      "c/micropython/objtype.c": 7.552,
-      "c/micropython/objtype.h": 5.215,
-      "c/micropython/vfs.c": 6.75,
-      "c/micropython/vfs.h": 4.412,
-      "c/micropython/vm.c": 5.622
+      "c/micropython/compile.c": 6.293,
+      "c/micropython/compile.h": 5.668,
+      "c/micropython/emitnative.c": 7.326,
+      "c/micropython/gc.c": 7.088,
+      "c/micropython/gc.h": 4.779,
+      "c/micropython/modmachine.c": 6.553,
+      "c/micropython/modmachine.h": 5.132,
+      "c/micropython/objtype.c": 7.579,
+      "c/micropython/objtype.h": 5.288,
+      "c/micropython/vfs.c": 6.92,
+      "c/micropython/vfs.h": 4.431,
+      "c/micropython/vm.c": 6.24
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": 7.955,
+      "c/sqlite/lemon.c": 8.042,
       "c/sqlite/parse.y": 8.968
     },
     "cobol": {
@@ -1171,9 +1171,9 @@
     },
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
-      "cobol/gnucobol_internals/codegen.c": 8.407,
-      "cobol/gnucobol_internals/fileio.c": 8.148,
-      "cobol/gnucobol_internals/numeric.c": 6.138,
+      "cobol/gnucobol_internals/codegen.c": 8.424,
+      "cobol/gnucobol_internals/fileio.c": 8.19,
+      "cobol/gnucobol_internals/numeric.c": 6.194,
       "cobol/gnucobol_internals/parser.y": 8.849,
       "cobol/gnucobol_internals/scanner.l": 8.936,
       "cobol/gnucobol_internals/syn_misc.at": 3.843
@@ -1217,22 +1217,22 @@
       "cpp/godot/AUTHORS.md": 0.0,
       "cpp/godot/DONORS.md": 0.0,
       "cpp/godot/LICENSE.txt": 0.0,
-      "cpp/godot/editor_node.cpp": 8.679,
-      "cpp/godot/editor_node.h": 6.423,
-      "cpp/godot/gdscript_vm.cpp": 9.295,
-      "cpp/godot/main.cpp": 5.853,
-      "cpp/godot/main.h": 3.913,
-      "cpp/godot/node.cpp": 9.806,
-      "cpp/godot/node.h": 7.595,
-      "cpp/godot/object.cpp": 7.933,
-      "cpp/godot/object.h": 7.337,
-      "cpp/godot/rendering_server_default.cpp": 8.405,
-      "cpp/godot/rendering_server_default.h": 7.126,
+      "cpp/godot/editor_node.cpp": 8.687,
+      "cpp/godot/editor_node.h": 6.399,
+      "cpp/godot/gdscript_vm.cpp": 9.677,
+      "cpp/godot/main.cpp": 6.023,
+      "cpp/godot/main.h": 3.965,
+      "cpp/godot/node.cpp": 9.922,
+      "cpp/godot/node.h": 7.618,
+      "cpp/godot/object.cpp": 8.016,
+      "cpp/godot/object.h": 7.413,
+      "cpp/godot/rendering_server_default.cpp": 8.409,
+      "cpp/godot/rendering_server_default.h": 7.157,
       "cpp/godot/variant.cpp": 8.674,
       "cpp/godot/variant.h": 7.837
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 7.421,
+      "cpp/mlir/flatbuffer_export.cc": 7.417,
       "cpp/mlir/glob_lit_test.bzl": 6.201,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 7.165,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 7.819,
@@ -1246,12 +1246,12 @@
       "cpp/powertoys/ImageResizerExt.cpp": 6.222,
       "cpp/powertoys/centralized_kb_hook.cpp": 7.275,
       "cpp/powertoys/logger.cpp": 6.657,
-      "cpp/powertoys/main.cpp": 8.138,
+      "cpp/powertoys/main.cpp": 8.143,
       "cpp/powertoys/powertoy_module.h": 5.333
     },
     "cpp/serenity_ak_siphash_cpu": {
-      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 6.566,
-      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 8.643
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 7.189,
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 8.681
     },
     "crystal": {
       "crystal/SOURCES.md": 0.0
@@ -3189,7 +3189,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 7.108,
-      "objective-c/worldwideweb/HText.c": 6.468,
+      "objective-c/worldwideweb/HText.c": 6.595,
       "objective-c/worldwideweb/HyperManager.m": 6.796,
       "objective-c/worldwideweb/HyperText.h": 7.973,
       "objective-c/worldwideweb/HyperText.m": 7.647,
@@ -3863,7 +3863,7 @@
       "python/numpy/generate_ufunc_api.py": 4.664,
       "python/numpy/generate_umath.py": 6.585,
       "python/numpy/generate_umath_doc.py": 4.835,
-      "python/numpy/lapack_litemodule.c": 5.846,
+      "python/numpy/lapack_litemodule.c": 6.425,
       "python/numpy/numpy_api.py": 4.587,
       "python/numpy/symbolic.py": 5.973,
       "python/numpy/testutils.py": 7.176,
@@ -4177,8 +4177,8 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0.0,
       "scheme/racket/cpnanopass.ss": 7.263,
-      "scheme/racket/eval.c": 6.638,
-      "scheme/racket/fun.c": 7.691,
+      "scheme/racket/eval.c": 6.847,
+      "scheme/racket/fun.c": 7.707,
       "scheme/racket/io.ss": 6.509,
       "scheme/racket/schemify.rkt": 6.181,
       "scheme/racket/thread.rkt": 6.045

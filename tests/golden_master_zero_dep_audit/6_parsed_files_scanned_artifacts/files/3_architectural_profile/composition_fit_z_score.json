@@ -530,12 +530,12 @@
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 0.958,
       "c/cpython/ceval.c": -0.885,
-      "c/cpython/compile.c": -2.225,
-      "c/cpython/dictobject.c": -0.627,
+      "c/cpython/compile.c": -2.062,
+      "c/cpython/dictobject.c": -0.626,
       "c/cpython/frameobject.c": -0.147,
-      "c/cpython/gc.c": -0.933,
-      "c/cpython/object.c": -1.223,
-      "c/cpython/typeobject.c": -0.175
+      "c/cpython/gc.c": -1.007,
+      "c/cpython/object.c": -1.229,
+      "c/cpython/typeobject.c": -0.167
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
@@ -556,7 +556,7 @@
       "c/freebsd_openpam/pam_acct_mgmt.c": -0.077
     },
     "c/micropython": {
-      "c/micropython/compile.c": 1.098,
+      "c/micropython/compile.c": 1.161,
       "c/micropython/compile.h": 1.576,
       "c/micropython/emitnative.c": -0.292,
       "c/micropython/gc.c": -0.132,
@@ -1222,7 +1222,7 @@
       "cpp/godot/gdscript_vm.cpp": 1.205,
       "cpp/godot/main.cpp": 0.004,
       "cpp/godot/main.h": 1.415,
-      "cpp/godot/node.cpp": -0.752,
+      "cpp/godot/node.cpp": -0.762,
       "cpp/godot/node.h": 0.633,
       "cpp/godot/object.cpp": -1.574,
       "cpp/godot/object.h": -0.839,

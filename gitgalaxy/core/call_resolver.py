@@ -4072,6 +4072,21 @@ def resolve_calls(
     decorators: Counter[str] = Counter()
     references: Counter[str] = Counter()
     ctors: Counter[str] = Counter()
+    macros: Counter[str] = Counter()
+
+    # #11876: repo-wide C/C++ `#define` index (name -> [(path, line), ...]) so unresolved calls
+    # matching a repo macro are labeled `kind = "macro"` instead of falling into `fcall_external`.
+    c_macro_index: dict[str, list[tuple[str, int]]] = {}
+    for pf in parsed_files:
+        plang = str(pf.get("lang_id") or "").lower()
+        if plang not in ("c", "cpp"):
+            continue
+        mdefs = pf.get("macro_defs")
+        if not mdefs:
+            continue
+        ppath = str(pf.get("path") or "")
+        for mname, mline in mdefs.items():
+            c_macro_index.setdefault(str(mname), []).append((ppath, int(mline or 0)))
 
     go_packages = _go_package_files(parsed_files)
     rust_paths = {str(f.get("path", "")) for f in parsed_files if str(f.get("lang_id", "")).lower() == "rust"}
@@ -5101,6 +5116,49 @@ def resolve_calls(
                         ):
                             recursive.append(callee)
                         continue
+                    if (
+                        step == "none"
+                        and kind == "call"
+                        and lang in ("c", "cpp")
+                        and not used
+                        and callee in c_macro_index
+                    ):
+                        # #11876: local macro call — label as kind='macro' instead of external
+                        m_defs = c_macro_index[callee]
+                        same_file = [d for d in m_defs if d[0] == src_path]
+                        if same_file:
+                            m_step, m_dst = "file", same_file[0]
+                        else:
+                            visible_headers = caller.includes or caller.imported
+                            in_imports = [d for d in m_defs if d[0] in visible_headers]
+                            if len(in_imports) == 1:
+                                m_step, m_dst = "import", in_imports[0]
+                            elif len(m_defs) == 1:
+                                m_step, m_dst = "unique", m_defs[0]
+                            else:
+                                m_step, m_dst = "tie", None
+                        macros[m_step] += 1
+                        sites.append(
+                            {
+                                "src_path": src_path,
+                                "src_name": caller_name,
+                                "src_line": caller_line,
+                                "src_synthetic": bool(func.get("is_synthetic_slice")),
+                                "callee": callee,
+                                "kind": "macro",
+                                "qualifier": used,
+                                "step": m_step,
+                                "resolution": RESOLUTION_OF_STEP[m_step],
+                                "candidates": len(m_defs),
+                                "dst_path": m_dst[0] if m_dst else None,
+                                "dst_name": callee,
+                                "dst_line": m_dst[1] if m_dst else None,
+                                "dst_kind": "macro",
+                                "dst_class_path": None,
+                                "dst_class_name": None,
+                            }
+                        )
+                        continue
                     resolution = RESOLUTION_OF_STEP[step]
                     if kind == "call":
                         by_step[step] += 1
@@ -5162,6 +5220,7 @@ def resolve_calls(
         "ctors_by_step": dict(ctors),
         "decorators_by_step": dict(decorators),
         "references_by_step": dict(references),
+        "macros_by_step": dict(macros),
     }
     return sites, stats
 

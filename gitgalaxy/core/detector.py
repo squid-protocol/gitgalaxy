@@ -337,6 +337,10 @@ class FunctionNode(TypedDict, total=False):
     texture: str
     type_id: str
 
+    # #11876: C/C++ repo/file macros used inside this function and preprocessor conditionals guarding it
+    macros_used: list[str]
+    macro_guards: list[str]
+
     loc: int
     coding_loc: int
     keyword_density: float
@@ -3011,6 +3015,18 @@ def set_c_repo_macro_calls(table: dict[str, frozenset[str]]) -> None:
     """#6770: install the scan's macro-body call table in this (worker) process."""
     global _C_REPO_MACRO_CALLS
     _C_REPO_MACRO_CALLS = dict(table)
+
+
+# #11876: repo-wide C/C++ `#define` names (all call-form macro names, and ALL_CAPS object-like macro names).
+_C_REPO_CALL_MACROS: frozenset[str] = frozenset()
+_C_REPO_OBJ_MACROS: frozenset[str] = frozenset()
+
+
+def set_c_repo_defines(call_macros: frozenset[str] | set[str], obj_macros: frozenset[str] | set[str]) -> None:
+    """#11876: install the scan's repo-wide C/C++ `#define` tables in this (worker) process."""
+    global _C_REPO_CALL_MACROS, _C_REPO_OBJ_MACROS
+    _C_REPO_CALL_MACROS = frozenset(call_macros)
+    _C_REPO_OBJ_MACROS = frozenset(obj_macros)
 
 
 # C function-generator macros whose `#define` body contains complete `{ ... }` function definitions with `##` token
@@ -7352,6 +7368,7 @@ class StructuralExtractor:
         self._kt_file_index: overload_types.KotlinFileIndex | None = None
         self._c_obj_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_local_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
+        self._c_segment_macro_uses: list[tuple[list[int], list[str]]] = []
         self._jsx_components: frozenset[str] = frozenset()  # #10124: names a JSX tag may call, per JS/TS file
         # #10124: the language of the segment being sliced; a JS/TS segment in a host file (`<script>` in html)
         # reads JS call forms although the host is the primary language
@@ -7828,6 +7845,56 @@ class StructuralExtractor:
                 mitigation_telemetry,
                 regex_telemetry if profile_regex else None,
             )
+
+            # #11876: C/C++ per-function macro uses and conditional guards (guards captured from raw
+            # code_stream BEFORE any dead branches are blanked), plus file-level `#define` map for call_resolver.
+            macro_def_lines: dict[str, int] = {}
+            if self.primary_lang_id in ("c", "cpp"):
+                from gitgalaxy.core.c_macros import extract_c_defines, extract_c_preproc_guards
+
+                guard_index = extract_c_preproc_guards(code_stream)
+                _, _, macro_def_lines = extract_c_defines(code_stream)
+                m_offs, m_names = (
+                    self._c_segment_macro_uses[0] if len(segments) == 1 and self._c_segment_macro_uses else ([], [])
+                )
+                for func in functions:
+                    if func.get("is_synthetic_slice"):
+                        continue
+                    guards = guard_index.guards_for_span(
+                        int(func.get("start_line") or 0), int(func.get("end_line") or 0)
+                    )
+                    if guards:
+                        func["macro_guards"] = guards
+                    s_idx = func.get("start_idx")
+                    e_idx = func.get("end_idx")
+                    if m_offs and isinstance(s_idx, int) and isinstance(e_idx, int):
+                        lo = bisect.bisect_left(m_offs, s_idx)
+                        hi = bisect.bisect_left(m_offs, e_idx)
+                        if lo < hi:
+                            brace_idx = code_stream.find("{", s_idx, e_idx)
+                            fname = str(func.get("name") or "")
+                            used: list[str] = []
+                            seen_used: set[str] = set()
+                            self_header_hits = 0
+                            for mi in range(lo, hi):
+                                mn = m_names[mi]
+                                if mn == fname and brace_idx != -1 and m_offs[mi] < brace_idx:
+                                    self_header_hits += 1
+                                    continue
+                                if mn not in seen_used:
+                                    seen_used.add(mn)
+                                    used.append(mn)
+                            if self_header_hits:
+                                hv = func.get("hit_vector")
+                                if isinstance(hv, dict) and "macros" in hv:
+                                    rem = hv["macros"] - self_header_hits
+                                    if rem > 0:
+                                        hv["macros"] = rem
+                                    else:
+                                        del hv["macros"]
+                                equations["macros"] = max(0, equations.get("macros", 0) - self_header_hits)
+                            if used:
+                                func["macros_used"] = used
 
             # ---> NEW: FAST CLASS EXTRACTOR & FUNCTION LINKAGE <---
             classes: list[_ClassInfoWithBounds] = []
@@ -8747,6 +8814,8 @@ class StructuralExtractor:
             }
             if debt_markers:
                 result_payload["debt_markers"] = debt_markers
+            if macro_def_lines:
+                result_payload["macro_defs"] = macro_def_lines
             if profile_regex:
                 result_payload["regex_telemetry"] = regex_telemetry
             return result_payload
@@ -9514,6 +9583,7 @@ class StructuralExtractor:
             "amplified_cascading_flux": 0,
         }
         segment_spatial_maps = []
+        self._c_segment_macro_uses = []
         extracted_parents: list[str]
         extracted_parents = []
         threat_locations: dict[str, list[int]] = {}
@@ -9811,6 +9881,30 @@ class StructuralExtractor:
             # ran through the re-cache lookup once per segment)
             counts["indent_tabs"] += len(_INDENT_TABS_PATTERN.findall(seg_code))
             counts["indent_spaces"] += len(_INDENT_SPACES_PATTERN.findall(seg_code))
+            # #11876: C/C++ macro uses (function-like calls and ALL_CAPS object-like macros)
+            # counted into `macros` alongside directives, on literal- and directive-shielded code
+            # without blanking unset-toggle branches.
+            if seg_lang in ("c", "cpp"):
+                from gitgalaxy.core.c_macros import extract_c_defines, find_c_macro_uses
+
+                file_call_macros, file_obj_macros, _ = extract_c_defines(seg_code)
+                call_macros = _C_REPO_CALL_MACROS | file_call_macros
+                obj_macros = _C_REPO_OBJ_MACROS | file_obj_macros
+                if call_macros or obj_macros:
+                    safe_macro_code = self._build_brace_safe_stream(seg_code, seg_lang, blank_directives=True)
+                    macro_uses = find_c_macro_uses(safe_macro_code, call_macros, obj_macros)
+                else:
+                    macro_uses = []
+                if macro_uses:
+                    m_offs = [off for off, _ in macro_uses]
+                    m_names = [nm for _, nm in macro_uses]
+                    spatial_map.setdefault("macros", []).extend(m_offs)
+                    counts["macros"] += len(macro_uses)
+                    self._c_segment_macro_uses.append((m_offs, m_names))
+                else:
+                    self._c_segment_macro_uses.append(([], []))
+            else:
+                self._c_segment_macro_uses.append(([], []))
             # #11125: the per-function step and the correlations bisect these lists, and the alias / typed-value hits
             # above are appended after the rule's own. Sort every family, whichever step fed it.
             for hits in spatial_map.values():

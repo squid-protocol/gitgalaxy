@@ -980,6 +980,8 @@ class RecordKeeper:
                 has_header_comment INTEGER DEFAULT 0,
                 {", ".join(hit_cols)},
                 impact REAL DEFAULT 0.0,
+                macros_used TEXT,
+                macro_guards TEXT,
                 FOREIGN KEY(file_id) REFERENCES file_data(id) ON DELETE CASCADE
             )
         """)
@@ -991,7 +993,7 @@ class RecordKeeper:
         # structural weight _calc_verification reads to size untested impact. It was
         # never persisted, so rehydrated functions defaulted it to 0.0 and
         # risk_verification drifted. Persist it so a delta rehydrate reproduces it.
-        _ensure_columns(cursor, "function_data", ["impact REAL DEFAULT 0.0"])
+        _ensure_columns(cursor, "function_data", ["impact REAL DEFAULT 0.0", "macros_used TEXT", "macro_guards TEXT"])
 
         # DEFENSIVE GUARD: Indexes to Prevent Cascade Delete Hangs
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_class_file_id ON class_data(file_id);")
@@ -2248,6 +2250,8 @@ class RecordKeeper:
                         *func_hits,
                         # #3220: trailing impact column (matches the INSERT list below).
                         round(float(func.get("impact", 0.0) or 0.0), 1),
+                        json.dumps(func["macros_used"]) if func.get("macros_used") else None,
+                        json.dumps(func["macro_guards"]) if func.get("macro_guards") else None,
                     ]
                 )
 
@@ -2316,7 +2320,7 @@ class RecordKeeper:
             cursor.executemany(
                 f"""
                 INSERT INTO function_data
-                (file_id, parent_class_id, func_name, complexity, loc, start_line, args, usage_status, keyword_density, func_archetype, func_z_score, docstring, calls_out_to, calls_out_qualifiers, calls_out_receiver_types, calls_out_arities, decorated_by, decorated_by_qualifiers, references_to, references_qualifiers, transfers_to, def_shape, calls_out_arg_types, param_types, arity_range, ctor_forms, property_reads, calls_out_renames, return_type, calls_out_expr_chains, calls_out_call_assigns, func_pagerank, func_fan_in, func_fan_out, token_mass, is_public, is_documented, has_header_comment, {", ".join([self.SHORT_KEY_MAP.get(h, h) for h in self.SIGNAL_SCHEMA])}, impact)
+                (file_id, parent_class_id, func_name, complexity, loc, start_line, args, usage_status, keyword_density, func_archetype, func_z_score, docstring, calls_out_to, calls_out_qualifiers, calls_out_receiver_types, calls_out_arities, decorated_by, decorated_by_qualifiers, references_to, references_qualifiers, transfers_to, def_shape, calls_out_arg_types, param_types, arity_range, ctor_forms, property_reads, calls_out_renames, return_type, calls_out_expr_chains, calls_out_call_assigns, func_pagerank, func_fan_in, func_fan_out, token_mass, is_public, is_documented, has_header_comment, {", ".join([self.SHORT_KEY_MAP.get(h, h) for h in self.SIGNAL_SCHEMA])}, impact, macros_used, macro_guards)
                 VALUES ({func_placeholders})
             """,  # noqa: S608
                 all_func_rows,

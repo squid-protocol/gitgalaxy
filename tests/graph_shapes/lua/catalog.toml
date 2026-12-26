@@ -40,10 +40,8 @@ id = "IMP-LUA-004"
 kind = "import"
 title = "require of a directory with an init.lua"
 shape = "import:require"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["app.lua -> pkg/init.lua"]
-observed = []
 [case.files]
 "app.lua" = "local p = require(\"pkg\")\nreturn p\n"
 "pkg/init.lua" = "local M = {}\n\nfunction M.run()\n  return 1\nend\n\nreturn M\n"
@@ -249,3 +247,28 @@ status = "supported"
 expect = []
 [case.files]
 "main.lua" = "local function helper()\n  return 1\nend\n\nlocal helperCount = helper\nreturn helperCount\n"
+
+
+[[case]]
+id = "IMP-LUA-010"
+kind = "import"
+title = "require of a dotted module that is a directory"
+shape = "import:require"
+status = "supported"
+expect = ["app.lua -> my/pkg/init.lua"]
+[case.files]
+"app.lua" = "local p = require(\"my.pkg\")\nreturn p\n"
+"my/pkg/init.lua" = "return {}\n"
+
+
+[[case]]
+id = "IMP-LUA-011"
+kind = "import"
+title = "a module file beats the directory's init.lua"
+shape = "import:require"
+status = "supported"
+expect = ["app.lua -> pkg.lua"]
+[case.files]
+"app.lua" = "local p = require(\"pkg\")\nreturn p\n"
+"pkg.lua" = "return {}\n"
+"pkg/init.lua" = "return {}\n"

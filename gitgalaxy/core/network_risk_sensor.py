@@ -975,6 +975,20 @@ class NetworkRiskSensor:
             resolved = self._resolve_declaration(target_token, curr_path, file_facts, src_lang)
         if resolved is None and member and not lower_member:
             resolved = package_object_of(segments[:-1])
+        # #10715: a module no file is named after may be a directory's init file (Lua `require("pkg")`). A token
+        # that already names a file (`dofile("x.lua")`) or a relative path is not a module name.
+        init_files = src_def.get("import_directory_init_files")
+        if (
+            resolved is None
+            and init_files
+            and not target_token.startswith((".", "/"))
+            and not target_token.lower().endswith((".lua", ".luau"))
+        ):
+            module_dir = target_token.replace(".", "/")
+            for init in init_files:
+                resolved = self._resolve_path_tail(f"{module_dir}/{init}", resolution_map, curr_path)
+                if resolved is not None:
+                    break
         return resolved
 
     def _names_package_dir(self, names: list[str]) -> bool:

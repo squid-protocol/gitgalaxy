@@ -731,6 +731,25 @@ def submodule_declarations(content: str) -> set[str]:
     return {f"{m.group(1)}:{m.group(3)}" for m in _SUBMODULE_STATEMENT.finditer(content)}
 
 
+def unlit_haskell(content: str) -> str:
+    """#10715: a literate Haskell file's code -- `>` bird-track lines and `\\begin{code}` blocks -- with the
+    prose blanked and every line kept. A file with neither is returned as it is."""
+    lines: list[str] = []
+    in_block = marked = False
+    for line in content.split("\n"):
+        if line.startswith(("\\begin{code}", "\\end{code}")):
+            in_block, marked = line.startswith("\\begin"), True
+            lines.append("")
+        elif in_block:
+            lines.append(line)
+        elif line.startswith(">"):
+            marked = True
+            lines.append(" " + line[1:])
+        else:
+            lines.append("")
+    return "\n".join(lines) if marked else content
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -2131,6 +2150,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     import_source = content_buffer if use_raw_imports else refraction.get("code_stream", content_buffer)
                     if lang_id in _NAMESPACE_IMPORT_LANGS:  # #10124: JS / TS import text in a literal is no import
                         import_source = blank_import_text(cast(str, import_source))
+                    if rel_path.lower().endswith(lang_defs.get(lang_id, {}).get("import_literate_extensions", ())):
+                        import_source = unlit_haskell(cast(str, import_source))
                     raw_imports.update(
                         extract_raw_imports(import_regex, cast(str, import_source), lang_defs.get(lang_id, {}))
                     )

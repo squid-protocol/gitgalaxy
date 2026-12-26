@@ -8776,7 +8776,8 @@ that the health estate's own `CUSTOMER` table behaves the same.
   MQWI_UNLIMITED), and the MQRC_NO_MSG_AVAILABLE (2033) and MQRC_WAIT_INTERVAL_ERROR reason codes
   (https://www.ibm.com/docs/en/ibm-mq/9.3?topic=reference-mqget-get-message). The wording is paraphrased, not verbatim.
 - **Declared difference.** IBM waits the full WaitInterval before 2033; the models answer at once because no
-  producer can put meanwhile.
+  producer can put meanwhile. The interval a get asks for under MQGMO_WAIT is recorded in its event on both sides and
+  compared, so a port that asks for another one differs (#11415).
 - **IBM trace (#8700, 2026-11-20; IBM MQ 9.4 Developing Applications Reference, MQGMO "WaitInterval"; the register cites 9.3).**
   Rule `RT-MQ-GET`.
   - **Matched:** WaitInterval is "the approximate time ... that the MQGET call waits for a suitable message to arrive ...

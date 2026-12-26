@@ -1113,7 +1113,7 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
 
 
 # A literal or a comment (passed over), or the start of a typed receiver's load.
-_TEXT_TAKE = re.compile(r'"(?:[^"\\]|\\.)*"|//.*|/\*.*?\*/|(?P<call>Cobol\.moveText\()')
+_TEXT_TAKE = re.compile(r'"(?:[^"\\]|\\.)*"?|//.*|/\*(?:.*?\*/|.*)|(?P<call>Cobol\.moveText\()')
 
 
 def plain_text_take(java: str) -> tuple[str, int]:

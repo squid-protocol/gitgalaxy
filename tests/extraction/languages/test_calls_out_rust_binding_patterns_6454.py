@@ -82,11 +82,12 @@ def test_impl_for_is_untouched():
         "let x" + " {" * 50000,
         "for " * 50000,
         "for " + "a " * 50000,
-        "for " + "{a}" * 50000,
-        "let " + "{a}" * 50000 + ";",
+        "for " + "{a}" * 20000,
+        "let " + "{a}" * 20000 + ";",
         "let (A(a), " * 20000,
     ],
 )
 def test_rewrite_redos_immunity(payload):
+    # The `{a}` payloads are smaller: linear, but 150k of them took 3 s CPU on a windows runner (#12110).
     rewrite = LANGUAGE_DEFINITIONS["rust"]["rules"]["_calls_out_rewrite"]
     assert_redos_immune(RewriteProbe(rewrite), payload, timeout_sec=3.0)

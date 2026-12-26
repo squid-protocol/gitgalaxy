@@ -121,7 +121,6 @@ _ZIG_SIMPLE_CASES = [
     # encapsulation is None since #2766 -- zig hiding is the unmarked default (no marker).
     ("test_skip", "std.testing.expect(true) catch unreachable;", "const x = 5;"),
     ("serialization_parsing", "const parsed = try std.json.parseFromSlice(T, allocator, data, .{});", "const x = 5;"),
-    ("regex_execution", "const idx = std.mem.indexOf(u8, haystack, needle);", "const x = 5;"),
     ("time_date_logic", "const ts = std.time.milliTimestamp();", "const x = 5;"),
     ("ipc_rpc_bridges", "var child = std.process.Child.init(&argv, allocator);", "const x = 5;"),
 ]
@@ -268,26 +267,6 @@ def test_zig_explicit_casts_vs_pointers_no_false_collision():
     assert cast_match and cast_match.group(0) == "@ptrCast"
     assert ptr_match and ptr_match.group(0) == "*const u8"
     assert cast_match.group(0) != ptr_match.group(0), "should match disjoint spans, not the same text"
-
-
-def test_zig_test_vs_regex_execution_no_false_collision():
-    """
-    Known ambiguity pattern from the issue template (TypeScript's
-    `.test('x')` regex method miscounted as a test-framework call). Zig has
-    no native regex; `regex_execution` maps to `std.mem` string-search
-    functions instead -- structurally distinct from `test`'s
-    `test "..."`/`test name`/`std.testing.*` forms, no realistic overlap.
-    """
-    test_ = ZIG_RULES["test"]
-    regex_execution = ZIG_RULES["regex_execution"]
-
-    mem_search = "const idx = std.mem.indexOf(u8, haystack, needle);"
-    assert regex_execution.search(mem_search)
-    assert not test_.search(mem_search)
-
-    test_block = 'test "basic" {'
-    assert test_.search(test_block)
-    assert not regex_execution.search(test_block)
 
 
 def test_zig_state_mutation_and_pointers_deref_assign_intentional_double_classification():

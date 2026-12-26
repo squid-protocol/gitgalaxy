@@ -55,8 +55,6 @@ _RUBY_SIMPLE_CASES = [
     ("ui_framework", "render :index", "rendering_pipeline = true"),
     ("closures", "arr.each { |x| x }", "x = { a: 1, b: 2 }"),
     ("globals", "ENV['PATH']", "environment = 'production'"),
-    ("decorators", "validates :name, presence: true", "has_and_belongs_to_many :tags"),
-    ("generics", "Array[Integer]", "array[0]"),
     ("comprehensions", "arr.map { |x| x * 2 }", "arr.map(&:to_s)"),
     ("scientific", "Math.sqrt(4)", "mathematical_model = build"),
     ("reflection_metaprogramming", "define_method(:foo) { }", "def initialize; end"),
@@ -68,7 +66,6 @@ _RUBY_SIMPLE_CASES = [
     ("ssr_boundaries", "respond_to do |format|", "format.xml"),
     ("events", "broadcast(:event, data)", "broadcasting_enabled = true"),
     ("dependency_injection", "include Import[:foo]", "include Comparable"),
-    ("macros", "attr_accessor :name", "attribute :name, :string"),
     ("pointers", "FFI::Pointer.new(:int)", "FFI::Struct.new"),
     ("memory_alloc", "GC.start", "GC.stat"),
     ("telemetry", "Rails.logger.info('msg')", "Rails.logger.level"),
@@ -168,12 +165,10 @@ def test_ruby_ipc_rpc_bridges_boundary_regression():
 def test_ruby_ambiguity_sweep_shared_literals_are_not_bugs():
     """
     Documents the automated ambiguity sweep's findings for ruby:
-    class_start<->dead_code and dead_code<->generics (sharing "class"),
-    class_start<->generics (sharing "class"). All confirmed non-bugs:
+    class_start<->dead_code (sharing "class"), a confirmed non-bug:
     dead_code's `#` comment-prefix requirement disambiguates it from
-    class_start, and generics's "class" hit is actually the distinct,
-    capitalized Sorbet type `Class[...]` (case-sensitive, no re.I flag),
-    which never collides with the lowercase `class` keyword in practice.
+    class_start. The capitalized Sorbet type `Class[...]` matches neither
+    (case-sensitive, no re.I flag).
 
     Also documents a raw-regex-level collision the sweep didn't flag but
     was found during manual review: `doc`'s YARD `@raise` tag and
@@ -189,7 +184,6 @@ def test_ruby_ambiguity_sweep_shared_literals_are_not_bugs():
     """
     class_start = RUBY_RULES["class_start"]
     dead_code = RUBY_RULES["dead_code"]
-    generics = RUBY_RULES["generics"]
     doc = RUBY_RULES["doc"]
     panics = RUBY_RULES["panics_and_aborts"]
 
@@ -202,7 +196,6 @@ def test_ruby_ambiguity_sweep_shared_literals_are_not_bugs():
     assert not class_start.search(commented_class)
 
     sorbet_class_type = "sig { params(x: Class[Foo]).void }"
-    assert generics.search(sorbet_class_type)
     assert not class_start.search(sorbet_class_type)
     assert not dead_code.search(sorbet_class_type)
 

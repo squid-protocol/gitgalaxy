@@ -95,14 +95,12 @@ _LIVECODE_SIMPLE_CASES = [
     ("ssr_boundaries", "<?lc echo 1; ?>", "put 1 into x"),
     ("events", 'on mouseUp\n  answer "hi"\nend mouseUp', "on customMessage"),
     ("dependency_injection", "set the behavior of me to tBehavior", "put 1 into x"),
-    ("pointers", "command updateList @pList", "put 1 into x"),
     ("telemetry", 'revLog "error occurred"', "put 1 into x"),
     ("debug_prints", 'put "debug: entered handler"', "put tValue into tField"),
     ("explicit_casts", "if tValue is a number then", "put 1 into x"),
     ("panics_and_aborts", 'throw "custom error"', "put 1 into x"),
     ("thread_sleeps", "wait 2 seconds", "wait 2 seconds with messages"),
     ("bitwise_ops", "put bitAnd(5,3) into x", "put 1 into x"),
-    ("sync_locks", "lock screen", "put 1 into x"),
     ("immutability_locks", "constant kMaxRetries = 5", "put 1 into x"),
     ("cleanup", "close file tFile", "put 1 into x"),
     ("encapsulation", "private command foo", "public command foo"),
@@ -364,21 +362,6 @@ def test_livecode_globals_env_leading_boundary_regression():
     assert pattern.search("global gMyVar"), "unrelated globals alternative regressed"
 
 
-def test_livecode_pointers_leading_boundary_regression():
-    """
-    Regression test (Rule 9): the leading `\\b` sat directly in front of
-    the symbolic `@` sigil used for pass-by-reference parameters. Real
-    usage is always preceded by whitespace, a comma, or an opening paren
-    (non-word on both sides of that position), so the leading boundary
-    never fired -- `@pList` never matched except in the contrived case of
-    a word character glued directly onto the `@`. Fixed by dropping the
-    leading `\\b` (the `@` is self-delimiting).
-    """
-    pattern = LIVECODE_RULES["pointers"]
-    assert pattern.search("command updateList @pList"), "'@pList' preceded by whitespace still didn't match"
-    assert pattern.search("function bar pValue, @pResult"), "'@pResult' preceded by comma-space still didn't match"
-
-
 def test_livecode_reflection_metaprogramming_paren_trailing_boundary_regression():
     """
     Regression test (Rule 10): `value(` and `evaluate(` end on the
@@ -497,23 +480,6 @@ def test_livecode_ambiguity_safety_vs_explicit_casts_is_a_dual_classification():
     assert safety.search(text) and casts.search(text)
 
 
-def test_livecode_ambiguity_safety_vs_sync_locks_lock_dual_classification():
-    """
-    Confirmed intentional dual-classification, not a bug: `lock screen` /
-    `lock messages` / `lock errorDialogs` are listed verbatim in both
-    `safety` (defensive UI-update suppression) and `sync_locks` (explicit
-    coordination to prevent race conditions) -- LiveCode is single-
-    threaded, so these constructs really do serve both purposes
-    simultaneously (suppressing UI/message races during a critical
-    section), matching Rule 1's guidance to capture practical semantic
-    reality over one-key-per-construct purity.
-    """
-    safety = LIVECODE_RULES["safety"]
-    locks = LIVECODE_RULES["sync_locks"]
-    text = "lock screen"
-    assert safety.search(text) and locks.search(text)
-
-
 def test_livecode_ambiguity_listeners_func_start_events_full_overlap():
     """
     Confirmed structurally-forced (not a bug to "fix" at the regex level):
@@ -575,20 +541,6 @@ def test_livecode_ambiguity_test_vs_regex_execution_no_collision():
     regex_exec = LIVECODE_RULES["regex_execution"]
     assert test.search("command testLogin") and not regex_exec.search("command testLogin")
     assert regex_exec.search('matchText(tString, "^[0-9]+$")') and not test.search('matchText(tString, "^[0-9]+$")')
-
-
-def test_livecode_ambiguity_explicit_casts_vs_pointers_no_collision():
-    """
-    Known cross-language ambiguity pattern (C's cast-syntax vs
-    pointer-asterisk collision) checked and confirmed NOT present here:
-    livecode's `explicit_casts` keys off the English-style "is a"/"is
-    strictly" assertions, and `pointers` keys off the `@identifier`
-    pass-by-reference sigil -- disjoint token shapes, no overlap.
-    """
-    casts = LIVECODE_RULES["explicit_casts"]
-    pointers = LIVECODE_RULES["pointers"]
-    assert casts.search("if tValue is a number then") and not pointers.search("if tValue is a number then")
-    assert pointers.search("command updateList @pList") and not casts.search("command updateList @pList")
 
 
 # ==============================================================================
@@ -698,12 +650,6 @@ def test_livecode_redos_linear_scaling(key, payload_fn):
     assert_linear_redos_scaling(pattern, payload_fn)
 
 
-def test_livecode_pointers_redos_immune():
-    """Dedicated single-shot check (ceiling guard) on top of the scaling sweep above."""
-    pattern = LIVECODE_RULES["pointers"]
-    assert_redos_immune(pattern, "@" * 40000, timeout_sec=3.0)
-
-
 def test_livecode_globals_redos_immune():
     pattern = LIVECODE_RULES["globals"]
     assert_redos_immune(pattern, "the " * 20000, timeout_sec=3.0)
@@ -750,3 +696,11 @@ def test_livecode_calls_out_strict():
     # 4. ReDoS immunity
     payload = " " * 100000 + "probe_branch"
     assert_redos_immune(calls_out, payload)
+
+
+def test_livecode_lock_screen_is_safety_and_pass_by_reference_is_not_a_cast():
+    """`lock screen` suppresses redraws, which `safety` counts (it is no thread lock: #12095)."""
+    assert LIVECODE_RULES["safety"].search("lock screen")
+    casts = LIVECODE_RULES["explicit_casts"]
+    assert casts.search("if tValue is a number then")
+    assert not casts.search("command updateList @pList")

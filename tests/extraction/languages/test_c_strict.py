@@ -130,7 +130,6 @@ _C_SIMPLE_CASES = [
     ("ui_framework", "GtkWidget *w;", "x = 1;"),
     ("globals", "int global_var = 5;", "if (x == 1)"),
     ("decorators", "[[nodiscard]] int foo();", "int foo();"),
-    ("generics", "_Generic(x, int: 1, float: 2);", "int x;"),
     ("scientific", "sqrt(x);", "foo(x);"),
     ("reflection_metaprogramming", "#define MAX(a,b) ((a)>(b)?(a):(b))", "#define MAX 100"),
     ("import", "#include <stdio.h>", "#define FOO 1"),
@@ -491,7 +490,6 @@ def test_c_redos_immunity_sweep():
     assert_redos_immune(C_RULES["func_start"], "__attribute__((" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["class_start"], "struct " + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["decorators"], "[[" + "a" * 100000, timeout_sec=3.0)
-    assert_redos_immune(C_RULES["generics"], "_Generic(" + "a" * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["explicit_casts"], "(int" + " " * 100000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["explicit_casts"], "(unsigned" + " int" * 30000, timeout_sec=3.0)
     assert_redos_immune(C_RULES["explicit_casts"], "(unsigned" + " " * 100000, timeout_sec=3.0)

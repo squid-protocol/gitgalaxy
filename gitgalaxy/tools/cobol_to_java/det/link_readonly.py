@@ -281,7 +281,9 @@ def _always_number(name: str, proc: Any, body: str, records: list) -> bool:
         return False
     if item.children or item.blank_when_zero or len(item.values) != 1 or not _number_value(*item.values[0][:2]):
         return False
-    held, groups, a = set(), set(), item
+    held: set[str] = set()
+    groups: set[str] = set()
+    a = item
     while a is not None:
         if a.occurs > 1 or a.redefines:
             return False
@@ -399,7 +401,7 @@ class _Callee:
         total = sum(w in names for w in _words(body))
         flowed = digit_flow.digit_moves(proc, records)
         seen = 0
-        out: set[tuple[int, int, bool]] = set()
+        out: set[tuple[int, int, str]] = set()
         for p in proc.paragraphs:
             for s in S.walk(p.body):
                 if s.kind == "HOLE":

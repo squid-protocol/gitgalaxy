@@ -46,7 +46,6 @@ DB2_SQL_FAMILIES: dict[str, str] = {
     "comprehensions": "SELECT SUM(x) OVER(PARTITION BY g) FROM t;",
     "concurrency": "SELECT 1 FROM t WITH UR;",
     "debug_prints": "ECHO Starting batch;",
-    "decorators": "SELECT 1 FROM t OPTIMIZE FOR 10 ROWS;",
     "encapsulation": "DECLARE GLOBAL TEMPORARY TABLE tmp1 (id INT);",
     "events": "CREATE TRIGGER tr1 AFTER INSERT ON t FOR EACH ROW MODE DB2SQL BEGIN ATOMIC END;",
     "explicit_casts": "SELECT XMLCAST(x AS INT) FROM t;",

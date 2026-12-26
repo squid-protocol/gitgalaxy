@@ -1175,7 +1175,7 @@
       "cobol/gnucobol_internals/fileio.c": 0,
       "cobol/gnucobol_internals/numeric.c": 0,
       "cobol/gnucobol_internals/parser.y": 0,
-      "cobol/gnucobol_internals/scanner.l": 12,
+      "cobol/gnucobol_internals/scanner.l": 0,
       "cobol/gnucobol_internals/syn_misc.at": 0
     },
     "cobol/zECS": {
@@ -4017,7 +4017,7 @@
     },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/LICENSE.txt": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 1,
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 0,
@@ -4227,9 +4227,9 @@
       "shell/brew/LICENSE.txt": 0,
       "shell/brew/brew": 0,
       "shell/brew/brew.rb": 0,
-      "shell/brew/cask.rb": 8,
-      "shell/brew/download_strategy.rb": 26,
-      "shell/brew/formula.rb": 9,
+      "shell/brew/cask.rb": 0,
+      "shell/brew/download_strategy.rb": 0,
+      "shell/brew/formula.rb": 0,
       "shell/brew/formula_installer.rb": 0,
       "shell/brew/sandbox.rb": 0
     },
@@ -4555,7 +4555,7 @@
     },
     "sql/sqlite": {
       "sql/sqlite/000-mandelbrot.sql": 0,
-      "sql/sqlite/001-sudoku.sql": 1,
+      "sql/sqlite/001-sudoku.sql": 0,
       "sql/sqlite/LICENSE.md": 0,
       "sql/sqlite/dotcmd01.sql": 0
     },
@@ -4644,14 +4644,14 @@
       "sqlite/sqlite_cli_scripts/dblwidth-a.sql": 0,
       "sqlite/sqlite_cli_scripts/dotcmd01.sql": 0,
       "sqlite/sqlite_cli_scripts/fptest01.sql": 0,
-      "sqlite/sqlite_cli_scripts/import01.sql": 6,
+      "sqlite/sqlite_cli_scripts/import01.sql": 0,
       "sqlite/sqlite_cli_scripts/imposter1.sql": 0,
       "sqlite/sqlite_cli_scripts/intck01.sql": 0,
       "sqlite/sqlite_cli_scripts/modeA.sql": 0,
       "sqlite/sqlite_cli_scripts/regexp1.sql": 0,
       "sqlite/sqlite_cli_scripts/vt100-a.sql": 0,
       "sqlite/sqlite_cli_scripts/wasm_000-mandelbrot.sql": 0,
-      "sqlite/sqlite_cli_scripts/wasm_001-sudoku.sql": 1
+      "sqlite/sqlite_cli_scripts/wasm_001-sudoku.sql": 0
     },
     "sqlite/yii2_sqlite_schema": {
       "sqlite/yii2_sqlite_schema/LICENSE.md": 0,
@@ -4953,34 +4953,34 @@
     },
     "yacc/freebsd": {
       "yacc/freebsd/COPYRIGHT": 0,
-      "yacc/freebsd/config.y": 7,
-      "yacc/freebsd/jailparse.y": 4
+      "yacc/freebsd/config.y": 0,
+      "yacc/freebsd/jailparse.y": 0
     },
     "yacc/freebsd_yacc_lex": {
       "yacc/freebsd_yacc_lex/COPYRIGHT": 0,
-      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": 2,
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": 0,
       "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": 0,
-      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": 5,
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": 0,
       "yacc/freebsd_yacc_lex/sbin_devd_token.l": 0,
-      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": 7,
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": 0,
       "yacc/freebsd_yacc_lex/sbin_hastd_token.l": 0,
-      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": 14,
-      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": 17,
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": 0,
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": 0,
       "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": 0,
-      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": 2,
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": 0,
       "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": 0,
       "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": 0
     },
     "yacc/gnucobol_cobc": {
       "yacc/gnucobol_cobc/COPYING": 0,
-      "yacc/gnucobol_cobc/cobc_pplex.l": 13,
-      "yacc/gnucobol_cobc/cobc_ppparse.y": 27,
-      "yacc/gnucobol_cobc/cobc_scanner.l": 12
+      "yacc/gnucobol_cobc/cobc_pplex.l": 0,
+      "yacc/gnucobol_cobc/cobc_ppparse.y": 0,
+      "yacc/gnucobol_cobc/cobc_scanner.l": 0
     },
     "yacc/prometheus_goyacc": {
-      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": 27,
-      "yacc/prometheus_goyacc/model_textparse_promlex.l": 15,
-      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": 22
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": 0,
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": 0,
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": 0
     },
     "yacc/sqlite_lemon": {
       "yacc/sqlite_lemon/LICENSE.md": 0,

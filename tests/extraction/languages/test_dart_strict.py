@@ -54,7 +54,6 @@ _DART_SIMPLE_CASES = [
     ("io", "File('test.txt').readAsStringSync();", "var filed = true;"),
     ("ipc_rpc_bridges", "Isolate.spawn(entryPoint, message);", "foo.spawn();"),
     ("listeners", "emitter.on('event', cb);", "onEvent(cb);"),
-    ("macros", "@JsonSerializable()", "final x = 'JsonSerializable';"),
     ("memory_alloc", "malloc.allocate(10);", "foo.allocate(10);"),
     ("ownership", "// Author: Jane Doe", "// Authorized by Jane Doe"),
     ("panics_and_aborts", "throw Exception('err');", "foo.throwException();"),

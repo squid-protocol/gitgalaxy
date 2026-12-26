@@ -51,6 +51,9 @@ that carry a rule (the rest record `None`, a contract-level absence).
 | `sync_locks` | 53 / 26 | 1227 | 5 | `go` 10.9/file `Lock`; `scala` `synchronized`; `zig` `lock`; `agc_assembly` `INHINT` |
 | `concurrency` | 53 / 26 | 4331 | 2 | `typescript` 21.4/file `Promise`; `swift` `async`; `dart` `Timer`; `agc_assembly` `ENDOFJOB` |
 
+livecode `sync_locks` is `None` (#12095): `lock screen` / `lock messages` / `lock errordialogs` suspend redraws,
+messages and dialogs, not threads.
+
 ## Contradictions found (listed, not fixed)
 
 | signal | language | what the rule counts | reads the sentence? |

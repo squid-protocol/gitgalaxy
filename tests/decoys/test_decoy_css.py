@@ -40,7 +40,6 @@ def _hits(family: str, src: str) -> int:
 CSS_FAMILIES: dict[str, str] = {
     "api": ":root { --brand-color: #0055ff; }",
     "branch": "@media (min-width: 600px) { .card { width: 50%; } }",
-    "closures": ".btn { &:hover { color: white; } }",
     "events": "@scroll-timeline page-scroll { source: auto; }",
     "globals": "body { margin: 0; }",
     "high_risk_execution": ".legacy { width: expression(document.body.clientWidth); }",

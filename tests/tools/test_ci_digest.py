@@ -80,6 +80,25 @@ def test_triage_infra_flake_dirty(monkeypatch):
     assert cd.triage("action_required", "", [], "clean") == "real"
 
 
+@pytest.mark.parametrize(
+    ("step", "want"),
+    [
+        ("Check out repository code", "infra"),  # #12125: actions/checkout's `git fetch` hung
+        ("Set up Python 3.11", "infra"),
+        ("Run actions/checkout@0123456789abcdef", "infra"),  # a step with no `name:`
+        ("Run gradle/actions/setup-gradle@0123456789abcdef", "infra"),
+        ("Run tests", "real"),
+        ("Install dependencies", "real"),
+        ("Run python -m pytest tests/setup", "real"),
+    ],
+)
+def test_only_a_hung_checkout_or_setup_step_is_infra(step, want):
+    log = f"2026-12-26T12:00:00.0000000Z ##[error]The action '{step}' has timed out after 3 minutes."
+    assert cd.triage("failure", log, []) == want
+    # the same words printed by a test are not GitHub's line
+    assert cd.triage("failure", f"AssertionError: The action '{step}' has timed out after 3 minutes.", []) == "real"
+
+
 def test_dirty_pr_says_merge_main_and_fetches_no_log():
     fetched = []
     api = fake_api([run(4, "squid-protocol.gitgalaxy", "action_required", app="squid")], mergeable_state="dirty")

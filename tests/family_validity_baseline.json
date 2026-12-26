@@ -6262,17 +6262,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "generics": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "_Generic()",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "globals": {
     "block_comment": "pass",
     "comment": "pass",
@@ -6944,17 +6933,6 @@
     "ident_boundary": "pass",
     "inline_comment": null,
     "keyword": "REDEFINES",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": null,
-    "string_counts": false
-   },
-   "regex_execution": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": "pass",
-    "inline_comment": null,
-    "keyword": "INSPECT",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
     "string_counts": false
@@ -8498,17 +8476,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "closures": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": ".btn { &:hover { color: white; } }",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "events": {
     "block_comment": "pass",
     "comment": "pass",
@@ -8907,17 +8874,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "macros": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "macro class",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "memory_alloc": {
     "block_comment": "pass",
     "comment": "pass",
@@ -9202,17 +9158,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "ECHO",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "decorators": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "SELECT 1 FROM t OPTIMIZE FOR 10 ROWS;",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -10785,17 +10730,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "error()",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "pointers": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "make_ref()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12636,17 +12570,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "inline_asm": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "foreign import ccall",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "io": {
     "block_comment": "pass",
     "comment": "pass",
@@ -12990,17 +12913,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "encapsulation": {
-    "block_comment": "leak",
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "sensitive = true",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "events": {
     "block_comment": "leak",
     "comment": "pass",
@@ -13041,17 +12953,6 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "provisioner",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "immutability_locks": {
-    "block_comment": "leak",
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "prevent_destroy = true",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -13099,17 +13000,6 @@
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
-   },
-   "macros": {
-    "block_comment": "leak",
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "name = \"${var.prefix}-app\"",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": true
    },
    "memory_alloc": {
     "block_comment": "leak",
@@ -13687,17 +13577,6 @@
     "string_comment_boundary": null,
     "string_counts": null
    },
-   "closures": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "<template shadowrootmode=\"open\"><p>hi</p></template>",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": null,
-    "string_counts": null
-   },
    "comprehensions": {
     "block_comment": "pass",
     "comment": "pass",
@@ -13760,17 +13639,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "<button hx-trigger=\"click\">Go</button>",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": null,
-    "string_counts": null
-   },
-   "generics": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "<slot name='header'></slot>",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": null,
     "string_counts": null
@@ -15787,17 +15655,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "macros": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "@OptIn",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "memory_alloc": {
     "block_comment": "pass",
     "comment": "pass",
@@ -16313,17 +16170,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "$_POST",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "sync_locks": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "lock screen",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -19723,17 +19569,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "macros": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "Macroable",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "memory_alloc": {
     "block_comment": "pass",
     "comment": "pass",
@@ -22388,17 +22223,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "decorators": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "before_action",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "dependency_injection": {
     "block_comment": "pass",
     "comment": "pass",
@@ -22439,17 +22263,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "Integer()",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "generics": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "Array[Int]",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -22527,17 +22340,6 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "addEventListener",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "macros": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "attr_accessor",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -24112,17 +23914,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "pointers": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "declare -n ref=target",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "reflection_metaprogramming": {
     "block_comment": null,
     "comment": "pass",
@@ -24455,17 +24246,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "pointers": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "memory",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "reflection_metaprogramming": {
     "block_comment": "pass",
     "comment": "pass",
@@ -24666,17 +24446,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "decorators": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "INDEXED BY",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "dependency_injection": {
     "block_comment": "pass",
     "comment": "pass",
@@ -24717,17 +24486,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "SELECT CAST(x AS INTEGER);",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "generics": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "ANY",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -24805,17 +24563,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "BEFORE x",
-    "protocol": "SOP-002-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "macros": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-spec",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "PRAGMA compile_options",
     "protocol": "SOP-002-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -26324,17 +26071,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "generics": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "List<int>",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "globals": {
     "block_comment": "pass",
     "comment": "pass",
@@ -27499,26 +27235,6 @@
     "real": 0,
     "runs": [
      "all2"
-    ],
-    "unjudged": 0
-   },
-   "generics": {
-    "audit": "run",
-    "checked_on": "85b5227109",
-    "corrected_precision": 0.94,
-    "engine": [
-     "c479ed6ee9"
-    ],
-    "n": 1,
-    "prompt": "signal-v1",
-    "protocol": "SOP-005",
-    "range95": [
-     0.207,
-     1.0
-    ],
-    "real": 1,
-    "runs": [
-     "all1"
     ],
     "unjudged": 0
    },
@@ -31521,27 +31237,6 @@
     ],
     "unjudged": 0
    },
-   "macros": {
-    "audit": "run",
-    "checked_on": "85b5227109",
-    "corrected_precision": 0.962,
-    "engine": [
-     "c479ed6ee9"
-    ],
-    "n": 9,
-    "prompt": "signal-v1",
-    "protocol": "SOP-005",
-    "range95": [
-     0.701,
-     1.0
-    ],
-    "real": 9,
-    "runs": [
-     "all1",
-     "all2"
-    ],
-    "unjudged": 0
-   },
    "reflection_metaprogramming": {
     "audit": "run",
     "checked_on": "85b5227109",
@@ -32394,27 +32089,6 @@
     ],
     "unjudged": 0
    },
-   "decorators": {
-    "audit": "run",
-    "checked_on": "85b5227109",
-    "corrected_precision": 0.29,
-    "engine": [
-     "c479ed6ee9"
-    ],
-    "n": 4,
-    "prompt": "signal-v1",
-    "protocol": "SOP-005",
-    "range95": [
-     0.046,
-     0.699
-    ],
-    "real": 1,
-    "runs": [
-     "all1",
-     "all2"
-    ],
-    "unjudged": 0
-   },
    "dependency_injection": {
     "audit": "run",
     "checked_on": "85b5227109",
@@ -32474,26 +32148,6 @@
     "runs": [
      "all1",
      "all2"
-    ],
-    "unjudged": 0
-   },
-   "generics": {
-    "audit": "run",
-    "checked_on": "85b5227109",
-    "corrected_precision": 0.94,
-    "engine": [
-     "c479ed6ee9"
-    ],
-    "n": 2,
-    "prompt": "signal-v1",
-    "protocol": "SOP-005",
-    "range95": [
-     0.342,
-     1.0
-    ],
-    "real": 2,
-    "runs": [
-     "all1"
     ],
     "unjudged": 0
    },
@@ -32615,27 +32269,6 @@
     "range95": [
      0.208,
      0.939
-    ],
-    "real": 2,
-    "runs": [
-     "all1",
-     "all2"
-    ],
-    "unjudged": 0
-   },
-   "macros": {
-    "audit": "run",
-    "checked_on": "85b5227109",
-    "corrected_precision": 0.36,
-    "engine": [
-     "c479ed6ee9"
-    ],
-    "n": 6,
-    "prompt": "signal-v1",
-    "protocol": "SOP-005",
-    "range95": [
-     0.097,
-     0.7
     ],
     "real": 2,
     "runs": [

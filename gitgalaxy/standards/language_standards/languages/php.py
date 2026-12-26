@@ -507,11 +507,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bapp\(|\bmake\(|#\[(?:Inject|Autowire)[^\]]*\]"
         ),
         # 34. macros (Preprocessor Directives / Macros)
-        # BUG FIX: `macro\s*\(`/`mixin\s*\(` both end on `(` -- the
-        # shared trailing \b only fired when a word char immediately
-        # followed the paren, e.g. `mixin(new Foo())` worked (`new`
-        # follows) but `macro("foo", ...)` didn't (a quote follows).
-        "macros": re.compile(r"\bMacroable\b|\bmacro\s*\(|\bmixin\s*\("),
+        "macros": None,  # #12095: php has no macro system; `Macroable` / `macro(` / `mixin(` register methods at run time (Laravel). Stated absence.
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": re.compile(r"\b(FFI::cast|FFI::addr|FFI::scope|FFI::new)\b"),
         # 36. memory_alloc

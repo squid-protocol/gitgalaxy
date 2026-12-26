@@ -363,6 +363,20 @@ A translator fix is never a hand edit of a port.
 - A stricter harness does not re-judge stated survivor claims: re-judge them in the same PR with
   `mutation.py run CASE --only DIR --port <det port>`. Mutant `proof/report.md` files hold NUL bytes: use `grep -a`
   (#10553).
+- `evidence.py prove` proves the case's committed port, not the det port: a new fault can pass the det sweep and still fail
+  the committed port. A failed prove writes a not-proven `evidence.json`: restore it before the next run (#11884).
+- `equivalence.py run` on a case with no committed port compares an empty skeleton and reports false differences: use
+  `det_port.py run CASE --work DIR` (#11730, #11881).
+- `det_port.py check` misses a change behind `--groups` or `--typed` only: prove those cases with
+  `det_port.py run CASES --style structured --typed --groups`. It exits 1 when ports move: read its `re-prove:` line
+  (#11803, #11861, #11908, #12028).
+- Any edit to a case directory stales its `det_sweep_coverage/<case>.json`: refresh it in the same commit. For a Db2 case:
+  `proof_sweep.py --det-only --db2-only --cases CASE --no-ratchet --skip-ledger-check --work DIR`, then
+  `det_coverage_ledger.py update DIR` (#12083).
+- A new det-port `evidence.json` for a `carddemo-*` case with no committed port needs a `MUTATION_UNREVIEWED` entry in
+  `tests/tools/test_estate_evidence.py` (#12058).
+- A proof covers only the events the harness records: run an edited-copy control per command family before claiming one
+  (#11848, #11852).
 - A red `det` where many cases say `no result (its shard did not report)` is a failed shard: read that shard's
   annotations first (they can say INFRASTRUCTURE while the shepherd digest says "real") (#10577).
 - A refusal hole reads `CALL ` plus its message and `refusal_map.json` matches it: a sibling refusal message starts with

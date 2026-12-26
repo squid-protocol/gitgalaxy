@@ -118,7 +118,6 @@ _SHELL_SIMPLE_CASES = [
     ("events", "mkfifo /tmp/pipe", "echo pipe"),
     ("dependency_injection", "command -v git", "echo git"),
     ("macros", "alias ll='ls -la'", "ll='ls -la'"),
-    ("pointers", "declare -n ref=x", "declare x=1"),
     # --- PHASE 5 ---
     ("telemetry", "logger 'message'", "true"),
     ("debug_prints", "echo 'debug info'", "true"),
@@ -626,13 +625,18 @@ def test_shell_api_contract_2730():
     assert_redos_immune(api, "export " + "-f " * 40000, timeout_sec=3.0)
 
 
-def test_shell_recall_gaps_nameref_errexit_positional_default():
-    """#9475 recall gaps: a nameref in any flag cluster, `set -o errexit|nounset`, a non-\\w positional default."""
-    pointers = SHELL_RULES["pointers"]
+def test_shell_nameref_in_any_flag_cluster_is_reflection():
+    """#9475: a nameref or indirect expansion names a variable at run time, whatever flags sit beside `n`."""
+    reflection = SHELL_RULES["reflection_metaprogramming"]
     for src in ("local -n ref=x", "declare -nx ref=x", "declare -rn ref=x", "typeset -n ref=x", "echo ${!ref}"):
-        assert pointers.search(src), src
-    for src in ("declare -a arr", "local -i n=1", "declare -x ref=x", "echo -n hi"):
-        assert not pointers.search(src), src
+        assert reflection.search(src), src
+    for src in ("declare -a arr", "local -i n=1", "declare -x ref=x", "echo -n hi", "my_declare -n ref=x"):
+        assert not reflection.search(src), src
+    assert_redos_immune(reflection, "declare -" + "n" * 100000 + "_", timeout_sec=3.0)
+
+
+def test_shell_recall_gaps_errexit_positional_default():
+    """#9475 recall gaps: `set -o errexit|nounset`, a non-\\w positional default."""
     safety = SHELL_RULES["safety"]
     for src in ("set -o errexit", "set -o nounset", "set -o pipefail", "set -e"):
         assert safety.search(src), src

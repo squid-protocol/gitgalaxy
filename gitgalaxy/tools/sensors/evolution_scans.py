@@ -133,6 +133,14 @@ def load_snapshots(db_path: Path, repo: Path) -> list[dict[str, str]]:
     ]
 
 
+def scan_time(snap: dict[str, str], repo: Path) -> int:
+    """Commit time of the commit a scan was made at."""
+    rc, out = _git_stdout(repo, "show", "-s", "--format=%ct", snap["commit"])
+    if rc != 0 or not out.strip().isdigit():
+        raise RuntimeError(f"scan commit {snap['commit'][:10]} ({snap.get('label')}) is not in {repo}")
+    return int(out.strip())
+
+
 def parse_snapshot_interval_days(spec: str) -> int:
     """Parse an interval like '3m', '90d', or '1y' into approximate days."""
     m = _INTERVAL_RE.fullmatch(spec.strip())
@@ -701,10 +709,7 @@ def scan_series(
             con.close()
 
         keys_by_q.append(keys)
-        rc_ct, ct_out = _git_stdout(repo, "show", "-s", "--format=%ct", s["commit"])
-        if rc_ct != 0 or not ct_out.strip().isdigit():
-            raise RuntimeError(f"scan commit {s['commit'][:10]} ({s.get('label')}) is not in {repo}")
-        cts.append(int(ct_out.strip()))
+        cts.append(scan_time(s, repo))
 
     first: dict[tuple[str, str], int] = {}
     for i, keys in enumerate(keys_by_q):

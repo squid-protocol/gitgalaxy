@@ -113,7 +113,6 @@ _HS_SIMPLE_CASES = [
     ("macros", "{-# LANGUAGE OverloadedStrings #-}", "{-# INLINE Foo #-}"),
     ("pointers", "peek ptr", "peeks ptr"),
     ("memory_alloc", "allocaBytes 1024 $ \\p -> f p", "allocaByted = True"),
-    ("inline_asm", 'foreign import ccall "sin" c_sin :: Double -> Double', "foreigns import"),
     ("telemetry", 'logInfo "started"', "logInformed = True"),
     ("debug_prints", 'putStrLn "debug"', 'putStrLns "debug"'),
     ("explicit_casts", "fromIntegral x", "fromIntegrals x"),

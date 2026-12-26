@@ -130,7 +130,6 @@ _KOTLIN_SIMPLE_CASES = [
     ("ssr_boundaries", "call.respond(HttpStatusCode.OK)", "call.enqueue(callback)"),
     ("events", "flow.collect { value -> use(value) }", "flow.count()"),
     ("dependency_injection", "@Inject\nlateinit var foo: Foo", "val item = repository.getById(id)"),
-    ("macros", '@Suppress("unused")', "@JvmStatic"),
     ("pointers", "val p: CPointer<IntVar>", "val p: IntArray = IntArray(5)"),
     ("memory_alloc", "memScoped { }", "val list = mutableListOf<Int>()"),
     ("telemetry", 'Log.i("tag", "message")', "Log.getName()"),

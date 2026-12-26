@@ -354,14 +354,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bSESSION_USER\b|\bSYSTEM_USER\b|\bCURRENT_USER\b",
             re.I,
         ),
-        # decorators: optimizer hints attached to the statement they tune --
-        # OPTIMIZE FOR n ROWS, the z/OS QUERYNO hint anchor, and LUW's SELECTIVITY.
-        "decorators": re.compile(
-            r"\bOPTIMIZE[ \t]+FOR[ \t]+[0-9]{1,10}[ \t]+ROWS?\b"
-            r"|\bQUERYNO[ \t]+[0-9]{1,10}\b"
-            r"|\bSELECTIVITY[ \t]+[0-9][0-9.]{0,10}\b",
-            re.I,
-        ),
+        "decorators": None,  # #12095: `OPTIMIZE FOR` / `QUERYNO` / `SELECTIVITY` tune a statement; they annotate no declaration. Stated absence.
         # generics: no parametric types (Rule 4 -- sqlite's ANY/CAST reading is not
         # a type parameter and is not copied).
         "generics": None,

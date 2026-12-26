@@ -4643,9 +4643,8 @@
         "C Struct Operations": 1
       },
       "css/gutenberg_css_modules/tabs.module.css": {
-        "Callbacks & Closures": 1,
         "Many-Argument Workhorses": 1,
-        "State Mutators": 3
+        "State Mutators": 4
       }
     },
     "css/mediawiki_resources": {
@@ -8973,9 +8972,9 @@
       },
       "livecode/livecode/installer_utilities.livecodescript": {
         "Branch-Dense Kernels": 1,
-        "Compute Cores": 8,
+        "Compute Cores": 9,
         "Defensive Guards": 5,
-        "Encapsulated Accessors": 24,
+        "Encapsulated Accessors": 23,
         "Interface Declarations": 3,
         "Many-Argument Workhorses": 16,
         "Parameter Forwarders": 2,
@@ -9105,11 +9104,11 @@
       },
       "livecode/livecode/revliburl.livecodescript": {
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 52,
+        "Compute Cores": 53,
         "Defensive Guards": 7,
         "Encapsulated Accessors": 10,
         "Interface Declarations": 12,
-        "Many-Argument Workhorses": 52,
+        "Many-Argument Workhorses": 51,
         "Parameter Forwarders": 16,
         "State Mutators": 5,
         "Type Conversions": 2
@@ -14526,11 +14525,11 @@
       },
       "solidity/openzeppelin/Governor.sol": {
         "Compute Cores": 1,
-        "Defensive Guards": 11,
+        "Defensive Guards": 13,
         "Encapsulated Accessors": 14,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 21,
-        "Type Conversions": 8
+        "Type Conversions": 6
       },
       "solidity/openzeppelin/Proxy.sol": {
         "Defensive Guards": 1,
@@ -14615,9 +14614,9 @@
         "Type Conversions": 1
       },
       "solidity/solady_utils/src_utils_LibRLP.sol": {
-        "Encapsulated Accessors": 14,
+        "Encapsulated Accessors": 13,
         "Many-Argument Workhorses": 6,
-        "State Mutators": 2
+        "State Mutators": 3
       },
       "solidity/solady_utils/src_utils_MetadataReaderLib.sol": {
         "Encapsulated Accessors": 14,
@@ -14630,9 +14629,9 @@
         "Type Conversions": 95
       },
       "solidity/solady_utils/src_utils_clz_LibRLP.sol": {
-        "Encapsulated Accessors": 15,
+        "Encapsulated Accessors": 14,
         "Many-Argument Workhorses": 5,
-        "State Mutators": 2
+        "State Mutators": 3
       },
       "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": {
         "Defensive Guards": 1,
@@ -15669,9 +15668,8 @@
       },
       "yacc/gnucobol_cobc/cobc_ppparse.y": {
         "Branch-Dense Kernels": 7,
-        "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 8,
-        "State Mutators": 38
+        "State Mutators": 39
       },
       "yacc/gnucobol_cobc/cobc_scanner.l": {
         "Many-Argument Workhorses": 6
@@ -15679,10 +15677,10 @@
     },
     "yacc/prometheus_goyacc": {
       "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": {
-        "Generic / Templated Code": 1
+        "Many-Argument Workhorses": 1
       },
       "yacc/prometheus_goyacc/model_textparse_promlex.l": {
-        "Generic / Templated Code": 1
+        "Many-Argument Workhorses": 1
       },
       "yacc/prometheus_goyacc/promql_parser_generated_parser.y": {
         "Branch-Dense Kernels": 14,

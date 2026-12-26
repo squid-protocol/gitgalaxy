@@ -1,8 +1,8 @@
 """SOP-002-v1 gap-cell decoy suite for POSIX/Bash shell (#8863).
 
 Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1)
-Covers the five code-stream families that had no decoy row before this suite: comprehensions,
-dependency_injection, pointers, safety, state_mutation. Every check runs through the real
+Covers the four code-stream families that had no decoy row before this suite: comprehensions,
+dependency_injection, safety, state_mutation. Every check runs through the real
 Prism.split_streams() + StructuralExtractor.splice() pipeline. Measurement only: no rule or
 engine change; every leak found is pinned with a strict xfail that names its issue.
 
@@ -59,7 +59,6 @@ def _xf(issue: int | None) -> list:
 SHELL_FAMILIES: dict[str, str] = {
     "comprehensions": "for i in {1..5}; do",
     "dependency_injection": "target=${1:-production}",
-    "pointers": "declare -n ref=target",
     "safety": "set -euo pipefail",
     "state_mutation": "retries=0",
 }
@@ -81,13 +80,6 @@ BRANCH_POSITIVES: dict[str, dict[str, str]] = {
         "type -p": "type -p git",
         "${1:-a-b-1}": "region=${1:-us-east-1}",
         "${1:-/path}": "dir=${1:-/tmp}",
-    },
-    "pointers": {
-        "declare -n": "declare -n ref=target",
-        "typeset -n": "typeset -n ref=target",
-        "${!": "echo ${!ref}",
-        "local -n": "local -n ref=target",
-        "declare -nx": "declare -nx ref=target",
     },
     "safety": {
         "set -e": "set -e",
@@ -255,13 +247,6 @@ _BOUNDARY: list[tuple[str, str]] = [
     ("dependency_injection", "target=${11:-production}"),
     ("dependency_injection", "target=${10:-production}"),
     ("dependency_injection", "target=${3:-production}"),
-    # pointers
-    ("pointers", "my_declare -n ref=target"),
-    ("pointers", "mydeclare -n ref=target"),
-    ("pointers", "declare -nx2 ref=target"),
-    ("pointers", "my_typeset -n ref=target"),
-    ("pointers", "mytypeset -n ref=target"),
-    ("pointers", "declared -n ref=target"),
     # safety
     ("safety", "my_set -e"),
     ("safety", "reset -e"),
@@ -301,13 +286,6 @@ def test_shell_identifier_boundaries(family: str, src: str):
         ("dependency_injection", "type -t git"),
         ("dependency_injection", "target=${1:=production}"),
         ("dependency_injection", "target=$1"),
-        # pointers: other declare options, the background pid and shell pid are not indirection
-        ("pointers", "declare -a items"),
-        ("pointers", "declare -A table"),
-        ("pointers", "declare -x EXPORTED=1"),
-        ("pointers", "wait $!"),
-        ("pointers", "echo $$"),
-        ("pointers", "echo ${#items[@]}"),
         # safety: tracing, positional reset and disabling are not defensive; substring/alternate expansions are not defaults
         ("safety", "set -x"),
         ("safety", 'set -- "$@"'),

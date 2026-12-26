@@ -998,7 +998,12 @@ def build_report(
         out = evolution_scans.scan_series(out, snaps, internal, repo)
         last_snap = snaps[-1]
         if compute_radius:
-            out["radius"] = evolution_extras.repair_radius(internal["pairs"], internal["diff"], last_snap["db"])
+            out["radius"] = evolution_extras.repair_radius(
+                internal["pairs"],
+                internal["diff"],
+                {sha: c["ct"] for sha, c in internal["commits"].items()},
+                [(evolution_scans.scan_time(snap, repo), snap["db"]) for snap in snaps],
+            )
             if out["radius"] is None:
                 out["radius_note"] = (
                     "Not enough matched fix/cause pairs with call-graph coverage to compute repair radius."
@@ -1142,7 +1147,8 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
         action="store_true",
         help=(
             "optional (requires --db or --snapshots): compute 1-hop/2-hop/caller/callee repair radius with 95%% "
-            "bootstrap CIs against same-file similar-sized functions (cost: seconds, zero extra dependencies)"
+            "bootstrap CIs against same-file similar-sized functions, "
+            "at the scan nearest each cause, so give several scans (cost: about a second per scan, zero extra dependencies)"
         ),
     )
     p.add_argument(

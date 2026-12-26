@@ -170,7 +170,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bprovider[ \t]*=[ \t]*[A-Za-z_]\w*\.[A-Za-z_]\w*",
             re.M,
         ),
-        "macros": re.compile(r"\$\{[^}\n]{1,300}\}|%\{[^}\n]{1,300}\}"),
+        "macros": None,  # #12095: `${..}` / `%{..}` are string templates, evaluated with the expression. Stated absence.
         "pointers": None,
         "memory_alloc": re.compile(
             r"\b(?:memory_size|memory|memory_mb|ram|storage|disk_size_gb|allocated_storage|volume_size|size_gb)[ \t]*="
@@ -191,14 +191,12 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             r"\b(?:dynamodb_table|use_lockfile|lock_table|lock_timeout|lock_id|skip_lock)\b[ \t]*(?:=|\{)"
         ),
-        "immutability_locks": re.compile(
-            r"\b(?:prevent_destroy|create_before_destroy|replace_triggered_by|retain_on_delete|object_lock_\w+)[ \t]*="
-        ),
+        "immutability_locks": None,  # #12095: `prevent_destroy` / `object_lock_*` control a resource's lifecycle, not a binding. Stated absence.
         "cleanup": re.compile(
             r"\b(?:when[ \t]*=[ \t]*destroy|force_destroy|delete_on_termination|skip_final_snapshot|destroy_duration"
             r"|auto_delete|lifecycle_rule|expiration)\b"
         ),
-        "encapsulation": re.compile(r"^[ \t]*(?:nullable|sensitive|ephemeral)[ \t]*=", re.M),
+        "encapsulation": None,  # #12095: `sensitive` / `nullable` / `ephemeral` control a value's display, null and state; none hides a name. Stated absence.
         "listeners": re.compile(
             r"\b(?:aws_lb_listener\w*|aws_alb_listener\w*|google_compute_(?:forwarding_rule|global_forwarding_rule)"
             r"|azurerm_lb_rule|aws_lb_target_group\w*)\b|^[ \t]*(?:listener|ingress)[ \t]*\{",

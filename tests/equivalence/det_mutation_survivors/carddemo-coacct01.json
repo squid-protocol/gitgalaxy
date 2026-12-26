@@ -264,7 +264,7 @@
    "before": "private final Field f61_MQ_MESSAGE_DESCRIPTOR = Field.group(s_MQ_MESSAGE_DESCRIPTOR, 0, 324);",
    "after": "private final Field f61_MQ_MESSAGE_DESCRIPTOR = Field.group(s_MQ_MESSAGE_DESCRIPTOR, 0, 325);",
    "verdict": "equivalent",
-   "reason": "MQ-MESSAGE-DESCRIPTOR's group length is used only as the argument of DetMq.mqget / mqput, which turn the Field into a (bytes, offset) Ref and drop the length; the storage and offset are unchanged and the stub works on its fixed MDLEN 324, so 324 to 325 moves nothing observable",
+   "reason": "COACCT01 names MQ-MESSAGE-DESCRIPTOR only as an argument of CALL 'MQGET' / 'MQPUT' (COACCT01.cbl lines 354, 481, 518): a CALL passes the group's address and no length, so a group declared one byte longer hands the queue manager the same storage from the same start; no statement moves, initializes or compares the group itself",
    "tried": [
     "found-then-get-fails",
     "found-then-notfound-with-ids",

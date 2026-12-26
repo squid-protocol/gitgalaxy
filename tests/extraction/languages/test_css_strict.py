@@ -110,7 +110,6 @@ _CSS_SIMPLE_CASES = [
     ("doc", "/** @param --color The theme color */", "/* just a note */"),
     ("test", "[data-testid='submit'] { color: red; }", ".foo { color: red; }"),
     ("ui_framework", "display: flex; justify-content: center;", "color: red;"),
-    ("closures", ".parent {\n  & .child {\n    color: red;\n  }\n}", ".parent { color: red; }"),
     ("globals", ":root { --x: 1; }", ".foo { --x: 1; }"),
     ("scientific", "width: sqrt(100px);", "width: 100px;"),
     ("reflection_metaprogramming", "&& &", ".foo { color: red; }"),

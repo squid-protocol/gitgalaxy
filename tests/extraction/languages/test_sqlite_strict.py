@@ -52,8 +52,6 @@ _SQLITE_SIMPLE_CASES = [
     ("test", "EXPLAIN QUERY PLAN SELECT * FROM users;", "SELECT * FROM users;"),
     ("concurrency", "BEGIN EXCLUSIVE;", "BEGIN;"),
     ("globals", "SELECT * FROM sqlite_master;", "SELECT * FROM users;"),
-    ("decorators", "SELECT * FROM t INDEXED BY idx_t_x WHERE x = 1;", "SELECT * FROM t WHERE x = 1;"),
-    ("generics", "SELECT CAST(x AS INTEGER) FROM t;", "SELECT x FROM t;"),
     (
         "comprehensions",
         "SELECT ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary) FROM emp;",
@@ -72,7 +70,6 @@ _SQLITE_SIMPLE_CASES = [
     ("spec_exposure", "-- [SPEC-123] audit trail requirements", "-- normal comment"),
     ("events", "CREATE TRIGGER trg AFTER UPDATE ON t BEGIN SELECT 1; END;", "CREATE TABLE t (id INTEGER);"),
     ("dependency_injection", "SELECT load_extension('json1');", "SELECT * FROM t;"),
-    ("macros", "PRAGMA compile_options;", "PRAGMA foreign_keys = ON;"),
     ("memory_alloc", "PRAGMA mmap_size = 268435456;", "PRAGMA foreign_keys = ON;"),
     ("telemetry", "ANALYZE;", "SELECT 1;"),
     ("debug_prints", ".print 'debug'", "SELECT 1;"),
@@ -408,14 +405,12 @@ def test_sqlite_redos_immunity():
     """
     assert_redos_immune(SQLITE_RULES["args"], "VALUES (" * 20000, timeout_sec=3.0)
     assert_redos_immune(SQLITE_RULES["args"], "x IN (" * 20000, timeout_sec=3.0)
-    assert_redos_immune(SQLITE_RULES["generics"], "CAST(" * 20000, timeout_sec=3.0)
     assert_redos_immune(SQLITE_RULES["comprehensions"], "OVER (" * 20000, timeout_sec=3.0)
     assert_redos_immune(SQLITE_RULES["explicit_casts"], "CAST(" * 20000, timeout_sec=3.0)
     assert_redos_immune(SQLITE_RULES["spec_exposure"], "-- [SPEC-1 [" * 20000, timeout_sec=3.0)
 
     # Realistic-but-large inputs must still match after bounding.
     assert SQLITE_RULES["args"].search("INSERT INTO t VALUES (" + "1," * 400 + "1);")
-    assert SQLITE_RULES["generics"].search("SELECT CAST(COALESCE(a, 0) AS INTEGER);")
     assert SQLITE_RULES["comprehensions"].search("SELECT ROW_NUMBER() OVER (PARTITION BY x ORDER BY y);")
     assert SQLITE_RULES["explicit_casts"].search("SELECT CAST(json_extract(data,'$.id') AS INTEGER);")
     assert SQLITE_RULES["spec_exposure"].search("-- [SPEC-123] audit trail")
@@ -488,30 +483,6 @@ def test_sqlite_ambiguity_sweep_shared_literals_are_not_bugs():
     pragma_wal = "PRAGMA journal_mode = WAL;"
     assert ipc_rpc_bridges.search(pragma_wal)
     assert concurrency.search(pragma_wal)
-
-
-def test_sqlite_func_start_and_macros_no_collision():
-    """
-    Known ambiguity pattern from the issue template (a multi-line
-    preprocessor/macro spiral fooling func_start, as found in C++): not
-    applicable to sqlite. SQLite has no C-style textual preprocessor --
-    `macros` here maps to `PRAGMA compile_options`/
-    `sqlite_compileoption_used` (introspecting how the SQLite library
-    itself was compiled) and the `.parameter set/init` CLI bind-parameter
-    commands, none of which share any token with func_start's
-    `CREATE TRIGGER` anchor. Empirically confirmed neither
-    rule ever fires on the other's construct.
-    """
-    func_start = SQLITE_RULES["func_start"]
-    macros = SQLITE_RULES["macros"]
-
-    trigger = "CREATE TRIGGER trg AFTER UPDATE ON t BEGIN SELECT 1; END;"
-    assert func_start.search(trigger)
-    assert not macros.search(trigger)
-
-    compile_opts = "PRAGMA compile_options;"
-    assert macros.search(compile_opts)
-    assert not func_start.search(compile_opts)
 
 
 def test_sqlite_test_and_regex_execution_no_collision():

@@ -498,7 +498,7 @@ DEFINITION: dict[str, Any] = {
         # 19. decorators (Decorators / Annotations)
         "decorators": re.compile(r"\[\[\s*[" + ID_START + r":][^\]]*\s*\]\]"),
         # 20. generics (Generics / Type Parameters)
-        "generics": re.compile(r"\b_Generic\s*\([^)]*\)"),
+        "generics": None,  # #12095: `_Generic` selects an expression by type; c has no type parameters. Stated absence.
         # 21. comprehensions
         "comprehensions": None,
         # 22. scientific (Numerical / Compute Libraries)

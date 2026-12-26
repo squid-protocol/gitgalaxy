@@ -1387,7 +1387,7 @@
       "css/gutenberg_css_modules/block-theme-style.css": 0.0,
       "css/gutenberg_css_modules/button.module.css": 1.511,
       "css/gutenberg_css_modules/card.module.css": 2.188,
-      "css/gutenberg_css_modules/tabs.module.css": 1.024
+      "css/gutenberg_css_modules/tabs.module.css": -0.038
     },
     "css/mediawiki_resources": {
       "css/mediawiki_resources/COPYING": 0.0,
@@ -2783,7 +2783,7 @@
       "livecode/livecode/foreign.lcb": 0.336,
       "livecode/livecode/getstartedgetstartedstatusgroupbehavior.livecodescript": 0.0,
       "livecode/livecode/infinity.livecodescript": -0.628,
-      "livecode/livecode/installer_utilities.livecodescript": 0.94,
+      "livecode/livecode/installer_utilities.livecodescript": 0.826,
       "livecode/livecode/installeruiconfirmcardbehavior.livecodescript": 2.021,
       "livecode/livecode/installeruicustomizecardbehavior.livecodescript": 1.179,
       "livecode/livecode/installeruicustomizechangelocationbuttonbehavior.livecodescript": 2.889,
@@ -2813,7 +2813,7 @@
       "livecode/livecode/revdeploylibraryios.livecodescript": 0.214,
       "livecode/livecode/revdocsparser.livecodescript": -0.566,
       "livecode/livecode/revhtml5urllibrary.livecodescript": 1.024,
-      "livecode/livecode/revliburl.livecodescript": -0.017,
+      "livecode/livecode/revliburl.livecodescript": -0.013,
       "livecode/livecode/revsaveasandroidstandalone.livecodescript": 0.498,
       "livecode/livecode/revsaveasemscriptenstandalone.livecodescript": 0.323,
       "livecode/livecode/stdlib__arithmetic.lcb": 2.358,
@@ -4504,7 +4504,7 @@
       "solidity/openzeppelin/AccessControl.sol": 0.33,
       "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 0.239,
       "solidity/openzeppelin/ERC2771Forwarder.sol": -0.201,
-      "solidity/openzeppelin/Governor.sol": -0.886,
+      "solidity/openzeppelin/Governor.sol": -0.846,
       "solidity/openzeppelin/Proxy.sol": 1.433,
       "solidity/openzeppelin/ReentrancyGuard.sol": 1.074,
       "solidity/openzeppelin/StorageSlot.sol": 0.321
@@ -4529,10 +4529,10 @@
       "solidity/solady_utils/src_utils_Base58.sol": -0.33,
       "solidity/solady_utils/src_utils_ECDSA.sol": 0.966,
       "solidity/solady_utils/src_utils_Initializable.sol": 0.471,
-      "solidity/solady_utils/src_utils_LibRLP.sol": -0.464,
+      "solidity/solady_utils/src_utils_LibRLP.sol": -0.223,
       "solidity/solady_utils/src_utils_MetadataReaderLib.sol": -1.073,
       "solidity/solady_utils/src_utils_SafeCastLib.sol": -0.189,
-      "solidity/solady_utils/src_utils_clz_LibRLP.sol": -0.772,
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": -0.573,
       "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": 1.655
     },
     "sql": {
@@ -4974,12 +4974,12 @@
     "yacc/gnucobol_cobc": {
       "yacc/gnucobol_cobc/COPYING": 0.0,
       "yacc/gnucobol_cobc/cobc_pplex.l": -0.875,
-      "yacc/gnucobol_cobc/cobc_ppparse.y": 1.18,
+      "yacc/gnucobol_cobc/cobc_ppparse.y": 1.131,
       "yacc/gnucobol_cobc/cobc_scanner.l": -0.165
     },
     "yacc/prometheus_goyacc": {
-      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": -0.4,
-      "yacc/prometheus_goyacc/model_textparse_promlex.l": -0.415,
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": -0.842,
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": -0.901,
       "yacc/prometheus_goyacc/promql_parser_generated_parser.y": 0.686
     },
     "yacc/sqlite_lemon": {

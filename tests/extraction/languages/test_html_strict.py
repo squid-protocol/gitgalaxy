@@ -52,9 +52,7 @@ _HTML_SIMPLE_CASES = [
     ("test", 'data-testid="submit-btn"', 'id="submit-btn"'),
     ("concurrency", "<script async>", "<script>"),
     ("ui_framework", "<strong>bold</strong>", "<div>plain</div>"),
-    ("closures", '<template shadowrootmode="open">', "<template>"),
     ("decorators", "<div hidden>", "<div>"),
-    ("generics", "<slot></slot>", "<div></div>"),
     ("comprehensions", 'v-for="item in items"', "<div>"),
     ("scientific", "<svg></svg>", "<div></div>"),
     ("reflection_metaprogramming", 'onclick="doThing()"', "<div>"),
@@ -318,25 +316,6 @@ def test_html_func_start_vs_macros_no_false_collision():
     assert not macros.search(script_tag)
 
 
-def test_html_func_start_vs_generics_no_false_collision():
-    """
-    Known ambiguity pattern from the issue template (deeply nested generic
-    return types triggering catastrophic backtracking against func_start,
-    as seen in C#). html's generics maps to `<slot>` tags; func_start maps
-    to `<script`/`<style` -- distinct tag names, no overlap, and neither
-    pattern has adjacent unbounded quantifiers for a nested-slot payload to
-    exploit.
-    """
-    func_start = HTML_RULES["func_start"]
-    generics = HTML_RULES["generics"]
-
-    slot_tag = '<slot name="header"></slot>'
-    assert generics.search(slot_tag)
-    assert not func_start.search(slot_tag)
-
-    assert_redos_immune(generics, "<slot " + 'a="b" ' * 20000, timeout_sec=3.0)
-
-
 def test_html_dead_code_and_macros_rely_on_unstripped_comments():
     """
     Documents the interaction with issue #733 (html's lexical_family is
@@ -430,7 +409,6 @@ _HTML_SINGLE_QUOTE_TARGETS = [
     ("doc", "<meta name='description' content='hi'>", '<meta name="description" content="hi">'),
     ("concurrency", "<img loading='lazy'>", '<img loading="lazy">'),
     ("ui_framework", "<div class='flex'>", '<div class="flex">'),
-    ("closures", "<template shadowrootmode='open'>", '<template shadowrootmode="open">'),
     ("decorators", "<div hx-get='/x'>", '<div hx-get="/x">'),
     ("reflection_metaprogramming", "<div style='color:red'>", '<div style="color:red">'),
     ("import", "<script type='module'>", '<script type="module">'),
@@ -587,7 +565,6 @@ _HTML_ADVERSARIAL_CASES = [
     ("io", "<a>", "<a-link>"),
     ("api", "<slot>", "<slot-custom>"),
     ("dead_code", "<!-- <div> -->", "<!-- <div-custom> -->"),
-    ("generics", "<slot>", "<slot-custom>"),
     ("scientific", "<math>", "<math-custom>"),
     ("_dependency_capture", '<script src="a.js"></script>', '<script-custom src="a.js"></script>'),
     # Spaces before the `>`

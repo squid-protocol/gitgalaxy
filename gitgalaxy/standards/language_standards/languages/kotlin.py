@@ -480,7 +480,7 @@ DEFINITION: dict[str, Any] = {
             r"@(?:Inject|Module|Provides|Binds|HiltViewModel|AndroidEntryPoint|Component|Autowired)|(?:koin|get|inject)\(\)"
         ),
         # 34. macros (Preprocessor Directives / Macros)
-        "macros": re.compile(r"@(?:OptIn|RequiresOptIn|Suppress|SuppressWarnings)\b"),
+        "macros": None,  # #12095: kotlin has no macro system; `@Suppress` / `@OptIn` are annotations, which `decorators` counts. Stated absence.
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         # Kotlin/Native FFI boundaries.
         "pointers": re.compile(r"\b(?:CPointer|COpaquePointer|CFunction|CValue|CPointed)\b"),

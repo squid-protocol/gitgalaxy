@@ -357,6 +357,7 @@ def test_a_call_through_an_alias_gains_the_function_it_names():
         ("EXPORT(char *)\nlabel(void)\n{\n", ["label"]),
         ("    LOCK(x)\n    guard(y) {\n", []),
         ("IF(x)\nfoo(y) {\n", []),
+        ("COMPARATOR(time)\nCOMPARATOR(name)\n\nstatic int f(void)\n{\n", ["f"]),
     ],
 )
 def test_c_macro_as_the_whole_return_type(head, names):

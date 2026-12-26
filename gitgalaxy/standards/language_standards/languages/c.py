@@ -253,7 +253,14 @@ DEFINITION: dict[str, Any] = {
             # #11127: a function-like macro can BE the whole return type (`API(int)` above `main(void)`). Column 0 and
             # ALL-CAPS only: an indented `LOCK(x)` in a body is a statement, not the head of a definition.
             r"(?:(?<![^\n])(?!(?:IF|FOR|WHILE|SWITCH)\b)[A-Z][A-Z0-9_]{1,40}[ \t]*\([A-Za-z0-9_ \t*,]{0,80}\)"
-            r"[ \t]*\n?[ \t]*|(?:["
+            r"[ \t]*\n?[ \t]*"
+            # The name it types must follow at once and open a body: else a run of macro calls (`CMP(time)` ...) swallows
+            # the next definition's head.
+            r"(?=["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*[ \t]*\((?:[^)(]|\([^)(]{0,80}\)){0,600}\)\s*(?:\{|BEGIN\b))|(?:["
             + ID_START
             + r"]["
             + ID_CONTINUE

@@ -1,9 +1,9 @@
 # SOP-005: Model-Judged Hit Audit on Real Code (#8863)
 
-**Protocol ID:** `SOP-005` (version `SOP-005-v3`; amended 2026-12-10 and 2026-12-25, see section 10; justification in section 9)
+**Protocol ID:** `SOP-005` (version `SOP-005-v4`; amended 2026-12-10 and 2026-12-25, see section 10; justification in section 9)
 **Runner:** `radar.py` in the local-llm-eval suite (`collect-all` → `judge` → `report` → `audit`); wrapper `run_radar_all.sh`
 **Predecessors:** `SOP-001`/`SOP-002` (decoys: false hits on code written for the test), `SOP-004` (planted constructs)
-**Status:** draft. Amendment 2 (v3) is awaiting its two independent reviews. v2 was amended after independent review (the review in the appendix of `docs/agents/sop-005-006-justification.md`). The first run, `all1` (2026-12-10, filed
+**Status:** draft. Amendment 2 (v3) was reconciled with its two independent reviews; Amendment 3 (v4) is awaiting its own. v2 was amended after independent review (the review in the appendix of `docs/agents/sop-005-006-justification.md`). The first run, `all1` (2026-12-10, filed
 as #10796), predates v2. Its raw rates are kept; its corrected rate is given in section 4.
 
 > The runner lives in the owner's local-llm-eval suite (`~/Projects/local-llm-eval`, local only); the suite commit holding each run is recorded in `docs/agents/sop-005-006-justification.md`.
@@ -101,6 +101,55 @@ and is a stated limit.
 
 **What the judge does not know.** Where the contract is ambiguous (is Rust `const` a lock? is a first assignment a mutation?),
 its verdict is a reading, not a ruling. Section 6 sends those questions to the owner.
+
+## 4a. Claude as judge (v4)
+
+The local judge does not pass the gates on every language: on 2026-12-25 it failed them on Python and on the mainframe set,
+with and without the owner's rulings and language notes (`a_fa` 0.64 and 0.72 on the mainframe, gate 0.90). For a language
+whose local-judge audit has failed, **Claude may be the judge** (C1).
+
+- **Judge** (C2): the model ID is recorded. Hits are shuffled into batches of at most 100. Each batch goes to a fresh agent
+  that reads only its items, the rulings and the language notes: no engine rule, no repository, no other verdict. It labels
+  each line by reading it, with a one-sentence reason.
+- **Standard** (C4): the contract sentence plus the owner's rulings. The auditor gets the rulings too. Language notes are
+  written without sight of any hit or result, and go to the judge only.
+- **Audit by a person** (C3): the owner, or someone the owner names, labels a blind sample of 30 `false_alarm` and 30 `real`
+  verdicts (at least 20 per side), seeing neither the verdicts nor the reasons. The gates of section 5 apply unchanged. **A
+  second model, Claude or local, does not satisfy this**: a Claude auditor shares the judge's blind spots.
+- **Until the audit passes** (C5): no cell is put on the chart or filed, and no cell number is quoted. A run's total may be
+  recorded, marked **provisional, unaudited**.
+- **On the chart** (C6): the same amber and grey rules as section 6, with `judge` recorded for each cell and named on its
+  card. A per-language `a_fa` and `m_real` needs that language's own 20 per side.
+- **Limits** (C7): one reader, so no measure of agreement between people; the owner's audit is small; and the mainframe
+  rulings were made after the first run's disagreements had been seen.
+
+### Mainframe rulings (owner, 2026-12-25)
+
+| Family | Ruling |
+|---|---|
+| `api` | a cataloged JCL `PROC`, a CICS `DEFINE` and a BMS mapset are visible outside the file and count; an in-stream `PROC` does not |
+| `panics_and_aborts` | COBOL `GOBACK` and `STOP RUN` are normal endings, not sites; `EXEC CICS ABEND` and `CEE3ABD` are |
+| `safety_bypasses` | CICS `NOHANDLE` is a site, even when `EIBRESP` is checked afterwards |
+| `ipc_rpc_bridges` | `EXEC CICS LINK` is not a site unless it names a remote system |
+| `globals` | a JCL `SET` symbol is a site; a `JOBLIB` statement is not |
+
+The `panics_and_aborts` ruling is not yet in the engine: the COBOL rule still counts `STOP RUN`, `EXIT PROGRAM` and `GOBACK`
+(`EXIT PROGRAM` has not been ruled on).
+
+### Record: what happened when the audit was expanded (2026-12-25)
+
+Sampled lines right (one line per file per family, up to 15 per cell, so cells weigh roughly equally; this is not a share of
+all hits in a code base):
+
+| Set | Judge | Lines right | Status |
+|---|---|---|---|
+| 12 mainstream languages, run `all1` | local | 85% raw, 81% corrected | audit passed; judged with the old hit marker |
+| 12 mainstream languages, run `all2` | local | 84% raw and corrected | audit passed; judged with the old hit marker |
+| **Legacy and mainframe (COBOL, JCL, HLASM, REXX, Db2 SQL, BMS, CSD), run `mf2-claude`** | Claude | **431 of 676 = 64%** (95% about 60-67%) | **provisional, unaudited** |
+
+By language, legacy set: BMS 30/30, REXX 88/109 (81%), HLASM 13/18 (72%), JCL 76/107 (71%), CSD 16/24 (67%), COBOL 191/356
+(54%), Db2 SQL 17/32 (53%). The judge agreed with 98 of 100 earlier blind Claude labels on the same run, which shows it is
+consistent, not that it is right. The corpus is six CICS sample estates and the crucible's mainframe folders.
 
 ## 5. Procedure
 
@@ -232,3 +281,16 @@ Survivors look better than what was dropped (raw false-alarm rate about 12% agai
 so surviving cells are never averaged into a language or overall figure.
 
 The first chart data is all1 and all2 pooled, Python withheld, no cell with 30 lines, so all are grey outlines.
+
+**Amendment 3 (2026-12-25), v3 → v4,** owner ruling; two independent reviews pending:
+
+| # | Change | Why |
+|---|---|---|
+| C1 | Claude may judge a language whose local-judge audit failed | The local judge failed the gates on Python and the mainframe set |
+| C2 | Judge model recorded; fresh blind batches of at most 100 | Reproducibility, and no judge sees another's labels |
+| C3 | The audit of a Claude judge is done by a person | A Claude auditor is not independent of a Claude judge |
+| C4 | Owner rulings are part of the standard for judge and auditor | The judge had not been shown rulings that already existed |
+| C5 | Nothing published before the audit passes | Same bar as the local judge |
+| C6 | Cells record which judge produced them | The two judges are not interchangeable |
+| C7 | Limits stated | |
+

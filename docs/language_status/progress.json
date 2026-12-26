@@ -1,5 +1,5 @@
 {
- "commit": "b1195fd7f",
+ "commit": "ffdbf80c0",
  "components": {
   "capabilities": {
    "groups": [
@@ -892,7 +892,7 @@
      "closed": 28,
      "closed_caught": 6349,
      "closed_survived": 4985,
-     "equivalent": 5826,
+     "equivalent": 5833,
      "l5": 28,
      "measured": 42,
      "mutants": 75064,
@@ -902,7 +902,7 @@
      "sampled": 14334,
      "sampled_pct": 19.1,
      "survived": 5818,
-     "unreachable": 622
+     "unreachable": 623
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3323,
@@ -1031,7 +1031,7 @@
     "closed": 49,
     "closed_caught": 9974,
     "closed_survived": 9638,
-    "equivalent": 13431,
+    "equivalent": 13438,
     "l5": 49,
     "measured": 92,
     "mutants": 137858,
@@ -1041,7 +1041,7 @@
     "sampled": 39771,
     "sampled_pct": 28.8,
     "survived": 19916,
-    "unreachable": 1953
+    "unreachable": 1954
    }
   },
   "mutation": {
@@ -1357,7 +1357,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-25T23:54:53Z",
+  "as_of": "2026-12-26T00:33:16Z",
   "core": {
    "closed": 305,
    "open": 14,
@@ -1465,9 +1465,9 @@
     "total": 206
    },
    {
-    "closed": 89,
+    "closed": 90,
     "number": 12,
-    "open": 2,
+    "open": 1,
     "title": "Yes, but can it go faster...?",
     "total": 91
    },

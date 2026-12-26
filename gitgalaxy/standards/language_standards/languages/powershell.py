@@ -236,6 +236,8 @@ DEFINITION: dict[str, Any] = {
     "identifier_case": "insensitive",
     # #10718: a module or namespace name holds dots (`Az.Accounts`, `System.Text`); they never separate a path.
     "dots_are_part_of_the_name": True,
+    # #10716: the capture groups holding a literal path under `$PSScriptRoot`.
+    "import_script_dir_groups": ("dir_sq", "dir_dq", "dir_bare"),
     "rules": {
         # Epic #3264: PowerShell commands (statement/pipeline/RHS/subexpression) + .NET method/static calls
         "calls_out": _PS_CALLS_OUT,
@@ -579,7 +581,13 @@ DEFINITION: dict[str, Any] = {
         # one (`using namespace System`) must not bind a `System.ps1`. Likewise `using assembly <bare name>`;
         # an assembly path or dotted name is still recorded.
         "_dependency_capture": re.compile(
-            r"^[ \t]*(?:Import-Module|using[ \t\n]+(?:module|assembly"
+            # #10716: `. (Join-Path $PSScriptRoot 'x.ps1')` / `Import-Module (Join-Path $PSScriptRoot 'x.psm1')`: a
+            # literal child of the script's own directory. Any other base is unknown and is left alone.
+            r"^[ \t]*(?:\.|(?:Import-Module|ipmo)(?:[ \t]+-(?:Name|Force|Global|DisableNameChecking)\b){0,4})"
+            r"[ \t]*\([ \t]*Join-Path[ \t]+(?:-Path[ \t]+)?\$\{?PSScriptRoot\}?[ \t]+(?:-ChildPath[ \t]+)?"
+            r"(?:'(?P<dir_sq>[^'\n$*?]+)'|\"(?P<dir_dq>[^\"\n$`*?]+)\""
+            r"|(?P<dir_bare>[^\s'\"()$`*?;-][^\s'\"()$`*?;]*))[ \t]*\)"
+            r"|^[ \t]*(?:Import-Module|using[ \t\n]+(?:module|assembly"
             r"(?![ \t\n]+(?:'[\w-]+'|\"[\w-]+\"|[\w-]+(?=[\s;#]|$)))))[ \t\n]+"
             r"(?:'([^'\n]+)'|\"([^\"\n]+)\"|([^'\"\s;]+))"
             r"|^[ \t]*\.[ \t\n]+"

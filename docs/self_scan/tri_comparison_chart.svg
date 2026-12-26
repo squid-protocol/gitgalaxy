@@ -16,7 +16,7 @@
 </style>
 <rect class="surface" x="0" y="0" width="812" height="2906"/>
 <text class="title" x="16" y="20">GitGalaxy Structural Extraction: Tri-Comparison vs. Tree-sitter and ctags</text>
-<text class="subtitle" x="16" y="36">2026-12-25 &#183; tree-sitter-language-pack 1.29.0 &#183; Universal Ctags 5.9.0 &#183; language-crucible v1.9.0 &#183; source: tests/tools/tri_comparison_chart.py</text>
+<text class="subtitle" x="16" y="36">2026-12-26 &#183; tree-sitter-language-pack 1.29.0 &#183; Universal Ctags 5.9.0 &#183; language-crucible v1.9.0 &#183; source: tests/tools/tri_comparison_chart.py</text>
 <text class="scope-note" x="16" y="52">No tool is ground truth. Found-count panels are unranked raw counts (no badge) -- a shared "how many are real" denominator turned out as</text>
 <text class="scope-note" x="16" y="64">corruptible as any one tool's own noise. Precision is each tool's own claims vs. what another tool corroborated.</text>
 <text class="scope-note" x="16" y="76">Bar groups vary 1-3 by language's tool coverage -- order is always GitGalaxy, tree-sitter, ctags. css/html class panels are out of scope by</text>
@@ -804,19 +804,19 @@
 <rect class="stripe" x="16" y="1554" width="780" height="44"/>
 <text class="lang-label" x="20" y="1579.5">kotlin</text>
 <rect class="bar-track" x="154" y="1559" width="88" height="34" rx="2"/>
-<rect x="154" y="1559" width="55.7" height="10" rx="2" fill="#2a78d6"/>
+<rect x="154" y="1559" width="55.5" height="10" rx="2" fill="#2a78d6"/>
 <text class="bar-value-label" x="198.0" y="1567">246*</text>
-<rect x="154" y="1571" width="55.7" height="10" rx="2" fill="#eb6834"/>
+<rect x="154" y="1571" width="55.5" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="198.0" y="1579">246*</text>
 <rect x="154" y="1583" width="88.0" height="10" rx="2" fill="#1baf7a"/>
-<text class="bar-value-label" x="198.0" y="1591">389*</text>
+<text class="bar-value-label" x="198.0" y="1591">390*</text>
 <rect class="bar-track" x="286" y="1559" width="88" height="34" rx="2"/>
 <rect x="286" y="1559" width="69.8" height="10" rx="2" fill="#2a78d6"/>
 <text class="bar-value-label" x="330.0" y="1567">195/246*</text>
 <rect x="286" y="1571" width="69.8" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="330.0" y="1579">195/246*</text>
-<rect x="286" y="1583" width="39.1" height="10" rx="2" fill="#1baf7a"/>
-<text class="bar-value-label" x="330.0" y="1591">173/389*</text>
+<rect x="286" y="1583" width="39.0" height="10" rx="2" fill="#1baf7a"/>
+<text class="bar-value-label" x="330.0" y="1591">173/390*</text>
 <rect class="bar-track" x="418" y="1559" width="88" height="34" rx="2"/>
 <rect x="418" y="1559" width="88.0" height="10" rx="2" fill="#2a78d6"/>
 <text class="bar-value-label" x="462.0" y="1567">128*</text>

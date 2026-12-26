@@ -48,7 +48,6 @@ _YACC_SIMPLE_CASES = [
     ("doc", "/** @param x the lookahead token */", "/* just a comment */"),
     # --- PHASE 3 ---
     ("globals", "yylval.ival = 5;", "int x = 5;"),
-    ("generics", "%type <expr> assignment\n", "%type expr\n"),
     ("reflection_metaprogramming", "%%\n", "int x;\n"),
     ("import", '#include "parser.h"\n', "int x;\n"),
     ("_dependency_capture", '#include "parser.h"\n', "int x;\n"),
@@ -241,7 +240,6 @@ def test_yacc_redos_immunity():
     assert_redos_immune(YACC_RULES["pointers"], "= *" + " " * 100000, timeout_sec=2.0)
     assert_redos_immune(YACC_RULES["cleanup"], "free" + " " * 100000, timeout_sec=2.0)
     assert_redos_immune(YACC_RULES["func_start"], "a" * 100000, timeout_sec=2.0)
-    assert_redos_immune(YACC_RULES["generics"], "<" + "a" * 100000, timeout_sec=2.0)
     assert_redos_immune(YACC_RULES["dead_code"], "//" + " " * 100000, timeout_sec=2.0)
     assert_redos_immune(YACC_RULES["structural_boundaries"], "%token " * 20000, timeout_sec=2.0)
     assert_redos_immune(YACC_RULES["api"], "%define " * 20000, timeout_sec=2.0)
@@ -257,7 +255,6 @@ def test_yacc_redos_immunity():
     assert YACC_RULES["pointers"].search("x = *ptr;")
     assert YACC_RULES["cleanup"].search("free(ptr);")
     assert YACC_RULES["func_start"].search("expr:\n")
-    assert YACC_RULES["generics"].search("%type <val> expr")
 
 
 def test_yacc_explicit_casts_and_pointers_no_false_collision():
@@ -334,31 +331,6 @@ def test_yacc_func_start_and_macros_no_collision():
     grammar_rule = "expr:\n    expr '+' term\n    ;\n"
     assert func_start.search(grammar_rule)
     assert not macros.search(grammar_rule)
-
-
-def test_yacc_func_start_and_generics_no_collision():
-    """
-    Known ambiguity pattern from the issue template (func_start vs
-    generics, previously found in C# via deeply nested generic return
-    types): checked and confirmed not applicable to yacc. `generics`
-    anchors on the `<identifier>` shape used by `%type <val>` union-tag
-    declarations; `func_start` anchors on `identifier:` at line start.
-    These are disjoint textual shapes with no shared literal token.
-    Empirically confirmed no overlap, and no catastrophic backtracking
-    from a deeply-repeated `<` payload either.
-    """
-    func_start = YACC_RULES["func_start"]
-    generics = YACC_RULES["generics"]
-
-    type_decl = "%type <expr> assignment\n"
-    assert generics.search(type_decl)
-    assert not func_start.search(type_decl)
-
-    grammar_rule = "assignment:\n    ID '=' expr\n    ;\n"
-    assert func_start.search(grammar_rule)
-    assert not generics.search(grammar_rule)
-
-    assert_redos_immune(generics, "<" * 100000, timeout_sec=2.0)
 
 
 def test_yacc_spec_exposure_nested_bracket_not_a_realistic_construct():

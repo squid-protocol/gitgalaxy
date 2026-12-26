@@ -211,7 +211,7 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(r"\b(?:gen_event:\w+|gen_statem:\w+|handle_event|handle_info|handle_cast|handle_call)\b"),
         "dependency_injection": re.compile(r"\b(?:meck:(?:new|expect)|application:get_env)\("),
         "macros": re.compile(r"\?[A-Z_][A-Z0-9_]*|^-define[ \t]*\(", re.M),
-        "pointers": re.compile(r"\b(?:erlang:(?:make_ref|ref_to_list)|enif_\w+)\b|\bmake_ref\("),
+        "pointers": None,  # #12095: `make_ref()` returns a unique token and `enif_*` are C API names; erlang has no addresses. Stated absence.
         "memory_alloc": re.compile(r"\b(?:ets:new|binary:copy|array:new|erlang:garbage_collect)\("),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         "telemetry": re.compile(r"(?:\b(?:logger:\w+|error_logger:\w+|telemetry:execute|lager:\w+)|\?LOG_\w+)\b"),

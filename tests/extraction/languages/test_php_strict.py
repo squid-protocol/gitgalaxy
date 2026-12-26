@@ -89,7 +89,6 @@ _PHP_SIMPLE_CASES = [
     ("ssr_boundaries", "new JsonResponse($data);", "new ArrayObject($data);"),
     ("events", "dispatchEvent($event);", "sendEvent($event);"),
     ("dependency_injection", "app();", "application();"),
-    ("macros", "Macroable;", "trait Foo {}"),
     ("pointers", 'FFI::cast("int", $x);', "FFI::free($ptr);"),
     ("memory_alloc", "new Foo();", "clone $foo;"),
     ("telemetry", "Log::info('msg');", "Log::channel('slack');"),
@@ -262,10 +261,10 @@ def test_php_dead_code_line_comment_keyword_regression():
     assert not pattern.search("functional programming is neat")
 
 
-def test_php_dependency_injection_macros_telemetry_time_empty_args_regression():
+def test_php_dependency_injection_telemetry_time_empty_args_regression():
     """
     Regression test for a cluster of the same shape: `app\\(`/`make\\(`
-    (dependency_injection), `macro\\s*\\(`/`mixin\\s*\\(` (macros),
+    (dependency_injection),
     `logger\\(` (telemetry), `time\\s*\\(`/`date\\s*\\(`
     (time_date_logic), `go\\(` (concurrency), and `mock\\(`/`fake\\(`
     (test_skip) all end on `(` -- the shared trailing \\b only fired
@@ -275,7 +274,6 @@ def test_php_dependency_injection_macros_telemetry_time_empty_args_regression():
     """
     assert PHP_RULES["dependency_injection"].search("app();"), "app() still didn't match"
     assert PHP_RULES["dependency_injection"].search("make();")
-    assert PHP_RULES["macros"].search('macro("foo", function () {});'), 'macro("...") still didn\'t match'
     assert PHP_RULES["telemetry"].search("logger()->info('message');"), "logger()->info(...) still didn't match"
     assert PHP_RULES["time_date_logic"].search("time();"), "time() still didn't match"
     assert PHP_RULES["time_date_logic"].search('date("Y-m-d");')

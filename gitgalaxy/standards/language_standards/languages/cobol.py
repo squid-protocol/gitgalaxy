@@ -948,9 +948,7 @@ DEFINITION: dict[str, Any] = {
             # #2990: EXEC CICS TRANSFORM DATATOXML / XMLTODATA / DATATOJSON / JSONTODATA.
             r"(?i)\b(UNSTRING|STRING|JSON\s+PARSE|JSON\s+GENERATE|XML\s+PARSE|XML\s+GENERATE|EXEC\s+CICS\s+TRANSFORM)\b"
         ),
-        "regex_execution": re.compile(
-            r"(?i)\b(INSPECT|TALLYING|REPLACING)\b"
-        ),  # COBOL's hardware-level string manipulation engine
+        "regex_execution": None,  # #12095: `INSPECT` / `TALLYING` / `REPLACING` do literal substring work, which the contract excludes; cobol has no regex. Stated absence.
         # BUG FIX (severe ReDoS): `\s+.*\s+FROM` has three adjacent
         # quantifiers whose character sets overlap (`.` matches
         # whitespace too), so the engine can partition the space between

@@ -307,8 +307,8 @@ DEFINITION: dict[str, Any] = {
         "dependency_injection": None,
         # 34. macros: Preprocessor Hooks. (Solidity lacks macros).
         "macros": None,
-        # 35. pointers: Memory Map. Explicit storage vs memory pointer semantics.
-        "pointers": re.compile(r"\b(memory|storage|calldata)\b"),
+        # 35. pointers
+        "pointers": None,  # #12095: `memory` / `storage` / `calldata` are data-location keywords, not address syntax. Stated absence.
         # 36. memory_alloc: Explicit heap generation inside arrays or structs.
         "memory_alloc": re.compile(r"\b(new)\b"),
         # 37. inline_asm: Bare Metal Yul integration.
@@ -347,9 +347,7 @@ DEFINITION: dict[str, Any] = {
         # and `require(msg.sender == ...)` is safety's require.
         "auth_middleware": re.compile(r"\b(?:onlyRole|hasRole|grantRole|revokeRole|renounceRole|_checkRole)[ \t]*\("),
         "serialization_parsing": re.compile(r"\b(abi\.encode|abi\.encodePacked|abi\.decode)\b"),
-        "regex_execution": re.compile(
-            r"\b(keccak256\s*\(\s*abi\.encodePacked)\b"
-        ),  # Hashes are used instead of regex for complex string matching
+        "regex_execution": None,  # #12095: solidity has no regex; `keccak256(abi.encodePacked` is a hash. Stated absence.
         "time_date_logic": re.compile(r"\b(block\.timestamp|now|\d+\s+(?:days|weeks|years|hours|minutes))\b"),
         # BUG FIX: `.call{value:` and `emit\s+[A-Z]` were both inside the
         # shared \b(...)\b wrapper.

@@ -51,7 +51,6 @@ _SOLIDITY_SIMPLE_CASES = [
     ("fragile_debt", "// HACK: workaround for reentrancy", "// this approach is a bit hacky"),
     ("spec_exposure", "// ERC-20 compliant", "ERC721 compliant"),
     ("events", "emit Transfer(from, to, amount);", "eventuallySettled = true;"),
-    ("pointers", "uint256[] memory arr;", "memoryPoolSize = 5;"),
     ("memory_alloc", "new uint256[](10);", "renewed = true;"),
     ("inline_asm", "assembly { let x := 1 }", "assemblyLine = 5;"),
     ("telemetry", 'console.log("debug");', "consoleWidget.render();"),
@@ -63,7 +62,6 @@ _SOLIDITY_SIMPLE_CASES = [
     ("cleanup", "delete balances[msg.sender];", "deletedAt = block.timestamp;"),
     ("encapsulation", "uint256 private secret;", "privatelyOwned = true;"),
     ("serialization_parsing", "abi.encode(a, b);", "abi.encodeWithSignature('foo()');"),
-    ("regex_execution", "keccak256(abi.encodePacked(a, b));", "keccak256(data);"),
     ("time_date_logic", "uint256 x = block.timestamp + 1 days;", "blockNumber = block.number;"),
     ("ipc_rpc_bridges", "target.delegatecall(data);", "target.call(data);"),
     # --- Issue #1072: signature keys with zero _SIMPLE_CASES coverage ---
@@ -282,21 +280,6 @@ def test_solidity_ambiguity_sweep_shared_literals_are_not_bugs():
     assert not class_start.search(commented_contract), "class_start incorrectly matched a commented-out contract"
 
 
-def test_solidity_explicit_casts_and_pointers_no_false_collision():
-    """
-    Known ambiguity check from the issue template: explicit_casts (value
-    type casting) and pointers (memory/storage/calldata location
-    keywords) don't share tokens and correctly co-fire independently on
-    the same declaration when both are actually present.
-    """
-    casts = SOLIDITY_RULES["explicit_casts"]
-    pointers = SOLIDITY_RULES["pointers"]
-    assert casts.search("uint256(x);")
-    assert not casts.search("uint256 memory x;"), "explicit_casts incorrectly matched a memory location keyword"
-    assert pointers.search("uint256 memory arr;")
-    assert not pointers.search("uint256(x);"), "pointers incorrectly matched an explicit cast"
-
-
 def test_solidity_return_not_counted_as_branch_regression():
     """#2545: `return` must not phantom-count as a branch -- no checked sibling
     language counts bare return. Moved to structural_boundaries (not just deleted,
@@ -348,3 +331,10 @@ def test_solidity_doc_block_redos_immune_regression():
     """#2672 ReDoS probes: unterminated `/**` and a very long unterminated `///` line must fail closed quickly."""
     assert_redos_immune(SOLIDITY_RULES["doc"], "/**" + "x" * 200000, timeout_sec=3.0)
     assert_redos_immune(SOLIDITY_RULES["doc"], "///" + "x" * 200000, timeout_sec=3.0)
+
+
+def test_solidity_data_location_keyword_is_not_a_cast():
+    """`memory` / `storage` / `calldata` after a type name declare a location; only `uint256(x)` converts."""
+    casts = SOLIDITY_RULES["explicit_casts"]
+    assert casts.search("uint256(x);")
+    assert not casts.search("uint256 memory x;"), "explicit_casts incorrectly matched a memory location keyword"

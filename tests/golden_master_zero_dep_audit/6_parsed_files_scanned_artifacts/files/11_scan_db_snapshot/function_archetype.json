@@ -22783,7 +22783,7 @@
         "layer@3": "Many-Argument Workhorses",
         "media@139": "State Mutators",
         "media@163": "State Mutators",
-        "media@240": "Callbacks & Closures",
+        "media@240": "State Mutators",
         "media@54": "State Mutators"
       }
     },
@@ -35858,7 +35858,7 @@
         "installEnsureRecord@898": "Encapsulated Accessors",
         "installEnsureRegistryKey@953": "Compute Cores",
         "installExtractManifest@554": "Encapsulated Accessors",
-        "installInstrumentManifest@660": "Encapsulated Accessors",
+        "installInstrumentManifest@660": "Compute Cores",
         "installMakeExecutable@777": "Encapsulated Accessors",
         "installMakeShortcut@795": "Many-Argument Workhorses",
         "installParseManifest@563": "Many-Argument Workhorses",
@@ -36346,7 +36346,7 @@
         "ulGetFormat@457": "Many-Argument Workhorses",
         "ulGetFtpReply@4289": "Compute Cores",
         "ulGetHttp@814": "Defensive Guards",
-        "ulGetHttpHeader@1819": "Many-Argument Workhorses",
+        "ulGetHttpHeader@1819": "Compute Cores",
         "ulGotSocket@4534": "Parameter Forwarders",
         "ulHandleAuth@968": "Many-Argument Workhorses",
         "ulHostNameToAddressCallback@641": "Many-Argument Workhorses",
@@ -54293,8 +54293,8 @@
         "hashProposal@121": "Type Conversions",
         "name@99": "Parameter Forwarders",
         "onERC1155BatchReceived@696": "Defensive Guards",
-        "onERC1155Received@685": "Type Conversions",
-        "onERC721Received@674": "Type Conversions",
+        "onERC1155Received@685": "Defensive Guards",
+        "onERC721Received@674": "Defensive Guards",
         "onlyGovernance@68": "Defensive Guards",
         "proposalDeadline@191": "Parameter Forwarders",
         "proposalEta@201": "Parameter Forwarders",
@@ -54478,7 +54478,7 @@
         "reinitializer@107": "Defensive Guards"
       },
       "solidity/solady_utils/src_utils_LibRLP.sol": {
-        "_updateTail@382": "Encapsulated Accessors",
+        "_updateTail@382": "State Mutators",
         "computeAddress@46": "Many-Argument Workhorses",
         "encode@187": "Many-Argument Workhorses",
         "encode@289": "Many-Argument Workhorses",
@@ -54620,7 +54620,7 @@
         "toUint96@87": "Type Conversions"
       },
       "solidity/solady_utils/src_utils_clz_LibRLP.sol": {
-        "_updateTail@373": "Encapsulated Accessors",
+        "_updateTail@373": "State Mutators",
         "computeAddress@46": "Many-Argument Workhorses",
         "encode@187": "Many-Argument Workhorses",
         "encode@284": "Encapsulated Accessors",
@@ -64406,7 +64406,7 @@
         "replacing_list@1295": "State Mutators",
         "set_choice@713": "Many-Argument Workhorses",
         "set_directive@708": "State Mutators",
-        "set_options@896": "Generic / Templated Code",
+        "set_options@896": "State Mutators",
         "source_directive@907": "State Mutators",
         "statement@660": "State Mutators",
         "statement_list@656": "State Mutators",
@@ -64431,10 +64431,10 @@
     },
     "yacc/prometheus_goyacc": {
       "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": {
-        "c@28": "Generic / Templated Code"
+        "c@28": "Many-Argument Workhorses"
       },
       "yacc/prometheus_goyacc/model_textparse_promlex.l": {
-        "c@42": "Generic / Templated Code"
+        "c@42": "Many-Argument Workhorses"
       },
       "yacc/prometheus_goyacc/promql_parser_generated_parser.y": {
         "Args@468": "State Mutators",

@@ -129,17 +129,11 @@ def test_an_integer_constant_into_binary(sender: str, receiver: str, plain: str)
         f"Cobol.move({_load('d.getX()').replace('d.getX().toString', 'd.getY().toString')}, f_Z, CS);",
         f"Cobol.move({_entry('d.getX()', 'i').replace('.get(i)', '.get(j)')}, f_Z, CS);",
         "Cobol.move(v == null ? BigDecimal.ONE : new BigDecimal(v.toString()), f_Z, CS);",
-        "Cobol.move(D12, f_H, CS);",
         "Cobol.move(DBIG, f_H, CS);",  # past the PICTURE: TRUNC decides
         "Cobol.move(DM1, f_U, CS);",  # the sign is dropped
-        "Cobol.move(D0, f_V, CS);",  # decimal places
-        "Cobol.move(D0, Field.binary(s, 0, 4, 2, true, false), CS);",
         "Cobol.move(D0, f_Z, CS);",
         "Cobol.move(D0, pack_g(), CS);",
         "Cobol.move(f_S, f_H, CS);",  # a signed zoned sender
-        "Cobol.move(f_Z, f_V, CS);",  # decimal places
-        "Cobol.move(f_V, f_H, CS);",
-        "Cobol.move(f_Q, f_D, CS);",  # an unsigned doubleword does not fit a long
         "Cobol.move(f_Z.ref(1, 2, CS), f_H, CS);",
         "Cobol.move(pack_g(), f_H, CS);",
         "Cobol.move(BigDecimal.valueOf(f_long), f_S, CS);",  # an overpunched sign

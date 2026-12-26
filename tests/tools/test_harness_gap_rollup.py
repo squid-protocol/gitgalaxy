@@ -6,9 +6,13 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tests" / "tools"))
 
+import equivalence  # noqa: E402
+import equivalence_cics_faults as cics_faults  # noqa: E402
 import harness_gap_rollup as hgr  # noqa: E402
 
 
@@ -137,3 +141,24 @@ def test_committed_ledgers_parse(capsys):
 def test_a_mapping_note_left_open_after_dto_calls_keeps_its_cause():
     reason = "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the Number mapping."
     assert [c.key for c in hgr.CAUSES if c.matches(reason)][0] == "dto-mapping-not-asserted"
+
+
+def test_the_fw_and_timestamp_blank_notes_have_their_causes():
+    # #11415: the two committed CardDemo notes, by id, so a rewording cannot drop them back to `unclassified`.
+    causes = {(r["case"], r["id"]): r["cause"] for r in hgr.collect()}
+    assert causes[("carddemo-copaua0c", "9b64024524")] == "ims-fault-status-fw"
+    assert causes[("carddemo-copaus2c", "97b2e6ea08")] == "db2-timestamp-blank"
+
+
+@pytest.mark.parametrize("op", equivalence.DLI_FAULT_FUNCTIONS)
+def test_a_batch_fault_plan_refuses_fw_on_every_dli_call(op):
+    # #11415: IBM documents FW for Fast Path, so the injector plants it on no call.
+    with pytest.raises(ValueError, match="bad DL/I function / status"):
+        equivalence.fault_plan({"name": "fw", "plan": [{"dd": "DLI", "op": op, "status": "FW"}]})
+
+
+@pytest.mark.parametrize("op", ["SCHD", *(o for o in equivalence.DLI_FAULT_FUNCTIONS if o != "CHKP")])
+def test_a_cics_scenario_refuses_fw_on_every_dli_call(op):
+    scenario = {"name": "fw", "dli_faults": [{"op": op, "nth": 1, "status": "FW"}]}
+    with pytest.raises(cics_faults.ec.Unsupported, match="dli_fault"):
+        cics_faults.dli_fault_lines({"ims": {}}, scenario)

@@ -36,8 +36,8 @@ from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import link_readonly as LINKS
 from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import screen_digits as SCREEN
-from gitgalaxy.tools.cobol_to_java.det import zero_sign as ZERO
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
+from gitgalaxy.tools.cobol_to_java.det import zero_sign as ZERO
 from gitgalaxy.tools.cobol_to_java.det.batch_files import (  # noqa: F401 -- re-exported: tests read the family as program.<name>
     _alternate_keys,
     _keys_outside_record,

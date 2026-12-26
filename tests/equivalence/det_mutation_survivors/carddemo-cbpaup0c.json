@@ -17,12 +17,11 @@
    "line": 65,
    "before": "\"MDAgICAgICAgICAgICAgICA=\"));",
    "after": "\"XDAgICAgICAgICAgICAgICA=\"));",
-   "verdict": "harness-gap",
-   "reason": "the PRM-INFO initial image is read only when SYSIN is at end of file, and the harness cannot stage one: COBOL gets a blank line for an empty sysin and the Java runner drops it",
+   "verdict": "equivalent",
+   "reason": "1000-INITIALIZE runs ACCEPT PRM-INFO FROM SYSIN before anything reads PRM-INFO. With a card, however short, the MOVE writes all 17 bytes of the group (space padded); with no card Accept.sysin throws and no statement after it reads PRM-INFO, IBM leaving the target undefined there. So the initial image with its first character changed is never seen.",
    "tried": [
-    "blank-card",
-    "no-detail-summary-delete",
-    "thousandth-checkpoint"
+    "empty-card-record",
+    "short-card-one-digit"
    ]
   },
   {
@@ -119,12 +118,11 @@
    "line": 154,
    "before": "System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length);",
    "after": "/* System.arraycopy(IMAGE_s_PRM_INFO, 0, s_PRM_INFO.bytes, 0, IMAGE_s_PRM_INFO.length); */",
-   "verdict": "harness-gap",
-   "reason": "the PRM-INFO initial image is read only when SYSIN is at end of file, and the harness cannot stage one: COBOL gets a blank line for an empty sysin and the Java runner drops it",
+   "verdict": "equivalent",
+   "reason": "1000-INITIALIZE runs ACCEPT PRM-INFO FROM SYSIN before anything reads PRM-INFO. With a card, however short, the MOVE writes all 17 bytes of the group (space padded); with no card Accept.sysin throws and no statement after it reads PRM-INFO, IBM leaving the target undefined there. So the initial image left out of the storage at start is never seen.",
    "tried": [
-    "blank-card",
-    "no-detail-summary-delete",
-    "thousandth-checkpoint"
+    "empty-card-record",
+    "short-card-one-digit"
    ]
   },
   {

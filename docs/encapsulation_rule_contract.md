@@ -64,7 +64,7 @@ that proves the line: a lowercase first letter IS a per-name visibility marker i
 grammar (unexported from the package) — it counts, but only at package scope; a
 function-local has no visibility to mark (the old indented arm was the 4521-hit bug).
 
-**C5 — no marker morphology means None, not invention.** zig and nim (hiding is the unmarked
+**C5 — no marker morphology means None, not invention.** zig (hiding is the unmarked
 default; no private keyword), hcl (`sensitive` controls display, not a name; #12095), agc_assembly (no visibility construct), m4
 (`m4_pattern_forbid` is error generation), css/html (DOM/style isolation is not name
 visibility), dockerfile (`FROM ... AS` is a stage alias), tcl (`namespace eval` is a

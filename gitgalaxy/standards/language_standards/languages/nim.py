@@ -229,7 +229,11 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:close|closeFile|closeSocket|defer|dealloc|deallocShared|deinitLock|deinitCond|finally|destroy)\b"
             r"|=destroy"
         ),
-        "encapsulation": None,  # #12095: hiding is the unmarked default (contract C5, as zig); `distinct` defines a type. Stated absence.
+        # encapsulation: a `distinct` type, or a routine defined without the `*` export mark (private to its module).
+        "encapsulation": re.compile(
+            r"\bdistinct\b|^[ \t]*" + _ROUTINE + r"[ \t]+[^\s*(\[=:`]+[ \t]*[(\[]",
+            re.M,
+        ),
         "listeners": re.compile(
             r"\b(?:listen|accept|acceptAddr|bindAddr|bindUnix|serve|runForever)[ \t]*\(|\bnewAsyncHttpServer\b"
         ),

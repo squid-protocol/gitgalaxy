@@ -16,7 +16,7 @@ STATED_ABSENCES = {
     "pointers": ["erlang", "livecode", "shell", "solidity"],
     "regex_execution": ["cobol", "solidity", "zig"],
     "inline_asm": ["haskell"],
-    "encapsulation": ["hcl", "nim"],
+    "encapsulation": ["hcl"],
     "immutability_locks": ["elixir", "erlang", "hcl", "ocaml"],
     "sync_locks": ["livecode"],
 }

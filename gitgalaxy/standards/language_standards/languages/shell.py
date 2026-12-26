@@ -656,7 +656,8 @@ DEFINITION: dict[str, Any] = {
         "reflection_metaprogramming": re.compile(
             r"\beval\b"
             r"|\$\{![a-zA-Z0-9_]+\}"
-            r"|\b(?:declare|typeset|local)[ \t]+-n\b"
+            # a nameref in any flag cluster (`-n`, `-nx`, `-rn`: #9475); the flag word is read once (#3641)
+            r"|\b(?:declare|typeset|local)[ \t]+-(?=[a-zA-Z]*n)[a-zA-Z]*+\b"
             r"|(?:^|[ \t;|&])(?:source\b|\.(?=[ \t]))[ \t]+[\"']?\$"
             r"|\b(?:awk|sed|perl|python[23]?|ruby)\s+['\"][^'\"]{0,500}",
             re.M,

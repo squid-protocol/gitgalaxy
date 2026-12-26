@@ -194,155 +194,240 @@
   {
    "id": "d11d4470d5",
    "op": "DEL",
-   "line": 71,
+   "line": 86,
    "before": "return;",
    "after": "/* return; */",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the early return for a null DTO."
+   "verdict": "unreachable",
+   "reason": "EPSNBRVL's USING item EPS-NUMBER-VALIDATION is passed by reference: a COBOL CALL always hands over storage, so no caller of the program has a null DTO for this early return.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "0c73421449",
    "op": "CON",
-   "line": 73,
+   "line": 88,
    "before": "Cobol.move(d.getEpsparmValidateData() == null ? \"\" : d.getEpsparmValidateData(), Field.alphanumeric(s, base + 0, 13, false), CS);",
    "after": "Cobol.move(d.getEpsparmValidateData() == null ? \"\" : d.getEpsparmValidateData(), Field.alphanumeric(s, base + 0, 14, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the ValidateData mapping."
+   "verdict": "equivalent",
+   "reason": "A 14th byte written from EPSPARM-VALIDATE-DATA lands at offset 13, the first byte of EPSPARM-MAX-LENGTH, which the next statement of in_ always writes, null or not.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "ecebc58ad2",
    "op": "AOR",
-   "line": 73,
+   "line": 88,
    "before": "Cobol.move(d.getEpsparmValidateData() == null ? \"\" : d.getEpsparmValidateData(), Field.alphanumeric(s, base + 0, 13, false), CS);",
    "after": "Cobol.move(d.getEpsparmValidateData() == null ? \"\" : d.getEpsparmValidateData(), Field.alphanumeric(s, base - 0, 13, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the ValidateData mapping."
+   "verdict": "equivalent",
+   "reason": "in_ addresses EPSPARM-VALIDATE-DATA at base - 0, the same offset as base + 0.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "1b1e17ad22",
    "op": "CON",
-   "line": 75,
+   "line": 90,
    "before": "Cobol.move(d.getEpsparmNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmNumber().toString()), Field.zoned(s, base + 15, 13, 0, false, false, false), CS);",
    "after": "Cobol.move(d.getEpsparmNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmNumber().toString()), Field.zoned(s, base + 15, 14, 0, false, false, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the Number mapping."
+   "verdict": "equivalent",
+   "reason": "A000-MAINLINE moves ZERO to EPSPARM-NUMBER, -DECIMAL and -BINARY-NUMBER before any statement reads them, so a 14-digit copy-in of NUMBER (offsets 15-28, one past into DECIMAL) is erased.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "2a4cb93f5d",
    "op": "CON",
-   "line": 75,
+   "line": 90,
    "before": "Cobol.move(d.getEpsparmNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmNumber().toString()), Field.zoned(s, base + 15, 13, 0, false, false, false), CS);",
    "after": "Cobol.move(d.getEpsparmNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmNumber().toString()), Field.zoned(s, base + 15, 13, 1, false, false, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the Number mapping."
+   "verdict": "equivalent",
+   "reason": "A000-MAINLINE moves ZERO to EPSPARM-NUMBER, -DECIMAL and -BINARY-NUMBER before any statement reads them, so copying NUMBER in with one decimal place leaves bytes nothing ever sees.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "3c816b3657",
    "op": "CON",
-   "line": 75,
+   "line": 90,
    "before": "Cobol.move(d.getEpsparmNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmNumber().toString()), Field.zoned(s, base + 15, 13, 0, false, false, false), CS);",
    "after": "Cobol.move(d.getEpsparmNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmNumber().toString()), Field.zoned(s, base + 16, 13, 0, false, false, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the Number mapping."
+   "verdict": "equivalent",
+   "reason": "A000-MAINLINE moves ZERO to EPSPARM-NUMBER, -DECIMAL and -BINARY-NUMBER before any statement reads them, so a NUMBER copied in one byte late (offsets 16-28) is erased; offset 15 is zeroed by the same MOVE.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "5dc22b8883",
    "op": "DEL",
-   "line": 75,
+   "line": 90,
    "before": "Cobol.move(d.getEpsparmNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmNumber().toString()), Field.zoned(s, base + 15, 13, 0, false, false, false), CS);",
    "after": "/* Cobol.move(d.getEpsparmNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmNumber().toString()), Field.zoned(s, base + 15, 13, 0, false, false, false), CS); */",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the Number mapping."
+   "verdict": "equivalent",
+   "reason": "A000-MAINLINE moves ZERO to EPSPARM-NUMBER, -DECIMAL and -BINARY-NUMBER before any statement reads them, so not copying NUMBER in at all shows nothing, whatever the storage held.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "967634d351",
    "op": "CON",
-   "line": 76,
+   "line": 91,
    "before": "Cobol.move(d.getEpsparmDecimal() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmDecimal().toString()), Field.zoned(s, base + 28, 13, 13, false, false, false), CS);",
    "after": "Cobol.move(d.getEpsparmDecimal() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmDecimal().toString()), Field.zoned(s, base + 28, 14, 13, false, false, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the Decimal mapping."
+   "verdict": "equivalent",
+   "reason": "A000-MAINLINE moves ZERO to EPSPARM-NUMBER, -DECIMAL and -BINARY-NUMBER before any statement reads them, so a 14-digit copy-in of DECIMAL (one byte into BINARY-NUMBER) is erased with both fields.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "be84e86fb1",
    "op": "DEL",
-   "line": 76,
+   "line": 91,
    "before": "Cobol.move(d.getEpsparmDecimal() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmDecimal().toString()), Field.zoned(s, base + 28, 13, 13, false, false, false), CS);",
    "after": "/* Cobol.move(d.getEpsparmDecimal() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmDecimal().toString()), Field.zoned(s, base + 28, 13, 13, false, false, false), CS); */",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the Decimal mapping."
+   "verdict": "equivalent",
+   "reason": "A000-MAINLINE moves ZERO to EPSPARM-NUMBER, -DECIMAL and -BINARY-NUMBER before any statement reads them, so the deleted copy-in of DECIMAL changes only storage that MOVE replaces.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "bfca32fb5c",
    "op": "CON",
-   "line": 76,
+   "line": 91,
    "before": "Cobol.move(d.getEpsparmDecimal() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmDecimal().toString()), Field.zoned(s, base + 28, 13, 13, false, false, false), CS);",
    "after": "Cobol.move(d.getEpsparmDecimal() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmDecimal().toString()), Field.zoned(s, base + 29, 13, 13, false, false, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the Decimal mapping."
+   "verdict": "equivalent",
+   "reason": "A000-MAINLINE moves ZERO to EPSPARM-NUMBER, -DECIMAL and -BINARY-NUMBER before any statement reads them, so DECIMAL copied in at offset 29 spills one byte into BINARY-NUMBER, and both are zeroed.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "fa5720664d",
    "op": "CON",
-   "line": 76,
+   "line": 91,
    "before": "Cobol.move(d.getEpsparmDecimal() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmDecimal().toString()), Field.zoned(s, base + 28, 13, 13, false, false, false), CS);",
    "after": "Cobol.move(d.getEpsparmDecimal() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmDecimal().toString()), Field.zoned(s, base + 28, 13, 14, false, false, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the Decimal mapping."
+   "verdict": "equivalent",
+   "reason": "A000-MAINLINE moves ZERO to EPSPARM-NUMBER, -DECIMAL and -BINARY-NUMBER before any statement reads them, so the scale of the value copied into DECIMAL (14 places for 13) does not survive it.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "0d57c8e4ba",
    "op": "DEL",
-   "line": 77,
+   "line": 92,
    "before": "Cobol.move(d.getEpsparmBinaryNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmBinaryNumber().toString()), Field.binary(s, base + 41, 11, 2, false, false), CS);",
    "after": "/* Cobol.move(d.getEpsparmBinaryNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmBinaryNumber().toString()), Field.binary(s, base + 41, 11, 2, false, false), CS); */",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the BinaryNumber mapping."
+   "verdict": "equivalent",
+   "reason": "A000-MAINLINE moves ZERO to EPSPARM-NUMBER, -DECIMAL and -BINARY-NUMBER before any statement reads them, so the caller's BINARY-NUMBER need not be copied in: the deleted move is never missed.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "190f918b5a",
    "op": "CON",
-   "line": 77,
+   "line": 92,
    "before": "Cobol.move(d.getEpsparmBinaryNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmBinaryNumber().toString()), Field.binary(s, base + 41, 11, 2, false, false), CS);",
    "after": "Cobol.move(d.getEpsparmBinaryNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmBinaryNumber().toString()), Field.binary(s, base + 41, 12, 2, false, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the BinaryNumber mapping."
+   "verdict": "equivalent",
+   "reason": "A000-MAINLINE moves ZERO to EPSPARM-NUMBER, -DECIMAL and -BINARY-NUMBER before any statement reads them, so a 12-digit BINARY-NUMBER copy-in, still eight bytes, is erased.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "1e6f8b5eaf",
    "op": "CON",
-   "line": 77,
+   "line": 92,
    "before": "Cobol.move(d.getEpsparmBinaryNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmBinaryNumber().toString()), Field.binary(s, base + 41, 11, 2, false, false), CS);",
    "after": "Cobol.move(d.getEpsparmBinaryNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmBinaryNumber().toString()), Field.binary(s, base + 41, 11, 3, false, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the BinaryNumber mapping."
-  },
-  {
-   "id": "e70d54b5b3",
-   "op": "CON",
-   "line": 77,
-   "before": "Cobol.move(d.getEpsparmBinaryNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmBinaryNumber().toString()), Field.binary(s, base + 41, 11, 2, false, false), CS);",
-   "after": "Cobol.move(d.getEpsparmBinaryNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmBinaryNumber().toString()), Field.binary(s, base + 42, 11, 2, false, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the BinaryNumber mapping."
-  },
-  {
-   "id": "d282bad986",
-   "op": "AOR",
-   "line": 82,
-   "before": "d.setEpsparmValidateData(Cobol.text(Field.alphanumeric(s, base + 0, 13, false), CS));",
-   "after": "d.setEpsparmValidateData(Cobol.text(Field.alphanumeric(s, base - 0, 13, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the ValidateData mapping."
-  },
-  {
-   "id": "d089bdc47c",
-   "op": "CON",
-   "line": 86,
-   "before": "d.setEpsparmBinaryNumber(Cobol.num(Field.binary(s, base + 41, 11, 2, false, false), CS));",
-   "after": "d.setEpsparmBinaryNumber(Cobol.num(Field.binary(s, base + 41, 12, 2, false, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the BinaryNumber mapping."
+   "verdict": "equivalent",
+   "reason": "A000-MAINLINE moves ZERO to EPSPARM-NUMBER, -DECIMAL and -BINARY-NUMBER before any statement reads them, so copying BINARY-NUMBER in with three decimals instead of two changes bytes it then zeroes.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
   },
   {
    "id": "6124e905c7",
@@ -354,6 +439,57 @@
    "reason": "No entry path: out_EpsNumberValidation() is reached from no entry point of the program",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "e70d54b5b3",
+   "op": "CON",
+   "line": 92,
+   "before": "Cobol.move(d.getEpsparmBinaryNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmBinaryNumber().toString()), Field.binary(s, base + 41, 11, 2, false, false), CS);",
+   "after": "Cobol.move(d.getEpsparmBinaryNumber() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpsparmBinaryNumber().toString()), Field.binary(s, base + 42, 11, 2, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "A000-MAINLINE moves ZERO to EPSPARM-NUMBER, -DECIMAL and -BINARY-NUMBER before any statement reads them, so BINARY-NUMBER copied in at offset 42 also touches offset 49, which the RETURN-ERROR copy-in rewrites and MOVE SPACES clears.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
+  },
+  {
+   "id": "d282bad986",
+   "op": "AOR",
+   "line": 97,
+   "before": "d.setEpsparmValidateData(Cobol.text(Field.alphanumeric(s, base + 0, 13, false), CS));",
+   "after": "d.setEpsparmValidateData(Cobol.text(Field.alphanumeric(s, base - 0, 13, false), CS));",
+   "verdict": "equivalent",
+   "reason": "fill_ reads EPSPARM-VALIDATE-DATA at base - 0, which is the offset base + 0.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
+   ]
+  },
+  {
+   "id": "d089bdc47c",
+   "op": "CON",
+   "line": 101,
+   "before": "d.setEpsparmBinaryNumber(Cobol.num(Field.binary(s, base + 41, 11, 2, false, false), CS));",
+   "after": "d.setEpsparmBinaryNumber(Cobol.num(Field.binary(s, base + 41, 12, 2, false, false), CS));",
+   "verdict": "equivalent",
+   "reason": "A 12-digit view of BINARY-NUMBER is the same eight bytes, and in DTO terms they only hold what MOVE ZERO or the COMPUTE stored under TRUNC(STD), within the 11 digits of 9(9)V99.",
+   "tried": [
+    "atk-blank",
+    "atk-full-fraction",
+    "atk-full-width",
+    "atk-only-text",
+    "atk-short-length",
+    "atk-two-points"
    ]
   },
   {

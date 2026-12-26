@@ -349,6 +349,8 @@ class NetworkRiskSensor:
         # as the edge_data table. Deliberately not written into file telemetry
         # or the returned macro metrics -- both reach the audit/GPU JSON exports.
         self.dependency_edges: list[dict[str, Any]] = []
+        # #10715: paths the scan saw and left out. No edge can name one, but it still shadows a directory's init file.
+        self._unscanned: set[str] = set()
         # #3788: per importing file, the module each JS/TS namespace alias names
         # (`import * as ns from "./x"` -> {"ns": <x's path>}) from the latest
         # _resolve_edges pass; the call resolver reads it for `ns.f()` calls.
@@ -975,6 +977,24 @@ class NetworkRiskSensor:
             resolved = self._resolve_declaration(target_token, curr_path, file_facts, src_lang)
         if resolved is None and member and not lower_member:
             resolved = package_object_of(segments[:-1])
+        # #10715: a module no file is named after may be a directory's init file (Lua `require("pkg")`). A token
+        # that already names a file (`dofile("x.lua")`) or a relative path is not a module name.
+        init_files = src_def.get("import_directory_init_files")
+        if (
+            resolved is None
+            and init_files
+            and not target_token.startswith((".", "/"))
+            and not target_token.lower().endswith((".lua", ".luau"))
+        ):
+            module_dir = target_token.replace(".", "/")
+            for init in init_files:
+                resolved = self._resolve_path_tail(f"{module_dir}/{init}", resolution_map, curr_path)
+                if resolved is not None:
+                    # Lua loads `X.lua` before `X/init.lua`, scanned or not.
+                    directory, _, name = resolved.rpartition("/")
+                    if directory + Path(name).suffix in self._unscanned:
+                        resolved = None
+                    break
         return resolved
 
     def _names_package_dir(self, names: list[str]) -> bool:
@@ -2991,11 +3011,14 @@ class NetworkRiskSensor:
             "articulation_points": articulation_point_count(index),
         }
 
-    def resolve_import_edges(self, parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], dict[str, Any]]:
+    def resolve_import_edges(
+        self, parsed_files: list[dict[str, Any]], unscanned: Iterable[str] = ()
+    ) -> dict[tuple[str, str], dict[str, Any]]:
         """#3333: stage 1 of the graph, on its own -- the import edges, published on
         `self.dependency_edges` so the call resolver (#3328), which reads them
         to scope a call to an imported file, can run before the metrics do."""
         self.logger.info(f"Network Risk Sensor: resolving the import graph of {len(parsed_files)} files...")
+        self._unscanned = set(unscanned)
         edges = self._resolve_edges(parsed_files)
         self._publish_edges(edges)
         return edges

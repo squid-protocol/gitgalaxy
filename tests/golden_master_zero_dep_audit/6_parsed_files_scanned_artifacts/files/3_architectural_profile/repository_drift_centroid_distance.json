@@ -2922,7 +2922,7 @@
       "lua/pandoc/math.lua": 5.078,
       "lua/pandoc/pandoc-format.lua": 4.399,
       "lua/pandoc/pandoc-image.lua": 4.666,
-      "lua/pandoc/pandoc-json.lua": 5.334,
+      "lua/pandoc/pandoc-json.lua": 5.316,
       "lua/pandoc/pandoc-list.lua": 5.524,
       "lua/pandoc/pandoc-log.lua": 6.179,
       "lua/pandoc/pandoc-mediabag.lua": 4.861,

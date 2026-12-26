@@ -295,8 +295,7 @@ def test_a_copy_through_an_inline_view_is_put_raw(call: str, plain: str) -> None
 @pytest.mark.parametrize(
     "call",
     [
-        f"Cobol.move({V2}, {V4J}, CS);",
-        f"Cobol.move(f_T, {V4J}, CS);",
+        f"Cobol.move(f_Z.ref(1, Integer.valueOf(n)), {V4J}, CS, order);",
         "Cobol.moveFigurative(Figurative.SPACES, Field.alphanumeric(s, 0, len, false), CS);",
         f"Cobol.move(f_A, {V4}, CS, order);",
     ],
@@ -527,8 +526,6 @@ def test_other_string_moves_keep_the_runtime(call: str) -> None:
 @pytest.mark.parametrize(
     "call",
     [
-        "Cobol.move(f_T, f_J, CS);",
-        "Cobol.move(f_T, Field.alphanumeric(s, 0, 4, true), CS);",
         'Cobol.move("A\\nB", f_A, CS);',
         'Cobol.move("AB", f_Z, CS);',
         'Cobol.move("AB", f_E, CS);',
@@ -542,7 +539,10 @@ def test_other_string_moves_keep_the_runtime(call: str) -> None:
         "Cobol.move(f_A, pack_g(), CS);",
         "Cobol.move(f_Z, f_T.ref(1, Integer.valueOf(n)), CS);",  # a number into a runtime length
         "Cobol.move(pack_g(), f_T.ref(1, Integer.valueOf(n)), CS);",
-        "Cobol.move(f_A.ref(1, Integer.valueOf(n)), f_J, CS);",  # JUSTIFIED
+        "Cobol.move(f_Z, f_WJ, CS);",  # a number of another width into JUSTIFIED
+        "Cobol.move(f_E, f_WJ, CS);",  # an edited item of another width into JUSTIFIED
+        "Cobol.move(f_A, f_J.ref(1, Integer.valueOf(n)), CS, order);",
+        "Cobol.move(pack_g(), f_J, CS, order);",
         "Cobol.move(f_A.ref(1, Integer.valueOf(n)), f_Z, CS);",
         "Cobol.move(pack_g(), f_T.at(Cobol.toInt(f_Z), 4), CS);",
         "Cobol.move(pack_g(), Field.alphanumeric(s, 0, 4, false), CS);",
@@ -638,6 +638,70 @@ def test_a_copy_between_like_numbers_of_two_storages_is_put_raw(call: str, plain
     java = OWN + f"        {call}\n"
     expected = (java, 0) if plain is None else (OWN + f"        {plain}\n", 1)
     assert I.plain_byte_copy(java) == expected
+
+
+@pytest.mark.parametrize(
+    "sender, receiver, width",
+    [
+        ("f_T", "f_J", 4),  # longer: cut on the left
+        ("f_S", "f_J", 4),  # shorter: padded on the left
+        ("f_G", "f_WJ", 40),
+        ("f_A.ref(1, Integer.valueOf(n))", "f_J", 4),  # a length known at run time
+        ("f_S.at(2, 4)", "f_J", 4),
+        (V2, "f_J", 4),
+        ("f_T", "Field.alphanumeric(s, 0, 4, true)", 4),
+        ("f_T", V4J, 4),
+        (V2, V4J, 4),
+        ("pack_g()", "f_WJ", 40),
+    ],
+)
+def test_another_width_into_a_justified_item_is_right_justified(sender: str, receiver: str, width: int) -> None:
+    out, count = I.plain_byte_copy(_java(f"Cobol.move({sender}, {receiver}, CS);"))
+    assert count == 1
+    assert f"        {receiver}.putRaw(rightJustified({sender}.raw(), {width}));\n" in out
+    assert out.count("static byte[] rightJustified(") == 1
+
+
+# A service's own storages: the sender of a date format reads one, the pack_ helper writes another.
+APART = """\
+public class X {
+    private final Storage s_A = new Storage(16);
+    private final Storage s_B = new Storage(16);
+    private final Field zfAbs = Field.packed(s_A, 0, 15, 0, true);
+    private final Field zfHere = Field.packed(s_B, 8, 15, 0, true);
+    private final Field zfLinked = Field.packed(linkage, 0, 15, 0, true);
+    private final Field f_B = Field.alphanumeric(s_B, 0, 4, false);
+    private Field pack_d() {
+        Cobol.putText(Field.alphanumeric(s_B, 0, 10, false), d, CS);
+        return Field.alphanumeric(s_B, 0, 10, false);
+    }
+"""
+
+
+def _format(field: str, receiver: str = "pack_d()") -> str:
+    call = f'CicsTask.formatDate(Cobol.num({field}, CS).longValue(), "YYYYMMDD", "/")'
+    return APART + f"        Cobol.move({call}, {receiver}, CS);\n}}\n"
+
+
+def test_a_date_of_another_storage_is_put_into_a_packed_receiver() -> None:
+    out, count = I.plain_text_move(_format("zfAbs"))
+    assert count == 1
+    assert 'pack_d().putRaw(Cobol.fixedBytes(CicsTask.formatDate(Cobol.num(zfAbs, CS).longValue(), "YYYYMMDD"' in out
+
+
+@pytest.mark.parametrize(
+    "java",
+    [
+        _format("zfHere"),  # the storage the helper writes
+        _format("zfLinked"),  # a storage the class does not create
+        _format("zfUnknown"),
+        _format("zfAbs").replace("s_B, 0, 10", "linkage, 0, 10"),  # the helper writes another's storage
+        _format("zfAbs").replace("        Cobol.putText", "        s_A.clear();\n        Cobol.putText"),
+        _format("zfAbs").replace("Cobol.num(zfAbs, CS).longValue()", "Cobol.num(zfAbs, CS).longValue() + n"),
+    ],
+)
+def test_a_date_that_may_read_what_the_helper_writes_keeps_the_runtime(java: str) -> None:
+    assert I.plain_text_move(java) == (java, 0)
 
 
 HARNESS = """\
@@ -910,6 +974,30 @@ __HELPERS__
                 same("alnum edited into alnum", start, cs,
                         (s, CS) -> Cobol.move(Field.alphanumericEdited(s, 0, 4, "XXBX"), x(s, 8, 4), CS),
                         (s, CS) -> x(s, 8, 4).putRaw(Field.alphanumericEdited(s, 0, 4, "XXBX").raw()));
+                for (int n : new int[] {0, 1, 3, 4, 5, 12}) {
+                    for (int at : new int[] {0, 2, 8}) {
+                        same("justified width " + n + " " + at, start, cs,
+                                (s, CS) -> Cobol.move(x(s, 2, 14).ref(1, Integer.valueOf(n)),
+                                        Field.alphanumeric(s, at, 4, true), CS),
+                                (s, CS) -> Field.alphanumeric(s, at, 4, true).putRaw(
+                                        rightJustified(x(s, 2, 14).ref(1, Integer.valueOf(n)).raw(), 4, CS)));
+                        same("justified group " + n + " " + at, start, cs,
+                                (s, CS) -> Cobol.move(Field.group(s, 2, 14).ref(1, Integer.valueOf(n)),
+                                        Field.alphanumeric(s, at, 6, true), CS),
+                                (s, CS) -> Field.alphanumeric(s, at, 6, true).putRaw(
+                                        rightJustified(Field.group(s, 2, 14).ref(1, Integer.valueOf(n)).raw(), 6, CS)));
+                    }
+                }
+                for (int at : new int[] {0, 4, 8}) {
+                    same("justified wider " + at, start, cs,
+                            (s, CS) -> Cobol.move(x(s, 2, 12), Field.alphanumeric(s, at, 4, true), CS),
+                            (s, CS) -> Field.alphanumeric(s, at, 4, true).putRaw(
+                                    rightJustified(x(s, 2, 12).raw(), 4, CS)));
+                    same("justified narrower " + at, start, cs,
+                            (s, CS) -> Cobol.move(x(s, 2, 2), Field.alphanumeric(s, at, 8, true), CS),
+                            (s, CS) -> Field.alphanumeric(s, at, 8, true).putRaw(
+                                    rightJustified(x(s, 2, 2).raw(), 8, CS)));
+                }
                 same("lit right long pad", start, cs,
                         (s, CS) -> Cobol.move("XY", Field.alphanumeric(s, 8, 24, true), CS),
                         (s, CS) -> Field.alphanumeric(s, 8, 24, true).putRaw((" ".repeat(22) + "XY").getBytes(CS)));
@@ -933,7 +1021,8 @@ def test_the_runtime_writes_the_same_bytes(tmp_path) -> None:
     padded = I._SPACE_PADDED_HELPER.replace("int width)", "int width, Charset CS)")  # a service's CS is a field
     put = I._PUT_PADDED_HELPER.replace("byte[] sender)", "byte[] sender, Charset CS)")
     put = put.replace("to.length())", "to.length(), CS)")
-    harness = HARNESS.replace("__HELPERS__", padded + put + I._HIGH_VALUES_HELPER + I._PACKED_ZERO_HELPER)
+    right = I._RIGHT_JUSTIFIED_HELPER.replace("int width)", "int width, Charset CS)")
+    harness = HARNESS.replace("__HELPERS__", padded + put + right + I._HIGH_VALUES_HELPER + I._PACKED_ZERO_HELPER)
     (tmp_path / "Diff.java").write_text(harness, encoding="utf-8")
     out = tmp_path / "out"
     subprocess.run(

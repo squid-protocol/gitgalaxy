@@ -219,6 +219,70 @@ _RS_LET_EMPTY = re.compile(
     r"(?:new\(\)|default\(\)|with_capacity\([^;]{0,60}\))"
     r"|vec![ \t]*+\[[ \t\r\n]*+\])[ \t]*+;"
 )
+# ---- `Option<T>`: `name?` is the class inside it
+# the `T` of a written `<T>`
+_RS_INNER = re.compile(r"<[ \t\r\n]*+" + _RS_TYPE + r"[ \t\r\n]*+,?[ \t\r\n]*+>\Z")
+# adapters that hand on an `Option` of the same value
+_RS_VIEW = r"(?:[ \t\r\n]{0,80}\.(?:as_ref|as_mut|as_deref|as_deref_mut|take|clone|copied|cloned)\(\))?"
+_RS_MAYBE = _RS_COLLECTION + _RS_VIEW
+# `Some(p) = &self.pump` / `match pump.as_ref() {`: the whole `Option` is what is matched
+_RS_SOME_OF_MAYBE = re.compile(r"[ \t\r\n]*+(?:&[ \t]*+)?(?:mut[ \t]++)?" + _RS_MAYBE + r"[ \t\r\n]*+(?=\{|else\b|&&)")
+_RS_MATCH_MAYBE = re.compile(r"\bmatch[ \t]++(?:&[ \t]*+)?(?:mut[ \t]++)?" + _RS_MAYBE + r"[ \t\r\n]*+\{")
+# `pump.as_ref().unwrap()` / `self.pump?`
+_RS_UNWRAP = _RS_MAYBE + r"[ \t\r\n]{0,80}(?:\.(?:unwrap\(\)|expect\([^()]{0,120}\))|\?)"
+_RS_UNWRAP_END = re.compile(_RS_UNWRAP + r"\Z")
+_RS_LET_UNWRAP = re.compile(
+    r"\blet[ \t]+(?:mut[ \t]+)?[a-z_]\w{0,63}[ \t]*=[ \t\r\n]*+(?:&[ \t]*+)?(?:mut[ \t]++)?" + _RS_UNWRAP + r"[ \t]*+;"
+)
+# `pump.as_ref().map(|p| ..)`: the closure is given the value inside
+_RS_MAYBE_CLOSURE = re.compile(
+    _RS_MAYBE + r"[ \t\r\n]{0,80}\.(?:map|and_then|inspect|filter|is_some_and|is_none_or)"
+    r"\([ \t\r\n]{0,80}(?:move[ \t]+)?(?P<bar>\|)[ \t]*+(?:&[ \t]*+)?(?:mut[ \t]+)?(?P<one>[a-z_]\w{0,63})[ \t]*+\|"
+)
+# what only an `Option` answers: a name these are called on is not rebound to the value inside
+_RS_OPTION_ONLY = (
+    "as_ref|as_mut|as_deref|as_deref_mut|take|replace|map|map_or|map_or_else|and_then|is_some|is_none|is_some_and"
+    "|unwrap|unwrap_or|unwrap_or_else|unwrap_or_default|expect|ok_or|ok_or_else|filter|or_else|iter|insert"
+    "|get_or_insert_with|copied|cloned|clone|xor|zip"
+)
+
+# ---- collections filled from another one: `extend` / `append`, `collect()`
+# adapters that keep a subset of the same elements (or copy the collection)
+_RS_KEPT = (
+    r"(?:[ \t\r\n]{0,80}\.(?:clone\(\)|(?:filter|take_while|skip_while)\((?:[^()]|\([^()]{0,40}\)){0,120}\))){0,3}"
+)
+_RS_SOURCE = (
+    r"(?:&[ \t]*+(?:mut[ \t]++)?)?"
+    + _RS_COLLECTION
+    + _RS_KEPT
+    + r"(?:[ \t\r\n]{0,80}\.(?:iter|into_iter|iter_mut|drain\(\.\.|values|into_values)(?:\(\)|\)))?"
+    + _RS_SAME
+    + _RS_KEPT
+)
+_RS_EXTEND = re.compile(
+    r"(?<![\w.])(?P<n>[a-z_]\w{0,63})[ \t\r\n]{0,80}\.(?:extend|extend_from_slice|append)\([ \t\r\n]{0,80}"
+)
+_RS_EXTEND_FROM = re.compile(_RS_SOURCE + r"[ \t\r\n]*+\)")
+_RS_EXTEND_LITERAL = re.compile(
+    r"(?:&[ \t]*+)?(?:vec![ \t]*+)?\[[ \t\r\n]*+" + _RS_PATH + r"(?P<t>[A-Z]\w{1,127})"
+    r"(?=[ \t\r\n]*(?:[,;\]{(]|::[ \t]*(?:new\w{0,40}|default|from\w{0,40}|with_\w{1,40})[ \t]*\())"
+)
+# `.collect()` into a sequence: the turbofish, when written, is not a map or a `Result`
+_RS_COLLECT = (
+    r"[ \t\r\n]{0,80}\.collect(?:::<[ \t]*+(?:std::collections::)?(?:Vec|VecDeque|HashSet|BTreeSet)\b[^;=(){}]{0,80}?>)?"
+    r"\(\)[ \t\r\n]*+;"
+)
+_RS_LET_COLLECT_HEAD = (
+    r"\blet[ \t]+(?:mut[ \t]+)?(?P<name>[a-z_]\w{0,63})[ \t]*+"
+    r"(?::[ \t]*+(?:std::collections::)?(?:Vec|VecDeque|HashSet|BTreeSet)<[ \t]*+_[ \t]*+>[ \t]*+)?=[ \t\r\n]*+"
+)
+_RS_LET_COLLECT = re.compile(_RS_LET_COLLECT_HEAD + _RS_SOURCE + _RS_COLLECT)
+# `(0..n).map(|i| Pump::new(i)).collect()`: the closure is one constructor, so that is what is collected
+_RS_LET_COLLECT_MAP = re.compile(
+    _RS_LET_COLLECT_HEAD + r"[^;{}=|]{0,160}?\.map(?P<paren>\()[ \t\r\n]*+(?:move[ \t]+)?\|[^|;{}]{0,80}\|[ \t\r\n]*+"
+)
+_RS_COLLECT_END = re.compile(_RS_COLLECT)
+
 _RS_PUT = re.compile(
     r"(?<![\w.])(?P<n>[a-z_]\w{0,63})[ \t\r\n]{0,80}\.(?P<how>push|push_back|push_front|insert)\([ \t\r\n]{0,80}"
 )
@@ -305,6 +369,19 @@ def _rust_named(text: str) -> tuple[_Found, set[int]]:
     return found, typed_lets
 
 
+def _rs_inner(m: re.Match[str], bounds: dict[str, str]) -> str | None:
+    """The `T` of a written `Option<T>`; None for any other type."""
+    g = m.group("g")
+    if m.group("t") != "Option" or not g:
+        return None
+    inner = _RS_INNER.match(g)
+    if not inner:
+        return None
+    leaf = _rs_leaf(inner)
+    leaf = bounds.get(leaf, leaf) if len(leaf) == 1 else leaf
+    return leaf if len(leaf) > 1 else None
+
+
 def _rust_value(text: str, pos: int, named: _Found) -> str | None:
     """The class of the argument starting at `pos`, when the text says it."""
     m = _RS_VALUE.match(text, pos)
@@ -323,8 +400,8 @@ def _rust_value(text: str, pos: int, named: _Found) -> str | None:
     return None if cls in _RS_NOT_ELEMENTS or cls in _RS_DEREF_WRAPPERS else cls
 
 
-def _rust_filled(text: str, empties: dict[str, str]) -> _Found:
-    """For collections that start empty (name -> mark): the class every readable `push` / `insert` agrees on."""
+def _rust_filled(text: str, empties: dict[str, str], elements: _Found, fields: _Found) -> _Found:
+    """For collections that start empty (name -> mark): the class every readable `push` / `insert` / `extend` agrees on."""
     found: _Found = {}
     if not empties:
         return found
@@ -341,11 +418,42 @@ def _rust_filled(text: str, empties: dict[str, str]) -> _Found:
             pos = key.end()
         if cls := _rust_value(text, pos, named):
             _note(found, name + mark, cls)
+    for m in _RS_EXTEND.finditer(text):
+        name, pos = m.group("n"), m.end()
+        if empties.get(name) != "[]":
+            continue
+        if literal := _RS_EXTEND_LITERAL.match(text, pos):
+            if literal.group("t") not in _RS_NOT_ELEMENTS:
+                _note(found, name + "[]", literal.group("t"))
+        elif source := _RS_EXTEND_FROM.match(text, pos):
+            known = {**elements, **found}
+            if hit := _rust_element(source.group("x"), None, known, fields):
+                _note(found, name + "[]", hit[1])
     return found
 
 
-def _rust_elements(text: str) -> _Found:
-    """`xs[]` -> the class of `xs`'s elements, `m{}` -> of `m`'s map values, for what one unit declares."""
+def _rust_collected(text: str, elements: _Found, fields: _Found) -> None:
+    """Type the `let`s that `collect()` a typed collection, or a `map` to one constructor, in text order."""
+    lets = [(m.start(), m.group("name"), m) for m in _RS_LET_COLLECT.finditer(text)]
+    lets += [(m.start(), m.group("name"), m) for m in _RS_LET_COLLECT_MAP.finditer(text)]
+    for _, name, m in sorted(lets, key=lambda item: item[0]):
+        cls = None
+        if m.re is _RS_LET_COLLECT:
+            hit = _rust_element(m.group("x"), None, elements, fields)
+            cls = hit[1] if hit else None
+        else:
+            end = _close(text, m.start("paren"))
+            if end > 0 and _RS_COLLECT_END.match(text, end):
+                cls = _rust_value(text, m.end(), {})
+        if cls:
+            # `""` is the mark the untyped-`let` pass left for this same binding
+            if elements.get(name + "[]") == "":
+                del elements[name + "[]"]
+            _note(elements, name + "[]", cls)
+
+
+def _rust_elements(text: str, fields: _Found | None = None) -> _Found:
+    """`xs[]` -> the class of `xs`'s elements, `m{}` -> of `m`'s map values, `o?` -> of what `Option` `o` holds."""
     found: _Found = {}
     bounds = _rust_bounds(text)
     for pattern, mark in ((_RS_ELEMENTS, "[]"), (_RS_MAP_VALUES, "{}")):
@@ -353,6 +461,10 @@ def _rust_elements(text: str) -> _Found:
             leaf = _rs_leaf(m)
             leaf = bounds.get(leaf, leaf) if len(leaf) == 1 else leaf
             _note(found, m.group("n") + mark, leaf if len(leaf) > 1 else None)
+    for pattern in (_RS_PARAM, _RS_LET_TYPED):
+        for m in pattern.finditer(text):
+            if m.group("t") == "Option":
+                _note(found, m.group("n") + "?", _rs_inner(m, bounds))
     empties: dict[str, str] = {}
     for m in _RS_LET_ANY.finditer(text):
         name = m.group("n")
@@ -369,9 +481,19 @@ def _rust_elements(text: str) -> _Found:
                 empties[name] = mark
         else:  # rebound to something whose elements the scan does not read
             found[name + "[]"] = found[name + "{}"] = ""
-    for key, cls in _rust_filled(text, empties).items():
+            # an `Option` rebound to its own value (`let p = p.unwrap();`) is still that `Option` above it
+            if not _RS_LET_UNWRAP.match(text, m.start()):
+                found[name + "?"] = ""
+    for key, cls in _rust_filled(text, empties, found, fields or {}).items():
         _note(found, key, cls)
+    _rust_collected(text, found, fields or {})
     return found
+
+
+def _rust_inner(x: str, elements: _Found, fields: _Found) -> str | None:
+    """The class the `Option` written `x` holds."""
+    table, name = (fields, x[5:]) if x.startswith("self.") else (elements, x)
+    return table.get(name + "?") or None
 
 
 def _rust_element(x: str, iterator: str | None, elements: _Found, fields: _Found) -> tuple[str, str] | None:
@@ -400,8 +522,11 @@ def rust_receiver(text: str, pos: int, typing_text: str, fields: _Found | None =
     while j > 0 and text[j - 1] in " \t\r\n" and pos - j < 160:
         j -= 1
     if access := _RS_ACCESS_END.search(text, max(0, j - 240), j):
-        hit = _rust_element(access.group("x"), access.group("it"), _rust_elements(typing_text), fields or {})
+        hit = _rust_element(access.group("x"), access.group("it"), _rust_elements(typing_text, fields), fields or {})
         return hit[0] if hit else None
+    if unwrapped := _RS_UNWRAP_END.search(text, max(0, j - 240), j):
+        x = unwrapped.group("x")
+        return x + "?" if _rust_inner(x, _rust_elements(typing_text, fields), fields or {}) else None
     closer = text[j - 1] if j > 0 else ""
     if closer == '"':
         start = text.rfind('"', max(0, j - 400), j - 1)
@@ -425,7 +550,7 @@ def rust_receiver(text: str, pos: int, typing_text: str, fields: _Found | None =
         if ".." in inner:
             return None  # a range index is a slice, not an element
         m = re.search(_RS_COLLECTION + r"\Z", head)
-        hit = _rust_element(m.group("x"), None, _rust_elements(typing_text), fields or {}) if m else None
+        hit = _rust_element(m.group("x"), None, _rust_elements(typing_text, fields), fields or {}) if m else None
         return hit[0] if hit else None
     before = head.rstrip()
     if before.endswith((")", "]", "!", "?")) or (before.endswith(">") and not before.endswith("=>")):
@@ -443,12 +568,17 @@ def rust_receiver(text: str, pos: int, typing_text: str, fields: _Found | None =
 
 def _rust_declared(text: str, fields: _Found | None = None) -> _Found:
     found, typed_lets = _rust_named(text)
-    elements = _rust_elements(text)
+    elements = _rust_elements(text, fields)
     for m in _RS_LET_ANY.finditer(text):
         if m.start() not in typed_lets and not _RS_LET_TYPED.match(text, m.start()):
             access = _RS_LET_ACCESS.match(text, m.start())
             hit = _rust_element(access.group("x"), access.group("it"), elements, fields or {}) if access else None
-            _note(found, m.group("n"), hit[1] if hit else None)
+            unwrapped = None if hit else _RS_LET_UNWRAP.match(text, m.start())
+            inner = _rust_inner(unwrapped.group("x"), elements, fields or {}) if unwrapped else None
+            if unwrapped and inner and unwrapped.group("x") == m.group("n"):
+                _rebind(text[: m.start()] + text[unwrapped.end() :], found, m.group("n"), inner)
+            else:
+                _note(found, m.group("n"), hit[1] if hit else inner)
     _rust_some(text, found, elements, fields or {})
     # a name a parameter or `let` also binds is shadowed somewhere: the scan is not scope-aware, so no element type
     shadowed = frozenset(found)
@@ -465,6 +595,9 @@ def _rust_declared(text: str, fields: _Found | None = None) -> _Found:
             if name and hit:
                 at = m.start("p") if pattern is _RS_ELEMENT_FOR else m.end("bar")
                 out[(at, name)] = hit[1]
+    for m in _RS_MAYBE_CLOSURE.finditer(text):
+        if cls := _rust_inner(m.group("x"), elements, fields or {}):
+            from_closure[(m.end("bar"), m.group("one"))] = cls
     for m in _RS_FOR.finditer(text):
         for n in _RS_NAME.findall(m.group("p")):
             _note(found, n, None if n in shadowed else from_for.get((m.start("p"), n)))
@@ -479,6 +612,16 @@ def _rust_declared(text: str, fields: _Found | None = None) -> _Found:
     return found
 
 
+def _rebind(text: str, found: _Found, name: str, cls: str) -> None:
+    """`name`, an `Option`, is bound again to the value inside it: take that class if no `Option` method is used."""
+    if found.get(name) == "Option" and not re.search(
+        r"(?<![\w.])" + name + r"[ \t\r\n]{0,80}\.(?:" + _RS_OPTION_ONLY + r")\(", text
+    ):
+        found[name] = cls
+    else:
+        _note(found, name, cls)
+
+
 def _rust_some(text: str, found: _Found, elements: _Found, fields: _Found) -> None:
     """Note the names `Some(x)` patterns bind to one element of a typed collection.
 
@@ -486,25 +629,40 @@ def _rust_some(text: str, found: _Found, elements: _Found, fields: _Found) -> No
     scope-aware); a name none of them types is left as it was.
     """
     bindings: dict[int, tuple[str, str | None]] = {}
+    own: set[str] = set()  # `Some(p) = p`: the `Option` bound again under its own name
     for m in _RS_LET_SOME.finditer(text):
-        of = _RS_SOME_OF.match(text, m.end())
-        hit = _rust_element(of.group("x"), of.group("it"), elements, fields) if of else None
-        bindings[m.start("n")] = (m.group("n"), hit[1] if hit else None)
+        cls = None
+        if of := _RS_SOME_OF.match(text, m.end()):
+            hit = _rust_element(of.group("x"), of.group("it"), elements, fields)
+            cls = hit[1] if hit else None
+        elif of := _RS_SOME_OF_MAYBE.match(text, m.end()):
+            cls = _rust_inner(of.group("x"), elements, fields)
+            if of.group("x") == m.group("n"):
+                own.add(m.group("n"))
+        bindings[m.start("n")] = (m.group("n"), cls)
     arms = {m.start("n"): (m.group("n"), m.start()) for m in _RS_ARM_SOME.finditer(text)}
     for at, (name, _) in arms.items():
         bindings[at] = (name, None)
+    matches: list[tuple[re.Match[str], str | None]] = []
     for m in _RS_MATCH_OF.finditer(text):
         hit = _rust_element(m.group("x"), m.group("it"), elements, fields)
+        matches.append((m, hit[1] if hit else None))
+    matches += [(m, _rust_inner(m.group("x"), elements, fields)) for m in _RS_MATCH_MAYBE.finditer(text)]
+    for m, cls in matches:
         end = _close(text, m.end() - 1)
-        if not hit or end < 0:
+        if not cls or end < 0:
             continue
         for at, (name, start) in arms.items():
             inside = m.end() <= start < end
             if inside and text.count("{", m.end(), start) == text.count("}", m.end(), start):  # not a nested one
-                bindings[at] = (name, hit[1])
+                bindings[at] = (name, cls)
+                if m.group("x") == name:
+                    own.add(name)
     typed = {name for name, cls in bindings.values() if cls}
     for name, cls in bindings.values():
-        if name in typed:
+        if name in typed and cls and name in own:
+            _rebind(text, found, name, cls)
+        elif name in typed:
             _note(found, name, cls)
 
 
@@ -522,6 +680,8 @@ def _rust_fields(code: str) -> _Found:
         for f in _RS_FIELD.finditer(body):
             if depth_ok(f.start("n")):
                 _note(found, f.group("n"), _rs_leaf(f) or None)
+                if f.group("t") == "Option":
+                    _note(found, f.group("n") + "?", _rs_inner(f, {}))
         for pattern, mark in ((_RS_ELEMENTS, "[]"), (_RS_MAP_VALUES, "{}")):
             for f in pattern.finditer(body):
                 if depth_ok(f.start("n")):
@@ -1130,8 +1290,8 @@ def receiver_types(lang: str, text: str, receivers: Iterable[str], fields: _Foun
         return _zig_receiver_types(text, receivers, fields or {})
     local = _rust_declared(text, fields) if lang == "rust" else _DECLARED[lang](text)
     out: dict[str, str] = {}
-    if lang == "rust" and any(r.endswith(("[]", "{}")) for r in receivers):
-        local.update(_rust_elements(text))
+    if lang == "rust" and any(r.endswith(("[]", "{}", "?")) for r in receivers):
+        local.update(_rust_elements(text, fields))
     for r in receivers:
         own = next((p for p in _OWN_PREFIXES if r.startswith(p)), None)
         name = r[len(own) :] if own else r

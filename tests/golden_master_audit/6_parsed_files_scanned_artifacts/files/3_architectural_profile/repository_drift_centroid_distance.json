@@ -1201,13 +1201,13 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
-      "cpp/NVDA/__init__.py": 7.285,
+      "cpp/NVDA/__init__.py": 7.286,
       "cpp/NVDA/braille.py": 7.112,
       "cpp/NVDA/contributors.txt": 0.0,
       "cpp/NVDA/copying.txt": 0.0,
-      "cpp/NVDA/core.py": 5.698,
+      "cpp/NVDA/core.py": 5.697,
       "cpp/NVDA/ensureuv.ps1": 6.713,
-      "cpp/NVDA/espeak.py": 6.468,
+      "cpp/NVDA/espeak.py": 6.472,
       "cpp/NVDA/inProcess.cpp": 6.424,
       "cpp/NVDA/nvdaControllerInternal.cpp": 7.161,
       "cpp/NVDA/readme.md": 0.0,
@@ -1423,7 +1423,7 @@
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_analysis_rule_analysis_rule.dart": 2.862,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_diagnostic_diagnostic.dart": 3.314,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_context_builder.dart": 6.103,
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 7.238,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 7.029,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": 8.928,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": 5.783,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": 5.228,
@@ -1604,14 +1604,14 @@
       "embedded_python/meow_turtle/actuators.py": 7.767,
       "embedded_python/meow_turtle/app.py": 6.877,
       "embedded_python/meow_turtle/bldc_driver.py": 7.032,
-      "embedded_python/meow_turtle/boot.py": 7.252,
+      "embedded_python/meow_turtle/boot.py": 7.251,
       "embedded_python/meow_turtle/diagnostics.py": 6.655,
       "embedded_python/meow_turtle/logging.py": 6.473,
       "embedded_python/meow_turtle/meowprotocol.py": 6.102,
       "embedded_python/meow_turtle/mpu6050.py": 7.145,
-      "embedded_python/meow_turtle/ota.py": 7.54,
+      "embedded_python/meow_turtle/ota.py": 7.537,
       "embedded_python/meow_turtle/pio_programs.py": 4.509,
-      "embedded_python/meow_turtle/sensors.py": 6.816,
+      "embedded_python/meow_turtle/sensors.py": 6.817,
       "embedded_python/meow_turtle/tester.py": 7.042,
       "embedded_python/meow_turtle/tsl2591.py": 6.201,
       "embedded_python/meow_turtle/vibration_driver.py": 7.965
@@ -2071,7 +2071,7 @@
       "groovy/spock_specs/org_spockframework_docs_datadriven_v6_MathSpec.groovy": 4.259,
       "groovy/spock_specs/org_spockframework_docs_datadriven_v7_MathSpec.groovy": 5.272,
       "groovy/spock_specs/org_spockframework_docs_extension_ConfineMetaClassChangesDocSpec.groovy": 4.418,
-      "groovy/spock_specs/org_spockframework_docs_extension_ExtensionStoreSpec.groovy": 7.069,
+      "groovy/spock_specs/org_spockframework_docs_extension_ExtensionStoreSpec.groovy": 7.112,
       "groovy/spock_specs/org_spockframework_docs_extension_FancyMockMakerDocSpec.groovy": 3.94,
       "groovy/spock_specs/org_spockframework_docs_extension_IgnoreIfDocSpec.groovy": 5.472,
       "groovy/spock_specs/org_spockframework_docs_extension_InterceptorSpec.groovy": 5.949,
@@ -3153,11 +3153,11 @@
       "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 6.943,
       "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 7.471,
       "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 8.876,
-      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 6.623,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 6.638,
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 7.369,
-      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 7.943,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 7.254,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 8.506,
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 7.961,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 7.368,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 8.562,
       "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 7.76,
       "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 7.522,
       "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 7.247,
@@ -3178,7 +3178,7 @@
     "objective-c/tensorflow_lite_objc": {
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": 2.903,
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": 5.787,
-      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": 4.367,
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": 5.1,
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": 9.601,
       "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": 7.941,
       "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": 2.903,
@@ -3274,45 +3274,45 @@
       "php/SOURCES.md": 0.0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 6.418,
-      "php/guzzle/CurlFactory.php": 7.117,
-      "php/guzzle/CurlMultiHandler.php": 5.584,
+      "php/guzzle/Client.php": 6.268,
+      "php/guzzle/CurlFactory.php": 7.074,
+      "php/guzzle/CurlMultiHandler.php": 5.492,
       "php/guzzle/Middleware.php": 6.037,
-      "php/guzzle/Pool.php": 5.742,
+      "php/guzzle/Pool.php": 5.703,
       "php/guzzle/RequestException.php": 4.964,
-      "php/guzzle/StreamHandler.php": 7.726
+      "php/guzzle/StreamHandler.php": 7.716
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 6.14,
-      "php/laravel_core/BladeCompiler.php": 4.89,
-      "php/laravel_core/Collection.php": 5.269,
-      "php/laravel_core/Container.php": 5.041,
+      "php/laravel_core/Application.php": 6.144,
+      "php/laravel_core/BladeCompiler.php": 4.886,
+      "php/laravel_core/Collection.php": 5.273,
+      "php/laravel_core/Container.php": 5.011,
       "php/laravel_core/Facade.php": 5.773,
       "php/laravel_core/LICENSE.md": 0.0,
-      "php/laravel_core/Model.php": 5.202,
-      "php/laravel_core/Router.php": 6.187
+      "php/laravel_core/Model.php": 5.2,
+      "php/laravel_core/Router.php": 6.191
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 4.027,
       "php/laravel_validation_rules/LICENSE.md": 0.0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 4.994,
-      "php/magento2/AbstractModel.php": 5.665,
+      "php/magento2/AbstractBlock.php": 4.999,
+      "php/magento2/AbstractModel.php": 5.67,
       "php/magento2/Application.php": 4.335,
       "php/magento2/Http.php": 6.102,
       "php/magento2/Interceptor.php": 5.198,
       "php/magento2/LICENSE.txt": 0.0,
-      "php/magento2/Mysql.php": 6.459,
+      "php/magento2/Mysql.php": 6.456,
       "php/magento2/ObjectManager.php": 4.014
     },
     "php/symfony": {
-      "php/symfony/Application.php": 6.337,
-      "php/symfony/ContainerBuilder.php": 6.531,
-      "php/symfony/EventDispatcher.php": 9.945,
+      "php/symfony/Application.php": 6.332,
+      "php/symfony/ContainerBuilder.php": 6.518,
+      "php/symfony/EventDispatcher.php": 9.971,
       "php/symfony/HttpKernel.php": 7.309,
       "php/symfony/Parser.php": 5.633,
-      "php/symfony/Request.php": 6.493,
+      "php/symfony/Request.php": 6.494,
       "php/symfony/Router.php": 4.915
     },
     "php/symfony_emoji_data": {
@@ -3320,11 +3320,11 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 2.939,
-      "php/wordpress/class-wp-query.php": 6.305,
-      "php/wordpress/formatting.php": 6.615,
-      "php/wordpress/functions.php": 4.886,
+      "php/wordpress/class-wp-query.php": 6.298,
+      "php/wordpress/formatting.php": 6.617,
+      "php/wordpress/functions.php": 4.876,
       "php/wordpress/license.txt": 0.0,
-      "php/wordpress/plugin.php": 5.261,
+      "php/wordpress/plugin.php": 5.258,
       "php/wordpress/wp-login.php": 7.994,
       "php/wordpress/wp-settings.php": 3.993
     },
@@ -3565,9 +3565,9 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0.0,
-      "python/airflow/dag.py": 6.114,
+      "python/airflow/dag.py": 6.106,
       "python/airflow/s3.py": 6.5,
-      "python/airflow/scheduler_job_runner.py": 5.652
+      "python/airflow/scheduler_job_runner.py": 5.651
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0.0,
@@ -3852,23 +3852,23 @@
     "python/numpy": {
       "python/numpy/LICENSE.txt": 0.0,
       "python/numpy/__init__.py": 0.0,
-      "python/numpy/_linalg.py": 6.048,
-      "python/numpy/cfuncs.py": 7.907,
+      "python/numpy/_linalg.py": 6.043,
+      "python/numpy/cfuncs.py": 7.902,
       "python/numpy/core.py": 6.35,
-      "python/numpy/crackfortran.py": 6.786,
+      "python/numpy/crackfortran.py": 6.748,
       "python/numpy/cversions.txt": 0.0,
       "python/numpy/func2subr.py": 10.715,
-      "python/numpy/genapi.py": 5.606,
+      "python/numpy/genapi.py": 5.595,
       "python/numpy/generate_numpy_api.py": 6.585,
       "python/numpy/generate_ufunc_api.py": 4.664,
       "python/numpy/generate_umath.py": 6.585,
       "python/numpy/generate_umath_doc.py": 4.835,
       "python/numpy/lapack_litemodule.c": 5.846,
       "python/numpy/numpy_api.py": 4.587,
-      "python/numpy/symbolic.py": 5.973,
+      "python/numpy/symbolic.py": 5.976,
       "python/numpy/testutils.py": 7.176,
       "python/numpy/ufunc_docstrings.py": 5.172,
-      "python/numpy/verify_c_api_version.py": 6.469
+      "python/numpy/verify_c_api_version.py": 6.363
     },
     "python/opencv_dnn_conversion": {
       "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 3.18
@@ -3896,9 +3896,9 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 4.439
     },
     "python/twisted": {
-      "python/twisted/defer.py": 5.964,
-      "python/twisted/http.py": 4.919,
-      "python/twisted/reflect.py": 5.468,
+      "python/twisted/defer.py": 5.965,
+      "python/twisted/http.py": 4.905,
+      "python/twisted/reflect.py": 5.472,
       "python/twisted/transport.py": 4.495
     },
     "python/wtfpython": {
@@ -4164,12 +4164,12 @@
     },
     "scala/kafka": {
       "scala/kafka/Kafka.scala": 7.113,
-      "scala/kafka/KafkaApis.scala": 7.878,
-      "scala/kafka/KafkaRaftManager.scala": 6.348,
-      "scala/kafka/LogManager.scala": 6.931,
+      "scala/kafka/KafkaApis.scala": 7.877,
+      "scala/kafka/KafkaRaftManager.scala": 6.276,
+      "scala/kafka/LogManager.scala": 6.923,
       "scala/kafka/Partition.scala": 6.382,
-      "scala/kafka/ReplicaManager.scala": 7.969,
-      "scala/kafka/SocketServer.scala": 6.651
+      "scala/kafka/ReplicaManager.scala": 7.97,
+      "scala/kafka/SocketServer.scala": 6.675
     },
     "scheme": {
       "scheme/SOURCES.md": 0.0

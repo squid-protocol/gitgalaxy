@@ -3309,7 +3309,7 @@
     "php/symfony": {
       "php/symfony/Application.php": -1.056,
       "php/symfony/ContainerBuilder.php": 0.174,
-      "php/symfony/EventDispatcher.php": -1.017,
+      "php/symfony/EventDispatcher.php": -0.276,
       "php/symfony/HttpKernel.php": 0.018,
       "php/symfony/Parser.php": -0.916,
       "php/symfony/Request.php": -0.92,
@@ -3322,7 +3322,7 @@
       "php/wordpress/admin-ajax.php": -0.224,
       "php/wordpress/class-wp-query.php": 0.522,
       "php/wordpress/formatting.php": 1.297,
-      "php/wordpress/functions.php": 0.752,
+      "php/wordpress/functions.php": 0.783,
       "php/wordpress/license.txt": 0.0,
       "php/wordpress/plugin.php": 1.173,
       "php/wordpress/wp-login.php": 1.864,

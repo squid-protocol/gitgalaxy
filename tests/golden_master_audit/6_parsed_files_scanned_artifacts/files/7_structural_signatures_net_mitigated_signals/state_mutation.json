@@ -1201,13 +1201,13 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
-      "cpp/NVDA/__init__.py": 268,
-      "cpp/NVDA/braille.py": 401,
+      "cpp/NVDA/__init__.py": 269,
+      "cpp/NVDA/braille.py": 402,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
       "cpp/NVDA/core.py": 28,
       "cpp/NVDA/ensureuv.ps1": 11,
-      "cpp/NVDA/espeak.py": 46,
+      "cpp/NVDA/espeak.py": 47,
       "cpp/NVDA/inProcess.cpp": 16,
       "cpp/NVDA/nvdaControllerInternal.cpp": 0,
       "cpp/NVDA/readme.md": 0,
@@ -1601,17 +1601,17 @@
       "embedded_python/SOURCES.md": 0
     },
     "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": 72,
-      "embedded_python/meow_turtle/app.py": 186,
+      "embedded_python/meow_turtle/actuators.py": 73,
+      "embedded_python/meow_turtle/app.py": 189,
       "embedded_python/meow_turtle/bldc_driver.py": 14,
-      "embedded_python/meow_turtle/boot.py": 36,
+      "embedded_python/meow_turtle/boot.py": 32,
       "embedded_python/meow_turtle/diagnostics.py": 7,
       "embedded_python/meow_turtle/logging.py": 4,
       "embedded_python/meow_turtle/meowprotocol.py": 14,
       "embedded_python/meow_turtle/mpu6050.py": 16,
-      "embedded_python/meow_turtle/ota.py": 26,
+      "embedded_python/meow_turtle/ota.py": 21,
       "embedded_python/meow_turtle/pio_programs.py": 0,
-      "embedded_python/meow_turtle/sensors.py": 84,
+      "embedded_python/meow_turtle/sensors.py": 85,
       "embedded_python/meow_turtle/tester.py": 5,
       "embedded_python/meow_turtle/tsl2591.py": 6,
       "embedded_python/meow_turtle/vibration_driver.py": 12
@@ -3274,45 +3274,45 @@
       "php/SOURCES.md": 0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 67,
-      "php/guzzle/CurlFactory.php": 121,
-      "php/guzzle/CurlMultiHandler.php": 25,
+      "php/guzzle/Client.php": 78,
+      "php/guzzle/CurlFactory.php": 128,
+      "php/guzzle/CurlMultiHandler.php": 28,
       "php/guzzle/Middleware.php": 9,
-      "php/guzzle/Pool.php": 14,
+      "php/guzzle/Pool.php": 15,
       "php/guzzle/RequestException.php": 15,
-      "php/guzzle/StreamHandler.php": 80
+      "php/guzzle/StreamHandler.php": 82
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 68,
-      "php/laravel_core/BladeCompiler.php": 78,
-      "php/laravel_core/Collection.php": 141,
-      "php/laravel_core/Container.php": 125,
+      "php/laravel_core/Application.php": 70,
+      "php/laravel_core/BladeCompiler.php": 79,
+      "php/laravel_core/Collection.php": 142,
+      "php/laravel_core/Container.php": 133,
       "php/laravel_core/Facade.php": 17,
       "php/laravel_core/LICENSE.md": 0,
-      "php/laravel_core/Model.php": 130,
-      "php/laravel_core/Router.php": 61
+      "php/laravel_core/Model.php": 132,
+      "php/laravel_core/Router.php": 62
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 7,
       "php/laravel_validation_rules/LICENSE.md": 0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 94,
-      "php/magento2/AbstractModel.php": 59,
+      "php/magento2/AbstractBlock.php": 95,
+      "php/magento2/AbstractModel.php": 60,
       "php/magento2/Application.php": 5,
       "php/magento2/Http.php": 15,
       "php/magento2/Interceptor.php": 27,
       "php/magento2/LICENSE.txt": 0,
-      "php/magento2/Mysql.php": 572,
+      "php/magento2/Mysql.php": 582,
       "php/magento2/ObjectManager.php": 7
     },
     "php/symfony": {
-      "php/symfony/Application.php": 210,
-      "php/symfony/ContainerBuilder.php": 189,
-      "php/symfony/EventDispatcher.php": 27,
+      "php/symfony/Application.php": 213,
+      "php/symfony/ContainerBuilder.php": 197,
+      "php/symfony/EventDispatcher.php": 30,
       "php/symfony/HttpKernel.php": 35,
       "php/symfony/Parser.php": 57,
-      "php/symfony/Request.php": 277,
+      "php/symfony/Request.php": 283,
       "php/symfony/Router.php": 29
     },
     "php/symfony_emoji_data": {
@@ -3320,11 +3320,11 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 5,
-      "php/wordpress/class-wp-query.php": 911,
-      "php/wordpress/formatting.php": 827,
-      "php/wordpress/functions.php": 916,
+      "php/wordpress/class-wp-query.php": 917,
+      "php/wordpress/formatting.php": 829,
+      "php/wordpress/functions.php": 924,
       "php/wordpress/license.txt": 0,
-      "php/wordpress/plugin.php": 61,
+      "php/wordpress/plugin.php": 63,
       "php/wordpress/wp-login.php": 158,
       "php/wordpress/wp-settings.php": 25
     },
@@ -3565,7 +3565,7 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 0,
-      "python/airflow/dag.py": 37,
+      "python/airflow/dag.py": 39,
       "python/airflow/s3.py": 94,
       "python/airflow/scheduler_job_runner.py": 124
     },
@@ -3586,7 +3586,7 @@
       "python/cython/LICENSE.txt": 0,
       "python/cython/MemoryView.pxd": 0,
       "python/cython/MemoryView.pyx": 164,
-      "python/cython/Nodes.py": 1002
+      "python/cython/Nodes.py": 1005
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 0,
@@ -3853,22 +3853,22 @@
       "python/numpy/LICENSE.txt": 0,
       "python/numpy/__init__.py": 0,
       "python/numpy/_linalg.py": 167,
-      "python/numpy/cfuncs.py": 144,
+      "python/numpy/cfuncs.py": 146,
       "python/numpy/core.py": 551,
-      "python/numpy/crackfortran.py": 799,
+      "python/numpy/crackfortran.py": 835,
       "python/numpy/cversions.txt": 0,
       "python/numpy/func2subr.py": 56,
-      "python/numpy/genapi.py": 82,
+      "python/numpy/genapi.py": 83,
       "python/numpy/generate_numpy_api.py": 14,
       "python/numpy/generate_ufunc_api.py": 8,
       "python/numpy/generate_umath.py": 78,
       "python/numpy/generate_umath_doc.py": 7,
       "python/numpy/lapack_litemodule.c": 9,
       "python/numpy/numpy_api.py": 0,
-      "python/numpy/symbolic.py": 208,
+      "python/numpy/symbolic.py": 209,
       "python/numpy/testutils.py": 5,
       "python/numpy/ufunc_docstrings.py": 3,
-      "python/numpy/verify_c_api_version.py": 1
+      "python/numpy/verify_c_api_version.py": 2
     },
     "python/opencv_dnn_conversion": {
       "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 0
@@ -3897,7 +3897,7 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": 130,
-      "python/twisted/http.py": 232,
+      "python/twisted/http.py": 239,
       "python/twisted/reflect.py": 23,
       "python/twisted/transport.py": 159
     },

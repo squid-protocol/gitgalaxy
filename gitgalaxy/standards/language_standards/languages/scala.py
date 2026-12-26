@@ -466,8 +466,11 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*|\([^()\n]{0,80}\))*"
-            r"[ \t]*(?:[-+*/%])?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
-            r"|\.(?:update|append|addOne|prepend|remove|clear|put|getAndSet|compareAndSet|incrementAndGet|decrementAndGet|set)\s*\(",
+            r"[ \t]*(?:\+\+|--|[-+*/%&|^]|<<|>>>?)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
+            # #11125: a compound assignment is a write wherever it stands (`=> buf += x`); a named argument is only `=`.
+            r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--|[-+*/%&|^])=(?![=>])"
+            r"|\.(?:update|append|addOne|addAll|prepend|remove|clear|put|getAndSet|compareAndSet|incrementAndGet"
+            r"|decrementAndGet|set|subtractOne|enqueue|dequeue|push|pop|sortInPlace|filterInPlace|mapInPlace)\s*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code or logic trails.

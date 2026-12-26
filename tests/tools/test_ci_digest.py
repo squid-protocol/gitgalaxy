@@ -304,17 +304,17 @@ def test_real_failures_still_triage_real():
 # #5276: PARTS mirrors the part-job names of five workflows by hand (the check-runs API has no `needs`)
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 ROLLUP_PARTS = {  # roll-up check -> (workflow, the part jobs whose check-run names its PARTS pattern must match)
-    "full-suite": ("smoke-test.yml", {"full-suite-part", "tested-tree", "suite-plan"}),
-    "ground-truth": ("mainframe-ground-truth.yml", {"ground-truth-part", "tested-tree", "plan", "ground-truth-warm"}),
+    "full-suite": ("smoke-test.yml", {"full-suite-part", "suite-plan"}),
+    "ground-truth": ("mainframe-ground-truth.yml", {"ground-truth-part", "plan", "ground-truth-warm"}),
     "det": ("det-sweep.yml", {"plan", "shard", "db2", "detmut"}),
-    "equivalence-e2e": ("equivalence-e2e.yml", {"tested-tree", "plan", "shard", "db2"}),
+    "equivalence-e2e": ("equivalence-e2e.yml", {"plan", "shard", "db2"}),
     "crucible": ("cics-crucible.yml", {"plan", "measure", "runner-tests"}),
 }
 MATRIX_SAMPLE = {"matrix.group": "1", "matrix.shard": "1/4", "matrix.total": "2",
                  "needs.shard-plan.outputs.splits": "3", "needs.plan.outputs.splits": "3"}  # fmt: skip
 # Jobs that need a matrix job and run after a failure, but are no check a merge waits on (#6919 completeness test)
 NOT_ROLLUPS = {
-    ("mainframe-ground-truth.yml", "publish-history"): "push-only history writer",
+    ("mainframe-ground-truth.yml", "publish-history"): "main-only history writer",
     ("smoke-test.yml", "full-suite-durations"): "writes the durations file, gates nothing",
     ("smoke-test.yml", "suite-time"): "suite time budget, not a required check",
 }

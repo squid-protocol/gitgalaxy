@@ -1603,11 +1603,11 @@
       "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala": 3
     },
     "scala/kafka": {
-      "scala/kafka/KafkaApis.scala": 314,
-      "scala/kafka/LogManager.scala": 98,
+      "scala/kafka/KafkaApis.scala": 341,
+      "scala/kafka/LogManager.scala": 100,
       "scala/kafka/Partition.scala": 96,
       "scala/kafka/ReplicaManager.scala": 128,
-      "scala/kafka/SocketServer.scala": 119
+      "scala/kafka/SocketServer.scala": 125
     },
     "scheme/racket": {
       "scheme/racket/cpnanopass.ss": 1218,
@@ -1814,14 +1814,14 @@
     },
     "swift/alamofire": {
       "swift/alamofire/ParameterEncoder.swift": 15,
-      "swift/alamofire/Request.swift": 146,
+      "swift/alamofire/Request.swift": 156,
       "swift/alamofire/Session.swift": 43
     },
     "swift/ghostty_macos": {
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": 24,
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 14,
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": 6,
-      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 12,
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 15,
       "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": 6,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": 3,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift": 3,
@@ -1830,9 +1830,9 @@
     "swift/swift_argument_parser": {
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 27,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 24,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 48,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 8,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 18,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 110,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 9,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 27,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 83,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 61,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 6,
@@ -1844,10 +1844,10 @@
       "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 12,
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 95,
       "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 6,
-      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 18
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 17
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": 36,
+      "swift/vapor_sources/Sources_Vapor_Application.swift": 47,
       "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 87,
       "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 7,
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 37,

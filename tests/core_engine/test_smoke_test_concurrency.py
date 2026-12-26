@@ -49,20 +49,20 @@ MAIN = "refs/heads/main"
 CASES = [
     # event, PR number (None outside a PR), ref, group, cancel-in-progress
     ("schedule", None, MAIN, f"{NAME}-nightly", False),
-    ("push", None, MAIN, f"{NAME}-{MAIN}", False),
+    ("workflow_dispatch", None, MAIN, f"{NAME}-{MAIN}", False),
     ("pull_request", 6186, "refs/pull/6186/merge", f"{NAME}-6186", True),
     ("workflow_dispatch", None, "refs/heads/some-branch", f"{NAME}-refs/heads/some-branch", True),
 ]
 
 
-@pytest.mark.parametrize(("event", "pr", "ref", "group", "cancel"), CASES, ids=[c[0] for c in CASES])
+@pytest.mark.parametrize(("event", "pr", "ref", "group", "cancel"), CASES, ids=[f"{c[0]}-{c[2]}" for c in CASES])
 def test_group_and_cancel_by_event(event, pr, ref, group, cancel):
     assert _group(event, pr, ref) == group
     assert _cancel(event, pr, ref) is cancel
 
 
-def test_the_nightly_group_is_not_the_main_push_group():
-    assert _group("schedule", None, MAIN) != _group("push", None, MAIN)
+def test_the_nightly_group_is_not_the_hourly_group():
+    assert _group("schedule", None, MAIN) != _group("workflow_dispatch", None, MAIN)
 
 
 def test_the_workflow_still_has_a_schedule():
@@ -70,9 +70,9 @@ def test_the_workflow_still_has_a_schedule():
     assert "schedule" in on
 
 
-def test_a_main_push_is_never_cancelled_but_a_pr_is():
+def test_a_run_on_main_is_never_cancelled_but_a_pr_is():
     """#6514: eight main push runs in a row were cancelled by the next push, so main never had a verdict."""
-    assert _cancel("push", None, MAIN) is False
+    assert _cancel("workflow_dispatch", None, MAIN) is False
     assert _cancel("pull_request", 1, "refs/pull/1/merge") is True
 
 
@@ -94,7 +94,7 @@ def test_the_nightly_stores_its_durations_though_tested_tree_is_skipped():
     assert _durations_if("schedule", "success") is True
 
 
-@pytest.mark.parametrize(("event", "part"), [("push", "success"), ("pull_request", "success"), ("schedule", "failure")])
+@pytest.mark.parametrize(("event", "part"), [("workflow_dispatch", "success"), ("pull_request", "success"), ("schedule", "failure")])
 def test_durations_are_stored_only_by_a_nightly_whose_parts_passed(event, part):
     assert _durations_if(event, part) is False
 

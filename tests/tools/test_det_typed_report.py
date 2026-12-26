@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import det_typed_report as R
@@ -14,7 +16,8 @@ import det_typed_report as R
 def item(name, children=(), section="WORKING-STORAGE", **kw):
     fields = dict(
         name=name, section=section, pic="X", parent=None, redefines=None, occurs=1, depending=None,
-        justified=False, category="ALPHANUMERIC", usage="DISPLAY", scale=0, signed=False, size=1,
+        justified=False, category="ALPHANUMERIC", usage="DISPLAY", scale=0, signed=False, size=1, offset=0,
+        conditions=[],
     )  # fmt: skip
     it = SimpleNamespace(**{**fields, **kw}, children=list(children))
     for c in it.children:
@@ -50,3 +53,68 @@ def test_only_cause_counts_the_items_one_statement_alone_holds():
     programs = {"c:p.cbl:": {"typed": 1, "demoted": {"A": ["MOVE"], "B": ["IF", "MOVE"]}, "static": {}}}
     by_cause = R.summarise(programs)["demoted_by_cause"]
     assert by_cause == {"MOVE": {"items": 2, "only_cause": 1}, "IF": {"items": 1, "only_cause": 0}}
+
+
+def _number(name, **kw):
+    return item(name, category="NUMERIC", **kw)
+
+
+def _group(name, *children, **kw):
+    return item(name, children, pic="", size=sum(c.size for c in children), **kw)
+
+
+def _cause(*views, at=0, dead=(), aliases=()):
+    """The cause of `views[0]`'s first leaf, the views being one inner family of a record."""
+    for v in views[1:]:
+        v.redefines = views[0].name
+    record = item("REC", views, pic="")
+    target = next(x for x in views[at].walk() if not x.children)
+    return R.redefines_cause(target, R.redefines_views([record]), {id(x) for x in dead}, {id(x): 0 for x in aliases})
+
+
+def test_redefines_cause_unnamed_view_and_synced_alias():
+    a, b = item("A"), item("B")
+    assert _cause(a, b, dead=[a]) == "REDEFINES: in a view no statement names"
+    assert _cause(a, b, aliases=[a]) == "REDEFINES: synced alias of a typed item"
+
+
+@pytest.mark.parametrize(
+    "views, at, cause",
+    [
+        (lambda: (item("A"), _number("B", signed=True)), 0, "a signed zoned view over its bytes"),
+        (lambda: (_group("A", item("A1")), _group("B", item("B1"))), 0, "two named group views (union)"),
+        (lambda: (item("A"), _group("B", item("B1"))), 0, "plain item under a named group view"),
+        (lambda: (_group("A", item("A1")), item("B")), 0, "group view over a plain item"),
+        (lambda: (item("A", size=4), item("B", size=2)), 0, "plain views of different sizes"),
+        (lambda: (_number("A"), _number("B")), 1, "same-size plain pair with no text item to hold it"),
+    ],
+)
+def test_redefines_cause_names_the_overlay(views, at, cause):
+    assert _cause(*views(), at=at) == f"REDEFINES: {cause}"
+
+
+def test_redefines_cause_without_a_named_view_over_the_bytes():
+    other = item("B")
+    assert _cause(item("A"), other, dead=[other]) == "REDEFINES: no other named view over its bytes"
+    assert _cause(_number("A"), other, dead=[other]).startswith("REDEFINES: number with no usable initial VALUE")
+
+
+def test_redefines_cause_of_a_redefining_record_skipped_whole():
+    base = item("A")
+    redefiner = _group("B", item("B1"), item("B2", offset=1), redefines="A")
+    families = R.redefines_views([base, redefiner])
+    cause = R.redefines_cause(redefiner.children[1], families, set(), {})
+    assert cause == "REDEFINES: redefining 01 skipped whole (no named view over its bytes)"
+
+
+def test_classify_splits_redefines_items_and_counts_the_named_ones():
+    record = item("REC", [item("H"), item("I", redefines="H", conditions=[item("I-ON")])], pic="")
+    out = R.classify([record], {}, {}, set(), {}, {"I-ON"})
+    cause = "REDEFINES: plain views of different sizes"
+    same = "REDEFINES: same-size plain pair with no text item to hold it"
+    assert out["static"] == {same: 2} and cause not in out["static"]
+    assert out["redefines_named"] == {same: 1} and out["redefines"] == {same: ["H", "I"]}
+    summary = R.summarise({"c:p.cbl:": out})
+    assert summary["redefines_named"] == {same: 1}
+    text = R.markdown({"commit": "x", "programs_counted": 1, "summary": summary})
+    assert "| same-size plain pair with no text item to hold it | 2 | 1 |" in text

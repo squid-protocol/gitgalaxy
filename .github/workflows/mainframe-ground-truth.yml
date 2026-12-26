@@ -15,7 +15,7 @@ name: Mainframe Ground Truth
 # fetched, so the full-corpus refraction differential and the excerpt
 # byte-identity checks -- skipped in every other workflow -- run here too.
 #
-# On push to main (and nightly: #4935 skips a push whose tree the PR run already proved) it appends the scoreboard to docs/self_scan/
+# On main (post-merge.yml's hourly dispatch, and nightly) it appends the scoreboard to docs/self_scan/
 # ground_truth_history.jsonl (only when a number moved) and publishes it to the `generated` branch
 # (tests/tools/generated_branch.py, #4963), not to main through an auto-merged PR: the series starts from what generated last
 # published (the copy on main is the seed). The publish is its own main-only job, so the job that runs PR code holds no write token.
@@ -29,9 +29,7 @@ on:
   # the queue on.
   merge_group:
     types: [checks_requested]
-  push:
-    branches: [main]
-    paths-ignore: ["docs/**", "**/*.md"]
+  # No push trigger: post-merge.yml dispatches a run on main at most hourly (post_merge_dispatch.HOURLY)
   schedule:  # #4834: nightly on main -- also runs the ~170 s all-estates feature-inventory --check (GITGALAXY_NIGHTLY)
     - cron: "17 4 * * *"
   workflow_dispatch:
@@ -44,49 +42,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # #4935: a push to main whose tree already passed THIS workflow on its PR head (a squash of an up-to-date PR) is not
-  # run again; any doubt runs it (tests/tools/skip_tested_tree.py has the rule, and tests). Always concludes success.
-  # #5129: only a main push run can be skipped, so the gate runs on push only: a PR run (and a schedule / dispatch run,
-  # which never skips) starts its heavy jobs without waiting on it. A skipped gate leaves `skip` empty: they run.
-  tested-tree:
-    if: ${{ github.event_name == 'push' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: write  # the Defer step cancels this run (2026-11-03 hourly cadence)
-      pull-requests: read
-    outputs:
-      skip: ${{ steps.decide.outputs.skip }}
-      defer: ${{ steps.decide.outputs.defer }}
-      base: ${{ steps.decide.outputs.base }}  # the SHA main was last checked at (cadence)
-    steps:
-      - name: Checkout the gate script
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: tests/tools/skip_tested_tree.py
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
-      - name: Decide
-        id: decide
-        env:
-          GH_TOKEN: ${{ github.token }}
-          # 2026-11-03 (owner): this suite runs on main at most hourly; a push inside the hour defers (cancels
-          # itself) and post-merge.yml re-runs the newest deferred push once the hour is up
-          CADENCE_HOURS: "1"
-        run: python tests/tools/skip_tested_tree.py mainframe-ground-truth.yml
-
-
-      - name: Defer to the hourly cadence (cancel this run)
-        if: ${{ steps.decide.outputs.defer == 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        # a deferred run must not conclude success: it checked nothing. The wait keeps this job alive until the
-        # cancel lands, so no heavy job starts; if the cancel fails the run goes ahead (fail-open).
-        run: |
-          gh run cancel "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" || exit 0
-          sleep 120
   # #5133: the job was one serial ~16 min runner (ledger gate ~3 min, then ~11-15 min of pytest). It runs as parts on
   # runners (#5543: 4 when CI is calm, 2 when it is busy), and pytest-split cuts tests/cobol_mainframe/ between them (--splits N, least_duration, over the committed
   # .test_durations: one file, so every part cuts the same split). The first cut was two hand-listed files (the ~1480 s
@@ -177,7 +132,7 @@ jobs:
             --cache-hit "${STEPS_SCANS_OUTPUTS_CACHE_HIT}" --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
 
   ground-truth:
-    needs: [tested-tree, plan, ground-truth-warm, ground-truth-part]
+    needs: [plan, ground-truth-warm, ground-truth-part]
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}  # #5104: draft PRs skip heavy CI; #7455: !cancelled(), not always(): in a cancelled run this ends cancelled, not a false failure, and never skipped (docs/ci.md)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -186,15 +141,14 @@ jobs:
         env:
           WARM: ${{ needs.ground-truth-warm.result }}
           PARTS: ${{ needs.ground-truth-part.result }}
-          SKIP: ${{ needs.tested-tree.outputs.skip }}
           MODE: ${{ needs.plan.outputs.mode }}
           PLANNED_WARM: ${{ needs.plan.outputs.warm }}
           LAYOUT: ${{ needs.plan.outputs.layout }}
         run: |
-          echo "ground-truth warm: $WARM, parts: $PARTS (tested-tree skip: $SKIP, plan mode: $MODE, layout: $LAYOUT, warm planned: $PLANNED_WARM)"
-          # #4935: "skipped" is a pass only when the gate proved this tree green on the PR; otherwise it is a failure
-          # #5164: ... or when the plan found no ground-truth input in the PR (mode none). An empty mode is not none.
-          ok() { test "$1" = "success" || { test "$1" = "skipped" && { test "$SKIP" = "true" || test "$MODE" = "none"; }; }; }
+          echo "ground-truth warm: $WARM, parts: $PARTS (plan mode: $MODE, layout: $LAYOUT, warm planned: $PLANNED_WARM)"
+          # #5164: "skipped" is a pass only when the plan found no ground-truth input in the PR (mode none); otherwise it is
+          # a failure. An empty mode is not none.
+          ok() { test "$1" = "success" || { test "$1" = "skipped" && test "$MODE" = "none"; }; }
           # #5543: ... or when the layout needs no warm job (a cache hit on the scans, or the busy layout): the parts then warm for themselves
           { ok "$WARM" || { test "$WARM" = "skipped" && test "$PLANNED_WARM" = "false"; }; } && ok "$PARTS"
 
@@ -202,8 +156,8 @@ jobs:
   # The parts download the scans (the cache dir's `_scans`, keyed by this commit's engine state, which every job of the
   # run computes alike) and run pytest against them. This job owns the gate's summary and the history append.
   ground-truth-warm:
-    needs: [tested-tree, plan]
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.tested-tree.outputs.skip != 'true' && needs.plan.outputs.mode != 'none' && needs.plan.outputs.warm != 'false') }}  # #5104: draft PRs skip heavy CI; #5543: no warm job on a scans cache hit or in the busy layout
+    needs: [plan]
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.plan.outputs.mode != 'none' && needs.plan.outputs.warm != 'false') }}  # #5104: draft PRs skip heavy CI; #5543: no warm job on a scans cache hit or in the busy layout
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -265,7 +219,7 @@ jobs:
       # #4963: the history is appended to, so it starts from the published series (a push / nightly run only, which is
       # also the only run that appends: the `--history` flag below).
       - name: Restore the published history from the generated branch
-        if: github.event_name == 'push' || github.event_name == 'schedule'
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
         run: |
           cd gitgalaxy
           python tests/tools/generated_branch.py fetch docs/self_scan/ground_truth_history.jsonl
@@ -282,7 +236,7 @@ jobs:
           cd gitgalaxy
           PYTHONPATH="$PWD" python tests/tools/ground_truth_ledger.py check \
             --summary "$GITHUB_STEP_SUMMARY" \
-            ${{ (github.event_name == 'push' || github.event_name == 'schedule') && '--history' || '' }}
+            ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '--history' || '' }}
 
       # #5543: main saves the scans once per key (a PR's cache scope is its own ref, #5024); the warm job runs only on a miss
       - name: Save the scans (main)
@@ -306,7 +260,7 @@ jobs:
           compression-level: 0
 
       - name: Keep the history for the publish job
-        if: github.event_name == 'push' || github.event_name == 'schedule'
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ground-truth-history
@@ -317,8 +271,8 @@ jobs:
   # when it is busy. `shard` ("1/4") names the check, `group` and `parts` feed pytest-split. A failed plan leaves `matrix` empty: 4 parts.
   ground-truth-part:
     name: ground-truth part ${{ matrix.shard }}
-    needs: [tested-tree, plan, ground-truth-warm]
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.tested-tree.outputs.skip != 'true' && needs.plan.outputs.mode != 'none' && (needs.ground-truth-warm.result == 'success' || needs.plan.outputs.warm == 'false')) }}  # #5104: draft PRs skip heavy CI; the download needs an uploader that ran
+    needs: [plan, ground-truth-warm]
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.plan.outputs.mode != 'none' && (needs.ground-truth-warm.result == 'success' || needs.plan.outputs.warm == 'false')) }}  # #5104: draft PRs skip heavy CI; the download needs an uploader that ran
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -442,7 +396,7 @@ jobs:
       # the ledger gate runs once per run: in the warm job, or here in part 1 when there is none. History on push / nightly
       # (always calm, so a cache hit lands here): published by publish-history from the artifact this part uploads.
       - name: Restore the published history from the generated branch
-        if: needs.plan.outputs.warm == 'false' && matrix.group == 1 && (github.event_name == 'push' || github.event_name == 'schedule')
+        if: needs.plan.outputs.warm == 'false' && matrix.group == 1 && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
         run: |
           cd gitgalaxy
           python tests/tools/generated_branch.py fetch docs/self_scan/ground_truth_history.jsonl
@@ -453,10 +407,10 @@ jobs:
           cd gitgalaxy
           PYTHONPATH="$PWD" python tests/tools/ground_truth_ledger.py check \
             --summary "$GITHUB_STEP_SUMMARY" \
-            ${{ (github.event_name == 'push' || github.event_name == 'schedule') && '--history' || '' }}
+            ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '--history' || '' }}
 
       - name: Keep the history for the publish job
-        if: needs.plan.outputs.warm == 'false' && matrix.group == 1 && (github.event_name == 'push' || github.event_name == 'schedule')
+        if: needs.plan.outputs.warm == 'false' && matrix.group == 1 && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ground-truth-history
@@ -524,12 +478,12 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # #4963: output goes to the `generated` branch, never to main (no PR, no auto-merge). Main's code only: a push or the
+  # #4963: output goes to the `generated` branch, never to main (no PR, no auto-merge). Main's code only: a dispatched or
   # nightly run on main, never a pull_request, which is why it is a job of its own with the write token.
-  # #5176: only when the ledger part ran and uploaded the history; a tested-tree skip leaves the parts skipped and no artifact.
+  # #5176: only when the ledger part ran and uploaded the history.
   publish-history:
     needs: [ground-truth, ground-truth-warm, ground-truth-part]
-    if: ${{ !cancelled() && needs.ground-truth.result == 'success' && needs.ground-truth-part.result == 'success' && (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.ground-truth.result == 'success' && needs.ground-truth-part.result == 'success' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

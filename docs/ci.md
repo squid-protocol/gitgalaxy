@@ -304,9 +304,7 @@ Reading it: the register change runs the tests that read it (acceptance met). Th
 
 ## Heavy jobs on the PR and again on the push (tested-tree, #4935)
 
-`mainframe-ground-truth.yml`, `smoke-test.yml` (its `full-suite` parts), `java-compile.yml` and `equivalence-e2e.yml` (#5954 slice 4) run on the PR and again
-when it merges, because the push run does something a later dispatch cannot: ground truth appends and publishes its history
-per push, the full suite is the per-merge regression net, and java-compile's push run builds main's tree. Their `tested-tree` job
+`java-compile.yml` runs on the PR and again when it merges, because its push run builds main's tree. Its `tested-tree` job
 (`tests/tools/skip_tested_tree.py`, rule and tests in `tests/tools/test_skip_tested_tree.py`) skips the push run when
 the merged commit's tree SHA equals the PR head's tree SHA, the commit's parent is in the head (so the PR run's test
 merge was that same tree), and the newest `pull_request` run of the same workflow on the head succeeded. Red, cancelled,
@@ -328,14 +326,14 @@ reviewed decision, and fails when a workflow on both a PR and a main push has no
 `java-compile`'s PR run may skip its build when the generated Java equals the base's (`--same-as`); the skipped push is
 then the same tree as a base whose own push built it. The base's generation comes from the `java-same-base-<corpus>-<content hash>`
 cache, which `java-base-generation.yml` seeds on every main push that touches the generation inputs or any engine file under `gitgalaxy/` (the engine-scan key hashes it all; #5142): not in
-java-compile's push run, which is cancelled by the next push (#4825) or skipped by tested-tree and so saved nothing, leaving
+java-compile's push run, which was cancelled by the next push (#4825, until 2026-12-26) or is skipped by tested-tree and so saved nothing, leaving
 most PRs to regenerate the base's two paths (dsf: 420-520 s). Its per-sha concurrency group never cancels, and a lookup-only
 restore makes a push whose content key exists cost seconds.
 
 Main Watch still gets a verdict: the workflow concludes `success` or `failure`, and a skip is a true green, because that
 exact tree passed the same workflow on the PR. Main Watch ignores only workflow runs that conclude `skipped` or
-`cancelled`. Ground-truth history rows (`--history`) are written by the push run, so the nightly run writes them too (one
-row set per day, at that day's HEAD, when a number moved).
+`cancelled`. Ground-truth history rows (`--history`) are written by every ground-truth run of main, hourly dispatch and
+nightly, when a number moved.
 
 ## Post-merge dispatch and its cadence (#4825, #5130, #5131, #5136)
 
@@ -358,8 +356,11 @@ after the change that caused it. A red result then covers the range of merges si
 | `redos-recheck-sweep.yml` | weekly (Monday) + manual | #10127: `small-audits` checks only the regex patterns a PR changes; this runs `redos_recheck.py --sweep` over every existing pattern and fails on an exact exponential / degree 2+ (quadratic) verdict that `tests/redos_recheck_baseline.json` lacks, or on a listed one that no longer fails (the baseline only shrinks). Red run -> `ci-red-main` via Main Watch | 0 (not on a PR) |
 | `crucible-path-independence.yml` | dispatch (cadence) + nightly | #6670: scan-vs-scan determinism; relevance = its own PR `paths` | none on main (it had no main trigger); see below for the PR side |
 | `tree-sitter-accuracy-audit.yml` | dispatch (cadence) + nightly | #5131; relevance is every file (#4599: an engine change outside its PR filter once moved every baseline) | 1-2, on every merge (it had no push filter) |
-| `smoke-test.yml` (full suite), `mainframe-ground-truth.yml`, `java-compile.yml` | push (tested-tree) | see the section above | none |
+| `smoke-test.yml` (full suite), `mainframe-ground-truth.yml`, `equivalence-e2e.yml` | dispatch (hourly, `HOURLY`) + nightly | the per-merge regression net, however busy the pool is; see below | all of them, inside the hour |
+| `java-compile.yml` | push (tested-tree) | see the section above | none |
 | the `generated` / pages publishers (history bots, evidence pages, generated docs, deploy-docs) | push | they publish from the newest main | none |
+
+**Why main looked red with nothing failing (2026-12-26).** GitHub shows a commit as failed when any of its checks was cancelled (skipped and neutral checks count as passed). Since 2026-11-03 the three heavy suites run on main at most hourly; they kept a push trigger, and a run inside the hour cancelled itself. 22 of main's 25 newest commits were red that way, and no job had failed. They now have no push trigger: the dispatcher starts them (`post_merge_dispatch.HOURLY`), so a merge inside the hour has no check from them at all, and a red commit on main means a job failed. `java-compile.yml` and `post-merge.yml` also stopped cancelling a started run on main. A run dropped while it still waits in its concurrency group creates no check, so that queueing is harmless. `-f base=<sha main was last checked at>` makes the Smoke and Equivalence E2E run plan like a merge; the same workflow dispatched by hand, with no base, runs everything. Ground truth takes no base: its hourly run is the whole run, the nightly-only inventory checks included, so its green can close an issue the nightly opened. `test_post_merge_dispatch.py` fails on a workflow that would cancel a started run on main.
 
 **Not on PRs either (#6670).** `fact-crosscheck.yml`, `unicode-gauntlet.yml`, `estate-crucible.yml` and `crucible-path-independence.yml` did not fail once on a pull request in the 7 days to 2026-10-25 (702, 458, 280 and 275 runs), while each took a runner from the PR pool (about 3.4, 3, 0.5 and 5.2 min of job time). Their jobs now skip on `pull_request` (`if: github.event_name != 'pull_request'`, no runner), and they run only from the dispatch above and their nightly. The `pull_request` trigger and its `paths` stay on purpose: they are the `from-pr-filter` relevance patterns, and `test_engine_reach_workflows.py` / `workflow_inputs.py` keep proving them. The three ratchets are still met before a push by `pr_gates.py --ratchets` / `--fast` (the PR-worker agent and the det-port / cics skills run them), so a fix still lowers its ledger in its own PR; a regression that slips through opens `ci-red-main` within one cadence window. `test_post_merge_dispatch.py` pins the four. The security scans (CodeQL, Muninn, the Zero-Trust pre-gate) stay on every PR (owner decision, 2026-10-25).
 
@@ -490,7 +491,7 @@ Expected: a docs-only PR from about 23 to about 17 runner-min (2 smoke parts and
 
 ## Smoke on main is queued, not cancelled (#6514)
 
-A main push no longer cancels the previous push's Smoke run (`smoke-test.yml`): under a stream of merges 8 runs in a row were cancelled on 2026-10-24, so main never had a green run and `ci-red-main` could not close. One run goes on and the newest push waits behind it (GitHub keeps one pending run per group). A PR re-push and a manual dispatch still cancel. Cost: a main push run is about 5-6 min per full-suite part (see the #5543 measurement above), now paid for the runs that used to be cancelled early; at most two main runs exist at a time. `java-compile.yml` still cancels main pushes the same way.
+A main push no longer cancels the previous push's Smoke run (`smoke-test.yml`): under a stream of merges 8 runs in a row were cancelled on 2026-10-24, so main never had a green run and `ci-red-main` could not close. One run goes on and the newest push waits behind it (GitHub keeps one pending run per group). A PR re-push and a manual dispatch on a branch still cancel. Cost: a main push run is about 5-6 min per full-suite part (see the #5543 measurement above), now paid for the runs that used to be cancelled early; at most two main runs exist at a time. Since 2026-12-26 main's runs are dispatched hourly and `java-compile.yml` no longer cancels them either ("Why main looked red with nothing failing", above).
 
 ## Ground-truth PR check re-measured (2026-10-24, #5543)
 The five newest first-attempt successful PR runs of `mainframe-ground-truth.yml` that ran `plan` (runs 40126177113, 40126269812, 40126275997, 40126298574, 40126320956, 19:37-19:40Z). Critical path = run time of `plan` + slowest part + final job, queue left out; runner-min = sum of each job's run time rounded up to the minute.

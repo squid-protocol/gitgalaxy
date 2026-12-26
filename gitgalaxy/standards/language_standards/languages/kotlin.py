@@ -307,10 +307,21 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*"
+            + r"]*|(?:!!)?\[[^\]\n]{0,80}\]|(?:\?|!!)\.["
+            + ID_START
+            + r"]["
+            + ID_CONTINUE
+            + r"]*)*"
             r"[ \t]*(?:[-+*/%])?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            # #11125: a compound assignment is a write wherever it stands (`if (x) total += n`, `-> it += 1`).
+            r"|[" + ID_CONTINUE + r")\]][ \t]*(?:[-+*/%])=(?![=>])"
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]"
-            r"|\.(?:add|addAll|remove|removeAt|put|putAll|set|update|clear|getAndSet|compareAndSet|incrementAndGet|decrementAndGet)\s*\(",
+            # #11125: the stdlib's in-place mutators; `sorted` / `reversed` return copies and are not listed. A trailing
+            # lambda (`list.removeAll { }`) opens the call with `{`, only straight after a receiver.
+            r"|\.(?:add|addAll|addFirst|addLast|remove|removeAt|removeAll|removeFirst|removeLast|retainAll|put|putAll|set"
+            r"|clear|sort|sortBy|sortByDescending|sortDescending|reverse|shuffle|push|pop|offer|poll|update|getAndSet"
+            r"|compareAndSet|incrementAndGet|decrementAndGet|getAndIncrement|getAndAdd|addAndGet)\s*\("
+            r"|(?<=[" + ID_CONTINUE + r")\]])\.(?:removeAll|retainAll|sortBy|sortByDescending|update)[ \t]*\{",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)

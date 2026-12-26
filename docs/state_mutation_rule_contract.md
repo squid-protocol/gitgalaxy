@@ -216,6 +216,14 @@ abapGit, more than half of them parameters.
   parameters; ruby an assignment opened by a bare `(`, a second target chained on one line (`a[x] = b[y] = v`), a
   multiple assignment or `=` whose line ends in a comma, and a user's own bang method is not a write.
 
+- **Kotlin, Swift and Scala** (#11125, parser cells). A write is a plain or compound re-assignment (a `!!` or `?.`
+  chain, a `[...]` or `(...)` target, Swift's `&+=`, Scala's `++=` / `--=`), `++` / `--`, a standard in-place mutator
+  call on a receiver (Kotlin and Swift also with a trailing closure) and Swift's `swap(&a, &b)`. Not a write: a
+  `val` / `var` / `let` with its initializer, a named argument, Swift's `_ = f()` discard. Still open: a last named
+  argument with no trailing comma is counted by the Kotlin and Scala rules (the Kotlin cell reads over-counts for it);
+  a Swift tuple assignment `(a, b) = ...`; a plain `=` written after `->`, `else`, `)` or `case x:`; a `.sort {` or
+  `.removeAll {` that starts its own line.
+
 ## Adding a language after this
 
 When you write a new language's `state_mutation` rule, answer these in order:

@@ -123,6 +123,9 @@ untouched.
 | `yaml` | 0 | 4 |
 | `zig` | 3880 | 12 |
 
+`nim` joined later (#12095): a routine or type exported with `*`. Its first rule counted uses of HTTP library
+types, which corollary 1 excludes. An exported alias (`A* = int`) is not counted: it reads like an exported constant.
+
 ### Verdicts, by finding
 
 **Too narrow — the language's own visibility idiom was invisible (7, the issue's table):**

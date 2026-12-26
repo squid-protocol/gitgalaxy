@@ -294,17 +294,23 @@ DEFINITION: dict[str, Any] = {
             # `var`/`inout`/`mutating`/`didSet`/`willSet`/`@State`... declare or annotate
             # mutable state (corollaries 1 and 2); the write is `x = v`, `x += 1`,
             # `.append(`... Named arguments use `:`, so `(` is not a statement start.
-            r"(?:^|[;{}])[ \t]*["
+            # #11125: `$0` is a closure's `inout` parameter; `_ = f()` discards a result and writes nothing.
+            r"(?:^|[;{}])[ \t]*(?!_[ \t]*=)(?:\$[0-9]|["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*(?:\.["
+            + r"]*)(?:[?!]?\.["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
-            r"|\.(?:append|insert|remove|removeAll|removeLast|removeFirst|toggle|updateValue|swapAt|sort|reverse|popLast)\s*\(",
+            + r"]*|[?!]?\[[^\]\n]{0,80}\])*"
+            r"[ \t]*(?:&?[-+*]|[/%&|^]|<<|>>)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            # #11125: a compound assignment is a write wherever it stands.
+            r"|[" + ID_CONTINUE + r")\]!?][ \t]*(?:&?[-+*]|[/%&|^])=(?![=>])"
+            r"|\.(?:append|insert|remove|removeAll|removeLast|removeFirst|removeSubrange|popLast|popFirst|toggle"
+            r"|updateValue|swapAt|sort|reverse|shuffle|formUnion|formIntersection|subtract)\s*\("
+            r"|(?<=[" + ID_CONTINUE + r")\]?!])\.(?:removeAll|sort)[ \t]*\{"
+            r"|(?<![.\w])swap[ \t]*\([ \t]*&",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)

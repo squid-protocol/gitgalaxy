@@ -13,7 +13,7 @@ One record per ported program (#4048): docs/language_status/evidence_records.md 
 | [COCRDSLC](carddemo-cardview.md) | carddemo-cardview | cics | proven, unapproved |  | 25 | 30/30 / 69/75 | 60/91 / 60/65 | 0 | - |
 | [CBPAUP0C](carddemo-cbpaup0c.md) | carddemo-cbpaup0c | batch | proven, unapproved |  | 20 | 15/16 / 39/40 | - | 0 | - |
 | [CBSTM03A](carddemo-cbstm03a.md) | carddemo-cbstm03a | batch | proven, unapproved |  | 24 | 25/25 / 44/46 | - | 0 | - |
-| [COPAUA0C](carddemo-copaua0c.md) | carddemo-copaua0c | cics | proven, unapproved |  | 37 | 41/41 / 66/71 | - | 0 | - |
+| [COPAUA0C](carddemo-copaua0c.md) | carddemo-copaua0c | cics | proven, unapproved |  | 40 | 41/41 / 66/71 | - | 0 | - |
 | [COPAUS0C](carddemo-copaus0c.md) | carddemo-copaus0c | cics | proven, unapproved |  | 46 | 20/20 / 90/93 | - | 0 | - |
 | [COPAUS1C](carddemo-copaus1c.md) | carddemo-copaus1c | cics | proven, unapproved |  | 39 | 15/15 / 50/50 | - | 0 | - |
 | [CBTRN01C](carddemo-dailyval.md) | carddemo-dailyval | batch | proven, unapproved |  | 24 | 18/18 / 65/66 | 63/96 / 63/71 | 0 | - |

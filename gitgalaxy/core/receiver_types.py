@@ -126,9 +126,10 @@ _RS_PARAM = re.compile(
     r"(?<![\w.])(?:mut[ \t]+)?(?P<n>[a-z_]\w{0,63})[ \t]*+:[ \t]*+" + _RS_TYPE + r"[ \t\r\n]*(?=[,)=;]|\Z)"
 )
 # `s: &str`, `n: u32`: a primitive receiver, whose methods no struct of the repo declares
+_RS_PRIMITIVE_NAMES = "str|bool|char|[iu](?:8|16|32|64|128|size)|f32|f64"
 _RS_PRIMITIVE = re.compile(
     r"(?<![\w.:])(?:mut[ \t]+)?(?P<n>[a-z_]\w{0,63})[ \t]*+:(?!:)[ \t]*+(?:&[ \t]*+(?:'\w{1,32}[ \t]+)?(?:mut[ \t]+)?)?"
-    r"(?P<t>str|bool|char|[iu](?:8|16|32|64|128|size)|f32|f64)\b[ \t\r\n]*(?=[,)=;|]|\Z)"
+    r"(?P<t>" + _RS_PRIMITIVE_NAMES + r")\b[ \t\r\n]*(?=[,)=;|]|\Z)"
 )
 _RS_LET_TYPED = re.compile(
     r"\blet[ \t]+(?:mut[ \t]+)?(?P<n>[a-z_]\w{0,63})[ \t]*+:[ \t]*+" + _RS_TYPE + r"[ \t]*(?=[=;])"

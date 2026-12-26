@@ -5294,7 +5294,8 @@
    "methods": [
     "mqget",
     "before",
-    "add"
+    "add",
+    "getEvent"
    ],
    "ibm": {
     "doc": "mq-refdev",

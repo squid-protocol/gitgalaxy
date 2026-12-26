@@ -199,20 +199,6 @@
    ]
   },
   {
-   "id": "0618b32eed",
-   "op": "CON",
-   "line": 165,
-   "before": "private final Field f45_MQGMO_WAITINTERVAL = Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 12, 9, 0, true, false);",
-   "after": "private final Field f45_MQGMO_WAITINTERVAL = Field.binary(s_MQ_GET_MESSAGE_OPTIONS, 12, 9, 1, true, false);",
-   "verdict": "equivalent",
-   "reason": "MQGMO-WAITINTERVAL scale 1 stores 50000 for 5000: the MQ stub uses the interval only when it is -1 (refused) or negative (refused), and a positive wait ends empty at once because no producer fills the queue during the task (W2), so the length of the wait reaches no output",
-   "tried": [
-    "empty-request-then-reply-fail",
-    "get-fails-second",
-    "two-requests-ids"
-   ]
-  },
-  {
    "id": "004ab7e7ae",
    "op": "CON",
    "line": 181,
@@ -1896,19 +1882,6 @@
    "tried": [
     "atk-empty-data",
     "atk-highbyte-msgid"
-   ]
-  },
-  {
-   "id": "c2b3b39f19",
-   "op": "DEL",
-   "line": 1010,
-   "before": "Cobol.move(D5000, f45_MQGMO_WAITINTERVAL, CS);",
-   "after": "/* Cobol.move(D5000, f45_MQGMO_WAITINTERVAL, CS); */",
-   "verdict": "equivalent",
-   "reason": "the runtime reads WaitInterval only to refuse -1 or a smaller value on an empty queue; without this store it holds 0 instead of 5000, and a wait on an empty queue ends at once either way",
-   "tried": [
-    "start-clear-aid",
-    "start-pf3-aid"
    ]
   },
   {

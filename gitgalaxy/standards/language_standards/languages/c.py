@@ -250,7 +250,10 @@ DEFINITION: dict[str, Any] = {
             # 3. Complex types
             r"(?:(?:struct|union|enum)\s+)?"
             # 4. Return type (Strictly linear)
-            r"(?:["
+            # #11127: a function-like macro can BE the whole return type (`API(int)` above `main(void)`). Column 0 and
+            # ALL-CAPS only: an indented `LOCK(x)` in a body is a statement, not the head of a definition.
+            r"(?:(?<![^\n])(?!(?:IF|FOR|WHILE|SWITCH)\b)[A-Z][A-Z0-9_]{1,40}[ \t]*\([A-Za-z0-9_ \t*,]{0,80}\)"
+            r"[ \t]*\n?[ \t]*|(?:["
             + ID_START
             + r"]["
             + ID_CONTINUE
@@ -258,7 +261,7 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*(?:\s*[*&]+\s*|\s+)"
+            + r"]*(?:\s*[*&]+\s*|\s+))"
             # [ MACRO SHIELD ]: Support macros between return type and function name (e.g. PyAPI_FUNC(int) or _Py_HOT_FUNCTION)
             r"(?:[" + ID_START + r"][" + ID_CONTINUE + r"]+(?:\s*\([^)]*\))?\s+){0,5}"
             # 5. The "Not a Function" Shield

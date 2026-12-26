@@ -138,18 +138,37 @@ The `panics_and_aborts` ruling is not yet in the engine: the COBOL rule still co
 
 ### Record: what happened when the audit was expanded (2026-12-25)
 
-Sampled lines right (one line per file per family, up to 15 per cell, so cells weigh roughly equally; this is not a share of
-all hits in a code base):
+Sampled lines judged right. A line is at most one per file per family, up to 15 per family and language (10 in `all2`), so
+this is **not** a share of all hits in a code base: rare cells count far more than their hits would.
 
 | Set | Judge | Lines right | Status |
 |---|---|---|---|
-| 12 mainstream languages, run `all1` | local | 85% raw, 81% corrected | audit passed; judged with the old hit marker |
-| 12 mainstream languages, run `all2` | local | 84% raw and corrected | audit passed; judged with the old hit marker |
-| **Legacy and mainframe (COBOL, JCL, HLASM, REXX, Db2 SQL, BMS, CSD), run `mf2-claude`** | Claude | **431 of 676 = 64%** (95% about 60-67%) | **provisional, unaudited** |
+| 12 mainstream languages, run `all1` | local | 85% raw, 81% corrected (85% raw without Python) | audit passed; old hit marker |
+| 12 mainstream languages, run `all2` | local | 84% raw and corrected (85% raw without Python) | audit passed; old hit marker |
+| Legacy and mainframe, run `mf2` | local | 408 of 676 = 60% raw, 64% corrected | **audit failed** |
+| **Legacy and mainframe (COBOL, JCL, HLASM, REXX, Db2 SQL, BMS, CSD), run `mf2-claude`** (the same lines) | Claude | **431 of 676 = 64%** | **provisional, unaudited** |
 
-By language, legacy set: BMS 30/30, REXX 88/109 (81%), HLASM 13/18 (72%), JCL 76/107 (71%), CSD 16/24 (67%), COBOL 191/356
-(54%), Db2 SQL 17/32 (53%). The judge agreed with 98 of 100 earlier blind Claude labels on the same run, which shows it is
-consistent, not that it is right. The corpus is six CICS sample estates and the crucible's mainframe folders.
+- **85% against 64% is not like for like:** judge, rulings, hit marker and corpus all differ. The gap is not only the judge,
+  since the local judge also put the legacy lines near 60%, and `all2` reweighted to the legacy family mix is still 82%.
+- **Interval:** resampling the 23 source repositories gives about 57-70%. NIST CCVS85 alone supplies 89 lines (43 right).
+  Some estates appear under more than one directory name, so the per-repository cap can be exceeded.
+- **The five ruled families** score 67 of 142 (47%), the rest 364 of 534 (68%).
+
+By language: BMS 30/30, REXX 88/109 (81%), HLASM 13/18 (72%), JCL 76/107 (71%), CSD 16/24 (67%), COBOL 191/356 (54%),
+Db2 SQL 17/32 (53%). The judge agreed with 98 of 100 earlier blind Claude labels, which shows consistency, not correctness.
+
+**How this run was made.** Sample: `radar.py collect-all` (seed `mf2`, 30 per cell), then `mf2_filter.py` dropped lines run
+`mf1` had used and kept 15 per cell. Judge prompt: `claude-judge-v1`. Both are in the eval suite. The language notes were
+written by an agent given no hits or results, but after run `mf1` existed, and the owner has not approved them one by one.
+The audits the local judge failed were labelled by Claude, so C1 rests on a Claude auditor.
+
+**What a passing audit would and would not do.** The 30 + 30 sheet covers the run as a whole. A judge whose true `a_fa` is
+0.85 still passes it about one time in three, so its interval is reported with it. It gives no language 20 per side, so
+**no per-language correction and no amber cell follows from it** (C6).
+
+**Open for the owner:** `panics_and_aborts` counts "process exit" in general but not a COBOL normal ending, so REXX `exit`
+was judged a site and `STOP RUN` was not. Also unruled: `EXEC SQL` and IMS calls as `ipc_rpc_bridges`, JCL `MSGCLASS` as
+`telemetry`, and a first assignment as `state_mutation`.
 
 ## 5. Procedure
 

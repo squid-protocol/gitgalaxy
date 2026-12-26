@@ -16,6 +16,10 @@ publishes it to the `generated` branch, so one copy exists and it is the latest 
 - The release gate (`evidence_report.py --check --live`, `publish.yml`) still requires every level to be current.
 - Tests run on a frozen snapshot, `tests/fixtures/evidence_report/` (never quote it as current levels).
 
+Mutants per file (#11660): `python tests/tools/mutant_file_report.py` prints one row per program of every published
+report (mutants, killed, survived, accounted, unaccounted, statements, and the source file's LOC from the local corpus
+checkouts), sorted by unaccounted survivors (`--sort`, `--json`, `--out`).
+
 The estate roll-up (`tests/tools/estate_evidence.py`, #4054: the E0-E4 level of each evidence record, coverage and mutation
 score, open survivors, lines) is published the same way, at `docs/language_status/estate_evidence/` on `generated`:
 `python tests/tools/generated_branch.py show docs/language_status/estate_evidence/report.md` (or `report.json`).

@@ -2570,6 +2570,33 @@ def test_a_guard_above_every_label_index_takes_the_same_jumps():
         assert _guard_fact(port, "if (to >= 1) return GOTO | to;") is None, label
 
 
+def test_push_pop_handle_and_handle_aid_copies_of_an_unput_map_leave_no_label():
+    """PUSH / POP HANDLE copy `handlers` and restore the copy: with no `put` it stays empty (#11612)."""
+
+    def before_guard(port, statement):
+        return port.replace("int to = ", statement + "\n                int to = ")
+
+    mutants = ("if (to > 0) return GOTO | to;", "if (to >= 1) return GOTO | to;", "if (to < 0) return GOTO | to;")
+    port = before_guard(
+        FLOW_PORT,
+        "pushed.push(new DetCics.Handlers(handlers, aids)); handlers.clear(); pushed.pop().restore(handlers, aids);",
+    )
+    for after in mutants:
+        assert _guard_fact(port, after), after
+    popped = port.replace(_WRITEQ, "int ts1 = DetCics.resp(task.popHandle(")
+    assert popped != port
+    assert _guard_fact(popped, "if (!(to >= 0)) return GOTO | to;")
+    for leak in ("other.restore(handlers);", "keep(handlers);", "keep(to);"):
+        for after in mutants:
+            assert _guard_fact(before_guard(port, leak), after) is None, (leak, after)
+    put = before_guard(port, 'handlers.put("A", 1);')
+    assert _guard_fact(put, "if (to < 0) return GOTO | to;") is None  # a label: `to` can be its paragraph
+    received = port.replace(_WRITEQ, "CicsTask.Received ts1 = task.receive(")
+    assert received != port
+    for after in ("if (to < 0) return GOTO | to;", "if (!(to >= 0)) return GOTO | to;"):
+        assert _guard_fact(received, after) is None, after  # EOC is ignored by default: the mutant would jump
+
+
 def test_no_harness_fault_plans_an_ignorable_condition_on_a_command_the_guard_fact_settles():
     import equivalence_cics_faults as ecf
 

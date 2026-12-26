@@ -573,14 +573,12 @@ def _rust_declared(text: str, fields: _Found | None = None) -> _Found:
         if m.start() not in typed_lets and not _RS_LET_TYPED.match(text, m.start()):
             access = _RS_LET_ACCESS.match(text, m.start())
             hit = _rust_element(access.group("x"), access.group("it"), elements, fields or {}) if access else None
-            inner = None
-            if not hit and (unwrapped := _RS_LET_UNWRAP.match(text, m.start())):
-                inner = _rust_inner(unwrapped.group("x"), elements, fields or {})
-            cls = hit[1] if hit else inner
-            if inner and unwrapped.group("x") == m.group("n"):
+            unwrapped = None if hit else _RS_LET_UNWRAP.match(text, m.start())
+            inner = _rust_inner(unwrapped.group("x"), elements, fields or {}) if unwrapped else None
+            if unwrapped and inner and unwrapped.group("x") == m.group("n"):
                 _rebind(text[: m.start()] + text[unwrapped.end() :], found, m.group("n"), inner)
             else:
-                _note(found, m.group("n"), cls)
+                _note(found, m.group("n"), hit[1] if hit else inner)
     _rust_some(text, found, elements, fields or {})
     # a name a parameter or `let` also binds is shadowed somewhere: the scan is not scope-aware, so no element type
     shadowed = frozenset(found)

@@ -1488,7 +1488,7 @@ expect = ["src/lib.rs:go -> src/pump.rs:run"]
 id = "CALL-RS-068"
 kind = "call"
 title = "method on the value of if let Some over an Option field"
-shape = "call:selector+in-method"
+shape = "call:selector+in-fn"
 status = "supported"
 expect = ["src/lib.rs:go -> src/pump.rs:run"]
 [case.files]
@@ -1512,7 +1512,7 @@ expect = ["src/lib.rs:go -> src/pump.rs:run"]
 id = "CALL-RS-070"
 kind = "call"
 title = "method on an unwrapped Option field"
-shape = "call:chained+in-method"
+shape = "call:chained+in-fn"
 status = "supported"
 expect = ["src/lib.rs:go -> src/pump.rs:run"]
 [case.files]

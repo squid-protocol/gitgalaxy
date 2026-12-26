@@ -166,7 +166,9 @@ _OPTION_FIELDS = file_field_types(
     ],
 )
 def test_option_bindings_take_the_value_inside(unit, cls):
-    assert receiver_types("rust", unit, ["p"], _OPTION_FIELDS).get("p") == cls or (cls is None and not receiver_types("rust", unit, ["p"], _OPTION_FIELDS).get("p"))
+    assert receiver_types("rust", unit, ["p"], _OPTION_FIELDS).get("p") == cls or (
+        cls is None and not receiver_types("rust", unit, ["p"], _OPTION_FIELDS).get("p")
+    )
 
 
 @pytest.mark.parametrize(

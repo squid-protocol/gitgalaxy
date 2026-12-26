@@ -19,7 +19,7 @@
   "include_dirs": [
    "app/app-transaction-type-db2/dcl"
   ],
-  "seed": "@case/../carddemo-cotrtlic/seed.sql",
+  "seed": "@case/seed.sql",
   "compare": [
    "CARDDEMO.TRANSACTION_TYPE_CATEGORY",
    "CARDDEMO.TRANSACTION_TYPE"
@@ -84,7 +84,7 @@
    "why": "PF3 entered by LINK (startcode D) with the commarea: the only way to the Java's handleLink(request) that passes no bytes. PF3: the caller is this program itself, so CA00 / COADM01C; SYNCPOINT and XCTL (admin, context 0)"
   }
  ],
- "notes": "Sibling of carddemo-cotrtlic (#11193): the same program entered as a linked program, so the det port's handleLink(request) runs. The seed is the base case's.",
+ "notes": "Sibling of carddemo-cotrtlic (#11193): the same program entered as a linked program, so the det port's handleLink(request) runs. The seed is a copy of the base case's.",
  "zero_length_refmod": "COTRTLIC builds WS-STRING-OUT in 2500-SETUP-MESSAGE by reference modification with length 0 on the paths with no info message; IBM (no SSRANGE) moves an empty item, so the MOVE changes nothing (X8)",
  "linked": true,
  "startcode": "D"

@@ -2573,7 +2573,9 @@ def _js_follow(
         if chain:
             return _js_follow(bucket, caller, path, chain[0], chain[1:], seen)
         # ns.f is the module's function, or the one it re-exports under the same name
-        own = [d for d in bucket.all.defs if d.path == path and d.owner_key is None and not _object_of(d.shape)]
+        own = [
+            d for d in bucket.all.defs if d.path == path and d.owner_key is None and _object_of(d.shape) in (None, "=")
+        ]
         if own or not bucket.defs:
             return own
         f = bucket.defs[0].name
@@ -2625,6 +2627,16 @@ def _js_imported_member(bucket: _Bucket, caller: _File, qualifier: str) -> _Defi
     return held[0] if len(held) == 1 else None
 
 
+def _js_cjs_members(
+    named: Callable[[str], list[_Definition]], caller: _File, path: str, name: str
+) -> list[_Definition]:
+    """#11127: the functions `path`'s `module.exports = {..}` literal holds as `name` (shape `member:=`), unless the
+    export table says `name` is something else there."""
+    if name in caller.js_exports.get(path, {}):
+        return []
+    return [d for d in named(name) if d.path == path and _object_of(d.shape) == "="]
+
+
 def _js_exported_functions(
     named: Callable[[str], list[_Definition]], caller: _File, path: str, name: str, seen: set[tuple[str, str]]
 ) -> list[_Definition] | None:
@@ -2645,7 +2657,7 @@ def _js_exported_functions(
         if module:  # `*`: the value is the other module itself
             return _js_exported_functions(named, caller, module, "=" if origin == "*" else origin, seen) or []
         return own(origin)
-    if held := own(name):
+    if held := own(name) + _js_cjs_members(named, caller, path, name):
         return held
     if name in ("default", "="):  # `export *` passes on neither
         return None
@@ -2695,7 +2707,9 @@ def _js_named_member(
         elif exported != "*" and not (exported == "default" and "default" not in entries):
             continue
         elif callee not in entries:
-            continue  # a member under its own name is the namespace alias rung's
+            # a member under its own name is the namespace alias rung's, save one written in the exported literal
+            held.extend(_js_cjs_members(named, caller, path, callee))
+            continue
         outside = outside or entries.get(callee, ("", ""))[1] is None
         held.extend(_js_exported_functions(named, caller, path, callee, set()) or ())
     held = list(dict.fromkeys(held))

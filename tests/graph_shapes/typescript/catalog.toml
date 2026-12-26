@@ -3604,3 +3604,105 @@ expect = ["app.ts:main -> b.ts:sum"]
 "mid.ts" = "export default require('./b');\n"
 "b.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = { sum };\n"
 "other.ts" = "export function add() {\n  return 1;\n}\nexport function sum() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-273"
+kind = "call"
+title = "a destructured require of a one-line function member of module.exports"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:add"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "module.exports = { add: function () { return 1; } };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-274"
+kind = "call"
+title = "a member call to a one-line arrow member of module.exports"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:add"]
+[case.files]
+"app.ts" = "const m = require('./mid');\nexport function main() {\n  m.add();\n}\n"
+"mid.ts" = "module.exports = { add: (a) => a };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-275"
+kind = "call"
+title = "a destructured require of a one-line method of a multi-line module.exports literal"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:add"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "module.exports = {\n  add() { return 1; },\n};\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-276"
+kind = "call"
+title = "a member call to a one-line function member of an export default literal"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:add"]
+[case.files]
+"app.ts" = "import m from './mid';\nexport function main() {\n  m.add();\n}\n"
+"mid.ts" = "export default { add: function () { return 1; } };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-277"
+kind = "call"
+title = "this.sub() between members of a module.exports literal"
+shape = "call:this"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:add", "mid.ts:add -> mid.ts:sub"]
+[case.files]
+"app.ts" = "const m = require('./mid');\nexport function main() {\n  m.add();\n}\n"
+"mid.ts" = "module.exports = {\n  add: function () {\n    return this.sub();\n  },\n  sub: function () {\n    return 1;\n  },\n};\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-278"
+kind = "call"
+title = "a function inside an exports.x object is not a bare export"
+shape = "call:name"
+status = "gap"
+issue = 11127
+expect = []
+observed = ["app.ts:main -> mid.ts:add"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "exports.math = { add: function () { return 1; } };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-279"
+kind = "call"
+title = "a function under a quoted key of module.exports"
+shape = "call:name"
+status = "gap"
+issue = 11127
+expect = ["app.ts:main -> mid.ts:add"]
+observed = ["app.ts:main -> other.ts:add"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "module.exports = {\n  'add': function () { return 1; },\n};\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-280"
+kind = "call"
+title = "a member call through an export default literal that renames a function"
+shape = "call:attribute"
+status = "gap"
+issue = 11127
+expect = ["app.ts:main -> mid.ts:sum"]
+observed = []
+[case.files]
+"app.ts" = "import m from './mid';\nexport function main() {\n  m.add();\n}\n"
+"mid.ts" = "function sum() {\n  return 1;\n}\nexport default { add: sum };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"

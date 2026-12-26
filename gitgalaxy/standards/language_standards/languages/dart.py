@@ -708,7 +708,11 @@ DEFINITION: dict[str, Any] = {
             r"(?<!&)&(?!&)|(?<!\|)\|(?!\|)|<<|(?:(?<=[\s)\]])>>>?|(?<=\w)>>>?(?=\w))|\^|~(?!=|/)"
         ),
         # 44. sync_locks (Resource Management & Stability) Coordinated threading.
-        "sync_locks": re.compile(r"\b(Mutex|Lock|synchronized|Semaphore|Completer)\b", re.I),
+        # #12170: calls, not a lock's name, type or creation (owner ruling 2026-12-26). A `Completer` completes a future.
+        "sync_locks": re.compile(
+            r"\.[ \t]*(?:synchronized|protect|protectRead|protectWrite|acquireRead|acquireWrite|withResource)[ \t]*\("
+            r"|(?:[lL]ock|[mM]utex|[sS]em(?:aphore)?)\w{0,40}\.[ \t]*(?:acquire|release|lock|unlock|lockSync|unlockSync)[ \t]*\("
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final)) Immutability.
         # BUG FIX: `@immutable` starts with `@` (non-word), so the
         # shared leading \b could only fire when a word char

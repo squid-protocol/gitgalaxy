@@ -544,7 +544,7 @@ DEFINITION: dict[str, Any] = {
             # disconnecting release what they name. `fun close()` declares (contract C1).
             r"(?<!fun )\b(?:close|dispose|shutdown|use|cleanup)\b\s*\(|\bnativeHeap\.free\b|\.[ \t]*(?:use|useLines)[ \t]*\{|\bfinally[ \t\n]*\{"
             r"|\.[ \t]*(?:delete|recycle)[ \t]*\([ \t]*\)|\.[ \t]*(?:deleteRecursively|deleteIfExists|deleteOnExit|disconnect|shutdownNow|shutdownInput|shutdownOutput|useLines)[ \t]*\("
-            r"|\bFiles\.delete[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\??\.[ \t]*(?:cancel|unsubscribe)[ \t]*\("
+            r"|(?:[iI]n|[dD]e)flater\w{0,40}\.end[ \t]*\(|\bFiles\.delete[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\??\.[ \t]*(?:cancel|unsubscribe)[ \t]*\("
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected|internal)\b"),

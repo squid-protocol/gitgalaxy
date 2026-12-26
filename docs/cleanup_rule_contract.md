@@ -76,8 +76,8 @@ subscription, disconnecting an observer and invalidating a network session relea
 aborting or killing work only to stop it (`task.cancel()`, `controller.abort()`, `process.kill()`) does not. Where one method
 name does both (`.cancel(`), the rule asks for the receiver's name (`timer`, `subscription`, `cancellable`).
 
-**Open (#12170) · PHP `unset($a[$k])`.** C5b reads it as a write; `docs/state_mutation_rule_contract.md` corollary 4 says PHP's
-`unset` is cleanup's. The rule still counts it until the owner decides.
+**PHP `unset`, Python `del` (owner ruling 2026-12-26, #12170).** `unset($a[$k])`, `del d[k]` and `xs.remove(x)` take an entry out of a
+live container, so C5b makes them `state_mutation`'s. `unset($x)` and `del x` destroy the variable and stay here.
 
 **C5 · One token, one owner.** go's `Unlock`/`RUnlock` are `sync_locks`'
 (the release half of coordination belongs to the coordination signal);

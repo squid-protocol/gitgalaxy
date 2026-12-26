@@ -279,6 +279,8 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]{1,100})?(?:->|::)(?:\$?[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*|\{[^{}\n]{0,80}\})"
             r"(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,80}\])*[ \t]*(?:[-+*./%&|^]|\?\?)?=(?![=>])"
+            # #12170: `unset($a[$k])` takes an entry out of a live array (owner 2026-12-26; cleanup contract C5b)
+            r"|(?<![>:$\w])unset[ \t\n]*\([ \t\n]*\$\w{1,80}(?:(?:->|::\$?)\w{1,80}){0,6}[ \t]*\["
             # #11125: destructuring (`list($a, $b) = v`, `[$a, $b] = v`)
             r"|(?<![>:$\w])list[ \t]*\([^()\n]{0,200}\)[ \t]*=(?![=>])"
             r"|(?:^|[;{}])[ \t]*\[[ \t]*(?:,[ \t]*)?&?\$(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,200}\][ \t]*=(?![=>])"
@@ -573,10 +575,10 @@ DEFINITION: dict[str, Any] = {
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
             # #12170: `finally {`, file and directory removal, and the extension close calls. `function close(` declares. `unset($a[$k])`
-            # still counts: the state_mutation contract (corollary 4) and this one (C5b) disagree on it, an open question on #12170.
+            # takes an entry out of a live array, which is state_mutation's (C5b, owner 2026-12-26); `unset($x)` destroys the variable.
             r"(?<!function )(?<!->)(?<!::)\b(?:fclose|pclose|proc_close|closedir|gzclose|bzclose|unlink|rmdir|imagedestroy|session_destroy|session_unset|gc_collect_cycles"
             r"|shm_detach|shm_remove|shmop_delete|sem_remove|dispose|cleanup|(?:mysql|mysqli|curl|curl_multi|curl_share|finfo|socket|stream_socket|ftp|pg|oci|odbc|sqlite|ldap|imap)_close"
-            r"|\w{1,30}_free(?:_result)?|unset)\b\s*\("
+            r"|\w{1,30}_free(?:_result)?|unset(?=[ \t\n]*\((?![ \t\n]*\$\w{1,80}(?:(?:->|::\$?)\w{1,80}){0,6}[ \t]*\[)))\b\s*\("
             r"|(?:->|::)[ \t]*(?:close|closeCursor|disconnect|free|free_result|dispose|cleanup)[ \t]*\(|\bfinally[ \t\r\n]*\{|\b(?:File|Storage)::delete(?:Directory)?[ \t]*\("
         ),
         # 47. encapsulation (Private Scope: private/static/_name)

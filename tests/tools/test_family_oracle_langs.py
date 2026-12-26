@@ -1048,7 +1048,7 @@ _FREEZE = [
           nv x 1 -Option 'Constant'
           Set-Variable y 2 -Opt ReadOnly
           New-Variable z -Option:Constant
-          New-Variable -Option AllScope, ReadOnly -Name q
+          New-Variable -Option AllScope,ReadOnly -Name q
           New-Variable r 1 -Option AllScope
           Get-Item -Option ReadOnly
         }

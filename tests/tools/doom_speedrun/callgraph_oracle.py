@@ -326,12 +326,7 @@ def _unescaped_quotes(raw):
 
 class _CallView:
     """What a function body's two readings share: the calls found (name -> shape of the first call), the other names it
-    mentions, and how a call is read out of plain text."""
-
-    def __init__(self, node):
-        self.node = node
-        self.calls, self.refs, self.preproc, self.text_only, self.types = {}, set(), [], [], set()
-        self.broken = False  # an ERROR node inside: tree-sitter may have closed the body early
+    mentions, and how a call is read out of plain text. Each reading sets its own fields: this class only reads them."""
 
     def _literal_calls(self, text):
         for suffix in LITERAL_SUFFIX.findall(text):
@@ -369,8 +364,10 @@ class Body(_CallView):
     comment/literal text."""
 
     def __init__(self, node, classes=None):
-        super().__init__(node)
+        self.node = node
+        self.calls, self.refs, self.preproc, self.text_only, self.types = {}, set(), [], [], set()
         self._local_names = None
+        self.broken = False  # an ERROR node inside: tree-sitter may have closed the body early
         self.unbalanced = False  # a conditional not ending at its own `#endif`, or holding a stray `#else`: misread
         self.nested = []  # 1-based last lines of real nested definitions (methods, or functions a misparse ran over)
         # an ERROR holding an odd number of `"`: tree-sitter lost the string boundaries (doomsday's `_E(b) "%s" _E(.)`),
@@ -599,7 +596,8 @@ class TextBody(_CallView):
     close the body early: ``end_line`` says whether the braces reach further."""
 
     def __init__(self, src, line, classes=None):
-        super().__init__(None)
+        self.node, self.calls, self.refs, self.preproc, self.text_only, self.types = None, {}, set(), [], [], set()
+        self.broken = False
         self.open_line = line
         self.end_line = line
         lines = decode_bytes(src).split("\n")

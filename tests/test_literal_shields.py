@@ -705,13 +705,12 @@ def test_bms_is_specced_trapped_and_shipped() -> None:
     assert _family_hits("bms", "planned_debt", in_comment) >= 1
 
 
-def test_csd_is_specced_and_trapped_but_not_shipped_yet(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The csd spec (quoted command values, `*` in column 1 comments) is registered here to show the engine effect; it is
-    not in `LITERAL_SHIELD_LANGS` until the `tests/test_string_mask_*_9640.py` pins carry a csd probe (#9640)."""
+def test_csd_is_specced_trapped_and_shipped() -> None:
+    """The csd spec (quoted command values, `*` in column 1 comments) is shipped: registered and in `LITERAL_SHIELD_LANGS`,
+    with the csd probe in the `tests/test_string_mask_*_9640.py` pins (#9640)."""
     assert "csd" in ls.SPECS
-    assert "csd" not in se.LITERAL_SHIELD_LANGS
+    assert "csd" in se.LITERAL_SHIELD_LANGS
     in_string, in_comment = " DEFINE FILE(A) GROUP(G) DESCRIPTION('TODO')\n", "* TODO\n"
-    _register_heldback("csd", monkeypatch)
     assert _family_hits("csd", "planned_debt", in_string) == 0
     assert _family_hits("csd", "planned_debt", in_comment) >= 1
 
@@ -1128,6 +1127,7 @@ _ENGINE_REST: dict[str, tuple[str, str, str]] = {
     "assembly": ("branch", 'msg: .ascii "jne done"\n', "    cmp eax, 1\n    jne done\n"),
     "jcl": ("planned_debt", "//S1 EXEC PGM=X,PARM='TODO'\n", "//* TODO\n"),
     "bms": ("planned_debt", "  DFHMDF POS=(1,1),INITIAL='TODO'\n", "* TODO\n"),
+    "csd": ("planned_debt", " DEFINE FILE(A) GROUP(G) DESCRIPTION('TODO')\n", "* TODO\n"),
     "html": ("planned_debt", '<a title="TODO fix">x</a>\n', "<!-- TODO fix -->\n"),
 }  # fmt: skip
 

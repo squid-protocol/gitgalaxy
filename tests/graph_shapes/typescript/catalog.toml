@@ -3751,7 +3751,7 @@ shape = "call:dotted-attribute"
 status = "supported"
 expect = []
 [case.files]
-"app.ts" = "export class Station {\n  seen = new Set<string>();\n  main(key: string) {\n    this.seen.add(key);\n  }\n}\n"
+"app.ts" = "export class Station {\n  seen = new Set<string>();\n  main() {\n    this.seen.add(\"k\");\n  }\n}\n"
 "tally.ts" = "export class Tally {\n  add(key: string) {\n    return key;\n  }\n}\n"
 
 [[case]]

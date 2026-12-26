@@ -1494,6 +1494,44 @@ _MOVE_DIGITS_TEXT_HELPER = """
         } else Cobol.move(from, to, CS);
     }
 """
+_MOVE_PACKED_HELPER = """
+    /** A number into a packed item: its digits, the extra decimals cut, then the sign nibble. A value past the
+     *  PICTURE takes the MOVE's rule. */
+    private static void movePacked(BigDecimal value, Field to) {
+        String digits = value.setScale(to.scale(), java.math.RoundingMode.DOWN).unscaledValue().abs().toString();
+        if (digits.length() > to.digits()) {
+            Cobol.move(value, to, CS);
+            return;
+        }
+        String sign = !to.isSigned() ? "F" : value.signum() < 0 ? "D" : "C";
+        String zeros = "0".repeat(2 * to.length() - 1 - digits.length());
+        to.putRaw(java.util.HexFormat.of().parseHex(zeros + digits + sign));
+    }
+"""
+_MOVE_DIGITS_PACKED_HELPER = """
+    /** An unsigned DISPLAY number into a packed item; other bytes take the MOVE's own rule. */
+    private static void moveDigitsPacked(Field from, Field to) {
+        String digits = new String(from.raw(), CS);
+        if (digits.matches("[0-9]+")) movePacked(new BigDecimal(digits).movePointLeft(from.scale()), to);
+        else Cobol.move(from, to, CS);
+    }
+"""
+_MOVE_OVERPUNCHED_PACKED_HELPER = """
+    /** A signed DISPLAY number with a trailing overpunched sign into a packed item. Other bytes, minus zero and a
+     *  sign not overpunched take the MOVE's own rule, which also rewrites the sender's sign. */
+    private static void moveOverpunchedPacked(Field from, Field to) {
+        String text = new String(from.raw(), CS);
+        if (!text.matches("[0-9]*[{A-R]")) {
+            Cobol.move(from, to, CS);
+            return;
+        }
+        char last = text.charAt(text.length() - 1);
+        boolean negative = last >= 'J' && last <= 'R';
+        int digit = last == '{' ? 0 : last - (negative ? 'J' : 'A') + 1;
+        BigDecimal value = new BigDecimal(text.substring(0, text.length() - 1) + digit).movePointLeft(from.scale());
+        movePacked(negative ? value.negate() : value, to);
+    }
+"""
 _MOVE_WHOLE_VALUE_HELPER = """
     /** A whole number into an unsigned DISPLAY integer that holds 0..`max`; another value takes the MOVE's rule. */
     private static void moveWhole(long value, Field to, long max) {
@@ -1778,6 +1816,11 @@ def plain_number_move(java: str) -> tuple[str, int]:
     edited number is ``moveDeedited(a, b, shape)``: text of that shape is the number it shows. Other bytes and minus
     zero call ``Cobol.move``. Kept: a minus, Z's, floating signs, CR / DB and insertion characters, ``.ref`` senders.
 
+    A number into a packed item writes its digits and sign nibble: ``movePacked(a, b)`` for a lifted ``BigDecimal``,
+    ``long``, ``int`` or an integer constant, ``moveDigitsPacked`` / ``moveOverpunchedPacked`` for an unsigned / trailing-overpunched
+    DISPLAY item. A value the PICTURE does not hold, and other bytes, call ``Cobol.move``. Kept: a packed, binary,
+    leading-signed or separate-signed sender.
+
     A constant zero into a numeric-edited item becomes ``b.putRaw(...)`` of what the PICTURE makes of zero."""
     edited = _edited_items(java)
     views, strings = _ref_info(java), _string_names(java)
@@ -1911,6 +1954,22 @@ def plain_number_move(java: str) -> tuple[str, int]:
         whole.add(_MOVE_DEEDITED_HELPER)
         return f'moveDeedited({sender}, {receiver}, "{shape}")'
 
+    def packed_item(sender: str, receiver: str, name: str | None) -> str | None:
+        spec = _packed_binary_receiver(receiver, numeric)
+        if spec is None or spec[0] != "packed":
+            return None
+        if name is not None or sender in amounts:
+            whole.add(_MOVE_PACKED_HELPER)
+            return f"movePacked({sender}, {receiver})"
+        zoned = _zoned_receiver(sender, numbers)
+        if zoned is None or (zoned[2] and (zoned[3] or zoned[4])):  # a leading or separate sign is kept
+            return None
+        call, helper = "moveDigitsPacked", _MOVE_DIGITS_PACKED_HELPER
+        if zoned[2]:
+            call, helper = "moveOverpunchedPacked", _MOVE_OVERPUNCHED_PACKED_HELPER
+        whole.update((_MOVE_PACKED_HELPER, helper))
+        return f"{call}({sender}, {receiver})"
+
     def item(sender: str, receiver: str) -> str | None:
         nonlocal digits, narrow, binary
         if (written := deedited(sender, receiver)) is not None:
@@ -1922,7 +1981,7 @@ def plain_number_move(java: str) -> tuple[str, int]:
             written = display(sender, receiver, name) or zoned_digits(sender, receiver)
             written = written or picture(sender, receiver, name)
             written = written or amount(sender, receiver, name) or numeral(sender, receiver)
-            return written or characters(sender, receiver)
+            return written or characters(sender, receiver) or packed_item(sender, receiver, name)
         if to[0] > 18:
             return None
         high = 10 ** to[0] - 1
@@ -1966,6 +2025,9 @@ def plain_number_move(java: str) -> tuple[str, int]:
         if value == 0 and (put := _edited_zero_put(receiver, edited)) is not None:
             return put
         spec = _integer_binary_receiver(receiver, declared)
+        if spec is None and (_packed_binary_receiver(receiver, numeric) or ("",))[0] == "packed":
+            whole.add(_MOVE_PACKED_HELPER)
+            return f"movePacked({sender}, {receiver})"
         if spec is None or not (-(10 ** spec[0]) if spec[1] else -1) < value < 10 ** spec[0]:
             return None
         return f"Cobol.putBinary({receiver}, {_long_literal(value)})"
@@ -2001,6 +2063,9 @@ def plain_number_move(java: str) -> tuple[str, int]:
         _MOVE_NUMERAL_TEXT_HELPER,
         _MOVE_DIGITS_TEXT_HELPER,
         _MOVE_DEEDITED_HELPER,
+        _MOVE_PACKED_HELPER,
+        _MOVE_DIGITS_PACKED_HELPER,
+        _MOVE_OVERPUNCHED_PACKED_HELPER,
     ):
         signature = helper.partition("private ")[2].partition(" to, ")[0]
         if helper in whole and signature not in java:

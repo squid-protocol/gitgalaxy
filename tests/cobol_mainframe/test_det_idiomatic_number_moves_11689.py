@@ -134,7 +134,6 @@ def test_an_integer_constant_into_binary(sender: str, receiver: str, plain: str)
         "Cobol.move(DM1, f_U, CS);",  # the sign is dropped
         "Cobol.move(D0, f_V, CS);",  # decimal places
         "Cobol.move(D0, Field.binary(s, 0, 4, 2, true, false), CS);",
-        "Cobol.move(D0, f_P, CS);",
         "Cobol.move(D0, f_Z, CS);",
         "Cobol.move(D0, pack_g(), CS);",
         "Cobol.move(f_S, f_H, CS);",  # a signed zoned sender
@@ -142,12 +141,10 @@ def test_an_integer_constant_into_binary(sender: str, receiver: str, plain: str)
         "Cobol.move(f_V, f_H, CS);",
         "Cobol.move(f_Q, f_D, CS);",  # an unsigned doubleword does not fit a long
         "Cobol.move(f_Z.ref(1, 2, CS), f_H, CS);",
-        "Cobol.move(f_Z, f_P, CS);",
         "Cobol.move(pack_g(), f_H, CS);",
         "Cobol.move(BigDecimal.valueOf(f_long), f_S, CS);",  # an overpunched sign
         "Cobol.move(BigDecimal.valueOf(f_long), f_F, CS);",  # decimal places
         "Cobol.move(BigDecimal.valueOf(f_long), f_X, CS);",  # past a long
-        "Cobol.move(BigDecimal.valueOf(f_long), f_P, CS);",
         "Cobol.move(BigDecimal.valueOf(other), f_Z, CS);",  # not a lifted item
         "Cobol.move(BigDecimal.valueOf(FILE.lastSlot()), f_Z, CS);",
         "Cobol.move(f_H, f_T, CS);",  # a trailing sign

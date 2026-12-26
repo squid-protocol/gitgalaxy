@@ -71,6 +71,14 @@ child-list calls (`parent.removeChild(el)`) change state that continues to exist
 (`docs/state_mutation_rule_contract.md`), not cleanup's. What stays cleanup's is destroying or releasing the thing itself:
 a handle, connection, allocation or the external state (a file, a directory) the program owns.
 
+**C6 · Cancelling is release only when it lets go of something held (owner ruling 2026-12-26, #12170).** Cancelling a timer or a
+subscription, disconnecting an observer and invalidating a network session release what they name, so they count. Cancelling,
+aborting or killing work only to stop it (`task.cancel()`, `controller.abort()`, `process.kill()`) does not. Where one method
+name does both (`.cancel(`), the rule asks for the receiver's name (`timer`, `subscription`, `cancellable`).
+
+**Open (#12170) · PHP `unset($a[$k])`.** C5b reads it as a write; `docs/state_mutation_rule_contract.md` corollary 4 says PHP's
+`unset` is cleanup's. The rule still counts it until the owner decides.
+
 **C5 · One token, one owner.** go's `Unlock`/`RUnlock` are `sync_locks`'
 (the release half of coordination belongs to the coordination signal);
 js/ts `.delete(` is `state_mutation`'s container-mutator token (#2765) and

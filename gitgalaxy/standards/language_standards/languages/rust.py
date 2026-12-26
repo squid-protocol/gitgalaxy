@@ -770,9 +770,9 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             # #12170: the lock, wait, notify and atomic calls; a `Mutex<T>` type, a `use` line and `Mutex::new(x)` are not sites (owner ruling
             # 2026-12-26). `.read()` / `.write()` with no argument are RwLock's (io's take a buffer), and load / store / swap need an Ordering.
-            r"(?<![pP]ool)\.[ \t\n]*(?:lock|try_lock|blocking_lock|lock_owned|unlock|try_read|try_write|try_acquire\w*|acquire\w*|wait_while|wait_timeout\w*"
+            r"\bunlock_fair[ \t]*\(|(?<![pP]ool)\.[ \t\n]*(?:lock|try_lock|blocking_lock|lock_owned|unlock|try_read|try_write|try_acquire\w*|acquire\w*|wait_while|wait_timeout\w*"
             r"|notify_one|notify_all|notify_waiters|call_once|fetch_(?:add|sub|and|or|xor|nand|max|min|update)|compare_exchange(?:_weak)?)[ \t]*\("
-            r"|\.[ \t\n]*(?:read|write)[ \t]*\([ \t]*\)|(?:[cC]ond(?:var)?|[cC]var|[cC]v|CVAR|CONDVAR|[bB]arrier)\w*\.[ \t\n]*wait[ \t]*\("
+            r"|\.[ \t\n]*(?:read|write)[ \t]*\([ \t]*\)|(?:[cC]ond(?:var)?|[cC]var|[cC]v|CVAR|CONDVAR|[bB]arrier)\w{0,40}\.[ \t\n]*wait[ \t]*\("
             r"|\.[ \t\n]*(?:load|store|swap)[ \t\n]*\((?:[^();]|\([^();]{0,80}\)){0,160}\b(?:Relaxed|Acquire|Release|AcqRel|SeqCst)\b|\b(?<!fn )(?:compiler_)?fence[ \t]*\("
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
@@ -785,7 +785,7 @@ DEFINITION: dict[str, Any] = {
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
             # #12170: file removal, raw deallocation and the scope guards. `fn drop(&mut self)` declares the Drop impl; drop(x) invokes it (#2888 C1).
-            r"\b(?<!fn )(drop|free|delete|close|shutdown|dealloc|drop_in_place|remove_file|remove_dir|remove_dir_all)\b\s*\(|\bdefer(?:_on_unwind)?!|\bscopeguard::guard\b"
+            r"\b(?<!fn )(drop|free|delete|close|shutdown|dealloc|drop_in_place|assume_init_drop|remove_file|remove_dir|remove_dir_all)\b\s*\(|\bdefer(?:_on_unwind)?!|\bscopeguard::guard\b"
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Visibility variant tracking.

@@ -529,8 +529,8 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             # #12170: calls and lambda regions, not the names `Mutex` / `lock` or a lock being created. `.await()` is also a Deferred's
             # (`concurrency`), so it needs a latch, condition or barrier's name.
-            r"\bsynchronized[ \t]*\(|@Synchronized\b|\.[ \t]*(?:withLock|withPermit|withReentrantLock)[ \t]*[({]|(?:[lL]ock|[rR][wW])\w*\.[ \t]*(?:read|write)[ \t]*\{"
-            + r"|(?:[sS]em(?:aphore)?|[pP]ermit|[lL]imiter|[mM]utex)\w*\.[ \t]*release[ \t]*\(|(?:[lL]atch|[cC]ond(?:ition)?|[bB]arrier)\w*\.[ \t]*await[ \t]*\("
+            r"\bsynchronized[ \t]*\(|@Synchronized\b|\.[ \t]*(?:withLock|withPermit|withReentrantLock)[ \t]*[({]|(?:[lL]ock|[rR][wW])\w{0,40}\.[ \t]*(?:read|write)[ \t]*\{"
+            + r"|(?:[sS]em(?:aphore)?|[pP]ermit|[lL]imiter|[mM]utex)\w{0,40}\.[ \t]*release[ \t]*\(|(?:[lL]atch|[cC]ond(?:ition)?|[bB]arrier)\w{0,40}\.[ \t]*await[ \t]*\("
             + r"|"
             + _JVM_SYNC_CALLS
         ),
@@ -544,7 +544,7 @@ DEFINITION: dict[str, Any] = {
             # disconnecting release what they name. `fun close()` declares (contract C1).
             r"(?<!fun )\b(?:close|dispose|shutdown|use|cleanup)\b\s*\(|\bnativeHeap\.free\b|\.[ \t]*(?:use|useLines)[ \t]*\{|\bfinally[ \t\n]*\{"
             r"|\.[ \t]*(?:delete|recycle)[ \t]*\([ \t]*\)|\.[ \t]*(?:deleteRecursively|deleteIfExists|deleteOnExit|disconnect|shutdownNow|shutdownInput|shutdownOutput|useLines)[ \t]*\("
-            r"|\bFiles\.delete[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w*\??\.[ \t]*(?:cancel|unsubscribe)[ \t]*\("
+            r"|\bFiles\.delete[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\??\.[ \t]*(?:cancel|unsubscribe)[ \t]*\("
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected|internal)\b"),

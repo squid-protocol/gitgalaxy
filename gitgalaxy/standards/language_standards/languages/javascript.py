@@ -116,14 +116,14 @@ _LVALUE = (
 # sites (owner ruling 2026-12-26). `release()` is what `await mutex.acquire()` returns. Shared with TypeScript.
 _JS_SYNC_CALLS = (
     r"\bAtomics\.(?!isLockFree\b)\w+[ \t]*\(|\bnavigator\.locks\.request[ \t]*\(|\.[ \t]*(?:lock|unlock|tryLock|runExclusive|waitForUnlock)[ \t]*\("
-    r"|(?:[lL]ock|[mM]utex|[sS]em(?:aphore)?)\w*\.(?:acquire|tryAcquire|release)[ \t]*\(|(?<![\w.$])(?<!function )release[ \t]*\([ \t]*\)(?![ \t]*[:{])"
+    r"|(?:[lL]ock|[mM]utex|[sS]em(?:aphore)?)\w{0,40}\.(?:acquire|tryAcquire|release)[ \t]*\(|(?<![\w.$])(?<!function )release[ \t]*\([ \t]*\)(?![ \t]*[:{])"
 )
 
 # #12170: releases that name their resource: timers and frames, an observer or connection, an object URL, browser storage, a subscription
 # and a `using` declaration. Aborting a request only stops work (owner ruling 2026-12-26). Shared with TypeScript.
 _JS_RELEASE_CALLS = (
     r"\b(?:clearTimeout|clearInterval|clearImmediate|cancelAnimationFrame|cancelIdleCallback|removeEventListener)\s*\("
-    r"|\.[ \t]*(?:disconnect|unsubscribe|removeListener|removeAllListeners)[ \t]*\(|\bURL\.revokeObjectURL[ \t]*\(|\b(?:local|session)Storage\.(?:removeItem|clear)[ \t]*\("
+    r"|\.[ \t]*(?:disconnect|unsubscribe|removeListener|removeAllListeners)[ \t]*\(|\bURL\.revokeObjectURL[ \t]*\(|\bindexedDB\.deleteDatabase[ \t]*\(|[pP]ool\w{0,20}\.end[ \t]*\(|\b(?:local|session)Storage\.(?:removeItem|clear)[ \t]*\("
     r"|^[ \t]*(?:await[ \t]+)?using[ \t]+[\w$]+[ \t]*=|\bfinally\b|\b(?:fs|fsp|fse|promises)\.(?:rm|remove)\s*\("
 )
 

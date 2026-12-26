@@ -540,7 +540,7 @@ DEFINITION: dict[str, Any] = {
             # #12170: calls, regions and actor isolation; a lock type and a lock being created are not sites (owner ruling 2026-12-26). `.wait()` is
             # also a DispatchGroup's (`concurrency`), so it needs a semaphore or condition's name; an atomic call names its `ordering:`.
             r"\.[ \t]*(?:lock|unlock|signal|broadcast)[ \t]*\([ \t]*\)|\.[ \t]*(?:withLock|withLockUnchecked|withLockIfAvailable)\b|\.sync[ \t]*(?:\{|\([ \t]*(?:execute|flags)\b)"
-            + r"|\bobjc_sync_(?:enter|exit)[ \t]*\(|\bos_unfair_lock_(?:try|un)?lock[ \t]*\(|(?:[sS]em(?:aphore)?|[cC]ond(?:ition)?)\w*\.[ \t]*wait[ \t]*\("
+            + r"|[lL]ock\w{0,20}\.try[ \t]*\(|\bobjc_sync_(?:enter|exit)[ \t]*\(|\bos_unfair_lock_(?:try|un)?lock[ \t]*\(|(?:[sS]em(?:aphore)?|[cC]ond(?:ition)?)\w{0,40}\.[ \t]*wait[ \t]*\("
             + r"|\.[ \t]*(?:load|store|exchange|compareExchange|weakCompareExchange|wrapping\w+|bitwise\w+)[ \t]*\((?:[^();]|\([^();]{0,80}\)){0,200}\b[oO]rdering:"
             + r"|@MainActor\b|\bMainActor\.run\b|\bdistributed[ \t]+actor\b"
             + r"|"
@@ -554,8 +554,8 @@ DEFINITION: dict[str, Any] = {
             # in Go); file removal; timers and sessions invalidated. `func close()` declares. `.removeAll()` empties a live collection (C5b).
             r"(?<!func )\b(?:deinit|close|closeFile|fclose|free|dispose|shutdown|unlink|rmdir|closedir)\b\s*\(|\.(?:deallocate|deinitialize|removeItem|removeObserver)[ \t]*\("
             r"|\bdefer[ \t\n]*\{(?![^{}]{0,300}\b(?:unlock|signal|close|closeFile|fclose|free|unlink|deallocate|deinitialize|removeItem|invalidate)[ \t]*\()"
-            r"|\.(?:invalidate|invalidateAndCancel|finishTasksAndInvalidate|release)[ \t]*\([ \t]*\)|\b(?:UserDefaults\.standard|(?:userD|d)efaults)\.remove(?:Object|PersistentDomain)[ \t]*\("
-            r"|(?:[tT]imer|[sS]ubscription|[cC]ancellable)\w*\??\.cancel[ \t]*\("
+            r"|\bSecItemDelete[ \t]*\(|\.(?:invalidate|invalidateAndCancel|finishTasksAndInvalidate|release)[ \t]*\([ \t]*\)|\b(?:UserDefaults\.standard|(?:userD|d)efaults)\.remove(?:Object|PersistentDomain)[ \t]*\("
+            r"|(?:[tT]imer|[sS]ubscription|[cC]ancellable)\w{0,40}\??\.cancel[ \t]*\("
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|fileprivate|internal)\b"),

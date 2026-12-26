@@ -561,9 +561,9 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             # #12170: the lock calls and regions, written without parens; `Mutex.new`, `require 'monitor'` and a variable named `lock` are not
             # sites (owner ruling 2026-12-26). `.signal` / `.wait` / `.broadcast` have other meanings, so they need a condition's name.
-            r"\.[ \t]*(?:synchronize|mon_synchronize|mon_enter|mon_exit|lock|unlock|try_lock|with_lock|with_(?:read|write)_lock|(?:acquire|release)_(?:read|write)_lock"
+            r"\.[ \t]*(?:synchronize|mon_synchronize|mon_enter|mon_try_enter|mon_exit|lock|unlock|try_lock|with_lock|with_(?:read|write)_lock|(?:acquire|release)_(?:read|write)_lock"
             r"|try_acquire|acquire|flock|compare_and_set)(?![\w?!]|[ \t]*=[^=])|(?<![\w.:])synchronize[ \t]*(?:do\b|\{)"
-            r"|(?:cv|[cC]ond(?:ition)?|[cC]ondvar|[lL]atch|[bB]arrier|[eE]vent|[sS]em(?:aphore)?)\w*\.[ \t]*(?:wait|signal|broadcast|release|count_down)(?![\w?!])"
+            r"|(?:cv|[cC]ond(?:ition)?|[cC]ondvar|[lL]atch|[bB]arrier|[eE]vent|[sS]em(?:aphore)?)\w{0,40}\.[ \t]*(?:wait|signal|broadcast|release|count_down)(?![\w?!])"
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(freeze|frozen_string_literal|immutable)\b"),
@@ -575,7 +575,7 @@ DEFINITION: dict[str, Any] = {
             r"|(?<!def self)\.[ \t]*(?:close|close!|close_read|close_write|shutdown|disconnect!?|unlink|dispose|rmtree)(?![\w?(]|[ \t]*=[^=])"
             r"|\bFile\.(?:delete|unlink)\b|\bFileUtils\.(?:rm|remove)\w*|\bDir\.(?:rmdir|delete|unlink|mktmpdir)\b|\bTempfile\.create\b"
             r"|\b(?:[A-Z][\w:]{0,60}\.(?:open|popen)|Net::\w{1,20}\.start|(?<![\w.:])open)\b(?:(?!\)\.)[^\n{|]){0,200}?(?:\bdo|\{)[ \t]*\|"
-            r"|^[ \t]*ensure[ \t]*(?:;|$)|(?:[tT]imer|[sS]ubscription)\w*&?\.[ \t]*(?:cancel|unsubscribe)\b",
+            r"|^[ \t]*ensure[ \t]*(?:;|$)|(?:[tT]imer|[sS]ubscription)\w{0,40}&?\.[ \t]*(?:cancel|unsubscribe)\b",
             re.M,
         ),
         # 47. encapsulation (Private Scope: private/static/_name)

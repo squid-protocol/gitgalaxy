@@ -50,7 +50,7 @@ _JAVA_OPEN_CASE_LABEL = (
 # #9769 / #9771: an atomic read-modify-write call, and a lock / unlock / acquire / release call. Shared with Kotlin.
 # #12170 (owner ruling 2026-12-26): signalling a condition or latch counts too. `notify(id, n)` with arguments is a UI notification.
 _JVM_SYNC_CALLS = (
-    r"\.[ \t]*(?:lock|unlock|tryLock|lockInterruptibly|acquire|acquireUninterruptibly|tryAcquire)[ \t]*\("
+    r"\.[ \t]*(?:lock|unlock|tryLock|lockInterruptibly|unlockRead|unlockWrite|acquire|acquireUninterruptibly|tryAcquire)[ \t]*\("
     r"|\.[ \t]*(?:incrementAndGet|decrementAndGet|getAndIncrement|getAndDecrement|addAndGet|getAndAdd|getAndSet|compareAndSet"
     r"|weakCompareAndSet\w*|compareAndExchange\w*|updateAndGet|getAndUpdate|accumulateAndGet|getAndAccumulate)[ \t]*\("
     r"|\.[ \t]*(?:signal|signalAll|countDown)[ \t]*\([ \t]*\)|(?<!void )\bnotify(?:All)?[ \t]*\([ \t]*\)"
@@ -781,7 +781,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\bsynchronized\b|\.[ \t]*(?:release|await|arriveAndAwaitAdvance)[ \t]*\(|(?<![\w.])(?:this\.wait[ \t]*\(|wait[ \t]*\([ \t]*\))|(?:[lL]ock|[mM]onitor|[qQ]ueue|[mM]utex)\w*\.wait[ \t]*\(|"
+            r"\bsynchronized\b|\.[ \t]*(?:release|await|arriveAndAwaitAdvance)[ \t]*\(|(?<![\w.])(?:this\.wait[ \t]*\(|wait[ \t]*\([ \t]*\))|(?:[lL]ock|[mM]onitor|[qQ]ueue|[mM]utex)\w{0,40}\.wait[ \t]*\(|"
             + _JVM_SYNC_CALLS
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
@@ -799,7 +799,7 @@ DEFINITION: dict[str, Any] = {
             # #12170: taking an entry out of a live collection (`m.remove(k)`, `l.clear()`) is state_mutation's (contract C5b, owner 2026-12-02).
             r"\b(?<!void )(close|dispose|shutdown|free|release|cleaner\.register)\b\s*\("
             r"|\btry[ \t\n]*\(|\bfinally\b"
-            r"|\.[ \t]*(?:shutdownNow|shutdownInput|shutdownOutput|disconnect)[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w*\??\.[ \t]*(?:cancel|unsubscribe)[ \t]*\("
+            r"|\.[ \t]*(?:shutdownNow|shutdownInput|shutdownOutput|disconnect)[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\??\.[ \t]*(?:cancel|unsubscribe)[ \t]*\("
             r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*delete[ \t]*\([ \t]*\)|\.[ \t]*deleteOnExit[ \t]*\("
             r"|\bFileUtils\.(?:deleteDirectory|deleteQuietly|forceDelete)[ \t]*\("
         ),

@@ -1,0 +1,52 @@
+"""Keyword depth (#12170): does a family's rule find the common forms its contract names, in each language?
+
+The cases in `keyword_depth/cases.json` were written blind by another model (gemini-4-neon-high, 2026-12-26) from the contract
+sentence and the owner rulings only. Set `first` was seen while the rules were written; set `holdout` was opened after they were
+frozen, and scored 124/143 (`cleanup`) and 122/134 (`sync_locks`) on that first look. Each case runs through the real pipeline.
+
+`expected` is 1 for a site and 0 for a lookalike; `ruling` says why a case's author was overruled. A case marked `xfail` is a known
+miss or false hit listed on #12170: the xfail is strict, so the fix that makes it pass must also delete the mark.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from tests.tools.family_planted_runner import run_snippet
+
+CASES = json.loads((Path(__file__).parent / "keyword_depth" / "cases.json").read_text(encoding="utf-8"))
+
+# Statements are not legal at the top of a file in every language, so each case sits in a function.
+WRAP = {
+    "python": ("async def f():\n", "\n", "    "),
+    "javascript": ("async function f() {\n", "\n}\n", "  "),
+    "java": ("class A {\n  void f() throws Exception {\n", "\n  }\n}\n", "    "),
+    "go": ("package p\n\nfunc f() {\n", "\n}\n", "\t"),
+    "rust": ("fn f() {\n", "\n}\n", "    "),
+    "csharp": ("class A {\n  async Task F() {\n", "\n  }\n}\n", "    "),
+    "cpp": ("void f() {\n", "\n}\n", "  "),
+    "ruby": ("def f\n", "\nend\n", "  "),
+    "php": ("<?php\nfunction f() {\n", "\n}\n", "  "),
+    "kotlin": ("suspend fun f() {\n", "\n}\n", "  "),
+    "swift": ("func f() async throws {\n", "\n}\n", "  "),
+    "c": ("void f(void) {\n", "\n}\n", "  "),
+}
+
+
+def _param(case: dict) -> object:
+    marks = (
+        [pytest.mark.xfail(strict=True, reason="#12170: open line on the depth checklist")] if case.get("xfail") else []
+    )
+    return pytest.param(case, id=case["id"], marks=marks)
+
+
+@pytest.mark.parametrize("case", [_param(c) for c in CASES])
+def test_depth(case: dict) -> None:
+    head, tail, indent = WRAP[case["lang"]]
+    body = "\n".join(indent + line for line in case["code"].strip("\n").split("\n"))
+    found = run_snippet(case["lang"], case["family"], head + body + tail)
+    # A plant may hold a region and the release inside it, so one or more hits is a find.
+    assert (found > 0) == bool(case["expected"]), f"{found} hits, expected {case['expected']}: {case['code']}"

@@ -815,6 +815,21 @@
    "why": "#11415: ENTER re-entered with only the typed request object, both key tables filled, each occurrence its own value; the program never names them, so RETURN must write the caller's lists back unchanged",
    "dto_entry": true,
    "plain_entry": true
+  },
+  {
+   "name": "pf8-nothing-sent-uncleared-map",
+   "aid": "DFHPF8",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CPVS",
+    "CDEMO-FROM-PROGRAM": "COPAUS0C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 1,
+    "CDEMO-CUST-ID": 1,
+    "CDEMO-CPVD-PAU-SELECTED": "vi\u009c\u0099\u0087H8\u008c"
+   },
+   "why": "#11193: PF8 with nothing sent is MAPFAIL and PROCESS-PF8-KEY does not clear COPAU1AO, so fields this send does not write carry their attribute bytes as WORKING-STORAGE started, no VALUE clause (register L3: X'40', a value, not X'00')"
   }
  ],
  "db2": {

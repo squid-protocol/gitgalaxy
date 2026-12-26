@@ -740,6 +740,18 @@
    },
    "plain_entry": true,
    "why": "#9630: the facade is entered by handleTransaction and the request object is copied in at offset 0 (MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA), so the object compared after the task holds the fields the program read"
+  },
+  {
+   "name": "clear-key-sends-uncleared-map",
+   "aid": "DFHCLEAR",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CA00",
+    "CDEMO-FROM-PROGRAM": "COADM01C",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "why": "#11193: CLEAR sends no data, so RECEIVE MAP is MAPFAIL and COUSR2AI is never cleared; the invalid-key SEND carries its colour and highlight bytes as WORKING-STORAGE started (no VALUE clause, register L3: X'40', a value, not X'00')"
   }
  ],
  "notes": "CardDemo's update-user screen (transaction CU02, program COUSR02C): entered from the user list with a selected user it reads the user FOR UPDATE and shows it; ENTER looks a user up, PF5 validates the five fields and REWRITEs the record when one changed ('Please modify to update ...' otherwise), PF3 saves and returns, PF4 clears, PF12 returns to the admin menu. Each scenario's USRSEC file is compared after the task. usrsec.txt is CardDemo's own DUSRSECJ in-stream data. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own."

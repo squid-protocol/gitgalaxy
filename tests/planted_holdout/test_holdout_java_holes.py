@@ -2679,8 +2679,13 @@ def test_snippets_parse_with_tree_sitter_java():
     assert not bad, bad
 
 
+# Cases a later owner ruling took to 0 (C5b, #12170), with the count their blind author gave: the shape is judged as authored.
+AUTHORED = {("cleanup", "a4"): 1, ("cleanup", "a5"): 1, ("cleanup", "a10"): 1, ("cleanup", "m3"): 3}
+
+
 def test_protocol_shape_per_family():
-    for fam, cases in CASES.items():
+    for fam, ruled in CASES.items():
+        cases = [(c[0], c[1], AUTHORED.get((fam, c[0]), c[2]), c[3]) for c in ruled]
         ids = [c[0] for c in cases]
         assert len(ids) == len(set(ids)), fam
         plants = [c for c in cases if c[2] >= 1 and c[1] != M]

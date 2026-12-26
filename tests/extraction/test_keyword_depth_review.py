@@ -60,7 +60,7 @@ WHOLE_FILE = [
     ("c", "sync_locks", 0, "static inline int\tatomic_add_return(int i, atomic_t *v)\n{\n}\n"),
     ("cpp", "sync_locks", 0, "class unique_lock {\n};\n"),
     ("javascript", "cleanup", 0, "class A {\n  close(fd) {\n    return fd;\n  }\n}\n"),
-    ("typescript", "cleanup", 0, "class A {\n  close(cb: () => void): void {\n  }\n}\n"),
+    ("typescript", "cleanup", 0, "class A {\n  close(fd: number): void {\n  }\n}\n"),
     ("typescript", "cleanup", 1, "function f() {\n  conn.close(cb);\n}\n"),
     ("kotlin", "sync_locks", 0, "class A {\n  fun notify() {\n  }\n}\n"),
 ]

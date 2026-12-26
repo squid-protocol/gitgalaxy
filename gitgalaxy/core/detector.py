@@ -17633,7 +17633,10 @@ class StructuralExtractor:
                         marked = "String"  # #11127: `"abc".length()` is java.lang.String's, never a repo method
                     if marked == "<expr>" and self.primary_lang_id == "rust":
                         # #11127: `(*p).f()`, `xs[0].f()`, `"s".f()` are expressions with a known name or type
-                        marked = rust_receiver(safe_block, callee_pos, typing_text or safe_block) or marked
+                        marked = (
+                            rust_receiver(safe_block, callee_pos, typing_text or safe_block, self._file_declared_types)
+                            or marked
+                        )
                     if marked not in seen:
                         seen.append(marked)
                     if not is_decl:

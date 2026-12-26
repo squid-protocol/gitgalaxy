@@ -370,7 +370,7 @@ DEFINITION: dict[str, Any] = {
         "sync_locks": re.compile(
             r"\bRegistry\.lock\b|(?<![\w:]):(?:global\.(?:set_lock|trans)|sys\.suspend|pg\.join)\b"
         ),
-        "immutability_locks": re.compile(r"^[ \t]*@enforce_keys\b|\bdefstruct\b", re.M),
+        "immutability_locks": None,  # #11125 C4: elixir data is immutable by default; `defstruct` defines a type and `@enforce_keys` checks construction only (not updates). Stated absence.
         "cleanup": re.compile(r"\bdef[ \t]+terminate\(|\bon_exit\(|\bProcess\.(?:flag|exit)\b|\bafter\b"),
         "encapsulation": re.compile(r"\bdefp\b|\bdefmacrop\b|@moduledoc[ \t]+false"),
         "listeners": re.compile(r"\bdef[ \t]+handle_(?:call|cast|info|event|continue)\(|\breceive[ \t]+do\b"),

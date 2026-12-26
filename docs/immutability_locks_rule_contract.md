@@ -68,6 +68,11 @@ containers alike) are now `None` with a ledgered contract-level absence — the
 io/solidity precedent. Their guarantee is ambient; there is no site to count,
 and `_calc_state_flux` already treats a missing signal as 0.
 
+elixir, erlang and ocaml joined them in #11125, and so did crystal, which is
+mutable by default but has no added lock form. An access level (`private`), a
+construction check (`@enforce_keys`) and a type declaration (`defstruct`,
+`record`) are not locks.
+
 **C5 · Quoting is literal syntax.** scheme's rule counted every datum quote
 (`'()`, `#'(...)` — 987 crucible hits). A quote is how scheme writes a
 literal; the explicit lock call (`string->immutable-string`) stays.
@@ -92,6 +97,9 @@ number means the rule was already inside the contract.
 | `css` | 0 | 7302 | in contract — `!important` locks a declaration against cascade override, css's own lock form |
 | `dart` | 2 → 0 | 1768 → 235 | C1: `final` is the ordinary binding choice; `const` (compile-time) and `@immutable` stay |
 | `dockerfile` | 0 | 7 | in contract (digest pins, `--read-only`, `:ro`) |
+| `crystal` | — | 5 → n/a | C2 / C3 (#11125): no `freeze`, `const` or `final` in the language; `record` declares a type (as java's) and a capitalised constant is a name. **None + stated absence** |
+| `elixir` | — | 11 → n/a | C4 (#11125): data is immutable; `defstruct` defines a type and `@enforce_keys` checks construction, not updates. **None + stated absence** |
+| `erlang` | — | 1 → n/a | C1 / C4 (#11125): variables are single-assignment; `protected` is ETS's default access and `ets:setopts/2` changes `heir` only. **None + stated absence** |
 | `embedded_python` | 0 | 0 | in contract (`Final`/`frozenset(`/frozen dataclass, python twin) |
 | `fortran` | 1 | 710 | in contract (`PARAMETER`, `INTENT(IN)`) |
 | `go` | 0 | 53 | in contract (`const` is go's restricted constant form, not its binding form) |
@@ -109,6 +117,7 @@ number means the rule was already inside the contract.
 | `makefile` | 0 | — | in contract (`override`) |
 | `matlab` | 0 | 0 | in contract (`Constant` properties) |
 | `objective-c` | 0 | 26 | in contract (`const` qualifier) |
+| `ocaml` | — | 1 → n/a | C4 (#11125): immutable unless `mutable` / `ref` / `Bytes`; `private` restricts construction, `Bytes.to_string` is a copy. **None + stated absence** |
 | `perl` | 0 | 0 | in contract (`Readonly`/`Const::Fast`); open (#11125): `use constant` is not counted and a `use Readonly;` import is, both pinned by `test_perl_strict.py` |
 | `php` | 1 | 54 | in contract (`const`/`readonly`/`final` constant/`define(` call); C2 (#11125): `final class` / `final function` do not count |
 | `nim` | — | — | C1/C2 (#11125): `const` sections stay; `let` (the ordinary binding), `func` and `{.noSideEffect.}` (behaviour locks) no longer count |
@@ -152,6 +161,7 @@ language.
   read 0.545), groovy and php are fixed.
 - python `frozenset` / `mappingproxy` passed as a factory (`default_factory=frozenset`), attrs `frozen`, pydantic
   `frozen=True` and `NamedTuple` are not counted. php `enum` cases are not counted; a `$final` or `->const` name is.
+- ocaml `type t = private { mutable .. }` does forbid assigning that field; no rule reads it (ocaml is `None`).
 - java `final @Ann Type name(` (an annotation between `final` and the return
   type) and the word `final` in a string still count.
 - c `alignas` / `restrict` count, though neither keeps a value from changing; `test_c_strict.py` pins the pair.
@@ -166,7 +176,8 @@ dart, php, ruby, shell, kotlin, scala, lua, apex, julia, ada, fortran, solidity,
 objective-c, powershell, perl and nim, and `tests/tools/family_oracle.py` reads it from `ast` for python;
 the measured cells are in `tests/family_validity_baseline.json`. It scores
 function bodies only, so file-scope and class-level constants are not measured
-(nor is kotlin, whose `const val` cannot sit in a body). The julia, lua and apex
+(nor is kotlin, whose `const val` cannot sit in a body). crystal, elixir, erlang
+and ocaml have no rule, so they have no cell. The julia, lua and apex
 cells below were measured with tree-sitter-language-pack 1.29.0.
 
 On language-crucible v1.9.0 (functions with a lock: parser / rule):

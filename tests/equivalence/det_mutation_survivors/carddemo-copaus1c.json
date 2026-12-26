@@ -647,18 +647,6 @@
    ]
   },
   {
-   "id": "a8900a8514",
-   "op": "CON",
-   "line": 403,
-   "before": "private final Field f372_MERNAMEH = Field.alphanumeric(s_COPAU1AI, 410, 1, false);",
-   "after": "private final Field f372_MERNAMEH = Field.alphanumeric(s_COPAU1AI, 411, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute MERNAMEH: bytes 410 and 411 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "40c336242a",
    "op": "CON",
    "line": 472,

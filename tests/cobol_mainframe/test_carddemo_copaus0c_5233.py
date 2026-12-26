@@ -44,6 +44,7 @@ SCENARIOS = [
     "dto-pf8-last-page-key",
     # #11193: the typed tables through handleTransaction with no bytes, and a caller's list shorter than the table
     "dto-plain-entry-tables", "dto-short-prev-page",
+    "clear-key-sends-uncleared-map",  # #11193: never-cleared map
 ]  # fmt: skip
 
 

@@ -78,13 +78,14 @@
   {
    "id": "47117b41eb",
    "op": "CON",
-   "line": 138,
+   "line": 133,
    "before": "private final Field f59_ACTIONH = Field.alphanumeric(s_BNK1MEI, 65, 1, false);",
    "after": "private final Field f59_ACTIONH = Field.alphanumeric(s_BNK1MEI, 66, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute ACTIONH: bytes 65 and 66 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "reason": "Map attribute ACTIONH: the mutant reads byte 66 instead of byte 65. BNKMENU writes neither byte, and every SEND MAP follows MOVE LOW-VALUE(S) TO BNK1MEO or a RECEIVE MAP, which replaces the area with the map image, so both are X'00' (IBM SEND MAP: absent). CLEAR sends SEND CONTROL, not the map.",
    "tried": [
-    "solver-unobservable"
+    "enter-nothing-sent",
+    "pf9-nothing-sent"
    ]
   },
   {

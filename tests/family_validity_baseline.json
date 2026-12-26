@@ -883,6 +883,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1640,
+    "n_family": 604,
+    "n_oracle": 603,
+    "pinned": true,
+    "precision": 0.998,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "test": {
     "corpus": "flutter/flutter@75910740753 packages/flutter/test/widgets",
     "functions": 3235,

@@ -753,12 +753,89 @@ def _dart_test_sites(body, file: _DartTestFile) -> list[str]:
     return sites
 
 
+# #11125: `state_mutation`. The writes of the contract: an assignment (any operator, destructuring and cascade ones too),
+# `++` / `--`, an in-place collection mutator called on a receiver, and the framework write calls the contract names for Dart.
+_DART_MUTATORS = frozenset(
+    [
+        "add",
+        "addAll",
+        "addEntries",
+        "addFirst",
+        "addLast",
+        "insert",
+        "insertAll",
+        "remove",
+        "removeAll",
+        "removeAt",
+        "removeFirst",
+        "removeLast",
+        "removeWhere",
+        "removeRange",
+        "retainAll",
+        "retainWhere",
+        "setAll",
+        "setRange",
+        "fillRange",
+        "clear",
+        "update",
+        "updateAll",
+        "putIfAbsent",
+        "sort",
+        "shuffle",
+    ]
+)
+_DART_NOTIFIERS = frozenset({"setState", "notifyListeners", "markNeedsBuild"})
+_DART_SELECTORS = ("unconditional_assignable_selector", "conditional_assignable_selector", "cascade_selector")
+
+
+def _dart_argument_part(node):
+    """The `argument_part` of the call that directly follows the selector `node`, else None."""
+    holder = node.parent if node.parent is not None and node.parent.type == "selector" else node
+    following = holder.next_named_sibling
+    if following is None:
+        return None
+    if following.type == "argument_part":
+        return following
+    return next((c for c in following.named_children if c.type == "argument_part"), None)
+
+
+def _dart_mutation_sites(node) -> list[str]:
+    """The token of the write `node` itself is."""
+    t = node.type
+    if t in ("assignment_expression", "pattern_assignment"):
+        return ["="]
+    if t in ("postfix_expression", "unary_expression"):
+        return (
+            ["++"]
+            if any(
+                c.type in ("increment_operator", "postfix_operator") and _text(c) in ("++", "--") for c in node.children
+            )
+            else []
+        )
+    if t == "cascade_section":
+        return ["..="] if any(not c.is_named and c.type.endswith("=") for c in node.children) else []
+    if t in _DART_SELECTORS:
+        name = next((_text(c) for c in node.named_children if c.type == "identifier"), "")
+        call = _dart_argument_part(node) if name in _DART_MUTATORS | _DART_NOTIFIERS else None
+        if call is None:
+            return []
+        # `DateTime.add(Duration(..))` returns a new value and writes nothing.
+        return (
+            [] if name == "add" and _text(call).lstrip("(").removeprefix("const ").startswith("Duration(") else [name]
+        )
+    if t == "identifier" and _text(node) in _DART_NOTIFIERS and node.parent is not None:
+        following = node.next_named_sibling
+        called = following is not None and following.type == "selector" and _text(following).startswith("(")
+        return [_text(node)] if called else []
+    return []
+
+
 class DartOracle(TreeSitterOracle):
     """tree-sitter-dart puts a signature and its `function_body` side by side: the body is the function node."""
 
     def __init__(self, spec: Spec) -> None:
         super().__init__(spec)
-        self.families += (fts.Family(*_DART_TEST_FAMILY), fts.Family(*fts._FREEZE_FAMILY))
+        self.families += tuple(fts.Family(*f) for f in (_DART_TEST_FAMILY, fts._FREEZE_FAMILY, fts._MUTATION_FAMILY))
 
     def index(self, text: str) -> dict:
         if self._parser is None:
@@ -802,6 +879,9 @@ class DartOracle(TreeSitterOracle):
                 for token in fts._freeze_sites("dart", node):
                     n["freeze"] += 1
                     tokens["freeze"][token] += 1
+            for token in _dart_mutation_sites(node):
+                n["mutation"] += 1
+                tokens["mutation"][token] += 1
         return n, tokens
 
 

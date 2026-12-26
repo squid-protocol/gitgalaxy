@@ -6,6 +6,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import affected_tests as at
 
@@ -79,6 +81,7 @@ def test_select_always_runs_the_nearest_file_even_over_the_budget():
     assert run == ["big.py"] and left == ["x.py"]
 
 
+@pytest.mark.slow(reason="builds the import graph of the whole real tree; over 15 s on a CI runner")
 def test_the_repo_graph_reaches_this_tests_module_from_the_tool():
     g = at.graph()  # the real tree: the scan must at least see this file import the tool
     assert "tests/tools/affected_tests.py" in g["tests/tools/test_affected_tests.py"]

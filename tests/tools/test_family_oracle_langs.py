@@ -1083,9 +1083,60 @@ _FREEZE = [
     ),
 ]
 
+_FREEZE += [
+    (
+        "julia",
+        """
+        function Base.M(x::T)::Nothing where {T}
+          const a = 1
+          global const b = 2
+          const global c = 3
+          @const d
+          struct_like = NamedTuple
+          e = :const
+        end
+        """,
+        3,
+    ),
+    (
+        "julia",
+        """
+        M(x::T) where {T} = begin
+          const a = 1
+        end
+        """,
+        1,
+    ),
+    (
+        "lua",
+        """
+        function M()
+          local kNil <const> = nil
+          local f <close> = open()
+          local const = 1
+        end
+        """,
+        1,
+    ),
+    (
+        "apex",
+        """
+        public class A {
+          static final Integer OUTSIDE = 1;
+          public final void M(final Integer a) {
+            FINAL Integer b = 1;
+            for (final Integer x : y) {}
+            Integer finalValue = 2;
+          }
+        }
+        """,
+        3,
+    ),
+]
+
 
 @needs_ts
-@pytest.mark.parametrize(("lang", "src", "want"), _FREEZE, ids=[c[0] for c in _FREEZE])
+@pytest.mark.parametrize(("lang", "src", "want"), _FREEZE, ids=[f"{c[0]}{i}" for i, c in enumerate(_FREEZE)])
 def test_oracle_counts_immutability_locks(lang, src, want):
     assert _count(lang, src, "M", "freeze") == want
 

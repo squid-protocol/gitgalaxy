@@ -80,6 +80,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 214,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    }
   },
   "bms": {
@@ -1840,6 +1850,16 @@
     "recall": 0.973,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 949,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    }
   },
   "kotlin": {
@@ -2117,6 +2137,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 741,
+    "n_family": 2,
+    "n_oracle": 2,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    },
    "io": {
     "corpus": "language-crucible v1.9.0",

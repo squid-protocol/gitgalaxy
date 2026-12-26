@@ -289,7 +289,9 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:xor|count_ones|leading_zeros|trailing_zeros|bitrotate)\(|<<|>>>?|(?<![|&])[ \t](?:&|\|)[ \t]"
         ),
         "sync_locks": re.compile(r"\b(?:ReentrantLock|SpinLock|Semaphore|Atomic|lock|unlock|trylock)\(|@lock\b"),
-        "immutability_locks": re.compile(r"^[ \t]*(?:const|struct)[ \t]+[A-Za-z_]|\bNamedTuple\b", re.M),
+        # `const` is the added lock, wherever it sits (`global const`, `@eval const`, a field of a mutable struct). A plain
+        # `struct` is julia's default (C4) and `NamedTuple` is a type name (C3). `@const` and `:const` are not the keyword.
+        "immutability_locks": re.compile(r"(?<![\w.:@$!])const[ \t]+(?=[^\s=,)\]])"),
         "cleanup": re.compile(r"\bfinally\b|\b(?:close|finalizer|atexit|unlock)\("),
         "encapsulation": re.compile(r"^[ \t]*(?:export|private|public)[ \t]+[A-Za-z_]", re.M),
         "listeners": re.compile(r"\b(?:listen|accept|serve|take!|wait_readable)\(|@async[ \t]+while\b"),

@@ -2655,10 +2655,10 @@
       "julia/dataframes_jl/abstractdataframe_unique.jl": "Const/Pointer-Heavy Modules",
       "julia/dataframes_jl/dataframe_dataframe.jl": "Spiky Guard/Const-Heavy Files",
       "julia/dataframes_jl/dataframe_insertion.jl": "Const/Pointer-Heavy Modules",
-      "julia/dataframes_jl/dataframerow_dataframerow.jl": "Spiky Guard/Const-Heavy Files",
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": "State Mutators-Led Files",
       "julia/dataframes_jl/dataframerow_show.jl": "State Mutators-Led Files",
       "julia/dataframes_jl/deprecated.jl": "Mixed Snippets",
-      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": "Const/Pointer-Heavy Files",
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": "State Mutators-Led Files",
       "julia/dataframes_jl/groupeddataframe_complextransforms.jl": "Spiky Guard/Const-Heavy Files",
       "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": "Spiky Guard/Const-Heavy Files",
       "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "Spiky Guard/Const-Heavy Files",
@@ -2670,7 +2670,7 @@
       "julia/dataframes_jl/other_broadcasting.jl": "Spiky Guard/Const-Heavy Files",
       "julia/dataframes_jl/other_index.jl": "Spiky Guard/Const-Heavy Files",
       "julia/dataframes_jl/other_metadata.jl": "Spiky Guard/Const-Heavy Files",
-      "julia/dataframes_jl/other_names.jl": "Const/Pointer-Heavy Files",
+      "julia/dataframes_jl/other_names.jl": "State Mutators-Led Files",
       "julia/dataframes_jl/other_precompile.jl": "Macro-Heavy Files"
     },
     "kotlin": {

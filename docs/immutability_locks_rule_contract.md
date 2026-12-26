@@ -101,6 +101,7 @@ number means the rule was already inside the contract.
 | `java` | 0 | 102 | C2 (#11125): `final` fields, locals and parameters count; `final class` / `record` / method do not |
 | `javascript` | 17 → 0 | 2002 → 0 | C1: `const` is the ordinary ES6+ binding; `Object.freeze/seal` are the lock calls (`readonly`/`final` were dead tokens) |
 | `jcl` | n/a | — | no rule (unchanged) |
+| `julia` | — | 136 → 30 | C3 / C4 (#11125): `const` (also `global const`, `@eval const`, a mutable struct's `const` field) stays; a plain `struct` is the default and `NamedTuple` a type name |
 | `kotlin` | 6 → 0 | 39 → 0 | C1: `val` is the ordinary binding; `const val` stays |
 | `livecode` | 0 | 97 | in contract (`constant`) |
 | `lua` | 0 | 60 | in contract (`<const>` — the model opt-in attribute) |
@@ -161,10 +162,12 @@ language.
 
 `tests/tools/family_oracle_ts.py` reads this contract from the parse tree
 (`def_freeze_hits`) for c, cpp, csharp, go, java, rust, typescript, javascript,
-dart and php, and `tests/tools/family_oracle.py` reads it from `ast` for python;
+dart, php, ruby, shell, kotlin, scala, lua, apex, julia, ada, fortran, solidity,
+objective-c, powershell, perl and nim, and `tests/tools/family_oracle.py` reads it from `ast` for python;
 the measured cells are in `tests/family_validity_baseline.json`. It scores
 function bodies only, so file-scope and class-level constants are not measured
-(nor is kotlin, whose `const val` cannot sit in a body).
+(nor is kotlin, whose `const val` cannot sit in a body). The julia, lua and apex
+cells below were measured with tree-sitter-language-pack 1.29.0.
 
 On language-crucible v1.9.0 (functions with a lock: parser / rule):
 
@@ -174,3 +177,6 @@ On language-crucible v1.9.0 (functions with a lock: parser / rule):
 | python | 1 | 1 | none (was 4: the rule counted `frozenset` used as a type name) |
 | php | 1 | 1 | none (was two different functions: the rule missed `define(..)` and counted `final function`) |
 | javascript | 0 | 0 | no instance: unmeasured, not agreement |
+| lua | 2 | 2 | none (`<const>`) |
+| julia | 0 | 0 | no instance: unmeasured. Before the rule change all 66 rule hits in bodies were `struct` or `NamedTuple` |
+| apex | 0 | 0 | no instance: unmeasured (the corpus's `final` lines are class-level) |

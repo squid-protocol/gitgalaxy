@@ -7524,7 +7524,7 @@
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "48.39%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "27.8%",
+        "State Flux Exposure": "29.69%",
         "Tech Debt Exposure": "10.99%",
         "Testing Exposure": "59.9%",
         "Volatility Exposure": "0.0%"
@@ -7532,14 +7532,13 @@
       "Directory Group Magnitude": 8664.58,
       "Ecosystem Fingerprint (Archetypes)": {
         "Const/Guard-Heavy Files": "9.7%",
-        "Const/Pointer-Heavy Files": "6.5%",
         "Const/Pointer-Heavy Modules": "16.1%",
         "Macro-Heavy Files": "6.5%",
         "Mixed Snippets": "3.2%",
         "Pointer/Const-Heavy Files": "3.2%",
         "Pointer/Const-Heavy Modules": "3.2%",
-        "Spiky Guard/Const-Heavy Files": "45.2%",
-        "State Mutators-Led Files": "3.2%",
+        "Spiky Guard/Const-Heavy Files": "41.9%",
+        "State Mutators-Led Files": "12.9%",
         "Static: Literature & Documentation": "3.2%"
       },
       "File Count": 31,

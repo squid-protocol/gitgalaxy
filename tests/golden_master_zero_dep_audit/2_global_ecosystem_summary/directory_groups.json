@@ -2220,7 +2220,7 @@
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 3.61,
+        "state_flux": 3.73,
         "tech_debt": 16.24,
         "verification": 50.94
       },
@@ -4709,7 +4709,7 @@
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.39,
-        "state_flux": 25.74,
+        "state_flux": 25.8,
         "tech_debt": 27.68,
         "verification": 14.79
       },

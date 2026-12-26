@@ -904,6 +904,32 @@ def _objc_name(node):
     return node
 
 
+def _julia_freeze(node) -> str | None:
+    return "const" if node.type == "const_statement" else None
+
+
+def _julia_name(node):
+    """`function Base.show(io)::T where {T}`: the name sits under the `where` / return type wrappers and the module.
+    The short form `f(x) = ...` is an assignment whose left side is the call."""
+    short = node.type == "assignment"
+    head = node if short else _child(node, "signature")
+    head = head.named_children[0] if head is not None and head.named_children else None
+    if short and (head is None or head.type not in ("call_expression", "where_expression", "typed_expression")):
+        return None
+    while head is not None and head.type in ("where_expression", "typed_expression", "call_expression"):
+        head = head.named_children[0]
+    if head is not None and head.type == "field_expression":
+        head = head.named_children[-1]
+    return head if head is not None and head.type == "identifier" else None
+
+
+def _apex_freeze(node) -> str | None:
+    """`final` on a variable, field or parameter; on a class or method it locks a hierarchy (C2). Any letter case."""
+    if node.type != "modifiers" or node.parent.type in fts._JAVA_FINAL_NOT_DATA:
+        return None
+    return "final" if any(_text(c).lower() == "final" for c in node.children) else None
+
+
 class _FreezeReading(NamedTuple):
     ts_name: str
     exts: tuple[str, ...]
@@ -952,6 +978,16 @@ _FREEZE_ONLY = {
         _perl_freeze,
     ),
     "nim": _FreezeReading("nim", (".nim",), ("routine",), lambda node: _child(node, "symbol"), _nim_freeze),
+    "julia": _FreezeReading(
+        "julia", (".jl",), ("function_definition", "macro_definition", "assignment"), _julia_name, _julia_freeze
+    ),
+    "apex": _FreezeReading(
+        "apex",
+        (".cls", ".trigger"),
+        ("method_declaration", "constructor_declaration"),
+        lambda node: node.child_by_field_name("name"),
+        _apex_freeze,
+    ),
 }
 
 

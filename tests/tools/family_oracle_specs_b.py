@@ -1105,7 +1105,7 @@ class BOracle(TreeSitterOracle):
             self.families += (fts.Family(*_PHP_TEST_FAMILY), fts.Family(*fts._FREEZE_FAMILY))
         if self.lang == "ruby":
             self.families += (fts.Family(*_RUBY_TEST_FAMILY),)
-        if self.lang in ("ruby", "bash"):
+        if self.lang in ("ruby", "lua", "bash"):
             self.families += (fts.Family(*fts._FREEZE_FAMILY),)
         if self.lang in _MUTATION_SITES:
             self.families += (fts.Family(*fts._MUTATION_FAMILY),)
@@ -1408,6 +1408,9 @@ class BOracle(TreeSitterOracle):
             written = _MUTATION_SITES[lang](node) if lang in _MUTATION_SITES else None
             if written:
                 add("mutation", written)
+            # `<const>` is lua's added lock; `<close>` is a lifetime, not a lock
+            if lang == "lua" and t == "attribute" and _text(node).strip("<> ") == "const":
+                add("freeze", "<const>")
             if lang in ("php", "ruby", "bash"):
                 for token in fts._freeze_sites(lang, node):
                     add("freeze", token)

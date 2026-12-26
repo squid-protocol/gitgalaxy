@@ -1,0 +1,57 @@
+---
+name: keyword-depth
+description: Measure and deepen how many common forms of a construct each language's keyword-family rule finds (#12170) -- blind cases from another model, score, write rules, read real code, freeze, one hidden-set look, commit the cases. Use when asked for "another round" of keyword depth, whether a family meets its contract across languages, or to work a #12170 checklist line. NOT for exact counts of one cell (family-planted-test) or one red validity cell (family-validity-fix).
+---
+
+# Keyword depth round
+
+Method, results and traps: `docs/agents/keyword-depth-method.md`. Read it first. Tool: `tests/tools/keyword_depth.py`.
+
+One round is two or three neighbouring families in the twelve languages of round 1, split six and six.
+
+## 1. Brief
+
+```bash
+python tests/tools/keyword_depth.py brief FAMILY FAMILY --langs python,javascript,java,go,rust,csharp --out DIR/a/brief.md
+```
+
+- Fill in every "Does NOT count" line: neighbours, declarations, type names, and every ruling on #12170.
+- A border no contract settles: ask the owner, with a recommendation. Go on with the parts that do not depend on it.
+- Give the author only the brief, in a folder of its own. It must not see the repository. Use a different model from the one
+  writing the rules. If its quota runs out, wait for the reset; do not substitute the rule writer.
+
+## 2. First set
+
+```bash
+python tests/tools/keyword_depth.py score first-a.json first-b.json
+```
+
+Sort each miss: a real gap, a form another family owns, or a bad case. Record the scores before changing a rule.
+
+## 3. Rules
+
+- Work in a worktree. Rules live in `gitgalaxy/standards/language_standards/languages/<lang>.py`; regex rules 5-18 are in
+  `gitgalaxy/standards/how_to_add_a_language.md`. Bound every repeat.
+- Count the call or keyword form, not a type name, an import or a declaration.
+- Change the twins too, and share a constant where the vocabulary is the same.
+- `python tests/tools/keyword_depth.py real FAMILY --base origin/main` for each family. Read the gained and lost lines. Fix what is wrong.
+- `python tests/tools/redos_recheck.py --base origin/main`.
+
+## 4. Freeze, then one look
+
+1. Commit the rules. Note the hash.
+2. Have the hidden set written from the same brief plus the new rulings. It may be written earlier, but nobody opens it before the commit.
+3. `python tests/tools/keyword_depth.py score hidden-a.json hidden-b.json --base origin/main`.
+4. Write down both numbers now. If the set comes in two halves, change no rule between them.
+
+## 5. Finish
+
+- Fix the leftovers worth fixing. `keyword_depth.py add FILE... --set first`, then `--set holdout`.
+- For each case marked `xfail`: leave it as a known gap, or replace the mark with `expected: 0` and a `ruling` naming the owner.
+- Update the contract doc with each ruling, and the results table in the method page.
+- Run the language, extraction, planted and family-validity tests in parallel groups. A failing old test is overturned by a named
+  ruling or it stands.
+- keyword-rosetta `tools/verify_language.py LANG --engine WORKTREE` for each language touched.
+- Bless goldens (`ci-push-checklist`), read the movement by language and every archetype change, run the gates, open a draft PR
+  (`ship-pr`). Merging is the owner's call.
+- Tick the #12170 lines that are true on `main`, not on your branch.

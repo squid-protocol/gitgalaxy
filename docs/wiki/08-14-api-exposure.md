@@ -28,12 +28,13 @@ Files that expose every internal function and class create highly coupled, britt
 ## Design
 The calculation multiplies a relative exposure ratio (public against public-plus-private) by a logarithmic volume weight and a network multiplier.
 - **Risk:** Export keywords (`export`, `public`, `module.exports`) or casing conventions (Go/Python) -- the `api` signal (**Public / Exported Surface**, column `arch_api`).
-- **Mitigation:** Internal/private boundaries -- the `encapsulation` signal (**Private Scope (private/static/_name)**, column `def_encapsulation`).
+- **Mitigation:** Internal/private boundaries -- the `encapsulation` signal (**Private Scope (private/static/_name)**, column `def_encapsulation`). Zig and Nim have no such marker: a function is private when its `pub` or `*` is left off, so there the functions not marked public are counted instead (`hidden_by_default` in the language file, #12095).
 
 **Mathematical Formulation** (as implemented in `_calc_api_exposure`; an earlier revision of this page described a 40/60 ratio-plus-volume blend that the code never shipped -- the `api_exposure` tuning keys are unread)
 1. **Encapsulation Short-Circuit:** If `api_hits == 0`, score is `0.0` (the ratio below would be $0$ anyway; encapsulation cannot push exposure below zero).
 2. **Exposure Ratio:**
-$$\text{Ratio} = \frac{\text{api\_hits}}{\max(\text{api\_hits} + \text{encapsulation}, 1)}$$
+$$\text{Ratio} = \frac{\text{api\_hits}}{\max(\text{api\_hits} + \text{encapsulation} + \text{unmarked\_hidden}, 1)}$$
+   $\text{unmarked\_hidden}$ is $0$ except for a `hidden_by_default` language.
 3. **Logarithmic Volume Weight** over the UEF evidence-mass floor ([08-03](08-03-transforming-regex-counts.md)), so six public functions score the same whether they sit in 13 or 49 lines (#2655):
 $$\text{VolumeWeight} = \frac{\ln(\text{api\_hits} + 1)}{\ln(\max(\text{TotalLOC}, 50) + 1)}$$
 3b. **Isolated-Node Adjustment:** $\text{Network} = 0.2$ when the file has no inbound dependents (popularity $0$), else $\min(1 + \ln(1 + \text{popularity}) / 5, 2.0)$.

@@ -8826,11 +8826,11 @@
     },
     "nim/nim_stdlib": {
       "Average Risk Exposures": {
-        "API Exposure": "0.14%",
+        "API Exposure": "5.87%",
         "Cognitive Load Exposure": "20.11%",
         "Commented Logic Exposure": "2.96%",
         "Concurrency Exposure": "21.72%",
-        "Documentation Exposure": "72.11%",
+        "Documentation Exposure": "72.85%",
         "Error & Exception Exposure": "35.34%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "48.39%",
@@ -8840,17 +8840,17 @@
         "Testing Exposure": "37.41%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 5641.04,
+      "Directory Group Magnitude": 6264.04,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "12.9%",
-        "Closure-Heavy Files": "3.2%",
+        "Closure-Heavy Files": "9.7%",
         "Const/Guard-Heavy Files": "3.2%",
         "Const/Pointer-Heavy Files": "3.2%",
         "Const/Pointer-Heavy Modules": "6.5%",
         "Generic/Annotation-Heavy Files": "16.1%",
         "Mixed Snippets": "6.5%",
         "Pointer/Const-Heavy Modules": "3.2%",
-        "Spiky Guard/Const-Heavy Files": "41.9%",
+        "Spiky Guard/Const-Heavy Files": "35.5%",
         "Static: Literature & Documentation": "3.2%"
       },
       "File Count": 31,
@@ -15740,7 +15740,7 @@
     },
     "zig/bun": {
       "Average Risk Exposures": {
-        "API Exposure": "9.06%",
+        "API Exposure": "7.7%",
         "Cognitive Load Exposure": "20.5%",
         "Commented Logic Exposure": "2.69%",
         "Concurrency Exposure": "0.0%",
@@ -15772,7 +15772,7 @@
     },
     "zig/mach": {
       "Average Risk Exposures": {
-        "API Exposure": "33.66%",
+        "API Exposure": "28.5%",
         "Cognitive Load Exposure": "12.45%",
         "Commented Logic Exposure": "2.38%",
         "Concurrency Exposure": "1.67%",
@@ -15808,7 +15808,7 @@
     },
     "zig/tigerbeetle": {
       "Average Risk Exposures": {
-        "API Exposure": "24.44%",
+        "API Exposure": "21.7%",
         "Cognitive Load Exposure": "22.33%",
         "Commented Logic Exposure": "0.4%",
         "Concurrency Exposure": "0.0%",
@@ -15849,7 +15849,7 @@
     },
     "zig/zig": {
       "Average Risk Exposures": {
-        "API Exposure": "72.06%",
+        "API Exposure": "51.01%",
         "Cognitive Load Exposure": "22.9%",
         "Commented Logic Exposure": "3.23%",
         "Concurrency Exposure": "6.3%",
@@ -15906,7 +15906,7 @@
     },
     "zig/zls": {
       "Average Risk Exposures": {
-        "API Exposure": "35.52%",
+        "API Exposure": "24.44%",
         "Cognitive Load Exposure": "14.04%",
         "Commented Logic Exposure": "1.86%",
         "Concurrency Exposure": "10.69%",

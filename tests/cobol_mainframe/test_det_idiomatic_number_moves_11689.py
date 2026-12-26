@@ -140,7 +140,10 @@ def test_an_integer_constant_into_binary(sender: str, receiver: str, plain: str)
         "Cobol.move(BigDecimal.valueOf(f_long), f_F, CS);",  # decimal places
         "Cobol.move(BigDecimal.valueOf(f_long), f_X, CS);",  # past a long
         "Cobol.move(BigDecimal.valueOf(other), f_Z, CS);",  # not a lifted item
-        "Cobol.move(BigDecimal.valueOf(FILE.lastSlot()), f_Z, CS);",
+        "Cobol.move(BigDecimal.valueOf(FILE.slot()), f_Z, CS);",  # another method
+        "Cobol.move(f_S, f_L, CS);",  # into a separate sign
+        "Cobol.move(f_S, f_F, CS);",  # other decimal places
+        "Cobol.move(f_L, f_S, CS);",  # from a separate sign
         "Cobol.move(f_H, f_T, CS);",  # a trailing sign
         "Cobol.move(f_P, f_L, CS);",  # a packed negative zero keeps its sign
         "Cobol.move(f_V, f_Z, CS);",
@@ -151,7 +154,6 @@ def test_an_integer_constant_into_binary(sender: str, receiver: str, plain: str)
         "Cobol.move(BigDecimal.valueOf(f_long), f_EC, CS);",  # an insertion comma
         "Cobol.move(BigDecimal.valueOf(other), f_EP, CS);",
         f"// Cobol.move({_load('d.getX()')}, f_Z, CS);",
-        "Cobol.move(f_R, f_AZ, CS);",  # Z's after the point
         "Cobol.move(f_R, f_AF, CS);",  # a floating sign
         "Cobol.move(f_R, f_AB, CS);",  # BLANK WHEN ZERO
         "Cobol.move(f_R, f_AG, CS);",  # commas not every three places
@@ -208,6 +210,26 @@ IN_P = "Field.packed(s, base + 9, 7, 0, true)"
         (IN_H, "f_L", f"moveSigned({IN_H}, f_L, 9999);", I._MOVE_SIGNED_HELPER),
         ("BigDecimal.valueOf(f_long)", "f_H", "moveBinary(f_long, f_H, -9999, 9999);", I._MOVE_BINARY_VALUE_HELPER),
         ("BigDecimal.valueOf(f_int)", "f_U", "moveBinary(f_int, f_U, 0, 9999);", I._MOVE_BINARY_VALUE_HELPER),
+        (
+            "java.math.BigDecimal.valueOf(FILE.lastLength())",
+            "f_Z",
+            "moveWhole(FILE.lastLength(), f_Z, 9999);",
+            I._MOVE_WHOLE_VALUE_HELPER,
+        ),
+        (
+            "BigDecimal.valueOf(FILE.lastSlot())",
+            "f_H",
+            "moveBinary(FILE.lastSlot(), f_H, -9999, 9999);",
+            I._MOVE_BINARY_VALUE_HELPER,
+        ),
+        ("f_S", "f_Z", "moveSignedDigits(f_S, f_Z);", I._MOVE_SIGNED_DIGITS_HELPER),
+        ("f_S.at(2)", "f_W", "moveSignedDigits(f_S.at(2), f_W);", I._MOVE_SIGNED_DIGITS_HELPER),
+        (
+            "f_S",
+            "Field.zoned(s, base + 33, 2, 0, true, false, false)",
+            "moveSignedDigits(f_S, Field.zoned(s, base + 33, 2, 0, true, false, false));",
+            I._MOVE_SIGNED_DIGITS_HELPER,
+        ),
     ],
 )
 def test_a_whole_number_is_written_by_a_helper(sender: str, receiver: str, plain: str, helper: str) -> None:
@@ -259,6 +281,7 @@ def test_a_whole_number_into_an_edited_item(sender: str, receiver: str, plain: s
             I._MOVE_AMOUNT_HELPER,
         ),
         ("f_R", "f_AT", 'moveAmount(f_R, f_AT, "##0.00-");', I._MOVE_AMOUNT_ITEM_HELPER),
+        ("f_R", "f_AZ", 'moveAmount(f_R, f_AZ, "+##.ZZ");', I._MOVE_AMOUNT_ITEM_HELPER),
         ("f_V", "f_AU.at(2)", 'moveAmount(f_V, f_AU.at(2), "#,##0.00");', I._MOVE_AMOUNT_ITEM_HELPER),
         ("f_H", "f_A", 'moveAmount(f_H, f_A, "+0000000000.00");', I._MOVE_AMOUNT_ITEM_HELPER),
         ("f_S", "f_A", 'moveZonedAmount(f_S, f_A, "+0000000000.00");', I._MOVE_ZONED_AMOUNT_HELPER),
@@ -985,7 +1008,7 @@ def _amount_cases() -> list[tuple[str, str]]:
     for whole in ("9", "99", "Z9", "ZZ", "ZZZ", "ZZ9", "Z,ZZ9", "Z,ZZZ", "9,999", "Z,999", "99,999", "9999999999",
                   "ZZZ,ZZZ,ZZZ", "ZZ,ZZZ,ZZ9"):  # fmt: skip
         for lead, trail in (("", ""), ("+", ""), ("-", ""), ("", "-")):
-            for cents in ("", ".9", ".99"):
+            for cents in ("", ".9", ".99", ".Z", ".ZZ"):
                 pic = lead + whole + cents + trail
                 if (pattern := I._amount_pattern(pic, len(pic), False)) is not None:
                     cases.append((pic, pattern))
@@ -994,10 +1017,77 @@ def _amount_cases() -> list[tuple[str, str]]:
 
 @pytest.mark.parametrize(
     "picture",
-    "ZZ.ZZ Z9.9Z 9V99 --9.99 ++9.99 $9.99 99,99.99 ,999.99 ZZZ 9.99CR +9.99- 9. Z9Z.99 9(25).99".split(),
+    "ZZ.9Z Z9.ZZ ZZ.Z9 Z9.9Z 9V99 --9.99 ++9.99 $9.99 99,99.99 ,999.99 ZZZ 9.99CR +9.99- 9. Z9Z.99 9(25).99".split(),
 )
 def test_an_amount_picture_outside_the_pattern_is_kept(picture: str) -> None:
     assert I._amount_pattern(picture, len(I._expanded_picture(picture)), False) is None
+
+
+# Signed DISPLAY into DISPLAY of each shape ``moveSignedDigits`` takes, bytes of sender and receiver compared.
+SIGNED_DIGITS = """\
+import com.example.cobolrt.*;
+import java.math.BigDecimal;
+import java.nio.charset.Charset;
+import java.util.Arrays;
+import java.util.Random;
+
+public class Signed {
+    static Charset CS;
+__HELPERS__
+    static String outcome(byte[] sender, int digits, int scale, int size, boolean signed, boolean plain) {
+        Storage s = new Storage(48);
+        Arrays.fill(s.bytes, (byte) 0x5A);
+        System.arraycopy(sender, 0, s.bytes, 0, sender.length);
+        Field from = Field.zoned(s, 0, digits, scale, true, false, false);
+        Field to = Field.zoned(s, 24, size, scale, signed, false, false);
+        String thrown = "";
+        try {
+            if (plain) moveSignedDigits(from, to);
+            else Cobol.move(from, to, CS);
+        } catch (RuntimeException e) {
+            thrown = e.getClass().getName() + " " + e.getMessage();
+        }
+        return thrown + Arrays.toString(s.bytes);
+    }
+
+    public static void main(String[] args) {
+        int compared = 0;
+        Random random = new Random(11689);
+        for (String name : new String[] {"ISO-8859-1", "IBM037"}) {
+            CS = Charset.forName(name);
+            for (int digits : new int[] {1, 3, 12}) {
+                for (int size : new int[] {1, 2, 3, 11, 12, 13}) {
+                    for (boolean signed : new boolean[] {false, true}) {
+                        for (int n = 0; n < 200; n++) {
+                            StringBuilder text = new StringBuilder();
+                            for (int i = 1; i < digits; i++) {
+                                text.append((char) ('0' + (n % 3 == 0 || i < digits / 2 ? 0 : random.nextInt(10))));
+                            }
+                            text.append(n % 40 < 20 ? "{ABCDEFGHI}JKLMNOPQR".charAt(n % 20)
+                                    : (char) ('0' + n % 10));
+                            byte[] bytes = text.toString().getBytes(CS);
+                            if (n % 5 == 4) bytes[random.nextInt(bytes.length)] = (byte) random.nextInt(256);
+                            int scale = Math.min(1, Math.min(digits, size) - 1);
+                            String runtime = outcome(bytes, digits, scale, size, signed, false);
+                            String helper = outcome(bytes, digits, scale, size, signed, true);
+                            compared++;
+                            if (!runtime.equals(helper)) {
+                                throw new AssertionError(name + " " + text + " " + size + " " + signed + " " + helper);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        System.out.println("same " + compared);
+    }
+}
+"""
+
+
+def test_the_signed_digits_helper_writes_what_the_runtime_writes(tmp_path) -> None:
+    source = SIGNED_DIGITS.replace("__HELPERS__", I._MOVE_SIGNED_DIGITS_HELPER)
+    assert _run_java(tmp_path, "Signed", source) == "same 14400"
 
 
 def test_the_amount_move_helpers_write_what_the_runtime_writes(tmp_path) -> None:

@@ -71,6 +71,14 @@ def test_java_commarea_object():
         assert hgr.classify(reason) == "java-commarea-object"
 
 
+def test_typed_commarea_entry():
+    for reason in (
+        "Guard on the typed COMMAREA entry's null record; no scenario enters with one.",
+        "Only a typed DFHCOMMAREA caller reaches this move.",
+    ):
+        assert hgr.classify(reason) == "typed-commarea-entry"
+
+
 def test_web_close_fault_unplannable():
     # #11415 sibling (zecs-ecs001, 2026-12-21): 11 survivors, one root cause -- a failed WEB CLOSE can't be
     # stated as a fault at all, so nothing downstream of it is ever observed.

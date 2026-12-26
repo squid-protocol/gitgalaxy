@@ -1,11 +1,12 @@
 """#5278: the CardDemo COPAUA0C equivalence case (IMS DBPAUTP0 through EXEC DLI, three VSAM files, the MQ request / reply
-queues) and the harness steps it needed. The unit tests need nothing but the case; the proof itself (20 scenarios,
+queues) and the harness steps it needed. The unit tests need nothing but the case; the proof itself (the case's scenarios,
 GnuCOBOL against the det port) is the det sweep's, `det_port.py run carddemo-copaua0c`."""
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -34,7 +35,8 @@ SCENARIOS = [
     "gu-summary-bad-status", "repl-summary-fails", "request-longer-than-buffer", "schd-held-after-term",
     "open-request-queue-fails", "get-request-fails", "close-request-queue-fails", "five-hundred-one-requests",
     "amount-at-summary-available", "over-summary-available", "over-account-available", "two-new-summaries",
-    "clock-with-hundredths", "short-request", "full-then-short-request", "start-data-too-long",
+    "clock-with-hundredths",
+    "typed-commarea-entry", "short-request", "full-then-short-request", "start-data-too-long",
     "new-summaries-after-declined", "ends-after-merchant-id",
 ]  # fmt: skip
 
@@ -53,6 +55,21 @@ def test_the_case_states_every_scenario_with_its_reason():
     case = _case()
     assert [s["name"] for s in case["scenarios"]] == SCENARIOS
     assert all(s["why"].strip() for s in case["scenarios"])
+
+
+def test_a_typed_commarea_entry_is_compared_in_every_cics_case():
+    """#11415: `commarea: null` beside a port that takes a DFHCOMMAREA DTO leaves its copy-in and write-back unrun."""
+    typed = re.compile(r"\bhandle(?:Transaction|Link)\([^)]*Dfhcommarea\b")
+    takers = {}
+    for path in sorted(CASE.parent.glob("*/case.json")):
+        case = json.loads(path.read_text(encoding="utf-8"))
+        ports = path.parent.glob("port/service/*.java")
+        if case.get("kind") == "cics" and any(typed.search(p.read_text(encoding="utf-8")) for p in ports):
+            takers[path.parent.name] = case
+    assert CASE.name in takers
+    assert [name for name, case in takers.items() if not case.get("commarea")] == []
+    filled = [s for s in _case()["scenarios"] if s.get("plain_entry") and s.get("dto_entry")]
+    assert any(v.strip() for s in filled for v in s["commarea"].values())
 
 
 def test_every_queue_and_file_a_scenario_names_is_stated():

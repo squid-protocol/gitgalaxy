@@ -124,6 +124,13 @@ CAUSES: tuple[Cause, ...] = (
         (r"COMMAREA object", r"(?-i:WS-THIS-PROGCOMMAREA) part", r"program's own commarea part"),
     ),
     Cause(
+        "typed-commarea-entry",
+        "No scenario passes the program a typed DFHCOMMAREA, so the typed entry's copy-in and write-back are not compared",
+        "harness/case: describe `commarea` in the case and add a `dto_entry` + `plain_entry` scenario with a filled "
+        "record (#9630, #12011)",
+        (r"typed COMMAREA entry", r"typed DFHCOMMAREA"),
+    ),
+    Cause(
         "bms-ps-attribute",
         "A SEND MAP's programmed-symbol byte (<f>P) is not compared",
         "harness: record <f>P on both sides of the SEND MAP compare",

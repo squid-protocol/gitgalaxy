@@ -381,63 +381,6 @@
    ]
   },
   {
-   "id": "59f0762950",
-   "op": "ROR",
-   "line": 894,
-   "before": "if (d == null) {",
-   "after": "if (d != null) {",
-   "verdict": "harness-gap",
-   "reason": "Negating the null-record test skips copy-in for a real typed record and the write-back then blanks it; comparing that needs a typed COMMAREA entry, which a case with commarea null cannot drive.",
-   "tried": [
-    "acctdat-not-installed",
-    "caller-passes-long-commarea",
-    "caller-passes-short-commarea",
-    "ccxref-not-installed",
-    "custdat-not-installed",
-    "get-fails-after-caller-area",
-    "large-amount-declined",
-    "request-stops-after-amount"
-   ]
-  },
-  {
-   "id": "c28ad6bb8b",
-   "op": "NEG",
-   "line": 894,
-   "before": "if (d == null) {",
-   "after": "if (!(d == null)) {",
-   "verdict": "harness-gap",
-   "reason": "A typed DFHCOMMAREA caller would get blanks written back over its own area, but the case names no COMMAREA field, so no scenario can pass a typed record into the entry's copy-in.",
-   "tried": [
-    "acctdat-not-installed",
-    "caller-passes-long-commarea",
-    "caller-passes-short-commarea",
-    "ccxref-not-installed",
-    "custdat-not-installed",
-    "get-fails-after-caller-area",
-    "large-amount-declined",
-    "request-stops-after-amount"
-   ]
-  },
-  {
-   "id": "3d1e95266c",
-   "op": "ROR",
-   "line": 897,
-   "before": "Cobol.move(d.getLkCommarea() == null ? \"\" : d.getLkCommarea(), Field.alphanumeric(s, base + 0, 4096, false), CS);",
-   "after": "Cobol.move(d.getLkCommarea() != null ? \"\" : d.getLkCommarea(), Field.alphanumeric(s, base + 0, 4096, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "Flipping the null test on LK-COMMAREA moves an empty string in place of the caller's value; only the typed entry's write-back shows it, and the proof has no typed DFHCOMMAREA to compare.",
-   "tried": [
-    "acctdat-not-installed",
-    "caller-passes-long-commarea",
-    "caller-passes-short-commarea",
-    "ccxref-not-installed",
-    "custdat-not-installed",
-    "get-fails-after-caller-area",
-    "large-amount-declined",
-    "request-stops-after-amount"
-   ]
-  },
-  {
    "id": "41f0f05981",
    "op": "AOR",
    "line": 897,

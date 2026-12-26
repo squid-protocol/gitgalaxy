@@ -138,7 +138,10 @@ jobs:
         if: always()
         run: |
           s=$(( $(date +%s) - T0 ))
-          echo "shard ${{ matrix.shard }} (${{ matrix.loc }} LOC): ${s}s" >> "$GITHUB_STEP_SUMMARY"
+          echo "shard ${MATRIX_SHARD} (${MATRIX_LOC} LOC): ${s}s" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
+          MATRIX_LOC: ${{ matrix.loc }}
 
   # #5630 slice 4: C/C++ call-graph accuracy (tests/tools/doom_speedrun/callgraph_oracle.py) on the baseline's licensed
   # ports. Not a PR check (a scan of 20 ports): nightly and on demand. Exit 1 = recall/precision fell past tolerance, a

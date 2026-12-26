@@ -1,0 +1,5 @@
+# checkov configuration (read through Muninn's checkov scanner, which runs from the repository root).
+skip-path:
+  # Not Dockerfiles: a language definition and its coverage page. checkov picks both up by file name.
+  - gitgalaxy/standards/language_standards/languages/dockerfile.py
+  - docs/language_status/dockerfile.md

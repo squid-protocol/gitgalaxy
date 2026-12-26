@@ -25619,7 +25619,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "keyof",
+    "keyword": "infer",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -35010,7 +35010,7 @@
    },
    "generics": {
     "added_after_run": 1,
-    "case_set_sha256": "fb79d8cb4f3f197acc59624c62714a4a590025d4ebefc0c004465dda925f6efc",
+    "case_set_sha256": "23424597858d072a9c886d8edcef169692948e560d2d7dd8bbe6754aa5afff25",
     "classes": {
      "F1_line_comment": "pass",
      "F2_block_comment": "pass",
@@ -35029,27 +35029,27 @@
      "P5_repeated": "pass",
      "P6_record_and_interface": "pass",
      "P7_multiline_list": "pass",
-     "P8_diamond": "fail",
+     "P8_diamond": "pass",
      "P9_type_use": "pass"
     },
     "extra": 0,
     "hits": 19,
-    "n_fakeouts": 9,
+    "n_fakeouts": 10,
     "n_mixed": 3,
-    "n_plants": 9,
+    "n_plants": 8,
     "precision": 1.0,
     "precision_ci": [
      0.832,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.95,
+    "recall": 1.0,
     "recall_ci": [
-     0.764,
-     0.991
+     0.832,
+     1.0
     ],
-    "score": 0.95,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "io": {
     "added_after_run": 1,

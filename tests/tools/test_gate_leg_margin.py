@@ -133,8 +133,9 @@ def test_replan_keeps_a_cut_step_on_the_cap_that_cut_it():
 
 def test_replan_cannot_lift_a_cap_past_the_ceiling():
     at_max = f"full-suite-matrix (windows-latest, 3.12, 1, {ssp.GATE_MAX_PARTS}, true, 33, 30)"  # no part left to add
-    rows = glm.margins(_runs(at_max, 31, 20, 20), "", replan=True)
-    assert rows[("windows-latest", "3.12", 1)][0] == 32  # GATE_TIMEOUT_CEILING - STEP_MARGIN_MIN
+    top = ssp.GATE_TIMEOUT_CEILING - ssp.STEP_MARGIN_MIN
+    rows = glm.margins(_runs(at_max, top - 1, 20, 20), "", replan=True)
+    assert rows[("windows-latest", "3.12", 1)][0] == top
     assert glm.tight(rows, 3) == [("windows-latest", "3.12", 1)]
 
 
@@ -290,11 +291,11 @@ def test_a_cut_no_newer_higher_cap_pass_answers_stays_tight(by_run):
 
 
 def test_a_newer_pass_that_is_itself_within_the_margin_stays_tight():
-    other_os = "full-suite-matrix (windows-latest, 3.12, 1, 3, true, 35, 32)"
-    rows = glm.margins(
-        [[_job(other_os, 31)], [_job(other_os.replace("35, 32", "30, 27"), 27, conclusion="failure")]], "", True
-    )
-    assert rows[("windows-latest", "3.12", 1)] == (32, 31.0, 1)  # the ceiling cannot cover it
+    cap, top = ssp.GATE_TIMEOUT_CEILING, ssp.GATE_TIMEOUT_CEILING - ssp.STEP_MARGIN_MIN
+    other_os = f"full-suite-matrix (windows-latest, 3.12, 1, 3, true, {cap}, {top})"
+    newer = other_os.replace(f"{cap}, {top}", "30, 27")
+    rows = glm.margins([[_job(other_os, top - 1)], [_job(newer, 27, conclusion="failure")]], "", True)
+    assert rows[("windows-latest", "3.12", 1)] == (top, top - 1, 1)  # the ceiling cannot cover it
     assert glm.tight(rows, 3) == [("windows-latest", "3.12", 1)]
 
 
@@ -313,7 +314,7 @@ def test_a_slow_leg_below_the_part_maximum_is_left_to_the_planner_to_split():
 
 def test_a_slow_leg_at_the_part_maximum_stays_tight():
     at_max = f"full-suite-matrix (windows-latest, 3.11, 3, {ssp.GATE_MAX_PARTS}, true, 35, 32)"
-    by_run = _runs(at_max, 30.9, 28.0, 26.0)
+    by_run = _runs(at_max, ssp.GATE_TIMEOUT_CEILING - ssp.STEP_MARGIN_MIN - 1, 28.0, 26.0)  # past any planned cap
     assert glm.tight(glm.margins(by_run, "", replan=True), 3) == [W311P3_KEY]
 
 

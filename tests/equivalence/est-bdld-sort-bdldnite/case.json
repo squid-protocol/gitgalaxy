@@ -22,5 +22,5 @@
    "copybook": "estate/apps/BDLD/copybook/BDLREC.cpy"
   }
  },
- "notes": "estate-crucible Batch Badlands (#12139, BDLD): job BDLDNITE step SORT010, a DFSORT step: SORT FIELDS=(1,10,CH,A), INCLUDE COND=(35,1,CH,EQ,C'A'). DFSORTST.cbl is that step lowered by gitgalaxy/tools/cobol_to_java/det/dfsort.py; GnuCOBOL runs it (the oracle), the port is its det translation. The estate ships no data: the input is MADE-UP records in the BDLREC layout (seed 12139), no key repeated (the step has no EQUALS, register F4). The oracle is GnuCOBOL, not z/OS."
+ "notes": "estate-crucible Batch Badlands (#12139, BDLD): job BDLDNITE step SORT010, a DFSORT step: SORT FIELDS=(1,10,CH,A), INCLUDE COND=(35,1,CH,EQ,C'A'). Position 35 is the last byte of BDL-PAD (BDL-STATUS is position 36): the JCL is run as shipped, and the made-up records carry 'A' there for some, with BDL-STATUS set to disagree. DFSORTST.cbl is that step lowered by gitgalaxy/tools/cobol_to_java/det/dfsort.py; GnuCOBOL runs it (the oracle), the port is its det translation. The estate ships no data: the input is MADE-UP records in the BDLREC layout (seed 12139), no key repeated (the step has no EQUALS, register F4). The oracle is GnuCOBOL, not z/OS."
 }

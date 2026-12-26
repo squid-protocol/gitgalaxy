@@ -883,6 +883,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 1640,
+    "n_family": 604,
+    "n_oracle": 603,
+    "pinned": true,
+    "precision": 0.998,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "test": {
     "corpus": "flutter/flutter@75910740753 packages/flutter/test/widgets",
     "functions": 3235,
@@ -2034,6 +2044,16 @@
     "precision": 1.0,
     "recall": 1.0,
     "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 246,
+    "n_family": 18,
+    "n_oracle": 13,
+    "pinned": true,
+    "precision": 0.722,
+    "recall": 1.0,
+    "status": "over-counts"
    },
    "test": {
     "corpus": "language-crucible v1.9.0",
@@ -3518,6 +3538,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 575,
+    "n_family": 160,
+    "n_oracle": 152,
+    "pinned": true,
+    "precision": 0.95,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "thread_sleeps": {
     "corpus": "kafka",
     "functions": 6442,
@@ -3894,6 +3924,16 @@
     "n_oracle": 13,
     "pinned": true,
     "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 352,
+    "n_family": 145,
+    "n_oracle": 144,
+    "pinned": true,
+    "precision": 0.993,
     "recall": 1.0,
     "status": "ok"
    },
@@ -17619,9 +17659,9 @@
     "block_comment": "leak",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "newHttpClient",
+    "keyword": "proc run*(x: int): int =",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -17721,17 +17761,6 @@
     "ident_boundary": "pass",
     "inline_comment": "pass",
     "keyword": "concept",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "encapsulation": {
-    "block_comment": "leak",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "distinct",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

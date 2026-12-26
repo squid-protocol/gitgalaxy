@@ -1424,11 +1424,11 @@
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_diagnostic_diagnostic.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_context_builder.dart": 0,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 6,
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": 44,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": 46,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": 8,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": 1,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_error_null_safe_api_verifier.dart": 0,
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": 7,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": 8,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_pubspec_validators_workspace_validator.dart": 1,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_summary2_super_constructor_resolver.dart": 4,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart": 1
@@ -1438,7 +1438,7 @@
       "dart/dart_sdk_language_tests/tests_language_class_modifiers_interface_interface_class_part_test.dart": 0,
       "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart": 13,
       "dart/dart_sdk_language_tests/tests_language_extension_methods_static_extension_import_test.dart": 0,
-      "dart/dart_sdk_language_tests/tests_language_identifier_built_in_identifier_test.dart": 3,
+      "dart/dart_sdk_language_tests/tests_language_identifier_built_in_identifier_test.dart": 4,
       "dart/dart_sdk_language_tests/tests_language_invalid_returns_sync_invalid_return_00_test.dart": 0,
       "dart/dart_sdk_language_tests/tests_language_mixin_legacy_illegal_constructor_test.dart": 0,
       "dart/dart_sdk_language_tests/tests_language_nonfunction_type_aliases_generic_usage_null_test.dart": 2,
@@ -1448,13 +1448,13 @@
       "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": 0
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 224,
+      "dart/flutter/editable_text.dart": 265,
       "dart/flutter/events.dart": 31,
-      "dart/flutter/framework.dart": 252,
-      "dart/flutter/navigator.dart": 256,
-      "dart/flutter/object.dart": 480,
-      "dart/flutter/semantics.dart": 593,
-      "dart/flutter/theme_data.dart": 196
+      "dart/flutter/framework.dart": 256,
+      "dart/flutter/navigator.dart": 262,
+      "dart/flutter/object.dart": 514,
+      "dart/flutter/semantics.dart": 633,
+      "dart/flutter/theme_data.dart": 197
     },
     "db2_sql": {
       "db2_sql/SOURCES.md": 0
@@ -4163,13 +4163,13 @@
       "scala/gradle_scala/testing_performance_src_templates_project-with-source_Production.scala": 0
     },
     "scala/kafka": {
-      "scala/kafka/Kafka.scala": 0,
-      "scala/kafka/KafkaApis.scala": 120,
+      "scala/kafka/Kafka.scala": 1,
+      "scala/kafka/KafkaApis.scala": 133,
       "scala/kafka/KafkaRaftManager.scala": 1,
-      "scala/kafka/LogManager.scala": 46,
+      "scala/kafka/LogManager.scala": 48,
       "scala/kafka/Partition.scala": 50,
       "scala/kafka/ReplicaManager.scala": 52,
-      "scala/kafka/SocketServer.scala": 53
+      "scala/kafka/SocketServer.scala": 55
     },
     "scheme": {
       "scheme/SOURCES.md": 0
@@ -4670,7 +4670,7 @@
       "swift/alamofire/Alamofire.podspec": 18,
       "swift/alamofire/Package.swift": 0,
       "swift/alamofire/ParameterEncoder.swift": 9,
-      "swift/alamofire/Request.swift": 72,
+      "swift/alamofire/Request.swift": 80,
       "swift/alamofire/Response.swift": 13,
       "swift/alamofire/Session.swift": 21
     },
@@ -4680,7 +4680,7 @@
       "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 6,
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": 2,
       "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": 0,
-      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 4,
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 5,
       "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": 0,
       "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": 2,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": 0,
@@ -4692,9 +4692,9 @@
       "swift/swift_argument_parser/LICENSE.txt": 0,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": 9,
       "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": 8,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 22,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 4,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 6,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": 44,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": 5,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 9,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": 31,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 21,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 2,
@@ -4711,7 +4711,7 @@
       "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 37,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 0,
       "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 2,
-      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 12,
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 11,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 0,
       "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 1,
       "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 8,
@@ -4719,7 +4719,7 @@
       "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 0
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": 20,
+      "swift/vapor_sources/Sources_Vapor_Application.swift": 29,
       "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": 0,
       "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 37,

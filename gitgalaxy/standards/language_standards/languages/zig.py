@@ -21,6 +21,8 @@ DEFINITION: dict[str, Any] = {
         "blueprint_version": "v5.0",
         "status": "production",
     },
+    # #12095: a declaration without `pub` is private to its file, so unmarked functions count as hidden in API exposure.
+    "hidden_by_default": True,
     # COMPREHENSIVE SURFACE AREA: Standard sources and Zig Object Notation (ZON) files which are structurally Zig AST.
     "extensions": [".zig", ".zon"],
     # ABSOLUTE IDENTITY & EXACT FILENAMES: The pure-code build scripts that act as the architectural anchors of a Zig project.

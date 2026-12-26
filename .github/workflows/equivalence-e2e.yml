@@ -18,11 +18,15 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]  # #5104: a draft starts only the cheap audits
     branches: [main]
-  push:
-    branches: [main]  # #5954 slice 4: post-merge, planned from the pushed files like a PR (a docs-only merge starts no shard)
+  # No push trigger: post-merge.yml dispatches a run on main at most hourly, planned from the files merged since `base`
+  # like a PR (#5954 slice 4: docs-only merges start no shard)
   schedule:
     - cron: "17 6 * * *"  # nightly: Maven Central and the pinned GnuCOBOL package drift (as cics-crucible.yml)
   workflow_dispatch:
+    inputs:
+      base:
+        description: "Set by post-merge.yml: the commit main was last checked at. The run is then planned like a merge; empty runs everything"
+        default: ""
 
 permissions:
   contents: read
@@ -32,51 +36,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}  # a later merge must not cancel the run that checks the earlier one
 
 jobs:
-  # #4935 / #5129: a main push run is skipped when the PR run of this same workflow already proved the same tree green
-  # (tests/tools/skip_tested_tree.py); the gate runs on a push only, so a PR starts `plan` without waiting on it. A skipped
-  # gate leaves `skip` empty and `plan` runs.
-  tested-tree:
-    if: ${{ github.event_name == 'push' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: write  # the Defer step cancels this run (2026-11-03 hourly cadence)
-      pull-requests: read
-    outputs:
-      skip: ${{ steps.decide.outputs.skip }}
-      defer: ${{ steps.decide.outputs.defer }}
-      base: ${{ steps.decide.outputs.base }}  # the SHA main was last checked at (cadence)
-    steps:
-      - name: Checkout the gate script
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: tests/tools/skip_tested_tree.py
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
-      - name: Decide
-        id: decide
-        env:
-          GH_TOKEN: ${{ github.token }}
-          # 2026-11-03 (owner): this suite runs on main at most hourly; a push inside the hour defers (cancels
-          # itself) and post-merge.yml re-runs the newest deferred push once the hour is up
-          CADENCE_HOURS: "1"
-        run: python tests/tools/skip_tested_tree.py equivalence-e2e.yml
-
-
-      - name: Defer to the hourly cadence (cancel this run)
-        if: ${{ steps.decide.outputs.defer == 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        # a deferred run must not conclude success: it checked nothing. The wait keeps this job alive until the
-        # cancel lands, so no heavy job starts; if the cancel fails the run goes ahead (fail-open).
-        run: |
-          gh run cancel "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" || exit 0
-          sleep 120
   plan:
-    needs: tested-tree
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.tested-tree.outputs.skip != 'true') }}  # #5104: draft PRs skip heavy CI
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled()) }}  # #5104: draft PRs skip heavy CI
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -104,9 +65,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
-          EVENT: ${{ github.event_name }}
-          # the files since main was last checked (cadence: deferred pushes in between), else this push's own
-          BEFORE: ${{ needs.tested-tree.outputs.base || github.event.before }}
+          EVENT: ${{ inputs.base && 'push' || github.event_name }}  # `push`: planned from the files merged since `base`
+          BEFORE: ${{ inputs.base }}
           AFTER: ${{ github.sha }}
         run: |
           args=(--event "$EVENT" --github-output "$GITHUB_OUTPUT")
@@ -119,7 +79,7 @@ jobs:
             if [ "${#files[@]}" -ge "$count" ]; then args+=("${files[@]}"); fi
           fi
           if [ "$EVENT" = "push" ]; then
-            # the files this push brought in, whole or not at all (the compare API lists at most 300): a short list is `run`
+            # the files merged since main was last checked, whole or not at all (the compare API lists at most 300): a short list is `run`
             # an empty list (API failure, too many files) is `run`: the planner fails open
             mapfile -t files < <(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq 'if (.files | length) < 300 then .files[] | .filename, (.previous_filename // empty) else empty end' || true)
             args+=(--files "${files[@]}")
@@ -151,8 +111,8 @@ jobs:
 
   shard:
     name: shard ${{ matrix.group }}/${{ needs.plan.outputs.splits }}
-    needs: [tested-tree, plan]
-    if: ${{ needs.plan.outputs.mode == 'run' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.tested-tree.outputs.skip != 'true' && needs.plan.result == 'success') }}  # #5104
+    needs: [plan]
+    if: ${{ needs.plan.outputs.mode == 'run' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.plan.result == 'success') }}  # #5104
     runs-on: ubuntu-latest
     timeout-minutes: ${{ fromJSON(needs.plan.outputs.timeout || '45') }}  # #5919: planned (tests/tools/suite_shard_plan.py --e2e)
     strategy:
@@ -405,10 +365,10 @@ jobs:
   # three run in parallel and Db2's start is paid once, not per shard. The pinned image is restored from det-sweep.yml's cache entry (main saves it).
   # -n 3 stays: -n 4 with a pool of four was slower on a 4-vCPU runner (test step 1402 s against 1290 s, Db2 itself needs CPU).
   db2:
-    needs: [tested-tree, plan]
+    needs: [plan]
     # #6664: on a PR only when a changed file is an input of the five Db2 files (equivalence_e2e_plan.db2_input); push,
     # nightly and manual runs always run it. A plan without the output (an older planner) runs it.
-    if: ${{ needs.plan.outputs.mode == 'run' && needs.plan.outputs.db2 != 'none' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.tested-tree.outputs.skip != 'true' && needs.plan.result == 'success') }}  # #5104
+    if: ${{ needs.plan.outputs.mode == 'run' && needs.plan.outputs.db2 != 'none' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.plan.result == 'success') }}  # #5104
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -631,7 +591,7 @@ jobs:
 
   # The check to read (and to require, if the owner wants it): a plan of `none` is a pass by plan, never by absence of a shard.
   equivalence-e2e:
-    needs: [tested-tree, plan, shard, db2]
+    needs: [plan, shard, db2]
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}  # #7455: !cancelled(), not always(): in a cancelled run this ends cancelled, not a false failure, and never skipped (docs/ci.md)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -644,7 +604,6 @@ jobs:
           PLAN: ${{ needs.plan.outputs.mode }}
           DB2_PLAN: ${{ needs.plan.outputs.db2 }}
           PLAN_RESULT: ${{ needs.plan.result }}
-          SKIP: ${{ needs.tested-tree.outputs.skip }}
           SHARDS: ${{ needs.shard.result }}
           DB2: ${{ needs.db2.result }}
           GH_TOKEN: ${{ github.token }}
@@ -662,8 +621,6 @@ jobs:
           print("".join(f"| {n} | {float(s):.0f} |\n" for n, s in rows), end="")
           print(f"\n**{total / 60:.1f} runner-minutes** across {len(rows)} job(s)")
           PY
-          # #4935: a tree the PR run of this workflow proved green: the gate skipped the plan and every job after it
-          if [ "$SKIP" = "true" ]; then test "$PLAN_RESULT" = "skipped" && test "$SHARDS" = "skipped" && test "$DB2" = "skipped"; exit; fi
           test "$PLAN_RESULT" = "success"
           if [ "$PLAN" = "none" ]; then test "$SHARDS" = "skipped" && test "$DB2" = "skipped"; exit; fi
           test "$SHARDS" = "success"

@@ -77,7 +77,7 @@ construct that stands in for a write, and that substitution is deliberate:
 | `m4` | `pushdef`, `m4_append`, `m4_set_add`... (`popdef` is `cleanup`) |
 | `scheme` | the `set!` family in operator position |
 | `haskell` | the operation on a mutable cell: `writeIORef`, `modifyIORef`, `writeTVar`, `putMVar`, `modify`, `put`... |
-| `dart` | the framework's write sites `setState(`/`notifyListeners(`/`markNeedsBuild(` alongside ordinary assignment |
+| `dart` | the framework's write sites `setState(`/`notifyListeners(`/`markNeedsBuild(` alongside ordinary assignment, cascade writes (`..x = v`) and `??=` wherever it sits (#11125). Still counted, one line not being enough to tell: a constructor initializer-list entry and a declaration split before its name |
 | `css`, `html`, `markdown` | `None` -- purely declarative; ledgered as `intended-morphology` (`css-declarative-no-runtime-payload-morphology`, `html-2578-declarative-globals-state-mutation-morphology`, `markdown-lit-plane-morphology`) |
 
 ## What this is used for
@@ -215,6 +215,14 @@ abapGit, more than half of them parameters.
 - **PHP and Ruby forms still open** (#11125): php `array_walk`, `settype`, `preg_match` and other by-reference out
   parameters; ruby an assignment opened by a bare `(`, a second target chained on one line (`a[x] = b[y] = v`), a
   multiple assignment or `=` whose line ends in a comma, and a user's own bang method is not a write.
+
+- **Kotlin, Swift and Scala** (#11125, parser cells). A write is a plain or compound re-assignment (a `!!` or `?.`
+  chain, a `[...]` or `(...)` target, Swift's `&+=`, Scala's `++=` / `--=`), `++` / `--`, a standard in-place mutator
+  call on a receiver (Kotlin and Swift also with a trailing closure) and Swift's `swap(&a, &b)`. Not a write: a
+  `val` / `var` / `let` with its initializer, a named argument, Swift's `_ = f()` discard. Still open: a last named
+  argument with no trailing comma is counted by the Kotlin and Scala rules (the Kotlin cell reads over-counts for it);
+  a Swift tuple assignment `(a, b) = ...`; a plain `=` written after `->`, `else`, `)` or `case x:`; a `.sort {` or
+  `.removeAll {` that starts its own line.
 
 ## Adding a language after this
 

@@ -118,6 +118,8 @@ def _repro_api_exposure(p: SignalProcessor, row: dict, popularity: int) -> float
             _signals(row, ADAPTERS["api_exposure"].signal_cols),
             max(int(row.get("total_loc") or row["coding_loc"] or 0), 1),
             popularity,
+            # #12095: function_data holds no synthetic slices, so these are the functions the score counted.
+            p._unmarked_hidden(row.get("recorded_language") or row["language"], row.get("functions") or []),
         )
     )
 
@@ -208,6 +210,7 @@ ADAPTERS: dict[str, Adapter] = {
         sens_label="score vs api (encapsulation 0, total_loc 15, popularity 0)",
         sens=lambda p, lang: [(api, float(p._calc_api_exposure({"api": api}, 15, 0))) for api in range(0, 8)],
         row_cols=("total_loc", "arch_api", "def_encapsulation"),
+        needs_functions=True,
     ),
     "tech_debt": Adapter(
         recorded_col="risk_tech_debt",
@@ -342,6 +345,7 @@ def read_db(db_path: pathlib.Path, adapter: Adapter, language_hint: str | None) 
         if r["file_name"] in IGNORED_BASENAMES:
             continue
         if language_hint:
+            r["recorded_language"] = r["language"]
             r["language"] = language_hint
         out.append(r)
     return out

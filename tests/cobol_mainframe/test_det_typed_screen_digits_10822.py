@@ -363,3 +363,65 @@ def test_guard_forms_equal_gnucobol(tmp_path: Path, given: str) -> None:
     (tmp_path / "typed").mkdir()
     want = _cobol(src, tmp_path / "c")
     assert _java_run("DIGITS", src, tmp_path / "typed", typed=True, groups=True, style="structured") == want
+
+
+# ---- digits the system writes: FUNCTION CURRENT-DATE and FORMATTIME ------------------------------------------------
+
+STAMP = "           MOVE FUNCTION CURRENT-DATE TO WS-STAMP\n"
+STAMPS = """       01 WS-STAMP.
+          05 WS-STAMP-DAY          PIC X(8).
+          05 FILLER                PIC X(13).
+       01 WS-DATE                  PIC 9(8) VALUE 0.
+       01 WS-CLOCK                 PIC X(6).
+       01 WS-TIME                  PIC 9(6) VALUE 0.
+"""
+
+
+def _dated(body: str, item: str = "WS-DATE") -> str:
+    main = f"{body}           ADD 1 TO {item}\n           DISPLAY {item}\n"
+    return _program(main).replace(ITEMS, ITEMS + STAMPS)
+
+
+@pytest.mark.parametrize(
+    ("src", "item"),
+    [
+        (_dated(STAMP + "           MOVE WS-STAMP (1:8) TO WS-DATE\n"), "WS-DATE"),
+        (_dated(STAMP + "           MOVE WS-STAMP (9:6) TO WS-TIME\n", "WS-TIME"), "WS-TIME"),
+        (_dated(STAMP + "           MOVE WS-STAMP-DAY TO WS-DATE\n"), "WS-DATE"),
+        (
+            _dated(
+                "           MOVE FUNCTION CURRENT-DATE (9:6) TO WS-CLOCK\n           MOVE WS-CLOCK TO WS-TIME\n",
+                "WS-TIME",
+            ),
+            "WS-TIME",
+        ),
+        (
+            _dated(
+                "           EXEC CICS FORMATTIME ABSTIME(WS-RESP) TIME(WS-CLOCK) END-EXEC\n"
+                "           MOVE WS-CLOCK TO WS-TIME\n",
+                "WS-TIME",
+            ),
+            "WS-TIME",
+        ),
+    ],
+    ids=["group-part", "group-part-time", "member", "function-part", "formattime"],
+)
+def test_system_digits_keep_the_number_typed(tmp_path: Path, src: str, item: str) -> None:
+    assert _typed(tmp_path, src, item)
+
+
+@pytest.mark.parametrize(
+    "src",
+    [
+        _dated("           MOVE WS-STAMP (1:8) TO WS-DATE\n"),
+        _dated(STAMP + "           MOVE WS-STAMP (14:8) TO WS-DATE\n"),  # byte 17 is the sign of the GMT offset
+        _dated("           MOVE FUNCTION CURRENT-DATE (10:8) TO WS-STAMP\n           MOVE WS-STAMP (1:8) TO WS-DATE\n"),
+        _dated(STAMP + "           ACCEPT WS-STAMP FROM DATE\n           MOVE WS-STAMP (1:8) TO WS-DATE\n"),
+        _dated(  # a whole group is copied as bytes, not stored as a number
+            STAMP + "           MOVE WS-STAMP (1:2) TO WS-BOX-PART\n           MOVE WS-BOX TO WS-DATE\n"
+        ),
+    ],
+    ids=["never-written", "over-the-sign", "part-over-the-sign", "rewritten", "whole-group"],
+)
+def test_text_that_may_not_be_digits_keeps_bytes(tmp_path: Path, src: str) -> None:
+    assert not _typed(tmp_path, src, "WS-DATE")

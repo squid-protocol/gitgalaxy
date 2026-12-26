@@ -84,6 +84,31 @@ def test_a_string_is_move_numeral(receiver: str) -> None:
     assert I._MOVE_NUMERAL_HELPER not in out
 
 
+def test_a_part_of_a_typed_item_is_a_string() -> None:
+    sender = "Cobol.partText(f_text, 1, 4)"
+    out, count = I.plain_number_move(_java(f"Cobol.move({sender}, f_H, CS);"))
+    assert count == 1
+    assert f"        moveNumeral({sender}, f_H);\n" in out
+
+
+@pytest.mark.parametrize(
+    ("view", "numeric"),
+    [
+        ("Field.zoned(s, 0, 6, 0, false, false, false)", True),
+        ("Field.alphanumeric(s, 0, 6, false)", False),
+    ],
+)
+def test_a_pack_helper_of_a_number_takes_a_string(view: str, numeric: bool) -> None:
+    helper = f"    private Field pack_t() {{\n        return {view};\n    }}\n"
+    java = _java("Cobol.move(f_text, pack_t(), CS);").replace(
+        "    private String f_text", helper + "    private String f_text"
+    )
+    assert helper in java
+    out, count = I.plain_number_move(java)
+    assert count == int(numeric)
+    assert ("        moveNumeral(f_text, pack_t());\n" in out) is numeric
+
+
 @pytest.mark.parametrize(
     "call",
     [

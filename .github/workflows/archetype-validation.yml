@@ -91,7 +91,7 @@ jobs:
         env:
           GITGALAXY_LICENSE_KEY: COMMUNITY_FREE_TIER
           GITGALAXY_DISABLE_GIT_HISTORY: "1"
-        run: galaxyscope language-crucible/data --output scan/ --file-speed --splicing-speed
+        run: gitgalaxy scan language-crucible/data --output scan/ --file-speed --splicing-speed
 
       - name: Find the open retrain issue
         id: issue

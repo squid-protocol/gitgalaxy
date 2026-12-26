@@ -1431,11 +1431,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
                 head, tail = masked_line.split("*>", 1)
                 code.append(self._restore_masked_literals(head, masked_lits))
                 lits.append(self._restore_masked_literals("*>" + tail, masked_lits))
-            elif abap_mode and '"' in masked_line:
-                head, tail = masked_line.split('"', 1)
-                code.append(self._restore_masked_literals(head, masked_lits))
-                lits.append(self._restore_masked_literals('"' + tail, masked_lits))
-            elif not abap_mode and "!" in masked_line:
+            elif "!" in masked_line:
                 # #1911: `!` has no comment meaning in ABAP at all (its only
                 # real markers are `*` in column 1 and `"` inline) -- it's
                 # the classic ABAP formal-parameter-name escape prefix

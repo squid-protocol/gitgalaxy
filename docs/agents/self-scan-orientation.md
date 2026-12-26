@@ -31,7 +31,7 @@ diff be" is answered from data instead of a guess informed only by the issue tex
   near-zero-token ad hoc queries about one specific file/function instead of reading the whole
   file just to count its functions or gauge its complexity. **It's gitignored and NOT committed
   on purpose** (a full rescan is ~6-8s, cheaper than storing history) — it may be missing or
-  stale in your checkout. Regenerate with `python tests/tools/self_scan.py` (needs `galaxyscope`
+  stale in your checkout. Regenerate with `python tests/tools/self_scan.py` (needs `gitgalaxy scan`
   on PATH, i.e. an activated venv with `pip install -e .`), or pull the latest
   `gitgalaxy-self-scan-db` artifact from the most recent "Full Report" run of
   `gitgalaxy.yml` on main (daily schedule) if you'd rather not run a local scan.

@@ -35,15 +35,15 @@ The program [`app/cbl/COSGN00C.cbl`](https://github.com/aws-samples/aws-mainfram
 
 ```bash
 # 1. Scan: joins each SEND MAP / RECEIVE MAP to the map's fields
-cobol-refractor /path/to/carddemo --scan
+gitgalaxy cobol refractor /path/to/carddemo --scan
 
 # 2. Pick a UI flavour in the config: none | thymeleaf | openapi-only
-cobol-to-java --init-config modernize.yaml
+gitgalaxy cobol to-java --init-config modernize.yaml
 #    ui:
 #      flavour: thymeleaf
 
 # 3. Generate the Spring Boot project
-cobol-to-java carddemo_gitgalaxy_clean_<TIMESTAMP> --config modernize.yaml
+gitgalaxy cobol to-java carddemo_gitgalaxy_clean_<TIMESTAMP> --config modernize.yaml
 ```
 
 The flavours:

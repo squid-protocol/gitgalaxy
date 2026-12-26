@@ -97,7 +97,8 @@ def test_the_jcl_record_lengths_are_the_idcams_dds_and_only_the_original_sort_mi
     assert eq.load_case("carddemo-sort-creastmt")["datasets"]["SORTOUT"]["reclen"] == 328
     assert eq.load_case("carddemo-sort-creastmt-padded")["datasets"]["SORTOUT"]["reclen"] == 350
     stops = {**orig["ibm_stops"]}
-    assert stops.pop("cond_jcl") == {
+    cond_jcl = stops.pop("cond_jcl")
+    assert cond_jcl == {
         "deck": "@corpus/app/jcl/CREASTMT.JCL",
         "step": "STEP010",
     }  # #11323: COND read from the JCL

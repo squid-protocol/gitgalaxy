@@ -7,10 +7,12 @@ JVM), and the harness's `tod` key and `le_call` regex reach the model. What the 
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -202,7 +204,6 @@ def test_the_zecs001_case_states_two_tods_that_differ_in_the_kept_prefix():
 def test_every_le_stand_in_of_the_port_has_an_oracle_twin():
     # system-copybook rule (mainframe-evidence-policy 6): a stand-in only with a modelled runtime on both sides.
     # Each port class under cobolrt/le (LeTime is the shared helper) must be a service the oracle's le/*.c defines.
-    import re
 
     oracle = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "tests/equivalence/le").glob("*.c"))
     services = {p.stem.upper() for p in (RT / "le").glob("*.java") if p.stem != "LeTime"}
@@ -224,6 +225,6 @@ def test_the_register_states_the_zuidstck_assumption_as_its_own_assumed_entry():
         in body
     )
     assert "STORE CLOCK (STCK)" in body and "STORE CLOCK EXTENDED (STCKE)" in body
-    assert "https://www.ibm.com/" in body
+    assert any(urlsplit(url).hostname == "www.ibm.com" for url in re.findall(r"https://[^\s)]+", body))
     assert "see X69" in (register.REG / "X47.md").read_text(encoding="utf-8")
     assert not register.check()

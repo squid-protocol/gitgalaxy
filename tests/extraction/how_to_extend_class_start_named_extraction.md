@@ -257,7 +257,7 @@ two kinds of work in separate PRs so they don't fight over the same three files.
   to control human-readable truncation. Read its own module docstring for the raw-text-vs-shielded
   caveat before trusting its numbers as final.
 - `python tests/tools/tree_sitter_accuracy_audit.py --lang <x>` -- the authoritative, baseline-
-  gated measurement (goes through the real `galaxyscope` pipeline, including `prism.py`
+  gated measurement (goes through the real `gitgalaxy scan` pipeline, including `prism.py`
   shielding). Always the final check before `--regenerate`.
 - `python tests/tools/crucible_check.py` -- required before pushing anything that touches
   `language_standards/` or `detector.py`; confirms the ~80-repo golden master only shows the

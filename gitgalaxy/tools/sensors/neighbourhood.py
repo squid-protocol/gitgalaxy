@@ -7,9 +7,9 @@
 # A copy of the license can be found in the LICENSE file in the root directory
 # of this project, or at https://polyformproject.org/licenses/noncommercial/1.0.0/
 # ==============================================================================
-"""`gitgalaxy neighbourhood SCAN_DB FUNCTION`: the functions that call a function and the functions it calls, two calls out.
+"""`gitgalaxy calls SCAN_DB FUNCTION`: the functions that call a function and the functions it calls, two calls out.
 
-    gitgalaxy neighbourhood SCAN_DB FUNCTION [--file F] [--line N] [--depth 2] [--top N] [--json FILE]
+    gitgalaxy calls SCAN_DB FUNCTION [--file F] [--line N] [--depth 2] [--top N] [--json FILE]
 
 A checklist for changing a function, from a finished scan: callers and callees, those in other files first, each with its
 hop distance, its file, and the resolver step of the link that reached it. Counts, not a score: nothing here says a function is likely to be wrong.
@@ -268,19 +268,19 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
 
 def run(args: argparse.Namespace) -> int:
     if not Path(args.db).is_file():
-        print(f"gitgalaxy neighbourhood: no such database: {args.db}", file=sys.stderr)
+        print(f"gitgalaxy calls: no such database: {args.db}", file=sys.stderr)
         return 2
     con = open_scan_db(args.db)
     try:
         found = definitions(con, args.function, args.file, args.line)
         if len(found) != 1:
-            print(f"gitgalaxy neighbourhood: {len(found)} definitions of {args.function} match", file=sys.stderr)
+            print(f"gitgalaxy calls: {len(found)} definitions of {args.function} match", file=sys.stderr)
             for text in _shown([f"  --file {d['path']} --line {d['line']}" for d in found], args.top):
                 print(text, file=sys.stderr)
             return 2
         view = build(con, found[0], args.depth)
     except sqlite3.Error as exc:
-        print(f"gitgalaxy neighbourhood: cannot read {args.db}: {exc}", file=sys.stderr)
+        print(f"gitgalaxy calls: cannot read {args.db}: {exc}", file=sys.stderr)
         return 2
     finally:
         con.close()

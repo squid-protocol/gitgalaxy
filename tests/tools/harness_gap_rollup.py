@@ -50,6 +50,18 @@ class Cause:
 # First match wins: put the narrower causes first.
 CAUSES: tuple[Cause, ...] = (
     Cause(
+        "ims-fault-status-fw",
+        "Only DL/I status FW separates it, which IBM does not document for the call, so the injector does not plant it",
+        "none in the harness without an IBM source that the call can return FW (DLI_FAULT_STATUSES)",
+        (r"injector does not plant FW",),
+    ),
+    Cause(
+        "db2-timestamp-blank",
+        "Only Db2 for z/OS could read a blank inside a timestamp string differently (Db2 LUW reads the same instant)",
+        "judge on Db2 for z/OS; or record and compare bound host-variable text on both legs (stricter than Db2's result)",
+        (r"blank inside the timestamp string",),
+    ),
+    Cause(
         "file-open-state",
         "Runtime does not track a file's open/closed state",
         "runtime: CobolFiles answers status 47 (or 42/48) on a READ/WRITE of a closed file, as z/OS and GnuCOBOL do",

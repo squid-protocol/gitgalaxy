@@ -375,8 +375,10 @@ def main() -> int:
         ff
         + [
             "-vf",
-            "scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];"
-            "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
+            (
+                "scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];"
+                "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle"
+            ),
             str(out) + ".gif",
         ],
         check=True,

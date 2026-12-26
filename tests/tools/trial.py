@@ -1673,13 +1673,13 @@ def render_svg(ledger: dict[str, Any]) -> str:
     ymax = step * 4
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
          'font-family="system-ui, -apple-system, Segoe UI, sans-serif">',
-         "<style>.t{font-size:15px;font-weight:600;fill:#0b0b0b}.s{font-size:11px;fill:#52514e}"
+         ("<style>.t{font-size:15px;font-weight:600;fill:#0b0b0b}.s{font-size:11px;fill:#52514e}"
          ".h{font-size:10.5px;font-weight:600;fill:#0b0b0b}.a{font-size:9px;fill:#706f6a}"
-         ".l{font-size:10px;fill:#0b0b0b}.c{font-size:10px;fill:#52514e;font-style:italic}</style>",
+         ".l{font-size:10px;fill:#0b0b0b}.c{font-size:10px;fill:#52514e;font-style:italic}</style>"),
          f'<rect width="{width}" height="{height}" fill="#fcfcfb"/>',
          f'<text x="16" y="26" class="t">{_esc(headline(ledger))}</text>',
-         '<text x="16" y="44" class="s">Programs by the attempt that proved them (or why not), coloured by estate, '
-         'one panel per engine version.</text>']  # fmt: skip
+         ('<text x="16" y="44" class="s">Programs by the attempt that proved them (or why not), coloured by estate, '
+         'one panel per engine version.</text>')]  # fmt: skip
     lx = 16
     for e in estates or []:
         p.append(f'<rect x="{lx}" y="58" width="12" height="8" rx="2" fill="{color[e]}"/>')

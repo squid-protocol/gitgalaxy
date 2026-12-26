@@ -17,7 +17,7 @@ Instead of relying on rigid ASTs, GitGalaxy uses a specialized `security_lens.py
 Run the GitGalaxy engine against your agent framework:
 
 ```bash
-galaxyscope /path/to/your/llm_agent_repo --ai-guardrails
+gitgalaxy scan /path/to/your/llm_agent_repo --ai-guardrails
 ```
 
 (The `--ai-guardrails` flag enables the AI Guardrails phase, which is off by default — an LLM agent repo is exactly the kind of target it exists for.)

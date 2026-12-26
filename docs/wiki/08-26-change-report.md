@@ -12,7 +12,7 @@ description: "Command: gitgalaxy change REPO [--rev REV] [--base REV] [--scan-db
 > **Summary:** A reviewer's first look at a diff: which part is one rename repeated and can be skimmed, and which touched functions many others depend on. A list and counts, no score.
 
 ## Engineering Summary
-The git diff alone gives the first three sections (no scan needed). With `--scan-db`, a scan of the tree at `REV`, the changed line ranges are matched to the functions the scan found, and each is shown with its caller functions, caller files and one hop out, read the way [`gitgalaxy reach`](08-24-reach-sensor.md) reads them. With `--base-db` as well, a scan of the base, libraries whose coupling moved are listed (as [`gitgalaxy libsurface`](08-25-library-surface.md) computes them).
+The git diff alone gives the first three sections (no scan needed). With `--scan-db`, a scan of the tree at `REV`, the changed line ranges are matched to the functions the scan found, and each is shown with its caller functions, caller files and one hop out, read the way [`gitgalaxy reach`](08-24-reach-sensor.md) reads them. With `--base-db` as well, a scan of the base, libraries whose coupling moved are listed (as [`gitgalaxy libraries`](08-25-library-surface.md) computes them).
 
 ## Design
 1. **Roles.** Changed lines are grouped as source, tests/docs and CI/config (the same rule `reach` uses).

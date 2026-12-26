@@ -2,6 +2,7 @@
 
 import re
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from gitgalaxy.standards import mq as SPEC
 
@@ -30,7 +31,8 @@ def test_w19_has_each_handle_call_with_the_parameters_the_translator_passes():
 
 def test_w19_lists_the_reasons_the_models_answer_and_cites_its_source():
     assert set(SPEC.HANDLE_REASONS) <= _failed_codes(_sections()["MQCRTMH"])
-    assert "https://public.dhe.ibm.com/" in ENTRY.read_text(encoding="utf-8")
+    urls = re.findall(r"https://[^\s)]+", ENTRY.read_text(encoding="utf-8"))
+    assert any(urlsplit(url).hostname == "public.dhe.ibm.com" for url in urls)
 
 
 def test_w19_has_an_option_structure_row_for_every_handle_call():

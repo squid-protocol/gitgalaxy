@@ -3,7 +3,7 @@ description: "engine's `<repo>_galaxy_master.db` as its IR instead of its own CO
 ---
 # Refraction pipeline vs. engine DB: the #3120 differential
 
-#3120 asked the COBOL refraction pipeline (`cobol-refractor` → `cobol-to-java`) to use the
+#3120 asked the COBOL refraction pipeline (`gitgalaxy cobol refractor` → `gitgalaxy cobol to-java`) to use the
 engine's `<repo>_galaxy_master.db` as its IR instead of its own COBOL parsers. The issue
 required a differential run on a real corpus first, with every delta explained rather than
 assumed to be an improvement. This page records that run and what it decided.
@@ -28,7 +28,7 @@ python tests/tools/refraction_differential.py "$(python tests/tools/mainframe_co
 ```
 
 For a repository outside the manifest, scan it yourself first:
-`GITGALAXY_DISABLE_GIT_HISTORY=1 galaxyscope <repo> --db-only --output <dir>`.
+`GITGALAXY_DISABLE_GIT_HISTORY=1 gitgalaxy scan <repo> --db-only --output <dir>`.
 
 ## Corpora (run 2026-09-19, engine at `44ffeb1e`)
 

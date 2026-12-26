@@ -49,7 +49,7 @@ The architect is executed via a headless CLI, designed to output execution seque
 
 ```bash
 # Execute a bulk lineage scan and topological sort across a legacy domain
-cobol-dag-architect src/legacy/batch_programs/
+gitgalaxy cobol dag-architect src/legacy/batch_programs/
 ```
 
 **Sample Output:**

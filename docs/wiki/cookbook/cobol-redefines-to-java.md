@@ -30,8 +30,8 @@ Paragraph `9910-DISPLAY-IO-STATUS` uses it to print a VSAM file status whose sec
 ## The commands
 
 ```bash
-cobol-refractor /path/to/carddemo --scan
-cobol-to-java carddemo_gitgalaxy_clean_<TIMESTAMP>
+gitgalaxy cobol refractor /path/to/carddemo --scan
+gitgalaxy cobol to-java carddemo_gitgalaxy_clean_<TIMESTAMP>
 python -m gitgalaxy.tools.cobol_to_java.port_runner run carddemo_gitgalaxy_java_spring_<TIMESTAMP> \
     --ticket CBTRN02C --backend det --source-root /path/to/carddemo --style structured --typed
 ```

@@ -97,7 +97,7 @@ without `-x` and triage the tally instead.
    and the fidelity-freshness pin — confirm they fail identically on an unmodified main
    worktree before blaming your diff, and say so in the PR.
 8. **Golden masters — leaf-only, both fixtures (#3005 discipline).** Scan the crucible with
-   the branch engine (`PYTHONPATH` beats the editable install, so the venv's `galaxyscope`
+   the branch engine (`PYTHONPATH` beats the editable install, so the venv's `gitgalaxy scan`
    runs your worktree): `GITGALAXY_DISABLE_GIT_HISTORY=1` + the license key, then diff with
    `tests/golden_diff.py`. Every structural mismatch must be your signal's leaves; patch
    exactly those into BOTH `golden_master_audit/` and `golden_master_zero_dep_audit/`

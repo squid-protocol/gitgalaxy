@@ -213,7 +213,7 @@
 /procs	tests/cobol_mainframe
 /production.pem	tests/security_auditing
 /provision.json	tests/tools/equivalence_env.py,tests/tools/test_equivalence_env.py
-/pyproject.toml	tests/cobol_mainframe,tests/core_engine
+/pyproject.toml	tests/cobol_mainframe,tests/core_engine,tests/tools/test_one_command_12084.py
 /r.xml	tests/tools/test_review_controls.py
 /readme.txt	tests/cobol_mainframe
 /real.jpg	tests/security_auditing

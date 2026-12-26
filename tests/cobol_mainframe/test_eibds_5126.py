@@ -81,11 +81,16 @@ def test_no_other_command_touches_eibds(text):
 
 
 class _EibdsCics(_LenCics):
-    def __init__(self, reads: bool):
+    def __init__(self):
         super().__init__()
-        self.eibds_read = reads
         self.g.eib = lambda name: f"EIB({name})"
         self.text = lambda t: f"TEXT({t})"
+
+
+def _eibds_cics(reads: bool):
+    cics = _EibdsCics()
+    cics.eibds_read = reads  # as program._translate sets it
+    return cics
 
 
 @pytest.mark.parametrize("form", FORMS)
@@ -93,9 +98,9 @@ def test_the_det_port_names_the_file_in_a_program_that_reads_eibds(form):
     text = form.format(f="FILE")
     if form.startswith(REFUSED_BY_THE_PORT):
         with pytest.raises(C.CicsError):
-            _EibdsCics(True).command(text, "")
+            _eibds_cics(True).command(text, "")
         return
-    out = _EibdsCics(True).command(text, "")
+    out = _eibds_cics(True).command(text, "")
     operand = "WS-FILE" if "WS-FILE" in text else "'KSDS'"
     assert out[0] == f"Cobol.move(TEXT({operand}), EIB(EIBDS), CS);"
 
@@ -105,9 +110,9 @@ def test_a_program_that_never_reads_eibds_keeps_its_port_text(form):
     text = form.format(f="FILE")
     if form.startswith(REFUSED_BY_THE_PORT):
         return
-    quiet = _EibdsCics(False).command(text, "")
+    quiet = _eibds_cics(False).command(text, "")
     assert not any("EIBDS" in x for x in quiet)
-    assert _EibdsCics(True).command(text, "")[1:] == quiet
+    assert _eibds_cics(True).command(text, "")[1:] == quiet
 
 
 @pytest.mark.parametrize(

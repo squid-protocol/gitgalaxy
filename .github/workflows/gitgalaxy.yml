@@ -77,7 +77,7 @@ jobs:
         if: ${{ steps.plan.outputs.mode != 'none' }}
         uses: ./
         with:
-          tool: vault-sentinel
+          tool: check secrets
           target: .
           version: local
 
@@ -85,7 +85,7 @@ jobs:
         if: ${{ !cancelled() && steps.plan.outputs.mode != 'none' }}
         uses: ./
         with:
-          tool: xray-inspector
+          tool: check binaries
           target: .
           version: local
 
@@ -93,7 +93,7 @@ jobs:
         if: ${{ !cancelled() && steps.plan.outputs.mode != 'none' }}
         uses: ./
         with:
-          tool: import-policy-gate
+          tool: check imports
           target: '.'
           version: local
 
@@ -144,7 +144,7 @@ jobs:
         env:
           GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"
         run: |
-          galaxyscope . --config .galaxyscope.yaml --output gitgalaxy-results.json
+          gitgalaxy scan . --config .galaxyscope.yaml --output gitgalaxy-results.json
 
       # #935: GitHub's tool-status page shows per-language scan coverage only
       # for integrated tools like CodeQL, and SARIF has no field to fill it.

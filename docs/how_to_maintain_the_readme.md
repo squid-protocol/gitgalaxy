@@ -52,7 +52,7 @@ closing morals, dates as YYYY-MM-DD.
    count is test-pinned to the registry and the speed is the latest batch average in the first tile), a
    three-sentence description that ends with the license, three stat tiles (average scan
    rate, languages, install dependencies), the nav row.
-2. **Quickstart**: install, the free-tier key, `galaxyscope`, `--llm-only`, the Python floor, the other modes.
+2. **Quickstart**: install, the free-tier key, `gitgalaxy scan`, `--llm-only`, the Python floor, the other modes.
 3. **How it works** (owner, 2026-12-24: the call graph film goes front and center): the one-function film, then the
    call graph film with its precision and recall in one paragraph, then the BLAST origin. Collapsed: where the BLAST
    comparison stops.
@@ -79,7 +79,7 @@ closing morals, dates as YYYY-MM-DD.
 14. **Repository map**: the README network's top level. Collapsed: sibling repositories and reference documents.
 15. **License.**
 
-Refresh the worked examples by rerunning `galaxyscope --llm-only` on the same repositories. Do not edit their
+Refresh the worked examples by rerunning `gitgalaxy scan --llm-only` on the same repositories. Do not edit their
 numbers by hand. Generated pages (the progress chart, the language matrices, the keyword chart) are linked or
 embedded from the `generated` branch and never copied into the README.
 
@@ -109,7 +109,7 @@ Changing these needs the test changed in the same PR, for a stated reason.
 | Test | What it requires |
 |---|---|
 | `tests/tools/test_readme_hand_counts.py` | The language tile and table equal the registry. The speed tile has a date and a source link. "Every size, in seconds" has a "Single run, measured YYYY-MM-DD" label, names gitgalaxy-raw-output and ends at a `---` rule. The per-file vector count matches `docs/vectors.md`. Counts of sibling corpora are dated. Package and tool READMEs state counts that match the code. |
-| `tests/tools/test_cli_contract.py` | Every `galaxyscope` command shown uses real flags, and every environment variable named is one the engine reads. |
+| `tests/tools/test_cli_contract.py` | Every `gitgalaxy scan` command shown uses real flags, and every environment variable named is one the engine reads. |
 | `tests/tools/test_python_floor_targets.py` | README, CONTRIBUTING and `gitgalaxy/README.md` state the Python floor. |
 | `tests/tools/test_readme_network.py` | The network rules above. |
 | `tests/doc_refs_audit.py --ci` | Paths, links, flags and modules named in hand-written docs exist. |

@@ -7,4 +7,4 @@
 # A copy of the license can be found in the LICENSE file in the root directory
 # of this project, or at https://polyformproject.org/licenses/noncommercial/1.0.0/
 # ==============================================================================
-"""Read-only sensors computed from a finished scan database (no change to what a scan writes): `gitgalaxy reach`, `gitgalaxy neighbourhood`."""
+"""Read-only sensors computed from a finished scan database (no change to what a scan writes): `gitgalaxy reach`, `gitgalaxy calls`."""

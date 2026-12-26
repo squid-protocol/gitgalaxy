@@ -7,11 +7,11 @@
 # A copy of the license can be found in the LICENSE file in the root directory
 # of this project, or at https://polyformproject.org/licenses/noncommercial/1.0.0/
 # ==============================================================================
-"""`gitgalaxy blast`: local `.npz` sidecar atlas builder and two-mode BLAST queries (#11147).
+"""`gitgalaxy similar`: local `.npz` sidecar atlas builder and two-mode BLAST queries (#11147).
 
-    gitgalaxy blast build SCAN_DB --out ATLAS.npz [--preset twins|outliers]
-    gitgalaxy blast twins TARGET_DB --atlas ATLAS.npz [--max-l1 1.0] [--op any|defense-gain|lock-gain|leak-cure|branch-bitwise|warning-fossil]
-    gitgalaxy blast outliers TARGET_DB --atlas ATLAS.npz [--min-loc 50] [--min-branches 8] [--min-peer-rate 0.72]
+    gitgalaxy similar build SCAN_DB --out ATLAS.npz [--preset twins|outliers]
+    gitgalaxy similar twins TARGET_DB --atlas ATLAS.npz [--max-l1 1.0] [--op any|defense-gain|lock-gain|leak-cure|branch-bitwise|warning-fossil]
+    gitgalaxy similar outliers TARGET_DB --atlas ATLAS.npz [--min-loc 50] [--min-branches 8] [--min-peer-rate 0.72]
 
 Two empirically validated operating regimes (see `temporal-crucible`,
 `docs/blast_ubc_controls_exploratory.md`):
@@ -983,7 +983,7 @@ def run(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="gitgalaxy blast")
+    parser = argparse.ArgumentParser(prog="gitgalaxy similar")
     add_arguments(parser)
     return run(parser.parse_args(argv))
 

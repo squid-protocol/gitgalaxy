@@ -22,7 +22,8 @@ def _layer(n=3, width=900, height=120):
         )
         for i in range(n)
     ]
-    return cells, *layer.finish(width, height)
+    grown, css, cards = layer.finish(width, height)
+    return cells, grown, css, cards
 
 
 def test_a_card_wraps_long_values_and_keeps_every_label():

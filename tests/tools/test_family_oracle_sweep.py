@@ -45,7 +45,7 @@ def test_an_alias_is_not_a_grid_column():
 
 def test_the_scan_is_the_golden_masters_scan(tmp_path):
     cmd = sweep.scan_command(Path("/c/data"), tmp_path)
-    assert cmd[:2] == ["galaxyscope", str(Path("/c/data"))]
+    assert cmd[:3] == ["gitgalaxy", "scan", str(Path("/c/data"))]
     assert {"--db-only", "--file-speed", "--splicing-speed"} <= set(cmd)
     assert cmd[-1].startswith(str(tmp_path))
 

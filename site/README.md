@@ -4,7 +4,7 @@
 
 This folder holds the static site served at [gitgalaxy.io](https://gitgalaxy.io), including the WebGPU viewer that draws a scan as a 3D map.
 
-The viewer reads the `<repo>_galaxy_gpu.json` file that `galaxyscope` writes. It does not need your source code.
+The viewer reads the `<repo>_galaxy_gpu.json` file that `gitgalaxy scan` writes. It does not need your source code.
 
 ## In this folder
 
@@ -46,7 +46,7 @@ Viewing a galaxy needs no backend. A dropped `<repo>_galaxy_gpu.json` is read by
 To view your own repository on gitgalaxy.io:
 
 1. Install the engine with `pip install gitgalaxy`.
-2. Scan your repository with `galaxyscope /path/to/your/repo`.
+2. Scan your repository with `gitgalaxy scan /path/to/your/repo`.
 3. Drop the resulting `<repo>_galaxy_gpu.json` onto [gitgalaxy.io](https://gitgalaxy.io).
 
 To run the viewer on your own machine instead, serve this folder with any static HTTP server:

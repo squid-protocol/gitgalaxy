@@ -119,15 +119,12 @@ class SbomRecorder:
             )
 
             for pkg_name, pkg_version in packages.items():
-                trust_status = "VERIFIED_SAFE"
-                anomaly_notes = []
-
                 pkg_path = slicer.locate_physical_package(base_dir, pkg_name, ecosystem, repo_root=target_path)
 
                 coverage = "0/0 files (package not on disk)"
                 if not pkg_path:
                     trust_status = "UNVERIFIED_MISSING_ON_DISK"
-                    anomaly_notes.append("Package declared in manifest but not found locally.")
+                    anomaly_notes = ["Package declared in manifest but not found locally."]
                     total_missing += 1
 
                 else:

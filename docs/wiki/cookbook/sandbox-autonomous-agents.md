@@ -17,7 +17,7 @@ GitGalaxy calculates the safety of agentic modification using `dev_agent_firewal
 Before assigning a ticket to an agent, run the GitGalaxy scanner:
 
 ```bash
-galaxyscope /path/to/repo --ai-guardrails
+gitgalaxy scan /path/to/repo --ai-guardrails
 ```
 
 The Dev Agent Firewall is part of the engine's "Phase 5: AI Guardrails", which is off by default — the `--ai-guardrails` flag enables it for repositories with a real AI/agentic surface.

@@ -851,7 +851,7 @@
    "before": "private boolean isStatusOk() { return (f45_IMS_RETURN_CODE.equals(\"  \") || f45_IMS_RETURN_CODE.equals(\"FW\")); }",
    "after": "private boolean isStatusOk() { return (f45_IMS_RETURN_CODE.equals(\"  \") || f45_IMS_RETURN_CODE.equals(\"XW\")); }",
    "verdict": "harness-gap",
-   "reason": "Only the DL/I status FW tells 'FW' from 'XW' in the status-OK condition, and the DL/I fault injector refuses FW as a status to plant.",
+   "reason": "Only the DL/I status FW tells 'FW' from 'XW' in the status-OK condition, and the DL/I fault injector does not plant FW: IBM's FW page (IMS 15.4, msgs/fw) documents it for a BMP's buffers, DEDB, MSDB and DEQ, not for this CICS transaction's SCHD, GU, REPL and ISRT on a HIDAM database (DBPAUTP0).",
    "tried": [
     "clock-with-hundredths",
     "two-new-summaries"

@@ -165,10 +165,12 @@ def render_table(rows: list[dict[str, Any]]) -> str:
     ]
     lines += [
         "",
-        "`live` entries are unaccounted survivors and have always held their case below L5. `orphaned` "
-        "(`stillborn` + `gone`) is the #11662 condition: the current sample neither carries the mutant nor killed "
-        "it, so delete the entry or re-triage it against today's port. `closed, undeleted` is bookkeeping: the run "
-        "killed the mutant, so the gap really closed.",
+        (
+            "`live` entries are unaccounted survivors and have always held their case below L5. `orphaned` "
+            "(`stillborn` + `gone`) is the #11662 condition: the current sample neither carries the mutant nor killed "
+            "it, so delete the entry or re-triage it against today's port. `closed, undeleted` is bookkeeping: the run "
+            "killed the mutant, so the gap really closed."
+        ),
     ]
     return "\n".join(lines)
 

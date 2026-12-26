@@ -2464,7 +2464,7 @@ _GV_IMPORT = re.compile(
 )
 _GV_PACKAGE = re.compile(r"^[ \t]*package[ \t]+([A-Za-z_$][\w$]*(?:[ \t]*\.[ \t]*[A-Za-z_$][\w$]*)*)", re.MULTILINE)
 _GV_DECL = re.compile(
-    r"^[ \t]*(?:@[\w$.]+(?:\([^)\n]*\))?[ \t]*|[a-z]+[ \t]+)*(?:class|interface|trait|enum|record|@interface)[ \t]+([A-Za-z_$][\w$]*)",
+    r"^[ \t]*(?:@[\w$.]+(?:\([^)\n]*\)[ \t]*|[ \t]+|(?=@))|[a-z]+[ \t]+)*(?:class|interface|trait|enum|record|@interface)[ \t]+([A-Za-z_$][\w$]*)",
     re.MULTILINE,
 )
 

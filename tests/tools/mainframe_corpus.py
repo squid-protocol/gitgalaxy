@@ -34,7 +34,7 @@ NOTICE files) from the pinned clone into tests/cobol_mainframe/refraction_excerp
 <name>/, the committed input of the CI snapshot test (refraction_snapshot.py).
 Edit the list in the manifest, never the copied files.
 
-The clones are read-only inputs. `cobol-refractor` writes its clean room next to
+The clones are read-only inputs. `gitgalaxy cobol refractor` writes its clean room next to
 its target, so run it on a copy (tests/tools/refraction_snapshot.py does).
 """
 

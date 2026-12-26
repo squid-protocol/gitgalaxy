@@ -32,38 +32,38 @@ Rolled up from the per-program evidence records (#4048, #4054). A level is evide
 |---|---|---|---|---|---|---|---|---|---|---|
 | COACTVWC | carddemo-acctview | 485 | E1 | 42 runs / 7 fault | gnucobol-models | 32/32 / 61/69 (net 32/32 / 61/61) | 119/137, open 0 | 0 | - | 1 hole(s) in the port itself (stub or ported_unproven method) |
 | COADM01C | carddemo-adminmenu | 153 | E1 | 34 runs / 5 fault | gnucobol-models | 8/8 / 20/26 (net 8/8 / 20/20) | 63/95, open 0 | 0 | - | 1 hole(s) in the port itself (stub or ported_unproven method) |
-| COBIL00C | carddemo-billpay | 363 | E3 | 35 runs / 13 fault | gnucobol-models | 16/16 / 46/48 (net 16/16 / 46/46) | 66/86, open 4 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (7470befa4) |
-| COCRDLIC | carddemo-cardlist | 849 | E3 | 56 runs / 9 fault | gnucobol-models | 36/36 / 147/149 (net 36/36 / 147/147) | 82/94, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (6d3d283347618d109842b3e8a7bd55709b974e45) |
+| COBIL00C | carddemo-billpay | 363 | E3 | 36 runs / 13 fault | gnucobol-models | 16/16 / 46/48 (net 16/16 / 46/46) | 66/86, open 4 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (7470befa4) |
+| COCRDLIC | carddemo-cardlist | 849 | E3 | 57 runs / 9 fault | gnucobol-models | 36/36 / 147/149 (net 36/36 / 147/147) | 82/94, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (6d3d283347618d109842b3e8a7bd55709b974e45) |
 | COCRDSLC | carddemo-cardview | 442 | E3 | 25 runs / 3 fault | gnucobol-models | 30/30 / 69/75 (net 30/30 / 69/69) | 60/91, open 5 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (7470befa4) |
-| CBPAUP0C | carddemo-cbpaup0c | 180 | E3 | 19 runs / 18 fault | gnucobol-models | 15/16 / 39/40 (net 15/15 / 39/39) | - | 0 | - | no mutation score recorded |
+| CBPAUP0C | carddemo-cbpaup0c | 180 | E3 | 20 runs / 19 fault | gnucobol-models | 15/16 / 39/40 (net 15/15 / 39/39) | - | 0 | - | no mutation score recorded |
 | CBSTM03A | carddemo-cbstm03a | 566 | E3 | 24 runs / 23 fault | gnucobol-models | 25/25 / 44/46 (net 25/25 / 44/44) | - | 0 | - | no mutation score recorded |
-| COPAUA0C | carddemo-copaua0c | 607 | E3 | 31 runs / 7 fault | gnucobol-models | 41/41 / 66/71 (net 41/41 / 66/66) | - | 0 | - | no mutation score recorded |
-| COPAUS0C | carddemo-copaus0c | 665 | E3 | 44 runs / 12 fault | gnucobol-models | 20/20 / 90/93 (net 20/20 / 90/90) | - | 0 | - | no mutation score recorded |
-| COPAUS1C | carddemo-copaus1c | 343 | E1 | 39 runs / 15 fault | gnucobol-models | 15/15 / 50/50 | - | 0 | - | a program it LINKs or CALLs has holes or no executed-equivalent record: program:COPAUS2C |
+| COPAUA0C | carddemo-copaua0c | 607 | E3 | 40 runs / 7 fault | gnucobol-models | 41/41 / 66/71 (net 41/41 / 66/66) | - | 0 | - | no mutation score recorded |
+| COPAUS0C | carddemo-copaus0c | 665 | E3 | 47 runs / 12 fault | gnucobol-models | 20/20 / 90/93 (net 20/20 / 90/90) | - | 0 | - | no mutation score recorded |
+| COPAUS1C | carddemo-copaus1c | 343 | E1 | 40 runs / 15 fault | gnucobol-models | 15/15 / 50/50 | - | 0 | - | a program it LINKs or CALLs has holes or no executed-equivalent record: program:COPAUS2C |
 | CBTRN01C | carddemo-dailyval | 309 | E3 | 24 runs / 23 fault | gnucobol-models | 18/18 / 65/66 (net 18/18 / 65/65) | 63/96, open 8 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
 | CSUTLDTC | carddemo-dateutil | 51 | E3 | 1 runs / 0 fault | gnucobol-models | 2/2 / 4/10 (net 2/2 / 4/4) | 197/260, open 0 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (69e7af7e3d5c2bf9e7169fb5c14fb0360bdb9d7d) |
 | CBACT04C | carddemo-intcalc | 417 | E3 | 26 runs / 25 fault | gnucobol-models | 22/22 / 85/86 (net 22/22 / 85/85) | 70/86, open 7 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
-| COMEN01C | carddemo-menu | 178 | E3 | 18 runs / 3 fault | gnucobol-models | 7/7 / 29/33 (net 7/7 / 29/29) | 87/139, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (06a436358ecf784524e7d13291ed0ade1d586821) |
+| COMEN01C | carddemo-menu | 178 | E3 | 19 runs / 3 fault | gnucobol-models | 7/7 / 29/33 (net 7/7 / 29/29) | 87/139, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (06a436358ecf784524e7d13291ed0ade1d586821) |
 | CBTRN02C | carddemo-posttran | 478 | E3 | 35 runs / 34 fault | gnucobol-models | 26/26 / 95/96 (net 26/26 / 95/95) | 76/85, open 4 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
 | CBACT02C | carddemo-readcard | 90 | E3 | 7 runs / 6 fault | gnucobol-models | 5/5 / 21/22 (net 5/5 / 21/21) | 69/83, open 4 | 0 | - | mutation score stale: harness, oracle changed since it was judged (7470befa414a0c8dfd36f30e310267030a49af89) |
 | CBCUS01C | carddemo-readcust | 91 | E3 | 7 runs / 6 fault | gnucobol-models | 5/5 / 21/22 (net 5/5 / 21/21) | 63/74, open 7 | 0 | - | mutation score stale: harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
 | CBACT03C | carddemo-readxref | 91 | E3 | 7 runs / 6 fault | gnucobol-models | 5/5 / 21/22 (net 5/5 / 21/21) | 69/83, open 8 | 0 | - | mutation score stale: harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
 | CORPT00C | carddemo-report | 383 | E1 | 31 runs / 2 fault | gnucobol-models | 10/10 / 52/59 (net 10/10 / 52/52) | 59/87, open 0 | 0 | - | 1 hole(s) in the port itself (stub or ported_unproven method) |
-| COSGN00C | carddemo-signon | 140 | E3 | 34 runs / 10 fault | gnucobol-models | 6/6 / 17/17 | 67/99, open 5 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (bcb4f6f82) |
+| COSGN00C | carddemo-signon | 140 | E3 | 35 runs / 10 fault | gnucobol-models | 6/6 / 17/17 | 67/99, open 5 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (bcb4f6f82) |
 | DFSORTST | carddemo-sort-combtran | - | E3 | 3 runs / 2 fault | gnucobol-models | 1/1 / 0/0 | - | 0 | - | no mutation score recorded |
 | DFSORTST | carddemo-sort-creastmt | - | E3 | 1 runs / 0 fault | gnucobol-models | 1/1 / 0/0 | - | 0 | - | no mutation score recorded |
 | DFSORTST | carddemo-sort-creastmt-padded | - | E3 | 1 runs / 0 fault | gnucobol-models | 1/1 / 0/0 | - | 0 | - | no mutation score recorded |
 | DFSORTST | carddemo-sort-prtcatbl | - | E3 | 1 runs / 0 fault | gnucobol-models | 1/1 / 0/0 | - | 0 | - | no mutation score recorded |
 | DFSORTST | carddemo-sort-sorttest | - | E3 | 2 runs / 1 fault | gnucobol-models | 1/1 / 0/0 | - | 0 | - | no mutation score recorded |
 | DFSORTST | carddemo-sort-tranrept | - | E3 | 2 runs / 1 fault | gnucobol-models | 1/1 / 0/0 | - | 0 | - | no mutation score recorded |
-| COTRN02C | carddemo-tranadd | 550 | E3 | 78 runs / 11 fault | gnucobol-models | 18/18 / 72/75 (net 18/18 / 72/72) | 70/91, open 3 | 0 | - | mutation score stale: port, harness, oracle changed since it was judged (51724c2b30114cad380308e36f6c99eb0b148bb0) |
+| COTRN02C | carddemo-tranadd | 550 | E3 | 79 runs / 11 fault | gnucobol-models | 18/18 / 72/75 (net 18/18 / 72/72) | 70/91, open 3 | 0 | - | mutation score stale: port, case, harness, oracle changed since it was judged (51724c2b30114cad380308e36f6c99eb0b148bb0) |
 | COTRN00C | carddemo-tranlist | 479 | E3 | 38 runs / 6 fault | gnucobol-models | 16/16 / 96/101 (net 16/16 / 96/96) | 66/91, open 13 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (7470befa4) |
 | COTRN01C | carddemo-tranview | 187 | E3 | 25 runs / 4 fault | gnucobol-models | 9/9 / 23/24 (net 9/9 / 23/23) | 67/100, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (2721b9fc4fcec5dba0ab9277037ede4d07a84860) |
 | CBTRN03C | carddemo-trnrpt | 433 | E3 | 32 runs / 31 fault | gnucobol-models | 26/26 / 81/82 (net 26/26 / 81/81) | 68/86, open 11 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (bd84708964b285f9101fcec387f64a84c9514cd7) |
-| COUSR01C | carddemo-useradd | 168 | E3 | 26 runs / 3 fault | gnucobol-models | 9/9 / 20/21 (net 9/9 / 20/20) | 63/98, open 1 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (2721b9fc4fcec5dba0ab9277037ede4d07a84860) |
-| COUSR03C | carddemo-userdel | 209 | E3 | 35 runs / 6 fault | gnucobol-models | 11/11 / 31/32 (net 11/11 / 31/31) | 67/87, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (2721b9fc4fcec5dba0ab9277037ede4d07a84860) |
+| COUSR01C | carddemo-useradd | 168 | E3 | 27 runs / 3 fault | gnucobol-models | 9/9 / 20/21 (net 9/9 / 20/20) | 63/98, open 1 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (2721b9fc4fcec5dba0ab9277037ede4d07a84860) |
+| COUSR03C | carddemo-userdel | 209 | E3 | 36 runs / 6 fault | gnucobol-models | 11/11 / 31/32 (net 11/11 / 31/31) | 67/87, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (2721b9fc4fcec5dba0ab9277037ede4d07a84860) |
 | COUSR00C | carddemo-userlist | 474 | E3 | 74 runs / 16 fault | gnucobol-models | 16/16 / 95/100 (net 16/16 / 95/95) | 381/507, open 0 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (9a76472bab0c8f94bd0f65cab700136f035906fd) |
-| COUSR02C | carddemo-userupd | 261 | E3 | 33 runs / 4 fault | gnucobol-models | 11/11 / 44/46 (net 11/11 / 44/44) | 57/82, open 2 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (7470befa4) |
+| COUSR02C | carddemo-userupd | 261 | E3 | 35 runs / 4 fault | gnucobol-models | 11/11 / 44/46 (net 11/11 / 44/44) | 57/82, open 2 | 0 | - | mutation score stale: case, harness, oracle changed since it was judged (7470befa4) |
 
 ## cics-banking-sample-application-cbsa
 

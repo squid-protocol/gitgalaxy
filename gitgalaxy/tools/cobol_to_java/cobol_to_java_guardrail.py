@@ -425,7 +425,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     enforce(args)
     if not (args.project / BASELINE_FILE).is_file():
-        print(f"[!] {args.project / BASELINE_FILE} not found: regenerate the project with cobol-to-java")
+        print(f"[!] {args.project / BASELINE_FILE} not found: regenerate the project with gitgalaxy cobol to-java")
         return 2
     report = run(args.project, [tuple(r) for r in args.result or []])
     s = report["summary"]

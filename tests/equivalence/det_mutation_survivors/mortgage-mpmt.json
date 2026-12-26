@@ -191,74 +191,68 @@
   {
    "id": "726a5fdd26",
    "op": "DEL",
-   "line": 82,
+   "line": 98,
    "before": "return;",
    "after": "/* return; */",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the early return for a null DTO."
+   "verdict": "unreachable",
+   "reason": "EPSMPMT receives EPSPDATA by reference from a CALL, which cannot pass 'no record': the null-DTO return has no input of the program.",
+   "tried": [
+    "atk-full-width",
+    "atk-negative-width",
+    "atk-only-indicator",
+    "atk-rate-widest",
+    "atk-valid-widest"
+   ]
   },
   {
    "id": "97f555fadf",
    "op": "CON",
-   "line": 84,
+   "line": 100,
    "before": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false), CS);",
    "after": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 12, 2, true, false), CS);",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the PrincipleData mapping."
+   "reason": "via:dto calls run this DTO-to-record copy. A value inside the PICTURE stores identically. With one digit more the unmutated port already differs from the COBOL (port-differs, principal 1000200000.00: the COBOL keeps it, the port keeps 200000.00), so no kill can be recorded; accounting it needs an owner ruling."
   },
   {
    "id": "d09dd086ef",
    "op": "AOR",
-   "line": 84,
+   "line": 100,
    "before": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base + 0, 11, 2, true, false), CS);",
    "after": "Cobol.move(d.getEpspdataPrincipleData() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataPrincipleData().toString()), Field.binary(s, base - 0, 11, 2, true, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the PrincipleData mapping."
+   "verdict": "equivalent",
+   "reason": "The principal is copied in at base - 0, identical to base + 0.",
+   "tried": [
+    "atk-full-width",
+    "atk-negative-width",
+    "atk-only-indicator",
+    "atk-rate-widest",
+    "atk-valid-widest"
+   ]
   },
   {
    "id": "36738a4af6",
    "op": "CON",
-   "line": 87,
+   "line": 103,
    "before": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 5, 3, true, false), CS);",
    "after": "Cobol.move(d.getEpspdataQuotedInterestRate() == null ? BigDecimal.ZERO : new BigDecimal(d.getEpspdataQuotedInterestRate().toString()), Field.binary(s, base + 12, 6, 3, true, false), CS);",
    "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the QuotedInterestRate mapping."
+   "reason": "via:dto calls run this DTO-to-record copy. A value inside the PICTURE stores identically. With one digit more the unmutated port already differs from the COBOL (port-differs, rate 105.000: the COBOL keeps it, the port keeps 5.000), so no kill can be recorded; accounting it needs an owner ruling."
   },
   {
    "id": "d650a6f9f1",
    "op": "CON",
-   "line": 88,
+   "line": 104,
    "before": "Cobol.move(d.getEpspdataYearMonthInd() == null ? \"\" : d.getEpspdataYearMonthInd(), Field.alphanumeric(s, base + 16, 1, false), CS);",
    "after": "Cobol.move(d.getEpspdataYearMonthInd() == null ? \"\" : d.getEpspdataYearMonthInd(), Field.alphanumeric(s, base + 16, 2, false), CS);",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this DTO-to-record copy, but none shows a change to the YearMonthInd mapping."
-  },
-  {
-   "id": "cdf33d0702",
-   "op": "CON",
-   "line": 94,
-   "before": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS));",
-   "after": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 12, 2, true, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the PrincipleData mapping."
-  },
-  {
-   "id": "ee526f4dae",
-   "op": "AOR",
-   "line": 94,
-   "before": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS));",
-   "after": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base - 0, 11, 2, true, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the PrincipleData mapping."
-  },
-  {
-   "id": "019549efc9",
-   "op": "CON",
-   "line": 97,
-   "before": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 3, true, false), CS));",
-   "after": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 6, 3, true, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "#11664: the via:dto calls run this record-to-DTO copy, but none shows a change to the QuotedInterestRate mapping."
+   "verdict": "equivalent",
+   "reason": "The second byte written for YEAR-MONTH-IND falls at offset 17, the start of RETURN-MONTH-PAYMENT, which the following statement of in_ always rewrites.",
+   "tried": [
+    "atk-full-width",
+    "atk-negative-width",
+    "atk-only-indicator",
+    "atk-rate-widest",
+    "atk-valid-widest"
+   ]
   },
   {
    "id": "3f9555047e",
@@ -270,6 +264,54 @@
    "reason": "No entry path: out_Epspdata() is reached from no entry point of the program",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "cdf33d0702",
+   "op": "CON",
+   "line": 110,
+   "before": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS));",
+   "after": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 12, 2, true, false), CS));",
+   "verdict": "equivalent",
+   "reason": "Reading PRINCIPLE-DATA as 12 digits takes the same eight bytes; the program never stores it, and in_ truncated the DTO value to 11 digits under TRUNC(STD).",
+   "tried": [
+    "atk-full-width",
+    "atk-negative-width",
+    "atk-only-indicator",
+    "atk-rate-widest",
+    "atk-valid-widest"
+   ]
+  },
+  {
+   "id": "ee526f4dae",
+   "op": "AOR",
+   "line": 110,
+   "before": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS));",
+   "after": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base - 0, 11, 2, true, false), CS));",
+   "verdict": "equivalent",
+   "reason": "fill_ takes the principal from base - 0, the very offset of base + 0.",
+   "tried": [
+    "atk-full-width",
+    "atk-negative-width",
+    "atk-only-indicator",
+    "atk-rate-widest",
+    "atk-valid-widest"
+   ]
+  },
+  {
+   "id": "019549efc9",
+   "op": "CON",
+   "line": 113,
+   "before": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 3, true, false), CS));",
+   "after": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 6, 3, true, false), CS));",
+   "verdict": "equivalent",
+   "reason": "A six-digit read of QUOTED-INTEREST-RATE is the same four bytes, holding the five-digit value in_ stored, which EPSMPMT only reads.",
+   "tried": [
+    "atk-full-width",
+    "atk-negative-width",
+    "atk-only-indicator",
+    "atk-rate-widest",
+    "atk-valid-widest"
    ]
   },
   {

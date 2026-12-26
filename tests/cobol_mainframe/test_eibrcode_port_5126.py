@@ -33,14 +33,19 @@ FORMS = [
 
 
 class _RcodeCics(_LenCics):
-    def __init__(self, reads: bool):
+    def __init__(self):
         super().__init__()
-        self.eibrcode_read = reads
         self.g.eib = lambda name: f"EIB({name})"
         self.g.jump = lambda to: f"JUMP({to});"
         self.text = lambda t: f"TEXT({t})"
 
     outcome = C.Cics.outcome  # the real one: the test stubs above it only print OUTCOME(...)
+
+
+def _rcode_cics(reads: bool):
+    cics = _RcodeCics()
+    cics.eibrcode_read = reads  # as program._translate sets it
+    return cics
 
 
 def _puts(out: list[str]) -> list[str]:
@@ -50,32 +55,32 @@ def _puts(out: list[str]) -> list[str]:
 @pytest.mark.parametrize("form", FORMS)
 @pytest.mark.parametrize("spelling", ["FILE", "DATASET"])
 def test_a_reader_sets_eibrcode_right_after_the_eib_resp_fields(form, spelling):
-    out = _RcodeCics(True).command(form.format(f=spelling), "")
+    out = _rcode_cics(True).command(form.format(f=spelling), "")
     (put,) = _puts(out)
     at = out.index(put)
     assert "EIBRESP2" in out[at - 1]  # after the EIB's own fields, before RESP / a condition's jump
     assert put.startswith("if (") and put.endswith(".putRaw(task.rcode());") and "EIB(EIBRCODE)" in put
-    assert [x for x in out if x != put] == _RcodeCics(False).command(form.format(f=spelling), "")
+    assert [x for x in out if x != put] == _rcode_cics(False).command(form.format(f=spelling), "")
 
 
 @pytest.mark.parametrize("form", FORMS)
 def test_a_non_reader_keeps_its_port_text(form):
-    assert not any("rcode" in x for x in _RcodeCics(False).command(form.format(f="FILE"), ""))
+    assert not any("rcode" in x for x in _rcode_cics(False).command(form.format(f="FILE"), ""))
 
 
 def test_a_condition_jump_comes_after_the_rcode():
-    out = _RcodeCics(True).command("READ FILE('KSDS') INTO(REC) RIDFLD(KEY)", "")
+    out = _rcode_cics(True).command("READ FILE('KSDS') INTO(REC) RIDFLD(KEY)", "")
     assert out.index(_puts(out)[0]) < next(i for i, x in enumerate(out) if "condition(" in x)
 
 
 @pytest.mark.parametrize("text", ["RETURN", "SYNCPOINT"])
 def test_no_other_command_sets_it(text):
     try:
-        out = _RcodeCics(True).command(text, "")
+        out = _rcode_cics(True).command(text, "")
     except C.CicsError:
         return
     assert not _puts(out)
-    assert not _RcodeCics(True).rcode_cmd
+    assert not _rcode_cics(True).rcode_cmd
 
 
 @pytest.mark.parametrize(

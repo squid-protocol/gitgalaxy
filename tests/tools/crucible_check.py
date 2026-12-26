@@ -5,7 +5,7 @@ One-command wrapper for the Golden Crucible verification workflow.
 Why this exists: verifying golden_crucible correctly requires TWO purpose-built venvs
 (zero-dependency and full-precision), and each one's `pip install -e .` must be scoped to
 whichever checkout/worktree you're actually running from. Reusing a venv whose editable
-install points at a *different* checkout silently scans the WRONG code -- `galaxyscope` is
+install points at a *different* checkout silently scans the WRONG code -- `gitgalaxy scan` is
 invoked as a subprocess, so it resolves `gitgalaxy` via the venv's editable-install pointer,
 not via the calling process's cwd. This is a confirmed root cause (2026-07-28, PR #723): a
 long-lived personal venv's editable install pointed at the main checkout, so golden_crucible
@@ -99,12 +99,12 @@ def _venv_python(mode_dir: Path) -> Path:
 
 def _venv_env(py: Path) -> dict:
     """Environment for any subprocess that must run AS a specific venv's python (or a
-    console-script installed into it, like `galaxyscope`) -- strips `PYTHONPATH` from
+    console-script installed into it, like `gitgalaxy scan`) -- strips `PYTHONPATH` from
     whatever this process' own caller happens to have set, since an inherited `PYTHONPATH`
     entry pointing at a real `gitgalaxy/` package (e.g. this repo's own root) shadows the
     venv's own editable-install finder with NO error message at all (confirmed root cause of
     a real, hours-long chain of false leads -- see this module's own header comment). `PATH`
-    is also prepended with the venv's own bin/ so a bare `galaxyscope`/`python` resolves to
+    is also prepended with the venv's own bin/ so a bare `gitgalaxy scan`/`python` resolves to
     THIS venv first if anything downstream shells out without an absolute path.
     """
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}

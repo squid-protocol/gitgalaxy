@@ -312,7 +312,7 @@ boxes, the tools are the labels on the arrows, and the loops turn.
 1. **The estate.** One stripe per kind of file the engine read (COBOL programs, copybooks, DCLGEN, JCL jobs and
    procedures, BMS maps, CICS CSD, Db2 DDL, IMS PSB and DBD, assembler and macros, shell, text), each with its count,
    and the files left out with their extensions. The stripes funnel into the GitGalaxy scan, to scale.
-2. **The trunk.** `cobol-refractor --scan` writes the verified facts; `cobol-to-java` writes the Spring Boot
+2. **The trunk.** `gitgalaxy cobol refractor --scan` writes the verified facts; `gitgalaxy cobol to-java` writes the Spring Boot
    project, its port tickets and worklist; the deterministic translator (by rule, no model) writes the Java ("Jobol"),
    linked against the Java runtime (`cobolrt`) that ships with every port. The Java keeps the COBOL as comments: each
    statement above its Java, each paragraph's name as its method's Javadoc.

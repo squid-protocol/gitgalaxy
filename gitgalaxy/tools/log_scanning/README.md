@@ -4,7 +4,7 @@
 
 This folder holds two standalone streaming scanners for large log files: a keyword search and a PII detector.
 
-`log_scanner.py` (CLI: `log-scanner`; deprecated alias: `terabyte-log-scanner`) searches for keywords and prints time-series histograms. `pii_leak_hunter.py`
+`log_scanner.py` (CLI: `gitgalaxy logs search`) searches for keywords and prints time-series histograms. `pii_leak_hunter.py`
 finds and masks exposed PII. Neither uses the GitGalaxy scanning engine. A production log or a database
 dump can run to tens or hundreds of gigabytes, too large to load into memory or index for a single search.
 

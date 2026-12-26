@@ -1,5 +1,5 @@
 """
-#3212: a snapshot of everything `cobol-refractor` and `cobol-to-java` generate
+#3212: a snapshot of everything `gitgalaxy cobol refractor` and `gitgalaxy cobol to-java` generate
 for a COBOL repository -- the clean room (JCL, schemas, IR dumps, audit report,
 agent jobs) and the Spring Boot tree -- diffed against a committed copy.
 

@@ -1,4 +1,4 @@
-"""#8624: `galaxyscope --offline` / GITGALAXY_OFFLINE=1 installs the no-network guard on a direct scan."""
+"""#8624: `gitgalaxy scan --offline` / GITGALAXY_OFFLINE=1 installs the no-network guard on a direct scan."""
 
 import os
 import subprocess

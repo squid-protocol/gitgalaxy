@@ -82,44 +82,9 @@ solver = ["tree-sitter-language-pack>=1.0,<2", "z3-solver"]
 "Tracker" = "https://github.com/squid-protocol/gitgalaxy/issues"
 
 [project.scripts]
-# --- THE HUB (Core Orchestrators) ---
-galaxyscope = "gitgalaxy.galaxyscope:main" 
-blast = "gitgalaxy.galaxyscope:main"
-
-# --- THE SPOKES (DevSecOps Tooling) ---
-vault-sentinel = "gitgalaxy.tools.supply_chain_security.vault_sentinel:main"
-import-policy-gate = "gitgalaxy.tools.supply_chain_security.import_policy_gate:main"
-xray-inspector = "gitgalaxy.tools.supply_chain_security.binary_anomaly_detector:main"
-# No standalone SBOM command is registered here on purpose. SBOM output is a
-# mode of the hub command (`galaxyscope <target> --sbom-only`), produced by the
-# recorder stage in gitgalaxy/recorders/sbom_recorder.py at the end of a scan so
-# it shares the final in-memory scan state with the other audit outputs. That
-# code moved out of gitgalaxy/tools/compliance/sbom_generator.py in 638c8a2
-# (PR #83); the old console-script entry still pointed at the deleted module and
-# was dropped in #1179. Please do not add it back.
-pii-leak-hunter = "gitgalaxy.tools.log_scanning.pii_leak_hunter:main"
-log-scanner = "gitgalaxy.tools.log_scanning.log_scanner:main"
-terabyte-log-scanner = "gitgalaxy.tools.log_scanning.log_scanner:main_deprecated"
-api-network-map = "gitgalaxy.tools.network_auditing.full_api_network_map:main"
-
-# --- THE SPOKES (Legacy Modernization Controllers) ---
-cobol-refractor = "gitgalaxy.cobol_refractor_controller:main"
-cobol-to-java = "gitgalaxy.cobol_to_java_controller:main"
-batch-test-harness = "gitgalaxy.tools.cobol_to_java.batch_test_harness:main"
-
-# --- THE READINESS SCANNER (#4726): `gitgalaxy assess ESTATE`, offline and read only ---
+# One command (#12084). Every tool is a subcommand registered in gitgalaxy/cli.py; do not add a second script here
+# (tests/tools/test_one_command_12084.py). SBOM output is `gitgalaxy scan <target> --sbom-only`, a mode of the scan.
 gitgalaxy = "gitgalaxy.cli:main"
-
-# --- THE SPOKES (Individual Legacy Forges) ---
-cobol-compiler-forge = "gitgalaxy.tools.cobol_to_cobol.cobol_compiler_forge:main"
-cobol-dag-architect = "gitgalaxy.tools.cobol_to_cobol.cobol_dag_architect:main"
-cobol-etl-unpacker = "gitgalaxy.tools.cobol_to_cobol.cobol_etl_unpacker:main"
-cobol-graveyard-finder = "gitgalaxy.tools.cobol_to_cobol.cobol_graveyard_finder:main"
-cobol-jcl-forge = "gitgalaxy.tools.cobol_to_cobol.cobol_jcl_forge:main"
-cobol-microservice-slicer = "gitgalaxy.tools.cobol_to_cobol.cobol_microservice_slicer:main"
-cobol-schema-forge = "gitgalaxy.tools.cobol_to_cobol.cobol_schema_forge:main"
-cobol-system-limits = "gitgalaxy.tools.cobol_to_cobol.cobol_system_limits_reporter:main"
-
 
 # --- THE FIX: Explicitly allow only the package, block the heavy folders ---
 [tool.setuptools.packages.find]

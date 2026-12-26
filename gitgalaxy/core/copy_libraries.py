@@ -4,7 +4,7 @@ On z/OS a `COPY member` is found by searching the program's SYSLIB concatenation
 libraries, in order): the FIRST library holding the member wins. `COPY member IN|OF library`
 searches that library only. Without a declaration the scan cannot know either -- the import
 resolver then narrows same-named members by language, program-ness and proximity (#3199), as
-it always has. With one (`galaxyscope --copy-libraries FILE`), a COPY resolves the way the
+it always has. With one (`gitgalaxy scan --copy-libraries FILE`), a COPY resolves the way the
 compiler resolves it, and a member that sits in more than one library of a program's search
 order is REPORTED as a collision (the first one still wins, as on z/OS).
 

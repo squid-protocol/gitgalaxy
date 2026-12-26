@@ -118,8 +118,10 @@ def _curve(bl: list[dict[str, Any]], estates: list[dict[str, Any]], sizes: dict[
         "A round is one burned estate. `programs` is the estate's program count from its answer key; the rate is",
         "logged blockers per program. A blocker with no estate is counted on its own row, not in any rate.",
         "",
-        "| round | estate | programs | blockers | per program | cumulative blockers | new classes | classes seen | "
-        "rounds since a new class |",
+        (
+            "| round | estate | programs | blockers | per program | cumulative blockers | new classes | classes seen | "
+            "rounds since a new class |"
+        ),
         "|---|---|---|---|---|---|---|---|---|",
     ]
     cumulative = seen = since = 0

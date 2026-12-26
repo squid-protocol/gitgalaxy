@@ -42,8 +42,8 @@ It is free for noncommercial use, and a company needs a commercial license.
 ```bash
 pip install gitgalaxy                              # zero install dependencies
 export GITGALAXY_LICENSE_KEY="COMMUNITY_FREE_TIER" # free tier, for noncommercial use
-galaxyscope path/to/repo                           # all seven reports
-galaxyscope path/to/repo --llm-only                # just the architecture brief, for you or your agent
+gitgalaxy scan path/to/repo                           # all seven reports
+gitgalaxy scan path/to/repo --llm-only                # just the architecture brief, for you or your agent
 ```
 
 GitGalaxy needs Python 3.11 or newer. The free-tier key is for noncommercial use under the
@@ -128,7 +128,7 @@ framework manual or the deployment config to follow it, expect gaps.
 If two rows apply, go by the lower one. **These ratings are our judgment**, from the engine's rules, the benchmarks
 below and test programs of a few lines each. They are not a measured score per program type. [What GitGalaxy reads well, and what it does not yet](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/what_it_reads_well.md) shows the
 test programs, what the scan reported for each, and the open issue if there is one. For routes, the separate
-`api-network-map` command lists the ones declared in source. Missed calls also vary by
+`gitgalaxy check apis` command lists the ones declared in source. Missed calls also vary by
 language ([call recall](#call-graph-validation)).
 
 <a id="what-a-scan-gives-you"></a>
@@ -167,7 +167,7 @@ others depend on (411 inbound connections). At the top of the function list it p
 in curl's `ftpserver.pl` test script (1,672 lines), ranked in the same list as the C code. The other 74% of
 the files were set aside: about 1,950 test-case data files in `tests/data`, about 900 documentation pages and 129
 example programs. Section 5 of the brief totals them by extension and reason, and the audit manifest lists every
-file. Clone curl and run `galaxyscope --llm-only <path>` to reproduce it.
+file. Clone curl and run `gitgalaxy scan --llm-only <path>` to reproduce it.
 
 </details>
 
@@ -237,22 +237,23 @@ history, one question at a time, and print a list or a count you can check. None
 
 | Command | What it answers | Reads |
 |---|---|---|
-| [`gitgalaxy neighbourhood`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-30-call-neighbourhood.md) † | I am changing this function. Who calls it, and what does it call, up to two calls away? | a scan |
+| [`gitgalaxy calls`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-30-call-neighbourhood.md) † | I am changing this function. Who calls it, and what does it call, up to two calls away? | a scan |
 | [`gitgalaxy reach`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-24-reach-sensor.md) | How many files and functions depend on this file? | a scan |
 | [`gitgalaxy change`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-26-change-report.md) | Which parts of this commit are one rename repeated, and which touched functions do others depend on? | Git history, and a scan for the callers |
 | [`gitgalaxy activity`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-27-activity-sensor.md) | Which files are busy, which are settled, and who looks after them? | Git history |
-| [`gitgalaxy libsurface`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-25-library-surface.md) | Which libraries does this lean on, and where? | a scan, or two to compare |
-| [`gitgalaxy blast`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/02-23-blast-atlas.md) † | Which functions in one scan nearly match, or stand out from, those in another? | two scans, one of them built into an atlas first |
+| [`gitgalaxy libraries`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/08-25-library-surface.md) | Which libraries does this lean on, and where? | a scan, or two to compare |
+| [`gitgalaxy similar`](https://github.com/squid-protocol/gitgalaxy/blob/main/docs/wiki/02-23-blast-atlas.md) † | Which functions in one scan nearly match, or stand out from, those in another? | two scans, one of them built into an atlas first |
 | [`gitgalaxy assess`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/readiness/README.md) | What stands between this COBOL or CICS estate and a Java port? | the source. The translation check needs `gitgalaxy[translator]` |
 
-<sub>† New in v2.14.0.</sub>
+<sub>† New in v2.14.0, where `calls` was named `neighbourhood` and `similar` was named `blast`. Up to that release `libraries` was `libsurface`,
+and a scan was its own command, `galaxyscope`. The [changelog](https://github.com/squid-protocol/gitgalaxy/blob/main/CHANGELOG.md) maps every old name to its new one.</sub>
 
 **An example.** What is near `inflate_table` in zlib?
 
 ```bash
 mkdir zlib-core && cp path/to/zlib/*.[ch] zlib-core/   # the library, without its tests and examples
-galaxyscope zlib-core --db-only
-gitgalaxy neighbourhood zlib-core_galaxy_master.db inflate_table
+gitgalaxy scan zlib-core --db-only
+gitgalaxy calls zlib-core_galaxy_master.db inflate_table
 ```
 
 Part of the output, on zlib's development branch:
@@ -658,7 +659,7 @@ pins it.
 | Command | Offline status |
 |---|---|
 | `gitgalaxy assess` | Guaranteed. It always runs under the guard (#4726, #5235). |
-| `galaxyscope <path> --offline` (or `GITGALAXY_OFFLINE=1`) | Guaranteed under the guard (#8624). Without the opt-in the guard is off. |
+| `gitgalaxy scan <path> --offline` (or `GITGALAXY_OFFLINE=1`) | Guaranteed under the guard (#8624). Without the opt-in the guard is off. |
 | Every command in the list below, with `--offline` (or `GITGALAXY_OFFLINE=1`) | Guaranteed under the guard, each pinned by a test (#8624). |
 | The spec browsers (`python -m gitgalaxy.standards.cics`, `python -m gitgalaxy.standards.cobol`: `emit`, `check`, `regen`) | No guard. They read no repository and import no network module. |
 | Maintainer scripts under `tests/tools/` | No guard. They are development tooling, and some fetch corpora or call GitHub by design. |
@@ -672,12 +673,12 @@ Commands guaranteed with `--offline`:
 - the three supply-chain commands (`vault_sentinel`, `import_policy_gate`, `binary_anomaly_detector`);
 - the two log scanners (`pii_leak_hunter`, `log_scanner`);
 - the ETL unpacker and the microservice slicer (`cobol_etl_unpacker`, `cobol_microservice_slicer`);
-- the `gitgalaxy` sensor subcommands (`reach`, `neighbourhood`, `libsurface`, `activity`, `change`, `blast`) and the
+- the `gitgalaxy` sensor subcommands (`reach`, `calls`, `libraries`, `activity`, `change`, `evolution`, `similar`) and the
   API network map (`full_api_network_map`);
 - the cobol_to_java forges and guardrail (`cobol_to_java_api_contract_forge`, `cobol_to_java_spring_forge`,
   `cobol_to_java_service_forge`, `cobol_to_java_guardrail`), the test forge, the batch harness and proof reach
   (`cobol_to_java_test_forge`, `batch_test_harness`, `proof_reach`);
-- the two COBOL controllers (`cobol-refractor`, `cobol-to-java`). The `--scan` child of the first inherits the guard.
+- the two COBOL controllers (`gitgalaxy cobol refractor`, `gitgalaxy cobol to-java`). The `--scan` child of the first inherits the guard.
 
 Two things are refused by name when offline.
 

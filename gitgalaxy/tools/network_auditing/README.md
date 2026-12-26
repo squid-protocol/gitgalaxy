@@ -2,7 +2,7 @@
 
 [GitGalaxy](../../../README.md) / [gitgalaxy](../../README.md) / [tools](../README.md) / **network_auditing**
 
-This folder holds `api-network-map`, which compares the HTTP routes declared in source code with the routes an OpenAPI or Swagger file documents.
+This folder holds `gitgalaxy check apis`, which compares the HTTP routes declared in source code with the routes an OpenAPI or Swagger file documents.
 
 ## What it reports
 
@@ -32,19 +32,19 @@ The tool reads source text. It does not compile, run, or parse the code into a s
 Run it against a source directory. The tool finds the spec and prints the report.
 
 ```bash
-api-network-map /path/to/source/code
+gitgalaxy check apis /path/to/source/code
 ```
 
 In a repository with several services, each with its own spec, `--merge-all` audits against the union of every spec found, test specs included.
 
 ```bash
-api-network-map /path/to/source/code --merge-all
+gitgalaxy check apis /path/to/source/code --merge-all
 ```
 
 `--swagger` skips discovery and audits against one named spec.
 
 ```bash
-api-network-map /path/to/source/code --swagger /path/to/official_swagger.json
+gitgalaxy check apis /path/to/source/code --swagger /path/to/official_swagger.json
 ```
 
 A YAML spec needs PyYAML (`pip install "gitgalaxy[yaml]"`).
@@ -97,7 +97,7 @@ jobs:
       - name: Run Shadow API Hunter
         run: |
           pip install "gitgalaxy[yaml]"
-          api-network-map .
+          gitgalaxy check apis .
 ```
 
 ## Further reading

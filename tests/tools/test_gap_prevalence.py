@@ -794,7 +794,8 @@ def _progs(with_copy: bool, era: str) -> list:
 def test_dropping_the_copy_member_equals_a_survey_without_it(era):
     got = gp.drop_copy_member_gap(gp.rank(_progs(True, era), "x"))
     want = gp.rank(_progs(False, era), "x")
-    assert got.pop("copy_members") == 1
+    copy_members = got.pop("copy_members")
+    assert copy_members == 1
     for key in ("programs", "by_era_programs", "gaps", "coverage_if_closed", "close_next", "shapes", "estates"):
         assert got[key] == want[key], key
     assert got.get("accounted_now") == want.get("accounted_now")

@@ -38,7 +38,7 @@ those are the *why*.
   `tree_sitter_accuracy_baseline_*.json` fix in the v1.1.0 bump PR for what
   that correction looked like.)
 - [ ] **That checkout is `git status`-clean** — no untracked or ignored
-  files. `galaxyscope` scans the filesystem broadly; a stray cache directory
+  files. `gitgalaxy scan` reads the filesystem broadly; a stray cache directory
   or `__pycache__` sitting in the corpus gets scanned and can silently bake
   into a fixture. (Real incident this pass — a `data/.gitgalaxy/` dependency-
   cache directory, confirmed harmless only by cleaning it and re-running to

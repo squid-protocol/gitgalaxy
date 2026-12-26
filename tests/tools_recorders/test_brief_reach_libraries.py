@@ -1,7 +1,7 @@
 # ruff: noqa: S101
 """#8529: the brief's reach (16) and library (17) sections, read from the finished scan database.
 
-Builds a tiny scan database with the columns `gitgalaxy reach` and `gitgalaxy libsurface` read, then renders the brief through the real
+Builds a tiny scan database with the columns `gitgalaxy reach` and `gitgalaxy libraries` read, then renders the brief through the real
 `_build_markdown` and through `generate_artifacts`, so the new `scan_db` argument's wiring is held, not just the two helpers."""
 
 import json

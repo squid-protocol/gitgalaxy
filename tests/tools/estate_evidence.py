@@ -490,15 +490,15 @@ def _coverage_cell(cov: dict[str, Any]) -> str:
 
 def render(rep: dict[str, Any]) -> str:
     out = ["# Estate evidence report", "",
-           "Rolled up from the per-program evidence records (#4048, #4054). A level is evidence, not a verdict: the "
+           ("Rolled up from the per-program evidence records (#4048, #4054). A level is evidence, not a verdict: the "
            "oracle is GnuCOBOL plus gitgalaxy's CICS / LE / Db2 models (a crucible port: hand-written expected logs), "
-           "not IBM z/OS. See docs/language_status/oracle_assumptions.md.", "", "## Ladder", ""]  # fmt: skip
+           "not IBM z/OS. See docs/language_status/oracle_assumptions.md."), "", "## Ladder", ""]  # fmt: skip
     out += [f"- **{lv}** {name}" for lv, name in rep["ladder"].items()]
     out += ["", "## All reported estates", ""] + _summary_lines(rep["summary"])
     for estate, e in rep["estates"].items():
         out += ["", f"## {estate}", ""] + _summary_lines(e["summary"])
-        out += ["", "| program | case | lines | level | proof | oracle | coverage (para / branch) | mutation | differences | approval | "
-                "what stops the next level |", "|---|---|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
+        out += ["", ("| program | case | lines | level | proof | oracle | coverage (para / branch) | mutation | differences | approval | "
+                "what stops the next level |"), "|---|---|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
         out += ["| " + " | ".join(c.replace("|", "/") for c in _cell(r)) + " |" for r in e["programs"]]
     if rep["refused_estates"]:
         out += ["", "## Not reported", "",

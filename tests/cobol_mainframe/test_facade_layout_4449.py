@@ -267,10 +267,14 @@ def test_returned_converts_by_layout_and_refuses_what_it_cannot(tmp_path, style)
         "2|ADA            |-123.45|null|Y|       |",  # PC-ERRORS unset stays unset; text is its 15 / 7 bytes
         "true",
         "null",
-        "refused: the task RETURNed a java.lang.StringBuilder, not a com.acme.dto.contract.PcconfWsState "
-        "(no layout converts one into the other)",
-        "refused: the task RETURNed a com.acme.dto.contract.PcwizWsState, not a com.acme.dto.contract.PcconfWsState: "
-        "20 bytes do not fill PcconfWsState's 30-byte record",
+        (
+            "refused: the task RETURNed a java.lang.StringBuilder, not a com.acme.dto.contract.PcconfWsState "
+            "(no layout converts one into the other)"
+        ),
+        (
+            "refused: the task RETURNed a com.acme.dto.contract.PcwizWsState, not a com.acme.dto.contract.PcconfWsState: "
+            "20 bytes do not fill PcconfWsState's 30-byte record"
+        ),
     ]
 
 

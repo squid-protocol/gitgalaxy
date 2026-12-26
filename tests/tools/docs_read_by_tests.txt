@@ -213,7 +213,7 @@
 /procs	tests/cobol_mainframe
 /production.pem	tests/security_auditing
 /provision.json	tests/tools/equivalence_env.py,tests/tools/test_equivalence_env.py
-/pyproject.toml	tests/cobol_mainframe,tests/core_engine
+/pyproject.toml	tests/cobol_mainframe,tests/core_engine,tests/tools/test_one_command_12084.py
 /r.xml	tests/tools/test_review_controls.py
 /readme.txt	tests/cobol_mainframe
 /real.jpg	tests/security_auditing
@@ -470,7 +470,7 @@ docs/language_status/evidence/*.md	tests/tools/evidence.py
 docs/language_status/evidence/README.md	tests/tools/evidence.py
 docs/language_status/evidence/a.json	tests/tools/test_pr_check.py
 docs/language_status/evidence_records.md	tests/tools/evidence.py
-docs/language_status/evidence_report	tests/tools/test_evidence_report_single_source.py,tests/tools/test_generated_branch.py,tests/tools/test_generated_readers.py
+docs/language_status/evidence_report	tests/tools/mutant_file_report.py,tests/tools/test_evidence_report_single_source.py,tests/tools/test_generated_branch.py,tests/tools/test_generated_readers.py
 docs/language_status/evidence_report/	tests/tools/estate_intake.py,tests/tools/evidence_report.py,tests/tools/progress_report.py,tests/tools/support_matrix.py,tests/tools/test_generated_readers.py
 docs/language_status/evidence_report/README.md	tests/tools/test_generated_branch.py
 docs/language_status/evidence_report/est/report.json	tests/tools/test_generated_readers.py

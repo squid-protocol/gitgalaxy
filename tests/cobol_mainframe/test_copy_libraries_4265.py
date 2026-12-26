@@ -2,7 +2,7 @@
 
 A z/OS COPY is found by the program's SYSLIB concatenation, first library holding the member wins;
 `COPY X IN LIB` searches LIB only. Without a declaration the scan cannot know either, so nothing
-changes; with `galaxyscope --copy-libraries FILE` the import edges, and the record layouts built on
+changes; with `gitgalaxy scan --copy-libraries FILE` the import edges, and the record layouts built on
 them, follow the declared libraries, and a member found in several libraries of a program's search
 order is reported.
 """

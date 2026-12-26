@@ -19,8 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
 import family_string_mask_diff as fsmd
 from test_string_mask_default import _hits
 
+from gitgalaxy.standards import string_evidence as se
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
-from gitgalaxy.standards.string_evidence import STRING_MASKED_LANGS
 
 _C = "if (a == b) { foo(); }"
 
@@ -106,14 +106,14 @@ NO_RULE = frozenset({"nix"})
 def _masked_with_rule() -> list[str]:
     return sorted(
         lang
-        for lang in STRING_MASKED_LANGS
+        for lang in se.STRING_MASKED_LANGS
         if lang in LANGUAGE_DEFINITIONS and (LANGUAGE_DEFINITIONS[lang].get("rules") or {}).get("dead_code") is not None
     )
 
 
 def test_every_masked_language_with_a_rule_has_a_probe():
     assert set(_masked_with_rule()) - set(PROBES) == set()
-    assert set(PROBES) <= set(STRING_MASKED_LANGS)
+    assert set(PROBES) <= set(se.STRING_MASKED_LANGS)
     assert not NO_RULE & set(_masked_with_rule())
 
 

@@ -215,7 +215,7 @@ for scaling this methodology beyond Python.
    generated/vendored) — 10 files, heavily class-based (`SearchController`, `AllyController`, the
    galaxy-engine renderer), the opposite shape from express.
 
-For each JavaScript file in a `galaxyscope --db-only` scan, walked the file with tree-sitter and
+For each JavaScript file in a `gitgalaxy scan --db-only` scan, walked the file with tree-sitter and
 collected every `function_declaration`/`generator_function_declaration`, every named
 `function_expression`/`arrow_function` assigned to a variable/property/object-key, and every
 `method_definition` (class and object-literal methods) — matching the shapes `func_start`'s own

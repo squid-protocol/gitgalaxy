@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- **Breaking: one command, `gitgalaxy`.** Every other command is removed, with no alias, so scripts and CI jobs that call an old name fail until they are changed. Flags, outputs and exit codes are the same (#12084).
+
+  | Old | New |
+  |---|---|
+  | `galaxyscope`, `blast` | `gitgalaxy scan` |
+  | `gitgalaxy neighbourhood` | `gitgalaxy calls` |
+  | `gitgalaxy libsurface` | `gitgalaxy libraries` |
+  | `gitgalaxy blast` | `gitgalaxy similar` |
+  | `vault-sentinel` | `gitgalaxy check secrets` |
+  | `xray-inspector` | `gitgalaxy check binaries` |
+  | `import-policy-gate` | `gitgalaxy check imports` |
+  | `api-network-map` | `gitgalaxy check apis` |
+  | `pii-leak-hunter` | `gitgalaxy logs pii` |
+  | `log-scanner`, `terabyte-log-scanner` | `gitgalaxy logs search` |
+  | `cobol-to-java` | `gitgalaxy cobol to-java` |
+  | `cobol-refractor` | `gitgalaxy cobol refractor` |
+  | `batch-test-harness` | `gitgalaxy cobol test-batch` |
+  | `cobol-<name>` | `gitgalaxy cobol <name>` |
+
+  The `.galaxyscope.yaml` file, `galaxyscope:ignore` comments, the `gitgalaxy.galaxyscope` module and every database and JSON key keep their names. The GitHub Action still takes the old `tool:` names for the release it pins.
+
 ## v2.14.0 (2026-12-24)
 
 Rescan before you compare with v2.13.0: function, class and signal counts and archetype labels all moved. The [release page](https://github.com/squid-protocol/gitgalaxy/releases/tag/v2.14.0) lists the count changes by language, with the measurements and their limits.

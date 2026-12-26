@@ -25,7 +25,7 @@ sqlite3 docs/self_scan/gitgalaxy_master.db "SELECT DISTINCT commit_hash FROM fil
 git rev-parse HEAD
 ```
 
-A full scan takes about 75s (about 2,200 files as of 2026-11); an incremental rerun is faster. `PYTHONPATH=$PWD` makes `galaxyscope` scan with *this* worktree's
+A full scan takes about 75s (about 2,200 files as of 2026-11); an incremental rerun is faster. `PYTHONPATH=$PWD` makes `gitgalaxy scan` run with *this* worktree's
 engine. Check with `python -c "import os,gitgalaxy;print(os.path.dirname(gitgalaxy.__file__))"`.
 It needs the full-precision packages importable (`self_scan.py`'s `FULL_PRECISION_PACKAGES`:
 `tiktoken`, `yaml`; the engine no longer uses networkx, #3041). The script checks them and aborts loudly with an install

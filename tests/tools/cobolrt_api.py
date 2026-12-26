@@ -1134,12 +1134,16 @@ def build(api: Surface, old: dict[str, Any] | None, usage: Resolution | None, pr
     out: dict[str, Any] = {
         "schema": SCHEMA,
         "about": [
-            "The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, "
-            "to public or internal; docs/cobolrt_api_contract.md says what they promise.",
-            "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, "
-            "model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated "
-            "(translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may "
-            "take), runtime, harness; empty: no caller was found.",
+            (
+                "The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, "
+                "to public or internal; docs/cobolrt_api_contract.md says what they promise."
+            ),
+            (
+                "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, "
+                "model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated "
+                "(translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may "
+                "take), runtime, harness; empty: no caller was found."
+            ),
         ],
     }
     out["summary"] = summary_of({"types": types})

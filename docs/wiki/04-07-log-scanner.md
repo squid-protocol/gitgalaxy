@@ -6,7 +6,7 @@ description: "Static code analysis often flags legacy code as \"dead\" or unused
 > **File Reference:** [gitgalaxy/tools/log_scanning/log_scanner.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/log_scanning/log_scanner.py)
 
 ## Engineering Summary
-Static code analysis often flags legacy code as "dead" or unused, but removing it without runtime verification can cause production outages. Validating execution requires scanning large server or mainframe logs to find module invocation signatures. To accomplish this, the log scanner streams files line by line in binary mode in bounded memory, matching dynamic telemetry against statically generated program lists to check execution state. This subsystem is the GitGalaxy Log Scanner (`log-scanner`; deprecated alias: `terabyte-log-scanner`).
+Static code analysis often flags legacy code as "dead" or unused, but removing it without runtime verification can cause production outages. Validating execution requires scanning large server or mainframe logs to find module invocation signatures. To accomplish this, the log scanner streams files line by line in binary mode in bounded memory, matching dynamic telemetry against statically generated program lists to check execution state. This subsystem is the GitGalaxy Log Scanner (`gitgalaxy logs search`).
 
 ## Purpose
 To provide single-pass log processing that cross-references static code analysis hypotheses against live execution logs, helping teams check whether suspected dead code actually executes.

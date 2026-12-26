@@ -73,7 +73,8 @@ def _scan(py: Path, repo_root: Path, output_dir: Path) -> Path:
     env = crucible_check._venv_env(py)
     subprocess.run(
         [
-            str(py.parent / "galaxyscope"),
+            str(py.parent / "gitgalaxy"),
+            "scan",
             str(CRUCIBLE_PATH / "data"),
             "--output",
             str(output_dir) + "/",

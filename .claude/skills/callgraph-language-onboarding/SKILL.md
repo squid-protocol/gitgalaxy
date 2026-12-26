@@ -76,7 +76,7 @@ is). It emits:
 
 **Name units the way the engine names them,** or everything lands in `caller_unmapped` /
 `unmapped_*` and looks like an engine gap. First check what the engine produced for a sample
-file: `galaxyscope <sample> --db-only --debug`, then grep `[WORKER-TRACE] extracted functions
+file: `gitgalaxy scan <sample> --db-only --debug`, then grep `[WORKER-TRACE] extracted functions
 for`. Then match that naming:
 
 - **Constructors:** the engine's name for them, e.g. `constructor`, `__init__`, or the class

@@ -2,7 +2,7 @@
 
 That page once documented `--airgap`, `--legacy`, exit codes 3 and 4 and three environment variables that never
 existed, and its GitHub Actions example failed with a usage error. These tests fail when the page and the parser
-disagree in either direction, when a `galaxyscope` command elsewhere in the docs names a flag the parser lacks, when
+disagree in either direction, when a `gitgalaxy scan` command elsewhere in the docs names a flag the parser lacks, when
 the code can set an exit code the page does not list, or when the page's own example stops running.
 
 The parser is built inside `main()` with no way to reach it from outside. Rather than change the engine, the test runs
@@ -29,7 +29,7 @@ PACKAGE = Path(gitgalaxy.__file__).resolve().parent
 REPO_ROOT = PACKAGE.parent
 PAGE = REPO_ROOT / "docs" / "wiki" / "01-02-galaxyscope-cli-reference.md"
 
-# Hand-written docs that show `galaxyscope` commands. docs/self_scan/ is generated; site/ is not checked yet.
+# Hand-written docs that show `gitgalaxy scan` commands. docs/self_scan/ is generated; site/ is not checked yet.
 DOC_GLOBS = (
     "README.md",
     "CONTRIBUTING.md",
@@ -42,7 +42,7 @@ DOC_GLOBS = (
 # Their folders are apart from the pattern on purpose: change_classifier.py reads a `docs/*.md` string as "this test reads
 # every doc", and a prose PR would then run it instead of skipping the suite. This page is named above, so it still does.
 DOC_DIRS = (("gitgalaxy", "core"), ("docs",), ("docs", "wiki"), ("docs", "wiki", "cookbook"))
-# The two modules that hold a network client on purpose; neither is on the `galaxyscope` scan path.
+# The two modules that hold a network client on purpose; neither is on the `gitgalaxy scan` run path.
 NETWORK_ALLOWED = {"tools/cobol_to_java/port_runner.py", "tools/readiness/offline.py"}
 NETWORK_MODULES = ("aiohttp", "ftplib", "http.client", "httpx", "requests", "smtplib", "socket", "urllib.request")
 # Engine code a scan runs. Controllers and forges under gitgalaxy/ are their own commands with their own exit codes.
@@ -114,7 +114,7 @@ def test_a_flag_is_shown_with_a_value_exactly_when_it_takes_one(parser):
 
 def test_the_target_is_the_only_positional_and_is_documented_as_required(parser):
     assert [a.dest for a in parser._actions if not a.option_strings] == ["target"]
-    assert "galaxyscope <target> [options]" in PAGE.read_text(encoding="utf-8")
+    assert "gitgalaxy scan <target> [options]" in PAGE.read_text(encoding="utf-8")
 
 
 def test_every_flag_named_anywhere_on_the_page_exists(parser):
@@ -133,7 +133,7 @@ def _doc_files() -> list[Path]:
 
 def test_every_galaxyscope_command_in_the_docs_uses_real_flags(parser):
     allowed = set(_parser_flags(parser))
-    command = re.compile(r"(?<![\w./-])(?:galaxyscope|GG_ARGS\b)[^\n`|]*")
+    command = re.compile(r"(?<![\w./-])(?:gitgalaxy scan|galaxyscope|GG_ARGS\b)[^\n`|]*")
     wrong = []
     for path in _doc_files():
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
@@ -443,12 +443,12 @@ def test_a_suppressed_secret_passes_a_full_and_an_incremental_scan_alike(clean_r
 
 def test_the_pages_github_actions_example_runs(secret_repo):
     """The example has to work as printed. Run from the repo root, it trips its own gate on this fixture."""
-    line = next(row for row in PAGE.read_text(encoding="utf-8").splitlines() if "run: galaxyscope" in row)
+    line = next(row for row in PAGE.read_text(encoding="utf-8").splitlines() if "run: gitgalaxy scan" in row)
     command = shlex.split(line.split("run: ", 1)[1])
-    assert command[0] == "galaxyscope"
+    assert command[:2] == ["gitgalaxy", "scan"]
     upload = re.search(r"path: (\S+)", PAGE.read_text(encoding="utf-8")).group(1)
 
-    result = _galaxyscope(*command[1:], cwd=secret_repo)
+    result = _galaxyscope(*command[2:], cwd=secret_repo)
     assert result.returncode == 1 and "BUILD FAILED:" in result.stderr
     reports = secret_repo / upload
     assert (reports / "repo_galaxy_audit.json").exists() and (reports / "repo_galaxy_sarif.json").exists()
@@ -456,4 +456,4 @@ def test_the_pages_github_actions_example_runs(secret_repo):
 
     (secret_repo / "settings.py").unlink()
     shutil.rmtree(reports)  # a CI checkout starts clean; these hold the finding
-    assert _galaxyscope(*command[1:], cwd=secret_repo).returncode == 0
+    assert _galaxyscope(*command[2:], cwd=secret_repo).returncode == 0

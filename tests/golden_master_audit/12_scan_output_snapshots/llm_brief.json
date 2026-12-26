@@ -1514,7 +1514,7 @@
     "| `cpp/godot/main.h` | 2 |",
     "",
     "## 17. LIBRARIES (What The Repository Leans On)",
-    "> **AI CONTEXT:** External libraries found from the imports and includes the scan stored (the standard library, system headers and the repository's own code are set aside; a C or C++ library is listed only if it is in the shipped table). A *site* is a matching import or include plus a call to one of the library's API names; API names are counted only for the libraries in the shipped table (C and C++), so other languages show imports only. Where work on a library tends to land, not a risk rating. `gitgalaxy libsurface <scan>_galaxy_master.db --lib NAME` lists the coupled files.",
+    "> **AI CONTEXT:** External libraries found from the imports and includes the scan stored (the standard library, system headers and the repository's own code are set aside; a C or C++ library is listed only if it is in the shipped table). A *site* is a matching import or include plus a call to one of the library's API names; API names are counted only for the libraries in the shipped table (C and C++), so other languages show imports only. Where work on a library tends to land, not a risk rating. `gitgalaxy libraries <scan>_galaxy_master.db --lib NAME` lists the coupled files.",
     "",
     "| Library | Files | Sites | API names |",
     "|---|---|---|---|",

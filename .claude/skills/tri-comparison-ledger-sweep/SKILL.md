@@ -79,7 +79,7 @@ has anything to act on) and do a **manual verification** instead:
     2026-08-19: the abap pass's first draft skipped this step, reported "100% precision, zero
     defects" from step 2 alone, and was wrong -- see below). Run:
     ```bash
-    galaxyscope language-crucible/data/<lang> --config .galaxyscope.yaml --db-only --output <tmp>/scan.json
+    gitgalaxy scan language-crucible/data/<lang> --config .galaxyscope.yaml --db-only --output <tmp>/scan.json
     ```
     then query the resulting sqlite DB directly -- both the raw signal count (`file_data.
     struct_func_start`/`struct_class_start`/etc., computed independently of body-slicing) and the

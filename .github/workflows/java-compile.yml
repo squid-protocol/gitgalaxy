@@ -1,6 +1,6 @@
 name: Generated Java Compiles
 
-# The COBOL -> Java generator (#3121): the Spring Boot projects `cobol-to-java`
+# The COBOL -> Java generator (#3121): the Spring Boot projects `gitgalaxy cobol to-java`
 # writes must COMPILE, under every supported target config (#3613). Each job
 # refactors one pinned mainframe corpus (tests/cobol_mainframe/corpora.json),
 # generates the Java under a set of configs, and runs the real build (Maven, or

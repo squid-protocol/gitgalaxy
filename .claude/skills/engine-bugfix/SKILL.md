@@ -43,7 +43,7 @@ python tests/tools/bugfix_kit.py setup <worktree>
    `git worktree add -b fix/NNNN-x ../gitgalaxy-worktrees/NNNN origin/main`.
    Read the issue with `gh api repos/squid-protocol/gitgalaxy/issues/NNNN` (`gh issue view`
    and `gh pr edit` fail on this org's project cards -- use `gh api` for both).
-2. **Reproduce first.** A failing test or a one-file `galaxyscope <path> --db-only --output
+2. **Reproduce first.** A failing test or a one-file `gitgalaxy scan <path> --db-only --output
    <scratch>` showing the wrong fact, before touching code. If it does not reproduce on main,
    say so on the issue and stop.
 3. **Narrowest root-cause fix**, in engine code only. Not `gitgalaxy/tools/cobol_to_java`,

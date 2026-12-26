@@ -325,6 +325,7 @@ class Gen:
         # #10822: what the statement's FORMATTIME writes, (operand, (length, digit offsets) or None): digit_written
         self.digit_targets: list = []
         self.screen_digits: set[int] = set()  # #10822: MOVEs into a PIC 9 item whose sender a class test proved digits
+        self.zero_unseen: set[int] = set()  # #10822: signed items whose zero's sign nothing observes (det/zero_sign.py)
         self.screened = False  # the statement being written is one of them
         self.alias_group: dict[str, int] = {}
         self.alias_helpers: dict[str, str] = {}
@@ -1890,8 +1891,12 @@ class Gen:
             # -0.05 or -1000 into S9(3) is 00} -- which a BigDecimal cannot hold (an arithmetic store gives +0:
             # NEGZERO in test_det_programs). Typed only when no negative zero can arrive: a literal that does not
             # truncate to one, an unsigned number (the sign it leaves is positive, truncated or not), a typed sender
-            # whose digits all fit (it is never -0 itself); never a signed item's bytes.
-            if it.signed and not (self.unsigned_number(src) or self.fits_without_negative_zero(src, it)):
+            # whose digits all fit (it is never -0 itself); or any, where nothing observes the sign of the item's zero.
+            if (
+                it.signed
+                and id(it) not in self.zero_unseen
+                and not (self.unsigned_number(src) or self.fits_without_negative_zero(src, it))
+            ):
                 return self.violate(it)
             if self.is_numeric(src) and not (isinstance(src, E.Ref) and self.resolve(src).category != "NUMERIC"):
                 return self.store_into(E.Ref(it.name), self.num(src), False)

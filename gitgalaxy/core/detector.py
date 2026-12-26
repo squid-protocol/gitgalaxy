@@ -5631,6 +5631,9 @@ def _ts_js_def_shape(code: str, match: "re.Match[str]", bodyless: bool) -> str:
 _TS_JS_IDENT = re.compile(r"(?<![\w$])[A-Za-z_$][\w$]*")
 _TS_JS_LITERAL_DECL = re.compile(r"(?<![.\w$])(?:const|let|var)[ \t]+([A-Za-z_$][\w$]*)\s*(?::[^=;(){}]{0,200})?=\s*\{")
 _TS_JS_DEFAULT_LITERAL = re.compile(r"(?<![.\w$])export[ \t]{1,40}default\s{0,40}\{")
+# #11127: `module.exports = {` -- the literal a `require` of the file stands for, its members owned by `=`
+_TS_JS_CJS_LITERAL = re.compile(r"(?<![.\w$])module[ \t]{0,40}\.[ \t]{0,40}exports[ \t]{0,40}=(?![=>])\s{0,40}\{")
+_TS_JS_CJS_ASSIGN = re.compile(r"(?<![.\w$])module[ \t]{0,40}\.[ \t]{0,40}exports[ \t]{0,40}=(?![=>])")
 _TS_JS_DECL_BEFORE = re.compile(r"(?<![.\w$])(?:const|let|var|function|class)\s+(?:\*\s*)?$")
 _TS_JS_PATTERN_BEFORE = re.compile(r"(?<![.\w$])(?:import|const|let|var)(?![\w$])[^;=]*$")
 _TS_JS_REBINDS = re.compile(r"\s*+(?:(?:[-+*/%&|^]|\*\*|\|\||&&|\?\?|<<|>>>?)?=(?!=)|=>|\+\+|--)")
@@ -5679,6 +5682,11 @@ class _TsJsObjectOwners:
         # #11127: `export default { make() {} }` is the object a default import stands for, named `default`
         self.default_literals = {m.end() - 1 for m in _TS_JS_DEFAULT_LITERAL.finditer(safe)}
         self.literals.update(dict.fromkeys(self.default_literals, "default"))
+        # #11127: `module.exports = {..}`, when the file assigns it once: no name a file could rebind, like `default`
+        if len(_TS_JS_CJS_ASSIGN.findall(safe)) == 1:
+            cjs = {m.end() - 1 for m in _TS_JS_CJS_LITERAL.finditer(safe)}
+            self.literals.update(dict.fromkeys(cjs, "="))
+            self.default_literals |= cjs
         self.braces: list[int] = []  # every brace position, and the innermost `{` open after it
         self.open_after: list[int] = []
         self.closes: dict[int, int] = {}
@@ -6018,6 +6026,54 @@ def _ts_js_body_opens(safe: str, word: re.Pattern[str]) -> set[int]:
         for m in word.finditer(safe)
     )
     return {i for i in opens if i is not None}
+
+
+# #11127: a member of an exported literal written on the line of its `{` or of another member. func_start anchors
+# object members at the start of a line.
+_TS_JS_INLINE_MEMBER = re.compile(
+    r"(?:async[ \t]{1,40})?(?:\*[ \t]{0,40})?("
+    + _JS_WORD
+    + r")(?=[ \t]{0,40}(?::[ \t]{0,40}(?:async\b[ \t]{0,40})?(?:function\b|\([^()\n]{0,200}\)[ \t]{0,40}"
+    + r"(?::[^=;,{}\n]{0,100})?=>|"
+    + _JS_WORD
+    + r"[ \t]{0,40}=>)|\([^()\n]{0,200}\)[ \t]{0,40}(?::[^{=;\n]{0,100})?\{))"
+)
+
+
+def _ts_js_inline_export_members(safe: str) -> list[re.Match[str]]:
+    """#11127: the function members of a `module.exports = {` / `export default {` literal that do not start their
+    line, name in group 1. One pass per literal over the brace-safe stream `safe`."""
+    opens = sorted(
+        {m.end() for m in _TS_JS_CJS_LITERAL.finditer(safe)} | {m.end() for m in _TS_JS_DEFAULT_LITERAL.finditer(safe)}
+    )
+    found: list[re.Match[str]] = []
+    done = 0
+    for start in opens:
+        if start < done:
+            continue
+        items, depth = [start], 0
+        for bracket in re.finditer(r"[()\[\]{},]", safe[start:]):
+            ch = bracket.group()
+            if ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                if not depth:
+                    done = start + bracket.start()
+                    break
+                depth -= 1
+            elif ch == "," and not depth:
+                items.append(start + bracket.end())
+        else:
+            done = len(safe)  # never closed: a later `{` is inside it, so the passes stay linear
+        for at in items:
+            while at < len(safe) and safe[at] in " \t\r\n":
+                at += 1
+            before = at - 1
+            while before >= 0 and safe[before] in " \t\r":
+                before -= 1
+            if before >= 0 and safe[before] != "\n" and (member := _TS_JS_INLINE_MEMBER.match(safe, at)):
+                found.append(member)
+    return found
 
 
 def _ts_js_merge_matches(matches: list[re.Match[str]], extra: list[tuple[re.Match[str], str]]) -> list[re.Match[str]]:
@@ -9575,6 +9631,12 @@ class StructuralExtractor:
                         if class_methods and _TS_JS_KEYWORD_METHOD.search(seg_code):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
                             matches = _ts_js_merge_matches(matches, self._ts_js_keyword_methods(safe_seg, seg_lang))
+                        # #11127: and the one-line members of an exported literal
+                        if class_methods and ("exports" in seg_code or "default" in seg_code):
+                            safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
+                            matches = _ts_js_merge_matches(
+                                matches, [(m, "") for m in _ts_js_inline_export_members(safe_seg)]
+                            )
                         # #10124: the file-level `args` count includes the same keyword-named method headers.
                         if (
                             rule_name == "args"
@@ -11985,6 +12047,8 @@ class StructuralExtractor:
             keyword_methods = self._ts_js_keyword_methods(safe_code, lang_id)
             matches = _ts_js_drop_statements(_ts_js_merge_matches(matches, keyword_methods), safe_code, lang_id)
             keyword_params = {m.end(1): params for m, params in keyword_methods}
+            if "exports" in safe_code or "default" in safe_code:  # #11127: one-line members of an exported literal
+                matches = _ts_js_merge_matches(matches, [(m, "") for m in _ts_js_inline_export_members(safe_code)])
         member_starts: dict[int, int] = {}  # #10124: same-line decorated members, by where the name ends
         member_safe = safe_code
         if lang_id in ("javascript", "typescript") and _JS_LINE_DECORATOR.search(safe_code):

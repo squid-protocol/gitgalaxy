@@ -9,16 +9,16 @@
   "proven": 98,
   "proven_pct": 73.7,
   "paragraphs": {
-   "covered": 573,
-   "live": 574,
+   "covered": 575,
+   "live": 576,
    "pct": 99.8
   },
   "branches": {
-   "covered": 1471,
-   "total": 1543,
-   "pct": 95.3
+   "covered": 1477,
+   "total": 1549,
+   "pct": 95.4
   },
-  "cases_measured": 31,
+  "cases_measured": 32,
   "cases": 127
  },
  "status_counts": {
@@ -36,7 +36,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 31
+   "tests": 40
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -45,7 +45,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 44
+   "tests": 47
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -54,7 +54,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 37
+   "tests": 38
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -63,7 +63,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 5
+   "tests": 10
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -108,7 +108,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 288
+   "tests": 289
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -135,7 +135,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 35
+   "tests": 36
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -144,7 +144,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 72
+   "tests": 73
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -171,7 +171,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 20
+   "tests": 21
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -189,7 +189,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 34
+   "tests": 35
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -216,7 +216,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 78
+   "tests": 79
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -234,7 +234,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 26
+   "tests": 27
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -243,7 +243,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 33
+   "tests": 35
   },
   {
    "corpus": "aws-mainframe-modernization-carddemo",
@@ -252,7 +252,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 35
+   "tests": 36
   },
   {
    "corpus": "cics-async-api-credit-card-application-example",
@@ -891,7 +891,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 19
+   "tests": 20
   },
   {
    "corpus": "zecs",
@@ -1132,7 +1132,7 @@
    "reasons": {
     "coverage: LINKed program ZECS002 has live paragraphs no scenario runs": "22/24 paragraphs"
    },
-   "tests": 79,
+   "tests": 81,
    "blocker": "coverage: LINKed program ZECS002 has live paragraphs no scenario runs"
   },
   {
@@ -1642,7 +1642,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 288
+   "tests": 289
   },
   "carddemo-acctview": {
    "generated": [],
@@ -1671,7 +1671,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 35
+   "tests": 36
   },
   "carddemo-cardlist": {
    "generated": [],
@@ -1680,7 +1680,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 72
+   "tests": 73
   },
   "carddemo-cardupdate": {
    "generated": [],
@@ -1731,7 +1731,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 31,
+   "tests": 40,
    "non_vsam": [
     "ims",
     "mq"
@@ -1746,7 +1746,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 44,
+   "tests": 47,
    "non_vsam": [
     "ims"
    ]
@@ -1756,7 +1756,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 37,
+   "tests": 38,
    "non_vsam": [
     "db2",
     "ims"
@@ -1767,7 +1767,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 5,
+   "tests": 10,
    "non_vsam": [
     "db2"
    ]
@@ -1797,7 +1797,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 20
+   "tests": 21
   },
   "carddemo-report": {
    "generated": [],
@@ -1813,7 +1813,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 34
+   "tests": 35
   },
   "carddemo-tranadd": {
    "generated": [],
@@ -1823,7 +1823,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 78
+   "tests": 79
   },
   "carddemo-tranlist": {
    "generated": [],
@@ -1850,7 +1850,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 26
+   "tests": 27
   },
   "carddemo-userdel": {
    "generated": [],
@@ -1859,7 +1859,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 35
+   "tests": 36
   },
   "carddemo-userlist": {
    "generated": [],
@@ -1877,7 +1877,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 33
+   "tests": 35
   },
   "cbsa-abndproc": {
    "generated": [],
@@ -2788,7 +2788,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 19
+   "tests": 20
   },
   "zecs-zecs001": {
    "generated": [],
@@ -2798,7 +2798,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 79
+   "tests": 81
   },
   "zecs-zecs003": {
    "generated": [],
@@ -2845,7 +2845,7 @@
     "zecs-zecs001"
    ],
    "programs_unlocked": 1,
-   "tests_unlocked": 79,
+   "tests_unlocked": 81,
    "programs_also_blocked": [],
    "then_needs": {}
   },
@@ -3459,7 +3459,7 @@
     "src/base/cobol_src/XFRFUN.cbl",
     "zBuilder/MortgageApplication/cobol/epscmort.cbl"
    ],
-   "tests_held": 1328
+   "tests_held": 1334
   },
   {
    "cause": "ims",
@@ -3479,7 +3479,7 @@
     "app/app-authorization-ims-db2-mq/cbl/COPAUS0C.cbl",
     "app/app-authorization-ims-db2-mq/cbl/COPAUS1C.cbl"
    ],
-   "tests_held": 112
+   "tests_held": 125
   },
   {
    "cause": "mq",
@@ -3499,7 +3499,7 @@
     "app/app-vsam-mq/cbl/COACCT01.cbl",
     "app/app-vsam-mq/cbl/CODATE01.cbl"
    ],
-   "tests_held": 74
+   "tests_held": 83
   }
  ],
  "jobs": {

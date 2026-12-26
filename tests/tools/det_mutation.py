@@ -1590,6 +1590,9 @@ def regressions(case: str, entry: dict[str, Any] | None, survivors: list[dict[st
             out.append(f"{case}: {len(said)} new reasons say the code does not run, e.g. {', '.join(said[:3])}, but "
                        f"the proof is {_COVERAGE.search(coverage or '').group(0)}: name the output not compared or "  # type: ignore[union-attr]
                        "the input that would separate them")  # fmt: skip
+        for e in survivors:
+            if e["id"] in fresh and e.get("verdict") in ("equivalent", "unreachable"):
+                out += [f"{case}: {e['id']}: {p}" for p in instrument_problems(str(e.get("reason")))]
     return out
 
 
@@ -1676,6 +1679,47 @@ def fetch(root: Path = REPO, remote: str = "origin") -> list[str]:
     return done
 
 
+# "Nothing shows it" is a statement about our instrument, not about the program. Five MQGMO-WAITINTERVAL mutants were
+# stated on what the MQ stub does with the interval; all five died once the stub recorded it (#12118). So a reason may
+# not rest on what a stub or model does with a value the program hands it (MODEL_USES), and "the proof does not compare
+# it" (NOT_COMPARED) needs a fact about the program beside it (PROGRAM_FACT): a field no statement reads.
+_MODEL = r"\b(?:stub|twin|(?:oracle|queue|MQ|CICS|IMS|DL/I|Db2) model|the runtime|harness)\b"
+MODEL_USES = re.compile(
+    _MODEL + r"(?: itself)? (?:only )?(?:(?:reads?|uses?|acts on|checks?|looks at|honou?rs|works on)\b[^.;]{0,60}"
+    r"\b(?:only|fixed)\b|(?:ignores?|discards?)\b|"
+    r"(?:does not|doesn't|never) (?:read|use|act on|check|look at|honou?r|record|keep|log|capture|model)\b)",
+    re.I,
+)
+NOT_COMPARED = re.compile(
+    r"\b(?:proof|harness|comparison|equivalence run)\b[^.;]{0,20}\b(?:compares? (?:no|neither|only)\b|"
+    r"(?:does not|doesn't|never) compares?\b)|"
+    r"\bnot (?:compared|recorded|captured|logged)\b|"
+    r"\b(?:never|nor) (?:compared|recorded|captured|logged) by (?:the|either|any) (?:proof|harness|comparison|stub)\b|"
+    r"\bno (?:output|event|record) (?:carries|holds|shows)\b",
+    re.I,
+)
+PROGRAM_FACT = re.compile(
+    r"\b(?:never|not|nor|nothing|nowhere|no (?:other |later )?(?:statement|paragraph|caller)|neither)\b[^.;]{0,60}"
+    r"\b(?:reads?|read|references?|referenced|names?|named|tests?|tested|runs?|called|performed)\b|"
+    r"\b(?:reads?|references?|names?) (?:no|neither|only|nowhere)\b|\bread nowhere\b|"
+    r"\b(?:overwrit\w+|stored|assigned|set|reinitiali[sz]\w+|moved?) (?:\w+ ){0,4}(?:before|first)\b|"
+    r"\b(?:has|have|issues?) no\b[^.;]{0,80}\bthat (?:reads?|names?|uses?)\b|"
+    r"\bnever returns\b|\balways\b",
+    re.I,
+)
+
+
+def instrument_problems(reason: str) -> list[str]:
+    """A reason that says what our stub, model or comparison does with the value, not why the program cannot show it."""
+    fix = "state `harness-gap` and make the harness record it, or name the statement that makes the value dead"
+    if m := MODEL_USES.search(reason):
+        return [f"it rests on what our model does ({m.group(0)!r}), not on the program: the value leaves the program, and "
+                f"a harness that recorded it could show the change (#12118): {fix}"]  # fmt: skip
+    if (m := NOT_COMPARED.search(reason)) and not PROGRAM_FACT.search(reason):
+        return [f"{m.group(0)!r} says what the proof compares, not what the program does: {fix}"]
+    return []
+
+
 def reason_problems(verdict: str, reason: str, coverage: str | None = None) -> list[str]:
     """Why a stated reason does not support its verdict, or []. A cheap floor, not a proof: a reason that passes can
     still be wrong. `coverage`: the ledger entry's (`proven on N runs, covering P/P paragraphs and B/B branches`)."""
@@ -1685,6 +1729,8 @@ def reason_problems(verdict: str, reason: str, coverage: str | None = None) -> l
                    "`harness-gap`, or show that no input of the program gets there")  # fmt: skip
     if verdict in ACCOUNTED and len(reason.strip()) < MIN_REASON:
         out.append(f"shorter than {MIN_REASON} characters: name the field or method and why")
+    if verdict in ("equivalent", "unreachable"):
+        out += instrument_problems(reason)
     if verdict not in ACCOUNTED:  # an accounted verdict is held to its attack; a gap to what its reason says ran
         out += coverage_problems(reason, coverage)
     return out

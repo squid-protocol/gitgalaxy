@@ -2331,9 +2331,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     java = record_views(java, view_forms)  # #10905: a view no statement writes is a record
     if structured and typed:  # #10822: the Java-like profile's camelCase Fields too (P0 / P1 unchanged)
         java = drop_unused_fields(java, set(gen.ids.values()), unused_decls)
-    declared = sorted(it.name for it, _k in unused_items if unused_decls.get(gen.ids.get(id(it)), "\0") in java)
-    if declared:
-        stats["unused_typed"] = declared
+    unused_typed = sorted(it.name for it, _k in unused_items if unused_decls.get(gen.ids.get(id(it), ""), "\0") in java)
+    if unused_typed:
+        stats["unused_typed"] = unused_typed
     page = engine.page(program) if engine is not None else None  # #4462: the card read in the declared code page
     tmode = trunc_mode(program, options, page)
     pfd = numproc_pfd(program, options, page)

@@ -42874,7 +42874,7 @@
         "failure@3265": "Type Conversions",
         "op_Addition@3128": "Parameter Forwarders",
         "precheck@2967": "Type Conversions",
-        "testAssembly@3163": "State Mutators"
+        "testAssembly@3163": "Generic / Templated Code"
       },
       "powershell/core/RegisterManifest.ps1": {
         "Start-NativeExecution@30": "Defensive Guards",
@@ -42992,7 +42992,7 @@
         "failure@3265": "Type Conversions",
         "op_Addition@3128": "Parameter Forwarders",
         "precheck@2967": "Type Conversions",
-        "testAssembly@3163": "State Mutators"
+        "testAssembly@3163": "Generic / Templated Code"
       },
       "powershell/core/ci.psm1": {
         "Compress-CoverageArtifacts@519": "Type Conversions",
@@ -43159,7 +43159,7 @@
         "Get-HelixWorkItemFiles@1335": "Defensive Guards",
         "Get-HelixWorkItems@1320": "Defensive Guards",
         "Get-LocalTestFailures@1243": "Many-Argument Workhorses",
-        "Get-PRChangedFiles@498": "Many-Argument Workhorses",
+        "Get-PRChangedFiles@498": "Type Conversions",
         "Get-PRCorrelation@543": "Many-Argument Workhorses",
         "Get-SafeSearchTerm@327": "Callbacks & Closures",
         "Get-TempDirectory@127": "Branch-Dense Kernels",

@@ -398,13 +398,14 @@
   {
    "id": "2355100b5a",
    "op": "CON",
-   "line": 71,
+   "line": 84,
    "before": "private final Field f6_OPTA = Field.alphanumeric(s_PCMNI, 14, 1, false);",
    "after": "private final Field f6_OPTA = Field.alphanumeric(s_PCMNI, 15, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute OPTA: bytes 14 and 15 only ever hold X'00' or a space, which SEND MAP reads as not set either way (solver-unobservable)",
+   "reason": "Map attribute OPTA: the mutant reads byte 15 instead of byte 14. Byte 15 is the first data byte (OPTO). PCMENU's only SEND MAP is SHOW-MENU, after MOVE LOW-VALUES TO PCMNO and writes to VISITSO and MSGO only, so both bytes are X'00' (IBM SEND MAP: absent).",
    "tried": [
-    "solver-unobservable"
+    "enter-nothing-sent",
+    "pf7-nothing-sent"
    ]
   },
   {

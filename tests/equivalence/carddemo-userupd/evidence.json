@@ -26,7 +26,7 @@
     "tests/equivalence/carddemo-userupd/**"
    ],
    "files": 2,
-   "sha256": "35803939d6710f7fd0c94dcde9e634a51208855aaa21d3f8c453387807a2bde7"
+   "sha256": "5165c3cd00c11034304b9e9b82d13bf8ae82807fbc0cdea22aeeb511902f66c5"
   },
   "harness": {
    "paths": [
@@ -59,10 +59,10 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "979fc88457eed1002ee96c30ea603d5f7e1bfc9fdd3f1b5ffed7dd4339bf9bb0",
+   "sha256": "7b2d14837df8a88a6178f37c8eea2779fef189871e7ce95e233c46b1d4709971",
    "components": {
-    "harness:cics": "fc4762564d33967e2aad5edc6c799726f2813146d1642fedc0f10218361f0879",
-    "harness:core": "5458a42f97a6eccbec74d38bf857349269721f23c58a91124542b4c5be9250ea"
+    "harness:cics": "249110ae3bf4e3d0dbc4e78f70cb233b986d1c99728564b6d6a8ee36702de222",
+    "harness:core": "3fa1ca44f95dbd58b49a983ad6ce27a74b696da1cd4b98496c95358b6ef4d500"
    }
   },
   "oracle": {
@@ -90,11 +90,11 @@
    "paths": [
     "gitgalaxy/tools/cobol_to_java/**"
    ],
-   "files": 201,
-   "sha256": "85ba2fde8a36eec8a206af7d8e6e1e5af2588827b0bb0021a36f1f2c4e6156f3",
+   "files": 202,
+   "sha256": "af1d0eef8504af6d5ccf6b6e8ebe00faebdd97c8c9cb3b4fdc389d6ba4691253",
    "components": {
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "52e8f207907e7c683859c56e0824fbf8cf5052f3728882853827f29917310737",
+    "generator:core": "7fe473f2814a38919ab055456b4555aa44e12ff13fe1072cf0ed9431d5e76a8b",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "18d30a0123111e21951d9a721662d6861f77c677ed0bc1b6bb66a00e00cd2e6d",
     "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
@@ -203,14 +203,14 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "205d9026e6373821615147b917ca58c9ac87da8fe83fa69fc649f326b92b603a"
+   "sha256": "8e62c2aa323b0fe139781eb3d0f693bfbdc150692975bc5089e112eb7598edf6"
   },
-  "digest": "48174eda1b90935e9a96a3fa4f4a12deb43d241598717cd0a76fb842331a2d78"
+  "digest": "9ccd75c887378989632c3d3d438b2e34964914ec26b3bdd0963b4b3e9394c0c8"
  },
  "proof": {
-  "at": "2026-12-25T17:59:36Z",
+  "at": "2026-12-26T06:45:25Z",
   "verdict": "proven",
-  "runs": 34,
+  "runs": 35,
   "fault_runs": 4,
   "environments": null,
   "outputs": {
@@ -541,6 +541,15 @@
      "RETURN",
      "SEND-MAP"
     ]
+   },
+   "clear-key-sends-uncleared-map": {
+    "equal": 3,
+    "records": 3,
+    "commands": [
+     "RECEIVE-MAP",
+     "RETURN",
+     "SEND-MAP"
+    ]
    }
   },
   "return_code_equal": null,
@@ -549,8 +558,8 @@
   "java_failed": false,
   "facade": {
    "verdict": "proven",
-   "runs": 34,
-   "passed": 34,
+   "runs": 35,
+   "passed": 35,
    "entry_points": [
     "handleLink (bytes)",
     "handleTransaction"
@@ -558,8 +567,8 @@
    "failed": [],
    "error": null
   },
-  "harness_commit": "4f7a84246edec46d133860a52def4f8f3e924c07+uncommitted",
-  "inputs_digest": "48174eda1b90935e9a96a3fa4f4a12deb43d241598717cd0a76fb842331a2d78"
+  "harness_commit": "224a362aaf94f88e33d5e71c3206818f7ce88e1f+uncommitted",
+  "inputs_digest": "9ccd75c887378989632c3d3d438b2e34964914ec26b3bdd0963b4b3e9394c0c8"
  },
  "coverage": {
   "paragraphs": {
@@ -589,7 +598,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "48174eda1b90935e9a96a3fa4f4a12deb43d241598717cd0a76fb842331a2d78"
+  "inputs_digest": "9ccd75c887378989632c3d3d438b2e34964914ec26b3bdd0963b4b3e9394c0c8"
  },
  "reach": {
   "entry_points": [

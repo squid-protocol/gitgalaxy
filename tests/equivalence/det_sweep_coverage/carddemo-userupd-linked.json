@@ -1,0 +1,77 @@
+{
+ "format": "det-sweep-coverage/2",
+ "scenarios": 1,
+ "paragraphs": {
+  "covered": 7,
+  "live": 11
+ },
+ "branches": {
+  "covered": 13,
+  "total": 46
+ },
+ "uncovered": {
+  "paragraphs": [
+   "PROCESS-ENTER-KEY:143",
+   "UPDATE-USER-SEC-FILE:358",
+   "CLEAR-CURRENT-SCREEN:395",
+   "INITIALIZE-ALL-FIELDS:403"
+  ],
+  "branches": [
+   "90:true",
+   "95:true",
+   "99:true",
+   "99:false",
+   "108:WHEN@109",
+   "108:WHEN@120",
+   "108:WHEN@122",
+   "108:WHEN@124",
+   "108:OTHER",
+   "113:false",
+   "145:WHEN@146",
+   "145:OTHER",
+   "157:true",
+   "157:false",
+   "166:true",
+   "166:false",
+   "179:WHEN@180",
+   "179:WHEN@186",
+   "179:WHEN@192",
+   "179:WHEN@198",
+   "179:WHEN@204",
+   "215:false",
+   "219:true",
+   "223:true",
+   "227:true",
+   "231:true",
+   "236:true",
+   "252:true",
+   "333:WHEN@340",
+   "333:OTHER",
+   "368:WHEN@369",
+   "368:WHEN@377",
+   "368:OTHER",
+   "paragraph:PROCESS-ENTER-KEY",
+   "paragraph:UPDATE-USER-SEC-FILE",
+   "paragraph:CLEAR-CURRENT-SCREEN",
+   "paragraph:INITIALIZE-ALL-FIELDS"
+  ]
+ },
+ "inputs": {
+  "case": "96e10873879cda09076eefae2356d715031a4eb853d8209206d5eed64b6e2732",
+  "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
+  "harness": "884b08079ca01100f64b18b6b16d2b37e7a8647a7602a77681865e970d312c63",
+  "oracle": "44a924a23125105a0046ae388ae44deff9fb75b4e89a5cb4dfc9626930b00856",
+  "components": {
+   "harness": {
+    "harness:cics": "6c828d078f20e5b0ab7242405412b259b3b0900ca448100a8e7c913b4cf3751f",
+    "harness:core": "5458a42f97a6eccbec74d38bf857349269721f23c58a91124542b4c5be9250ea"
+   },
+   "oracle": {
+    "oracle:cics-stub": "ae4f3d5f35c8b8464c7c5681bffea0c4e305378d22ebf955f790fdc1d0b4e14e",
+    "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
+    "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
+   }
+  }
+ },
+ "measured_at": "5d86a774973efaa19cda104cac5fdd565b6094c9"
+}

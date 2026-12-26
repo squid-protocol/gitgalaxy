@@ -329,6 +329,9 @@ DEFINITION: dict[str, Any] = {
     "import_path_mirrors_module_path": True,
     # #10128: a bareword `use` / `require` loads a `.pm`, never the `.t` or `.pl` sharing its stem.
     "import_target_extensions": [".pm"],
+    # #10716: an import token with a file extension (`require "lib/x.pl"`, `do "x.conf"`) is that path, never a
+    # module name: the importer's directory, else the one file ending in it.
+    "import_file_tokens_are_paths": True,
     # #10128: the directories @INC holds. Below one, a file's path IS its module name: `CGI` is not
     # `lib/Plack/Handler/CGI.pm`, and `HTTP::Server::PSGI` is the file at exactly that path.
     "import_include_roots": ("lib", "perl5"),
@@ -701,7 +704,12 @@ DEFINITION: dict[str, Any] = {
             + _QUOTED_NAME
             + r"(?:\s{0,40},\s{0,40}"
             + _QUOTED_NAME
-            + r"){0,20}))?)",
+            + r"){0,20}))?)"
+            # #10716: groups 3 / 4, `require "x.pl"` / `do "x.pl"`: a literal file name (no `$` / `@` interpolation,
+            # not the left side of a `.` concatenation). `->do(...)`, `Foo::do(...)` and `$do` are not the keyword.
+            + r"|(?<![\w$@%&>:-])(?:require|do)(?![\w])[ \t]{0,40}(?:\([ \t]{0,40})?"
+            + r"(?:'([^'\n$@\\]{1,300}\.\w{1,8})'|\"([^\"\n$@\\]{1,300}\.\w{1,8})\")"
+            + r"(?![ \t]{0,40}\)?[ \t]{0,40}\.)",
             re.M,
         ),
         # 25. ownership: Authorship metadata.

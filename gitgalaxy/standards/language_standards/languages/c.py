@@ -263,14 +263,14 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]*(?:\s*[*&]+\s*|\s+))"
             # [ MACRO SHIELD ]: Support macros between return type and function name (e.g. PyAPI_FUNC(int) or _Py_HOT_FUNCTION)
-            r"(?:[" + ID_START + r"][" + ID_CONTINUE + r"]+(?:\s*\([^)]*\))?\s+){0,5}"
+            r"(?:[" + ID_START + r"][" + ID_CONTINUE + r"]+(?:\s*\([^)]{0,500}\))?\s+){0,5}"
             # 5. The "Not a Function" Shield
             # #6266: an MSVC SEH `__except (filter) {` / `__finally {` handler is a clause of the enclosing function, never a definition.
             r"(?!(?:if|for|while|switch|return|sizeof|__except|__finally)\b)"
             # 6. The Identifier Capture (Satellite Name - Group 1)
             r"([" + ID_START + r"][" + ID_CONTINUE + r"]*)"
             # [NESTED PARENTHESIS FIX]: Uses 1-Level Nesting Trick to swallow function pointers and macros without ReDoS.
-            r"\s*\((?:[^)(]|\([^)]*\))*\)"
+            r"\s*\((?:[^)(]|\([^)]{0,500}\))*\)"
             # 8. The K&R C Parameter Gap (Legacy support for DOOM/MS-DOS)
             # [IRON WALL FIX]: Forces instant failure if it encounters BEGIN or control flow.
             r"(?:\s+(?!(?:BEGIN|if|for|while|switch|return)\b)[" + ID_START + r"][^;{]{0,150};){0,15}"

@@ -14,9 +14,9 @@
   "chosen": 150,
   "coverage": "proven on 80 scenarios, covering 59/59 paragraphs and 218/230 branches",
   "counts": {
-   "killed": 110,
+   "killed": 111,
    "timeout": 0,
-   "survived": 38,
+   "survived": 37,
    "stillborn": 2,
    "error": 0,
    "pending": 0
@@ -108,6 +108,7 @@
    "b92fcf0b7d",
    "b93be76adb",
    "bb360c2242",
+   "bc1fedf00d",
    "bcb7fad8da",
    "bf95a82566",
    "c1d3890b98",
@@ -237,16 +238,6 @@
     "after": "case \"XF6\" -> Cobol.move(f300_DFHPF6, f920_EIBAID, CS);",
     "method": "runTask",
     "twins": 1
-   },
-   {
-    "id": "bc1fedf00d",
-    "op": "LIT",
-    "file": "service/CotrtlicService.java",
-    "line": 1144,
-    "before": "region.run(task, \"COTRTLIC\", this::runTask);",
-    "after": "region.run(task, \"XOTRTLIC\", this::runTask);",
-    "method": "handleLink",
-    "twins": 2
    },
    {
     "id": "423a1ca431",
@@ -527,7 +518,7 @@
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
    "harness": "d8b60fe2cc2f65092f8828fa848c09fdea73c0ad8b11b08b0db8a3152090d3bc",
    "oracle": "44a924a23125105a0046ae388ae44deff9fb75b4e89a5cb4dfc9626930b00856",
-   "survivors": "c1c03dc5e2119e377971b097498d20196be4a2a81721a0ed42580a02614aa004"
+   "survivors": "ef64df6c552216573bb6e615cf082523b96ebc5806442225ebb0c09f8f68094d"
   },
   "components": {
    "generator": {
@@ -577,6 +568,16 @@
    "stale": [
     "case"
    ]
+  },
+  "siblings": {
+   "carddemo-cotrtlic-linked": {
+    "case": "1b16526e58fd296096b2168c236840445af09f30adbff8af880a3992cedd9f1f",
+    "ran": 38,
+    "killed": [
+     "bc1fedf00d"
+    ],
+    "date": "2026-12-26"
+   }
   }
  }
 }

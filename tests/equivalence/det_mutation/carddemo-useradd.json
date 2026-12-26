@@ -14,9 +14,9 @@
   "chosen": 1138,
   "coverage": "proven on 26 scenarios, covering 9/9 paragraphs and 20/21 branches",
   "counts": {
-   "killed": 575,
+   "killed": 577,
    "timeout": 0,
-   "survived": 547,
+   "survived": 545,
    "stillborn": 16,
    "error": 0,
    "pending": 0
@@ -302,6 +302,7 @@
    "8295b2f90a",
    "833bed22af",
    "83618f28ee",
+   "848a9bdd85",
    "85be9d7ece",
    "8639c6541c",
    "89d84682a2",
@@ -532,6 +533,7 @@
    "e7f7419ba3",
    "e85747c722",
    "e87204f23b",
+   "e8b1a8cd59",
    "e905be1a23",
    "e914227326",
    "e9248b3174",
@@ -5148,26 +5150,6 @@
     "twins": 1
    },
    {
-    "id": "e8b1a8cd59",
-    "op": "LIT",
-    "file": "service/Cousr01cService.java",
-    "line": 639,
-    "before": "CicsTask task = region.linked(\"COUSR01C\", request);",
-    "after": "CicsTask task = region.linked(\"XOUSR01C\", request);",
-    "method": "handleLink",
-    "twins": 1
-   },
-   {
-    "id": "848a9bdd85",
-    "op": "LIT",
-    "file": "service/Cousr01cService.java",
-    "line": 640,
-    "before": "region.run(task, \"COUSR01C\", this::runTask);",
-    "after": "region.run(task, \"XOUSR01C\", this::runTask);",
-    "method": "handleLink",
-    "twins": 2
-   },
-   {
     "id": "8e373c3bd4",
     "op": "LIT",
     "file": "service/Cousr01cService.java",
@@ -6090,46 +6072,47 @@
   ],
   "inputs": {
    "port": "f2d07fee6e34279f85e56ada27af86c06dc63ce1eafa8fa8129f88adfa95a2cb",
-   "runtime": "d1e16505c0e89f8b4b3d867b989b1ea4695b3607799ac2a108d4a3567fdffc67",
-   "generator": "4b6b2c1b9d783c720210bc42e249c93db09bd1fd5f6b89411647d186087bddc5",
+   "runtime": "61f0faa6103f30e4449e042a17e5b02c648844bf04a24e8d11416aa74ddf40ee",
+   "generator": "8dbb16495e7925a3b6f4cf2103e8e60f6654314073a905cbfca916bde96478a1",
    "case": "c1703926dd63c78175670ee556b74da7bda00812491f3340dcd807ea52e15657",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "a5f8284d5e27edd37175b63250b3b8aee556a67040fb7f22378d7d9120f2d5c2",
-   "oracle": "97330eceea3c99b3c2b78ddd523c63542baf11b2af2640de1166f534f7dff189",
-   "survivors": "0772928620625c30ab26ac42999b16858326c3dbf55bbd68809dc06834fd28b0"
+   "harness": "70538029af1e356ae54e056ebd8416918e7f70121b088d2e0d94cbf111c4a5c6",
+   "oracle": "44a924a23125105a0046ae388ae44deff9fb75b4e89a5cb4dfc9626930b00856",
+   "survivors": "2f259be53f79c5cbc12a92d1958daf4f9495ba68ad3711774f8633f560fd8057"
   },
   "components": {
    "generator": {
-    "generator:core": "262c35340a7a671bf388e265bb453e307faf549163635c6d2240b786fe6d8be2",
+    "generator:core": "e4020a6e10f4990afa00ef2a2fb19f94d5e8209f4737b56ae053f1d59bd774b4",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "966c54c7f6cde657a7ec1e9103aafd7d8a0c8c699b1cc5f179ca39f663a13a2d",
-    "generator:det/cics_common": "c4fa224916ac3bc8708234bb3763e80159e628775706a0f5617e698367130517",
+    "generator:det/cics": "9b58ee586ce9bd68550f7b85eee62877140849d0e490d056313259160cb03490",
+    "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
     "generator:det/cics_conditions": "10429e8f5131ac3b094ebe0e93d00743b3790645570e60d03c1f312256a3d712",
     "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
-    "generator:det/cics_counters": "494271d107d6554da2b7436d5c882f6c92db2141bb3b97c8fff218194d4993c4",
+    "generator:det/cics_counters": "d1bd4ea1023a3e6cfe2184ad2611b4a6da3ceddfb7f5e4366bb8f7f843cb4e43",
     "generator:det/cics_faults": "863ce608ce8e183fe37350ba17f59b2176ce20452e1ebe86cb6b7ae6109fdb4e",
-    "generator:det/cics_filecontrol": "8dacf96443f17680932d483c05bfe10bcc4fcfbfc70dffc358d44c9dd943e89b",
-    "generator:det/cics_program": "24a0deec4869b7eb0d2784babd485d2f110e84ac16d758ecdb73ef7279ea7d41",
+    "generator:det/cics_filecontrol": "5f806d162849e4ecff182413e0c1867ebd83ee3a6259a9bce393a679cca3391d",
+    "generator:det/cics_program": "d674b680e2e1b561abf033f94185aa329f104f997165a318aece2ccbc1080feb",
     "generator:det/cics_queues": "10b86e0e2cb07064da1d87a640d0bcc486f99b6978d60aab03446a1d6270f7ac",
     "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
-    "generator:det/cics_system": "ecc3860eee720a104e94a035ac9b1c22bb3da86c376c9ace7c55cff39664d133",
+    "generator:det/cics_system": "344f650a04a1cd4e037531aad0a5f5959b437c902de446bc1b4dd8e85baf81cf",
     "generator:det/cics_taskcontrol": "4d2c89af78dff3a2aaa4ad21b263f72bf1289b83c1ad1dc3b8d06dbb81288ecb",
-    "generator:det/cics_terminal": "dd64e8d563088d7e0b521507ddc410a436f0b225e95ab9a300a2b9262fbc0789",
+    "generator:det/cics_terminal": "a1aa4a046e2f0ea4514695b7cd88caaae9c6a20c02a4621dd373c8834eb30d99",
     "generator:det/cics_web": "7807fff0848dca7baeab06110bb463854174c348a980163db45940b45bfd1b41",
     "generator:det/cvda": "894dce1a06a317be4fee0935fba219b066ef141e48f783953a5fe85c16338e26",
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
-    "generator:det/hlasm": "7fe66c142eb3336c80e8ba18b17474c647e19f0de98cecd45f9e443c1610cc4e",
+    "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
     "generator:det/layout": "d9acbf102e0097d7a76d1ddca8fd9f4b946f17471530a94747fc6171ea19e757",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
-    "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d"
+    "generator:det/source": "cf0946cd70362969a6833e7d08eea7c4a77c9379f4a4c4ea617b80231a5f0c90",
+    "generator:det/stmt": "010061dfe5ee77aeeab83c43cab967ea77e15da58588c54406f4ffa41da2f0f5"
    },
    "harness": {
-    "harness:cics": "1e78ff2cd8009fe61086a0fec2eb191cab8afc7a6858dccd5497c5ff112b0de5",
-    "harness:core": "53c4745887f18279a4a8857ddf24f5cad7e851306b7659ae2b502b3bf3591397"
+    "harness:cics": "a409f3bab0c50b67b202edda32a7ef8c26d59bbae3c446dc752db7db50a0b170",
+    "harness:core": "75cb1e562619827034a5edb152e24bc0f13e16103564d13c3859836fd1a10cd9"
    },
    "oracle": {
-    "oracle:cics-stub": "2eb1b5625e43e4e3f37684e0095d715e18c3c69d8e3c956602bb15fac94f735a",
+    "oracle:cics-stub": "ae4f3d5f35c8b8464c7c5681bffea0c4e305378d22ebf955f790fdc1d0b4e14e",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
    }
@@ -6140,6 +6123,17 @@
    "survivors_rerun": 1,
    "fresh": 0,
    "stale": []
+  },
+  "siblings": {
+   "carddemo-useradd-linked": {
+    "case": "af2e7cdd016e9ced5a56b3511349bd8acbe2b6cdba9930a17232b5a73e778ea3",
+    "ran": 547,
+    "killed": [
+     "848a9bdd85",
+     "e8b1a8cd59"
+    ],
+    "date": "2026-12-25"
+   }
   }
  }
 }

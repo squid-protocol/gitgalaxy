@@ -14,9 +14,9 @@
   "chosen": 1070,
   "coverage": "proven on 34 scenarios, covering 6/6 paragraphs and 17/17 branches",
   "counts": {
-   "killed": 531,
+   "killed": 553,
    "timeout": 0,
-   "survived": 526,
+   "survived": 504,
    "stillborn": 13,
    "error": 0,
    "pending": 0
@@ -25,6 +25,7 @@
    "00bdfe9a65",
    "00c4740cce",
    "0182c5b9ff",
+   "019422f9fa",
    "02556daa05",
    "027c62c06a",
    "0381ad1f9c",
@@ -36,6 +37,7 @@
    "080dc5dd69",
    "0970270aa9",
    "09cba1fdd0",
+   "0a98c0a170",
    "0b557bcba5",
    "0b736c897b",
    "0bbc1ceb7e",
@@ -80,6 +82,7 @@
    "216d9c7378",
    "21b9f13c73",
    "220c7d56d7",
+   "223c371476",
    "22628da0f5",
    "22bad1cdc3",
    "234bc99faa",
@@ -122,6 +125,7 @@
    "3171fc10f6",
    "3178be0168",
    "3194eb0f33",
+   "3274f96083",
    "3277af1f43",
    "32ff44536c",
    "3308112ecd",
@@ -132,6 +136,7 @@
    "3535456563",
    "3583ed5b1c",
    "3612a3d9d2",
+   "36680a743e",
    "3719af2e91",
    "372b057865",
    "3788e0151d",
@@ -149,22 +154,27 @@
    "3b82ff4e35",
    "3b83477f8e",
    "3c2f67fbcf",
+   "3c647700f6",
    "3d6111616a",
    "3df21a424d",
    "3ea23ab5ef",
+   "3ec1c91f1e",
    "3f0266c771",
    "3f9a4cccf7",
    "3fa0103fef",
    "3fc098b6aa",
+   "40aab2b990",
    "40d255bcf7",
    "415de5f852",
    "41b7b829f3",
+   "41def2df83",
    "41e6aae56f",
    "421fd2185b",
    "423574e2bd",
    "42fccb93e1",
    "431f44f086",
    "447fc61cba",
+   "44bdd1136e",
    "451fdd753e",
    "45232469ac",
    "45a4474e7c",
@@ -197,6 +207,7 @@
    "4edbce4bad",
    "4fc0e4995f",
    "515f852752",
+   "51827afafb",
    "522d365376",
    "52e7d68be2",
    "53c92ec11c",
@@ -234,6 +245,7 @@
    "5f6a539748",
    "5f6bc6f371",
    "6080c5c7e8",
+   "60c228a760",
    "614a1df34d",
    "614a880ec4",
    "61587f8f98",
@@ -244,6 +256,7 @@
    "63b1cfc971",
    "641853ce64",
    "642fa080fd",
+   "655d7f5ce8",
    "65f61020db",
    "66dff40716",
    "66ff5ff6dc",
@@ -259,6 +272,7 @@
    "69307ddf97",
    "6939f18478",
    "697ed9ef39",
+   "69cb3c53e1",
    "69eba79495",
    "69ec4ee9be",
    "6a665e2612",
@@ -310,11 +324,14 @@
    "7deff553fe",
    "7e246e97a4",
    "7e8d868431",
+   "7f97b41c6b",
    "7ff390c36d",
    "818b6c131f",
    "81e78ec4ad",
    "82b14e5df0",
    "83651f19d5",
+   "84c31bdeae",
+   "8530ea8174",
    "85541cc526",
    "859f2f92f6",
    "863d73c1ed",
@@ -366,6 +383,7 @@
    "9d18e26fe5",
    "9d658364ba",
    "9de826e6a2",
+   "9f1ca38f0d",
    "a04bae1308",
    "a128f5a6fc",
    "a1f0b92b31",
@@ -394,6 +412,7 @@
    "adbbc938aa",
    "adf99a464b",
    "ae0f7f18e4",
+   "ae5d7cc648",
    "ae78ae7060",
    "af3adcfe89",
    "af42249dd7",
@@ -438,6 +457,7 @@
    "c1ad96bd4e",
    "c1bf24c13c",
    "c20f526c55",
+   "c29429a709",
    "c2a6a71667",
    "c2bdc201ab",
    "c2c8798529",
@@ -496,6 +516,7 @@
    "e1871e7e37",
    "e1d75cd82f",
    "e20081216a",
+   "e20e001007",
    "e2b69aae38",
    "e3b56d0aa1",
    "e40dfc90c9",
@@ -529,6 +550,7 @@
    "f3ceae33bf",
    "f3fe9e4a05",
    "f401678069",
+   "f41cc950c3",
    "f47c30c694",
    "f4da07887b",
    "f4f57c33c6",
@@ -2361,32 +2383,12 @@
     "twins": 1
    },
    {
-    "id": "44bdd1136e",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 253,
-    "before": "private final Field f104_TRNNAMEC = Field.alphanumeric(s_COSGN0AI, 15, 1, false);",
-    "after": "private final Field f104_TRNNAMEC = Field.alphanumeric(s_COSGN0AI, 16, 1, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
     "id": "8ab5e397b4",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 253,
     "before": "private final Field f104_TRNNAMEC = Field.alphanumeric(s_COSGN0AI, 15, 1, false);",
     "after": "private final Field f104_TRNNAMEC = Field.alphanumeric(s_COSGN0AI, 15, 2, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
-    "id": "3ec1c91f1e",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 254,
-    "before": "private final Field f106_TRNNAMEH = Field.alphanumeric(s_COSGN0AI, 17, 1, false);",
-    "after": "private final Field f106_TRNNAMEH = Field.alphanumeric(s_COSGN0AI, 18, 1, false);",
     "method": "",
     "twins": 1
    },
@@ -2421,32 +2423,12 @@
     "twins": 1
    },
    {
-    "id": "c29429a709",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 256,
-    "before": "private final Field f110_TITLE01C = Field.alphanumeric(s_COSGN0AI, 26, 1, false);",
-    "after": "private final Field f110_TITLE01C = Field.alphanumeric(s_COSGN0AI, 27, 1, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
     "id": "dae08e96dd",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 256,
     "before": "private final Field f110_TITLE01C = Field.alphanumeric(s_COSGN0AI, 26, 1, false);",
     "after": "private final Field f110_TITLE01C = Field.alphanumeric(s_COSGN0AI, 26, 2, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
-    "id": "69cb3c53e1",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 257,
-    "before": "private final Field f112_TITLE01H = Field.alphanumeric(s_COSGN0AI, 28, 1, false);",
-    "after": "private final Field f112_TITLE01H = Field.alphanumeric(s_COSGN0AI, 29, 1, false);",
     "method": "",
     "twins": 1
    },
@@ -2481,32 +2463,12 @@
     "twins": 1
    },
    {
-    "id": "223c371476",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 259,
-    "before": "private final Field f116_CURDATEC = Field.alphanumeric(s_COSGN0AI, 73, 1, false);",
-    "after": "private final Field f116_CURDATEC = Field.alphanumeric(s_COSGN0AI, 74, 1, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
     "id": "b3cae79376",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 259,
     "before": "private final Field f116_CURDATEC = Field.alphanumeric(s_COSGN0AI, 73, 1, false);",
     "after": "private final Field f116_CURDATEC = Field.alphanumeric(s_COSGN0AI, 73, 2, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
-    "id": "3274f96083",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 260,
-    "before": "private final Field f118_CURDATEH = Field.alphanumeric(s_COSGN0AI, 75, 1, false);",
-    "after": "private final Field f118_CURDATEH = Field.alphanumeric(s_COSGN0AI, 76, 1, false);",
     "method": "",
     "twins": 1
    },
@@ -2541,32 +2503,12 @@
     "twins": 1
    },
    {
-    "id": "60c228a760",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 262,
-    "before": "private final Field f122_PGMNAMEC = Field.alphanumeric(s_COSGN0AI, 88, 1, false);",
-    "after": "private final Field f122_PGMNAMEC = Field.alphanumeric(s_COSGN0AI, 89, 1, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
     "id": "a4acd8df34",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 262,
     "before": "private final Field f122_PGMNAMEC = Field.alphanumeric(s_COSGN0AI, 88, 1, false);",
     "after": "private final Field f122_PGMNAMEC = Field.alphanumeric(s_COSGN0AI, 88, 2, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
-    "id": "36680a743e",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 263,
-    "before": "private final Field f124_PGMNAMEH = Field.alphanumeric(s_COSGN0AI, 90, 1, false);",
-    "after": "private final Field f124_PGMNAMEH = Field.alphanumeric(s_COSGN0AI, 91, 1, false);",
     "method": "",
     "twins": 1
    },
@@ -2601,32 +2543,12 @@
     "twins": 1
    },
    {
-    "id": "3c647700f6",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 265,
-    "before": "private final Field f128_TITLE02C = Field.alphanumeric(s_COSGN0AI, 103, 1, false);",
-    "after": "private final Field f128_TITLE02C = Field.alphanumeric(s_COSGN0AI, 104, 1, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
     "id": "f8a3090599",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 265,
     "before": "private final Field f128_TITLE02C = Field.alphanumeric(s_COSGN0AI, 103, 1, false);",
     "after": "private final Field f128_TITLE02C = Field.alphanumeric(s_COSGN0AI, 103, 2, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
-    "id": "51827afafb",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 266,
-    "before": "private final Field f130_TITLE02H = Field.alphanumeric(s_COSGN0AI, 105, 1, false);",
-    "after": "private final Field f130_TITLE02H = Field.alphanumeric(s_COSGN0AI, 106, 1, false);",
     "method": "",
     "twins": 1
    },
@@ -2661,32 +2583,12 @@
     "twins": 1
    },
    {
-    "id": "f41cc950c3",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 268,
-    "before": "private final Field f134_CURTIMEC = Field.alphanumeric(s_COSGN0AI, 150, 1, false);",
-    "after": "private final Field f134_CURTIMEC = Field.alphanumeric(s_COSGN0AI, 151, 1, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
     "id": "402ea9490f",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 268,
     "before": "private final Field f134_CURTIMEC = Field.alphanumeric(s_COSGN0AI, 150, 1, false);",
     "after": "private final Field f134_CURTIMEC = Field.alphanumeric(s_COSGN0AI, 150, 2, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
-    "id": "019422f9fa",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 269,
-    "before": "private final Field f136_CURTIMEH = Field.alphanumeric(s_COSGN0AI, 152, 1, false);",
-    "after": "private final Field f136_CURTIMEH = Field.alphanumeric(s_COSGN0AI, 153, 1, false);",
     "method": "",
     "twins": 1
    },
@@ -2721,32 +2623,12 @@
     "twins": 1
    },
    {
-    "id": "e20e001007",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 271,
-    "before": "private final Field f140_APPLIDC = Field.alphanumeric(s_COSGN0AI, 166, 1, false);",
-    "after": "private final Field f140_APPLIDC = Field.alphanumeric(s_COSGN0AI, 167, 1, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
     "id": "1b7962bf69",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 271,
     "before": "private final Field f140_APPLIDC = Field.alphanumeric(s_COSGN0AI, 166, 1, false);",
     "after": "private final Field f140_APPLIDC = Field.alphanumeric(s_COSGN0AI, 166, 2, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
-    "id": "8530ea8174",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 272,
-    "before": "private final Field f142_APPLIDH = Field.alphanumeric(s_COSGN0AI, 168, 1, false);",
-    "after": "private final Field f142_APPLIDH = Field.alphanumeric(s_COSGN0AI, 169, 1, false);",
     "method": "",
     "twins": 1
    },
@@ -2771,32 +2653,12 @@
     "twins": 1
    },
    {
-    "id": "7f97b41c6b",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 274,
-    "before": "private final Field f146_SYSIDC = Field.alphanumeric(s_COSGN0AI, 181, 1, false);",
-    "after": "private final Field f146_SYSIDC = Field.alphanumeric(s_COSGN0AI, 182, 1, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
     "id": "1e134242b2",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 274,
     "before": "private final Field f146_SYSIDC = Field.alphanumeric(s_COSGN0AI, 181, 1, false);",
     "after": "private final Field f146_SYSIDC = Field.alphanumeric(s_COSGN0AI, 181, 2, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
-    "id": "84c31bdeae",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 275,
-    "before": "private final Field f148_SYSIDH = Field.alphanumeric(s_COSGN0AI, 183, 1, false);",
-    "after": "private final Field f148_SYSIDH = Field.alphanumeric(s_COSGN0AI, 184, 1, false);",
     "method": "",
     "twins": 1
    },
@@ -2811,32 +2673,12 @@
     "twins": 1
    },
    {
-    "id": "0a98c0a170",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 277,
-    "before": "private final Field f152_USERIDC = Field.alphanumeric(s_COSGN0AI, 196, 1, false);",
-    "after": "private final Field f152_USERIDC = Field.alphanumeric(s_COSGN0AI, 197, 1, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
     "id": "ae7ac8c702",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 277,
     "before": "private final Field f152_USERIDC = Field.alphanumeric(s_COSGN0AI, 196, 1, false);",
     "after": "private final Field f152_USERIDC = Field.alphanumeric(s_COSGN0AI, 196, 2, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
-    "id": "41def2df83",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 278,
-    "before": "private final Field f154_USERIDH = Field.alphanumeric(s_COSGN0AI, 198, 1, false);",
-    "after": "private final Field f154_USERIDH = Field.alphanumeric(s_COSGN0AI, 199, 1, false);",
     "method": "",
     "twins": 1
    },
@@ -2851,32 +2693,12 @@
     "twins": 1
    },
    {
-    "id": "9f1ca38f0d",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 280,
-    "before": "private final Field f158_PASSWDC = Field.alphanumeric(s_COSGN0AI, 211, 1, false);",
-    "after": "private final Field f158_PASSWDC = Field.alphanumeric(s_COSGN0AI, 212, 1, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
     "id": "0a06ee7fdf",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 280,
     "before": "private final Field f158_PASSWDC = Field.alphanumeric(s_COSGN0AI, 211, 1, false);",
     "after": "private final Field f158_PASSWDC = Field.alphanumeric(s_COSGN0AI, 211, 2, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
-    "id": "655d7f5ce8",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 281,
-    "before": "private final Field f160_PASSWDH = Field.alphanumeric(s_COSGN0AI, 213, 1, false);",
-    "after": "private final Field f160_PASSWDH = Field.alphanumeric(s_COSGN0AI, 214, 1, false);",
     "method": "",
     "twins": 1
    },
@@ -2891,32 +2713,12 @@
     "twins": 1
    },
    {
-    "id": "40aab2b990",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 283,
-    "before": "private final Field f164_ERRMSGC = Field.alphanumeric(s_COSGN0AI, 226, 1, false);",
-    "after": "private final Field f164_ERRMSGC = Field.alphanumeric(s_COSGN0AI, 227, 1, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
     "id": "9b9262921c",
     "op": "CON",
     "file": "service/Cosgn00cService.java",
     "line": 283,
     "before": "private final Field f164_ERRMSGC = Field.alphanumeric(s_COSGN0AI, 226, 1, false);",
     "after": "private final Field f164_ERRMSGC = Field.alphanumeric(s_COSGN0AI, 226, 2, false);",
-    "method": "",
-    "twins": 1
-   },
-   {
-    "id": "ae5d7cc648",
-    "op": "CON",
-    "file": "service/Cosgn00cService.java",
-    "line": 284,
-    "before": "private final Field f166_ERRMSGH = Field.alphanumeric(s_COSGN0AI, 228, 1, false);",
-    "after": "private final Field f166_ERRMSGH = Field.alphanumeric(s_COSGN0AI, 229, 1, false);",
     "method": "",
     "twins": 1
    },
@@ -5833,46 +5635,47 @@
   ],
   "inputs": {
    "port": "06dd49f10ee03cb5953b3ed75e92cd1c28cbb12d23660a3307656754e52caabf",
-   "runtime": "d1e16505c0e89f8b4b3d867b989b1ea4695b3607799ac2a108d4a3567fdffc67",
-   "generator": "4b6b2c1b9d783c720210bc42e249c93db09bd1fd5f6b89411647d186087bddc5",
+   "runtime": "61f0faa6103f30e4449e042a17e5b02c648844bf04a24e8d11416aa74ddf40ee",
+   "generator": "8dbb16495e7925a3b6f4cf2103e8e60f6654314073a905cbfca916bde96478a1",
    "case": "733c04ce3a3569ca6eb20f83418ade28e600b4f3037c271b29568a6a0ca186ff",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "a5f8284d5e27edd37175b63250b3b8aee556a67040fb7f22378d7d9120f2d5c2",
-   "oracle": "97330eceea3c99b3c2b78ddd523c63542baf11b2af2640de1166f534f7dff189",
-   "survivors": "c3d06de9c7e670cc4898db8aa6edf33f509807a32e13383471bf8b0993bc90bb"
+   "harness": "70538029af1e356ae54e056ebd8416918e7f70121b088d2e0d94cbf111c4a5c6",
+   "oracle": "44a924a23125105a0046ae388ae44deff9fb75b4e89a5cb4dfc9626930b00856",
+   "survivors": "dec40fb233dda3f8ded14d9eeb64ad70ba0e5c8517dcb8ee6af5e5a444a8df5a"
   },
   "components": {
    "generator": {
-    "generator:core": "262c35340a7a671bf388e265bb453e307faf549163635c6d2240b786fe6d8be2",
+    "generator:core": "e4020a6e10f4990afa00ef2a2fb19f94d5e8209f4737b56ae053f1d59bd774b4",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "966c54c7f6cde657a7ec1e9103aafd7d8a0c8c699b1cc5f179ca39f663a13a2d",
-    "generator:det/cics_common": "c4fa224916ac3bc8708234bb3763e80159e628775706a0f5617e698367130517",
+    "generator:det/cics": "9b58ee586ce9bd68550f7b85eee62877140849d0e490d056313259160cb03490",
+    "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
     "generator:det/cics_conditions": "10429e8f5131ac3b094ebe0e93d00743b3790645570e60d03c1f312256a3d712",
     "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
-    "generator:det/cics_counters": "494271d107d6554da2b7436d5c882f6c92db2141bb3b97c8fff218194d4993c4",
+    "generator:det/cics_counters": "d1bd4ea1023a3e6cfe2184ad2611b4a6da3ceddfb7f5e4366bb8f7f843cb4e43",
     "generator:det/cics_faults": "863ce608ce8e183fe37350ba17f59b2176ce20452e1ebe86cb6b7ae6109fdb4e",
-    "generator:det/cics_filecontrol": "8dacf96443f17680932d483c05bfe10bcc4fcfbfc70dffc358d44c9dd943e89b",
-    "generator:det/cics_program": "24a0deec4869b7eb0d2784babd485d2f110e84ac16d758ecdb73ef7279ea7d41",
+    "generator:det/cics_filecontrol": "5f806d162849e4ecff182413e0c1867ebd83ee3a6259a9bce393a679cca3391d",
+    "generator:det/cics_program": "d674b680e2e1b561abf033f94185aa329f104f997165a318aece2ccbc1080feb",
     "generator:det/cics_queues": "10b86e0e2cb07064da1d87a640d0bcc486f99b6978d60aab03446a1d6270f7ac",
     "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
-    "generator:det/cics_system": "ecc3860eee720a104e94a035ac9b1c22bb3da86c376c9ace7c55cff39664d133",
+    "generator:det/cics_system": "344f650a04a1cd4e037531aad0a5f5959b437c902de446bc1b4dd8e85baf81cf",
     "generator:det/cics_taskcontrol": "4d2c89af78dff3a2aaa4ad21b263f72bf1289b83c1ad1dc3b8d06dbb81288ecb",
-    "generator:det/cics_terminal": "dd64e8d563088d7e0b521507ddc410a436f0b225e95ab9a300a2b9262fbc0789",
+    "generator:det/cics_terminal": "a1aa4a046e2f0ea4514695b7cd88caaae9c6a20c02a4621dd373c8834eb30d99",
     "generator:det/cics_web": "7807fff0848dca7baeab06110bb463854174c348a980163db45940b45bfd1b41",
     "generator:det/cvda": "894dce1a06a317be4fee0935fba219b066ef141e48f783953a5fe85c16338e26",
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
-    "generator:det/hlasm": "7fe66c142eb3336c80e8ba18b17474c647e19f0de98cecd45f9e443c1610cc4e",
+    "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
     "generator:det/layout": "d9acbf102e0097d7a76d1ddca8fd9f4b946f17471530a94747fc6171ea19e757",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
-    "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d"
+    "generator:det/source": "cf0946cd70362969a6833e7d08eea7c4a77c9379f4a4c4ea617b80231a5f0c90",
+    "generator:det/stmt": "010061dfe5ee77aeeab83c43cab967ea77e15da58588c54406f4ffa41da2f0f5"
    },
    "harness": {
-    "harness:cics": "1e78ff2cd8009fe61086a0fec2eb191cab8afc7a6858dccd5497c5ff112b0de5",
-    "harness:core": "53c4745887f18279a4a8857ddf24f5cad7e851306b7659ae2b502b3bf3591397"
+    "harness:cics": "a409f3bab0c50b67b202edda32a7ef8c26d59bbae3c446dc752db7db50a0b170",
+    "harness:core": "75cb1e562619827034a5edb152e24bc0f13e16103564d13c3859836fd1a10cd9"
    },
    "oracle": {
-    "oracle:cics-stub": "2eb1b5625e43e4e3f37684e0095d715e18c3c69d8e3c956602bb15fac94f735a",
+    "oracle:cics-stub": "ae4f3d5f35c8b8464c7c5681bffea0c4e305378d22ebf955f790fdc1d0b4e14e",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
     "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
    }
@@ -5884,6 +5687,36 @@
    "fresh": 19,
    "stale": []
   },
-  "siblings": {}
+  "siblings": {
+   "carddemo-signon-linked": {
+    "case": "51506855c0a1276f541f2bc6030042f95a60aa680c459936ba9a0ea34c9ac1da",
+    "ran": 526,
+    "killed": [
+     "019422f9fa",
+     "0a98c0a170",
+     "223c371476",
+     "3274f96083",
+     "36680a743e",
+     "3c647700f6",
+     "3ec1c91f1e",
+     "40aab2b990",
+     "41def2df83",
+     "44bdd1136e",
+     "51827afafb",
+     "60c228a760",
+     "655d7f5ce8",
+     "69cb3c53e1",
+     "7f97b41c6b",
+     "84c31bdeae",
+     "8530ea8174",
+     "9f1ca38f0d",
+     "ae5d7cc648",
+     "c29429a709",
+     "e20e001007",
+     "f41cc950c3"
+    ],
+    "date": "2026-12-25"
+   }
+  }
  }
 }

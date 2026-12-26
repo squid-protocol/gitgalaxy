@@ -970,6 +970,8 @@ _CJS_VALUE = re.compile(  # the value ends its statement: nothing on the next li
     r"[ \t]{0,40}(?:;|(?=\r?$)(?!\s{0,40}[.(\[?|&+]))",
     re.M,
 )
+# #11127: `export default {` -- its members are what `m.f()` reaches through a default import `m`
+_EXPORT_DEFAULT_LITERAL = re.compile(r"^[ \t]{0,40}export[ \t]{1,40}default\s{0,40}\{", re.M)
 _TS_EXPORT_ASSIGN = re.compile(
     r"^[ \t]{0,40}export[ \t]{0,40}=[ \t]{0,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40};?[ \t]{0,40}\r?$", re.M
 )
@@ -1007,6 +1009,11 @@ def _js_object_items(code: str, start: int) -> list[str]:
             last = i + 1
         i += 1
     return []
+
+
+def _js_key_name(key: str) -> str:
+    """#11127: an object key as a member access spells it: `'add'` is `add`."""
+    return key[1:-1] if len(key) > 2 and key[0] in "'\"" and key[-1] == key[0] else key
 
 
 def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[str, str]:
@@ -1063,6 +1070,7 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
             for item in _js_object_items(code, m.end() + 1):
                 key, colon, held = (part.strip() for part in item.partition(":"))
                 held = held if colon else key
+                key = _js_key_name(key) if colon else key
                 if key.startswith("...") and (found := _CJS_ITEM_REQUIRE.fullmatch(item.strip()[3:])):
                     if not found.group("prop"):
                         require("=", found)
@@ -1072,6 +1080,19 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
                     require(key, found)
                 elif _JS_NAME.fullmatch(held):
                     add(key, held)
+    if found_default := _EXPORT_DEFAULT_LITERAL.search(code):
+        items = [item.strip() for item in _js_object_items(code, found_default.end())]
+        # `default.f` is no name an import can ask for, so a named import never reads it; a spread may replace any
+        # member, so a literal with one says nothing
+        for item in () if any(i.startswith("...") for i in items) else items:
+            key, colon, held = (part.strip() for part in item.partition(":"))
+            key, held = (_js_key_name(key), held) if colon else (key, key)
+            if not _JS_NAME.fullmatch(key):
+                continue
+            if found := _CJS_ITEM_REQUIRE.fullmatch(held):
+                require(f"default.{key}", found)
+            elif _JS_NAME.fullmatch(held):
+                add(f"default.{key}", held)
     for m in _TS_EXPORT_ASSIGN.finditer(code):
         add("=", m.group(1))  # the module itself is this value
     if _STAR_EXPORT.search(code):  # an own export shadows the star's same name

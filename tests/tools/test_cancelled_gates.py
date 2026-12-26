@@ -76,9 +76,9 @@ def test_no_pull_request_job_runs_on_into_a_cancelled_run_to_fail_it():
 @pytest.mark.parametrize("result", ["cancelled", "failure", ""])
 def test_ground_truth_fails_on_parts_that_did_not_pass_in_a_live_run(tmp_path, result):
     script = _run("mainframe-ground-truth.yml", "Every part passed")
-    assert not _passes(script, tmp_path, WARM="success", PARTS=result, SKIP="", MODE="full", PLANNED_WARM="true")
-    assert not _passes(script, tmp_path, WARM=result, PARTS="success", SKIP="", MODE="full", PLANNED_WARM="true")
-    assert _passes(script, tmp_path, WARM="success", PARTS="success", SKIP="", MODE="full", PLANNED_WARM="true")
+    assert not _passes(script, tmp_path, WARM="success", PARTS=result, MODE="full", PLANNED_WARM="true")
+    assert not _passes(script, tmp_path, WARM=result, PARTS="success", MODE="full", PLANNED_WARM="true")
+    assert _passes(script, tmp_path, WARM="success", PARTS="success", MODE="full", PLANNED_WARM="true")
 
 
 @needs_linux_bash
@@ -89,7 +89,6 @@ def test_equivalence_e2e_fails_on_jobs_that_did_not_pass_in_a_live_run(tmp_path,
         "PLAN": "run",
         "DB2_PLAN": "run",
         "PLAN_RESULT": "success",
-        "SKIP": "",
         "SHARDS": "success",
         "DB2": "success",
     }

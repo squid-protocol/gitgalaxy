@@ -66,7 +66,9 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true  # #4825: read-only, so a superseded main run is cancelled too (frees runners for PRs)
+  # a run on main that started is finished: GitHub shows a commit with a cancelled check as failed. A run still waiting in
+  # the group is dropped for a newer one before it has any check.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # #4964 (sibling of #4935): a push to main whose tree already passed THIS workflow on its PR head (a squash of an

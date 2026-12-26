@@ -199,6 +199,9 @@ batch's measurement record — these are the deltas against it:
   (`detector.comment_analysis`), not a regex anchor — still open on #2898's margin;
   typescript `.emit(` is best-effort, the compiler's own `emit` calls remain
   by-name indistinguishable.
+- **Owner ruling, 2026-12-26 (#12132)**: Java's diamond `new ArrayList<>()` is not a `generics` site. The sentence counts
+  "the bracketed parameters", and an empty list names none. `List<String> xs = new ArrayList<>();` is one hit, the
+  declared type; `new ArrayList<String>()` still counts.
 
 ## Addendum: `auth_middleware` joins the family (#3004)
 

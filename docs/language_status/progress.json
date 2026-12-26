@@ -1,5 +1,5 @@
 {
- "commit": "2cd46fc40",
+ "commit": "f8c83a9d0",
  "components": {
   "capabilities": {
    "groups": [
@@ -1357,7 +1357,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-26T12:07:48Z",
+  "as_of": "2026-12-26T12:13:38Z",
   "core": {
    "closed": 305,
    "open": 14,
@@ -1383,15 +1383,15 @@
   },
   "eta": "20 days",
   "frontier": {
-   "closed": 172,
+   "closed": 173,
    "found_last_window": 15,
-   "open": 81,
+   "open": 80,
    "total": 253
   },
   "frontier_milestone": {
-   "closed": 16,
+   "closed": 17,
    "number": 30,
-   "open": 23,
+   "open": 22,
    "total": 39
   },
   "infra": {
@@ -1584,9 +1584,9 @@
     "total": 1
    },
    {
-    "closed": 16,
+    "closed": 17,
     "number": 30,
-    "open": 23,
+    "open": 22,
     "title": "Gap Atlas \ud83d\uddfa\ufe0f \u2014 mapped, not yet built",
     "total": 39
    },
@@ -1721,7 +1721,7 @@
     "total": 162
    },
    "cobol": {
-    "closed": 164,
+    "closed": 165,
     "total": 171
    }
   },

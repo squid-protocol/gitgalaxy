@@ -842,6 +842,7 @@
       {"id": "cobolrt.Cobol.moveText(Field,int,Charset)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "harness"]},
       {"id": "cobolrt.Cobol.moveTextInto(String,Field,int,Integer,Charset)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Cobol.moveTextInto(String,String,int,Integer,Charset)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["emitter", "harness"]},
+      {"id": "cobolrt.Cobol.partText(String,int,Integer)", "kind": "method", "static": true, "returns": "String", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Cobol.multiply(BigDecimal,BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.Cobol.multiply(BigDecimal,Dc)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.Cobol.negate(BigDecimal)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "harness"]},

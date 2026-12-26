@@ -1371,7 +1371,8 @@
     "fixedBytes",
     "fit",
     "moveText",
-    "moveTextInto"
+    "moveTextInto",
+    "partText"
    ],
    "ibm": {
     "doc": "cobol-lr",

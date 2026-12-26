@@ -1251,6 +1251,15 @@ public final class Cobol {
         return text(t, cs);
     }
 
+    /** Characters `start`:`length` (from 1, a null length to the end) of a typed item's text: a reference
+     *  modification by a variable. One outside the item is undefined by IBM (register X8): it stops. */
+    public static String partText(String from, int start, Integer length) {
+        if (length != null && length < 1) {
+            throw new StringIndexOutOfBoundsException("reference modification of length " + length);
+        }
+        return from.substring(start - 1, length == null ? from.length() : start - 1 + length);
+    }
+
     /** Two alphanumeric values compared as COBOL compares them: the shorter padded with spaces, byte by byte in the
      *  record charset (its collating sequence -- not Java's char order when the charset is EBCDIC). */
     public static int compareText(String a, String b, Charset cs) {

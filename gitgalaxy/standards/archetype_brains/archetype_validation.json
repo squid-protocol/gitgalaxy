@@ -2,22 +2,6 @@
   "history": [
     {
       "agreement": {
-        "composition_file": 0.9233,
-        "composition_repo": null,
-        "file": null,
-        "function": 0.9366
-      },
-      "date": "2026-11-23",
-      "engine_commit": "fcc440b3",
-      "state": {
-        "composition_file": "DEGRADED",
-        "composition_repo": "INVALID",
-        "file": "UNVALIDATED",
-        "function": "DEGRADED"
-      }
-    },
-    {
-      "agreement": {
         "composition_file": 0.9196,
         "composition_repo": null,
         "file": null,
@@ -959,11 +943,27 @@
         "file": "UNVALIDATED",
         "function": "UNVALIDATED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": null,
+        "composition_repo": null,
+        "file": null,
+        "function": null
+      },
+      "date": "2026-12-26",
+      "engine_commit": "3738658c",
+      "state": {
+        "composition_file": "UNVALIDATED",
+        "composition_repo": "UNVALIDATED",
+        "file": "UNVALIDATED",
+        "function": "UNVALIDATED"
+      }
     }
   ],
   "levels": {
     "composition_file": {
-      "agreement": 0.9779,
+      "agreement": 0.9766,
       "eroding": {
         "Compute Cores Files": {
           "files": 104,
@@ -983,7 +983,7 @@
         "Encapsulated Accessors Files": {
           "files": 49,
           "mostly_to": "Large Core Modules",
-          "retained": 0.9796
+          "retained": 0.898
         },
         "Generic / Templated Code Files": {
           "files": 69,
@@ -1009,10 +1009,15 @@
           "files": 119,
           "mostly_to": "Interface Declarations Files",
           "retained": 0.916
+        },
+        "Type Conversions Files": {
+          "files": 51,
+          "mostly_to": "Large Core Modules",
+          "retained": 0.9608
         }
       },
       "files_compared": 3889,
-      "fit_shift": -0.007
+      "fit_shift": -0.01
     },
     "composition_repo": {
       "crucible_label": {
@@ -1022,7 +1027,7 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.9784,
+      "agreement": 0.9779,
       "eroding": {
         "Annotation/Test-Heavy Files": {
           "files": 345,
@@ -1057,7 +1062,7 @@
         "Spiky Guard/Const-Heavy Files": {
           "files": 316,
           "mostly_to": "Annotation/Test-Heavy Files",
-          "retained": 0.9715
+          "retained": 0.9652
         },
         "Unreferenced-Heavy Files": {
           "files": 24,
@@ -1068,7 +1073,7 @@
       "files_compared": 3889
     },
     "function": {
-      "agreement": 0.9786,
+      "agreement": 0.9769,
       "eroding": {
         "Annotated / Decorated Methods": {
           "functions": 2110,
@@ -1080,15 +1085,15 @@
         },
         "Compute Cores": {
           "functions": 6086,
-          "retained": 0.9597
+          "retained": 0.9599
         },
         "Defensive Guards": {
           "functions": 6514,
-          "retained": 0.9785
+          "retained": 0.9784
         },
         "Encapsulated Accessors": {
           "functions": 2675,
-          "retained": 0.9421
+          "retained": 0.9065
         },
         "Generic / Templated Code": {
           "functions": 3372,
@@ -1096,7 +1101,7 @@
         },
         "Many-Argument Workhorses": {
           "functions": 6652,
-          "retained": 0.9702
+          "retained": 0.9695
         },
         "Parameter Forwarders": {
           "functions": 7337,
@@ -1112,7 +1117,7 @@
         },
         "Type Conversions": {
           "functions": 2288,
-          "retained": 0.9795
+          "retained": 0.9777
         }
       },
       "functions_compared": 62213
@@ -1121,7 +1126,7 @@
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 1.0,
-    "engine_commit": "352fdede",
+    "engine_commit": "3738658c",
     "measured_at": "2026-12-26"
   },
   "retrain_issue": null,

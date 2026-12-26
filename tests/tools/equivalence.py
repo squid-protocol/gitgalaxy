@@ -355,7 +355,8 @@ FAULT_OPS = ("OPEN", "CLOSE", "READ", "WRITE", "REWRITE", "DELETE", "START")
 
 
 # #5857: a DL/I call a fault run may fail, and the statuses ggdli.c / DetDli model (IBM, IMS Messages and Codes,
-# "DL/I status codes"); a get-hold counts as its get.
+# "DL/I status codes"); a get-hold counts as its get. FW is not one (#11415): IBM's FW page (IMS 15.4, msgs/fw) documents it
+# for a BMP's buffers, DEDB, MSDB and DEQ calls, not for a CICS task's calls on a full-function database.
 DLI_FAULT_FUNCTIONS = ("GU", "GN", "GNP", "ISRT", "REPL", "DLET", "CHKP")
 DLI_FAULT_STATUSES = ("GA", "GK", "GE", "GB", "GP", "II", "DJ", "DA", "AC", "AJ", "AK", "AD", "AM")
 

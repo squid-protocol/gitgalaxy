@@ -34,6 +34,7 @@ SCENARIOS = [
     "entry-schd-tc-once", "entry-schd-fails", "pf8-schd-fails",
     "pf8-last-typed", "pf3-full-commarea", "pf3-xctl-fails",
     "dto-only-reenter-enter",  # #11415: only the typed request object is handed over, both tables filled
+    "pf8-nothing-sent-uncleared-map",  # #11193: never-cleared map
 ]  # fmt: skip
 
 

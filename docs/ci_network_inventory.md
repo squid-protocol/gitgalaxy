@@ -18,14 +18,14 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 | maven-gradle | 11 | 0 | 0 | 0 | 0 |
 | git-fetch | 26 | 0 | 0 | 0 | 1 |
 | gh-download | 1 | 0 | 0 | 0 | 0 |
-| gh-api | 21 | 0 | 0 | 0 | 9 |
+| gh-api | 22 | 0 | 0 | 0 | 8 |
 | grammar | 11 | 0 | 0 | 0 | 0 |
 | artifact-upload | 0 | 15 | 0 | 28 | 0 |
 | artifact-download | 0 | 12 | 0 | 9 | 0 |
 | cache | 0 | 62 | 0 | 98 | 0 |
 | setup-toolchain | 0 | 0 | 0 | 86 | 0 |
 | tool-entry | 0 | 0 | 64 | 0 | 0 |
-| **total** | 144 | 89 | 64 | 221 | 20 |
+| **total** | 145 | 89 | 64 | 221 | 19 |
 
 ## Bare steps (the shrink-only backlog)
 
@@ -39,10 +39,6 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 
 - `docker` - measure / Load or build the oracle image, and check it against its pin (#4309)
 - `docker` - runner-tests / Load or build the oracle image, and check it against its pin (#4309)
-
-### codeql.yml
-
-- `gh-api` - analyze / Report the results this PR adds
 
 ### det-sweep.yml
 

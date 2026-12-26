@@ -160,7 +160,7 @@ GATES = (
         "codeql.yml",
         "new CodeQL errors and warnings on a PR",
         "tests/tools/test_codeql_new_alerts.py::test_report_only_never_fails_and_enforce_does",
-        open_gap="path-filtered: a PR changing Python only under tests/ never runs it",
+        open_gap="Python only: the C, Java and JavaScript in the repo are not scanned",
     ),
     Gate("GitGalaxy Scanner", "galaxy-scan-pr.yml", "findings of GitGalaxy's own scanner that a PR adds", notice=True),
     Gate("Muninn", "muninn.yml", "static security findings", open_gap="an external action; a sparse checkout on PRs"),

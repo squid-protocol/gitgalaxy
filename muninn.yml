@@ -26,6 +26,11 @@ scanners:
   checkov:
     enabled: true
 
+# How muninn matches a suppression: ANY selector in the entry is enough. `id` + `rule-id` is not "this rule in this
+# path": it hides every rule under the path AND that rule in every file. So each entry here is one of: `id` alone (every
+# finding under a path that holds no code we ship), `tool` + `rule-id` (that rule everywhere), or `fingerprint` (one
+# finding). An exception for one rule in one file goes in the scanner's own config (zizmor.yml, .poutine.yml, .checkov.yaml) or a comment on the line.
+# tests/tools/test_muninn_scope.py checks this.
 suppressions:
   - id: tests/
     reason: >-
@@ -34,32 +39,8 @@ suppressions:
     expires: ""
 
   - id: .test_durations
-    rule-id: private-key
     reason: >-
       Test-timing data keyed by test id; a few test ids contain PEM header text. No key material is present.
-    expires: ""
-
-  - id: tests/core_engine/test_licensing.py
-    rule-id: generic-api-key
-    reason: Mock license keys used by the licensing tests.
-    expires: ""
-
-  - id: tests/security_auditing/test_security_lens.py
-    rule-id: generic-api-key
-    reason: Sample malicious code that the security lens is tested against.
-    expires: ""
-
-  - id: mkdocs.yml
-    rule-id: generic-api-key
-    reason: False positive on the navigation label "API Exposure".
-    expires: ""
-
-  - id: .github/workflows/publish.yml
-    tool: zizmor
-    rule-id: zizmor/cache-poisoning
-    reason: >-
-      The tag-triggered PyPI publish workflow uses no dependency cache; zizmor flags it regardless (also ignored in
-      zizmor.yml).
     expires: ""
 
   - id: muninn.json
@@ -70,30 +51,11 @@ suppressions:
     reason: The scanner's own output file.
     expires: ""
 
-  - id: .github/workflows/muninn.yml
-    rule-id: github_action_from_unverified_creator_used
-    reason: The Muninn action's Marketplace publisher is not a verified creator.
-    expires: ""
-
-  - id: .github/workflows/gitgalaxy.yml
-    tool: zizmor
-    rule-id: zizmor/artipacked
+  - tool: checkov
+    rule-id: CKV_GHA_7
     reason: >-
-      The architectural-report job must keep its checkout credentials to push the generated docs to main.
-    expires: ""
-
-  - id: .github/workflows/
-    tool: poutine
-    rule-id: untrusted-checkout
-    reason: >-
-      Several workflows intentionally check out with write credentials to commit generated docs and state.
-    expires: ""
-
-  - id: docs/language_status/dockerfile.md
-    tool: checkov
-    reason: >-
-      A Markdown coverage page with no code blocks. checkov's Dockerfile checks (CKV_DOCKER_2, CKV_DOCKER_3,
-      CKV_DOCKER_7) pick it up only because the filename contains "dockerfile", then read the prose as instructions.
+      Wants every workflow_dispatch to take no inputs (a SLSA build rule). These are maintenance workflows run by hand
+      with options; only people with write access can start one.
     expires: ""
 
   # skillspector (muninn 0.5) reports every skill's file as a bare "SKILL.md", and an `id` entry suppresses on the path

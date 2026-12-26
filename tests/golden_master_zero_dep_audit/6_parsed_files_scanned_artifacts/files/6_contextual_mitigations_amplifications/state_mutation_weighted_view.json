@@ -584,10 +584,10 @@
     },
     "dart/dart_sdk_analyzer": {
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 10,
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": 128,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": 134,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": 24,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": 3,
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": 17,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": 18,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_pubspec_validators_workspace_validator.dart": 3,
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_summary2_super_constructor_resolver.dart": 12
     },
@@ -596,13 +596,13 @@
       "dart/dart_sdk_language_tests/tests_language_patterns_exhaustiveness_null_type_test.dart": 12
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 518,
+      "dart/flutter/editable_text.dart": 583,
       "dart/flutter/events.dart": 33,
-      "dart/flutter/framework.dart": 534,
-      "dart/flutter/navigator.dart": 588,
-      "dart/flutter/object.dart": 1162,
-      "dart/flutter/semantics.dart": 1193,
-      "dart/flutter/theme_data.dart": 414
+      "dart/flutter/framework.dart": 544,
+      "dart/flutter/navigator.dart": 602,
+      "dart/flutter/object.dart": 1250,
+      "dart/flutter/semantics.dart": 1231,
+      "dart/flutter/theme_data.dart": 417
     },
     "db2_sql/db2unit": {
       "db2_sql/db2unit/00-Prereqs.sql": 37

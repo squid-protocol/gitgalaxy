@@ -4812,8 +4812,8 @@
         "Encapsulated Accessors": 39,
         "Generic / Templated Code": 2,
         "Interface Declarations": 13,
-        "Many-Argument Workhorses": 18,
-        "State Mutators": 22
+        "Many-Argument Workhorses": 19,
+        "State Mutators": 21
       },
       "dart/flutter/events.dart": {
         "Annotated / Decorated Methods": 54,
@@ -4855,11 +4855,11 @@
         "Branch-Dense Kernels": 5,
         "Callbacks & Closures": 4,
         "Compute Cores": 6,
-        "Defensive Guards": 168,
+        "Defensive Guards": 167,
         "Encapsulated Accessors": 5,
         "Generic / Templated Code": 11,
         "Interface Declarations": 20,
-        "Many-Argument Workhorses": 9,
+        "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 4,
         "State Mutators": 32,
         "Type Conversions": 2
@@ -4873,9 +4873,9 @@
         "Encapsulated Accessors": 9,
         "Generic / Templated Code": 11,
         "Interface Declarations": 71,
-        "Many-Argument Workhorses": 8,
+        "Many-Argument Workhorses": 9,
         "Parameter Forwarders": 2,
-        "State Mutators": 45
+        "State Mutators": 44
       },
       "dart/flutter/theme_data.dart": {
         "Annotated / Decorated Methods": 6,

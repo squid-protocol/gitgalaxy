@@ -469,19 +469,34 @@ DEFINITION: dict[str, Any] = {
             # a statement, and `++`/`--` must touch an operand (a run of dashes inside a
             # string literal is not an increment).
             # `setState`/`notifyListeners`/`markNeedsBuild` are the framework's write sites.
-            r"(?:^|[;{}])[ \t]*["
-            + ID_START
-            + r"$]["
-            + ID_CONTINUE
-            + r"$]*(?:\.["
-            + ID_START
-            + r"$]["
-            + ID_CONTINUE
-            + r"$]*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*(?:[-+*/%&|^~]|<<|>>>?|\?\?)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
+            # A statement also starts after `=>`, `if (...)`, `else`, `return` and `case x:`.
+            r"(?:^|[;{}]|=>|\belse\b|\breturn\b|\bdefault:|\bcase\b[^\n:?;]{0,80}:"
+            r"|\b(?:if|while)[ \t]*\((?:[^\n()]|\([^\n()]{0,80}\)){0,200}\))[ \t]*"
+            # `({this.x = 0, ...})` is a default value, not a write.
+            r"(?!(?<=\{)this\.)"
+            r"[" + ID_START + r"$][" + ID_CONTINUE + r"$]*"
+            r"(?:!?\??\.[" + ID_START + r"$][" + ID_CONTINUE + r"$]*|[!?]{0,2}\[[^\]\n]{0,80}\])*"
+            r"[ \t]*(?:[-+*/%&|^]|~/|<<|>>>?|\?\?)?=(?![=>])"
+            # `x = name {` ends a constructor initializer list; a trailing comma is an
+            # initializer-list entry, enum member or named argument, not a statement.
+            r"(?![ \t]*(?!const\b)[" + ID_START + r"$][" + ID_CONTINUE + r"$]*[ \t]*\{[ \t]*$)"
+            r"(?!(?:[^\n()]|\([^\n()]{0,120}\)){0,300},[ \t]*$)"
+            # cascade writes `..x = v`, `..[i] = v`
+            r"|(?<!\.)\.\.(?!\.)(?:[" + ID_START + r"$][" + ID_CONTINUE + r"$]*|\[[^\]\n]{0,80}\])"
+            r"(?:!?\??\.[" + ID_START + r"$][" + ID_CONTINUE + r"$]*|[!?]{0,2}\[[^\]\n]{0,80}\])*"
+            r"[ \t]*(?:[-+*/%&|^]|~/|<<|>>>?|\?\?)?=(?![=>])"
+            # `??=` writes wherever it sits, including a declaration's initializer
+            r"|\?\?="
+            # pattern assignment `(a, b) = ...`
+            r"|^[ \t]*\([" + ID_CONTINUE + r"$., \t]{1,200}\)[ \t]*=(?![=>])"
             r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[" + ID_START + r"(*]"
-            r"|\b(?:setState|notifyListeners|markNeedsBuild)\s*\("
-            r"|\.(?:add|addAll|addEntries|remove|removeWhere|removeAt|insert|clear|update|sort|fillRange|setAll)\s*\(",
+            # a `void setState(` line declares the method, it does not call it
+            r"|(?<!void )\b(?:setState|notifyListeners|markNeedsBuild)\s*\("
+            # `x.add(Duration(...))` is DateTime arithmetic, which returns a new value
+            r"|\.(?!add\([ \t]*(?:const[ \t]+)?Duration\b)"
+            r"(?:add|addAll|addEntries|addFirst|addLast|insert|insertAll|remove|removeAll|removeAt"
+            r"|removeFirst|removeLast|removeWhere|removeRange|retainAll|retainWhere|setAll|setRange"
+            r"|fillRange|clear|update|updateAll|putIfAbsent|sort|shuffle)\s*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code or dead widgets.

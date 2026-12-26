@@ -67,6 +67,19 @@ _JVM_RISK_CALLS = (
 # #12170: raw memory is `safety_bypasses`' alone (owner ruling 2026-12-26).
 _JVM_UNSAFE_CALLS = r"\bUnsafe\.getUnsafe[ \t]*\(|\b(?:unsafe|UNSAFE|theUnsafe|U)\.[ \t]*(?:get|put|allocate|reallocate|free|copy|set)[A-Z]?\w{0,30}[ \t]*\("
 
+_JVM_LISTENER_CALLS = (
+    # #12170: shutdown and crash hooks (owner ruling 2026-12-26), queue consumers, a directory watch, a signal handler. Registering a
+    # channel with a selector is `events`'.
+    r"|\.[ \t]*(?:addShutdownHook|set(?:Default)?UncaughtExceptionHandler|basicConsume)[ \t]*\("
+    r"|\.[ \t]*register[ \t]*\([^()\n]{0,200}\b(?:StandardWatchEventKinds\.|ENTRY_(?:CREATE|MODIFY|DELETE)\b)|\bSignal\.handle[ \t]*\("
+)
+_JVM_TEST_SKIPS = (
+    # #12170: JUnit 5's conditional annotations, TestNG's switch, and the exceptions that skip a running test
+    r"|@Enabled(?:If|On|For)\w{0,40}|@Test[ \t]*\([^()\n]{0,200}\benabled[ \t]*=[ \t]*false\b"
+    r"|\bthrow[ \t]+(?:new[ \t]+)?(?:SkipException|TestAbortedException|AssumptionViolatedException)\b"
+)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Java 25 (Project Loom, Panama, Amber) / Spring Boot 3.4+",
@@ -548,6 +561,8 @@ DEFINITION: dict[str, Any] = {
             # receiver to type), as `producer.send(new ProducerRecord(..))` is one send. Owner Q16 (2026-12-02): awaiting a result (`future.join()` / `.get()`) is not a site. #10894 (2026-12-11 ruling): an untimed `t.join()` on a declared Thread is one (`join(ms)` is timed).
             r"|\bnew[ \t]+(?:[a-z]\w*\.)*Thread[ \t]*\("
             r"|(?:\bthis[ \t]*\.[ \t]*)?\b(?P<r_thread>[A-Za-z_$][\w$]*)[ \t\n]*\.[ \t]*(?:start|join)[ \t]*\([ \t]*\)"
+            # #12170: parallel streams, and the async continuations of CompletableFuture
+            + r"|\.[ \t]*parallelStream[ \t]*\(|\.[ \t]*parallel[ \t]*\([ \t]*\)|\.[ \t]*(?:then|when|handle)\w{0,20}Async[ \t]*\("
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `@ModelAttribute` starts with `@` (non-word), so the
@@ -832,13 +847,14 @@ DEFINITION: dict[str, Any] = {
             # or handler (`setOnClickListener(..)`, `setActionListener(..)`, JavaFX `setOnAction(..)` / `setOnMouseClicked(..)`: `set<X>Listener` and `setOn<Event>`), and
             # `Observable.addObserver(..)`; plus a bus handler registration (`bus.register(this)`).
             r"|\.[ \t]*(?:add\w*Listener|set\w*Listener|setOn[A-Z]\w*|addObserver)[ \t]*\("
-            r"|\b\w*[Bb]us\.[ \t]*register[ \t]*\(|\.[ \t]*register[ \t]*\([ \t]*this[ \t]*\)"
+            r"|\b\w*[Bb]us\.[ \t]*register[ \t]*\(|\.[ \t]*register[ \t]*\([ \t]*this[ \t]*\)" + _JVM_LISTENER_CALLS
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # #11121: JUnit's assumptions abort (skip) the test when they fail: `Assumptions.assumeTrue(`, a static-imported `assumeFalse(`.
         "test_skip": re.compile(
             r"@(?:Ignore|Disabled)|test\.skip\(|\bmock\(|\bspy\(|\bverifyZeroInteractions\b"
             r"|\bAssumptions\.assume[A-Z]\w{0,40}[ \t]{0,20}\(|\bassume(?:True|False|That|NotNull|NoException)[ \t]{0,20}\("
+            + _JVM_TEST_SKIPS
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Java Specifics) ---
         # auth_middleware (#3004): Spring Security's method-security annotations

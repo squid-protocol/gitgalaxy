@@ -20,7 +20,13 @@ from .._shared_patterns import (
     commented_keyword_statement,
     kotlin_calls_out_rewrite,
 )
-from .java import _JVM_RISK_CALLS, _JVM_SYNC_CALLS, _JVM_UNSAFE_CALLS
+from .java import (
+    _JVM_LISTENER_CALLS,
+    _JVM_RISK_CALLS,
+    _JVM_SYNC_CALLS,
+    _JVM_TEST_SKIPS,
+    _JVM_UNSAFE_CALLS,
+)
 
 # An extension function's receiver type and its dot, shared by `args` and
 # `func_start`. #3608: the receiver can be generic (`Collection<CodeBlock>.`,
@@ -348,7 +354,15 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(suspend|launch|async|CoroutineScope|GlobalScope|Dispatchers|Flow|StateFlow|SharedFlow|Channel|yield|runBlocking|withContext|Mutex)\b"
+            # #12170: the call that starts, schedules or awaits work. A type (`Flow<T>`, `Deferred<T>`), a dispatcher's name and a
+            # `Mutex` (sync_locks') do none of it.
+            r"\bsuspend\b|(?<!fun )\b(?:launch|async|runBlocking|withContext|coroutineScope|supervisorScope)\b[ \t]*(?:<[^<>\n]{1,80}>)?[ \t]*[({]"
+            r"|\bCoroutineScope[ \t]*\(|\.await[ \t]*\([ \t]*\)|\.?\b(?:awaitAll|joinAll|launchIn)[ \t]*\(|(?<![\w.])yield[ \t]*\([ \t]*\)"
+            r"|(?<![\w.])(?<!fun )(?:thread|Thread)[ \t]*[({]|\bThread\.(?:startVirtualThread|ofVirtual|ofPlatform)\b"
+            r"|\.(?:submit|execute)[ \t]*\{|(?:[eE]xecutor|[pP]ool)\w{0,20}\.(?:submit|execute)[ \t]*\("
+            r"|\.(?:invokeAll|invokeAny|schedule|scheduleAtFixedRate|scheduleWithFixedDelay)[ \t]*\("
+            r"|\bCompletableFuture\.(?:run|supply)Async\b|\.parallelStream[ \t]*\("
+            r"|(?:[tT]hread|[wW]orker|[jJ]ob)\w{0,20}\.(?:start|join)[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
@@ -569,9 +583,20 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*Listener)\s*[\(\{]"
+            + _JVM_LISTENER_CALLS
+            # #12170: Android and Beans registrations, an event bus, and the listener annotations
+            + r"|\.(?:add\w{0,50}Listener|registerOn\w{1,50}Listener|registerReceiver|addObserver|observeForever)[ \t]*[({]"
+            r"|\b\w{0,30}[Bb]us(?:\.getDefault\(\))?\.register[ \t]*\(|@(?:Kafka|Rabbit|Event|Jms)Listener\b"
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"@(?:Ignore|Disabled)|test\.skip\(|\bmockk\b|\bspyK\b|\bfake\("),
+        "test_skip": re.compile(
+            r"@(?:Ignore|Disabled)|test\.skip\(|\bmockk\b|\bspyK\b|\bfake\("
+            + _JVM_TEST_SKIPS
+            # #11121's JUnit assumptions, as in Java; Kotest's `x` forms and its `enabled` switch
+            + r"|\bassume(?:True|False|That|NotNull|NoException)[ \t]{0,20}\("
+            r"|(?<![\w.])x(?:test|it|describe|context|should|feature|scenario|given|expect)[ \t]*\("
+            r"|\.config[ \t]*\([^()\n]{0,200}\benabled[ \t]*=[ \t]*false\b"
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Kotlin Specifics) ---
         # auth_middleware (#3004): Spring's method-security annotations, Ktor's
         # Authentication plugin install and authenticate route block (guarded

@@ -388,7 +388,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
-        "concurrency": re.compile(r"\b(Thread|Mutex|Monitor|ConditionVariable|Ractor|Fiber|Async|await|Concurrent)\b"),
+        "concurrency": re.compile(  # #12170: starting, scheduling or awaiting work. `Mutex`, `Monitor` and `ConditionVariable` are `sync_locks`'.
+            r"\bThread\.(?:new|start|fork)\b|\bRactor\.new\b|\bFiber\.(?:new|schedule)\b|\bAsync[ \t]*(?:\(|\{|do\b)|\.await\b"
+            r"|\bConcurrent::(?:Future|Promises?|ScheduledTask|TimerTask|dataflow)\b|\bParallel\.(?:each|map|flat_map|each_with_index)\b"
+            r"|\.perform_(?:later|async|in|at)\b|(?:[eE]xecutor|[pP]ool)\w{0,20}\.post\b|\.each[ \t]*\([ \t]*&:join\b"
+            r"|(?:(?:[tT]hread|[wW]orker)\w{0,20}|\b(?:t|th|thr)\d?)\.join\b(?![ \t]*\(|[ \t]+['\"\d])"
+        ),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"\b(ActionView|render|render_to_string|ViewComponent::Base|Phlex::HTML|form_with|form_for|link_to|stylesheet_link_tag|Turbo|Stimulus|Hotwire)\b|<%|%>"
@@ -585,12 +590,17 @@ DEFINITION: dict[str, Any] = {
         # Visibility modifiers in Ruby.
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\.subscribe\(|\.on\(|\baddEventListener\b"),
+        "listeners": re.compile(
+            r"\.subscribe\(|\.on\(|\baddEventListener\b"
+            + r"|\bSignal\.trap\b|(?<![\w.:])trap[ \t]*\(?[ \t]*['\":]|\bat_exit\b|\.add_observer\b|\.psubscribe\b|(?<!def )\bstream_(?:from|for)\b"
+            r"|\bListen\.to\b"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # #11121: the other disabled-group and pending forms (`xcontext`, `xspecify`, `pending "x"`, test-unit's `omit "x"`)
         "test_skip": re.compile(
             r"\b(?:skip|xit|xdescribe|mock|stub|double)\b|\b(?:xcontext|xspecify|xscenario|xfeature)\b"
             r"|\b(?:pending|omit)(?:[ \t]+['\"]|[ \t]*\(|[ \t]+do\b)"
+            + r"|\bomit_(?:if|unless)\b|\bskip_(?:if|unless)\b"
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Ruby Specifics) ---
         # auth_middleware (#3004): devise's filter registration and session query,

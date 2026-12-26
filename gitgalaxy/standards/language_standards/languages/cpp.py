@@ -24,13 +24,16 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .c import (
+    _C_CONCURRENCY_CALLS,
     _C_CONVERSION_GUARD,
     _C_CONVERSIONS,
+    _C_LISTENER_CALLS,
     _C_REFLECTION_CALLS,
     _C_RELEASE_CALLS,
     _C_RISK_CALLS,
     _C_STATE_MUTATION,
     _C_SYNC_CALLS,
+    _C_TEST_SKIPS,
 )
 
 # #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
@@ -700,7 +703,14 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(std::thread|std::jthread|std::mutex|std::future|std::promise|std::async|std::latch|std::barrier|std::condition_variable|std::semaphore|co_await|std::coroutine_handle)\b"
+            # #12170: starting, scheduling or awaiting work, not a type in a signature. `std::mutex` and the other primitives are
+            # `sync_locks`'.
+            r"\bco_await\b|\bstd::j?thread\s{0,20}(?:\w{1,60}\s{0,20})?[({]|\bstd::async\b\s{0,20}[<(]"
+            r"|\bstd::(?:packaged_task|promise)\s{0,20}<[^;{}]{1,120}>\s{0,20}\w{0,60}\s{0,20}[;({]"
+            r"|\bstd::execution::par(?:_unseq)?\b|\basio::(?:post|dispatch|defer|co_spawn)\s{0,20}\(|\btbb::parallel_\w{1,20}"
+            r"|\bQTimer::singleShot\s{0,20}\(|\bQtConcurrent::\w{1,30}\s{0,20}\("
+            r"|(?:(?:[tT]hread|[wW]orker)\w{0,20}|\b(?:t|th|thr)\d?)(?:\.|->)join\s{0,20}\(\s{0,20}\)|[fF]ut(?:ure)?\w{0,20}(?:\.|->)(?:get|wait)\s{0,20}\(\s{0,20}\)|"
+            + _C_CONCURRENCY_CALLS
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX (Rule 9): `slots:`/`signals:` end in `:` (non-word) but
@@ -1023,13 +1033,23 @@ DEFINITION: dict[str, Any] = {
         # 48. listeners (Event Listeners / Observers)
         # #2899: `on` and `callback` anchored to their call form -- bare, they matched
         # prose in strings and ordinary identifiers.
-        "listeners": re.compile(r"\bon\s*\(|\bcallback\s*\(|\b(addEventListener|subscribe|connect|handler)\b"),
+        "listeners": re.compile(  # #12170: a registration call. A bare `handler` / `callback` / `connect` is a name, and `connect(fd, addr, len)` opens a socket.
+            r"(?:\.|->)(?:on|once|addEventListener|[sS]ubscribe|installEventFilter|async_wait)\s{0,20}\("
+            r"|\bconnect\s{0,20}\([^;{}]{0,300}?(?:\bSIGNAL\s{0,20}\(|\bSLOT\s{0,20}\(|&\s{0,5}[A-Za-z_]\w{0,60}::)"
+            r"|\.connect\s{0,20}\(\s{0,20}(?:\[|&|(?:boost|std)::bind)|" + _C_LISTENER_CALLS
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX (Rule 10): `mock\(`/`fake\(` end in a literal `(` but
         # shared a trailing `\b` with word-ending siblings -- broke on
         # the truly-empty-argument call form (`mock()`), same shape
         # already found and fixed in C (#773).
-        "test_skip": re.compile(r"\b(?:GTEST_SKIP|test\.skip|it\.skip)\b|mock\(|fake\("),
+        "test_skip": re.compile(
+            r"\b(?:GTEST_SKIP|test\.skip|it\.skip)\b|mock\(|fake\("
+            + _C_TEST_SKIPS
+            # GoogleTest's DISABLED_ names, Catch2's SKIP and hidden tags, Boost.Test, doctest, Qt Test
+            + r"|\b(?:TYPED_)?TEST(?:_[FP])?[ \t]*\([^()]{0,200}\bDISABLED_\w|\b(?:SKIP|QSKIP)[ \t]*\("
+            r"|\bTEST_CASE[ \t]*\([^()\n]{0,200}\"\[\.|\bunit_test::disabled\b|\bdoctest::skip\b"
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C++ Specifics) ---
         # auth_middleware (#3004): c's PAM/POSIX/Win32 vocabulary verbatim plus
         # the jwt-cpp verification calls.

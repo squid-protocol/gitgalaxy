@@ -551,7 +551,11 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(async|await|std::thread|spawn|tokio::spawn|mpsc::|async_trait|Future|Stream|Send|Sync)\b"
+            # #12170: starting, scheduling or awaiting work. `Send`, `Sync`, `Future` and `Stream` are bounds and types, and
+            # `Command::spawn()` (no argument) starts a program, not a task.
+            r"\basync\b|\.await\b|\bspawn(?:_blocking|_local|_scoped)?[ \t]*\((?!\s{0,40}\))|\bblock_on[ \t]*\(|\bthread::scope[ \t]*\("
+            r"|\b(?:join|try_join|select)![ \t]*[({]|\brayon::(?:join|scope)[ \t]*\(|\.(?:into_)?par_\w{1,30}[ \t]*\("
+            r"|\btime::(?:interval|interval_at)[ \t]*\(|\.join[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `html!`/`rsx!`/`view!` shared a trailing `\b` with
@@ -803,10 +807,18 @@ DEFINITION: dict[str, Any] = {
         # #9471: `pub(in path)` is the fourth restricted form (Rust reference, Visibility and privacy).
         "encapsulation": re.compile(r"\bpub\((?:crate|super|self|in[ \t]+[\w:]+)\)"),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\.subscribe\(|\.on\(|addEventListener"),
+        "listeners": re.compile(
+            r"\.subscribe\(|\.on\(|addEventListener"
+            + r"|\bpanic::set_hook[ \t]*\(|\bsignal::(?:unix::signal|ctrl_c)[ \t]*\(|\bctrlc::set_handler[ \t]*\(|\bSignals::new[ \t]*\("
+            r"|\bflag::register[ \t]*\(|\.psubscribe[ \t]*\(|\.basic_consume[ \t]*\(|\.watch[ \t]*\([^;{}\n]{0,200}\bRecursiveMode::"
+            r"|\badd_event_listener\w{0,60}[ \t]*\("
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # #11121: `#[ignore = "reason"]` is the same attribute with its reason
-        "test_skip": re.compile(r"#\[ignore(?:\]|[ \t]{0,20}=)|test\.skip\(|mock\(|fake\("),
+        "test_skip": re.compile(
+            r"#\[ignore(?:\]|[ \t]{0,20}=)|test\.skip\(|mock\(|fake\("
+            + r"|#\[cfg_attr\([^\[\]\n]{0,200},[ \t]*ignore\b"
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Rust Specifics) ---
         # auth_middleware (#3004): the credential-verification crates (bcrypt,
         # argon2), JWT decoding (signature validation), actix's extractor

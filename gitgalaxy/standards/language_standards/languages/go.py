@@ -396,6 +396,8 @@ DEFINITION: dict[str, Any] = {
             r"|select[ \t]*\{"
             # #9816: `g.Go(func() error {...})` hands work to another goroutine (errgroup, WaitGroup.Go, pools); TryGo too
             r"|(?<=[\w)\]])\.(?:Go|TryGo)[ \t]*\("
+            # #12170: a timer hands its work to the runtime. A plain channel send or receive is not a site (ruling 2026-12-26).
+             + r"|\btime\.(?:AfterFunc|NewTicker|NewTimer|Tick|After)[ \t]*\("
         ),
         # 16. ui_framework (UI / View Components)
         # Go is primarily backend; targets templates and web handlers.
@@ -816,9 +818,18 @@ DEFINITION: dict[str, Any] = {
         # 48. listeners (Event Listeners / Observers)
         # #10699: a `<-chan T` is a receive-only channel TYPE (parameter / return type), not a registration.
         # Registrations: `.On(`, `.Subscribe(`, `.SubscribeAsync(`, `signal.Notify(`, `http.HandleFunc(`.
-        "listeners": re.compile(r"\.On\(|\.Subscribe(?:Async)?\(|\bsignal\.Notify\(|\bhttp\.HandleFunc\("),
+        "listeners": re.compile(
+            r"\.On\(|\.Subscribe(?:Async)?\(|\bsignal\.Notify\(|\bhttp\.HandleFunc\("
+            + r"|\bsignal\.NotifyContext\(|\bcontext\.AfterFunc\(|\.HandleFunc\(|\.(?:QueueSubscribe|ChanSubscribe|SubscribeSync|[PS]Subscribe)\("
+            r"|\.(?:AddEventHandler|OnConfigChange)\(|\.Consume(?:WithContext)?\([^()\n]{1,200},[^()\n]{1,200},"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\bt\.Skip(?:f|Now)?\(|mock\.|gomock\."),
+        "test_skip": re.compile(
+            r"\bt\.Skip(?:f|Now)?\(|mock\.|gomock\."
+            # #12170: benchmarks, fuzz targets and testify suites skip too; Ginkgo's pending forms
+            + r"|\b(?:b|f|tb)\.Skip(?:f|Now)?\(|\.T\(\)\.Skip(?:f|Now)?\(|(?<![\w.])(?<!func )Skip\("
+            r"|(?<![\w.])(?<!func )[XP](?:It|Describe|Context|When|Specify|Entry|DescribeTable)\(|,[ \t]*Pending[ \t]*[,)]"
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Go Specifics) ---
         # auth_middleware (#3004): bcrypt's credential verification, JWT parsing
         # (which validates the signature), and the BasicAuth middleware

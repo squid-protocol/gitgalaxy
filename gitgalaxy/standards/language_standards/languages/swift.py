@@ -352,7 +352,10 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(async|await|actor|Task|TaskGroup|DispatchQueue|OperationQueue|MainActor|Sendable|isolated|nonisolated|continuation)\b"
+            # #12170: starting, scheduling or awaiting work, not a type in a signature (`Task<T, Error>`, `Sendable`, `MainActor`)
+            r"\b(?:async|await)\b|\bTask(?:\.detached|\.immediate)?[ \t]*(?:\([^()\n]{0,100}\))?[ \t]*\{|\bwith\w{0,20}TaskGroup[ \t]*\("
+            r"|\.addTask(?:UnlessCancelled)?\b|\.asyncAfter[ \t]*\(|\bTimer\.(?:scheduledTimer|publish)[ \t]*\(|\.addOperations?\b"
+            r"|\bThread\.detachNewThread\b|\bThread[ \t]*(?:\{|\([ \t]*block:)|\.concurrentPerform[ \t]*\(|[gG]roup\w{0,20}\.wait[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `@State`/`@Binding`/`@Environment` are `@`-prefixed --
@@ -565,14 +568,22 @@ DEFINITION: dict[str, Any] = {
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|fileprivate|internal)\b"),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\.onAppear\(|\.onChange\(|\.sink\(|addObserver|subscribe"),
+        "listeners": re.compile(
+            r"\.onAppear\(|\.onChange\(|\.sink\(|addObserver|subscribe"
+            + r"|\.sink[ \t]*\{|\.(?:addTarget|observe|addGestureRecognizer|setEventHandler)[ \t]*[({]"
+            r"|\.on(?:Receive|TapGesture|LongPressGesture|Disappear)[ \t]*[({]|(?<![\w.])signal[ \t]*\([ \t]*SIG(?![^()\n]{0,60}\bSIG_(?:IGN|DFL)\b)"
+            r"|\bNSSetUncaughtExceptionHandler\b|(?<![\w.])atexit[ \t]*[({]"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX: `mock\(`/`stub\(`/`fake\(`/`double\(` all end on `(`
         # (non-word), so the shared trailing \b only fired when a word
         # char immediately followed the paren -- true for most
         # single-argument calls, but never for the zero-argument form
         # (`double()`), where `)` follows instead.
-        "test_skip": re.compile(r"\bXCTSkip\b|\bmock\(|\bstub\(|\bfake\(|\bdouble\("),
+        "test_skip": re.compile(
+            r"\bXCTSkip\b|\bmock\(|\bstub\(|\bfake\(|\bdouble\("
+            + r"|\bXCTSkip(?:If|Unless)\b|@(?:Test|Suite)[ \t]*\([^\n]{0,200}\.(?:disabled|enabled)\(|(?<![\w.])x(?:it|describe|context)[ \t]*\("
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Swift Specifics) ---
         # auth_middleware (#3004): LocalAuthentication's context and policy
         # evaluation, and Sign in with Apple's controller.

@@ -144,6 +144,25 @@ _JS_REFLECTION = (
     r"|Reflect\.[A-Za-z]+)\b|\.(?:bind|call|apply)\("
 )
 
+_JS_CONCURRENCY = (
+    # #12170: the site that starts, schedules or awaits work. A type name (`Promise<T>`, `x instanceof Promise`) does none of it.
+    r"\b(?:async|await|requestAnimationFrame|requestIdleCallback|setImmediate|setTimeout|setInterval|queueMicrotask|postMessage)\b"
+    r"|\bnew[ \t]+(?:Promise|(?:Shared)?Worker)\b|\bPromise\.(?:all|allSettled|any|race|resolve|reject|withResolvers|try)\b"
+    r"|\.then\(|\.catch\("
+)
+_JS_LISTENERS = (
+    # #12170: a handler property (`socket.onmessage = fn`; `= null` takes one away), an observer started, a queue consumer
+    r"|\.on(?!ly\b|ce\b|line\b)[a-z]{3,24}[ \t]*=(?!=)(?![ \t]*(?:null|undefined)\b)"
+    r"|\.observe[ \t]*\((?![^()\n]*\)[ \t]*\{)|\.consume[ \t]*\([^()\n]{1,120},"
+)
+_JS_TEST_SKIPS = (
+    # #12170: the other skip forms of Jest, Vitest, Mocha, Playwright and node:test (`{ skip: .. }` only as a test's option)
+    r"|\b(?:test|it|describe|suite|context|specify)(?:\.\w{1,20})?\.(?:skip|skipIf|runIf|fixme)\b(?![ \t]*=)|\b(?:xtest|xcontext|xspecify)\b"
+    r"|\b(?:t|ctx|this)\.skip[ \t]*\("
+    r"|\b(?:test|it|describe)\([^\n{}]{0,200},[ \t]*\{[ \t]*skip[ \t]*:(?![ \t]*false\b)"
+)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "ES2025 / React 19 / Node 22+",
@@ -558,9 +577,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
-        "concurrency": re.compile(
-            r"\b(async|await|Promise|requestAnimationFrame|setImmediate|setTimeout|setInterval|queueMicrotask|Worker|postMessage)\b|\.then\(|\.catch\("
-        ),
+        "concurrency": re.compile(_JS_CONCURRENCY),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r'<[A-Z]\w+|className=|use(?:State|Effect|Context|Reducer|Ref|Memo|Callback|Transition)|props\.|this\.state|document\.(?:getElementById|querySelector|addEventListener)|["\']use\s+(?:client|server)["\']'
@@ -806,9 +823,10 @@ DEFINITION: dict[str, Any] = {
             + _NOT_DECL_OPENED
             + r"|\.(?:once|addListener|prependListener|prependOnceListener)[ \t]*\("
             + _NOT_DECL_OPENED
+            + _JS_LISTENERS
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe|mock|stub)\b"),
+        "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe|mock|stub)\b" + _JS_TEST_SKIPS),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---
         "lazy_evaluation": re.compile(r"\b(yield|yield\s*\*|function\s*\*)\b"),
         # #4108: tf.js spells its products camelCase (`tf.matMul`, `batchMatMul`, `einsum`, `outerProduct`).

@@ -19,6 +19,7 @@ from .._shared_patterns import (
     PY_CRYPTOGRAPHY,
     commented_keyword_statement,
 )
+from .python import _PY_CONCURRENCY, _PY_TEST_SKIPS
 
 # #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
 # One level of brackets, line-local (`_line_gates`); the mandatory comma between items keeps it linear.
@@ -255,7 +256,9 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(async|await|uasyncio|asyncio|Timer\.init|_thread|start_new_thread|allocate_lock|gather|create_task|Event|Lock)\b"
+            # #12170: as `python`, plus MicroPython's own thread start and hardware timer. `Lock` / `allocate_lock` are `sync_locks`'.
+            _PY_CONCURRENCY
+            + r"|\bstart_new_thread[ \t]*\(|\bTimer\.init\b|\b(?:tim|timer)\w{0,10}\.init[ \t]*\(|\buasyncio\.(?:run|gather|wait_for)[ \t]*\("
         ),
         # 16. ui_framework (UI / View Components)
         # Framebuffers and embedded OLED/TFT drivers.
@@ -434,7 +437,7 @@ DEFINITION: dict[str, Any] = {
         # Waiting for state broadcast via hardware IRQs or event listeners.
         "listeners": re.compile(r"\.irq\(|handler=|callback="),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip|mock\.|MagicMock)\b"),
+        "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip|mock\.|MagicMock)\b" + _PY_TEST_SKIPS),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Embedded Python Specifics) ---
         # auth_middleware (#3004): contract-level absence. Single-tenant
         # microcontroller target: no OS identity, no session, no auth framework.

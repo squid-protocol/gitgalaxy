@@ -27,7 +27,8 @@ Rules, all in decide() (pure: a snapshot in, actions out):
   * (event path) a first-attempt failure whose every failed job is infra, not code, gets its failed jobs rerun ONCE, and
     the issue says so. Infra: it lost its runner ("The hosted runner lost communication with the server", or "not
     acquired by Runner", where the job ends `cancelled` with no steps, #8673), or ci_retry.sh gave up on a network fetch
-    (its INFRASTRUCTURE annotation). A summary job (ci_digest.PARTS, ROLLUPS) over only such jobs does not count against
+    (its INFRASTRUCTURE annotation), or a checkout / toolchain setup step hung until its step timeout
+    (ci_digest.HUNG_FETCH_STEP, #12125). A summary job (ci_digest.PARTS, ROLLUPS) over only such jobs does not count against
     the rerun. A runner lost in det-mutation kept Evidence Refresh red for 38 h in Nov 2026, and one Db2 shard's driver
     download did the same in Dec 2026 (#10444): the next scheduled run was the only retry;
   * (reconcile path) a red that has stood REVERIFY_AFTER_H with newer commits on main, no run of that workflow queued or
@@ -108,8 +109,9 @@ def legs_note(failed: list[str], cancelled: list[str]) -> str:
 
 
 def infra_loss(annotations: list[str]) -> bool:
-    """True when any annotation says the runner died under the job, or a retried network fetch gave up."""
-    return any(m in a.lower() for a in annotations for m in INFRA_MARKS)
+    """True when any annotation says the runner died under the job, a retried network fetch gave up, or a fetch-only
+    step hung."""
+    return any(any(m in a.lower() for m in INFRA_MARKS) or ci_digest.HUNG_FETCH_STEP.search(a) for a in annotations)
 
 
 def rerun_wanted(attempt: int, failed_jobs: list[tuple[str, list[str]]], wf: str = "") -> bool:

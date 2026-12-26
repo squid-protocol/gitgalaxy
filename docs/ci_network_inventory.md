@@ -10,7 +10,7 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 
 | Kind | wrapped | advisory | in-tool | action | bare |
 |---|---|---|---|---|---|
-| pip | 63 | 0 | 0 | 0 | 0 |
+| pip | 64 | 0 | 0 | 0 | 0 |
 | os-packages | 1 | 0 | 0 | 0 | 0 |
 | node-packages | 4 | 0 | 0 | 0 | 0 |
 | toolchain | 1 | 0 | 0 | 0 | 0 |
@@ -18,14 +18,14 @@ it runs retries its own fetches; `action` = a marketplace action does the fetch;
 | maven-gradle | 11 | 0 | 0 | 0 | 0 |
 | git-fetch | 26 | 0 | 0 | 0 | 1 |
 | gh-download | 1 | 0 | 0 | 0 | 0 |
-| gh-api | 21 | 0 | 0 | 0 | 8 |
+| gh-api | 22 | 0 | 0 | 0 | 8 |
 | grammar | 11 | 0 | 0 | 0 | 0 |
 | artifact-upload | 0 | 15 | 0 | 28 | 0 |
 | artifact-download | 0 | 12 | 0 | 9 | 0 |
 | cache | 0 | 62 | 0 | 98 | 0 |
-| setup-toolchain | 0 | 0 | 0 | 85 | 0 |
+| setup-toolchain | 0 | 0 | 0 | 86 | 0 |
 | tool-entry | 0 | 0 | 64 | 0 | 0 |
-| **total** | 143 | 89 | 64 | 220 | 19 |
+| **total** | 145 | 89 | 64 | 221 | 19 |
 
 ## Bare steps (the shrink-only backlog)
 

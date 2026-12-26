@@ -2,7 +2,7 @@
 """The CodeQL results a pull request adds, against main's latest analysis (the step after Analyze in codeql.yml).
 
     python tests/tools/codeql_new_alerts.py --sarif DIR_OR_FILE --baseline MAIN.sarif [--files FILE ...]
-                                            [--summary PATH] [--enforce]
+                                            [--summary PATH] [--enforce] [--tool NAME] [--by-count] [--annotate]
 
 Open alerts went 34 -> 459 in five weeks while every PR's CodeQL check read "No new alerts": a PR's analysis held no
 results at all (#6719 added alerts and its SARIF has 0, main's has 405). A result counts as new when its rule, file and
@@ -13,6 +13,10 @@ changed count, so debt already on main is never blamed on it.
 --enforce exits 1 on a new error or warning, leaving out ADVISORY_RULES; every new result is still reported. It also
 exits 1 on a blind scan, under half of main's results: "no new results" from a scan that saw nothing is how this gate
 went unnoticed for weeks. Stdlib only.
+
+galaxy-scan-pr.yml runs it on GitGalaxy's own scanner, report only: `--tool "GitGalaxy Scanner" --by-count --annotate`.
+That scanner writes no line hash (GitHub adds one on upload, so only main's side has it), and it keeps a few examples per
+rule and file that differ from run to run. --by-count compares how many results of a rule a file has with main's count.
 """
 
 from __future__ import annotations
@@ -74,6 +78,20 @@ def new_results(pr: list[dict], main: list[dict], files: list[str] | None) -> li
     return out
 
 
+def new_by_count(pr: list[dict], main: list[dict], files: list[str] | None) -> list[dict]:
+    """new_results for a scanner without line hashes: a file's results of a rule beyond main's count. Which of them is the
+    new one can't be told, so the last in the file are reported."""
+    room = Counter((r["rule"], r["path"]) for r in main)
+    wanted = None if files is None else set(files)
+    out = []
+    for r in sorted(pr, key=lambda r: (r["path"], r["line"])):
+        key = (r["rule"], r["path"])
+        room[key] -= 1
+        if room[key] < 0 and (wanted is None or r["path"] in wanted):
+            out.append(r)
+    return out
+
+
 def blocking(new: list[dict]) -> list[dict]:
     """The new results that fail an enforced run."""
     return [r for r in new if r["level"] in BLOCKING_LEVELS and r["rule"] not in ADVISORY_RULES]
@@ -90,11 +108,11 @@ def load(path: Path) -> list[dict]:
     return [r for f in files for r in results(json.loads(f.read_text(encoding="utf-8")))]
 
 
-def report(new: list[dict], scanned: int, baseline: int, enforce: bool) -> str:
+def report(new: list[dict], scanned: int, baseline: int, enforce: bool, tool: str = "CodeQL") -> str:
     blocked = blocking(new)
     failing = enforce and (blocked or blind(scanned, baseline))
     verdict = "fails this PR" if failing else "reported, nothing blocks" if new else "clean"
-    lines = [f"### CodeQL: {len(new)} new result(s), {len(blocked)} blocking ({verdict})", "",
+    lines = [f"### {tool}: {len(new)} new result(s), {len(blocked)} blocking ({verdict})", "",
              f"PR analysis {scanned} results, main's {baseline}. New means not on main, in a file this PR changed.", ""]
     if blind(scanned, baseline):
         lines += [f"**This scan looks blind: {scanned} results against main's {baseline}. It can't vouch for this PR.**", ""]
@@ -115,11 +133,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--files", nargs="*", help="files the PR changed; left out, every result counts")
     p.add_argument("--summary", type=Path, help="append the report here (the job summary)")
     p.add_argument("--enforce", action="store_true", help="exit 1 on a new error or warning")
+    p.add_argument("--tool", default="CodeQL", help="the scanner's name in the report")
+    p.add_argument("--by-count", action="store_true", help="compare counts per rule and file (a scanner without line hashes)")
+    p.add_argument("--annotate", action="store_true", help="print a warning annotation on each new result's line")
     a = p.parse_args(argv)
     pr, base = load(a.sarif), load(a.baseline)
-    new = new_results(pr, base, a.files)
-    text = report(new, len(pr), len(base), a.enforce)
+    new = (new_by_count if a.by_count else new_results)(pr, base, a.files)
+    text = report(new, len(pr), len(base), a.enforce, a.tool)
     print(text)
+    if a.annotate:
+        for r in new[:50]:
+            print(f'::warning file={r["path"]},line={r["line"]},title={a.tool}::{r["rule"]} (new in this PR)')
     if a.summary:
         with a.summary.open("a", encoding="utf-8") as f:
             f.write(text)

@@ -3684,10 +3684,8 @@ id = "CALL-TS-279"
 kind = "call"
 title = "a function under a quoted key of module.exports"
 shape = "call:name"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app.ts:main -> mid.ts:add"]
-observed = ["app.ts:main -> other.ts:add"]
 [case.files]
 "app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
 "mid.ts" = "module.exports = {\n  'add': function () { return 1; },\n};\n"
@@ -3698,11 +3696,57 @@ id = "CALL-TS-280"
 kind = "call"
 title = "a member call through an export default literal that renames a function"
 shape = "call:attribute"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app.ts:main -> mid.ts:sum"]
-observed = []
 [case.files]
 "app.ts" = "import m from './mid';\nexport function main() {\n  m.add();\n}\n"
 "mid.ts" = "function sum() {\n  return 1;\n}\nexport default { add: sum };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-281"
+kind = "call"
+title = "a function under a quoted key of an export default literal"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:add"]
+[case.files]
+"app.ts" = "import m from './mid';\nexport function main() {\n  m.add();\n}\n"
+"mid.ts" = "export default { 'add': function () { return 1; } };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-282"
+kind = "call"
+title = "a method under a quoted key of module.exports"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:add"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "module.exports = {\n  'add'() { return 1; },\n};\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-283"
+kind = "call"
+title = "a quoted key of module.exports renames a function"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:sum"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "function sum() {\n  return 1;\n}\nmodule.exports = { 'add': sum };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-284"
+kind = "call"
+title = "the export default literal wins over a named export of the same name"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:sum"]
+[case.files]
+"app.ts" = "import m from './mid';\nexport function main() {\n  m.add();\n}\n"
+"mid.ts" = "function sum() {\n  return 1;\n}\nexport function add() {\n  return 2;\n}\nexport default { add: sum };\n"
 "other.ts" = "export function add() {\n  return 1;\n}\n"

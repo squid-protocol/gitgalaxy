@@ -1,0 +1,90 @@
+name: GitGalaxy Scanner (PR report)
+
+# GitGalaxy's own scanner ran only in gitgalaxy.yml's daily job on main, so its findings were first seen after the merge
+# (92 open on 2026-12-25). This reports the ones a pull request adds: warning annotations and the job summary.
+# Report only (owner 2026-12-25): it never fails a PR. Blocking waits for a measured false alarm rate; to turn it on, add
+# --enforce below and drop the continue-on-error lines.
+#
+# It runs the same released scanner and config as the daily job, so both sides of the comparison come from one version.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+    # the paths .galaxyscope.yaml's SARIF_IGNORED_PATHS leaves in
+    paths:
+      - "gitgalaxy/**/*.py"
+      - "scripts/**/*.py"
+      - "!gitgalaxy/standards/**"
+      - "!gitgalaxy/security/**"
+      - "!gitgalaxy/tools/**"
+      - ".galaxyscope.yaml"
+      - ".github/workflows/galaxy-scan-pr.yml"
+      - "tests/tools/codeql_new_alerts.py"  # the report step runs it
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  report:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}  # #5104: draft PRs skip heavy CI
+    name: GitGalaxy Scanner (report only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+      security-events: read  # main's latest analysis
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the released scanner (hash-pinned, as the daily report does)
+        continue-on-error: true
+        id: install
+        run: |
+          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r templates/requirements/full.txt
+
+      - name: Scan
+        id: scan
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        env:
+          GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"
+        run: galaxyscope . --config .galaxyscope.yaml --sarif-only --output "$RUNNER_TEMP/pr.json"
+
+      - name: Report the findings this PR adds
+        if: steps.scan.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          id=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/code-scanning/analyses?ref=refs/heads/main&tool_name=GitGalaxy%20Scanner&per_page=1" --jq '.[0].id')
+          CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/code-scanning/analyses/$id" -H "Accept: application/sarif+json" > "$RUNNER_TEMP/main.sarif"
+          changed=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
+          mapfile -t files <<< "$changed"
+          python3 tests/tools/codeql_new_alerts.py --sarif "$RUNNER_TEMP/pr_sarif.json" --baseline "$RUNNER_TEMP/main.sarif" \
+            --tool "GitGalaxy Scanner" --by-count --annotate --summary "$GITHUB_STEP_SUMMARY" --files "${files[@]}"
+
+      - name: Say so when the scan or the report broke
+        if: always()
+        env:
+          OUTCOMES: ${{ steps.install.outcome }}/${{ steps.scan.outcome }}
+        run: |
+          if [ "$OUTCOMES" != "success/success" ]; then
+            echo "::warning title=GitGalaxy Scanner::did not run on this PR (install/scan: $OUTCOMES)"
+          fi

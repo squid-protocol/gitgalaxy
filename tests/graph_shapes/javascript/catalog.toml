@@ -3211,10 +3211,8 @@ id = "CALL-JS-197"
 kind = "call"
 title = "a function under a quoted key of module.exports"
 shape = "call:name"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app.js:main -> mid.js:add"]
-observed = ["app.js:main -> other.js:add"]
 [case.files]
 "app.js" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
 "mid.js" = "module.exports = {\n  'add': function () { return 1; },\n};\n"
@@ -3225,11 +3223,57 @@ id = "CALL-JS-198"
 kind = "call"
 title = "a member call through an export default literal that renames a function"
 shape = "call:attribute"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app.js:main -> mid.js:sum"]
-observed = []
 [case.files]
 "app.js" = "import m from './mid';\nexport function main() {\n  m.add();\n}\n"
 "mid.js" = "function sum() {\n  return 1;\n}\nexport default { add: sum };\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-199"
+kind = "call"
+title = "a function under a quoted key of an export default literal"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js:main -> mid.js:add"]
+[case.files]
+"app.js" = "import m from './mid';\nexport function main() {\n  m.add();\n}\n"
+"mid.js" = "export default { 'add': function () { return 1; } };\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-200"
+kind = "call"
+title = "a method under a quoted key of module.exports"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> mid.js:add"]
+[case.files]
+"app.js" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.js" = "module.exports = {\n  'add'() { return 1; },\n};\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-201"
+kind = "call"
+title = "a quoted key of module.exports renames a function"
+shape = "call:name"
+status = "supported"
+expect = ["app.js:main -> mid.js:sum"]
+[case.files]
+"app.js" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.js" = "function sum() {\n  return 1;\n}\nmodule.exports = { 'add': sum };\n"
+"other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-202"
+kind = "call"
+title = "the export default literal wins over a named export of the same name"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js:main -> mid.js:sum"]
+[case.files]
+"app.js" = "import m from './mid';\nexport function main() {\n  m.add();\n}\n"
+"mid.js" = "function sum() {\n  return 1;\n}\nexport function add() {\n  return 2;\n}\nexport default { add: sum };\n"
 "other.js" = "export function add() {\n  return 1;\n}\n"

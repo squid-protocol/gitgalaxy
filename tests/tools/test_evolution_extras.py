@@ -116,7 +116,7 @@ def test_repair_radius_detects_call_neighbourhood_clustering(tmp_path: Path) -> 
         "f1": {"funcs": [("a.c", "caller_fn")]},
         "f2": {"funcs": [("a.c", "callee_fn")]},
     }
-    rad = EE.repair_radius([("f1", "c1"), ("f2", "c1")], diff, db)
+    rad = EE.repair_radius([("f1", "c1"), ("f2", "c1")], diff, {"c1": 1}, [(1, str(db))])
     assert rad is not None
     assert rad["measured"] == 2
     assert rad["outside_set"] == 2
@@ -125,6 +125,71 @@ def test_repair_radius_detects_call_neighbourhood_clustering(tmp_path: Path) -> 
     assert rad["either1"]["lo"] <= rad["either1"]["ratio"] <= rad["either1"]["hi"]
     assert rad["callers1"] is not None and rad["callers1"]["ratio"] > 1.5
     assert rad["callees1"] is not None and rad["callees1"]["ratio"] > 1.5
+
+
+def _scan(path: Path, funcs: list[str], calls: list[tuple[str, str]]) -> str:
+    """A one-file scan DB: equal-size functions `funcs` in a.c and the call edges `calls`."""
+    con = sqlite3.connect(path)
+    con.executescript(
+        """
+        CREATE TABLE file_data(id INTEGER PRIMARY KEY, file_path TEXT);
+        CREATE TABLE function_data(id INTEGER PRIMARY KEY, file_id INTEGER, func_name TEXT, loc INTEGER);
+        CREATE TABLE fcall_data(src_func_id INTEGER, dst_func_id INTEGER, kind TEXT, candidates INTEGER);
+        INSERT INTO file_data VALUES (1, 'a.c');
+        """
+    )
+    ids = {fn: i for i, fn in enumerate(funcs, 1)}
+    con.executemany("INSERT INTO function_data VALUES (?, 1, ?, 20)", [(i, fn) for fn, i in ids.items()])
+    con.executemany("INSERT INTO fcall_data VALUES (?, ?, 'call', 1)", [(ids[a], ids[b]) for a, b in calls])
+    con.commit()
+    con.close()
+    return str(path)
+
+
+def _touch(*names: str) -> dict[str, list[tuple[str, str]]]:
+    return {"funcs": [("a.c", n) for n in names]}
+
+
+def test_repair_radius_chance_allows_for_every_function_a_fix_touches(tmp_path: Path) -> None:
+    # near: n1. One fix touches n1 and p1; the peers of each are the other four of n1, p1..p4 (cause is excluded).
+    db = _scan(tmp_path / "s.db", ["cause", "n1", "p1", "p2", "p3", "p4"], [("n1", "cause")])
+    rad = EE.repair_radius([("f", "c")], {"c": _touch("cause"), "f": _touch("n1", "p1")}, {"c": 1}, [(1, db)])
+    assert rad is not None
+    # n1's peers hold no near function (0/4), p1's hold n1 (1/4): chance of any = 1/4, observed 1.
+    assert rad["either1"]["ratio"] == 4.0
+    # Two far functions, each with one near peer of four: chance of any = 1 - (3/4)^2 = 7/16, not 1/4.
+    pairs = [("f", "c"), ("g", "c")]
+    diff = {"c": _touch("cause"), "f": _touch("n1", "p1"), "g": _touch("p1", "p2")}
+    rad = EE.repair_radius(pairs, diff, {"c": 1}, [(1, db)])
+    assert rad is not None and rad["either1"]["ratio"] == round(1 / (1 / 4 + 7 / 16), 3)
+
+
+def test_repair_radius_two_calls_is_a_chain_not_a_shared_caller(tmp_path: Path) -> None:
+    funcs = ["cause", "up", "up2", "sibling", "p1", "p2"]
+    db = _scan(tmp_path / "s.db", funcs, [("up", "cause"), ("up2", "up"), ("up", "sibling")])
+    diff = {"c": _touch("cause"), "chain": _touch("up2"), "shared": _touch("sibling")}
+    chain = EE.repair_radius([("chain", "c")], diff, {"c": 1}, [(1, db)])
+    shared = EE.repair_radius([("shared", "c")], diff, {"c": 1}, [(1, db)])
+    assert chain is not None and chain["either2"]["ratio"] > 1.0
+    assert shared is not None and shared["either2"]["ratio"] == 0.0
+
+
+def test_repair_radius_reads_each_cause_at_the_first_scan_after_it_and_drops_sweeps(tmp_path: Path) -> None:
+    funcs = ["cause", "n1", "p1", "p2"]
+    old = _scan(tmp_path / "old.db", funcs, [("n1", "cause")])
+    new = _scan(tmp_path / "new.db", funcs, [("p1", "cause")])  # by the later scan n1 no longer calls cause
+    many = [f"m{i}" for i in range(EE.MAX_CAUSE_FUNCS + 1)]
+    diff = {"early": _touch("cause"), "late": _touch("cause"), "sweep": _touch(*many), "f": _touch("n1")}
+    times = {"early": 5, "late": 15, "sweep": 5}
+    scans = [(20, new), (10, old)]  # order in the manifest does not matter
+    early = EE.repair_radius([("f", "early")], diff, times, scans)
+    late = EE.repair_radius([("f", "late")], diff, times, scans)
+    assert early is not None and early["scans_used"] == 1 and early["callers1"] is None  # n1 near, no near peer
+    assert late is not None and late["callers1"]["ratio"] == 0.0
+    both = EE.repair_radius([("f", "early"), ("f", "late"), ("f", "sweep")], diff, times, scans)
+    assert both is not None
+    assert (both["measured"], both["scans_used"], both["sweeps_dropped"]) == (2, 2, 1)
+    assert EE.repair_radius([("f", "late")], diff, times, [(10, old)]) is None  # cause after the last scan
 
 
 def test_gif_embedding_and_soft_fail(tmp_path: Path) -> None:

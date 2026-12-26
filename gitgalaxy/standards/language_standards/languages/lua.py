@@ -191,7 +191,7 @@ DEFINITION: dict[str, Any] = {
             r"(?:^|;|\bthen\b|\bdo\b|\belse\b|\brepeat\b|\))[ \t]*(?!local\b)"
             r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*"
             r"(?:[ \t]*,[ \t]*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*)*"
-            r"[ \t]*=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            r"[ \t]*=(?![=])(?![^\n(]{0,300},[ \t]*(?m:$))"
             r"|\btable\.(?:insert|remove|move|sort)\b(?=[ \t]*[({])",
             re.M,
         ),

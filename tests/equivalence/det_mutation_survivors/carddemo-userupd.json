@@ -2770,18 +2770,6 @@
    ]
   },
   {
-   "id": "9911412e65",
-   "op": "CON",
-   "line": 256,
-   "before": "private final Field f148_CURTIMEH = Field.alphanumeric(s_COUSR2AI, 152, 1, false);",
-   "after": "private final Field f148_CURTIMEH = Field.alphanumeric(s_COUSR2AI, 153, 1, false);",
-   "verdict": "equivalent",
-   "reason": "every SEND MAP follows MOVE LOW-VALUES TO COUSR2AO or RECEIVE MAP's clear of COUSR2AI (the same storage), and COUSR02C writes no attribute, colour or highlight byte but ERRMSGC; CURTIMEH read one byte on (CURTIMEV): both low-values, so subfields sends no highlight either way",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "f121131660",
    "op": "CON",
    "line": 258,
@@ -2899,19 +2887,6 @@
    "reason": "BMS field declaration unobservable: field_observability: map attribute USRTYPEH: SEND MAP reads its first byte only, and the mutant keeps it",
    "tried": [
     "solver-unobservable"
-   ]
-  },
-  {
-   "id": "121a01e96d",
-   "op": "CON",
-   "line": 273,
-   "before": "private final Field f182_ERRMSGC = Field.alphanumeric(s_COUSR2AI, 257, 1, false);",
-   "after": "private final Field f182_ERRMSGC = Field.alphanumeric(s_COUSR2AI, 258, 1, false);",
-   "verdict": "equivalent",
-   "reason": "BMS field attribute descriptor: field descriptor for symbolic attribute/flag bytes; SEND MAP reads only the first byte or value is never inspected",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
    ]
   },
   {
@@ -3038,19 +3013,6 @@
    "reason": "BMS field declaration unobservable: field_observability: DFHAID: every key press matches the same EIBAID comparisons with DFHNULL at (0, 2) as without (EIBAID is compared only with DFHENTER, DFHPF12, DFHPF3, DFHPF4, DFHPF5)",
    "tried": [
     "solver-unobservable"
-   ]
-  },
-  {
-   "id": "e593b2c4d6",
-   "op": "CON",
-   "line": 298,
-   "before": "private final Field f242_DFHENTER = Field.alphanumeric(s_DFHAID, 1, 1, false);",
-   "after": "private final Field f242_DFHENTER = Field.alphanumeric(s_DFHAID, 2, 1, false);",
-   "verdict": "equivalent",
-   "reason": "BMS field attribute descriptor: field descriptor for symbolic attribute/flag bytes; SEND MAP reads only the first byte or value is never inspected",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
    ]
   },
   {
@@ -5060,19 +5022,6 @@
    ]
   },
   {
-   "id": "d54c76ddc1",
-   "op": "DEL",
-   "line": 530,
-   "before": "System.arraycopy(IMAGE_s_COUSR2AI, 0, s_COUSR2AI.bytes, 0, IMAGE_s_COUSR2AI.length);",
-   "after": "/* System.arraycopy(IMAGE_s_COUSR2AI, 0, s_COUSR2AI.bytes, 0, IMAGE_s_COUSR2AI.length); */",
-   "verdict": "equivalent",
-   "reason": "initialState() field initialization: field is overwritten before use or never referenced in subsequent logic",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
    "id": "09d39fb3a2",
    "op": "DEL",
    "line": 531,
@@ -6341,32 +6290,6 @@
    "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
    "verdict": "unreachable",
    "reason": "handleLink is the LINKed-program facade and lastLinkBytes its raw-area answer; COUSR02C is a terminal transaction (the case enters by handleTransaction), so neither is called",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "67c9229a9f",
-   "op": "DEL",
-   "line": 713,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "/* lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null; */",
-   "verdict": "unreachable",
-   "reason": "handleLink facade: COUSR02C is a CICS terminal transaction entered via handleTransaction, so handleLink is never invoked",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "f1cff3b103",
-   "op": "ROR",
-   "line": 713,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() && left == null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "handleLink facade: COUSR02C is a CICS terminal transaction entered via handleTransaction, so handleLink is never invoked",
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"

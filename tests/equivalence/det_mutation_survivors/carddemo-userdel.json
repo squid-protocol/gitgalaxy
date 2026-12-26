@@ -2987,19 +2987,6 @@
    ]
   },
   {
-   "id": "3add44df13",
-   "op": "CON",
-   "line": 267,
-   "before": "private final Field f170_ERRMSGC = Field.alphanumeric(s_COUSR3AI, 242, 1, false);",
-   "after": "private final Field f170_ERRMSGC = Field.alphanumeric(s_COUSR3AI, 242, 2, false);",
-   "verdict": "equivalent",
-   "reason": "BMS symbolic layout descriptor at line 267: field descriptor for symbolic storage location that COUSR03C never reads or whose offset and length are fixed by the copybook",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "ff7f751db2",
    "op": "CON",
    "line": 267,
@@ -6639,32 +6626,6 @@
    "line": 705,
    "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
    "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "handleLink is the LINKed-program facade and lastLinkBytes its raw-area answer; COUSR03C is a terminal transaction (the case enters by handleTransaction), so neither is called",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "6503b24f34",
-   "op": "DEL",
-   "line": 705,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "/* lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null; */",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 705: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-lookup-valid-user",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "9b3bc9ba28",
-   "op": "ROR",
-   "line": 705,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() && left == null ? java.util.Arrays.copyOf(left, left.length) : null;",
    "verdict": "unreachable",
    "reason": "handleLink is the LINKed-program facade and lastLinkBytes its raw-area answer; COUSR03C is a terminal transaction (the case enters by handleTransaction), so neither is called",
    "tried": [

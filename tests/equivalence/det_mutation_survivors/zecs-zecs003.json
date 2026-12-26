@@ -4949,7 +4949,7 @@
    "before": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f79_WEB_METHOD).intValue(), Cobol.text(f102_WEB_PATH, CS), BigDecimal.valueOf(f80_WEB_PATH_LENGTH).intValue(), Cobol.text(pack_f13_CLEAR_ALL(), CS), BigDecimal.valueOf(f4_SEVEN).intValue(), null, 0, Cobol.text(f120_ZF_MEDIA, CS), BigDecimal.valueOf(f103_CONVERSE_LENGTH).intValue(), BigDecimal.valueOf(f100_WEB_STATUS_LENGTH).intValue(), CS);",
    "after": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f79_WEB_METHOD).intValue(), Cobol.text(f102_WEB_PATH, CS), BigDecimal.valueOf(f80_WEB_PATH_LENGTH).intValue(), Cobol.text(pack_f13_CLEAR_ALL(), CS), BigDecimal.valueOf(f4_SEVEN).intValue(), null, 1, Cobol.text(f120_ZF_MEDIA, CS), BigDecimal.valueOf(f103_CONVERSE_LENGTH).intValue(), BigDecimal.valueOf(f100_WEB_STATUS_LENGTH).intValue(), CS);",
    "verdict": "equivalent",
-   "reason": "The changed argument is FROMLENGTH of a WEB CONVERSE with no FROM (null); the runtime reads it only when FROM is given.",
+   "reason": "ZECS003's WEB CONVERSE (7200-WEB-CONVERSE) codes neither FROM nor FROMLENGTH: the request has no body, so the length the port passes beside a null FROM is not an operand of the program's command and describes no data",
    "tried": [
     "probe-0",
     "probe-1"

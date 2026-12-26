@@ -18,8 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_string_mask_default import _hits
 from test_string_mask_planned_debt_9640 import PROBES, T
 
+from gitgalaxy.standards import string_evidence as se
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
-from gitgalaxy.standards.string_evidence import STRING_MASKED_LANGS
 
 OWNER = "@author joe"
 SPEC = "[audit]"
@@ -88,7 +88,7 @@ def test_every_masked_language_with_a_rule_has_a_probe():
     for family in ("ownership", "spec_exposure"):
         masked = {
             lang
-            for lang in STRING_MASKED_LANGS
+            for lang in se.STRING_MASKED_LANGS
             if lang in LANGUAGE_DEFINITIONS and (LANGUAGE_DEFINITIONS[lang].get("rules") or {}).get(family) is not None
         }
         assert masked - set(PROBES) == set()
@@ -100,6 +100,6 @@ def test_the_unmasked_languages_with_the_rule_are_the_known_gaps(family):
     unmasked = {
         lang
         for lang, d in LANGUAGE_DEFINITIONS.items()
-        if lang not in STRING_MASKED_LANGS and (d.get("rules") or {}).get(family) is not None
+        if lang not in se.STRING_MASKED_LANGS and (d.get("rules") or {}).get(family) is not None
     }
     assert unmasked == UNMASKED_GAPS

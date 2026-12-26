@@ -758,7 +758,7 @@ class DartOracle(TreeSitterOracle):
 
     def __init__(self, spec: Spec) -> None:
         super().__init__(spec)
-        self.families = (fts.Family(*_DART_TEST_FAMILY), fts.Family(*fts._FREEZE_FAMILY))
+        self.families += (fts.Family(*_DART_TEST_FAMILY), fts.Family(*fts._FREEZE_FAMILY))
 
     def index(self, text: str) -> dict:
         if self._parser is None:

@@ -151,9 +151,9 @@ def prompt(case: dict[str, Any], src: list[str], gaps: list[dict[str, Any]], hin
         "```",
     ]
     if hints:
-        parts += ["", "## Mistakes no current input exposes: small changes to the Java port that every run still "
+        parts += ["", ("## Mistakes no current input exposes: small changes to the Java port that every run still "
                   "passes. An input on which the original and the changed code behave differently kills one; name "
-                  "the ids you aim at in `targets`.",
+                  "the ids you aim at in `targets`."),
                   *[f"- {'`' + h['id'] + '` ' if h.get('id') else ''}{h['file']}:{h['line']}: `{h['before']}` -> `{h['after']}`"
                     for h in hints[:40]]]  # fmt: skip
     if oracle_notes:
@@ -164,10 +164,12 @@ def prompt(case: dict[str, Any], src: list[str], gaps: list[dict[str, Any]], hin
         "",
         "## Answer",
         fmt,
-        "Propose at most 8 inputs, each aimed at one or more of the branches or mistakes above. If you conclude that a branch "
-        "cannot be reached through this program (for example because the program always passes a fixed length), "
-        'say so instead of proposing an input for it: {"name": "unreachable", "targets": [...], "why": '
-        '"..."}. Answer with one JSON array in a ```json block and nothing else.',
+        (
+            "Propose at most 8 inputs, each aimed at one or more of the branches or mistakes above. If you conclude that a branch "
+            "cannot be reached through this program (for example because the program always passes a fixed length), "
+            'say so instead of proposing an input for it: {"name": "unreachable", "targets": [...], "why": '
+            '"..."}. Answer with one JSON array in a ```json block and nothing else.'
+        ),
     ]
     return "\n".join(parts) + "\n"
 
@@ -577,8 +579,8 @@ def report_md(r: dict[str, Any]) -> str:
         lines.append(f"| {p['round']} | `{p['name']}` | {p['verdict']} | {', '.join(p.get('covers') or []) or '-'} "
                      f"| {str(detail).replace('|', '/')[:160]} |")  # fmt: skip
     if r["unreached"]:
-        lines += ["", "## Still unreached", "", "Each is unreachable through the program, behind an oracle that "
-                  "refuses (only a z/OS run settles it, #4050), or a case for another round.", "",
+        lines += ["", "## Still unreached", "", ("Each is unreachable through the program, behind an oracle that "
+                  "refuses (only a z/OS run settles it, #4050), or a case for another round."), "",
                   *[f"- `{k}`" for k in r["unreached"]]]  # fmt: skip
     return "\n".join(lines) + "\n"
 
@@ -769,9 +771,11 @@ def batch_prompt(case: dict[str, Any], src: list[str], inputs: dict[str, Any], t
         "program runs on your records, and whatever it writes is the expected result.",
         "",
         "## Mistakes the current data does not expose",
-        "Each is a small change to the program's Java port that still gives the same output on today's data. A "
-        "record that makes the original and the changed code behave differently exposes it (a boundary value, an "
-        "equal date, a digit 9, a record that takes another path).",
+        (
+            "Each is a small change to the program's Java port that still gives the same output on today's data. A "
+            "record that makes the original and the changed code behave differently exposes it (a boundary value, an "
+            "equal date, a digit 9, a record that takes another path)."
+        ),
         *[f"- `{t['id']}` {t['file']}:{t['line']}: `{t['before']}` -> `{t['after']}`" for t in targets[:30]],
     ]
     if gaps:
@@ -783,12 +787,14 @@ def batch_prompt(case: dict[str, Any], src: list[str], inputs: dict[str, Any], t
     parts += [
         "",
         "## Answer",
-        'Each proposal is one new record: {"name": "kebab-case-name", "dataset": DD, "based_on": the number '
-        'of an existing record of that dataset to copy, "set": {FIELD: new value, ...}, "targets": [mutant ids '
-        'or branches], "why": "one sentence"}. Change only DISPLAY fields; in a keyed dataset give the record a '
-        "key no other record has. Every record goes into the same run: a record that makes the program ABEND ends "
-        "the run for all the others and is rejected -- aim at paths the run continues through. At most 8 "
-        "proposals, in one JSON array in a ```json block, nothing else.",
+        (
+            'Each proposal is one new record: {"name": "kebab-case-name", "dataset": DD, "based_on": the number '
+            'of an existing record of that dataset to copy, "set": {FIELD: new value, ...}, "targets": [mutant ids '
+            'or branches], "why": "one sentence"}. Change only DISPLAY fields; in a keyed dataset give the record a '
+            "key no other record has. Every record goes into the same run: a record that makes the program ABEND ends "
+            "the run for all the others and is rejected -- aim at paths the run continues through. At most 8 "
+            "proposals, in one JSON array in a ```json block, nothing else."
+        ),
     ]
     return "\n".join(parts) + "\n"
 

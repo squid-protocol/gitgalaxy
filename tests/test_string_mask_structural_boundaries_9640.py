@@ -21,8 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_string_mask_default import _hits
 from test_string_mask_planned_debt_9640 import PROBES, T
 
+from gitgalaxy.standards import string_evidence as se
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
-from gitgalaxy.standards.string_evidence import STRING_MASKED_LANGS
 
 FAMILY = "structural_boundaries"
 
@@ -110,11 +110,11 @@ def test_a_boundary_keyword_in_a_string_is_not_a_hit_but_bare_code_is(lang):
 
 
 def test_every_masked_language_with_the_rule_has_a_probe():
-    masked = {lang for lang in STRING_MASKED_LANGS if lang in LANGUAGE_DEFINITIONS and _has_rule(lang)}
+    masked = {lang for lang in se.STRING_MASKED_LANGS if lang in LANGUAGE_DEFINITIONS and _has_rule(lang)}
     assert masked - set(PROBES) == set()
     assert set(PROBE_OVERRIDES) <= masked
 
 
 def test_the_unmasked_languages_with_the_rule_are_the_known_gaps():
-    unmasked = {lang for lang in LANGUAGE_DEFINITIONS if lang not in STRING_MASKED_LANGS and _has_rule(lang)}
+    unmasked = {lang for lang in LANGUAGE_DEFINITIONS if lang not in se.STRING_MASKED_LANGS and _has_rule(lang)}
     assert unmasked == UNMASKED_GAPS

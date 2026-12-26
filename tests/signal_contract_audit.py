@@ -214,8 +214,10 @@ def render() -> str:
             "",
             "## Owner rulings on edge cases",
             "",
-            "Each ruling reads its row's sentence on a case the sentence leaves to judgment; none widens or "
-            "narrows it. A rule that counts against a ruling is a rule bug, filed like any other contradiction.",
+            (
+                "Each ruling reads its row's sentence on a case the sentence leaves to judgment; none widens or "
+                "narrows it. A rule that counts against a ruling is a rule bug, filed like any other contradiction."
+            ),
             "",
         ]
         for n, c in ruled:

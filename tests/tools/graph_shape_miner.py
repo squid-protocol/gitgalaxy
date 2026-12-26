@@ -6206,7 +6206,6 @@ def batch_shapes(source: bytes) -> list[Shape]:
         if re.match(r"[ \t]*:[A-Za-z_]", line):
             labelled = True
             continue
-        depth = blocks
         line = _BAT_FOR_SET.sub(r"\1 \2 ", line)
         for segment, chained, change in _bat_segments(line):
             depth = max(blocks + change, 0)
@@ -6865,8 +6864,8 @@ _ZS_STATE_ACTION = re.compile(
 _ZS_NOT_CALLS = frozenset("if while until for foreach switch return new states light offset random".split())
 # `void Name(`, `override int Name(`, `Array<int> Name(`: a type before the name makes it a declaration.
 _ZS_DECLARATION = re.compile(
-    r"(?:^|[{};])[ \t]*(?:(?!(?:return|else|case|do)\b)[A-Za-z_][\w.]*(?:\([^()\n]*\))?(?:<[^;(){}\n]*>)?"
-    r"(?:[ \t]*,[ \t]*|[ \t]+))+$",
+    r"(?:^|[{};])[ \t]*(?:(?!(?:return|else|case|do)\b)[A-Za-z_][\w.]*+(?:\([^()\n]*\))?+(?:<[^;(){}\n]*>)?+"
+    r"(?:[ \t]*,[ \t]*|[ \t]+))++$",
     re.I,
 )
 

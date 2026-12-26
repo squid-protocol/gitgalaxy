@@ -198,7 +198,7 @@ def system_ladder(
     wired_list: list[str] = []
     ahead: list[str] = []
     apart = {"S2": 0, "S3": 0, "S4": 0, "S5": 0}
-    from_s4 = 0
+    from_s1 = from_s4 = 0
     of, denominator = n, "all jobs"
     if n is not None and classes is not None and wired_keys is not None and not isinstance(wired, int):
         op: dict[str, str] = classes.get("operating_keys") or {}

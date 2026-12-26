@@ -5173,12 +5173,12 @@ def _default_arg_spans(text: str) -> list[tuple[int, int]]:
                 angle = max(angle - 1, 0)
             elif ch == "=" and not angle and text[i - 1] not in "=!<>" and text[i + 1 : i + 2] != "=":
                 start = i
-        elif depth == 1 and ch == "," and start >= 0 and not angle:
+        elif depth == 1 and ch == "," and not angle:
             spans.append((start, i))
             start = -1
-        elif depth == 1 and start >= 0 and ch == "<":
+        elif depth == 1 and ch == "<":
             angle += 1
-        elif depth == 1 and start >= 0 and ch == ">" and angle:
+        elif depth == 1 and ch == ">" and angle:
             angle -= 1
         elif ch == ";" and depth == 0:
             return spans

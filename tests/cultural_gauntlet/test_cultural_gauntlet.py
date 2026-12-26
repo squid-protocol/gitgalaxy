@@ -389,8 +389,8 @@ def test_the_collation_static_group_holds_3822s_contract(engine):
     heap = {**sources, "service/CustbatService.java": "public List<CustRec> readAllCustFile() {\n"
                                                         "        return custRecRepository.findAll();"}  # fmt: skip
     assert cg.collation_static_diffs(heap, [], engine, "cp277") == [
-        "CustbatService.readAllCustFile: `return custRecRepository.findAll();` has no ORDER BY -- a sequential READ "
-        "of the KSDS returns its records in key order (cp277 bytes, CUST_KEY_SORT)",
+        ("CustbatService.readAllCustFile: `return custRecRepository.findAll();` has no ORDER BY -- a sequential READ "
+        "of the KSDS returns its records in key order (cp277 bytes, CUST_KEY_SORT)"),
         "CUSTCICS port ticket: no key-order rule (#3822)"]  # fmt: skip
 
 

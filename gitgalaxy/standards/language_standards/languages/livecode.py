@@ -138,7 +138,7 @@ DEFINITION: dict[str, Any] = {
         # not rescanned per character: linear, same matches
         "args": re.compile(
             r"^[ \t]*(?:"
-            r"(?:private[ \t]+|public[ \t]+)?(?:on|command|function|getprop|setprop)[ \t]+[a-zA-Z0-9_-]+[ \t]+((?:(?!--|//|#|/\*)[^ \t\r\n])(?:(?![ \t]*+(?:--|//|#|/\*|\r|\n|$))[ \t]*+[^ \t\r\n])*+)(?=[ \t]*(?:--|//|#|/\*|\r|\n|$))"
+            r"(?:private[ \t]+|public[ \t]+)?(?:on|command|function|getprop|setprop)[ \t]+[a-zA-Z0-9_-]+[ \t]+((?:(?!--|//|#|/\*)[^ \t\r\n])(?:(?![ \t]*+(?:--|//|#|/\*))[ \t]*+[^ \t\r\n])*+)(?=[ \t]*(?:--|//|#|/\*|\r|\n|$))"
             r"|"
             r"(?:public[ \t]+|private[ \t]+)?handler[ \t]+(?!type[ \t])[a-zA-Z_][a-zA-Z0-9_]*[ \t]*\(([^)\r\n]+)\)"
             r")",

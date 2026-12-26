@@ -79,18 +79,23 @@ def test_the_driver_leaves_an_unlock_alone():
 class _AbendCics(_RbaCics):
     SIZES = {**_RbaCics.SIZES}
 
-    def __init__(self, handle_abend):
+    def __init__(self):
         super().__init__()
-        self.handle_abend = handle_abend
         self.g.jump = lambda target: f"return GOTO | {target};"
         self.g.tmpname = lambda p: f"{p}7"
 
 
+def _abend_cics(handle_abend: bool):
+    cics = _AbendCics()
+    cics.handle_abend = handle_abend  # as program._translate sets it
+    return cics
+
+
 def test_a_det_port_checks_for_the_exit_after_a_file_command_in_a_handle_abend_program():
     cmd = "STARTBR DATASET('EPSMORTF') RIDFLD(RID) RBA EQUAL RESP(R)"
-    plain = _AbendCics(False).command(cmd, "")
+    plain = _abend_cics(False).command(cmd, "")
     assert not any("abendExit" in ln for ln in plain)
-    lines = _AbendCics(True).command(cmd, "")
+    lines = _abend_cics(True).command(cmd, "")
     assert lines[-3:] == [
         "String exit7 = task.abendExit();",
         "if (exit7 != null) return GOTO | paragraph(exit7);",
@@ -100,7 +105,7 @@ def test_a_det_port_checks_for_the_exit_after_a_file_command_in_a_handle_abend_p
 
 
 def test_a_det_port_checks_only_file_commands():
-    lines = _AbendCics(True).command("ASKTIME", "")
+    lines = _abend_cics(True).command("ASKTIME", "")
     assert not any("abendExit" in ln for ln in lines)
 
 

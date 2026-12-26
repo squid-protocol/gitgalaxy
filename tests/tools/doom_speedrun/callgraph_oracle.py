@@ -324,15 +324,53 @@ def _unescaped_quotes(raw):
     return text.count(b'"')
 
 
-class Body:
+class _CallView:
+    """What a function body's two readings share: the calls found (name -> shape of the first call), the other names it
+    mentions, and how a call is read out of plain text."""
+
+    def __init__(self, node):
+        self.node = node
+        self.calls, self.refs, self.preproc, self.text_only, self.types = {}, set(), [], [], set()
+        self.broken = False  # an ERROR node inside: tree-sitter may have closed the body early
+
+    def _literal_calls(self, text):
+        for suffix in LITERAL_SUFFIX.findall(text):
+            if suffix:
+                self.calls.setdefault('operator""' + suffix, "unparsed")
+
+    def _text_calls(self, raw):
+        self._literal_calls(decode_bytes(raw))
+        text = STRIP.sub(" ", decode_bytes(raw))
+        for m in TEXT_CALL.finditer(text):
+            name = "~" + m.group(1) if m.group(1) else m.group(2)
+            if m.group(2) and _declares_local(text, m.start(2)):
+                continue
+            if name not in KEYWORDS:
+                self.calls.setdefault(name, "unparsed")
+
+    def presence(self, name):
+        """How ``name`` appears in the body: ``call:<shape>``, ``function-pointer``, ``type`` (a C++ constructor),
+        ``macro``, ``comment/string`` or None."""
+        if name in self.calls:
+            return "call:" + self.calls[name]
+        if name in self.refs:
+            return "function-pointer"
+        if name in self.types:
+            return "type"
+        if any(_word_in(name, t) for t in self.preproc):
+            return "macro"
+        if any(_word_in(name, t) for t in self.text_only):
+            return "comment/string"
+        return None
+
+
+class Body(_CallView):
     """One function body: its calls (name -> shape of the first call), other identifier references, preprocessor and
     comment/literal text."""
 
     def __init__(self, node, classes=None):
-        self.node = node
-        self.calls, self.refs, self.preproc, self.text_only, self.types = {}, set(), [], [], set()
+        super().__init__(node)
         self._local_names = None
-        self.broken = False  # an ERROR node inside: tree-sitter may have closed the body early
         self.unbalanced = False  # a conditional not ending at its own `#endif`, or holding a stray `#else`: misread
         self.nested = []  # 1-based last lines of real nested definitions (methods, or functions a misparse ran over)
         # an ERROR holding an odd number of `"`: tree-sitter lost the string boundaries (doomsday's `_E(b) "%s" _E(.)`),
@@ -438,36 +476,6 @@ class Body:
                         self._local_names.add(decode_bytes(ident.text))
                 stack.extend(d.children)
         return self._local_names
-
-    def _literal_calls(self, text):
-        for suffix in LITERAL_SUFFIX.findall(text):
-            if suffix:
-                self.calls.setdefault('operator""' + suffix, "unparsed")
-
-    def _text_calls(self, raw):
-        self._literal_calls(decode_bytes(raw))
-        text = STRIP.sub(" ", decode_bytes(raw))
-        for m in TEXT_CALL.finditer(text):
-            name = "~" + m.group(1) if m.group(1) else m.group(2)
-            if m.group(2) and _declares_local(text, m.start(2)):
-                continue
-            if name not in KEYWORDS:
-                self.calls.setdefault(name, "unparsed")
-
-    def presence(self, name):
-        """How ``name`` appears in the body: ``call:<shape>``, ``function-pointer``, ``type`` (a C++ constructor),
-        ``macro``, ``comment/string`` or None."""
-        if name in self.calls:
-            return "call:" + self.calls[name]
-        if name in self.refs:
-            return "function-pointer"
-        if name in self.types:
-            return "type"
-        if any(_word_in(name, t) for t in self.preproc):
-            return "macro"
-        if any(_word_in(name, t) for t in self.text_only):
-            return "comment/string"
-        return None
 
 
 # A macro class (`DE_PIMPL(X) { ... }`, `DE_GUI_PIMPL(X),\nDE_OBSERVES(A, B)\n{ ... }`) is a class: its members are declarations
@@ -584,15 +592,14 @@ def _blank_dead_branches(text):
     return "".join(out)
 
 
-class TextBody(Body):
+class TextBody(_CallView):
     """Fallback for a function tree-sitter folds into a neighbour (a macro table above it with no semicolon): the
     brace-matched body from its start line, comments and literals blanked, preprocessor lines dropped; every call is
     shape ``unparsed``. Also used when a bare macro statement (``ADD_FILE_COUNTER`` with no semicolon) makes tree-sitter
     close the body early: ``end_line`` says whether the braces reach further."""
 
     def __init__(self, src, line, classes=None):
-        self.node, self.calls, self.refs, self.preproc, self.text_only, self.types = None, {}, set(), [], [], set()
-        self.broken = False
+        super().__init__(None)
         self.open_line = line
         self.end_line = line
         lines = decode_bytes(src).split("\n")

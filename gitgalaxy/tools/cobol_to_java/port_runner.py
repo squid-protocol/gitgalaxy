@@ -179,8 +179,10 @@ def feedback(project: Path, key: str) -> tuple[int | None, str]:
         "",
         f"## Your previous attempt ({attempt}) was not proven",
         "",
-        "The equivalence harness ran it against the expected behaviour. What it found, per scenario that did not"
-        " pass (the first divergence only: later ones may hide behind it):",
+        (
+            "The equivalence harness ran it against the expected behaviour. What it found, per scenario that did not"
+            " pass (the first divergence only: later ones may hide behind it):"
+        ),
         "",
         found.strip(),
     ]

@@ -7,10 +7,12 @@ JVM), and the harness's `tod` key and `le_call` regex reach the model. What the 
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -224,6 +226,6 @@ def test_the_register_states_the_zuidstck_assumption_as_its_own_assumed_entry():
         in body
     )
     assert "STORE CLOCK (STCK)" in body and "STORE CLOCK EXTENDED (STCKE)" in body
-    assert "https://www.ibm.com/" in body
+    assert "www.ibm.com" in {urlsplit(url).hostname for url in re.findall(r"https://[^\s)]+", body)}
     assert "see X69" in (register.REG / "X47.md").read_text(encoding="utf-8")
     assert not register.check()

@@ -21,12 +21,14 @@ def _names(payload):
 # The enclosing definition is the only one: the call's lambda body used to reach a later `) {`.
 CALLS = [
     # body with a statement before the next `) {`, behind a post-parameter tail
-    "void outer(item_t& n) {\n"
-    "    walk(\n"
-    "        n,\n"
-    "        [&](const item_t& it) noexcept {\n"
-    "            const int v = get(it);\n"
-    "            if (keep(v)) {\n",
+    (
+        "void outer(item_t& n) {\n"
+        "    walk(\n"
+        "        n,\n"
+        "        [&](const item_t& it) noexcept {\n"
+        "            const int v = get(it);\n"
+        "            if (keep(v)) {\n"
+    ),
     # no statement before the next `) {`
     "void outer(item_t& n) {\n    walk(n, [&](const item_t& it) {\n        if (check(it)) {\n",
     # comment between the capture and the body (opening brace on its own line)

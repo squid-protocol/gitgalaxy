@@ -46,6 +46,7 @@ def test_the_record_matches_a_live_count_of_the_corpora():
         programs = es.estate_programs()
     except Exception as exc:  # the evidence reports are materialized from the generated branch
         pytest.skip(f"evidence reports unavailable: {exc}")
-    live = es.measure(CORPORA, programs)["estates"]
-    for name, row in live.items():
-        assert rec.get(name) == row, f"{name}: re-record with `python tests/tools/estate_size.py CORPORA --write`"
+    else:
+        live = es.measure(CORPORA, programs)["estates"]
+        for name, row in live.items():
+            assert rec.get(name) == row, f"{name}: re-record with `python tests/tools/estate_size.py CORPORA --write`"

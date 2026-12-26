@@ -1878,17 +1878,19 @@ def render_index(reports: list[dict[str, Any]]) -> str:
         "",
         "## How this stays current",
         "",
-        "These files are derived output, published on the `generated` branch and not committed on main (#5206). A feature PR "
-        "does not commit them: the Evidence Refresh workflow "
-        "(`.github/workflows/evidence-refresh.yml`) regenerates them on every push to main (and nightly) and publishes "
-        "them here. Per-PR CI only prints "
-        "the level changes a PR would cause in its job summary (`evidence_report.py --deltas --live`; advisory, never a "
-        "failure). A release tag is gated on `tests/tools/release_evidence_gate.py` (a refresh merged at most 7 days "
-        "before the tag, named in the release note): a `(k stale)` cell is a level last measured against an earlier "
-        "harness or oracle (marked `*` in the report), kept instead of counted as 0 until the scheduled re-sweep "
-        "refreshes it. The schema check "
-        "(`test_committed_report_validates`), the evidence-record staleness check and the det-sweep baseline stay "
-        "blocking in every PR; a PR still re-runs the proof of a record it makes stale.",
+        (
+            "These files are derived output, published on the `generated` branch and not committed on main (#5206). A feature PR "
+            "does not commit them: the Evidence Refresh workflow "
+            "(`.github/workflows/evidence-refresh.yml`) regenerates them on every push to main (and nightly) and publishes "
+            "them here. Per-PR CI only prints "
+            "the level changes a PR would cause in its job summary (`evidence_report.py --deltas --live`; advisory, never a "
+            "failure). A release tag is gated on `tests/tools/release_evidence_gate.py` (a refresh merged at most 7 days "
+            "before the tag, named in the release note): a `(k stale)` cell is a level last measured against an earlier "
+            "harness or oracle (marked `*` in the report), kept instead of counted as 0 until the scheduled re-sweep "
+            "refreshes it. The schema check "
+            "(`test_committed_report_validates`), the evidence-record staleness check and the det-sweep baseline stay "
+            "blocking in every PR; a PR still re-runs the proof of a record it makes stale."
+        ),
         "",
     ]
     for burned, title in ((True, "Burned estates (ports developed against them)"), (False, "Non-burned estates")):

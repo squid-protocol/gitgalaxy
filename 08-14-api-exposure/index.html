@@ -13585,11 +13585,12 @@
 <h2 id="design">Design</h2>
 <p>The calculation multiplies a relative exposure ratio (public against public-plus-private) by a logarithmic volume weight and a network multiplier.
 - <strong>Risk:</strong> Export keywords (<code>export</code>, <code>public</code>, <code>module.exports</code>) or casing conventions (Go/Python) -- the <code>api</code> signal (<strong>Public / Exported Surface</strong>, column <code>arch_api</code>).
-- <strong>Mitigation:</strong> Internal/private boundaries -- the <code>encapsulation</code> signal (<strong>Private Scope (private/static/_name)</strong>, column <code>def_encapsulation</code>).</p>
+- <strong>Mitigation:</strong> Internal/private boundaries -- the <code>encapsulation</code> signal (<strong>Private Scope (private/static/_name)</strong>, column <code>def_encapsulation</code>). Zig and Nim have no such marker: a function is private when its <code>pub</code> or <code>*</code> is left off, so there the functions not marked public are counted instead (<code>hidden_by_default</code> in the language file, #12095).</p>
 <p><strong>Mathematical Formulation</strong> (as implemented in <code>_calc_api_exposure</code>; an earlier revision of this page described a 40/60 ratio-plus-volume blend that the code never shipped -- the <code>api_exposure</code> tuning keys are unread)
 1. <strong>Encapsulation Short-Circuit:</strong> If <code>api_hits == 0</code>, score is <code>0.0</code> (the ratio below would be <span class="arithmatex">\(0\)</span> anyway; encapsulation cannot push exposure below zero).
 2. <strong>Exposure Ratio:</strong>
-$<span class="arithmatex">\(\text{Ratio} = \frac{\text{api\_hits}}{\max(\text{api\_hits} + \text{encapsulation}, 1)}\)</span>$
+$<span class="arithmatex">\(\text{Ratio} = \frac{\text{api\_hits}}{\max(\text{api\_hits} + \text{encapsulation} + \text{unmarked\_hidden}, 1)}\)</span>$
+   <span class="arithmatex">\(\text{unmarked\_hidden}\)</span> is <span class="arithmatex">\(0\)</span> except for a <code>hidden_by_default</code> language.
 3. <strong>Logarithmic Volume Weight</strong> over the UEF evidence-mass floor (<a href="../08-03-transforming-regex-counts/">08-03</a>), so six public functions score the same whether they sit in 13 or 49 lines (#2655):
 $<span class="arithmatex">\(\text{VolumeWeight} = \frac{\ln(\text{api\_hits} + 1)}{\ln(\max(\text{TotalLOC}, 50) + 1)}\)</span>$
 3b. <strong>Isolated-Node Adjustment:</strong> <span class="arithmatex">\(\text{Network} = 0.2\)</span> when the file has no inbound dependents (popularity <span class="arithmatex">\(0\)</span>), else <span class="arithmatex">\(\min(1 + \ln(1 + \text{popularity}) / 5, 2.0)\)</span>.

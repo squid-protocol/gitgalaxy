@@ -6037,9 +6037,7 @@ _TS_JS_MEMBER_VALUE = (
     + _JS_WORD
     + r"[ \t]{0,40}=>)|\([^()\n]{0,200}\)[ \t]{0,40}(?::[^{=;\n]{0,100})?\{))"
 )
-_TS_JS_INLINE_MEMBER = re.compile(
-    r"(?:async[ \t]{1,40})?(?:\*[ \t]{0,40})?(" + _JS_WORD + r")" + _TS_JS_MEMBER_VALUE
-)
+_TS_JS_INLINE_MEMBER = re.compile(r"(?:async[ \t]{1,40})?(?:\*[ \t]{0,40})?(" + _JS_WORD + r")" + _TS_JS_MEMBER_VALUE)
 
 
 # #11127: the same member under a quoted key that is a name (`'add': function () {}`), read from the source: the
@@ -6084,9 +6082,10 @@ def _ts_js_inline_export_members(safe: str, code: str) -> list[re.Match[str]]:
             before = at - 1
             while before >= 0 and safe[before] in " \t\r":
                 before -= 1
-            if member := _TS_JS_QUOTED_MEMBER.match(code, key):
-                found.append(member)
-            elif before >= 0 and safe[before] != "\n" and (member := _TS_JS_INLINE_MEMBER.match(safe, at)):
+            member = _TS_JS_QUOTED_MEMBER.match(code, key)
+            if not member and before >= 0 and safe[before] != "\n":  # a key on its own line is func_start's
+                member = _TS_JS_INLINE_MEMBER.match(safe, at)
+            if member:
                 found.append(member)
     return found
 
@@ -12063,7 +12062,9 @@ class StructuralExtractor:
             matches = _ts_js_drop_statements(_ts_js_merge_matches(matches, keyword_methods), safe_code, lang_id)
             keyword_params = {m.end(1): params for m, params in keyword_methods}
             if "exports" in safe_code or "default" in safe_code:  # #11127: one-line members of an exported literal
-                matches = _ts_js_merge_matches(matches, [(m, "") for m in _ts_js_inline_export_members(safe_code, code)])
+                matches = _ts_js_merge_matches(
+                    matches, [(m, "") for m in _ts_js_inline_export_members(safe_code, code)]
+                )
         member_starts: dict[int, int] = {}  # #10124: same-line decorated members, by where the name ends
         member_safe = safe_code
         if lang_id in ("javascript", "typescript") and _JS_LINE_DECORATOR.search(safe_code):

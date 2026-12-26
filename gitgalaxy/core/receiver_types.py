@@ -881,6 +881,13 @@ _TS_FIELD = re.compile(
     r"(?P<n>#?" + _TS_IDENT + r")[ \t]*+(?:[?!][ \t]*+)?:[ \t]*+" + _TS_TYPE + r"[ \t]*(?=[;=\n])",
     re.M,
 )
+# #11127: a field declared as an array (`items: number[]`) holds the built-in Array
+_TS_ARRAY_FIELD = re.compile(
+    r"^[ \t]*+(?:(?:private|public|protected|readonly|static|declare|override|#)[ \t]*+){0,4}"
+    r"(?P<n>#?" + _TS_IDENT + r")[ \t]*+(?:[?!][ \t]*+)?:[ \t]*+(?:readonly[ \t]++)?[\w$]{1,128}(?P<t>\[\])"
+    r"[ \t]*(?=[;=\n])",
+    re.M,
+)
 _TS_METHOD_OPEN = re.compile(r"\)[ \t\r\n]*(?::[^{;]{0,300})?\{|=>[ \t\r\n]*\{")
 
 
@@ -917,6 +924,7 @@ def _ts_field_matches(code: str) -> Iterator[re.Match[str]]:
         body = code[start + 1 : end - 1]
         members = _blank_bodies(body, _TS_METHOD_OPEN)
         yield from _TS_FIELD.finditer(members)
+        yield from _TS_ARRAY_FIELD.finditer(members)
         for f in _TS_NEW.finditer(members):
             if not f.group("this") and _ends_statement(members, _close(members, f.start("call")), _TS_TAILS):
                 yield f
@@ -932,8 +940,12 @@ def _ts_field_matches(code: str) -> Iterator[re.Match[str]]:
 def _ts_fields(code: str) -> _Found:
     found: _Found = {}
     for f in _ts_field_matches(code):
-        _note(found, f.group("n"), f.group("t"))
+        _note(found, f.group("n"), _ts_field_type(f))
     return found
+
+
+def _ts_field_type(f: re.Match[str]) -> str:
+    return "Array" if f.group("t") == "[]" else f.group("t")
 
 
 # the dotted prefix in front of a written type, read backwards from it: `net.` in `: net.Socket`
@@ -957,7 +969,7 @@ def ts_fields_and_namespaces(code: str) -> tuple[dict[str, str | None], dict[str
     ns_found: dict[str, set[str]] = {}
     for f in _ts_field_matches(code):
         name = f.group("n")
-        _note(fields, name, f.group("t"))
+        _note(fields, name, _ts_field_type(f))
         at = f.start("t")
         m = _TS_PREFIX.search(f.string, max(0, at - 200), at)
         ns_found.setdefault(name, set()).add(m.group(1) if m else "")

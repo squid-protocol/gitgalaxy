@@ -187,9 +187,14 @@ DEFINITION: dict[str, Any] = {
             # `local x = v` declares (corollary 1); a bare `x = v` writes (a global, an
             # upvalue, or a re-assignment). A `{ key = value, }` line is a table
             # constructor field, not a statement. `table.concat` reads.
-            r"(?:^|;)[ \t]*(?!local\b)[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*=(?![=])(?![^\n(]{0,300},[ \t]*$)"
-            r"|\btable\.(?:insert|remove|move|sort)\b",
+            # A statement also starts after `then` / `do` / `else` / `repeat` or a closing
+            # `)` (`function (x) x = nil end`), and may write several targets at once
+            # (`a, t[i] = 1, 2`). A `table.*` mutator counts when called, not when passed.
+            r"(?:^|;|\bthen\b|\bdo\b|\belse\b|\brepeat\b|\))[ \t]*(?!local\b)"
+            r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*"
+            r"(?:[ \t]*,[ \t]*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*)*"
+            r"[ \t]*=(?![=])(?![^\n(]{0,300},[ \t]*(?m:$))"
+            r"|\btable\.(?:insert|remove|move|sort)\b(?=[ \t]*[({])",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code trails.

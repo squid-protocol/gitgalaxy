@@ -290,6 +290,10 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   `det_typed_report.py` splits the items left bytes in a record with `REDEFINES` by overlay (2026-12-26, 439 cases:
   1,547 items, 1,197 of them in a view no statement names). No shape left is both large and safe: letting a named `X`
   item of a two-group union through where the other view names nothing over its bytes typed 9 more, so it was not done.
+  The items of a view no statement names have no byte `Field` (it is dropped as unused), so under `--typed --groups`
+  they are declared as typed fields (owner 2026-12-26: they count toward the typed-fields goal). A declaration only:
+  nothing packs or unpacks it, and the bytes stay the other view's. `det_typed_report.py` says how many of the typed
+  items these are. Left out: BMS symbolic maps, `OCCURS`, `FILLER`, `JUSTIFIED`, duplicated names.
   `STRING` / `UNSTRING` receivers stay typed: a typed `X` item (reference-modified too, or a plain alias of one) as
   `INTO` or `DELIMITER IN`, and a typed `X` or number as `POINTER`, `TALLYING IN` or `COUNT IN`, is packed as the call's
   operand and unpacked right after it, before `ON OVERFLOW`. A typed number that receives text stays bytes.

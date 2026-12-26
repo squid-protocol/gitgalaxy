@@ -153,17 +153,20 @@
       "livecode/livecode/revsaveasandroidstandalone.livecodescript": 31
     },
     "lua/cosmopolitan": {
-      "lua/cosmopolitan/big.lua": 19,
+      "lua/cosmopolitan/big.lua": 24,
       "lua/cosmopolitan/calls.lua": 6,
-      "lua/cosmopolitan/coroutine.lua": 682,
+      "lua/cosmopolitan/coroutine.lua": 797,
       "lua/cosmopolitan/cstack.lua": 50,
-      "lua/cosmopolitan/db.lua": 87,
+      "lua/cosmopolitan/db.lua": 97,
       "lua/cosmopolitan/errors.lua": 14,
       "lua/cosmopolitan/files.lua": 6,
-      "lua/cosmopolitan/gc.lua": 50,
+      "lua/cosmopolitan/gc.lua": 60,
       "lua/cosmopolitan/gengc.lua": 30,
-      "lua/cosmopolitan/locals.lua": 130,
-      "lua/cosmopolitan/nextvar.lua": 9
+      "lua/cosmopolitan/locals.lua": 150,
+      "lua/cosmopolitan/nextvar.lua": 14
+    },
+    "lua/redis": {
+      "lua/redis/fibfor.lua": 12
     },
     "matlab/eeglab": {
       "matlab/eeglab/eeg_eval.m": 6

@@ -2,22 +2,6 @@
   "history": [
     {
       "agreement": {
-        "composition_file": 0.9306,
-        "composition_repo": null,
-        "file": null,
-        "function": 0.9474
-      },
-      "date": "2026-11-22",
-      "engine_commit": "3c436c8c",
-      "state": {
-        "composition_file": "DEGRADED",
-        "composition_repo": "INVALID",
-        "file": "UNVALIDATED",
-        "function": "DEGRADED"
-      }
-    },
-    {
-      "agreement": {
         "composition_file": 0.9233,
         "composition_repo": null,
         "file": null,
@@ -959,11 +943,27 @@
         "file": "UNVALIDATED",
         "function": "UNVALIDATED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": null,
+        "composition_repo": null,
+        "file": null,
+        "function": null
+      },
+      "date": "2026-12-26",
+      "engine_commit": "352fdede",
+      "state": {
+        "composition_file": "UNVALIDATED",
+        "composition_repo": "UNVALIDATED",
+        "file": "UNVALIDATED",
+        "function": "UNVALIDATED"
+      }
     }
   ],
   "levels": {
     "composition_file": {
-      "agreement": 0.9784,
+      "agreement": 0.9779,
       "eroding": {
         "Compute Cores Files": {
           "files": 104,
@@ -988,7 +988,7 @@
         "Generic / Templated Code Files": {
           "files": 69,
           "mostly_to": "Large Core Modules",
-          "retained": 0.9565
+          "retained": 0.9275
         },
         "Large Core Modules": {
           "files": 637,
@@ -1012,7 +1012,7 @@
         }
       },
       "files_compared": 3889,
-      "fit_shift": -0.006
+      "fit_shift": -0.007
     },
     "composition_repo": {
       "crucible_label": {
@@ -1022,7 +1022,7 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.9799,
+      "agreement": 0.9784,
       "eroding": {
         "Annotation/Test-Heavy Files": {
           "files": 345,
@@ -1036,8 +1036,8 @@
         },
         "Const/Pointer-Heavy Files": {
           "files": 85,
-          "mostly_to": "Annotation/Test-Heavy Files",
-          "retained": 0.9529
+          "mostly_to": "State Mutators-Led Files",
+          "retained": 0.9294
         },
         "Generic/Annotation-Heavy Files": {
           "files": 110,
@@ -1054,6 +1054,11 @@
           "mostly_to": "Pointer/Const-Heavy Modules",
           "retained": 0.963
         },
+        "Spiky Guard/Const-Heavy Files": {
+          "files": 316,
+          "mostly_to": "Annotation/Test-Heavy Files",
+          "retained": 0.9715
+        },
         "Unreferenced-Heavy Files": {
           "files": 24,
           "mostly_to": "Const/Guard-Heavy Files",
@@ -1063,7 +1068,7 @@
       "files_compared": 3889
     },
     "function": {
-      "agreement": 0.9787,
+      "agreement": 0.9786,
       "eroding": {
         "Annotated / Decorated Methods": {
           "functions": 2110,
@@ -1083,15 +1088,15 @@
         },
         "Encapsulated Accessors": {
           "functions": 2675,
-          "retained": 0.9432
+          "retained": 0.9421
         },
         "Generic / Templated Code": {
           "functions": 3372,
-          "retained": 0.9778
+          "retained": 0.9769
         },
         "Many-Argument Workhorses": {
           "functions": 6652,
-          "retained": 0.9704
+          "retained": 0.9702
         },
         "Parameter Forwarders": {
           "functions": 7337,
@@ -1104,6 +1109,10 @@
         "Test Methods": {
           "functions": 1012,
           "retained": 0.9615
+        },
+        "Type Conversions": {
+          "functions": 2288,
+          "retained": 0.9795
         }
       },
       "functions_compared": 62213
@@ -1112,7 +1121,7 @@
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 1.0,
-    "engine_commit": "60dd88dc",
+    "engine_commit": "352fdede",
     "measured_at": "2026-12-26"
   },
   "retrain_issue": null,

@@ -67,6 +67,7 @@ PROBES: dict[str, tuple[str, str]] = {
     "html": ('<a title="<!-- <div class=x> -->">x</a>\n', "<!-- <div class=x> -->\n"),
     "agc_assembly": ("COUNT'EM\tCAF\tBIT13\n", "\t\tTC\tQ\t# CA BANKSET\n"),
     "bms": ("  DFHMDF POS=(1,1),INITIAL='* DFHMDF POS=(2,1)'\n", "* DFHMDF POS=(2,1)\n"),
+    "csd": (" DEFINE FILE(A) GROUP(G) DESCRIPTION('* DEFINE FILE(B)')\n", "* DEFINE FILE(B)\n"),
     "julia": ('x = "# println(1)"\n', "# println(1)\n"),
     "ocaml": ('let x = "(* let y = 1"\n', "(* let y = 1 in y *)\n"),
     "pli": ("DCL X CHAR(20) INIT('/* CALL FOO;');\n", "/* CALL FOO; */\n"),

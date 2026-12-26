@@ -103,13 +103,52 @@ MAP = """01 XMAPI.
    05 NOTEO PIC X(2)."""
 
 
-def test_map_subfields_that_only_hold_blanks_read_not_set_either_way(tmp_path):
+# every byte X'00' as WORKING-STORAGE starts; MAP itself starts as spaces (no VALUE clause, register L3)
+LOW_MAP = MAP.replace("01 XMAPI.", "01 XMAPI VALUE LOW-VALUES.")
+
+EXTENDED_MAP = """01 XMAPI{value}.
+   05 FILLER PIC X(12).
+   05 TITLEL PIC S9(4) COMP.
+   05 TITLEA PIC X.
+   05 TITLEC PIC X.
+   05 TITLEP PIC X.
+   05 TITLEH PIC X.
+   05 TITLEI PIC X(2).
+01 XMAPO REDEFINES XMAPI.
+   05 FILLER PIC X(18).
+   05 TITLEO PIC X(2)."""
+
+SEND = """
+           MOVE 'HI' TO TITLEO
+           EXEC CICS SEND MAP('XMAP') MAPSET('XSET') END-EXEC
+           EXEC CICS RETURN END-EXEC."""
+
+
+def test_a_space_in_an_attribute_byte_is_a_value_that_is_sent(tmp_path):
+    """#11193: the map as WORKING-STORAGE started holds X'40', which SEND MAP sends, where X'00' is absent."""
+    obs = _obs(tmp_path, MAP, SEND)
+    a = next(x for x in obs.items.all if x.name.upper() == "TITLEA")
+    assert obs.judge(_decl(obs, "TITLEA"), _decl(obs, "TITLEA", a.offset - 1)) is None
+
+
+def test_a_moved_colour_drops_the_programmed_symbol_byte_unless_that_byte_is_never_sent(tmp_path):
+    """#12046: <f>P is sent only while colour and highlight are declared two bytes apart."""
+    low = _obs(tmp_path, EXTENDED_MAP.format(value=" VALUE LOW-VALUES"), SEND)
+    c = next(x for x in low.items.all if x.name.upper() == "TITLEC")
+    assert low.judge(_decl(low, "TITLEC"), _decl(low, "TITLEC", c.offset + 1)).startswith("map attribute")
+    # the same move with TITLEP holding '1': the mutant no longer sends it
+    set_p = EXTENDED_MAP.format(value=" VALUE LOW-VALUES")
+    p_set = _obs(tmp_path, set_p, "\n           MOVE '1' TO TITLEP" + SEND)
+    assert p_set.judge(_decl(p_set, "TITLEC"), _decl(p_set, "TITLEC", c.offset - 1)) is None
+
+
+def test_map_subfields_that_only_hold_low_values_are_never_sent(tmp_path):
     proc = """
            MOVE LOW-VALUES TO XMAPO
            MOVE 'HI' TO TITLEO
            EXEC CICS SEND MAP('XMAP') MAPSET('XSET') END-EXEC
            EXEC CICS RETURN END-EXEC."""
-    obs = _obs(tmp_path, MAP, proc)
+    obs = _obs(tmp_path, LOW_MAP, proc)
     a = next(x for x in obs.items.all if x.name.upper() == "TITLEA")
     assert obs.judge(_decl(obs, "TITLEA"), _decl(obs, "TITLEA", a.offset, 2)).startswith("map attribute")  # length
     assert obs.judge(_decl(obs, "TITLEA"), _decl(obs, "TITLEA", a.offset + 1)) is None  # onto TITLEO's 'H'
@@ -129,10 +168,10 @@ def test_a_qualifier_in_an_exec_output_option_is_not_a_write_of_its_group(tmp_pa
            EXEC CICS ASSIGN APPLID({recv} OF XMAPO) END-EXEC
            EXEC CICS SEND MAP('XMAP') MAPSET('XSET') END-EXEC
            EXEC CICS RETURN END-EXEC."""
-    other = _obs(tmp_path, MAP, tpl.format(recv="NOTEO"))
+    other = _obs(tmp_path, LOW_MAP, tpl.format(recv="NOTEO"))
     a = next(x for x in other.items.all if x.name.upper() == "TITLEA")
     assert other.judge(_decl(other, "TITLEA"), _decl(other, "TITLEA", a.offset + 1)).startswith("map attribute")
-    same = _obs(tmp_path, MAP, tpl.format(recv="TITLEO"))
+    same = _obs(tmp_path, LOW_MAP, tpl.format(recv="TITLEO"))
     assert same.judge(_decl(same, "TITLEA"), _decl(same, "TITLEA", a.offset + 1)) is None
 
 

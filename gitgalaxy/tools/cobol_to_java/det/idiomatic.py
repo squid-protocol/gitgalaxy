@@ -2295,7 +2295,13 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
 
     A numeric-edited item (#11689) is filled with the byte too, except that ZEROS is edited: ``_edited_zero`` gives the
     text for the PICTUREs it reads (``+99999`` is ``+00000``). Another PICTURE, a COMP-1 / COMP-2 receiver (the runtime
-    converts) and every other receiver are kept."""
+    converts) and every other receiver are kept.
+
+    ``Cobol.moveAll("lit", b, CS);`` (MOVE ALL literal) is rewritten the same way for a plain printable ASCII literal.
+    Into bytes of fixed width the runtime repeats it from the left and cuts at the width. Into a DISPLAY integer an
+    all-digit literal is repeated so that it ends at the right edge (ALL "12" into ``9(5)`` is ``21212``), with the
+    positive sign if signed. A scaled, edited, packed or binary receiver, another literal into a number and an empty
+    literal are kept."""
     info = _byte_info(java)
     zoned = _zoned_items(java)
     converted = {
@@ -2343,7 +2349,25 @@ def plain_figurative_fill(java: str, *, high_values: bool = False) -> tuple[str,
         value = f'"{char}"' if width == 1 else f'"{char}".repeat({width})'
         return f"{args[1]}.putRaw({value}.getBytes(CS))"
 
+    def plain_all(args: list[str]) -> str | None:
+        literal = _PLAIN_LITERAL.fullmatch(args[0])
+        if literal is None or not literal[1]:
+            return None
+        text = literal[1]
+        spec = _receiver_byte(args[1], "", info)
+        if spec is not None:
+            width = spec[0]
+            value = (text * width)[:width]
+        elif (number := _zoned_receiver(args[1], zoned)) and not number[1] and re.fullmatch("[0-9]+", text):
+            digits, _, signed, leading, separate = number
+            value = _positive_zoned((text * digits)[-digits:], signed, leading, separate and signed)
+        else:
+            return None
+        return f'{args[1]}.putRaw("{value}".getBytes(CS))'
+
     java, count = _rewrite_statements(java, "Cobol.moveFigurative(", plain)
+    java, filled_all = _rewrite_statements(java, "Cobol.moveAll(", plain_all)
+    count += filled_all
     if packed:
         java = _add_helper(java, _PACKED_ZERO_HELPER)
     return (_add_helper(java, _HIGH_VALUES_HELPER) if filled_high else java), count

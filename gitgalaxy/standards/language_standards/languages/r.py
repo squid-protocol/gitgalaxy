@@ -128,9 +128,7 @@ DEFINITION: dict[str, Any] = {
             r"|exportMethod|exportClass|describeIn)\b",
             re.M,
         ),
-        "generics": re.compile(
-            r"(?<![\w.$@])(?:setGeneric|setMethod|setValidity|UseMethod|NextMethod|standardGeneric|callNextMethod)\("
-        ),
+        "generics": None,  # #12095: `setGeneric` / `UseMethod` dispatch a method on class; R has no type parameters. Stated absence.
         "comprehensions": re.compile(
             r"(?<![\w.$@])(?:lapply|sapply|vapply|mapply|Map|Filter|Reduce|Position|Find|apply|tapply|rapply|outer"
             r"|map|map_[a-z]+|walk|keep|discard|reduce)\("
@@ -171,13 +169,13 @@ DEFINITION: dict[str, Any] = {
             r"(?<![\w.$@])(?:with_options|with_envvar|local_options|local_mocked_bindings|with_mocked_bindings"
             r"|with_dir|local_dir|stub|mock)\("
         ),
-        "macros": re.compile(r"\{\{[ \t]*[\w.]+[ \t]*\}\}|(?<![\w.$@])(?:enquo|enquos|enexpr|quo|quos|bquote)\("),
+        "macros": None,  # #12095: `{{ }}`, `enquo` and `bquote` quote expressions at run time; R has no compile-time expansion. Stated absence.
         "pointers": re.compile(r"(?<![\w.$@])\.(?:Call|External|C|Fortran)\(|\bexternalptr\b"),
         "memory_alloc": re.compile(
             r"(?<![\w.$@])(?:vector|numeric|integer|character|logical|double)\([ \t]*(?:\d|length\(|[\"']"
             r"|mode)|(?<![\w.$@])(?:object\.size|tracemem|mem_used)\("
         ),
-        "inline_asm": re.compile(r"(?<![\w.$@])(?:cppFunction|sourceCpp|evalCpp|cfunction)\("),
+        "inline_asm": None,  # #12095: `cppFunction` / `sourceCpp` compile C++ source, not machine code. Stated absence.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         "telemetry": re.compile(
             r"(?<![\w.$@])(?:message|warning|packageStartupMessage|log_(?:info|warn|error|debug|trace|fatal)"

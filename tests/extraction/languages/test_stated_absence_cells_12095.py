@@ -10,13 +10,13 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 STATED_ABSENCES = {
     "closures": ["css", "html"],
-    "generics": ["c", "html", "perl", "ruby", "sqlite", "yacc"],
+    "generics": ["c", "html", "perl", "r", "ruby", "sqlite", "yacc"],
     "decorators": ["db2_sql", "ruby", "sqlite"],
-    "macros": ["dart", "hcl", "kotlin", "php", "ruby", "sqlite"],
+    "macros": ["dart", "hcl", "kotlin", "php", "r", "ruby", "sqlite"],
     "pointers": ["erlang", "livecode", "shell", "solidity"],
     "regex_execution": ["cobol", "solidity", "zig"],
-    "inline_asm": ["haskell"],
-    "encapsulation": ["hcl"],
+    "inline_asm": ["haskell", "r"],
+    "encapsulation": ["hcl", "nim"],
     "immutability_locks": ["elixir", "erlang", "hcl", "ocaml"],
     "sync_locks": ["livecode"],
 }

@@ -10,7 +10,7 @@ Context: unclassified
 | Functions | 98.2% recall / 90.1% precision | 400 functions | tree-sitter | tree-sitter functions on language-crucible | `tests/tree_sitter_accuracy_baseline_crystal.json` |
 | Call links | 88.9% precision / 99.5% recall | 971 calls | tree-sitter | tree-sitter call nodes (which names a function calls) | `tests/call_graph_accuracy_baseline.json` |
 | Imports | 100% precision / 99.4% recall | 328 imports | tree-sitter | import statements in crystal-ameba/ameba | `tests/import_graph_accuracy_baseline.json` |
-| Keywords | 2 of 59 families: 2 >90; 37 more decoy-tested only | 454 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
+| Keywords | 2 of 58 families: 2 >90; 36 more decoy-tested only | 454 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
 | Rosetta | 58 of 59 passed, 1 failed | 59 comparable cells | keyword-rosetta | the 12-probe program, engine a48ee0ad95 | `docs/language_sheets/rosetta_snapshot.json` |
 | Answer key | not measured | | | | |
 

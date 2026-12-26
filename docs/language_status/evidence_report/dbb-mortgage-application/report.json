@@ -318,6 +318,12 @@
     156,
     230
    ],
+   "carddemo-cotrtlic-linked": [
+    17,
+    59,
+    18,
+    230
+   ],
    "carddemo-cotrtupc": [
     63,
     63,
@@ -552,6 +558,12 @@
     17,
     21
    ],
+   "carddemo-useradd-linked": [
+    3,
+    9,
+    4,
+    21
+   ],
    "carddemo-userdel": [
     11,
     11,
@@ -562,6 +574,12 @@
     11,
     11,
     24,
+    32
+   ],
+   "carddemo-userdel-linked": [
+    3,
+    11,
+    5,
     32
    ],
    "carddemo-userlist": [
@@ -586,6 +604,12 @@
     11,
     11,
     31,
+    46
+   ],
+   "carddemo-userupd-linked": [
+    7,
+    11,
+    13,
     46
    ],
    "cbsa-abndproc": [
@@ -3190,10 +3214,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "6572751ef74d670cb24b57846f6bd712de162e88",
+   "sha": "4786ecfea54005df48da4452fcc2019a28e9b2f0",
    "translator": {
-    "files": 242,
-    "sha256": "d1f3f7f8790895e5d748f6ca925ec5526ecaf43a9a4fe6df7599141065368840"
+    "files": 243,
+    "sha256": "f20cae54d503f24aac1b2d22b3f306e7bbc63f196d226cbb3f7be2d2f2542016"
    }
   },
   "sweeps": {}
@@ -4733,21 +4757,21 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 4,
+    "accounted": 10,
     "chosen": 271,
     "current": true,
-    "det_port": "raw 68% (181/266 caught; 271 of 271 mutants, seed 0); 81 of 85 survivors unaccounted",
-    "killed": 181,
+    "det_port": "raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 68 of 78 survivors unaccounted",
+    "killed": 188,
     "l5": false,
     "mutants": 271,
     "orphaned_gaps": [],
-    "score": 0.6805,
+    "score": 0.7068,
     "stale_inputs": [],
-    "survived": 85,
-    "unaccounted": 81
+    "survived": 78,
+    "unaccounted": 68
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 68% (181/266 caught; 271 of 271 mutants, seed 0); 81 of 85 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 71% (188/266 caught; 271 of 271 mutants, seed 0); 68 of 78 survivors unaccounted)"
    ],
    "options": {
     "assumed": 5,
@@ -4980,21 +5004,29 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 5,
+    "accounted": 22,
     "chosen": 303,
-    "current": true,
-    "det_port": "raw 74% (221/300 caught; 303 of 303 mutants, seed 0); 74 of 79 survivors unaccounted",
+    "current": false,
+    "det_port": "stale (case, port moved), last measured: raw 74% (221/300 caught; 303 of 303 mutants, seed 0); 57 of 79 survivors unaccounted",
+    "drifted": [
+     "generator",
+     "harness",
+     "survivors"
+    ],
     "killed": 221,
     "l5": false,
     "mutants": 303,
     "orphaned_gaps": [],
     "score": 0.7367,
-    "stale_inputs": [],
+    "stale_inputs": [
+     "case",
+     "port"
+    ],
     "survived": 79,
-    "unaccounted": 74
+    "unaccounted": 57
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 74% (221/300 caught; 303 of 303 mutants, seed 0); 74 of 79 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: stale (case, port moved), last measured: raw 74% (221/300 caught; 303 of 303 mutants, seed 0); 57 of 79 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -5626,8 +5658,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 6572751ef74d670cb24b57846f6bd712de162e88",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 6572751ef74d670cb24b57846f6bd712de162e88",
+   "python tests/tools/cics_census.py survey --baseline --sha 4786ecfea54005df48da4452fcc2019a28e9b2f0",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 4786ecfea54005df48da4452fcc2019a28e9b2f0",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -5648,13 +5680,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "6572751ef74d670cb24b57846f6bd712de162e88",
+   "sha": "4786ecfea54005df48da4452fcc2019a28e9b2f0",
    "translator": {
-    "files": 242,
-    "sha256": "d1f3f7f8790895e5d748f6ca925ec5526ecaf43a9a4fe6df7599141065368840"
+    "files": 243,
+    "sha256": "f20cae54d503f24aac1b2d22b3f306e7bbc63f196d226cbb3f7be2d2f2542016"
    }
   },
-  "translator_commit": "6572751ef74d670cb24b57846f6bd712de162e88",
+  "translator_commit": "4786ecfea54005df48da4452fcc2019a28e9b2f0",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -5697,6 +5729,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "d1f3f7f8790895e5d748f6ca925ec5526ecaf43a9a4fe6df7599141065368840"
+  "fingerprint": "f20cae54d503f24aac1b2d22b3f306e7bbc63f196d226cbb3f7be2d2f2542016"
  }
 }

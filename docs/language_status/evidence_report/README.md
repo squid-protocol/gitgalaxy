@@ -12,16 +12,16 @@ These files are derived output, published on the `generated` branch and not comm
 
 | estate | programs | L0 | L1 | L2 | L3 | L4 | L5 |
 |---|---|---|---|---|---|---|---|
-| [aws-mainframe-modernization-carddemo](aws-mainframe-modernization-carddemo/report.md) | 44 | 2 | 0 | 0 | 0 | 14 | 28 |
+| [aws-mainframe-modernization-carddemo](aws-mainframe-modernization-carddemo/report.md) | 44 | 2 | 0 | 0 | 0 | 12 | 30 |
 | [cics-async-api-credit-card-application-example](cics-async-api-credit-card-application-example/report.md) | 10 | 0 | 0 | 0 | 0 | 3 | 7 |
-| [cics-banking-sample-application-cbsa](cics-banking-sample-application-cbsa/report.md) | 31 | 0 | 0 | 0 | 0 | 20 | 11 |
-| [cics-crucible](cics-crucible/report.md) | 139 | 0 | 0 | 0 | 0 | 130 | 9 |
+| [cics-banking-sample-application-cbsa](cics-banking-sample-application-cbsa/report.md) | 31 | 0 | 0 | 0 | 0 | 24 | 7 |
+| [cics-crucible](cics-crucible/report.md) | 139 | 0 | 0 | 0 | 0 | 134 | 5 |
 | [cics-genapp](cics-genapp/report.md) | 31 | 0 | 0 | 0 | 0 | 31 | 0 |
 | [dbb-mortgage-application](dbb-mortgage-application/report.md) | 6 | 0 | 1 | 0 | 0 | 5 | 0 |
 | [estate-crucible](estate-crucible/report.md) | 62 | 0 | 0 | 0 | 0 | 62 | n/a |
 | [example-health-apis](example-health-apis/report.md) | 29 | 0 | 0 | 0 | 2 | 27 | 0 |
-| [zecs](zecs/report.md) | 7 | 0 | 0 | 0 | 0 | 4 | 3 |
-| total | 359 | 2 | 1 | 0 | 2 | 296 | 58 |
+| [zecs](zecs/report.md) | 7 | 0 | 0 | 0 | 0 | 7 | 0 |
+| total | 359 | 2 | 1 | 0 | 2 | 305 | 49 |
 
 estate-crucible: the levels above L4 are n/a: the estate-crucible Open World level apps (AIXA, BDLD, HKEP, MQSA) are development estates for the L1-L4 ladder only: det mutation and L5 are out of scope for them (evidence policy rules 2 and 5; owner 2026-12-18, #11407).
 

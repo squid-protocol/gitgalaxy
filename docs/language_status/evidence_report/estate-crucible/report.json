@@ -298,6 +298,12 @@
     156,
     230
    ],
+   "carddemo-cotrtlic-linked": [
+    17,
+    59,
+    18,
+    230
+   ],
    "carddemo-cotrtupc": [
     63,
     63,
@@ -532,6 +538,12 @@
     17,
     21
    ],
+   "carddemo-useradd-linked": [
+    3,
+    9,
+    4,
+    21
+   ],
    "carddemo-userdel": [
     11,
     11,
@@ -542,6 +554,12 @@
     11,
     11,
     24,
+    32
+   ],
+   "carddemo-userdel-linked": [
+    3,
+    11,
+    5,
     32
    ],
    "carddemo-userlist": [
@@ -566,6 +584,12 @@
     11,
     11,
     31,
+    46
+   ],
+   "carddemo-userupd-linked": [
+    7,
+    11,
+    13,
     46
    ],
    "cbsa-abndproc": [
@@ -3913,10 +3937,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "6572751ef74d670cb24b57846f6bd712de162e88",
+   "sha": "4786ecfea54005df48da4452fcc2019a28e9b2f0",
    "translator": {
-    "files": 242,
-    "sha256": "d1f3f7f8790895e5d748f6ca925ec5526ecaf43a9a4fe6df7599141065368840"
+    "files": 243,
+    "sha256": "f20cae54d503f24aac1b2d22b3f306e7bbc63f196d226cbb3f7be2d2f2542016"
    }
   },
   "sweeps": {}
@@ -19157,8 +19181,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 6572751ef74d670cb24b57846f6bd712de162e88",
-   "python tests/tools/evidence_report.py estate-crucible --baseline --sha 6572751ef74d670cb24b57846f6bd712de162e88",
+   "python tests/tools/cics_census.py survey --baseline --sha 4786ecfea54005df48da4452fcc2019a28e9b2f0",
+   "python tests/tools/evidence_report.py estate-crucible --baseline --sha 4786ecfea54005df48da4452fcc2019a28e9b2f0",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases est-aixa-aixacic,est-aixa-aixaesd,est-aixa-aixaesu,est-aixa-aixaflk,est-aixa-aixafop,est-aixa-aixafsq,est-aixa-aixaks2,est-aixa-aixaks3,est-aixa-aixaksd,est-aixa-aixamod,est-aixa-aixarrd,est-aixa-aixarrs,est-aixa-aixauxf,est-aixa-aixauxr,est-aixa-aixavar,est-aixa-aixavkw,est-aixa-aixavrw,est-bdld-bdldckp,est-bdld-bdlddb2,est-bdld-bdldrpt,est-hkep-hkepadd,est-hkep-hkepfind,est-hkep-hkepupd,est-hkep-hkepwalk,est-mqsa-mqsaavl,est-mqsa-mqsabko,est-mqsa-mqsabrw,est-mqsa-mqsacb2,est-mqsa-mqsacb3,est-mqsa-mqsacbf,est-mqsa-mqsacbk,est-mqsa-mqsacnx,est-mqsa-mqsacop,est-mqsa-mqsadlq,est-mqsa-mqsadyn,est-mqsa-mqsaflr,est-mqsa-mqsagcm,est-mqsa-mqsaget,est-mqsa-mqsaglo,est-mqsa-mqsagrp,est-mqsa-mqsagst,est-mqsa-mqsainq,est-mqsa-mqsalck,est-mqsa-mqsamdl,est-mqsa-mqsamhb,est-mqsa-mqsamhg,est-mqsa-mqsamrk,est-mqsa-mqsap1g,est-mqsa-mqsapmh,est-mqsa-mqsaprp,est-mqsa-mqsaput,est-mqsa-mqsarep,est-mqsa-mqsarrs,est-mqsa-mqsaseg,est-mqsa-mqsaset,est-mqsa-mqsasgb,est-mqsa-mqsasrq,est-mqsa-mqsasta,est-mqsa-mqsasub,est-mqsa-mqsatmc,est-mqsa-mqsatrg,est-mqsa-mqsaucr  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -19179,13 +19203,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "6572751ef74d670cb24b57846f6bd712de162e88",
+   "sha": "4786ecfea54005df48da4452fcc2019a28e9b2f0",
    "translator": {
-    "files": 242,
-    "sha256": "d1f3f7f8790895e5d748f6ca925ec5526ecaf43a9a4fe6df7599141065368840"
+    "files": 243,
+    "sha256": "f20cae54d503f24aac1b2d22b3f306e7bbc63f196d226cbb3f7be2d2f2542016"
    }
   },
-  "translator_commit": "6572751ef74d670cb24b57846f6bd712de162e88",
+  "translator_commit": "4786ecfea54005df48da4452fcc2019a28e9b2f0",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -19228,6 +19252,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "d1f3f7f8790895e5d748f6ca925ec5526ecaf43a9a4fe6df7599141065368840"
+  "fingerprint": "f20cae54d503f24aac1b2d22b3f306e7bbc63f196d226cbb3f7be2d2f2542016"
  }
 }

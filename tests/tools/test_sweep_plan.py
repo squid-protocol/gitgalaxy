@@ -347,7 +347,7 @@ def test_a_pull_request_or_push_ignores_cobol_mainframe_and_nothing_else_does():
     assert "fromJSON(needs.plan.outputs.matrix" in part["strategy"]["matrix"]  # #5543: the plan job picks 4 parts or 2
     steps = " ".join(s.get("run", "") for s in part["steps"])
     assert "tests/cobol_mainframe/ " in steps  # the job that now owns the directory still runs all of it
-    assert "--splits ${{ matrix.parts }}" in steps  # every layout's groups together are the whole directory
+    assert '--splits "${MATRIX_PARTS}"' in steps  # every layout's groups together are the whole directory
 
 
 def _pr(number, *paths):

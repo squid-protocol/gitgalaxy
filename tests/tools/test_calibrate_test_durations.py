@@ -60,9 +60,10 @@ def test_the_nightly_workflow_calibrates_after_pytest_with_the_wall_it_wrote():
     cal = steps[at_cal]
     assert cal["if"] == "github.event_name == 'schedule' && success()"
     assert "calibrate_test_durations.py" in cal["run"]
-    assert "pytest-wall-part-${{ matrix.group }}.txt" in cal["run"]
+    assert cal["env"]["MATRIX_GROUP"] == "${{ matrix.group }}"
+    assert "pytest-wall-part-${MATRIX_GROUP}.txt" in cal["run"]
     assert "pytest-wall-part-$GROUP.txt" in steps[at_pytest]["run"]
-    assert "durations-part-${{ matrix.group }}.json" in cal["run"]  # the name the upload step and the merge job read
+    assert "durations-part-${MATRIX_GROUP}.json" in cal["run"]  # the name the upload step and the merge job read
 
 
 def test_jobs_scale_the_sum_to_serial_seconds_and_main_defaults_to_the_planners_jobs(tmp_path):

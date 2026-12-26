@@ -145,9 +145,11 @@ jobs:
       # nightly here proves none) keeps its committed ones (a copy left every Db2 case unmeasured: shards 2.0x apart)
       - name: Choose the durations for every shard
         run: |
-          if [ -n "${{ steps.durations.outputs.cache-matched-key }}" ]; then
+          if [ -n "${STEPS_DURATIONS_OUTPUTS_CACHE_MATCHED_KEY}" ]; then
             python3 tests/tools/det_sweep_timing.py merge-durations durations-cache/det_sweep_durations.json tests/equivalence/det_sweep_durations.json
           fi
+        env:
+          STEPS_DURATIONS_OUTPUTS_CACHE_MATCHED_KEY: ${{ steps.durations.outputs.cache-matched-key }}
 
       # #5882: the Db2 cases' measured seconds (Evidence Refresh's nightly Db2 merge saves them; the nightly here proves
       # no Db2 case). A prefix of its own: `det-durations-` would match `det-durations-db2-...` too.
@@ -398,7 +400,7 @@ jobs:
 
       - name: Load or build the oracle image, and check it against its pin (#4309)
         run: |
-          if [ "${{ steps.image.outputs.cache-hit }}" = "true" ]; then
+          if [ "${STEPS_IMAGE_OUTPUTS_CACHE_HIT}" = "true" ]; then
             docker load -i "$RUNNER_TEMP/gnucobol-image.tar"
           else
             docker build -q -t gitgalaxy-gnucobol:3 -f gitgalaxy/tests/equivalence/gnucobol.Dockerfile gitgalaxy/tests/equivalence
@@ -406,6 +408,8 @@ jobs:
           fi
           python gitgalaxy/tests/tools/equivalence_oracle.py --strict
           echo "GITGALAXY_ORACLE_PREBUILT=1" >> "$GITHUB_ENV"
+        env:
+          STEPS_IMAGE_OUTPUTS_CACHE_HIT: ${{ steps.image.outputs.cache-hit }}
 
       # #4980: IBM's ODBC driver (the Db2 image's one download) cached on its pin; on a miss the harness fetches it with
       # curl --retry and checks the sha256, and a failure there says it is infrastructure.
@@ -631,6 +635,7 @@ jobs:
         shell: bash  # -eo pipefail: the sweep's exit status, not tee's
         env:
           CASES: ${{ needs.plan.outputs.db2_cases }}
+          MATRIX_SHARD: ${{ matrix.shard }}
         run: |
           cd gitgalaxy
           only=()
@@ -638,7 +643,7 @@ jobs:
           start=$(date +%s)
           echo "$start" > "$RUNNER_TEMP/sweep-start"
           trap 'date +%s > "$RUNNER_TEMP/sweep-end"' EXIT  # #5882: the sweep's end, even when it fails
-          python tests/tools/proof_sweep.py --det-only --db2-only --jobs "$DB2_JOBS" --shard "${{ matrix.shard }}" "${only[@]}" \
+          python tests/tools/proof_sweep.py --det-only --db2-only --jobs "$DB2_JOBS" --shard "${MATRIX_SHARD}" "${only[@]}" \
             --no-ratchet --work "$RUNNER_TEMP/sweep" | tee "$RUNNER_TEMP/sweep.txt"
           echo "sweep_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
 
@@ -648,9 +653,11 @@ jobs:
         if: always()
         run: |
           python3 gitgalaxy/tests/tools/det_sweep_timing.py record --out "$RUNNER_TEMP/sweep/timing.json" --kind db2 \
-            --shard "${{ matrix.shard }}" --mark job_start="$RUNNER_TEMP/t0" --mark image_ready="$RUNNER_TEMP/pull-done" \
+            --shard "${MATRIX_SHARD}" --mark job_start="$RUNNER_TEMP/t0" --mark image_ready="$RUNNER_TEMP/pull-done" \
             --mark db2_ready="$RUNNER_TEMP/db2-ready" --mark sweep_start="$RUNNER_TEMP/sweep-start" \
             --mark sweep_end="$RUNNER_TEMP/sweep-end" --prewarm "$RUNNER_TEMP/db2-prewarm.json"
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
 
       - name: Summary (with the step timings, #4901)
         if: always()
@@ -660,7 +667,7 @@ jobs:
             echo "::warning title=Db2::the background Db2 start did not finish every pool database (ready: $(ls "$RUNNER_TEMP/db2-ready.d" 2>/dev/null | tr '\n' ' ')); the sweep ran on fewer"
           fi
           {
-            echo "## Db2 det sweep, shard ${{ matrix.shard }}"
+            echo "## Db2 det sweep, shard ${MATRIX_SHARD}"
             echo "image pull finished at +$(( $(cat "$RUNNER_TEMP/pull-done" 2>/dev/null || echo 0) - $(cat "$RUNNER_TEMP/t0" 2>/dev/null || echo 0) )) s from the job's start"
             if [ "$(cat "$RUNNER_TEMP/db2-prewarm.done" 2>/dev/null)" != "0" ]; then  # #5882: the sweep no longer waits for it
               echo "**the background Db2 start did not finish every pool database** (ready: $(ls "$RUNNER_TEMP/db2-ready.d" 2>/dev/null | tr '\n' ' '))"
@@ -672,6 +679,8 @@ jobs:
             grep -v '^ *$' "$RUNNER_TEMP/sweep.txt" 2>/dev/null | grep -v 'WARNING\|INFO' | tail -60 || echo "(no output)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
 
       # #8215: `overwrite`. A shard that failed before its sweep (Db2 image pull) still uploads timing.json here; after
       # `gh run rerun --failed` the run held two artifacts of this name and the det job downloaded the first attempt's
@@ -868,7 +877,7 @@ jobs:
 
       - name: Load or build the oracle image, and check it against its pin (#4309)
         run: |
-          if [ "${{ steps.image.outputs.cache-hit }}" = "true" ]; then
+          if [ "${STEPS_IMAGE_OUTPUTS_CACHE_HIT}" = "true" ]; then
             docker load -i "$RUNNER_TEMP/gnucobol-image.tar"
           else
             docker build -q -t gitgalaxy-gnucobol:3 -f gitgalaxy/tests/equivalence/gnucobol.Dockerfile gitgalaxy/tests/equivalence
@@ -876,6 +885,8 @@ jobs:
           fi
           python gitgalaxy/tests/tools/equivalence_oracle.py --strict
           echo "GITGALAXY_ORACLE_PREBUILT=1" >> "$GITHUB_ENV"  # the harness need not rebuild it per proof
+        env:
+          STEPS_IMAGE_OUTPUTS_CACHE_HIT: ${{ steps.image.outputs.cache-hit }}
 
       # #5048: every shard balances by the file the plan job chose, never by its own cache restore (one shard's cache
       # miss made its slices differ from its neighbours' and a case was proven in two shards).
@@ -892,31 +903,36 @@ jobs:
         shell: bash  # -eo pipefail: the sweep's exit status, not tee's
         env:
           CASES: ${{ needs.plan.outputs.cases }}
+          MATRIX_SHARD: ${{ matrix.shard }}
         run: |
           cd gitgalaxy
           only=()
           if [ "$CASES" != "all" ]; then only=(--cases "$CASES"); fi
           date +%s > "$RUNNER_TEMP/sweep-start"
           trap 'date +%s > "$RUNNER_TEMP/sweep-end"' EXIT  # #5882
-          python tests/tools/proof_sweep.py --det-only --skip-db2 --jobs 4 --shard "${{ matrix.shard }}" "${only[@]}" \
+          python tests/tools/proof_sweep.py --det-only --skip-db2 --jobs 4 --shard "${MATRIX_SHARD}" "${only[@]}" \
             --no-ratchet --work "$RUNNER_TEMP/sweep" | tee "$RUNNER_TEMP/sweep.txt"
 
       - name: Record this shard's timing (#5882)
         if: always()
         run: |
           python3 gitgalaxy/tests/tools/det_sweep_timing.py record --out "$RUNNER_TEMP/sweep/timing.json" --kind det \
-            --shard "${{ matrix.shard }}" --mark job_start="$RUNNER_TEMP/t0" --mark sweep_start="$RUNNER_TEMP/sweep-start" \
+            --shard "${MATRIX_SHARD}" --mark job_start="$RUNNER_TEMP/t0" --mark sweep_start="$RUNNER_TEMP/sweep-start" \
             --mark sweep_end="$RUNNER_TEMP/sweep-end"
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
 
       - name: Summary
         if: always()
         run: |
           {
-            echo "## Det sweep, shard ${{ matrix.shard }}"
+            echo "## Det sweep, shard ${MATRIX_SHARD}"
             echo '```'
             grep -v '^ *$' "$RUNNER_TEMP/sweep.txt" 2>/dev/null | tail -60 || echo "(no output)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
 
       - name: Keep this shard's results
         if: always()

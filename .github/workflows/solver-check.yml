@@ -33,6 +33,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -46,7 +47,7 @@ jobs:
         run: tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/solver.txt
       - name: Check the touched cases' claims
         run: |
-          git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- tests/equivalence/infeasible_outcomes/ \
+          git diff --name-only "origin/${GITHUB_BASE_REF}...HEAD" -- tests/equivalence/infeasible_outcomes/ \
             | sed -n 's#^tests/equivalence/infeasible_outcomes/\(.*\)\.json$#\1#p' > "$RUNNER_TEMP/cases.txt"
           # a case the PR deleted is skipped: `[ -f ] && echo` as the loop's last command exits 1 and bash -e aborts the step
           cases=$(while read -r c; do if [ -f "tests/equivalence/infeasible_outcomes/$c.json" ]; then echo "$c"; fi; done < "$RUNNER_TEMP/cases.txt")

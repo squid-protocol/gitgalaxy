@@ -115,9 +115,11 @@ jobs:
 
       - name: Measure drift and refresh the record
         id: measure
+        env:
+          ISSUE: ${{ steps.issue.outputs.number || 'none' }}
         run: |
           cd gitgalaxy
-          python tests/tools/archetype_drift.py set-issue "${{ steps.issue.outputs.number || 'none' }}"
+          python tests/tools/archetype_drift.py set-issue "$ISSUE"
           python tests/tools/archetype_drift.py measure --audit ../scan/data_galaxy_audit.json \
             --write-record --corpus "language-crucible@${CRUCIBLE_REF}" \
             --engine-commit "${GITHUB_SHA::8}" \
@@ -127,9 +129,10 @@ jobs:
         if: steps.measure.outputs.needs_retrain == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          STEPS_ISSUE_OUTPUTS_NUMBER: ${{ steps.issue.outputs.number }}
         run: |
           cd gitgalaxy
-          n="${{ steps.issue.outputs.number }}"
+          n="${STEPS_ISSUE_OUTPUTS_NUMBER}"
           if [ -z "$n" ]; then
             gh label create "$RETRAIN_LABEL" --repo ${{ github.repository }} --color D93F0B \
               --description "Archetype brains have drifted from their trained state (#4100)" --force
@@ -147,9 +150,10 @@ jobs:
         if: steps.measure.outputs.needs_retrain == 'false' && steps.issue.outputs.number != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          STEPS_ISSUE_OUTPUTS_NUMBER: ${{ steps.issue.outputs.number }}
         run: |
           cd gitgalaxy
-          gh issue close "${{ steps.issue.outputs.number }}" --repo ${{ github.repository }} \
+          gh issue close "${STEPS_ISSUE_OUTPUTS_NUMBER}" --repo ${{ github.repository }} \
             --comment "Every archetype level is back to VALIDATED or DRIFTING as of ${GITHUB_SHA::8} -- closing (archetype-validation.yml, #4100)."
           python tests/tools/archetype_drift.py set-issue none
 

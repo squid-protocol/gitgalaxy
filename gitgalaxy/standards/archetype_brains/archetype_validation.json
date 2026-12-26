@@ -2,22 +2,6 @@
   "history": [
     {
       "agreement": {
-        "composition_file": 0.9339,
-        "composition_repo": null,
-        "file": null,
-        "function": 0.9499
-      },
-      "date": "2026-11-21",
-      "engine_commit": "103a1231",
-      "state": {
-        "composition_file": "DEGRADED",
-        "composition_repo": "INVALID",
-        "file": "UNVALIDATED",
-        "function": "DEGRADED"
-      }
-    },
-    {
-      "agreement": {
         "composition_file": 0.9306,
         "composition_repo": null,
         "file": null,
@@ -959,6 +943,22 @@
         "file": "UNVALIDATED",
         "function": "UNVALIDATED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": null,
+        "composition_repo": null,
+        "file": null,
+        "function": null
+      },
+      "date": "2026-12-26",
+      "engine_commit": "60dd88dc",
+      "state": {
+        "composition_file": "UNVALIDATED",
+        "composition_repo": "UNVALIDATED",
+        "file": "UNVALIDATED",
+        "function": "UNVALIDATED"
+      }
     }
   ],
   "levels": {
@@ -1022,7 +1022,7 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.9812,
+      "agreement": 0.9799,
       "eroding": {
         "Annotation/Test-Heavy Files": {
           "files": 345,
@@ -1033,6 +1033,11 @@
           "files": 130,
           "mostly_to": "State Mutators-Led Files",
           "retained": 0.9769
+        },
+        "Const/Pointer-Heavy Files": {
+          "files": 85,
+          "mostly_to": "Annotation/Test-Heavy Files",
+          "retained": 0.9529
         },
         "Generic/Annotation-Heavy Files": {
           "files": 110,
@@ -1058,7 +1063,7 @@
       "files_compared": 3889
     },
     "function": {
-      "agreement": 0.9788,
+      "agreement": 0.9787,
       "eroding": {
         "Annotated / Decorated Methods": {
           "functions": 2110,
@@ -1070,7 +1075,7 @@
         },
         "Compute Cores": {
           "functions": 6086,
-          "retained": 0.9599
+          "retained": 0.9597
         },
         "Defensive Guards": {
           "functions": 6514,
@@ -1107,8 +1112,8 @@
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 1.0,
-    "engine_commit": "5d86a774",
-    "measured_at": "2026-12-25"
+    "engine_commit": "60dd88dc",
+    "measured_at": "2026-12-26"
   },
   "retrain_issue": null,
   "schema": 1,

@@ -2344,6 +2344,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             java, idiom_stats["orderings"] = IDIOM.plain_ordering(java)
             java, idiom_stats["lifted_compares"] = IDIOM.plain_lifted_compare(java, lifted_texts)
             java, idiom_stats["byte_copies"] = IDIOM.plain_byte_copy(java)
+            java, idiom_stats["text_takes"] = IDIOM.plain_text_take(java)
             java, idiom_stats["literal_moves"] = IDIOM.plain_literal_move(java)
             java, idiom_stats["figurative_fills"] = IDIOM.plain_figurative_fill(
                 java, high_values=gen.program_collating is None

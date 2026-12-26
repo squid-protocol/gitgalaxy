@@ -8,7 +8,7 @@ file pins each filter pair so a change to either side is a reviewed decision.
 
 #5129: the gate runs on a main push only (a PR run never skips, so it only cost a runner and a serial queue wait).
 #5131: the read-only crucibles left their push trigger for post-merge.yml's dispatch, and with it the gate
-(test_post_merge_dispatch.py pins those); the gate is kept where the push run does work a dispatch cannot.
+(test_post_merge_dispatch.py pins those), as did the three hourly suites on 2026-12-26; the gate is kept where the push run does work a dispatch cannot.
 """
 
 from pathlib import Path
@@ -19,14 +19,11 @@ yaml = pytest.importorskip("yaml")
 
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 GATED = [
-    "mainframe-ground-truth",  # #4961; its push run appends and publishes the ground-truth history
-    "smoke-test",  # #4961; the per-merge ubuntu full suite
     "java-compile",  # #4964; its push run builds main's tree (the base-generation cache is java-base-generation.yml's, #5142)
-    "equivalence-e2e",  # #5954 slice 4; its post-merge run, planned from the pushed files, is skipped for a tree its PR run proved
 ]  # fmt: skip
 # push `paths` entries the PR filter lacks (the push could fire on a change the PR run was never created for), and
 # PR-only entries (the PR runs where the push does not: harmless). Pinned; an edit to a filter updates it knowingly.
-PUSH_ONLY: dict[str, str] = {"equivalence-e2e": "no paths filter on either trigger: its plan job decides from the changed files"}
+PUSH_ONLY: dict[str, str] = {}
 PR_ONLY = {"java-compile": {"tests/tools/mainframe_corpus.py"}}
 # PR + main-push workflows that are not gated: their push run does something the PR run never did
 NOT_GATED = {"generated-docs": "its push run publishes the rendered pages to `generated`; the PR run only renders"}
@@ -39,7 +36,6 @@ def load(name):
 
 
 PUSH = "github.event_name == 'push'"
-HOURLY = ("equivalence-e2e", "mainframe-ground-truth", "smoke-test")  # post_merge_dispatch.RERUN_HOURLY
 
 
 @pytest.mark.parametrize("name", GATED)
@@ -48,35 +44,25 @@ def test_gate_is_wired(name):
     gate = doc["jobs"]["tested-tree"]
     runs = [s.get("run", "") for s in gate["steps"]]
     assert f"python tests/tools/skip_tested_tree.py {name}.yml" in runs  # the gate asks about ITS OWN workflow
-    if name in HOURLY:  # 2026-11-03: at most hourly on main; a deferred push cancels itself (actions: write)
-        assert gate["permissions"] == {"contents": "read", "actions": "write", "pull-requests": "read"}
-        decide = next(s for s in gate["steps"] if s.get("id") == "decide")
-        assert decide["env"]["CADENCE_HOURS"] == "1" and {"defer", "base"} <= set(gate["outputs"])
-        (step,) = [s for s in gate["steps"] if "gh run cancel" in s.get("run", "")]
-        assert "steps.decide.outputs.defer == 'true'" in step["if"] and "|| exit 0" in step["run"]  # fail-open
-    else:
-        assert gate["permissions"] == {"contents": "read", "actions": "read", "pull-requests": "read"}
+    assert gate["permissions"] == {"contents": "read", "actions": "read", "pull-requests": "read"}
     # #5129: the gate runs on a main push only; elsewhere it is skipped, `skip` is empty and the heavy jobs run, so the
     # workflow still concludes success or failure for Main Watch
     assert str(gate.get("if")).strip() in (PUSH, "${{ " + PUSH + " }}")
     heavy = [j for k, j in doc["jobs"].items() if k != "tested-tree" and "tested-tree" in str(j.get("needs", ""))]
     assert heavy, "no job waits on tested-tree"
-    # the aggregators (`full-suite`, #4961, ...) wait on the gate too and judge the skip themselves
-    gated = [j for k, j in doc["jobs"].items() if j in heavy and k not in ("full-suite", "ground-truth", "equivalence-e2e")]
-    assert gated
-    for job in gated:
+    for job in heavy:
         assert "needs.tested-tree.outputs.skip != 'true'" in job["if"]
         assert "github.event.pull_request.draft == false" in job["if"]  # #5104: a skipped gate must not start it
         assert "!cancelled()" in job["if"]  # a gate crash leaves skip empty: the heavy job runs
 
 
-@pytest.mark.parametrize("name", GATED[2:])
+@pytest.mark.parametrize("name", GATED)
 def test_every_non_gate_job_waits_on_the_gate(name):
     jobs = load(name)["jobs"]
     assert all("tested-tree" in str(j.get("needs", "")) for k, j in jobs.items() if k != "tested-tree")
 
 
-@pytest.mark.parametrize("name", GATED[2:])
+@pytest.mark.parametrize("name", GATED)
 def test_trigger_pair_is_pinned(name):
     on = load(name)["on"]
     assert "pull_request" in on and "push" in on

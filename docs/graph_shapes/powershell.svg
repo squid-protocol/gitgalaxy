@@ -123,11 +123,11 @@
 <rect x="944.9" y="236.4" width="9.2" height="45.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:module-qualified+assigned: 33 uses in 3 repos (other-call-shape); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">Not drawn: 199 rarer shapes, 2.0% of uses (4 supported, 2 known gap, 193 untested).</text>
-<text class="head" x="20" y="332">Imports: 57 shapes, 431 uses. Supported 55.0%, partly 0.0%, known gap 20.6%, untested 24.4%</text>
-<rect x="64.0" y="340.0" width="488.5" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 237 of 431 uses (55.0%), 10 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">55.0%</text>
-<rect x="554.5" y="340.0" width="182.2" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 89 of 431 uses (20.6%), 4 shapes</title></rect>
-<text class="seg" x="558.5" y="352.0">20.6%</text>
+<text class="head" x="20" y="332">Imports: 57 shapes, 431 uses. Supported 58.0%, partly 0.0%, known gap 17.6%, untested 24.4%</text>
+<rect x="64.0" y="340.0" width="515.4" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 250 of 431 uses (58.0%), 12 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">58.0%</text>
+<rect x="581.4" y="340.0" width="155.3" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 76 of 431 uses (17.6%), 2 shapes</title></rect>
+<text class="seg" x="585.4" y="352.0">17.6%</text>
 <rect x="738.7" y="340.0" width="215.3" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 105 of 431 uses (24.4%), 43 shapes</title></rect>
 <text class="small" x="742.7" y="352.0">24.4%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
@@ -145,7 +145,7 @@
 <rect x="126.6" y="416.1" width="13.6" height="41.9" rx="2" fill="#4f9be8"><title>import:dot-source+quoted+script-dir: 25 uses in 4 repos (path-with-dirs); Supported; IMP-PS-005</title></rect>
 <rect x="142.2" y="426.8" width="13.6" height="31.2" rx="2" fill="#4f9be8"><title>import:dot-source+in-try+script-dir: 11 uses in 2 repos (path-with-dirs); Supported; IMP-PS-006</title></rect>
 <rect x="157.9" y="426.8" width="13.6" height="31.2" rx="2" fill="#4f9be8"><title>import:dot-source+quoted+variable-prefix: 11 uses in 2 repos (path-with-dirs); Supported; IMP-PS-017</title></rect>
-<rect x="173.5" y="428.0" width="13.6" height="30.0" rx="2" fill="#e5534b"><title>import:dot-source+in-try+join-path+quoted: 10 uses in 1 repos (dotted-module); Known gap; IMP-PS-008</title></rect>
+<rect x="173.5" y="428.0" width="13.6" height="30.0" rx="2" fill="#4f9be8"><title>import:dot-source+in-try+join-path+quoted: 10 uses in 1 repos (dotted-module); Supported; IMP-PS-008</title></rect>
 <rect x="189.2" y="428.0" width="13.6" height="30.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import-module+assigned+name: 10 uses in 1 repos (bare-name); Untested</title></rect>
 <rect x="204.8" y="428.0" width="13.6" height="30.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import-module+in-script-block+name: 10 uses in 1 repos (bare-name); Untested</title></rect>
 <rect x="220.5" y="430.9" width="13.6" height="27.1" rx="2" fill="#4f9be8"><title>import:import-module+in-if+name: 8 uses in 3 repos (bare-name); Supported; IMP-PS-007</title></rect>
@@ -160,7 +160,7 @@
 <rect x="361.3" y="443.7" width="13.6" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:dot-source+join-path+quoted: 3 uses in 1 repos (dotted-module); Untested</title></rect>
 <rect x="377.0" y="443.7" width="13.6" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import-module+in-script-block+name+named-parameter: 3 uses in 1 repos (dotted-module); Untested</title></rect>
 <rect x="392.6" y="443.7" width="13.6" height="14.3" rx="2" fill="#4f9be8"><title>import:import-module+in-script-block+quoted+script-dir: 3 uses in 1 repos (path-with-dirs); Supported; IMP-PS-003</title></rect>
-<rect x="408.3" y="443.7" width="13.6" height="14.3" rx="2" fill="#e5534b"><title>import:import-module+join-path+quoted: 3 uses in 1 repos (dotted-module); Known gap; IMP-PS-009</title></rect>
+<rect x="408.3" y="443.7" width="13.6" height="14.3" rx="2" fill="#4f9be8"><title>import:import-module+join-path+quoted: 3 uses in 1 repos (dotted-module); Supported; IMP-PS-009</title></rect>
 <rect x="423.9" y="443.7" width="13.6" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import-module+quoted+script-dir: 3 uses in 1 repos (path-with-dirs); Untested</title></rect>
 <rect x="439.6" y="443.7" width="13.6" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import-module+variable-prefix: 3 uses in 1 repos (path-with-dirs); Untested</title></rect>
 <rect x="455.2" y="449.0" width="13.6" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:dot-source+join-path+parent+quoted: 2 uses in 1 repos (relative-path); Untested</title></rect>

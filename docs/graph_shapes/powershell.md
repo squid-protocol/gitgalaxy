@@ -7,17 +7,17 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 279 | 73,525 | supported 77.2%, known gap 3.1%, untested 19.7% |
-| imports | 57 | 431 | supported 55.0%, known gap 20.6%, untested 24.4% |
+| imports | 57 | 431 | supported 58.0%, known gap 17.6%, untested 24.4% |
 
 ![powershell](powershell.svg)
 
 ## Next in the priority order
 
 - imports: #10715: IMP-PS-010, IMP-PS-016 (`import:requires`, `import:import-module+in-if+name+named-parameter`) (17.6% of its imports, score 0.008)
-- imports: #10716: IMP-PS-008, IMP-PS-009 (`import:dot-source+in-try+join-path+quoted`, `import:import-module+join-path+quoted`) (3.0% of its imports, score 0.001)
 - calls: #10708: CALL-PS-010 (`call:verb-noun`) (2.5% of its calls, score 0.001)
 - calls: #10710: CALL-PS-025, CALL-PS-026 (`call:constructor+assigned`, `call:new-object+assigned`) (2.3% of its calls, score 0.001)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+assigned`, `call:method+in-script-block`, `call:member-method+in-script-block` and 2 more) (8.4% of its calls, score 0.000)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:import-module+assigned+name`, `import:import-module+in-script-block+name`, `import:import-module+in-script-block+named-parameter+quoted+variable-prefix` and 2 more) (8.8% of its imports, score 0.000)
 
 ## Known gaps by uses
 
@@ -27,10 +27,8 @@
 | `call:constructor+assigned` | 704 | 8 | Known gap | CALL-PS-025 |
 | `call:new-object+assigned` | 370 | 18 | Known gap | CALL-PS-026 |
 | `import:requires` | 75 | 1 | Known gap | IMP-PS-016 |
-| `import:dot-source+in-try+join-path+quoted` | 10 | 1 | Known gap | IMP-PS-008 |
 | `call:base-ctor` | 9 | 1 | Known gap | CALL-PS-036 |
 | `call:module-qualified+in-function` | 6 | 3 | Known gap | CALL-PS-016 |
-| `import:import-module+join-path+quoted` | 3 | 1 | Known gap | IMP-PS-009 |
 | `import:import-module+in-if+name+named-parameter` | 1 | 1 | Known gap | IMP-PS-010 |
 
 ## Most-written untested shapes (most repositories first)

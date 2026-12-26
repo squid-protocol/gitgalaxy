@@ -7,30 +7,27 @@
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
 | calls | 389 | 549,093 | supported 66.2%, partly supported 2.6%, known gap 0.3%, out of contract 0.2%, untested 30.7% |
-| imports | 147 | 43,885 | supported 94.8%, known gap 2.7%, untested 2.4% |
+| imports | 147 | 43,885 | supported 97.5%, known gap 0.1%, untested 2.4% |
 
 ![perl](perl.svg)
 
 ## Next in the priority order
 
-- imports: #10716: IMP-PL-007, IMP-PL-008, IMP-PL-025 (`import:require+in-phaser+string`, `import:require+string`, `import:do-file+string`) (2.4% of its imports, score 0.012)
 - calls: #10714: CALL-PL-003, CALL-PL-004, CALL-PL-006, CALL-PL-007 and 2 more (`call:amp+in-sub`, `call:bareword+in-sub`, `call:indirect-object+in-sub` and 2 more) (1.4% of its calls, score 0.007)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:method`, `call:method+in-sub`, `call:method+in-sub+no-parens` and 2 more) (12.3% of its calls, score 0.002)
 - calls: #10707: CALL-PL-018 (`call:super+in-sub`) (0.4% of its calls, score 0.002)
 - imports: #11127: IMP-PL-046 (`import:use+base`) (0.1% of its imports, score 0.001)
+- imports: probe: write catalog cases for the 5 most-written untested shapes (`import:require+bareword+in-eval+in-phaser`, `import:no+in-phaser+pragma+string-arg`, `import:use+in-phaser` and 2 more) (0.6% of its imports, score 0.000)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
 | `call:amp+in-sub` | 14,414 | 14 | Partly supported | CALL-PL-005, CALL-PL-006 |
-| `import:require+in-phaser+string` | 711 | 2 | Known gap | IMP-PL-025 |
 | `call:bareword+in-sub` | 662 | 14 | Known gap | CALL-PL-003, CALL-PL-004 |
 | `call:super+in-sub` | 660 | 12 | Known gap | CALL-PL-018 |
-| `import:require+string` | 355 | 5 | Known gap | IMP-PL-007 |
 | `call:indirect-object+in-sub` | 274 | 5 | Known gap | CALL-PL-014 |
 | `call:amp+goto+in-sub` | 118 | 7 | Known gap | CALL-PL-007 |
-| `import:do-file+string` | 84 | 2 | Known gap | IMP-PL-008 |
 | `import:use+base` | 52 | 1 | Known gap | IMP-PL-046 |
 | `call:sort-sub+in-sub` | 36 | 7 | Known gap | CALL-PL-010 |
 

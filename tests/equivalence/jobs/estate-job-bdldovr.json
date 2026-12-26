@@ -1,0 +1,14 @@
+{
+ "kind": "job",
+ "job": "BDLDOVR",
+ "notes": "#12139: job BDLDOVR runs proc BDLDPRC with RPT=DAILY, PARM.RPT020='QUARTERLY' and COND.RPT020=(4,LT,SRT010). SRT010 is a DFSORT step with the same card and record length as BDLDSET's SET010, so its case is reused. RPT020 (BDLDRPT) gets the 9-byte PARM and moves its first 8 bytes. With SRT010 at RC 0 the COND test (4 < 0) is false and RPT020 runs. The estate ships no data: every input is MADE-UP (see the step cases). The oracle is GnuCOBOL (Db2 for Linux), not z/OS.",
+ "steps": [
+  {
+   "case": "est-bdld-sort-bdldset"
+  },
+  {
+   "case": "est-bdld-bdldrpt",
+   "parm": "QUARTERLY"
+  }
+ ]
+}

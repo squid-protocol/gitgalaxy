@@ -1,0 +1,24 @@
+{
+ "kind": "job",
+ "job": "BDLDNITE",
+ "notes": "#12139: job BDLDNITE: SORT010 (DFSORT with INCLUDE), LOAD020 (IKJEFT01 running BDLDDB2, fed the sort's SORTOUT), RPT030 (BDLDRPT, no PARM), under IF (LOAD020.RC = 0). ERR040, the ELSE branch, is bypassed by the JCL when LOAD020 ends RC 0 and is not a step here. The estate ships no data: every input is MADE-UP (see the step cases). The oracle is GnuCOBOL (Db2 for Linux), not z/OS.",
+ "steps": [
+  {
+   "case": "est-bdld-sort-bdldnite"
+  },
+  {
+   "case": "est-bdld-bdlddb2",
+   "job": "BDLDNITE",
+   "feeds": {
+    "SORTED": {
+     "step": "est-bdld-sort-bdldnite",
+     "dd": "SORTOUT"
+    }
+   }
+  },
+  {
+   "case": "est-bdld-bdldrpt",
+   "job": "BDLDNITE"
+  }
+ ]
+}

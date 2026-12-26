@@ -224,19 +224,6 @@
    ]
   },
   {
-   "id": "a7d1b8760c",
-   "op": "DEL",
-   "line": 1383,
-   "before": "d.setAcupOldActiveStatus(Cobol.text(Field.alphanumeric(s, base + 12, 1, false), CS));",
-   "after": "/* d.setAcupOldActiveStatus(Cobol.text(Field.alphanumeric(s, base + 12, 1, false), CS)); */",
-   "verdict": "harness-gap",
-   "reason": "The port's returned COMMAREA object then lacks acupOldActiveStatus (null where the COBOL area holds Y), but a null object property is dropped before the comparison, so no input shows it.",
-   "tried": [
-    "dto-only-confirm-rewrites-country-code",
-    "dto-only-search-returns-old-status"
-   ]
-  },
-  {
    "id": "01ae34e2f9",
    "op": "LIT",
    "line": 1519,

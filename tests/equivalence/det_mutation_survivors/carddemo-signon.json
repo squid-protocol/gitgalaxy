@@ -5376,13 +5376,14 @@
   {
    "id": "2feb0e582f",
    "op": "CON",
-   "line": 221,
+   "line": 220,
    "before": "private final Field f38_TRNNAMEA = Field.alphanumeric(s_COSGN0AI, 14, 1, false);",
    "after": "private final Field f38_TRNNAMEA = Field.alphanumeric(s_COSGN0AI, 15, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute TRNNAMEA: bytes 14 and 15 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "reason": "Map attribute TRNNAMEA: the mutant reads byte 15 instead of byte 14. COSGN00C writes no attribute or colour byte of this map, so both bytes always hold one value: X'00' after MOVE LOW-VALUES or a RECEIVE MAP image (IBM SEND MAP: absent), or the same never-cleared fill on the invalid-key send (X'40' in the oracle, register L3; IBM leaves the content undefined). An ERASE EOF flag (X'80') on an input field is ignored on output, as the X'00' the mutant reads is.",
    "tried": [
-    "solver-unobservable"
+    "clear-nothing-sent",
+    "enter-nothing-sent"
    ]
   },
   {
@@ -5440,13 +5441,14 @@
   {
    "id": "4db0f67421",
    "op": "CON",
-   "line": 224,
+   "line": 223,
    "before": "private final Field f44_TITLE01A = Field.alphanumeric(s_COSGN0AI, 25, 1, false);",
    "after": "private final Field f44_TITLE01A = Field.alphanumeric(s_COSGN0AI, 26, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute TITLE01A: bytes 25 and 26 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "reason": "Map attribute TITLE01A: the mutant reads byte 26 instead of byte 25. COSGN00C writes no attribute or colour byte of this map, so both bytes always hold one value: X'00' after MOVE LOW-VALUES or a RECEIVE MAP image (IBM SEND MAP: absent), or the same never-cleared fill on the invalid-key send (X'40' in the oracle, register L3; IBM leaves the content undefined). An ERASE EOF flag (X'80') on an input field is ignored on output, as the X'00' the mutant reads is.",
    "tried": [
-    "solver-unobservable"
+    "clear-nothing-sent",
+    "enter-nothing-sent"
    ]
   },
   {
@@ -5504,13 +5506,14 @@
   {
    "id": "a3d5077c4a",
    "op": "CON",
-   "line": 227,
+   "line": 226,
    "before": "private final Field f50_CURDATEA = Field.alphanumeric(s_COSGN0AI, 72, 1, false);",
    "after": "private final Field f50_CURDATEA = Field.alphanumeric(s_COSGN0AI, 73, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute CURDATEA: bytes 72 and 73 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "reason": "Map attribute CURDATEA: the mutant reads byte 73 instead of byte 72. COSGN00C writes no attribute or colour byte of this map, so both bytes always hold one value: X'00' after MOVE LOW-VALUES or a RECEIVE MAP image (IBM SEND MAP: absent), or the same never-cleared fill on the invalid-key send (X'40' in the oracle, register L3; IBM leaves the content undefined). An ERASE EOF flag (X'80') on an input field is ignored on output, as the X'00' the mutant reads is.",
    "tried": [
-    "solver-unobservable"
+    "clear-nothing-sent",
+    "enter-nothing-sent"
    ]
   },
   {
@@ -5568,13 +5571,14 @@
   {
    "id": "72483006dd",
    "op": "CON",
-   "line": 230,
+   "line": 229,
    "before": "private final Field f56_PGMNAMEA = Field.alphanumeric(s_COSGN0AI, 87, 1, false);",
    "after": "private final Field f56_PGMNAMEA = Field.alphanumeric(s_COSGN0AI, 88, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute PGMNAMEA: bytes 87 and 88 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "reason": "Map attribute PGMNAMEA: the mutant reads byte 88 instead of byte 87. COSGN00C writes no attribute or colour byte of this map, so both bytes always hold one value: X'00' after MOVE LOW-VALUES or a RECEIVE MAP image (IBM SEND MAP: absent), or the same never-cleared fill on the invalid-key send (X'40' in the oracle, register L3; IBM leaves the content undefined). An ERASE EOF flag (X'80') on an input field is ignored on output, as the X'00' the mutant reads is.",
    "tried": [
-    "solver-unobservable"
+    "clear-nothing-sent",
+    "enter-nothing-sent"
    ]
   },
   {
@@ -5632,13 +5636,14 @@
   {
    "id": "86e9a47b33",
    "op": "CON",
-   "line": 233,
+   "line": 232,
    "before": "private final Field f62_TITLE02A = Field.alphanumeric(s_COSGN0AI, 102, 1, false);",
    "after": "private final Field f62_TITLE02A = Field.alphanumeric(s_COSGN0AI, 103, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute TITLE02A: bytes 102 and 103 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "reason": "Map attribute TITLE02A: the mutant reads byte 103 instead of byte 102. COSGN00C writes no attribute or colour byte of this map, so both bytes always hold one value: X'00' after MOVE LOW-VALUES or a RECEIVE MAP image (IBM SEND MAP: absent), or the same never-cleared fill on the invalid-key send (X'40' in the oracle, register L3; IBM leaves the content undefined). An ERASE EOF flag (X'80') on an input field is ignored on output, as the X'00' the mutant reads is.",
    "tried": [
-    "solver-unobservable"
+    "clear-nothing-sent",
+    "enter-nothing-sent"
    ]
   },
   {
@@ -5696,13 +5701,14 @@
   {
    "id": "6deab26e16",
    "op": "CON",
-   "line": 236,
+   "line": 235,
    "before": "private final Field f68_CURTIMEA = Field.alphanumeric(s_COSGN0AI, 149, 1, false);",
    "after": "private final Field f68_CURTIMEA = Field.alphanumeric(s_COSGN0AI, 150, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute CURTIMEA: bytes 149 and 150 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "reason": "Map attribute CURTIMEA: the mutant reads byte 150 instead of byte 149. COSGN00C writes no attribute or colour byte of this map, so both bytes always hold one value: X'00' after MOVE LOW-VALUES or a RECEIVE MAP image (IBM SEND MAP: absent), or the same never-cleared fill on the invalid-key send (X'40' in the oracle, register L3; IBM leaves the content undefined). An ERASE EOF flag (X'80') on an input field is ignored on output, as the X'00' the mutant reads is.",
    "tried": [
-    "solver-unobservable"
+    "clear-nothing-sent",
+    "enter-nothing-sent"
    ]
   },
   {
@@ -5772,13 +5778,14 @@
   {
    "id": "3568b5d532",
    "op": "CON",
-   "line": 239,
+   "line": 238,
    "before": "private final Field f74_APPLIDA = Field.alphanumeric(s_COSGN0AI, 165, 1, false);",
    "after": "private final Field f74_APPLIDA = Field.alphanumeric(s_COSGN0AI, 166, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute APPLIDA: bytes 165 and 166 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "reason": "Map attribute APPLIDA: the mutant reads byte 166 instead of byte 165. COSGN00C writes no attribute or colour byte of this map, so both bytes always hold one value: X'00' after MOVE LOW-VALUES or a RECEIVE MAP image (IBM SEND MAP: absent), or the same never-cleared fill on the invalid-key send (X'40' in the oracle, register L3; IBM leaves the content undefined). An ERASE EOF flag (X'80') on an input field is ignored on output, as the X'00' the mutant reads is.",
    "tried": [
-    "solver-unobservable"
+    "clear-nothing-sent",
+    "enter-nothing-sent"
    ]
   },
   {
@@ -5848,13 +5855,14 @@
   {
    "id": "b4026f0931",
    "op": "CON",
-   "line": 242,
+   "line": 241,
    "before": "private final Field f80_SYSIDA = Field.alphanumeric(s_COSGN0AI, 180, 1, false);",
    "after": "private final Field f80_SYSIDA = Field.alphanumeric(s_COSGN0AI, 181, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute SYSIDA: bytes 180 and 181 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "reason": "Map attribute SYSIDA: the mutant reads byte 181 instead of byte 180. COSGN00C writes no attribute or colour byte of this map, so both bytes always hold one value: X'00' after MOVE LOW-VALUES or a RECEIVE MAP image (IBM SEND MAP: absent), or the same never-cleared fill on the invalid-key send (X'40' in the oracle, register L3; IBM leaves the content undefined). An ERASE EOF flag (X'80') on an input field is ignored on output, as the X'00' the mutant reads is.",
    "tried": [
-    "solver-unobservable"
+    "clear-nothing-sent",
+    "enter-nothing-sent"
    ]
   },
   {
@@ -5925,13 +5933,14 @@
   {
    "id": "779166de50",
    "op": "CON",
-   "line": 245,
+   "line": 244,
    "before": "private final Field f86_USERIDA = Field.alphanumeric(s_COSGN0AI, 195, 1, false);",
    "after": "private final Field f86_USERIDA = Field.alphanumeric(s_COSGN0AI, 196, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute USERIDA: bytes 195 and 196 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "reason": "Map attribute USERIDA: the mutant reads byte 196 instead of byte 195. COSGN00C writes no attribute or colour byte of this map, so both bytes always hold one value: X'00' after MOVE LOW-VALUES or a RECEIVE MAP image (IBM SEND MAP: absent), or the same never-cleared fill on the invalid-key send (X'40' in the oracle, register L3; IBM leaves the content undefined). An ERASE EOF flag (X'80') on an input field is ignored on output, as the X'00' the mutant reads is.",
    "tried": [
-    "solver-unobservable"
+    "clear-nothing-sent",
+    "enter-nothing-sent"
    ]
   },
   {
@@ -5976,13 +5985,14 @@
   {
    "id": "92ea0b0beb",
    "op": "CON",
-   "line": 248,
+   "line": 247,
    "before": "private final Field f92_PASSWDA = Field.alphanumeric(s_COSGN0AI, 210, 1, false);",
    "after": "private final Field f92_PASSWDA = Field.alphanumeric(s_COSGN0AI, 211, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute PASSWDA: bytes 210 and 211 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "reason": "Map attribute PASSWDA: the mutant reads byte 211 instead of byte 210. COSGN00C writes no attribute or colour byte of this map, so both bytes always hold one value: X'00' after MOVE LOW-VALUES or a RECEIVE MAP image (IBM SEND MAP: absent), or the same never-cleared fill on the invalid-key send (X'40' in the oracle, register L3; IBM leaves the content undefined). An ERASE EOF flag (X'80') on an input field is ignored on output, as the X'00' the mutant reads is.",
    "tried": [
-    "solver-unobservable"
+    "clear-nothing-sent",
+    "enter-nothing-sent"
    ]
   },
   {
@@ -6024,13 +6034,14 @@
   {
    "id": "c6df847558",
    "op": "CON",
-   "line": 251,
+   "line": 250,
    "before": "private final Field f98_ERRMSGA = Field.alphanumeric(s_COSGN0AI, 225, 1, false);",
    "after": "private final Field f98_ERRMSGA = Field.alphanumeric(s_COSGN0AI, 226, 1, false);",
    "verdict": "equivalent",
-   "reason": "field_observability: map attribute ERRMSGA: bytes 225 and 226 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
+   "reason": "Map attribute ERRMSGA: the mutant reads byte 226 instead of byte 225. COSGN00C writes no attribute or colour byte of this map, so both bytes always hold one value: X'00' after MOVE LOW-VALUES or a RECEIVE MAP image (IBM SEND MAP: absent), or the same never-cleared fill on the invalid-key send (X'40' in the oracle, register L3; IBM leaves the content undefined). An ERASE EOF flag (X'80') on an input field is ignored on output, as the X'00' the mutant reads is.",
    "tried": [
-    "solver-unobservable"
+    "clear-nothing-sent",
+    "enter-nothing-sent"
    ]
   },
   {

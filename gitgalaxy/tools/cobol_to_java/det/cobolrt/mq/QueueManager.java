@@ -1059,7 +1059,7 @@ public final class QueueManager {
         if (fr != 0) {
             int fh = handle(hobj);
             done(cc, rc, fr);
-            sink.event("MQGET", "queue", qname(fh >= 0 ? handles.get(fh).q() : -1), "cc", comp(fr), "rc", fr, "len", -1,
+            getEvent("MQGET", gmo, "queue", qname(fh >= 0 ? handles.get(fh).q() : -1), "cc", comp(fr), "rc", fr, "len", -1,
                     "options", be32(gmo, 8), "data", "");
             return;
         }
@@ -1067,8 +1067,19 @@ public final class QueueManager {
         int[] got = take(h, md, gmo, be32(buflen, 0), buffer, datalen, false);
         int r = got[0];
         done(cc, rc, r);
-        sink.event("MQGET", "queue", qname(h >= 0 ? handles.get(h).q() : -1), "cc", comp(r), "rc", r, "len", got[1],
+        getEvent("MQGET", gmo, "queue", qname(h >= 0 ? handles.get(h).q() : -1), "cc", comp(r), "rc", r, "len", got[1],
                 "options", be32(gmo, 8), "data", HEX.formatHex(buffer.b(), buffer.at(), buffer.at() + got[2]));
+    }
+
+    /** A get's event, with the WaitInterval IBM reads only under MQGMO_WAIT: it changes nothing here (W2), a real
+     *  queue manager waits that long. */
+    private void getEvent(String kind, Ref gmo, Object... kv) {
+        if ((be32(gmo, 8) & GMO_WAIT) != 0) {
+            kv = Arrays.copyOf(kv, kv.length + 2);
+            kv[kv.length - 2] = "wait";
+            kv[kv.length - 1] = be32(gmo, 12);
+        }
+        sink.event(kind, kv);
     }
 
     /** What an MQGET on handle `h` does, also the get behind a delivery: {reason, the message length or -1, the bytes
@@ -1910,7 +1921,7 @@ public final class QueueManager {
         put32(context, 28, r);
         put32(context, 36, Math.max(total, 0));
         put32(context, 40, c.max < 0 ? got[2] : c.max);
-        sink.event("MQDELIVER", "queue", qname(handles.get(h).q()), "cc", comp(r), "rc", r, "len", total,
+        getEvent("MQDELIVER", gmo, "queue", qname(handles.get(h).q()), "cc", comp(r), "rc", r, "len", total,
                 "options", be32(gmo, 8), "data", HEX.formatHex(buffer.b(), 0, got[2]));
         Ref conn = new Ref(Arrays.copyOfRange(hconn.b(), hconn.at(), hconn.at() + 4), 0);
         inConsumer = true;

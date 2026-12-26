@@ -1861,6 +1861,21 @@ class Gen:
             return None
         return f"{text[0]}.substring({first - 1}, {last})", it, text[2]
 
+    @staticmethod
+    def digit_text(src, it: L.Item) -> str | None:
+        """#10822: the digits an unsigned integer item keeps of a MOVEd nonnumeric literal of digits, or of ALL
+        'one digit' (IBM, MOVE: such a sender is an unsigned integer, aligned at the decimal point, so the low-order
+        digits stay). None: another sender or receiver."""
+        if it.signed or it.scale or it.p_scaled:
+            return None
+        if isinstance(src, E.Lit) and isinstance(src.value, str):
+            text = src.value
+        elif isinstance(src, E.Fig) and src.kind == "ALL" and len(src.all_literal or "") == 1:
+            text = str(src.all_literal) * it.digits
+        else:
+            return None
+        return text[-it.digits :] if text and set(text) <= set("0123456789") else None
+
     def move_lifted(self, src, lt) -> str:
         kind, name, it = lt
         part = self.typed_part(src) if isinstance(src, E.Ref) and src.refmod is not None else None
@@ -1887,6 +1902,9 @@ class Gen:
         if kind == "NUM":  # a numeric sender's value, stored as the item stores it; any other sender: its bytes
             if isinstance(src, E.Fig) and src.kind == "ZEROS":
                 return f"{name} = BigDecimal.ZERO;"
+            digits = self.digit_text(src, it)
+            if digits is not None:
+                return f"{name} = {self.const(Decimal(digits))};"
             # A MOVE keeps the sending sign through truncation, so a signed item can receive negative zero --
             # -0.05 or -1000 into S9(3) is 00} -- which a BigDecimal cannot hold (an arithmetic store gives +0:
             # NEGZERO in test_det_programs). Typed only when no negative zero can arrive: a literal that does not
@@ -2993,6 +3011,10 @@ class Gen:
             return self.move_float(src, target)
         lt = self.lift(target)
         if lt:
+            if lt[0] == "X" and isinstance(src, E.Lit) and isinstance(src.value, Decimal):
+                digits = self.literal_digits_to_text(src.value, target)  # #10822: a number into text is its digits
+                if digits is not None:
+                    src = E.Lit(digits)
             return self.move_lifted(src, lt)
         spliced = self.move_into_lifted(src, target)
         if spliced is not None:
@@ -3005,17 +3027,30 @@ class Gen:
         return self._move(src, target)
 
     def move_into_lifted(self, src, target: E.Ref) -> str | None:
-        """#10822: an item MOVEd into a reference modification of a typed String item: the MOVE into those characters
-        (Cobol.moveTextInto), so the item stays typed. The sender is read as `_move_from` reads it. None: not that
-        shape, the item moved into itself (the bytes overlap), or a family view (proto `variants`)."""
-        if target.refmod is None or target.subscripts or not isinstance(src, E.Ref):
+        """#10822: an item, literal or figurative MOVEd into a reference modification of a typed String item: the MOVE
+        into those characters (Cobol.moveTextInto and its kin), so the item stays typed. The sender is read as
+        `_move_from` reads it. None: not that shape, the item moved into itself (the bytes overlap), or a family view
+        (proto `variants`)."""
+        if target.refmod is None or target.subscripts or not isinstance(src, (E.Ref, E.Lit, E.Fig)):
             return None
         lt = self.lift(E.Ref(target.name, target.qualifiers))
-        if lt is None or lt[0] != "X" or self._family_of(lt[2]) is not None or self.resolve(src) is lt[2]:
+        if lt is None or lt[0] != "X" or self._family_of(lt[2]) is not None:
             return None
-        self.noninteger_to_text(src, target)
+        if isinstance(src, E.Ref):
+            if self.resolve(src) is lt[2]:
+                return None
+            self.noninteger_to_text(src, target)
         start, length = target.refmod
         span = f"{self.int_expr(start)}, {'null' if length is None else self.int_expr(length)}"
+        if isinstance(src, E.Fig):
+            if src.kind == "ALL":
+                return f"{lt[1]} = Cobol.moveAllInto({lt[1]}, {jstr(src.all_literal or '')}, {span}, CS);"
+            return f"{lt[1]} = Cobol.moveFigurativeInto({lt[1]}, Figurative.{self.fig(src.kind)}, {span}, CS);"
+        if isinstance(src, E.Lit):
+            # a number's digits as written; a noninteger one is refused (Table 47)
+            digits = self.literal_digits_to_text(src.value, target) if isinstance(src.value, Decimal) else None
+            sender = self.text(src) if digits is None else jstr(digits)
+            return f"{lt[1]} = Cobol.moveTextInto({lt[1]}, {sender}, {span}, CS);"
         with self.reading():
             chars = self.typed_text(src) or self.typed_part(src)
             sender = chars[0] if chars else self.field_expr(src)

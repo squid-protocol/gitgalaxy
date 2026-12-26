@@ -1372,6 +1372,8 @@
     "fit",
     "moveText",
     "moveTextInto",
+    "moveFigurativeInto",
+    "moveAllInto",
     "partText"
    ],
    "ibm": {
@@ -5292,7 +5294,8 @@
    "methods": [
     "mqget",
     "before",
-    "add"
+    "add",
+    "getEvent"
    ],
    "ibm": {
     "doc": "mq-refdev",

@@ -1871,7 +1871,7 @@ class Gen:
         if isinstance(src, E.Lit) and isinstance(src.value, str):
             text = src.value
         elif isinstance(src, E.Fig) and src.kind == "ALL" and len(src.all_literal or "") == 1:
-            text = src.all_literal * it.digits
+            text = str(src.all_literal) * it.digits
         else:
             return None
         return text[-it.digits :] if text and set(text) <= set("0123456789") else None
@@ -3047,8 +3047,9 @@ class Gen:
                 return f"{lt[1]} = Cobol.moveAllInto({lt[1]}, {jstr(src.all_literal or '')}, {span}, CS);"
             return f"{lt[1]} = Cobol.moveFigurativeInto({lt[1]}, Figurative.{self.fig(src.kind)}, {span}, CS);"
         if isinstance(src, E.Lit):
-            number = isinstance(src.value, Decimal)  # its digits as written; a noninteger one is refused (Table 47)
-            sender = jstr(self.literal_digits_to_text(src.value, target)) if number else self.text(src)
+            # a number's digits as written; a noninteger one is refused (Table 47)
+            digits = self.literal_digits_to_text(src.value, target) if isinstance(src.value, Decimal) else None
+            sender = self.text(src) if digits is None else jstr(digits)
             return f"{lt[1]} = Cobol.moveTextInto({lt[1]}, {sender}, {span}, CS);"
         with self.reading():
             chars = self.typed_text(src) or self.typed_part(src)

@@ -52,7 +52,9 @@ GATE_MAX_PARTS = (
     6  # #10961: windows 3.11 ran 4 parts at 17-31 min against the 32 min ceiling; a slow leg splits further.
     # #11392: at 5 parts windows 3.11 parts 4-5 and 3.12 part 4 measured 29.4-29.9 min (margin 2.1-2.6 min), no part left
 )
-GATE_TIMEOUT_FLOOR, GATE_TIMEOUT_CEILING = 20, 35
+# #12141: windows 3.11 parts 3 and 6 of 6 walled 29.1 / 29.4 min against the 32 min step cap a 35 ceiling allowed (margin
+# 2.9 / 2.6), no part left. A cap holds no runner slot, so the ceiling moved to 40 rather than adding a seventh part.
+GATE_TIMEOUT_FLOOR, GATE_TIMEOUT_CEILING = 20, 40
 STEP_MARGIN_MIN = 3  # step_timeout = leg timeout - 3 (#5764): expressions have no arithmetic
 # #8701: windows 3.12 planned at speed 1.3 got 2 parts (18 min planned) but part 1 measured 25 min; it now plans at 1.6 like 3.11 (3 parts).
 # #8701: the cap is already raised: SLOWEST_SEEN_MIN 25 x SEEN_HEADROOM gives windows 3.12 timeout 33 / step 30, 3+ min over

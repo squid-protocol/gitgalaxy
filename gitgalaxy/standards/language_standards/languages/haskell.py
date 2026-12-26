@@ -656,6 +656,8 @@ DEFINITION: dict[str, Any] = {
     # (standard_block never used the `--`/`{-`/`-}` tokens).
     # Rationale: Uses '--' for lines and '{- -}' for blocks, which strictly supports recursive nesting.
     "lexical_family": "recursive_block_haskell",
+    # #10715: in these files only bird-track lines and `\begin{code}` blocks are code, for imports.
+    "import_literate_extensions": (".lhs",),
     # #2540: Haskell module names are necessarily capitalized (`import A`),
     # while on-disk file names may not match that casing exactly -- exact-case
     # lookup makes `import A` miss `a.hs` and the whole DAG for the repo goes
@@ -1137,9 +1139,15 @@ DEFINITION: dict[str, Any] = {
             + r"\']+\)"
         ),
         # import: Dependency Inclusions. Module resolution.
-        "import": re.compile(r"^[ \t]*import\s+(?:qualified[ \t]+)?[A-Z][" + ID_CONTINUE + r".]*", re.M),
+        "import": re.compile(
+            r"^[ \t]*import\s+(?:\{-#[ \t]*SOURCE[ \t]*#-\}[ \t]*)?(?:qualified[ \t]+)?[A-Z][" + ID_CONTINUE + r".]*",
+            re.M,
+        ),
         "_dependency_capture": re.compile(
-            r"^[ \t]*import\b[\s\S]{0,100}?(?:qualified\b[\s\S]{0,100}?)?([A-Z][" + ID_CONTINUE + r".]*)", re.M
+            r"^[ \t]*import\b(?:[ \t]*\{-#[ \t]*SOURCE[ \t]*#-\})?[\s\S]{0,100}?(?:qualified\b[\s\S]{0,100}?)?([A-Z]["
+            + ID_CONTINUE
+            + r".]*)",
+            re.M,
         ),
         # ownership: Authorship indicators in comments.
         # #2882 contract: C2 `License:`/`Copyright:` out; C1 the GHC header's `Maintainer  :` (spaces before the colon, unprefixed inside `{- |`) in; `-- @author` is ownership's (doc released it, C4)

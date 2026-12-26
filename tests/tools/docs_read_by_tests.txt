@@ -353,7 +353,7 @@ docs//api/page0.html	tests/core_engine
 docs/GATING.md	tests/tools/rosetta_audit.py
 docs/PAYCALC.py	tests/extraction
 docs/README.sh	tests/core_engine
-docs/a.md	tests/extraction,tests/tools/test_ci_digest.py,tests/tools/test_muninn_scope.py
+docs/a.md	tests/extraction,tests/tools/test_ci_digest.py,tests/tools/test_muninn_scope.py,tests/tools/test_post_merge_dispatch.py
 docs/a.py	tests/tools/test_context_pack.py,tests/tools/test_doom_speedrun.py
 docs/a.py/	tests/tools/test_doom_speedrun.py
 docs/a/b.json	tests/tools/test_post_merge_dispatch.py
@@ -437,6 +437,7 @@ docs/language_status/cics_operand_types.md	tests/cobol_mainframe
 docs/language_status/cics_operand_types_counters.md	tests/cobol_mainframe
 docs/language_status/cics_spec_status.json	tests/cobol_mainframe,tests/tools/cics_spec_status.py,tests/tools/progress_report.py
 docs/language_status/cics_spec_status.md	tests/tools/cics_spec_status.py,tests/tools/generated_docs.py,tests/tools/test_generated_branch.py
+docs/language_status/cluster_catalog.json	tests/tools/cluster_catalog.py
 docs/language_status/cobol_arith_matrix.md	gitgalaxy
 docs/language_status/cobol_compare_matrix.md	gitgalaxy
 docs/language_status/cobol_editing_matrix.md	gitgalaxy

@@ -97,15 +97,15 @@ def test_nightly_and_manual_always_run(event):
     assert plan(["README.md"], event)["mode"] == "run"
 
 
-def test_a_main_push_is_planned_from_its_files():
+def test_the_hourly_run_of_main_is_planned_from_the_merged_files():
     assert plan(["README.md"], "push")["mode"] == "none"
     assert plan(["gitgalaxy/tools/cobol_to_java/x.py"], "push")["mode"] == "run"
     assert plan([], "push")["mode"] == "run"  # no file list (over 300 files, API failure): fail open
 
 
-def test_the_workflow_runs_after_a_merge_to_main():
+def test_the_dispatched_run_of_main_is_planned_like_a_push():
     text = (REPO / ".github" / "workflows" / "equivalence-e2e.yml").read_text(encoding="utf-8")
-    assert "push:\n    branches: [main]" in text
+    assert "EVENT: ${{ inputs.base && 'push' || github.event_name }}" in text and "BEFORE: ${{ inputs.base }}" in text
     assert "cancel-in-progress: ${{ github.event_name == 'pull_request' }}" in text
 
 

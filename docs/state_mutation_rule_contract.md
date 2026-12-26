@@ -77,7 +77,7 @@ construct that stands in for a write, and that substitution is deliberate:
 | `m4` | `pushdef`, `m4_append`, `m4_set_add`... (`popdef` is `cleanup`) |
 | `scheme` | the `set!` family in operator position |
 | `haskell` | the operation on a mutable cell: `writeIORef`, `modifyIORef`, `writeTVar`, `putMVar`, `modify`, `put`... |
-| `dart` | the framework's write sites `setState(`/`notifyListeners(`/`markNeedsBuild(` alongside ordinary assignment |
+| `dart` | the framework's write sites `setState(`/`notifyListeners(`/`markNeedsBuild(` alongside ordinary assignment, cascade writes (`..x = v`) and `??=` wherever it sits (#11125). Still counted, one line not being enough to tell: a constructor initializer-list entry and a declaration split before its name |
 | `css`, `html`, `markdown` | `None` -- purely declarative; ledgered as `intended-morphology` (`css-declarative-no-runtime-payload-morphology`, `html-2578-declarative-globals-state-mutation-morphology`, `markdown-lit-plane-morphology`) |
 
 ## What this is used for

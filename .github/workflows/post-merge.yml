@@ -9,7 +9,9 @@ name: post-merge
 # ~24 min each time and took 15.6% of all CI minutes. So each target runs at most once per CADENCE_HOURS, on the newest
 # SHA, and only when main changed a file it reads since its last run; its nightly schedule (and, for the two OS
 # grids, release tags) still run it whatever the cadence. #5130/#5131 moved the OS smoke grid and the read-only
-# crucibles here from their own `push` triggers. A SHA is dispatched at most once. Nothing here writes to the repo.
+# crucibles here from their own `push` triggers. The three heavy suites (smoke-test, equivalence-e2e,
+# mainframe-ground-truth) are dispatched here too, at most hourly and however busy the pool is. A SHA is dispatched at most
+# once. Nothing here writes to the repo.
 
 on:
   push:
@@ -23,11 +25,11 @@ permissions:
   contents: read
 
 concurrency:
-  # Only the newest main is worth considering: a push cancels a dispatcher still running for an older SHA (the
-  # dispatch is seconds long; the newer run reads main's head itself). Safe to cancel: a dispatch that already
-  # happened is recorded in the run list for its SHA, which the newer run checks.
+  # One dispatcher at a time, so two never dispatch the same target. A started one is finished (it takes seconds): GitHub
+  # shows a commit with a cancelled check as failed. Of the pushes waiting behind it only the newest is kept, and a run
+  # dropped while waiting has no check yet. Each run reads main's head itself.
   group: post-merge
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   dispatch:
@@ -39,7 +41,6 @@ jobs:
         with:
           sparse-checkout: |
             tests/tools/post_merge_dispatch.py
-            tests/tools/skip_tested_tree.py
             .github/workflows
           sparse-checkout-cone-mode: false
           persist-credentials: false

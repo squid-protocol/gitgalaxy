@@ -71,6 +71,8 @@ DEFINITION: dict[str, Any] = {
     # #3544: `require "a.b"` is a/b.lua under a package.path root, so a candidate file must
     # end in a/b even when it is the only b.lua (network_risk_sensor.py).
     "import_path_mirrors_module_path": True,
+    # #10715: `package.path` holds `?/init.lua` after `?.lua`: a module no file is named after is a directory's.
+    "import_directory_init_files": ("init.lua", "init.luau"),
     # #10717: a `require` inside a string or long bracket string is text. Escapes are read, so `\\"` does not close
     # a string; a long string is bounded, so an unclosed `[[` rescans at most that far.
     "import_skip_literal_spans": (

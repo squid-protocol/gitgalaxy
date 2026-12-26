@@ -190,8 +190,10 @@ def _java_body(steps: list[tuple]) -> str:
     lines = [
         _HEX_OF,
         'CicsTask t = new CicsTask("CA05", "ENTER", null, null).withProgram("MAIN");',
-        "java.util.function.Function<byte[], String> hex = d -> { StringBuilder b = new StringBuilder(); "
-        'for (byte x : d) b.append(String.format("%02X", x & 0xFF)); return b.toString(); };',
+        (
+            "java.util.function.Function<byte[], String> hex = d -> { StringBuilder b = new StringBuilder(); "
+            'for (byte x : d) b.append(String.format("%02X", x & 0xFF)); return b.toString(); };'
+        ),
     ]
     for kind, label, cont, arg, extra, flags in steps:
         chan = '"CH"' if "CHANNEL" in flags else "null"

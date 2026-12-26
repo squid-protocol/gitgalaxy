@@ -349,7 +349,9 @@ def read_db(db_path: pathlib.Path, adapter: Adapter, language_hint: str | None) 
 
 def scan_folder(folder: pathlib.Path, out_dir: pathlib.Path) -> pathlib.Path:
     exe = os.environ.get("GALAXYSCOPE_BIN")
-    cmd = [exe] if exe else [sys.executable, "-c", "from gitgalaxy.galaxyscope import main; main()"]
+    # GALAXYSCOPE_BIN may be `gitgalaxy`, or the `galaxyscope` of a build from before #12084
+    program = [exe, "scan"] if exe and pathlib.Path(exe).stem == "gitgalaxy" else [exe]
+    cmd = program if exe else [sys.executable, "-c", "from gitgalaxy.galaxyscope import main; main()"]
     before = set(out_dir.rglob("*.db"))
     result = subprocess.run([*cmd, str(folder), "--db-only"], cwd=out_dir, capture_output=True, text=True, timeout=600)
     dbs = sorted(p for p in out_dir.rglob("*.db") if p not in before)

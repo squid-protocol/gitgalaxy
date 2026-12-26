@@ -47,7 +47,7 @@ A hyper-scale, language-agnostic static analysis CLI. Bypassing traditional ASTs
 ### 2. The Spokes: Enterprise Operations
 The core engine powers a massive ecosystem of specialized tools:
 * **Legacy Modernization:** Automated pipelines to map, slice, and refactor legacy COBOL into modern Java microservices.
-* **Security & Auditing:** a secrets scanner (Vault Sentinel), an SBOM recorder that samples installed packages for anomalies, a Shadow API mapper that compares source routes with the OpenAPI spec, Binary X-Ray, and a dependency firewall. These are tested on planted inputs; none has a measured real-world recall. The firewall gates imports (blacklist or strict allowlist) and `secrets_risk` when it runs inside a `galaxyscope` scan; the standalone CLI applies the same gates to the audit JSON of a scan and exits 1 on a counted threat, and [#8432](https://github.com/squid-protocol/gitgalaxy/issues/8432) tracks its enforcement gaps.
+* **Security & Auditing:** a secrets scanner (Vault Sentinel), an SBOM recorder that samples installed packages for anomalies, a Shadow API mapper that compares source routes with the OpenAPI spec, Binary X-Ray, and a dependency firewall. These are tested on planted inputs; none has a measured real-world recall. The firewall gates imports (blacklist or strict allowlist) and `secrets_risk` when it runs inside a `gitgalaxy scan` run; the standalone CLI applies the same gates to the audit JSON of a scan and exits 1 on a counted threat, and [#8432](https://github.com/squid-protocol/gitgalaxy/issues/8432) tracks its enforcement gaps.
 * **AI Governance:** heuristics that flag an agent framework import alongside disk or network I/O and few safety checks (over-permissioned agents), and files whose token mass exceeds 8,000 (too large for an agent's context). No classifier or data-flow analysis is involved.
 
 ### 3. The Presentation: The Observatory
@@ -160,6 +160,20 @@ This is a curated subset for first-time visitors, not the complete page list -- 
 * [08-28: Blast Radius of a Change](08-28-blast-radius.md)
 * [08-29: Repair Radius](08-29-repair-radius.md)
 * [08-30: Call Neighbourhood](08-30-call-neighbourhood.md)
+* [08-31: Evolution Report](08-31-evolution-report.md)
+* [08-32: Evolution Report — Where the Work Goes](08-32-evolution-work.md)
+* [08-33: Evolution Report — Sweeps](08-33-evolution-sweeps.md)
+* [08-34: Evolution Report — Repairs](08-34-evolution-repairs.md)
+* [08-35: Evolution Report — Repeat Spots](08-35-evolution-repeat-spots.md)
+* [08-36: Evolution Report — Which Changes Get Repaired](08-36-evolution-which-changes.md)
+* [08-37: Evolution Report — How Far to Trust It](08-37-evolution-label-quality.md)
+* [08-38: Evolution Report — Growth](08-38-evolution-growth.md)
+* [08-39: Evolution Report — Function Lifetimes](08-39-evolution-lifetimes.md)
+* [08-40: Evolution Report — Comments](08-40-evolution-comments.md)
+* [08-41: Evolution Report — Kinds of Functions](08-41-evolution-function-types.md)
+* [08-42: Evolution Report — Self-Check](08-42-evolution-self-check.md)
+* [08-43: Evolution Report — Where It Stands Now](08-43-evolution-stands-now.md)
+* [08-44: Evolution Report — Pace-of-Growth Stage Label](08-44-evolution-stage.md)
 
 ### 🗄️ The Cookbook (Applied Use Cases)
 * [Audit Local AI Models](cookbook/audit-local-ai-models.md)
@@ -210,7 +224,7 @@ pip install gitgalaxy
 **2. Scan a Repository**
 Point the GalaxyScope at any local repository or ZIP archive. The engine runs entirely on your local machine—zero data is transmitted.
 ```bash
-galaxyscope /path/to/your/local/repo
+gitgalaxy scan /path/to/your/local/repo
 ```
 
 **3. View the Galaxy**
@@ -222,7 +236,7 @@ GitGalaxy offers two ways to visualize your 3D architecture. Both read the `_gal
 
 ## 🔒 Privacy and Local Processing
 
-The scanner (`galaxyscope`) and the analysis tools run locally and make no network calls: **a scan does not send your code anywhere.**
+The scanner (`gitgalaxy scan`) and the analysis tools run locally and make no network calls: **a scan does not send your code anywhere.**
 
 * **No data transmission from the scanner:** a scan does not send source code to any API, cloud database or LLM service.
 * **One opt-in exception:** the COBOL-to-Java port runner (`gitgalaxy/tools/cobol_to_java/port_runner.py`) sends prompts built from your source to the model endpoint you choose with `--backend openai` (any OpenAI-compatible URL) or `--backend anthropic`, and `--backend command` hands them to a command you supply, which may call a model. It only does so when you run it with one of those backends; its `det` backend is deterministic and makes no network call.

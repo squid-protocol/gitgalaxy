@@ -28,7 +28,7 @@ command keeps the first verdict.
 --advance-corpus only does that move (exit 0 if it moved, else 1), for the workflow's other corpus gate.
 
 Environment:
-    GALAXYSCOPE_BIN   the CURRENT build's galaxyscope (default: `galaxyscope` on PATH)
+    GALAXYSCOPE_BIN   the CURRENT build's `gitgalaxy` (default: the one on PATH); the corpus's verifier adds `scan`
     GITHUB_STEP_SUMMARY / GITHUB_ACTIONS   honoured when present (summary table + annotations)
 
 Exit codes:
@@ -212,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS, help="keyword-rosetta checkout")
     parser.add_argument(
         "--baseline-bin",
-        help="galaxyscope of the baseline build (engine main); failing languages are re-run against it",
+        help="`gitgalaxy` (or, before #12084, `galaxyscope`) of the baseline build (engine main); failing languages are re-run against it",
     )
     parser.add_argument(
         "--allow-regressions",
@@ -252,9 +252,9 @@ def _audit(args: argparse.Namespace) -> int:
         print(f"rosetta_audit: zero language folders with expected_signals.json under {corpus / 'data'}")
         return 2
 
-    current_bin = os.environ.get("GALAXYSCOPE_BIN") or shutil.which("galaxyscope") or ""
+    current_bin = os.environ.get("GALAXYSCOPE_BIN") or shutil.which("gitgalaxy") or ""
     if not current_bin or not Path(current_bin).exists():
-        print("rosetta_audit: galaxyscope not found -- set GALAXYSCOPE_BIN or activate the venv (pip install -e .)")
+        print("rosetta_audit: gitgalaxy not found -- set GALAXYSCOPE_BIN or activate the venv (pip install -e .)")
         return 2
     baseline_bin: str | None = args.baseline_bin
     if baseline_bin and not Path(baseline_bin).exists():

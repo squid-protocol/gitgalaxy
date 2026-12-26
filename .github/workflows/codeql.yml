@@ -4,9 +4,11 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]  # #5104: a draft starts only the cheap audits
     branches: [ "main" ]
-    # #5132: on a PR only when engine code, a dependency pin or a workflow changes; the schedule below is the backstop
-    # for everything else (tests, docs, site, corpora).
+    # On a PR when any Python, a dependency pin or a workflow changes (owner 2026-12-25). Test-only Python PRs used to be
+    # skipped (#5132), and 29 of the 30 errors and warnings that reached main after enforcement came from files no PR
+    # scan covered. The schedule is the backstop for the rest.
     paths:
+      - "**/*.py"
       - "gitgalaxy/**"
       - ".github/**"
       - "pyproject.toml"
@@ -14,7 +16,6 @@ on:
       - "templates/requirements/**"
       - "requirements*.txt"
       - "action.yml"
-      - "tests/tools/codeql_new_alerts.py"  # the report step reads it
   schedule:
     - cron: '0 12 * * *'  # daily: a weekly scan let alerts land in batches, days after the PR that added them
 
@@ -72,6 +73,8 @@ jobs:
           output: codeql-results
 
       # A new error or warning fails Analyze, and ci-gate holds the PR. Notes and proven-false rules are only reported.
+      # A failed read fails the step too: without main's results or the PR's files, nothing could ever count as new.
+      # ci_retry prints the marker that makes the shepherd rerun it as an infrastructure failure.
       - name: Report the results this PR adds
         if: ${{ github.event_name == 'pull_request' }}
         env:
@@ -79,8 +82,10 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
-          id=$(gh api "repos/$REPO/code-scanning/analyses?ref=refs/heads/main&tool_name=CodeQL&per_page=1" --jq '.[0].id') || exit 0
-          gh api "repos/$REPO/code-scanning/analyses/$id" -H "Accept: application/sarif+json" > main.sarif || exit 0
-          mapfile -t files < <(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename' || true)
+          id=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/code-scanning/analyses?ref=refs/heads/main&tool_name=CodeQL&per_page=1" --jq '.[0].id')
+          CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api "repos/$REPO/code-scanning/analyses/$id" -H "Accept: application/sarif+json" > main.sarif
+          changed=$(CI_RETRY_CAPTURE=1 tests/tools/ci_retry.sh 4 10 -- gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
+          [ -n "$changed" ] || { echo "::error::no changed files read for PR $PR"; exit 1; }
+          mapfile -t files <<< "$changed"
           python3 tests/tools/codeql_new_alerts.py --sarif codeql-results --baseline main.sarif \
             --summary "$GITHUB_STEP_SUMMARY" --enforce --files "${files[@]}"

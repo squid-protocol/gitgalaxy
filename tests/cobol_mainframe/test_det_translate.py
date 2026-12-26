@@ -262,7 +262,7 @@ class _RbaCics(C.Cics):
 
     SIZES = {"RID": 4, "SHORT": 2, "REC": 56}
 
-    def __init__(self):
+    def __init__(self, generated=None):
         class G:
             n = 0
 
@@ -276,7 +276,7 @@ class _RbaCics(C.Cics):
             def digit_receiver(self, ref):
                 return False  # (no numeric item a text is written into)
 
-        super().__init__(G(), None, "p")
+        super().__init__(G(), generated, "p")
 
     def field(self, text):
         return f"f_{text}"
@@ -340,8 +340,6 @@ class _KeyCics(_RbaCics):
     SIZES = {**_RbaCics.SIZES, "KEY": 10, "SHORTKEY": 6, "REC": 56}
 
     def __init__(self):
-        super().__init__()
-
         class GP:
             files = {"KSDS": ("ksdsRepository", "Ksds", None)}
 
@@ -350,6 +348,8 @@ class _KeyCics(_RbaCics):
 
             def entity_key(self, entity, prop):
                 return 0, 10
+
+        super().__init__(GP())
 
         class Untouched:
             values = [("num", Decimal(10))]
@@ -361,7 +361,6 @@ class _KeyCics(_RbaCics):
 
             raise Untranslatable(f"{ref.name}: varies")
 
-        self.gp = GP()
         self.g.resolve = resolve
         self.g.never_written = lambda it: True
 
@@ -1373,8 +1372,8 @@ def test_put_container_is_the_programs_bytes_on_the_task_channel():
     DATATYPE(DFHVALUE(..)), APPEND. CicsTask answers NORMAL / INVREQ / LENGERR with their RESP2."""
     out = _ChanCics().command("PUT CONTAINER('REQ') CHANNEL(CH) FROM(REC) CHAR RESP(R) RESP2(R2)", "")
     assert out == ["int flen2 = 56;",
-                   "CicsTask.ContainerResult cont1 = task.putContainer(CH.strip(), 'REQ'.strip(), "
-                   'DetCics.containerData(f_REC, flen2), flen2, "CHAR", false);',
+                   ("CicsTask.ContainerResult cont1 = task.putContainer(CH.strip(), 'REQ'.strip(), "
+                   'DetCics.containerData(f_REC, flen2), flen2, "CHAR", false);'),
                    "OUTCOME(DetCics.resp(cont1.resp()), cont1.resp2());"]  # fmt: skip
     out = _ChanCics().command("PUT CONTAINER(CN) FROM(REC) FLENGTH(N) DATATYPE(DFHVALUE(BIT)) APPEND", "")
     assert out[0] == "int flen2 = INT(N);" and out[1].endswith('flen2, "BIT", true);') and "(null, " in out[1]
@@ -1432,8 +1431,8 @@ def test_byteoffset_and_prepend_pass_to_the_task():  # noqa: E302
     most INTO takes; FLENGTH is set back from the length returned. PREPEND is the task's last argument, after the FROMCCSID (-1:
     none); a command without either is generated as before."""
     out = _ChanCics().command("GET CONTAINER(CN) CHANNEL(CH) INTO(AREA) FLENGTH(FL) BYTEOFFSET(OFF) RESP(R)", "")
-    assert out == ["CicsTask.ContainerResult cont1 = task.getContainerAt(CH.strip(), CN.strip(), "
-                   "DetCics.containerLimit(f_AREA, INT(FL)), INT(OFF));",
+    assert out == [("CicsTask.ContainerResult cont1 = task.getContainerAt(CH.strip(), CN.strip(), "
+                   "DetCics.containerLimit(f_AREA, INT(FL)), INT(OFF));"),
                    "if (cont1.data() != null) DetCics.put(f_AREA, cont1.data());",
                    "if (cont1.length() >= 0) STORE(FL, BigDecimal.valueOf(cont1.length()));",
                    "OUTCOME(DetCics.resp(cont1.resp()), cont1.resp2());"]  # fmt: skip
@@ -1452,8 +1451,8 @@ def test_get_container_flength_is_in_out_and_nodata_reads_the_length():
     of the data in the container", set back on NORMAL and LENGERR (CicsTask's length is -1 otherwise); NODATA moves
     nothing. The data goes into INTO's first bytes."""
     out = _ChanCics().command("GET CONTAINER(CN) CHANNEL(CH) INTO(AREA) FLENGTH(FL) RESP(R)", "")
-    assert out == ["CicsTask.ContainerResult cont1 = task.getContainer(CH.strip(), CN.strip(), "
-                   "DetCics.containerLimit(f_AREA, INT(FL)));",
+    assert out == [("CicsTask.ContainerResult cont1 = task.getContainer(CH.strip(), CN.strip(), "
+                   "DetCics.containerLimit(f_AREA, INT(FL)));"),
                    "if (cont1.data() != null) DetCics.put(f_AREA, cont1.data());",
                    "if (cont1.length() >= 0) STORE(FL, BigDecimal.valueOf(cont1.length()));",
                    "OUTCOME(DetCics.resp(cont1.resp()), cont1.resp2());"]  # fmt: skip
@@ -2343,8 +2342,8 @@ def test_start_builds_its_request_and_takes_its_outcome():
     MINUTES SECONDS (null: not given), TERMID, REQID, the data options, PROTECT; FROM's first LENGTH bytes in the
     region's page; INVREQ's RESP2 4 / 5 / 6 through the outcome."""
     out = _ChanCics().command("START TRANSID('GT02') INTERVAL(0) FROM(REC) LENGTH(20) RESP(R)", "")
-    assert out == ["CicsTask.StartResult start1 = task.startRequest('GT02'.strip()).interval(0)"
-                   ".from(DetCics.toRegion(DetCics.startData(f_REC, INT(20)), CS, REGION)).issue();",
+    assert out == [("CicsTask.StartResult start1 = task.startRequest('GT02'.strip()).interval(0)"
+                   ".from(DetCics.toRegion(DetCics.startData(f_REC, INT(20)), CS, REGION)).issue();"),
                    "OUTCOME(DetCics.resp(start1.resp()), start1.resp2());"]  # fmt: skip
     out = _ChanCics().command("START TRANSID(TR) TIME(093000) TERMID(TM) REQID(RQ) PROTECT RTRANSID('GT03') "
                               "RTERMID(TM) QUEUE(Q) NOHANDLE", "")  # fmt: skip
@@ -2519,11 +2518,16 @@ def test_a_channel_program_translates_whole(tmp_path):
 class _HandleCics(_TermCics):
     """Paragraphs GOT-PF7 (3), GOT-ANY (4), GOT-ERR (5); a transfer as GOTO(to)."""
 
-    def __init__(self, handle_aid=False):
+    def __init__(self):
         super().__init__()
         self.g.para_index = {"GOT-PF7": 3, "GOT-ANY": 4, "GOT-ERR": 5}
         self.g.jump = lambda target: f"GOTO({target});"
-        self.handle_aid = handle_aid
+
+
+def _handle_aid_cics():
+    cics = _HandleCics()
+    cics.handle_aid = True  # as program._translate sets it
+    return cics
 
 
 def test_ignore_condition_marks_each_condition_ignored_and_refuses_what_ibm_does_not_document():
@@ -2577,7 +2581,7 @@ def test_an_input_command_takes_the_aid_label_after_its_outcome_unless_resp_or_n
     while the command raised a condition (which comes first is not documented). RESP / NOHANDLE: none of it (IBM,
     RESP: "NOHANDLE overrides both the HANDLE AID and the HANDLE CONDITION command"). A program with no HANDLE AID
     gets no aid() at all."""
-    out = _HandleCics(handle_aid=True).command("RECEIVE INTO(WS-REC) LENGTH(RLEN)", "")
+    out = _handle_aid_cics().command("RECEIVE INTO(WS-REC) LENGTH(RLEN)", "")
     assert out[1:] == [
         "DetCics.received(f_WS-REC, received1.data(), CS);",
         "STORE(RLEN, BigDecimal.valueOf(received1.length()));",
@@ -2587,7 +2591,7 @@ def test_an_input_command_takes_the_aid_label_after_its_outcome_unless_resp_or_n
         "if (aidTo2 >= 0) GOTO(aidTo2);",
     ]
     for text in ("RECEIVE INTO(WS-REC) LENGTH(RLEN) RESP(R)", "RECEIVE INTO(WS-REC) LENGTH(RLEN) NOHANDLE"):
-        assert not any("aid(" in x for x in _HandleCics(handle_aid=True).command(text, ""))
+        assert not any("aid(" in x for x in _handle_aid_cics().command(text, ""))
     assert not any("aid(" in x for x in _HandleCics().command("RECEIVE INTO(WS-REC) LENGTH(RLEN)", ""))
 
 

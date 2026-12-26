@@ -1,0 +1,79 @@
+{
+ "format": "det-sweep-coverage/2",
+ "scenarios": 1,
+ "paragraphs": {
+  "covered": 3,
+  "live": 11
+ },
+ "branches": {
+  "covered": 5,
+  "total": 32
+ },
+ "uncovered": {
+  "paragraphs": [
+   "PROCESS-ENTER-KEY:142",
+   "DELETE-USER-INFO:174",
+   "SEND-USRDEL-SCREEN:213",
+   "POPULATE-HEADER-INFO:243",
+   "READ-USER-SEC-FILE:267",
+   "DELETE-USER-SEC-FILE:305",
+   "CLEAR-CURRENT-SCREEN:341",
+   "INITIALIZE-ALL-FIELDS:349"
+  ],
+  "branches": [
+   "90:true",
+   "95:true",
+   "99:true",
+   "99:false",
+   "108:WHEN@109",
+   "108:WHEN@119",
+   "108:WHEN@121",
+   "108:WHEN@123",
+   "108:OTHER",
+   "112:true",
+   "144:WHEN@145",
+   "144:OTHER",
+   "156:true",
+   "156:false",
+   "164:true",
+   "164:false",
+   "176:WHEN@177",
+   "176:OTHER",
+   "188:true",
+   "188:false",
+   "199:true",
+   "280:WHEN@281",
+   "280:WHEN@287",
+   "280:OTHER",
+   "313:WHEN@314",
+   "313:WHEN@323",
+   "313:OTHER",
+   "paragraph:PROCESS-ENTER-KEY",
+   "paragraph:DELETE-USER-INFO",
+   "paragraph:SEND-USRDEL-SCREEN",
+   "paragraph:POPULATE-HEADER-INFO",
+   "paragraph:READ-USER-SEC-FILE",
+   "paragraph:DELETE-USER-SEC-FILE",
+   "paragraph:CLEAR-CURRENT-SCREEN",
+   "paragraph:INITIALIZE-ALL-FIELDS"
+  ]
+ },
+ "inputs": {
+  "case": "99b71f6ed6bf1308231f6dac10e2de22b140d2313c766e2abd2d0e466c536c16",
+  "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
+  "harness": "884b08079ca01100f64b18b6b16d2b37e7a8647a7602a77681865e970d312c63",
+  "oracle": "44a924a23125105a0046ae388ae44deff9fb75b4e89a5cb4dfc9626930b00856",
+  "components": {
+   "harness": {
+    "harness:cics": "6c828d078f20e5b0ab7242405412b259b3b0900ca448100a8e7c913b4cf3751f",
+    "harness:core": "5458a42f97a6eccbec74d38bf857349269721f23c58a91124542b4c5be9250ea"
+   },
+   "oracle": {
+    "oracle:cics-stub": "ae4f3d5f35c8b8464c7c5681bffea0c4e305378d22ebf955f790fdc1d0b4e14e",
+    "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
+    "oracle:le": "e48a6ea49cc1555be1c1216dbef8e7767425cd3626abf296b737876d0113d176"
+   }
+  }
+ },
+ "measured_at": "5d86a774973efaa19cda104cac5fdd565b6094c9"
+}

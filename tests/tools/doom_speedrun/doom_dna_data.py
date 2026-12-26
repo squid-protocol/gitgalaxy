@@ -27,6 +27,7 @@ import argparse
 import csv
 import datetime
 import json
+import math
 import re
 import sqlite3
 import subprocess
@@ -103,7 +104,7 @@ def num(v, nd=4):
         x = float(v)
     except (TypeError, ValueError):
         return None
-    return None if x != x or x in (float("inf"), float("-inf")) else round(x, nd)
+    return round(x, nd) if math.isfinite(x) else None
 
 
 def mean_of(d):

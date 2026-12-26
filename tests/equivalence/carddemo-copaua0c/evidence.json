@@ -27,7 +27,7 @@
     "tests/equivalence/carddemo-copaua0c/**"
    ],
    "files": 2,
-   "sha256": "f43aeca4c18630837dd772bb4f7bfce94b545c2b1599e41c7eaccacf09af05fd"
+   "sha256": "5afec91b05e42563de778e6679b6a142a1ef7ea6919c2364edc3a848aeb705b1"
   },
   "harness": {
    "paths": [
@@ -60,10 +60,10 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "958ba6665106d9614fe76a71f1f04f5dccf546ff5d7f2c9354f5f2521c2edd26",
+   "sha256": "884b08079ca01100f64b18b6b16d2b37e7a8647a7602a77681865e970d312c63",
    "components": {
-    "harness:cics": "44e4697901ac06af90caa5cde8a613dddeec98aaaa2398d730b079055963872e",
-    "harness:core": "8adab7ba3979da2ed9635b0e72203e784fd83ab482d0de24dea7896fe40e4ce4",
+    "harness:cics": "6c828d078f20e5b0ab7242405412b259b3b0900ca448100a8e7c913b4cf3751f",
+    "harness:core": "5458a42f97a6eccbec74d38bf857349269721f23c58a91124542b4c5be9250ea",
     "harness:ims": "e2e84db53216883349829b8bd601aa8680b136c858ad787a4ad307425f22ba10"
    }
   },
@@ -93,17 +93,17 @@
    "paths": [
     "gitgalaxy/tools/cobol_to_java/**"
    ],
-   "files": 200,
-   "sha256": "5c3cc7274dbe4b3604ba658dddf0e2abc8ea92c0f0feb22e22e7164a963c1c4a",
+   "files": 201,
+   "sha256": "b747737d60ec45d1014ff614ae35ceca92ee2822489afe0557589635ba8f4a61",
    "components": {
-    "generator:cobolrt/Cobol.java": "103bf40c80cadef8a696598af84d39ba7de76f68d78e4531aeed3af9f756e643",
+    "generator:cobolrt/Cobol.java": "5e8ba2cbc8c83998d2f4145443cb76dced710201f96925b4205418ee963eff2f",
     "generator:cobolrt/CobolDataException.java": "182ffa3fa36fe906b28566801e9a7fd7631fb5e8dd282402cd4ea2825c459b91",
     "generator:cobolrt/CobolProfile.java": "23eb67a406877bf9faa2ef41e391e47a9761c86347f0bbc2d8755d4588624518",
     "generator:cobolrt/Codec.java": "2a3e22ff504b6f209d8ac047ed24688bd150a0b256ff42cab11d63e32ffc6356",
-    "generator:cobolrt/Editing.java": "e3ee0c8b1a9d8c853efeeac164b835b7303855a397a6224bfc8cfb6ff5ca52f1",
+    "generator:cobolrt/Editing.java": "6cf5c1b11c591954035b5adb21c516375cb525bb68532fa42a3018c1e0f0f1d2",
     "generator:cobolrt/Field.java": "a4b12b313ae25789fa34988528c85c91a2d0c80f85555e154070ee9f2725809b",
     "generator:cobolrt/Figurative.java": "be9444226c7a0e96840cee639b855212ab715c4cc37222519b2f3a14cbbad867",
-    "generator:cobolrt/Funcs.java": "27eea72b79428303c94a5dd773f53fb9638a78e0e0eb1f364bf6c47680ebb150",
+    "generator:cobolrt/Funcs.java": "a5280a9f9b197c87d81c7a89899114bd3aef35a24f0c5f470e13418b92805a60",
     "generator:cobolrt/Hfp.java": "165f59b7dcffcc586e1da9180b760b9803902c810dd646888441465cb0e6a4c3",
     "generator:cobolrt/Hole.java": "ef69982f0dadcfd31c7396b6dc5ad16712b01cdbde71b007fe90ce14bd116c0f",
     "generator:cobolrt/Lossless.java": "6b510bebf0c87c1beb6aec682d8bb5039291afdff4ef806dcf56cce7808485f9",
@@ -112,19 +112,19 @@
     "generator:cobolrt/Storage.java": "d0e3bd4d16857a5e0188c0200f59e27e8a5579404fefc808449b9b59d79ca58f",
     "generator:cobolrt/Zoned.java": "00eaeac5c640a7b2e2e1661b71743f100bda0b8b1b960f9daabc6bce51db38b1",
     "generator:cobolrt/batch/DetFiles.java": "b5103bc613c821288e8b7523cad36dc4299b282ec2c49231447e611b2a1bc8b6",
-    "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
+    "generator:cobolrt/cics/DetCics.java": "a6aa93ba7fba8e5823c4b360cc3bb3059645119b448ed2ca27280d8e276e10d6",
     "generator:cobolrt/cics/DetMq.java": "3dac9d7cebc7c3f01a6fcdd5d629ae92a05af2ee4552db6c62d49868c336e275",
     "generator:cobolrt/dli/DetDli.java": "bdd9e563547a896adadced978b6afef962405bdcd151c98b64ccd012b9864724",
     "generator:cobolrt/mq/QueueManager.java": "c1466cfd8a46874186fd313a1f25068a8677d87b67b042a97f17c0c3a3d2a5e8",
     "generator:cobolrt/standalone/CobolAbend.java": "f8b72030ecb8862738c562b0c826ff9b1a085d92050664082f96e6107d5dfdb7",
     "generator:cobolrt/standalone/Sysout.java": "b8bf3643251672baa720fe786dabd33f92d81d6fd8e67271a57cdb2c8b8c8461",
-    "generator:core": "e4020a6e10f4990afa00ef2a2fb19f94d5e8209f4737b56ae053f1d59bd774b4",
+    "generator:core": "377547b514104f13d49a206453a5be02bb70101ddf14f41282b927e759eae1c9",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "9b58ee586ce9bd68550f7b85eee62877140849d0e490d056313259160cb03490",
+    "generator:det/cics": "18d30a0123111e21951d9a721662d6861f77c677ed0bc1b6bb66a00e00cd2e6d",
     "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
     "generator:det/cics_conditions": "10429e8f5131ac3b094ebe0e93d00743b3790645570e60d03c1f312256a3d712",
     "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
-    "generator:det/cics_counters": "494271d107d6554da2b7436d5c882f6c92db2141bb3b97c8fff218194d4993c4",
+    "generator:det/cics_counters": "d1bd4ea1023a3e6cfe2184ad2611b4a6da3ceddfb7f5e4366bb8f7f843cb4e43",
     "generator:det/cics_faults": "863ce608ce8e183fe37350ba17f59b2176ce20452e1ebe86cb6b7ae6109fdb4e",
     "generator:det/cics_filecontrol": "5f806d162849e4ecff182413e0c1867ebd83ee3a6259a9bce393a679cca3391d",
     "generator:det/cics_program": "d674b680e2e1b561abf033f94185aa329f104f997165a318aece2ccbc1080feb",
@@ -132,15 +132,15 @@
     "generator:det/cics_storage": "ae99515aabeb1b0047acc0054ce5f1b585068101d94a2384212f3e51c6c412c4",
     "generator:det/cics_system": "344f650a04a1cd4e037531aad0a5f5959b437c902de446bc1b4dd8e85baf81cf",
     "generator:det/cics_taskcontrol": "4d2c89af78dff3a2aaa4ad21b263f72bf1289b83c1ad1dc3b8d06dbb81288ecb",
-    "generator:det/cics_terminal": "dd64e8d563088d7e0b521507ddc410a436f0b225e95ab9a300a2b9262fbc0789",
+    "generator:det/cics_terminal": "a1aa4a046e2f0ea4514695b7cd88caaae9c6a20c02a4621dd373c8834eb30d99",
     "generator:det/cics_web": "7807fff0848dca7baeab06110bb463854174c348a980163db45940b45bfd1b41",
     "generator:det/cvda": "894dce1a06a317be4fee0935fba219b066ef141e48f783953a5fe85c16338e26",
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
-    "generator:det/hlasm": "bce83f61dea6a12767bc4f422b645a751fc0772739f3a4830267fc08c74bce7e",
-    "generator:det/layout": "d9acbf102e0097d7a76d1ddca8fd9f4b946f17471530a94747fc6171ea19e757",
+    "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
+    "generator:det/layout": "58138fcb0ba903f29003ebba949ee1cffec607e4ba8a58ac2527a1ee3f6faf5d",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
-    "generator:det/source": "ba1eede0b23ea4ed5d73227d3f5370f3536c824f4d36b8b114793902b0d0e38d",
+    "generator:det/source": "8bd9972c5974993497e5ef946c0982233e3b4e6d97d9830625ec7e6512a3f1e5",
     "generator:det/stmt": "010061dfe5ee77aeeab83c43cab967ea77e15da58588c54406f4ffa41da2f0f5"
    }
   },
@@ -227,7 +227,7 @@
   },
   "rules": {
    "path": "docs/language_status/cobolrt_rules.json",
-   "sha256": "0089b90cb47965119ff2244bdc6914e8e6f0f93a139c44d1217ed0a3e12fcb9c",
+   "sha256": "622fbf8b57f37cfae66c893978e778b661be937a88e631805ba8451923a5a2f3",
    "by_id": {
     "RT-CBL-MOVE-SAME-ZONED-SHAPE": "01bb5554c981a4831519b1441fefa26d23e62ceb6b7b500a42cff893c831c644",
     "RT-NUM-BINARY-BYTE-ORDER": "7cfe36accd3177003c7af4af7418eef4776c902b443b97fdc58c27858dbfdab5",
@@ -235,12 +235,12 @@
     "RT-NUM-ZONED-OVERPUNCH": "26a371dc9f63363ee2d264d454ea50821ee61a2cc240ada6834982ad3a5b9314"
    }
   },
-  "digest": "a21d71e1acf5831c75dbac9bd16c70e687d985c8ebcd64c986ab78ee479d91df"
+  "digest": "2b4af111afa7dbd861bd20b44f5951525285533f7ad03e5a9b73418d829a71c4"
  },
  "proof": {
-  "at": "2026-12-25T03:16:34Z",
+  "at": "2026-12-26T01:41:19Z",
   "verdict": "proven",
-  "runs": 31,
+  "runs": 37,
   "fault_runs": 7,
   "environments": null,
   "outputs": {
@@ -663,6 +663,83 @@
      "RETURN",
      "SYNCPOINT"
     ]
+   },
+   "typed-commarea-entry": {
+    "equal": 7,
+    "records": 7,
+    "commands": [
+     "MQCLOSE",
+     "MQGET",
+     "MQOPEN",
+     "RETRIEVE",
+     "RETURN"
+    ]
+   },
+   "short-request": {
+    "equal": 10,
+    "records": 10,
+    "commands": [
+     "MQCLOSE",
+     "MQGET",
+     "MQOPEN",
+     "MQPUT1",
+     "READ",
+     "RETRIEVE",
+     "RETURN",
+     "SYNCPOINT"
+    ]
+   },
+   "full-then-short-request": {
+    "equal": 13,
+    "records": 13,
+    "commands": [
+     "MQCLOSE",
+     "MQGET",
+     "MQOPEN",
+     "MQPUT1",
+     "READ",
+     "RETRIEVE",
+     "RETURN",
+     "SYNCPOINT"
+    ]
+   },
+   "start-data-too-long": {
+    "equal": 6,
+    "records": 6,
+    "commands": [
+     "MQOPEN",
+     "RETRIEVE",
+     "RETURN",
+     "WRITEQ-TD"
+    ]
+   },
+   "new-summaries-after-declined": {
+    "equal": 16,
+    "records": 16,
+    "commands": [
+     "MQCLOSE",
+     "MQGET",
+     "MQOPEN",
+     "MQPUT1",
+     "READ",
+     "RETRIEVE",
+     "RETURN",
+     "SYNCPOINT"
+    ]
+   },
+   "ends-after-merchant-id": {
+    "equal": 13,
+    "records": 13,
+    "commands": [
+     "MQCLOSE",
+     "MQGET",
+     "MQOPEN",
+     "MQPUT1",
+     "READ",
+     "RETRIEVE",
+     "RETURN",
+     "SYNCPOINT"
+    ]
    }
   },
   "return_code_equal": null,
@@ -671,16 +748,16 @@
   "java_failed": false,
   "facade": {
    "verdict": "proven",
-   "runs": 31,
-   "passed": 31,
+   "runs": 37,
+   "passed": 37,
    "entry_points": [
     "handleTransaction"
    ],
    "failed": [],
    "error": null
   },
-  "harness_commit": "6234ebb4897b343125440d3cd85fe1bff9ea152f",
-  "inputs_digest": "a21d71e1acf5831c75dbac9bd16c70e687d985c8ebcd64c986ab78ee479d91df"
+  "harness_commit": "269c0ec1681ce27839da4a145a5c743cc54922b1+uncommitted",
+  "inputs_digest": "2b4af111afa7dbd861bd20b44f5951525285533f7ad03e5a9b73418d829a71c4"
  },
  "coverage": {
   "paragraphs": {
@@ -728,7 +805,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "a21d71e1acf5831c75dbac9bd16c70e687d985c8ebcd64c986ab78ee479d91df"
+  "inputs_digest": "2b4af111afa7dbd861bd20b44f5951525285533f7ad03e5a9b73418d829a71c4"
  },
  "reach": {
   "entry_points": [
@@ -1066,10 +1143,10 @@
   "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
   "total_rules": 4,
   "counts": {
-   "RT-CBL-MOVE-SAME-ZONED-SHAPE": 194,
-   "RT-NUM-BINARY-BYTE-ORDER": 26722,
-   "RT-NUM-PACKED-SIGN": 4322,
-   "RT-NUM-ZONED-OVERPUNCH": 3358
+   "RT-CBL-MOVE-SAME-ZONED-SHAPE": 274,
+   "RT-NUM-BINARY-BYTE-ORDER": 27510,
+   "RT-NUM-PACKED-SIGN": 4824,
+   "RT-NUM-ZONED-OVERPUNCH": 3514
   },
   "by_status": {
    "DIFFERS": 2,
@@ -1086,7 +1163,7 @@
   "rules": [
    {
     "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
-    "hits": 194,
+    "hits": 274,
     "family": "CBL",
     "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite",
     "status": "DIFFERS",
@@ -1094,7 +1171,7 @@
    },
    {
     "id": "RT-NUM-BINARY-BYTE-ORDER",
-    "hits": 26722,
+    "hits": 27510,
     "family": "NUM",
     "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)",
     "status": "DIFFERS",
@@ -1102,7 +1179,7 @@
    },
    {
     "id": "RT-NUM-PACKED-SIGN",
-    "hits": 4322,
+    "hits": 4824,
     "family": "NUM",
     "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned",
     "status": "MATCHED",
@@ -1110,7 +1187,7 @@
    },
    {
     "id": "RT-NUM-ZONED-OVERPUNCH",
-    "hits": 3358,
+    "hits": 3514,
     "family": "NUM",
     "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -",
     "status": "MATCHED",

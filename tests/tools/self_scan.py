@@ -194,9 +194,9 @@ def regenerate() -> bool:
     """Returns True if a scan actually ran, False if the existing DB was already current."""
     _check_full_precision_deps()
     SELF_SCAN_DIR.mkdir(parents=True, exist_ok=True)
-    galaxyscope = shutil.which("galaxyscope")
-    if not galaxyscope:
-        sys.exit("galaxyscope not found on PATH -- activate the venv with gitgalaxy installed (pip install -e .)")
+    gitgalaxy = shutil.which("gitgalaxy")
+    if not gitgalaxy:
+        sys.exit("gitgalaxy not found on PATH -- activate the venv with gitgalaxy installed (pip install -e .)")
 
     head = _current_head()
     existing = _db_commit_hashes()
@@ -215,7 +215,8 @@ def regenerate() -> bool:
 
     baseline = _newest_baseline() if incremental else None
     cmd = [
-        galaxyscope,
+        gitgalaxy,
+        "scan",
         str(REPO_ROOT),
         "--config",
         str(REPO_ROOT / ".galaxyscope.yaml"),

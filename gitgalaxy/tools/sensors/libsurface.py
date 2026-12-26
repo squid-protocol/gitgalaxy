@@ -7,11 +7,11 @@
 # A copy of the license can be found in the LICENSE file in the root directory
 # of this project, or at https://polyformproject.org/licenses/noncommercial/1.0.0/
 # ==============================================================================
-"""`gitgalaxy libsurface SCAN_DB [SCAN_DB_AFTER] [--lib NAME]`: which libraries a repository leans on, and how that surface moves.
+"""`gitgalaxy libraries SCAN_DB [SCAN_DB_AFTER] [--lib NAME]`: which libraries a repository leans on, and how that surface moves.
 
-    gitgalaxy libsurface DB                          the external libraries in use, with files, sites and distinct API names
-    gitgalaxy libsurface DB --lib NAME [--top N]     the files coupled to NAME, most coupled first (where work on the library lands)
-    gitgalaxy libsurface DB_BEFORE DB_AFTER --lib NAME   API names added and dropped, files newly or no longer coupled
+    gitgalaxy libraries DB                          the external libraries in use, with files, sites and distinct API names
+    gitgalaxy libraries DB --lib NAME [--top N]     the files coupled to NAME, most coupled first (where work on the library lands)
+    gitgalaxy libraries DB_BEFORE DB_AFTER --lib NAME   API names added and dropped, files newly or no longer coupled
 
 Counts and lists, no score and no risk claim. A file's sites for a library are its matching imports or includes plus the calls it makes to
 the library's API names (`fcall_external`); density is sites per line. Read-only: the databases are opened read-only and nothing is written
@@ -424,27 +424,27 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
 def run(args: argparse.Namespace) -> int:
     dbs: list[Path] = args.db
     if len(dbs) > 2 or (len(dbs) == 2 and not args.lib):
-        print("gitgalaxy libsurface: give one scan, or two scans with --lib NAME to show the change", file=sys.stderr)
+        print("gitgalaxy libraries: give one scan, or two scans with --lib NAME to show the change", file=sys.stderr)
         return 2
     for db in dbs:
         if not db.is_file():
-            print(f"gitgalaxy libsurface: no such database: {db}", file=sys.stderr)
+            print(f"gitgalaxy libraries: no such database: {db}", file=sys.stderr)
             return 2
     try:
         libs = load_libraries(config_files(args.src, args.libs))
         surfaces = [build(db, libs) for db in dbs]
     except LibraryConfigError as exc:
-        print(f"gitgalaxy libsurface: {exc}", file=sys.stderr)
+        print(f"gitgalaxy libraries: {exc}", file=sys.stderr)
         return 2
     except sqlite3.Error as exc:
-        print(f"gitgalaxy libsurface: cannot read a database: {exc}", file=sys.stderr)
+        print(f"gitgalaxy libraries: cannot read a database: {exc}", file=sys.stderr)
         return 2
     payload: object
     if len(surfaces) == 2:
         before, after = (s.libraries.get(args.lib, {}) for s in surfaces)
         if not before and not after:
             print(
-                f"gitgalaxy libsurface: no coupling to {args.lib} in either scan (names are case-sensitive)",
+                f"gitgalaxy libraries: no coupling to {args.lib} in either scan (names are case-sensitive)",
                 file=sys.stderr,
             )
             return 1
@@ -455,7 +455,7 @@ def run(args: argparse.Namespace) -> int:
         if args.lib not in surfaces[0].libraries:
             seen = ", ".join(sorted(surfaces[0].libraries, key=lambda n: -len(surfaces[0].libraries[n]))[:10])
             print(
-                f"gitgalaxy libsurface: no coupling to {args.lib} (names are case-sensitive); most used: {seen}",
+                f"gitgalaxy libraries: no coupling to {args.lib} (names are case-sensitive); most used: {seen}",
                 file=sys.stderr,
             )
             return 1

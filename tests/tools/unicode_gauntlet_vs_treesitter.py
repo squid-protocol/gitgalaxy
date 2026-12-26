@@ -425,32 +425,48 @@ def report_md(data: dict[str, Any], summ: dict[str, Any], seconds: float | None 
 
 
 METHODOLOGY = [
-    "- The oracle is the gauntlet's own metamorphic design, `facts(T(seed)) == T(facts(seed))`, applied to one "
-    "channel: the multiset of function names (case-folded, as the gauntlet compares) in the files tree-sitter "
-    "reads. Each engine is compared with ITSELF on the cell's reference, so a construct an extractor misses on "
-    "both sides cancels out; only what the script or the encoding changes counts.",
-    "- The gauntlet (and so the rename list) was designed around GitGalaxy: the renamed units are the functions "
-    "GitGalaxy found in the seed. Controls guard the other side: a language counts only where tree-sitter finds "
-    "every function keyword-rosetta's hand-verified answer key lists on the UTF-8 seed.",
-    "- tree-sitter's side is its raw reading through tree_sitter_accuracy_audit's NODE_MAPS / `_get_node_name` -- "
-    "not the audit's reconciled ground truth. A language absent from NODE_MAPS is `ts-no-grammar` even when the "
-    "pack has a grammar (objective-c, cobol, ...), because writing node maps here would be a new extractor.",
-    "- `ts-raw` hands tree-sitter the file's bytes, as tree-sitter-based tools do. It has no notion of a BOM, "
-    "UTF-16 or a legacy code page; `ts-decode` shows what a careful integrator gets by decoding first. A name "
-    "whose bytes are not UTF-8 is recorded as broken, never decoded with a lossy handler.",
-    "- GitGalaxy decodes Shift-JIS, GB18030 and EBCDIC cells because the scan DECLARES the page "
-    "(`--source-encoding`, as the gauntlet runs them); cp1252 is undeclared (its fallback is what those cells "
-    "test). `ts-decode` gets the same knowledge of the true encoding; `ts-raw` gets none.",
-    "- Legality: the renames follow the gauntlet's legality.json. Dart is excluded (`not-legal`): its spec allows "
-    "ASCII letters only, so a grammar refusing `probeBranch名前` is correct. Other languages' rules for combining "
-    "marks (Mn / Mc: Devanagari, Tamil, NFD) were NOT checked against each spec here -- Kotlin's grammar names "
-    "only L* letters and Nd digits, so some of tree-sitter-kotlin's Devanagari / Tamil / NFD failures may be "
-    "the grammar rejecting code its compiler would too. Han / Hangul (Lo letters) are legal where Unicode is.",
+    (
+        "- The oracle is the gauntlet's own metamorphic design, `facts(T(seed)) == T(facts(seed))`, applied to one "
+        "channel: the multiset of function names (case-folded, as the gauntlet compares) in the files tree-sitter "
+        "reads. Each engine is compared with ITSELF on the cell's reference, so a construct an extractor misses on "
+        "both sides cancels out; only what the script or the encoding changes counts."
+    ),
+    (
+        "- The gauntlet (and so the rename list) was designed around GitGalaxy: the renamed units are the functions "
+        "GitGalaxy found in the seed. Controls guard the other side: a language counts only where tree-sitter finds "
+        "every function keyword-rosetta's hand-verified answer key lists on the UTF-8 seed."
+    ),
+    (
+        "- tree-sitter's side is its raw reading through tree_sitter_accuracy_audit's NODE_MAPS / `_get_node_name` -- "
+        "not the audit's reconciled ground truth. A language absent from NODE_MAPS is `ts-no-grammar` even when the "
+        "pack has a grammar (objective-c, cobol, ...), because writing node maps here would be a new extractor."
+    ),
+    (
+        "- `ts-raw` hands tree-sitter the file's bytes, as tree-sitter-based tools do. It has no notion of a BOM, "
+        "UTF-16 or a legacy code page; `ts-decode` shows what a careful integrator gets by decoding first. A name "
+        "whose bytes are not UTF-8 is recorded as broken, never decoded with a lossy handler."
+    ),
+    (
+        "- GitGalaxy decodes Shift-JIS, GB18030 and EBCDIC cells because the scan DECLARES the page "
+        "(`--source-encoding`, as the gauntlet runs them); cp1252 is undeclared (its fallback is what those cells "
+        "test). `ts-decode` gets the same knowledge of the true encoding; `ts-raw` gets none."
+    ),
+    (
+        "- Legality: the renames follow the gauntlet's legality.json. Dart is excluded (`not-legal`): its spec allows "
+        "ASCII letters only, so a grammar refusing `probeBranch名前` is correct. Other languages' rules for combining "
+        "marks (Mn / Mc: Devanagari, Tamil, NFD) were NOT checked against each spec here -- Kotlin's grammar names "
+        "only L* letters and Nd digits, so some of tree-sitter-kotlin's Devanagari / Tamil / NFD failures may be "
+        "the grammar rejecting code its compiler would too. Han / Hangul (Lo letters) are legal where Unicode is."
+    ),
     "- The file-to-grammar choice uses the seed's GitGalaxy language per suffix (a slight help to tree-sitter).",
-    "- Parameter counts, classes and the other channels are not compared; `gauntlet_all_channels_pass` in "
-    "results.json carries GitGalaxy's full gauntlet verdict for reference.",
-    "- The default plan samples two encodings per script (the gauntlet's CI plan); `--full` runs every "
-    "(script, encoding) pair, including cp1252.",
+    (
+        "- Parameter counts, classes and the other channels are not compared; `gauntlet_all_channels_pass` in "
+        "results.json carries GitGalaxy's full gauntlet verdict for reference."
+    ),
+    (
+        "- The default plan samples two encodings per script (the gauntlet's CI plan); `--full` runs every "
+        "(script, encoding) pair, including cp1252."
+    ),
 ]
 
 

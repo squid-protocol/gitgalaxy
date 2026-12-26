@@ -446,7 +446,7 @@ fine":
    genuinely inapplicable, it should be explicit `None` per Rule 4, not silently absent.
 
 ### Step 5: Verify Against the Language Crucible
-The project maintains `tests/test_golden_crucible.py`, which runs the real `galaxyscope` CLI
+The project maintains `tests/test_golden_crucible.py`, which runs the real `gitgalaxy scan` CLI
 against the `language-crucible` corpus (a pinned checkout of real open-source repos, cloned as a
 sibling directory or pointed to via `LANGUAGE_CRUCIBLE_PATH`) and diffs the result against
 `tests/golden_master_audit/` / `tests/golden_master_zero_dep_audit/` using

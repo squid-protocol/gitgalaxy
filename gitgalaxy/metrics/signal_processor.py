@@ -1908,7 +1908,6 @@ class SignalProcessor:
         # ---> ISOLATED NODE ADJUSTMENT <---
         # If a file exposes 50 APIs but has 0 inbound network edges, it is an isolated node.
         # We dampen the risk. If it has massive popularity, we amplify it.
-        network_multiplier = 1.0
         if popularity == 0:  # noqa: SIM108 -- block form keeps the inline 80%-reduction rationale readable
             network_multiplier = 0.2  # 80% reduction for orphaned APIs
         else:

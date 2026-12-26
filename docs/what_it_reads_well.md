@@ -43,7 +43,7 @@ Two things are outside what a structural scan can do: saying what a business rul
 
 ## The probes
 
-Run 2026-12-24 on the engine at commit `73c5bd315b`, each folder scanned with `galaxyscope <folder> --db-only`. The links
+Run 2026-12-24 on the engine at commit `73c5bd315b`, each folder scanned with `gitgalaxy scan <folder> --db-only`. The links
 come from the `fcall_data` table and the skipped files from `excluded_artifacts`.
 
 | Kind of program | Rating | The probe | What the scan reported |
@@ -63,7 +63,7 @@ come from the `fcall_data` table and the skipped files from `excluded_artifacts`
 Not probed: Rails, C++ templates, low-code exports, and the named-calls and business-application rows. The COBOL and CICS row rests on the
 [evidence for those languages](language_status/README.md).
 
-**Routes are partly covered elsewhere.** The separate `api-network-map` command lists the HTTP routes declared in source
+**Routes are partly covered elsewhere.** The separate `gitgalaxy check apis` command lists the HTTP routes declared in source
 for nine framework profiles and compares them with an OpenAPI file
 ([how it works](../gitgalaxy/tools/network_auditing/README.md)). It does not add those routes to the call graph.
 

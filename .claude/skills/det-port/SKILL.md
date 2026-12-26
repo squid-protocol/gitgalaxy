@@ -333,7 +333,7 @@ A translator fix is never a hand edit of a port.
   estate needs `utility_jobs`, or it fails with `KeyError: ('base_pkg', 'batch')` (#10820).
 - A new forge TODO text needs a category in `cobol_to_java_worklist.py`. A new ASSUMED register entry needs a z/OS probe
   or a reason in `NOT_PROBED_IDS` (`tests/tools/test_zos_probes.py`; `pr_gates --fast` may not select it) (#10514, #10775).
-- To compile-check generated batch jobs run `cobol-refractor` with `--scan` or `--galaxy-db`; without one no JobConfig
+- To compile-check generated batch jobs run `gitgalaxy cobol refractor` with `--scan` or `--galaxy-db`; without one no JobConfig
   class is emitted and `mvn compile` still passes (#10528).
 
 - `cobolrt_api.py generate` leaves a new member internal: one that emitter code calls needs `--promote-used` (#11149). A

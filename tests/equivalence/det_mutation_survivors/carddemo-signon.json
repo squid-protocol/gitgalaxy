@@ -6046,18 +6046,6 @@
    ]
   },
   {
-   "id": "44bdd1136e",
-   "op": "CON",
-   "line": 254,
-   "before": "private final Field f104_TRNNAMEC = Field.alphanumeric(s_COSGN0AI, 15, 1, false);",
-   "after": "private final Field f104_TRNNAMEC = Field.alphanumeric(s_COSGN0AI, 16, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute TRNNAMEC: bytes 15 and 16 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "f1a65ed969",
    "op": "CON",
    "line": 254,
@@ -6065,18 +6053,6 @@
    "after": "private final Field f142_APPLIDH = Field.alphanumeric(s_COSGN0AI, 168, 2, false);",
    "verdict": "equivalent",
    "reason": "Field declaration unobservable: field_observability: map attribute APPLIDH: SEND MAP reads its first byte only, and the mutant keeps it",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "3ec1c91f1e",
-   "op": "CON",
-   "line": 255,
-   "before": "private final Field f106_TRNNAMEH = Field.alphanumeric(s_COSGN0AI, 17, 1, false);",
-   "after": "private final Field f106_TRNNAMEH = Field.alphanumeric(s_COSGN0AI, 18, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute TRNNAMEH: bytes 17 and 18 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
    ]
@@ -6134,30 +6110,6 @@
    ]
   },
   {
-   "id": "c29429a709",
-   "op": "CON",
-   "line": 257,
-   "before": "private final Field f110_TITLE01C = Field.alphanumeric(s_COSGN0AI, 26, 1, false);",
-   "after": "private final Field f110_TITLE01C = Field.alphanumeric(s_COSGN0AI, 27, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute TITLE01C: bytes 26 and 27 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "69cb3c53e1",
-   "op": "CON",
-   "line": 258,
-   "before": "private final Field f112_TITLE01H = Field.alphanumeric(s_COSGN0AI, 28, 1, false);",
-   "after": "private final Field f112_TITLE01H = Field.alphanumeric(s_COSGN0AI, 29, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute TITLE01H: bytes 28 and 29 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "582b51f99f",
    "op": "CON",
    "line": 259,
@@ -6198,18 +6150,6 @@
    ]
   },
   {
-   "id": "223c371476",
-   "op": "CON",
-   "line": 260,
-   "before": "private final Field f116_CURDATEC = Field.alphanumeric(s_COSGN0AI, 73, 1, false);",
-   "after": "private final Field f116_CURDATEC = Field.alphanumeric(s_COSGN0AI, 74, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute CURDATEC: bytes 73 and 74 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "ce1a6a8c44",
    "op": "CON",
    "line": 260,
@@ -6217,18 +6157,6 @@
    "after": "private final Field f154_USERIDH = Field.alphanumeric(s_COSGN0AI, 198, 2, false);",
    "verdict": "equivalent",
    "reason": "Field declaration unobservable: field_observability: map attribute USERIDH: SEND MAP reads its first byte only, and the mutant keeps it",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "3274f96083",
-   "op": "CON",
-   "line": 261,
-   "before": "private final Field f118_CURDATEH = Field.alphanumeric(s_COSGN0AI, 75, 1, false);",
-   "after": "private final Field f118_CURDATEH = Field.alphanumeric(s_COSGN0AI, 76, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute CURDATEH: bytes 75 and 76 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
    ]
@@ -6274,18 +6202,6 @@
    ]
   },
   {
-   "id": "60c228a760",
-   "op": "CON",
-   "line": 263,
-   "before": "private final Field f122_PGMNAMEC = Field.alphanumeric(s_COSGN0AI, 88, 1, false);",
-   "after": "private final Field f122_PGMNAMEC = Field.alphanumeric(s_COSGN0AI, 89, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute PGMNAMEC: bytes 88 and 89 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "9adc745dd1",
    "op": "CON",
    "line": 263,
@@ -6293,18 +6209,6 @@
    "after": "private final Field f160_PASSWDH = Field.alphanumeric(s_COSGN0AI, 213, 2, false);",
    "verdict": "equivalent",
    "reason": "Field declaration unobservable: field_observability: map attribute PASSWDH: SEND MAP reads its first byte only, and the mutant keeps it",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "36680a743e",
-   "op": "CON",
-   "line": 264,
-   "before": "private final Field f124_PGMNAMEH = Field.alphanumeric(s_COSGN0AI, 90, 1, false);",
-   "after": "private final Field f124_PGMNAMEH = Field.alphanumeric(s_COSGN0AI, 91, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute PGMNAMEH: bytes 90 and 91 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
    ]
@@ -6350,18 +6254,6 @@
    ]
   },
   {
-   "id": "3c647700f6",
-   "op": "CON",
-   "line": 266,
-   "before": "private final Field f128_TITLE02C = Field.alphanumeric(s_COSGN0AI, 103, 1, false);",
-   "after": "private final Field f128_TITLE02C = Field.alphanumeric(s_COSGN0AI, 104, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute TITLE02C: bytes 103 and 104 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "ca46555254",
    "op": "CON",
    "line": 266,
@@ -6369,18 +6261,6 @@
    "after": "private final Field f166_ERRMSGH = Field.alphanumeric(s_COSGN0AI, 228, 2, false);",
    "verdict": "equivalent",
    "reason": "Field declaration unobservable: field_observability: map attribute ERRMSGH: SEND MAP reads its first byte only, and the mutant keeps it",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "51827afafb",
-   "op": "CON",
-   "line": 267,
-   "before": "private final Field f130_TITLE02H = Field.alphanumeric(s_COSGN0AI, 105, 1, false);",
-   "after": "private final Field f130_TITLE02H = Field.alphanumeric(s_COSGN0AI, 106, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute TITLE02H: bytes 105 and 106 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
    ]
@@ -6414,30 +6294,6 @@
    ]
   },
   {
-   "id": "f41cc950c3",
-   "op": "CON",
-   "line": 269,
-   "before": "private final Field f134_CURTIMEC = Field.alphanumeric(s_COSGN0AI, 150, 1, false);",
-   "after": "private final Field f134_CURTIMEC = Field.alphanumeric(s_COSGN0AI, 151, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute CURTIMEC: bytes 150 and 151 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "019422f9fa",
-   "op": "CON",
-   "line": 270,
-   "before": "private final Field f136_CURTIMEH = Field.alphanumeric(s_COSGN0AI, 152, 1, false);",
-   "after": "private final Field f136_CURTIMEH = Field.alphanumeric(s_COSGN0AI, 153, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute CURTIMEH: bytes 152 and 153 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "7c8f2f223d",
    "op": "CON",
    "line": 271,
@@ -6466,30 +6322,6 @@
    ]
   },
   {
-   "id": "e20e001007",
-   "op": "CON",
-   "line": 272,
-   "before": "private final Field f140_APPLIDC = Field.alphanumeric(s_COSGN0AI, 166, 1, false);",
-   "after": "private final Field f140_APPLIDC = Field.alphanumeric(s_COSGN0AI, 167, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute APPLIDC: bytes 166 and 167 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "8530ea8174",
-   "op": "CON",
-   "line": 273,
-   "before": "private final Field f142_APPLIDH = Field.alphanumeric(s_COSGN0AI, 168, 1, false);",
-   "after": "private final Field f142_APPLIDH = Field.alphanumeric(s_COSGN0AI, 169, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute APPLIDH: bytes 168 and 169 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
    "id": "4d5842963c",
    "op": "CON",
    "line": 274,
@@ -6511,102 +6343,6 @@
    "after": "private final Field f186_WS_CURDATE_MM_DD_YY = Field.group(s_WS_DATE_TIME, 16, 9);",
    "verdict": "equivalent",
    "reason": "Field declaration unobservable: field_observability: truncated: WS-CURDATE-MM-DD-YY is only ever moved whole into alphanumeric items of at most 8 bytes, so its 8 or 9 bytes give them the same leading bytes",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "7f97b41c6b",
-   "op": "CON",
-   "line": 275,
-   "before": "private final Field f146_SYSIDC = Field.alphanumeric(s_COSGN0AI, 181, 1, false);",
-   "after": "private final Field f146_SYSIDC = Field.alphanumeric(s_COSGN0AI, 182, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute SYSIDC: bytes 181 and 182 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "84c31bdeae",
-   "op": "CON",
-   "line": 276,
-   "before": "private final Field f148_SYSIDH = Field.alphanumeric(s_COSGN0AI, 183, 1, false);",
-   "after": "private final Field f148_SYSIDH = Field.alphanumeric(s_COSGN0AI, 184, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute SYSIDH: bytes 183 and 184 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "0a98c0a170",
-   "op": "CON",
-   "line": 278,
-   "before": "private final Field f152_USERIDC = Field.alphanumeric(s_COSGN0AI, 196, 1, false);",
-   "after": "private final Field f152_USERIDC = Field.alphanumeric(s_COSGN0AI, 197, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute USERIDC: bytes 196 and 197 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "41def2df83",
-   "op": "CON",
-   "line": 279,
-   "before": "private final Field f154_USERIDH = Field.alphanumeric(s_COSGN0AI, 198, 1, false);",
-   "after": "private final Field f154_USERIDH = Field.alphanumeric(s_COSGN0AI, 199, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute USERIDH: bytes 198 and 199 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "9f1ca38f0d",
-   "op": "CON",
-   "line": 281,
-   "before": "private final Field f158_PASSWDC = Field.alphanumeric(s_COSGN0AI, 211, 1, false);",
-   "after": "private final Field f158_PASSWDC = Field.alphanumeric(s_COSGN0AI, 212, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute PASSWDC: bytes 211 and 212 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "655d7f5ce8",
-   "op": "CON",
-   "line": 282,
-   "before": "private final Field f160_PASSWDH = Field.alphanumeric(s_COSGN0AI, 213, 1, false);",
-   "after": "private final Field f160_PASSWDH = Field.alphanumeric(s_COSGN0AI, 214, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute PASSWDH: bytes 213 and 214 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "40aab2b990",
-   "op": "CON",
-   "line": 284,
-   "before": "private final Field f164_ERRMSGC = Field.alphanumeric(s_COSGN0AI, 226, 1, false);",
-   "after": "private final Field f164_ERRMSGC = Field.alphanumeric(s_COSGN0AI, 227, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute ERRMSGC: bytes 226 and 227 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
-   "tried": [
-    "solver-unobservable"
-   ]
-  },
-  {
-   "id": "ae5d7cc648",
-   "op": "CON",
-   "line": 285,
-   "before": "private final Field f166_ERRMSGH = Field.alphanumeric(s_COSGN0AI, 228, 1, false);",
-   "after": "private final Field f166_ERRMSGH = Field.alphanumeric(s_COSGN0AI, 229, 1, false);",
-   "verdict": "equivalent",
-   "reason": "field_observability: map attribute ERRMSGH: bytes 228 and 229 only ever hold X'00' or a space, which SEND MAP reads as not set either way (assumed: a protected BMS field without FSET is never keyed, IBM 3270 inbound data) (solver-unobservable)",
    "tried": [
     "solver-unobservable"
    ]

@@ -17,8 +17,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_string_mask_default import _hits
 
+from gitgalaxy.standards import string_evidence as se
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
-from gitgalaxy.standards.string_evidence import STRING_MASKED_LANGS
 
 T = "TODO HACK FIXME"
 _SLASH = (f'String s = "{T}";\n', f"int a; // {T}\n")
@@ -76,7 +76,7 @@ UNMASKED_GAPS = frozenset({"clist", "m4", "csd"})
 def _masked_with_rule() -> list[str]:
     return sorted(
         lang
-        for lang in STRING_MASKED_LANGS
+        for lang in se.STRING_MASKED_LANGS
         if lang in LANGUAGE_DEFINITIONS
         and (LANGUAGE_DEFINITIONS[lang].get("rules") or {}).get("fragile_debt") is not None
     )
@@ -84,7 +84,7 @@ def _masked_with_rule() -> list[str]:
 
 def test_every_masked_language_with_a_rule_has_a_probe():
     assert set(_masked_with_rule()) - set(PROBES) == set()
-    assert set(PROBES) <= set(STRING_MASKED_LANGS)
+    assert set(PROBES) <= set(se.STRING_MASKED_LANGS)
     assert not NO_RULE & set(_masked_with_rule())
 
 
@@ -99,6 +99,6 @@ def test_the_unmasked_languages_with_a_fragile_debt_rule_are_the_known_gaps():
     unmasked = {
         lang
         for lang, d in LANGUAGE_DEFINITIONS.items()
-        if lang not in STRING_MASKED_LANGS and (d.get("rules") or {}).get("fragile_debt") is not None
+        if lang not in se.STRING_MASKED_LANGS and (d.get("rules") or {}).get("fragile_debt") is not None
     }
     assert unmasked == UNMASKED_GAPS

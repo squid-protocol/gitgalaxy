@@ -147,8 +147,8 @@ def test_phase_timer_sums_and_writes_phases_json(tmp_path, monkeypatch):
     for _ in range(2):
         with common.phase("db2_clp"):
             pass
-    with pytest.raises(ValueError), common.phase("java_maven"):  # a failing step is still timed
-        raise ValueError
+    with pytest.raises(ValueError, match="boom"), common.phase("java_maven"):  # a failing step is still timed
+        int("boom")
     common.write_phases(tmp_path)
     data = json.loads((tmp_path / "phases.json").read_text())
     assert data["db2_clp"]["count"] == 2 and data["java_maven"]["count"] == 1

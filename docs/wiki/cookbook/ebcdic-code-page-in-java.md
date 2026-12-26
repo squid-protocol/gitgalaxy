@@ -18,8 +18,8 @@ There are three separate settings, because there are three separate questions.
 
 | Question | Setting | Default |
 |---|---|---|
-| What page is the COBOL **source** in? | `galaxyscope --source-encoding CODEC` (also `cobol-refractor --scan --source-encoding CODEC`) | detected: BOM, UTF-16, UTF-8, then cp1252 / Latin-1 guesses |
-| What page is the estate's EBCDIC (zoned signs, generated decoders, `CobolCompare`)? | `data.code_page` in the `cobol-to-java` config | `cp037` |
+| What page is the COBOL **source** in? | `gitgalaxy scan --source-encoding CODEC` (also `gitgalaxy cobol refractor --scan --source-encoding CODEC`) | detected: BOM, UTF-16, UTF-8, then cp1252 / Latin-1 guesses |
+| What page is the estate's EBCDIC (zoned signs, generated decoders, `CobolCompare`)? | `data.code_page` in the `gitgalaxy cobol to-java` config | `cp037` |
 | What page are the **record bytes** the Java reads and writes in? | `data.record_charset` in the same config | `latin-1` (what an ASCII transfer gives); `cp037` if the files stay EBCDIC |
 
 Python ships only some EBCDIC pages. GitGalaxy registers the rest itself in [`gitgalaxy/core/ebcdic_codecs.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/core/ebcdic_codecs.py): cp277, cp278, cp280, cp284, cp285, cp297, cp1047 and cp420, beside Python's own cp037, cp273, cp500 and cp1140. A page name it does not know is refused (`data.code_page 'klingon': not a known EBCDIC or ASCII code page`), not replaced with a default.
@@ -28,10 +28,10 @@ Python ships only some EBCDIC pages. GitGalaxy registers the rest itself in [`gi
 
 ```bash
 # 1. Scan; name the source page if the source itself is EBCDIC-derived (here: Danish / Norwegian)
-cobol-refractor /path/to/estate --scan --source-encoding cp277
+gitgalaxy cobol refractor /path/to/estate --scan --source-encoding cp277
 
 # 2. Write an annotated default config, then set the data pages in it
-cobol-to-java --init-config modernize.yaml
+gitgalaxy cobol to-java --init-config modernize.yaml
 ```
 
 The `data` block of `modernize.yaml`, as `--init-config` writes it:
@@ -46,7 +46,7 @@ data:
 Change both to your estate's page if the files will stay in EBCDIC, then generate:
 
 ```bash
-cobol-to-java estate_gitgalaxy_clean_<TIMESTAMP> --config modernize.yaml
+gitgalaxy cobol to-java estate_gitgalaxy_clean_<TIMESTAMP> --config modernize.yaml
 ```
 
 ## What the output looks like
@@ -68,7 +68,7 @@ private static final Charset EBCDIC_CHARSET = Charset.forName("IBM037");
 
 `decodeEbcdicString(byte[])` decodes text with that charset, and `unpackComp3(byte[], int)` reads packed decimals (see [COBOL COMP-3 to Java BigDecimal](cobol-comp-3-to-java-bigdecimal.md)). The generated `CobolCompare` compares text in the same page, so `IF NAME > 'M'` orders as EBCDIC does.
 
-**Without Java.** To turn an EBCDIC file into CSV directly, `cobol-etl-unpacker <binary_file> <schema_file> --code-page cp273` uses the same page names ([Unpacking ETL from CBL files](unpacking-etl-from-cbl-files.md)).
+**Without Java.** To turn an EBCDIC file into CSV directly, `gitgalaxy cobol etl-unpacker <binary_file> <schema_file> --code-page cp273` uses the same page names ([Unpacking ETL from CBL files](unpacking-etl-from-cbl-files.md)).
 
 ## Evidence level
 

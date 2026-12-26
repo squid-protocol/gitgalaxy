@@ -98,7 +98,8 @@ def test_the_workflow_matrix_is_the_n_the_job_passes_to_shard():
     assert "matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}" in text
     assert "timeout-minutes: ${{ fromJSON(needs.plan.outputs.timeout) }}" in text
     assert "crucible_shard_plan.py --cics" in text
-    assert "--shard ${{ matrix.shard }}/${{ matrix.total }}" in text
+    assert '--shard "${MATRIX_SHARD}/${MATRIX_TOTAL}"' in text
+    assert "MATRIX_SHARD: ${{ matrix.shard }}" in text and "MATRIX_TOTAL: ${{ matrix.total }}" in text
     assert "shard ${{ matrix.shard }}/${{ matrix.total }})" in text  # the job name carries the same N
     assert "needs: [plan, measure, runner-tests]" in text
 

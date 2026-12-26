@@ -46,6 +46,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 949,
+    "n_family": 244,
+    "n_oracle": 256,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 0.953,
+    "status": "ok"
    }
   },
   "apex": {
@@ -968,6 +978,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 216,
+    "n_family": 165,
+    "n_oracle": 164,
+    "pinned": true,
+    "precision": 0.988,
+    "recall": 0.994,
+    "status": "ok"
    }
   },
   "fsharp": {
@@ -2205,6 +2225,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 592,
+    "n_family": 2,
+    "n_oracle": 2,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "objective-c": {
@@ -2229,6 +2259,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 490,
+    "n_family": 37,
+    "n_oracle": 37,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "ocaml": {
@@ -2277,6 +2317,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 888,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    }
   },
   "php": {
@@ -2533,6 +2583,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 478,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    }
   },
   "python": {
@@ -3628,6 +3688,16 @@
     "recall": 1.0,
     "status": "ok",
     "unit": "declarations"
+   },
+   "immutability_locks": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 356,
+    "n_family": 0,
+    "n_oracle": 0,
+    "pinned": true,
+    "precision": null,
+    "recall": null,
+    "status": "no-instances"
    }
   },
   "sqlite": {
@@ -17842,7 +17912,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "let",
+    "keyword": "const",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

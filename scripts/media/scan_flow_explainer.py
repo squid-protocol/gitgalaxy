@@ -881,7 +881,7 @@ def draw_labels_rainbow(im: Image.Image, d, fl, reveal_x: float):
 # --- scenes --------------------------------------------------------------------------------------------------------------
 def terminal_frames(d, label, real_at) -> tuple[list[Image.Image], int]:
     cmd1 = "pip install gitgalaxy"
-    cmd2 = f"galaxyscope {label}/"
+    cmd2 = f"gitgalaxy scan {label}/"
     keep = ("CENSUS_COMPLETE", "PASS_1: ", "PASS_1.5: Resolving", "PASS_2: Calc", "Audit Success", "PIPELINE_SUCCESS")
     lines = [ln for ln in log_lines(d["log"], label) if ln.lstrip("- ").startswith(keep)]
     ver = d.get("version", "")

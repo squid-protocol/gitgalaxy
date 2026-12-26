@@ -2531,6 +2531,8 @@ _JS_IMPORT_OBJECT_PREFIX = "import object "
 _JS_EXPORT_FROM_PREFIX = "export from "
 _JS_EXPORT_LOCAL_PREFIX = "export local "
 _JsExports = dict[str, dict[str, tuple[str, str | None]]]
+# #11127: the receiver `require("./x").f()` is written on, as its expression chain spells it
+_JS_INLINE_REQUIRE = "require()"
 
 
 def _js_export_tables(parsed_files: list[dict[str, Any]], aliases: dict[str, dict[str, str]]) -> _JsExports:
@@ -2674,6 +2676,32 @@ def _js_imported_bare(
     if len(held) == 1:
         return "import", held[0]
     return ("none", None) if dead_end and not unknown and not held else None
+
+
+def _js_named_member(
+    named: Callable[[str], list[_Definition]], caller: _File, head: str, callee: str
+) -> tuple[str, _Definition | None] | None:
+    """#11127: `m.add()` / `require("./m").add()` read through the module's export table, so `add` may name another
+    function there (`exports.add = sum`). None where the imports and exports do not say."""
+    if head in caller.shadowed:
+        return None
+    held: list[_Definition] = []
+    outside = False
+    for exported, path in caller.js_imports.get(head, ()):
+        entries = caller.js_exports.get(path, {})
+        if head == _JS_INLINE_REQUIRE:
+            if exported != callee:
+                continue
+        elif exported != "*" and not (exported == "default" and "default" not in entries):
+            continue
+        elif callee not in entries:
+            continue  # a member under its own name is the namespace alias rung's
+        outside = outside or entries.get(callee, ("", ""))[1] is None
+        held.extend(_js_exported_functions(named, caller, path, callee, set()) or ())
+    held = list(dict.fromkeys(held))
+    if len(held) == 1:
+        return "import", held[0]
+    return ("none", None) if outside and not held else None
 
 
 # #10711: Node core modules whose calls hand out, and pass to their callbacks, Node's own objects
@@ -3054,6 +3082,12 @@ def _resolve_one(
 
     if qualifier is not None and qualifier.startswith("!"):
         return "none", None  # #5634: a macro invocation `name!(..)` is never a call of a function `name`
+
+    if caller.lang == "rust" and qualifier == "str" and "str" not in (typed or {}):
+        d = owned("str")  # #11127: `"s".f()` is a repo `impl .. for str`, else as unknown as any expression
+        if d is not None:
+            return "typed", d
+        qualifier = "<expr>"
 
     if qualifier == VARIABLE_QUALIFIER:
         return "none", None  # #9042: a C call through a pointer variable, never the function of that name
@@ -4343,7 +4377,12 @@ def resolve_calls(
                         if ret_scope is not None:
                             typed_scope[q] = ret_scope
             for q, call_expr in (func.get("calls_out_call_assigns") or {}).items():
-                if q not in typed and call_expr:
+                # #11127: Rust's `X::default()` is an `X` even outside the repo, not what a repo `default` returns
+                if (
+                    q not in typed
+                    and call_expr
+                    and not (lang == "rust" and str(receiver_types.get(q, ""))[:1].isupper())
+                ):
                     ret_hit = _resolve_call_return_type(
                         str(call_expr),
                         index,
@@ -4522,6 +4561,16 @@ def resolve_calls(
                         if member is not None:
                             step_ = ("typed" if local else "qualified") if member[0] else "none"
                             return step_, member[1], q
+                    if _lang in ("javascript", "typescript") and _kind == "call" and q and _caller.js_imports:
+                        inline = q == "<expr>" and set(_expr_chains.get(_callee) or ()) == {_JS_INLINE_REQUIRE}
+
+                        def _exported(wanted: str, g: str = _group, lg: str = _lang) -> list[_Definition]:
+                            held = index.get((g, _key(wanted, lg)))
+                            return held.all.defs if held else []
+
+                        head = _JS_INLINE_REQUIRE if inline else q
+                        if (renamed := _js_named_member(_exported, _caller, head, _callee)) is not None:
+                            return renamed[0], renamed[1], q
                     if (
                         _lang in ("javascript", "typescript")
                         and q == "<expr>"
@@ -4666,6 +4715,10 @@ def resolve_calls(
                         )
                     elif lang == "rust":
                         external_recv = bool(recv_t) and len(recv_t) > 1 and not _is_class(index, group, recv_t, lang)
+                        impls = bucket.by_owner.get(_key(recv_t, lang)) if external_recv and bucket else None
+                        if impls:  # #11127: `impl .. for str` in the repo: its method, not another type's
+                            external_recv = False
+                            step, dst = "typed", _nearest_of(impls, caller.parts) or min(impls, key=lambda d: d.path)
                     elif lang == "java":
                         external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
                     elif lang in ("python", "embedded_python"):

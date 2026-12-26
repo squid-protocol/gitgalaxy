@@ -36,7 +36,9 @@ def test_pytest_step_writes_the_times_file():
 
 def test_ratchet_reads_the_file_the_pytest_step_writes():
     written = _step("Full-corpus differential")["env"]["GITGALAXY_TEST_TIMES"]
-    run = _step("Per-test time ratchet")["run"]
+    ratchet = _step("Per-test time ratchet")
+    assert ratchet["env"]["MATRIX_GROUP"] == "${{ matrix.group }}"
+    run = ratchet["run"].replace("${MATRIX_GROUP}", "${{ matrix.group }}")
     assert "tests/tools/time_ratchet.py check --times" in run
     # the CI times file, never the committed .test_durations (it carries no slow marks; #5166)
     assert ".test_durations" not in run

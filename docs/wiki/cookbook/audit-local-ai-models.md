@@ -19,7 +19,7 @@ The Auditor performs a "Zero-RAM" extraction, reading only the first few kilobyt
 The Neural Auditor is automatically engaged during a standard GitGalaxy run:
 
 ```bash
-galaxyscope /path/to/ai_repository
+gitgalaxy scan /path/to/ai_repository
 ```
 
 ### 2. The Neural Supernova Mapping

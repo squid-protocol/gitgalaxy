@@ -1,5 +1,5 @@
 # ruff: noqa: S101, S603
-"""`gitgalaxy neighbourhood` (#8955): callers and callees two confident calls out, and the traversal it shares with
+"""`gitgalaxy calls` (#8955): callers and callees two confident calls out, and the traversal it shares with
 `function_blast_radius.py`. The fixture database is resolved and written by the engine's own resolver and recorder."""
 
 import hashlib
@@ -178,7 +178,7 @@ def test_the_docs_query_returns_what_the_tool_returns(db):
 def test_the_command_writes_nothing_and_makes_no_claim(db, tmp_path, capsys):
     before = hashlib.sha256(db.read_bytes()).hexdigest()
     out = tmp_path / "view.json"
-    assert cli_main(["neighbourhood", str(db), "target", "--json", str(out)]) == 0
+    assert cli_main(["calls", str(db), "target", "--json", str(out)]) == 0
     text = capsys.readouterr().out
     assert text.startswith("neighbourhood (counts, confident links only): target  app/a.php:13\n")
     assert "Callers: 2 at hop 1, 1 at hop 2" in text
@@ -193,7 +193,7 @@ def test_the_command_writes_nothing_and_makes_no_claim(db, tmp_path, capsys):
 
 
 def test_neighbours_in_other_files_are_listed_first(db, capsys):
-    assert cli_main(["neighbourhood", str(db), "target"]) == 0
+    assert cli_main(["calls", str(db), "target"]) == 0
     text = capsys.readouterr().out
     elsewhere, here = text.split("In other files:\n")[1].split("Called from")[0].split("In this file:\n")
     assert elsewhere == (
@@ -203,17 +203,17 @@ def test_neighbours_in_other_files_are_listed_first(db, capsys):
 
 
 def test_a_name_with_several_definitions_is_not_guessed(db, capsys):
-    assert cli_main(["neighbourhood", str(db), "twin"]) == 2
+    assert cli_main(["calls", str(db), "twin"]) == 2
     assert (
         "2 definitions of twin match\n  --file x/t.php --line 1\n  --file y/t.php --line 1" in capsys.readouterr().err
     )
-    assert cli_main(["neighbourhood", str(db), "twin", "--file", "y/t.php"]) == 0
-    assert cli_main(["neighbourhood", str(db), "nowhere"]) == 2
-    assert cli_main(["neighbourhood", str(db.parent / "none.db"), "target"]) == 2
+    assert cli_main(["calls", str(db), "twin", "--file", "y/t.php"]) == 0
+    assert cli_main(["calls", str(db), "nowhere"]) == 2
+    assert cli_main(["calls", str(db.parent / "none.db"), "target"]) == 2
 
 
 def test_top_shortens_the_lists_and_says_so(db, capsys):
-    assert cli_main(["neighbourhood", str(db), "target", "--top", "1"]) == 0
+    assert cli_main(["calls", str(db), "target", "--top", "1"]) == 0
     assert "  ... 2 more (--top 0 lists all)" in capsys.readouterr().out
-    assert cli_main(["neighbourhood", str(db), "target", "--top", "0"]) == 0
+    assert cli_main(["calls", str(db), "target", "--top", "0"]) == 0
     assert "more (--top" not in capsys.readouterr().out

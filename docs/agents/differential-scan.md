@@ -61,7 +61,7 @@ to regenerate) instead of hand-building venvs. It builds/reuses two venvs at
 `.crucible_venvs/{full_precision,zero_dependency}` *inside the current checkout* and — critically
 — re-runs a fast `pip install -e . --no-deps` before every check. Skipping that step is a real
 footgun: a venv's editable install is a pointer to whatever path was passed to `pip install -e .`
-at creation time, and `galaxyscope` is invoked as a subprocess, so reusing a venv across worktrees
+at creation time, and `gitgalaxy scan` is invoked as a subprocess, so reusing a venv across worktrees
 (e.g. a long-lived personal dev venv) makes it silently scan a *different* checkout's code — this
 produced a false "zero diff" pass locally while CI correctly failed on real output drift (PR
 #579/#723, 2026-07-28). Never point `LANGUAGE_CRUCIBLE_PATH`/a shared venv at this without
@@ -100,11 +100,11 @@ scope the remainder, which is what actually needs a per-language explanation.
 
 **The corpus-backed audit runners need the main `.venv`, and they refuse to pass on nothing.**
 `tests/tools/tree_sitter_accuracy_audit.py`, `tests/tools/tri_comparison_chart.py` and
-`tests/tools/rosetta_audit.py` all need `galaxyscope` on `PATH` (the main `.venv` has it plus
+`tests/tools/rosetta_audit.py` all need `gitgalaxy scan` on `PATH` (the main `.venv` has it plus
 `tree_sitter_language_pack`; neither crucible venv has both). Since #2682 a run that checked zero
 languages, or a baselined language whose scan could not run, is a hard failure — previously
 `tri_comparison_chart.py --ci` skipped every language and printed `all OK` with exit 0 when
-`galaxyscope` was missing. Run them as:
+`gitgalaxy scan` was missing. Run them as:
 
 ```sh
 PATH="$PWD/.venv/bin:$PATH" .venv/bin/python tests/tools/tree_sitter_accuracy_audit.py --ci --all

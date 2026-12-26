@@ -71,9 +71,9 @@ def test_outside_a_block_nothing_is_cached(tree, reads):
 
 
 def test_an_error_inside_a_block_still_drops_the_reads(tree):
-    with pytest.raises(KeyError), ev.tree_snapshot():
+    with pytest.raises(ValueError, match="boom"), ev.tree_snapshot():
         ev.tree_sha256(["a"])
-        raise KeyError("x")
+        int("boom")
     (tree / "a").write_bytes(b"new")
     assert ev.tree_sha256(["a"]) == _sha((b"a", b"new"))
 

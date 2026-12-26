@@ -7,7 +7,7 @@
 # A copy of the license can be found in the LICENSE file in the root directory
 # of this project, or at https://polyformproject.org/licenses/noncommercial/1.0.0/
 # ==============================================================================
-"""Unit tests for `gitgalaxy blast` (.npz sidecar atlas builder, L1 twin radar, outlier triage)."""
+"""Unit tests for `gitgalaxy similar` (.npz sidecar atlas builder, L1 twin radar, outlier triage)."""
 
 from __future__ import annotations
 
@@ -372,11 +372,11 @@ def test_cli_blast_end_to_end_json(tmp_path: Path, capsys: pytest.CaptureFixture
         ],
     )
 
-    assert cli_main(["blast", "build", str(corpus_db), "--out", str(atlas_npz), "--preset", "twins", "--json"]) == 0
+    assert cli_main(["similar", "build", str(corpus_db), "--out", str(atlas_npz), "--preset", "twins", "--json"]) == 0
     build_out = json.loads(capsys.readouterr().out)
     assert build_out["rows_kept"] == 1
 
-    assert cli_main(["blast", "twins", str(target_db), "--atlas", str(atlas_npz), "--max-l1", "0.5", "--json"]) == 0
+    assert cli_main(["similar", "twins", str(target_db), "--atlas", str(atlas_npz), "--max-l1", "0.5", "--json"]) == 0
     twins_out = json.loads(capsys.readouterr().out)
     assert len(twins_out) == 1
     assert twins_out[0]["l1_distance"] == 0.0

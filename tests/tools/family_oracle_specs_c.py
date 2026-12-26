@@ -758,7 +758,7 @@ class DartOracle(TreeSitterOracle):
 
     def __init__(self, spec: Spec) -> None:
         super().__init__(spec)
-        self.families = (fts.Family(*_DART_TEST_FAMILY), fts.Family(*fts._FREEZE_FAMILY))
+        self.families += (fts.Family(*_DART_TEST_FAMILY), fts.Family(*fts._FREEZE_FAMILY))
 
     def index(self, text: str) -> dict:
         if self._parser is None:
@@ -805,10 +805,225 @@ class DartOracle(TreeSitterOracle):
         return n, tokens
 
 
+# The languages below have only an `immutability_locks` reading so far (#11125): every common family is skipped.
+_PERL_LOCKS = re.compile(r"Readonly(?:::\w+)*|Internals::SvREADONLY")
+
+
+def _ada_freeze(node) -> str | None:
+    return "constant" if node.type == "constant" and not node.child_count else None
+
+
+def _fortran_freeze(node) -> str | None:
+    if node.type == "parameter_statement":
+        return "parameter"
+    if node.type != "type_qualifier":
+        return None
+    words = {_text(c).lower() for c in node.children}
+    if "parameter" in words:
+        return "parameter"
+    if "intent" in words:  # `intent(inout)` and `intent(out)` keep the argument writable
+        return "intent(in)" if "in" in words else None
+    return "protected" if _text(node).lower() == "protected" else None
+
+
+def _solidity_freeze(node) -> str | None:
+    return node.type if node.type in ("constant", "immutable") and not node.child_count else None
+
+
+def _objc_freeze(node) -> str | None:
+    if node.type == "type_qualifier":
+        return "const" if _text(node) == "const" else None
+    if node.type == "property_attribute":
+        return "readonly" if _text(node) == "readonly" else None
+    return None
+
+
+def _powershell_freeze(node) -> str | None:
+    """`New-Variable` / `Set-Variable` (`nv` / `sv`) whose `-Option` list holds `Constant` or `ReadOnly`."""
+    if node.type != "command":
+        return None
+    name = next((_text(c).lower() for c in node.named_children if c.type == "command_name"), "")
+    elements = next((c for c in node.named_children if c.type == "command_elements"), None)
+    if name not in ("new-variable", "set-variable", "nv", "sv") or elements is None:
+        return None
+    in_option = False
+    for item in elements.named_children:
+        if item.type == "command_parameter":
+            flag = _text(item).rstrip(":").lower()
+            in_option = len(flag) >= 3 and "-option".startswith(flag)  # PowerShell takes an unambiguous prefix
+        elif (
+            in_option
+            and item.type != "command_argument_sep"
+            and {w.strip(" '\"").lower() for w in _text(item).split(",")} & {"constant", "readonly"}
+        ):
+            return f"{name} -Option"
+    return None
+
+
+def _perl_freeze(node) -> str | None:
+    if (
+        node.type == "use_statement"
+    ):  # `use constant X => 1;` declares; a bare `use constant;` or `use Readonly;` imports
+        kids = node.named_children
+        return "use constant" if len(kids) > 1 and _text(kids[0]) == "constant" else None
+    if not node.type.endswith("function_call_expression"):
+        return None
+    called = node.child_by_field_name("function")
+    word = _text(called) if called is not None else ""
+    if word == "const":  # Const::Fast: `const my $x => 1;`
+        return "const" if re.match(r"const\s+(?:my|our)\b", _text(node)) else None
+    return word if _PERL_LOCKS.fullmatch(word) else None
+
+
+def _nim_freeze(node) -> str | None:
+    return "const" if node.type == "constant" else None  # one `const` section, however many names; `let` is ordinary
+
+
+def _child(node, *types: str):
+    return next((c for c in node.named_children if c.type in types), None) if node is not None else None
+
+
+def _ada_name(node):
+    spec = _child(node, "procedure_specification", "function_specification")
+    return spec.named_children[0] if spec is not None and spec.named_children else None
+
+
+def _fortran_name(node):
+    return _child(_child(node, "function_statement", "subroutine_statement", "program_statement"), "name")
+
+
+def _solidity_name(node):
+    return node.children[0] if node.type == "constructor_definition" else _child(node, "identifier")
+
+
+def _objc_name(node):
+    if node.type == "method_definition":
+        return _child(node, "identifier")
+    while node is not None and node.type != "identifier":
+        node = node.child_by_field_name("declarator")
+    return node
+
+
+class _FreezeReading(NamedTuple):
+    ts_name: str
+    exts: tuple[str, ...]
+    functions: tuple[str, ...]
+    name: Any  # function node -> its name node
+    site: Any  # node -> the token of the lock it is, or None
+
+
+_FREEZE_ONLY = {
+    "ada": _FreezeReading(
+        "ada",
+        (".adb", ".ads", ".ada"),
+        ("subprogram_body", "expression_function_declaration"),
+        _ada_name,
+        _ada_freeze,
+    ),
+    "fortran": _FreezeReading(
+        "fortran",
+        (".f90", ".f95", ".f03", ".f08", ".f", ".for", ".F90", ".F"),
+        ("function", "subroutine", "program"),
+        _fortran_name,
+        _fortran_freeze,
+    ),
+    "solidity": _FreezeReading(
+        "solidity",
+        (".sol",),
+        ("function_definition", "constructor_definition", "modifier_definition"),
+        _solidity_name,
+        _solidity_freeze,
+    ),
+    "objective-c": _FreezeReading(
+        "objc", (".m", ".mm"), ("function_definition", "method_definition"), _objc_name, _objc_freeze
+    ),
+    "powershell": _FreezeReading(
+        "powershell",
+        (".ps1", ".psm1"),
+        ("function_statement", "class_method_definition"),
+        lambda node: _child(node, "function_name", "simple_name"),
+        _powershell_freeze,
+    ),
+    "perl": _FreezeReading(
+        "perl",
+        (".pm", ".pl", ".PL", ".t"),
+        ("subroutine_declaration_statement", "method_declaration_statement"),
+        lambda node: node.child_by_field_name("name"),
+        _perl_freeze,
+    ),
+    "nim": _FreezeReading("nim", (".nim",), ("routine",), lambda node: _child(node, "symbol"), _nim_freeze),
+}
+
+
+def _body_cut_off(node, lines: list[str]) -> bool:
+    """True when the next code line is still indented under the routine: the nim grammar ends some routines at the
+    doc comment, so the parser never read the body and the function is left unmatched rather than counted as empty."""
+    indent = node.start_point[1]
+    for line in lines[node.end_point[0] + (node.end_point[1] > 0) :]:
+        if line.strip() and not line.lstrip().startswith("#"):
+            return len(line) - len(line.lstrip()) > indent
+    return False
+
+
+class FreezeOracle(TreeSitterOracle):
+    """An oracle whose one family is `def_freeze_hits`."""
+
+    def __init__(self, spec: Spec, reading: _FreezeReading) -> None:
+        super().__init__(spec)
+        self.reading = reading
+        self.families += (fts.Family(*fts._FREEZE_FAMILY),)  # the spec skips every common family
+
+    def index(self, text: str) -> dict:
+        if self._parser is None:
+            self._parser = fts.get_parser(self.reading.ts_name)
+        root = self._parser.parse(text.encode("utf-8", "surrogateescape")).root_node
+        lines = text.split("\n")
+        index: dict = {}
+        stack = [root]
+        while stack:
+            node = stack.pop()
+            stack.extend(node.children)
+            if not node.is_named or node.type not in self.reading.functions:
+                continue
+            name = self.reading.name(node)
+            if name is None or (self.reading.ts_name == "nim" and _body_cut_off(node, lines)):
+                continue
+            for line in (node.start_point[0] + 1, name.start_point[0] + 1):
+                index.setdefault((_text(name), line), node)
+        return index
+
+    def count(self, fn):
+        n: collections.Counter[str] = collections.Counter()
+        tokens: dict = collections.defaultdict(collections.Counter)
+        stack = [fn]
+        while stack:
+            node = stack.pop()
+            stack.extend(node.children)
+            token = self.reading.site(node)  # ada and solidity spell the lock as a bare keyword token
+            if token:
+                n["freeze"] += 1
+                tokens["freeze"][token] += 1
+        return n, tokens
+
+
 def register() -> None:
-    """Add C++ and Dart to family_oracle_ts, and give C its `test` family (idempotent)."""
+    """Add C++, Dart and the freeze-only languages to family_oracle_ts, and give C its `test` family (idempotent)."""
     fts._ORACLES["c"] = COracle(fts.SPECS["c"])
     fts.SPECS["dart"] = _DART
     fts._ORACLES["dart"] = DartOracle(_DART)
     fts.SPECS["cpp"] = CPP
     fts._ORACLES["cpp"] = CppOracle(CPP)
+    for lang, reading in _FREEZE_ONLY.items():
+        spec = Spec(
+            reading.ts_name,
+            reading.exts,
+            _fs(*reading.functions),
+            _fs(),
+            _fs(),
+            _fs(),
+            _fs(),
+            {},
+            skip_families=_fs(*(f[0] for f in fts._COMMON_FAMILIES)),
+        )
+        fts.SPECS[lang] = spec
+        fts._ORACLES[lang] = FreezeOracle(spec, reading)

@@ -115,7 +115,7 @@ bare `0/376` / `0/118` with no badge. This pass re-established the record.
 
 **Method.** The same three independent readings as the 2026-08-29 pass, over the whole v1.2.0
 corpus: GitGalaxy's own `func_start` / `class_start` regex; an independent line scanner sharing no
-implementation; and a `galaxyscope --db-only` pipeline cross-check (`struct_*` vs. `*_count` vs.
+implementation; and a `gitgalaxy scan --db-only` pipeline cross-check (`struct_*` vs. `*_count` vs.
 `function_data` / `class_data` row counts), per file.
 
 | Signature | Corpus truth | Independent scanner | Pipeline | False positives | Misses |
@@ -153,7 +153,7 @@ This pass re-established the record against the full corpus.
    for JOB cards, `^//([A-Za-z0-9#$@]{0,8})\s+EXEC\s` for EXEC steps).
 
 Plus a step-2b pipeline cross-check: `file_data.struct_func_start` / `struct_class_start` from a
-real `galaxyscope --db-only` run, per file, against the raw regex count.
+real `gitgalaxy scan --db-only` run, per file, against the raw regex count.
 
 | Signature | Corpus truth | Independent scanner | False positives | Misses | Pipeline (`struct_*`) vs. raw, per scanned file |
 | :--- | :---: | :---: | :---: | :---: | :--- |

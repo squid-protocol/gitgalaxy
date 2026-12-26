@@ -92,7 +92,7 @@ The full check needs the pinned corpora (`$GITGALAXY_MAINFRAME_CORPORA`) and a d
 takes about 15 seconds for 49 pairs.
 
 Readings come from GitGalaxy's single-file extraction (`Prism.split_streams` + `StructuralExtractor.splice`).
-On all 49 pairs its counts equal the ones a full `galaxyscope` scan records in `file_data`, so the check needs
+On all 49 pairs its counts equal the ones a full `gitgalaxy scan` run records in `file_data`, so the check needs
 neither git nor a full pipeline run.
 
 ## The committed pairs

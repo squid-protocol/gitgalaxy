@@ -418,8 +418,8 @@ def hole_reason(h: str) -> str:
 
 def markdown(rows_by: dict[str, list[dict[str, Any]]]) -> str:
     lines = ["# Deterministic translation survey", "",
-             "Every COBOL program of each corpus translated onto its generated service and compiled against the "
-             "built estate. Translation only: a port is proven by its equivalence case (tests/tools/det_port.py).", "",
+             ("Every COBOL program of each corpus translated onto its generated service and compiled against the "
+             "built estate. Translation only: a port is proven by its equivalence case (tests/tools/det_port.py)."), "",
              "| corpus | programs | translated whole | with holes | refused | statements | translated | compiles |",
              "|---|---|---|---|---|---|---|---|"]  # fmt: skip
     reasons: Counter[str] = Counter()

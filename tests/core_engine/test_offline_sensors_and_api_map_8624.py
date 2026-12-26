@@ -97,15 +97,16 @@ def planted(tmp_path_factory):
     (app / "svc.py").write_text("@app.route('/a')\ndef a():\n    return 1\n")
     return {
         "reach": (CLI, ["reach", db, "--src", d]),
-        "neighbourhood": (CLI, ["neighbourhood", db, "f"]),
-        "libsurface": (CLI, ["libsurface", db]),
+        "calls": (CLI, ["calls", db, "f"]),
+        "libraries": (CLI, ["libraries", db]),
         "activity": (CLI, ["activity", repo]),
         "change": (CLI, ["change", repo]),
+        "evolution": (CLI, ["evolution", repo, "--out", d / "evo_out", "--cache", d / "evo_cache"]),
         "api_map": (MAP, [app]),
     }
 
 
-KEYS = ["reach", "neighbourhood", "libsurface", "activity", "change", "api_map"]
+KEYS = ["reach", "calls", "libraries", "activity", "change", "evolution", "api_map"]
 
 
 @pytest.mark.parametrize("key", KEYS)

@@ -40,8 +40,8 @@ def test_off_by_default_and_only_inside_the_block():
 
 
 def test_restored_when_the_block_raises():
-    with pytest.raises(RuntimeError), SRC.survey_unmask("unmodelled"):
-        raise RuntimeError("boom")
+    with pytest.raises(ValueError, match="boom"), SRC.survey_unmask("unmodelled"):
+        int("boom")
     assert not SRC.unmasked("unmodelled")
 
 

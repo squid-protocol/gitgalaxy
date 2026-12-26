@@ -1361,6 +1361,20 @@ def _edited_receiver(receiver: str, declared: dict[str, str]) -> tuple[int, str,
     return int(args[2]), args[3][1:-1], args[4] == "true"
 
 
+def _deedit_shape(sender: str, declared: dict[str, str]) -> str | None:
+    """The Java regex of the text a numeric-edited ``sender`` of 9's (a fixed leading plus and a point allowed) holds
+    when its bytes are the number it shows, or None for any other sender or PICTURE."""
+    spec = _edited_receiver(sender, declared)
+    if spec is None:
+        return None
+    pic = _expanded_picture(spec[1])
+    m = re.fullmatch(r"(\+?)(9+)(?:\.(9+))?", pic)
+    if m is None or len(pic) != spec[0]:
+        return None
+    point = f"\\\\.[0-9]{{{len(m[3])}}}" if m[3] else ""
+    return ("[+-]" if m[1] else "") + f"[0-9]{{{len(m[2])}}}" + point
+
+
 def _edited_items(java: str) -> dict[str, str]:
     """The ``Field.numericEdited(...)`` expression behind each declared item and ``pack_x()`` helper."""
     items = {m[1]: m[2] for m in _EDITED_DECL.finditer(java)}
@@ -1414,11 +1428,21 @@ _MOVE_NARROW_HELPER = """
     }
 """
 _MOVE_BINARY_HELPER = """
-    /** A binary integer into another; a value outside `min`..`max`, the receiver's PICTURE, takes the MOVE's rule. */
+    /** A binary or packed integer into a binary one; outside `min`..`max`, its PICTURE, the MOVE's rule applies. */
     private static void moveBinary(Field from, Field to, long min, long max) {
         long value = Cobol.num(from, CS).longValue();
         if (value >= min && value <= max) Cobol.putBinary(to, value);
         else Cobol.move(from, to, CS);
+    }
+"""
+_MOVE_DIGITS_TEXT_HELPER = """
+    /** A binary integer into text: its PICTURE's digits, unsigned; past `max` the MOVE's rule applies. */
+    private static void moveDigitsText(Field from, Field to, long max) {
+        long value = Cobol.num(from, CS).longValue();
+        if (value >= -max && value <= max) {
+            String text = Long.toString(max + 1 + Math.abs(value)).substring(1) + " ".repeat(to.length());
+            to.putRaw(text.substring(0, to.length()).getBytes(CS));
+        } else Cobol.move(from, to, CS);
     }
 """
 _MOVE_WHOLE_VALUE_HELPER = """
@@ -1540,6 +1564,14 @@ _MOVE_NUMERAL_TEXT_HELPER = """
         else Cobol.move(text, to, CS);
     }
 """
+_MOVE_DEEDITED_HELPER = """
+    /** A numeric-edited item as the number it shows; other bytes, and minus zero, take the MOVE's own de-editing. */
+    private static void moveDeedited(Field from, Field to, String shape) {
+        String text = new String(from.raw(), CS);
+        if (text.matches(shape) && !text.matches("-[0.]+")) Cobol.move(new BigDecimal(text), to, CS);
+        else Cobol.move(from, to, CS);
+    }
+"""
 _COPY_DIGITS_HELPER = """
     /** Digits into an unsigned DISPLAY number of the same shape; other bytes take the MOVE's own rule. */
     private static void copyDigits(Field from, Field to) {
@@ -1621,6 +1653,28 @@ def _integer_packed_item(operand: str, declared: dict[str, tuple[str, int, bool]
     return None if spec is None or spec[0] != "packed" else spec[1]
 
 
+def _is_plain_text_item(operand: str, declared: set[str]) -> bool:
+    """True for an elementary alphanumeric item that is not JUSTIFIED, declared or inline, with optional ``.at(...)``."""
+    if operand.startswith("Field.alphanumeric("):
+        pos = _past_closing_paren(operand, len("Field.alphanumeric("))
+        args = None if pos is None else _split_top_level_args(operand[len("Field.alphanumeric(") : pos - 1])
+        if pos is None or args is None or len(args) != 4 or args[3] != "false":
+            return False
+    else:
+        base = _OPERAND_BASE.match(operand)
+        if base is None or base[0] not in declared:
+            return False
+        pos = base.end()
+    while pos < len(operand):
+        if not operand.startswith(".at(", pos):
+            return False
+        end = _past_closing_paren(operand, pos + len(".at("))
+        if end is None:
+            return False
+        pos = end
+    return True
+
+
 def _long_literal(value: int) -> str:
     return f"{value}" if -(2**31) <= value < 2**31 else f"{value}L"
 
@@ -1639,13 +1693,18 @@ def plain_number_move(java: str) -> tuple[str, int]:
     A data item into such a binary item takes a helper that stores the value as it is when the receiver's PICTURE
     holds it and calls ``Cobol.move`` otherwise: ``moveDigits(a, b)`` for an unsigned DISPLAY integer (non-digits take
     the runtime's rule; ``moveDigits(a, b, max)`` when ``a`` has more digits than ``b``), ``moveBinary(a, b, min, max)`` for a binary integer (TRUNC decides
-    past the PICTURE; an unsigned item drops the sign). An unsigned doubleword sender is kept: it does not fit a
-    long.
+    past the PICTURE; an unsigned item drops the sign), a packed integer sender too. An unsigned doubleword sender
+    is kept: it does not fit a long.
+
+    A binary integer into an elementary alphanumeric item that is not JUSTIFIED is ``moveDigitsText(a, b, max)``: the
+    PICTURE's digits without the sign, cut or space-padded to the width; a magnitude past the PICTURE calls
+    ``Cobol.move``. Kept: group (a byte copy), alphabetic, JUSTIFIED, edited and ``.ref`` receivers.
 
     A whole number into a DISPLAY integer of up to 18 digits writes its digits when the PICTURE holds the value:
     ``moveWhole(a, b, max)`` into an unsigned one, and ``moveSigned(a, b, max)`` into a signed one with a leading
     separate sign. ``a`` is a lifted ``long`` / ``int`` item (the ``BigDecimal.valueOf`` goes) or a binary integer
-    (unsigned receivers also take a packed one). A lifted item into a binary one is ``moveBinary(a, b, min, max)``.
+    (unsigned receivers also take a packed one, and an unsigned binary one of 10 to 18 digits, whose wrapped value
+    reads negative and falls back). A lifted item into a binary one is ``moveBinary(a, b, min, max)``.
     Other values call ``Cobol.move``. Kept: receivers with decimal places, scaling, an overpunched or trailing sign,
     and a packed sender into a signed item (its negative zero keeps the sign).
 
@@ -1669,6 +1728,10 @@ def plain_number_move(java: str) -> tuple[str, int]:
     calls ``Cobol.move``. An unsigned DISPLAY number into one of the same shape that is not a plain byte copy (the two
     may share storage) is ``copyDigits(a, b)``; non-digits call ``Cobol.move``. Kept: a separate or leading sign.
 
+    A numeric-edited item of 9's (a fixed plus and a point allowed: ``+9999999999.99``) into a DISPLAY, packed, binary or
+    edited number is ``moveDeedited(a, b, shape)``: text of that shape is the number it shows. Other bytes and minus
+    zero call ``Cobol.move``. Kept: a minus, Z's, floating signs, CR / DB and insertion characters, ``.ref`` senders.
+
     A constant zero into a numeric-edited item becomes ``b.putRaw(...)`` of what the PICTURE makes of zero."""
     edited = _edited_items(java)
     views, strings = _ref_info(java), _string_names(java)
@@ -1681,6 +1744,11 @@ def plain_number_move(java: str) -> tuple[str, int]:
         m[1]: ("packed", int(m[2]), m[3] == "true") for m in map(_INTEGER_PACKED_DECL.match, java.splitlines()) if m
     }
     lifted = {m[1] for m in map(_LIFTED_WHOLE_DECL.match, java.splitlines()) if m}
+    texts = {
+        m[1]
+        for m in map(_BYTE_DECL.match, java.splitlines())
+        if m and m[3] == "false" and f"private final Field {m[1]} = Field.alphanumeric(" in m[0]
+    }
     amounts = {m[1] for m in map(_LIFTED_DECIMAL_DECL.match, java.splitlines()) if m}
     numeric = {  # the packed and binary items, any scale
         m[1]: (m[2], int(m[3]), m[4] == "true") for m in map(_PACKED_BINARY_DECL.match, java.splitlines()) if m
@@ -1704,7 +1772,7 @@ def plain_number_move(java: str) -> tuple[str, int]:
             size = None if signed else _integer_packed_item(sender, packed)
             if size is None or size > 18:
                 return None
-        elif source[0] > 18 or (not source[1] and source[0] > 9):
+        elif source[0] > 18 or (signed and not source[1] and source[0] > 9):
             return None
         whole.add(_MOVE_SIGNED_HELPER if signed else _MOVE_WHOLE_ITEM_HELPER)
         return f"{'moveSigned' if signed else 'moveWhole'}({sender}, {receiver}, {top})"
@@ -1775,15 +1843,38 @@ def plain_number_move(java: str) -> tuple[str, int]:
             return None
         return f"moveNumeral({sender}, {receiver})"
 
+    def characters(sender: str, receiver: str) -> str | None:
+        source = _integer_binary_receiver(sender, declared)
+        if source is None or source[0] > 18 or (not source[1] and source[0] > 9):
+            return None
+        if not _is_plain_text_item(receiver, texts):
+            return None
+        whole.add(_MOVE_DIGITS_TEXT_HELPER)
+        return f"moveDigitsText({sender}, {receiver}, {_long_literal(10 ** source[0] - 1)})"
+
+    def deedited(sender: str, receiver: str) -> str | None:
+        shape = _deedit_shape(sender, edited)
+        if shape is None or (
+            _zoned_receiver(receiver, numbers) is None
+            and _packed_binary_receiver(receiver, numeric) is None
+            and _edited_receiver(receiver, edited) is None
+        ):
+            return None
+        whole.add(_MOVE_DEEDITED_HELPER)
+        return f'moveDeedited({sender}, {receiver}, "{shape}")'
+
     def item(sender: str, receiver: str) -> str | None:
         nonlocal digits, narrow, binary
+        if (written := deedited(sender, receiver)) is not None:
+            return written
         wrapped = _VALUE_OF_NAME.fullmatch(sender)
         name = wrapped[1] if wrapped and wrapped[1] in lifted else None
         to = _integer_binary_receiver(receiver, declared)
         if to is None:
             written = display(sender, receiver, name) or zoned_digits(sender, receiver)
             written = written or picture(sender, receiver, name)
-            return written or amount(sender, receiver, name) or numeral(sender, receiver)
+            written = written or amount(sender, receiver, name) or numeral(sender, receiver)
+            return written or characters(sender, receiver)
         if to[0] > 18:
             return None
         high = 10 ** to[0] - 1
@@ -1801,7 +1892,11 @@ def plain_number_move(java: str) -> tuple[str, int]:
             digits = True
             return f"moveDigits({sender}, {receiver})"
         source = _integer_binary_receiver(sender, declared)
-        if source is None or (not source[1] and source[0] > 9):
+        if source is None:
+            size = _integer_packed_item(sender, packed)
+            if size is None or size > 18:
+                return None
+        elif not source[1] and source[0] > 9:
             return None
         binary = True
         return f"moveBinary({sender}, {receiver}, {_long_literal(low)}, {_long_literal(high)})"
@@ -1856,6 +1951,8 @@ def plain_number_move(java: str) -> tuple[str, int]:
         _PUT_AMOUNT_HELPER,
         _MOVE_NUMERAL_HELPER,
         _MOVE_NUMERAL_TEXT_HELPER,
+        _MOVE_DIGITS_TEXT_HELPER,
+        _MOVE_DEEDITED_HELPER,
     ):
         signature = helper.partition("private ")[2].partition(" to, ")[0]
         if helper in whole and signature not in java:

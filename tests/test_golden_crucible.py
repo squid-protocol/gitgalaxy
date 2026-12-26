@@ -2,7 +2,7 @@
 Golden Crucible regression test (#329).
 
 Pytest-native replacement for what used to be a bare CI shell invocation of
-golden_diff.py. Runs the real `galaxyscope` CLI entry point against the
+golden_diff.py. Runs the real `gitgalaxy scan` CLI entry point against the
 language-crucible corpus and diffs the result against the committed golden
 master fixture that matches whatever engines happen to be installed in the
 current environment (full-precision vs Zero-Dependency Mode).
@@ -67,7 +67,8 @@ def crucible_audit(tmp_path_factory):
     output_dir = tmp_path_factory.mktemp("telemetry_out")
     subprocess.run(
         [
-            "galaxyscope",
+            "gitgalaxy",
+            "scan",
             str(CRUCIBLE_DATA_PATH),
             "--output",
             str(output_dir) + os.sep,

@@ -72,7 +72,10 @@ def test_the_workflow_scans_by_share_except_in_the_gate_part():
     names = list(steps)
     listing, scan = steps["List this part's tests"], steps["Scan the pinned corpora in parallel"]
     assert "matrix.group != 1" in listing["if"] and listing["continue-on-error"] is True
-    assert "--group ${{ matrix.group }}" in listing["run"] and "--splits ${{ matrix.parts }}" in listing["run"]
+    assert (
+        listing["env"].items() >= {"MATRIX_PARTS": "${{ matrix.parts }}", "MATRIX_GROUP": "${{ matrix.group }}"}.items()
+    )
+    assert '--group "${MATRIX_GROUP}"' in listing["run"] and '--splits "${MATRIX_PARTS}"' in listing["run"]
     assert "ground_truth_corpora.py ${{ matrix.group == 1 && '--all' || '' }}" in scan["run"]
     assert names.index("Fetch the pinned corpora") < names.index("List this part's tests") < names.index(scan["name"])
     gate = steps["Gate against the ground-truth ledger"]

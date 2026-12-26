@@ -3112,19 +3112,6 @@
    ]
   },
   {
-   "id": "d65b217406",
-   "op": "CON",
-   "line": 273,
-   "before": "private final Field f182_ERRMSGC = Field.alphanumeric(s_COUSR2AI, 257, 1, false);",
-   "after": "private final Field f182_ERRMSGC = Field.alphanumeric(s_COUSR2AI, 257, 2, false);",
-   "verdict": "equivalent",
-   "reason": "BMS field attribute descriptor: field descriptor for symbolic attribute/flag bytes; SEND MAP reads only the first byte or value is never inspected",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
    "id": "34eb19f246",
    "op": "CON",
    "line": 274,

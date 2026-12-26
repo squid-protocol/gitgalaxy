@@ -30,7 +30,7 @@ language:
 | **clean** | manifest matches your build | pass |
 | **pre-existing** | fails against your build **and** against main: the corpus has not caught up with an engine change that already merged. Not your PR's doing. | notice, pass |
 | **regression** | fails against your build, passes against main: **your change moves the corpus** | fail, unless labelled (below) |
-| **broken** | a verifier run crashed instead of reporting PASS/FAIL (no `galaxyscope`, scan error) | fail, exit 2 |
+| **broken** | a verifier run crashed instead of reporting PASS/FAIL (no `gitgalaxy scan`, scan error) | fail, exit 2 |
 
 The step summary lists the moved languages with the verifier's own diff lines. A run that
 checked zero languages is exit 2, never "all OK" (#2682 — that false green happened).

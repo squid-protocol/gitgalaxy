@@ -34,7 +34,14 @@
    "append": "@case/cardxref-5278.txt"
   }
  },
- "commarea": null,
+ "commarea": {
+  "segments": [
+   {
+    "copybook": "app/app-authorization-ims-db2-mq/cbl/COPAUA0C.cbl",
+    "record": "DFHCOMMAREA"
+   }
+  ]
+ },
  "screens": {},
  "mq": {
   "qmgr": "CSQ1",
@@ -3624,6 +3631,123 @@
     ]
    },
    "clock": "2022/07/18 10:30:15.25"
+  },
+  {
+   "name": "typed-commarea-entry",
+   "why": "A caller of the port's typed entry passes a filled DFHCOMMAREA and no bytes. The program never names DFHCOMMAREA, so the caller's object comes back unchanged.",
+   "commarea": {
+    "LK-COMMAREA": "CALLERS OWN COMMAREA DATA"
+   },
+   "dto_entry": true,
+   "plain_entry": true
+  },
+  {
+   "name": "short-request",
+   "why": "a request that ends after the POS entry mode: the merchant fields and transaction id were never set",
+   "mq_messages": {
+    "CARDDEMO.REQUEST.QUEUE": [
+     {
+      "data": "260101,120000,0923877193247330,POS,1226,PURCH,POS,000000,0000000010.00,5411,USA,05",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.AUTH",
+      "correlid": "REQ-0001"
+     }
+    ]
+   }
+  },
+  {
+   "name": "full-then-short-request",
+   "why": "a full request, then one that ends after the POS entry mode: what the targets the UNSTRING did not reach keep",
+   "mq_messages": {
+    "CARDDEMO.REQUEST.QUEUE": [
+     {
+      "data": "260101,120000,0923877193247330,POS,1226,PURCH,POS,000000,0000000010.00,5411,USA,05,MERCHANT000001,ACME GROCERY,SPRINGFIELD,IL,627010000,TXN000000000001",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.AUTH",
+      "correlid": "REQ-0001"
+     },
+     {
+      "data": "260101,120001,3999169246375885,POS,1226,PURCH,POS,000000,0000000010.00,5411,USA,05",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.AUTH",
+      "correlid": "REQ-0002"
+     }
+    ]
+   }
+  },
+  {
+   "name": "start-data-too-long",
+   "why": "the START record is longer than MQTM: RETRIEVE answers LENGERR with the data truncated, so the program does not take the queue name from it",
+   "mq_messages": {
+    "CARDDEMO.REQUEST.QUEUE": [
+     {
+      "data": "260101,120000,9680294154603697,POS,1226,PURCH,POS,000000,0000000010.00,5411,USA,05,MERCHANT000001,ACME GROCERY,SPRINGFIELD,IL,627010000,TXN000000000001",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.AUTH",
+      "correlid": "REQ-0001"
+     }
+    ]
+   },
+   "start_data": [
+    {
+     "hex": "544D2020000000014341524444454D4F2E524551554553542E515545554520202020202020202020202020202020202020202020202020204341524444454D4F2E415554482E50524F434553532020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202000000001435030302020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202000000000"
+    }
+   ]
+  },
+  {
+   "name": "new-summaries-after-declined",
+   "why": "a new account's summary is declined, then another new account: the second must start from zeros, not the declined amount left in storage",
+   "mq_messages": {
+    "CARDDEMO.REQUEST.QUEUE": [
+     {
+      "data": "260101,120000,0923877193247330,POS,1226,PURCH,POS,000000,0000000010.00,5411,USA,05,MERCHANT000001,ACME GROCERY,SPRINGFIELD,IL,627010000,TXN000000000001",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.AUTH",
+      "correlid": "REQ-0001"
+     },
+     {
+      "data": "260101,120001,0683586198171516,POS,1226,PURCH,POS,000000,0000999999.00,5411,USA,05,MERCHANT000001,ACME GROCERY,SPRINGFIELD,IL,627010000,TXN000000000002",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.AUTH",
+      "correlid": "REQ-0002"
+     },
+     {
+      "data": "260101,120002,0927987108636232,POS,1226,PURCH,POS,000000,0000000010.00,5411,USA,05,MERCHANT000001,ACME GROCERY,SPRINGFIELD,IL,627010000,TXN000000000003",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.AUTH",
+      "correlid": "REQ-0003"
+     }
+    ]
+   }
+  },
+  {
+   "name": "ends-after-merchant-id",
+   "why": "a second request ends after the merchant id: the merchant name, city, state, ZIP and transaction id keep the first request's values",
+   "mq_messages": {
+    "CARDDEMO.REQUEST.QUEUE": [
+     {
+      "data": "260101,120000,0923877193247330,POS,1226,PURCH,POS,000000,0000000010.00,5411,USA,05,MERCHANT000001,ACME GROCERY,SPRINGFIELD,IL,627010000,TXN000000000001",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.AUTH",
+      "correlid": "REQ-0001"
+     },
+     {
+      "data": "260101,120001,3999169246375885,POS,1226,PURCH,POS,000000,0000000010.00,5411,USA,05,MERCHANT000002X",
+      "format": "MQSTR",
+      "msgtype": 1,
+      "replytoq": "CARD.DEMO.REPLY.AUTH",
+      "correlid": "REQ-0002"
+     }
+    ]
+   }
   }
  ]
 }

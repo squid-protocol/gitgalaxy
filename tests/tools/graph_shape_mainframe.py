@@ -974,7 +974,7 @@ def _asm_vcons(statement: _AsmStatement) -> list[_Shape]:
     else:  # a literal in an instruction's operand
         pattern, scanned, features = _ASM_VCON, _ASM_QUOTED.sub("''", statement.operands), set()
     names = [name for found in pattern.finditer(scanned) for name in found.group(1).split(",") if name.strip()]
-    return [_Shape(_key("call", "vcon", features), "vcon", statement.line) for _name in names]
+    return [_Shape(_key("call", "vcon", features), "vcon", statement.line) for _ in names]
 
 
 def _asm_shapes_of(statement: _AsmStatement, inline: set[str]) -> list[_Shape]:

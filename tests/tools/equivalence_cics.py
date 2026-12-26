@@ -5485,8 +5485,8 @@ def report_markdown(case: dict[str, Any], report: dict[str, Any]) -> str:
     fc = report.get("facade")
     if fc is not None:  # #4449
         lines += ["", "## Through the deployed entry points (java-facade, #4449)", "",
-                  "Every scenario once more, entered through the program's Spring facade with the scenario's task "
-                  "handed to it through the joined region.", ""]  # fmt: skip
+                  ("Every scenario once more, entered through the program's Spring facade with the scenario's task "
+                  "handed to it through the joined region."), ""]  # fmt: skip
         if fc.get("error"):
             lines += ["The java-facade run failed:", "", "```", fc["error"][-3000:], "```"]
         else:

@@ -97,6 +97,7 @@ from gitgalaxy.core.receiver_types import (
     js_shadowed_heads,
     js_type_namespaces,
     objc_receiver_types,
+    rust_receiver,
     ts_fields_and_namespaces,
 )
 from gitgalaxy.core.receiver_types import receiver_types as receiver_types_of
@@ -5173,12 +5174,12 @@ def _default_arg_spans(text: str) -> list[tuple[int, int]]:
                 angle = max(angle - 1, 0)
             elif ch == "=" and not angle and text[i - 1] not in "=!<>" and text[i + 1 : i + 2] != "=":
                 start = i
-        elif depth == 1 and ch == "," and start >= 0 and not angle:
+        elif depth == 1 and ch == "," and not angle:
             spans.append((start, i))
             start = -1
-        elif depth == 1 and start >= 0 and ch == "<":
+        elif depth == 1 and ch == "<":
             angle += 1
-        elif depth == 1 and start >= 0 and ch == ">" and angle:
+        elif depth == 1 and ch == ">" and angle:
             angle -= 1
         elif ch == ";" and depth == 0:
             return spans
@@ -8142,6 +8143,8 @@ class StructuralExtractor:
                         func.setdefault("calls_out_arg_types", {})[func["name"]] = self_types
                 if impl_owner is not None:
                     func["parent_class_name"] = impl_owner
+                    if func.get("return_type") == "Self":
+                        func["return_type"] = impl_owner  # #11127: `fn new() -> Self` returns the impl's type
                 if main_mixins and func.get("calls_out_to") and (innermost_cls is None or func.get("calls_only")):
                     func.setdefault("calls_out_receiver_types", {})["@mixins"] = " ".join(main_mixins)
                 if self.primary_lang_id in _RUBYISH:
@@ -17564,6 +17567,9 @@ class StructuralExtractor:
                         and _on_string_literal(safe_block, callee_pos)
                     ):
                         marked = "String"  # #11127: `"abc".length()` is java.lang.String's, never a repo method
+                    if marked == "<expr>" and self.primary_lang_id == "rust":
+                        # #11127: `(*p).f()`, `xs[0].f()`, `"s".f()` are expressions with a known name or type
+                        marked = rust_receiver(safe_block, callee_pos, typing_text or safe_block) or marked
                     if marked not in seen:
                         seen.append(marked)
                     if not is_decl:

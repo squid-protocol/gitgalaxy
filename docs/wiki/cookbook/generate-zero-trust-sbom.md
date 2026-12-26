@@ -15,10 +15,10 @@ GitGalaxy shifts this paradigm using the **Universal SBOM Generator**. It physic
 The GitGalaxy generator supports NPM, Packagist (PHP), PyPI, and Cargo ecosystems. It performs a multi-stage physical audit to map the delta between what is declared and what actually exists in memory.
 
 ### 1. Execute the Generation
-Point the main `galaxyscope` command at the root folder of your project. SBOM generation is built into that command as an output mode, so there is no extra tool to install.
+Point the main `gitgalaxy scan` command at the root folder of your project. SBOM generation is built into that command as an output mode, so there is no extra tool to install.
 
 ```bash
-galaxyscope /path/to/my-project --sbom-only
+gitgalaxy scan /path/to/my-project --sbom-only
 ```
 
 ### 2. The Physical Integrity Audit

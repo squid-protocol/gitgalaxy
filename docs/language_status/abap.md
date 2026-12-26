@@ -225,7 +225,7 @@ close out that revision's one remaining open question (`args`' unexplained discr
 FIFTH, [#1911](https://github.com/squid-protocol/gitgalaxy/issues/1911) (the same `prism.py`
 comment-stripper, but a different unqualified character: `!`, ABAP's formal-parameter-name escape
 prefix, mistaken for Fortran's inline-comment marker). All five are now fixed (see each subsection
-below for the specific mechanism) and verified against the real `galaxyscope` pipeline output, not
+below for the specific mechanism) and verified against the real `gitgalaxy scan` pipeline output, not
 just the regex. The lesson still generalizes, and generalizes further than every prior revision
 realized: for a zero-comparison-tool language, "run the regex against text" is necessary but not
 sufficient, fixing one confirmed bug is not proof the surrounding extraction path is now fully
@@ -240,7 +240,7 @@ ctags parser (the others: `dockerfile`, `jcl`, `livecode`, `yaml` — confirmed 
 disagreeing to produce a ledger shape worth investigating — for ABAP there is no second tool, so
 `docs/self_scan/tri_comparison_ledger.json` has zero ABAP entries and always will under the current
 tool set. This section is a manual by-hand substitute, corrected to check the real pipeline output
-(via `galaxyscope ... --db-only` and the resulting sqlite DB), not just the regex.
+(via `gitgalaxy scan ... --db-only` and the resulting sqlite DB), not just the regex.
 
 **Corpus:** `language-crucible/data/abap/abapGit/` — 7 files, 4,006 lines, a local crucible subset
 of the same `abapGit` project scanned at full scale in §8 (not the same snapshot or line count —
@@ -290,7 +290,7 @@ the named function list, complexity metrics, orphan/duplicate detection, etc.), 
 raw regex count above. ABAP has no entry in `ScopeParsingRegistry.DEFINITIONS`, so it silently falls
 through to `Mode_B_Braces` — brace-delimited slicing — even though ABAP has no braces at all
 (methods are delimited by `METHOD <name>. ... ENDMETHOD.`, not `{`/`}`). Running the real pipeline
-(`galaxyscope language-crucible/data/abap --db-only`) and querying the resulting DB:
+(`gitgalaxy scan language-crucible/data/abap --db-only`) and querying the resulting DB:
 
 | File | `struct_func_start` (raw signal, correct) | `function_count` (named list, via Mode_B_Braces) |
 |---|---|---|

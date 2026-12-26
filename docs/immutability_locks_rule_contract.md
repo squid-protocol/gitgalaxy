@@ -108,9 +108,10 @@ number means the rule was already inside the contract.
 | `makefile` | 0 | — | in contract (`override`) |
 | `matlab` | 0 | 0 | in contract (`Constant` properties) |
 | `objective-c` | 0 | 26 | in contract (`const` qualifier) |
-| `perl` | 0 | 0 | in contract (`Readonly`/`Const::Fast`) |
+| `perl` | 0 | 0 | in contract (`Readonly`/`Const::Fast`); open (#11125): `use constant` is not counted and a `use Readonly;` import is, both pinned by `test_perl_strict.py` |
 | `php` | 1 | 54 | in contract (`const`/`readonly`/`final` constant/`define(` call); C2 (#11125): `final class` / `final function` do not count |
-| `powershell` | 0 | 6 → 0 | C3: bare `readonly` matched pattern strings; the `-Option Constant/ReadOnly` act stays |
+| `nim` | — | — | C1/C2 (#11125): `const` sections stay; `let` (the ordinary binding), `func` and `{.noSideEffect.}` (behaviour locks) no longer count |
+| `powershell` | 0 | 6 → 0 | C3: bare `readonly` matched pattern strings; the `-Option Constant/ReadOnly` act stays; #11125 adds the `nv`/`sv` aliases, option lists, `-Option:` and `-Opt` |
 | `python` | 0 | 8 | in contract (`Final`; `frozenset(`/`mappingproxy(` calls; `dataclass(frozen=True)`); C3 (#11125): the type name `frozenset` alone does not count |
 | `ruby` | 1 | 1 | in contract (`.freeze`) |
 | `rust` | 0 | 153 → 40 | C3: `&'static` lifetimes and `*const` pointers are not locks; `const`/`static` items stay; #11125 also drops `static mut`, `const unsafe`/`async`/`extern fn`, const generic parameters, inline `const { }` and `&raw const`. **The inversion's other half: rust's `let` immutability is ambient, and now swift's reads the same way** |

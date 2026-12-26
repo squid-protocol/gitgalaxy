@@ -11,6 +11,7 @@ import sys
 import pytest
 
 from gitgalaxy.core import detector as det
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 
 def _table(code):
@@ -347,3 +348,18 @@ def test_an_object_like_alias_of_a_declared_function_calls_it(texts, expected):
 def test_a_call_through_an_alias_gains_the_function_it_names():
     table = det.c_repo_macro_body_calls(["#define failf Curl_failf\nvoid Curl_failf(int a);\n"])
     assert det._macro_expansion_callees(["failf", "other"], table) == ["Curl_failf"]
+
+
+@pytest.mark.parametrize(
+    ("head", "names"),
+    [
+        ("API(int)\nmain(void)\n{\n", ["main"]),
+        ("EXPORT(char *)\nlabel(void)\n{\n", ["label"]),
+        ("    LOCK(x)\n    guard(y) {\n", []),
+        ("IF(x)\nfoo(y) {\n", []),
+    ],
+)
+def test_c_macro_as_the_whole_return_type(head, names):
+    """#11127 CALL-C-021: only a column-0 ALL-CAPS macro heads a definition."""
+    rule = LANGUAGE_DEFINITIONS["c"]["rules"]["func_start"]
+    assert [m.group(1) or m.group(2) for m in rule.finditer(head)] == names

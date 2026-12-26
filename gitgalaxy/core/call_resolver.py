@@ -2760,6 +2760,21 @@ def _js_node_io_chain(chain: str, imports: dict[str, str]) -> bool:
     return "()" in chain and _js_node_io_head(chain.partition(".")[0].removesuffix("()"), imports)
 
 
+# #11127: a receiver declared as one of these answers its built-in methods itself (`this.cache.get(k)` on a `Map`)
+_JS_BUILTIN_CONTAINERS = frozenset({"Array", "Map", "Set", "WeakMap", "WeakSet"})
+_JS_HOST_STREAMS = frozenset({"process.stdin", "process.stdout", "process.stderr"})
+
+
+def _js_builtin_receiver(
+    qualifier: str, callee: str, receiver_types: dict[str, Any], caller: _File, is_repo_class: Callable[[str], bool]
+) -> bool:
+    """Whether `qualifier.callee()` is the platform's own method, so no repo function answers it."""
+    if qualifier in _JS_HOST_STREAMS:
+        return "process" not in caller.shadowed and "process" not in caller.imported_stems
+    held = str(receiver_types.get(qualifier) or "")
+    return held in _JS_BUILTIN_CONTAINERS and callee in _BUILTIN_INSTANCE_METHODS_JS and not is_repo_class(held)
+
+
 def _js_outside_namespace(
     receiver: str, receiver_types: dict[str, Any], caller: _File, imports: dict[str, str]
 ) -> bool:
@@ -4464,6 +4479,22 @@ def resolve_calls(
                 # #6266: a C++ constructor's bare initializer-list entry is a call only to a base class
                 init_only = kind == "call" and bool(options) and all(q == INIT_LIST_QUALIFIER for q in options)
                 options = list(dict.fromkeys(None if q == INIT_LIST_QUALIFIER else q for q in options))
+                if kind == "call" and lang in ("javascript", "typescript"):
+                    kept = [
+                        q
+                        for q in options
+                        if q is None
+                        or not _js_builtin_receiver(
+                            q,
+                            str(callee),
+                            receiver_types,
+                            caller,
+                            lambda c, g=group, lg=lang: _is_class(index, g, c, lg),
+                        )
+                    ]
+                    if options and not kept:
+                        continue
+                    options = kept
                 if kind == "call" and f"@param:{callee}" in receiver_types:
                     # #10709: the bare spelling calls the function's own parameter; only `x.cb()` can name a def
                     options = [q for q in options if q]

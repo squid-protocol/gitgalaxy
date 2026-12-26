@@ -107,7 +107,7 @@ number means the rule was already inside the contract.
 | `haskell` | 0 → n/a | 84 → n/a | C4: immutable by default; the rule counted monadic `return`. **None + stated absence** |
 | `hcl` | — | n/a | C2 (#12095): `prevent_destroy` / `object_lock_*` control a resource's lifecycle, not a binding. **None + stated absence** |
 | `html` | 1 | 76 → 8 | C2: `disabled`/`inert`/`aria-disabled` gate interactivity; `readonly` stays |
-| `java` | 0 | 102 | C2 (#11125): `final` fields, locals and parameters count; `final class` / `record` / method do not |
+| `java` | 0 | 102 | C2 (#11125): `final` fields, locals and parameters count; `final class` / `record` / method do not; C3 (#12132): a name `immutable` and JavaScript's `Object.freeze` do not |
 | `javascript` | 17 → 0 | 2002 → 0 | C1: `const` is the ordinary ES6+ binding; `Object.freeze/seal` are the lock calls (`readonly`/`final` were dead tokens) |
 | `jcl` | n/a | — | no rule (unchanged) |
 | `julia` | — | 136 → 30 | C3 / C4 (#11125): `const` (also `global const`, `@eval const`, a mutable struct's `const` field) stays; a plain `struct` is the default and `NamedTuple` a type name |
@@ -131,7 +131,7 @@ number means the rule was already inside the contract.
 | `scheme` | 0 | 987 → 0 | C5: datum quotes are literal syntax; `string->immutable-string` stays |
 | `shell` | 0 | 88 → 65 → 178 | C3: command position — the 23 dropped were `readonly='readonly'` in echo'd HTML. #11125: `local -r` (the in-function lock) now counts, 113 added; `-f` (a function lock, C2) and `-p` (prints) do not |
 | `solidity` | 0 | 63 → 8 | C2: `view`/`pure` are purity annotations; `constant`/`immutable` stay |
-| `sqlite` | 0 | 1 | unchanged (`STRICT`/`WITHOUT ROWID` are schema rigidity — questionable, recorded residue, no cell) |
+| `sqlite` | 0 → n/a | 1 → n/a | C2 (#12132): `STRICT` checks column types and `WITHOUT ROWID` picks a storage layout; rows stay writable. **None + stated absence** |
 | `swift` | 11 → n/a | 366 → n/a | C1/C4: `let` is the ordinary binding — the issue's headline cell. **None + stated absence** |
 | `tcl` | 0 | 0 | in contract: a write trace, with `write` anywhere in its operation list (bare, braced, quoted, `[list]`, or the old `trace variable .. w`), and Tcl 9.0's `const name value` (#11125) |
 | `typescript` | 14 → 0 | 6041 → 2617 | C1: `const` dropped; `readonly` (the added property modifier), `as const` and freeze/seal stay |
@@ -162,8 +162,6 @@ language.
   #2888's cobol note.
 - rust `starts_with("const ")` — a string literal containing the token
   (2 hits).
-- sqlite `STRICT`/`WITHOUT ROWID` are schema rigidity, not data locks; left
-  in place with 1 crucible hit and no cell.
 - apex's `final` alternative is unscoped: a `final` on a class or method would count. java (#11125, when its cell
   read 0.545), groovy and php are fixed.
 - python `frozenset` / `mappingproxy` passed as a factory (`default_factory=frozenset`), attrs `frozen`, pydantic

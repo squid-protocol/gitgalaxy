@@ -998,7 +998,9 @@ DEFINITION: dict[str, Any] = {
             # anything else `<Foo>x` is a cast (explicit_casts' construct)
             r"(?<=[\w$])<\s*[A-Z][^>]{0,500}+>|"
             r"<(?=\s*[A-Z](?:=>|[^<>=]|=(?!>)|<(?:=>|[^<>=]|=(?!>)){0,200}+>){0,300}+>[ \t]*\()|"
-            r"\bextends\b(?=[^\n;{]*\?)|\b(?:keyof|infer|Omit|Pick|Partial|Record|Required|Awaited|ReturnType|Parameters|NonNullable)\b"
+            # #12132: `keyof` derives a type without a list, and a utility name counts only with its `<`: one hit, not two.
+            r"\bextends\b(?=[^\n;{]*\?)|\binfer\b"
+            r"|\b(?:Omit|Pick|Partial|Record|Required|Awaited|ReturnType|Parameters|NonNullable)<"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("),

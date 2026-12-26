@@ -47,7 +47,7 @@ HTML_FAMILIES: dict[str, str] = {
     "comprehensions": '<li v-for="item in items"></li>',
     "concurrency": '<script async src="app.js"></script>',
     "debug_prints": "<script>console.log(x);</script>",
-    "decorators": '<div class="card"></div>',
+    "decorators": '<div hx-get="/items"></div>',
     "dependency_injection": '<script type="importmap">{}</script>',
     "events": '<button hx-trigger="click">Go</button>',
     "high_risk_execution": '<iframe srcdoc="<p>x</p>"></iframe>',

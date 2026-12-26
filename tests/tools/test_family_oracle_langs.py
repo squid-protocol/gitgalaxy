@@ -714,7 +714,7 @@ _GENERIC_COUNTS = [
     ("cpp", "void f(int a, int b) { bool c = a < b; auto d = static_cast<long>(a); }", "f", 0),
     ("csharp", "class C { T F<T>(List<byte> a) { return default; } }", "F", 2),
     ("csharp", "class C { bool F(int a, int b) { return a < b && b > 0; } }", "F", 0),
-    ("java", "class C { <T> List<T> f(T a) { return new ArrayList<>(); } }", "f", 2),
+    ("java", "class C { <T> List<T> f(T a) { return new ArrayList<>(); } }", "f", 3),  # the diamond (#12132)
     ("typescript", "function f(a: Promise<string>) { return a; }", "f", 1),
     ("typescript", "function f(a: unknown, b: number) { const c = <string>a; return b < 1; }", "f", 0),
     ("rust", "fn f(a: Option<usize>) -> Vec<u8> { a.iter().collect::<Vec<_>>() }", "f", 4),

@@ -197,7 +197,7 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(
             r"\b(?:AsyncEvent|newAsyncEvent|addTimer|addEvent|addSignal|addProcess|setControlCHook|onSignal)\b"
         ),
-        "dependency_injection": re.compile(r"\bconcept\b"),
+        "dependency_injection": None,  # #12132: a `concept` constrains a type (class_start reads it). Stated absence.
         "macros": re.compile(r"^[ \t]*(?:template|macro)\b|\bstatic:|\bquote[ \t]+do\b", re.M),
         "pointers": re.compile(r"\b(?:ptr|addr|unsafeAddr|pointer|cstring|ref)\b"),
         "memory_alloc": re.compile(

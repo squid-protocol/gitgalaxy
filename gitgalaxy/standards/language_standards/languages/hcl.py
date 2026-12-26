@@ -70,10 +70,12 @@ DEFINITION: dict[str, Any] = {
         "class_start": re.compile(r"^(?:resource|data)(?:[ \t]+" + _LABEL + r"){2}(?=[ \t]*\{)", re.M),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---
         # A guard the plan enforces: `validation`, `precondition`, `postcondition` blocks, `prevent_destroy`,
-        # `sensitive` / `nullable` markers and `try()` / `can()`.
+        # `sensitive` / `nullable` markers and `try()` / `can()`. #12131: `object_lock_enabled` and `retain_on_delete` refuse
+        # a delete, as `deletion_protection` does.
         "safety": re.compile(
             r"^[ \t]*(?:validation|precondition|postcondition)[ \t]*\{|\bprevent_destroy[ \t]*=[ \t]*true\b"
-            r"|\bsensitive[ \t]*=[ \t]*true\b|\bdeletion_protection[ \t]*=[ \t]*true\b|(?<![\w.])(?:try|can)\(",
+            r"|\bsensitive[ \t]*=[ \t]*true\b|\b(?:deletion_protection|retain_on_delete)[ \t]*=[ \t]*true\b"
+            r"|\bobject_lock_enabled[ \t]*=[ \t]*(?:true\b|\"Enabled\")|(?<![\w.])(?:try|can)\(",
             re.M,
         ),
         # A switch that turns a protection off: `prevent_destroy = false`, `skip_*validation = true`, `insecure = true`,
@@ -188,9 +190,9 @@ DEFINITION: dict[str, Any] = {
         "panics_and_aborts": re.compile(r"\berror_message[ \t]*=|\bcondition[ \t]*=|\bexpect_failures\b"),
         "thread_sleeps": re.compile(r"\b(?:create_duration|destroy_duration|wait_for_(?:seconds|ready)|time_sleep)\b"),
         "bitwise_ops": None,
-        "sync_locks": re.compile(
-            r"\b(?:dynamodb_table|use_lockfile|lock_table|lock_timeout|lock_id|skip_lock)\b[ \t]*(?:=|\{)"
-        ),
+        # #12132: `use_lockfile` / `dynamodb_table` configure where Terraform locks its state file; HCL has no threads and no
+        # lock call. Stated absence.
+        "sync_locks": None,
         "immutability_locks": None,  # #12095: `prevent_destroy` / `object_lock_*` control a resource's lifecycle, not a binding. Stated absence.
         "cleanup": re.compile(
             r"\b(?:when[ \t]*=[ \t]*destroy|force_destroy|delete_on_termination|skip_final_snapshot|destroy_duration"

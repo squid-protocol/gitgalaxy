@@ -116,7 +116,6 @@ _SHELL_SIMPLE_CASES = [
     ("spec_exposure", "# [SPEC-123] audit tag", "# just a note"),
     ("ssr_boundaries", 'echo "Content-type: text/html"', "echo hello"),
     ("events", "mkfifo /tmp/pipe", "echo pipe"),
-    ("dependency_injection", "command -v git", "echo git"),
     ("macros", "alias ll='ls -la'", "ll='ls -la'"),
     # --- PHASE 5 ---
     ("telemetry", "logger 'message'", "true"),
@@ -642,14 +641,6 @@ def test_shell_recall_gaps_errexit_positional_default():
         assert safety.search(src), src
     for src in ("set +o errexit", "set -o noclobber"):
         assert not safety.search(src), src
-    di = SHELL_RULES["dependency_injection"]
+    # a positional default is a fallback form, `safety`'s; it is no injection marker (#12132)
     for src in ("${1:-us-east-1}", "${1:-/tmp}", "${2:-a.b}", "${1:-production}"):
-        assert di.search(src), src
-    for src in ("${1:-}", "${3:-x}", "${1:-$x}", "${1:+x}"):
-        assert not di.search(src), src
-
-
-def test_shell_dependency_injection_redos_immunity():
-    pattern = SHELL_RULES["dependency_injection"]
-    assert_redos_immune(pattern, "${1:-" + "a" * 40000, timeout_sec=3.0)
-    assert_redos_immune(pattern, "${1:-a/" * 20000, timeout_sec=3.0)
+        assert safety.search(src), src

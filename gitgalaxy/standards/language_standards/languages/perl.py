@@ -750,8 +750,9 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": re.compile(
             r"\b(Scalar::Util::weaken|Scalar::Util::isweak|Internals::SvREFCNT|Internals::SvREADONLY|undef|Devel::Peek)\b"
         ),
-        # 37. inline_asm: Bare Metal. Direct architecture bridging via Inline modules.
-        "inline_asm": re.compile(r'\buse\s+Inline\s+[\'"](?:C|CPP|ASM)[\'"]'),
+        # 37. inline_asm: Bare Metal. #12132: only Inline::ASM embeds machine code; `use Inline C` compiles C and binds its
+        # functions, which is `ipc_rpc_bridges`' foreign-function call.
+        "inline_asm": re.compile(r"\buse[ \t]+Inline[ \t]+(?:\([ \t]*)?['\"]?ASM\b"),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: The Professional. Structured logging and observability frameworks.
         "telemetry": re.compile(
@@ -825,8 +826,13 @@ DEFINITION: dict[str, Any] = {
         # Perl regex delimiter punctuation, excluding whitespace and the
         # ordinary-code characters (`=`, `;`, `,`) that triggered the
         # false positive.
+        # #12132: `tr///` / `y///` map characters and take no pattern, so neither they nor the `=~` that binds them count;
+        # `split` counts with the pattern it opens on. A closing bracket opens no pattern (`$s)`), nor does a sigiled
+        # name (`$s{key}`, `%s`).
         "regex_execution": re.compile(
-            r"(=~|!~|\b(?:qr|m|s|tr|y)\b[/{}\[\]()<>!|#~^])"
+            r"(?:=~|!~)(?![ \t]*(?:tr|y)\b[ \t]*[^\w\s=,;)])"
+            r"|(?<![$@%\w])split\b[ \t]*+(?:\([ \t]*+)?(?:/|(?:qr|m)\b[/{\[(<!|#~^]|['\"$](?=[^\n]))"
+            r"|(?<![$@%\w])(?:qr|m|s)[/{\[(<!|#~^]"
         ),  # Catches Perl's native binding operators and regex quotes
         # #2899: `time` no longer matches sigil-carrying variables ($time[5], @time).
         "time_date_logic": re.compile(
@@ -844,6 +850,7 @@ DEFINITION: dict[str, Any] = {
         # for the punctuation-delimited backtick form).
         "ipc_rpc_bridges": re.compile(
             r"\bsystem\s*\(|\bexec\s*\(|\bfork\b|\bIPC::Open[23]\b|\bqx\b|`.*`"
+            r"|\buse[ \t]+Inline[ \t]+(?:\([ \t]*)?['\"]?(?:CPP|C)\b"
         ),  # Backticks and qx// are shell executions,
         # system_config_mutation (#3084): contract-level absence. config writes
         # are file I/O or backtick/system command text (io's /

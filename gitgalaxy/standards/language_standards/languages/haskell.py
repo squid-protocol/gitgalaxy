@@ -1219,6 +1219,9 @@ DEFINITION: dict[str, Any] = {
         "time_date_logic": re.compile(r"\b(getCurrentTime|diffUTCTime|addUTCTime|System\.Time|threadDelay)\b"),
         "ipc_rpc_bridges": re.compile(
             r"\b(System\.Process|createProcess|callProcess|callCommand|forkIO|Control\.Concurrent)\b"
+            # #12131: the declaration that binds a foreign function (its calls read as ordinary application)
+            r"|^[ \t]*foreign[ \t]+import\b",
+            re.M,
         ),
         # system_config_mutation (#3084): contract-level absence. no dedicated
         # config-mutation primitive; a conf-file write is ordinary I/O (io's).

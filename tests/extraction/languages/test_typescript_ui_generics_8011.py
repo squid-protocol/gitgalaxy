@@ -41,9 +41,14 @@ def test_class_heritage_extends_is_not_generic():
     assert _hits("generics", "interface I extends J {}") == []
 
 
+def test_keyof_without_a_list_is_not_generic():
+    """#12132: `keyof` derives a type; only a bracketed list is the construct."""
+    assert _hits("generics", "let k: keyof Foo;") == []
+
+
 @pytest.mark.parametrize(
     "text",
-    ["type F<T> = T extends string ? 1 : 2;", "function f<T extends Node>(x: T) {}", "let k: keyof Foo;"],
+    ["type F<T> = T extends string ? 1 : 2;", "function f<T extends Node>(x: T) {}"],
 )
 def test_real_generics_still_count(text):
     assert _hits("generics", text)

@@ -98,7 +98,7 @@ _PERL_SIMPLE_CASES = [
     # pointers is None since #2898 -- perl's derefs are GC-managed references,
     # not raw memory addresses (c/cpp/zig read the sentence).
     ("memory_alloc", "undef $x;", "delete $h{$x};"),
-    ("inline_asm", "use Inline 'C';", "use Inline::Python;"),
+    ("inline_asm", "use Inline 'ASM';", "use Inline 'C';"),
     ("telemetry", "$logger->info('msg');", "$logger->format('msg');"),
     ("debug_prints", 'print "debug";', 'log_info("debug");'),
     ("debug_prints", 'printf("%s", $x);', "return sprintf('$(%s)', $name);"),  # #3340
@@ -457,7 +457,7 @@ def test_perl_regex_execution_bareword_variable_ambiguity_regression():
     assert not pattern.search("my $tr = 1;"), "incorrectly classified a variable named $tr as the tr/// operator"
     assert pattern.search("s/foo/bar/;")
     assert pattern.search("$str =~ s/foo/bar/;")
-    assert pattern.search("tr/a-z/A-Z/;")
+    assert not pattern.search("tr/a-z/A-Z/;"), "transliteration takes no pattern (#12132)"
     assert pattern.search("m{foo};")
     assert pattern.search("qr/foo/;")
     assert pattern.search("$x !~ /foo/;")

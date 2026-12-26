@@ -193,15 +193,40 @@ _RS_ELEMENT_FOR = re.compile(
     + _RS_ENUMERATE
     + r"[ \t\r\n]{0,80}\{"
 )
-# `xs.first().unwrap()` / `m.get(&k)?` / `xs.iter().next().expect(..)`: one element, taken out of its `Option`
-_RS_ACCESS = (
-    _RS_COLLECTION + r"(?:" + _RS_ITER + _RS_SAME + r"[ \t\r\n]{0,80}\.(?:next\(\)|last\(\)|nth\([^()]{0,40}\))"
-    r"|[ \t\r\n]{0,80}\.(?:(?:first|last|front|back)(?:_mut)?\(\)|get(?:_mut)?\((?:(?!\.\.)[^()]){0,40}\)))"
-    r"[ \t\r\n]{0,80}(?:\.(?:unwrap\(\)|expect\([^()]{0,120}\))|\?)"
+# the `Option` of one element: `xs.first()`, `m.get(&k)`, `xs.pop()`, `xs.iter().find(..)`
+_RS_OPTION = (
+    _RS_COLLECTION + r"(?:" + _RS_ITER + _RS_SAME + r"[ \t\r\n]{0,80}\.(?:next\(\)|last\(\)|nth\([^()]{0,40}\)"
+    r"|find\((?:[^()]|\([^()]{0,40}\)){0,120}\))"
+    r"|[ \t\r\n]{0,80}\.(?:(?:first|last|front|back)(?:_mut)?\(\)|pop(?:_front|_back)?\(\)"
+    r"|get(?:_mut)?\((?:(?!\.\.)[^()]){0,40}\)))"
 )
+# `xs.first().unwrap()` / `m.get(&k)?` / `xs.pop().expect(..)`: one element, taken out of its `Option`
+_RS_ACCESS = _RS_OPTION + r"[ \t\r\n]{0,80}(?:\.(?:unwrap\(\)|expect\([^()]{0,120}\))|\?)"
 _RS_ACCESS_END = re.compile(_RS_ACCESS + r"\Z")
 _RS_LET_ACCESS = re.compile(
     r"\blet[ \t]+(?:mut[ \t]+)?[a-z_]\w{0,63}[ \t]*=[ \t\r\n]*+(?:&[ \t]*+)?(?:mut[ \t]++)?" + _RS_ACCESS + r"[ \t]*+;"
+)
+# `Some(x)` as a pattern: after `let` (`if let`, `while let`, `let .. else`) or as a `match` arm
+_RS_SOME = r"\bSome\([ \t]*(?:&[ \t]*)?(?:(?:ref|mut)[ \t]+){0,2}(?P<n>[a-z_]\w{0,63})[ \t]*\)"
+_RS_LET_SOME = re.compile(r"\blet[ \t]+" + _RS_SOME + r"[ \t]*=(?!=)")
+_RS_ARM_SOME = re.compile(_RS_SOME + r"(?=[ \t\r\n]*(?:if\b[^{};]{0,120}?)?=>)")
+_RS_SOME_OF = re.compile(r"[ \t\r\n]*+(?:&[ \t]*+)?(?:mut[ \t]++)?" + _RS_OPTION + r"[ \t\r\n]*+(?=\{|else\b|&&)")
+_RS_MATCH_OF = re.compile(r"\bmatch[ \t]++(?:&[ \t]*+)?(?:mut[ \t]++)?" + _RS_OPTION + r"[ \t\r\n]*+\{")
+# `let xs = Vec::new()` / `HashMap::with_capacity(n)` / `vec![]`: what it holds is what is put in later
+_RS_LET_EMPTY = re.compile(
+    r"\blet[ \t]+(?:mut[ \t]+)?[a-z_]\w{0,63}[ \t]*=[ \t\r\n]*+(?:(?:std::collections::)?"
+    r"(?P<c>Vec|VecDeque|HashMap|BTreeMap)(?:::<(?P<g>[^;=(){}]{1,80}?)>)?::"
+    r"(?:new\(\)|default\(\)|with_capacity\([^;]{0,60}\))"
+    r"|vec![ \t]*+\[[ \t\r\n]*+\])[ \t]*+;"
+)
+_RS_PUT = re.compile(
+    r"(?<![\w.])(?P<n>[a-z_]\w{0,63})[ \t\r\n]{0,80}\.(?P<how>push|push_back|push_front|insert)\([ \t\r\n]{0,80}"
+)
+_RS_KEY = re.compile(r"(?:[^,;()]|\([^()]{0,40}\)){1,80},[ \t\r\n]{0,80}")
+# the value put in: `T`, `T::new(..)`, `T {..}`, `T(..)` (only modules before `T`, so no enum variant), or a name
+_RS_VALUE = re.compile(
+    r"&?[ \t]*+(?:mut[ \t]+)?(?:(?:[a-z_]\w{0,63}::){0,6}(?P<t>[A-Z]\w{1,127})"
+    r"(?:(?:::[ \t]*(?P<f>\w{1,64}))?[ \t]*(?P<open>[{(]))?|(?P<v>[a-z_]\w{0,63}))"
 )
 _RS_NAME = re.compile(r"\b[a-z_]\w{0,63}\b")
 # an associated function that returns its own type, by Rust convention
@@ -222,7 +247,7 @@ def _rs_leaf(m: re.Match[str]) -> str:
     """The type a written Rust type names: a `Box<T>` / `Rc<T>` / `Arc<T>` is `T`."""
     t, g = m.group("t"), m.group("g")
     if t in _RS_DEREF_WRAPPERS and g:
-        inner = re.match(r"<[ \t]*" + _RS_PATH + r"([A-Z]\w{0,127})[ \t]*>", g)
+        inner = re.match(r"<[ \t]*(?:dyn[ \t]+)?" + _RS_PATH + r"([A-Z]\w{0,127})[ \t]*>", g)
         return inner.group(1) if inner else ""
     return t
 
@@ -233,19 +258,119 @@ _RS_GENERIC_BOUND = re.compile(
 )
 
 
+def _rust_bounds(text: str) -> dict[str, str]:
+    """Single-letter generic type params -> their first trait bound (`<F: Float>`, `where V: de::Visitor<'de>`).
+
+    A foreign path prefix (`de::Visitor`, `io::Write`) is kept, so it never collides with a same-named repo
+    struct and is guarded as external; bare/crate/self/super bounds resolve.
+    """
+    bounds: dict[str, str] = {}
+    header_end = text.find("{")
+    header = text[:header_end] if 0 < header_end < 2000 else text[:600]
+    for m in _RS_GENERIC_BOUND.finditer(header):
+        p = m.group("p")
+        tr_ = m.group("tr_")
+        if p and not p.startswith(("crate::", "self::", "super::")):
+            bounds.setdefault(m.group("tp"), f"{p}{tr_}")
+        else:
+            bounds.setdefault(m.group("tp"), tr_)
+    return bounds
+
+
+def _rust_named(text: str) -> tuple[_Found, set[int]]:
+    """name -> type for the parameters and `let`s that say it, and where the constructor `let`s start."""
+    found: _Found = {}
+    bounds = _rust_bounds(text)
+    for m in _RS_PARAM.finditer(text):
+        if m.group("n") != "self":
+            leaf = _rs_leaf(m)
+            leaf = bounds.get(leaf, leaf) if len(leaf) == 1 else leaf
+            _note(found, m.group("n"), leaf or None)
+    for m in _RS_PRIMITIVE.finditer(text):
+        _note(found, m.group("n"), m.group("t"))
+    for m in _RS_LET_TYPED.finditer(text):
+        leaf = _rs_leaf(m)
+        leaf = bounds.get(leaf, leaf) if len(leaf) == 1 else leaf
+        _note(found, m.group("n"), leaf or None)
+    typed_lets = set()
+    for m in _RS_LET.finditer(text):
+        if m.group("call") is not None:
+            ok = bool(_RS_CTOR_FN.match(m.group("f"))) and _ends_statement(
+                text, _close(text, m.start("call")), _RS_TAILS
+            )
+        else:
+            ok = _ends_statement(text, _close(text, m.start("lit")), _RS_TAILS)
+        _note(found, m.group("n"), m.group("t") if ok else None)
+        typed_lets.add(m.start())
+    return found, typed_lets
+
+
+def _rust_value(text: str, pos: int, named: _Found) -> str | None:
+    """The class of the argument starting at `pos`, when the text says it."""
+    m = _RS_VALUE.match(text, pos)
+    if not m:
+        return None
+    end = m.end()
+    if m.group("open"):
+        if m.group("f") and not _RS_CTOR_FN.match(m.group("f")):
+            return None
+        end = _close(text, m.start("open"))
+    if end < 0 or not text[end : end + 40].lstrip().startswith(")"):
+        return None  # something is applied to it, so the value put in is another
+    if m.group("v"):
+        return named.get(m.group("v"))
+    cls = m.group("t")
+    return None if cls in _RS_NOT_ELEMENTS or cls in _RS_DEREF_WRAPPERS else cls
+
+
+def _rust_filled(text: str, empties: dict[str, str]) -> _Found:
+    """For collections that start empty (name -> mark): the class every readable `push` / `insert` agrees on."""
+    found: _Found = {}
+    if not empties:
+        return found
+    named = _rust_named(text)[0]
+    for m in _RS_PUT.finditer(text):
+        name, pos = m.group("n"), m.end()
+        mark = empties.get(name)
+        if mark is None or (mark == "{}") != (m.group("how") == "insert"):
+            continue
+        if mark == "{}":
+            key = _RS_KEY.match(text, pos)
+            if not key:
+                continue
+            pos = key.end()
+        if cls := _rust_value(text, pos, named):
+            _note(found, name + mark, cls)
+    return found
+
+
 def _rust_elements(text: str) -> _Found:
     """`xs[]` -> the class of `xs`'s elements, `m{}` -> of `m`'s map values, for what one unit declares."""
     found: _Found = {}
+    bounds = _rust_bounds(text)
     for pattern, mark in ((_RS_ELEMENTS, "[]"), (_RS_MAP_VALUES, "{}")):
         for m in pattern.finditer(text):
             leaf = _rs_leaf(m)
+            leaf = bounds.get(leaf, leaf) if len(leaf) == 1 else leaf
             _note(found, m.group("n") + mark, leaf if len(leaf) > 1 else None)
+    empties: dict[str, str] = {}
     for m in _RS_LET_ANY.finditer(text):
+        name = m.group("n")
         literal = _RS_LET_LITERAL.match(text, m.start())
         if literal and literal.group("t") not in _RS_NOT_ELEMENTS:
-            _note(found, m.group("n") + "[]", literal.group("t"))
+            _note(found, name + "[]", literal.group("t"))
+        elif empty := _RS_LET_EMPTY.match(text, m.start()):
+            mark = "{}" if (empty.group("c") or "").endswith("Map") else "[]"
+            if written := empty.group("g"):
+                leaf = written.rsplit(",", 1)[-1].strip().rsplit("::", 1)[-1]
+                leaf = bounds.get(leaf, leaf)
+                _note(found, name + mark, leaf if len(leaf) > 1 and leaf.isidentifier() else None)
+            else:
+                empties[name] = mark
         else:  # rebound to something whose elements the scan does not read
-            found[m.group("n") + "[]"] = found[m.group("n") + "{}"] = ""
+            found[name + "[]"] = found[name + "{}"] = ""
+    for key, cls in _rust_filled(text, empties).items():
+        _note(found, key, cls)
     return found
 
 
@@ -317,47 +442,14 @@ def rust_receiver(text: str, pos: int, typing_text: str, fields: _Found | None =
 
 
 def _rust_declared(text: str, fields: _Found | None = None) -> _Found:
-    found: _Found = {}
-    # Map single-letter generic type params to their first trait bound (`<F: Float>`, `where V: de::Visitor<'de>`).
-    # Keep foreign path prefixes (`de::Visitor`, `io::Write`, `fmt::Display`) so they never collide with a
-    # same-named repo struct and are guarded as external; bare/crate/self/super bounds resolve via `typed`.
-    bounds: dict[str, str] = {}
-    header_end = text.find("{")
-    header = text[:header_end] if 0 < header_end < 2000 else text[:600]
-    for m in _RS_GENERIC_BOUND.finditer(header):
-        p = m.group("p")
-        tr_ = m.group("tr_")
-        if p and not p.startswith(("crate::", "self::", "super::")):
-            bounds.setdefault(m.group("tp"), f"{p}{tr_}")
-        else:
-            bounds.setdefault(m.group("tp"), tr_)
-    for m in _RS_PARAM.finditer(text):
-        if m.group("n") != "self":
-            leaf = _rs_leaf(m)
-            leaf = bounds.get(leaf, leaf) if len(leaf) == 1 else leaf
-            _note(found, m.group("n"), leaf or None)
-    for m in _RS_PRIMITIVE.finditer(text):
-        _note(found, m.group("n"), m.group("t"))
-    for m in _RS_LET_TYPED.finditer(text):
-        leaf = _rs_leaf(m)
-        leaf = bounds.get(leaf, leaf) if len(leaf) == 1 else leaf
-        _note(found, m.group("n"), leaf or None)
-    typed_lets = set()
-    for m in _RS_LET.finditer(text):
-        if m.group("call") is not None:
-            ok = bool(_RS_CTOR_FN.match(m.group("f"))) and _ends_statement(
-                text, _close(text, m.start("call")), _RS_TAILS
-            )
-        else:
-            ok = _ends_statement(text, _close(text, m.start("lit")), _RS_TAILS)
-        _note(found, m.group("n"), m.group("t") if ok else None)
-        typed_lets.add(m.start())
+    found, typed_lets = _rust_named(text)
     elements = _rust_elements(text)
     for m in _RS_LET_ANY.finditer(text):
         if m.start() not in typed_lets and not _RS_LET_TYPED.match(text, m.start()):
             access = _RS_LET_ACCESS.match(text, m.start())
             hit = _rust_element(access.group("x"), access.group("it"), elements, fields or {}) if access else None
             _note(found, m.group("n"), hit[1] if hit else None)
+    _rust_some(text, found, elements, fields or {})
     # a name a parameter or `let` also binds is shadowed somewhere: the scan is not scope-aware, so no element type
     shadowed = frozenset(found)
     # (where a binding's pattern starts, name) -> the element type it takes from the collection it walks
@@ -366,7 +458,10 @@ def _rust_declared(text: str, fields: _Found | None = None) -> _Found:
     for pattern, out in ((_RS_ELEMENT_FOR, from_for), (_RS_ELEMENT_CLOSURE, from_closure)):
         for m in pattern.finditer(text):
             name = m.group("second") if m.group("en") else m.group("one")
-            hit = _rust_element(m.group("x"), m.group("it") or "iter", elements, fields or {})
+            x, walked = m.group("x"), m.group("it") or "iter"
+            if m.group("second") and not m.group("en") and "values" not in walked:
+                name, walked = m.group("second"), "values"  # `(k, v)` over a map: `v` is one of its values
+            hit = _rust_element(x, walked, elements, fields or {})
             if name and hit:
                 at = m.start("p") if pattern is _RS_ELEMENT_FOR else m.end("bar")
                 out[(at, name)] = hit[1]
@@ -382,6 +477,35 @@ def _rust_declared(text: str, fields: _Found | None = None) -> _Found:
             elif typed := _RS_PARAM.search(part.strip()):
                 _note(found, typed.group("n"), _rs_leaf(typed) or None)
     return found
+
+
+def _rust_some(text: str, found: _Found, elements: _Found, fields: _Found) -> None:
+    """Note the names `Some(x)` patterns bind to one element of a typed collection.
+
+    A name one such pattern types takes its other `Some(..)` bindings into account (the scan is not
+    scope-aware); a name none of them types is left as it was.
+    """
+    bindings: dict[int, tuple[str, str | None]] = {}
+    for m in _RS_LET_SOME.finditer(text):
+        of = _RS_SOME_OF.match(text, m.end())
+        hit = _rust_element(of.group("x"), of.group("it"), elements, fields) if of else None
+        bindings[m.start("n")] = (m.group("n"), hit[1] if hit else None)
+    arms = {m.start("n"): (m.group("n"), m.start()) for m in _RS_ARM_SOME.finditer(text)}
+    for at, (name, _) in arms.items():
+        bindings[at] = (name, None)
+    for m in _RS_MATCH_OF.finditer(text):
+        hit = _rust_element(m.group("x"), m.group("it"), elements, fields)
+        end = _close(text, m.end() - 1)
+        if not hit or end < 0:
+            continue
+        for at, (name, start) in arms.items():
+            inside = m.end() <= start < end
+            if inside and text.count("{", m.end(), start) == text.count("}", m.end(), start):  # not a nested one
+                bindings[at] = (name, hit[1])
+    typed = {name for name, cls in bindings.values() if cls}
+    for name, cls in bindings.values():
+        if name in typed:
+            _note(found, name, cls)
 
 
 def _rust_fields(code: str) -> _Found:

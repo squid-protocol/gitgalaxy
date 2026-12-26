@@ -12283,20 +12283,20 @@
     "scala/kafka": {
       "Average Risk Exposures": {
         "API Exposure": "4.85%",
-        "Cognitive Load Exposure": "13.01%",
+        "Cognitive Load Exposure": "13.33%",
         "Commented Logic Exposure": "0.69%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "78.13%",
-        "Error & Exception Exposure": "48.78%",
+        "Error & Exception Exposure": "56.08%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "52.12%",
+        "State Flux Exposure": "55.36%",
         "Tech Debt Exposure": "42.58%",
         "Testing Exposure": "57.83%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 5925.54,
+      "Directory Group Magnitude": 5961.54,
       "Ecosystem Fingerprint (Archetypes)": {
         "Const/Guard-Heavy Files": "14.3%",
         "Const/Pointer-Heavy Modules": "28.6%",
@@ -13791,20 +13791,20 @@
     "swift/alamofire": {
       "Average Risk Exposures": {
         "API Exposure": "7.81%",
-        "Cognitive Load Exposure": "14.57%",
+        "Cognitive Load Exposure": "14.62%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "48.96%",
         "Documentation Exposure": "12.85%",
-        "Error & Exception Exposure": "39.8%",
+        "Error & Exception Exposure": "39.91%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "57.55%",
+        "State Flux Exposure": "57.56%",
         "Tech Debt Exposure": "18.91%",
         "Testing Exposure": "13.46%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1269.7,
+      "Directory Group Magnitude": 1294.7,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "28.6%",
         "Generic/Annotation-Heavy Files": "28.6%",
@@ -13825,20 +13825,20 @@
     "swift/ghostty_macos": {
       "Average Risk Exposures": {
         "API Exposure": "0.81%",
-        "Cognitive Load Exposure": "14.94%",
+        "Cognitive Load Exposure": "15.17%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "8.33%",
         "Documentation Exposure": "37.5%",
-        "Error & Exception Exposure": "38.31%",
+        "Error & Exception Exposure": "38.45%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "56.51%",
+        "State Flux Exposure": "56.56%",
         "Tech Debt Exposure": "32.99%",
         "Testing Exposure": "2.34%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 274.0,
+      "Directory Group Magnitude": 282.0,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "16.7%",
         "Closure-Heavy Files": "25.0%",
@@ -13865,20 +13865,20 @@
     "swift/swift_argument_parser": {
       "Average Risk Exposures": {
         "API Exposure": "0.0%",
-        "Cognitive Load Exposure": "23.28%",
+        "Cognitive Load Exposure": "25.09%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
         "Documentation Exposure": "69.71%",
-        "Error & Exception Exposure": "45.85%",
+        "Error & Exception Exposure": "46.75%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "46.15%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "71.18%",
+        "State Flux Exposure": "73.45%",
         "Tech Debt Exposure": "41.64%",
         "Testing Exposure": "20.11%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 955.24,
+      "Directory Group Magnitude": 1027.24,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "23.1%",
         "Branchy Pointer/Const-Heavy Files": "7.7%",
@@ -13910,20 +13910,20 @@
     "swift/swift_nio_core": {
       "Average Risk Exposures": {
         "API Exposure": "4.42%",
-        "Cognitive Load Exposure": "6.98%",
+        "Cognitive Load Exposure": "6.89%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "24.65%",
         "Documentation Exposure": "33.48%",
-        "Error & Exception Exposure": "30.54%",
+        "Error & Exception Exposure": "30.51%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "46.15%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "40.39%",
+        "State Flux Exposure": "40.34%",
         "Tech Debt Exposure": "40.06%",
         "Testing Exposure": "14.12%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 693.42,
+      "Directory Group Magnitude": 692.42,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "23.1%",
         "Closure-Heavy Files": "7.7%",
@@ -13952,20 +13952,20 @@
     "swift/vapor_sources": {
       "Average Risk Exposures": {
         "API Exposure": "7.25%",
-        "Cognitive Load Exposure": "18.11%",
+        "Cognitive Load Exposure": "18.81%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "40.14%",
         "Documentation Exposure": "35.32%",
-        "Error & Exception Exposure": "34.73%",
+        "Error & Exception Exposure": "34.88%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "46.83%",
+        "State Flux Exposure": "47.22%",
         "Tech Debt Exposure": "29.09%",
         "Testing Exposure": "8.84%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 660.4,
+      "Directory Group Magnitude": 686.4,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "25.0%",
         "Closure/Test-Heavy Files": "8.3%",

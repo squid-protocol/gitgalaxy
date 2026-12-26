@@ -2010,7 +2010,7 @@
     "groovy/spock": {
       "groovy/spock/DeepBlockRewriter.java": -0.182,
       "groovy/spock/SpecParser.java": -0.973,
-      "groovy/spock/SpecRewriter.java": 0.47,
+      "groovy/spock/SpecRewriter.java": 0.411,
       "groovy/spock/SpockTransform.java": 0.181
     },
     "groovy/spock_core_groovy": {
@@ -2373,7 +2373,7 @@
       "java/springboot/LICENSE.txt": 0.0,
       "java/springboot/OnClassCondition.java": -1.495,
       "java/springboot/ServletWebServerApplicationContext.java": 0.457,
-      "java/springboot/SpringApplication.java": -0.159,
+      "java/springboot/SpringApplication.java": -0.256,
       "java/springboot/WebMvcAutoConfiguration.java": -0.071
     },
     "javascript": {

@@ -1820,8 +1820,8 @@
       "groovy/godot_android_gradle/java_settings.gradle": 2.736
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 7.041,
-      "groovy/gradle/DefaultProject.java": 6.86,
+      "groovy/gradle/DefaultPluginManager.java": 7.021,
+      "groovy/gradle/DefaultProject.java": 6.863,
       "groovy/gradle/DefaultTask.java": 5.481
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -2010,7 +2010,7 @@
     "groovy/spock": {
       "groovy/spock/DeepBlockRewriter.java": 6.653,
       "groovy/spock/SpecParser.java": 5.401,
-      "groovy/spock/SpecRewriter.java": 6.418,
+      "groovy/spock/SpecRewriter.java": 6.336,
       "groovy/spock/SpockTransform.java": 5.978
     },
     "groovy/spock_core_groovy": {
@@ -2364,16 +2364,16 @@
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": 0.0,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 6.034
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 6.048
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 6.909,
-      "java/springboot/Binder.java": 5.895,
+      "java/springboot/AutoConfigurationImportSelector.java": 6.913,
+      "java/springboot/Binder.java": 5.891,
       "java/springboot/JarLauncher.java": 5.04,
       "java/springboot/LICENSE.txt": 0.0,
-      "java/springboot/OnClassCondition.java": 7.032,
-      "java/springboot/ServletWebServerApplicationContext.java": 7.09,
-      "java/springboot/SpringApplication.java": 6.688,
+      "java/springboot/OnClassCondition.java": 7.043,
+      "java/springboot/ServletWebServerApplicationContext.java": 7.058,
+      "java/springboot/SpringApplication.java": 6.648,
       "java/springboot/WebMvcAutoConfiguration.java": 7.122
     },
     "javascript": {

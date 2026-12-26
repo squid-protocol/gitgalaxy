@@ -401,6 +401,27 @@
    "why": "PF3 with a caller: XCTL to the program it was entered from"
   },
   {
+   "name": "pf3-linked-entry-no-area",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CM00",
+    "CDEMO-FROM-PROGRAM": "COMEN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1,
+    "CDEMO-ACCT-ID": 1,
+    "CDEMO-TO-PROGRAM": "COMEN01C"
+   },
+   "receive": {
+    "COPAU0A": {
+     "ACCTIDI": "00000000001"
+    }
+   },
+   "why": "#11193: PF3 entered through the Java LINK entry: the byte image of the LINK area is kept only for a caller that LINKed with bytes",
+   "link_entry": true,
+   "dto_entry": true
+  },
+  {
    "name": "pf3-no-caller",
    "aid": "DFHPF3",
    "commarea": {

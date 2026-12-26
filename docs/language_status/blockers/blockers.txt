@@ -1,4 +1,4 @@
-# blockers in baseline 6572751ef74d (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)): programs with an EXEC CICS command
+# blockers in baseline 4786ecfea540 (burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)): programs with an EXEC CICS command
 translated whole: 275 / 275 (non-burned: not surveyed); refused whole (no statements translated): 0
 basis: 4 compile listing / expanded copy / duplicate PROGRAM-ID file(s) listed, not counted
 distinct gap classes per program: 0: 275

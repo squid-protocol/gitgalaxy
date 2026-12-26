@@ -1195,8 +1195,10 @@ DEFINITION: dict[str, Any] = {
         ),  # #2772 C1: `const` is the ordinary binding; `readonly`, `as const` and the runtime lock calls are the added forms
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            _JS_RELEASE_CALLS + r"|\b(?<!function )(?:dispose|close(?:Sync)?|destroy)\s*\((?!\s*\)\s*(?::|\{))"
-            r"|(?<!function )\b(?:unlink(?:Sync)?|rmdir(?:Sync)?|rmSync)\s*\((?![^()\n]*\)[ \t]*[:{])",
+            _JS_RELEASE_CALLS
+            + r"|\b(?<!function )(?:dispose|close(?:Sync)?|destroy)\s*\((?!\s*\)\s*(?::|\{))"
+            + _TS_NOT_DECL
+            + r"|(?<!function )\b(?:unlink(?:Sync)?|rmdir(?:Sync)?|rmSync)\s*\((?![^()\n]*\)[ \t]*[:{])",
             re.M,
         ),  # #2888 C1: `dispose(): void;` / `dispose() {` declare; C5: .delete( is state_mutation\'s (#2765)
         # 47. encapsulation (Private Scope: private/static/_name)

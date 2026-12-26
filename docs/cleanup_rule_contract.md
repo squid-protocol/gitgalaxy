@@ -173,9 +173,8 @@ means the rule was already inside the contract and is untouched.
   ` CLOSE ` still matches. The remaining 389 are dominated by real
   `CLOSE <file>` statements; a statement-position anchor would need the
   #2824-style scope filter and there is no cell to move.
-- js/ts method-shorthand declarations **with parameters** (`close(fd) {`)
-  survive the empty-paren declaration lookahead; the crucible mass was the
-  empty-paren interface form, which is excluded.
+- (closed by #12170) js/ts method-shorthand declarations with parameters
+  (`close(fd) {`) are now excluded like the empty-paren form.
 - ada's bare `\bFinalize\b` would count a `procedure Finalize` declaration
   (C1) — the crucible has no ada corpus to measure against.
 - agc `DOALARM EQUALS ENDOFJOB` (an alias definition) and label-position

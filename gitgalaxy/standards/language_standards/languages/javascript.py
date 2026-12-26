@@ -765,9 +765,13 @@ DEFINITION: dict[str, Any] = {
         ),  # #2772 C1: `const` is the ordinary binding declaration; the runtime lock calls are the sites
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            _JS_RELEASE_CALLS + r"|\b(?<!function )(?:dispose|close(?:Sync)?|destroy)\s*\((?!\s*\)\s*(?::|\{))"
+            _JS_RELEASE_CALLS
+            + r"|\b(?<!function )(?:dispose|close(?:Sync)?|destroy)\s*\((?!\s*\)\s*(?::|\{))"
+            + _JS_NOT_DECL
+            +
             # #9844: `finally` is the teardown region (owner ruling). #9845: removing a file or directory releases it
-            r"|\b(?:unlink(?:Sync)?|rmdir(?:Sync)?|rmSync)\s*\(" + _NOT_DECL_OPENED,
+            r"|\b(?:unlink(?:Sync)?|rmdir(?:Sync)?|rmSync)\s*\("
+            + _NOT_DECL_OPENED,
             re.M,
         ),  # #2888 C1: bare tokens counted declarations and prose; C5: .delete( is state_mutation\'s (#2765)
         # 47. encapsulation (Private Scope: private/static/_name)

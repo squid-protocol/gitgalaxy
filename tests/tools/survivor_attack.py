@@ -524,6 +524,14 @@ def _paragraph_kind(lines: list[str], a: int, b: int, throwing: frozenset[int] =
     return "falls"
 
 
+# every use of `handlers` that gives it no label. PUSH / POP HANDLE and HANDLE AID copy the map and restore a copy of
+# it (`pushed`), so with no `put` the restored map is empty too
+_HANDLERS_READ = re.compile(
+    r"\bhandlers\.(?:get|clear|remove)\(|Map<[^>]*>\s+handlers\s*=|\bresolveCondition\(handlers,"
+    r"|\bDetCics\.Handlers\(handlers, aids\)|\.restore\(handlers, aids\)"
+)
+
+
 def _no_labels(text: str) -> bool:
     """No HANDLE CONDITION / HANDLE ABEND label can exist: `handlers` is never put into, there is no `handleAbend`,
     and `to` (condition()'s answer) is read only by the guard that then never holds. False on any doubt."""
@@ -531,10 +539,7 @@ def _no_labels(text: str) -> bool:
     if "handleAbend" in text:
         return False
     for ln in lines:
-        rest = re.sub(
-            r"\bhandlers\.(?:get|clear|remove)\(|Map<[^>]*>\s+handlers\s*=|\bresolveCondition\(handlers,", "", ln
-        )
-        if _word("handlers", rest):
+        if _word("handlers", _HANDLERS_READ.sub("", ln)):
             return False
         if re.search(r"\bint to = ", ln) and not re.search(r"\bint to = condition\(", ln):
             return False
@@ -609,10 +614,11 @@ _PLANNED = re.compile(r'\btask\.planned\("([A-Z-]+)"')
 
 # the commands whose RESP is never EOC or EXPIRED (IBM's condition lists): only RECEIVE / RECEIVE MAP / CONVERSE raise
 # EOC and only DELAY / POST raise EXPIRED, so those (`receive`, `mapInputResp`, `converse`, `delayOrInvreq`, `post`) and
-# any command not listed here are refused
+# any command not listed here are refused. POP HANDLE (`popHandle`) raises only INVREQ (IBM, CICS TS API reference,
+# "POP HANDLE", conditions)
 _NEVER_IGNORABLE = frozenset(
-    "assignTerminalResp deleteChannel deleteContainer enqChecked getContainer link pushHandle putContainer readqTs "
-    "retrieve returnChannel startRequest webReceive webSend writeqTs xctl".split()
+    "assignTerminalResp deleteChannel deleteContainer enqChecked getContainer link popHandle pushHandle putContainer "
+    "readqTs retrieve returnChannel startRequest webReceive webSend writeqTs xctl".split()
 )
 _GUARD_RESP = re.compile(r"^\s*int to = condition\(DetCics\.condition\((.*)\)\);\s*$")
 _RESP_OF = re.compile(r"^(?:DetCics\.resp\((\w+)(?:\.resp\(\))?\)|(\w+)(?:\[\d+\]|\.resp\(\))?)$")
@@ -656,10 +662,6 @@ def _never_ignored(text: str, line: int) -> bool:
     return bool(sets) and all(_never_ignorable_call(r) for r in sets)
 
 
-_HANDLERS_READ = re.compile(
-    r"\bhandlers\.(?:get|clear|remove)\(|Map<[^>]*>\s+handlers\s*=|\bresolveCondition\(handlers,"
-    r"|\bDetCics\.Handlers\(handlers, aids\)|\.restore\(handlers, aids\)"
-)
 _HANDLERS_PUT = re.compile(r'\bhandlers\.put\("[A-Z0-9-]+", (-?\d+)\)')
 _ABEND_LABEL = re.compile(r'\btask\.handleAbend\("([A-Z0-9-]+)"\)')
 

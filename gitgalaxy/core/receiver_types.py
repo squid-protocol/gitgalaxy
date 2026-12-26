@@ -222,7 +222,7 @@ _RS_LET_EMPTY = re.compile(
 _RS_PUT = re.compile(
     r"(?<![\w.])(?P<n>[a-z_]\w{0,63})[ \t\r\n]{0,80}\.(?P<how>push|push_back|push_front|insert)\([ \t\r\n]{0,80}"
 )
-_RS_KEY = re.compile(r"(?:[^,;()]|\([^()]{0,40}\)){1,80},[ \t\r\n]{0,80}")
+_RS_KEY = re.compile(r"[^,;()]{0,80}(?:\([^()]{0,40}\)[^,;()]{0,80}){0,3},[ \t\r\n]{0,80}")
 # the value put in: `T`, `T::new(..)`, `T {..}`, `T(..)` (only modules before `T`, so no enum variant), or a name
 _RS_VALUE = re.compile(
     r"&?[ \t]*+(?:mut[ \t]+)?(?:(?:[a-z_]\w{0,63}::){0,6}(?P<t>[A-Z]\w{1,127})"

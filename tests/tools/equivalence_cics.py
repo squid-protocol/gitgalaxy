@@ -3244,10 +3244,22 @@ def _leaves(shape: dict[str, Any]) -> dict[str, str]:
     return out
 
 
+def _parts(shape: dict[str, Any]) -> dict[str, dict[str, str]]:
+    """{java part name: its leaves} over the whole shape."""
+    out: dict[str, dict[str, str]] = {}
+    for var, spec in shape.items():
+        if isinstance(spec, tuple):
+            out[var] = _leaves(spec[1])
+            out.update(_parts(spec[1]))
+    return out
+
+
 def from_java(obj: dict[str, Any] | None, shape: dict[str, Any]) -> dict[str, Any]:
     """The DTO's JSON -> {COBOL name: value}. The object may be the whole COMMAREA or one of its
-    parts (an XCTL passes only CARDDEMO-COMMAREA), so leaves are matched wherever they sit."""
+    parts (an XCTL passes only CARDDEMO-COMMAREA), so leaves are matched wherever they sit.
+    #11415: a null part object is every one of its fields null -- compared, not dropped."""
     names = _leaves(shape)
+    parts = _parts(shape)
     out: dict[str, Any] = {}
 
     def walk(o: Any) -> None:
@@ -3256,6 +3268,9 @@ def from_java(obj: dict[str, Any] | None, shape: dict[str, Any]) -> dict[str, An
                 walk(v)
             elif k in names:
                 out[names[k]] = v
+            elif v is None and k in parts:
+                for name in parts[k].values():
+                    out.setdefault(name, None)
 
     walk(obj)
     return out
@@ -5095,16 +5110,21 @@ def java_commarea(value: Any, shape: dict[str, Any], ca_fields: list[dict[str, A
         return decode_record(data, ca_fields, enc, exact=True, unnamed=True)
     if value is not None and not isinstance(value, dict):
         raise UnreadableCommarea(f"java commarea is neither a DTO nor bytes (a JSON {type(value).__name__})")
-    return first_occurrences(from_java(value, shape), ca_fields)
+    tables = frozenset(n for n in _leaves(shape).values() if isinstance(n, TableField))
+    return first_occurrences(from_java(value, shape), ca_fields, tables)
 
 
-def first_occurrences(values: dict[str, Any], fields: list[dict[str, Any]]) -> dict[str, Any]:
+def first_occurrences(
+    values: dict[str, Any], fields: list[dict[str, Any]], tables: frozenset[str] = frozenset()
+) -> dict[str, Any]:
     """#4765: a DTO's values by the layout's names. A generated DTO lists an OCCURS group's fields once ("Fields
     inside an OCCURS group appear once"), at the first occurrence: COMM-ACC-TYPE is COMM-ACC-TYPE(1) of a layout with
     every occurrence. The others it does not carry, so they are absent -- compared, never assumed equal.
 
     #11193: a list with more entries than the layout's table has no COBOL name for the extra ones, and the comparison
-    walks the COBOL names: it raises UnreadableCommarea instead of passing."""
+    walks the COBOL names: it raises UnreadableCommarea instead of passing.
+
+    #11415: a null list (`tables`: the names whose property is a List) is every occurrence null, not only the first."""
     first = {f["base"]: f["name"] for f in fields if f.get("subscripts") and all(k == 1 for k in f["subscripts"])}
     out: dict[str, Any] = {}
     for k, v in values.items():
@@ -5114,6 +5134,9 @@ def first_occurrences(values: dict[str, Any], fields: list[dict[str, Any]]) -> d
             if occurs and len(v) > occurs:
                 raise UnreadableCommarea(f"java commarea table {k} has {len(v)} entries, the layout has {occurs}")
             out.update({re.sub(r"\(1\)$", f"({i})", name): x for i, x in enumerate(v, 1)})
+        elif v is None and k in tables:
+            occurs = sum(1 for f in fields if f.get("base") == k and len(f.get("subscripts") or ()) == 1)
+            out.update({re.sub(r"\(1\)$", f"({i})", name): None for i in range(1, occurs + 1)} or {name: None})
         else:
             out[name] = v
     return out

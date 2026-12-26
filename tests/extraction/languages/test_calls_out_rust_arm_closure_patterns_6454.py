@@ -17,7 +17,7 @@ _EXTRACTION_DIR = str(Path(__file__).resolve().parent.parent)
 if _EXTRACTION_DIR not in sys.path:
     sys.path.insert(0, _EXTRACTION_DIR)
 
-from _extraction_harness import assert_redos_immune  # noqa: E402 # type: ignore
+from _extraction_harness import RewriteProbe, assert_redos_immune  # noqa: E402 # type: ignore
 
 
 def _callees(body: str) -> list[str]:
@@ -65,16 +65,6 @@ def test_bodies_guards_and_operands_stay(body, callees):
     assert _callees(body) == callees
 
 
-class _Rewrite:
-    """Adapts the rewrite callable to the `.search` shape `assert_redos_immune` drives (picklable)."""
-
-    def __init__(self, fn):
-        self.fn = fn
-
-    def search(self, text):
-        return self.fn(text)
-
-
 @pytest.mark.parametrize(
     "payload",
     [
@@ -93,4 +83,4 @@ class _Rewrite:
 )
 def test_rewrite_redos_immunity(payload):
     rewrite = LANGUAGE_DEFINITIONS["rust"]["rules"]["_calls_out_rewrite"]
-    assert_redos_immune(_Rewrite(rewrite), payload, timeout_sec=3.0)
+    assert_redos_immune(RewriteProbe(rewrite), payload, timeout_sec=3.0)

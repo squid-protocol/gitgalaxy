@@ -3275,3 +3275,22 @@ def test_every_subscription_refusal_of_the_oracle_is_reached_by_a_script(c_drive
         reached.add((call, what.removesuffix(" is not modelled")))
     assert worded, "no refusal literal read from ggmq.c"
     assert not worded - reached, sorted(worded - reached)
+
+
+def test_a_gets_wait_interval_is_recorded_only_under_mqgmo_wait(c_driver, tmp_path):
+    """#11415: the interval changes no answer here (W2) but a real queue manager waits it, so the get's event carries it
+    and compare() flags a port that asks for another one. IBM reads WaitInterval only under MQGMO_WAIT."""
+    steps = [
+        (OPEN("A", INPUT_SHARED), None),
+        (GET(1, G_NOSYNC | G_WAIT, wait=5000), None),  # a message is there
+        (GET(1, G_NOSYNC | G_WAIT, wait=300), None),  # the queue is empty
+        (GET(1, G_NOSYNC, wait=5000), None),
+    ]
+    out = _run_c(c_driver, "wait-recorded", state(q("A", "m")), steps, tmp_path)
+    waits = [re.findall(r" wait=(-?\d+)", x) for x in out if x.startswith("EV MQGET ")]
+    assert waits == [["5000"], ["300"], []]
+    base = {"queue": "A", "cc": "2", "rc": "2033"}
+    asked = EQ.cobol_event("MQGET", {**base, "wait": "5000"}, b"")
+    assert EQ.compare(asked, EQ.cobol_event("MQGET", {**base, "wait": "0"}, b"")) == [
+        {"field": "wait", "cobol": 5000, "java": 0}
+    ]

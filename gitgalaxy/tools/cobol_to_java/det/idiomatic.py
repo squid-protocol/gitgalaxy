@@ -1834,9 +1834,10 @@ def plain_number_move(java: str) -> tuple[str, int]:
     ``moveUnsignedAmount``. A number the PICTURE does not hold calls ``Cobol.move``. Kept: Z's after the point, floating
     signs, BLANK WHEN ZERO, a separate or leading sign on a DISPLAY sender.
 
-    Text into a DISPLAY, packed or edited item is ``moveNumeral(a, b)``: ``a`` is alphanumeric, alphabetic or group (or
-    a reference modification of any item), or a Java ``String``. Text of digits only is that whole number to the
-    runtime, whatever the receiver's sign and scale; any other text calls ``Cobol.move``. Kept: binary receivers.
+    Text into a DISPLAY, packed, binary or edited item is ``moveNumeral(a, b)``: ``a`` is alphanumeric, alphabetic or
+    group (or a reference modification of any item), or a Java ``String``. Text of digits only is that whole number to
+    the runtime, whatever the receiver's sign and scale; any other text calls ``Cobol.move``. The item may be a
+    ``pack_x()`` helper that returns an inline view of a number.
 
     A lifted ``BigDecimal`` into a DISPLAY number of up to 18 digits writes its digits, the extra decimals cut:
     ``moveUnsigned(a, b, decimals, max)`` into an unsigned one, ``moveOverpunched(a, b, decimals, max)`` into a signed
@@ -1862,6 +1863,7 @@ def plain_number_move(java: str) -> tuple[str, int]:
     A constant zero into a numeric-edited item becomes ``b.putRaw(...)`` of what the PICTURE makes of zero."""
     edited = _edited_items(java)
     views, strings = _ref_info(java), _string_names(java)
+    packs = {f"{name}()": view for name, view in _PACK_VIEW_HELPER.findall(java)}
     constants = {m[1]: int(m[2]) for m in map(_INTEGER_CONSTANT.match, java.splitlines()) if m}
     declared = {
         m[1]: ("binary", int(m[2]), m[3] == "true") for m in map(_INTEGER_BINARY_DECL.match, java.splitlines()) if m
@@ -1959,9 +1961,12 @@ def plain_number_move(java: str) -> tuple[str, int]:
         return f'{call}({sender}, {receiver}, "{pattern}")'
 
     def numeral(sender: str, receiver: str) -> str | None:
-        spec = _packed_binary_receiver(receiver, numeric)
-        packed_to = spec is not None and spec[0] == "packed"
-        if not packed_to and _zoned_receiver(receiver, numbers) is None and _edited_receiver(receiver, edited) is None:
+        into = packs.get(receiver, receiver)
+        if (
+            _packed_binary_receiver(into, numeric) is None
+            and _zoned_receiver(into, numbers) is None
+            and _edited_receiver(into, edited) is None
+        ):
             return None
         view = _byte_operand(sender, views, runtime=True)
         if view is not None and view[0] != 0:  # width 0: a number read as it is, not as text
@@ -2049,7 +2054,7 @@ def plain_number_move(java: str) -> tuple[str, int]:
         if source is None:
             size = _integer_packed_item(sender, packed)
             if size is None or size > 18:
-                return number_item(sender, receiver, name)
+                return numeral(sender, receiver) or number_item(sender, receiver, name)
         elif not source[1] and source[0] > 9:
             return number_item(sender, receiver, name)
         binary = True
@@ -2208,6 +2213,7 @@ _STRING_CALLS = (
     "Cobol.fit(",
     "Cobol.hex(",
     "Cobol.moveText(",
+    "Cobol.partText(",
     "Cobol.text(",
     "Funcs.upperCase(",
     "Funcs.lowerCase(",

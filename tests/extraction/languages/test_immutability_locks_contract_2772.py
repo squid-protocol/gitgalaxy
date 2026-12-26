@@ -278,6 +278,28 @@ CASES = {
         ["INTEGER, PARAMETER :: LIMIT = 3", "INTEGER, INTENT(IN) :: ids"],
         [],
     ),
+    # julia: `const` is the added lock; a plain `struct` is the default (C4), `NamedTuple` a type name (C3).
+    "julia": (
+        [
+            "const limit = 8",
+            "    const limit = 8",
+            "global const limit = 8",
+            "const global limit = 8",
+            "@eval const $name = 1",
+            "    const id::Int",
+            "x = 1; const a, b = 1, 2",
+        ],
+        [
+            "struct Point",
+            "mutable struct Point",
+            "function f(nt::NamedTuple)",
+            "@NamedTuple{a::Int}",
+            "constant = 1",
+            "h = :const",
+            "@Const(A)",
+            "@const x",
+        ],
+    ),
     "lua": (
         ["local kNil <const> = nil"],
         ["local x = 1"],
@@ -316,6 +338,7 @@ def test_immutability_locks_redos_sweep():
         "nv -Option " + "a," * 20000,
         "nv -Option a" + " " * 50000,
         "const " * 20000,
+        "const global " * 20000,
         "final " + "val" * 20000,
         "final " + "static " * 20000,
         "final " + "x<" * 20000,

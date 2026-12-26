@@ -533,7 +533,7 @@
       "c/cpython/compile.c": "Const/Pointer-Heavy Modules",
       "c/cpython/dictobject.c": "Const/Pointer-Heavy Modules",
       "c/cpython/frameobject.c": "Const/Pointer-Heavy Modules",
-      "c/cpython/gc.c": "Unreferenced-Heavy Files",
+      "c/cpython/gc.c": "Spiky Guard/Const-Heavy Files",
       "c/cpython/object.c": "Unreferenced-Heavy Files",
       "c/cpython/typeobject.c": "Const/Pointer-Heavy Modules"
     },

@@ -529,13 +529,13 @@
     },
     "c/cpython": {
       "c/cpython/Makefile.pre.in": 0.958,
-      "c/cpython/ceval.c": -0.885,
+      "c/cpython/ceval.c": -0.922,
       "c/cpython/compile.c": -2.225,
-      "c/cpython/dictobject.c": -0.627,
+      "c/cpython/dictobject.c": -0.602,
       "c/cpython/frameobject.c": -0.147,
       "c/cpython/gc.c": -0.933,
-      "c/cpython/object.c": -1.223,
-      "c/cpython/typeobject.c": -0.175
+      "c/cpython/object.c": -1.246,
+      "c/cpython/typeobject.c": -0.176
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
@@ -1747,10 +1747,10 @@
       "go/core/main.go": 0.859,
       "go/core/mgc.go": 0.347,
       "go/core/mutex.go": 0.893,
-      "go/core/proc.go": -0.16,
+      "go/core/proc.go": -0.175,
       "go/core/server.go": -0.96,
-      "go/core/syscall_linux.go": 0.113,
-      "go/core/value.go": 0.986
+      "go/core/syscall_linux.go": 0.214,
+      "go/core/value.go": 1.03
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": 1.024
@@ -3308,8 +3308,8 @@
     },
     "php/symfony": {
       "php/symfony/Application.php": -1.056,
-      "php/symfony/ContainerBuilder.php": 0.174,
-      "php/symfony/EventDispatcher.php": -1.017,
+      "php/symfony/ContainerBuilder.php": 0.014,
+      "php/symfony/EventDispatcher.php": -0.276,
       "php/symfony/HttpKernel.php": 0.018,
       "php/symfony/Parser.php": -0.916,
       "php/symfony/Request.php": -0.92,
@@ -3322,7 +3322,7 @@
       "php/wordpress/admin-ajax.php": -0.224,
       "php/wordpress/class-wp-query.php": 0.522,
       "php/wordpress/formatting.php": 1.297,
-      "php/wordpress/functions.php": 0.752,
+      "php/wordpress/functions.php": 0.783,
       "php/wordpress/license.txt": 0.0,
       "php/wordpress/plugin.php": 1.173,
       "php/wordpress/wp-login.php": 1.864,
@@ -4064,10 +4064,10 @@
     "rust/bevy": {
       "rust/bevy/LICENSE-APACHE": 0.0,
       "rust/bevy/LICENSE-MIT": 0.0,
-      "rust/bevy/bevy_ecs_macros.rs": 0.774,
+      "rust/bevy/bevy_ecs_macros.rs": 0.594,
       "rust/bevy/bevy_ecs_query.rs": 2.215,
       "rust/bevy/bevy_ecs_table.rs": 1.364,
-      "rust/bevy/bevy_ecs_world.rs": 1.276,
+      "rust/bevy/bevy_ecs_world.rs": 1.242,
       "rust/bevy/bevy_reflect_path.rs": -0.022,
       "rust/bevy/bevy_render_phase.rs": 1.342,
       "rust/bevy/bevy_schedule_graph.rs": 0.145
@@ -4101,9 +4101,9 @@
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0.0,
       "rust/syn/bigint.rs": 0.793,
-      "rust/syn/buffer.rs": -0.857,
+      "rust/syn/buffer.rs": -0.642,
       "rust/syn/classify.rs": -0.264,
-      "rust/syn/custom_keyword.rs": 0.787,
+      "rust/syn/custom_keyword.rs": 0.601,
       "rust/syn/custom_punctuation.rs": 1.625,
       "rust/syn/data.rs": 0.107,
       "rust/syn/derive.rs": -0.679
@@ -4131,7 +4131,7 @@
       "rust/wasmtime/wasmtime_instance.rs": 0.102,
       "rust/wasmtime/wasmtime_ir_instructions.rs": -1.026,
       "rust/wasmtime/wasmtime_isle_parser.rs": -0.359,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 0.317
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 0.323
     },
     "scala": {
       "scala/SOURCES.md": 0.0
@@ -4697,7 +4697,7 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": 0.226,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": -0.238,
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": 2.902,
-      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": -0.545,
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": 1.338,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": 1.96,
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": 0.595,
       "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": -0.745,

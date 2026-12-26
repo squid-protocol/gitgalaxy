@@ -1201,13 +1201,13 @@
     },
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 1.66,
-      "cpp/NVDA/__init__.py": 2178.62,
-      "cpp/NVDA/braille.py": 2854.74,
+      "cpp/NVDA/__init__.py": 2181.62,
+      "cpp/NVDA/braille.py": 2857.74,
       "cpp/NVDA/contributors.txt": 4.86,
       "cpp/NVDA/copying.txt": 20.68,
       "cpp/NVDA/core.py": 384.02,
       "cpp/NVDA/ensureuv.ps1": 54.6,
-      "cpp/NVDA/espeak.py": 259.48,
+      "cpp/NVDA/espeak.py": 262.48,
       "cpp/NVDA/inProcess.cpp": 130.76,
       "cpp/NVDA/nvdaControllerInternal.cpp": 30.12,
       "cpp/NVDA/readme.md": 1.0,
@@ -1601,17 +1601,17 @@
       "embedded_python/SOURCES.md": 1.0
     },
     "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": 424.78,
-      "embedded_python/meow_turtle/app.py": 953.0,
+      "embedded_python/meow_turtle/actuators.py": 427.78,
+      "embedded_python/meow_turtle/app.py": 966.0,
       "embedded_python/meow_turtle/bldc_driver.py": 67.54,
-      "embedded_python/meow_turtle/boot.py": 260.78,
+      "embedded_python/meow_turtle/boot.py": 252.78,
       "embedded_python/meow_turtle/diagnostics.py": 66.34,
       "embedded_python/meow_turtle/logging.py": 58.52,
       "embedded_python/meow_turtle/meowprotocol.py": 119.84,
       "embedded_python/meow_turtle/mpu6050.py": 55.1,
-      "embedded_python/meow_turtle/ota.py": 107.76,
+      "embedded_python/meow_turtle/ota.py": 98.76,
       "embedded_python/meow_turtle/pio_programs.py": 6.46,
-      "embedded_python/meow_turtle/sensors.py": 393.08,
+      "embedded_python/meow_turtle/sensors.py": 396.08,
       "embedded_python/meow_turtle/tester.py": 53.38,
       "embedded_python/meow_turtle/tsl2591.py": 54.78,
       "embedded_python/meow_turtle/vibration_driver.py": 77.86
@@ -3274,45 +3274,45 @@
       "php/SOURCES.md": 1.0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 333.88,
-      "php/guzzle/CurlFactory.php": 649.04,
-      "php/guzzle/CurlMultiHandler.php": 136.4,
+      "php/guzzle/Client.php": 360.88,
+      "php/guzzle/CurlFactory.php": 670.04,
+      "php/guzzle/CurlMultiHandler.php": 145.4,
       "php/guzzle/Middleware.php": 75.68,
-      "php/guzzle/Pool.php": 66.08,
+      "php/guzzle/Pool.php": 69.08,
       "php/guzzle/RequestException.php": 96.76,
-      "php/guzzle/StreamHandler.php": 474.48
+      "php/guzzle/StreamHandler.php": 480.48
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 493.76,
-      "php/laravel_core/BladeCompiler.php": 463.62,
-      "php/laravel_core/Collection.php": 987.18,
-      "php/laravel_core/Container.php": 822.2,
+      "php/laravel_core/Application.php": 499.76,
+      "php/laravel_core/BladeCompiler.php": 466.62,
+      "php/laravel_core/Collection.php": 988.18,
+      "php/laravel_core/Container.php": 838.2,
       "php/laravel_core/Facade.php": 112.12,
       "php/laravel_core/LICENSE.md": 1.0,
-      "php/laravel_core/Model.php": 1001.64,
-      "php/laravel_core/Router.php": 559.48
+      "php/laravel_core/Model.php": 1005.64,
+      "php/laravel_core/Router.php": 560.48
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 21.88,
       "php/laravel_validation_rules/LICENSE.md": 1.0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 512.64,
-      "php/magento2/AbstractModel.php": 360.38,
+      "php/magento2/AbstractBlock.php": 515.64,
+      "php/magento2/AbstractModel.php": 363.38,
       "php/magento2/Application.php": 27.5,
       "php/magento2/Http.php": 56.62,
       "php/magento2/Interceptor.php": 91.9,
       "php/magento2/LICENSE.txt": 1.0,
-      "php/magento2/Mysql.php": 2982.94,
+      "php/magento2/Mysql.php": 3008.94,
       "php/magento2/ObjectManager.php": 29.12
     },
     "php/symfony": {
-      "php/symfony/Application.php": 1198.4,
-      "php/symfony/ContainerBuilder.php": 1457.12,
-      "php/symfony/EventDispatcher.php": 260.14,
+      "php/symfony/Application.php": 1207.4,
+      "php/symfony/ContainerBuilder.php": 1473.12,
+      "php/symfony/EventDispatcher.php": 267.14,
       "php/symfony/HttpKernel.php": 203.68,
       "php/symfony/Parser.php": 290.72,
-      "php/symfony/Request.php": 1578.38,
+      "php/symfony/Request.php": 1594.38,
       "php/symfony/Router.php": 172.38
     },
     "php/symfony_emoji_data": {
@@ -3320,11 +3320,11 @@
     },
     "php/wordpress": {
       "php/wordpress/admin-ajax.php": 26.94,
-      "php/wordpress/class-wp-query.php": 3934.36,
-      "php/wordpress/formatting.php": 3620.86,
-      "php/wordpress/functions.php": 5020.52,
+      "php/wordpress/class-wp-query.php": 3950.36,
+      "php/wordpress/formatting.php": 3626.86,
+      "php/wordpress/functions.php": 5042.52,
       "php/wordpress/license.txt": 7.7,
-      "php/wordpress/plugin.php": 339.0,
+      "php/wordpress/plugin.php": 345.0,
       "php/wordpress/wp-login.php": 549.66,
       "php/wordpress/wp-settings.php": 79.28
     },
@@ -3565,7 +3565,7 @@
     },
     "python/airflow": {
       "python/airflow/NOTICE": 1.0,
-      "python/airflow/dag.py": 320.28,
+      "python/airflow/dag.py": 326.28,
       "python/airflow/s3.py": 1099.02,
       "python/airflow/scheduler_job_runner.py": 1302.22
     },
@@ -3586,7 +3586,7 @@
       "python/cython/LICENSE.txt": 3.54,
       "python/cython/MemoryView.pxd": 48.08,
       "python/cython/MemoryView.pyx": 1109.78,
-      "python/cython/Nodes.py": 9352.96
+      "python/cython/Nodes.py": 9361.96
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 17.5,
@@ -3853,22 +3853,22 @@
       "python/numpy/LICENSE.txt": 1.0,
       "python/numpy/__init__.py": 10.52,
       "python/numpy/_linalg.py": 1155.0,
-      "python/numpy/cfuncs.py": 291.74,
+      "python/numpy/cfuncs.py": 297.74,
       "python/numpy/core.py": 4154.7,
-      "python/numpy/crackfortran.py": 4593.96,
+      "python/numpy/crackfortran.py": 4695.96,
       "python/numpy/cversions.txt": 1.76,
       "python/numpy/func2subr.py": 366.1,
-      "python/numpy/genapi.py": 445.16,
+      "python/numpy/genapi.py": 448.16,
       "python/numpy/generate_numpy_api.py": 70.62,
       "python/numpy/generate_ufunc_api.py": 37.24,
       "python/numpy/generate_umath.py": 445.22,
       "python/numpy/generate_umath_doc.py": 17.66,
       "python/numpy/lapack_litemodule.c": 99.9,
       "python/numpy/numpy_api.py": 9.92,
-      "python/numpy/symbolic.py": 1614.2,
+      "python/numpy/symbolic.py": 1617.2,
       "python/numpy/testutils.py": 170.22,
       "python/numpy/ufunc_docstrings.py": 32.7,
-      "python/numpy/verify_c_api_version.py": 13.36
+      "python/numpy/verify_c_api_version.py": 14.36
     },
     "python/opencv_dnn_conversion": {
       "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": 6.88
@@ -3897,7 +3897,7 @@
     },
     "python/twisted": {
       "python/twisted/defer.py": 1018.32,
-      "python/twisted/http.py": 1553.86,
+      "python/twisted/http.py": 1570.86,
       "python/twisted/reflect.py": 292.1,
       "python/twisted/transport.py": 819.0
     },

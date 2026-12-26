@@ -1750,7 +1750,7 @@
       "go/core/proc.go": "Large Core Modules",
       "go/core/server.go": "Large Core Modules",
       "go/core/syscall_linux.go": "Large Core Modules",
-      "go/core/value.go": "Large Core Modules"
+      "go/core/value.go": "Type Conversions Files"
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": "Annotated / Decorated Methods Files"
@@ -4697,7 +4697,7 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": "Defensive Guards Files",
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": "Large Core Modules",
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": "Many-Argument Workhorses Files",
-      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": "Defensive Guards Files",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": "Type Conversions Files",
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": "Defensive Guards Files",
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": "Large Core Modules",
       "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": "Callbacks & Closures Files",

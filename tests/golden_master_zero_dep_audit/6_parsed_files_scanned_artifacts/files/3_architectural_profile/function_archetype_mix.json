@@ -1653,10 +1653,10 @@
         "Compute Cores": 23,
         "Defensive Guards": 7,
         "Encapsulated Accessors": 5,
-        "Many-Argument Workhorses": 44,
+        "Many-Argument Workhorses": 43,
         "Parameter Forwarders": 17,
         "State Mutators": 2,
-        "Type Conversions": 16
+        "Type Conversions": 17
       },
       "c/cpython/compile.c": {
         "Branch-Dense Kernels": 1,
@@ -1671,10 +1671,10 @@
         "Compute Cores": 18,
         "Defensive Guards": 52,
         "Encapsulated Accessors": 53,
-        "Many-Argument Workhorses": 64,
+        "Many-Argument Workhorses": 62,
         "Parameter Forwarders": 24,
         "Test Methods": 1,
-        "Type Conversions": 70
+        "Type Conversions": 72
       },
       "c/cpython/frameobject.c": {
         "Compute Cores": 5,
@@ -1696,21 +1696,21 @@
       "c/cpython/object.c": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 29,
-        "Defensive Guards": 9,
+        "Defensive Guards": 10,
         "Encapsulated Accessors": 16,
         "Many-Argument Workhorses": 28,
         "Parameter Forwarders": 50,
-        "Type Conversions": 19
+        "Type Conversions": 18
       },
       "c/cpython/typeobject.c": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 20,
         "Defensive Guards": 46,
         "Encapsulated Accessors": 130,
-        "Many-Argument Workhorses": 117,
+        "Many-Argument Workhorses": 116,
         "Parameter Forwarders": 32,
         "State Mutators": 1,
-        "Type Conversions": 71
+        "Type Conversions": 72
       }
     },
     "c/doom": {
@@ -5995,14 +5995,14 @@
         "State Mutators": 2
       },
       "go/core/proc.go": {
-        "Annotated / Decorated Methods": 48,
+        "Annotated / Decorated Methods": 46,
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 2,
         "Compute Cores": 23,
         "Many-Argument Workhorses": 66,
         "Parameter Forwarders": 14,
         "State Mutators": 55,
-        "Type Conversions": 36
+        "Type Conversions": 38
       },
       "go/core/server.go": {
         "Compute Cores": 37,
@@ -6017,20 +6017,20 @@
         "Branch-Dense Kernels": 3,
         "Compute Cores": 4,
         "Defensive Guards": 6,
-        "Many-Argument Workhorses": 4,
+        "Many-Argument Workhorses": 3,
         "Parameter Forwarders": 39,
         "State Mutators": 2,
-        "Type Conversions": 39
+        "Type Conversions": 40
       },
       "go/core/value.go": {
         "Annotated / Decorated Methods": 27,
         "Branch-Dense Kernels": 2,
         "Compute Cores": 31,
         "Generic / Templated Code": 2,
-        "Many-Argument Workhorses": 10,
+        "Many-Argument Workhorses": 8,
         "Parameter Forwarders": 20,
         "State Mutators": 15,
-        "Type Conversions": 85
+        "Type Conversions": 87
       }
     },
     "go/go_runtime_rand": {
@@ -10777,16 +10777,16 @@
       "php/symfony/ContainerBuilder.php": {
         "Branch-Dense Kernels": 1,
         "Compute Cores": 12,
-        "Defensive Guards": 36,
+        "Defensive Guards": 35,
         "Encapsulated Accessors": 1,
-        "Many-Argument Workhorses": 1,
+        "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 25,
         "Type Conversions": 1
       },
       "php/symfony/EventDispatcher.php": {
-        "Branch-Dense Kernels": 2,
+        "Branch-Dense Kernels": 3,
         "Compute Cores": 1,
-        "Defensive Guards": 8,
+        "Defensive Guards": 7,
         "Parameter Forwarders": 1
       },
       "php/symfony/HttpKernel.php": {
@@ -10848,8 +10848,8 @@
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
         "Compute Cores": 36,
-        "Defensive Guards": 32,
-        "Many-Argument Workhorses": 103,
+        "Defensive Guards": 31,
+        "Many-Argument Workhorses": 104,
         "Parameter Forwarders": 27,
         "Type Conversions": 12
       },
@@ -13313,10 +13313,10 @@
         "Annotated / Decorated Methods": 9,
         "Callbacks & Closures": 4,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 13,
+        "Generic / Templated Code": 12,
         "Parameter Forwarders": 2,
         "State Mutators": 2,
-        "Type Conversions": 3
+        "Type Conversions": 4
       },
       "rust/bevy/bevy_ecs_query.rs": {
         "Annotated / Decorated Methods": 3,
@@ -13334,11 +13334,11 @@
       },
       "rust/bevy/bevy_ecs_world.rs": {
         "Annotated / Decorated Methods": 34,
-        "Callbacks & Closures": 12,
+        "Callbacks & Closures": 11,
         "Compute Cores": 1,
         "Defensive Guards": 3,
-        "Encapsulated Accessors": 2,
-        "Generic / Templated Code": 103,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 105,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 4,
         "Parameter Forwarders": 10,
@@ -13472,11 +13472,10 @@
       },
       "rust/syn/buffer.rs": {
         "Annotated / Decorated Methods": 2,
-        "C Struct Operations": 1,
         "Compute Cores": 1,
         "Defensive Guards": 6,
-        "Encapsulated Accessors": 6,
-        "Generic / Templated Code": 6,
+        "Encapsulated Accessors": 5,
+        "Generic / Templated Code": 8,
         "Parameter Forwarders": 1,
         "State Mutators": 5,
         "Type Conversions": 3
@@ -13489,7 +13488,8 @@
         "State Mutators": 1
       },
       "rust/syn/custom_keyword.rs": {
-        "Defensive Guards": 2,
+        "Callbacks & Closures": 1,
+        "Defensive Guards": 1,
         "Parameter Forwarders": 3,
         "State Mutators": 4
       },
@@ -13630,11 +13630,11 @@
         "Compute Cores": 2,
         "Defensive Guards": 1,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 472,
+        "Generic / Templated Code": 468,
         "Parameter Forwarders": 67,
         "State Mutators": 10,
         "Test Methods": 1,
-        "Type Conversions": 32
+        "Type Conversions": 36
       }
     },
     "scala": {
@@ -14881,7 +14881,8 @@
         "Many-Argument Workhorses": 1
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": {
-        "Defensive Guards": 2
+        "Defensive Guards": 1,
+        "Type Conversions": 1
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": {
         "Callbacks & Closures": 1,

@@ -350,7 +350,7 @@
       "avg_exposures": {
         "api_exposure": 2.58,
         "churn": 0.0,
-        "cognitive_load": 18.48,
+        "cognitive_load": 17.3,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 76.28,
@@ -844,7 +844,7 @@
       "avg_exposures": {
         "api_exposure": 15.51,
         "churn": 0.0,
-        "cognitive_load": 50.92,
+        "cognitive_load": 45.15,
         "concurrency": 0.0,
         "dead_code": 2.48,
         "documentation": 100.0,
@@ -863,7 +863,7 @@
       "avg_exposures": {
         "api_exposure": 28.65,
         "churn": 0.0,
-        "cognitive_load": 30.33,
+        "cognitive_load": 29.94,
         "concurrency": 0.0,
         "dead_code": 1.44,
         "documentation": 53.85,
@@ -901,7 +901,7 @@
       "avg_exposures": {
         "api_exposure": 6.31,
         "churn": 0.0,
-        "cognitive_load": 30.19,
+        "cognitive_load": 25.85,
         "concurrency": 0.0,
         "dead_code": 0.41,
         "documentation": 58.33,
@@ -920,7 +920,7 @@
       "avg_exposures": {
         "api_exposure": 2.11,
         "churn": 0.0,
-        "cognitive_load": 45.82,
+        "cognitive_load": 45.64,
         "concurrency": 0.0,
         "dead_code": 1.33,
         "documentation": 25.0,
@@ -1224,10 +1224,10 @@
       "avg_exposures": {
         "api_exposure": 5.02,
         "churn": 0.0,
-        "cognitive_load": 56.99,
+        "cognitive_load": 56.78,
         "concurrency": 0.0,
         "dead_code": 0.69,
-        "documentation": 70.8,
+        "documentation": 70.77,
         "safety_score": 52.5,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -1300,11 +1300,11 @@
       "avg_exposures": {
         "api_exposure": 15.63,
         "churn": 0.0,
-        "cognitive_load": 33.88,
+        "cognitive_load": 33.62,
         "concurrency": 2.68,
         "dead_code": 0.0,
         "documentation": 29.19,
-        "safety_score": 37.75,
+        "safety_score": 37.8,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 33.33,
@@ -1313,16 +1313,16 @@
         "verification": 40.41
       },
       "file_count": 12,
-      "total_mass": 7416.84
+      "total_mass": 7425.84
     },
     "cpp/godot": {
       "avg_exposures": {
         "api_exposure": 14.03,
         "churn": 0.0,
-        "cognitive_load": 40.54,
+        "cognitive_load": 37.75,
         "concurrency": 0.0,
         "dead_code": 1.49,
-        "documentation": 37.11,
+        "documentation": 37.1,
         "safety_score": 44.99,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -1338,7 +1338,7 @@
       "avg_exposures": {
         "api_exposure": 0.39,
         "churn": 0.0,
-        "cognitive_load": 19.46,
+        "cognitive_load": 19.43,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 91.43,
@@ -1361,7 +1361,7 @@
         "concurrency": 4.69,
         "dead_code": 1.35,
         "documentation": 85.71,
-        "safety_score": 46.03,
+        "safety_score": 46.25,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -1547,10 +1547,10 @@
       "avg_exposures": {
         "api_exposure": 3.13,
         "churn": 0.0,
-        "cognitive_load": 10.97,
+        "cognitive_load": 11.33,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 16.57,
+        "documentation": 15.94,
         "safety_score": 43.54,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -1566,7 +1566,7 @@
       "avg_exposures": {
         "api_exposure": 7.5,
         "churn": 0.0,
-        "cognitive_load": 3.32,
+        "cognitive_load": 3.5,
         "concurrency": 4.7,
         "dead_code": 0.0,
         "documentation": 35.0,
@@ -1585,10 +1585,10 @@
       "avg_exposures": {
         "api_exposure": 3.95,
         "churn": 0.0,
-        "cognitive_load": 21.96,
+        "cognitive_load": 22.02,
         "concurrency": 18.9,
         "dead_code": 1.45,
-        "documentation": 50.52,
+        "documentation": 51.42,
         "safety_score": 36.31,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -1871,7 +1871,7 @@
         "api_exposure": 3.12,
         "churn": 0.0,
         "cognitive_load": 25.17,
-        "concurrency": 11.0,
+        "concurrency": 11.39,
         "dead_code": 0.72,
         "documentation": 43.97,
         "safety_score": 36.84,
@@ -2174,20 +2174,20 @@
       "avg_exposures": {
         "api_exposure": 29.68,
         "churn": 0.0,
-        "cognitive_load": 33.12,
+        "cognitive_load": 32.47,
         "concurrency": 14.76,
         "dead_code": 0.0,
         "documentation": 3.58,
-        "safety_score": 60.46,
+        "safety_score": 60.44,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 92.61,
+        "state_flux": 92.6,
         "tech_debt": 23.46,
         "verification": 30.23
       },
       "file_count": 14,
-      "total_mass": 2699.22
+      "total_mass": 2701.22
     },
     "erlang": {
       "avg_exposures": {
@@ -2402,11 +2402,11 @@
       "avg_exposures": {
         "api_exposure": 3.69,
         "churn": 0.0,
-        "cognitive_load": 41.39,
+        "cognitive_load": 38.9,
         "concurrency": 0.0,
         "dead_code": 1.82,
-        "documentation": 29.66,
-        "safety_score": 51.14,
+        "documentation": 28.12,
+        "safety_score": 52.45,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -2421,11 +2421,11 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 40.85,
+        "cognitive_load": 39.58,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 27.78,
-        "safety_score": 63.4,
+        "documentation": 29.41,
+        "safety_score": 64.13,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -2554,7 +2554,7 @@
       "avg_exposures": {
         "api_exposure": 10.33,
         "churn": 0.0,
-        "cognitive_load": 20.16,
+        "cognitive_load": 18.56,
         "concurrency": 16.71,
         "dead_code": 1.76,
         "documentation": 98.74,
@@ -2706,7 +2706,7 @@
       "avg_exposures": {
         "api_exposure": 2.99,
         "churn": 0.0,
-        "cognitive_load": 40.43,
+        "cognitive_load": 40.06,
         "concurrency": 0.0,
         "dead_code": 1.3,
         "documentation": 92.86,
@@ -2764,7 +2764,7 @@
         "api_exposure": 0.0,
         "churn": 0.0,
         "cognitive_load": 3.0,
-        "concurrency": 1.3,
+        "concurrency": 0.55,
         "dead_code": 0.0,
         "documentation": 95.56,
         "safety_score": 12.92,
@@ -3428,7 +3428,7 @@
       "avg_exposures": {
         "api_exposure": 3.38,
         "churn": 0.0,
-        "cognitive_load": 31.14,
+        "cognitive_load": 29.05,
         "concurrency": 49.83,
         "dead_code": 0.0,
         "documentation": 50.0,
@@ -3447,7 +3447,7 @@
       "avg_exposures": {
         "api_exposure": 4.16,
         "churn": 0.0,
-        "cognitive_load": 15.23,
+        "cognitive_load": 15.19,
         "concurrency": 13.53,
         "dead_code": 0.0,
         "documentation": 59.72,
@@ -3546,13 +3546,13 @@
         "concurrency": 18.29,
         "dead_code": 0.0,
         "documentation": 14.29,
-        "safety_score": 22.54,
+        "safety_score": 23.21,
         "secrets_risk": 28.57,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 29.06,
         "tech_debt": 2.03,
-        "verification": 2.3
+        "verification": 2.31
       },
       "file_count": 7,
       "total_mass": 159.5
@@ -3561,7 +3561,7 @@
       "avg_exposures": {
         "api_exposure": 18.04,
         "churn": 0.0,
-        "cognitive_load": 34.04,
+        "cognitive_load": 34.07,
         "concurrency": 17.88,
         "dead_code": 0.0,
         "documentation": 91.41,
@@ -3865,10 +3865,10 @@
       "avg_exposures": {
         "api_exposure": 0.54,
         "churn": 0.0,
-        "cognitive_load": 8.28,
+        "cognitive_load": 7.61,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 8.13,
+        "documentation": 7.67,
         "safety_score": 23.78,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -3884,10 +3884,10 @@
       "avg_exposures": {
         "api_exposure": 0.33,
         "churn": 0.0,
-        "cognitive_load": 9.43,
+        "cognitive_load": 7.67,
         "concurrency": 21.65,
         "dead_code": 0.0,
-        "documentation": 89.31,
+        "documentation": 90.44,
         "safety_score": 27.16,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -4607,7 +4607,7 @@
         "api_exposure": 10.06,
         "churn": 0.0,
         "cognitive_load": 72.78,
-        "concurrency": 61.87,
+        "concurrency": 58.34,
         "dead_code": 0.0,
         "documentation": 99.67,
         "safety_score": 61.45,
@@ -4663,7 +4663,7 @@
       "avg_exposures": {
         "api_exposure": 54.78,
         "churn": 0.0,
-        "cognitive_load": 59.09,
+        "cognitive_load": 59.02,
         "concurrency": 0.0,
         "dead_code": 1.99,
         "documentation": 100.0,
@@ -4853,11 +4853,11 @@
       "avg_exposures": {
         "api_exposure": 3.68,
         "churn": 0.0,
-        "cognitive_load": 36.54,
+        "cognitive_load": 37.13,
         "concurrency": 6.42,
         "dead_code": 0.0,
-        "documentation": 21.0,
-        "safety_score": 63.02,
+        "documentation": 20.53,
+        "safety_score": 64.41,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -4866,26 +4866,26 @@
         "verification": 35.35
       },
       "file_count": 7,
-      "total_mass": 1832.32
+      "total_mass": 1898.32
     },
     "php/laravel_core": {
       "avg_exposures": {
         "api_exposure": 6.8,
         "churn": 0.0,
-        "cognitive_load": 25.75,
+        "cognitive_load": 28.81,
         "concurrency": 1.62,
         "dead_code": 0.0,
-        "documentation": 0.46,
-        "safety_score": 50.84,
+        "documentation": 0.45,
+        "safety_score": 51.07,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 87.13,
+        "state_flux": 87.21,
         "tech_debt": 82.12,
         "verification": 60.3
       },
       "file_count": 8,
-      "total_mass": 4441.0
+      "total_mass": 4472.0
     },
     "php/laravel_validation_rules": {
       "avg_exposures": {
@@ -4910,11 +4910,11 @@
       "avg_exposures": {
         "api_exposure": 3.74,
         "churn": 0.0,
-        "cognitive_load": 25.99,
+        "cognitive_load": 28.5,
         "concurrency": 5.49,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 55.3,
+        "safety_score": 55.41,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -4923,17 +4923,17 @@
         "verification": 31.21
       },
       "file_count": 8,
-      "total_mass": 4062.1
+      "total_mass": 4094.1
     },
     "php/symfony": {
       "avg_exposures": {
         "api_exposure": 5.38,
         "churn": 0.0,
-        "cognitive_load": 50.87,
+        "cognitive_load": 54.06,
         "concurrency": 2.43,
         "dead_code": 0.0,
-        "documentation": 42.75,
-        "safety_score": 63.46,
+        "documentation": 42.54,
+        "safety_score": 63.92,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -4942,7 +4942,7 @@
         "verification": 57.88
       },
       "file_count": 7,
-      "total_mass": 5160.82
+      "total_mass": 5208.82
     },
     "php/symfony_emoji_data": {
       "avg_exposures": {
@@ -4967,11 +4967,11 @@
       "avg_exposures": {
         "api_exposure": 1.18,
         "churn": 0.0,
-        "cognitive_load": 26.7,
+        "cognitive_load": 27.36,
         "concurrency": 2.42,
         "dead_code": 0.0,
         "documentation": 0.0,
-        "safety_score": 59.36,
+        "safety_score": 59.52,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -4980,7 +4980,7 @@
         "verification": 50.57
       },
       "file_count": 8,
-      "total_mass": 13578.32
+      "total_mass": 13628.32
     },
     "plaintext": {
       "avg_exposures": {
@@ -5442,20 +5442,20 @@
       "avg_exposures": {
         "api_exposure": 4.3,
         "churn": 0.0,
-        "cognitive_load": 19.82,
+        "cognitive_load": 20.28,
         "concurrency": 27.42,
         "dead_code": 0.0,
         "documentation": 48.43,
-        "safety_score": 44.85,
+        "safety_score": 44.98,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 37.5,
-        "state_flux": 72.38,
+        "state_flux": 72.46,
         "tech_debt": 36.05,
         "verification": 60.0
       },
       "file_count": 4,
-      "total_mass": 2722.52
+      "total_mass": 2728.52
     },
     "python/airflow_ai_providers": {
       "avg_exposures": {
@@ -5499,11 +5499,11 @@
       "avg_exposures": {
         "api_exposure": 31.41,
         "churn": 0.0,
-        "cognitive_load": 25.36,
+        "cognitive_load": 25.37,
         "concurrency": 0.0,
         "dead_code": 0.88,
         "documentation": 64.94,
-        "safety_score": 39.59,
+        "safety_score": 39.6,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 33.33,
@@ -5512,7 +5512,7 @@
         "verification": 27.48
       },
       "file_count": 6,
-      "total_mass": 10526.42
+      "total_mass": 10535.42
     },
     "python/django_db_tests": {
       "avg_exposures": {
@@ -5670,20 +5670,20 @@
       "avg_exposures": {
         "api_exposure": 14.04,
         "churn": 0.0,
-        "cognitive_load": 32.9,
+        "cognitive_load": 32.66,
         "concurrency": 0.0,
         "dead_code": 0.81,
         "documentation": 31.55,
-        "safety_score": 51.8,
+        "safety_score": 51.94,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 44.74,
-        "state_flux": 64.98,
+        "state_flux": 65.73,
         "tech_debt": 13.06,
         "verification": 42.97
       },
       "file_count": 19,
-      "total_mass": 13530.98
+      "total_mass": 13645.98
     },
     "python/opencv_dnn_conversion": {
       "avg_exposures": {
@@ -5803,11 +5803,11 @@
       "avg_exposures": {
         "api_exposure": 15.62,
         "churn": 0.0,
-        "cognitive_load": 36.14,
+        "cognitive_load": 36.25,
         "concurrency": 0.0,
         "dead_code": 1.23,
         "documentation": 29.63,
-        "safety_score": 64.2,
+        "safety_score": 64.32,
         "secrets_risk": 6.14,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -5816,7 +5816,7 @@
         "verification": 80.0
       },
       "file_count": 4,
-      "total_mass": 3683.28
+      "total_mass": 3700.28
     },
     "python/wtfpython": {
       "avg_exposures": {
@@ -6031,10 +6031,10 @@
       "avg_exposures": {
         "api_exposure": 0.18,
         "churn": 0.0,
-        "cognitive_load": 14.37,
+        "cognitive_load": 15.21,
         "concurrency": 7.28,
         "dead_code": 0.0,
-        "documentation": 29.36,
+        "documentation": 29.74,
         "safety_score": 31.86,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -6050,10 +6050,10 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 40.54,
+        "cognitive_load": 45.2,
         "concurrency": 0.0,
         "dead_code": 6.49,
-        "documentation": 39.52,
+        "documentation": 39.45,
         "safety_score": 48.97,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -6126,11 +6126,11 @@
       "avg_exposures": {
         "api_exposure": 5.13,
         "churn": 0.0,
-        "cognitive_load": 9.18,
+        "cognitive_load": 12.02,
         "concurrency": 13.27,
         "dead_code": 0.0,
-        "documentation": 35.44,
-        "safety_score": 37.88,
+        "documentation": 35.2,
+        "safety_score": 41.94,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 38.89,
@@ -6183,10 +6183,10 @@
       "avg_exposures": {
         "api_exposure": 4.44,
         "churn": 0.0,
-        "cognitive_load": 4.58,
+        "cognitive_load": 5.79,
         "concurrency": 0.0,
         "dead_code": 1.25,
-        "documentation": 51.47,
+        "documentation": 50.11,
         "safety_score": 30.37,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -6202,11 +6202,11 @@
       "avg_exposures": {
         "api_exposure": 5.55,
         "churn": 0.0,
-        "cognitive_load": 19.65,
+        "cognitive_load": 21.79,
         "concurrency": 1.86,
         "dead_code": 0.0,
-        "documentation": 62.21,
-        "safety_score": 35.15,
+        "documentation": 60.82,
+        "safety_score": 38.55,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
@@ -6221,11 +6221,11 @@
       "avg_exposures": {
         "api_exposure": 12.26,
         "churn": 0.0,
-        "cognitive_load": 12.93,
+        "cognitive_load": 12.66,
         "concurrency": 58.63,
         "dead_code": 0.0,
-        "documentation": 38.26,
-        "safety_score": 28.78,
+        "documentation": 37.85,
+        "safety_score": 34.8,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -6263,7 +6263,7 @@
         "concurrency": 6.48,
         "dead_code": 0.0,
         "documentation": 71.42,
-        "safety_score": 42.64,
+        "safety_score": 44.04,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -6373,7 +6373,7 @@
       "avg_exposures": {
         "api_exposure": 1.52,
         "churn": 0.0,
-        "cognitive_load": 35.27,
+        "cognitive_load": 34.87,
         "concurrency": 1.95,
         "dead_code": 2.08,
         "documentation": 85.48,
@@ -6791,7 +6791,7 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 38.22,
+        "cognitive_load": 38.99,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 0.0,
@@ -7152,7 +7152,7 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 25.09,
+        "cognitive_load": 25.59,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 69.71,
@@ -7171,11 +7171,11 @@
       "avg_exposures": {
         "api_exposure": 4.42,
         "churn": 0.0,
-        "cognitive_load": 6.89,
+        "cognitive_load": 6.75,
         "concurrency": 24.65,
         "dead_code": 0.0,
-        "documentation": 33.48,
-        "safety_score": 30.51,
+        "documentation": 33.7,
+        "safety_score": 30.64,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 46.15,
@@ -7802,7 +7802,7 @@
         "concurrency": 33.27,
         "dead_code": 0.48,
         "documentation": 54.25,
-        "safety_score": 47.22,
+        "safety_score": 47.37,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 40.91,

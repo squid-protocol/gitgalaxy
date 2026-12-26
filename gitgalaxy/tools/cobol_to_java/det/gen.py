@@ -32,6 +32,7 @@ from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     _occurs_chain,
     jstr,
 )
+from gitgalaxy.tools.cobol_to_java.det.link_readonly import number_kind
 from gitgalaxy.tools.cobol_to_java.det.source import WIDE
 
 if TYPE_CHECKING:
@@ -184,7 +185,7 @@ class Gen:
         self.comments: Any = None  # #10815: comments.SourceComments of the main program (None: none carried)
         self.write_only_pointers: set[str] = set()  # program.write_only_pointers
         self.link_writes: Callable[[str], list[tuple[int, int]] | None] | None = None  # #10822: link_readonly.reader
-        self.link_numbers: Callable[[str], list[tuple[int, int]]] | None = None  # #10822: its number-only extents
+        self.link_numbers: Callable[[str], list[tuple[int, int, str]]] | None = None  # #10822: its number-only extents
         self.link_written: tuple | None = None  # this EXEC CICS LINK's
         self.entry_address_pointers: set[str] = set()  # program.entry_address_pointers (#11509)
         self.overlaid_pointers: set[str] = set()  # program.overlaid_pointers (#4771)
@@ -1468,10 +1469,11 @@ class Gen:
 
     def link_kept(self, grp: L.Item, link: tuple | None) -> set[int]:
         """#10822: the items of the synced group `grp` a LINK leaves as they were packed: those of the COMMAREA's
-        record lying wholly outside what the callee may write (link_readonly), or an unsigned integer whose own bytes
-        it only ever writes numbers to, and outside RESP / RESP2. An item under
+        record lying wholly outside what the callee may write (link_readonly), or an unsigned DISPLAY or PACKED integer
+        whose own bytes it only ever writes numbers to, and outside RESP / RESP2. An item under
         OCCURS is not judged; in a record with an OCCURS DEPENDING ON table only the items ahead of it are (their
-        offsets are fixed), and only for an area that starts ahead of it."""
+        offsets are fixed), and only for an area that starts ahead of it. The number must be stored the same way on both
+        sides (link_readonly.number_kind)."""
         if link is None:
             return set()
         area, writes, sets, numbers = link
@@ -1480,7 +1482,7 @@ class Gen:
         if table is not None and area.offset >= table:  # the area itself may move
             return set()
         written = [(area.offset + a, area.offset + b) for a, b in writes]
-        kept = [(area.offset + a, area.offset + b) for a, b in numbers]
+        kept = {(area.offset + a, area.offset + b, kind) for a, b, kind in numbers}
         answers = [(x.offset, x.offset + x.size * x.occurs) for x in record.walk() if x.name.upper() in sets]
 
         def clear(x: L.Item, ranges: list[tuple[int, int]]) -> bool:
@@ -1494,7 +1496,7 @@ class Gen:
             and not _occurs_chain(x)
             and (table is None or x.offset + x.size <= table)
             and clear(x, answers)
-            and (clear(x, written) or (self.digit_item(x) and (x.offset, x.offset + x.size) in kept))
+            and (clear(x, written) or (x.offset, x.offset + x.size, number_kind(x)) in kept)
         }
 
     def digit_written(self, s: S.Stmt, grp: L.Item) -> set[int]:

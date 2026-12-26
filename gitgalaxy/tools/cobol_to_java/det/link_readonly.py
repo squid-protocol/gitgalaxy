@@ -16,13 +16,14 @@ or past it counts as writing from there (or from its own earlier start) to the e
 - any other EXEC CICS mention writes from the item to the end of the area and past it (a LENGTH may overrun the item);
 - a CALL naming it refuses (a callee can overrun a BY REFERENCE argument); every other mention writes the item.
 
-A write leaves a number when it is a MOVE of digits -- a literal of digits only, ZERO, or a constant: a level 01 / 77
-WORKING-STORAGE unsigned integer with a digit VALUE that the program only reads and nothing overlays -- to an unsigned
-integer DISPLAY item of the area named with no subscript or reference modification (or that write passed on by such a
-LINK). So is any other MOVE to such an item, or to a constant part of one, that digit_flow proves writes digits alone on
+A write leaves a number when it is a MOVE of digits -- a literal of digits only, ZERO, or a WORKING-STORAGE DISPLAY
+number that holds one for the whole run: it starts at a numeric VALUE, nothing overlays it, and every statement that
+may write it or a group over it is an INITIALIZE, a MOVE of a number or arithmetic -- to an unsigned integer DISPLAY or
+PACKED item of the area named with no subscript or reference modification (or that write passed on by such a LINK). A
+signed sender's sign is dropped by the MOVE. So is any other MOVE to such an item, or to a constant part of one, that digit_flow proves writes digits alone on
 every path reaching it. So is a COMPUTE, ADD, SUBTRACT, MULTIPLY or DIVIDE whose result (or REMAINDER) is stored in
 such an item: it stores digits, or with SIZE ERROR nothing. `commarea_numbers` gives the items every write of which is one of those, over exactly their bytes: a number there
-is still a number after the LINK.
+is still a number after the LINK, for an item that stores it the same way (number_kind).
 
 Each mention is counted on the source text and on the parsed statements: a mention no statement accounts for refuses.
 ENTRY and any ADDRESS refuse too, for storage reached that way is written under another name, but for one form:
@@ -69,7 +70,8 @@ def _words(text: str) -> list[str]:
 
 END = 1 << 31  # past any COMMAREA: a write that may run beyond the item naming it
 Ranges = list[tuple[int, int]]
-Writes = list[tuple[int, int, bool]]  # (start, end, whether what is written there is certainly a number)
+Writes = list[tuple[int, int, str]]  # (start, end, the number_kind certainly left there, or "")
+Numbers = list[tuple[int, int, str]]  # (start, end, number_kind)
 _DIGITS = re.compile(r"[0-9]{1,31}")
 
 
@@ -226,25 +228,78 @@ def _digit_value(kind: str, value: Any) -> bool:
     return isinstance(spelling, str) and _DIGITS.fullmatch(spelling) is not None
 
 
-def _constant(name: str, proc: Any, body: str, records: list) -> bool:
-    """Whether `name` is a WORKING-STORAGE number that holds its digit VALUE for the program's whole run."""
-    items = [it for r in records for it in r.walk() if it.name.upper() == name]
-    if len(items) != 1:
+def number_kind(item: Any) -> str:
+    """How an unsigned integer outside any table stores its number: DISPLAY, or PACKED with its digit count; "" for
+    any other item. Both sides of a LINK must agree on it: digits of one kind are no number of another."""
+    if _digit_item(item):
+        return "DISPLAY"
+    if item.category != "NUMERIC" or item.usage != "PACKED" or item.signed or item.scale or item.children:
+        return ""
+    digits = item.digits
+    while item is not None:
+        if item.occurs > 1:
+            return ""
+        item = item.parent
+    return f"PACKED{digits}"
+
+
+def _number_value(kind: str, value: Any) -> bool:
+    """Whether a VALUE entry or a MOVE's literal is a number, signed or not."""
+    if kind == "fig":
+        return value == "ZEROS"
+    spelling = getattr(value, "spelling", value)
+    return isinstance(spelling, str) and _DIGITS.fullmatch(spelling.removeprefix("+").removeprefix("-")) is not None
+
+
+def _leaves_number(s: Any, name: str, held: set[str]) -> bool:
+    """Whether the statement `s`, which may write a word of `held` (the item `name`, its groups and their
+    condition-names), certainly leaves `name` a number. A name that only subscripts a target is read."""
+    if s.kind == "INITIALIZE":
+        return "REPLACING" not in _words(s.text)
+    if s.kind == "MOVE":
+        refs = [r for r in s.data["to"] if r.name.upper() in held]
+        sender = s.data["from"]
+        number = isinstance(sender, E.Lit) and _number_value("lit", sender.value)
+        number = number or (isinstance(sender, E.Fig) and _number_value("fig", sender.kind))
+    elif s.kind in ("COMPUTE", "ARITH"):
+        refs = [r for r in digit_flow.receivers(s) if r.name.upper() in held]
+        number = True  # it stores a number, or with SIZE ERROR nothing
+    else:
+        return False
+    return not refs or (number and all(r.name.upper() == name and not r.subscripts and r.refmod is None for r in refs))
+
+
+def _always_number(name: str, proc: Any, body: str, records: list) -> bool:
+    """Whether `name` is a WORKING-STORAGE DISPLAY number that holds a number for the program's whole run: it starts
+    at its numeric VALUE, nothing overlays it, and every statement that may write it or a group over it leaves one."""
+    every = [it for r in records for it in r.walk()]
+    items = [it for it in every if it.name.upper() == name]
+    if len(items) != 1 or any(it.level == 66 for it in every):
         return False
     item = items[0]
-    if item.section != "WORKING-STORAGE" or item.level not in (1, 77) or item.redefines or not _digit_item(item):
+    if item.section != "WORKING-STORAGE" or item.category != "NUMERIC" or item.usage != "DISPLAY":
         return False
-    if len(item.values) != 1 or not _digit_value(*item.values[0][:2]):
+    if item.children or item.blank_when_zero or len(item.values) != 1 or not _number_value(*item.values[0][:2]):
         return False
-    if any(r.redefines and r.redefines.upper() == name for root in records for r in root.walk()):
+    held: set[str] = set()
+    groups: set[str] = set()
+    a = item
+    while a is not None:
+        if a.occurs > 1 or a.redefines:
+            return False
+        groups.add(a.name.upper())
+        held.update((a.name.upper(), *(c.name.upper() for c in a.conditions)))
+        a = a.parent
+    held.discard("FILLER")
+    if any(it.redefines and it.redefines.upper() in groups - {"FILLER"} for it in every):
         return False
     seen = 0
     for p in proc.paragraphs:
         for s in S.walk(p.body):
             done: set[int] = set()
-            seen += sum(n.upper() == name for conds, _ in s.whens for n in _named(conds, done))
+            seen += sum(n.upper() in held for conds, _ in s.whens for n in _named(conds, done))
             words = _words(s.text)
-            at = {i for i, w in enumerate(words) if w == name}
+            at = {i for i, w in enumerate(words) if w in held}
             if not at:
                 continue
             seen += len(at)
@@ -252,39 +307,41 @@ def _constant(name: str, proc: Any, body: str, records: list) -> bool:
                 return False
             sql = words[:2] == ["EXEC", "SQL"]
             written = _sql_written(words) if sql else _written_positions(s.kind, words, s.text)
-            if written is None or at & written:
+            if written is None or (at & written and not _leaves_number(s, name, held)):
                 return False
-    return seen == _words(body).count(name)
+    return seen == sum(w in held for w in _words(body))
 
 
-def _number_write(s: Any, name: str, targets: list[Any], proc: Any, body: str, records: list, flowed: set[int]) -> bool:
-    """Whether the statement `s`, writing the area's `name` (the items `targets`), certainly leaves a number there.
-    `flowed` holds the MOVEs and STRINGs digit_flow proves write digits alone, on part of an item or all of it."""
-    if len(targets) != 1 or not _digit_item(targets[0]):
-        return False
+def _number_write(s: Any, name: str, targets: list[Any], proc: Any, body: str, records: list, flowed: set[int]) -> str:
+    """The number_kind of the area's `name` (the items `targets`) where the statement `s`, writing it, certainly leaves
+    a number there; "" otherwise. `flowed` holds the MOVEs and STRINGs digit_flow proves write digits alone, on part of
+    an item or all of it."""
+    kind = number_kind(targets[0]) if len(targets) == 1 else ""
+    if not kind:
+        return ""
     if s.kind in ("COMPUTE", "ARITH"):
         stored = [r for r in digit_flow.receivers(s) if r.name.upper() == name]
-        return bool(stored) and not any(r.subscripts or r.refmod is not None for r in stored)
+        return kind if stored and not any(r.subscripts or r.refmod is not None for r in stored) else ""
     if s.kind == "STRING":  # flowed: no POINTER, so only the INTO item is written
         ref = s.data["into"]
-        return id(s) in flowed and ref.name.upper() == name and not ref.subscripts
+        return kind if id(s) in flowed and ref.name.upper() == name and not ref.subscripts else ""
     if s.kind != "MOVE":
-        return False
+        return ""
     refs = [r for r in s.data["to"] if r.name.upper() == name]
     if not refs or any(r.subscripts for r in refs):
-        return False
+        return ""
     if id(s) in flowed:
-        return True
+        return kind
     if any(r.refmod is not None for r in refs):
-        return False
+        return ""
     sender = s.data["from"]
     if isinstance(sender, E.Lit):
-        return _digit_value("lit", sender.value)
+        return kind if _digit_value("lit", sender.value) else ""
     if isinstance(sender, E.Fig):
-        return _digit_value("fig", sender.kind)
+        return kind if _digit_value("fig", sender.kind) else ""
     if not isinstance(sender, E.Ref) or sender.qualifiers or sender.subscripts or sender.refmod is not None:
-        return False
-    return _constant(sender.name.upper(), proc, body, records)
+        return ""
+    return kind if _always_number(sender.name.upper(), proc, body, records) else ""
 
 
 class _Callee:
@@ -336,7 +393,7 @@ class _Callee:
         if table is None:
             return ranges
         # offsets past a variable table move: a write reaching it may change any byte from there on
-        return sorted({(a, b, n) if b <= table else (min(a, table), END, False) for a, b, n in ranges})
+        return sorted({(a, b, n) if b <= table else (min(a, table), END, "") for a, b, n in ranges})
 
     def statements(
         self, proc: Any, body: str, records: list, names: dict[str, list[Any]], elsewhere: set[str]
@@ -344,7 +401,7 @@ class _Callee:
         total = sum(w in names for w in _words(body))
         flowed = digit_flow.digit_moves(proc, records)
         seen = 0
-        out: set[tuple[int, int, bool]] = set()
+        out: set[tuple[int, int, str]] = set()
         for p in proc.paragraphs:
             for s in S.walk(p.body):
                 if s.kind == "HOLE":
@@ -377,9 +434,9 @@ class _Callee:
                     if i in written:
                         for item in names[words[i]]:
                             start, end = _extent(item)
-                            number = not cics and _number_write(
-                                s, words[i], names[words[i]], proc, body, records, flowed
-                            )
+                            number = ""
+                            if not cics:
+                                number = _number_write(s, words[i], names[words[i]], proc, body, records, flowed)
                             out.add((start, END if cics else end, number))
         return sorted(out) if seen == total else None
 
@@ -427,13 +484,14 @@ def _ranges(writes: Writes | None) -> Ranges | None:
     return None if writes is None else sorted({(start, end) for start, end, _ in writes})
 
 
-def _numbers(writes: Writes | None) -> Ranges:
+def _numbers(writes: Writes | None) -> Numbers:
+    """The (start, end, number_kind) extents every write of which leaves a number of that kind over exactly them."""
     found = writes or []
     return sorted(
         {
-            (start, end)
-            for start, end, number in found
-            if number and all(n and (a, b) == (start, end) for a, b, n in found if a < end and start < b)
+            (start, end, kind)
+            for start, end, kind in found
+            if kind and all((a, b, k) == (start, end, kind) for a, b, k in found if a < end and start < b)
         }
     )
 
@@ -444,9 +502,10 @@ def commarea_writes(name: str, program: Path, copy_dirs: list[Path]) -> Ranges |
     return _ranges(_Callee(program, copy_dirs, frozenset()).writes(name))
 
 
-def commarea_numbers(name: str, program: Path, copy_dirs: list[Path]) -> Ranges:
-    """The (start, end) extents program `name` writes only numbers to, each write over exactly those bytes."""
-    return _numbers(_Callee(program, copy_dirs, frozenset()).writes(name))
+def commarea_numbers(name: str, program: Path, copy_dirs: list[Path], kind: str = "DISPLAY") -> Ranges:
+    """The (start, end) extents program `name` writes only numbers of `kind` (number_kind) to, each write over exactly
+    those bytes."""
+    return [(a, b) for a, b, k in _numbers(_Callee(program, copy_dirs, frozenset()).writes(name)) if k == kind]
 
 
 def reads_commarea_only(name: str, program: Path, copy_dirs: list[Path]) -> bool:
@@ -454,7 +513,7 @@ def reads_commarea_only(name: str, program: Path, copy_dirs: list[Path]) -> bool
     return commarea_writes(name, program, copy_dirs) == []
 
 
-def reader(program: Path, copy_dirs: list[Path]) -> tuple[Callable[[str], Ranges | None], Callable[[str], Ranges]]:
+def reader(program: Path, copy_dirs: list[Path]) -> tuple[Callable[[str], Ranges | None], Callable[[str], Numbers]]:
     """`commarea_writes` and `commarea_numbers` for the programs `program` LINKs to, each callee read once."""
     read = functools.cache(lambda name: _Callee(program, copy_dirs, frozenset()).writes(name))
     return (lambda name: _ranges(read(name))), (lambda name: _numbers(read(name)))

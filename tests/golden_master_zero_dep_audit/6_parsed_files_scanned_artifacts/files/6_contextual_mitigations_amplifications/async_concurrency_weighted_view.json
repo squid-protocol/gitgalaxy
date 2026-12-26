@@ -68,7 +68,7 @@
       "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart": 195
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 85
+      "dart/flutter/editable_text.dart": 90
     },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 14

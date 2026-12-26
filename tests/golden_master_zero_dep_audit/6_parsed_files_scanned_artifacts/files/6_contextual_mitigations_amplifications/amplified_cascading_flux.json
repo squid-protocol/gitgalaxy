@@ -584,7 +584,7 @@
     },
     "dart/dart_sdk_analyzer": {
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": "2 instances",
-      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": "42 instances",
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": "44 instances",
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": "8 instances",
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": "1 instances",
       "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": "5 instances",
@@ -596,13 +596,13 @@
       "dart/dart_sdk_language_tests/tests_language_patterns_exhaustiveness_null_type_test.dart": "4 instances"
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": "147 instances",
+      "dart/flutter/editable_text.dart": "159 instances",
       "dart/flutter/events.dart": "1 instances",
-      "dart/flutter/framework.dart": "141 instances",
-      "dart/flutter/navigator.dart": "166 instances",
-      "dart/flutter/object.dart": "341 instances",
-      "dart/flutter/semantics.dart": "300 instances",
-      "dart/flutter/theme_data.dart": "109 instances"
+      "dart/flutter/framework.dart": "144 instances",
+      "dart/flutter/navigator.dart": "170 instances",
+      "dart/flutter/object.dart": "368 instances",
+      "dart/flutter/semantics.dart": "299 instances",
+      "dart/flutter/theme_data.dart": "110 instances"
     },
     "db2_sql/db2unit": {
       "db2_sql/db2unit/00-Prereqs.sql": "11 instances"

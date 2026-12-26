@@ -1448,12 +1448,12 @@
       "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": -0.168
     },
     "dart/flutter": {
-      "dart/flutter/editable_text.dart": 0.104,
+      "dart/flutter/editable_text.dart": 0.097,
       "dart/flutter/events.dart": 0.834,
       "dart/flutter/framework.dart": 1.462,
       "dart/flutter/navigator.dart": 0.637,
-      "dart/flutter/object.dart": -0.074,
-      "dart/flutter/semantics.dart": 0.998,
+      "dart/flutter/object.dart": -0.059,
+      "dart/flutter/semantics.dart": 0.994,
       "dart/flutter/theme_data.dart": 0.164
     },
     "db2_sql": {

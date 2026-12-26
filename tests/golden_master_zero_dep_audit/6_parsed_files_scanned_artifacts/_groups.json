@@ -3768,20 +3768,20 @@
     "dart/dart_sdk_analyzer": {
       "Average Risk Exposures": {
         "API Exposure": "2.21%",
-        "Cognitive Load Exposure": "18.19%",
+        "Cognitive Load Exposure": "18.47%",
         "Commented Logic Exposure": "0.94%",
         "Concurrency Exposure": "8.33%",
         "Documentation Exposure": "33.07%",
-        "Error & Exception Exposure": "32.76%",
+        "Error & Exception Exposure": "32.83%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "42.07%",
+        "State Flux Exposure": "42.45%",
         "Tech Debt Exposure": "56.24%",
         "Testing Exposure": "15.35%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1160.1,
+      "Directory Group Magnitude": 1167.1,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "25.0%",
         "Const/Guard-Heavy Files": "8.3%",
@@ -3810,20 +3810,20 @@
     "dart/dart_sdk_language_tests": {
       "Average Risk Exposures": {
         "API Exposure": "5.61%",
-        "Cognitive Load Exposure": "13.7%",
+        "Cognitive Load Exposure": "13.78%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "8.33%",
         "Documentation Exposure": "100.0%",
-        "Error & Exception Exposure": "24.66%",
+        "Error & Exception Exposure": "24.7%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "22.37%",
+        "State Flux Exposure": "23.15%",
         "Tech Debt Exposure": "57.56%",
         "Testing Exposure": "0.0%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 419.74,
+      "Directory Group Magnitude": 420.74,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "8.3%",
         "Closure-Heavy Files": "16.7%",
@@ -3851,20 +3851,20 @@
     "dart/flutter": {
       "Average Risk Exposures": {
         "API Exposure": "3.12%",
-        "Cognitive Load Exposure": "24.4%",
+        "Cognitive Load Exposure": "25.17%",
         "Commented Logic Exposure": "0.72%",
-        "Concurrency Exposure": "10.67%",
+        "Concurrency Exposure": "11.0%",
         "Documentation Exposure": "43.97%",
-        "Error & Exception Exposure": "36.45%",
+        "Error & Exception Exposure": "36.84%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
-        "State Flux Exposure": "85.52%",
+        "State Flux Exposure": "86.15%",
         "Tech Debt Exposure": "36.99%",
         "Testing Exposure": "13.53%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 16778.1,
+      "Directory Group Magnitude": 17001.1,
       "Ecosystem Fingerprint (Archetypes)": {
         "Const/Pointer-Heavy Modules": "28.6%",
         "Spiky Guard/Const-Heavy Files": "71.4%"

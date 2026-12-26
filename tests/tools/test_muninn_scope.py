@@ -111,3 +111,26 @@ def test_default_scope_is_the_workflow_sparse_list():
 
     scope = msd.default_scope()
     assert "/gitgalaxy/" in scope and msd.in_scope("pyproject.toml", scope) and not msd.in_scope("tests/a.py", scope)
+
+
+def test_every_suppression_hides_only_what_it_says():
+    """Muninn matches a suppression on ANY selector. `id: .github/workflows/` with a rule-id hid all 78 findings in our
+    workflows, and `rule-id: private-key` beside `id: .test_durations` hid a private key in every file, for six months."""
+    yaml = pytest.importorskip("yaml")
+    config = yaml.safe_load((WORKFLOW.parents[2] / "muninn.yml").read_text(encoding="utf-8"))
+    allowed = ({"id"}, {"tool", "rule-id"}, {"fingerprint"})
+    for entry in config["suppressions"]:
+        selectors = set(entry) & {"id", "tool", "rule-id", "fingerprint"}
+        assert selectors in allowed, f"{entry}: selectors are ORed, so this hides more than it reads as"
+        path = entry.get("id", "tests/")
+        shipped = (".github", ".claude", "gitgalaxy", "action.yml", "pyproject.toml", "ci/", "templates/")
+        # substring match both ways: `id` hides any path containing it
+        assert len(path) > 3 and not any(p in path or path in p for p in shipped), f"{path!r} hides code we ship or run"
+
+
+def test_a_pr_scan_reads_every_scanner_config():
+    pr = next(s for s in _steps() if s["name"].startswith("Checkout (PR"))
+    sparse = pr["with"]["sparse-checkout"].split()
+    triggers = _load()[True]["pull_request"]["paths"]
+    for name in ("muninn.yml", "zizmor.yml", ".poutine.yml", ".checkov.yaml"):
+        assert "/" + name in sparse and name in triggers and (WORKFLOW.parents[2] / name).is_file()

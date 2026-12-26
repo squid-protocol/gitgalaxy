@@ -3083,6 +3083,12 @@ def _resolve_one(
     if qualifier is not None and qualifier.startswith("!"):
         return "none", None  # #5634: a macro invocation `name!(..)` is never a call of a function `name`
 
+    if caller.lang == "rust" and qualifier == "str" and "str" not in (typed or {}):
+        d = owned("str")  # #11127: `"s".f()` is a repo `impl .. for str`, else as unknown as any expression
+        if d is not None:
+            return "typed", d
+        qualifier = "<expr>"
+
     if qualifier == VARIABLE_QUALIFIER:
         return "none", None  # #9042: a C call through a pointer variable, never the function of that name
 
@@ -4371,7 +4377,12 @@ def resolve_calls(
                         if ret_scope is not None:
                             typed_scope[q] = ret_scope
             for q, call_expr in (func.get("calls_out_call_assigns") or {}).items():
-                if q not in typed and call_expr:
+                # #11127: Rust's `X::default()` is an `X` even outside the repo, not what a repo `default` returns
+                if (
+                    q not in typed
+                    and call_expr
+                    and not (lang == "rust" and str(receiver_types.get(q, ""))[:1].isupper())
+                ):
                     ret_hit = _resolve_call_return_type(
                         str(call_expr),
                         index,
@@ -4704,6 +4715,10 @@ def resolve_calls(
                         )
                     elif lang == "rust":
                         external_recv = bool(recv_t) and len(recv_t) > 1 and not _is_class(index, group, recv_t, lang)
+                        impls = bucket.by_owner.get(_key(recv_t, lang)) if external_recv and bucket else None
+                        if impls:  # #11127: `impl .. for str` in the repo: its method, not another type's
+                            external_recv = False
+                            step, dst = "typed", _nearest_of(impls, caller.parts) or min(impls, key=lambda d: d.path)
                     elif lang == "java":
                         external_recv = bool(recv_t) and not _is_class(index, group, recv_t, lang)
                     elif lang in ("python", "embedded_python"):

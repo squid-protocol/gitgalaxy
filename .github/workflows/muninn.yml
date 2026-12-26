@@ -21,6 +21,10 @@ on:
       - "requirements*.txt"
       - "action.yml"
       - ".claude/**"
+      - "muninn.yml"  # a config change is scanned under itself
+      - "zizmor.yml"
+      - ".poutine.yml"
+      - ".checkov.yaml"
   schedule:
     - cron: "17 5 * * 1"  # Mondays 05:17 UTC
   workflow_dispatch:
@@ -71,6 +75,8 @@ jobs:
             /action.yml
             /.claude/
             /tests/requirements-mypy.txt
+            /.checkov.yaml
+            /.poutine.yml
             /muninn.yml
             /zizmor.yml
 

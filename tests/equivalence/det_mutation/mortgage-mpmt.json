@@ -5,18 +5,18 @@
  "case": "mortgage-mpmt",
  "entry": {
   "program": "EPSMPMT",
-  "commit": "6572751ef74d670cb24b57846f6bd712de162e88",
-  "date": "2026-12-25",
+  "commit": "4786ecfea54005df48da4452fcc2019a28e9b2f0",
+  "date": "2026-12-26",
   "mode": "fast",
   "seed": 0,
   "mutants": 271,
   "out_of_scope": 0,
   "chosen": 271,
-  "coverage": "proven on 15 calls, covering 4/4 paragraphs and 12/12 branches",
+  "coverage": "proven on 17 calls, covering 4/4 paragraphs and 12/12 branches",
   "counts": {
-   "killed": 181,
+   "killed": 188,
    "timeout": 0,
-   "survived": 85,
+   "survived": 78,
    "stillborn": 5,
    "error": 0,
    "pending": 0
@@ -39,6 +39,7 @@
    "106c9caea7",
    "11e67f114e",
    "12d45639a3",
+   "138d2a6d30",
    "157ab8501a",
    "17779a4a57",
    "18083019c8",
@@ -51,6 +52,7 @@
    "20dc7560f8",
    "221ffe80e3",
    "2254f50059",
+   "24a36bf650",
    "24fb0dbdb3",
    "263d182359",
    "273691099b",
@@ -95,6 +97,7 @@
    "5592629b7a",
    "59862b46c1",
    "59b60788c4",
+   "5c07f68480",
    "5c39431489",
    "5cea2958c6",
    "5d8c52b150",
@@ -141,7 +144,9 @@
    "9462714c01",
    "97998da7ea",
    "9959a55d52",
+   "99dec520a9",
    "9d56c8c10c",
+   "a2dc22bf90",
    "a2fdde3ee6",
    "a694c9da90",
    "a8a005943f",
@@ -156,6 +161,7 @@
    "bab81b7221",
    "bb2296ee02",
    "bf8c275d89",
+   "c0823680d3",
    "c16b488a22",
    "c1beadd013",
    "c22b546e87",
@@ -188,6 +194,7 @@
    "e37d5f248d",
    "e53eb70f7f",
    "e8819b6b80",
+   "ea0bb32f2b",
    "ea59fdb555",
    "ea5a32a87c",
    "eabdaf6e7a",
@@ -393,26 +400,6 @@
     "twins": 1
    },
    {
-    "id": "c0823680d3",
-    "op": "ROR",
-    "file": "service/EpsmpmtService.java",
-    "line": 106,
-    "before": "Cobol.move(d.getEpspdataReturnError() == null ? \"\" : d.getEpspdataReturnError(), Field.alphanumeric(s, base + 21, 80, false), CS);",
-    "after": "Cobol.move(d.getEpspdataReturnError() != null ? \"\" : d.getEpspdataReturnError(), Field.alphanumeric(s, base + 21, 80, false), CS);",
-    "method": "in_Epspdata",
-    "twins": 1
-   },
-   {
-    "id": "5c07f68480",
-    "op": "DEL",
-    "file": "service/EpsmpmtService.java",
-    "line": 110,
-    "before": "d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS));",
-    "after": "/* d.setEpspdataPrincipleData(Cobol.num(Field.binary(s, base + 0, 11, 2, true, false), CS)); */",
-    "method": "fill_Epspdata",
-    "twins": 1
-   },
-   {
     "id": "ee526f4dae",
     "op": "AOR",
     "file": "service/EpsmpmtService.java",
@@ -433,62 +420,12 @@
     "twins": 1
    },
    {
-    "id": "ea0bb32f2b",
-    "op": "DEL",
-    "file": "service/EpsmpmtService.java",
-    "line": 111,
-    "before": "d.setEpspdataNumberOfYears(Cobol.num(Field.binary(s, base + 8, 4, 0, true, false), CS).intValue());",
-    "after": "/* d.setEpspdataNumberOfYears(Cobol.num(Field.binary(s, base + 8, 4, 0, true, false), CS).intValue()); */",
-    "method": "fill_Epspdata",
-    "twins": 1
-   },
-   {
-    "id": "24a36bf650",
-    "op": "DEL",
-    "file": "service/EpsmpmtService.java",
-    "line": 112,
-    "before": "d.setEpspdataNumberOfMonths(Cobol.num(Field.binary(s, base + 10, 4, 0, true, false), CS).intValue());",
-    "after": "/* d.setEpspdataNumberOfMonths(Cobol.num(Field.binary(s, base + 10, 4, 0, true, false), CS).intValue()); */",
-    "method": "fill_Epspdata",
-    "twins": 1
-   },
-   {
-    "id": "a2dc22bf90",
-    "op": "DEL",
-    "file": "service/EpsmpmtService.java",
-    "line": 113,
-    "before": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 3, true, false), CS));",
-    "after": "/* d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 3, true, false), CS)); */",
-    "method": "fill_Epspdata",
-    "twins": 1
-   },
-   {
     "id": "019549efc9",
     "op": "CON",
     "file": "service/EpsmpmtService.java",
     "line": 113,
     "before": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 5, 3, true, false), CS));",
     "after": "d.setEpspdataQuotedInterestRate(Cobol.num(Field.binary(s, base + 12, 6, 3, true, false), CS));",
-    "method": "fill_Epspdata",
-    "twins": 1
-   },
-   {
-    "id": "138d2a6d30",
-    "op": "DEL",
-    "file": "service/EpsmpmtService.java",
-    "line": 114,
-    "before": "d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 16, 1, false), CS));",
-    "after": "/* d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 16, 1, false), CS)); */",
-    "method": "fill_Epspdata",
-    "twins": 1
-   },
-   {
-    "id": "99dec520a9",
-    "op": "CON",
-    "file": "service/EpsmpmtService.java",
-    "line": 114,
-    "before": "d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 16, 1, false), CS));",
-    "after": "d.setEpspdataYearMonthInd(Cobol.text(Field.alphanumeric(s, base + 16, 2, false), CS));",
     "method": "fill_Epspdata",
     "twins": 1
    },
@@ -1065,19 +1002,19 @@
   ],
   "inputs": {
    "port": "ff5c54b50656496c9c97422c4e8934c0c8eabe5fc826f48509850c131c4a82f7",
-   "runtime": "2f9d81d57a5e3f5d6d755784e5813bb8b0a58bec1024b214d82ef7925bbfd602",
-   "generator": "8dbb16495e7925a3b6f4cf2103e8e60f6654314073a905cbfca916bde96478a1",
-   "case": "ac4d9ca4b44a3125fce735e189f1d850b4d29c1208bff7869a098187f26e59bc",
+   "runtime": "66e8db620aa1eafea7a84f36fce8e5a4471a539c9d9b11ff91664b79e214710d",
+   "generator": "ca3a90a3ae37d0b768a97ba5051bad1585b9dc6c6f3def341eebc82b593f4760",
+   "case": "bad437b10c1d465db079f48c59702a119fef1627d9fde5955681f74653df885f",
    "corpus": "1143e0fef7c983b7ade463d33d49481f5572d79e8f95593a2219fdb494a1e7f2",
-   "harness": "70538029af1e356ae54e056ebd8416918e7f70121b088d2e0d94cbf111c4a5c6",
+   "harness": "7b2d14837df8a88a6178f37c8eea2779fef189871e7ce95e233c46b1d4709971",
    "oracle": "44a924a23125105a0046ae388ae44deff9fb75b4e89a5cb4dfc9626930b00856",
-   "survivors": "7cad5a1a0dac2a133ab4f210b725f4ef1952c56d2d7cf969552b075cff65ca49"
+   "survivors": "c2da43f4e51267ddbc819e64714194fd57d1c2e6bde070a47b3e1db3e2f6976e"
   },
   "components": {
    "generator": {
-    "generator:core": "e4020a6e10f4990afa00ef2a2fb19f94d5e8209f4737b56ae053f1d59bd774b4",
+    "generator:core": "7fe473f2814a38919ab055456b4555aa44e12ff13fe1072cf0ed9431d5e76a8b",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
-    "generator:det/cics": "9b58ee586ce9bd68550f7b85eee62877140849d0e490d056313259160cb03490",
+    "generator:det/cics": "18d30a0123111e21951d9a721662d6861f77c677ed0bc1b6bb66a00e00cd2e6d",
     "generator:det/cics_common": "43d99eb0f4d4aa3d5676d8bf7a997913e9e659cd66e42168453bcc3a40bd09ac",
     "generator:det/cics_conditions": "10429e8f5131ac3b094ebe0e93d00743b3790645570e60d03c1f312256a3d712",
     "generator:det/cics_containers": "441e7ada74ef3239970f15ffda52cdf40079581dcbd8a54694a7bde791df4b08",
@@ -1095,15 +1032,15 @@
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
     "generator:det/hlasm": "086f83046cc70b88fb11ce47e76d1f78f773311d822db2a15687ac9198a0c7d3",
-    "generator:det/layout": "d9acbf102e0097d7a76d1ddca8fd9f4b946f17471530a94747fc6171ea19e757",
+    "generator:det/layout": "58138fcb0ba903f29003ebba949ee1cffec607e4ba8a58ac2527a1ee3f6faf5d",
     "generator:det/replace": "5f0c208d5ed524c91799c60cc5629b1a6e9ac86812f6d8ff47b2029b58cc2449",
-    "generator:det/source": "cf0946cd70362969a6833e7d08eea7c4a77c9379f4a4c4ea617b80231a5f0c90",
+    "generator:det/source": "8bd9972c5974993497e5ef946c0982233e3b4e6d97d9830625ec7e6512a3f1e5",
     "generator:det/stmt": "010061dfe5ee77aeeab83c43cab967ea77e15da58588c54406f4ffa41da2f0f5"
    },
    "harness": {
-    "harness:call": "04eab97381618eb536e42e051260a85dc108af7d74cf3d27479904ed76355f15",
-    "harness:cics": "a409f3bab0c50b67b202edda32a7ef8c26d59bbae3c446dc752db7db50a0b170",
-    "harness:core": "75cb1e562619827034a5edb152e24bc0f13e16103564d13c3859836fd1a10cd9"
+    "harness:call": "82484f855eaa66ff04ee236ed651089aa634c9769d5e81b67d6d0b16987bef18",
+    "harness:cics": "249110ae3bf4e3d0dbc4e78f70cb233b986d1c99728564b6d6a8ee36702de222",
+    "harness:core": "3fa1ca44f95dbd58b49a983ad6ce27a74b696da1cd4b98496c95358b6ef4d500"
    },
    "oracle": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
@@ -1113,8 +1050,8 @@
   },
   "every": "009506cd12 00eb600b80 0186f24805 019549efc9 03ad2664ba 03ddd39189 0573848496 0607eb7a30 0685504f34 0788a86b1b 07e0912a5f 08b8dbd6b2 08e581b968 0a91dd9e90 0a9fff1b33 0bd40b2399 0cb5d31efb 0ce61af789 0e08555391 0f3851f302 1010dae12c 106c9caea7 11e67f114e 12d45639a3 138d2a6d30 1534109de5 157ab8501a 16ad985d95 17779a4a57 18083019c8 183a9ae69f 18e61b505e 1b38d3f545 1ba357b65e 1bf4e81af4 1c4aefeabb 1d5d22008b 1f5a2fdc20 20dc7560f8 221ffe80e3 2229b9f06b 2254f50059 24a36bf650 24fb0dbdb3 263d182359 273691099b 281b5c6596 2c0f320113 2cc1b5c660 2e7af04e4c 2ed5b1f1c0 309e31f4cc 31a6a99c6f 31f149e088 328622f66c 33bf000945 36738a4af6 369130501c 36a6667043 371d4c68c4 3724cc5aa5 3725811f58 37d79352c9 385439eeb3 38df02636c 39078651a3 3968e48adf 39fb22349d 3a2f492f94 3a6fdd7425 3c42630af7 3c8c869a1e 3cd3517b96 3ceb81e071 3d8c15aeb9 3dafcacf66 3dd428e0fe 3e52a879ef 3f011ad1b0 3f9555047e 401f4341e7 40a670c7bc 4189aafae7 43a1beb820 43b2606f6d 44e799cb02 45634e4ba0 458a7ce1c6 4778d10b1e 47c172eec6 4841e9a227 48bbf52939 49b06c9962 4a367c00e7 4c16ffe1b5 4c35838861 4c68a7b7ee 4c92f3b4e1 4d30932c57 4eeb4d5955 4f298f20b4 5056433a4f 50fab561f3 514f1ee6f1 51efeaad79 524a9e00fc 54c6c25896 551d5a4155 556e5f9ce3 5592629b7a 563037c080 56daf4f1c5 59862b46c1 59b60788c4 5c07f68480 5c39431489 5cea2958c6 5d8c52b150 5dbb0e4fed 5fc0a17f0e 609955df77 612b3e42e3 62525c42e2 631a82eeee 6566aa7cee 6778880ca9 6807f2e9c5 6afb85bc1a 6b9452f3cd 6d469c4702 6db49c8a12 6e851bad27 6f257a3f4f 6fc7c9cabd 71612c3ade 7241240a88 726a5fdd26 72f9f2bf63 731c666ab8 73bd4d7fc1 73eee1e4cd 7429c43c1b 74aa8c9d23 77106cc827 77eb909a65 77f4f67f63 7914f78abf 795729ec12 79e9373606 7b980d28e0 7c76d0f17b 7ca2130224 7fa9846bcd 804807f4c2 812e8a94c9 81b5514bb0 82ea4a76cc 82fa92dcf1 831b6af1a1 83fbc48729 84336a1f83 84ada7c00a 87b20763cc 87e7f1cf57 8b7f66f59a 8be169388a 8c7efa15af 8e3c317c27 8e88874398 913a8e4756 92150e55a2 9462714c01 94d2d4a2d5 97998da7ea 97f555fadf 9834d230f7 9959a55d52 99dec520a9 9b280bc7f1 9d56c8c10c 9e1d421d24 a2dc22bf90 a2fdde3ee6 a66108bd41 a694c9da90 a8270b73b6 a84f577da5 a8a005943f a926242a18 a926287164 a991b5b167 aed364db96 b157e0cccc b2393380d0 ba60f6c37c ba8d3ff8e1 bab81b7221 bb2296ee02 bc88ccd4e9 bf8c275d89 c0823680d3 c16b488a22 c1beadd013 c22b546e87 c27759ef4d c348a79748 c3cb523fb2 c6a7cc4fe6 c7aa47dcdb c82aaabe0e c982a3971b ca21ffbe5b cb9bfd9b08 cc4671b678 cdf33d0702 ce0d38d4ce ce49d37e81 cecd44f19e cf2ecacd81 cf6b4ee3fc d071d62506 d09dd086ef d27ac777d8 d364964a8c d36e5d29a7 d4169e7f0b d533976d48 d59c77ebd6 d602335792 d650a6f9f1 d7dd4cacfa d8745005a9 d8eb59bcc6 d9a5f5096f da1d727cdc db93b9e6da dbd142a06c dc64a15b78 de48e3d702 e31061bae2 e34a1ac88f e37d5f248d e389b4d4ab e53eb70f7f e58aa0de45 e5c42cb78b e8819b6b80 e8971780ca ea0bb32f2b ea59fdb555 ea5a32a87c eabdaf6e7a eb61745a95 ec975ae6e7 ee00c008fa ee526f4dae ee85e079e3 ef78179bfc efcda509ea f1b453e0f6 f2d07f148b f2d15c22ef f36f51875d f7626e0eb4 f84ef5a830 f9236cbf1e f97f00efbd fb4c8524b6 fc55fb8026 fce6ccaa2f fd167a1eac",
   "refreshed": {
-   "from": "2026-12-21",
-   "survivors_rerun": 141,
+   "from": "2026-12-25",
+   "survivors_rerun": 85,
    "fresh": 0,
    "stale": [
     "case"

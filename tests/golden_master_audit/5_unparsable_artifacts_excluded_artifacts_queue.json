@@ -231,7 +231,7 @@
       "Diagnostic Reason": "Unsupported Format (.undeterminable)",
       "Discovery Proof": "Radar Scan",
       "Forensic Category": "Excluded Artifact",
-      "Identity Confidence": "2.3%",
+      "Identity Confidence": "2.2%",
       "Path": "bms/cbsa/NOTICES",
       "Size": "113521 bytes"
     },
@@ -527,7 +527,7 @@
       "Diagnostic Reason": "Unsupported Format (.undeterminable)",
       "Discovery Proof": "Radar Scan",
       "Forensic Category": "Excluded Artifact",
-      "Identity Confidence": "2.3%",
+      "Identity Confidence": "2.2%",
       "Path": "csd/cbsa/NOTICES",
       "Size": "113521 bytes"
     },

@@ -15410,12 +15410,12 @@
       "typescript/typescript_compiler/checker.ts": {
         "Branch-Dense Kernels": 606,
         "Callbacks & Closures": 209,
-        "Compute Cores": 605,
+        "Compute Cores": 602,
         "Defensive Guards": 147,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 32,
+        "Generic / Templated Code": 36,
         "Many-Argument Workhorses": 360,
-        "Parameter Forwarders": 280,
+        "Parameter Forwarders": 279,
         "State Mutators": 113,
         "Type Conversions": 277
       },
@@ -15491,7 +15491,8 @@
       },
       "typescript/vscode/gulpfile.vscode.ts": {
         "Branch-Dense Kernels": 2,
-        "Callbacks & Closures": 6,
+        "Callbacks & Closures": 5,
+        "Generic / Templated Code": 1,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 3
       },
@@ -15535,10 +15536,10 @@
         "Callbacks & Closures": 1,
         "Compute Cores": 4,
         "Encapsulated Accessors": 8,
-        "Generic / Templated Code": 164,
+        "Generic / Templated Code": 165,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 80,
-        "State Mutators": 205
+        "State Mutators": 204
       }
     },
     "typescript/zod": {
@@ -15955,9 +15956,9 @@
         "Type Conversions": 5
       },
       "zig/tigerbeetle/config.zig": {
+        "Defensive Guards": 1,
         "Generic / Templated Code": 1,
-        "Parameter Forwarders": 2,
-        "Type Conversions": 1
+        "Parameter Forwarders": 2
       },
       "zig/tigerbeetle/constants.zig": {
         "Compute Cores": 1

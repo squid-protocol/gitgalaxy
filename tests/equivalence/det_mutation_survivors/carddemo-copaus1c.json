@@ -192,6 +192,19 @@
    ]
   },
   {
+   "id": "0891acacd4",
+   "op": "CON",
+   "line": 203,
+   "before": "Cobol.putText(Field.alphanumeric(s_DCLAUTHFRDS, 16, 26, false), f49_AUTH_TS, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_DCLAUTHFRDS, 16, 27, false), f49_AUTH_TS, CS);",
+   "verdict": "equivalent",
+   "reason": "the extra 27th byte is a space over offset 42, the first byte of AUTH-TYPE; the INSERT packs AUTH-TYPE into those bytes again right after, and only that pack reads them (the UPDATE binds FRAUD, CARD-NUM and AUTH-TS alone)",
+   "tried": [
+    "attack-pf5-report-existing-row",
+    "attack-pf5-report-new-fraud"
+   ]
+  },
+  {
    "id": "f0780d6380",
    "op": "DEL",
    "line": 223,
@@ -245,6 +258,20 @@
     "pf8-last-typed-short",
     "pf9-full-commarea",
     "pf9-typed"
+   ]
+  },
+  {
+   "id": "065e7b5fc8",
+   "op": "DEL",
+   "line": 242,
+   "before": "f52_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 50, 6, false), CS);",
+   "after": "/* f52_MESSAGE_TYPE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 50, 6, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f52_MESSAGE_TYPE() is reached from no entry point of the program (no-entry-path)",
+   "tried": [
+    "attack-pf5-report-existing-row",
+    "attack-pf5-report-new-fraud",
+    "no-entry-path"
    ]
   },
   {
@@ -665,6 +692,48 @@
    "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRNID or bytes 8-12 of DFHEIBLK (solver-unobservable)",
    "tried": [
     "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0a908dce6c",
+   "op": "LIT",
+   "line": 554,
+   "before": "f63_MERCHANT_ID = \"               \";",
+   "after": "f63_MERCHANT_ID = \"X              \";",
+   "verdict": "equivalent",
+   "reason": "f63_MERCHANT_ID's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "attack-pf5-report-existing-row",
+    "attack-pf5-report-new-fraud",
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "0bd1afe227",
+   "op": "LIT",
+   "line": 555,
+   "before": "f66_MERCHANT_NAME_TEXT = \"                      \";",
+   "after": "f66_MERCHANT_NAME_TEXT = \"X                     \";",
+   "verdict": "equivalent",
+   "reason": "f66_MERCHANT_NAME_TEXT's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "attack-pf5-report-existing-row",
+    "attack-pf5-report-new-fraud",
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "092ad79b7e",
+   "op": "LIT",
+   "line": 556,
+   "before": "f67_MERCHANT_CITY = \"             \";",
+   "after": "f67_MERCHANT_CITY = \"X            \";",
+   "verdict": "equivalent",
+   "reason": "f67_MERCHANT_CITY's initial value is stored again at the start of p0 before any read (store-dominates-read)",
+   "tried": [
+    "attack-pf5-report-existing-row",
+    "attack-pf5-report-new-fraud",
+    "store-dominates-read"
    ]
   },
   {

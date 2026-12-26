@@ -1045,7 +1045,8 @@
     "padCopy",
     "insertEdit",
     "fill",
-    "move"
+    "move",
+    "moveBinary"
    ],
    "site": "moveBytes",
    "ibm": {

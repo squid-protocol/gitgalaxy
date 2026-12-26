@@ -24,7 +24,7 @@ CASES = [
     ("kotlin", "decorators", "this@Outer.run()", 0),
     ("kotlin", "decorators", "@Inject lateinit var a: A", 1),
     ("kotlin", "decorators", 'class A(@Named("x") val b: B)', 1),
-    # -- 2: Java type lists, not comparisons (the diamond is an open owner question: planted case p8_oq)
+    # -- 2: Java type lists, not comparisons (the diamond does not count: ruled 2026-12-26)
     ("java", "generics", "if (x < MAX && y > 0) {}", 0),
     ("java", "generics", "if (x<MAX && y>0) {}", 0),
     ("java", "generics", "int z = x < MAX ? y > 0 ? 1 : 2 : 3;", 0),

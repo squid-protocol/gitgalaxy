@@ -62,3 +62,11 @@ def _lua_edges(token: str, *paths: str) -> list[str]:
 )
 def test_a_module_may_be_a_directory_init_file(token, paths, want):
     assert _lua_edges(token, *paths) == want
+
+
+def test_a_module_file_the_scan_left_out_still_shadows_the_init_file():
+    files = [
+        {"path": "main.lua", "name": "main.lua", "lang_id": "lua", "raw_imports": ["pkg"]},
+        {"path": "pkg/init.lua", "name": "init.lua", "lang_id": "lua", "raw_imports": []},
+    ]
+    assert NetworkRiskSensor().resolve_import_edges(files, unscanned=["pkg.lua"]) == {}

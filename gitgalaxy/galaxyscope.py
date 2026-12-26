@@ -2995,7 +2995,9 @@ class Orchestrator:
             # #3333: imports first, then the call resolver (which scopes calls
             # through them), then every graph metric over imports + confident
             # cross-file calls.
-            import_edges = self.network_sensor.resolve_import_edges(self.parsed_files)
+            import_edges = self.network_sensor.resolve_import_edges(
+                self.parsed_files, unscanned=[u["path"] for u in self.unparsable_files]
+            )
             self._resolve_function_calls()
             self.parsed_files, network_macro = self.network_sensor.build_dependency_graph(
                 self.parsed_files, confident_file_pairs(self.fcall_sites), import_edges, self.invocation_edges
@@ -5221,7 +5223,9 @@ class Orchestrator:
 
             # Re-map the directed graph because nodes/edges have mutated (#3333:
             # imports, then calls, then metrics over both -- as a full scan does).
-            import_edges = self.network_sensor.resolve_import_edges(self.parsed_files)
+            import_edges = self.network_sensor.resolve_import_edges(
+                self.parsed_files, unscanned=[u["path"] for u in self.unparsable_files]
+            )
             self._resolve_function_calls()
             self.parsed_files, network_macro = self.network_sensor.build_dependency_graph(
                 self.parsed_files, confident_file_pairs(self.fcall_sites), import_edges, self.invocation_edges

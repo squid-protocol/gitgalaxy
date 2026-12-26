@@ -17,8 +17,7 @@ Four semantics-preserving passes that make generated Java read and classify like
    left-aligned receiver, is ``putRaw`` of the sender's bytes (a shorter sender's space-padded by the ``spacePadded``
    helper the pass adds). A reference modification whose length is only known at run time is cut or padded by that
    helper as a sender, and by ``putPadded`` as a receiver. So is a MOVE between DISPLAY numbers of one shape held in
-   two storages. A MOVE of another width into a ``JUSTIFIED RIGHT`` item is ``putRaw`` of the ``justifiedRight``
-   helper: the sender's last bytes, space-padded on the left.
+   two storages.
 8. ``plain_literal_move`` (#10912, #11689): a MOVE of a printable ASCII literal into an alphanumeric, alphabetic or
    group item is ``putRaw`` of the padded/truncated literal's bytes; of digits or a non-negative number into a DISPLAY
    number, ``putRaw`` of its zero-filled digits with a positive sign (separate or overpunched).
@@ -977,12 +976,12 @@ _PUT_PADDED_HELPER = """
         to.putRaw(spacePadded(sender, to.length()));
     }
 """
-_JUSTIFIED_RIGHT_HELPER = """
-    /** A MOVE into a JUSTIFIED RIGHT item: the sender's last bytes, space-padded on the left to the receiver's width. */
-    private static byte[] justifiedRight(byte[] sender, int width) {
+_RIGHT_JUSTIFIED_HELPER = """
+    /** A MOVE into a JUSTIFIED item: the sender's bytes against the right edge, space-padded or cut on the left. */
+    private static byte[] rightJustified(byte[] sender, int width) {
         byte[] out = " ".repeat(width).getBytes(CS);
-        int kept = Math.min(sender.length, width);
-        System.arraycopy(sender, sender.length - kept, out, width - kept, kept);
+        int n = Math.min(sender.length, width);
+        System.arraycopy(sender, sender.length - n, out, width - n, n);
         return out;
     }
 """
@@ -1053,8 +1052,11 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
     into ``b``, both have a fixed width, and either the widths match or ``b`` is left-aligned. A shorter sender becomes
     ``spacePadded(a.raw(), width)``.
 
-    A reference modification whose length is only known at run time is taken on either side: as ``a`` into a fixed,
-    non-JUSTIFIED ``b`` it is ``spacePadded`` (cut or padded); as ``b`` it takes ``putPadded(b, a.raw())``.
+    A reference modification whose length is only known at run time is taken on either side: as ``a`` into a fixed
+    ``b`` it is ``spacePadded`` (cut or padded); as ``b`` it takes ``putPadded(b, a.raw())``.
+
+    A JUSTIFIED ``b`` takes a byte sender (not a number or an edited item) of another or run-time width as
+    ``rightJustified(a.raw(), width)``: the runtime copies it against the right edge.
 
     ``b`` is alphanumeric, alphabetic or group (declared or inline, subscripted), or a constant-length reference
     modification of any item. ``a`` is one of those too, an edited item, or an unsigned integer DISPLAY number (its
@@ -1064,15 +1066,12 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
     Also two declared DISPLAY numbers of one shape (digits, scale, sign and its place) in two of the class's own
     storages: the runtime copies those bytes without reading them (RT-CBL-MOVE-SAME-ZONED-SHAPE).
 
-    Into a JUSTIFIED RIGHT ``b`` of another or a run-time width it is ``justifiedRight(a.raw(), width)``: the sender's
-    last bytes, space-padded on the left, as the runtime writes them.
-
-    At equal widths (any JUSTIFIED) or into a non-JUSTIFIED receiver, ``putRaw`` of the (padded) sender writes those
-    bytes. ``raw()`` copies first, so overlapping operands behave as before. A subscript outside the storage, which IBM
-    leaves undefined, may throw without the runtime's part copy
-    (as may a negative reference-modification length). Exact from the code alone, so it needs no rule
+    ``putRaw`` of the sender, padded or justified as the runtime does it, writes those bytes. ``raw()`` copies first,
+    so overlapping operands behave as before. A subscript outside the storage, which IBM leaves undefined, may throw
+    without the runtime's part copy (as may a negative reference-modification length). Exact from the code alone, so it needs no rule
     telemetry. Anything else (a literal, a signed or scaled number into an alphanumeric item, a packed or binary item,
-    a number into a runtime length, unknown widths) is kept."""
+    a number or edited item of another width into a JUSTIFIED receiver, a number into a runtime length, unknown widths)
+    is kept."""
     info = _ref_info(java)
     lines = java.splitlines()
     groups = {m[1] for m in map(_SIZED_DECL.match, lines) if m and " = Field.group(" in m[0]}
@@ -1101,7 +1100,7 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
         if s_spec and s_spec[0] < 0:
             if r_just:
                 justified = True
-                return f"{receiver}.putRaw(justifiedRight({sender}.raw(), {r_width}))"
+                return f"{receiver}.putRaw(rightJustified({sender}.raw(), {r_width}))"
             padded = True
             return f"{receiver}.putRaw(spacePadded({sender}.raw(), {r_width}))"
         s_width = s_spec[0] if s_spec else 0
@@ -1113,9 +1112,11 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
             s_width = _operand_width(sender, any_bytes if to_group else digit_text) or 0
         if s_width <= 0:
             return None
-        if s_width != r_width and r_just:
+        if r_just and s_width != r_width:
+            if not (s_spec and s_spec[0] > 0):
+                return None
             justified = True
-            return f"{receiver}.putRaw(justifiedRight({sender}.raw(), {r_width}))"
+            return f"{receiver}.putRaw(rightJustified({sender}.raw(), {r_width}))"
         if s_width < r_width:
             padded = True
             return f"{receiver}.putRaw(spacePadded({sender}.raw(), {r_width}))"
@@ -1126,8 +1127,8 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
         java = _add_space_padded(java)
     if put_padded:
         java = _add_put_padded(java)
-    if justified:
-        java = _add_helper(java, _JUSTIFIED_RIGHT_HELPER)
+    if justified and "static byte[] rightJustified(" not in java:
+        java = _add_helper(java, _RIGHT_JUSTIFIED_HELPER)
     return java, count
 
 
@@ -2461,6 +2462,30 @@ def _reads_no_storage(expr: str, names: set[str]) -> bool:
     return expr in names or _null_safe_string(expr) or _is_call(expr, ("CicsTask.formatDate(", "CicsTask.formatTime("))
 
 
+# A CICS date or time format of one declared number: nothing else in it reads storage.
+_FORMAT_OF_ITEM = re.compile(r'CicsTask\.format(?:Date|Time)\(Cobol\.num\((\w+), CS\)\.longValue\(\)(?:, "[^"\\]*")*\)')
+_VIEW_STORAGE = re.compile(r"\bField\.\w+\((\w+)")
+
+
+def _reads_other_storage(sender: str, helper: str, java: str) -> bool:
+    """True where ``sender`` is a CICS date or time format of a number in a storage of the class's own
+    (``new Storage(...)``) that the ``pack_x()`` method ``helper`` does not write, so running the helper first leaves
+    the text as it was."""
+    read = _FORMAT_OF_ITEM.fullmatch(sender)
+    body = re.search(rf"^    private Field {helper}\(\) \{{\n((?:        .*\n)*)    \}}", java, re.MULTILINE)
+    if read is None or body is None or "pack_" in body[1]:
+        return False
+    if any(_contains_ident(body[1], name) for name in _FIELD_DECL.findall(java)):
+        return False
+    own = set(_OWN_STORAGE.findall(java))
+    written = set(_VIEW_STORAGE.findall(body[1]))
+    homes = dict(re.findall(r"^    private final Field (\w+) = Field\.\w+\((\w+),", java, re.MULTILINE))
+    home = homes.get(read[1])
+    if home is None or home not in own - written or _contains_ident(body[1], home):
+        return False
+    return bool(written) and written <= own
+
+
 def plain_text_move(java: str) -> tuple[str, int]:
     """Rewrite ``Cobol.move(text, b, CS);`` to ``b.putRaw(Cobol.fixedBytes(text, W, CS));`` where ``text`` is a
     ``String`` by its own text (a ``String`` field, local or parameter, a runtime call that returns one, its
@@ -2474,8 +2499,8 @@ def plain_text_move(java: str) -> tuple[str, int]:
     text does not fix (a ``BigDecimal``, a ``Field``), are kept.
 
     A reference modification whose length is only known at run time takes ``putPadded(b, text.getBytes(CS))``. A bare
-    ``pack_x()`` receiver is rewritten only for a ``text`` that reads no storage (``_reads_no_storage``): the helper
-    writes its bytes before ``putRaw`` evaluates the text."""
+    ``pack_x()`` receiver writes its bytes before ``putRaw`` evaluates the text, so it is rewritten only for a ``text``
+    that reads no storage (``_reads_no_storage``) or only other storage (``_reads_other_storage``)."""
     info = _ref_info(java)
     names = _string_names(java)
     put_padded = False
@@ -2488,7 +2513,8 @@ def plain_text_move(java: str) -> tuple[str, int]:
         if "DetDli." in sender and (".at(" in receiver or ".ref(" in receiver):
             return None
         if receiver.startswith("pack_") and receiver.endswith("()") and receiver[:-2].isidentifier():
-            spec = _byte_operand(receiver, info) if _reads_no_storage(sender, names) else None
+            apart = _reads_no_storage(sender, names) or _reads_other_storage(sender, receiver[:-2], java)
+            spec = _byte_operand(receiver, info) if apart else None
         else:
             spec = _receiver_byte(receiver, sender, info)
             if spec is None and _runtime_receiver(receiver, sender, info):

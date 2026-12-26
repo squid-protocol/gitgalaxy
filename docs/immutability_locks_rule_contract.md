@@ -123,6 +123,7 @@ number means the rule was already inside the contract.
 | `nim` | — | — | C1/C2 (#11125): `const` sections stay; `let` (the ordinary binding), `func` and `{.noSideEffect.}` (behaviour locks) no longer count |
 | `powershell` | 0 | 6 → 0 | C3: bare `readonly` matched pattern strings; the `-Option Constant/ReadOnly` act stays; #11125 adds the `nv`/`sv` aliases, option lists, `-Option:` and `-Opt` |
 | `python` | 0 | 8 | in contract (`Final`; `frozenset(`/`mappingproxy(` calls; `dataclass(frozen=True)`); C3 (#11125): the type name `frozenset` alone does not count |
+| `r` | — | — | #11125: the lock calls `lockBinding` / `lockEnvironment` and rlang's `env_lock` / `env_binding_lock`; `makeActiveBinding` no longer counts (it binds a name to a function, which may or may not reject a write) |
 | `ruby` | 1 | 1 | in contract (`.freeze`) |
 | `rust` | 0 | 153 → 40 | C3: `&'static` lifetimes and `*const` pointers are not locks; `const`/`static` items stay; #11125 also drops `static mut`, `const unsafe`/`async`/`extern fn`, const generic parameters, inline `const { }` and `&raw const`. **The inversion's other half: rust's `let` immutability is ambient, and now swift's reads the same way** |
 | `scala` | 3 → 0 | 1151 → 2 | C1: `val` is the ordinary binding, `sealed` a hierarchy lock; `final val` and `immutable.*` stay |
@@ -131,7 +132,7 @@ number means the rule was already inside the contract.
 | `solidity` | 0 | 63 → 8 | C2: `view`/`pure` are purity annotations; `constant`/`immutable` stay |
 | `sqlite` | 0 | 1 | unchanged (`STRICT`/`WITHOUT ROWID` are schema rigidity — questionable, recorded residue, no cell) |
 | `swift` | 11 → n/a | 366 → n/a | C1/C4: `let` is the ordinary binding — the issue's headline cell. **None + stated absence** |
-| `tcl` | 0 | 0 | in contract (write-trace guard) |
+| `tcl` | 0 | 0 | in contract: a write trace, with `write` anywhere in its operation list (bare, braced, quoted, `[list]`, or the old `trace variable .. w`), and Tcl 9.0's `const name value` (#11125) |
 | `typescript` | 14 → 0 | 6041 → 2617 | C1: `const` dropped; `readonly` (the added property modifier), `as const` and freeze/seal stay |
 | `yacc` | 0 | 4 | in contract (C prologue `const`) |
 | `yaml` | 0 | 0 | in contract (action digest pins) |
@@ -151,6 +152,11 @@ language.
 
 ## Recorded residue (no issue filed; no cell evidence)
 
+- tcl: any write trace counts, although its callback may only observe the write; the callback is not read. Not
+  counted: an operation list held in a variable, a command continued with a backslash, a variable name built with
+  `[..]`, and a `const` that does not start its line (or follow `;`) and end it.
+- r: a lock function passed as a value or through `do.call("lockBinding", ..)`, and R6's `lock_objects` /
+  `lock_class`, are not counted.
 - cobol mid-string `CONSTANT` prose (10 crucible hits) — same bound as
   #2888's cobol note.
 - rust `starts_with("const ")` — a string literal containing the token
@@ -173,12 +179,12 @@ language.
 `tests/tools/family_oracle_ts.py` reads this contract from the parse tree
 (`def_freeze_hits`) for c, cpp, csharp, go, java, rust, typescript, javascript,
 dart, php, ruby, shell, kotlin, scala, lua, apex, julia, ada, fortran, solidity,
-objective-c, powershell, perl and nim, and `tests/tools/family_oracle.py` reads it from `ast` for python;
+objective-c, powershell, perl, nim, r and tcl, and `tests/tools/family_oracle.py` reads it from `ast` for python;
 the measured cells are in `tests/family_validity_baseline.json`. It scores
 function bodies only, so file-scope and class-level constants are not measured
 (nor is kotlin, whose `const val` cannot sit in a body). crystal, elixir, erlang
 and ocaml have no rule, so they have no cell. The julia, lua and apex
-cells below were measured with tree-sitter-language-pack 1.29.0.
+cells below (and r's and tcl's) were measured with tree-sitter-language-pack 1.29.0.
 
 On language-crucible v1.9.0 (functions with a lock: parser / rule):
 
@@ -191,3 +197,5 @@ On language-crucible v1.9.0 (functions with a lock: parser / rule):
 | lua | 2 | 2 | none (`<const>`) |
 | julia | 0 | 0 | no instance: unmeasured. Before the rule change all 66 rule hits in bodies were `struct` or `NamedTuple` |
 | apex | 0 | 0 | no instance: unmeasured (the corpus's `final` lines are class-level) |
+| r | 0 | 0 | no instance: unmeasured |
+| tcl | 0 | 0 | no instance: unmeasured (the corpus's one variable trace is a file-level read trace) |

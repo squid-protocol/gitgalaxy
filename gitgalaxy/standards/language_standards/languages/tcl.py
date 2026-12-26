@@ -620,8 +620,21 @@ DEFINITION: dict[str, Any] = {
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(?:thread::mutex|thread::rwmutex|thread::cond)\b"),
         # 45. immutability_locks (Immutability (const/readonly/final))
-        # Tcl lacks `const`, but setting a trace to prevent writes is the Tcl idiom for freezing.
-        "immutability_locks": re.compile(r"\btrace[ \t]+add[ \t]+variable[ \t]+[" + ID_CONTINUE + r":]+[ \t]+write\b"),
+        # A write trace (the pre-9.0 idiom for freezing) and Tcl 9.0's `const name value`. The trace's operation list
+        # counts when it holds `write`, bare, braced, quoted or built with `[list ..]`; `trace variable .. w` is the old
+        # spelling (#11125). `const` takes an unqualified scalar and ends its line, so embedded C declarations do not match.
+        "immutability_locks": re.compile(
+            r"\btrace[ \t]+(?:add[ \t]+variable[ \t]+(?:\$\{[^{}\n]{0,80}\}|[^\s;\[\]{}\"])+[ \t]+"
+            r"(?:write(?![\w-])"
+            r"|\{[^{}\n]{0,80}?(?<![\w-])write(?![\w-])[^{}\n]{0,80}\}"
+            r"|\"[^\"\n]{0,80}?(?<![\w-])write(?![\w-])[^\"\n]{0,80}\""
+            r"|\[list(?:[ \t]+[a-z]{1,8}){0,3}?[ \t]+write(?![\w-])[^\]\n]{0,80}\])"
+            r"|variable[ \t]+(?:\$\{[^{}\n]{0,80}\}|[^\s;\[\]{}\"])+[ \t]+[rua]{0,3}w[rua]{0,3}(?![\w-]))"
+            r"|(?:^|;)[ \t]*(?:::)?const[ \t]+[A-Za-z_]\w*[ \t]+"
+            r"(?:\"[^\"\n]{0,200}\"|\{[^{}\n]{0,200}\}|\[[^\[\]\n]{0,200}\]|[^\s;\[\]{}\"*(),][^\s;\[\]{}\"(),]{0,200})"
+            r"[ \t]*$",
+            re.M,
+        ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
             r"\b(?:close|unset)\b|\bfile[ \t]+delete\b|rename[ \t]+[" + ID_CONTINUE + r':]+[ \t]+""'

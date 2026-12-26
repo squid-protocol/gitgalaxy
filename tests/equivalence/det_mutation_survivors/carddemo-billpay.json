@@ -299,15 +299,6 @@
    "reason": "the catch of IndexOutOfBoundsException runs only if the program indexes DFHCOMMAREA past its storage; COBIL00C reads only DFHCOMMAREA(1:EIBCALEN) and EIBCALEN is the 218 bytes the storage holds, so none is thrown"
   },
   {
-   "id": "001496f25c",
-   "op": "COR",
-   "line": 745,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "the raw / exact COMMAREA path runs only for a det-port program that LINKed COBIL00C with its COMMAREA's bytes; no CardDemo program LINKs COBIL00C (a terminal transaction entered by XCTL), the case passes the typed COMMAREA"
-  },
-  {
    "id": "2ddbb21017",
    "op": "ROR",
    "line": 764,

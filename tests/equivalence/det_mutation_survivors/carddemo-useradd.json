@@ -6667,19 +6667,6 @@
    ]
   },
   {
-   "id": "d9ee4014c8",
-   "op": "COR",
-   "line": 695,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "handleLink is the LINKed-program facade and lastLinkBytes its raw-area answer; COUSR01C is a terminal transaction (the case enters by handleTransaction), so neither is called",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "501d2b9e5b",
    "op": "ROR",
    "line": 714,

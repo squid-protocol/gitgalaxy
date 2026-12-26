@@ -170,7 +170,7 @@
    "before": "private final Field f69_TITLE01L = Field.binary(s_COADM1AI, 23, 4, 0, true, false);",
    "after": "private final Field f69_TITLE01L = Field.binary(s_COADM1AI, 24, 4, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "every SEND MAP follows MOVE LOW-VALUES TO COADM1AO or RECEIVE MAP's clear of COADM1AI (the same storage), and COADM01C writes no length, attribute, colour or highlight byte but ERRMSGC; TITLE01L (23-24) and the byte after it (TITLE01F) are low-values either way, and SEND MAP's cursor test (L = -1) is false for both"
+   "reason": "a SEND MAP follows MOVE LOW-VALUES TO COADM1AO or RECEIVE MAP's clear of COADM1AI (the same storage) on every path but one: PGMIDERR with no COMMAREA sends from the initial storage (scenario no-commarea-xctl-fails runs that path against the COBOL and does not separate this mutant), and COADM01C writes no length, attribute, colour or highlight byte but ERRMSGC; after a clear, TITLE01L (23-24) and the byte after it (TITLE01F) are low-values either way, and SEND MAP's cursor test (L = -1) is false for both"
   },
   {
    "id": "eb23f4b304",
@@ -179,7 +179,7 @@
    "before": "private final Field f117_OPTN004L = Field.binary(s_COADM1AI, 303, 4, 0, true, false);",
    "after": "private final Field f117_OPTN004L = Field.binary(s_COADM1AI, 304, 4, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "every SEND MAP follows MOVE LOW-VALUES TO COADM1AO or RECEIVE MAP's clear of COADM1AI (the same storage), and COADM01C writes no length, attribute, colour or highlight byte but ERRMSGC; OPTN004L (303-304) and the byte after it are low-values either way, and SEND MAP's cursor test (L = -1) is false for both"
+   "reason": "a SEND MAP follows MOVE LOW-VALUES TO COADM1AO or RECEIVE MAP's clear of COADM1AI (the same storage) on every path but one: PGMIDERR with no COMMAREA sends from the initial storage (scenario no-commarea-xctl-fails runs that path against the COBOL and does not separate this mutant), and COADM01C writes no length, attribute, colour or highlight byte but ERRMSGC; after a clear, OPTN004L (303-304) and the byte after it are low-values either way, and SEND MAP's cursor test (L = -1) is false for both"
   },
   {
    "id": "706edfdae0",
@@ -206,7 +206,7 @@
    "before": "private final Field f156_OPTN010A = Field.alphanumeric(s_COADM1AI, 587, 1, false);",
    "after": "private final Field f156_OPTN010A = Field.alphanumeric(s_COADM1AI, 588, 1, false);",
    "verdict": "equivalent",
-   "reason": "every SEND MAP follows MOVE LOW-VALUES TO COADM1AO or RECEIVE MAP's clear of COADM1AI (the same storage), and COADM01C writes no length, attribute, colour or highlight byte but ERRMSGC; OPTN010A (587) and the byte after it (588) are both low-values, so subfields sends no attribute either way"
+   "reason": "a SEND MAP follows MOVE LOW-VALUES TO COADM1AO or RECEIVE MAP's clear of COADM1AI (the same storage) on every path but one: PGMIDERR with no COMMAREA sends from the initial storage (scenario no-commarea-xctl-fails runs that path against the COBOL and does not separate this mutant), and COADM01C writes no length, attribute, colour or highlight byte but ERRMSGC; after a clear, OPTN010A (587) and the byte after it (588) are both low-values, so subfields sends no attribute either way"
   },
   {
    "id": "73622be8fe",

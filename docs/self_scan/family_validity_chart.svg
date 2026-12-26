@@ -379,11 +379,11 @@
 <text class="numd" x="1988.0" y="253">100</text>
 <rect x="2010" y="240" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>pli / immutability_locks: decoy test (spec-grade) with &#x27;NONASSIGNABLE&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="2030.0" y="253">100</text>
-<text class="dim" x="2072.0" y="253">·</text>
+<text class="dim" x="2072.0" y="253">–</text>
 <text class="dim" x="2114.0" y="253">·</text>
 <rect x="2136" y="240" width="40" height="18" fill="#8b949e" fill-opacity="0.55"><title>sqlite / immutability_locks: decoy test (spec-grade) with &#x27;STRICT&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; block comment pass; inline comment pass; word boundary pass; string then comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="2156.0" y="253">100</text>
-<text class="dim" x="2198.0" y="253">·</text>
+<text class="dim" x="2198.0" y="253">–</text>
 <rect x="2220" y="240" width="22" height="18" fill="#8b949e" fill-opacity="0.55"><title>dockerfile / immutability_locks: decoy test (spec-grade) with &#x27;VOLUME /data:ro&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass (100% passed); no parser result yet</title></rect>
 <text class="numd" x="2231.0" y="253">100</text>
 <rect x="2268" y="240" width="22" height="18" fill="#8b949e" fill-opacity="0.55"><title>makefile / immutability_locks: decoy test (spec-grade) with &#x27;override x&#x27;: in a comment ignored (pass); in a string literal does not count; gates run: comment pass; inline comment pass; string then comment pass (100% passed); no parser result yet</title></rect>

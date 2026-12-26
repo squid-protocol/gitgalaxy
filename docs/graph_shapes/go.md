@@ -13,8 +13,8 @@
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-literal`, `call:builtin+in-literal+multiline`, `call:literal+in-go+in-literal` and 2 more) (3.5% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:decl+dot+grouped`, `import:decl+blank+grouped`, `import:decl+alias+blank+grouped` and 2 more) (12.3% of its imports, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other+in-literal`, `call:builtin+in-literal+multiline`, `call:literal+in-go+in-literal` and 2 more) (3.5% of its calls, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 

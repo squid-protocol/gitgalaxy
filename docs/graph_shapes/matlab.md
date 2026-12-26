@@ -13,8 +13,8 @@
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:method+multiline`, `call:name+in-lambda+multiline`, `call:method+in-lambda` and 2 more) (1.1% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 1 most-written untested shapes (`import:import+in-function+star`) (6.0% of its imports, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:method+multiline`, `call:name+in-lambda+multiline`, `call:method+in-lambda` and 2 more) (1.1% of its calls, score 0.000)
 
 ## Most-written untested shapes (most repositories first)
 

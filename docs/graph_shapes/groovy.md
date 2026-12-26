@@ -13,7 +13,7 @@
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:method+dotted+in-closure`, `call:method+chained+in-closure`, `call:constructor+in-closure` and 2 more) (16.5% of its calls, score 0.001)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:method+dotted+in-closure`, `call:method+chained+in-closure`, `call:constructor+in-closure` and 2 more) (16.5% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 4 most-written untested shapes (`import:import+star+static`, `import:load+computed`, `import:apply+computed+from` and 1 more) (1.0% of its imports, score 0.000)
 
 ## Most-written untested shapes (most repositories first)

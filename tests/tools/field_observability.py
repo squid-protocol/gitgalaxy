@@ -10,9 +10,10 @@ mutant when one of three facts holds; anything else is left to an attack (`survi
                 unnamed: EIBCALEN, EIBAID under HANDLE AID, all of it after ADDRESS EIB) -- reads a byte of X's window
                 or of the mutant's: its writes land where nobody looks.
   map subfield  X is a BMS symbolic-map attribute (<f>A / F / C / H) or length (<f>L) no statement names. SEND MAP
-                reads an attribute's first byte only, as "not set" when it is X'00' or a space, and a length only
-                for -1 (the cursor) (DetCics.subfields). When every byte the original and the mutant read is written
-                by nothing but whole-item figurative moves and can only hold X'00' or a space, both read "not set".
+                reads an attribute's first byte only (DetCics.subfields): X'00' is absent, and anything else, a space
+                (X'40') included, is a value it sends (#11193). A moved attribute is settled only when its byte, the
+                mutant's and (for C / H) <f>P can only hold X'00'. A length is read only for -1 (the cursor): settled
+                when both windows hold only X'00', spaces or a typed length.
   DFHAID        X is an attention-key constant. The runtime moves the pressed key's constant into the one-byte
                 EIBAID (runTask's AID switch), and the program only compares EIBAID for (in)equality with DFHAID
                 constants or literals. For every key, the set of comparisons it satisfies is the same with the
@@ -269,6 +270,11 @@ class Observability:
             return False
         return ({img[b]} | self.fills[st].get(b, set())) <= BLANK
 
+    def low_only(self, st: str, b: int) -> bool:
+        """Byte b of a map storage can hold only X'00' whenever SEND MAP reads it: "not given" every time. A space is
+        NOT that -- SEND MAP sends X'40' as a value (#11193), so a map left as WORKING-STORAGE started never passes."""
+        return self.blank_only(st, b) and ({L.image(self.roots[st])[b]} | self.fills[st].get(b, set())) == {0}
+
     # -- DFHAID --
     def _aid_uses(self) -> dict[str, Any] | None:
         """The DFHAID constants and literals EIBAID is compared with, and the constants read anywhere else; None when
@@ -460,9 +466,12 @@ class Observability:
         if role in ATTR_ROLES:
             if off2 == off:
                 return f"map attribute {it.name}: SEND MAP reads its first byte only, and the mutant keeps it"
-            if self.blank_only(st, off) and self.blank_only(st, off2):
-                return (f"map attribute {it.name}: bytes {off} and {off2} only ever hold X'00' or a space, which SEND "
-                        f"MAP reads as not set either way{self._keyed_note(st)}")  # fmt: skip
+            # #12046: <f>P, the byte between colour and highlight, is sent only while they are declared two bytes
+            # apart, so moving either one also drops it
+            ps = {"C": [off + 1], "H": [off - 1]}.get(role, [])
+            if all(self.low_only(st, x) for x in (off, off2, *ps)):
+                return (f"map attribute {it.name}: every byte SEND MAP reads for it, here or in the mutant, only ever "
+                        f"holds X'00', which is not sent{self._keyed_note(st)}")  # fmt: skip
             return None
         window = [*range(off, off + ln), *range(off2, off2 + ln2)]
         if all(self.blank_only(st, b) or self.length_only(st, b) for b in window):

@@ -111,3 +111,21 @@ def test_a_partly_blind_scan_fails_but_a_normal_one_does_not():
     assert cna.blind(0, 405) and cna.blind(202, 405)
     assert not cna.blind(203, 405) and not cna.blind(425, 405)
     assert not cna.blind(0, 0), "a repo with no results on main has nothing to compare with"
+
+
+def test_by_count_compares_a_scanner_that_writes_no_line_hash(tmp_path, capsys):
+    """GitHub adds the hash on upload, so main's side has one and a fresh GitGalaxy scan does not."""
+    base = _write(tmp_path, "base.sarif", _result("GG-IO", "a.py", 3, "h1"), _result("GG-IO", "a.py", 5, "h2"))
+    pr = _write(tmp_path, "pr.sarif", *[_result("GG-IO", "a.py", n, digest="") for n in (4, 6, 9)])
+    args = ["--sarif", str(pr), "--baseline", str(base), "--by-count", "--tool", "GitGalaxy Scanner", "--annotate"]
+    assert cna.main(args) == 0
+    out = capsys.readouterr().out
+    assert "### GitGalaxy Scanner: 1 new result(s)" in out
+    assert out.count("::warning") == 1 and "file=a.py,line=9" in out
+
+
+def test_by_count_is_not_excused_by_the_same_rule_in_another_file():
+    main = cna.results(_sarif(_result("GG-IO", "a.py", 3)))
+    pr = cna.results(_sarif(_result("GG-IO", "a.py", 3), _result("GG-IO", "a.py", 8), _result("GG-IO", "b.py", 1)))
+    assert [(r["path"], r["line"]) for r in cna.new_by_count(pr, main, None)] == [("a.py", 8), ("b.py", 1)]
+    assert [r["path"] for r in cna.new_by_count(pr, main, ["b.py"])] == ["b.py"]

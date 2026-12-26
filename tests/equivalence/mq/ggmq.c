@@ -956,15 +956,23 @@ static void take(int h, unsigned char *md, unsigned char *gmo, int bl, unsigned 
     got[2] = copied;
 }
 
+/* The WaitInterval a get asks for, which IBM reads only under MQGMO_WAIT: it changes nothing here (W2), a real queue
+ * manager waits that long. */
+static void add_wait(char *extra, size_t size, const unsigned char *gmo) {
+    size_t at = strlen(extra);
+    if (be32(gmo + 8) & GMO_WAIT) snprintf(extra + at, size - at, " wait=%d", be32(gmo + 12));
+}
+
 int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned char *gmo, unsigned char *buflen,
           unsigned char *buffer, unsigned char *datalen, unsigned char *cc, unsigned char *rc) {
-    char extra[64];
+    char extra[96];
     load("MQGET");
     int fr = hconn_reason(hconn, planned("MQGET"));
     if (fr) {
         int fh = handle(hobj);
         done(cc, rc, fr);
         snprintf(extra, sizeof extra, " len=-1 options=%d", be32(gmo + 8));
+        add_wait(extra, sizeof extra, gmo);
         ev("MQGET", qname(fh >= 0 ? handles[fh].q : -1), comp(fr), fr, extra, buffer, 0);
         return 0;
     }
@@ -972,6 +980,7 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
     take(h, md, gmo, be32(buflen), buffer, datalen, 0, got);
     done(cc, rc, got[0]);
     snprintf(extra, sizeof extra, " len=%d options=%d", got[1], be32(gmo + 8));
+    add_wait(extra, sizeof extra, gmo);
     ev("MQGET", qname(h >= 0 ? handles[h].q : -1), comp(got[0]), got[0], extra, buffer, got[2]);
     return 0;
 }
@@ -1487,8 +1496,9 @@ static int serve(const unsigned char *hconn, int h) {
     put32(context + 28, r);
     put32(context + 36, total < 0 ? 0 : total);
     put32(context + 40, max < 0 ? got[2] : max);
-    char extra[64];
+    char extra[96];
     snprintf(extra, sizeof extra, " len=%d options=%d", total, be32(gmo + 8));
+    add_wait(extra, sizeof extra, gmo);
     ev("MQDELIVER", qname(handles[h].q), comp(r), r, extra, buffer, got[2]);
     memcpy(conn, hconn, 4);
     in_consumer = 1;

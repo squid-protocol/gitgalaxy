@@ -3240,35 +3240,35 @@
     },
     "perl/bugzilla": {
       "perl/bugzilla/Auth.pm": 0,
-      "perl/bugzilla/Bug.pm": 32,
-      "perl/bugzilla/CGI.pm": 32,
-      "perl/bugzilla/DB.pm": 15,
-      "perl/bugzilla/Requirements.pm": 7
+      "perl/bugzilla/Bug.pm": 43,
+      "perl/bugzilla/CGI.pm": 33,
+      "perl/bugzilla/DB.pm": 13,
+      "perl/bugzilla/Requirements.pm": 6
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 419,
+      "perl/exiftool/ExifTool.pm": 375,
       "perl/exiftool/META.json": 0,
       "perl/exiftool/Makefile.PL": 0,
       "perl/exiftool/README": 0,
       "perl/exiftool/RandomAccess.pm": 1,
-      "perl/exiftool/exiftool": 328
+      "perl/exiftool/exiftool": 263
     },
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 0,
       "perl/mojo/Makefile.PL": 0,
       "perl/mojo/Promise.pm": 2,
-      "perl/mojo/Template.pm": 20,
-      "perl/mojo/WebSocket.pm": 1
+      "perl/mojo/Template.pm": 21,
+      "perl/mojo/WebSocket.pm": 2
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": 15,
+      "perl/spamassassin/AsyncLoop.pm": 13,
       "perl/spamassassin/Bayes.pm": 0,
-      "perl/spamassassin/HTML.pm": 83,
-      "perl/spamassassin/Makefile.PL": 43,
-      "perl/spamassassin/Message.pm": 36,
-      "perl/spamassassin/Parser.pm": 109,
-      "perl/spamassassin/PerMsgStatus.pm": 160,
-      "perl/spamassassin/SpamAssassin.pm": 103
+      "perl/spamassassin/HTML.pm": 78,
+      "perl/spamassassin/Makefile.PL": 42,
+      "perl/spamassassin/Message.pm": 41,
+      "perl/spamassassin/Parser.pm": 108,
+      "perl/spamassassin/PerMsgStatus.pm": 156,
+      "perl/spamassassin/SpamAssassin.pm": 104
     },
     "php": {
       "php/SOURCES.md": 0

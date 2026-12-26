@@ -25,7 +25,7 @@ from typing import Any
 from gitgalaxy.tools.cobol_to_java.det import expr as E
 
 _WORD = re.compile(r"[A-Z0-9_-]+")
-_PROCEDURE = re.compile(r"\s*PROCEDURE\s+DIVISION\b", re.I)
+_PROCEDURE = re.compile(r"PROCEDURE\s+DIVISION\b", re.I)
 _SHARED = re.compile(r"(?<![\w-])(?:EXTERNAL|GLOBAL)(?![\w-])", re.I)
 _SEND_MAP = re.compile(r"(?<![\w-])SEND\s+MAP(?![\w-])", re.I)
 _FROM = re.compile(r"(?<![\w-])FROM\s*\(", re.I)
@@ -121,7 +121,7 @@ class _Program:
             return out
         words = _words(s.text)
         if s.kind == "EXEC":
-            if re.match(r"\s*EXEC(?:UTE)?\s+SQL\b", s.text, re.I):
+            if re.match(r"EXEC(?:UTE)?\s+SQL\b", s.text.lstrip(), re.I):
                 out.update(h.upper() for h in re.findall(r":\s*([\w-]+)", s.text))
         elif s.kind in ("COMPUTE", "ARITH", "INITIALIZE"):
             if "FUNCTION" not in words:  # a function may read the characters
@@ -150,7 +150,7 @@ def unobserved(lines: list, proc: Any, records: list) -> set[int]:
     found, groups = _candidates(records)
     if not found:
         return set()
-    start = next((k for k, ln in enumerate(lines) if _PROCEDURE.match(ln.text)), None)
+    start = next((k for k, ln in enumerate(lines) if _PROCEDURE.match(ln.text.lstrip())), None)
     if start is None or any(_SHARED.search(ln.text) for ln in lines[:start]):
         return set()
     total = _words("\n".join(ln.text for ln in lines[start:]))

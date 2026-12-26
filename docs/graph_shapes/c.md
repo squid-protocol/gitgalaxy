@@ -6,21 +6,20 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 20 | 15,779,801 | supported 10.5%, partly supported 86.3%, out of contract 3.0%, untested 0.2% |
+| calls | 20 | 15,779,801 | supported 82.4%, partly supported 14.4%, out of contract 3.0%, untested 0.2% |
 | imports | 3 | 1,357,604 | supported 100% |
 
 ![c](c.svg)
 
 ## Next in the priority order
 
-- calls: #11127: CALL-C-013, CALL-C-014, CALL-C-015, CALL-C-021 (`call:name+in-fn`, `call:name`, `call:name+multiline`) (15.3% of its calls, score 1.30)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other`, `call:chained`, `call:selector+dot+multiline` and 2 more) (10.5% of its calls, score 0.229)
+- calls: #11127: CALL-C-013, CALL-C-014, CALL-C-015 (`call:name`, `call:name+multiline`) (8.8% of its calls, score 0.744)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other`, `call:chained`, `call:selector+dot+multiline` and 2 more) (10.5% of its calls, score 0.132)
 
 ## Known gaps by uses
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:name+in-fn` | 11,343,250 | 161 | Partly supported | CALL-C-001, CALL-C-003, CALL-C-007, CALL-C-021 |
 | `call:name` | 2,087,900 | 124 | Partly supported | CALL-C-011, CALL-C-013, CALL-C-015, CALL-C-016 |
 | `call:name+multiline` | 179,103 | 93 | Partly supported | CALL-C-012, CALL-C-014 |
 

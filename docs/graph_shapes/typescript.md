@@ -13,7 +13,7 @@
 
 ## Next in the priority order
 
-- calls: #11127: CALL-TS-180, CALL-TS-204, CALL-TS-205, CALL-TS-216 and 4 more (`call:name`, `call:dotted-attribute+in-callback`, `call:dotted-attribute+multiline` and 1 more) (2.7% of its calls, score 0.152)
+- calls: #11127: CALL-TS-180, CALL-TS-204, CALL-TS-216, CALL-TS-278 (`call:name`, `call:dotted-attribute+in-callback`, `call:dotted-attribute+multiline` and 1 more) (2.7% of its calls, score 0.152)
 - calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+in-callback+name-argument`, `call:name+await+in-callback+name-argument`, `call:name+await` and 2 more) (5.2% of its calls, score 0.015)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:static+default+package`, `import:static+named+package+type`, `import:static+named+parent` and 2 more) (27.8% of its imports, score 0.000)
 

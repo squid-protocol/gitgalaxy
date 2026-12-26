@@ -253,7 +253,7 @@ expect = []
 id = "IMP-LUA-010"
 kind = "import"
 title = "require of a dotted module that is a directory"
-shape = "import:require"
+shape = "import:require+dotted"
 status = "supported"
 expect = ["app.lua -> my/pkg/init.lua"]
 [case.files]

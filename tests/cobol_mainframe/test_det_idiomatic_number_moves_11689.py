@@ -142,7 +142,6 @@ def test_an_integer_constant_into_binary(sender: str, receiver: str, plain: str)
         "Cobol.move(f_V, f_H, CS);",
         "Cobol.move(f_Q, f_D, CS);",  # an unsigned doubleword does not fit a long
         "Cobol.move(f_Z.ref(1, 2, CS), f_H, CS);",
-        "Cobol.move(f_P, f_H, CS);",
         "Cobol.move(f_Z, f_P, CS);",
         "Cobol.move(pack_g(), f_H, CS);",
         "Cobol.move(BigDecimal.valueOf(f_long), f_S, CS);",  # an overpunched sign
@@ -156,7 +155,6 @@ def test_an_integer_constant_into_binary(sender: str, receiver: str, plain: str)
         "Cobol.move(f_V, f_Z, CS);",
         "Cobol.move(f_R, f_Z, CS);",
         "Cobol.move(Field.packed(s, 0, 4, 2, true), f_Z, CS);",
-        "Cobol.move(f_Q, f_Z, CS);",
         "Cobol.move(other, f_H, CS);",
         "Cobol.move(BigDecimal.valueOf(f_long), f_EB, CS);",  # BLANK WHEN ZERO
         "Cobol.move(BigDecimal.valueOf(f_long), f_EC, CS);",  # an insertion comma

@@ -101,11 +101,12 @@ def planted(tmp_path_factory):
         "libsurface": (CLI, ["libsurface", db]),
         "activity": (CLI, ["activity", repo]),
         "change": (CLI, ["change", repo]),
+        "evolution": (CLI, ["evolution", repo, "--out", d / "evo_out", "--cache", d / "evo_cache"]),
         "api_map": (MAP, [app]),
     }
 
 
-KEYS = ["reach", "neighbourhood", "libsurface", "activity", "change", "api_map"]
+KEYS = ["reach", "neighbourhood", "libsurface", "activity", "change", "evolution", "api_map"]
 
 
 @pytest.mark.parametrize("key", KEYS)

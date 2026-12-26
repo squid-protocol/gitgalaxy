@@ -269,6 +269,11 @@ class Observability:
             return False
         return ({img[b]} | self.fills[st].get(b, set())) <= BLANK
 
+    def low_only(self, st: str, b: int) -> bool:
+        """Byte b of a map storage can hold only X'00' whenever SEND MAP reads it: "not given" every time. A space is
+        NOT that -- SEND MAP sends X'40' as a value (#11193), so a map left as WORKING-STORAGE started never passes."""
+        return self.blank_only(st, b) and ({L.image(self.roots[st])[b]} | self.fills[st].get(b, set())) == {0}
+
     # -- DFHAID --
     def _aid_uses(self) -> dict[str, Any] | None:
         """The DFHAID constants and literals EIBAID is compared with, and the constants read anywhere else; None when
@@ -460,9 +465,12 @@ class Observability:
         if role in ATTR_ROLES:
             if off2 == off:
                 return f"map attribute {it.name}: SEND MAP reads its first byte only, and the mutant keeps it"
-            if self.blank_only(st, off) and self.blank_only(st, off2):
-                return (f"map attribute {it.name}: bytes {off} and {off2} only ever hold X'00' or a space, which SEND "
-                        f"MAP reads as not set either way{self._keyed_note(st)}")  # fmt: skip
+            # #12046: <f>P, the byte between colour and highlight, is sent only while they are declared two bytes
+            # apart, so moving either one also drops it
+            ps = {"C": [off + 1], "H": [off - 1]}.get(role, [])
+            if all(self.low_only(st, x) for x in (off, off2, *ps)):
+                return (f"map attribute {it.name}: every byte SEND MAP reads for it, here or in the mutant, only ever "
+                        f"holds X'00', which is not sent{self._keyed_note(st)}")  # fmt: skip
             return None
         window = [*range(off, off + ln), *range(off2, off2 + ln2)]
         if all(self.blank_only(st, b) or self.length_only(st, b) for b in window):

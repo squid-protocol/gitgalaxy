@@ -1,8 +1,10 @@
 """#10822: a group write that provably leaves digits where a typed number sits (MOVE FUNCTION CURRENT-DATE, MOVE ZERO,
-ACCEPT FROM the date or time) keeps that number typed; any other group write still keeps it byte storage."""
+ACCEPT FROM the date or time, a MOVE of a literal of digits) keeps that number typed; any other group write still keeps it byte storage."""
 
 from __future__ import annotations
 
+import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -153,6 +155,60 @@ def test_typed_output_equals_the_byte_port(tmp_path: Path) -> None:
     assert _java_run("DIGITS", src, tmp_path / "typed", typed=True, groups=True, style="structured") == want
 
 
+# A literal moved to a group is copied as written (leading zeros and all), left-justified, then spaces.
+LITERAL_ITEMS = """       01 WS-AT.
+          05 WS-AT-HH              PIC 9(2) VALUE 0.
+          05 WS-AT-MM              PIC 9(2) VALUE 0.
+          05 WS-AT-SS              PIC 9(2) VALUE 0.
+       01 WS-TEXTUAL.
+          05 WS-T1                 PIC 9(4) VALUE 0.
+          05 WS-T-REST             PIC X(3).
+       01 WS-REPEAT.
+          05 WS-R1                 PIC 9(3)V99 VALUE 0.
+"""
+
+LITERAL_BODY = """           MOVE 083005 TO WS-AT
+           ADD 1 TO WS-AT-HH WS-AT-MM WS-AT-SS
+           DISPLAY WS-AT-HH " " WS-AT-MM " " WS-AT-SS
+           MOVE "0042" TO WS-TEXTUAL
+           ADD 1 TO WS-T1
+           DISPLAY WS-T1 "[" WS-T-REST "]"
+           MOVE ALL "7" TO WS-REPEAT
+           ADD 0 TO WS-R1
+           DISPLAY WS-R1
+"""
+
+LITERAL_NUMBERS = {"WS-AT-HH", "WS-AT-MM", "WS-AT-SS", "WS-T1", "WS-R1"}
+LITERAL_WANT = "09 31 06\n0043[   ]\n77777\n"
+
+
+def test_a_literal_of_digits_moved_to_a_group_keeps_its_numbers_typed(tmp_path: Path) -> None:
+    res = _translate(tmp_path / "t", _program(LITERAL_ITEMS, LITERAL_BODY))
+    assert set(res.stats["lift_reasons"]) >= LITERAL_NUMBERS
+
+
+def test_typed_literal_group_moves_equal_the_byte_port(tmp_path: Path) -> None:
+    from test_det_programs import _java, _java_run
+
+    if _java() is None:
+        pytest.skip("needs a JDK 17 (JAVA_HOME / JDK_17)")
+    (tmp_path / "p0").mkdir()
+    (tmp_path / "typed").mkdir()
+    src = _program(LITERAL_ITEMS, LITERAL_BODY)
+    assert _java_run("DIGITS", src, tmp_path / "p0") == LITERAL_WANT
+    assert _java_run("DIGITS", src, tmp_path / "typed", typed=True, groups=True, style="structured") == LITERAL_WANT
+
+
+@pytest.mark.skipif(
+    os.environ.get("EQUIVALENCE_E2E") != "1" or not shutil.which("docker"),
+    reason="needs EQUIVALENCE_E2E=1 and Docker (GnuCOBOL)",
+)
+def test_gnucobol_writes_the_literal_as_the_typed_port_reads_it(tmp_path: Path) -> None:
+    from test_det_programs import _cobol
+
+    assert _cobol(_program(LITERAL_ITEMS, LITERAL_BODY), tmp_path) == LITERAL_WANT
+
+
 @pytest.mark.parametrize(
     ("item", "write"),
     [
@@ -163,6 +219,12 @@ def test_typed_output_equals_the_byte_port(tmp_path: Path) -> None:
         ("05 FILLER PIC X(2). 05 WS-N PIC 9(4).", "MOVE FUNCTION CURRENT-DATE (1:4) TO WS-G"),  # space fill
         ("05 WS-N PIC 9(4).", "MOVE FUNCTION CURRENT-DATE (WS-I:4) TO WS-G"),  # a start known only at run time
         ("05 WS-N PIC 9(4).", "MOVE SPACES TO WS-G"),
+        ("05 FILLER PIC X(2). 05 WS-N PIC 9(4).", "MOVE 1234 TO WS-G"),  # a short literal: space fill
+        ("05 WS-N PIC 9(4).", "MOVE -1234 TO WS-G"),  # a signed literal
+        ("05 FILLER PIC X. 05 WS-N PIC 9(4).", "MOVE -1234 TO WS-G"),  # nor shifted right by its sign
+        ("05 WS-N PIC 9(4).", 'MOVE "12A4" TO WS-G'),
+        ("05 WS-N PIC 9(4).", 'MOVE ALL "1A" TO WS-G'),
+        ("05 WS-N PIC 9(4).", 'MOVE X"31323334" TO WS-G'),  # a hex literal's bytes are not read
         ("05 WS-N PIC 9(4).", "MOVE WS-TEXT TO WS-G"),  # text: nothing says it holds digits
         ("05 FILLER PIC X(6). 05 WS-N PIC 9(2).", "ACCEPT WS-G FROM DATE"),  # YYMMDD is six digits
         ("05 WS-N PIC 9(4).", "MOVE FUNCTION CURRENT-DATE TO WS-G (1:4)"),  # a reference-modified receiver

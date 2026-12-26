@@ -4503,11 +4503,11 @@
     "solidity/openzeppelin": {
       "solidity/openzeppelin/AccessControl.sol": 0,
       "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 0,
-      "solidity/openzeppelin/ERC2771Forwarder.sol": 0,
-      "solidity/openzeppelin/Governor.sol": 0,
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 3,
+      "solidity/openzeppelin/Governor.sol": 1,
       "solidity/openzeppelin/Proxy.sol": 1,
       "solidity/openzeppelin/ReentrancyGuard.sol": 0,
-      "solidity/openzeppelin/StorageSlot.sol": 0
+      "solidity/openzeppelin/StorageSlot.sol": 9
     },
     "solidity/openzeppelin_tokens": {
       "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 0,

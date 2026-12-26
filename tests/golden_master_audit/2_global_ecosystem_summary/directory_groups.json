@@ -962,26 +962,26 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 57.84,
+        "safety_score": 57.88,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 44.73,
+        "state_flux": 45.68,
         "tech_debt": 2.39,
         "verification": 2.34
       },
       "file_count": 50,
-      "total_mass": 362.38
+      "total_mass": 365.38
     },
     "cobol/Z-SMS-Gateway": {
       "avg_exposures": {
         "api_exposure": 0.66,
         "churn": 0.0,
-        "cognitive_load": 59.69,
+        "cognitive_load": 61.42,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 100.0,
-        "safety_score": 60.01,
+        "safety_score": 60.4,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -990,7 +990,7 @@
         "verification": 2.36
       },
       "file_count": 4,
-      "total_mass": 489.5
+      "total_mass": 495.5
     },
     "cobol/aws-mainframe-modernization-carddemo": {
       "avg_exposures": {
@@ -1000,7 +1000,7 @@
         "concurrency": 0.0,
         "dead_code": 0.7,
         "documentation": 18.67,
-        "safety_score": 27.7,
+        "safety_score": 27.71,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.0,
@@ -1009,7 +1009,7 @@
         "verification": 19.84
       },
       "file_count": 75,
-      "total_mass": 10182.67
+      "total_mass": 10197.67
     },
     "cobol/cash-account-cobol": {
       "avg_exposures": {
@@ -1095,7 +1095,7 @@
         "concurrency": 6.55,
         "dead_code": 0.69,
         "documentation": 45.45,
-        "safety_score": 28.95,
+        "safety_score": 28.99,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -1104,7 +1104,7 @@
         "verification": 22.32
       },
       "file_count": 66,
-      "total_mass": 9606.97
+      "total_mass": 9671.97
     },
     "cobol/cics-genapp": {
       "avg_exposures": {
@@ -1114,7 +1114,7 @@
         "concurrency": 3.07,
         "dead_code": 0.15,
         "documentation": 34.44,
-        "safety_score": 45.22,
+        "safety_score": 45.23,
         "secrets_risk": 2.2,
         "spec_match": 0.0,
         "stability": 48.89,
@@ -1123,7 +1123,7 @@
         "verification": 5.47
       },
       "file_count": 45,
-      "total_mass": 3255.36
+      "total_mass": 3257.36
     },
     "cobol/cics-java-jcics-samples": {
       "avg_exposures": {
@@ -1152,7 +1152,7 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 35.56,
-        "safety_score": 19.29,
+        "safety_score": 19.3,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
@@ -1161,7 +1161,7 @@
         "verification": 2.21
       },
       "file_count": 45,
-      "total_mass": 925.48
+      "total_mass": 925.68
     },
     "cobol/cobol-programming-course": {
       "avg_exposures": {
@@ -1243,20 +1243,20 @@
       "avg_exposures": {
         "api_exposure": 1.17,
         "churn": 0.0,
-        "cognitive_load": 50.38,
+        "cognitive_load": 50.78,
         "concurrency": 27.49,
         "dead_code": 0.0,
         "documentation": 66.67,
-        "safety_score": 42.5,
+        "safety_score": 42.58,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 59.09,
+        "state_flux": 59.36,
         "tech_debt": 2.79,
         "verification": 28.23
       },
       "file_count": 6,
-      "total_mass": 520.58
+      "total_mass": 524.58
     },
     "cobol/zopeneditor-sample": {
       "avg_exposures": {
@@ -6050,7 +6050,7 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 37.54,
+        "cognitive_load": 40.54,
         "concurrency": 0.0,
         "dead_code": 6.49,
         "documentation": 39.52,
@@ -6088,7 +6088,7 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 15.76,
+        "cognitive_load": 18.86,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 88.06,
@@ -6449,7 +6449,7 @@
       "avg_exposures": {
         "api_exposure": 4.57,
         "churn": 0.0,
-        "cognitive_load": 38.15,
+        "cognitive_load": 38.32,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 75.51,

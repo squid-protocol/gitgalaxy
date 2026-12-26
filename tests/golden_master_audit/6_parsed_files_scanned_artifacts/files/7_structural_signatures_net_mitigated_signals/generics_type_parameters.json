@@ -1620,36 +1620,36 @@
       "erlang/SOURCES.md": 0
     },
     "erlang/cowboy_http_server": {
-      "erlang/cowboy_http_server/cowboy.erl": 14,
-      "erlang/cowboy_http_server/cowboy_app.erl": 2,
-      "erlang/cowboy_http_server/cowboy_children.erl": 10,
-      "erlang/cowboy_http_server/cowboy_clear.erl": 3,
-      "erlang/cowboy_http_server/cowboy_clock.erl": 13,
-      "erlang/cowboy_http_server/cowboy_compress_h.erl": 5,
-      "erlang/cowboy_http_server/cowboy_constraints.erl": 6,
-      "erlang/cowboy_http_server/cowboy_decompress_h.erl": 5,
-      "erlang/cowboy_http_server/cowboy_handler.erl": 4,
-      "erlang/cowboy_http_server/cowboy_http3.erl": 5,
-      "erlang/cowboy_http_server/cowboy_loop.erl": 9,
-      "erlang/cowboy_http_server/cowboy_metrics_h.erl": 9,
-      "erlang/cowboy_http_server/cowboy_middleware.erl": 2,
-      "erlang/cowboy_http_server/cowboy_quicer.erl": 15,
-      "erlang/cowboy_http_server/cowboy_req.erl": 72,
-      "erlang/cowboy_http_server/cowboy_router.erl": 17
+      "erlang/cowboy_http_server/cowboy.erl": 0,
+      "erlang/cowboy_http_server/cowboy_app.erl": 0,
+      "erlang/cowboy_http_server/cowboy_children.erl": 0,
+      "erlang/cowboy_http_server/cowboy_clear.erl": 0,
+      "erlang/cowboy_http_server/cowboy_clock.erl": 0,
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": 0,
+      "erlang/cowboy_http_server/cowboy_constraints.erl": 0,
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": 0,
+      "erlang/cowboy_http_server/cowboy_handler.erl": 0,
+      "erlang/cowboy_http_server/cowboy_http3.erl": 0,
+      "erlang/cowboy_http_server/cowboy_loop.erl": 0,
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": 0,
+      "erlang/cowboy_http_server/cowboy_middleware.erl": 0,
+      "erlang/cowboy_http_server/cowboy_quicer.erl": 0,
+      "erlang/cowboy_http_server/cowboy_req.erl": 0,
+      "erlang/cowboy_http_server/cowboy_router.erl": 0
     },
     "erlang/ranch_socket_pool": {
-      "erlang/ranch_socket_pool/ranch.erl": 48,
-      "erlang/ranch_socket_pool/ranch_acceptor.erl": 3,
-      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": 6,
-      "erlang/ranch_socket_pool/ranch_app.erl": 3,
-      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 10,
-      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": 2,
-      "erlang/ranch_socket_pool/ranch_crc32c.erl": 2,
-      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": 2,
-      "erlang/ranch_socket_pool/ranch_listener_sup.erl": 3,
-      "erlang/ranch_socket_pool/ranch_protocol.erl": 1,
-      "erlang/ranch_socket_pool/ranch_proxy_header.erl": 7,
-      "erlang/ranch_socket_pool/ranch_server.erl": 33
+      "erlang/ranch_socket_pool/ranch.erl": 2,
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": 0,
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": 0,
+      "erlang/ranch_socket_pool/ranch_app.erl": 0,
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 0,
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": 0,
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": 0,
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": 0,
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": 0,
+      "erlang/ranch_socket_pool/ranch_protocol.erl": 0,
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": 0,
+      "erlang/ranch_socket_pool/ranch_server.erl": 0
     },
     "fortran": {
       "fortran/SOURCES.md": 0
@@ -1820,8 +1820,8 @@
       "groovy/godot_android_gradle/java_settings.gradle": 0
     },
     "groovy/gradle": {
-      "groovy/gradle/DefaultPluginManager.java": 48,
-      "groovy/gradle/DefaultProject.java": 89,
+      "groovy/gradle/DefaultPluginManager.java": 51,
+      "groovy/gradle/DefaultProject.java": 92,
       "groovy/gradle/DefaultTask.java": 17
     },
     "groovy/gradle_buildlogic_groovy": {
@@ -2010,7 +2010,7 @@
     "groovy/spock": {
       "groovy/spock/DeepBlockRewriter.java": 1,
       "groovy/spock/SpecParser.java": 3,
-      "groovy/spock/SpecRewriter.java": 12,
+      "groovy/spock/SpecRewriter.java": 15,
       "groovy/spock/SpockTransform.java": 1
     },
     "groovy/spock_core_groovy": {
@@ -2364,16 +2364,16 @@
     },
     "java/selenium_grid_session_queue": {
       "java/selenium_grid_session_queue/NOTICE": 0,
-      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 8
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 9
     },
     "java/springboot": {
-      "java/springboot/AutoConfigurationImportSelector.java": 44,
-      "java/springboot/Binder.java": 86,
+      "java/springboot/AutoConfigurationImportSelector.java": 53,
+      "java/springboot/Binder.java": 91,
       "java/springboot/JarLauncher.java": 0,
       "java/springboot/LICENSE.txt": 0,
-      "java/springboot/OnClassCondition.java": 9,
-      "java/springboot/ServletWebServerApplicationContext.java": 3,
-      "java/springboot/SpringApplication.java": 82,
+      "java/springboot/OnClassCondition.java": 10,
+      "java/springboot/ServletWebServerApplicationContext.java": 5,
+      "java/springboot/SpringApplication.java": 101,
       "java/springboot/WebMvcAutoConfiguration.java": 22
     },
     "javascript": {
@@ -4854,11 +4854,11 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 20
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 432,
-      "typescript/fp-ts/HKT.ts": 31,
+      "typescript/fp-ts/Either.ts": 431,
+      "typescript/fp-ts/HKT.ts": 27,
       "typescript/fp-ts/TaskEither.ts": 631,
       "typescript/fp-ts/package.json": 0,
-      "typescript/fp-ts/pipeable.ts": 3029
+      "typescript/fp-ts/pipeable.ts": 3028
     },
     "typescript/nx_util_ai": {
       "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 1,
@@ -4873,34 +4873,34 @@
       "typescript/playwright/SECURITY.md": 0,
       "typescript/playwright/SUPPORT.md": 0,
       "typescript/playwright/api.ts": 0,
-      "typescript/playwright/bidiConnection.ts": 41,
+      "typescript/playwright/bidiConnection.ts": 31,
       "typescript/playwright/connection.ts": 7,
       "typescript/playwright/crConnection.ts": 8,
       "typescript/playwright/dispatcher.ts": 18,
-      "typescript/playwright/frames.ts": 114,
+      "typescript/playwright/frames.ts": 113,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 16,
-      "typescript/typescript_compiler/checker.ts": 251,
-      "typescript/typescript_compiler/emitter.ts": 79,
+      "typescript/typescript_compiler/checker.ts": 219,
+      "typescript/typescript_compiler/emitter.ts": 74,
       "typescript/typescript_compiler/package.json": 0,
-      "typescript/typescript_compiler/parser.ts": 493,
-      "typescript/typescript_compiler/types.ts": 417
+      "typescript/typescript_compiler/parser.ts": 482,
+      "typescript/typescript_compiler/types.ts": 397
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 346,
-      "typescript/vscode/codeEditorWidget.ts": 186,
+      "typescript/vscode/async.ts": 345,
+      "typescript/vscode/codeEditorWidget.ts": 181,
       "typescript/vscode/eslint.config.js": 0,
-      "typescript/vscode/extHost.api.impl.ts": 72,
-      "typescript/vscode/gulpfile.vscode.ts": 19,
+      "typescript/vscode/extHost.api.impl.ts": 69,
+      "typescript/vscode/gulpfile.vscode.ts": 11,
       "typescript/vscode/instantiationService.ts": 51,
       "typescript/vscode/ipc.ts": 130,
       "typescript/vscode/lifecycle.ts": 62,
       "typescript/vscode/package.json": 0,
-      "typescript/vscode/vscode.d.ts": 483
+      "typescript/vscode/vscode.d.ts": 470
     },
     "typescript/zod": {
       "typescript/zod/package.json": 0,

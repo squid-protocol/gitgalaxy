@@ -2010,7 +2010,7 @@
     "groovy/spock": {
       "groovy/spock/DeepBlockRewriter.java": -0.182,
       "groovy/spock/SpecParser.java": -0.973,
-      "groovy/spock/SpecRewriter.java": 0.411,
+      "groovy/spock/SpecRewriter.java": 0.47,
       "groovy/spock/SpockTransform.java": 0.181
     },
     "groovy/spock_core_groovy": {
@@ -2373,7 +2373,7 @@
       "java/springboot/LICENSE.txt": 0.0,
       "java/springboot/OnClassCondition.java": -1.495,
       "java/springboot/ServletWebServerApplicationContext.java": 0.457,
-      "java/springboot/SpringApplication.java": -0.256,
+      "java/springboot/SpringApplication.java": -0.159,
       "java/springboot/WebMvcAutoConfiguration.java": -0.071
     },
     "javascript": {
@@ -4883,7 +4883,7 @@
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
       "typescript/typescript_compiler/binder.ts": -1.192,
-      "typescript/typescript_compiler/checker.ts": -1.524,
+      "typescript/typescript_compiler/checker.ts": -1.519,
       "typescript/typescript_compiler/emitter.ts": 0.061,
       "typescript/typescript_compiler/package.json": 0.0,
       "typescript/typescript_compiler/parser.ts": -1.384,
@@ -4895,12 +4895,12 @@
       "typescript/vscode/codeEditorWidget.ts": -1.45,
       "typescript/vscode/eslint.config.js": 0.621,
       "typescript/vscode/extHost.api.impl.ts": 0.609,
-      "typescript/vscode/gulpfile.vscode.ts": -0.015,
+      "typescript/vscode/gulpfile.vscode.ts": 0.689,
       "typescript/vscode/instantiationService.ts": -2.304,
       "typescript/vscode/ipc.ts": -1.519,
       "typescript/vscode/lifecycle.ts": -2.01,
       "typescript/vscode/package.json": 0.0,
-      "typescript/vscode/vscode.d.ts": 1.361
+      "typescript/vscode/vscode.d.ts": 1.362
     },
     "typescript/zod": {
       "typescript/zod/package.json": 0.0,
@@ -5078,7 +5078,7 @@
       "zig/tigerbeetle/build.zig": -0.3,
       "zig/tigerbeetle/build_multiversion.zig": -0.096,
       "zig/tigerbeetle/cluster.zig": 0.44,
-      "zig/tigerbeetle/config.zig": 0.841,
+      "zig/tigerbeetle/config.zig": 1.126,
       "zig/tigerbeetle/constants.zig": 0.884,
       "zig/tigerbeetle/copyhound.zig": 0.493,
       "zig/tigerbeetle/counting_allocator.zig": 0.747,

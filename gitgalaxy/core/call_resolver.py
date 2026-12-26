@@ -4480,17 +4480,14 @@ def resolve_calls(
                 init_only = kind == "call" and bool(options) and all(q == INIT_LIST_QUALIFIER for q in options)
                 options = list(dict.fromkeys(None if q == INIT_LIST_QUALIFIER else q for q in options))
                 if kind == "call" and lang in ("javascript", "typescript"):
+
+                    def declares(cls: str, g: str = group, lg: str = lang) -> bool:
+                        return _is_class(index, g, cls, lg)
+
                     kept = [
                         q
                         for q in options
-                        if q is None
-                        or not _js_builtin_receiver(
-                            q,
-                            str(callee),
-                            receiver_types,
-                            caller,
-                            lambda c, g=group, lg=lang: _is_class(index, g, c, lg),
-                        )
+                        if q is None or not _js_builtin_receiver(q, str(callee), receiver_types, caller, declares)
                     ]
                     if options and not kept:
                         continue

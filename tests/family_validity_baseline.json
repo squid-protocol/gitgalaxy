@@ -7714,17 +7714,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "immutability_locks": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": "pass",
-    "inline_comment": "pass",
-    "keyword": "freeze",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "inline_asm": {
     "block_comment": null,
     "comment": "pass",
@@ -10047,17 +10036,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "System.cmd",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "immutability_locks": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "@enforce_keys",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -18827,17 +18805,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "Sys.command",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "immutability_locks": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "x = private(y)",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

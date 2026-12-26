@@ -321,8 +321,8 @@ def test_immutability_locks_contract_cases(lang):
         assert not rule.search(snippet), f"{lang}: unexpected lock hit in {snippet!r}"
 
 
-# C4: immutable-by-default languages record the stated absence.
-@pytest.mark.parametrize("lang", ["haskell", "swift", "zig"])
+# C4 (and no added lock form): these languages record the stated absence.
+@pytest.mark.parametrize("lang", ["crystal", "elixir", "erlang", "haskell", "ocaml", "swift", "zig"])
 def test_immutability_locks_stated_absence(lang):
     assert _rule(lang) is None, f"{lang}: expected None (contract-level absence)"
 

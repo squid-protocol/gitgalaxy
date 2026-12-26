@@ -288,7 +288,7 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": re.compile(r"\bsleep\b[ \t(]*[0-9.]+"),
         "bitwise_ops": re.compile(r"\^|(?<![=!])~|>>|&<<|[ \t]&[ \t]"),
         "sync_locks": re.compile(r"\b(?:Mutex|Atomic|WaitGroup|Semaphore)\b|\.(?:synchronize|lock|unlock)\b"),
-        "immutability_locks": re.compile(r"\bfreeze\b|^[ \t]*record[ \t]+[A-Z]", re.M),
+        "immutability_locks": None,  # #11125: crystal has no `freeze`, `const` or `final`; `record` declares a type (C2, as java's `record`), and a capitalised constant is a name (C3). Stated absence.
         "cleanup": re.compile(r"\bdef[ \t]+finalize\b|\bat_exit\b|\.(?:close|shutdown|dispose|cleanup)\b"),
         "encapsulation": re.compile(r"\b(?:private|protected)\b"),
         "listeners": re.compile(r"\.(?:subscribe|on)\(|\bSignal::[A-Z]+\.trap\b"),

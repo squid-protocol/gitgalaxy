@@ -82,10 +82,10 @@
         "score": 713.988
       },
       {
-        "doc": 94.8052,
+        "doc": 94.2623,
         "path": "nim/nim_stdlib/collections_sequtils.nim",
         "pr": 5.639,
-        "score": 534.607
+        "score": 531.545
       },
       {
         "doc": 100.0,

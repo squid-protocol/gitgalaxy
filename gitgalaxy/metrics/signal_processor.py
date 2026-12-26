@@ -32,6 +32,10 @@ _NO_GLOBALS_RULE = frozenset(
     lang for lang, spec in LANGUAGE_DEFINITIONS.items() if spec.get("rules", {}).get("globals") is None
 )
 
+# #12095: languages where leaving the public mark off is what hides a function (zig `pub`, nim `*`). They have
+# no hiding marker, so their `encapsulation` rule is None; `_calc_api_exposure` counts the unmarked functions.
+_HIDDEN_BY_DEFAULT = frozenset(lang for lang, spec in LANGUAGE_DEFINITIONS.items() if spec.get("hidden_by_default"))
+
 
 class DirectoryGroupData(TypedDict):
     # Without this, the int/float/List[float] mix in the literal below
@@ -789,7 +793,9 @@ class SignalProcessor:
                 "safety_score": saf_score,
                 "tech_debt": debt_score,
                 "verification": test_score,
-                "api_exposure": self._calc_api_exposure(signals, total_loc, popularity),
+                "api_exposure": self._calc_api_exposure(
+                    signals, total_loc, popularity, self._unmarked_hidden(lang_id, real_functions)
+                ),
                 "concurrency": self._calc_concurrency(loc, signals, mp_map.get("async", 1.0)),
                 "state_flux": self._calc_state_flux(loc, signals, mp_map.get("state_mutation", 1.0)),
                 "dead_code": self._calc_graveyard(total_loc, signals, mp_map.get("dead", 1.0)),
@@ -1891,13 +1897,26 @@ class SignalProcessor:
 
         return min(score, 100.0)
 
-    def _calc_api_exposure(self, raw_signals: dict, total_loc: int, popularity: int = 0) -> float:
+    @staticmethod
+    def _unmarked_hidden(lang_id: str, functions: list) -> int:
+        """#12095: the functions a hidden-by-default language keeps private by leaving the public mark off.
+
+        `is_public` already includes an imported file's uncalled functions, which are credited to `api`, so no
+        function counts on both sides of the ratio.
+        """
+        if lang_id.lower() not in _HIDDEN_BY_DEFAULT:
+            return 0
+        return sum(1 for f in functions if not f.get("is_public"))
+
+    def _calc_api_exposure(
+        self, raw_signals: dict, total_loc: int, popularity: int = 0, unmarked_hidden: int = 0
+    ) -> float:
         """
         RISK: Publicly exposed surfaces (api).
-        MITIGATION: Internal/Private boundaries (encapsulation).
+        MITIGATION: Internal/Private boundaries (encapsulation markers, or functions hidden by default).
         """
         api_hits = float(raw_signals.get("api", 0))
-        encapsulation = float(raw_signals.get("encapsulation", 0))
+        encapsulation = float(raw_signals.get("encapsulation", 0)) + unmarked_hidden
 
         if api_hits == 0:
             return 0.0

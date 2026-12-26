@@ -206,7 +206,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X89 | JCL | a PGM=FTP step with no PARM whose SYSIN is a logon and then ASCII, PWD, DIR, CD, PUT 'dsn' name and QUIT sends the data sets to the FTP server with cobolrt/job/FtpSend.java; any other session is refused by name | ASSUMED | yes, CardDemo FTPJCLS (tests/equivalence/jobs/carddemo-job-ftpjcls.json); fixture tests/cobol_mainframe/test_batch_ftp_step_10493.py |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
-| L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container) |
+| L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container; CardDemo maps sent after MAPFAIL) |
 | L4 | LE | CEEIGZCT: a stand-in declaring the symbolic feedback code CEE000 only (CBSA CRECUST, #4884) | ASSUMED | yes (cbsa-crecust, #4952) |
 | L5 | LE | CEELOCT: Lilian day, seconds and YYYYMMDDHHMISS999 from the pinned clock, feedback all zero; the unwritten tail of IBM's longer Gregorian field and the float's representation assumed | ASSUMED | yes (CBSA CRECUST, cbsa-crecust, #4952) |
 | L6 | LE | LE date/time services: Lilian date / seconds semantics and the documented feedback codes; GMT is the pinned clock; the VSTRING output layout assumed; open conditions refused by name | MATCHED / ASSUMED / REFUSED | no (CBSA BANKDATA, the caller of CEEGMT and CEEDATM, has no equivalence case: its CUSTOMER-FILE and its Db2 estate are not a case yet) |
@@ -7004,6 +7004,12 @@ that the health estate's own `CUSTOMER` table behaves the same.
   INTO; a container shorter than 261 bytes (scenario `container-short`) leaves the rest as it started, and PUT
   CONTAINER writes all 261 bytes back: GnuCOBOL's spaces in the alphanumeric items and its zeros in the unsigned
   numeric DISPLAY items (date of birth, review date), the same bytes on the Java side.
+- **Where it shows (CardDemo BMS maps, #11193).** A RECEIVE MAP that ends in MAPFAIL leaves the symbolic map as
+  WORKING-STORAGE started, and the SEND MAP that follows carries its colour and highlight bytes: X'40' under
+  GnuCOBOL, a value SEND MAP sends, where X'00' would be absent. Scenarios `carddemo-userupd`
+  `clear-key-sends-uncleared-map`, `carddemo-copaus0c` `clear-key-sends-uncleared-map` and `carddemo-copaus1c`
+  `pf8-nothing-sent-uncleared-map`. Det mutants that move such a field's declaration are killed on these bytes, so
+  each of those kills holds only under this assumption.
 - **Assumed** to be spaces (zeros for a numeric DISPLAY item, as GnuCOBOL initialises it). A z/OS run with
   STORAGE(00) would give X'0000' there.
 - **IBM.** The Enterprise COBOL for z/OS Language Reference (VALUE clause) leaves the initial contents of a data item
@@ -7011,7 +7017,7 @@ that the health estate's own `CUSTOMER` table behaves the same.
   `NONE,NONE,NONE,0K`, i.e. no initialisation) decides what the storage held.
 - **Declared difference.** The oracle's spaces (zeros in a numeric DISPLAY item) are a declared oracle-vs-IBM
   difference, not a match: IBM defines no value there. No proof rests on a byte IBM leaves undefined beyond the two
-  bytes and the `WS-CONT-IN` tail above (C18 applies the same stated difference).
+  bytes, the `WS-CONT-IN` tail and the never-cleared map bytes above (C18 applies the same stated difference).
 
 ### L4. CEEIGZCT — a GitGalaxy-written stand-in, only where the estate has none
 - **What.** IBM's Language Environment copybook CEEIGZCT is not in any estate and is never shipped. The translator

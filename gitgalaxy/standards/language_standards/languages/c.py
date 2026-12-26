@@ -108,7 +108,7 @@ _C_RISK_CALLS = (
     r"(?<![\w.>:*])(?:(?<![\w*][ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t]))(?:(?<!\w)::|std::)?(?:system|abort|exit|_exit|_Exit|quick_exit|longjmp|siglongjmp|raise|kill|killpg"
     r"|popen|_popen|fork|vfork|exec[lv][pe]{0,2}|execvpe|fexecve|posix_spawnp?|syscall|ptrace|dlopen|dlmopen"
     r"|LoadLibrary(?:Ex)?[AW]?|CreateProcess[AW]?|ShellExecute(?:Ex)?[AW]?|WinExec|TerminateProcess|ExitProcess)[ \t]*\("
-    r"|\b(?:mprotect|VirtualProtect)[ \t]*\([^;{}]{0,200}?(?:PROT_EXEC|PAGE_EXECUTE)"
+    r"|\bmemcached_flush[ \t]*\(|\b(?:mprotect|mmap|VirtualProtect|VirtualAlloc)[ \t]*\([^;{}]{0,200}?(?:PROT_EXEC|PAGE_EXECUTE)"
 )
 
 # #12170: looks a symbol, a type name or a property up at run time.

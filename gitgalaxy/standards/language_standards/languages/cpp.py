@@ -603,7 +603,8 @@ DEFINITION: dict[str, Any] = {
         # not a danger family; setjmp is the landing point, longjmp the site.
         # #12170: the C calls plus the C++ and Qt forms.
         "high_risk_execution": re.compile(
-            _C_RISK_CALLS + r"|\bstd::terminate[ \t]*\(|\bQProcess::(?:start|startDetached|execute)[ \t]*\("
+            _C_RISK_CALLS
+            + r"|\bstd::terminate[ \t]*\(|\b(?:boost::process|bp)::(?:system|child|spawn)\b|(?:\.|->)(?:flushdb|flushall)[ \t]*\(|\bQProcess::(?:start|startDetached|execute)[ \t]*\("
             r"|(?<!\w)(?:[pP]roc|[pP]rocess|m_process)(?:\.|->)(?:start|startDetached|startCommand|kill|terminate)[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
@@ -764,7 +765,7 @@ DEFINITION: dict[str, Any] = {
         # #12170: compile-time features (`decltype`, `if constexpr`) are not sites and `#define` is `macros`' (owner ruling 2026-12-26).
         "reflection_metaprogramming": re.compile(
             _C_REFLECTION_CALLS
-            + r"|\btypeid[ \t]*\(|\b(?:abi::)?__cxa_demangle[ \t]*\(|\bQMetaObject::\w{1,30}[ \t]*\(|(?:->|\.)metaObject\(\)|(?:->|\.)(?:setProperty|property)[ \t]*\([ \t]*\""
+            + r"|\btypeid[ \t]*\(|\b(?:abi::)?__cxa_demangle[ \t]*\(|\bQMetaObject::\w{1,30}[ \t]*\(|(?:->|\.)metaObject\(\)|(?:->|\.)(?:setProperty[ \t]*\(|property[ \t]*\([ \t]*\")|\bstd::stacktrace::current[ \t]*\("
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(

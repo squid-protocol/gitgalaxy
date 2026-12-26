@@ -241,7 +241,7 @@ DEFINITION: dict[str, Any] = {
         # #12170: programs run, libraries and bundles loaded, script text run.
         "high_risk_execution": re.compile(
             r"\b(?:fatalError|preconditionFailure|assertionFailure|abort|exit)\b|\bProcess\(\)|\bProcess\.run[ \t]*\(|\bNSTask\(\)|\.evaluateScript[ \t]*\("
-            r"|(?<![\w.])(?<!func )(?:_exit|dlopen|posix_spawnp?|kill|raise|syscall|system)[ \t]*\(|(?<!\w)(?:\w{0,30}[bB]undle)\.(?:load|loadAndReturnError)[ \t]*\("
+            r"|(?<![\w.])(?<!func )(?:_exit|dlopen|posix_spawnp?|kill|raise|syscall|system|popen)[ \t]*\(|\b(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?PROT_EXEC|(?<!\w)(?:\w{0,30}[bB]undle)\.(?:load|loadAndReturnError)[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
         # BUG FIX: `Data\(contentsOf:`/`write\(to:` both end on `:`

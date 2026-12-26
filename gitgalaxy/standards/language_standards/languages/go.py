@@ -237,7 +237,7 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(
             r"\b(?:os\.(?:Exit|StartProcess)|log\.(?:Fatal|Panic)(?:f|ln)?|exec\.Command(?:Context)?|plugin\.Open|runtime\.Goexit)\b|(?<!func )\bpanic\s*\("
             r"|\b(?:syscall|unix|windows)\.(?:Kill|RawSyscall\w{0,10}|Syscall\w{0,4}|Exec|ForkExec|StartProcess|Reboot|LoadLibrary|LoadDLL|NewLazyDLL|TerminateProcess)[ \t]*\("
-            r"|\b(?:syscall|unix)\.Mprotect[ \t]*\([^;{}\n]{0,120}PROT_EXEC|\.Process\.(?:Kill|Signal)[ \t]*\(|\.Flush(?:All|DB)(?:Async)?[ \t]*\("
+            r"|\b(?:syscall|unix)\.(?:Mprotect|Mmap)[ \t]*\([^;{}\n]{0,120}PROT_EXEC|\.Process\.(?:Kill|Signal)[ \t]*\(|\.Flush(?:All|DB)(?:Async)?[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
         # #8868: the filesystem calls the io contract names (os.OpenFile, WriteFile, ReadDir, the
@@ -545,7 +545,7 @@ DEFINITION: dict[str, Any] = {
         # #12170: `unsafe.` moved to `safety_bypasses` (owner ruling 2026-12-26); a `reflect.Value`'s own calls count.
         "reflection_metaprogramming": re.compile(
             r'import\s+"C"|\b(?:cgo|go:linkname)\b|\breflect\.[A-Z]\w*[ \t]*[(\[]'
-            r"|\.(?:FieldByName(?:Func)?|FieldByIndex|MethodByName|NumField|NumMethod|CallSlice|SetMapIndex)[ \t]*\(|(?<!\w)(?:v|fn|rv|rf|\w{1,30}Val(?:ue)?)\.Call[ \t]*\("
+            r"|\.(?:FieldByName(?:Func)?|FieldByIndex|MethodByName|Implements|NumField|NumMethod|CallSlice|SetMapIndex)[ \t]*\(|(?<!\w)(?:v|fn|rv|rf|\w{1,30}Val(?:ue)?)\.Call[ \t]*\("
             r"|(?<!\w)(?:v|rv|fv|elem|field|\w{1,30}(?:Val|Value|Field|Elem))\.Set(?:String|Int|Uint|Float|Bool|Bytes)?[ \t]*\(|\.Elem\(\)\.Set\w{0,8}[ \t]*\("
         ),
         # 24. import (Dependency Inclusions)

@@ -354,9 +354,9 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(
             r"\b(eval|exec|subprocess\.(?:call|Popen|run|check_call|check_output|getoutput|getstatusoutput)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|shell=True|sys\.exit|os\._exit|os\.abort)\b"
             # #8863: the builtin `exit(1)` ends the process like `sys.exit` (not `x.exit(`)
-            r"|(?<![.\w])exit(?=[ \t]*\()"
-            r"|(?<![.\w])(?<!def )(?:Popen|check_call|check_output|CDLL|PyDLL|WinDLL|quit)[ \t]*\(|\bctypes\.(?:CDLL|PyDLL|WinDLL|OleDLL)\b|\.LoadLibrary[ \t]*\("
-            r"|\bos\.(?:kill|killpg|popen|startfile|posix_spawnp?|fork|forkpty)[ \t]*\(|\brunpy\.run_(?:path|module)[ \t]*\(|\bpty\.spawn[ \t]*\("
+            r"|(?<![.\w])(?<!def )exit(?=[ \t]*\()"
+            r"|(?<![.\w])(?<!def )(?:Popen|CDLL|PyDLL|WinDLL|quit)[ \t]*\(|\bctypes\.(?:CDLL|PyDLL|WinDLL|OleDLL)\b|\.LoadLibrary[ \t]*\("
+            r"|\bos\.(?:kill|killpg|popen|startfile|posix_spawnp?|fork|forkpty)[ \t]*\(|\brunpy\.run_(?:path|module)[ \t]*\(|\bpty\.spawn[ \t]*\(|\bmmap\.mmap[ \t]*\([^;{}]{0,200}?PROT_EXEC"
             r"|\bcreate_subprocess_(?:exec|shell)[ \t]*\(|\.(?:flushall|flushdb|drop_database)[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
@@ -520,7 +520,7 @@ DEFINITION: dict[str, Any] = {
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Metaprogramming and class-level binding.
         "reflection_metaprogramming": re.compile(
-            r"__(?:getattr|setattr|del|call|new|metaclass|dict|dir|import)__|\b(?:getattr|setattr|inspect\.)\b"
+            r"__(?:getattr|setattr|subclasses|del|call|new|metaclass|dict|dir|import)__|\b(?:getattr|setattr|inspect\.)\b"
             # #9626: introspection builtins are reflection sites; a bare call only (not `o.dir(`, `def dir(`).
             # hasattr is safety's and globals() is globals', so they stay there.
             + r"|(?<![\w.])(?<!def )(?:vars|dir|delattr)[ \t]*\("

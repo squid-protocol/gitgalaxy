@@ -412,10 +412,10 @@ DEFINITION: dict[str, Any] = {
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Magic methods, reflection, and variable variables.
         "reflection_metaprogramming": re.compile(
-            r"\b(__(?:get|set|call|callStatic|invoke|destruct|clone)|Reflection(?:Class|Method|Property)|call_user_func(?:_array)?)\b|\$\$[a-zA-Z_\x80-\U0010ffff]"
+            r"\b(__(?:get|set|call|callStatic|invoke|destruct|clone)|call_user_func(?:_array)?)\b|\$\$[a-zA-Z_\x80-\U0010ffff]"
             r"|::(?:macro|mixin)[ \t]*\("
-            r"|(?<![\w>:$])(?<!function )(?:method_exists|property_exists|class_exists|function_exists|interface_exists|trait_exists|enum_exists|get_class(?:_methods|_vars)?|get_object_vars|get_parent_class|get_called_class|func_get_args?|class_implements|class_uses|constant)[ \t]*\("
-            r"|\bnew[ \t]+\\?Reflection(?:Function|Object|Enum|NamedType|Parameter|Extension|Attribute)\b|->(?:\$\w|\{[ \t]*\$)|::\$\w{1,60}[ \t]*\(|\bnew[ \t]+\$\w"
+            r"|(?<![\w>:$])(?<!function )(?:class_alias|method_exists|property_exists|class_exists|function_exists|interface_exists|trait_exists|enum_exists|get_class(?:_methods|_vars)?|get_object_vars|get_parent_class|get_called_class|func_get_args?|class_implements|class_uses|constant)[ \t]*\("
+            r"|\bnew[ \t]+\\?Reflection(?:Class|ClassConstant|Generator|Method|Property|Function|Object|Enum|NamedType|Parameter|Extension|Attribute)\b|->(?:\$\w|\{[ \t]*\$)|::\$\w{1,60}[ \t]*\(|\bnew[ \t]+\$\w"
             # #12131: adds methods to a class at run time (Laravel's Macroable)
         ),
         # 24. import (Dependency Inclusions)

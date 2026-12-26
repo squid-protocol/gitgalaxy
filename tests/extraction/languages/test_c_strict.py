@@ -131,7 +131,7 @@ _C_SIMPLE_CASES = [
     ("globals", "int global_var = 5;", "if (x == 1)"),
     ("decorators", "[[nodiscard]] int foo();", "int foo();"),
     ("scientific", "sqrt(x);", "foo(x);"),
-    ("reflection_metaprogramming", "#define MAX(a,b) ((a)>(b)?(a):(b))", "#define MAX 100"),
+    ("reflection_metaprogramming", 'void *fn = dlsym(h, "init");', "#define MAX(a,b) ((a)>(b)?(a):(b))"),
     ("import", "#include <stdio.h>", "#define FOO 1"),
     ("ownership", "// Author: Jane Doe", "// just a note"),
     ("planned_debt", "// TODO: fix this", "// done"),
@@ -361,7 +361,7 @@ def test_c_intentional_double_classification_sweep():
     - `restrict`/`alignas(...)` -> structural_boundaries (own keyword list)
       + immutability_locks (own keyword list) -- both rules intentionally
       claim these qualifiers
-    - `goto end;` -> reflection_metaprogramming only: an unconditional
+    - `goto end;` -> neither since #12170: an unconditional
       transfer is not a decision (#2822 corollary 3, the #2545 return shape)
     - `struct foo_ops ops;` -> neither (#10697: an ops table is not IoC; #11122: a type use is not a declaration)
     """
@@ -401,7 +401,7 @@ def test_c_intentional_double_classification_sweep():
 
     goto_stmt = "goto end;"
     assert not C_RULES["branch"].search(goto_stmt)
-    assert C_RULES["reflection_metaprogramming"].search(goto_stmt)
+    assert not C_RULES["reflection_metaprogramming"].search(goto_stmt)
 
     ops_struct = "struct foo_ops ops;"
     assert not C_RULES["class_start"].search(ops_struct)

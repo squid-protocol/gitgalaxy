@@ -22,12 +22,17 @@ SITES = {
         "cl = obj.getClass().getClassLoader();",
         'c = loader.loadClass("Foo");',
     ),
-    "rust": ("std::mem::transmute(x)", "macro_rules! foo {}", "UnsafeCell::new(1)"),
+    "rust": ("TypeId::of::<T>()", "macro_rules! foo {}", "quote! { fn f() {} }"),
 }
 NOT_SITES = {
     "csharp": ("using System.Reflection;", "using System.Reflection.Emit;", "void Emit(int x) {}"),
     "java": ("ClassLoader loader;", "import java.lang.ClassLoader;"),
-    "rust": ("marker: PhantomData<T>,", "use std::marker::PhantomData;"),
+    "rust": (
+        "marker: PhantomData<T>,",
+        "use std::marker::PhantomData;",
+        "UnsafeCell::new(1)",
+        "std::mem::transmute(x)",
+    ),
 }
 
 

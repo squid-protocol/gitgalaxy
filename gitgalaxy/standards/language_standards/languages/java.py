@@ -60,7 +60,8 @@ _JVM_SYNC_CALLS = (
 _JVM_RISK_CALLS = (
     r"\b(?:Runtime\.getRuntime\(\)\.(?:exec|halt|exit|load|loadLibrary)|System\.(?:exit|load|loadLibrary)|URLClassLoader\.newInstance|DefaultExecutor\(\)\.execute)[ \t]*\("
     r"|\bThread\.stop\b|\.[ \t]*(?:destroyForcibly|redefineClasses|retransformClasses|flushAll|flushDB|flushDb)[ \t]*\("
-    r"|(?:[eE]ngine|[cC]ompiledScript|[sS]hell)\w{0,20}\.[ \t]*eval(?:uate)?[ \t]*\(|(?<![\w.])(?:[pP]roc|[pP]rocess|\w{1,30}Process)\.[ \t]*destroy[ \t]*\("
+    r"|\.[ \t]*(?:downcallHandle|parseExpression)[ \t]*\(|\bSymbolLookup\.libraryLookup[ \t]*\("
+    r"|(?:[eE]ngine|[cC]ompiledScript|[sS]hell)\w{0,20}(?:\([^()\n]{0,60}\))?\.[ \t]*eval(?:uate)?[ \t]*\(|(?<![\w.])(?:[pP]roc|[pP]rocess|\w{1,30}Process)\.[ \t]*destroy[ \t]*\("
 )
 
 # #12170: raw memory is `safety_bypasses`' alone (owner ruling 2026-12-26).

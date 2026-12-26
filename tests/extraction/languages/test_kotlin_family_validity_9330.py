@@ -177,8 +177,8 @@ _FAMILY_CASES = {
     ),
     # ident_boundary: a keyword embedded in an identifier is not the construct.
     "reflection_metaprogramming": (
-        ["val c = obj.javaClass", "val k = Foo::class", "@JvmStatic fun f() {}"],
-        ["val my_javaClass_val = 1", "val javaClassName = 2"],
+        ["val c = obj.javaClass", "val k = Foo::class", "Class.forName(name)"],
+        ["@JvmStatic fun f() {}", "val my_javaClass_val = 1", "val javaClassName = 2"],
     ),
     "test_skip": (
         ["val m = mockk<Repo>()", "val s = spyK(x)", "val f = fake(1)", "@Ignore fun t() {}"],

@@ -201,6 +201,22 @@
    ]
   },
   {
+   "id": "94f460f675",
+   "op": "CON",
+   "line": 553,
+   "before": "f275_PA_RQ_AUTH_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 0, 6, false), CS);",
+   "after": "f275_PA_RQ_AUTH_DATE = Cobol.text(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 0, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "The unpacked AUTH-DATE item f275 is used only by the MOVE to PA-AUTH-ORIG-DATE PIC X(06), which keeps the first six characters, so a seventh is cut off.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "solver-unobservable",
+    "unknown-card-zero-amount"
+   ]
+  },
+  {
    "id": "11842c2e4d",
    "op": "CON",
    "line": 558,
@@ -224,6 +240,21 @@
     "retry-input-0",
     "retry-input-1",
     "retry-input-2"
+   ]
+  },
+  {
+   "id": "8e0418a770",
+   "op": "DEL",
+   "line": 701,
+   "before": "Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 129, 9, false), f291_PA_RQ_MERCHANT_ZIP, CS);",
+   "after": "/* Cobol.putText(Field.alphanumeric(s_PENDING_AUTH_REQUEST, 129, 9, false), f291_PA_RQ_MERCHANT_ZIP, CS); */",
+   "verdict": "unreachable",
+   "reason": "The changed text write is inside pack_f291_PA_RQ_MERCHANT_ZIP, and nothing in the service calls that method.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
    ]
   },
   {
@@ -411,6 +442,21 @@
    ]
   },
   {
+   "id": "8fa39a30ae",
+   "op": "CON",
+   "line": 873,
+   "before": "java.util.Map.entry(\"9990-END-ROUTINE\", 41),",
+   "after": "java.util.Map.entry(\"9990-END-ROUTINE\", 42),",
+   "verdict": "equivalent",
+   "reason": "The PARAGRAPHS number for 9990-END-ROUTINE is read only to resolve a HANDLE label; this program registers no HANDLE, it only clears them.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
+   ]
+  },
+  {
    "id": "41f0f05981",
    "op": "AOR",
    "line": 897,
@@ -582,6 +628,21 @@
    "reason": "every read of f218_MQHC_UNUSABLE_HCONN follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
    "tried": [
     "store-dominates-read"
+   ]
+  },
+  {
+   "id": "3df8040219",
+   "op": "DEL",
+   "line": 964,
+   "before": "System.arraycopy(IMAGE_s_W01_HCONN_REQUEST, 0, s_W01_HCONN_REQUEST.bytes, 0, IMAGE_s_W01_HCONN_REQUEST.length);",
+   "after": "/* System.arraycopy(IMAGE_s_W01_HCONN_REQUEST, 0, s_W01_HCONN_REQUEST.bytes, 0, IMAGE_s_W01_HCONN_REQUEST.length); */",
+   "verdict": "equivalent",
+   "reason": "The four bytes of W01-HCONN-REQUEST are all written by packing f47, set to zero before any use, ahead of every read, so their initial image is never seen.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
    ]
   },
   {
@@ -784,6 +845,21 @@
    ]
   },
   {
+   "id": "a0c77ac33c",
+   "op": "LIT",
+   "line": 1025,
+   "before": "f46_WS_IMS_PSB_SCHD_FLG = \" \";",
+   "after": "f46_WS_IMS_PSB_SCHD_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f46 is read only through the IMS-PSB-SCHD test against 'Y'; 'X' fails that test exactly as the initial blank does.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
+   ]
+  },
+  {
    "id": "b3446fbab8",
    "op": "AOR",
    "line": 1025,
@@ -845,6 +921,36 @@
    ]
   },
   {
+   "id": "ad905665be",
+   "op": "LIT",
+   "line": 1043,
+   "before": "f65_WS_PAUT_SMRY_SEG_FLG = \" \";",
+   "after": "f65_WS_PAUT_SMRY_SEG_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "f65 is read only by comparisons with 'Y' and with 'N'; an initial 'X' matches neither, the same as the blank it replaces.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
+   ]
+  },
+  {
+   "id": "45faf2d2a3",
+   "op": "DEL",
+   "line": 1046,
+   "before": "f139_MQCC_OK = 0L;",
+   "after": "/* f139_MQCC_OK = 0L; */",
+   "verdict": "equivalent",
+   "reason": "The deleted line assigns zero to the MQCC-OK constant, a long that already defaults to zero and is assigned nowhere else.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
+   ]
+  },
+  {
    "id": "3e7b1a1e53",
    "op": "LIT",
    "line": 1083,
@@ -856,6 +962,22 @@
     "retry-input-0",
     "retry-input-1",
     "retry-input-2"
+   ]
+  },
+  {
+   "id": "24f93fc8af",
+   "op": "DEL",
+   "line": 1093,
+   "before": "f186_MQGMO_BROWSE_NEXT = 32L;",
+   "after": "/* f186_MQGMO_BROWSE_NEXT = 32L; */",
+   "verdict": "equivalent",
+   "reason": "The MQGMO-BROWSE-NEXT constant is declared and given 32 but no statement reads it.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "store-dominates-read",
+    "unknown-card-zero-amount"
    ]
   },
   {
@@ -894,6 +1016,53 @@
     "get-fails-after-caller-area",
     "large-amount-declined",
     "request-stops-after-amount"
+   ]
+  },
+  {
+   "id": "6becb5de9a",
+   "op": "DEL",
+   "line": 1128,
+   "before": "f221_MQHO_UNUSABLE_HOBJ = -1L;",
+   "after": "/* f221_MQHO_UNUSABLE_HOBJ = -1L; */",
+   "verdict": "equivalent",
+   "reason": "The MQHO-UNUSABLE-HOBJ constant holding -1 has no reader anywhere in the program.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "store-dominates-read",
+    "unknown-card-zero-amount"
+   ]
+  },
+  {
+   "id": "89df68ea9d",
+   "op": "AOR",
+   "line": 1203,
+   "before": "Cobol.store(f398_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f398_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "The computed EIBTIME is stored into f398 and never read: the program has no statement that uses EIBTIME.",
+   "tried": [
+    "amount-at-account-available",
+    "eib-resp-unread",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
+   ]
+  },
+  {
+   "id": "72c00dee95",
+   "op": "ROR",
+   "line": 1204,
+   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+   "verdict": "equivalent",
+   "reason": "The switch this null test chooses for has only an empty default arm, and in CICS EIBAID always holds a byte, so no behaviour depends on the outcome.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
    ]
   },
   {
@@ -1019,6 +1188,36 @@
    ]
   },
   {
+   "id": "f9c8fa2b00",
+   "op": "LIT",
+   "line": 1489,
+   "before": "f46_WS_IMS_PSB_SCHD_FLG = \"N\";",
+   "after": "f46_WS_IMS_PSB_SCHD_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "IMS-PSB-NOT-SCHD is observed only through the test for 'Y', so storing 'X' in place of 'N' reads the same.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
+   ]
+  },
+  {
+   "id": "7fd589c734",
+   "op": "CON",
+   "line": 1505,
+   "before": "return 9;",
+   "after": "return 10;",
+   "verdict": "equivalent",
+   "reason": "2000-EXIT is entered only as the end of PERFORM 2000 THRU 2000-EXIT, where the dispatcher returns at that paragraph and discards its return number.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
+   ]
+  },
+  {
    "id": "e36dcc8bbf",
    "op": "DEL",
    "line": 1512,
@@ -1026,6 +1225,21 @@
    "after": "/* Cobol.move(BigDecimal.valueOf(f27_WS_WAIT_INTERVAL), f270_MQGMO_WAITINTERVAL, CS); */",
    "verdict": "harness-gap",
    "reason": "The deleted MOVE sets MQGMO-WAITINTERVAL, which the MQ stub does not record; a real queue manager would wait a different time."
+  },
+  {
+   "id": "6050766100",
+   "op": "CON",
+   "line": 1585,
+   "before": "f28_WS_CODE_DISPLAY = Cobol.zoned(BigDecimal.valueOf(f25_WS_COMPCODE), 9, 0, false, false, CS);",
+   "after": "f28_WS_CODE_DISPLAY = Cobol.zoned(BigDecimal.valueOf(f25_WS_COMPCODE), 10, 0, false, false, CS);",
+   "verdict": "equivalent",
+   "reason": "WS-CODE-DISPLAY receives WS-COMPCODE, a S9(9) binary with at most nine digits, and displayNumber takes nine, so a tenth zoned digit changes nothing that is shown.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
+   ]
   },
   {
    "id": "4a761b315d",
@@ -1039,6 +1253,22 @@
     "retry-input-0",
     "retry-input-1",
     "retry-input-2"
+   ]
+  },
+  {
+   "id": "03d8d07093",
+   "op": "LIT",
+   "line": 1618,
+   "before": "f63_WS_ACCT_MASTER_READ_FLG = \"Y\";",
+   "after": "f63_WS_ACCT_MASTER_READ_FLG = \"X\";",
+   "verdict": "equivalent",
+   "reason": "Each path rewrites FOUND-ACCT-IN-MSTR before testing it: a found cross-reference sets Y or N at the account read, a missing one sets N, and any other response ends the task.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-negative-amount",
+    "unknown-card-zero-amount"
    ]
   },
   {
@@ -1066,6 +1296,21 @@
    "tried": [
     "approve-then-decline-same-new-account",
     "decline-unknown-then-over-limit"
+   ]
+  },
+  {
+   "id": "1a532cca37",
+   "op": "DEL",
+   "line": 1788,
+   "before": "DetCics.put(f375_CUSTOMER_RECORD, read12.record());",
+   "after": "/* DetCics.put(f375_CUSTOMER_RECORD, read12.record()); */",
+   "verdict": "equivalent",
+   "reason": "The removed put fills the CUSTOMER-RECORD image, which no statement afterwards reads as bytes or as a field.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
    ]
   },
   {
@@ -1136,6 +1381,36 @@
    ]
   },
   {
+   "id": "aa2d9d43f0",
+   "op": "LIT",
+   "line": 1966,
+   "before": "f298_PA_RL_AUTH_RESP_REASON = \"4200\";",
+   "after": "f298_PA_RL_AUTH_RESP_REASON = \"X200\";",
+   "verdict": "unreachable",
+   "reason": "Reason 4200 is chosen only for decline reason 'A', and no statement sets that value: the program sets 'I' or leaves the blank.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
+   ]
+  },
+  {
+   "id": "69c09619e1",
+   "op": "NEG",
+   "line": 1967,
+   "before": "} else if ((isAccountClosed())) {",
+   "after": "} else if (!((isAccountClosed()))) {",
+   "verdict": "unreachable",
+   "reason": "This EVALUATE arm needs a decline that is neither not-found nor insufficient funds, but every decline sets 'I' unless the account is missing, which the first arm takes.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
+   ]
+  },
+  {
    "id": "3ddbbf8690",
    "op": "AOR",
    "line": 2044,
@@ -1162,6 +1437,36 @@
     "retry-input-0",
     "retry-input-1",
     "retry-input-2"
+   ]
+  },
+  {
+   "id": "96baa8add6",
+   "op": "CON",
+   "line": 2088,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 26, 11, 2, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 26, 12, 2, true), CS);",
+   "verdict": "equivalent",
+   "reason": "The extra digit at offset 26 only clears the sign of the byte at 31 and writes 32; the credit-limit MOVE rewrites 26 to 31 unconditionally and the next statement clears 32 again.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
+   ]
+  },
+  {
+   "id": "97b52ab0c8",
+   "op": "CON",
+   "line": 2089,
+   "before": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 32, 11, 2, true), CS);",
+   "after": "Cobol.moveFigurative(Figurative.ZEROS, Field.packed(f312_PENDING_AUTH_SUMMARY.storage(), f312_PENDING_AUTH_SUMMARY.offset() + 32, 12, 2, true), CS);",
+   "verdict": "equivalent",
+   "reason": "The extra digit at offset 32 only reaches bytes up to 38; the MOVE of the cash credit limit rewrites 32 to 37 afterwards and the following statement clears 38 again.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
    ]
   },
   {
@@ -1218,6 +1523,21 @@
    "tried": [
     "clock-with-hundredths",
     "two-new-summaries"
+   ]
+  },
+  {
+   "id": "a5f7532777",
+   "op": "CON",
+   "line": 2375,
+   "before": "return 41;",
+   "after": "return 42;",
+   "verdict": "unreachable",
+   "reason": "9500-EXIT is never entered: 9500 is only performed by itself (first and last paragraph 39) and nothing else transfers to paragraph 40.",
+   "tried": [
+    "amount-at-account-available",
+    "mqget-fails-after-a-request",
+    "nonzero-processing-code",
+    "unknown-card-zero-amount"
    ]
   }
  ]

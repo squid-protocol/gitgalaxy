@@ -38,6 +38,7 @@ SCENARIOS = [
     "clock-with-hundredths",
     "typed-commarea-entry", "short-request", "full-then-short-request", "start-data-too-long",
     "new-summaries-after-declined", "ends-after-merchant-id",
+    "amount-at-account-available", "nonzero-processing-code", "mqget-fails-after-a-request",
 ]  # fmt: skip
 
 

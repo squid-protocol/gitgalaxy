@@ -78,6 +78,10 @@ class LiftViolation(Exception):
 # #5119 (X56): the CALLs det/bll.py lowers OS/VS COBOL's chained storage areas to (`MOVE cell TO fullword`, `MOVE fullword TO
 # cell`, a record re-addressed at a paragraph name); the oracle's stub (ggcics.c) has the first two, and sees SET ADDRESS OF
 BLL_CALLS = ("GGCBLLP", "GGCBLLG", "GGCBLLR")
+# where an I/O statement's own lines end and its phrases begin (io_phrases; after_statement removes it)
+IO_DONE = "\x00IO-DONE\x00"
+# Java that leaves the method or the loop around it
+_TRANSFER = re.compile(r"\b(?:return|throw|break|continue)\b|\bjump\(")
 
 
 def jname(cobol: str) -> str:
@@ -1385,10 +1389,16 @@ class Gen:
         A written group's typed number is unpacked exactly only where the write provably leaves a number
         (digit_written): elsewhere the bytes may be no number (MOVE SPACES), and a statement with phrases of its own
         runs them before the unpack: both are violations -- those items stay byte storage. A write that can transfer control (return, throw, jump, break, continue) is wrapped in try / finally
-        so every exit leaves the typed fields as the bytes are (#10822)."""
+        so every exit leaves the typed fields as the bytes are (#10822).
+        An I/O statement's own transfers (status, record, INTO) are done before its phrases, where io_phrases leaves
+        IO_DONE: the unpack goes there, so its phrases read and write typed fields like any later statement."""
         link, self.link_written = self.link_written, None
         if self.view_need or self.view_release:
             lines = self.view_switches(s, lines, ind)
+        head = None  # the lines of an I/O statement that run before its phrases
+        if IO_DONE in lines:  # (a nested statement's own marker is gone: it was emitted through here)
+            done = lines.index(IO_DONE)
+            head, lines = lines[:done], [*lines[:done], *lines[done + 1 :]]
         if not self.touched:
             return lines
         compound = s.kind in self.COMPOUND
@@ -1420,12 +1430,19 @@ class Gen:
         written = [self.synced[t] for t, w in self.touched.items() if w and not compound]
         if not written:
             return out
-        code = [ln for ln in [*lines, *moved] if not ln.lstrip().startswith("//")]  # (the COBOL comments say RETURN)
-        transfers = any(re.search(r"\b(?:return|throw|break|continue)\b|\bjump\(", ln) for ln in code)
+
+        def leaves(part: list[str]) -> bool:  # (the COBOL comments say RETURN)
+            return any(_TRANSFER.search(ln) for ln in part if not ln.lstrip().startswith("//"))
+
+        # An abend the statement raises itself (no FILE STATUS) keeps the unpack at the end, as before.
+        split = None
+        if head is not None and not leaves([*head, *moved]):
+            split = len(head) + len(before)  # (the packs went in ahead of the head's lines)
+        transfers = split is None and leaves([*lines, *moved])
         # A statement with phrases of its own (READ ... INVALID KEY / AT END, ON SIZE ERROR, ON OVERFLOW ...) runs
         # them before its end -- before the unpack: they would read stale typed fields, and the unpack would undo
-        # their own typed writes. Its written groups keep byte storage.
-        nested = bool(s.body or s.orelse or any(s.phrases.values()))
+        # their own typed writes. Its written groups keep byte storage. (An I/O statement split at IO_DONE is not one.)
+        nested = split is None and bool(s.body or s.orelse or any(s.phrases.values()))
         unpacks = []
         for grp in written:
             exact = set() if nested else self.digit_written(s, grp) | self.link_kept(grp, link)
@@ -1435,6 +1452,8 @@ class Gen:
                 if id(x) in self.lifted and (nested or (self.lifted[id(x)] == "NUM" and id(x) not in exact)):
                     self.violate(x)
             unpacks.append(f"unpack_{self.ids[id(grp)]}();")
+        if split is not None:
+            return [*out[:split], *(f"{ind}{u}" for u in unpacks), *out[split:]]
         if not transfers or nested:
             return [*out, *(f"{ind}{u}" for u in unpacks)]
         start = at + len(before)  # (the comment and the packs stay before the try)
@@ -5580,7 +5599,14 @@ class Gen:
     def status(self, fd: FileDef, st: str, ind: str) -> list[str]:
         if fd.status is None:
             return []
-        return [ind + self.move_text(st, E.Ref(fd.status[0], fd.status[1:]))]
+        target = E.Ref(fd.status[0], fd.status[1:])
+        lt = self.lift(target)
+        # #10822: a typed text item of its own takes the status as it is. A group member goes through the bytes: the
+        # group's unpack after this statement would put the packed value back over a typed store.
+        if lt is not None and lt[0] == "X" and lt[2].parent is None:
+            _, name, it = lt
+            return [f"{ind}{name} = {st};" if it.size == 2 else f"{ind}{name} = Cobol.fit({st}, {it.size});"]
+        return [ind + self.move_text(st, target)]
 
     def unhandled_io(self, fd: FileDef, s: S.Stmt, st: str, ind: str, at_end: tuple, invalid: tuple) -> list[str]:
         """A READ / WRITE / REWRITE that fails on a file with no FILE STATUS, no phrase for that condition and no
@@ -5624,7 +5650,7 @@ class Gen:
                 *self.block(s.phrases["NOT-INVALID-KEY"], ind + "    "),
                 f"{ind}}}",
             ]
-        return out
+        return [IO_DONE, *out] if out else out
 
     def tmpname(self, base: str) -> str:
         self.tmp += 1

@@ -321,7 +321,9 @@ jobs:
         # #5162: the weights this part balanced by, kept beside its times (test-times-part-N) to compare actual/weight per part
         run: |
           cp durations-cache/test_durations.json .test_durations
-          cp durations-cache/test_durations.json "$RUNNER_TEMP/restored-durations-part-${{ matrix.group }}.json"
+          cp durations-cache/test_durations.json "$RUNNER_TEMP/restored-durations-part-${MATRIX_GROUP}.json"
+        env:
+          MATRIX_GROUP: ${{ matrix.group }}
 
       - name: Entry point --help - Core Engine
         if: matrix.group == 1
@@ -410,7 +412,9 @@ jobs:
       # #5166 part B: the per-test time gate (a test over 10 s needs a slow marker or a baseline entry; a baselined one
       # fails over 2x). Part of this required job, so it always reports; the suite total is the suite-time job's.
       - name: Per-test time ratchet (#5166)
-        run: python tests/tools/time_ratchet.py check --times "$RUNNER_TEMP/times-part-${{ matrix.group }}.json"
+        run: python tests/tools/time_ratchet.py check --times "$RUNNER_TEMP/times-part-${MATRIX_GROUP}.json"
+        env:
+          MATRIX_GROUP: ${{ matrix.group }}
 
       - name: Upload this part's test times (#5166)
         # hashFiles() only sees the workspace, and runner.temp is outside it: it was always '' and the upload never ran (#5178)
@@ -431,8 +435,10 @@ jobs:
       - name: Keep this part's durations, wall-calibrated (nightly, #4847, #5133)
         if: github.event_name == 'schedule' && success()
         run: |
-          python3 tests/tools/calibrate_test_durations.py .test_durations "$RUNNER_TEMP/durations-part-${{ matrix.group }}.json" \
-            --wall "$(cat "$RUNNER_TEMP/pytest-wall-part-${{ matrix.group }}.txt")"
+          python3 tests/tools/calibrate_test_durations.py .test_durations "$RUNNER_TEMP/durations-part-${MATRIX_GROUP}.json" \
+            --wall "$(cat "$RUNNER_TEMP/pytest-wall-part-${MATRIX_GROUP}.txt")"
+        env:
+          MATRIX_GROUP: ${{ matrix.group }}
 
       - name: Upload this part's durations (nightly, #4847)
         if: github.event_name == 'schedule' && success()

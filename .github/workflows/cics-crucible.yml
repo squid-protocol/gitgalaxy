@@ -209,7 +209,7 @@ jobs:
 
       - name: Load or build the oracle image, and check it against its pin (#4309)
         run: |
-          if [ "${{ steps.image.outputs.cache-hit }}" = "true" ]; then
+          if [ "${STEPS_IMAGE_OUTPUTS_CACHE_HIT}" = "true" ]; then
             docker load -i "$RUNNER_TEMP/gnucobol-image.tar"
           else
             docker build -q -t gitgalaxy-gnucobol:3 -f gitgalaxy/tests/equivalence/gnucobol.Dockerfile gitgalaxy/tests/equivalence
@@ -217,14 +217,18 @@ jobs:
           fi
           python gitgalaxy/tests/tools/equivalence_oracle.py --strict
           echo "GITGALAXY_ORACLE_PREBUILT=1" >> "$GITHUB_ENV"  # the harness need not rebuild it per proof
+        env:
+          STEPS_IMAGE_OUTPUTS_CACHE_HIT: ${{ steps.image.outputs.cache-hit }}
 
       - name: Measure this shard against the ledgers cut to its cases
         env:
           GITGALAXY_ORACLE_STRICT: "1"
+          MATRIX_SHARD: ${{ matrix.shard }}
+          MATRIX_TOTAL: ${{ matrix.total }}
         run: |
           cd gitgalaxy
           # #5882: four cases at once, one per vCPU (results and log the same as one at a time)
-          python tests/tools/cics_crucible.py --crucible ../cics-crucible --shard ${{ matrix.shard }}/${{ matrix.total }} --jobs 4 --ci --out "$RUNNER_TEMP/cics_crucible"
+          python tests/tools/cics_crucible.py --crucible ../cics-crucible --shard "${MATRIX_SHARD}/${MATRIX_TOTAL}" --jobs 4 --ci --out "$RUNNER_TEMP/cics_crucible"
 
       - name: Upload this shard's results
         if: always()
@@ -342,7 +346,7 @@ jobs:
 
       - name: Load or build the oracle image, and check it against its pin (#4309)
         run: |
-          if [ "${{ steps.image.outputs.cache-hit }}" = "true" ]; then
+          if [ "${STEPS_IMAGE_OUTPUTS_CACHE_HIT}" = "true" ]; then
             docker load -i "$RUNNER_TEMP/gnucobol-image.tar"
           else
             docker build -q -t gitgalaxy-gnucobol:3 -f gitgalaxy/tests/equivalence/gnucobol.Dockerfile gitgalaxy/tests/equivalence
@@ -350,6 +354,8 @@ jobs:
           fi
           python gitgalaxy/tests/tools/equivalence_oracle.py --strict
           echo "GITGALAXY_ORACLE_PREBUILT=1" >> "$GITHUB_ENV"  # the harness need not rebuild it per proof
+        env:
+          STEPS_IMAGE_OUTPUTS_CACHE_HIT: ${{ steps.image.outputs.cache-hit }}
 
       - name: The runner's own tests (the fixture end to end)
         env:

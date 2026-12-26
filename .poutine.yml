@@ -1,0 +1,10 @@
+# poutine configuration (read through Muninn's poutine scanner). A skip entry applies where every key in it matches.
+skip:
+  # skaldlab (muninn.yml) and our own fork squid-protocol/create-pull-request (the other three) are not Marketplace
+  # "verified creators". Each is pinned to a commit. A new workflow using an unverified action is still reported.
+  - rule: github_action_from_unverified_creator_used
+    path:
+      - .github/workflows/evidence-refresh.yml
+      - .github/workflows/family-validity-refresh.yml
+      - .github/workflows/muninn.yml
+      - .github/workflows/release-crucible-archive.yml

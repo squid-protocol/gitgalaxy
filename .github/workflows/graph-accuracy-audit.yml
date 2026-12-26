@@ -272,15 +272,18 @@ jobs:
           # The crucible pin is tests/crucible_pins.toml (one source; a fork PR reads it too).
           # #6501: each corpus only for the gates that read it
           import_pid=
-          if [ "${{ steps.sel.outputs.import_corpus }}" = true ]; then
+          if [ "${STEPS_SEL_OUTPUTS_IMPORT_CORPUS}" = true ]; then
             (cd gitgalaxy && python tests/tools/import_graph_accuracy.py --fetch-only) &
             import_pid=$!
           fi
-          if [ "${{ steps.sel.outputs.crucible }}" = true ]; then
+          if [ "${STEPS_SEL_OUTPUTS_CRUCIBLE}" = true ]; then
             ref=$(python3 gitgalaxy/tests/tools/crucible_pins.py get language)
             gitgalaxy/tests/tools/ci_retry.sh 4 10 -- bash -c 'rm -rf language-crucible && git clone --branch "$1" --depth 1 https://github.com/squid-protocol/language-crucible.git language-crucible' _ "$ref"
           fi
           if [ -n "$import_pid" ]; then wait "$import_pid"; fi
+        env:
+          STEPS_SEL_OUTPUTS_IMPORT_CORPUS: ${{ steps.sel.outputs.import_corpus }}
+          STEPS_SEL_OUTPUTS_CRUCIBLE: ${{ steps.sel.outputs.crucible }}
 
       # Four lanes balance the measured gate times (#5501; the lane comment below has the figures): span anchoring is the longest gate, so it runs as
       # two --shard scans whose merge is the one baseline gate (a shard is a partial measurement and refuses
@@ -291,7 +294,7 @@ jobs:
         run: |
           cd gitgalaxy
           mkdir -p "$RUNNER_TEMP/gaa"
-          GATES='${{ steps.sel.outputs.gates }}'  # #6501: ",a,b," from the plan; a gate not in it does not run
+          GATES="${STEPS_SEL_OUTPUTS_GATES}"  # #6501: ",a,b," from the plan; a gate not in it does not run
           want() { case "$GATES" in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
           run_gate() {  # run_gate <name> <command...>: log per gate, one "FAIL name" line on failure
             name=$1; shift
@@ -348,6 +351,8 @@ jobs:
             cat "$RUNNER_TEMP/gaa/failed"
             exit 1
           fi
+        env:
+          STEPS_SEL_OUTPUTS_GATES: ${{ steps.sel.outputs.gates }}
 
       # #6675: main only (a PR's save is scoped to its ref, which nothing else reads); only on a miss
       - name: Save scip-java and Maven dependencies to the cache

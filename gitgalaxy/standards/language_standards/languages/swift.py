@@ -19,6 +19,7 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .c import _C_SYNC_CALLS
 
 # Switch `case` patterns (`case .doNotRetryWithError(let err):`, `case let .resumeData(d):`)
 # bind associated values rather than invoking calls (C3); `where` guard expressions keep their calls.
@@ -536,13 +537,26 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"<<|>>|\^|(?<![=!])~|<<=|>>=|\^="),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(mutex|lock|synchronized|Semaphore|OSAllocatedUnfairLock|MainActor|distributed)\b",
-            re.I,
+            # #12170: calls, regions and actor isolation; a lock type and a lock being created are not sites (owner ruling 2026-12-26). `.wait()` is
+            # also a DispatchGroup's (`concurrency`), so it needs a semaphore or condition's name; an atomic call names its `ordering:`.
+            r"\.[ \t]*(?:lock|unlock|signal|broadcast)[ \t]*\([ \t]*\)|\.[ \t]*(?:withLock|withLockUnchecked|withLockIfAvailable)\b|\.sync[ \t]*(?:\{|\([ \t]*(?:execute|flags)\b)"
+            + r"|\bobjc_sync_(?:enter|exit)[ \t]*\(|\bos_unfair_lock_(?:try|un)?lock[ \t]*\(|(?:[sS]em(?:aphore)?|[cC]ond(?:ition)?)\w*\.[ \t]*wait[ \t]*\("
+            + r"|\.[ \t]*(?:load|store|exchange|compareExchange|weakCompareExchange|wrapping\w+|bitwise\w+)[ \t]*\((?:[^();]|\([^();]{0,80}\)){0,200}\b[oO]rdering:"
+            + r"|@MainActor\b|\bMainActor\.run\b|\bdistributed[ \t]+actor\b"
+            + r"|"
+            + _C_SYNC_CALLS
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": None,  # #2772 C1: `let` is swift's ordinary binding declaration (the rust/swift inversion this contract exists to fix); swift has no added data-lock form. Stated absence.
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(deinit|close|free|dispose|shutdown|removeAll)\b\s*\(|\.deallocate[ \t]*\("),
+        "cleanup": re.compile(
+            # #12170: `defer {` opens a teardown region (one that only unlocks is sync_locks', one that holds a close is that close's one site, as
+            # in Go); file removal; timers and sessions invalidated. `func close()` declares. `.removeAll()` empties a live collection (C5b).
+            r"(?<!func )\b(?:deinit|close|closeFile|fclose|free|dispose|shutdown|unlink|rmdir|closedir)\b\s*\(|\.(?:deallocate|deinitialize|removeItem|removeObserver)[ \t]*\("
+            r"|\bdefer[ \t\n]*\{(?![^{}]{0,300}\b(?:unlock|signal|close|closeFile|fclose|free|unlink|deallocate|deinitialize|removeItem|invalidate)[ \t]*\()"
+            r"|\.(?:invalidate|invalidateAndCancel|finishTasksAndInvalidate|release)[ \t]*\([ \t]*\)|\b(?:UserDefaults\.standard|(?:userD|d)efaults)\.remove(?:Object|PersistentDomain)[ \t]*\("
+            r"|(?:[tT]imer|[sS]ubscription|[cC]ancellable)\w*\??\.cancel[ \t]*\("
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|fileprivate|internal)\b"),
         # 48. listeners (Event Listeners / Observers)

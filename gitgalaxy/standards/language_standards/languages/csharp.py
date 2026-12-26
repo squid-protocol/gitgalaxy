@@ -793,8 +793,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(mutex|lock|Monitor|Semaphore|Interlocked|SpinLock|ReaderWriterLockSlim)\b",
-            re.I,
+            # #12170: the `lock` statement and the acquire / release / wait / signal calls; a lock type or a lock being created is not a site
+            # (owner ruling 2026-12-26). `.Wait()` is also a Task's (`concurrency`), so it needs a lock or event's name.
+            r"\block[ \t\n]*\(|\b(?:Monitor|Interlocked)\.\w+[ \t]*\(|\bVolatile\.(?:Read|Write)[ \t]*\(|\bWaitHandle\.\w+[ \t]*\(|\bMethodImplOptions\.Synchronized\b"
+            r"|\.[ \t]*(?:WaitOne|WaitAsync|Release|ReleaseMutex|(?:Try)?Enter\w*Lock|Exit\w*Lock|EnterScope|AcquireReaderLock|AcquireWriterLock|SignalAndWait|Signal)[ \t]*\("
+            r"|(?i:gate|sem|semaphore|slim|lock|event|signal|latch|barrier|countdown|throttler?|mutex)\w{0,10}\.(?:Wait|Set|Reset|TryEnter)[ \t]*\("
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
@@ -807,8 +810,12 @@ DEFINITION: dict[str, Any] = {
         # (`.Dispose()`, `.Close()`), so the realistic form never
         # matched at all; only a non-idiomatic lowercase call would.
         "cleanup": re.compile(
-            r"\b(?<!void )(dispose|close|free|delete|GC\.Collect|GC\.SuppressFinalize)\b\s*\(", re.I
-        ),  # #2888 C1: `public void Dispose()` declares the routine
+            # #12170: `using (..)` / `using var x = ..` and `finally {` open a teardown region (`using X = A.B;` is an alias directive: one name
+            # before the `=`). `void Dispose()` / `ValueTask DisposeAsync()` declare the routine (#2888 C1).
+            r"(?i:(?<!void )(?<!task )\b(?:dispose|disposeasync|close|closeasync|free|delete|shutdown|GC\.Collect|GC\.SuppressFinalize)\b\s*\()"
+            r"|\busing[ \t]*\(|\busing[ \t]+[\w.]{1,80}(?:<[^;=\n]{0,120}>)?\??[ \t]+\w+[ \t]*=|\bfinally[ \t\r\n]*\{"
+            r"|\bMarshal\.(?:Free\w+|ReleaseComObject)[ \t]*\(|\.Shared\.Return[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w*\.Unsubscribe[ \t]*\("
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected|internal|file)\b"),
         # 48. listeners (Event Listeners / Observers)

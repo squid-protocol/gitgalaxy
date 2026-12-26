@@ -30,6 +30,8 @@ from .javascript import (
     _JS_CONVERSION_CALL,
     _JS_NOT_MEMBER,
     _JS_PARAMS,
+    _JS_RELEASE_CALLS,
+    _JS_SYNC_CALLS,
     _LVALUE,
     _NAME,
     _js_calls_out_pre_shield,
@@ -1186,17 +1188,16 @@ DEFINITION: dict[str, Any] = {
             r"(?=[ \t]+(?!(?:null|undefined|void|never|unknown|any|string|number|boolean|object|bigint|symbol|true|false)\b)[\w(~!$])"
         ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(
-            r"\b(mutex|lock|synchronized|Semaphore|Atomics\.lock|Atomics\.wait)\b",
-            re.I,
-        ),
+        "sync_locks": re.compile(_JS_SYNC_CALLS),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"\breadonly\b|\bObject\.(?:freeze|seal)\b|\bas[ \t]+const\b"
         ),  # #2772 C1: `const` is the ordinary binding; `readonly`, `as const` and the runtime lock calls are the added forms
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            r"\b(?:clearTimeout|clearInterval|removeEventListener)\s*\(|\b(?<!function )(?:dispose|close|destroy)\s*\((?!\s*\)\s*(?::|\{))"
+            _JS_RELEASE_CALLS + r"|\b(?<!function )(?:dispose|close(?:Sync)?|destroy)\s*\((?!\s*\)\s*(?::|\{))"
+            r"|(?<!function )\b(?:unlink(?:Sync)?|rmdir(?:Sync)?|rmSync)\s*\((?![^()\n]*\)[ \t]*[:{])",
+            re.M,
         ),  # #2888 C1: `dispose(): void;` / `dispose() {` declare; C5: .delete( is state_mutation\'s (#2765)
         # 47. encapsulation (Private Scope: private/static/_name)
         # `#` needed its own un-bounded branch: \b#\b can only match when

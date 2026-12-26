@@ -131,7 +131,7 @@ DEFINITION: dict[str, Any] = {
         # declaration -- class_start excludes it below). The FINAL lookahead is
         # bounded to the statement's first physical line.
         "structural_boundaries": re.compile(
-            _STMT + r"(?:END|TITLE|PRINT|EJECT|SPACE)\b" r"|" + _STMT + r"DFHMSD\b(?=[^\n]{0,200}\bTYPE=FINAL\b)",
+            _STMT + r"(?:END|TITLE|PRINT|EJECT|SPACE)\b|" + _STMT + r"DFHMSD\b(?=[^\n]{0,200}\bTYPE=FINAL\b)",
             re.M | re.I,
         ),
         # func_start: the map -- `name DFHMDI` opens the named unit a program

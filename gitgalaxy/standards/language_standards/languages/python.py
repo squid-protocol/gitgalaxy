@@ -666,7 +666,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(?:Lock|RLock|Semaphore|BoundedSemaphore|Condition)[ \t]*\(|\.acquire[ \t]*\(|\.release[ \t]*\([ \t]*\)"
+            # #12170: acquire / release, `with <lock>:`, a file lock, and waiting on or signalling a condition, event or barrier. Creating a lock is
+            # not a site (owner ruling 2026-12-26). `.wait(` is also a process's, so it needs the primitive's name; `with block:` is not a lock.
+            r"(?<![pP]ool)\.acquire[ \t]*\(|\.release[ \t]*\([ \t]*\)|\bfcntl\.(?:flock|lockf)[ \t]*\(|\.notify_all[ \t]*\("
+            r"|\bwith[ \t]+(?:[\w.]{0,100}[._])?(?:r?lock|mutex|sem|semaphore|cond|condition|\w{0,60}(?:Lock|Mutex|Semaphore|Condition))\d{0,3}(?:_\w{1,40})?(?:\[[^\]\n]{0,80}\]|\([^()\n]{0,120}\))?[ \t]*(?:[:,]|as\b)"
+            r"|(?:[eE]vent|[cC]ond(?:ition)?|[bB]arrier|[lL]atch|\bcv|_cv|not_empty|not_full)\w{0,20}\.(?:wait|wait_for|notify)[ \t]*\(|[eE]vent\w{0,20}\.set[ \t]*\([ \t]*\)"
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # #11125: the frozen types count at their call, not as a type name (`x: frozenset[str]`, `isinstance(x, frozenset)`).

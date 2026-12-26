@@ -558,7 +558,11 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"\b(mutex|lock|synchronized|Semaphore|flock|sem_acquire)\b", re.I),
+        "sync_locks": re.compile(
+            # #12170: call form; `LockInterface` as a type and a lock being created (`sem_get`) are not sites (owner ruling 2026-12-26).
+            r"\b(?:flock|sem_acquire|sem_release|apcu_cas)[ \t]*\(|->[ \t]*(?:lock|unlock|trylock|tryLock|acquire|acquireRead|synchronized)[ \t]*\("
+            r"|(?:[lL]ock|[mM]utex|[sS]em(?:aphore)?)\w*->[ \t]*(?:release|block)[ \t]*\(|\bCache::lock[ \t]*\([^()\n]{0,120}\)[ \t\n]*->"
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # #11125: `final` on a class or method locks a hierarchy, not data (C2); `define(..)` is the runtime constant call.
         "immutability_locks": re.compile(
@@ -567,7 +571,14 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w$])(?<!->)(?<!::)(?<!function )define[ \t]*\("
         ),
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(unset|fclose|mysql_close|mysqli_close|PDO::null|dispose|cleanup)\b\s*\("),
+        "cleanup": re.compile(
+            # #12170: `finally {`, file and directory removal, and the extension close calls. `unset($a[$k])` takes an entry out of a live array,
+            # which is state_mutation's (contract C5b); `unset($x)` destroys the variable. `function close(` declares.
+            r"(?<!function )(?<!->)(?<!::)\b(?:fclose|pclose|proc_close|closedir|gzclose|bzclose|unlink|rmdir|imagedestroy|session_destroy|session_unset|gc_collect_cycles"
+            r"|shm_detach|shm_remove|shmop_delete|sem_remove|dispose|cleanup|(?:mysql|mysqli|curl|curl_multi|curl_share|finfo|socket|stream_socket|ftp|pg|oci|odbc|sqlite|ldap|imap)_close"
+            r"|\w{1,30}_free(?:_result)?|unset(?=[ \t\n]*\((?![ \t\n]*\$\w{1,80}(?:(?:->|::\$?)\w{1,80}){0,6}[ \t]*\[)))\b\s*\("
+            r"|->[ \t]*(?:close|closeCursor|disconnect|free|free_result|dispose|cleanup)[ \t]*\(|\bfinally[ \t\r\n]*\{|\b(?:File|Storage)::delete(?:Directory)?[ \t]*\("
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: `internal` removed -- not a php keyword (matched prose/identifiers).
         "encapsulation": re.compile(r"\b(private|protected)\b"),

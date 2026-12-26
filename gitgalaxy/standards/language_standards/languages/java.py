@@ -47,6 +47,15 @@ _JAVA_OPEN_CASE_LABEL = (
 )
 
 
+# #9769 / #9771: an atomic read-modify-write call, and a lock / unlock / acquire / release call. Shared with Kotlin.
+# #12170 (owner ruling 2026-12-26): signalling a condition or latch counts too. `notify(id, n)` with arguments is a UI notification.
+_JVM_SYNC_CALLS = (
+    r"\.[ \t]*(?:lock|unlock|tryLock|lockInterruptibly|acquire|acquireUninterruptibly|tryAcquire)[ \t]*\("
+    r"|\.[ \t]*(?:incrementAndGet|decrementAndGet|getAndIncrement|getAndDecrement|addAndGet|getAndAdd|getAndSet|compareAndSet"
+    r"|weakCompareAndSet\w*|compareAndExchange\w*|updateAndGet|getAndUpdate|accumulateAndGet|getAndAccumulate)[ \t]*\("
+    r"|\.[ \t]*(?:signal|signalAll|countDown)[ \t]*\([ \t]*\)|(?<!void )\bnotify(?:All)?[ \t]*\([ \t]*\)"
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Java 25 (Project Loom, Panama, Amber) / Spring Boot 3.4+",
@@ -772,12 +781,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            # #9769 / #9771: a `synchronized` region or method, a lock / unlock / acquire / release call and an atomic read-modify-write call, in call
-            # form. A variable or type named `lock` / `ReentrantLock` / `Semaphore`, and a method DECLARED `lock()` (a Door's own), are not primitives.
-            r"\bsynchronized\b"
-            r"|\.[ \t]*(?:lock|unlock|tryLock|lockInterruptibly|acquire|acquireUninterruptibly|tryAcquire|release)[ \t]*\("
-            r"|\.[ \t]*(?:incrementAndGet|decrementAndGet|getAndIncrement|getAndDecrement|addAndGet|getAndAdd|getAndSet|compareAndSet"
-            r"|weakCompareAndSet\w*|compareAndExchange\w*|updateAndGet|getAndUpdate|accumulateAndGet|getAndAccumulate)[ \t]*\("
+            r"\bsynchronized\b|\.[ \t]*(?:release|await|arriveAndAwaitAdvance)[ \t]*\(|(?<![\w.])(?:this\.wait[ \t]*\(|wait[ \t]*\([ \t]*\))|(?:[lL]ock|[mM]onitor|[qQ]ueue|[mM]utex)\w*\.wait[ \t]*\(|"
+            + _JVM_SYNC_CALLS
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # #11125 C2: `final class` / `record` and a `final` method lock a hierarchy, not a binding or value.
@@ -789,14 +794,15 @@ DEFINITION: dict[str, Any] = {
         ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            r"\b(?<!void )(close|dispose|shutdown|free|release|cleaner\.register)\b\s*\("
             # #9785 (owner ruling): the opener of a guaranteed-teardown region -- the `try (` of a try-with-resources and `finally`.
-            # #9787: removal of an entry from a live container (`m.remove(k)`, `l.clear()`, `it.remove()`; a METHOD DECLARED `remove` has no dot).
             # #9788: removal of external state (`Files.delete`, `Files.deleteIfExists`, `file.delete()`, `deleteOnExit`).
+            # #12170: taking an entry out of a live collection (`m.remove(k)`, `l.clear()`) is state_mutation's (contract C5b, owner 2026-12-02).
+            r"\b(?<!void )(close|dispose|shutdown|free|release|cleaner\.register)\b\s*\("
             r"|\btry[ \t\n]*\(|\bfinally\b"
-            r"|\.[ \t]*(?:remove|removeAll|removeIf|removeFirst|removeLast|removeFirstOccurrence|clear)[ \t]*\("
+            r"|\.[ \t]*(?:shutdownNow|shutdownInput|shutdownOutput|disconnect)[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w*\??\.[ \t]*(?:cancel|unsubscribe)[ \t]*\("
             r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*delete[ \t]*\([ \t]*\)|\.[ \t]*deleteOnExit[ \t]*\("
-        ),  # #2888 C1: `void close(ApplicationContext c) {` declares
+            r"|\bFileUtils\.(?:deleteDirectory|deleteQuietly|forceDelete)[ \t]*\("
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: `internal` removed -- not a java keyword (matched prose/identifiers).
         # protected counts under the public-surface comparator: a protected member is

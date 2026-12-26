@@ -731,6 +731,10 @@ DEFINITION: dict[str, Any] = {
             # (`c.hits.Add(1)`) are read by core/go_bound_calls.py from the receiver's declared type.
             # #12132: `sync.Pool` is an object cache, not a lock.
             r"\.(?:Lock|Unlock|RLock|RUnlock|TryLock|TryRLock)[ \t]*\(|\batomic\.[A-Z]\w*[ \t]*\(|\bsync\.Map\b"
+            # #12170 (owner ruling 2026-12-26): run-once, condition and semaphore calls. `Do` / `Wait` / `Release` have other
+            # meanings (http.Client, WaitGroup), so they need the primitive's name.
+            r"|[oO]nce\w*\.Do[ 	]*\(|[cC]ond\w*\.Wait[ 	]*\(|\.(?:Broadcast|Signal)[ 	]*\([ 	]*\)"
+            r"|[sS]em(?:aphore)?\w*\.(?:Acquire|TryAcquire|Release)[ 	]*\("
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\bconst\b"),
@@ -751,7 +755,7 @@ DEFINITION: dict[str, Any] = {
             r"(?:[ \t]+[\w.]*\.(?:Close|Stop|Cleanup)[ \t]*\()?"
             r"|(?<!func )(?<!\) )\b(?:Close|Stop|Cleanup)\b[ \t\n]*\("
             r"|(?<![\w.])(?<!func )(?:close|clear)[ \t]*\("
-            r"|\bos\.Remove(?:All)?\b|\bsyscall\.(?:Unlink|Unlinkat|Rmdir)\b"
+            r"|\bos\.Remove(?:All)?\b|\bsyscall\.(?:Unlink|Unlinkat|Rmdir)\b|\.Shutdown[ \t]*\("
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Unexported identifiers (lowercase) in Go are private/internal.

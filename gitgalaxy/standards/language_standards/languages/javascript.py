@@ -112,6 +112,21 @@ _LVALUE = (
     r"(?:!?(?:\??\." + _NAME + r"|\[[^\]\n]{0,80}\])|\([^()\n]{0,120}\)(?=!?[.\[]))*"
 )
 
+# #12170: Web Locks, `Atomics` and the lock libraries' calls; a variable or type named `lock` / `mutex` and one being created are not
+# sites (owner ruling 2026-12-26). `release()` is what `await mutex.acquire()` returns. Shared with TypeScript.
+_JS_SYNC_CALLS = (
+    r"\bAtomics\.(?!isLockFree\b)\w+[ \t]*\(|\bnavigator\.locks\.request[ \t]*\(|\.[ \t]*(?:lock|unlock|tryLock|runExclusive|waitForUnlock)[ \t]*\("
+    r"|(?:[lL]ock|[mM]utex|[sS]em(?:aphore)?)\w*\.(?:acquire|tryAcquire|release)[ \t]*\(|(?<![\w.$])(?<!function )release[ \t]*\([ \t]*\)(?![ \t]*[:{])"
+)
+
+# #12170: releases that name their resource: timers and frames, an observer or connection, an object URL, browser storage, a subscription
+# and a `using` declaration. Aborting a request only stops work (owner ruling 2026-12-26). Shared with TypeScript.
+_JS_RELEASE_CALLS = (
+    r"\b(?:clearTimeout|clearInterval|clearImmediate|cancelAnimationFrame|cancelIdleCallback|removeEventListener)\s*\("
+    r"|\.[ \t]*(?:disconnect|unsubscribe|removeListener|removeAllListeners)[ \t]*\(|\bURL\.revokeObjectURL[ \t]*\(|\b(?:local|session)Storage\.(?:removeItem|clear)[ \t]*\("
+    r"|^[ \t]*(?:await[ \t]+)?using[ \t]+[\w$]+[ \t]*=|\bfinally\b|\b(?:fs|fsp|fse|promises)\.(?:rm|remove)\s*\("
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "ES2025 / React 19 / Node 22+",
@@ -743,21 +758,17 @@ DEFINITION: dict[str, Any] = {
             r"|(?m:^)[ \t]*(?:\|(?![|=])|&(?![&=]))(?=[ \t]*[(\d~])"
         ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(
-            r"\b(mutex|lock|synchronized|Semaphore|Atomics\.lock|Atomics\.wait)\b",
-            re.I,
-        ),
+        "sync_locks": re.compile(_JS_SYNC_CALLS),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"\bObject\.(?:freeze|seal)\b"
         ),  # #2772 C1: `const` is the ordinary binding declaration; the runtime lock calls are the sites
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            r"\b(?:clearTimeout|clearInterval|removeEventListener)\s*\(|\b(?<!function )(?:dispose|close(?:Sync)?|destroy)\s*\((?!\s*\)\s*(?::|\{))"
+            _JS_RELEASE_CALLS + r"|\b(?<!function )(?:dispose|close(?:Sync)?|destroy)\s*\((?!\s*\)\s*(?::|\{))"
             # #9844: `finally` is the teardown region (owner ruling). #9845: removing a file or directory releases it
-            r"|\bfinally\b|\b(?:unlink(?:Sync)?|rmdir(?:Sync)?|rmSync)\s*\("
-            + _NOT_DECL_OPENED
-            + r"|\b(?:fs|fsp|promises)\.rm\s*\("
+            r"|\b(?:unlink(?:Sync)?|rmdir(?:Sync)?|rmSync)\s*\(" + _NOT_DECL_OPENED,
+            re.M,
         ),  # #2888 C1: bare tokens counted declarations and prose; C5: .delete( is state_mutation\'s (#2765)
         # 47. encapsulation (Private Scope: private/static/_name)
         # JS private fields and keywords. `#` needed its own un-bounded

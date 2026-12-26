@@ -138,6 +138,7 @@ def test_rerun_only_when_every_failed_job_lost_its_runner_on_a_first_attempt():
 
 
 EXIT = "Process completed with exit code 1."
+HUNG = "The action 'Check out repository code' has timed out after 3 minutes."  # run 51941301348 (#12125)
 FETCH = "INFRASTRUCTURE (not a code defect): 'mvn -B -q -U dependency:get' failed after 4 attempts (exit 1); re-run the job."
 REFRESH = "Evidence Refresh"
 # run 47834070193 (#10444): one Db2 shard could not fetch the driver; `db2` and `refresh` only summarise it
@@ -150,6 +151,37 @@ def test_a_network_fetch_that_gave_up_is_infra_in_ci_retrys_own_words():
     assert mw.infra_loss([EXIT, FETCH]) and mw.rerun_wanted(1, [SHARD])
     said = (REPO / "tests/tools/ci_retry.sh").read_text(encoding="utf-8")
     assert said.count("::error::INFRASTRUCTURE (not a code defect)") == 2  # both modes still emit the mark
+
+
+def test_a_checkout_that_hung_to_its_step_timeout_is_rerun():
+    leg = ("smoke-test (ubuntu-latest, 3.11)", [HUNG])
+    assert mw.rerun_wanted(1, [leg])
+    assert not mw.rerun_wanted(2, [leg])
+    assert not mw.rerun_wanted(1, [leg, ("smoke-test (macos-latest, 3.11)", [EXIT])])
+
+
+@pytest.mark.parametrize("step", ["Run tests", "Install dependencies", "Run python tests/tools/pr_gates.py"])
+def test_a_step_that_runs_our_code_and_times_out_is_not_infra(step):
+    assert not mw.infra_loss([f"The action '{step}' has timed out after 10 minutes."])
+
+
+def test_every_fetch_only_step_in_the_workflows_reads_as_one_when_it_hangs():
+    """GitHub names a step in the timeout annotation by `name:`, else `Run <uses>` / `Run <first line of run>`."""
+    yaml = pytest.importorskip("yaml")
+    fetch_only = re.compile(r"(actions/checkout|actions/setup-[\w-]+|gradle/actions/setup-gradle)@")
+    wrong, seen = [], 0
+    for path in sorted((REPO / ".github/workflows").glob("*.yml")):
+        for job in (yaml.safe_load(path.read_text(encoding="utf-8")).get("jobs") or {}).values():
+            for step in job.get("steps") or []:
+                uses, script = step.get("uses", ""), step.get("run", "")
+                if uses.startswith("./"):
+                    continue
+                name = step.get("name") or f"Run {uses or script.splitlines()[0]}"
+                fetches = bool(fetch_only.match(uses))
+                seen += fetches
+                if mw.infra_loss([f"The action '{name}' has timed out after 3 minutes."]) != fetches:
+                    wrong.append(f"{path.name}: {name}")
+    assert seen > 100 and not wrong, wrong
 
 
 @pytest.mark.parametrize(

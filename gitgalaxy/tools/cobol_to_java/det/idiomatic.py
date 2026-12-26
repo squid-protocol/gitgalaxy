@@ -1484,7 +1484,7 @@ def _deedit_shape(sender: str, declared: dict[str, str]) -> str | None:
     if spec is None:
         return None
     pic = _expanded_picture(spec[1])
-    m = re.fullmatch(r"(\+?|Z*)(9+)(?:\.(9+))?", pic)
+    m = re.fullmatch(r"\A(\+?|Z*)(9+)(?:\.(9+))?", pic)
     if m is None or len(pic) != spec[0]:
         return None
     point = f"\\\\.[0-9]{{{len(m[3])}}}" if m[3] else ""

@@ -1463,9 +1463,11 @@ def _fixed_scale(
         return None
     if receiver.startswith(("Field.packed(", "Field.binary(")):
         start = len("Field.packed(")
-        args = _split_top_level_args(receiver[start : _past_closing_paren(receiver, start) - 1])
-        return int(args[3]) if args[3].isdigit() else None
-    return scales.get(_OPERAND_BASE.match(receiver)[0])
+        end = _past_closing_paren(receiver, start)
+        args = None if end is None else _split_top_level_args(receiver[start : end - 1])
+        return int(args[3]) if args is not None and args[3].isdigit() else None
+    base = _OPERAND_BASE.match(receiver)
+    return None if base is None else scales.get(base[0])
 
 
 def _add_hfp_import(java: str) -> str:

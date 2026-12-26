@@ -219,7 +219,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:Mutex\.(?:lock|unlock|protect|try_lock)|Condition\.(?:wait|signal|broadcast)|Semaphore\.\w+"
             r"|Lwt_mutex\.\w+|Eio\.Mutex\.\w+)\b"
         ),
-        "immutability_locks": re.compile(r"=[ \t]*private\b|\bBytes\.(?:to_string|sub_string)\b"),
+        "immutability_locks": None,  # #11125 C4: ocaml bindings, records and strings are immutable by default (`mutable` / `ref` / `Bytes` opt in); `private` restricts construction and `Bytes.to_string` is a copy. Stated absence.
         "cleanup": re.compile(
             r"\b(?:close_in(?:_noerr)?|close_out(?:_noerr)?|Fun\.protect|Unix\.close|Lwt_io\.close|at_exit"
             r"|In_channel\.close|Out_channel\.close|Gc\.finalise|with_open_\w+)\b|~finally\b"

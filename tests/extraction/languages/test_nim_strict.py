@@ -322,3 +322,12 @@ def test_nim_calls_out_declarations_are_no_calls():
 def test_nim_calls_out_redos_immune():
     payloads = ["a" + " " * 20000 + "(", "a" + " " * 20000 + "b", "a " + "b " * 10000, "a." * 10000 + " 1"]
     assert_redos_immune_all([(RULES["calls_out"], p) for p in payloads])
+
+
+def test_nim_encapsulation_is_a_stated_absence():
+    """#12095: a routine without `*` is hidden by default, which is no marker (contract C5, as zig)."""
+    from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
+
+    rules = LANGUAGE_DEFINITIONS["nim"]["rules"]
+    assert "encapsulation" in rules
+    assert rules["encapsulation"] is None

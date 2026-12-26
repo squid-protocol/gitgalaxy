@@ -206,6 +206,56 @@
     }
    ],
    "why": "the DELETE of the CUSTOMER record gets SYSIDERR once: DELAY 3 seconds (a task takes no time, X4), DELETE again, then the deletion succeeds -- the DELETE twin of read-sysiderr-retried"
+  },
+  {
+   "name": "inqacccu-open-fails-abndproc-pgmiderr",
+   "commarea": {
+    "COMM-CUSTNO": "0000000001"
+   },
+   "faults": [
+    {
+     "cmd": "ROLLBACK",
+     "nth": 1,
+     "resp": "INVREQ",
+     "resp2": 200
+    },
+    {
+     "cmd": "LINK",
+     "program": "ABNDPROC",
+     "resp": "PGMIDERR"
+    }
+   ],
+   "sql_faults": [
+    {
+     "program": "INQACCCU",
+     "line": 246,
+     "nth": 1,
+     "sqlcode": -501,
+     "why": "refused (cursor state)"
+    }
+   ],
+   "why": "#11612: INQACCCU's cursor OPEN fails, its ROLLBACK is INVREQ and the LINK to ABNDPROC (no RESP) raises PGMIDERR: HANDLE ABEND's exit takes it"
+  },
+  {
+   "name": "startbr-sysiderr-delay-invreq",
+   "commarea": {
+    "COMM-CUSTNO": "9999999999"
+   },
+   "faults": [
+    {
+     "cmd": "STARTBR",
+     "file": "CUSTOMER",
+     "resp": "SYSIDERR",
+     "nth": 1
+    },
+    {
+     "cmd": "DELAY",
+     "resp": "INVREQ",
+     "resp2": 6,
+     "nth": 1
+    }
+   ],
+   "why": "#11612: the DELAY after SYSIDERR on STARTBR (no RESP) raises INVREQ (RESP2 6): HANDLE ABEND's exit takes it"
   }
  ],
  "notes": "CBSA's delete-customer service (DELCUS, LINKed by BNK1DCS with the DELCUS copybook's COMMAREA). It LINKs INQCUST (the customer must exist: 'N' and INQCUST's fail code otherwise), lists the customer's accounts through INQACCCU (SYNCONRETURN), LINKs DELACC for each (ACCOUNT row deleted, PROCTRAN 'ODA' row written, as in cbsa-delacc), then READs the CUSTOMER record FOR UPDATE and DELETEs it, retrying on SYSIDERR (DELAY FOR SECONDS(3), no time passes in a task, oracle_assumptions.md X4). ACCOUNT, PROCTRAN, CUSTOMER and ABNDFILE are compared after every scenario. Data: seed.sql is cbsa-delacc's and customer.txt is cbsa-bnk1cca's (SYNTHETIC). Not reached: failure branches no fault can be injected on (ASKTIME / FORMATTIME / ASSIGN, the Db2 INSERT of the PROCTRAN row, LINK DELACC). Derived from the CICS Bank Sample Application (CBSA, github.com/cicsdev/cics-banking-sample-application-cbsa; Copyright IBM Corp. 2023), licensed under the Eclipse Public License 2.0: LICENSE here is the corpus's own; NOTICE says what is derived."

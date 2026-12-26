@@ -153,17 +153,20 @@
       "livecode/livecode/revsaveasandroidstandalone.livecodescript": "3 instances"
     },
     "lua/cosmopolitan": {
-      "lua/cosmopolitan/big.lua": "3 instances",
+      "lua/cosmopolitan/big.lua": "4 instances",
       "lua/cosmopolitan/calls.lua": "1 instances",
-      "lua/cosmopolitan/coroutine.lua": "102 instances",
+      "lua/cosmopolitan/coroutine.lua": "125 instances",
       "lua/cosmopolitan/cstack.lua": "8 instances",
-      "lua/cosmopolitan/db.lua": "13 instances",
+      "lua/cosmopolitan/db.lua": "15 instances",
       "lua/cosmopolitan/errors.lua": "2 instances",
       "lua/cosmopolitan/files.lua": "1 instances",
-      "lua/cosmopolitan/gc.lua": "8 instances",
+      "lua/cosmopolitan/gc.lua": "10 instances",
       "lua/cosmopolitan/gengc.lua": "5 instances",
-      "lua/cosmopolitan/locals.lua": "19 instances",
-      "lua/cosmopolitan/nextvar.lua": "1 instances"
+      "lua/cosmopolitan/locals.lua": "23 instances",
+      "lua/cosmopolitan/nextvar.lua": "2 instances"
+    },
+    "lua/redis": {
+      "lua/redis/fibfor.lua": "2 instances"
     },
     "matlab/eeglab": {
       "matlab/eeglab/eeg_eval.m": "1 instances"

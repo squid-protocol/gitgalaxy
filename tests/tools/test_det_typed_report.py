@@ -118,3 +118,13 @@ def test_classify_splits_redefines_items_and_counts_the_named_ones():
     assert summary["redefines_named"] == {same: 1}
     text = R.markdown({"commit": "x", "programs_counted": 1, "summary": summary})
     assert "| same-size plain pair with no text item to hold it | 2 | 1 |" in text
+
+
+def test_classify_counts_a_declared_unused_item_as_typed_and_shows_it_apart():
+    record = item("REC", [item("H"), item("I", redefines="H")], pic="")
+    out = R.classify([record], {}, {}, unused=["H"])
+    assert out["typed"] == 1 and out["typed_unused"] == 1 and sum(out["static"].values()) == 1
+    summary = R.summarise({"c:p.cbl:": out})
+    assert summary["typed_unused"] == 1 and summary["totals"]["typed"] == 1
+    text = R.markdown({"commit": "x", "programs_counted": 1, "summary": summary})
+    assert "Of the typed, 1 are declared only" in text

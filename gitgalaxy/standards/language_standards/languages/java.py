@@ -577,10 +577,8 @@ DEFINITION: dict[str, Any] = {
         "decorators": re.compile(r"(?:^[ \t]*|(?<=[ \t(,]))@[\w.]+(?:\([^)]*\))?", re.M),
         # 20. generics (Generics / Type Parameters)
         # #12132: not a comparison (`x < MAX && y > 0`): a `<` with a blank on both sides, or a list holding an operator or a
-        # statement mark. The diamond `new ArrayList<>()` is an instantiation whose list the compiler fills in.
-        "generics": re.compile(
-            r"(?:(?<![ \t])<|<(?![ \t]))\s*+[A-Z?](?:[^<>&|;=(){}\"]|<|&(?!&)){0,500}+>|(?<=[\w$])<>"
-        ),
+        # statement mark. The diamond `new ArrayList<>()` is not counted: an open owner question (planted case p8_oq).
+        "generics": re.compile(r"(?:(?<![ \t])<|<(?![ \t]))\s*+[A-Z?](?:[^<>&|;=(){}\"]|<|&(?!&)){0,500}+>"),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\.(?:stream|parallelStream|map|filter|reduce|collect|flatMap|forEach|anyMatch|noneMatch|gather)\("

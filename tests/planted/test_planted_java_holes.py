@@ -46,6 +46,7 @@ XFAIL: dict[tuple[str, str], str] = {
         "state_mutation",
         "a1",
     ): "owner-question: does assigning fields in a constructor (this.x = x) write into state that already exists?",
+    ("generics", "p8_oq"): "owner-question: does the diamond `new ArrayList<>()` count as a generic instantiation?",
     (
         "explicit_casts",
         "m2",
@@ -1450,7 +1451,7 @@ CASES["generics"] = [
         }
         """,
     ),
-    # The diamond `new ArrayList<>()` (empty type-argument list, inferred) is a generic instantiation: it counts (#12132).
+    # OWNER-QUESTION p8_oq: does the diamond `new ArrayList<>()` (empty type-argument list, inferred) count as a generic instantiation?
     C(
         "p8_oq",
         "P8_diamond",

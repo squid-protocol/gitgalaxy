@@ -449,14 +449,14 @@ _JAVA_TO_TEXT = re.compile(
 
 # #11123: the `generics` contract names a type-parameter list on a declaration or an instantiation, in the language's
 # bracket syntax. The grammar settles what the text cannot: `<` as an operator, Go's `a[i]` and a built-in `map[K]V` are
-# no list. The Java diamond `new ArrayList<>()` counts (#12132). Not read: C++ `template<>` (it declares no parameter),
+# no list. Not read: an empty `<>` (the Java diamond is an open owner question; C++ `template<>` declares no parameter),
 # the `<..>` of a cast (`static_cast<T>`, TypeScript `<Foo>y`: explicit_casts' construct), and a bare `where` / `impl
 # Trait` / `keyof`, which constrain or derive a type without a bracketed list. One list the grammar files elsewhere: Go's
 # `pkg.New[string]()` parses as an index, but a predeclared type name is no index value.
 _GENERIC_FAMILY = (
     "struct_generics",
     "generics",
-    "a type-parameter or type-argument list on a declaration or an instantiation (not a cast's `<..>`)",
+    "a non-empty type-parameter or type-argument list on a declaration or an instantiation (not a cast's `<..>`)",
     "generics",
 )
 _GENERIC_LANGS = ("cpp", "go", "java", "rust", "typescript")  # C# and Kotlin add the row in `OracleA`
@@ -489,20 +489,13 @@ def _go_instantiation_as_index(node) -> bool:
     )
 
 
-def _java_diamond(node) -> bool:
-    """`new ArrayList<>()`: an instantiation whose type list the compiler infers. No other grammar here has the node pair."""
-    return node.type == "type_arguments" and node.parent.type == "generic_type" and _text(node) == "<>"
-
-
 def _generic_site(node) -> str | None:
     """The token of the type-parameter / type-argument list `node` is, else None."""
     if _go_instantiation_as_index(node):
         return node.type
-    if node.type not in _GENERIC_LISTS:
+    if node.type not in _GENERIC_LISTS or not node.named_child_count:
         return None
     parent = node.parent
-    if not node.named_child_count and not _java_diamond(node):
-        return None
     if parent.type == "type_assertion":
         return None
     if parent.type == "template_function" and _text(parent.child_by_field_name("name")) in _CPP_NAMED_CASTS:

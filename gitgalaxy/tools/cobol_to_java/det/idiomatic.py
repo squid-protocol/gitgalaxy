@@ -31,6 +31,8 @@ Four semantics-preserving passes that make generated Java read and classify like
     a runtime-length reference modification, ``putPadded`` of its bytes.
     ``plain_number_move`` is the numeric side: a DTO's numeric property loads through ``moveNumber``, and an integer
     constant into a binary item is ``Cobol.putBinary``.
+    The other way, ``plain_text_take`` (#11689): a MOVE of an item's bytes into a lifted ``PIC X`` ``String`` is
+    ``Cobol.text`` of the sender, cut or padded by ``Cobol.fit`` where the widths differ.
 11. ``plain_ordering`` (#11689): an ordering of an item against a literal, SPACES, LOW-VALUES, ZEROS or another PIC X
     item of its width is ``java.util.Arrays.compareUnsigned`` of the bytes; a collating sequence keeps the runtime.
 12. ``plain_lifted_compare`` (#11689): a comparison with a lifted ``PIC X`` ``String`` item, both sides of one width:
@@ -1110,6 +1112,53 @@ def plain_byte_copy(java: str) -> tuple[str, int]:
     return java, count
 
 
+# A literal or a comment (passed over), or the start of a typed receiver's load.
+_TEXT_TAKE = re.compile(r'"(?:[^"\\]|\\.)*"?|//.*|/\*(?:.*?\*/|.*)|(?P<call>Cobol\.moveText\()')
+
+
+def plain_text_take(java: str) -> tuple[str, int]:
+    """Rewrite ``Cobol.moveText(a, n, CS)``, a MOVE into a lifted ``PIC X(n)`` item, to ``Cobol.text(a, CS)`` where
+    ``a`` is n bytes wide and ``Cobol.fit(Cobol.text(a, CS), n)`` where it is wider, narrower or a reference
+    modification whose length is only known at run time.
+
+    ``a`` is alphanumeric, alphabetic or group (declared, inline or ``pack_x()``, subscripted), a reference modification
+    of any item, or an unsigned integer DISPLAY number. The runtime moves those bytes into a scratch alphanumeric item,
+    cut or space-padded, and decodes it; a record charset has one byte per character. A signed, scaled, packed, binary
+    or edited sender, a call that returns a ``Field`` and an unknown width are kept."""
+    info = _ref_info(java)
+    digits = {name: size for name, (size, scale) in _digit_items(java).items() if scale == 0}
+
+    def plain(args: list[str]) -> str | None:
+        sender, width = args[0], int(args[1])
+        spec = _byte_operand(sender, info, runtime=True)
+        size = spec[0] if spec else 0
+        if not size:
+            size = _operand_width(sender, digits) or 0
+        if not size:
+            return None
+        text = f"Cobol.text({sender}, CS)"
+        return text if size == width else f"Cobol.fit({text}, {width})"
+
+    count = 0
+    out: list[str] = []
+    for line in java.splitlines():
+        pos = 0 if not line.lstrip().startswith(("*", "/*")) else len(line)
+        while m := _TEXT_TAKE.search(line, pos):
+            pos = m.end()
+            if not m["call"]:
+                continue
+            end = _past_closing_paren(line, pos)
+            args = None if end is None else _split_top_level_args(line[pos : end - 1])
+            if args is None or len(args) != 3 or not args[1].isdigit() or args[2] != "CS":
+                continue
+            if repl := plain(args):
+                line = line[: m.start()] + repl + line[end:]
+                pos = m.start() + len(repl)
+                count += 1
+        out.append(line)
+    return "\n".join(out) + ("\n" if java.endswith("\n") else ""), count
+
+
 def _zoned_digits(sender: str, constants: dict[str, tuple[str, str]], digits: int, scale: int) -> str | None:
     """The digits the runtime writes when it moves ``sender`` (an all-digit string literal, a numeric constant or a
     ``BigDecimal.valueOf`` of an integer) into a DISPLAY number of ``digits`` with ``scale`` decimals, or None where the move is left to the runtime."""
@@ -1602,10 +1651,7 @@ _MOVE_OVERPUNCHED_HELPER = """
         to.putRaw((digits.substring(0, last) + overpunch.charAt(digits.charAt(last) - '0')).getBytes(CS));
     }
 """
-# A COBOL item lifted into a Java BigDecimal.
-_LIFTED_DECIMAL_DECL = re.compile(r"^    private BigDecimal (\w+)(?: = |;)")
-# A COBOL item lifted into a Java whole number, and a move that wraps one in a BigDecimal.
-_LIFTED_WHOLE_DECL = re.compile(r"^    private (?:long|int) (\w+)(?: = -?\d+L?)?;")
+# A move that wraps a Java whole number in a BigDecimal.
 _VALUE_OF_NAME = re.compile(r"BigDecimal\.valueOf\(([A-Za-z_]\w*)\)")
 # A declared packed item with no decimal places: its digits and whether it is signed.
 _INTEGER_PACKED_DECL = re.compile(
@@ -1743,13 +1789,15 @@ def plain_number_move(java: str) -> tuple[str, int]:
     packed = {
         m[1]: ("packed", int(m[2]), m[3] == "true") for m in map(_INTEGER_PACKED_DECL.match, java.splitlines()) if m
     }
-    lifted = {m[1] for m in map(_LIFTED_WHOLE_DECL.match, java.splitlines()) if m}
+    # A lifted item stays one as a local or a parameter; a name also declared as another type is left out.
+    types = _declared_types(java)
+    lifted = {name for name, kinds in types.items() if kinds <= {"long", "int"}}
     texts = {
         m[1]
         for m in map(_BYTE_DECL.match, java.splitlines())
         if m and m[3] == "false" and f"private final Field {m[1]} = Field.alphanumeric(" in m[0]
     }
-    amounts = {m[1] for m in map(_LIFTED_DECIMAL_DECL.match, java.splitlines()) if m}
+    amounts = {name for name, kinds in types.items() if kinds == {"BigDecimal"}}
     numeric = {  # the packed and binary items, any scale
         m[1]: (m[2], int(m[3]), m[4] == "true") for m in map(_PACKED_BINARY_DECL.match, java.splitlines()) if m
     }
@@ -2068,15 +2116,21 @@ _NULL_SAFE_JOIN = ' == null ? "" : '
 _LIST_SAFE_JOIN = ' ? "" : '  # after a `_table_entry` test
 
 
-def _string_names(java: str) -> set[str]:
-    """The expressions that read a ``String`` by name: each name every declaration in ``java`` types ``String``, and
-    ``x.get()`` for each ``x`` declared only ``CobolRef<String>``. A name also declared as something else is left out:
-    the text does not say which one a sender reads."""
+def _declared_types(java: str) -> dict[str, set[str]]:
+    """Every type ``java`` declares each name with: a field, a local or a parameter."""
     types: dict[str, set[str]] = {}
     for line in java.splitlines():
         if not line.lstrip().startswith(("*", "/*")):
             for kind, name in _DECLARED.findall(_strip_comments_and_strings(line)):
                 types.setdefault(name, set()).add(kind)
+    return types
+
+
+def _string_names(java: str) -> set[str]:
+    """The expressions that read a ``String`` by name: each name every declaration in ``java`` types ``String``, and
+    ``x.get()`` for each ``x`` declared only ``CobolRef<String>``. A name also declared as something else is left out:
+    the text does not say which one a sender reads."""
+    types = _declared_types(java)
     refs = {f"{name}.get()" for name, kinds in types.items() if kinds == {"CobolRef<String>"}}
     return refs | {name for name, kinds in types.items() if kinds == {"String"}}
 

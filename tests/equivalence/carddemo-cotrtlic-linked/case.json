@@ -1,0 +1,91 @@
+{
+ "kind": "cics",
+ "corpus": "aws-mainframe-modernization-carddemo",
+ "program": "COTRTLIC",
+ "program_source": "app/app-transaction-type-db2/cbl/COTRTLIC.cbl",
+ "copy_dirs": [
+  "app/cpy",
+  "app/app-transaction-type-db2/cpy",
+  "app/app-transaction-type-db2/cpy-bms"
+ ],
+ "transid": "CTLI",
+ "clock": "2022/07/18 10:30:15.00",
+ "datasets": {},
+ "db2": {
+  "ddl": [
+   "app/app-transaction-type-db2/ddl/TRNTYPE.ddl",
+   "app/app-transaction-type-db2/ddl/TRNTYCAT.ddl"
+  ],
+  "include_dirs": [
+   "app/app-transaction-type-db2/dcl"
+  ],
+  "seed": "@case/seed.sql",
+  "compare": [
+   "CARDDEMO.TRANSACTION_TYPE_CATEGORY",
+   "CARDDEMO.TRANSACTION_TYPE"
+  ]
+ },
+ "commarea": {
+  "segments": [
+   {
+    "copybook": "app/cpy/COCOM01Y.cpy",
+    "record": "CARDDEMO-COMMAREA"
+   },
+   {
+    "copybook": "app/app-transaction-type-db2/cbl/COTRTLIC.cbl",
+    "record": "WS-THIS-PROGCOMMAREA"
+   }
+  ]
+ },
+ "screens": {
+  "CTRTLIA": {
+   "copybook": "app/app-transaction-type-db2/cpy-bms/COTRTLI.cpy",
+   "input": "CTRTLIAI",
+   "output": "CTRTLIAO"
+  }
+ },
+ "scenarios": [
+  {
+   "name": "pf3-linked-with-commarea",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CTLI",
+    "CDEMO-FROM-PROGRAM": "COTRTLIC",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 0,
+    "CDEMO-LAST-MAP": "CTRTLIA",
+    "CDEMO-LAST-MAPSET": "COTRTLI",
+    "WS-CA-ALL-ROWS-OUT": "01PURCHASE                                          02PAYMENT                                           03CREDIT                                            04AUTHORIZATION                                     05REFUND                                            06REVERAL                                           07ADJUSTMENT                                        ",
+    "WS-CA-LAST-TR-CODE": "08",
+    "WS-CA-FIRST-TR-CODE": "01",
+    "WS-CA-SCREEN-NUM": 1,
+    "WS-CA-LAST-PAGE-DISPLAYED": 9,
+    "WS-CA-NEXT-PAGE-IND": "Y"
+   },
+   "receive": {
+    "CTRTLIA": {
+     "TRTTYP1I": "01",
+     "TRTYPD1I": "PURCHASE",
+     "TRTTYP2I": "02",
+     "TRTYPD2I": "PAYMENT",
+     "TRTTYP3I": "03",
+     "TRTYPD3I": "CREDIT",
+     "TRTTYP4I": "04",
+     "TRTYPD4I": "AUTHORIZATION",
+     "TRTTYP5I": "05",
+     "TRTYPD5I": "REFUND",
+     "TRTTYP6I": "06",
+     "TRTYPD6I": "REVERAL",
+     "TRTTYP7I": "07",
+     "TRTYPD7I": "ADJUSTMENT"
+    }
+   },
+   "why": "PF3 entered by LINK (startcode D) with the commarea: the only way to the Java's handleLink(request) that passes no bytes. PF3: the caller is this program itself, so CA00 / COADM01C; SYNCPOINT and XCTL (admin, context 0)"
+  }
+ ],
+ "notes": "Sibling of carddemo-cotrtlic (#11193): the same program entered as a linked program, so the det port's handleLink(request) runs. The seed is a copy of the base case's.",
+ "zero_length_refmod": "COTRTLIC builds WS-STRING-OUT in 2500-SETUP-MESSAGE by reference modification with length 0 on the paths with no info message; IBM (no SSRANGE) moves an empty item, so the MOVE changes nothing (X8)",
+ "linked": true,
+ "startcode": "D"
+}

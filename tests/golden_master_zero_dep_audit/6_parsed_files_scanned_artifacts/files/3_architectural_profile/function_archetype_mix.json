@@ -11101,11 +11101,10 @@
         "Callbacks & Closures": 18,
         "Compute Cores": 3,
         "Defensive Guards": 4,
-        "Generic / Templated Code": 2,
+        "Generic / Templated Code": 3,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 34,
         "Parameter Forwarders": 5,
-        "State Mutators": 1,
         "Type Conversions": 11
       },
       "powershell/core/RegisterManifest.ps1": {
@@ -11138,11 +11137,10 @@
         "Callbacks & Closures": 18,
         "Compute Cores": 3,
         "Defensive Guards": 4,
-        "Generic / Templated Code": 2,
+        "Generic / Templated Code": 3,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 34,
         "Parameter Forwarders": 5,
-        "State Mutators": 1,
         "Type Conversions": 11
       },
       "powershell/core/ci.psm1": {
@@ -11220,8 +11218,8 @@
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 8,
         "Defensive Guards": 11,
-        "Many-Argument Workhorses": 15,
-        "Type Conversions": 2
+        "Many-Argument Workhorses": 14,
+        "Type Conversions": 3
       },
       "powershell/roslyn/Get-CodeflowStatus.ps1": {
         "Callbacks & Closures": 1,

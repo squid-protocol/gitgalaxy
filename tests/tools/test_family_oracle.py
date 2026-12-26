@@ -573,6 +573,9 @@ def test_every_spec_lists_families_the_tool_can_score():
         if lang == "dart":  # only these dart readings have been reviewed (#11125)
             assert columns == {"def_test", "def_freeze_hits", "state_flux"}
             continue
+        if lang == "powershell":  # freeze (#11125) and state mutation (#11125)
+            assert columns == {"def_freeze_hits", "state_flux"}
+            continue
         if lang in (
             "ada",
             "apex",
@@ -581,7 +584,6 @@ def test_every_spec_lists_families_the_tool_can_score():
             "nim",
             "objective-c",
             "perl",
-            "powershell",
             "r",
             "solidity",
             "tcl",

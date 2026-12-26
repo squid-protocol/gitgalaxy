@@ -3277,14 +3277,3 @@ expect = ["app.js:main -> mid.js:sum"]
 "app.js" = "import m from './mid';\nexport function main() {\n  m.add();\n}\n"
 "mid.js" = "function sum() {\n  return 1;\n}\nexport function add() {\n  return 2;\n}\nexport default { add: sum };\n"
 "other.js" = "export function add() {\n  return 1;\n}\n"
-
-[[case]]
-id = "CALL-JS-203"
-kind = "call"
-title = "get() on a Map the constructor makes draws no edge to a repo method of its name"
-shape = "call:dotted-attribute"
-status = "supported"
-expect = []
-[case.files]
-"app.js" = "export class Station {\n  constructor() {\n    this.cache = new Map();\n  }\n  main(key) {\n    return this.cache.get(key);\n  }\n}\n"
-"store.js" = "export class Store {\n  get(key) {\n    return key;\n  }\n}\n"

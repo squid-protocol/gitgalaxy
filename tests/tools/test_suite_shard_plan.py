@@ -456,7 +456,7 @@ def test_the_gate_workflow_plans_with_history_and_checks_out_what_it_reads():
 
 
 # #9660: a planned step cap must clear the measured worst wall by what gate_leg_margin demands, for every leg.
-@pytest.mark.parametrize("worst", [5, 12, 18, 19, 22, 26])
+@pytest.mark.parametrize("worst", [5, 12, 18, 19, 22, 26, 29.4, 33])
 @pytest.mark.parametrize("os_name,py", [(o, p) for o, p, _s in plan.LEGS])
 def test_every_planned_step_cap_clears_the_measured_worst_by_the_checked_margin(durations, os_name, py, worst):
     import gate_leg_margin as glm
@@ -467,6 +467,21 @@ def test_every_planned_step_cap_clears_the_measured_worst_by_the_checked_margin(
     assert not glm.tight({(os_name, py, 2): (got["step_timeout"], worst, 3)}, plan.GATE_MIN_MARGIN_MIN)
     if worst == 18:  # the 2026-11-29 case (18.1 min) planned step 21
         assert got["step_timeout"] >= 22
+
+
+@pytest.mark.parametrize("worst", [28.9, 29.4, 33.0])
+@pytest.mark.parametrize("os_name,py", [(o, p) for o, p, _s in plan.LEGS])
+def test_a_slow_leg_at_the_part_maximum_still_has_a_cap_that_clears_it(durations, os_name, py, worst):
+    """#12141: at GATE_MAX_PARTS only the cap can grow; windows walled 29.4 min against a 32 min step cap."""
+    import gate_leg_margin as glm
+
+    top = plan.GATE_MAX_PARTS
+    runs = _runs(os_name, py, top, [worst, 20.0, 20.0], step_cap=32)
+    hist = plan.leg_walls(runs)
+    got = _leg(plan.gate_plan(durations, history=hist), os_name, py)
+    assert got["splits"] == top
+    assert got["step_timeout"] >= worst + plan.GATE_MIN_MARGIN_MIN
+    assert glm.tight(glm.margins(runs, "", replan=True), plan.GATE_MIN_MARGIN_MIN) == []
 
 
 def test_the_table_fallback_also_keeps_the_margin(durations):

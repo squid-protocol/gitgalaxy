@@ -2699,8 +2699,17 @@ def _js_named_member(
         return None
     held: list[_Definition] = []
     outside = False
-    for exported, path in caller.js_imports.get(head, ()):
+    bindings = caller.js_imports.get(head, ())
+    # `export default { add: sum }`: the default import's `add` is that literal's member, not the module's own `add`
+    member = f"default.{callee}"
+    literal = {p for e, p in bindings if e == "default" and member in caller.js_exports.get(p, {})}
+    for exported, path in bindings:
         entries = caller.js_exports.get(path, {})
+        if path in literal:
+            if exported == "default":
+                outside = outside or entries[member][1] is None
+                held.extend(_js_exported_functions(named, caller, path, member, set()) or ())
+            continue
         if head == _JS_INLINE_REQUIRE:
             if exported != callee:
                 continue

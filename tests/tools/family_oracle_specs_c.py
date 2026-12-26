@@ -1051,12 +1051,44 @@ def _tcl_freeze(node) -> str | None:
     return "trace w" if head[0] == "variable" and re.fullmatch(r"[rua]*w[rua]*", ops) else None
 
 
+_POWERSHELL_MUTATORS = frozenset(
+    "add addrange insert insertrange remove removeat removeall removerange clear push pop enqueue dequeue sort reverse "
+    "tryadd addfirst addlast removefirst removelast".split()
+)
+
+
+def _powershell_mutation(node) -> str | None:
+    """An assignment (PowerShell has no declaration keyword, so every one is a write, `$null = ...` discards aside),
+    `++` / `--`, `Set-Variable`, or an in-place collection mutator method. A parameter default and a class property
+    initializer are declarations and are other node types."""
+    t = node.type
+    if t == "assignment_expression":
+        left = next((c for c in node.children if c.type == "left_assignment_expression"), None)
+        return None if left is None or _text(left).lower() == "$null" else "="
+    if t in (
+        "pre_increment_expression",
+        "pre_decrement_expression",
+        "post_increment_expression",
+        "post_decrement_expression",
+    ):
+        return "++"
+    if t == "command":
+        name = next((_text(c).lower() for c in node.named_children if c.type == "command_name"), "")
+        return name if name in ("set-variable", "sv") else None
+    if t == "invokation_expression":
+        member = next((c for c in node.children if c.type == "member_name"), None)
+        name = _text(member).lower() if member is not None else ""
+        return name if name in _POWERSHELL_MUTATORS else None
+    return None
+
+
 class _FreezeReading(NamedTuple):
     ts_name: str
     exts: tuple[str, ...]
     functions: tuple[str, ...]
     name: Any  # function node -> its name node
     site: Any  # node -> the token of the lock it is, or None
+    mutation: Any = None  # node -> the token of the `state_mutation` write it is, or None
 
 
 _FREEZE_ONLY = {
@@ -1090,6 +1122,7 @@ _FREEZE_ONLY = {
         ("function_statement", "class_method_definition"),
         lambda node: _child(node, "function_name", "simple_name"),
         _powershell_freeze,
+        _powershell_mutation,
     ),
     "perl": _FreezeReading(
         "perl",
@@ -1125,12 +1158,14 @@ def _body_cut_off(node, lines: list[str]) -> bool:
 
 
 class FreezeOracle(TreeSitterOracle):
-    """An oracle whose one family is `def_freeze_hits`."""
+    """An oracle for `def_freeze_hits`, and `state_flux` where the reading gives a `mutation`."""
 
     def __init__(self, spec: Spec, reading: _FreezeReading) -> None:
         super().__init__(spec)
         self.reading = reading
         self.families += (fts.Family(*fts._FREEZE_FAMILY),)  # the spec skips every common family
+        if reading.mutation:
+            self.families += (fts.Family(*fts._MUTATION_FAMILY),)
 
     def index(self, text: str) -> dict:
         if self._parser is None:
@@ -1162,6 +1197,10 @@ class FreezeOracle(TreeSitterOracle):
             if token:
                 n["freeze"] += 1
                 tokens["freeze"][token] += 1
+            written = self.reading.mutation(node) if self.reading.mutation else None
+            if written:
+                n["mutation"] += 1
+                tokens["mutation"][written] += 1
         return n, tokens
 
 

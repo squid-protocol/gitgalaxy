@@ -2074,12 +2074,9 @@
       "lua/redis/README": "None Detected",
       "lua/redis/echo.lua": "None Detected",
       "lua/redis/env.lua": "None Detected",
-      "lua/redis/fibfor.lua": "None Detected",
-      "lua/redis/globals.lua": "None Detected",
       "lua/redis/hello.lua": "None Detected",
       "lua/redis/printf.lua": "None Detected",
       "lua/redis/readonly.lua": "None Detected",
-      "lua/redis/table.lua": "None Detected",
       "lua/redis/trace-globals.lua": "None Detected",
       "lua/redis/xd.lua": "None Detected"
     },

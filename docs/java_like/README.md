@@ -315,8 +315,13 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   An alphanumeric sender into a typed unsigned integer is typed where a class test proves its bytes are digits
   (`det/screen_digits.py`): the ELSE of `x NOT NUMERIC`, also read through NOT / AND / OR, the later branches of
   `EVALUATE TRUE`, and a MOVE that also sends to non-numeric receivers. Measured, translate only, on the 161 programs
-  the before and after reports share: CBSA BNK1UAC gains 6 typed items, the others do not change. Still bytes: unguarded
-  file, database or commarea data, digits from `FUNCTION CURRENT-DATE`, and programs the flow refuses (GO TO, HANDLE).
+  the before and after reports share: CBSA BNK1UAC gains 6 typed items, the others do not change.
+  The same proof reads digits the system wrote, with no class test: `FUNCTION CURRENT-DATE` (21 characters, digits
+  except the 17th, the GMT offset's sign), EXEC CICS FORMATTIME, and a copy of those, also out of a reference-modified
+  group (`MOVE WS-CURRENT-DATE-DATA (1:8) TO WS-CURRENT-DATE-9`). A whole group moved to a number is a byte copy and
+  is not read this way. Measured over 439 cases: CBSA BANKDATA and CRECUST each gain one typed item
+  (`WS-CURRENT-DATE-9`), no other program changes. Still bytes: unguarded file, database or commarea data, the sign
+  byte of CURRENT-DATE, and programs the flow refuses (GO TO, HANDLE, a recursive PERFORM, as in CardDemo COPAUA0C).
   #10912 progress: under `--idiomatic`, (in)equality of an elementary `PIC X` item with a literal, SPACES, ZEROS or
   LOW-VALUES is `Cobol.text(item, CS).equals(...)`, the value padded or repeated to the item's width; of two `PIC X` items of one width it is
   `java.util.Arrays.equals` on their bytes (a lifted `String` operand keeps the runtime). SPACES and LOW-VALUES

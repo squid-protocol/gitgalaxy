@@ -227,6 +227,21 @@
    ]
   },
   {
+   "id": "0134f2f98b",
+   "op": "CON",
+   "line": 790,
+   "before": "return Field.binary(s_W02_BUFFLEN, 0, 9, 0, true, false);",
+   "after": "return Field.binary(s_W02_BUFFLEN, 0, 10, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "Only the digit count of the Field that pack_f53_W02_BUFFLEN returns changes, after the four bytes are already stored from the 9-digit view. Its one consumer is DetMq.mqput1, and DetMq hands the queue manager only a field's storage bytes and offset, and MQ reads BUFFLEN as a fixed four-byte MQLONG, so the declared width is never read.",
+   "tried": [
+    "buf-501",
+    "buf-decline-long-reply",
+    "buf-exactly-500",
+    "buf-small-approve"
+   ]
+  },
+  {
    "id": "9121557826",
    "op": "DEL",
    "line": 790,
@@ -269,6 +284,21 @@
     "retry-input-0",
     "retry-input-1",
     "retry-input-2"
+   ]
+  },
+  {
+   "id": "84f32d7186",
+   "op": "CON",
+   "line": 795,
+   "before": "f53_W02_BUFFLEN = Cobol.num(Field.binary(s_W02_BUFFLEN, 0, 9, 0, true, false), CS).longValue();",
+   "after": "f53_W02_BUFFLEN = Cobol.num(Field.binary(s_W02_BUFFLEN, 0, 9, 1, true, false), CS).longValue();",
+   "verdict": "equivalent",
+   "reason": "The rescaled read lands in f53_W02_BUFFLEN after MQPUT1 returns. That item is read only by pack_f53_W02_BUFFLEN, and the one call of it follows a fresh assignment from WS-RESP-LENGTH, so the value left by the unpack is overwritten before any use.",
+   "tried": [
+    "buf-501",
+    "buf-decline-long-reply",
+    "buf-exactly-500",
+    "buf-small-approve"
    ]
   },
   {
@@ -763,6 +793,36 @@
    "reason": "f396_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "07e2591aa9",
+   "op": "DEL",
+   "line": 1028,
+   "before": "f49_W01_BUFFLEN = 0L;",
+   "after": "/* f49_W01_BUFFLEN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "f49_W01_BUFFLEN is a Java long, zero by default, and its one read (pack_f49_W01_BUFFLEN for MQGET) comes straight after the assignment of the get buffer's length of 500, so the initial value is never observed.",
+   "tried": [
+    "buf-501",
+    "buf-decline-long-reply",
+    "buf-exactly-500",
+    "buf-small-approve"
+   ]
+  },
+  {
+   "id": "0519ea3422",
+   "op": "DEL",
+   "line": 1032,
+   "before": "f53_W02_BUFFLEN = 0L;",
+   "after": "/* f53_W02_BUFFLEN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "f53_W02_BUFFLEN is a Java long, zero by default, and its one read (pack_f53_W02_BUFFLEN for MQPUT1) comes straight after the assignment from WS-RESP-LENGTH, so the initial value is never observed.",
+   "tried": [
+    "buf-501",
+    "buf-decline-long-reply",
+    "buf-exactly-500",
+    "buf-small-approve"
    ]
   },
   {

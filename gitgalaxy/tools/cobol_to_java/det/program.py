@@ -696,13 +696,14 @@ _ANY_FIELD_DECL = re.compile(r"^    private final Field (\w+) = .*\n", re.M)
 _WORD = re.compile(r"\b[A-Za-z_]\w*\b")
 
 
-def drop_unused_fields(java: str, names: set[str] | None = None) -> str:
+def drop_unused_fields(java: str, names: set[str] | None = None, typed: dict[str, str] | None = None) -> str:
     """Drop the Field of every item nothing in the class names (most are a copybook's or a map's items the program
     never touches). A Field is a view of its storage, built with no side effect, so the storage keeps every byte --
     its image, its length, every group move and record I/O -- and only the dead view goes. Repeated until nothing
     changes, so a Field named only by another dropped Field's declaration goes too.
     `names` (#10822): the structured style's item identifiers (camelCase, gen.ids), which the f<n>_ pattern misses;
-    a word used anywhere else in the class, a comment's included, keeps its Field."""
+    a word used anywhere else in the class, a comment's included, keeps its Field.
+    `typed` (#10822): a dropped Field's identifier -> the line that takes its place (:func:`unused_overlay_decls`)."""
     decl, ref = (_FIELD_DECL, _FIELD_REF) if names is None else (_ANY_FIELD_DECL, _WORD)
     while True:
         uses = Counter(ref.findall(java))
@@ -711,7 +712,7 @@ def drop_unused_fields(java: str, names: set[str] | None = None) -> str:
             if (m := decl.fullmatch(ln)) is None
             or uses[m.group(1)] > 1
             or (names is not None and m.group(1) not in names)
-            else ""
+            else (typed or {}).get(m.group(1), "")
             for ln in java.splitlines(keepends=True)
         )
         if out == java:
@@ -1042,6 +1043,57 @@ STRUCTURED_ONLY = frozenset({"idioms", "inline"})
 def proto(name: str, structured: bool = False) -> bool:
     words = {w.strip() for w in os.environ.get("GITGALAXY_DET_PROTO", "").split(",")}
     return f"-{name}" not in words and (name in words or (structured and name in _PROMOTED))
+
+
+def unused_overlay_items(records: list, used: set[str], lifted: dict[int, str], rc: L.Item) -> list[tuple[L.Item, str]]:
+    """The items of a REDEFINES view no statement names (:func:`_dead_views`) a typed Java field can hold (#10822), each
+    with its type: a PIC X/A String, a PACKED / DISPLAY number (BigDecimal) or an unscaled binary integer (long), named,
+    its name its own, no OCCURS above or at it, not JUSTIFIED. They never join `lifted`: nothing packs them into the
+    storage, whose bytes stay the other view's. A BMS symbolic map (12 bytes of prefix first) is not an overlay here."""
+    names = Counter(it.name for r in records for it in r.walk())
+    dead = _dead_views(records, used)
+    out: list[tuple[L.Item, str]] = []
+    for rec in records:
+        if (
+            rec is rc
+            or rec.section not in ("WORKING-STORAGE", "LOCAL-STORAGE")
+            or rec.name in ("DFHAID", "DFHBMSCA", "DFHEIBLK", "DIB")
+            or (rec.children and rec.children[0].name == "FILLER" and rec.children[0].size == 12)
+        ):
+            continue
+        for it in rec.walk():
+            if it.children or not it.pic or it.name == "FILLER" or it.justified or names[it.name] > 1:
+                continue
+            chain, x = [], it
+            while x is not None:
+                chain.append(x)
+                x = x.parent
+            if id(it) in lifted or it.depending or any(c.occurs > 1 for c in chain):
+                continue
+            if not any(id(c) in dead for c in chain):
+                continue
+            if it.category in ("ALPHANUMERIC", "ALPHABETIC") and it.usage == "DISPLAY":
+                out.append((it, "String"))
+            elif it.category == "NUMERIC" and it.usage in ("PACKED", "DISPLAY"):
+                out.append((it, "BigDecimal"))
+            elif (
+                it.category == "NUMERIC"
+                and it.usage in ("BINARY", "COMP-5")
+                and it.scale == 0
+                and (it.signed or it.size < 8)
+            ):
+                out.append((it, "long"))
+    return out
+
+
+def unused_overlay_decls(items: list[tuple[L.Item, str]], ids: dict[int, str]) -> dict[str, str]:
+    """{Java identifier: declaration} for :func:`unused_overlay_items`. The comment is the COBOL name and PIC only:
+    :func:`drop_unused_fields` counts every word of the class, so prose here could keep another item's Field."""
+    return {
+        ids[id(it)]: f"    private {kind} {ids[id(it)]};  // {it.name} PIC {it.pic}\n"
+        for it, kind in items
+        if id(it) in ids
+    }
 
 
 def record_variants(records: list, used: set[str] | None, entered: bool = False) -> dict[int, tuple[int, int]]:
@@ -1498,6 +1550,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         gen.zos_comp5 = False  # #7709: the default acts only where a COMP-5 item is held; the SQLCA's order follows it
     lift_reasons_by_id: dict[int, str] = {}
     view_members: dict[int, list[str]] = {}  # proto `variants`: the typed items a view's class declares
+    unused_items: list[tuple[L.Item, str]] = []  # #10822: typed by declaration only
     if typed:
         gen.sync_groups = groups
         gen.screen_digits = SCREEN.screen_moves(proc, records) if groups else set()  # #10822
@@ -1508,6 +1561,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             records, excluded | {"GG-SORT-RETURN"}, rc, used, entered
         )
         gen.alias_of = redefines_aliases(records, used, gen.lifted)
+        # the typed-groups profile only (its score counts them): the other profiles' Java is unchanged
+        unused_items = unused_overlay_items(records, used, gen.lifted, rc) if groups else []
         gen.variant = record_variants(records, used, entered)
         gen.variant_views = {}
         gen.variant_target = {id(r): r for r in records if any(f == id(r) for f, _k in gen.variant.values())}
@@ -2270,11 +2325,15 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         java, house_idioms = HOUSE.apply(java)
         if house_idioms:
             stats["house_idioms"] = house_idioms
-    java = drop_unused_fields(java)
+    unused_decls = unused_overlay_decls(unused_items, gen.ids)
+    java = drop_unused_fields(java, typed=unused_decls)
     java = read_variant_numbers(java, [gen.ids[i] for i in view_members if gen.lifted[i] == "NUM"])
     java = record_views(java, view_forms)  # #10905: a view no statement writes is a record
     if structured and typed:  # #10822: the Java-like profile's camelCase Fields too (P0 / P1 unchanged)
-        java = drop_unused_fields(java, set(gen.ids.values()))
+        java = drop_unused_fields(java, set(gen.ids.values()), unused_decls)
+    declared = sorted(it.name for it, _k in unused_items if unused_decls.get(gen.ids.get(id(it)), "\0") in java)
+    if declared:
+        stats["unused_typed"] = declared
     page = engine.page(program) if engine is not None else None  # #4462: the card read in the declared code page
     tmode = trunc_mode(program, options, page)
     pfd = numproc_pfd(program, options, page)

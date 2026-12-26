@@ -141,10 +141,12 @@ def classify(
     dead: set[int] | None = None,
     aliases: dict | None = None,
     used: set[str] | None = None,
+    unused: list[str] | None = None,
 ) -> dict[str, Any]:
     """One program's items: {"typed": n, "demoted": {name: [causes]}, "static": {cause: n}}. With the program's
     unnamed views (`dead`) and synced `aliases`, "record with REDEFINES" is split by overlay (redefines_cause), and
-    "redefines_named" counts the items of each a statement names (`used`, by the item or an 88 on it)."""
+    "redefines_named" counts the items of each a statement names (`used`, by the item or an 88 on it). An item of
+    `unused` (stats["unused_typed"]: declared typed, no statement uses it) is typed, and counted in "typed_unused"."""
     names = Counter(it.name for r in records for it in r.walk())
     out: dict[str, Any] = {"typed": 0, "demoted": {}, "static": Counter()}
     # the 01 records a REDEFINES touches: redefining, redefined, or holding one
@@ -164,6 +166,9 @@ def classify(
                 continue
             if id(it) in lifted:
                 out["typed"] += 1
+            elif unused and it.name in unused:
+                out["typed"] += 1
+                out["typed_unused"] = out.get("typed_unused", 0) + 1
             elif it.name in demoted:
                 out["demoted"][it.name] = sorted(demoted[it.name])
             else:
@@ -190,7 +195,7 @@ def summarise(programs: dict[str, dict]) -> dict[str, Any]:
     for key, p in programs.items():
         here = by_corpus.setdefault(key.split(":")[0], Counter())
         counts = {"typed": p["typed"], "demoted": len(p["demoted"]), "static": sum(p["static"].values())}
-        total.update(counts)
+        total.update(counts, typed_unused=p.get("typed_unused", 0))
         here.update(counts)
         static.update(p["static"])
         redefines_named.update(p.get("redefines_named", {}))
@@ -203,6 +208,7 @@ def summarise(programs: dict[str, dict]) -> dict[str, Any]:
         "demoted_by_cause": {c: {"items": n, "only_cause": only[c]} for c, n in any_cause.most_common()},
         "static_by_cause": dict(static.most_common()),
         "redefines_named": dict(redefines_named.most_common()),
+        "typed_unused": total["typed_unused"],  # of the typed: declared only, in a view no statement names
         "by_corpus": {c: dict(v) for c, v in sorted(by_corpus.items())},
     }
 
@@ -220,6 +226,11 @@ def markdown(report: dict[str, Any], old: dict[str, Any] | None = None) -> str:
         (
             f"Commit {report['commit']}: {report['programs_counted']} programs, {items} items, "
             f"{t['typed']} typed ({100 * t['typed'] / items if items else 0:.1f}%)."
+        ),
+        *(
+            [f"Of the typed, {s['typed_unused']} are declared only: in a REDEFINES view no statement names."]
+            if s.get("typed_unused")
+            else []
         ),
         "",
         "| group | items |",
@@ -282,6 +293,7 @@ class Recorder:
                     None if used is None else P._dead_views(records, used),
                     None if used is None else P.redefines_aliases(records, used, lifted),
                     used,
+                    out.stats.get("unused_typed"),
                 )
             return out
 

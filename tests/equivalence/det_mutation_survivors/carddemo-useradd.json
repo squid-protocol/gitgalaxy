@@ -3195,19 +3195,6 @@
    ]
   },
   {
-   "id": "828d34b16e",
-   "op": "CON",
-   "line": 269,
-   "before": "private final Field f174_ERRMSGC = Field.alphanumeric(s_COUSR1AI, 257, 1, false);",
-   "after": "private final Field f174_ERRMSGC = Field.alphanumeric(s_COUSR1AI, 257, 2, false);",
-   "verdict": "equivalent",
-   "reason": "Field descriptor at line 269: symbolic layout descriptor for storage location that COUSR01C never reads or whose offset and length are fixed by the copybook structure",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "b461d008f3",
    "op": "CON",
    "line": 269,
@@ -6677,32 +6664,6 @@
    "reason": "`next == 9` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 8 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
    "tried": [
     "flow-plumbing"
-   ]
-  },
-  {
-   "id": "2325849482",
-   "op": "DEL",
-   "line": 695,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "/* lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null; */",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 695: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "7a412b161d",
-   "op": "ROR",
-   "line": 695,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() && left == null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "handleLink is the LINKed-program facade and lastLinkBytes its raw-area answer; COUSR01C is a terminal transaction (the case enters by handleTransaction), so neither is called",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
    ]
   },
   {

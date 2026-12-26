@@ -61,11 +61,20 @@ reach a level. If a program does not reach L5, report that.
 
 ## What does not make a reason
 
-`det_mutation.py state` refuses the first of these (`survivor_attack.py lint` lists committed reasons it would refuse
+`det_mutation.py state` refuses the first two of these (`survivor_attack.py lint` lists committed reasons it would refuse
 today: re-attack those). The rest it cannot see, so they are on you.
 
 - **What the tests do.** "Never called by the test runner", "the harness passes a DTO", "no scenario reaches it". Those
   are the definition of `case-gap` and `harness-gap`.
+- **What our instrument does with the value.** "The stub uses the interval only when it is -1", "no output carries it",
+  "the proof does not compare it" describe the harness. If the value leaves the program (a command option, an MQ or DL/I
+  argument, a map byte), the change is real and this is a `harness-gap`: make the harness record it. Four MQGMO-WAITINTERVAL
+  mutants stated `equivalent` this way died the day the stub recorded the interval (#12118). "Not compared" is fine beside
+  a fact about the program: "GETSCODE references no EIBDATE, and DFHEIBLK is not compared".
+- **"The facade is never called."** The case's kind is not the program's: a typed or LINK entry reaches it (table below).
+  Notes saying so on `lastLinkBytes` were disproved in COUSR01C, COUSR02C and COUSR03C.
+- **A space in a map attribute byte.** SEND MAP treats only X'00' as "not sent"; a space is a value and is sent. A map the
+  program never cleared separates such mutants (26 stated claims died, #12112, #12117).
 - **The caller you can see.** Programs are entered in more ways than this case shows. "Top-level, no link area" fails
   when another program XCTLs there with a COMMAREA.
 - **A value you assume is fixed.** A text that looks impossible may be an install-time value, such as a URIMAP path.
@@ -83,6 +92,22 @@ today: re-attack those). The rest it cannot see, so they are on you.
 | A length or limit | Exactly the limit, one over, empty |
 | A text scan (`tally`, `inspect`) | A value holding the searched text; install values are inputs too |
 | A condition | The boundary value where the two branches split |
+| `in_X()` / `fill_X()`, a null-DTO test, `lastLinkBytes`, a facade's program name | Another entry: the next table |
+
+**Entries.** COMMAREA bytes overwrite every field a DTO maps, so a case that only passes bytes cannot kill a typed-caller
+mutant (#12058). Scenario keys of a CICS case, and a call's `via`:
+
+| Key | Enters by | Kills |
+|---|---|---|
+| `"dto_entry": true` | the typed COMMAREA alone, no bytes | copy-in and write-back of typed fields |
+| `"plain_entry": true` | `handleTransaction(transid, request)`, no bytes | that overload; the object written back to the caller |
+| `"link_entry": true` | `handleLink(request, area)` on a case that is not `linked` | the bytes handed back (`lastLinkBytes`) |
+| a sibling case with `"linked": true` | `handleLink(request)`: only this reaches it | a wrong program name there (#12066) |
+| `"via": "dto"` on a call case's call | the DTO alone | a called subprogram's `in_X()` / `fill_X()` (#11947) |
+
+- A `dto_entry` COMMAREA holds only the DTO's own fields; a private tail there reads `port-differs` (#11919). State scalar
+  items: OCCURS items can turn the whole batch `port-differs`, so attack a table in its own batch (#11880, #11932).
+- `plain_entry` compares the written-back object, except on a `bounds_refused` path (#11987).
 
 ## After a kill
 
@@ -94,6 +119,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
 - A new kill in the harness (not the case) never re-judges old survivors: `refresh` only renews the `harness` fingerprint.
   Run `det_mutation.py rejudge CASE ... --match REGEX --work DIR`, matching the lines the new check sees (#11612);
   `--drop-refuted` removes the stated claims those kills disprove.
+- **When the harness starts comparing something new, re-judge the notes that said nothing compares it**, in every estate:
+  grep `det_mutation_survivors/` for the field or option, then `rejudge`. Nothing does this for you (#11696, #12118).
 - Editing a `det_mutation_survivors` note does not stale the run: the report applies the notes when it is read.
 - An empty `commarea_hex` is refused by the harness (EIBCALEN 0 = no COMMAREA), and one refused input makes `survivor_attack.py try` report every mutant refused: read `baseline.log` in the attacks dir; delete `attempts.json` between `try` runs if batches should not merge (#8389).
 - `survivor_attack.py facts` re-settles only what main already states: check the ledger before counting it as yield (#8047).
@@ -110,7 +137,15 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   and a command with no RESP cannot be faulted (#7692, #9255).
 - A fault fires only if its command is reached (RETURN IMMEDIATE with a terminal never runs WRITEQ TS): use a no-terminal
   scenario and check `faults fired` before reading `port-differs` (#9093).
-- One input that breaks the java-facade leg shows every mutant as `port-differs` (#9098).
+- One input that breaks the java-facade leg, or makes the unmutated port stop, shows every mutant as `port-differs`: keep a
+  risky input in its own batch (#9098, #12089).
+- `survived` with `0/0 events equal` in `attacks/*/baseline.log` is no attack: both sides stopped at once (#11984).
+- Spelling: ids are one comma-separated argument; a receive field takes its `I` suffix (`ACCSTATI`); raw bytes are
+  `"commarea_hex"`, not `{"hex": ...}` (#11899, #11919, #11984).
+- Faults: RECEIVE-MAP INVREQ takes no resp2 (X71); SEND MAP INVREQ always carries RESP2 200, so use TSIOERR to separate the
+  two (#11890, #11971). `ims_seed` record numbers are 0-based, and inserted keys stay unique and ascending (#11903).
+- On a call case every `file_faults` fault must fire: prepend the case's own calls under new names (#11705).
+- `try --apply` rewrites the whole case.json: insert the scenario by hand to keep the diff small (#11777).
 - A scenario's `"device"` overrides the case-level one: `"3270"` makes RECEIVE return NORMAL, not the LUTYPE2 EOC, and can
   kill mutants the EOC path hides. A fault `resp` must be a name the harness knows (`ec.CICS_RESP`) (#11133).
 - HCDEED (`cruc-hc-deedit-uctranst`): a U-mode input on a terminal other than ZZZZ needs the `INQ-TERMINAL` 4 and
@@ -149,6 +184,16 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   refresh (#8306). A new survivors JSON must be `git add`ed before `check` passes (#9494).
 - A `sibling` run counts a timeout as a kill: read the verdict mix in `<work>/<sib>/mutation.json`; re-apply with
   `apply_sibling` if timeouts hit dead code (#9523).
+- `refresh` can also record a stall as a `timeout` kill, which disproves a sound claim: check `killed_by` in
+  `<work>/<case>/rerun/mutation.json` names a scenario before dropping a note (#11730).
+- **Published counts run high.** The run on `generated` can predate the newest scenarios and notes: compare its `commit` with
+  main, and `try` the scenarios added since, before planning work from it (#11684, #12026, #12117).
+- A translator change redraws the sample and brings new, unjudged survivors: `refresh --run-moved` (keeps verdicts), not
+  `run` (redraws). `state` can then refuse an id an issue names: run that id alone, `record`, then `state` (#11711,
+  #11792, #12107).
+- A local `run` overwrites the fetched entry: `fetch` again before `state` (#11919).
+- A survivor marked `skipped_by_coverage` never ran: confirm with `GITGALAXY_MUTATION_NO_COV=1` (#11782).
+- Before publishing a saved `sibling` record, check `det_mutation.stale()` on it against current main (#12072).
 - `prove-mutant`: read the case kind in `case.json` before choosing the case (#7782).
 - A reason that mentions tests, the harness or scenarios is refused, and so is "not exercised" on a fully covered
   program: cite the runtime fact, or name the output the proof does not compare (#9093, #9485).
@@ -188,6 +233,8 @@ else: it never asks for a note or a level):
   when the ledger says the proof covers every paragraph. A survivor on code that runs means the proof does not compare
   some output, or no input separates the two: name which. A claim about one branch stands while branches are left
   uncovered, if it names the branch.
+
+- **A reason about our instrument** (above), on an `equivalent` / `unreachable` note whose words the PR writes.
 
 **An unstated survivor is already open.** You do not owe a reason for a survivor you did not attack. Leave it out of
 the survivor file rather than writing a stock sentence for it.

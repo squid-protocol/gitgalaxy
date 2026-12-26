@@ -13,8 +13,8 @@ the charter in `definition_of_done.md`. Counts only; a level is an evidence leve
 | L1 translated whole | 0 |
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
-| L4 branch coverage | 14 |
-| L5 mutants accounted for | 28 |
+| L4 branch coverage | 12 |
+| L5 mutants accounted for | 30 |
 
 - translated whole: 42 / 44 (95%); with holes: 2; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -126,8 +126,8 @@ era 0: 0, era 1: 0, era 2: 0, era 3: 0, era 4: 7, era none: 3
 | L1 translated whole | 0 |
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
-| L4 branch coverage | 20 |
-| L5 mutants accounted for | 11 |
+| L4 branch coverage | 24 |
+| L5 mutants accounted for | 7 |
 
 - translated whole: 31 / 31 (100%); with holes: 0; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0
@@ -356,8 +356,8 @@ era 0: 0, era 1: 2, era 2: 24, era 3: 0, era 4: 3, era none: 0
 | L1 translated whole | 0 |
 | L2 executed equivalent | 0 |
 | L3 paragraph coverage | 0 |
-| L4 branch coverage | 4 |
-| L5 mutants accounted for | 3 |
+| L4 branch coverage | 7 |
+| L5 mutants accounted for | 0 |
 
 - translated whole: 7 / 7 (100%); with holes: 0; refused: 0
 - whole-translated but a CALL / LINK target has holes (below L2 until it is closed): 0

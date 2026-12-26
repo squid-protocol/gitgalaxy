@@ -10,7 +10,7 @@ Context: unclassified
 | Functions | 94.1% recall / 99.4% precision | 658 functions | tree-sitter | tree-sitter functions on language-crucible | `tests/tree_sitter_accuracy_baseline_haskell.json` |
 | Call links | 100% precision / 100% recall | 2,457 calls | tree-sitter | tree-sitter call nodes (which names a function calls) | `tests/call_graph_accuracy_baseline.json` |
 | Imports | 100% precision / 100% recall | 139 imports | tree-sitter | import statements in koalaman/shellcheck | `tests/import_graph_accuracy_baseline.json` |
-| Keywords | 2 of 61 families: 1 >90, 1 90-75; 38 more decoy-tested only | 811 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
+| Keywords | 2 of 60 families: 1 >90, 1 90-75; 37 more decoy-tested only | 811 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
 | Rosetta | 58 of 58 passed, 0 failed | 58 comparable cells | keyword-rosetta | the 12-probe program, engine a48ee0ad95 | `docs/language_sheets/rosetta_snapshot.json` |
 | Answer key | not measured | | | | |
 

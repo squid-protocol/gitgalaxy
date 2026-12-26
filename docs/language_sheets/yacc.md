@@ -10,7 +10,7 @@ Context: unclassified
 | Functions | not measured | | | | |
 | Call links | not measured | | | | |
 | Imports | not measured | | | | |
-| Keywords | decoy test only (18) |  | decoy-test |  | `tests/family_validity_baseline.json` |
+| Keywords | decoy test only (17) |  | decoy-test |  | `tests/family_validity_baseline.json` |
 | Rosetta | 54 of 54 passed, 0 failed | 54 comparable cells | keyword-rosetta | the 12-probe program, engine a48ee0ad95 | `docs/language_sheets/rosetta_snapshot.json` |
 | Answer key | not measured | | | | |
 

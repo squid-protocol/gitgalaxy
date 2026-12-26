@@ -10,7 +10,7 @@ Context: unclassified
 | Functions | not measured | | | | |
 | Call links | n/a | | | | |
 | Imports | 100% precision / 100% recall | 6 imports | tree-sitter | import statements in AGLA-Information-Systems/openea, artem-shimanski/libdgmpp | `tests/import_graph_accuracy_baseline.json` |
-| Keywords | 1 of 47 families: 1 >90; 36 more decoy-tested only | 186 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
+| Keywords | 1 of 44 families: 1 >90; 33 more decoy-tested only | 186 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
 | Rosetta | 55 of 55 passed, 0 failed | 55 comparable cells | keyword-rosetta | the 12-probe program, engine a48ee0ad95 | `docs/language_sheets/rosetta_snapshot.json` |
 | Answer key | not measured | | | | |
 

@@ -487,6 +487,46 @@
     "WS-FRD-ACT-MSG": "A MESSAGE THE PROGRAM MUST REPLACE: 50 CHARACTERSX"
    },
    "why": "a merchant name whose first byte is X'05' (a tab, valid alphanumeric data): the VARCHAR keeps all 22 bytes of it (#11193)"
+  },
+  {
+   "name": "linked-no-terminal-no-aid",
+   "commarea": {
+    "WS-ACCT-ID": 20,
+    "WS-CUST-ID": 20,
+    "PA-AUTH-DATE-9C": 77720,
+    "PA-AUTH-TIME-9C": "896984876",
+    "PA-AUTH-ORIG-DATE": "221007",
+    "PA-AUTH-ORIG-TIME": "103015",
+    "PA-CARD-NUM": "4222222222222222",
+    "PA-AUTH-TYPE": "0100",
+    "PA-CARD-EXPIRY-DATE": "1225",
+    "PA-MESSAGE-TYPE": "0100",
+    "PA-MESSAGE-SOURCE": "POS",
+    "PA-AUTH-ID-CODE": "Z9Y8X7",
+    "PA-AUTH-RESP-CODE": "05",
+    "PA-AUTH-RESP-REASON": "4100",
+    "PA-PROCESSING-CODE": 0,
+    "PA-TRANSACTION-AMT": "2400.00",
+    "PA-APPROVED-AMT": "0.00",
+    "PA-MERCHANT-CATAGORY-CODE": "5411",
+    "PA-ACQR-COUNTRY-CODE": "840",
+    "PA-POS-ENTRY-MODE": 5,
+    "PA-MERCHANT-ID": "MERCH0000000077",
+    "PA-MERCHANT-NAME": "ELECTRONICS ONLINE",
+    "PA-MERCHANT-CITY": "AUSTIN",
+    "PA-MERCHANT-STATE": "TX",
+    "PA-MERCHANT-ZIP": "78701",
+    "PA-TRANSACTION-ID": "TXN000000000077",
+    "PA-MATCH-STATUS": "D",
+    "PA-AUTH-FRAUD": " ",
+    "PA-FRAUD-RPT-DATE": " ",
+    "WS-FRD-ACTION": "F",
+    "WS-FRD-UPDATE-STATUS": " ",
+    "WS-FRD-ACT-MSG": " "
+   },
+   "why": "a declined authorization not yet reported: the row is INSERTed (AUTH_TS from PA-AUTH-ORIG-DATE and 999999999 - PA-AUTH-TIME-9C: '22-10-07 10.30.15123000', FRAUD_RPT_DATE CURRENT DATE); SQLCODE 0 -> 'S', 'ADD SUCCESS'; PA-FRAUD-RPT-DATE gets FORMATTIME MMDDYY DATESEP of the task's clock ('10/07/22')",
+   "no_aid": true,
+   "termid": ""
   }
  ],
  "notes": "CardDemo's fraud-report service (COPAUS2C), LINKed by COPAUS1C in its task (transaction CPVD, app/app-authorization-ims-db2-mq/csd/CRDDEMO2.csd) (the pending-authorization detail screen, held by its IMS DL/I calls) with DFHCOMMAREA: the account and customer ids, the pending authorization (COPY CIPAUDTY, the IMS segment) and the fraud action. It FORMATTIMEs the task's ASKTIME into PA-FRAUD-RPT-DATE, builds AUTH_TS from the authorization's original date and its inverted time key, and INSERTs the authorization into CARDDEMO.AUTHFRDS (FRAUD_RPT_DATE = CURRENT DATE); a duplicate key (-803) UPDATEs AUTH_FRAUD / FRAUD_RPT_DATE of the row instead; any other SQLCODE is 'F' with the SQLCODE / SQLSTATE in the message. The result is the COMMAREA it leaves (\"linked\": true) and the table. Db2 is the DDL's table and unique index with seed.sql's one reported row. FRAUD_RPT_DATE is Db2's CURRENT DATE on both sides (the same container, the same day; a run across midnight would differ). Not exercised: COPAUS1C itself (IMS). Derived from the AWS Mainframe Modernization CardDemo application (Apache-2.0): LICENSE here is the corpus's own, NOTICE names the source and what was derived."

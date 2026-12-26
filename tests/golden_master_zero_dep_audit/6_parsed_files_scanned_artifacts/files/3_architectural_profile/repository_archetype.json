@@ -1605,7 +1605,7 @@
       "embedded_python/meow_turtle/app.py": "Pointer/Const-Heavy Modules",
       "embedded_python/meow_turtle/bldc_driver.py": "Spiky Guard/Const-Heavy Files",
       "embedded_python/meow_turtle/boot.py": "Spiky Guard/Const-Heavy Files",
-      "embedded_python/meow_turtle/diagnostics.py": "Spiky Guard/Const-Heavy Files",
+      "embedded_python/meow_turtle/diagnostics.py": "Annotation/Test-Heavy Files",
       "embedded_python/meow_turtle/logging.py": "Closure-Heavy Files",
       "embedded_python/meow_turtle/meowprotocol.py": "Spiky Guard/Const-Heavy Files",
       "embedded_python/meow_turtle/mpu6050.py": "Annotation/Test-Heavy Files",

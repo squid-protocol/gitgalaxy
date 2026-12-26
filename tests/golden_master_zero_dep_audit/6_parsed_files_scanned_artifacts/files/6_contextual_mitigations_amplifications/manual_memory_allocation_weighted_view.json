@@ -50,6 +50,9 @@
       "c/doom/d_main.c": 8,
       "c/doom/w_wad.c": 2
     },
+    "cpp/NVDA": {
+      "cpp/NVDA/storage.cpp": 0
+    },
     "dockerfile/moby/builder/dockerfile": {
       "dockerfile/moby/builder/dockerfile/containerbackend.go": 1,
       "dockerfile/moby/builder/dockerfile/evaluator_test.go": 0
@@ -107,6 +110,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 7,
+      "objective-c/worldwideweb/HText.c": 3,
       "objective-c/worldwideweb/HyperManager.m": 5
     },
     "perl/bugzilla": {
@@ -132,14 +136,17 @@
       "php/guzzle/StreamHandler.php": 13
     },
     "php/laravel_core": {
+      "php/laravel_core/BladeCompiler.php": 5,
+      "php/laravel_core/Container.php": 13,
       "php/laravel_core/Model.php": 19
     },
     "php/magento2": {
       "php/magento2/Mysql.php": 4
     },
     "php/symfony": {
-      "php/symfony/Application.php": 47,
+      "php/symfony/Application.php": 44,
       "php/symfony/ContainerBuilder.php": 44,
+      "php/symfony/HttpKernel.php": 13,
       "php/symfony/Parser.php": 29,
       "php/symfony/Request.php": 33,
       "php/symfony/Router.php": 3

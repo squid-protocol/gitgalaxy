@@ -971,7 +971,7 @@ class FreezeOracle(TreeSitterOracle):
     def __init__(self, spec: Spec, reading: _FreezeReading) -> None:
         super().__init__(spec)
         self.reading = reading
-        self.families = (fts.Family(*fts._FREEZE_FAMILY),)
+        self.families += (fts.Family(*fts._FREEZE_FAMILY),)  # the spec skips every common family
 
     def index(self, text: str) -> dict:
         if self._parser is None:

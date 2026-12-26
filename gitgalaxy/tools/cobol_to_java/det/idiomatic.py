@@ -1361,6 +1361,20 @@ def _edited_receiver(receiver: str, declared: dict[str, str]) -> tuple[int, str,
     return int(args[2]), args[3][1:-1], args[4] == "true"
 
 
+def _deedit_shape(sender: str, declared: dict[str, str]) -> str | None:
+    """The Java regex of the text a numeric-edited ``sender`` of 9's (a fixed leading plus and a point allowed) holds
+    when its bytes are the number it shows, or None for any other sender or PICTURE."""
+    spec = _edited_receiver(sender, declared)
+    if spec is None:
+        return None
+    pic = _expanded_picture(spec[1])
+    m = re.fullmatch(r"(\+?)(9+)(?:\.(9+))?", pic)
+    if m is None or len(pic) != spec[0]:
+        return None
+    point = f"\\\\.[0-9]{{{len(m[3])}}}" if m[3] else ""
+    return ("[+-]" if m[1] else "") + f"[0-9]{{{len(m[2])}}}" + point
+
+
 def _edited_items(java: str) -> dict[str, str]:
     """The ``Field.numericEdited(...)`` expression behind each declared item and ``pack_x()`` helper."""
     items = {m[1]: m[2] for m in _EDITED_DECL.finditer(java)}
@@ -1550,6 +1564,14 @@ _MOVE_NUMERAL_TEXT_HELPER = """
         else Cobol.move(text, to, CS);
     }
 """
+_MOVE_DEEDITED_HELPER = """
+    /** A numeric-edited item as the number it shows; other bytes, and minus zero, take the MOVE's own de-editing. */
+    private static void moveDeedited(Field from, Field to, String shape) {
+        String text = new String(from.raw(), CS);
+        if (text.matches(shape) && !text.matches("-[0.]+")) Cobol.move(new BigDecimal(text), to, CS);
+        else Cobol.move(from, to, CS);
+    }
+"""
 _COPY_DIGITS_HELPER = """
     /** Digits into an unsigned DISPLAY number of the same shape; other bytes take the MOVE's own rule. */
     private static void copyDigits(Field from, Field to) {
@@ -1706,6 +1728,10 @@ def plain_number_move(java: str) -> tuple[str, int]:
     calls ``Cobol.move``. An unsigned DISPLAY number into one of the same shape that is not a plain byte copy (the two
     may share storage) is ``copyDigits(a, b)``; non-digits call ``Cobol.move``. Kept: a separate or leading sign.
 
+    A numeric-edited item of 9's (a fixed plus and a point allowed: ``+9999999999.99``) into a DISPLAY, packed, binary or
+    edited number is ``moveDeedited(a, b, shape)``: text of that shape is the number it shows. Other bytes and minus
+    zero call ``Cobol.move``. Kept: a minus, Z's, floating signs, CR / DB and insertion characters, ``.ref`` senders.
+
     A constant zero into a numeric-edited item becomes ``b.putRaw(...)`` of what the PICTURE makes of zero."""
     edited = _edited_items(java)
     views, strings = _ref_info(java), _string_names(java)
@@ -1826,8 +1852,21 @@ def plain_number_move(java: str) -> tuple[str, int]:
         whole.add(_MOVE_DIGITS_TEXT_HELPER)
         return f"moveDigitsText({sender}, {receiver}, {_long_literal(10 ** source[0] - 1)})"
 
+    def deedited(sender: str, receiver: str) -> str | None:
+        shape = _deedit_shape(sender, edited)
+        if shape is None or (
+            _zoned_receiver(receiver, numbers) is None
+            and _packed_binary_receiver(receiver, numeric) is None
+            and _edited_receiver(receiver, edited) is None
+        ):
+            return None
+        whole.add(_MOVE_DEEDITED_HELPER)
+        return f'moveDeedited({sender}, {receiver}, "{shape}")'
+
     def item(sender: str, receiver: str) -> str | None:
         nonlocal digits, narrow, binary
+        if (written := deedited(sender, receiver)) is not None:
+            return written
         wrapped = _VALUE_OF_NAME.fullmatch(sender)
         name = wrapped[1] if wrapped and wrapped[1] in lifted else None
         to = _integer_binary_receiver(receiver, declared)
@@ -1913,6 +1952,7 @@ def plain_number_move(java: str) -> tuple[str, int]:
         _MOVE_NUMERAL_HELPER,
         _MOVE_NUMERAL_TEXT_HELPER,
         _MOVE_DIGITS_TEXT_HELPER,
+        _MOVE_DEEDITED_HELPER,
     ):
         signature = helper.partition("private ")[2].partition(" to, ")[0]
         if helper in whole and signature not in java:

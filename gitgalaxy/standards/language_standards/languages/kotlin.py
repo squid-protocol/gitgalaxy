@@ -329,8 +329,22 @@ DEFINITION: dict[str, Any] = {
             r"/\*\*(?!\*\*|\*[^\n]{0,200}\*\*/)[\s\S]{0,15000}?\*/|@param|@return|@property|@receiver|@constructor|@throws|@see|@since"
         ),
         # 14. test (Testing & Assertions)
+        # #10807: framework imports (one hit per import line, C4 / #9623), JUnit 4/5 + Mockito + MockK annotations,
+        # and Mockito named outside imports. Backtick test functions (`fun `...`()`) are not matched separately because
+        # every JUnit/kotlin.test case already carries `@Test` (51/51 in crucible) and unannotated backtick names are
+        # Java-keyword escapes (`fun `is`()`).
         "test": re.compile(
-            r"@(?:Test|ParameterizedTest|BeforeTest|AfterTest)|\b(?:assert[A-Za-z0-9_]*|mockk|spyk|test)\s*\(|\b(?:shouldBe|shouldNotBe)\b|\b(?:every|verify)\s*\{"
+            r"(?m:^[ \t]*import[ \t]+(?:org\.junit|org\.mockito|io\.mockk|io\.kotest|kotlin\.test"
+            r"|kotlinx\.coroutines\.test|org\.assertj|com\.google\.common\.truth|org\.hamcrest"
+            r"|org\.robolectric|org\.spekframework)\b[^\n]{0,300})"
+            r"|@(?:Test|ParameterizedTest|RepeatedTest|TestFactory|TestTemplate"
+            r"|Before|After|BeforeEach|AfterEach|BeforeClass|AfterClass|BeforeAll|AfterAll|BeforeTest|AfterTest"
+            r"|Mock|InjectMocks|Spy|Captor|MockK|RelaxedMockK|SpyK|InjectMockKs|MockkBean|SpykBean"
+            r"|Nested|DisplayName|ExtendWith|RunWith|TestInstance)\b"
+            r"|\bMockito\b"
+            r"|\b(?:assert[A-Za-z0-9_]{0,40}|mockk|spyk|test)[ \t]*\("
+            r"|\b(?:shouldBe|shouldNotBe)\b"
+            r"|\b(?:every|coEvery|verify|coVerify)[ \t]*\{"
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)

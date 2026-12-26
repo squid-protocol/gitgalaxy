@@ -8644,28 +8644,24 @@
         "Generic / Templated Code": 7
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": {
-        "Annotated / Decorated Methods": 1,
         "Generic / Templated Code": 2,
-        "Test Methods": 2
+        "Test Methods": 3
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": {
-        "Annotated / Decorated Methods": 1,
         "Generic / Templated Code": 2,
-        "Test Methods": 2
+        "Test Methods": 3
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": {
-        "Annotated / Decorated Methods": 1,
         "C Struct Operations": 1,
         "Callbacks & Closures": 1,
         "Generic / Templated Code": 2,
-        "Test Methods": 2
+        "Test Methods": 3
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": {
-        "Annotated / Decorated Methods": 1,
         "C Struct Operations": 1,
         "Callbacks & Closures": 1,
         "Generic / Templated Code": 2,
-        "Test Methods": 2
+        "Test Methods": 3
       },
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": {
         "Generic / Templated Code": 1
@@ -8729,8 +8725,7 @@
         "Test Methods": 2
       },
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": {
-        "Annotated / Decorated Methods": 1,
-        "Test Methods": 5
+        "Test Methods": 6
       },
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": {
         "Test Methods": 1
@@ -8751,9 +8746,8 @@
         "Generic / Templated Code": 3
       },
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": {
-        "Annotated / Decorated Methods": 1,
         "Encapsulated Accessors": 1,
-        "Test Methods": 3
+        "Test Methods": 4
       },
       "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": {
         "Annotated / Decorated Methods": 1,

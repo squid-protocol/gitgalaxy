@@ -18,9 +18,11 @@ All three pieces are pure Python stdlib (zero heavy dependencies):
 from __future__ import annotations
 
 import base64
+import bisect
 import collections
 import random
 import re
+import statistics
 import subprocess
 import sys
 import time
@@ -32,6 +34,15 @@ from gitgalaxy.core.source_text import decode_bytes
 from gitgalaxy.tools.sensors import reach
 
 MAX_GIF_BYTES = 9_000_000
+# Commits touching more functions than this are sweeps: their neighbourhood is most of the program.
+MAX_CAUSE_FUNCS = 60
+MAX_FIX_FUNCS = 30
+RADIUS_LABELS = {
+    "either1": "Within 1 call, any direction",
+    "either2": "Within 2 calls",
+    "callers1": "Callers, 1 call",
+    "callees1": "Callees, 1 call",
+}
 _HUNK_OLD = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+")
 _BLAME_SHA = re.compile(r"^([0-9a-f]{40})\s+\d+\s+\d+")
 
@@ -200,7 +211,7 @@ def _load_call_graph(
                 key = (files[file_id], str(nm))
                 id_to_key[int(fid)] = key
                 loc_val = int(loc_ or 1)
-                locs[key] = loc_val
+                locs[key] = max(locs.get(key, 0), loc_val)
                 by_file[files[file_id]].append((key, loc_val))
 
         callers: dict[tuple[str, str], set[tuple[str, str]]] = collections.defaultdict(set)
@@ -220,19 +231,37 @@ def _load_call_graph(
     return locs, by_file, callers, callees
 
 
-def _same_file_similar_size(
-    target: tuple[str, str],
-    locs: dict[tuple[str, str], int],
-    by_file: dict[str, list[tuple[tuple[str, str], int]]],
-    exclude: set[tuple[str, str]],
-) -> list[tuple[str, str]]:
-    """Peer functions in the same file within 2x of `target`'s line count (falling back to all same-file peers)."""
-    t_loc = max(locs.get(target, 1), 1)
-    peers = [k for k, _ in by_file.get(target[0], ()) if k not in exclude]
-    if not peers:
-        return []
-    sized = [k for k in peers if 0.5 * t_loc <= max(locs.get(k, 1), 1) <= 2.0 * t_loc]
-    return sized if sized else peers
+def _size_deciles(locs: dict[tuple[str, str], int]) -> dict[tuple[str, str], int]:
+    """Each function's size decile (0-9) by line count within its scan."""
+    if len(locs) < 2:
+        return dict.fromkeys(locs, 0)
+    cuts = statistics.quantiles(locs.values(), n=10, method="inclusive")
+    return {k: bisect.bisect_left(cuts, v) for k, v in locs.items()}
+
+
+def _neighbours(
+    start: set[tuple[str, str]],
+    callers: dict[tuple[str, str], set[tuple[str, str]]],
+    callees: dict[tuple[str, str], set[tuple[str, str]]],
+) -> dict[str, set[tuple[str, str]]]:
+    """Functions near `start`, excluding `start`. Two calls means a call chain in one direction, not a shared caller."""
+
+    def _step(front: set[tuple[str, str]], edges: dict[tuple[str, str], set[tuple[str, str]]]) -> set[tuple[str, str]]:
+        return {n for k in front for n in edges.get(k, ())}
+
+    up1 = _step(start, callers) - start
+    down1 = _step(start, callees) - start
+    up2 = up1 | (_step(up1, callers) - start)
+    down2 = down1 | (_step(down1, callees) - start)
+    return {"either1": up1 | down1, "either2": up2 | down2, "callers1": up1, "callees1": down1}
+
+
+def _chance_any_near(peer_sets: list[list[tuple[str, str]]], near: set[tuple[str, str]]) -> float:
+    """Chance that at least one fixed function lands in `near` if each were a random pick from its own peers."""
+    miss = 1.0
+    for peers in peer_sets:
+        miss *= 1.0 - sum(k in near for k in peers) / len(peers)
+    return 1.0 - miss
 
 
 def _bootstrap_ratio(
@@ -268,87 +297,72 @@ def _bootstrap_ratio(
 def repair_radius(
     pairs: list[tuple[str, str]],
     diff: dict[str, dict[str, Any]],
-    db: str | Path,
+    commit_times: dict[str, int],
+    scans: list[tuple[int, str]],
     *,
     seed: int = 2982,
 ) -> dict[str, Any] | None:
-    """Measure how much closer than chance fixes land to their causing change (1-hop, 2-hop, callers, callees)."""
-    locs, by_file, callers, callees = _load_call_graph(db)
-    if not locs:
-        return None
+    """Measure how much closer than chance fixes land to their causing change (1-hop, 2-hop, callers, callees).
 
-    measured = 0
-    same_func_hits = 0
-    outside_rows: dict[str, tuple[list[float], list[float]]] = {
-        "either1": ([], []),
-        "either2": ([], []),
-        "callers1": ([], []),
-        "callees1": ([], []),
-    }
-
+    `pairs` is `(fix, cause)`; `scans` is `(commit time, scan DB)`. Each pair is read against the first scan at or
+    after its cause. The observed value is whether ANY fixed function outside the changed set is near, so the
+    baseline is the chance of any, from same-file functions within one size decile of each fixed function.
+    """
+    ordered = sorted(scans)
+    times = [t for t, _ in ordered]
+    by_scan: dict[int, list[tuple[set[tuple[str, str]], set[tuple[str, str]]]]] = collections.defaultdict(list)
+    sweeps = after_last = 0
     for fix_sha, cause_sha in pairs:
-        f_funcs = {(str(p), str(fn)) for p, fn in diff[fix_sha]["funcs"] if (str(p), str(fn)) in locs}
-        c_funcs = {(str(p), str(fn)) for p, fn in diff[cause_sha]["funcs"] if (str(p), str(fn)) in locs}
-        if not f_funcs or not c_funcs:
+        fixed = {(str(p), str(fn)) for p, fn in diff[fix_sha]["funcs"]}
+        changed = {(str(p), str(fn)) for p, fn in diff[cause_sha]["funcs"]}
+        if not fixed or not changed:
             continue
-        measured += 1
-        if f_funcs & c_funcs:
-            same_func_hits += 1
-        f_out = f_funcs - c_funcs
-        if not f_out:
+        if len(changed) > MAX_CAUSE_FUNCS or len(fixed) > MAX_FIX_FUNCS:
+            sweeps += 1
             continue
-
-        c1_callers: set[tuple[str, str]] = set()
-        c1_callees: set[tuple[str, str]] = set()
-        for cf in c_funcs:
-            c1_callers.update(callers.get(cf, ()))
-            c1_callees.update(callees.get(cf, ()))
-        c1_either = (c1_callers | c1_callees) - c_funcs
-        c2_either = set(c1_either)
-        for nb in c1_either:
-            c2_either.update(callers.get(nb, ()))
-            c2_either.update(callees.get(nb, ()))
-        c2_either -= c_funcs
-        c1_callers -= c_funcs
-        c1_callees -= c_funcs
-
-        # Matched same-file similar-size baseline across peers of each fix-outside function
-        peers: set[tuple[str, str]] = set()
-        for ff in f_out:
-            peers.update(_same_file_similar_size(ff, locs, by_file, c_funcs))
-        if not peers:
+        idx = bisect.bisect_left(times, commit_times[cause_sha])
+        if idx == len(ordered):
+            after_last += 1
             continue
+        by_scan[idx].append((changed, fixed))
 
-        rel_sets = {
-            "either1": c1_either,
-            "either2": c2_either,
-            "callers1": c1_callers,
-            "callees1": c1_callees,
-        }
-        for rel, nbrs in rel_sets.items():
-            obs_hit = 1.0 if (f_out & nbrs) else 0.0
-            base_rate = len(peers & nbrs) / len(peers)
-            outside_rows[rel][0].append(obs_hit)
-            outside_rows[rel][1].append(base_rate)
+    measured = same_func_hits = 0
+    rows: dict[str, tuple[list[float], list[float]]] = {rel: ([], []) for rel in RADIUS_LABELS}
+    for idx, items in sorted(by_scan.items()):
+        locs, by_file, callers, callees = _load_call_graph(ordered[idx][1])
+        decile = _size_deciles(locs)
+        file_funcs = {path: {k for k, _ in funcs} for path, funcs in by_file.items()}
+        for changed_all, fixed_all in items:
+            changed, fixed = changed_all & locs.keys(), fixed_all & locs.keys()
+            if not changed or not fixed:
+                continue
+            measured += 1
+            same_func_hits += bool(changed & fixed)
+            outside = fixed - changed
+            peer_sets = [
+                [k for k in file_funcs[f[0]] if k != f and k not in changed and abs(decile[k] - decile[f]) <= 1]
+                for f in outside
+            ]
+            if not outside or not all(peer_sets):
+                continue
+            for rel, near in _neighbours(changed, callers, callees).items():
+                rows[rel][0].append(1.0 if outside & near else 0.0)
+                rows[rel][1].append(_chance_any_near(peer_sets, near))
 
     if measured == 0:
         return None
 
     rng = random.Random(seed)  # noqa: S311
-    labels = {
-        "either1": "Within 1 call, any direction",
-        "either2": "Within 2 calls",
-        "callers1": "Callers, 1 call",
-        "callees1": "Callees, 1 call",
-    }
     res: dict[str, Any] = {
         "measured": measured,
-        "outside_set": len(outside_rows["either1"][0]),
+        "outside_set": len(rows["either1"][0]),
         "same_function_share": same_func_hits / measured,
+        "scans_used": len(by_scan),
+        "sweeps_dropped": sweeps,
+        "after_last_scan_dropped": after_last,
     }
-    for rel, lab in labels.items():
-        obs_list, base_list = outside_rows[rel]
-        rr = _bootstrap_ratio(obs_list, base_list, rng)
+    for rel, lab in RADIUS_LABELS.items():
+        rr = _bootstrap_ratio(*rows[rel], rng)
         res[rel] = (
             None
             if rr is None

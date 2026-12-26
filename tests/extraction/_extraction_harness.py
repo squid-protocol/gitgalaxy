@@ -58,21 +58,60 @@ def _detonate(pattern: re.Pattern, payload: str, result_queue: "multiprocessing.
     result_queue.put(_cpu_of(pattern, payload))  # child CPU time, fastest of 3 (#4477, #8423)
 
 
+class RewriteProbe:
+    """Times a text rewrite (not a regex) in the ReDoS chamber, which only calls `finditer` (#12110). `fn` must be a
+    module-level function, so the probe pickles into the child."""
+
+    def __init__(self, fn):
+        self.fn = fn
+
+    def finditer(self, text: str):
+        self.fn(text)
+        return iter(())
+
+    def __repr__(self) -> str:
+        return f"RewriteProbe({getattr(self.fn, '__name__', self.fn)})"
+
+
 # One spawned child per test process, reused: a call sends (pattern, payload) down a pipe and the child answers with the
 # regex's CPU seconds, measured as _detonate measures them. A fresh interpreter per call (~0.3-1 s on a runner) was most
 # of these tests' time (Smoke Tests: the language contracts' *_rules_are_redos_immune alone, 16 files, ~22% of the suite).
 # A regex past the hang cap kills the child (and fails, as before); the next call starts another.
 _CHAMBER: list = []  # [(process, connection)] while one is up
+_LOAD_CAP_S = 120.0  # wall seconds for the child to import and unpickle a job, outside the hang cap (#12110)
 
 
 def _chamber_loop(conn, started):
+    """Answers each job with ("loaded", None), then ("cpu", seconds) or ("error", text) (#12110)."""
     started.set()
     while True:
         try:
-            pattern, payload = conn.recv()
+            job = conn.recv()  # unpickling an adapter imports its module: the parent does not time this
         except EOFError:
             return
-        conn.send(_cpu_of(pattern, payload))  # child CPU time, fastest of 3 (#4477, #8423)
+        except Exception as exc:
+            conn.send(("error", f"{type(exc).__name__}: {exc}"))
+            continue
+        conn.send(("loaded", None))
+        try:
+            reply = ("cpu", _cpu_of(*job))  # child CPU time, fastest of 3 (#4477, #8423)
+        except Exception as exc:
+            reply = ("error", f"{type(exc).__name__}: {exc}")
+        conn.send(reply)
+
+
+def _reply(conn, timeout: float, hung: str):
+    """The child's next answer. Silence past `timeout`, an error or a dead child all FAIL: nothing was timed (#12110)."""
+    if not conn.poll(timeout):
+        _discard()
+        raise AssertionError(hung)
+    try:
+        kind, value = conn.recv()
+    except EOFError:
+        _discard()
+        raise AssertionError(f"the ReDoS child died, so nothing was timed. {hung}") from None
+    assert kind != "error", f"the ReDoS child raised, so nothing was timed: {value}"
+    return value
 
 
 def _chamber():
@@ -108,18 +147,17 @@ def assert_redos_immune(pattern: re.Pattern, payload: str, timeout_sec: float = 
     OS process is violently terminated to prevent pytest from hanging.
     """
     plain = _plain(pattern)
-    if plain is None:  # a disabled rule: nothing to detonate (its one-shot child died with nothing to report)
+    if plain is None:  # a disabled rule: nothing to detonate
         return
+    if not hasattr(plain, "finditer"):
+        raise TypeError(f"{plain!r} has no finditer, so there is nothing to time (#12110)")
+    shown = getattr(pattern, "pattern", pattern)
     _, conn = _chamber()
     conn.send((plain, payload))
-    if not conn.poll(_hang_cap(timeout_sec)):
-        _discard()
-        raise AssertionError(f"🔥 ReDoS TRIGGERED! Regex hung on payload:\n{payload}\nRegex: {pattern.pattern}")
-    try:
-        duration = conn.recv()
-    except EOFError:  # the child died on it (a MemoryError ...): the one-shot child reported nothing either
-        _discard()
-        return
+    _reply(conn, _LOAD_CAP_S, f"the ReDoS child never loaded {shown}")
+    duration = _reply(
+        conn, _hang_cap(timeout_sec), f"🔥 ReDoS TRIGGERED! Regex hung on payload:\n{payload}\nRegex: {shown}"
+    )
     assert duration < timeout_sec, f"Regex took too long: {duration:.4f}s"
 
 

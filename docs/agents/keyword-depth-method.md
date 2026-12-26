@@ -73,6 +73,9 @@ are still unmeasured by this method.
 
 - **Twins.** `python` / `embedded_python`, `javascript` / `typescript`, `c` / `cpp`, `java` / `kotlin` / `groovy` / `scala`. Share a
   constant or change both.
+- **The wrapper around a snippet can be a hit.** Round 2 first ran Kotlin and Swift cases inside a `suspend` / `async` function, so
+  every `concurrency` case "passed" and every fake-out "failed". `test_the_wrapper_is_no_site` now guards this. A family where every
+  plant passes and every fake-out fails in one language is a sign of it.
 - **An old test that fails is a question.** It is either overturned by a ruling (say which) or a decision you did not know about
   (keep it).
 - **`GITGALAXY_DISABLE_GIT_HISTORY=1` is for blessing goldens only.** Left set, three tests in

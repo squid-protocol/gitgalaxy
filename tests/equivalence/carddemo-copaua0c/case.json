@@ -34,7 +34,14 @@
    "append": "@case/cardxref-5278.txt"
   }
  },
- "commarea": null,
+ "commarea": {
+  "segments": [
+   {
+    "copybook": "app/app-authorization-ims-db2-mq/cbl/COPAUA0C.cbl",
+    "record": "DFHCOMMAREA"
+   }
+  ]
+ },
  "screens": {},
  "mq": {
   "qmgr": "CSQ1",
@@ -3624,6 +3631,15 @@
     ]
    },
    "clock": "2022/07/18 10:30:15.25"
+  },
+  {
+   "name": "typed-commarea-entry",
+   "why": "A caller of the port's typed entry passes a filled DFHCOMMAREA and no bytes. The program never names DFHCOMMAREA, so the caller's object comes back unchanged.",
+   "commarea": {
+    "LK-COMMAREA": "CALLERS OWN COMMAREA DATA"
+   },
+   "dto_entry": true,
+   "plain_entry": true
   }
  ]
 }

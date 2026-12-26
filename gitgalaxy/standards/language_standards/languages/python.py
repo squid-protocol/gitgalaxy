@@ -355,6 +355,9 @@ DEFINITION: dict[str, Any] = {
             r"\b(eval|exec|subprocess\.(?:call|Popen|run|check_call|check_output|getoutput|getstatusoutput)|os\.system|os\.exec[lv]p?e?|os\.spawn[lv]p?e?|pickle\.loads?|yaml\.unsafe_load|shell=True|sys\.exit|os\._exit|os\.abort)\b"
             # #8863: the builtin `exit(1)` ends the process like `sys.exit` (not `x.exit(`)
             r"|(?<![.\w])exit(?=[ \t]*\()"
+            r"|(?<![.\w])(?<!def )(?:Popen|check_call|check_output|CDLL|PyDLL|WinDLL|quit)[ \t]*\(|\bctypes\.(?:CDLL|PyDLL|WinDLL|OleDLL)\b|\.LoadLibrary[ \t]*\("
+            r"|\bos\.(?:kill|killpg|popen|startfile|posix_spawnp?|fork|forkpty)[ \t]*\(|\brunpy\.run_(?:path|module)[ \t]*\(|\bpty\.spawn[ \t]*\("
+            r"|\bcreate_subprocess_(?:exec|shell)[ \t]*\(|\.(?:flushall|flushdb|drop_database)[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
         # #8860: I/O is a boundary crossing. The `os.`/`sys.` alternatives name the I/O members
@@ -524,6 +527,7 @@ DEFINITION: dict[str, Any] = {
             # #9600: dynamic class construction, the 3-arg `type(name, bases, ns)` only (two top-level commas on one
             # line); `type(x)` is a type query. Args are one-level-paren-aware and the alternatives are disjoint.
             + r"|(?<![\w.])(?<!def )(?<!class )type[ \t]*\((?:[^,()\n]|\([^()\n]*\))+,(?:[^,()\n]|\([^()\n]*\))+,"
+            + r"|(?<![\w])(?:typing\.)?get_type_hints[ \t]*\(|\bsys\._getframe[ \t]*\(|\btypes\.(?:new_class|FunctionType|MethodType|SimpleNamespace)[ \t]*\("
         ),
         # --- AI & LLM SDK SENSORS (GLOBAL_, see #322) ---
         "llm_api": PY_LLM_API,

@@ -103,6 +103,20 @@ _C_SYNC_CALLS = (
     r"|EnterCriticalSection|LeaveCriticalSection|(?:Acquire|Release)SRWLock\w+|Interlocked\w+|ReleaseMutex|ReleaseSemaphore|SetEvent|WaitFor(?:Single|Multiple)Objects?)\s*\("
 )
 
+# #12170: ends the process, runs another program, loads native code, or makes memory executable. A call, not a declaration or a method.
+_C_RISK_CALLS = (
+    r"(?<![\w.>:*])(?:(?<![\w*][ \t])|(?<=\breturn[ \t])|(?<=\belse[ \t]))(?:(?<!\w)::|std::)?(?:system|abort|exit|_exit|_Exit|quick_exit|longjmp|siglongjmp|raise|kill|killpg"
+    r"|popen|_popen|fork|vfork|exec[lv][pe]{0,2}|execvpe|fexecve|posix_spawnp?|syscall|ptrace|dlopen|dlmopen"
+    r"|LoadLibrary(?:Ex)?[AW]?|CreateProcess[AW]?|ShellExecute(?:Ex)?[AW]?|WinExec|TerminateProcess|ExitProcess)[ \t]*\("
+    r"|\b(?:mprotect|VirtualProtect)[ \t]*\([^;{}]{0,200}?(?:PROT_EXEC|PAGE_EXECUTE)"
+)
+
+# #12170: looks a symbol, a type name or a property up at run time.
+_C_REFLECTION_CALLS = (
+    r"(?<![\w.>])(?:dlsym|dlvsym|dladdr1?|GetProcAddress|backtrace_symbols(?:_fd)?"
+    r"|g_object_(?:get|set)(?:_property|_valist)?|g_type_(?:name|from_name|query)|g_object_class_(?:find_property|list_properties)|G_OBJECT_TYPE_NAME)[ \t]*\("
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "C23 (ISO/IEC 9899:2024 - constexpr, #embed, [[attributes]], nullptr, typeof)",
@@ -347,9 +361,8 @@ DEFINITION: dict[str, Any] = {
         # Process killers and context switches. EXCLUDES prints (Phase 5).
         # #2878 contract C2: call form (the crucible's only hit was `"Load system defaults"`);
         # C1a exit/abort join (cpp/objective-c parity); setjmp is the landing point.
-        "high_risk_execution": re.compile(
-            r"\b(?:system|popen|exec[lv][pe]?|execve|fork|abort|exit|_Exit|longjmp)\s*\("
-        ),
+        # #12170: see `_C_RISK_CALLS`.
+        "high_risk_execution": re.compile(_C_RISK_CALLS),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
             r"\b(?:fopen|fread|fwrite|fscanf|sscanf|socket|recv|send|open|read|write|stat|fseek|rename)\b\s*\("
@@ -543,9 +556,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Macros with args and unstructured jumps.
-        "reflection_metaprogramming": re.compile(
-            r"^#\s*define\s+[" + ID_START + r"][" + ID_CONTINUE + r"]*\([^)]*\)|\bgoto\b", re.M
-        ),
+        # #12170: `#define` is `macros`' (owner ruling 2026-12-26) and `goto` is nobody's (high_risk_execution contract C3).
+        "reflection_metaprogramming": re.compile(_C_REFLECTION_CALLS),
         # 24. import (Dependency Inclusions)
         "import": re.compile(r'^[ \t]*#[ \t]*(?:include_next|include|embed)\s*[<"][^>"]+[>"]', re.M),
         "_dependency_capture": re.compile(

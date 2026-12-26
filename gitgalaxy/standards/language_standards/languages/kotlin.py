@@ -20,7 +20,7 @@ from .._shared_patterns import (
     commented_keyword_statement,
     kotlin_calls_out_rewrite,
 )
-from .java import _JVM_SYNC_CALLS
+from .java import _JVM_RISK_CALLS, _JVM_SYNC_CALLS, _JVM_UNSAFE_CALLS
 
 # An extension function's receiver type and its dot, shared by `args` and
 # `func_start`. #3608: the receiver can be generic (`Collection<CodeBlock>.`,
@@ -245,13 +245,14 @@ DEFINITION: dict[str, Any] = {
         ),
         # 7. safety_bypasses (Unsafe Constructs: !! force unwrap, unsafe casts, lateinit, @Suppress)
         # Force unwrapping, unsafe casts, and suppression.
-        "safety_bypasses": re.compile(r"!!|as(?!\?)\b|\blateinit\s+var\b|@Suppress\b"),
+        "safety_bypasses": re.compile(r"!!|as(?!\?)\b|\blateinit\s+var\b|@Suppress\b" + r"|" + _JVM_UNSAFE_CALLS),
         # 8. danger (High-Risk Execution / System Calls)
         # Process killers and raw system triggers. EXCLUDES println (Phase 5).
         # #2878 contract C2: bare `Runtime.getRuntime` is every `.availableProcessors()`; the
         # spawn/halt calls are the sites.
+        # #12170: the java twin; kotlin builds without `new`.
         "high_risk_execution": re.compile(
-            r"\b(?:System\.exit|exitProcess|Runtime\.getRuntime\(\)\.(?:exec|halt)|Thread\.stop)\b"
+            _JVM_RISK_CALLS + r"|\bexitProcess\b|(?<!: )(?<!class )\b(?:ProcessBuilder|URLClassLoader)[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
         # #9330: the contract is an operation that moves data, so the sites are the calls (a
@@ -423,8 +424,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and optimization hooks.
+        # #12170: compile-time and interop markers (`inline`, `tailrec`, `@JvmStatic`) are not sites (owner ruling 2026-12-26).
         "reflection_metaprogramming": re.compile(
-            r"::class|\bjavaClass\b|@JvmOverloads|@JvmStatic|@JvmField|@JvmName|\b(inline|crossinline|noinline|invoke|context|tailrec)\b"
+            r"::class\b|\bjavaClass\b|\bClass\.forName[ \t]*\(|\bProxy\.newProxyInstance[ \t]*\(|\b(?:[mM]ethod|\w{1,30}Method)\.invoke[ \t]*\("
+            r"|\.(?:getDeclared\w{1,20}|getMethods?|getFields?|getConstructors?|getAnnotation\w{0,10}|newInstance|setAccessible|callBy|createInstance|findAnnotation\w{0,10}|isSubclassOf|loadClass)[ \t]*(?:<[^<>\n]{1,60}>)?[ \t]*\("
+            r"|\.(?:isAccessible|primaryConstructor|declared(?:Member\w{0,20}|Functions|Methods|Fields|Constructors)|member(?:Properties|Functions|ExtensionFunctions)|java(?:Method|Field|Getter|Constructor))\b"
+            r"|\b\w{0,30}[cC]lass\.(?:annotations|constructors|members|supertypes|superclasses)\b|(?<!\w)(?:f|field|\w{1,30}(?<![tT]ext)Field)\.[ \t]*(?:set|get)[ \t]*\("
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(r"^[ \t]*import\s+(?:static[ \t]+)?[\w.]+;?", re.M),

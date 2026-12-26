@@ -227,13 +227,17 @@ DEFINITION: dict[str, Any] = {
             + r"])_[ \t]*=\s*["
             + ID_CONTINUE
             + r']+|\bimport\s+\.[ \t]+"'
+            + r"|\bunsafe\.(?:Pointer|Slice|SliceData|String|StringData|Add)[ \t]*\("
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process-killing commands and direct syscalls. EXCLUDES TODO (debt) and fmt.Print (print_hits).
         # #2878 contract C1: `panic(` is go's abort (rust's panic!, zig's @panic), exec.Command
         # runs a program (C1b); both were invisible.
+        # #12170: raw system calls, plugins, process kills and whole-store wipes.
         "high_risk_execution": re.compile(
-            r"\b(?:os\.Exit|syscall\.(?:Kill|RawSyscall|Exec)|log\.(?:Fatal|Panic)(?:f|ln)?|exec\.Command)\b|\bpanic\s*\("
+            r"\b(?:os\.(?:Exit|StartProcess)|log\.(?:Fatal|Panic)(?:f|ln)?|exec\.Command(?:Context)?|plugin\.Open|runtime\.Goexit)\b|(?<!func )\bpanic\s*\("
+            r"|\b(?:syscall|unix|windows)\.(?:Kill|RawSyscall\w{0,10}|Syscall\w{0,4}|Exec|ForkExec|StartProcess|Reboot|LoadLibrary|LoadDLL|NewLazyDLL|TerminateProcess)[ \t]*\("
+            r"|\b(?:syscall|unix)\.Mprotect[ \t]*\([^;{}\n]{0,120}PROT_EXEC|\.Process\.(?:Kill|Signal)[ \t]*\(|\.Flush(?:All|DB)(?:Async)?[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
         # #8868: the filesystem calls the io contract names (os.OpenFile, WriteFile, ReadDir, the
@@ -538,8 +542,11 @@ DEFINITION: dict[str, Any] = {
         # #9820: a reflect.* CALL (`reflect.TypeOf(x)`, `reflect.MakeSlice(..)`, `reflect.TypeFor[T]()`) is the site; the type
         # names `reflect.Type` / `reflect.Value` / `reflect.Kind` in a signature or a `case reflect.Int:` are not. #9821: the
         # calls on a reflect value (`v.NumField()`, `f.SetInt(7)`) are read by core/go_bound_calls.py.
+        # #12170: `unsafe.` moved to `safety_bypasses` (owner ruling 2026-12-26); a `reflect.Value`'s own calls count.
         "reflection_metaprogramming": re.compile(
-            r'import\s+"C"|\b(?:unsafe\.|cgo|go:linkname)\b|\breflect\.[A-Z]\w*[ \t]*[(\[]'
+            r'import\s+"C"|\b(?:cgo|go:linkname)\b|\breflect\.[A-Z]\w*[ \t]*[(\[]'
+            r"|\.(?:FieldByName(?:Func)?|FieldByIndex|MethodByName|NumField|NumMethod|CallSlice|SetMapIndex)[ \t]*\(|(?<!\w)(?:v|fn|rv|rf|\w{1,30}Val(?:ue)?)\.Call[ \t]*\("
+            r"|(?<!\w)(?:v|rv|fv|elem|field|\w{1,30}(?:Val|Value|Field|Elem))\.Set(?:String|Int|Uint|Float|Bool|Bytes)?[ \t]*\(|\.Elem\(\)\.Set\w{0,8}[ \t]*\("
         ),
         # 24. import (Dependency Inclusions)
         # #2875 contract C1: the aliased single-line form (`import _ "embed"`,

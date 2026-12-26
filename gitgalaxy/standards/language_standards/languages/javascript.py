@@ -127,6 +127,23 @@ _JS_RELEASE_CALLS = (
     r"|^[ \t]*(?:await[ \t]+)?using[ \t]+[\w$]+[ \t]*=|\bfinally\b|\b(?:fs|fsp|fse|promises)\.(?:rm|remove)\s*\("
 )
 
+# #12170: shared with typescript. `re.exec(` and `$.fork(` are methods, so a bare call or a child_process receiver is needed.
+_JS_RISK = (
+    r"\b(?:eval|document\.write(?:ln)?|dangerouslySetInnerHTML|process\.(?:exit|abort|kill|dlopen|reallyExit)|execSync|new\s+Function|importScripts)\b"
+    r"|\.(?:innerHTML|outerHTML)\s*\+?=(?!=)|\.insertAdjacentHTML[ \t]*\(|(?:^|[;{}])[ \t]*debugger\b"
+    r"|(?<![\w$.])(?<!function )(?:exec|execFile|execFileSync|spawn|spawnSync)[ \t]*\(|(?:child_?[pP]rocess|\bcp)\.(?:exec|execFile|execFileSync|spawn|spawnSync|fork)[ \t]*\("
+    r"|\bvm\.(?:runIn\w{1,20}|compileFunction)[ \t]*\(|\bnew[ \t]+vm\.(?:Script|SourceTextModule)\b"
+    r"|\bWebAssembly\.(?:instantiate|compile)(?:Streaming)?[ \t]*\(|\bnew[ \t]+WebAssembly\.(?:Module|Instance)\b"
+    r"|\.(?:flushall|flushAll|flushdb|flushDb|flushDB|dropDatabase)[ \t]*\("
+)
+
+# #12170: shared with typescript.
+_JS_REFLECTION = (
+    r"\b(?:arguments\.|prototype|__proto__|Proxy"
+    r"|Object\.(?:defineProperty|defineProperties|getOwnPropertyNames|getOwnPropertySymbols|getOwnPropertyDescriptors?|getPrototypeOf|setPrototypeOf)"
+    r"|Reflect\.[A-Za-z]+)\b|\.(?:bind|call|apply)\("
+)
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "ES2025 / React 19 / Node 22+",
@@ -411,8 +428,9 @@ DEFINITION: dict[str, Any] = {
         # Catastrophic vulnerabilities. EXCLUDES console.log (print_hits) and TODO (debt).
         # #2878 contract C2: innerHTML/outerHTML count as the assignment sink, not a read or a
         # method named innerHTML; `debugger` is the statement, not `'./debugger'`; C5 alert is output.
+        # #12170: see `_JS_RISK`.
         "high_risk_execution": re.compile(
-            r"\b(?:eval|document\.write(?:ln)?|dangerouslySetInnerHTML|process\.(?:exit|abort)|execSync|new\s+Function)\b|\.(?:innerHTML|outerHTML)\s*\+?=(?!=)|(?:^|[;{}])[ \t]*debugger\b",
+            _JS_RISK,
             re.M,
         ),
         # 9. io (I/O & Network Boundaries)
@@ -583,13 +601,8 @@ DEFINITION: dict[str, Any] = {
         "hardware_bridge": JS_HARDWARE_BRIDGE,
         "cryptography": JS_CRYPTOGRAPHY,
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
-        "reflection_metaprogramming": re.compile(
-            # #9855: the introspection calls (`getOwnPropertyNames`, `getPrototypeOf`, `setPrototypeOf`, descriptors).
-            # #9856: `Reflect.apply(...)` is ONE call: the `Reflect.<fn>` arm swallows its `.apply(`.
-            r"\b(?:arguments\.|prototype|__proto__|Proxy"
-            r"|Object\.(?:defineProperty|defineProperties|getOwnPropertyNames|getOwnPropertyDescriptors?|getPrototypeOf|setPrototypeOf)"
-            r"|Reflect\.[A-Za-z]+)\b|\.(?:bind|call|apply)\("
-        ),
+        # #12170: see `_JS_REFLECTION`.
+        "reflection_metaprogramming": re.compile(_JS_REFLECTION),
         # --- AI & LLM SDK SENSORS (GLOBAL_, see #322) ---
         "llm_api": JS_LLM_API,
         "llm_orchestrator": JS_LLM_ORCHESTRATOR,

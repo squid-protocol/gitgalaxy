@@ -234,10 +234,15 @@ DEFINITION: dict[str, Any] = {
         # Unsafe pointers and linter bypasses. EXCLUDES forced unwraps (moved to friction).
         "safety_bypasses": re.compile(
             r"\bunowned(?:\(unsafe\))?\b|\bnonisolated\(unsafe\)|\bunsafeDowncast\b|//\s*swiftlint:disable"
+            r"|\bwithUnsafe\w{1,40}|\bunsafeBitCast\b|\bUnsafe(?:Mutable)?(?:Raw)?(?:Buffer)?Pointer(?:<[^<>\n]{1,60}>)?(?:\.allocate)?[ \t]*\(|\.(?:assumingMemoryBound|bindMemory|withMemoryRebound)[ \t]*\(|\.unsafelyUnwrapped\b"
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Fatal traps and process killers. EXCLUDES TODO (debt) and print (print_hits).
-        "high_risk_execution": re.compile(r"\b(fatalError|preconditionFailure|assertionFailure|abort|exit)\b"),
+        # #12170: programs run, libraries and bundles loaded, script text run.
+        "high_risk_execution": re.compile(
+            r"\b(?:fatalError|preconditionFailure|assertionFailure|abort|exit)\b|\bProcess\(\)|\bProcess\.run[ \t]*\(|\bNSTask\(\)|\.evaluateScript[ \t]*\("
+            r"|(?<![\w.])(?<!func )(?:_exit|dlopen|posix_spawnp?|kill|raise|syscall|system)[ \t]*\(|(?<!\w)(?:\w{0,30}[bB]undle)\.(?:load|loadAndReturnError)[ \t]*\("
+        ),
         # 9. io (I/O & Network Boundaries)
         # BUG FIX: `Data\(contentsOf:`/`write\(to:` both end on `:`
         # (non-word), so the shared trailing \b could never fire.
@@ -414,12 +419,12 @@ DEFINITION: dict[str, Any] = {
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto).
         # Reflection and Dynamic Dispatch.
         # BUG FIX: `@objc` is `@`-prefixed -- same leading-\b bug.
+        # #12170: raw-memory calls moved to `safety_bypasses` (owner ruling 2026-12-26).
         "reflection_metaprogramming": re.compile(
-            r"\b(?:dynamic|Mirror\(|unsafeBitCast|withUnsafe["
-            + ID_CONTINUE
-            + r"]+|KeyPath|WritableKeyPath)\b|@objc|\\\.["
-            + ID_CONTINUE
-            + r".]+"
+            r"\bdynamic\b|\bMirror\(|\btype\([ \t]*of:|\.value\([ \t]*forKey(?:Path)?:|\.setValue\([^()\n]{0,80}(?:\([^()\n]{0,80}\)[^()\n]{0,40})?,[ \t]*forKey(?:Path)?:|\.responds\([ \t]*to:"
+            r"|\b(?:NSClassFromString|NSSelectorFromString|NSStringFromClass|dlsym|method_exchangeImplementations|method_setImplementation|class_\w{1,40}|object_getClass|objc_(?:get|set)AssociatedObject|objc_getClass)[ \t]*\("
+            r"|\.perform\([^()\n]{0,80}(?:#selector\b|[sS]elector\b|\bwith:)|(?<![\w.])macro[ \t]+\w+[ \t]*[(<]|#externalMacro\b"
+            r"|\b(?:KeyPath|WritableKeyPath)\b|@objc|\\\.[" + ID_CONTINUE + r".]+"
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(r"^[ \t]*(?:@_exported[ \t]+)?import\s+[" + ID_START + r"][" + ID_CONTINUE + r"]*", re.M),

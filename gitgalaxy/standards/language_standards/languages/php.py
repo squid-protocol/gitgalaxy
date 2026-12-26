@@ -189,7 +189,8 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(
             r"\b(?:exec|shell_exec|system|passthru|proc_open|popen|pcntl_exec|eval|die|exit)\s*\(|(?<![\$"
             + ID_CONTINUE
-            + r"])(?:exit|die)\s*;|(?:^|[=(,;{]|\breturn|\becho)[ \t]*`[^`\n]+`",
+            + r"])(?:exit|die)\s*;|(?:^|[=(,;{]|\breturn|\becho)[ \t]*`[^`\n]+`"
+            r"|\bFFI::(?:cdef|load|scope)[ \t]*\(|(?<![\w>:$])(?<!function )(?:dl|posix_kill|proc_terminate|pcntl_fork|create_function)[ \t]*\(|->[ \t]*(?:flush(?:All|DB|all|db)|dropDatabase)[ \t]*\(",
             re.M,
         ),
         # 9. io (I/O & Network Boundaries)
@@ -412,7 +413,10 @@ DEFINITION: dict[str, Any] = {
         # Magic methods, reflection, and variable variables.
         "reflection_metaprogramming": re.compile(
             r"\b(__(?:get|set|call|callStatic|invoke|destruct|clone)|Reflection(?:Class|Method|Property)|call_user_func(?:_array)?)\b|\$\$[a-zA-Z_\x80-\U0010ffff]"
-            r"|::(?:macro|mixin)[ \t]*\("  # #12131: adds methods to a class at run time (Laravel's Macroable)
+            r"|::(?:macro|mixin)[ \t]*\("
+            r"|(?<![\w>:$])(?<!function )(?:method_exists|property_exists|class_exists|function_exists|interface_exists|trait_exists|enum_exists|get_class(?:_methods|_vars)?|get_object_vars|get_parent_class|get_called_class|func_get_args?|class_implements|class_uses|constant)[ \t]*\("
+            r"|\bnew[ \t]+\\?Reflection(?:Function|Object|Enum|NamedType|Parameter|Extension|Attribute)\b|->(?:\$\w|\{[ \t]*\$)|::\$\w{1,60}[ \t]*\(|\bnew[ \t]+\$\w"
+            # #12131: adds methods to a class at run time (Laravel's Macroable)
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(

@@ -30,7 +30,9 @@ from .javascript import (
     _JS_CONVERSION_CALL,
     _JS_NOT_MEMBER,
     _JS_PARAMS,
+    _JS_REFLECTION,
     _JS_RELEASE_CALLS,
+    _JS_RISK,
     _JS_SYNC_CALLS,
     _LVALUE,
     _NAME,
@@ -820,8 +822,9 @@ DEFINITION: dict[str, Any] = {
         # Process killers and catastrophic vulnerabilities. EXCLUDES TODO (debt) and console.log (print).
         # #2878 contract C2: innerHTML/outerHTML count as the assignment sink, not a read or a
         # method named innerHTML; `debugger` is the statement, not `'./debugger'`; C5 alert is output.
+        # #12170: the javascript rule.
         "high_risk_execution": re.compile(
-            r"\b(?:eval|document\.write(?:ln)?|dangerouslySetInnerHTML|process\.(?:exit|abort)|execSync|new\s+Function)\b|\.(?:innerHTML|outerHTML)\s*\+?=(?!=)|(?:^|[;{}])[ \t]*debugger\b",
+            _JS_RISK,
             re.M,
         ),
         # 9. io (I/O & Network Boundaries)
@@ -1014,10 +1017,8 @@ DEFINITION: dict[str, Any] = {
         # on the truly-empty-argument call form (`foo.bind()`), where
         # the next char after `(` is `)`, not a word char. Already
         # self-delimited by their leading `.`; pulled out of the group.
-        "reflection_metaprogramming": re.compile(
-            r"\b(?:arguments\.|prototype|__proto__|Object\.assign|Reflect|Proxy|Object\.defineProperty)\b"
-            r"|\.bind\(|\.call\(|\.apply\("
-        ),
+        # #12170: the javascript rule.
+        "reflection_metaprogramming": re.compile(_JS_REFLECTION),
         # hardware_bridge / cryptography (#4108): typescript imports the same packages as its
         # javascript superset (`import * as crypto from 'crypto'`); the rules were never wired here.
         "hardware_bridge": JS_HARDWARE_BRIDGE,

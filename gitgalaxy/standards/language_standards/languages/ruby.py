@@ -250,6 +250,7 @@ DEFINITION: dict[str, Any] = {
         # (one spanned three lines in the crucible); Process.kill and %x() join (C1a/C1b).
         "high_risk_execution": re.compile(
             r"\b(abort|exit|system|exec|spawn|fork|Process\.kill)\b|(?<!\$)`[^`\n]+`|IO\.popen|%x[\[({]"
+            r"|\bOpen3\.\w+|\bPTY\.spawn\b|\bFiddle(?:\.dlopen\b|::Handle\.new\b|::dlopen\b)|\.(?:drop_database|flushall|flushdb)\b"
         ),
         # 9. io (I/O & Network Boundaries)
         # #9331 (family validity, cause: the rule counts another construct): the bare words `find|where|create|update|destroy`
@@ -428,7 +429,9 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:method_missing|define_method|const_missing|included|extended|prepended|class\s*<<\s*self)\b"
             r"|respond_to_missing\?"
             # #12131: a class-body call that generates methods
-            r"|^[ \t]*(?:attr_(?:accessor|reader|writer)|delegate|def_(?:instance_)?delegators?)\b[ \t]*+(?:\([ \t]*+)?[:*\"']",
+            r"|^[ \t]*(?:attr_(?:accessor|reader|writer)|delegate|def_(?:instance_)?delegators?)\b[ \t]*+(?:\([ \t]*+)?[:*\"']"
+            r"|\.(?:const_get|const_set|const_defined\?|const_source_location|instance_variable_get|instance_variables|instance_variable_defined\?|class_variable_(?:get|set)|respond_to\?|instance_methods?|public_methods?|public_instance_methods?"
+            r"|private_methods|singleton_methods?|singleton_class|define_singleton_method|(?:public_|private_|instance_)?method_defined\?|remove_method|undef_method|remove_const|alias_method|ancestors|methods)(?!\w)|\.method[ \t]*\(|(?<![\w.])(?:alias_method|undef_method|remove_method|respond_to\?)(?!\w)",
             re.M,
         ),
         # 24. import (Dependency Inclusions)

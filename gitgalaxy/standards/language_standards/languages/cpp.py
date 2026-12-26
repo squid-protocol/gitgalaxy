@@ -23,7 +23,15 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
-from .c import _C_CONVERSION_GUARD, _C_CONVERSIONS, _C_RELEASE_CALLS, _C_STATE_MUTATION, _C_SYNC_CALLS
+from .c import (
+    _C_CONVERSION_GUARD,
+    _C_CONVERSIONS,
+    _C_REFLECTION_CALLS,
+    _C_RELEASE_CALLS,
+    _C_RISK_CALLS,
+    _C_STATE_MUTATION,
+    _C_SYNC_CALLS,
+)
 
 # #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
 _CPP_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
@@ -593,7 +601,11 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C2: call form -- Godot's `bool exit = false; exit = true;` is an
         # identifier, `"Thread exit status"` is prose; C5 memcpy/memset are memory primitives,
         # not a danger family; setjmp is the landing point, longjmp the site.
-        "high_risk_execution": re.compile(r"\b(?:system|abort|exit|_Exit|quick_exit|std::terminate|longjmp)\s*\("),
+        # #12170: the C calls plus the C++ and Qt forms.
+        "high_risk_execution": re.compile(
+            _C_RISK_CALLS + r"|\bstd::terminate[ \t]*\(|\bQProcess::(?:start|startDetached|execute)[ \t]*\("
+            r"|(?<!\w)(?:[pP]roc|[pP]rocess|m_process)(?:\.|->)(?:start|startDetached|startCommand|kill|terminate)[ \t]*\("
+        ),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
             r"\b(std::fstream|std::ifstream|std::ofstream|std::filesystem|fopen|fread|fwrite|socket|recv|send|asio::|curl_easy_perform|std::cin)\b"
@@ -749,10 +761,10 @@ DEFINITION: dict[str, Any] = {
         # non-word, so no boundary transition ever occurs and this
         # alternative could never fire. Pulled out with only a leading
         # `\b`.
+        # #12170: compile-time features (`decltype`, `if constexpr`) are not sites and `#define` is `macros`' (owner ruling 2026-12-26).
         "reflection_metaprogramming": re.compile(
-            r"\b(?:if\s+constexpr|if\s+consteval|std::enable_if|std::is_same|std::any_cast|std::bit_cast|decltype)\b|\bsizeof\.\.\.|#define\s+["
-            + ID_START
-            + r"]"
+            _C_REFLECTION_CALLS
+            + r"|\btypeid[ \t]*\(|\b(?:abi::)?__cxa_demangle[ \t]*\(|\bQMetaObject::\w{1,30}[ \t]*\(|(?:->|\.)metaObject\(\)|(?:->|\.)(?:setProperty|property)[ \t]*\([ \t]*\""
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(

@@ -7,7 +7,7 @@
 
 Per failed check: its triage -- `main` (a real failure of a check that also fails on main's newest commit:
 main's to fix, not this PR's), `dirty` (`action_required` on a PR that conflicts with main: no checks ran; merge
-origin/main and regenerate the generated files with their tools, never hand-merge them), `infra` (the runner, not the code: cancelled / startup failure / lost runner / disk /
+origin/main and regenerate the generated files with their tools, never hand-merge them), `infra` (the runner, not the code: cancelled / startup failure / lost runner / disk / hung checkout or toolchain setup step /
 rate limit, or (#5273) a check whose job dependency failed as infra; rerun it once), `flake` (a test listed in FLAKY
 failed and nothing else did, only the time ratchet failed on tests outside the PR diff or within RATCHET_SLACK x their
 limit, or the first attempt of a check the flake-history cache learned is flaky failed; rerun it once) or `real` (a fixer's job).
@@ -83,6 +83,11 @@ INFRA_LOG = re.compile(r"runner has received a shutdown signal|lost communicatio
                        r"DownloadError.*Failed to fetch|Connection reset by peer|ECONNRESET|TLS handshake timeout|"
                        r"Build container for action use|failed to solve: .*(registry|docker\.io)|"
                        r"INFRASTRUCTURE \(not a code defect\)", re.I)  # fmt: skip
+# #12125: a checkout or toolchain setup step only fetches, so one that runs into its step timeout hung on the network
+# (actions/checkout's `git fetch`, 3 minutes, turned main red). The line is GitHub's own: a log's `##[error]`, or the
+# whole annotation. A test, build or install step that times out runs our code and stays real.
+HUNG_FETCH_STEP = re.compile(r"(?:##\[error\]|\A)The action '(?:(?:check ?out|set ?up)\b|Run (?:actions|gradle/actions)/"
+                             r"(?:checkout|setup-))[^\n]*?' has timed out after \d+ minutes", re.I)  # fmt: skip
 ERROR = re.compile(r"##\[error\]|^(FAILED|ERROR) |Traceback \(most recent call last\)|AssertionError|\bFAIL\b|"
                    r"NOT PROVEN|error: |Error: ", re.I)  # fmt: skip
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
@@ -179,7 +184,7 @@ def triage(
 ) -> str:
     if conclusion == "action_required" and mergeable_state == "dirty":
         return "dirty"
-    if conclusion in INFRA_CONCLUSIONS or INFRA_LOG.search(log):
+    if conclusion in INFRA_CONCLUSIONS or INFRA_LOG.search(log) or HUNG_FETCH_STEP.search(log):
         return "infra"
     if ex and ex.get("ratchet_only"):
         return ratchet_triage(ex["ratchet"], diff_files)

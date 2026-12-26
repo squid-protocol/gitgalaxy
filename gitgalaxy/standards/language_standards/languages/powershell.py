@@ -441,12 +441,18 @@ DEFINITION: dict[str, Any] = {
             # PATH A: EXPLICIT CMDLET MUTATION
             r"\bSet-Variable\b|"
             # PATH B: STANDARD ASSIGNMENT (Variables, Scopes, Properties, and Arrays)
-            # Safely captures $var, $global:var, $env:PATH
-            r"\$(?:[a-zA-Z]+:)?[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+            # Safely captures $var, $global:var, $env:PATH, ${any name} and [Type]::Member.
+            # `$null = ...` discards, and a line ending in `,` is a `param()` default.
+            r"(?:\$(?!null\b)(?:(?:[a-zA-Z]+:)?[" + ID_START + r"][" + ID_CONTINUE + r"]*|\{[^}\n]{1,80}\})"
+            r"|\[[\w.]{1,80}\]::\w{1,80})"
             # The Chain: Safely captures .Property OR ['Index'], clamped to {0,4} to prevent runaway depth
-            r"(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"]*|\[[^\]\n]+\]){0,4}"
+            r"""(?:\.(?:[""" + ID_START + r"][" + ID_CONTINUE + r"""]*|"[^"\n]{0,80}")|\[[^\]\n]{1,200}\]){0,4}"""
             # The Operator: Uses [ \t]* instead of \s* to prevent O(N^2) vertical newline bleeding
-            r"[ \t]*(?:\+|-|\*|/|%)?=|"
+            r"[ \t]*(?:\+|-|\*|/|%)?=(?!=)(?![^\n]{0,300},[ \t]*(?:#[^\n]{0,200})?(?m:$))|"
+            # A collection changed in place: `$list.Add($x)`, `[array]::Sort($a)`.
+            r"(?:\$[\w:]{1,80}(?:\.\w{1,80}){0,4}\.|\[(?:System\.)?Array\]::)"
+            r"(?:Add|AddRange|Insert|InsertRange|Remove|RemoveAt|RemoveAll|RemoveRange|Clear|Push|Pop"
+            r"|Enqueue|Dequeue|Sort|Reverse|TryAdd|AddFirst|AddLast|RemoveFirst|RemoveLast)[ \t]{0,8}\(|"
             # PATH C: PRE-INCREMENT / PRE-DECREMENT
             # Anchored to a variable to prevent matching "C++" in strings
             r"(?:\+\+|--)[ \t]*\$(?:[a-zA-Z]+:)?[" + ID_START + r"][" + ID_CONTINUE + r"]*|"
@@ -460,7 +466,7 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*|\[[^\]\n]+\]){0,4}[ \t]*(?:\+\+|--)",
+            + r"]*|\[[^\]\n]{1,200}\]){0,4}[ \t]*(?:\+\+|--)(?![\w-])",
             re.I,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)

@@ -2,22 +2,6 @@
   "history": [
     {
       "agreement": {
-        "composition_file": 0.9196,
-        "composition_repo": null,
-        "file": null,
-        "function": 0.9311
-      },
-      "date": "2026-11-25",
-      "engine_commit": "584e1ab4",
-      "state": {
-        "composition_file": "DEGRADED",
-        "composition_repo": "INVALID",
-        "file": "UNVALIDATED",
-        "function": "DEGRADED"
-      }
-    },
-    {
-      "agreement": {
         "composition_file": 0.9174,
         "composition_repo": null,
         "file": null,
@@ -959,6 +943,22 @@
         "file": "UNVALIDATED",
         "function": "UNVALIDATED"
       }
+    },
+    {
+      "agreement": {
+        "composition_file": null,
+        "composition_repo": null,
+        "file": null,
+        "function": null
+      },
+      "date": "2026-12-26",
+      "engine_commit": "49dc2d34",
+      "state": {
+        "composition_file": "UNVALIDATED",
+        "composition_repo": "UNVALIDATED",
+        "file": "UNVALIDATED",
+        "function": "UNVALIDATED"
+      }
     }
   ],
   "levels": {
@@ -1027,7 +1027,7 @@
       "inherits": "composition_file"
     },
     "file": {
-      "agreement": 0.9779,
+      "agreement": 0.9763,
       "eroding": {
         "Annotation/Test-Heavy Files": {
           "files": 345,
@@ -1047,12 +1047,17 @@
         "Generic/Annotation-Heavy Files": {
           "files": 110,
           "mostly_to": "Spiky Guard/Const-Heavy Files",
-          "retained": 0.9727
+          "retained": 0.9455
         },
         "Guard/Test-Heavy Files": {
           "files": 153,
           "mostly_to": "State Mutators-Led Files",
           "retained": 0.9608
+        },
+        "Mixed Snippets": {
+          "files": 811,
+          "mostly_to": "Macro-Heavy Files",
+          "retained": 0.979
         },
         "Pointer/Const-Heavy Files": {
           "files": 27,
@@ -1073,7 +1078,7 @@
       "files_compared": 3889
     },
     "function": {
-      "agreement": 0.9769,
+      "agreement": 0.9768,
       "eroding": {
         "Annotated / Decorated Methods": {
           "functions": 2110,
@@ -1085,11 +1090,11 @@
         },
         "Compute Cores": {
           "functions": 6086,
-          "retained": 0.9599
+          "retained": 0.9604
         },
         "Defensive Guards": {
           "functions": 6514,
-          "retained": 0.9784
+          "retained": 0.978
         },
         "Encapsulated Accessors": {
           "functions": 2675,
@@ -1097,19 +1102,19 @@
         },
         "Generic / Templated Code": {
           "functions": 3372,
-          "retained": 0.9769
+          "retained": 0.9757
         },
         "Many-Argument Workhorses": {
           "functions": 6652,
-          "retained": 0.9695
+          "retained": 0.9693
         },
         "Parameter Forwarders": {
           "functions": 7337,
-          "retained": 0.9786
+          "retained": 0.9787
         },
         "State Mutators": {
           "functions": 9319,
-          "retained": 0.9208
+          "retained": 0.9205
         },
         "Test Methods": {
           "functions": 1012,
@@ -1126,7 +1131,7 @@
   "measured": {
     "corpus": "language-crucible@v1.9.0",
     "coverage": 1.0,
-    "engine_commit": "3738658c",
+    "engine_commit": "49dc2d34",
     "measured_at": "2026-12-26"
   },
   "retrain_issue": null,

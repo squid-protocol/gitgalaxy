@@ -307,6 +307,10 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   figurative constant into `X(start:length)` of a typed `X` item, an integer literal into a typed `X` item (its
   digits, as text), and an all-digit nonnumeric literal or `ALL '9'` into a typed unsigned integer (the low-order
   digits). Spaces, `HIGH-VALUE`, non-digit text and signed or scaled receivers stay bytes.
+  A literal of digits (or `ALL` of digits) moved to a group keeps the unsigned numbers under it typed. The other
+  MOVE demotions were sorted by shape (2026-12-26): 266 items were demoted by MOVE alone, 120 in an elementary move
+  and 146 under a group move. This proof takes 4 (HCMADB02). The other senders are data from outside the program
+  (screen, file, database, commarea, IMS), which nothing proves to be digits or free of a negative zero.
   A write that can transfer control (a HANDLE exit, RETURN, XCTL, a jump, `break`, `continue`) no longer keeps a
   group's typed text items bytes: the statement is in `try { } finally { unpack_X(); }`. A statement with phrases of
   its own and a typed number in a written group still do.

@@ -34674,7 +34674,7 @@
    },
    "cleanup": {
     "added_after_run": 1,
-    "case_set_sha256": "e658342019a5990068f9d1709edf78df89ac3ef68ba733b6b63ac93b6260dedf",
+    "case_set_sha256": "389930b8b8fa804e42ab8edd9e340feccb4a56e2c505a8c3d7ac7ecaa87a8fe4",
     "classes": {
      "F1_line_comment": "pass",
      "F2_block_comment": "pass",
@@ -34696,19 +34696,19 @@
      "P8_iterator_remove": "pass"
     },
     "extra": 0,
-    "hits": 23,
-    "n_fakeouts": 9,
+    "hits": 15,
+    "n_fakeouts": 11,
     "n_mixed": 3,
-    "n_plants": 8,
+    "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.857,
+     0.796,
      1.0
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
     "recall_ci": [
-     0.857,
+     0.796,
      1.0
     ],
     "score": 1.0,

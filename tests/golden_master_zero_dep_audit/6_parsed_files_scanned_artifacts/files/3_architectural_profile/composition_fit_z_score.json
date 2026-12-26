@@ -1172,7 +1172,7 @@
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
       "cobol/gnucobol_internals/codegen.c": 1.995,
-      "cobol/gnucobol_internals/fileio.c": 1.48,
+      "cobol/gnucobol_internals/fileio.c": 1.429,
       "cobol/gnucobol_internals/numeric.c": 0.186,
       "cobol/gnucobol_internals/parser.y": 1.135,
       "cobol/gnucobol_internals/scanner.l": -0.165,
@@ -1348,7 +1348,7 @@
       "csharp/roslyn/LanguageParser.cs": -0.652,
       "csharp/roslyn/License.txt": 0.0,
       "csharp/roslyn/MethodCompiler.cs": -1.448,
-      "csharp/roslyn/Workspace.cs": 0.628
+      "csharp/roslyn/Workspace.cs": 0.644
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0.0,
@@ -1358,7 +1358,7 @@
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": 0.478,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": -0.657,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": 1.402,
-      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": -0.261,
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": -0.114,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": 0.429,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": -0.236,
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": 1.143,
@@ -4891,7 +4891,7 @@
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0.0,
-      "typescript/vscode/async.ts": -1.269,
+      "typescript/vscode/async.ts": -1.29,
       "typescript/vscode/codeEditorWidget.ts": -1.45,
       "typescript/vscode/eslint.config.js": 0.621,
       "typescript/vscode/extHost.api.impl.ts": 0.609,

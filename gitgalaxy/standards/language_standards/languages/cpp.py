@@ -23,7 +23,7 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
-from .c import _C_CONVERSION_GUARD, _C_CONVERSIONS, _C_STATE_MUTATION
+from .c import _C_CONVERSION_GUARD, _C_CONVERSIONS, _C_RELEASE_CALLS, _C_STATE_MUTATION, _C_SYNC_CALLS
 
 # #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
 _CPP_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
@@ -967,14 +967,36 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(mutex|lock|synchronized|Semaphore|std::lock_guard|std::scoped_lock|std::unique_lock|mtx_lock)\b",
-            re.I,
+            # #12170: a guard object being made, a lock / unlock / wait / notify call, an atomic operation. A mutex member, a guard or mutex TYPE and
+            # a mutex being created are not sites (owner ruling 2026-12-26). `weak.lock()` returns a pointer, so `.lock()` counts as a statement only;
+            # `.release()` is also unique_ptr's, so it needs a semaphore's name.
+            r"\bstd::lock[ \t]*\(|\bLOCK[ \t]*\(|(?<!class )(?<!struct )\b(?:lock_guard|scoped_lock|unique_lock|shared_lock)\b(?:[ \t]*<(?:[^<>;]|<[^<>;]{0,80}>){0,160}>)?[ \t]*\w*[ \t]*[({]"
+            + r"|(?<!class )(?<!struct )\b(?:mutex_lock|tf_shared_lock|\w{0,40}(?:MutexLock|LockGuard|MutexGuard|LockHolder|Locker)|\w{0,40}Lock)\b(?:[ \t]*<[^<>;]{0,80}>)?[ \t]+\w+[ \t]*[({]"
+            + r"|(?:^|(?<=[;{})]))[ \t]*[\w.:\[\]]{1,80}(?:->[\w.]{1,80}){0,4}(?:\.|->)[ \t]*lock[ \t]*\([ \t]*\)"
+            + r"|(?:\.|->)[ \t]*(?:Lock|Unlock|unlock|try_lock\w*|lock_shared|unlock_shared|try_acquire\w*|notify_one|notify_all|count_down|arrive_and_wait|test_and_set"
+            + r"|fetch_(?:add|sub|and|or|xor)|compare_exchange_(?:weak|strong))[ \t]*\("
+            + r"|(?:\.|->)[ \t]*(?:load|store|exchange)[ \t]*\((?:[^();]|\([^();]{0,80}\)){0,160}\bmemory_order"
+            + r"|(?:\.|->)[ \t]*wait(?:_for|_until)?[ \t]*\([ \t]*\w{0,40}(?:[lL]ock|lk|[gG]uard)\w{0,40}|(?:[lL]atch|[bB]arrier)\w{0,40}(?:\.|->)[ \t]*wait[ \t]*\(|[sS]em(?:aphore)?\w{0,40}(?:\.|->)[ \t]*(?:acquire|release)[ \t]*\("
+            + r"|"
+            + _C_SYNC_CALLS,
+            re.M,
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # #11125: not `final` (class / method), `consteval` (function) or `constinit` (start-up order): no value is locked.
         "immutability_locks": re.compile(r"\b(const|constexpr|readonly|Immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(delete|free|close|fclose|dispose|shutdown|std::destroy|reset)\b\s*\("),
+        "cleanup": re.compile(
+            # #12170: `delete p;` / `delete[] p;` need no paren (`= delete` and `operator delete` are declarations); an explicit destructor call,
+            # `filesystem::remove`, scope guards, and the C release calls. `std::remove(first, last, v)` is the algorithm, so one argument only.
+            r"::operator[ \t]+delete[ \t]*\(|::deallocate[ \t]*\(|(?<!operator )\bdelete\b(?:[ \t]*\[[ \t]*\])?[ \t\n]*(?=[\w:*(&])"
+            + r"|(?<!void )\b(?:dispose|reset|std::destroy(?:_at|_n)?)\b\s*\(|(?:->|\.)[ \t]*~\w[\w:]*[ \t]*\("
+            + r"|\b(?:filesystem|fs)::remove(?:_all)?[ \t]*\(|\bstd::remove[ \t]*\((?=(?:[^(),;]|\([^()]{0,80}\)){1,200}\))"
+            + r"|\b(?:SCOPE_EXIT|BOOST_SCOPE_EXIT|ON_SCOPE_EXIT|SCOPE_GUARD|absl::(?:Make)?Cleanup|gsl::finally|makeGuard|make_scope_exit|qScopeGuard)\b"
+            + r"|(?!(?:(?<=std::)|(?<=filesystem::)|(?<=fs::)|(?<=\.)|(?<=->))remove\b)(?!(?<=\w::)\w+[ \t]*\((?:[^();{}]|\([^();{}]{0,80}\)){0,200}\)[^;{}()]{0,40}\{)(?:"
+            + _C_RELEASE_CALLS
+            + r")",
+            re.M,
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # BUG FIX (Rule 9): all three alternatives end in `:` (non-word)
         # and the group had NO word-ending sibling at all -- the

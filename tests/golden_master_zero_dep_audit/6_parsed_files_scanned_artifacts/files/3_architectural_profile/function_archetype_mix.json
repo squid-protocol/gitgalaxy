@@ -3806,9 +3806,9 @@
       },
       "cobol/gnucobol_internals/fileio.c": {
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 13,
+        "Compute Cores": 12,
         "Encapsulated Accessors": 13,
-        "Many-Argument Workhorses": 69,
+        "Many-Argument Workhorses": 70,
         "Parameter Forwarders": 5,
         "Type Conversions": 26
       },
@@ -4525,9 +4525,9 @@
       "csharp/roslyn/Workspace.cs": {
         "Annotated / Decorated Methods": 1,
         "Callbacks & Closures": 24,
-        "Defensive Guards": 27,
+        "Defensive Guards": 28,
         "Encapsulated Accessors": 66,
-        "Generic / Templated Code": 10,
+        "Generic / Templated Code": 9,
         "Many-Argument Workhorses": 12,
         "State Mutators": 6
       }
@@ -4559,8 +4559,8 @@
         "State Mutators": 6
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": {
-        "Defensive Guards": 4,
-        "Generic / Templated Code": 22,
+        "Defensive Guards": 5,
+        "Generic / Templated Code": 21,
         "Many-Argument Workhorses": 8,
         "State Mutators": 1,
         "Type Conversions": 1
@@ -15453,9 +15453,9 @@
       "typescript/vscode/LICENSE.txt": {},
       "typescript/vscode/async.ts": {
         "Branch-Dense Kernels": 6,
-        "Callbacks & Closures": 58,
+        "Callbacks & Closures": 57,
         "Compute Cores": 17,
-        "Defensive Guards": 23,
+        "Defensive Guards": 24,
         "Encapsulated Accessors": 18,
         "Generic / Templated Code": 69,
         "Many-Argument Workhorses": 1,

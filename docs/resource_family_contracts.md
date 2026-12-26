@@ -31,6 +31,11 @@ definition; the maintainer can overrule it by editing the sentence):
 2. **`concurrency` and `sync_locks` are separate keys** (`how_to_add_a_language.md` rule 8): starting
    or awaiting work is `concurrency`; a lock, mutex, semaphore or atomic operation is `sync_locks`.
    An atomic *store* is `sync_locks`; spawning the task that performs it is `concurrency`.
+   Owner rulings 2026-12-26 (#12170): waiting on or signalling a condition, event, latch or barrier is `sync_locks` (Go
+   `wg.Wait()` and awaiting a task stay `concurrency`); **creating** a lock is not a site, and neither is a lock type, field or
+   parameter. Applied in python, embedded_python, javascript, typescript, java, go, rust, csharp, cpp, ruby, php, kotlin, swift
+   and c. Where a method name has another common meaning (`.wait(`, `.release(`, `.acquire(`), the rule asks for the primitive's
+   name in the receiver.
 3. **Ruled by the owner (2026-11-24, comment on #8862):**
    - **`assert` is not an abort** for `panics_and_aborts`: it is a check, not a statement that ends the execution context.
      A language rule that counts it (Lua) is a rule bug; if assertions are wanted they become their own family.

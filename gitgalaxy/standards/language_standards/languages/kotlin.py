@@ -20,6 +20,7 @@ from .._shared_patterns import (
     commented_keyword_statement,
     kotlin_calls_out_rewrite,
 )
+from .java import _JVM_SYNC_CALLS
 
 # An extension function's receiver type and its dot, shared by `args` and
 # `func_start`. #3608: the receiver can be generic (`Collection<CodeBlock>.`,
@@ -526,14 +527,25 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(mutex|lock|synchronized|Semaphore|Atomic[" + CAPITAL + r"][" + ID_CONTINUE + r"]*)\b", re.I
+            # #12170: calls and lambda regions, not the names `Mutex` / `lock` or a lock being created. `.await()` is also a Deferred's
+            # (`concurrency`), so it needs a latch, condition or barrier's name.
+            r"\bsynchronized[ \t]*\(|@Synchronized\b|\.[ \t]*(?:withLock|withPermit|withReentrantLock)[ \t]*[({]|(?:[lL]ock|[rR][wW])\w{0,40}\.[ \t]*(?:read|write)[ \t]*\{"
+            + r"|(?:[sS]em(?:aphore)?|[pP]ermit|[lL]imiter|[mM]utex)\w{0,40}\.[ \t]*release[ \t]*\(|(?:[lL]atch|[cC]ond(?:ition)?|[bB]arrier)\w{0,40}\.[ \t]*await[ \t]*\("
+            + r"|"
+            + _JVM_SYNC_CALLS
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"\bconst\b(?=[ \t]+val\b)"
         ),  # #2772 C1: `val` is kotlin's ordinary binding; `const val` is the added compile-time lock
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(close|dispose|shutdown|use|cleanup)\b\s*\(|\bnativeHeap\.free\b"),
+        "cleanup": re.compile(
+            # #12170: `use {` / `useLines {` and `finally {` open a teardown region (a trailing lambda has no paren); deleting a file and
+            # disconnecting release what they name. `fun close()` declares (contract C1).
+            r"(?<!fun )\b(?:close|dispose|shutdown|use|cleanup)\b\s*\(|\bnativeHeap\.free\b|\.[ \t]*(?:use|useLines)[ \t]*\{|\bfinally[ \t\n]*\{"
+            r"|\.[ \t]*(?:delete|recycle)[ \t]*\([ \t]*\)|\.[ \t]*(?:deleteRecursively|deleteIfExists|deleteOnExit|disconnect|shutdownNow|shutdownInput|shutdownOutput|useLines)[ \t]*\("
+            r"|\bFiles\.delete[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\??\.[ \t]*(?:cancel|unsubscribe)[ \t]*\("
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected|internal)\b"),
         # 48. listeners (Event Listeners / Observers)

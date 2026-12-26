@@ -452,7 +452,7 @@ CASES["cleanup"] = [
     C(
         "p4",
         "P4_container_removal",
-        3,
+        0,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         r"""
         void evict(Map<String, Session> sessions, List<Session> recent, String id) {
             sessions.remove(id);
@@ -496,7 +496,7 @@ CASES["cleanup"] = [
     C(
         "p8",
         "P8_iterator_remove",
-        1,
+        0,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         r"""
         void prune(Iterator<String> it) {
             while (it.hasNext()) {
@@ -633,7 +633,7 @@ CASES["cleanup"] = [
     C(
         "m1",
         "M_mixed",
-        4,
+        2,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         r"""
         public class Spool {
             private final Map<String, Path> files = new HashMap<>();
@@ -694,7 +694,7 @@ CASES["cleanup"] = [
     C(
         "m3",
         "M_mixed",
-        4,
+        2,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         r"""
         public class Cache {
             private final Map<String, byte[]> store = new LinkedHashMap<>();
@@ -3173,7 +3173,7 @@ ADDED.setdefault("cleanup", []).append(
     C(
         "r1",
         "R_deleteIfExists_remove2",
-        2,
+        1,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         r"""
 void drop(Path p, Map<String, Integer> m) throws IOException {
     Files.deleteIfExists(p);

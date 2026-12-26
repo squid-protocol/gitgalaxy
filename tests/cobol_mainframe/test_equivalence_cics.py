@@ -814,7 +814,8 @@ def test_carddemo_account_view_is_equivalent_end_to_end(tmp_path):
                     reason="needs Docker (GnuCOBOL) and a JDK + Maven")  # fmt: skip
 def test_a_facade_that_builds_its_own_task_fails_the_java_facade_side(tmp_path):
     """#4449: COMEN01C's port with a handleTransaction that runs runTask on a task of its own (not the region's):
-    every runTask scenario still passes, every java-facade scenario is refused, and the case is not proven."""
+    every runTask scenario still passes, every java-facade scenario
+    that enters by it is refused, and the case is not proven."""
     import json
     import re
     import shutil
@@ -839,8 +840,11 @@ def test_a_facade_that_builds_its_own_task_fails_the_java_facade_side(tmp_path):
     assert proc.returncode == 1 and report["proven"] is False
     assert all(o["equal"] == o["records"] for o in report["outputs"].values())  # runTask: unchanged, passes
     facade = report["facade"]["outputs"]
+    linked = facade.pop("pf3-linked-entry-no-area")  # #11193: enters by handleLink, which the mutation leaves alone
+    assert linked["pass"] and not linked.get("refused"), linked
     assert facade and all(not o["pass"] and o.get("refused") for o in facade.values())
-    assert report["facade"]["entry_points"] == []
+    entries = {e["method"]: e["scenarios"] for e in report["facade"]["entry_points"]}
+    assert entries == {"handleLink (bytes)": ["pf3-linked-entry-no-area"]}
 
 
 # ---- #4449: the java-facade side's verdicts -------------------------------------------------------------------

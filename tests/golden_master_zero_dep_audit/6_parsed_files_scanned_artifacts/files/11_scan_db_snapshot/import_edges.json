@@ -3351,6 +3351,9 @@
       "lua/pandoc/manfilter.lua": [
         "fcall:lua/cosmopolitan/api.lua"
       ],
+      "lua/pandoc/pandoc-json.lua": [
+        "import:lua/pandoc/init.lua"
+      ],
       "lua/pandoc/pandoc-list.lua": [
         "fcall:lua/cosmopolitan/coroutine.lua",
         "fcall:lua/cosmopolitan/nextvar.lua"

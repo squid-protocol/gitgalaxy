@@ -2915,7 +2915,7 @@
       "lua/pandoc/globals.lua": 0,
       "lua/pandoc/hello-world-doc.lua": 0,
       "lua/pandoc/implicit-doc-filter.lua": 0,
-      "lua/pandoc/init.lua": 0,
+      "lua/pandoc/init.lua": 1,
       "lua/pandoc/inlines-filter.lua": 0,
       "lua/pandoc/manfilter.lua": 0,
       "lua/pandoc/markdown-reader.lua": 0,

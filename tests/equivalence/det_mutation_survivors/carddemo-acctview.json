@@ -270,6 +270,18 @@
    ]
   },
   {
+   "id": "06bf72f566",
+   "op": "DEL",
+   "line": 692,
+   "before": "f102_WS_COMMAREA = Cobol.text(Field.alphanumeric(s_WS_COMMAREA, 0, 2000, false), CS);",
+   "after": "/* f102_WS_COMMAREA = Cobol.text(Field.alphanumeric(s_WS_COMMAREA, 0, 2000, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "COACTVWC: the deleted line is in unpack_f102_WS_COMMAREA, the generated reader of the WS-COMMAREA group, which no entry point of the program calls; WS-COMMAREA is only built and passed on COMMON-RETURN, never unpacked",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "aca15fcd29",
    "op": "COR",
    "line": 707,

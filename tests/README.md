@@ -31,8 +31,10 @@ off `LANGUAGE_DEFINITIONS` in `gitgalaxy/standards/language_standards/` and are 
 
 Root audit gates sit beside these folders. `ruff_audit.py`, `mypy_audit.py`, `signal_contract_audit.py` and
 `dead_key_audit.py` are baseline-gated and run by `tests/tools/audit_check.py`. `test_source_reads.py` checks that no
-tool decodes an estate's bytes lossily (#3813). `cluster_audit.py` (#11612) is baseline-gated the same way but
-not yet wired into CI: it flags a new recurring open-survivor shape (`survivor_attack.py clusters --json`).
+tool decodes an estate's bytes lossily (#3813). `cluster_audit.py` (#11612) is baseline-gated the same way and run
+by Evidence Refresh: it flags a new recurring open-survivor shape (`survivor_attack.py clusters --json`).
+`tools/cluster_catalog.py` (#11660) gives each recurring shape a durable `[c:xxxxxxxx]` id with its open and accounted
+survivors, cases, estates and status; Evidence Refresh publishes the catalog to the `generated` branch.
 
 ## Index
 

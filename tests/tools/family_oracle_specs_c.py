@@ -930,6 +930,47 @@ def _apex_freeze(node) -> str | None:
     return "final" if any(_text(c).lower() == "final" for c in node.children) else None
 
 
+_R_LOCKS = frozenset({"lockBinding", "lockEnvironment", "env_lock", "env_binding_lock"})
+
+
+def _r_freeze(node) -> str | None:
+    """A runtime lock call, bare or `pkg::`. `e$lockBinding(..)` is a member of an object, not the lock."""
+    if node.type != "call":
+        return None
+    called = node.child_by_field_name("function")
+    if called is not None and called.type == "namespace_operator":
+        called = called.named_children[-1]
+    word = _text(called) if called is not None and called.type == "identifier" else ""
+    return word if word in _R_LOCKS else None
+
+
+def _r_name(node):
+    """`f <- function(x) ..` (or `=`, `<<-`): a function is the right side of an assignment to a name."""
+    lhs, rhs = node.child_by_field_name("lhs"), node.child_by_field_name("rhs")
+    if lhs is None or rhs is None or rhs.type != "function_definition" or lhs.type != "identifier":
+        return None
+    return lhs
+
+
+def _tcl_freeze(node) -> str | None:
+    """`const name value` (Tcl 9.0), or a trace on writes. The operation list is read from its text: `{write unset}`
+    parses as a nested command, and an array name `a(k)` leaves ERROR nodes, so it is the word before the callback."""
+    if node.type != "command" or not node.named_children:
+        return None
+    word = _text(node.named_children[0]).removeprefix("::")
+    words = _child(node, "word_list")
+    args = words.named_children if words is not None else []
+    if word == "const":  # an unqualified scalar and one value
+        return "const" if len(args) == 2 and re.fullmatch(r"[A-Za-z_]\w*", _text(args[0])) else None
+    if word != "trace" or len(args) < 4:
+        return None
+    head = [_text(a) for a in args[:2]]
+    ops = _text(args[-2])
+    if head == ["add", "variable"] and "write" in re.findall(r"[\w-]+", ops):
+        return "trace write"
+    return "trace w" if head[0] == "variable" and re.fullmatch(r"[rua]*w[rua]*", ops) else None
+
+
 class _FreezeReading(NamedTuple):
     ts_name: str
     exts: tuple[str, ...]
@@ -988,6 +1029,8 @@ _FREEZE_ONLY = {
         lambda node: node.child_by_field_name("name"),
         _apex_freeze,
     ),
+    "r": _FreezeReading("r", (".r", ".R"), ("binary_operator",), _r_name, _r_freeze),
+    "tcl": _FreezeReading("tcl", (".tcl",), ("procedure",), lambda node: _child(node, "simple_word"), _tcl_freeze),
 }
 
 

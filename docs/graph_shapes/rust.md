@@ -6,26 +6,15 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 132 | 3,324,404 | supported 87.7%, partly supported 7.3%, known gap 1.3%, untested 3.7% |
+| calls | 132 | 3,324,404 | supported 96.3%, untested 3.7% |
 | imports | 57 | 232,443 | supported 99.9%, untested 0.1% |
 
 ![rust](rust.svg)
 
 ## Next in the priority order
 
-- calls: #11127: CALL-RS-022, CALL-RS-023, CALL-RS-024, CALL-RS-027 and 5 more (`call:selector+in-closure`, `call:chained+in-closure`, `call:other+in-fn` and 2 more) (8.9% of its calls, score 0.225)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:scoped+in-closure+multiline`, `call:chained+in-fn+turbofish`, `call:macro+in-fn+scoped` and 2 more) (11.4% of its calls, score 0.037)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:scoped+in-closure+multiline`, `call:chained+in-fn+turbofish`, `call:macro+in-fn+scoped` and 2 more) (11.4% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:use+alias+pub+super`, `import:use+alias+list+pub+self`, `import:use+alias+crate+list+wildcard` and 2 more) (0.1% of its imports, score 0.000)
-
-## Known gaps by uses
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:selector+in-closure` | 127,814 | 52 | Partly supported | CALL-RS-026, CALL-RS-027, CALL-RS-028 |
-| `call:chained+in-closure` | 54,291 | 50 | Partly supported | CALL-RS-033, CALL-RS-034 |
-| `call:other+in-fn` | 52,413 | 55 | Partly supported | CALL-RS-022, CALL-RS-023, CALL-RS-024, CALL-RS-025 |
-| `call:chained+in-fn+multiline` | 42,033 | 47 | Known gap | CALL-RS-041, CALL-RS-042 |
-| `call:selector+in-fn+turbofish` | 9,093 | 46 | Partly supported | CALL-RS-043, CALL-RS-044 |
 
 ## Most-written untested shapes (most repositories first)
 

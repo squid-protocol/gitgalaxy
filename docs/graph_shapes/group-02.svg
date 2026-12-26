@@ -379,12 +379,9 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 132 shapes, 3,324,404 uses. Supported 87.7%, partly 7.3%, known gap 1.3%, untested 3.7%</text>
-<rect x="64.0" y="104.0" width="780.2" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 2,915,308 of 3,324,404 uses (87.7%), 19 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">87.7%</text>
-<rect x="846.2" y="104.0" width="63.4" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 243,611 of 3,324,404 uses (7.3%), 4 shapes</title></rect>
-<text class="seg" x="850.2" y="116.0">7.3%</text>
-<rect x="911.6" y="104.0" width="9.3" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 42,033 of 3,324,404 uses (1.3%), 1 shapes</title></rect>
+<text class="head" x="20" y="96">Calls: 132 shapes, 3,324,404 uses. Supported 96.3%, partly 0.0%, known gap 0.0%, untested 3.7%</text>
+<rect x="64.0" y="104.0" width="856.9" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 3,200,952 of 3,324,404 uses (96.3%), 24 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">96.3%</text>
 <rect x="922.9" y="104.0" width="31.1" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 123,452 of 3,324,404 uses (3.7%), 108 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
@@ -400,28 +397,28 @@
 <text class="axis" x="60" y="160.0" text-anchor="end">100,000</text>
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">1,000,000</text>
-<rect x="64.0" y="134.6" width="9.2" height="147.4" rx="2" fill="#4f9be8"><title>call:selector+in-fn: 787,833 uses in 58 repos (receiver-qualified-call); Supported; CALL-RS-008</title></rect>
+<rect x="64.0" y="134.6" width="9.2" height="147.4" rx="2" fill="#4f9be8"><title>call:selector+in-fn: 787,833 uses in 58 repos (receiver-qualified-call); Supported; CALL-RS-008, CALL-RS-045, CALL-RS-047, CALL-RS-048, CALL-RS-049</title></rect>
 <rect x="75.2" y="141.4" width="9.2" height="140.6" rx="2" fill="#4f9be8"><title>call:scoped+in-fn: 419,767 uses in 58 repos (scoped-call); Supported; CALL-RS-003, CALL-RS-004, CALL-RS-007</title></rect>
 <rect x="86.3" y="141.5" width="9.2" height="140.5" rx="2" fill="#4f9be8"><title>call:name+in-fn: 417,836 uses in 56 repos (bare-name-call); Supported; CALL-RS-001, CALL-RS-002</title></rect>
 <rect x="97.5" y="141.7" width="9.2" height="140.3" rx="2" fill="#4f9be8"><title>call:chained+in-fn: 408,437 uses in 57 repos (chained-call); Supported; CALL-RS-009</title></rect>
 <rect x="108.6" y="142.0" width="9.2" height="140.0" rx="2" fill="#4f9be8"><title>call:macro+in-fn: 396,541 uses in 57 repos (other-call-shape); Supported; CALL-RS-014</title></rect>
-<rect x="119.8" y="154.3" width="9.2" height="127.7" rx="2" fill="#2f6aa8"><title>call:selector+in-closure: 127,814 uses in 52 repos (receiver-qualified-call); Partly supported; CALL-RS-026, CALL-RS-027, CALL-RS-028</title></rect>
+<rect x="119.8" y="154.3" width="9.2" height="127.7" rx="2" fill="#4f9be8"><title>call:selector+in-closure: 127,814 uses in 52 repos (receiver-qualified-call); Supported; CALL-RS-026, CALL-RS-027, CALL-RS-028</title></rect>
 <rect x="130.9" y="157.3" width="9.2" height="124.7" rx="2" fill="#4f9be8"><title>call:self+in-fn: 97,672 uses in 52 repos (self-receiver-call); Supported; CALL-RS-005</title></rect>
 <rect x="142.1" y="159.9" width="9.2" height="122.1" rx="2" fill="#4f9be8"><title>call:name+in-fn+multiline: 76,433 uses in 53 repos (bare-name-call); Supported; CALL-RS-012</title></rect>
 <rect x="153.2" y="163.1" width="9.2" height="118.9" rx="2" fill="#4f9be8"><title>call:scoped+in-fn+multiline: 56,758 uses in 51 repos (scoped-call); Supported; CALL-RS-031, CALL-RS-032</title></rect>
-<rect x="164.4" y="163.6" width="9.2" height="118.4" rx="2" fill="#2f6aa8"><title>call:chained+in-closure: 54,291 uses in 50 repos (chained-call); Partly supported; CALL-RS-033, CALL-RS-034</title></rect>
-<rect x="175.5" y="164.0" width="9.2" height="118.0" rx="2" fill="#2f6aa8"><title>call:other+in-fn: 52,413 uses in 55 repos (bare-name-call); Partly supported; CALL-RS-022, CALL-RS-023, CALL-RS-024, CALL-RS-025</title></rect>
+<rect x="164.4" y="163.6" width="9.2" height="118.4" rx="2" fill="#4f9be8"><title>call:chained+in-closure: 54,291 uses in 50 repos (chained-call); Supported; CALL-RS-033, CALL-RS-034</title></rect>
+<rect x="175.5" y="164.0" width="9.2" height="118.0" rx="2" fill="#4f9be8"><title>call:other+in-fn: 52,413 uses in 55 repos (bare-name-call); Supported; CALL-RS-022, CALL-RS-023, CALL-RS-024, CALL-RS-025, CALL-RS-046</title></rect>
 <rect x="186.7" y="164.7" width="9.2" height="117.3" rx="2" fill="#4f9be8"><title>call:scoped+in-closure: 49,005 uses in 49 repos (scoped-call); Supported; CALL-RS-037, CALL-RS-038</title></rect>
 <rect x="197.8" y="165.0" width="9.2" height="117.0" rx="2" fill="#4f9be8"><title>call:selector+in-fn+multiline: 48,028 uses in 50 repos (receiver-qualified-call); Supported; CALL-RS-035, CALL-RS-036</title></rect>
 <rect x="209.0" y="165.2" width="9.2" height="116.8" rx="2" fill="#4f9be8"><title>call:macro+in-closure: 47,182 uses in 51 repos (other-call-shape); Supported; CALL-RS-029, CALL-RS-030</title></rect>
 <rect x="220.1" y="165.7" width="9.2" height="116.3" rx="2" fill="#4f9be8"><title>call:name+in-closure: 44,932 uses in 51 repos (bare-name-call); Supported; CALL-RS-010</title></rect>
-<rect x="231.2" y="166.4" width="9.2" height="115.6" rx="2" fill="#e5534b"><title>call:chained+in-fn+multiline: 42,033 uses in 47 repos (bare-name-call); Known gap; CALL-RS-041, CALL-RS-042</title></rect>
+<rect x="231.2" y="166.4" width="9.2" height="115.6" rx="2" fill="#4f9be8"><title>call:chained+in-fn+multiline: 42,033 uses in 47 repos (bare-name-call); Supported; CALL-RS-041, CALL-RS-042</title></rect>
 <rect x="242.4" y="171.9" width="9.2" height="110.1" rx="2" fill="#4f9be8"><title>call:macro: 25,321 uses in 48 repos (other-call-shape); Supported; CALL-RS-039, CALL-RS-040</title></rect>
 <rect x="253.6" y="178.4" width="9.2" height="103.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:macro+in-fn+scoped: 13,947 uses in 38 repos (other-call-shape); Untested</title></rect>
 <rect x="264.7" y="181.2" width="9.2" height="100.8" rx="2" fill="#4f9be8"><title>call:name+in-fn+turbofish: 10,734 uses in 34 repos (other-call-shape); Supported; CALL-RS-011</title></rect>
 <rect x="275.9" y="181.6" width="9.2" height="100.4" rx="2" fill="#4f9be8"><title>call:self-type+in-fn: 10,360 uses in 44 repos (self-receiver-call); Supported; CALL-RS-006</title></rect>
 <rect x="287.0" y="182.6" width="9.2" height="99.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-fn+turbofish: 9,458 uses in 41 repos (other-call-shape); Untested</title></rect>
-<rect x="298.1" y="183.0" width="9.2" height="99.0" rx="2" fill="#2f6aa8"><title>call:selector+in-fn+turbofish: 9,093 uses in 46 repos (other-call-shape); Partly supported; CALL-RS-043, CALL-RS-044</title></rect>
+<rect x="298.1" y="183.0" width="9.2" height="99.0" rx="2" fill="#4f9be8"><title>call:selector+in-fn+turbofish: 9,093 uses in 46 repos (other-call-shape); Supported; CALL-RS-043, CALL-RS-044</title></rect>
 <rect x="309.3" y="183.0" width="9.2" height="99.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+await+in-fn: 9,092 uses in 24 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="320.4" y="183.5" width="9.2" height="98.5" rx="2" fill="#4f9be8"><title>call:scoped+in-const: 8,696 uses in 41 repos (scoped-call); Supported; CALL-RS-019</title></rect>
 <rect x="331.6" y="183.6" width="9.2" height="98.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:scoped+in-closure+multiline: 8,632 uses in 42 repos (scoped-call); Untested</title></rect>

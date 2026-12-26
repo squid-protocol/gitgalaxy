@@ -10,7 +10,7 @@ Context: unclassified
 | Functions | 91.1% recall / 92.9% precision | 809 functions | tree-sitter | tree-sitter functions on language-crucible | `tests/tree_sitter_accuracy_baseline_nim.json` |
 | Call links | not measured | | | | |
 | Imports | 99.7% precision / 96.7% recall | 301 imports | tree-sitter | import statements in status-im/nim-chronos | `tests/import_graph_accuracy_baseline.json` |
-| Keywords | 2 of 55 families: 1 >90, 1 90-75; 39 more decoy-tested only | 737 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
+| Keywords | 3 of 55 families: 2 >90, 1 90-75; 38 more decoy-tested only | 739 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
 | Rosetta | not measured | | | | |
 | Answer key | not measured | | | | |
 

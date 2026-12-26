@@ -657,7 +657,7 @@ def _java_main() -> str:
         if kind == "post":
             _, label, how, n, h, m, s, reqid = op
             j = lambda v: "null" if v is NG else str(v)  # noqa: E731
-            r = f'{{"{reqid}"}}' if False else (f'"{reqid}"' if reqid else "null")
+            r = f'"{reqid}"' if reqid else "null"
             return (
                 f'            p_{label} = t.post("{how}", {n}, {j(h)}, {j(m)}, {j(s)}, {r});\n'
                 f'            out("{label} " + num(p_{label}.resp()) + "/" + p_{label}.resp2() + " " + '

@@ -255,8 +255,10 @@ def test_cics_task_abend_carries_its_cause_outcome_and_exit(tmp_path):
         "[    ]",
         "AEYH false",
         "true AEI0",
-        "{abcode=AEYH, cause=condition, condition=QIDERR, event=ABEND, exit={label=MAIN-ABEND, program=HCMAIN}, "
-        "outcome=exit}",
+        (
+            "{abcode=AEYH, cause=condition, condition=QIDERR, event=ABEND, exit={label=MAIN-ABEND, program=HCMAIN}, "
+            "outcome=exit}"
+        ),
         "{abcode=AEYH, cause=condition, condition=QIDERR, event=ABEND, outcome=terminated}",
         "{abcode=HCX1, cause=command, event=ABEND, outcome=terminated}",
     ]
@@ -1544,8 +1546,10 @@ def test_cics_task_facades_run_their_task_in_the_region_joined_or_deployed(tmp_p
         "TX01 calen=0 in=TX01 link=PGMIDERR ts=1",  # a cleared screen: the transid typed; no other program
         "TX01",
         "TX01 calen=null in=CA+ link=PGMIDERR ts=2",  # the whole record; the region's one TS
-        "refused: the task RETURNed a java.lang.StringBuilder, not a java.lang.String (no layout converts one into "
-        "the other)",  # #4449: neither is laid out as bytes
+        (
+            "refused: the task RETURNed a java.lang.StringBuilder, not a java.lang.String (no layout converts one into "
+            "the other)"
+        ),  # #4449: neither is laid out as bytes
         "TX01 calen=0 in=TX01 link=NORMAL ts=1",  # deployed: OTHER is reached, and one TS across tasks
         "TX01 calen=0 in=TX01 link=NORMAL ts=2",
         "true",
@@ -1582,10 +1586,14 @@ def test_a_syncpoint_in_a_program_linked_from_outside_the_region_is_refused(tmp_
         System.out.println("local ok");""",
     )
     assert out.splitlines() == [
-        "SYNCPOINT in a program LINKed from outside the region: INVREQ (RESP2 200) unless the client LINKed with "
-        "SYNCONRETURN, which the region does not know",
-        "SYNCPOINT ROLLBACK in a program LINKed from outside the region: INVREQ (RESP2 200) unless the client LINKed "
-        "with SYNCONRETURN, which the region does not know",
+        (
+            "SYNCPOINT in a program LINKed from outside the region: INVREQ (RESP2 200) unless the client LINKed with "
+            "SYNCONRETURN, which the region does not know"
+        ),
+        (
+            "SYNCPOINT ROLLBACK in a program LINKed from outside the region: INVREQ (RESP2 200) unless the client LINKed "
+            "with SYNCONRETURN, which the region does not know"
+        ),
         "local ok",
     ]
 
@@ -2463,8 +2471,10 @@ def test_cics_task_start_after_at_and_the_data_options(tmp_path):
         }""",
     )
     assert out.splitlines() == [
-        "NORMAL/0/2026-03-02T10:01 NORMAL/0/2026-03-02T11:30 INVREQ/5/null INVREQ/4/null INVREQ/6/null "
-        "NORMAL/0/2026-03-03T01:00 NORMAL/0/2026-03-03T01:00 NORMAL/0/2026-03-02T10:00 IOERR/0/null",
+        (
+            "NORMAL/0/2026-03-02T10:01 NORMAL/0/2026-03-02T11:30 INVREQ/5/null INVREQ/4/null INVREQ/6/null "
+            "NORMAL/0/2026-03-03T01:00 NORMAL/0/2026-03-03T01:00 NORMAL/0/2026-03-02T10:00 IOERR/0/null"
+        ),
         "NORMAL 5 ALPHA GT03 QNAME ENVDEFERR",
         "refused after ENVDEFERR",
         "refused REQID reuse",

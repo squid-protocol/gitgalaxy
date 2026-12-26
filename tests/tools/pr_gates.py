@@ -491,8 +491,10 @@ def gates(args: argparse.Namespace, env: dict[str, str]) -> dict[str, list[list[
             [
                 PY,
                 "-c",
-                "import sys; sys.path.insert(0, 'tests/tools'); from pr_gates import actionlint_gate; "
-                "sys.exit(actionlint_gate())",
+                (
+                    "import sys; sys.path.insert(0, 'tests/tools'); from pr_gates import actionlint_gate; "
+                    "sys.exit(actionlint_gate())"
+                ),
             ]
         ],
         "gauntlet": [gauntlet] + ([[*gauntlet[:2], "--update-baseline", *gauntlet[3:]]] if args.lower_baseline else []),

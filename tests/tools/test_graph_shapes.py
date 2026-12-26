@@ -1921,10 +1921,12 @@ def test_cobol_call_forms_have_their_own_shapes():
         # free format: `*>` comments and literals
         b">>SOURCE FORMAT IS FREE\n*> COPY A.\ndisplay \"call 'B'\". *> perform p\n",
         # inline PERFORM, EXIT PERFORM, GOBACK, other EXEC CICS commands and pseudo-text
-        b"       PERFORM UNTIL X = 1\n           EXIT PERFORM\n       END-PERFORM\n"
-        b"       PERFORM 3 TIMES CONTINUE END-PERFORM\n       PERFORM VARYING I FROM 1 BY 1 UNTIL I > 2\n"
-        b"       END-PERFORM.\n       GOBACK.\n       EXEC CICS RETURN END-EXEC.\n"
-        b"       EXEC SQL WHENEVER SQLERROR GO TO P END-EXEC.\n       REPLACE ==CALL 'A'== BY ==CONTINUE==.\n",
+        (
+            b"       PERFORM UNTIL X = 1\n           EXIT PERFORM\n       END-PERFORM\n"
+            b"       PERFORM 3 TIMES CONTINUE END-PERFORM\n       PERFORM VARYING I FROM 1 BY 1 UNTIL I > 2\n"
+            b"       END-PERFORM.\n       GOBACK.\n       EXEC CICS RETURN END-EXEC.\n"
+            b"       EXEC SQL WHENEVER SQLERROR GO TO P END-EXEC.\n       REPLACE ==CALL 'A'== BY ==CONTINUE==.\n"
+        ),
     ],
 )
 def test_cobol_text_that_only_looks_like_a_statement_has_no_shape(source):

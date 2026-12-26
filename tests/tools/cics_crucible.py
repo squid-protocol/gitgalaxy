@@ -3820,8 +3820,8 @@ def report_md(results: dict[str, Any]) -> str:
              "program a LINK / XCTL reaches -- whose task joins the scenario's region, #4343). A cell passes, "
              "fails at its first divergence from the log, or is *unsupported*: the harness cannot model "
              "something the scenario needs yet. The comparison is exact (SPEC 6).", "",
-             "Every cell that does not pass is ledgered in `tests/cics_crucible/baseline.json`, and CI "
-             "(`cics-crucible.yml`) holds the ledger as a ratchet.", "",
+             ("Every cell that does not pass is ledgered in `tests/cics_crucible/baseline.json`, and CI "
+             "(`cics-crucible.yml`) holds the ledger as a ratchet."), "",
              "## Cells by side", "", "| side | pass | fail | unsupported | total |", "|---|---|---|---|---|"]  # fmt: skip
     for side in cc.SIDES:
         mine = [c for c in cells if c["side"] == side]
@@ -3848,11 +3848,11 @@ def report_md(results: dict[str, Any]) -> str:
         lines.append(f"| {trap} | `{case}` | " + " | ".join(row) + " |")
     lines += coverage_md(results)
     lines += ["", "## Harness work, in the order that unlocks the most cells", "",
-              "Each missing feature belongs to a piece of harness work (below: the features themselves). A cell is "
+              ("Each missing feature belongs to a piece of harness work (below: the features themselves). A cell is "
               "*unlocked* when every piece its features need is done: it then gets a pass or fail verdict rather "
               "than `unsupported`. **needs** counts the cells that do not pass and need the piece, **alone** the "
               "unsupported cells it unlocks by itself, and **cumulative** the unsupported cells unlocked by it and "
-              "every row above it (rows are chosen greedily).", ""]  # fmt: skip
+              "every row above it (rows are chosen greedily)."), ""]  # fmt: skip
     for side in ("cobol-stub", "java", "java-ported", "java-facade"):
         mine = [c for c in cells if c["side"] == side]
         rows = unlock_order(mine)
@@ -3864,9 +3864,9 @@ def report_md(results: dict[str, Any]) -> str:
         lines += [f"| {i} | {g} | {n} | {a} | {t} |" for i, (g, n, a, t) in enumerate(rows, 1)]
         lines.append("")
     lines += ["## Unsupported features, by how many cells need them", "",
-              "Each feature a cell needs that its side does not model (`translator:` the COBOL translator refuses "
+              ("Each feature a cell needs that its side does not model (`translator:` the COBOL translator refuses "
               "the command; `stub:` the stub runtime does not record it; `CicsTask:` the generated Java runtime "
-              "does not; `scheduler:` the task driver).", ""]  # fmt: skip
+              "does not; `scheduler:` the task driver)."), ""]  # fmt: skip
     for side in ("cobol-stub", "java", "java-ported", "java-facade"):
         blocks = Counter(f for c in cells if c["side"] == side and c["status"] != "pass" for f in c["features"])
         if not blocks:

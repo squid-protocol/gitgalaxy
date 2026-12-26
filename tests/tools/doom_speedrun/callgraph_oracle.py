@@ -324,7 +324,42 @@ def _unescaped_quotes(raw):
     return text.count(b'"')
 
 
-class Body:
+class _CallView:
+    """What a function body's two readings share: the calls found (name -> shape of the first call), the other names it
+    mentions, and how a call is read out of plain text. Each reading sets its own fields: this class only reads them."""
+
+    def _literal_calls(self, text):
+        for suffix in LITERAL_SUFFIX.findall(text):
+            if suffix:
+                self.calls.setdefault('operator""' + suffix, "unparsed")
+
+    def _text_calls(self, raw):
+        self._literal_calls(decode_bytes(raw))
+        text = STRIP.sub(" ", decode_bytes(raw))
+        for m in TEXT_CALL.finditer(text):
+            name = "~" + m.group(1) if m.group(1) else m.group(2)
+            if m.group(2) and _declares_local(text, m.start(2)):
+                continue
+            if name not in KEYWORDS:
+                self.calls.setdefault(name, "unparsed")
+
+    def presence(self, name):
+        """How ``name`` appears in the body: ``call:<shape>``, ``function-pointer``, ``type`` (a C++ constructor),
+        ``macro``, ``comment/string`` or None."""
+        if name in self.calls:
+            return "call:" + self.calls[name]
+        if name in self.refs:
+            return "function-pointer"
+        if name in self.types:
+            return "type"
+        if any(_word_in(name, t) for t in self.preproc):
+            return "macro"
+        if any(_word_in(name, t) for t in self.text_only):
+            return "comment/string"
+        return None
+
+
+class Body(_CallView):
     """One function body: its calls (name -> shape of the first call), other identifier references, preprocessor and
     comment/literal text."""
 
@@ -438,36 +473,6 @@ class Body:
                         self._local_names.add(decode_bytes(ident.text))
                 stack.extend(d.children)
         return self._local_names
-
-    def _literal_calls(self, text):
-        for suffix in LITERAL_SUFFIX.findall(text):
-            if suffix:
-                self.calls.setdefault('operator""' + suffix, "unparsed")
-
-    def _text_calls(self, raw):
-        self._literal_calls(decode_bytes(raw))
-        text = STRIP.sub(" ", decode_bytes(raw))
-        for m in TEXT_CALL.finditer(text):
-            name = "~" + m.group(1) if m.group(1) else m.group(2)
-            if m.group(2) and _declares_local(text, m.start(2)):
-                continue
-            if name not in KEYWORDS:
-                self.calls.setdefault(name, "unparsed")
-
-    def presence(self, name):
-        """How ``name`` appears in the body: ``call:<shape>``, ``function-pointer``, ``type`` (a C++ constructor),
-        ``macro``, ``comment/string`` or None."""
-        if name in self.calls:
-            return "call:" + self.calls[name]
-        if name in self.refs:
-            return "function-pointer"
-        if name in self.types:
-            return "type"
-        if any(_word_in(name, t) for t in self.preproc):
-            return "macro"
-        if any(_word_in(name, t) for t in self.text_only):
-            return "comment/string"
-        return None
 
 
 # A macro class (`DE_PIMPL(X) { ... }`, `DE_GUI_PIMPL(X),\nDE_OBSERVES(A, B)\n{ ... }`) is a class: its members are declarations
@@ -584,7 +589,7 @@ def _blank_dead_branches(text):
     return "".join(out)
 
 
-class TextBody(Body):
+class TextBody(_CallView):
     """Fallback for a function tree-sitter folds into a neighbour (a macro table above it with no semicolon): the
     brace-matched body from its start line, comments and literals blanked, preprocessor lines dropped; every call is
     shape ``unparsed``. Also used when a bare macro statement (``ADD_FILE_COUNTER`` with no semicolon) makes tree-sitter

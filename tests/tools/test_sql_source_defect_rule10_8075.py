@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -38,4 +39,7 @@ def test_an_sql_owner_row_naming_a_defect_carries_ibm_citation_and_review():
     for pat, owner in gp.OWNERS:
         if re.search(pat, "EXEC SQL: other") or "EXEC SQL" in pat:
             if "source defect" in owner:
-                assert "https://www.ibm.com" in owner and "Rule-10 review" in owner, pat
+                cites_ibm = any(
+                    urlsplit(url).hostname == "www.ibm.com" for url in re.findall(r"https://[^\s)]+", owner)
+                )
+                assert cites_ibm and "Rule-10 review" in owner, pat

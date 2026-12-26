@@ -861,8 +861,8 @@ def feedback_md(report: dict[str, Any]) -> str:
         out += _run_feedback("The normal run (the case's own inputs)", first)
     second = report.get("second_run")
     if second and not second["ok"]:  # #11415
-        out += ["The second run calls runBatch again on the same service instance, with the data reseeded: the "
-                "COBOL side loads the program fresh.", ""]  # fmt: skip
+        out += [("The second run calls runBatch again on the same service instance, with the data reseeded: the "
+                "COBOL side loads the program fresh."), ""]  # fmt: skip
         out += _run_feedback("The second run", second)
     for e in report.get("environments", [])[1:]:
         if not e.get("ok"):

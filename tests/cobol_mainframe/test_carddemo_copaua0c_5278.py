@@ -34,7 +34,8 @@ SCENARIOS = [
     "gu-summary-bad-status", "repl-summary-fails", "request-longer-than-buffer", "schd-held-after-term",
     "open-request-queue-fails", "get-request-fails", "close-request-queue-fails", "five-hundred-one-requests",
     "amount-at-summary-available", "over-summary-available", "over-account-available", "two-new-summaries",
-    "clock-with-hundredths",
+    "clock-with-hundredths", "short-request", "full-then-short-request", "start-data-too-long",
+    "new-summaries-after-declined", "ends-after-merchant-id",
 ]  # fmt: skip
 
 

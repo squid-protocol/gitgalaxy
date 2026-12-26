@@ -352,6 +352,15 @@
    ]
   },
   {
+   "id": "3ca29a6d8c",
+   "op": "DEL",
+   "line": 340,
+   "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
+   "verdict": "harness-gap",
+   "reason": "The deleted copy resets RETURN-CODE, which the reject path sets to 4: only a second run on the same program object would keep the 4, and the proof runs each object once."
+  },
+  {
    "id": "8e8e910002",
    "op": "DEL",
    "line": 583,

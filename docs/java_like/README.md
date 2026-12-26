@@ -287,6 +287,9 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
   above, re-measured 2026-12-17 and still MIXED, so not promoted (13 spot cases, translate only, no proof: typed share
   0.304 → 0.603, lines +20%, runtime calls per 100 lines +11%). Under the switch, a program entered by CALL types no
   LOCAL-STORAGE view family.
+  `det_typed_report.py` splits the items left bytes in a record with `REDEFINES` by overlay (2026-12-26, 439 cases:
+  1,547 items, 1,197 of them in a view no statement names). No shape left is both large and safe: letting a named `X`
+  item of a two-group union through where the other view names nothing over its bytes typed 9 more, so it was not done.
   `STRING` / `UNSTRING` receivers stay typed: a typed `X` item (reference-modified too, or a plain alias of one) as
   `INTO` or `DELIMITER IN`, and a typed `X` or number as `POINTER`, `TALLYING IN` or `COUNT IN`, is packed as the call's
   operand and unpacked right after it, before `ON OVERFLOW`. A typed number that receives text stays bytes.

@@ -72,13 +72,85 @@ def static_cause(item: Any, names: Counter, overlaid: set[str]) -> str:
     return "number with no usable initial VALUE" if number else "other"
 
 
-def classify(records: list, lifted: dict, demoted: dict[str, set[str]]) -> dict[str, Any]:
-    """One program's items: {"typed": n, "demoted": {name: [causes]}, "static": {cause: n}}."""
+def redefines_views(records: list) -> list[list]:
+    """Every REDEFINES family: a redefined item and the items (or 01 records) redefining it."""
+    bases = {r.name: r for r in records if not r.redefines}
+    families: dict[int, list] = {}
+    for r in records:
+        if r.redefines in bases:
+            families.setdefault(id(bases[r.redefines]), [bases[r.redefines]]).append(r)
+        for x in r.walk():
+            if x.redefines and x.parent is not None:
+                target = next((t for t in x.parent.children if t.name == x.redefines), None)
+                if target is not None:
+                    families.setdefault(id(target), [target]).append(x)
+    return list(families.values())
+
+
+def redefines_cause(it: Any, families: list[list], dead: set[int], aliases: dict) -> str:
+    """Which overlay holds a "record with REDEFINES" item in bytes (#10822), the first of these that fits."""
+    chain, x = [], it
+    while x is not None:
+        chain.append(x)
+        x = x.parent
+    mine = {id(c) for c in chain}
+    if mine & dead:
+        return "REDEFINES: in a view no statement names"
+    if mine & set(aliases):
+        return "REDEFINES: synced alias of a typed item"
+    root = chain[-1]
+    others = []  # the named views over the item's bytes that it is not inside
+    named_elsewhere = False  # a family of the item's 01 record has a named view away from its bytes
+    for views in families:
+        own = next((v for v in views if id(v) in mine), None)
+        for v in views:
+            if id(v) in mine or id(v) in dead:
+                continue
+            at_root = v.parent is None and own is root
+            if not at_root and not any(y is v for y in root.walk()):
+                continue
+            if v.offset < it.offset + it.size and it.offset < v.offset + v.size * v.occurs:
+                others.append(v)
+            elif at_root:
+                named_elsewhere = True
+    if not others:
+        if named_elsewhere and root.redefines:
+            return "REDEFINES: redefining 01 skipped whole (no named view over its bytes)"
+        if it.category == "NUMERIC":  # nothing overlays it: a number is left out only for its initial bytes
+            return "REDEFINES: number with no usable initial VALUE (no named view over it)"
+        return "REDEFINES: no other named view over its bytes"
+    leaves = [y for v in [it, *others] for y in v.walk() if not y.children]
+    if any(y.category == "NUMERIC" and y.usage == "DISPLAY" and y.signed for y in leaves):
+        return "REDEFINES: a signed zoned view over its bytes"
+    own_view = any(id(it) == id(v) for views in families for v in views)
+    if any(v.children for v in others):
+        if own_view:
+            return "REDEFINES: plain item under a named group view"
+        return "REDEFINES: two named group views (union)"
+    if not own_view:
+        return "REDEFINES: group view over a plain item"
+    if any(v.size != it.size or v.occurs > 1 for v in others):
+        return "REDEFINES: plain views of different sizes"
+    return "REDEFINES: same-size plain pair with no text item to hold it"
+
+
+def classify(
+    records: list,
+    lifted: dict,
+    demoted: dict[str, set[str]],
+    dead: set[int] | None = None,
+    aliases: dict | None = None,
+    used: set[str] | None = None,
+) -> dict[str, Any]:
+    """One program's items: {"typed": n, "demoted": {name: [causes]}, "static": {cause: n}}. With the program's
+    unnamed views (`dead`) and synced `aliases`, "record with REDEFINES" is split by overlay (redefines_cause), and
+    "redefines_named" counts the items of each a statement names (`used`, by the item or an 88 on it)."""
     names = Counter(it.name for r in records for it in r.walk())
     out: dict[str, Any] = {"typed": 0, "demoted": {}, "static": Counter()}
     # the 01 records a REDEFINES touches: redefining, redefined, or holding one
     overlaid = {r.redefines for r in records if r.redefines}
     overlaid |= {r.name for r in records if any(x.redefines for x in r.walk())}
+    families = redefines_views(records) if dead is not None else []
     for rec in records:
         if rec.section not in ("WORKING-STORAGE", "LOCAL-STORAGE") or rec.name in (
             "DFHAID",
@@ -95,7 +167,14 @@ def classify(records: list, lifted: dict, demoted: dict[str, set[str]]) -> dict[
             elif it.name in demoted:
                 out["demoted"][it.name] = sorted(demoted[it.name])
             else:
-                out["static"][static_cause(it, names, overlaid)] += 1
+                cause = static_cause(it, names, overlaid)
+                if dead is not None and cause == "record with REDEFINES":
+                    cause = redefines_cause(it, families, dead, aliases or {})
+                    out.setdefault("redefines", {}).setdefault(cause, []).append(it.name)
+                    named = bool(used) and not used.isdisjoint((it.name, *(c.name for c in it.conditions)))
+                    here = out.setdefault("redefines_named", {})
+                    here[cause] = here.get(cause, 0) + named
+                out["static"][cause] += 1
     out["static"] = dict(out["static"])
     return out
 
@@ -107,12 +186,14 @@ def summarise(programs: dict[str, dict]) -> dict[str, Any]:
     only: Counter = Counter()
     static: Counter = Counter()
     by_corpus: dict[str, Counter] = {}
+    redefines_named: Counter = Counter()
     for key, p in programs.items():
         here = by_corpus.setdefault(key.split(":")[0], Counter())
         counts = {"typed": p["typed"], "demoted": len(p["demoted"]), "static": sum(p["static"].values())}
         total.update(counts)
         here.update(counts)
         static.update(p["static"])
+        redefines_named.update(p.get("redefines_named", {}))
         for causes in p["demoted"].values():
             any_cause.update(causes)
             if len(causes) == 1:
@@ -121,6 +202,7 @@ def summarise(programs: dict[str, dict]) -> dict[str, Any]:
         "totals": {k: total[k] for k in ("typed", "demoted", "static")},
         "demoted_by_cause": {c: {"items": n, "only_cause": only[c]} for c, n in any_cause.most_common()},
         "static_by_cause": dict(static.most_common()),
+        "redefines_named": dict(redefines_named.most_common()),
         "by_corpus": {c: dict(v) for c, v in sorted(by_corpus.items())},
     }
 
@@ -156,6 +238,10 @@ def markdown(report: dict[str, Any], old: dict[str, Any] | None = None) -> str:
     out += ["", "| never a candidate | items |", "|---|---|"]
     for c, n in s["static_by_cause"].items():
         out.append(f"| {c} | {n}{delta(n, before and before['static_by_cause'].get(c))} |")
+    if s.get("redefines_named"):
+        out += ["", "| REDEFINES overlay | items | named by a statement |", "|---|---|---|"]
+        for c, n in s["redefines_named"].items():
+            out.append(f"| {c.removeprefix('REDEFINES: ')} | {s['static_by_cause'][c]} | {n} |")
     return "\n".join(out) + "\n"
 
 
@@ -188,13 +274,22 @@ class Recorder:
             finally:
                 rec.frames.pop()
             if frame["records"] is not None:
-                rec.programs[key] = classify(frame["records"], frame["lifted"], rec.demoted.get(key, {}))
+                records, lifted, used = frame["records"], frame["lifted"], frame.get("used")
+                rec.programs[key] = classify(
+                    records,
+                    lifted,
+                    rec.demoted.get(key, {}),
+                    None if used is None else P._dead_views(records, used),
+                    None if used is None else P.redefines_aliases(records, used, lifted),
+                    used,
+                )
             return out
 
         def liftable_with_reasons(records: list, *a: Any, **k: Any) -> Any:
             out, reasons = liftable(records, *a, **k)
             if rec.frames:
-                rec.frames[-1].update(records=records, lifted=out)
+                used = k.get("used", a[2] if len(a) > 2 else None)  # (excluded, rc, used, entered)
+                rec.frames[-1].update(records=records, lifted=out, used=used)
             return out, reasons
 
         def _statement(gen: Any, s: Any, ind: str) -> Any:

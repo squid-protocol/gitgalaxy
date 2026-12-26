@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - calls: #10713: CALL-ADA-002, CALL-ADA-003 (`call:qualified`, `call:qualified+no-parens+statement`) (14.4% of its calls, score 0.003)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+statement`, `call:qualified+multiline` and 2 more) (66.1% of its calls, score 0.001)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:name+statement`, `call:qualified+multiline` and 2 more) (66.1% of its calls, score 0.002)
 - imports: probe: write catalog cases for the 2 most-written untested shapes (`import:with+dotted+private`, `import:with+dotted+limited`) (8.2% of its imports, score 0.000)
 
 ## Known gaps by uses

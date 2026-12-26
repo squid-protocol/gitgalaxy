@@ -6,15 +6,23 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 650 | 4,975,333 | supported 82.6%, out of contract 0.8%, untested 16.7% |
+| calls | 650 | 4,975,333 | supported 64.4%, partly supported 18.2%, out of contract 0.8%, untested 16.7% |
 | imports | 183 | 308,673 | supported 60.7%, untested 39.3% |
 
 ![javascript](javascript.svg)
 
 ## Next in the priority order
 
+- calls: #11127: CALL-JS-196, CALL-JS-197, CALL-JS-198 (`call:name`, `call:attribute`) (3.2% of its calls, score 0.162)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+name-argument`, `call:attribute+multiline+name-argument`, `new:name+name-argument` and 2 more) (10.0% of its calls, score 0.026)
 - imports: probe: write catalog cases for the 5 most-written untested shapes (`import:static+default+package`, `import:require+parent`, `import:require+member+package` and 2 more) (26.2% of its imports, score 0.000)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:dotted-attribute+name-argument`, `call:attribute+multiline+name-argument`, `new:name+name-argument` and 2 more) (10.0% of its calls, score 0.000)
+
+## Known gaps by uses
+
+| shape | uses | repos | status | cases |
+|---|---:|---:|---|---|
+| `call:name` | 455,947 | 274 | Partly supported | CALL-JS-001, CALL-JS-002, CALL-JS-003, CALL-JS-004, CALL-JS-007, CALL-JS-008, CALL-JS-017, CALL-JS-026, CALL-JS-029, CALL-JS-078, CALL-JS-095, CALL-JS-096, CALL-JS-114, CALL-JS-115, CALL-JS-129, CALL-JS-130, CALL-JS-131, CALL-JS-132, CALL-JS-133, CALL-JS-134, CALL-JS-135, CALL-JS-136, CALL-JS-137, CALL-JS-138, CALL-JS-139, CALL-JS-140, CALL-JS-145, CALL-JS-146, CALL-JS-147, CALL-JS-159, CALL-JS-160, CALL-JS-161, CALL-JS-162, CALL-JS-163, CALL-JS-164, CALL-JS-165, CALL-JS-166, CALL-JS-169, CALL-JS-170, CALL-JS-171, CALL-JS-172, CALL-JS-173, CALL-JS-175, CALL-JS-176, CALL-JS-177, CALL-JS-178, CALL-JS-179, CALL-JS-180, CALL-JS-181, CALL-JS-189, CALL-JS-191, CALL-JS-193, CALL-JS-196, CALL-JS-197, IMP-JS-057, IMP-JS-063 |
+| `call:attribute` | 448,985 | 292 | Partly supported | CALL-JS-005, CALL-JS-006, CALL-JS-012, CALL-JS-014, CALL-JS-028, CALL-JS-050, CALL-JS-100, CALL-JS-102, CALL-JS-103, CALL-JS-141, CALL-JS-142, CALL-JS-143, CALL-JS-144, CALL-JS-148, CALL-JS-149, CALL-JS-150, CALL-JS-151, CALL-JS-152, CALL-JS-153, CALL-JS-155, CALL-JS-157, CALL-JS-158, CALL-JS-174, CALL-JS-182, CALL-JS-183, CALL-JS-184, CALL-JS-185, CALL-JS-190, CALL-JS-192, CALL-JS-194, CALL-JS-198, IMP-JS-043, IMP-JS-058, IMP-JS-070, IMP-JS-071, IMP-JS-079 |
 
 ## Most-written untested shapes (most repositories first)
 

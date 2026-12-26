@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - calls: #10714: CALL-SCA-008 (`call:infix+in-method`) (2.2% of its calls, score 0.001)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-body`, `call:new+in-body`, `call:selector+in-body` and 2 more) (23.5% of its calls, score 0.000)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-body`, `call:new+in-body`, `call:selector+in-body` and 2 more) (23.5% of its calls, score 0.001)
 - calls: #10707: CALL-SCA-003 (`call:super+in-method`) (0.8% of its calls, score 0.000)
 - imports: probe: write catalog cases for the 1 most-written untested shapes (`import:import+given`) (<0.1% of its imports, score 0.000)
 

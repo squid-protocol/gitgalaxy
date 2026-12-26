@@ -103,7 +103,7 @@ Description is what Java's *actual* regex matches, not the generic cross-languag
 | `thread_sleeps` | `Thread.sleep TimeUnit.X.sleep delay CountDownLatch.await` |
 | `bitwise_ops` | `<< >> >>> ^ ~` |
 | `sync_locks` | `mutex lock synchronized Semaphore ReentrantLock ReadWriteLock Condition` |
-| `immutability_locks` | `final immutable unmodifiableX Object.freeze` |
+| `immutability_locks` | `final` on a field, local or parameter, `unmodifiableX` |
 | `cleanup` | `close/dispose/shutdown/free/release/cleaner.register(` |
 | `encapsulation` | `private protected internal` |
 | `listeners` | `onX addEventListener subscribe`, `@KafkaListener @RabbitListener` |

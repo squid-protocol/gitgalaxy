@@ -427,6 +427,9 @@ DEFINITION: dict[str, Any] = {
         "reflection_metaprogramming": re.compile(
             r"\b(?:method_missing|define_method|const_missing|included|extended|prepended|class\s*<<\s*self)\b"
             r"|respond_to_missing\?"
+            # #12131: a class-body call that generates methods
+            r"|^[ \t]*(?:attr_(?:accessor|reader|writer)|delegate|def_(?:instance_)?delegators?)\b[ \t]*+(?:\([ \t]*+)?[:*\"']",
+            re.M,
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(

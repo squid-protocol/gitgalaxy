@@ -52,7 +52,9 @@ that carry a rule (the rest record `None`, a contract-level absence).
 | `concurrency` | 53 / 26 | 4331 | 2 | `typescript` 21.4/file `Promise`; `swift` `async`; `dart` `Timer`; `agc_assembly` `ENDOFJOB` |
 
 livecode `sync_locks` is `None` (#12095): `lock screen` / `lock messages` / `lock errordialogs` suspend redraws,
-messages and dialogs, not threads.
+messages and dialogs, not threads. #12132 added solidity (`nonReentrant` refuses a re-entrant call on a one-thread machine; `safety`
+counts it) and hcl (`use_lockfile` / `dynamodb_table` configure Terraform's state lock). Go `sync.Pool` is an object cache and does
+not count.
 
 ## Contradictions found (listed, not fixed)
 

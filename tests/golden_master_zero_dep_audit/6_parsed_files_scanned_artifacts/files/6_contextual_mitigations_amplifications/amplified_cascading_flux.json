@@ -206,7 +206,7 @@
       "cobol/Z-SMS-Gateway/BALANCE.cbl": "16 instances",
       "cobol/Z-SMS-Gateway/HISTORY.cbl": "12 instances",
       "cobol/Z-SMS-Gateway/MESSAGES.cbl": "41 instances",
-      "cobol/Z-SMS-Gateway/SENDSMS.cbl": "11 instances"
+      "cobol/Z-SMS-Gateway/SENDSMS.cbl": "12 instances"
     },
     "cobol/aws-mainframe-modernization-carddemo": {
       "cobol/aws-mainframe-modernization-carddemo/CBACT01C.cbl": "9 instances",
@@ -217,7 +217,7 @@
       "cobol/aws-mainframe-modernization-carddemo/CBTRN01C.cbl": "64 instances",
       "cobol/aws-mainframe-modernization-carddemo/CBTRN02C.cbl": "51 instances",
       "cobol/aws-mainframe-modernization-carddemo/CBTRN03C.cbl": "36 instances",
-      "cobol/aws-mainframe-modernization-carddemo/COACTUPC.cbl": "384 instances",
+      "cobol/aws-mainframe-modernization-carddemo/COACTUPC.cbl": "386 instances",
       "cobol/aws-mainframe-modernization-carddemo/COACTVWC.cbl": "46 instances",
       "cobol/aws-mainframe-modernization-carddemo/COADM01C.cbl": "28 instances",
       "cobol/aws-mainframe-modernization-carddemo/COBIL00C.cbl": "61 instances",
@@ -374,14 +374,14 @@
     },
     "cobol/cics-banking-sample-application-cbsa": {
       "cobol/cics-banking-sample-application-cbsa/BANKDATA.cbl": "51 instances",
-      "cobol/cics-banking-sample-application-cbsa/BNK1CAC.cbl": "104 instances",
+      "cobol/cics-banking-sample-application-cbsa/BNK1CAC.cbl": "108 instances",
       "cobol/cics-banking-sample-application-cbsa/BNK1CCA.cbl": "47 instances",
       "cobol/cics-banking-sample-application-cbsa/BNK1CCS.cbl": "163 instances",
-      "cobol/cics-banking-sample-application-cbsa/BNK1CRA.cbl": "84 instances",
+      "cobol/cics-banking-sample-application-cbsa/BNK1CRA.cbl": "88 instances",
       "cobol/cics-banking-sample-application-cbsa/BNK1DAC.cbl": "59 instances",
       "cobol/cics-banking-sample-application-cbsa/BNK1DCS.cbl": "110 instances",
-      "cobol/cics-banking-sample-application-cbsa/BNK1TFN.cbl": "85 instances",
-      "cobol/cics-banking-sample-application-cbsa/BNK1UAC.cbl": "107 instances",
+      "cobol/cics-banking-sample-application-cbsa/BNK1TFN.cbl": "89 instances",
+      "cobol/cics-banking-sample-application-cbsa/BNK1UAC.cbl": "111 instances",
       "cobol/cics-banking-sample-application-cbsa/BNKMENU.cbl": "51 instances",
       "cobol/cics-banking-sample-application-cbsa/CRDTAGY1.cbl": "3 instances",
       "cobol/cics-banking-sample-application-cbsa/CRDTAGY2.cbl": "3 instances",
@@ -440,7 +440,7 @@
     },
     "cobol/cobol-check": {
       "cobol/cobol-check/TESTPRG.CBL": "23 instances",
-      "cobol/cobol-check/copybooks_CCHECKPD.CPY": "50 instances",
+      "cobol/cobol-check/copybooks_CCHECKPD.CPY": "51 instances",
       "cobol/cobol-check/src_main_cobol_DB2PROG.cbl": "10 instances",
       "cobol/cobol-check/src_main_cobol_FileCopy.cbl": "4 instances",
       "cobol/cobol-check/src_main_cobol_GREETING.CBL": "4 instances",

@@ -54,7 +54,8 @@ tables' concern (#2716), not the counting rule's.
 **C3 — a marker of the PUBLIC side never counts.** rust's bare `pub` is `api`'s token;
 counting it here double-counted exposure as hiding (backward polarity — the #2766
 headline defect). rust's genuine non-public markers are the restricted-pub forms:
-`pub(crate)`, `pub(super)`, `pub(self)`.
+`pub(crate)`, `pub(super)`, `pub(self)`. R6's `public = list(` and `active = list(` are
+public members too: only `private = list(` counts (#12132).
 
 **C4 — scope is not visibility.** perl `my`/`state`/`local`, lua `local`, shell
 `local`/`typeset`/`declare` scope a *variable's lifetime and lookup*, not a name's

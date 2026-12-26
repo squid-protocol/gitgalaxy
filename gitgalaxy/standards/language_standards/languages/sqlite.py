@@ -367,7 +367,8 @@ DEFINITION: dict[str, Any] = {
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(r"\b(BEGIN\s+EXCLUSIVE|BEGIN\s+IMMEDIATE|PRAGMA\s+synchronous)\b", re.I),
         # 45. immutability_locks (Immutability (const/readonly/final))
-        "immutability_locks": re.compile(r"\b(STRICT|WITHOUT\s+ROWID|CONSTANT|READONLY)\b", re.I),
+        # #12132: `STRICT` checks column types and `WITHOUT ROWID` picks a storage layout; rows stay writable. Stated absence.
+        "immutability_locks": None,
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(r"\b(DROP\s+TABLE|VACUUM|DETACH|CLOSE|CLEAR|DELETE\s+FROM)\b", re.I),
         # 47. encapsulation (Private Scope: private/static/_name)

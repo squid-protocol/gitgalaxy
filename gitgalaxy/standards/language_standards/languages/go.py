@@ -729,7 +729,8 @@ DEFINITION: dict[str, Any] = {
             # `TryRLock` on any receiver (sync.Locker is an interface, so the method name is the construct) and the
             # sync/atomic package functions (`atomic.AddInt64(..)`, every one). The methods of the typed atomics
             # (`c.hits.Add(1)`) are read by core/go_bound_calls.py from the receiver's declared type.
-            r"\.(?:Lock|Unlock|RLock|RUnlock|TryLock|TryRLock)[ \t]*\(|\batomic\.[A-Z]\w*[ \t]*\(|\bsync\.(?:Map|Pool)\b"
+            # #12132: `sync.Pool` is an object cache, not a lock.
+            r"\.(?:Lock|Unlock|RLock|RUnlock|TryLock|TryRLock)[ \t]*\(|\batomic\.[A-Z]\w*[ \t]*\(|\bsync\.Map\b"
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\bconst\b"),

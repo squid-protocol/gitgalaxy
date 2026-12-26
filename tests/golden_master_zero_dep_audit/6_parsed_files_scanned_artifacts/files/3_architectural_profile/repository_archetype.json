@@ -1621,7 +1621,7 @@
     },
     "erlang/cowboy_http_server": {
       "erlang/cowboy_http_server/cowboy.erl": "Spiky Guard/Const-Heavy Files",
-      "erlang/cowboy_http_server/cowboy_app.erl": "Generic/Annotation-Heavy Files",
+      "erlang/cowboy_http_server/cowboy_app.erl": "Mixed Snippets",
       "erlang/cowboy_http_server/cowboy_children.erl": "Spiky Guard/Const-Heavy Files",
       "erlang/cowboy_http_server/cowboy_clear.erl": "Spiky Guard/Const-Heavy Files",
       "erlang/cowboy_http_server/cowboy_clock.erl": "Spiky Guard/Const-Heavy Files",
@@ -1641,10 +1641,10 @@
       "erlang/ranch_socket_pool/ranch.erl": "Spiky Guard/Const-Heavy Files",
       "erlang/ranch_socket_pool/ranch_acceptor.erl": "Spiky Guard/Const-Heavy Files",
       "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": "Spiky Guard/Const-Heavy Files",
-      "erlang/ranch_socket_pool/ranch_app.erl": "Generic/Annotation-Heavy Files",
+      "erlang/ranch_socket_pool/ranch_app.erl": "Annotation/Test-Heavy Files",
       "erlang/ranch_socket_pool/ranch_conns_sup.erl": "Spiky Guard/Const-Heavy Files",
       "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": "Annotation/Test-Heavy Files",
-      "erlang/ranch_socket_pool/ranch_crc32c.erl": "Generic/Annotation-Heavy Files",
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": "State Mutators-Led Files",
       "erlang/ranch_socket_pool/ranch_embedded_sup.erl": "Annotation/Test-Heavy Files",
       "erlang/ranch_socket_pool/ranch_listener_sup.erl": "Annotation/Test-Heavy Files",
       "erlang/ranch_socket_pool/ranch_protocol.erl": "Mixed Snippets",
@@ -2260,13 +2260,13 @@
     },
     "html/angular_adev_templates": {
       "html/angular_adev_templates/api-reference-list.component.html": "Mixed Snippets",
-      "html/angular_adev_templates/app.component.html": "Mixed Snippets",
-      "html/angular_adev_templates/navigation.component.html": "Mixed Snippets",
+      "html/angular_adev_templates/app.component.html": "Macro-Heavy Files",
+      "html/angular_adev_templates/navigation.component.html": "Macro-Heavy Files",
       "html/angular_adev_templates/playground.component.html": "Mixed Snippets",
       "html/angular_adev_templates/update.component.html": "Mixed Snippets"
     },
     "html/baseline": {
-      "html/baseline/control_polyglot.html": "Mixed Snippets",
+      "html/baseline/control_polyglot.html": "Closure/Test-Heavy Files",
       "html/baseline/control_standard.html": "Mixed Snippets"
     },
     "html/cesium_sandcastle": {

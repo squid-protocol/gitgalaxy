@@ -410,6 +410,7 @@ DEFINITION: dict[str, Any] = {
         # Magic methods, reflection, and variable variables.
         "reflection_metaprogramming": re.compile(
             r"\b(__(?:get|set|call|callStatic|invoke|destruct|clone)|Reflection(?:Class|Method|Property)|call_user_func(?:_array)?)\b|\$\$[a-zA-Z_\x80-\U0010ffff]"
+            r"|::(?:macro|mixin)[ \t]*\("  # #12131: adds methods to a class at run time (Laravel's Macroable)
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(

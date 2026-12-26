@@ -2045,6 +2045,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 246,
+    "n_family": 18,
+    "n_oracle": 13,
+    "pinned": true,
+    "precision": 0.722,
+    "recall": 1.0,
+    "status": "over-counts"
+   },
    "test": {
     "corpus": "language-crucible v1.9.0",
     "functions": 246,
@@ -3528,6 +3538,16 @@
     "recall": 1.0,
     "status": "ok"
    },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 575,
+    "n_family": 160,
+    "n_oracle": 152,
+    "pinned": true,
+    "precision": 0.95,
+    "recall": 1.0,
+    "status": "ok"
+   },
    "thread_sleeps": {
     "corpus": "kafka",
     "functions": 6442,
@@ -3904,6 +3924,16 @@
     "n_oracle": 13,
     "pinned": true,
     "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 352,
+    "n_family": 145,
+    "n_oracle": 144,
+    "pinned": true,
+    "precision": 0.993,
     "recall": 1.0,
     "status": "ok"
    },

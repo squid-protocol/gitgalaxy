@@ -34,7 +34,7 @@ def test_ground_truth_is_the_aggregate_of_its_parts():
     assert "ground-truth-warm" in jobs["ground-truth"]["needs"]  # #5543: a failed warm job must fail the required check
     assert "ground-truth" in jobs["publish-history"]["needs"] or jobs["publish-history"]["needs"] == "ground-truth"
     publish = jobs["publish-history"]
-    assert "ground-truth-part" in publish["needs"]  # #5176: a tested-tree skip uploads no history artifact
+    assert "ground-truth-part" in publish["needs"]  # #5176: skipped parts upload no history artifact
     assert "needs.ground-truth-part.result == 'success'" in publish["if"]
     assert (
         "ground-truth-warm" in publish["needs"]
@@ -218,12 +218,16 @@ def test_full_suite_parts_are_balanced_by_least_duration():
     assert all("--splitting-algorithm least_duration" in r for r in runs)
 
 
+# the suites the post-merge dispatcher starts hourly, typed here: naming its module would make it a ground-truth input
+HOURLY = ("equivalence-e2e.yml", "mainframe-ground-truth.yml", "smoke-test.yml")
+
+
 def test_every_artifact_download_waits_on_a_job_that_can_upload_it():
     """#5176: a download job gated only on an aggregate that passes when the uploader was skipped fails on a green run."""
     for path in sorted(WORKFLOWS.glob("*.yml")):
         jobs = yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"]
         text = path.read_text(encoding="utf-8")
-        if "skip_tested_tree" not in text:
+        if "skip_tested_tree" not in text and path.name not in HOURLY:
             continue
         for name, job in jobs.items():
             if not any("download-artifact" in str(s.get("uses", "")) for s in job.get("steps", [])):

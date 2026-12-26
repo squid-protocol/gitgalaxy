@@ -162,7 +162,7 @@ _OPTION_FIELDS = file_field_types(
         ("fn go(p: Option<Pump>) { p.is_some(); if let Some(p) = p { p.run(); } }", None),
         # rebound to another value before the pattern
         ("fn go(o: Option<Pump>, q: Other) { let o = q; if let Some(p) = o { p.run(); } }", None),
-        ("fn go(o: Result<Pump, E>) { if let Some(p) = o { p.run(); } }", None),
+        ("fn go(o: Holder<Pump>) { if let Some(p) = o { p.run(); } }", None),
     ],
 )
 def test_option_bindings_take_the_value_inside(unit, cls):
@@ -206,3 +206,53 @@ def test_collections_filled_from_another(unit):
 )
 def test_mapped_collections_have_no_element_type(unit):
     assert not receiver_types("rust", unit, ["p"], _OPTION_FIELDS).get("p")
+
+
+_PAYLOAD_FIELDS = file_field_types(
+    "rust",
+    "struct S { last: Result<Pump, Fault>, pumps: Option<Vec<Pump>> }\n"
+    "enum Msg { Start(Pump), Wrap(Box<Valve>), Stop, Two(Pump, Valve) }\n"
+    "enum Other { Wrap(Motor) }\n",
+)
+
+
+@pytest.mark.parametrize(
+    ("unit", "cls"),
+    [
+        ("fn go(r: Result<Pump, Fault>) { if let Ok(x) = r { x.run(); } }", "Pump"),
+        ("fn go(r: io::Result<Pump>) { let Ok(x) = r else { return }; x.run(); }", "Pump"),
+        ("fn go(r: Result<Pump, Fault>) { let r = r?; let x = r; if let Ok(y) = x {} }", ""),
+        ("fn go(r: Result<Pump, Fault>) { if let Err(x) = r { x.run(); } }", "Fault"),
+        ("fn go(&self) { match &self.last { Ok(_) => {} Err(x) => x.run() } }", "Fault"),
+        ("fn go(&self) { match self.last.as_ref() { Ok(x) => x.run(), Err(_) => {} } }", "Pump"),
+        ("fn go(m: Msg) { match m { Msg::Start(x) => x.run(), _ => {} } }", "Pump"),
+        ("fn go(m: Msg) { if let Msg::Wrap(x) = m { x.run(); } }", "Valve"),
+        ("fn go(m: Option<Msg>) { if let Some(Msg::Start(x)) = m { x.run(); } }", "Pump"),
+        ("fn go(&self) { match self { Self::Start(x) => x.run(), _ => {} } }", "Pump"),
+        # two enums of the file disagree about `Self::Wrap`
+        ("fn go(&self) { match self { Self::Wrap(x) => x.run(), _ => {} } }", ""),
+        # another file's variant binds the same name: not scope-aware, so no class
+        ("fn go(m: Msg) { match m { Msg::Start(x) => x.run(), Far::Away(x) => x.run() } }", ""),
+        ("fn go(r: Result<(), Fault>) { if let Ok(x) = r { x.run(); } }", ""),
+    ],
+)
+def test_result_and_variant_payload_bindings(unit, cls):
+    assert receiver_types("rust", unit, ["x"], _PAYLOAD_FIELDS).get("x", "") == cls
+
+
+@pytest.mark.parametrize(
+    "unit",
+    [
+        "fn go(&self) { if let Some(v) = &self.pumps { for x in v { x.run(); } } }",
+        "fn go(&self) { let v = self.pumps.as_ref().unwrap(); for x in v.iter() { x.run(); } }",
+        "fn go(v: Result<Vec<Pump>, Fault>) { if let Ok(v) = v { v.iter().for_each(|x| x.run()); } }",
+        "fn go(v: Option<&[Pump]>) { match v { Some(w) => for x in w { x.run(); }, None => {} } }",
+    ],
+)
+def test_elements_of_a_wrapped_collection(unit):
+    assert receiver_types("rust", unit, ["x"], _PAYLOAD_FIELDS).get("x") == "Pump"
+
+
+def test_error_type_after_a_generic_value_type():
+    unit = "fn go(r: Result<Vec<Pump>, Fault>) { if let Err(x) = r { x.run(); } }"
+    assert receiver_types("rust", unit, ["x"], _PAYLOAD_FIELDS).get("x") == "Fault"

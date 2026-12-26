@@ -647,15 +647,8 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:GetIt\.I|GetIt\.instance|Provider\.of|ConsumerWidget|ref\.watch|ref\.read|Injector)\b|@injectable",
             re.I,
         ),
-        # 34. macros: Preprocessor Hooks. Modern macros and JsonSerializable generators.
-        "macros": re.compile(
-            r"\bmacro\s+class\b|@(?!(?:override|deprecated|required|protected|visibleForTesting|pragma|immutable))["
-            + CAPITAL
-            + r"]["
-            + ID_CONTINUE
-            + r"]*Macro\(\)|@JsonSerializable|@freezed",
-            re.I,
-        ),
+        # 34. macros
+        "macros": None,  # #12095: dart never shipped macros (https://dart.dev/go/macros); `@freezed` / `@JsonSerializable` are annotations, which `decorators` counts. Stated absence.
         # 35. pointers: Memory Map. dart:ffi bridging to native memory space.
         "pointers": re.compile(
             r"\b(dart:ffi|Pointer<|NativeFunction<|Opaque|ffi\.cast|IntPtr|ffi\.Pointer)\b",

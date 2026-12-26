@@ -145,7 +145,7 @@ DEFINITION: dict[str, Any] = {
         "closures": None,
         "globals": re.compile(r"\b(yylval|yylloc|yynerrs|yydebug)\b"),
         "decorators": None,
-        "generics": re.compile(r"<[a-zA-Z_][a-zA-Z0-9_]*>"),  # Captures %type <val>
+        "generics": None,  # #12095: `<tag>` in `%type <tag>` names a semantic-value field, not a type parameter. Stated absence.
         "comprehensions": None,
         "scientific": None,
         "reflection_metaprogramming": re.compile(r"%\{|%\}|%%"),

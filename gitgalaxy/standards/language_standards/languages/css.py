@@ -252,8 +252,7 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 17. closures (Closures / Anonymous Functions)
-        # Native CSS Nesting (&).
-        "closures": re.compile(r"(?:^[ \t]*|\s+|,)&\s*(?:[:.\[>+~][^{;]*)?\{", re.M),
+        "closures": None,  # #12095: `&` is a nesting selector; css has no callable form. Stated absence.
         # 18. globals (Global / Shared State)
         "globals": re.compile(r"^[ \t]*(?::root|html|body|\*)\s*(?:{[^}]*}|[,{])", re.M | re.I),
         # 19. decorators

@@ -229,11 +229,7 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 17. closures (Closures / Anonymous Functions)
-        # DOM encapsulation via Shadow DOM.
-        "closures": re.compile(
-            r"<template\s+shadowrootmode=(?:\"[^\"]*\"|'[^']*')>|<template\s+shadowroot=(?:\"[^\"]*\"|'[^']*')>",
-            re.I,
-        ),
+        "closures": None,  # #12095: `<template shadowrootmode>` is DOM isolation, not a callable. Stated absence.
         # 18. globals (Global / Shared State)
         # HTML is declarative markup. Browser globals (window, document) belong in JS.
         "globals": None,
@@ -253,7 +249,7 @@ DEFINITION: dict[str, Any] = {
             r"|hx-[a-z-]+=(?:\"[^\"]*\"|'[^']*')|x-[a-z-]+=(?:\"[^\"]*\"|'[^']*')|v-[a-z-]+=(?:\"[^\"]*\"|'[^']*')",
             re.I,
         ),
-        "generics": re.compile(r"<slot(?=[ \t\n\r\f/>])[^>]*>", re.I),
+        "generics": None,  # #12095: `<slot>` is a markup tag, which the contract excludes. Stated absence.
         # 21. comprehensions (Iterators / Comprehensions)
         # Declarative array iteration in markup.
         # BUG FIX: same leading-`\b`-before-`*` trap as `branch` above --

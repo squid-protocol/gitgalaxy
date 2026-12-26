@@ -241,13 +241,9 @@ DEFINITION: dict[str, Any] = {
             re.I,
         ),
         # 19. decorators (Decorators / Annotations)
-        # Optimizer hints.
-        "decorators": re.compile(
-            r"\b(?:INDEXED\s+BY|NOT\s+INDEXED|MATERIALIZED|NOT\s+MATERIALIZED)\b",
-            re.I,
-        ),
+        "decorators": None,  # #12095: `INDEXED BY` / `MATERIALIZED` are query-planner hints, not declaration metadata. Stated absence.
         # 20. generics (Generics / Type Parameters)
-        "generics": re.compile(r"\bANY\b|\bCAST\s*\([^)]{0,500}\)", re.I),
+        "generics": None,  # #12095: `ANY` is a column type and `CAST` a conversion; sqlite has no type parameters. Stated absence.
         # 21. comprehensions (Iterators / Comprehensions)
         # JSON iterations and windowing.
         "comprehensions": re.compile(
@@ -332,10 +328,7 @@ DEFINITION: dict[str, Any] = {
             re.I | re.M,
         ),
         # 34. macros (Preprocessor Directives / Macros)
-        "macros": re.compile(
-            r"\b(PRAGMA\s+compile_options|sqlite_compileoption_used)\b|^[ \t]*\.parameter\s+(?:set|init)\b",
-            re.I | re.M,
-        ),
+        "macros": None,  # #12095: `PRAGMA compile_options` is a query and `.parameter` a shell command; sqlite has no macros. Stated absence.
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": None,
         # 36. memory_alloc (Manual Memory Management)

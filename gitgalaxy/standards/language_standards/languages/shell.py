@@ -730,9 +730,7 @@ DEFINITION: dict[str, Any] = {
         # 34. macros (Preprocessor Directives / Macros)
         "macros": re.compile(r"^[ \t]*(?:alias|shopt)\b", re.M),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
-        # Raw memory addressing. Shell uses namerefs and indirect expansion.
-        # `(?=[a-zA-Z]*n)[a-zA-Z]*+`: the flag word holds an `n`, read once (#3641)
-        "pointers": re.compile(r"\b(?:declare|typeset|local)[ \t]+-(?=[a-zA-Z]*n)[a-zA-Z]*+\b|\$\{\!"),
+        "pointers": None,  # #12095: `local -n` / `${!x}` refer to a variable by name; shell has no addresses. Stated absence.
         # 36. memory_alloc
         "memory_alloc": None,
         # 37. inline_asm

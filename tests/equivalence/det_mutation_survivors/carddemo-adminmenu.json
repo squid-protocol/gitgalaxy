@@ -227,15 +227,6 @@
    "reason": "OPTN002O as 41 bytes: the MOVE of the 40-byte WS-ADMIN-OPT-TXT pads the 41st byte (OPTN003L's high byte) with a space, which SEND MAP's cursor test (OPTN003L = -1) reads as X'20..', not -1; the 41st character sent is that space, past the 40-byte screen field"
   },
   {
-   "id": "a7ccf1689b",
-   "op": "CON",
-   "line": 320,
-   "before": "private final Field f266_OPTN008H = Field.alphanumeric(s_COADM1AI, 496, 1, false);",
-   "after": "private final Field f266_OPTN008H = Field.alphanumeric(s_COADM1AI, 497, 1, false);",
-   "verdict": "equivalent",
-   "reason": "every SEND MAP follows MOVE LOW-VALUES TO COADM1AO or RECEIVE MAP's clear of COADM1AI (the same storage), and COADM01C writes no length, attribute, colour or highlight byte but ERRMSGC; OPTN008H read one byte on: OPTN008 is never filled (BUILD-MENU-OPTIONS fills options 1-6, CDEMO-ADMIN-OPT-COUNT VALUE 6), so both bytes are low-values and no highlight is sent either way"
-  },
-  {
    "id": "f8ea12a8ee",
    "op": "CON",
    "line": 347,
@@ -488,15 +479,6 @@
    "reason": "wideAnswer is reached only for a byte[] answer of a LINKed call; no CardDemo program LINKs COADM01C"
   },
   {
-   "id": "672f135e57",
-   "op": "COR",
-   "line": 768,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "lastLinkBytes records the COMMAREA a LINKed program returned; no CardDemo program LINKs COADM01C, so linkArea() is never taken"
-  },
-  {
    "id": "02a8b6a561",
    "op": "CON",
    "line": 844,
@@ -517,6 +499,23 @@
    "after": "/* super(null, null, false, false); */",
    "verdict": "equivalent",
    "reason": "Goback's constructor without super(null, null, false, false): the default constructor only also records a stack trace; nothing reads the exception but its type"
+  },
+  {
+   "id": "08225a217c",
+   "op": "ROR",
+   "line": 854,
+   "before": "while (!((!(Cobol.compareFigurative(f176_OPTIONI.ref(BigDecimal.valueOf(f11_WS_IDX).intValue(), Integer.valueOf(1)), Figurative.SPACES, CS) == 0) || f11_WS_IDX == 1L))) {",
+   "after": "while (!((!(Cobol.compareFigurative(f176_OPTIONI.ref(BigDecimal.valueOf(f11_WS_IDX).intValue(), Integer.valueOf(1)), Figurative.SPACES, CS) == 0) || f11_WS_IDX != 1L))) {",
+   "verdict": "equivalent",
+   "reason": "COADM01C's backward scan over OPTIONI: comparing WS-IDX != 1 instead of == 1 stops at 2, visible only if a blank sat in the second byte after a non-blank first one. The COADM01.bms OPTION field is right-justified and zero-filled, which register X54 models as never ending in a blank (assumption 5, IBM states nothing on typed trailing blanks).",
+   "tried": [
+    "pf3-entered-by-link",
+    "pf3-entered-by-link-no-area",
+    "try-option-blank-digit",
+    "try-option-digit-blank",
+    "try-option-digit-nul",
+    "try-option-ten-again"
+   ]
   },
   {
    "id": "b246d42be5",
@@ -576,15 +575,6 @@
    "after": "task.returnTransid(f3_WS_TRANID.strip(), out_CarddemoCommarea(f13_CARDDEMO_COMMAREA.storage(), f13_CARDDEMO_COMMAREA.offset()), (Integer) null, Cobol.commarea(f13_CARDDEMO_COMMAREA, 161).bytes);",
    "verdict": "equivalent",
    "reason": "The final RETURN TRANSID(CA00) re-enters COADM01C itself, and the next task is the only reader of the COMMAREA length (its EIBCALEN). COADM01C uses EIBCALEN twice: IF EIBCALEN = 0 (line 86), false at 160 and at 161; and MOVE DFHCOMMAREA(1:EIBCALEN) TO CARDDEMO-COMMAREA (line 90), a 160-byte target, so the extra byte of 161 is truncated. DFHCOMMAREA is read nowhere else. The proof does not compare the length argument (a chained next-task run is not modelled), so this is stated from the program's own reads, proposed for owner review."
-  },
-  {
-   "id": "75e55f7d9b",
-   "op": "ROR",
-   "line": 961,
-   "before": "while (!((!(Cobol.compareFigurative(f176_OPTIONI.ref(Cobol.num(f11_WS_IDX, CS).intValue(), Integer.valueOf(1)), Figurative.SPACES, CS) == 0) || Cobol.num(f11_WS_IDX, CS).compareTo(D1) == 0))) {",
-   "after": "while (!((!(Cobol.compareFigurative(f176_OPTIONI.ref(Cobol.num(f11_WS_IDX, CS).intValue(), Integer.valueOf(1)), Figurative.SPACES, CS) == 0) || Cobol.num(f11_WS_IDX, CS).compareTo(D1) != 0))) {",
-   "verdict": "equivalent",
-   "reason": "The scan loop stops at WS-IDX = 1 in the original; the mutant stops at WS-IDX = 2 (the start). The next statement moves OPTIONI(1:WS-IDX) into WS-OPTION-X, a PIC X(2), which space-pads: OPTIONI(1:1) padded and OPTIONI(1:2) are the same two bytes whenever byte 2 is a space, the only case the loop body runs."
   },
   {
    "id": "a8ddcb1b16",

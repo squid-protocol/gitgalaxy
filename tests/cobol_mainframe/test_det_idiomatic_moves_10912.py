@@ -988,6 +988,16 @@ __HELPERS__
                                         rightJustified(Field.group(s, 2, 14).ref(1, Integer.valueOf(n)).raw(), 6, CS)));
                     }
                 }
+                for (int at : new int[] {0, 4, 8}) {
+                    same("justified wider " + at, start, cs,
+                            (s, CS) -> Cobol.move(x(s, 2, 12), Field.alphanumeric(s, at, 4, true), CS),
+                            (s, CS) -> Field.alphanumeric(s, at, 4, true).putRaw(
+                                    rightJustified(x(s, 2, 12).raw(), 4, CS)));
+                    same("justified narrower " + at, start, cs,
+                            (s, CS) -> Cobol.move(x(s, 2, 2), Field.alphanumeric(s, at, 8, true), CS),
+                            (s, CS) -> Field.alphanumeric(s, at, 8, true).putRaw(
+                                    rightJustified(x(s, 2, 2).raw(), 8, CS)));
+                }
                 same("lit right long pad", start, cs,
                         (s, CS) -> Cobol.move("XY", Field.alphanumeric(s, 8, 24, true), CS),
                         (s, CS) -> Field.alphanumeric(s, 8, 24, true).putRaw((" ".repeat(22) + "XY").getBytes(CS)));

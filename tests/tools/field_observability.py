@@ -10,9 +10,10 @@ mutant when one of three facts holds; anything else is left to an attack (`survi
                 unnamed: EIBCALEN, EIBAID under HANDLE AID, all of it after ADDRESS EIB) -- reads a byte of X's window
                 or of the mutant's: its writes land where nobody looks.
   map subfield  X is a BMS symbolic-map attribute (<f>A / F / C / H) or length (<f>L) no statement names. SEND MAP
-                reads an attribute's first byte only, as "not set" when it is X'00' or a space, and a length only
-                for -1 (the cursor) (DetCics.subfields). When every byte the original and the mutant read is written
-                by nothing but whole-item figurative moves and can only hold X'00' or a space, both read "not set".
+                reads an attribute's first byte only (DetCics.subfields): X'00' is absent, and anything else, a space
+                (X'40') included, is a value it sends (#11193). A moved attribute is settled only when its byte, the
+                mutant's and (for C / H) <f>P can only hold X'00'. A length is read only for -1 (the cursor): settled
+                when both windows hold only X'00', spaces or a typed length.
   DFHAID        X is an attention-key constant. The runtime moves the pressed key's constant into the one-byte
                 EIBAID (runTask's AID switch), and the program only compares EIBAID for (in)equality with DFHAID
                 constants or literals. For every key, the set of comparisons it satisfies is the same with the

@@ -62,7 +62,6 @@ COBOL_FAMILIES: dict[str, str] = {
     "panics_and_aborts": "       STOP RUN.",
     "pointers": "       01 WS-PTR USAGE POINTER.",
     "reflection_metaprogramming": "       01 WS-B REDEFINES WS-A PIC 9(4).",
-    "regex_execution": "       INSPECT WS-STR TALLYING WS-CNT FOR ALL 'A'.",
     "safety": "       DECLARATIVES.",
     "safety_bypasses": "       NEXT SENTENCE.",
     "scientific": "       COMPUTE X = FUNCTION SQRT(Y).",

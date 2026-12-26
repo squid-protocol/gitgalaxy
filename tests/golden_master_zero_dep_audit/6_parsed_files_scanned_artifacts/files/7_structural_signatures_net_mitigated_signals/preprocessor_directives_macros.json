@@ -2181,35 +2181,35 @@
       "hcl/SOURCES.md": 0
     },
     "hcl/terraform_aws_vpc": {
-      "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": 1,
+      "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": 0,
       "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf": 0,
       "hcl/terraform_aws_vpc/examples_block-public-access_variables.tf": 0,
       "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf": 0,
-      "hcl/terraform_aws_vpc/examples_complete_main.tf": 21,
+      "hcl/terraform_aws_vpc/examples_complete_main.tf": 0,
       "hcl/terraform_aws_vpc/examples_complete_outputs.tf": 0,
       "hcl/terraform_aws_vpc/examples_complete_variables.tf": 0,
       "hcl/terraform_aws_vpc/examples_complete_versions.tf": 0,
-      "hcl/terraform_aws_vpc/examples_flow-log_main.tf": 24,
+      "hcl/terraform_aws_vpc/examples_flow-log_main.tf": 0,
       "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": 0,
       "hcl/terraform_aws_vpc/examples_flow-log_variables.tf": 0,
       "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": 0,
-      "hcl/terraform_aws_vpc/examples_ipam_main.tf": 3,
+      "hcl/terraform_aws_vpc/examples_ipam_main.tf": 0,
       "hcl/terraform_aws_vpc/examples_ipam_outputs.tf": 0,
       "hcl/terraform_aws_vpc/examples_ipam_variables.tf": 0,
       "hcl/terraform_aws_vpc/examples_ipam_versions.tf": 0,
-      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": 1,
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": 0,
       "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf": 0,
       "hcl/terraform_aws_vpc/examples_ipv6-dualstack_variables.tf": 0,
       "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf": 0,
-      "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": 1,
+      "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": 0,
       "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf": 0,
       "hcl/terraform_aws_vpc/examples_ipv6-only_variables.tf": 0,
       "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf": 0,
-      "hcl/terraform_aws_vpc/examples_issues_main.tf": 1,
+      "hcl/terraform_aws_vpc/examples_issues_main.tf": 0,
       "hcl/terraform_aws_vpc/examples_issues_outputs.tf": 0,
       "hcl/terraform_aws_vpc/examples_issues_variables.tf": 0,
       "hcl/terraform_aws_vpc/examples_issues_versions.tf": 0,
-      "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": 1,
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": 0,
       "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": 0
     },
     "hlasm": {
@@ -2688,7 +2688,7 @@
     "kotlin/retrofit_kotlin": {
       "kotlin/retrofit_kotlin/LICENSE.txt": 0,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt": 0,
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": 2,
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": 0,
@@ -2700,8 +2700,8 @@
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 0,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 1,
-      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 1,
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 0,
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 0,
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 0
     },
     "kotlin/spring_boot_kotlin": {
@@ -2711,15 +2711,15 @@
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 0,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 2,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 1,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": 0,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": 0,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 2,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 15,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": 0,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": 0,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": 0,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": 0,
       "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": 0,
-      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": 6
+      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": 0
     },
     "livecode": {
       "livecode/SOURCES.md": 0
@@ -3283,14 +3283,14 @@
       "php/guzzle/StreamHandler.php": 0
     },
     "php/laravel_core": {
-      "php/laravel_core/Application.php": 2,
+      "php/laravel_core/Application.php": 0,
       "php/laravel_core/BladeCompiler.php": 0,
-      "php/laravel_core/Collection.php": 2,
+      "php/laravel_core/Collection.php": 0,
       "php/laravel_core/Container.php": 0,
       "php/laravel_core/Facade.php": 0,
       "php/laravel_core/LICENSE.md": 0,
       "php/laravel_core/Model.php": 0,
-      "php/laravel_core/Router.php": 2
+      "php/laravel_core/Router.php": 0
     },
     "php/laravel_validation_rules": {
       "php/laravel_validation_rules/Can.php": 0,
@@ -4017,7 +4017,7 @@
     },
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/LICENSE.txt": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 2,
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 0,
@@ -4033,11 +4033,11 @@
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": 0,
       "ruby/rails/Rakefile": 0,
-      "ruby/rails/base.rb": 2,
-      "ruby/rails/blob.rb": 2,
+      "ruby/rails/base.rb": 0,
+      "ruby/rails/blob.rb": 0,
       "ruby/rails/generator.rb": 0,
-      "ruby/rails/inbound_emails_controller.rb": 1,
-      "ruby/rails/metal.rb": 9,
+      "ruby/rails/inbound_emails_controller.rb": 0,
+      "ruby/rails/metal.rb": 0,
       "ruby/rails/routing.rb": 0
     },
     "ruby/rails_http_token_auth": {
@@ -4045,18 +4045,18 @@
       "ruby/rails_http_token_auth/http_token_authentication_test.rb": 0
     },
     "ruby/selenium_ruby": {
-      "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 1,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": 2,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 2,
+      "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": 0,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 1,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": 0,
       "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": 0,
-      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 3
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 0
     },
     "rust": {
       "rust/SOURCES.md": 0
@@ -4228,7 +4228,7 @@
       "shell/brew/brew": 0,
       "shell/brew/brew.rb": 0,
       "shell/brew/cask.rb": 0,
-      "shell/brew/download_strategy.rb": 8,
+      "shell/brew/download_strategy.rb": 0,
       "shell/brew/formula.rb": 0,
       "shell/brew/formula_installer.rb": 0,
       "shell/brew/sandbox.rb": 0

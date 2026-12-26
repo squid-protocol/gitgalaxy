@@ -456,15 +456,8 @@ DEFINITION: dict[str, Any] = {
         ),
         # 34. macros: Preprocessor Hooks.
         "macros": None,
-        # 35. pointers: Memory Map. Pass by reference in params.
-        # BUG FIX (#593, Rule 9): the leading `\b` sat directly in front
-        # of the symbolic `@` sigil. Real pass-by-reference params are
-        # always preceded by whitespace/comma/paren (non-word on both
-        # sides of that position), so the leading boundary never fired --
-        # `@pList` never matched at all except in the contrived case of a
-        # word character glued directly onto the `@`. Dropped the leading
-        # `\b` (the `@` is self-delimiting); kept the trailing `\b`.
-        "pointers": re.compile(r"@[a-zA-Z_]\w*\b", re.I),
+        # 35. pointers
+        "pointers": None,  # #12095: `@pList` passes by reference, a managed reference the contract excludes. Stated absence.
         # 36. memory_alloc: Manual Memory Management.
         "memory_alloc": None,
         # 37. inline_asm: Bare Metal.
@@ -486,7 +479,7 @@ DEFINITION: dict[str, Any] = {
         # 43. bitwise_ops (Bitwise Operations)
         "bitwise_ops": re.compile(r"\b(bitAnd|bitOr|bitXor|bitNot|bitShiftLeft|bitShiftRight)\b", re.I),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"\b(lock\s+screen|lock\s+messages|lock\s+errordialogs)\b", re.I),
+        "sync_locks": None,  # #12095: `lock screen` / `lock messages` / `lock errordialogs` suspend redraws, messages and dialogs, not threads. Stated absence.
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(constant\s+)\b", re.I),
         # 46. cleanup (Resource Cleanup / Teardown)

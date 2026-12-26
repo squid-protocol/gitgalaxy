@@ -83,7 +83,6 @@ _PERL_SIMPLE_CASES = [
     ("closures", "sub { return 1; }", "sub foo { return 1; }"),
     ("globals", "print $$;", "my $abc = 1;"),
     ("decorators", "sub foo : lvalue {", "my %h = (foo => 1);"),
-    ("generics", "ArrayRef[Int]", "my @arr = (1, 2, 3);"),
     ("comprehensions", "map { $_ * 2 } @list;", "foreach my $item (@list) { }"),
     ("scientific", "sqrt(4);", "my $x = $y ** 2;"),
     ("reflection_metaprogramming", "bless($self, $class);", "$self->new($class);"),

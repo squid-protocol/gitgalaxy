@@ -1385,7 +1385,7 @@
     "css/gutenberg_css_modules": {
       "css/gutenberg_css_modules/LICENSE.md": "Static: Literature & Documentation",
       "css/gutenberg_css_modules/block-theme-style.css": "Unclassified",
-      "css/gutenberg_css_modules/button.module.css": "Spiky Guard/Const-Heavy Files",
+      "css/gutenberg_css_modules/button.module.css": "State Mutators-Led Files",
       "css/gutenberg_css_modules/card.module.css": "Mixed Snippets",
       "css/gutenberg_css_modules/tabs.module.css": "Spiky Guard/Const-Heavy Files"
     },
@@ -4229,7 +4229,7 @@
       "shell/brew/brew.rb": "Spiky Guard/Const-Heavy Files",
       "shell/brew/cask.rb": "Annotation/Test-Heavy Files",
       "shell/brew/download_strategy.rb": "Spiky Guard/Const-Heavy Files",
-      "shell/brew/formula.rb": "Spiky Guard/Const-Heavy Files",
+      "shell/brew/formula.rb": "Annotation/Test-Heavy Files",
       "shell/brew/formula_installer.rb": "Mixed Snippets",
       "shell/brew/sandbox.rb": "Mixed Snippets"
     },
@@ -4974,7 +4974,7 @@
     "yacc/gnucobol_cobc": {
       "yacc/gnucobol_cobc/COPYING": "Static: Literature & Documentation",
       "yacc/gnucobol_cobc/cobc_pplex.l": "Uniform Guard/Const-Heavy Files",
-      "yacc/gnucobol_cobc/cobc_ppparse.y": "Spiky Guard/Const-Heavy Files",
+      "yacc/gnucobol_cobc/cobc_ppparse.y": "Unreferenced-Heavy Files",
       "yacc/gnucobol_cobc/cobc_scanner.l": "Branchy Pointer/Const-Heavy Files"
     },
     "yacc/prometheus_goyacc": {

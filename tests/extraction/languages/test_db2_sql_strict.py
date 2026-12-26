@@ -89,8 +89,6 @@ _DB2_SQL_SIMPLE_CASES = [
     ("globals", "SET V_WHO = SESSION_USER;", None),
     ("globals", "SELECT NAME FROM SYSIBM.SYSTABLES WHERE CREATOR = 'DSN8C10';", None),
     ("globals", "CREATE VARIABLE SCHEMA1.GV_COUNTER INTEGER DEFAULT 0;", None),
-    ("decorators", "SELECT * FROM EMP OPTIMIZE FOR 10 ROWS;", None),
-    ("decorators", "QUERYNO 13", None),
     ("comprehensions", "ROW_NUMBER() OVER (PARTITION BY DEPT ORDER BY SALARY DESC)", None),
     ("scientific", "SET V_STDDEV = SQRT(V_VARIANCE);", "SELECT SQRT_APPROX FROM T;"),
     ("reflection_metaprogramming", "GET DIAGNOSTICS V_COUNT = ROW_COUNT;", None),
@@ -176,8 +174,8 @@ _BASELINE_KEYS = [
 # line the code stream never carries (macros); hardcoded_secrets is a baseline rule
 # in three languages only (the security lens covers the rest).
 _EXPECTED_NONE_KEYS = {
-    "ui_framework", "closures", "generics", "hardcoded_secrets", "dependency_injection",
-    "ssr_boundaries", "macros", "pointers", "inline_asm", "test_skip",
+    "ui_framework", "closures", "decorators", "generics", "hardcoded_secrets",
+    "dependency_injection", "ssr_boundaries", "macros", "pointers", "inline_asm", "test_skip",
     "system_config_mutation",
 }  # fmt: skip
 
@@ -555,7 +553,6 @@ _N = 200000
         ("spec_exposure", "--[SPEC-" + "1" * _N),
         ("dead_code", "-- SELECT " + "A" * _N),
         ("doc", "--@param " + "A" * _N),
-        ("decorators", "OPTIMIZE FOR " + "1" * _N),
         ("branch", "FOR " + "A" * _N),
         ("telemetry", "MON_GET_" + "A" * _N),
         ("time_date_logic", "CURRENT " + " " * _N),

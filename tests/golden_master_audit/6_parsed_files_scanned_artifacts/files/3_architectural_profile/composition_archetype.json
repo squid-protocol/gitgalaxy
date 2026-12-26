@@ -4978,8 +4978,8 @@
       "yacc/gnucobol_cobc/cobc_scanner.l": "Many-Argument Workhorses Files"
     },
     "yacc/prometheus_goyacc": {
-      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "Generic / Templated Code Files",
-      "yacc/prometheus_goyacc/model_textparse_promlex.l": "Generic / Templated Code Files",
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "Many-Argument Workhorses Files",
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": "Many-Argument Workhorses Files",
       "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "State Mutators Files"
     },
     "yacc/sqlite_lemon": {

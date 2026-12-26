@@ -124,7 +124,6 @@ _COBOL_SIMPLE_CASES = [
     ("listeners", "EXEC CICS RECEIVE END-EXEC", "MOVE X TO Y."),
     ("test_skip", "IGNORE.", "MOVE X TO Y."),
     ("serialization_parsing", "STRING A B INTO C.", "MOVE X TO Y."),
-    ("regex_execution", "INSPECT X TALLYING Y.", "MOVE X TO Y."),
     ("time_date_logic", "ACCEPT WS-DATE FROM DATE.", "MOVE X TO Y."),
     ("ipc_rpc_bridges", "CALL 'SUBPROG' USING X.", "MOVE X TO Y."),
     # --- DEEP ADVERSARIAL CASES ---

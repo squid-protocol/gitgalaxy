@@ -309,9 +309,7 @@ DEFINITION: dict[str, Any] = {
         # definitions never count.
         "auth_middleware": re.compile(r"\bstd\.(?:posix|os\.linux)\.sete?[ug]id\("),
         "serialization_parsing": re.compile(r"\b(std\.json\.parseFrom(?:Slice|TokenSource)|std\.json\.stringify)\b"),
-        "regex_execution": re.compile(
-            r"\b(std\.mem\.(?:indexOf|tokenize(?:Any)?|split(?:Sequence|Any)?|replace))\b"
-        ),  # Zig has no native regex!
+        "regex_execution": None,  # #12095: zig has no regex; `std.mem.indexOf` / `split` / `replace` take literal substrings. Stated absence.
         "time_date_logic": re.compile(r"\b(std\.time\.(?:nanoTimestamp|milliTimestamp|Timer|sleep))\b"),
         "ipc_rpc_bridges": re.compile(
             r"\b(std\.process\.Child|std\.net\.tcpConnectToHost|std\.Thread\.spawn|std\.posix|std\.os\.execve)\b"

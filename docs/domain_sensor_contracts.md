@@ -180,7 +180,11 @@ batch's measurement record — these are the deltas against it:
   zig `bitwise_ops` requires zig-fmt operator spacing; python `vectorized_math`'s `@`
   gap no longer crosses newlines; python `cryptography` gains `hashlib`/`hmac`.
 - **Contract-level absences declared** (`None`): fortran `regex_execution`,
-  agc_assembly `explicit_casts`, scheme `memory_alloc`, perl `pointers`.
+  agc_assembly `explicit_casts`, scheme `memory_alloc`, perl `pointers`. #12095 added css and
+  html `closures`; c, html, perl, ruby, sqlite and yacc `generics`; db2_sql, ruby and sqlite
+  `decorators`; dart, hcl, kotlin, php, ruby and sqlite `macros`; erlang, livecode, shell and
+  solidity `pointers`; cobol, solidity and zig `regex_execution`; haskell `inline_asm`. The
+  reason is beside each key, and `test_stated_absence_cells_12095.py` pins them.
 - **String/bare-word anchors** (#2899): fortran/scheme `scientific` call/head anchors,
   c `memory_alloc` call anchor, cpp `signal(`/`on(`/`callback(`, typescript `.emit(`,
   swift/perl `ssr_boundaries` type/call anchors, dart `ui_framework` exact case,

@@ -10,12 +10,11 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 LANGS = ["go", "javascript", "lua", "ruby", "swift", "dart"]
 
-# Dead but count-neutral members: the tail alternative (`is`, `Array[..]`) still matches the same construct.
+# Dead but count-neutral members: the tail alternative (`is`) still matches the same construct.
 # `@todo` is in the shared GLOBAL_PLANNED_DEBT (all languages, IGNORECASE: the `todo` tail still counts it).
 # Dart's annotation arm `@name\b(?:\([^)]*\))?`: the `\b` TRAILS the identifier run before it (`[...]*\b`), it is not a leading boundary
 # in front of the `\(`, so the `\([^)]*\)` member is reachable (word char, then the paren).
 ALLOWED = {
-    ("ruby", "generics", "::T::"),
     ("dart", "safety", "!is"),
     ("dart", "func_start", "\\([^)]*\\)"),
     ("dart", "class_start", "\\([^)]*\\)"),
@@ -27,8 +26,6 @@ CASES = [
     ("javascript", "globals", "  window.foo = 1"),
     ("lua", "cleanup", "  f:close()"),
     ("lua", "cleanup", "local x <close> = y"),
-    ("ruby", "generics", "  x = T::Array[Integer]"),
-    ("ruby", "generics", "  x = ::T::Array[Integer]"),
     ("ruby", "closures", "  a.each { |x| x }"),
     ("ruby", "closures", "f = ->(x) { x }"),
     ("swift", "reflection_metaprogramming", "  @objc func f()"),

@@ -638,8 +638,8 @@ DEFINITION: dict[str, Any] = {
         # double-colon guards leave only the single-colon attribute form (:shared,
         # :SpamAssassin), which is what the sentence names.
         "decorators": re.compile(r"(?<!:):(?!:)\s*[" + ID_START + r"][" + ID_CONTINUE + r"]*(?:\([^)]*\))?"),
-        # 20. generics: Generics / Type Parameters. Parameterized types (via Type::Tiny/Moose).
-        "generics": re.compile(r"\b(?:ArrayRef|HashRef|Map|Tuple|Dict|Maybe|InstanceOf|ConsumerOf|Enum)\[[^\]]*\]"),
+        # 20. generics
+        "generics": None,  # #12095: perl has no type parameters; `ArrayRef[..]` is a Type::Tiny / Moose library call. Stated absence.
         # 21. comprehensions: Iterators / Comprehensions. Map and Grep.
         "comprehensions": re.compile(r"\b(?:map|grep|reduce|any|all|none|notall|first|List::Util)\b"),
         # 22. scientific: Numerical / Compute Libraries. PDL and Math::BigInt.

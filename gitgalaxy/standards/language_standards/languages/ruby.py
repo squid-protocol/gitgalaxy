@@ -409,14 +409,9 @@ DEFINITION: dict[str, Any] = {
             r"\$[" + ID_START + r"][" + ID_CONTINUE + r"]*|\b(ENV|ARGV|ARGF|STDIN|STDOUT|STDERR|RUBY_VERSION)\b"
         ),
         # 19. decorators (Decorators / Annotations)
-        # Rails class macros acting as metadata descriptors.
-        "decorators": re.compile(
-            r"^[ \t]*(?:before_action|after_action|around_action|before_save|after_commit|validates|has_many|belongs_to|has_one)\b",
-            re.M,
-        ),
+        "decorators": None,  # #12095: ruby has no attribute syntax; `before_action` / `has_many` are method calls. Stated absence.
         # 20. generics (Generics / Type Parameters)
-        # Sorbet parameterized types.
-        "generics": re.compile(r"\b(?:T::|::T::)?(?:Array|Hash|Set|Enumerable|Class)\[[^\]]*\]"),
+        "generics": None,  # #12095: ruby has no type parameters; `T::Array[..]` is a Sorbet library call and `Array[1, 2]` builds an array. Stated absence.
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\.(?:map|collect|select|reject|reduce|inject|filter_map|flat_map|each_with_object|partition|group_by)\b"
@@ -505,11 +500,7 @@ DEFINITION: dict[str, Any] = {
         # 33. dependency_injection (Dependency Injection / IoC)
         "dependency_injection": re.compile(r"\b(Dry::Container|Dry::AutoInject|include\s+Import|inject)\b"),
         # 34. macros (Preprocessor Directives / Macros)
-        # Ruby DSL macros.
-        "macros": re.compile(
-            r"^[ \t]*(?:attr_accessor|attr_reader|attr_writer|scope|delegate)\b",
-            re.M,
-        ),
+        "macros": None,  # #12095: ruby has no macro system; `attr_accessor` / `scope` / `delegate` are run-time method calls. Stated absence.
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": re.compile(r"\b(FFI::Pointer|Fiddle::Pointer|Fiddle::Function)\b"),
         # 36. memory_alloc (Manual Memory Management)

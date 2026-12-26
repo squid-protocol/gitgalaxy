@@ -1169,7 +1169,7 @@ DEFINITION: dict[str, Any] = {
         "pointers": re.compile(r"\b(Ptr|ForeignPtr|FunPtr|StablePtr|peek|poke|castPtr|plusPtr|nullPtr|Storable)\b"),
         # #10892: `free` is a release, counted by `cleanup`.
         "memory_alloc": re.compile(r"\b(malloc|mallocBytes|alloca|allocaBytes|Foreign\.Marshal)\b"),
-        "inline_asm": re.compile(r"\bforeign\s+import\s+(?:ccall|cplusplus|prim|capi)\b"),
+        "inline_asm": None,  # #12095: `foreign import` binds a foreign function; it embeds no machine code. Stated absence.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # telemetry: Professional structured logging.
         "telemetry": re.compile(r"\b(?:logDebug|logInfo|logWarn|logError|logOther|katip|MonadLogger|LoggerT)\b"),

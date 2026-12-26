@@ -3585,7 +3585,8 @@
       "Directory Group Magnitude": 22.74,
       "Ecosystem Fingerprint (Archetypes)": {
         "Mixed Snippets": "20.0%",
-        "Spiky Guard/Const-Heavy Files": "40.0%",
+        "Spiky Guard/Const-Heavy Files": "20.0%",
+        "State Mutators-Led Files": "20.0%",
         "Static: Literature & Documentation": "20.0%",
         "Unclassified": "20.0%"
       },
@@ -7754,7 +7755,7 @@
         "API Exposure": "3.89%",
         "Cognitive Load Exposure": "24.36%",
         "Commented Logic Exposure": "0.59%",
-        "Concurrency Exposure": "4.44%",
+        "Concurrency Exposure": "4.46%",
         "Documentation Exposure": "82.0%",
         "Error & Exception Exposure": "43.62%",
         "Hardcoded Payload Artifacts": "0.0%",
@@ -8825,7 +8826,7 @@
     },
     "nim/nim_stdlib": {
       "Average Risk Exposures": {
-        "API Exposure": "0.14%",
+        "API Exposure": "0.27%",
         "Cognitive Load Exposure": "20.11%",
         "Commented Logic Exposure": "2.96%",
         "Concurrency Exposure": "21.72%",
@@ -8842,14 +8843,14 @@
       "Directory Group Magnitude": 5641.04,
       "Ecosystem Fingerprint (Archetypes)": {
         "Annotation/Test-Heavy Files": "12.9%",
-        "Closure-Heavy Files": "3.2%",
+        "Closure-Heavy Files": "9.7%",
         "Const/Guard-Heavy Files": "3.2%",
         "Const/Pointer-Heavy Files": "3.2%",
         "Const/Pointer-Heavy Modules": "6.5%",
         "Generic/Annotation-Heavy Files": "16.1%",
         "Mixed Snippets": "6.5%",
         "Pointer/Const-Heavy Modules": "3.2%",
-        "Spiky Guard/Const-Heavy Files": "41.9%",
+        "Spiky Guard/Const-Heavy Files": "35.5%",
         "Static: Literature & Documentation": "3.2%"
       },
       "File Count": 31,
@@ -12505,11 +12506,11 @@
       },
       "Directory Group Magnitude": 2041.72,
       "Ecosystem Fingerprint (Archetypes)": {
-        "Annotation/Test-Heavy Files": "11.1%",
+        "Annotation/Test-Heavy Files": "22.2%",
         "Const/Guard-Heavy Files": "11.1%",
         "Mixed Snippets": "22.2%",
         "Pointer/Const-Heavy Modules": "11.1%",
-        "Spiky Guard/Const-Heavy Files": "33.3%",
+        "Spiky Guard/Const-Heavy Files": "22.2%",
         "Static: Literature & Documentation": "11.1%"
       },
       "File Count": 9,
@@ -15305,9 +15306,9 @@
       "Directory Group Magnitude": 3859.46,
       "Ecosystem Fingerprint (Archetypes)": {
         "Branchy Pointer/Const-Heavy Files": "25.0%",
-        "Spiky Guard/Const-Heavy Files": "25.0%",
         "Static: Literature & Documentation": "25.0%",
-        "Uniform Guard/Const-Heavy Files": "25.0%"
+        "Uniform Guard/Const-Heavy Files": "25.0%",
+        "Unreferenced-Heavy Files": "25.0%"
       },
       "File Count": 4,
       "Files": [

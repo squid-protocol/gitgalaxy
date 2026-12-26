@@ -1379,15 +1379,15 @@
       "css/cytoscape_docs/style.css": 0
     },
     "css/element": {
-      "css/element/common.css": 4,
+      "css/element/common.css": 0,
       "css/element/fonts-baseline.css": 0
     },
     "css/gutenberg_css_modules": {
       "css/gutenberg_css_modules/LICENSE.md": 0,
       "css/gutenberg_css_modules/block-theme-style.css": 0,
-      "css/gutenberg_css_modules/button.module.css": 13,
-      "css/gutenberg_css_modules/card.module.css": 1,
-      "css/gutenberg_css_modules/tabs.module.css": 28
+      "css/gutenberg_css_modules/button.module.css": 0,
+      "css/gutenberg_css_modules/card.module.css": 0,
+      "css/gutenberg_css_modules/tabs.module.css": 0
     },
     "css/mediawiki_resources": {
       "css/mediawiki_resources/COPYING": 0,

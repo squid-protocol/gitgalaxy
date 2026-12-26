@@ -3942,7 +3942,7 @@
         "api_exposure": 3.89,
         "churn": 0.0,
         "cognitive_load": 24.36,
-        "concurrency": 4.44,
+        "concurrency": 4.46,
         "dead_code": 0.59,
         "documentation": 82.0,
         "safety_score": 43.62,
@@ -4490,7 +4490,7 @@
     },
     "nim/nim_stdlib": {
       "avg_exposures": {
-        "api_exposure": 0.14,
+        "api_exposure": 0.27,
         "churn": 0.0,
         "cognitive_load": 20.11,
         "concurrency": 21.72,

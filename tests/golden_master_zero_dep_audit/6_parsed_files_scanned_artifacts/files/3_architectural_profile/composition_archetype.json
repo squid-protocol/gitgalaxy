@@ -3927,7 +3927,7 @@
       "r/dplyr_package/colwise-distinct.R": "Compute Cores Files",
       "r/dplyr_package/colwise-filter.R": "Large Core Modules",
       "r/dplyr_package/colwise-funs.R": "Large Core Modules",
-      "r/dplyr_package/colwise-group-by.R": "Many-Argument Workhorses Files",
+      "r/dplyr_package/colwise-group-by.R": "Compute Cores Files",
       "r/dplyr_package/colwise-mutate.R": "Large Core Modules"
     },
     "r/rlang_package": {
@@ -3936,7 +3936,7 @@
       "r/rlang_package/aaa.R": "Compute Cores Files",
       "r/rlang_package/arg.R": "Large Core Modules",
       "r/rlang_package/attr.R": "Large Core Modules",
-      "r/rlang_package/bytes.R": "Large Core Modules",
+      "r/rlang_package/bytes.R": "Parameter Forwarders Files",
       "r/rlang_package/c-lib.R": "Parameter Forwarders Files",
       "r/rlang_package/call.R": "Large Core Modules",
       "r/rlang_package/cnd-abort.R": "Large Core Modules",

@@ -11415,8 +11415,7 @@
         "Closure-Heavy Files": "25.0%",
         "Const/Guard-Heavy Files": "18.8%",
         "Const/Pointer-Heavy Modules": "18.8%",
-        "Macro-Heavy Files": "6.2%",
-        "Mixed Snippets": "6.2%",
+        "Mixed Snippets": "12.5%",
         "Spiky Guard/Const-Heavy Files": "6.2%",
         "State Mutators-Led Files": "12.5%",
         "Static: Literature & Documentation": "6.2%"

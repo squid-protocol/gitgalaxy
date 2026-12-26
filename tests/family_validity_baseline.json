@@ -21571,17 +21571,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "generics": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "setGeneric()",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "globals": {
     "block_comment": null,
     "comment": "pass",
@@ -21626,17 +21615,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "inline_asm": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "cppFunction()",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
    "io": {
     "block_comment": null,
     "comment": "pass",
@@ -21666,17 +21644,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "serverSocket()",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "macros": {
-    "block_comment": null,
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "enquo()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false

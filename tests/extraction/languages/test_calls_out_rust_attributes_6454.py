@@ -19,7 +19,7 @@ _EXTRACTION_DIR = str(Path(__file__).resolve().parent.parent)
 if _EXTRACTION_DIR not in sys.path:
     sys.path.insert(0, _EXTRACTION_DIR)
 
-from _extraction_harness import assert_redos_immune  # noqa: E402 # type: ignore
+from _extraction_harness import RewriteProbe, assert_redos_immune  # noqa: E402 # type: ignore
 
 
 def _callees(body: str) -> list[str]:
@@ -92,18 +92,12 @@ def test_rewrite_keeps_length_and_newlines():
     assert len(out) == len(src) and out.count("\n") == src.count("\n") and "f();" in out
 
 
-class _Rewrite:
-    def search(self, text):
-        _blank_binding_patterns(text)
-        return None
-
-
 @pytest.mark.parametrize(
     "payload",
     ["#[" * 50000, "#[a" + "[" * 50000, "#![" + "(" * 50000, "#[a(" * 30000 + "]", "#[a[b]" * 30000],
 )
 def test_attribute_redos_immunity(payload):
-    assert_redos_immune(_Rewrite(), payload, timeout_sec=3.0)
+    assert_redos_immune(RewriteProbe(_blank_binding_patterns), payload, timeout_sec=3.0)
 
 
 def test_long_multiline_attribute_is_no_call():

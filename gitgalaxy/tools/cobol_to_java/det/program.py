@@ -36,6 +36,7 @@ from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import link_readonly as LINKS
 from gitgalaxy.tools.cobol_to_java.det import ports as ports_mod
 from gitgalaxy.tools.cobol_to_java.det import screen_digits as SCREEN
+from gitgalaxy.tools.cobol_to_java.det import zero_sign as ZERO
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.batch_files import (  # noqa: F401 -- re-exported: tests read the family as program.<name>
     _alternate_keys,
@@ -1500,6 +1501,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     if typed:
         gen.sync_groups = groups
         gen.screen_digits = SCREEN.screen_moves(proc, records) if groups else set()  # #10822
+        gen.zero_unseen = ZERO.unobserved(lines, proc, records)  # #10822: -0 and +0 are alike there
         used = used_words(lines, records)
         entered = "public int handleCall(" in stub
         gen.lifted, lift_reasons_by_id = liftable_with_reasons(

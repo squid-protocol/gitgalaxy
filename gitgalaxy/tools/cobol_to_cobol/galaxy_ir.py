@@ -8268,7 +8268,7 @@ def _symbolic_map_files(files: dict[str, EngineFile]) -> dict[str, EngineFile]:
 
 
 def scan_to_db(target: Path, out_dir: Path, timeout: int = 3600, extra_args: Sequence[str] = ()) -> Path:
-    """Runs a `galaxyscope --db-only` scan of `target` and returns the master DB path. `extra_args`
+    """Runs a `gitgalaxy scan --db-only` scan of `target` and returns the master DB path. `extra_args`
     go to galaxyscope as given (e.g. `--source-encoding shift_jis`, #3878)."""
     target = Path(target).resolve()
     out_dir = Path(out_dir).resolve()

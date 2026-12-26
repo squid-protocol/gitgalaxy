@@ -17,7 +17,7 @@ The Sentinel is a spoke of the GitGalaxy engine. It skips the dependency graph a
 You can run the Sentinel manually, or bind it to your repository's `.git/hooks/pre-commit` pipeline to scan files the moment a developer types `git commit`.
 
 ```bash
-vault-sentinel /path/to/target_directory
+gitgalaxy check secrets /path/to/target_directory
 # or: python -m gitgalaxy.tools.supply_chain_security.vault_sentinel /path/to/target_directory
 ```
 

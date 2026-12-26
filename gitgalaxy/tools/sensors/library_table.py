@@ -7,7 +7,7 @@
 # A copy of the license can be found in the LICENSE file in the root directory
 # of this project, or at https://polyformproject.org/licenses/noncommercial/1.0.0/
 # ==============================================================================
-"""The shipped library table for `gitgalaxy libsurface`: the libraries whose API names discovery cannot supply.
+"""The shipped library table for `gitgalaxy libraries`: the libraries whose API names discovery cannot supply.
 
 Discovery (libsurface.py) finds every external library from the imports and includes a scan already stores. What it cannot find is a
 library reached through a wrapper header: files call `SSL_new` without including `openssl/ssl.h`. A library listed here adds glob patterns

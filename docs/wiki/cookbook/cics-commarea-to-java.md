@@ -39,10 +39,10 @@ After a good sign-on it passes the same COMMAREA on with `EXEC CICS XCTL`, to `C
 
 ```bash
 # 1. Scan: records the COMMAREAs, the copybooks behind them, and every LINK / XCTL / RETURN
-cobol-refractor /path/to/carddemo --scan
+gitgalaxy cobol refractor /path/to/carddemo --scan
 
 # 2. Generate the Spring Boot project: one DTO per COMMAREA layout
-cobol-to-java carddemo_gitgalaxy_clean_<TIMESTAMP>
+gitgalaxy cobol to-java carddemo_gitgalaxy_clean_<TIMESTAMP>
 
 # 3. Translate a CICS program with the rule-based translator (no model)
 python -m gitgalaxy.tools.cobol_to_java.port_runner run carddemo_gitgalaxy_java_spring_<TIMESTAMP> \

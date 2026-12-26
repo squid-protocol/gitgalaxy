@@ -223,7 +223,7 @@ Only engine defects count. If the reference is wrong, record it in the issue and
 
 ```
 python tests/tools/explain_call.py <master.db | repo> <file>:<function>[@line] <callee>
-galaxyscope <repo> --db-only --debug --output /tmp/x && grep "WORKER-TRACE] extracted functions for <file>" <log>
+gitgalaxy scan <repo> --db-only --debug --output /tmp/x && grep "WORKER-TRACE] extracted functions for <file>" <log>
 ```
 
 `explain_call` prints the step, the qualifiers tried, and every candidate with owner,

@@ -326,7 +326,7 @@ templates (Jelly's Groovy-based successor). ~19,000 lines scanned.
 
 ### Method
 
-1. Ran the real `galaxyscope` pipeline (not the regex in isolation) against the corpus and
+1. Ran the real `gitgalaxy scan` pipeline (not the regex in isolation) against the corpus and
    compared the raw structural signal (`file_data.struct_func_start`/`struct_class_start`) against
    the named list actually reaching consumers (`function_data`/`class_data`) — this is what
    surfaced the first two defects below (a signal/name split for classes, and a signal/name gap

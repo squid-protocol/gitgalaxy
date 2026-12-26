@@ -146,7 +146,7 @@ def test_a_ticket_result_is_checked_and_carries_its_verdict(tmp_path):
 
 def test_without_a_baseline_it_says_how_to_get_one(tmp_path, capsys):
     assert main([str(tmp_path)]) == 2
-    assert "regenerate the project with cobol-to-java" in capsys.readouterr().out
+    assert "regenerate the project with gitgalaxy cobol to-java" in capsys.readouterr().out
 
 
 MENU = """\

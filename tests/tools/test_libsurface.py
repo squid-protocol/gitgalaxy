@@ -1,5 +1,5 @@
 # ruff: noqa: S101, S603
-"""`gitgalaxy libsurface`: library definitions (shipped table, TOML overrides, validation), discovery per language, coupling from imports and
+"""`gitgalaxy libraries`: library definitions (shipped table, TOML overrides, validation), discovery per language, coupling from imports and
 external calls, the surface change between two scans, and the command end to end.
 
 Builds tiny scan databases with the real `file_data` / `fcall_external` columns the command reads."""
@@ -234,7 +234,7 @@ def test_databases_are_opened_read_only(tmp_path):
 
 def _run(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, "-m", "gitgalaxy.cli", "libsurface", *args],
+        [sys.executable, "-m", "gitgalaxy.cli", "libraries", *args],
         capture_output=True,
         text=True,
         cwd=REPO,

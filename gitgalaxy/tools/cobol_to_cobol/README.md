@@ -7,8 +7,8 @@
 This folder holds the tools that stage a COBOL estate and extract its record layouts, CICS resources, dead code, and JCL facts.
 
 `cobol_to_cobol` is the fact-extraction and pre-migration stage of GitGalaxy's mainframe pipeline.
-Before [`cobol-to-java`](../cobol_to_java/README.md) generates a Spring Boot project or translates
-a program, the tools in this directory stage the estate (`cobol-refractor --scan`), join the
+Before [`gitgalaxy cobol to-java`](../cobol_to_java/README.md) generates a Spring Boot project or translates
+a program, the tools in this directory stage the estate (`gitgalaxy cobol refractor --scan`), join the
 engine's structural graph (`GalaxyIR`) with copybook-expanded record layouts, map CICS transaction
 and resource boundaries, identify unreachable paragraphs, and emit clean PostgreSQL schemas and
 least-privilege JCLs. Where a fact cannot be verified from source, it is recorded as an explicit
@@ -48,17 +48,17 @@ gap and never guessed.
 
 ```sh
 # Run the full orchestrator and join with the GitGalaxy engine's GalaxyIR fact store
-cobol-refractor /path/to/estate --scan
+gitgalaxy cobol refractor /path/to/estate --scan
 
 # Or run a read-only, offline readiness assessment first (zero source text in the report)
 gitgalaxy assess /path/to/estate --out readiness.json
 
 # Hand the staged clean-room directory to the Spring Boot / det-port generator
-cobol-to-java <estate>_gitgalaxy_clean_<timestamp>
+gitgalaxy cobol to-java <estate>_gitgalaxy_clean_<timestamp>
 ```
 
 Everything runs locally with no compiler or mainframe emulator required. On large estates,
-`cobol-refractor` switches its intermediate state store to disk-backed SQLite so memory usage stays
+`gitgalaxy cobol refractor` switches its intermediate state store to disk-backed SQLite so memory usage stays
 bounded.
 
 ---
@@ -69,7 +69,7 @@ bounded.
 
 | If you want to... | Start here |
 |---|---|
-| **Stage an estate for `cobol-to-java`** with verified layouts, CICS maps, and JCL steps | [Quickstart ↑](#quickstart) and [What a staging run produces ↓](#what-a-staging-run-produces) |
+| **Stage an estate for `gitgalaxy cobol to-java`** with verified layouts, CICS maps, and JCL steps | [Quickstart ↑](#quickstart) and [What a staging run produces ↓](#what-a-staging-run-produces) |
 | **Inspect the CICS transaction, CSD, and macro-table facts** extracted from an estate | [CICS transaction and resource extraction ↓](#cics-transaction-and-resource-extraction) |
 | **Find unreachable paragraphs and unused working-storage items** | [`cobol_graveyard_finder.py` ↓](#the-extractors-and-forges) |
 | **Generate PostgreSQL DDL schemas** from COBOL `PIC`, `REDEFINES`, and `COMP-3` layouts | [`cobol_schema_forge.py` ↓](#the-extractors-and-forges) |
@@ -85,7 +85,7 @@ bounded.
 | You ask | `cobol_to_cobol` gives you |
 |---|---|
 | *Which transactions run which programs, BMS maps, and VSAM files?* | [`cics_transaction_reader.py`](cics_transaction_reader.py) and [`engine_sourcing.py`](engine_sourcing.py) join CSD definitions, assembler macro tables (`DFHPCT`, `DFHPPT`, `DFHFCT`, `DFHDCT`, `DFHSIT`), `EXEC CICS` commands, and BMS `.bms` mapsets into one resource graph. |
-| *How are copybooks, `REDEFINES`, and `OCCURS` resolved without a compiler?* | [`skeleton_export.py`](skeleton_export.py) and [`galaxy_ir.py`](galaxy_ir.py) expand copybooks (including `COPY ... REPLACING`), compute exact byte offsets and storage lengths, and export the verified skeleton consumed by [`cobol-to-java`](../cobol_to_java/README.md). |
+| *How are copybooks, `REDEFINES`, and `OCCURS` resolved without a compiler?* | [`skeleton_export.py`](skeleton_export.py) and [`galaxy_ir.py`](galaxy_ir.py) expand copybooks (including `COPY ... REPLACING`), compute exact byte offsets and storage lengths, and export the verified skeleton consumed by [`gitgalaxy cobol to-java`](../cobol_to_java/README.md). |
 | *Which paragraphs and variables are dead code?* | [`cobol_graveyard_finder.py`](cobol_graveyard_finder.py) builds the intra-program `PERFORM` / `GO TO` reachability graph after copybook expansion and reports unreachable paragraphs and unreferenced variables. |
 | *In what order do batch jobs and programs depend on shared datasets?* | [`cobol_dag_architect.py`](cobol_dag_architect.py) traces JCL `DD` dataset bindings and COBOL `SELECT` / `FD` I/O modes (`INPUT`, `OUTPUT`, `I-O`, `EXTEND`) into a topological execution DAG. |
 | *What constructs in a program require special runtime handling?* | [`cobol_system_limits_reporter.py`](cobol_system_limits_reporter.py) flags control-flow and pointer constructs (`ALTER`, `HANDLE CONDITION`, dynamic calls, table bounds) with comment-shielding so commented-out code is ignored. |
@@ -98,7 +98,7 @@ bounded.
 
 ## The fact channels and `GalaxyIR`
 
-When run with `--scan`, `cobol-refractor` populates [`galaxy_ir.py`](galaxy_ir.py) and exports a
+When run with `--scan`, `gitgalaxy cobol refractor` populates [`galaxy_ir.py`](galaxy_ir.py) and exports a
 verified skeleton ([`skeleton_export.py`](skeleton_export.py)) across seven mainframe fact channels
 ([`cics_mainframe_facts.md`](../../../docs/language_status/cics_mainframe_facts.md)):
 
@@ -137,7 +137,7 @@ legacy assembler macro tables. [`cics_transaction_reader.py`](cics_transaction_r
 
 | Module | Role |
 |---|---|
-| [`galaxy_ir.py`](galaxy_ir.py), [`engine_sourcing.py`](engine_sourcing.py), [`skeleton_export.py`](skeleton_export.py) | Intermediate representation, engine-DB fact join, and verified skeleton export for `cobol-to-java` |
+| [`galaxy_ir.py`](galaxy_ir.py), [`engine_sourcing.py`](engine_sourcing.py), [`skeleton_export.py`](skeleton_export.py) | Intermediate representation, engine-DB fact join, and verified skeleton export for `gitgalaxy cobol to-java` |
 | [`cics_transaction_reader.py`](cics_transaction_reader.py) | Extracts CICS transactions, programs, files, queues, CSD definitions (the assembler macro tables come from `core/cics_macro_tables.py`) |
 | [`completeness_report.py`](completeness_report.py) | Audits fact completeness across an estate and lists missing copybooks or unresolved targets |
 | [`cobol_graveyard_finder.py`](cobol_graveyard_finder.py) | Expands local copybooks and computes unreachable paragraphs and unused variables |
@@ -157,11 +157,11 @@ legacy assembler macro tables. [`cics_transaction_reader.py`](cics_transaction_r
 
 ## What a staging run produces
 
-Running `cobol-refractor <estate> --scan` writes a `<estate>_gitgalaxy_clean_<timestamp>` directory containing:
+Running `gitgalaxy cobol refractor <estate> --scan` writes a `<estate>_gitgalaxy_clean_<timestamp>` directory containing:
 
 | Path | Contents |
 |---|---|
-| `skeleton.json` / `04_ir_state_dumps/` | The verified `GalaxyIR` skeleton consumed by `cobol-to-java` (programs, layouts, CICS commands, BMS maps, JCL steps, Db2 tables, macro tables) |
+| `skeleton.json` / `04_ir_state_dumps/` | The verified `GalaxyIR` skeleton consumed by `gitgalaxy cobol to-java` (programs, layouts, CICS commands, BMS maps, JCL steps, Db2 tables, macro tables) |
 | `01_zero_trust_jcls/` | Generated least-privilege JCL job definitions scoped to the files each program actually reads or writes |
 | `02_cloud_schemas/` | PostgreSQL `.sql` and `.json` schema definitions derived from `FD` and `WORKING-STORAGE` record layouts |
 | `03_audit_reports/` | Dead-code reduction counts, JCL audit diffs, and system-limits reports |
@@ -188,10 +188,10 @@ Every extractor in this directory is tested against both synthetic edge-case fix
 
 ## Limits
 
-- **Static extraction sees only what is in the corpus.** If a copybook, BMS mapset, CSD file, or JCL member is missing from the directory handed to `cobol-refractor`, the dependent layout or dataset binding cannot be resolved and is recorded as a missing input in the worklist.
+- **Static extraction sees only what is in the corpus.** If a copybook, BMS mapset, CSD file, or JCL member is missing from the directory handed to `gitgalaxy cobol refractor`, the dependent layout or dataset binding cannot be resolved and is recorded as a missing input in the worklist.
 - **Dynamic `CALL variable` targets** cannot be resolved statically unless the variable's literal values are visible in `WORKING-STORAGE` or `MOVE` statements; runtime dynamic call resolution is handled downstream by [`det/dyncall.py`](../cobol_to_java/det/dyncall.py).
 - **Columns 73–80 sequence area:** Fixed-format COBOL files carry sequence numbers or change tags in columns 73–80; the extractors strip columns 1–6 and 73–80 on fixed-format files (see `#3244` for historical forge edge cases recorded in `refraction_differential_baseline.json`).
-- **Extraction is not an equivalence check.** A clean schema or call graph says nothing about whether a translated Java program behaves like the COBOL. That check is the job of [`cobol-to-java`](../cobol_to_java/README.md) and [`tests/tools/equivalence.py`](../../../tests/tools/equivalence.py).
+- **Extraction is not an equivalence check.** A clean schema or call graph says nothing about whether a translated Java program behaves like the COBOL. That check is the job of [`gitgalaxy cobol to-java`](../cobol_to_java/README.md) and [`tests/tools/equivalence.py`](../../../tests/tools/equivalence.py).
 
 ---
 

@@ -21,7 +21,7 @@ results with their source; never captured data).
 
 ## refraction_snapshot/
 
-Everything `cobol-refractor` and `cobol-to-java` generate, one `<path>.snap` per generated file, under
+Everything `gitgalaxy cobol refractor` and `gitgalaxy cobol to-java` generate, one `<path>.snap` per generated file, under
 `refraction_snapshot/excerpts/<corpus>/` (input: the committed slices in `refraction_excerpts/<corpus>/`, each with a
 `SOURCE.md`) and `refraction_snapshot/full/<corpus>/` (the full pinned corpus, local only). Check, then bless only
 after reading the diff, and say in the PR what moved and why:

@@ -11,7 +11,7 @@ callers a change to it can break -- with the depth each is found at:
 Reads fcall_data only (the rows core/call_resolver.py writes); ambiguous links
 (unseen / nearest / receiver / overload / tie) are never followed, the same rule func_pagerank and
 func_fan_in use. The traversal is `reachable` in gitgalaxy/tools/sensors/neighbourhood.py, shared with
-`gitgalaxy neighbourhood`; the same query for sqlite3 is in docs/function_call_graph.md.
+`gitgalaxy calls`; the same query for sqlite3 is in docs/function_call_graph.md.
 """
 
 from __future__ import annotations

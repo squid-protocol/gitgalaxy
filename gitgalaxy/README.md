@@ -23,11 +23,11 @@ Top-level modules:
 
 | Module | What it does |
 |---|---|
-| `galaxyscope.py` | The `galaxyscope` command. It runs a scan from the first file read to the last report written. |
-| `cli.py` | The `gitgalaxy` command and its subcommands: `assess`, `aggregate`, `reach`, `neighbourhood`, `libsurface`, `change`, `activity` and `blast`. |
-| `licensing.py` | The license-key check that `galaxyscope` runs. |
-| `cobol_refractor_controller.py` | The `cobol-refractor` command, the entry point for the tools in [`tools/cobol_to_cobol/`](tools/cobol_to_cobol/README.md). |
-| `cobol_to_java_controller.py` | The `cobol-to-java` command, the entry point for [`tools/cobol_to_java/`](tools/cobol_to_java/README.md). |
+| `galaxyscope.py` | The `gitgalaxy scan` command. It runs a scan from the first file read to the last report written. |
+| `cli.py` | The `gitgalaxy` command and its subcommands: `scan`, `change`, `calls`, `reach`, `libraries`, `activity`, `evolution`, `similar`, `assess` and `aggregate`, and the `check`, `logs` and `cobol` groups. It is the only installed command. |
+| `licensing.py` | The license-key check that `gitgalaxy scan` runs. |
+| `cobol_refractor_controller.py` | The `gitgalaxy cobol refractor` command, the entry point for the tools in [`tools/cobol_to_cobol/`](tools/cobol_to_cobol/README.md). |
+| `cobol_to_java_controller.py` | The `gitgalaxy cobol to-java` command, the entry point for [`tools/cobol_to_java/`](tools/cobol_to_java/README.md). |
 
 ## What uses a parser or a model
 
@@ -39,7 +39,7 @@ was removed on 2026-11-19 ([#8430](https://github.com/squid-protocol/gitgalaxy/i
 
 The COBOL-to-Java path is separate from a scan:
 
-- `cobol-to-java` generates the Spring Boot skeleton and the porting tickets. It calls no model.
+- `gitgalaxy cobol to-java` generates the Spring Boot skeleton and the porting tickets. It calls no model.
 - `port_runner run` requires a `--backend` and has no default. `--backend det` is the deterministic translator,
   which calls no model. It parses COBOL with tree-sitter, installed by the `translator` extra.
 - The `openai`, `anthropic` and `command` backends send the ticket to a model the operator names.
@@ -78,8 +78,8 @@ Set `GITGALAXY_LICENSE_KEY` before a run; without a key, a run prints a notice a
 to use is in the root README's [Quickstart](../README.md#quickstart).
 
 ~~~bash
-galaxyscope /path/to/repo --debug
-galaxyscope /path/to/repo --db-only
+gitgalaxy scan /path/to/repo --debug
+gitgalaxy scan /path/to/repo --db-only
 ~~~
 
 The first command writes all seven reports with verbose logging. The second runs only the SQLite recorder.

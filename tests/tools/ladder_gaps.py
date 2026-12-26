@@ -15,7 +15,7 @@ Lists every uncovered LIVE paragraph and branch outcome of a case's program, mea
 and otherwise prints the sweep command that produces one.
 
 Each gap carries the COBOL file:line, the IF / EVALUATE condition text and arm (a WHEN arm shows its WHEN line), the
-enclosing paragraph, and the GitGalaxy scan of the program source (`galaxyscope --db-only`: function_data paragraph
+enclosing paragraph, and the GitGalaxy scan of the program source (`gitgalaxy scan --db-only`: function_data paragraph
 start_line, complexity, loc, calls_out_to = the PERFORM graph, transfers_to = GO TO): the paragraph's complexity and the
 PERFORM path from the entry paragraph. A scan that fails leaves those columns `?`, never a clean zero.
 
@@ -208,7 +208,7 @@ def condition_text(lines: list[str], n: int, limit: int = 5) -> str:
 
 
 def scan_program(src: Path) -> dict[str, dict[str, Any]] | None:
-    """{PARAGRAPH (upper): {start_line, complexity, loc, calls, transfers}} from `galaxyscope --db-only` on a copy of
+    """{PARAGRAPH (upper): {start_line, complexity, loc, calls, transfers}} from `gitgalaxy scan --db-only` on a copy of
     the source, or None when the scan did not run (the caller marks the columns `?`)."""
     with tempfile.TemporaryDirectory(prefix="ladder-gaps-") as tmp:
         tmp_in, tmp_out = Path(tmp, "in"), Path(tmp, "out")

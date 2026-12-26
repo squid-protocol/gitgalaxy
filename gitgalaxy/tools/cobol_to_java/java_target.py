@@ -7,8 +7,8 @@
 # plain classes, records), the database, and which parts to generate. A YAML (or
 # JSON) file overrides the defaults section by section:
 #
-#     cobol-to-java <staging dir> --config modernize.yaml
-#     cobol-to-java --init-config modernize.yaml     # an annotated starting file
+#     gitgalaxy cobol to-java <staging dir> --config modernize.yaml
+#     gitgalaxy cobol to-java --init-config modernize.yaml     # an annotated starting file
 #
 # The defaults reproduce the generator's historic output byte for byte, so a run
 # without --config is unchanged. Every key is validated: an unknown key or an

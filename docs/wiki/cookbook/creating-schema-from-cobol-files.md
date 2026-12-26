@@ -45,10 +45,10 @@ The forge operates via a headless CLI, designed to be integrated directly into b
 
 ```bash
 # Execute against a single COBOL copybook and output both SQL and JSON
-cobol-schema-forge src/legacy/copybooks/CUSTOMER.cpy --format both
+gitgalaxy cobol schema-forge src/legacy/copybooks/CUSTOMER.cpy --format both
 
 # Execute and output strictly PostgreSQL DDL for cloud data warehousing
-cobol-schema-forge src/legacy/copybooks/ACCOUNT.cpy --format sql
+gitgalaxy cobol schema-forge src/legacy/copybooks/ACCOUNT.cpy --format sql
 ```
 
 ## Recommended Next Steps (Refactoring for Enterprise Scale)

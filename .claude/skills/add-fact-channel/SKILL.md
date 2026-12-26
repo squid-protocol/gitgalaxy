@@ -129,7 +129,7 @@ the PR body, not a paraphrase of what you expect it to say:
 ## Evidence
 
 **DB rows from a real galaxyscope scan** (not a unit test):
-    galaxyscope <corpus-path> --db-only --output /tmp/gg
+    gitgalaxy scan <corpus-path> --db-only --output /tmp/gg
     sqlite3 /tmp/gg/<repo>_galaxy_master.db "SELECT * FROM <name>_data LIMIT 20;"
 <paste the actual rows>
 

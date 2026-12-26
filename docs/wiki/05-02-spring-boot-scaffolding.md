@@ -17,7 +17,7 @@ Migrating from procedural execution to Object-Oriented and RESTful paradigms inv
 
 ## Design
 The controller scaffolds the foundational project:
-- **Build file**: a Maven `pom.xml` or a Gradle build (Spring Boot Starter Web, Spring Data JPA, Spring Batch, Lombok, the configured database driver) for Java 17 or 21, as the target config says (`cobol-to-java --config`, `gitgalaxy/tools/cobol_to_java/java_target.py`).
+- **Build file**: a Maven `pom.xml` or a Gradle build (Spring Boot Starter Web, Spring Data JPA, Spring Batch, Lombok, the configured database driver) for Java 17 or 21, as the target config says (`gitgalaxy cobol to-java --config`, `gitgalaxy/tools/cobol_to_java/java_target.py`).
 - **`application.yml`**: Configures the database connection and dialect for the configured engine (PostgreSQL by default; Db2, Oracle, MySQL or H2), Hibernate DDL properties, and logging.
 - **Application Entry Point**: Generates the `@SpringBootApplication` main class.
 - **Header Injection**: Scans for `header.txt` and wraps contents into Java block comments at the top of generated files.

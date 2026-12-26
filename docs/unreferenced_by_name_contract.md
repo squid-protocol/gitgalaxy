@@ -305,7 +305,7 @@ mass changed: the census is a property of the extracted population, not of it.
   change, which put `_invocation_model: "positional"` in `rules` beside `_scope_filters`, reached
   `detector.py` as `re.compile("positional")` and compared unequal to `"positional"`. Every unit
   test passed (they build the extractor straight from `LANGUAGE_DEFINITIONS`, which the lens has
-  not touched) and only a real `galaxyscope` run showed it: jcl still recorded a full census, and
+  not touched) and only a real `gitgalaxy scan` run showed it: jcl still recorded a full census, and
   the first golden-master bless was silently wrong. `invocation_model` is a top-level language
   property now, beside `lexical_family`. A future non-pattern helper belongs there too, or it
   needs an exclusion in that pre-compiler.
@@ -401,7 +401,7 @@ held in band only by its ledger entry — becomes n/a by the same mechanism, and
 finally stops reproducing. Comparable census cells go 46 → 41, every one of them measured.
 
 **Verified end to end, because a registry declaration is not a regex** (the #2806 lens trap):
-one-file `galaxyscope --db-only` scans — layout.html's phantom reads 1 on main and 0 here; a
+one-file `gitgalaxy scan --db-only` scans — layout.html's phantom reads 1 on main and 0 here; a
 named-but-lonely yaml step reads 0; a lonely css `@keyframes` reads 1 and an animated one 0.
 Pinned in `tests/core_engine/test_unreferenced_census_2866.py`, with the positional-family
 membership gate in `test_unreferenced_by_name_contract_2806.py::POSITIONAL_LANGUAGES`.

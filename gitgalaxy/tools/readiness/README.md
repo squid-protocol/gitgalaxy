@@ -118,7 +118,7 @@ statements resolve:
 | Module | Role |
 |---|---|
 | [`assess.py`](assess.py) | CLI entry point (`gitgalaxy assess`), argument validation, read-only directory checks, and exit codes (`0` ok, `2` usage, `3` schema violation) |
-| [`offline.py`](offline.py) | The process-wide socket guard (`install`, `OfflineViolation`), the `guarded_scan` wrapper, and the `--offline` / `GITGALAXY_OFFLINE=1` opt-in for a direct `galaxyscope` scan (#8624) |
+| [`offline.py`](offline.py) | The process-wide socket guard (`install`, `OfflineViolation`), the `guarded_scan` wrapper, and the `--offline` / `GITGALAXY_OFFLINE=1` opt-in for a direct `gitgalaxy scan` run (#8624) |
 | [`inventory.py`](inventory.py) | Scans the estate, generates temporary BMS copybooks, runs the `det` parser and CICS census over every member, and collects per-program features and refusals |
 | [`listings.py`](listings.py) | `listing_reason`: tells a compile listing or `.expanded/` copy from a program (shared with the CICS census); the inventory lists those under `excluded_listings` |
 | [`dryrun.py`](dryrun.py) | The translate-only dry run (skipped with `--no-translate`): each program through the det translator against a synthetic stub, keeping only whole / holes / refused, statement counts and a closed gap class. A lower bound, not a proof level |
@@ -133,7 +133,7 @@ statements resolve:
 
 ## Limits
 
-- **Readiness is a static inventory.** `gitgalaxy assess` tells you which programs translate whole (`L1`) and which rules block the rest (`L0`); reaching `L2–L4` requires running the equivalence harness ([`cobol-to-java`](../cobol_to_java/README.md)) against test scenarios.
+- **Readiness is a static inventory.** `gitgalaxy assess` tells you which programs translate whole (`L1`) and which rules block the rest (`L0`); reaching `L2–L4` requires running the equivalence harness ([`gitgalaxy cobol to-java`](../cobol_to_java/README.md)) against test scenarios.
 - **`--jcl` reads only what the JCL states:** `gitgalaxy assess --jcl` takes the compile `PARM`s from your JCL (#5710); where compile steps disagree it keeps only the options all of them agree on and names the rest on standard error. It cannot be combined with `--options FILE` (`estate_options.json`, #4704); see [`docs/assess.md`](../../../docs/assess.md).
 - **Assembler is era-tagged, not translated, here:** `gitgalaxy assess` tags assembler members by era (`eras.assembler`) but does not run the HLASM lowering, so a command-level CICS assembler program inside the lowering's subset is not counted as translating whole. The det survey ([`tests/tools/det_survey.py`](../../../tests/tools/det_survey.py)) does lower it (#5859), so the two can differ on such a program.
 - **Non-burned estates report counts only in committed fixtures:** To keep unburned estates blind for first-contact trials, [`tests/tools/era_distribution.py`](../../../tests/tools/era_distribution.py) commits only aggregate era and tell counts (`tests/fixtures/era_distribution/summary.json`), never per-program rows.

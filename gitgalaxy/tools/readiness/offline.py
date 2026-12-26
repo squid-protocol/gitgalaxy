@@ -37,7 +37,7 @@ _local = threading.local()
 # Set in the scan child so galaxyscope's worker initializer installs the guard in spawn-start workers too.
 OFFLINE_ENV = "GITGALAXY_ASSESS_OFFLINE"
 
-# #8624: the opt-in for a direct `galaxyscope` scan (the `--offline` flag or this variable set to 1).
+# #8624: the opt-in for a direct `gitgalaxy scan` run (the `--offline` flag or this variable set to 1).
 REQUEST_ENV = "GITGALAXY_OFFLINE"
 
 
@@ -78,7 +78,7 @@ def enforce(args: Any) -> bool:
 # Runs galaxyscope's own __main__ with the guard installed first (the argv after `-c` is galaxyscope's).
 BOOTSTRAP = (
     "import runpy, sys; from gitgalaxy.tools.readiness.offline import install; install(); "
-    "sys.argv[0] = 'galaxyscope'; runpy.run_module('gitgalaxy.galaxyscope', run_name='__main__', alter_sys=True)"
+    "sys.argv[0] = 'gitgalaxy scan'; runpy.run_module('gitgalaxy.galaxyscope', run_name='__main__', alter_sys=True)"
 )
 
 

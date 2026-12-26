@@ -939,14 +939,15 @@ def ensure_corpus(lang: str) -> Path:
 
 def run_engine_scan(corpus_dir: Path, tmp_dir: Path) -> Path:
     """Runs the CURRENT checkout's galaxyscope against the pinned corpus, returns the resulting sqlite DB path."""
-    galaxyscope = shutil.which("galaxyscope")
-    if not galaxyscope:
-        sys.exit("tree_sitter_accuracy_audit: galaxyscope not found on PATH -- activate the venv (pip install -e .)")
+    gitgalaxy = shutil.which("gitgalaxy")
+    if not gitgalaxy:
+        sys.exit("tree_sitter_accuracy_audit: gitgalaxy not found on PATH -- activate the venv (pip install -e .)")
 
     output_stub = tmp_dir / "scan.json"
     result = subprocess.run(
         [
-            galaxyscope,
+            gitgalaxy,
+            "scan",
             str(corpus_dir),
             "--config",
             str(REPO_ROOT / ".galaxyscope.yaml"),

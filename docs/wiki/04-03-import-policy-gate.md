@@ -5,7 +5,7 @@ description: "The Import Policy Gate is a gate over the scanned repository's own
 
 > **File Reference:** [gitgalaxy/tools/supply_chain_security/import_policy_gate.py](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/supply_chain_security/import_policy_gate.py)
 
-> **Fixed in #8595 (#8428):** the standalone `import-policy-gate` CLI, and `tool: import-policy-gate` in the GitHub Action, now read the audit JSON's real keys and exit 1 on a counted threat; before the fix they never blocked. The engine-internal call in `galaxyscope.py` (`run_import_gate_audit(repository_graph, ...)`) records its result in the scan summary (`ecosystem_audits.import_policy_gate`) and does not fail the scan. Further enforcement changes were made in #8432.
+> **Fixed in #8595 (#8428):** the standalone `gitgalaxy check imports` CLI, and `tool: import-policy-gate` in the GitHub Action, now read the audit JSON's real keys and exit 1 on a counted threat; before the fix they never blocked. The engine-internal call in `galaxyscope.py` (`run_import_gate_audit(repository_graph, ...)`) records its result in the scan summary (`ecosystem_audits.import_policy_gate`) and does not fail the scan. Further enforcement changes were made in #8432.
 
 ## Engineering Summary
 The Import Policy Gate is a gate over the scanned repository's own files. It compares each file's imports with configured block and allow lists, and checks one behavioural risk score the engine has already computed. It does not read installed dependency code: `node_modules`, `venv`, `.venv`, `vendor` and `third_party` are excluded by the default scan config (`gitgalaxy/standards/gitgalaxy_config.py`).
@@ -23,7 +23,7 @@ Imports are normalized to a root package name (relative imports dropped, deep mo
 * **Audit mode (default):** a package in `BLACKLISTED_IMPORTS` is blocked; everything else passes. `BLACKLISTED_IMPORTS` ships empty, so audit mode blocks nothing until you add entries.
 * **Strict mode (`STRICT_IMPORT_MODE = True`):** anything not in `APPROVED_IMPORTS` is also blocked.
 
-The function can resolve an aliased package to its true name before the blacklist check (`test_alias_spoofing_detection`, on a hand-built alias map). A `galaxyscope` scan follows an `npm:` alias from the nearest manifest directory that renames the name: the import is blocked if either the written name or the package behind it is blacklisted, and approved only if the package behind it is approved. The standalone CLI passes an empty alias map, so it does not resolve aliases.
+The function can resolve an aliased package to its true name before the blacklist check (`test_alias_spoofing_detection`, on a hand-built alias map). A `gitgalaxy scan` run follows an `npm:` alias from the nearest manifest directory that renames the name: the import is blocked if either the written name or the package behind it is blacklisted, and approved only if the package behind it is approved. The standalone CLI passes an empty alias map, so it does not resolve aliases.
 
 ### Manifest Flags (scan only)
 Inside a scan, each of these counts as a threat in both modes (`manifest_flag_findings`):
@@ -58,7 +58,7 @@ graph LR
     E --> F
 ```
 
-In a `galaxyscope` scan the result is attached to the scan summary. The standalone CLI exits 1 when it counts threats (blacklisted imports, strict-mode unknowns, secrets-risk files). A scan's result also counts manifest flags.
+In a `gitgalaxy scan` run the result is attached to the scan summary. The standalone CLI exits 1 when it counts threats (blacklisted imports, strict-mode unknowns, secrets-risk files). A scan's result also counts manifest flags.
 
 ## Evidence
 The import checks, alias resolution and multipliers are tested with hand-built file entries (`tests/security_auditing/test_import_policy_gate.py`). Since #8595 the CLI is also tested end to end: a real scan of a planted repo, then the CLI on the resulting audit JSON (`test_real_audit_json_*`, `test_audit_risk_exposure_round_trips_to_the_firewall`). Before that, no test did, which is how #8428 went unnoticed. Manifest flags are tested on a parsed manifest and a hand-built file list (`test_manifest_flags_are_threats_with_near_misses`). Alias resolution and the collection of each manifest name are also tested in a real scan of a planted repo (`test_real_scan_resolves_aliases_and_reads_every_manifest`). There is no measured detection rate on real compromised packages.

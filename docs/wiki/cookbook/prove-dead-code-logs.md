@@ -7,7 +7,7 @@ In massive legacy systems (like COBOL mainframes or decade-old Java monoliths), 
 
 Static analysis cannot solve this. To safely deprecate code, you must cross-reference your repository map against raw production execution logs. 
 
-Because production logs can be too large to load into memory or index for a one-off search, GitGalaxy ships the **Log Scanner** (`log-scanner`), which streams binary logs line by line in bounded memory to count execution hits.
+Because production logs can be too large to load into memory or index for a one-off search, GitGalaxy ships the **Log Scanner** (`gitgalaxy logs search`), which streams binary logs line by line in bounded memory to count execution hits.
 
 ## The "Memory Shield" Execution Scanner
 

@@ -8,7 +8,7 @@ description: "BLAST-style Structural Fingerprint Search (SFS) with variation: fi
 ## Engineering Summary
 Manifest-based security scanners (Dependabot, Snyk, Trivy, SBOM generators) read dependency manifests such as `package.json`, `pyproject.toml`, and `Cargo.toml`. When a project copies a library into `vendor/`, `third_party/`, `deps/`, or `src/`, or renames/modifies an upstream function in place, manifest scanners lose visibility.
 
-GitGalaxy addresses this blind spot with **Structural Fingerprint Search (SFS) with variation** — a zero-build, BLAST-style alignment workflow over the SQLite knowledge graph produced by `galaxyscope --db-only --include-vendor`. Rather than predicting defects from a single function's metrics in isolation, SFS retrieves **homologous functions** across repositories within a bounded structural deviation (`1–3` bit-flips on the 61-signal presence mask, small `L1` distance, and a guard/branch delta) so engineers can inspect *why* two structural twins diverged.
+GitGalaxy addresses this blind spot with **Structural Fingerprint Search (SFS) with variation** — a zero-build, BLAST-style alignment workflow over the SQLite knowledge graph produced by `gitgalaxy scan --db-only --include-vendor`. Rather than predicting defects from a single function's metrics in isolation, SFS retrieves **homologous functions** across repositories within a bounded structural deviation (`1–3` bit-flips on the 61-signal presence mask, small `L1` distance, and a guard/branch delta) so engineers can inspect *why* two structural twins diverged.
 
 > **Non-Disclosure Policy:** This page documents only methodology, benchmark measurements, and operational guardrails. Specific repositories, function names, and vulnerability details from active coordinated disclosures are intentionally omitted.
 
@@ -31,7 +31,7 @@ By default, GitGalaxy's Aperture Filter excludes `vendor/`, `third_party/`, `thi
 Passing `--include-vendor` unlocks those vendored source directories for security auditing while continuing to exclude build outputs, VCS metadata, virtualenvs, and package-manager install trees (`.git`, `node_modules`, `venv`, `build`, `dist`):
 
 ```bash
-galaxyscope path/to/repo --db-only --include-vendor
+gitgalaxy scan path/to/repo --db-only --include-vendor
 ```
 
 Across a 766-repository baseline corpus, enabling `--include-vendor` increased indexed vendored-path files by **116×** (`452` → `52,714` files, adding `+1.72M` functions).
@@ -67,7 +67,7 @@ For **name-blind (pure structural)** queries, compare the 61-signal presence bit
 
 ```mermaid
 flowchart LR
-    A["Target Repositories"] --> B["galaxyscope --db-only --include-vendor"]
+    A["Target Repositories"] --> B["gitgalaxy scan --db-only --include-vendor"]
     B --> C["SQLite Knowledge Graph (61-Signal Vectors)"]
     C --> D["Mode A (Patch-First) or Mode B (Blind All-Pairs)"]
     D --> E["Bounded Variation Filter (Bit-Flips + L1 + Guard Delta)"]

@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.cli import GROUPS
+
 ROOT = Path(__file__).resolve().parents[2]
 
 # [project.scripts] of each release the lockfiles may pin. Recorded here because a CI checkout has no tags;
@@ -42,8 +44,18 @@ ACTION_TOOL = re.compile(r"^[ \t]*tool:[ \t]*['\"]?([a-z][a-z0-9-]*)", re.M)
 GITLAB_DEFAULT_TOOL = re.compile(r"^\s*tool:\n(?:\s*description:.*\n)?\s*default:\s*['\"]([a-z0-9-]+)", re.M)
 
 
-def _local_scripts():
-    return frozenset(tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["scripts"])
+# Commands of v2.13.0 and v2.14.0 that the pinned release may lack. After those, #12084 made every tool a `gitgalaxy`
+# subcommand, so no release adds another name here.
+LATER_NAMES = frozenset({"import-policy-gate", "log-scanner"})
+
+
+def _known_names():
+    return LATER_NAMES.union(*RELEASED_SCRIPTS.values())
+
+
+def _local_tools():
+    """What `tool:` may say when the Action installs this checkout: a `gitgalaxy` subcommand."""
+    return {"scan"} | {f"{group} {tool}" for group, (_about, tools) in GROUPS.items() for tool in tools}
 
 
 def _pinned_version():
@@ -56,7 +68,7 @@ def _pinned_version():
 
 def _tool_names(text):
     """Tool names a surface passes: Action `tool:` values, the GitLab input default, and shell command lines."""
-    known = _local_scripts().union(*RELEASED_SCRIPTS.values())
+    known = _known_names()
     # a command line: optionally "- " and/or "script: ", then a console-script name followed by its arguments
     command = re.compile(
         r"^\s*(?:-\s+)?(?:script:\s+)?(" + "|".join(map(re.escape, sorted(known))) + r")(?=\s+[.$\-\"'])", re.M
@@ -82,7 +94,7 @@ def _comment_blocks(text):
 def _uninstalled(prose, version):
     """Command names in prose that the given release does not install."""
     # `gitgalaxy` is also a command, but in prose it is the package's name, so it is not looked for
-    names = _local_scripts().union(*RELEASED_SCRIPTS.values()) - RELEASED_SCRIPTS[version] - {"gitgalaxy"}
+    names = _known_names() - RELEASED_SCRIPTS[version] - {"gitgalaxy"}
     return {n for n in names if re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", prose)}
 
 
@@ -132,8 +144,8 @@ def test_action_default_tool_exists_at_the_pinned_release():
 
 
 def test_local_workflow_tools_exist_in_this_checkout():
-    names = set(ACTION_TOOL.findall((ROOT / LOCAL).read_text(encoding="utf-8")))
-    assert names and names <= _local_scripts(), names - _local_scripts()
+    names = set(re.findall(r"^[ \t]*tool:[ \t]*(.+?)[ \t]*$", (ROOT / LOCAL).read_text(encoding="utf-8"), re.M))
+    assert names and names <= _local_tools(), names - _local_tools()
 
 
 @pytest.mark.parametrize("version", sorted(RELEASED_SCRIPTS))

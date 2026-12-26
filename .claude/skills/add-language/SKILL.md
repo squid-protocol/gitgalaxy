@@ -42,9 +42,9 @@ load-bearing). Branch the engine worktree as `lang/<lang>-<issue>` and the corpu
 `corpus/<lang><issue>`. Golden-crucible runs use the dedicated envs at
 `<primary-checkout>/.crucible_venvs/{full_precision,zero_dependency}` (run once per env; the
 test picks its fixture from the env it runs in) — and the crucible test invokes a bare
-`galaxyscope` from PATH, so **prepend the env's `bin/` to PATH** for both the pytest run and
+`gitgalaxy scan` from PATH, so **prepend the env's `bin/` to PATH** for both the pytest run and
 `update_golden_master.py`; with only the five exports set it dies with
-`FileNotFoundError: 'galaxyscope'` (one wasted run on #2503).
+`FileNotFoundError: 'gitgalaxy scan'` (one wasted run on #2503).
 
 ## The order (each gate is cheaper than the next; don't skip ahead)
 

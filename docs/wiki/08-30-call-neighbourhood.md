@@ -1,11 +1,11 @@
 ---
-description: "Command: gitgalaxy neighbourhood SCAN_DB FUNCTION. The functions that call a function and the functions it calls, two calls out, with files and hop distance."
+description: "Command: gitgalaxy calls SCAN_DB FUNCTION. The functions that call a function and the functions it calls, two calls out, with files and hop distance."
 ---
 # Call Neighbourhood (Callers and Callees of One Function)
 
 > **File Reference:** [`gitgalaxy/tools/sensors/neighbourhood.py`](https://github.com/squid-protocol/gitgalaxy/blob/main/gitgalaxy/tools/sensors/neighbourhood.py)
 >
-> **Command:** `gitgalaxy neighbourhood SCAN_DB FUNCTION [--file F] [--line N] [--depth 2] [--top N] [--json FILE]`
+> **Command:** `gitgalaxy calls SCAN_DB FUNCTION [--file F] [--line N] [--depth 2] [--top N] [--json FILE]`
 >
 > **Metric:** neighbourhood (counts, confident links only): the functions within two calls of one function, in both directions.
 >

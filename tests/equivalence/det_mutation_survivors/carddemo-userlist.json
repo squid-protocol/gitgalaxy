@@ -5,7 +5,7 @@
  "verdicts": {
   "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
   "unreachable": "no input of the program reaches the changed code",
-  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item kills it, and IBM documents no result for that",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
   "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
   "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
  },
@@ -556,27 +556,6 @@
    "after": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond == null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
    "verdict": "equivalent",
    "reason": "at calen == the area's length the narrowing copies the area to a same-length array, which changes no byte; for every other calen the comparison agrees; attacked with ten scenarios (typed fields, AID MSRE, selects on rows 2, 4, 10, failed XCTLs): survived, the port equals the COBOL",
-   "tried": [
-    "a-curdate",
-    "a-errmsg",
-    "a-fname8-attr",
-    "a-full-p2",
-    "a-msre",
-    "a-pf3-fail",
-    "a-sel-fail",
-    "a-sel2-attr",
-    "a-sel2-u",
-    "a-usr10-attr"
-   ]
-  },
-  {
-   "id": "ce878f3bbb",
-   "op": "COR",
-   "line": 1029,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "equivalent",
-   "reason": "lastLinkBytes() is read only for a LINKed program's COMMAREA hand-back (the linked case); a transaction entered by the plain case never takes a link area, so linkAreaTaken() is false and linkAreaView() is null, and `&&` and `||` both answer null; the linked case's committed scenarios (link-bytes-*, with and without an area) run the taken branch where both operands are true; attacked with ten scenarios (typed fields, AID MSRE, selects on rows 2, 4, 10, failed XCTLs): survived, the port equals the COBOL",
    "tried": [
     "a-curdate",
     "a-errmsg",

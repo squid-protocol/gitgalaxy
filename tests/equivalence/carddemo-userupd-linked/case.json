@@ -1,0 +1,61 @@
+{
+ "kind": "cics",
+ "corpus": "aws-mainframe-modernization-carddemo",
+ "program": "COUSR02C",
+ "program_source": "app/cbl/COUSR02C.cbl",
+ "copy_dirs": [
+  "app/cpy",
+  "app/cpy-bms"
+ ],
+ "transid": "CU02",
+ "clock": "2022/07/18 10:30:15.00",
+ "datasets": {
+  "AWS.M2.CARDDEMO.USRSEC.VSAM.KSDS": {
+   "input": "@case/../carddemo-userupd/usrsec.txt",
+   "entity": "SecUserData",
+   "copybook": "app/cpy/CSUSR01Y.cpy",
+   "record": "SEC-USER-DATA"
+  }
+ },
+ "commarea": {
+  "segments": [
+   {
+    "copybook": "app/cbl/COUSR02C.cbl",
+    "record": "CARDDEMO-COMMAREA"
+   }
+  ]
+ },
+ "screens": {
+  "COUSR2A": {
+   "copybook": "app/cpy-bms/COUSR02.CPY",
+   "input": "COUSR2AI",
+   "output": "COUSR2AO"
+  }
+ },
+ "scenarios": [
+  {
+   "name": "pf3-linked-with-commarea",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CU02",
+    "CDEMO-FROM-PROGRAM": "",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COUSR2A": {
+     "USRIDINI": "USER0003",
+     "FNAMEI": "LAURITZ",
+     "LNAMEI": "ALME",
+     "PASSWDI": "PASSWORD",
+     "USRTYPEI": "U"
+    }
+   },
+   "why": "PF3 (XCTL) entered by LINK with no COMMAREA bytes: handleLink(request)"
+  }
+ ],
+ "notes": "COUSR02C as a LINKed program: the sibling of carddemo-userupd, a terminal transaction (CU02). Any program may LINK it, and the det port's handleLink(request) entry is reached only by such a case (#11193). The one scenario is that case's PF3, entered by LINK with STARTCODE D (register X19). Run it through the det port (`det_port.py run carddemo-userupd-linked --work DIR`), never plain equivalence.py run. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own.",
+ "linked": true,
+ "startcode": "D"
+}

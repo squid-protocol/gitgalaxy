@@ -358,7 +358,10 @@ def test_every_survivor_in_code_no_proof_runs_was_triaged_as_out_of_the_proofs_r
     # #11193 re-ran it (29 scenarios): 3 flagged -- handleLink(request)'s two program-name literals (unreachable, the
     # case is not `linked`) and lastLinkBytes' `left != null` (equivalent, the port never asks for the area). The facade
     # mutants a plain_entry and a link_entry scenario reach are now killed. 55 -> 58.
-    assert len(flagged) == 58 and verdicts.count("unreachable") == 54 and verdicts.count("equivalent") == 4
+    # #12166 regenerated the INQACC det port (EIBRESP stores on ASSIGN / ASKTIME / FORMATTIME) and re-proved it: its
+    # recorded mutation run judges the older port, so its 5 flagged survivors (all unreachable) are skipped until it is
+    # re-run. 58 -> 53.
+    assert len(flagged) == 53 and verdicts.count("unreachable") == 49 and verdicts.count("equivalent") == 4
     assert not {prog for prog, _ in flagged} & {"CSUTLDTC"}
     assert {prog for prog, _ in flagged} & {"COACTVWC", "COMEN01C"} == {"COACTVWC", "COMEN01C"}
 

@@ -1543,3 +1543,39 @@ expect = ["src/lib.rs:go -> src/pump.rs:run"]
 "src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go() {\n    let pumps: Vec<_> = (0..3).map(|_| Pump::new()).collect();\n    for p in &pumps {\n        p.run();\n    }\n}\n"
 "src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
 "src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-073"
+kind = "call"
+title = "method on the value of if let Ok over a Result parameter"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub struct Fault;\n\npub fn go(pump: Result<Pump, Fault>) {\n    if let Ok(p) = pump {\n        p.run();\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-074"
+kind = "call"
+title = "method on a tuple variant payload in a match arm"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub enum Job {\n    Prime(Pump),\n    Idle,\n}\n\npub fn go(job: Job) {\n    match job {\n        Job::Prime(p) => p.run(),\n        Job::Idle => {}\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-075"
+kind = "call"
+title = "method on an element of an Option Vec field"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub struct Rig {\n    pumps: Option<Vec<Pump>>,\n}\n\nimpl Rig {\n    pub fn go(&self) {\n        if let Some(pumps) = &self.pumps {\n            for p in pumps {\n                p.run();\n            }\n        }\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"

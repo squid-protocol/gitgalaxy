@@ -1,7 +1,568 @@
 {
  "family": "telemetry",
  "child_issue": 12194,
- "taxonomy": null,
- "rounds": [],
- "cells": {}
+ "taxonomy": {
+  "date": "2026-12-27",
+  "by": "churn worker for #12194 (edge-case owner rulings still open)",
+  "groups": {
+   "leveled_log": "a call that records a log line, the level named by the call",
+   "generic_log": "a call that records a log line or event, the level passed as an argument or left implicit",
+   "error_report": "a call that records an exception or error through a logger, journal, span or error tracker",
+   "metric": "a call that records a measurement on a metric instrument",
+   "trace_span": "a call or attribute that starts, enters or ends a trace span",
+   "trace_data": "a call that puts an attribute, event, status or link on a span"
+  }
+ },
+ "rounds": [
+  {
+   "id": "telemetry-first-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 18,
+   "total": 53,
+   "rules_sha": "0eadd00127",
+   "set_sha256": "20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88",
+   "pr": 12283,
+   "note": "Wave-1 rules as on main, no rule change. 1 of 48 lookalikes counted. The answer files also hold debug_prints and io; only the telemetry items were scored and committed. Set hash is over the two whole answer files, joined."
+  }
+ ],
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.python.org/3/library/logging.html",
+      "https://docs.python.org/3/library/syslog.html",
+      "https://opentelemetry.io/docs/languages/python/instrumentation/",
+      "https://docs.sentry.io/platforms/python/usage/"
+     ],
+     "forms": {
+      "leveled_log": [
+       "logger.debug",
+       "logger.info",
+       "logger.warning",
+       "logger.error",
+       "logger.critical",
+       "logging.debug",
+       "logging.info",
+       "logging.warning",
+       "logging.error",
+       "logging.critical"
+      ],
+      "generic_log": [
+       "logger.log",
+       "logging.log",
+       "syslog.syslog"
+      ],
+      "error_report": [
+       "logger.exception",
+       "logging.exception",
+       "sentry_sdk.capture_exception",
+       "sentry_sdk.capture_message",
+       "current_span.record_exception"
+      ],
+      "metric": [
+       "counter.add"
+      ],
+      "trace_span": [
+       "tracer.start_as_current_span"
+      ],
+      "trace_data": [
+       "current_span.set_attribute",
+       "current_span.add_event",
+       "current_span.set_status"
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://github.com/winstonjs/winston",
+      "https://github.com/pinojs/pino/blob/main/docs/api.md",
+      "https://opentelemetry.io/docs/languages/js/instrumentation/",
+      "https://docs.sentry.io/platforms/javascript/usage/"
+     ],
+     "forms": {
+      "leveled_log": [
+       "logger.info",
+       "logger.warn",
+       "logger.error",
+       "logger.debug",
+       "logger.trace",
+       "logger.fatal",
+       "winston.info",
+       "child.info"
+      ],
+      "generic_log": [
+       "logger.log",
+       "winston.log",
+       "logger.profile"
+      ],
+      "error_report": [
+       "Sentry.captureException",
+       "Sentry.captureMessage",
+       "span.recordException"
+      ],
+      "metric": [
+       "counter.add",
+       "histogram.record"
+      ],
+      "trace_span": [
+       "tracer.startSpan",
+       "tracer.startActiveSpan",
+       "span.end"
+      ],
+      "trace_data": [
+       "span.setAttribute",
+       "span.addEvent",
+       "span.setStatus"
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.logging/java/util/logging/Logger.html",
+      "https://www.slf4j.org/apidocs/org/slf4j/Logger.html",
+      "https://docs.micrometer.io/micrometer/reference/concepts/counters.html",
+      "https://opentelemetry.io/docs/languages/java/api/"
+     ],
+     "forms": {
+      "leveled_log": [
+       "logger.severe",
+       "logger.warning",
+       "logger.info",
+       "logger.config",
+       "logger.fine",
+       "logger.finer",
+       "logger.finest",
+       "logger.error",
+       "logger.warn",
+       "logger.debug",
+       "logger.trace",
+       "logger.atInfo",
+       "logger.atError"
+      ],
+      "generic_log": [
+       "logger.log",
+       "logger.logp",
+       "logger.logrb",
+       "logger.atLevel"
+      ],
+      "error_report": [
+       "logger.throwing",
+       "span.recordException"
+      ],
+      "metric": [
+       "counter.increment",
+       "counter.add",
+       ".record"
+      ],
+      "trace_span": [
+       "spanBuilder",
+       "startSpan",
+       "span.end"
+      ],
+      "trace_data": [
+       "span.setAttribute",
+       "span.addEvent",
+       "span.setStatus",
+       "span.addLink"
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://pkg.go.dev/log",
+      "https://pkg.go.dev/log/slog",
+      "https://pkg.go.dev/go.uber.org/zap",
+      "https://pkg.go.dev/github.com/prometheus/client_golang/prometheus",
+      "https://opentelemetry.io/docs/languages/go/instrumentation/"
+     ],
+     "forms": {
+      "leveled_log": [
+       "slog.Debug",
+       "slog.Info",
+       "slog.Warn",
+       "slog.Error",
+       "slog.InfoContext",
+       "slog.ErrorContext",
+       "logger.Debug",
+       "logger.Info",
+       "logger.Warn",
+       "logger.Error",
+       "sugar.Infow",
+       "sugar.Infof"
+      ],
+      "generic_log": [
+       "log.Print",
+       "log.Printf",
+       "log.Println",
+       "log.Fatal",
+       "log.Fatalf",
+       "log.Panic",
+       "slog.Log",
+       "logger.LogAttrs",
+       "logger.Print",
+       "logger.Output"
+      ],
+      "error_report": [
+       "span.RecordError"
+      ],
+      "metric": [
+       "Observe",
+       "ObserveDuration",
+       "Inc"
+      ],
+      "trace_span": [
+       "tracer.Start",
+       "span.End"
+      ],
+      "trace_data": [
+       "span.SetAttributes",
+       "span.AddEvent",
+       "span.SetStatus"
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.rs/log/latest/log/",
+      "https://docs.rs/tracing/latest/tracing/",
+      "https://docs.rs/metrics/latest/metrics/"
+     ],
+     "forms": {
+      "leveled_log": [
+       "trace!",
+       "debug!",
+       "info!",
+       "warn!",
+       "error!"
+      ],
+      "generic_log": [
+       "event!"
+      ],
+      "error_report": "n/a: no such form on the pages read",
+      "metric": [
+       "counter!",
+       "gauge!",
+       "histogram!",
+       ".increment",
+       ".record"
+      ],
+      "trace_span": [
+       "span!",
+       "trace_span!",
+       "debug_span!",
+       "info_span!",
+       "warn_span!",
+       "error_span!",
+       "#[instrument]",
+       "#[tracing::instrument]",
+       ".enter",
+       ".entered",
+       ".in_scope"
+      ],
+      "trace_data": [
+       "span.record"
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.logging.loggerextensions",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.trace",
+      "https://learn.microsoft.com/en-us/dotnet/core/diagnostics/distributed-tracing-instrumentation-walkthroughs",
+      "https://learn.microsoft.com/en-us/dotnet/core/diagnostics/metrics-instrumentation",
+      "https://github.com/serilog/serilog/wiki/Writing-Log-Events"
+     ],
+     "forms": {
+      "leveled_log": [
+       "LogTrace",
+       "LogDebug",
+       "LogInformation",
+       "LogWarning",
+       "LogError",
+       "LogCritical",
+       "Log.Debug",
+       "Log.Information",
+       "Log.Warning"
+      ],
+      "generic_log": [
+       "Trace.WriteLine"
+      ],
+      "error_report": "n/a: no such form on the pages read",
+      "metric": [
+       "s_hatsSold.Add",
+       "s_orderProcessingTime.Record"
+      ],
+      "trace_span": [
+       "StartActivity"
+      ],
+      "trace_data": [
+       "activity?.SetTag",
+       "activity?.AddEvent",
+       "activity?.SetStatus"
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://github.com/gabime/spdlog",
+      "https://google.github.io/glog/stable/logging/",
+      "https://opentelemetry.io/docs/languages/cpp/instrumentation/"
+     ],
+     "forms": {
+      "leveled_log": [
+       "spdlog::info",
+       "spdlog::warn",
+       "spdlog::error",
+       "spdlog::debug",
+       "spdlog::trace",
+       "spdlog::critical",
+       "logger->info",
+       "console->info",
+       "syslog_logger->warn",
+       "logger->Info"
+      ],
+      "generic_log": [
+       "LOG",
+       "LOG_IF",
+       "LOG_EVERY_N",
+       "LOG_FIRST_N",
+       "VLOG",
+       "DLOG",
+       "PLOG"
+      ],
+      "error_report": "n/a: no such form on the pages read",
+      "metric": "n/a: no such form on the pages read",
+      "trace_span": [
+       "tracer->StartSpan"
+      ],
+      "trace_data": "n/a: no such form on the pages read"
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://man7.org/linux/man-pages/man3/syslog.3.html",
+      "https://man7.org/linux/man-pages/man3/sd_journal_print.3.html"
+     ],
+     "forms": {
+      "leveled_log": "n/a: no such form on the pages read",
+      "generic_log": [
+       "syslog",
+       "vsyslog",
+       "sd_journal_print",
+       "sd_journal_printv",
+       "sd_journal_send",
+       "sd_journal_sendv"
+      ],
+      "error_report": [
+       "sd_journal_perror"
+      ],
+      "metric": "n/a: no such form on the pages read",
+      "trace_span": "n/a: no such form on the pages read",
+      "trace_data": "n/a: no such form on the pages read"
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://github.com/ruby/logger/blob/master/lib/logger.rb",
+      "https://guides.rubyonrails.org/debugging_rails_applications.html",
+      "https://docs.sentry.io/platforms/ruby/usage/",
+      "https://github.com/DataDog/dogstatsd-ruby"
+     ],
+     "forms": {
+      "leveled_log": [
+       "logger.debug",
+       "logger.info",
+       "logger.warn",
+       "logger.error",
+       "logger.fatal",
+       "logger.unknown",
+       "Rails.logger.info"
+      ],
+      "generic_log": [
+       "logger.add",
+       "logger.log"
+      ],
+      "error_report": [
+       "Sentry.capture_exception",
+       "Sentry.capture_message"
+      ],
+      "metric": [
+       "statsd.increment",
+       "statsd.gauge",
+       "statsd.histogram"
+      ],
+      "trace_span": "n/a: no such form on the pages read",
+      "trace_data": "n/a: no such form on the pages read"
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://www.php.net/manual/en/function.error-log.php",
+      "https://www.php.net/manual/en/function.syslog.php",
+      "https://www.php-fig.org/psr/psr-3/",
+      "https://github.com/Seldaek/monolog/blob/main/doc/01-usage.md",
+      "https://laravel.com/docs/11.x/logging"
+     ],
+     "forms": {
+      "leveled_log": [
+       "$logger->info",
+       "$logger->debug",
+       "$logger->error",
+       "Log::emergency",
+       "Log::alert",
+       "Log::critical",
+       "Log::error",
+       "Log::warning",
+       "Log::notice",
+       "Log::info",
+       "Log::debug"
+      ],
+      "generic_log": [
+       "error_log",
+       "syslog",
+       "$logger->log"
+      ],
+      "error_report": "n/a: no such form on the pages read",
+      "metric": "n/a: no such form on the pages read",
+      "trace_span": "n/a: no such form on the pages read",
+      "trace_data": "n/a: no such form on the pages read"
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://developer.android.com/reference/android/util/Log",
+      "https://github.com/JakeWharton/timber",
+      "https://github.com/oshai/kotlin-logging"
+     ],
+     "forms": {
+      "leveled_log": [
+       "Log.v",
+       "Log.d",
+       "Log.i",
+       "Log.w",
+       "Log.e",
+       "Timber.d",
+       "logger.debug",
+       "logger.info",
+       "logger.error",
+       "logger.atWarn",
+       "logger.atInfo"
+      ],
+      "generic_log": "n/a: no such form on the pages read",
+      "error_report": "n/a: no such form on the pages read",
+      "metric": "n/a: no such form on the pages read",
+      "trace_span": "n/a: no such form on the pages read",
+      "trace_data": "n/a: no such form on the pages read"
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://developer.apple.com/documentation/os/logger",
+      "https://developer.apple.com/documentation/os/logging",
+      "https://developer.apple.com/documentation/os/ossignposter",
+      "https://github.com/apple/swift-log",
+      "https://github.com/apple/swift-metrics"
+     ],
+     "forms": {
+      "leveled_log": [
+       "logger.trace",
+       "logger.debug",
+       "logger.info",
+       "logger.notice",
+       "logger.warning",
+       "logger.error",
+       "logger.critical",
+       "logger.fault",
+       "os_log_info",
+       "os_log_debug",
+       "os_log_error",
+       "os_log_fault"
+      ],
+      "generic_log": [
+       "logger.log",
+       "os_log",
+       "os_log_with_type"
+      ],
+      "error_report": "n/a: no such form on the pages read",
+      "metric": [
+       "counter.increment",
+       "gauge.record",
+       "recorder.record",
+       "timer.recordMilliseconds"
+      ],
+      "trace_span": [
+       "beginInterval",
+       "endInterval",
+       "withIntervalSignpost",
+       "os_signpost_interval_begin",
+       "os_signpost_interval_end"
+      ],
+      "trace_data": [
+       "emitEvent",
+       "os_signpost_event_emit"
+      ]
+     }
+    }
+   }
+  }
+ }
 }

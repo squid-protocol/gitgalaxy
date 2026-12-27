@@ -753,7 +753,7 @@ DEFINITION: dict[str, Any] = {
             r"\.connect[ \t]*\(",
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip|mock\.|MagicMock)\b" + _PY_TEST_SKIPS),
+        "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip)\b" + _PY_TEST_SKIPS),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---
         "lazy_evaluation": re.compile(r"\b(yield|yield\s+from|Generator|AsyncGenerator|Iterator|AsyncIterator)\b"),
         "vectorized_math": re.compile(

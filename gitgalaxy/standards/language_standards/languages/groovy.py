@@ -661,7 +661,7 @@ DEFINITION: dict[str, Any] = {
         # 48. listeners (Event Listeners / Observers)
         "listeners": re.compile(r"\b(addListener|on[" + CAPITAL + r"][" + ID_CONTINUE + r"]*|subscribe)\b"),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"@(?:Ignore|Disabled|PendingFeature)\b|mock\s*\(|spy\s*\("),
+        "test_skip": re.compile(r"@(?:Ignore|Disabled|PendingFeature)\b"),
         # #3171 (see c.py, python.py): the mutator-call arm binds `[ \t]*\(`, not
         # `\s*\(`, so the rule is provably line-local (zero match movement on the
         # crucible + rosetta corpora); eligibility is re-proven at cache build.

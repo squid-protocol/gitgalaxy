@@ -746,7 +746,7 @@ DEFINITION: dict[str, Any] = {
         # shared a trailing `\b` with word-ending siblings -- broke on
         # the truly-empty-argument call form (`mock()`), where the next
         # char after `(` is `)`, not a word char.
-        "test_skip": re.compile(r"\b(?:IGNORE_TEST|test\.skip)\b|mock\(|fake\(" + _C_TEST_SKIPS),
+        "test_skip": re.compile(r"\b(?:IGNORE_TEST|test\.skip)\b" + _C_TEST_SKIPS),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C Specifics) ---
         # auth_middleware (#3004): PAM's verification conversation, the POSIX
         # identity switches, and the Win32 logon/token queries. Call-anchored so

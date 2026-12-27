@@ -49,9 +49,6 @@ INTENDED = {
     ("csharp", "?.", "branch+safety"),
     ("csharp", "await", "concurrency+structural_boundaries"),
     # #2878 C1/C1b: aborts and spawns are high-risk execution and also their own signal.
-    # stub: a placeholder marker (planned_debt) and a test double (test_skip); both readings are true.
-    ("typescript", "stub", "planned_debt+test_skip"),
-    ("javascript", "stub", "planned_debt+test_skip"),
     ("rust", "panic!", "high_risk_execution+panics_and_aborts"),
     # setTimeout: async scheduling (concurrency) and a delay (thread_sleeps). It is not a clock value: a timer is a timed
     # wait, so time_date_logic no longer counts it (#8868).

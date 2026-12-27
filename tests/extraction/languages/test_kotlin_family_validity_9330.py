@@ -181,8 +181,8 @@ _FAMILY_CASES = {
         ["@JvmStatic fun f() {}", "val my_javaClass_val = 1", "val javaClassName = 2"],
     ),
     "test_skip": (
-        ["val m = mockk<Repo>()", "val s = spyK(x)", "val f = fake(1)", "@Ignore fun t() {}"],
-        ["val my_mockk_val = 1", "val mockkCount = 2", "val my_spyK_val = 3"],
+        ["@Ignore fun t() {}", "@Disabled fun t() {}"],
+        ["val m = mockk<Repo>()", "val s = spyK(x)", "val f = fake(1)"],
     ),
     "ui_framework": (
         ["val m = Modifier.padding(1.dp)", "@Composable fun A() {}"],

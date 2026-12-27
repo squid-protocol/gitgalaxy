@@ -607,7 +607,7 @@ DEFINITION: dict[str, Any] = {
         # followed the paren -- never true for the zero-argument form
         # (`mock();`).
         "test_skip": re.compile(
-            r"\b(?:markTestSkipped|test\.skip|it\.skip)\b|\bmock\(|\bfake\("
+            r"\b(?:markTestSkipped|test\.skip|it\.skip)\b"
             # #12170: PHPUnit's requirement attributes, Pest's chain (`$rows->skip($n)` pages a collection), Codeception
             + r"|#\[Requires\w{1,40}|->skip(?:On(?:Windows|Mac|Linux|Php)|Locally|OnCi)[ \t]*\(|\$scenario->skip[ \t]*\("
             r"|\}[ \t]*\)\s{0,40}->skip[ \t]*\([ \t]*(?:\)|['\"!]|fn\b|function\b)"

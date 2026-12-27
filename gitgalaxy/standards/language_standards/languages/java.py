@@ -852,7 +852,7 @@ DEFINITION: dict[str, Any] = {
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # #11121: JUnit's assumptions abort (skip) the test when they fail: `Assumptions.assumeTrue(`, a static-imported `assumeFalse(`.
         "test_skip": re.compile(
-            r"@(?:Ignore|Disabled)|test\.skip\(|\bmock\(|\bspy\(|\bverifyZeroInteractions\b"
+            r"@(?:Ignore|Disabled)|test\.skip\("
             r"|\bAssumptions\.assume[A-Z]\w{0,40}[ \t]{0,20}\(|\bassume(?:True|False|That|NotNull|NoException)[ \t]{0,20}\("
             + _JVM_TEST_SKIPS
         ),

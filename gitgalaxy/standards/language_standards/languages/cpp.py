@@ -1044,7 +1044,7 @@ DEFINITION: dict[str, Any] = {
         # the truly-empty-argument call form (`mock()`), same shape
         # already found and fixed in C (#773).
         "test_skip": re.compile(
-            r"\b(?:GTEST_SKIP|test\.skip|it\.skip)\b|mock\(|fake\("
+            r"\b(?:GTEST_SKIP|test\.skip|it\.skip)\b"
             + _C_TEST_SKIPS
             # GoogleTest's DISABLED_ names, Catch2's SKIP and hidden tags, Boost.Test, doctest, Qt Test
             + r"|\b(?:TYPED_)?TEST(?:_[FP])?[ \t]*\([^()]{0,200}\bDISABLED_\w|\b(?:SKIP|QSKIP)[ \t]*\("

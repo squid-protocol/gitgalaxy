@@ -467,7 +467,7 @@ def test_shell_test_skip_comment_marker_leading_boundary_regression():
     pattern = SHELL_RULES["test_skip"]
     assert pattern.search("# SKIP: flaky test"), "'# SKIP' comment marker still didn't match"
     assert pattern.search("  # SKIP due to CI flakiness")
-    assert pattern.search("mock service_response"), "mock keyword form regressed"
+    assert not pattern.search("mock service_response"), "a mock is not a skipped test (#12170)"
     assert not pattern.search("# SKIPPED already handled elsewhere"), (
         "trailing boundary should still exclude 'SKIPPED' as a longer word"
     )

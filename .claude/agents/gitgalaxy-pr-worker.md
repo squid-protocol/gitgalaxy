@@ -31,6 +31,16 @@ Fix the gap, not the example (owner, 2026-10-11). Use the issue's class table (i
 - `sync-pins.sh [--dry-run]`: align the crucible checkouts with this branch's pins (takes golden-lock itself); run it after a pin bump or a merge of main, before golden/ratchet runs (#5192). "... is on vX but CI pins vY" means `tests/crucible_pins.toml` trails main: merge origin/main and sync; never re-bless for it.
 - `wait-pids.sh <pid...>`; `kill-by-cwd.sh <dir> [--dry-run]` kills your orphans: run from OUTSIDE <dir>, dry-run first.
 
+- `redos_recheck.py` says "recheck is not installed" when `npm` is not on `PATH`: add `~/.nvm/versions/node/<ver>/bin`.
+- `eval "$(equivalence_env.py --shell)"` resets `PATH`: re-export the selfscan bin, or `heavy-run.sh` says
+  `python: command not found`.
+- `heavy-run.sh --help` queues `--help` as a job: read the script header.
+- `doom_rosetta_check.py` queues every port scan for a heavy slot (hours on a busy box): for a language-specific change
+  pick ports by the `languages` column of `tests/doom_rosetta/manifest.csv` and pass `--only`.
+- A plain `find` under `.mainframe_corpora` can hang: `git -C <corpus> ls-files` locates a source.
+- Pushing to an approved PR makes the shepherd drop `shepherd:merge`, draft it and cancel its heavy runs, which show as
+  `fail` in `gh pr checks`: check what cancelled them before debugging.
+
 ## Ratchets your PR must update in the same PR
 ONE command: `tests/tools/box/heavy-run.sh python tests/tools/pr_gates.py --ratchets` (a pass/fail table with the update command per failure; "not available: <why>" is a skip, NOT a pass: say so). It covers golden masters, the ground-truth ledger (`ground_truth_ledger.py update`, then `assign` causes), `test_completeness.py` PINNED numbers, the estate-crucible baseline, `fact_crosscheck_ledger.json` (new AND fixed disagreements; #4472 on `--corpus`) and Ports Compile. Also:
 - A new generated page: register it in `generated_docs.PAGES`, `.gitignore`, `generated-docs.yml` and `MOVED` in `tests/tools/test_generated_branch.py`.

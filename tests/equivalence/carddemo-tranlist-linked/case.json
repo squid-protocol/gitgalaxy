@@ -1,0 +1,76 @@
+{
+  "kind": "cics",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "program": "COTRN00C",
+  "program_source": "app/cbl/COTRN00C.cbl",
+  "copy_dirs": [
+    "app/cpy",
+    "app/cpy-bms"
+  ],
+  "transid": "CT00",
+  "clock": "2022/07/18 10:30:15.00",
+  "datasets": {
+    "AWS.M2.CARDDEMO.TRANSACT.VSAM.KSDS": {
+      "input": "app/data/ASCII/dailytran.txt",
+      "entity": "TranRecord",
+      "copybook": "app/cpy/CVTRA05Y.cpy",
+      "record": "TRAN-RECORD"
+    }
+  },
+  "commarea": {
+    "segments": [
+      {
+        "copybook": "app/cbl/COTRN00C.cbl",
+        "record": "CARDDEMO-COMMAREA"
+      }
+    ]
+  },
+  "screens": {
+    "COTRN0A": {
+      "copybook": "app/cpy-bms/COTRN00.CPY",
+      "input": "COTRN0AI",
+      "output": "COTRN0AO"
+    }
+  },
+  "maps": {
+    "COTRN0A": {
+      "mapset": "COTRN00"
+    }
+  },
+  "notes": "COTRN00C as a LINKed program: the sibling of carddemo-tranlist, a pseudo-conversational terminal transaction (CT00). Only a LINK reaches the det port's handleLink facades. A det-port case: run it with det_port.py run carddemo-tranlist-linked. Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own.",
+  "scenarios": [
+    {
+      "name": "pf3-linked-raw-area",
+      "aid": "DFHPF3",
+      "commarea": {
+        "CDEMO-FROM-TRANID": "CM00",
+        "CDEMO-FROM-PROGRAM": "COMEN01C",
+        "CDEMO-USER-ID": "USER0001",
+        "CDEMO-USER-TYPE": "U",
+        "CDEMO-PGM-CONTEXT": 1
+      },
+      "receive": {
+        "COTRN0A": {}
+      },
+      "link_bytes": true,
+      "why": "#11193: PF3 (XCTL) entered by LINK with the COMMAREA as raw bytes: handleLink(request, byte[]) and the area written back to the caller"
+    },
+    {
+      "name": "pf3-linked-with-commarea",
+      "aid": "DFHPF3",
+      "commarea": {
+        "CDEMO-FROM-TRANID": "CM00",
+        "CDEMO-FROM-PROGRAM": "COMEN01C",
+        "CDEMO-USER-ID": "USER0001",
+        "CDEMO-USER-TYPE": "U",
+        "CDEMO-PGM-CONTEXT": 1
+      },
+      "receive": {
+        "COTRN0A": {}
+      },
+      "why": "#11193: PF3 (XCTL) entered by LINK with a typed COMMAREA and no byte area: handleLink(request)"
+    }
+  ],
+  "linked": true,
+  "startcode": "D"
+}

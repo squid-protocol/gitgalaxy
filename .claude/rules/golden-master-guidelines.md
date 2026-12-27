@@ -40,8 +40,8 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
 * `crucible_check.py` on pristine HEAD can show ~11k differences when box load is above 6: compare against an
   unchanged-engine control before reading drift as yours (#6298). `doom_speedrun.py scan` reuses `<work>/scans/<engine-sha>`
   at the same HEAD: `rm -rf` it to rescan after an engine edit (#6298). A frozen-engine run must override `PYTHONPATH` (the preset one points at main) or it silently regenerates at main (#8340).
-* Format with the CI-pinned ruff, not the selfscan venv's: the venv's ruff (0.16) differs from CI's (0.17.6) and reformats
-  unrelated lines (`det_mutation.py`). Call `~/.cache/gitgalaxy/ruff-0.17.6/bin/ruff format <file>` directly
+* Format with the CI-pinned ruff, not the selfscan venv's: the venv's ruff (0.16) differs from CI's (0.17.8) and reformats
+  unrelated lines (`det_mutation.py`). Call `~/.cache/gitgalaxy/ruff-0.17.8/bin/ruff format <file>` directly
   (`pr_gates.pinned_ruff_lint(env)` takes an env argument), and revert hunks outside your change (#10244, #10293, #10433).
 * `pr_gates --ratchets` fails `estate` and `fact-crosscheck` with a pin mismatch when the estate-crucible checkout trails
   the pin: run `sync-pins.sh`, then `--only-ratchets estate fact-crosscheck` (#10244). `*_CRUCIBLE_PATH` can be empty in a
@@ -68,3 +68,8 @@ The test scripts resolve the `LANGUAGE_CRUCIBLE_PATH` corpus relative to the rep
 * `git commit` / `fetch` can take minutes and print `task gc failed` (a stale `HEAD.lock` under the primary's
   `.git/worktrees` breaks auto-gc); the command still succeeds. Never remove another session's lock (#10457).
 * `git diff` shows the golden JSON parts as binary: use `git diff --text` to attribute a bless (#11275).
+* `GITGALAXY_DISABLE_GIT_HISTORY=1` (needed to bless) fails three `test_chronometer` tests in `pr_gates --fast`: unset
+  it for the gates (#11798).
+* A one-unit change of the repo z-score moves every row hash in the golden `graph_sqlite` snapshot (#11798).
+* `pr_gates` installs every checkout into one shared mypy venv (`~/.cache/gitgalaxy/mypy-*`): concurrent runs can break
+  each other's install. Check `.editable-root` and rerun before suspecting your branch (#11804).

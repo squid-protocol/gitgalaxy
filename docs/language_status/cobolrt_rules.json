@@ -546,7 +546,8 @@
     "toString",
     "isCompatible",
     "requireCompatible",
-    "parseSemver"
+    "parseSemver",
+    "callerBytes"
    ]
   },
   {

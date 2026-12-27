@@ -1595,11 +1595,49 @@ def _is_super_call(text: str, end: int) -> bool:
     return False
 
 
+# #11127: the self type of a rust qualified path (`<a::Pump<T> as Go>`): a path, with or without type arguments.
+_RUST_PATH = rf"(?:[{ID_CONTINUE}]{{1,64}}::){{0,8}}[{ID_CONTINUE}]{{1,64}}"
+_RUST_SELF_TYPE = re.compile(rf"\A\s{{0,80}}+({_RUST_PATH})\s{{0,80}}+(?:<|\bas\b|\Z)")
+_RUST_AS = re.compile(r"\bas\b")
+_RUST_AS_TRAIT = re.compile(
+    rf"\A\s{{1,80}}+(?:[{ID_CONTINUE}]{{1,64}}+::){{0,8}}+([{ID_CONTINUE}]{{1,64}}+)\s{{0,80}}+(?:<|\Z)"
+)
+
+
+def _rust_type_group(text: str, end: int) -> tuple[int, str]:
+    """The `<...>` that closes right before `end` (where a `::` starts), for a rust path (#11127).
+
+    A turbofish (`Pump::<u32>::make`) returns the position of its `<`, so the walk goes on to `Pump`. A qualified
+    path (`<Pump as Go>::run`) returns the self type's path, joined by `.`, with the trait in front (`Go.as.Pump`, `as`
+    being a keyword no path holds): the resolver asks the type first, then the trait's own body. Anything else (a
+    slice, a reference, a tuple, an unbalanced `>`) returns `(-1, "")`: a type with no name.
+    """
+    depth = 0
+    for i in range(end - 1, max(-1, end - 1 - _ARITY_MAX_TYPE_ARGS), -1):
+        if text[i] == ">" and text[i - 1 : i] not in ("-", "="):
+            depth += 1
+        elif text[i] == "<":
+            depth -= 1
+            if depth == 0:
+                if text[max(0, i - 2) : i] == "::":
+                    return i, ""
+                inner = text[i + 1 : end - 1]
+                named = _RUST_SELF_TYPE.match(inner)
+                if not named:
+                    return -1, ""
+                self_type = named.group(1).replace("::", ".")
+                parts = _RUST_AS.split(inner)
+                trait = _RUST_AS_TRAIT.match(parts[-1]) if len(parts) > 1 else None
+                return i, f"{trait.group(1)}.as.{self_type}" if trait and self_type != "Self" else self_type
+    return -1, ""
+
+
 def _call_qualifier(
     text: str,
     pos: int,
     separators: tuple[str, ...] = _QUALIFIER_SEPARATORS,
     root_scope: bool = False,
+    type_groups: bool = False,
 ) -> str:
     """The receiver chain written before the callee name that starts at `pos`.
 
@@ -1614,6 +1652,8 @@ def _call_qualifier(
     `root_scope` (Ruby, Crystal; #10123): a `::` with no name touching it on the left is the root scope
     (`::Foo.new`, `x = ::Api::Client.new`), not a join to whatever token precedes it: the walk ends there.
     It is kept (`::Foo`): the caller's own scope must not rebind a rooted name (the resolver drops it after).
+
+    `type_groups` (Rust, #11127): a `<...>` before a `::` is read through (`_rust_type_group`).
     """
     segments: list[str] = []
     root = ""
@@ -1633,6 +1673,14 @@ def _call_qualifier(
             # #3787: `...f()` / `...ns.f()` is a spread (rest of a call or an object), not a
             # member access: there is no receiver before it, so the walk ends here.
             break
+        if type_groups and sep == "::" and k > 0 and text[k - 1] == ">":
+            opened, self_type = _rust_type_group(text, k)
+            if self_type:
+                segments.extend(reversed(self_type.split(".")))
+                break
+            if opened >= 0:
+                i = opened
+                continue
         while k > 0 and text[k - 1] in " \t\r\n" and j - k < 80:
             k -= 1
         start = k
@@ -16960,7 +17008,8 @@ class StructuralExtractor:
                 if has_qualifiers:
                     name_start = _member_start(safe, m.start(1), self._call_lang())
                     rubyish = self._call_lang() in _RUBYISH
-                    qualifier = _call_qualifier(safe, name_start, _qualifier_separators(self._call_lang()), rubyish)
+                    seps = _qualifier_separators(self._call_lang())
+                    qualifier = _call_qualifier(safe, name_start, seps, rubyish, self.primary_lang_id == "rust")
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
                     qualifier = _mark_scope_qualifier(self.primary_lang_id, safe, m.start(1), qualifier)
@@ -17550,6 +17599,7 @@ class StructuralExtractor:
                             name_start,
                             _qualifier_separators(self._call_lang()),
                             self._call_lang() in _RUBYISH,
+                            self.primary_lang_id == "rust",
                         )
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier

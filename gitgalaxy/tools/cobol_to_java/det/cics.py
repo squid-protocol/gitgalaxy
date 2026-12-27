@@ -660,12 +660,13 @@ class Cics(
                 lines_out.append(self.table_out(leaf, it, cap, at))
                 continue
             f = self.g.factory(it, "s", f"base + {at}")
+            into = f"{f}.callerBytes()" if it.usage == "BINARY" else f  # #11664: the caller's bytes, not a MOVE
             if leaf.jtype == "String":
                 lines_in.append(f'        Cobol.move(d.get{cap}() == null ? "" : d.get{cap}(), {f}, CS);')
                 lines_out.append(f"        d.set{cap}(Cobol.text({f}, CS));")
             else:
                 lines_in.append(f"        Cobol.move(d.get{cap}() == null ? BigDecimal.ZERO : new BigDecimal("
-                                f"d.get{cap}().toString()), {f}, CS);")  # fmt: skip
+                                f"d.get{cap}().toString()), {into}, CS);")  # fmt: skip
                 conv = {"Integer": ".intValue()", "Long": ".longValue()", "Short": ".shortValue()"}.get(leaf.jtype, "")
                 lines_out.append(f"        d.set{cap}(Cobol.num({f}, CS){conv});")
         for var, part, off in d.parts:
@@ -686,7 +687,8 @@ class Cics(
         if leaf.jtype == "String":
             move = f'Cobol.move({got} ? "" : d.get{cap}().get(i), {f}, CS);'
         else:
-            move = f"Cobol.move({got} ? BigDecimal.ZERO : new BigDecimal(d.get{cap}().get(i).toString()), {f}, CS);"
+            into = f"{f}.callerBytes()" if it.usage == "BINARY" else f  # #11664
+            move = f"Cobol.move({got} ? BigDecimal.ZERO : new BigDecimal(d.get{cap}().get(i).toString()), {into}, CS);"
         return f"        for (int i = 0; i < {leaf.occurs}; i++) {{ {move} }}"
 
     def table_out(self, leaf: Leaf, it: L.Item, cap: str, at: int) -> str:

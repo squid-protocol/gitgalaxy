@@ -329,4 +329,5 @@ paths:
   `corpus_sha`:** check at that commit before reading it as your drift (#12115).
 * **Tree-sitter grammar gaps in parser cells:** nim ends some routines at the doc comment (per-function count 0: drop them
   from the match); `tree-sitter-language-pack` 1.21.0 cannot parse a PowerShell `-Option A, B` (write `A,B`; 1.24.0 can)
-  (#12088).
+  (#12088). Solidity splits an assembly `let a, b := g()` into a `yul_variable_declaration` (`let a,`) and a
+  `yul_assignment` (`b := g()`): a parser oracle skips the second (#12251).

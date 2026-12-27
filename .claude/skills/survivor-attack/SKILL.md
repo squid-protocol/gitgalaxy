@@ -3,8 +3,9 @@ name: survivor-attack
 description: Work surviving det-port mutants by attacking them first -- rank the likeliest wrong verdicts, let the port settle what its text can, get one mutant's packet, try inputs on the real COBOL oracle, keep what kills, and state a verdict only for what held. Use for any L5, mutation survivor or `det_mutation.py state` work, and before writing `equivalent` or `unreachable`.
 ---
 
-The runs are not on main: `python tests/tools/det_mutation.py fetch` first. Nothing here is owed by a PR: L5 floats
-(evidence policy §13), so this is work you choose in order to raise a case, never a fix for red CI.
+The runs are not on main: `python tests/tools/det_mutation.py fetch` first (until then `survivor_attack.py facts`
+reads "0 of 0 survivors"). Nothing here is owed by a PR: L5 floats (evidence policy §13), so this is work you choose in
+order to raise a case, never a fix for red CI.
 
 A survivor means no test tells the mutant from the port. Start from "the tests are too weak", not "the mutant is harmless".
 The job is to make the tests harder. A verdict is what is left when the attack fails.
@@ -44,6 +45,9 @@ python tests/tools/survivor_attack.py lint [CASE ...]                # committed
 | `refused` | The oracle would not run it | No information. Read why, change the input |
 | `stillborn` | The mutant does not compile | It is not a mutant. Move on |
 
+   `try` runs only the inputs you propose, not the case's scenarios, so `survived` does not show that the case misses
+   the mutant. One `port-differs` is the harness's own refusal: a `link_entry` input whose task RETURNs a TRANSID or
+   COMMAREA (INVREQ at a LINKed level). Change that input.
 5. Only then state a verdict, with the attempts file.
 
 ## The verdicts

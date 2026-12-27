@@ -30949,8 +30949,7 @@
   "group": "unwrap",
   "form": "null-forgiving postfix operator",
   "expected": 1,
-  "code": "string email = account.Email!;",
-  "xfail": true
+  "code": "string email = account.Email!;"
  },
  {
   "id": "csharp-safety_bypasses-first-02",
@@ -30991,8 +30990,7 @@
   "group": "unchecked",
   "form": "unchecked overflow bypass",
   "expected": 1,
-  "code": "int hash = unchecked(seed * 31 + keyCode);",
-  "xfail": true
+  "code": "int hash = unchecked(seed * 31 + keyCode);"
  },
  {
   "id": "csharp-safety_bypasses-first-06",
@@ -31022,8 +31020,7 @@
   "group": "swallow",
   "form": "empty catch swallowed exception",
   "expected": 1,
-  "code": "try { File.Delete(tempPath); }\ncatch (Exception) { }",
-  "xfail": true
+  "code": "try { File.Delete(tempPath); }\ncatch (Exception) { }"
  },
  {
   "id": "csharp-safety_bypasses-first-09",
@@ -31083,8 +31080,7 @@
   "group": "reinterpretation",
   "form": "reinterpret_cast expression",
   "expected": 1,
-  "code": "auto* hdr = reinterpret_cast<const FrameHeader*>(packet_bytes);",
-  "xfail": true
+  "code": "auto* hdr = reinterpret_cast<const FrameHeader*>(packet_bytes);"
  },
  {
   "id": "cpp-safety_bypasses-first-02",
@@ -31094,8 +31090,7 @@
   "group": "constness",
   "form": "const_cast expression",
   "expected": 1,
-  "code": "char* raw_str = const_cast<char*>(readonly_name);",
-  "xfail": true
+  "code": "char* raw_str = const_cast<char*>(readonly_name);"
  },
  {
   "id": "cpp-safety_bypasses-first-03",
@@ -31105,8 +31100,7 @@
   "group": "reinterpretation",
   "form": "std::reinterpret_pointer_cast call",
   "expected": 1,
-  "code": "auto bytes = std::reinterpret_pointer_cast<std::byte>(shared_block);",
-  "xfail": true
+  "code": "auto bytes = std::reinterpret_pointer_cast<std::byte>(shared_block);"
  },
  {
   "id": "cpp-safety_bypasses-first-04",
@@ -31116,8 +31110,7 @@
   "group": "constness",
   "form": "std::const_pointer_cast call",
   "expected": 1,
-  "code": "auto mutable_cfg = std::const_pointer_cast<Settings>(frozen_cfg);",
-  "xfail": true
+  "code": "auto mutable_cfg = std::const_pointer_cast<Settings>(frozen_cfg);"
  },
  {
   "id": "cpp-safety_bypasses-first-05",
@@ -31137,8 +31130,7 @@
   "group": "suppression",
   "form": "GCC diagnostic ignore pragma",
   "expected": 1,
-  "code": "#pragma GCC diagnostic push\n#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\"\nlegacy_connect(endpoint);\n#pragma GCC diagnostic pop",
-  "xfail": true
+  "code": "#pragma GCC diagnostic push\n#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\"\nlegacy_connect(endpoint);\n#pragma GCC diagnostic pop"
  },
  {
   "id": "cpp-safety_bypasses-first-07",
@@ -31148,8 +31140,7 @@
   "group": "escape",
   "form": "std::launder call",
   "expected": 1,
-  "code": "auto* node = std::launder(storage_ptr);",
-  "xfail": true
+  "code": "auto* node = std::launder(storage_ptr);"
  },
  {
   "id": "cpp-safety_bypasses-first-08",
@@ -31199,8 +31190,7 @@
   "group": "reinterpretation",
   "form": "raw buffer pointer cast",
   "expected": 1,
-  "code": "const uint8_t *raw = packet_buf;\nconst struct frame_hdr *hdr = (const struct frame_hdr *)raw;",
-  "xfail": true
+  "code": "const uint8_t *raw = packet_buf;\nconst struct frame_hdr *hdr = (const struct frame_hdr *)raw;"
  },
  {
   "id": "c-safety_bypasses-first-02",
@@ -31231,8 +31221,7 @@
   "group": "suppression",
   "form": "GCC diagnostic ignore pragma",
   "expected": 1,
-  "code": "#pragma GCC diagnostic push\n#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\"\nlegacy_open_device(dev_id);\n#pragma GCC diagnostic pop",
-  "xfail": true
+  "code": "#pragma GCC diagnostic push\n#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\"\nlegacy_open_device(dev_id);\n#pragma GCC diagnostic pop"
  },
  {
   "id": "c-safety_bypasses-first-05",
@@ -31518,8 +31507,7 @@
   "group": "unwrap",
   "form": "forced optional unwrap !",
   "expected": 1,
-  "code": "let host = urlComponents.host!",
-  "xfail": true
+  "code": "let host = urlComponents.host!"
  },
  {
   "id": "swift-safety_bypasses-first-02",
@@ -31529,8 +31517,7 @@
   "group": "cast",
   "form": "forced downcast as!",
   "expected": 1,
-  "code": "let row = cell as! SummaryRowCell",
-  "xfail": true
+  "code": "let row = cell as! SummaryRowCell"
  },
  {
   "id": "swift-safety_bypasses-first-03",
@@ -31540,8 +31527,7 @@
   "group": "unwrap",
   "form": "forced try! expression",
   "expected": 1,
-  "code": "let data = try! jsonEncoder.encode(metrics)",
-  "xfail": true
+  "code": "let data = try! jsonEncoder.encode(metrics)"
  },
  {
   "id": "swift-safety_bypasses-first-04",
@@ -31591,8 +31577,7 @@
   "group": "escape",
   "form": "Unmanaged passUnretained escape",
   "expected": 1,
-  "code": "let opaque = Unmanaged.passUnretained(handler).toOpaque()",
-  "xfail": true
+  "code": "let opaque = Unmanaged.passUnretained(handler).toOpaque()"
  },
  {
   "id": "swift-safety_bypasses-first-09",
@@ -31602,8 +31587,7 @@
   "group": "swallow",
   "form": "empty catch block",
   "expected": 1,
-  "code": "do {\n    try fileManager.removeItem(at: staleFile)\n} catch {\n}",
-  "xfail": true
+  "code": "do {\n    try fileManager.removeItem(at: staleFile)\n} catch {\n}"
  },
  {
   "id": "swift-safety_bypasses-first-10",
@@ -31654,5 +31638,623 @@
   "form": "ordinary assert call",
   "expected": 0,
   "code": "assert(chunkSize <= maxChunkSize)"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-01",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "forced optional unwrap",
+  "expected": 1,
+  "code": "let host = endpoint.host!"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-02",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "forced try expression",
+  "expected": 1,
+  "code": "let manifest = try! decoder.decode(Manifest.self, from: rawData)"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-03",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "forced downcast as!",
+  "expected": 1,
+  "code": "let header = containerView.viewWithTag(tagId) as! ProfileHeaderView"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-04",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "unsafeDowncast unchecked cast",
+  "expected": 1,
+  "code": "let node = unsafeDowncast(item, to: TreeNode.self)"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-05",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "unsafeBitCast reinterpretation",
+  "expected": 1,
+  "code": "let rawBits = unsafeBitCast(pixelColor, to: UInt32.self)"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-06",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "raw pointer assumingMemoryBound",
+  "expected": 1,
+  "code": "let headerPtr = rawBuffer.assumingMemoryBound(to: PacketHeader.self)"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-07",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "withUnsafeBytes raw memory view",
+  "expected": 1,
+  "code": "let digest = withUnsafeBytes(of: frameHeader) { computeHash($0) }"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-08",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "unowned(unsafe) reference",
+  "expected": 1,
+  "code": "unowned(unsafe) let target = parentController"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-09",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "concurrency",
+  "form": "nonisolated(unsafe) declaration",
+  "expected": 1,
+  "code": "nonisolated(unsafe) var sharedCursor = startOffset"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-10",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "do {\n    try fileManager.removeItem(at: tempURL)\n} catch {}"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-11",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "negation",
+  "form": "logical negation and not-equals",
+  "expected": 0,
+  "code": "if !session.isExpired && statusCode != 401 {\n    refreshToken()\n}"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-12",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "safe downcast with guard",
+  "expected": 0,
+  "code": "guard let header = containerView.viewWithTag(tagId) as? ProfileHeaderView else {\n    return\n}"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-13",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "catch block logging error",
+  "expected": 0,
+  "code": "do {\n    try store.persist(snapshot)\n} catch {\n    logger.error(error.localizedDescription)\n}"
+ },
+ {
+  "id": "swift-safety_bypasses-holdout-14",
+  "lang": "swift",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "precondition runtime check",
+  "expected": 0,
+  "code": "precondition(bufferSize > 0, \"Buffer size must be positive\")"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-01",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "pointer reinterpreting cast",
+  "expected": 1,
+  "code": "const unsigned char *bytes = (const unsigned char *)packet;"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-02",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "integer-to-pointer address cast",
+  "expected": 1,
+  "code": "volatile uint32_t *status_reg = (volatile uint32_t *)0x40021000UL;"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-03",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "pointer-to-integer cast",
+  "expected": 1,
+  "code": "uintptr_t raw_addr = (uintptr_t)node_ptr;",
+  "xfail": true
+ },
+ {
+  "id": "c-safety_bypasses-holdout-04",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "function pointer cast",
+  "expected": 1,
+  "code": "int (*callback)(int) = (int (*)(int))dlsym(plugin_handle, \"on_event\");",
+  "xfail": true
+ },
+ {
+  "id": "c-safety_bypasses-holdout-05",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "union type punning",
+  "expected": 1,
+  "code": "union { float f; uint32_t bits; } pun;\npun.f = sample;\nuint32_t raw_bits = pun.bits;",
+  "xfail": true
+ },
+ {
+  "id": "c-safety_bypasses-holdout-06",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "void cast discarding return value",
+  "expected": 1,
+  "code": "(void)write(log_fd, line, line_len);",
+  "xfail": true
+ },
+ {
+  "id": "c-safety_bypasses-holdout-07",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppression",
+  "form": "GCC diagnostic pragma suppression",
+  "expected": 1,
+  "code": "#pragma GCC diagnostic push\n#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\"\nlegacy_crypto_init(&state);\n#pragma GCC diagnostic pop"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-08",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "pointer",
+  "form": "plain address-of and dereference",
+  "expected": 0,
+  "code": "int *cursor = &total;\n*cursor += delta;"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-09",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "plain numeric widening cast",
+  "expected": 0,
+  "code": "double average = (double)total_sum / item_count;"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-10",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "assertion",
+  "form": "assert precondition check",
+  "expected": 0,
+  "code": "assert(packet != NULL && packet->size > 0);"
+ },
+ {
+  "id": "c-safety_bypasses-holdout-11",
+  "lang": "c",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "negation",
+  "form": "logical negation and not-equals guard",
+  "expected": 0,
+  "code": "if (!is_ready && retry_count != max_retries) {\n    return -1;\n}"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-01",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "reinterpret_cast type reinterpretation",
+  "expected": 1,
+  "code": "auto* raw_bytes = reinterpret_cast<const uint8_t*>(frame_ptr);"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-02",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "const_cast qualifier removal",
+  "expected": 1,
+  "code": "legacy_send(const_cast<char*>(message.data()), message.size());"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-03",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "C-style pointer reinterpreting cast",
+  "expected": 1,
+  "code": "auto* header = (PacketHeader*)raw_buffer;"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-04",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "unchecked static_cast from void pointer",
+  "expected": 1,
+  "code": "void* opaque = session.user_data();\nauto* ctx = static_cast<RequestContext*>(opaque);"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-05",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "std::bit_cast bit reinterpretation",
+  "expected": 1,
+  "code": "uint32_t raw_bits = std::bit_cast<uint32_t>(sample_value);"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-06",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "std::reinterpret_pointer_cast smart pointer cast",
+  "expected": 1,
+  "code": "auto raw_view = std::reinterpret_pointer_cast<std::byte>(packet_ptr);"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-07",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "empty catch-all block",
+  "expected": 1,
+  "code": "try {\n    cache.flush();\n} catch (...) {\n}"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-08",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "static_cast to void discarding result",
+  "expected": 1,
+  "code": "static_cast<void>(writer.flush());",
+  "xfail": true
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-09",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppression",
+  "form": "compiler diagnostic pragma suppression",
+  "expected": 1,
+  "code": "#pragma GCC diagnostic push\n#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\"\nlegacy_init(&ctx);\n#pragma GCC diagnostic pop"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-10",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "runtime-checked dynamic_cast",
+  "expected": 0,
+  "code": "if (auto* btn = dynamic_cast<IconButton*>(widget)) {\n    btn->highlight();\n}"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-11",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "numeric widening static_cast",
+  "expected": 0,
+  "code": "double ratio = static_cast<double>(completed_jobs) / total_jobs;"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-12",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "catch block logging error",
+  "expected": 0,
+  "code": "try {\n    db.commit();\n} catch (const std::exception& err) {\n    logger.error(err.what());\n}"
+ },
+ {
+  "id": "cpp-safety_bypasses-holdout-13",
+  "lang": "cpp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "pointer",
+  "form": "plain pointer declaration and member access",
+  "expected": 0,
+  "code": "Node* current = &root_node;\ncurrent->visited = true;"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-01",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "unwrap",
+  "form": "null-forgiving operator",
+  "expected": 1,
+  "code": "string endpoint = config.BaseUrl!;"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-02",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "unsafe code block",
+  "expected": 1,
+  "code": "unsafe {\n    int* ptr = &counter;\n    *ptr += 1;\n}"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-03",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "overflow",
+  "form": "unchecked arithmetic expression",
+  "expected": 1,
+  "code": "int hash = unchecked(seed * 397 ^ itemId);"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-04",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "escape",
+  "form": "dynamic type escape hatch",
+  "expected": 1,
+  "code": "dynamic payload = JsonSerializer.Deserialize<object>(rawJson);\nstring name = payload.UserName;"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-05",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "try {\n    File.Delete(tempPath);\n} catch (IOException) {\n}"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-06",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppression",
+  "form": "pragma warning disable",
+  "expected": 1,
+  "code": "#pragma warning disable CS0618\nvar client = new LegacyWebClient();\n#pragma warning restore CS0618"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-07",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "Unsafe.As unchecked reference cast",
+  "expected": 1,
+  "code": "var order = Unsafe.As<OrderRecord>(rawItem);"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-08",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "MemoryMarshal.Cast span reinterpretation",
+  "expected": 1,
+  "code": "Span<uint> words = MemoryMarshal.Cast<byte, uint>(rawBytes);"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-09",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "memory",
+  "form": "Unsafe.SkipInit uninitialized variable",
+  "expected": 1,
+  "code": "Unsafe.SkipInit(out PacketHeader header);",
+  "xfail": true
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-10",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "Unsafe.AsRef readonly bypass",
+  "expected": 1,
+  "code": "ref var mutableHeader = ref Unsafe.AsRef(in readonlyHeader);"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-11",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "navigation",
+  "form": "null-conditional and coalescing",
+  "expected": 0,
+  "code": "string host = config?.Endpoint?.Host ?? \"localhost\";"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-12",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "negation",
+  "form": "logical negation and not-equals",
+  "expected": 0,
+  "code": "if (!session.IsExpired && statusCode != 401) {\n    RefreshToken();\n}"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-13",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "catch block logging error",
+  "expected": 0,
+  "code": "try {\n    File.Delete(tempPath);\n} catch (IOException ex) {\n    logger.LogWarning(ex, \"Cleanup failed\");\n}"
+ },
+ {
+  "id": "csharp-safety_bypasses-holdout-14",
+  "lang": "csharp",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "cast",
+  "form": "safe cast with null check",
+  "expected": 0,
+  "code": "var order = rawItem as OrderRecord;\nif (order is not null) {\n    ProcessOrder(order);\n}"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-01",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "empty catch block",
+  "expected": 1,
+  "code": "try {\n  localStorage.removeItem(cacheKey);\n} catch (err) {}"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-02",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "empty promise catch handler",
+  "expected": 1,
+  "code": "sendTelemetry(payload).catch(() => {});"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-03",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "empty then rejection handler",
+  "expected": 1,
+  "code": "saveDraft(document).then(markSaved, () => {});",
+  "xfail": true
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-04",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "reinterpretation",
+  "form": "TypedArray buffer reinterpretation",
+  "expected": 1,
+  "code": "const floats = new Float32Array([sample]);\nconst rawBits = new Uint32Array(floats.buffer)[0];",
+  "xfail": true
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-05",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "suppression",
+  "form": "eslint-disable-next-line suppression",
+  "expected": 1,
+  "code": "// eslint-disable-next-line no-param-reassign\nrequest.retryCount = 0;"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-06",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "catch block returning fallback",
+  "expected": 0,
+  "code": "try {\n  return JSON.parse(rawPayload);\n} catch (err) {\n  return defaultPayload;\n}"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-07",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "error",
+  "form": "promise catch returning fallback",
+  "expected": 0,
+  "code": "const profile = await fetchProfile(userId).catch((err) => {\n  logger.warn(\"Profile fetch failed\", err);\n  return defaultProfile;\n});"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-08",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "navigation",
+  "form": "optional chaining and nullish coalescing",
+  "expected": 0,
+  "code": "const host = config?.endpoint?.host ?? \"localhost\";"
+ },
+ {
+  "id": "javascript-safety_bypasses-holdout-09",
+  "lang": "javascript",
+  "family": "safety_bypasses",
+  "set": "holdout",
+  "group": "negation",
+  "form": "double negation and strict not-equals",
+  "expected": 0,
+  "code": "const hasAccess = !!session.token && role !== \"guest\";"
  }
 ]

@@ -8,8 +8,8 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1793 | 1532 | 129 | 0 | 12 | 120 | 0 | 0 |
-| wave 1: core languages | 407 | 275 | 0 | 0 | 12 | 120 | 0 | 0 |
+| all waves | 1793 | 1532 | 129 | 0 | 7 | 125 | 0 | 0 |
+| wave 1: core languages | 407 | 275 | 0 | 0 | 7 | 125 | 0 | 0 |
 | wave 2: CICS-estate languages | 169 | 151 | 18 | 0 | 0 | 0 | 0 | 0 |
 | wave 3: the rest | 1217 | 1106 | 111 | 0 | 0 | 0 | 0 | 0 |
 
@@ -24,7 +24,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | 5 | [`calls_out`](families/calls_out.md) | #12187 | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 6 | [`cleanup`](families/cleanup.md) | #12188 | 61 | 49 | 0 | 0 | 0 | 12 | 0 | 0 | 124/143 (was 54) |
 | 7 | [`high_risk_execution`](families/high_risk_execution.md) | #12189 | 61 | 49 | 0 | 0 | 0 | 12 | 0 | 0 | 97/115 (was 54) |
-| 8 | [`safety_bypasses`](families/safety_bypasses.md) | #12190 | 61 | 0 | 49 | 0 | 12 | 0 | 0 | 0 | - |
+| 8 | [`safety_bypasses`](families/safety_bypasses.md) | #12190 | 61 | 0 | 49 | 0 | 7 | 5 | 0 | 0 | 33/41 (was 17) |
 | 9 | [`state_mutation`](families/state_mutation.md) | #12191 | 61 | 61 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 10 | [`reflection_metaprogramming`](families/reflection_metaprogramming.md) | #12192 | 60 | 48 | 0 | 0 | 0 | 12 | 0 | 0 | 98/110 (was 43) |
 | 11 | [`debug_prints`](families/debug_prints.md) | #12193 | 59 | 59 | 0 | 0 | 0 | 0 | 0 | 0 | - |
@@ -74,7 +74,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 | `calls_out` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `cleanup` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `high_risk_execution` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
-| `safety_bypasses` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
+| `safety_bypasses` | V3 | V4 | V3 | V3 | V3 | V4 | V4 | V3 | V3 | V3 | V4 | V4 |
 | `state_mutation` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `reflection_metaprogramming` | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ | V4~ |
 | `debug_prints` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |

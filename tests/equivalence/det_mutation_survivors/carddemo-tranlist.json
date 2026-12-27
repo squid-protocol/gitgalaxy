@@ -225,15 +225,6 @@
    "reason": "exactCommarea check is false in both operands as exactCommarea is false and commarea length is equal to storage length."
   },
   {
-   "id": "adb7c7575b",
-   "op": "ROR",
-   "line": 1036,
-   "before": "return lastLinkBytes == null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);",
-   "after": "return lastLinkBytes != null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);",
-   "verdict": "unreachable",
-   "reason": "lastLinkBytes facade helper method is not called in any test scenario."
-  },
-  {
    "id": "927d35e37a",
    "op": "DEL",
    "line": 1045,

@@ -642,6 +642,13 @@ DEFINITION: dict[str, Any] = {
             r"\b(logging|logger|structlog|sentry_sdk|datadog|loguru)\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
             r"|\b_?log(?:ger)?\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
             r"|\b(?:LOG|LOGGER)\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
+            # #12194: any logger-named receiver, a chained `getLogger(..)`, the syslog module, prometheus_client metrics
+            # (`.labels(..).inc()`) and OpenTelemetry spans (library ruling 2026-12-27).
+            r"|\b\w{0,30}(?:logger|Logger|LOGGER)\.(?:info|error|warn|warning|debug|trace|log|exception|critical|fatal)\b"
+            r"|\bgetLogger\([^()\n]{0,80}\)\.(?:info|error|warn|warning|debug|trace|log|exception|critical)\b"
+            r"|\bsyslog\.syslog\b"
+            r"|\.[ \t]*(?:inc|dec|observe)[ \t]*\("
+            r"|\b(?:start_as_current_span|start_span)\b|\.[ \t]*(?:add_event|record_exception)[ \t]*\("
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         "debug_prints": re.compile(_DEBUG_PRINTS),

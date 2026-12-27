@@ -25,6 +25,7 @@ from .._shared_patterns import (
 )
 from .c import (
     _C_SERIALIZATION,
+    _C_TELEMETRY,
     _C_CONCURRENCY_CALLS,
     _C_CONVERSION_GUARD,
     _C_CONVERSIONS,
@@ -867,8 +868,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
+        # #12194: the POSIX calls, glog's `LOG(WARNING) <<` macros, spdlog, and any logger-named receiver.
         "telemetry": re.compile(
             r"\b(log|logger|LOGGER|spdlog|glog|syslog)(?:\.|->|::)(?:info|error|warn|debug|trace)\b"
+            r"|\b\w{0,30}[Ll]ogger(?:\.|->)(?:info|error|warn|warning|debug|trace|critical)[ \t]*\("
+            r"|\b[DP]?LOG(?:_IF|_EVERY_N|_FIRST_N)?[ \t]*\([ \t]*(?:INFO|WARNING|ERROR|FATAL)\b|\bVLOG[ \t]*\("
+            r"|\bStartSpan[ \t]*\(|" + _C_TELEMETRY
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         "debug_prints": re.compile(

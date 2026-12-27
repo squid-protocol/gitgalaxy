@@ -28,6 +28,7 @@ from .._shared_patterns import (
 )
 from .javascript import (
     _JS_SERIALIZATION,
+    _JS_TELEMETRY,
     _JS_CONCURRENCY,
     _JS_CONVERSION_CALL,
     _JS_LISTENERS,
@@ -1158,9 +1159,7 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
-        "telemetry": re.compile(
-            r"\b(logger|winston|pino|morgan|datadog|prometheus|newrelic|sentry)\.(?:info|error|warn|debug|trace|log)\b"
-        ),
+        "telemetry": re.compile(_JS_TELEMETRY),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
         "debug_prints": re.compile(r"\bconsole\.(?:log|warn|error|dir|trace|info|table|time)\b"),
         # # 40. explicit_casts (Explicit Type Casting)

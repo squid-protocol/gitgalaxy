@@ -688,6 +688,9 @@ DEFINITION: dict[str, Any] = {
             r"|\.(?:Inc|Dec)[ \t]*\([ \t]*\)|\.Observe[ \t]*\("
             r"|\b(?=\w*?[Tt]racer)\w*+\.Start[ \t]*\("
             r"|\b[sS]pan\w*\.(?:End|SetAttributes|SetStatus|RecordError|AddEvent|SetName)[ \t]*\("
+            # #12194: runtime/trace user annotations, expvar, Prometheus label children and OpenTelemetry instruments
+            r"|\btrace\.(?:Log|Logf|NewTask|WithRegion|StartRegion)\b|\bexpvar\.(?:Get|Publish|New(?:Int|Float|Map|String))\b"
+            r"|\.WithLabelValues[ \t]*\(|\.(?:Add|Record)[ \t]*\([ \t]*ctx\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9811: `func println(...)` declares a function named like the builtin; it prints nothing

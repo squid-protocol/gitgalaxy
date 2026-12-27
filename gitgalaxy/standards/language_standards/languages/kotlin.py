@@ -22,6 +22,7 @@ from .._shared_patterns import (
 )
 from .java import (
     _JVM_SERIALIZATION,
+    _JVM_TELEMETRY,
     _JVM_LISTENER_CALLS,
     _JVM_RISK_CALLS,
     _JVM_SYNC_CALLS,
@@ -533,7 +534,7 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(
-            r"\b(?:Timber|Log|Logger|LoggerFactory)\.(?:i|e|w|d|v|info|error|warn|warning|debug|trace|verbose)\b|@Slf4j"
+            _JVM_TELEMETRY + r"|\b(?:Timber|Log|Logger|LoggerFactory)\.(?:i|e|w|d|v|info|error|warn|warning|debug|trace|verbose)\b"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         "debug_prints": re.compile(r"\b(println|print)\b\s*\("),

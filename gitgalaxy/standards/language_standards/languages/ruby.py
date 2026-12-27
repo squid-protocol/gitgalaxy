@@ -526,6 +526,11 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*)?logger)\.(?:debug|info|warn|error|fatal|unknown)\b"
+            # #12194: the Syslog module, prometheus-client instruments (receiver named like the metric kind), and
+            # OpenTelemetry spans. `StatsD.increment` and `ActiveSupport::Notifications.instrument` are ruled out (2026-12-27).
+            r"|\bSyslog\.(?:debug|info|notice|warning|warn|err|crit|alert|emerg|log)\b"
+            r"|\b\w{0,30}(?:counter|gauge|histogram|summary|metric)\w{0,10}\.(?:increment|decrement|observe|set)[ \t]*\("
+            r"|\.[ \t]*(?:in_span|start_span|add_event)[ \t]*[({]?"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9331 (family validity, cause: the rule counts another construct): bare `\bp\b` / `\bprint\b` / `\bwarn\b` matched a block

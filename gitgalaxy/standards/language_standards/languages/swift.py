@@ -516,8 +516,13 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": None,  # Swift delegates ASM to C-headers.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
+        # #12194: a call, never a declaration (`let l: Logger? = nil` is not a site): os.Logger and swift-log by any logger-named
+        # receiver, `os_log`, `os_signpost`, and swift-metrics instruments (library ruling 2026-12-27: swift-log, swift-metrics).
         "telemetry": re.compile(
-            r"\b(?:Logger|OSLog|os_log)\b|\bLogger\([^)]*\)\.(?:info|error|warning|debug|trace|notice|critical|fault)\b",
+            r"\bos_log\b|\bos_signpost\b|\bLogger\([^)]*\)\.(?:info|error|warning|debug|trace|notice|critical|fault)\b"
+            r"|\b\w{0,30}logger\.(?:info|error|warning|debug|trace|notice|critical|fault|log)[ \t]*\("
+            r"|\.[ \t]*(?:beginInterval|endInterval|emitEvent)[ \t]*\("
+            r"|\b(?:Counter|Meter|Recorder|FloatingPointCounter)[ \t]*\([ \t]*label:",
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)

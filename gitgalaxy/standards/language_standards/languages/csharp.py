@@ -791,6 +791,13 @@ DEFINITION: dict[str, Any] = {
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(
             r"\b(?:ILogger|_logger|Log|TelemetryClient|ActivitySource)\.(?:LogInformation|LogError|LogWarning|LogDebug|StartActivity|TrackEvent)\b|\[LoggerMessage"
+            # #12194: ILogger on any logger-named receiver, Serilog's static `Log`, System.Diagnostics Activity / Metrics /
+            # EventSource, and Application Insights (library ruling 2026-12-27: Serilog).
+            r"|\b\w{0,30}[Ll]ogger\.(?:Log\w{0,12}|Information|Error|Warning|Debug|Fatal|Verbose|Write)[ \t]*[(<]"
+            r"|\bLog\.(?:Information|Debug|Error|Warning|Fatal|Verbose|Write|ForContext)\b"
+            r"|\b\w{0,30}[Cc]ounter\.(?:Add|Increment)[ \t]*\(|\b\w{0,30}[Hh]istogram\.Record[ \t]*\("
+            r"|\.[ \t]*(?:StartActivity|AddEvent|TrackException|TrackMetric|TrackTrace)[ \t]*\("
+            r"|\b\w{0,30}[Ee]ventSource\.Write\w{0,8}[ \t]*\("
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
         "debug_prints": re.compile(r"\b(Console\.(?:Write|WriteLine|Error)|Debug\.(?:Write|WriteLine|Print))\b"),

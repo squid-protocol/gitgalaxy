@@ -42,6 +42,16 @@ _JS_SERIALIZATION = (
     r"|\bPapa\.(?:parse|unparse)\b"
     r"|\bv8\.(?:serialize|deserialize)\b"
 )
+# telemetry (#12194): logger-named receivers (pino, winston), prom-client metrics, OpenTelemetry spans and Sentry captures
+# (library ruling 2026-12-27: pino and winston, prom-client, @opentelemetry).
+_JS_TELEMETRY = (
+    r"\b(logger|winston|pino|morgan|datadog|prometheus|newrelic|sentry)\.(?:info|error|warn|debug|trace|log)\b"
+    r"|\b\w{0,30}[Ll]ogger\.(?:info|error|warn|debug|trace|fatal|log)\b"
+    r"|\.[ \t]*(?:inc|dec|observe|startTimer)[ \t]*\("
+    r"|\.[ \t]*(?:startSpan|startActiveSpan|recordException)[ \t]*\("
+    r"|\b[sS]pan\w{0,20}\.(?:setAttributes?|addEvent|setStatus)[ \t]*\("
+    r"|\bSentry\.capture\w{1,20}\b"
+)
 _PARAMS = r"((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)"
 # #10124: the host's own loader, spelled with `.` or `?.` (`module?.require(`, `require.main.require(`).
 _HOST_REQUIRE = tuple(
@@ -750,9 +760,7 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
-        "telemetry": re.compile(
-            r"\b(logger|winston|pino|morgan|datadog|prometheus|newrelic|sentry)\.(?:info|error|warn|debug|trace|log)\b"
-        ),
+        "telemetry": re.compile(_JS_TELEMETRY),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9930: a print is the CALL (`console.log(x)`, `console['error'](x)`, `console.log.apply(console, a)`); a bare
         # reference (`const l = console.log`, `forEach(console.log)`, `fn === console.log`) prints nothing. The methods are

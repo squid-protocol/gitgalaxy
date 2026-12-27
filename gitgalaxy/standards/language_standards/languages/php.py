@@ -537,7 +537,12 @@ DEFINITION: dict[str, Any] = {
             r"\bLog::(?:info|error|warning|debug|trace|notice|critical|alert|emergency)[ \t]*\("
             r"|\berror_log\b"
             r"|(?<![\w$>:])logger\(.*?->(?:info|error|warning|debug|trace|notice|critical|alert|emergency)[ \t]*\("
-            r"|\b(?:LoggerInterface|Monolog\\|Psr\\Log)\b.*?->(?:info|error|warning|debug|trace|notice|critical|alert|emergency)[ \t]*\(",
+            r"|\b(?:LoggerInterface|Monolog\\|Psr\\Log)\b.*?->(?:info|error|warning|debug|trace|notice|critical|alert|emergency)[ \t]*\("
+            # #12194: a PSR-3 logger held in a variable or property (`$this->logger->error(..)`), the syslog calls, and
+            # OpenTelemetry spans (library ruling 2026-12-27: PSR-3 / Monolog, OpenTelemetry).
+            r"|(?:\$|->)[ \t]*(?:log|logger|\w{0,30}_log|\w{0,30}logger)[ \t]*->[ \t]*(?:info|error|warning|debug|trace|notice|critical|alert|emergency|log)[ \t]*\("
+            r"|(?<![\w$>:])(?:syslog|openlog)[ \t]*\("
+            r"|->[ \t]*(?:spanBuilder|startSpan)[ \t]*\(",
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)

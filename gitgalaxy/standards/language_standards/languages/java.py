@@ -59,6 +59,17 @@ _JVM_SERIALIZATION = (
     r"|\.[ \t]*(?:toJson|writeValueAsString|writeValueAsBytes|writeValue|writeObject|readObject|unmarshal|marshal)[ \t]*\("
     r"|\b\w{0,40}(?:[Ss][Aa][Xx]|[Dd]oc(?:ument)?[Bb]uilder|[Xx][Mm][Ll])\w{0,40}\.parse[ \t]*\("
 )
+# telemetry (#12194): log calls on any logger-named receiver (`auditLogger.log(Level.SEVERE, ..)`, kotlin-logging's `logger.warn { }`),
+# java.util.logging and System.Logger by chain, Micrometer meters, and OpenTelemetry spans (library ruling 2026-12-27: SLF4J and Log4j2
+# for logs, Micrometer for metrics, OpenTelemetry for traces).
+_JVM_TELEMETRY = (
+    r"\b(?:log|logger|LOGGER|LoggerFactory|LogManager|MDC|Tracer|Span)\.(?:info|error|warn|warning|debug|trace|log)\b|@Slf4j|@Log4j2"
+    r"|\b\w{0,30}[Ll]ogger\.(?:info|error|warn|warning|debug|trace|fatal|severe|fine|finer|finest|config|log|logp)[ \t]*[({]"
+    r"|\bgetLogger\([^()\n]{0,80}\)\.\w{1,12}[ \t]*\("
+    r"|\b\w{0,30}(?:[Rr]egistry|[Mm]eter)\.(?:counter|gauge|timer|summary|more)[ \t]*\("
+    r"|\b(?:Counter|Timer|Gauge|DistributionSummary)\.builder[ \t]*\("
+    r"|\.[ \t]*(?:spanBuilder|startSpan|startActiveSpan|recordException)[ \t]*\("
+)
 _JVM_SYNC_CALLS = (
     r"\.[ \t]*(?:lock|unlock|tryLock|lockInterruptibly|unlockRead|unlockWrite|acquire|acquireUninterruptibly|tryAcquire)[ \t]*\("
     r"|\.[ \t]*(?:incrementAndGet|decrementAndGet|getAndIncrement|getAndDecrement|addAndGet|getAndAdd|getAndSet|compareAndSet"
@@ -730,9 +741,7 @@ DEFINITION: dict[str, Any] = {
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
-        "telemetry": re.compile(
-            r"\b(log|logger|LOGGER|LoggerFactory|LogManager|MDC|Tracer|Span)\.(?:info|error|warn|warning|debug|trace|log)\b|@Slf4j|@Log4j2"
-        ),
+        "telemetry": re.compile(_JVM_TELEMETRY),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
         # BUG FIX: `\.printStackTrace\(\)` ends on `)` (non-word), so
         # the shared trailing \b could never fire. Never matched.

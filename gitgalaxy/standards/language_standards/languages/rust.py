@@ -733,7 +733,12 @@ DEFINITION: dict[str, Any] = {
         # end in `!` but shared a trailing `\b` with `instrument` -- Rust
         # macro-invocation syntax is always followed by `(`, never a word
         # char, so none of the tracing/log macros ever matched.
-        "telemetry": re.compile(r"\b(?:log::|tracing::)?(?:info|warn|error|debug|trace|span)!|\binstrument\b"),
+        # #12194: `metrics` macros and tracing's span macros, plus OpenTelemetry's `in_span` / `global::tracer`.
+        "telemetry": re.compile(
+            r"\b(?:log::|tracing::)?(?:info|warn|error|debug|trace|span)!|\binstrument\b"
+            r"|\b(?:metrics::)?(?:counter|gauge|histogram|describe_counter|describe_gauge|describe_histogram|increment_counter)!"
+            r"|\b(?:info|warn|error|debug|trace)_span!|\.[ \t]*in_span[ \t]*\(|\bglobal::(?:tracer|meter)[ \t]*\("
+        ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # BUG FIX: all five alternatives end in `!` but shared a trailing
         # `\b` -- `println!("...")` is always followed by `(`, never a

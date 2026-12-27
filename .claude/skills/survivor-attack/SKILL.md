@@ -179,6 +179,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
   (`facts` then raises IndexError in `dead_after_throw`): `refresh --run-moved` first, and before trusting an L5, since
   the table and `stale-check` can read clean (#7767, #9481, #9666).
 - A committed ledger can predate the generator: `det_mutation.py run CASE --sample 0` before taking ids from it (#9098).
+- To check whether a case change kills a published run's survivors: `det_mutation.py fetch`, then
+  `refresh CASE --work DIR`. `run` draws its own sample and can miss every id you are after (#12253).
 - A kill carried forward by `det_mutation.py refresh` can be stale: a full `run --sample 0` of a changed case may show the mutant
   surviving (#11046). A case change can also redraw the sample: filter verdicts prepared for the old survivor list and attack
   the new ids (#11052).

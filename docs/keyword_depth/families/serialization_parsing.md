@@ -13,6 +13,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 | date | kind | writer | score | rules before | PR |
 |---|---|---|---|---|---|
 | 2026-12-27 | first | gemini-4-neon-high | 47/124 (37%) | - | #12276 |
+| 2026-12-27 | hidden | gemini-4-neon-high | 19/20 (95%) | 6/20 (30%) | - |
 
 ## Cells
 
@@ -32,7 +33,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 | erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V3 | 14 | 0 | 10 | 4 | 7 |
+| go | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -55,7 +56,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 | python | 1 | V3 | 14 | 0 | 10 | 4 | 1 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ruby | 1 | V3 | 14 | 0 | 10 | 4 | 7 |
-| rust | 1 | V3 | 20 | 0 | 12 | 8 | 8 |
+| rust | 1 | V4 | 20 | 14 | 22 | 12 | 0 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -68,12 +69,12 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| decode | 6 | 8 | 6 | 4 | 3 | 5 | 5 | 5 | 6 | 7 | 10 | 7 |
-| encode | 6 | 4 | 2 | 2 | 2 | 3 | 3 | 3 | 2 | 4 | 3 | 4 |
-| native_object | . | . | . | 1 | 2 | 2 | 2 | 2 | 1 | 2 | . | 2 |
-| schema_binary | 1 | 3 | 1 | 1 | . | 1 | . | . | 1 | . | 2 | . |
-| stream_decode | 5 | 4 | 3 | 3 | 5 | 2 | 2 | 2 | 2 | 1 | 3 | 1 |
-| stream_encode | 2 | 1 | 2 | 3 | 2 | . | 1 | 2 | 2 | . | 2 | . |
+| decode | 6 | 8 | 6 | 9 | 3 | 5 | 5 | 5 | 6 | 7 | 14 | 7 |
+| encode | 6 | 4 | 2 | 5 | 2 | 3 | 3 | 3 | 2 | 4 | 6 | 4 |
+| native_object | . | . | . | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 1 | 2 |
+| schema_binary | 1 | 3 | 1 | 3 | . | 1 | . | . | 1 | . | 4 | . |
+| stream_decode | 5 | 4 | 3 | 4 | 5 | 2 | 2 | 2 | 2 | 1 | 6 | 1 |
+| stream_encode | 2 | 1 | 2 | 5 | 2 | . | 1 | 2 | 2 | . | 3 | . |
 
 ## Forms
 
@@ -154,18 +155,32 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 |---|---|---|---|---|
 | `go-serialization_parsing-first-01` | first | decode | json.Unmarshal bytes decode | counted |
 | `go-serialization_parsing-first-02` | first | encode | json.Marshal bytes encode | counted |
-| `go-serialization_parsing-first-03` | first | stream_decode | json.Decoder Decode stream | missed |
-| `go-serialization_parsing-first-04` | first | stream_encode | json.Encoder Encode stream | missed |
+| `go-serialization_parsing-first-03` | first | stream_decode | json.Decoder Decode stream | counted |
+| `go-serialization_parsing-first-04` | first | stream_encode | json.Encoder Encode stream | counted |
 | `go-serialization_parsing-first-05` | first | decode | xml.Unmarshal bytes decode | counted |
-| `go-serialization_parsing-first-06` | first | stream_decode | csv.Reader ReadAll stream | missed |
-| `go-serialization_parsing-first-07` | first | stream_encode | csv.Writer WriteAll stream | missed |
-| `go-serialization_parsing-first-08` | first | native_object | gob.Decoder Decode stream | missed |
-| `go-serialization_parsing-first-09` | first | schema_binary | proto.Unmarshal protobuf decode | missed |
-| `go-serialization_parsing-first-10` | first | decode | yaml.Unmarshal YAML decode | missed |
+| `go-serialization_parsing-first-06` | first | stream_decode | csv.Reader ReadAll stream | counted |
+| `go-serialization_parsing-first-07` | first | stream_encode | csv.Writer WriteAll stream | counted |
+| `go-serialization_parsing-first-08` | first | native_object | gob.Decoder Decode stream | counted |
+| `go-serialization_parsing-first-09` | first | schema_binary | proto.Unmarshal protobuf decode | counted |
+| `go-serialization_parsing-first-10` | first | decode | yaml.Unmarshal YAML decode | counted |
 | `go-serialization_parsing-first-11` | first | encode | struct declaration with json tags | left alone |
 | `go-serialization_parsing-first-12` | first | stream_decode | plain bytes file read | left alone |
 | `go-serialization_parsing-first-13` | first | stream_encode | formatted record output | left alone |
 | `go-serialization_parsing-first-14` | first | decode | single integer conversion | left alone |
+| `go-serialization_parsing-holdout-01` | holdout | decode | json.Unmarshal bytes to struct | counted |
+| `go-serialization_parsing-holdout-02` | holdout | encode | json.Marshal struct to bytes | counted |
+| `go-serialization_parsing-holdout-03` | holdout | stream_decode | json.Decoder Decode from stream | counted |
+| `go-serialization_parsing-holdout-04` | holdout | stream_encode | json.Encoder Encode to stream | counted |
+| `go-serialization_parsing-holdout-05` | holdout | decode | xml.Unmarshal bytes to struct | counted |
+| `go-serialization_parsing-holdout-06` | holdout | encode | xml.MarshalIndent pretty XML | counted |
+| `go-serialization_parsing-holdout-07` | holdout | decode | csv.Reader ReadAll records | counted |
+| `go-serialization_parsing-holdout-08` | holdout | native_object | gob.Encoder Encode Go value | counted |
+| `go-serialization_parsing-holdout-09` | holdout | decode | yaml.Unmarshal bytes to struct | counted |
+| `go-serialization_parsing-holdout-10` | holdout | schema_binary | proto.Marshal protobuf message | counted |
+| `go-serialization_parsing-holdout-11` | holdout | stream_encode | json.NewEncoder configured without Encode | left alone |
+| `go-serialization_parsing-holdout-12` | holdout | encode | base64.Encoding EncodeToString | left alone |
+| `go-serialization_parsing-holdout-13` | holdout | schema_binary | binary.Write fixed binary packing | left alone |
+| `go-serialization_parsing-holdout-14` | holdout | decode | struct declaration with json tags | left alone |
 
 ### java
 
@@ -291,18 +306,32 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-serialization_parsing-first-06` | first | decode | single integer parse | left alone |
 | `rust-serialization_parsing-first-07` | first | decode | serde_json decode from string | counted |
 | `rust-serialization_parsing-first-08` | first | encode | serde_json encode to string | counted |
-| `rust-serialization_parsing-first-09` | first | stream_decode | serde_json decode from reader | missed |
-| `rust-serialization_parsing-first-10` | first | stream_encode | serde_json encode to writer | missed |
-| `rust-serialization_parsing-first-11` | first | decode | serde_yaml decode from string | missed |
-| `rust-serialization_parsing-first-12` | first | stream_decode | csv reader deserialize records | missed |
-| `rust-serialization_parsing-first-13` | first | stream_encode | csv writer serialize record | missed |
-| `rust-serialization_parsing-first-14` | first | decode | quick_xml decode from string | missed |
-| `rust-serialization_parsing-first-15` | first | schema_binary | prost protobuf decode bytes | missed |
-| `rust-serialization_parsing-first-16` | first | schema_binary | prost protobuf encode bytes | missed |
+| `rust-serialization_parsing-first-09` | first | stream_decode | serde_json decode from reader | counted |
+| `rust-serialization_parsing-first-10` | first | stream_encode | serde_json encode to writer | counted |
+| `rust-serialization_parsing-first-11` | first | decode | serde_yaml decode from string | counted |
+| `rust-serialization_parsing-first-12` | first | stream_decode | csv reader deserialize records | counted |
+| `rust-serialization_parsing-first-13` | first | stream_encode | csv writer serialize record | counted |
+| `rust-serialization_parsing-first-14` | first | decode | quick_xml decode from string | counted |
+| `rust-serialization_parsing-first-15` | first | schema_binary | prost protobuf decode bytes | counted |
+| `rust-serialization_parsing-first-16` | first | schema_binary | prost protobuf encode bytes | counted |
 | `rust-serialization_parsing-first-17` | first | decode | plain file read of json path | left alone |
 | `rust-serialization_parsing-first-18` | first | encode | format macro json string | left alone |
 | `rust-serialization_parsing-first-19` | first | decode | string split on comma | left alone |
 | `rust-serialization_parsing-first-20` | first | decode | serde deserialize derive declaration | left alone |
+| `rust-serialization_parsing-holdout-01` | holdout | decode | serde_json::from_str decode | counted |
+| `rust-serialization_parsing-holdout-02` | holdout | encode | serde_json::to_string encode | counted |
+| `rust-serialization_parsing-holdout-03` | holdout | stream_decode | serde_json::from_reader stream decode | counted |
+| `rust-serialization_parsing-holdout-04` | holdout | stream_encode | serde_json::to_writer_pretty stream encode | counted |
+| `rust-serialization_parsing-holdout-05` | holdout | decode | serde_yaml::from_slice decode | counted |
+| `rust-serialization_parsing-holdout-06` | holdout | encode | quick_xml::se::to_string encode | counted |
+| `rust-serialization_parsing-holdout-07` | holdout | stream_decode | csv::Reader read_record | counted |
+| `rust-serialization_parsing-holdout-08` | holdout | schema_binary | prost::Message::decode protobuf | counted |
+| `rust-serialization_parsing-holdout-09` | holdout | native_object | bincode::serialize binary object | counted |
+| `rust-serialization_parsing-holdout-10` | holdout | decode | scraper::Html::parse_document HTML | counted |
+| `rust-serialization_parsing-holdout-11` | holdout | decode | serde derive and attribute on struct | left alone |
+| `rust-serialization_parsing-holdout-12` | holdout | stream_decode | csv::ReaderBuilder without reading | left alone |
+| `rust-serialization_parsing-holdout-13` | holdout | encode | base64 Engine::encode | left alone |
+| `rust-serialization_parsing-holdout-14` | holdout | schema_binary | u32::from_be_bytes fixed binary unpack | left alone |
 
 ### swift
 

@@ -25,6 +25,19 @@
    "set_sha256": "312f9250169019063662638ca0cd214bb4b3d21bfaeaa506d20b99a7aca1ab72",
    "pr": "#12276",
    "note": "Wave-1 rules as on main, no rule change. 0 of 60 lookalikes counted. Set hash is over the three answer files, joined; the third is a top-up for rust, cpp and c, whose first answer was held to two plants by the brief third-party cap."
+  },
+  {
+   "id": "serialization_parsing-hidden-2026-12-27-go-rust",
+   "date": "2026-12-27",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 19,
+   "total": 20,
+   "old_found": 6,
+   "old_total": 20,
+   "rules_sha": "1303ac7a06",
+   "set_sha256": "0777b9b33424880e63b596387bc9d6b96c6993580b354c3b5eae6c480a1410d9",
+   "note": "Go and Rust only. First look at frozen rules; 8 of 8 lookalikes left alone (main: 8 of 8). The one miss, quick_xml::se::to_string, was fixed after the score."
   }
  ],
  "cells": {

@@ -24855,5 +24855,285 @@
   "form": "log level string literal",
   "expected": 0,
   "code": "let logLevel = \"CRITICAL\""
+ },
+ {
+  "id": "go-serialization_parsing-holdout-01",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "decode",
+  "form": "json.Unmarshal bytes to struct",
+  "expected": 1,
+  "code": "if err := json.Unmarshal(body, &order); err != nil {\n    return err\n}"
+ },
+ {
+  "id": "go-serialization_parsing-holdout-02",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "encode",
+  "form": "json.Marshal struct to bytes",
+  "expected": 1,
+  "code": "payload, err := json.Marshal(invoice)"
+ },
+ {
+  "id": "go-serialization_parsing-holdout-03",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "stream_decode",
+  "form": "json.Decoder Decode from stream",
+  "expected": 1,
+  "code": "dec := json.NewDecoder(req.Body)\nerr := dec.Decode(&update)"
+ },
+ {
+  "id": "go-serialization_parsing-holdout-04",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "stream_encode",
+  "form": "json.Encoder Encode to stream",
+  "expected": 1,
+  "code": "if err := json.NewEncoder(w).Encode(resp); err != nil {\n    return err\n}"
+ },
+ {
+  "id": "go-serialization_parsing-holdout-05",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "decode",
+  "form": "xml.Unmarshal bytes to struct",
+  "expected": 1,
+  "code": "err := xml.Unmarshal(feedBytes, &feed)"
+ },
+ {
+  "id": "go-serialization_parsing-holdout-06",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "encode",
+  "form": "xml.MarshalIndent pretty XML",
+  "expected": 1,
+  "code": "out, err := xml.MarshalIndent(report, \"\", \"  \")"
+ },
+ {
+  "id": "go-serialization_parsing-holdout-07",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "decode",
+  "form": "csv.Reader ReadAll records",
+  "expected": 1,
+  "code": "records, err := csv.NewReader(file).ReadAll()"
+ },
+ {
+  "id": "go-serialization_parsing-holdout-08",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "native_object",
+  "form": "gob.Encoder Encode Go value",
+  "expected": 1,
+  "code": "err := gob.NewEncoder(&buf).Encode(snapshot)"
+ },
+ {
+  "id": "go-serialization_parsing-holdout-09",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "decode",
+  "form": "yaml.Unmarshal bytes to struct",
+  "expected": 1,
+  "code": "if err := yaml.Unmarshal(rawCfg, &spec); err != nil {\n    return err\n}"
+ },
+ {
+  "id": "go-serialization_parsing-holdout-10",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "schema_binary",
+  "form": "proto.Marshal protobuf message",
+  "expected": 1,
+  "code": "wire, err := proto.Marshal(event)"
+ },
+ {
+  "id": "go-serialization_parsing-holdout-11",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "stream_encode",
+  "form": "json.NewEncoder configured without Encode",
+  "expected": 0,
+  "code": "enc := json.NewEncoder(w)\nenc.SetIndent(\"\", \"  \")"
+ },
+ {
+  "id": "go-serialization_parsing-holdout-12",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "encode",
+  "form": "base64.Encoding EncodeToString",
+  "expected": 0,
+  "code": "encoded := base64.StdEncoding.EncodeToString(secretBytes)"
+ },
+ {
+  "id": "go-serialization_parsing-holdout-13",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "schema_binary",
+  "form": "binary.Write fixed binary packing",
+  "expected": 0,
+  "code": "err := binary.Write(&buf, binary.LittleEndian, header)"
+ },
+ {
+  "id": "go-serialization_parsing-holdout-14",
+  "lang": "go",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "decode",
+  "form": "struct declaration with json tags",
+  "expected": 0,
+  "code": "type response struct {\n    ID string `json:\"id\"`\n    Active bool `json:\"active\"`\n}"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-01",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "decode",
+  "form": "serde_json::from_str decode",
+  "expected": 1,
+  "code": "let order: Order = serde_json::from_str(&body)?;"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-02",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "encode",
+  "form": "serde_json::to_string encode",
+  "expected": 1,
+  "code": "let payload = serde_json::to_string(&invoice)?;"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-03",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "stream_decode",
+  "form": "serde_json::from_reader stream decode",
+  "expected": 1,
+  "code": "if let Ok(cfg) = serde_json::from_reader::<_, AppConfig>(file) {\n    apply(cfg);\n}"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-04",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "stream_encode",
+  "form": "serde_json::to_writer_pretty stream encode",
+  "expected": 1,
+  "code": "serde_json::to_writer_pretty(&mut out, &report)?;"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-05",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "decode",
+  "form": "serde_yaml::from_slice decode",
+  "expected": 1,
+  "code": "let spec: DeploySpec = serde_yaml::from_slice(&raw_yaml).unwrap_or_default();"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-06",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "encode",
+  "form": "quick_xml::se::to_string encode",
+  "expected": 1,
+  "code": "let xml_doc = quick_xml::se::to_string(&shipment)?;"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-07",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "stream_decode",
+  "form": "csv::Reader read_record",
+  "expected": 1,
+  "code": "let mut rdr = csv::Reader::from_reader(input);\nif rdr.read_record(&mut record)? {\n    process(&record);\n}"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-08",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "schema_binary",
+  "form": "prost::Message::decode protobuf",
+  "expected": 1,
+  "code": "let event: AuditEvent = prost::Message::decode(wire.as_slice())?;"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-09",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "native_object",
+  "form": "bincode::serialize binary object",
+  "expected": 1,
+  "code": "let blob = bincode::serialize(&snapshot)?;"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-10",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "decode",
+  "form": "scraper::Html::parse_document HTML",
+  "expected": 1,
+  "code": "let doc = scraper::Html::parse_document(&page_body);"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-11",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "decode",
+  "form": "serde derive and attribute on struct",
+  "expected": 0,
+  "code": "#[derive(Serialize, Deserialize)]\nstruct UserPayload {\n    #[serde(rename = \"user_id\")]\n    id: u64,\n}"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-12",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "stream_decode",
+  "form": "csv::ReaderBuilder without reading",
+  "expected": 0,
+  "code": "let mut rdr = csv::ReaderBuilder::new()\n    .has_headers(true)\n    .delimiter(b';')\n    .from_reader(input);"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-13",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "encode",
+  "form": "base64 Engine::encode",
+  "expected": 0,
+  "code": "let token = base64::engine::general_purpose::STANDARD.encode(&raw_key);"
+ },
+ {
+  "id": "rust-serialization_parsing-holdout-14",
+  "lang": "rust",
+  "family": "serialization_parsing",
+  "set": "holdout",
+  "group": "schema_binary",
+  "form": "u32::from_be_bytes fixed binary unpack",
+  "expected": 0,
+  "code": "let length = u32::from_be_bytes(header_bytes);"
  }
 ]

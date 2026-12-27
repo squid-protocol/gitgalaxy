@@ -835,7 +835,7 @@ DEFINITION: dict[str, Any] = {
             # serde-family crate paths: `serde_json::from_reader(`, `quick_xml::de::from_str::<T>(`
             r"\b(?:(?:serde_json|serde_yaml|serde_yml|serde_cbor|serde_xml_rs|simd_json|sonic_rs|json5|toml|toml_edit"
             r"|quick_xml|ron|bincode|postcard|rmp_serde|ciborium|csv)"
-            r"(?:::(?:de|ser|serde|encode|decode))?"
+            r"(?:::(?:de|se|ser|serde|encode|decode))?"
             r"::(?:(?:from|to)_(?:str|string|string_pretty|slice|vec|vec_pretty|reader|writer|writer_pretty|value"
             r"|bytes|allocvec|stdvec)|(?:de)?serialize(?:_from|_into)?|into_writer|(?:en|de)code_(?:to_vec|from_slice"
             r"|into_std_write|from_std_read))"

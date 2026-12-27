@@ -62,7 +62,10 @@ def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
     for first_set in first_sets:
         first = {lang for family, lang in measured if family == first_set}
         assert first == core
-        assert {kdl.level_of(data, first_set, lang)[0] for lang in first} == {3}
+        # A language whose hidden set has been read once (#12209: go and rust) is at level 4, the rest at 3.
+        read = {"go", "rust"} if first_set == "serialization_parsing" else set()
+        assert {lang for lang in first if kdl.level_of(data, first_set, lang)[0] == 4} == read
+        assert {kdl.level_of(data, first_set, lang)[0] for lang in first - read} == {3}
 
 
 @pytest.mark.parametrize(

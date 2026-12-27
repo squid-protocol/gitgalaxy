@@ -12,7 +12,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12209 (edge-case owner rul
 
 | date | kind | writer | score | rules before | PR |
 |---|---|---|---|---|---|
-| 2026-12-27 | first | gemini-4-neon-high | 47/124 (37%) | - | - |
+| 2026-12-27 | first | gemini-4-neon-high | 47/124 (37%) | - | #12276 |
 
 ## Cells
 

@@ -4163,19 +4163,6 @@
    ]
   },
   {
-   "id": "e86bd824b3",
-   "op": "ROR",
-   "line": 379,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() >= 1) {",
-   "verdict": "equivalent",
-   "reason": "abended() runs caBack only for a LINKed task (level > 1); COUSR02C runs as a terminal task (level 1), whose COMMAREA storage is not observable (CICS discards it; linked_result drops it)",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
    "id": "9868276560",
    "op": "DEL",
    "line": 380,
@@ -5803,19 +5790,6 @@
    ]
   },
   {
-   "id": "63649668b5",
-   "op": "CON",
-   "line": 631,
-   "before": "caBack = () -> fill_Cousr02cCarddemoCommarea(x, s_DFHCOMMAREA, 0);",
-   "after": "caBack = () -> fill_Cousr02cCarddemoCommarea(x, s_DFHCOMMAREA, 1);",
-   "verdict": "equivalent",
-   "reason": "the base offset of fill_ for the task's COMMAREA object: for a terminal task (level 1) the COMMAREA object is not observable (CICS discards it; linked_result drops it), and the RETURN / XCTL COMMAREA is built by out_ from CARDDEMO-COMMAREA",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
    "id": "e0936df265",
    "op": "CON",
    "line": 632,
@@ -5901,19 +5875,6 @@
    "after": "if (cb.length >= s_DFHCOMMAREA.bytes.length) {",
    "verdict": "equivalent",
    "reason": "runTask terminal task bookkeeping: CICS task initialization and exception handling for terminal transaction",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "b160bcdbcf",
-   "op": "NEG",
-   "line": 638,
-   "before": "if (cb.length > s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (!(cb.length > s_DFHCOMMAREA.bytes.length)) {",
-   "verdict": "unreachable",
-   "reason": "the byte[] COMMAREA entry (`ca instanceof byte[]`) runs only for a LINK from a Java caller handing raw bytes; no CardDemo program LINKs this program (no EXEC CICS LINK exists in the app; it is a terminal program reached by XCTL), so the area is always the typed DTO",
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
@@ -6070,19 +6031,6 @@
    "after": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length + keep); } };",
    "verdict": "equivalent",
    "reason": "runTask terminal task bookkeeping: CICS task initialization and exception handling for terminal transaction",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
-   "id": "be6fb26416",
-   "op": "ROR",
-   "line": 649,
-   "before": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };",
-   "after": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond == null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };",
-   "verdict": "unreachable",
-   "reason": "the raw-area write-back runs only for a task entered with a LINK area (`task.linkArea()` non-null); the case enters by a terminal transaction",
    "tried": [
     "attack-pf3-back",
     "attack-update-valid-user"
@@ -6258,19 +6206,6 @@
    ]
   },
   {
-   "id": "5eecda7be9",
-   "op": "DEL",
-   "line": 677,
-   "before": "caBack.run();",
-   "after": "/* caBack.run(); */",
-   "verdict": "equivalent",
-   "reason": "the block runs only for a task not yet ended, and COUSR02C always ends in RETURN / XCTL / an abend; and caBack only writes the task's COMMAREA object back, which for a terminal task is not observable (CICS discards it; linked_result drops it)",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
-   ]
-  },
-  {
    "id": "d27f3e795d",
    "op": "CON",
    "line": 697,
@@ -6280,19 +6215,6 @@
    "reason": "`next == 11` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 10 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
    "tried": [
     "flow-plumbing"
-   ]
-  },
-  {
-   "id": "640e9e22f2",
-   "op": "ROR",
-   "line": 732,
-   "before": "return lastLinkBytes == null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);",
-   "after": "return lastLinkBytes != null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);",
-   "verdict": "unreachable",
-   "reason": "perform() loop scan: reaches this only after a paragraph that is not its range's last returns, or for a GO TO; COUSR02C has only single-paragraph PERFORMs (from == thru) with no GO TO or THRU, and MAIN-PARA ends in RETURN / XCTL / abend",
-   "tried": [
-    "attack-pf3-back",
-    "attack-update-valid-user"
    ]
   },
   {

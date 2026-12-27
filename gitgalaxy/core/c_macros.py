@@ -22,7 +22,9 @@ Stdlib only; strictly linear regexes (possessive / disjoint classes, ReDoS-safe)
 from __future__ import annotations
 
 import bisect
+import posixpath
 import re
+from collections import deque
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -155,6 +157,20 @@ _C_DEFINE_RE = re.compile(
     re.M,
 )
 
+# `#define` and `#undef` directives in source order for position-aware scoping within a file.
+_C_DEF_UNDEF_RE = re.compile(
+    r"^[ \t]*+#[ \t]*+(define|undef)[ \t]++([A-Za-z_][A-Za-z0-9_]*+)(\()?",
+    re.M,
+)
+
+# `#include "..."` or `#include <...>` directives (strictly linear: possessive blanks + negated class).
+_C_INCLUDE_RE = re.compile(
+    r'^[ \t]*+#[ \t]*+include[ \t]*+[<"]([^>\n"]+)[>"]',
+    re.M,
+)
+
+_C_HEADER_SUFFIXES: frozenset[str] = frozenset({".h", ".hh", ".hpp", ".hxx", ".h++", ".inl", ".inc", ".def", ".tpp"})
+
 # Single-pass identifier scanner on literal-shielded + directive-blanked code.
 # Skips member accesses (`.NAME`, `->NAME`) and notes whether `(` follows (call-form).
 # Possessive quantifiers: strictly linear, zero backtracking.
@@ -227,26 +243,213 @@ def c_repo_defines(texts: Iterable[str]) -> tuple[frozenset[str], frozenset[str]
     return frozenset(call_macros), frozenset(obj_macros)
 
 
+def extract_c_define_events(code: str) -> list[tuple[int, bool, str, bool]]:
+    """Extract ordered `(offset, is_define, name, is_obj_macro)` events for `#define`/`#undef` in `code`."""
+    if "#" not in code or ("define" not in code and "undef" not in code):
+        return []
+    events: list[tuple[int, bool, str, bool]] = []
+    for m in _C_DEF_UNDEF_RE.finditer(code):
+        name = m.group(2)
+        if name in _C_KEYWORDS:
+            continue
+        is_def = m.group(1) == "define"
+        is_obj = is_def and m.group(3) is None and _is_object_macro_name(name)
+        events.append((m.start(), is_def, name, is_obj))
+    return events
+
+
+def _resolve_include_target(
+    src_rel: str,
+    raw_inc: str,
+    all_paths: set[str],
+    by_basename: dict[str, list[str]],
+) -> str | None:
+    """Resolve a `#include` path to a repo-relative path (POSIX), or None if external."""
+    inc = raw_inc.replace("\\", "/").lstrip("/")
+    if not inc:
+        return None
+    src_dir = posixpath.dirname(src_rel)
+    if src_dir:
+        rel_cand = posixpath.normpath(posixpath.join(src_dir, inc))
+        if rel_cand in all_paths:
+            return rel_cand
+    norm_inc = posixpath.normpath(inc)
+    if norm_inc in all_paths:
+        return norm_inc
+    base = posixpath.basename(norm_inc)
+    cands = by_basename.get(base)
+    if not cands:
+        return None
+    suffix = "/" + norm_inc
+    matched = [c for c in cands if c == norm_inc or c.endswith(suffix)]
+    if not matched:
+        return None
+    if len(matched) == 1:
+        return matched[0]
+    # Prefer the candidate sharing the longest directory prefix with src_rel.
+    src_parts = src_dir.split("/") if src_dir else []
+    best = matched[0]
+    best_score = -1
+    for c in matched:
+        c_parts = posixpath.dirname(c).split("/") if "/" in c else []
+        common = 0
+        for a, b in zip(src_parts, c_parts, strict=False):
+            if a == b:
+                common += 1
+            else:
+                break
+        if common > best_score or (common == best_score and c < best):
+            best_score = common
+            best = c
+    return best
+
+
+def c_repo_macro_scopes(
+    files: Iterable[tuple[str, str]],
+) -> dict[str, tuple[frozenset[str], frozenset[str]]]:
+    """Build per-file include-scoped `(call_macros, obj_macros)` across C/C++ repo files.
+
+    Each file receives the `#define`s from headers transitively reachable via `#include`.
+    Header files also inherit `#define`s from headers included *before* them in an includer
+    and from the includer's own `#define`s (handling pre-included config headers and X-macro
+    tables without leaking unrelated macros across the repository).
+    """
+    file_list: list[tuple[str, str]] = [(p.replace("\\", "/"), txt) for p, txt in files]
+    if not file_list:
+        return {}
+
+    all_paths: set[str] = {p for p, _ in file_list}
+    by_basename: dict[str, list[str]] = {}
+    for p in sorted(all_paths):
+        by_basename.setdefault(posixpath.basename(p), []).append(p)
+
+    own_call: dict[str, frozenset[str]] = {}
+    own_obj: dict[str, frozenset[str]] = {}
+    direct_includes: dict[str, list[str]] = {}
+
+    for rel, text in file_list:
+        c_set, o_set, _ = extract_c_defines(text)
+        own_call[rel] = c_set
+        own_obj[rel] = o_set
+        if "#" in text and "include" in text:
+            incs: list[str] = []
+            seen_inc: set[str] = set()
+            for m in _C_INCLUDE_RE.finditer(text):
+                target = _resolve_include_target(rel, m.group(1), all_paths, by_basename)
+                if target and target != rel and target not in seen_inc:
+                    seen_inc.add(target)
+                    incs.append(target)
+            direct_includes[rel] = incs
+        else:
+            direct_includes[rel] = []
+
+    # For headers included after other headers (or after includer `#define`s, e.g. X-macro tables),
+    # record those pre-included siblings/includers as additional context edges for header files only.
+    header_context: dict[str, list[str]] = {}
+    for rel, incs in direct_includes.items():
+        if not incs:
+            continue
+        prev: list[str] = []
+        for target in incs:
+            ext = posixpath.splitext(target)[1].lower()
+            if ext in _C_HEADER_SUFFIXES:
+                ctx = header_context.setdefault(target, [])
+                if own_call.get(rel) or own_obj.get(rel):
+                    ctx.append(rel)
+                if prev:
+                    ctx.extend(prev)
+            prev.append(target)
+
+    # Transitive closure of `#include`s (memoized per file via BFS; handles include cycles safely).
+    trans_cache: dict[str, tuple[set[str], set[str]]] = {}
+
+    def _reachable_from(start: str) -> tuple[set[str], set[str]]:
+        cached = trans_cache.get(start)
+        if cached is not None:
+            return cached
+        visited: set[str] = {start}
+        queue: deque[str] = deque(direct_includes.get(start, ()))
+        calls: set[str] = set()
+        objs: set[str] = set()
+        while queue:
+            cur = queue.popleft()
+            if cur in visited:
+                continue
+            visited.add(cur)
+            calls.update(own_call.get(cur, ()))
+            objs.update(own_obj.get(cur, ()))
+            for nxt in direct_includes.get(cur, ()):
+                if nxt not in visited:
+                    queue.append(nxt)
+        res = (calls, objs)
+        trans_cache[start] = res
+        return res
+
+    scopes: dict[str, tuple[frozenset[str], frozenset[str]]] = {}
+    for rel, _ in file_list:
+        calls, objs = _reachable_from(rel)
+        ctx = header_context.get(rel)
+        if ctx:
+            calls = set(calls)
+            objs = set(objs)
+            for h in ctx:
+                calls.update(own_call.get(h, ()))
+                objs.update(own_obj.get(h, ()))
+                h_calls, h_objs = _reachable_from(h)
+                calls.update(h_calls)
+                objs.update(h_objs)
+        scopes[rel] = (frozenset(calls), frozenset(objs))
+    return scopes
+
+
 def find_c_macro_uses(
     safe_code: str,
     call_macros: frozenset[str],
     obj_macros: frozenset[str],
+    file_events: list[tuple[int, bool, str, bool]] | None = None,
 ) -> list[tuple[int, str]]:
     """Find `(offset, macro_name)` for every macro use in literal- and directive-shielded C/C++ code.
 
-    - Call-form `NAME(` matches against `call_macros` (any repo/file `#define`).
-    - Bare `NAME` (not followed by `(`) matches against `obj_macros` (ALL_CAPS object-like `#define`).
+    - Call-form `NAME(` matches against active `call_macros`.
+    - Bare `NAME` (not followed by `(`) matches against active `obj_macros` (ALL_CAPS object-like).
+    - When `file_events` (from `extract_c_define_events`) is provided, file-local `#define` and
+      `#undef` directives are applied in source-offset order on top of the included sets.
     """
-    if not call_macros and not obj_macros:
+    if not call_macros and not obj_macros and not file_events:
         return []
     uses: list[tuple[int, str]] = []
+    if not file_events:
+        for m in _IDENT_CALL_RE.finditer(safe_code):
+            name = m.group(1)
+            if m.group(2) is not None:
+                if name in call_macros:
+                    uses.append((m.start(1), name))
+            elif name in obj_macros:
+                uses.append((m.start(1), name))
+        return uses
+
+    active_call: set[str] = set(call_macros)
+    active_obj: set[str] = set(obj_macros)
+    ev_idx = 0
+    ev_len = len(file_events)
     for m in _IDENT_CALL_RE.finditer(safe_code):
+        pos = m.start(1)
+        while ev_idx < ev_len and file_events[ev_idx][0] < pos:
+            _, is_def, ev_name, is_obj = file_events[ev_idx]
+            if is_def:
+                active_call.add(ev_name)
+                if is_obj:
+                    active_obj.add(ev_name)
+            else:
+                active_call.discard(ev_name)
+                active_obj.discard(ev_name)
+            ev_idx += 1
         name = m.group(1)
         if m.group(2) is not None:
-            if name in call_macros:
-                uses.append((m.start(1), name))
-        elif name in obj_macros:
-            uses.append((m.start(1), name))
+            if name in active_call:
+                uses.append((pos, name))
+        elif name in active_obj:
+            uses.append((pos, name))
     return uses
 
 

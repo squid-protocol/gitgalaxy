@@ -3065,16 +3065,22 @@ def set_c_repo_macro_calls(table: dict[str, frozenset[str]]) -> None:
     _C_REPO_MACRO_CALLS = dict(table)
 
 
-# #11876: repo-wide C/C++ `#define` names (all call-form macro names, and ALL_CAPS object-like macro names).
+# #11876: repo-wide and per-file include-scoped C/C++ `#define` tables.
 _C_REPO_CALL_MACROS: frozenset[str] = frozenset()
 _C_REPO_OBJ_MACROS: frozenset[str] = frozenset()
+_C_REPO_FILE_DEFINES: dict[str, tuple[frozenset[str], frozenset[str]]] = {}
 
 
-def set_c_repo_defines(call_macros: frozenset[str] | set[str], obj_macros: frozenset[str] | set[str]) -> None:
-    """#11876: install the scan's repo-wide C/C++ `#define` tables in this (worker) process."""
-    global _C_REPO_CALL_MACROS, _C_REPO_OBJ_MACROS
+def set_c_repo_defines(
+    call_macros: frozenset[str] | set[str],
+    obj_macros: frozenset[str] | set[str],
+    file_defines: dict[str, tuple[frozenset[str], frozenset[str]]] | None = None,
+) -> None:
+    """#11876: install the scan's C/C++ `#define` tables in this (worker) process."""
+    global _C_REPO_CALL_MACROS, _C_REPO_OBJ_MACROS, _C_REPO_FILE_DEFINES
     _C_REPO_CALL_MACROS = frozenset(call_macros)
     _C_REPO_OBJ_MACROS = frozenset(obj_macros)
+    _C_REPO_FILE_DEFINES = dict(file_defines) if file_defines else {}
 
 
 # C function-generator macros whose `#define` body contains complete `{ ... }` function definitions with `##` token
@@ -7450,6 +7456,7 @@ class StructuralExtractor:
         self._c_local_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_segment_macro_uses: list[tuple[list[int], list[str]]] = []
         self._c_macro_use_count: int = 0
+        self._c_source_path: str = ""
         self._jsx_components: frozenset[str] = frozenset()  # #10124: names a JSX tag may call, per JS/TS file
         # #10124: the language of the segment being sliced; a JS/TS segment in a host file (`<script>` in html)
         # reads JS call forms although the host is the primary language
@@ -9967,17 +9974,23 @@ class StructuralExtractor:
             counts["indent_tabs"] += len(_INDENT_TABS_PATTERN.findall(seg_code))
             counts["indent_spaces"] += len(_INDENT_SPACES_PATTERN.findall(seg_code))
             # #11876: C/C++ macro uses (function-like calls and ALL_CAPS object-like macros)
-            # counted into `macros` alongside directives, on literal- and directive-shielded code
+            # scoped to `#include`-reachable headers and ordered `#define`/`#undef` directives,
+            # counted into `macros` alongside directives on literal- and directive-shielded code
             # without blanking unset-toggle branches.
             if seg_lang in ("c", "cpp"):
-                from gitgalaxy.core.c_macros import extract_c_defines, find_c_macro_uses
+                from gitgalaxy.core.c_macros import extract_c_define_events, find_c_macro_uses
 
-                file_call_macros, file_obj_macros, _ = extract_c_defines(seg_code)
-                call_macros = _C_REPO_CALL_MACROS | file_call_macros
-                obj_macros = _C_REPO_OBJ_MACROS | file_obj_macros
-                if call_macros or obj_macros:
+                if self._c_source_path and _C_REPO_FILE_DEFINES:
+                    inc_call, inc_obj = _C_REPO_FILE_DEFINES.get(
+                        self._c_source_path, (frozenset(), frozenset())
+                    )
+                else:
+                    inc_call = _C_REPO_CALL_MACROS
+                    inc_obj = _C_REPO_OBJ_MACROS
+                file_events = extract_c_define_events(seg_code)
+                if inc_call or inc_obj or file_events:
                     safe_macro_code = self._build_brace_safe_stream(seg_code, seg_lang, blank_directives=True)
-                    macro_uses = find_c_macro_uses(safe_macro_code, call_macros, obj_macros)
+                    macro_uses = find_c_macro_uses(safe_macro_code, inc_call, inc_obj, file_events=file_events)
                 else:
                     macro_uses = []
                 if macro_uses:

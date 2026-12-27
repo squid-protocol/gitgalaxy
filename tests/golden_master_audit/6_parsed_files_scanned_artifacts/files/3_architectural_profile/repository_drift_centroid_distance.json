@@ -533,9 +533,9 @@
       "c/cpython/compile.c": 4.494,
       "c/cpython/dictobject.c": 9.868,
       "c/cpython/frameobject.c": 6.593,
-      "c/cpython/gc.c": 6.323,
+      "c/cpython/gc.c": 6.32,
       "c/cpython/object.c": 6.663,
-      "c/cpython/typeobject.c": 8.372
+      "c/cpython/typeobject.c": 8.371
     },
     "c/doom": {
       "c/doom/LICENSE.TXT": 0.0,
@@ -545,11 +545,11 @@
       "c/doom/i_system.c": 6.015,
       "c/doom/m_fixed.c": 6.396,
       "c/doom/m_fixed.h": 4.579,
-      "c/doom/p_mobj.c": 7.581,
+      "c/doom/p_mobj.c": 7.488,
       "c/doom/p_mobj.h": 3.336,
-      "c/doom/r_bsp.c": 8.159,
+      "c/doom/r_bsp.c": 8.152,
       "c/doom/r_defs.h": 3.795,
-      "c/doom/w_wad.c": 6.174,
+      "c/doom/w_wad.c": 6.153,
       "c/doom/z_zone.c": 6.356
     },
     "c/freebsd_openpam": {
@@ -559,20 +559,20 @@
       "c/micropython/compile.c": 6.259,
       "c/micropython/compile.h": 5.668,
       "c/micropython/emitnative.c": 7.338,
-      "c/micropython/gc.c": 6.988,
+      "c/micropython/gc.c": 6.983,
       "c/micropython/gc.h": 4.779,
       "c/micropython/modmachine.c": 6.553,
       "c/micropython/modmachine.h": 5.147,
-      "c/micropython/objtype.c": 7.585,
+      "c/micropython/objtype.c": 7.57,
       "c/micropython/objtype.h": 4.909,
-      "c/micropython/vfs.c": 6.92,
+      "c/micropython/vfs.c": 6.765,
       "c/micropython/vfs.h": 4.431,
-      "c/micropython/vm.c": 6.071
+      "c/micropython/vm.c": 6.07
     },
     "c/sqlite": {
       "c/sqlite/LICENSE.md": 0.0,
       "c/sqlite/README.md": 0.0,
-      "c/sqlite/lemon.c": 8.056,
+      "c/sqlite/lemon.c": 8.054,
       "c/sqlite/parse.y": 8.968
     },
     "cobol": {
@@ -1172,7 +1172,7 @@
     "cobol/gnucobol_internals": {
       "cobol/gnucobol_internals/COPYING": 0.0,
       "cobol/gnucobol_internals/codegen.c": 8.424,
-      "cobol/gnucobol_internals/fileio.c": 8.206,
+      "cobol/gnucobol_internals/fileio.c": 8.202,
       "cobol/gnucobol_internals/numeric.c": 6.209,
       "cobol/gnucobol_internals/parser.y": 8.849,
       "cobol/gnucobol_internals/scanner.l": 8.936,
@@ -1217,22 +1217,22 @@
       "cpp/godot/AUTHORS.md": 0.0,
       "cpp/godot/DONORS.md": 0.0,
       "cpp/godot/LICENSE.txt": 0.0,
-      "cpp/godot/editor_node.cpp": 8.619,
-      "cpp/godot/editor_node.h": 6.399,
-      "cpp/godot/gdscript_vm.cpp": 9.644,
-      "cpp/godot/main.cpp": 5.891,
+      "cpp/godot/editor_node.cpp": 8.617,
+      "cpp/godot/editor_node.h": 6.405,
+      "cpp/godot/gdscript_vm.cpp": 9.643,
+      "cpp/godot/main.cpp": 5.887,
       "cpp/godot/main.h": 3.87,
-      "cpp/godot/node.cpp": 9.796,
-      "cpp/godot/node.h": 7.536,
+      "cpp/godot/node.cpp": 9.762,
+      "cpp/godot/node.h": 7.534,
       "cpp/godot/object.cpp": 8.074,
       "cpp/godot/object.h": 7.354,
       "cpp/godot/rendering_server_default.cpp": 8.409,
-      "cpp/godot/rendering_server_default.h": 7.028,
+      "cpp/godot/rendering_server_default.h": 7.026,
       "cpp/godot/variant.cpp": 8.688,
       "cpp/godot/variant.h": 7.821
     },
     "cpp/mlir": {
-      "cpp/mlir/flatbuffer_export.cc": 7.27,
+      "cpp/mlir/flatbuffer_export.cc": 7.274,
       "cpp/mlir/glob_lit_test.bzl": 6.201,
       "cpp/mlir/mlir_bridge_rollout_policy.cc": 7.165,
       "cpp/mlir/mlir_graph_optimization_pass.cc": 7.814,
@@ -3189,7 +3189,7 @@
     },
     "objective-c/worldwideweb": {
       "objective-c/worldwideweb/Anchor.m": 7.11,
-      "objective-c/worldwideweb/HText.c": 6.608,
+      "objective-c/worldwideweb/HText.c": 6.559,
       "objective-c/worldwideweb/HyperManager.m": 6.796,
       "objective-c/worldwideweb/HyperText.h": 7.973,
       "objective-c/worldwideweb/HyperText.m": 7.647,
@@ -4177,7 +4177,7 @@
     "scheme/racket": {
       "scheme/racket/LICENSE.txt": 0.0,
       "scheme/racket/cpnanopass.ss": 7.263,
-      "scheme/racket/eval.c": 6.836,
+      "scheme/racket/eval.c": 6.835,
       "scheme/racket/fun.c": 7.711,
       "scheme/racket/io.ss": 6.509,
       "scheme/racket/schemify.rkt": 6.181,

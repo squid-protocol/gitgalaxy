@@ -15,6 +15,8 @@ import pytest
 
 from gitgalaxy.core.c_macros import (
     c_repo_defines,
+    c_repo_macro_scopes,
+    extract_c_define_events,
     extract_c_defines,
     extract_c_preproc_guards,
     find_c_macro_uses,
@@ -370,3 +372,67 @@ def test_xmacro_header_not_excluded_by_packed_payload_guard(tmp_path: Path) -> N
         assert "vmops.h" not in excluded
     finally:
         con.close()
+
+
+def test_include_scoping_and_undef(tmp_path: Path) -> None:
+    """Macros are scoped to `#include`-reachable headers and respect `#define`/`#undef` order."""
+    repo = tmp_path / "repo"
+    out = tmp_path / "out"
+    repo.mkdir()
+    out.mkdir()
+    (repo / "base.h").write_text("#define BASE_VAL 10\n#define WRAP(x) ((x) + 1)\n", encoding="utf-8")
+    (repo / "mid.h").write_text('#include "base.h"\n#define MID_VAL 20\n', encoding="utf-8")
+    (repo / "unrelated.h").write_text("#define LEAKED_FLAG 99\n#define OTHER_CALL(x) (x)\n", encoding="utf-8")
+    (repo / "main.c").write_text(
+        '#include "mid.h"\n'
+        "int uses_transitive(int x) {\n"
+        "    int LEAKED_FLAG = 1;\n"
+        "    return WRAP(x) + BASE_VAL + MID_VAL + LEAKED_FLAG;\n"
+        "}\n"
+        "#define TMP(x) ((x) * 2)\n"
+        "int before_undef(int x) { return TMP(x); }\n"
+        "#undef TMP\n"
+        "int after_undef(int x) { return TMP(x); }\n"
+        "#define TMP(x) ((x) * 3)\n"
+        "int after_redef(int x) { return TMP(x); }\n",
+        encoding="utf-8",
+    )
+
+    con = _scan_dir(repo, out)
+    try:
+        funcs = {
+            row[0]: json.loads(row[1]) if row[1] else []
+            for row in con.execute("SELECT func_name, macros_used FROM function_data")
+        }
+        # Transitive includes visible; unrelated header's LEAKED_FLAG must NOT leak.
+        assert funcs["uses_transitive"] == ["WRAP", "BASE_VAL", "MID_VAL"]
+        assert "LEAKED_FLAG" not in funcs["uses_transitive"]
+        # #undef deactivates TMP until re-defined.
+        assert funcs["before_undef"] == ["TMP"]
+        assert funcs["after_undef"] == []
+        assert funcs["after_redef"] == ["TMP"]
+    finally:
+        con.close()
+
+
+def test_c_repo_macro_scopes_cycles_and_events() -> None:
+    """Include cycles terminate cleanly and file-local #define order is respected."""
+    scopes = c_repo_macro_scopes(
+        [
+            ("a.h", '#include "b.h"\n#define FROM_A 1\n'),
+            ("b.h", '#include "a.h"\n#define FROM_B 2\n'),
+            ("c.c", "int f(void) { return FROM_A + FROM_B; }\n"),
+        ]
+    )
+    assert "FROM_B" in scopes["a.h"][1]
+    assert "FROM_A" in scopes["b.h"][1]
+    assert scopes["c.c"] == (frozenset(), frozenset())
+
+    code = "int x = LATE_M;\n#define LATE_M 1\nint y = LATE_M;\n#undef LATE_M\nint z = LATE_M;\n"
+    events = extract_c_define_events(code)
+    # Directive-blanked stream (same length/offsets as code, matching detector.py).
+    safe = "\n".join(" " * len(ln) if ln.startswith("#") else ln for ln in code.splitlines()) + "\n"
+    uses = find_c_macro_uses(safe, frozenset(), frozenset(), file_events=events)
+    assert [nm for _, nm in uses] == ["LATE_M"]
+    assert uses[0][0] > code.index("#define LATE_M")
+    assert uses[0][0] < code.index("#undef LATE_M")

@@ -3790,7 +3790,7 @@ expect = ["plant.ts:<module> -> pump.ts:Pump", "app.ts:main -> pump.ts:run"]
 id = "CALL-TS-289"
 kind = "call"
 title = "a method on an imported instance"
-shape = "call:dotted-attribute"
+shape = "call:attribute"
 status = "supported"
 expect = ["plant.ts:<module> -> pump.ts:Pump", "app.ts:main -> pump.ts:run"]
 [case.files]

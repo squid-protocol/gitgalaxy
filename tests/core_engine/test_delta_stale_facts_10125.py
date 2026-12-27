@@ -150,6 +150,7 @@ def test_stale_paths_are_the_files_of_a_language_saved_at_an_older_version(scans
     assert set(_stale(db)) == everything
 
 
+@pytest.mark.slow(reason="two whole scans in subprocesses (a full one and a delta), about 7 s each")
 def test_delta_from_an_older_save_equals_a_full_scan(scans):
     root, cfg, tmp = scans["root"], scans["cfg"], scans["tmp"]
     full_db = _scan(root, tmp / "full", cfg)

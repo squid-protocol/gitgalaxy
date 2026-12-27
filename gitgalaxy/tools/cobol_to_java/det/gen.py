@@ -2023,6 +2023,76 @@ class Gen:
             top = top.parent
         return e.refmod is None and top.name == "DFHEIBLK" and it.category == "NUMERIC" and self.never_written(it)
 
+    def rel_part(self, jop: str, a: Any, b: Any) -> str | None:
+        """#10822: a relation with a reference modification of a typed item on either side, made from its value
+        (typed_part) so the item stays typed, or None (not one, or a comparand that needs the item's bytes). The part
+        is alphanumeric, so the comparison is nonnumeric: the shorter operand is padded with spaces."""
+        part = self.typed_part(a) if isinstance(a, E.Ref) else None
+        if part is None:
+            part = self.typed_part(b) if isinstance(b, E.Ref) else None
+            if part is None:
+                return None
+            a, b, jop = b, a, {"==": "==", ">": "<", "<": ">", ">=": "<=", "<=": ">="}[jop]
+        text = part[0]
+        length = a.refmod[1]
+        if all(isinstance(x, E.Lit) for x in a.refmod if x is not None):
+            size = part[1].size if part[2] == "X" else part[1].digits
+            n = int(length.value) if length is not None else size - int(a.refmod[0].value) + 1
+        else:
+            n = None  # known only at run time
+        if isinstance(b, (E.Lit, E.Fig)):
+            if (isinstance(b, E.Lit) and isinstance(b.value, Decimal)) or (isinstance(b, E.Fig) and b.hex):
+                return None
+            c = self.coll(jop, a)
+            if isinstance(b, E.Lit):
+                if n is not None and isinstance(b.value, (str, bytes)) and len(b.value) <= n:
+                    other = self.lift_text(b, n)
+                elif isinstance(b.value, str):
+                    other = jstr(b.value)
+                else:
+                    return None
+            elif n is not None:
+                other = self.lift_text(b, n)
+            elif b.kind == "ALL" and len(b.all_literal or " ") != 1:
+                return None
+            else:
+                ch = (b.all_literal or " ") if b.kind == "ALL" else str(self.fig_char(b.kind))
+                other = jstr(ch) if ch == " " else f"{jstr(ch)}.repeat({text}.length())"
+            fits = isinstance(b, E.Fig) or (n is not None and isinstance(b.value, (str, bytes)) and len(b.value) <= n)
+            if jop == "==" and not c and n is not None and fits:
+                return f"{text}.equals({other})"
+            return f"Cobol.compareText({text}, {other}, CS{c}) {jop} 0"
+        lb, pb = self.lift(b), self.typed_part(b) if isinstance(b, E.Ref) else None
+        if pb is not None or (lb and lb[0] == "X"):
+            c = self.coll(jop, a, b)
+            return f"Cobol.compareText({text}, {pb[0] if pb is not None else lb[1]}, CS{c}) {jop} 0"
+        if lb:
+            return None
+        if isinstance(b, E.Ref):
+            c = self.coll(jop, a, b)
+            self.digits_as_text(a, b)
+            if self.is_numeric(b) and b.refmod is None and not _unsigned_zoned(self.resolve(b)):
+                return None
+            flipped = {"==": "==", ">": "<", "<": ">", ">=": "<=", "<=": ">="}[jop]
+            return f"Cobol.compare({self.field_expr(b)}, {text}, CS{c}) {flipped} 0"
+        if isinstance(b, E.Func):
+            c = self.coll(jop, a)
+            return f"Cobol.compareText({text}, {self.text(b)}, CS{c}) {jop} 0"
+        return None
+
+    def typed_class(self, c: E.ClassCond) -> str | None:
+        """#10822: a NUMERIC / ALPHABETIC test of a typed text item, or of a part of a typed item, on the characters
+        its value holds (what Cobol.isNumeric / letters read of the same bytes), or None (not one)."""
+        e = c.operand
+        if not isinstance(e, E.Ref) or e.subscripts:
+            return None
+        text = self.typed_part(e) if e.refmod is not None else self.typed_text(e)
+        if text is None or (e.refmod is None and text[2] != "X"):
+            return None
+        chars = {"NUMERIC": "0-9", "ALPHABETIC": " A-Za-z", "ALPHABETIC-UPPER": " A-Z",
+                 "ALPHABETIC-LOWER": " a-z"}[c.kind]  # fmt: skip
+        return f"{text[0]}.matches({jstr(f'[{chars}]+')})"
+
     def rel_lifted(self, jop: str, a, b) -> str | None:
         """A relation with a lifted item on either side, or None (not one)."""
         la, lb = self.lift(a), self.lift(b)
@@ -2336,7 +2406,7 @@ class Gen:
                     raise Untranslatable("class condition on an expression")
                 fn = {"NUMERIC": "isNumeric", "ALPHABETIC": "isAlphabetic", "ALPHABETIC-UPPER": "isAlphabeticUpper",
                       "ALPHABETIC-LOWER": "isAlphabeticLower"}[c.kind]  # fmt: skip
-                t = f"Cobol.{fn}({self.field_expr(c.operand)}, CS)"
+                t = self.typed_class(c) or f"Cobol.{fn}({self.field_expr(c.operand)}, CS)"
             return f"!({t})" if c.negated else t
         if isinstance(c, E.Rel):
             if isinstance(c.left, E.AddrOf):
@@ -2485,7 +2555,9 @@ class Gen:
         jop = {"=": "==", ">": ">", "<": "<", ">=": ">=", "<=": "<="}[op]
         if self.has_float(a) or self.has_float(b):
             return self.rel_float(jop, a, b)
-        lifted = self.rel_lifted(jop, a, b)
+        lifted = self.rel_part(jop, a, b)
+        if lifted is None:
+            lifted = self.rel_lifted(jop, a, b)
         if lifted is not None:
             return lifted
         # numeric comparison when both sides are numeric (or one is ZERO against a number)

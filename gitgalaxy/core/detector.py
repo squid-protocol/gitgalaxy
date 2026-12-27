@@ -15,6 +15,7 @@
 # galaxyscope:ignore sec_high_risk_execution
 
 import bisect
+import collections
 import functools
 import logging
 import math
@@ -5690,6 +5691,11 @@ _TS_JS_PROPERTY_LITERAL = re.compile(
 )
 # `module.exports = exports.default = {`: a chain that starts at the module hands it the literal
 _TS_JS_CJS_CHAINED = re.compile(r"module\.exports[ \t]{0,40}=\s{0,40}[A-Za-z_$][\w$]{0,80}\Z")
+# #11127: the object a `.key = {` literal is assigned into, and every `x.key =` (a nested literal can be replaced)
+_TS_JS_HOLDER = re.compile(r"(?<![.\w$])(module\.exports|exports|[A-Za-z_$][\w$]{0,80})[ \t]{0,40}\Z")
+_TS_JS_PROPERTY_ASSIGN = re.compile(
+    r"(?<![\w$])([A-Za-z_$][\w$]*)[ \t]{0,40}\.[ \t]{0,40}([A-Za-z_$][\w$]*)[ \t]{0,40}=(?![=>])"
+)
 _TS_JS_CJS_ASSIGN = re.compile(r"(?<![.\w$])module[ \t]{0,40}\.[ \t]{0,40}exports[ \t]{0,40}=(?![=>])")
 _TS_JS_DECL_BEFORE = re.compile(r"(?<![.\w$])(?:const|let|var|function|class)\s+(?:\*\s*)?$")
 _TS_JS_PATTERN_BEFORE = re.compile(r"(?<![.\w$])(?:import|const|let|var)(?![\w$])[^;=]*$")
@@ -5777,6 +5783,64 @@ class _TsJsObjectOwners:
             self.words.setdefault(m.group(), []).append(m.start())
         self.sound: dict[str, bool] = {}
         self.spread: dict[int, bool] = {}  # per literal: read once, however many members it has
+        self.paths: dict[int, str | None] = {}  # per held literal: `api.jobs`
+        self.assigned = collections.Counter((m.group(1), m.group(2)) for m in _TS_JS_PROPERTY_ASSIGN.finditer(safe))
+
+    def _spreads(self, brace: int) -> bool:
+        if brace not in self.spread:
+            self.spread[brace] = "..." in _depth_zero(self.safe[brace + 1 : self.closes.get(brace, brace + 1)])
+        return self.spread[brace]
+
+    def _root(self, brace: int) -> str | None:
+        """The name an importer or this file reaches the literal at `brace` by: its own, or `outer.key`."""
+        name = self.literals.get(brace)
+        if name is None:
+            return self.paths.get(brace)
+        if self._spreads(brace) or (brace not in self.default_literals and not self._bound_once(name)):
+            return None
+        return name
+
+    def _holder_of(self, held: "re.Match[str]", brace: int) -> str | None:
+        """#11127: what holds the key `held` puts the literal at `brace` under: a literal's path, or None."""
+        if held.group("key"):
+            outer = self._enclosing(brace)
+            if outer < 0 or self._spreads(outer):
+                return None
+            root = self._root(outer)
+            return root if root and not self.assigned[(root.rsplit(".", 1)[-1], held.group("key"))] else None
+        before = _TS_JS_HOLDER.search(self.safe, max(0, held.start() - 100), held.start())
+        name = before.group(1) if before else None
+        if name is None or self.assigned[(name.rsplit(".", 1)[-1], held.group("prop"))] != 1:
+            return None
+        if name in ("exports", "module.exports"):
+            return None if _TS_JS_CJS_ASSIGN.search(self.safe) else "="
+        return name if name in self.literals.values() and self._bound_once(name) else None
+
+    def _held_key(self, brace: int) -> "re.Match[str] | None":
+        held = _TS_JS_PROPERTY_LITERAL.search(self.safe, max(0, brace - 200), brace)
+        if held and _TS_JS_CJS_CHAINED.search(self.safe, max(0, held.start() - 160), held.start()):
+            return None
+        return held
+
+    def _held_owner(self, brace: int) -> str | None:
+        """#11127: `.api.jobs` for the literal `{ jobs: {` of `const api`, `.jobs` when nothing says what holds it,
+        None when no key holds the literal. Outermost first, so a deep nest costs one pass and no recursion."""
+        chain: list[tuple[int, re.Match[str]]] = []
+        at = brace
+        while at >= 0 and at not in self.literals and at not in self.paths and len(chain) < 8:
+            held = self._held_key(at)
+            if not held:
+                break
+            chain.append((at, held))
+            at = self._enclosing(at) if held.group("key") else -1
+        for inner, held in reversed(chain):
+            holder = self._holder_of(held, inner)
+            self.paths[inner] = f"{holder}.{held.group('prop') or held.group('key')}" if holder else None
+        held = self._held_key(brace)
+        if not held:
+            return None
+        path = None if self._spreads(brace) else self.paths.get(brace)  # a spread may replace the member
+        return "." + (path or held.group("prop") or held.group("key"))
 
     def _enclosing(self, at: int) -> int:
         i = bisect.bisect_left(self.braces, at) - 1
@@ -5820,7 +5884,7 @@ class _TsJsObjectOwners:
 
     def shape(self, name_start: int, name_end: int) -> str:
         """`member:obj`, `member=>obj` (an arrow), or plain `member` when the object is unknown. A literal another
-        object holds under a key (`exports.math = {..}`) records `.math`, which no receiver name can equal."""
+        object holds under a key records its path (`.api.jobs`, `.=.math`, or `.math` alone), which no name equals."""
         safe = self.safe
         head_start = max(0, name_start - 200)
         owner = None
@@ -5832,14 +5896,11 @@ class _TsJsObjectOwners:
         elif _TS_JS_MEMBER_KEY_BEFORE.search(safe, head_start, name_start):
             brace = self._enclosing(name_start)
             owner = self.literals.get(brace)
-            if owner and brace not in self.spread:
-                self.spread[brace] = "..." in _depth_zero(safe[brace + 1 : self.closes.get(brace, brace + 1)])
-            if owner and self.spread[brace]:
+            if owner and self._spreads(brace):
                 owner = None  # a spread may replace the member
         if brace >= 0 and brace not in self.literals:
-            held = _TS_JS_PROPERTY_LITERAL.search(safe, max(0, brace - 200), brace)
-            if held and not _TS_JS_CJS_CHAINED.search(safe, max(0, held.start() - 160), held.start()):
-                owner = "." + (held.group("prop") or held.group("key"))
+            owner = self._held_owner(brace)
+            if owner:
                 return f"member=>{owner}" if _TS_JS_ARROW_VALUE.match(safe, name_end) else f"member:{owner}"
         # `default` is a keyword no file can rebind, so the export's own literal needs no binding check
         if not owner or (brace not in self.default_literals and not self._bound_once(owner)):
@@ -8403,7 +8464,6 @@ class StructuralExtractor:
             logic_density = round(total_signals / line_count, 3) if line_count > 0 else 0.0
 
             # --- NEW: INTRA-FILE ORPHAN & DUPLICATE DETECTOR ---
-            import collections
             import hashlib
 
             # #2727 retired the file-wide token counter that used to live here:

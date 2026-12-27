@@ -2569,6 +2569,11 @@ def _js_import_bindings(aliases: dict[str, str]) -> dict[str, list[tuple[str, st
     return out
 
 
+def _js_nested(bucket: _Bucket, path: str, root: str, chain: list[str]) -> list[_Definition]:
+    """#11127: the functions the literal `root.<chain>` of `path` holds (shape `member:.root.a`)."""
+    return bucket.members_of(path, ".".join(["", root, *chain]))
+
+
 def _js_instance_member(
     bucket: _Bucket, caller: _File, path: str, name: str, chain: list[str]
 ) -> list[_Definition] | None:
@@ -2629,8 +2634,13 @@ def _js_follow(
             return []  # re-exported from outside the repo
         if module:
             return _js_follow(bucket, caller, module, origin, chain, seen)
-        return [] if chain else bucket.members_of(path, origin)
-    held = [] if chain else bucket.members_of(path, name)
+        return _js_nested(bucket, path, origin, chain) if chain else bucket.members_of(path, origin)
+    held = _js_nested(bucket, path, name, chain) if chain else bucket.members_of(path, name)
+    if not held:
+        # `module.exports = { math: { add } }`, `exports.math = {..}`, or the object `module.exports = api` names
+        origin, module = caller.js_exports.get(path, {}).get("=", ("=", ""))
+        if module == "":
+            held = _js_nested(bucket, path, origin, [name, *chain])
     if held or name == "default":  # `export *` passes on no default
         return held
     return list(
@@ -3279,6 +3289,8 @@ def _resolve_one(
         # `this.run()` from a sibling member. The object's own member is the callee, whatever type `api` declares.
         obj = caller.this_object if qualifier == "this" else qualifier
         held = bucket.members_of(caller.path, obj) if obj else []
+        if not held and "." in qualifier and qualifier.split(".", 1)[0] not in caller.shadowed:
+            held = bucket.members_of(caller.path, "." + qualifier)  # #11127: `api.jobs.run()`
         if len(held) == 1:
             return "file", held[0]
         # before any repo-wide owner of the same name: the import says which object this is
@@ -4386,9 +4398,9 @@ def resolve_calls(
                 k[len("@local:") :] for k in func.get("calls_out_receiver_types") or {} if k.startswith("@local:")
             )
             shape = str(func.get("def_shape") or "")
-            caller.this_object = (
-                _object_of(shape) if shape.startswith("member:") and not _held_by_property(shape) else None
-            )
+            own_object = _object_of(shape) if shape.startswith("member:") else None
+            # #11127: a held literal answers `this` only where its whole path is known (`.api.jobs`, not `.jobs`)
+            caller.this_object = None if own_object and own_object.rfind(".") == 0 else own_object
             caller.singleton = shape.startswith(SINGLETON_NEW_SHAPE)
             caller.shadowed = local_heads  # before the return-type look-ups below, which resolve through it too
             if lang == "cpp" and cpp_class_fields and lineage:

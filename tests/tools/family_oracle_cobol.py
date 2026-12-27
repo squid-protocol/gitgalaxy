@@ -17,6 +17,12 @@ Readings (written before the first run; the contract is silent where noted):
   state_mutation  one per writing statement, by its verb (state_mutation contract, the `cobol` fallback row): MOVE, COMPUTE, ADD, SUBTRACT,
                 MULTIPLY, DIVIDE, SET, INITIALIZE, STRING, UNSTRING, INSPECT and EXEC CICS PUT CONTAINER. ACCEPT, READ INTO, a PERFORM
                 VARYING index and SQL's own SET are not in the contract's list.
+  pointers      a statement that takes or holds an address (#11125): `ADDRESS OF`, EXEC CICS ADDRESS, SET .. TO ENTRY, and the address-of
+                operands in a WHEN condition. Not the `WITH POINTER` phrase of STRING / UNSTRING (a character position) and not
+                `SET p TO NULL`. A `USAGE POINTER` declaration is DATA DIVISION, so no paragraph holds one. This is a text match inside
+                parser-given statements (literals removed), so it is less independent than the readings above.
+  immutability_locks  no paragraph-level form: `CONSTANT` is a DATA DIVISION entry. The family is read as 0 everywhere, so any engine
+                paragraph hit is an over-count.
   args          not scored: a paragraph has no parameters; USING belongs to the program's PROCEDURE DIVISION header.
 A statement the parser could not model (kind HOLE) still counts by its leading verb, so a hole does not hide an I/O verb. A program the parser
 refuses (national text, several programs, an unmodelled construct) indexes to nothing, and its functions are reported as unmatched.
@@ -37,6 +43,10 @@ _IO_VERBS = frozenset(
 _EXEC_IO = re.compile(
     r"EXEC\s+(?:SQL|DLI)\b|EXEC\s+CICS\s+(?:READ|WRITE|REWRITE|DELETE|UNLOCK|STARTBR|READNEXT|READPREV|ENDBR|RESETBR|READQ|WRITEQ|DELETEQ)\b",
     re.I,
+)
+_LITERAL = re.compile(r"'[^']*'|\"[^\"]*\"")
+_ADDRESS = re.compile(
+    r"(?<![\w-])(?:ADDRESS\s+OF|EXEC\s+CICS\s+ADDRESS)(?![\w-])|\A\s*SET\s.*?\sTO\s+ENTRY(?![\w-])", re.I | re.S
 )
 _PRINT_VERBS = frozenset({"DISPLAY", "EXHIBIT"})
 _WRITE_VERBS = frozenset(
@@ -64,6 +74,18 @@ FAMILIES: tuple[Family, ...] = (
         "writing statements by verb: MOVE, COMPUTE, ADD, SUBTRACT, MULTIPLY, DIVIDE, SET, INITIALIZE, STRING, UNSTRING, INSPECT, EXEC CICS PUT / MOVE CONTAINER",
         "state_mutation",
     ),
+    Family(
+        "state_pointers",
+        "pointers",
+        "statements that take or hold an address: ADDRESS OF, EXEC CICS ADDRESS, SET .. TO ENTRY (not the STRING / UNSTRING WITH POINTER phrase, not SET p TO NULL)",
+        "pointers",
+    ),
+    Family(
+        "def_freeze_hits",
+        "freeze",
+        "no paragraph-level form (CONSTANT is a DATA DIVISION entry), so any engine paragraph hit is an over-count",
+        "immutability_locks",
+    ),
 )
 
 
@@ -77,6 +99,19 @@ def _boolean_ops(obj: Any) -> int:
         return sum(_boolean_ops(getattr(obj, f.name)) for f in dataclasses.fields(obj))
     if isinstance(obj, (list, tuple)):
         return sum(_boolean_ops(x) for x in obj)
+    return 0
+
+
+def _address_refs(obj: Any) -> int:
+    """AddrOf nodes (`ADDRESS OF x`) anywhere inside a parsed condition."""
+    from gitgalaxy.tools.cobol_to_java.det import expr as E
+
+    if isinstance(obj, E.AddrOf):
+        return 1
+    if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
+        return sum(_address_refs(getattr(obj, f.name)) for f in dataclasses.fields(obj))
+    if isinstance(obj, (list, tuple)):
+        return sum(_address_refs(x) for x in obj)
     return 0
 
 
@@ -130,6 +165,8 @@ class CobolOracle:
                     add("mutation", verb)
                 elif kind == "EXEC" and _EXEC_WRITE.match(s.text or ""):
                     add("mutation", "EXEC CICS CONTAINER")
+                if _ADDRESS.search(_LITERAL.sub("''", s.text or "")):
+                    add("pointers", "address")
                 if kind == "IF":
                     add("branch", "IF")
                     add("short_circuit", "AND/OR", _boolean_ops(data.get("cond")))
@@ -137,6 +174,7 @@ class CobolOracle:
                     for conds, _ in s.whens:
                         add("branch", "WHEN")
                         add("short_circuit", "AND/OR", _boolean_ops(conds))
+                        add("pointers", "WHEN ADDRESS OF", _address_refs(conds))
                 elif kind == "PERFORM":
                     loop = data.get("until") or data.get("varying") or data.get("times")
                     if loop is not None:

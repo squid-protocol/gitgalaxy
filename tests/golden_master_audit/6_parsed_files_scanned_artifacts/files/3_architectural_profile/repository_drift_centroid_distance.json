@@ -615,8 +615,8 @@
       "cobol/CICS-Cobol/CBL0605v01GotoStatement.cbl": 6.6,
       "cobol/CICS-Cobol/CBL0701v01StatementInspect.cbl": 6.165,
       "cobol/CICS-Cobol/CBL0702v01InspectReplacing.cbl": 6.204,
-      "cobol/CICS-Cobol/CBL0703v01StatementString.cbl": 6.337,
-      "cobol/CICS-Cobol/CBL0704v01StatementNotString.cbl": 6.388,
+      "cobol/CICS-Cobol/CBL0703v01StatementString.cbl": 6.277,
+      "cobol/CICS-Cobol/CBL0704v01StatementNotString.cbl": 6.335,
       "cobol/CICS-Cobol/CBL0801v01TableOneDimention.cbl": 6.272,
       "cobol/CICS-Cobol/CBL0802v01TableTwoDimention.cbl": 6.13,
       "cobol/CICS-Cobol/CBL0803v01TableUseSubIndice.cbl": 6.362,
@@ -631,10 +631,10 @@
       "cobol/CICS-Cobol/CBL1001v01ManejoCICS.cbl": 5.417
     },
     "cobol/Z-SMS-Gateway": {
-      "cobol/Z-SMS-Gateway/BALANCE.cbl": 8.61,
-      "cobol/Z-SMS-Gateway/HISTORY.cbl": 7.432,
-      "cobol/Z-SMS-Gateway/MESSAGES.cbl": 7.092,
-      "cobol/Z-SMS-Gateway/SENDSMS.cbl": 5.084
+      "cobol/Z-SMS-Gateway/BALANCE.cbl": 8.746,
+      "cobol/Z-SMS-Gateway/HISTORY.cbl": 7.497,
+      "cobol/Z-SMS-Gateway/MESSAGES.cbl": 7.098,
+      "cobol/Z-SMS-Gateway/SENDSMS.cbl": 5.132
     },
     "cobol/aws-mainframe-modernization-carddemo": {
       "cobol/aws-mainframe-modernization-carddemo/CBACT01C.cbl": 6.884,
@@ -1179,7 +1179,7 @@
       "cobol/gnucobol_internals/syn_misc.at": 3.843
     },
     "cobol/zECS": {
-      "cobol/zECS/ECS001.cbl": 7.02,
+      "cobol/zECS/ECS001.cbl": 7.027,
       "cobol/zECS/ZECS000.cbl": 7.173,
       "cobol/zECS/ZECS003.cbl": 6.579,
       "cobol/zECS/ZECSPLT.cbl": 6.273,

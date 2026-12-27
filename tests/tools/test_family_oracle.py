@@ -770,7 +770,14 @@ def test_cobol_the_index_is_keyed_by_name_and_line_and_a_refusal_is_empty():
 def test_cobol_the_dispatch_and_families():
     oracle = fo.get_oracle("cobol")
     assert oracle is _cobol().get_oracle()
-    assert [f.rule for f in oracle.families] == ["branch", "debug_prints", "io", "state_mutation"]
+    assert [f.rule for f in oracle.families] == [
+        "branch",
+        "debug_prints",
+        "io",
+        "state_mutation",
+        "pointers",
+        "immutability_locks",
+    ]
 
 
 # #11125: the lock sites of `immutability_locks` in javascript, dart, php and python (the other languages' cases are in
@@ -1016,3 +1023,93 @@ def test_jcl_set_is_one_mutation_per_statement_within_a_step():
     )
     step = next(v for (name, _), v in oracle.index(jcl).items() if name == "S1")
     assert oracle.count(step)[0]["mutation"] == 2
+
+
+# #11125: `pointers` and `immutability_locks` for COBOL, and the `pointers` rule the reading exposed.
+_POINTERS = LANGUAGE_DEFINITIONS["cobol"]["rules"]["pointers"]
+
+
+def _paragraph(body: str) -> dict:
+    """#11125: the COBOL reader's counts for one paragraph."""
+    oracle = fo.get_oracle("cobol")
+    src = COBOL_HEAD + "       A-PARA.\n" + "".join(f"           {line}\n" for line in body.splitlines())
+    para = next((v for (name, _line), v in oracle.index(src).items() if name == "A-PARA"), None)
+    assert para is not None, "the paragraph was not indexed"
+    return oracle.count(para)[0]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "SET P TO ADDRESS OF X.",
+        "SET ADDRESS OF X TO P.",
+        "SET P TO ENTRY 'SUB1'.",
+        "EXEC CICS ADDRESS COMMAREA(P) END-EXEC.",
+        "IF ADDRESS OF X = NULL CONTINUE END-IF.",
+        "CALL 'SUB' USING BY VALUE ADDRESS OF X.",
+        "EVALUATE TRUE WHEN ADDRESS OF X = NULL CONTINUE END-EVALUATE.",
+    ],
+)
+def test_cobol_address_statements_are_read_and_counted_by_the_rule(body):
+    assert _paragraph(body)["pointers"] >= 1
+    assert _POINTERS.search(body)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "STRING A DELIMITED BY SIZE INTO B WITH POINTER WS-I END-STRING.",
+        "STRING A DELIMITED BY SIZE INTO B POINTER WS-I END-STRING.",
+        "UNSTRING A INTO B WITH POINTER WS-I END-UNSTRING.",
+        "MOVE WS-POINTER TO X.",
+        "MOVE CUST-ADDRESS OF CUSTREC TO Y.",
+        "SET WS-POINTER TO NULL.",
+        "MOVE 'ADDRESS OF THE CUSTOMER' TO Y.",
+    ],
+)
+def test_cobol_positions_names_null_and_prose_are_not_read(body):
+    assert _paragraph(body)["pointers"] == 0
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "01 P USAGE POINTER.",
+        "01 P USAGE IS POINTER VALUE NULL.",
+        "01 P POINTER.",
+        "05 P POINTER-32 SYNC.",
+        "05 P USAGE POINTER SYNCHRONIZED.",
+        "05 P USAGE IS POINTER TO T.",
+        "05 P USAGE POINTER OCCURS 4 TIMES.",
+        "01 F FUNCTION-POINTER.",
+        "01 Q PROCEDURE-POINTER VALUE NULL.",
+        "03 COMM-PCB-POINTER          POINTER.",
+    ],
+)
+def test_cobol_rule_counts_every_pointer_declaration_form(line):
+    assert len(_POINTERS.findall(line)) == 1
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "STRING A INTO B WITH POINTER WS-I",
+        "UNSTRING A INTO B POINTER I",
+        "WITH POINTER WS-PTR.",
+        "MOVE WS-POINTER TO X",
+        "SET COMM-PCB-POINTER TO NULL.",
+        "MOVE CUST-ADDRESS OF REC TO Y",
+        "MOVE POINTER-X TO Y",
+        "05 X PIC X(4) VALUE 'POINTER'.",
+    ],
+)
+def test_cobol_rule_ignores_positions_names_and_quoted_words(line):
+    assert not _POINTERS.search(line)
+
+
+def test_cobol_has_no_paragraph_level_lock():
+    assert _paragraph("MOVE 'NUMERIC CONSTANT SUBSCRIPT' TO X.")["freeze"] == 0
+
+
+def test_cobol_pointer_rule_is_linear():
+    assert_scales_linearly(lambda n: _POINTERS.findall("SET A B C " * n), 20000, 80000)

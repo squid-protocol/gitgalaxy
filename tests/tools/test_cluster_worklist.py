@@ -168,6 +168,12 @@ def test_the_list_names_the_cell_and_is_written_to_out(world, tmp_path):
     assert "No verdict was stated" in text
 
 
+def test_long_lines_are_shown_where_they_differ():
+    same = "x" * 80
+    before, after = cw.snippets(same + "OLD", same + "NEW")
+    assert before != after and before.startswith("...") and before.endswith("OLD")
+
+
 def test_no_ledger_is_an_error(world, capsys):
     assert cw.main(["--work", str(world["work"]), "--no-solver"]) == 1
     assert "fetch" in capsys.readouterr().err

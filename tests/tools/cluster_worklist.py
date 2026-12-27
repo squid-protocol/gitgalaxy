@@ -205,13 +205,22 @@ def worklist(
     return {"format": FORMAT, "totals": totals, "problems": problems, "cells": cells}
 
 
+def snippets(before: str, after: str, width: int = 60) -> tuple[str, str]:
+    """`width` characters of each side, starting near where they differ, so two long lines do not look the same."""
+    first = next((i for i, (a, b) in enumerate(zip(before, after)) if a != b), 0)
+    start = first - 20 if first >= width else 0
+    lead = "..." if start else ""
+    out = [(lead + text[start : start + width]).replace("|", "\\|") for text in (before, after)]
+    return out[0], out[1]
+
+
 def _table(cells: list[dict[str, Any]]) -> list[str]:
     lines = [
         "| cell | fix | auto | unmeasured | cases | estates | effort | issue | op | before | after |",
         "|---|---:|---:|---:|---:|---:|---|---|---|---|---|",
     ]
     for c in cells:
-        before, after = (c[k][:60].replace("|", "\\|") for k in ("before", "after"))
+        before, after = snippets(c["before"], c["after"])
         issue = f"#{c['issue']}" if c["issue"] else ""
         lines.append(
             f"| [{c['id']}] | {c['fix']} | {c['auto']} | {c['unmeasured']} | {c['case_count']} | {len(c['estates'])} | "
@@ -235,7 +244,9 @@ def render(doc: dict[str, Any], limit: int) -> str:
     scope = "- This measures survivor accounting (L5), not the mutation kill rate. Counts are re-measured and can grow."
     guess = "- Effort is a guess: `likely 1 PR` is one shape in several cases; `mixed` is a known mixed family or a "
     guess += "shape the facts only partly settle; `one case` has its fix survivors in a single case."
-    lines = ["# Survivor cell worklist", "", head, "", split, cells, regap, small, scope, guess]
+    stale = "- Not measured: the port's line moved since the mutation run (or the case did not translate), so no fact "
+    stale += "is read there. A fresh run re-measures them."
+    lines = ["# Survivor cell worklist", "", head, "", split, stale, cells, regap, small, scope, guess]
     if not doc.get("solver", True):
         lines.append("- Measured without z3: the solver facts are missing, so `auto` is an undercount.")
     lines += ["", f"## Attack order (top {limit} by `fix`)", "", *_table(doc["cells"][:limit])]

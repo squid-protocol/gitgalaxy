@@ -269,7 +269,7 @@ _TEMP = {**WHOLE, "writes": {"QTR.SRT010": {"step": "unload", "dd": "OUT", "dsn"
 def test_a_temporary_is_copied_out_as_the_job_ends_and_not_after():
     before, after = java_side.whole_job_java({"job": "OVR", "whole_job": _TEMP})
     key = java_side.job_step_key("QTR.SRT010")
-    assert f'keepTemporary("OVR", "&&WORK", "{key}");' in before
+    assert f'keepTemporary("OVR", "QTR.SRT010", "&&WORK", "{key}");' in before
     assert "keepWritten" not in after
     helpers = java_side.kept_at_end_java({"whole_job": _TEMP}, [])
     assert "registerJobExecutionListener" in helpers and '"_TEMP"' in helpers

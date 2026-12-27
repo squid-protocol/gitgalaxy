@@ -45,7 +45,7 @@ _CSHARP_WRAPPED_RECEIVERS = tuple(
     re.compile(_CSHARP_GROUP_OPEN + body + r"(?=\??\.[A-Za-z_])", re.M)
     for body in (
         rf"\([ \t]*\([ \t]*(?P<keep>{_CSHARP_TYPE_NAME})[ \t]*\)[ \t]*{_CSHARP_PATH}[ \t]*\)",
-        rf"\([ \t]*{_CSHARP_PATH}[ \t]+as[ \t]+(?P<keep>{_CSHARP_TYPE_NAME})[ \t]*\??[ \t]*\)",
+        rf"\([ \t]*{_CSHARP_PATH}[ \t]+as[ \t]+(?P<keep>{_CSHARP_TYPE_NAME})[ \t]*(?:\?[ \t]*)?\)",
         rf"\((?P<keep>[ \t]*new[ \t]+{_CSHARP_TYPE_NAME}[ \t]*\([^()\n]{{0,200}}\)[ \t]*)\)",
         rf"\([ \t]*(?P<keep>{_CSHARP_PATH})[ \t]*\)",
     )

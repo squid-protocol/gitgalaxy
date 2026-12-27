@@ -49,3 +49,7 @@ def test_other_parentheses_are_left_alone(line):
 
 def test_long_unclosed_receivers_are_linear():
     assert_cpu_below(lambda: REWRITE("= (" * 20000 + "((A)" * 20000 + "x" + " " * 20000), 1.0)
+
+
+def test_blank_run_before_an_unclosed_as_cast_is_linear():
+    assert_cpu_below(lambda: REWRITE("(n\tas\tA\t" + "\t" * 54773 + "s"), 1.0)

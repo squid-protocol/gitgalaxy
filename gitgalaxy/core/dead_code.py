@@ -11,7 +11,6 @@
 # ==============================================================================
 from __future__ import annotations
 
-import re
 from typing import Any
 
 from gitgalaxy.core.call_resolver import (
@@ -50,10 +49,24 @@ _RUNTIME_ENTRYPOINTS = frozenset(
     }
 )
 
-_TEST_PATH_RE = re.compile(
-    r"(?:^|/)(?:tests?|specs?|__tests__)/|(?:^|/)test_[^/]+$|_test\.[^/]+$|\.(?:test|spec)\.[^/]+$",
-    re.IGNORECASE,
-)
+_TEST_DIRS = frozenset({"test", "tests", "spec", "specs", "__tests__"})
+
+
+def _is_test_path(rel_path: str) -> bool:
+    """Return True if *rel_path* is in a test directory or uses a standard test filename."""
+    if not rel_path:
+        return False
+    parts = rel_path.lower().split("/")
+    if any(p in _TEST_DIRS for p in parts[:-1]):
+        return True
+    name = parts[-1]
+    if name.startswith("test_") and len(name) > 5:
+        return True
+    for marker in ("_test.", ".test.", ".spec."):
+        idx = name.find(marker)
+        if idx != -1 and idx + len(marker) < len(name):
+            return True
+    return False
 
 _TEST_FUNC_PREFIXES = ("test_", "Test", "Benchmark", "Example", "Fuzz")
 
@@ -105,7 +118,7 @@ def is_runtime_entrypoint(func: dict[str, Any], rel_path: str, lang_id: str) -> 
     if isinstance(hv, dict) and (hv.get("test", 0) or 0) > 0:
         return True
 
-    return bool(_TEST_PATH_RE.search(rel_path or "") and name.startswith(_TEST_FUNC_PREFIXES))
+    return bool(_is_test_path(rel_path or "") and name.startswith(_TEST_FUNC_PREFIXES))
 
 
 def _record_invoke(

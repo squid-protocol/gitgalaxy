@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "bc41c8639",
+  "commit": "a321796c2",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -173,16 +173,20 @@
         "BDLDGDG",
         "BDLDINC",
         "BDLDNITE",
+        "BDLDOUT",
         "BDLDOVR",
-        "BDLDSET"
+        "BDLDSET",
+        "BDLDSYS"
       ],
       "passing_cases": [
         "estate-job-bdldckj",
         "estate-job-bdldgdg",
         "estate-job-bdldinc",
         "estate-job-bdldnite",
+        "estate-job-bdldout",
         "estate-job-bdldovr",
-        "estate-job-bdldset"
+        "estate-job-bdldset",
+        "estate-job-bdldsys"
       ]
     },
     "example-health-apis": {
@@ -1171,6 +1175,23 @@
       "stopped": []
     },
     {
+      "case": "estate-job-bdldout",
+      "corpus": "estate-crucible",
+      "declared_jobs": [
+        "BDLDOUT"
+      ],
+      "steps": 2,
+      "steps_passed": 2,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "BDLDOUT"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
       "case": "estate-job-bdldovr",
       "corpus": "estate-crucible",
       "declared_jobs": [
@@ -1199,6 +1220,23 @@
       "passed": true,
       "proven_jobs": [
         "BDLDSET"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "estate-job-bdldsys",
+      "corpus": "estate-crucible",
+      "declared_jobs": [
+        "BDLDSYS"
+      ],
+      "steps": 2,
+      "steps_passed": 2,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "BDLDSYS"
       ],
       "failed_jobs": [],
       "not_reached": [],

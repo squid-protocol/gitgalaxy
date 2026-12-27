@@ -1,5 +1,5 @@
 {
- "commit": "f071f16e8",
+ "commit": "848cc120c",
  "components": {
   "capabilities": {
    "groups": [
@@ -901,17 +901,17 @@
      "closed": 39,
      "closed_caught": 7853,
      "closed_survived": 5564,
-     "equivalent": 5857,
-     "l5": 38,
+     "equivalent": 5893,
+     "l5": 37,
      "measured": 42,
      "mutants": 74588,
      "programs": 44,
      "raw_pct": 59.0,
-     "ready": 1,
+     "ready": 2,
      "sampled": 14331,
      "sampled_pct": 19.2,
      "survived": 5677,
-     "unreachable": 588
+     "unreachable": 595
     },
     "cics-async-api-credit-card-application-example": {
      "caught": 3319,
@@ -1040,17 +1040,17 @@
     "closed": 52,
     "closed_caught": 9434,
     "closed_survived": 7156,
-    "equivalent": 13572,
-    "l5": 51,
+    "equivalent": 13608,
+    "l5": 50,
     "measured": 92,
     "mutants": 137544,
     "programs": 158,
     "raw_pct": 48.7,
-    "ready": 1,
+    "ready": 2,
     "sampled": 39769,
     "sampled_pct": 28.9,
     "survived": 19909,
-    "unreachable": 1925
+    "unreachable": 1932
    }
   },
   "mutation": {
@@ -1366,7 +1366,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-27T18:41:35Z",
+  "as_of": "2026-12-27T18:56:07Z",
   "core": {
    "closed": 306,
    "open": 59,
@@ -1792,14 +1792,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 38,
+    "l5": 37,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 4,
-     "L5": 38
+     "L4": 5,
+     "L5": 37
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2703,14 +2703,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 51,
+   "l5": 50,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 102,
-    "L5": 51
+    "L4": 103,
+    "L5": 50
    },
    "netted": {
     "infeasible_netted": 503,

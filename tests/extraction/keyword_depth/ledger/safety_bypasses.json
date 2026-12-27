@@ -1,7 +1,489 @@
 {
  "family": "safety_bypasses",
  "child_issue": 12190,
- "taxonomy": null,
+ "taxonomy": {
+  "date": "2026-12-27",
+  "by": "churn worker for #12190",
+  "groups": {
+   "forced_unwrap": "a call or operator that takes the value out of an optional, result or nullable on the author's word",
+   "unchecked_cast": "a cast or assertion that asserts a type, or a non-null type, without the check deciding the outcome safely",
+   "reinterpret": "a call or cast that reads memory or a value as another type, or removes its const qualifier",
+   "check_off": "a block, call, attribute or directive that turns a language or runtime check off",
+   "escape_type": "a type that opts a value out of static checking",
+   "swallowed_error": "a construct that discards an error or exception",
+   "suppression": "a lint, compiler-warning or type-checker suppression directive"
+  }
+ },
  "rounds": [],
- "cells": {}
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.python.org/3/library/typing.html",
+      "https://docs.python.org/3/library/contextlib.html",
+      "https://docs.python.org/3/library/warnings.html",
+      "https://mypy.readthedocs.io/en/stable/common_issues.html",
+      "https://docs.astral.sh/ruff/linter/"
+     ],
+     "forms": {
+      "unchecked_cast": [
+       "typing.cast()"
+      ],
+      "check_off": [
+       "warnings.filterwarnings('ignore')",
+       "warnings.simplefilter('ignore')",
+       "@typing.no_type_check"
+      ],
+      "escape_type": [
+       "typing.Any"
+      ],
+      "swallowed_error": [
+       "except: pass",
+       "except Exception: pass",
+       "contextlib.suppress()"
+      ],
+      "suppression": [
+       "# type: ignore",
+       "# noqa"
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://eslint.org/docs/latest/use/configure/rules",
+      "https://www.typescriptlang.org/docs/handbook/intro-to-js-ts.html",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/catch",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode"
+     ],
+     "forms": {
+      "swallowed_error": [
+       "empty catch block",
+       "promise.catch(() => {})"
+      ],
+      "suppression": [
+       "// eslint-disable-next-line",
+       "/* eslint-disable */",
+       "// @ts-ignore",
+       "// @ts-nocheck"
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html",
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html",
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/reflect/AccessibleObject.html",
+      "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html"
+     ],
+     "forms": {
+      "forced_unwrap": [
+       "Optional.get()",
+       "Optional.orElseThrow() with no argument"
+      ],
+      "unchecked_cast": [
+       "unchecked conversion / cast to a generic type"
+      ],
+      "check_off": [
+       "setAccessible(true)",
+       "@SafeVarargs"
+      ],
+      "escape_type": [
+       "raw type"
+      ],
+      "swallowed_error": [
+       "empty catch block"
+      ],
+      "suppression": [
+       "@SuppressWarnings"
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://go.dev/ref/spec",
+      "https://pkg.go.dev/unsafe",
+      "https://pkg.go.dev/cmd/compile",
+      "https://go.dev/src/cmd/compile/internal/ir/node.go",
+      "https://go.dev/doc/effective_go",
+      "https://golangci-lint.run/docs/linters/false-positives/"
+     ],
+     "forms": {
+      "unchecked_cast": [
+       "single-value type assertion x.(T)"
+      ],
+      "reinterpret": [
+       "unsafe.Pointer conversion",
+       "unsafe.Slice",
+       "unsafe.String",
+       "unsafe.StringData / unsafe.SliceData",
+       "unsafe.Add"
+      ],
+      "check_off": [
+       "//go:nocheckptr",
+       "//go:linkname",
+       "//go:nosplit"
+      ],
+      "escape_type": [
+       "interface{} / any"
+      ],
+      "swallowed_error": [
+       "blank assignment of an error: _ = f()",
+       "v, _ := f()",
+       "recover() that drops the panic"
+      ],
+      "suppression": [
+       "//nolint"
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://doc.rust-lang.org/std/option/enum.Option.html",
+      "https://doc.rust-lang.org/std/result/enum.Result.html",
+      "https://doc.rust-lang.org/std/mem/fn.transmute.html",
+      "https://doc.rust-lang.org/std/primitive.slice.html",
+      "https://doc.rust-lang.org/std/primitive.pointer.html",
+      "https://doc.rust-lang.org/std/hint/fn.unreachable_unchecked.html",
+      "https://doc.rust-lang.org/reference/unsafe-keyword.html",
+      "https://doc.rust-lang.org/reference/attributes/diagnostics.html",
+      "https://doc.rust-lang.org/std/slice/fn.from_raw_parts.html",
+      "https://doc.rust-lang.org/std/mem/union.MaybeUninit.html"
+     ],
+     "forms": {
+      "forced_unwrap": [
+       ".unwrap()",
+       ".expect()",
+       ".unwrap_err()",
+       ".expect_err()",
+       ".unwrap_unchecked()"
+      ],
+      "reinterpret": [
+       "mem::transmute",
+       "slice::from_raw_parts",
+       ".cast::<T>() on a raw pointer",
+       "MaybeUninit::assume_init"
+      ],
+      "check_off": [
+       "unsafe block",
+       "unsafe fn / unsafe impl",
+       ".get_unchecked() / _mut",
+       "unreachable_unchecked()"
+      ],
+      "swallowed_error": [
+       "let _ = fallible()",
+       ".ok(); discarding a Result"
+      ],
+      "suppression": [
+       "#[allow(...)]",
+       "#![allow(...)]",
+       "#[expect(...)]"
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/null-forgiving",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/checked-and-unchecked",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/unsafe-code",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/preprocessor-directives",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/reference-types",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.unsafe",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/nullable-reference-types",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1.value",
+      "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.codeanalysis.suppressmessageattribute",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/exceptions/exception-handling"
+     ],
+     "forms": {
+      "forced_unwrap": [
+       "null-forgiving x!",
+       "Nullable<T>.Value"
+      ],
+      "reinterpret": [
+       "Unsafe.As",
+       "stackalloc / pointer cast in unsafe code"
+      ],
+      "check_off": [
+       "unsafe block or modifier",
+       "unchecked block or expression",
+       "#nullable disable",
+       "fixed statement"
+      ],
+      "escape_type": [
+       "dynamic"
+      ],
+      "swallowed_error": [
+       "empty catch block"
+      ],
+      "suppression": [
+       "#pragma warning disable",
+       "[SuppressMessage]"
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/language/reinterpret_cast",
+      "https://en.cppreference.com/w/cpp/language/const_cast",
+      "https://en.cppreference.com/w/cpp/language/static_cast",
+      "https://en.cppreference.com/w/cpp/language/explicit_cast",
+      "https://en.cppreference.com/w/cpp/numeric/bit_cast",
+      "https://en.cppreference.com/w/cpp/language/attributes",
+      "https://en.cppreference.com/w/cpp/language/try_catch",
+      "https://en.cppreference.com/w/cpp/language/catch",
+      "https://en.cppreference.com/w/cpp/utility/optional/operator*",
+      "https://en.cppreference.com/w/cpp/preprocessor/impl",
+      "https://gcc.gnu.org/onlinedocs/gcc/Diagnostic-Pragmas.html",
+      "https://clang.llvm.org/extra/clang-tidy/"
+     ],
+     "forms": {
+      "forced_unwrap": [
+       "std::optional operator* / operator-> without a test"
+      ],
+      "unchecked_cast": [
+       "static_cast downcast"
+      ],
+      "reinterpret": [
+       "reinterpret_cast",
+       "const_cast",
+       "std::bit_cast",
+       "C-style pointer cast (T*)x"
+      ],
+      "check_off": [
+       "[[maybe_unused]]"
+      ],
+      "swallowed_error": [
+       "catch (...) {}",
+       "(void) on a result"
+      ],
+      "suppression": [
+       "#pragma GCC diagnostic ignored",
+       "// NOLINT"
+      ]
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://en.cppreference.com/w/c/language/cast",
+      "https://en.cppreference.com/w/c/language/operator_member_access",
+      "https://gcc.gnu.org/onlinedocs/gcc/Diagnostic-Pragmas.html",
+      "https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html",
+      "https://clang.llvm.org/docs/AttributeReference.html",
+      "https://clang.llvm.org/extra/clang-tidy/"
+     ],
+     "forms": {
+      "reinterpret": [
+       "pointer cast (T *)x"
+      ],
+      "check_off": [
+       "__attribute__((no_sanitize(...)))",
+       "__attribute__((unused))"
+      ],
+      "swallowed_error": [
+       "(void) on a result"
+      ],
+      "suppression": [
+       "#pragma GCC diagnostic ignored",
+       "// NOLINT"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/syntax/exceptions_rdoc.html",
+      "https://docs.ruby-lang.org/en/master/syntax/control_expressions_rdoc.html",
+      "https://docs.ruby-lang.org/en/master/Object.html",
+      "https://docs.ruby-lang.org/en/master/BasicObject.html",
+      "https://docs.rubocop.org/rubocop/configuration.html",
+      "https://docs.rubocop.org/rubocop/usage/source_code_directives.html",
+      "https://sorbet.org/docs/static",
+      "https://sorbet.org/docs/type-assertions",
+      "https://sorbet.org/docs/troubleshooting"
+     ],
+     "forms": {
+      "forced_unwrap": [
+       "T.must"
+      ],
+      "unchecked_cast": [
+       "T.cast",
+       "T.unsafe"
+      ],
+      "check_off": [
+       "send to a private method",
+       "instance_variable_get / set"
+      ],
+      "escape_type": [
+       "T.untyped"
+      ],
+      "swallowed_error": [
+       "rescue modifier: x rescue nil",
+       "empty rescue clause"
+      ],
+      "suppression": [
+       "# rubocop:disable",
+       "# typed: ignore"
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://www.php.net/manual/en/language.operators.errorcontrol.php",
+      "https://www.php.net/manual/en/function.error-reporting.php",
+      "https://www.php.net/manual/en/reflectionproperty.setaccessible.php",
+      "https://www.php.net/manual/en/language.types.mixed.php",
+      "https://phpstan.org/user-guide/ignoring-errors",
+      "https://psalm.dev/docs/running_psalm/dealing_with_code_issues/"
+     ],
+     "forms": {
+      "check_off": [
+       "@ error-control operator",
+       "error_reporting(0)",
+       "setAccessible(true)"
+      ],
+      "escape_type": [
+       "mixed"
+      ],
+      "swallowed_error": [
+       "empty catch block"
+      ],
+      "suppression": [
+       "// @phpstan-ignore",
+       "@psalm-suppress"
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://kotlinlang.org/docs/null-safety.html",
+      "https://kotlinlang.org/docs/typecasts.html",
+      "https://kotlinlang.org/docs/properties.html",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-suppress/",
+      "https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/run-catching.html",
+      "https://kotlinlang.org/docs/java-interop.html",
+      "https://kotlinlang.org/docs/exceptions.html",
+      "https://kotlinlang.org/api/core/kotlin-reflect/kotlin.reflect.jvm/is-accessible.html"
+     ],
+     "forms": {
+      "forced_unwrap": [
+       "x!!"
+      ],
+      "unchecked_cast": [
+       "unsafe cast x as T"
+      ],
+      "check_off": [
+       "lateinit var",
+       "isAccessible = true"
+      ],
+      "escape_type": [
+       "platform / dynamic type"
+      ],
+      "swallowed_error": [
+       "empty catch block",
+       "runCatching with the result dropped"
+      ],
+      "suppression": [
+       "@Suppress"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/TheBasics.md",
+      "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/ErrorHandling.md",
+      "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/TypeCasting.md",
+      "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/AutomaticReferenceCounting.md",
+      "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/AdvancedOperators.md",
+      "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/ReferenceManual/Expressions.md",
+      "https://developer.apple.com/documentation/swift/unsafebitcast(_:to:)",
+      "https://realm.github.io/SwiftLint/"
+     ],
+     "forms": {
+      "forced_unwrap": [
+       "x! forced unwrap",
+       "implicitly unwrapped optional T!",
+       "try!"
+      ],
+      "unchecked_cast": [
+       "as!"
+      ],
+      "reinterpret": [
+       "unsafeBitCast"
+      ],
+      "check_off": [
+       "unowned(unsafe)",
+       "overflow operators &+ &- &*"
+      ],
+      "escape_type": [
+       "Any / AnyObject"
+      ],
+      "swallowed_error": [
+       "try? with the result dropped",
+       "empty catch block"
+      ],
+      "suppression": [
+       "// swiftlint:disable"
+      ]
+     }
+    }
+   }
+  }
+ }
 }

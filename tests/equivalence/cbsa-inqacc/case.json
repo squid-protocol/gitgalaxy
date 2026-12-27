@@ -397,6 +397,29 @@
      "resp": "PGMIDERR"
     }
    ]
+  },
+  {
+   "name": "fetch-fails-link-abndproc-pgmiderr",
+   "commarea": {
+    "INQACC-SCODE": "987654",
+    "INQACC-ACCNO": "4"
+   },
+   "why": "#12166: the FETCH fails and the LINK to ABNDPROC raises PGMIDERR: the HANDLE ABEND exit runs",
+   "sql_faults": [
+    {
+     "program": "INQACC",
+     "line": 431,
+     "sqlcode": -501,
+     "why": "refused (cursor state)"
+    }
+   ],
+   "faults": [
+    {
+     "cmd": "LINK",
+     "program": "ABNDPROC",
+     "resp": "PGMIDERR"
+    }
+   ]
   }
  ],
  "notes": "CBSA's inquire-account service (INQACC, LINKed by BNK1DAC / BNK1UAC with the INQACC copybook's COMMAREA). INQACC-ACCNO 99999999 reads the highest account of the program's own sort code (987654) with SELECT ... ORDER BY ACCOUNT_NUMBER DESC FETCH FIRST 1 ROW; any other number OPENs cursor ACC-CURSOR on the program's SORTCODE (not INQACC-SCODE) and INQACC-ACCNO, FETCHes once and CLOSEs. FETCH +100 initializes the output; any other non-zero SQLCODE (e.g. -305, a NULL date with no indicator) fills ABNDINFO from the clock and EIB, LINKs ABNDPROC (run in the same task: an ABNDFILE record) and ABENDs HRAC CANCEL. An ACCOUNT-TYPE of spaces or low-values gives INQACC-SUCCESS 'N', else the COMMAREA is filled (dates reformatted from Db2's ISO text to DDMMYYYY) and 'Y'. ACCOUNT has a unique index on (sort code, number), so the cursor never has more than one row. Both ACCOUNT and ABNDFILE are compared after every scenario. abndfile.bin is empty (the file starts with no records)."

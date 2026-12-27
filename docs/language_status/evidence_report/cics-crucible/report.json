@@ -462,6 +462,12 @@
     90,
     93
    ],
+   "carddemo-copaus0c-linked": [
+    3,
+    20,
+    4,
+    93
+   ],
    "carddemo-copaus1c": [
     15,
     15,
@@ -694,6 +700,12 @@
     16,
     16,
     96,
+    101
+   ],
+   "carddemo-tranlist-linked": [
+    3,
+    16,
+    4,
     101
    ],
    "carddemo-tranview": [
@@ -2081,6 +2093,18 @@
     1,
     2,
     2
+   ],
+   "est-bdld-sort-bdldgdg": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "est-bdld-sort-bdldnite": [
+    1,
+    1,
+    0,
+    0
    ],
    "est-bdld-sort-bdldset": [
     1,
@@ -6282,10 +6306,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "4786ecfea54005df48da4452fcc2019a28e9b2f0",
+   "sha": "f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
    "translator": {
     "files": 243,
-    "sha256": "f20cae54d503f24aac1b2d22b3f306e7bbc63f196d226cbb3f7be2d2f2542016"
+    "sha256": "f04c09342fea09d101fa1c5d8b13f282b5695fe6a12178ab42907c35d42502df"
    }
   },
   "sweeps": {}
@@ -6550,17 +6574,20 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 76,
-    "chosen": 140,
+    "accounted": 75,
+    "chosen": 138,
     "current": true,
-    "det_port": "raw 45% (61/137 caught; 140 of 765 mutants, seed 0); every survivor accounted for (76)",
-    "killed": 61,
+    "det_port": "raw 44% (60/135 caught; 138 of 773 mutants, seed 0); every survivor accounted for (75) (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "survivors"
+    ],
+    "killed": 60,
     "l5": true,
-    "mutants": 765,
+    "mutants": 773,
     "orphaned_gaps": [],
-    "score": 0.4453,
+    "score": 0.4444,
     "stale_inputs": [],
-    "survived": 76,
+    "survived": 75,
     "unaccounted": 0
    },
    "next": [],
@@ -7697,7 +7724,11 @@
     "accounted": 81,
     "chosen": 168,
     "current": true,
-    "det_port": "raw 50% (81/162 caught; 168 of 168 mutants, seed 0); every survivor accounted for (81)",
+    "det_port": "raw 50% (81/162 caught; 168 of 168 mutants, seed 0); every survivor accounted for (81) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 81,
     "l5": true,
     "mutants": 168,
@@ -8109,7 +8140,11 @@
     "accounted": 85,
     "chosen": 164,
     "current": true,
-    "det_port": "raw 47% (74/159 caught; 164 of 164 mutants, seed 0); every survivor accounted for (85)",
+    "det_port": "raw 47% (74/159 caught; 164 of 164 mutants, seed 0); every survivor accounted for (85) (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 74,
     "l5": true,
     "mutants": 164,
@@ -8951,7 +8986,11 @@
     "accounted": 23,
     "chosen": 128,
     "current": true,
-    "det_port": "raw 31% (39/127 caught; 128 of 747 mutants, seed 0); 65 of 88 survivors unaccounted",
+    "det_port": "raw 31% (39/127 caught; 128 of 747 mutants, seed 0); 65 of 88 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 39,
     "l5": false,
     "mutants": 747,
@@ -8962,7 +9001,7 @@
     "unaccounted": 65
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 31% (39/127 caught; 128 of 747 mutants, seed 0); 65 of 88 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 31% (39/127 caught; 128 of 747 mutants, seed 0); 65 of 88 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -9564,7 +9603,11 @@
     "accounted": 28,
     "chosen": 123,
     "current": true,
-    "det_port": "raw 23% (28/120 caught; 123 of 241 mutants, seed 0); 64 of 92 survivors unaccounted",
+    "det_port": "raw 23% (28/120 caught; 123 of 241 mutants, seed 0); 64 of 92 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 28,
     "l5": false,
     "mutants": 241,
@@ -9575,7 +9618,7 @@
     "unaccounted": 64
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 23% (28/120 caught; 123 of 241 mutants, seed 0); 64 of 92 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 23% (28/120 caught; 123 of 241 mutants, seed 0); 64 of 92 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -11083,7 +11126,11 @@
     "accounted": 24,
     "chosen": 131,
     "current": true,
-    "det_port": "raw 28% (37/130 caught; 131 of 825 mutants, seed 0); 69 of 93 survivors unaccounted",
+    "det_port": "raw 28% (37/130 caught; 131 of 825 mutants, seed 0); 69 of 93 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 37,
     "l5": false,
     "mutants": 825,
@@ -11094,7 +11141,7 @@
     "unaccounted": 69
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (37/130 caught; 131 of 825 mutants, seed 0); 69 of 93 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 28% (37/130 caught; 131 of 825 mutants, seed 0); 69 of 93 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -12154,7 +12201,11 @@
     "accounted": 65,
     "chosen": 136,
     "current": true,
-    "det_port": "raw 33% (44/133 caught; 136 of 692 mutants, seed 0); 24 of 89 survivors unaccounted",
+    "det_port": "raw 33% (44/133 caught; 136 of 692 mutants, seed 0); 24 of 89 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 44,
     "l5": false,
     "mutants": 692,
@@ -12165,7 +12216,7 @@
     "unaccounted": 24
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (44/133 caught; 136 of 692 mutants, seed 0); 24 of 89 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (44/133 caught; 136 of 692 mutants, seed 0); 24 of 89 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -12767,7 +12818,11 @@
     "accounted": 64,
     "chosen": 117,
     "current": true,
-    "det_port": "raw 17% (20/115 caught; 117 of 227 mutants, seed 0); 31 of 95 survivors unaccounted",
+    "det_port": "raw 17% (20/115 caught; 117 of 227 mutants, seed 0); 31 of 95 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 20,
     "l5": false,
     "mutants": 227,
@@ -12778,7 +12833,7 @@
     "unaccounted": 31
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (20/115 caught; 117 of 227 mutants, seed 0); 31 of 95 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (20/115 caught; 117 of 227 mutants, seed 0); 31 of 95 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -14313,7 +14368,11 @@
     "accounted": 34,
     "chosen": 137,
     "current": true,
-    "det_port": "raw 44% (60/135 caught; 137 of 644 mutants, seed 0); 41 of 75 survivors unaccounted",
+    "det_port": "raw 44% (60/135 caught; 137 of 644 mutants, seed 0); 41 of 75 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 60,
     "l5": false,
     "mutants": 644,
@@ -14324,7 +14383,7 @@
     "unaccounted": 41
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (60/135 caught; 137 of 644 mutants, seed 0); 41 of 75 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 44% (60/135 caught; 137 of 644 mutants, seed 0); 41 of 75 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -14842,7 +14901,11 @@
     "accounted": 31,
     "chosen": 127,
     "current": true,
-    "det_port": "raw 38% (48/126 caught; 127 of 1296 mutants, seed 0); 47 of 78 survivors unaccounted",
+    "det_port": "raw 38% (48/126 caught; 127 of 1296 mutants, seed 0); 47 of 78 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 48,
     "l5": false,
     "mutants": 1296,
@@ -14853,7 +14916,7 @@
     "unaccounted": 47
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (48/126 caught; 127 of 1296 mutants, seed 0); 47 of 78 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (48/126 caught; 127 of 1296 mutants, seed 0); 47 of 78 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -15850,20 +15913,20 @@
    "level_current": true,
    "mutation": {
     "accounted": 29,
-    "chosen": 140,
+    "chosen": 141,
     "current": true,
-    "det_port": "raw 42% (58/138 caught; 140 of 485 mutants, seed 0); 51 of 80 survivors unaccounted",
+    "det_port": "raw 42% (58/139 caught; 141 of 489 mutants, seed 0); 52 of 81 survivors unaccounted",
     "killed": 58,
     "l5": false,
-    "mutants": 485,
+    "mutants": 489,
     "orphaned_gaps": [],
-    "score": 0.4203,
+    "score": 0.4173,
     "stale_inputs": [],
-    "survived": 80,
-    "unaccounted": 51
+    "survived": 81,
+    "unaccounted": 52
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (58/138 caught; 140 of 485 mutants, seed 0); 51 of 80 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (58/139 caught; 141 of 489 mutants, seed 0); 52 of 81 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -16413,21 +16476,24 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 44,
-    "chosen": 136,
+    "accounted": 50,
+    "chosen": 138,
     "current": true,
-    "det_port": "raw 34% (45/134 caught; 136 of 354 mutants, seed 0); 45 of 89 survivors unaccounted",
+    "det_port": "raw 33% (45/136 caught; 138 of 358 mutants, seed 0); 41 of 91 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "survivors"
+    ],
     "killed": 45,
     "l5": false,
-    "mutants": 354,
+    "mutants": 358,
     "orphaned_gaps": [],
-    "score": 0.3358,
+    "score": 0.3309,
     "stale_inputs": [],
-    "survived": 89,
-    "unaccounted": 45
+    "survived": 91,
+    "unaccounted": 41
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 34% (45/134 caught; 136 of 354 mutants, seed 0); 45 of 89 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (45/136 caught; 138 of 358 mutants, seed 0); 41 of 91 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -25203,21 +25269,24 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 36,
-    "chosen": 111,
+    "accounted": 37,
+    "chosen": 112,
     "current": true,
-    "det_port": "raw 51% (56/109 caught; 111 of 262 mutants, seed 0); 17 of 53 survivors unaccounted",
+    "det_port": "raw 51% (56/110 caught; 112 of 266 mutants, seed 0); 17 of 54 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "survivors"
+    ],
     "killed": 56,
     "l5": false,
-    "mutants": 262,
+    "mutants": 266,
     "orphaned_gaps": [],
-    "score": 0.5138,
+    "score": 0.5091,
     "stale_inputs": [],
-    "survived": 53,
+    "survived": 54,
     "unaccounted": 17
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 51% (56/109 caught; 111 of 262 mutants, seed 0); 17 of 53 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 51% (56/110 caught; 112 of 266 mutants, seed 0); 17 of 54 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -35069,7 +35138,11 @@
     "accounted": 56,
     "chosen": 126,
     "current": true,
-    "det_port": "raw 38% (46/122 caught; 126 of 290 mutants, seed 0); 20 of 76 survivors unaccounted",
+    "det_port": "raw 38% (46/122 caught; 126 of 290 mutants, seed 0); 20 of 76 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 46,
     "l5": false,
     "mutants": 290,
@@ -35080,7 +35153,7 @@
     "unaccounted": 20
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (46/122 caught; 126 of 290 mutants, seed 0); 20 of 76 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (46/122 caught; 126 of 290 mutants, seed 0); 20 of 76 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -45509,7 +45582,11 @@
     "accounted": 157,
     "chosen": 542,
     "current": true,
-    "det_port": "raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted",
+    "det_port": "raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 238,
     "l5": false,
     "mutants": 542,
@@ -45520,7 +45597,7 @@
     "unaccounted": 134
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 45% (238/529 caught; 542 of 542 mutants, seed 0); 134 of 291 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -49453,7 +49530,11 @@
     "accounted": 68,
     "chosen": 143,
     "current": true,
-    "det_port": "raw 29% (41/142 caught; 143 of 364 mutants, seed 0); 33 of 101 survivors unaccounted",
+    "det_port": "raw 29% (41/142 caught; 143 of 364 mutants, seed 0); 33 of 101 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 41,
     "l5": false,
     "mutants": 364,
@@ -49464,7 +49545,7 @@
     "unaccounted": 33
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 29% (41/142 caught; 143 of 364 mutants, seed 0); 33 of 101 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 29% (41/142 caught; 143 of 364 mutants, seed 0); 33 of 101 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -51947,7 +52028,11 @@
     "accounted": 82,
     "chosen": 171,
     "current": true,
-    "det_port": "raw 50% (84/167 caught; 171 of 638 mutants, seed 0); 1 of 83 survivors unaccounted",
+    "det_port": "raw 50% (84/167 caught; 171 of 638 mutants, seed 0); 1 of 83 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 84,
     "l5": false,
     "mutants": 638,
@@ -51958,7 +52043,7 @@
     "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 50% (84/167 caught; 171 of 638 mutants, seed 0); 1 of 83 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 50% (84/167 caught; 171 of 638 mutants, seed 0); 1 of 83 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -58007,7 +58092,11 @@
     "accounted": 186,
     "chosen": 532,
     "current": true,
-    "det_port": "raw 40% (209/520 caught; 532 of 532 mutants, seed 0); 125 of 311 survivors unaccounted",
+    "det_port": "raw 40% (209/520 caught; 532 of 532 mutants, seed 0); 125 of 311 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 209,
     "l5": false,
     "mutants": 532,
@@ -58018,7 +58107,7 @@
     "unaccounted": 125
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 40% (209/520 caught; 532 of 532 mutants, seed 0); 125 of 311 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 40% (209/520 caught; 532 of 532 mutants, seed 0); 125 of 311 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -58651,7 +58740,11 @@
     "accounted": 143,
     "chosen": 286,
     "current": true,
-    "det_port": "raw 33% (93/282 caught; 286 of 286 mutants, seed 0); 46 of 189 survivors unaccounted",
+    "det_port": "raw 33% (93/282 caught; 286 of 286 mutants, seed 0); 46 of 189 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 93,
     "l5": false,
     "mutants": 286,
@@ -58662,7 +58755,7 @@
     "unaccounted": 46
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (93/282 caught; 286 of 286 mutants, seed 0); 46 of 189 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 33% (93/282 caught; 286 of 286 mutants, seed 0); 46 of 189 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -59106,7 +59199,11 @@
     "accounted": 145,
     "chosen": 248,
     "current": true,
-    "det_port": "raw 27% (65/244 caught; 248 of 248 mutants, seed 0); 34 of 179 survivors unaccounted",
+    "det_port": "raw 27% (65/244 caught; 248 of 248 mutants, seed 0); 34 of 179 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 65,
     "l5": false,
     "mutants": 248,
@@ -59117,7 +59214,7 @@
     "unaccounted": 34
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 27% (65/244 caught; 248 of 248 mutants, seed 0); 34 of 179 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 27% (65/244 caught; 248 of 248 mutants, seed 0); 34 of 179 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -65258,7 +65355,11 @@
     "accounted": 206,
     "chosen": 458,
     "current": true,
-    "det_port": "raw 37% (167/450 caught; 458 of 465 mutants, seed 0); 77 of 283 survivors unaccounted",
+    "det_port": "raw 37% (167/450 caught; 458 of 465 mutants, seed 0); 77 of 283 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 167,
     "l5": false,
     "mutants": 465,
@@ -65269,7 +65370,7 @@
     "unaccounted": 77
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 37% (167/450 caught; 458 of 465 mutants, seed 0); 77 of 283 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 37% (167/450 caught; 458 of 465 mutants, seed 0); 77 of 283 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -65736,7 +65837,11 @@
     "accounted": 145,
     "chosen": 207,
     "current": true,
-    "det_port": "raw 18% (37/203 caught; 207 of 207 mutants, seed 0); 21 of 166 survivors unaccounted",
+    "det_port": "raw 18% (37/203 caught; 207 of 207 mutants, seed 0); 21 of 166 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 37,
     "l5": false,
     "mutants": 207,
@@ -65747,7 +65852,7 @@
     "unaccounted": 21
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 18% (37/203 caught; 207 of 207 mutants, seed 0); 21 of 166 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 18% (37/203 caught; 207 of 207 mutants, seed 0); 21 of 166 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -74911,7 +75016,11 @@
     "accounted": 163,
     "chosen": 652,
     "current": true,
-    "det_port": "raw 39% (247/637 caught; 652 of 652 mutants, seed 0); 227 of 390 survivors unaccounted",
+    "det_port": "raw 39% (247/637 caught; 652 of 652 mutants, seed 0); 227 of 390 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 247,
     "l5": false,
     "mutants": 652,
@@ -74922,7 +75031,7 @@
     "unaccounted": 227
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 39% (247/637 caught; 652 of 652 mutants, seed 0); 227 of 390 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 39% (247/637 caught; 652 of 652 mutants, seed 0); 227 of 390 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -75483,7 +75592,11 @@
     "accounted": 323,
     "chosen": 688,
     "current": true,
-    "det_port": "raw 24% (165/675 caught; 688 of 688 mutants, seed 0); 187 of 510 survivors unaccounted",
+    "det_port": "raw 24% (165/675 caught; 688 of 688 mutants, seed 0); 187 of 510 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 165,
     "l5": false,
     "mutants": 688,
@@ -75494,7 +75607,7 @@
     "unaccounted": 187
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (165/675 caught; 688 of 688 mutants, seed 0); 187 of 510 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 24% (165/675 caught; 688 of 688 mutants, seed 0); 187 of 510 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -76014,21 +76127,24 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 187,
-    "chosen": 494,
+    "accounted": 191,
+    "chosen": 498,
     "current": true,
-    "det_port": "raw 38% (184/484 caught; 494 of 494 mutants, seed 0); 113 of 300 survivors unaccounted",
+    "det_port": "raw 38% (184/488 caught; 498 of 498 mutants, seed 0); 113 of 304 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "survivors"
+    ],
     "killed": 184,
     "l5": false,
-    "mutants": 494,
+    "mutants": 498,
     "orphaned_gaps": [],
-    "score": 0.3802,
+    "score": 0.377,
     "stale_inputs": [],
-    "survived": 300,
+    "survived": 304,
     "unaccounted": 113
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (184/484 caught; 494 of 494 mutants, seed 0); 113 of 300 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (184/488 caught; 498 of 498 mutants, seed 0); 113 of 304 survivors unaccounted (recorded survivors differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -76524,7 +76640,11 @@
     "accounted": 154,
     "chosen": 285,
     "current": true,
-    "det_port": "raw 17% (48/280 caught; 285 of 285 mutants, seed 0); 78 of 232 survivors unaccounted",
+    "det_port": "raw 17% (48/280 caught; 285 of 285 mutants, seed 0); 78 of 232 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 48,
     "l5": false,
     "mutants": 285,
@@ -76535,7 +76655,7 @@
     "unaccounted": 78
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (48/280 caught; 285 of 285 mutants, seed 0); 78 of 232 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 17% (48/280 caught; 285 of 285 mutants, seed 0); 78 of 232 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -77500,7 +77620,11 @@
     "accounted": 343,
     "chosen": 930,
     "current": true,
-    "det_port": "raw 38% (345/918 caught; 930 of 930 mutants, seed 0); 230 of 573 survivors unaccounted",
+    "det_port": "raw 38% (345/918 caught; 930 of 930 mutants, seed 0); 230 of 573 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 345,
     "l5": false,
     "mutants": 930,
@@ -77511,7 +77635,7 @@
     "unaccounted": 230
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (345/918 caught; 930 of 930 mutants, seed 0); 230 of 573 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (345/918 caught; 930 of 930 mutants, seed 0); 230 of 573 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -78106,7 +78230,11 @@
     "accounted": 174,
     "chosen": 597,
     "current": true,
-    "det_port": "raw 42% (249/588 caught; 597 of 597 mutants, seed 0); 165 of 339 survivors unaccounted",
+    "det_port": "raw 42% (249/588 caught; 597 of 597 mutants, seed 0); 165 of 339 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh)",
+    "drifted": [
+     "generator",
+     "harness"
+    ],
     "killed": 249,
     "l5": false,
     "mutants": 597,
@@ -78117,7 +78245,7 @@
     "unaccounted": 165
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (249/588 caught; 597 of 597 mutants, seed 0); 165 of 339 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (249/588 caught; 597 of 597 mutants, seed 0); 165 of 339 survivors unaccounted (recorded generator, harness differ from the tree; the port's bytes are checked by refresh))"
    ],
    "options": {
     "assumed": 6,
@@ -78538,8 +78666,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 4786ecfea54005df48da4452fcc2019a28e9b2f0",
-   "python tests/tools/evidence_report.py cics-crucible --baseline --sha 4786ecfea54005df48da4452fcc2019a28e9b2f0",
+   "python tests/tools/cics_census.py survey --baseline --sha f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
+   "python tests/tools/evidence_report.py cics-crucible --baseline --sha f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases cruc-ca-address-commarea,cruc-ca-address-commarea-callee,cruc-ca-address-cwa,cruc-ca-address-cwa-callee,cruc-ca-address-eib-commarea,cruc-ca-address-eib-commarea-callee,cruc-ca-address-twa-callee,cruc-ca-address-twa-tctua,cruc-ca-bll-cells,cruc-ca-bll-cells-linked,cruc-ca-channel-browse,cruc-ca-channel-browse-err,cruc-ca-channel-containers,cruc-ca-channel-containers-callee,cruc-ca-channel-errors,cruc-ca-channel-xctl-target,cruc-ca-container-bit,cruc-ca-container-byteoffset,cruc-ca-container-byteoffset-past-end,cruc-ca-container-ccsid,cruc-ca-get-container-set,cruc-ca-get-container-set-errors,cruc-ca-getmain-pointer,cruc-ca-getmain-pointer-zero,cruc-ca-link-lengths,cruc-ca-link-lengths-callee,cruc-ca-load-set,cruc-ca-load-set-caldtg,cruc-ca-load-set-pgmiderr,cruc-ca-receive-retrieve-callee,cruc-ca-receive-retrieve-set,cruc-ca-xctl-versions,cruc-ca-xctl-versions-front,cruc-gt-asab,cruc-gt-asnt,cruc-gt-assign-startcode,cruc-gt-chld,cruc-gt-http-inbound,cruc-gt-post-wait-event,cruc-gt-read,cruc-gt-rtrn,cruc-gt-send-text-terminal,cruc-gt-show,cruc-gt-start-options,cruc-gt-start-retrieve,cruc-gt-stxs,cruc-gt-terminal-coalesce,cruc-gt-unext,cruc-gt-urimap-browse,cruc-gt-web-client,cruc-gt-web-converse-status,cruc-gt-web-extract-scheme-type,cruc-gt-web-formfield,cruc-gt-web-header-browse,cruc-gt-web-open-port,cruc-gt-web-parse-url,cruc-gt-web-query-form,cruc-gt-web-receive-set,cruc-gt-web-send-doctoken,cruc-gt-web-send-notfnd,cruc-gt-web-server-receive,cruc-gt-web-server-send,cruc-gt-web-write-header,cruc-gt-work,cruc-hc-abend-cancel,cruc-hc-abend-link,cruc-hc-abend-link-sub,cruc-hc-assign-identity,cruc-hc-assign-identity-sub,cruc-hc-assign-prinsysid,cruc-hc-assign-prinsysid-sub,cruc-hc-assign-region,cruc-hc-assign-region-sub,cruc-hc-counter-increment-wrap,cruc-hc-counter-rewind-update,cruc-hc-counter-shared-namespace,cruc-hc-dcounters,cruc-hc-deedit-uctranst,cruc-hc-delay,cruc-hc-delay-range,cruc-hc-document,cruc-hc-document-dataonly,cruc-hc-enq-deq,cruc-hc-enq-scope,cruc-hc-eoc-error,cruc-hc-fetch-child,cruc-hc-fetch-child-cha,cruc-hc-fetch-child-chd,cruc-hc-fetch-nosuspend,cruc-hc-fetch-nosuspend-sch,cruc-hc-file-dataset-synonym,cruc-hc-file-delete,cruc-hc-file-into-browse,cruc-hc-file-read-gteq,cruc-hc-file-read-set,cruc-hc-file-token,cruc-hc-file-unlock,cruc-hc-file-write,cruc-hc-file-write-keylength,cruc-hc-formattime-forms,cruc-hc-freemain-datapointer,cruc-hc-freemain-datapointer-invreq,cruc-hc-handle-aid,cruc-hc-handle-aid-pf-keys,cruc-hc-handle-mapfail,cruc-hc-handle-pgmiderr,cruc-hc-handle-pgmiderr-callee,cruc-hc-ignore-error,cruc-hc-inquire-deleteq,cruc-hc-inquire-program,cruc-hc-map-not-in-mapset,cruc-hc-named-counters,cruc-hc-perform-range,cruc-hc-readq-td,cruc-hc-resp-options,cruc-hc-run-channel,cruc-hc-run-channel-chd,cruc-hc-send-map-freekb,cruc-hc-syncpoint-rollback,cruc-hc-syncpoint-rollback-callee,cruc-hc-tdqueue-enable,cruc-hc-terminal-eoc,cruc-hc-terminal-receive,cruc-hc-writeq-ts-forms,cruc-hx-attr-bytes,cruc-hx-attr-linked,cruc-hx-cursor-offset,cruc-hx-ext-precedence,cruc-hx-extended-cursor,cruc-hx-extended-linked,cruc-hx-mdt-reset,cruc-pc-aid-menu,cruc-pc-confirm,cruc-pc-detl,cruc-pc-detl-top,cruc-pc-immediate-a,cruc-pc-immediate-l,cruc-pc-immediate-s,cruc-pc-return-channel,cruc-pc-return-channel-b,cruc-pc-return-channel-l,cruc-pc-return-immediate-b,cruc-pc-wizard",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -78560,13 +78688,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible + estate-crucible level apps (AIXA, BDLD, HKEP, MQSA; L1-L4)",
-   "sha": "4786ecfea54005df48da4452fcc2019a28e9b2f0",
+   "sha": "f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
    "translator": {
     "files": 243,
-    "sha256": "f20cae54d503f24aac1b2d22b3f306e7bbc63f196d226cbb3f7be2d2f2542016"
+    "sha256": "f04c09342fea09d101fa1c5d8b13f282b5695fe6a12178ab42907c35d42502df"
    }
   },
-  "translator_commit": "4786ecfea54005df48da4452fcc2019a28e9b2f0",
+  "translator_commit": "f2a1bee263ec5e3f0a864f2db789b16f73d787d5",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -78609,6 +78737,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "f20cae54d503f24aac1b2d22b3f306e7bbc63f196d226cbb3f7be2d2f2542016"
+  "fingerprint": "f04c09342fea09d101fa1c5d8b13f282b5695fe6a12178ab42907c35d42502df"
  }
 }

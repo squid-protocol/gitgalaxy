@@ -1,0 +1,175 @@
+"""#10822: a condition that only reads characters of a typed item (a reference modification compared, a NUMERIC /
+ALPHABETIC test) is made from the item's value, so the item stays typed. A comparand that needs the item's bytes (a
+numeric literal, a sign byte, a table element) translates as before."""
+
+from __future__ import annotations
+
+import os
+import subprocess
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("tree_sitter_language_pack")
+
+from gitgalaxy.tools.cobol_to_java.det import program as P
+
+PKG = "com.example"
+
+STUB = "package com.example.service;\npublic class DemoService {\n    public void run() {}\n}\n"
+
+
+def _translate(tmp_path: Path, statements: list[str], typed: bool = True) -> tuple[set[str], str]:
+    """(the typed items, the Java) of a program that runs `statements`."""
+    body = "".join(f"           {s}\n" for s in statements)
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    (tmp_path / "DEMO.cbl").write_text(
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DEMO.\n       DATA DIVISION.\n"
+        "       WORKING-STORAGE SECTION.\n"
+        "       01 WS-D                 PIC X(10) VALUE '2024-03-15'.\n"
+        "       01 WS-E                 PIC X(4) VALUE '2024'.\n"
+        "       01 WS-B                 PIC X(4) VALUE SPACES.\n"
+        "       01 WS-LOW               PIC X(3) VALUE LOW-VALUES.\n"
+        "       01 WS-W                 PIC X(6) VALUE 'ab CD '.\n"
+        "       01 WS-N                 PIC 9(5) VALUE 307.\n"
+        "       01 WS-S                 PIC S9(5) VALUE -41.\n"
+        "       01 WS-I                 PIC 9(2) VALUE 6.\n"
+        "       01 WS-L                 PIC 9(2) VALUE 2.\n"
+        "       01 WS-GRP.\n          05 WS-BYTES          PIC X(4) VALUE '2024'.\n"
+        "       01 WS-TAB.\n          05 WS-ROW            PIC X(4) OCCURS 2 VALUE 'ROWS'.\n"
+        "       PROCEDURE DIVISION.\n       MAIN-PARA.\n"
+        f"           DISPLAY WS-GRP\n{body}"
+        "           GOBACK.\n",
+        encoding="utf-8",
+    )
+    res = P.translate(tmp_path / "DEMO.cbl", [], STUB, PKG, {}, tmp_path / "proj", style="structured",
+                      typed=typed, groups=typed)  # fmt: skip
+    assert not res.stats.get("holes"), res.stats["holes"]
+    return set(res.stats.get("lift_reasons", {})), res.java
+
+
+def _if(condition: str, mark: str = "Y") -> str:
+    return f"IF {condition}\n               DISPLAY '{mark}' ELSE DISPLAY 'n' END-IF"
+
+
+@pytest.mark.parametrize(
+    "condition",
+    [
+        "WS-D(1:4) = '2024'",
+        "'2024' = WS-D(1:4)",
+        "WS-D(6:2) NOT = '3'",
+        "WS-D(1:4) >= '20241'",
+        "WS-D(1:4) < WS-E",
+        "WS-E > WS-D(1:4)",
+        "WS-D(1:4) <= WS-D(6:4)",
+        "WS-D(1:4) = WS-BYTES",
+        "WS-D(5:1) = SPACES",
+        "WS-D(5:1) = LOW-VALUES",
+        "WS-D(5:1) > ZEROS",
+        "WS-D(5:1) < HIGH-VALUES",
+        "WS-D(5:2) = ALL '-0'",
+        "WS-D(WS-I:WS-L) = '03'",
+        "WS-D(WS-I:WS-L) = SPACES",
+        "WS-D(WS-I:WS-L) = ZEROS",
+        "WS-D(WS-I:) > WS-E",
+        "WS-N(3:3) = '307'",
+        "WS-S(1:4) = '0004'",
+        "WS-D(1:4) IS NUMERIC",
+        "WS-D(WS-I:WS-L) IS NOT NUMERIC",
+        "WS-E IS NUMERIC",
+        "WS-B IS NUMERIC",
+        "WS-LOW IS NUMERIC",
+        "WS-W IS ALPHABETIC",
+        "WS-W(1:2) IS ALPHABETIC-LOWER",
+        "WS-W(4:3) IS ALPHABETIC-UPPER",
+        "WS-W IS NOT ALPHABETIC-UPPER",
+        "WS-B IS ALPHABETIC",
+        "WS-LOW IS ALPHABETIC",
+    ],
+)
+def test_a_condition_on_typed_characters_keeps_the_item_typed(tmp_path: Path, condition: str) -> None:
+    typed, _ = _translate(tmp_path, [_if(condition)])
+    assert {"WS-D", "WS-E", "WS-B", "WS-LOW", "WS-W", "WS-N", "WS-S"} <= typed
+
+
+@pytest.mark.parametrize(
+    ("condition", "item"),
+    [
+        ("WS-D(1:4) = 2024", "WS-D"),
+        ("WS-S(4:2) = '41'", "WS-S"),
+        ("WS-ROW(1)(1:2) = 'RO'", "WS-ROW"),
+    ],
+    ids=["numeric-literal", "sign-byte", "subscripted"],
+)
+def test_a_comparand_that_needs_the_bytes_keeps_the_item_bytes(tmp_path: Path, condition: str, item: str) -> None:
+    typed, _ = _translate(tmp_path, [_if(condition)])
+    assert item not in typed
+
+
+def _jdk() -> Path | None:
+    home = os.environ.get("JDK_17") or os.environ.get("JAVA_HOME")
+    return Path(home) / "bin" if home and (Path(home) / "bin/javac").is_file() else None
+
+
+def _output(tmp_path: Path, statements: list[str], typed: bool) -> str:
+    """Compile the port and return what it displays."""
+    _, java = _translate(tmp_path, statements, typed)
+    files = {
+        "entity/vsam/CobolRecords.java": f"package {PKG}.entity.vsam;\npublic final class CobolRecords {{\n"
+        "    public static java.nio.charset.Charset charset() {\n"
+        "        return java.nio.charset.StandardCharsets.ISO_8859_1;\n    }\n}\n",
+        "service/DemoService.java": java.replace("import org.springframework.stereotype.Service;\n", "").replace(
+            "@Service\n", ""
+        ),
+        "service/Main.java": f"package {PKG}.service;\npublic class Main {{\n    public static void main(String[] a) {{\n"
+        f"        new DemoService().runProgram();\n    }}\n}}\n",
+        **{
+            k: v
+            for k, v in P.runtime_files(PKG, batch=False).items()
+            if not k.startswith(("cobolrt/sql/", "cobolrt/cics/", "cics/"))
+        },
+    }
+    src = tmp_path / "java"
+    for rel, text in files.items():
+        (src / PKG.replace(".", "/") / rel).parent.mkdir(parents=True, exist_ok=True)
+        (src / PKG.replace(".", "/") / rel).write_text(text, encoding="utf-8")
+    jdk = _jdk()
+    classes = tmp_path / "classes"
+    built = subprocess.run(  # noqa: S603
+        [str(jdk / "javac"), "-encoding", "UTF-8", "-nowarn", "-d", str(classes), *map(str, src.rglob("*.java"))],
+        capture_output=True, text=True, encoding="utf-8", check=False,
+    )  # fmt: skip
+    assert built.returncode == 0, built.stderr
+    return subprocess.run(  # noqa: S603
+        [str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(classes), f"{PKG}.service.Main"],
+        capture_output=True, text=True, encoding="utf-8", check=True,
+    ).stdout  # fmt: skip
+
+
+@pytest.mark.skipif(_jdk() is None, reason="needs a JDK 17 (JAVA_HOME / JDK_17)")
+def test_the_typed_port_decides_as_the_byte_port_does(tmp_path: Path) -> None:
+    conditions = [
+        f"{left} {op} {right}"
+        for left, right in (
+            ("WS-D(1:4)", "'2024'"),
+            ("WS-D(1:4)", "'2'"),
+            ("WS-D(1:4)", "'20240'"),
+            ("WS-D(1:4)", "WS-E"),
+            ("WS-D(6:2)", "SPACES"),
+            ("WS-D(6:2)", "ZEROS"),
+            ("WS-D(WS-I:WS-L)", "'03'"),
+            ("WS-D(WS-I:WS-L)", "LOW-VALUES"),
+            ("WS-D(WS-I:)", "HIGH-VALUES"),
+            ("WS-N(3:3)", "WS-D(1:3)"),
+            ("WS-BYTES", "WS-D(1:4)"),
+        )
+        for op in ("=", "NOT =", "<", ">", "<=", ">=")
+    ] + [
+        f"{item} IS {kind}"
+        for item in ("WS-D", "WS-E", "WS-B", "WS-LOW", "WS-W", "WS-W(1:2)", "WS-W(4:2)", "WS-D(WS-I:WS-L)", "WS-S(1:3)")
+        for kind in ("NUMERIC", "NOT NUMERIC", "ALPHABETIC", "ALPHABETIC-UPPER", "ALPHABETIC-LOWER")
+    ]
+    statements = [_if(c) for c in conditions]
+    typed = _output(tmp_path / "typed", statements, True)
+    assert typed == _output(tmp_path / "bytes", statements, False)
+    assert typed.count("Y\n") and typed.count("n\n")

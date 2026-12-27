@@ -856,7 +856,6 @@
     "csharp/powertoys_common": {
       "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": "None Detected",
       "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": "None Detected",
-      "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": "None Detected",
       "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": "None Detected",
       "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": "None Detected",
       "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": "None Detected",

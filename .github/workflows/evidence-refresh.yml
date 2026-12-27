@@ -2038,6 +2038,20 @@ jobs:
             --message "estate evidence roll-up as of main $SHA" \
             docs/language_status/estate_evidence
 
+      # #11660: the numbered survivor cell catalog. It reads the runs just published (no mutation run) and keeps every
+      # cell of the previous catalog, which is the copy on the generated branch (absent on the first run).
+      - name: Publish the survivor cell catalog to the generated branch
+        env:
+          SHA: ${{ needs.refresh.outputs.sha }}
+        run: |
+          cd main
+          catalog=docs/language_status/cluster_catalog.json
+          python tests/tools/det_mutation.py fetch
+          python tests/tools/generated_branch.py fetch "$catalog"
+          python tests/tools/cluster_catalog.py --json --previous "$catalog" --out "$catalog"
+          python tests/tools/generated_branch.py publish --stamp cluster-catalog \
+            --message "survivor cell catalog as of main $SHA" "$catalog"
+
   publish-blockers:
     needs: [refresh]
     if: ${{ !cancelled() && needs.refresh.outputs.surveyed == 'true' }}

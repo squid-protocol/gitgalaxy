@@ -511,6 +511,54 @@
     }
    ],
    "why": "#6271 (X70): abend AFCC (an internal logic error in the file control request module) on the customer READ: the HANDLE ABEND exit takes ABEND-HANDLING's none arm (not a storm-drain code), so WS-STORM-DRAIN stays 'N' and the task ABENDs AFCC"
+  },
+  {
+   "name": "read-sysiderr-delay-invreq",
+   "commarea": {
+    "INQCUST-EYE": "CUST",
+    "INQCUST-SCODE": "987654",
+    "INQCUST-CUSTNO": "0000000002"
+   },
+   "faults": [
+    {
+     "cmd": "READ",
+     "file": "CUSTOMER",
+     "resp": "SYSIDERR",
+     "nth": 1,
+     "why": "53 on the first READ: DELAY 3 seconds, READ again"
+    },
+    {
+     "cmd": "DELAY",
+     "resp": "INVREQ",
+     "resp2": 6,
+     "nth": 1
+    }
+   ],
+   "why": "#11612: the DELAY after SYSIDERR on READ (no RESP) raises INVREQ (RESP2 6): HANDLE ABEND's exit takes it"
+  },
+  {
+   "name": "readprev-sysiderr-delay-invreq",
+   "commarea": {
+    "INQCUST-EYE": "CUST",
+    "INQCUST-SCODE": "987654",
+    "INQCUST-CUSTNO": "9999999999"
+   },
+   "faults": [
+    {
+     "cmd": "READPREV",
+     "file": "CUSTOMER",
+     "resp": "SYSIDERR",
+     "nth": 1,
+     "why": "53 on the first READPREV"
+    },
+    {
+     "cmd": "DELAY",
+     "resp": "INVREQ",
+     "resp2": 6,
+     "nth": 1
+    }
+   ],
+   "why": "#11612: the DELAY after SYSIDERR on READPREV (no RESP) raises INVREQ (RESP2 6): HANDLE ABEND's exit takes it"
   }
  ]
 }

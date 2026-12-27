@@ -329,6 +329,9 @@ DEFINITION: dict[str, Any] = {
     "import_path_mirrors_module_path": True,
     # #10128: a bareword `use` / `require` loads a `.pm`, never the `.t` or `.pl` sharing its stem.
     "import_target_extensions": [".pm"],
+    # #10716: an import token with a file extension (`require "lib/x.pl"`, `do "x.conf"`) is that path, never a
+    # module name: the importer's directory, else the one file ending in it.
+    "import_file_tokens_are_paths": True,
     # #10128: the directories @INC holds. Below one, a file's path IS its module name: `CGI` is not
     # `lib/Plack/Handler/CGI.pm`, and `HTTP::Server::PSGI` is the file at exactly that path.
     "import_include_roots": ("lib", "perl5"),
@@ -701,7 +704,12 @@ DEFINITION: dict[str, Any] = {
             + _QUOTED_NAME
             + r"(?:\s{0,40},\s{0,40}"
             + _QUOTED_NAME
-            + r"){0,20}))?)",
+            + r"){0,20}))?)"
+            # #10716: groups 3 / 4, `require "x.pl"` / `do "x.pl"`: a literal file name (no `$` / `@` interpolation,
+            # not the left side of a `.` concatenation). `->do(...)`, `Foo::do(...)` and `$do` are not the keyword.
+            + r"|(?<![\w$@%&>:-])(?:require|do)(?![\w])[ \t]{0,40}(?:\([ \t]{0,40})?"
+            + r"(?:'([^'\n$@\\]{1,300}\.\w{1,8})'|\"([^\"\n$@\\]{1,300}\.\w{1,8})\")"
+            + r"(?![ \t]{0,40}\)?[ \t]{0,40}\.)",
             re.M,
         ),
         # 25. ownership: Authorship metadata.
@@ -750,8 +758,9 @@ DEFINITION: dict[str, Any] = {
         "memory_alloc": re.compile(
             r"\b(Scalar::Util::weaken|Scalar::Util::isweak|Internals::SvREFCNT|Internals::SvREADONLY|undef|Devel::Peek)\b"
         ),
-        # 37. inline_asm: Bare Metal. Direct architecture bridging via Inline modules.
-        "inline_asm": re.compile(r'\buse\s+Inline\s+[\'"](?:C|CPP|ASM)[\'"]'),
+        # 37. inline_asm: Bare Metal. #12132: only Inline::ASM embeds machine code; `use Inline C` compiles C and binds its
+        # functions, which is `ipc_rpc_bridges`' foreign-function call.
+        "inline_asm": re.compile(r"\buse[ \t]+Inline[ \t]+(?:\([ \t]*)?['\"]?ASM\b"),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: The Professional. Structured logging and observability frameworks.
         "telemetry": re.compile(
@@ -825,8 +834,13 @@ DEFINITION: dict[str, Any] = {
         # Perl regex delimiter punctuation, excluding whitespace and the
         # ordinary-code characters (`=`, `;`, `,`) that triggered the
         # false positive.
+        # #12132: `tr///` / `y///` map characters and take no pattern, so neither they nor the `=~` that binds them count;
+        # `split` counts with the pattern it opens on. A closing bracket opens no pattern (`$s)`), nor does a sigiled
+        # name (`$s{key}`, `%s`).
         "regex_execution": re.compile(
-            r"(=~|!~|\b(?:qr|m|s|tr|y)\b[/{}\[\]()<>!|#~^])"
+            r"(?:=~|!~)(?![ \t]*(?:tr|y)\b[ \t]*[^\w\s=,;)])"
+            r"|(?<![$@%\w])split\b[ \t]*+(?:\([ \t]*+)?(?:/|(?:qr|m)\b[/{\[(<!|#~^]|['\"$](?=[^\n]))"
+            r"|(?<![$@%\w])(?:qr|m|s)[/{\[(<!|#~^]"
         ),  # Catches Perl's native binding operators and regex quotes
         # #2899: `time` no longer matches sigil-carrying variables ($time[5], @time).
         "time_date_logic": re.compile(
@@ -844,6 +858,7 @@ DEFINITION: dict[str, Any] = {
         # for the punctuation-delimited backtick form).
         "ipc_rpc_bridges": re.compile(
             r"\bsystem\s*\(|\bexec\s*\(|\bfork\b|\bIPC::Open[23]\b|\bqx\b|`.*`"
+            r"|\buse[ \t]+Inline[ \t]+(?:\([ \t]*)?['\"]?(?:CPP|C)\b"
         ),  # Backticks and qx// are shell executions,
         # system_config_mutation (#3084): contract-level absence. config writes
         # are file I/O or backtick/system command text (io's /

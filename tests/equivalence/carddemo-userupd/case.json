@@ -703,6 +703,29 @@
    "why": "#4628 (det-port mutant 5a4c4bdf61): PF3 with a caller named in CDEMO-FROM-PROGRAM (COMEN01C) XCTLs back to it, not to COADM01C"
   },
   {
+   "name": "pf3-linked-entry-no-area",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CU02",
+    "CDEMO-FROM-PROGRAM": "",
+    "CDEMO-USER-ID": "ADMIN001",
+    "CDEMO-USER-TYPE": "A",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COUSR2A": {
+     "USRIDINI": "USER0003",
+     "FNAMEI": "LAURITZ",
+     "LNAMEI": "ALME",
+     "PASSWDI": "PASSWORD",
+     "USRTYPEI": "U"
+    }
+   },
+   "link_entry": true,
+   "dto_entry": true,
+   "why": "#11193: PF3 entered by handleLink(request, byte[]) with the typed request and no area: lastLinkBytes() of COUSR02C must answer null"
+  },
+  {
    "name": "pf5-updates-short-user-id",
    "aid": "DFHPF5",
    "commarea": {

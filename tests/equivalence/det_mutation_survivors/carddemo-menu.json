@@ -504,6 +504,23 @@
    ]
   },
   {
+   "id": "1782200f96",
+   "op": "DEL",
+   "line": 575,
+   "before": "f11_WS_IDX = 0L;",
+   "after": "/* f11_WS_IDX = 0L; */",
+   "verdict": "equivalent",
+   "reason": "COMEN01C's initial value of WS-IDX is never read: every read of WS-IDX follows the store made by a PERFORM VARYING.",
+   "tried": [
+    "pf3-entered-by-link",
+    "pf3-entered-by-link-no-area",
+    "try-option-blank-digit",
+    "try-option-digit-blank",
+    "try-option-digit-nul",
+    "try-option-ten-again"
+   ]
+  },
+  {
    "id": "a8b31e7100",
    "op": "LIT",
    "line": 590,
@@ -636,30 +653,6 @@
    ]
   },
   {
-   "id": "e3e6a87951",
-   "op": "COR",
-   "line": 735,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "this line is in handleLink, which runs only when another program LINKs to COMEN01C; CardDemo reaches the menu by XCTL and by its transaction, never by LINK",
-   "tried": [
-    "admin-user-option-1",
-    "invalid-key-receive-fails",
-    "no-commarea-pf3",
-    "option-10-everything-typed",
-    "option-11-xctl-fails",
-    "option-2-full-commarea",
-    "option-past-table-all-typed",
-    "pf1-is-invalid",
-    "pf15-is-invalid",
-    "pf3-full-commarea",
-    "pf3-receive-fails",
-    "pf3-xctl-fails",
-    "pf5-everything-typed"
-   ]
-  },
-  {
    "id": "af7f631059",
    "op": "LIT",
    "line": 808,
@@ -729,6 +722,23 @@
     "pf3-receive-fails",
     "pf3-xctl-fails",
     "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "0a13311ca4",
+   "op": "ROR",
+   "line": 853,
+   "before": "while (!((!(Cobol.compareFigurative(f203_OPTIONI.ref(BigDecimal.valueOf(f11_WS_IDX).intValue(), Integer.valueOf(1)), Figurative.SPACES, CS) == 0) || f11_WS_IDX == 1L))) {",
+   "after": "while (!((!(Cobol.compareFigurative(f203_OPTIONI.ref(BigDecimal.valueOf(f11_WS_IDX).intValue(), Integer.valueOf(1)), Figurative.SPACES, CS) == 0) || f11_WS_IDX != 1L))) {",
+   "verdict": "equivalent",
+   "reason": "COMEN01C's option-trim loop: == 1 turned into != 1 leaves WS-IDX at 2, which changes WS-OPTION-X only when byte 2 of OPTIONI is a space and byte 1 is not. COMEN01.bms gives OPTION JUSTIFY=(RIGHT,ZERO), so under register X54 (assumption 5: typed trailing blanks do not count; IBM is silent) byte 2 is never a space.",
+   "tried": [
+    "pf3-entered-by-link",
+    "pf3-entered-by-link-no-area",
+    "try-option-blank-digit",
+    "try-option-digit-blank",
+    "try-option-digit-nul",
+    "try-option-ten-again"
    ]
   },
   {
@@ -957,6 +967,23 @@
     "pf3-receive-fails",
     "pf3-xctl-fails",
     "pf5-everything-typed"
+   ]
+  },
+  {
+   "id": "06ec6cc5d4",
+   "op": "CON",
+   "line": 1199,
+   "before": "f11_WS_IDX = Cobol.binary(BigDecimal.valueOf(f11_WS_IDX).add(D1), 4, true, false, CS);",
+   "after": "f11_WS_IDX = Cobol.binary(BigDecimal.valueOf(f11_WS_IDX).add(D1), 5, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "COMEN01C's option-line loop: WS-IDX only holds 1 through 12 there, so truncating the stored sum to a different number of digits keeps the same value.",
+   "tried": [
+    "pf3-entered-by-link",
+    "pf3-entered-by-link-no-area",
+    "try-option-blank-digit",
+    "try-option-digit-blank",
+    "try-option-digit-nul",
+    "try-option-ten-again"
    ]
   },
   {

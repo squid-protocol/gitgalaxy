@@ -255,8 +255,10 @@ DEFINITION: dict[str, Any] = {
         # 34. macros: Preprocessor Hooks. (Zig lacks macros).
         "macros": None,
         # 35. pointers: Memory Map. Explicit pointer tracking.
+        # #12132: address-of (`&x`, `&.{}`; zig fmt spaces the binary `a & b`) and a pointer behind `?`, `!` or `[]`.
         "pointers": re.compile(
-            r"(?<=[=\s,(])\*(?:const\s+|volatile\s+|allowzero[ \t]+)?[a-zA-Z_]\w*|\[\*c?\][a-zA-Z_]\w*|\.\*"
+            r"(?<=[=\s,(?!\]])\*(?:const\s+|volatile\s+|allowzero[ \t]+)?[a-zA-Z_]\w*|\[\*c?\][a-zA-Z_]\w*|\.\*"
+            r"|(?<![\w)\]}&?])&(?=[\w@.\[(])"
         ),
         # 36. memory_alloc: Manual Memory Management. Allocators bypassing the GC.
         "memory_alloc": re.compile(

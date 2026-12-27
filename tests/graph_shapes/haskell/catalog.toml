@@ -222,10 +222,8 @@ id = "IMP-HS-009"
 kind = "import"
 title = "a SOURCE import"
 shape = "import:module+source"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["App.hs -> Helper.hs"]
-observed = []
 [case.files]
 "App.hs" = '''
 module App where
@@ -393,10 +391,8 @@ id = "IMP-HS-015"
 kind = "import"
 title = "a bird-track literate file"
 shape = "import:module"
-status = "gap"
-issue = 10715
+status = "supported"
 expect = ["App.lhs -> Helper.hs"]
-observed = []
 [case.files]
 "App.lhs" = '''
 The entry point.
@@ -1410,4 +1406,36 @@ act :: IO ()
 act = pure ()
 
 data Box = Box { size :: Int }
+'''
+
+
+[[case]]
+id = "IMP-HS-020"
+kind = "import"
+title = "a literate file's code blocks, prose naming a module"
+shape = "import:module"
+status = "supported"
+expect = ["App.lhs -> Helper.hs"]
+[case.files]
+"App.lhs" = '''
+The entry point. Do not
+import Other
+here.
+
+\begin{code}
+module App where
+import Helper
+\end{code}
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+'''
+"Other.hs" = '''
+module Other where
+
+idle :: Int
+idle = 0
 '''

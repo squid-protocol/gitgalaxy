@@ -236,6 +236,8 @@ DEFINITION: dict[str, Any] = {
     "identifier_case": "insensitive",
     # #10718: a module or namespace name holds dots (`Az.Accounts`, `System.Text`); they never separate a path.
     "dots_are_part_of_the_name": True,
+    # #10716: the capture groups holding a literal path under `$PSScriptRoot`.
+    "import_script_dir_groups": ("dir_sq", "dir_dq", "dir_bare"),
     "rules": {
         # Epic #3264: PowerShell commands (statement/pipeline/RHS/subexpression) + .NET method/static calls
         "calls_out": _PS_CALLS_OUT,
@@ -441,12 +443,18 @@ DEFINITION: dict[str, Any] = {
             # PATH A: EXPLICIT CMDLET MUTATION
             r"\bSet-Variable\b|"
             # PATH B: STANDARD ASSIGNMENT (Variables, Scopes, Properties, and Arrays)
-            # Safely captures $var, $global:var, $env:PATH
-            r"\$(?:[a-zA-Z]+:)?[" + ID_START + r"][" + ID_CONTINUE + r"]*"
+            # Safely captures $var, $global:var, $env:PATH, ${any name} and [Type]::Member.
+            # `$null = ...` discards, and a line ending in `,` is a `param()` default.
+            r"(?:\$(?!null\b)(?:(?:[a-zA-Z]+:)?[" + ID_START + r"][" + ID_CONTINUE + r"]*|\{[^}\n]{1,80}\})"
+            r"|\[[\w.]{1,80}\]::\w{1,80})"
             # The Chain: Safely captures .Property OR ['Index'], clamped to {0,4} to prevent runaway depth
-            r"(?:\.[" + ID_START + r"][" + ID_CONTINUE + r"]*|\[[^\]\n]+\]){0,4}"
+            r"""(?:\.(?:[""" + ID_START + r"][" + ID_CONTINUE + r"""]*|"[^"\n]{0,80}")|\[[^\]\n]{1,200}\]){0,4}"""
             # The Operator: Uses [ \t]* instead of \s* to prevent O(N^2) vertical newline bleeding
-            r"[ \t]*(?:\+|-|\*|/|%)?=|"
+            r"[ \t]*(?:\+|-|\*|/|%)?=(?!=)(?![^\n]{0,300},[ \t]*(?:#[^\n]{0,200})?(?m:$))|"
+            # A collection changed in place: `$list.Add($x)`, `[array]::Sort($a)`.
+            r"(?:\$[\w:]{1,80}(?:\.\w{1,80}){0,4}\.|\[(?:System\.)?Array\]::)"
+            r"(?:Add|AddRange|Insert|InsertRange|Remove|RemoveAt|RemoveAll|RemoveRange|Clear|Push|Pop"
+            r"|Enqueue|Dequeue|Sort|Reverse|TryAdd|AddFirst|AddLast|RemoveFirst|RemoveLast)[ \t]{0,8}\(|"
             # PATH C: PRE-INCREMENT / PRE-DECREMENT
             # Anchored to a variable to prevent matching "C++" in strings
             r"(?:\+\+|--)[ \t]*\$(?:[a-zA-Z]+:)?[" + ID_START + r"][" + ID_CONTINUE + r"]*|"
@@ -460,7 +468,7 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*|\[[^\]\n]+\]){0,4}[ \t]*(?:\+\+|--)",
+            + r"]*|\[[^\]\n]{1,200}\]){0,4}[ \t]*(?:\+\+|--)(?![\w-])",
             re.I,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
@@ -579,7 +587,13 @@ DEFINITION: dict[str, Any] = {
         # one (`using namespace System`) must not bind a `System.ps1`. Likewise `using assembly <bare name>`;
         # an assembly path or dotted name is still recorded.
         "_dependency_capture": re.compile(
-            r"^[ \t]*(?:Import-Module|using[ \t\n]+(?:module|assembly"
+            # #10716: `. (Join-Path $PSScriptRoot 'x.ps1')` / `Import-Module (Join-Path $PSScriptRoot 'x.psm1')`: a
+            # literal child of the script's own directory. Any other base is unknown and is left alone.
+            r"^[ \t]*(?:\.|(?:Import-Module|ipmo)(?:[ \t]+-(?:Name|Force|Global|DisableNameChecking)\b){0,4})"
+            r"[ \t]*\([ \t]*Join-Path[ \t]+(?:-Path[ \t]+)?\$\{?PSScriptRoot\}?[ \t]+(?:-ChildPath[ \t]+)?"
+            r"(?:'(?P<dir_sq>[^'\n$*?]+)'|\"(?P<dir_dq>[^\"\n$`*?]+)\""
+            r"|(?P<dir_bare>[^\s'\"()$`*?;-][^\s'\"()$`*?;]*))[ \t]*\)"
+            r"|^[ \t]*(?:Import-Module|using[ \t\n]+(?:module|assembly"
             r"(?![ \t\n]+(?:'[\w-]+'|\"[\w-]+\"|[\w-]+(?=[\s;#]|$)))))[ \t\n]+"
             r"(?:'([^'\n]+)'|\"([^\"\n]+)\"|([^'\"\s;]+))"
             r"|^[ \t]*\.[ \t\n]+"

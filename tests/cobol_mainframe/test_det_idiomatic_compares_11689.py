@@ -160,7 +160,7 @@ def test_a_comparison_with_a_lifted_item_is_plain(before: str, after: str) -> No
         "Cobol.compareText(s4_A, s4_D, CS) == 0",  # not PIC X
         "Cobol.compareText(s4_A, s4_E, CS) == 0",  # a name with two types
         "Cobol.compareText(s4_A, s9_X, CS) == 0",  # no declaration seen
-        "Cobol.compareText(Funcs.trim(s4_A), s4_B, CS) == 0",  # a function's result
+        "Cobol.compareText(Funcs.reverse(s4_A), s4_B, CS) == 0",  # a function's result
         "Cobol.compareText(s4_A, s4_B, CS, COLLATING) == 0",
         "Cobol.compare(f1_A, s4_A, CS, COLLATING) >= 0",
         "Cobol.compare(f1_A, s2_C, CS) >= 0",  # unequal widths
@@ -189,6 +189,28 @@ def test_other_lifted_comparisons_keep_the_runtime(expr: str) -> None:
         ),
         ('Cobol.compareText(Funcs.trim(s4_A), "Y") == 0', 'Funcs.trim(s4_A).equals("Y")'),
         ('Cobol.compareText(Funcs.upperCase(s4_A), "Y") == 0', 'Funcs.upperCase(s4_A).equals("Y   ")'),
+        # one width against a trimmed text, either order
+        ("Cobol.compareText(Funcs.trim(s4_A), s4_B, CS) == 0", 'String.format("%-4s", Funcs.trim(s4_A)).equals(s4_B)'),
+        (
+            "Cobol.compareText(s2_C, Funcs.trim(Cobol.text(f1_A, CS)), CS) == 0",
+            's2_C.equals(String.format("%-2s", Funcs.trim(Cobol.text(f1_A, CS))))',
+        ),
+        (
+            "Cobol.compareText(Funcs.trim(s2_C), s4_A, CS) != 0",
+            '!String.format("%-4s", Funcs.trim(s2_C)).equals(s4_A)',
+        ),
+        (
+            "Cobol.compareText(Cobol.text(f6_B, CS), Funcs.upperCase(Funcs.trim(s4_A))) != 0",
+            '!Cobol.text(f6_B, CS).equals(String.format("%-1s", Funcs.upperCase(Funcs.trim(s4_A))))',
+        ),
+        (
+            "Cobol.compareText(Funcs.trim(s4_A), Cobol.text(pack_f3_G(), CS)) == 0",
+            'String.format("%-4s", Funcs.trim(s4_A)).equals(Cobol.text(pack_f3_G(), CS))',
+        ),
+        (
+            "Cobol.compareText(Funcs.lowerCase(s4_A), Funcs.trim(s4_B)) == 0",
+            'Funcs.lowerCase(s4_A).equals(String.format("%-4s", Funcs.trim(s4_B)))',
+        ),
     ],
 )
 def test_equality_of_function_results_is_plain(before: str, after: str) -> None:
@@ -198,7 +220,9 @@ def test_equality_of_function_results_is_plain(before: str, after: str) -> None:
 @pytest.mark.parametrize(
     "expr",
     [
-        "Cobol.compareText(Cobol.text(f1_A, CS), Funcs.trim(s4_A)) == 0",  # a fixed width against a trimmed one
+        "Cobol.compareText(Cobol.text(f1_A, CS), Funcs.trimLeading(s4_A)) == 0",  # may end in spaces
+        "Cobol.compareText(s9_X, Funcs.trim(s4_A)) == 0",  # no width for the other side
+        "Cobol.compareText(Funcs.trim(s4_A), s4_B, CS, COLLATING) == 0",
         "Cobol.compareText(Funcs.upperCase(s4_A), Funcs.upperCase(s2_C)) == 0",  # unequal widths
         "Cobol.compareText(Funcs.trimLeading(s4_A), Funcs.trimLeading(s4_B)) == 0",  # may end in spaces
         'Cobol.compareText(Funcs.trim(s4_A), "Y ") == 0',  # a literal ending in a space
@@ -366,6 +390,15 @@ public class Diff {
                     String ty = Funcs.upperCase(Funcs.trim(y));
                     if ((Cobol.compareText(tx, ty) == 0) != tx.equals(ty)) {
                         throw new AssertionError(name + " trimmed " + x + "|" + y);
+                    }
+                    // one width against a trimmed text, the longer one included
+                    for (String raw : new String[] {y, " " + y + " ", y + "\t", y + y}) {
+                        String t2 = Funcs.trim(raw);
+                        boolean now = x.equals(String.format("%-" + Math.max(x.length(), 1) + "s", t2));
+                        if (!x.isEmpty() && ((Cobol.compareText(x, t2) == 0) != now
+                                || (Cobol.compareText(x, t2, cs) == 0) != now)) {
+                            throw new AssertionError(name + " width/trimmed " + x + "|" + raw);
+                        }
                     }
                     if (x.length() == y.length() && (Cobol.compareText(Funcs.upperCase(x), Funcs.upperCase(y)) == 0)
                             != Funcs.upperCase(x).equals(Funcs.upperCase(y))) {

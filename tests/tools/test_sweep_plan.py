@@ -240,7 +240,7 @@ def test_the_workflow_plans_then_deselects_with_golden_crucible_kept():
     checkout = next(s for s in job["steps"] if str(s.get("uses", "")).startswith("actions/checkout"))
     assert checkout["with"]["fetch-depth"] == 1
     # the required aggregate and its needs are unchanged; the matrix gate never deselects
-    assert wf["full-suite"]["needs"] == ["tested-tree", "suite-plan", "full-suite-part"]  # #6278
+    assert wf["full-suite"]["needs"] == ["suite-plan", "full-suite-part"]  # #6278
     gate = (ROOT / ".github" / "workflows" / "full-suite-gate.yml").read_text(encoding="utf-8")
     assert "redos_sweep" not in gate and "sweep_plan" not in gate
 
@@ -321,15 +321,16 @@ def test_no_engine_non_input_is_in_the_sweeps_import_closure():
         ), pat
 
 
-def test_a_pull_request_or_push_ignores_cobol_mainframe_and_nothing_else_does():
-    """Ground Truth runs tests/cobol_mainframe/ on a PR and a main push; the parts drop it there only (the nightly and a
+def test_a_pull_request_or_hourly_run_ignores_cobol_mainframe_and_nothing_else_does():
+    """Ground Truth runs tests/cobol_mainframe/ on a PR and hourly on main; the parts drop it there only (the nightly and a
     manual run keep it, #5953), via the plan step's env file."""
     yaml = pytest.importorskip("yaml")
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "smoke-test.yml").read_text(encoding="utf-8"))["jobs"]
     job = wf["full-suite-part"]
     plan_step = next(s for s in job["steps"] if s.get("id") == "sweeps")
     run_step = next(s for s in job["steps"] if s.get("name", "").startswith("Golden Record Integration Test"))
-    assert '[ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "$GITHUB_EVENT_NAME" = "push" ]' in plan_step["run"]
+    assert '[ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ -n "$BASE" ]' in plan_step["run"]
+    assert plan_step["env"]["BASE"] == "${{ inputs.base }}"
     assert "schedule" not in plan_step["run"].split("PYTEST_ADDOPTS")[0].rsplit("if ", 1)[-1]
     assert "PYTEST_ADDOPTS=--ignore=tests/cobol_mainframe" in plan_step["run"]
     assert "cobol_mainframe/test_evidence_components.py" in run_step["run"]  # the older ignore is unchanged

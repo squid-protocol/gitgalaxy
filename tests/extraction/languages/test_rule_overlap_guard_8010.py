@@ -48,7 +48,6 @@ INTENDED = {
     ("rust", "#[doc(hidden)]", "decorators+doc"),
     ("csharp", "?.", "branch+safety"),
     ("csharp", "await", "concurrency+structural_boundaries"),
-    ("csharp", "Interlocked", "concurrency+sync_locks"),
     # #2878 C1/C1b: aborts and spawns are high-risk execution and also their own signal.
     # stub: a placeholder marker (planned_debt) and a test double (test_skip); both readings are true.
     ("typescript", "stub", "planned_debt+test_skip"),

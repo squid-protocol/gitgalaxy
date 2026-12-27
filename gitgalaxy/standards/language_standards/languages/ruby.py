@@ -11,7 +11,7 @@
 from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
-from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
+from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
 from .._shared_patterns import (
     CALLS_OUT_RUBY,
@@ -427,6 +427,9 @@ DEFINITION: dict[str, Any] = {
         "reflection_metaprogramming": re.compile(
             r"\b(?:method_missing|define_method|const_missing|included|extended|prepended|class\s*<<\s*self)\b"
             r"|respond_to_missing\?"
+            # #12131: a class-body call that generates methods
+            r"|^[ \t]*(?:attr_(?:accessor|reader|writer)|delegate|def_(?:instance_)?delegators?)\b[ \t]*+(?:\([ \t]*+)?[:*\"']",
+            re.M,
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(
@@ -556,19 +559,25 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(mutex|lock|synchronized|Semaphore|Monitor|Atomic["
-            + CAPITAL
-            + r"]["
-            + ID_CONTINUE
-            + r"]*)(?!["
-            + ID_CONTINUE
-            + r"])",
-            re.I,
+            # #12170: the lock calls and regions, written without parens; `Mutex.new`, `require 'monitor'` and a variable named `lock` are not
+            # sites (owner ruling 2026-12-26). `.signal` / `.wait` / `.broadcast` have other meanings, so they need a condition's name.
+            r"\.[ \t]*(?:synchronize|mon_synchronize|mon_enter|mon_try_enter|mon_exit|lock!?|unlock|try_lock|with_lock|with_(?:read|write)_lock|(?:acquire|release)_(?:read|write)_lock"
+            r"|try_acquire|acquire|flock|compare_and_set)(?![\w?!]|[ \t]*=[^=])|(?<![\w.:])synchronize[ \t]*(?:do\b|\{)|(?<![\w.:@])lock!"
+            r"|(?:cv|[cC]ond(?:ition)?|[cC]ondvar|[lL]atch|[bB]arrier|[eE]vent|[sS]em(?:aphore)?)\w{0,40}\.[ \t]*(?:wait|signal|broadcast|release|count_down)(?![\w?!])"
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(freeze|frozen_string_literal|immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(close|GC\.start|dispose|shutdown|cleanup)\b\s*\("),
+        "cleanup": re.compile(
+            # #12170: Ruby calls need no parens (`file.close`), so a method call counts by its dot. `File.open(p) do |f|` and its kin, and a line
+            # holding `ensure`, open a teardown region; the block form is one site. `closed?` and `x.close = v` are neither.
+            r"(?<!def )(?<!def self\.)\b(?:close|dispose|shutdown|cleanup)\b\s*\(|\bGC\.start\b|http\.finish\b(?!\?)"
+            r"|(?<!def self)\.[ \t]*(?:close|close!|close_read|close_write|shutdown|disconnect!?|unlink|dispose|rmtree)(?![\w?(]|[ \t]*=[^=])"
+            r"|\bFile\.(?:delete|unlink)\b|\bFileUtils\.(?:rm|remove)\w*|\bDir\.(?:rmdir|delete|unlink|mktmpdir)\b|\bTempfile\.create\b"
+            r"|\b(?:[A-Z][\w:]{0,60}\.(?:open|popen)|Net::\w{1,20}\.start|(?<![\w.:])open)\b(?:(?!\)\.)[^\n{|]){0,200}?(?:\bdo|\{)[ \t]*\|"
+            r"|^[ \t]*ensure[ \t]*(?:;|$)|(?:[tT]imer|[sS]ubscription)\w{0,40}&?\.[ \t]*(?:cancel|unsubscribe)\b",
+            re.M,
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Visibility modifiers in Ruby.
         "encapsulation": re.compile(r"\b(private|protected)\b"),

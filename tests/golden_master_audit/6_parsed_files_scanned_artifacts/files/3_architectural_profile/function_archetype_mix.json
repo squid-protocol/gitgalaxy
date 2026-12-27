@@ -3806,9 +3806,9 @@
       },
       "cobol/gnucobol_internals/fileio.c": {
         "Branch-Dense Kernels": 3,
-        "Compute Cores": 13,
+        "Compute Cores": 12,
         "Encapsulated Accessors": 13,
-        "Many-Argument Workhorses": 69,
+        "Many-Argument Workhorses": 70,
         "Parameter Forwarders": 5,
         "Type Conversions": 26
       },
@@ -4525,9 +4525,9 @@
       "csharp/roslyn/Workspace.cs": {
         "Annotated / Decorated Methods": 1,
         "Callbacks & Closures": 24,
-        "Defensive Guards": 27,
+        "Defensive Guards": 28,
         "Encapsulated Accessors": 66,
-        "Generic / Templated Code": 10,
+        "Generic / Templated Code": 9,
         "Many-Argument Workhorses": 12,
         "State Mutators": 6
       }
@@ -4559,8 +4559,8 @@
         "State Mutators": 6
       },
       "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": {
-        "Defensive Guards": 4,
-        "Generic / Templated Code": 22,
+        "Defensive Guards": 5,
+        "Generic / Templated Code": 21,
         "Many-Argument Workhorses": 8,
         "State Mutators": 1,
         "Type Conversions": 1
@@ -4812,8 +4812,8 @@
         "Encapsulated Accessors": 39,
         "Generic / Templated Code": 2,
         "Interface Declarations": 13,
-        "Many-Argument Workhorses": 18,
-        "State Mutators": 22
+        "Many-Argument Workhorses": 19,
+        "State Mutators": 21
       },
       "dart/flutter/events.dart": {
         "Annotated / Decorated Methods": 54,
@@ -4855,11 +4855,11 @@
         "Branch-Dense Kernels": 5,
         "Callbacks & Closures": 4,
         "Compute Cores": 6,
-        "Defensive Guards": 168,
+        "Defensive Guards": 167,
         "Encapsulated Accessors": 5,
         "Generic / Templated Code": 11,
         "Interface Declarations": 20,
-        "Many-Argument Workhorses": 9,
+        "Many-Argument Workhorses": 10,
         "Parameter Forwarders": 4,
         "State Mutators": 32,
         "Type Conversions": 2
@@ -4873,9 +4873,9 @@
         "Encapsulated Accessors": 9,
         "Generic / Templated Code": 11,
         "Interface Declarations": 71,
-        "Many-Argument Workhorses": 8,
+        "Many-Argument Workhorses": 9,
         "Parameter Forwarders": 2,
-        "State Mutators": 45
+        "State Mutators": 44
       },
       "dart/flutter/theme_data.dart": {
         "Annotated / Decorated Methods": 6,
@@ -10778,9 +10778,9 @@
         "Type Conversions": 1
       },
       "php/symfony/EventDispatcher.php": {
-        "Branch-Dense Kernels": 2,
+        "Branch-Dense Kernels": 3,
         "Compute Cores": 1,
-        "Defensive Guards": 8,
+        "Defensive Guards": 7,
         "Parameter Forwarders": 1
       },
       "php/symfony/HttpKernel.php": {
@@ -10842,8 +10842,8 @@
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 1,
         "Compute Cores": 36,
-        "Defensive Guards": 32,
-        "Many-Argument Workhorses": 103,
+        "Defensive Guards": 31,
+        "Many-Argument Workhorses": 104,
         "Parameter Forwarders": 27,
         "Type Conversions": 12
       },
@@ -11095,11 +11095,10 @@
         "Callbacks & Closures": 18,
         "Compute Cores": 3,
         "Defensive Guards": 4,
-        "Generic / Templated Code": 2,
+        "Generic / Templated Code": 3,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 34,
         "Parameter Forwarders": 5,
-        "State Mutators": 1,
         "Type Conversions": 11
       },
       "powershell/core/RegisterManifest.ps1": {
@@ -11132,11 +11131,10 @@
         "Callbacks & Closures": 18,
         "Compute Cores": 3,
         "Defensive Guards": 4,
-        "Generic / Templated Code": 2,
+        "Generic / Templated Code": 3,
         "Interface Declarations": 1,
         "Many-Argument Workhorses": 34,
         "Parameter Forwarders": 5,
-        "State Mutators": 1,
         "Type Conversions": 11
       },
       "powershell/core/ci.psm1": {
@@ -11214,8 +11212,8 @@
         "Branch-Dense Kernels": 1,
         "Callbacks & Closures": 8,
         "Defensive Guards": 11,
-        "Many-Argument Workhorses": 15,
-        "Type Conversions": 2
+        "Many-Argument Workhorses": 14,
+        "Type Conversions": 3
       },
       "powershell/roslyn/Get-CodeflowStatus.ps1": {
         "Callbacks & Closures": 1,
@@ -15404,12 +15402,12 @@
       "typescript/typescript_compiler/checker.ts": {
         "Branch-Dense Kernels": 606,
         "Callbacks & Closures": 209,
-        "Compute Cores": 602,
+        "Compute Cores": 605,
         "Defensive Guards": 147,
         "Encapsulated Accessors": 1,
-        "Generic / Templated Code": 36,
+        "Generic / Templated Code": 32,
         "Many-Argument Workhorses": 360,
-        "Parameter Forwarders": 279,
+        "Parameter Forwarders": 280,
         "State Mutators": 113,
         "Type Conversions": 277
       },
@@ -15449,9 +15447,9 @@
       "typescript/vscode/LICENSE.txt": {},
       "typescript/vscode/async.ts": {
         "Branch-Dense Kernels": 6,
-        "Callbacks & Closures": 58,
+        "Callbacks & Closures": 57,
         "Compute Cores": 17,
-        "Defensive Guards": 23,
+        "Defensive Guards": 24,
         "Encapsulated Accessors": 18,
         "Generic / Templated Code": 69,
         "Many-Argument Workhorses": 1,
@@ -15485,8 +15483,7 @@
       },
       "typescript/vscode/gulpfile.vscode.ts": {
         "Branch-Dense Kernels": 2,
-        "Callbacks & Closures": 5,
-        "Generic / Templated Code": 1,
+        "Callbacks & Closures": 6,
         "Many-Argument Workhorses": 2,
         "Parameter Forwarders": 3
       },
@@ -15530,10 +15527,10 @@
         "Callbacks & Closures": 1,
         "Compute Cores": 4,
         "Encapsulated Accessors": 8,
-        "Generic / Templated Code": 165,
+        "Generic / Templated Code": 164,
         "Many-Argument Workhorses": 1,
         "Parameter Forwarders": 80,
-        "State Mutators": 204
+        "State Mutators": 205
       }
     },
     "typescript/zod": {
@@ -15950,9 +15947,9 @@
         "Type Conversions": 5
       },
       "zig/tigerbeetle/config.zig": {
-        "Defensive Guards": 1,
         "Generic / Templated Code": 1,
-        "Parameter Forwarders": 2
+        "Parameter Forwarders": 2,
+        "Type Conversions": 1
       },
       "zig/tigerbeetle/constants.zig": {
         "Compute Cores": 1

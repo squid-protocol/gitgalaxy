@@ -485,6 +485,20 @@ TRAPS: dict[str, dict[str, str]] = {
         "unterminated string stays on its line": " DESCRIPTION(⟦'ABC⟧\n DEFINE FILE(B) GROUP(G)",
         "an unquoted description with an apostrophe leaves the next line code": " DESCRIPTION(Bob⟦'s file)⟧\n DEFINE FILE(B) GROUP(G)",
     },
+    "m4": {
+        "a marker inside a double-quoted value": 'echo ⟦"TODO fix"⟧\nAC_OUTPUT',
+        "a hash comment holds quotes": 'AC_INIT ⟦# IT\'S "TODO"⟧\nAC_OUTPUT',
+        "dnl comment after a close paren or bracket": 'AC_X([a])⟦dnl "TODO"⟧\n[b]⟦dnl it\'s⟧\n⟦dnl⟧\nAC_OUTPUT',
+        "dnl inside a longer word is no comment": "xdnl dnl_x m4_dnl dnls AC_OUTPUT",
+        "a dollar-hash argument count is no comment": "define([n], [$#]) AC_OUTPUT",
+        "a hash or dnl inside a string is not a comment": 'x=⟦"#define A dnl"⟧ AC_OUTPUT',
+        "a command substitution in a string is code": 'x=⟦"a ⟧$(echo ⟦"b"⟧)⟦ c"⟧',
+        "an escaped quote in code opens nothing": 'echo \\"TODO\\" AC_OUTPUT',
+        "bracket and backquote bodies are code": "AC_DEFUN([A], [ifelse([$1], [TODO])]) define(`b', `TODO')",
+        "an apostrophe and a single-quoted shell word stay code": "AC_MSG_ERROR([can't]) echo 'TODO'",
+        "a hash inside brackets reads as a comment (stated limit)": "AC_X([[⟦#include <a.h>]])⟧\nAC_OUTPUT",
+        "unterminated string stays on its line": 'x=⟦"abc⟧\nAC_OUTPUT',
+    },
     "agc_assembly": {
         "a remark holds quotes and a marker": '\t\tTCF\tP63SPOT3\t⟦# PROCEED\tSEE IF HE\'S LYING "TODO"⟧\n\t\tTC\tQ',
         "a full-line remark": "⟦# IT'S TODO 'X'⟧\n\t\tCA\tBANKSET",
@@ -603,6 +617,7 @@ def test_unterminated_literals_never_cascade() -> None:
         "dockerfile": "RUN echo 'abc",
         "makefile": '\techo "abc',
         "assembly": ".ascii 'abc",
+        "m4": 'echo "abc',
     }
     for lang, head in tails.items():
         src = head + "\nif x then y end\nwhile z do w end\n"
@@ -713,6 +728,18 @@ def test_csd_is_specced_trapped_and_shipped() -> None:
     in_string, in_comment = " DEFINE FILE(A) GROUP(G) DESCRIPTION('TODO')\n", "* TODO\n"
     assert _family_hits("csd", "planned_debt", in_string) == 0
     assert _family_hits("csd", "planned_debt", in_comment) >= 1
+
+
+def test_m4_is_specced_and_trapped_but_not_shipped_yet(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The m4 spec (`"..."` values, `#` and `dnl` comments) is registered here to show the engine effect; it is not in
+    `LITERAL_SHIELD_LANGS` until the `tests/test_string_mask_*_9640.py` pins carry an m4 probe (#9640)."""
+    assert "m4" in ls.SPECS
+    assert "m4" not in se.LITERAL_SHIELD_LANGS
+    in_string, in_comment = 'echo "TODO"\n', "dnl TODO\n"
+    assert _family_hits("m4", "planned_debt", in_string) >= 1  # the unshipped state
+    _register_heldback("m4", monkeypatch)
+    assert _family_hits("m4", "planned_debt", in_string) == 0
+    assert _family_hits("m4", "planned_debt", in_comment) >= 1
 
 
 def test_jcl_is_specced_trapped_and_shipped() -> None:

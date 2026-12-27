@@ -1090,7 +1090,26 @@ def _sh_mutation_site(node) -> str | None:
     return None
 
 
-_MUTATION_SITES = {"php": _php_mutation_site, "ruby": _ruby_mutation_site, "bash": _sh_mutation_site}
+_LUA_MUTATORS = _fs("table.insert", "table.remove", "table.move", "table.sort")
+
+
+def _lua_mutation_site(node) -> str | None:
+    """An assignment that is not a `local` declaration, or an in-place `table.` mutator. A table constructor's `k = v` is a
+    `field`, not an assignment."""
+    if node.type == "assignment_statement":
+        return None if node.parent is not None and node.parent.type == "variable_declaration" else "="
+    if node.type == "function_call":
+        name = _text(node.child_by_field_name("name"))
+        return name if name in _LUA_MUTATORS else None
+    return None
+
+
+_MUTATION_SITES = {
+    "php": _php_mutation_site,
+    "ruby": _ruby_mutation_site,
+    "bash": _sh_mutation_site,
+    "lua": _lua_mutation_site,
+}
 
 
 class BOracle(TreeSitterOracle):

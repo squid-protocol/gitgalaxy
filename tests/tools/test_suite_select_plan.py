@@ -237,7 +237,7 @@ def test_the_workflow_wires_the_plan_to_skip_select_and_full():
 def test_the_pull_request_trigger_no_longer_ignores_docs():
     wf = _smoke()
     assert "paths-ignore" not in wf[True]["pull_request"]  # the planner decides (register edits run their readers)
-    assert wf[True]["push"]["paths-ignore"] == ["docs/**"]  # push keeps its behaviour
+    assert "push" not in wf[True]  # main: post_merge_dispatch.HOURLY, which leaves docs-only merges out
 
 
 def test_replay_of_known_change_lists():

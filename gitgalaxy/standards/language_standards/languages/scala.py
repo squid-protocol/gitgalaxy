@@ -20,6 +20,7 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .java import _JVM_SYNC_CALLS
 
 # `case Some(x) =>` / `case Left(e) if guard(e) =>` pattern clauses bind values rather than
 # invoking calls (C3); guards after `if` keep their calls. Nested `class Foo(...)` declarations
@@ -466,8 +467,11 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*|\([^()\n]{0,80}\))*"
-            r"[ \t]*(?:[-+*/%])?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
-            r"|\.(?:update|append|addOne|prepend|remove|clear|put|getAndSet|compareAndSet|incrementAndGet|decrementAndGet|set)\s*\(",
+            r"[ \t]*(?:\+\+|--|[-+*/%&|^]|<<|>>>?)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
+            # #11125: a compound assignment is a write wherever it stands (`=> buf += x`); a named argument is only `=`.
+            r"|[" + ID_CONTINUE + r")\]][ \t]*(?:\+\+|--|[-+*/%&|^])=(?![=>])"
+            r"|\.(?:update|append|addOne|addAll|prepend|remove|clear|put|getAndSet|compareAndSet|incrementAndGet"
+            r"|decrementAndGet|set|subtractOne|enqueue|dequeue|push|pop|sortInPlace|filterInPlace|mapInPlace)\s*\(",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code or logic trails.
@@ -694,7 +698,12 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w)\]])(?<![\w)\]][ \t])~[ \t]*[\w(]"
         ),
         # 44. sync_locks (Resource Management & Stability) Coordinated threading.
-        "sync_locks": re.compile(r"\b(synchronized|volatile|Semaphore|Mutex|lock|unlock)\b"),
+        # #12170: calls and regions, not a lock's name, type or creation (owner ruling 2026-12-26).
+        "sync_locks": re.compile(
+            r"\bsynchronized\b(?=[ \t]*[({])|@volatile\b|(?:[lL]atch|[cC]ond(?:ition)?|[bB]arrier)\w{0,40}\.[ \t]*await\b"
+            r"|(?:[sS]em(?:aphore)?|[pP]ermits?|[mM]utex)\w{0,40}\.[ \t]*(?:release|permit|withPermit|lock)\b"
+            r"|" + _JVM_SYNC_CALLS
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final)) Immutability.
         "immutability_locks": re.compile(
             r"\bfinal[ \t]+val\b|\bimmutable\.[" + CAPITAL + r"][" + ID_CONTINUE + r"]*"

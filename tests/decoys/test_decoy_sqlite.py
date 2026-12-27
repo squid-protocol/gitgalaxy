@@ -1,7 +1,7 @@
 """SOP-002-v1 specification-grade decoy suite for SQLite SQL (#8863).
 
 Protocol: docs/agents/decoy-spec-protocol.md (SOP-002-v1)
-Covers all 36/36 code-stream keyword families defined in sqlite.py through the
+Covers all 35/35 code-stream keyword families defined in sqlite.py through the
 real Prism.split_streams() + StructuralExtractor.splice() pipeline.
 """
 
@@ -36,7 +36,7 @@ def _hits(family: str, src: str) -> int:
     return int((res.get("equations") or {}).get(family, 0))
 
 
-# All 36/36 SQLite code-stream families with authentic SQLite positive controls (Req C).
+# All 35/35 SQLite code-stream families with authentic SQLite positive controls (Req C).
 SQLITE_FAMILIES: dict[str, str] = {
     "api": "CREATE VIEW my_view AS SELECT 1;",
     "bitwise_ops": "SELECT a << 1;",
@@ -51,7 +51,6 @@ SQLITE_FAMILIES: dict[str, str] = {
     "explicit_casts": "SELECT CAST(x AS INTEGER);",
     "globals": "SELECT name FROM sqlite_master;",
     "high_risk_execution": "DROP DATABASE main;",
-    "immutability_locks": "CREATE TABLE t (id INT) STRICT;",
     "import": "ATTACH DATABASE 'other.db' AS other;",
     "io": "SELECT readfile('a.txt');",
     "ipc_rpc_bridges": "PRAGMA foreign_keys = ON;",

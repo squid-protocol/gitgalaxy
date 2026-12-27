@@ -11362,6 +11362,141 @@
     "typed-all-notfound",
     "typed-all-user-ok"
    ]
+  },
+  {
+   "id": "138743f019",
+   "op": "CON",
+   "line": 382,
+   "before": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 109, 8, false), f9_WS_USER_ID, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_WS_VARIABLES, 109, 9, false), f9_WS_USER_ID, CS);",
+   "verdict": "equivalent",
+   "reason": "the wider putText writes one more byte, offset 117, past the 8-byte Field the method returns; its only caller takes those 8 bytes as the USRSEC RIDFLD, and nothing reads byte 117",
+   "tried": [
+    "attack-eight-char-admin",
+    "attack-nine-char-id",
+    "attack-no-commarea",
+    "attack-short-id"
+   ]
+  },
+  {
+   "id": "8a83008c8b",
+   "op": "CON",
+   "line": 383,
+   "before": "return Field.alphanumeric(s_WS_VARIABLES, 109, 8, false);",
+   "after": "return Field.alphanumeric(s_WS_VARIABLES, 109, 9, false);",
+   "verdict": "equivalent",
+   "reason": "the returned RIDFLD is 9 bytes, the ninth the initial byte of WS-USER-PWD's storage (nothing writes it); the USRSEC key is 8 bytes and Store.find takes the first 8 of the RIDFLD, as KEYLENGTH 8 does",
+   "tried": [
+    "attack-eight-char-admin",
+    "attack-nine-char-id",
+    "attack-no-commarea",
+    "attack-short-id"
+   ]
+  },
+  {
+   "id": "3d0e5f109c",
+   "op": "DEL",
+   "line": 388,
+   "before": "f9_WS_USER_ID = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 109, 8, false), CS);",
+   "after": "/* f9_WS_USER_ID = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 109, 8, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "unpack_f9_WS_USER_ID has no caller: no statement writes WS-USER-ID's bytes (it is only the RIDFLD of the USRSEC READ), so the port never reads the field back from storage",
+   "tried": [
+    "attack-eight-char-admin",
+    "attack-nine-char-id",
+    "attack-no-commarea",
+    "attack-short-id"
+   ]
+  },
+  {
+   "id": "5558148a9d",
+   "op": "CON",
+   "line": 388,
+   "before": "f9_WS_USER_ID = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 109, 8, false), CS);",
+   "after": "f9_WS_USER_ID = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 109, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f9_WS_USER_ID has no caller: no statement writes WS-USER-ID's bytes (it is only the RIDFLD of the USRSEC READ), so the port never reads the field back from storage",
+   "tried": [
+    "attack-eight-char-admin",
+    "attack-nine-char-id",
+    "attack-no-commarea",
+    "attack-short-id"
+   ]
+  },
+  {
+   "id": "5ae94edee8",
+   "op": "CON",
+   "line": 388,
+   "before": "f9_WS_USER_ID = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 109, 8, false), CS);",
+   "after": "f9_WS_USER_ID = Cobol.text(Field.alphanumeric(s_WS_VARIABLES, 110, 8, false), CS);",
+   "verdict": "unreachable",
+   "reason": "unpack_f9_WS_USER_ID has no caller: no statement writes WS-USER-ID's bytes (it is only the RIDFLD of the USRSEC READ), so the port never reads the field back from storage",
+   "tried": [
+    "attack-eight-char-admin",
+    "attack-nine-char-id",
+    "attack-no-commarea",
+    "attack-short-id"
+   ]
+  },
+  {
+   "id": "206a73493d",
+   "op": "LIT",
+   "line": 517,
+   "before": "f9_WS_USER_ID = \"        \";",
+   "after": "f9_WS_USER_ID = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "WS-USER-ID's initial value is never read: the one MOVE FUNCTION UPPER-CASE(USERIDI) assigns it before the READ and the MOVE to CDEMO-USER-ID, its only readers",
+   "tried": [
+    "attack-eight-char-admin",
+    "attack-nine-char-id",
+    "attack-no-commarea",
+    "attack-short-id"
+   ]
+  },
+  {
+   "id": "58eb043f7d",
+   "op": "LIT",
+   "line": 518,
+   "before": "f10_WS_USER_PWD = \"        \";",
+   "after": "f10_WS_USER_PWD = \"X       \";",
+   "verdict": "equivalent",
+   "reason": "WS-USER-PWD's initial value is never read: the MOVE FUNCTION UPPER-CASE(PASSWDI) assigns it before the SEC-USR-PWD compare, its only reader",
+   "tried": [
+    "attack-eight-char-admin",
+    "attack-nine-char-id",
+    "attack-no-commarea",
+    "attack-short-id"
+   ]
+  },
+  {
+   "id": "2dd524f808",
+   "op": "CON",
+   "line": 820,
+   "before": "f9_WS_USER_ID = Cobol.fit(Funcs.upperCase(Cobol.text(f88_USERIDI, CS)), 8);",
+   "after": "f9_WS_USER_ID = Cobol.fit(Funcs.upperCase(Cobol.text(f88_USERIDI, CS)), 9);",
+   "verdict": "equivalent",
+   "reason": "USERIDI is 8 bytes, so the ninth character is always a pad space; the RIDFLD putText and the MOVE to CDEMO-USER-ID (PIC X(08)) both keep the first 8",
+   "tried": [
+    "attack-eight-char-admin",
+    "attack-nine-char-id",
+    "attack-no-commarea",
+    "attack-short-id"
+   ]
+  },
+  {
+   "id": "b76805a393",
+   "op": "CON",
+   "line": 823,
+   "before": "f10_WS_USER_PWD = Cobol.fit(Funcs.upperCase(Cobol.text(f94_PASSWDI, CS)), 8);",
+   "after": "f10_WS_USER_PWD = Cobol.fit(Funcs.upperCase(Cobol.text(f94_PASSWDI, CS)), 9);",
+   "verdict": "equivalent",
+   "reason": "PASSWDI is 8 bytes, so the ninth character is always a pad space, and the only reader is the SEC-USR-PWD compare, which pads the shorter operand with spaces",
+   "tried": [
+    "attack-eight-char-admin",
+    "attack-nine-char-id",
+    "attack-no-commarea",
+    "attack-short-id"
+   ]
   }
  ]
 }

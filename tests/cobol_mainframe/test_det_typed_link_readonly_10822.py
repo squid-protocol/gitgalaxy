@@ -374,10 +374,12 @@ NUMBERS = "          05 COMM-NUM              PIC 9(2).\n          05 COMM-ALT  
 NUM, ALT = (23, 25), (25, 29)
 
 
-def _numbers(tmp_path: Path, body: str, records: str = NUMBERS, storage: str = "") -> list[tuple[int, int]]:
+def _numbers(
+    tmp_path: Path, body: str, records: str = NUMBERS, storage: str = "", kind: str = "DISPLAY"
+) -> list[tuple[int, int]]:
     source = _callee(body, records).replace("       01 WS-COPY ", storage + "       01 WS-COPY ", 1)
     (tmp_path / "CALLEE.cbl").write_text(source, encoding="utf-8")
-    return link_readonly.commarea_numbers("CALLEE", tmp_path / "CALLER.cbl", [])
+    return link_readonly.commarea_numbers("CALLEE", tmp_path / "CALLER.cbl", [], kind)
 
 
 CONSTANT = "       77 WS-CONST               PIC 9(4) VALUE 1234.\n"
@@ -460,12 +462,11 @@ def test_only_an_unsigned_integer_receiver(tmp_path: Path, picture: str) -> None
     "extra",
     [
         "           MOVE 'AB' TO WS-CONST.\n",
-        "           INITIALIZE WS-CONST.\n",
         "           CALL 'OTHER' USING WS-CONST.\n",
         "           EXEC CICS ASKTIME ABSTIME(WS-CONST) END-EXEC.\n",
         "           EXEC SQL SELECT A INTO :WS-CONST FROM T END-EXEC.\n",
     ],
-    ids=["moved", "initialized", "called", "cics", "sql"],
+    ids=["moved", "called", "cics", "sql"],
 )
 def test_a_constant_that_may_change_is_none(tmp_path: Path, extra: str) -> None:
     body = extra + "           MOVE WS-CONST TO COMM-NUM.\n"
@@ -537,6 +538,99 @@ def test_the_caller_keeps_a_written_number_typed(tmp_path: Path, write: str, pic
     )
     callee = _callee(f"           {write}.\n").replace(AREA, "          05 COMM-CODE             PIC 9(4).\n")
     (tmp_path / "CALLEE.cbl").write_text(callee, encoding="utf-8")
+    (tmp_path / "proj/src/main/java/com/x").mkdir(parents=True)
+    res = P.translate(src, [], STUB, "com.x", {}, tmp_path / "proj", typed=True, groups=True, style="structured")
+    assert not res.stats.get("holes")
+    assert ("WS-CODE" in res.stats.get("lift_reasons", {})) is typed
+
+
+# #10822: a signed counter every statement leaves a number in (health-apis HCIMDB01 counts into a packed COMMAREA item).
+COUNTER = "       01 WS-LENGTHS.\n          03 WS-COUNTER            PIC S9(4) VALUE +0.\n"
+PACKED = "          05 COMM-NUM              PIC 9(2) COMP-3.\n"  # 2 bytes at 23
+SEND = "           MOVE WS-COUNTER TO COMM-NUM.\n"
+
+
+@pytest.mark.parametrize(("records", "kind"), [(NUMBERS, "DISPLAY"), (PACKED, "PACKED2")], ids=["display", "packed"])
+@pytest.mark.parametrize(
+    "body",
+    [
+        "",
+        "           ADD 1 TO WS-COUNTER.\n",
+        "           MOVE -1 TO WS-COUNTER.\n",
+        "           COMPUTE WS-COUNTER = WS-COUNTER - 7.\n",
+        "           MOVE ZERO TO WS-COUNTER.\n",
+        "           INITIALIZE WS-LENGTHS.\n",
+    ],
+    ids=["value", "add", "negative", "compute", "zero", "initialize-group"],
+)
+def test_a_counter_that_always_holds_a_number(tmp_path: Path, records: str, kind: str, body: str) -> None:
+    assert NUM in _numbers(tmp_path, body + SEND, records, COUNTER, kind)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "           MOVE WS-COPY TO WS-COUNTER.\n",
+        "           MOVE SPACES TO WS-LENGTHS.\n",
+        "           MOVE DFHCOMMAREA TO WS-LENGTHS.\n",
+        "           CALL 'OTHER' USING WS-COUNTER.\n",
+        "           CALL 'OTHER' USING WS-LENGTHS.\n",
+        "           EXEC SQL SELECT A INTO :WS-COUNTER FROM T END-EXEC.\n",
+        "           EXEC CICS ASKTIME ABSTIME(WS-COUNTER) END-EXEC.\n",
+        "           ACCEPT WS-COUNTER.\n",
+    ],
+    ids=["text", "group-spaces", "group-move", "called", "group-called", "sql", "cics", "accept"],
+)
+def test_a_counter_that_may_hold_anything(tmp_path: Path, body: str) -> None:
+    assert _numbers(tmp_path, body + SEND, PACKED, COUNTER, "PACKED2") == []
+
+
+@pytest.mark.parametrize(
+    "storage",
+    [
+        COUNTER.replace(" VALUE +0", ""),
+        COUNTER + "       01 WS-VIEW REDEFINES WS-LENGTHS PIC X(4).\n",
+        COUNTER + "          03 WS-VIEW REDEFINES WS-COUNTER PIC X(4).\n",
+    ],
+    ids=["no-value", "group-redefined", "redefined"],
+)
+def test_an_unproven_counter(tmp_path: Path, storage: str) -> None:
+    assert _numbers(tmp_path, SEND, PACKED, storage, "PACKED2") == []
+
+
+@pytest.mark.parametrize("kind", ["DISPLAY", "PACKED3"])
+def test_a_packed_number_is_of_its_own_kind(tmp_path: Path, kind: str) -> None:
+    assert _numbers(tmp_path, "           MOVE 1 TO COMM-NUM.\n", PACKED, kind=kind) == []
+
+
+@pytest.mark.parametrize(
+    ("caller", "callee", "typed"),
+    [
+        ("PIC 9(2) COMP-3", "PIC 9(2) COMP-3", True),
+        ("PIC 9(2) COMP-3", "PIC 9(2)", False),  # the same two bytes, but digits are no packed number
+        ("PIC 9(2)", "PIC 9(2) COMP-3", False),
+        ("PIC 9(2) COMP-3", "PIC 9(3) COMP-3", False),
+        ("PIC S9(3) COMP-3", "PIC 9(2) COMP-3", False),
+    ],
+    ids=["same", "display-written", "packed-written", "more-digits", "signed-caller"],
+)
+def test_the_caller_keeps_a_written_packed_number_typed(tmp_path: Path, caller: str, callee: str, typed: bool) -> None:
+    src = tmp_path / "CALLER.cbl"
+    src.write_text(
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CALLER.\n       DATA DIVISION.\n"
+        "       WORKING-STORAGE SECTION.\n"
+        f"       01 WS-AREA.\n          05 WS-CODE             {caller}.\n"
+        "       PROCEDURE DIVISION.\n       MAIN-PARA.\n"
+        "           MOVE 5 TO WS-CODE\n"
+        "           EXEC CICS LINK PROGRAM('CALLEE') COMMAREA(WS-AREA)\n           END-EXEC\n"
+        "           ADD 1 TO WS-CODE\n           DISPLAY WS-CODE\n"
+        "           EXEC CICS RETURN END-EXEC.\n",
+        encoding="utf-8",
+    )
+    source = _callee("           MOVE 1 TO COMM-CODE.\n").replace(
+        AREA, f"          05 COMM-CODE             {callee}.\n"
+    )
+    (tmp_path / "CALLEE.cbl").write_text(source, encoding="utf-8")
     (tmp_path / "proj/src/main/java/com/x").mkdir(parents=True)
     res = P.translate(src, [], STUB, "com.x", {}, tmp_path / "proj", typed=True, groups=True, style="structured")
     assert not res.stats.get("holes")

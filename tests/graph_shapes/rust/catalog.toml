@@ -1483,3 +1483,99 @@ expect = ["src/lib.rs:go -> src/pump.rs:run"]
 "src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Runner;\n\npub fn go<T: Runner>(pumps: Vec<T>) {\n    for p in &pumps {\n        p.run();\n    }\n}\n"
 "src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
 "src/pump.rs" = "pub trait Runner {\n    fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-068"
+kind = "call"
+title = "method on the value of if let Some over an Option field"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub struct Rig {\n    pump: Option<Pump>,\n}\n\nimpl Rig {\n    pub fn go(&self) {\n        if let Some(p) = &self.pump {\n            p.run();\n        }\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-069"
+kind = "call"
+title = "method on an Option parameter bound again by let else"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(pump: Option<&Pump>) {\n    let Some(pump) = pump else {\n        return;\n    };\n    pump.run();\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-070"
+kind = "call"
+title = "method on an unwrapped Option field"
+shape = "call:chained+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub struct Rig {\n    pump: Option<Pump>,\n}\n\nimpl Rig {\n    pub fn go(&self) {\n        self.pump.as_ref().unwrap().run();\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-071"
+kind = "call"
+title = "method on an element of a Vec filled by extend"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go(spares: &[Pump]) {\n    let mut pumps = Vec::new();\n    pumps.extend(spares.iter().cloned());\n    for p in &pumps {\n        p.run();\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-072"
+kind = "call"
+title = "method on an element of a collected map to a constructor"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub fn go() {\n    let pumps: Vec<_> = (0..3).map(|_| Pump::new()).collect();\n    for p in &pumps {\n        p.run();\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-073"
+kind = "call"
+title = "method on the value of if let Ok over a Result parameter"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub struct Fault;\n\npub fn go(pump: Result<Pump, Fault>) {\n    if let Ok(p) = pump {\n        p.run();\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-074"
+kind = "call"
+title = "method on a tuple variant payload in a match arm"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub enum Job {\n    Prime(Pump),\n    Idle,\n}\n\npub fn go(job: Job) {\n    match job {\n        Job::Prime(p) => p.run(),\n        Job::Idle => {}\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"
+
+[[case]]
+id = "CALL-RS-075"
+kind = "call"
+title = "method on an element of an Option Vec field"
+shape = "call:selector+in-fn"
+status = "supported"
+expect = ["src/lib.rs:go -> src/pump.rs:run"]
+[case.files]
+"src/lib.rs" = "mod motor;\nmod pump;\nuse crate::pump::Pump;\n\npub struct Rig {\n    pumps: Option<Vec<Pump>>,\n}\n\nimpl Rig {\n    pub fn go(&self) {\n        if let Some(pumps) = &self.pumps {\n            for p in pumps {\n                p.run();\n            }\n        }\n    }\n}\n"
+"src/motor.rs" = "pub struct Motor;\nimpl Motor {\n    pub fn run(&self) {}\n}\n"
+"src/pump.rs" = "pub struct Pump;\nimpl Pump {\n    pub fn run(&self) {}\n}\n"

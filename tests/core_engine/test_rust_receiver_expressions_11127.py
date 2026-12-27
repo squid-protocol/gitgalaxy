@@ -2,7 +2,7 @@
 
 import pytest
 
-from gitgalaxy.core.receiver_types import receiver_types, rust_receiver
+from gitgalaxy.core.receiver_types import file_field_types, receiver_types, rust_receiver
 from gitgalaxy.core.return_types import extract_return_type
 
 
@@ -140,3 +140,119 @@ def test_bindings_that_are_not_an_element(unit):
 def test_names_bound_from_a_collection(body, expected):
     unit = "fn go(pumps: &[Pump], by_id: HashMap<u32, Pump>) {\n    " + body
     assert (receiver_types("rust", unit, ["m"], None).get("m") or None) == expected  # "" = bound, type unknown
+
+
+_OPTION_FIELDS = file_field_types(
+    "rust", "struct S { pump: Option<Pump>, boxed: Option<Box<dyn Runner>>, pumps: Vec<Pump> }"
+)
+
+
+@pytest.mark.parametrize(
+    ("unit", "cls"),
+    [
+        ("fn go(&self) { if let Some(p) = &self.pump { p.run(); } }", "Pump"),
+        ("fn go(&mut self) { while let Some(p) = self.boxed.as_mut() { p.run(); } }", "Runner"),
+        ("fn go(&self) { match &self.pump { Some(p) => p.run(), None => {} } }", "Pump"),
+        ("fn go(o: Option<Pump>) { let Some(p) = o else { return }; p.run(); }", "Pump"),
+        ("fn go(p: Option<&Pump>) { if let Some(p) = p { p.run(); } }", "Pump"),
+        ("fn go(p: Option<Pump>) { let p = p.unwrap(); p.run(); }", "Pump"),
+        ("fn go(&self) { let p = self.pump.as_ref().unwrap(); p.run(); }", "Pump"),
+        ("fn go(&self) { self.pump.as_ref().map(|p| p.run()); }", "Pump"),
+        # the name is also used as the `Option`: one class per name, so none
+        ("fn go(p: Option<Pump>) { p.is_some(); if let Some(p) = p { p.run(); } }", None),
+        # rebound to another value before the pattern
+        ("fn go(o: Option<Pump>, q: Other) { let o = q; if let Some(p) = o { p.run(); } }", None),
+        ("fn go(o: Holder<Pump>) { if let Some(p) = o { p.run(); } }", None),
+    ],
+)
+def test_option_bindings_take_the_value_inside(unit, cls):
+    assert receiver_types("rust", unit, ["p"], _OPTION_FIELDS).get("p") == cls or (
+        cls is None and not receiver_types("rust", unit, ["p"], _OPTION_FIELDS).get("p")
+    )
+
+
+@pytest.mark.parametrize(
+    "unit",
+    ["fn go(&self) { self.pump.as_ref().unwrap().run(); }", "fn go(o: Option<Pump>) { o?.run(); }"],
+)
+def test_unwrapped_option_receiver(unit):
+    receiver = rust_receiver(unit, unit.index("run"), unit, _OPTION_FIELDS)
+    assert receiver_types("rust", unit, [receiver], _OPTION_FIELDS) == {receiver: "Pump"}
+
+
+@pytest.mark.parametrize(
+    "unit",
+    [
+        "fn go() { let mut xs = Vec::new(); xs.extend(vec![Pump::new()]); for p in &xs { p.run(); } }",
+        "fn go(ys: &[Pump]) { let mut xs = Vec::new(); xs.extend(ys.iter().cloned()); for p in &xs { p.run(); } }",
+        "fn go(ys: &mut Vec<Pump>) { let mut xs = vec![]; xs.append(ys); for p in &xs { p.run(); } }",
+        "fn go(&self) { let mut xs = Vec::new(); xs.extend_from_slice(&self.pumps); for p in xs { p.run(); } }",
+        "fn go(ys: &[Pump]) { let xs: Vec<_> = ys.iter().filter(|y| y.ok()).collect(); for p in xs { p.run(); } }",
+        "fn go(&self) { let xs = self.pumps.clone().into_iter().collect::<Vec<_>>(); for p in xs { p.run(); } }",
+        "fn go() { let xs: Vec<_> = (0..3).map(|i| Pump::new(i)).collect(); for p in xs { p.run(); } }",
+    ],
+)
+def test_collections_filled_from_another(unit):
+    assert receiver_types("rust", unit, ["p"], _OPTION_FIELDS).get("p") == "Pump"
+
+
+@pytest.mark.parametrize(
+    "unit",
+    [
+        "fn go() { let xs: Vec<_> = (0..3).map(|i| Pump::new(i).motor()).collect(); for p in xs { p.run(); } }",
+        "fn go(ys: &[Pump]) { let xs: Vec<_> = ys.iter().map(|y| y.motor()).collect(); for p in xs { p.run(); } }",
+        "fn go(ys: &[Pump]) { let mut xs = Vec::new(); xs.extend(ys.iter().map(f)); for p in xs { p.run(); } }",
+    ],
+)
+def test_mapped_collections_have_no_element_type(unit):
+    assert not receiver_types("rust", unit, ["p"], _OPTION_FIELDS).get("p")
+
+
+_PAYLOAD_FIELDS = file_field_types(
+    "rust",
+    "struct S { last: Result<Pump, Fault>, pumps: Option<Vec<Pump>> }\n"
+    "enum Msg { Start(Pump), Wrap(Box<Valve>), Stop, Two(Pump, Valve) }\n"
+    "enum Other { Wrap(Motor) }\n",
+)
+
+
+@pytest.mark.parametrize(
+    ("unit", "cls"),
+    [
+        ("fn go(r: Result<Pump, Fault>) { if let Ok(x) = r { x.run(); } }", "Pump"),
+        ("fn go(r: io::Result<Pump>) { let Ok(x) = r else { return }; x.run(); }", "Pump"),
+        ("fn go(r: Result<Pump, Fault>) { let r = r?; let x = r; if let Ok(y) = x {} }", ""),
+        ("fn go(r: Result<Pump, Fault>) { if let Err(x) = r { x.run(); } }", "Fault"),
+        ("fn go(&self) { match &self.last { Ok(_) => {} Err(x) => x.run() } }", "Fault"),
+        ("fn go(&self) { match self.last.as_ref() { Ok(x) => x.run(), Err(_) => {} } }", "Pump"),
+        ("fn go(m: Msg) { match m { Msg::Start(x) => x.run(), _ => {} } }", "Pump"),
+        ("fn go(m: Msg) { if let Msg::Wrap(x) = m { x.run(); } }", "Valve"),
+        ("fn go(m: Option<Msg>) { if let Some(Msg::Start(x)) = m { x.run(); } }", "Pump"),
+        ("fn go(&self) { match self { Self::Start(x) => x.run(), _ => {} } }", "Pump"),
+        # two enums of the file disagree about `Self::Wrap`
+        ("fn go(&self) { match self { Self::Wrap(x) => x.run(), _ => {} } }", ""),
+        # another file's variant binds the same name: not scope-aware, so no class
+        ("fn go(m: Msg) { match m { Msg::Start(x) => x.run(), Far::Away(x) => x.run() } }", ""),
+        ("fn go(r: Result<(), Fault>) { if let Ok(x) = r { x.run(); } }", ""),
+    ],
+)
+def test_result_and_variant_payload_bindings(unit, cls):
+    assert receiver_types("rust", unit, ["x"], _PAYLOAD_FIELDS).get("x", "") == cls
+
+
+@pytest.mark.parametrize(
+    "unit",
+    [
+        "fn go(&self) { if let Some(v) = &self.pumps { for x in v { x.run(); } } }",
+        "fn go(&self) { let v = self.pumps.as_ref().unwrap(); for x in v.iter() { x.run(); } }",
+        "fn go(v: Result<Vec<Pump>, Fault>) { if let Ok(v) = v { v.iter().for_each(|x| x.run()); } }",
+        "fn go(v: Option<&[Pump]>) { match v { Some(w) => for x in w { x.run(); }, None => {} } }",
+    ],
+)
+def test_elements_of_a_wrapped_collection(unit):
+    assert receiver_types("rust", unit, ["x"], _PAYLOAD_FIELDS).get("x") == "Pump"
+
+
+def test_error_type_after_a_generic_value_type():
+    unit = "fn go(r: Result<Vec<Pump>, Fault>) { if let Err(x) = r { x.run(); } }"
+    assert receiver_types("rust", unit, ["x"], _PAYLOAD_FIELDS).get("x") == "Fault"

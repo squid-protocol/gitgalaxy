@@ -71,6 +71,8 @@ DEFINITION: dict[str, Any] = {
     # #3544: `require "a.b"` is a/b.lua under a package.path root, so a candidate file must
     # end in a/b even when it is the only b.lua (network_risk_sensor.py).
     "import_path_mirrors_module_path": True,
+    # #10715: `package.path` holds `?/init.lua` after `?.lua`: a module no file is named after is a directory's.
+    "import_directory_init_files": ("init.lua", "init.luau"),
     # #10717: a `require` inside a string or long bracket string is text. Escapes are read, so `\\"` does not close
     # a string; a long string is bounded, so an unclosed `[[` rescans at most that far.
     "import_skip_literal_spans": (
@@ -185,9 +187,14 @@ DEFINITION: dict[str, Any] = {
             # `local x = v` declares (corollary 1); a bare `x = v` writes (a global, an
             # upvalue, or a re-assignment). A `{ key = value, }` line is a table
             # constructor field, not a statement. `table.concat` reads.
-            r"(?:^|;)[ \t]*(?!local\b)[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*=(?![=])(?![^\n(]{0,300},[ \t]*$)"
-            r"|\btable\.(?:insert|remove|move|sort)\b",
+            # A statement also starts after `then` / `do` / `else` / `repeat` or a closing
+            # `)` (`function (x) x = nil end`), and may write several targets at once
+            # (`a, t[i] = 1, 2`). A `table.*` mutator counts when called, not when passed.
+            r"(?:^|;|\bthen\b|\bdo\b|\belse\b|\brepeat\b|\))[ \t]*(?!local\b)"
+            r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*"
+            r"(?:[ \t]*,[ \t]*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*)*"
+            r"[ \t]*=(?![=])(?![^\n(]{0,300},[ \t]*(?m:$))"
+            r"|\btable\.(?:insert|remove|move|sort)\b(?=[ \t]*[({])",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code trails.

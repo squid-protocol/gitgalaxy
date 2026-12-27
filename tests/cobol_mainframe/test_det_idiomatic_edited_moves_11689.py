@@ -57,6 +57,7 @@ def _java(line: str) -> str:
         ("f_B.at(i)", "Field.zoned(s, base, 6, 2, false, false, false)", SHORT),
         (INLINE, "Field.packed(s, base, 9, 2, true)", SHORT),
         ("f_C", "f_Z", "[+-][0-9]{5}"),
+        ("f_Y", "f_Z", " {0,3}[0-9]+\\\\.[0-9]{2}"),
     ],
 )
 def test_the_move_is_the_helper(sender: str, receiver: str, shape: str) -> None:
@@ -70,7 +71,6 @@ def test_the_move_is_the_helper(sender: str, receiver: str, shape: str) -> None:
     "sender, receiver",
     [
         ("f_M", "f_Z"),  # a minus
-        ("f_Y", "f_Z"),  # Z's
         ("f_F", "f_Z"),  # a floating sign
         ("f_R", "f_Z"),  # an insertion comma
         ("f_A.ref(1, Integer.valueOf(3))", "f_Z"),

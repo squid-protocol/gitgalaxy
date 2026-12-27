@@ -9,13 +9,15 @@ on:
   # Inert until the ruleset turns the queue on.
   merge_group:
     types: [checks_requested]
-  # the full suite on main; the OS grid runs in os-smoke-grid.yml (#5130)
-  push:
-    branches: [ "main" ]
-    paths-ignore: ["docs/**"]
+  # No push trigger: post-merge.yml dispatches the suite on main at most hourly (post_merge_dispatch.HOURLY); the OS grid
+  # runs in os-smoke-grid.yml (#5130)
   schedule:
     - cron: "23 4 * * *"  # nightly
   workflow_dispatch:
+    inputs:
+      base:
+        description: "Set by post-merge.yml: the commit main was last checked at. The run is then planned like a merge; empty runs everything"
+        default: ""
 
 permissions:
   contents: read
@@ -30,18 +32,17 @@ concurrency:
   # #5133: the nightly has its own group and is never cancelled. It shared main's group, so the next push cancelled it ~5 min in
   # (all 8 nightlies of 2026-10-15..22) and `full-suite-durations` never stored the calibrated durations.
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || (github.event_name == 'schedule' && 'nightly') || github.ref }}
-  # #6514: only a PR (or a dispatch) cancels a superseded run. A main push used to cancel the previous push's run, and under
-  # a stream of merges no run ever finished (8 in a row cancelled 2026-10-24), so main had no green verdict and ci-red-main
-  # could not close. Now one run goes on and the newest push waits behind it (GitHub drops older pending ones).
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
+  # #6514: only a PR (or a dispatch on a branch) cancels a superseded run. A run on main is never cancelled: it is main's
+  # verdict, and GitHub shows a commit with a cancelled check as failed.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') }}
 
 jobs:
   # #5130: the 3 OS x 3 Python smoke grid (package installs, CLI entry points) moved to os-smoke-grid.yml, dispatched
   # on main by post-merge.yml (cadence-capped) plus nightly and on release tags. This workflow keeps the full suite on
-  # ONE environment (ubuntu/3.12), every PR and every main push; full-suite-gate.yml runs it across the OS x Python matrix.
+  # ONE environment (ubuntu/3.12), every PR and main at most hourly; full-suite-gate.yml runs it across the OS x Python matrix.
   # The required check (#4825 ruleset): one name, whatever the number of parts.
   full-suite:
-    needs: [tested-tree, suite-plan, full-suite-part]
+    needs: [suite-plan, full-suite-part]
     # #5104: draft PRs skip heavy CI. #7455: in a cancelled run this job ends `cancelled`, not a false failure and never
     # `skipped` (a skip reads as green), and `cancelled` does not satisfy the required check; docs/ci.md has the evidence.
     # A part that timed out in a live run still reaches the step below, which fails it.
@@ -52,13 +53,12 @@ jobs:
       - name: Every part of the suite passed
         env:
           PARTS: ${{ needs.full-suite-part.result }}
-          SKIP: ${{ needs.tested-tree.outputs.skip }}
           PLAN: ${{ needs.suite-plan.outputs.mode }}
         run: |
-          echo "full-suite parts: $PARTS (tested-tree skip: $SKIP, suite plan: $PLAN)"
-          # #4935: "skipped" is a pass only when the gate proved this tree green on the PR; otherwise it is a failure.
-          # #6278: or when the suite plan proved the PR changes only prose no test or engine code opens (mode skip).
-          test "$PARTS" = "success" || { test "$PARTS" = "skipped" && { test "$SKIP" = "true" || test "$PLAN" = "skip"; }; }
+          echo "full-suite parts: $PARTS (suite plan: $PLAN)"
+          # #6278: "skipped" is a pass only when the suite plan proved the PR changes only prose no test or engine code opens
+          # (mode skip); otherwise it is a failure.
+          test "$PARTS" = "success" || { test "$PARTS" = "skipped" && test "$PLAN" = "skip"; }
 
   # #6278 item 3: how much of the suite a PR runs (tests/tools/suite_select_plan.py, the classifier's area()): `skip` runs no
   # part (full-suite below reports success), `select` runs only the readers of the changed docs / agent config, `full` (and
@@ -134,49 +134,6 @@ jobs:
         if: ${{ github.event_name == 'merge_group' }}
         run: python3 tests/tools/suite_select_plan.py --event merge_group --github-output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # #4935: a push to main whose tree already passed THIS workflow on its PR head (a squash of an up-to-date PR) is not
-  # run again; any doubt runs it (tests/tools/skip_tested_tree.py has the rule, and tests). Always concludes success.
-  # #5129: only a main push run can be skipped, so the gate runs on push only: a PR run (and a schedule / dispatch run,
-  # which never skips) starts its heavy jobs without waiting on it. A skipped gate leaves `skip` empty: they run.
-  tested-tree:
-    if: ${{ github.event_name == 'push' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: write  # the Defer step cancels this run (2026-11-03 hourly cadence)
-      pull-requests: read
-    outputs:
-      skip: ${{ steps.decide.outputs.skip }}
-      defer: ${{ steps.decide.outputs.defer }}
-      base: ${{ steps.decide.outputs.base }}  # the SHA main was last checked at (cadence)
-    steps:
-      - name: Checkout the gate script
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: tests/tools/skip_tested_tree.py
-          sparse-checkout-cone-mode: false
-
-      - name: Decide
-        id: decide
-        env:
-          GH_TOKEN: ${{ github.token }}
-          # 2026-11-03 (owner): this suite runs on main at most hourly; a push inside the hour defers (cancels
-          # itself) and post-merge.yml re-runs the newest deferred push once the hour is up
-          CADENCE_HOURS: "1"
-        run: python tests/tools/skip_tested_tree.py smoke-test.yml
-
-
-      - name: Defer to the hourly cadence (cancel this run)
-        if: ${{ steps.decide.outputs.defer == 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        # a deferred run must not conclude success: it checked nothing. The wait keeps this job alive until the
-        # cancel lands, so no heavy job starts; if the cancel fails the run goes ahead (fail-open).
-        run: |
-          gh run cancel "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" || exit 0
-          sleep 120
   # #5114: the newest measured durations, chosen ONCE for all the parts. A part that restored `test-durations-` itself
   # could land on a different cache than its neighbours (the nightly saves one between their starts) and pytest-split
   # then cuts different slices. lookup-only downloads nothing; the parts restore this exact key. An empty key (no
@@ -199,8 +156,8 @@ jobs:
   # calm). A plan that fails (no durations) skips the parts, so the required `full-suite` check fails.
   shard-plan:
     name: plan the suite parts
-    needs: [tested-tree, suite-plan]
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.tested-tree.outputs.skip != 'true' && needs.suite-plan.outputs.mode != 'skip') }}
+    needs: [suite-plan]
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.suite-plan.outputs.mode != 'skip') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -260,9 +217,9 @@ jobs:
 
   full-suite-part:
     name: full-suite part ${{ matrix.group }}/${{ needs.shard-plan.outputs.splits }}
-    needs: [tested-tree, suite-plan, shard-plan]
+    needs: [suite-plan, shard-plan]
     # #6278: suite plan mode `skip` starts no part (full-suite reports success); empty (push, schedule, a failed plan) is full
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.tested-tree.outputs.skip != 'true' && needs.suite-plan.outputs.mode != 'skip') }}
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.suite-plan.outputs.mode != 'skip') }}
     runs-on: ubuntu-latest
     timeout-minutes: ${{ fromJSON(needs.shard-plan.outputs.timeout) }}  # #5919: planned from the durations
     strategy:
@@ -354,6 +311,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
           PLAN: ${{ needs.suite-plan.outputs.mode }}
+          BASE: ${{ inputs.base }}  # set on post-merge.yml's hourly run of main
         run: |
           labels="" count=""
           files="$RUNNER_TEMP/pr-files.jsonl"
@@ -374,11 +332,11 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           # #5166: on a PR, mainframe-ground-truth.yml runs all of tests/cobol_mainframe/ whenever a ground-truth input
           # changed, and nothing it reads changed otherwise; nightly and manual runs keep them here (the nightly stores
-          # their durations). #5953: a main push skips them too: ground truth runs the whole directory on every push
+          # their durations). #5953: the hourly run of main skips them too: ground truth runs the whole directory hourly
           # (plus the corpus-backed tests), so Smoke running it again was ~2,000-2,500 test-s twice. Through
           # PYTEST_ADDOPTS so the pytest command line below stays as it is.
           # #6278: not for a `select` run, whose paths may be tests/cobol_mainframe itself (a register doc's reader)
-          if { [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "$GITHUB_EVENT_NAME" = "push" ]; } && [ "$PLAN" != "select" ]; then echo "PYTEST_ADDOPTS=--ignore=tests/cobol_mainframe" >> "$GITHUB_ENV"; fi
+          if { [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ -n "$BASE" ]; } && [ "$PLAN" != "select" ]; then echo "PYTEST_ADDOPTS=--ignore=tests/cobol_mainframe" >> "$GITHUB_ENV"; fi
 
       # #6278, #11754: a `select` run splits its own paths across the planned parts, as a full run splits tests/
       - name: Golden Record Integration Test (Pytest), part ${{ matrix.group }}/${{ needs.shard-plan.outputs.splits }}
@@ -463,9 +421,9 @@ jobs:
   # turning the run red. The output is the job summary.
   evidence-deltas:
     name: evidence report level deltas (advisory)
-    needs: [tested-tree, suite-plan]
+    needs: [suite-plan]
     # suite-plan's `deltas` is `none` only on a PR that changes no evidence-report input (ground_truth_plan.py --deltas)
-    if: ${{ github.event_name != 'merge_group' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.tested-tree.outputs.skip != 'true' && needs.suite-plan.outputs.deltas != 'none') }}
+    if: ${{ github.event_name != 'merge_group' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (!cancelled() && needs.suite-plan.outputs.deltas != 'none') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     continue-on-error: true
@@ -512,7 +470,7 @@ jobs:
     name: store the suite's durations
     needs: [shard-plan, full-suite-part]
     # #5133 slice 8: not a bare success(): that is false when ANY ancestor in the needs chain was skipped, and the push-only
-    # `tested-tree` (an ancestor through full-suite-part) is skipped on a schedule run, so the green nightly of 2026-10-25
+    # `tested-tree` (then an ancestor through full-suite-part) was skipped on a schedule run, so the green nightly of 2026-10-25
     # (run 40179743618) skipped this job and stored no cache.
     if: ${{ !cancelled() && github.event_name == 'schedule' && needs.full-suite-part.result == 'success' }}
     runs-on: ubuntu-latest

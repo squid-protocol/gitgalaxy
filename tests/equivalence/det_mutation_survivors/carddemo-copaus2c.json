@@ -183,6 +183,18 @@
    ]
   },
   {
+   "id": "4d4d973cd2",
+   "op": "CON",
+   "line": 145,
+   "before": "private final Field f121_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f121_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "EIBCALEN's offset in DFHEIBLK moves from 24 to 25; the port only stores EIBCALEN and never reads it (COPAUS2C does not test it), and no other declared EIB item shares those bytes",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
    "id": "0da92bfbc2",
    "op": "CON",
    "line": 147,
@@ -250,6 +262,20 @@
    ]
   },
   {
+   "id": "0e1b2e5f04",
+   "op": "CON",
+   "line": 225,
+   "before": "Cobol.putText(Field.alphanumeric(s_DCLAUTHFRDS, 46, 4, false), f51_CARD_EXPIRY_DATE, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_DCLAUTHFRDS, 46, 5, false), f51_CARD_EXPIRY_DATE, CS);",
+   "verdict": "equivalent",
+   "reason": "CARD-EXPIRY-DATE is stored 5 wide, so offset 50 gets a pad byte; pack_f52 rewrites MESSAGE-TYPE at 50 before it is bound, nothing unpacks it, and the value bound for CARD-EXPIRY-DATE is the 4-byte view",
+   "tried": [
+    "probe-full",
+    "probe-no-aid",
+    "probe-no-amt"
+   ]
+  },
+  {
    "id": "40dd38c282",
    "op": "DEL",
    "line": 231,
@@ -257,6 +283,18 @@
    "after": "/* f51_CARD_EXPIRY_DATE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 46, 4, false), CS); */",
    "verdict": "unreachable",
    "reason": "unpack_f51_CARD_EXPIRY_DATE() is reached from no entry point of the program",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "5dfc046cf3",
+   "op": "DEL",
+   "line": 264,
+   "before": "f54_AUTH_ID_CODE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 62, 6, false), CS);",
+   "after": "/* f54_AUTH_ID_CODE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 62, 6, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "the line is in the unpack of host variable AUTH-ID-CODE, which nothing in the program calls: AUTH-ID-CODE is only moved into and packed for the INSERT / UPDATE, never read back from DCLAUTHFRDS",
    "tried": [
     "no-entry-path"
    ]
@@ -286,6 +324,18 @@
    ]
   },
   {
+   "id": "c7354e4059",
+   "op": "DEL",
+   "line": 320,
+   "before": "f60_MERCHANT_CATAGORY_CODE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 94, 4, false), CS);",
+   "after": "/* f60_MERCHANT_CATAGORY_CODE = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 94, 4, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "the line is in the unpack of host variable MERCHANT-CATAGORY-CODE, which nothing in the program calls: MERCHANT-CATAGORY-CODE is only moved into and packed for the INSERT / UPDATE, never read back from DCLAUTHFRDS",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "78feb9a7e0",
    "op": "DEL",
    "line": 338,
@@ -295,6 +345,18 @@
    "reason": "f116_EIBTRNID is only written (a move of the task's own id) and no read EIB item shares its bytes: the moved value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "2c4207fd50",
+   "op": "CON",
+   "line": 342,
+   "before": "f62_POS_ENTRY_MODE = Cobol.num(Field.binary(s_DCLAUTHFRDS, 101, 4, 0, true, false), CS).longValue();",
+   "after": "f62_POS_ENTRY_MODE = Cobol.num(Field.binary(s_DCLAUTHFRDS, 101, 4, 1, true, false), CS).longValue();",
+   "verdict": "unreachable",
+   "reason": "the line is in the unpack of host variable POS-ENTRY-MODE, which nothing in the program calls: POS-ENTRY-MODE is only moved into and packed for the INSERT / UPDATE, never read back from DCLAUTHFRDS",
+   "tried": [
+    "no-entry-path"
    ]
   },
   {
@@ -334,6 +396,18 @@
    ]
   },
   {
+   "id": "429faa115d",
+   "op": "DEL",
+   "line": 353,
+   "before": "f63_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 103, 15, false), CS);",
+   "after": "/* f63_MERCHANT_ID = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 103, 15, false), CS); */",
+   "verdict": "unreachable",
+   "reason": "the line is in the unpack of host variable MERCHANT-ID, which nothing in the program calls: MERCHANT-ID is only moved into and packed for the INSERT / UPDATE, never read back from DCLAUTHFRDS",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
    "id": "1f58a180f5",
    "op": "DEL",
    "line": 363,
@@ -343,6 +417,42 @@
    "reason": "unpack_f68_MERCHANT_STATE() is reached from no entry point of the program",
    "tried": [
     "no-entry-path"
+   ]
+  },
+  {
+   "id": "5cfca9d735",
+   "op": "DEL",
+   "line": 364,
+   "before": "f65_MERCHANT_NAME_LEN = Cobol.num(Field.binary(s_DCLAUTHFRDS, 118, 4, 0, true, false), CS).longValue();",
+   "after": "/* f65_MERCHANT_NAME_LEN = Cobol.num(Field.binary(s_DCLAUTHFRDS, 118, 4, 0, true, false), CS).longValue(); */",
+   "verdict": "unreachable",
+   "reason": "the line is in the unpack of host variable MERCHANT-NAME-LEN, which nothing in the program calls: MERCHANT-NAME-LEN is only moved into and packed for the INSERT / UPDATE, never read back from DCLAUTHFRDS",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "edf8698271",
+   "op": "CON",
+   "line": 408,
+   "before": "f69_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 157, 9, false), CS);",
+   "after": "f69_MERCHANT_ZIP = Cobol.text(Field.alphanumeric(s_DCLAUTHFRDS, 158, 9, false), CS);",
+   "verdict": "unreachable",
+   "reason": "the line is in the unpack of host variable MERCHANT-ZIP, which nothing in the program calls: MERCHANT-ZIP is only moved into and packed for the INSERT / UPDATE, never read back from DCLAUTHFRDS",
+   "tried": [
+    "no-entry-path"
+   ]
+  },
+  {
+   "id": "5c6a500518",
+   "op": "CON",
+   "line": 435,
+   "before": "Cobol.putText(Field.alphanumeric(s_DCLAUTHFRDS, 182, 1, false), f72_AUTH_FRAUD, CS);",
+   "after": "Cobol.putText(Field.alphanumeric(s_DCLAUTHFRDS, 182, 2, false), f72_AUTH_FRAUD, CS);",
+   "verdict": "equivalent",
+   "reason": "the one-byte AUTH-FRAUD store into DCLAUTHFRDS takes one extra byte, offset 183, which belongs to no item the program reads; the value bound to Db2 is the one-byte view",
+   "tried": [
+    "solver-unobservable"
    ]
   },
   {
@@ -362,6 +472,76 @@
     "dto-remove-wide",
     "dto-update-fails",
     "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "09dec323a7",
+   "op": "AOR",
+   "line": 487,
+   "before": "Cobol.move(d.getWsAcctId() == null ? BigDecimal.ZERO : new BigDecimal(d.getWsAcctId().toString()), Field.zoned(s, base + 0, 11, 0, false, false, false), CS);",
+   "after": "Cobol.move(d.getWsAcctId() == null ? BigDecimal.ZERO : new BigDecimal(d.getWsAcctId().toString()), Field.zoned(s, base - 0, 11, 0, false, false, false), CS);",
+   "verdict": "equivalent",
+   "reason": "base + 0 becomes base - 0 in WS-ACCT-ID's offset, which is the same number for every base",
+   "tried": [
+    "probe-full",
+    "probe-no-aid",
+    "probe-no-amt"
+   ]
+  },
+  {
+   "id": "c11acb6777",
+   "op": "CON",
+   "line": 492,
+   "before": "Cobol.move(d.getPaAuthOrigTime() == null ? \"\" : d.getPaAuthOrigTime(), Field.alphanumeric(s, base + 34, 6, false), CS);",
+   "after": "Cobol.move(d.getPaAuthOrigTime() == null ? \"\" : d.getPaAuthOrigTime(), Field.alphanumeric(s, base + 34, 7, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-ORIG-TIME is stored 7 wide into the COMMAREA, spilling one byte onto offset 40; the next statement moves PA-CARD-NUM to offset 40 and overwrites it",
+   "tried": [
+    "probe-full",
+    "probe-no-aid",
+    "probe-no-amt"
+   ]
+  },
+  {
+   "id": "5580bbbb04",
+   "op": "CON",
+   "line": 504,
+   "before": "Cobol.move(d.getPaMerchantCatagoryCode() == null ? \"\" : d.getPaMerchantCatagoryCode(), Field.alphanumeric(s, base + 108, 4, false), CS);",
+   "after": "Cobol.move(d.getPaMerchantCatagoryCode() == null ? \"\" : d.getPaMerchantCatagoryCode(), Field.alphanumeric(s, base + 108, 5, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MERCHANT-CATAGORY-CODE is stored 5 wide; the extra byte is offset 112, which the next statement fills with PA-ACQR-COUNTRY-CODE",
+   "tried": [
+    "probe-full",
+    "probe-no-aid",
+    "probe-no-amt"
+   ]
+  },
+  {
+   "id": "5861156e10",
+   "op": "CON",
+   "line": 513,
+   "before": "Cobol.move(d.getPaMatchStatus() == null ? \"\" : d.getPaMatchStatus(), Field.alphanumeric(s, base + 193, 1, false), CS);",
+   "after": "Cobol.move(d.getPaMatchStatus() == null ? \"\" : d.getPaMatchStatus(), Field.alphanumeric(s, base + 193, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-MATCH-STATUS is stored 2 wide; the extra byte is offset 194, which the next statement fills with PA-AUTH-FRAUD",
+   "tried": [
+    "probe-full",
+    "probe-no-aid",
+    "probe-no-amt"
+   ]
+  },
+  {
+   "id": "4f9bf53576",
+   "op": "CON",
+   "line": 514,
+   "before": "Cobol.move(d.getPaAuthFraud() == null ? \"\" : d.getPaAuthFraud(), Field.alphanumeric(s, base + 194, 1, false), CS);",
+   "after": "Cobol.move(d.getPaAuthFraud() == null ? \"\" : d.getPaAuthFraud(), Field.alphanumeric(s, base + 194, 2, false), CS);",
+   "verdict": "equivalent",
+   "reason": "PA-AUTH-FRAUD is stored 2 wide; the extra byte is offset 195, which the next statement fills with PA-FRAUD-RPT-DATE",
+   "tried": [
+    "probe-full",
+    "probe-no-aid",
+    "probe-no-amt"
    ]
   },
   {
@@ -400,6 +580,20 @@
     "dto-remove-wide",
     "dto-update-fails",
     "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "bf79d3fec0",
+   "op": "DEL",
+   "line": 538,
+   "before": "d.setPaApprovedAmt(Cobol.num(Field.packed(s, base + 101, 12, 2, true), CS));",
+   "after": "/* d.setPaApprovedAmt(Cobol.num(Field.packed(s, base + 101, 12, 2, true), CS)); */",
+   "verdict": "equivalent",
+   "reason": "the dropped setter writes PA-APPROVED-AMT back from the COMMAREA bytes that were stored from the same DTO, and COPAUS2C never changes it, so for any value the S9(10)V99 packed item can hold the caller sees the same amount; only a DTO with no amount differs, and a COBOL LINK always passes those 7 bytes",
+   "tried": [
+    "probe-full",
+    "probe-no-aid",
+    "probe-no-amt"
    ]
   },
   {
@@ -530,6 +724,20 @@
    ]
   },
   {
+   "id": "d63d4db052",
+   "op": "DEL",
+   "line": 580,
+   "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */",
+   "verdict": "equivalent",
+   "reason": "without the initial image the COMMAREA storage is not reset between tasks, but binding the caller's 272 bytes (or DTO) rewrites every item the program reads or returns; only the unread FILLER, or a COMMAREA shorter than the layout (undefined in COBOL), could show the difference",
+   "tried": [
+    "probe-full",
+    "probe-no-aid",
+    "probe-no-amt"
+   ]
+  },
+  {
    "id": "9b9a3918d0",
    "op": "DEL",
    "line": 587,
@@ -570,6 +778,56 @@
    "reason": "f114_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen",
    "tried": [
     "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "0a908dce6c",
+   "op": "LIT",
+   "line": 603,
+   "before": "f63_MERCHANT_ID = \"               \";",
+   "after": "f63_MERCHANT_ID = \"X              \";",
+   "verdict": "equivalent",
+   "reason": "MERCHANT-ID's initial value changes, but the first paragraph moves PA-MERCHANT-ID over all 15 bytes before the INSERT, its only read, so the initial value is never seen",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "a6bf5c9456",
+   "op": "LIT",
+   "line": 608,
+   "before": "f69_MERCHANT_ZIP = \"         \";",
+   "after": "f69_MERCHANT_ZIP = \"X        \";",
+   "verdict": "equivalent",
+   "reason": "MERCHANT-ZIP's initial value changes, but PA-MERCHANT-ZIP is moved over all 9 bytes before the INSERT binds it, so the initial value is never seen",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "b9c458d9b9",
+   "op": "AOR",
+   "line": 647,
+   "before": "Cobol.store(f115_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f115_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "EIBDATE is computed differently, but COPAUS2C never reads EIBDATE (its report date comes from ASKTIME / FORMATTIME) and DFHEIBLK is not returned to the caller",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "defe677169",
+   "op": "DEL",
+   "line": 665,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "unreachable",
+   "reason": "the block runs only if the task has not ended, but MAIN-PARA always finishes with EXEC CICS RETURN (which already copies the COMMAREA back and ends the task) and the program has no GOBACK or abend path",
+   "tried": [
+    "probe-full",
+    "probe-no-aid",
+    "probe-no-amt"
    ]
   },
   {
@@ -639,6 +897,34 @@
     "dto-remove-wide",
     "dto-update-fails",
     "report-fraud-sss-007"
+   ]
+  },
+  {
+   "id": "c69d2cdf3e",
+   "op": "LIT",
+   "line": 729,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "unreachable",
+   "reason": "the default arm needs a paragraph index other than 0 or 1, and perform is only ever called with the range of MAIN-PARA and FRAUD-UPDATE",
+   "tried": [
+    "probe-full",
+    "probe-no-aid",
+    "probe-no-amt"
+   ]
+  },
+  {
+   "id": "ccdcd89763",
+   "op": "DEL",
+   "line": 738,
+   "before": "pack_f24_WS_CUR_DATE();",
+   "after": "/* pack_f24_WS_CUR_DATE(); */",
+   "verdict": "equivalent",
+   "reason": "the removed pack of WS-CUR-DATE is repeated on the next line, as the receiver of the formatted date, with nothing in between",
+   "tried": [
+    "probe-full",
+    "probe-no-aid",
+    "probe-no-amt"
    ]
   },
   {

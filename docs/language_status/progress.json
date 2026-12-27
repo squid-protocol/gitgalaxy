@@ -1,5 +1,5 @@
 {
- "commit": "d50fd39a9",
+ "commit": "0eadd0012",
  "components": {
   "capabilities": {
    "groups": [
@@ -903,12 +903,12 @@
      "equivalent": 5856,
      "l5": 33,
      "measured": 42,
-     "mutants": 74343,
+     "mutants": 74588,
      "programs": 44,
      "raw_pct": 58.8,
      "ready": 1,
      "sampled": 14331,
-     "sampled_pct": 19.3,
+     "sampled_pct": 19.2,
      "survived": 5711,
      "unreachable": 587
     },
@@ -1042,12 +1042,12 @@
     "equivalent": 13566,
     "l5": 46,
     "measured": 92,
-    "mutants": 137299,
+    "mutants": 137544,
     "programs": 158,
     "raw_pct": 48.6,
     "ready": 1,
     "sampled": 39769,
-    "sampled_pct": 29.0,
+    "sampled_pct": 28.9,
     "survived": 19943,
     "unreachable": 1924
    }
@@ -1365,7 +1365,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-27T15:11:23Z",
+  "as_of": "2026-12-27T15:20:29Z",
   "core": {
    "closed": 306,
    "open": 59,

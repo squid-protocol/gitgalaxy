@@ -164,7 +164,7 @@
 <rect x="423.9" y="443.7" width="13.6" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import-module+quoted+script-dir: 3 uses in 1 repos (path-with-dirs); Untested</title></rect>
 <rect x="439.6" y="443.7" width="13.6" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import-module+variable-prefix: 3 uses in 1 repos (path-with-dirs); Untested</title></rect>
 <rect x="455.2" y="449.0" width="13.6" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:dot-source+join-path+parent+quoted: 2 uses in 1 repos (relative-path); Untested</title></rect>
-<rect x="470.9" y="449.0" width="13.6" height="9.0" rx="2" fill="#4f9be8"><title>import:dot-source+relative: 2 uses in 2 repos (relative-path); Supported; IMP-PS-012</title></rect>
+<rect x="470.9" y="449.0" width="13.6" height="9.0" rx="2" fill="#4f9be8"><title>import:dot-source+relative: 2 uses in 2 repos (relative-path); Supported; IMP-PS-012, IMP-PS-036</title></rect>
 <rect x="486.5" y="449.0" width="13.6" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import-module+in-function+name: 2 uses in 1 repos (bare-name); Untested</title></rect>
 <rect x="502.2" y="449.0" width="13.6" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import-module+in-if+join-path+quoted: 2 uses in 1 repos (dotted-module); Untested</title></rect>
 <rect x="517.8" y="449.0" width="13.6" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import-module+in-if+named-parameter+quoted+script-dir: 2 uses in 1 repos (path-with-dirs); Untested</title></rect>

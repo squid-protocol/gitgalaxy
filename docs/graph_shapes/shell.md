@@ -52,6 +52,6 @@
 | `call:path+variable` | 521 | 27 | dynamic-call |
 | `call:wrapped+sudo` | 245 | 27 | other-call-shape |
 
-Catalog shapes not seen in the mined sources: 2.
+Catalog shapes not seen in the mined sources: 5.
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

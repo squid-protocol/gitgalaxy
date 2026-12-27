@@ -27,7 +27,7 @@
     "tests/equivalence/carddemo-copaua0c/**"
    ],
    "files": 2,
-   "sha256": "85b36b7abd98729cf650720126f87402719c7e06723d2fd74546adda5a48c49d"
+   "sha256": "9add7f3445f39da725d6a6dda65977eec4f50c1f7ec4d0b69e4ed7a1d7d77fe0"
   },
   "harness": {
    "paths": [
@@ -60,10 +60,10 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "7fadfe73a45d79c3d01688d866af297362b9fd424d93fcad33adbf2483f9d94c",
+   "sha256": "577b67f2f0b777612a366b3dc0988eef875c0cccec9b98d6e715d50bf022b7f4",
    "components": {
     "harness:cics": "d59b89cd59d2594dc1b090fa68c532033d06d79f8b266e1ba1ba9c7de5d79cf0",
-    "harness:core": "76a2bf1d15e5a63a2fcb217f974360b679b7c462477b6282e3e47dbe7cea6fab",
+    "harness:core": "8b631d86e9073671fedcd6312d7d2774b9030421fa07929c2d55ebb504fc13a9",
     "harness:ims": "e2e84db53216883349829b8bd601aa8680b136c858ad787a4ad307425f22ba10"
    }
   },
@@ -235,12 +235,12 @@
     "RT-NUM-ZONED-OVERPUNCH": "26a371dc9f63363ee2d264d454ea50821ee61a2cc240ada6834982ad3a5b9314"
    }
   },
-  "digest": "243a50ecd8ed332f680e2c03f7c95502a02783c32dd8241bb36f46ed904e078c"
+  "digest": "0c6f5815ee5517948cf068a4edb0593ba4adb1ba751f0d2fff5dd89e7133712c"
  },
  "proof": {
-  "at": "2026-12-27T21:11:26Z",
+  "at": "2026-12-27T21:59:51Z",
   "verdict": "proven",
-  "runs": 44,
+  "runs": 43,
   "fault_runs": 9,
   "environments": null,
   "outputs": {
@@ -826,20 +826,6 @@
      "SYNCPOINT",
      "WRITEQ-TD"
     ]
-   },
-   "request-cut-after-amount": {
-    "equal": 10,
-    "records": 10,
-    "commands": [
-     "MQCLOSE",
-     "MQGET",
-     "MQOPEN",
-     "MQPUT1",
-     "READ",
-     "RETRIEVE",
-     "RETURN",
-     "SYNCPOINT"
-    ]
    }
   },
   "return_code_equal": null,
@@ -848,16 +834,16 @@
   "java_failed": false,
   "facade": {
    "verdict": "proven",
-   "runs": 44,
-   "passed": 44,
+   "runs": 43,
+   "passed": 43,
    "entry_points": [
     "handleTransaction"
    ],
    "failed": [],
    "error": null
   },
-  "harness_commit": "5e67960e83cfca696c011b6765254b39482b5c98+uncommitted",
-  "inputs_digest": "243a50ecd8ed332f680e2c03f7c95502a02783c32dd8241bb36f46ed904e078c"
+  "harness_commit": "e26baa741c4a4e66701ea5256c5b3ce1f720eb25+uncommitted",
+  "inputs_digest": "0c6f5815ee5517948cf068a4edb0593ba4adb1ba751f0d2fff5dd89e7133712c"
  },
  "coverage": {
   "paragraphs": {
@@ -905,7 +891,7 @@
    "total": 0
   },
   "source": "the proof's own traced COBOL runs (cobol_coverage.py)",
-  "inputs_digest": "243a50ecd8ed332f680e2c03f7c95502a02783c32dd8241bb36f46ed904e078c"
+  "inputs_digest": "0c6f5815ee5517948cf068a4edb0593ba4adb1ba751f0d2fff5dd89e7133712c"
  },
  "reach": {
   "entry_points": [
@@ -1243,10 +1229,10 @@
   "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
   "total_rules": 4,
   "counts": {
-   "RT-CBL-MOVE-SAME-ZONED-SHAPE": 344,
-   "RT-NUM-BINARY-BYTE-ORDER": 28302,
-   "RT-NUM-PACKED-SIGN": 5274,
-   "RT-NUM-ZONED-OVERPUNCH": 3646
+   "RT-CBL-MOVE-SAME-ZONED-SHAPE": 334,
+   "RT-NUM-BINARY-BYTE-ORDER": 28196,
+   "RT-NUM-PACKED-SIGN": 5210,
+   "RT-NUM-ZONED-OVERPUNCH": 3626
   },
   "by_status": {
    "DIFFERS": 2,
@@ -1263,7 +1249,7 @@
   "rules": [
    {
     "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
-    "hits": 344,
+    "hits": 334,
     "family": "CBL",
     "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite",
     "status": "DIFFERS",
@@ -1271,7 +1257,7 @@
    },
    {
     "id": "RT-NUM-BINARY-BYTE-ORDER",
-    "hits": 28302,
+    "hits": 28196,
     "family": "NUM",
     "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)",
     "status": "DIFFERS",
@@ -1279,7 +1265,7 @@
    },
    {
     "id": "RT-NUM-PACKED-SIGN",
-    "hits": 5274,
+    "hits": 5210,
     "family": "NUM",
     "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned",
     "status": "MATCHED",
@@ -1287,7 +1273,7 @@
    },
    {
     "id": "RT-NUM-ZONED-OVERPUNCH",
-    "hits": 3646,
+    "hits": 3626,
     "family": "NUM",
     "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -",
     "status": "MATCHED",

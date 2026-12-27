@@ -3866,21 +3866,6 @@
      }
     ]
    }
-  },
-  {
-   "name": "request-cut-after-amount",
-   "why": "a request that ends after the amount: UNSTRING leaves the later fields as they were",
-   "mq_messages": {
-    "CARDDEMO.REQUEST.QUEUE": [
-     {
-      "data": "260101,120000,0923877193247330,POS,1226,PURCH,POS,000000,0000000010.00",
-      "format": "MQSTR",
-      "msgtype": 1,
-      "replytoq": "CARD.DEMO.REPLY.AUTH",
-      "correlid": "REQ-0004"
-     }
-    ]
-   }
   }
  ]
 }

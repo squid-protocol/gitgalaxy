@@ -738,7 +738,9 @@ def _encapsulation_sites(lang: str, node) -> list[str]:
     """The non-public markers `node` states (docs/encapsulation_rule_contract.md); a use of a hidden name is none."""
     kind = node.type
     if lang == "java" and kind == "modifiers":
-        return [c.type for c in node.children if c.type in ("private", "protected")]
+        # newer grammars (language-pack 1.29, CI's pin) wrap the keyword in a `visibility` node; older ones do not
+        words = (_text(c) for c in node.children)
+        return [w for w in words if w in ("private", "protected")]
     if lang == "csharp" and kind == "modifier":
         return [w for w in (_text(node),) if w in ("private", "protected", "internal", "file")]
     if lang in ("php", "typescript") and kind in ("visibility_modifier", "accessibility_modifier"):

@@ -13,6 +13,7 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12183.
 | date | kind | writer | score | rules before | PR |
 |---|---|---|---|---|---|
 | 2026-12-27 | first | gemini-4-neon-high | 96/96 (100%) | - | 12310 |
+| 2026-12-27 | hidden | gemini-4-neon-high | 95/95 (100%) | 95/95 (100%) | - |
 
 ## Cells
 
@@ -24,12 +25,12 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12183.
 | agc_assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | apex | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | assembly | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| c | 1 | V3 | 10 | 0 | 6 | 4 | 1 |
+| c | 1 | V4 | 10 | 10 | 12 | 8 | 1 |
 | clist | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | cobol | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| cpp | 1 | V3 | 11 | 0 | 7 | 4 | 1 |
+| cpp | 1 | V4 | 11 | 12 | 15 | 8 | 1 |
 | crystal | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| csharp | 1 | V3 | 14 | 0 | 10 | 4 | 2 |
+| csharp | 1 | V4 | 14 | 12 | 18 | 8 | 1 |
 | css | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | dart | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | db2_sql | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -40,17 +41,17 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12183.
 | erlang | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fortran | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | fsharp | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| go | 1 | V3 | 11 | 0 | 7 | 4 | 1 |
+| go | 1 | V4 | 11 | 11 | 14 | 8 | 1 |
 | groovy | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | haskell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | hlasm | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | html | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| java | 1 | V3 | 11 | 0 | 7 | 4 | 0 |
-| javascript | 1 | V3 | 14 | 0 | 10 | 4 | 0 |
+| java | 1 | V4 | 11 | 12 | 15 | 8 | 0 |
+| javascript | 1 | V4 | 14 | 12 | 18 | 8 | 0 |
 | jcl | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | julia | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| kotlin | 1 | V3 | 10 | 0 | 6 | 4 | 0 |
+| kotlin | 1 | V4 | 10 | 11 | 13 | 8 | 0 |
 | livecode | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | lua | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | m4 | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -60,21 +61,21 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12183.
 | objective-c | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | ocaml | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | perl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| php | 1 | V3 | 14 | 0 | 10 | 4 | 2 |
+| php | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
 | pli | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
 | postgresql | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | powershell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| python | 1 | V3 | 11 | 0 | 7 | 4 | 0 |
+| python | 1 | V4 | 11 | 11 | 14 | 8 | 0 |
 | r | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | rexx | 2 | V1 | 0 | 0 | 0 | 0 | 0 |
-| ruby | 1 | V3 | 14 | 0 | 10 | 4 | 0 |
-| rust | 1 | V3 | 12 | 0 | 8 | 4 | 1 |
+| ruby | 1 | V4 | 14 | 14 | 20 | 8 | 0 |
+| rust | 1 | V4 | 12 | 11 | 15 | 8 | 1 |
 | scala | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | scheme | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | shell | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | solidity | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | sqlite | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
-| swift | 1 | V3 | 12 | 0 | 8 | 4 | 0 |
+| swift | 1 | V4 | 12 | 13 | 17 | 8 | 0 |
 | tcl | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | typescript | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
 | yacc | 3 | V1 | 0 | 0 | 0 | 0 | 0 |
@@ -86,11 +87,24 @@ Group taxonomy: fixed 2026-12-27 by churn worker for #12183.
 
 | group | c | cpp | csharp | go | java | javascript | kotlin | php | python | ruby | rust | swift |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| conditional | 4 | 3 | 2 | 4 | 2 | 2 | 3 | 3 | 2 | 5 | 4 | 4 |
-| loop | 3 | 5 | 5 | 4 | 5 | 6 | 3 | 3 | 5 | 4 | 4 | 3 |
+| boolean | 1 | 1 | . | 1 | 1 | 1 | 1 | . | 1 | 1 | 1 | 1 |
+| coalesce | . | . | . | . | . | . | 1 | 2 | . | . | . | 1 |
+| comprehension | . | . | . | . | . | . | . | . | 2 | . | . | . |
+| conditional | 5 | 5 | 3 | 5 | 3 | 3 | 4 | 4 | 3 | 9 | 7 | 6 |
+| exception | . | 1 | 1 | . | 1 | 1 | 1 | 1 | 1 | 1 | . | 1 |
+| guard | . | . | . | . | . | . | . | . | . | . | . | 1 |
+| literal | 1 | . | . | 1 | . | . | . | . | 1 | . | 1 | . |
+| loop | 6 | 9 | 9 | 7 | 9 | 11 | 6 | 7 | 7 | 7 | 7 | 6 |
+| match | . | . | . | . | . | . | . | 1 | 1 | 1 | 1 | . |
 | multiway | 2 | 1 | 2 | 3 | 1 | 1 | 1 | 2 | 1 | 2 | 1 | 1 |
+| optional | . | . | 1 | . | . | 1 | 1 | 1 | . | 1 | . | 1 |
 | propagation | . | . | . | . | . | . | . | . | . | . | 2 | . |
-| ternary | 1 | 1 | 1 | . | 2 | 1 | . | 1 | 2 | 1 | . | 1 |
+| select | . | . | . | 1 | . | . | . | . | . | . | . | . |
+| stdlib | 1 | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 1 |
+| switch | 1 | 1 | 2 | 2 | 2 | 1 | 2 | 1 | . | 1 | . | 1 |
+| ternary | 2 | 2 | 2 | . | 3 | 2 | . | 2 | 3 | 2 | . | 2 |
+| transfer | 1 | . | . | 1 | . | . | . | . | . | . | . | . |
+| type | . | . | 1 | . | 1 | . | . | 1 | . | . | . | . |
 | value_selection | . | 1 | 4 | . | 1 | 4 | 3 | 5 | 1 | 2 | 1 | 3 |
 
 ## Forms
@@ -111,6 +125,16 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `c-branch-first-08` | first | conditional | logical and operator | left alone |
 | `c-branch-first-09` | first | multiway | compile-time _Generic selection | false hit |
 | `c-branch-first-10` | first | conditional | unconditional goto jump | left alone |
+| `c-branch-holdout-01` | holdout | conditional | if statement | counted |
+| `c-branch-holdout-02` | holdout | loop | while loop | counted |
+| `c-branch-holdout-03` | holdout | loop | do-while loop | counted |
+| `c-branch-holdout-04` | holdout | loop | for loop | counted |
+| `c-branch-holdout-05` | holdout | ternary | ternary conditional operator | counted |
+| `c-branch-holdout-06` | holdout | switch | switch statement | counted |
+| `c-branch-holdout-07` | holdout | boolean | logical AND and OR operators | left alone |
+| `c-branch-holdout-08` | holdout | transfer | goto jump statement | left alone |
+| `c-branch-holdout-09` | holdout | stdlib | bsearch library call | left alone |
+| `c-branch-holdout-10` | holdout | literal | branch keywords in string and identifier | left alone |
 
 ### cpp
 
@@ -127,6 +151,18 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `cpp-branch-first-09` | first | conditional | try-catch block | left alone |
 | `cpp-branch-first-10` | first | value_selection | optional value_or call | left alone |
 | `cpp-branch-first-11` | first | loop | std::for_each algorithm | left alone |
+| `cpp-branch-holdout-01` | holdout | conditional | if statement | counted |
+| `cpp-branch-holdout-02` | holdout | conditional | if statement with initializer | counted |
+| `cpp-branch-holdout-03` | holdout | loop | while loop | counted |
+| `cpp-branch-holdout-04` | holdout | loop | do-while loop | counted |
+| `cpp-branch-holdout-05` | holdout | loop | for loop | counted |
+| `cpp-branch-holdout-06` | holdout | loop | range-based for loop | counted |
+| `cpp-branch-holdout-07` | holdout | ternary | ternary conditional operator | counted |
+| `cpp-branch-holdout-08` | holdout | switch | switch statement | counted |
+| `cpp-branch-holdout-09` | holdout | exception | try-catch exception block | left alone |
+| `cpp-branch-holdout-10` | holdout | stdlib | optional value_or call | left alone |
+| `cpp-branch-holdout-11` | holdout | stdlib | std::for_each library loop | left alone |
+| `cpp-branch-holdout-12` | holdout | boolean | alternative logical operator keywords | left alone |
 
 ### csharp
 
@@ -142,10 +178,22 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `csharp-branch-first-08` | first | ternary | ternary conditional operator | counted |
 | `csharp-branch-first-09` | first | value_selection | null-coalescing operator | counted |
 | `csharp-branch-first-10` | first | value_selection | null-coalescing assignment | counted |
-| `csharp-branch-first-11` | first | value_selection | null-conditional navigation | false hit |
+| `csharp-branch-first-11` | first | value_selection | null-conditional navigation | left alone |
 | `csharp-branch-first-12` | first | value_selection | nullable value type | left alone |
 | `csharp-branch-first-13` | first | conditional | preprocessor conditional directive | false hit |
 | `csharp-branch-first-14` | first | loop | linq where filter call | left alone |
+| `csharp-branch-holdout-01` | holdout | conditional | if statement | counted |
+| `csharp-branch-holdout-02` | holdout | ternary | ternary conditional operator | counted |
+| `csharp-branch-holdout-03` | holdout | switch | switch statement | counted |
+| `csharp-branch-holdout-04` | holdout | switch | switch expression | counted |
+| `csharp-branch-holdout-05` | holdout | loop | classic for loop | counted |
+| `csharp-branch-holdout-06` | holdout | loop | foreach loop | counted |
+| `csharp-branch-holdout-07` | holdout | loop | while loop | counted |
+| `csharp-branch-holdout-08` | holdout | loop | do-while loop | counted |
+| `csharp-branch-holdout-09` | holdout | type | nullable value type | left alone |
+| `csharp-branch-holdout-10` | holdout | optional | null-conditional operator | left alone |
+| `csharp-branch-holdout-11` | holdout | exception | try-catch handler | left alone |
+| `csharp-branch-holdout-12` | holdout | stdlib | list ForEach call | left alone |
 
 ### go
 
@@ -162,6 +210,17 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `go-branch-first-09` | first | conditional | boolean and with negation | left alone |
 | `go-branch-first-10` | first | conditional | unconditional return statement | left alone |
 | `go-branch-first-11` | first | conditional | branch keywords in string literal | left alone |
+| `go-branch-holdout-01` | holdout | conditional | if statement | counted |
+| `go-branch-holdout-02` | holdout | loop | three-clause for loop | counted |
+| `go-branch-holdout-03` | holdout | loop | condition-only for loop | counted |
+| `go-branch-holdout-04` | holdout | loop | for-range loop | counted |
+| `go-branch-holdout-05` | holdout | switch | expression switch statement | counted |
+| `go-branch-holdout-06` | holdout | switch | type switch statement | counted |
+| `go-branch-holdout-07` | holdout | select | channel select statement | counted |
+| `go-branch-holdout-08` | holdout | boolean | logical boolean operators | left alone |
+| `go-branch-holdout-09` | holdout | transfer | unconditional goto statement | left alone |
+| `go-branch-holdout-10` | holdout | literal | keywords in string literal | left alone |
+| `go-branch-holdout-11` | holdout | stdlib | stdlib bytes.Map call | left alone |
 
 ### java
 
@@ -178,6 +237,18 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `java-branch-first-09` | first | value_selection | optional orElse call | left alone |
 | `java-branch-first-10` | first | loop | iterable forEach method | left alone |
 | `java-branch-first-11` | first | conditional | try catch block | left alone |
+| `java-branch-holdout-01` | holdout | conditional | if statement | counted |
+| `java-branch-holdout-02` | holdout | ternary | ternary conditional operator | counted |
+| `java-branch-holdout-03` | holdout | switch | switch statement | counted |
+| `java-branch-holdout-04` | holdout | switch | switch expression | counted |
+| `java-branch-holdout-05` | holdout | loop | classic for loop | counted |
+| `java-branch-holdout-06` | holdout | loop | enhanced for-each loop | counted |
+| `java-branch-holdout-07` | holdout | loop | while loop | counted |
+| `java-branch-holdout-08` | holdout | loop | do-while loop | counted |
+| `java-branch-holdout-09` | holdout | type | wildcard generic type | left alone |
+| `java-branch-holdout-10` | holdout | exception | try-catch handler | left alone |
+| `java-branch-holdout-11` | holdout | boolean | logical boolean operators | left alone |
+| `java-branch-holdout-12` | holdout | stdlib | collection forEach call | left alone |
 
 ### javascript
 
@@ -197,6 +268,18 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `javascript-branch-first-12` | first | value_selection | logical or assignment | left alone |
 | `javascript-branch-first-13` | first | loop | array filter method | left alone |
 | `javascript-branch-first-14` | first | conditional | try catch block | left alone |
+| `javascript-branch-holdout-01` | holdout | conditional | if statement | counted |
+| `javascript-branch-holdout-02` | holdout | ternary | ternary conditional operator | counted |
+| `javascript-branch-holdout-03` | holdout | switch | switch statement | counted |
+| `javascript-branch-holdout-04` | holdout | loop | C-style for loop | counted |
+| `javascript-branch-holdout-05` | holdout | loop | for-of loop | counted |
+| `javascript-branch-holdout-06` | holdout | loop | for-in loop | counted |
+| `javascript-branch-holdout-07` | holdout | loop | while loop | counted |
+| `javascript-branch-holdout-08` | holdout | loop | do-while loop | counted |
+| `javascript-branch-holdout-09` | holdout | optional | optional chaining operator | left alone |
+| `javascript-branch-holdout-10` | holdout | boolean | logical boolean operators | left alone |
+| `javascript-branch-holdout-11` | holdout | exception | try-catch handler | left alone |
+| `javascript-branch-holdout-12` | holdout | stdlib | array filter and map | left alone |
 
 ### kotlin
 
@@ -212,6 +295,17 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `kotlin-branch-first-08` | first | value_selection | nullable type annotation | left alone |
 | `kotlin-branch-first-09` | first | conditional | collection filter call | left alone |
 | `kotlin-branch-first-10` | first | conditional | logical or operator | left alone |
+| `kotlin-branch-holdout-01` | holdout | conditional | if statement | counted |
+| `kotlin-branch-holdout-02` | holdout | switch | when statement with subject | counted |
+| `kotlin-branch-holdout-03` | holdout | switch | subjectless when statement | counted |
+| `kotlin-branch-holdout-04` | holdout | loop | while loop | counted |
+| `kotlin-branch-holdout-05` | holdout | loop | do-while loop | counted |
+| `kotlin-branch-holdout-06` | holdout | loop | for-in loop | counted |
+| `kotlin-branch-holdout-07` | holdout | coalesce | Elvis operator | counted |
+| `kotlin-branch-holdout-08` | holdout | optional | safe call operator and nullable type | left alone |
+| `kotlin-branch-holdout-09` | holdout | exception | try-catch exception block | left alone |
+| `kotlin-branch-holdout-10` | holdout | stdlib | stdlib filter and forEach calls | left alone |
+| `kotlin-branch-holdout-11` | holdout | boolean | logical operators in return | left alone |
 
 ### php
 
@@ -227,10 +321,24 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `php-branch-first-08` | first | value_selection | elvis operator | counted |
 | `php-branch-first-09` | first | value_selection | null coalescing operator | counted |
 | `php-branch-first-10` | first | value_selection | null coalescing assignment | counted |
-| `php-branch-first-11` | first | value_selection | nullsafe property access | false hit |
-| `php-branch-first-12` | first | value_selection | nullable type hint | false hit |
+| `php-branch-first-11` | first | value_selection | nullsafe property access | left alone |
+| `php-branch-first-12` | first | value_selection | nullable type hint | left alone |
 | `php-branch-first-13` | first | conditional | array_filter function call | left alone |
 | `php-branch-first-14` | first | conditional | keywords inside string literal | left alone |
+| `php-branch-holdout-01` | holdout | conditional | if statement | counted |
+| `php-branch-holdout-02` | holdout | loop | while loop | counted |
+| `php-branch-holdout-03` | holdout | loop | do-while loop | counted |
+| `php-branch-holdout-04` | holdout | loop | for loop | counted |
+| `php-branch-holdout-05` | holdout | loop | foreach loop | counted |
+| `php-branch-holdout-06` | holdout | switch | switch statement | counted |
+| `php-branch-holdout-07` | holdout | match | match expression | counted |
+| `php-branch-holdout-08` | holdout | ternary | ternary conditional operator | counted |
+| `php-branch-holdout-09` | holdout | coalesce | null-coalescing operator | counted |
+| `php-branch-holdout-10` | holdout | coalesce | null-coalescing assignment operator | counted |
+| `php-branch-holdout-11` | holdout | optional | nullsafe operator | left alone |
+| `php-branch-holdout-12` | holdout | exception | try-catch exception block | left alone |
+| `php-branch-holdout-13` | holdout | stdlib | array_filter library call | left alone |
+| `php-branch-holdout-14` | holdout | type | nullable parameter type | left alone |
 
 ### python
 
@@ -247,6 +355,17 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `python-branch-first-09` | first | conditional | try except block | left alone |
 | `python-branch-first-10` | first | loop | filter builtin call | left alone |
 | `python-branch-first-11` | first | ternary | keywords inside string literal | left alone |
+| `python-branch-holdout-01` | holdout | conditional | if statement | counted |
+| `python-branch-holdout-02` | holdout | ternary | conditional expression | counted |
+| `python-branch-holdout-03` | holdout | loop | for-in loop | counted |
+| `python-branch-holdout-04` | holdout | loop | while loop | counted |
+| `python-branch-holdout-05` | holdout | match | match-case statement | counted |
+| `python-branch-holdout-06` | holdout | comprehension | list comprehension | counted |
+| `python-branch-holdout-07` | holdout | comprehension | generator expression | counted |
+| `python-branch-holdout-08` | holdout | boolean | boolean operators | left alone |
+| `python-branch-holdout-09` | holdout | exception | try-except handler | left alone |
+| `python-branch-holdout-10` | holdout | stdlib | stdlib filter call | left alone |
+| `python-branch-holdout-11` | holdout | literal | keywords in string literal | left alone |
 
 ### ruby
 
@@ -266,6 +385,20 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `ruby-branch-first-12` | first | value_selection | logical or-assignment | left alone |
 | `ruby-branch-first-13` | first | conditional | begin-rescue block | left alone |
 | `ruby-branch-first-14` | first | loop | unconditional loop call | left alone |
+| `ruby-branch-holdout-01` | holdout | conditional | if statement | counted |
+| `ruby-branch-holdout-02` | holdout | conditional | modifier if statement | counted |
+| `ruby-branch-holdout-03` | holdout | conditional | unless statement | counted |
+| `ruby-branch-holdout-04` | holdout | conditional | modifier unless statement | counted |
+| `ruby-branch-holdout-05` | holdout | ternary | ternary conditional operator | counted |
+| `ruby-branch-holdout-06` | holdout | loop | while loop | counted |
+| `ruby-branch-holdout-07` | holdout | loop | until loop | counted |
+| `ruby-branch-holdout-08` | holdout | loop | for-in loop | counted |
+| `ruby-branch-holdout-09` | holdout | switch | case-when statement | counted |
+| `ruby-branch-holdout-10` | holdout | match | case-in pattern matching | counted |
+| `ruby-branch-holdout-11` | holdout | optional | safe navigation operator | left alone |
+| `ruby-branch-holdout-12` | holdout | exception | begin-rescue exception block | left alone |
+| `ruby-branch-holdout-13` | holdout | stdlib | Enumerable select call | left alone |
+| `ruby-branch-holdout-14` | holdout | boolean | logical operators and predicate method | left alone |
 
 ### rust
 
@@ -283,6 +416,17 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `rust-branch-first-10` | first | value_selection | option unwrap_or call | left alone |
 | `rust-branch-first-11` | first | propagation | unsized trait bound | left alone |
 | `rust-branch-first-12` | first | conditional | compile-time cfg attribute | left alone |
+| `rust-branch-holdout-01` | holdout | conditional | if statement | counted |
+| `rust-branch-holdout-02` | holdout | conditional | if-let pattern conditional | counted |
+| `rust-branch-holdout-03` | holdout | conditional | let-else diverging binding | counted |
+| `rust-branch-holdout-04` | holdout | match | match expression | counted |
+| `rust-branch-holdout-05` | holdout | loop | for-in loop | counted |
+| `rust-branch-holdout-06` | holdout | loop | while loop | counted |
+| `rust-branch-holdout-07` | holdout | loop | while-let pattern loop | counted |
+| `rust-branch-holdout-08` | holdout | boolean | logical boolean operators | left alone |
+| `rust-branch-holdout-09` | holdout | stdlib | iterator filter method | left alone |
+| `rust-branch-holdout-10` | holdout | stdlib | Option unwrap_or call | left alone |
+| `rust-branch-holdout-11` | holdout | literal | keywords in string literal | left alone |
 
 ### swift
 
@@ -300,4 +444,17 @@ Status is read from the committed case: a plant is `counted` unless it is an ope
 | `swift-branch-first-10` | first | value_selection | optional type annotation | left alone |
 | `swift-branch-first-11` | first | conditional | conditional compilation directive | left alone |
 | `swift-branch-first-12` | first | conditional | sequence filter call | left alone |
+| `swift-branch-holdout-01` | holdout | conditional | if statement | counted |
+| `swift-branch-holdout-02` | holdout | conditional | if-let optional binding | counted |
+| `swift-branch-holdout-03` | holdout | guard | guard statement | counted |
+| `swift-branch-holdout-04` | holdout | switch | switch statement | counted |
+| `swift-branch-holdout-05` | holdout | loop | while loop | counted |
+| `swift-branch-holdout-06` | holdout | loop | repeat-while loop | counted |
+| `swift-branch-holdout-07` | holdout | loop | for-in loop | counted |
+| `swift-branch-holdout-08` | holdout | ternary | ternary conditional operator | counted |
+| `swift-branch-holdout-09` | holdout | coalesce | nil-coalescing operator | counted |
+| `swift-branch-holdout-10` | holdout | optional | optional chaining and optional type | left alone |
+| `swift-branch-holdout-11` | holdout | exception | do-try-catch error handling | left alone |
+| `swift-branch-holdout-12` | holdout | stdlib | Sequence filter and map calls | left alone |
+| `swift-branch-holdout-13` | holdout | boolean | logical operators in return | left alone |
 

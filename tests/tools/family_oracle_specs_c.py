@@ -906,6 +906,16 @@ def _fortran_freeze(node) -> str | None:
     return "protected" if _text(node).lower() == "protected" else None
 
 
+def _fortran_mutation(node) -> str | None:
+    """An assignment or pointer association statement, and a `do` loop's control variable. An initializer in a
+    declaration is an `init_declarator`, not a statement."""
+    if node.type == "assignment_statement":
+        return "="
+    if node.type == "pointer_association_statement":
+        return "=>"
+    return "do" if node.type == "loop_control_expression" else None
+
+
 def _solidity_freeze(node) -> str | None:
     return node.type if node.type in ("constant", "immutable") and not node.child_count else None
 
@@ -1223,6 +1233,7 @@ _FREEZE_ONLY = {
         ("function", "subroutine", "program"),
         _fortran_name,
         _fortran_freeze,
+        _fortran_mutation,
     ),
     "solidity": _FreezeReading(
         "solidity",

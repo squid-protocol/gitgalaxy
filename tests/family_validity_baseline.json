@@ -1008,6 +1008,16 @@
     "precision": 0.988,
     "recall": 0.994,
     "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 215,
+    "n_family": 179,
+    "n_oracle": 177,
+    "pinned": true,
+    "precision": 0.961,
+    "recall": 0.972,
+    "status": "ok"
    }
   },
   "fsharp": {

@@ -1,4 +1,4 @@
-"""#11125: the `state_mutation` parser oracle for Julia, and the rule scored against it."""
+"""#11125: the `state_mutation` parser oracles for Julia and Fortran, and the rules scored against them."""
 
 import sys
 from pathlib import Path
@@ -89,8 +89,30 @@ def test_the_oracle_does_not_call_an_invisible_binding_a_rebind(statement):
     assert not _sites(statement)
 
 
-def test_the_family_is_registered():
-    assert "state_flux" in {f.column for f in fo.get_oracle("julia").families}
+@pytest.mark.parametrize("lang", ["julia", "fortran"])
+def test_the_family_is_registered(lang):
+    assert "state_flux" in {f.column for f in fo.get_oracle(lang).families}
+
+
+@pytest.mark.parametrize(
+    ("statement", "writes"),
+    [
+        ("x = 1", True),
+        ("x(1) = v", True),
+        ("g%total = v", True),
+        ("do i = 1, 3\n end do", True),
+        ("integer :: n = 0", False),
+        ("call g(x)", False),
+        ("if (x == v) then\n end if", False),
+    ],
+)
+def test_fortran_oracle_and_rule_agree(statement, writes):
+    source = f"subroutine f(x, v)\n {statement}\nend subroutine f\n"
+    oracle = fo.get_oracle("fortran")
+    fn = next(node for (name, _), node in oracle.index(source).items() if name == "f")
+    assert bool(oracle.count(fn)[0].get("mutation", 0)) is writes, "oracle"
+    rule = LANGUAGE_DEFINITIONS["fortran"]["rules"]["state_mutation"]
+    assert bool(rule.search(f" {statement}")) is writes, "rule"
 
 
 @pytest.mark.parametrize("unit", ["a[1], b.c, ", ")a.", "x = x(", "f.g.h!", "a!(((", "[[["])

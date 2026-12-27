@@ -342,4 +342,7 @@ def test_a_pool_database_gets_the_main_ones_log_space_once(monkeypatch):
     monkeypatch.setattr(equivalence_db2, "_ACTIVE", set())
     for db in ("GGDB", "GGDB1", "GGDB1"):
         equivalence_db2.activate(db)
-    assert [c for c in said if "LOGSECOND" in c] == ["db2 update db cfg for GGDB1 using LOGSECOND 25 immediate"]
+    [update] = [c for c in said if "LOGSECOND" in c]
+    # #12139: connected first, or the value stays pending and the active database keeps its 12 files
+    assert update.startswith("db2 connect to GGDB1 >/dev/null && ")
+    assert "db2 update db cfg for GGDB1 using LOGSECOND 25 immediate" in update

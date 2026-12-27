@@ -173,7 +173,9 @@ def activate(database: str) -> None:
     if database not in _ACTIVE:
         _instance(f"db2 activate database {database}")
         if database != DATABASE0:
-            _instance(f"db2 update db cfg for {database} using LOGSECOND {LOG_FILES} immediate")
+            # over a connection: without one Db2 keeps the value pending while the database stays active (#12139)
+            _instance(f"db2 connect to {database} >/dev/null && "
+                      f"db2 update db cfg for {database} using LOGSECOND {LOG_FILES} immediate; db2 connect reset")  # fmt: skip
         _ACTIVE.add(database)
 
 

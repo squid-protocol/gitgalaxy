@@ -35,6 +35,7 @@ SCENARIOS = [
     "pf8-last-typed", "pf3-full-commarea", "pf3-xctl-fails",
     "dto-only-reenter-enter",  # #11415: only the typed request object is handed over, both tables filled
     "pf8-nothing-sent-uncleared-map",  # #11193: never-cleared map
+    "pf5-report-high-digit-keys", "pf3-linked-entry-no-area",  # #11193: field widths, LINK entry
 ]  # fmt: skip
 
 

@@ -333,6 +333,20 @@
    ]
   },
   {
+   "id": "0b500f8b4a",
+   "op": "CON",
+   "line": 801,
+   "before": "return Field.alphanumeric(s_WS_VARIABLES, 196, 6, false);",
+   "after": "return Field.alphanumeric(s_WS_VARIABLES, 196, 7, false);",
+   "verdict": "equivalent",
+   "reason": "The seventh byte the wider WS-CUR-DATE-X6 covers is the first of WS-CUR-TIME-X6: FORMATTIME's time is moved into that field after the date on both paths, and the date is read back as six bytes.",
+   "tried": [
+    "attack-clock-with-hundredths",
+    "attack-get-request-fails",
+    "attack-read-xref-io-error"
+   ]
+  },
+  {
    "id": "686dfe6c82",
    "op": "COR",
    "line": 827,

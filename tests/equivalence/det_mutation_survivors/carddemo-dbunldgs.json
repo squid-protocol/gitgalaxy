@@ -974,6 +974,30 @@
    ]
   },
   {
+   "id": "69ebb59bd8",
+   "op": "CON",
+   "line": 422,
+   "before": "f3_ROOT_SEG_KEY = Cobol.packed(Cobol.num(f63_PA_ACCT_ID, CS), 11, 0, true, false, CS);",
+   "after": "f3_ROOT_SEG_KEY = Cobol.packed(Cobol.num(f63_PA_ACCT_ID, CS), 12, 0, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "ROOT-SEG-KEY lies in OPFIL2-REC, which DBUNLDGS only initialises and moves into; its WRITE is commented out and both GSAM ISRTs pass the IMS segments, so a digit more in the packed root key reaches no output.",
+   "tried": [
+    "attack-max-root-key"
+   ]
+  },
+  {
+   "id": "6c83646435",
+   "op": "DEL",
+   "line": 422,
+   "before": "f3_ROOT_SEG_KEY = Cobol.packed(Cobol.num(f63_PA_ACCT_ID, CS), 11, 0, true, false, CS);",
+   "after": "/* f3_ROOT_SEG_KEY = Cobol.packed(Cobol.num(f63_PA_ACCT_ID, CS), 11, 0, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "Dropping the store of the root key into ROOT-SEG-KEY loses a value nothing reads: the statement that would write OPFIL2-REC is a comment in DBUNLDGS, and the GSAM ISRTs take PENDING-AUTH-SUMMARY and PENDING-AUTH-DETAILS.",
+   "tried": [
+    "attack-max-root-key"
+   ]
+  },
+  {
    "id": "f690f662f9",
    "op": "BDM",
    "line": 440,

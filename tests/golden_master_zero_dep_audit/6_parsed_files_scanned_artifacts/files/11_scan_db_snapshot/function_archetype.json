@@ -56821,7 +56821,7 @@
         "traverseReadonlyNonEmptyArrayWithIndexSeq@1624": "Callbacks & Closures",
         "traverseSeqArray@1702": "Generic / Templated Code",
         "tryCatch@249": "Generic / Templated Code",
-        "tryCatchK@265": "Callbacks & Closures"
+        "tryCatchK@265": "Generic / Templated Code"
       },
       "typescript/fp-ts/pipeable.ts": {
         "alt@532": "Generic / Templated Code",
@@ -57268,7 +57268,7 @@
         "maskSelectors@865": "Callbacks & Closures",
         "name@935": "Parameter Forwarders",
         "next@1551": "Defensive Guards",
-        "nonStallingEvaluateInExistingContext@574": "Callbacks & Closures",
+        "nonStallingEvaluateInExistingContext@574": "Defensive Guards",
         "nonStallingRawEvaluateInExistingMainContext@565": "Callbacks & Closures",
         "onLifecycleEvent@506": "Compute Cores",
         "onWebSocketCreated@395": "State Mutators",

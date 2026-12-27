@@ -1202,10 +1202,10 @@
     "cpp/NVDA": {
       "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
       "cpp/NVDA/__init__.py": 0,
-      "cpp/NVDA/braille.py": 3,
+      "cpp/NVDA/braille.py": 0,
       "cpp/NVDA/contributors.txt": 0,
       "cpp/NVDA/copying.txt": 0,
-      "cpp/NVDA/core.py": 7,
+      "cpp/NVDA/core.py": 1,
       "cpp/NVDA/ensureuv.ps1": 0,
       "cpp/NVDA/espeak.py": 0,
       "cpp/NVDA/inProcess.cpp": 0,
@@ -1244,7 +1244,7 @@
       "cpp/powertoys/FancyZones.cpp": 1,
       "cpp/powertoys/FancyZones.h": 0,
       "cpp/powertoys/ImageResizerExt.cpp": 0,
-      "cpp/powertoys/centralized_kb_hook.cpp": 2,
+      "cpp/powertoys/centralized_kb_hook.cpp": 1,
       "cpp/powertoys/logger.cpp": 0,
       "cpp/powertoys/main.cpp": 5,
       "cpp/powertoys/powertoy_module.h": 0
@@ -1332,23 +1332,23 @@
       "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": 0,
       "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": 0,
       "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": 0,
-      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": 1,
+      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": 0,
       "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": 0,
       "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": 0,
       "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": 0,
       "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": 0,
-      "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": 1,
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": 0,
       "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": 0,
       "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": 0
     },
     "csharp/roslyn": {
-      "csharp/roslyn/CSharpCompilation.cs": 13,
-      "csharp/roslyn/CSharpSyntaxTree.cs": 7,
+      "csharp/roslyn/CSharpCompilation.cs": 0,
+      "csharp/roslyn/CSharpSyntaxTree.cs": 2,
       "csharp/roslyn/DiagnosticAnalyzer.cs": 0,
       "csharp/roslyn/LanguageParser.cs": 0,
       "csharp/roslyn/License.txt": 0,
-      "csharp/roslyn/MethodCompiler.cs": 10,
-      "csharp/roslyn/Workspace.cs": 16
+      "csharp/roslyn/MethodCompiler.cs": 2,
+      "csharp/roslyn/Workspace.cs": 9
     },
     "csharp/runtime_linq": {
       "csharp/runtime_linq/LICENSE.TXT": 0,
@@ -1601,17 +1601,17 @@
       "embedded_python/SOURCES.md": 0
     },
     "embedded_python/meow_turtle": {
-      "embedded_python/meow_turtle/actuators.py": 3,
-      "embedded_python/meow_turtle/app.py": 6,
+      "embedded_python/meow_turtle/actuators.py": 0,
+      "embedded_python/meow_turtle/app.py": 1,
       "embedded_python/meow_turtle/bldc_driver.py": 0,
       "embedded_python/meow_turtle/boot.py": 0,
       "embedded_python/meow_turtle/diagnostics.py": 0,
-      "embedded_python/meow_turtle/logging.py": 3,
+      "embedded_python/meow_turtle/logging.py": 0,
       "embedded_python/meow_turtle/meowprotocol.py": 0,
       "embedded_python/meow_turtle/mpu6050.py": 0,
       "embedded_python/meow_turtle/ota.py": 0,
       "embedded_python/meow_turtle/pio_programs.py": 0,
-      "embedded_python/meow_turtle/sensors.py": 3,
+      "embedded_python/meow_turtle/sensors.py": 0,
       "embedded_python/meow_turtle/tester.py": 0,
       "embedded_python/meow_turtle/tsl2591.py": 0,
       "embedded_python/meow_turtle/vibration_driver.py": 0
@@ -1748,7 +1748,7 @@
       "go/core/mgc.go": 3,
       "go/core/mutex.go": 0,
       "go/core/proc.go": 2,
-      "go/core/server.go": 12,
+      "go/core/server.go": 13,
       "go/core/syscall_linux.go": 0,
       "go/core/value.go": 0
     },
@@ -2409,7 +2409,7 @@
       "javascript/react/BabelPlugin.ts": 0,
       "javascript/react/ReactFiberBeginWork.js": 0,
       "javascript/react/ReactFiberWorkLoop.js": 2,
-      "javascript/react/ReactFlightServer.js": 38,
+      "javascript/react/ReactFlightServer.js": 31,
       "javascript/react/ReactSymbols.js": 0,
       "javascript/react/build.js": 11
     },
@@ -2696,12 +2696,12 @@
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": 0,
-      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 15,
+      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": 14,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": 0,
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": 0,
       "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": 0,
-      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 32,
-      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 7,
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": 27,
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": 9,
       "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": 3
     },
     "kotlin/spring_boot_kotlin": {
@@ -3274,11 +3274,11 @@
       "php/SOURCES.md": 0
     },
     "php/guzzle": {
-      "php/guzzle/Client.php": 0,
+      "php/guzzle/Client.php": 4,
       "php/guzzle/CurlFactory.php": 0,
-      "php/guzzle/CurlMultiHandler.php": 0,
+      "php/guzzle/CurlMultiHandler.php": 3,
       "php/guzzle/Middleware.php": 0,
-      "php/guzzle/Pool.php": 2,
+      "php/guzzle/Pool.php": 1,
       "php/guzzle/RequestException.php": 0,
       "php/guzzle/StreamHandler.php": 0
     },
@@ -3286,7 +3286,7 @@
       "php/laravel_core/Application.php": 0,
       "php/laravel_core/BladeCompiler.php": 0,
       "php/laravel_core/Collection.php": 0,
-      "php/laravel_core/Container.php": 1,
+      "php/laravel_core/Container.php": 0,
       "php/laravel_core/Facade.php": 0,
       "php/laravel_core/LICENSE.md": 0,
       "php/laravel_core/Model.php": 0,
@@ -3297,7 +3297,7 @@
       "php/laravel_validation_rules/LICENSE.md": 0
     },
     "php/magento2": {
-      "php/magento2/AbstractBlock.php": 3,
+      "php/magento2/AbstractBlock.php": 0,
       "php/magento2/AbstractModel.php": 0,
       "php/magento2/Application.php": 0,
       "php/magento2/Http.php": 0,
@@ -3308,7 +3308,7 @@
     },
     "php/symfony": {
       "php/symfony/Application.php": 0,
-      "php/symfony/ContainerBuilder.php": 1,
+      "php/symfony/ContainerBuilder.php": 0,
       "php/symfony/EventDispatcher.php": 0,
       "php/symfony/HttpKernel.php": 0,
       "php/symfony/Parser.php": 0,
@@ -3322,7 +3322,7 @@
       "php/wordpress/admin-ajax.php": 0,
       "php/wordpress/class-wp-query.php": 0,
       "php/wordpress/formatting.php": 0,
-      "php/wordpress/functions.php": 5,
+      "php/wordpress/functions.php": 0,
       "php/wordpress/license.txt": 0,
       "php/wordpress/plugin.php": 0,
       "php/wordpress/wp-login.php": 0,
@@ -3566,13 +3566,13 @@
     "python/airflow": {
       "python/airflow/NOTICE": 0,
       "python/airflow/dag.py": 0,
-      "python/airflow/s3.py": 34,
-      "python/airflow/scheduler_job_runner.py": 4
+      "python/airflow/s3.py": 32,
+      "python/airflow/scheduler_job_runner.py": 2
     },
     "python/airflow_ai_providers": {
       "python/airflow_ai_providers/NOTICE": 0,
       "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": 0,
-      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": 1,
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": 0,
       "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": 0,
       "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": 0
     },
@@ -3613,7 +3613,7 @@
       "python/fastapi/fastapi/params.py": 0,
       "python/fastapi/fastapi/requests.py": 0,
       "python/fastapi/fastapi/responses.py": 0,
-      "python/fastapi/fastapi/routing.py": 63,
+      "python/fastapi/fastapi/routing.py": 65,
       "python/fastapi/fastapi/sse.py": 0,
       "python/fastapi/fastapi/staticfiles.py": 0,
       "python/fastapi/fastapi/templating.py": 0,
@@ -3665,7 +3665,7 @@
       "python/fastapi/tests/test_dependency_partial.py": 18,
       "python/fastapi/tests/test_dependency_pep695.py": 2,
       "python/fastapi/tests/test_dependency_security_overrides.py": 0,
-      "python/fastapi/tests/test_dependency_wrapped.py": 46,
+      "python/fastapi/tests/test_dependency_wrapped.py": 45,
       "python/fastapi/tests/test_dependency_yield_except_httpexception.py": 1,
       "python/fastapi/tests/test_dependency_yield_scope.py": 0,
       "python/fastapi/tests/test_dependency_yield_scope_websockets.py": 20,
@@ -3797,7 +3797,7 @@
       "python/fastapi/tests/test_serialize_response_dataclass.py": 0,
       "python/fastapi/tests/test_serialize_response_model.py": 0,
       "python/fastapi/tests/test_skip_defaults.py": 0,
-      "python/fastapi/tests/test_sse.py": 13,
+      "python/fastapi/tests/test_sse.py": 11,
       "python/fastapi/tests/test_starlette_exception.py": 4,
       "python/fastapi/tests/test_starlette_urlconvertors.py": 0,
       "python/fastapi/tests/test_stream_bare_type.py": 1,
@@ -3836,7 +3836,7 @@
     "python/homeassistant_ble_integrations": {
       "python/homeassistant_ble_integrations/LICENSE.md": 0,
       "python/homeassistant_ble_integrations/aranet___init__.py": 4,
-      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 21,
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 19,
       "python/homeassistant_ble_integrations/utils.py": 0
     },
     "python/langchain_agents": {
@@ -3896,7 +3896,7 @@
       "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 0
     },
     "python/twisted": {
-      "python/twisted/defer.py": 1,
+      "python/twisted/defer.py": 0,
       "python/twisted/http.py": 0,
       "python/twisted/reflect.py": 0,
       "python/twisted/transport.py": 0
@@ -4028,13 +4028,13 @@
       "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": 0,
       "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": 0,
-      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": 5
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": 0
     },
     "ruby/rails": {
       "ruby/rails/MIT-LICENSE": 0,
       "ruby/rails/Rakefile": 0,
       "ruby/rails/base.rb": 0,
-      "ruby/rails/blob.rb": 0,
+      "ruby/rails/blob.rb": 1,
       "ruby/rails/generator.rb": 0,
       "ruby/rails/inbound_emails_controller.rb": 0,
       "ruby/rails/metal.rb": 0,
@@ -4065,9 +4065,9 @@
       "rust/bevy/LICENSE-APACHE": 0,
       "rust/bevy/LICENSE-MIT": 0,
       "rust/bevy/bevy_ecs_macros.rs": 0,
-      "rust/bevy/bevy_ecs_query.rs": 66,
+      "rust/bevy/bevy_ecs_query.rs": 67,
       "rust/bevy/bevy_ecs_table.rs": 0,
-      "rust/bevy/bevy_ecs_world.rs": 24,
+      "rust/bevy/bevy_ecs_world.rs": 19,
       "rust/bevy/bevy_reflect_path.rs": 0,
       "rust/bevy/bevy_render_phase.rs": 0,
       "rust/bevy/bevy_schedule_graph.rs": 0
@@ -4101,7 +4101,7 @@
     "rust/syn": {
       "rust/syn/LICENSE-APACHE": 0,
       "rust/syn/bigint.rs": 0,
-      "rust/syn/buffer.rs": 1,
+      "rust/syn/buffer.rs": 0,
       "rust/syn/classify.rs": 0,
       "rust/syn/custom_keyword.rs": 0,
       "rust/syn/custom_punctuation.rs": 0,
@@ -4110,14 +4110,14 @@
     },
     "rust/tokio": {
       "rust/tokio/addr_of.rs": 0,
-      "rust/tokio/block_on.rs": 3,
-      "rust/tokio/blocking.rs": 12,
-      "rust/tokio/builder.rs": 22,
+      "rust/tokio/block_on.rs": 2,
+      "rust/tokio/blocking.rs": 0,
+      "rust/tokio/builder.rs": 0,
       "rust/tokio/config.rs": 0,
       "rust/tokio/fuzz.rs": 0,
-      "rust/tokio/interval.rs": 3,
-      "rust/tokio/lib.rs": 3,
-      "rust/tokio/maybe_done.rs": 13,
+      "rust/tokio/interval.rs": 2,
+      "rust/tokio/lib.rs": 2,
+      "rust/tokio/maybe_done.rs": 2,
       "rust/tokio/tests.rs": 62,
       "rust/tokio/tokio_mpsc_bounded.rs": 22,
       "rust/tokio/tokio_named_pipe.rs": 18,
@@ -4131,7 +4131,7 @@
       "rust/wasmtime/wasmtime_instance.rs": 6,
       "rust/wasmtime/wasmtime_ir_instructions.rs": 0,
       "rust/wasmtime/wasmtime_isle_parser.rs": 0,
-      "rust/wasmtime/wasmtime_pulley_interp.rs": 2
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 0
     },
     "scala": {
       "scala/SOURCES.md": 0
@@ -4666,21 +4666,21 @@
       "swift/SOURCES.md": 0
     },
     "swift/alamofire": {
-      "swift/alamofire/AFError.swift": 10,
+      "swift/alamofire/AFError.swift": 0,
       "swift/alamofire/Alamofire.podspec": 0,
       "swift/alamofire/Package.swift": 0,
-      "swift/alamofire/ParameterEncoder.swift": 4,
-      "swift/alamofire/Request.swift": 50,
-      "swift/alamofire/Response.swift": 6,
-      "swift/alamofire/Session.swift": 49
+      "swift/alamofire/ParameterEncoder.swift": 0,
+      "swift/alamofire/Request.swift": 17,
+      "swift/alamofire/Response.swift": 0,
+      "swift/alamofire/Session.swift": 21
     },
     "swift/ghostty_macos": {
       "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": 0,
-      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": 1,
-      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 1,
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": 0,
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": 0,
       "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": 0,
       "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": 0,
-      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 5,
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": 2,
       "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": 0,
       "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": 0,
       "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": 0,
@@ -4706,29 +4706,29 @@
     "swift/swift_nio_core": {
       "swift/swift_nio_core/LICENSE.txt": 0,
       "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": 0,
-      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": 1,
-      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 2,
-      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 7,
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": 0,
+      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": 0,
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": 2,
       "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": 0,
       "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": 0,
       "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": 0,
       "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": 0,
-      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 11,
-      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 8,
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": 10,
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": 0,
       "swift/swift_nio_core/Sources_NIO_Exports.swift": 0,
-      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 1
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": 0
     },
     "swift/vapor_sources": {
-      "swift/vapor_sources/Sources_Vapor_Application.swift": 27,
+      "swift/vapor_sources/Sources_Vapor_Application.swift": 23,
       "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": 0,
-      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": 24,
-      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 3,
-      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 3,
-      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 5,
+      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": 15,
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": 0,
+      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": 0,
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": 3,
       "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": 0,
-      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": 2,
+      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": 0,
       "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": 0,
       "swift/vapor_sources/Sources_Vapor__Deprecations.swift": 0
     },
@@ -4856,7 +4856,7 @@
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 0,
       "typescript/fp-ts/HKT.ts": 0,
-      "typescript/fp-ts/TaskEither.ts": 6,
+      "typescript/fp-ts/TaskEither.ts": 7,
       "typescript/fp-ts/package.json": 0,
       "typescript/fp-ts/pipeable.ts": 0
     },
@@ -4872,33 +4872,33 @@
       "typescript/playwright/README.md": 0,
       "typescript/playwright/SECURITY.md": 0,
       "typescript/playwright/SUPPORT.md": 0,
-      "typescript/playwright/api.ts": 1,
+      "typescript/playwright/api.ts": 0,
       "typescript/playwright/bidiConnection.ts": 5,
-      "typescript/playwright/connection.ts": 12,
+      "typescript/playwright/connection.ts": 9,
       "typescript/playwright/crConnection.ts": 21,
-      "typescript/playwright/dispatcher.ts": 23,
-      "typescript/playwright/frames.ts": 317,
+      "typescript/playwright/dispatcher.ts": 20,
+      "typescript/playwright/frames.ts": 253,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0,
       "typescript/typescript_compiler/binder.ts": 0,
-      "typescript/typescript_compiler/checker.ts": 1,
+      "typescript/typescript_compiler/checker.ts": 0,
       "typescript/typescript_compiler/emitter.ts": 0,
       "typescript/typescript_compiler/package.json": 0,
       "typescript/typescript_compiler/parser.ts": 0,
-      "typescript/typescript_compiler/types.ts": 1
+      "typescript/typescript_compiler/types.ts": 0
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 247,
-      "typescript/vscode/codeEditorWidget.ts": 5,
+      "typescript/vscode/async.ts": 158,
+      "typescript/vscode/codeEditorWidget.ts": 6,
       "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 24,
-      "typescript/vscode/gulpfile.vscode.ts": 17,
+      "typescript/vscode/gulpfile.vscode.ts": 13,
       "typescript/vscode/instantiationService.ts": 0,
-      "typescript/vscode/ipc.ts": 45,
-      "typescript/vscode/lifecycle.ts": 8,
+      "typescript/vscode/ipc.ts": 28,
+      "typescript/vscode/lifecycle.ts": 5,
       "typescript/vscode/package.json": 0,
       "typescript/vscode/vscode.d.ts": 2
     },

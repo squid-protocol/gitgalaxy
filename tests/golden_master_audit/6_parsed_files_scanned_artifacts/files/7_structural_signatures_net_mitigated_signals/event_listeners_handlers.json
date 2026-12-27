@@ -1217,14 +1217,14 @@
       "cpp/godot/AUTHORS.md": 0,
       "cpp/godot/DONORS.md": 0,
       "cpp/godot/LICENSE.txt": 0,
-      "cpp/godot/editor_node.cpp": 81,
+      "cpp/godot/editor_node.cpp": 79,
       "cpp/godot/editor_node.h": 0,
-      "cpp/godot/gdscript_vm.cpp": 1,
+      "cpp/godot/gdscript_vm.cpp": 0,
       "cpp/godot/main.cpp": 0,
       "cpp/godot/main.h": 0,
-      "cpp/godot/node.cpp": 4,
-      "cpp/godot/node.h": 1,
-      "cpp/godot/object.cpp": 2,
+      "cpp/godot/node.cpp": 0,
+      "cpp/godot/node.h": 0,
+      "cpp/godot/object.cpp": 0,
       "cpp/godot/object.h": 0,
       "cpp/godot/rendering_server_default.cpp": 0,
       "cpp/godot/rendering_server_default.h": 0,
@@ -1244,7 +1244,7 @@
       "cpp/powertoys/FancyZones.cpp": 0,
       "cpp/powertoys/FancyZones.h": 0,
       "cpp/powertoys/ImageResizerExt.cpp": 0,
-      "cpp/powertoys/centralized_kb_hook.cpp": 0,
+      "cpp/powertoys/centralized_kb_hook.cpp": 1,
       "cpp/powertoys/logger.cpp": 0,
       "cpp/powertoys/main.cpp": 0,
       "cpp/powertoys/powertoy_module.h": 0
@@ -1530,7 +1530,7 @@
     },
     "dockerfile/moby/builder/remotecontext/git": {
       "dockerfile/moby/builder/remotecontext/git/gitutils.go": 0,
-      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 0
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 2
     },
     "dockerfile/moby/builder/remotecontext/internal/tarsum": {
       "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": 0,
@@ -1761,7 +1761,7 @@
       "go/kubernetes/kubelet.go": 0,
       "go/kubernetes/options.go": 0,
       "go/kubernetes/proxier.go": 0,
-      "go/kubernetes/replica_set.go": 0,
+      "go/kubernetes/replica_set.go": 2,
       "go/kubernetes/scheduler.go": 0
     },
     "go/kubernetes_kubectl_tls": {
@@ -2342,7 +2342,7 @@
       "html/vscode_webviews/LICENSE.txt": 0,
       "html/vscode_webviews/build_builtin_index.html": 0,
       "html/vscode_webviews/github_auth_media_index.html": 0,
-      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 0,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 6,
       "html/vscode_webviews/webview_pre_index.html": 0,
       "html/vscode_webviews/workbench.html": 0
     },
@@ -3280,7 +3280,7 @@
       "php/guzzle/Middleware.php": 0,
       "php/guzzle/Pool.php": 0,
       "php/guzzle/RequestException.php": 0,
-      "php/guzzle/StreamHandler.php": 0
+      "php/guzzle/StreamHandler.php": 1
     },
     "php/laravel_core": {
       "php/laravel_core/Application.php": 0,
@@ -3307,9 +3307,9 @@
       "php/magento2/ObjectManager.php": 0
     },
     "php/symfony": {
-      "php/symfony/Application.php": 0,
+      "php/symfony/Application.php": 2,
       "php/symfony/ContainerBuilder.php": 0,
-      "php/symfony/EventDispatcher.php": 0,
+      "php/symfony/EventDispatcher.php": 3,
       "php/symfony/HttpKernel.php": 0,
       "php/symfony/Parser.php": 0,
       "php/symfony/Request.php": 0,
@@ -3319,14 +3319,14 @@
       "php/symfony_emoji_data/emoji-ccp.php": 0
     },
     "php/wordpress": {
-      "php/wordpress/admin-ajax.php": 0,
+      "php/wordpress/admin-ajax.php": 5,
       "php/wordpress/class-wp-query.php": 0,
-      "php/wordpress/formatting.php": 0,
-      "php/wordpress/functions.php": 0,
+      "php/wordpress/formatting.php": 4,
+      "php/wordpress/functions.php": 4,
       "php/wordpress/license.txt": 0,
-      "php/wordpress/plugin.php": 0,
-      "php/wordpress/wp-login.php": 0,
-      "php/wordpress/wp-settings.php": 0
+      "php/wordpress/plugin.php": 3,
+      "php/wordpress/wp-login.php": 4,
+      "php/wordpress/wp-settings.php": 3
     },
     "plaintext": {
       "plaintext/SOURCES.md": 0
@@ -4873,11 +4873,11 @@
       "typescript/playwright/SECURITY.md": 0,
       "typescript/playwright/SUPPORT.md": 0,
       "typescript/playwright/api.ts": 0,
-      "typescript/playwright/bidiConnection.ts": 0,
+      "typescript/playwright/bidiConnection.ts": 2,
       "typescript/playwright/connection.ts": 0,
-      "typescript/playwright/crConnection.ts": 1,
+      "typescript/playwright/crConnection.ts": 3,
       "typescript/playwright/dispatcher.ts": 1,
-      "typescript/playwright/frames.ts": 2,
+      "typescript/playwright/frames.ts": 9,
       "typescript/playwright/protocol.ts": 0
     },
     "typescript/typescript_compiler": {
@@ -4891,13 +4891,13 @@
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 0,
+      "typescript/vscode/async.ts": 1,
       "typescript/vscode/codeEditorWidget.ts": 0,
       "typescript/vscode/eslint.config.js": 0,
       "typescript/vscode/extHost.api.impl.ts": 0,
       "typescript/vscode/gulpfile.vscode.ts": 6,
       "typescript/vscode/instantiationService.ts": 0,
-      "typescript/vscode/ipc.ts": 0,
+      "typescript/vscode/ipc.ts": 1,
       "typescript/vscode/lifecycle.ts": 0,
       "typescript/vscode/package.json": 0,
       "typescript/vscode/vscode.d.ts": 1

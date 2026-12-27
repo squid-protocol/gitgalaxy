@@ -4856,7 +4856,7 @@
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 0.481,
       "typescript/fp-ts/HKT.ts": 0.855,
-      "typescript/fp-ts/TaskEither.ts": -0.39,
+      "typescript/fp-ts/TaskEither.ts": -0.439,
       "typescript/fp-ts/package.json": 0.0,
       "typescript/fp-ts/pipeable.ts": 0.029
     },
@@ -4877,7 +4877,7 @@
       "typescript/playwright/connection.ts": -2.282,
       "typescript/playwright/crConnection.ts": -1.836,
       "typescript/playwright/dispatcher.ts": -1.728,
-      "typescript/playwright/frames.ts": -0.481,
+      "typescript/playwright/frames.ts": -0.525,
       "typescript/playwright/protocol.ts": 0.252
     },
     "typescript/typescript_compiler": {

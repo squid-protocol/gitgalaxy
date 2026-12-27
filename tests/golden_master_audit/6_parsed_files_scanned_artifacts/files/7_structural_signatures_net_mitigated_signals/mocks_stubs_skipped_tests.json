@@ -3590,7 +3590,7 @@
     },
     "python/django_db_tests": {
       "python/django_db_tests/test_iterator.py": 3,
-      "python/django_db_tests/test_utils.py": 0
+      "python/django_db_tests/test_utils.py": 4
     },
     "python/fastapi": {
       "python/fastapi/CONTRIBUTING.md": 0,
@@ -3827,7 +3827,7 @@
       "python/fastapi/tests/test_wrapped_method_forward_reference.py": 0,
       "python/fastapi/tests/test_ws_dependencies.py": 0,
       "python/fastapi/tests/test_ws_router.py": 0,
-      "python/fastapi/tests/utils.py": 0
+      "python/fastapi/tests/utils.py": 3
     },
     "python/homeassistant_anthropic": {
       "python/homeassistant_anthropic/LICENSE.md": 0,
@@ -4118,7 +4118,7 @@
       "rust/tokio/interval.rs": 0,
       "rust/tokio/lib.rs": 0,
       "rust/tokio/maybe_done.rs": 0,
-      "rust/tokio/tests.rs": 0,
+      "rust/tokio/tests.rs": 2,
       "rust/tokio/tokio_mpsc_bounded.rs": 0,
       "rust/tokio/tokio_named_pipe.rs": 0,
       "rust/tokio/tokio_udp.rs": 0
@@ -4832,7 +4832,7 @@
       "typescript/SOURCES.md": 0
     },
     "typescript/angular_zonejs_mocha": {
-      "typescript/angular_zonejs_mocha/mocha.ts": 6
+      "typescript/angular_zonejs_mocha/mocha.ts": 7
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0,

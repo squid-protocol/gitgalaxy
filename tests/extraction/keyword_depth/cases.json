@@ -31654,5 +31654,1453 @@
   "form": "ordinary assert call",
   "expected": 0,
   "code": "assert(chunkSize <= maxChunkSize)"
+ },
+ {
+  "id": "python-branch-first-01",
+  "lang": "python",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if order.total > review_limit:\n    flag_for_review(order)"
+ },
+ {
+  "id": "python-branch-first-02",
+  "lang": "python",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "match case statement",
+  "expected": 1,
+  "code": "match event:\n    case {\"type\": \"ping\"}:\n        send_pong()"
+ },
+ {
+  "id": "python-branch-first-03",
+  "lang": "python",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "for loop",
+  "expected": 1,
+  "code": "for record in batch:\n    save_record(record)"
+ },
+ {
+  "id": "python-branch-first-04",
+  "lang": "python",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "async for loop",
+  "expected": 1,
+  "code": "async for chunk in response.content:\n    buffer.extend(chunk)"
+ },
+ {
+  "id": "python-branch-first-05",
+  "lang": "python",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while pending_jobs:\n    run_job(pending_jobs.pop())"
+ },
+ {
+  "id": "python-branch-first-06",
+  "lang": "python",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "list comprehension for",
+  "expected": 1,
+  "code": "emails = [member.email for member in team]"
+ },
+ {
+  "id": "python-branch-first-07",
+  "lang": "python",
+  "family": "branch",
+  "set": "first",
+  "group": "ternary",
+  "form": "conditional expression",
+  "expected": 1,
+  "code": "status = \"verified\" if account.confirmed else \"pending\""
+ },
+ {
+  "id": "python-branch-first-08",
+  "lang": "python",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "boolean or fallback",
+  "expected": 0,
+  "code": "display_name = cached_name or default_name"
+ },
+ {
+  "id": "python-branch-first-09",
+  "lang": "python",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "try except block",
+  "expected": 0,
+  "code": "try:\n    payload = json.loads(raw_body)\nexcept ValueError:\n    payload = {}"
+ },
+ {
+  "id": "python-branch-first-10",
+  "lang": "python",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "filter builtin call",
+  "expected": 0,
+  "code": "active_accounts = list(filter(is_enabled, accounts))"
+ },
+ {
+  "id": "python-branch-first-11",
+  "lang": "python",
+  "family": "branch",
+  "set": "first",
+  "group": "ternary",
+  "form": "keywords inside string literal",
+  "expected": 0,
+  "code": "template = \"if enabled else disabled\""
+ },
+ {
+  "id": "javascript-branch-first-01",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (session.expired) {\n  redirectToLogin();\n}"
+ },
+ {
+  "id": "javascript-branch-first-02",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (event.kind) {\n  case \"timeout\":\n    retryRequest();\n    break;\n}"
+ },
+ {
+  "id": "javascript-branch-first-03",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "classic for loop",
+  "expected": 1,
+  "code": "for (let i = 0; i < retries; i++) {\n  pingServer(i);\n}"
+ },
+ {
+  "id": "javascript-branch-first-04",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "for of loop",
+  "expected": 1,
+  "code": "for (const item of cart.items) {\n  total += item.price;\n}"
+ },
+ {
+  "id": "javascript-branch-first-05",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "for in loop",
+  "expected": 1,
+  "code": "for (const key in headers) {\n  normalizeHeader(key);\n}"
+ },
+ {
+  "id": "javascript-branch-first-06",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (queue.length > 0) {\n  dispatch(queue.shift());\n}"
+ },
+ {
+  "id": "javascript-branch-first-07",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "do while loop",
+  "expected": 1,
+  "code": "do {\n  page = fetchNextPage(cursor);\n} while (page.hasMore);"
+ },
+ {
+  "id": "javascript-branch-first-08",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "const badge = user.isAdmin ? \"staff\" : \"member\";"
+ },
+ {
+  "id": "javascript-branch-first-09",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "nullish coalescing operator",
+  "expected": 1,
+  "code": "const timeout = config.timeoutMs ?? 5000;"
+ },
+ {
+  "id": "javascript-branch-first-10",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "nullish coalescing assignment",
+  "expected": 1,
+  "code": "options.locale ??= \"en-US\";"
+ },
+ {
+  "id": "javascript-branch-first-11",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "optional chaining operator",
+  "expected": 0,
+  "code": "const city = order.shipping?.address?.city;"
+ },
+ {
+  "id": "javascript-branch-first-12",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "logical or assignment",
+  "expected": 0,
+  "code": "settings.theme ||= \"light\";"
+ },
+ {
+  "id": "javascript-branch-first-13",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "array filter method",
+  "expected": 0,
+  "code": "const valid = records.filter((rec) => rec.active);"
+ },
+ {
+  "id": "javascript-branch-first-14",
+  "lang": "javascript",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "try catch block",
+  "expected": 0,
+  "code": "try {\n  data = JSON.parse(rawBody);\n} catch (err) {\n  reportParseError(err);\n}"
+ },
+ {
+  "id": "java-branch-first-01",
+  "lang": "java",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (invoice.isOverdue()) {\n    notifyBilling(invoice);\n}"
+ },
+ {
+  "id": "java-branch-first-02",
+  "lang": "java",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (command) {\n    case \"RETRY\":\n        scheduleRetry(job);\n        break;\n}"
+ },
+ {
+  "id": "java-branch-first-03",
+  "lang": "java",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "classic for loop",
+  "expected": 1,
+  "code": "for (int i = 0; i < attempts; i++) {\n    probeEndpoint(i);\n}"
+ },
+ {
+  "id": "java-branch-first-04",
+  "lang": "java",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "enhanced for loop",
+  "expected": 1,
+  "code": "for (OrderItem item : order.getItems()) {\n    subtotal = subtotal.add(item.getPrice());\n}"
+ },
+ {
+  "id": "java-branch-first-05",
+  "lang": "java",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (cursor.hasNext()) {\n    processRow(cursor.next());\n}"
+ },
+ {
+  "id": "java-branch-first-06",
+  "lang": "java",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "do while loop",
+  "expected": 1,
+  "code": "do {\n    bytesRead = input.read(buffer);\n} while (bytesRead > 0);"
+ },
+ {
+  "id": "java-branch-first-07",
+  "lang": "java",
+  "family": "branch",
+  "set": "first",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "String label = account.isVerified() ? \"verified\" : \"unverified\";"
+ },
+ {
+  "id": "java-branch-first-08",
+  "lang": "java",
+  "family": "branch",
+  "set": "first",
+  "group": "ternary",
+  "form": "generic wildcard type",
+  "expected": 0,
+  "code": "List<? extends Number> metrics = report.getSeries();"
+ },
+ {
+  "id": "java-branch-first-09",
+  "lang": "java",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "optional orElse call",
+  "expected": 0,
+  "code": "String region = Optional.ofNullable(cfg.getRegion()).orElse(\"us-east-1\");"
+ },
+ {
+  "id": "java-branch-first-10",
+  "lang": "java",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "iterable forEach method",
+  "expected": 0,
+  "code": "users.forEach(user -> auditLog.record(user.getId()));"
+ },
+ {
+  "id": "java-branch-first-11",
+  "lang": "java",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "try catch block",
+  "expected": 0,
+  "code": "try {\n    connection.commit();\n} catch (SQLException ex) {\n    logger.error(\"commit failed\", ex);\n}"
+ },
+ {
+  "id": "go-branch-first-01",
+  "lang": "go",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if err != nil {\n\treturn fmt.Errorf(\"load config: %w\", err)\n}"
+ },
+ {
+  "id": "go-branch-first-02",
+  "lang": "go",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "expression switch statement",
+  "expected": 1,
+  "code": "switch req.Method {\ncase http.MethodPost:\n\thandleCreate(req)\n}"
+ },
+ {
+  "id": "go-branch-first-03",
+  "lang": "go",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "type switch statement",
+  "expected": 1,
+  "code": "switch v := payload.(type) {\ncase string:\n\twriteText(v)\n}"
+ },
+ {
+  "id": "go-branch-first-04",
+  "lang": "go",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "select channel statement",
+  "expected": 1,
+  "code": "select {\ncase msg := <-events:\n\tdispatch(msg)\n}"
+ },
+ {
+  "id": "go-branch-first-05",
+  "lang": "go",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "three-clause for loop",
+  "expected": 1,
+  "code": "for i := 0; i < len(items); i++ {\n\tprocess(items[i])\n}"
+ },
+ {
+  "id": "go-branch-first-06",
+  "lang": "go",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "condition-only for loop",
+  "expected": 1,
+  "code": "for retries < maxRetries {\n\tretries += attemptSync()\n}"
+ },
+ {
+  "id": "go-branch-first-07",
+  "lang": "go",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "for range loop",
+  "expected": 1,
+  "code": "for idx, entry := range entries {\n\tindexEntry(idx, entry)\n}"
+ },
+ {
+  "id": "go-branch-first-08",
+  "lang": "go",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "unconditional infinite for loop",
+  "expected": 0,
+  "code": "for {\n\thandleNext(conn)\n}",
+  "xfail": true
+ },
+ {
+  "id": "go-branch-first-09",
+  "lang": "go",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "boolean and with negation",
+  "expected": 0,
+  "code": "allowed := user.Active && !user.Suspended"
+ },
+ {
+  "id": "go-branch-first-10",
+  "lang": "go",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "unconditional return statement",
+  "expected": 0,
+  "code": "return nil, ErrNotFound"
+ },
+ {
+  "id": "go-branch-first-11",
+  "lang": "go",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "branch keywords in string literal",
+  "expected": 0,
+  "code": "msg := \"if timeout occurs, switch endpoint\""
+ },
+ {
+  "id": "rust-branch-first-01",
+  "lang": "rust",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "if expression",
+  "expected": 1,
+  "code": "if balance < amount {\n    log_overdraft(account_id);\n}"
+ },
+ {
+  "id": "rust-branch-first-02",
+  "lang": "rust",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "if let pattern conditional",
+  "expected": 1,
+  "code": "if let Some(header) = req.headers().get(\"x-trace-id\") {\n    record_trace(header);\n}"
+ },
+ {
+  "id": "rust-branch-first-03",
+  "lang": "rust",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "let else diverging binding",
+  "expected": 1,
+  "code": "let Some(token) = auth.strip_prefix(\"Bearer \") else {\n    return Err(AuthError::Missing);\n};"
+ },
+ {
+  "id": "rust-branch-first-04",
+  "lang": "rust",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "match expression",
+  "expected": 1,
+  "code": "match response.status() {\n    200 => accept_body(response),\n    _ => reject_body(response),\n}"
+ },
+ {
+  "id": "rust-branch-first-05",
+  "lang": "rust",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "for in loop",
+  "expected": 1,
+  "code": "for entry in directory.entries() {\n    index_file(entry);\n}"
+ },
+ {
+  "id": "rust-branch-first-06",
+  "lang": "rust",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while retries < max_attempts {\n    retries += probe_host(addr);\n}"
+ },
+ {
+  "id": "rust-branch-first-07",
+  "lang": "rust",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "while let loop",
+  "expected": 1,
+  "code": "while let Some(task) = work_queue.pop_front() {\n    execute_task(task);\n}"
+ },
+ {
+  "id": "rust-branch-first-08",
+  "lang": "rust",
+  "family": "branch",
+  "set": "first",
+  "group": "propagation",
+  "form": "try question-mark operator",
+  "expected": 1,
+  "code": "let config = load_config(path)?;"
+ },
+ {
+  "id": "rust-branch-first-09",
+  "lang": "rust",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "unconditional loop keyword",
+  "expected": 0,
+  "code": "loop {\n    poll_socket(&mut stream);\n}",
+  "xfail": true
+ },
+ {
+  "id": "rust-branch-first-10",
+  "lang": "rust",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "option unwrap_or call",
+  "expected": 0,
+  "code": "let port = env_port.unwrap_or(8080);"
+ },
+ {
+  "id": "rust-branch-first-11",
+  "lang": "rust",
+  "family": "branch",
+  "set": "first",
+  "group": "propagation",
+  "form": "unsized trait bound",
+  "expected": 0,
+  "code": "fn byte_len<T: ?Sized>(value: &T) -> usize {\n    std::mem::size_of_val(value)\n}"
+ },
+ {
+  "id": "rust-branch-first-12",
+  "lang": "rust",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "compile-time cfg attribute",
+  "expected": 0,
+  "code": "#[cfg(target_os = \"linux\")]\nenable_epoll(fd);"
+ },
+ {
+  "id": "csharp-branch-first-01",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (order.Total > approvalLimit)\n{\n    RequestApproval(order);\n}"
+ },
+ {
+  "id": "csharp-branch-first-02",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (status)\n{\n    case OrderStatus.Cancelled: RefundPayment(order); break;\n}"
+ },
+ {
+  "id": "csharp-branch-first-03",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "switch expression",
+  "expected": 1,
+  "code": "var discount = tier switch\n{\n    \"gold\" => 0.20m,\n    _ => 0.0m\n};"
+ },
+ {
+  "id": "csharp-branch-first-04",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "for loop",
+  "expected": 1,
+  "code": "for (int i = 0; i < retryLimit; i++)\n{\n    SendHeartbeat(i);\n}"
+ },
+ {
+  "id": "csharp-branch-first-05",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "foreach loop",
+  "expected": 1,
+  "code": "foreach (var item in invoice.Lines)\n{\n    subtotal += item.Amount;\n}"
+ },
+ {
+  "id": "csharp-branch-first-06",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (reader.Read())\n{\n    rows.Add(reader.GetString(0));\n}"
+ },
+ {
+  "id": "csharp-branch-first-07",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "do while loop",
+  "expected": 1,
+  "code": "do\n{\n    bytes = stream.Read(buffer, 0, buffer.Length);\n} while (bytes > 0);"
+ },
+ {
+  "id": "csharp-branch-first-08",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "var role = user.IsAdmin ? \"admin\" : \"viewer\";"
+ },
+ {
+  "id": "csharp-branch-first-09",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "null-coalescing operator",
+  "expected": 1,
+  "code": "var host = config.Host ?? \"localhost\";"
+ },
+ {
+  "id": "csharp-branch-first-10",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "null-coalescing assignment",
+  "expected": 1,
+  "code": "options.Encoding ??= Encoding.UTF8;"
+ },
+ {
+  "id": "csharp-branch-first-11",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "null-conditional navigation",
+  "expected": 0,
+  "code": "var city = customer?.Address?.City;",
+  "xfail": true
+ },
+ {
+  "id": "csharp-branch-first-12",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "nullable value type",
+  "expected": 0,
+  "code": "int? retryAfter = response.RetrySeconds;"
+ },
+ {
+  "id": "csharp-branch-first-13",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "preprocessor conditional directive",
+  "expected": 0,
+  "code": "#if DEBUG\nTrace.WriteLine(payload);\n#endif",
+  "xfail": true
+ },
+ {
+  "id": "csharp-branch-first-14",
+  "lang": "csharp",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "linq where filter call",
+  "expected": 0,
+  "code": "var active = accounts.Where(a => a.Enabled).ToList();"
+ },
+ {
+  "id": "cpp-branch-first-01",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (packet.size() > max_bytes) {\n    drop_packet(packet);\n}"
+ },
+ {
+  "id": "cpp-branch-first-02",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (event.kind) {\n    case EventKind::Close:\n        close_session(session);\n        break;\n}"
+ },
+ {
+  "id": "cpp-branch-first-03",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (pending_jobs.size() > 0) {\n    dispatch_next(pending_jobs);\n}"
+ },
+ {
+  "id": "cpp-branch-first-04",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    offset += read_frame(stream, offset);\n} while (offset < frame_limit);"
+ },
+ {
+  "id": "cpp-branch-first-05",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "for loop",
+  "expected": 1,
+  "code": "for (std::size_t i = 0; i < buckets.size(); ++i) {\n    buckets[i].clear();\n}"
+ },
+ {
+  "id": "cpp-branch-first-06",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "range-based for loop",
+  "expected": 1,
+  "code": "for (const auto& entry : sessions) {\n    entry.refresh();\n}"
+ },
+ {
+  "id": "cpp-branch-first-07",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "first",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "int workers = high_load ? 16 : 4;"
+ },
+ {
+  "id": "cpp-branch-first-08",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "constexpr if statement",
+  "expected": 0,
+  "code": "if constexpr (sizeof(std::size_t) == 8) {\n    reserve_wide_table(table);\n}",
+  "xfail": true
+ },
+ {
+  "id": "cpp-branch-first-09",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "try-catch block",
+  "expected": 0,
+  "code": "try {\n    parse_config(path);\n} catch (const std::runtime_error& err) {\n    log_error(err.what());\n}"
+ },
+ {
+  "id": "cpp-branch-first-10",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "optional value_or call",
+  "expected": 0,
+  "code": "std::string host = configured_host.value_or(\"127.0.0.1\");"
+ },
+ {
+  "id": "cpp-branch-first-11",
+  "lang": "cpp",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "std::for_each algorithm",
+  "expected": 0,
+  "code": "std::for_each(clients.begin(), clients.end(), flush_client);"
+ },
+ {
+  "id": "ruby-branch-first-01",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if response.status == 200\n  store_payload(response.body)\nend"
+ },
+ {
+  "id": "ruby-branch-first-02",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "postfix if modifier",
+  "expected": 1,
+  "code": "retry_delivery(job) if attempts < 3"
+ },
+ {
+  "id": "ruby-branch-first-03",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "unless statement",
+  "expected": 1,
+  "code": "unless skip_validation\n  validate_schema(payload)\nend"
+ },
+ {
+  "id": "ruby-branch-first-04",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "postfix unless modifier",
+  "expected": 1,
+  "code": "send_alert(metric) unless silent_mode"
+ },
+ {
+  "id": "ruby-branch-first-05",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "case-when statement",
+  "expected": 1,
+  "code": "case role\nwhen :admin\n  grant_full_access(user)\nend"
+ },
+ {
+  "id": "ruby-branch-first-06",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "pattern-matching case-in",
+  "expected": 1,
+  "code": "case payload\nin { status: 200, body: data }\n  parse_body(data)\nend"
+ },
+ {
+  "id": "ruby-branch-first-07",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while queue.length > 0\n  handle_message(queue.shift)\nend"
+ },
+ {
+  "id": "ruby-branch-first-08",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "until loop",
+  "expected": 1,
+  "code": "until retries >= max_retries\n  retries += attempt_connect\nend"
+ },
+ {
+  "id": "ruby-branch-first-09",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for entry in pending_entries\n  archive_entry(entry)\nend"
+ },
+ {
+  "id": "ruby-branch-first-10",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "limit = is_premium ? 500 : 50"
+ },
+ {
+  "id": "ruby-branch-first-11",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "safe navigation operator",
+  "expected": 0,
+  "code": "city = account&.billing_address&.city"
+ },
+ {
+  "id": "ruby-branch-first-12",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "logical or-assignment",
+  "expected": 0,
+  "code": "timeout ||= default_timeout"
+ },
+ {
+  "id": "ruby-branch-first-13",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "begin-rescue block",
+  "expected": 0,
+  "code": "begin\n  fetch_remote(url)\nrescue TimeoutError => err\n  record_failure(err)\nend"
+ },
+ {
+  "id": "ruby-branch-first-14",
+  "lang": "ruby",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "unconditional loop call",
+  "expected": 0,
+  "code": "loop { dispatch_job(queue.pop) }"
+ },
+ {
+  "id": "php-branch-first-01",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if ($remaining > 0) {\n    enqueue_batch($items);\n}"
+ },
+ {
+  "id": "php-branch-first-02",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch ($action) {\n    case 'archive':\n        archive_record($id);\n        break;\n}"
+ },
+ {
+  "id": "php-branch-first-03",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "match expression",
+  "expected": 1,
+  "code": "$label = match ($code) {\n    200 => 'ok',\n};"
+ },
+ {
+  "id": "php-branch-first-04",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while ($cursor < $total) {\n    $cursor += read_page($handle);\n}"
+ },
+ {
+  "id": "php-branch-first-05",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "for loop",
+  "expected": 1,
+  "code": "for ($i = 0; $i < $count; $i++) {\n    $sum += $weights[$i];\n}"
+ },
+ {
+  "id": "php-branch-first-06",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "foreach loop",
+  "expected": 1,
+  "code": "foreach ($orders as $order) {\n    dispatch_order($order);\n}"
+ },
+ {
+  "id": "php-branch-first-07",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "$tier = $balance >= 1000 ? 'gold' : 'standard';"
+ },
+ {
+  "id": "php-branch-first-08",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "elvis operator",
+  "expected": 1,
+  "code": "$title = $custom_title ?: 'Untitled';"
+ },
+ {
+  "id": "php-branch-first-09",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "null coalescing operator",
+  "expected": 1,
+  "code": "$locale = $headers['Accept-Language'] ?? 'en-US';"
+ },
+ {
+  "id": "php-branch-first-10",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "null coalescing assignment",
+  "expected": 1,
+  "code": "$config['host'] ??= 'localhost';"
+ },
+ {
+  "id": "php-branch-first-11",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "nullsafe property access",
+  "expected": 0,
+  "code": "$country = $session?->account?->country;",
+  "xfail": true
+ },
+ {
+  "id": "php-branch-first-12",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "nullable type hint",
+  "expected": 0,
+  "code": "$identity = fn(?string $name): ?string => $name;",
+  "xfail": true
+ },
+ {
+  "id": "php-branch-first-13",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "array_filter function call",
+  "expected": 0,
+  "code": "$valid = array_filter($records, fn($r) => $r->active);"
+ },
+ {
+  "id": "php-branch-first-14",
+  "lang": "php",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "keywords inside string literal",
+  "expected": 0,
+  "code": "$note = \"retry if failed while switch is pending\";"
+ },
+ {
+  "id": "kotlin-branch-first-01",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (retryCount < maxRetries) {\n    scheduleRetry(job)\n}"
+ },
+ {
+  "id": "kotlin-branch-first-02",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "when statement",
+  "expected": 1,
+  "code": "when (statusCode) {\n    200 -> handleSuccess(response)\n}"
+ },
+ {
+  "id": "kotlin-branch-first-03",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "for loop",
+  "expected": 1,
+  "code": "for (order in pendingOrders) {\n    fulfillOrder(order)\n}"
+ },
+ {
+  "id": "kotlin-branch-first-04",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (buffer.hasRemaining()) {\n    channel.write(buffer)\n}"
+ },
+ {
+  "id": "kotlin-branch-first-05",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    bytesRead = stream.read(chunk)\n} while (bytesRead > 0)"
+ },
+ {
+  "id": "kotlin-branch-first-06",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "elvis operator",
+  "expected": 1,
+  "code": "val endpoint = envEndpoint ?: \"https://api.internal\""
+ },
+ {
+  "id": "kotlin-branch-first-07",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "safe call operator",
+  "expected": 0,
+  "code": "val managerEmail = employee?.department?.leadEmail"
+ },
+ {
+  "id": "kotlin-branch-first-08",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "nullable type annotation",
+  "expected": 0,
+  "code": "val cachedToken: String? = tokenStore.current"
+ },
+ {
+  "id": "kotlin-branch-first-09",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "collection filter call",
+  "expected": 0,
+  "code": "val active = accounts.filter { it.balance > 0 }"
+ },
+ {
+  "id": "kotlin-branch-first-10",
+  "lang": "kotlin",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "logical or operator",
+  "expected": 0,
+  "code": "val shouldNotify = isUrgent || subscriberCount > 100"
+ },
+ {
+  "id": "swift-branch-first-01",
+  "lang": "swift",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if payload.count > limit {\n    trimPayload(&payload)\n}"
+ },
+ {
+  "id": "swift-branch-first-02",
+  "lang": "swift",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "guard statement",
+  "expected": 1,
+  "code": "guard let token = authToken else {\n    return\n}"
+ },
+ {
+  "id": "swift-branch-first-03",
+  "lang": "swift",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch statusCode {\ncase 200: handleSuccess()\ndefault: handleOther()\n}"
+ },
+ {
+  "id": "swift-branch-first-04",
+  "lang": "swift",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "for-in loop",
+  "expected": 1,
+  "code": "for task in pendingTasks {\n    execute(task)\n}"
+ },
+ {
+  "id": "swift-branch-first-05",
+  "lang": "swift",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while remainingBytes > 0 {\n    remainingBytes -= drainBuffer()\n}"
+ },
+ {
+  "id": "swift-branch-first-06",
+  "lang": "swift",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "repeat-while loop",
+  "expected": 1,
+  "code": "repeat {\n    attempts += 1\n} while attempts < maxRetries"
+ },
+ {
+  "id": "swift-branch-first-07",
+  "lang": "swift",
+  "family": "branch",
+  "set": "first",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "let fontSize = isCompact ? 12 : 16"
+ },
+ {
+  "id": "swift-branch-first-08",
+  "lang": "swift",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "nil-coalescing operator",
+  "expected": 1,
+  "code": "let region = overrideRegion ?? \"us-east-1\""
+ },
+ {
+  "id": "swift-branch-first-09",
+  "lang": "swift",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "optional chaining operator",
+  "expected": 0,
+  "code": "let zipCode = order?.shipping?.postalCode"
+ },
+ {
+  "id": "swift-branch-first-10",
+  "lang": "swift",
+  "family": "branch",
+  "set": "first",
+  "group": "value_selection",
+  "form": "optional type annotation",
+  "expected": 0,
+  "code": "let pendingId: String? = request.correlationId"
+ },
+ {
+  "id": "swift-branch-first-11",
+  "lang": "swift",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "conditional compilation directive",
+  "expected": 0,
+  "code": "#if DEBUG\nprintDiagnostics(state)\n#endif"
+ },
+ {
+  "id": "swift-branch-first-12",
+  "lang": "swift",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "sequence filter call",
+  "expected": 0,
+  "code": "let active = jobs.filter { $0.priority > 0 }"
+ },
+ {
+  "id": "c-branch-first-01",
+  "lang": "c",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "if statement",
+  "expected": 1,
+  "code": "if (bytes_read > 0) {\n    process_chunk(buffer, bytes_read);\n}"
+ },
+ {
+  "id": "c-branch-first-02",
+  "lang": "c",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "switch statement",
+  "expected": 1,
+  "code": "switch (status_code) {\n    case 200:\n        mark_complete(req);\n        break;\n}"
+ },
+ {
+  "id": "c-branch-first-03",
+  "lang": "c",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "while loop",
+  "expected": 1,
+  "code": "while (remaining > 0) {\n    remaining -= write_block(fd, ptr);\n}"
+ },
+ {
+  "id": "c-branch-first-04",
+  "lang": "c",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "do-while loop",
+  "expected": 1,
+  "code": "do {\n    attempts++;\n} while (attempts < max_retries);"
+ },
+ {
+  "id": "c-branch-first-05",
+  "lang": "c",
+  "family": "branch",
+  "set": "first",
+  "group": "loop",
+  "form": "for loop",
+  "expected": 1,
+  "code": "for (size_t i = 0; i < count; i++) {\n    total += readings[i];\n}"
+ },
+ {
+  "id": "c-branch-first-06",
+  "lang": "c",
+  "family": "branch",
+  "set": "first",
+  "group": "ternary",
+  "form": "ternary conditional operator",
+  "expected": 1,
+  "code": "size_t chunk = use_bulk ? 65536 : 4096;"
+ },
+ {
+  "id": "c-branch-first-07",
+  "lang": "c",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "preprocessor conditional",
+  "expected": 0,
+  "code": "#ifdef DEBUG_LOGGING\nlog_packet(header);\n#endif"
+ },
+ {
+  "id": "c-branch-first-08",
+  "lang": "c",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "logical and operator",
+  "expected": 0,
+  "code": "bool can_retry = has_socket && retries_left > 0;"
+ },
+ {
+  "id": "c-branch-first-09",
+  "lang": "c",
+  "family": "branch",
+  "set": "first",
+  "group": "multiway",
+  "form": "compile-time _Generic selection",
+  "expected": 0,
+  "code": "const char *kind = _Generic(value, int: \"int\", default: \"other\");",
+  "xfail": true
+ },
+ {
+  "id": "c-branch-first-10",
+  "lang": "c",
+  "family": "branch",
+  "set": "first",
+  "group": "conditional",
+  "form": "unconditional goto jump",
+  "expected": 0,
+  "code": "goto cleanup;"
  }
 ]

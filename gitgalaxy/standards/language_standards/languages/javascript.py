@@ -113,10 +113,11 @@ _LVALUE = (
 )
 
 # #12170: Web Locks, `Atomics` and the lock libraries' calls; a variable or type named `lock` / `mutex` and one being created are not
-# sites (owner ruling 2026-12-26). `release()` is what `await mutex.acquire()` returns. Shared with TypeScript.
+# sites (owner ruling 2026-12-26). `release()` is what `await mutex.acquire()` returns;
+# `mutex.locked(async () => ..)` runs its argument under the lock (`locked()` only asks). Shared with TypeScript.
 _JS_SYNC_CALLS = (
     r"\bAtomics\.(?!isLockFree\b)\w+[ \t]*\(|\bnavigator\.locks\.request[ \t]*\(|\.[ \t]*(?:lock|unlock|tryLock|runExclusive|waitForUnlock)[ \t]*\("
-    r"|(?:[lL]ock|[mM]utex|[sS]em(?:aphore)?)\w{0,40}\.(?:acquire|tryAcquire|release)[ \t]*\(|(?<![\w.$])(?<!function )release[ \t]*\([ \t]*\)(?![ \t]*[:{])"
+    r"|(?:[lL]ock|[mM]utex|[sS]em(?:aphore)?)\w{0,40}\.(?:(?:acquire|tryAcquire|release)[ \t]*\(|locked[ \t]*\((?![ \t]*\)))|(?<![\w.$])(?<!function )release[ \t]*\([ \t]*\)(?![ \t]*[:{])"
 )
 
 # #12170: releases that name their resource: timers and frames, an observer or connection, an object URL, browser storage, a subscription

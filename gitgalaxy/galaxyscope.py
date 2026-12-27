@@ -1115,8 +1115,8 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
     for m in _JS_MODULE_CONST.finditer(code):
         members: dict[str, str] = {}
         if code.startswith("{", m.end()):
-            found = _js_member_instances(_js_object_items(code, m.end() + 1), consts())
-            members = {f".{key}": cls for key, cls in found.items()}
+            literal = _js_member_instances(_js_object_items(code, m.end() + 1), consts())
+            members = {f".{key}": cls for key, cls in literal.items()}
         elif value := _JS_NEW_VALUE.match(code, m.end()):
             closed = _js_call_end(code, value.end())
             if closed is not None and _JS_STATEMENT_END.match(code, closed):

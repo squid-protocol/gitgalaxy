@@ -295,6 +295,9 @@ DEFINITION: dict[str, Any] = {
     "imports_may_name_declaration": True,
     "import_path_mirrors_module_path": True,
     "package_object_file": "package.scala",
+    # #10715: the file's `package` clause, so an import resolves where no directory mirrors the package. Column 0 and
+    # never a `package object`; a file with several clauses (chained `package a` / `package b`) records none.
+    "package_header_capture": re.compile(r"^package[ \t]+(?!object\b)([\w.`]{1,300})", re.M),
     # #4128: an import names a Scala or Java declaration -- never a resource file
     # (a .json under resources/ mirrors the package path just as well).
     "import_target_langs": ("scala", "java"),
@@ -551,6 +554,17 @@ DEFINITION: dict[str, Any] = {
         # #2875 contract C2: one statement is one hit -- the old class included `\s`, so
         # a block of eight import lines (and the def after them) was ONE match.
         "import": re.compile(r"(?:^|[;{])[ \t]*(?:import|export)[ \t]+[\w.*]+(?:[ \t]*\{[^{}\n]*\})?", re.M),
+        # #10715: top-level names that are no function or class unit: `val`, `var`, `type`, `given`, a Scala 3 `enum`
+        # and a one-line `extension` method. Column 0 only (a member is indented); `private` / `protected` are not
+        # importable, and a pattern (`val Foo(a) = x`) declares no `Foo`.
+        "_declaration_capture": re.compile(
+            r"^(?:@[\w.]{1,120}(?:\([^)\n]{0,200}\))?[ \t]+"
+            r"|(?:implicit|lazy|final|inline|transparent|opaque|erased)[ \t]+){0,6}"
+            r"(?:va[lr](?![ \t]+[\w$]{1,128}[ \t]*\()|type|given|enum|extension[ \t]*(?:\[[^\]\n]{0,100}\][ \t]*)?\([^()\n]{0,200}\)[ \t]+def)[ \t]+"
+            r"([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})"
+            r"(?=[ \t]*(?:[:=({\[]|<:|>:|extends\b|derives\b|$))",
+            re.M,
+        ),
         "_dependency_capture": re.compile(
             # =====================================================================
             # [ FUTURE LLM CONTEXT: THE DYNAMIC EXECUTION SHIFT (SCALA) ]

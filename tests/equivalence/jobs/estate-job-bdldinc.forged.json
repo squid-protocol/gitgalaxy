@@ -1,0 +1,38 @@
+{
+ "case": "estate-job-bdldinc",
+ "corpus": "estate-crucible",
+ "jcl_dir": "estate/apps/BDLD/jcl",
+ "proc_dir": "estate/apps/BDLD/proclib",
+ "jobs": {
+  "BDLDINC": "BDLDINC.jcl"
+ },
+ "forge_utility_jobs": [
+  "BDLDINC"
+ ],
+ "datasets": {
+  "PROD.BDLD.ERRMSG": {
+   "job": "BDLDINC",
+   "lrecl": 80,
+   "recfm": "FB",
+   "seed": "tests/equivalence/est-bdld-gener-bdldinc/sysut1.txt",
+   "source": "made-up records and record length (the estate states neither)"
+  }
+ },
+ "steps": [
+  {
+   "case": "est-bdld-gener-bdldinc",
+   "job": "BDLDINC",
+   "jcl_steps": [
+    "INC010"
+   ]
+  }
+ ],
+ "final_outputs": [
+  {
+   "case": "est-bdld-gener-bdldinc",
+   "dd": "SYSUT2",
+   "job": "BDLDINC",
+   "dataset": "SYSOUT.SYSUT2.1"
+  }
+ ]
+}

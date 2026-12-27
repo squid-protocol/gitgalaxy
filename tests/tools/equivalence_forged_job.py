@@ -103,7 +103,9 @@ def scan_estate(jcl_dir: Path, proc_dir: Path, work: Path):
     estate = work / "estate"
     for sub, src in (("jcl", jcl_dir), ("proc", proc_dir)):
         shutil.copytree(src, estate / sub)
-    return load_galaxy_ir(scan_to_db(estate, work / "scan"))
+    ir = load_galaxy_ir(scan_to_db(estate, work / "scan"))
+    ir.source_root = estate  # #12139: an INCLUDE group's member text is read from the tree
+    return ir
 
 
 def job_facts(ir, file: str) -> tuple[dict, list[dict], list[dict]]:

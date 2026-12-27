@@ -126,6 +126,7 @@ JOIN file_data df ON df.id = c.dst_file_id
 LEFT JOIN function_data sfn ON sfn.id = c.src_func_id
 LEFT JOIN function_data dfn ON dfn.id = c.dst_func_id
 LEFT JOIN class_data dc ON dc.id = c.dst_class_id
+WHERE c.kind != 'macro'
 """
 _IMPORTS_SQL = """
 SELECT s.file_path, d.file_path

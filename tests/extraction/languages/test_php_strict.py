@@ -90,7 +90,7 @@ _PHP_SIMPLE_CASES = [
     ("events", "dispatchEvent($event);", "sendEvent($event);"),
     ("dependency_injection", "app();", "application();"),
     ("pointers", 'FFI::cast("int", $x);', "FFI::free($ptr);"),
-    ("memory_alloc", "new Foo();", "clone $foo;"),
+    ("memory_alloc", "new SplFixedArray(8);", "clone $foo;"),  # 2026-12-27 (#12170): plain `new Foo()` is no site
     ("telemetry", "Log::info('msg');", "Log::channel('slack');"),
     ("debug_prints", "echo $x;", "log($x);"),
     ("explicit_casts", "(int) $x;", "($x + 1) * 2;"),

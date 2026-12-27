@@ -24,6 +24,7 @@ from .._shared_patterns import (
     JS_LLM_API,
     JS_LLM_ORCHESTRATOR,
     JS_LLM_VECTOR_STORE,
+    SIZED_ARG,
     commented_keyword_statement,
 )
 
@@ -31,6 +32,35 @@ from .._shared_patterns import (
 # (`loader.require(`, `a?.require(`, `this.#import(`) or `$require(` is someone's own function. Kept: a
 # spread (`...require(`) and the host's loader (`module.`, `window.`, `global.`, `globalThis.`, `System.import`).
 # #9890: the body of a parameter list, parentheses nested two deep (`(a = f(g(1)), b) =>`).
+# serialization_parsing (#12209): JSON, the platform's XML parser and serializer, `Response.json()`, and the dominant YAML and CSV
+# libraries (js-yaml, PapaParse; library ruling 2026-12-27). `res.json(obj)` with an argument sends a reply, so only the
+# empty-argument decode form counts.
+_JS_SERIALIZATION = (
+    r"\bJSON\.(?:parse|stringify)\b"
+    r"|\.[ \t]*(?:parseFromString|serializeToString)[ \t]*\("
+    r"|\.[ \t]*json[ \t]*\([ \t]*\)"
+    r"|\b(?:yaml|YAML|jsyaml)\.(?:load|loadAll|safeLoad|dump|safeDump|parse|stringify)\b"
+    r"|\bPapa\.(?:parse|unparse)\b"
+    r"|\bv8\.(?:serialize|deserialize)\b"
+)
+# telemetry (#12194): logger-named receivers (pino, winston), prom-client metrics, OpenTelemetry spans and Sentry captures
+# (library ruling 2026-12-27: pino and winston, prom-client, @opentelemetry).
+_JS_TELEMETRY = (
+    r"\b(logger|winston|pino|morgan|datadog|prometheus|newrelic|sentry)\.(?:info|error|warn|debug|trace|log)\b"
+    r"|\b\w{0,30}Logger\.(?:info|error|warn|debug|trace|fatal|log)\b"
+    r"|\.[ \t]*(?:inc|dec|observe|startTimer)[ \t]*\("
+    r"|\.[ \t]*(?:startSpan|startActiveSpan|recordException)[ \t]*\("
+    r"|\b[sS]pan\w{0,20}\.(?:setAttributes?|addEvent|setStatus)[ \t]*\("
+    r"|\bSentry\.capture\w{1,20}\b"
+)
+# memory_alloc (#12170, ruling 2026-12-27): the buffer types, a sized typed array, a sized `new Array(n)`; not `new Foo()` or `Object.create`.
+_JS_MEMORY_ALLOC = (
+    r"\bnew\s+(?:ArrayBuffer|SharedArrayBuffer|WebAssembly\.Memory)\b|\bBuffer\.alloc(?:Unsafe(?:Slow)?)?\s*\("
+    r"|\bnew\s+(?:(?:Int(?:8|16|32)|Uint(?:8|16|32)|Uint8Clamped|Float(?:32|64)|Big(?:Int|Uint)64)Array|Array)[ \t]*\("
+    + SIZED_ARG
+    # a resizable ArrayBuffer grown in place, on a receiver named like a buffer
+    + r"|\b\w{0,30}[Bb]uf(?:fer)?\w{0,10}\.(?:resize|transfer)[ \t]*\(|\b\w{0,30}[Mm]emory\.grow[ \t]*\("
+)
 _PARAMS = r"((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)"
 # #10124: the host's own loader, spelled with `.` or `?.` (`module?.require(`, `require.main.require(`).
 _HOST_REQUIRE = tuple(
@@ -732,16 +762,12 @@ DEFINITION: dict[str, Any] = {
         # #2898: `new <AnyCapitalized>` counted every object construction (new Error,
         # new Promise). The registry reads memory_alloc as UNMANAGED allocation only
         # (java/kotlin/scala/dart precedent: Arena/memScoped/ffi.Allocator, honest 0s).
-        "memory_alloc": re.compile(
-            r"\bnew\s+(?:ArrayBuffer|SharedArrayBuffer|WebAssembly\.Memory)\b|\bBuffer\.alloc(?:Unsafe(?:Slow)?)?\s*\("
-        ),
+        "memory_alloc": re.compile(_JS_MEMORY_ALLOC),
         # 37. inline_asm
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
-        "telemetry": re.compile(
-            r"\b(logger|winston|pino|morgan|datadog|prometheus|newrelic|sentry)\.(?:info|error|warn|debug|trace|log)\b"
-        ),
+        "telemetry": re.compile(_JS_TELEMETRY),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9930: a print is the CALL (`console.log(x)`, `console['error'](x)`, `console.log.apply(console, a)`); a bare
         # reference (`const l = console.log`, `forEach(console.log)`, `fn === console.log`) prints nothing. The methods are
@@ -842,7 +868,7 @@ DEFINITION: dict[str, Any] = {
             r"|bcrypt\.compare(?:Sync)?|getServerSession|verifyIdToken)\("
             r"|\breq\.(?:isAuthenticated|log(?:in|out))\("
         ),
-        "serialization_parsing": re.compile(r"\b(JSON\.parse|JSON\.stringify)\b"),
+        "serialization_parsing": re.compile(_JS_SERIALIZATION),
         # regex_execution (#8868): a regex constructor, the string/regex method calls (`.exec(` outside
         # child_process, `.test(`, matchAll, replaceAll), or a regex literal in operand position (after an
         # opener, `=`, `:`, `!`, `&`, `|`, `?` or `return`), never a division or a `//` comment.

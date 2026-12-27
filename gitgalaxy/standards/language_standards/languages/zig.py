@@ -21,6 +21,8 @@ DEFINITION: dict[str, Any] = {
         "blueprint_version": "v5.0",
         "status": "production",
     },
+    # #12095: a declaration without `pub` is private to its file, so unmarked functions count as hidden in API exposure.
+    "hidden_by_default": True,
     # COMPREHENSIVE SURFACE AREA: Standard sources and Zig Object Notation (ZON) files which are structurally Zig AST.
     "extensions": [".zig", ".zon"],
     # ABSOLUTE IDENTITY & EXACT FILENAMES: The pure-code build scripts that act as the architectural anchors of a Zig project.
@@ -253,8 +255,10 @@ DEFINITION: dict[str, Any] = {
         # 34. macros: Preprocessor Hooks. (Zig lacks macros).
         "macros": None,
         # 35. pointers: Memory Map. Explicit pointer tracking.
+        # #12132: address-of (`&x`, `&.{}`; zig fmt spaces the binary `a & b`) and a pointer behind `?`, `!` or `[]`.
         "pointers": re.compile(
-            r"(?<=[=\s,(])\*(?:const\s+|volatile\s+|allowzero[ \t]+)?[a-zA-Z_]\w*|\[\*c?\][a-zA-Z_]\w*|\.\*"
+            r"(?<=[=\s,(?!\]])\*(?:const\s+|volatile\s+|allowzero[ \t]+)?[a-zA-Z_]\w*|\[\*c?\][a-zA-Z_]\w*|\.\*"
+            r"|(?<![\w)\]}&?])&(?=[\w@.\[(])"
         ),
         # 36. memory_alloc: Manual Memory Management. Allocators bypassing the GC.
         "memory_alloc": re.compile(

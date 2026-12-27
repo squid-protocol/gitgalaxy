@@ -1132,6 +1132,25 @@ _FREEZE += [
         """,
         3,
     ),
+    (
+        "r",
+        (
+            'M <- function(e) {\n  lockBinding("a", e)\n  base::lockEnvironment(e)\n  rlang::env_lock(e)\n'
+            '  env_binding_lock(e, "a")\n  makeActiveBinding("x", function() 1, e)\n  unlockBinding("a", e)\n'
+            '  e$lockBinding("a")\n}\n'
+        ),
+        4,
+    ),
+    (
+        "tcl",
+        (
+            "proc M {} {\n  trace add variable a write cb\n  trace add variable b {write unset} cb\n"
+            '  ::trace add variable c(k) [list write] cb\n  trace add variable d "unset write" cb\n'
+            "  trace variable e w cb\n  const f 1\n  trace add variable g read write_cb\n"
+            "  trace add variable h {read unset} cb\n  trace remove variable a write cb\n  set const 1\n}\n"
+        ),
+        6,
+    ),
 ]
 
 

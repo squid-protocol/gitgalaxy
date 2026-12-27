@@ -30,6 +30,7 @@ class ConditionCommands:
         def ref(self, text: str) -> E.Ref: ...
         def field(self, text: str) -> str: ...
         def outcome(self, opts: dict, resp: str, resp2: str, ind: str) -> list[str]: ...
+        def normal(self, opts: dict, ind: str) -> list[str]: ...
 
     def assign(self, opts: dict, ind: str) -> list[str]:
         """ASSIGN (IBM CICS TS, EXEC CICS ASSIGN): each option's value into its data area. #4270 slice 3: STARTCODE /
@@ -61,9 +62,7 @@ class ConditionCommands:
                 raise CicsError(f"ASSIGN {k}")
             stores.append(f"DetCics.putText({self.into_field(_arg(v))}, {src}, CS);")
         if not any(k in opts for k in TERMINAL_OPTIONS):  # INVREQ RESP2 5 without a terminal (raised_by)
-            return [ind + x for x in stores] + (
-                self.outcome(opts, "0", "0", ind) if "RESP" in opts or "RESP2" in opts else []
-            )
+            return [ind + x for x in stores] + self.normal(opts, ind)
         r = self.g.tmpname("assign")
         return ([f"{ind}int {r} = task.assignTerminalResp();", f"{ind}if ({r} == 0) {{"]
                 + [f"{ind}    {x}" for x in stores] + [f"{ind}}}"]

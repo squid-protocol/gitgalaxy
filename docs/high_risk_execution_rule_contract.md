@@ -74,6 +74,13 @@ literal carrying the name is masked by the stream contract (RULE 18) in a string
 (python, rust, solidity) and still counts in the others (cobol, powershell: #2535), which is exactly
 what the corpus's string decoy asserts. Corpus plants are invocations.
 
+**C2b -- the 2026-12-26 depth rulings (#12170).** Raw memory (Rust `unsafe` / `transmute`, Java `Unsafe`, a raw pointer read)
+opts out of a check, so it is `safety_bypasses`' alone and leaves family (e) here; a raw system call and making memory executable
+(`mprotect(..., PROT_EXEC)`) stay. Loading a native library, plugin or assembly (`dlopen`, `System.loadLibrary`, `Assembly.LoadFrom`)
+is family (c). Wiping a whole store the program talks to (Redis `flushAll`) is family (d). A dynamic import of a module by name
+(`import(x)`, `importlib.import_module`) is `import`'s, and inline assembly `inline_asm`'s. The blind cases that measured this are
+in `tests/extraction/keyword_depth/cases.json`.
+
 **C3 -- a jump is nobody's signal.** `goto`, `GO TO` and a computed jump transfer control
 inside the unit: they end nothing, execute nothing and destroy nothing. csharp and fortran
 stop counting them, as c, cpp, go, perl and php never did. This reverses #2822 C3's hand-off

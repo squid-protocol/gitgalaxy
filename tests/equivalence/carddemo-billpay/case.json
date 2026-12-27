@@ -614,6 +614,25 @@
    "why": "#4648: NOTAUTH RESP2 101, the user may not use the program (IBM CICS TS, XCTL conditions): not handled, CICS abends the task (AEY7)"
   },
   {
+   "name": "pf3-linked-entry-no-area",
+   "aid": "DFHPF3",
+   "commarea": {
+    "CDEMO-FROM-TRANID": "CM00",
+    "CDEMO-FROM-PROGRAM": "COMEN01C",
+    "CDEMO-USER-ID": "USER0001",
+    "CDEMO-USER-TYPE": "U",
+    "CDEMO-PGM-CONTEXT": 1
+   },
+   "receive": {
+    "COBIL0A": {
+     "ACTIDINI": "00000000001"
+    }
+   },
+   "link_entry": true,
+   "dto_entry": true,
+   "why": "#11193: PF3 entered by handleLink(request, byte[]) with the typed request and no area: lastLinkBytes() of COBIL00C must answer null"
+  },
+  {
    "name": "short-commarea-200",
    "aid": "DFHENTER",
    "commarea": {

@@ -138,7 +138,7 @@ _KOTLIN_SIMPLE_CASES = [
     ("panics_and_aborts", 'throw RuntimeException("err")', "val result = compute()"),
     ("thread_sleeps", "delay(1000)", "Thread.currentThread().name"),
     ("bitwise_ops", "a xor b", "val valid = a && b"),
-    ("sync_locks", "val mutex = Mutex()", "val lockPosition = getDoorState()"),
+    ("sync_locks", "mutex.withLock { n++ }", "val mutex = Mutex()"),
     ("immutability_locks", "const val X = 5", "val x = 5"),  # #2772 C1: `val` is the ordinary binding
     ("cleanup", "conn.close()", "conn.closeQuietly()"),
     ("encapsulation", "private val x = 5", "public val x = 5"),
@@ -523,3 +523,49 @@ def test_kotlin_test_own_helper_does_not_hide_a_qualified_call_11121():
 def test_kotlin_test_newline_after_identifier_is_not_a_declaration_11121():
     code = "fun t() {\n  val x = y\n  assertOk(x)\n}\n"
     assert _kotlin_test_hits(code) == ["assertOk("]
+
+
+# ---- #10807: Kotlin test framework imports, JUnit/Mockito/MockK annotations, and non-double-counted backtick tests ----
+
+
+@pytest.mark.parametrize(
+    "line,expected",
+    [
+        ("import org.mockito.Mockito", 1),
+        ("import org.mockito.junit.jupiter.MockitoExtension", 1),
+        ("import org.junit.jupiter.api.AfterEach", 1),
+        ("import org.junit.Assert.assertEquals", 1),
+        ("import io.mockk.mockk", 1),
+        ("import io.kotest.matchers.shouldBe", 1),
+        ("import kotlin.test.assertEquals", 1),
+        ("import org.assertj.core.api.Assertions.assertThat", 1),
+        ("import com.google.common.truth.Truth.assertThat", 1),
+        ("import com.example.MyService", 0),
+        ("import com.example.testing.Helper", 0),
+    ],
+)
+def test_kotlin_test_framework_imports_count_once_10807(line, expected):
+    """C4 / #9623 / #10807: an import naming a testing framework counts once per import line."""
+    assert len(_kotlin_test_hits(line + "\n")) == expected
+
+
+@pytest.mark.parametrize(
+    "code,expected",
+    [
+        ("@Before fun setUp() {}", 1),
+        ("@AfterEach fun tearDown() {}", 1),
+        ("@BeforeEach fun init() {}", 1),
+        ("@BeforeAll fun initAll() {}", 1),
+        ("@Mock lateinit var repo: Repo", 1),
+        ("@ExtendWith(MockitoExtension::class)\nclass FooTest {}", 1),
+        ("@MockK lateinit var svc: Svc", 1),
+        ("val m = Mockito.mock(Foo::class.java)", 1),
+        ("coEvery { svc.load() } returns 1\ncoVerify { svc.load() }", 2),
+        ("@Test\nfun `should return true when valid`() {}", 1),
+        ("fun `is`(x: Int) = x == 1", 0),
+        ("@Testing fun f() {}", 0),
+        ("@BeforeSave fun hook() {}", 0),
+    ],
+)
+def test_kotlin_test_annotations_and_backtick_functions_10807(code, expected):
+    assert len(_kotlin_test_hits(code)) == expected

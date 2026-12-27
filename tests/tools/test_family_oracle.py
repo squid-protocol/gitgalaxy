@@ -16,7 +16,11 @@ import pytest
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS.parents[1]))
 sys.path.insert(0, str(TOOLS))
+sys.path.insert(0, str(TOOLS.parent))
 import family_oracle as fo  # noqa: E402
+from _timing import assert_scales_linearly  # noqa: E402
+
+from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS  # noqa: E402
 
 
 def _counts(src: str) -> dict:
@@ -571,7 +575,7 @@ def test_every_spec_lists_families_the_tool_can_score():
     for lang in ts_oracle.languages():
         columns = {f.column for f in ts_oracle.get_oracle(lang).families}
         if lang == "dart":  # only these dart readings have been reviewed (#11125)
-            assert columns == {"def_test", "def_freeze_hits"}
+            assert columns == {"def_test", "def_freeze_hits", "state_flux"}
             continue
         if lang in (
             "ada",
@@ -582,9 +586,11 @@ def test_every_spec_lists_families_the_tool_can_score():
             "objective-c",
             "perl",
             "powershell",
+            "r",
             "solidity",
-        ):  # freeze only (#11125)
-            assert columns == {"def_freeze_hits"}, lang
+            "tcl",
+        ):  # freeze and state mutation (#11125)
+            assert columns == {"def_freeze_hits", "state_flux"}
             continue
         assert {"struct_branch", "args", "bitwise_ops", "state_print_hits"} <= columns, lang
 
@@ -825,3 +831,136 @@ def test_python_oracle_counts_immutability_locks():
         """
     )
     assert fo.python_oracle(ast.parse(src).body[0]).n["freeze"] == 5
+
+
+# #11125: `state_mutation` readings for Ada, Objective-C and Perl, and the rules they corrected.
+_WRAP_11125 = {
+    "ada": "procedure f is\nbegin\n   {}\nend f;\n",
+    "objective-c": "void f(void) {{\n    {}\n}}\n",
+    "perl": "sub f {{\n    {}\n}}\n",
+}
+_WRITES_11125 = {
+    "ada": [
+        "X := 1;",
+        "A (I).F := 1;",
+        "P.all := 1;",
+        "if B then X := 1; end if;",
+        "for I in 1 .. 2 loop X := I; end loop;",
+        "L.Append (1);",
+        "Append (L, 1);",
+        "Obj.Map.Include (K, V);",
+        "M.Delete_First (1);",
+    ],
+    "objective-c": [
+        "x = 1;",
+        "x += 1;",
+        "x++;",
+        "if (c) x = 1;",
+        "self.a.b = 1;",
+        "[self setName:n];",
+        "[self.view setFrame:r];",
+        "[list addObject:o];",
+        "[[self items] removeAllObjects];",
+        "[s appendFormat:f, a];",
+        "[d addEntriesFromDictionary:e];",
+    ],
+    "perl": [
+        "$x = 1;",
+        "$h{a}{b} .= 'x';",
+        "${$r} = 1;",
+        "($a, $b) = @c;",
+        "substr($s, 0, 1) = 'a';",
+        "$x++;",
+        "push @l, 1;",
+        "shift @l;",
+        "delete $h{a};",
+        "$s =~ s/a/b/;",
+        "$s =~ tr/a/b/;",
+        "$s =~ tr/a//d;",
+        "chomp $x;",
+    ],
+}
+_NOT_WRITES_11125 = {
+    "ada": [
+        "Put (X => 1);",
+        "if A = B then null; end if;",
+        "if A <= B then null; end if;",
+        "Put (L.Length);",
+        "Free (P);",
+    ],
+    "objective-c": [
+        "int x = 1;",
+        "if (a == b) g();",
+        "[self name];",
+        "[self settle];",
+        "[center addObserver:self selector:s name:n object:nil];",
+        "[list objectAtIndex:0];",
+    ],
+    "perl": [
+        "my $x = 1;",
+        "my ($a, $b) = @_;",
+        "local $x = 1;",
+        "shift;",
+        "undef $x;",
+        "g() if $x == 1;",
+        "$n = ($s =~ tr/a//) if 0;",
+        "$m->delete($k);",
+    ],
+}
+# Writes the oracle counts that one line cannot decide, so the rule leaves them out.
+_RULE_GAPS_11125 = {"ada": "L.Append\n     (1);", "perl": "($a,\n     $b) = @c;"}
+
+
+def _oracle_sites_11125(lang, statement):
+    oracle = fo.get_oracle(lang)
+    functions = oracle.index(_WRAP_11125[lang].format(statement))
+    return sum(oracle.count(fn)[0].get("mutation", 0) for (name, _), fn in functions.items() if name == "f")
+
+
+def _rule_sites_11125(lang, statement):
+    return len(LANGUAGE_DEFINITIONS[lang]["rules"]["state_mutation"].findall(f"  {statement}\n"))
+
+
+def _cases_11125(table):
+    return [(lang, statement) for lang, statements in table.items() for statement in statements]
+
+
+@pytest.mark.parametrize(("lang", "statement"), _cases_11125(_WRITES_11125))
+def test_oracle_and_rule_count_a_write_11125(lang, statement):
+    pytest.importorskip("tree_sitter_language_pack")
+    assert _oracle_sites_11125(lang, statement) == 1
+    assert _rule_sites_11125(lang, statement) >= 1
+
+
+@pytest.mark.parametrize(("lang", "statement"), _cases_11125(_NOT_WRITES_11125))
+def test_oracle_and_rule_leave_a_non_write_11125(lang, statement):
+    pytest.importorskip("tree_sitter_language_pack")
+    # `$n = (...) if 0` is one write (to $n); the counting tr/// inside it is not.
+    own = 1 if statement.startswith("$n =") else 0
+    assert _oracle_sites_11125(lang, statement) == own
+    assert _rule_sites_11125(lang, statement) == own
+
+
+@pytest.mark.parametrize(("lang", "statement"), list(_RULE_GAPS_11125.items()))
+def test_known_rule_gap_11125(lang, statement):
+    pytest.importorskip("tree_sitter_language_pack")
+    assert _oracle_sites_11125(lang, statement) == 1
+    assert _rule_sites_11125(lang, statement) == 0
+
+
+@pytest.mark.parametrize(
+    ("lang", "unit"),
+    [
+        ("ada", "then a."),
+        ("ada", "x (a) := "),
+        ("ada", "; a.b."),
+        ("objective-c", "[a setB "),
+        ("perl", "; ($a "),
+        ("perl", "substr( "),
+        ("perl", "$a{b}"),
+        ("perl", "=~ tr/a"),
+    ],
+)
+def test_rules_scale_linearly_11125(lang, unit):
+    rule = LANGUAGE_DEFINITIONS[lang]["rules"]["state_mutation"]
+    assert_scales_linearly(lambda n: rule.findall(unit * n), 2000, 16000)

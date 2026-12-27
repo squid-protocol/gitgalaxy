@@ -349,6 +349,8 @@ class NetworkRiskSensor:
         # as the edge_data table. Deliberately not written into file telemetry
         # or the returned macro metrics -- both reach the audit/GPU JSON exports.
         self.dependency_edges: list[dict[str, Any]] = []
+        # #10715: paths the scan saw and left out. No edge can name one, but it still shadows a directory's init file.
+        self._unscanned: set[str] = set()
         # #3788: per importing file, the module each JS/TS namespace alias names
         # (`import * as ns from "./x"` -> {"ns": <x's path>}) from the latest
         # _resolve_edges pass; the call resolver reads it for `ns.f()` calls.
@@ -700,10 +702,23 @@ class NetworkRiskSensor:
         # decomposed (NFD) must name the same file, so the token is compared in NFC too.
         target_token = nfc(target_token)
         src_def = LANGUAGE_DEFINITIONS.get(src_lang or "", {})
-        # #10716: `__DIR__/x.php` is that one file from the importer's directory; a miss draws no edge.
-        if src_def.get("import_script_dir_expression") and target_token.startswith("__DIR__/"):
+        # #10715: Apex `Outer.Inner` is the file of class `Outer`; a head that is a namespace or a class
+        # outside the repository draws nothing.
+        if src_def.get("imports_name_inner_classes") and "." in target_token:
+            target_token = target_token.partition(".")[0]
+        # #10716: `__DIR__/x.php` (PowerShell `Join-Path $PSScriptRoot x.ps1`) is that one file from the
+        # importer's directory; a miss draws no edge.
+        script_dir = src_def.get("import_script_dir_expression") or src_def.get("import_script_dir_groups")
+        if script_dir and target_token.startswith("__DIR__/"):
             here = posixpath.dirname(curr_path.replace("\\", "/"))
             return self._by_norm_path.get(posixpath.normpath(posixpath.join(here, target_token[8:])))
+        # #10716: perl `require "lib/x.pl"` names a file, never the `.pm` or `.t` sharing its stem.
+        if src_def.get("import_file_tokens_are_paths") and posixpath.splitext(target_token)[1]:
+            here = posixpath.dirname(curr_path.replace("\\", "/"))
+            hit = self._by_norm_path.get(posixpath.normpath(posixpath.join(here, target_token)))
+            if hit is not None or target_token.startswith(("/", "../")):
+                return hit
+            return self._resolve_path_tail(posixpath.normpath(target_token), resolution_map, curr_path)
         # #10126: a Sass load rule names a file by Sass's own lookup, never by the name search below.
         if src_def.get("imports_follow_sass_loading") and curr_path.lower().endswith(_SASS_SUFFIXES):
             return self._resolve_sass(target_token, curr_path, resolution_map)
@@ -975,6 +990,24 @@ class NetworkRiskSensor:
             resolved = self._resolve_declaration(target_token, curr_path, file_facts, src_lang)
         if resolved is None and member and not lower_member:
             resolved = package_object_of(segments[:-1])
+        # #10715: a module no file is named after may be a directory's init file (Lua `require("pkg")`). A token
+        # that already names a file (`dofile("x.lua")`) or a relative path is not a module name.
+        init_files = src_def.get("import_directory_init_files")
+        if (
+            resolved is None
+            and init_files
+            and not target_token.startswith((".", "/"))
+            and not target_token.lower().endswith((".lua", ".luau"))
+        ):
+            module_dir = target_token.replace(".", "/")
+            for init in init_files:
+                resolved = self._resolve_path_tail(f"{module_dir}/{init}", resolution_map, curr_path)
+                if resolved is not None:
+                    # Lua loads `X.lua` before `X/init.lua`, scanned or not.
+                    directory, _, name = resolved.rpartition("/")
+                    if directory + Path(name).suffix in self._unscanned:
+                        resolved = None
+                    break
         return resolved
 
     def _names_package_dir(self, names: list[str]) -> bool:
@@ -2991,11 +3024,14 @@ class NetworkRiskSensor:
             "articulation_points": articulation_point_count(index),
         }
 
-    def resolve_import_edges(self, parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], dict[str, Any]]:
+    def resolve_import_edges(
+        self, parsed_files: list[dict[str, Any]], unscanned: Iterable[str] = ()
+    ) -> dict[tuple[str, str], dict[str, Any]]:
         """#3333: stage 1 of the graph, on its own -- the import edges, published on
         `self.dependency_edges` so the call resolver (#3328), which reads them
         to scope a call to an imported file, can run before the metrics do."""
         self.logger.info(f"Network Risk Sensor: resolving the import graph of {len(parsed_files)} files...")
+        self._unscanned = set(unscanned)
         edges = self._resolve_edges(parsed_files)
         self._publish_edges(edges)
         return edges

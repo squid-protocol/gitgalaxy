@@ -126,9 +126,9 @@ arithmetic in the file (age ratio; commits/√weeks, unbounded).
 |-------|-------|
 | **Function Name** | `_calc_api_exposure` |
 | **raw_signals Keys Read** | `api`, `encapsulation` |
-| **Other Inputs** | `total_loc` (int), `popularity` (int, default 0) |
+| **Other Inputs** | `total_loc` (int), `popularity` (int, default 0), `unmarked_hidden` (int, default 0: non-public functions of a `hidden_by_default` language, zig and nim) |
 | **Output Range** | 0–100, capped `min(exposure_ratio*volume_weight*network_multiplier*100, 100.0)` line 1740 |
-| **Arithmetic (Literal)** | exposure_ratio = api / (api + encapsulation); network_multiplier = 0.2 if popularity==0 else min(1.0 + log1p(popularity)/5.0, 2.0); volume_weight = log1p(api) / log1p(max(total_loc, EVIDENCE_MASS_FLOOR)); final = exposure_ratio * volume_weight * network_multiplier * 100 capped at 100 |
+| **Arithmetic (Literal)** | exposure_ratio = api / (api + encapsulation + unmarked_hidden); network_multiplier = 0.2 if popularity==0 else min(1.0 + log1p(popularity)/5.0, 2.0); volume_weight = log1p(api) / log1p(max(total_loc, EVIDENCE_MASS_FLOOR)); final = exposure_ratio * volume_weight * network_multiplier * 100 capped at 100 |
 | **Hardcoded Constants** | `isolated_multiplier=0.2` (line 1732), `network_multiplier_base=1.0` (line 1734), `popularity_scalar=0.2` (line 1734), `network_multiplier_cap=2.0` (line 1734), `log_divisor=5.0` (line 1734) |
 | **DENSITY** | YES – includes logarithmic mass correction dividing log(api) by log(total_loc) line 1738 |
 

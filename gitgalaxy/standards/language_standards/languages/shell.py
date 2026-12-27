@@ -727,7 +727,9 @@ DEFINITION: dict[str, Any] = {
             r"\b(mkfifo|mknod|inotifywait|inotifywatch|fswatch|tail\s+-f|kill\s+-(?:SIG)?(?:USR1|USR2|HUP|TERM))\b"
         ),
         # 33. dependency_injection (Dependency Injection / IoC)
-        "dependency_injection": re.compile(r"\$\{[12]:-[\w./-]{1,100}\}|\b(?:command\s+-v|type\s+-p)\b"),
+        # #12132: `command -v git` looks a program up on PATH and `${1:-x}` defaults an argument; nothing registers or injects
+        # a dependency. Both are `safety`'s. Stated absence.
+        "dependency_injection": None,
         # 34. macros (Preprocessor Directives / Macros)
         "macros": re.compile(r"^[ \t]*(?:alias|shopt)\b", re.M),
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
@@ -796,7 +798,7 @@ DEFINITION: dict[str, Any] = {
         # count only in a file that shows the framework (`shell_test_framework`, the same gate as the `test` rule); the other arms
         # are not gated by file, only by the filter's heredoc rule.
         "test_skip": re.compile(
-            r"\b(?:test\.skip|bats_skip|mock|stub)\b|#\s*SKIP\b"
+            r"\b(?:test\.skip|bats_skip)\b|#\s*SKIP\b"
             r"|(?:^|(?<=[;&|({)!])|(?<=\bif)|(?<=\bdo)|(?<=\bthen)|(?<=\belse)|(?<=\bwhile))[ \t]*"
             r"(?P<cmd>startSkipping|skip)(?![\w:.=/-])(?![ \t]*\()",
             re.M,

@@ -19,6 +19,7 @@ from .._shared_patterns import (
     PY_CRYPTOGRAPHY,
     commented_keyword_statement,
 )
+from .python import _PY_CONCURRENCY, _PY_TEST_SKIPS
 
 # #9597: a comma-list lvalue (`a, b = b, a`, `a, *rest = x`, `(a, b) =`, `[a, b] =`, `x, = f()`) is one write.
 # One level of brackets, line-local (`_line_gates`); the mandatory comma between items keeps it linear.
@@ -215,7 +216,8 @@ DEFINITION: dict[str, Any] = {
             r"(?:^|;)[ \t]*(?:"
             + _UNPACK_LVALUE
             + r"[ \t]+=|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*(?:[ \t]+=|[ \t]*(?:\*\*|//|<<|>>|[-+*/%@&|^])=))(?![=])(?![^\n(]{0,300},[ \t]*(?=\n|\Z))"
-            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?\.(?:append|extend|update|pop|remove|insert|clear)\s*\("
+            r"|\bglobal\b|\bnonlocal\b|\b(?:self|cls)\.\w+[ \t]*=(?!=)|:=|(?:\.\w+)?(?<!\bos)\.(?:append|extend|update|pop|remove|insert|clear)\s*\("
+            r"|\bdel[ \t]+[\w.]{1,100}[ \t]*\["  # #12170: python twin
             r"|\.value\s*\(\s*[^)\s]|\.(?:on|off|high|low|toggle)\s*\(\s*\)",
             re.M,
         ),
@@ -254,7 +256,9 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(async|await|uasyncio|asyncio|Timer\.init|_thread|start_new_thread|allocate_lock|gather|create_task|Event|Lock)\b"
+            # #12170: as `python`, plus MicroPython's own thread start and hardware timer. `Lock` / `allocate_lock` are `sync_locks`'.
+            _PY_CONCURRENCY
+            + r"|\bstart_new_thread[ \t]*\(|\bTimer\.init\b|\b(?:tim|timer)\w{0,10}\.init[ \t]*\(|\buasyncio\.(?:run|gather|wait_for)[ \t]*\("
         ),
         # 16. ui_framework (UI / View Components)
         # Framebuffers and embedded OLED/TFT drivers.
@@ -400,8 +404,11 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"<<|>>|(?<!&)&(?!&)|(?<!\|)\|(?!\|)|\^|~"),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(?:Lock|RLock|Semaphore|Event|Condition|allocate_lock)[ \t]*\("
-        ),  # #8863: the constructor call, not the word in a log line
+            # #12170: the python twin; creating a lock (`_thread.allocate_lock()`) is not a site (owner ruling 2026-12-26).
+            r"(?<![pP]ool)\.acquire[ \t]*\(|\.release[ \t]*\([ \t]*\)|\bfcntl\.(?:flock|lockf)[ \t]*\(|\bfcntl\.fcntl[ \t]*\([^()\n]{0,120}\bF_(?:OFD_)?SETLK|\bmsvcrt\.locking[ \t]*\(|\.notify_all[ \t]*\("
+            r"|\bwith[ \t]+(?:[\w.]{0,100}[._])?(?:r?lock|mutex|sem|semaphore|cond|condition|\w{0,60}(?:Lock|Mutex|Semaphore|Condition))\d{0,3}(?:_\w{1,40})?(?:\[[^\]\n]{0,80}\]|\([^()\n]{0,120}\))?[ \t]*(?:[:,]|as\b)"
+            r"|(?:[eE]vent|[cC]ond(?:ition)?|[bB]arrier|[lL]atch|\bcv|_cv|not_empty|not_full)\w{0,20}\.(?:wait|wait_for|notify)[ \t]*\(|[eE]vent\w{0,20}\.set[ \t]*\([ \t]*\)"
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # #11125: the frozen types count at their call, not as a type name (python twin: `x: frozenset[str]`, `isinstance(x, frozenset)`).
         "immutability_locks": re.compile(
@@ -411,6 +418,9 @@ DEFINITION: dict[str, Any] = {
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
             r"\b(?<!def )(close|__exit__|del|gc\.collect|cleanup)\b\s*\(|\bfinally\s*:"  # #9625 python twin
+            # #12170: the twin's `with` region and file removal, and MicroPython's own peripheral release `.deinit()`
+            r"|\bwith\s+[\w.]+\s*(?:\(|:|\bas\b)|\bos\.(?:remove|unlink|rmdir)[ \t]*\(|\.deinit[ \t]*\("
+            r"|\bdel\s+(?![\w.]{1,100}[ \t]*\[)[\w.]"  # #12170: `del x`; `del d[k]` is a write (C5b)
         ),  # #2888 C1: `def close(self):` declares (python twin)
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: declaration-position only (python twin parity) -- the bare-word form
@@ -427,7 +437,7 @@ DEFINITION: dict[str, Any] = {
         # Waiting for state broadcast via hardware IRQs or event listeners.
         "listeners": re.compile(r"\.irq\(|handler=|callback="),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip|mock\.|MagicMock)\b"),
+        "test_skip": re.compile(r"\b(pytest\.mark\.skip|unittest\.skip)\b" + _PY_TEST_SKIPS),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Embedded Python Specifics) ---
         # auth_middleware (#3004): contract-level absence. Single-tenant
         # microcontroller target: no OS identity, no session, no auth framework.

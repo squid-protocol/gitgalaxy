@@ -179,7 +179,7 @@ _EMBEDDED_PYTHON_SIMPLE_CASES = [
     ("panics_and_aborts", "raise ValueError('bad reading')", "ValueError = 1"),
     ("thread_sleeps", "time.sleep(1)", "time = 1"),
     ("bitwise_ops", "mask = flags << 2", "mask = flags < 2"),
-    ("sync_locks", "lock = _thread.allocate_lock()", "lock = 1"),
+    ("sync_locks", "lock.acquire()", "lock = _thread.allocate_lock()"),
     ("immutability_locks", "cfg = mappingproxy({'x': 1})", "cfg = 1"),
     ("cleanup", "i2c.close()", "i2c = 1"),
     ("encapsulation", "self._buffer = bytearray(16)", "self.buffer = bytearray(16)"),

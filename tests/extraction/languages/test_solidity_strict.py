@@ -57,7 +57,6 @@ _SOLIDITY_SIMPLE_CASES = [
     ("explicit_casts", "uint256(x);", "uint256 x;"),
     ("panics_and_aborts", 'revert("error");', "revertedCount += 1;"),
     ("bitwise_ops", "a & b;", "a && b;"),
-    ("sync_locks", "function foo() public nonReentrant {", "nonReentrantGuard = true;"),
     ("immutability_locks", "uint256 public constant MAX = 100;", "constantlyUpdated = true;"),
     ("cleanup", "delete balances[msg.sender];", "deletedAt = block.timestamp;"),
     ("encapsulation", "uint256 private secret;", "privatelyOwned = true;"),

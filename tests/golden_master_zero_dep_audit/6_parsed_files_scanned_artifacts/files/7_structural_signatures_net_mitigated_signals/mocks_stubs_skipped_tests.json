@@ -2356,7 +2356,7 @@
       "java/SOURCES.md": 0
     },
     "java/flutter_android_editing_tests": {
-      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 43
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 0
     },
     "java/jenkins_cli": {
       "java/jenkins_cli/LICENSE.txt": 0,
@@ -3287,7 +3287,7 @@
       "php/laravel_core/BladeCompiler.php": 0,
       "php/laravel_core/Collection.php": 0,
       "php/laravel_core/Container.php": 0,
-      "php/laravel_core/Facade.php": 2,
+      "php/laravel_core/Facade.php": 0,
       "php/laravel_core/LICENSE.md": 0,
       "php/laravel_core/Model.php": 0,
       "php/laravel_core/Router.php": 0
@@ -3578,7 +3578,7 @@
     },
     "python/airflow_opsgenie_tests": {
       "python/airflow_opsgenie_tests/NOTICE": 0,
-      "python/airflow_opsgenie_tests/test_opsgenie.py": 4
+      "python/airflow_opsgenie_tests/test_opsgenie.py": 0
     },
     "python/cython": {
       "python/cython/COPYING.txt": 0,
@@ -3589,8 +3589,8 @@
       "python/cython/Nodes.py": 0
     },
     "python/django_db_tests": {
-      "python/django_db_tests/test_iterator.py": 3,
-      "python/django_db_tests/test_utils.py": 0
+      "python/django_db_tests/test_iterator.py": 0,
+      "python/django_db_tests/test_utils.py": 4
     },
     "python/fastapi": {
       "python/fastapi/CONTRIBUTING.md": 0,
@@ -3827,7 +3827,7 @@
       "python/fastapi/tests/test_wrapped_method_forward_reference.py": 0,
       "python/fastapi/tests/test_ws_dependencies.py": 0,
       "python/fastapi/tests/test_ws_router.py": 0,
-      "python/fastapi/tests/utils.py": 0
+      "python/fastapi/tests/utils.py": 3
     },
     "python/homeassistant_anthropic": {
       "python/homeassistant_anthropic/LICENSE.md": 0,
@@ -4118,7 +4118,7 @@
       "rust/tokio/interval.rs": 0,
       "rust/tokio/lib.rs": 0,
       "rust/tokio/maybe_done.rs": 0,
-      "rust/tokio/tests.rs": 0,
+      "rust/tokio/tests.rs": 2,
       "rust/tokio/tokio_mpsc_bounded.rs": 0,
       "rust/tokio/tokio_named_pipe.rs": 0,
       "rust/tokio/tokio_udp.rs": 0
@@ -4832,13 +4832,13 @@
       "typescript/SOURCES.md": 0
     },
     "typescript/angular_zonejs_mocha": {
-      "typescript/angular_zonejs_mocha/mocha.ts": 6
+      "typescript/angular_zonejs_mocha/mocha.ts": 7
     },
     "typescript/assemblyscript": {
       "typescript/assemblyscript/asconfig.json": 0,
       "typescript/assemblyscript/ast.ts": 0,
       "typescript/assemblyscript/builtins.ts": 0,
-      "typescript/assemblyscript/compiler.ts": 32,
+      "typescript/assemblyscript/compiler.ts": 0,
       "typescript/assemblyscript/package.json": 0,
       "typescript/assemblyscript/parser.ts": 0
     },
@@ -4912,7 +4912,7 @@
     "xml/apex": {
       "xml/apex/CanTheUser_Tests.cls": 0,
       "xml/apex/CanTheUser_Tests.cls-meta.xml": 0,
-      "xml/apex/IterationRecipes_Tests.cls": 2,
+      "xml/apex/IterationRecipes_Tests.cls": 0,
       "xml/apex/IterationRecipes_Tests.cls-meta.xml": 0,
       "xml/apex/LICENSE.md": 0,
       "xml/apex/ListSortingRecipes_Tests.cls": 0,

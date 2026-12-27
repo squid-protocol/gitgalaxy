@@ -335,6 +335,15 @@ def test_the_unload_job_runs_on_the_tables_java_left(tmp_path, monkeypatch, java
     assert chain.outputs["b"] == {"OUT": java} and outputs["b"] == {"OUT": b"AB"}  # each side keeps its own
 
 
+def test_a_database_is_taken_before_db2_is_touched(monkeypatch):
+    """#12139: a CICS step made its tables with no lock, on the database another case held, and both lost them."""
+    did = []
+    for name in ("hold_lock", "_ensure_container", "_ensure_database", "activate"):
+        monkeypatch.setattr(equivalence_db2, name, lambda *a, n=name: did.append(n))
+    equivalence_db2.ensure()
+    assert did == ["hold_lock", "_ensure_container", "_ensure_database", "activate"]
+
+
 def test_a_pool_database_gets_the_main_ones_log_space_once(monkeypatch):
     """CBSA's 25,046 accounts overran a pool database's own log (SQLCODE -964): the cycle failed only when run beside others."""
     said = []
@@ -342,4 +351,7 @@ def test_a_pool_database_gets_the_main_ones_log_space_once(monkeypatch):
     monkeypatch.setattr(equivalence_db2, "_ACTIVE", set())
     for db in ("GGDB", "GGDB1", "GGDB1"):
         equivalence_db2.activate(db)
-    assert [c for c in said if "LOGSECOND" in c] == ["db2 update db cfg for GGDB1 using LOGSECOND 25 immediate"]
+    [update] = [c for c in said if "LOGSECOND" in c]
+    # #12139: connected first, or the value stays pending and the active database keeps its 12 files
+    assert update.startswith("db2 connect to GGDB1 >/dev/null && ")
+    assert "db2 update db cfg for GGDB1 using LOGSECOND 25 immediate" in update

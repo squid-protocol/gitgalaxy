@@ -204,18 +204,6 @@
    ]
   },
   {
-   "id": "0af35e6ed8",
-   "op": "DEL",
-   "line": 956,
-   "before": "caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); };",
-   "after": "/* caBack = () -> { System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } typed.run(); }; */",
-   "verdict": "unreachable",
-   "reason": "inside if (raw != null): COTRN00C is a terminal transaction (transid CO00) entered via terminal or XCTL and never LINKed, so task.linkArea() is null and the raw link-area write-back is never registered",
-   "tried": [
-    "attack-link-area"
-   ]
-  },
-  {
    "id": "a5c903a5cd",
    "op": "COR",
    "line": 956,
@@ -223,15 +211,6 @@
    "after": "if (task.exactCommarea() || calen < s_DFHCOMMAREA.bytes.length) {",
    "verdict": "equivalent",
    "reason": "exactCommarea check is false in both operands as exactCommarea is false and commarea length is equal to storage length."
-  },
-  {
-   "id": "adb7c7575b",
-   "op": "ROR",
-   "line": 1036,
-   "before": "return lastLinkBytes == null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);",
-   "after": "return lastLinkBytes != null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);",
-   "verdict": "unreachable",
-   "reason": "lastLinkBytes facade helper method is not called in any test scenario."
   },
   {
    "id": "927d35e37a",

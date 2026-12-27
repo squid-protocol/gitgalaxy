@@ -189,7 +189,8 @@ DEFINITION: dict[str, Any] = {
         "high_risk_execution": re.compile(
             r"\b(?:exec|shell_exec|system|passthru|proc_open|popen|pcntl_exec|eval|die|exit)\s*\(|(?<![\$"
             + ID_CONTINUE
-            + r"])(?:exit|die)\s*;|(?:^|[=(,;{]|\breturn|\becho)[ \t]*`[^`\n]+`",
+            + r"])(?:exit|die)\s*;|(?:^|[=(,;{]|\breturn|\becho)[ \t]*`[^`\n]+`"
+            r"|\bFFI::(?:cdef|load|scope)[ \t]*\(|(?<![\w>:$])(?<!function )(?:dl|posix_kill|proc_terminate|pcntl_fork|create_function)[ \t]*\(|->[ \t]*(?:flush(?:All|DB|all|db)|dropDatabase)[ \t]*\(",
             re.M,
         ),
         # 9. io (I/O & Network Boundaries)
@@ -279,6 +280,8 @@ DEFINITION: dict[str, Any] = {
             + ID_CONTINUE
             + r"]{1,100})?(?:->|::)(?:\$?[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*|\{[^{}\n]{0,80}\})"
             r"(?:\[(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,80}\])*[ \t]*(?:[-+*./%&|^]|\?\?)?=(?![=>])"
+            # #12170: `unset($a[$k])` takes an entry out of a live array (owner 2026-12-26; cleanup contract C5b)
+            r"|(?<![>:$\w])unset[ \t\n]*\([ \t\n]*\$\w{1,80}(?:(?:->|::\$?)\w{1,80}){0,6}[ \t]*\["
             # #11125: destructuring (`list($a, $b) = v`, `[$a, $b] = v`)
             r"|(?<![>:$\w])list[ \t]*\([^()\n]{0,200}\)[ \t]*=(?![=>])"
             r"|(?:^|[;{}])[ \t]*\[[ \t]*(?:,[ \t]*)?&?\$(?:[^\[\]\n]|\[[^\[\]\n]{0,80}\]){0,200}\][ \t]*=(?![=>])"
@@ -359,7 +362,11 @@ DEFINITION: dict[str, Any] = {
         # trailing \b only fired when a word char immediately followed
         # the paren -- never true for the zero-argument form (`go();`).
         "concurrency": re.compile(
-            r"\b(?:Fiber|yield|Swoole|React\\|Amp\\|Coroutine|await|suspend|resume|pcntl_fork)\b|\bgo\("
+            # #12170: starting, scheduling or awaiting work. A namespace name and a generator's `yield` do neither.
+            r"\bnew[ \t]+\\?(?:Fiber|(?:[\w\\]{1,60}\\)?(?:Promise|Deferred))\b|\bFiber::suspend\b|\$\w{0,30}[fF]iber->(?:start|resume)[ \t]*\(|\bcurl_multi_exec[ \t]*\(|\bpcntl_fork[ \t]*\(|(?<![\w>:$])(?<!function )(?:go|async)[ \t]*\("
+            r"|\b(?:Coroutine|Timer)::(?:create|run|go|after|tick)[ \t]*\(|\bLoop::(?:add(?:Periodic)?Timer|futureTick|delay|repeat|defer)[ \t]*\("
+            r"|(?<!function )\bawait(?:All|Any|AnyN|First)?[ \t]*\(|\bHttp::pool[ \t]*\(|->(?:get|post|put|patch|delete|request|send)Async[ \t]*\("
+            r"|\b\w{1,60}Job::dispatch\w{0,20}[ \t]*\(|(?<![\w>:$])dispatch[ \t]*\([ \t]*new\b|\b(?:Bus::dispatch|Queue::(?:push|later))\w{0,12}[ \t]*\("
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `view\s*\(`/`render\s*\(` both end on `(` (non-word),
@@ -409,7 +416,11 @@ DEFINITION: dict[str, Any] = {
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Magic methods, reflection, and variable variables.
         "reflection_metaprogramming": re.compile(
-            r"\b(__(?:get|set|call|callStatic|invoke|destruct|clone)|Reflection(?:Class|Method|Property)|call_user_func(?:_array)?)\b|\$\$[a-zA-Z_\x80-\U0010ffff]"
+            r"\b(__(?:get|set|call|callStatic|invoke|destruct|clone)|call_user_func(?:_array)?)\b|\$\$[a-zA-Z_\x80-\U0010ffff]"
+            r"|::(?:macro|mixin)[ \t]*\("
+            r"|(?<![\w>:$])(?<!function )(?:class_alias|method_exists|property_exists|class_exists|function_exists|interface_exists|trait_exists|enum_exists|get_class(?:_methods|_vars)?|get_object_vars|get_parent_class|get_called_class|func_get_args?|class_implements|class_uses|constant)[ \t]*\("
+            r"|\bnew[ \t]+\\?Reflection(?:Class|ClassConstant|Generator|Method|Property|Function|Object|Enum|NamedType|Parameter|Extension|Attribute)\b|->(?:\$\w|\{[ \t]*\$)|::\$\w{1,60}[ \t]*\(|\bnew[ \t]+\$\w"
+            # #12131: adds methods to a class at run time (Laravel's Macroable)
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(
@@ -557,7 +568,11 @@ DEFINITION: dict[str, Any] = {
             re.M,
         ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(r"\b(mutex|lock|synchronized|Semaphore|flock|sem_acquire)\b", re.I),
+        "sync_locks": re.compile(
+            # #12170: call form; `LockInterface` as a type and a lock being created (`sem_get`) are not sites (owner ruling 2026-12-26).
+            r"\b(?:flock|sem_acquire|sem_release|apcu_cas)[ \t]*\(|->[ \t]*(?:lock|unlock|trylock|tryLock|acquire|acquireRead|synchronized)[ \t]*\("
+            r"|(?:[lL]ock|[mM]utex|[sS]em(?:aphore)?)\w{0,40}->[ \t]*(?:release|block)[ \t]*\(|\bCache::lock[ \t]*\([^()\n]{0,120}\)[ \t\n]*->"
+        ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # #11125: `final` on a class or method locks a hierarchy, not data (C2); `define(..)` is the runtime constant call.
         "immutability_locks": re.compile(
@@ -566,20 +581,37 @@ DEFINITION: dict[str, Any] = {
             r"|(?<![\w$])(?<!->)(?<!::)(?<!function )define[ \t]*\("
         ),
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(unset|fclose|mysql_close|mysqli_close|PDO::null|dispose|cleanup)\b\s*\("),
+        "cleanup": re.compile(
+            # #12170: `finally {`, file and directory removal, and the extension close calls. `function close(` declares. `unset($a[$k])`
+            # takes an entry out of a live array, which is state_mutation's (C5b, owner 2026-12-26); `unset($x)` destroys the variable.
+            r"(?<!function )(?<!->)(?<!::)\b(?:fclose|pclose|proc_close|closedir|gzclose|bzclose|unlink|rmdir|imagedestroy|session_destroy|session_unset|gc_collect_cycles"
+            r"|shm_detach|shm_remove|shmop_delete|sem_remove|dispose|cleanup|(?:mysql|mysqli|curl|curl_multi|curl_share|finfo|socket|stream_socket|ftp|pg|oci|odbc|sqlite|ldap|imap)_close"
+            r"|\w{1,30}_free(?:_result)?|unset(?=[ \t\n]*\((?![ \t\n]*\$\w{1,80}(?:(?:->|::\$?)\w{1,80}){0,6}[ \t]*\[)))\b\s*\("
+            r"|(?:->|::)[ \t]*(?:close|closeCursor|disconnect|free|free_result|dispose|cleanup)[ \t]*\(|\bfinally[ \t\r\n]*\{|\b(?:File|Storage)::delete(?:Directory)?[ \t]*\("
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: `internal` removed -- not a php keyword (matched prose/identifiers).
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)
         # #9468: a name that merely contains the word (`unsubscribe`, `subscribers`, `myaddEventListener`,
         # `$subscribe`) is not a listener registration.
-        "listeners": re.compile(r"\.on\(|(?<![\w$])(?:addEventListener|subscribe)\b|@KafkaListener|@RabbitListener"),
+        "listeners": re.compile(
+            r"\.on\(|(?<![\w$])(?:addEventListener|subscribe)\b|@KafkaListener|@RabbitListener"
+            + r"|(?<![\w>:$])(?<!function )(?:pcntl_signal|register_shutdown_function|set_(?:error|exception)_handler|add_(?:action|filter))[ \t]*\("
+            r"|->(?:addListener|addSubscriber|basic_consume)[ \t]*\(|\bEvent::listen[ \t]*\(|\$\w{0,40}(?:[eE]vents|[dD]ispatcher)->listen[ \t]*\("
+            r"|->attach[ \t]*\([ \t]*(?:new[ \t]+|\$)\w{0,40}(?:[oO]bserver|[lL]istener|[sS]ubscriber)|\b[A-Z]\w{0,60}::observe[ \t]*\("
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX: `mock\(`/`fake\(` both end on `(` (non-word), so the
         # shared trailing \b only fired when a word char immediately
         # followed the paren -- never true for the zero-argument form
         # (`mock();`).
-        "test_skip": re.compile(r"\b(?:markTestSkipped|test\.skip|it\.skip)\b|\bmock\(|\bfake\("),
+        "test_skip": re.compile(
+            r"\b(?:markTestSkipped|test\.skip|it\.skip)\b"
+            # #12170: PHPUnit's requirement attributes, Pest's chain (`$rows->skip($n)` pages a collection), Codeception
+            + r"|#\[Requires\w{1,40}|->skip(?:On(?:Windows|Mac|Linux|Php)|Locally|OnCi)[ \t]*\(|\$scenario->skip[ \t]*\("
+            r"|\}[ \t]*\)\s{0,40}->skip[ \t]*\([ \t]*(?:\)|['\"!]|fn\b|function\b)"
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (PHP Specifics) ---
         # auth_middleware (#3004): laravel's Auth/Gate facades, the controller
         # authorize call, blade's @can directive, and PHP's native

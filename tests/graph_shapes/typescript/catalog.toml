@@ -2706,10 +2706,8 @@ id = "CALL-TS-180"
 kind = "call"
 title = "then() on an imported loader with a callback over several lines draws no edge to a repo then()"
 shape = "call:chained+multiline"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app.ts:main -> load.ts:handle", "app.ts:main -> load.ts:load"]
-observed = ["app.ts:main -> load.ts:handle", "app.ts:main -> load.ts:load", "app.ts:main -> motor.ts:then"]
 [case.files]
 "app.ts" = "import { load, handle } from './load';\nexport function main() {\n  load().then((data) => {\n    handle(data);\n  });\n}\n"
 "load.ts" = "export function load() {\n  return Promise.resolve(1);\n}\nexport function handle(data: unknown) {\n  return data;\n}\n"
@@ -3161,10 +3159,8 @@ id = "CALL-TS-204"
 kind = "call"
 title = "a method on an imported object's member called inside a callback"
 shape = "call:dotted-attribute+in-callback"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app.ts:main -> pump.ts:run", "plant.ts:<module> -> pump.ts:Pump"]
-observed = ["plant.ts:<module> -> pump.ts:Pump"]
 [case.files]
 "app.ts" = "import { plant } from './plant';\nexport function main(items: number[]) {\n  return items.map(() => plant.pump.run());\n}\n"
 "plant.ts" = "import { Pump } from './pump';\nexport const plant = {\n  pump: new Pump(),\n};\n"
@@ -3176,10 +3172,8 @@ id = "CALL-TS-205"
 kind = "call"
 title = "a built-in stream method inside a callback draws no edge to a repo method of its name"
 shape = "call:dotted-attribute+in-callback"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = []
-observed = ["app.ts:main -> disk.ts:write"]
 [case.files]
 "app.ts" = "export function main(lines: string[]) {\n  lines.forEach((line) => process.stdout.write('ok'));\n}\n"
 "disk.ts" = "export class Disk {\n  write(line: string) {\n    return line;\n  }\n}\n"
@@ -3305,10 +3299,8 @@ id = "CALL-TS-216"
 kind = "call"
 title = "a method on an imported object's member, with no callback"
 shape = "call:dotted-attribute+multiline"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app.ts:main -> pump.ts:run", "plant.ts:<module> -> pump.ts:Pump"]
-observed = ["plant.ts:<module> -> pump.ts:Pump"]
 [case.files]
 "app.ts" = "import { plant } from './plant';\nexport function main() {\n  return plant.pump.run({\n    size: 1,\n  });\n}\n"
 "plant.ts" = "import { Pump } from './pump';\nexport const plant = {\n  pump: new Pump(),\n};\n"
@@ -3320,10 +3312,8 @@ id = "CALL-TS-217"
 kind = "call"
 title = "a built-in stream method outside a callback draws no edge to a repo method of its name"
 shape = "call:dotted-attribute+multiline"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = []
-observed = ["app.ts:main -> disk.ts:write"]
 [case.files]
 "app.ts" = "export function main(line: string) {\n  process.stdout.write(\n    'ok',\n  );\n}\n"
 "disk.ts" = "export class Disk {\n  write(line: string) {\n    return line;\n  }\n}\n"
@@ -3333,10 +3323,8 @@ id = "CALL-TS-218"
 kind = "call"
 title = "push() on an array field draws no edge to a repo method of its name"
 shape = "call:dotted-attribute+multiline"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = []
-observed = ["app.ts:main -> stack.ts:push"]
 [case.files]
 "app.ts" = "export class Station {\n  items: number[] = [];\n  main(item: number) {\n    this.items.push(\n      1,\n    );\n  }\n}\n"
 "stack.ts" = "export class Stack {\n  push(item: number) {\n    return item;\n  }\n}\n"
@@ -3346,10 +3334,8 @@ id = "CALL-TS-219"
 kind = "call"
 title = "get() on a Map field draws no edge to a repo method of its name"
 shape = "call:dotted-attribute+multiline"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = []
-observed = ["app.ts:main -> store.ts:get"]
 [case.files]
 "app.ts" = "export class Station {\n  cache = new Map<string, number>();\n  main(key: string) {\n    return this.cache.get(\n      'a',\n    );\n  }\n}\n"
 "store.ts" = "export class Store {\n  get(key: string) {\n    return key;\n  }\n}\n"
@@ -3670,10 +3656,8 @@ id = "CALL-TS-278"
 kind = "call"
 title = "a function inside an exports.x object is not a bare export"
 shape = "call:name"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = []
-observed = ["app.ts:main -> mid.ts:add"]
 [case.files]
 "app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
 "mid.ts" = "exports.math = { add: function () { return 1; } };\n"
@@ -3750,3 +3734,263 @@ expect = ["app.ts:main -> mid.ts:sum"]
 "app.ts" = "import m from './mid';\nexport function main() {\n  m.add();\n}\n"
 "mid.ts" = "function sum() {\n  return 1;\n}\nexport function add() {\n  return 2;\n}\nexport default { add: sum };\n"
 "other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-285"
+kind = "call"
+title = "add() on a Set field draws no edge to a repo method of its name"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "export class Station {\n  seen = new Set<string>();\n  main() {\n    this.seen.add(\"k\");\n  }\n}\n"
+"tally.ts" = "export class Tally {\n  add(key: string) {\n    return key;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-286"
+kind = "call"
+title = "the standard error stream draws no edge to a repo method named write"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "export function main() {\n  process.stderr.write('ok');\n}\n"
+"disk.ts" = "export class Disk {\n  write(line: string) {\n    return line;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-287"
+kind = "call"
+title = "a member of a default-exported object literal that holds an instance"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["plant.ts:<module> -> pump.ts:Pump", "app.ts:main -> pump.ts:run"]
+[case.files]
+"app.ts" = "import plant from './plant';\nexport function main() {\n  return plant.pump.run();\n}\n"
+"plant.ts" = "import { Pump } from './pump';\nexport default { pump: new Pump() };\n"
+"motor.ts" = "export class Motor {\n  run() {\n    return 2;\n  }\n}\n"
+"pump.ts" = "export class Pump {\n  run() {\n    return 1;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-288"
+kind = "call"
+title = "a member instance written as a shorthand, the object re-exported through a barrel"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["plant.ts:<module> -> pump.ts:Pump", "app.ts:main -> pump.ts:run"]
+[case.files]
+"app.ts" = "import { plant } from './index';\nexport function main() {\n  return plant.pump.run();\n}\n"
+"plant.ts" = "import { Pump } from './pump';\nconst pump = new Pump();\nexport const plant = { pump };\n"
+"motor.ts" = "export class Motor {\n  run() {\n    return 2;\n  }\n}\n"
+"pump.ts" = "export class Pump {\n  run() {\n    return 1;\n  }\n}\n"
+"index.ts" = "export { plant } from './plant';\n"
+
+[[case]]
+id = "CALL-TS-289"
+kind = "call"
+title = "a method on an imported instance"
+shape = "call:attribute"
+status = "supported"
+expect = ["plant.ts:<module> -> pump.ts:Pump", "app.ts:main -> pump.ts:run"]
+[case.files]
+"app.ts" = "import { station } from './plant';\nexport function main() {\n  return station.run();\n}\n"
+"plant.ts" = "import { Pump } from './pump';\nexport const station = new Pump();\n"
+"motor.ts" = "export class Motor {\n  run() {\n    return 2;\n  }\n}\n"
+"pump.ts" = "export class Pump {\n  run() {\n    return 1;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-290"
+kind = "call"
+title = "a member holding what a method of a new instance returns draws no edge"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["plant.ts:<module> -> pump.ts:Pump"]
+[case.files]
+"app.ts" = "import { plant } from './plant';\nexport function main() {\n  return plant.pump.run();\n}\n"
+"plant.ts" = "import { Pump } from './pump';\nexport const plant = { pump: new Pump().build() };\n"
+"motor.ts" = "export class Motor {\n  run() {\n    return 2;\n  }\n}\n"
+"pump.ts" = "export class Pump {\n  run() {\n    return 1;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-291"
+kind = "call"
+title = "a member of the object that is module.exports, imported by name"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> mid.ts:add"]
+[case.files]
+"app.ts" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "const math = { add: function () { return 1; } };\nmodule.exports = math;\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-292"
+kind = "call"
+title = "a member of an exported object literal is not an export of its module"
+shape = "call:name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import { add } from './mid';\nexport function main() {\n  add();\n}\n"
+"mid.ts" = "export const math = { add: function () { return 1; } };\n"
+"other.ts" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-293"
+kind = "call"
+title = "a member of a bound object written on the line of its {"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> app.ts:run"]
+[case.files]
+"app.ts" = "const api = { run: () => 1 };\nexport function main() {\n  api.run();\n}\n"
+"other.ts" = "export function run() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-294"
+kind = "call"
+title = "a second member on the line of its object's {"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts:main -> app.ts:run"]
+[case.files]
+"app.ts" = "const api = { stop: function () {}, run: function () { return 1; } };\nexport function main() {\n  api.run();\n}\n"
+"other.ts" = "export function run() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-295"
+kind = "call"
+title = "a one-line member of a module.exports.x object is not a bare export"
+shape = "call:name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "const { run } = require('./mid');\nexport function main() {\n  run();\n}\n"
+"mid.ts" = "module.exports.jobs = { run() { return 1; } };\n"
+"other.ts" = "export function run() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-TS-296"
+kind = "call"
+title = "a constructor-injected field's method with a name argument inside a callback"
+shape = "call:dotted-attribute+in-callback+name-argument"
+status = "supported"
+expect = ["app.ts:all -> repo.ts:save"]
+[case.files]
+"app.ts" = "import { Repo } from './repo'\nexport class App {\n  constructor(private repo: Repo) {}\n  all(users: string[]) {\n    users.forEach((u) => { this.repo.save(u) })\n  }\n}\n"
+"other.ts" = "export class Other {\n  async save(u: string) { return u }\n}\n"
+"repo.ts" = "export class Repo {\n  async save(u: string) { return u }\n}\n"
+
+[[case]]
+id = "CALL-TS-297"
+kind = "call"
+title = "an awaited imported function with a name argument inside an async callback"
+shape = "call:name+await+in-callback+name-argument"
+status = "supported"
+expect = ["app.ts:all -> h.ts:save"]
+[case.files]
+"app.ts" = "import { save } from './h'\nexport async function all(users: string[]) {\n  await Promise.all(users.map(async (u) => { await save(u) }))\n}\n"
+"h.ts" = "export function save(u: string) { return u }\n"
+"other.ts" = "export function save(u: string) { return u }\n"
+
+[[case]]
+id = "CALL-TS-298"
+kind = "call"
+title = "an awaited imported function with no argument"
+shape = "call:name+await"
+status = "supported"
+expect = ["app.ts:main -> h.ts:load"]
+[case.files]
+"app.ts" = "import { load } from './h'\nexport async function main() {\n  await load()\n}\n"
+"h.ts" = "export async function load() { return 1 }\n"
+"other.ts" = "export async function load() { return 1 }\n"
+
+[[case]]
+id = "CALL-TS-299"
+kind = "call"
+title = "an awaited imported function inside a callback"
+shape = "call:name+await+in-callback"
+status = "supported"
+expect = ["app.ts:main -> h.ts:load"]
+[case.files]
+"app.ts" = "import { load } from './h'\nexport async function main(items: number[]) {\n  await Promise.all(items.map(async () => await load()))\n}\n"
+"h.ts" = "export async function load() { return 1 }\n"
+"other.ts" = "export async function load() { return 1 }\n"
+
+[[case]]
+id = "CALL-TS-300"
+kind = "call"
+title = "a member of an awaited dynamic import's namespace"
+shape = "call:attribute+await+name-argument"
+status = "supported"
+expect = ["app.ts:main -> h.ts:save"]
+[case.files]
+"app.ts" = "export async function main(u: string) {\n  const mod = await import('./h')\n  await mod.save(u)\n}\n"
+"h.ts" = "export function save(u: string) { return u }\n"
+"other.ts" = "export function save(u: string) { return u }\n"
+
+[[case]]
+id = "CALL-TS-301"
+kind = "call"
+title = "a then() result of a dynamic import is not the module"
+shape = "call:attribute+await+name-argument"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "export async function main(u: string) {\n  const mod = await import('./h').then((m) => m.other)\n  await mod.save(u)\n}\n"
+"h.ts" = "export function save(u: string) { return u }\n"
+"other.ts" = "export function save(u: string) { return u }\n"
+
+[[case]]
+id = "CALL-TS-302"
+kind = "call"
+title = "a method of a default-exported instance"
+shape = "call:attribute+await+name-argument"
+status = "supported"
+expect = ["app.ts:main -> repo.ts:save", "r.ts:<module> -> repo.ts:Repo"]
+[case.files]
+"app.ts" = "import repo from './r'\nexport async function main(u: string) {\n  await repo.save(u)\n}\n"
+"other.ts" = "export class Other {\n  async save(u: string) { return u }\n}\n"
+"r.ts" = "import { Repo } from './repo'\nexport default new Repo()\n"
+"repo.ts" = "export class Repo {\n  async save(u: string) { return u }\n}\n"
+
+[[case]]
+id = "CALL-TS-303"
+kind = "call"
+title = "a method of an exports.x = new X() instance"
+shape = "call:attribute+await+name-argument"
+status = "supported"
+expect = ["app.ts:main -> repo.ts:save", "r.ts:<module> -> repo.ts:Repo"]
+[case.files]
+"app.ts" = "const { repo } = require('./r')\nexport async function main(u: string) {\n  await repo.save(u)\n}\n"
+"other.ts" = "export class Other {\n  async save(u: string) { return u }\n}\n"
+"r.ts" = "const { Repo } = require('./repo')\nexports.repo = new Repo()\n"
+"repo.ts" = "export class Repo {\n  async save(u: string) { return u }\n}\n"
+
+[[case]]
+id = "CALL-TS-304"
+kind = "call"
+title = "a method two objects deep in an imported literal"
+shape = "call:dotted-attribute"
+status = "gap"
+issue = 11127
+expect = ["app.ts:main -> api.ts:run"]
+observed = []
+[case.files]
+"api.ts" = "export const api = { jobs: { run() { return 1 } } }\n"
+"app.ts" = "import { api } from './api'\nexport function main() {\n  api.jobs.run()\n}\n"
+"other.ts" = "export function run() { return 2 }\n"
+
+[[case]]
+id = "CALL-TS-305"
+kind = "call"
+title = "a method of a field's field on a typed parameter, with a name argument"
+shape = "call:dotted-attribute+await+name-argument"
+status = "gap"
+issue = 11127
+expect = ["app.ts:add -> repo.ts:save"]
+observed = []
+[case.files]
+"app.ts" = "import { Db } from './db'\nexport async function add(db: Db, u: string) {\n  await db.users.save(u)\n}\n"
+"db.ts" = "import { Repo } from './repo'\nexport class Db {\n  users: Repo\n}\n"
+"other.ts" = "export class Other {\n  async save(u: string) { return u }\n}\n"
+"repo.ts" = "export class Repo {\n  async save(u: string) { return u }\n}\n"

@@ -184,7 +184,8 @@ DEFINITION: dict[str, Any] = {
         "closures": re.compile(r"\bfun[ \t]*\(|\bfun[ \t]+[a-z]\w*(?::[a-z]\w*)?/\d+"),
         "globals": re.compile(r"\b(?:application:get_env|application:set_env|persistent_term:\w+|get_env)\("),
         "decorators": re.compile(r"^-(?:spec|callback|opaque|type|dialyzer|compile|on_load)\b", re.M),
-        "generics": re.compile(r"^-(?:spec|callback|type|opaque)\b", re.M),
+        # #12132: a type declared with parameters (`-type tree(K, V) ::`); a `-spec` or a plain `-type` has no list.
+        "generics": re.compile(r"^-(?:type|opaque|nominal)\b[ \t]*+(?:\([ \t]*+)?[a-z]\w*\([ \t]*[A-Z_]", re.M),
         "comprehensions": re.compile(r"\blists:(?:map|filter|foldl|foldr|flatmap|filtermap|foreach)\(|\|\|"),
         "scientific": re.compile(r"\b(?:math|rand|crypto):\w+\("),
         "reflection_metaprogramming": re.compile(

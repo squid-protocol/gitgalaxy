@@ -3351,6 +3351,9 @@
       "lua/pandoc/manfilter.lua": [
         "fcall:lua/cosmopolitan/api.lua"
       ],
+      "lua/pandoc/pandoc-json.lua": [
+        "import:lua/pandoc/init.lua"
+      ],
       "lua/pandoc/pandoc-list.lua": [
         "fcall:lua/cosmopolitan/coroutine.lua",
         "fcall:lua/cosmopolitan/nextvar.lua"
@@ -3866,8 +3869,11 @@
     },
     "powershell/roslyn": {
       "powershell/roslyn/build.ps1": [
-        "fcall:powershell/roslyn/build-utils-win.ps1",
-        "fcall:powershell/roslyn/build-utils.ps1"
+        "import:powershell/roslyn/build-utils-win.ps1",
+        "import:powershell/roslyn/build-utils.ps1"
+      ],
+      "powershell/roslyn/check-for-loc-changes.ps1": [
+        "import:powershell/roslyn/build-utils.ps1"
       ]
     },
     "python": {
@@ -5427,6 +5433,11 @@
         "import:rust/tokio/lib.rs"
       ]
     },
+    "scala/cobrix_scala": {
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": [
+        "import:scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_encoding_codepage_CodePage.scala"
+      ]
+    },
     "scala/kafka": {
       "scala/kafka/KafkaApis.scala": [
         "fcall:scala/kafka/Partition.scala",
@@ -5448,9 +5459,9 @@
         "fcall:scala/kafka/SocketServer.scala"
       ],
       "scala/kafka/ReplicaManager.scala": [
-        "fcall:scala/kafka/LogManager.scala",
-        "fcall:scala/kafka/Partition.scala",
-        "fcall:scala/kafka/SocketServer.scala"
+        "fcall:scala/kafka/SocketServer.scala",
+        "import:scala/kafka/LogManager.scala",
+        "import:scala/kafka/Partition.scala"
       ],
       "scala/kafka/SocketServer.scala": [
         "fcall:scala/kafka/Partition.scala"

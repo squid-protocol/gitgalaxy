@@ -52,7 +52,7 @@ _HTML_SIMPLE_CASES = [
     ("test", 'data-testid="submit-btn"', 'id="submit-btn"'),
     ("concurrency", "<script async>", "<script>"),
     ("ui_framework", "<strong>bold</strong>", "<div>plain</div>"),
-    ("decorators", "<div hidden>", "<div>"),
+    ("decorators", '<div hx-get="/x">', "<div hidden>"),
     ("comprehensions", 'v-for="item in items"', "<div>"),
     ("scientific", "<svg></svg>", "<div></div>"),
     ("reflection_metaprogramming", 'onclick="doThing()"', "<div>"),
@@ -201,31 +201,19 @@ def test_html_concurrency_quoted_attribute_trailing_boundary_regression():
     assert concurrency.search("<script defer>"), "bare-word defer regressed"
 
 
-def test_html_decorators_bare_boolean_attribute_regression():
-    """
-    Regression test for a real bug: `hidden`/`inert` are true HTML boolean
-    attributes, almost always written bare (`<div hidden>`) with no `=` at
-    all -- the old pattern required `[ \\t]*=` unconditionally after every
-    alternative in the group, so the dominant real-world bare form of these
-    two never matched (only `hidden=""`/`hidden="until-found"` would have).
-    Found while writing this test's own positive case, not pre-derived.
-    """
-    old_pattern = re.compile(
-        r"\b(?:class|style|hidden|inert|tabindex|draggable|spellcheck|dir|lang|translate)[ \t]*="
-        r'|hx-[a-z-]+="[^"]*"|x-[a-z-]+="[^"]*"|v-[a-z-]+="[^"]*"',
-        re.I,
-    )
-    assert not old_pattern.search("<div hidden>"), "sanity check: bug must reproduce for bare hidden"
-    assert not old_pattern.search("<div inert>"), "sanity check: bug must reproduce for bare inert"
-
+def test_html_decorators_counts_directives_not_ordinary_attributes():
+    """#12132: a framework directive annotates its element; `hidden`, `class=` and `style=` are the element's own content."""
     decorators = HTML_RULES["decorators"]
-    assert decorators.search("<div hidden>"), "bare hidden still didn't match"
-    assert decorators.search("<div inert>"), "bare inert still didn't match"
-    assert decorators.search('<div hidden="until-found">'), "explicit-value hidden form regressed"
-    assert decorators.search('<div class="x">'), "class=... (always requires a value) regressed"
-    assert not decorators.search("<div class>"), (
-        "bare class with no value incorrectly matched -- class always requires an explicit value in real markup"
-    )
+    for src in ('<div hx-get="/x">', "<div x-show='open'>", '<div v-model="a">', '<div data-hx-post="/x">'):
+        assert decorators.search(src), src
+    for src in (
+        "<div hidden>",
+        '<div hidden="until-found">',
+        "<div inert>",
+        '<div class="x">',
+        '<p lang="en" style="a:b">',
+    ):
+        assert not decorators.search(src), src
 
 
 def test_html_dependency_injection_trailing_boundary_regression():

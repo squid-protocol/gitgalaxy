@@ -1,4 +1,4 @@
-"""#12095: these cells stay `None`, because the language does not have the construct the family's contract names.
+"""#12095, #12132: these cells stay `None`, because the language does not have the construct the family's contract names.
 
 Each reason is beside the key in `language_standards/languages/<lang>.py`. A rule may come back only with a change
 to the family's contract (`gitgalaxy/standards/signal_contracts.py`), not because a pattern happens to match something.
@@ -10,15 +10,16 @@ from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 
 STATED_ABSENCES = {
     "closures": ["css", "html"],
-    "generics": ["c", "html", "perl", "ruby", "sqlite", "yacc"],
+    "generics": ["c", "html", "perl", "r", "ruby", "sqlite", "yacc"],
     "decorators": ["db2_sql", "ruby", "sqlite"],
-    "macros": ["dart", "hcl", "kotlin", "php", "ruby", "sqlite"],
+    "macros": ["dart", "hcl", "kotlin", "php", "r", "ruby", "sqlite"],
     "pointers": ["erlang", "livecode", "shell", "solidity"],
     "regex_execution": ["cobol", "solidity", "zig"],
-    "inline_asm": ["haskell"],
-    "encapsulation": ["hcl"],
-    "immutability_locks": ["elixir", "erlang", "hcl", "ocaml"],
-    "sync_locks": ["livecode"],
+    "inline_asm": ["haskell", "r"],
+    "encapsulation": ["hcl", "nim"],
+    "immutability_locks": ["elixir", "erlang", "hcl", "ocaml", "sqlite"],
+    "sync_locks": ["hcl", "livecode", "solidity"],
+    "dependency_injection": ["nim", "shell"],
 }
 
 

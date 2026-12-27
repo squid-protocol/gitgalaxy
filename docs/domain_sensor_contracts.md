@@ -185,6 +185,12 @@ batch's measurement record — these are the deltas against it:
   `decorators`; dart, hcl, kotlin, php, ruby and sqlite `macros`; erlang, livecode, shell and
   solidity `pointers`; cobol, solidity and zig `regex_execution`; haskell `inline_asm`. The
   reason is beside each key, and `test_stated_absence_cells_12095.py` pins them.
+  #12132 added r `inline_asm` (Rcpp compiles C++, a foreign-function bridge) and nim and shell `dependency_injection` (a
+  `concept` constrains a type; `command -v` looks up PATH and `${1:-x}` defaults an argument).
+- **Forms settled by #12131 / #12132** (`test_family_wrong_forms_12132.py`): a foreign-function *declaration* counts for
+  `ipc_rpc_bridges` where its calls read as ordinary application (haskell `foreign import`, Rcpp, Perl `Inline::C`); html
+  `decorators` counts a framework's directive, not an ordinary attribute;
+  Perl `tr///` is no regex and `split` is one.
 - **String/bare-word anchors** (#2899): fortran/scheme `scientific` call/head anchors,
   c `memory_alloc` call anchor, cpp `signal(`/`on(`/`callback(`, typescript `.emit(`,
   swift/perl `ssr_boundaries` type/call anchors, dart `ui_framework` exact case,
@@ -193,6 +199,17 @@ batch's measurement record — these are the deltas against it:
   (`detector.comment_analysis`), not a regex anchor — still open on #2898's margin;
   typescript `.emit(` is best-effort, the compiler's own `emit` calls remain
   by-name indistinguishable.
+- **Owner ruling, 2026-12-26 (#12132)**: Java's diamond `new ArrayList<>()` is not a `generics` site. The sentence counts
+  "the bracketed parameters", and an empty list names none. `List<String> xs = new ArrayList<>();` is one hit, the
+  declared type; `new ArrayList<String>()` still counts.
+- **Owner rulings, 2026-12-26 (#12170)**, applied in python, embedded_python, javascript, typescript, java, kotlin, go, rust,
+  csharp, cpp, c, ruby, php and swift:
+  - `listeners`: a shutdown or crash hook (`addShutdownHook`, `panic::set_hook`) is a site, like a signal handler. Waiting for a
+    file descriptor or socket to be ready (`epoll_ctl`, `kevent`, `selectors.register`, NIO `register`) is `events`'. Assigning a
+    handler property (`el.onclick = fn`) is a site, as C#'s `+=` is; assigning `null` is not.
+  - `test_skip`: a skip decided while the test runs (`pytest.skip()`, `t.Skip()`, `assumeTrue`) is a site. A
+    mock, stub, fake or spy is not: the test it serves still runs. Removed from the 19 languages that counted one.
+  - C++ `listeners` no longer reads a bare `handler`, `callback(` or `connect(a, b)`: a name, a call of the handler, a socket.
 
 ## Addendum: `auth_middleware` joins the family (#3004)
 

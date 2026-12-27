@@ -734,6 +734,25 @@ def submodule_declarations(content: str) -> set[str]:
     return {f"{m.group(1)}:{m.group(3)}" for m in _SUBMODULE_STATEMENT.finditer(content)}
 
 
+def unlit_haskell(content: str) -> str:
+    """#10715: a literate Haskell file's code -- `>` bird-track lines and `\\begin{code}` blocks -- with the
+    prose blanked and every line kept. A file with neither is returned as it is."""
+    lines: list[str] = []
+    in_block = marked = False
+    for line in content.split("\n"):
+        if line.startswith(("\\begin{code}", "\\end{code}")):
+            in_block, marked = line.startswith("\\begin"), True
+            lines.append("")
+        elif in_block:
+            lines.append(line)
+        elif line.startswith(">"):
+            marked = True
+            lines.append(" " + line[1:])
+        else:
+            lines.append("")
+    return "\n".join(lines) if marked else content
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -750,6 +769,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     language) does the same for a keyword in a string, heredoc, `%` literal or regex, on the RAW source (#10123).
     `module_path_segments_group` (Ruby `File.join`) holds a list of quoted segments of one local path.
     `import_script_dir_expression` (PHP `__DIR__ . '/x.php'`, #10716) reads a concatenation as one token.
+    `import_script_dir_groups` (PowerShell `Join-Path $PSScriptRoot 'x.ps1'`, #10716) names the groups holding a
+    literal path under the script's own directory.
     `imports_follow_macro_includes` (C family) reads `#include HDR` through this file's `#define HDR "x.h"`.
     """
     # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
@@ -792,6 +813,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     path_group = lang_def.get("module_path_capture_group")  # one group, or a tuple of them (#10126)
     path_groups = path_group if isinstance(path_group, tuple) else (path_group,) if path_group else ()
     script_dir = lang_def.get("import_script_dir_expression")
+    script_dir_groups = lang_def.get("import_script_dir_groups", ())
     list_group = lang_def.get("import_list_group")
     segments_group = lang_def.get("module_path_segments_group")
     # #4544: Rust `mod tests { use super::*; }` -- a `self::`/`super::` path inside an
@@ -831,6 +853,10 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             joined = posixpath.normpath("/".join(p for p in parts if p) or ".")
             if joined not in (".", "..") and not joined.endswith("/.."):  # a directory, not a file
                 tokens.add(joined if joined.startswith("../") else "./" + joined)
+            continue
+        under = next((match.group(g) for g in script_dir_groups if match.group(g)), None)
+        if under:
+            tokens.add("__DIR__/" + under.replace("\\", "/").lstrip("/"))
             continue
         if local_group and match.group(local_group):
             tokens.add("./" + match.group(local_group).strip())
@@ -917,13 +943,15 @@ def extract_import_libraries(import_regex: "re.Pattern[str]", content: str) -> d
 # #3788: a JS/TS namespace import binds an ALIAS to a whole module -- `import * as ns from "x"`,
 # `import ns = require("x")`, `const ns = require("x")` -- and `ns.f()` then calls that module's
 # `f`. The alias is rarely the file's name, so the call resolver needs alias -> specifier.
+# #11127: so does a dynamic `const ns = await import("x")`, when nothing is read off the awaited module.
 _NAMESPACE_IMPORT_LANGS = frozenset({"javascript", "typescript"})
 _NAMESPACE_IMPORT = re.compile(
     r"""(?:\bimport\s+(?:type\s+)?\*\s*as\s+([A-Za-z_$][\w$]*)\s+from"""
     r"""|\bimport\s+(?:type\s+)?([A-Za-z_$][\w$]*)\s*=\s*require\s*\("""
-    r"""|\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*require\s*\()"""
-    r"""\s*(['"])([^'"\n]{1,300})\4"""
+    r"""|\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:require|(await[ \t\n]{1,40}import))\s*\()"""
+    r"""\s*(['"])([^'"\n]{1,300})\5"""
 )
+_AWAIT_IMPORT_READ_ON = re.compile(r"\s{0,40},?\s{0,40}\)\s{0,40}[.\[(?]")
 
 
 # #10124: the other ways a JS/TS file binds a bare NAME to a module -- `import D, { a, b as c } from "x"` and
@@ -1019,12 +1047,98 @@ def _js_key_name(key: str) -> str:
     return key[1:-1] if len(key) > 2 and key[0] in "'\"" and key[-1] == key[0] else key
 
 
+# #11127: a module-level `const NAME[: T] =`, exported or not, and the start of a `new X(..)` value
+_JS_MODULE_CONST = re.compile(
+    r"^(export[ \t]{1,40})?const[ \t]{1,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40}(?::[^=\n]{0,200})?=(?![=>])[ \t]{0,40}",
+    re.M,
+)
+_JS_NEW_VALUE = re.compile(r"new[ \t]{1,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40}(?:<[^()\n]{0,200}>[ \t]{0,40})?\(")
+# #11127: `export default new X(..)` -- a default import is an instance of `X`
+_EXPORT_DEFAULT_NEW = re.compile(
+    r"^[ \t]{0,40}export[ \t]{1,40}default[ \t]{1,40}new[ \t]{1,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40}"
+    r"(?:<[^()\n]{0,200}>[ \t]{0,40})?\(",
+    re.M,
+)
+_JS_STATEMENT_END = re.compile(r"[ \t]{0,40}(?:;|(?=\r?$)(?!\s{0,40}[.(\[?|&+]))", re.M)
+_JS_AS_CONST = re.compile(r"\s{0,40}(?:as[ \t]{1,40}const\b)?")
+
+
+def _js_call_end(code: str, start: int) -> int | None:
+    """#11127: the index after the `)` that closes the call opened just before `start`, strings skipped."""
+    depth, i = 0, start
+    end = min(len(code), start + _JS_OBJECT_LIMIT)
+    while i < end:
+        ch = code[i]
+        if ch in "'\"`":
+            i += 1
+            while i < end and code[i] != ch:
+                i += 2 if code[i] == "\\" else 1
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if not depth:
+                return i + 1 if ch == ")" else None
+            depth -= 1
+        i += 1
+    return None
+
+
+def _js_member_instances(items: list[str], consts: dict[str, str]) -> dict[str, str]:
+    """#11127: `{key: X}` for an object literal's members holding `new X(..)`, written there or through a module
+    const (`consts`: name -> X); {} where a spread may replace one."""
+    out: dict[str, str] = {}
+    if any(i.strip().startswith("...") for i in items):
+        return out
+    for item in items:
+        key, colon, held = (part.strip() for part in item.partition(":"))
+        key = _js_key_name(key)
+        found = _JS_NEW_VALUE.match(held)
+        closed = _js_call_end(held, found.end()) if found else None
+        # the value is exactly the instance: `new X().build()` is something else
+        cls = consts.get(held if colon else key)
+        if found and closed is not None and _JS_AS_CONST.fullmatch(held, closed):
+            cls = found.group(1)
+        if cls and _JS_NAME.fullmatch(key):
+            out[key] = cls
+    return out
+
+
 def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[str, str]:
     """#11127: the export table entries of a JS/TS file: what an exported name stands for when it is not simply this
     file's declaration of that name. `imported` maps a local name to its `(exported name, specifier)` bindings."""
     out: dict[str, str] = {}
+    # #11127: the module-level consts holding `new X()`: themselves (`""`) or through an object member (`.key`)
+    held_by: dict[str, dict[str, str]] = {}
+    exported_as: list[tuple[str, str]] = []
+
+    def instance(path: str, cls: str) -> None:
+        """Export `path` (`plant.pump`) is an instance of `cls`: the table entry `plant.pump()` names the class."""
+        bindings = imported.get(cls, set())
+        if len(bindings) == 1:
+            origin, spec = next(iter(bindings))
+            out[f"{JS_EXPORT_FROM_PREFIX}{path}() {origin or '*'}"] = spec
+        elif re.search(r"(?<![\w$.])class[ \t]{1,40}" + re.escape(cls) + r"(?![\w$])", code):
+            out[f"{JS_EXPORT_LOCAL_PREFIX}{path}()"] = cls
+
+    def consts() -> dict[str, str]:
+        return {name: held[""] for name, held in held_by.items() if "" in held}
+
+    for m in _JS_MODULE_CONST.finditer(code):
+        members: dict[str, str] = {}
+        if code.startswith("{", m.end()):
+            literal = _js_member_instances(_js_object_items(code, m.end() + 1), consts())
+            members = {f".{key}": cls for key, cls in literal.items()}
+        elif value := _JS_NEW_VALUE.match(code, m.end()):
+            closed = _js_call_end(code, value.end())
+            if closed is not None and _JS_STATEMENT_END.match(code, closed):
+                members = {"": value.group(1)}
+        if members:
+            held_by[m.group(2)] = members
+            if m.group(1):
+                exported_as.append((m.group(2), m.group(2)))
 
     def add(exported: str, local: str) -> None:
+        exported_as.append((exported, local))
         bindings = imported.get(local, set())
         if len(bindings) == 1:  # `import { a } from "x"; export { a }` re-exports x's
             origin, spec = next(iter(bindings))
@@ -1048,6 +1162,10 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
         add("default", found_default.group(1))
     if found_default := _EXPORT_DEFAULT_DECL.search(code):
         add("default", found_default.group(1))
+    if found_default := _EXPORT_DEFAULT_NEW.search(code):
+        closed = _js_call_end(code, found_default.end())
+        if closed is not None and _JS_STATEMENT_END.match(code, closed):
+            instance("default", found_default.group(1))
 
     def require(exported: str, found: re.Match) -> None:
         """`exported` (`=`: the module itself) is the value of an inline `require`."""
@@ -1069,8 +1187,16 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
                     require(exported, value)
                 else:
                     add(exported, value.group("name"))
+        elif created := _JS_NEW_VALUE.match(code, m.end()):
+            closed = _js_call_end(code, created.end())
+            if closed is not None and _JS_STATEMENT_END.match(code, closed):
+                for exported in names:  # `module.exports = new X()` is the module itself
+                    instance("default" if exported == "=" else exported, created.group(1))
         elif "=" in names and code.startswith("{", m.end()):
-            for item in _js_object_items(code, m.end() + 1):
+            items = _js_object_items(code, m.end() + 1)
+            for key, cls in _js_member_instances(items, consts()).items():
+                instance(key, cls)
+            for item in items:
                 key, colon, held = (part.strip() for part in item.partition(":"))
                 held = held if colon else key
                 key = _js_key_name(key) if colon else key
@@ -1087,6 +1213,8 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
         items = [item.strip() for item in _js_object_items(code, found_default.end())]
         # `default.f` is no name an import can ask for, so a named import never reads it; a spread may replace any
         # member, so a literal with one says nothing
+        for key, cls in _js_member_instances(items, consts()).items():
+            instance(f"default.{key}", cls)
         for item in () if any(i.startswith("...") for i in items) else items:
             key, colon, held = (part.strip() for part in item.partition(":"))
             key, held = (_js_key_name(key), held) if colon else (key, key)
@@ -1098,6 +1226,10 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
                 add(f"default.{key}", held)
     for m in _TS_EXPORT_ASSIGN.finditer(code):
         add("=", m.group(1))  # the module itself is this value
+    for exported, local in exported_as:
+        for member, cls in held_by.get(local, {}).items():
+            if exported != "=":
+                instance(exported + member, cls)
     if _STAR_EXPORT.search(code):  # an own export shadows the star's same name
         for m in _JS_EXPORT_DECL.finditer(code):
             out[JS_EXPORT_LOCAL_PREFIX + m.group(1)] = m.group(1)
@@ -1461,7 +1593,9 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     clash: set[str] = set()
     for m in _NAMESPACE_IMPORT.finditer(code):
         alias = m.group(1) or m.group(2) or m.group(3)
-        spec = m.group(5)
+        spec = m.group(6)
+        if m.group(4) and _AWAIT_IMPORT_READ_ON.match(code, m.end()):
+            continue  # `await import("x").then(..)` binds what that returns, not the module
         if found.setdefault(alias, spec) != spec:
             clash.add(alias)
     out = {a: sp for a, sp in found.items() if a not in clash}
@@ -2134,6 +2268,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     import_source = content_buffer if use_raw_imports else refraction.get("code_stream", content_buffer)
                     if lang_id in _NAMESPACE_IMPORT_LANGS:  # #10124: JS / TS import text in a literal is no import
                         import_source = blank_import_text(cast(str, import_source))
+                    if rel_path.lower().endswith(lang_defs.get(lang_id, {}).get("import_literate_extensions", ())):
+                        import_source = unlit_haskell(cast(str, import_source))
                     raw_imports.update(
                         extract_raw_imports(import_regex, cast(str, import_source), lang_defs.get(lang_id, {}))
                     )
@@ -2977,7 +3113,9 @@ class Orchestrator:
             # #3333: imports first, then the call resolver (which scopes calls
             # through them), then every graph metric over imports + confident
             # cross-file calls.
-            import_edges = self.network_sensor.resolve_import_edges(self.parsed_files)
+            import_edges = self.network_sensor.resolve_import_edges(
+                self.parsed_files, unscanned=[u["path"] for u in self.unparsable_files]
+            )
             self._resolve_function_calls()
             self.parsed_files, network_macro = self.network_sensor.build_dependency_graph(
                 self.parsed_files, confident_file_pairs(self.fcall_sites), import_edges, self.invocation_edges
@@ -5222,7 +5360,9 @@ class Orchestrator:
 
             # Re-map the directed graph because nodes/edges have mutated (#3333:
             # imports, then calls, then metrics over both -- as a full scan does).
-            import_edges = self.network_sensor.resolve_import_edges(self.parsed_files)
+            import_edges = self.network_sensor.resolve_import_edges(
+                self.parsed_files, unscanned=[u["path"] for u in self.unparsable_files]
+            )
             self._resolve_function_calls()
             self.parsed_files, network_macro = self.network_sensor.build_dependency_graph(
                 self.parsed_files, confident_file_pairs(self.fcall_sites), import_edges, self.invocation_edges

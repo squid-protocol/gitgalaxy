@@ -123,9 +123,14 @@ fix leaves the mechanism tested in the forms real code uses most.
 - `shape` must be a key the miner reports for that case's own files; an identifier passed as an argument adds
   `+name-argument`, so use literals when the shape does not name it (#10499, #10559, #10833).
 - A new catalog needs a string, comment and name decoy for each edge kind (#10870).
+- A `catalog.toml` `expect` (and `observed`) entry is a string, `"a.ext -> b.ext"`: a `[from, to]` pair fails the case
+  (#12269).
 - The case must give the engine something to draw: a REXX call sits inside a labelled routine (a main-level decoy
   passes vacuously, #10750); a Batch label needs a caller to count as a unit (#10827); a Haskell caller needs a
   signature with an arrow or `IO` (#10579); a C-family `.h` needs a `.c` file too, or no include edge is drawn (#10857).
+  A JavaScript function on the same line as its object's `{` is detected only for a literal bound to a name or
+  property (`const api = {`, `exports.math = {`), `export default {`, and literals nested in them. In a call argument or
+  returned literal it is not, so a "draws nothing" case passes vacuously: add a positive control (#12250, #12263).
 - SQL call labels drop the schema (`CALL S1.P2` is labelled `b.sql:P2`) (#10790).
 - On a loaded box, narrow `test_shape` with `-k "not test_shape or <CODE>"`: the all-language run can pass 20 minutes
   (#10839).
@@ -147,6 +152,28 @@ fix leaves the mechanism tested in the forms real code uses most.
   #10544); PowerShell loses following lines on a bare forward-slash path (#10490); Tcl parses braced data and `switch`
   patterns as commands and swallows the command after `;` (#10537); Erlang keeps `-ifdef` / `-endif` as siblings of the
   forms between them (#10589); `scss` turns `@use "x" with (...)` into an ERROR (blank the block, same length, #10808).
+
+- A fixture under a directory named `freetype/` or `vendor/` is vendored and never scanned: the edge never appears
+  (#11793, #12015).
+- `graph_shapes.py <lang>` does not check a catalog case's `shape`; run `test_graph_shapes.py` after adding one, with
+  `-k "CALL-JS or CALL-TS or IMP-JS or IMP-TS"` rather than `-k "JS or TS"` (matches far more, over 10 min) (#11889,
+  #11917).
+- A receiver-typing fixture puts the namesake distractor in a file sorting before the right one (`motor.rs` before
+  `pump.rs`), or a wrong name-only link passes (#11940).
+- A Zig call through an import const links only when the const is named like its file (CALL-ZIG-048): name fixtures so
+  (#12025).
+- A resolved import never reaches `edge_data` if the statistical auditor excluded the target: check `excluded_artifacts`
+  before debugging the resolver (#11978).
+- A dotted import can name a repo file under a device's install path (`lib.logging`): check every part before calling a
+  module outside (#11853).
+- A call-pair count can move with no edge added (a self-recursion reading turns external once the receiver is known
+  outside): diff `fcall_rate_data` / `fcall_external` / `fcall_data` from two `--db-only` scans (#11866).
+- `call_graph_accuracy.py` has no `--lang` option (#11886).
+- The selfscan venv's parser pack is older than the CI pin and reports false Zig / Fortran / Tcl / Rust-import failures
+  and doom-rosetta callgraph drift: `pip install --target <scratch>/pack -r ci/requirements/treesitter.txt` and put it
+  first on `PYTHONPATH` (#11886, #12086).
+- `pr_gates.py` overwrites `PYTHONPATH`, so that `--target` pack has no effect there: use a scratch venv whose `.pth`
+  puts the pinned pack first (#12015).
 
 ## Filing
 

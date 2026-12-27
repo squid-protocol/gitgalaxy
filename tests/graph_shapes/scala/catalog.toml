@@ -274,3 +274,93 @@ status = "supported"
 expect = []
 [case.files]
 "Main.scala" = "class Main {\n  def helper(f: Int => Int): Int = f(1)\n  def go(): Int = {\n    val h = this.helper _\n    this.toString\n\n    { 1 }\n  }\n}\n"
+
+[[case]]
+id = "IMP-SCA-010"
+kind = "import"
+title = "class in a directory unlike its package"
+shape = "import:import"
+status = "supported"
+expect = ["app/Main.scala -> src/Stuff.scala"]
+[case.files]
+"app/Main.scala" = "package app\nimport util.Helper\nclass Main\n"
+"src/Stuff.scala" = "package util\n\nclass Helper\n"
+
+[[case]]
+id = "IMP-SCA-011"
+kind = "import"
+title = "object member in a directory unlike its package"
+shape = "import:import"
+status = "supported"
+expect = ["app/Main.scala -> src/Stuff.scala"]
+[case.files]
+"app/Main.scala" = "package app\nimport util.Helper.run\nclass Main\n"
+"src/Stuff.scala" = "package util\n\nobject Helper {\n  def run(): Int = 1\n}\n"
+
+[[case]]
+id = "IMP-SCA-012"
+kind = "import"
+title = "top-level val"
+shape = "import:import"
+status = "supported"
+expect = ["app/Main.scala -> src/Stuff.scala"]
+[case.files]
+"app/Main.scala" = "package app\nimport util.limit\nclass Main\n"
+"src/Stuff.scala" = "package util\n\nval limit: Int = 3\n"
+
+[[case]]
+id = "IMP-SCA-013"
+kind = "import"
+title = "top-level type alias"
+shape = "import:import"
+status = "supported"
+expect = ["app/Main.scala -> util/Stuff.scala"]
+[case.files]
+"app/Main.scala" = "package app\nimport util.Id\nclass Main\n"
+"util/Stuff.scala" = "package util\n\nopaque type Id = Int\n"
+
+[[case]]
+id = "IMP-SCA-014"
+kind = "import"
+title = "Scala 3 enum with an indented body"
+shape = "import:import"
+status = "supported"
+expect = ["app/Main.scala -> src/Stuff.scala"]
+[case.files]
+"app/Main.scala" = "package app\nimport util.Color\nclass Main\n"
+"src/Stuff.scala" = "package util\n\nenum Color:\n  case Red\n"
+
+[[case]]
+id = "IMP-SCA-015"
+kind = "import"
+title = "one-line extension method"
+shape = "import:import"
+status = "supported"
+expect = ["app/Main.scala -> src/Stuff.scala"]
+[case.files]
+"app/Main.scala" = "package app\nimport util.shout\nclass Main\n"
+"src/Stuff.scala" = "package util\n\nextension (s: String) def shout: String = s\n"
+
+[[case]]
+id = "IMP-SCA-016"
+kind = "import"
+title = "a class method is not an importable top-level name"
+shape = "import:import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.scala" = "package app\nimport util.run\nclass Main\n"
+"src/Stuff.scala" = "package util\n\nclass Helper {\n  def run(): Int = 1\n}\n"
+
+[[case]]
+id = "IMP-SCA-017"
+kind = "import"
+title = "a private top-level val is not importable"
+shape = "import:import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app/Main.scala" = "package app\nimport util.limit\nclass Main\n"
+"src/Stuff.scala" = "package util\n\nprivate val limit = 3\n"

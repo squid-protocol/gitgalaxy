@@ -1,5 +1,6 @@
 """#11689: under ``--idiomatic`` an ordering against a literal, SPACES, LOW-VALUES, ZEROS or another PIC X item is
-``compareUnsigned`` of the bytes, and a literal longer than its item only by spaces is still an ``equals``. So is a comparison with a lifted ``PIC X`` item of one width."""
+``compareUnsigned`` of the bytes, and a literal longer than its item only by spaces is still an ``equals``. So is a comparison with a lifted ``PIC X`` item of one width. (In)equality
+with a ``Cobol.hex`` constant of the operand's width is ``Arrays.equals`` of the bytes."""
 
 from __future__ import annotations
 
@@ -9,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from gitgalaxy.tools.cobol_to_java.det import gen as G
 from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
 from gitgalaxy.tools.cobol_to_java.det import program as P
 
@@ -107,6 +109,62 @@ def test_a_literal_longer_only_by_spaces_is_equals() -> None:
     assert IDIOM.plain_literal_equality(before) == (after, 1)
 
 
+def _equality(expr: str) -> tuple[str, int]:
+    out, count = IDIOM.plain_literal_equality(f"{DECLS}        if ({expr}) {{\n")
+    return out.removeprefix(f"{DECLS}        if (").removesuffix(") {\n"), count
+
+
+def _hex(data: bytes) -> str:
+    return G.Gen.hex_text(data)
+
+
+@pytest.mark.parametrize(("op", "negation"), [("==", ""), ("!=", "!")])
+@pytest.mark.parametrize(
+    ("operand", "width"),
+    [
+        ("f1_A", 4),
+        ("f2_N", 4),
+        ("pack_f3_G()", 4),
+        ("f6_B", 1),
+        ("f1_A.at(i, 4)", 4),
+        ("f7_L.ref(3, Integer.valueOf(1))", 1),
+    ],
+)
+def test_equality_with_a_hex_constant_compares_the_bytes(operand: str, width: int, op: str, negation: str) -> None:
+    constant = _hex(b"\x00\x03\xc9Y"[:width])
+    assert _equality(f"Cobol.compare({operand}, {constant}, CS) {op} 0") == (
+        f"{negation}java.util.Arrays.equals({operand}.raw(), {constant}.getBytes(CS))",
+        1,
+    )
+
+
+# quote, backslash, an octal escape before a digit, control bytes, both ends of the range
+@pytest.mark.parametrize("data", [b'"\\"\\', b"\x001\n7", b"\x00\x7f\x80\xff", b"\\000", b"a, )"])
+def test_hex_escapes_count_one_byte_each(data: bytes) -> None:
+    out, count = _equality(f"Cobol.compare(f1_A, {_hex(data)}, CS) == 0")
+    assert (count, out.startswith("java.util.Arrays.equals(f1_A.raw(), ")) == (1, True)
+
+
+@pytest.mark.parametrize(
+    "expr",
+    [
+        f"Cobol.compare(f1_A, {_hex(b'abc')}, CS) == 0",  # shorter: space-padded by the runtime
+        f"Cobol.compare(f1_A, {_hex(b'abcde')}, CS) == 0",  # longer
+        f"Cobol.compare(f9_X, {_hex(b'abcd')}, CS) == 0",  # no declaration seen
+        f"Cobol.compare(f1_A, {_hex(b'abcd')}, CS, COLLATING) == 0",
+        f"Cobol.compare(f1_A, {_hex(b'abcd')}, CS) > 0",  # an ordering
+        f"Cobol.compare(f1_A, {G.Gen.hex_text(b'ab', pad=2)}, CS) == 0",  # not the constant alone
+    ],
+)
+def test_other_hex_comparisons_keep_the_runtime(expr: str) -> None:
+    assert _equality(expr) == (expr, 0)
+
+
+def test_a_commented_hex_equality_is_kept() -> None:
+    comment = f"{DECLS}        // Cobol.compare(f1_A, {_hex(b'abcd')}, CS) == 0\n"
+    assert IDIOM.plain_literal_equality(comment) == (comment, 0)
+
+
 LIFTED = """    private String s4_A;  // WS-A PIC X(4)
     private String s4_B;  // WS-B PIC XXXX
     private String s2_C;  // WS-C PIC X(02)
@@ -120,6 +178,13 @@ def _lifted(expr: str) -> tuple[str, int]:
     java = f"{DECLS}{LIFTED}        if ({expr}) {{\n"
     out, count = IDIOM.plain_lifted_compare(java, IDIOM.lifted_text_widths(java))
     return out.removeprefix(f"{DECLS}{LIFTED}        if (").removesuffix(") {\n"), count
+
+
+def test_a_lifted_item_equals_a_hex_constant_of_its_width() -> None:
+    constant = _hex(b"\x00\x03\xc9Y")
+    assert _lifted(f"Cobol.compareText(s4_A, {constant}, CS) != 0") == (f"!s4_A.equals({constant})", 1)
+    short = f"Cobol.compareText(s2_C, {constant}, CS) == 0"
+    assert _lifted(short) == (short, 0)
 
 
 def test_only_a_pic_x_string_has_a_width() -> None:
@@ -160,7 +225,7 @@ def test_a_comparison_with_a_lifted_item_is_plain(before: str, after: str) -> No
         "Cobol.compareText(s4_A, s4_D, CS) == 0",  # not PIC X
         "Cobol.compareText(s4_A, s4_E, CS) == 0",  # a name with two types
         "Cobol.compareText(s4_A, s9_X, CS) == 0",  # no declaration seen
-        "Cobol.compareText(Funcs.trim(s4_A), s4_B, CS) == 0",  # a function's result
+        "Cobol.compareText(Funcs.reverse(s4_A), s4_B, CS) == 0",  # a function's result
         "Cobol.compareText(s4_A, s4_B, CS, COLLATING) == 0",
         "Cobol.compare(f1_A, s4_A, CS, COLLATING) >= 0",
         "Cobol.compare(f1_A, s2_C, CS) >= 0",  # unequal widths
@@ -189,6 +254,28 @@ def test_other_lifted_comparisons_keep_the_runtime(expr: str) -> None:
         ),
         ('Cobol.compareText(Funcs.trim(s4_A), "Y") == 0', 'Funcs.trim(s4_A).equals("Y")'),
         ('Cobol.compareText(Funcs.upperCase(s4_A), "Y") == 0', 'Funcs.upperCase(s4_A).equals("Y   ")'),
+        # one width against a trimmed text, either order
+        ("Cobol.compareText(Funcs.trim(s4_A), s4_B, CS) == 0", 'String.format("%-4s", Funcs.trim(s4_A)).equals(s4_B)'),
+        (
+            "Cobol.compareText(s2_C, Funcs.trim(Cobol.text(f1_A, CS)), CS) == 0",
+            's2_C.equals(String.format("%-2s", Funcs.trim(Cobol.text(f1_A, CS))))',
+        ),
+        (
+            "Cobol.compareText(Funcs.trim(s2_C), s4_A, CS) != 0",
+            '!String.format("%-4s", Funcs.trim(s2_C)).equals(s4_A)',
+        ),
+        (
+            "Cobol.compareText(Cobol.text(f6_B, CS), Funcs.upperCase(Funcs.trim(s4_A))) != 0",
+            '!Cobol.text(f6_B, CS).equals(String.format("%-1s", Funcs.upperCase(Funcs.trim(s4_A))))',
+        ),
+        (
+            "Cobol.compareText(Funcs.trim(s4_A), Cobol.text(pack_f3_G(), CS)) == 0",
+            'String.format("%-4s", Funcs.trim(s4_A)).equals(Cobol.text(pack_f3_G(), CS))',
+        ),
+        (
+            "Cobol.compareText(Funcs.lowerCase(s4_A), Funcs.trim(s4_B)) == 0",
+            'Funcs.lowerCase(s4_A).equals(String.format("%-4s", Funcs.trim(s4_B)))',
+        ),
     ],
 )
 def test_equality_of_function_results_is_plain(before: str, after: str) -> None:
@@ -198,7 +285,9 @@ def test_equality_of_function_results_is_plain(before: str, after: str) -> None:
 @pytest.mark.parametrize(
     "expr",
     [
-        "Cobol.compareText(Cobol.text(f1_A, CS), Funcs.trim(s4_A)) == 0",  # a fixed width against a trimmed one
+        "Cobol.compareText(Cobol.text(f1_A, CS), Funcs.trimLeading(s4_A)) == 0",  # may end in spaces
+        "Cobol.compareText(s9_X, Funcs.trim(s4_A)) == 0",  # no width for the other side
+        "Cobol.compareText(Funcs.trim(s4_A), s4_B, CS, COLLATING) == 0",
         "Cobol.compareText(Funcs.upperCase(s4_A), Funcs.upperCase(s2_C)) == 0",  # unequal widths
         "Cobol.compareText(Funcs.trimLeading(s4_A), Funcs.trimLeading(s4_B)) == 0",  # may end in spaces
         'Cobol.compareText(Funcs.trim(s4_A), "Y ") == 0',  # a literal ending in a space
@@ -320,6 +409,23 @@ public class Diff {
                     }
                 }
             }
+            // a hexadecimal constant: every one-byte change from it (UTF-8 takes only the bytes it decodes)
+            for (String latin1 : name.equals("UTF-8") ? new String[] {"\\000\\003Y"}
+                    : new String[] {"\\000\\003Y", "\\000\\177\\377"}) {
+                String hex = Cobol.hex(latin1, cs);
+                for (Field v : views) {
+                    for (int at = 0; at < s.bytes.length; at++) {
+                        for (int b = 0; b < 256; b++) {
+                            Arrays.fill(s.bytes, (byte) 0);
+                            System.arraycopy(hex.getBytes(cs), 0, s.bytes, v.offset(), 3);
+                            s.bytes[at] = (byte) b;
+                            if ((Cobol.compare(v, hex, cs) == 0) != Arrays.equals(v.raw(), hex.getBytes(cs))) {
+                                throw new AssertionError(name + " hex byte " + b + " at " + at);
+                            }
+                        }
+                    }
+                }
+            }
             // two PIC X items, and ZEROS on one
             Field a = Field.alphanumeric(s, 0, 3, false);
             for (int at = 0; at < 3; at++) {
@@ -366,6 +472,15 @@ public class Diff {
                     String ty = Funcs.upperCase(Funcs.trim(y));
                     if ((Cobol.compareText(tx, ty) == 0) != tx.equals(ty)) {
                         throw new AssertionError(name + " trimmed " + x + "|" + y);
+                    }
+                    // one width against a trimmed text, the longer one included
+                    for (String raw : new String[] {y, " " + y + " ", y + "\t", y + y}) {
+                        String t2 = Funcs.trim(raw);
+                        boolean now = x.equals(String.format("%-" + Math.max(x.length(), 1) + "s", t2));
+                        if (!x.isEmpty() && ((Cobol.compareText(x, t2) == 0) != now
+                                || (Cobol.compareText(x, t2, cs) == 0) != now)) {
+                            throw new AssertionError(name + " width/trimmed " + x + "|" + raw);
+                        }
                     }
                     if (x.length() == y.length() && (Cobol.compareText(Funcs.upperCase(x), Funcs.upperCase(y)) == 0)
                             != Funcs.upperCase(x).equals(Funcs.upperCase(y))) {

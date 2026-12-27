@@ -11,7 +11,7 @@
 from typing import Any
 
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
-from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
+from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
 from .._shared_patterns import (
     CALLS_OUT_RUBY,
@@ -250,6 +250,7 @@ DEFINITION: dict[str, Any] = {
         # (one spanned three lines in the crucible); Process.kill and %x() join (C1a/C1b).
         "high_risk_execution": re.compile(
             r"\b(abort|exit|system|exec|spawn|fork|Process\.kill)\b|(?<!\$)`[^`\n]+`|IO\.popen|%x[\[({]"
+            r"|\bOpen3\.\w+|\bPTY\.spawn\b|(?:(?<![\w.:])|\bKernel\.)syscall\b(?=[ \t]*[(\d])|\bFiddle(?:\.dlopen\b|::Handle\.new\b|::dlopen\b)|\.(?:drop_database|flushall|flushdb)\b"
         ),
         # 9. io (I/O & Network Boundaries)
         # #9331 (family validity, cause: the rule counts another construct): the bare words `find|where|create|update|destroy`
@@ -387,7 +388,12 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
-        "concurrency": re.compile(r"\b(Thread|Mutex|Monitor|ConditionVariable|Ractor|Fiber|Async|await|Concurrent)\b"),
+        "concurrency": re.compile(  # #12170: starting, scheduling or awaiting work. `Mutex`, `Monitor` and `ConditionVariable` are `sync_locks`'.
+            r"\bThread\.(?:new|start|fork)\b|\bRactor\.new\b|\bFiber\.(?:new|schedule)\b|\bAsync[ \t]*(?:\(|\{|do\b)|\.await\b"
+            r"|\bConcurrent::(?:Future|Promises?|ScheduledTask|TimerTask|dataflow)\b|\bParallel\.(?:each|map|flat_map|each_with_index)\b"
+            r"|\.perform_(?:later|async|in|at)\b|(?:[eE]xecutor|[pP]ool)\w{0,20}\.post\b|\.each[ \t]*\([ \t]*&:join\b"
+            r"|(?:(?:[tT]hread|[wW]orker)\w{0,20}|\b(?:t|th|thr)\d?)\.join\b(?![ \t]*\(|[ \t]+['\"\d])"
+        ),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
             r"\b(ActionView|render|render_to_string|ViewComponent::Base|Phlex::HTML|form_with|form_for|link_to|stylesheet_link_tag|Turbo|Stimulus|Hotwire)\b|<%|%>"
@@ -427,6 +433,11 @@ DEFINITION: dict[str, Any] = {
         "reflection_metaprogramming": re.compile(
             r"\b(?:method_missing|define_method|const_missing|included|extended|prepended|class\s*<<\s*self)\b"
             r"|respond_to_missing\?"
+            # #12131: a class-body call that generates methods
+            r"|^[ \t]*(?:attr_(?:accessor|reader|writer)|delegate|def_(?:instance_)?delegators?)\b[ \t]*+(?:\([ \t]*+)?[:*\"']"
+            r"|\.(?:const_get|const_set|const_defined\?|const_source_location|instance_variable_get|instance_variables|instance_variable_defined\?|class_variable_(?:get|set)|respond_to\?|instance_methods?|public_methods?|public_instance_methods?"
+            r"|private_methods|singleton_methods?|singleton_class|define_singleton_method|(?:public_|private_|instance_)?method_defined\?|remove_method|undef_method|remove_const|alias_method|ancestors|methods)(?!\w)|\.method[ \t]*\(|\bObjectSpace\.each_object\b|(?<![\w.])(?:alias_method|undef_method|remove_method|respond_to\?)(?!\w)",
+            re.M,
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(
@@ -556,29 +567,40 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(mutex|lock|synchronized|Semaphore|Monitor|Atomic["
-            + CAPITAL
-            + r"]["
-            + ID_CONTINUE
-            + r"]*)(?!["
-            + ID_CONTINUE
-            + r"])",
-            re.I,
+            # #12170: the lock calls and regions, written without parens; `Mutex.new`, `require 'monitor'` and a variable named `lock` are not
+            # sites (owner ruling 2026-12-26). `.signal` / `.wait` / `.broadcast` have other meanings, so they need a condition's name.
+            r"\.[ \t]*(?:synchronize|mon_synchronize|mon_enter|mon_try_enter|mon_exit|lock!?|unlock|try_lock|with_lock|with_(?:read|write)_lock|(?:acquire|release)_(?:read|write)_lock"
+            r"|try_acquire|acquire|flock|compare_and_set)(?![\w?!]|[ \t]*=[^=])|(?<![\w.:])synchronize[ \t]*(?:do\b|\{)|(?<![\w.:@])lock!"
+            r"|(?:cv|[cC]ond(?:ition)?|[cC]ondvar|[lL]atch|[bB]arrier|[eE]vent|[sS]em(?:aphore)?)\w{0,40}\.[ \t]*(?:wait|signal|broadcast|release|count_down)(?![\w?!])"
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\b(freeze|frozen_string_literal|immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(close|GC\.start|dispose|shutdown|cleanup)\b\s*\("),
+        "cleanup": re.compile(
+            # #12170: Ruby calls need no parens (`file.close`), so a method call counts by its dot. `File.open(p) do |f|` and its kin, and a line
+            # holding `ensure`, open a teardown region; the block form is one site. `closed?` and `x.close = v` are neither.
+            r"(?<!def )(?<!def self\.)\b(?:close|dispose|shutdown|cleanup)\b\s*\(|\bGC\.start\b|http\.finish\b(?!\?)"
+            r"|(?<!def self)\.[ \t]*(?:close|close!|close_read|close_write|shutdown|disconnect!?|unlink|dispose|rmtree)(?![\w?(]|[ \t]*=[^=])"
+            r"|\bFile\.(?:delete|unlink)\b|\bFileUtils\.(?:rm|remove)\w*|\bDir\.(?:rmdir|delete|unlink|mktmpdir)\b|\bTempfile\.create\b"
+            r"|\b(?:[A-Z][\w:]{0,60}\.(?:open|popen)|Net::\w{1,20}\.start|(?<![\w.:])open)\b(?:(?!\)\.)[^\n{|]){0,200}?(?:\bdo|\{)[ \t]*\|"
+            r"|^[ \t]*ensure[ \t]*(?:;|$)|(?:[tT]imer|[sS]ubscription)\w{0,40}&?\.[ \t]*(?:cancel|unsubscribe)\b",
+            re.M,
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Visibility modifiers in Ruby.
         "encapsulation": re.compile(r"\b(private|protected)\b"),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\.subscribe\(|\.on\(|\baddEventListener\b"),
+        "listeners": re.compile(
+            r"\.subscribe\(|\.on\(|\baddEventListener\b"
+            + r"|\bSignal\.trap\b|(?<![\w.:])trap[ \t]*(?:\([ \t]*)?['\":]|\bat_exit\b|\.add_observer\b|\.psubscribe\b|(?<!def )\bstream_(?:from|for)\b"
+            r"|\bListen\.to\b"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # #11121: the other disabled-group and pending forms (`xcontext`, `xspecify`, `pending "x"`, test-unit's `omit "x"`)
         "test_skip": re.compile(
-            r"\b(?:skip|xit|xdescribe|mock|stub|double)\b|\b(?:xcontext|xspecify|xscenario|xfeature)\b"
+            r"\b(?:skip|xit|xdescribe)\b|\b(?:xcontext|xspecify|xscenario|xfeature)\b"
             r"|\b(?:pending|omit)(?:[ \t]+['\"]|[ \t]*\(|[ \t]+do\b)"
+            + r"|\bomit_(?:if|unless)\b|\bskip_(?:if|unless)\b"
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Ruby Specifics) ---
         # auth_middleware (#3004): devise's filter registration and session query,

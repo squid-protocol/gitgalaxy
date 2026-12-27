@@ -199,7 +199,15 @@ DEFINITION: dict[str, Any] = {
             # a statement, and `++`/`--` must touch an operand (a run of dashes inside a
             # string literal is not an increment).
             # `payable(x)` is a cast (corollary 3); `.push(`/`.pop(` write a storage array.
-            r"(?:^|[;{}(),])[ \t]*\**[A-Za-z_]\w*(?:(?:\.|->)[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            # Line anchors are spelled as lookarounds, `(?<![^\n])` for a line start and `(?![^\n])`
+            # for a line end: CodeQL reads `^` / `$` in this pattern as unmatchable.
+            r"(?:(?<![^\n])|[;{}(),])[ \t]*\**[A-Za-z_]\w*(?:(?:\.|->)[A-Za-z_]\w*|\[[^\]\n]{0,80}\]|\([^()\n]{0,80}\)\.[A-Za-z_]\w*)*"
+            r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*(?![^\n]))"
+            # A tuple assignment, `(a, , b) = f()`: a tuple of declarations has a type before each name.
+            r"|(?:(?<![^\n])|[;{}])[ \t]*\([ \t]*(?:(?:[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*[ \t]*)?,[ \t]*){0,8}"
+            r"(?:[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[[^\]\n]{0,80}\])*[ \t]*)?\)[ \t]*=(?![=>])"
+            # Yul (`assembly`): `x := y` and `a, b := f()` write; `let x := y` declares.
+            r"|(?:(?<![^\n])|[{}])[ \t]*(?:[A-Za-z_][\w.]*[ \t]*,[ \t]*){0,8}[A-Za-z_][\w.]*[ \t]*:="
             r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_(*]"
             r"|\.(?:push|pop)\s*\(",
             re.M,
@@ -312,7 +320,8 @@ DEFINITION: dict[str, Any] = {
         # 36. memory_alloc: Explicit heap generation inside arrays or structs.
         "memory_alloc": re.compile(r"\b(new)\b"),
         # 37. inline_asm: Bare Metal Yul integration.
-        "inline_asm": re.compile(r"\bassembly\s*\{"),
+        # #12132: with its flags `("memory-safe")` or dialect `"evmasm"`.
+        "inline_asm": re.compile(r"\bassembly\s*+(?:\([^()\n]{0,80}\)\s*+|\"[^\"\n]{0,40}\"\s*+)?\{"),
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry: Professional diagnostics. (Hardhat console logging).
         "telemetry": re.compile(r"\b(console\.log[a-zA-Z0-9_]*)\b"),
@@ -326,8 +335,9 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": None,
         # 43. bitwise_ops (Bitwise Operations) Bitwise operations for gas optimization.
         "bitwise_ops": re.compile(r"<<|>>|\^|~|(?<!&)&(?!&)|(?<!\|)\|(?!\|)"),
-        # 44. sync_locks (Resource Management & Stability) Native Reentrancy guards.
-        "sync_locks": re.compile(r"\b(nonReentrant)\b"),
+        # 44. sync_locks (Resource Management & Stability)
+        # #12132: the EVM runs one thread; `nonReentrant` refuses a re-entrant call and is `safety`'s. Stated absence.
+        "sync_locks": None,
         # 45. immutability_locks (Immutability (const/readonly/final)) Gas-saving immutability constraints.
         "immutability_locks": re.compile(
             r"\b(constant|immutable)\b"

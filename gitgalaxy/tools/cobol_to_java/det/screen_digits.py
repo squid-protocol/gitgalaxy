@@ -1,4 +1,5 @@
-"""#10822: which MOVEs into an unsigned integer certainly take digits, because a class test guarded them.
+"""#10822: which MOVEs of text into an unsigned integer certainly take digits: a class test guarded them, or
+digit_flow's own facts show them (FUNCTION CURRENT-DATE, EXEC CICS FORMATTIME, a copy of digits).
 
 A screen field is `PIC X`; a program tests it `IF x NOT NUMERIC`, fails through a flag, and moves it into a `PIC 9` item
 only while the flag says all was well. `digit_flow`'s walk is run here with two more kinds of fact:
@@ -239,6 +240,12 @@ def _whole_number(flow: F._Flow, it: Any, size: int) -> bool:
     return flow.digit_item(it) and not it.scale and not it.p_scaled and it.size >= size
 
 
+def _text(item: Any, ref: E.Ref) -> bool:
+    """Whether a MOVE of `ref` sends it as alphanumeric text: a PIC X item, or a part of a group. A whole group is
+    copied byte for byte into the receiver, which a number's store does not do."""
+    return item.category == "ALPHANUMERIC" or (item.category == "GROUP" and ref.refmod is not None)
+
+
 def _tests(s: Any) -> list:
     """The conditions an IF, or an EVALUATE TRUE, branches on."""
     if s.kind == "IF":
@@ -273,7 +280,7 @@ def screen_moves(proc: Any, records: list) -> set[int]:
                 continue
             source = probe.span(s.data["from"])
             targets = [probe.span(ref) for ref in s.data["to"]]
-            if source is None or source[0].category != "ALPHANUMERIC":
+            if source is None or not _text(source[0], s.data["from"]):
                 continue
             size = len(source[1])
             spans = [t for t in targets if t is not None]

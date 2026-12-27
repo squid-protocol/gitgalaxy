@@ -753,12 +753,89 @@ def _dart_test_sites(body, file: _DartTestFile) -> list[str]:
     return sites
 
 
+# #11125: `state_mutation`. The writes of the contract: an assignment (any operator, destructuring and cascade ones too),
+# `++` / `--`, an in-place collection mutator called on a receiver, and the framework write calls the contract names for Dart.
+_DART_MUTATORS = frozenset(
+    [
+        "add",
+        "addAll",
+        "addEntries",
+        "addFirst",
+        "addLast",
+        "insert",
+        "insertAll",
+        "remove",
+        "removeAll",
+        "removeAt",
+        "removeFirst",
+        "removeLast",
+        "removeWhere",
+        "removeRange",
+        "retainAll",
+        "retainWhere",
+        "setAll",
+        "setRange",
+        "fillRange",
+        "clear",
+        "update",
+        "updateAll",
+        "putIfAbsent",
+        "sort",
+        "shuffle",
+    ]
+)
+_DART_NOTIFIERS = frozenset({"setState", "notifyListeners", "markNeedsBuild"})
+_DART_SELECTORS = ("unconditional_assignable_selector", "conditional_assignable_selector", "cascade_selector")
+
+
+def _dart_argument_part(node):
+    """The `argument_part` of the call that directly follows the selector `node`, else None."""
+    holder = node.parent if node.parent is not None and node.parent.type == "selector" else node
+    following = holder.next_named_sibling
+    if following is None:
+        return None
+    if following.type == "argument_part":
+        return following
+    return next((c for c in following.named_children if c.type == "argument_part"), None)
+
+
+def _dart_mutation_sites(node) -> list[str]:
+    """The token of the write `node` itself is."""
+    t = node.type
+    if t in ("assignment_expression", "pattern_assignment"):
+        return ["="]
+    if t in ("postfix_expression", "unary_expression"):
+        return (
+            ["++"]
+            if any(
+                c.type in ("increment_operator", "postfix_operator") and _text(c) in ("++", "--") for c in node.children
+            )
+            else []
+        )
+    if t == "cascade_section":
+        return ["..="] if any(not c.is_named and c.type.endswith("=") for c in node.children) else []
+    if t in _DART_SELECTORS:
+        name = next((_text(c) for c in node.named_children if c.type == "identifier"), "")
+        call = _dart_argument_part(node) if name in _DART_MUTATORS | _DART_NOTIFIERS else None
+        if call is None:
+            return []
+        # `DateTime.add(Duration(..))` returns a new value and writes nothing.
+        return (
+            [] if name == "add" and _text(call).lstrip("(").removeprefix("const ").startswith("Duration(") else [name]
+        )
+    if t == "identifier" and _text(node) in _DART_NOTIFIERS and node.parent is not None:
+        following = node.next_named_sibling
+        called = following is not None and following.type == "selector" and _text(following).startswith("(")
+        return [_text(node)] if called else []
+    return []
+
+
 class DartOracle(TreeSitterOracle):
     """tree-sitter-dart puts a signature and its `function_body` side by side: the body is the function node."""
 
     def __init__(self, spec: Spec) -> None:
         super().__init__(spec)
-        self.families += (fts.Family(*_DART_TEST_FAMILY), fts.Family(*fts._FREEZE_FAMILY))
+        self.families += tuple(fts.Family(*f) for f in (_DART_TEST_FAMILY, fts._FREEZE_FAMILY, fts._MUTATION_FAMILY))
 
     def index(self, text: str) -> dict:
         if self._parser is None:
@@ -802,6 +879,9 @@ class DartOracle(TreeSitterOracle):
                 for token in fts._freeze_sites("dart", node):
                     n["freeze"] += 1
                     tokens["freeze"][token] += 1
+            for token in _dart_mutation_sites(node):
+                n["mutation"] += 1
+                tokens["mutation"][token] += 1
         return n, tokens
 
 
@@ -824,6 +904,16 @@ def _fortran_freeze(node) -> str | None:
     if "intent" in words:  # `intent(inout)` and `intent(out)` keep the argument writable
         return "intent(in)" if "in" in words else None
     return "protected" if _text(node).lower() == "protected" else None
+
+
+def _fortran_mutation(node) -> str | None:
+    """An assignment or pointer association statement, and a `do` loop's control variable. An initializer in a
+    declaration is an `init_declarator`, not a statement."""
+    if node.type == "assignment_statement":
+        return "="
+    if node.type == "pointer_association_statement":
+        return "=>"
+    return "do" if node.type == "loop_control_expression" else None
 
 
 def _solidity_freeze(node) -> str | None:
@@ -879,6 +969,127 @@ def _nim_freeze(node) -> str | None:
     return "const" if node.type == "constant" else None  # one `const` section, however many names; `let` is ordinary
 
 
+# The in-place operations of `Ada.Containers` (RM A.18). `Delete`, `Replace` and `Move` also name file, directory and
+# string operations, which write state too, so the name alone decides.
+_ADA_MUTATORS = frozenset(
+    {
+        "append",
+        "prepend",
+        "append_vector",
+        "prepend_vector",
+        "insert",
+        "insert_vector",
+        "insert_space",
+        "include",
+        "exclude",
+        "replace",
+        "replace_element",
+        "update_element",
+        "delete",
+        "delete_first",
+        "delete_last",
+        "delete_subtree",
+        "delete_children",
+        "delete_leaf",
+        "clear",
+        "swap",
+        "swap_links",
+        "splice",
+        "splice_subtree",
+        "splice_children",
+        "move",
+        "reverse_elements",
+        "set_length",
+        "reserve_capacity",
+        "set_element",
+        "append_child",
+        "prepend_child",
+        "insert_child",
+    }
+)
+
+
+def _ada_mutation(node) -> str | None:
+    """An assignment statement, or a call of an `Ada.Containers` mutator, prefixed or not. A declaration with an
+    initializer is an `object_declaration`, not a statement."""
+    if node.type == "assignment_statement":
+        return ":="
+    if node.type != "procedure_call_statement" or not node.named_children:
+        return None
+    target = node.named_children[0]
+    args = _child(node, "actual_parameter_part")
+    if args is None:  # every mutator takes the container
+        return None
+    word = _text(target.named_children[-1] if target.type == "selected_component" else target).lower()
+    return word if word in _ADA_MUTATORS else None
+
+
+# The mutating selectors of Foundation's mutable collections and strings, by their first keyword.
+_OBJC_MUTATORS = re.compile(
+    r"(?:set[A-Z]\w*|addObject|addObjectsFromArray|addEntriesFromDictionary|addIndex|addIndexes\w*"
+    r"|removeObject\w*|removeAllObjects|removeLastObject|removeFirstObject|removeObjects\w*|removeIndex|removeIndexes\w*|removeAllIndexes"
+    r"|insertObject|insertObjects|insertString|replaceObject\w*|replaceCharactersInRange|replaceOccurrencesOfString"
+    r"|appendString|appendFormat|appendData|appendBytes|deleteCharactersInRange|exchangeObjectAtIndex"
+    r"|sortUsing\w+|filterUsingPredicate|unionSet|minusSet|intersectSet|increaseLengthBy|resetBytesInRange)"
+)
+
+
+_OBJC_BARE_MUTATORS = frozenset({"removeAllObjects", "removeLastObject", "removeFirstObject", "removeAllIndexes"})
+
+
+def _objc_mutation(node) -> str | None:
+    """An assignment (compound ones too), `++` / `--`, or a message whose selector is a setter or a Foundation mutator.
+    A declaration with an initializer is an `init_declarator`."""
+    if node.type == "assignment_expression":
+        return "="
+    if node.type == "update_expression":
+        return "++"
+    if node.type != "message_expression":
+        return None
+    words = node.children_by_field_name("method")
+    if not words:
+        return None
+    word = _text(words[0])
+    if not any(
+        c.type == ":" for c in node.children
+    ):  # `removeAllObjects` takes no argument; a bare `set...` is no setter
+        return word if word in _OBJC_BARE_MUTATORS else None
+    return word if _OBJC_MUTATORS.fullmatch(word) else None
+
+
+_PERL_ARRAY_OPS = frozenset({"push", "unshift", "splice", "pop", "shift"})
+
+
+def _perl_mutation(node) -> str | None:
+    """An assignment outside a `my` / `our` / `state` / `local` declaration, `++` / `--`, an array operator on a named
+    array, `delete` of an element, a substitution or transliteration that rewrites its operand, `chomp` / `chop`.
+    `undef $x` is `cleanup`'s."""
+    t = node.type
+    if t == "assignment_expression":
+        left = node.child_by_field_name("left")
+        left = node.named_children[0] if left is None and node.named_children else left
+        declares = left is not None and left.type in ("variable_declaration", "localization_expression")
+        return None if declares else "="
+    if t in ("postinc_expression", "preinc_expression"):
+        return "++"
+    if t == "substitution_regexp":
+        flags = _child(node, "substitution_regexp_modifiers")
+        return None if flags is not None and "r" in _text(flags) else "s///"
+    if t == "transliteration_expression":
+        # `/r` returns a copy, and `tr/x//` with neither `d` nor `s` only counts.
+        flags = _child(node, "transliteration_modifiers")
+        flags = "" if flags is None else _text(flags)
+        rewrites = _child(node, "replacement") is not None or {"d", "s"} & set(flags)
+        return "tr///" if rewrites and "r" not in flags else None
+    if not (t.endswith("function_call_expression") or t == "func1op_call_expression") or not node.children:
+        return None
+    called = node.child_by_field_name("function") or node.children[0]
+    word = _text(called)
+    if word in _PERL_ARRAY_OPS:
+        return word if len(node.named_children) > (called.is_named) else None
+    return word if word in ("delete", "chomp", "chop") else None
+
+
 def _child(node, *types: str):
     return next((c for c in node.named_children if c.type in types), None) if node is not None else None
 
@@ -904,8 +1115,159 @@ def _objc_name(node):
     return node
 
 
+# #11125: the standard library's in-place mutators (`system`, `sequtils`, `tables`, `sets`, `deques`, `strtabs`).
+_NIM_COUNTERS = frozenset({"inc", "dec", "incl", "excl"})
+_NIM_MUTATORS = _NIM_COUNTERS | frozenset(
+    "add delete insert setLen clear reset del pop addFirst addLast popFirst popLast sort reverse".split()
+)
+
+
+def _nim_mutation(node) -> str | None:
+    """An assignment statement (`var` / `let` / `const` are declaration nodes, a named argument is not a statement),
+    or an in-place mutator called in any of Nim's spellings (`inc x`, `inc(x)`, `x.inc`, `s.add "a"`, `add(s, a)`)."""
+    if node.type == "exprStmt":
+        for child in node.children:
+            if child.type == "=":
+                return "="
+            if child.type == "operator" and _text(child) in ("+=", "-=", "*=", "/=", "&=", "|=", "^=", "%="):
+                return "op="
+        return None
+    if node.type != "primary" or not node.named_children:
+        return None
+    last = node.named_children[0]  # the callee so far: the head, then each `.name`
+    for suffix in node.named_children[1:]:
+        kind = suffix.named_children[0].type if suffix.named_children else ""
+        if kind in ("functionCall", "cmdCall"):
+            break
+        if kind == "qualifiedSuffix":
+            last = suffix
+    else:  # no call: `x.inc` still calls, any other `.name` is a field read
+        word = _text(last).lstrip(".")
+        return word if last.type == "primarySuffix" and word in _NIM_COUNTERS else None
+    word = _text(last).lstrip(".")
+    return word if word in _NIM_MUTATORS else None
+
+
 def _julia_freeze(node) -> str | None:
     return "const" if node.type == "const_statement" else None
+
+
+def _julia_signature(node) -> bool:
+    """True for the call that names a function: a `signature`, or the left side of the short form `f(x) = ...`."""
+    head, parent = node, node.parent
+    while parent is not None and parent.type in ("where_expression", "typed_expression"):
+        head, parent = parent, parent.parent
+    if parent is None:
+        return False
+    return parent.type == "signature" or (parent.type == "assignment" and parent.named_children[0].id == head.id)
+
+
+def _julia_bound_names(node) -> set[str]:
+    """The names a binding target introduces: `a`, `a::T`, `a, b`, `(a, b)`, `x...`, a default `a = 1`."""
+    if node.type == "identifier":
+        return {_text(node)}
+    if node.type in ("typed_expression", "splat_expression", "assignment", "keyword_argument"):
+        return _julia_bound_names(node.named_children[0]) if node.named_children else set()
+    if node.type in ("open_tuple", "tuple_expression", "parenthesized_expression", "argument_list"):
+        return set().union(*(_julia_bound_names(c) for c in node.named_children)) if node.named_children else set()
+    return set()
+
+
+_JULIA_SCOPES = frozenset(
+    {
+        "for_statement",
+        "while_statement",
+        "let_statement",
+        "do_clause",
+        "try_statement",
+        "function_definition",
+        "arrow_function_expression",
+        "generator",
+        "comprehension_expression",
+    }
+)
+
+
+def _julia_visible(binding, node) -> bool:
+    """Does `binding`'s name still exist at `node`: not local to a loop, block or closure that `node` is outside of,
+    and not in another branch of the same `if`."""
+    around = {}
+    child, up = node, node.parent
+    while up is not None:
+        around[up.id] = child
+        child, up = up, up.parent
+    child, up = binding, binding.parent
+    while up is not None and up.id not in around:
+        if up.type in _JULIA_SCOPES:
+            return False
+        child, up = up, up.parent
+    branches = ("elseif_clause", "else_clause")
+    if up is None or up.type not in ("if_statement", "elseif_clause"):
+        return True
+    return not ((around[up.id].type in branches and child.type != around[up.id].type) or child.type in branches)
+
+
+def _julia_rebinds(node, names: set[str]) -> bool:
+    """Is one of `names` already bound where `node` assigns it: a parameter of an enclosing function, or an earlier
+    assignment or loop binding inside the outermost function around it."""
+    outer = None
+    up = node.parent
+    while up is not None:
+        if up.type in ("function_definition", "macro_definition") or (
+            up.type == "assignment" and up.named_children[0].type == "call_expression"
+        ):
+            outer = up
+        up = up.parent
+    if outer is None:
+        return False
+    stack = [outer]
+    while stack:
+        cur = stack.pop()
+        stack.extend(cur.children)
+        if cur.start_byte >= node.start_byte:
+            continue
+        if cur.type == "call_expression" and _julia_signature(cur):
+            args = _child(cur, "argument_list")
+            if args is not None and names & _julia_bound_names(args):
+                return True
+        elif cur.type in ("assignment", "for_binding") and cur.named_children:
+            bound = cur.parent.type not in ("argument_list", "tuple_expression") and names & _julia_bound_names(
+                cur.named_children[0]
+            )
+            if bound and _julia_visible(cur, node):
+                return True
+    return False
+
+
+def _julia_mutation(node) -> str | None:
+    """A compound or broadcast assignment, a call of a `!` function (Julia's mark for "writes an argument"), and a plain
+    assignment into an element, a field, a `global` or `@.`, or to a name already bound. A first binding, `local`,
+    `const`, a keyword argument, a default, a NamedTuple field and a short function definition are not writes."""
+    t = node.type
+    if t == "compound_assignment_expression":
+        return "op="
+    if t in ("call_expression", "broadcast_call_expression"):
+        called = node.named_children[0] if node.named_children else None
+        if called is None or _julia_signature(node):
+            return None
+        name = _text(called).rsplit(".", 1)[-1]
+        # `!(x isa T)` is a negation the parser reads as a call of `!`; a mutator's name ends in one.
+        return name if len(name) > 1 and name.endswith("!") and (name[-2].isalnum() or name[-2] == "_") else None
+    if t != "assignment" or not node.named_children:
+        return None
+    up = node.parent
+    if up.type in ("local_statement", "const_statement", "argument_list", "tuple_expression", "let_statement"):
+        return None
+    left = node.named_children[0]
+    targets = left.named_children if left.type in ("open_tuple", "tuple_expression") else [left]
+    if any(c.type in ("index_expression", "field_expression") for c in targets):
+        return "element ="
+    if up.type == "global_statement":
+        return "global ="
+    if up.type == "macro_argument_list" and _text(up.parent.named_children[0]) == "@.":
+        return "@. ="
+    names = set().union(*(_julia_bound_names(c) for c in targets if c.type in ("identifier", "open_tuple")))
+    return "rebind" if names and _julia_rebinds(node, names) else None
 
 
 def _julia_name(node):
@@ -930,12 +1292,249 @@ def _apex_freeze(node) -> str | None:
     return "final" if any(_text(c).lower() == "final" for c in node.children) else None
 
 
+# Apex `List` / `Set` / `Map` mutators, and `SObject.put`. `clear` is `cleanup`'s (corollary 4).
+_APEX_MUTATORS = frozenset({"add", "addall", "put", "putall", "remove", "removeall", "retainall", "set", "sort"})
+# `delete` / `undelete` are `high_risk_execution`'s.
+_APEX_DML = frozenset({"insert", "update", "upsert", "merge"})
+
+
+def _apex_mutation(node) -> str | None:
+    """An assignment (not an SObject field initialiser, `new Account(Name = 'x')`), `++` / `--`, a DML statement or
+    `Database.` call that writes, and a collection mutator on a receiver. Apex is case-insensitive."""
+    t = node.type
+    if t == "assignment_expression":
+        up = node.parent
+        initialiser = up.type == "argument_list" and up.parent.type == "object_creation_expression"
+        return None if initialiser else "="
+    if t == "update_expression":
+        return "++"
+    if t == "dml_expression":
+        kind = _text(_child(node, "dml_type")).lower()
+        return kind if kind in _APEX_DML else None
+    if t == "method_invocation":
+        receiver = node.child_by_field_name("object")
+        if receiver is None:
+            return None
+        name = _text(node.child_by_field_name("name")).lower()
+        names = _APEX_DML if _text(receiver).lower() == "database" else _APEX_MUTATORS
+        return name if name in names else None
+    return None
+
+
+def _solidity_mutation(node) -> str | None:
+    """An assignment (a tuple one too), a compound one, `++` / `--`, a Yul `x := y` and a storage array's `.push` /
+    `.pop`. `delete` is `cleanup`'s (corollary 4); a declaration with an initialiser is not a write."""
+    t = node.type
+    if t == "yul_assignment":
+        # The grammar splits `let a, b := g()` into a declaration `let a,` and an assignment to `b`.
+        before = node.prev_sibling
+        if before is not None and before.type == "yul_variable_declaration" and before.text.rstrip().endswith(b","):
+            return None
+        return "="
+    if t in ("assignment_expression", "augmented_assignment_expression"):
+        return "="
+    if t == "update_expression":
+        return "++"
+    if t == "call_expression" and node.named_children:
+        called = node.named_children[0]
+        while called.type == "expression" and called.named_children:
+            called = called.named_children[0]
+        if called.type == "member_expression":
+            name = _text(called.named_children[-1])
+            return name if name in ("push", "pop") else None
+    return None
+
+
+_R_LOCKS = frozenset({"lockBinding", "lockEnvironment", "env_lock", "env_binding_lock"})
+
+
+def _r_freeze(node) -> str | None:
+    """A runtime lock call, bare or `pkg::`. `e$lockBinding(..)` is a member of an object, not the lock."""
+    if node.type != "call":
+        return None
+    called = node.child_by_field_name("function")
+    if called is not None and called.type == "namespace_operator":
+        called = called.named_children[-1]
+    word = _text(called) if called is not None and called.type == "identifier" else ""
+    return word if word in _R_LOCKS else None
+
+
+def _r_name(node):
+    """`f <- function(x) ..` (or `=`, `<<-`): a function is the right side of an assignment to a name."""
+    lhs, rhs = node.child_by_field_name("lhs"), node.child_by_field_name("rhs")
+    if lhs is None or rhs is None or rhs.type != "function_definition" or lhs.type != "identifier":
+        return None
+    return lhs
+
+
+def _tcl_freeze(node) -> str | None:
+    """`const name value` (Tcl 9.0), or a trace on writes. The operation list is read from its text: `{write unset}`
+    parses as a nested command, and an array name `a(k)` leaves ERROR nodes, so it is the word before the callback."""
+    if node.type != "command" or not node.named_children:
+        return None
+    word = _text(node.named_children[0]).removeprefix("::")
+    words = _child(node, "word_list")
+    args = words.named_children if words is not None else []
+    if word == "const":  # an unqualified scalar and one value
+        return "const" if len(args) == 2 and re.fullmatch(r"[A-Za-z_]\w*", _text(args[0])) else None
+    if word != "trace" or len(args) < 4:
+        return None
+    head = [_text(a) for a in args[:2]]
+    ops = _text(args[-2])
+    if head == ["add", "variable"] and "write" in re.findall(r"[\w-]+", ops):
+        return "trace write"
+    return "trace w" if head[0] == "variable" and re.fullmatch(r"[rua]*w[rua]*", ops) else None
+
+
+def _r_operator(node) -> str:
+    return next((c.type for c in node.children if not c.is_named), "")
+
+
+def _r_scope(node):
+    """The innermost `function` around `node`: a `<-` inside it binds there."""
+    up = node.parent
+    while up is not None and up.type != "function_definition":
+        up = up.parent
+    return up
+
+
+def _r_exclusive(first, second) -> bool:
+    """Are the two nodes in different branches of one `if`?"""
+    around = {}
+    child, up = second, second.parent
+    while up is not None:
+        around[up.id] = child
+        child, up = up, up.parent
+    child, up = first, first.parent
+    while up is not None and up.id not in around:
+        child, up = up, up.parent
+    if up is None or up.type != "if_statement":
+        return False
+    branches = [b for b in (up.child_by_field_name(f) for f in ("consequence", "alternative")) if b is not None]
+    ids = {b.id for b in branches}
+    return child.id in ids and around[up.id].id in ids and child.id != around[up.id].id
+
+
+def _r_rebinds(node, name: str) -> bool:
+    """Is `name` already bound where `node` assigns it: a parameter of the enclosing function, or an earlier
+    assignment or loop variable in that function (not one inside a nested function)."""
+    scope = _r_scope(node)
+    if scope is None:
+        return False
+    params = scope.child_by_field_name("parameters")
+    for param in params.named_children if params is not None else []:
+        bound = param.child_by_field_name("name")
+        if bound is not None and _text(bound) == name:
+            return True
+    stack = [scope.child_by_field_name("body")]
+    while stack:
+        cur = stack.pop()
+        if cur is None or cur.start_byte >= node.start_byte or cur.type == "function_definition":
+            continue
+        stack.extend(cur.children)
+        target = None
+        if cur.type == "for_statement":
+            target = cur.child_by_field_name("variable")
+        elif cur.type == "binary_operator" and _r_operator(cur) in ("<-", "="):
+            target = cur.child_by_field_name("lhs")
+        elif cur.type == "binary_operator" and _r_operator(cur) == "->":
+            target = cur.child_by_field_name("rhs")
+        if target is not None and target.type == "identifier" and _text(target) == name:
+            if not _r_exclusive(cur, node):
+                return True
+    return False
+
+
+def _r_mutation(node) -> str | None:
+    """R has no declaration keyword, so (as Julia) a first binding is not a write. A super-assignment, `assign()`, a
+    data.table `:=` inside `[..]`, an assignment into an element, field, slot or replacement function (`names(x) <-`),
+    and a re-binding of a name its function already bound."""
+    if node.type == "call":
+        called = node.child_by_field_name("function")
+        return "assign" if called is not None and _text(called) == "assign" else None
+    if node.type != "binary_operator":
+        return None
+    op = _r_operator(node)
+    if op in ("<<-", "->>"):
+        return "<<-"
+    if op == ":=":
+        up = node.parent
+        return ":=" if up.type == "argument" and up.parent.parent.type in ("subset", "subset2") else None
+    if op not in ("<-", "=", "->"):
+        return None
+    target = node.child_by_field_name("rhs" if op == "->" else "lhs")
+    if target is None:
+        return None
+    if target.type in ("extract_operator", "subset", "subset2", "call"):
+        return "element <-"
+    return "rebind" if target.type == "identifier" and _r_rebinds(node, _text(target)) else None
+
+
+def _tcl_mutation(node) -> str | None:
+    """Tcl has no declarations, so every `set name value` writes (contract corollary 1); `set name` alone reads.
+    `dict unset` / `array unset` are left to `cleanup`, which owns the word `unset`."""
+    if node.type == "set":
+        parts = [c for c in node.named_children if c.type != "array_index"]
+        # A value is set off by space. The grammar splits `org.x` into a name and a "value" glued to it, and then
+        # may leave the real value outside the node, on the same line.
+        if any(b.start_byte > a.end_byte for a, b in zip(parts, parts[1:])):
+            return "set"
+        after = node.next_sibling
+        glued = len(parts) > 1 and after is not None and after.start_point[0] == node.end_point[0]
+        return "set" if glued and after.start_byte > node.end_byte else None
+    if node.type != "command" or not node.named_children:
+        return None
+    word = _text(node.named_children[0]).removeprefix("::")
+    words = _child(node, "word_list")
+    args = words.named_children if words is not None else []
+    if word in ("incr", "lappend") and args:
+        return word
+    if word in ("append", "lset") and len(args) >= 2:
+        return word
+    sub = _text(args[0]) if args else ""
+    if word == "dict" and sub in ("set", "lappend", "incr", "append") and len(args) >= 3:
+        return "dict " + sub
+    return "array set" if word == "array" and sub == "set" else None
+
+
+_POWERSHELL_MUTATORS = frozenset(
+    "add addrange insert insertrange remove removeat removeall removerange clear push pop enqueue dequeue sort reverse "
+    "tryadd addfirst addlast removefirst removelast".split()
+)
+
+
+def _powershell_mutation(node) -> str | None:
+    """An assignment (PowerShell has no declaration keyword, so every one is a write, `$null = ...` discards aside),
+    `++` / `--`, `Set-Variable`, or an in-place collection mutator method. A parameter default and a class property
+    initializer are declarations and are other node types."""
+    t = node.type
+    if t == "assignment_expression":
+        left = next((c for c in node.children if c.type == "left_assignment_expression"), None)
+        return None if left is None or _text(left).lower() == "$null" else "="
+    if t in (
+        "pre_increment_expression",
+        "pre_decrement_expression",
+        "post_increment_expression",
+        "post_decrement_expression",
+    ):
+        return "++"
+    if t == "command":
+        name = next((_text(c).lower() for c in node.named_children if c.type == "command_name"), "")
+        return name if name in ("set-variable", "sv") else None
+    if t == "invokation_expression":
+        member = next((c for c in node.children if c.type == "member_name"), None)
+        name = _text(member).lower() if member is not None else ""
+        return name if name in _POWERSHELL_MUTATORS else None
+    return None
+
+
 class _FreezeReading(NamedTuple):
     ts_name: str
     exts: tuple[str, ...]
     functions: tuple[str, ...]
     name: Any  # function node -> its name node
     site: Any  # node -> the token of the lock it is, or None
+    mutation: Any = None  # node -> the token of the `state_mutation` write it is, or None
 
 
 _FREEZE_ONLY = {
@@ -945,6 +1544,7 @@ _FREEZE_ONLY = {
         ("subprogram_body", "expression_function_declaration"),
         _ada_name,
         _ada_freeze,
+        _ada_mutation,
     ),
     "fortran": _FreezeReading(
         "fortran",
@@ -952,6 +1552,7 @@ _FREEZE_ONLY = {
         ("function", "subroutine", "program"),
         _fortran_name,
         _fortran_freeze,
+        _fortran_mutation,
     ),
     "solidity": _FreezeReading(
         "solidity",
@@ -959,9 +1560,15 @@ _FREEZE_ONLY = {
         ("function_definition", "constructor_definition", "modifier_definition"),
         _solidity_name,
         _solidity_freeze,
+        _solidity_mutation,
     ),
     "objective-c": _FreezeReading(
-        "objc", (".m", ".mm"), ("function_definition", "method_definition"), _objc_name, _objc_freeze
+        "objc",
+        (".m", ".mm"),
+        ("function_definition", "method_definition"),
+        _objc_name,
+        _objc_freeze,
+        _objc_mutation,
     ),
     "powershell": _FreezeReading(
         "powershell",
@@ -969,6 +1576,7 @@ _FREEZE_ONLY = {
         ("function_statement", "class_method_definition"),
         lambda node: _child(node, "function_name", "simple_name"),
         _powershell_freeze,
+        _powershell_mutation,
     ),
     "perl": _FreezeReading(
         "perl",
@@ -976,10 +1584,18 @@ _FREEZE_ONLY = {
         ("subroutine_declaration_statement", "method_declaration_statement"),
         lambda node: node.child_by_field_name("name"),
         _perl_freeze,
+        _perl_mutation,
     ),
-    "nim": _FreezeReading("nim", (".nim",), ("routine",), lambda node: _child(node, "symbol"), _nim_freeze),
+    "nim": _FreezeReading(
+        "nim", (".nim",), ("routine",), lambda node: _child(node, "symbol"), _nim_freeze, _nim_mutation
+    ),
     "julia": _FreezeReading(
-        "julia", (".jl",), ("function_definition", "macro_definition", "assignment"), _julia_name, _julia_freeze
+        "julia",
+        (".jl",),
+        ("function_definition", "macro_definition", "assignment"),
+        _julia_name,
+        _julia_freeze,
+        _julia_mutation,
     ),
     "apex": _FreezeReading(
         "apex",
@@ -987,6 +1603,11 @@ _FREEZE_ONLY = {
         ("method_declaration", "constructor_declaration"),
         lambda node: node.child_by_field_name("name"),
         _apex_freeze,
+        _apex_mutation,
+    ),
+    "r": _FreezeReading("r", (".r", ".R"), ("binary_operator",), _r_name, _r_freeze, _r_mutation),
+    "tcl": _FreezeReading(
+        "tcl", (".tcl",), ("procedure",), lambda node: _child(node, "simple_word"), _tcl_freeze, _tcl_mutation
     ),
 }
 
@@ -1002,12 +1623,14 @@ def _body_cut_off(node, lines: list[str]) -> bool:
 
 
 class FreezeOracle(TreeSitterOracle):
-    """An oracle whose one family is `def_freeze_hits`."""
+    """An oracle for `def_freeze_hits`, and `state_flux` where the reading gives a `mutation`."""
 
     def __init__(self, spec: Spec, reading: _FreezeReading) -> None:
         super().__init__(spec)
         self.reading = reading
         self.families += (fts.Family(*fts._FREEZE_FAMILY),)  # the spec skips every common family
+        if reading.mutation:
+            self.families += (fts.Family(*fts._MUTATION_FAMILY),)
 
     def index(self, text: str) -> dict:
         if self._parser is None:
@@ -1039,6 +1662,10 @@ class FreezeOracle(TreeSitterOracle):
             if token:
                 n["freeze"] += 1
                 tokens["freeze"][token] += 1
+            written = self.reading.mutation(node) if self.reading.mutation else None
+            if written:
+                n["mutation"] += 1
+                tokens["mutation"][written] += 1
         return n, tokens
 
 

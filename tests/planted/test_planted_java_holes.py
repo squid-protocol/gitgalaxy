@@ -46,7 +46,6 @@ XFAIL: dict[tuple[str, str], str] = {
         "state_mutation",
         "a1",
     ): "owner-question: does assigning fields in a constructor (this.x = x) write into state that already exists?",
-    ("generics", "p8_oq"): "owner-question: does the diamond `new ArrayList<>()` count as a generic instantiation?",
     (
         "explicit_casts",
         "m2",
@@ -453,7 +452,7 @@ CASES["cleanup"] = [
     C(
         "p4",
         "P4_container_removal",
-        3,
+        0,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         r"""
         void evict(Map<String, Session> sessions, List<Session> recent, String id) {
             sessions.remove(id);
@@ -497,7 +496,7 @@ CASES["cleanup"] = [
     C(
         "p8",
         "P8_iterator_remove",
-        1,
+        0,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         r"""
         void prune(Iterator<String> it) {
             while (it.hasNext()) {
@@ -634,7 +633,7 @@ CASES["cleanup"] = [
     C(
         "m1",
         "M_mixed",
-        4,
+        2,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         r"""
         public class Spool {
             private final Map<String, Path> files = new HashMap<>();
@@ -695,7 +694,7 @@ CASES["cleanup"] = [
     C(
         "m3",
         "M_mixed",
-        4,
+        2,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         r"""
         public class Cache {
             private final Map<String, byte[]> store = new LinkedHashMap<>();
@@ -1451,11 +1450,11 @@ CASES["generics"] = [
         }
         """,
     ),
-    # OWNER-QUESTION p8_oq: does the diamond `new ArrayList<>()` (empty type-argument list, inferred) count as a generic instantiation?
+    # OWNER-QUESTION p8_oq, RULED 2026-12-26 (#12132): the diamond `new ArrayList<>()` is NOT a generics site: the list is empty (k=1 was guessed, the ruling makes it 0).
     C(
         "p8_oq",
         "P8_diamond",
-        1,
+        0,
         r"""
         void make() {
             var xs = new ArrayList<>();
@@ -3174,7 +3173,7 @@ ADDED.setdefault("cleanup", []).append(
     C(
         "r1",
         "R_deleteIfExists_remove2",
-        2,
+        1,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         r"""
 void drop(Path p, Map<String, Integer> m) throws IOException {
     Files.deleteIfExists(p);

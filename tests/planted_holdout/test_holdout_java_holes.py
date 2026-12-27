@@ -75,7 +75,7 @@ CASES["cleanup"] = [
     (
         "a4",
         "P3_map_remove",
-        1,
+        0,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         w(r"""
         void f(Map<String, String> m, String key) { m.remove(key); }
     """),
@@ -83,7 +83,7 @@ CASES["cleanup"] = [
     (
         "a5",
         "P3_list_clear",
-        1,
+        0,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         w(r"""
         void f(List<String> xs) { xs.clear(); }
     """),
@@ -126,7 +126,7 @@ CASES["cleanup"] = [
     (
         "a10",
         "P4_iterator_remove",
-        1,
+        0,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         w(r"""
         void f(Iterator<String> it) {
             if (it.hasNext()) {
@@ -234,7 +234,7 @@ CASES["cleanup"] = [
     (
         "m1",
         M,
-        4,
+        3,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         w(r"""
         static int sweep(Map<String, Session> sessions, long now, Path dir) throws IOException {
             int removed = 0;
@@ -266,7 +266,7 @@ CASES["cleanup"] = [
     (
         "m2",
         M,
-        3,
+        2,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         w(r"""
         void run(Supplier<Conn> pool, List<String> queue) throws Exception {
             Conn c = pool.get();
@@ -294,7 +294,7 @@ CASES["cleanup"] = [
     (
         "m3",
         M,
-        3,
+        0,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         w(r"""
         static class Buf implements AutoCloseable {
             private final List<byte[]> chunks = new ArrayList<>();
@@ -2581,7 +2581,7 @@ ADDED["cleanup"] = [
     (
         "r_cleanup",
         "P7_remove_if",
-        1,
+        0,  # C5b (owner 2026-12-02): removing an entry is state_mutation
         "class T {\n    void f(java.util.List<String> xs) {\n        xs.removeIf(x -> x == null);\n    }\n}\n",
     )
 ]
@@ -2679,8 +2679,13 @@ def test_snippets_parse_with_tree_sitter_java():
     assert not bad, bad
 
 
+# Cases a later owner ruling took to 0 (C5b, #12170), with the count their blind author gave: the shape is judged as authored.
+AUTHORED = {("cleanup", "a4"): 1, ("cleanup", "a5"): 1, ("cleanup", "a10"): 1, ("cleanup", "m3"): 3}
+
+
 def test_protocol_shape_per_family():
-    for fam, cases in CASES.items():
+    for fam, ruled in CASES.items():
+        cases = [(c[0], c[1], AUTHORED.get((fam, c[0]), c[2]), c[3]) for c in ruled]
         ids = [c[0] for c in cases]
         assert len(ids) == len(set(ids)), fam
         plants = [c for c in cases if c[2] >= 1 and c[1] != M]

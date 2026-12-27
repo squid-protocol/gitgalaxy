@@ -301,10 +301,14 @@ def test_member_spans_and_scope():
     assert dm.member_spans(text, ("runTask",)) == [(6, 8)]
 
 
-def test_the_ledgers_are_tracked():
-    """`.gitignore` has `*.json`: both directories need their `!dir/*.json` exception, or a PR ships without its data."""
-    for case in dm.load():
-        assert dm._tracked(dm.LEDGER / f"{case}.json"), case
+def test_the_notes_are_tracked_and_the_runs_are_not():
+    """`.gitignore` has `*.json`: the notes need their `!dir/*.json` exception, or a PR ships without them. The runs are
+    the opposite since #11770 (published to `generated`): files `det_mutation.py fetch` left here must not fail this."""
+    for d in (dm.LEDGER, dm.AUTO):
+        held = subprocess.run(["git", "-C", str(dm.REPO), "ls-files", "--", str(d)], capture_output=True, text=True)
+        assert held.stdout == "", f"a run is committed: {held.stdout.split()[:3]}"
+        probe = subprocess.run(["git", "-C", str(dm.REPO), "check-ignore", "-q", str(d / f"{CASE}.json")])
+        assert probe.returncode == 0, f"{d.name}: a fetched run would show up as untracked"
     for case in dm.load_survivors():
         assert dm._tracked(dm.SURVIVORS / f"{case}.json"), case
 
@@ -1452,3 +1456,47 @@ def test_the_per_case_readers_ask_for_their_case_only(monkeypatch, tmp_path):
     assert dm.survivors_sha(case) == hashlib.sha256(body).hexdigest()
     assert dm.measured(case) is not None
     assert dm.measured("no-such-case") is None and dm.stated("no-such-case") == {}
+
+
+# ---- a reason about our instrument (#12118) ----
+@pytest.mark.parametrize(
+    "reason",
+    [  # the first four were stated `equivalent` and died once the MQ stub recorded the interval
+        "at scale 1 it holds 50000 for 5000: the MQ stub acts on the interval only when it is -1 or negative",
+        "the MQ stub reads it only as be32(gmo,12), to refuse -1. Bytes 16-19 of the GMO are never read",
+        "the MQ stub uses the interval only when it is -1 (refused) or negative (refused)",
+        "the runtime reads WaitInterval only to refuse -1 or a smaller value on an empty queue",
+        "the stub ignores this option, so the changed value shows nowhere",
+        "the queue model does not record MQMD-PRIORITY",
+        "the value goes out on the SEND but the proof does not compare it",
+        "the option differs and no event carries it",
+    ],
+)
+def test_a_reason_about_the_instrument_is_refused(reason):
+    for verdict in ("equivalent", "unreachable"):
+        assert any("harness-gap" in p for p in dm.reason_problems(verdict, reason)), verdict
+    assert dm.reason_problems("harness-gap", reason) == []
+
+
+@pytest.mark.parametrize(
+    "reason",
+    [
+        "COUSR01C never reads EIBDATE / EIBTIME and DFHEIBLK is not compared, so their values cannot show",
+        "GETSCODE references no EIBDATE, and the proof compares output, COMMAREA and abend, not DFHEIBLK",
+        "WS-SAVE-CARD is assigned before its first compare, so the initial image is never compared",
+        "both arms end in EXEC CICS RETURN, which throws Goback, so the range end is never compared",
+        "HCOPT has no ASSIGN PROGRAM, LINK or XCTL that reads it, and no output carries it",
+        "with no HANDLE label condition() throws, and the harness plans no such condition on this command",
+    ],
+)
+def test_a_reason_about_the_program_stands(reason):
+    assert dm.instrument_problems(reason) == []
+
+
+def test_a_hand_edited_note_is_held_to_the_same_rule():
+    old = {**claim(S1), "tried": ["x"]}
+    new = {**old, "reason": "the stub ignores this option, so the changed value shows nowhere"}
+    assert any("our model" in p for p in dm.regressions(CASE, entry(), [new], [old]))
+    assert not any(
+        "our model" in p for p in dm.regressions(CASE, entry(), [new], [new])
+    )  # carried words are not re-read

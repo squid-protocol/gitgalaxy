@@ -315,7 +315,7 @@ blob/main/docs/language_status/cics_field_testing.md	tests/tools/publish_example
 blocker_report.anon.md	tests/cobol_mainframe,tests/tools/blocker_report.py,tests/tools/test_blocker_report.py
 blocker_report.full.md	tests/cobol_mainframe,tests/tools/blocker_report.py,tests/tools/test_blocker_report.py
 blockers_history.jsonl	tests/tools/cics_census.py,tests/tools/test_census_nightly.py,tests/tools/test_cics_census_baseline.py
-brief.md	tests/tools/cross_verify.py,tests/tools/test_review_grading_9240.py,tests/tools/test_review_provenance_9240.py
+brief.md	tests/tools/cross_verify.py,tests/tools/test_keyword_depth_tool.py,tests/tools/test_review_grading_9240.py,tests/tools/test_review_provenance_9240.py
 c.md	tests/tools/test_graph_shape_coverage.py,tests/tools/test_language_sheets.py
 call_resolution_history.csv	tests/tools/call_resolution_rates.py
 callgraph.md	tests/tools/doom_speedrun,tests/tools/test_callgraph_oracle.py
@@ -353,7 +353,7 @@ docs//api/page0.html	tests/core_engine
 docs/GATING.md	tests/tools/rosetta_audit.py
 docs/PAYCALC.py	tests/extraction
 docs/README.sh	tests/core_engine
-docs/a.md	tests/extraction,tests/tools/test_ci_digest.py,tests/tools/test_muninn_scope.py
+docs/a.md	tests/extraction,tests/tools/test_ci_digest.py,tests/tools/test_muninn_scope.py,tests/tools/test_post_merge_dispatch.py
 docs/a.py	tests/tools/test_context_pack.py,tests/tools/test_doom_speedrun.py
 docs/a.py/	tests/tools/test_doom_speedrun.py
 docs/a/b.json	tests/tools/test_post_merge_dispatch.py
@@ -417,6 +417,10 @@ docs/import_rule_contract.md	gitgalaxy
 docs/io_rule_contract.md	gitgalaxy
 docs/java_like/cleanup_brief.md	tests/tools/java_cleanup.py
 docs/jcl_oracle_mvs38j.md	tests/tools/capability_ledger.py
+docs/keyword_depth/	tests/tools/keyword_depth.py
+docs/keyword_depth/families/*.md	tests/tools/keyword_depth_ledger.py
+docs/keyword_depth/log.md	tests/tools/keyword_depth_ledger.py
+docs/keyword_depth/matrix.md	tests/tools/keyword_depth_ledger.py
 docs/language_sheets/	tests/tools/generated_docs.py,tests/tools/language_sheets.py,tests/tools/test_generated_branch.py
 docs/language_sheets/notes/	tests/tools/language_sheets.py
 docs/language_sheets/rosetta_snapshot.json	tests/tools/language_sheets.py
@@ -437,6 +441,7 @@ docs/language_status/cics_operand_types.md	tests/cobol_mainframe
 docs/language_status/cics_operand_types_counters.md	tests/cobol_mainframe
 docs/language_status/cics_spec_status.json	tests/cobol_mainframe,tests/tools/cics_spec_status.py,tests/tools/progress_report.py
 docs/language_status/cics_spec_status.md	tests/tools/cics_spec_status.py,tests/tools/generated_docs.py,tests/tools/test_generated_branch.py
+docs/language_status/cluster_catalog.json	tests/tools/cluster_catalog.py
 docs/language_status/cobol_arith_matrix.md	gitgalaxy
 docs/language_status/cobol_compare_matrix.md	gitgalaxy
 docs/language_status/cobol_editing_matrix.md	gitgalaxy
@@ -671,10 +676,12 @@ libraries/ZVulkan/LICENSE.md	tests/core_engine
 lineage.md	tests/tools/doom_speedrun,tests/tools/test_doom_lineage.py
 list.md	tests/core_engine
 llm.md	tests/tools/test_cli_contract.py
+log.md	tests/tools/keyword_depth_ledger.py
 loop.md	tests/cobol_mainframe,tests/tools/porting_loop.py
 mainframe-evidence-policy.md	tests/tools/infeasible_outcomes.py,tests/tools/ladder_refresh.py
 mainframe_ingestion_checklist.md	tests/cobol_mainframe
 manual_verification.json	tests/tools/tri_comparison_chart.py
+matrix.md	tests/tools/keyword_depth_ledger.py
 migration_worklist.md	gitgalaxy,tests/cobol_mainframe,tests/tools/publish_examples.py
 mutation.md	tests/tools/mutation.py,tests/tools/mutation_crucible.py
 mutation_equivalent_spot_check.md	tests/cobol_mainframe

@@ -1,0 +1,22 @@
+{
+ "family": "listeners",
+ "child_issue": 12201,
+ "taxonomy": null,
+ "rounds": [
+  {
+   "id": "listeners-hidden-2026-12-26",
+   "date": "2026-12-26",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 95,
+   "total": 99,
+   "old_found": 40,
+   "old_total": 99,
+   "pr": "#12178",
+   "rules_sha": null,
+   "set_sha256": null,
+   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept."
+  }
+ ],
+ "cells": {}
+}

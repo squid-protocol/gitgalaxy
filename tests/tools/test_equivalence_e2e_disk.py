@@ -47,6 +47,6 @@ def test_free_step_removes_unused_toolchains(path):
     assert "df -h" in step
 
 
-@pytest.mark.parametrize("job", ["tested-tree", "plan", "shard", "equivalence-e2e"])
+@pytest.mark.parametrize("job", ["plan", "shard", "equivalence-e2e"])
 def test_other_jobs_do_not_pay_for_it(job):
     assert STEP not in _job_text(job)

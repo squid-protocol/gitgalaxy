@@ -19,6 +19,7 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
+from .c import _C_SYNC_CALLS
 
 # Switch `case` patterns (`case .doNotRetryWithError(let err):`, `case let .resumeData(d):`)
 # bind associated values rather than invoking calls (C3); `where` guard expressions keep their calls.
@@ -233,10 +234,15 @@ DEFINITION: dict[str, Any] = {
         # Unsafe pointers and linter bypasses. EXCLUDES forced unwraps (moved to friction).
         "safety_bypasses": re.compile(
             r"\bunowned(?:\(unsafe\))?\b|\bnonisolated\(unsafe\)|\bunsafeDowncast\b|//\s*swiftlint:disable"
+            r"|\bwithUnsafe\w{1,40}|\bunsafeBitCast\b|\bUnsafe(?:Mutable)?(?:Raw)?(?:Buffer)?Pointer(?:<[^<>\n]{1,60}>)?(?:\.allocate)?[ \t]*\(|\.(?:assumingMemoryBound|bindMemory|withMemoryRebound)[ \t]*\(|\.unsafelyUnwrapped\b"
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Fatal traps and process killers. EXCLUDES TODO (debt) and print (print_hits).
-        "high_risk_execution": re.compile(r"\b(fatalError|preconditionFailure|assertionFailure|abort|exit)\b"),
+        # #12170: programs run, libraries and bundles loaded, script text run.
+        "high_risk_execution": re.compile(
+            r"\b(?:fatalError|preconditionFailure|assertionFailure|abort|exit)\b|\bProcess\(\)|\bProcess\.run[ \t]*\(|\bNSTask\(\)|\.evaluateScript[ \t]*\("
+            r"|(?<![\w.])(?<!func )(?:_exit|dlopen|posix_spawnp?|kill|raise|syscall|system|popen)[ \t]*\(|\b(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?PROT_EXEC|(?<!\w)(?:\w{0,30}[bB]undle)\.(?:load|loadAndReturnError)[ \t]*\("
+        ),
         # 9. io (I/O & Network Boundaries)
         # BUG FIX: `Data\(contentsOf:`/`write\(to:` both end on `:`
         # (non-word), so the shared trailing \b could never fire.
@@ -294,17 +300,23 @@ DEFINITION: dict[str, Any] = {
             # `var`/`inout`/`mutating`/`didSet`/`willSet`/`@State`... declare or annotate
             # mutable state (corollaries 1 and 2); the write is `x = v`, `x += 1`,
             # `.append(`... Named arguments use `:`, so `(` is not a statement start.
-            r"(?:^|[;{}])[ \t]*["
+            # #11125: `$0` is a closure's `inout` parameter; `_ = f()` discards a result and writes nothing.
+            r"(?:^|[;{}])[ \t]*(?!_[ \t]*=)(?:\$[0-9]|["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*(?:\.["
+            + r"]*)(?:[?!]?\.["
             + ID_START
             + r"]["
             + ID_CONTINUE
-            + r"]*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
-            r"|\.(?:append|insert|remove|removeAll|removeLast|removeFirst|toggle|updateValue|swapAt|sort|reverse|popLast)\s*\(",
+            + r"]*|[?!]?\[[^\]\n]{0,80}\])*"
+            r"[ \t]*(?:&?[-+*]|[/%&|^]|<<|>>)?=(?![=])(?![^\n(]{0,300},[ \t]*$)"
+            # #11125: a compound assignment is a write wherever it stands.
+            r"|[" + ID_CONTINUE + r")\]!?][ \t]*(?:&?[-+*]|[/%&|^])=(?![=>])"
+            r"|\.(?:append|insert|remove|removeAll|removeLast|removeFirst|removeSubrange|popLast|popFirst|toggle"
+            r"|updateValue|swapAt|sort|reverse|shuffle|formUnion|formIntersection|subtract)\s*\("
+            r"|(?<=[" + ID_CONTINUE + r")\]?!])\.(?:removeAll|sort)[ \t]*\{"
+            r"|(?<![.\w])swap[ \t]*\([ \t]*&",
             re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails)
@@ -340,7 +352,10 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(async|await|actor|Task|TaskGroup|DispatchQueue|OperationQueue|MainActor|Sendable|isolated|nonisolated|continuation)\b"
+            # #12170: starting, scheduling or awaiting work, not a type in a signature (`Task<T, Error>`, `Sendable`, `MainActor`)
+            r"\b(?:async|await)\b|\bTask(?:\.detached|\.immediate)?[ \t]*(?:\([^()\n]{0,100}\)[ \t]*)?\{|\bwith\w{0,20}TaskGroup[ \t]*\("
+            r"|\.addTask(?:UnlessCancelled)?\b|\.asyncAfter[ \t]*\(|\bTimer\.(?:scheduledTimer|publish)[ \t]*\(|\.addOperations?\b"
+            r"|\bThread\.detachNewThread\b|\bThread[ \t]*(?:\{|\([ \t]*block:)|\.concurrentPerform[ \t]*\(|[gG]roup\w{0,20}\.wait[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `@State`/`@Binding`/`@Environment` are `@`-prefixed --
@@ -407,12 +422,12 @@ DEFINITION: dict[str, Any] = {
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto).
         # Reflection and Dynamic Dispatch.
         # BUG FIX: `@objc` is `@`-prefixed -- same leading-\b bug.
+        # #12170: raw-memory calls moved to `safety_bypasses` (owner ruling 2026-12-26).
         "reflection_metaprogramming": re.compile(
-            r"\b(?:dynamic|Mirror\(|unsafeBitCast|withUnsafe["
-            + ID_CONTINUE
-            + r"]+|KeyPath|WritableKeyPath)\b|@objc|\\\.["
-            + ID_CONTINUE
-            + r".]+"
+            r"\bdynamic\b|\bMirror\(|\btype\([ \t]*of:|\.value\([ \t]*forKey(?:Path)?:|\.setValue\([^()\n]{0,80}(?:\([^()\n]{0,80}\)[^()\n]{0,40})?,[ \t]*forKey(?:Path)?:|\.responds\([ \t]*to:"
+            r"|\b(?:NSClassFromString|NSSelectorFromString|NSStringFromClass|dlsym|method_exchangeImplementations|method_setImplementation|class_\w{1,40}|object_getClass|objc_(?:get|set)AssociatedObject|objc_getClass)[ \t]*\("
+            r"|\.perform\([^()\n]{0,80}(?:#selector\b|[sS]elector\b|\bwith:)|(?<![\w.])macro[ \t]+\w+[ \t]*[(<]|#externalMacro\b"
+            r"|\b(?:KeyPath|WritableKeyPath)\b|@objc|\\\.[" + ID_CONTINUE + r".]+"
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(r"^[ \t]*(?:@_exported[ \t]+)?import\s+[" + ID_START + r"][" + ID_CONTINUE + r"]*", re.M),
@@ -530,24 +545,46 @@ DEFINITION: dict[str, Any] = {
         "bitwise_ops": re.compile(r"<<|>>|\^|(?<![=!])~|<<=|>>=|\^="),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(mutex|lock|synchronized|Semaphore|OSAllocatedUnfairLock|MainActor|distributed)\b",
-            re.I,
+            # #12170: calls, regions and actor isolation; a lock type and a lock being created are not sites (owner ruling 2026-12-26). `.wait()` is
+            # also a DispatchGroup's (`concurrency`), so it needs a semaphore or condition's name; an atomic call names its `ordering:`.
+            # A condition lock's calls name their state (`lock(whenValue: 1)`, `unlock(withCondition: 2)`) or a deadline (`lock(before:)`).
+            r"\.[ \t]*(?:lock|unlock|signal|broadcast)[ \t]*\([ \t]*\)|\.[ \t]*(?:lock|unlock|tryLock)[ \t]*\([ \t]*(?:when|with|before)\w{0,20}:|\.[ \t]*(?:withLock|withLockUnchecked|withLockIfAvailable)\b|\.sync[ \t]*(?:\{|\([ \t]*(?:execute|flags)\b)"
+            + r"|[lL]ock\w{0,20}\.try[ \t]*\(|\bobjc_sync_(?:enter|exit)[ \t]*\(|\bos_unfair_lock_(?:try|un)?lock[ \t]*\(|(?:[sS]em(?:aphore)?|[cC]ond(?:ition)?)\w{0,40}\.[ \t]*wait[ \t]*\("
+            + r"|\.[ \t]*(?:load|store|exchange|compareExchange|weakCompareExchange|wrapping\w+|bitwise\w+)[ \t]*\((?:[^();]|\([^();]{0,80}\)){0,200}\b[oO]rdering:"
+            + r"|@MainActor\b|\bMainActor\.run\b|\bdistributed[ \t]+actor\b"
+            + r"|"
+            + _C_SYNC_CALLS
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": None,  # #2772 C1: `let` is swift's ordinary binding declaration (the rust/swift inversion this contract exists to fix); swift has no added data-lock form. Stated absence.
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(deinit|close|free|dispose|shutdown|removeAll)\b\s*\(|\.deallocate[ \t]*\("),
+        "cleanup": re.compile(
+            # #12170: `defer {` opens a teardown region (one that only unlocks is sync_locks', one that holds a close is that close's one site, as
+            # in Go); file removal; timers and sessions invalidated. `func close()` declares. `.removeAll()` empties a live collection (C5b).
+            r"(?<!func )\b(?:deinit|close|closeFile|fclose|free|dispose|shutdown|unlink|rmdir|closedir)\b\s*\(|\.(?:deallocate|deinitialize|removeItem|removeObserver)[ \t]*\("
+            r"|\bautoreleasepool[ \t]*\{|\bdefer[ \t\n]*\{(?!(?:[^{}]{0,300}\{)?[^{}]{0,300}(?:\b(?:unlock|signal|close|closeFile|closedir|fclose|free|unlink|rmdir|shutdown|dispose|deallocate|deinitialize|removeItem|removeObserver|removeObject|release|invalidate|invalidateAndCancel|finishTasksAndInvalidate)|(?:imer|ubscription|ancellable)\w{0,40}\??\.cancel)[ \t]*\()"
+            r"|\bSecItemDelete[ \t]*\(|\.(?:invalidate|invalidateAndCancel|finishTasksAndInvalidate|release)[ \t]*\([ \t]*\)|\b(?:UserDefaults\.standard|(?:userD|d)efaults)\.remove(?:Object|PersistentDomain)[ \t]*\("
+            r"|(?:[tT]imer|[sS]ubscription|[cC]ancellable)\w{0,40}\??\.cancel[ \t]*\("
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|fileprivate|internal)\b"),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\.onAppear\(|\.onChange\(|\.sink\(|addObserver|subscribe"),
+        "listeners": re.compile(
+            r"\.onAppear\(|\.onChange\(|\.sink\(|addObserver|subscribe"
+            + r"|\.sink[ \t]*\{|\.(?:addTarget|observe|addGestureRecognizer|setEventHandler)[ \t]*[({]"
+            r"|\.on(?:Receive|TapGesture|LongPressGesture)[ \t]*[({]|(?<![\w.])signal[ \t]*\([ \t]*SIG(?![^()\n]{0,60}\bSIG_(?:IGN|DFL)\b)"
+            r"|\bNSSetUncaughtExceptionHandler\b|(?<![\w.])atexit[ \t]*[({]"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX: `mock\(`/`stub\(`/`fake\(`/`double\(` all end on `(`
         # (non-word), so the shared trailing \b only fired when a word
         # char immediately followed the paren -- true for most
         # single-argument calls, but never for the zero-argument form
         # (`double()`), where `)` follows instead.
-        "test_skip": re.compile(r"\bXCTSkip\b|\bmock\(|\bstub\(|\bfake\(|\bdouble\("),
+        "test_skip": re.compile(
+            r"\bXCTSkip\b"
+            + r"|\bXCTSkip(?:If|Unless)\b|@(?:Test|Suite)[ \t]*\([^\n]{0,200}\.(?:disabled|enabled)\(|(?<![\w.])x(?:it|describe|context)[ \t]*\("
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Swift Specifics) ---
         # auth_middleware (#3004): LocalAuthentication's context and policy
         # evaluation, and Sign in with Apple's controller.

@@ -23,7 +23,18 @@ from .._shared_patterns import (
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
 )
-from .c import _C_CONVERSION_GUARD, _C_CONVERSIONS, _C_STATE_MUTATION
+from .c import (
+    _C_CONCURRENCY_CALLS,
+    _C_CONVERSION_GUARD,
+    _C_CONVERSIONS,
+    _C_LISTENER_CALLS,
+    _C_REFLECTION_CALLS,
+    _C_RELEASE_CALLS,
+    _C_RISK_CALLS,
+    _C_STATE_MUTATION,
+    _C_SYNC_CALLS,
+    _C_TEST_SKIPS,
+)
 
 # #11123: one template argument: a (qualified) type name or constant, with cv / tag words, `*` / `&`, `[]` or a call signature
 _CPP_ID = "[" + ID_START + "][" + ID_CONTINUE + "]*+"
@@ -593,7 +604,12 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C2: call form -- Godot's `bool exit = false; exit = true;` is an
         # identifier, `"Thread exit status"` is prose; C5 memcpy/memset are memory primitives,
         # not a danger family; setjmp is the landing point, longjmp the site.
-        "high_risk_execution": re.compile(r"\b(?:system|abort|exit|_Exit|quick_exit|std::terminate|longjmp)\s*\("),
+        # #12170: the C calls plus the C++ and Qt forms.
+        "high_risk_execution": re.compile(
+            _C_RISK_CALLS
+            + r"|\bstd::terminate[ \t]*\(|\b(?:boost::process|bp)::(?:system|child|spawn)\b|(?:\.|->)(?:flushdb|flushall)[ \t]*\(|\bQProcess::(?:start|startDetached|execute)[ \t]*\("
+            r"|(?<!\w)(?:[pP]roc|[pP]rocess|m_process)(?:\.|->)(?:start|startDetached|startCommand|kill|terminate)[ \t]*\("
+        ),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
             r"\b(std::fstream|std::ifstream|std::ofstream|std::filesystem|fopen|fread|fwrite|socket|recv|send|asio::|curl_easy_perform|std::cin)\b"
@@ -687,7 +703,14 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(std::thread|std::jthread|std::mutex|std::future|std::promise|std::async|std::latch|std::barrier|std::condition_variable|std::semaphore|co_await|std::coroutine_handle)\b"
+            # #12170: starting, scheduling or awaiting work, not a type in a signature. `std::mutex` and the other primitives are
+            # `sync_locks`'.
+            r"\bco_await\b|\bstd::j?thread\s{0,20}(?:\w{1,60}\s{0,20})?[({]|\bstd::async\b\s{0,20}[<(]"
+            r"|\bstd::(?:packaged_task|promise)\s{0,20}<[^;{}]{1,120}>\s{0,20}\w{0,60}\s{0,20}[;({]"
+            r"|\bstd::execution::par(?:_unseq)?\b|\basio::(?:post|dispatch|defer|co_spawn)\s{0,20}\(|\btbb::parallel_\w{1,20}"
+            r"|\bQTimer::singleShot\s{0,20}\(|\bQtConcurrent::\w{1,30}\s{0,20}\("
+            r"|(?:(?:[tT]hread|[wW]orker)\w{0,20}|\b(?:t|th|thr)\d?)(?:\.|->)join\s{0,20}\(\s{0,20}\)|[fF]ut(?:ure)?\w{0,20}(?:\.|->)(?:get|wait)\s{0,20}\(\s{0,20}\)|"
+            + _C_CONCURRENCY_CALLS
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX (Rule 9): `slots:`/`signals:` end in `:` (non-word) but
@@ -749,10 +772,10 @@ DEFINITION: dict[str, Any] = {
         # non-word, so no boundary transition ever occurs and this
         # alternative could never fire. Pulled out with only a leading
         # `\b`.
+        # #12170: compile-time features (`decltype`, `if constexpr`) are not sites and `#define` is `macros`' (owner ruling 2026-12-26).
         "reflection_metaprogramming": re.compile(
-            r"\b(?:if\s+constexpr|if\s+consteval|std::enable_if|std::is_same|std::any_cast|std::bit_cast|decltype)\b|\bsizeof\.\.\.|#define\s+["
-            + ID_START
-            + r"]"
+            _C_REFLECTION_CALLS
+            + r"|\btypeid[ \t]*\(|\b(?:abi::)?__cxa_demangle[ \t]*\(|\bQMetaObject::\w{1,30}[ \t]*\(|(?:->|\.)metaObject\(\)|(?:->|\.)(?:setProperty[ \t]*\(|property[ \t]*\([ \t]*\")|\bstd::stacktrace::current[ \t]*\("
         ),
         # 24. import (Dependency Inclusions)
         "import": re.compile(
@@ -967,14 +990,36 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(mutex|lock|synchronized|Semaphore|std::lock_guard|std::scoped_lock|std::unique_lock|mtx_lock)\b",
-            re.I,
+            # #12170: a guard object being made, a lock / unlock / wait / notify call, an atomic operation. A mutex member, a guard or mutex TYPE and
+            # a mutex being created are not sites (owner ruling 2026-12-26). `weak.lock()` returns a pointer, so `.lock()` counts as a statement only;
+            # `.release()` is also unique_ptr's, so it needs a semaphore's name.
+            r"\bstd::lock[ \t]*\(|\bLOCK[ \t]*\(|(?<!class )(?<!struct )\b(?:lock_guard|scoped_lock|unique_lock|shared_lock)\b(?:[ \t]*<(?:[^<>;]|<[^<>;]{0,80}>){0,160}>)?[ \t]*\w*[ \t]*[({]"
+            + r"|(?<!class )(?<!struct )\b(?:mutex_lock|tf_shared_lock|\w{0,40}(?:MutexLock|LockGuard|MutexGuard|LockHolder|Locker)|\w{0,40}Lock)\b(?:[ \t]*<[^<>;]{0,80}>)?[ \t]+\w+[ \t]*[({]"
+            + r"|(?:^|(?<=[;{})]))[ \t]*[\w.:\[\]]{1,80}(?:->[\w.]{1,80}){0,4}(?:\.|->)[ \t]*lock[ \t]*\([ \t]*\)"
+            + r"|(?:\.|->)[ \t]*(?:Lock|Unlock|unlock|try_lock\w*|lock_shared|unlock_shared|try_acquire\w*|notify_one|notify_all|count_down|arrive_and_wait|test_and_set"
+            + r"|fetch_(?:add|sub|and|or|xor)|compare_exchange_(?:weak|strong))[ \t]*\("
+            + r"|(?:\.|->)[ \t]*(?:load|store|exchange)[ \t]*\((?:[^();]|\([^();]{0,80}\)){0,160}\bmemory_order"
+            + r"|(?:\.|->)[ \t]*wait(?:_for|_until)?[ \t]*\([ \t]*\w{0,40}(?:[lL]ock|lk|[gG]uard)\w{0,40}|(?:[lL]atch|[bB]arrier)\w{0,40}(?:\.|->)[ \t]*wait[ \t]*\(|[sS]em(?:aphore)?\w{0,40}(?:\.|->)[ \t]*(?:acquire|release)[ \t]*\("
+            + r"|"
+            + _C_SYNC_CALLS,
+            re.M,
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # #11125: not `final` (class / method), `consteval` (function) or `constinit` (start-up order): no value is locked.
         "immutability_locks": re.compile(r"\b(const|constexpr|readonly|Immutable)\b"),
         # 46. cleanup (Resource Cleanup / Teardown)
-        "cleanup": re.compile(r"\b(delete|free|close|fclose|dispose|shutdown|std::destroy|reset)\b\s*\("),
+        "cleanup": re.compile(
+            # #12170: `delete p;` / `delete[] p;` need no paren (`= delete` and `operator delete` are declarations); an explicit destructor call,
+            # `filesystem::remove`, scope guards, and the C release calls. `std::remove(first, last, v)` is the algorithm, so one argument only.
+            r"::operator[ \t]+delete[ \t]*\(|::deallocate[ \t]*\(|(?<!operator )\bdelete\b(?:[ \t]*\[[ \t]*\])?[ \t\n]*(?=[\w:*(&])"
+            + r"|(?<!void )\b(?:dispose|reset|std::destroy(?:_at|_n)?)\b\s*\(|(?:->|\.)[ \t]*~\w[\w:]*[ \t]*\("
+            + r"|\b(?:filesystem|fs)::remove(?:_all)?[ \t]*\(|\bstd::remove[ \t]*\((?=(?:[^(),;]|\([^()]{0,80}\)){1,200}\))"
+            + r"|\b(?:SCOPE_EXIT|BOOST_SCOPE_EXIT|ON_SCOPE_EXIT|SCOPE_GUARD|absl::(?:Make)?Cleanup|gsl::finally|makeGuard|make_scope_exit|qScopeGuard)\b"
+            + r"|(?!(?:(?<=std::)|(?<=filesystem::)|(?<=fs::)|(?<=\.)|(?<=->))remove\b)(?!(?<=\w::)\w+[ \t]*\((?:[^();{}]|\([^();{}]{0,80}\)){0,200}\)[^;{}()]{0,40}\{)(?:"
+            + _C_RELEASE_CALLS
+            + r")",
+            re.M,
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # BUG FIX (Rule 9): all three alternatives end in `:` (non-word)
         # and the group had NO word-ending sibling at all -- the
@@ -984,17 +1029,29 @@ DEFINITION: dict[str, Any] = {
         # Removed the trailing `\b`; the literal `:` is already
         # unambiguous.
         # #2766: `internal:` removed -- not a C++ access label.
-        "encapsulation": re.compile(r"\b(?:private|protected):"),
+        # #11125: a `static` at column 0 is at namespace scope, with internal linkage (the C rule's case). An
+        # indented `static` is left out: it is mostly a class member or a local, neither of which hides a name.
+        "encapsulation": re.compile(r"\b(?:private|protected):|^static\b", re.M),
         # 48. listeners (Event Listeners / Observers)
         # #2899: `on` and `callback` anchored to their call form -- bare, they matched
         # prose in strings and ordinary identifiers.
-        "listeners": re.compile(r"\bon\s*\(|\bcallback\s*\(|\b(addEventListener|subscribe|connect|handler)\b"),
+        "listeners": re.compile(  # #12170: a registration call. A bare `handler` / `callback` / `connect` is a name, and `connect(fd, addr, len)` opens a socket.
+            r"(?:\.|->)(?:on|once|addEventListener|[sS]ubscribe|installEventFilter|async_wait)\s{0,20}\("
+            r"|\bconnect\s{0,20}\([^;{}]{0,300}?(?:\bSIGNAL\s{0,20}\(|\bSLOT\s{0,20}\(|&\s{0,5}[A-Za-z_]\w{0,60}::)"
+            r"|\.connect\s{0,20}\(\s{0,20}(?:\[|&|(?:boost|std)::bind)|" + _C_LISTENER_CALLS
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX (Rule 10): `mock\(`/`fake\(` end in a literal `(` but
         # shared a trailing `\b` with word-ending siblings -- broke on
         # the truly-empty-argument call form (`mock()`), same shape
         # already found and fixed in C (#773).
-        "test_skip": re.compile(r"\b(?:GTEST_SKIP|test\.skip|it\.skip)\b|mock\(|fake\("),
+        "test_skip": re.compile(
+            r"\b(?:GTEST_SKIP|test\.skip|it\.skip)\b"
+            + _C_TEST_SKIPS
+            # GoogleTest's DISABLED_ names, Catch2's SKIP and hidden tags, Boost.Test, doctest, Qt Test
+            + r"|\b(?:TYPED_)?TEST(?:_[FP])?[ \t]*\([^()]{0,200}\bDISABLED_\w|\b(?:SKIP|QSKIP)[ \t]*\("
+            r"|\bTEST_CASE[ \t]*\([^()\n]{0,200}\"\[\.|\bunit_test::disabled\b|\bdoctest::skip\b"
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C++ Specifics) ---
         # auth_middleware (#3004): c's PAM/POSIX/Win32 vocabulary verbatim plus
         # the jwt-cpp verification calls.

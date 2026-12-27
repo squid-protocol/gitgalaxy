@@ -276,6 +276,13 @@ FAMILIES: tuple[Family, ...] = (
         "a write into state that already exists: rebinding a name its scope already bound, an augmented assignment, an attribute or item assignment, a write to a `global` / `nonlocal` name, an in-place container mutator call (not the first binding of a name, not an annotated declaration, not the `global` statement itself)",
         "state_mutation",
     ),
+    Family(
+        "def_encapsulation",
+        "encapsulation",
+        "Declaration-position markers that keep a name out of the public surface (#2766): a `_name` def or class "
+        "and a `self._x` / `cls._x` binding; a dunder or a use of the name declares nothing",
+        "encapsulation",
+    ),
 )
 
 
@@ -335,7 +342,8 @@ def _count_call(call: ast.Call, c: _Counts) -> None:
         c.add("serialization", name)
     if name in ("map", "filter", "reduce", "starmap"):
         c.add("comprehensions", name)
-    if name in ("close", "remove", "unlink", "rmtree", "rmdir", "removedirs"):
+    # #12170: `xs.remove(x)` takes an entry out of a live container, which is `state_mutation`'s (cleanup contract C5b)
+    if name in ("close", "unlink", "rmtree", "rmdir", "removedirs") or (name == "remove" and base in (None, "os")):
         c.add("cleanup", name)
     if (
         (
@@ -462,6 +470,8 @@ def _write_sites(fn: ast.FunctionDef | ast.AsyncFunctionDef, c: _Counts) -> None
                 c.add("mutation", "=")
             elif isinstance(node, ast.AugAssign):
                 c.add("mutation", "augmented")
+            elif isinstance(node, ast.Delete) and isinstance(node.targets[0], ast.Subscript):
+                c.add("mutation", "del")
             elif isinstance(node, ast.NamedExpr) and writes(node.target):
                 c.add("mutation", ":=")
             elif isinstance(node, ast.Call):
@@ -508,6 +518,38 @@ def _freeze_sites(fn: ast.FunctionDef | ast.AsyncFunctionDef, c: _Counts) -> Non
                 c.add("freeze", "frozen=True")
 
 
+def _private_name(name: str) -> bool:
+    """`_single` and `__mangled` keep a name off the public surface; dunders are the public protocol (C1)."""
+    return name.startswith("_") and not (name.startswith("__") and name.endswith("__"))
+
+
+def _encapsulation_sites(fn: ast.AST, c: _Counts) -> None:
+    """Declarations of a private name (docs/encapsulation_rule_contract.md, C1): a `_name` def or class, and a
+    `self._x` / `cls._x` binding. A read, a call or a plain local declares no member."""
+    for node in ast.walk(fn):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if _private_name(node.name):
+                c.add("encapsulation", "def" if not isinstance(node, ast.ClassDef) else "class")
+            continue
+        if isinstance(node, ast.Assign):
+            targets = list(node.targets)
+        elif isinstance(node, ast.AnnAssign):
+            targets = [node.target]
+        else:
+            continue
+        while targets:
+            target = targets.pop()
+            if isinstance(target, (ast.Tuple, ast.List, ast.Starred)):
+                targets.extend(ast.iter_child_nodes(target))
+            elif (
+                isinstance(target, ast.Attribute)
+                and isinstance(target.value, ast.Name)
+                and target.value.id in ("self", "cls")
+                and _private_name(target.attr)
+            ):
+                c.add("encapsulation", "self._")
+
+
 def python_oracle(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> _Counts:
     """What `fn` (its whole span, nested definitions included) does, counted from its syntax tree."""
     c = _Counts()
@@ -543,7 +585,9 @@ def python_oracle(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> _Counts:
             c.add("cleanup", "with")
         if isinstance(node, ast.Try) and node.finalbody:
             c.add("cleanup", "finally")
-        if isinstance(node, ast.Delete):
+        if isinstance(node, ast.Delete) and not isinstance(
+            node.targets[0], ast.Subscript
+        ):  # `del d[k]` is a write (C5b)
             c.add("cleanup", "del")
         if isinstance(node, (ast.Global, ast.Nonlocal)):
             c.add("globals", "global")
@@ -584,6 +628,7 @@ def python_oracle(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> _Counts:
     _test_sites(fn, c)
     _write_sites(fn, c)
     _freeze_sites(fn, c)
+    _encapsulation_sites(fn, c)
     c.n["doc"] = 1 if ast.get_docstring(fn) else 0
     return c
 

@@ -9,6 +9,8 @@ fresh copy of that storage, so an unsigned DISPLAY integer with a digit VALUE st
   DISPLAY integer receivers digits (with SIZE ERROR: only one that already was);
 - STRING DELIMITED BY SIZE, with no POINTER and no ON OVERFLOW, writes digit senders from the receiver's first byte on
   and leaves the rest as it was;
+- FUNCTION CURRENT-DATE returns digits in every position but the 17th, the sign of the offset from Greenwich (IBM's
+  21 characters), and so does a reference modification of it;
 - EXEC CICS FORMATTIME writes digits at the offsets of each date and time text (IBM's formats);
 - paths meet by intersection, loops run to a fixed point, RETURN / GOBACK / STOP RUN / ABEND end a path;
 - a GO TO one later paragraph of the range being performed (or of the program's own fall-through) takes its state
@@ -29,6 +31,7 @@ Byte = tuple[int, int]  # (id of the record holding the storage, offset in it)
 State = frozenset[Byte] | None  # the bytes that are digits; None: no path reaches here
 
 _NOTHING: frozenset[Byte] = frozenset()
+_CURRENT_DATE = tuple(i != 16 for i in range(21))  # which of FUNCTION CURRENT-DATE's characters are digits
 _LOCAL = ("WORKING-STORAGE", "LOCAL-STORAGE")
 # statements that write only what they name (bounded by the item)
 _WRITES_NAMED = frozenset({"SET", "SET-BY", "SET-NULL", "INITIALIZE", "STRING", "UNSTRING", "INSPECT", "ACCEPT"})
@@ -214,6 +217,11 @@ class _Flow:
             if not isinstance(text, str) or not text.isdigit():
                 return none
             return [True] * size if number else [i < len(text) for i in range(size)]
+        if isinstance(sender, E.Func):
+            date = self.current_date(sender)
+            if not date:
+                return none
+            return [all(date)] * size if number else (date + none)[:size]
         if not isinstance(sender, E.Ref):
             return none
         source = self.span(sender)
@@ -232,6 +240,24 @@ class _Flow:
         if item.category == "NUMERIC" and sender.refmod is None and (item.signed or item.scale):
             return none
         return (known + none)[:size]  # a byte copy, space padded
+
+    def current_date(self, sender: E.Func) -> list[bool]:
+        """Which characters of `sender` are digits, when it is CURRENT-DATE or a fixed part of it; else []."""
+        if sender.name != "CURRENT-DATE":
+            return []
+        if not sender.args:
+            return list(_CURRENT_DATE)
+        if len(sender.args) != 1 or not isinstance(sender.args[0], tuple) or sender.args[0][0] != "REFMOD":
+            return []
+        first, last = sender.args[0][1]
+        start = self.integer(first)
+        length = None if last is None else self.integer(last)
+        if start is None or (last is not None and length is None):
+            return []
+        length = len(_CURRENT_DATE) - start + 1 if length is None else length
+        if start < 1 or length < 1 or start - 1 + length > len(_CURRENT_DATE):
+            return []
+        return list(_CURRENT_DATE[start - 1 : start - 1 + length])
 
     def arithmetic(self, s: Any, state: frozenset[Byte], words: list[str]) -> frozenset[Byte]:
         refs = receivers(s)

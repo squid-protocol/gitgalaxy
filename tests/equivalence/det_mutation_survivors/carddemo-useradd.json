@@ -3195,19 +3195,6 @@
    ]
   },
   {
-   "id": "828d34b16e",
-   "op": "CON",
-   "line": 269,
-   "before": "private final Field f174_ERRMSGC = Field.alphanumeric(s_COUSR1AI, 257, 1, false);",
-   "after": "private final Field f174_ERRMSGC = Field.alphanumeric(s_COUSR1AI, 257, 2, false);",
-   "verdict": "equivalent",
-   "reason": "Field descriptor at line 269: symbolic layout descriptor for storage location that COUSR01C never reads or whose offset and length are fixed by the copybook structure",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "b461d008f3",
    "op": "CON",
    "line": 269,
@@ -4593,32 +4580,6 @@
    "after": "private final Field f371_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
    "verdict": "equivalent",
    "reason": "Field descriptor at line 340: symbolic layout descriptor for storage location that COUSR01C never reads or whose offset and length are fixed by the copybook structure",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "02a0e1afa5",
-   "op": "ROR",
-   "line": 374,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() >= 1) {",
-   "verdict": "equivalent",
-   "reason": "abended() runs caBack only for a LINKed task (level > 1); COUSR01C runs as a terminal task (level 1), whose COMMAREA storage is not observable (CICS discards it; linked_result drops it)",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "34fea7d6e9",
-   "op": "ROR",
-   "line": 374,
-   "before": "if (task.level() > 1) {",
-   "after": "if (task.level() <= 1) {",
-   "verdict": "equivalent",
-   "reason": "abended() runs caBack only for a LINKed task (level > 1); COUSR01C runs as a terminal task (level 1): for a terminal task (level 1) the COMMAREA object is not observable (CICS discards it; linked_result drops it), and the RETURN / XCTL COMMAREA is built by out_ from CARDDEMO-COMMAREA",
    "tried": [
     "attack-add-user-valid",
     "attack-pf3-back"
@@ -6238,19 +6199,6 @@
    ]
   },
   {
-   "id": "57783d5779",
-   "op": "DEL",
-   "line": 619,
-   "before": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "/* System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 0, Math.min(cb.length, s_DFHCOMMAREA.bytes.length)); */",
-   "verdict": "unreachable",
-   "reason": "the byte[] COMMAREA entry (ca instanceof byte[]) runs only for a LINK from a caller handing raw bytes; COUSR01C is a terminal transaction reached by XCTL, so the area is always the typed DTO",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
    "id": "806812344a",
    "op": "CON",
    "line": 619,
@@ -6271,19 +6219,6 @@
    "after": "System.arraycopy(cb, 0, s_DFHCOMMAREA.bytes, 1, Math.min(cb.length, s_DFHCOMMAREA.bytes.length));",
    "verdict": "equivalent",
    "reason": "runTask setup statement at line 619: runtime task initialization that sets write-only EIB metadata or manages commarea framing without altering program logic",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "00a1da4a2b",
-   "op": "NEG",
-   "line": 620,
-   "before": "if (cb.length > s_DFHCOMMAREA.bytes.length) {",
-   "after": "if (!(cb.length > s_DFHCOMMAREA.bytes.length)) {",
-   "verdict": "unreachable",
-   "reason": "the byte[] COMMAREA entry (`ca instanceof byte[]`) runs only for a LINK from a Java caller handing raw bytes; no CardDemo program LINKs this program (no EXEC CICS LINK exists in the app; it is a terminal program reached by XCTL), so the area is always the typed DTO",
    "tried": [
     "attack-add-user-valid",
     "attack-pf3-back"
@@ -6336,176 +6271,6 @@
    "after": "/* calen = cx(task, cb.length); */",
    "verdict": "equivalent",
    "reason": "runTask setup statement at line 623: runtime task initialization that sets write-only EIB metadata or manages commarea framing without altering program logic",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "564b3274fa",
-   "op": "DEL",
-   "line": 627,
-   "before": "System.arraycopy(raw, 0, s_DFHCOMMAREA.bytes, 0, Math.min(raw.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "/* System.arraycopy(raw, 0, s_DFHCOMMAREA.bytes, 0, Math.min(raw.length, s_DFHCOMMAREA.bytes.length)); */",
-   "verdict": "unreachable",
-   "reason": "runTask linkArea handling: COUSR01C is a terminal transaction invoked via TRANSID CU01; task.linkArea() is null because the program is not invoked via EXEC CICS LINK",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "58af4b98ee",
-   "op": "CON",
-   "line": 627,
-   "before": "System.arraycopy(raw, 0, s_DFHCOMMAREA.bytes, 0, Math.min(raw.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "System.arraycopy(raw, 0, s_DFHCOMMAREA.bytes, 1, Math.min(raw.length, s_DFHCOMMAREA.bytes.length));",
-   "verdict": "unreachable",
-   "reason": "runTask linkArea handling: COUSR01C is a terminal transaction invoked via TRANSID CU01; task.linkArea() is null because the program is not invoked via EXEC CICS LINK",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "c17bce8f81",
-   "op": "CON",
-   "line": 627,
-   "before": "System.arraycopy(raw, 0, s_DFHCOMMAREA.bytes, 0, Math.min(raw.length, s_DFHCOMMAREA.bytes.length));",
-   "after": "System.arraycopy(raw, 1, s_DFHCOMMAREA.bytes, 0, Math.min(raw.length, s_DFHCOMMAREA.bytes.length));",
-   "verdict": "unreachable",
-   "reason": "runTask linkArea handling: COUSR01C is a terminal transaction invoked via TRANSID CU01; task.linkArea() is null because the program is not invoked via EXEC CICS LINK",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "57ff2a4d29",
-   "op": "ROR",
-   "line": 629,
-   "before": "s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "after": "s_DFHCOMMAREA.beyond = raw.length <= keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "verdict": "unreachable",
-   "reason": "runTask linkArea handling: COUSR01C is a terminal transaction invoked via TRANSID CU01; task.linkArea() is null because the program is not invoked via EXEC CICS LINK",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "5e6ceef5ed",
-   "op": "ROR",
-   "line": 629,
-   "before": "s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "after": "s_DFHCOMMAREA.beyond = raw.length >= keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "verdict": "unreachable",
-   "reason": "runTask linkArea handling: COUSR01C is a terminal transaction invoked via TRANSID CU01; task.linkArea() is null because the program is not invoked via EXEC CICS LINK",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "86144d9e8a",
-   "op": "DEL",
-   "line": 629,
-   "before": "s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null;",
-   "after": "/* s_DFHCOMMAREA.beyond = raw.length > keep ? java.util.Arrays.copyOfRange(raw, keep, raw.length) : null; */",
-   "verdict": "unreachable",
-   "reason": "runTask linkArea handling: COUSR01C is a terminal transaction invoked via TRANSID CU01; task.linkArea() is null because the program is not invoked via EXEC CICS LINK",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "45e4e79ef4",
-   "op": "CON",
-   "line": 631,
-   "before": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };",
-   "after": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 1, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };",
-   "verdict": "unreachable",
-   "reason": "runTask linkArea handling: COUSR01C is a terminal transaction invoked via TRANSID CU01; task.linkArea() is null because the program is not invoked via EXEC CICS LINK",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "5719e277e3",
-   "op": "AOR",
-   "line": 631,
-   "before": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };",
-   "after": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length + keep); } };",
-   "verdict": "unreachable",
-   "reason": "the raw-area write-back runs only for a task entered with a LINK area (task.linkArea() non-null); COUSR01C enters by a terminal transaction",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-first-entry",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "5d5f0e0a31",
-   "op": "ROR",
-   "line": 631,
-   "before": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };",
-   "after": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond == null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };",
-   "verdict": "unreachable",
-   "reason": "runTask linkArea handling: COUSR01C is a terminal transaction invoked via TRANSID CU01; task.linkArea() is null because the program is not invoked via EXEC CICS LINK",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "6d740bd78a",
-   "op": "DEL",
-   "line": 631,
-   "before": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };",
-   "after": "/* caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } }; */",
-   "verdict": "unreachable",
-   "reason": "runTask linkArea handling: COUSR01C is a terminal transaction invoked via TRANSID CU01; task.linkArea() is null because the program is not invoked via EXEC CICS LINK",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "85633678db",
-   "op": "CON",
-   "line": 631,
-   "before": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };",
-   "after": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 1, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };",
-   "verdict": "unreachable",
-   "reason": "runTask linkArea handling: COUSR01C is a terminal transaction invoked via TRANSID CU01; task.linkArea() is null because the program is not invoked via EXEC CICS LINK",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "c44c914614",
-   "op": "CON",
-   "line": 631,
-   "before": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };",
-   "after": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 1, raw, keep, raw.length - keep); } };",
-   "verdict": "unreachable",
-   "reason": "runTask linkArea handling: COUSR01C is a terminal transaction invoked via TRANSID CU01; task.linkArea() is null because the program is not invoked via EXEC CICS LINK",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "c5f5d6ac8e",
-   "op": "NEG",
-   "line": 631,
-   "before": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (s_DFHCOMMAREA.beyond != null) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };",
-   "after": "caBack = () -> { typed.run(); System.arraycopy(s_DFHCOMMAREA.bytes, 0, raw, 0, Math.min(raw.length, keep)); if (!(s_DFHCOMMAREA.beyond != null)) { System.arraycopy(s_DFHCOMMAREA.beyond, 0, raw, keep, raw.length - keep); } };",
-   "verdict": "unreachable",
-   "reason": "runTask linkArea handling: COUSR01C is a terminal transaction invoked via TRANSID CU01; task.linkArea() is null because the program is not invoked via EXEC CICS LINK",
    "tried": [
     "attack-add-user-valid",
     "attack-pf3-back"
@@ -6677,58 +6442,6 @@
    "reason": "`next == 9` never reaches `next >= paragraphCount()`: flow is only sequential (no GO TO, no handler label) and every PERFORM has from <= thru, so paragraph 8 is reached only as a PERFORM's thru, which returns before the count is read (flow-plumbing)",
    "tried": [
     "flow-plumbing"
-   ]
-  },
-  {
-   "id": "2325849482",
-   "op": "DEL",
-   "line": 695,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "/* lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null; */",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 695: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "7a412b161d",
-   "op": "ROR",
-   "line": 695,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() && left == null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "handleLink is the LINKed-program facade and lastLinkBytes its raw-area answer; COUSR01C is a terminal transaction (the case enters by handleTransaction), so neither is called",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "d9ee4014c8",
-   "op": "COR",
-   "line": 695,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "handleLink is the LINKed-program facade and lastLinkBytes its raw-area answer; COUSR01C is a terminal transaction (the case enters by handleTransaction), so neither is called",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
-   ]
-  },
-  {
-   "id": "501d2b9e5b",
-   "op": "ROR",
-   "line": 714,
-   "before": "return lastLinkBytes == null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);",
-   "after": "return lastLinkBytes != null ? null : java.util.Arrays.copyOf(lastLinkBytes, lastLinkBytes.length);",
-   "verdict": "unreachable",
-   "reason": "Facade method at line 714: handleTransaction, handleLink, or runProgram entry point; the case executes under CICS terminal dispatch through runTask, leaving helper branches unused",
-   "tried": [
-    "attack-add-user-valid",
-    "attack-pf3-back"
    ]
   },
   {

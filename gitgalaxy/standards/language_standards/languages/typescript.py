@@ -27,9 +27,16 @@ from .._shared_patterns import (
     commented_keyword_statement,
 )
 from .javascript import (
+    _JS_CONCURRENCY,
     _JS_CONVERSION_CALL,
+    _JS_LISTENERS,
     _JS_NOT_MEMBER,
     _JS_PARAMS,
+    _JS_REFLECTION,
+    _JS_RELEASE_CALLS,
+    _JS_RISK,
+    _JS_SYNC_CALLS,
+    _JS_TEST_SKIPS,
     _LVALUE,
     _NAME,
     _js_calls_out_pre_shield,
@@ -818,8 +825,9 @@ DEFINITION: dict[str, Any] = {
         # Process killers and catastrophic vulnerabilities. EXCLUDES TODO (debt) and console.log (print).
         # #2878 contract C2: innerHTML/outerHTML count as the assignment sink, not a read or a
         # method named innerHTML; `debugger` is the statement, not `'./debugger'`; C5 alert is output.
+        # #12170: the javascript rule.
         "high_risk_execution": re.compile(
-            r"\b(?:eval|document\.write(?:ln)?|dangerouslySetInnerHTML|process\.(?:exit|abort)|execSync|new\s+Function)\b|\.(?:innerHTML|outerHTML)\s*\+?=(?!=)|(?:^|[;{}])[ \t]*debugger\b",
+            _JS_RISK,
             re.M,
         ),
         # 9. io (I/O & Network Boundaries)
@@ -953,9 +961,7 @@ DEFINITION: dict[str, Any] = {
         ),
         # --- PHASE 3: SPECIALIZED SENSORS (Architecture & Hidden Complexity) ---
         # 15. concurrency (Asynchronous Execution)
-        "concurrency": re.compile(
-            r"\b(async|await|Promise|requestAnimationFrame|setImmediate|setTimeout|setInterval|Worker|postMessage|Observable|Subject|Subscription)\b"
-        ),
+        "concurrency": re.compile(_JS_CONCURRENCY),
         # 16. ui_framework (UI / View Components)
         # #8011: a capitalised `<Foo` is JSX only with an attribute, a self-close or a closing tag;
         # `<Foo>expr` alone is an old-style type assertion (`<NamedTypeNode>factory.create()`).
@@ -998,7 +1004,9 @@ DEFINITION: dict[str, Any] = {
             # anything else `<Foo>x` is a cast (explicit_casts' construct)
             r"(?<=[\w$])<\s*[A-Z][^>]{0,500}+>|"
             r"<(?=\s*[A-Z](?:=>|[^<>=]|=(?!>)|<(?:=>|[^<>=]|=(?!>)){0,200}+>){0,300}+>[ \t]*\()|"
-            r"\bextends\b(?=[^\n;{]*\?)|\b(?:keyof|infer|Omit|Pick|Partial|Record|Required|Awaited|ReturnType|Parameters|NonNullable)\b"
+            # #12132: `keyof` derives a type without a list, and a utility name counts only with its `<`: one hit, not two.
+            r"\bextends\b(?=[^\n;{]*\?)|\binfer\b"
+            r"|\b(?:Omit|Pick|Partial|Record|Required|Awaited|ReturnType|Parameters|NonNullable)<"
         ),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(r"\.(?:map|filter|reduce|flatMap|some|every|find|forEach|groupBy)\s*\("),
@@ -1010,10 +1018,8 @@ DEFINITION: dict[str, Any] = {
         # on the truly-empty-argument call form (`foo.bind()`), where
         # the next char after `(` is `)`, not a word char. Already
         # self-delimited by their leading `.`; pulled out of the group.
-        "reflection_metaprogramming": re.compile(
-            r"\b(?:arguments\.|prototype|__proto__|Object\.assign|Reflect|Proxy|Object\.defineProperty)\b"
-            r"|\.bind\(|\.call\(|\.apply\("
-        ),
+        # #12170: the javascript rule.
+        "reflection_metaprogramming": re.compile(_JS_REFLECTION),
         # hardware_bridge / cryptography (#4108): typescript imports the same packages as its
         # javascript superset (`import * as crypto from 'crypto'`); the rules were never wired here.
         "hardware_bridge": JS_HARDWARE_BRIDGE,
@@ -1184,17 +1190,18 @@ DEFINITION: dict[str, Any] = {
             r"(?=[ \t]+(?!(?:null|undefined|void|never|unknown|any|string|number|boolean|object|bigint|symbol|true|false)\b)[\w(~!$])"
         ),
         # 44. sync_locks (Resource Management & Stability)
-        "sync_locks": re.compile(
-            r"\b(mutex|lock|synchronized|Semaphore|Atomics\.lock|Atomics\.wait)\b",
-            re.I,
-        ),
+        "sync_locks": re.compile(_JS_SYNC_CALLS),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
             r"\breadonly\b|\bObject\.(?:freeze|seal)\b|\bas[ \t]+const\b"
         ),  # #2772 C1: `const` is the ordinary binding; `readonly`, `as const` and the runtime lock calls are the added forms
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            r"\b(?:clearTimeout|clearInterval|removeEventListener)\s*\(|\b(?<!function )(?:dispose|close|destroy)\s*\((?!\s*\)\s*(?::|\{))"
+            _JS_RELEASE_CALLS
+            + r"|\b(?<!function )(?:dispose|close(?:Sync)?|destroy)\s*\((?!\s*\)\s*(?::|\{))"
+            + _TS_NOT_DECL
+            + r"|(?<!function )\b(?:unlink(?:Sync)?|rmdir(?:Sync)?|rmSync)\s*\((?![^()\n]*\)[ \t]*[:{])",
+            re.M,
         ),  # #2888 C1: `dispose(): void;` / `dispose() {` declare; C5: .delete( is state_mutation\'s (#2765)
         # 47. encapsulation (Private Scope: private/static/_name)
         # `#` needed its own un-bounded branch: \b#\b can only match when
@@ -1214,9 +1221,11 @@ DEFINITION: dict[str, Any] = {
         # (JSX text "Blocked on child", a parameter `on?: boolean`, an `effect` variable).
         "listeners": re.compile(
             r"\b(?:addEventListener|subscribe)\b|\.on\s*\(|(?<!function )\b(?:watch|watchEffect|useEffect|effect)\s*\("
+            + r"|\.(?:once|addListener|prependListener|prependOnceListener)[ \t]*\((?![^()\n]*\)[ \t]*\{)"
+            + _JS_LISTENERS
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe|mock|stub)\b"),
+        "test_skip": re.compile(r"\b(test\.skip|it\.skip|describe\.skip|xit|xdescribe)\b" + _JS_TEST_SKIPS),
         # --- NEW: ADVANCED ALGORITHMIC SENSORS ---
         # BUG FIX: `function\s*\*` shared a trailing `\b` with word-ending
         # siblings, but ends in a literal `*` -- `\b` right after can only

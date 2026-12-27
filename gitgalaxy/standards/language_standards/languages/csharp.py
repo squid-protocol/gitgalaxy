@@ -33,6 +33,39 @@ def _blank_csharp_attributes(text: str) -> str:
     return _CSHARP_ATTRIBUTE_LINE.sub(lambda m: " " * len(m.group(0)), text)
 
 
+# #11127: a receiver wrapped in syntax that hides its name from the call scan, which then guessed by the
+# method name alone: `x!.F()`, `(x).F()`, `((T)x).F()`, `(x as T).F()`, `(new T()).F()`. The wrapper is
+# blanked at the same length, leaving the name (or the written type) as the receiver.
+_CSHARP_NOT_NULL = re.compile(r"(?<=[\w\])])!(?=\??\.[A-Za-z_])")
+_CSHARP_PATH = r"[A-Za-z_]\w{0,127}(?:\.[A-Za-z_]\w{0,127}){0,8}"
+_CSHARP_TYPE_NAME = r"[A-Z]\w{0,127}(?:\.[A-Z]\w{0,127}){0,8}"
+# `(` that is not a call's or a generic call's argument list: it follows punctuation, `=>`, `return` or `await`
+_CSHARP_GROUP_OPEN = r"(?:(?<=[{};=(,&|?:\[])|(?<==>)|(?<=\breturn)|(?<=\bawait)|^)([ \t]{0,80})"
+_CSHARP_WRAPPED_RECEIVERS = tuple(
+    re.compile(_CSHARP_GROUP_OPEN + body + r"(?=\??\.[A-Za-z_])", re.M)
+    for body in (
+        rf"\([ \t]*\([ \t]*(?P<keep>{_CSHARP_TYPE_NAME})[ \t]*\)[ \t]*{_CSHARP_PATH}[ \t]*\)",
+        rf"\([ \t]*{_CSHARP_PATH}[ \t]+as[ \t]+(?P<keep>{_CSHARP_TYPE_NAME})[ \t]*(?:\?[ \t]*)?\)",
+        rf"\((?P<keep>[ \t]*new[ \t]+{_CSHARP_TYPE_NAME}[ \t]*\([^()\n]{{0,200}}\)[ \t]*)\)",
+        rf"\([ \t]*(?P<keep>{_CSHARP_PATH})[ \t]*\)",
+    )
+)
+
+
+def _keep_receiver(m: "re.Match[str]") -> str:
+    """The match with everything but `keep` (and the text before the group) turned to blanks."""
+    start, (lo, hi) = m.start(), m.span("keep")
+    whole, lead = m.group(0), len(m.group(1))
+    return whole[:lead] + " " * (lo - start - lead) + m.group("keep") + " " * (m.end() - hi)
+
+
+def _csharp_calls_view(text: str) -> str:
+    text = _CSHARP_NOT_NULL.sub(" ", _blank_csharp_attributes(text))
+    for pattern in _CSHARP_WRAPPED_RECEIVERS:
+        text = pattern.sub(_keep_receiver, text)
+    return text
+
+
 # #11123: the parts of a cast type. Generic argument runs stop at `( ) ; { } =`, so each `<` has one reading (ReDoS-safe).
 _CSHARP_BUILTIN = (
     "sbyte|byte|short|ushort|int|uint|long|ulong|nint|nuint|char|float|double|decimal|bool|string|object|dynamic"
@@ -150,7 +183,7 @@ DEFINITION: dict[str, Any] = {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #3644: type-argument lists before `(` (`static_cast<int>(`, `new Array<T>()`).
         "calls_out": CALLS_OUT_C_STYLE_GENERIC,
-        "_calls_out_rewrite": _blank_csharp_attributes,
+        "_calls_out_rewrite": _csharp_calls_view,
         # #3359 (contract C2): keywords and special forms, never calls
         "_calls_out_ignore": frozenset(
             {
@@ -454,12 +487,19 @@ DEFINITION: dict[str, Any] = {
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Null-forgiving operator, dynamic, and unsafe bypasses.
-        "safety_bypasses": re.compile(r"!\.|\bnull!|#pragma\s+warning\s+disable|\.Result\b|\.Wait\(\)|\b(dynamic)\b"),
+        "safety_bypasses": re.compile(
+            r"!\.|\bnull!|#pragma\s+warning\s+disable|\.Result\b|\.Wait\(\)|\b(dynamic)\b"
+            r"|\bunsafe\b(?=\s*\{)|\bunsafe[ \t]+(?:static|class|struct|void|partial|delegate|\w+[ \t*]+\w+[ \t]*\()|\bMarshal\.(?:Read|Write|PtrTo|StructureTo|Copy)\w{0,30}|\bUnsafe\.(?:As|Add|Read|Write|AsRef|AsPointer)\w{0,20}|\bMemoryMarshal\.\w+"
+        ),
         # 8. danger (High-Risk Execution / System Calls)
         # Extreme tech debt/vulnerabilities. EXCLUDES TODO (debt) and Console (print).
         # #2878 contract C3: `goto` is a jump inside the unit and nobody's signal (as in c/go/perl).
+        # #12170: assemblies and native libraries loaded, scripts run, processes killed, stores wiped.
         "high_risk_execution": re.compile(
-            r"\b(?:Thread\.Abort|Process\.Start|Environment\.FailFast|Environment\.Exit)\b"
+            r"\b(?:Thread\.Abort|Process\.Start|Environment\.FailFast|Environment\.Exit|Application\.Exit)\b|(?:[pP]roc|[pP]rocess)\.(?:Start|Kill|CloseMainWindow)[ \t]*\(|Process\.Kill[ \t]*\("
+            r"|\bAssembly\.(?:Load|LoadFrom|LoadFile|UnsafeLoadFrom)[ \t]*\(|\.(?:LoadFromAssembly(?:Path|Name)|LoadFromStream)[ \t]*\(|\bMarshal\.GetDelegateForFunctionPointer\b|\bNativeLibrary\.(?:Load|TryLoad)[ \t]*\("
+            r"|(?<!extern IntPtr )\bLoadLibrary(?:Ex)?[AW]?[ \t]*\(|\bCSharpScript\.\w{1,20}[ \t]*(?:<[^<>()\n]{0,60}>)?[ \t]*\(|\.CompileAssemblyFrom\w{1,12}[ \t]*\("
+            r"|\.Flush(?:AllDatabases|Database)(?:Async)?[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
         # #8863: `Path.` (GetFileName / Combine / GetExtension) is string arithmetic on a path, not data crossing the runtime
@@ -579,7 +619,12 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(async|await|Task|ValueTask|Thread|Parallel|SemaphoreSlim|Mutex|Channel|IAsyncEnumerable|Interlocked)\b"
+            # #12170: starting, scheduling or awaiting work, not the type names `Task` / `Thread` / `Channel`. `SemaphoreSlim`,
+            # `Mutex` and `Interlocked` are `sync_locks`'.
+            r"\b(?:async|await)\b|\bTask\.(?:Run|Factory|WhenAll|WhenAny|WhenEach|WaitAll|WaitAny)\b"
+            r"|\bnew[ \t]+(?:[\w.]{1,60}\.)?(?:Thread|Timer|PeriodicTimer|BackgroundWorker|Task(?:<[^<>\n]{1,80}>)?)[ \t]*\("
+            r"|\bParallel\.(?:For|ForEach|ForEachAsync|Invoke)\b|\bThreadPool\.\w{0,10}QueueUserWorkItem\b"
+            r"|\.(?:AsParallel|ContinueWith|BeginInvoke)[ \t]*\(|(?:(?:[tT]hread|[wW]orker)\w{0,20}|\b(?:t|th|thr)\d?)\.(?:Start|Join)[ \t]*\([ \t]*\)|(?:[tT]asks?\w{0,20}|\bt\d?)\.Wait[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
@@ -642,8 +687,13 @@ DEFINITION: dict[str, Any] = {
         "scientific": re.compile(r"\b(Math\.|MathF\.|Vector[234]|Matrix4x4|Random|Complex|Tensor|TensorPrimitives)\b"),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and dynamic Emit. A `using` import and a bare `Emit` name are not a call (#8862).
+        # #12170: calls, not a type name; `Marshal.` moved to `safety_bypasses` (owner ruling 2026-12-26).
         "reflection_metaprogramming": re.compile(
-            r"\b((?<!using )System\.Reflection|DllImport|LibraryImport|MethodInfo|Activator|Marshal\.|ILGenerator)\b|\.Emit\("
+            r"\b(?:DllImport|LibraryImport)\b|\bActivator\.\w|\bnew[ \t]+DynamicMethod\b|\.Emit(?:Call)?\(|\.GetILGenerator\(|\.Define(?:Method|Type|Field|Property|Constructor|Dynamic\w{1,10}|EnumBuilder)\w{0,10}[ \t]*\("
+            r"|\bAssembly\.Get(?:ExecutingAssembly|EntryAssembly|CallingAssembly|Assembly|Types?|ExportedTypes|ReferencedAssemblies|CustomAttributes?)[ \t]*\(|\.(?:GetType|GetMethods?|GetProperties|GetFields?|GetConstructors?|GetInterfaces?|GetCustomAttributes?|GetGenericArguments|GetGenericTypeDefinition|GetRuntime\w{1,12}"
+            r"|MakeGenericType|MakeGenericMethod|IsAssignableFrom|IsSubclassOf|IsInstanceOfType|CreateDelegate|InvokeMember|IsDefined)[ \t]*(?:<[^<>()\n]{1,60}>)?[ \t]*\("
+            r"|(?:\b\w{0,30}[tT]ype|typeof\([^()\n]{1,60}\)|GetType\(\))\??\.(?:GetProperty|GetMembers?)[ \t]*\(|\.GetTypeInfo\(\)|\b\w{0,30}(?:[mM]ethod|[cC]tor|[cC]onstructor|MethodInfo|\bmi)\??\.Invoke[ \t]*\("
+            r"|\b\w{0,30}(?:[pP]rop|[pP]roperty|[fF]ield|Info|\bpi|\bfi)\??\.(?:Set|Get)Value[ \t]*\(|\bExpression\.[A-Z]\w{1,20}[ \t]*(?:<[^<>()\n]{1,60}>)?[ \t]*\("
         ),
         # 24. import (Dependency Inclusions)
         # #2875 contract C1: the alias directive `using Alias = Target.Namespace;` binds a
@@ -793,8 +843,11 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            r"\b(mutex|lock|Monitor|Semaphore|Interlocked|SpinLock|ReaderWriterLockSlim)\b",
-            re.I,
+            # #12170: the `lock` statement and the acquire / release / wait / signal calls; a lock type or a lock being created is not a site
+            # (owner ruling 2026-12-26). `.Wait()` is also a Task's (`concurrency`), so it needs a lock or event's name.
+            r"\block[ \t\n]*\(|\b(?:Monitor|Interlocked)\.\w+(?:<[^<>;()]{0,80}(?:<[^<>;()]{0,80}>)?[^<>;()]{0,20}>)?[ \t]*\(|(?<!Marshal)\.Release[ \t]*\(|\bVolatile\.(?:Read|Write)[ \t]*\(|\bWaitHandle\.\w+[ \t]*\(|\bMethodImplOptions\.Synchronized\b"
+            r"|\.[ \t]*(?:WaitOne|ReleaseMutex|(?:Try)?Enter\w*Lock|Exit\w*Lock|EnterScope|AcquireReaderLock|AcquireWriterLock|SignalAndWait|Signal)[ \t]*\("
+            r"|(?i:gate|sem|semaphore|slim|lock|event|signal|latch|barrier|countdown|throttler?|mutex)\w{0,10}\.(?:Wait|WaitAsync|Set|Reset|Enter|TryEnter|Exit)[ \t]*\("
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(
@@ -807,8 +860,12 @@ DEFINITION: dict[str, Any] = {
         # (`.Dispose()`, `.Close()`), so the realistic form never
         # matched at all; only a non-idiomatic lowercase call would.
         "cleanup": re.compile(
-            r"\b(?<!void )(dispose|close|free|delete|GC\.Collect|GC\.SuppressFinalize)\b\s*\(", re.I
-        ),  # #2888 C1: `public void Dispose()` declares the routine
+            # #12170: `using (..)` / `using var x = ..` and `finally {` open a teardown region (`using X = A.B;` is an alias directive: one name
+            # before the `=`). `void Dispose()` / `ValueTask DisposeAsync()` declare the routine (#2888 C1).
+            r"(?i:(?<!void )(?<!task )\b(?:dispose|disposeasync|close|closeasync|free|delete|shutdown|GC\.Collect|GC\.SuppressFinalize)\b\s*\()"
+            r"|\busing[ \t]*\(|\busing[ \t]+[\w.]{1,80}(?:<[^;=\n]{0,120}>)?\??[ \t]+\w+[ \t]*=|\bfinally[ \t\r\n]*\{"
+            r"|\bMarshal\.(?:Free\w+|Release\w*)[ \t]*\(|\.Shared\.Return[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\.Unsubscribe[ \t]*\("
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         "encapsulation": re.compile(r"\b(private|protected|internal|file)\b"),
         # 48. listeners (Event Listeners / Observers)
@@ -828,6 +885,8 @@ DEFINITION: dict[str, Any] = {
             r"|\b\w*(?:Click|Changed|Changing|Closed|Closing|Opened|Opening|Loaded|Unloaded|Event|Events|Completed"
             r"|Received|Raised|Exited|Started|Stopped|Failed|Tick|Pressed|Released|Updated|Created|Deleted"
             r"|Disposed|Connected|Disconnected|Activated|Deactivated|Shown|Hidden|Selected)\s*\+=\s*[A-Za-z_]"
+            + r"|(?:[tT]oken|\bct)\w{0,20}\.(?:Unsafe)?Register[ \t]*\(|\bPosixSignalRegistration\.Create[ \t]*\(|\bChangeToken\.OnChange\b"
+            r"|\.(?:Unhandled|FirstChance|UnobservedTask)Exception\s*\+=|\.(?:AddEventHandler|BasicConsume(?:Async)?|RegisterChangeCallback)[ \t]*\("
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX (real coverage gap): missing xUnit's `[Fact(Skip =
@@ -835,9 +894,11 @@ DEFINITION: dict[str, Any] = {
         # dominant real xUnit skip idiom (NUnit/MSTest use a standalone
         # `[Ignore]` attribute instead, which was already covered).
         "test_skip": re.compile(
-            r"\[(?:Ignore|Skipped|Explicit)[\](]|\[(?:Fact|Theory)\([^)]*Skip\s*=|test\.skip\(|\bmock\(|\bstub\(|\bSubstitute\.For"
+            r"\[(?:Ignore|Skipped|Explicit)[\](]|\[(?:Fact|Theory)\([^)]*Skip\s*=|test\.skip\("
             # #11121: NUnit / MSTest run-time skips and xUnit's Skip helper
             r"|\bAssert\.(?:Ignore|Inconclusive)[ \t]{0,20}\(|\bSkip\.(?:If|IfNot)[ \t]{0,20}\("
+            + r"|\bAssert\.Skip(?:When|Unless)?[ \t]{0,20}\(|\bAssume\.That[ \t]{0,20}\(|\[Platform\([^()\n]{0,200}\bExclude\b"
+            r"|\[Conditional(?:Fact|Theory|Class)\b|\[(?:SkipOn\w{0,30}|ActiveIssue)\("
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C# Specifics) ---
         # auth_middleware (#3004): ASP.NET's [Authorize] attribute, the

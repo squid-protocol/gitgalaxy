@@ -70,7 +70,7 @@ quotes since PR [#801](https://github.com/squid-protocol/gitgalaxy/pull/801) (se
 | `ui_framework` | Presentational inline tags (`b i u strong em mark small del ins sub sup`) and Tailwind/Bootstrap utility-class density inside a `class=` value (`flex`, `grid`, `absolute`, `relative`, `block`, `inline-block`, `container`, `row`, `col-N`, `justify-center`, `items-center`, `w-full`, `h-full`) |
 | `closures` | `<template shadowrootmode="…">` / `<template shadowroot="…">` — declarative Shadow DOM encapsulation |
 | `globals` | `None` — see §4 |
-| `decorators` | Directive-based logic mutation — bare boolean `hidden`/`inert`, the `class`/`style`/`tabindex`/`draggable`/`spellcheck`/`dir`/`lang`/`translate` attributes, and HTMX `hx-*` / Alpine `x-*` / Vue `v-*` directive attributes |
+| `decorators` | Framework directives with a value: `hx-*` / `data-hx-*` (HTMX), `x-*` (Alpine), `v-*` (Vue) |
 | `generics` | `<slot …>` with attributes — parameterized component-slot projection |
 | `comprehensions` | Declarative iteration — Vue `v-for`, Angular `ng-repeat` and `*ngFor`, Alpine `x-for`, Jinja/Twig `{% for %}`, Handlebars `{{#each}}` |
 | `scientific` | MathML (`math mfrac mi mo`) and SVG geometry (`svg canvas path circle rect polygon polyline`) elements, plus an SVG path-data `d="M…"` attribute |

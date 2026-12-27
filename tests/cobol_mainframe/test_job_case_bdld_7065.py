@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests/tools"))
 sys.path.insert(0, str(ROOT))
@@ -45,3 +47,27 @@ def test_the_file_the_generated_job_writes_is_compared():
     """A plain catalogued data set is compared only when the spec names it: without this the step's return code was all."""
     spec = json.loads((JOBS / "estate-job-bdldset.forged.json").read_text(encoding="utf-8"))
     assert [(f["dd"], f["dataset"]) for f in spec["final_outputs"]] == [("SORTOUT", "PROD.BDLD.SETOUT")]
+
+
+@pytest.mark.parametrize(
+    "case, card, inputs",
+    [
+        ("est-bdld-sort-bdldnite", " SORT FIELDS=(1,10,CH,A)\n INCLUDE COND=(35,1,CH,EQ,C'A')\n", ["SORTIN"]),
+        ("est-bdld-sort-bdldgdg", " SORT FIELDS=(1,10,CH,A)\n", ["SORTIN1", "SORTIN2"]),
+    ],
+)
+def test_each_committed_sort_is_the_lowering_of_its_jobs_card(case, card, inputs):
+    """#12139: BDLDNITE's SORT010 (with INCLUDE) and BDLDGDG's GEN010 (a concatenated SORTIN)."""
+    directory = ROOT / "tests/equivalence" / case
+    lowered = dfsort.cobol_program(dfsort.parse(card), 40, inputs)
+    assert (directory / "DFSORTST.cbl").read_text(encoding="utf-8") == lowered
+    rows = [r for dd in inputs for r in (directory / f"{dd.lower()}.txt").read_text(encoding="utf-8").splitlines()]
+    keys = [r[:10] for r in rows]
+    assert {len(r) for r in rows} == {40}
+    assert len(set(keys)) == len(keys), "no EQUALS: equal keys have no promised order (register F4)"
+    assert sorted(keys, key=lambda k: k.encode("cp037")) != sorted(keys)
+
+
+def test_bdldnites_sort_input_has_records_the_include_drops():
+    statuses = [r[34] for r in (ROOT / "tests/equivalence/est-bdld-sort-bdldnite/sortin.txt").read_text().splitlines()]
+    assert "A" in statuses and set(statuses) - {"A"}, "position 35, the byte the JCL reads"

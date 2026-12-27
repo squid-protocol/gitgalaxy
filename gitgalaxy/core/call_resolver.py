@@ -110,7 +110,8 @@ BARE_CALL_SKIPS_METHODS = frozenset({"rust", "php", "typescript", "javascript", 
 # `FOO` definition. The detector's calls_out ignore uses the same list for its
 # keywords (detector.py, `_CALLS_OUT_GLOBAL_IGNORE`'s comment).
 CASE_INSENSITIVE_CALL_LANGS = frozenset(
-    {"abap", "ada", "batch", "cobol", "db2_sql", "fortran", "hlasm", "jcl", "livecode", "pli", "powershell", "rexx"}
+    {"abap", "ada", "apex", "batch", "cobol", "db2_sql", "fortran", "hlasm", "jcl", "livecode", "pli"}
+    | {"powershell", "rexx"}
 )
 
 # A call resolves only to a definition in a language it can link against. Most
@@ -1052,6 +1053,11 @@ def _object_of(shape: str | None) -> str | None:
     if shape and shape.startswith(("member:", "member=>")):
         return shape[8:] if shape[6] == "=" else shape[7:]
     return None
+
+
+def _held_by_property(shape: str | None) -> bool:
+    """#11127: a member of a literal another object holds (`member:.math`, `exports.math = {..}`): no module export."""
+    return (_object_of(shape) or "").startswith(".")
 
 
 class _Bucket:
@@ -2533,6 +2539,8 @@ _JS_EXPORT_LOCAL_PREFIX = "export local "
 _JsExports = dict[str, dict[str, tuple[str, str | None]]]
 # #11127: the receiver `require("./x").f()` is written on, as its expression chain spells it
 _JS_INLINE_REQUIRE = "require()"
+# #11127: the members of a promise, which most untyped call results are (`load().then(..)`)
+_JS_PROMISE_MEMBERS = frozenset({"then", "catch", "finally"})
 
 
 def _js_export_tables(parsed_files: list[dict[str, Any]], aliases: dict[str, dict[str, str]]) -> _JsExports:
@@ -2561,6 +2569,30 @@ def _js_import_bindings(aliases: dict[str, str]) -> dict[str, list[tuple[str, st
     return out
 
 
+def _js_instance_member(
+    bucket: _Bucket, caller: _File, path: str, name: str, chain: list[str]
+) -> list[_Definition] | None:
+    """#11127: the method the export `name` (or its member) of `path` reaches where the module says it holds
+    `new X()` (table entry `name()` / `name.member()`): the bucket's methods of `X`. None where it says no such thing."""
+    if len(chain) > 1:
+        return None
+    entry = caller.js_exports.get(path, {}).get(".".join([name, *chain]) + "()")
+    if entry is None:
+        return None
+    cls, module = entry
+    if module is None:
+        return []  # a class from outside the repo
+    path = module or path
+    seen: set[tuple[str, str]] = set()
+    while (path, cls) not in seen and (renamed := caller.js_exports.get(path, {}).get(cls)):
+        seen.add((path, cls))
+        cls, module = renamed
+        if module is None:
+            return []
+        path = module or path
+    return [d for d in bucket.by_owner.get(_key(cls, caller.lang), ()) if d.path == path]
+
+
 def _js_follow(
     bucket: _Bucket, caller: _File, path: str, name: str, chain: list[str], seen: set[tuple[str, str, int]]
 ) -> list[_Definition]:
@@ -2569,6 +2601,8 @@ def _js_follow(
     if (path, name, len(chain)) in seen:
         return []
     seen.add((path, name, len(chain)))
+    if name != "*" and (held := _js_instance_member(bucket, caller, path, name, chain)) is not None:
+        return held
     if name == "*":
         if chain:
             return _js_follow(bucket, caller, path, chain[0], chain[1:], seen)
@@ -2664,7 +2698,14 @@ def _js_exported_functions(
     found = [_js_exported_functions(named, caller, star, name, seen) for star in sorted(caller.js_stars.get(path, ()))]
     if held := list(dict.fromkeys(d for defs in found for d in defs or ())):
         return held
-    return [] if [] in found else None
+    # `module.exports = api`: the module is that object, so its members are the module's exports
+    origin, module = caller.js_exports.get(path, {}).get("=", ("", None))
+    if module == "" and (held := [d for d in named(name) if d.path == path and _object_of(d.shape) == origin]):
+        return held
+    # a name only an object holds (`exports.math = { add }`) is no export: no other file's `add` answers for it
+    if [] in found or any(d.path == path and _object_of(d.shape) not in (None, "=") for d in named(name)):
+        return []
+    return None
 
 
 def _js_imported_bare(
@@ -2758,6 +2799,21 @@ def _js_node_io_chain(chain: str, imports: dict[str, str]) -> bool:
     """Whether an expression chain (`net.connect()`, `new net.Socket()` as `net.Socket()`) starts at a call on a
     Node core I/O binding."""
     return "()" in chain and _js_node_io_head(chain.partition(".")[0].removesuffix("()"), imports)
+
+
+# #11127: a receiver declared as one of these answers its built-in methods itself (`this.cache.get(k)` on a `Map`)
+_JS_BUILTIN_CONTAINERS = frozenset({"Array", "Map", "Set", "WeakMap", "WeakSet"})
+_JS_HOST_STREAMS = frozenset({"process.stdin", "process.stdout", "process.stderr"})
+
+
+def _js_builtin_receiver(
+    qualifier: str, callee: str, receiver_types: dict[str, Any], caller: _File, is_repo_class: Callable[[str], bool]
+) -> bool:
+    """Whether `qualifier.callee()` is the platform's own method, so no repo function answers it."""
+    if qualifier in _JS_HOST_STREAMS:
+        return "process" not in caller.shadowed and "process" not in caller.imported_stems
+    held = str(receiver_types.get(qualifier) or "")
+    return held in _JS_BUILTIN_CONTAINERS and callee in _BUILTIN_INSTANCE_METHODS_JS and not is_repo_class(held)
 
 
 def _js_outside_namespace(
@@ -2946,6 +3002,30 @@ def _rust_module_call(bucket: _Bucket, caller: _File, segs: list[str], up: int) 
     return hits[0] if len(hits) == 1 else None
 
 
+# #11127: Rust's primitive types are lowercase, so a path ending in one is a type only when it is the whole
+# path (`u32::f`, `<u32>::f`) or a qualified one (`<u32 as Go>::f`): `std::str::f` is a module's function
+_RUST_PRIMITIVES = frozenset("bool char str f32 f64 i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize".split())  # noqa: SIM905
+# std answers these on a primitive: `u32::from(b)` is not the repo's `impl From<Mode> for u32`
+_RUST_PRIMITIVE_STD_NAMES = frozenset(
+    """from try_from from_str from_iter default max min clamp cmp partial_cmp eq ne lt le gt ge clone hash fmt
+    into try_into to_string to_owned add sub mul div rem neg not bitand bitor bitxor shl shr sum product
+    max_value min_value from_str_radix from_be_bytes from_le_bytes from_ne_bytes from_bits from_digit
+    from_utf8""".split()  # noqa: SIM905
+)
+
+
+def _rust_primitive_method(bucket: _Bucket, lang: str, segs: list[str], owned: Any) -> _Definition | None:
+    """#11127: the repo's `impl .. for <primitive>` method a path on a primitive names, or the trait's own body
+    when the path names the trait (`<u32 as Go>::hello`, a default `u32` does not override); else None."""
+    trait = segs[0] if len(segs) == 3 and segs[1] == "as" else None
+    if not segs or segs[-1] not in _RUST_PRIMITIVES or (len(segs) != 1 and trait is None):
+        return None
+    declared = owned(_key(trait, lang)) if trait else None
+    if declared is None and bucket.defs and _leaf(bucket.defs[0].name)[0] in _RUST_PRIMITIVE_STD_NAMES:
+        return None
+    return owned(_key(segs[-1], lang)) or declared
+
+
 def _rust_path(bucket: _Bucket, caller: _File, path: str, owned: Any, cache: _Cache) -> tuple[str, _Definition | None]:
     """#8161 (R1, R3): a Rust call through a path (`a::B::f()`, `crate::m::f()`, `super::f()`; `path` is the
     qualifier without its `::` mark, segments joined by `.`).
@@ -2959,7 +3039,13 @@ def _rust_path(bucket: _Bucket, caller: _File, path: str, owned: Any, cache: _Ca
     last = segs[-1] if segs else ""
     if last[:1].isupper() and last != "Self":
         d = owned(_key(last, caller.lang))
+        if d is None and "as" in segs[1:-1]:
+            # #11127: `<Pump as Go>::f` of a default `f` written in `trait Go`
+            d = owned(_key(segs[segs.index("as", 1) - 1], caller.lang))
         return ("qualified", d) if d is not None else ("none", None)
+    d = _rust_primitive_method(bucket, caller.lang, segs, owned)
+    if d is not None:
+        return "qualified", d
     up = 0
     if segs and segs[0] == "super":
         while segs and segs[0] == "super":
@@ -3274,7 +3360,8 @@ def _resolve_one(
         exported = [d for d in via if not (d.shape or "").startswith("member")]
         firsts: dict[str, _Definition] = {}
         for d in exported if (exported or caller.lang == "typescript") else via:
-            firsts.setdefault(d.path, d)
+            if not _held_by_property(d.shape):
+                firsts.setdefault(d.path, d)
         via = list(firsts.values())
         if via:
             return "import", (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path))
@@ -3309,6 +3396,7 @@ def _resolve_one(
             if p in caller.imported
             and (d.stem in (head, last) or posixpath.basename(d.dir) == last)
             and not (d.owner_key is not None and ns)
+            and not _held_by_property(d.shape)
         ]
         if via:
             return "import", (_nearest_of(via, caller.parts) or min(via, key=lambda d: d.path))
@@ -3798,7 +3886,7 @@ def _resolve_call_return_type(
 
     def _temporary(seg: str) -> tuple[list[str], set[str] | None] | None:
         """#9328: a C++ `T(a)` / `T{a}` segment that no function answers constructs a repo class `T`."""
-        if lang != "cpp" or segments[0] == "std" or not seg.endswith("()"):
+        if lang not in ("cpp", "csharp") or segments[0] == "std" or not seg.endswith("()"):
             return None
         name = seg[:-2]
         bkt = index.get((group, _key(name, lang)))
@@ -4313,7 +4401,9 @@ def resolve_calls(
                 k[len("@local:") :] for k in func.get("calls_out_receiver_types") or {} if k.startswith("@local:")
             )
             shape = str(func.get("def_shape") or "")
-            caller.this_object = _object_of(shape) if shape.startswith("member:") else None
+            caller.this_object = (
+                _object_of(shape) if shape.startswith("member:") and not _held_by_property(shape) else None
+            )
             caller.singleton = shape.startswith(SINGLETON_NEW_SHAPE)
             caller.shadowed = local_heads  # before the return-type look-ups below, which resolve through it too
             if lang == "cpp" and cpp_class_fields and lineage:
@@ -4479,6 +4569,19 @@ def resolve_calls(
                 # #6266: a C++ constructor's bare initializer-list entry is a call only to a base class
                 init_only = kind == "call" and bool(options) and all(q == INIT_LIST_QUALIFIER for q in options)
                 options = list(dict.fromkeys(None if q == INIT_LIST_QUALIFIER else q for q in options))
+                if kind == "call" and lang in ("javascript", "typescript"):
+
+                    def declares(cls: str, g: str = group, lg: str = lang) -> bool:
+                        return _is_class(index, g, cls, lg)
+
+                    kept = [
+                        q
+                        for q in options
+                        if q is None or not _js_builtin_receiver(q, str(callee), receiver_types, caller, declares)
+                    ]
+                    if options and not kept:
+                        continue
+                    options = kept
                 if kind == "call" and f"@param:{callee}" in receiver_types:
                     # #10709: the bare spelling calls the function's own parameter; only `x.cb()` can name a def
                     options = [q for q in options if q]
@@ -4673,6 +4776,12 @@ def resolve_calls(
                                     best = (st, d, "<expr>")
                         if best[1] is not None:
                             return best[0], best[1], best[2]
+                        if (
+                            _lang in ("javascript", "typescript")
+                            and _callee in _JS_PROMISE_MEMBERS
+                            and all(ch.endswith(")") for ch in _expr_chains[_callee])
+                        ):
+                            return "none", None, q  # #11127: an untyped result's `.then` is the promise's own
                         if _lang == "java" and all(
                             _java_jdk_chain(ch, _caller.java_imports) for ch in _expr_chains[_callee]
                         ):

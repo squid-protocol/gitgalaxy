@@ -278,15 +278,6 @@
    "reason": "the finally block's caWhole(caWhole) only restores the full area after an abend or a refusal; on every RETURN / XCTL path caBack's own caWhole(whole) has already restored it, and after an abend the task ends with no COMMAREA, so the area is not observable"
   },
   {
-   "id": "097218d9cd",
-   "op": "COR",
-   "line": 858,
-   "before": "lastLinkBytes = task.linkAreaTaken() && left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "after": "lastLinkBytes = task.linkAreaTaken() || left != null ? java.util.Arrays.copyOf(left, left.length) : null;",
-   "verdict": "unreachable",
-   "reason": "lastLinkBytes records the COMMAREA a LINKed program returned; no CardDemo program LINKs COTRN02C (it is reached by terminal transaction CT02 and XCTL only), so task.linkArea() is null and this is never taken"
-  },
-  {
    "id": "41fe0671de",
    "op": "AOR",
    "line": 946,

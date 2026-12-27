@@ -47,6 +47,39 @@ _JAVA_OPEN_CASE_LABEL = (
 )
 
 
+# #9769 / #9771: an atomic read-modify-write call, and a lock / unlock / acquire / release call. Shared with Kotlin.
+# #12170 (owner ruling 2026-12-26): signalling a condition or latch counts too. `notify(id, n)` with arguments is a UI notification.
+_JVM_SYNC_CALLS = (
+    r"\.[ \t]*(?:lock|unlock|tryLock|lockInterruptibly|unlockRead|unlockWrite|acquire|acquireUninterruptibly|tryAcquire)[ \t]*\("
+    r"|\.[ \t]*(?:incrementAndGet|decrementAndGet|getAndIncrement|getAndDecrement|addAndGet|getAndAdd|getAndSet|compareAndSet"
+    r"|weakCompareAndSet\w*|compareAndExchange\w*|updateAndGet|getAndUpdate|accumulateAndGet|getAndAccumulate)[ \t]*\("
+    r"|\.[ \t]*(?:signal|signalAll|countDown)[ \t]*\([ \t]*\)|(?<!void )(?<!fun )\bnotify(?:All)?[ \t]*\([ \t]*\)"
+)
+
+# #12170: ends a process, starts a program, runs script text, loads native code or jars, rewrites a loaded class, or wipes a store.
+_JVM_RISK_CALLS = (
+    r"\b(?:Runtime\.getRuntime\(\)\.(?:exec|halt|exit|load|loadLibrary)|System\.(?:exit|load|loadLibrary)|URLClassLoader\.newInstance|DefaultExecutor\(\)\.execute)[ \t]*\("
+    r"|\bThread\.stop\b|\.[ \t]*(?:destroyForcibly|redefineClasses|retransformClasses|flushAll|flushDB|flushDb)[ \t]*\("
+    r"|\.[ \t]*(?:downcallHandle|parseExpression)[ \t]*\(|\bSymbolLookup\.libraryLookup[ \t]*\("
+    r"|(?:[eE]ngine|[cC]ompiledScript|[sS]hell)\w{0,20}(?:\([^()\n]{0,60}\))?\.[ \t]*eval(?:uate)?[ \t]*\(|(?<![\w.])(?:[pP]roc|[pP]rocess|\w{1,30}Process)\.[ \t]*destroy[ \t]*\("
+)
+
+# #12170: raw memory is `safety_bypasses`' alone (owner ruling 2026-12-26).
+_JVM_UNSAFE_CALLS = r"\bUnsafe\.getUnsafe[ \t]*\(|\b(?:unsafe|UNSAFE|theUnsafe|U)\.[ \t]*(?:get|put|allocate|reallocate|free|copy|set)[A-Z]?\w{0,30}[ \t]*\("
+
+_JVM_LISTENER_CALLS = (
+    # #12170: shutdown and crash hooks (owner ruling 2026-12-26), queue consumers, a directory watch, a signal handler. Registering a
+    # channel with a selector is `events`'.
+    r"|\.[ \t]*(?:addShutdownHook|set(?:Default)?UncaughtExceptionHandler|basicConsume)[ \t]*[({]"
+    r"|\.[ \t]*register[ \t]*\([^()\n]{0,200}\b(?:StandardWatchEventKinds\.|ENTRY_(?:CREATE|MODIFY|DELETE)\b)|\bSignal\.handle[ \t]*\("
+)
+_JVM_TEST_SKIPS = (
+    # #12170: JUnit 5's conditional annotations, TestNG's switch, and the exceptions that skip a running test
+    r"|@Enabled(?:If|On|For)\w{0,40}|@Test[ \t]*\([^()\n]{0,200}\benabled[ \t]*=[ \t]*false\b"
+    r"|\bthrow[ \t]+(?:new[ \t]+)?(?:SkipException|TestAbortedException|AssumptionViolatedException)\b"
+)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Java 25 (Project Loom, Panama, Amber) / Spring Boot 3.4+",
@@ -353,14 +386,14 @@ DEFINITION: dict[str, Any] = {
         # #10796: a null comparison (`== null`, `!= null`, `null ==`) is the guard, not the bypass
         "safety_bypasses": re.compile(
             r"(?<![=!]=)(?<![=!]= )\bnull\b(?![ \t]*[=!]=)|return\s+null(?![ \t]*[=!]=)|\([A-Z]\w+\)\s*(?!->)[a-zA-Z_$]|catch\s*\(\s*(?:Exception|Throwable)\b|@SuppressWarnings|@SneakyThrows|\.get\(\)"
+            r"|" + _JVM_UNSAFE_CALLS
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process killers and raw memory/execution risks. EXCLUDES prints (Phase 5).
         # #2878 contract C2: `ProcessBuilder builder;` declares a variable; `new ProcessBuilder(`
         # is the site.
-        "high_risk_execution": re.compile(
-            r"\b(?:Runtime\.getRuntime\(\)\.(?:exec|halt)|System\.exit|Thread\.stop|Unsafe)\b|\bnew\s+ProcessBuilder\b"
-        ),
+        # #12170: `Unsafe` moved to `safety_bypasses` (owner ruling 2026-12-26).
+        "high_risk_execution": re.compile(_JVM_RISK_CALLS + r"|\bnew\s+(?:ProcessBuilder|URLClassLoader)\b"),
         # 9. io (I/O & Network Boundaries)
         # The det port's runtime (cobolrt) is the I/O boundary of a translated COBOL program: its calls
         # stand where the COBOL had READ / WRITE / EXEC SQL, and the program itself names no File or
@@ -528,6 +561,8 @@ DEFINITION: dict[str, Any] = {
             # receiver to type), as `producer.send(new ProducerRecord(..))` is one send. Owner Q16 (2026-12-02): awaiting a result (`future.join()` / `.get()`) is not a site. #10894 (2026-12-11 ruling): an untimed `t.join()` on a declared Thread is one (`join(ms)` is timed).
             r"|\bnew[ \t]+(?:[a-z]\w*\.)*Thread[ \t]*\("
             r"|(?:\bthis[ \t]*\.[ \t]*)?\b(?P<r_thread>[A-Za-z_$][\w$]*)[ \t\n]*\.[ \t]*(?:start|join)[ \t]*\([ \t]*\)"
+            # #12170: parallel streams, and the async continuations of CompletableFuture
+            + r"|\bCompletableFuture\.(?:allOf|anyOf)[ \t]*\(|\.[ \t]*parallelStream[ \t]*\(|\.[ \t]*parallel[ \t]*\([ \t]*\)|\.[ \t]*(?:then|when|handle)\w{0,20}Async[ \t]*\("
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `@ModelAttribute` starts with `@` (non-word), so the
@@ -576,7 +611,9 @@ DEFINITION: dict[str, Any] = {
         # text) or after `<` (a type-use annotation, an owner question) is not one.
         "decorators": re.compile(r"(?:^[ \t]*|(?<=[ \t(,]))@[\w.]+(?:\([^)]*\))?", re.M),
         # 20. generics (Generics / Type Parameters)
-        "generics": re.compile(r"<\s*[A-Z?][^>]*>"),
+        # #12132: not a comparison (`x < MAX && y > 0`): a `<` with a blank on both sides, or a list holding an operator or a
+        # statement mark. The diamond `new ArrayList<>()` is not counted: an empty list names no parameter (ruled 2026-12-26).
+        "generics": re.compile(r"(?:(?<![ \t])<|<(?![ \t]))\s*+[A-Z?](?:[^<>&|;=(){}\"]|<|&(?!&)){0,500}+>"),
         # 21. comprehensions (Iterators / Comprehensions)
         "comprehensions": re.compile(
             r"\.(?:stream|parallelStream|map|filter|reduce|collect|flatMap|forEach|anyMatch|noneMatch|gather)\("
@@ -592,7 +629,7 @@ DEFINITION: dict[str, Any] = {
             # `c.getAnnotation(X.class)`, `ctor.newInstance()`), each call one site; a `Field`'s `f.set(o, v)` is read off a field-named receiver (`f`,
             # `field`, `fooField`). The type name `MethodHandles` (a return type) is not a call. `getMethod(` needs an argument (`request.getMethod()`
             # is HTTP), and a `*Factory.newInstance()` is an XML / service factory, not `Constructor.newInstance`.
-            r"\b(reflect\.|native|Class\.forName|Proxy\.newProxyInstance|ClassLoader\.|VarHandle|Linker\.nativeLinker)\b"
+            r"\b(native|Class\.forName|Proxy\.newProxyInstance|ClassLoader\.|VarHandle|Linker\.nativeLinker)\b"
             r"|\bMethodHandles\.[a-z]\w*[ \t]*\(|\bArray\.(?:newInstance|getLength)[ \t]*\("
             r"|\.[ \t]*(?:getDeclared(?:Methods?|Fields?|Constructors?|Annotations?|Classes)|getMethods|getFields?|getConstructors?|getAnnotations"
             r"|isAnnotationPresent|setAccessible|invoke|invokeExact|getClassLoader|loadClass|defineClass"
@@ -770,30 +807,28 @@ DEFINITION: dict[str, Any] = {
         ),
         # 44. sync_locks (Resource Management & Stability)
         "sync_locks": re.compile(
-            # #9769 / #9771: a `synchronized` region or method, a lock / unlock / acquire / release call and an atomic read-modify-write call, in call
-            # form. A variable or type named `lock` / `ReentrantLock` / `Semaphore`, and a method DECLARED `lock()` (a Door's own), are not primitives.
-            r"\bsynchronized\b"
-            r"|\.[ \t]*(?:lock|unlock|tryLock|lockInterruptibly|acquire|acquireUninterruptibly|tryAcquire|release)[ \t]*\("
-            r"|\.[ \t]*(?:incrementAndGet|decrementAndGet|getAndIncrement|getAndDecrement|addAndGet|getAndAdd|getAndSet|compareAndSet"
-            r"|weakCompareAndSet\w*|compareAndExchange\w*|updateAndGet|getAndUpdate|accumulateAndGet|getAndAccumulate)[ \t]*\("
+            r"\bsynchronized\b|\.[ \t]*(?:get|set)(?:Acquire|Release|Volatile)[ \t]*\(|(?<!Awaitility)\.[ \t]*(?:release|await|arriveAndAwaitAdvance)[ \t]*\(|(?<![\w.])(?:this\.wait[ \t]*\(|wait[ \t]*\([ \t]*\))|(?:[lL]ock|[mM]onitor|[qQ]ueue|[mM]utex)\w{0,40}\.wait[ \t]*\(|"
+            + _JVM_SYNC_CALLS
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         # #11125 C2: `final class` / `record` and a `final` method lock a hierarchy, not a binding or value.
         "immutability_locks": re.compile(
             r"\b(final\b(?![ \t]+(?:(?:static|synchronized|native|strictfp|abstract|public|protected|private)[ \t]+){0,4}"
             r"(?:class\b|record\b|(?:<[^;(){}=\n]{0,120}>[ \t]*)?[\w.$]+(?:<[^;(){}=\n]{0,120}>)?(?:\[\])*[ \t]+[\w$]+[ \t]*\())"
-            r"|immutable|unmodifiable[A-Z]\w*|Object\.freeze)\b"
+            # #12132: a name `immutable` is not a lock (C3), and `Object.freeze` is JavaScript.
+            r"|unmodifiable[A-Z]\w*)\b"
         ),
         # 46. cleanup (Resource Cleanup / Teardown)
         "cleanup": re.compile(
-            r"\b(?<!void )(close|dispose|shutdown|free|release|cleaner\.register)\b\s*\("
             # #9785 (owner ruling): the opener of a guaranteed-teardown region -- the `try (` of a try-with-resources and `finally`.
-            # #9787: removal of an entry from a live container (`m.remove(k)`, `l.clear()`, `it.remove()`; a METHOD DECLARED `remove` has no dot).
             # #9788: removal of external state (`Files.delete`, `Files.deleteIfExists`, `file.delete()`, `deleteOnExit`).
+            # #12170: taking an entry out of a live collection (`m.remove(k)`, `l.clear()`) is state_mutation's (contract C5b, owner 2026-12-02).
+            r"\b(?<!void )(close|dispose|shutdown|free|release|cleaner\.register)\b\s*\("
             r"|\btry[ \t\n]*\(|\bfinally\b"
-            r"|\.[ \t]*(?:remove|removeAll|removeIf|removeFirst|removeLast|removeFirstOccurrence|clear)[ \t]*\("
+            r"|\.[ \t]*(?:shutdownNow|shutdownInput|shutdownOutput|disconnect)[ \t]*\(|(?:[tT]imer|[sS]ubscription)\w{0,40}\??\.[ \t]*(?:cancel|unsubscribe)[ \t]*\("
             r"|\bFiles\.(?:delete|deleteIfExists)[ \t]*\(|\.[ \t]*delete[ \t]*\([ \t]*\)|\.[ \t]*deleteOnExit[ \t]*\("
-        ),  # #2888 C1: `void close(ApplicationContext c) {` declares
+            r"|[cC]leanable\w{0,40}\.clean[ \t]*\(|(?:[iI]n|[dD]e)flater\w{0,40}\.end[ \t]*\(|\bFileUtils\.(?:deleteDirectory|deleteQuietly|forceDelete)[ \t]*\("
+        ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # #2766: `internal` removed -- not a java keyword (matched prose/identifiers).
         # protected counts under the public-surface comparator: a protected member is
@@ -812,13 +847,14 @@ DEFINITION: dict[str, Any] = {
             # or handler (`setOnClickListener(..)`, `setActionListener(..)`, JavaFX `setOnAction(..)` / `setOnMouseClicked(..)`: `set<X>Listener` and `setOn<Event>`), and
             # `Observable.addObserver(..)`; plus a bus handler registration (`bus.register(this)`).
             r"|\.[ \t]*(?:add\w*Listener|set\w*Listener|setOn[A-Z]\w*|addObserver)[ \t]*\("
-            r"|\b\w*[Bb]us\.[ \t]*register[ \t]*\(|\.[ \t]*register[ \t]*\([ \t]*this[ \t]*\)"
+            r"|\b\w*[Bb]us\.[ \t]*register[ \t]*\(|\.[ \t]*register[ \t]*\([ \t]*this[ \t]*\)" + _JVM_LISTENER_CALLS
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # #11121: JUnit's assumptions abort (skip) the test when they fail: `Assumptions.assumeTrue(`, a static-imported `assumeFalse(`.
         "test_skip": re.compile(
-            r"@(?:Ignore|Disabled)|test\.skip\(|\bmock\(|\bspy\(|\bverifyZeroInteractions\b"
+            r"@(?:Ignore|Disabled)|test\.skip\("
             r"|\bAssumptions\.assume[A-Z]\w{0,40}[ \t]{0,20}\(|\bassume(?:True|False|That|NotNull|NoException)[ \t]{0,20}\("
+            + _JVM_TEST_SKIPS
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Java Specifics) ---
         # auth_middleware (#3004): Spring Security's method-security annotations

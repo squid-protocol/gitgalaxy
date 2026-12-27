@@ -21,12 +21,12 @@ A target whose run list cannot be read is skipped this tick (the next one retrie
 broken dispatcher is visible. Dispatch uses DISPATCH_TOKEN (the PAT) when set: a run created with the repo
 GITHUB_TOKEN raises no `workflow_run`, so Main Watch would never see it (#4859).
 
-Hourly suites (2026-11-03, owner): equivalence-e2e, mainframe-ground-truth and smoke-test keep their own `push`
-trigger, but their tested-tree gate (skip_tested_tree.py, CADENCE_HOURS) defers a push that lands within an hour of
-main's last real run of that suite, and the deferred run cancels itself. RERUN_HOURLY re-runs the newest such
-deferred push run once the window has passed (rerun_decide), so the head of main is checked about hourly even when
-merges stop. This happens before, and regardless of, the waiting-PR-jobs deferral: those suites ran on every merge
-before, so at most once an hour is strictly less, and red main must not wait for an idle pool.
+Hourly suites (2026-11-03, owner): equivalence-e2e, mainframe-ground-truth and smoke-test (HOURLY) follow the same rule
+with their own cadence, before and regardless of the waiting-PR-jobs deferral: red main must not wait for an idle pool.
+They had a push trigger whose run cancelled itself inside the hour, and GitHub shows a commit with a cancelled check as
+failed: 22 of main's 25 newest commits were red on 2026-12-26 with no failed job. A merge inside the window now starts
+no run at all. `-f base=<sha main was last checked at>` tells the workflows in TAKES_BASE to plan the run like a merge
+(the files since base), where a dispatch by hand runs everything.
 """
 
 from __future__ import annotations
@@ -41,9 +41,6 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from typing import Any
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import skip_tested_tree  # noqa: E402  (the gate's own cadence rule, so the two never disagree)
 
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
 FROM_PR_FILTER = "from-pr-filter"
@@ -64,38 +61,13 @@ TARGETS: dict[str, list[str] | str] = {
 }
 
 
-# workflow file -> its cadence in hours (the CADENCE_HOURS its tested-tree step sets; a test pins the two together)
-RERUN_HOURLY: dict[str, float] = {
-    "equivalence-e2e.yml": 1,
-    "mainframe-ground-truth.yml": 1,
-    "smoke-test.yml": 1,
+# workflow file -> (cadence in hours, relevance patterns as in TARGETS)
+HOURLY: dict[str, tuple[float, list[str]]] = {
+    "equivalence-e2e.yml": (1, ["**"]),  # its plan job decides from the changed files
+    "mainframe-ground-truth.yml": (1, NOT_DOCS),
+    "smoke-test.yml": (1, ["**", "!docs/**"]),
 }
-RERUN_ATTEMPTS_MAX = 6  # a run deferred again this often (always behind an in-progress run) is left to the next push
-
-
-def rerun_decide(runs: list[dict[str, Any]], now: float, cadence_s: float) -> tuple[int | None, str]:
-    """-> (run id to re-run, or None; reason). runs: the workflow's recent runs on branch main. Re-run the newest push
-    run when it ended cancelled (the gate deferred it), no real run started after it was created (that run's checkout
-    held its commit), and the gate would no longer defer it (skip_tested_tree.defer)."""
-    pushes = [r for r in runs if r.get("event") == "push"]
-    if not pushes:
-        return None, "no push run on main"
-    newest = max(pushes, key=lambda r: r["id"])
-    if newest.get("status") != "completed":
-        return None, f"newest push run {newest['id']} is {newest.get('status')}"
-    if newest.get("conclusion") != "cancelled":
-        return None, f"newest push run {newest['id']} ended {newest.get('conclusion')}: main's head is checked"
-    if int(newest.get("run_attempt") or 1) >= RERUN_ATTEMPTS_MAX:
-        return None, f"newest push run {newest['id']} was deferred {newest.get('run_attempt')} times: left to the next push"
-    created = epoch(newest["created_at"])
-    real = [r for r in runs if r.get("event") in skip_tested_tree.REAL_EVENTS and r["id"] != newest["id"]
-            and not (r.get("status") == "completed" and r.get("conclusion") == "cancelled")]  # fmt: skip
-    if any(skip_tested_tree.started(r) > created for r in real):
-        return None, "a real run started after the newest push: it checked that commit"
-    late, why, _ = skip_tested_tree.defer(runs, int(newest["id"]), now, cadence_s)
-    if late:
-        return None, f"still inside the window: {why}"
-    return int(newest["id"]), f"re-run deferred push run {newest['id']} ({newest.get('head_sha', '')[:12]}): {why}"
+TAKES_BASE = ("equivalence-e2e.yml", "smoke-test.yml")  # they declare the `base` input
 
 
 def glob_re(pattern: str) -> re.Pattern[str]:
@@ -162,6 +134,12 @@ def epoch(stamp: str) -> float:
     return datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()
 
 
+def last_run(runs: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The newest run on main that checked (or is checking) it: not a PR run, not a cancelled one."""
+    counted = [r for r in runs if r.get("event") != "pull_request" and r.get("conclusion") != "cancelled"]
+    return max(counted, key=lambda r: epoch(r["created_at"])) if counted else None
+
+
 def decide(
     sha: str,
     now: float,
@@ -175,10 +153,9 @@ def decide(
     runs = [r for r in runs if r.get("event") != "pull_request"]
     if any(r.get("head_sha") == sha for r in runs):
         return False, f"already has a run for {sha[:12]}"
-    counted = [r for r in runs if r.get("conclusion") != "cancelled"]
-    if not counted:
+    last = last_run(runs)
+    if last is None:
         return True, "no earlier run on main"
-    last = max(counted, key=lambda r: epoch(r["created_at"]))
     age = now - epoch(last["created_at"])
     if age < cadence_s:
         return False, f"cadence: its last run on main ({last.get('event')}) started {age / 3600:.1f} h ago"
@@ -222,6 +199,29 @@ def changed_files(repo: str, base: str, head: str) -> list[str] | None:
     return [f["filename"] for f in files] + [f["previous_filename"] for f in files if f.get("previous_filename")]
 
 
+def dispatch(repo: str, wf: str, base: str = "") -> bool:
+    env = dict(os.environ, GH_TOKEN=os.environ.get("DISPATCH_TOKEN") or os.environ.get("GH_TOKEN", ""))
+    cmd = ["gh", "workflow", "run", wf, "--repo", repo, "--ref", "main"]
+    if base:
+        cmd += ["-f", f"base={base}"]
+    return subprocess.run(cmd, env=env, check=False).returncode == 0  # noqa: S603
+
+
+def consider(repo: str, sha: str, wf: str, cadence_s: float, patterns: list[str], dry: bool) -> bool:
+    """Decide on one workflow and dispatch it when due. -> False on an error (one broken target never stops the others)."""
+    try:
+        runs = gh(f"repos/{repo}/actions/workflows/{wf}/runs?branch=main&per_page=30")["workflow_runs"]
+        go, reason = decide(sha, time.time(), cadence_s, runs, patterns, lambda base: changed_files(repo, base, sha))
+    except Exception as exc:  # noqa: BLE001
+        print(f"{wf}: skipped this tick, error: {exc}")
+        return False
+    print(f"{wf}: {'dispatch' if go else 'skip'} -- {reason}")
+    if not go or dry:
+        return True
+    last = last_run(runs) if wf in TAKES_BASE else None
+    return dispatch(repo, wf, str(last["head_sha"]) if last else "")
+
+
 def main(argv: list[str]) -> int:
     dry = "--dry-run" in argv[1:]  # decide and print, dispatch nothing (still ignores the waiting PR jobs' verdict)
     repo = os.environ["GITHUB_REPOSITORY"]
@@ -229,21 +229,8 @@ def main(argv: list[str]) -> int:
     sha = gh(f"repos/{repo}/branches/main")["commit"]["sha"]
     print(f"main is at {sha}; cadence {cadence_s / 3600:g} h")
     errors = 0
-    for wf, hours in RERUN_HOURLY.items():  # before the waiting-PR deferral: hourly, however busy the pool is
-        try:
-            runs = gh(f"repos/{repo}/actions/workflows/{wf}/runs?branch=main&per_page=30")["workflow_runs"]
-            rid, reason = rerun_decide(runs, time.time(), hours * 3600)
-        except Exception as exc:  # noqa: BLE001
-            print(f"{wf}: re-run check skipped this tick, error: {exc}")
-            errors += 1
-            continue
-        print(f"{wf} (hourly): {reason}")
-        if rid and not dry:
-            env = dict(os.environ, GH_TOKEN=os.environ.get("DISPATCH_TOKEN") or os.environ.get("GH_TOKEN", ""))
-            res = subprocess.run(  # noqa: S603
-                ["gh", "api", "-X", "POST", f"repos/{repo}/actions/runs/{rid}/rerun"], env=env, check=False  # noqa: S607
-            )
-            errors += res.returncode != 0
+    for wf, (hours, patterns) in HOURLY.items():  # before the waiting-PR deferral: hourly, however busy the pool is
+        errors += not consider(repo, sha, wf, hours * 3600, patterns, dry)
     waiting = waiting_pr_jobs(repo)
     waiting_max = int(os.environ.get("WAITING_MAX") or 0)
     print(f"PR jobs waiting for a runner: {waiting} (max {waiting_max})")
@@ -251,24 +238,7 @@ def main(argv: list[str]) -> int:
         print("Deferring: PR checks are waiting for runners.")
         return 1 if errors else 0
     for wf in TARGETS:
-        try:
-            runs = gh(f"repos/{repo}/actions/workflows/{wf}/runs?branch=main&per_page=30")["workflow_runs"]
-            go, reason = decide(
-                sha, time.time(), cadence_s, runs, patterns_for(wf), lambda base: changed_files(repo, base, sha)
-            )
-        except Exception as exc:  # one broken target must not stop the others  # noqa: BLE001
-            print(f"{wf}: skipped this tick, error: {exc}")
-            errors += 1
-            continue
-        print(f"{wf}: {'dispatch' if go else 'skip'} -- {reason}")
-        if go and not dry:
-            env = dict(os.environ, GH_TOKEN=os.environ.get("DISPATCH_TOKEN") or os.environ.get("GH_TOKEN", ""))
-            res = subprocess.run(  # noqa: S603
-                ["gh", "workflow", "run", wf, "--repo", repo, "--ref", "main"],  # noqa: S607
-                env=env,
-                check=False,
-            )
-            errors += res.returncode != 0
+        errors += not consider(repo, sha, wf, cadence_s, patterns_for(wf), dry)
     return 1 if errors else 0
 
 

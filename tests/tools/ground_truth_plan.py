@@ -145,13 +145,13 @@ def mutation_readers(root: Path = REPO_ROOT) -> list[str]:
     through a module that imports one of those; main's push and nightly runs are always full, so it is caught there."""
     tools = {p.stem: _text(p) for p in (root / "tests/tools").glob("*.py")}
     named = [s for s, t in tools.items() if not s.startswith("test_") and _TOKEN.search(t)]
-    importers = [
-        re.compile(rf"(?m)^\s*(?:import|from)\s+{re.escape(s)}\b|\bimport\s+[\w, ]*\b{re.escape(s)}\b") for s in named
-    ]
+    # one alternation, not one pattern per module: a search per module per file took seconds (#5166)
+    names = "|".join(map(re.escape, named)) or r"(?!)"
+    imports = re.compile(rf"(?m)^\s*from\s+(?:{names})\b|\bimport\s+[\w, ]*\b(?:{names})\b")
     out = []
     for p in sorted((root / "tests/cobol_mainframe").glob("test_*.py")):
         text = _text(p)
-        if _TOKEN.search(text) or any(rx.search(text) for rx in importers):
+        if _TOKEN.search(text) or imports.search(text):
             out.append(p.relative_to(root).as_posix())
     return out
 

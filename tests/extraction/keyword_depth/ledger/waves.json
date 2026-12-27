@@ -1,0 +1,4 @@
+{
+ "1": ["python", "javascript", "java", "go", "rust", "csharp", "cpp", "ruby", "php", "kotlin", "swift", "c"],
+ "2": ["cobol", "pli", "hlasm", "jcl", "bms", "csd", "rexx", "clist", "db2_sql", "easytrieve"]
+}

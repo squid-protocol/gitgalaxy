@@ -109,6 +109,8 @@ museum_2/
 !tests/*_baseline_*.json
 !tests/estate_crucible/levels.json
 !tests/tools/family_oracle_cases.json
+!tests/extraction/keyword_depth/cases.json
+!tests/extraction/keyword_depth/ledger/*.json
 # The DOOM's DNA article's data file, served by the docs site (docs/wiki/museum-of-code/doom-dna/)
 !docs/wiki/museum-of-code/doom-dna/data.json
 # The viewer's hand-written stories: source, not scan output.

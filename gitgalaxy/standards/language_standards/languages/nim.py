@@ -30,6 +30,8 @@ DEFINITION: dict[str, Any] = {
         "blueprint_version": "v5.0",
         "status": "production",
     },
+    # #12095: a routine without `*` is private to its module, so unmarked functions count as hidden in API exposure.
+    "hidden_by_default": True,
     # Source, script / config and package files. No other profile claims these.
     "extensions": [".nim", ".nims", ".nimble"],
     "exact_matches": [],
@@ -123,13 +125,31 @@ DEFINITION: dict[str, Any] = {
             r"|copyFile|moveFile|removeFile|createDir|walkDir|walkFiles|newSocket|newAsyncSocket|openAsync|stdin|stdout"
             r"|stderr)\b"
         ),
+        # api: a routine or type exported with `*` (#12095). A use of a library type, or a route, declares nothing.
+        # A type needs its keyword after `=`, because `x* = 4` in a `const` / `var` section is neither; a plain
+        # exported alias (`A* = int`) is therefore not counted.
         "api": re.compile(
-            r"\b(?:newHttpClient|newAsyncHttpClient|newAsyncHttpServer|AsyncHttpServer|HttpClient|AsyncHttpClient"
-            r"|Jester|Prologue)\b|^[ \t]*(?:get|post|put|delete|patch)[ \t]+\"/",
+            r"^[ \t]*"
+            + _ROUTINE
+            + r"[ \t]+"
+            + _ROUTINE_NAME
+            + r"\*|^[ \t]*(?:type[ \t]+)?"
+            + _NAME
+            + r"\*(?:[ \t]*\[[^\]\n]{0,200}\])?(?:[ \t]*\{\.[^}\n]{0,100}\.\})?[ \t]*=[ \t]*"
+            + r"(?:ref|ptr|object|enum|tuple|concept|distinct)\b",
             re.M,
         ),
+        # #11125: `op=`, `inc` / `dec` / `incl` / `excl`, in-place mutators (`s.add(v)`, `s.add v`), and a plain `=`
+        # that cannot be a declaration: to `result`, to a field or element (`a.b =`, `a[i] =`), or after an inline
+        # condition (`if c: x = v`). A bare `x = v` on its own line reads like a line of a `var` section: left out.
         "state_mutation": re.compile(
-            r"[+\-*/&]=(?!=)|\b(?:inc|dec|incl|excl)\b|\.(?:add|delete|insert|setLen|clear|reset|del|pop)\("
+            r"[+\-*/&]=(?!=)|\b(?:inc|dec|incl|excl)\b"
+            r"|\.(?:add|delete|insert|setLen|clear|reset|del|pop|addFirst|addLast|popFirst|popLast|sort|reverse)"
+            r"(?:\(|(?=[ \t]+[\"\w@]))"
+            r"|(?:(?<![^\n])[ \t]*(?:(?:if|elif|else|of|for|while|except)\b[^\n:\"#]{0,80}:[ \t]*)?"
+            r"(?:result(?![\w])|[A-Za-z]\w{0,60}(?=[.\[]))(?:\.\w{1,60}|\[[^\]\n]{0,60}\]){0,8}"
+            r"|(?<![^\n])[ \t]*(?:if|elif|else|of|for|while|except)\b[^\n:\"#]{0,80}:[ \t]*[A-Za-z]\w{0,60})"
+            r"[ \t]*=(?![=])(?![ \t]*(?:ref|ptr|object|enum|tuple|distinct)\b)"
         ),
         "dead_code": re.compile(
             r"^[ \t]*#[ \t]*(?:proc|func|method|template|macro|let|var|const|echo|import|when|if|for|while)\b", re.M
@@ -197,7 +217,7 @@ DEFINITION: dict[str, Any] = {
         "events": re.compile(
             r"\b(?:AsyncEvent|newAsyncEvent|addTimer|addEvent|addSignal|addProcess|setControlCHook|onSignal)\b"
         ),
-        "dependency_injection": re.compile(r"\bconcept\b"),
+        "dependency_injection": None,  # #12132: a `concept` constrains a type (class_start reads it). Stated absence.
         "macros": re.compile(r"^[ \t]*(?:template|macro)\b|\bstatic:|\bquote[ \t]+do\b", re.M),
         "pointers": re.compile(r"\b(?:ptr|addr|unsafeAddr|pointer|cstring|ref)\b"),
         "memory_alloc": re.compile(
@@ -229,11 +249,7 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:close|closeFile|closeSocket|defer|dealloc|deallocShared|deinitLock|deinitCond|finally|destroy)\b"
             r"|=destroy"
         ),
-        # encapsulation: a `distinct` type, or a routine defined without the `*` export mark (private to its module).
-        "encapsulation": re.compile(
-            r"\bdistinct\b|^[ \t]*" + _ROUTINE + r"[ \t]+[^\s*(\[=:`]+[ \t]*[(\[]",
-            re.M,
-        ),
+        "encapsulation": None,  # #12095: hiding is the unmarked default (contract C5, as zig), read by `hidden_by_default`; `distinct` defines a type. Stated absence.
         "listeners": re.compile(
             r"\b(?:listen|accept|acceptAddr|bindAddr|bindUnix|serve|runForever)[ \t]*\(|\bnewAsyncHttpServer\b"
         ),

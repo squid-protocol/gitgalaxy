@@ -3197,10 +3197,8 @@ id = "CALL-JS-196"
 kind = "call"
 title = "a function inside an exports.x object is not a bare export"
 shape = "call:name"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = []
-observed = ["app.js:main -> other.js:add"]
 [case.files]
 "app.js" = "const { add } = require('./mid');\nexport function main() {\n  add();\n}\n"
 "mid.js" = "exports.math = { add: function () { return 1; } };\n"
@@ -3277,3 +3275,73 @@ expect = ["app.js:main -> mid.js:sum"]
 "app.js" = "import m from './mid';\nexport function main() {\n  m.add();\n}\n"
 "mid.js" = "function sum() {\n  return 1;\n}\nexport function add() {\n  return 2;\n}\nexport default { add: sum };\n"
 "other.js" = "export function add() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-JS-203"
+kind = "call"
+title = "a member of a module.exports literal that holds an instance"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["app.js:main -> pump.js:run", "plant.js:<module> -> pump.js:Pump"]
+[case.files]
+"app.js" = "const plant = require('./plant');\nfunction main() {\n  return plant.pump.run();\n}\n"
+"plant.js" = "const { Pump } = require('./pump');\nmodule.exports = { pump: new Pump() };\n"
+"motor.js" = "class Motor {\n  run() {\n    return 2;\n  }\n}\nmodule.exports = { Motor };\n"
+"pump.js" = "class Pump {\n  run() {\n    return 1;\n  }\n}\nmodule.exports = { Pump };\n"
+
+[[case]]
+id = "CALL-JS-204"
+kind = "call"
+title = "a namespace call does not reach a member of an exports.x object"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import * as mid from './mid';\nexport function main() {\n  mid.add();\n}\n"
+"mid.js" = "exports.math = {\n  add: function () {\n    return 1;\n  },\n};\n"
+
+[[case]]
+id = "CALL-JS-205"
+kind = "call"
+title = "a function inside a nested module.exports object is not a bare export"
+shape = "call:name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const { add } = require('./mid');\nfunction main() {\n  add();\n}\n"
+"mid.js" = "module.exports = {\n  math: {\n    add: function () {\n      return 1;\n    },\n  },\n};\n"
+"other.js" = "function add() {\n  return 1;\n}\nmodule.exports = { add };\n"
+
+[[case]]
+id = "CALL-JS-206"
+kind = "call"
+title = "a member of a bound object written on the line of its {"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js:main -> app.js:run"]
+[case.files]
+"app.js" = "const api = { run: () => 1 };\nexport function main() {\n  api.run();\n}\n"
+"other.js" = "export function run() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-JS-207"
+kind = "call"
+title = "a second member on the line of its object's {"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js:main -> app.js:run"]
+[case.files]
+"app.js" = "const api = { stop: function () {}, run: function () { return 1; } };\nexport function main() {\n  api.run();\n}\n"
+"other.js" = "export function run() {\n  return 2;\n}\n"
+
+[[case]]
+id = "CALL-JS-208"
+kind = "call"
+title = "a one-line member of a module.exports.x object is not a bare export"
+shape = "call:name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const { run } = require('./mid');\nexport function main() {\n  run();\n}\n"
+"mid.js" = "module.exports.jobs = { run() { return 1; } };\n"
+"other.js" = "export function run() {\n  return 2;\n}\n"

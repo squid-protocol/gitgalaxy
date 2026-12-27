@@ -266,8 +266,7 @@ def test_php_dependency_injection_telemetry_time_empty_args_regression():
     Regression test for a cluster of the same shape: `app\\(`/`make\\(`
     (dependency_injection),
     `logger\\(` (telemetry), `time\\s*\\(`/`date\\s*\\(`
-    (time_date_logic), `go\\(` (concurrency), and `mock\\(`/`fake\\(`
-    (test_skip) all end on `(` -- the shared trailing \\b only fired
+    (time_date_logic), and `go\\(` (concurrency) all end on `(` -- the shared trailing \\b only fired
     when a word char immediately followed the paren, never for the
     zero-argument or quoted-argument forms these are actually most
     commonly called with.
@@ -278,8 +277,6 @@ def test_php_dependency_injection_telemetry_time_empty_args_regression():
     assert PHP_RULES["time_date_logic"].search("time();"), "time() still didn't match"
     assert PHP_RULES["time_date_logic"].search('date("Y-m-d");')
     assert PHP_RULES["concurrency"].search("go();"), "go() still didn't match"
-    assert PHP_RULES["test_skip"].search("mock();"), "mock() still didn't match"
-    assert PHP_RULES["test_skip"].search("fake();")
 
 
 def test_php_decorators_redos_immunity():

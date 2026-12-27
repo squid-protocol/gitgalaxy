@@ -1,0 +1,63 @@
+"""Keyword depth (#12170): does a family's rule find the common forms its contract names, in each language?
+
+The cases in `keyword_depth/cases.json` were written blind by another model (gemini-4-neon-high, 2026-12-26) from the contract
+sentence and the owner rulings only. Set `first` was seen while the rules were written; set `holdout` was opened after they were
+frozen, and scored 124/143 (`cleanup`), 122/134 (`sync_locks`), 97/115 (`high_risk_execution`) and 98/110
+(`reflection_metaprogramming`) on that first look. Each case runs through the real pipeline.
+
+`expected` is 1 for a site and 0 for a lookalike; `ruling` says why a case's author was overruled. A case marked `xfail` is a known
+miss or false hit listed on #12170: the xfail is strict, so the fix that makes it pass must also delete the mark.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
+from tests.tools.family_planted_runner import run_snippet  # noqa: E402
+
+CASES = json.loads((Path(__file__).parent / "keyword_depth" / "cases.json").read_text(encoding="utf-8"))
+
+# Statements are not legal at the top of a file in every language, so each case sits in a function.
+# The wrapper itself must be no site of any family: an `async` or `suspend` here would count as `concurrency`.
+WRAP = {
+    "python": ("def f():\n", "\n", "    "),
+    "javascript": ("function f() {\n", "\n}\n", "  "),
+    "java": ("class A {\n  void f() throws Exception {\n", "\n  }\n}\n", "    "),
+    "go": ("package p\n\nfunc f() {\n", "\n}\n", "\t"),
+    "rust": ("fn f() {\n", "\n}\n", "    "),
+    "csharp": ("class A {\n  void F() {\n", "\n  }\n}\n", "    "),
+    "cpp": ("void f() {\n", "\n}\n", "  "),
+    "ruby": ("def f\n", "\nend\n", "  "),
+    "php": ("<?php\nfunction f() {\n", "\n}\n", "  "),
+    "kotlin": ("fun f() {\n", "\n}\n", "  "),
+    "swift": ("func f() throws {\n", "\n}\n", "  "),
+    "c": ("void f(void) {\n", "\n}\n", "  "),
+}
+
+
+def _param(case: dict) -> object:
+    marks = (
+        [pytest.mark.xfail(strict=True, reason="#12170: open line on the depth checklist")] if case.get("xfail") else []
+    )
+    return pytest.param(case, id=case["id"], marks=marks)
+
+
+@pytest.mark.parametrize("case", [_param(c) for c in CASES])
+def test_depth(case: dict) -> None:
+    head, tail, indent = WRAP[case["lang"]]
+    body = "\n".join(indent + line for line in case["code"].strip("\n").split("\n"))
+    found = run_snippet(case["lang"], case["family"], head + body + tail)
+    # A plant may hold a region and the release inside it, so one or more hits is a find.
+    assert (found > 0) == bool(case["expected"]), f"{found} hits, expected {case['expected']}: {case['code']}"
+
+
+@pytest.mark.parametrize("lang", sorted(WRAP))
+def test_the_wrapper_is_no_site(lang: str) -> None:
+    head, tail, _ = WRAP[lang]
+    families = {case["family"] for case in CASES} | {"concurrency", "listeners", "test_skip"}
+    assert {family: run_snippet(lang, family, head + tail) for family in families} == dict.fromkeys(families, 0)

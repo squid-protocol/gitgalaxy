@@ -100,7 +100,15 @@ DEFINITION: dict[str, Any] = {
             r"|unlink|list\.files|dbConnect|dbGetQuery|dbExecute|dbWriteTable|dbReadTable)\("
         ),
         "api": re.compile(r"(?<![\w.])(?:plumb|pr_get|pr_post|pr_put|pr_delete|pr_handle)\(|\bRestRserve::\w+"),
-        "state_mutation": re.compile(r"<<-|(?<![\w.$@])assign\(|\$[A-Za-z.][\w.]*[ \t]*<-|\[\[?[^\]\n]*\]\]?[ \t]*<-"),
+        # #11125: super-assignment, `assign()`, a write into a field, slot, element or replacement function
+        # (`names(x) <-`), and a re-binding whose value reads the name (`x <- c(x, v)`). Any other re-binding cannot
+        # be told from a first binding on one line: left out.
+        "state_mutation": re.compile(
+            r"<<-|->>|(?<![\w.$@])assign\(|[$@][A-Za-z.][\w.]*[ \t]*<-|\[\[?[^\]\n]*\]\]?[ \t]*<-"
+            r"|(?<![^\n])[ \t]*[A-Za-z.][\w.]{0,60}(?:(?:[$@][A-Za-z.][\w.]{0,60}|\[\[?[^\]\n]{0,80}\]\]?){1,6}[ \t]*=(?!=)"
+            r"|\([^()\n]{0,80}\)[ \t]*<-)"
+            r"|(?<![\w.$@])([A-Za-z.][\w.]{0,60})[ \t]*<-(?!-)[^\n#\"']{0,80}?[(,][ \t]*\1(?![\w.(:$@\[])(?![ \t]*=(?!=))"
+        ),
         "dead_code": re.compile(r"^[ \t]*#[ \t]*(?:library|require|function|print|cat|source|browser)[ \t(]", re.M),
         "doc": re.compile(r"^[ \t]*#'", re.M),
         "test": re.compile(
@@ -128,9 +136,7 @@ DEFINITION: dict[str, Any] = {
             r"|exportMethod|exportClass|describeIn)\b",
             re.M,
         ),
-        "generics": re.compile(
-            r"(?<![\w.$@])(?:setGeneric|setMethod|setValidity|UseMethod|NextMethod|standardGeneric|callNextMethod)\("
-        ),
+        "generics": None,  # #12095: `setGeneric` / `UseMethod` dispatch a method on class; R has no type parameters. Stated absence.
         "comprehensions": re.compile(
             r"(?<![\w.$@])(?:lapply|sapply|vapply|mapply|Map|Filter|Reduce|Position|Find|apply|tapply|rapply|outer"
             r"|map|map_[a-z]+|walk|keep|discard|reduce)\("
@@ -171,13 +177,13 @@ DEFINITION: dict[str, Any] = {
             r"(?<![\w.$@])(?:with_options|with_envvar|local_options|local_mocked_bindings|with_mocked_bindings"
             r"|with_dir|local_dir|stub|mock)\("
         ),
-        "macros": re.compile(r"\{\{[ \t]*[\w.]+[ \t]*\}\}|(?<![\w.$@])(?:enquo|enquos|enexpr|quo|quos|bquote)\("),
+        "macros": None,  # #12095: `{{ }}`, `enquo` and `bquote` quote expressions at run time; R has no compile-time expansion. Stated absence.
         "pointers": re.compile(r"(?<![\w.$@])\.(?:Call|External|C|Fortran)\(|\bexternalptr\b"),
         "memory_alloc": re.compile(
             r"(?<![\w.$@])(?:vector|numeric|integer|character|logical|double)\([ \t]*(?:\d|length\(|[\"']"
             r"|mode)|(?<![\w.$@])(?:object\.size|tracemem|mem_used)\("
         ),
-        "inline_asm": re.compile(r"(?<![\w.$@])(?:cppFunction|sourceCpp|evalCpp|cfunction)\("),
+        "inline_asm": None,  # #12095: `cppFunction(` compiles C++, it embeds no machine code. Stated absence.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         "telemetry": re.compile(
             r"(?<![\w.$@])(?:message|warning|packageStartupMessage|log_(?:info|warn|error|debug|trace|fatal)"
@@ -192,12 +198,15 @@ DEFINITION: dict[str, Any] = {
         "thread_sleeps": re.compile(r"\bSys\.sleep\([ \t]*[0-9.]+"),
         "bitwise_ops": re.compile(r"\b(?:bitw(?:And|Or|Xor|Not|ShiftL|ShiftR)|xor)\(|\bbitops::\w+"),
         "sync_locks": re.compile(r"(?<![\w.$@])(?:lock|unlock|trylock|mutex)\(|\b(?:filelock|synchronicity|ipc)::\w+"),
-        "immutability_locks": re.compile(r"(?<![\w.$@])(?:lockBinding|lockEnvironment|makeActiveBinding)\("),
+        # The runtime lock calls, base and rlang. `makeActiveBinding` is not one (#11125): it binds a name to a function,
+        # which may or may not reject a write.
+        "immutability_locks": re.compile(r"(?<![\w.$@])(?:lockBinding|lockEnvironment|env_lock|env_binding_lock)\("),
         "cleanup": re.compile(
             r"\bon\.exit\(|(?<![\w.$@])(?:close|unlink|rm|gc|dbDisconnect|sink|stopCluster|closeAllConnections"
             r"|dev\.off|file\.remove)\("
         ),
-        "encapsulation": re.compile(r"^[ \t]*(?:private|public|active)[ \t]*=[ \t]*list\(", re.M),
+        # #12132 (C3): R6's `public` list never counts, and neither does `active`, whose bindings are public fields.
+        "encapsulation": re.compile(r"^[ \t]*private[ \t]*=[ \t]*list\(", re.M),
         "listeners": re.compile(
             r"(?<![\w.$@])(?:serverSocket|socketAccept|startServer|runServer|runApp|later|run_now)\(|\bhttpuv::\w+"
         ),
@@ -225,6 +234,8 @@ DEFINITION: dict[str, Any] = {
         "ipc_rpc_bridges": re.compile(
             r"\b(?:reticulate|rJava|httr2?|curl|RCurl|processx|rzmq|mirai|crew)::\w+"
             r"|(?<![\w.$@])(?:\.jcall|\.jnew|socketConnection|py_run_string|py_run_file|GET|POST|PUT|DELETE|PATCH"
+            # #12131: Rcpp / inline compile C or C++ source and bind its functions: a foreign-function bridge
+            r"|cppFunction|sourceCpp|evalCpp|cfunction"
             r"|system2?)\("
         ),
         "system_config_mutation": re.compile(

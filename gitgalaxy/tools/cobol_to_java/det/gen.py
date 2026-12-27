@@ -32,6 +32,7 @@ from gitgalaxy.tools.cobol_to_java.det.cics_common import (
     _occurs_chain,
     jstr,
 )
+from gitgalaxy.tools.cobol_to_java.det.link_readonly import number_kind
 from gitgalaxy.tools.cobol_to_java.det.source import WIDE
 
 if TYPE_CHECKING:
@@ -66,6 +67,10 @@ def _reads(method):
     return wrapper
 
 
+def _all_digits(text) -> bool:
+    return isinstance(text, str) and bool(text) and set(text) <= set("0123456789")
+
+
 class LiftViolation(Exception):
     """Lifted items (det-port B3: typed Java fields instead of byte storage) used where only their bytes will do:
     the caller lifts them no more and translates again."""
@@ -78,6 +83,10 @@ class LiftViolation(Exception):
 # #5119 (X56): the CALLs det/bll.py lowers OS/VS COBOL's chained storage areas to (`MOVE cell TO fullword`, `MOVE fullword TO
 # cell`, a record re-addressed at a paragraph name); the oracle's stub (ggcics.c) has the first two, and sees SET ADDRESS OF
 BLL_CALLS = ("GGCBLLP", "GGCBLLG", "GGCBLLR")
+# where an I/O statement's own lines end and its phrases begin (io_phrases; after_statement removes it)
+IO_DONE = "\x00IO-DONE\x00"
+# Java that leaves the method or the loop around it
+_TRANSFER = re.compile(r"\b(?:return|throw|break|continue)\b|\bjump\(")
 
 
 def jname(cobol: str) -> str:
@@ -180,7 +189,7 @@ class Gen:
         self.comments: Any = None  # #10815: comments.SourceComments of the main program (None: none carried)
         self.write_only_pointers: set[str] = set()  # program.write_only_pointers
         self.link_writes: Callable[[str], list[tuple[int, int]] | None] | None = None  # #10822: link_readonly.reader
-        self.link_numbers: Callable[[str], list[tuple[int, int]]] | None = None  # #10822: its number-only extents
+        self.link_numbers: Callable[[str], list[tuple[int, int, str]]] | None = None  # #10822: its number-only extents
         self.link_written: tuple | None = None  # this EXEC CICS LINK's
         self.entry_address_pointers: set[str] = set()  # program.entry_address_pointers (#11509)
         self.overlaid_pointers: set[str] = set()  # program.overlaid_pointers (#4771)
@@ -343,6 +352,7 @@ class Gen:
         self.view_shown: set[int] = set()  # variant-view numbers DISPLAY reads through the view (#10905)
         self.cond_views: dict[int, tuple[list, dict]] = {}  # an 88 method's own view needs, re-registered at each use
         self.touched: dict[int, bool] = {}  # this statement's synced groups -> written (else only read)
+        self.io_typed: set[int] = set()  # #10822: group members this statement assigns from the runtime
         self._reading = 0  # > 0 while an operand is only read
         self.java_root: Path | None = None  # the generated project's src/main/java
         self.id_methods: dict = {}  # entity -> its id_<entity> method lines (det.entity)  # where the program's copybooks are (a DTO field's declaration is read there)  # det.cics.Cics for a CICS program
@@ -1385,10 +1395,16 @@ class Gen:
         A written group's typed number is unpacked exactly only where the write provably leaves a number
         (digit_written): elsewhere the bytes may be no number (MOVE SPACES), and a statement with phrases of its own
         runs them before the unpack: both are violations -- those items stay byte storage. A write that can transfer control (return, throw, jump, break, continue) is wrapped in try / finally
-        so every exit leaves the typed fields as the bytes are (#10822)."""
+        so every exit leaves the typed fields as the bytes are (#10822).
+        An I/O statement's own transfers (status, record, INTO) are done before its phrases, where io_phrases leaves
+        IO_DONE: the unpack goes there, so its phrases read and write typed fields like any later statement."""
         link, self.link_written = self.link_written, None
         if self.view_need or self.view_release:
             lines = self.view_switches(s, lines, ind)
+        head = None  # the lines of an I/O statement that run before its phrases
+        if IO_DONE in lines:  # (a nested statement's own marker is gone: it was emitted through here)
+            done = lines.index(IO_DONE)
+            head, lines = lines[:done], [*lines[:done], *lines[done + 1 :]]
         if not self.touched:
             return lines
         compound = s.kind in self.COMPOUND
@@ -1420,21 +1436,32 @@ class Gen:
         written = [self.synced[t] for t, w in self.touched.items() if w and not compound]
         if not written:
             return out
-        code = [ln for ln in [*lines, *moved] if not ln.lstrip().startswith("//")]  # (the COBOL comments say RETURN)
-        transfers = any(re.search(r"\b(?:return|throw|break|continue)\b|\bjump\(", ln) for ln in code)
+
+        def leaves(part: list[str]) -> bool:  # (the COBOL comments say RETURN)
+            return any(_TRANSFER.search(ln) for ln in part if not ln.lstrip().startswith("//"))
+
+        # An abend the statement raises itself (no FILE STATUS) keeps the unpack at the end, as before.
+        split = None
+        if head is not None and not leaves([*head, *moved]):
+            split = len(head) + len(before)  # (the packs went in ahead of the head's lines)
+        transfers = split is None and leaves([*lines, *moved])
         # A statement with phrases of its own (READ ... INVALID KEY / AT END, ON SIZE ERROR, ON OVERFLOW ...) runs
         # them before its end -- before the unpack: they would read stale typed fields, and the unpack would undo
-        # their own typed writes. Its written groups keep byte storage.
-        nested = bool(s.body or s.orelse or any(s.phrases.values()))
+        # their own typed writes. Its written groups keep byte storage. (An I/O statement split at IO_DONE is not one.)
+        nested = split is None and bool(s.body or s.orelse or any(s.phrases.values()))
         unpacks = []
         for grp in written:
             exact = set() if nested else self.digit_written(s, grp) | self.link_kept(grp, link)
             if exact:
                 self.initialized.add(id(grp))  # (its numbers left lifted are exact: unpack_ reads them back)
             for x in grp.walk():
-                if id(x) in self.lifted and (nested or (self.lifted[id(x)] == "NUM" and id(x) not in exact)):
+                if id(x) in self.lifted and (
+                    nested or id(x) in self.io_typed or (self.lifted[id(x)] == "NUM" and id(x) not in exact)
+                ):
                     self.violate(x)
             unpacks.append(f"unpack_{self.ids[id(grp)]}();")
+        if split is not None:
+            return [*out[:split], *(f"{ind}{u}" for u in unpacks), *out[split:]]
         if not transfers or nested:
             return [*out, *(f"{ind}{u}" for u in unpacks)]
         start = at + len(before)  # (the comment and the packs stay before the try)
@@ -1449,10 +1476,11 @@ class Gen:
 
     def link_kept(self, grp: L.Item, link: tuple | None) -> set[int]:
         """#10822: the items of the synced group `grp` a LINK leaves as they were packed: those of the COMMAREA's
-        record lying wholly outside what the callee may write (link_readonly), or an unsigned integer whose own bytes
-        it only ever writes numbers to, and outside RESP / RESP2. An item under
+        record lying wholly outside what the callee may write (link_readonly), or an unsigned DISPLAY or PACKED integer
+        whose own bytes it only ever writes numbers to, and outside RESP / RESP2. An item under
         OCCURS is not judged; in a record with an OCCURS DEPENDING ON table only the items ahead of it are (their
-        offsets are fixed), and only for an area that starts ahead of it."""
+        offsets are fixed), and only for an area that starts ahead of it. The number must be stored the same way on both
+        sides (link_readonly.number_kind)."""
         if link is None:
             return set()
         area, writes, sets, numbers = link
@@ -1461,7 +1489,7 @@ class Gen:
         if table is not None and area.offset >= table:  # the area itself may move
             return set()
         written = [(area.offset + a, area.offset + b) for a, b in writes]
-        kept = [(area.offset + a, area.offset + b) for a, b in numbers]
+        kept = {(area.offset + a, area.offset + b, kind) for a, b, kind in numbers}
         answers = [(x.offset, x.offset + x.size * x.occurs) for x in record.walk() if x.name.upper() in sets]
 
         def clear(x: L.Item, ranges: list[tuple[int, int]]) -> bool:
@@ -1475,7 +1503,7 @@ class Gen:
             and not _occurs_chain(x)
             and (table is None or x.offset + x.size <= table)
             and clear(x, answers)
-            and (clear(x, written) or (self.digit_item(x) and (x.offset, x.offset + x.size) in kept))
+            and (clear(x, written) or (x.offset, x.offset + x.size, number_kind(x)) in kept)
         }
 
     def digit_written(self, s: S.Stmt, grp: L.Item) -> set[int]:
@@ -1606,7 +1634,15 @@ class Gen:
             return set(range(min(size, widths.get(s.data["from"], 0))))
         src = s.data["from"]
         if isinstance(src, E.Fig):
-            return set(range(size)) if src.kind == "ZEROS" else set()
+            digits = src.kind == "ZEROS" or (src.kind == "ALL" and _all_digits(src.all_literal))
+            return set(range(size)) if digits else set()
+        if isinstance(src, E.Lit):
+            # IBM: to a group the move copies the literal's characters as written, left-justified, then spaces
+            text = src.value if isinstance(src.value, str) else src.text
+            # a signed literal's sign is not moved, so its digits do not sit where it spells them: refused
+            if not isinstance(src.value, str) and not _all_digits(text):
+                return set()
+            return {i for i, c in enumerate((text or "")[:size]) if _all_digits(c)}
         if not isinstance(src, E.Func) or src.name != "CURRENT-DATE":
             return set()
         # IBM's 21 characters: 16 of date and time, the sign of the zone's difference from GMT, its hours and minutes
@@ -1987,6 +2023,78 @@ class Gen:
             top = top.parent
         return e.refmod is None and top.name == "DFHEIBLK" and it.category == "NUMERIC" and self.never_written(it)
 
+    def rel_part(self, jop: str, a: Any, b: Any) -> str | None:
+        """#10822: a relation with a reference modification of a typed item on either side, made from its value
+        (typed_part) so the item stays typed, or None (not one, or a comparand that needs the item's bytes). The part
+        is alphanumeric, so the comparison is nonnumeric: the shorter operand is padded with spaces."""
+        part = self.typed_part(a) if isinstance(a, E.Ref) else None
+        if part is None:
+            part = self.typed_part(b) if isinstance(b, E.Ref) else None
+            if part is None:
+                return None
+            a, b, jop = b, a, {"==": "==", ">": "<", "<": ">", ">=": "<=", "<=": ">="}[jop]
+        text = part[0]
+        length = a.refmod[1]
+        if all(isinstance(x, E.Lit) for x in a.refmod if x is not None):
+            size = part[1].size if part[2] == "X" else part[1].digits
+            n = int(length.value) if length is not None else size - int(a.refmod[0].value) + 1
+        else:
+            n = None  # known only at run time
+        if isinstance(b, E.Lit) and isinstance(b.value, Decimal) and part[2] == "X":
+            b = E.Lit(self.literal_text(b.value, a, jop))  # #4665: compared as its digits as written
+        if isinstance(b, (E.Lit, E.Fig)):
+            if (isinstance(b, E.Lit) and isinstance(b.value, Decimal)) or (isinstance(b, E.Fig) and b.hex):
+                return None
+            c = self.coll(jop, a)
+            if isinstance(b, E.Lit):
+                if n is not None and isinstance(b.value, (str, bytes)) and len(b.value) <= n:
+                    other = self.lift_text(b, n)
+                elif isinstance(b.value, str):
+                    other = jstr(b.value)
+                else:
+                    return None
+            elif n is not None:
+                other = self.lift_text(b, n)
+            elif b.kind == "ALL" and len(b.all_literal or " ") != 1:
+                return None
+            else:
+                ch = (b.all_literal or " ") if b.kind == "ALL" else str(self.fig_char(b.kind))
+                other = jstr(ch) if ch == " " else f"{jstr(ch)}.repeat({text}.length())"
+            fits = isinstance(b, E.Fig) or (n is not None and isinstance(b.value, (str, bytes)) and len(b.value) <= n)
+            if jop == "==" and not c and n is not None and fits:
+                return f"{text}.equals({other})"
+            return f"Cobol.compareText({text}, {other}, CS{c}) {jop} 0"
+        lb, pb = self.lift(b), self.typed_part(b) if isinstance(b, E.Ref) else None
+        if pb is not None or (lb and lb[0] == "X"):
+            c = self.coll(jop, a, b)
+            return f"Cobol.compareText({text}, {pb[0] if pb is not None else lb[1]}, CS{c}) {jop} 0"
+        if lb:
+            return None
+        if isinstance(b, E.Ref):
+            c = self.coll(jop, a, b)
+            self.digits_as_text(a, b)
+            if self.is_numeric(b) and b.refmod is None and not _unsigned_zoned(self.resolve(b)):
+                return None
+            flipped = {"==": "==", ">": "<", "<": ">", ">=": "<=", "<=": ">="}[jop]
+            return f"Cobol.compare({self.field_expr(b)}, {text}, CS{c}) {flipped} 0"
+        if isinstance(b, E.Func):
+            c = self.coll(jop, a)
+            return f"Cobol.compareText({text}, {self.text(b)}, CS{c}) {jop} 0"
+        return None
+
+    def typed_class(self, c: E.ClassCond) -> str | None:
+        """#10822: a NUMERIC / ALPHABETIC test of a typed text item, or of a part of a typed item, on the characters
+        its value holds (what Cobol.isNumeric / letters read of the same bytes), or None (not one)."""
+        e = c.operand
+        if not isinstance(e, E.Ref) or e.subscripts:
+            return None
+        text = self.typed_part(e) if e.refmod is not None else self.typed_text(e)
+        if text is None or (e.refmod is None and text[2] != "X"):
+            return None
+        chars = {"NUMERIC": "0-9", "ALPHABETIC": " A-Za-z", "ALPHABETIC-UPPER": " A-Z",
+                 "ALPHABETIC-LOWER": " a-z"}[c.kind]  # fmt: skip
+        return f"{text[0]}.matches({jstr(f'[{chars}]+')})"
+
     def rel_lifted(self, jop: str, a, b) -> str | None:
         """A relation with a lifted item on either side, or None (not one)."""
         la, lb = self.lift(a), self.lift(b)
@@ -2001,7 +2109,7 @@ class Gen:
                 return f"{name}.signum() {jop} 0"
             if self.is_numeric(b):
                 return f"{name}.compareTo({self.num(b)}) {jop} 0"
-            return self.violate(it)
+            return self.rel_number_text(jop, a, b) or self.violate(it)
         if kind == "BIN":
             if isinstance(b, E.Lit) and isinstance(b.value, Decimal):
                 if b.value == b.value.to_integral_value():
@@ -2013,10 +2121,17 @@ class Gen:
                 return f"{name} {jop} {lb[1]}"
             if self.is_numeric(b):
                 return f"BigDecimal.valueOf({name}).compareTo({self.num(b)}) {jop} 0"
-            return self.violate(it)
+            return self.rel_number_text(jop, a, b) or self.violate(it)
         # an alphanumeric item: COBOL's comparison of nonnumeric operands
+        if isinstance(b, E.Lit) and isinstance(b.value, Decimal):
+            b = E.Lit(self.literal_text(b.value, a, jop))  # #4665: compared as its digits as written
+        elif lb and lb[0] != "X":  # a typed number: its digits, so it stays typed too
+            flipped = {"==": "==", ">": "<", "<": ">", ">=": "<=", "<=": ">="}[jop]
+            text = self.rel_number_text(flipped, b, a)
+            if text is not None:
+                return text
         c = self.coll(jop, b)
-        t = self.lift_text(b, it.size) if not (isinstance(b, E.Lit) and isinstance(b.value, Decimal)) else None
+        t = self.lift_text(b, it.size)
         if (
             t is not None
             and isinstance(b, (E.Lit, E.Fig))
@@ -2038,6 +2153,24 @@ class Gen:
         if isinstance(b, E.Func):
             return f"Cobol.compareText({name}, {self.text(b)}, CS{c}) {jop} 0"
         return self.violate(it)
+
+    def rel_number_text(self, jop: str, a: E.Ref, b) -> str | None:
+        """#10822: a typed integer number `a` compared with an alphanumeric, edited or group operand `b`, as characters
+        (IBM, "Comparison of numeric and alphanumeric operands": the number's digits, unsigned), made from its value so
+        it stays typed; None for any other pair. The operands GnuCOBOL and IBM differ on are refused (digits_as_text)."""
+        number = self.typed_text(a)
+        if number is None or number[2] == "X" or not isinstance(b, E.Ref):
+            return None
+        if b.refmod is None and self.resolve(b).category not in (
+            "ALPHANUMERIC", "ALPHABETIC", "NUMERIC-EDITED", "ALPHANUMERIC-EDITED", "GROUP"):  # fmt: skip
+            return None
+        c = self.coll(jop, a, b)
+        self.digits_as_text(a, b)
+        lb, part = self.lift(b), self.typed_part(b)
+        if part is not None or (lb and lb[0] == "X"):
+            return f"Cobol.compareText({number[0]}, {part[0] if part is not None else lb[1]}, CS{c}) {jop} 0"
+        flipped = {"==": "==", ">": "<", "<": ">", ">=": "<=", "<=": ">="}[jop]
+        return f"Cobol.compare({self.field_expr(b)}, {number[0]}, CS{c}) {flipped} 0"
 
     def eib(self, name: str) -> str:
         return self.field_expr(E.Ref(name, ["DFHEIBLK"]))
@@ -2250,6 +2383,9 @@ class Gen:
         if lo and lo[0] == "X":
             return lo[1]
         if isinstance(e, E.Ref):
+            part = self.typed_part(e)  # #10822: a reference modification of a typed item, read from its value
+            if part is not None:
+                return part[0]
             return f"Cobol.text({self.field_expr(e)}, CS)"
         if isinstance(e, E.Func):
             return self.func(e)
@@ -2300,7 +2436,7 @@ class Gen:
                     raise Untranslatable("class condition on an expression")
                 fn = {"NUMERIC": "isNumeric", "ALPHABETIC": "isAlphabetic", "ALPHABETIC-UPPER": "isAlphabeticUpper",
                       "ALPHABETIC-LOWER": "isAlphabeticLower"}[c.kind]  # fmt: skip
-                t = f"Cobol.{fn}({self.field_expr(c.operand)}, CS)"
+                t = self.typed_class(c) or f"Cobol.{fn}({self.field_expr(c.operand)}, CS)"
             return f"!({t})" if c.negated else t
         if isinstance(c, E.Rel):
             if isinstance(c.left, E.AddrOf):
@@ -2449,7 +2585,9 @@ class Gen:
         jop = {"=": "==", ">": ">", "<": "<", ">=": ">=", "<=": "<="}[op]
         if self.has_float(a) or self.has_float(b):
             return self.rel_float(jop, a, b)
-        lifted = self.rel_lifted(jop, a, b)
+        lifted = self.rel_part(jop, a, b)
+        if lifted is None:
+            lifted = self.rel_lifted(jop, a, b)
         if lifted is not None:
             return lifted
         # numeric comparison when both sides are numeric (or one is ZERO against a number)
@@ -3361,6 +3499,7 @@ class Gen:
     def statement(self, s: S.Stmt, ind: str) -> list[str]:
         self.stats["statements"] += 1
         outer, self.touched = self.touched, {}
+        outer_io, self.io_typed = self.io_typed, set()
         outer_digits, self.digit_targets = self.digit_targets, []
         outer_need, outer_rel = self.view_need, self.view_release
         self.view_need, self.view_release = {}, {}
@@ -3376,6 +3515,7 @@ class Gen:
             return [*notes, f"{ind}// {_comment(s.text)}", f"{ind}if (true) throw new Hole({jstr(why)});"]
         finally:
             self.touched, self.digit_targets = outer, outer_digits
+            self.io_typed = outer_io
             self.view_need, self.view_release = outer_need, outer_rel
 
     def _statement(self, s: S.Stmt, ind: str) -> list[str]:
@@ -5207,8 +5347,8 @@ class Gen:
                     s.data["next"] or fd.access == "SEQUENTIAL"
                 ):  # #11410: the next occupied slot; the key item gets its number
                     out.append(f"{ind}String {st} = {v}.readNext();")
-                    out += [f'{ind}if ({st}.startsWith("0")) {{',
-                            f"{ind}    {self.move_text(f'BigDecimal.valueOf({v}.lastSlot())', rk)}", f"{ind}}}"]  # fmt: skip
+                    slot = self.move_count(f"BigDecimal.valueOf({v}.lastSlot())", rk)
+                    out += [f'{ind}if ({st}.startsWith("0")) {{', f"{ind}    {slot}", f"{ind}}}"]
                 else:
                     out.append(f"{ind}String {st} = {v}.readSlot({self.int_expr(rk)});")
                 out += self.status(fd, st, ind)
@@ -5232,9 +5372,10 @@ class Gen:
             out += self.unhandled_io(fd, s, st, ind, ("10",), ("21", "22", "23", "24"))
             if fd.varying is not None and fd.varying["depending"] is not None:
                 # #11410: the DEPENDING ON item holds each record's length as it is read (as the sort's USING does)
-                target = self.field_expr(E.Ref(fd.varying["depending"]))
+                length = f"java.math.BigDecimal.valueOf({v}.lastLength())"
+                stored = self.move_count(length, E.Ref(fd.varying["depending"]))
                 out.append(f'{ind}if ({st}.startsWith("0")) {{')
-                out.append(f"{ind}    Cobol.move(java.math.BigDecimal.valueOf({v}.lastLength()), {target}, CS);")
+                out.append(f"{ind}    {stored}")
                 out.append(f"{ind}}}")
             if s.data["into"] is not None:
                 rec = self.ids[id(fd.record)]
@@ -5528,8 +5669,8 @@ class Gen:
         # READ sets it; IBM does not say): the port follows it
         dep = []
         if fd.varying is not None:
-            target = self.field_expr(E.Ref(fd.varying["depending"]))
-            dep.append(f"{ind}    Cobol.move(java.math.BigDecimal.valueOf({v}.lastLength()), {target}, CS);")
+            length = f"java.math.BigDecimal.valueOf({v}.lastLength())"
+            dep.append(f"{ind}    {self.move_count(length, E.Ref(fd.varying['depending']))}")
         return [f'{ind}String {st} = {v}.open("INPUT");',
                 f'{ind}Sort.expect({st}, {jstr(what + ": OPEN")}, "00");',
                 f"{ind}while (true) {{", f"{ind}    {st} = {v}.readNext();",
@@ -5577,10 +5718,33 @@ class Gen:
                     f"{ind}}}"]  # fmt: skip
         return out + self.io_phrases(s, st, ind, at_end="10", invalid=())
 
+    def typed_store(self, target: E.Ref) -> tuple | None:
+        """#10822: the lifted item an I/O statement's runtime value (status, slot number, record length) may be
+        assigned to as it is: (kind, Java name, item); None for a byte item or a view's. A group member is noted:
+        after_statement demotes it when the same statement writes its group's bytes."""
+        lt = self.lift(target)
+        if lt is None or self._family_of(lt[2]) is not None:
+            return None
+        self.io_typed.add(id(lt[2]))
+        return lt
+
     def status(self, fd: FileDef, st: str, ind: str) -> list[str]:
         if fd.status is None:
             return []
-        return [ind + self.move_text(st, E.Ref(fd.status[0], fd.status[1:]))]
+        target = E.Ref(fd.status[0], fd.status[1:])
+        lt = self.typed_store(target)
+        if lt is not None and lt[0] == "X":  # #10822: a typed text item takes the status as it is
+            _, name, it = lt
+            return [f"{ind}{name} = {st};" if it.size == 2 else f"{ind}{name} = Cobol.fit({st}, {it.size});"]
+        return [ind + self.move_text(st, target)]
+
+    def move_count(self, value: str, target: E.Ref) -> str:
+        """#10822: a number the runtime counts (a RELATIVE KEY slot, a record's length) MOVEd to its item: a typed
+        number stores it (the high-order digits lost as a MOVE loses them), any other item takes the MOVE."""
+        lt = self.typed_store(target)
+        if lt is not None and lt[0] in ("NUM", "BIN") and not lt[2].p_scaled:
+            return self.store_into(target, value, False)
+        return self.move_text(value, target)
 
     def unhandled_io(self, fd: FileDef, s: S.Stmt, st: str, ind: str, at_end: tuple, invalid: tuple) -> list[str]:
         """A READ / WRITE / REWRITE that fails on a file with no FILE STATUS, no phrase for that condition and no
@@ -5624,7 +5788,7 @@ class Gen:
                 *self.block(s.phrases["NOT-INVALID-KEY"], ind + "    "),
                 f"{ind}}}",
             ]
-        return out
+        return [IO_DONE, *out] if out else out
 
     def tmpname(self, base: str) -> str:
         self.tmp += 1

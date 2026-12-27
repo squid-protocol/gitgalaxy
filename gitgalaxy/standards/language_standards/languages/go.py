@@ -227,13 +227,17 @@ DEFINITION: dict[str, Any] = {
             + r"])_[ \t]*=\s*["
             + ID_CONTINUE
             + r']+|\bimport\s+\.[ \t]+"'
+            + r"|\bunsafe\.(?:Pointer|Slice|SliceData|String|StringData|Add)[ \t]*\("
         ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process-killing commands and direct syscalls. EXCLUDES TODO (debt) and fmt.Print (print_hits).
         # #2878 contract C1: `panic(` is go's abort (rust's panic!, zig's @panic), exec.Command
         # runs a program (C1b); both were invisible.
+        # #12170: raw system calls, plugins, process kills and whole-store wipes.
         "high_risk_execution": re.compile(
-            r"\b(?:os\.Exit|syscall\.(?:Kill|RawSyscall|Exec)|log\.(?:Fatal|Panic)(?:f|ln)?|exec\.Command)\b|\bpanic\s*\("
+            r"\b(?:os\.(?:Exit|StartProcess)|log\.(?:Fatal|Panic)(?:f|ln)?|exec\.Command(?:Context)?|plugin\.Open|runtime\.Goexit)\b|(?<!func )\bpanic\s*\("
+            r"|\b(?:syscall|unix|windows)\.(?:Kill|RawSyscall\w{0,10}|Syscall\w{0,4}|Exec|ForkExec|StartProcess|Reboot|LoadLibrary|LoadDLL|NewLazyDLL|TerminateProcess)[ \t]*\("
+            r"|\b(?:syscall|unix)\.(?:Mprotect|Mmap)[ \t]*\([^;{}\n]{0,120}PROT_EXEC|\.Process\.(?:Kill|Signal)[ \t]*\(|\.Flush(?:All|DB)(?:Async)?[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
         # #8868: the filesystem calls the io contract names (os.OpenFile, WriteFile, ReadDir, the
@@ -392,6 +396,8 @@ DEFINITION: dict[str, Any] = {
             r"|select[ \t]*\{"
             # #9816: `g.Go(func() error {...})` hands work to another goroutine (errgroup, WaitGroup.Go, pools); TryGo too
             r"|(?<=[\w)\]])\.(?:Go|TryGo)[ \t]*\("
+            # #12170: a timer hands its work to the runtime. A plain channel send or receive is not a site (ruling 2026-12-26).
+            + r"|\btime\.(?:AfterFunc|NewTicker|NewTimer|Tick|After)[ \t]*\(|\bcontext\.AfterFunc[ \t]*\(|\.DoChan[ \t]*\("
         ),
         # 16. ui_framework (UI / View Components)
         # Go is primarily backend; targets templates and web handlers.
@@ -538,8 +544,11 @@ DEFINITION: dict[str, Any] = {
         # #9820: a reflect.* CALL (`reflect.TypeOf(x)`, `reflect.MakeSlice(..)`, `reflect.TypeFor[T]()`) is the site; the type
         # names `reflect.Type` / `reflect.Value` / `reflect.Kind` in a signature or a `case reflect.Int:` are not. #9821: the
         # calls on a reflect value (`v.NumField()`, `f.SetInt(7)`) are read by core/go_bound_calls.py.
+        # #12170: `unsafe.` moved to `safety_bypasses` (owner ruling 2026-12-26); a `reflect.Value`'s own calls count.
         "reflection_metaprogramming": re.compile(
-            r'import\s+"C"|\b(?:unsafe\.|cgo|go:linkname)\b|\breflect\.[A-Z]\w*[ \t]*[(\[]'
+            r'import\s+"C"|\b(?:cgo|go:linkname)\b|\breflect\.[A-Z]\w*[ \t]*[(\[]'
+            r"|\.(?:FieldByName(?:Func)?|FieldByIndex|MethodByName|Implements|NumField|NumMethod|CallSlice|SetMapIndex)[ \t]*\(|(?<!\w)(?:v|fn|rv|rf|\w{1,30}Val(?:ue)?)\.Call[ \t]*\("
+            r"|(?<!\w)(?:v|rv|fv|elem|field|\w{1,30}(?:Val|Value|Field|Elem))\.Set(?:String|Int|Uint|Float|Bool|Bytes)?[ \t]*\(|\.Elem\(\)\.Set\w{0,8}[ \t]*\("
         ),
         # 24. import (Dependency Inclusions)
         # #2875 contract C1: the aliased single-line form (`import _ "embed"`,
@@ -729,7 +738,12 @@ DEFINITION: dict[str, Any] = {
             # `TryRLock` on any receiver (sync.Locker is an interface, so the method name is the construct) and the
             # sync/atomic package functions (`atomic.AddInt64(..)`, every one). The methods of the typed atomics
             # (`c.hits.Add(1)`) are read by core/go_bound_calls.py from the receiver's declared type.
-            r"\.(?:Lock|Unlock|RLock|RUnlock|TryLock|TryRLock)[ \t]*\(|\batomic\.[A-Z]\w*[ \t]*\(|\bsync\.(?:Map|Pool)\b"
+            # #12132: `sync.Pool` is an object cache, not a lock.
+            r"\.(?:Lock|Unlock|RLock|RUnlock|TryLock|TryRLock)[ \t]*\(|\batomic\.[A-Z]\w*[ \t]*\(|\bsync\.Map\b"
+            # #12170 (owner ruling 2026-12-26): run-once, condition and semaphore calls. `Do` / `Wait` / `Release` have other
+            # meanings (http.Client, WaitGroup), so they need the primitive's name.
+            r"|\b(?:syscall|unix)\.Flock[ \t]*\(|[oO]nce\w{0,40}\.Do[ \t]*\(|[cC]ond\w{0,40}\.Wait[ \t]*\(|\.(?:Broadcast|Signal)[ \t]*\([ \t]*\)(?![ \t]*(?:[=!]=|[,)]))"
+            r"|[sS]em(?:aphore)?\w{0,40}\.(?:Acquire|TryAcquire|Release)[ \t]*\("
         ),
         # 45. immutability_locks (Immutability (const/readonly/final))
         "immutability_locks": re.compile(r"\bconst\b"),
@@ -746,11 +760,11 @@ DEFINITION: dict[str, Any] = {
         "cleanup": re.compile(
             r"\bdefer\b(?![ \t]+[\w.]*\.R?Unlock\b)"
             r"(?![ \t]+func[ \t]*\([^()\n]{0,100}\)[ \t]*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\}){0,3000}?"
-            r"(?<![\w])(?:Close|Stop|Cleanup)[ \t\n]*\()"
-            r"(?:[ \t]+[\w.]*\.(?:Close|Stop|Cleanup)[ \t]*\()?"
+            r"(?<![\w])(?:Close(?:Write|Read|Send|IdleConnections)?|Stop|Cleanup|Shutdown|Munmap)[ \t\n]*\()"
+            r"(?:[ \t]+[\w.]*\.(?:Close(?:Write|Read|Send|IdleConnections)?|Stop|Cleanup|Shutdown|Munmap)[ \t]*\()?"
             r"|(?<!func )(?<!\) )\b(?:Close|Stop|Cleanup)\b[ \t\n]*\("
             r"|(?<![\w.])(?<!func )(?:close|clear)[ \t]*\("
-            r"|\bos\.Remove(?:All)?\b|\bsyscall\.(?:Unlink|Unlinkat|Rmdir)\b"
+            r"|\bos\.Remove(?:All)?\b|\bsyscall\.(?:Unlink|Unlinkat|Rmdir)\b|\bC\.free[ \t]*\(|\.(?:Shutdown|Close(?:Write|Read|Send|IdleConnections))[ \t]*\(|\b(?:syscall|unix)\.Munmap[ \t]*\("
         ),
         # 47. encapsulation (Private Scope: private/static/_name)
         # Unexported identifiers (lowercase) in Go are private/internal.
@@ -804,9 +818,18 @@ DEFINITION: dict[str, Any] = {
         # 48. listeners (Event Listeners / Observers)
         # #10699: a `<-chan T` is a receive-only channel TYPE (parameter / return type), not a registration.
         # Registrations: `.On(`, `.Subscribe(`, `.SubscribeAsync(`, `signal.Notify(`, `http.HandleFunc(`.
-        "listeners": re.compile(r"\.On\(|\.Subscribe(?:Async)?\(|\bsignal\.Notify\(|\bhttp\.HandleFunc\("),
+        "listeners": re.compile(
+            r"\.On\(|\.Subscribe(?:Async)?\(|\bsignal\.Notify\(|\bhttp\.HandleFunc\("
+            + r"|\bsignal\.NotifyContext\(|\bcontext\.AfterFunc\(|\.HandleFunc\(|\.(?:QueueSubscribe|ChanSubscribe|SubscribeSync|[PS]Subscribe)\("
+            r"|\.(?:AddEventHandler|OnConfigChange|RegisterOnShutdown)\(|\.Consume(?:WithContext)?\([^()\n]{1,200},[^()\n]{1,200},"
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
-        "test_skip": re.compile(r"\bt\.Skip(?:f|Now)?\(|mock\.|gomock\."),
+        "test_skip": re.compile(
+            r"\bt\.Skip(?:f|Now)?\("
+            # #12170: benchmarks, fuzz targets and testify suites skip too; Ginkgo's pending forms. `func (d *Dec) Skip(n int)` declares
+            + r"|\b(?:b|f|tb)\.Skip(?:f|Now)?\(|\.T\(\)\.Skip(?:f|Now)?\(|(?<![\w.])(?<!func )(?<!\) )Skip\("
+            r"|(?<![\w.])(?<!func )[XP](?:It|Describe|Context|When|Specify|Entry|DescribeTable)\(|,[ \t]*Pending[ \t]*[,)]"
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Go Specifics) ---
         # auth_middleware (#3004): bcrypt's credential verification, JWT parsing
         # (which validates the signature), and the BasicAuth middleware

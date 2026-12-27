@@ -1568,7 +1568,10 @@ def test_link_and_xctl_pass_a_channel_and_assign_reads_it():
     xctl = c.command("XCTL PROGRAM('XB') CHANNEL(CH)", "")
     assert xctl[:2] == ["String xr4 = task.xctlChannel('XB'.strip(), CH.strip());",
                         'if ("NORMAL".equals(xr4)) throw new Goback();']  # fmt: skip
-    assert c.command("ASSIGN CHANNEL(REC)", "") == ["DetCics.putText(f_REC, task.assignChannel(), CS);"]
+    assert c.command("ASSIGN CHANNEL(REC)", "") == [
+        "DetCics.putText(f_REC, task.assignChannel(), CS);",
+        "OUTCOME(0, 0);",  # #12166: NORMAL sets EIBRESP / EIBRESP2
+    ]
     for bad in ("LINK PROGRAM('P') CHANNEL(CH) COMMAREA(REC)", "XCTL PROGRAM('P') CHANNEL(CH) COMMAREA(REC)"):
         with pytest.raises(C.CicsError, match="one or the other"):
             c.command(bad, "")
@@ -1648,6 +1651,7 @@ def test_assign_startcode_userid_and_the_terminal_facts():
     assert c.command("ASSIGN STARTCODE(REC) USERID(REC)", "") == [
         "DetCics.putText(f_REC, task.assignStartcode(), CS);",
         "DetCics.putText(f_REC, task.assignUserid(), CS);",
+        "OUTCOME(0, 0);",  # #12166: NORMAL sets EIBRESP / EIBRESP2
     ]
     out = c.command("ASSIGN FACILITY(REC) SCRNHT(KEY) RESP(R) RESP2(R)", "")
     assert out[:2] == ["int assign1 = task.assignTerminalResp();", "if (assign1 == 0) {"]
@@ -3902,14 +3906,14 @@ def test_asktime_nohandle_formattime_resp_and_readq_length_of():
     RESP2 1 for ABSTIME below zero, nothing written), READQ TS LENGTH(LENGTH OF x) (the most INTO takes, no store back)."""
     c = _ChanCics()
     assert C.parse_exec("EXEC CICS ASKTIME NOHANDLE ABSTIME(A) NOHANDLE END-EXEC")[0] == ["ASKTIME"]
-    assert c.command("ASKTIME NOHANDLE", "") == ["task.asktime();"]
+    assert c.command("ASKTIME NOHANDLE", "") == ["task.asktime();", "OUTCOME(0, 0);"]  # #12166
     assert "task.asktime()" in c.command("ASKTIME ABSTIME(REC) NOHANDLE", "")[0]
     out = c.command("FORMATTIME ABSTIME(REC) DDMMYYYY(KEY) DATESEP RESP(R)", "")
     assert out[0].startswith("int[] fmt") and out[0].endswith(".longValue());") and out[1].endswith("[0] == 0) {")
     assert out[2].lstrip().startswith("Cobol.move(CicsTask.formatDate(") and out[3] == "}"
     assert out[4].startswith("OUTCOME(fmt") and "[0]" in out[4] and "[1]" in out[4]
-    plain = c.command("FORMATTIME ABSTIME(REC) TIME(KEY) NOHANDLE", "")  # (no RESP: unchanged; the runtime refuses < 0)
-    assert len(plain) == 1 and plain[0].startswith("Cobol.move(CicsTask.formatTime(")
+    plain = c.command("FORMATTIME ABSTIME(REC) TIME(KEY) NOHANDLE", "")  # (no RESP: the runtime refuses < 0)
+    assert plain[1:] == ["OUTCOME(0, 0);"] and plain[0].startswith("Cobol.move(CicsTask.formatTime(")
     out = c.command("READQ TS QUEUE('Q') INTO(REC) LENGTH(LENGTH OF REC) RESP(R)", "")
     assert not any("Cobol.store" in x and "length()" in x for x in out)
     assert any("readqTsNext" in x for x in out)
@@ -3929,14 +3933,14 @@ def test_formattime_each_text_date_form_is_formatted_with_its_separator(form):
     c = _LenCics()
     for sep_opt, sep in (("", '""'), (" DATESEP", '"/"')):
         out = c.command(f"FORMATTIME ABSTIME(REC) {form}(KEY){sep_opt} NOHANDLE", "")
-        assert len(out) == 1 and f"CicsTask.formatDate(" in out[0] and f'"{form}", {sep})' in out[0]
+        assert out[1:] == ["OUTCOME(0, 0);"] and f"CicsTask.formatDate(" in out[0] and f'"{form}", {sep})' in out[0]
 
 
 @pytest.mark.parametrize("form", _FMT_BIN)
 def test_formattime_each_binary_form_is_stored_by_the_areas_declared_usage(form):
     c = _LenCics()
     out = c.command(f"FORMATTIME ABSTIME(REC) {form}(KEY) NOHANDLE", "")
-    assert len(out) == 1 and out[0].startswith("STORE(KEY, BigDecimal.valueOf(CicsTask.formatNumber(")
+    assert out[1:] == ["OUTCOME(0, 0);"] and out[0].startswith("STORE(KEY, BigDecimal.valueOf(CicsTask.formatNumber(")
     assert f'"{form}"))' in out[0]
     with_resp = c.command(f"FORMATTIME ABSTIME(REC) {form}(KEY) RESP(R)", "")  # INVREQ RESP2 1 guards every form
     assert (

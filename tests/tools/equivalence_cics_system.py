@@ -101,15 +101,18 @@ def command(
         return ["MOVE 0 TO GG-RESP", "MOVE 0 TO GG-RESP2"] + ec._resp(opts, False, labels)
     if verb == "ASKTIME":  # the task's clock; a task takes no time, so EIBDATE / EIBTIME stay as dispatched
         ec._check_spec("ASKTIME", opts, (verb,))
+        done = ["MOVE 0 TO GG-RESP", "MOVE 0 TO GG-RESP2"] + ec._resp(opts, False, labels)  # #12166: NORMAL
         if not opts.get("ABSTIME"):
-            return ["CONTINUE"]
+            return done
         return ["MOVE FUNCTION CURRENT-DATE(1:8) TO GG-YMD", "MOVE FUNCTION CURRENT-DATE(9:8) TO GG-HMSC",
                 f"COMPUTE {opts['ABSTIME']} =", "    (FUNCTION INTEGER-OF-DATE(GG-DATE8)",
                 "    - FUNCTION INTEGER-OF-DATE(19000101)) * 86400000",
-                "    + GG-HH * 3600000 + GG-MI * 60000", "    + GG-SS * 1000 + GG-CS * 10"]  # fmt: skip
+                "    + GG-HH * 3600000 + GG-MI * 60000", "    + GG-SS * 1000 + GG-CS * 10", *done]  # fmt: skip
     if verb == "FORMATTIME":
         out = _formattime(opts)
-        return out + ec._resp(opts, True, labels) if opts.get("RESP") or opts.get("RESP2") else out
+        if opts.get("RESP") or opts.get("RESP2"):
+            return out + ec._resp(opts, True, labels)
+        return out + ["MOVE 0 TO GG-RESP", "MOVE 0 TO GG-RESP2"] + ec._resp(opts, False, labels)  # #12166
     if verb == "SYNCPOINT":
         ec._check_spec("SYNCPOINT", opts, (verb,))
         mode = "MOVE 'ROLLBACK' TO GG-FLAGS" if "ROLLBACK" in opts else "MOVE SPACES TO GG-FLAGS"

@@ -844,7 +844,9 @@ DEFINITION: dict[str, Any] = {
             r"|Html::parse_(?:document|fragment)|kuchiki::parse_html|Dom::parse)"
             r"(?:::<[^\n(]{0,80}>)?\("
             # serde and CSV methods, XML events, protobuf to bytes: `.deserialize::<Row>()`, `.write_record(`
-            r"|(?:\.|::)(?:de)?serialize(?:::<[^\n(]{0,80}>)?\("
+            # `::` only after a type (`T::`, `u64::`, `<X as Y>::`): a lowercase module's `deserialize` can be a code generator
+            r"|(?:\.|(?:>|\b(?:[A-Z][A-Za-z0-9_]{0,60}|[ui](?:8|16|32|64|128|size)|f32|f64|bool|char|str))::)"
+            r"(?:de)?serialize(?:::<[^\n(]{0,80}>)?\("
             r"|\.(?:(?:read|write)_(?:byte_)?record|read_event(?:_into(?:_async)?)?|write_event"
             r"|encode_(?:length_delimited_)?to_vec)\("
             # a CSV reader's record iterator, on a receiver named like one

@@ -621,6 +621,11 @@ class Cics(
         out.append(f"{ind}}}")
         return out
 
+    def normal(self, opts: dict, ind: str) -> list[str]:
+        """#12166: a command that can only complete NORMAL still sets EIBRESP / EIBRESP2 (and RESP / RESP2 when
+        given), with no condition to handle."""
+        return self.outcome({**opts, "NOHANDLE": None}, "0", "0", ind)
+
     # -- COMMAREA codecs
     def codec(self, cls: str) -> str:
         if cls in self.codecs:

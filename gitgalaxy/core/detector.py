@@ -7449,6 +7449,7 @@ class StructuralExtractor:
         self._c_obj_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_local_macro_calls: dict[str, tuple[frozenset[str], int, int]] = {}
         self._c_segment_macro_uses: list[tuple[list[int], list[str]]] = []
+        self._c_macro_use_count: int = 0
         self._jsx_components: frozenset[str] = frozenset()  # #10124: names a JSX tag may call, per JS/TS file
         # #10124: the language of the segment being sliced; a JS/TS segment in a host file (`<script>` in html)
         # reads JS call forms although the host is the primary language
@@ -7973,6 +7974,7 @@ class StructuralExtractor:
                                     else:
                                         del hv["macros"]
                                 equations["macros"] = max(0, equations.get("macros", 0) - self_header_hits)
+                                self._c_macro_use_count = max(0, self._c_macro_use_count - self_header_hits)
                             if used:
                                 func["macros_used"] = used
 
@@ -8896,6 +8898,8 @@ class StructuralExtractor:
                 result_payload["debt_markers"] = debt_markers
             if macro_def_lines:
                 result_payload["macro_defs"] = macro_def_lines
+            if self._c_macro_use_count:
+                result_payload["c_macro_use_count"] = self._c_macro_use_count
             if profile_regex:
                 result_payload["regex_telemetry"] = regex_telemetry
             return result_payload
@@ -9664,6 +9668,7 @@ class StructuralExtractor:
         }
         segment_spatial_maps = []
         self._c_segment_macro_uses = []
+        self._c_macro_use_count = 0
         extracted_parents: list[str]
         extracted_parents = []
         threat_locations: dict[str, list[int]] = {}
@@ -9980,6 +9985,7 @@ class StructuralExtractor:
                     m_names = [nm for _, nm in macro_uses]
                     spatial_map.setdefault("macros", []).extend(m_offs)
                     counts["macros"] += len(macro_uses)
+                    self._c_macro_use_count += len(macro_uses)
                     self._c_segment_macro_uses.append((m_offs, m_names))
                 else:
                     self._c_segment_macro_uses.append(([], []))

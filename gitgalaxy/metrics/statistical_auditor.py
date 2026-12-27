@@ -544,9 +544,25 @@ class StatisticalAuditor:
                 # Normal human code rarely sustains > 1.5 logic hits per physical line.
                 # If a file sustains > 3.0 across 30+ lines, it is mathematically guaranteed
                 # to be minified, obfuscated, or packed with embedded binaries.
+                # #11876: C/C++ macro uses (e.g. X-macro tables like gzdoom's vmops.h) can fire
+                # multiple times per normal line; don't let them trip the Packed Payload Guard.
                 elif (
                     loc > 30
-                    and rho > 3.0
+                    and (
+                        packed_rho := (
+                            max(
+                                0.0,
+                                rho
+                                - (
+                                    artifact.get("c_macro_use_count", 0)
+                                    / max(artifact.get("total_loc", artifact.get("coding_loc", 1)), 1)
+                                ),
+                            )
+                            if artifact.get("c_macro_use_count")
+                            else rho
+                        )
+                    )
+                    > 3.0
                     and not is_minified
                     and not self._is_import_manifest(artifact)
                     and not self._has_named_definitions(artifact)
@@ -555,7 +571,7 @@ class StatisticalAuditor:
                     and not (anchored_sibling and self._is_ordinary_width(artifact))
                 ):
                     is_outlier = True
-                    relegation_reason = f"Packed Payload Guard (Impossible Density: {rho:.2f} hits/line)"
+                    relegation_reason = f"Packed Payload Guard (Impossible Density: {packed_rho:.2f} hits/line)"
 
                 # THE ROBUST Z-SCORE (MAD)
                 # Bypassed if the file is a heavy polyglot (its density is blended)

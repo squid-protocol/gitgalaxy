@@ -110,6 +110,9 @@ Properties worth knowing before extending either:
 ### 5c. `hlasm_statements.py` (Shared HLASM Statement Reader, #11944)
 **Role:** Single SC26-4940 fixed-format statement reader (comments, column-72 continuations with opt-in column-73 drift, sequence columns 73–80, quoted-literal & trailing-comma continuations, remarks stripping, and caller-chosen column 1–15 strictness policies) shared by `hlasm_cics.py`, `cics_macro_level.py`, `bms_screen_fields.py`, `det/hlasm.py`, and `det/contract.py`. Test oracles under `tests/tools/` remain independent.
 
+### 5d. `c_macros.py` (C/C++ Macro Tracking & Conditional Guards, #11876)
+**Role:** Extracts repo-wide C/C++ `#define` definitions (function-like and object-like), scans literal- and directive-shielded source for per-file/per-function macro uses, and captures per-function preprocessor conditional guards (`#if`, `#ifdef`, `#ifndef`, `#elif`, `#elifdef`, `#elifndef`, `#else`) before any dead branches are blanked. Used by `detector.py`, `call_resolver.py`, and `galaxyscope.py`.
+
 ### 6. `spatial_mapper.py` (The Positioning Engine)
 **Role:** 3D Geometric Resolution.
 Transforms the import graph into a deterministic 3D Cartesian coordinate map for the WebGPU visualizer. It groups files into directory clusters relative to high-impact central nodes.

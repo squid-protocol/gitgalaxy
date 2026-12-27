@@ -342,3 +342,31 @@ def test_extract_c_defines_and_repo_defines() -> None:
 
     uses = find_c_macro_uses("  return SQ(a) + MAX_LEN + x + FOO;", rcall, robj)
     assert [name for _, name in uses] == ["SQ", "MAX_LEN", "FOO"]
+
+
+def test_xmacro_header_not_excluded_by_packed_payload_guard(tmp_path: Path) -> None:
+    """Macro-use density in an X-macro table header must not trip Packed Payload Guard (#11876)."""
+    repo = tmp_path / "repo"
+    out = tmp_path / "out"
+    repo.mkdir()
+    out.mkdir()
+    (repo / "defs.h").write_text(
+        "#define XX(op, a, b, c) op\n"
+        "#define OP_A 1\n"
+        "#define OP_B 2\n"
+        "#define OP_C 3\n"
+        "#define OP_D 4\n",
+        encoding="utf-8",
+    )
+    lines = ["// X-macro opcode table"] + [f"XX(OP_{i % 4}, OP_A, OP_B, OP_C)" for i in range(60)]
+    (repo / "vmops.h").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (repo / "main.cpp").write_text('#include "defs.h"\nint run(void) { return OP_A + OP_B; }\n', encoding="utf-8")
+
+    con = _scan_dir(repo, out)
+    try:
+        files = {r[0] for r in con.execute("SELECT file_path FROM file_data")}
+        excluded = {r[0]: r[1] for r in con.execute("SELECT file_path, exclusion_reason FROM excluded_artifacts")}
+        assert "vmops.h" in files, f"vmops.h was wrongly excluded: {excluded}"
+        assert "vmops.h" not in excluded
+    finally:
+        con.close()

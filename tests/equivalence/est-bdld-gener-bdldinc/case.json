@@ -1,0 +1,25 @@
+{
+ "corpus": "estate-crucible",
+ "program": "IEBGENER",
+ "program_source": "@case/IEBGENER.cbl",
+ "copy_dirs": [
+  "estate/apps/BDLD/copybook"
+ ],
+ "job": "BDLDINC",
+ "step": "INC010",
+ "parm": null,
+ "clock": "2026/11/21 10:30:15.00",
+ "datasets": {
+  "SYSUT1": {
+   "input": "@case/sysut1.txt",
+   "organization": "sequential",
+   "reclen": 80
+  },
+  "SYSUT2": {
+   "organization": "sequential",
+   "reclen": 80,
+   "compare": true
+  }
+ },
+ "notes": "estate-crucible Batch Badlands (#12139): job BDLDINC step INC010, IEBGENER with SYSIN DUMMY, not a COBOL program; SYSUT2 and SYSPRINT come from the PROCLIB INCLUDE member BDLDDDS (SYSOUT=A). IEBGENER.cbl is that copy lowered by gitgalaxy/tools/cobol_to_java/det/dfsort.py (`iebgener`); GnuCOBOL runs it (the oracle), the port is its det translation. The estate ships no PROD.BDLD.ERRMSG and no JCL or program states its format: the 5 records and their length of 80 are MADE UP. The oracle is GnuCOBOL, not z/OS."
+}

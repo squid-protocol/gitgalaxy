@@ -1038,8 +1038,12 @@ def compare_one_run(case: dict[str, Any], corpus: Path, cobol: dict[str, bytes],
             # #4765: every occurrence of a table a field of its own, named by its subscripts (the bytes past the first
             # were compared before only as "bytes outside the layout"); a file's record is compared whole, every
             # occurrence, whatever an OCCURS DEPENDING ON count says: the bytes are the file's
-            fields = layout_fields(corpus, spec["copybook"], spec.get("record"), occurrences=True)
             reclen = spec["reclen"]
+            if "copybook" in spec:
+                fields = layout_fields(corpus, spec["copybook"], spec.get("record"), occurrences=True)
+            else:  # #12139: no copybook lays the record out (a utility's copy), so its bytes are one text field
+                fields = [{"name": "RECORD", "offset": 0, "bytes": reclen, "pic": f"X({reclen})", "usage": None,
+                           "sign_separate": False}]  # fmt: skip
             if spec.get("organization") == "relative":  # #11410: each record is its four-digit slot, then the record
                 fields = [{"name": "RELATIVE-SLOT", "offset": 0, "bytes": 4, "pic": "9(4)", "usage": None,
                            "sign_separate": False}] + [{**f, "offset": f["offset"] + 4} for f in fields]  # fmt: skip

@@ -65,6 +65,7 @@ DEFINITION: dict[str, Any] = {
     # Top level, not inside `rules` -- see cobol.py's note on the
     # language_lens.py string-compilation trap (#2806).
     "boundary_extraction": "jcl",
+    "scarcity_bounds_dialect": "jcl",
     "rules": {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #3292: a step's call edge is the first positional operand of its own

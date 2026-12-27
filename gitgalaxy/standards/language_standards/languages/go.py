@@ -93,6 +93,7 @@ DEFINITION: dict[str, Any] = {
     ],
     "shebangs": ["go", "gorun", "yaegi"],
     "lexical_family": "standard_block",
+    "scarcity_bounds_dialect": "go",
     # #3798: an import path resolves through go.mod (core/go_modules.py), never the name search.
     "imports_follow_go_modules": True,
     # #6572: a multi-line backtick raw string (a test's embedded program, a template) is data, never

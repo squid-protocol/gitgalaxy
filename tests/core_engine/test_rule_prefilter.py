@@ -442,3 +442,36 @@ def test_coding_analysis_output_identical_with_and_without_gates(lang_id):
     # Telemetry must keep the same KEY set either way (galaxyscope sums it);
     # only the timings may differ.
     assert set(gated_telemetry) == set(ungated_telemetry)
+
+
+# ==============================================================================
+# BRANCH PICKS CLEAR THE LENGTH FLOOR (#11628)
+# ==============================================================================
+
+
+def test_alternation_branches_with_a_one_char_run_still_gate():
+    """Each branch has a 1-char run (`.`, `(`) AND a keyword. The picker's fewest-alternatives default took the 1-char run,
+    the merged one-of then failed the length floor, and the whole alternation lost its gate."""
+    rx = re.compile(r"\.(?:on|once)[ \t]*\(|\.bind[ \t]*\(|\bsubscribe[ \t]*\(")
+    gate = derive_literal_gate(rx)
+    assert gate is not None
+    assert all(len(lit) >= 2 for lit in gate[0])
+    assert _gate_rejects(gate, "x = 1\nprint(y)\n")
+    assert not _gate_rejects(gate, "emitter.on('x', f)")
+    assert not _gate_rejects(gate, "w.bind('<Key>', f)")
+
+
+def test_floor_one_keeps_the_old_pick():
+    """The security lens asks for min_literal_len=1: a 1-char branch literal is then allowed, so nothing changes."""
+    rx = re.compile(r"\.(?:on|once)[ \t]*\(|\.bind[ \t]*\(")
+    gate = derive_literal_gate(rx, min_literal_len=1)
+    assert gate is not None
+    assert not _gate_rejects(gate, "a.on(")
+
+
+@pytest.mark.parametrize("rule", ["listeners", "auth_middleware"])
+def test_python_listener_and_auth_rules_are_gated(rule):
+    pattern = LANGUAGE_DEFINITIONS["python"]["rules"][rule]
+    gate = derive_literal_gate(pattern)
+    assert gate is not None
+    assert _gate_rejects(gate, "def add(a, b):\n    return a + b\n")

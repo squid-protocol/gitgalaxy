@@ -1,0 +1,5 @@
+E0001ACCOUNT NOT FOUND ON THE MASTER FILE                                       
+E0002TRANSACTION AMOUNT IS NOT NUMERIC                                          
+E0003TRANSACTION DATE IS OUT OF RANGE                                           
+E0004DUPLICATE TRANSACTION KEY REJECTED                                         
+W0005BALANCE BELOW THE MINIMUM  (WARNING)                                       

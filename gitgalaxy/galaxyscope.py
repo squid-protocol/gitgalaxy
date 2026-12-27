@@ -65,6 +65,7 @@ from gitgalaxy.core.prefetch import start_prefetch
 from gitgalaxy.core.prism import Prism, extract_mitigations
 from gitgalaxy.core.ruby_autoload import ruby_autoload_tokens
 from gitgalaxy.core.rust_modules import enclosing_modules, inline_module_spans, rescope_to_file
+from gitgalaxy.core.scarcity_bounds import extract_scarcity_bounds
 from gitgalaxy.core.scheme_imports import scheme_declared_libraries, scheme_import_tokens
 from gitgalaxy.core.source_text import parse_source_encoding, read_source, resolve_declared_encoding
 from gitgalaxy.core.spatial_correlation import correlate_against_ledger
@@ -2246,6 +2247,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             web_services: list = []  # #3496: web-services assistant steps (jcl)
             special_names: list = []  # #3820: SPECIAL-NAMES CURRENCY / DECIMAL-POINT (cobol)
             compiler_options: list = []  # #3828: CBL / PROCESS card options (cobol)
+            scarcity_bounds: list = []  # #11519: scarcity bounds (go, java, python, js/ts)
 
             # 1. Extract raw file dependencies. An inert (static-asset) language
             # normally skips this whole phase, but one that explicitly DECLARES
@@ -2412,6 +2414,15 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 except Exception:
                     logging.exception("Boundary extraction failed for language '%s'.", lang_id)
 
+            # #11519: scarcity bounds channel (pools, queues, timeouts, retries, iterations, intervals).
+            # Opt-in via top-level `scarcity_bounds_dialect` (never in `rules`, #2806).
+            scarcity_dialect = lang_defs.get(lang_id, {}).get("scarcity_bounds_dialect")
+            if scarcity_dialect:
+                try:
+                    scarcity_bounds = extract_scarcity_bounds(scarcity_dialect, refraction["code_stream"])
+                except Exception:
+                    logging.exception("Scarcity bounds extraction failed for language '%s'.", lang_id)
+
             if is_file_profiling:
                 phase_times["6_Import_Regex"] = time.perf_counter() - t_imports
 
@@ -2522,6 +2533,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             "special_names": special_names,
             # #3828: CBL / PROCESS compiler options -> compiler_options_data.
             "compiler_options": compiler_options,
+            # #11519: scarcity bounds -> scarcity_bound_data.
+            "scarcity_bounds": scarcity_bounds,
             "popularity_hits": popularity_hits,
             "regex_telemetry": (logic_data.pop("regex_telemetry", {}) if is_profiling else {}),
         }

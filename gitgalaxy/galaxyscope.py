@@ -940,13 +940,15 @@ def extract_import_libraries(import_regex: "re.Pattern[str]", content: str) -> d
 # #3788: a JS/TS namespace import binds an ALIAS to a whole module -- `import * as ns from "x"`,
 # `import ns = require("x")`, `const ns = require("x")` -- and `ns.f()` then calls that module's
 # `f`. The alias is rarely the file's name, so the call resolver needs alias -> specifier.
+# #11127: so does a dynamic `const ns = await import("x")`, when nothing is read off the awaited module.
 _NAMESPACE_IMPORT_LANGS = frozenset({"javascript", "typescript"})
 _NAMESPACE_IMPORT = re.compile(
     r"""(?:\bimport\s+(?:type\s+)?\*\s*as\s+([A-Za-z_$][\w$]*)\s+from"""
     r"""|\bimport\s+(?:type\s+)?([A-Za-z_$][\w$]*)\s*=\s*require\s*\("""
-    r"""|\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*require\s*\()"""
-    r"""\s*(['"])([^'"\n]{1,300})\4"""
+    r"""|\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:require|(await[ \t\n]{1,40}import))\s*\()"""
+    r"""\s*(['"])([^'"\n]{1,300})\5"""
 )
+_AWAIT_IMPORT_READ_ON = re.compile(r"\s{0,40},?\s{0,40}\)\s{0,40}[.\[(?]")
 
 
 # #10124: the other ways a JS/TS file binds a bare NAME to a module -- `import D, { a, b as c } from "x"` and
@@ -1048,6 +1050,12 @@ _JS_MODULE_CONST = re.compile(
     re.M,
 )
 _JS_NEW_VALUE = re.compile(r"new[ \t]{1,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40}(?:<[^()\n]{0,200}>[ \t]{0,40})?\(")
+# #11127: `export default new X(..)` -- a default import is an instance of `X`
+_EXPORT_DEFAULT_NEW = re.compile(
+    r"^[ \t]{0,40}export[ \t]{1,40}default[ \t]{1,40}new[ \t]{1,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40}"
+    r"(?:<[^()\n]{0,200}>[ \t]{0,40})?\(",
+    re.M,
+)
 _JS_STATEMENT_END = re.compile(r"[ \t]{0,40}(?:;|(?=\r?$)(?!\s{0,40}[.(\[?|&+]))", re.M)
 _JS_AS_CONST = re.compile(r"\s{0,40}(?:as[ \t]{1,40}const\b)?")
 
@@ -1151,6 +1159,10 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
         add("default", found_default.group(1))
     if found_default := _EXPORT_DEFAULT_DECL.search(code):
         add("default", found_default.group(1))
+    if found_default := _EXPORT_DEFAULT_NEW.search(code):
+        closed = _js_call_end(code, found_default.end())
+        if closed is not None and _JS_STATEMENT_END.match(code, closed):
+            instance("default", found_default.group(1))
 
     def require(exported: str, found: re.Match) -> None:
         """`exported` (`=`: the module itself) is the value of an inline `require`."""
@@ -1172,6 +1184,11 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
                     require(exported, value)
                 else:
                     add(exported, value.group("name"))
+        elif created := _JS_NEW_VALUE.match(code, m.end()):
+            closed = _js_call_end(code, created.end())
+            if closed is not None and _JS_STATEMENT_END.match(code, closed):
+                for exported in names:  # `module.exports = new X()` is the module itself
+                    instance("default" if exported == "=" else exported, created.group(1))
         elif "=" in names and code.startswith("{", m.end()):
             items = _js_object_items(code, m.end() + 1)
             for key, cls in _js_member_instances(items, consts()).items():
@@ -1573,7 +1590,9 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     clash: set[str] = set()
     for m in _NAMESPACE_IMPORT.finditer(code):
         alias = m.group(1) or m.group(2) or m.group(3)
-        spec = m.group(5)
+        spec = m.group(6)
+        if m.group(4) and _AWAIT_IMPORT_READ_ON.match(code, m.end()):
+            continue  # `await import("x").then(..)` binds what that returns, not the module
         if found.setdefault(alias, spec) != spec:
             clash.add(alias)
     out = {a: sp for a, sp in found.items() if a not in clash}

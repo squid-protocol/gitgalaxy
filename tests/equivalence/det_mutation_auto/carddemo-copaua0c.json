@@ -118,6 +118,18 @@
    "tried": [
     "eib-resp-unread"
    ]
+  },
+  {
+   "id": "099a99de3a",
+   "op": "DEL",
+   "line": 2168,
+   "before": "Cobol.store(f426_EIBRESP, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f426_EIBRESP, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f426_EIBRESP at line 2168 is unconditionally overwritten by f426_EIBRESP at line 2178 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
   }
  ]
 }

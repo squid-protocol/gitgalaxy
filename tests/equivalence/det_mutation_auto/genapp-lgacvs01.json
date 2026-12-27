@@ -1,0 +1,99 @@
+{
+ "format": "det-mutation-survivors/1",
+ "issue": "#4628",
+ "about": "#4628: each surviving det-port mutant stated `equivalent` or `unreachable`, with the Java change and why it cannot alter observable behaviour; proposed in a PR, reviewed by the owner. A run that kills a stated mutant fails (the claim was wrong). Ids are mutation.py's; before / after are the Java line.",
+ "verdicts": {
+  "equivalent": "the change cannot alter anything the program shows (output, screen, files, COMMAREA, abend)",
+  "unreachable": "no input of the program reaches the changed code",
+  "undefined-by-ibm": "only non-digit data in a numeric USAGE DISPLAY item, or an over-long input (out-of-range field reads), kills it (or an input an owner ruling names, RULED_UNDEFINED), and IBM documents no result for that",
+  "harness-gap": "the change alters behaviour the proof runs but does not compare (open: the harness must)",
+  "case-gap": "an input the case lacks would kill it (open: strengthen the case)"
+ },
+ "case": "genapp-lgacvs01",
+ "survivors": [
+  {
+   "id": "04eb7b5b0a",
+   "op": "DEL",
+   "line": 344,
+   "before": "f6_WS_COMMAREA_LEN = 0L;",
+   "after": "/* f6_WS_COMMAREA_LEN = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f6_WS_COMMAREA_LEN follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "648896b89f",
+   "op": "DEL",
+   "line": 507,
+   "before": "Cobol.store(f142_EIBRESP, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f142_EIBRESP, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f142_EIBRESP at line 507 is unconditionally overwritten by f142_EIBRESP at line 516 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "dba7689bf2",
+   "op": "CON",
+   "line": 507,
+   "before": "Cobol.store(f142_EIBRESP, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f142_EIBRESP, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f142_EIBRESP at line 507 is unconditionally overwritten by f142_EIBRESP at line 516 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "959be66ecb",
+   "op": "DEL",
+   "line": 508,
+   "before": "Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f143_EIBRESP2 at line 508 is unconditionally overwritten by f143_EIBRESP2 at line 517 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "a12f4b4d64",
+   "op": "CON",
+   "line": 508,
+   "before": "Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f143_EIBRESP2, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f143_EIBRESP2 at line 508 is unconditionally overwritten by f143_EIBRESP2 at line 517 before any read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "213e17359e",
+   "op": "DEL",
+   "line": 516,
+   "before": "Cobol.store(f142_EIBRESP, BigDecimal.valueOf(0), false, CS);",
+   "after": "/* Cobol.store(f142_EIBRESP, BigDecimal.valueOf(0), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f142_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "c52e3757f7",
+   "op": "CON",
+   "line": 516,
+   "before": "Cobol.store(f142_EIBRESP, BigDecimal.valueOf(0), false, CS);",
+   "after": "Cobol.store(f142_EIBRESP, BigDecimal.valueOf(1), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f142_EIBRESP is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  }
+ ]
+}

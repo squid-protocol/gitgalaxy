@@ -90,6 +90,16 @@
     "precision": null,
     "recall": null,
     "status": "no-instances"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 214,
+    "n_family": 68,
+    "n_oracle": 67,
+    "pinned": true,
+    "precision": 0.985,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "bms": {
@@ -3808,6 +3818,16 @@
     "precision": null,
     "recall": null,
     "status": "no-instances"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 356,
+    "n_family": 93,
+    "n_oracle": 93,
+    "pinned": true,
+    "precision": 1.0,
+    "recall": 1.0,
+    "status": "ok"
    }
   },
   "sqlite": {

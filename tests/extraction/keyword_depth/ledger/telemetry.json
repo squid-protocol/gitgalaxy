@@ -13,7 +13,20 @@
    "trace_data": "a call that puts an attribute, event, status or link on a span"
   }
  },
- "rounds": [],
+ "rounds": [
+  {
+   "id": "telemetry-first-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 18,
+   "total": 53,
+   "rules_sha": "0eadd00127",
+   "set_sha256": "20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88",
+   "pr": null,
+   "note": "Wave-1 rules as on main, no rule change. 1 of 48 lookalikes counted. The answer files also hold debug_prints and io; only the telemetry items were scored and committed. Set hash is over the two whole answer files, joined."
+  }
+ ],
  "cells": {
   "python": {
    "attest": {

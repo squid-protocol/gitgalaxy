@@ -52,27 +52,17 @@ def test_the_committed_ledger_audits_clean():
     assert kdl.audit() == []
 
 
-def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_serialization_first_set():
+def test_the_measured_cells_are_the_84_of_rounds_1_and_2_and_the_first_sets():
     data = kdl.all_cells()
     measured = [(family, lang) for family, lang in data["facts"] if lang in data["cells"][family]]
-    assert sum(1 for family, _ in measured if family != "serialization_parsing") == 84
+    first_sets = {"serialization_parsing", "telemetry"}
+    assert sum(1 for family, _ in measured if family not in first_sets) == 84
     assert kdl.tally(data)[4] >= 84
-    first = {lang for family, lang in measured if family == "serialization_parsing"}
-    assert first == {
-        "python",
-        "javascript",
-        "java",
-        "go",
-        "rust",
-        "csharp",
-        "cpp",
-        "ruby",
-        "php",
-        "kotlin",
-        "swift",
-        "c",
-    }
-    assert {kdl.level_of(data, "serialization_parsing", lang)[0] for lang in first} == {3}
+    core = set("python javascript java go rust csharp cpp ruby php kotlin swift c".split())
+    for first_set in first_sets:
+        first = {lang for family, lang in measured if family == first_set}
+        assert first == core
+        assert {kdl.level_of(data, first_set, lang)[0] for lang in first} == {3}
 
 
 @pytest.mark.parametrize(

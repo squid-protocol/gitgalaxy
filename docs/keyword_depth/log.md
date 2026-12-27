@@ -14,3 +14,4 @@ One row per round: who wrote the cases, what the score was, and what is on recor
 | 2026-12-26 | `sync_locks` | hidden | gemini-4-neon-high | 122/134 (91%) | 48/134 (35%) | - | - | #12175 |
 | 2026-12-26 | `test_skip` | hidden | gemini-4-neon-high | 63/65 (96%) | 27/65 (41%) | - | - | #12178 |
 | 2026-12-27 | `serialization_parsing` | first | gemini-4-neon-high | 47/124 (37%) | - | abd64091cf | 312f9250169019063662638ca0cd214bb4b3d21bfaeaa506d20b99a7aca1ab72 | #12276 |
+| 2026-12-27 | `telemetry` | first | gemini-4-neon-high | 18/53 (33%) | - | 0eadd00127 | 20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88 | - |

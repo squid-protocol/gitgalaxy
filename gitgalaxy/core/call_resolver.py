@@ -4491,8 +4491,8 @@ def resolve_calls(
                         if not (ft := fields.get(fld_q)):
                             continue
                         # a type name several classes share, or one the declaring file cannot see, types nothing
-                        b = index.get((group, _key(ft, lang)))
-                        homes = [d.path for d in b.defs if d.kind == "class"] if b else []
+                        same = index.get((group, _key(ft, lang)))
+                        homes = [d.path for d in same.defs if d.kind == "class"] if same else []
                         if len(homes) == 1 and (homes[0] == owner_path or homes[0] in imports.get(owner_path, ())):
                             typed[dq] = _lineage(ft, group, lang, parents)
                             # the caller sees it through the field, not through its own imports

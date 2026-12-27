@@ -293,3 +293,13 @@ family addition that widens the archetype vector, unlike #3004's dormant-slot ac
   the new key and archetypes are unchanged at scan time (this is the "non-breaking"
   property #3084's filing noted). The retrain owed at merge (batched with #3157's) makes
   the dimension live; `feature_contract_sha` re-pins in the retrain PR, not the signal PR.
+
+## Addendum: `serialization_parsing` scope (#12209)
+
+- **Sentence** (unchanged): *A call that encodes to or decodes from a structured interchange format -- JSON, XML, YAML,
+  CSV, protocol buffers, a marshal or unmarshal -- at its invocation.*
+- **Owner ruling, 2026-12-27**: count only real calls that read or write a structured format. OUT: base64/hex/URL
+  encoding, fixed binary packing, building a parser without calling it. IN: HTML parsing.
+- **Applied so far**: go and rust. So `json.NewDecoder(r)`, `csv.NewWriter(f)` or `gob.NewEncoder(w)` alone is no site;
+  the `Decode` / `Read` / `Write` call on the value is. Go reads those calls from the value's declared type or
+  constructor (`core/go_bound_calls.py`). The other languages still follow their older rules until their own slice.

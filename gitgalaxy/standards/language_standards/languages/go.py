@@ -838,8 +838,19 @@ DEFINITION: dict[str, Any] = {
             r"\b(?:bcrypt\.CompareHashAndPassword|jwt\.Parse(?:WithClaims)?)\("
             r"|\.BasicAuth\("
         ),
+        # #12209: calls that read or write a structured format, at the invocation. Out (owner ruling): base64 / hex /
+        # URL encoding, fixed binary packing, and building a decoder or encoder without calling it. A decoder's,
+        # encoder's, CSV reader's / writer's or HTML tokenizer's own calls are read by core/go_bound_calls.py from the
+        # value's declared type or constructor.
         "serialization_parsing": re.compile(
-            r"\b(json\.Unmarshal|json\.Marshal|xml\.Unmarshal|xml\.Marshal|gob\.NewEncoder)\b"
+            r"\b(?:(?:json|xml|yaml|toml|msgpack|cbor|bson|asn1|jsoniter|proto|protojson|prototext|jsonpb)\."
+            r"(?:Marshal|Unmarshal)(?:Indent|Strict|WithOptions|ToString|FromString)?"
+            r"|toml\.Decode(?:File|FS)?"
+            r"|html\.Parse(?:Fragment)?(?:WithOptions)?"
+            r"|goquery\.NewDocumentFromReader"
+            r")\("
+            # a type's own codec method, or a web framework's request binder; `.` keeps the definition out
+            r"|\.(?:(?:Unm|M)arshal(?:JSON|YAML|XML)|(?:ShouldBind|Bind)(?:JSON|XML|YAML|TOML))\("
         ),
         # #9813: the evaluating methods of a compiled expression. The names that only *regexp.Regexp has count on any
         # receiver; `Split` (strings.Split / bytes.Split share the name) only on a receiver named like an expression

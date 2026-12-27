@@ -22362,8 +22362,7 @@
   "group": "stream_decode",
   "form": "json.Decoder Decode stream",
   "expected": 1,
-  "code": "if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {\n    return err\n}",
-  "xfail": true
+  "code": "if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {\n    return err\n}"
  },
  {
   "id": "go-serialization_parsing-first-04",
@@ -22373,8 +22372,7 @@
   "group": "stream_encode",
   "form": "json.Encoder Encode stream",
   "expected": 1,
-  "code": "err := json.NewEncoder(w).Encode(healthStatus)",
-  "xfail": true
+  "code": "err := json.NewEncoder(w).Encode(healthStatus)"
  },
  {
   "id": "go-serialization_parsing-first-05",
@@ -22394,8 +22392,7 @@
   "group": "stream_decode",
   "form": "csv.Reader ReadAll stream",
   "expected": 1,
-  "code": "rows, err := csv.NewReader(file).ReadAll()",
-  "xfail": true
+  "code": "rows, err := csv.NewReader(file).ReadAll()"
  },
  {
   "id": "go-serialization_parsing-first-07",
@@ -22405,8 +22402,7 @@
   "group": "stream_encode",
   "form": "csv.Writer WriteAll stream",
   "expected": 1,
-  "code": "err := csv.NewWriter(outFile).WriteAll(rows)",
-  "xfail": true
+  "code": "err := csv.NewWriter(outFile).WriteAll(rows)"
  },
  {
   "id": "go-serialization_parsing-first-08",
@@ -22416,8 +22412,7 @@
   "group": "native_object",
   "form": "gob.Decoder Decode stream",
   "expected": 1,
-  "code": "if err := gob.NewDecoder(buf).Decode(&snapshot); err != nil {\n    return err\n}",
-  "xfail": true
+  "code": "if err := gob.NewDecoder(buf).Decode(&snapshot); err != nil {\n    return err\n}"
  },
  {
   "id": "go-serialization_parsing-first-09",
@@ -22427,8 +22422,7 @@
   "group": "schema_binary",
   "form": "proto.Unmarshal protobuf decode",
   "expected": 1,
-  "code": "if err := proto.Unmarshal(frame, &event); err != nil {\n    return err\n}",
-  "xfail": true
+  "code": "if err := proto.Unmarshal(frame, &event); err != nil {\n    return err\n}"
  },
  {
   "id": "go-serialization_parsing-first-10",
@@ -22438,8 +22432,7 @@
   "group": "decode",
   "form": "yaml.Unmarshal YAML decode",
   "expected": 1,
-  "code": "if err := yaml.Unmarshal(rawConfig, &cfg); err != nil {\n    return err\n}",
-  "xfail": true
+  "code": "if err := yaml.Unmarshal(rawConfig, &cfg); err != nil {\n    return err\n}"
  },
  {
   "id": "go-serialization_parsing-first-11",
@@ -23411,8 +23404,7 @@
   "group": "stream_decode",
   "form": "serde_json decode from reader",
   "expected": 1,
-  "code": "let manifest: Manifest = serde_json::from_reader(config_file)?;",
-  "xfail": true
+  "code": "let manifest: Manifest = serde_json::from_reader(config_file)?;"
  },
  {
   "id": "rust-serialization_parsing-first-10",
@@ -23422,8 +23414,7 @@
   "group": "stream_encode",
   "form": "serde_json encode to writer",
   "expected": 1,
-  "code": "serde_json::to_writer(&mut out_file, &snapshot)?;",
-  "xfail": true
+  "code": "serde_json::to_writer(&mut out_file, &snapshot)?;"
  },
  {
   "id": "rust-serialization_parsing-first-11",
@@ -23433,8 +23424,7 @@
   "group": "decode",
   "form": "serde_yaml decode from string",
   "expected": 1,
-  "code": "let spec: PipelineSpec = serde_yaml::from_str(&yaml_text)?;",
-  "xfail": true
+  "code": "let spec: PipelineSpec = serde_yaml::from_str(&yaml_text)?;"
  },
  {
   "id": "rust-serialization_parsing-first-12",
@@ -23444,8 +23434,7 @@
   "group": "stream_decode",
   "form": "csv reader deserialize records",
   "expected": 1,
-  "code": "for row in csv_reader.deserialize::<TradeRecord>() {\n    trades.push(row?);\n}",
-  "xfail": true
+  "code": "for row in csv_reader.deserialize::<TradeRecord>() {\n    trades.push(row?);\n}"
  },
  {
   "id": "rust-serialization_parsing-first-13",
@@ -23455,8 +23444,7 @@
   "group": "stream_encode",
   "form": "csv writer serialize record",
   "expected": 1,
-  "code": "csv_writer.serialize(&invoice_row)?;",
-  "xfail": true
+  "code": "csv_writer.serialize(&invoice_row)?;"
  },
  {
   "id": "rust-serialization_parsing-first-14",
@@ -23466,8 +23454,7 @@
   "group": "decode",
   "form": "quick_xml decode from string",
   "expected": 1,
-  "code": "let feed: AtomFeed = quick_xml::de::from_str(&xml_body)?;",
-  "xfail": true
+  "code": "let feed: AtomFeed = quick_xml::de::from_str(&xml_body)?;"
  },
  {
   "id": "rust-serialization_parsing-first-15",
@@ -23477,8 +23464,7 @@
   "group": "schema_binary",
   "form": "prost protobuf decode bytes",
   "expected": 1,
-  "code": "let event: AuditEvent = prost::Message::decode(frame.as_slice())?;",
-  "xfail": true
+  "code": "let event: AuditEvent = prost::Message::decode(frame.as_slice())?;"
  },
  {
   "id": "rust-serialization_parsing-first-16",
@@ -23488,8 +23474,7 @@
   "group": "schema_binary",
   "form": "prost protobuf encode bytes",
   "expected": 1,
-  "code": "prost::Message::encode(&reply, &mut wire_buf)?;",
-  "xfail": true
+  "code": "prost::Message::encode(&reply, &mut wire_buf)?;"
  },
  {
   "id": "rust-serialization_parsing-first-17",

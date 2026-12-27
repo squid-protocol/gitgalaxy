@@ -906,6 +906,16 @@ def _fortran_freeze(node) -> str | None:
     return "protected" if _text(node).lower() == "protected" else None
 
 
+def _fortran_mutation(node) -> str | None:
+    """An assignment or pointer association statement, and a `do` loop's control variable. An initializer in a
+    declaration is an `init_declarator`, not a statement."""
+    if node.type == "assignment_statement":
+        return "="
+    if node.type == "pointer_association_statement":
+        return "=>"
+    return "do" if node.type == "loop_control_expression" else None
+
+
 def _solidity_freeze(node) -> str | None:
     return node.type if node.type in ("constant", "immutable") and not node.child_count else None
 
@@ -986,6 +996,124 @@ def _objc_name(node):
 
 def _julia_freeze(node) -> str | None:
     return "const" if node.type == "const_statement" else None
+
+
+def _julia_signature(node) -> bool:
+    """True for the call that names a function: a `signature`, or the left side of the short form `f(x) = ...`."""
+    head, parent = node, node.parent
+    while parent is not None and parent.type in ("where_expression", "typed_expression"):
+        head, parent = parent, parent.parent
+    if parent is None:
+        return False
+    return parent.type == "signature" or (parent.type == "assignment" and parent.named_children[0].id == head.id)
+
+
+def _julia_bound_names(node) -> set[str]:
+    """The names a binding target introduces: `a`, `a::T`, `a, b`, `(a, b)`, `x...`, a default `a = 1`."""
+    if node.type == "identifier":
+        return {_text(node)}
+    if node.type in ("typed_expression", "splat_expression", "assignment", "keyword_argument"):
+        return _julia_bound_names(node.named_children[0]) if node.named_children else set()
+    if node.type in ("open_tuple", "tuple_expression", "parenthesized_expression", "argument_list"):
+        return set().union(*(_julia_bound_names(c) for c in node.named_children)) if node.named_children else set()
+    return set()
+
+
+_JULIA_SCOPES = frozenset(
+    {
+        "for_statement",
+        "while_statement",
+        "let_statement",
+        "do_clause",
+        "try_statement",
+        "function_definition",
+        "arrow_function_expression",
+        "generator",
+        "comprehension_expression",
+    }
+)
+
+
+def _julia_visible(binding, node) -> bool:
+    """Does `binding`'s name still exist at `node`: not local to a loop, block or closure that `node` is outside of,
+    and not in another branch of the same `if`."""
+    around = {}
+    child, up = node, node.parent
+    while up is not None:
+        around[up.id] = child
+        child, up = up, up.parent
+    child, up = binding, binding.parent
+    while up is not None and up.id not in around:
+        if up.type in _JULIA_SCOPES:
+            return False
+        child, up = up, up.parent
+    branches = ("elseif_clause", "else_clause")
+    if up is None or up.type not in ("if_statement", "elseif_clause"):
+        return True
+    return not ((around[up.id].type in branches and child.type != around[up.id].type) or child.type in branches)
+
+
+def _julia_rebinds(node, names: set[str]) -> bool:
+    """Is one of `names` already bound where `node` assigns it: a parameter of an enclosing function, or an earlier
+    assignment or loop binding inside the outermost function around it."""
+    outer = None
+    up = node.parent
+    while up is not None:
+        if up.type in ("function_definition", "macro_definition") or (
+            up.type == "assignment" and up.named_children[0].type == "call_expression"
+        ):
+            outer = up
+        up = up.parent
+    if outer is None:
+        return False
+    stack = [outer]
+    while stack:
+        cur = stack.pop()
+        stack.extend(cur.children)
+        if cur.start_byte >= node.start_byte:
+            continue
+        if cur.type == "call_expression" and _julia_signature(cur):
+            args = _child(cur, "argument_list")
+            if args is not None and names & _julia_bound_names(args):
+                return True
+        elif cur.type in ("assignment", "for_binding") and cur.named_children:
+            bound = cur.parent.type not in ("argument_list", "tuple_expression") and names & _julia_bound_names(
+                cur.named_children[0]
+            )
+            if bound and _julia_visible(cur, node):
+                return True
+    return False
+
+
+def _julia_mutation(node) -> str | None:
+    """A compound or broadcast assignment, a call of a `!` function (Julia's mark for "writes an argument"), and a plain
+    assignment into an element, a field, a `global` or `@.`, or to a name already bound. A first binding, `local`,
+    `const`, a keyword argument, a default, a NamedTuple field and a short function definition are not writes."""
+    t = node.type
+    if t == "compound_assignment_expression":
+        return "op="
+    if t in ("call_expression", "broadcast_call_expression"):
+        called = node.named_children[0] if node.named_children else None
+        if called is None or _julia_signature(node):
+            return None
+        name = _text(called).rsplit(".", 1)[-1]
+        # `!(x isa T)` is a negation the parser reads as a call of `!`; a mutator's name ends in one.
+        return name if len(name) > 1 and name.endswith("!") and (name[-2].isalnum() or name[-2] == "_") else None
+    if t != "assignment" or not node.named_children:
+        return None
+    up = node.parent
+    if up.type in ("local_statement", "const_statement", "argument_list", "tuple_expression", "let_statement"):
+        return None
+    left = node.named_children[0]
+    targets = left.named_children if left.type in ("open_tuple", "tuple_expression") else [left]
+    if any(c.type in ("index_expression", "field_expression") for c in targets):
+        return "element ="
+    if up.type == "global_statement":
+        return "global ="
+    if up.type == "macro_argument_list" and _text(up.parent.named_children[0]) == "@.":
+        return "@. ="
+    names = set().union(*(_julia_bound_names(c) for c in targets if c.type in ("identifier", "open_tuple")))
+    return "rebind" if names and _julia_rebinds(node, names) else None
 
 
 def _julia_name(node):
@@ -1105,6 +1233,7 @@ _FREEZE_ONLY = {
         ("function", "subroutine", "program"),
         _fortran_name,
         _fortran_freeze,
+        _fortran_mutation,
     ),
     "solidity": _FreezeReading(
         "solidity",
@@ -1133,7 +1262,12 @@ _FREEZE_ONLY = {
     ),
     "nim": _FreezeReading("nim", (".nim",), ("routine",), lambda node: _child(node, "symbol"), _nim_freeze),
     "julia": _FreezeReading(
-        "julia", (".jl",), ("function_definition", "macro_definition", "assignment"), _julia_name, _julia_freeze
+        "julia",
+        (".jl",),
+        ("function_definition", "macro_definition", "assignment"),
+        _julia_name,
+        _julia_freeze,
+        _julia_mutation,
     ),
     "apex": _FreezeReading(
         "apex",

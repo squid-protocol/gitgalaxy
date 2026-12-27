@@ -1008,6 +1008,16 @@
     "precision": 0.988,
     "recall": 0.994,
     "status": "ok"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 215,
+    "n_family": 179,
+    "n_oracle": 177,
+    "pinned": true,
+    "precision": 0.961,
+    "recall": 0.972,
+    "status": "ok"
    }
   },
   "fsharp": {
@@ -1870,6 +1880,16 @@
     "precision": null,
     "recall": null,
     "status": "no-instances"
+   },
+   "state_mutation": {
+    "corpus": "language-crucible v1.9.0",
+    "functions": 949,
+    "n_family": 246,
+    "n_oracle": 283,
+    "pinned": true,
+    "precision": 0.996,
+    "recall": 0.866,
+    "status": "ok"
    }
   },
   "kotlin": {

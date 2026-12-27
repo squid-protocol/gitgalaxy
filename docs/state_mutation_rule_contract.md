@@ -224,6 +224,15 @@ abapGit, more than half of them parameters.
   a Swift tuple assignment `(a, b) = ...`; a plain `=` written after `->`, `else`, `)` or `case x:`; a `.sort {` or
   `.removeAll {` that starts its own line.
 
+## Julia (#11125)
+
+Julia has no declaration keyword, so a plain `x = v` is a first binding or a write and one line cannot tell which. The
+rule counts what must already exist: compound and broadcast assignment, an element or field target, a call of a `!`
+function (`Mod.f!(`, `f!.(`), `global x = v`, `@. y = v` and a re-binding that reads its own name (`x = x + 1`). Method
+definitions (`function f!(`, `f!(x) = v`, `Base.f!(x::T, ...`), first bindings, `local`, `const`, keyword arguments and
+NamedTuple fields are not writes. Open: a plain re-binding (`x = v` after `x` exists) is missed; a `!` call inside a
+string is shielded by the engine, not by the rule.
+
 ## Adding a language after this
 
 When you write a new language's `state_mutation` rule, answer these in order:

@@ -145,6 +145,8 @@ class Chain:
     def whole_job(self, step: dict[str, Any], cobol: dict[str, dict[str, bytes]], reclen: Any) -> None:
         """Lists what a whole generated job finds (`starts`): `equivalence_job.stage_whole_job` staged it from Java's bytes."""
         for dsn, ref in step["forged_job"]["whole_job"]["starts"].items():
+            if ref["dd"] not in cobol.get(ref["step"], {}):
+                continue  # an input DD (#12139): the case's own records on both sides, nothing is handed over
             theirs, java = (held[ref["step"]][ref["dd"]] for held in (cobol, self.outputs))
             self._hand(step["case"], dsn, f"{ref['step']}.{ref['dd']}", theirs, java, reclen(ref))
 

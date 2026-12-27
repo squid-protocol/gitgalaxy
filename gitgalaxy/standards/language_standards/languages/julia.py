@@ -48,6 +48,37 @@ _BRACES_2 = r"\{(?:[^{}]|" + _BRACES_1 + r"){0,400}\}"
 _BRACES_3 = r"\{(?:[^{}]|" + _BRACES_2 + r"){0,400}\}"
 _TYPE_PARAMS = r"\{(?:[^{}]|" + _BRACES_3 + r"){0,2000}\}"
 
+# `state_mutation` (#11125). A target that already exists: a name with tails, the last of them an element or a field
+# (`x[i]`, `obj.a`, `parent(df)[!, col]`). Every repeat is bounded, so a long chain stays linear.
+_INDEX = r"\[(?:[^\[\]\n]|\[[^\[\]\n]{0,60}\]){0,100}\]"
+_FIELD = r"\.[^\W\d]\w*"
+_CALL_TAIL = r"\((?:[^()\n]){0,60}\)"
+_PLAIN = r"[^\W\d]\w*(?:" + _FIELD + r"|" + _INDEX + r"){0,6}"
+_PLACE = r"[^\W\d]\w*(?:" + _FIELD + r"|" + _INDEX + r"|" + _CALL_TAIL + r"){0,5}(?:" + _FIELD + r"|" + _INDEX + r")"
+_START = r"(?:(?m:^)|;|&&|\|\||\(|\breturn\b)[ \t]*(?:@[\w.]{1,40}[ \t]+){0,2}"
+# One balanced piece of a right-hand side: a `)` that closes a caller's argument list is not one.
+_PIECE = r"(?:[^()\n#;]|\((?:[^()\n]|\((?:[^()\n]|\([^()\n]*\))*\))*\))"
+_STATE_MUTATION = re.compile(
+    # compound and broadcast assignment: `+=`, `.|=`, `.=`
+    r"(?:\.?(?:\+|-|\*|//|/|\\|\^|%|÷|⊻|&|\||<<|>>>|>>)|\.)=(?!=)"
+    # a call of a `!` function, Julia's mark for "writes an argument"; `function f!(` and `f!(x) = ...` define one
+    r"|(?<![\w.])(?<!\w!)(?<!function )(?<!macro )(?:[^\W\d]\w*\.){0,6}[^\W\d]\w*!\.?\("
+    # `Base.push!(df::DataFrame, ...` over several lines: a typed first parameter is a definition too
+    r"(?![ \t]*\w*::)"
+    r"(?!(?:[^()\n]|\((?:[^()\n]|\([^()\n]{0,60}\)){0,80}\)){0,200}\)(?:[ \t]+where[^=\n]{0,80})?[ \t]*=(?!=))"
+    # an element or field target, alone or among several
+    r"|" + _START + _PLACE + r"[ \t]*=(?![=>])"
+    # several targets only at a statement's start: after a `(` the commas separate arguments
+    r"|(?:(?m:^)|;)[ \t]*(?:" + _PLAIN + r",[ \t]*){0,6}" + _PLACE + r"(?:,[ \t]*" + _PLAIN + r"){0,6}[ \t]*=(?![=>])"
+    r"|\bglobal[ \t]+(?!const\b)[^\W\d]\w*[ \t]*=(?!=)"
+    r"|@\.[ \t]+" + _PLAIN + r"[ \t]*=(?![=>])"
+    # a re-binding that reads its own name, `x = x + 1`: the name existed. A trailing `,` or a stray `)` is a keyword.
+    r"|(?:(?m:^)|;)[ \t]*(?P<self>[^\W\d]\w*)[ \t]*=(?![=>])"
+    r"(?=" + _PIECE + r"*+(?<!,)[ \t]*(?m:$|;|#))"
+    r"(?=[^\n#;]{0,160}?(?<![\w.:@])(?P=self)(?![\w!]|[ \t]*=(?!=)))"
+)
+
+
 _FUNC_START = re.compile(
     r"^[ \t]*"
     + _MACROS
@@ -220,10 +251,9 @@ DEFINITION: dict[str, Any] = {
             r"|filesize|isfile|isdir)\(|\bHTTP\.[a-z_]+|\bSockets\.[a-z_]+|\b(?:stdin|stdout|stderr)\b"
         ),
         "api": re.compile(r"^[ \t]*@(?:get|post|put|patch|delete)[ \t(]|\broute\([ \t]*\"", re.M),
-        "state_mutation": re.compile(
-            r"\b(?:push|pop|append|empty|delete|insert|splice|setindex|merge|fill|resize|sort|reverse|copyto|deleteat"
-            r"|pushfirst|popfirst)!\(|\.=(?!=)"
-        ),
+        # #11125: a write into state that already exists. A plain `x = v` is a first binding on one line, so only the
+        # targets that must already exist count: see `_STATE_MUTATION`.
+        "state_mutation": _STATE_MUTATION,
         "dead_code": re.compile(r"^[ \t]*#[ \t]*(?:function|println|@show|using|import)[ \t(]", re.M),
         "doc": re.compile(r"^[ \t]*(?:@doc[ \t]+)?\"\"\"", re.M),
         "test": re.compile(

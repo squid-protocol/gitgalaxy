@@ -196,6 +196,14 @@ def job_step_key(jcl_step: str) -> str:
 JOB_STEP_CODES = "JOB STEPS"  # each step of the launch and its exit code, one "<name> RC=n" a line
 
 
+_TEMPORARY = re.compile(r"&&[A-Z0-9@#$]{1,8}")  # a `&&name` data set the job deletes when it ends (#12139)
+
+
+def _temporaries(whole: dict[str, Any]) -> dict[str, str]:
+    """{JCL step: `&&name`} of the steps whose compared output is a temporary."""
+    return {s: w["dsn"] for s, w in whole["writes"].items() if _TEMPORARY.fullmatch(str(w["dsn"]))}
+
+
 def whole_job_java(fj: dict[str, Any]) -> tuple[str, str]:
     """(before the launch, after it): stage the `starts`, then keep what each earlier step wrote and every exit code."""
     whole = fj.get("whole_job")
@@ -203,13 +211,18 @@ def whole_job_java(fj: dict[str, Any]) -> tuple[str, str]:
         return "", ""
     defines = whole.get("defines", {})
     named = {**whole["writes"], **defines}
-    names = [*whole["starts"], *named, *(w["dsn"] for w in named.values())]
+    temporaries = _temporaries(whole)
+    names = [*whole["starts"], *named, *(w["dsn"] for s, w in named.items() if s not in temporaries)]
     if bad := [n for n in names if not re.fullmatch(r"[A-Z0-9@#$.-]{1,44}", str(n))]:
         raise SystemExit(f"forged_job whole_job: {bad} are not JCL step or data set names")
     stage = "".join(f'        Files.copy(Path.of("{Path(p).as_posix()}"), datasets.resolve("{dsn}"), '
                     "java.nio.file.StandardCopyOption.REPLACE_EXISTING);\n"
                     for dsn, p in fj.get("stage", {}).items())  # fmt: skip
-    keep = "".join(f'        keepWritten("{w["dsn"]}", "{job_step_key(s)}");\n' for s, w in whole["writes"].items())
+    stage += "".join(
+        f'        keepTemporary("{fj["job"]}", "{d}", "{job_step_key(s)}");\n' for s, d in temporaries.items()
+    )
+    keep = "".join(f'        keepWritten("{w["dsn"]}", "{job_step_key(s)}");\n'
+                   for s, w in whole["writes"].items() if s not in temporaries)  # fmt: skip
     keep += "".join(
         f'        keepDefined(ex.getId(), "{w["dsn"]}", "{job_step_key(s)}");\n' for s, w in defines.items()
     )
@@ -218,6 +231,62 @@ def whole_job_java(fj: dict[str, Any]) -> tuple[str, str]:
                 .collect(java.util.stream.Collectors.joining()));
 """
     return stage, codes + keep
+
+
+def kept_at_end_java(fj: dict[str, Any], compared: list[str]) -> str:
+    """The helpers that copy a file of the job's temporary area out as the job ends: a `&&` temporary a step wrote, and
+    the spool of a program's output DD the JCL codes as SYSOUT (#12139). Spring Batch calls a later-registered
+    listener's `afterJob` first, so it reads the file before the generated job's own listener deletes it. A DD name two
+    steps spooled is not picked between: nothing is kept, and the output is missing."""
+    whole = fj.get("whole_job")
+    if not compared and not (whole and _temporaries(whole)):
+        return ""
+    core = "org.springframework.batch.core"
+    return f"""
+    void keepTemporary(String job, String dsn, String key) throws IOException {{
+        keepAtEnd(job, dir -> dir.resolve(dsn), out.resolve(key));
+    }}
+
+    void keepSpool(String job, String dd) throws IOException {{
+        keepAtEnd(job, dir -> {{
+            try (var all = Files.list(dir)) {{
+                var mine = all.filter(f -> f.getFileName().toString().startsWith("SYSOUT." + dd + ".")).toList();
+                return mine.size() == 1 ? mine.get(0) : null;
+            }} catch (IOException e) {{
+                throw new java.io.UncheckedIOException(e);
+            }}
+        }}, datasets.resolve(dd));
+    }}
+
+    void keepAtEnd(String job, java.util.function.Function<Path, Path> pick, Path target) throws IOException {{
+        Files.deleteIfExists(target);
+        Object bean;
+        try {{
+            java.lang.reflect.Field held = jobLauncher.getClass().getDeclaredField("jobs");
+            held.setAccessible(true);
+            bean = ((java.util.Map<?, ?>) held.get(jobLauncher)).get(job);
+        }} catch (ReflectiveOperationException e) {{
+            throw new IllegalStateException(e);
+        }}
+        (({core}.job.AbstractJob) bean).registerJobExecutionListener(new {core}.JobExecutionListener() {{
+            @Override
+            public void afterJob({core}.JobExecution done) {{
+                Path dir = datasets.resolve("_TEMP").resolve("J" + done.getId());
+                if (!Files.isDirectory(dir)) {{
+                    return;
+                }}
+                Path p = pick.apply(dir);
+                try {{
+                    if (p != null && Files.isRegularFile(p)) {{
+                        Files.copy(p, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    }}
+                }} catch (IOException e) {{
+                    throw new java.io.UncheckedIOException(e);
+                }}
+            }}
+        }});
+    }}
+"""
 
 
 def defined_java(fj: dict[str, Any]) -> str:
@@ -316,9 +385,9 @@ def state_dcb(clean: Path, forged_job: dict[str, Any], corpus: Path | None = Non
 def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
     """The test's entry call and the helper methods for a case run through its forged job."""
     fj = case["forged_job"]
-    bad = [
-        k for k in ("job", "step", "config", "dds") if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", str(fj.get(k, "")))
-    ]
+    name = r"[A-Za-z][A-Za-z0-9_]*"
+    qualified = {"step": rf"{name}(\.{name})*"}  # a proc's step is `<job step>.<proc step>` (#12139)
+    bad = [k for k in ("job", "step", "config", "dds") if not re.fullmatch(qualified.get(k, name), str(fj.get(k, "")))]
     if bad:
         raise SystemExit(f"{case['name']}: forged_job {bad} are not names")
     if case.get("entries"):  # (the PARM is the JCL's own, the generated job passes it)
@@ -331,6 +400,16 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
     stale = "".join(f'        Files.writeString(datasets.resolve("{d}"), "left by an earlier run");\n' for d in present)
     stage, kept = whole_job_java(fj)
     call = f'            rc = forgedJob("{fj["job"]}", "{fj["step"]}", "{fj["config"]}", "{fj["dds"]}");\n'
+    compared = sorted(  # the outputs a SYSOUT DD of the step may hold; a name that is not a DD name is no DD's
+        d
+        for d, spec in case.get("datasets", {}).items()
+        if spec.get("compare") and re.fullmatch(r"[A-Z0-9@#$]{1,8}", d)
+    )
+    spooled = "".join(
+        f'            if ("SYSOUT".equals(dd.kind()) && "{d}".equals(dd.name())) {{\n'
+        f"                keepSpool(job, dd.name());\n            }}\n"
+        for d in compared
+    )
     members = f"""
     @SuppressWarnings("unchecked")
     int forgedJob(String job, String step, String config, String dds) throws IOException {{
@@ -347,7 +426,7 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
             if (dd.dsn() != null && dd.generation() == null && Files.isRegularFile(named)) {{
                 Files.copy(named, datasets.resolve(dd.dsn()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }}
-        }}
+{spooled}        }}
 {stale}{stage}        org.springframework.batch.core.JobExecution ex = jobLauncher.launch(job);
 {kept}        org.springframework.batch.core.StepExecution se = ex.getStepExecutions().stream()
                 .filter(s -> s.getStepName().equals(step)).findFirst()
@@ -394,7 +473,7 @@ def forged_job_parts(case: dict[str, Any]) -> tuple[str, str]:
         }}
     }}
 """
-    return call, members + defined_java(fj)
+    return call, members + defined_java(fj) + kept_at_end_java(fj, compared)
 
 
 SECOND_CALL = """

@@ -1478,6 +1478,7 @@ def run_case(
     not_reached: list[str] = []
     step_coverage: dict[str, dict[str, Any]] = {}
     batch_steps_ran = 0
+    reads: dict[str, dict[str, bytes]] = {}  # the records each program step read, for a whole_job start (#12139)
     for i, step in enumerate(job["steps"]):
         name = step["case"]
         case = cases[name]
@@ -1591,7 +1592,9 @@ def run_case(
         if "forged_job" in step:  # #8886: the Java side enters the step through the forge's generated Spring Batch job
             case["forged_job"] = dict(step["forged_job"])
             if "whole_job" in step["forged_job"] and not cobol_only:
-                case["forged_job"]["stage"] = stage_whole_job(job, i, cases, chain.outputs if chain else outputs, work)
+                case["forged_job"]["stage"] = stage_whole_job(
+                    job, i, cases, chain.outputs if chain else outputs, work, reads
+                )
                 if chain:
                     chain.whole_job(step, outputs, lambda ref: _dd_reclen(job, cases, ref))
                 if step["forged_job"]["whole_job"].get("defines"):
@@ -1662,6 +1665,7 @@ def run_case(
                 cobol_dir = sw / "cobol"
                 cobol = api.run_cobol(case, corpus, cobol_dir)
             outputs[name] = cobol
+            reads[name] = {dd: p.read_bytes() for dd in case["datasets"] if (p := cobol_dir / f"{dd}.in").is_file()}
             step_cov = None
             if hasattr(api, "cobol_coverage"):
                 trace = cobol_dir / "trace.txt"
@@ -1841,6 +1845,8 @@ def check_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]
             raise Unsupported(
                 f"step {name}: whole_job {what}: no earlier step {ref.get('step')} with DD {ref.get('dd')}"
             )
+        if what in whole["starts"] and "idcams" not in src and not dds[ref["dd"]].get("compare"):
+            _check_input_start(f"step {name}: whole_job {what}", before[ref["step"]], ref["dd"], dds[ref["dd"]])
         if what in whole["writes"] and not dds[ref["dd"]].get("compare"):
             raise Unsupported(f"step {name}: whole_job {what}: {ref['step']}.{ref['dd']} is not a compared output")
         if what in defines and dds[ref["dd"]].get("cluster") != ref.get("dsn"):
@@ -1849,16 +1855,31 @@ def check_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]
             )
 
 
+def _check_input_start(where: str, src: dict[str, Any], dd: str, spec: dict[str, Any]) -> None:
+    """A start that names an input DD (#12139): the records the reference step read, so only a sequential, fixed-length
+    input of the case itself. A fed DD is another step's output: the start names that step, so that step's bytes (the
+    Java side's, in an all-Java chain) are what the generated job finds."""
+    if dd in src.get("feeds", {}) or dd in src.get("gdg_in", {}):
+        raise Unsupported(f"{where}: {src['case']}.{dd} is fed by another step: name the step that wrote it")
+    if "input" not in spec and dd not in src.get("inputs", {}):
+        raise Unsupported(f"{where}: {src['case']}.{dd} is neither an input nor a compared output")
+    if spec.get("organization", "sequential") != "sequential" or spec.get("record_format") == "V":
+        raise Unsupported(f"{where}: {src['case']}.{dd} is not a sequential fixed-length input")
+
+
 def steps_forged(job: dict[str, Any], i: int) -> dict[str, Any]:
     return dict(job["steps"][i].get("forged_job") or {})
 
 
 def stage_whole_job(job: dict[str, Any], i: int, cases: dict[str, dict[str, Any]], outputs: dict[str, dict[str, bytes]],
-                    work: Path) -> dict[str, str]:  # fmt: skip
-    """{DSN: file} of the data sets the generated job finds: the reference side's bytes, whole fixed records."""
+                    work: Path, reads: dict[str, dict[str, bytes]] | None = None) -> dict[str, str]:  # fmt: skip
+    """{DSN: file} of the data sets the generated job finds: the reference side's bytes, whole fixed records. What an
+    earlier step left (`outputs`), else, for a DD that is only its input, the records it read (`reads`)."""
     out = {}
     for dsn, ref in steps_forged(job, i)["whole_job"]["starts"].items():
         data = outputs.get(ref["step"], {}).get(ref["dd"])
+        if data is None and reads and not cases[ref["step"]]["datasets"][ref["dd"]].get("compare"):
+            data = reads.get(ref["step"], {}).get(ref["dd"])
         if data is None:
             raise Unsupported(f"whole_job {dsn}: {ref['step']} left no {ref['dd']}")
         path = work / "feeds" / f"{i + 1}-start-{dsn}.dat"

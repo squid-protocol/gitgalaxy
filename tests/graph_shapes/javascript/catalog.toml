@@ -3290,3 +3290,26 @@ expect = ["app.js:main -> pump.js:run", "plant.js:<module> -> pump.js:Pump"]
 "plant.js" = "const { Pump } = require('./pump');\nmodule.exports = { pump: new Pump() };\n"
 "motor.js" = "class Motor {\n  run() {\n    return 2;\n  }\n}\nmodule.exports = { Motor };\n"
 "pump.js" = "class Pump {\n  run() {\n    return 1;\n  }\n}\nmodule.exports = { Pump };\n"
+
+[[case]]
+id = "CALL-JS-204"
+kind = "call"
+title = "a namespace call does not reach a member of an exports.x object"
+shape = "call:attribute"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import * as mid from './mid';\nexport function main() {\n  mid.add();\n}\n"
+"mid.js" = "exports.math = {\n  add: function () {\n    return 1;\n  },\n};\n"
+
+[[case]]
+id = "CALL-JS-205"
+kind = "call"
+title = "a function inside a nested module.exports object is not a bare export"
+shape = "call:name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const { add } = require('./mid');\nfunction main() {\n  add();\n}\n"
+"mid.js" = "module.exports = {\n  math: {\n    add: function () {\n      return 1;\n    },\n  },\n};\n"
+"other.js" = "function add() {\n  return 1;\n}\nmodule.exports = { add };\n"

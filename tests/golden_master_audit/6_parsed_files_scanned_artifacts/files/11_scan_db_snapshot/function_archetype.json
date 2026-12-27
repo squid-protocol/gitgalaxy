@@ -19745,7 +19745,7 @@
         "_execute_thread@7885": "Type Conversions",
         "_get_unsaved_scene_dialog_text@3338": "Many-Argument Workhorses",
         "_reset_animation_mixers@2444": "Branch-Dense Kernels",
-        "_resource_get_edited_scene@7860": "Interface Declarations",
+        "_resource_get_edited_scene@7860": "Encapsulated Accessors",
         "get_game_view_plugin@8278": "Parameter Forwarders"
       },
       "cpp/godot/editor_node.h": {
@@ -19822,10 +19822,10 @@
         "finalize_physics@401": "Interface Declarations",
         "finalize_theme_db@425": "Interface Declarations",
         "get_files_with_extension@334": "Many-Argument Workhorses",
-        "get_full_version_string@325": "Compute Cores",
+        "get_full_version_string@325": "Encapsulated Accessors",
         "initialize_physics@359": "Many-Argument Workhorses",
         "initialize_theme_db@421": "Parameter Forwarders",
-        "unescape_cmdline@321": "Parameter Forwarders"
+        "unescape_cmdline@321": "Encapsulated Accessors"
       },
       "cpp/godot/node.cpp": {
         "Node::Node@4084": "State Mutators",
@@ -20060,9 +20060,9 @@
         "Node::update_configuration_warnings@3535": "Compute Cores",
         "Node::validate_child_name@1500": "Parameter Forwarders",
         "Node::~Node@4126": "State Mutators",
-        "_add_nodes_to_options@3475": "Compute Cores",
+        "_add_nodes_to_options@3475": "Encapsulated Accessors",
         "_print_orphan_nodes_routine@3389": "Many-Argument Workhorses",
-        "find_owned_by@3192": "Generic / Templated Code",
+        "find_owned_by@3192": "Encapsulated Accessors",
         "increase_numeric_string@1580": "Many-Argument Workhorses"
       },
       "cpp/godot/node.h": {
@@ -20561,9 +20561,9 @@
         "HasValidTFLiteType@385": "Generic / Templated Code",
         "Insert@617": "Generic / Templated Code",
         "Insert@625": "Generic / Templated Code",
-        "IsConst@272": "Parameter Forwarders",
+        "IsConst@272": "Encapsulated Accessors",
         "IsTFResourceOp@279": "Generic / Templated Code",
-        "IsUnsupportedFlexOp@296": "Compute Cores",
+        "IsUnsupportedFlexOp@296": "Encapsulated Accessors",
         "IsUnsupportedLocation@303": "Generic / Templated Code",
         "IsValidTFLiteMlirModule@418": "Many-Argument Workhorses",
         "MlirToFlatBufferTranslateFunction@4698": "Interface Declarations",
@@ -20641,7 +20641,7 @@
         "MlirV1CompatGraphOptimizationPass::Run@412": "Many-Argument Workhorses",
         "MlirV1CompatOptimizationPassRegistry::Global@406": "Interface Declarations",
         "RegisterDialects@164": "Generic / Templated Code",
-        "StringRefToView@110": "Interface Declarations"
+        "StringRefToView@110": "Encapsulated Accessors"
       },
       "cpp/mlir/stablehlo.cc": {
         "NB_MODULE@22": "State Mutators"
@@ -20733,7 +20733,7 @@
     "cpp/serenity_ak_siphash_cpu": {
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": {
         "Detail::detect_cpu_features_uncached@30": "Compute Cores",
-        "cpuid@20": "Interface Declarations"
+        "cpuid@20": "Encapsulated Accessors"
       },
       "cpp/serenity_ak_siphash_cpu/SipHash.cpp": {
         "SipHashKey@138": "Generic / Templated Code",

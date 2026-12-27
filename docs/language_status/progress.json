@@ -1,5 +1,5 @@
 {
- "commit": "a321796c2",
+ "commit": "a39f6532d",
  "components": {
   "capabilities": {
    "groups": [
@@ -899,20 +899,20 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 8178,
+     "caught": 8174,
      "closed": 39,
-     "closed_caught": 7853,
-     "closed_survived": 5564,
+     "closed_caught": 7838,
+     "closed_survived": 5546,
      "equivalent": 5893,
-     "l5": 37,
+     "l5": 38,
      "measured": 42,
-     "mutants": 74588,
+     "mutants": 75211,
      "programs": 44,
      "raw_pct": 59.0,
-     "ready": 2,
+     "ready": 1,
      "sampled": 14331,
-     "sampled_pct": 19.2,
-     "survived": 5677,
+     "sampled_pct": 19.1,
+     "survived": 5682,
      "unreachable": 595
     },
     "cics-async-api-credit-card-application-example": {
@@ -1038,20 +1038,20 @@
     }
    },
    "total": {
-    "caught": 18892,
+    "caught": 18888,
     "closed": 52,
-    "closed_caught": 9434,
-    "closed_survived": 7156,
+    "closed_caught": 9419,
+    "closed_survived": 7138,
     "equivalent": 13608,
-    "l5": 50,
+    "l5": 51,
     "measured": 92,
-    "mutants": 137544,
+    "mutants": 138167,
     "programs": 158,
     "raw_pct": 48.7,
-    "ready": 2,
+    "ready": 1,
     "sampled": 39769,
-    "sampled_pct": 28.9,
-    "survived": 19909,
+    "sampled_pct": 28.8,
+    "survived": 19914,
     "unreachable": 1932
    }
   },
@@ -1368,7 +1368,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-27T21:17:30Z",
+  "as_of": "2026-12-27T21:55:36Z",
   "core": {
    "closed": 306,
    "open": 59,
@@ -1700,9 +1700,9 @@
     "total": 197
    },
    {
-    "closed": 23,
+    "closed": 24,
     "number": 47,
-    "open": 4,
+    "open": 3,
     "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
     "total": 27
    },
@@ -1794,14 +1794,14 @@
     "l2_plus_pct": 95.5,
     "l4_plus": 42,
     "l4_plus_pct": 95.5,
-    "l5": 37,
+    "l5": 38,
     "levels": {
      "L0": 2,
      "L1": 0,
      "L2": 0,
      "L3": 0,
-     "L4": 5,
-     "L5": 37
+     "L4": 4,
+     "L5": 38
     },
     "netted": {
      "infeasible_netted": 156,
@@ -2707,14 +2707,14 @@
    "l2_plus_pct": 98.1,
    "l4_plus": 153,
    "l4_plus_pct": 96.8,
-   "l5": 50,
+   "l5": 51,
    "levels": {
     "L0": 2,
     "L1": 1,
     "L2": 0,
     "L3": 2,
-    "L4": 103,
-    "L5": 50
+    "L4": 102,
+    "L5": 51
    },
    "netted": {
     "infeasible_netted": 503,

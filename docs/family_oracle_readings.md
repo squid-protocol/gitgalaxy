@@ -402,6 +402,35 @@ What differs:
   per-paragraph cell does not show it in the crucible; whether it should count is not ruled.
 - The `assembly` fallback row does not name HLASM; the HLASM list above is this reading, not an owner ruling.
 
+## `pointers` and `immutability_locks`: COBOL and HLASM (#11125)
+
+Read by the same statement readers, per paragraph or section. A cell is committed only where a side counts something.
+
+| Language | Family | Reading | Cell (precision / recall) |
+|---|---|---|---|
+| COBOL | `pointers` | a statement that takes or binds an address: `ADDRESS OF`, `EXEC CICS ADDRESS`, `SET .. TO ENTRY`, with literals blanked | 1.0 / 1.0 (15 paragraphs) |
+| COBOL | `immutability_locks` | none: `CONSTANT` is a DATA DIVISION entry, so no paragraph holds one | `no-instances`, not committed |
+| HLASM | `pointers` | a `DC` operand of type `A` or `V`, and an `=A(` / `=V(` literal; not `LA` | `no-instances`, not committed |
+| HLASM | `immutability_locks` | a labelled `EQU` or `RSECT` | 0.667 / 1.0 (3 units against 2: thin evidence) |
+| Ruby | `encapsulation` | unchanged (#12288) | `no-instances`, committed |
+
+The COBOL `pointers` reading is a text match inside the statements the translator's parser gives, so it is less independent of the rule than
+the parser-node readings of other families.
+
+What differs:
+
+- **COBOL `pointers` (fixed, #11125):** the rule counted any `POINTER` word, so the `[WITH] POINTER idx` phrase of `STRING` / `UNSTRING` (a character position), data
+  names such as `WS-POINTER` and prose in literals scored as pointers. A hyphenated name and `POINTER` followed by a name are now refused; `USAGE POINTER`,
+  `POINTER-32`, `PROCEDURE-POINTER`, `FUNCTION-POINTER`, `ADDRESS OF`, `EXEC CICS ADDRESS` and `SET .. TO ENTRY` count. Over the crucible's COBOL, 92 lines lost a
+  hit and none gained one.
+- **HLASM `pointers` open:** the rule misses an address constant that is not the first `DC` operand (`DC F'0',A(FIELD)`); the reader sees it. No pinned
+  crucible file has one, so no cell shows it.
+- **HLASM `immutability_locks` 0.667** is attribution, not the rule: in `che4z_hlasm/virtual_file.hlasm` no section follows the macro `MAC`, so the engine's unit
+  for it runs past `MEND` and takes a later `EQU`. The reader ends the unit at `MEND`. Not fixed here.
+- **COBOL open:** the `immutability_locks` rule's text matches `CONSTANT` in prose inside a literal; a scan strips literals first, so no paragraph counted one here. COBOL `encapsulation` has no reading: `PRIVATE` is OO COBOL, which the
+  translator's parser refuses. HLASM has no `encapsulation` rule.
+- **HLASM open:** `DS A` / `DS V` reserves an address field and is read by neither the rule nor the reader.
+
 ## `class_start` and `func_start`: COBOL, JCL, HLASM and BMS (#11125)
 
 The language pack has no grammar for these, so each is read by the repo's own statement reader (`tests/tools/family_oracle_mainframe_decl.py`): the

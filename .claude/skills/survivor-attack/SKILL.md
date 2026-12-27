@@ -115,6 +115,9 @@ mutant (#12058). Scenario keys of a CICS case, and a call's `via`:
 
 ## After a kill
 
+Do not add a scenario for a kill that needs the initial content of an item with no VALUE clause: it rests on register L3
+(ASSUMED), not on anything the program or IBM says (#12308).
+
 Add the input to the case, then re-run the ledger with `det_mutation.py run CASE --work DIR`, because a changed
 case re-judges its survivors. Match the ledger's sample: `--sample 0` (every mutant) only for a full-sample ledger (`chosen`
 is every in-scope mutant), no flag for one cut at the default 150. The wrong choice rewrites the ledger at another sample
@@ -184,6 +187,8 @@ is every in-scope mutant), no flag for one cut at the default 150. The wrong cho
 - A kill carried forward by `det_mutation.py refresh` can be stale: a full `run --sample 0` of a changed case may show the mutant
   surviving (#11046). A case change can also redraw the sample: filter verdicts prepared for the old survivor list and attack
   the new ids (#11052).
+- `det_mutation.py refresh` never re-proves recorded kills: after removing or weakening a scenario, restore the older
+  ledger entry and refresh from that (#12308).
 - A verdict calling a `handleTransaction` facade mutant unreachable may only mean no scenario used `plain_entry`: after adding
   one, rerun the full mutation run and drop what it kills (#11055).
 - After hand-dropping killed entries, `det_mutation.survivors_sha` renews the survivors fingerprint without a ~2 h

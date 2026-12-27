@@ -177,10 +177,16 @@ Each ruling reads its row's sentence on a case the sentence leaves to judgment; 
   - 2026-12-11 (#8863): waiting on other work with no time limit (Go wg.Wait(), a thread join, await) is concurrency, not thread_sleeps.
   - 2026-12-11 (#8863): a timer call (setTimeout, setInterval) is both concurrency and thread_sleeps -- a deliberate dual.
   - 2026-12-11 (#8863): a debounce or throttle wrapper is not a site on the line that wraps; the delay happens later.
+  - 2026-12-26 (#12170): a plain channel send or receive (Go ch <- x, <-ch; Rust recv()) is not a site: it passes data between tasks that already run. Go select is one.
 - `io`:
   - 2026-12-11 (#8863): closing a file, socket or connection is not io -- it moves no data; it is cleanup's hit.
+- `listeners`:
+  - 2026-12-26 (#12170): waiting for a file descriptor or socket to be ready (epoll_ctl, kevent, selectors.register, NIO register) is events', not listeners'.
+  - 2026-12-26 (#12170): installing a shutdown or crash hook (addShutdownHook, panic::set_hook) is a site, like a signal handler.
 - `panics_and_aborts`:
   - 2026-12-11 (#8863): a test framework's fatal call that stops the running test (Go t.Fatal, t.Fatalf, t.FailNow, b.Fatal) is a fatal-error call and a site; a check that stops only when it fails is not (the 2026-11-24 ruling on checks stands).
+- `test_skip`:
+  - 2026-12-26 (#12170): a skip decided while the test runs (pytest.skip(), t.Skip(), assumeTrue) is a site.
 - `thread_sleeps`:
   - 2026-12-11 (#8863): waiting on other work with no time limit (Go wg.Wait(), a thread join, await) is concurrency, not a sleep: every example the sentence names is timed.
   - 2026-12-11 (#8863): a timer call (setTimeout, setInterval) is both thread_sleeps and concurrency -- a deliberate dual.

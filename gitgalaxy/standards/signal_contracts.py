@@ -610,7 +610,7 @@ _ROWS = [
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
         rulings=(
-            "2026-12-27 (#12170): converting text to a number through a parse or conversion call (int(\"3\"), parseInt, strconv.Atoi, Integer.parseInt) is a site, as int(x) on a float is; serialization_parsing stays limited to structured interchange formats.",
+            '2026-12-27 (#12170): converting text to a number through a parse or conversion call (int("3"), parseInt, strconv.Atoi, Integer.parseInt) is a site, as int(x) on a float is; serialization_parsing stays limited to structured interchange formats.',
         ),
     ),
     _c(

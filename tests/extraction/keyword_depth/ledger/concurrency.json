@@ -1,0 +1,22 @@
+{
+ "family": "concurrency",
+ "child_issue": 12199,
+ "taxonomy": null,
+ "rounds": [
+  {
+   "id": "concurrency-hidden-2026-12-26",
+   "date": "2026-12-26",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 104,
+   "total": 116,
+   "old_found": 66,
+   "old_total": 116,
+   "pr": "#12178",
+   "rules_sha": null,
+   "set_sha256": null,
+   "note": "First look of the hidden set, recorded from #12170 before the ledger existed; no frozen-rules sha or set hash was kept."
+  }
+ ],
+ "cells": {}
+}

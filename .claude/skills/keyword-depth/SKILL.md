@@ -54,4 +54,5 @@ Sort each miss: a real gap, a form another family owns, or a bad case. Record th
 - keyword-rosetta `tools/verify_language.py LANG --engine WORKTREE` for each language touched.
 - Bless goldens (`ci-push-checklist`), read the movement by language and every archetype change, run the gates, open a draft PR
   (`ship-pr`). Merging is the owner's call.
-- Tick the #12170 lines that are true on `main`, not on your branch.
+- Record the round in `tests/extraction/keyword_depth/ledger/<family>.json` (`rounds`: writer model id, first-look score, the frozen-rules commit and the hidden file's sha256, PR), attest any V1/V2/V5/V6 step done, then `python tests/tools/keyword_depth.py ledger render`. The family's child issue and `docs/keyword_depth/matrix.md` are the tracker; #12170 no longer is.
+- Say which model wrote the cases. A hidden set from a different writer than the first set is an extra independence check, not a replacement.

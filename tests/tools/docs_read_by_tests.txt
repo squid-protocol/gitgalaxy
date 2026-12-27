@@ -417,6 +417,10 @@ docs/import_rule_contract.md	gitgalaxy
 docs/io_rule_contract.md	gitgalaxy
 docs/java_like/cleanup_brief.md	tests/tools/java_cleanup.py
 docs/jcl_oracle_mvs38j.md	tests/tools/capability_ledger.py
+docs/keyword_depth/	tests/tools/keyword_depth.py
+docs/keyword_depth/families/*.md	tests/tools/keyword_depth_ledger.py
+docs/keyword_depth/log.md	tests/tools/keyword_depth_ledger.py
+docs/keyword_depth/matrix.md	tests/tools/keyword_depth_ledger.py
 docs/language_sheets/	tests/tools/generated_docs.py,tests/tools/language_sheets.py,tests/tools/test_generated_branch.py
 docs/language_sheets/notes/	tests/tools/language_sheets.py
 docs/language_sheets/rosetta_snapshot.json	tests/tools/language_sheets.py
@@ -672,10 +676,12 @@ libraries/ZVulkan/LICENSE.md	tests/core_engine
 lineage.md	tests/tools/doom_speedrun,tests/tools/test_doom_lineage.py
 list.md	tests/core_engine
 llm.md	tests/tools/test_cli_contract.py
+log.md	tests/tools/keyword_depth_ledger.py
 loop.md	tests/cobol_mainframe,tests/tools/porting_loop.py
 mainframe-evidence-policy.md	tests/tools/infeasible_outcomes.py,tests/tools/ladder_refresh.py
 mainframe_ingestion_checklist.md	tests/cobol_mainframe
 manual_verification.json	tests/tools/tri_comparison_chart.py
+matrix.md	tests/tools/keyword_depth_ledger.py
 migration_worklist.md	gitgalaxy,tests/cobol_mainframe,tests/tools/publish_examples.py
 mutation.md	tests/tools/mutation.py,tests/tools/mutation_crucible.py
 mutation_equivalent_spot_check.md	tests/cobol_mainframe

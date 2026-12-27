@@ -5,12 +5,18 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 HERE = str(Path(__file__).resolve().parent)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import family_oracle as fo  # noqa: E402
 import family_oracle_hlasm as fh  # noqa: E402
+
+from gitgalaxy.standards.language_standards.languages.hlasm import DEFINITION  # noqa: E402
+
+_MUTATION_RULE = DEFINITION["rules"]["state_mutation"]
 
 
 def _card(label: str, op: str, operands: str = "") -> str:
@@ -115,6 +121,37 @@ def test_dispatch_families_and_sweep_registration():
         "state_print_hits",
         "state_cast_hits",
         "state_bailout_hits",
+        "state_flux",
     ]
     assert all(f.rule for f in fh.FAMILIES)
     assert "hlasm" in sweep.languages()
+
+
+# state_mutation (#11125): an update in place, in the oracle and in the engine's rule (which missed the long-displacement Y forms).
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "OI FLAG,X'80'",
+        "OIY FLAG,X'80'",
+        "NI FLAG,X'7F'",
+        "NIY FLAG,X'7F'",
+        "XI FLAG,1",
+        "XIY FLAG,1",
+        "OC A,B",
+        "NC A,B",
+        "XC A,A",
+        "AP TOTAL,ONE",
+        "SP TOTAL,ONE",
+        "MP TOTAL,TWO",
+        "DP TOTAL,TWO",
+    ],
+)
+def test_update_in_place_is_one_mutation_in_oracle_and_rule(statement):
+    assert _unit(statement)["mutation"] == 1
+    assert len(_MUTATION_RULE.findall(_card("", *statement.split(None, 1)))) == 1
+
+
+@pytest.mark.parametrize("statement", ["ST 1,A", "MVC A,B", "MVI FLAG,0", "ZAP TOTAL,ONE", "O 1,A", "CP TOTAL,ONE"])
+def test_plain_store_and_register_logic_are_not_mutation(statement):
+    assert _unit(statement).get("mutation", 0) == 0
+    assert not _MUTATION_RULE.findall(_card("", *statement.split(None, 1)))

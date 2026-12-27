@@ -14,6 +14,9 @@ Readings (written before the first run; the contract is silent where noted):
   debug_prints  DISPLAY and EXHIBIT (console output).
   io            OPEN, READ, WRITE, REWRITE, DELETE, START on a file; EXEC SQL / DLI and the EXEC CICS file, browse and queue commands. CLOSE is
                 cleanup's (io contract C2).
+  state_mutation  one per writing statement, by its verb (state_mutation contract, the `cobol` fallback row): MOVE, COMPUTE, ADD, SUBTRACT,
+                MULTIPLY, DIVIDE, SET, INITIALIZE, STRING, UNSTRING, INSPECT and EXEC CICS PUT CONTAINER. ACCEPT, READ INTO, a PERFORM
+                VARYING index and SQL's own SET are not in the contract's list.
   args          not scored: a paragraph has no parameters; USING belongs to the program's PROCEDURE DIVISION header.
 A statement the parser could not model (kind HOLE) still counts by its leading verb, so a hole does not hide an I/O verb. A program the parser
 refuses (national text, several programs, an unmodelled construct) indexes to nothing, and its functions are reported as unmatched.
@@ -36,6 +39,10 @@ _EXEC_IO = re.compile(
     re.I,
 )
 _PRINT_VERBS = frozenset({"DISPLAY", "EXHIBIT"})
+_WRITE_VERBS = frozenset(
+    {"MOVE", "COMPUTE", "ADD", "SUBTRACT", "MULTIPLY", "DIVIDE", "SET", "INITIALIZE", "STRING", "UNSTRING", "INSPECT"}
+)
+_EXEC_WRITE = re.compile(r"EXEC\s+CICS\s+(?:PUT|MOVE)\s+CONTAINER\b", re.I)  # MOVE CONTAINER renames one into a channel
 
 FAMILIES: tuple[Family, ...] = (
     Family(
@@ -50,6 +57,12 @@ FAMILIES: tuple[Family, ...] = (
         "io",
         "file verbs OPEN, READ, WRITE, REWRITE, DELETE, START and EXEC SQL / DLI / CICS file and queue commands (CLOSE is cleanup's, io contract C2)",
         "io",
+    ),
+    Family(
+        "state_flux",
+        "mutation",
+        "writing statements by verb: MOVE, COMPUTE, ADD, SUBTRACT, MULTIPLY, DIVIDE, SET, INITIALIZE, STRING, UNSTRING, INSPECT, EXEC CICS PUT / MOVE CONTAINER",
+        "state_mutation",
     ),
 )
 
@@ -111,6 +124,12 @@ class CobolOracle:
             for s in body:
                 kind = _verb(s)
                 data = s.data
+                words = (s.text or "").split(None, 1)
+                verb = words[0].upper().rstrip(".") if words else ""
+                if verb in _WRITE_VERBS:
+                    add("mutation", verb)
+                elif kind == "EXEC" and _EXEC_WRITE.match(s.text or ""):
+                    add("mutation", "EXEC CICS CONTAINER")
                 if kind == "IF":
                     add("branch", "IF")
                     add("short_circuit", "AND/OR", _boolean_ops(data.get("cond")))

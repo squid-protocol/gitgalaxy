@@ -4,7 +4,13 @@
  "notes": "#12139: job BDLDCKJ, one program step CKP010 (BDLDCKP). Its output is the DISPLAY of the record count. RERUN checkpoints (SYSCKPT) are taken by neither side; no output of the step depends on them. The estate ships no data: every input is MADE-UP (see the step cases). The oracle is GnuCOBOL (Db2 for Linux), not z/OS.",
  "steps": [
   {
-   "case": "est-bdld-bdldckp"
+   "case": "est-bdld-bdldckp",
+   "forged_job": {
+    "job": "BDLDCKJ",
+    "step": "CKP010",
+    "config": "BdldckjJobConfig",
+    "dds": "DDS_CKP010"
+   }
   }
  ]
 }

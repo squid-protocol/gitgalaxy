@@ -475,9 +475,9 @@ DEFINITION: dict[str, Any] = {
             r"^(?:@[\w.:]{1,120}(?:\([^)\n]{0,200}\))?[ \t]+"
             r"|(?:public|internal|protected|const|inline|expect|actual|lateinit|external|suspend|operator|infix|tailrec)"
             r"[ \t]+){0,8}"
-            r"(?:va[lr]|fun(?=[^(=\n]{0,200}`))[ \t]+(?:<[^>\n]{1,100}>[ \t]*)?"
+            r"(?:va[lr]|typealias|fun(?=[^(=\n]{0,200}`))[ \t]+(?:<[^>\n]{1,100}>[ \t]*)?"
             r"(?:[" + ID_START + r"][" + ID_CONTINUE + r".]{0,120}(?:<[^\n=:]{0,120}>)?\??\.)?"
-            r"`?([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})`?(?=[ \t]*(?:[:=(]|by\b|get\b|$))",
+            r"`?([" + ID_START + r"][" + ID_CONTINUE + r"]{0,127})`?(?=[ \t]*(?:[:=(]|by\b|get\b|<[^=\n]{1,100}>[ \t]*=|$))",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)

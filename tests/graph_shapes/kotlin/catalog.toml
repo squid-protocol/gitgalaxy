@@ -319,3 +319,14 @@ expect = []
 [case.files]
 "App/Main.kt" = "package app\nimport util.`object`\nclass Main\n"
 "Util/Helper.kt" = "package util\n\nclass Helper {\n    fun `object`(): Int { return 3 }\n}\n"
+
+[[case]]
+id = "IMP-KT-016"
+kind = "import"
+title = "import of a generic typealias, directory unlike package"
+shape = "import:import"
+status = "supported"
+expect = ["App/Main.kt -> Util/Types.kt"]
+[case.files]
+"App/Main.kt" = "package app\nimport util.Handler\nclass Main\n"
+"Util/Types.kt" = "package util\n\ntypealias Handler<T> = (T) -> Unit\n"

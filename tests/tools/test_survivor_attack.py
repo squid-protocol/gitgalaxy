@@ -2456,6 +2456,10 @@ def test_facts_counts_already_stated_apart_from_new(tmp_path, monkeypatch, capsy
     monkeypatch.setattr(sa, "port_fact", lambda t, s, k=None: {"result": "inert-image", "fact": "f"})
     assert sa.cmd_facts("c1", tmp_path) == 0
     assert "settle 2 of 2 survivors (1 not yet stated, 1 already stated;" in capsys.readouterr().out
+    written = sa.load_attempts(tmp_path)
+    settled = sa.settle("c1", tmp_path, [{"id": "m3", "file": "A.java"}])[0]  # the dry run's call (#11660)
+    assert list(settled) == ["m3"]
+    assert sa.load_attempts(tmp_path) == written
 
 
 def test_facts_blames_the_solver_only_when_it_was_asked(tmp_path, monkeypatch, capsys):

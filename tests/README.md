@@ -35,6 +35,8 @@ tool decodes an estate's bytes lossily (#3813). `cluster_audit.py` (#11612) is b
 by Evidence Refresh: it flags a new recurring open-survivor shape (`survivor_attack.py clusters --json`).
 `tools/cluster_catalog.py` (#11660) gives each recurring shape a durable `[c:xxxxxxxx]` id with its open and accounted
 survivors, cases, estates and status; Evidence Refresh publishes the catalog to the `generated` branch.
+`tools/cluster_worklist.py` dry-runs the facts pass per cell (settled today or needs a fix) and ranks the cells;
+it states no verdict, and the list is `docs/language_status/cluster_worklist.md`.
 
 ## Index
 

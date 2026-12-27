@@ -511,13 +511,23 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `\.allocate\(capacity:` ends on `:` (non-word), so a
         # shared trailing \b could never fire and it never matched.
         # #10892: requests only; `free` / `.deallocate()` are releases, counted by `cleanup`.
-        "memory_alloc": re.compile(r"\b(?:malloc|calloc|ManagedBuffer)\b|\.allocate\(capacity:"),
+        # #12170: the C allocators, raw and typed pointer allocation, capacity reservation, and sized array / Data construction.
+        "memory_alloc": re.compile(
+            r"\b(?:malloc|calloc|realloc|posix_memalign|mmap|ManagedBuffer)\b|\.allocate\((?:capacity|byteCount):"
+            r"|\.[ \t]*reserveCapacity[ \t]*\(|\bData[ \t]*\([ \t]*(?:capacity|count):"
+            r"|\b(?:Array|ContiguousArray)(?:<[^<>\n]{1,40}>)?[ \t]*\([ \t]*repeating:|\][ \t]*\([ \t]*repeating:"
+        ),
         # 37. inline_asm
         "inline_asm": None,  # Swift delegates ASM to C-headers.
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
+        # #12194: a call, never a declaration (`let l: Logger? = nil` is not a site): os.Logger and swift-log by any logger-named
+        # receiver, `os_log`, `os_signpost`, and swift-metrics instruments (library ruling 2026-12-27: swift-log, swift-metrics).
         "telemetry": re.compile(
-            r"\b(?:Logger|OSLog|os_log)\b|\bLogger\([^)]*\)\.(?:info|error|warning|debug|trace|notice|critical|fault)\b",
+            r"\bos_log\b|\bos_signpost\b|\bLogger\([^)\n]{0,120}\)\.(?:info|error|warning|debug|trace|notice|critical|fault)\b"
+            r"|\b\w{0,30}logger\.(?:info|error|warning|debug|trace|notice|critical|fault|log)[ \t]*\("
+            r"|\.[ \t]*(?:beginInterval|endInterval|emitEvent)[ \t]*\("
+            r"|\b(?:Counter|Meter|Recorder|FloatingPointCounter)[ \t]*\([ \t]*label:",
             re.I,
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
@@ -594,8 +604,10 @@ DEFINITION: dict[str, Any] = {
             r"|\bLAContext\("
             r"|\bASAuthorizationController\("
         ),
+        # #12209: Foundation's coders and archivers, by either direction, plus Yams (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
-            r"\b(JSONDecoder|JSONEncoder|PropertyListSerialization|NSKeyedUnarchiver|XMLParser)\b"
+            r"\b(JSONDecoder|JSONEncoder|JSONSerialization|PropertyListSerialization|PropertyListDecoder|PropertyListEncoder"
+            r"|NSKeyedUnarchiver|NSKeyedArchiver|XMLParser|XMLDocument|YAMLDecoder|YAMLEncoder)\b|\bYams\.(?:load|load_all|dump|compose)\b"
         ),
         # `.range(of:` starts on a non-word char, so behind the leading \b it
         # could only match right after a word char (#4108): own alternative.

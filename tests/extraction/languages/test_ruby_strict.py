@@ -80,7 +80,11 @@ _RUBY_SIMPLE_CASES = [
     ("encapsulation", "private", "privately_owned = true"),
     ("listeners", "bus.subscribe(topic)", "list.subscribers.count"),
     ("test_skip", "skip 'reason'", "double_check_value = true"),
-    ("serialization_parsing", "JSON.parse(str)", "JSON.generate(data)"),
+    (
+        "serialization_parsing",
+        "JSON.parse(str)",
+        "JSON::VERSION",
+    ),  # 2026-12-27 (#12209): JSON.generate encodes, so it is a site now
     ("regex_execution", "Regexp.new(pattern)", "str.strip.downcase"),
     ("time_date_logic", "Time.now", "timestamp = epoch"),
     ("ipc_rpc_bridges", "Open3.capture3('ls')", "system_status = check_health"),

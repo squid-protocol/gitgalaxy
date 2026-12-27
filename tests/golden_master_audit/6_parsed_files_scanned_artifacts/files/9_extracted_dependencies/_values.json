@@ -14032,7 +14032,8 @@
       "powershell/core/packaging.psm1": [
         "$PSScriptRoot\\..\\Xml",
         "$PSScriptRoot\\..\\buildCommon\\startNativeExecution.ps1",
-        ".\\build.psm1"
+        ".\\build.psm1",
+        ".\\tools\\packaging\\packaging.psm1"
       ],
       "powershell/core/packaging.tests.ps1": [
         "$PSScriptRoot/../../build.psm1",

@@ -14,7 +14,19 @@
    "device_ipc": "a call that moves data through a device, a serial line, a pipe or a memory-mapped file"
   }
  },
- "rounds": [],
+ "rounds": [
+  {
+   "id": "io-first-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 74,
+   "total": 115,
+   "rules_sha": "c055f9b50e",
+   "set_sha256": "20e956f4c5dfbe522bd669f8a3a5f652740a422eff8586e9560d62eda3ca9b88",
+   "note": "Rules as on main, no rule change. 7 of 48 lookalikes counted. The answer files also hold two neighbouring families; only this family's items were scored and committed. Found and total are as the writer labelled them; one plant (ruby Open3.capture3, command execution) is committed with expected 0 under the io contract's C2. Set hash is over the two whole answer files, joined."
+  }
+ ],
  "cells": {
   "python": {
    "attest": {

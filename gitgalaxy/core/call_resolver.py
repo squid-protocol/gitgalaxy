@@ -2533,6 +2533,8 @@ _JS_EXPORT_LOCAL_PREFIX = "export local "
 _JsExports = dict[str, dict[str, tuple[str, str | None]]]
 # #11127: the receiver `require("./x").f()` is written on, as its expression chain spells it
 _JS_INLINE_REQUIRE = "require()"
+# #11127: the members of a promise, which most untyped call results are (`load().then(..)`)
+_JS_PROMISE_MEMBERS = frozenset({"then", "catch", "finally"})
 
 
 def _js_export_tables(parsed_files: list[dict[str, Any]], aliases: dict[str, dict[str, str]]) -> _JsExports:
@@ -2561,6 +2563,30 @@ def _js_import_bindings(aliases: dict[str, str]) -> dict[str, list[tuple[str, st
     return out
 
 
+def _js_instance_member(
+    bucket: _Bucket, caller: _File, path: str, name: str, chain: list[str]
+) -> list[_Definition] | None:
+    """#11127: the method the export `name` (or its member) of `path` reaches where the module says it holds
+    `new X()` (table entry `name()` / `name.member()`): the bucket's methods of `X`. None where it says no such thing."""
+    if len(chain) > 1:
+        return None
+    entry = caller.js_exports.get(path, {}).get(".".join([name, *chain]) + "()")
+    if entry is None:
+        return None
+    cls, module = entry
+    if module is None:
+        return []  # a class from outside the repo
+    path = module or path
+    seen: set[tuple[str, str]] = set()
+    while (path, cls) not in seen and (renamed := caller.js_exports.get(path, {}).get(cls)):
+        seen.add((path, cls))
+        cls, module = renamed
+        if module is None:
+            return []
+        path = module or path
+    return [d for d in bucket.by_owner.get(_key(cls, caller.lang), ()) if d.path == path]
+
+
 def _js_follow(
     bucket: _Bucket, caller: _File, path: str, name: str, chain: list[str], seen: set[tuple[str, str, int]]
 ) -> list[_Definition]:
@@ -2569,6 +2595,8 @@ def _js_follow(
     if (path, name, len(chain)) in seen:
         return []
     seen.add((path, name, len(chain)))
+    if name != "*" and (held := _js_instance_member(bucket, caller, path, name, chain)) is not None:
+        return held
     if name == "*":
         if chain:
             return _js_follow(bucket, caller, path, chain[0], chain[1:], seen)
@@ -4686,6 +4714,12 @@ def resolve_calls(
                                     best = (st, d, "<expr>")
                         if best[1] is not None:
                             return best[0], best[1], best[2]
+                        if (
+                            _lang in ("javascript", "typescript")
+                            and _callee in _JS_PROMISE_MEMBERS
+                            and all(ch.endswith(")") for ch in _expr_chains[_callee])
+                        ):
+                            return "none", None, q  # #11127: an untyped result's `.then` is the promise's own
                         if _lang == "java" and all(
                             _java_jdk_chain(ch, _caller.java_imports) for ch in _expr_chains[_callee]
                         ):

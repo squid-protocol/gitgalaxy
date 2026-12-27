@@ -1042,12 +1042,92 @@ def _js_key_name(key: str) -> str:
     return key[1:-1] if len(key) > 2 and key[0] in "'\"" and key[-1] == key[0] else key
 
 
+# #11127: a module-level `const NAME[: T] =`, exported or not, and the start of a `new X(..)` value
+_JS_MODULE_CONST = re.compile(
+    r"^(export[ \t]{1,40})?const[ \t]{1,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40}(?::[^=\n]{0,200})?=(?![=>])[ \t]{0,40}",
+    re.M,
+)
+_JS_NEW_VALUE = re.compile(r"new[ \t]{1,40}([A-Za-z_$][\w$]{0,200})[ \t]{0,40}(?:<[^()\n]{0,200}>[ \t]{0,40})?\(")
+_JS_STATEMENT_END = re.compile(r"[ \t]{0,40}(?:;|(?=\r?$)(?!\s{0,40}[.(\[?|&+]))", re.M)
+_JS_AS_CONST = re.compile(r"\s{0,40}(?:as[ \t]{1,40}const\b)?")
+
+
+def _js_call_end(code: str, start: int) -> int | None:
+    """#11127: the index after the `)` that closes the call opened just before `start`, strings skipped."""
+    depth, i = 0, start
+    end = min(len(code), start + _JS_OBJECT_LIMIT)
+    while i < end:
+        ch = code[i]
+        if ch in "'\"`":
+            i += 1
+            while i < end and code[i] != ch:
+                i += 2 if code[i] == "\\" else 1
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if not depth:
+                return i + 1 if ch == ")" else None
+            depth -= 1
+        i += 1
+    return None
+
+
+def _js_member_instances(items: list[str], consts: dict[str, str]) -> dict[str, str]:
+    """#11127: `{key: X}` for an object literal's members holding `new X(..)`, written there or through a module
+    const (`consts`: name -> X); {} where a spread may replace one."""
+    out: dict[str, str] = {}
+    if any(i.strip().startswith("...") for i in items):
+        return out
+    for item in items:
+        key, colon, held = (part.strip() for part in item.partition(":"))
+        key = _js_key_name(key)
+        found = _JS_NEW_VALUE.match(held)
+        closed = _js_call_end(held, found.end()) if found else None
+        # the value is exactly the instance: `new X().build()` is something else
+        cls = consts.get(held if colon else key)
+        if found and closed is not None and _JS_AS_CONST.fullmatch(held, closed):
+            cls = found.group(1)
+        if cls and _JS_NAME.fullmatch(key):
+            out[key] = cls
+    return out
+
+
 def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[str, str]:
     """#11127: the export table entries of a JS/TS file: what an exported name stands for when it is not simply this
     file's declaration of that name. `imported` maps a local name to its `(exported name, specifier)` bindings."""
     out: dict[str, str] = {}
+    # #11127: the module-level consts holding `new X()`: themselves (`""`) or through an object member (`.key`)
+    held_by: dict[str, dict[str, str]] = {}
+    exported_as: list[tuple[str, str]] = []
+
+    def instance(path: str, cls: str) -> None:
+        """Export `path` (`plant.pump`) is an instance of `cls`: the table entry `plant.pump()` names the class."""
+        bindings = imported.get(cls, set())
+        if len(bindings) == 1:
+            origin, spec = next(iter(bindings))
+            out[f"{JS_EXPORT_FROM_PREFIX}{path}() {origin or '*'}"] = spec
+        elif re.search(r"(?<![\w$.])class[ \t]{1,40}" + re.escape(cls) + r"(?![\w$])", code):
+            out[f"{JS_EXPORT_LOCAL_PREFIX}{path}()"] = cls
+
+    def consts() -> dict[str, str]:
+        return {name: held[""] for name, held in held_by.items() if "" in held}
+
+    for m in _JS_MODULE_CONST.finditer(code):
+        members: dict[str, str] = {}
+        if code.startswith("{", m.end()):
+            literal = _js_member_instances(_js_object_items(code, m.end() + 1), consts())
+            members = {f".{key}": cls for key, cls in literal.items()}
+        elif value := _JS_NEW_VALUE.match(code, m.end()):
+            closed = _js_call_end(code, value.end())
+            if closed is not None and _JS_STATEMENT_END.match(code, closed):
+                members = {"": value.group(1)}
+        if members:
+            held_by[m.group(2)] = members
+            if m.group(1):
+                exported_as.append((m.group(2), m.group(2)))
 
     def add(exported: str, local: str) -> None:
+        exported_as.append((exported, local))
         bindings = imported.get(local, set())
         if len(bindings) == 1:  # `import { a } from "x"; export { a }` re-exports x's
             origin, spec = next(iter(bindings))
@@ -1093,7 +1173,10 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
                 else:
                     add(exported, value.group("name"))
         elif "=" in names and code.startswith("{", m.end()):
-            for item in _js_object_items(code, m.end() + 1):
+            items = _js_object_items(code, m.end() + 1)
+            for key, cls in _js_member_instances(items, consts()).items():
+                instance(key, cls)
+            for item in items:
                 key, colon, held = (part.strip() for part in item.partition(":"))
                 held = held if colon else key
                 key = _js_key_name(key) if colon else key
@@ -1110,6 +1193,8 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
         items = [item.strip() for item in _js_object_items(code, found_default.end())]
         # `default.f` is no name an import can ask for, so a named import never reads it; a spread may replace any
         # member, so a literal with one says nothing
+        for key, cls in _js_member_instances(items, consts()).items():
+            instance(f"default.{key}", cls)
         for item in () if any(i.startswith("...") for i in items) else items:
             key, colon, held = (part.strip() for part in item.partition(":"))
             key, held = (_js_key_name(key), held) if colon else (key, key)
@@ -1121,6 +1206,10 @@ def _js_exports(code: str, imported: dict[str, set[tuple[str, str]]]) -> dict[st
                 add(f"default.{key}", held)
     for m in _TS_EXPORT_ASSIGN.finditer(code):
         add("=", m.group(1))  # the module itself is this value
+    for exported, local in exported_as:
+        for member, cls in held_by.get(local, {}).items():
+            if exported != "=":
+                instance(exported + member, cls)
     if _STAR_EXPORT.search(code):  # an own export shadows the star's same name
         for m in _JS_EXPORT_DECL.finditer(code):
             out[JS_EXPORT_LOCAL_PREFIX + m.group(1)] = m.group(1)

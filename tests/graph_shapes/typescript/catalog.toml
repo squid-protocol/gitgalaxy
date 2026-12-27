@@ -2706,10 +2706,8 @@ id = "CALL-TS-180"
 kind = "call"
 title = "then() on an imported loader with a callback over several lines draws no edge to a repo then()"
 shape = "call:chained+multiline"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app.ts:main -> load.ts:handle", "app.ts:main -> load.ts:load"]
-observed = ["app.ts:main -> load.ts:handle", "app.ts:main -> load.ts:load", "app.ts:main -> motor.ts:then"]
 [case.files]
 "app.ts" = "import { load, handle } from './load';\nexport function main() {\n  load().then((data) => {\n    handle(data);\n  });\n}\n"
 "load.ts" = "export function load() {\n  return Promise.resolve(1);\n}\nexport function handle(data: unknown) {\n  return data;\n}\n"
@@ -3161,10 +3159,8 @@ id = "CALL-TS-204"
 kind = "call"
 title = "a method on an imported object's member called inside a callback"
 shape = "call:dotted-attribute+in-callback"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app.ts:main -> pump.ts:run", "plant.ts:<module> -> pump.ts:Pump"]
-observed = ["plant.ts:<module> -> pump.ts:Pump"]
 [case.files]
 "app.ts" = "import { plant } from './plant';\nexport function main(items: number[]) {\n  return items.map(() => plant.pump.run());\n}\n"
 "plant.ts" = "import { Pump } from './pump';\nexport const plant = {\n  pump: new Pump(),\n};\n"
@@ -3303,10 +3299,8 @@ id = "CALL-TS-216"
 kind = "call"
 title = "a method on an imported object's member, with no callback"
 shape = "call:dotted-attribute+multiline"
-status = "gap"
-issue = 11127
+status = "supported"
 expect = ["app.ts:main -> pump.ts:run", "plant.ts:<module> -> pump.ts:Pump"]
-observed = ["plant.ts:<module> -> pump.ts:Pump"]
 [case.files]
 "app.ts" = "import { plant } from './plant';\nexport function main() {\n  return plant.pump.run({\n    size: 1,\n  });\n}\n"
 "plant.ts" = "import { Pump } from './pump';\nexport const plant = {\n  pump: new Pump(),\n};\n"
@@ -3764,3 +3758,56 @@ expect = []
 [case.files]
 "app.ts" = "export function main() {\n  process.stderr.write('ok');\n}\n"
 "disk.ts" = "export class Disk {\n  write(line: string) {\n    return line;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-287"
+kind = "call"
+title = "a member of a default-exported object literal that holds an instance"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["plant.ts:<module> -> pump.ts:Pump", "app.ts:main -> pump.ts:run"]
+[case.files]
+"app.ts" = "import plant from './plant';\nexport function main() {\n  return plant.pump.run();\n}\n"
+"plant.ts" = "import { Pump } from './pump';\nexport default { pump: new Pump() };\n"
+"motor.ts" = "export class Motor {\n  run() {\n    return 2;\n  }\n}\n"
+"pump.ts" = "export class Pump {\n  run() {\n    return 1;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-288"
+kind = "call"
+title = "a member instance written as a shorthand, the object re-exported through a barrel"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["plant.ts:<module> -> pump.ts:Pump", "app.ts:main -> pump.ts:run"]
+[case.files]
+"app.ts" = "import { plant } from './index';\nexport function main() {\n  return plant.pump.run();\n}\n"
+"plant.ts" = "import { Pump } from './pump';\nconst pump = new Pump();\nexport const plant = { pump };\n"
+"motor.ts" = "export class Motor {\n  run() {\n    return 2;\n  }\n}\n"
+"pump.ts" = "export class Pump {\n  run() {\n    return 1;\n  }\n}\n"
+"index.ts" = "export { plant } from './plant';\n"
+
+[[case]]
+id = "CALL-TS-289"
+kind = "call"
+title = "a method on an imported instance"
+shape = "call:attribute"
+status = "supported"
+expect = ["plant.ts:<module> -> pump.ts:Pump", "app.ts:main -> pump.ts:run"]
+[case.files]
+"app.ts" = "import { station } from './plant';\nexport function main() {\n  return station.run();\n}\n"
+"plant.ts" = "import { Pump } from './pump';\nexport const station = new Pump();\n"
+"motor.ts" = "export class Motor {\n  run() {\n    return 2;\n  }\n}\n"
+"pump.ts" = "export class Pump {\n  run() {\n    return 1;\n  }\n}\n"
+
+[[case]]
+id = "CALL-TS-290"
+kind = "call"
+title = "a member holding what a method of a new instance returns draws no edge"
+shape = "call:dotted-attribute"
+status = "supported"
+expect = ["plant.ts:<module> -> pump.ts:Pump"]
+[case.files]
+"app.ts" = "import { plant } from './plant';\nexport function main() {\n  return plant.pump.run();\n}\n"
+"plant.ts" = "import { Pump } from './pump';\nexport const plant = { pump: new Pump().build() };\n"
+"motor.ts" = "export class Motor {\n  run() {\n    return 2;\n  }\n}\n"
+"pump.ts" = "export class Pump {\n  run() {\n    return 1;\n  }\n}\n"

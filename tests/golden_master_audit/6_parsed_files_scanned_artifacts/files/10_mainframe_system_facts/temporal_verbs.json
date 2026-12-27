@@ -1,0 +1,1782 @@
+{
+  "groups": {
+    "cobol/cics-banking-sample-application-cbsa": {
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY1.cbl": [
+        {
+          "Line": 127,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(WS-DELAY-AMT)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY2.cbl": [
+        {
+          "Line": 126,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(WS-DELAY-AMT)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY3.cbl": [
+        {
+          "Line": 126,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(WS-DELAY-AMT)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY4.cbl": [
+        {
+          "Line": 127,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(WS-DELAY-AMT)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY5.cbl": [
+        {
+          "Line": 126,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(WS-DELAY-AMT)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/CREACC.cbl": [
+        {
+          "Detail": "acquire LENGTH(16)",
+          "Line": 390,
+          "Source Verb": "ENQ",
+          "Target": "NCS-ACC-NO-NAME",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release LENGTH(16)",
+          "Line": 412,
+          "Source Verb": "DEQ",
+          "Target": "NCS-ACC-NO-NAME",
+          "Verb": "serialise"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/CRECUST.cbl": [
+        {
+          "Detail": "acquire LENGTH(16)",
+          "Line": 504,
+          "Source Verb": "ENQ",
+          "Target": "NCS-CUST-NO-NAME",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release LENGTH(16)",
+          "Line": 529,
+          "Source Verb": "DEQ",
+          "Target": "NCS-CUST-NO-NAME",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "CHANNEL(CIPCREDCHANN)",
+          "Line": 640,
+          "Source Verb": "RUN",
+          "Target": "OCR[0-9]",
+          "Token": "WS-ANY-CHILD-TKN",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 681,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "CHANNEL(WS-ANY-CHILD-FETCH-CHAN) NOSUSPEND COMPSTATUS(WS-CHILD-FETCH-COMPST) ABCODE(WS-ANY-CHILD-FETCH-ABCODE)",
+          "Line": 697,
+          "Source Verb": "FETCH ANY",
+          "Token": "WS-ANY-CHILD-FETCH-TKN",
+          "Verb": "collect"
+        },
+        {
+          "Line": 1103,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1361,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1395,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/DELCUS.cbl": [
+        {
+          "Line": 368,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 505,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/INQCUST.cbl": [
+        {
+          "Line": 287,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 586,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 622,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 653,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(3)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/cics-banking-sample-application-cbsa/XFRFUN.cbl": [
+        {
+          "Line": 1279,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(1)",
+          "Verb": "defer"
+        },
+        {
+          "Line": 1476,
+          "Source Verb": "DELAY",
+          "Timing": "FOR SECONDS(1)",
+          "Verb": "defer"
+        }
+      ]
+    },
+    "cobol/cics-genapp": {
+      "cobol/cics-genapp/lgicvs01.cbl": [
+        {
+          "Detail": "acquire LENGTH(Length Of STSQ-NAME)",
+          "Line": 129,
+          "Source Verb": "ENQ",
+          "Target": "GENACNTL",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release LENGTH(Length Of STSQ-NAME)",
+          "Line": 189,
+          "Source Verb": "DEQ",
+          "Target": "GENACNTL",
+          "Verb": "serialise"
+        }
+      ],
+      "cobol/cics-genapp/lgtestc1.cbl": [
+        {
+          "Detail": "acquire LENGTH(Length Of STSQ-NAME)",
+          "Line": 285,
+          "Source Verb": "ENQ",
+          "Target": "GENACNTL",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release LENGTH(Length Of STSQ-NAME)",
+          "Line": 343,
+          "Source Verb": "DEQ",
+          "Target": "GENACNTL",
+          "Verb": "serialise"
+        }
+      ],
+      "cobol/cics-genapp/lgwebst5.cbl": [
+        {
+          "Line": 761,
+          "Source Verb": "START",
+          "Target": "SSST",
+          "Timing": "AFTER MINUTES(1)",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 761,
+          "Source Verb": "START",
+          "Target": "SSST",
+          "Timing": "AFTER MINUTES(1)",
+          "Verb": "defer"
+        }
+      ]
+    },
+    "cobol/zECS": {
+      "cobol/zECS/ZECS000.cbl": [
+        {
+          "Detail": "LENGTH(ZC-LENGTH)",
+          "Line": 257,
+          "Source Verb": "RETRIEVE",
+          "Target": "ZC-PARM",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire LENGTH(LENGTH OF ZC-EXPIRE-ENQ) NOSUSPEND TASK",
+          "Line": 312,
+          "Source Verb": "ENQ",
+          "Target": "ZC-EXPIRE-ENQ",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 563,
+          "Source Verb": "DELAY",
+          "Timing": "INTERVAL(0)",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "LENGTH(ZC-LENGTH)",
+          "Line": 713,
+          "Source Verb": "START",
+          "Target": "EIBTRNID",
+          "Timing": "INTERVAL(1500)",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "LENGTH(ZC-LENGTH)",
+          "Line": 713,
+          "Source Verb": "START",
+          "Target": "EIBTRNID",
+          "Timing": "INTERVAL(1500)",
+          "Verb": "defer"
+        },
+        {
+          "Detail": "LENGTH(ZC-LENGTH)",
+          "Line": 732,
+          "Source Verb": "START",
+          "Target": "EIBTRNID",
+          "Timing": "INTERVAL(0002)",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "LENGTH(ZC-LENGTH)",
+          "Line": 732,
+          "Source Verb": "START",
+          "Target": "EIBTRNID",
+          "Timing": "INTERVAL(0002)",
+          "Verb": "defer"
+        }
+      ],
+      "cobol/zECS/ZECSPLT.cbl": [
+        {
+          "Detail": "LENGTH(4)",
+          "Line": 126,
+          "Source Verb": "START",
+          "Target": "ZX-TRANID",
+          "Verb": "spawn_detached"
+        }
+      ]
+    },
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/builder.go": [
+        {
+          "Line": 84,
+          "Source Verb": "ctx.cancel",
+          "Target": "cancel",
+          "Token": "cancel",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 283,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 284,
+          "Source Verb": "chan_recv",
+          "Target": "ctx.Done()",
+          "Verb": "await_event"
+        }
+      ],
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": [
+        {
+          "Line": 49,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 52,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 53,
+          "Source Verb": "chan_recv",
+          "Target": "errCh",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 55,
+          "Source Verb": "chan_recv",
+          "Target": "attached",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 60,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 61,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 62,
+          "Source Verb": "chan_recv",
+          "Target": "ctx.Done()",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 69,
+          "Source Verb": "chan_recv",
+          "Target": "finished",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 81,
+          "Source Verb": "chan_recv",
+          "Target": "errCh",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 94,
+          "Source Verb": "chan_recv",
+          "Target": "waitC",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 101,
+          "Source Verb": "chan_recv",
+          "Target": "cancelErrCh",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 105,
+          "Source Verb": "chan_recv",
+          "Target": "cancelErrCh",
+          "Verb": "await_event"
+        }
+      ]
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": [
+        {
+          "Line": 186,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        }
+      ]
+    },
+    "go/core": {
+      "go/core/main.go": [
+        {
+          "Line": 396,
+          "Source Verb": "Timer.Stop",
+          "Target": "base.Timer",
+          "Token": "base.Timer",
+          "Verb": "cancel"
+        }
+      ],
+      "go/core/mgc.go": [
+        {
+          "Line": 214,
+          "Source Verb": "go",
+          "Target": "bgsweep",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 215,
+          "Source Verb": "go",
+          "Target": "bgscavenge",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 216,
+          "Source Verb": "chan_recv",
+          "Target": "c",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 217,
+          "Source Verb": "chan_recv",
+          "Target": "c",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 1677,
+          "Source Verb": "go",
+          "Target": "gcBgMarkWorker",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 1687,
+          "Source Verb": "chan_recv",
+          "Target": "ready",
+          "Verb": "await_event"
+        }
+      ],
+      "go/core/mutex.go": [
+        {
+          "Detail": "acquire",
+          "Line": 46,
+          "Source Verb": "Mutex.Lock",
+          "Target": "m.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "try_acquire",
+          "Line": 55,
+          "Source Verb": "Mutex.TryLock",
+          "Target": "m.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 65,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "m.mu",
+          "Verb": "serialise"
+        }
+      ],
+      "go/core/proc.go": [
+        {
+          "Line": 367,
+          "Source Verb": "go",
+          "Target": "forcegchelper",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 7113,
+          "Source Verb": "go",
+          "Target": "updateMaxProcsGoroutine",
+          "Verb": "spawn_detached"
+        }
+      ],
+      "go/core/server.go": [
+        {
+          "Detail": "acquire",
+          "Line": 312,
+          "Source Verb": "Mutex.Lock",
+          "Target": "c.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 313,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "c.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 576,
+          "Source Verb": "Mutex.Lock",
+          "Target": "w.writeContinueMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 578,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "w.writeContinueMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 698,
+          "Source Verb": "Mutex.Lock",
+          "Target": "cr.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 704,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "cr.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 723,
+          "Source Verb": "go",
+          "Target": "cr.backgroundRead",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 775,
+          "Source Verb": "Cond.Wait",
+          "Target": "cr.cond",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 970,
+          "Source Verb": "Mutex.Lock",
+          "Target": "w.writeContinueMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 976,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "w.writeContinueMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 1425,
+          "Source Verb": "Mutex.Lock",
+          "Target": "bdy.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 1437,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "bdy.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 1835,
+          "Source Verb": "time.Sleep",
+          "Timing": "rstAvoidanceDelay",
+          "Verb": "defer"
+        },
+        {
+          "Line": 2003,
+          "Source Verb": "ctx.cancel",
+          "Target": "cancelCtx",
+          "Token": "cancelCtx",
+          "Verb": "cancel"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2236,
+          "Source Verb": "Mutex.Lock",
+          "Target": "c.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2237,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "c.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2250,
+          "Source Verb": "Mutex.Lock",
+          "Target": "w.lazyCloseNotifyMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2251,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "w.lazyCloseNotifyMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2265,
+          "Source Verb": "Mutex.Lock",
+          "Target": "w.lazyCloseNotifyMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2266,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "w.lazyCloseNotifyMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire_read",
+          "Line": 2747,
+          "Source Verb": "RWMutex.RLock",
+          "Target": "mux.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release_read",
+          "Line": 2748,
+          "Source Verb": "RWMutex.RUnlock",
+          "Target": "mux.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire_read",
+          "Line": 2826,
+          "Source Verb": "RWMutex.RLock",
+          "Target": "mux.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release_read",
+          "Line": 2827,
+          "Source Verb": "RWMutex.RUnlock",
+          "Target": "mux.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 2936,
+          "Source Verb": "Mutex.Lock",
+          "Target": "mux.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 2937,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "mux.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3139,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3140,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3147,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3148,
+          "Source Verb": "WaitGroup.Wait",
+          "Target": "s.listenerGroup",
+          "Token": "s.listenerGroup",
+          "Verb": "collect"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3149,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3190,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3193,
+          "Source Verb": "go",
+          "Target": "f",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "release",
+          "Line": 3195,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3196,
+          "Source Verb": "WaitGroup.Wait",
+          "Target": "s.listenerGroup",
+          "Token": "s.listenerGroup",
+          "Verb": "collect"
+        },
+        {
+          "Line": 3210,
+          "Source Verb": "time.NewTimer",
+          "Timing": "nextPollInterval()",
+          "Token": "timer",
+          "Verb": "defer"
+        },
+        {
+          "Line": 3211,
+          "Source Verb": "Timer.Stop",
+          "Target": "timer",
+          "Token": "timer",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 3216,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 3217,
+          "Source Verb": "chan_recv",
+          "Target": "ctx.Done()",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "context_err",
+          "Line": 3218,
+          "Source Verb": "ctx.Err",
+          "Target": "ctx",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3219,
+          "Source Verb": "chan_recv",
+          "Target": "timer.C",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3231,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3233,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3239,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3240,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3486,
+          "Source Verb": "time.Sleep",
+          "Timing": "tempDelay",
+          "Verb": "defer"
+        },
+        {
+          "Line": 3501,
+          "Source Verb": "go",
+          "Target": "c.serve",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3634,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3635,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3653,
+          "Source Verb": "Mutex.Lock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3654,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "s.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3826,
+          "Source Verb": "go",
+          "Target": "fn",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 3832,
+          "Source Verb": "chan_recv",
+          "Target": "errc",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "once",
+          "Line": 3853,
+          "Source Verb": "Once.Do",
+          "Target": "s.nextProtoOnce",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "once",
+          "Line": 3866,
+          "Source Verb": "Once.Do",
+          "Target": "s.nextProtoOnce",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3947,
+          "Source Verb": "ctx.cancel",
+          "Target": "cancelCtx",
+          "Token": "cancelCtx",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 3957,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 3966,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 3967,
+          "Source Verb": "chan_recv",
+          "Target": "panicChan",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 3969,
+          "Source Verb": "chan_recv",
+          "Target": "done",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3970,
+          "Source Verb": "Mutex.Lock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3971,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 3979,
+          "Source Verb": "chan_recv",
+          "Target": "ctx.Done()",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 3980,
+          "Source Verb": "Mutex.Lock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 3981,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "context_err",
+          "Line": 3982,
+          "Source Verb": "ctx.Err",
+          "Target": "ctx",
+          "Verb": "step_guard"
+        },
+        {
+          "Line": 3983,
+          "Source Verb": "context_error_guard",
+          "Target": "context.DeadlineExceeded",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 4019,
+          "Source Verb": "Mutex.Lock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 4020,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 4048,
+          "Source Verb": "Mutex.Lock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 4049,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "tw.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "once",
+          "Line": 4062,
+          "Source Verb": "Once.Do",
+          "Target": "oc.once",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 4125,
+          "Source Verb": "Mutex.Lock",
+          "Target": "uniqNameMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 4126,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "uniqNameMu",
+          "Verb": "serialise"
+        }
+      ]
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": [
+        {
+          "Line": 147,
+          "Source Verb": "ctx.cancel",
+          "Target": "cancel",
+          "Token": "cancel",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 179,
+          "Source Verb": "ctx.cancel",
+          "Target": "cancel",
+          "Token": "cancel",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 216,
+          "Source Verb": "ctx.cancel",
+          "Target": "cancel",
+          "Token": "cancel",
+          "Verb": "cancel"
+        },
+        {
+          "Line": 376,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 424,
+          "Source Verb": "go",
+          "Target": "csiNodeUpdaterVar.Run",
+          "Verb": "spawn_detached"
+        }
+      ],
+      "go/kubernetes/generic.go": [
+        {
+          "Detail": "acquire",
+          "Line": 156,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.runningMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 157,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.runningMu",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 161,
+          "Source Verb": "go",
+          "Target": "wait.Until",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 166,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.runningMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 167,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.runningMu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 235,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.relistLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 236,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.relistLock",
+          "Verb": "serialise"
+        },
+        {
+          "Line": 338,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 491,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 492,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 517,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 518,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 537,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 538,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 559,
+          "Source Verb": "Mutex.Lock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 560,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "g.watchConditionsLock",
+          "Verb": "serialise"
+        }
+      ],
+      "go/kubernetes/kubelet.go": [
+        {
+          "Line": 309,
+          "Source Verb": "go",
+          "Target": "m.dynamicCertificateContent.Run",
+          "Verb": "spawn_detached"
+        }
+      ],
+      "go/kubernetes/proxier.go": [
+        {
+          "Detail": "acquire",
+          "Line": 615,
+          "Source Verb": "Mutex.Lock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 618,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 651,
+          "Source Verb": "Mutex.Lock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 654,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 662,
+          "Source Verb": "Mutex.Lock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 664,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "acquire",
+          "Line": 675,
+          "Source Verb": "Mutex.Lock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        },
+        {
+          "Detail": "release",
+          "Line": 676,
+          "Source Verb": "Mutex.Unlock",
+          "Target": "proxier.mu",
+          "Verb": "serialise"
+        }
+      ],
+      "go/kubernetes/replica_set.go": [
+        {
+          "Line": 291,
+          "Source Verb": "WaitGroup.Wait",
+          "Target": "wg",
+          "Token": "wg",
+          "Verb": "collect"
+        },
+        {
+          "Line": 303,
+          "Source Verb": "chan_recv",
+          "Target": "ctx.Done()",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 724,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 737,
+          "Source Verb": "WaitGroup.Wait",
+          "Target": "wg",
+          "Token": "wg",
+          "Verb": "collect"
+        },
+        {
+          "Line": 739,
+          "Source Verb": "select",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 740,
+          "Source Verb": "chan_recv",
+          "Target": "errCh",
+          "Verb": "await_event"
+        },
+        {
+          "Line": 895,
+          "Source Verb": "go",
+          "Target": "func",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 902,
+          "Source Verb": "WaitGroup.Wait",
+          "Target": "wg",
+          "Token": "wg",
+          "Verb": "collect"
+        },
+        {
+          "Line": 906,
+          "Source Verb": "chan_recv",
+          "Target": "errCh",
+          "Verb": "await_event"
+        }
+      ],
+      "go/kubernetes/scheduler.go": [
+        {
+          "Line": 550,
+          "Source Verb": "go",
+          "Target": "wait.UntilWithContext",
+          "Verb": "spawn_detached"
+        },
+        {
+          "Line": 552,
+          "Source Verb": "chan_recv",
+          "Target": "ctx.Done()",
+          "Verb": "await_event"
+        }
+      ]
+    },
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECSNC.asm": [
+        {
+          "Detail": "LENGTH(4)",
+          "Line": 162,
+          "Source Verb": "START",
+          "Target": "Z_EXP",
+          "Verb": "spawn_detached"
+        }
+      ]
+    },
+    "jcl/cics-banking-sample-application-cbsa": {
+      "jcl/cics-banking-sample-application-cbsa/BATCH.jcl": [
+        {
+          "Detail": "(7,LT,COBOL)",
+          "Line": 42,
+          "Source Verb": "EXEC COND",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CICS.jcl": [
+        {
+          "Detail": "(7,LT,COBOL)",
+          "Line": 43,
+          "Source Verb": "EXEC COND",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl": [
+        {
+          "Detail": "(1,NE,CICSCNTL)",
+          "Line": 43,
+          "Source Verb": "EXEC COND",
+          "Target": "CICS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(1,NE,DTCNTL)",
+          "Line": 143,
+          "Source Verb": "EXEC COND",
+          "Target": "PRTDMPA",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(1,NE,DTCNTL)",
+          "Line": 154,
+          "Source Verb": "EXEC COND",
+          "Target": "PRTDMPB",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(1,NE,DTCNTL)",
+          "Line": 167,
+          "Source Verb": "EXEC COND",
+          "Target": "PRTAUXT",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(1,NE,DTCNTL)",
+          "Line": 177,
+          "Source Verb": "EXEC COND",
+          "Target": "PRTBUXT",
+          "Verb": "step_guard"
+        }
+      ]
+    },
+    "jcl/cics-genapp": {
+      "jcl/cics-genapp/adef121.jcl": [
+        {
+          "Detail": "(7,LT,DEFINE1)",
+          "Line": 55,
+          "Source Verb": "EXEC COND",
+          "Target": "CUSTDATA",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(7,LT,DEFINE2)",
+          "Line": 65,
+          "Source Verb": "EXEC COND",
+          "Target": "POLYDATA",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cics-genapp/asmmap.jcl": [
+        {
+          "Detail": "(7,LT,ASMMAP)",
+          "Line": 39,
+          "Source Verb": "EXEC COND",
+          "Target": "LINKMAP",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cics-genapp/cobol.jcl": [
+        {
+          "Detail": "(7,LT,COBL)",
+          "Line": 56,
+          "Source Verb": "EXEC COND",
+          "Target": "COPYLINK",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(7,LT,COBL)",
+          "Line": 67,
+          "Source Verb": "EXEC COND",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cics-genapp/db2cre.jcl": [
+        {
+          "Detail": "(4,LT)",
+          "Line": 91,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 142,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 184,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 221,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 256,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 294,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 342,
+          "Source Verb": "EXEC COND",
+          "Target": "CRTABS",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(4,LT)",
+          "Line": 375,
+          "Source Verb": "EXEC COND",
+          "Target": "CRGRACC",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cics-genapp/defdrep.jcl": [
+        {
+          "Detail": "(8,LT)",
+          "Line": 37,
+          "Source Verb": "EXEC COND",
+          "Target": "DREPINIT",
+          "Verb": "step_guard"
+        }
+      ]
+    },
+    "jcl/cobol-programming-course": {
+      "jcl/cobol-programming-course/ADDAMT.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "STEP2",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0001J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0002J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0003J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0004J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0005J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0006J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0007J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0008J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0009J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0010J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0011J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0012J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0013J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 9,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0014J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 9,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0033J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "COBRUN",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "RC = 0 AND RC = 0",
+          "Line": 19,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL006AJ.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0106J.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/COBRUN.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "STEP2",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/DB2CBL.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 9,
+          "Source Verb": "JCL IF",
+          "Target": "COBOL",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "(8,LT,COBOL)",
+          "Line": 41,
+          "Source Verb": "EXEC COND",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "RC <= 4",
+          "Line": 41,
+          "Source Verb": "JCL IF",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "RC <= 4",
+          "Line": 53,
+          "Source Verb": "JCL IF",
+          "Target": "BIND",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/EMPPAY.JCL": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/IGYWCL.jcl": [
+        {
+          "Detail": "RC < 8",
+          "Line": 31,
+          "Source Verb": "JCL IF",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/IGYWCLG.jcl": [
+        {
+          "Detail": "RC < 8",
+          "Line": 33,
+          "Source Verb": "JCL IF",
+          "Target": "LKED",
+          "Verb": "step_guard"
+        },
+        {
+          "Detail": "RC < 8",
+          "Line": 44,
+          "Source Verb": "JCL IF",
+          "Target": "GO",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/LOADTBL.jcl": [
+        {
+          "Detail": "(0,NE)",
+          "Line": 22,
+          "Source Verb": "EXEC COND",
+          "Target": "RUNSTAT",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/SRCHBINJ.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/cobol-programming-course/SRCHSERJ.jcl": [
+        {
+          "Detail": "RC = 0",
+          "Line": 12,
+          "Source Verb": "JCL IF",
+          "Target": "RUN",
+          "Verb": "step_guard"
+        }
+      ]
+    },
+    "jcl/zopeneditor-sample": {
+      "jcl/zopeneditor-sample/ALLOCATE.jcl": [
+        {
+          "Detail": "(8,LT)",
+          "Line": 50,
+          "Source Verb": "EXEC COND",
+          "Target": "ALLOCAT",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/zopeneditor-sample/ASMALLOC.jcl": [
+        {
+          "Detail": "(8,LT)",
+          "Line": 44,
+          "Source Verb": "EXEC COND",
+          "Target": "ALLOCAT",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/zopeneditor-sample/INCLUDE.jcl": [
+        {
+          "Detail": "(16,LT)",
+          "Line": 1,
+          "Source Verb": "JOB COND",
+          "Target": "IBMUSER",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/zopeneditor-sample/PLIALLOC.jcl": [
+        {
+          "Detail": "(8,LT)",
+          "Line": 50,
+          "Source Verb": "EXEC COND",
+          "Target": "ALLOCAT",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/zopeneditor-sample/REXALLOC.jcl": [
+        {
+          "Detail": "(8,LT)",
+          "Line": 41,
+          "Source Verb": "EXEC COND",
+          "Target": "ALLOCAT",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/zopeneditor-sample/RUNASAM1.jcl": [
+        {
+          "Detail": "(4,LT)",
+          "Line": 1,
+          "Source Verb": "JOB COND",
+          "Target": "WAZIASM1",
+          "Verb": "step_guard"
+        }
+      ],
+      "jcl/zopeneditor-sample/RUNPSAM1.jcl": [
+        {
+          "Detail": "(4,LT)",
+          "Line": 1,
+          "Source Verb": "JOB COND",
+          "Target": "ZDEPSM1",
+          "Verb": "step_guard"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "10. Mainframe System Facts",
+    "Temporal Verbs"
+  ]
+}

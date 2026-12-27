@@ -252,3 +252,20 @@ def test_a_training_estate_the_corpora_lack_is_no_directory(tmp_path):
 def test_the_recorded_level_jobs_come_from_the_measured_apps():
     keys = s1.load()[s1.LEVEL_ESTATE]["wired_keys"]
     assert keys and {k.split("/")[2] for k in keys} == set(s1.LEVEL_APPS)
+
+
+def test_an_include_groups_dds_are_read_from_the_scanned_tree(tmp_path):
+    """#12139: the scan holds no member text, so the measure hands the tree over, as the refractor controller does."""
+    from gitgalaxy.tools.cobol_to_cobol.galaxy_ir import load_galaxy_ir, scan_to_db
+
+    root = tmp_path / "est"
+    for rel, text in {
+        "cbl/HELLO.cbl": PROG,
+        "jcl/INC.jcl": "//INC      JOB (A),'X'\n//         JCLLIB ORDER=A.PROCLIB\n//STEP1    EXEC PGM=IEBGENER\n"
+        "//         INCLUDE MEMBER=OUTDDS\n//SYSUT1   DD DSN=A.IN,DISP=SHR\n//SYSIN    DD DUMMY\n",
+        "proclib/OUTDDS.prc": "//SYSPRINT DD SYSOUT=*\n//SYSUT2   DD SYSOUT=A\n",
+    }.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+    (job,) = s1.measure_ir("synthetic", root, load_galaxy_ir(scan_to_db(root, tmp_path / "scan"))).jobs
+    assert (job.no_hole, job.flow) == (True, "modelled_no_tests"), (job.holes, job.flow_note)

@@ -335,6 +335,15 @@ def test_the_unload_job_runs_on_the_tables_java_left(tmp_path, monkeypatch, java
     assert chain.outputs["b"] == {"OUT": java} and outputs["b"] == {"OUT": b"AB"}  # each side keeps its own
 
 
+def test_a_database_is_taken_before_db2_is_touched(monkeypatch):
+    """#12139: a CICS step made its tables with no lock, on the database another case held, and both lost them."""
+    did = []
+    for name in ("hold_lock", "_ensure_container", "_ensure_database", "activate"):
+        monkeypatch.setattr(equivalence_db2, name, lambda *a, n=name: did.append(n))
+    equivalence_db2.ensure()
+    assert did == ["hold_lock", "_ensure_container", "_ensure_database", "activate"]
+
+
 def test_a_pool_database_gets_the_main_ones_log_space_once(monkeypatch):
     """CBSA's 25,046 accounts overran a pool database's own log (SQLCODE -964): the cycle failed only when run beside others."""
     said = []

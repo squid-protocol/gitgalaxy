@@ -269,6 +269,10 @@ _ROWS = [
         doc="docs/planted_family_contracts.md",
         issue=8862,
         planted=True,
+        rulings=(
+            "2026-12-27 (#12170): a forced unwrap on an optional or result value (Rust unwrap() and expect(), Kotlin !!, Swift !) is safety_bypasses' alone; an explicit panic!, throw or raise is panics_and_aborts'.",
+            "2026-12-27 (#12170): a plain address-of, dereference or pointer declaration (&x, *p, T* p, p->f) is pointers' alone; a reinterpreting cast (reinterpret_cast, (char*)obj), transmute or unsafe block is safety_bypasses'. One line holding both forms may be a site of each.",
+        ),
     ),
     _c(
         "high_risk_execution",
@@ -291,6 +295,7 @@ _ROWS = [
         planted=True,
         rulings=(
             "2026-12-11 (#8863): closing a file, socket or connection is not io -- it moves no data; it is cleanup's hit.",
+            "2026-12-27 (#12170): writing text to the console or a diagnostic stream for a developer is debug_prints' site, not io; reading standard input and reading or writing files, sockets and other outside systems stay io.",
         ),
     ),
     _c(
@@ -512,6 +517,9 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            "2026-12-27 (#12170): Ruby ActiveSupport::Notifications.instrument is an events site (in-process publish/subscribe), not telemetry.",
+        ),
     ),
     _c(
         "dependency_injection",
@@ -539,6 +547,9 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            "2026-12-27 (#12170): a plain address-of, dereference or pointer declaration (&x, *p, T* p, p->f) is pointers' alone; a reinterpreting cast (reinterpret_cast, (char*)obj), transmute or unsafe block is safety_bypasses'. One line holding both forms may be a site of each.",
+        ),
     ),
     _c(
         "memory_alloc",
@@ -548,6 +559,10 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            "2026-12-27 (#12170): in garbage-collected languages only a buffer or capacity-sized request counts (new byte[n], make([]T, n), Vec::with_capacity, ByteBuffer.allocate); constructing an ordinary object (new Foo() in Java or C#, a Python class call) is not a site. malloc-family calls and C++ new always count.",
+            "2026-12-27 (#12170): raw object allocation without a size is not a site (Python object.__new__, Ruby Class#allocate, PHP newInstanceWithoutConstructor, Go reflect.New, Python array.array built from values), by the garbage-collected-language ruling above. C++ std::make_unique and std::make_shared are sites: C++ is not garbage-collected and they wrap new.",
+        ),
     ),
     _c(
         "inline_asm",
@@ -568,6 +583,11 @@ _ROWS = [
         doc="docs/planted_family_contracts.md",
         issue=8862,
         planted=True,
+        rulings=(
+            "2026-12-27 (#12170): telemetry takes up to two libraries per job (log, metric, trace), besides the standard and platform APIs. Standard/platform: Python logging and syslog; Java java.util.logging and System.Logger; Go log/slog, expvar and runtime/trace; C# ILogger and System.Diagnostics Activity, Metrics and EventSource; C syslog and sd_journal_*; Ruby Logger and Syslog; Swift os.Logger and os_signpost. Log: pino and winston (JavaScript), SLF4J and Log4j2 (Java, Kotlin), zap and logrus (Go), log and tracing (Rust), Serilog (C#), glog and spdlog (C++), PSR-3 LoggerInterface and Monolog (PHP), swift-log. Metric: prometheus_client (Python), prom-client (JavaScript), Micrometer (Java, Kotlin), the Prometheus client (Go), metrics (Rust), prometheus-client (Ruby), swift-metrics. Trace: OpenTelemetry in every language that has it.",
+            "2026-12-27 (#12170): sd_journal_send is a site, as syslog is (an operating-system logging API). GLib g_log_structured and Ruby StatsD.increment are not: neither library is dominant in its language.",
+            "2026-12-27 (#12170): ActiveSupport::Notifications.instrument is not a telemetry site: it is in-process publish/subscribe, an events site.",
+        ),
     ),
     _c(
         "debug_prints",
@@ -577,6 +597,9 @@ _ROWS = [
         status="declared",
         doc="docs/resource_family_contracts.md",
         issue=8862,
+        rulings=(
+            "2026-12-27 (#12170): console and diagnostic-stream writes are debug_prints' alone; the same call is not also an io site. Reads from standard input, and writes to files, sockets or writers, are not debug_prints.",
+        ),
     ),
     _c(
         "explicit_casts",
@@ -586,6 +609,9 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            '2026-12-27 (#12170): converting text to a number through a parse or conversion call (int("3"), parseInt, strconv.Atoi, Integer.parseInt) is a site, as int(x) on a float is; serialization_parsing stays limited to structured interchange formats.',
+        ),
     ),
     _c(
         "panics_and_aborts",
@@ -601,6 +627,7 @@ _ROWS = [
                 "b.Fatal) is a fatal-error call and a site; a check that stops only when it fails is not (the 2026-11-24 "
                 "ruling on checks stands)."
             ),
+            "2026-12-27 (#12170): a forced unwrap on an optional or result value (Rust unwrap() and expect(), Kotlin !!, Swift !) is safety_bypasses' site, not panics_and_aborts'; an explicit panic!, throw, raise, unreachable! or fatal-error call stays a panics_and_aborts site.",
         ),
     ),
     _c(
@@ -718,6 +745,10 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            "2026-12-27 (#12170): libraries counted besides the standard library: Python PyYAML; JavaScript js-yaml and PapaParse; Java Jackson and Gson; Kotlin kotlinx.serialization and Jackson; Go gopkg.in/yaml and google.golang.org/protobuf; Rust serde_json and prost; C# Newtonsoft.Json; C++ nlohmann/json and protobuf; C cJSON and libxml2; Ruby Nokogiri; PHP symfony/yaml; Swift Yams. Platform APIs (Foundation coders, System.Text.Json, System.Xml, javax.xml, Java object streams) are standard library.",
+            "2026-12-27 (#12170): Java and Kotlin Transformer.transform is not a site: the same call runs XSLT and no pattern can tell the two apart. Known gap, kept as a strict xfail.",
+        ),
     ),
     _c(
         "regex_execution",
@@ -736,6 +767,9 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            "2026-12-27 (#12170): parsing a date or time string into a calendar value (strptime, DateTime.Parse, time.Parse, LocalDate.parse) is a site: it instantiates a calendar value.",
+        ),
     ),
     _c(
         "ipc_rpc_bridges",

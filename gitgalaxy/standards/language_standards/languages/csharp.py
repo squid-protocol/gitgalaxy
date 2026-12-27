@@ -18,6 +18,7 @@ from .._shared_patterns import (
     COMMENTED_STATEMENT_C_FAMILY,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    SIZED_ARG,
     commented_keyword_statement,
 )
 
@@ -785,6 +786,13 @@ DEFINITION: dict[str, Any] = {
         # 36. memory_alloc (Manual Memory Management)
         "memory_alloc": re.compile(
             r"\b(Marshal\.AllocHGlobal|GC\.AllocateArray|MemoryPool|ArrayPool<[^>]*>\.Shared\.Rent|ref\s+struct|scoped\s+ref)\b"
+            # #12170 (ruling 2026-12-27): an array with a dimension, a sized collection or builder, resizes, the native allocators
+            # and the other GC array allocators. `new UserSession()` and `Activator.CreateInstance` are no sites.
+            r"|\bnew[ \t]+[\w.]{1,60}(?:<[^<>\n]{0,40}>)?[ \t]*(?:\[[ \t]*(?!0[ \t]*\])[^\]\s][^\]\n]{0,60}\]){1,4}"
+            r"|\bnew[ \t]+(?:List|Dictionary|HashSet|Queue|Stack|StringBuilder|MemoryStream|ArrayList)(?:<[^<>\n]{0,60}>)?[ \t]*\("
+            + SIZED_ARG
+            + r"|\b(?:Array\.Resize|stackalloc|NativeMemory\.(?:Alloc|AllocZeroed|Realloc|AlignedAlloc)|Marshal\.(?:AllocCoTaskMem|ReAllocHGlobal)|Array\.CreateInstance"
+            r"|GC\.AllocateUninitializedArray)\b|\.[ \t]*EnsureCapacity[ \t]*\("
         ),
         # 37. inline_asm
         "inline_asm": None,
@@ -792,6 +800,13 @@ DEFINITION: dict[str, Any] = {
         # 38. telemetry (Structured Logging / Telemetry)
         "telemetry": re.compile(
             r"\b(?:ILogger|_logger|Log|TelemetryClient|ActivitySource)\.(?:LogInformation|LogError|LogWarning|LogDebug|StartActivity|TrackEvent)\b|\[LoggerMessage"
+            # #12194: ILogger on any logger-named receiver, Serilog's static `Log`, System.Diagnostics Activity / Metrics /
+            # EventSource, and Application Insights (library ruling 2026-12-27: Serilog).
+            r"|\b\w{0,30}[Ll]ogger\.(?:Log\w{0,12}|Information|Error|Warning|Debug|Fatal|Verbose|Write)[ \t]*[(<]"
+            r"|\bLog\.(?:Information|Debug|Error|Warning|Fatal|Verbose|Write|ForContext)\b"
+            r"|\b\w{0,30}[Cc]ounter\.(?:Add|Increment)[ \t]*\(|\b\w{0,30}[Hh]istogram\.Record[ \t]*\("
+            r"|\.[ \t]*(?:StartActivity|AddEvent|TrackException|TrackMetric|TrackTrace)[ \t]*\(|\bEventLog\.WriteEntry\b"
+            r"|\b\w{0,30}[Ee]ventSource\.Write\w{0,8}[ \t]*\("
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
         "debug_prints": re.compile(r"\b(Console\.(?:Write|WriteLine|Error)|Debug\.(?:Write|WriteLine|Print))\b"),
@@ -911,8 +926,15 @@ DEFINITION: dict[str, Any] = {
             r"|CheckPasswordAsync|VerifyHashedPassword)\("
             r"|\.IsInRole\("
         ),
+        # #12209: encode as well as decode, and by instance (`xmlSerializer.Deserialize(stream)`): System.Text.Json, XmlSerializer,
+        # DataContractSerializer, System.Xml.Linq and Newtonsoft (library ruling 2026-12-27).
         "serialization_parsing": re.compile(
-            r"\b(JsonSerializer\.Deserialize|JsonConvert\.DeserializeObject|XmlSerializer|BinaryFormatter)\b"
+            r"\b(?:XmlSerializer|BinaryFormatter|NetDataContractSerializer)\b"
+            r"|\.[ \t]*(?:Serialize|Deserialize|SerializeAsync|DeserializeAsync|LoadXml)[ \t]*(?:<[^<>\n]{1,80}>[ \t]*)?\("
+            # `this.WriteObject(` / `base.ReadObject(` is the class's own method, not a DataContractSerializer's
+            r"|(?<!\bthis)(?<!\bbase)\.[ \t]*(?:ReadObject|WriteObject)[ \t]*\("
+            r"|\b(?:JsonConvert\.(?:Serialize|Deserialize)\w{0,20}|(?:JsonDocument|JsonNode|JsonObject|JsonArray|JObject|JArray|JToken|XDocument|XElement)\.(?:Parse|ParseAsync|Load|FromObject))\b"
+            r"|\b(?:XmlReader|XmlWriter)\.Create\b|\bnew[ \t]+Utf8Json(?:Reader|Writer)\b"
         ),
         # #8863: the split / count / enumerate forms, and an instance `regex.IsMatch(` / `.EnumerateMatches(` call.
         "regex_execution": re.compile(

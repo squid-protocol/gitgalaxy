@@ -17,6 +17,7 @@ from .._shared_patterns import (
     CALLS_OUT_RUBY,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    SIZED_ARG,
     commented_keyword_statement,
     ruby_open_writers,
 )
@@ -515,7 +516,15 @@ DEFINITION: dict[str, Any] = {
         # 35. pointers (Pointer Arithmetic / Memory Addressing)
         "pointers": re.compile(r"\b(FFI::Pointer|Fiddle::Pointer|Fiddle::Function)\b"),
         # 36. memory_alloc (Manual Memory Management)
-        "memory_alloc": re.compile(r"\b(ObjectSpace|GC\.start|GC\.disable|GC\.enable|FFI::MemoryPointer)\b"),
+        # #12170 (ruling 2026-12-27): a sized request: `Array.new(n)`, `String.new(capacity:)`, IO::Buffer, Fiddle and FFI memory,
+        # a buffer's `resize`. `Worker.new` and `Class#allocate` are no sites.
+        "memory_alloc": re.compile(
+            r"\b(ObjectSpace|GC\.start|GC\.disable|GC\.enable|FFI::MemoryPointer)\b"
+            r"|\bArray\.new[ \t]*\("
+            + SIZED_ARG
+            + r"|\bString\.new[ \t]*\([^)\n]{0,60}capacity:|\bIO::Buffer\.(?:new|for)\b|\bFiddle::Pointer\.malloc\b"
+            r"|\b\w{0,30}[Bb]u(?:f|ffer)\w{0,10}\.resize[ \t]*\("
+        ),
         # 37. inline_asm
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
@@ -526,6 +535,11 @@ DEFINITION: dict[str, Any] = {
             + r"]["
             + ID_CONTINUE
             + r"]*)?logger)\.(?:debug|info|warn|error|fatal|unknown)\b"
+            # #12194: the Syslog module, prometheus-client instruments (receiver named like the metric kind), and
+            # OpenTelemetry spans. `StatsD.increment` and `ActiveSupport::Notifications.instrument` are ruled out (2026-12-27).
+            r"|\bSyslog\.(?:debug|info|notice|warning|warn|err|crit|alert|emerg|log)\b"
+            r"|\b\w{0,30}(?:counter|gauge|histogram|summary|metric)\w{0,10}\.(?:increment|decrement|observe|set)[ \t]*\("
+            r"|\.[ \t]*(?:in_span|start_span|add_event)[ \t]*[({]?"
         ),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs) (Standard Output / Debug Prints)
         # #9331 (family validity, cause: the rule counts another construct): bare `\bp\b` / `\bprint\b` / `\bwarn\b` matched a block
@@ -615,7 +629,13 @@ DEFINITION: dict[str, Any] = {
             r"|\bauthorize[ \t]+[@:][" + ID_CONTINUE + r"]"
             r"|\.valid_password\?\("
         ),
-        "serialization_parsing": re.compile(r"\b(JSON\.parse|YAML\.load|Marshal\.load|Nokogiri::(?:XML|HTML))\b"),
+        # #12209: encode as well as decode. json, yaml, csv, rexml and Marshal are the standard library; Nokogiri is the one library.
+        "serialization_parsing": re.compile(
+            r"\b(?:JSON\.(?:parse!?|generate|pretty_generate|dump|load|load_file)|(?:YAML|Psych)\.(?:load|safe_load|unsafe_load|load_file|safe_load_file|dump|safe_dump|load_stream)"
+            r"|Marshal\.(?:load|dump)|CSV\.(?:parse|parse_line|generate|generate_line|read|foreach|open|table)|REXML::Document\.new|Nokogiri::(?:XML|HTML)|Oj\.(?:load|dump)"
+            r"|MessagePack\.(?:pack|unpack))\b"
+            r"|\.(?:to_json|to_yaml|to_csv)\b"
+        ),
         # #9331: add the regex LITERAL (`/re/` after `(`, `[`, `,`, `=`, `~` or `when`/`if`/`unless`/`return`, where a `/` can only open a
         # literal, never divide; `%r{}`), `!~`, and the `Regexp.compile` / `Regexp.union` constructors the contract names.
         "regex_execution": re.compile(

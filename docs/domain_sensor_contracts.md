@@ -302,4 +302,5 @@ family addition that widens the archetype vector, unlike #3004's dormant-slot ac
   encoding, fixed binary packing, building a parser without calling it. IN: HTML parsing.
 - **Applied so far**: go and rust. So `json.NewDecoder(r)`, `csv.NewWriter(f)` or `gob.NewEncoder(w)` alone is no site;
   the `Decode` / `Read` / `Write` call on the value is. Go reads those calls from the value's declared type or
-  constructor (`core/go_bound_calls.py`). The other languages still follow their older rules until their own slice.
+  constructor (`core/go_bound_calls.py`). The other
+  languages follow the #12293 rules, which this ruling has not been checked against.

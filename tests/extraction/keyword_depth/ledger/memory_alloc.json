@@ -2,6 +2,33 @@
  "family": "memory_alloc",
  "child_issue": 12208,
  "taxonomy": null,
- "rounds": [],
+ "rounds": [
+  {
+   "id": "memory_alloc-first-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 36,
+   "total": 110,
+   "rules_sha": "fbfc86785d",
+   "set_sha256": "27d10c99724afae4bf338f3317459bcdd7ffd893e8990688c510ba79f5940d3c",
+   "pr": 12293,
+   "note": "Rules as on main, before this round. 1 of 48 lookalikes counted. The answer files also hold pointers and bitwise_ops; only memory_alloc was scored and committed. Set hash is over the two whole answer files, joined. Several plants contradict the 12-27 ruling on object construction and are committed as expected 0."
+  },
+  {
+   "id": "memory_alloc-hidden-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "hidden",
+   "writer": "gemini-4-neon-high",
+   "found": 87,
+   "total": 114,
+   "old_found": 35,
+   "old_total": 114,
+   "rules_sha": "1da065070b",
+   "set_sha256": "fd3e2f58f469d8194e67317312ac4081b0e8d869216bb238c14efa21d4ecb9b2",
+   "pr": 12293,
+   "note": "Lookalikes left alone 48/48 (old 47/48). 27 misses are plants the 12-27 rulings overturn or libraries not ruled in. Hidden pair written by the same blind author before the 12-27 rulings, sealed until the rules were frozen. The answer files also hold two neighbouring families; only this family's items were scored and committed, set hash is over the two whole answer files, joined. Old rules = origin/main fbfc86785d. A second pass after the look is in the same PR and is not counted here."
+  }
+ ],
  "cells": {}
 }

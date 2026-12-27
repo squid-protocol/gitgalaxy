@@ -2040,6 +2040,8 @@ class Gen:
             n = int(length.value) if length is not None else size - int(a.refmod[0].value) + 1
         else:
             n = None  # known only at run time
+        if isinstance(b, E.Lit) and isinstance(b.value, Decimal) and part[2] == "X":
+            b = E.Lit(self.literal_text(b.value, a, jop))  # #4665: compared as its digits as written
         if isinstance(b, (E.Lit, E.Fig)):
             if (isinstance(b, E.Lit) and isinstance(b.value, Decimal)) or (isinstance(b, E.Fig) and b.hex):
                 return None
@@ -2107,7 +2109,7 @@ class Gen:
                 return f"{name}.signum() {jop} 0"
             if self.is_numeric(b):
                 return f"{name}.compareTo({self.num(b)}) {jop} 0"
-            return self.violate(it)
+            return self.rel_number_text(jop, a, b) or self.violate(it)
         if kind == "BIN":
             if isinstance(b, E.Lit) and isinstance(b.value, Decimal):
                 if b.value == b.value.to_integral_value():
@@ -2119,10 +2121,17 @@ class Gen:
                 return f"{name} {jop} {lb[1]}"
             if self.is_numeric(b):
                 return f"BigDecimal.valueOf({name}).compareTo({self.num(b)}) {jop} 0"
-            return self.violate(it)
+            return self.rel_number_text(jop, a, b) or self.violate(it)
         # an alphanumeric item: COBOL's comparison of nonnumeric operands
+        if isinstance(b, E.Lit) and isinstance(b.value, Decimal):
+            b = E.Lit(self.literal_text(b.value, a, jop))  # #4665: compared as its digits as written
+        elif lb and lb[0] != "X":  # a typed number: its digits, so it stays typed too
+            flipped = {"==": "==", ">": "<", "<": ">", ">=": "<=", "<=": ">="}[jop]
+            text = self.rel_number_text(flipped, b, a)
+            if text is not None:
+                return text
         c = self.coll(jop, b)
-        t = self.lift_text(b, it.size) if not (isinstance(b, E.Lit) and isinstance(b.value, Decimal)) else None
+        t = self.lift_text(b, it.size)
         if (
             t is not None
             and isinstance(b, (E.Lit, E.Fig))
@@ -2144,6 +2153,24 @@ class Gen:
         if isinstance(b, E.Func):
             return f"Cobol.compareText({name}, {self.text(b)}, CS{c}) {jop} 0"
         return self.violate(it)
+
+    def rel_number_text(self, jop: str, a: E.Ref, b) -> str | None:
+        """#10822: a typed integer number `a` compared with an alphanumeric, edited or group operand `b`, as characters
+        (IBM, "Comparison of numeric and alphanumeric operands": the number's digits, unsigned), made from its value so
+        it stays typed; None for any other pair. The operands GnuCOBOL and IBM differ on are refused (digits_as_text)."""
+        number = self.typed_text(a)
+        if number is None or number[2] == "X" or not isinstance(b, E.Ref):
+            return None
+        if b.refmod is None and self.resolve(b).category not in (
+            "ALPHANUMERIC", "ALPHABETIC", "NUMERIC-EDITED", "ALPHANUMERIC-EDITED", "GROUP"):  # fmt: skip
+            return None
+        c = self.coll(jop, a, b)
+        self.digits_as_text(a, b)
+        lb, part = self.lift(b), self.typed_part(b)
+        if part is not None or (lb and lb[0] == "X"):
+            return f"Cobol.compareText({number[0]}, {part[0] if part is not None else lb[1]}, CS{c}) {jop} 0"
+        flipped = {"==": "==", ">": "<", "<": ">", ">=": "<=", "<=": ">="}[jop]
+        return f"Cobol.compare({self.field_expr(b)}, {number[0]}, CS{c}) {flipped} 0"
 
     def eib(self, name: str) -> str:
         return self.field_expr(E.Ref(name, ["DFHEIBLK"]))

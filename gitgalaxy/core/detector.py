@@ -1597,9 +1597,10 @@ def _is_super_call(text: str, end: int) -> bool:
 
 # #11127: the self type of a rust qualified path (`<a::Pump<T> as Go>`): a path, with or without type arguments.
 _RUST_PATH = rf"(?:[{ID_CONTINUE}]{{1,64}}::){{0,8}}[{ID_CONTINUE}]{{1,64}}"
-_RUST_SELF_TYPE = re.compile(rf"\s{{0,80}}+({_RUST_PATH})\s{{0,80}}+(?:<|\bas\b|\Z)")
+_RUST_SELF_TYPE = re.compile(rf"\A\s{{0,80}}+({_RUST_PATH})\s{{0,80}}+(?:<|\bas\b|\Z)")
+_RUST_AS = re.compile(r"\bas\b")
 _RUST_AS_TRAIT = re.compile(
-    rf"\bas\s{{1,80}}+(?:{_RUST_PATH}::)?([{ID_CONTINUE}]{{1,64}})\s{{0,80}}+(?:<[^<>]{{0,200}}>\s{{0,80}}+)?\Z"
+    rf"\A\s{{1,80}}+(?:[{ID_CONTINUE}]{{1,64}}+::){{0,8}}+([{ID_CONTINUE}]{{1,64}}+)\s{{0,80}}+(?:<|\Z)"
 )
 
 
@@ -1625,7 +1626,8 @@ def _rust_type_group(text: str, end: int) -> tuple[int, str]:
                 if not named:
                     return -1, ""
                 self_type = named.group(1).replace("::", ".")
-                trait = _RUST_AS_TRAIT.search(inner)
+                parts = _RUST_AS.split(inner)
+                trait = _RUST_AS_TRAIT.match(parts[-1]) if len(parts) > 1 else None
                 return i, f"{trait.group(1)}.as.{self_type}" if trait and self_type != "Self" else self_type
     return -1, ""
 

@@ -684,6 +684,7 @@ _ROWS = [
                 "register) is events', not listeners'."
             ),
             "2026-12-26 (#12170): installing a shutdown or crash hook (addShutdownHook, panic::set_hook) is a site, like a signal handler.",
+            "2026-12-26 (#12170): assigning a handler property (el.onclick = fn) is a site, as C#'s += is; assigning null is not.",
         ),
     ),
     _c(

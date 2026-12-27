@@ -1171,6 +1171,59 @@ def _apex_freeze(node) -> str | None:
     return "final" if any(_text(c).lower() == "final" for c in node.children) else None
 
 
+# Apex `List` / `Set` / `Map` mutators, and `SObject.put`. `clear` is `cleanup`'s (corollary 4).
+_APEX_MUTATORS = frozenset({"add", "addall", "put", "putall", "remove", "removeall", "retainall", "set", "sort"})
+# `delete` / `undelete` are `high_risk_execution`'s.
+_APEX_DML = frozenset({"insert", "update", "upsert", "merge"})
+
+
+def _apex_mutation(node) -> str | None:
+    """An assignment (not an SObject field initialiser, `new Account(Name = 'x')`), `++` / `--`, a DML statement or
+    `Database.` call that writes, and a collection mutator on a receiver. Apex is case-insensitive."""
+    t = node.type
+    if t == "assignment_expression":
+        up = node.parent
+        initialiser = up.type == "argument_list" and up.parent.type == "object_creation_expression"
+        return None if initialiser else "="
+    if t == "update_expression":
+        return "++"
+    if t == "dml_expression":
+        kind = _text(_child(node, "dml_type")).lower()
+        return kind if kind in _APEX_DML else None
+    if t == "method_invocation":
+        receiver = node.child_by_field_name("object")
+        if receiver is None:
+            return None
+        name = _text(node.child_by_field_name("name")).lower()
+        names = _APEX_DML if _text(receiver).lower() == "database" else _APEX_MUTATORS
+        return name if name in names else None
+    return None
+
+
+def _solidity_mutation(node) -> str | None:
+    """An assignment (a tuple one too), a compound one, `++` / `--`, a Yul `x := y` and a storage array's `.push` /
+    `.pop`. `delete` is `cleanup`'s (corollary 4); a declaration with an initialiser is not a write."""
+    t = node.type
+    if t == "yul_assignment":
+        # The grammar splits `let a, b := g()` into a declaration `let a,` and an assignment to `b`.
+        before = node.prev_sibling
+        if before is not None and before.type == "yul_variable_declaration" and before.text.rstrip().endswith(b","):
+            return None
+        return "="
+    if t in ("assignment_expression", "augmented_assignment_expression"):
+        return "="
+    if t == "update_expression":
+        return "++"
+    if t == "call_expression" and node.named_children:
+        called = node.named_children[0]
+        while called.type == "expression" and called.named_children:
+            called = called.named_children[0]
+        if called.type == "member_expression":
+            name = _text(called.named_children[-1])
+            return name if name in ("push", "pop") else None
+    return None
+
+
 _R_LOCKS = frozenset({"lockBinding", "lockEnvironment", "env_lock", "env_binding_lock"})
 
 
@@ -1385,6 +1438,7 @@ _FREEZE_ONLY = {
         ("function_definition", "constructor_definition", "modifier_definition"),
         _solidity_name,
         _solidity_freeze,
+        _solidity_mutation,
     ),
     "objective-c": _FreezeReading(
         "objc", (".m", ".mm"), ("function_definition", "method_definition"), _objc_name, _objc_freeze
@@ -1421,6 +1475,7 @@ _FREEZE_ONLY = {
         ("method_declaration", "constructor_declaration"),
         lambda node: node.child_by_field_name("name"),
         _apex_freeze,
+        _apex_mutation,
     ),
     "r": _FreezeReading("r", (".r", ".R"), ("binary_operator",), _r_name, _r_freeze, _r_mutation),
     "tcl": _FreezeReading(

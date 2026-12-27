@@ -70,6 +70,32 @@
    "tried": [
     "flow-plumbing"
    ]
+  },
+  {
+   "id": "16b236db8b",
+   "op": "ROR",
+   "line": 1452,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "INQACCCU links ABNDPROC here after ABEND-HANDLING's SYNCPOINT ROLLBACK has failed. The program's one HANDLE ABEND is what entered the section, so no abend exit is active, and it names no HANDLE CONDITION or IGNORE CONDITION: every LINK condition abends the task before this comparison of the handler index.",
+   "tried": [
+    "handler-abndproc-link-pgmiderr",
+    "handler-afcs-abndproc-link-notauth"
+   ]
+  },
+  {
+   "id": "5e7205b383",
+   "op": "NEG",
+   "line": 1452,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "INQACCCU links ABNDPROC here after ABEND-HANDLING's SYNCPOINT ROLLBACK has failed. The program's one HANDLE ABEND is what entered the section, so no abend exit is active, and it names no HANDLE CONDITION or IGNORE CONDITION: every LINK condition abends the task before this comparison of the handler index.",
+   "tried": [
+    "handler-abndproc-link-pgmiderr",
+    "handler-afcs-abndproc-link-notauth"
+   ]
   }
  ]
 }

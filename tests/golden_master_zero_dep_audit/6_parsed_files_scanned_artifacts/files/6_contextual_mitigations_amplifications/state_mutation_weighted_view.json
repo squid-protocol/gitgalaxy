@@ -103,7 +103,7 @@
     "apex/apex-recipes": {
       "apex/apex-recipes/QueueableRecipes.cls": 6,
       "apex/apex-recipes/SOQLRecipes.cls": 9,
-      "apex/apex-recipes/SOQLRecipes_Tests.cls": 51
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": 45
     },
     "apex/fflib_apex_common": {
       "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 22,
@@ -1817,8 +1817,8 @@
     },
     "solidity/openzeppelin": {
       "solidity/openzeppelin/AccessControl.sol": 7,
-      "solidity/openzeppelin/ERC2771Forwarder.sol": 9,
-      "solidity/openzeppelin/Governor.sol": 20
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 14,
+      "solidity/openzeppelin/Governor.sol": 21
     },
     "solidity/openzeppelin_tokens": {
       "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 18,
@@ -1826,9 +1826,14 @@
       "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 12
     },
     "solidity/solady_utils": {
-      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 3,
-      "solidity/solady_utils/src_utils_LibRLP.sol": 8,
-      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 8
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 20,
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": 22,
+      "solidity/solady_utils/src_utils_Base58.sol": 79,
+      "solidity/solady_utils/src_utils_ECDSA.sol": 65,
+      "solidity/solady_utils/src_utils_Initializable.sol": 8,
+      "solidity/solady_utils/src_utils_LibRLP.sol": 77,
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 8,
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 69
     },
     "sql/baseline": {
       "sql/baseline/schema.php": 324

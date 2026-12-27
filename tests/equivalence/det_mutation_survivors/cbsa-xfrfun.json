@@ -130,6 +130,19 @@
    "tried": [
     "no-entry-path"
    ]
+  },
+  {
+   "id": "d12fc15aec",
+   "op": "ROR",
+   "line": 2565,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "XFRFUN's AH010 reaches this line only if its LINK ABNDPROC, issued after the rollback failed, raises a condition and resolveCondition then returns. The program has no HANDLE CONDITION or IGNORE CONDITION, no LINK condition is one CICS ignores by default, and the HANDLE ABEND exit is already in use by this handler, so resolveCondition throws.",
+   "tried": [
+    "handler-abndproc-link-pgmiderr",
+    "handler-afcs-abndproc-link-notauth"
+   ]
   }
  ]
 }

@@ -220,6 +220,7 @@ DEFINITION: dict[str, Any] = {
         "state_mutation": re.compile(
             # #2765 contract: one hit is a statement that writes a new value into state
             # that already exists. A declaration is not a write, even with an initializer,
+            # nor is the last line of a `new T(\n F = v)` field list (the line before ends in `,` / `(`),
             # so the assignment arm anchors a STATEMENT START to a bare lvalue -- a type
             # name in front of the lvalue breaks the match. `==` is excluded by the
             # operator set, a trailing-comma line (enum member / named argument) is not
@@ -227,11 +228,13 @@ DEFINITION: dict[str, Any] = {
             # string literal is not an increment).
             # A DML statement writes the database. `delete`/`undelete` are the
             # `high_risk_execution` rule's tokens and `.clear(` is `cleanup`'s (corollary 4).
-            r"^[ \t]*(?:insert|update|upsert|merge)[ \t]+[a-z_(\[]|\bDatabase\.(?:insert|update|upsert|merge)\s*\("
-            r"|(?:^|[;{}])[ \t]*[a-z_]\w*(?:\.[a-z_]\w*|\[[^\]\n]{0,80}\])*"
-            r"[ \t]*(?:[-+*/%&|^]|<<|>>)?=(?![=>])(?![^\n(]{0,300},[ \t]*$)"
+            # Line anchors are spelled as lookarounds, `(?<![^\n])` for a line start and `(?![^\n])`
+            # for a line end: CodeQL reads `^` / `$` in this pattern as unmatchable.
+            r"(?<![^\n])[ \t]*(?:insert|update|upsert|merge)[ \t]+[a-z_(\[]|\bDatabase\.(?:insert|update|upsert|merge)\s*\("
+            r"|(?:(?<![,(]\n)(?<![^\n])|[;{}])[ \t]*[a-z_]\w*(?:\.[a-z_]\w*|\[[^\]\n]{0,80}\])*"
+            r"[ \t]*(?:[-+*/%&|^]|<<|>>>?)?=(?![=>])(?![^\n(]{0,300},[ \t]*(?![^\n]))"
             r"|[\w)\]][ \t]*(?:\+\+|--)|(?:\+\+|--)[ \t]*[A-Za-z_(*]"
-            r"|\.(?:add|addAll|remove|put|putAll|set)\s*\(",
+            r"|\.(?:add|addAll|remove|removeAll|retainAll|put|putAll|set|sort)\s*\(",
             re.I | re.M,
         ),
         # 12. dead_code (Commented Logic / Deprecated Trails) Commented out structural code or queries.

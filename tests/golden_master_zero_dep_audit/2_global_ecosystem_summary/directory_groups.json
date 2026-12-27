@@ -255,20 +255,20 @@
       "avg_exposures": {
         "api_exposure": 0.0,
         "churn": 0.0,
-        "cognitive_load": 3.71,
+        "cognitive_load": 3.48,
         "concurrency": 3.53,
         "dead_code": 0.0,
         "documentation": 11.88,
-        "safety_score": 22.85,
+        "safety_score": 22.77,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 43.75,
-        "state_flux": 31.01,
+        "state_flux": 30.29,
         "tech_debt": 46.72,
         "verification": 2.02
       },
       "file_count": 8,
-      "total_mass": 197.54
+      "total_mass": 191.54
     },
     "apex/fflib_apex_common": {
       "avg_exposures": {
@@ -6715,20 +6715,20 @@
       "avg_exposures": {
         "api_exposure": 4.24,
         "churn": 0.0,
-        "cognitive_load": 5.31,
+        "cognitive_load": 6.08,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 5.36,
-        "safety_score": 46.7,
+        "safety_score": 53.47,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
-        "state_flux": 26.83,
+        "state_flux": 48.2,
         "tech_debt": 74.64,
         "verification": 24.6
       },
       "file_count": 7,
-      "total_mass": 470.82
+      "total_mass": 488.82
     },
     "solidity/openzeppelin_tokens": {
       "avg_exposures": {
@@ -6753,20 +6753,20 @@
       "avg_exposures": {
         "api_exposure": 0.08,
         "churn": 0.0,
-        "cognitive_load": 9.9,
+        "cognitive_load": 21.35,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 10.47,
-        "safety_score": 47.66,
+        "safety_score": 54.16,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 45.83,
-        "state_flux": 4.64,
+        "state_flux": 49.81,
         "tech_debt": 44.44,
         "verification": 40.98
       },
       "file_count": 12,
-      "total_mass": 901.04
+      "total_mass": 1230.04
     },
     "sql": {
       "avg_exposures": {
@@ -7859,16 +7859,16 @@
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 19.05,
-        "safety_score": 6.52,
+        "safety_score": 6.3,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 42.86,
-        "state_flux": 1.53,
+        "state_flux": 0.0,
         "tech_debt": 35.83,
         "verification": 1.97
       },
       "file_count": 7,
-      "total_mass": 83.16
+      "total_mass": 78.16
     },
     "xml/jenkins": {
       "avg_exposures": {

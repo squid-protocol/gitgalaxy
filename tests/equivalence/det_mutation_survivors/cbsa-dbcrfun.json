@@ -226,6 +226,19 @@
    "tried": [
     "flow-plumbing"
    ]
+  },
+  {
+   "id": "0065b19a82",
+   "op": "NEG",
+   "line": 1228,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "unreachable",
+   "reason": "The guard follows DBCRFUN's LINK ABNDPROC in the failed-ROLLBACK arm of ABEND-HANDLING. That section is entered only as the HANDLE ABEND label, so the exit is deactivated, and DBCRFUN has no HANDLE CONDITION or IGNORE CONDITION: a failed LINK there abends inside condition(), which never returns a paragraph or -1 for the guard to read.",
+   "tried": [
+    "handler-abndproc-link-pgmiderr",
+    "handler-afcs-abndproc-link-notauth"
+   ]
   }
  ]
 }

@@ -168,7 +168,7 @@
       "apex/apex-recipes/QueueableRecipes.cls": 4.82,
       "apex/apex-recipes/SOQLRecipes.cls": 5.969,
       "apex/apex-recipes/SOQLRecipes.cls-meta.xml": 0.0,
-      "apex/apex-recipes/SOQLRecipes_Tests.cls": 4.839,
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": 4.833,
       "apex/apex-recipes/project-scratch-def.json": 1.469,
       "apex/apex-recipes/sfdx-project.json": 1.411
     },
@@ -4503,11 +4503,11 @@
     "solidity/openzeppelin": {
       "solidity/openzeppelin/AccessControl.sol": 6.137,
       "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 6.376,
-      "solidity/openzeppelin/ERC2771Forwarder.sol": 6.354,
-      "solidity/openzeppelin/Governor.sol": 5.968,
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 6.343,
+      "solidity/openzeppelin/Governor.sol": 5.967,
       "solidity/openzeppelin/Proxy.sol": 7.319,
-      "solidity/openzeppelin/ReentrancyGuard.sol": 7.464,
-      "solidity/openzeppelin/StorageSlot.sol": 6.813
+      "solidity/openzeppelin/ReentrancyGuard.sol": 7.471,
+      "solidity/openzeppelin/StorageSlot.sol": 6.821
     },
     "solidity/openzeppelin_tokens": {
       "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 5.365,
@@ -4524,15 +4524,15 @@
     "solidity/solady_utils": {
       "solidity/solady_utils/LICENSE.txt": 0.0,
       "solidity/solady_utils/src_Milady.sol": 4.416,
-      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 7.489,
-      "solidity/solady_utils/src_auth_OwnableRoles.sol": 8.446,
-      "solidity/solady_utils/src_utils_Base58.sol": 7.796,
-      "solidity/solady_utils/src_utils_ECDSA.sol": 7.097,
-      "solidity/solady_utils/src_utils_Initializable.sol": 6.802,
-      "solidity/solady_utils/src_utils_LibRLP.sol": 6.903,
-      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 6.962,
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 7.47,
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": 8.439,
+      "solidity/solady_utils/src_utils_Base58.sol": 7.763,
+      "solidity/solady_utils/src_utils_ECDSA.sol": 7.059,
+      "solidity/solady_utils/src_utils_Initializable.sol": 6.762,
+      "solidity/solady_utils/src_utils_LibRLP.sol": 6.885,
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 6.901,
       "solidity/solady_utils/src_utils_SafeCastLib.sol": 7.653,
-      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 6.918,
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 6.9,
       "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": 8.9
     },
     "sql": {
@@ -4915,7 +4915,7 @@
       "xml/apex/IterationRecipes_Tests.cls": 5.446,
       "xml/apex/IterationRecipes_Tests.cls-meta.xml": 0.0,
       "xml/apex/LICENSE.md": 0.0,
-      "xml/apex/ListSortingRecipes_Tests.cls": 6.751,
+      "xml/apex/ListSortingRecipes_Tests.cls": 6.75,
       "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": 0.0
     },
     "xml/jenkins": {

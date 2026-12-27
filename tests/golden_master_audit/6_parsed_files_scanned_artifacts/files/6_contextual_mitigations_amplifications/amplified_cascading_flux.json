@@ -1826,9 +1826,14 @@
       "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": "4 instances"
     },
     "solidity/solady_utils": {
-      "solidity/solady_utils/src_accounts_LibEIP7702.sol": "1 instances",
-      "solidity/solady_utils/src_utils_LibRLP.sol": "1 instances",
-      "solidity/solady_utils/src_utils_clz_LibRLP.sol": "1 instances"
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": "6 instances",
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": "7 instances",
+      "solidity/solady_utils/src_utils_Base58.sol": "25 instances",
+      "solidity/solady_utils/src_utils_ECDSA.sol": "18 instances",
+      "solidity/solady_utils/src_utils_Initializable.sol": "2 instances",
+      "solidity/solady_utils/src_utils_LibRLP.sol": "18 instances",
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "1 instances",
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": "18 instances"
     },
     "sql/baseline": {
       "sql/baseline/schema.php": "100 instances"

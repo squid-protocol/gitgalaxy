@@ -21,18 +21,19 @@ from tests.tools.family_planted_runner import run_snippet
 CASES = json.loads((Path(__file__).parent / "keyword_depth" / "cases.json").read_text(encoding="utf-8"))
 
 # Statements are not legal at the top of a file in every language, so each case sits in a function.
+# The wrapper itself must be no site of any family: an `async` or `suspend` here would count as `concurrency`.
 WRAP = {
-    "python": ("async def f():\n", "\n", "    "),
-    "javascript": ("async function f() {\n", "\n}\n", "  "),
+    "python": ("def f():\n", "\n", "    "),
+    "javascript": ("function f() {\n", "\n}\n", "  "),
     "java": ("class A {\n  void f() throws Exception {\n", "\n  }\n}\n", "    "),
     "go": ("package p\n\nfunc f() {\n", "\n}\n", "\t"),
     "rust": ("fn f() {\n", "\n}\n", "    "),
-    "csharp": ("class A {\n  async Task F() {\n", "\n  }\n}\n", "    "),
+    "csharp": ("class A {\n  void F() {\n", "\n  }\n}\n", "    "),
     "cpp": ("void f() {\n", "\n}\n", "  "),
     "ruby": ("def f\n", "\nend\n", "  "),
     "php": ("<?php\nfunction f() {\n", "\n}\n", "  "),
-    "kotlin": ("suspend fun f() {\n", "\n}\n", "  "),
-    "swift": ("func f() async throws {\n", "\n}\n", "  "),
+    "kotlin": ("fun f() {\n", "\n}\n", "  "),
+    "swift": ("func f() throws {\n", "\n}\n", "  "),
     "c": ("void f(void) {\n", "\n}\n", "  "),
 }
 
@@ -51,3 +52,10 @@ def test_depth(case: dict) -> None:
     found = run_snippet(case["lang"], case["family"], head + body + tail)
     # A plant may hold a region and the release inside it, so one or more hits is a find.
     assert (found > 0) == bool(case["expected"]), f"{found} hits, expected {case['expected']}: {case['code']}"
+
+
+@pytest.mark.parametrize("lang", sorted(WRAP))
+def test_the_wrapper_is_no_site(lang: str) -> None:
+    head, tail, _ = WRAP[lang]
+    families = {case["family"] for case in CASES} | {"concurrency", "listeners", "test_skip"}
+    assert {family: run_snippet(lang, family, head + tail) for family in families} == dict.fromkeys(families, 0)

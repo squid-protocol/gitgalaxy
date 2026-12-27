@@ -356,8 +356,8 @@ def test_c_intentional_double_classification_sweep():
     - `close(fd)` -> io + cleanup
     - `alloca(10)` -> safety_bypasses (unchecked stack allocation) +
       memory_alloc
-    - `pthread_mutex_lock(&m)` -> concurrency + sync_locks (both explicitly
-      define this as their own primitive)
+    - `pthread_mutex_lock(&m)` -> sync_locks only since #12170 (both used to
+      define it as their own primitive)
     - `restrict`/`alignas(...)` -> structural_boundaries (own keyword list)
       + immutability_locks (own keyword list) -- both rules intentionally
       claim these qualifiers
@@ -391,7 +391,7 @@ def test_c_intentional_double_classification_sweep():
     assert C_RULES["memory_alloc"].search(alloca_call)
 
     mutex_call = "pthread_mutex_lock(&m);"
-    assert C_RULES["concurrency"].search(mutex_call)
+    assert not C_RULES["concurrency"].search(mutex_call)  # #12170: a lock is sync_locks' alone
     assert C_RULES["sync_locks"].search(mutex_call)
 
     assert C_RULES["structural_boundaries"].search("restrict")

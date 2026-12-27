@@ -362,7 +362,11 @@ DEFINITION: dict[str, Any] = {
         # trailing \b only fired when a word char immediately followed
         # the paren -- never true for the zero-argument form (`go();`).
         "concurrency": re.compile(
-            r"\b(?:Fiber|yield|Swoole|React\\|Amp\\|Coroutine|await|suspend|resume|pcntl_fork)\b|\bgo\("
+            # #12170: starting, scheduling or awaiting work. A namespace name and a generator's `yield` do neither.
+            r"\bnew[ \t]+\\?(?:Fiber|(?:[\w\\]{1,60}\\)?(?:Promise|Deferred))\b|\bFiber::suspend\b|\$\w{0,30}[fF]iber->(?:start|resume)[ \t]*\(|\bcurl_multi_exec[ \t]*\(|\bpcntl_fork[ \t]*\(|(?<![\w>:$])(?<!function )(?:go|async)[ \t]*\("
+            r"|\b(?:Coroutine|Timer)::(?:create|run|go|after|tick)[ \t]*\(|\bLoop::(?:add(?:Periodic)?Timer|futureTick|delay|repeat|defer)[ \t]*\("
+            r"|(?<!function )\bawait(?:All|Any|AnyN|First)?[ \t]*\(|\bHttp::pool[ \t]*\(|->(?:get|post|put|patch|delete|request|send)Async[ \t]*\("
+            r"|\b\w{1,60}Job::dispatch\w{0,20}[ \t]*\(|(?<![\w>:$])dispatch[ \t]*\([ \t]*new\b|\b(?:Bus::dispatch|Queue::(?:push|later))\w{0,12}[ \t]*\("
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `view\s*\(`/`render\s*\(` both end on `(` (non-word),
@@ -591,13 +595,23 @@ DEFINITION: dict[str, Any] = {
         # 48. listeners (Event Listeners / Observers)
         # #9468: a name that merely contains the word (`unsubscribe`, `subscribers`, `myaddEventListener`,
         # `$subscribe`) is not a listener registration.
-        "listeners": re.compile(r"\.on\(|(?<![\w$])(?:addEventListener|subscribe)\b|@KafkaListener|@RabbitListener"),
+        "listeners": re.compile(
+            r"\.on\(|(?<![\w$])(?:addEventListener|subscribe)\b|@KafkaListener|@RabbitListener"
+            + r"|(?<![\w>:$])(?<!function )(?:pcntl_signal|register_shutdown_function|set_(?:error|exception)_handler|add_(?:action|filter))[ \t]*\("
+            r"|->(?:addListener|addSubscriber|basic_consume)[ \t]*\(|\bEvent::listen[ \t]*\(|\$\w{0,40}(?:[eE]vents|[dD]ispatcher)->listen[ \t]*\("
+            r"|->attach[ \t]*\([ \t]*(?:new[ \t]+|\$)\w{0,40}(?:[oO]bserver|[lL]istener|[sS]ubscriber)|\b[A-Z]\w{0,60}::observe[ \t]*\("
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX: `mock\(`/`fake\(` both end on `(` (non-word), so the
         # shared trailing \b only fired when a word char immediately
         # followed the paren -- never true for the zero-argument form
         # (`mock();`).
-        "test_skip": re.compile(r"\b(?:markTestSkipped|test\.skip|it\.skip)\b|\bmock\(|\bfake\("),
+        "test_skip": re.compile(
+            r"\b(?:markTestSkipped|test\.skip|it\.skip)\b|\bmock\(|\bfake\("
+            # #12170: PHPUnit's requirement attributes, Pest's chain (`$rows->skip($n)` pages a collection), Codeception
+            + r"|#\[Requires\w{1,40}|->skip(?:On(?:Windows|Mac|Linux|Php)|Locally|OnCi)[ \t]*\(|\$scenario->skip[ \t]*\("
+            r"|\}[ \t]*\)\s{0,40}->skip[ \t]*\([ \t]*(?:\)|['\"!]|fn\b|function\b)"
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (PHP Specifics) ---
         # auth_middleware (#3004): laravel's Auth/Gate facades, the controller
         # authorize call, blade's @can directive, and PHP's native

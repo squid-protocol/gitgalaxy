@@ -4723,7 +4723,7 @@
       "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": "Mixed Snippets",
       "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": "Annotation/Test-Heavy Files",
       "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": "Const/Pointer-Heavy Modules",
-      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": "Closure/Test-Heavy Files",
+      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": "Mixed Snippets",
       "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": "Spiky Guard/Const-Heavy Files",
       "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": "Generic/Annotation-Heavy Files",
       "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": "Mixed Snippets",

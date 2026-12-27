@@ -357,6 +357,10 @@ _ROWS = [
             ),
             "2026-12-11 (#8863): a timer call (setTimeout, setInterval) is both concurrency and thread_sleeps -- a deliberate dual.",
             "2026-12-11 (#8863): a debounce or throttle wrapper is not a site on the line that wraps; the delay happens later.",
+            (
+                "2026-12-26 (#12170): a plain channel send or receive (Go ch <- x, <-ch; Rust recv()) is not a site: it passes data "
+                "between tasks that already run. Go select is one."
+            ),
         ),
     ),
     _c(
@@ -674,6 +678,13 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            (
+                "2026-12-26 (#12170): waiting for a file descriptor or socket to be ready (epoll_ctl, kevent, selectors.register, NIO "
+                "register) is events', not listeners'."
+            ),
+            "2026-12-26 (#12170): installing a shutdown or crash hook (addShutdownHook, panic::set_hook) is a site, like a signal handler.",
+        ),
     ),
     _c(
         "test_skip",
@@ -683,6 +694,9 @@ _ROWS = [
         status="declared",
         doc="docs/domain_sensor_contracts.md",
         issue=2897,
+        rulings=(
+            "2026-12-26 (#12170): a skip decided while the test runs (pytest.skip(), t.Skip(), assumeTrue) is a site.",
+        ),
     ),
     # --- HYBRID DOMAIN SENSORS ---
     _c(

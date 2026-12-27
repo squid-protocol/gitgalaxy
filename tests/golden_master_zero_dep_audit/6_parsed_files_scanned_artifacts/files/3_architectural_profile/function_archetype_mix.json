@@ -15310,8 +15310,8 @@
       "typescript/fp-ts/HKT.ts": {},
       "typescript/fp-ts/TaskEither.ts": {
         "Branch-Dense Kernels": 1,
-        "Callbacks & Closures": 6,
-        "Generic / Templated Code": 29,
+        "Callbacks & Closures": 5,
+        "Generic / Templated Code": 30,
         "Parameter Forwarders": 4
       },
       "typescript/fp-ts/package.json": {},
@@ -15381,9 +15381,9 @@
       },
       "typescript/playwright/frames.ts": {
         "Branch-Dense Kernels": 15,
-        "Callbacks & Closures": 49,
+        "Callbacks & Closures": 48,
         "Compute Cores": 16,
-        "Defensive Guards": 15,
+        "Defensive Guards": 16,
         "Encapsulated Accessors": 8,
         "Generic / Templated Code": 22,
         "Many-Argument Workhorses": 1,

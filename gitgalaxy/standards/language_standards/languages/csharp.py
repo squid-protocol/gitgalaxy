@@ -586,7 +586,12 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(async|await|Task|ValueTask|Thread|Parallel|SemaphoreSlim|Mutex|Channel|IAsyncEnumerable|Interlocked)\b"
+            # #12170: starting, scheduling or awaiting work, not the type names `Task` / `Thread` / `Channel`. `SemaphoreSlim`,
+            # `Mutex` and `Interlocked` are `sync_locks`'.
+            r"\b(?:async|await)\b|\bTask\.(?:Run|Factory|WhenAll|WhenAny|WhenEach|WaitAll|WaitAny)\b"
+            r"|\bnew[ \t]+(?:[\w.]{1,60}\.)?(?:Thread|Timer|PeriodicTimer|BackgroundWorker|Task(?:<[^<>\n]{1,80}>)?)[ \t]*\("
+            r"|\bParallel\.(?:For|ForEach|ForEachAsync|Invoke)\b|\bThreadPool\.\w{0,10}QueueUserWorkItem\b"
+            r"|\.(?:AsParallel|ContinueWith|BeginInvoke)[ \t]*\(|(?:(?:[tT]hread|[wW]orker)\w{0,20}|\b(?:t|th|thr)\d?)\.(?:Start|Join)[ \t]*\([ \t]*\)|(?:[tT]asks?\w{0,20}|\bt\d?)\.Wait[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
@@ -847,6 +852,8 @@ DEFINITION: dict[str, Any] = {
             r"|\b\w*(?:Click|Changed|Changing|Closed|Closing|Opened|Opening|Loaded|Unloaded|Event|Events|Completed"
             r"|Received|Raised|Exited|Started|Stopped|Failed|Tick|Pressed|Released|Updated|Created|Deleted"
             r"|Disposed|Connected|Disconnected|Activated|Deactivated|Shown|Hidden|Selected)\s*\+=\s*[A-Za-z_]"
+            + r"|(?:[tT]oken|\bct)\w{0,20}\.(?:Unsafe)?Register[ \t]*\(|\bPosixSignalRegistration\.Create[ \t]*\(|\bChangeToken\.OnChange\b"
+            r"|\.(?:Unhandled|FirstChance|UnobservedTask)Exception\s*\+=|\.(?:AddEventHandler|BasicConsume(?:Async)?|RegisterChangeCallback)[ \t]*\("
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX (real coverage gap): missing xUnit's `[Fact(Skip =
@@ -857,6 +864,8 @@ DEFINITION: dict[str, Any] = {
             r"\[(?:Ignore|Skipped|Explicit)[\](]|\[(?:Fact|Theory)\([^)]*Skip\s*=|test\.skip\(|\bmock\(|\bstub\(|\bSubstitute\.For"
             # #11121: NUnit / MSTest run-time skips and xUnit's Skip helper
             r"|\bAssert\.(?:Ignore|Inconclusive)[ \t]{0,20}\(|\bSkip\.(?:If|IfNot)[ \t]{0,20}\("
+            + r"|\bAssert\.Skip(?:When|Unless)?[ \t]{0,20}\(|\bAssume\.That[ \t]{0,20}\(|\[Platform\([^()\n]{0,200}\bExclude\b"
+            r"|\[Conditional(?:Fact|Theory|Class)\b|\[(?:SkipOn\w{0,30}|ActiveIssue)\("
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C# Specifics) ---
         # auth_middleware (#3004): ASP.NET's [Authorize] attribute, the

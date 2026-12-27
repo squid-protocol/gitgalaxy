@@ -1702,7 +1702,8 @@ _AGC_LOAD_LINE = re.compile(r"^[ \t]*(?:[A-Z0-9._-]+[ \t]+)?(?:CA|CAF|CS)[ \t]+(
 _AGC_TIMER_STORE = re.compile(r"^[ \t]*(?:[A-Z0-9._-]+[ \t]+)?(?:TS|XCH|ADS)[ \t]+(TIME[3-6])\b")
 _AGC_WAITLIST_CALL = re.compile(r"^[ \t]*(?:[A-Z0-9._-]+[ \t]+)?TC[ \t]+(WAITLIST|TWIDDLE)\b")
 _AGC_SSP_LINE = re.compile(r"\bSSP\b")
-_AGC_ITER_LABEL = re.compile(r"^[ \t]*(ITERCTR|[A-Z0-9._]*ITER[A-Z0-9._]*)\b")
+# a label token; "contains ITER" is checked on the token (a `[A-Z0-9._]*ITER[A-Z0-9._]*` pattern backtracks quadratically)
+_AGC_LABEL_TOKEN = re.compile(r"^[ \t]*([A-Z0-9._]+)")
 _AGC_ARG_TOKEN = re.compile(r"^[ \t]*([+-]?\d+[dD]?|[A-Z][A-Z0-9._]{0,20})\b")
 
 
@@ -1752,10 +1753,11 @@ def _extract_agc(raw: str, _shielded: str, starts: list[int]) -> list[tuple[int,
         if _AGC_SSP_LINE.search(code_line) and idx + 2 < num_lines:
             l1 = lines[idx + 1].split("#", 1)[0]
             l2 = lines[idx + 2].split("#", 1)[0]
-            im = _AGC_ITER_LABEL.match(l1)
+            im = _AGC_LABEL_TOKEN.match(l1)
+            label = im.group(1).rstrip(".") if im else ""  # a trailing "." is not part of the label (it was a \b stop)
             vm = _AGC_ARG_TOKEN.match(l2)
-            if im and vm:
-                _emit(starts[idx], idx + 1, "iteration", f"SSP {im.group(1)}", vm.group(1))
+            if "ITER" in label and vm:
+                _emit(starts[idx], idx + 1, "iteration", f"SSP {label}", vm.group(1))
         # 2) CA/CAF <val> followed by TS TIME3..TIME6 or TC WAITLIST/TWIDDLE
         lm = _AGC_LOAD_LINE.match(code_line)
         if lm and idx + 1 < num_lines:

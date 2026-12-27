@@ -21568,7 +21568,7 @@
         "GetSymbolInternal@1290": 0,
         "GetSymbolsWithName@4809": 0,
         "GetSymbolsWithName@4851": 0,
-        "GetSymbolsWithName@5071": 0,
+        "GetSymbolsWithName@5071": 2,
         "GetSymbolsWithNameCore@4856": 2,
         "GetSyntaxTreeOrdinal@1119": 1,
         "GetSyntaxTreesByContentHash@1164": 0,

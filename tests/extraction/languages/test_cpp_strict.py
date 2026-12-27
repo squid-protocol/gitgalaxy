@@ -84,7 +84,7 @@ _CPP_SIMPLE_CASES = [
     ("generics", "template<typename T> void foo();", "void foo();"),
     ("comprehensions", "std::ranges::sort(v);", "x = 1;"),
     ("scientific", "Eigen::MatrixXd m;", "int x;"),
-    ("reflection_metaprogramming", "if constexpr (x) {}", "if (x) {}"),
+    ("reflection_metaprogramming", "auto n = typeid(x).name();", "if constexpr (x) {}"),
     ("import", "#include <vector>", "#define FOO 1"),
     ("ownership", "// Author: Jane Doe", "// just a note"),
     ("planned_debt", "// TODO: fix this", "// done"),
@@ -107,8 +107,8 @@ _CPP_SIMPLE_CASES = [
     ("immutability_locks", "const int x = 1;", "int x = 1;"),
     ("cleanup", "delete p;\nfclose(f);", "new Foo();"),
     ("encapsulation", "private:\n    int x;", "public:\n    int x;"),
-    ("listeners", "connect(a, b);", "x = 1;"),
-    ("test_skip", "mock();", "test_run();"),
+    ("listeners", "connect(a, &Button::clicked, b, &View::save);", "connect(fd, addr, len);"),
+    ("test_skip", "GTEST_SKIP();", "mock();"),
     ("serialization_parsing", "nlohmann::json j;", "x = 1;"),
     ("regex_execution", "std::regex_match(s, r);", "x = 1;"),
     ("time_date_logic", "std::chrono::system_clock::now();", "x = 1;"),
@@ -181,22 +181,6 @@ def test_cpp_safety_bypasses_void_pointer_boundary_regression():
     assert safety_bypasses.search("std::any x;"), "the already-working std::any form must still work"
 
 
-def test_cpp_test_skip_empty_call_boundary_regression():
-    """
-    Real bug found and fixed (Rule 10): `mock\\(`/`fake\\(` end in a literal
-    `(` but shared a trailing `\\b` with word-ending siblings -- broke on
-    the truly-empty-argument call form (`mock()`), same shape already found
-    and fixed in C (#773).
-    """
-    old_pattern = re.compile(r"\b(GTEST_SKIP|test\.skip|it\.skip|mock\(|fake\()\b")
-    assert not old_pattern.search("mock();"), "sanity check: bug must reproduce"
-
-    test_skip = CPP_RULES["test_skip"]
-    assert test_skip.search("mock();")
-    assert test_skip.search("fake();")
-    assert test_skip.search("GTEST_SKIP();"), "the already-working GTEST_SKIP form must still work"
-
-
 def test_cpp_encapsulation_total_breakage_regression():
     """
     Real bug found and fixed (Rule 9): ALL THREE alternatives
@@ -238,23 +222,12 @@ def test_cpp_ui_framework_qt_boundary_regression():
     assert ui_framework.search("Q_OBJECT"), "the already-working bare-keyword form must still work"
 
 
-def test_cpp_reflection_metaprogramming_sizeof_ellipsis_boundary_regression():
-    """
-    Real bug found and fixed (Rule 9): `sizeof...` ends in `.` (non-word)
-    but shared a trailing `\\b` with word-ending siblings -- the realistic
-    form (`sizeof...(Args)`) is immediately followed by `(`, also non-word,
-    so no boundary transition ever occurs and this alternative could never
-    fire (unlike most Rule 9 findings, there is no realistic form where it
-    would self-heal).
-    """
-    old_pattern = re.compile(
-        r"\b(if\s+constexpr|if\s+consteval|std::enable_if|std::is_same|std::any_cast|std::bit_cast|decltype|sizeof\.\.\.)\b|#define\s+[a-zA-Z_]"
-    )
-    assert not old_pattern.search("sizeof...(Args)"), "sanity check: bug must reproduce"
-
+def test_cpp_compile_time_features_are_not_reflection_12170():
+    """Owner ruling 2026-12-26: a compile-time feature inspects nothing at run time, and `#define` is `macros`' alone."""
     reflection = CPP_RULES["reflection_metaprogramming"]
-    assert reflection.search("sizeof...(Args)")
-    assert reflection.search("decltype(x)"), "the already-working decltype form must still work"
+    for text in ("sizeof...(Args)", "decltype(x)", "if constexpr (x) {}", "std::is_same<A, B>::value", "#define FOO 1"):
+        assert not reflection.search(text), text
+    assert reflection.search("typeid(x)")
 
 
 def test_cpp_dead_code_block_comment_completeness_regression():
@@ -442,15 +415,13 @@ def test_cpp_intentional_double_classification_sweep():
       both rules' own lists)
     - `template<typename T> void foo();` -> generics + structural_boundaries
       (`template`/`typename`/`void` are literal keywords in both)
-    - `if constexpr (x) {}` -> reflection_metaprogramming + branch (`if`) +
-      immutability_locks (`constexpr`) -- both explicitly list these
-      keywords independently
-    - `#define FOO 1` -> macros + reflection_metaprogramming (both
-      explicitly define `#define` as their own signal)
+    - `if constexpr (x) {}` -> branch (`if`) + immutability_locks (`constexpr`);
+      not reflection_metaprogramming since #12170
+    - `#define FOO 1` -> macros only since #12170
     - `x ^= y;` -> bitwise_ops + state_mutation (both explicitly list `^=`
       in their own compound-assignment alternatives)
-    - `std::mutex m;` -> concurrency only since #12170 (both used to list
-      `std::mutex` in their own keyword lists)
+    - `std::mutex m;` -> neither since #12170: creating a lock is not a site,
+      and a lock is not `concurrency`
     - `delete p; fclose(f);` -> cleanup only: since #2841 releasing a
       resource is cleanup's hit alone (io counts acquisition and transfer)
     - `int *p = &x;` -> pointers only: since #2765 a declaration with an
@@ -483,13 +454,13 @@ def test_cpp_intentional_double_classification_sweep():
     assert CPP_RULES["structural_boundaries"].search(tpl)
 
     if_constexpr = "if constexpr (x) {}"
-    assert CPP_RULES["reflection_metaprogramming"].search(if_constexpr)
+    assert not CPP_RULES["reflection_metaprogramming"].search(if_constexpr)
     assert CPP_RULES["branch"].search(if_constexpr)
     assert CPP_RULES["immutability_locks"].search(if_constexpr)
 
     define_line = "#define FOO 1"
     assert CPP_RULES["macros"].search(define_line)
-    assert CPP_RULES["reflection_metaprogramming"].search(define_line)
+    assert not CPP_RULES["reflection_metaprogramming"].search(define_line)
 
     xor_assign = "x ^= y;"
     assert CPP_RULES["bitwise_ops"].search(xor_assign)
@@ -497,7 +468,7 @@ def test_cpp_intentional_double_classification_sweep():
 
     mutex_decl = "std::mutex m;"
     assert not CPP_RULES["sync_locks"].search(mutex_decl)  # #12170: a mutex being created is not a site
-    assert CPP_RULES["concurrency"].search(mutex_decl)
+    assert not CPP_RULES["concurrency"].search(mutex_decl)
 
     cleanup_call = "delete p;\nfclose(f);"
     assert CPP_RULES["cleanup"].search(cleanup_call)

@@ -131,7 +131,7 @@ _C_SIMPLE_CASES = [
     ("globals", "int global_var = 5;", "if (x == 1)"),
     ("decorators", "[[nodiscard]] int foo();", "int foo();"),
     ("scientific", "sqrt(x);", "foo(x);"),
-    ("reflection_metaprogramming", "#define MAX(a,b) ((a)>(b)?(a):(b))", "#define MAX 100"),
+    ("reflection_metaprogramming", 'void *fn = dlsym(h, "init");', "#define MAX(a,b) ((a)>(b)?(a):(b))"),
     ("import", "#include <stdio.h>", "#define FOO 1"),
     ("ownership", "// Author: Jane Doe", "// just a note"),
     ("planned_debt", "// TODO: fix this", "// done"),
@@ -155,7 +155,7 @@ _C_SIMPLE_CASES = [
     ("cleanup", "fclose(f);", 'fopen(f, "r");'),
     ("encapsulation", "static int helper(void) {", "int helper(void) {"),
     ("listeners", "signal(SIGINT, handler);", "x = 1;"),
-    ("test_skip", "mock();", "test_run();"),
+    ("test_skip", "IGNORE_TEST(foo)", "mock();"),
     ("serialization_parsing", "cJSON_Parse(str);", "x = 1;"),
     ("regex_execution", "regcomp(&re, pattern, 0);", "x = 1;"),
     ("time_date_logic", "time_t t = time(NULL);", "x = 1;"),
@@ -228,23 +228,6 @@ def test_c_scientific_cblas_prefix_boundary_regression():
     scientific = C_RULES["scientific"]
     assert scientific.search(realistic)
     assert scientific.search("dgemm(args);"), "the already-working bare dgemm form must still work"
-
-
-def test_c_test_skip_empty_call_boundary_regression():
-    """
-    Real bug found and fixed (Rule 10): `mock\\(`/`fake\\(` end in a literal
-    `(` but shared a trailing `\\b` with word-ending siblings -- broke on
-    the truly-empty-argument call form (`mock()`), where the next char
-    after `(` is `)`, not a word char.
-    """
-    old_pattern = re.compile(r"\b(IGNORE_TEST|test\.skip|mock\(|fake\()\b")
-    realistic = "mock();"
-    assert not old_pattern.search(realistic), "sanity check: bug must reproduce against the old pattern"
-
-    test_skip = C_RULES["test_skip"]
-    assert test_skip.search(realistic)
-    assert test_skip.search("fake();")
-    assert test_skip.search("IGNORE_TEST(foo)"), "the already-working IGNORE_TEST form must still work"
 
 
 def test_c_spec_exposure_redos_regression():
@@ -356,12 +339,12 @@ def test_c_intentional_double_classification_sweep():
     - `close(fd)` -> io + cleanup
     - `alloca(10)` -> safety_bypasses (unchecked stack allocation) +
       memory_alloc
-    - `pthread_mutex_lock(&m)` -> concurrency + sync_locks (both explicitly
-      define this as their own primitive)
+    - `pthread_mutex_lock(&m)` -> sync_locks only since #12170 (both used to
+      define it as their own primitive)
     - `restrict`/`alignas(...)` -> structural_boundaries (own keyword list)
       + immutability_locks (own keyword list) -- both rules intentionally
       claim these qualifiers
-    - `goto end;` -> reflection_metaprogramming only: an unconditional
+    - `goto end;` -> neither since #12170: an unconditional
       transfer is not a decision (#2822 corollary 3, the #2545 return shape)
     - `struct foo_ops ops;` -> neither (#10697: an ops table is not IoC; #11122: a type use is not a declaration)
     """
@@ -391,7 +374,7 @@ def test_c_intentional_double_classification_sweep():
     assert C_RULES["memory_alloc"].search(alloca_call)
 
     mutex_call = "pthread_mutex_lock(&m);"
-    assert C_RULES["concurrency"].search(mutex_call)
+    assert not C_RULES["concurrency"].search(mutex_call)  # #12170: a lock is sync_locks' alone
     assert C_RULES["sync_locks"].search(mutex_call)
 
     assert C_RULES["structural_boundaries"].search("restrict")
@@ -401,7 +384,7 @@ def test_c_intentional_double_classification_sweep():
 
     goto_stmt = "goto end;"
     assert not C_RULES["branch"].search(goto_stmt)
-    assert C_RULES["reflection_metaprogramming"].search(goto_stmt)
+    assert not C_RULES["reflection_metaprogramming"].search(goto_stmt)
 
     ops_struct = "struct foo_ops ops;"
     assert not C_RULES["class_start"].search(ops_struct)

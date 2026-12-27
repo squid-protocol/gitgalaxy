@@ -1,8 +1,12 @@
 """Review findings on #12170: near-misses and lost forms an independent reviewer proved on real code. (language, family, count, code)."""
 
+import sys
+from pathlib import Path
+
 import pytest
 
-from tests.tools.family_planted_runner import run_snippet
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # CI runs plain `pytest`: the root is not on the path
+from tests.tools.family_planted_runner import run_snippet  # noqa: E402
 
 FN = {
     "c": "void f(void) {\n  %s\n}\n",

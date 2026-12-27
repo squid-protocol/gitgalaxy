@@ -2,7 +2,8 @@
 
 The cases in `keyword_depth/cases.json` were written blind by another model (gemini-4-neon-high, 2026-12-26) from the contract
 sentence and the owner rulings only. Set `first` was seen while the rules were written; set `holdout` was opened after they were
-frozen, and scored 124/143 (`cleanup`) and 122/134 (`sync_locks`) on that first look. Each case runs through the real pipeline.
+frozen, and scored 124/143 (`cleanup`), 122/134 (`sync_locks`), 97/115 (`high_risk_execution`) and 98/110
+(`reflection_metaprogramming`) on that first look. Each case runs through the real pipeline.
 
 `expected` is 1 for a site and 0 for a lookalike; `ruling` says why a case's author was overruled. A case marked `xfail` is a known
 miss or false hit listed on #12170: the xfail is strict, so the fix that makes it pass must also delete the mark.

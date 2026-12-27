@@ -4847,7 +4847,7 @@
         "Py_SetRecursionLimit@13": "Parameter Forwarders",
         "_PyCallMethodDescriptorFastWithKeywords_StackRefSteal@907": "Defensive Guards",
         "_PyCallMethodDescriptorFast_StackRefSteal@874": "Defensive Guards",
-        "_PyEvalFramePushAndInit@2031": "Many-Argument Workhorses",
+        "_PyEvalFramePushAndInit@2031": "Type Conversions",
         "_PyEvalFramePushAndInit_Ex@2070": "Many-Argument Workhorses",
         "_PyEval_CallTracing@2491": "State Mutators",
         "_PyEval_CheckExceptStarTypeValid@3409": "Many-Argument Workhorses",
@@ -5243,7 +5243,7 @@
         "invalidate_and_clear_inline_values@2091": "Defensive Guards",
         "is_unusable_slot@1803": "Encapsulated Accessors",
         "items_lock_held@3804": "Many-Argument Workhorses",
-        "keys_lock_held@3707": "Many-Argument Workhorses",
+        "keys_lock_held@3707": "Type Conversions",
         "load_keys_nentries@195": "Encapsulated Accessors",
         "load_keys_nentries@281": "Encapsulated Accessors",
         "lookdict_index@1031": "Type Conversions",
@@ -5277,7 +5277,7 @@
         "unicodekeys_lookup_unicode@1146": "Encapsulated Accessors",
         "unicodekeys_lookup_unicode_threadsafe@1497": "Encapsulated Accessors",
         "validate_watcher_id@7988": "Encapsulated Accessors",
-        "values_lock_held@3756": "Many-Argument Workhorses",
+        "values_lock_held@3756": "Type Conversions",
         "values_size_from_count@860": "Defensive Guards"
       },
       "c/cpython/frameobject.c": {
@@ -5558,7 +5558,7 @@
         "_PyObject_NewVar@564": "Type Conversions",
         "_PyObject_NextNotImplemented@1633": "Parameter Forwarders",
         "_PyObject_ResurrectEndSlow@496": "Compute Cores",
-        "_PyObject_SetAttributeErrorContext@1279": "Type Conversions",
+        "_PyObject_SetAttributeErrorContext@1279": "Defensive Guards",
         "_PyObject_SetDeferredRefcount@2790": "Defensive Guards",
         "_PyObject_VisitType@3481": "Type Conversions",
         "_PyRefchain_IsTraced@224": "Parameter Forwarders",
@@ -5894,7 +5894,7 @@
         "super_init_without_args@12619": "Many-Argument Workhorses",
         "super_repr@12373": "Encapsulated Accessors",
         "super_traverse@12777": "Encapsulated Accessors",
-        "super_vectorcall@12789": "Many-Argument Workhorses",
+        "super_vectorcall@12789": "Type Conversions",
         "supercheck@12508": "Type Conversions",
         "tail_contains@3244": "Encapsulated Accessors",
         "tp_new_wrapper@10239": "Many-Argument Workhorses",
@@ -28031,7 +28031,7 @@
         "casfrom_Gscanstatus@1219": "Many-Argument Workhorses",
         "casgstatus@1281": "Many-Argument Workhorses",
         "castogscanstatus@1249": "Compute Cores",
-        "cgoBindM@2700": "Annotated / Decorated Methods",
+        "cgoBindM@2700": "Type Conversions",
         "checkIdleGCNoP@3947": "Many-Argument Workhorses",
         "checkRunqsNoP@3908": "Type Conversions",
         "checkTimersNoP@3930": "Type Conversions",
@@ -28126,7 +28126,7 @@
         "mexit@1990": "Many-Argument Workhorses",
         "mget@7243": "Type Conversions",
         "mgetSpecific@7260": "Type Conversions",
-        "mput@7230": "Annotated / Decorated Methods",
+        "mput@7230": "Type Conversions",
         "mspinning@3019": "State Mutators",
         "mstart0@1866": "Many-Argument Workhorses",
         "mstart1@1908": "Many-Argument Workhorses",
@@ -28495,7 +28495,7 @@
         "isCapDacOverrideSet@141": "Type Conversions",
         "isGroupMember@132": "Defensive Guards",
         "prlimit@1311": "Branch-Dense Kernels",
-        "ptracePeek@851": "Many-Argument Workhorses",
+        "ptracePeek@851": "Type Conversions",
         "ptracePoke@899": "Type Conversions",
         "rawSyscallNoError@102": "State Mutators",
         "rawVforkSyscall@103": "State Mutators",
@@ -28552,7 +28552,7 @@
         "InterfaceData@1624": "Type Conversions",
         "IsNil@1643": "Type Conversions",
         "IsValid@1668": "Parameter Forwarders",
-        "IsZero@1674": "Many-Argument Workhorses",
+        "IsZero@1674": "Type Conversions",
         "Kind@1855": "Parameter Forwarders",
         "Len@1861": "Type Conversions",
         "MakeChan@3111": "Type Conversions",
@@ -28593,7 +28593,7 @@
         "TryRecv@2474": "Parameter Forwarders",
         "TrySend@2484": "Parameter Forwarders",
         "Type@2491": "Type Conversions",
-        "TypeAssert@1529": "Many-Argument Workhorses",
+        "TypeAssert@1529": "Type Conversions",
         "Uint@2553": "Type Conversions",
         "UnsafeAddr@2582": "Type Conversions",
         "UnsafePointer@2608": "Type Conversions",
@@ -35175,14 +35175,14 @@
         "deserialize@48": "Test Methods",
         "serialize@33": "Generic / Templated Code",
         "serialize@54": "Test Methods",
-        "setUp@39": "Annotated / Decorated Methods"
+        "setUp@39": "Test Methods"
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": {
         "deserialize@25": "Generic / Templated Code",
         "deserialize@41": "Test Methods",
         "serialize@26": "Generic / Templated Code",
         "serialize@47": "Test Methods",
-        "setUp@32": "Annotated / Decorated Methods"
+        "setUp@32": "Test Methods"
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": {
         "deserialize@33": "Generic / Templated Code",
@@ -35191,7 +35191,7 @@
         "serialize@36": "Generic / Templated Code",
         "serialize@50": "C Struct Operations",
         "serialize@80": "Test Methods",
-        "setUp@63": "Annotated / Decorated Methods"
+        "setUp@63": "Test Methods"
       },
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": {
         "deserialize@33": "Generic / Templated Code",
@@ -35200,7 +35200,7 @@
         "serialize@36": "Generic / Templated Code",
         "serialize@50": "C Struct Operations",
         "serialize@80": "Test Methods",
-        "setUp@63": "Annotated / Decorated Methods"
+        "setUp@63": "Test Methods"
       },
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": {
         "create@18": "Generic / Templated Code"
@@ -35325,7 +35325,7 @@
         "fun@45": "Test Methods"
       },
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": {
-        "cleanUp@41": "Annotated / Decorated Methods",
+        "cleanUp@41": "Test Methods",
         "fun@46": "Test Methods",
         "fun@56": "Test Methods",
         "fun@64": "Test Methods",
@@ -35403,7 +35403,7 @@
         "fun@58": "Test Methods",
         "fun@67": "Test Methods",
         "fun@78": "Test Methods",
-        "setup@53": "Annotated / Decorated Methods"
+        "setup@53": "Test Methods"
       },
       "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": {
         "customJsonBean@78": "Test Methods",
@@ -41968,7 +41968,7 @@
         "setResourceTracking@179": "Parameter Forwarders",
         "setResources@335": "Compute Cores",
         "shareService@1769": "Branch-Dense Kernels",
-        "willBeAvailable@1614": "Defensive Guards"
+        "willBeAvailable@1614": "Many-Argument Workhorses"
       },
       "php/symfony/EventDispatcher.php": {
         "__construct@38": "Compute Cores",
@@ -47815,7 +47815,7 @@
       },
       "r/dplyr_package/arrange.R": {
         "arrange.data.frame@88": "Compute Cores",
-        "arrange@82": "Generic / Templated Code",
+        "arrange@82": "Parameter Forwarders",
         "arrange_rows@101": "Many-Argument Workhorses",
         "dplyr_order_legacy@235": "Compute Cores",
         "dplyr_proxy_order_legacy@247": "Many-Argument Workhorses",
@@ -47892,7 +47892,7 @@
       },
       "r/dplyr_package/colwise-group-by.R": {
         ".group_by_static_drop@136": "Compute Cores",
-        "group_by_all@52": "Many-Argument Workhorses",
+        "group_by_all@52": "Compute Cores",
         "group_by_at@75": "Many-Argument Workhorses",
         "group_by_if@101": "Many-Argument Workhorses"
       },
@@ -47961,21 +47961,21 @@
         "as_bytes.character@88": "Parameter Forwarders",
         "as_bytes.numeric@92": "Parameter Forwarders",
         "as_bytes.rlib_bytes@84": "Parameter Forwarders",
-        "as_bytes@80": "Generic / Templated Code",
+        "as_bytes@80": "Parameter Forwarders",
         "auto_name_seq@172": "Compute Cores",
         "bytes2@36": "Parameter Forwarders",
         "bytes_cast@50": "Type Conversions",
         "captures@133": "Defensive Guards",
         "format.rlib_bytes@186": "Parameter Forwarders",
         "is_reg_match@158": "Defensive Guards",
-        "max.rlib_bytes@224": "Generic / Templated Code",
-        "min.rlib_bytes@219": "Generic / Templated Code",
+        "max.rlib_bytes@224": "Parameter Forwarders",
+        "min.rlib_bytes@219": "Parameter Forwarders",
         "new_bytes@44": "Defensive Guards",
         "parse_bytes@105": "Defensive Guards",
         "pillar_shaft.rlib_bytes@264": "Parameter Forwarders",
         "print.rlib_bytes@195": "Defensive Guards",
         "scale_type.rlib_bytes@270": "Parameter Forwarders",
-        "sum.rlib_bytes@214": "Generic / Templated Code",
+        "sum.rlib_bytes@214": "Parameter Forwarders",
         "type_sum.rlib_bytes@267": "Parameter Forwarders"
       },
       "r/rlang_package/c-lib.R": {
@@ -48166,11 +48166,11 @@
         "can_format@428": "Defensive Guards",
         "cnd_backtrace_on_error@117": "Parameter Forwarders",
         "cnd_body.default@186": "Parameter Forwarders",
-        "cnd_body@178": "Generic / Templated Code",
+        "cnd_body@178": "Compute Cores",
         "cnd_footer.default@200": "Parameter Forwarders",
-        "cnd_footer@192": "Generic / Templated Code",
+        "cnd_footer@192": "Compute Cores",
         "cnd_header.default@172": "Parameter Forwarders",
-        "cnd_header@164": "Generic / Templated Code",
+        "cnd_header@164": "Compute Cores",
         "cnd_message@61": "Many-Argument Workhorses",
         "cnd_message_format@121": "Many-Argument Workhorses",
         "cnd_message_format_prefixed@224": "Many-Argument Workhorses",
@@ -48804,7 +48804,7 @@
         "derive_event@528": "Annotated / Decorated Methods",
         "derive_from_template@782": "Annotated / Decorated Methods",
         "derive_from_world@723": "Callbacks & Closures",
-        "derive_map_entities@211": "Generic / Templated Code",
+        "derive_map_entities@211": "Type Conversions",
         "derive_message@552": "Annotated / Decorated Methods",
         "derive_query_data@486": "Annotated / Decorated Methods",
         "derive_query_filter@492": "Annotated / Decorated Methods",
@@ -48970,7 +48970,7 @@
         "get_resource_ref@2219": "Generic / Templated Code",
         "id@197": "Annotated / Decorated Methods",
         "increment_change_tick@3076": "Annotated / Decorated Methods",
-        "init_non_send@1944": "Callbacks & Closures",
+        "init_non_send@1944": "Generic / Templated Code",
         "init_non_send_does_not_overwrite@4256": "Test Methods",
         "init_non_send_resource@1928": "Generic / Templated Code",
         "init_resource@1891": "Annotated / Decorated Methods",
@@ -49055,7 +49055,7 @@
         "spawn_batch@1338": "Generic / Templated Code",
         "spawn_empty@1305": "Generic / Templated Code",
         "spawn_empty_at@1159": "Generic / Templated Code",
-        "spawn_empty_at_unchecked@1178": "Encapsulated Accessors",
+        "spawn_empty_at_unchecked@1178": "Generic / Templated Code",
         "spawn_empty_at_with_caller@1164": "Generic / Templated Code",
         "spawn_empty_bundle@4406": "Test Methods",
         "spawn_empty_with_caller@1310": "Generic / Templated Code",
@@ -49712,14 +49712,14 @@
         "clone@388": "State Mutators",
         "cmp_assuming_same_buffer@428": "Encapsulated Accessors",
         "create@134": "Defensive Guards",
-        "empty@112": "C Struct Operations",
+        "empty@112": "Compute Cores",
         "entry@154": "State Mutators",
         "eof@185": "State Mutators",
         "eq@396": "State Mutators",
         "group@242": "Defensive Guards",
         "ident@192": "Generic / Templated Code",
         "ignore_none@173": "Defensive Guards",
-        "lifetime@224": "Compute Cores",
+        "lifetime@224": "Generic / Templated Code",
         "literal@214": "Generic / Templated Code",
         "new2@74": "Type Conversions",
         "new@66": "Annotated / Decorated Methods",
@@ -49731,7 +49731,7 @@
         "same_buffer@415": "Encapsulated Accessors",
         "same_scope@411": "Encapsulated Accessors",
         "scope_delimiter@374": "Encapsulated Accessors",
-        "skip@353": "Encapsulated Accessors",
+        "skip@353": "Generic / Templated Code",
         "span@322": "Defensive Guards",
         "start_of_buffer@419": "State Mutators",
         "token_stream@290": "Defensive Guards",
@@ -49757,7 +49757,7 @@
         "eq@243": "State Mutators",
         "fmt@228": "Parameter Forwarders",
         "hash@249": "Parameter Forwarders",
-        "parse@147": "Defensive Guards",
+        "parse@147": "Callbacks & Closures",
         "peek@133": "Defensive Guards",
         "to_tokens@180": "Parameter Forwarders"
       },
@@ -50701,10 +50701,10 @@
         "vi64x2_from_f64x2_u@4326": "Callbacks & Closures",
         "vinsertf32@4804": "Generic / Templated Code",
         "vinsertf64@4819": "Generic / Templated Code",
-        "vinsertx16@4759": "Generic / Templated Code",
+        "vinsertx16@4759": "Type Conversions",
         "vinsertx32@4774": "Generic / Templated Code",
         "vinsertx64@4789": "Generic / Templated Code",
-        "vinsertx8@4744": "Generic / Templated Code",
+        "vinsertx8@4744": "Type Conversions",
         "vload128le_g32@3131": "Generic / Templated Code",
         "vload128le_o32@3093": "Generic / Templated Code",
         "vload128le_z@3112": "Generic / Templated Code",
@@ -50895,10 +50895,10 @@
         "xdiv64_u@2195": "Generic / Templated Code",
         "xeq32@1957": "Generic / Templated Code",
         "xeq64@1915": "Generic / Templated Code",
-        "xextractv16x8@4709": "Generic / Templated Code",
+        "xextractv16x8@4709": "Type Conversions",
         "xextractv32x4@4716": "Generic / Templated Code",
         "xextractv64x2@4723": "Generic / Templated Code",
-        "xextractv8x16@4702": "Generic / Templated Code",
+        "xextractv8x16@4702": "Type Conversions",
         "xjump@1432": "Generic / Templated Code",
         "xload16be_s32_o32@2924": "Generic / Templated Code",
         "xload16be_u32_o32@2918": "Generic / Templated Code",
@@ -54927,7 +54927,7 @@
         "init@17": "Many-Argument Workhorses"
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": {
-        "describe@19": "Defensive Guards",
+        "describe@19": "Type Conversions",
         "encode@37": "Defensive Guards"
       },
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": {
@@ -56821,7 +56821,7 @@
         "traverseReadonlyNonEmptyArrayWithIndexSeq@1624": "Callbacks & Closures",
         "traverseSeqArray@1702": "Generic / Templated Code",
         "tryCatch@249": "Generic / Templated Code",
-        "tryCatchK@265": "Callbacks & Closures"
+        "tryCatchK@265": "Generic / Templated Code"
       },
       "typescript/fp-ts/pipeable.ts": {
         "alt@532": "Generic / Templated Code",
@@ -57268,7 +57268,7 @@
         "maskSelectors@865": "Callbacks & Closures",
         "name@935": "Parameter Forwarders",
         "next@1551": "Defensive Guards",
-        "nonStallingEvaluateInExistingContext@574": "Callbacks & Closures",
+        "nonStallingEvaluateInExistingContext@574": "Defensive Guards",
         "nonStallingRawEvaluateInExistingMainContext@565": "Callbacks & Closures",
         "onLifecycleEvent@506": "Compute Cores",
         "onWebSocketCreated@395": "State Mutators",

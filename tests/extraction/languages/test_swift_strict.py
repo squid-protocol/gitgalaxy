@@ -219,17 +219,12 @@ def test_swift_io_data_and_write_boundary_regression():
     assert pattern.search("let fm = FileManager.default")
 
 
-def test_swift_test_skip_empty_args_boundary_regression():
-    """
-    Regression test: `mock\\(`/`stub\\(`/`fake\\(`/`double\\(` all end on
-    `(`, so the shared trailing \\b only fired when a word char
-    immediately followed the paren -- true for most single-argument
-    calls, but never for the zero-argument form (`double()`).
-    """
+def test_swift_test_skip_is_not_a_test_double():
+    """#12170 (owner ruling 2026-12-26): a mock, stub, fake or double is not a skipped test."""
     pattern = SWIFT_RULES["test_skip"]
-    assert pattern.search("double()"), "the zero-argument double() form still didn't match"
-    assert pattern.search("mock(FooService.self)")
     assert pattern.search("XCTSkip")
+    for double in ("double()", "mock(FooService.self)", "stub()", "fake()"):
+        assert not pattern.search(double), double
 
 
 def test_swift_ambiguity_sweep_shared_literals_are_not_bugs():

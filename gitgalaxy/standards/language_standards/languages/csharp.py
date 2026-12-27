@@ -454,12 +454,19 @@ DEFINITION: dict[str, Any] = {
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Null-forgiving operator, dynamic, and unsafe bypasses.
-        "safety_bypasses": re.compile(r"!\.|\bnull!|#pragma\s+warning\s+disable|\.Result\b|\.Wait\(\)|\b(dynamic)\b"),
+        "safety_bypasses": re.compile(
+            r"!\.|\bnull!|#pragma\s+warning\s+disable|\.Result\b|\.Wait\(\)|\b(dynamic)\b"
+            r"|\bunsafe\b(?=\s*\{)|\bunsafe[ \t]+(?:static|class|struct|void|partial|delegate|\w+[ \t*]+\w+[ \t]*\()|\bMarshal\.(?:Read|Write|PtrTo|StructureTo|Copy)\w{0,30}|\bUnsafe\.(?:As|Add|Read|Write|AsRef|AsPointer)\w{0,20}|\bMemoryMarshal\.\w+"
+        ),
         # 8. danger (High-Risk Execution / System Calls)
         # Extreme tech debt/vulnerabilities. EXCLUDES TODO (debt) and Console (print).
         # #2878 contract C3: `goto` is a jump inside the unit and nobody's signal (as in c/go/perl).
+        # #12170: assemblies and native libraries loaded, scripts run, processes killed, stores wiped.
         "high_risk_execution": re.compile(
-            r"\b(?:Thread\.Abort|Process\.Start|Environment\.FailFast|Environment\.Exit)\b"
+            r"\b(?:Thread\.Abort|Process\.Start|Environment\.FailFast|Environment\.Exit|Application\.Exit)\b|(?:[pP]roc|[pP]rocess)\.(?:Start|Kill|CloseMainWindow)[ \t]*\(|Process\.Kill[ \t]*\("
+            r"|\bAssembly\.(?:Load|LoadFrom|LoadFile|UnsafeLoadFrom)[ \t]*\(|\.(?:LoadFromAssembly(?:Path|Name)|LoadFromStream)[ \t]*\(|\bMarshal\.GetDelegateForFunctionPointer\b|\bNativeLibrary\.(?:Load|TryLoad)[ \t]*\("
+            r"|(?<!extern IntPtr )\bLoadLibrary(?:Ex)?[AW]?[ \t]*\(|\bCSharpScript\.\w{1,20}[ \t]*(?:<[^<>()\n]{0,60}>)?[ \t]*\(|\.CompileAssemblyFrom\w{1,12}[ \t]*\("
+            r"|\.Flush(?:AllDatabases|Database)(?:Async)?[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
         # #8863: `Path.` (GetFileName / Combine / GetExtension) is string arithmetic on a path, not data crossing the runtime
@@ -579,7 +586,12 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(async|await|Task|ValueTask|Thread|Parallel|SemaphoreSlim|Mutex|Channel|IAsyncEnumerable|Interlocked)\b"
+            # #12170: starting, scheduling or awaiting work, not the type names `Task` / `Thread` / `Channel`. `SemaphoreSlim`,
+            # `Mutex` and `Interlocked` are `sync_locks`'.
+            r"\b(?:async|await)\b|\bTask\.(?:Run|Factory|WhenAll|WhenAny|WhenEach|WaitAll|WaitAny)\b"
+            r"|\bnew[ \t]+(?:[\w.]{1,60}\.)?(?:Thread|Timer|PeriodicTimer|BackgroundWorker|Task(?:<[^<>\n]{1,80}>)?)[ \t]*\("
+            r"|\bParallel\.(?:For|ForEach|ForEachAsync|Invoke)\b|\bThreadPool\.\w{0,10}QueueUserWorkItem\b"
+            r"|\.(?:AsParallel|ContinueWith|BeginInvoke)[ \t]*\(|(?:(?:[tT]hread|[wW]orker)\w{0,20}|\b(?:t|th|thr)\d?)\.(?:Start|Join)[ \t]*\([ \t]*\)|(?:[tT]asks?\w{0,20}|\bt\d?)\.Wait[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework (UI / View Components)
         "ui_framework": re.compile(
@@ -642,8 +654,13 @@ DEFINITION: dict[str, Any] = {
         "scientific": re.compile(r"\b(Math\.|MathF\.|Vector[234]|Matrix4x4|Random|Complex|Tensor|TensorPrimitives)\b"),
         # 23. reflection_metaprogramming (Metaprogramming: macros, reflection, goto)
         # Reflection and dynamic Emit. A `using` import and a bare `Emit` name are not a call (#8862).
+        # #12170: calls, not a type name; `Marshal.` moved to `safety_bypasses` (owner ruling 2026-12-26).
         "reflection_metaprogramming": re.compile(
-            r"\b((?<!using )System\.Reflection|DllImport|LibraryImport|MethodInfo|Activator|Marshal\.|ILGenerator)\b|\.Emit\("
+            r"\b(?:DllImport|LibraryImport)\b|\bActivator\.\w|\bnew[ \t]+DynamicMethod\b|\.Emit(?:Call)?\(|\.GetILGenerator\(|\.Define(?:Method|Type|Field|Property|Constructor|Dynamic\w{1,10}|EnumBuilder)\w{0,10}[ \t]*\("
+            r"|\bAssembly\.Get(?:ExecutingAssembly|EntryAssembly|CallingAssembly|Assembly|Types?|ExportedTypes|ReferencedAssemblies|CustomAttributes?)[ \t]*\(|\.(?:GetType|GetMethods?|GetProperties|GetFields?|GetConstructors?|GetInterfaces?|GetCustomAttributes?|GetGenericArguments|GetGenericTypeDefinition|GetRuntime\w{1,12}"
+            r"|MakeGenericType|MakeGenericMethod|IsAssignableFrom|IsSubclassOf|IsInstanceOfType|CreateDelegate|InvokeMember|IsDefined)[ \t]*(?:<[^<>()\n]{1,60}>)?[ \t]*\("
+            r"|(?:\b\w{0,30}[tT]ype|typeof\([^()\n]{1,60}\)|GetType\(\))\??\.(?:GetProperty|GetMembers?)[ \t]*\(|\.GetTypeInfo\(\)|\b\w{0,30}(?:[mM]ethod|[cC]tor|[cC]onstructor|MethodInfo|\bmi)\??\.Invoke[ \t]*\("
+            r"|\b\w{0,30}(?:[pP]rop|[pP]roperty|[fF]ield|Info|\bpi|\bfi)\??\.(?:Set|Get)Value[ \t]*\(|\bExpression\.[A-Z]\w{1,20}[ \t]*(?:<[^<>()\n]{1,60}>)?[ \t]*\("
         ),
         # 24. import (Dependency Inclusions)
         # #2875 contract C1: the alias directive `using Alias = Target.Namespace;` binds a
@@ -835,6 +852,8 @@ DEFINITION: dict[str, Any] = {
             r"|\b\w*(?:Click|Changed|Changing|Closed|Closing|Opened|Opening|Loaded|Unloaded|Event|Events|Completed"
             r"|Received|Raised|Exited|Started|Stopped|Failed|Tick|Pressed|Released|Updated|Created|Deleted"
             r"|Disposed|Connected|Disconnected|Activated|Deactivated|Shown|Hidden|Selected)\s*\+=\s*[A-Za-z_]"
+            + r"|(?:[tT]oken|\bct)\w{0,20}\.(?:Unsafe)?Register[ \t]*\(|\bPosixSignalRegistration\.Create[ \t]*\(|\bChangeToken\.OnChange\b"
+            r"|\.(?:Unhandled|FirstChance|UnobservedTask)Exception\s*\+=|\.(?:AddEventHandler|BasicConsume(?:Async)?|RegisterChangeCallback)[ \t]*\("
         ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX (real coverage gap): missing xUnit's `[Fact(Skip =
@@ -842,9 +861,11 @@ DEFINITION: dict[str, Any] = {
         # dominant real xUnit skip idiom (NUnit/MSTest use a standalone
         # `[Ignore]` attribute instead, which was already covered).
         "test_skip": re.compile(
-            r"\[(?:Ignore|Skipped|Explicit)[\](]|\[(?:Fact|Theory)\([^)]*Skip\s*=|test\.skip\(|\bmock\(|\bstub\(|\bSubstitute\.For"
+            r"\[(?:Ignore|Skipped|Explicit)[\](]|\[(?:Fact|Theory)\([^)]*Skip\s*=|test\.skip\("
             # #11121: NUnit / MSTest run-time skips and xUnit's Skip helper
             r"|\bAssert\.(?:Ignore|Inconclusive)[ \t]{0,20}\(|\bSkip\.(?:If|IfNot)[ \t]{0,20}\("
+            + r"|\bAssert\.Skip(?:When|Unless)?[ \t]{0,20}\(|\bAssume\.That[ \t]{0,20}\(|\[Platform\([^()\n]{0,200}\bExclude\b"
+            r"|\[Conditional(?:Fact|Theory|Class)\b|\[(?:SkipOn\w{0,30}|ActiveIssue)\("
         ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (C# Specifics) ---
         # auth_middleware (#3004): ASP.NET's [Authorize] attribute, the

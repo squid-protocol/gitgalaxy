@@ -752,7 +752,7 @@ DEFINITION: dict[str, Any] = {
         # leading \b could only fire when a word char immediately
         # preceded it -- never true for how annotations are actually
         # written. Never matched at all.
-        "test_skip": re.compile(r"@Ignore|\b(?:test\.skip|t\.Skip|xit|mock)\b", re.I),
+        "test_skip": re.compile(r"@Ignore|\b(?:test\.skip|t\.Skip|xit)\b", re.I),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Dart Specifics) ---
         # auth_middleware (#3004): Firebase/Google sign-in (flutter's dominant
         # auth surface) and JWT verification, instance-anchored.

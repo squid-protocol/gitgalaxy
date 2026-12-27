@@ -33,6 +33,9 @@ def _concurrency(lang: str, src: str) -> int:
         ("rust", "fn f(h: std::thread::JoinHandle<()>) { h.join().unwrap(); }"),
         ("csharp", "class A { void f(Thread t) { t.Join(); } }"),
         ("csharp", "class A { void f(Task t) { t.Wait(); } }"),
+        # #12170: by the receiver's name, the type being unread
+        ("kotlin", "fun f(t: Thread) { t.join() }"),
+        ("python", "def f(t):\n    t.join()\n"),
     ],
 )
 def test_untimed_join_or_wait_is_a_site(lang: str, src: str) -> None:
@@ -41,13 +44,3 @@ def test_untimed_join_or_wait_is_a_site(lang: str, src: str) -> None:
 
 def test_java_timed_join_is_not_a_site() -> None:
     assert _concurrency("java", "class A { void f(Thread t) throws Exception { t.join(50); } }") == 0
-
-
-@pytest.mark.xfail(strict=True, reason="open (#10894 sibling gap): Kotlin `Thread.join()` on a declared Thread")
-def test_kotlin_thread_join_open() -> None:
-    assert _concurrency("kotlin", "fun f(t: Thread) { t.join() }") >= 1
-
-
-@pytest.mark.xfail(strict=True, reason="open (#10894 sibling gap): Python `t.join()` on a parameter (type unknown)")
-def test_python_join_on_untyped_parameter_open() -> None:
-    assert _concurrency("python", "def f(t):\n    t.join()\n") >= 1

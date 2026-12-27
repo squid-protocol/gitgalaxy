@@ -72,7 +72,7 @@ _JS_SIMPLE_CASES = [
     ("immutability_locks", "const x = Object.freeze({});", "let x = freeze({});"),
     ("cleanup", "resource.dispose();", "let disposed = true;"),
     ("encapsulation", "class Foo { #secret; }", "class Foo { secret; }"),
-    ("listeners", "el.addEventListener('click', fn);", "el.onclick = fn;"),
+    ("listeners", "el.addEventListener('click', fn);", "el.onclick = null;"),  # #12170: `= fn` is a site
     ("test_skip", "test.skip('not ready', () => {});", "let skipped = true;"),
     ("serialization_parsing", "JSON.parse(raw);", "let parsed = true;"),
     ("regex_execution", "str.match(/foo/);", "let matched = true;"),

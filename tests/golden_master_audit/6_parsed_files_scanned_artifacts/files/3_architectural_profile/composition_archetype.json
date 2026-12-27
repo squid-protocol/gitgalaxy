@@ -1750,7 +1750,7 @@
       "go/core/proc.go": "Large Core Modules",
       "go/core/server.go": "Large Core Modules",
       "go/core/syscall_linux.go": "Large Core Modules",
-      "go/core/value.go": "Large Core Modules"
+      "go/core/value.go": "Type Conversions Files"
     },
     "go/go_runtime_rand": {
       "go/go_runtime_rand/rand.go": "Annotated / Decorated Methods Files"
@@ -2691,10 +2691,10 @@
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": "Annotated / Decorated Methods Files",
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": "Parameter Forwarders Files",
       "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": "Generic / Templated Code Files",
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": "Generic / Templated Code Files",
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": "Generic / Templated Code Files",
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": "Large Core Modules",
-      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": "Large Core Modules",
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": "Test Methods Files",
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": "Test Methods Files",
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": "Test Methods Files",
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": "Test Methods Files",
       "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": "Data / Markup / Trivial",
       "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": "Large Core Modules",
       "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": "Large Core Modules",
@@ -3927,7 +3927,7 @@
       "r/dplyr_package/colwise-distinct.R": "Compute Cores Files",
       "r/dplyr_package/colwise-filter.R": "Large Core Modules",
       "r/dplyr_package/colwise-funs.R": "Large Core Modules",
-      "r/dplyr_package/colwise-group-by.R": "Many-Argument Workhorses Files",
+      "r/dplyr_package/colwise-group-by.R": "Compute Cores Files",
       "r/dplyr_package/colwise-mutate.R": "Large Core Modules"
     },
     "r/rlang_package": {
@@ -3936,7 +3936,7 @@
       "r/rlang_package/aaa.R": "Compute Cores Files",
       "r/rlang_package/arg.R": "Large Core Modules",
       "r/rlang_package/attr.R": "Large Core Modules",
-      "r/rlang_package/bytes.R": "Large Core Modules",
+      "r/rlang_package/bytes.R": "Parameter Forwarders Files",
       "r/rlang_package/c-lib.R": "Parameter Forwarders Files",
       "r/rlang_package/call.R": "Large Core Modules",
       "r/rlang_package/cnd-abort.R": "Large Core Modules",
@@ -4697,7 +4697,7 @@
       "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": "Defensive Guards Files",
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": "Large Core Modules",
       "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": "Many-Argument Workhorses Files",
-      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": "Defensive Guards Files",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": "Type Conversions Files",
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": "Defensive Guards Files",
       "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": "Large Core Modules",
       "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": "Callbacks & Closures Files",

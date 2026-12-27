@@ -199,7 +199,7 @@ def test_rust_macro_invocation_boundary_regression():
     assert RUST_RULES["high_risk_execution"].search("process::exit(1)")
     assert RUST_RULES["test"].search("#[test]")
     assert RUST_RULES["globals"].search("static mut X: u32 = 5;")
-    assert RUST_RULES["reflection_metaprogramming"].search("std::mem::transmute(x)")
+    assert RUST_RULES["safety_bypasses"].search("std::mem::transmute(x)")  # #12170: raw memory
     assert RUST_RULES["macros"].search("#[proc_macro]")
     assert RUST_RULES["inline_asm"].search('core::arch::asm!("nop")')
     assert RUST_RULES["telemetry"].search("#[instrument]")

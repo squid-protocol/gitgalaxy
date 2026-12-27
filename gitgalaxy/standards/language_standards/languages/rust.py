@@ -467,7 +467,10 @@ DEFINITION: dict[str, Any] = {
         ),
         # 7. safety_bypasses (Unsafe Constructs: sprintf/strcpy/void*/any, unchecked casts)
         # Actively bypasses type safety (unwraps and forced expectations).
-        "safety_bypasses": re.compile(r"\b(unwrap|expect|unwrap_err|unwrap_unchecked)\b"),
+        "safety_bypasses": re.compile(
+            r"\b(unwrap|expect|unwrap_err|unwrap_unchecked)\b"
+            r"|\bunsafe\b(?=[ \t\n]*(?:\{|impl\b))|\btransmute(?:_copy)?\b(?=[ \t]*(?:::<|\())|\bfrom_raw_parts(?:_mut)?[ \t]*\(|\b(?:unreachable_unchecked|from_utf8_unchecked|get_unchecked(?:_mut)?|assume_init)[ \t]*\("
+        ),
         # 8. danger (High-Risk Execution / System Calls)
         # Process-killing commands. EXCLUDES TODO (debt) and println! (print_hits).
         # BUG FIX: `panic!`/`todo!`/`unimplemented!` shared a trailing `\b`
@@ -479,6 +482,8 @@ DEFINITION: dict[str, Any] = {
         # #2878 contract C1: unreachable! aborts like panic!; Command::new spawns (C1b).
         "high_risk_execution": re.compile(
             r"panic!|todo!|unimplemented!|unreachable!|\b(?:process::(?:exit|abort)|abort|Command::new)\b"
+            r"|\blibc::(?:kill|raise|_?exit|abort|fork|exec[lv][pe]{0,2}|system|dlopen|syscall|ptrace)[ \t]*\(|\b(?:mprotect|mmap)[ \t]*\([^;{}]{0,200}?PROT_EXEC|\bCommandExt::exec\b|\.exec\(\)"
+            r"|\b(?:libloading::)?Library::(?:new|open)[ \t]*\(|\b(?:signal|nix::sys::signal)::(?:kill|raise)[ \t]*\(|(?:[cC]hild|[pP]roc(?:ess)?)\w{0,20}\.(?:start_)?kill[ \t]*\("
         ),
         # 9. io (I/O & Network Boundaries)
         "io": re.compile(
@@ -546,7 +551,11 @@ DEFINITION: dict[str, Any] = {
         # --- PHASE 3: ARCHITECTURE & DOMAIN SENSORS ---
         # 15. concurrency (Asynchronous Execution)
         "concurrency": re.compile(
-            r"\b(async|await|std::thread|spawn|tokio::spawn|mpsc::|async_trait|Future|Stream|Send|Sync)\b"
+            # #12170: starting, scheduling or awaiting work. `Send`, `Sync`, `Future` and `Stream` are bounds and types, and
+            # `Command::spawn()` (no argument) starts a program, not a task.
+            r"\basync\b|\.await\b|\bspawn(?:_blocking|_local|_scoped)?[ \t]*\((?!\s{0,40}\))|\bblock_on[ \t]*\(|\bthread::scope[ \t]*\("
+            r"|\b(?:join|try_join|select)![ \t]*[({]|\brayon::(?:join|scope)[ \t]*\(|\.(?:into_)?par_\w{1,30}[ \t]*\("
+            r"|\btime::(?:interval|interval_at)[ \t]*\(|\.join[ \t]*\([ \t]*\)"
         ),
         # 16. ui_framework (UI / View Components)
         # BUG FIX: `html!`/`rsx!`/`view!` shared a trailing `\b` with
@@ -602,7 +611,11 @@ DEFINITION: dict[str, Any] = {
         # BUG FIX: `macro_rules!` shared a trailing `\b` with word-ending
         # siblings, but ends in `!` -- always followed by whitespace/`{`
         # in real usage (`macro_rules! foo { ... }`), never a word char.
-        "reflection_metaprogramming": re.compile(r"macro_rules!|\b(?:std::mem::transmute|Pin::|UnsafeCell)\b"),
+        # #12170: `transmute` moved to `safety_bypasses` (owner ruling 2026-12-26); `Pin` and `UnsafeCell` are types.
+        "reflection_metaprogramming": re.compile(
+            r"macro_rules!|\b(?:quote|quote_spanned|parse_quote|parse_macro_input|format_ident|stringify|module_path)!|#\[proc_macro(?:_derive|_attribute)?\b"
+            r"|\bTypeId::of\b|\btype_name(?:_of_val)?[ \t]*(?:::<|\()|\.type_id\(\)"
+        ),
         # 24. import (Dependency Inclusions)
         # `use\s[^;]+;`: `\s+[^;]+` read the same blanks twice (`\s` is in `[^;]`), quadratic (#3641)
         "import": re.compile(r"\b(?:pub[ \t]+)?use\s[^;]+;", re.M),
@@ -794,10 +807,17 @@ DEFINITION: dict[str, Any] = {
         # #9471: `pub(in path)` is the fourth restricted form (Rust reference, Visibility and privacy).
         "encapsulation": re.compile(r"\bpub\((?:crate|super|self|in[ \t]+[\w:]+)\)"),
         # 48. listeners (Event Listeners / Observers)
-        "listeners": re.compile(r"\.subscribe\(|\.on\(|addEventListener"),
+        "listeners": re.compile(
+            r"\.subscribe\(|\.on\(|addEventListener"
+            + r"|\bpanic::set_hook[ \t]*\(|\bsignal::(?:unix::signal|ctrl_c)[ \t]*\(|\bctrlc::set_handler[ \t]*\(|\bSignals::new[ \t]*\("
+            r"|\bflag::register[ \t]*\(|\.psubscribe[ \t]*\(|\.basic_consume[ \t]*\(|\.watch[ \t]*\([^;{}\n]{0,200}\bRecursiveMode::"
+            r"|\badd_event_listener\w{0,60}[ \t]*\("
+        ),
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # #11121: `#[ignore = "reason"]` is the same attribute with its reason
-        "test_skip": re.compile(r"#\[ignore(?:\]|[ \t]{0,20}=)|test\.skip\(|mock\(|fake\("),
+        "test_skip": re.compile(
+            r"#\[ignore(?:\]|[ \t]{0,20}=)|test\.skip\(" + r"|#\[cfg_attr\([^\[\]\n]{0,200},[ \t]*ignore\b"
+        ),
         # --- PHASE 3: HYBRID DOMAIN SENSORS (Rust Specifics) ---
         # auth_middleware (#3004): the credential-verification crates (bcrypt,
         # argon2), JWT decoding (signature validation), actix's extractor

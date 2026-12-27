@@ -408,6 +408,6 @@ DEFINITION: dict[str, Any] = {
         # 49. test_skip (Bypassed Tests / Ignored Specs)
         # BUG FIX: `@SuppressWarnings` is `@`-prefixed -- same
         # leading-\b bug as safety_bypasses above.
-        "test_skip": re.compile(r"\b(?:StubProvider|Test\.setMock)\b|@SuppressWarnings", re.I),
+        "test_skip": re.compile(r"@SuppressWarnings", re.I),
     },
 }

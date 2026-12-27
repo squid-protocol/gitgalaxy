@@ -685,8 +685,9 @@ DEFINITION: dict[str, Any] = {
         # System.Collections.Generic.List<string>;` -- the primary real-world reason alias
         # directives exist, to shorten long generics), and the required trailing `;` check
         # failed on the unconsumed `<...>` without it.
+        # #10715: a statement also starts after the `;` or `}` that ends the one before it on the same line. Or after a namespace `{`.
         "_dependency_capture": re.compile(
-            r"^[ \t]*(?:global[ \t\n]+)?using[ \t\n]+(?:static[ \t\n]+|(?:unsafe[ \t\n]+)?@?[\w]+[ \t\n]*=[ \t\n]*)?(?:unsafe[ \t\n]+)?(?:global[ \t\n]*::[ \t\n]*)?(@?[\w]+(?:[ \t\n]*\.[ \t\n]*@?[\w]+)*)(?:[ \t\n]*<(?:[^<>]|<[^<>]{0,200}>){0,200}>)?[ \t\n]*;",
+            r"(?:^|(?<=[;{}]))[ \t]*(?:global[ \t\n]+)?using[ \t\n]+(?:static[ \t\n]+|(?:unsafe[ \t\n]+)?@?[\w]+[ \t\n]*=[ \t\n]*)?(?:unsafe[ \t\n]+)?(?:global[ \t\n]*::[ \t\n]*)?(@?[\w]+(?:[ \t\n]*\.[ \t\n]*@?[\w]+)*)(?:[ \t\n]*<(?:[^<>]|<[^<>]{0,200}>){0,200}>)?[ \t\n]*;",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)

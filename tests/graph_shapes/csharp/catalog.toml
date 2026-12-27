@@ -91,6 +91,43 @@ expect = []
 "Util/Helper.cs" = "namespace Util\n{\n    public class Helper\n    {\n        public static int Run() { return 1; }\n        public int Inst() { return 2; }\n    }\n}\n"
 
 [[case]]
+id = "IMP-CS-009"
+kind = "import"
+title = "two using directives on one line"
+shape = "import:using+static"
+status = "supported"
+expect = ["Main.cs -> Demo/A/One.cs", "Main.cs -> Demo/B/Two.cs"]
+[case.files]
+"Main.cs" = '''
+using static Demo.A.One; using static Demo.B.Two;
+public class Main { One a; Two b; }
+'''
+"Demo/A/One.cs" = '''
+namespace Demo.A { public class One {} }
+'''
+"Demo/B/Two.cs" = '''
+namespace Demo.B { public class Two {} }
+'''
+
+[[case]]
+id = "IMP-CS-010"
+kind = "import"
+title = "using text after a semicolon in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"Main.cs" = '''
+public class Main { string s = "x; using static Demo.A.One;"; }
+'''
+"Demo/A/One.cs" = '''
+namespace Demo.A { public class One {} }
+'''
+"Demo/B/Two.cs" = '''
+namespace Demo.B { public class Two {} }
+'''
+
+[[case]]
 id = "CALL-CS-001"
 kind = "call"
 title = "unqualified call of a method in the same class"

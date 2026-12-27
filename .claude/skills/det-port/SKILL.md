@@ -368,8 +368,8 @@ A translator fix is never a hand edit of a port.
 - `equivalence.py run` on a case with no committed port compares an empty skeleton and reports false differences: use
   `det_port.py run CASE --work DIR` (#11730, #11881).
 - `det_port.py check` and `run` translate typed groups by default (#10822), in dispatch style: a change that shows
-  only in structured style needs `check --style structured` and `run CASES --style structured`. `check` exits 1 when ports move: read its `re-prove:` line
-  (#11803, #11861, #11908, #12028).
+  only in structured style needs `check --style structured` and `run CASES --style structured`. `check` exits 1 when
+  ports move: read its `re-prove:` line (#11803, #11861, #11908, #12028, #12270).
 - Any edit to a case directory stales its `det_sweep_coverage/<case>.json`: refresh it in the same commit. For a Db2 case:
   `proof_sweep.py --det-only --db2-only --cases CASE --no-ratchet --skip-ledger-check --work DIR`, then
   `det_coverage_ledger.py update DIR` (#12083).

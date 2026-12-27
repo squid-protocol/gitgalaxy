@@ -3886,7 +3886,7 @@ def _resolve_call_return_type(
 
     def _temporary(seg: str) -> tuple[list[str], set[str] | None] | None:
         """#9328: a C++ `T(a)` / `T{a}` segment that no function answers constructs a repo class `T`."""
-        if lang != "cpp" or segments[0] == "std" or not seg.endswith("()"):
+        if lang not in ("cpp", "csharp") or segments[0] == "std" or not seg.endswith("()"):
             return None
         name = seg[:-2]
         bkt = index.get((group, _key(name, lang)))

@@ -80,8 +80,13 @@ A cell is red when the weaker of recall and precision is under 0.8 on at least 1
   changing a rule (#11854).
 - `tests/family_validity_baseline.json` is written with `indent=1, sort_keys=True`; another indent reflows the whole file
   (#11854).
-- lua's freeze reading lives in `BOracle` (`family_oracle_specs_b.py`) with its own `count()`: adding it to
-  `_FREEZE_LANGS` in `family_oracle_ts.py` alone does nothing (#12101).
+- `OracleA` (`family_oracle_specs_a.py`: C#, Kotlin, Swift, Scala) and `BOracle` (`family_oracle_specs_b.py`: PHP, Ruby,
+  Lua, shell) have their own `count()` that never calls `TreeSitterOracle.count`: a new tree-sitter family needs a hook in
+  each, and C# also its family row in `OracleA.__init__`. Adding lua to `_FREEZE_LANGS` in `family_oracle_ts.py` alone
+  does nothing (#12101, #12273).
+- Test parser oracles in a scratch venv installed from `ci/requirements/treesitter.txt`: an older local
+  `tree-sitter-language-pack` has a different Java grammar from CI's pin, and a venv with no pack silently skips those
+  tests (#12273).
 
 ## Report back
 Per cell: before and after (recall / precision, functions), the cause class, and what you left. Plus CPU, rosetta, bless

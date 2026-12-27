@@ -40,6 +40,8 @@ _SECTION_OPS = frozenset({"CSECT", "RSECT", "START", "DFHEIENT"})
 _ACCESS_METHOD = frozenset({"OPEN", "GET", "PUT", "READ", "WRITE", "CHECK", "POINT"})
 _CALL_TARGETS = ("ASMTDLI", "AIBTDLI", "CEETDLI")
 _PRINT_OPS = frozenset({"WTO", "WTOR"})
+# state_mutation: the instructions that read a storage operand and write the result back (z/Architecture Principles of Operation)
+_STORAGE_UPDATE_OPS = frozenset({"OI", "OIY", "NI", "NIY", "XI", "XIY", "OC", "NC", "XC", "AP", "SP", "MP", "DP"})
 _CAST_OPS = frozenset(
     {"CVB", "CVBY", "CVBG", "CVD", "CVDY", "CVDG", "PACK", "UNPK", "PKA", "PKU", "UNPKA", "UNPKU"}
 )  # fmt: skip
@@ -71,6 +73,12 @@ FAMILIES: tuple[Family, ...] = (
         "explicit_casts",
     ),
     Family("state_bailout_hits", "bailout", "ABEND and EXEC CICS ABEND", "panics_and_aborts"),
+    Family(
+        "state_flux",
+        "mutation",
+        "storage updated in place: OI / NI / XI (and their Y forms), OC / NC / XC, AP / SP / MP / DP (not a plain store: ST, MVC, MVI, ZAP)",
+        "state_mutation",
+    ),
 )
 
 
@@ -169,6 +177,8 @@ class HlasmOracle:
                 add("cast", op)
             elif op == "ABEND":
                 add("bailout", "ABEND")
+            elif op in _STORAGE_UPDATE_OPS and operands:
+                add("mutation", op)
         return n, tokens
 
 

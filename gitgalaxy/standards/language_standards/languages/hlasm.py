@@ -539,14 +539,15 @@ DEFINITION: dict[str, Any] = {
         ),
         # state_mutation (#2765 fallback family, assembly.py's ruling): a
         # READ-MODIFY-WRITE mnemonic in instruction position -- the immediate
-        # bit-twiddles OI/NI/XI (the flag-byte idiom), their storage-to-
+        # bit-twiddles OI/NI/XI (the flag-byte idiom) and their long-displacement
+        # forms OIY/NIY/XIY, their storage-to-
         # storage forms OC/NC/XC, and packed-decimal arithmetic into storage
         # (AP/SP/MP/DP). A plain store (ST/MVC/MVI) is assembler's every
         # second statement -- the language's declaration-and-assignment
         # baseline, not a re-assignment signal (the assembly.py precedent:
         # mov is structural, xchg/inc count).
         "state_mutation": re.compile(
-            _STMT + r"(?:OI|NI|XI|OC|NC|XC|AP|SP|MP|DP)" + _OPEND,
+            _STMT + r"(?:OIY?|NIY?|XIY?|OC|NC|XC|AP|SP|MP|DP)" + _OPEND,
             re.M | re.I,
         ),
         # dead_code: a `*` (or `.*`) comment line whose text is a real

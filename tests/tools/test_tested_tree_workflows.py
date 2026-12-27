@@ -26,7 +26,11 @@ GATED = [
 PUSH_ONLY: dict[str, str] = {}
 PR_ONLY = {"java-compile": {"tests/tools/mainframe_corpus.py"}}
 # PR + main-push workflows that are not gated: their push run does something the PR run never did
-NOT_GATED = {"generated-docs": "its push run publishes the rendered pages to `generated`; the PR run only renders"}
+NOT_GATED = {
+    "generated-docs": "its push run publishes the rendered pages to `generated`; the PR run only renders",
+    "likeness-ratchet": "#10917: the ratchet is exact, so the push run on main's merged tree is the check two PRs "
+    "that each passed alone can fail together; its path filters are narrow and a PR run is not proof for main",
+}
 
 
 def load(name):

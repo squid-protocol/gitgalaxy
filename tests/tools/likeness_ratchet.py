@@ -278,11 +278,11 @@ def markdown(res: dict) -> str:
         lines.append(f"| {s} | {metric} | {fmt(base, metric)} | {fmt(floor, metric)} | {fmt(now, metric)} | {mark} |")
     if res["regressions"]:
         lines += ["", "### Regressions (blocking)"] + [f"- {r}" for r in res["regressions"]]
-        lines += [
-            "",
+        fix_hint = (
             "Fix the change, or record why with `likeness_ratchet.py allow ... --issue N --why TEXT` (a reviewed edit "
-            "to tests/java_likeness_baseline.json).",
-        ]
+            "to tests/java_likeness_baseline.json)."
+        )
+        lines += ["", fix_hint]
     if res["warnings"]:
         shown = res["warnings"][:40]
         lines += ["", f"### Case warnings ({len(res['warnings'])}, not blocking)"] + [f"- {w}" for w in shown]

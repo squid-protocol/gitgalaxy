@@ -243,3 +243,181 @@ status = "supported"
 expect = []
 [case.files]
 "Main.cs" = "public class Main\n{\n    static void Helper() { }\n    int Helper2 = 1;\n    int helperCount = 2;\n}\n"
+
+[[case]]
+id = "CALL-CS-016"
+kind = "call"
+title = "member call in a constructor"
+shape = "call:selector+in-ctor"
+status = "supported"
+expect = ["Main.cs:App -> Motor.cs:Run"]
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
+"Main.cs" = "public class App\n{\n    private Motor motor;\n    public App()\n    {\n        motor.Run();\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-017"
+kind = "call"
+title = "member call in a lambda"
+shape = "call:selector+in-lambda"
+status = "supported"
+expect = ["Main.cs:Go -> Motor.cs:Run"]
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
+"Main.cs" = "public class App\n{\n    private Motor motor;\n    public void Go()\n    {\n        System.Action a = () => motor.Run();\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-018"
+kind = "call"
+title = "member call with arguments over two lines"
+shape = "call:selector+in-method+multiline"
+status = "supported"
+expect = ["Main.cs:Go -> Util.cs:Put"]
+[case.files]
+"Util.cs" = "public class Util\n{\n    public static void Put(int a, int b) { }\n}\n"
+"Main.cs" = "public class App\n{\n    public void Go()\n    {\n        Util.Put(1,\n            2);\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-019"
+kind = "call"
+title = "member call on a constructed object, two classes with the method"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["Main.cs:Go -> Motor.cs:Motor", "Main.cs:Go -> Motor.cs:Run"]
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
+"Main.cs" = "public class App\n{\n    private Motor motor;\n    public void Go()\n    {\n        new Motor().Run();\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-020"
+kind = "call"
+title = "member call on a cast"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["Main.cs:Go -> Motor.cs:Run"]
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
+"Main.cs" = '''
+public class App
+{
+    private Motor motor;
+    public void Go()
+    {
+        object o = motor;
+        ((Motor)o).Run();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-CS-021"
+kind = "call"
+title = "member call on an `as` conversion"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["Main.cs:Go -> Motor.cs:Run"]
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
+"Main.cs" = '''
+public class App
+{
+    private Motor motor;
+    public void Go()
+    {
+        object o = motor;
+        (o as Motor).Run();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-CS-022"
+kind = "call"
+title = "member call after the null-forgiving operator"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["Main.cs:Go -> Motor.cs:Run"]
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
+"Main.cs" = "public class App\n{\n    private Motor motor;\n    public void Go()\n    {\n        motor!.Run();\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-023"
+kind = "call"
+title = "member call on a parenthesised name"
+shape = "call:other+in-method"
+status = "supported"
+expect = ["Main.cs:Go -> Motor.cs:Run"]
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
+"Main.cs" = "public class App\n{\n    private Motor motor;\n    public void Go()\n    {\n        (motor).Run();\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-024"
+kind = "call"
+title = "object creation in a constructor"
+shape = "call:new+in-ctor"
+status = "supported"
+expect = ["Main.cs:App -> Motor.cs:Motor"]
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
+"Main.cs" = "public class App\n{\n    private Motor motor;\n    public App()\n    {\n        motor = new Motor();\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-025"
+kind = "call"
+title = "member call on an array element"
+shape = "call:other+in-method"
+status = "gap"
+issue = 11127
+expect = ["Main.cs:Go -> Motor.cs:Run"]
+observed = ["Main.cs:Go -> Alpha.cs:Run"]
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
+"Main.cs" = '''
+public class App
+{
+    private Motor motor;
+    public void Go()
+    {
+        var motors = new Motor[1];
+        motors[0].Run();
+    }
+}
+'''
+
+[[case]]
+id = "CALL-CS-026"
+kind = "call"
+title = "member call in a property accessor"
+shape = "call:selector+in-accessor"
+status = "gap"
+issue = 10708
+expect = ["Main.cs:<module> -> Motor.cs:Run"]
+observed = []
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Alpha.cs" = "public class Alpha\n{\n    public void Run() { }\n}\n"
+"Main.cs" = "public class App\n{\n    private Motor motor;\n    public int V\n    {\n        get { motor.Run(); return 1; }\n    }\n}\n"
+
+[[case]]
+id = "CALL-CS-027"
+kind = "call"
+title = "object creation in a field initialiser"
+shape = "call:new"
+status = "gap"
+issue = 10708
+expect = ["Main.cs:<module> -> Motor.cs:Motor"]
+observed = []
+[case.files]
+"Motor.cs" = "public class Motor\n{\n    public void Run() { }\n}\n"
+"Main.cs" = "public class App\n{\n    private Motor motor = new Motor();\n}\n"

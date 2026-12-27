@@ -33,6 +33,39 @@ def _blank_csharp_attributes(text: str) -> str:
     return _CSHARP_ATTRIBUTE_LINE.sub(lambda m: " " * len(m.group(0)), text)
 
 
+# #11127: a receiver wrapped in syntax that hides its name from the call scan, which then guessed by the
+# method name alone: `x!.F()`, `(x).F()`, `((T)x).F()`, `(x as T).F()`, `(new T()).F()`. The wrapper is
+# blanked at the same length, leaving the name (or the written type) as the receiver.
+_CSHARP_NOT_NULL = re.compile(r"(?<=[\w\])])!(?=\??\.[A-Za-z_])")
+_CSHARP_PATH = r"[A-Za-z_]\w{0,127}(?:\.[A-Za-z_]\w{0,127}){0,8}"
+_CSHARP_TYPE_NAME = r"[A-Z]\w{0,127}(?:\.[A-Z]\w{0,127}){0,8}"
+# `(` that is not a call's or a generic call's argument list: it follows punctuation, `=>`, `return` or `await`
+_CSHARP_GROUP_OPEN = r"(?:(?<=[{};=(,&|?:\[])|(?<==>)|(?<=\breturn)|(?<=\bawait)|^)([ \t]{0,80})"
+_CSHARP_WRAPPED_RECEIVERS = tuple(
+    re.compile(_CSHARP_GROUP_OPEN + body + r"(?=\??\.[A-Za-z_])", re.M)
+    for body in (
+        rf"\([ \t]*\([ \t]*(?P<keep>{_CSHARP_TYPE_NAME})[ \t]*\)[ \t]*{_CSHARP_PATH}[ \t]*\)",
+        rf"\([ \t]*{_CSHARP_PATH}[ \t]+as[ \t]+(?P<keep>{_CSHARP_TYPE_NAME})[ \t]*(?:\?[ \t]*)?\)",
+        rf"\((?P<keep>[ \t]*new[ \t]+{_CSHARP_TYPE_NAME}[ \t]*\([^()\n]{{0,200}}\)[ \t]*)\)",
+        rf"\([ \t]*(?P<keep>{_CSHARP_PATH})[ \t]*\)",
+    )
+)
+
+
+def _keep_receiver(m: "re.Match[str]") -> str:
+    """The match with everything but `keep` (and the text before the group) turned to blanks."""
+    start, (lo, hi) = m.start(), m.span("keep")
+    whole, lead = m.group(0), len(m.group(1))
+    return whole[:lead] + " " * (lo - start - lead) + m.group("keep") + " " * (m.end() - hi)
+
+
+def _csharp_calls_view(text: str) -> str:
+    text = _CSHARP_NOT_NULL.sub(" ", _blank_csharp_attributes(text))
+    for pattern in _CSHARP_WRAPPED_RECEIVERS:
+        text = pattern.sub(_keep_receiver, text)
+    return text
+
+
 # #11123: the parts of a cast type. Generic argument runs stop at `( ) ; { } =`, so each `<` has one reading (ReDoS-safe).
 _CSHARP_BUILTIN = (
     "sbyte|byte|short|ushort|int|uint|long|ulong|nint|nuint|char|float|double|decimal|bool|string|object|dynamic"
@@ -150,7 +183,7 @@ DEFINITION: dict[str, Any] = {
         # Epic #3264: Explicitly declare the structural invocation paradigm
         # #3644: type-argument lists before `(` (`static_cast<int>(`, `new Array<T>()`).
         "calls_out": CALLS_OUT_C_STYLE_GENERIC,
-        "_calls_out_rewrite": _blank_csharp_attributes,
+        "_calls_out_rewrite": _csharp_calls_view,
         # #3359 (contract C2): keywords and special forms, never calls
         "_calls_out_ignore": frozenset(
             {

@@ -567,3 +567,126 @@ expect = ["app/Main.php -> app/part.php"]
 [case.files]
 "app/Main.php" = "<?php\nrequire_once 'part.php';\n"
 "app/part.php" = "<?php\nfunction helper() { return 1; }\n"
+
+[[case]]
+id = "CALL-PHP-034"
+kind = "call"
+title = "bare call inside a function"
+shape = "call:name+in-fn"
+status = "supported"
+expect = ["main.php:go -> main.php:helper"]
+[case.files]
+"main.php" = "<?php\nfunction helper() {}\nfunction go()\n{\n    helper();\n}\n"
+
+[[case]]
+id = "CALL-PHP-035"
+kind = "call"
+title = "method call at file level"
+shape = "call:selector"
+status = "supported"
+expect = ["main.php:<module> -> lib/Motor.php:Motor", "main.php:<module> -> lib/Motor.php:run"]
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function run($a = 0, $b = 0) {}\n    public static function make() {}\n}\n"
+"lib/Alpha.php" = "<?php\nnamespace Lib;\n\nclass Alpha\n{\n    public function run($a = 0) {}\n    public static function make() {}\n}\n"
+"main.php" = '''
+<?php
+use Lib\Motor;
+
+$m = new Motor();
+$m->run();
+'''
+
+[[case]]
+id = "CALL-PHP-036"
+kind = "call"
+title = "bare call with arguments over two lines in a method"
+shape = "call:name+in-method+multiline"
+status = "supported"
+expect = ["main.php:go -> main.php:helper"]
+[case.files]
+"main.php" = '''
+<?php
+function helper($a, $b) {}
+class App
+{
+    public function go()
+    {
+        helper(1,
+            2);
+    }
+}
+'''
+
+[[case]]
+id = "CALL-PHP-037"
+kind = "call"
+title = "$this call with arguments over two lines"
+shape = "call:this+in-method+multiline"
+status = "supported"
+expect = ["main.php:go -> main.php:part"]
+[case.files]
+"main.php" = '''
+<?php
+class App
+{
+    public function go()
+    {
+        $this->part(1,
+            2);
+    }
+    private function part($a, $b) {}
+}
+'''
+
+[[case]]
+id = "CALL-PHP-038"
+kind = "call"
+title = "static call at file level"
+shape = "call:scoped"
+status = "supported"
+expect = ["main.php:<module> -> lib/Motor.php:make"]
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function run($a = 0, $b = 0) {}\n    public static function make() {}\n}\n"
+"lib/Alpha.php" = "<?php\nnamespace Lib;\n\nclass Alpha\n{\n    public function run($a = 0) {}\n    public static function make() {}\n}\n"
+"main.php" = '''
+<?php
+use Lib\Motor;
+
+Motor::make();
+'''
+
+[[case]]
+id = "CALL-PHP-039"
+kind = "call"
+title = "static call inside a closure"
+shape = "call:scoped+in-closure"
+status = "supported"
+expect = ["main.php:<module> -> lib/Motor.php:make"]
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function run($a = 0, $b = 0) {}\n    public static function make() {}\n}\n"
+"lib/Alpha.php" = "<?php\nnamespace Lib;\n\nclass Alpha\n{\n    public function run($a = 0) {}\n    public static function make() {}\n}\n"
+"main.php" = '''
+<?php
+use Lib\Motor;
+
+$f = function () {
+    Motor::make();
+};
+'''
+
+[[case]]
+id = "CALL-PHP-040"
+kind = "call"
+title = "object creation at file level"
+shape = "call:new"
+status = "supported"
+expect = ["main.php:<module> -> lib/Motor.php:Motor"]
+[case.files]
+"lib/Motor.php" = "<?php\nnamespace Lib;\n\nclass Motor\n{\n    public function run($a = 0, $b = 0) {}\n    public static function make() {}\n}\n"
+"lib/Alpha.php" = "<?php\nnamespace Lib;\n\nclass Alpha\n{\n    public function run($a = 0) {}\n    public static function make() {}\n}\n"
+"main.php" = '''
+<?php
+use Lib\Motor;
+
+$m = new Motor();
+'''

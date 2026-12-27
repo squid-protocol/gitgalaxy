@@ -306,3 +306,77 @@ expect = []
 [case.files]
 "app/main.cpp" = "#define HDR <vector>\n#include HDR\n\nint main() { return 0; }\n"
 "app/vector.hpp" = "int x();\n"
+
+[[case]]
+id = "CALL-CPP-014"
+kind = "call"
+title = "member call through a dot, arguments over two lines"
+shape = "call:selector+dot+in-fn+multiline"
+status = "supported"
+expect = ["main.cpp:go -> motor.cpp:Motor::run"]
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    void run(int a, int b);\n};\nint compute(int a);\nnamespace drv { int spin(int a, int b); }\n"
+"motor.cpp" = "#include \"motor.hpp\"\nvoid Motor::run(int a, int b) {}\nint compute(int a) { return a; }\nnamespace drv { int spin(int a, int b) { return a; } }\n"
+"alpha.cpp" = "struct Alpha {\n    void run(int a, int b) {}\n};\nnamespace other { int spin(int a, int b) { return b; } }\n"
+"main.cpp" = "#include \"motor.hpp\"\nvoid go() {\n    Motor m;\n    m.run(1,\n          2);\n}\n"
+
+[[case]]
+id = "CALL-CPP-015"
+kind = "call"
+title = "member call through an arrow, arguments over two lines"
+shape = "call:selector+arrow+in-fn+multiline"
+status = "supported"
+expect = ["main.cpp:go -> motor.cpp:Motor::run"]
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    void run(int a, int b);\n};\nint compute(int a);\nnamespace drv { int spin(int a, int b); }\n"
+"motor.cpp" = "#include \"motor.hpp\"\nvoid Motor::run(int a, int b) {}\nint compute(int a) { return a; }\nnamespace drv { int spin(int a, int b) { return a; } }\n"
+"alpha.cpp" = "struct Alpha {\n    void run(int a, int b) {}\n};\nnamespace other { int spin(int a, int b) { return b; } }\n"
+"main.cpp" = "#include \"motor.hpp\"\nvoid go(Motor* m) {\n    m->run(1,\n           2);\n}\n"
+
+[[case]]
+id = "CALL-CPP-016"
+kind = "call"
+title = "namespace-qualified call, arguments over two lines"
+shape = "call:qualified+in-fn+multiline"
+status = "supported"
+expect = ["main.cpp:go -> motor.cpp:spin"]
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    void run(int a, int b);\n};\nint compute(int a);\nnamespace drv { int spin(int a, int b); }\n"
+"motor.cpp" = "#include \"motor.hpp\"\nvoid Motor::run(int a, int b) {}\nint compute(int a) { return a; }\nnamespace drv { int spin(int a, int b) { return a; } }\n"
+"alpha.cpp" = "struct Alpha {\n    void run(int a, int b) {}\n};\nnamespace other { int spin(int a, int b) { return b; } }\n"
+"main.cpp" = "#include \"motor.hpp\"\nvoid go() {\n    drv::spin(1,\n              2);\n}\n"
+
+[[case]]
+id = "CALL-CPP-017"
+kind = "call"
+title = "template call with explicit arguments over two lines"
+shape = "call:name+in-fn+multiline+template"
+status = "supported"
+expect = ["main.cpp:go -> main.cpp:twice"]
+[case.files]
+"main.cpp" = "template <class T> T twice(T a, T b) { return a; }\nvoid go() {\n    twice<int>(1,\n               2);\n}\n"
+
+[[case]]
+id = "CALL-CPP-018"
+kind = "call"
+title = "call of the function pointer a function returns"
+shape = "call:chained+in-fn"
+status = "supported"
+expect = ["main.cpp:go -> main.cpp:pick"]
+[case.files]
+"main.cpp" = "int twice(int a) { return a; }\ntypedef int (*Fn)(int);\nFn pick() { return twice; }\nvoid go() {\n    pick()(1);\n}\n"
+
+[[case]]
+id = "CALL-CPP-019"
+kind = "call"
+title = "call in a global variable's initialiser"
+shape = "call:name"
+status = "gap"
+issue = 10708
+expect = ["main.cpp:<module> -> motor.cpp:compute"]
+observed = []
+[case.files]
+"motor.hpp" = "#pragma once\nstruct Motor {\n    void run(int a, int b);\n};\nint compute(int a);\nnamespace drv { int spin(int a, int b); }\n"
+"motor.cpp" = "#include \"motor.hpp\"\nvoid Motor::run(int a, int b) {}\nint compute(int a) { return a; }\nnamespace drv { int spin(int a, int b) { return a; } }\n"
+"alpha.cpp" = "struct Alpha {\n    void run(int a, int b) {}\n};\nnamespace other { int spin(int a, int b) { return b; } }\n"
+"main.cpp" = "#include \"motor.hpp\"\nint total = compute(1);\n"

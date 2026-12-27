@@ -339,10 +339,8 @@
 <rect x="506.8" y="772.0" width="0.9" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 246 of 33,867 uses (0.7%), 1 shapes</title></rect>
 <rect x="509.8" y="772.0" width="16.7" height="14.0" rx="0" fill="#e5534b"><title>Known gap: 1,574 of 33,867 uses (4.6%), 3 shapes</title></rect>
 <rect x="528.5" y="772.0" width="2.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 379 of 33,867 uses (1.1%), 39 shapes</title></rect>
-<rect x="557.0" y="772.0" width="331.9" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,281 of 1,546 uses (82.9%), 8 shapes</title></rect>
-<text class="seg" x="561.0" y="782.0">82.9%</text>
-<rect x="890.9" y="772.0" width="59.0" height="14.0" rx="0" fill="#2f6aa8"><title>Partly supported: 234 of 1,546 uses (15.1%), 1 shapes</title></rect>
-<text class="seg" x="894.9" y="782.0">15.1%</text>
+<rect x="557.0" y="772.0" width="392.9" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 1,515 of 1,546 uses (98.0%), 9 shapes</title></rect>
+<text class="seg" x="561.0" y="782.0">98.0%</text>
 <rect x="951.9" y="772.0" width="6.1" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 31 of 1,546 uses (2.0%), 5 shapes</title></rect>
 <text class="small" x="20" y="804">erlang</text>
 <rect x="130.0" y="792.0" width="352.5" height="14.0" rx="0" fill="#4f9be8"><title>Supported: 25,176 of 28,619 uses (88.0%), 11 shapes</title></rect>

@@ -143,7 +143,7 @@
 <text class="axis" x="60" y="386.0" text-anchor="end">100,000</text>
 <line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
 <text class="axis" x="60" y="371.0" text-anchor="end">1,000,000</text>
-<rect x="64.0" y="369.6" width="42.6" height="88.4" rx="2" fill="#4f9be8"><title>import:decl: 780,933 uses in 58 repos (dotted-module); Supported; IMP-JV-001, IMP-JV-005, IMP-JV-006, IMP-JV-007</title></rect>
+<rect x="64.0" y="369.6" width="42.6" height="88.4" rx="2" fill="#4f9be8"><title>import:decl: 780,933 uses in 58 repos (dotted-module); Supported; IMP-JV-001, IMP-JV-005, IMP-JV-006, IMP-JV-007, IMP-JV-012</title></rect>
 <rect x="108.6" y="384.1" width="42.6" height="73.9" rx="2" fill="#4f9be8"><title>import:decl+static: 84,976 uses in 32 repos (dotted-module); Supported; IMP-JV-002</title></rect>
 <rect x="153.2" y="403.3" width="42.6" height="54.7" rx="2" fill="#4f9be8"><title>import:decl+wildcard: 4,413 uses in 36 repos (dotted-module); Supported; IMP-JV-003, IMP-JV-011</title></rect>
 <rect x="197.8" y="417.7" width="42.6" height="40.3" rx="2" fill="#4f9be8"><title>import:decl+static+wildcard: 486 uses in 16 repos (dotted-module); Supported; IMP-JV-004</title></rect>

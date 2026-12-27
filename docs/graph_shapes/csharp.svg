@@ -148,7 +148,7 @@
 <text class="axis" x="60" y="371.0" text-anchor="end">1,000,000</text>
 <rect x="64.0" y="378.0" width="42.6" height="80.0" rx="2" fill="#4f9be8"><title>import:using: 214,364 uses in 32 repos (dotted-module); Supported; IMP-CS-001</title></rect>
 <rect x="108.6" y="405.9" width="42.6" height="52.1" rx="2" fill="#4f9be8"><title>import:using+alias: 2,954 uses in 9 repos (dotted-module); Supported; IMP-CS-003</title></rect>
-<rect x="153.2" y="411.2" width="42.6" height="46.8" rx="2" fill="#4f9be8"><title>import:using+static: 1,320 uses in 8 repos (dotted-module); Supported; IMP-CS-002</title></rect>
+<rect x="153.2" y="411.2" width="42.6" height="46.8" rx="2" fill="#4f9be8"><title>import:using+static: 1,320 uses in 8 repos (dotted-module); Supported; IMP-CS-002, IMP-CS-009</title></rect>
 <rect x="197.8" y="432.0" width="42.6" height="26.0" rx="2" fill="#4f9be8"><title>import:using+global: 54 uses in 5 repos (scoped-name); Supported; IMP-CS-004</title></rect>
 <rect x="242.4" y="436.1" width="42.6" height="21.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:using+alias+global: 29 uses in 3 repos (dotted-module); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>

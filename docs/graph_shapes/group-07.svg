@@ -563,11 +563,9 @@
 <rect x="941.6" y="280.5" width="12.4" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-constructor+options: 1 uses in 1 repos (other-call-shape); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">All 62 shapes drawn.</text>
-<text class="head" x="20" y="332">Imports: 14 shapes, 1,546 uses. Supported 82.9%, partly 15.1%, known gap 0.0%, untested 2.0%</text>
-<rect x="64.0" y="340.0" width="737.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,281 of 1,546 uses (82.9%), 8 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">82.9%</text>
-<rect x="803.1" y="340.0" width="133.0" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 234 of 1,546 uses (15.1%), 1 shapes</title></rect>
-<text class="seg" x="807.1" y="352.0">15.1%</text>
+<text class="head" x="20" y="332">Imports: 14 shapes, 1,546 uses. Supported 98.0%, partly 0.0%, known gap 0.0%, untested 2.0%</text>
+<rect x="64.0" y="340.0" width="872.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,515 of 1,546 uses (98.0%), 9 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">98.0%</text>
 <rect x="938.1" y="340.0" width="15.9" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 31 of 1,546 uses (2.0%), 5 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
@@ -578,7 +576,7 @@
 <line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
 <text class="axis" x="60" y="371.0" text-anchor="end">1,000</text>
 <rect x="64.0" y="369.2" width="42.6" height="88.8" rx="2" fill="#4f9be8"><title>import:import+named+parent: 912 uses in 5 repos (relative-path); Supported; IMP-SOL-015</title></rect>
-<rect x="108.6" y="386.9" width="42.6" height="71.1" rx="2" fill="#2f6aa8"><title>import:import+relative: 234 uses in 2 repos (relative-path); Partly supported; IMP-SOL-001, IMP-SOL-011</title></rect>
+<rect x="108.6" y="386.9" width="42.6" height="71.1" rx="2" fill="#4f9be8"><title>import:import+relative: 234 uses in 2 repos (relative-path); Supported; IMP-SOL-001, IMP-SOL-011, IMP-SOL-024</title></rect>
 <rect x="153.2" y="388.7" width="42.6" height="69.3" rx="2" fill="#4f9be8"><title>import:import+named+relative: 204 uses in 4 repos (relative-path); Supported; IMP-SOL-007</title></rect>
 <rect x="197.8" y="405.8" width="42.6" height="52.2" rx="2" fill="#4f9be8"><title>import:import+list+named+parent: 55 uses in 4 repos (relative-path); Supported; IMP-SOL-016</title></rect>
 <rect x="242.4" y="405.8" width="42.6" height="52.2" rx="2" fill="#4f9be8"><title>import:import+named+package: 55 uses in 1 repos (path-with-dirs); Supported; IMP-SOL-017</title></rect>

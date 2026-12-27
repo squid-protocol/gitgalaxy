@@ -805,7 +805,7 @@
         "To_YAML@256": "Compute Cores",
         "To_YAML@319": "Compute Cores",
         "Type_To_String@166": "Branch-Dense Kernels",
-        "Typedef_From_Enum@918": "Interface Declarations",
+        "Typedef_From_Enum@918": "Compute Cores",
         "Valid@345": "Many-Argument Workhorses"
       },
       "ada/alire/alire-publish.adb": {
@@ -1238,7 +1238,7 @@
         "Run@912": "Many-Argument Workhorses",
         "Run_All_Tests@650": "Many-Argument Workhorses",
         "Show_List@968": "Many-Argument Workhorses",
-        "Skip@247": "Compute Cores",
+        "Skip@247": "Many-Argument Workhorses",
         "Skip_Count@292": "Interface Declarations",
         "Spawn_Test@701": "Many-Argument Workhorses",
         "Text@977": "Parameter Forwarders",
@@ -40442,7 +40442,7 @@
         "render_file@165": "Defensive Guards"
       },
       "perl/mojo/WebSocket.pm": {
-        "build_message@13": "Compute Cores",
+        "build_message@13": "Many-Argument Workhorses",
         "client_read@37": "Parameter Forwarders",
         "client_write@38": "Parameter Forwarders",
         "closed@40": "Compute Cores",

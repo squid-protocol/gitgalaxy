@@ -61,33 +61,33 @@
       "ada/SOURCES.md": 10.03
     },
     "ada/alire": {
-      "ada/alire/LICENSE.txt": 258.74,
-      "ada/alire/alire-conditional_trees.adb": 12.67,
-      "ada/alire/alire-crate_configuration.adb": 18.94,
-      "ada/alire/alire-dependencies-states.ads": 217.72,
-      "ada/alire/alire-directories.adb": 214.47,
-      "ada/alire/alire-index_on_disk-loading.adb": 279.12,
-      "ada/alire/alire-origins.adb": 190.99,
-      "ada/alire/alire-properties-configurations.adb": 204.53,
-      "ada/alire/alire-publish.adb": 59.04,
-      "ada/alire/alire-releases.adb": 70.58,
-      "ada/alire/alire-releases.ads": -55.32,
-      "ada/alire/alire-roots-editable.adb": 148.63,
-      "ada/alire/alire-roots.adb": 132.74,
-      "ada/alire/alire-roots.ads": 129.81,
-      "ada/alire/alire-solutions-diffs.adb": 199.13,
-      "ada/alire/alire-solutions.adb": 143.25,
-      "ada/alire/alire-solutions.ads": -29.11,
-      "ada/alire/alire-solver.adb": 69.14,
-      "ada/alire/alire-test-runner.adb": 14.51,
-      "ada/alire/alire-toml_index.adb": 21.57,
-      "ada/alire/alire-toolchains.adb": 272.68,
-      "ada/alire/alire-user_pins.adb": 191.88,
-      "ada/alire/alire-vcss-git.adb": 59.41,
-      "ada/alire/alr-commands-init.adb": 264.26,
-      "ada/alire/alr-commands-self_update.adb": -93.79,
-      "ada/alire/alr-commands-show.adb": -49.02,
-      "ada/alire/alr-commands.adb": 60.94
+      "ada/alire/LICENSE.txt": 259.01,
+      "ada/alire/alire-conditional_trees.adb": 264.29,
+      "ada/alire/alire-crate_configuration.adb": 18.52,
+      "ada/alire/alire-dependencies-states.ads": 131.09,
+      "ada/alire/alire-directories.adb": 214.73,
+      "ada/alire/alire-index_on_disk-loading.adb": -3.41,
+      "ada/alire/alire-origins.adb": 191.24,
+      "ada/alire/alire-properties-configurations.adb": 204.93,
+      "ada/alire/alire-publish.adb": 59.02,
+      "ada/alire/alire-releases.adb": 70.28,
+      "ada/alire/alire-releases.ads": -55.52,
+      "ada/alire/alire-roots-editable.adb": 235.49,
+      "ada/alire/alire-roots.adb": 148.73,
+      "ada/alire/alire-roots.ads": 129.83,
+      "ada/alire/alire-solutions-diffs.adb": 199.29,
+      "ada/alire/alire-solutions.adb": 127.35,
+      "ada/alire/alire-solutions.ads": -29.3,
+      "ada/alire/alire-solver.adb": 68.85,
+      "ada/alire/alire-test-runner.adb": 73.92,
+      "ada/alire/alire-toml_index.adb": 201.23,
+      "ada/alire/alire-toolchains.adb": 21.15,
+      "ada/alire/alire-user_pins.adb": 191.96,
+      "ada/alire/alire-vcss-git.adb": -0.34,
+      "ada/alire/alr-commands-init.adb": 84.74,
+      "ada/alire/alr-commands-self_update.adb": -94.14,
+      "ada/alire/alr-commands-show.adb": 233.46,
+      "ada/alire/alr-commands.adb": 60.82
     },
     "ada/functional": {
       "ada/functional/functional-either.adb": -105.76,
@@ -3150,21 +3150,21 @@
       "objective-c/SOURCES.md": -39.53
     },
     "objective-c/afnetworking": {
-      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 112.07,
-      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 246.83,
-      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 187.27,
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 267.07,
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 141.48,
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 32.4,
       "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 104.22,
-      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 49.47,
-      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 129.4,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 130.65,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 264.36,
-      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 114.05,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 199.45,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 25.83,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 250.41,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 17.24,
-      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": 168.28,
-      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": 50.1
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 49.34,
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 129.43,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 236.18,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 264.56,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 114.03,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 199.49,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 25.72,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 250.53,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 17.15,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": 168.36,
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": 50.03
     },
     "objective-c/godot_ios": {
       "objective-c/godot_ios/LICENSE.txt": 158.82,
@@ -3177,7 +3177,7 @@
     },
     "objective-c/tensorflow_lite_objc": {
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": 164.77,
-      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": 138.46,
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": 138.44,
       "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": 179.59,
       "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": 150.08,
       "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": 185.42,
@@ -3188,10 +3188,10 @@
       "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 183.52
     },
     "objective-c/worldwideweb": {
-      "objective-c/worldwideweb/Anchor.m": 2.1,
-      "objective-c/worldwideweb/HText.c": -138.11,
-      "objective-c/worldwideweb/HyperManager.m": 28.61,
-      "objective-c/worldwideweb/HyperText.h": -35.91,
+      "objective-c/worldwideweb/Anchor.m": 2.06,
+      "objective-c/worldwideweb/HText.c": -138.12,
+      "objective-c/worldwideweb/HyperManager.m": 28.65,
+      "objective-c/worldwideweb/HyperText.h": -35.92,
       "objective-c/worldwideweb/HyperText.m": -16.03,
       "objective-c/worldwideweb/TcpAccess.m": 59.95
     },
@@ -3239,11 +3239,11 @@
       "perl/ack3_tests/file-permission.t": -96.73
     },
     "perl/bugzilla": {
-      "perl/bugzilla/Auth.pm": -142.31,
+      "perl/bugzilla/Auth.pm": -142.43,
       "perl/bugzilla/Bug.pm": -69.68,
-      "perl/bugzilla/CGI.pm": -58.04,
-      "perl/bugzilla/DB.pm": -131.29,
-      "perl/bugzilla/Requirements.pm": -40.43
+      "perl/bugzilla/CGI.pm": -58.03,
+      "perl/bugzilla/DB.pm": -131.42,
+      "perl/bugzilla/Requirements.pm": -40.4
     },
     "perl/exiftool": {
       "perl/exiftool/ExifTool.pm": -1.39,
@@ -3251,24 +3251,24 @@
       "perl/exiftool/Makefile.PL": 30.07,
       "perl/exiftool/README": -36.78,
       "perl/exiftool/RandomAccess.pm": -83.46,
-      "perl/exiftool/exiftool": 50.16
+      "perl/exiftool/exiftool": 50.21
     },
     "perl/mojo": {
-      "perl/mojo/IOLoop.pm": -193.8,
+      "perl/mojo/IOLoop.pm": -236.4,
       "perl/mojo/Makefile.PL": -177.61,
-      "perl/mojo/Promise.pm": -218.58,
+      "perl/mojo/Promise.pm": -218.59,
       "perl/mojo/Template.pm": -162.8,
-      "perl/mojo/WebSocket.pm": -214.03
+      "perl/mojo/WebSocket.pm": -171.45
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": 17.07,
-      "perl/spamassassin/Bayes.pm": 101.93,
-      "perl/spamassassin/HTML.pm": 30.81,
-      "perl/spamassassin/Makefile.PL": 89.13,
-      "perl/spamassassin/Message.pm": 194.39,
-      "perl/spamassassin/Parser.pm": 117.76,
+      "perl/spamassassin/AsyncLoop.pm": 17.02,
+      "perl/spamassassin/Bayes.pm": 101.94,
+      "perl/spamassassin/HTML.pm": 30.8,
+      "perl/spamassassin/Makefile.PL": 89.14,
+      "perl/spamassassin/Message.pm": 194.49,
+      "perl/spamassassin/Parser.pm": 117.79,
       "perl/spamassassin/PerMsgStatus.pm": 91.42,
-      "perl/spamassassin/SpamAssassin.pm": 96.08
+      "perl/spamassassin/SpamAssassin.pm": 96.07
     },
     "php": {
       "php/SOURCES.md": 215.25

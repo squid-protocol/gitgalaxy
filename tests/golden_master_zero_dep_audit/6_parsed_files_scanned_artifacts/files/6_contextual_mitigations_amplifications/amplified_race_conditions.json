@@ -1,5 +1,8 @@
 {
   "groups": {
+    "ada/alire": {
+      "ada/alire/alire-directories.adb": "1 instances"
+    },
     "agc_assembly/apollo-11": {
       "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": "1 instances",
       "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": "24 instances",

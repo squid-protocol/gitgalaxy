@@ -879,6 +879,9 @@ class DartOracle(TreeSitterOracle):
                 for token in fts._freeze_sites("dart", node):
                     n["freeze"] += 1
                     tokens["freeze"][token] += 1
+            for token in fts._encapsulation_sites("dart", node):
+                n["encapsulation"] += 1
+                tokens["encapsulation"][token] += 1
             for token in _dart_mutation_sites(node):
                 n["mutation"] += 1
                 tokens["mutation"][token] += 1
@@ -1666,6 +1669,9 @@ class FreezeOracle(TreeSitterOracle):
             if written:
                 n["mutation"] += 1
                 tokens["mutation"][written] += 1
+            for hidden in fts._encapsulation_sites(self.reading.ts_name, node):
+                n["encapsulation"] += 1
+                tokens["encapsulation"][hidden] += 1
         return n, tokens
 
 

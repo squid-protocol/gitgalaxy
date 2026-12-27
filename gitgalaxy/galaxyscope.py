@@ -40,6 +40,7 @@ from gitgalaxy.core.csharp_namespaces import blank_csharp_for_imports
 from gitgalaxy.core.dead_code import attach_dead_code_metrics
 from gitgalaxy.core.dense_source import is_dense_source
 from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
+from gitgalaxy.core.dispatch_role import classify_repo_dispatch_role, extract_dispatch_role_sites
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
 from gitgalaxy.core.generated_fastlane import clean_directive_table_scan
 from gitgalaxy.core.guidestar_lens import GuideStarLens
@@ -2254,6 +2255,7 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             special_names: list = []  # #3820: SPECIAL-NAMES CURRENCY / DECIMAL-POINT (cobol)
             compiler_options: list = []  # #3828: CBL / PROCESS card options (cobol)
             scarcity_bounds: list = []  # #11519: scarcity bounds (go, java, python, js/ts)
+            dispatch_role_sites: list = []  # #11520: guest/host/delegated evidence sites
 
             # 1. Extract raw file dependencies. An inert (static-asset) language
             # normally skips this whole phase, but one that explicitly DECLARES
@@ -2429,6 +2431,13 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                 except Exception:
                     logging.exception("Scarcity bounds extraction failed for language '%s'.", lang_id)
 
+            # #11520: guest-or-host dispatch role evidence sites across code languages.
+            if not is_inert:
+                try:
+                    dispatch_role_sites = extract_dispatch_role_sites(lang_id, refraction["code_stream"])
+                except Exception:
+                    logging.exception("Dispatch role extraction failed for language '%s'.", lang_id)
+
             if is_file_profiling:
                 phase_times["6_Import_Regex"] = time.perf_counter() - t_imports
 
@@ -2541,6 +2550,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
             "compiler_options": compiler_options,
             # #11519: scarcity bounds -> scarcity_bound_data.
             "scarcity_bounds": scarcity_bounds,
+            # #11520: guest/host/delegated evidence sites -> dispatch_role_data.
+            "dispatch_role_sites": dispatch_role_sites,
             "popularity_hits": popularity_hits,
             "regex_telemetry": (logic_data.pop("regex_telemetry", {}) if is_profiling else {}),
         }
@@ -3187,6 +3198,8 @@ class Orchestrator:
                 summary["copy_member_gaps"] = self.network_sensor.copy_gaps  # #4420
             if self.invocation_ambiguities:  # #4419: a shared PROGRAM-ID no member is named for
                 summary["program_id_ambiguities"] = self.invocation_ambiguities
+            # #11520: repo-level guest / host / mixed classification with evidence sites.
+            summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
 
             # #371/#1159: the repo baseline is repo-wide (only knowable once summary
             # is computed), but record_keeper.py/llm_recorder.py read it per-file
@@ -5429,6 +5442,8 @@ class Orchestrator:
                 summary["copy_member_gaps"] = self.network_sensor.copy_gaps  # #4420
             if self.invocation_ambiguities:  # #4419: a shared PROGRAM-ID no member is named for
                 summary["program_id_ambiguities"] = self.invocation_ambiguities
+            # #11520: repo-level guest / host / mixed classification with evidence sites.
+            summary["dispatch_role"] = classify_repo_dispatch_role(repository_graph or [])
 
             # #371/#1159: see the identical backfill in the main pipeline above.
             repo_macro = summary.get("repo_macro_species", {})

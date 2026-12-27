@@ -1,0 +1,619 @@
+# ==============================================================================
+# GitGalaxy Core: Guest-or-Host Dispatch Role Fact Channel & Classifier (#11520)
+#
+# PURPOSE:
+# Determines whether a repository (and individual files) acts as a:
+#   - host   : contains a dispatch loop of its own (event demultiplexer in a
+#              loop, custom-ordered run-queue/ready-set drain in a loop,
+#              explicit system tick/step loop, or repo-defined scheduler yield).
+#   - mixed  : a host component inside an otherwise guest/delegated codebase
+#              (names the host component(s) explicitly).
+#   - guest  : registers handlers/callbacks/routes/subscriptions or awaits on
+#              a language/framework runtime; never arbitrates its own ready set.
+#
+# Calling a framework's run() / serve_forever() / app.listen() is recorded as
+# `delegated` (naming the runtime where recognisable) -- explicitly NOT host
+# evidence.
+#
+# Part of #11518 (the time-management axis).
+#
+# DISCIPLINE:
+#   - Pure bounded per-line regexes + O(N) single-pass loop-context tracking
+#     and string-literal masking (no AST, no multiline backtracking, ReDoS-
+#     proof per gitgalaxy/standards/how_to_add_a_language.md).
+#   - Reads the PRISM code_stream so commented-out constructs never emit sites.
+#   - Always states the delegation caveat in repo-level reports: measuring a
+#     delegated repo measures which runtime it chose, not its own scheduler.
+# ==============================================================================
+from __future__ import annotations
+
+import re
+from collections import Counter
+from pathlib import PurePosixPath
+from typing import Any
+
+# Mandatory risk / caveat stated in every repo-level report (#11520).
+DELEGATION_CAVEAT = (
+    "A repo that delegates to a runtime is being measured for which runtime it "
+    "chose, not for its own scheduling design; static evidence does not read "
+    "the delegated runtime's scheduler."
+)
+
+# Non-code / declarative / documentation languages skipped by dispatch-role extraction.
+_NON_CODE_LANGS: frozenset[str] = frozenset(
+    {
+        "bms",
+        "cmake",
+        "csd",
+        "css",
+        "csv",
+        "db2_sql",
+        "dockerfile",
+        "hcl",
+        "html",
+        "ini",
+        "jcl",
+        "json",
+        "less",
+        "makefile",
+        "markdown",
+        "md",
+        "plaintext",
+        "plsql",
+        "postgres",
+        "rst",
+        "scss",
+        "sql",
+        "sqlite",
+        "terraform",
+        "text",
+        "toml",
+        "tsql",
+        "xml",
+        "yaml",
+        "yml",
+    }
+)
+
+_INDENT_LOOP_LANGS: frozenset[str] = frozenset({"python", "nim"})
+_WINDOW_LOOP_LANGS: frozenset[str] = frozenset({"ruby", "lua", "ada", "elixir", "erlang", "shell", "bash", "matlab"})
+_C_LIKE_DEMUX_LANGS: frozenset[str] = frozenset({"c", "cpp", "objective-c", "rust", "zig", "nim"})
+_GO_LANGS: frozenset[str] = frozenset({"go"})
+_AGC_LANGS: frozenset[str] = frozenset({"agc_assembly"})
+
+# Per-line hard cap for ReDoS safety.
+_MAX_LINE_LEN = 4096
+
+# Per-file caps per (role, kind) to keep audit JSON and DB rows concise.
+_SITE_CAPS: dict[str, int] = {
+    "host": 25,
+    "delegated": 15,
+    "guest": 5,
+}
+
+# Path segments indicating non-production (test / example / benchmark / fixture) files.
+_NON_PROD_SEGMENTS: frozenset[str] = frozenset(
+    {
+        "__tests__",
+        "bench",
+        "benchmark",
+        "benchmarks",
+        "demo",
+        "demos",
+        "doc",
+        "docs",
+        "example",
+        "examples",
+        "fixture",
+        "fixtures",
+        "mock",
+        "mocks",
+        "sample",
+        "samples",
+        "sandbox",
+        "spec",
+        "specs",
+        "test",
+        "testdata",
+        "tests",
+    }
+)
+
+# ------------------------------------------------------------------------------
+# Compiled per-line bounded patterns (all O(line_len), no nested quantifiers)
+# ------------------------------------------------------------------------------
+
+# Loop openers
+_RE_BRACE_LOOP = re.compile(r"\b(?:for|while)\s{0,8}\(|\bfor\b[^;{\n]{0,120}\{|\bloop\s{0,8}\{|\bdo\s{0,8}\{")
+_RE_INDENT_LOOP = re.compile(r"^\s{0,80}(?:async\s{1,8})?(?:for|while)\b")
+_RE_WINDOW_LOOP = re.compile(r"\b(?:while|loop|for|until)\b")
+
+# HOST: event demultiplexers (inside a loop)
+_RE_STRONG_DEMUX = re.compile(
+    r"\b(?:"
+    r"epoll_p?wait|kevent6?4?|kqueue|ppoll|pselect"
+    r"|io_uring_wait_cqe|io_uring_submit_and_wait"
+    r"|GetQueuedCompletionStatus(?:Ex)?"
+    r"|MsgWaitForMultipleObjects(?:Ex)?"
+    r"|WaitForMultipleObjects(?:Ex)?"
+    r"|uv__io_poll|port_getn"
+    r")\s{0,8}\("
+)
+_RE_POSIX_DEMUX = re.compile(r"(?<![.\w>])(?:select|poll)\s{0,8}\(")
+_RE_SINGLE_FD_POLL = re.compile(r"(?<![.\w>])poll\s{0,8}\([^,\n]{1,60},\s{0,8}1\s{0,8},")
+_RE_SELECTOR_DEMUX = re.compile(r"\b(?:selector|poller|epoll|kqueue|select)\.(?:select|selectNow|poll|wait)\s{0,8}\(")
+_RE_RUST_SELECT = re.compile(r"\b(?:tokio::select!|futures::select!|select!)\s{0,8}\{")
+_RE_GO_SELECT_OPEN = re.compile(r"\bselect\s{0,8}\{")
+_RE_GO_CASE = re.compile(r"^\s{0,80}case\b")
+
+# HOST: custom-ordered run-queue / ready-set / timer-heap drain (inside a loop)
+_RE_CUSTOM_QUEUE_CALL = re.compile(
+    r"\b(?:"
+    r"heapq\.heappop|heap\.Pop"
+    r"|uv__run_timers|uv__run_pending|uv__run_idle|uv__run_prepare|uv__run_check|uv__next_timeout"
+    r"|pick_next_task|select_next_task|next_runnable|dequeue_ready|drain_ready"
+    r"|pop_ready|schedule_next|dispatch_next|run_next_task"
+    r")\s{0,8}\("
+)
+_RE_NAMED_READY_QUEUE_POP = re.compile(
+    r"\b(?:timer_?heap|ready_?queue|run_?queue|run_?list|ready_?list|ready_?set"
+    r"|task_?queue|sched_?queue|priority_?queue|prio_?queue|wait_?queue|delay_?queue)"
+    r"\b[^;\n]{0,60}\.(?:pop|poll|dequeue|take|remove|shift|pop_min|pop_front|next)\s{0,8}\("
+)
+
+# HOST: explicit tick / step / poll-once dispatch loop
+_RE_TICK_STEP_IN_LOOP = re.compile(
+    r"\b(?:"
+    r"run_once|poll_once|poll_events|process_events|dispatch_events|dispatch_once"
+    r"|advance_tick|step_simulation|step_frame|tud_task|tuh_task"
+    r")\s{0,8}\("
+)
+
+# HOST: repo-defined cooperative / executive yield points
+_RE_DEFINED_YIELD = re.compile(
+    r"\b(?:swapcontext|makecontext|taskYIELD|portYIELD|osThreadYield|k_yield|sched_yield)\s{0,8}\("
+)
+_RE_YIELD_DEF = re.compile(
+    r"\b(?:def|fn|func|void|int)\s{1,8}(?:yield_to_scheduler|scheduler_yield|task_yield|coro_yield|fiber_yield|coop_yield)\s{0,8}\("
+)
+_RE_AGC_EXECUTIVE = re.compile(r"\b(?:NEWJOB|CHANG1|WAITLIST|FINDVAC|NOVAC|TASKOVER|ENDOFJOB)\b")
+
+# DELEGATED: framework / runtime event-loop delegation (explicitly NOT host)
+_DELEGATED_PATTERNS: tuple[tuple[re.Pattern[str], str, str], ...] = (
+    (re.compile(r"\basyncio\.run\s{0,8}\("), "asyncio.run", "asyncio"),
+    (re.compile(r"\.(?:run_forever|run_until_complete)\s{0,8}\("), "loop.run_forever", "asyncio"),
+    (re.compile(r"\buvicorn\.run\s{0,8}\("), "uvicorn.run", "uvicorn/asgi"),
+    (re.compile(r"\b(?:trio|anyio|curio)\.run\s{0,8}\("), "structured_async.run", "trio/anyio"),
+    (re.compile(r"\breactor\.run\s{0,8}\("), "reactor.run", "twisted"),
+    (re.compile(r"\bIOLoop\.current\(\)\.start\s{0,8}\("), "IOLoop.start", "tornado"),
+    (re.compile(r"\bserve_forever\s{0,8}\("), "serve_forever", "stdlib-server"),
+    (re.compile(r"\bapp\.run\s{0,8}\("), "app.run", "flask/wsgi"),
+    (re.compile(r"\brun_simple\s{0,8}\("), "run_simple", "werkzeug/wsgi"),
+    (
+        re.compile(r"\b(?:app|server|fastify|koa|httpServer|httpsServer)\.listen\s{0,8}\("),
+        "server.listen",
+        "node-http/express",
+    ),
+    (re.compile(r"\bhttp\.createServer\s{0,8}\("), "http.createServer", "node-http"),
+    (re.compile(r"\b(?:Deno|Bun)\.serve\s{0,8}\("), "runtime.serve", "deno/bun"),
+    (re.compile(r"\bhttp\.ListenAndServe(?:TLS)?\s{0,8}\("), "http.ListenAndServe", "go-net-http"),
+    (re.compile(r"\.ListenAndServe(?:TLS|QUIC)?\s{0,8}\("), "server.ListenAndServe", "go-net-http"),
+    (re.compile(r"#\[(?:tokio|actix_web|async_std)::main\b"), "#[async::main]", "rust-async"),
+    (re.compile(r"\b(?:axum::serve|HttpServer::new)\s{0,8}\("), "rust_http.serve", "rust-http"),
+    (re.compile(r"\.block_on\s{0,8}\("), "runtime.block_on", "rust-async"),
+    (re.compile(r"\bSpringApplication\.run\s{0,8}\("), "SpringApplication.run", "spring"),
+    (re.compile(r"\b(?:NioEventLoopGroup|EpollEventLoopGroup|ServerBootstrap)\b"), "Netty.EventLoopGroup", "netty"),
+    (re.compile(r"\bVertx\.vertx\s{0,8}\("), "Vertx.vertx", "vertx"),
+    (re.compile(r"\bHttpServer\.create\s{0,8}\("), "HttpServer.create", "jdk-http"),
+    (
+        re.compile(r"\b(?:WebApplication\.CreateBuilder|Host\.CreateDefaultBuilder)\s{0,8}\("),
+        "dotnet.CreateBuilder",
+        "aspnetcore/dotnet",
+    ),
+    (re.compile(r"\bcowboy:start_(?:clear|tls)\s{0,8}\("), "cowboy:start", "cowboy"),
+    (re.compile(r"\bPlug\.Cowboy\b"), "Plug.Cowboy", "plug/cowboy"),
+    (
+        re.compile(r"\b(?:gen_server:start_link|GenServer\.start_link)\s{0,8}\("),
+        "GenServer.start_link",
+        "erlang/elixir-otp",
+    ),
+    (re.compile(r"\b(?:event_base_dispatch|event_base_loop)\s{0,8}\("), "event_base_dispatch", "libevent"),
+    (re.compile(r"\bg_main_loop_run\s{0,8}\("), "g_main_loop_run", "glib"),
+    (re.compile(r"\bio_context\.run\s{0,8}\("), "io_context.run", "boost.asio"),
+    (re.compile(r"\bQ(?:Core)?Application::exec\s{0,8}\("), "QApplication::exec", "qt"),
+    (re.compile(r"\bRack::Handler\b"), "Rack::Handler", "rack"),
+)
+
+# GUEST: handler / route / listener registration & runtime async chains
+_RE_GUEST_HANDLER = re.compile(
+    r"\baddEventListener\s{0,8}\("
+    r"|\b(?:app|router|mux)\.(?:get|post|put|delete|patch|use|handle|HandleFunc|Handle|GET|POST|PUT|DELETE)\s{0,8}\("
+    r"|\bhttp\.Handle(?:Func)?\s{0,8}\("
+    r"|\bfunc\s{0,8}\([^)\n]{1,60}\)\s{0,8}ServeHTTP\s{0,8}\("
+    r"|@(?:app|router|bp|blueprint)\.(?:route|get|post|put|delete|patch|websocket|on_event|middleware)\s{0,8}\("
+    r"|@(?:GetMapping|PostMapping|PutMapping|DeleteMapping|RequestMapping|EventListener)\b"
+    r"|\[Http(?:Get|Post|Put|Delete|Patch)\b"
+    r"|\b(?:on_event|register_handler|add_listener|add_handler)\s{0,8}\("
+    r"|\bsignal\.signal\s{0,8}\("
+    r"|\batexit\.register\s{0,8}\("
+)
+_RE_GUEST_ASYNC = re.compile(
+    r"\basync\s{1,8}(?:def|fn|function)\b"
+    r"|\bawait\s{1,8}[A-Za-z_]"
+    r"|\.then\s{0,8}\("
+    r"|\b(?:asyncio\.gather|Promise\.(?:all|race|any|allSettled)|Task\.When(?:All|Any)|CompletableFuture)\b"
+)
+
+
+def _mask_line_strings(line: str) -> str:
+    """Single-pass O(N) masker for quoted string literals on a single line.
+
+    Replaces characters inside `"..."` and `'...'` with spaces so keywords
+    inside string literals never emit false-positive dispatch-role sites.
+    """
+    if '"' not in line and "'" not in line:
+        return line
+    out: list[str] = []
+    quote: str | None = None
+    escaped = False
+    for ch in line:
+        if quote is not None:
+            if escaped:
+                escaped = False
+                out.append(" ")
+            elif ch == "\\":
+                escaped = True
+                out.append(" ")
+            elif ch == quote:
+                quote = None
+                out.append(ch)
+            else:
+                out.append(" ")
+        else:
+            if ch in ('"', "'"):
+                quote = ch
+            out.append(ch)
+    return "".join(out)
+
+
+def _short_construct(raw: str, max_len: int = 48) -> str:
+    cleaned = " ".join(raw.strip().split())
+    if len(cleaned) > max_len:
+        return cleaned[: max_len - 1] + "…"
+    return cleaned
+
+
+def extract_dispatch_role_sites(lang_id: str, code_stream: str) -> list[dict[str, Any]]:
+    """Extract per-file guest/host/delegated evidence sites from a PRISM code stream.
+
+    Returns a flat list of dicts in source order:
+        {"role": str, "kind": str, "construct": str, "runtime": str | None, "line": int}
+    """
+    lang = (lang_id or "").lower()
+    if not code_stream or lang in _NON_CODE_LANGS:
+        return []
+
+    sites: list[dict[str, Any]] = []
+    counts: Counter[tuple[str, str]] = Counter()
+
+    def _emit(role: str, kind: str, construct: str, line_no: int, runtime: str | None = None) -> None:
+        cap = _SITE_CAPS.get(role, 10)
+        if counts[(role, kind)] >= cap:
+            return
+        counts[(role, kind)] += 1
+        sites.append(
+            {
+                "role": role,
+                "kind": kind,
+                "construct": _short_construct(construct),
+                "runtime": runtime,
+                "line": line_no,
+            }
+        )
+
+    use_indent = lang in _INDENT_LOOP_LANGS
+    use_window = lang in _WINDOW_LOOP_LANGS
+    is_c_like = lang in _C_LIKE_DEMUX_LANGS
+    is_go = lang in _GO_LANGS
+    is_agc = lang in _AGC_LANGS
+
+    # Loop-context state
+    brace_depth = 0
+    loop_depths: list[int] = []
+    pending_brace_loop = False
+    loop_indents: list[int] = []
+    window_remaining = 0
+
+    # Go `for { select { case ... case ... } }` tracker:
+    # (select_line_no, select_body_depth, case_count)
+    go_select_stack: list[list[int]] = []
+
+    for line_no, raw_line in enumerate(code_stream.splitlines(), start=1):
+        if not raw_line or not raw_line.strip():
+            continue
+        if len(raw_line) > _MAX_LINE_LEN:
+            raw_line = raw_line[:_MAX_LINE_LEN]
+
+        line = _mask_line_strings(raw_line)
+        stripped = line.lstrip()
+        indent = len(line) - len(stripped)
+
+        # --- Update loop context ---
+        if use_indent:
+            while loop_indents and indent <= loop_indents[-1]:
+                loop_indents.pop()
+            in_loop = bool(loop_indents)
+            if _RE_INDENT_LOOP.match(line):
+                loop_indents.append(indent)
+                in_loop = True
+        elif use_window:
+            if _RE_WINDOW_LOOP.search(line):
+                window_remaining = 40
+            in_loop = window_remaining > 0
+            if window_remaining > 0:
+                window_remaining -= 1
+        else:
+            opens = line.count("{")
+            closes = line.count("}")
+            if pending_brace_loop and opens > 0:
+                loop_depths.append(brace_depth + 1)
+                pending_brace_loop = False
+            elif pending_brace_loop and stripped and not stripped.startswith("{"):
+                # Single-statement loop body without braces: active for this line only
+                pending_brace_loop = False
+                in_loop = True
+            else:
+                in_loop = bool(loop_depths)
+
+            if _RE_BRACE_LOOP.search(line):
+                in_loop = True
+                if opens > 0:
+                    loop_depths.append(brace_depth + 1)
+                else:
+                    pending_brace_loop = True
+
+            # Track Go select blocks inside a for-loop
+            if is_go:
+                if in_loop and _RE_GO_SELECT_OPEN.search(line):
+                    go_select_stack.append([line_no, brace_depth + 1, 0])
+                elif go_select_stack and _RE_GO_CASE.match(line):
+                    go_select_stack[-1][2] += 1
+
+            brace_depth = max(0, brace_depth + opens - closes)
+            while loop_depths and brace_depth < loop_depths[-1]:
+                loop_depths.pop()
+            if is_go:
+                while go_select_stack and brace_depth < go_select_stack[-1][1]:
+                    sel_line, _sel_depth, case_count = go_select_stack.pop()
+                    if case_count >= 2:
+                        _emit("host", "event_demux_loop", f"for+select({case_count} cases)", sel_line)
+
+        # --- HOST evidence ---
+        if is_agc:
+            m_agc = _RE_AGC_EXECUTIVE.search(line)
+            if m_agc:
+                _emit("host", "defined_yield_point", m_agc.group(0), line_no)
+            continue
+
+        if in_loop:
+            m_demux = _RE_STRONG_DEMUX.search(line)
+            if m_demux:
+                _emit("host", "event_demux_loop", m_demux.group(0).rstrip("(").strip(), line_no)
+            elif is_c_like and (m_posix := _RE_POSIX_DEMUX.search(line)):
+                if not _RE_SINGLE_FD_POLL.search(line):
+                    _emit("host", "event_demux_loop", m_posix.group(0).rstrip("(").strip(), line_no)
+            elif m_sel := _RE_SELECTOR_DEMUX.search(line):
+                _emit("host", "event_demux_loop", m_sel.group(0).rstrip("(").strip(), line_no)
+            elif lang == "rust" and (m_rs := _RE_RUST_SELECT.search(line)):
+                _emit("host", "event_demux_loop", m_rs.group(0).rstrip("{").strip(), line_no)
+
+            m_q = _RE_CUSTOM_QUEUE_CALL.search(line)
+            if m_q:
+                _emit("host", "custom_queue_drain", m_q.group(0).rstrip("(").strip(), line_no)
+            elif m_nq := _RE_NAMED_READY_QUEUE_POP.search(line):
+                _emit("host", "custom_queue_drain", m_nq.group(0).rstrip("(").strip(), line_no)
+
+            m_tick = _RE_TICK_STEP_IN_LOOP.search(line)
+            if m_tick:
+                _emit("host", "tick_step_loop", m_tick.group(0).rstrip("(").strip(), line_no)
+
+        m_yield = _RE_DEFINED_YIELD.search(line) or _RE_YIELD_DEF.search(line)
+        if m_yield:
+            _emit("host", "defined_yield_point", m_yield.group(0).rstrip("(").strip(), line_no)
+
+        # --- DELEGATED evidence (explicitly NOT host) ---
+        for pat, label, runtime in _DELEGATED_PATTERNS:
+            if pat.search(line):
+                _emit("delegated", "runtime_delegation", label, line_no, runtime=runtime)
+                break
+
+        # --- GUEST evidence ---
+        m_gh = _RE_GUEST_HANDLER.search(line)
+        if m_gh:
+            _emit("guest", "handler_registration", m_gh.group(0).rstrip("(").strip(), line_no)
+        else:
+            m_ga = _RE_GUEST_ASYNC.search(line)
+            if m_ga:
+                _emit("guest", "runtime_async", m_ga.group(0).rstrip("(").strip(), line_no)
+
+    sites.sort(key=lambda s: (s["line"], s["role"], s["kind"]))
+    return sites
+
+
+def is_non_production_path(path: str) -> bool:
+    """Return True if path lives under a test, example, sample, benchmark, or fixture directory."""
+    norm = (path or "").replace("\\", "/")
+    parts = [p.lower() for p in PurePosixPath(norm).parts]
+    if any(p in _NON_PROD_SEGMENTS for p in parts[:-1]):
+        return True
+    name = parts[-1] if parts else ""
+    stem = PurePosixPath(name).stem if name else ""
+    return (
+        stem in {"test", "tests", "spec", "specs", "bench", "benchmark"}
+        or name.startswith("test_")
+        or name.endswith("_test.go")
+        or name.endswith("_test.py")
+        or name.endswith("_test.rs")
+        or ".test." in name
+        or ".spec." in name
+    )
+
+
+def classify_file_dispatch_role(sites: list[dict[str, Any]]) -> str:
+    """Classify a single file's dispatch role from its extracted sites.
+
+    Returns one of: "host", "mixed", "guest", "delegated", "none".
+    """
+    roles = {s.get("role") for s in (sites or [])}
+    has_host = "host" in roles
+    has_delegated = "delegated" in roles
+    has_guest = "guest" in roles
+    if has_host and (has_delegated or has_guest):
+        return "mixed"
+    if has_host:
+        return "host"
+    if has_delegated:
+        return "delegated"
+    if has_guest:
+        return "guest"
+    return "none"
+
+
+def _component_name(file_data: dict[str, Any]) -> str:
+    """Best human-readable component name for a host file."""
+    path = (file_data.get("path") or "").replace("\\", "/")
+    if not path:
+        return file_data.get("directory_group") or "__root__"
+    parts = PurePosixPath(path).parts
+    if len(parts) >= 3:
+        return "/".join(parts[:2])
+    if len(parts) == 2:
+        return parts[0]
+    return path
+
+
+def classify_repo_dispatch_role(parsed_files: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute the repo-level guest/host/mixed classification with auditable evidence.
+
+    Production files govern the classification (falling back to all files only
+    when a repository has no production code files). Test-only host sites are
+    still noted separately so a reader can inspect them without confusing a
+    test harness for the repo's runtime architecture.
+    """
+    code_files = [f for f in (parsed_files or []) if (f.get("lang_id") or "").lower() not in _NON_CODE_LANGS]
+    prod_files = [f for f in code_files if not is_non_production_path(f.get("path") or "")]
+    scope_files = prod_files if prod_files else code_files
+    used_test_fallback = not prod_files and bool(code_files)
+
+    host_files: list[dict[str, Any]] = []
+    guest_files: list[dict[str, Any]] = []
+    delegated_files: list[dict[str, Any]] = []
+    delegated_runtimes: set[str] = set()
+    host_components_counter: Counter[str] = Counter()
+    host_site_count = 0
+    guest_site_count = 0
+    delegated_site_count = 0
+    evidence_sites: list[dict[str, Any]] = []
+
+    for f in scope_files:
+        sites = f.get("dispatch_role_sites") or []
+        if not sites:
+            continue
+        path = f.get("path") or ""
+        f_host = [s for s in sites if s.get("role") == "host"]
+        f_del = [s for s in sites if s.get("role") == "delegated"]
+        f_guest = [s for s in sites if s.get("role") == "guest"]
+
+        if f_host:
+            host_files.append(f)
+            host_site_count += len(f_host)
+            host_components_counter[_component_name(f)] += len(f_host)
+            evidence_sites.extend(
+                {
+                    "path": path,
+                    "role": "host",
+                    "kind": s.get("kind"),
+                    "construct": s.get("construct"),
+                    "line": s.get("line", 0),
+                }
+                for s in f_host[:5]
+            )
+        if f_del:
+            delegated_files.append(f)
+            delegated_site_count += len(f_del)
+            for s in f_del:
+                if s.get("runtime"):
+                    delegated_runtimes.add(str(s["runtime"]))
+            evidence_sites.extend(
+                {
+                    "path": path,
+                    "role": "delegated",
+                    "kind": s.get("kind"),
+                    "construct": s.get("construct"),
+                    "runtime": s.get("runtime"),
+                    "line": s.get("line", 0),
+                }
+                for s in f_del[:3]
+            )
+        if f_guest:
+            guest_files.append(f)
+            guest_site_count += len(f_guest)
+
+    # Track host sites that appeared only in non-production files (for transparency)
+    test_only_host_files = [
+        f.get("path") or ""
+        for f in code_files
+        if is_non_production_path(f.get("path") or "")
+        and any(s.get("role") == "host" for s in (f.get("dispatch_role_sites") or []))
+    ]
+
+    host_components = [comp for comp, _ in host_components_counter.most_common(10)]
+    sorted_runtimes = sorted(delegated_runtimes)
+
+    # --- Repo-level decision ---
+    if not host_files:
+        classification = "guest"
+        if delegated_files:
+            runtime_stance = "delegated"
+        elif guest_files:
+            runtime_stance = "reactive"
+        else:
+            runtime_stance = "passive"
+    else:
+        # Distinguish pure host vs mixed (a host component inside a guest/delegated codebase).
+        non_host_active = len(
+            {f.get("path") for f in guest_files}
+            | {f.get("path") for f in delegated_files} - {f.get("path") for f in host_files}
+        )
+        if delegated_files:
+            # Repo delegates to an external runtime AND contains its own host component(s).
+            classification = "mixed"
+            runtime_stance = "mixed_delegated"
+        elif non_host_active > len(host_files) and len(host_files) < max(3, int(len(scope_files) * 0.25)):
+            classification = "mixed"
+            runtime_stance = "mixed_reactive"
+        else:
+            classification = "host"
+            runtime_stance = "self_hosted"
+
+    # Sort evidence sites deterministically (host first, then delegated, then path/line)
+    role_rank = {"host": 0, "delegated": 1, "guest": 2}
+    evidence_sites.sort(key=lambda s: (role_rank.get(s["role"], 9), s["path"], s["line"]))
+
+    return {
+        "classification": classification,
+        "runtime_stance": runtime_stance,
+        "delegated_runtimes": sorted_runtimes,
+        "host_components": host_components,
+        "host_file_count": len(host_files),
+        "guest_file_count": len(guest_files),
+        "delegated_file_count": len(delegated_files),
+        "host_site_count": host_site_count,
+        "guest_site_count": guest_site_count,
+        "delegated_site_count": delegated_site_count,
+        "production_files_evaluated": len(scope_files),
+        "used_test_fallback": used_test_fallback,
+        "test_only_host_file_count": len(test_only_host_files),
+        "evidence_sites": evidence_sites[:30],
+        "caveat": DELEGATION_CAVEAT,
+    }

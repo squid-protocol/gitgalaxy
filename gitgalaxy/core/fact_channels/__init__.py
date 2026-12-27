@@ -30,6 +30,7 @@ from gitgalaxy.core.fact_channels import (
     csd_resource,
     data_move,
     dataset,
+    dispatch_role,
     dli_call,
     entry_point,
     file_control,
@@ -77,6 +78,7 @@ CHANNELS: tuple[FactChannel, ...] = (
     transaction.CHANNEL,
     copy_statement.CHANNEL,
     scarcity_bound.CHANNEL,
+    dispatch_role.CHANNEL,
 )
 
 CHANNELS_BY_NAME: dict[str, FactChannel] = {c.name: c for c in CHANNELS}

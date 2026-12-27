@@ -117,6 +117,10 @@ One row per RUN/START/FETCH/RETRIEVE/CANCEL/DELAY/POST/WAIT/ENQ/DEQ command (`ve
 
 One row per DFHLS2WS / DFHLS2JS (provider) or DFHWS2LS / DFHJS2LS (requester) step of a web-services assistant JCL: `assistant`, `direction`, `program`, `uri`, the `request` / `response` copybook members, `interface` (PGMINT), `container`, `binding` (WSBIND), `document` (WSDL or JSON schema), `transaction_id` (the `transaction` payload key; TRANSACTION is an SQL keyword) and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.
 
+### `dispatch_role_data` — guest-or-host dispatch role evidence (#11520)
+
+One row per extracted dispatch-role evidence site on a code file (`role`: `host` | `delegated` | `guest`; `kind`: `event_demux_loop` | `custom_queue_drain` | `tick_step_loop` | `defined_yield_point` | `runtime_delegation` | `handler_registration` | `runtime_async`; `construct`, optional `runtime` name for delegated sites, and `line_number`). Per-file, cascade-deleted with `file_data`, restored on delta scans. Repo-level classification (`guest` / `host` / `mixed`, naming host components, delegated runtimes, and the delegation caveat) is stored in `repo_data.dispatch_role` and `repo_data.dispatch_role_summary`.
+
 ### `job_submit_data` — internal-reader job submission (#3448)
 
 One row per COBOL literal `//NAME JOB` / `//STEP EXEC` card or JCL DD routed to `SYSOUT=(x,INTRDR)`: `kind` (`JOB` / `EXEC` / `INTRDR`), `step_name`, `submit_name` (the `name` payload key), `target_kind` (`PROC` / `PGM` / `DSN`), `target` and `line_number`. Per-file, cascade-deleted with `file_data`, restored on delta scans.

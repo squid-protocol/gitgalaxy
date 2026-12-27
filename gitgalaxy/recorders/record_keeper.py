@@ -727,6 +727,8 @@ class RecordKeeper:
         # #4421: the --copy-libraries reports (collisions #4265, gaps #4420) as JSON lists, NULL when no
         # libraries were declared; a --db-only scan and GalaxyIR read them from here, not the run summary.
         _ensure_columns(cursor, "repo_data", ["copy_member_collisions TEXT", "copy_member_gaps TEXT"])
+        # #11520: repo-level guest/host/mixed classification and JSON summary.
+        _ensure_columns(cursor, "repo_data", ["dispatch_role TEXT", "dispatch_role_summary TEXT"])
 
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS folder_data (
@@ -2793,6 +2795,19 @@ class RecordKeeper:
                     f"UPDATE repo_data SET {key} = ? WHERE repo_name = ? AND commit_hash = ?",  # noqa: S608 -- key is one of two literals
                     (json.dumps(summary[key], sort_keys=True), repo_name, commit_hash),
                 )
+        # #11520: repo-level guest/host/mixed classification + evidence summary.
+        dispatch_role_info = summary.get("dispatch_role")
+        if isinstance(dispatch_role_info, dict):
+            cursor.execute(
+                "UPDATE repo_data SET dispatch_role = ?, dispatch_role_summary = ? "
+                "WHERE repo_name = ? AND commit_hash = ?",
+                (
+                    dispatch_role_info.get("classification"),
+                    json.dumps(dispatch_role_info, sort_keys=True),
+                    repo_name,
+                    commit_hash,
+                ),
+            )
         # #3313 step 4: repo-level wrapper-aware totals, summed from this snapshot's
         # file_data rows so the two can never disagree.
         cursor.execute(

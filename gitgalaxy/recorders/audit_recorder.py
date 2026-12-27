@@ -715,6 +715,27 @@ class AuditRecorder:
                 fa: f"{round(100 * ct / _fcd_total, 1)}% ({ct})" for fa, ct in _fcd.items()
             }
 
+        # #11520: Guest / Host / Mixed dispatch-role classification with auditable evidence sites.
+        _dr = summary.pop("dispatch_role", None)
+        if isinstance(_dr, dict):
+            summary["Dispatch Role (Guest / Host)"] = {
+                "Classification": _dr.get("classification", "guest"),
+                "Runtime Stance": _dr.get("runtime_stance", "passive"),
+                "Delegated Runtimes": _dr.get("delegated_runtimes", []),
+                "Host Components": _dr.get("host_components", []),
+                "Evidence Counts": {
+                    "Host Files": _dr.get("host_file_count", 0),
+                    "Host Sites": _dr.get("host_site_count", 0),
+                    "Delegated Files": _dr.get("delegated_file_count", 0),
+                    "Delegated Sites": _dr.get("delegated_site_count", 0),
+                    "Guest Files": _dr.get("guest_file_count", 0),
+                    "Guest Sites": _dr.get("guest_site_count", 0),
+                    "Test-Only Host Files": _dr.get("test_only_host_file_count", 0),
+                },
+                "Evidence Sites": _dr.get("evidence_sites", []),
+                "Delegation Caveat": _dr.get("caveat", ""),
+            }
+
         mission_audit = {
             "Audit Protocol": "GitGalaxy-Audit",
             "1. Forensic Trail (Traceability)": forensic_trail,

@@ -292,3 +292,15 @@ def test_a_user_programs_in_stream_data_dd_is_a_row_of_card_images():
     jcl = "//J JOB 1\n//S1 EXEC PGM=MYPROG\n//INFILE DD *\nREC1  \n  REC2\n/*\n//S2 EXEC PROC=P\n//S.IN DD *\nX\n/*\n"
     rows = [(r["step_name"], r["dd_name"], r["instream"]) for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
     assert rows == [("S1", "INFILE", "REC1\n  REC2\n"), ("S", "IN", "X\n")]
+
+
+@pytest.mark.parametrize("runner", ["IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00", "DFSRRC0"])
+def test_a_runner_steps_data_dd_is_a_row_of_card_images(runner):
+    """#10086: the program a runner runs reads the step's DDs, so they are kept although the runner is a utility."""
+    rows = jcl_job_flow(f"//J JOB 1\n//S1 EXEC PGM={runner}\n//INFILE DD *\nA\n/*\n")
+    assert [(r["dd_name"], r["instream"]) for r in rows if r["kind"] == "INSTREAM"] == [("INFILE", "A\n")]
+
+
+@pytest.mark.parametrize("utility", ["SORT", "IDCAMS", "DSNUTILB"])
+def test_another_utilitys_data_dd_is_still_not_kept(utility):
+    assert _instream_dds(f"//J JOB 1\n//S1 EXEC PGM={utility}\n//INFILE DD *\nA\n/*\n") == []

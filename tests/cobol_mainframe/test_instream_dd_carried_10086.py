@@ -91,3 +91,45 @@ def test_a_call_override_in_stream_data_dd_is_carried(tmp_path):
 def test_a_call_override_in_stream_data_dd_of_a_utility_step_is_not_handed_over(tmp_path):
     jcl = "//J JOB 1\n//P PROC\n//RUN EXEC PGM=SORT\n//  PEND\n//S1 EXEC PROC=P\n//RUN.SORTIN DD *\nB\nA\n/*\n"
     assert "Dd.instream" not in _dds(tmp_path, jcl, "SORT")
+
+
+# -- #10086: a program run inside its step by a runner is handed the step's in-stream DDs ----------------------------
+def _under(runner: str, dds: str, program: str = "POSTIT") -> str:
+    """One step that runs `program` through `runner`, with `dds` as its in-stream DDs."""
+    if runner == "DFSRRC00":
+        return f"//J JOB 1\n//S1 EXEC PGM=DFSRRC00,PARM='BMP,{program},PSB1'\n{dds}"
+    systsin = f"//SYSTSIN DD *\n DSN SYSTEM(DB2)\n RUN PROGRAM({program}) PLAN(P)\n END\n/*\n"
+    return f"//J JOB 1\n//S1 EXEC PGM={runner}\n{systsin}{dds}"
+
+
+RUNNER_PROGRAMS = ["IKJEFT01", "IKJEFT1A", "IKJEFT1B", "DFSRRC00"]
+
+
+@pytest.mark.parametrize("runner", RUNNER_PROGRAMS)
+@pytest.mark.parametrize(
+    ("dds", "want"),
+    [
+        ("//SYSIN DD *\nONE\n/*\n", ['Dd.instream("SYSIN", "ONE")']),
+        ("//INFILE DD *\nONE\n/*\n", ['Dd.instream("INFILE", "ONE\\n")']),
+        ("//INFILE DD DATA\n//NOT JCL\n/*\n", ['Dd.instream("INFILE", "//NOT JCL\\n")']),
+        ("//INFILE DD *\n/*\n", ['Dd.instream("INFILE", "")']),
+        ("//INFILE DD *\nA\n/*\n//  DD *\nB\n/*\n", ['Dd.instream("INFILE", "A\\n"), Dd.instream("INFILE", "B\\n")']),
+    ],
+    ids=["sysin", "data-dd", "dd-data", "empty", "concatenation"],
+)
+def test_a_program_run_by_a_runner_is_handed_the_steps_in_stream_dds(tmp_path, runner, dds, want):
+    got = _dds(tmp_path, _under(runner, dds))
+    assert all(w in got for w in want), got
+    assert "unbindable" not in got and '"SYSTSIN"' not in got
+
+
+@pytest.mark.parametrize("runner", RUNNER_PROGRAMS)
+def test_a_runner_whose_program_is_not_in_the_estate_is_handed_no_in_stream_dd(tmp_path, runner):
+    got = _dds(tmp_path, _under(runner, "//SYSIN DD *\nONE\n/*\n", program="DSNTEP2"))
+    assert "Dd.instream" not in got
+
+
+def test_an_unnamed_data_member_of_an_estate_programs_concatenation_is_carried(tmp_path):
+    jcl = "//J JOB 1\n//S1 EXEC PGM=POSTIT\n//INFILE DD DSN=A.FIRST,DISP=SHR\n//  DD *\nMID\n/*\n"
+    got = _dds(tmp_path, jcl)
+    assert 'Dd.instream("INFILE", "MID\\n")' in got and "unbindable" not in got

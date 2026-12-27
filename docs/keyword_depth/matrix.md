@@ -8,16 +8,16 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | | cells | V0 | V1 | V2 | V3 | V4 | V5 | V6 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all waves | 1793 | 1532 | 129 | 0 | 7 | 125 | 0 | 0 |
-| wave 1: core languages | 407 | 275 | 0 | 0 | 7 | 125 | 0 | 0 |
-| wave 2: CICS-estate languages | 169 | 151 | 18 | 0 | 0 | 0 | 0 | 0 |
-| wave 3: the rest | 1217 | 1106 | 111 | 0 | 0 | 0 | 0 | 0 |
+| all waves | 1793 | 1469 | 180 | 0 | 19 | 125 | 0 | 0 |
+| wave 1: core languages | 407 | 263 | 0 | 0 | 19 | 125 | 0 | 0 |
+| wave 2: CICS-estate languages | 169 | 143 | 26 | 0 | 0 | 0 | 0 | 0 |
+| wave 3: the rest | 1217 | 1063 | 154 | 0 | 0 | 0 | 0 | 0 |
 
 ## By family, in rank order
 
 | rank | family | issue | languages | V0 | V1 | V2 | V3 | V4 | V5 | V6 | latest hidden first look |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 1 | [`branch`](families/branch.md) | #12183 | 63 | 63 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| 1 | [`branch`](families/branch.md) | #12183 | 63 | 0 | 51 | 0 | 12 | 0 | 0 | 0 | - |
 | 2 | [`io`](families/io.md) | #12184 | 62 | 62 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 3 | [`panics_and_aborts`](families/panics_and_aborts.md) | #12185 | 62 | 62 | 0 | 0 | 0 | 0 | 0 | 0 | - |
 | 4 | [`safety`](families/safety.md) | #12186 | 62 | 62 | 0 | 0 | 0 | 0 | 0 | 0 | - |
@@ -67,7 +67,7 @@ One cell is one family in one language that has a rule for it. `V0`-`V6` is the 
 
 | family | python | javascript | java | go | rust | csharp | cpp | ruby | php | kotlin | swift | c |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `branch` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
+| `branch` | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 | V3 |
 | `io` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `panics_and_aborts` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |
 | `safety` | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 | V0 |

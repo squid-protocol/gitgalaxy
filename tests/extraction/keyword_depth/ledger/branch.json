@@ -1,7 +1,464 @@
 {
  "family": "branch",
  "child_issue": 12183,
- "taxonomy": null,
- "rounds": [],
- "cells": {}
+ "taxonomy": {
+  "date": "2026-12-27",
+  "by": "churn worker for #12183",
+  "groups": {
+   "conditional": "a two-way condition and its arms: if, unless, guard, else-if and else, and a comprehension filter",
+   "multiway": "a multi-way selector (switch, match, when, case, select) and its arms",
+   "loop": "a loop header that tests a condition or walks a sequence",
+   "ternary": "a conditional expression that picks one of two values",
+   "value_selection": "an operator that picks a fallback value when the first is absent (??, ??=, ?:)",
+   "propagation": "an operator that returns early or continues depending on a value (Rust ?)"
+  }
+ },
+ "rounds": [
+  {
+   "id": "branch-first-2026-12-27",
+   "date": "2026-12-27",
+   "kind": "first",
+   "writer": "gemini-4-neon-high",
+   "found": 96,
+   "total": 96,
+   "pr": 12310,
+   "rules_sha": "a321796c2d",
+   "set_sha256": "5c838a64340b09f2f33f271fa9ae8c1c19d6d4d964764457930d393e0caab6bd",
+   "note": "plants only; 40 of 48 lookalikes left alone, the 8 false hits are xfail cases"
+  }
+ ],
+ "cells": {
+  "python": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.python.org/3/reference/compound_stmts.html",
+      "https://docs.python.org/3/reference/expressions.html"
+     ],
+     "forms": {
+      "conditional": [
+       "if",
+       "elif",
+       "else after if / loop / try",
+       "comprehension if filter"
+      ],
+      "multiway": [
+       "match",
+       "case"
+      ],
+      "loop": [
+       "for",
+       "async for",
+       "while",
+       "comprehension for"
+      ],
+      "ternary": [
+       "x if c else y"
+      ]
+     }
+    }
+   }
+  },
+  "javascript": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/if...else",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/switch",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...in",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for-await...of",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/while",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/do...while",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Conditional_operator",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing",
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing_assignment"
+     ],
+     "forms": {
+      "conditional": [
+       "if",
+       "else if",
+       "else"
+      ],
+      "multiway": [
+       "switch",
+       "case",
+       "default"
+      ],
+      "loop": [
+       "for",
+       "for...of",
+       "for...in",
+       "for await...of",
+       "while",
+       "do...while"
+      ],
+      "ternary": [
+       "c ? a : b"
+      ],
+      "value_selection": [
+       "??",
+       "??="
+      ]
+     }
+    }
+   }
+  },
+  "java": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html",
+      "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html"
+     ],
+     "forms": {
+      "conditional": [
+       "if",
+       "else"
+      ],
+      "multiway": [
+       "switch statement / expression",
+       "case",
+       "case ... ->",
+       "default",
+       "when guard"
+      ],
+      "loop": [
+       "for",
+       "enhanced for",
+       "while",
+       "do ... while"
+      ],
+      "ternary": [
+       "c ? a : b"
+      ]
+     }
+    }
+   }
+  },
+  "go": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://go.dev/ref/spec"
+     ],
+     "forms": {
+      "conditional": [
+       "if",
+       "else"
+      ],
+      "multiway": [
+       "expression switch",
+       "type switch",
+       "select",
+       "case",
+       "default"
+      ],
+      "loop": [
+       "for",
+       "for range"
+      ]
+     }
+    }
+   }
+  },
+  "rust": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://doc.rust-lang.org/reference/expressions/if-expr.html",
+      "https://doc.rust-lang.org/reference/expressions/match-expr.html",
+      "https://doc.rust-lang.org/reference/expressions/loop-expr.html",
+      "https://doc.rust-lang.org/reference/expressions/operator-expr.html",
+      "https://doc.rust-lang.org/reference/statements.html"
+     ],
+     "forms": {
+      "conditional": [
+       "if",
+       "else",
+       "if let",
+       "let ... else",
+       "match arm guard"
+      ],
+      "multiway": [
+       "match and its => arms"
+      ],
+      "loop": [
+       "while",
+       "while let",
+       "for ... in"
+      ],
+      "propagation": [
+       "? operator"
+      ]
+     }
+    }
+   }
+  },
+  "csharp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/selection-statements",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/iteration-statements",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/switch-expression",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/conditional-operator",
+      "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/null-coalescing-operator"
+     ],
+     "forms": {
+      "conditional": [
+       "if",
+       "else if",
+       "else"
+      ],
+      "multiway": [
+       "switch statement",
+       "case",
+       "default",
+       "switch expression arms",
+       "when guard"
+      ],
+      "loop": [
+       "for",
+       "foreach",
+       "await foreach",
+       "while",
+       "do ... while"
+      ],
+      "ternary": [
+       "c ? a : b"
+      ],
+      "value_selection": [
+       "??",
+       "??="
+      ]
+     }
+    }
+   }
+  },
+  "cpp": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://en.cppreference.com/w/cpp/language/if",
+      "https://en.cppreference.com/w/cpp/language/switch",
+      "https://en.cppreference.com/w/cpp/language/for",
+      "https://en.cppreference.com/w/cpp/language/range-for",
+      "https://en.cppreference.com/w/cpp/language/while",
+      "https://en.cppreference.com/w/cpp/language/do",
+      "https://en.cppreference.com/w/cpp/language/operator_other"
+     ],
+     "forms": {
+      "conditional": [
+       "if",
+       "else"
+      ],
+      "multiway": [
+       "switch",
+       "case",
+       "default"
+      ],
+      "loop": [
+       "for",
+       "range for",
+       "while",
+       "do ... while"
+      ],
+      "ternary": [
+       "c ? a : b"
+      ]
+     }
+    }
+   }
+  },
+  "c": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://en.cppreference.com/w/c/language/if",
+      "https://en.cppreference.com/w/c/language/switch",
+      "https://en.cppreference.com/w/c/language/for",
+      "https://en.cppreference.com/w/c/language/while",
+      "https://en.cppreference.com/w/c/language/do",
+      "https://en.cppreference.com/w/c/language/operator_other"
+     ],
+     "forms": {
+      "conditional": [
+       "if",
+       "else"
+      ],
+      "multiway": [
+       "switch",
+       "case",
+       "default"
+      ],
+      "loop": [
+       "for",
+       "while",
+       "do ... while"
+      ],
+      "ternary": [
+       "c ? a : b"
+      ]
+     }
+    }
+   }
+  },
+  "ruby": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://docs.ruby-lang.org/en/master/syntax/control_expressions_rdoc.html"
+     ],
+     "forms": {
+      "conditional": [
+       "if",
+       "elsif",
+       "else",
+       "unless",
+       "modifier if / unless"
+      ],
+      "multiway": [
+       "case",
+       "when",
+       "case ... in"
+      ],
+      "loop": [
+       "while",
+       "until",
+       "for",
+       "modifier while / until"
+      ],
+      "ternary": [
+       "c ? a : b"
+      ]
+     }
+    }
+   }
+  },
+  "php": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://www.php.net/manual/en/control-structures.if.php",
+      "https://www.php.net/manual/en/control-structures.else.php",
+      "https://www.php.net/manual/en/control-structures.elseif.php",
+      "https://www.php.net/manual/en/control-structures.switch.php",
+      "https://www.php.net/manual/en/control-structures.match.php",
+      "https://www.php.net/manual/en/control-structures.for.php",
+      "https://www.php.net/manual/en/control-structures.foreach.php",
+      "https://www.php.net/manual/en/control-structures.while.php",
+      "https://www.php.net/manual/en/control-structures.do.while.php",
+      "https://www.php.net/manual/en/language.operators.comparison.php",
+      "https://www.php.net/manual/en/language.operators.assignment.php"
+     ],
+     "forms": {
+      "conditional": [
+       "if",
+       "elseif",
+       "else if",
+       "else"
+      ],
+      "multiway": [
+       "switch",
+       "case",
+       "default",
+       "match and its arms"
+      ],
+      "loop": [
+       "for",
+       "foreach",
+       "while",
+       "do-while"
+      ],
+      "ternary": [
+       "c ? a : b",
+       "?:"
+      ],
+      "value_selection": [
+       "??",
+       "??="
+      ]
+     }
+    }
+   }
+  },
+  "kotlin": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://kotlinlang.org/docs/control-flow.html",
+      "https://kotlinlang.org/docs/null-safety.html"
+     ],
+     "forms": {
+      "conditional": [
+       "if",
+       "else",
+       "else if"
+      ],
+      "multiway": [
+       "when",
+       "when -> arms"
+      ],
+      "loop": [
+       "for",
+       "while",
+       "do-while"
+      ],
+      "value_selection": [
+       "?: (Elvis)"
+      ]
+     }
+    }
+   }
+  },
+  "swift": {
+   "attest": {
+    "inventory": {
+     "date": "2026-12-27",
+     "authority": [
+      "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/ControlFlow.md",
+      "https://raw.githubusercontent.com/swiftlang/swift-book/main/TSPL.docc/LanguageGuide/BasicOperators.md"
+     ],
+     "forms": {
+      "conditional": [
+       "if",
+       "else",
+       "else if",
+       "guard",
+       "if case"
+      ],
+      "multiway": [
+       "switch",
+       "case",
+       "default"
+      ],
+      "loop": [
+       "for-in",
+       "while",
+       "repeat-while"
+      ],
+      "ternary": [
+       "c ? a : b"
+      ],
+      "value_selection": [
+       "??"
+      ]
+     }
+    }
+   }
+  }
+ }
 }

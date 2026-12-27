@@ -2023,7 +2023,7 @@ class Gen:
             top = top.parent
         return e.refmod is None and top.name == "DFHEIBLK" and it.category == "NUMERIC" and self.never_written(it)
 
-    def rel_part(self, jop: str, a, b) -> str | None:
+    def rel_part(self, jop: str, a: Any, b: Any) -> str | None:
         """#10822: a relation with a reference modification of a typed item on either side, made from its value
         (typed_part) so the item stays typed, or None (not one, or a comparand that needs the item's bytes). The part
         is alphanumeric, so the comparison is nonnumeric: the shorter operand is padded with spaces."""
@@ -2045,7 +2045,7 @@ class Gen:
                 return None
             c = self.coll(jop, a)
             if isinstance(b, E.Lit):
-                if n is not None and len(b.value) <= n:
+                if n is not None and isinstance(b.value, (str, bytes)) and len(b.value) <= n:
                     other = self.lift_text(b, n)
                 elif isinstance(b.value, str):
                     other = jstr(b.value)
@@ -2058,7 +2058,8 @@ class Gen:
             else:
                 ch = (b.all_literal or " ") if b.kind == "ALL" else str(self.fig_char(b.kind))
                 other = jstr(ch) if ch == " " else f"{jstr(ch)}.repeat({text}.length())"
-            if jop == "==" and not c and n is not None and (isinstance(b, E.Fig) or len(b.value) <= n):
+            fits = isinstance(b, E.Fig) or (n is not None and isinstance(b.value, (str, bytes)) and len(b.value) <= n)
+            if jop == "==" and not c and n is not None and fits:
                 return f"{text}.equals({other})"
             return f"Cobol.compareText({text}, {other}, CS{c}) {jop} 0"
         lb, pb = self.lift(b), self.typed_part(b) if isinstance(b, E.Ref) else None
@@ -2083,7 +2084,7 @@ class Gen:
         """#10822: a NUMERIC / ALPHABETIC test of a typed text item, or of a part of a typed item, on the characters
         its value holds (what Cobol.isNumeric / letters read of the same bytes), or None (not one)."""
         e = c.operand
-        if e.subscripts:
+        if not isinstance(e, E.Ref) or e.subscripts:
             return None
         text = self.typed_part(e) if e.refmod is not None else self.typed_text(e)
         if text is None or (e.refmod is None and text[2] != "X"):

@@ -32355,8 +32355,7 @@
   "group": "value_selection",
   "form": "null-conditional navigation",
   "expected": 0,
-  "code": "var city = customer?.Address?.City;",
-  "xfail": true
+  "code": "var city = customer?.Address?.City;"
  },
  {
   "id": "csharp-branch-first-12",
@@ -32748,8 +32747,7 @@
   "group": "value_selection",
   "form": "nullsafe property access",
   "expected": 0,
-  "code": "$country = $session?->account?->country;",
-  "xfail": true
+  "code": "$country = $session?->account?->country;"
  },
  {
   "id": "php-branch-first-12",
@@ -32759,8 +32757,7 @@
   "group": "value_selection",
   "form": "nullable type hint",
   "expected": 0,
-  "code": "$identity = fn(?string $name): ?string => $name;",
-  "xfail": true
+  "code": "$identity = fn(?string $name): ?string => $name;"
  },
  {
   "id": "php-branch-first-13",

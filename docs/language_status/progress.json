@@ -1,5 +1,5 @@
 {
- "commit": "eecb84422",
+ "commit": "7fb296203",
  "components": {
   "capabilities": {
    "groups": [
@@ -899,7 +899,7 @@
   "det_mutation": {
    "estates": {
     "aws-mainframe-modernization-carddemo": {
-     "caught": 8174,
+     "caught": 8173,
      "closed": 39,
      "closed_caught": 7838,
      "closed_survived": 5546,
@@ -912,7 +912,7 @@
      "ready": 1,
      "sampled": 14331,
      "sampled_pct": 19.1,
-     "survived": 5682,
+     "survived": 5683,
      "unreachable": 595
     },
     "cics-async-api-credit-card-application-example": {
@@ -1038,7 +1038,7 @@
     }
    },
    "total": {
-    "caught": 18888,
+    "caught": 18887,
     "closed": 52,
     "closed_caught": 9419,
     "closed_survived": 7138,
@@ -1051,7 +1051,7 @@
     "ready": 1,
     "sampled": 39769,
     "sampled_pct": 28.8,
-    "survived": 19914,
+    "survived": 19915,
     "unreachable": 1932
    }
   },
@@ -1368,7 +1368,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-27T22:02:01Z",
+  "as_of": "2026-12-27T23:35:02Z",
   "core": {
    "closed": 306,
    "open": 59,

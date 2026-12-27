@@ -6,6 +6,10 @@ Child issue #12196 (epic #12170). Contract status `declared`; doc `docs/domain_s
 
 > A site that publishes into or wires up an event or message channel -- an emit or dispatch call, a broker or bus client construction, a signal connect -- in call form
 
+Owner rulings:
+
+- 2026-12-27 (#12170): Ruby ActiveSupport::Notifications.instrument is an events site (in-process publish/subscribe), not telemetry.
+
 Group taxonomy: not yet fixed (V1).
 
 ## Rounds

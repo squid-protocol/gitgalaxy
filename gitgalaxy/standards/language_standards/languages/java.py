@@ -18,6 +18,7 @@ from .._shared_patterns import (
     COMMENTED_STATEMENT_C_FAMILY,
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
+    SIZED_ARG,
     commented_keyword_statement,
 )
 
@@ -49,6 +50,43 @@ _JAVA_OPEN_CASE_LABEL = (
 
 # #9769 / #9771: an atomic read-modify-write call, and a lock / unlock / acquire / release call. Shared with Kotlin.
 # #12170 (owner ruling 2026-12-26): signalling a condition or latch counts too. `notify(id, n)` with arguments is a UI notification.
+# serialization_parsing (#12209): the JVM's JSON / XML / object-stream calls, encode and decode, by instance as well as by type.
+# A constructor or a type name is not the call (contract: "at its invocation"), so only the pre-existing type names stay.
+# Standard library (ObjectInput/OutputStream, javax.xml, JAXB, XMLEncoder) plus Jackson and Gson (library ruling 2026-12-27).
+# The parse receivers must name an XML reader (`saxParser`, `docBuilder`, `xmlParser`): a bare `parser.parse(` is a CLI or
+# expression parser. `Transformer.transform` is XSLT as often as serialisation, so it is a ruled non-site.
+_JVM_SERIALIZATION = (
+    r"\b(?:ObjectMapper|ObjectInputStream|DocumentBuilder|SAXParser|readValue|readTree|fromJson)\b"
+    # the factory chain that ends in a parse: `DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(in)`
+    r"|\bnew(?:DocumentBuilder|SAXParser)[ \t]*\([ \t]*\)[ \t]*\.parse[ \t]*\("
+    r"|\.[ \t]*(?:toJson|writeValueAsString|writeValueAsBytes|writeValue|writeObject|readObject|unmarshal|marshal|loadFromXML|storeToXML)[ \t]*\("
+    r"|\b\w{0,40}(?:[Ss][Aa][Xx]|[Dd]oc(?:ument)?[Bb]uilder|[Xx][Mm][Ll])\w{0,40}\.parse[ \t]*\("
+)
+# telemetry (#12194): log calls on any logger-named receiver (`auditLogger.log(Level.SEVERE, ..)`, kotlin-logging's `logger.warn { }`),
+# java.util.logging and System.Logger by chain, Micrometer meters, and OpenTelemetry spans (library ruling 2026-12-27: SLF4J and Log4j2
+# for logs, Micrometer for metrics, OpenTelemetry for traces).
+_JVM_TELEMETRY = (
+    r"\b(?:log|logger|LOGGER|LoggerFactory|LogManager|MDC|Tracer|Span)\.(?:info|error|warn|warning|debug|trace|log)\b|@Slf4j|@Log4j2"
+    r"|\b\w{0,30}[Ll]ogger\.(?:info|error|warn|warning|debug|trace|fatal|severe|fine|finer|finest|config|log|logp|entering|exiting|throwing)[ \t]*[({]"
+    r"|\bgetLogger\([^()\n]{0,80}\)\.\w{1,12}[ \t]*\("
+    r"|\b\w{0,30}(?:[Rr]egistry|[Mm]eter)\.(?:counter|gauge|timer|summary|more)[ \t]*\("
+    r"|\b(?:Counter|Timer|Gauge|DistributionSummary)\.builder[ \t]*\("
+    r"|\.[ \t]*(?:spanBuilder|startSpan|startActiveSpan|recordException)[ \t]*\("
+)
+# memory_alloc (#12170, ruling 2026-12-27): an array with a dimension, a sized collection or builder, NIO buffers, Arrays.copyOf, a manual
+# capacity request, a reflective array, a foreign-memory arena and Unsafe. `new Foo()` is no site.
+_JVM_COLLECTION = r"(?:ArrayList|LinkedList|HashMap|HashSet|LinkedHashMap|ArrayDeque|StringBuilder|StringBuffer|Vector|PriorityQueue|ConcurrentHashMap|ByteArrayOutputStream)"
+_JVM_MEMORY_ALLOC = (
+    r"\b(?:Arena\.ofConfined|Arena\.ofShared|Arena\.ofAuto|Arena\.global|SegmentAllocator|allocateFrom|ByteBuffer\.allocateDirect)\b"
+    r"|\b(?:Byte|Char|Short|Int|Long|Float|Double)Buffer\.allocate(?:Direct)?[ \t]*\("
+    r"|\bArrays\.copyOf(?:Range)?[ \t]*\(|\bArray\.newInstance[ \t]*\(|\.[ \t]*(?:ensureCapacity|allocateMemory|reallocateMemory)[ \t]*\("
+    r"|\b\w{0,30}[Aa]rena\.allocate\w{0,10}[ \t]*\("
+    r"|\bnew[ \t]+"
+    + _JVM_COLLECTION
+    + r"(?:<[^<>\n]{0,60}>)?[ \t]*\("
+    + SIZED_ARG
+    + r"|\bnew[ \t]+[\w.]{1,60}(?:<[^<>\n]{0,40}>)?[ \t]*(?:\[[ \t]*(?!0[ \t]*\])[^\]\s][^\]\n]{0,60}\]){1,4}"
+)
 _JVM_SYNC_CALLS = (
     r"\.[ \t]*(?:lock|unlock|tryLock|lockInterruptibly|unlockRead|unlockWrite|acquire|acquireUninterruptibly|tryAcquire)[ \t]*\("
     r"|\.[ \t]*(?:incrementAndGet|decrementAndGet|getAndIncrement|getAndDecrement|addAndGet|getAndAdd|getAndSet|compareAndSet"
@@ -713,16 +751,12 @@ DEFINITION: dict[str, Any] = {
         # Project Panama (Java 22+) bridging to native memory.
         "pointers": re.compile(r"\b(MemorySegment|MemoryLayout|ValueLayout|AddressLayout|SymbolLookup)\b"),
         # 36. memory_alloc
-        "memory_alloc": re.compile(
-            r"\b(Arena\.ofConfined|Arena\.ofShared|Arena\.ofAuto|Arena\.global|SegmentAllocator|allocateFrom|ByteBuffer\.allocateDirect)\b"
-        ),
+        "memory_alloc": re.compile(_JVM_MEMORY_ALLOC),
         # 37. inline_asm
         "inline_asm": None,
         # --- PHASE 5: RESOURCE MANAGEMENT & STABILITY ---
         # 38. telemetry (Structured Logging / Telemetry)
-        "telemetry": re.compile(
-            r"\b(log|logger|LOGGER|LoggerFactory|LogManager|MDC|Tracer|Span)\.(?:info|error|warn|warning|debug|trace|log)\b|@Slf4j|@Log4j2"
-        ),
+        "telemetry": re.compile(_JVM_TELEMETRY),
         # 39. debug_prints (Debug Artifacts / Unstructured Outputs)
         # BUG FIX: `\.printStackTrace\(\)` ends on `)` (non-word), so
         # the shared trailing \b could never fire. Never matched.
@@ -868,9 +902,7 @@ DEFINITION: dict[str, Any] = {
             r"|\bnew[ \t]+LoginContext\("
             r"|\.checkPermission\("
         ),
-        "serialization_parsing": re.compile(
-            r"\b(ObjectMapper|readValue|readTree|fromJson|ObjectInputStream|DocumentBuilder|SAXParser)\b"
-        ),
+        "serialization_parsing": re.compile(_JVM_SERIALIZATION),
         # #8863: `Pattern.compile` / `Pattern.matches` and a `.matches(` called on a variable, call result, string literal or a chained line (`str.matches(re)`,
         # `matcher.matches()`, `"a".matches(re)`, `  .matches(re)`). A `.matches(` on a constant or type member (`ClassNameFilter.MISSING.matches(...)`) is a
         # predicate, not a regex site; `Pattern.quote` only escapes text, and `Matcher.find` never named a matcher variable.

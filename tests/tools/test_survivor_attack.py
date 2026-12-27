@@ -710,6 +710,29 @@ def test_dispatch_plumbing_of_a_program_with_no_handler_label_is_settled():
     assert _flow(_FLOW, entry, entry.replace('"A"', '"B"'))["result"] == "flow-plumbing"
 
 
+def test_the_thru_of_a_perform_of_a_paragraph_that_only_throws_is_unread():
+    call = "        perform(0, 1);"  # in runTask: p0 ends in Goback, so the thru is never compared
+    for moved in ("perform(0, 2);", "perform(0, 0);"):
+        fact = _flow(_FLOW, call, "        " + moved)
+        assert fact["result"] == "flow-plumbing" and "never returns" in fact["fact"]
+    # p0 throws only through its tail perform of a throwing p1
+    tail = _FLOW.replace(
+        "        perform(1, 1);\n        if (true) throw new Goback();\n", "        perform(1, 1);\n"
+    ).replace("        return 2;", "        if (true) throw new Goback();\n        return 2;")
+    assert _flow(tail, call, "        perform(0, 2);")["result"] == "flow-plumbing"
+
+
+def test_a_thru_that_could_be_read_is_not_settled():
+    call = "        perform(0, 1);"
+    assert _flow(_FLOW, "        perform(1, 1);", "        perform(1, 2);") is None  # p1 falls through
+    assert _flow(_FLOW, call, "        perform(1, 1);") is None  # the start moved, not the thru
+    assert _flow(_FLOW, call, "        perform(0, 2); n++;") is None  # more than the PERFORM changed
+    labelled = _FLOW.replace(
+        "        int to = condition(", '        handlers.put("X", 1);\n        int to = condition('
+    )
+    assert _flow(labelled, call, "        perform(0, 2);") is None
+
+
 def test_a_mutant_line_past_the_port_text_is_no_fact_not_a_crash():
     past = len(_FLOW.splitlines()) + 5
     assert sa.port_fact(_FLOW, {"line": past, "before": "        return 1;", "after": "        return 2;"}) is None

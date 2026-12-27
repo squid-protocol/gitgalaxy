@@ -6,26 +6,19 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 86 | 1,950,812 | supported 82.8%, untested 17.2% |
+| calls | 86 | 1,950,812 | supported 91.6%, untested 8.4% |
 | imports | 18 | 216,220 | supported 100% |
 
 ![php](php.svg)
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-fn`, `call:selector`, `call:name+in-method+multiline` and 2 more) (14.1% of its calls, score 0.001)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:chained`, `call:chained+in-method+multiline`, `call:other+in-method` and 2 more) (12.1% of its calls, score 0.001)
 
 ## Most-written untested shapes (most repositories first)
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:name+in-fn` | 81,925 | 17 | bare-name-call |
-| `call:selector` | 35,334 | 16 | receiver-qualified-call |
-| `call:name+in-method+multiline` | 12,024 | 15 | bare-name-call |
-| `call:this+in-method+multiline` | 33,715 | 14 | self-receiver-call |
-| `call:scoped` | 5,217 | 14 | scoped-call |
-| `call:scoped+in-closure` | 2,429 | 14 | scoped-call |
-| `call:new` | 1,016 | 14 | constructor-call |
 | `call:selector+in-method+multiline` | 27,824 | 13 | self-receiver-call |
 | `call:chained+in-method+multiline` | 21,464 | 13 | chained-call |
 | `call:other+in-method` | 15,116 | 13 | bare-name-call |
@@ -39,6 +32,13 @@
 | `call:name+in-fn+multiline` | 4,999 | 12 | bare-name-call |
 | `call:static+in-method` | 4,371 | 12 | self-receiver-call |
 | `call:self+in-method+multiline` | 1,301 | 12 | self-receiver-call |
+| `call:new+in-method+qualified` | 12,465 | 11 | bare-name-call |
+| `call:selector+in-fn` | 6,583 | 11 | receiver-qualified-call |
+| `call:new+in-closure` | 3,247 | 11 | constructor-call |
+| `call:chained+multiline` | 2,473 | 11 | chained-call |
+| `call:other+in-closure` | 1,157 | 11 | other-call-shape |
+| `call:selector+in-closure+multiline` | 756 | 11 | receiver-qualified-call |
+| `call:self+in-closure` | 425 | 11 | self-receiver-call |
 
 Catalog shapes not seen in the mined sources: 3.
 

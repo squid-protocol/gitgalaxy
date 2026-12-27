@@ -6,26 +6,27 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 36 | 11,384,048 | supported 91.6%, out of contract 0.3%, untested 8.2% |
+| calls | 36 | 11,384,048 | supported 94.8%, known gap 2.0%, out of contract 0.3%, untested 2.9% |
 | imports | 3 | 613,447 | supported 100% |
 
 ![cpp](cpp.svg)
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name`, `call:selector+dot+in-fn+multiline`, `call:qualified+in-fn+multiline` and 2 more) (22.7% of its calls, score 0.002)
+- calls: #10708: CALL-CPP-019 (`call:name`) (5.3% of its calls, score 0.246)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:qualified`, `call:selector+dot+in-fn+template`, `call:name+multiline` and 2 more) (16.2% of its calls, score 0.058)
+
+## Known gaps by uses
+
+| shape | uses | repos | status | cases |
+|---|---:|---:|---|---|
+| `call:name` | 228,208 | 57 | Known gap | CALL-CPP-019 |
 
 ## Most-written untested shapes (most repositories first)
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:name` | 228,208 | 57 | bare-name-call |
-| `call:selector+dot+in-fn+multiline` | 128,662 | 51 | receiver-qualified-call |
-| `call:qualified+in-fn+multiline` | 139,135 | 48 | scoped-call |
-| `call:selector+arrow+in-fn+multiline` | 69,821 | 46 | receiver-qualified-call |
 | `call:qualified` | 54,640 | 41 | scoped-call |
-| `call:name+in-fn+multiline+template` | 25,917 | 40 | bare-name-call |
-| `call:chained+in-fn` | 8,552 | 39 | bare-name-call |
 | `call:selector+dot+in-fn+template` | 67,955 | 36 | receiver-qualified-call |
 | `call:name+multiline` | 29,772 | 33 | bare-name-call |
 | `call:name+template` | 8,556 | 32 | bare-name-call |
@@ -39,5 +40,11 @@
 | `call:chained+in-fn+multiline` | 1,009 | 22 | bare-name-call |
 | `call:name+multiline+template` | 539 | 22 | bare-name-call |
 | `call:selector+dot+multiline` | 2,156 | 20 | bare-name-call |
+| `call:selector+dot+in-fn+multiline+template` | 3,585 | 19 | receiver-qualified-call |
+| `call:selector+arrow+in-fn+multiline+template` | 1,202 | 15 | receiver-qualified-call |
+| `call:selector+arrow+multiline` | 921 | 15 | chained-call |
+| `call:chained+multiline` | 99 | 15 | bare-name-call |
+| `call:selector+arrow+template` | 369 | 14 | receiver-qualified-call |
+| `call:other+multiline` | 58 | 13 | bare-name-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

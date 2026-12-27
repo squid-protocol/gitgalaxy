@@ -23,11 +23,15 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 284 shapes, 1,247,284 uses. Supported 61.3%, partly 0.0%, known gap 0.0%, untested 38.7%</text>
-<rect x="64.0" y="104.0" width="544.5" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 764,113 of 1,247,284 uses (61.3%), 9 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">61.3%</text>
-<rect x="610.5" y="104.0" width="343.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 483,171 of 1,247,284 uses (38.7%), 275 shapes</title></rect>
-<text class="small" x="614.5" y="116.0">38.7%</text>
+<text class="head" x="20" y="96">Calls: 284 shapes, 1,247,284 uses. Supported 55.7%, partly 14.5%, known gap 7.6%, untested 22.2%</text>
+<rect x="64.0" y="104.0" width="494.6" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 694,454 of 1,247,284 uses (55.7%), 13 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">55.7%</text>
+<rect x="560.6" y="104.0" width="127.5" height="16.0" rx="0" fill="#2f6aa8"><title>Partly supported: 181,123 of 1,247,284 uses (14.5%), 1 shapes</title></rect>
+<text class="seg" x="564.6" y="116.0">14.5%</text>
+<rect x="690.2" y="104.0" width="65.8" height="16.0" rx="0" fill="#e5534b"><title>Known gap: 94,850 of 1,247,284 uses (7.6%), 3 shapes</title></rect>
+<text class="seg" x="694.2" y="116.0">7.6%</text>
+<rect x="758.0" y="104.0" width="196.0" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 276,857 of 1,247,284 uses (22.2%), 267 shapes</title></rect>
+<text class="small" x="762.0" y="116.0">22.2%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="257.0" y2="257.0"/>
@@ -43,32 +47,32 @@
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">1,000,000</text>
 <rect x="64.0" y="145.3" width="9.2" height="136.7" rx="2" fill="#4f9be8"><title>call:name+in-method: 293,482 uses in 19 repos (bare-name-call); Supported; CALL-KT-001, CALL-KT-006, CALL-KT-007</title></rect>
-<rect x="75.2" y="150.6" width="9.2" height="131.4" rx="2" fill="#4f9be8"><title>call:selector+in-method: 181,123 uses in 18 repos (receiver-qualified-call); Supported; CALL-KT-004, CALL-KT-005</title></rect>
+<rect x="75.2" y="150.6" width="9.2" height="131.4" rx="2" fill="#2f6aa8"><title>call:selector+in-method: 181,123 uses in 18 repos (receiver-qualified-call); Partly supported; CALL-KT-004, CALL-KT-005, CALL-KT-024</title></rect>
 <rect x="86.3" y="152.0" width="9.2" height="130.0" rx="2" fill="#4f9be8"><title>call:name+in-lambda: 158,495 uses in 19 repos (bare-name-call); Supported; CALL-KT-014</title></rect>
 <rect x="97.5" y="159.1" width="9.2" height="122.9" rx="2" fill="#4f9be8"><title>call:selector+in-lambda: 82,593 uses in 19 repos (receiver-qualified-call); Supported; CALL-KT-015</title></rect>
-<rect x="108.6" y="165.8" width="9.2" height="116.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new: 44,566 uses in 19 repos (bare-name-call); Untested</title></rect>
-<rect x="119.8" y="166.0" width="9.2" height="116.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name: 43,619 uses in 16 repos (bare-name-call); Untested</title></rect>
-<rect x="130.9" y="166.5" width="9.2" height="115.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-method: 41,849 uses in 18 repos (chained-call); Untested</title></rect>
+<rect x="108.6" y="165.8" width="9.2" height="116.2" rx="2" fill="#e5534b"><title>call:new: 44,566 uses in 19 repos (bare-name-call); Known gap; CALL-KT-021</title></rect>
+<rect x="119.8" y="166.0" width="9.2" height="116.0" rx="2" fill="#e5534b"><title>call:name: 43,619 uses in 16 repos (bare-name-call); Known gap; CALL-KT-022</title></rect>
+<rect x="130.9" y="166.5" width="9.2" height="115.5" rx="2" fill="#4f9be8"><title>call:chained+in-method: 41,849 uses in 18 repos (chained-call); Supported; CALL-KT-016</title></rect>
 <rect x="142.1" y="170.9" width="9.2" height="111.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-method: 27,674 uses in 14 repos (bare-name-call); Untested</title></rect>
 <rect x="153.2" y="172.1" width="9.2" height="109.9" rx="2" fill="#4f9be8"><title>call:name+in-method+trailing-lambda: 24,995 uses in 15 repos (bare-name-call); Supported; CALL-KT-008</title></rect>
-<rect x="164.4" y="172.9" width="9.2" height="109.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-method: 23,208 uses in 17 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="175.5" y="173.2" width="9.2" height="108.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-method+multiline: 22,519 uses in 17 repos (bare-name-call); Untested</title></rect>
+<rect x="164.4" y="172.9" width="9.2" height="109.1" rx="2" fill="#4f9be8"><title>call:other+in-method: 23,208 uses in 17 repos (receiver-qualified-call); Supported; CALL-KT-020</title></rect>
+<rect x="175.5" y="173.2" width="9.2" height="108.8" rx="2" fill="#4f9be8"><title>call:name+in-method+multiline: 22,519 uses in 17 repos (bare-name-call); Supported; CALL-KT-018</title></rect>
 <rect x="186.7" y="176.1" width="9.2" height="105.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-method+multiline+trailing-lambda: 17,225 uses in 14 repos (other-call-shape); Untested</title></rect>
 <rect x="197.8" y="176.3" width="9.2" height="105.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-lambda+trailing-lambda: 16,975 uses in 14 repos (bare-name-call); Untested</title></rect>
 <rect x="209.0" y="177.1" width="9.2" height="104.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-method+trailing-lambda: 15,761 uses in 15 repos (other-call-shape); Untested</title></rect>
 <rect x="220.1" y="177.4" width="9.2" height="104.6" rx="2" fill="#4f9be8"><title>call:name+in-method+type-args: 15,328 uses in 15 repos (bare-name-call); Supported; CALL-KT-009</title></rect>
-<rect x="231.2" y="179.2" width="9.2" height="102.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-lambda: 12,932 uses in 17 repos (chained-call); Untested</title></rect>
+<rect x="231.2" y="179.2" width="9.2" height="102.8" rx="2" fill="#4f9be8"><title>call:chained+in-lambda: 12,932 uses in 17 repos (chained-call); Supported; CALL-KT-017</title></rect>
 <rect x="242.4" y="179.9" width="9.2" height="102.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector: 12,128 uses in 14 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="253.6" y="180.0" width="9.2" height="102.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-lambda+multiline+trailing-lambda: 12,056 uses in 16 repos (other-call-shape); Untested</title></rect>
 <rect x="264.7" y="180.8" width="9.2" height="101.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline+trailing-lambda: 11,137 uses in 14 repos (other-call-shape); Untested</title></rect>
-<rect x="275.9" y="181.0" width="9.2" height="101.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-lambda+multiline: 10,956 uses in 17 repos (bare-name-call); Untested</title></rect>
+<rect x="275.9" y="181.0" width="9.2" height="101.0" rx="2" fill="#4f9be8"><title>call:name+in-lambda+multiline: 10,956 uses in 17 repos (bare-name-call); Supported; CALL-KT-019</title></rect>
 <rect x="287.0" y="184.2" width="9.2" height="97.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-method+multiline: 8,150 uses in 14 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="298.1" y="184.9" width="9.2" height="97.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-method+multiline+trailing-lambda: 7,682 uses in 12 repos (other-call-shape); Untested</title></rect>
 <rect x="309.3" y="185.1" width="9.2" height="96.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-method+multiline+trailing-lambda: 7,491 uses in 14 repos (other-call-shape); Untested</title></rect>
 <rect x="320.4" y="185.4" width="9.2" height="96.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-method+trailing-lambda: 7,341 uses in 14 repos (other-call-shape); Untested</title></rect>
 <rect x="331.6" y="185.6" width="9.2" height="96.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+trailing-lambda: 7,203 uses in 10 repos (bare-name-call); Untested</title></rect>
 <rect x="342.8" y="185.9" width="9.2" height="96.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-lambda+trailing-lambda: 7,014 uses in 14 repos (other-call-shape); Untested</title></rect>
-<rect x="353.9" y="186.4" width="9.2" height="95.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-accessor: 6,665 uses in 10 repos (bare-name-call); Untested</title></rect>
+<rect x="353.9" y="186.4" width="9.2" height="95.6" rx="2" fill="#e5534b"><title>call:name+in-accessor: 6,665 uses in 10 repos (bare-name-call); Known gap; CALL-KT-023</title></rect>
 <rect x="365.1" y="187.3" width="9.2" height="94.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-lambda+type-args: 6,110 uses in 9 repos (bare-name-call); Untested</title></rect>
 <rect x="376.2" y="187.4" width="9.2" height="94.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-lambda: 6,054 uses in 16 repos (bare-name-call); Untested</title></rect>
 <rect x="387.4" y="187.5" width="9.2" height="94.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-method+nullsafe: 6,013 uses in 12 repos (receiver-qualified-call); Untested</title></rect>

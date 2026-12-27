@@ -23,11 +23,11 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 86 shapes, 1,950,812 uses. Supported 82.8%, partly 0.0%, known gap 0.0%, untested 17.2%</text>
-<rect x="64.0" y="104.0" width="736.6" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,615,400 of 1,950,812 uses (82.8%), 14 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">82.8%</text>
-<rect x="802.6" y="104.0" width="151.4" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 335,412 of 1,950,812 uses (17.2%), 72 shapes</title></rect>
-<text class="small" x="806.6" y="116.0">17.2%</text>
+<text class="head" x="20" y="96">Calls: 86 shapes, 1,950,812 uses. Supported 91.6%, partly 0.0%, known gap 0.0%, untested 8.4%</text>
+<rect x="64.0" y="104.0" width="815.1" height="16.0" rx="0" fill="#4f9be8"><title>Supported: 1,787,060 of 1,950,812 uses (91.6%), 21 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">91.6%</text>
+<rect x="881.1" y="104.0" width="72.9" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 163,752 of 1,950,812 uses (8.4%), 65 shapes</title></rect>
+<text class="small" x="885.1" y="116.0">8.4%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="257.0" y2="257.0"/>
@@ -47,11 +47,11 @@
 <rect x="86.3" y="146.8" width="9.2" height="135.2" rx="2" fill="#4f9be8"><title>call:chained+in-method: 254,817 uses in 15 repos (chained-call); Supported; CALL-PHP-008</title></rect>
 <rect x="97.5" y="149.0" width="9.2" height="133.0" rx="2" fill="#4f9be8"><title>call:name+in-method: 209,717 uses in 17 repos (bare-name-call); Supported; CALL-PHP-009</title></rect>
 <rect x="108.6" y="156.2" width="9.2" height="125.8" rx="2" fill="#4f9be8"><title>call:new+in-method: 108,047 uses in 13 repos (constructor-call); Supported; CALL-PHP-002</title></rect>
-<rect x="119.8" y="159.2" width="9.2" height="122.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn: 81,925 uses in 17 repos (bare-name-call); Untested</title></rect>
+<rect x="119.8" y="159.2" width="9.2" height="122.8" rx="2" fill="#4f9be8"><title>call:name+in-fn: 81,925 uses in 17 repos (bare-name-call); Supported; CALL-PHP-034</title></rect>
 <rect x="130.9" y="161.0" width="9.2" height="121.0" rx="2" fill="#4f9be8"><title>call:scoped+in-method: 69,457 uses in 15 repos (scoped-call); Supported; CALL-PHP-001</title></rect>
 <rect x="142.1" y="164.3" width="9.2" height="117.7" rx="2" fill="#4f9be8"><title>call:name: 50,909 uses in 24 repos (bare-name-call); Supported; CALL-PHP-012</title></rect>
-<rect x="153.2" y="168.3" width="9.2" height="113.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector: 35,334 uses in 16 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="164.4" y="168.8" width="9.2" height="113.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:this+in-method+multiline: 33,715 uses in 14 repos (self-receiver-call); Untested</title></rect>
+<rect x="153.2" y="168.3" width="9.2" height="113.7" rx="2" fill="#4f9be8"><title>call:selector: 35,334 uses in 16 repos (receiver-qualified-call); Supported; CALL-PHP-035</title></rect>
+<rect x="164.4" y="168.8" width="9.2" height="113.2" rx="2" fill="#4f9be8"><title>call:this+in-method+multiline: 33,715 uses in 14 repos (self-receiver-call); Supported; CALL-PHP-037</title></rect>
 <rect x="175.5" y="170.9" width="9.2" height="111.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-method+multiline: 27,824 uses in 13 repos (self-receiver-call); Untested</title></rect>
 <rect x="186.7" y="173.7" width="9.2" height="108.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-method+multiline: 21,464 uses in 13 repos (chained-call); Untested</title></rect>
 <rect x="197.8" y="174.2" width="9.2" height="107.8" rx="2" fill="#4f9be8"><title>call:self+in-method: 20,509 uses in 13 repos (self-receiver-call); Supported; CALL-PHP-005</title></rect>
@@ -61,26 +61,26 @@
 <rect x="242.4" y="179.4" width="9.2" height="102.6" rx="2" fill="#4f9be8"><title>call:qualified+in-method: 12,750 uses in 10 repos (bare-name-call); Supported; CALL-PHP-010</title></rect>
 <rect x="253.6" y="179.6" width="9.2" height="102.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-method+qualified: 12,465 uses in 11 repos (bare-name-call); Untested</title></rect>
 <rect x="264.7" y="179.8" width="9.2" height="102.2" rx="2" fill="#4f9be8"><title>call:parent+in-method: 12,287 uses in 13 repos (self-receiver-call); Supported; CALL-PHP-006</title></rect>
-<rect x="275.9" y="180.0" width="9.2" height="102.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-method+multiline: 12,024 uses in 15 repos (bare-name-call); Untested</title></rect>
+<rect x="275.9" y="180.0" width="9.2" height="102.0" rx="2" fill="#4f9be8"><title>call:name+in-method+multiline: 12,024 uses in 15 repos (bare-name-call); Supported; CALL-PHP-036</title></rect>
 <rect x="287.0" y="184.1" width="9.2" height="97.9" rx="2" fill="#4f9be8"><title>call:name+in-closure: 8,219 uses in 14 repos (bare-name-call); Supported; CALL-PHP-011</title></rect>
 <rect x="298.1" y="186.1" width="9.2" height="95.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-closure: 6,824 uses in 12 repos (chained-call); Untested</title></rect>
 <rect x="309.3" y="186.5" width="9.2" height="95.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-fn: 6,583 uses in 11 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="320.4" y="187.2" width="9.2" height="94.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:this+in-closure: 6,213 uses in 13 repos (self-receiver-call); Untested</title></rect>
 <rect x="331.6" y="187.4" width="9.2" height="94.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:scoped+in-method+multiline: 6,093 uses in 12 repos (scoped-call); Untested</title></rect>
-<rect x="342.8" y="189.1" width="9.2" height="92.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:scoped: 5,217 uses in 14 repos (scoped-call); Untested</title></rect>
+<rect x="342.8" y="189.1" width="9.2" height="92.9" rx="2" fill="#4f9be8"><title>call:scoped: 5,217 uses in 14 repos (scoped-call); Supported; CALL-PHP-038</title></rect>
 <rect x="353.9" y="189.5" width="9.2" height="92.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+multiline: 4,999 uses in 12 repos (bare-name-call); Untested</title></rect>
 <rect x="365.1" y="191.0" width="9.2" height="91.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:static+in-method: 4,371 uses in 12 repos (self-receiver-call); Untested</title></rect>
 <rect x="376.2" y="194.0" width="9.2" height="88.0" rx="2" fill="#4f9be8"><title>call:name+multiline: 3,325 uses in 13 repos (bare-name-call); Supported; CALL-PHP-013</title></rect>
 <rect x="387.4" y="194.2" width="9.2" height="87.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-closure: 3,247 uses in 11 repos (constructor-call); Untested</title></rect>
 <rect x="398.5" y="197.2" width="9.2" height="84.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+multiline: 2,473 uses in 11 repos (chained-call); Untested</title></rect>
-<rect x="409.7" y="197.4" width="9.2" height="84.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:scoped+in-closure: 2,429 uses in 14 repos (scoped-call); Untested</title></rect>
+<rect x="409.7" y="197.4" width="9.2" height="84.6" rx="2" fill="#4f9be8"><title>call:scoped+in-closure: 2,429 uses in 14 repos (scoped-call); Supported; CALL-PHP-039</title></rect>
 <rect x="420.8" y="197.5" width="9.2" height="84.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+dynamic+in-method: 2,388 uses in 13 repos (callee-not-written); Untested</title></rect>
 <rect x="431.9" y="201.2" width="9.2" height="80.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-fn: 1,712 uses in 10 repos (constructor-call); Untested</title></rect>
 <rect x="443.1" y="201.7" width="9.2" height="80.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+multiline: 1,625 uses in 9 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="454.2" y="204.1" width="9.2" height="77.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+in-method+multiline: 1,301 uses in 12 repos (self-receiver-call); Untested</title></rect>
 <rect x="465.4" y="205.4" width="9.2" height="76.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-closure: 1,157 uses in 11 repos (other-call-shape); Untested</title></rect>
 <rect x="476.6" y="205.7" width="9.2" height="76.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-method+multiline: 1,124 uses in 10 repos (chained-call); Untested</title></rect>
-<rect x="487.7" y="206.8" width="9.2" height="75.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new: 1,016 uses in 14 repos (constructor-call); Untested</title></rect>
+<rect x="487.7" y="206.8" width="9.2" height="75.2" rx="2" fill="#4f9be8"><title>call:new: 1,016 uses in 14 repos (constructor-call); Supported; CALL-PHP-040</title></rect>
 <rect x="498.9" y="207.2" width="9.2" height="74.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:scoped+in-fn: 985 uses in 13 repos (scoped-call); Untested</title></rect>
 <rect x="510.0" y="210.0" width="9.2" height="72.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-closure+multiline: 756 uses in 11 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="521.2" y="210.2" width="9.2" height="71.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-fn+multiline: 743 uses in 6 repos (receiver-qualified-call); Untested</title></rect>

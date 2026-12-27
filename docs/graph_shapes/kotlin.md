@@ -6,26 +6,30 @@
 
 | graph | shapes | uses | share of uses by status |
 |---|---:|---:|---|
-| calls | 284 | 1,247,284 | supported 61.3%, untested 38.7% |
+| calls | 284 | 1,247,284 | supported 55.7%, partly supported 14.5%, known gap 7.6%, untested 22.2% |
 | imports | 3 | 181,725 | supported 100% |
 
 ![kotlin](kotlin.svg)
 
 ## Next in the priority order
 
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:new`, `call:chained+in-method`, `call:chained+in-lambda` and 2 more) (10.2% of its calls, score 0.001)
+- calls: #10708: CALL-KT-021, CALL-KT-022, CALL-KT-023 (`call:new`, `call:name`, `call:name+in-accessor`) (5.2% of its calls, score 0.144)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:name+in-lambda+multiline+trailing-lambda`, `call:other+in-lambda`, `call:selector+in-method+trailing-lambda` and 2 more) (8.7% of its calls, score 0.042)
+- calls: #11127: CALL-KT-024 (`call:selector+in-method`) (1.0% of its calls, score 0.029)
+
+## Known gaps by uses
+
+| shape | uses | repos | status | cases |
+|---|---:|---:|---|---|
+| `call:selector+in-method` | 181,123 | 18 | Partly supported | CALL-KT-004, CALL-KT-005, CALL-KT-024 |
+| `call:new` | 44,566 | 19 | Known gap | CALL-KT-021 |
+| `call:name` | 43,619 | 16 | Known gap | CALL-KT-022 |
+| `call:name+in-accessor` | 6,665 | 10 | Known gap | CALL-KT-023 |
 
 ## Most-written untested shapes (most repositories first)
 
 | shape | uses | repos | family |
 |---|---:|---:|---|
-| `call:new` | 44,566 | 19 | bare-name-call |
-| `call:chained+in-method` | 41,849 | 18 | chained-call |
-| `call:other+in-method` | 23,208 | 17 | receiver-qualified-call |
-| `call:name+in-method+multiline` | 22,519 | 17 | bare-name-call |
-| `call:chained+in-lambda` | 12,932 | 17 | chained-call |
-| `call:name+in-lambda+multiline` | 10,956 | 17 | bare-name-call |
-| `call:name` | 43,619 | 16 | bare-name-call |
 | `call:name+in-lambda+multiline+trailing-lambda` | 12,056 | 16 | other-call-shape |
 | `call:other+in-lambda` | 6,054 | 16 | bare-name-call |
 | `call:selector+in-method+trailing-lambda` | 15,761 | 15 | other-call-shape |
@@ -39,5 +43,12 @@
 | `call:chained+in-method+trailing-lambda` | 7,341 | 14 | other-call-shape |
 | `call:selector+in-lambda+trailing-lambda` | 7,014 | 14 | other-call-shape |
 | `call:chained+in-method+multiline` | 1,207 | 13 | chained-call |
+| `call:selector+in-method+multiline+trailing-lambda` | 7,682 | 12 | other-call-shape |
+| `call:selector+in-method+nullsafe` | 6,013 | 12 | receiver-qualified-call |
+| `call:selector+in-lambda+multiline+trailing-lambda` | 4,718 | 12 | other-call-shape |
+| `call:selector+in-lambda+multiline` | 4,555 | 12 | receiver-qualified-call |
+| `call:chained+in-lambda+multiline+trailing-lambda` | 3,488 | 12 | other-call-shape |
+| `call:selector+in-method+type-args` | 2,735 | 12 | receiver-qualified-call |
+| `call:chained+in-method+nullsafe` | 4,732 | 11 | receiver-qualified-call |
 
 Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.

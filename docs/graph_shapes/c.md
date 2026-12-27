@@ -14,7 +14,7 @@
 ## Next in the priority order
 
 - calls: #11127: CALL-C-013, CALL-C-014, CALL-C-015 (`call:name`, `call:name+multiline`) (8.8% of its calls, score 0.744)
-- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other`, `call:chained`, `call:selector+dot+multiline` and 2 more) (10.5% of its calls, score 0.131)
+- calls: probe: write catalog cases for the 5 most-written untested shapes (`call:other`, `call:chained`, `call:selector+dot+multiline` and 2 more) (10.5% of its calls, score 0.132)
 
 ## Known gaps by uses
 

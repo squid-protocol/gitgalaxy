@@ -1,5 +1,5 @@
 {
- "commit": "8c6105023",
+ "commit": "063b671c9",
  "components": {
   "capabilities": {
    "groups": [
@@ -623,8 +623,8 @@
        ],
        "jobs": 17,
        "levels": {
-        "S0": 6,
-        "S1": 4,
+        "S0": 5,
+        "S1": 5,
         "S2": 1,
         "S3": 4,
         "S4": 0,
@@ -641,27 +641,28 @@
        "of": 15,
        "s1_counts": {
         "flow": {
-         "modelled_no_tests": 12,
+         "modelled_no_tests": 13,
          "modelled_tests": 2,
-         "refused": 3
+         "refused": 2
         },
-        "flow_matches": 14,
+        "flow_matches": 15,
         "holes_by_kind": {
          "application": 1,
          "build": 3,
-         "utility": 4
+         "utility": 3
         },
         "jobs": 17,
-        "no_hole": 9,
+        "no_hole": 10,
         "not_measured": 0,
         "tested": 17,
-        "wired_both": 9
+        "wired_both": 10
        },
        "s2_without_s1": [],
        "wired_jobs": [
         "BDLDADD",
         "BDLDCKJ",
         "BDLDGDG",
+        "BDLDINC",
         "BDLDNITE",
         "BDLDOUT",
         "BDLDOVR",
@@ -1365,7 +1366,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-27T15:53:10Z",
+  "as_of": "2026-12-27T16:13:31Z",
   "core": {
    "closed": 306,
    "open": 59,
@@ -1967,7 +1968,7 @@
       "flow_matches": 55,
       "holes_by_kind": {
        "build": 6,
-       "runner": 1,
+       "db2-sql": 1,
        "utility": 2
       },
       "jobs": 55,
@@ -2200,12 +2201,12 @@
      "of": 2,
      "s1_counts": {
       "flow": {
-       "modelled_no_tests": 40,
-       "modelled_tests": 1,
-       "refused": 4,
+       "modelled_no_tests": 41,
+       "modelled_tests": 2,
+       "refused": 2,
        "unacted": 1
       },
-      "flow_matches": 41,
+      "flow_matches": 43,
       "holes_by_kind": {
        "build": 9,
        "db2-sql": 29,
@@ -2622,8 +2623,8 @@
      ],
      "jobs": 17,
      "levels": {
-      "S0": 6,
-      "S1": 4,
+      "S0": 5,
+      "S1": 5,
       "S2": 1,
       "S3": 4,
       "S4": 0,
@@ -2640,27 +2641,28 @@
      "of": 15,
      "s1_counts": {
       "flow": {
-       "modelled_no_tests": 12,
+       "modelled_no_tests": 13,
        "modelled_tests": 2,
-       "refused": 3
+       "refused": 2
       },
-      "flow_matches": 14,
+      "flow_matches": 15,
       "holes_by_kind": {
        "application": 1,
        "build": 3,
-       "utility": 4
+       "utility": 3
       },
       "jobs": 17,
-      "no_hole": 9,
+      "no_hole": 10,
       "not_measured": 0,
       "tested": 17,
-      "wired_both": 9
+      "wired_both": 10
      },
      "s2_without_s1": [],
      "wired_jobs": [
       "BDLDADD",
       "BDLDCKJ",
       "BDLDGDG",
+      "BDLDINC",
       "BDLDNITE",
       "BDLDOUT",
       "BDLDOVR",

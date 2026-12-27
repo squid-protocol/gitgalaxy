@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `8c6105023` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `063b671c9` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -58,12 +58,12 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `aws-mainframe-modernization-carddemo` | 55 | 17 | 0 | 38 | 0 | 3 | 46/55 no hole, 55/55 flow | 0 + 1 assumed | 9 + 2 assumed | 0 | 22 + 2 assumed |
 | `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | 0 | 0 | 0 |
-| `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 0 | 0 | 2/46 no hole, 41/46 flow | 0 | 0 | 0 | 1 + 1 assumed |
+| `cics-banking-sample-application-cbsa` | 46 | 44 | 0 | 2 | 0 | 0 | 2/46 no hole, 43/46 flow | 0 | 0 | 0 | 1 + 1 assumed |
 | `cics-genapp` | 29 | 27 | 0 | 2 | 0 | 0 | 4/29 no hole, 29/29 flow | 0 | 0 | 0 | 1 + 1 assumed |
 | `dbb-mortgage-application` | 3 | 3 | 0 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | 0 | 0 | 0 |
 | `example-health-apis` | 8 | 6 | 0 | 2 | 0 | 0 | 3/8 no hole, 8/8 flow | 0 | 0 | 0 | 0 + 2 assumed |
 | `zecs` | 10 | 10 | 0 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | 0 | 0 | 0 |
-| `estate-crucible` | 17 | 0 | 2 | 15 | 6 | 4 | 9/17 no hole, 14/17 flow | 1 | 4 | 0 | 0 |
+| `estate-crucible` | 17 | 0 | 2 | 15 | 5 | 5 | 10/17 no hole, 15/17 flow | 1 | 4 | 0 | 0 |
 
 Operating jobs no job case can prove, because a step runs an excluded program or one whose output layout is unpublished (still counted in the bar): `aws-mainframe-modernization-carddemo` CBEXPORT (`cbexport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` CBIMPORT (`cbimport.cbl`: source defect (source IBM rejects), #5866); `aws-mainframe-modernization-carddemo` DBPAUTP0 (`DFSURGU0`: IBM publishes no layout for its output, #10497).
 
@@ -174,7 +174,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-27T15:53:10Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-27T16:13:31Z.
 
 - `scope:core`: 59 open, 306 closed.
 - Milestone 28: 1 open, 56 closed.

@@ -42,7 +42,7 @@ export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 GITGALAXY_LICENSE_KEY=COMMUN
 
 | what | command |
 |---|---|
-| translate + prove cases | `$PY tests/tools/det_port.py run CASE... --work DIR [--style structured] [--typed [--groups]] [--jobs 2]` |
+| translate + prove cases | `$PY tests/tools/det_port.py run CASE... --work DIR [--style structured] [--no-typed] [--no-groups] [--jobs 2]` |
 | translate every case only | `$PY tests/tools/det_port.py run --all-cases --translate-only --work DIR` |
 | **did my change move a port?** | `$PY tests/tools/det_port.py check --work DIR` (base: `origin/main`; `--base-ref REF`, `--base DIR`). A runtime class counts only for the ports that name it, but a change to the shared `CicsTask.java` marks every port changed in `check`: re-prove the ones that can reach the changed code and name them in the report (#5147); `check` also marks every port changed after any `DetCics.java` edit, so read the per-port diff line (`DetCics.java N lines`) before assuming behaviour moved. `CicsTask.java` is the string `CICS_TASK_JAVA` in `cobol_to_java_transaction_forge.py`: re-prove only the ports whose `*Service.java` moved, plus a sample using the touched verb (#5185, #5187, #5204) |
 | structural parity of one port | printed by `run` and `check` as `parity warning:` lines (`parity_warnings` in summary.json / check.json); `tests/tools/det_parity.py`, fit and bands in `det_port_design.md` |
@@ -367,8 +367,8 @@ A translator fix is never a hand edit of a port.
   the committed port. A failed prove writes a not-proven `evidence.json`: restore it before the next run (#11884).
 - `equivalence.py run` on a case with no committed port compares an empty skeleton and reports false differences: use
   `det_port.py run CASE --work DIR` (#11730, #11881).
-- `det_port.py check` misses a change behind `--groups` or `--typed` only: prove those cases with
-  `det_port.py run CASES --style structured --typed --groups`. It exits 1 when ports move: read its `re-prove:` line
+- `det_port.py check` and `run` translate typed groups by default (#10822), in dispatch style: a change that shows
+  only in structured style needs `check --style structured` and `run CASES --style structured`. `check` exits 1 when ports move: read its `re-prove:` line
   (#11803, #11861, #11908, #12028).
 - Any edit to a case directory stales its `det_sweep_coverage/<case>.json`: refresh it in the same commit. For a Db2 case:
   `proof_sweep.py --det-only --db2-only --cases CASE --no-ratchet --skip-ledger-check --work DIR`, then
